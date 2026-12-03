@@ -11,157 +11,108 @@ related_capabilities: []
 related_usecases: []
 workflow: sdd-spec-feature
 ---
-<!-- devkit:skeleton -->
 
 # [SPEC-contract-evidence-spec] Contract evidence backfill for devkit-spec and devkit-adaptive tests
 
 ## 1. Problem Statement & Motivation
 
 Handed off from proposal PROP-contract-evidence-spec on 2026-12-03.
+
 - **Preserved Materials**: `docs/materials/2026-12/20261203-contract-evidence-spec`
 
-### 1. Background & Hypothesis
+`SPEC-contract-test-marker` delivered the `contract` pytest marker and `devkit docs evidence`, and
+`SPEC-capability-rule-ids` gave every numbered capability rule a stable capability rule ID (CAP-X#slug, plain text). No existing test carries a
+marker yet, so `devkit docs evidence` reports all 361 delivery and 57 governance rules as uncovered even where a test
+already verifies the rule. This spec tags the existing devkit-spec and devkit-adaptive tests that verify a rule, so
+rule status reflects the evidence that is already there, and reports the rules still without evidence as unverified.
 
-This proposal is decomposed from the draft ~~PROP-capability-contract-status~~ (size XL, last present at 18da2c8dd). That draft found that
-capability documents must describe current behavior only (`living-spec-writing`; spec constitution §2 calls `docs/`
-"the Living Spec: the current capabilities"), so accepted direction lives in separate prose such as a proposal's or
-spec's `target-docs.md`. An agent reading a capability cannot see what is accepted but not yet built, and links between
-a rule, its decisions, its code and its verifying tests are loose and document-level. The Living Spec then held 59 CAP
-documents (about 14k lines) with 654 bold-named numbered rules, only 33 of which cite their enforcing check.
-
-Few capability rules cite their enforcing check, and no test names the rule it verifies. Once the `contract` marker
-exists, the existing devkit-spec and devkit-adaptive tests need markers so rule status reflects the evidence that is already there.
-
-Hypothesis (inherited): when each capability rule has a stable ID, evidence tests point at that ID, status is computed
-from those tests and from a visible in-text marker, and accepted direction is written in place with that marker,
-agents read one contract for both current behavior and the direction to stay compatible with, and evidence gaps become
-measurable instead of anecdotal.
+Primary target: the 162 numbered rules of the capabilities whose entrypoints are devkit-spec or devkit-adaptive
+(`CAP-DLV-adaptive-assignments`, `CAP-DLV-adaptive-development`, `CAP-DLV-delivery-roles`,
+`CAP-DLV-delivery-workflows`, `CAP-DLV-project-policy`, `CAP-DLV-proposal-acceptance`,
+`CAP-DLV-proposal-authoring`, `CAP-DLV-proposal-handoff`, `CAP-DLV-proposal-planning`,
+`CAP-DLV-sdd-baseline-adoption`, `CAP-DLV-spec-bundles`, `CAP-DLV-workflow-orchestration` and
+`CAP-GOV-spec-rules`). A test in the owned paths also carries the ID of any other rule it verifies.
 
 ## 2. User Stories
 
-- **US-1**: As a developer/agent, I want to implement Contract evidence backfill for devkit-spec and devkit-adaptive tests so that system capabilities are extended.
+- **US-1**: As an agent reading a capability, I want each rule's status to come from the tests that already verify
+  it, so that I can tell verified rules from unverified ones without reading the test suite.
+- **US-2**: As the project owner, I want the rules of the devkit-spec and devkit-adaptive capabilities that no test
+  verifies listed as unverified, so that the evidence gap is measured instead of anecdotal.
 
 ## 3. Non-Goals
 
-1. **Scope Excluded**: <what this change will not do>
+1. **Scope Excluded**: writing new tests, or changing a test body, assertion, fixture, skip or xfail.
+2. **Scope Excluded**: tagging a test that only touches a rule without verifying it.
+3. **Scope Excluded**: hand-maintained status documents or status fields; stored reports, test results or per-rule
+   verification SHAs.
+4. **Scope Excluded**: blocking checks for planned rules without work, and usecase-derived status in the viewer.
+5. **Scope Excluded**: tests outside the owned paths, and the gaps of the capabilities `PROP-contract-evidence-platform`
+   covers (the 220 DLV rules implemented in devkit-catalog, devkit or tools/devkit-dev, and
+   `CAP-GOV-rules-engine`, `CAP-GOV-evaluation-lifecycle`, `CAP-GOV-rule-authoring`).
+6. **Scope Excluded**: source code, `docs/` and `.devkit/managed/` changes.
 
 ## 4. Acceptance Criteria & Behavioral Contracts
 
-### [AC-01] <scenario>
-- **Given** <precondition>
-- **When** <action>
-- **Then** <expected result>
+The backfill criteria of section 5 define a verifying test: its assertions would fail if the rule's stated behavior
+broke; the narrowest few tests per rule; a class or module marker only when every covered test verifies; a
+parametrized test only when every case verifies; an agent-prose rule only through a test asserting the wording or its
+rendered output; decided by reading the rule and the test, never by name match.
 
-## 5. Carried Proposal Notes
+### [AC-01] Every added marker names an existing rule and collection succeeds
 
-Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+- **Given** the owned test paths with the added `contract` markers
+- **When** `uv run pytest --collect-only -q` runs on the workspace
+- **Then** it exits `0` with no collection error, so every marker argument resolves to an existing capability rule ID
 
-### 2. Technical Spike Questions
+### [AC-02] Only marker lines and the pytest import change
 
-- None inherited: the decided direction settles the check; Planning confirms its placement in the reconcile contract rule.
-- Planning turn 1: no spike needed. The marker, rule IDs and `devkit docs evidence` landed with
-  `SPEC-contract-test-marker` and `SPEC-capability-rule-ids` (both `completed`); the work is reading rules and tests.
+- **Given** the diff from the handoff commit `0073a5806` to the final head
+- **When** the test files in it are compared line by line
+- **Then** every added line is a `@pytest.mark.contract(...)` decorator (one or more lines), a `pytestmark` assignment
+  holding a contract marker or an `import pytest` line, no line is removed, no non-test file outside the unit
+  directory changes, and `just test-affected` exits `0` apart from the pre-existing failures the final report names
 
-### 3. Proposed Design & Impact
+### [AC-03] Tagged pairs verify their rule
 
-Decided direction inherited from the parent (user), numbered as in the parent:
+- **Given** the tagged test and rule pairs
+- **When** the code review samples at least one pair per tagged capability and at least ten pairs overall, reading the
+  rule text and the test
+- **Then** every sampled pair meets the backfill criteria, or the failing pair's marker is removed and that
+  capability's sample widened before completion
 
-2. Evidence links live in tests through a pytest marker, for example `@pytest.mark.contract("CAP-X#slug")`,
-   validated at collection: an unknown ID fails collection. A coverage report is generated from the markers.
+### [AC-04] The final report gives the evidence counts
 
-Scope:
+- **Given** the baseline of `docs/materials/2026-12/20261203-contract-evidence-spec/baseline.md` reproduced at the
+  handoff commit (delivery 361 rules, 0 covered; governance 57 rules, 0 covered)
+- **When** `uv run devkit docs evidence --area delivery -n 0 --format json` and `--area governance` run at the final
+  head
+- **Then** the final change report gives the before and after covered and uncovered counts for both areas, the total
+  number of tags added over every rule, the tags outside the 162 primary rules by capability, covered and uncovered
+  counts per primary capability, and every primary rule left uncovered, reported unverified
 
-- Add `contract` markers to existing devkit-spec and devkit-adaptive tests (the owned paths) for every capability
-  rule they verify, whatever its area (answer `dlv-outside-paths`, `by-test-path`).
-- Primary target: the 162 rules of the capabilities implemented in devkit-spec or devkit-adaptive, including
-  `CAP-GOV-spec-rules`. Report those left without evidence as unverified.
+## 5. Planning decisions carried from the proposal
 
-Backfill rules (user, shared by `PROP-contract-evidence-docs`, `SPEC-contract-evidence-spec` and
-`PROP-contract-evidence-platform`):
-
-- Mark existing tests only. A rule without an existing verifying test is reported unverified; writing new tests is out
-  of scope.
-- Tag a test only when it actually verifies the rule's stated behavior: marker presence alone promotes a rule to
-  `implemented`.
-- Use the marker and rule IDs as `SPEC-contract-test-marker` and `SPEC-capability-rule-ids` deliver them.
-
-Sequencing: Depends on `SPEC-contract-test-marker`. Independent of the other backfill proposals.
-
-#### Planning decisions
-
-Measured area (worktree HEAD on base `6c65d74b5`; detail in `docs/materials/2026-12/20261203-contract-evidence-spec/baseline.md`):
-
-- Target rules: the numbered rules of the DLV capabilities and of `CAP-GOV-spec-rules`. `devkit docs evidence`
-  reports 361 delivery rules and 57 governance rules, all uncovered; `CAP-GOV-spec-rules` holds 21 of the 57.
-- 162 target rules belong to capabilities whose entrypoints are devkit-spec or devkit-adaptive (DLV adaptive,
-  delivery, policy, proposal, baseline, bundle and orchestration capabilities, plus `CAP-GOV-spec-rules`). The other
-  220 DLV rules belong to capabilities implemented in devkit-catalog, devkit or tools/devkit-dev, whose tests lie in
-  paths `PROP-contract-evidence-platform` owns.
-- Split by test path (answer `dlv-outside-paths`, `by-test-path`, Host within the approved decomposition): each
-  backfill proposal tags every rule its own owned tests verify. `PROP-contract-evidence-platform` covers the 220 DLV
-  rules above and the GOV capabilities implemented in devkit-agt (`CAP-GOV-rules-engine`,
-  `CAP-GOV-evaluation-lifecycle`, `CAP-GOV-rule-authoring`); this proposal does not report those as its gap. Its
-  owns are unchanged, so no two backfill proposals edit the same files.
-- Owned tests: 1934 collected items, 1715 in `packages/devkit-spec/tests`, 108 in `packages/devkit-adaptive/tests`
-  and 111 in the five in-source rule test directories. Every `owns` path is tracked in git.
-
-Backfill criteria (Host criteria shared by the three backfill proposals, refined for this area):
+Backfill criteria (Host, shared by the three backfill proposals):
 
 1. A test qualifies for a rule only when its assertions would fail if the rule's stated behavior broke. Exercising
    the code path, checking an unrelated output field or only asserting that a command exits `0` is not enough.
 2. Prefer the narrowest qualifying tests, at most a few per rule. One test may carry several rule IDs.
 3. A class-level or module-level marker (`pytestmark`) only when every test it covers verifies that rule; otherwise
-   mark functions. Parametrized cases share the function's marker, so mark a parametrized test only when every case
-   verifies the rule.
+   mark functions. Mark a parametrized test only when every case verifies the rule.
 4. Decide every rule by reading its text and the candidate tests; never tag by name or keyword match alone. A rule
    about agent-facing prose (skill, playbook or role wording) qualifies only through a test asserting that wording or
    its rendered output.
-5. A rule with no qualifying test stays uncovered: no new test and no changed test body or assertion. Marker lines
-   and the `pytest` import they need are the only test edits.
-6. A test in the owned paths carries the ID of every rule it verifies under criteria 1-4, whatever the rule's area
-   or capability; the report counts every added tag and gives coverage for the 162 primary rules.
+5. A rule with no qualifying test stays uncovered: no new test and no changed test body or assertion.
+6. A test in the owned paths carries the ID of every rule it verifies under criteria 1-4, whatever the rule's area.
 
-Quality control: Development review checks a sample of tagged pairs against criteria 1-4 (the reviewer reads the
-rule and the test); there is no per-pair approval.
+Development shape: parallel workers on disjoint sets of test files, split by file, never by capability.
+`dev_effort` stays `medium`; the review sample carries the quality risk.
 
-Acceptance:
+## 6. Assumptions
 
-- Every added marker names an existing rule ID, and `pytest --collect-only` on the owned paths succeeds (an unknown
-  ID fails collection).
-- The final report gives the `devkit docs evidence --area delivery` and `--area governance` before/after counts
-  (baseline in `docs/materials/2026-12/20261203-contract-evidence-spec/baseline.md`, reproducible in the Development worktree before the first marker); the
-  number of tags added, counted over every rule regardless of area, with the tags outside the 162 primary rules
-  listed by capability; covered/uncovered per primary capability; and the primary rules left uncovered, reported
-  unverified. Rules of capabilities `PROP-contract-evidence-platform` covers are not reported as this proposal's gap.
-- No test body, assertion, fixture or non-test file changes; `just test-affected` passes.
-- The review sample finds no tagged pair that fails criteria 1-4, or every such pair is untagged before completion.
-
-Development shape: one spec (size L stays). The work is reading, not writing, so Development may run parallel
-workers on disjoint sets of test files, for example devkit-adaptive tests, devkit-spec proposal and handoff tests,
-devkit-spec workflow and policy tests, and devkit-spec governance tests with the in-source rule tests. Split by
-test file, not by capability: one file often verifies rules of several capabilities, and two workers adding markers
-to one file would conflict. `dev_effort` stays `medium`: the review sample check carries the quality risk.
-
-Design, domain and operations: unaffected. The change adds pytest markers to existing tests only; no source, CLI,
-data model or operational procedure changes (`SPEC-contract-test-marker` owns the marker and its collection check).
-
-Non-Goals:
-
-- Hand-maintained status documents or status fields.
-- Storing generated status reports, test results or per-rule verification SHAs.
-- Blocking checks for planned rules without work.
-- Usecase-derived status display in the viewer (deferred by the user; a later proposal may add it).
-- Writing new tests or changing test behavior.
-- Tagging tests that only touch a rule without verifying it.
-
-Transition cost is not a constraint (user).
-
-### 4. Lifecycle & Retirement Criteria
-
-- Decomposed from ~~PROP-capability-contract-status~~ into `MS-capability-contract-status`; the parent draft is deleted in
-  the decomposition commit.
-- On acceptance: `devkit spec proposal accept contract-evidence-spec --by user` (after Planning, or `--direct` for an eligible draft)
-  and handoff with `devkit spec proposal handoff contract-evidence-spec`; decisions become ADRs at handoff.
-- On rejection: `status: rejected` only, with the user's reason in the commit message; a later hygiene pass writes the
-  rejection ADR and deletes the proposal.
-
+1. The handoff premises hold at base `0073a5806`: the baseline reproduces exactly (delivery 361/0, governance 57/0,
+   7670 collected tests project-wide, 685 rules across all areas) and the 162 primary rules are those the baseline
+   material lists.
+2. Rules of other areas a test verifies are tagged under criterion 6 and counted among the tags outside the 162
+   primary rules.
