@@ -1,7 +1,9 @@
 ---
-id: CAP-DLV-proposal-lifecycle
-title: Proposal lifecycle commands and handoff
-summary: "Proposal lifecycle operations validate and carry approved scope into a spec, preserving decisions, feedback and references. CLI, library, output and recovery contracts separate confirmed Git effects from pending final verification and bind proposal cleanup to pinned Git history."
+id: CAP-DLV-proposal-handoff
+aliases:
+  - CAP-DLV-proposal-lifecycle
+title: Proposal handoff
+summary: "Proposal handoff carries an accepted proposal into a spec bundle, preserving decisions, feedback and references, and prune removes the directories it leaves empty. The composed handoff separates confirmed Git effects from pending final verification; cleanup binds to pinned Git history."
 area: delivery
 status: active
 created_at: 2026-11-10
@@ -10,30 +12,35 @@ usecases:
 entrypoints:
   - packages/devkit-spec/src/devkit_spec/features/delivery/cli/proposals.py
   - packages/devkit-spec/src/devkit_spec/features/proposals/usecases/handoff.py
-  - packages/devkit-spec/src/devkit_spec/features/proposals/usecases/accept.py
 ---
 
-# [CAP-DLV-proposal-lifecycle] Proposal lifecycle commands and handoff
+# [CAP-DLV-proposal-handoff] Proposal handoff
 
 ## 1. Summary
 
-These operations create proposal/PADR files and carry an accepted proposal across layouts into Development.
-Composed acceptance and handoff also perform guarded Git lifecycle effects under Host-carried authority.
+Handoff carries an accepted proposal across layouts into Development, and prune removes the empty proposal
+directories a merged handoff leaves. The composed handoff also creates the Development worktree and commits the
+handoff under Host-carried authority.
 
 ## 2. Scope & Boundary
 
-- **In-Scope**: handoff writes, body and reference relocation, prune, command/library/output/error interfaces,
-  composed acceptance/handoff, review reports and partial-effect recovery.
-- **Out-of-Scope**: Planning/layout/eligibility and preservation policy (`CAP-DLV-proposal-planning`); workflow
-  evaluation (`CAP-DLV-workflow-orchestration`); generic spec scaffolding (`CAP-DLV-spec-bundles`).
+- **In-Scope**: handoff writes, body and reference relocation, prune, the `handoff` and `prune`
+  command/library/output/error interfaces, the composed handoff and its partial-effect recovery.
+- **Out-of-Scope**:
+  - Proposal and PADR creation and the Backlog `check`: `CAP-DLV-proposal-authoring`.
+  - Acceptance, `accept-plan`, review briefings and decision boundaries: `CAP-DLV-proposal-acceptance`.
+  - Planning, layout, eligibility and preservation policy: `CAP-DLV-proposal-planning`.
+  - The SDD approach precondition (`SPEC_LIFECYCLE_INACTIVE`): `CAP-DLV-delivery-workflows`, Adaptive development
+    applicability.
+  - Workflow evaluation: `CAP-DLV-workflow-orchestration`; generic spec scaffolding: `CAP-DLV-spec-bundles`.
 - **Non-Goals**: **Scope Excluded**: inferring approval, dispatching agents or granting publication authority.
 
 ## 3. Business Rules & Policies
 
-1. **Planning policy**: Lifecycle operations MUST retain the approval, eligibility, preservation and retirement
+1. **Planning policy**: Handoff operations MUST retain the approval, eligibility, preservation and retirement
    policies in `CAP-DLV-proposal-planning` §3; the interfaces below define their execution and recovery.
 2. **Verification boundary**: Confirmed Git effects MUST remain distinct from pending landed-head verification,
-   as specified under Host-authorized proposal lifecycle CLI.
+   as specified in 4.9.
 
 ## 4. Interfaces & Data Contracts
 
@@ -210,7 +217,7 @@ proposal as it was; their `feedback/` is scanned, since feedback stays current.
   citation; an existing query or fragment is retained separately as a selector. Rewrites retain `kind=link` or
   `kind=path`. Without Git history, with an untracked record, or when the record differs from HEAD, the citation
   remains unchanged and is reported as `unmapped`; no handoff archives the record, and the plain handoff creates no
-  commit (the composed handoff commits afterwards, Host-authorized proposal lifecycle CLI).
+  commit (the composed handoff commits afterwards, 4.9).
 
 | Unresolved reason | Meaning |
 | --- | --- |
@@ -258,59 +265,15 @@ extension is retried after inspecting current Git state and rerunning the approp
 Every command takes `-w/--workspace-root`, `--format text|json`, `-q`, `-v` and `--strict` (`CAP-HARN-command-mount`).
 
 ```bash
-uv run devkit spec proposal new fast-engine --title "Fast Engine" --target-area capabilities/governance/
-uv run devkit spec proposal new fast-engine --milestone MS-foundation --with-target-docs
-uv run devkit spec proposal new rate-limits --namespace api --task-kind bugfix --planning-effort low --dev-effort high
-uv run devkit spec proposal new fast-engine-v2 --supersedes PROP-fast-engine        # close by supersede
-uv run devkit spec proposal new fast-engine --summary "Replaces the regex rule engine with an AST parser."
-uv run devkit spec proposal padr fast-engine "Use AST parser"        # decisions/PADR-use-ast-parser.md
-uv run devkit spec proposal padr fast-engine "2024 roadmap" --slug roadmap-2024
-uv run devkit spec proposal accept-plan fast-engine --by user --mode accept_only   # local Host, plan-<slug> after review
-uv run devkit spec proposal accept fast-engine --by user --note "..."                # cloud-pr route (autohub), plan-<slug>
-uv run devkit spec proposal accept small-fix --by user --direct --check --note "<reason>"  # read-only first
-uv run devkit spec proposal accept small-fix --by user --direct --note "<reason>"   # base checkout, after the sweep
 uv run devkit spec proposal handoff fast-engine                      # status: accepted (plan-accept recorded)
 uv run devkit spec proposal prune [<slug>]                           # base checkout; finish's extension does it per slug
-uv run devkit spec proposal check fast-engine                        # before any Backlog edit, split or delete
 ```
 
-| Option | Command | Meaning |
-| --- | --- | --- |
-| `--title/-t` | `new` | Title (default: the slug). |
-| `--target-area/-a` | `new` | Capability area the proposal targets (default `capabilities/<area>/`); also the owned boundary. |
-| `--milestone/-m` | `new` | One existing MS ID at the global or a namespace roadmap root, or one of its aliases, written as the canonical ID; otherwise ARGUMENT_INVALID before writes, with a fix naming `devkit docs list milestone --all-namespaces`. Proposal membership only; not carried to `spec.md`. |
-| `--decomposed-from` | `new` | Editable draft PROP ID; checks source existence, draft status and absence of a Planning branch before writing. |
-| `--task-kind` | `new` | Write `task_kind: feature\|bugfix` (default `feature`); anything else is `ARGUMENT_INVALID`. |
-| `--planning-effort` | `new` | Write `planning_effort: low\|medium\|high` (default `medium`); anything else is `ARGUMENT_INVALID`. |
-| `--dev-effort` | `new` | Write `dev_effort: low\|medium\|high` (default `medium`); anything else is `ARGUMENT_INVALID`. |
-| `--supersedes` | `new` | Write `supersedes: PROP-<old>`; a value that is not another proposal's ID is `ARGUMENT_INVALID`, a proposal that does not exist `SPEC_PROPOSAL_NOT_FOUND`, one that is not `accepted` `SPEC_PROPOSAL_NOT_APPROVED`; nothing written. |
-| `--needs-decompose` | `new` | Write `needs_decompose: true`. |
-| `--namespace` | `new` | Write `namespace: <name>`: `global` or registered in `[[tool.docs.namespaces]]`, else `ARGUMENT_INVALID` with the valid names in `[FIX]`. Omitted: the namespace the current directory lies in (`CAP-DOCS-namespaces`), else no field and the bundle is global. |
-| `--slug` | `padr` | The PADR slug for its ID and file name (default: the title's slug); refused when its first segment has no letter. |
-| `--summary` | `new`, `padr` | Write `summary: <text>`. After stripping surrounding whitespace, empty, longer than 300 characters, or with a letter outside the Latin script: `ARGUMENT_INVALID` (`[TARGET] --summary`), nothing written. A promoted ADR keeps its PADR's summary. |
-| `--with-target-docs` | `new` | Also write `target-docs.md`. |
-| `--by` | `accept`, `accept-plan` | Required: `user` for explicit acceptance or `policy` under owning `plan-accept=auto`; other values are usage errors (exit `2`). |
-| `--note` | `accept` | The decision note; with `--direct` the eligibility reason, required (blank: `ARGUMENT_INVALID`, `[TARGET] --note`, before the proposal is read). |
-| `--direct` | `accept` | Accept an eligible draft on the base checkout, or repair an accepted proposal without its record and without a `worker` envelope (`CAP-DLV-proposal-planning` rule 14). |
-| `--check` | `accept` | Run every check of the form and write nothing. |
-| `--mode` | `accept-plan` | Required: `accept_only` accepts and integrates `plan-<slug>`; `accept_and_handoff` also prepares the Development handoff, left not started. Other values and a missing `--mode` are usage errors (exit `2`). |
-| `--effort` | `accept-plan` | The Development activity-effort `low`, `medium` or `high`; `accept_and_handoff` without it is `SPEC_PROPOSAL_APPROVAL_REPLY_INVALID`. |
-
-`accept` has no `--mode` or `--effort` and `accept-plan` has no `--note`, `--direct` or `--check`: each is a click
-usage error (exit `2`); no shim keeps the earlier composed form of `accept`. `accept-plan` has no dry run: its
-readiness refusals in preparation come before its first write and a later failure returns `needs_recovery` with
-`completed_steps`; its help names `devkit spec proposal report <slug>` and `devkit workflow envelope check --unit
-docs/proposals/PROP-<slug>` for the read-only material the Host presents.
+The composed `devkit spec proposal handoff <slug> --effort low|medium|high` is described in 4.9.
 
 ### 4.6 Output
 
 ```text
-[PROPOSAL: PROP-fast-engine path=docs/proposals/PROP-fast-engine/proposal.md dir=docs/proposals/PROP-fast-engine target_docs=- workflow=sdd-proposal planning_effort=medium dev_effort=medium]
-[NEXT_CMD: uv run devkit workflow next --unit docs/proposals/PROP-fast-engine]
-[PADR: PADR-use-ast-parser path=docs/proposals/PROP-fast-engine/decisions/PADR-use-ast-parser.md proposal=PROP-fast-engine]
-[PROPOSAL: PROP-fast-engine path=docs/proposals/PROP-fast-engine/proposal.md status=draft editable=yes]
-[ACCEPT_CHECK: PROP-small-fix form=direct path=docs/proposals/PROP-small-fix/proposal.md eligible=yes pending=-]
-[ACCEPTED: PROP-small-fix form=direct path=docs/proposals/PROP-small-fix/proposal.md status=accepted decision=docs/proposals/PROP-small-fix/decisions/02-gate-plan-accept.yaml]
 [HANDOFF: PROP-fast-engine spec=SPEC-fast-engine dir=specs/2026-10/20261013-fast-engine workflow=sdd-spec-feature dev_effort=medium]
 [TARGET_DOCS: specs/2026-10/20261013-fast-engine/target-docs.md]
 [MATERIALS: docs/materials/2026-10/20261013-fast-engine]
@@ -328,17 +291,6 @@ docs/proposals/PROP-<slug>` for the read-only material the Host presents.
 [OK: nothing to prune]
 ```
 
-- `new`: one `[PROPOSAL: ...]` line (`target_docs=-` without `--with-target-docs`, `workflow=-` when unbound, `planning_effort=<effort>`, `dev_effort=<effort>`), ending
-  with `namespace=<name>` when the bundle reports a namespace: the field written, else `global` in a workspace that
-  registers namespaces (none for a global bundle in a workspace without them); then `[NEXT_CMD: ...]` when
-  `proposal.md` is bound to `sdd-proposal`. JSON: `id`, `dir`, `path`, `target_docs`, `workflow`, `planning_effort`, `dev_effort`, `namespace`
-  (`null` when none is reported), `next_command`, `notices`.
-- `padr`: one `[PADR: ...]` line. JSON: `id`, `path`, `proposal`.
-- `check`: one `[PROPOSAL: ... status=draft editable=yes]` line. JSON: `id`, `path`, `status`, `editable`.
-- `accept`: `[ACCEPTED: <id> form=planning|direct|repair path= status=accepted decision=<record>]`; with `--check`
-  `[ACCEPT_CHECK: <id> form= path= eligible=yes|no pending=<requests>|-]` and nothing written; the result reports eligibility without a pending-intent condition. JSON: `proposal`, `path`,
-  `form`, `status` (the current one under `--check`), `checked`, `eligible`, `decision` (`null` under `--check`),
-  `pending`. `accept-plan` is described under the Host-authorized lifecycle CLI.
 - `handoff`: `[HANDOFF: ...]` (`workflow=-`: unbound; `dev_effort=<effort>` when the proposal declared `dev_effort`), `[TARGET_DOCS: ...]` and `[MATERIALS: ...]` when the bundle had
   them (`[MATERIALS: <dir> merged=yes]` when merged into an existing directory), one
   `[DROPPED_DUPLICATE: <path>]` per kept destination file whose identical proposal copy was dropped, one
@@ -360,91 +312,53 @@ docs/proposals/PROP-<slug>` for the read-only material the Host presents.
 
 ```python
 from devkit_spec.features.proposals import (
-    AcceptProposalUseCase,
-    CreateProposalUseCase,
     PruneProposalsUseCase,
     handoff_proposal,
 )
-from devkit_spec.features.proposals.usecases.scaffold import CreateProposalDecisionUseCase
 
-created = CreateProposalUseCase().execute(root, "fast-engine", title="Fast Engine", with_target_docs=True)  # CreatedProposal
-padr = CreateProposalDecisionUseCase()
-padr.execute(root, "fast-engine", "Use AST parser", summary="Parses rules with an AST.")  # CreatedDecision
-padr.execute(root, "fast-engine", "2024 roadmap", padr_slug="roadmap-2024")  # PADR-roadmap-2024
-accepted = AcceptProposalUseCase().execute(root, "small-fix", by="user", note="<reason>", direct=True)  # AcceptResult (check=True: read-only)
 result = handoff_proposal(root, "fast-engine")  # HandoffResult
 result.dir, result.workflow, result.dev_effort, result.decisions, result.rewritten, result.unresolved, result.notices
 PruneProposalsUseCase().execute(root, "fast-engine")  # list of removed dirs
 ```
 
-`CreateProposalUseCase().execute` also takes `target_area`, `milestone`, `task_kind`, `planning_effort`, `dev_effort`, `namespace`, `summary`, `supersedes`, `decomposed_from`,
-`needs_decompose` and `cwd` (the
-directory whose namespace applies when `namespace` is omitted);
 `carry_proposal_body` and `ensure_ac_ids` implement 4.2, `RelocationPlan`, `Rewritten` and `Unresolved` 4.3.
 
 ### 4.8 Codes
 
-`0` success; `1` a negative answer (`check`: `SPEC_PROPOSAL_IN_PLANNING`; `accept --check`: `eligible=no`) or a
-composed operation that stopped after some effects; `2` refused or failed (nothing was handed off or accepted).
+`0` success; `1` a composed handoff that stopped after some effects; `2` refused or failed (nothing was handed
+off).
 Warnings exit `0` (`1` under `--strict`, which never turns a `2` into a `1`). Every command an advisory or
 `[NEXT_CMD: ...]` names is written as the agent runs it, `uv run devkit ...`.
 
 | Code | Level | Class | Condition |
 | --- | --- | --- | --- |
-| `SPEC_PROPOSAL_SLUG_INVALID` | `ERROR` (`INPUT_ERROR`) | `ProposalSlugError` | The slug, or a PADR title or `--slug`, keeps no letter or digit after normalization; a new proposal's or PADR's slug, or at handoff a legacy proposal's or PADR's, has no letter in its first segment (`[FIX]`: rename it, or pass `--slug` to `padr`). |
-| `SPEC_PROPOSAL_EXISTS` | `ERROR` (`INPUT_ERROR`) | `ProposalExistsError` | `new`: the bundle or `PROP-<slug>.md` exists, or another document declares `PROP-<slug>` as an alias; `[TARGET]` lists it. |
-| `SPEC_PADR_EXISTS` | `ERROR` (`INPUT_ERROR`) | `ProposalDecisionExistsError` | `padr`: a document already declares the PADR ID; `[TARGET]` lists it. |
-| `SPEC_PROPOSAL_SLUG_CONFLICT` | `ERROR` (`INTERACTION`) | `ProposalSlugConflictError` | `SPEC-<slug>` exists (`[TARGET]`); the user picks another slug or drops the duplicate. |
-| `SPEC_PROPOSAL_NOT_FOUND` | `ERROR` (`INPUT_ERROR`) | `ProposalNotFoundError` | No bundle or single-file proposal has the slug (`padr`: no bundle); `new`: `--supersedes` names a proposal that does not exist. |
+| `SPEC_PROPOSAL_SLUG_INVALID` | `ERROR` (`INPUT_ERROR`) | `ProposalSlugError` | The slug keeps no letter or digit after normalization, or at handoff a legacy proposal's or PADR's slug has no letter in its first segment (`[FIX]`: rename it). |
+| `SPEC_PROPOSAL_NOT_FOUND` | `ERROR` (`INPUT_ERROR`) | `ProposalNotFoundError` | No bundle or single-file proposal has the slug. |
 | `SPEC_HANDOFF_NOT_READY` | `ERROR` (`INTERACTION`) | `HandoffNotReadyError` | The composed `proposal handoff --effort` finds no committed `proposal.md`, a proposal that is not accepted or needs decomposition, or no completed `sdd-proposal` Planning with its own `plan-accept`; `[DETAIL]` names the condition, `[TARGET]` the proposal. |
 | `SPEC_HANDOFF_BASE_DIRTY` | `ERROR` (`INTERACTION`) | `HandoffBaseDirtyError` | The composed handoff: the retained base checkout has uncommitted changes, listed in `[TARGET]`. |
 | `SPEC_HANDOFF_WORKTREE_CONFLICT` | `ERROR` (`INTERACTION`) | `HandoffWorktreeConflictError` | The composed handoff: a `dev-<slug>` worktree (`[TARGET]`) exists that devkit did not create for this accepted base, or holds changes or another commit; `[DETAIL]` says which. It is never reused or removed. |
 | `SPEC_HANDOFF_STALE` | `ERROR` (`INTERACTION`) | `HandoffStaleError` | The composed `proposal handoff --effort` CLI found the base, accepted plan or policy changed since its check, before any effect (exit `2`); or it created the Development worktree, which no longer holds the reviewed base commit or whose files setup changed, or whose handoff commit landed but is not one clean direct child of the reviewed base: the result is `status=needs_recovery` with this error listed, the worktree is kept for inspection and the command exits `1`. For a landed but unclean commit `[FIX]` repairs `dev-<slug>` in place and never reruns. |
 | `SPEC_HANDOFF_COMMIT_REFUSED` | `ERROR` (`INPUT_ERROR`) | `HandoffCommitRefusedError` | The composed handoff: `git commit` refused the handoff transaction in `dev-<slug>`; nothing landed, the writes stay staged there, `[DETAIL]` carries the commit output and `[TARGET]` every dirty path. The result is `status=needs_recovery` with `[HANDOFF_STOPPED: ...]` (or `[ACCEPTED_STOPPED: ...]`), `commit=-` and `[NEXT_ACTION: ...]`, exit `1`; `[FIX]` commits in that worktree after the cause is fixed, never a rerun. |
 | `SPEC_HANDOFF_REPLY_INVALID` | `ERROR` (`INPUT_ERROR`) | `HandoffReplyError` | The composed `proposal handoff` CLI needs `--effort low`, `--effort medium` or `--effort high` (an automatic handoff the proposal's `dev_effort`); the caller corrects the effort and reruns. |
-| `SPEC_PROPOSAL_REJECTED_PENDING` | `WARNING` | `ProposalRejectedPendingWarning` | `rules check -p hygiene` (whole workspace): a rejected proposal is still in the base; `[FIX]` finds the rejection commit, writes the rejection ADR and deletes the proposal in one commit (`CAP-DLV-proposal-planning` rule 9). |
-| `SPEC_PROPOSAL_IN_PLANNING` | `ERROR` (`BLOCKED`) | `ProposalInPlanningError` | `check` (exit `1`, its negative answer): Backlog may not change the proposal, because its `plan-<slug>` exists (locally or fetched; `CAP-DLV-proposal-planning` rule 13) or it is no longer `draft`. `padr` and `new --decomposed-from` (exit `2`): `plan-<slug>` exists and the checkout is not on it, or the parent left `draft`. |
-| `SPEC_PROPOSAL_INVALID` | `ERROR` (`INPUT_ERROR`) | `ProposalInvalidError` | `[TARGET]` names the file. A needed handoff pointer has no partial-supersession statement; or the proposal, its blueprint or a PADR cannot be read or its frontmatter does not parse; the composed acceptance or handoff finds a `task_kind`, effort, `title` or `summary` it cannot use; or, at handoff, `namespace` is not a string naming `global` or a registered namespace, `summary` is not a string, `task_kind` is not `feature` or `bugfix`, or `planning_effort`/`dev_effort` is present and not `low`, `medium` or `high`; or a same-path pair of regular files of a materials merge cannot be read for the byte comparison. |
-| `SPEC_PROPOSAL_NOT_APPROVED` | `ERROR` (`INTERACTION`) | `ProposalNotApprovedError` | `handoff`: status is not `accepted`, `plan-accept` was not given; `[FIX]` records it with `devkit spec proposal accept` after the user's acceptance. `new`: the proposal `--supersedes` names is not `accepted`; a supersede replaces an accepted proposal only. |
-| `SPEC_PROPOSAL_ACCEPTANCE_UNRECORDED` | `ERROR` (`INTERACTION`) | `ProposalAcceptanceUnrecordedError` | `handoff`, or the composed `accept-plan` on `plan-<slug>`: a bundle bound to `sdd-proposal` says `accepted` without an effective accepted `gate:plan-accept` (`CAP-DLV-proposal-planning` rule 2); nothing written. `[FIX]` names the slug's exact repair command. |
-| `SPEC_PROPOSAL_POLICY_NOT_AUTO` | `ERROR` (`BLOCKED`) | `ProposalPolicyNotAutoError` | `accept --by policy` or `accept-plan --by policy` while the owning `plan-accept` policy is not `auto`; nothing written. The composed form checks it before the checkout, and every command a composed refusal names keeps the caller's own `--by`. `[REPORT]` says the user accepts explicitly or changes the policy; no fix suggests `--by user`. |
-| `SPEC_PROPOSAL_ACCEPT_REFUSED` | `ERROR` (`INPUT_ERROR`) | `ProposalAcceptRefusedError` | `accept`: the status does not allow the form (a draft without `--direct`, a proposal in review with it, an accepted proposal whose record exists, a rejected one), or the proposal is single-file or unbound (`CAP-DLV-proposal-planning` rule 14). |
-| `SPEC_PROPOSAL_NOT_ELIGIBLE` | `ERROR` (`INTERACTION`) | `ProposalNotEligibleError` | `accept --direct`: one or more direct-acceptance conditions fail, each a `blocking:` detail; nothing written. `[FIX]` names the exact `worktree start plan-<slug>` command. `accept --check` reports the same conditions under `pending` as `eligible=no` and exits `1`. |
-| `SPEC_PROPOSAL_GATE_NOT_OPEN` | `ERROR` (`INTERACTION`) | `ProposalGateNotOpenError` | `accept`: the workflow did not open `gate:plan-accept` (a missing sweep, a hold); the status is restored, `[DETAIL]` lists the unmet checks and hold reasons and `[TARGET]` the proposal; the user resolves them with the agent before the same command reruns. |
+| `SPEC_PROPOSAL_INVALID` | `ERROR` (`INPUT_ERROR`) | `ProposalInvalidError` | `[TARGET]` names the file. A needed handoff pointer has no partial-supersession statement; or the proposal, its blueprint or a PADR cannot be read or its frontmatter does not parse; the composed handoff finds a `task_kind`, effort, `title` or `summary` it cannot use; or, at handoff, `namespace` is not a string naming `global` or a registered namespace, `summary` is not a string, `task_kind` is not `feature` or `bugfix`, or `planning_effort`/`dev_effort` is present and not `low`, `medium` or `high`; or a same-path pair of regular files of a materials merge cannot be read for the byte comparison. |
+| `SPEC_PROPOSAL_NOT_APPROVED` | `ERROR` (`INTERACTION`) | `ProposalNotApprovedError` | `handoff`: status is not `accepted`, `plan-accept` was not given; `[FIX]` records it with `devkit spec proposal accept` after the user's acceptance. |
+| `SPEC_PROPOSAL_ACCEPTANCE_UNRECORDED` | `ERROR` (`INTERACTION`) | `ProposalAcceptanceUnrecordedError` | `handoff`: a bundle bound to `sdd-proposal` says `accepted` without an effective accepted `gate:plan-accept` (`CAP-DLV-proposal-planning` rule 2); nothing written. `[FIX]` names the slug's exact repair command. |
 | `SPEC_PROPOSAL_NEEDS_DECOMPOSE` | `ERROR` (`INTERACTION`) | `ProposalNeedsDecomposeError` | The proposal carries `needs_decompose: true`; Backlog splits it into new drafts. |
-| `SPEC_PROPOSAL_WRONG_WORKTREE` | `ERROR` (`INPUT_ERROR`) | `ProposalWrongWorktreeError` | `handoff` in a checkout, linked or base, on another branch than `dev-<slug>`, at either `[tool.spec] worktree` level (`CAP-DLV-proposal-planning` rule 11); `[TARGET]` is the branch to run on and `[FIX]` starts `dev-<slug>`, or continues an existing one with its committed unit directory. `accept` without `--direct` on another branch than `plan-<slug>`. The composed `accept-plan` and `handoff --effort` off the retained base checkout, with the exact command in `[FIX]`. |
+| `SPEC_PROPOSAL_WRONG_WORKTREE` | `ERROR` (`INPUT_ERROR`) | `ProposalWrongWorktreeError` | `handoff` in a checkout, linked or base, on another branch than `dev-<slug>`, at either `[tool.spec] worktree` level (`CAP-DLV-proposal-planning` rule 11); `[TARGET]` is the branch to run on and `[FIX]` starts `dev-<slug>`, or continues an existing one with its committed unit directory. The composed `handoff --effort` off the retained base checkout, with the exact command in `[FIX]`. |
 | `SPEC_PROPOSAL_WORKFLOW_INVALID` | `ERROR` (`MAINTENANCE`) | `ProposalWorkflowError` | `task_kind: bugfix` and `sdd-spec-bugfix` does not resolve or validate; `[DETAIL]` carries devkit's code. |
 | `SPEC_PROPOSAL_TARGET_EXISTS` | `ERROR` (`BLOCKED`; `INTERACTION` for a merge conflict) | `ProposalTargetExistsError` | The spec bundle or an ADR file exists, a proposal path conflicts with the existing materials directory it would merge into (`INTERACTION`: `different-content`, `file-directory`, `symbolic-link`, `non-regular`, or the dated path is not a real directory; the fix names the first conflict's source, destination and kind), two PADRs map to one ADR, another document declares a promoted ADR's ID, the spec ID or a translated alias as its ID or an alias, two graduating IDs or translated aliases coincide, a carried bundle file clashes with a file or symbolic link of `materials/` (or `materials/` is itself a symbolic link), or the directory of the spec bundle, an ADR, the materials directory or a carried file resolves outside the workspace. |
 | `SPEC_PROPOSAL_HANDOFF_FAILED` | `ERROR` (`MAINTENANCE`) | `ProposalHandoffError` | A write failed; what was written is removed, the materials and carried files moved back, the proposal kept. When the roll-back was incomplete, `[DETAIL]` lists what could not be moved back or removed (kept, never deleted). |
 | `SPEC_PROPOSAL_CLEANUP_FAILED` | `WARNING` | `ProposalCleanupWarning` | The handoff completed but the proposal could not be removed, or the post-finish prune of the slug's empty proposal directories failed (`CAP-COLL-work-scope-registry`). |
 | `SPEC_PROPOSAL_LINK_UNRESOLVED` | `WARNING` | `ProposalLinkUnresolvedWarning` | Links or references into the proposal were left as they were; the `[UNRESOLVED_LINK]` lines list them. |
 | `SPEC_PROPOSAL_REFS_REWRITTEN` | `NOTICE` | `ProposalReferencesRewrittenNotice` | ID references now name the spec, the ADRs or the current ID of a stale reference (4.3); reread each `[REWRITTEN ... kind=id]` sentence. |
-| `SPEC_PROPOSAL_MILESTONE_INACTIVE` | `NOTICE` | `ProposalMilestoneInactiveNotice` | `new --milestone`: the canonical milestone is done or dropped; creation succeeds and the notice names its ID and state and advises membership review. Milestone status and completion assertions are unchanged; no approval gate is added and `--strict` still exits `0` for this notice. |
-| `SPEC_PROPOSAL_UNBOUND` | `NOTICE` | `ProposalUnboundNotice` | `new`: `sdd-proposal` is not available, `proposal.md` is unbound. `handoff`: `task_kind` is `feature` (or absent) and `sdd-spec-feature` is not available, `spec.md` is unbound. The `[FIX]` is `devkit workflow bind --unit <dir> --workflow <id>`. |
-| `ARGUMENT_INVALID` | `ERROR` (`INPUT_ERROR`) | devkit's `ArgumentError` | `accept`: `--direct` with a blank `--note`. `new`: `--namespace` is neither `global` nor registered, `--task-kind` is not `feature` or `bugfix`, `--planning-effort` or `--dev-effort` is not `low`, `medium` or `high`, `--supersedes` names no other proposal. `new`, `padr`: stripped `--summary` is empty, longer than 300 characters or not English. |
-| `DOCS_CONFIG_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.base.errors.DocsConfigError` | `[tool.docs]` is malformed and the namespace registry must be read: `new` without `--namespace global`, a proposal's `namespace` other than `global` at handoff, or a handoff in a linked worktree (`CAP-DOCS-namespaces`). |
+| `SPEC_PROPOSAL_UNBOUND` | `NOTICE` | `ProposalUnboundNotice` | `handoff`: `task_kind` is `feature` (or absent) and `sdd-spec-feature` is not available, `spec.md` is unbound. The `[FIX]` is `devkit workflow bind --unit <dir> --workflow <id>`. |
+| `DOCS_CONFIG_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.base.errors.DocsConfigError` | `[tool.docs]` is malformed and the namespace registry must be read: a proposal's `namespace` other than `global` at handoff, or a handoff in a linked worktree (`CAP-DOCS-namespaces`). |
 
+### 4.9 Composed handoff
 
-## Host-authorized proposal lifecycle CLI
-
-The Host presents the proposal's findings, source commit, target branch, worktree path and effects, receives the
-user's conversational decision under `ask`, then invokes the CLI. CLI invocation alone does not establish approval;
-the CLI does not accept a proof, token or published report and cannot authenticate the conversation. It revalidates
-source, base policy, workflow readiness, worktree provenance and cleanup targets before each mutation. `auto`
-authority comes only from the retained base policy.
-
-`devkit spec proposal accept-plan <slug> --by user|policy --mode accept_only|accept_and_handoff` (`--effort` selects
-the Development effort of `accept_and_handoff`) validates
-the reviewed `plan-<slug>`, records `status: accepted` and `gate:plan-accept`, commits the exact acceptance delta,
-and executes approved local Planning integration. Both modes return acceptance and merge effects with
-`verification=pending`; `accept_and_handoff` MUST leave handoff not started. Its continuation retains requested and
-selected mode, activity effort, authorized handoff scope, authority and landed SHA. The Host synchronizes dependencies
-and runs final checks in fresh processes, then invokes the existing handoff command under unchanged authority.
-Changed scope/effects require revalidation. `accept_only` completes only after its accepted landing passes final checks.
-WHEN a moved target changed the reviewed proposal directory, preparation MUST refuse before the acceptance commit
-with `SPEC_PROPOSAL_APPROVAL_NOT_READY`. Git conflicts refuse with `WORKTREE_MERGE_CONFLICT`. No old-runtime merged
-content rules or receipt checks run. A conflict-free moved target becomes the first parent and the exact acceptance
-commit the second parent (`ADR-post-merge-verification`).
+The composed handoff runs under the Host authorization `CAP-DLV-proposal-acceptance` 4.5 states: the Host presents
+the effects and receives the user's decision under `ask` before it invokes the CLI, CLI invocation alone does not
+establish approval, and the CLI revalidates its inputs before each mutation.
 
 `devkit spec proposal handoff <slug> --effort low|medium|high` validates an already accepted
 proposal on the retained base, creates or validates `dev-<slug>`, runs setup and sync, then performs proposal handoff
@@ -468,11 +382,7 @@ uncommitted in `dev-<slug>`; nothing is rolled back. The Host fixes the cause th
 dirty worktree (`SPEC_HANDOFF_WORKTREE_CONFLICT`). The plain `devkit spec proposal handoff <slug>` stays write-only:
 it commits nothing, and its writes are committed with the post-handoff link fixes.
 
-Both commands print one outcome (`ARCH-08-1-agent-output`). Acceptance prints
-`[ACCEPTED: PROP-<slug> status=accepted mode= authority= completed= target_sha= landed_sha= verification=pending handoff=not_started]`
-and `[NEXT_ACTION: "..."]` naming synchronization, final checks and the authorized fresh handoff continuation.
-Acceptance MUST NOT emit handoff worktree or commit fields before handoff occurs. JSON includes the continuation's
-mode, effort, unit, landed SHA, authority and handoff-authorized flag. The separate handoff command prints
+The command prints one outcome (`ARCH-08-1-agent-output`):
 `[HANDOFF: PROP-<slug> status=handed_off spec= dir= worktree= effort= authority= commit=]` and its next command.
 Successful Git effects exit `0` (`1` under strict warnings); this is not a final-test pass. A failure after effects
 prints the corresponding `_STOPPED` sentinel, completed effects, next action and errors, exiting `1`. A refusal
@@ -482,86 +392,6 @@ This composed handoff and `accept-plan --mode accept_and_handoff` read the `prop
 `devkit spec proposal handoff <slug>` in a `dev-<slug>` checkout is the Host-run step after the `proposal-handoff`
 decision and reads no policy itself.
 
-These operations do not dispatch a worker, create a pull request or authorize final Development integration. A
+This command does not dispatch a worker, create a pull request or authorize final Development integration. A
 partial result requires Git/worktree inspection; after an already-landed operation, recovery runs only a guarded
 remaining cleanup. `ADR-delivery-approval-and-lifecycle-authority` defines Host authorization and recovery boundaries.
-
-The composed `devkit spec proposal accept-plan <slug> --by user|policy --mode accept_only|accept_and_handoff` is
-the single Planning acceptance route of a local Host, which runs it itself (the basic `devkit spec proposal accept`
-records acceptance on the `cloud-pr` route): it already includes the integration and cleanup, so
-no git-operator job precedes or follows it, and git-operator has no acceptance operation. A refusal raised in
-preparation leaves nothing written. WHEN a refusal comes after the acceptance commit (a Git conflict or a target that moved between preparations), THEN the result is
-`needs_recovery` with `completed_steps` and the accepted, unmerged `plan-<slug>` returns to the Host with the
-reported code; the Host prepares the source on that branch (a base merge and `devkit rules fix` when the code
-calls for them) and only then reruns the same command, which continues from the acceptance commit. A rerun that
-would repeat a deterministic refusal is not made.
-
-
-## Proposal review briefings and combined acceptance
-
-`devkit spec proposal report <slug> [--source-sha <sha>]` prints the report template Markdown for the proposal at
-that source on stdout (JSON: `proposal`, `source_sha`, `report`), read-only; `--source-sha` defaults to the workspace
-`HEAD`, and JSON reports the resolved SHA. The source is a real full commit at clean current `plan-<slug>` HEAD (reviewing or accepted),
-or a clean accepted base HEAD for standalone handoff.
-Language is the owning workspace preference, normalized to ko/en. The briefing reports three sections for outcome,
-decisions and proposed approval effects (identifying the recommended Development effort), plus any boundary impacts,
-planning effort/support, open decisions/waivers and unverified areas.
-Proposal reports are not stored as shared artifacts; acceptance operates directly on the committed proposal files and git HEAD.
-
-`devkit spec proposal accept-plan` requires the Host to present the findings and effects before an `ask` invocation.
-Its result separates completed acceptance/integration from pending final verification and unstarted handoff.
-`--by user` records decision provenance; it is not an authenticated credential. Required-PR refuses this local route.
-
-The invocation binds exact source/base commits, Git and extension identities, effective configuration, environment,
-and cleanup targets. The common-directory integration lock covers acceptance and
-integration. Only the service-created acceptance record/status delta and its direct-child commit are permitted;
-normal commit gates and retained Git/authority checks still run. The base cannot advance during the
-invocation; a base that moved before it is merged by the integration itself. Cleanup
-revisions equal to the source SHA may follow only that exact verified acceptance child with identical targets.
-Both modes yield after accepted merge/cleanup; combined mode pins the landed result in its continuation. No final
-Development merge is authorized. If the Host conversation is declined, canceled or unavailable, the Host does not
-invoke the CLI and no lifecycle state changes.
-
-Partial progress returns completed steps, source/acceptance/landed SHAs, integration progress, worktree results and
-a next action. No executable credential survives a return or restart. The Host retains its existing decision for unchanged authorized handoff scope; changed effects need revalidation. Fresh decisions cover only additional effects: accepted Planning commits are never replayed, and strictly matched clean pinned worktrees can retry
-setup/handoff. Dirty or mismatched partial state requires inspection; it is never rolled back or treated as completed
-merely because a branch exists. The one exception is the acceptance commit itself: when the commit gate refuses
-it, nothing has landed, so the service withdraws its own two acceptance writes (the status change and the gate
-record), leaves the Planning worktree as it was and reports `SPEC_PROPOSAL_ACCEPT_COMMIT_REFUSED` with the gate's
-output as details. See `ADR-proposal-acceptance` and `ADR-delivery-approval-and-lifecycle-authority`.
-
-`proposal report` checks the slug and `--source-sha` before it reads the checkout, so a missing proposal is never
-reported as a dirty tree.
-
-| Code | Mode | Meaning | Action |
-| --- | --- | --- | --- |
-| `SPEC_REPORT_ARGUMENT_INVALID` | `INPUT_ERROR` | `report`: the slug is not a proposal slug or `--source-sha` is not a full lowercase commit SHA; `[TARGET]` is `SLUG` or `--source-sha`. | Correct the argument. |
-| `SPEC_REPORT_SOURCE_NOT_HEAD` | `INPUT_ERROR` | `report`: `--source-sha` is not the current commit of this checkout, nor of the proposal's `plan-<slug>` worktree (also when there is none). | Pass the current SHA or omit `--source-sha`. |
-| `SPEC_REPORT_SOURCE_DIRTY` | `INTERACTION` | `report`: the source checkout has uncommitted changes, listed in `[TARGET]`; they may be the user's work. | Once the user has decided what happens to them and the checkout is clean, rerun. |
-| `SPEC_REPORT_WRONG_CHECKOUT` | `INPUT_ERROR` | `report`: neither `plan-<slug>` with a proposal in review or accepted, nor the retained base with an accepted proposal. | Run it in the `plan-<slug>` worktree. |
-| `SPEC_REPORT_SOURCE_INVALID` | `INPUT_ERROR` | `report`: a committed record (`[TARGET]`) is not a regular file, a PADR's ID differs from its file name, an envelope is not a mapping, the proposal declares another ID, or an effort is not `low`, `medium` or `high`. | Correct and commit the record. |
-| `SPEC_PROPOSAL_NOT_FOUND` | `INPUT_ERROR` | `report`: the proposal is not in the source commit. | Pass the slug of a committed proposal. |
-| `SPEC_PROPOSAL_APPROVAL_NOT_READY` | `INTERACTION` | The composed acceptance: Planning on `plan-<slug>` has unmet checks, problems, open questions or holds, needs decomposition, is not in review at `direction-handoff`, or `plan-<slug>` does not exist; or the moved target changes the reviewed proposal directory; `[DETAIL]` lists each condition and `[TARGET]` the proposal or branch. | After the user agrees, finish Planning there and rerun; for a changed proposal scope, merge the base into `plan-<slug>`, run `devkit rules fix` on the proposal, commit and rerun. |
-| `SPEC_PROPOSAL_ACCEPT_COMMIT_REFUSED` | `INPUT_ERROR` | The composed acceptance: the commit gate refused the acceptance commit on `plan-<slug>` (`[TARGET]`); the writes were withdrawn and `[DETAIL]` carries the gate's output. | Run `uv run devkit rules check` there, fix and commit, then rerun. |
-| `SPEC_PROPOSAL_APPROVAL_REPLY_INVALID` | `INPUT_ERROR` | The requested or confirmed mode is not `accept_only` or `accept_and_handoff`, `accept_and_handoff` has no `low`, `medium` or `high` effort, or a reply widens `accept_only`; `[TARGET]` is `--mode` and `--effort`, only `--effort` for a missing effort. | The caller corrects the mode or effort and reruns. |
-| `SPEC_PROPOSAL_APPROVAL_STALE` | `INTERACTION` | Reviewed scope or exact acceptance delta changed. | Report what changed and the completed effects; after the user approves again, rerun for the remaining scope. |
-| `SPEC_CONFIG_INVALID` | `INPUT_ERROR` | The composed acceptance: the retained base's integration policy cannot run it (`INTEGRATION_CONFIG_INVALID` in `[DETAIL]`). | Correct `.devkit/config.toml` of the base checkout. |
-
-### Policy-aware decision boundaries
-
-`plan-accept`, `proposal-handoff`, and `dev-integration` independently allow `ask` or `auto`, default `ask`.
-CLI acceptance binds the source and base commits, configuration, environment and setup.
-Owning `plan-accept=auto` authorizes checked acceptance and the Planning merge regardless of Development's final-result
-policy. Source-only auto cannot grant authority, and prospective revocation refuses execution. With handoff auto it
-returns an authorized continuation using the accepted `dev_effort`, run only after Host final verification; with handoff ask it leaves the accepted proposal waiting
-for its separate start decision. The CLI `mode` is `accept_only` or `accept_and_handoff`; `accept_only` never starts Development even when both policies are auto, and cannot widen that requested scope.
-Handoff runs under Host-carried authority for `ask` or base policy authority for `auto`. Eligibility, Git identity and partial-effect recovery apply under either authority. Internal worker sequencing, review,
-retries and fixes inside the approved scope are delegated to the Host, rather than additional user approval gates.
-
-
-## Approach precondition
-
-Proposal creation, acceptance and handoff are SDD lifecycle mutations. WHILE the common approach is `adaptive-dev`,
-these operations MUST refuse before changing files, branches or records with `SPEC_LIFECYCLE_INACTIVE`.
-Read-only existing proposal inspection remains available. `CAP-DLV-delivery-workflows` owns the shared applicability
-boundary; the direct and composed operations use the same check.
