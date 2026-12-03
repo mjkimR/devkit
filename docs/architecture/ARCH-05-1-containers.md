@@ -121,7 +121,7 @@ their selected actual versions (`ADR-selective-package-versions`, `ARCH-07-deplo
 - **CLI**: `devkit docs` (`resolve`, `refs`, `list`, `search`), mounted through `devkit.commands`.
 - **Contents**: The document system: the document model (kinds, IDs, frontmatter, references, aliases), the
   document index and its memo, namespaces (`[[tool.docs.namespaces]]`), browse and search
-  (`devkit_docs.features.documents`); the implementations of the nine document rules and the entrypoint path
+  (`devkit_docs.features.documents`); the implementations of the document rules and the entrypoint path
   contract (`devkit_docs.features.governance`); the `DOCS_` codes and the proposal layout and effort vocabulary (`devkit_docs.base`).
   It registers the auto-selected `docs` bundle with its default `core` preset, document instructions and document
   rule assets. It knows no delivery process: the `devkit.docs.status_overlay` entry-point group lets a delivery
