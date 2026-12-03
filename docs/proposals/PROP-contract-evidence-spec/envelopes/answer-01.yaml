@@ -1,0 +1,15 @@
+kind: answer
+stage: direction-handoff
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-03T08:58:58.564233Z'
+status: completed
+summary: dlv-outside-paths decided
+findings: []
+checks: {}
+answers_to: worker-01.yaml
+answers:
+- question: dlv-outside-paths
+  choice: by-test-path
+  decision: Each backfill proposal tags every rule its own owned tests verify, whatever the area; the platform proposal covers the DLV rules whose tests live in its paths and the GOV capabilities implemented in devkit-agt (rules-engine, evaluation-lifecycle, rule-authoring).
+  by: host
