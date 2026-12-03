@@ -135,7 +135,10 @@ The exact Living Spec and guidance changes are in `PROP-planned-rule-markers-tar
   `CAP-DLV-proposal-planning`, two more delivery documents, two use cases, about a dozen spec bundle files and the
   rejected-proposal hygiene code (`materials/rejection-procedure-follow-up.md`), applies to every proposal with or
   without planned rules, and is deliverable alone. It therefore belongs to a separate follow-up proposal, not to this
-  one; this proposal changes no rejection text and only depends on the order above.
+  one; this proposal changes no rejection text and only depends on the order above. Its own paths that end a
+  proposal without delivery do change: a Planning return for decomposition restores the capability files in
+  `targets` to their merge-base content, and a supersede or abandon close deletes the proposal's planned rules
+  (`PADR-planned-direction-placement` 4; challenger round 2).
 - **Guidance**: exact new wording for the docs constitution, `living-spec-writing`, `capability-writing`, the
   capability template, the spec constitution §2, `planning.md`, the `planning-worker` contract, the Planning payload,
   `proposals-catalog.md`, `spec-sync` and the `target-docs.md` scaffold is in the blueprint §4-§5.

@@ -55,5 +55,10 @@ There is no reject command. Rejection is a manual status edit followed by the no
   retire them.
 - Closing open questions with `choice: null` answers on a branch that is deleted leaves no record; the report or
   ADR carries the reason instead.
+- The `rejected` status has dependents outside devkit-spec: `devkit_docs.features.documents.models.kinds`
+  (`terminal_statuses` including `rejected`, line 207), the status help in
+  `devkit_docs/features/documents/cli/commands.py` line 200 and `cli/search.py` line 49, and the
+  `SPEC_PLANNED_WORK_ENDED` trigger for a rejected proposal (`PADR-rule-markers` rule 8). Retiring or narrowing the
+  status updates them together.
 - Branch deletion goes through the existing discard path (`devkit worktree finish plan-<slug> --discard`) after the
   base commit, as in `UC-resolve-stale-activity-branches` Scenario 10.

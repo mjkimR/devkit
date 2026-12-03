@@ -24,6 +24,8 @@ targets:
   - file: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/AGENTS.md.jinja
   - file: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/planning.md
   - file: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/proposals-catalog.md
+  - file: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/backlog.md.jinja
+  - file: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/depth-and-close.md
   - file: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-delegate/references/payload.md
   - file: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-sync/SKILL.md
   - file: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/planning-worker.md.jinja
@@ -44,7 +46,7 @@ builds on the rule-ID and rule-reference decisions of `PROP-capability-rule-ids`
 | `CAP-DOCS-document-model` | In the capability-rule section that `PROP-capability-rule-ids` adds: marker grammar, keywords, position, lookalikes, the rule record's `marker` and `work`, and that a marker never changes the slug. In the prose-reference rules: a valid ID in a `planned` marker is a body reference with `marker: planned`; 3.3 rule 4 (link labels) stays, and a bracket followed by `:` is never a marker. The 4.2 reference record lists `marker` (null otherwise). | `PADR-rule-markers` 1-7 |
 | `CAP-DOCS-document-lookup` | The `refs` JSON reference keys (4.3) gain `marker`. `resolve` JSON `rules` items stay as `PROP-capability-rule-ids` defines them; exposing `marker` and `work` there is left to `PROP-rule-status-lookup`. | `PADR-rule-markers` 7 |
 | `CAP-GOV-spec-rules` | `RULE-document-reference` never reports a marker reference; its fix still rewrites alias and handed-off targets in markers. A new "Planned rule hygiene" section: the `spec-planned-rules` `devkit.hygiene` extension, its three `NOTICE` codes (`SPEC_PLANNED_WITHOUT_WORK`, `SPEC_PLANNED_WORK_ENDED`, `SPEC_PARTIAL_MALFORMED`) with trigger, `[TARGET]` and the statuses that raise nothing. | `PADR-rule-markers` 7-8 |
-| `CAP-DLV-proposal-planning` | Planning writes planned rules on its branch (`PADR-planned-direction-placement` 1, 3); the `target-docs.md` recommendation and body list shrink to the kept content (2), and `targets` is required when planned rules are written. Rule 9 (rejection) is not changed here: a separate follow-up proposal owns it (`PADR-planned-direction-placement` 4). | `PADR-planned-direction-placement` |
+| `CAP-DLV-proposal-planning` | Planning writes planned rules on its branch (`PADR-planned-direction-placement` 1, 3); the `target-docs.md` recommendation and body list shrink to the kept content (2), and `targets` is required when planned rules are written. Rule 13: a Planning return for decomposition restores the capability files in `targets` to their merge-base content before it is committed. Rule 9 (rejection) is not changed here: a separate follow-up proposal owns it (`PADR-planned-direction-placement` 4). | `PADR-planned-direction-placement` |
 | `CAP-DLV-proposal-lifecycle` | The scaffolded `target-docs.md` body (4.x scaffold description) matches §4 below. | `PADR-planned-direction-placement` 2 |
 | `CAP-DLV-delivery-roles` | `planning-worker` write row: "the proposal directory and the capability documents its `target-docs.md` `targets` list, planned rules of its own proposal only". §4.2 Scope: a proposal unit adds each capability `targets` file with source `planned-rules`. | `PADR-planned-direction-placement` 3 |
 
@@ -154,3 +156,10 @@ Bundle text uses placeholders only (`agent-asset-writing` Self-Containment).
 10. `spec-sync` step 1, new sub-bullet: "Planned rules: list them with `devkit docs refs SPEC-<slug> --direction in`.
     Remove the marker of each delivered rule, delete each rule a delivered replacement names, drop its `Replaces`
     sentence and give the replacement the replaced rule's name unless the change intends a new one. Re-point an undelivered rule to an open proposal or spec, or remove it and hand it off as deferred work."
+11. `planning.md` step 1, decomposition-return sub-bullet, appended: "Before that commit, restore each capability
+    file in `target-docs.md` `targets` to its content at the branch's merge base, so the return lands no planned
+    rule."
+12. `backlog.md.jinja` "Return from Planning for decomposition" step 2, appended: "Before merging, confirm the return
+    changes no capability document."
+13. `depth-and-close.md` Supersede and Abandon rows, Steps, appended: "and delete its planned rules (`devkit docs refs
+    PROP-<slug> --direction in`) in the same commit".

@@ -74,7 +74,10 @@ Chosen: A, written by Planning.
    reach it; the rejection is recorded as an ADR when it is lasting, and the branch is deleted. That procedure
    changes every rejection, with or without planned rules, and is delivered by its own proposal; this decision
    requires only that it is in force before Planning writes planned rules, so `PROP-planned-rule-markers` integrates
-   after it.
+   after it. Every other path that ends a proposal without delivery while keeping its Planning content on the base
+   removes the proposal's planned rules in the commit that ends it: a Planning return for decomposition restores each
+   capability file in `targets` to its content at the branch's merge base before the return is committed, and a
+   supersede or abandon close of an accepted proposal deletes its planned rules in the close commit.
 5. **Development**: `spec-sync` finds the spec's planned rules with `devkit docs refs SPEC-<slug> --direction in`
    (handoff has rewritten the proposal ID), removes the marker from each rule the spec delivers, deletes each current
    rule a delivered replacement names, drops the `Replaces` sentence and renames the replacement to the replaced
