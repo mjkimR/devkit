@@ -2,7 +2,7 @@
 id: PROP-proposal-lifecycle-capability-split
 title: Split CAP-DLV-proposal-lifecycle into single-capability documents
 summary: Splits CAP-DLV-proposal-lifecycle into one capability document per capability and repoints live references, so rule IDs later derive once from final single-capability documents.
-status: draft                         # draft | reviewing | accepted | rejected
+status: reviewing                       # draft | reviewing | accepted | rejected
 created_at: 2026-12-03
 target_area: capabilities/delivery/
 priority: high                        # critical | high | medium | low
