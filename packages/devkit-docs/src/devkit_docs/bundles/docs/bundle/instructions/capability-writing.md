@@ -22,8 +22,25 @@ Write each rule as one EARS sentence with an RFC 2119 keyword. Choose the templa
 
 - Combine clauses when a rule needs them: `WHILE <state>, WHEN <event>, ...`.
 - Keep one response per rule; split a rule with two responses into two numbered rules.
-- Start each rule with a short bold name, so reviews and other documents can point to it.
+- Start each rule with a short bold name: `1. **Name**: ...`.
 - End a rule a check enforces with that check: `RULE-<slug>` or a test path.
+
+## Rule IDs
+
+A column-0 numbered item that opens with a bold name is a rule, and its bold name is the source of its ID
+`<CAP ID>#<slug>`: the name lower-cased, code-span text kept without backticks, apostrophes dropped, accents folded
+to ASCII and every other run of characters turned into one `-`. `` **Use `--force` now** `` gives `use-force-now`.
+
+- Keep each bold name short and unique within the document; `RULE-capability-rule-ids` reports a slug two rules
+  share or a name that yields none.
+- Put any marker or note after the closing `**`: text outside the bold span never changes the ID.
+- Cite a rule as `` `<CAP ID>#<slug>` `` in a code span, never by its number.
+- Give an unnamed numbered item a bold name when something must point at it; bullets and nested items are never
+  rules.
+- When renaming a rule, update every citation of its old ID in the same change: the ID changes and no alias keeps
+  the old one. Search the old `<CAP ID>#<slug>` across the repository, because `RULE-document-reference` reports a
+  stale citation only in documents, steering files and quick references, not in bundle assets, source comments or
+  docstrings.
 
 ## Scope and Interfaces
 

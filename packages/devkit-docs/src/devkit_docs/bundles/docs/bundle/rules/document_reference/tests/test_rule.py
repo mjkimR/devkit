@@ -754,3 +754,82 @@ def test_namespace_glossary_owners_are_checked_and_fixed(tmp_path: Path) -> None
     fixed = check(RULE, tmp_path, targets=[path], fix=True)
     assert not _found(fixed)
     assert "[CAP-A-new]" in (tmp_path / path).read_text()
+
+
+_RULED = "1. **Some Rule**: text\n2. **Other**: text\n"
+
+
+def _rule_files(citations: str) -> dict[str, str]:
+    return {
+        "docs/capabilities/a/CAP-A-x.md": _doc("CAP-A-x", _RULED, "aliases: [CAP-A-old]\n"),
+        "docs/usecases/a/UC-a.md": _doc("UC-a", citations),
+    }
+
+
+def test_rule_citations_of_declared_slugs_pass(tmp_path: Path) -> None:
+    assert check(RULE, tmp_path, _rule_files("`CAP-A-x#some-rule` and `CAP-A-x#other`\n")) == []
+
+
+def test_invalid_and_undeclared_fragments_are_reported_in_documents(tmp_path: Path) -> None:
+    files = _rule_files("`CAP-A-x#missing` `CAP-A-x#Bad Name` `CAP-A-x#` `CAP-A-gone#a` `CAP-A-old#some-rule`\n")
+    assert [
+        (v.line, v.message, v.fixable) for v in check(RULE, tmp_path, files) if v.file == "docs/usecases/a/UC-a.md"
+    ] == [
+        (5, "CAP-A-x declares no rule missing", False),
+        (5, "rule citation CAP-A-x#Bad Name has no valid slug ([a-z0-9] words joined by '-')", False),
+        (5, "rule citation CAP-A-x# has no valid slug ([a-z0-9] words joined by '-')", False),
+        (5, "no document has the ID CAP-A-gone", False),
+        (5, "CAP-A-old is an alias of CAP-A-x; reference `CAP-A-x`", True),
+    ]
+
+
+def test_stale_rule_citations_in_history_are_not_reported(tmp_path: Path) -> None:
+    files = _rule_files("")
+    files["specs/2026-10/20261001-done/spec.md"] = _doc("SPEC-done", "`CAP-A-x#missing`\n", status="completed")
+    files["docs/materials/m.md"] = _doc("MAT-m", "`CAP-A-x#missing`\n")
+    assert check(RULE, tmp_path, files) == []
+    assert check(RULE, tmp_path, targets=["specs/2026-10/20261001-done/spec.md"]) == []
+
+
+def test_rule_citations_in_steering_files_and_quick_references_are_checked(tmp_path: Path) -> None:
+    files = _rule_files("")
+    text = "See `CAP-A-x#some-rule`, `CAP-A-x#missing` and `CAP-A-x#Bad Name`.\n"
+    files["docs/steering/product.md"] = "---\ntitle: Product\nsummary: Read before naming a feature.\n---\n" + text
+    files["guides/a.md"] = text
+    found = sorted((v.file, v.line, v.column, v.message) for v in check(RULE, tmp_path, files))
+    assert found == [
+        ("docs/steering/product.md", 5, 26, "CAP-A-x declares no rule missing"),
+        (
+            "docs/steering/product.md",
+            5,
+            48,
+            "rule citation CAP-A-x#Bad Name has no valid slug ([a-z0-9] words joined by '-')",
+        ),
+        ("guides/a.md", 1, 26, "CAP-A-x declares no rule missing"),
+        ("guides/a.md", 1, 48, "rule citation CAP-A-x#Bad Name has no valid slug ([a-z0-9] words joined by '-')"),
+    ]
+
+
+def test_an_alias_rule_citation_in_a_quick_reference_keeps_its_fragment(tmp_path: Path) -> None:
+    files = _rule_files("")
+    files["guides/a.md"] = "`CAP-A-old#some-rule`\n"
+    assert [(v.message, v.fixable) for v in check(RULE, tmp_path, files)] == [
+        ("CAP-A-old is an alias of CAP-A-x; reference `CAP-A-x`", True)
+    ]
+    check(RULE, tmp_path, fix=True)
+    assert (tmp_path / "guides/a.md").read_text() == "`CAP-A-x#some-rule`\n"
+
+
+def test_a_bracket_rule_citation_is_converted_whole(tmp_path: Path) -> None:
+    files = _rule_files("[CAP-A-x#some-rule] and [CAP-A-old#other] stay `CAP-A-x#some-rule`.\n")
+    violations = check(RULE, tmp_path, files)
+    assert {(v.message, v.fixable) for v in violations} == {
+        ("prose reference CAP-A-x#some-rule must be written `CAP-A-x#some-rule`, not [CAP-A-x#some-rule]", True),
+        ("prose reference CAP-A-old#other must be written `CAP-A-old#other`, not [CAP-A-old#other]", True),
+        ("CAP-A-old is an alias of CAP-A-x; reference `CAP-A-x`", True),
+    }
+    check(RULE, tmp_path, fix=True)
+    expected = _doc("UC-a", "`CAP-A-x#some-rule` and `CAP-A-x#other` stay `CAP-A-x#some-rule`.\n")
+    assert (tmp_path / "docs/usecases/a/UC-a.md").read_text() == expected
+    assert check(RULE, tmp_path, fix=True) == []
+    assert (tmp_path / "docs/usecases/a/UC-a.md").read_text() == expected

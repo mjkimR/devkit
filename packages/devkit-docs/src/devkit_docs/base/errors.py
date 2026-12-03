@@ -47,6 +47,25 @@ class DuplicateIdError(DocsError):
     fix = "Give each document its own ID: the ID follows the document's path (RULE-id-convention)"
 
 
+class UnresolvedRuleError(DocsError):
+    """A rule ID given to a command names a capability with no rule of that slug, or its fragment is not a valid slug
+    (``INPUT_ERROR``)."""
+
+    code = "DOCS_RULE_UNRESOLVED"
+    input_error = True
+    fix = (
+        "Pass <CAP ID>#<slug> with the slug of an existing rule: its bold name lower-cased, other characters as '-' "
+        f"({DEVKIT} docs resolve <CAP ID> shows the capability's path)"
+    )
+
+
+class DuplicateRuleError(DocsError):
+    """Several rules of one capability share the slug (``MAINTENANCE``); the rule ID is ambiguous."""
+
+    code = "DOCS_RULE_DUPLICATE"
+    fix = "Rename one of the rules so each bold rule name of the capability is unique (RULE-capability-rule-ids)"
+
+
 class DocsConfigError(DocsError, ConfigError):
     """The ``[tool.docs]`` table of ``.devkit/config.toml`` is malformed (``INPUT_ERROR``)."""
 

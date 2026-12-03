@@ -38,6 +38,10 @@ class Reference:
     ``end`` are character offsets of the ID in the document text (for a quoted frontmatter value, the quotes are
     included), so a rewrite replaces exactly what was read. ``bracket`` marks a ``[ID]`` body reference rather than
     the canonical `` `ID` ``.
+
+    A rule citation (``<CAP ID>#<fragment>``, ``ADR-rule-references``) keeps the document ID as ``target`` with its
+    offsets; ``rule`` is the fragment as written, valid slug or not, and ``rule_end`` the offset after it. Both are
+    ``None`` for a reference to a whole document.
     """
 
     target: str
@@ -49,6 +53,8 @@ class Reference:
     start: int
     end: int
     bracket: bool = False
+    rule: str | None = None
+    rule_end: int | None = None
 
     def to_dict(self) -> dict[str, object]:
         return {
@@ -59,7 +65,22 @@ class Reference:
             "line": self.line,
             "column": self.column,
             "bracket": self.bracket,
+            "rule": self.rule,
         }
+
+
+@dataclass(frozen=True, slots=True)
+class Rule:
+    """One rule of a capability (``ADR-capability-rule-ids``): a column-0 numbered item opening with a bold span.
+
+    ``name`` is the bold span's content, ``slug`` its ``ids.rule_slug`` (``""`` when the name yields none), ``line`` the
+    1-based line of the item and ``end_line`` the last non-blank line of its extent.
+    """
+
+    slug: str
+    name: str
+    line: int
+    end_line: int
 
 
 @dataclass(frozen=True, slots=True)
@@ -79,8 +100,9 @@ class Document:
     fields and prose), ``provenance`` the proposal and Unit origin fields retained outside the current reference graph.
     ``aliases`` are the well-formed previous or alternate IDs the document declares, ``alias_spans`` their
     ``(start, end)`` character offsets in the text (the quotes of a quoted item included), and ``alias_issues`` the
-    malformed ``aliases`` items the parser left out: identity issues, reported over every document. A parsed document
-    is shared between index loads of the same text and is never modified afterwards.
+    malformed ``aliases`` items the parser left out: identity issues, reported over every document. ``rules`` are the
+    rules of a capability in document order (empty for any other kind). A parsed document is shared between index loads
+    of the same text and is never modified afterwards.
     """
 
     id: str
@@ -93,6 +115,7 @@ class Document:
     aliases: tuple[str, ...] = ()
     alias_spans: tuple[tuple[int, int], ...] = ()
     alias_issues: list[Issue] = field(default_factory=list)
+    rules: tuple[Rule, ...] = ()
 
     @property
     def status(self) -> str:

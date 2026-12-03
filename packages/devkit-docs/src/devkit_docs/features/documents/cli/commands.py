@@ -3,12 +3,14 @@
 Text output (paths are relative to the workspace root):
 
 - ``resolve``: one ``[DOCUMENT: <id> kind= status= path=]`` line per resolved ID, with ``alias=<alias>`` when the
-  ID given is an alias of ``<id>`` (JSON: ``alias``, ``null`` for a declared ID); unresolved or duplicated IDs are
-  errors after the lines that did resolve.
+  ID given is an alias of ``<id>`` (JSON: ``alias``, ``null`` for a declared ID), and one
+  ``[CAP_RULE: <CAP ID>#<slug> document= document_status= path= line= name=]`` line per rule ID (JSON: ``rules``),
+  in argument order; unresolved or duplicated IDs and rules are errors after the lines that did resolve.
 - ``refs``: ``[REF: <id> path= status= fields= count=]`` per referenced (``--direction out``) or referencing
   (``--direction in``) document, in ID order; ``path=-`` is a reference to an ID no document declares. References
   written with an alias count as references to its document: ``--direction out`` groups them under the canonical
-  ID and ``--direction in`` includes them.
+  ID and ``--direction in`` includes them. For a rule ID ``<CAP ID>#<slug>``, ``in`` lists the documents citing that
+  rule and ``out`` the references written inside its extent.
 - ``list``: ``[DOCUMENT: <id> kind= status= path= title=]`` per document in kind, then ID order (feedback by
   severity first); a spec line adds ``tasks=<checked>/<total>`` of its ``tasks.md`` (``-`` without one) after
   ``path=``. Proposal lines add ``task_kind=``, ``planning_effort=`` and ``dev_effort=``; feedback lines add
@@ -51,6 +53,7 @@ from devkit_docs.features.documents.usecases.browse import (
     ListDocumentsUseCase,
     ReferenceDocumentsUseCase,
     ResolveDocumentsUseCase,
+    ResolvedRule,
     _feedback_fields,
     _overlay_fields,
     _proposal_fields,
@@ -102,18 +105,36 @@ def _finish(notices: Sequence[AdvisoryError]) -> None:
 @FORMAT_OPTION
 @boundary
 def resolve_cmd(ids: tuple[str, ...], workspace_root: str | None, output_format: str) -> None:
-    """Print the workspace-relative path of each document ID."""
+    """Print the workspace-relative path of each document ID. A rule ID (CAP-X#slug) also prints its line."""
     found, errors, notices = ResolveDocumentsUseCase().execute(resolve_root(workspace_root), ids)
     if is_json(output_format):
         echo_json(
             {
-                "documents": [{**document.to_dict(), "alias": alias} for document, alias in found],
+                "documents": [
+                    {**item[0].to_dict(), "alias": item[1]} for item in found if not isinstance(item, ResolvedRule)
+                ],
+                "rules": [item.to_dict() for item in found if isinstance(item, ResolvedRule)],
                 "errors": [error.to_dict() for error in errors],
                 "notices": [notice.to_dict() for notice in notices],
             }
         )
     else:
-        for document, alias in found:
+        for item in found:
+            if isinstance(item, ResolvedRule):
+                click.echo(
+                    sentinel(
+                        "CAP_RULE",
+                        item.id,
+                        document=item.document.id,
+                        document_status=item.document.status,
+                        path=item.document.path,
+                        line=item.rule.line,
+                        name=item.rule.name,
+                        **({"alias": item.alias} if item.alias else {}),
+                    )
+                )
+                continue
+            document, alias = item
             click.echo(
                 sentinel(
                     "DOCUMENT",
@@ -136,7 +157,7 @@ def resolve_cmd(ids: tuple[str, ...], workspace_root: str | None, output_format:
     type=click.Choice(["out", "in"]),
     default="out",
     show_default=True,
-    help="out: the documents ID references; in: the documents that reference ID",
+    help="out: the documents ID references; in: the documents that reference ID (for CAP-X#slug: inside or citing the rule)",
 )
 @LIMIT
 @OFFSET
@@ -146,9 +167,9 @@ def resolve_cmd(ids: tuple[str, ...], workspace_root: str | None, output_format:
 def refs_cmd(
     document_id: str, direction: str, limit: int, offset: int, workspace_root: str | None, output_format: str
 ) -> None:
-    """List the documents a document references, or the documents referencing it."""
+    """List the documents a document or a rule (CAP-X#slug) references, or the documents referencing it."""
     try:
-        document, keys, items, notices = ReferenceDocumentsUseCase().execute(
+        subject, keys, items, notices = ReferenceDocumentsUseCase().execute(
             resolve_root(workspace_root), document_id, direction, limit, offset
         )
     except AdvisoryError as exc:
@@ -157,7 +178,7 @@ def refs_cmd(
     if is_json(output_format):
         echo_json(
             {
-                "id": document.id,
+                "id": subject,
                 "direction": direction,
                 "total": len(keys),
                 "offset": offset,
@@ -178,7 +199,7 @@ def refs_cmd(
                     count=len(item.references),
                 )
             )
-        args = ["refs", document.id, "--direction", direction, *_paging_args(workspace_root, limit)]
+        args = ["refs", subject, "--direction", direction, *_paging_args(workspace_root, limit)]
         echo_page(COMMAND, len(keys), offset, limit, len(items), args)
     _finish(notices)
 

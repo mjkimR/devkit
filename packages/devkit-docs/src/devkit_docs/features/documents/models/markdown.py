@@ -16,8 +16,8 @@ come from the shared scanner (``devkit_agt.features.rules.scan``):
   ``[label]:`` and ``![alt]``) is blanked, so a link's text never counts as a
   bracket reference;
 - with ``keep_id_spans``, a single-backtick code span holding exactly one
-  document ID stays visible: `` `CAP-...` `` is how prose references a
-  document.
+  document ID or one rule citation stays visible: `` `CAP-...` `` is how prose
+  references a document, and `` `CAP-...#<slug>` `` a capability rule.
 
 ``body_start`` is where the body of a document text starts, after its frontmatter block.
 """
@@ -32,7 +32,7 @@ from dataclasses import dataclass
 from devkit_agt.features.rules.models.markdown import LineKind, closes_later, closing_run, scan
 from devkit_core.core.frontmatter import locate
 
-from devkit_docs.features.documents.models.ids import is_id
+from devkit_docs.features.documents.models.ids import is_id, split_citation
 
 
 @dataclass(frozen=True, slots=True)
@@ -107,7 +107,7 @@ class _Masker:
                     index = run_end
                     continue
                 finish = close + width
-                if not (self.keep_id_spans and width == 1 and is_id(line[run_end:close])):
+                if not (self.keep_id_spans and width == 1 and _reference_span(line[run_end:close])):
                     blank(index, finish)
                 index = finish
                 continue
@@ -134,6 +134,11 @@ class _Masker:
                         blank(index, end + 1)
             index += 1
         return "".join(out)
+
+
+def _reference_span(content: str) -> bool:
+    """Whether a code span's ``content`` is exactly one document ID or one rule citation."""
+    return is_id(content) or split_citation(content) is not None
 
 
 def visible_lines(

@@ -298,6 +298,16 @@
     },
     {
       "bundle": "docs",
+      "id": "capability-rule-ids",
+      "kind": "rule",
+      "paths": [
+        ".devkit/managed/docs/rules/capability_rule_ids/guide.md",
+        ".devkit/managed/docs/rules/capability_rule_ids/rule.py",
+        ".devkit/managed/docs/rules/capability_rule_ids/tests/test_rule.py"
+      ]
+    },
+    {
+      "bundle": "docs",
       "id": "decision-supersession",
       "kind": "rule",
       "paths": [
@@ -2040,7 +2050,7 @@
     },
     ".devkit/managed/docs/bundle.toml": {
       "mode": 420,
-      "sha256": "493e1636da96825950c9c307bac3ec9e45f6a2e8912289368d1a28221da339d5"
+      "sha256": "2d596a630e27acbb4085e0f67bf548ae7fe080dea8fc538df9b549aaec587fe3"
     },
     ".devkit/managed/docs/guidance/docs-pointer.md": {
       "mode": 420,
@@ -2052,7 +2062,7 @@
     },
     ".devkit/managed/docs/instructions/capability-writing.md": {
       "mode": 420,
-      "sha256": "fded30dfaf85dbe9da075973505483729df7e26faf061a89d465d1216d6f20f5"
+      "sha256": "abc8892566840667c5b7b4b60d47061e6576363ed6202bf9e25038200416ce8d"
     },
     ".devkit/managed/docs/instructions/contract-authoring.md": {
       "mode": 420,
@@ -2090,6 +2100,18 @@
       "mode": 420,
       "sha256": "0366fa533030d746754bc20754e2c902bb6a3a59053900bee7398b0fa528079b"
     },
+    ".devkit/managed/docs/rules/capability_rule_ids/guide.md": {
+      "mode": 420,
+      "sha256": "14f1838c7a15bff0bdc99b15c8a89727be8306d8f061d784c8637b63ace9aedd"
+    },
+    ".devkit/managed/docs/rules/capability_rule_ids/rule.py": {
+      "mode": 420,
+      "sha256": "8576e6ad64c6e9c0a2f88ad187eb800d35cdadd3ab7f758baeffaed50a67f2b4"
+    },
+    ".devkit/managed/docs/rules/capability_rule_ids/tests/test_rule.py": {
+      "mode": 420,
+      "sha256": "8615d1f73e889df768012aca4be49594ac5a13c156194f3b1c74455830904ee5"
+    },
     ".devkit/managed/docs/rules/code_entrypoints/guide.md": {
       "mode": 420,
       "sha256": "e27cbbf86a916053e2bdcfa9f0ee923c3b213f47a7820dcaba9da289f85dc06d"
@@ -2116,7 +2138,7 @@
     },
     ".devkit/managed/docs/rules/document_reference/guide.md": {
       "mode": 420,
-      "sha256": "7262bc62f8035ac7c31687ba2114531bbdd31bea7ceb3b29b27620faea82ff01"
+      "sha256": "491d3a0f68b556d6488371d53b030747ddd71a2597acf1cdfd368449d25cd2f3"
     },
     ".devkit/managed/docs/rules/document_reference/rule.py": {
       "mode": 420,
@@ -2124,7 +2146,7 @@
     },
     ".devkit/managed/docs/rules/document_reference/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "bad4f885e6490b744f4c87614164f1ed97f4097ab94ebe88a833b6966cbab32b"
+      "sha256": "22b035448fa7d98627d09874a2a956fb94d945c1fc414aa833d7b2cd9c952733"
     },
     ".devkit/managed/docs/rules/document_summary/guide.md": {
       "mode": 420,
@@ -2212,7 +2234,7 @@
     },
     ".devkit/managed/docs/templates/capability.md": {
       "mode": 420,
-      "sha256": "d74a11f88e0265a72489df0a966de18808fddadf9dceb66df61d9e71d167dad7"
+      "sha256": "8fe797d026e3490d8a7441ad7dc683b9d81c2458e5412120e0a32b6a64401e26"
     },
     ".devkit/managed/docs/templates/decision.md": {
       "mode": 420,

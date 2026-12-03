@@ -23,12 +23,16 @@ typed role relation fields on indexed materials:
   is added to the reference graph;
 - in the quick references (the ID-free Markdown files the ``quick_references`` setting matches, by default
   ``docs/development/``, ``guides/`` and the package and tool READMEs), every backtick-quoted ID must resolve, and one
-  written with an alias is fixable; they are not added to the reference graph either.
+  written with an alias is fixable; they are not added to the reference graph either;
+- a rule citation (``<CAP ID>#<fragment>``, ``ADR-rule-references``) whose fragment is not a valid slug or whose
+  slug the resolved capability declares no rule for, in current documents, steering files and quick references; in
+  historical files a stale rule citation is not reported (``ADR-capability-rule-ids`` rule 8).
 
 References resolve through ``DocumentIndex.canonical``: a declared ID always wins, an alias only when exactly one
 document declares it. The fix converts ``[ID]`` to `` `ID` ``, rewrites handed-off proposal references to the
 canonical spec and alias references to the canonical ID, never the ``proposal`` provenance field, in current
-documents and quick references only (within the targets, when the run names any).
+documents and quick references only (within the targets, when the run names any). A rule citation is converted and
+rewritten whole: the document ID changes, the fragment stays.
 """
 
 from __future__ import annotations
@@ -41,7 +45,7 @@ from devkit_agt.features.rules import Phase, RuleContext, Severity, Violation, m
 from devkit_agt.features.rules.services.builtins import BaseRule
 
 from devkit_docs.features.documents import Document, DocumentIndex, Reference, is_id, relation_prefixes
-from devkit_docs.features.documents.models.ids import ID_SOURCE, Kind
+from devkit_docs.features.documents.models.ids import CITATION_SOURCE, ID_SOURCE, Kind, is_rule_slug
 from devkit_docs.features.documents.models.markdown import visible_lines
 from devkit_docs.features.documents.models.model import is_unit_anchor
 from devkit_docs.features.documents.services.dependencies import cycle_members, on_cycles, target_problem
@@ -51,6 +55,7 @@ from devkit_docs.features.governance import FIX_COMMAND, document_index, is_mate
 
 RULE_ID = "RULE-document-reference"
 _CITED = re.compile(rf"(?<!`)`({ID_SOURCE})`(?!`)")
+_CITED_RULE = re.compile(rf"(?<!`)`{CITATION_SOURCE}`(?!`)")
 # The repository's ID-free quick references: developer references, installation guides and package READMEs.
 QUICK_REFERENCES = ("docs/development/**/*.md", "guides/**/*.md", "packages/*/README.md", "tools/*/README.md")
 type Add = Callable[..., None]
@@ -81,6 +86,32 @@ def _resolve_problem(index: DocumentIndex, target: str) -> str | None:
     if aliased:
         return f"{target} is an alias declared by {len(aliased)} documents: {', '.join(d.path for d in aliased)}"
     return f"no document has the ID {target}"
+
+
+def _written(target: str, rule: str | None) -> str:
+    """The reference as written: the ID, with ``#<fragment>`` for a rule citation."""
+    return target if rule is None else f"{target}#{rule}"
+
+
+def _fragment_problem(index: DocumentIndex, target: str, rule: str | None) -> tuple[str, str] | None:
+    """The message and remediation for the fragment of a rule citation whose document part resolves; ``None`` for a
+    document reference or a fragment naming a rule the capability declares."""
+    if rule is None:
+        return None
+    found = index.canonical(target)
+    if found is None:
+        return None
+    if not is_rule_slug(rule):
+        return (
+            f"rule citation {target}#{rule} has no valid slug ([a-z0-9] words joined by '-')",
+            "Cite the rule as <CAP ID>#<slug>: its bold name lower-cased, other characters as '-'",
+        )
+    if not index.rules_named(found[0], rule):
+        return (
+            f"{found[0].id} declares no rule {rule}",
+            "Correct the slug to a rule the capability declares; after a rule rename, cite its new ID",
+        )
+    return None
 
 
 def _alias_target(index: DocumentIndex, document: Document, target: str) -> str | None:
@@ -291,10 +322,11 @@ class DocumentReferenceRule(BaseRule):
             )
             return
         if ref.bracket and not historical:
+            written = _written(ref.target, ref.rule)
             add(
                 document,
                 ref.line,
-                f"prose reference {ref.target} must be written `{ref.target}`, not [{ref.target}]",
+                f"prose reference {written} must be written `{written}`, not [{written}]",
                 f"Run `{FIX_COMMAND}` to convert it to backticks",
                 column=ref.column,
                 fixable=True,
@@ -302,6 +334,9 @@ class DocumentReferenceRule(BaseRule):
         problem = _resolve_problem(index, ref.target)
         if problem is None:
             self._alias(index, document, ref, historical, add)
+            fragment = None if historical else _fragment_problem(index, ref.target, ref.rule)
+            if fragment is not None:
+                add(document, ref.line, fragment[0], fragment[1], column=ref.column)
             return
         if (
             historical
@@ -404,14 +439,26 @@ class DocumentReferenceRule(BaseRule):
             text = ctx.cache.read_text_strict(path)
             if text is None:
                 continue
-            for number, column, target in _citations(text):
-                if (path, number, target) in examined:
+            for number, column, target, rule in _citations(text):
+                if rule is None and (path, number, target) in examined:
                     continue
                 problem = _resolve_problem(index, target)
                 alias = problem is None and index.canonical_id(target) != target
                 if alias:
                     problem = (
                         f"{target} is an alias of {index.canonical_id(target)}; name `{index.canonical_id(target)}`"
+                    )
+                fragment = _fragment_problem(index, target, rule) if problem is None else None
+                if fragment is not None:
+                    found.append(
+                        Violation(
+                            rule_id=self.id,
+                            file=path,
+                            line=number,
+                            column=column + 1,
+                            message=fragment[0],
+                            remediation=fragment[1],
+                        )
                     )
                 if problem:
                     found.append(
@@ -451,9 +498,21 @@ class DocumentReferenceRule(BaseRule):
             text = ctx.cache.read_text_strict(path)
             if text is None:
                 continue
-            for number, column, target in _citations(text):
+            for number, column, target, rule in _citations(text):
                 problem = _resolve_problem(index, target)
                 canonical = index.canonical_id(target) if problem is None else None
+                fragment = _fragment_problem(index, target, rule) if problem is None else None
+                if fragment is not None:
+                    found.append(
+                        Violation(
+                            rule_id=self.id,
+                            file=path,
+                            line=number,
+                            column=column + 1,
+                            message=fragment[0],
+                            remediation=fragment[1],
+                        )
+                    )
                 if canonical is not None and canonical != target:
                     found.append(
                         Violation(
@@ -587,25 +646,33 @@ def _steering_files(ctx: RuleContext) -> Iterator[str]:
                 yield path
 
 
-def _citations(text: str) -> Iterator[tuple[int, int, str]]:
-    """``(line, column, ID)`` of each backtick-quoted ID in the visible text, the column 0-based on its line."""
+def _cited(text: str) -> Iterator[tuple[int, int, re.Match[str]]]:
+    """``(line number, line offset, match)`` of each backtick-quoted ID or rule citation in the visible text, in
+    reading order; group 1 is the ID and, for a citation, group 2 the fragment."""
     for line in visible_lines(text):
-        for match in _CITED.finditer(line.text):
-            yield line.number, match.start(), match.group(1)
+        matches = [*_CITED.finditer(line.text), *_CITED_RULE.finditer(line.text)]
+        for match in sorted(matches, key=lambda match: match.start()):
+            yield line.number, line.offset, match
+
+
+def _citations(text: str) -> Iterator[tuple[int, int, str, str | None]]:
+    """``(line, column, ID, fragment)`` of each backtick-quoted ID or rule citation in the visible text, the column
+    0-based on its line and the fragment ``None`` for a document citation."""
+    for number, _, match in _cited(text):
+        yield number, match.start(), match.group(1), match.group(2) if match.lastindex == 2 else None
 
 
 def _rewrite_citations(text: str, index: DocumentIndex) -> str:
     """``text`` with each backtick-quoted alias that resolves to one document replaced by its canonical ID; masking
     keeps offsets, so a visible line's ``offset`` plus the match position locates the span in ``text``."""
     edits: list[tuple[int, int, str]] = []
-    for line in visible_lines(text):
-        for match in _CITED.finditer(line.text):
-            target = match.group(1)
-            if _resolve_problem(index, target) is not None or (canonical := index.canonical_id(target)) == target:
-                continue
-            start = line.offset + match.start(1)
-            if text[start : start + len(target)] == target:
-                edits.append((start, start + len(target), canonical))
+    for _, offset, match in _cited(text):
+        target = match.group(1)
+        if _resolve_problem(index, target) is not None or (canonical := index.canonical_id(target)) == target:
+            continue
+        start = offset + match.start(1)
+        if text[start : start + len(target)] == target:
+            edits.append((start, start + len(target), canonical))
     for start, end, replacement in sorted(edits, reverse=True):
         text = text[:start] + replacement + text[end:]
     return text

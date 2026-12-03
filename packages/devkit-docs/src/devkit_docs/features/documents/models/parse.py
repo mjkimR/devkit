@@ -5,7 +5,10 @@ malformed block raises ``FrontmatterError``. A document is indexed only when
 its ``id`` (or, for a reconcile file, ``reconcile_id``) is a well-formed ID;
 ``id``, ``reconcile_id`` and ``status`` must be strings. Body references are
 `` `ID` `` code spans and ``[ID]`` brackets in prose (``markdown.visible_lines``);
-a heading line ``# ... ID ...`` does not reference the document's own ID.
+a heading line ``# ... ID ...`` does not reference the document's own ID. A
+rule citation `` `<CAP ID>#<fragment>` `` (or in brackets) is a reference to the
+capability that keeps its fragment (``ADR-rule-references``), and a capability
+document lists its rules (``models.rules``).
 
 ``aliases`` declares previous or alternate IDs of the document itself
 (``ADR-document-id-aliases``): a list of full IDs with the document's own
@@ -25,7 +28,7 @@ import yaml
 from devkit_core.core import FrontmatterError, safe_compose
 from devkit_core.core.frontmatter import load_header, locate
 
-from devkit_docs.features.documents.models.ids import ID_SOURCE, Kind, is_id, is_legacy_id, kind_of
+from devkit_docs.features.documents.models.ids import CITATION_SOURCE, ID_SOURCE, Kind, is_id, is_legacy_id, kind_of
 from devkit_docs.features.documents.models.markdown import visible_lines
 from devkit_docs.features.documents.models.model import (
     ALIASES,
@@ -39,9 +42,12 @@ from devkit_docs.features.documents.models.model import (
     Reference,
     is_unit_anchor,
 )
+from devkit_docs.features.documents.models.rules import capability_rules
 
 _CODE_SPAN_ID = re.compile(rf"`({ID_SOURCE})`")
 _BRACKET_ID = re.compile(rf"\[({ID_SOURCE})\]")
+_CODE_SPAN_CITATION = re.compile(rf"`{CITATION_SOURCE}`")
+_BRACKET_CITATION = re.compile(rf"\[{CITATION_SOURCE}\]")
 _STRING_FIELDS = (*IDENTITY_FIELDS, "status")
 
 
@@ -87,6 +93,8 @@ def parse_document(path: str, text: str) -> Document | None:
     document.references.extend(
         body_references(text, path=document.path, source_id=document.id, start=block.end, first_line=block.body_line)
     )
+    if kind is Kind.CAPABILITY:
+        document.rules = capability_rules(text, start=block.end, first_line=block.body_line)
     return document
 
 
@@ -210,8 +218,8 @@ def body_references(
 ) -> list[Reference]:
     """The prose references of ``text[start:]`` (a document body, its first line numbered ``first_line``) at ``path``.
 
-    `` `ID` `` code spans and ``[ID]`` brackets in prose (``markdown.visible_lines``), in reading order, with offsets
-    into ``text``. ``source_id`` is the referring document's ID (``""`` in each reference without one, as for a README
+    `` `ID` `` code spans and ``[ID]`` brackets in prose (``markdown.visible_lines``), and rule citations in either
+    form, in reading order, with offsets into ``text``. ``source_id`` is the referring document's ID (``""`` in each reference without one, as for a README
     or a material without frontmatter); only when it is given does a heading line ``# ... ID ...`` skip that ID.
     """
     refs: list[Reference] = []
@@ -219,9 +227,12 @@ def body_references(
         heading = source_id is not None and line.text.lstrip().startswith("# ")
         found = [(match, False) for match in _CODE_SPAN_ID.finditer(line.text)]
         found += [(match, True) for match in _BRACKET_ID.finditer(line.text)]
+        found += [(match, False) for match in _CODE_SPAN_CITATION.finditer(line.text)]
+        found += [(match, True) for match in _BRACKET_CITATION.finditer(line.text)]
         for match, bracket in sorted(found, key=lambda item: item[0].start()):
             target = match.group(1)
-            if heading and target == source_id:
+            cited = match.lastindex == 2
+            if heading and target == source_id and not cited:
                 continue
             refs.append(
                 Reference(
@@ -234,6 +245,8 @@ def body_references(
                     start=line.offset + match.start(1),
                     end=line.offset + match.end(1),
                     bracket=bracket,
+                    rule=match.group(2) if cited else None,
+                    rule_end=line.offset + match.end(2) if cited else None,
                 )
             )
     return refs
