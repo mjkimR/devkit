@@ -1,0 +1,20 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-03T08:06:33.402118Z'
+status: completed
+summary: 'Code-reviewer round 1 at 8e4168e70: AC-01..AC-11 covered by tests and live resolve/refs runs; no non-goal, no new feature edge, writes inside task boundaries; one P1: templated [FIX] on UnresolvedRuleError fails the agent-output contract test'
+findings:
+- issue: The [FIX] of UnresolvedRuleError (DOCS_RULE_UNRESOLVED) carries <CAP ID>#<slug> placeholders, breaking the runnable-fix contract (ARCH-08-1-agent-output)
+  evidence: packages/devkit-docs/src/devkit_docs/base/errors.py:56-60; packages/devkit/tests/integration/package/test_agent_output_contract.py::test_class_fixes_carry_no_placeholder fails
+  failure_condition: Any test-affected or CI run at the head; every DOCS_RULE_UNRESOLVED prints a templated [FIX]
+  suggested_action: Commit a placeholder-free fix string and rerun the contract test and test-affected
+  resolution: open
+  severity: P1
+checks:
+  tests: 'FAIL just test-affected --base 0f775a779: 2774 passed, 1 failed (test_class_fixes_carry_no_placeholder)'
+  lint: PASS devkit rules check --ci --base 0f775a779 (0 errors, 23 rules); just lint-check; just check
+diff_scope:
+  base: 0f775a779be0e82d0ad918de65604801b999885c
+  head: 8e4168e70441911260f2f972783a2128aff306b5

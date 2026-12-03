@@ -54,8 +54,8 @@ class UnresolvedRuleError(DocsError):
     code = "DOCS_RULE_UNRESOLVED"
     input_error = True
     fix = (
-        "Pass <CAP ID>#<slug> with the slug of an existing rule: its bold name lower-cased, other characters as '-' "
-        f"({DEVKIT} docs resolve <CAP ID> shows the capability's path)"
+        "Pass the capability ID, '#' and the slug of one of its rules: the rule's bold name lower-cased, every other "
+        "run of characters as '-'"
     )
 
 
