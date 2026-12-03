@@ -1,0 +1,39 @@
+kind: challenger
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-03T07:53:33.517285Z'
+status: completed
+summary: 'Round 2 on the q1 fold: split of the rejection procedure sound; integration-order dependency misses the decomposition return and abandon closes, and names no checkable ID; split needs the user''s agreement; inventory accurate with two gaps.'
+findings:
+- issue: The integration-order dependency covers only rejection; a Planning return for decomposition still merges plan-<slug> with its planned rules for a never-accepted draft
+  evidence: backlog.md.jinja Return from Planning for decomposition step 2; planning.md step 1; CAP-DLV-proposal-planning rule 13; PADR-rule-markers rule 8 (drafts raise nothing); target-docs §5 item 5
+  failure_condition: A run writes planned rules, a later turn returns the draft for decomposition, the Host merges it, and the base carries planned rules of an unaccepted draft with no notice until the parent is deleted.
+  suggested_action: The decomposition return removes the proposal's planned rules (restoring each targets capability file to its merge-base content) before it commits; state it in planning.md step 1 and PADR-planned-direction-placement 4.
+  resolution: open
+  severity: P1
+- issue: 'Decision needed: q1 was asked as deciding this proposal''s rejection text; the turn moved that work to a not-yet-existing follow-up and made this proposal''s integration wait for it'
+  evidence: worker-01.yaml q1 context; proposal.md Sequencing and Rejection bullets; answer-01 states the direction only
+  failure_condition: The user approves plan-accept expecting rejection handled here; integration then blocks on an unscaffolded follow-up and the milestone stalls.
+  suggested_action: 'Decision needed: (a) approve the split and scaffold the follow-up draft now, or (b) keep a minimal interim rule here (rule 9 and the sdd-proposal rejection bullet: branch not merged, deleted, ADR when lasting) and leave hygiene and legacy-status cleanup to the follow-up.'
+  resolution: open
+  severity: P2
+- issue: The integration dependency cannot be checked because the follow-up has no PROP ID for depends_on
+  evidence: proposal.md depends_on [PROP-capability-rule-ids] only; Sequencing line; PADR-planned-direction-placement §6
+  failure_condition: A later Host integrates dev-planned-rule-markers before the follow-up lands and status-only rejections carry planned rules onto the base.
+  suggested_action: Scaffold the follow-up draft and add its ID to depends_on; name it in the Sequencing sentence and PADR §6.
+  resolution: open
+  severity: P2
+- issue: Abandoning or superseding an accepted proposal keeps its planned rules on the base
+  evidence: depth-and-close.md Supersede and Abandon rows; UC-resolve-stale-activity-branches Scenario 10; PADR-planned-direction-placement 5 covers delivery only
+  failure_condition: An abandoned accepted proposal's planned rules stay as accepted direction until someone acts on a non-blocking notice.
+  suggested_action: The close removes the proposal's planned rules in the same Backlog commit.
+  resolution: open
+  severity: P3
+- issue: The follow-up's status decision couples to PADR-rule-markers' rejected trigger and devkit-docs uses of rejected that the inventory omits
+  evidence: PADR-rule-markers rule 8; materials Consequences bullet 2; devkit_docs features/documents/models/kinds.py:207, documents/cli/commands.py:200, cli/search.py:49
+  failure_condition: The follow-up retires rejected without seeing the docs kind model or this proposal's notice trigger.
+  suggested_action: Add those sites and the PADR-rule-markers trigger to the materials inventory as dependents of the status decision.
+  resolution: open
+  severity: P3
+checks: {}
