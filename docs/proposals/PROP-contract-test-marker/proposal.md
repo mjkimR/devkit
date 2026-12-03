@@ -25,6 +25,12 @@ boundaries:
     - packages/devkit/pyproject.toml
     - packages/devkit-docs/src/devkit_docs/
     - packages/devkit-docs/tests/
+    - packages/devkit-docs/README.md
+    - .devkit/architecture.toml
+    - docs/capabilities/documents/
+    - docs/architecture/ARCH-05-2-components.md
+    - docs/steering/glossary.md
+    - docs/development/reference/README.md
   excludes:
     - docs/decisions/
     - specs/
@@ -73,8 +79,47 @@ Scope:
 - Generate a coverage report from the markers.
 - Choose a plugin home without forbidden import edges: `devkit-dist` stays free of `devkit_agt` and the MCP SDK, and
   `devkit-core` imports no application package.
-- Planning decides whether skipped or xfail tests count as evidence.
-- The `pyproject.toml` files are owned for their `[tool.pytest]` sections only.
+- Skipped and xfail tests: decided in Planning (below).
+- The `pyproject.toml` files are owned for their `[tool.pytest]` sections only, plus the `pytest11` entry point in
+  `packages/devkit-docs/pyproject.toml`. Development also writes the new capability
+  `docs/capabilities/documents/CAP-DOCS-contract-evidence.md`, the new feature directory
+  `packages/devkit-docs/src/devkit_docs/features/evidence/` and the adapter
+  `packages/devkit-docs/src/devkit_docs/adapters/pytest_plugin.py`.
+
+### Planning decisions
+
+Target documents: `target-docs.md`. Evidence: `MAT-contract-marker-planning-evidence`.
+
+- **Q2 (plugin home)**, `PADR-contract-marker-plugin`: the plugin is `devkit_docs.adapters.pytest_plugin`, loaded
+  through a `pytest11` entry point of `devkit-docs`, so the root run, `just test <module>` and package-directory
+  runs all load it without any `conftest.py` or `-p` option. Every workspace pytest configuration except
+  `devkit-dist` sets `required_plugins = ["devkit-docs"]`; every one adds `--strict-markers`; `devkit-dist` declares
+  the marker in `markers` so `just test-dist` (no `devkit-docs`) accepts markers unvalidated. No source import edge
+  is added, and `devkit-dist` configuration names no `devkit_docs` module. The consumer effect of the entry point is
+  Planning question q1.
+- **Q3' (evidence source)**, `PADR-collected-rule-evidence`: settled here for both proposals. The index comes only
+  from `pytest --collect-only` with the plugin's `--contract-index PATH`, from one complete collection; there is no
+  static scan. `devkit docs evidence` runs that collection from the workspace root with its own interpreter and the
+  project's pytest configuration and deletes the temporary index. Full collection costs 1.9-8.4 s here.
+  Recommendation for `PROP-rule-status-lookup`: reuse the `devkit_docs.features.evidence` collection use case for
+  the lookup and the status report; accept one collection per call or add a cache keyed by the test tree.
+- **Skipped and xfail tests**: a collected marker test counts unless it carries an unconditional `skip` or any
+  `xfail` mark; a `skipif` with a runtime condition counts and is flagged `conditional`; excluded tests stay listed
+  with their reason. An `xfail` declares the behavior does not hold yet, and an unconditional skip never runs, so
+  neither may promote a rule to `implemented`.
+- **Report surface**: `devkit docs evidence [ID]...` with `--area`, `--uncovered`, paging, `--format text|json`;
+  `[RULE_EVIDENCE: ...]`, `[EVIDENCE_TEST: ...]` and `[EVIDENCE_SUMMARY: ...]` lines or one JSON object; exit `0`
+  with uncovered rules, `2` on `EVIDENCE_COLLECTION_FAILED` or `EVIDENCE_COLLECTION_UNAVAILABLE`
+  (`target-docs.md` section 1). The name avoids "coverage", which `just test-cov` already uses for code coverage.
+- **Marker form**: one or more positional rule IDs; a document ID without a rule fragment, keyword arguments or no
+  argument fail collection with `CONTRACT_MARKER_INVALID`; an unresolved rule fails with `DOCS_RULE_UNRESOLVED`;
+  aliases resolve to canonical IDs through `devkit docs resolve`, so either rename policy of
+  `PROP-capability-rule-ids` works.
+- **Feature home**: a new `devkit_docs.features.evidence` feature with edges to `devkit_docs.features.documents`
+  and `devkit_dist.features.project` in `.devkit/architecture.toml`; the pytest adapter sits beside
+  `adapters/cli.py` (`ARCH-05-2-components` 1.1).
+- **Size**: M holds: one plugin, one feature with one command, ten one-to-two-line configuration edits and one new
+  capability. `dev_effort` stays `medium`.
 
 Sequencing: Depends on `PROP-capability-rule-ids`. Precedes `PROP-rule-status-lookup` and the three backfill proposals.
 
