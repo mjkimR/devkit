@@ -50,6 +50,7 @@ def test_invalid_milestone_never_creates_bundle(workspace: Path, value: str) -> 
     assert not (workspace / "specs").exists()
 
 
+@pytest.mark.contract("CAP-DLV-spec-bundles#optional-fields")
 def test_cli_and_handoff_preserve_provenance(workspace: Path) -> None:
     milestone(workspace)
     CreateProposalUseCase().execute(workspace, "parent")

@@ -34,6 +34,7 @@ def test_spec_new_registers_its_created_bundle_without_an_extra_command(tmp_path
     assert load_token(open_session(task).location.token_path) == data["scope"]["token"]
 
 
+@pytest.mark.contract("CAP-COLL-work-scope-registry#one-token-per-worktree")
 def test_registration_failure_keeps_created_spec_and_existing_owner_token(tmp_path: Path) -> None:
     task = development_worktree(tmp_path)
     session = open_session(task)
@@ -59,6 +60,7 @@ def test_spec_creation_registration_failure_preserves_primary_output(tmp_path: P
     assert "SPEC_SCOPE_" not in result.output and "SCOPE_ACK" not in result.output
 
 
+@pytest.mark.contract("CAP-DLV-spec-bundles#binding", "CAP-DLV-spec-bundles#bugfix-bundles-start-with-spec-md-only")
 def test_spec_new_task_kind_selects_the_spec_workflow(tmp_path: Path) -> None:
     task = development_worktree(tmp_path)
     write_workflow(task, "sdd-spec-bugfix")
@@ -82,6 +84,7 @@ def test_spec_new_feature_task_kind_binds_like_no_option(tmp_path: Path) -> None
     "options",
     [["--task-kind", "bugfix", "--workflow", "sdd-spec-bugfix"], ["--task-kind", "chore"], ["--task-kind", " "]],
 )
+@pytest.mark.contract("CAP-DLV-spec-bundles#binding", "CAP-DLV-spec-bundles#validate-before-writing")
 def test_spec_new_task_kind_refusals_write_nothing(tmp_path: Path, options: list[str]) -> None:
     task = development_worktree(tmp_path)
     write_workflow(task, "sdd-spec-bugfix")

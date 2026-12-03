@@ -78,6 +78,7 @@ def test_handoff_refuses_a_summary_that_is_not_a_string(workspace: Path, value: 
     assert proposal.is_file() and not (workspace / "specs").exists()
 
 
+@pytest.mark.contract("CAP-DLV-spec-bundles#validate-before-writing")
 @pytest.mark.parametrize("summary", ["", "   ", "로그인 세션을 정의한다.", "Defines the ログイン flow."])
 def test_empty_or_non_english_summary_is_an_argument_error(workspace: Path, summary: str) -> None:
     with pytest.raises(ArgumentError) as raised:

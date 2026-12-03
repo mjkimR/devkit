@@ -22,5 +22,6 @@ def test_spec_skill_routes_to_the_adaptive_dev_entry() -> None:
 
 
 @pytest.mark.parametrize("path", GUIDANCE)
+@pytest.mark.contract("CAP-DLV-adaptive-development#one-name")
 def test_guidance_names_no_former_approach(path: str) -> None:
     assert "incubat" not in text(path).lower(), path

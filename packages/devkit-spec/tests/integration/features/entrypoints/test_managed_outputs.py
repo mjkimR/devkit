@@ -18,6 +18,7 @@ def _derive_boundaries(root: Path, write: Write, *paths: str) -> tuple[set[str],
     return {pair.code for pair in pairs}, {item.value: str(item.reason) for item in skipped}
 
 
+@pytest.mark.contract("CAP-TRACE-code-entrypoints#managed-outputs")
 def test_known_outputs_are_excluded_without_receipt(workspace: Path, write: Write) -> None:
     paths = (".devkit/managed/", ".devkit/managed/docs/rule.py", ".devkit/installation.json")
     candidates, skipped = _derive_boundaries(workspace, write, *paths, "src/pkg/")
@@ -27,6 +28,7 @@ def test_known_outputs_are_excluded_without_receipt(workspace: Path, write: Writ
     assert [classify_boundary(path) for path in paths] == [(path.rstrip("/"), None) for path in paths]
 
 
+@pytest.mark.contract("CAP-TRACE-code-entrypoints#managed-outputs")
 def test_receipt_distinguishes_generated_directories_and_authored_siblings(workspace: Path, write: Write) -> None:
     managed_receipt(write, ".claude/skills/generated.md", ".agents/generated.md", "src/projected.py")
     write(".claude/skills/generated.md", "generated")

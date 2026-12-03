@@ -113,6 +113,7 @@ def test_accept_cli_refuses_invalid_mode(pending):
 
 
 @pytest.mark.parametrize("output_format", ["json", "text"])
+@pytest.mark.contract("CAP-DLV-delivery-workflows#decision-boundaries-and-authority")
 def test_accept_cli_uses_plan_accept_auto_when_development_remains_ask(pending, output_format):
     repo, planning = pending
     config = repo / ".devkit/config.toml"
@@ -202,6 +203,10 @@ def test_accept_and_handoff_without_effort_is_refused_by_the_use_case(pending):
     assert git(repo, "show-ref") == before and planning.exists()
 
 
+@pytest.mark.contract(
+    "CAP-DLV-delivery-workflows#decision-boundaries-and-authority",
+    "CAP-DLV-proposal-acceptance#planning-policy",
+)
 def test_a_policy_acceptance_is_never_redirected_to_the_user(pending):
     repo, planning = pending
     # Under plan-accept=ask the policy refusal wins, even off the base checkout.
@@ -252,6 +257,7 @@ def test_accept_cli_integrates_a_moved_target_without_a_base_merge(pending):
     assert payload["verification"] == "pending"
 
 
+@pytest.mark.contract("CAP-DLV-proposal-acceptance#verification-boundary")
 def test_accept_cli_text_names_the_merged_target_and_the_disclosure(pending):
     repo, _ = pending
     moved = _advance(repo, "docs/unrelated.md", "Unrelated base change.\n")
@@ -314,6 +320,7 @@ def _refuse_handoff_commit(repo: Path, tmp_path: Path) -> None:
     git(repo, "config", "core.hooksPath", str(hooks))
 
 
+@pytest.mark.contract("CAP-DLV-delivery-workflows#acceptance", "CAP-DLV-proposal-acceptance#verification-boundary")
 def test_acceptance_yields_before_handoff_evaluation(pending, monkeypatch):
     from devkit_spec.features.delivery.usecases import native_handoff
 
@@ -375,6 +382,10 @@ QUESTION = """\
 
 
 # SPEC-git-operator-planning-completion-route AC-05 (GOP-03)
+@pytest.mark.contract(
+    "CAP-DLV-delivery-workflows#proposal-planning-ends-at-handoff",
+    "CAP-DLV-proposal-acceptance#planning-policy",
+)
 def test_a_question_recorded_at_direction_handoff_holds_the_composed_acceptance(pending):
     repo, planning = pending
     unit = "docs/proposals/PROP-idea"
@@ -461,6 +472,7 @@ def cleanup_fails_once(monkeypatch):
 
 
 @pytest.mark.parametrize("output_format", ["json", "text"])
+@pytest.mark.contract("CAP-DLV-delivery-workflows#acceptance", "CAP-DLV-proposal-acceptance#verification-boundary")
 def test_partial_acceptance_retains_landed_revision_and_authorized_continuation(
     pending, cleanup_fails_once, output_format
 ):

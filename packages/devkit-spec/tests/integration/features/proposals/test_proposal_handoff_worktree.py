@@ -36,6 +36,7 @@ def _worktree(repo: Path, name: str, *args: str) -> Path:
     return path
 
 
+@pytest.mark.contract("CAP-DLV-proposal-planning#hand-off-on-the-slugs-development-branch")
 @pytest.mark.parametrize("detached", [False, True])
 def test_a_handoff_in_another_tasks_worktree_is_refused_before_writing(repo: Path, detached: bool) -> None:
     linked = _worktree(repo, "other", "--detach") if detached else _worktree(repo, "other", "-b", "other-task")
@@ -67,6 +68,7 @@ def test_the_development_branch_of_the_slug_hands_off(repo: Path) -> None:
     assert result.stdout.startswith(f"[HANDOFF: PROP-{SLUG} spec=SPEC-{SLUG} ")
 
 
+@pytest.mark.contract("CAP-DLV-proposal-planning#hand-off-on-the-slugs-development-branch")
 def test_the_base_checkout_is_guarded_too(repo: Path) -> None:
     with pytest.raises(ProposalWrongWorktreeError, match="in the checkout of branch main"):
         handoff_proposal(repo, SLUG, today=TODAY)  # the accepted proposal would be deleted from the base itself
@@ -76,6 +78,7 @@ def test_the_base_checkout_is_guarded_too(repo: Path) -> None:
     assert (spec_dir(repo, SLUG) / "spec.md").is_file()
 
 
+@pytest.mark.contract("CAP-DLV-proposal-planning#hand-off-on-the-slugs-development-branch")
 @pytest.mark.parametrize("level", ["auto", "required"])
 def test_both_worktree_levels_guard_a_linked_worktree(repo: Path, level: str) -> None:
     linked = _worktree(repo, "other", "-b", "feature/rate-limits")

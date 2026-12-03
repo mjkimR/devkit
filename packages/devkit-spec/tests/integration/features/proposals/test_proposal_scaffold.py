@@ -182,6 +182,10 @@ def test_new_documents_get_slugs_the_id_convention_accepts(workspace: Path) -> N
     assert not (workspace / "docs/proposals/PROP-2024-budget").exists()
 
 
+@pytest.mark.contract(
+    "CAP-DLV-proposal-planning#a-proposal-and-a-spec-never-share-a-slug",
+    "CAP-DLV-proposal-authoring#planning-policy",
+)
 def test_slug_conflicts_with_an_existing_spec(workspace: Path, write: Write) -> None:
     write("specs/2026-09/20260901-demo/spec.md", "---\nid: SPEC-demo\nstatus: completed\n---\n")
     write("docs/capabilities/broken.md", "---\nid: [unterminated\n")  # an unrelated broken document
@@ -290,6 +294,7 @@ def test_create_proposal_rolls_back_a_failed_write(workspace: Path, monkeypatch:
     assert CreateProposalUseCase().execute(workspace, "fast-engine", with_target_docs=True, today=TODAY).target_docs
 
 
+@pytest.mark.contract("CAP-DLV-proposal-planning#formal-responsibility-impact")
 def test_generated_blueprint_records_change_specific_formal_impact(workspace: Path) -> None:
     created = CreateProposalUseCase().execute(workspace, "formal-impact", with_target_docs=True, today=TODAY)
     target = created.to_dict()["target_docs"]

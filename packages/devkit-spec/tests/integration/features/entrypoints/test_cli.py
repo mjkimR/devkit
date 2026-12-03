@@ -45,6 +45,7 @@ def bundles(workspace: Path, write: Write) -> Path:
     return workspace
 
 
+@pytest.mark.contract("CAP-TRACE-code-entrypoints#spec-dir")
 def test_single_bundle(bundles: Path) -> None:
     result = _derive(bundles, "--spec", "specs/2026-10/20261001-one")
     assert result.exit_code == 0, result.output
@@ -62,6 +63,7 @@ def test_single_bundle(bundles: Path) -> None:
     assert absolute.stdout == result.stdout
 
 
+@pytest.mark.contract("CAP-TRACE-code-entrypoints#spec-dir")
 def test_input_and_option_errors(bundles: Path, write: Write) -> None:
     result = _derive(bundles, "--spec", "specs/2026-10/20261004-four", "--format", "json")
     assert result.exit_code == 2
@@ -84,6 +86,7 @@ def test_input_and_option_errors(bundles: Path, write: Write) -> None:
     assert result.exit_code == 2 and "(SPEC_ENTRYPOINTS_INPUT_INVALID)" in result.stderr
 
 
+@pytest.mark.contract("CAP-TRACE-code-entrypoints#all")
 def test_all_aggregates_and_skips_bundles(bundles: Path) -> None:
     result = _derive(bundles, "--all", "--skipped")
     assert result.exit_code == 0, result.output
@@ -125,6 +128,7 @@ def test_apply_with_targets(bundles: Path) -> None:
     assert "declared=src/other(1),src/pkg(2)]" in result.stdout and result.stdout.endswith("applied=0]\n")
 
 
+@pytest.mark.contract("CAP-TRACE-code-entrypoints#exclude-path")
 def test_code_and_exclude_filters(bundles: Path) -> None:
     result = _derive(bundles, "--all", "--code", "src/other")
     assert "new=src/other(1) " in result.stdout
@@ -134,6 +138,7 @@ def test_code_and_exclude_filters(bundles: Path) -> None:
     assert _code(_derive(bundles, "--all", "--code", "../x", "--format", "json")) == "DOCS_ENTRYPOINTS_PATH_INVALID"
 
 
+@pytest.mark.contract("CAP-TRACE-code-entrypoints#code-path")
 def test_unmatched_code_is_refused_before_writing(bundles: Path) -> None:
     result = _derive(
         bundles,
@@ -167,6 +172,7 @@ def test_unmatched_code_is_refused_before_writing(bundles: Path) -> None:
     assert "entrypoints" not in (bundles / USECASE).read_text()
 
 
+@pytest.mark.contract("CAP-TRACE-code-entrypoints#code-path")
 def test_file_code_under_a_directory_candidate_is_applied(bundles: Path) -> None:
     args = ("--spec", "specs/2026-10/20261001-one", "--apply", "--target", "CAP-X-one", "--code", "src/pkg/b.go")
     result = _derive(bundles, *args)
@@ -308,6 +314,7 @@ def test_derive_pages_documents_and_counts_missing_apart(bundles: Path) -> None:
 
 @pytest.mark.parametrize("code", [".agents/generated.md", ".agents/generated/"])
 @pytest.mark.parametrize("apply", [False, True])
+@pytest.mark.contract("CAP-TRACE-code-entrypoints#code-path", "CAP-TRACE-code-entrypoints#managed-outputs")
 def test_generated_selectors_cannot_be_synthesized_from_authored_ancestor(
     bundles: Path, write: Write, code: str, apply: bool
 ) -> None:

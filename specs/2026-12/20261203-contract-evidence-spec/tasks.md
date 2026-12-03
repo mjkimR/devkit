@@ -8,23 +8,23 @@ plan: PLAN-contract-evidence-spec
 
 ## Phase 1: Tagging
 
-- [ ] **Task 1.1**: Tag G1: devkit-adaptive tests, in-source rule tests, governance, package and unit tests
-  - **_Boundary**: `packages/devkit-adaptive/tests/`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/rules/proposal_boundaries/tests/`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/rules/reconcile_contract/tests/`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/rules/spec_lifecycle/tests/`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/rules/spec_progress/tests/`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/rules/task_coverage/tests/`, `packages/devkit-spec/tests/integration/features/governance/`, `packages/devkit-spec/tests/integration/package/`, `packages/devkit-spec/tests/unit/`
+- [x] **Task 1.1**: Tag G1: devkit-adaptive tests, in-source rule tests, governance, package and unit tests
+  - **_Boundary**: `packages/devkit-adaptive/tests/`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/rules/proposal_boundaries/tests/`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/rules/reconcile_contract/tests/`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/rules/spec_lifecycle/tests/`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/rules/spec_progress/tests/`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/rules/task_coverage/tests/`, `packages/devkit-spec/tests/integration/features/governance/`, `packages/devkit-spec/tests/integration/package/`, `packages/devkit-spec/tests/unit/`, `.devkit/installation.json` (sync output)
   - _Requirements: AC-01, AC-02_
   - **Verification**: `uv run pytest --collect-only -q packages/devkit-adaptive/tests packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/rules packages/devkit-spec/tests/integration/features/governance packages/devkit-spec/tests/integration/package packages/devkit-spec/tests/unit`
-- [ ] **Task 1.2**: Tag G2: spec bundle guidance tests
+- [x] **Task 1.2**: Tag G2: spec bundle guidance tests
   - **_Boundary**: `packages/devkit-spec/tests/integration/bundles/spec/`
   - _Requirements: AC-01, AC-02_
   - **Verification**: `uv run pytest --collect-only -q packages/devkit-spec/tests/integration/bundles/spec`
-- [ ] **Task 1.3**: Tag G3: proposal tests
+- [x] **Task 1.3**: Tag G3: proposal tests
   - **_Boundary**: `packages/devkit-spec/tests/integration/features/proposals/`
   - _Requirements: AC-01, AC-02_
   - **Verification**: `uv run pytest --collect-only -q packages/devkit-spec/tests/integration/features/proposals`
-- [ ] **Task 1.4**: Tag G4: E2E, delivery and policy tests
+- [x] **Task 1.4**: Tag G4: E2E, delivery and policy tests
   - **_Boundary**: `packages/devkit-spec/tests/e2e/`, `packages/devkit-spec/tests/integration/features/delivery/`, `packages/devkit-spec/tests/integration/features/policy/`
   - _Requirements: AC-01, AC-02_
   - **Verification**: `uv run pytest --collect-only -q packages/devkit-spec/tests/e2e packages/devkit-spec/tests/integration/features/delivery packages/devkit-spec/tests/integration/features/policy`
-- [ ] **Task 1.5**: Tag G5: scope, worker and entrypoints tests
+- [x] **Task 1.5**: Tag G5: scope, worker and entrypoints tests
   - **_Boundary**: `packages/devkit-spec/tests/integration/features/scope/`, `packages/devkit-spec/tests/integration/features/worker/`, `packages/devkit-spec/tests/integration/features/entrypoints/`
   - _Requirements: AC-01, AC-02_
   - **Verification**: `uv run pytest --collect-only -q packages/devkit-spec/tests/integration/features/scope packages/devkit-spec/tests/integration/features/worker packages/devkit-spec/tests/integration/features/entrypoints`

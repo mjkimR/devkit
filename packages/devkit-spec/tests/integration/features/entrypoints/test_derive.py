@@ -53,6 +53,7 @@ def test_covers_and_overlaps_compare_whole_segments() -> None:
     assert overlaps("src/", "src/a/b.py") and overlaps("src/a/b.py", "./src") and not overlaps("src/*", "src")
 
 
+@pytest.mark.contract("CAP-TRACE-code-entrypoints#entrypoint-bearing-documents")
 def test_entrypoint_bearing() -> None:
     assert entrypoint_bearing("docs/capabilities/x/CAP-X-a.md")
     assert entrypoint_bearing("docs/usecases/x/UC-a.md")
@@ -74,6 +75,7 @@ def test_load_bundle_parses_boundaries(workspace: Path, write: Write) -> None:
     assert [task.title for task in bundle.tasks] == ["**Task 1**: engine", "**Task 2**: docs"]
 
 
+@pytest.mark.contract("CAP-TRACE-code-entrypoints#spec-dir")
 def test_load_bundle_errors(workspace: Path, write: Write) -> None:
     with pytest.raises(EntrypointsInputMissingError) as missing:
         load_bundle(workspace, "specs/2026-10/missing")
@@ -91,6 +93,7 @@ def test_load_bundle_errors(workspace: Path, write: Write) -> None:
     assert (bundle.spec_id, bundle.targets) == ("20261002-bad", ())
 
 
+@pytest.mark.contract("CAP-TRACE-code-entrypoints#code-side")
 def test_parse_boundaries_keeps_globs_and_strips_only_wrapping_bold() -> None:
     tasks = parse_boundaries("- [ ] t\n  - **_Boundary**: **src/a/**, src/**, `src/b/` (note), **src/c/**, N/A\n")
     assert [task.values for task in tasks] == [["src/a/", "src/**", "src/b/", "src/c/", "N/A"]]
@@ -99,12 +102,14 @@ def test_parse_boundaries_keeps_globs_and_strips_only_wrapping_bold() -> None:
     assert [(task.index, task.values) for task in before] == [(0, ["src/x"]), (1, [])]
 
 
+@pytest.mark.contract("CAP-TRACE-code-entrypoints#code-side")
 def test_indented_continuation_lines_join_the_boundary() -> None:
     # AC-01: the value continues on lines indented deeper than its label line.
     wrapped = "- [ ] t\n  - **_Boundary**: src/a.py,\n    src/b.py,\n    src/c.py\n  - _Requirements: AC-01_\n"
     assert [task.values for task in parse_boundaries(wrapped)] == [["src/a.py", "src/b.py", "src/c.py"]]
 
 
+@pytest.mark.contract("CAP-TRACE-code-entrypoints#code-side")
 def test_a_boundary_ends_at_a_list_item_blank_line_fence_or_shallower_line() -> None:
     # AC-02
     text = (
@@ -153,6 +158,7 @@ def test_notes_with_commas_are_removed_before_splitting() -> None:
         ("specs/2026-10/20261001-x/feedback/y.md", "excluded-tree"),  # never an entrypoint, only a scope path
     ],
 )
+@pytest.mark.contract("CAP-TRACE-code-entrypoints#skipped-entries")
 def test_classify_boundary_skips(raw: str, reason: str) -> None:
     assert classify_boundary(raw) == (None, reason)
 
@@ -187,6 +193,12 @@ def test_derive_skips_a_declared_feedback_file(workspace: Path, write: Write) ->
     assert {item.value: str(item.reason) for item in skipped}[feedback] == "excluded-tree"
 
 
+@pytest.mark.contract(
+    "CAP-TRACE-code-entrypoints#skipped-entries",
+    "CAP-TRACE-code-entrypoints#candidates",
+    "CAP-TRACE-code-entrypoints#document-side",
+    "CAP-TRACE-code-entrypoints#pairs",
+)
 def test_derive_states_folding_and_skips(workspace: Path, write: Write) -> None:
     fixture(write)
     pairs, skipped = derive(workspace, load_bundle(workspace, BUNDLE), documents(workspace))
@@ -212,6 +224,7 @@ def test_derive_states_folding_and_skips(workspace: Path, write: Write) -> None:
     assert [pair.doc_path for pair in pairs] == sorted(pair.doc_path for pair in pairs)
 
 
+@pytest.mark.contract("CAP-TRACE-code-entrypoints#document-side")
 def test_derive_reports_targets_that_are_not_documents(workspace: Path, write: Write) -> None:
     fixture(write)
     write("docs/capabilities/x/CAP-X-noid.md", "---\ntitle: no id\n---\n")
@@ -246,6 +259,7 @@ def _pair(code: str, spec: str, **fields: object) -> Pair:
     return Pair(code=code, spec=spec, exists=True, **(defaults | fields))  # type: ignore[arg-type]
 
 
+@pytest.mark.contract("CAP-TRACE-code-entrypoints#all")
 def test_aggregate_counts_specs_and_min_count() -> None:
     first = [_pair("src/a", "SPEC-1", task=1), _pair("src/a/x.go", "SPEC-1", folded_into="src/a")]
     second = [_pair("src/a", "SPEC-2", task=3), _pair("src/b", "SPEC-2")]
@@ -266,6 +280,7 @@ def test_aggregate_counts_specs_and_min_count() -> None:
     }
 
 
+@pytest.mark.contract("CAP-TRACE-code-entrypoints#exclude-path")
 def test_exclude_and_select() -> None:
     pairs = [
         _pair("AGENTS.md", "S"),

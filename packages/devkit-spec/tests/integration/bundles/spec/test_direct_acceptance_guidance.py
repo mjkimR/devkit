@@ -5,6 +5,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
 from distsupport.guidance import assert_rule
 from spec_support.bundle_text import flat, raw, text
 
@@ -13,6 +14,7 @@ from devkit_spec.features.proposals import CreateProposalUseCase
 ACCEPT = "devkit spec proposal accept"
 
 
+@pytest.mark.contract("CAP-DLV-proposal-planning#one-writer-of-an-acceptance")
 def test_acceptances_are_recorded_with_the_accept_command() -> None:
     for rel in (
         "workflows/sdd-proposal.md",
@@ -26,6 +28,10 @@ def test_acceptances_are_recorded_with_the_accept_command() -> None:
     assert "--action accept --by user`, written only after" not in workflow  # no hand-recorded plan-accept
 
 
+@pytest.mark.contract(
+    "CAP-DLV-delivery-workflows#proposal-planning-ends-at-handoff",
+    "CAP-DLV-proposal-planning#one-writer-of-an-acceptance",
+)
 def test_backlog_states_the_direct_acceptance_procedure() -> None:
     backlog = text("skills/spec/references/backlog.md")
     assert "Until direct acceptance exists" not in backlog
@@ -51,6 +57,10 @@ def test_backlog_states_the_direct_acceptance_procedure() -> None:
     assert_rule(raw("skills/spec/references/effort.md"), "direct acceptance", "no planning run", "no effort")
 
 
+@pytest.mark.contract(
+    "CAP-DLV-proposal-planning#backlog-changes-only-a-draft-not-in-planning",
+    "CAP-HARN-agent-guidance#classification",
+)
 def test_the_lowering_rule_names_the_session_reclassification() -> None:
     assert_rule(raw("AGENTS.md"), "lower it only through", "session reclassification of a queued draft")
     backlog = raw("skills/spec/references/backlog.md")

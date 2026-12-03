@@ -25,6 +25,7 @@ def _new(root: Path, slug: str = "review") -> Path:
     return proposal.parent
 
 
+@pytest.mark.contract("CAP-DLV-proposal-handoff#feedback-and-materials")
 def test_mixed_feedback_follows_status_and_rewrites_links(workspace: Path, write: Write) -> None:
     bundle = _new(workspace)
     for state in ("open", "promoted", "resolved", "dismissed", "forwarded"):
@@ -62,6 +63,7 @@ def test_only_open_feedback_creates_no_materials(workspace: Path, write: Write) 
     assert (spec_dir(workspace, "review") / "feedback/only.md").read_text() == content
 
 
+@pytest.mark.contract("CAP-DLV-proposal-handoff#planning-policy")
 @pytest.mark.parametrize(
     "content",
     [

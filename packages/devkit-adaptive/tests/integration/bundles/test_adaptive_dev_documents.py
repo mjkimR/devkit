@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
 from distsupport.guidance import assert_rule
 
 PACKAGE = Path(__file__).parents[3]
@@ -27,12 +28,14 @@ def test_skill_routes_to_the_documents_reference_with_a_read_condition() -> None
     assert_rule(text, "write only documents", "next decision", "retained behavior")
 
 
+@pytest.mark.contract("CAP-DLV-adaptive-development#current-state-documents")
 def test_documents_reference_uses_the_project_document_system_when_one_exists() -> None:
     text = DOCUMENTS.read_text()
     assert_rule(text, "existing document destinations", "`uv run devkit get-context docs`", "`uv run devkit docs")
     assert_rule(text, "no document yet", "current context", "seed no document tree", "first document")
 
 
+@pytest.mark.contract("CAP-DLV-adaptive-development#governing-documents")
 def test_documents_reference_binds_assignments_and_shared_interfaces_to_documents() -> None:
     text = DOCUMENTS.read_text()
     assert_rule(text, "before partitioning", "multi-writer", "govern the goal", "architecture", "decisions")
@@ -42,6 +45,7 @@ def test_documents_reference_binds_assignments_and_shared_interfaces_to_document
     assert_rule(text, "short-lived", "keep it in the assignment")
 
 
+@pytest.mark.contract("CAP-DLV-adaptive-development#current-state-documents")
 def test_documents_reference_keeps_current_state_documents_with_retained_results() -> None:
     text = DOCUMENTS.read_text()
     assert_rule(text, "integrates a retained result", "capability or use case", "architecture", "decision")
@@ -51,6 +55,7 @@ def test_documents_reference_keeps_current_state_documents_with_retained_results
     assert_rule(text, "document checks", "combined checks", "unverified")
 
 
+@pytest.mark.contract("CAP-DLV-adaptive-development#current-state-documents")
 def test_documents_reference_maps_retained_items_without_per_change_records() -> None:
     text = DOCUMENTS.read_text()
     assert_rule(text, "`.devkit/adaptive-dev.md`", "retained behavior, structure or choice", "`undocumented`")
@@ -58,6 +63,7 @@ def test_documents_reference_maps_retained_items_without_per_change_records() ->
     assert_rule(text, "no per-change record", "SDD Unit", "approval", "envelope")
 
 
+@pytest.mark.contract("CAP-DLV-adaptive-development#governing-documents")
 def test_delegation_orchestration_and_context_name_project_documents() -> None:
     assert_rule(
         (SKILL / "references/delegation.md").read_text(),

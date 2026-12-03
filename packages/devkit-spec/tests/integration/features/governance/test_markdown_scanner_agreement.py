@@ -43,6 +43,7 @@ def _ids(titles: list[str]) -> set[str]:
 
 
 @pytest.mark.parametrize("text", DOCUMENTS)
+@pytest.mark.contract("CAP-TRACE-code-entrypoints#code-side")
 def test_every_task_reader_sees_the_same_tasks(text: str) -> None:
     scanned = [line for line in scan(text, frontmatter=True) if line.task is not None]
     expected = _ids([line.task.title for line in scanned if line.task is not None])

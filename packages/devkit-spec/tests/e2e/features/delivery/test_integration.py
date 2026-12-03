@@ -349,6 +349,7 @@ def test_spec_only_integration_scope_omits_proposal_cleanup(tmp_path: Path, sync
     assert all("proposal directory" not in notice.message for notice in completed.notices)
 
 
+@pytest.mark.contract("CAP-DLV-project-policy#git-policy-levels")
 def test_integration_service_respects_delete_branch_false_and_pull_request_required(
     tmp_path: Path, synced_template: Path
 ) -> None:
@@ -379,6 +380,7 @@ def test_integration_service_respects_delete_branch_false_and_pull_request_requi
         IntegrationService(pr_repo).prepare("dev-feat")
 
 
+@pytest.mark.contract("CAP-INT-mcp-services#confirmed-landing")
 def test_integration_service_reports_partial_post_finish(tmp_path: Path, synced_template: Path) -> None:
     repo = _make_synced_repo(tmp_path, synced_template)
     _proposal_to_handoff(repo)
@@ -578,6 +580,10 @@ def test_handoff_pins_reviewed_commit_before_setup_when_base_moves(accepted_hand
     assert git(repo, "rev-parse", "HEAD") != reviewed
 
 
+@pytest.mark.contract(
+    "CAP-DLV-proposal-planning#approval-is-explicit-and-recorded",
+    "CAP-DLV-proposal-handoff#planning-policy",
+)
 def test_handoff_stage_off_cannot_replace_required_plan_approvals(accepted_handoff_base):
     from devkit_spec.base.errors import HandoffNotReadyError
     from devkit_spec.features.delivery.usecases.native_handoff import prepare
@@ -594,6 +600,10 @@ def test_handoff_stage_off_cannot_replace_required_plan_approvals(accepted_hando
 
 
 # SPEC-split-composed-proposal-accept AC-05
+@pytest.mark.contract(
+    "CAP-DLV-proposal-planning#approval-is-explicit-and-recorded",
+    "CAP-DLV-proposal-handoff#planning-policy",
+)
 def test_a_handoff_of_an_unaccepted_proposal_names_the_composed_acceptance(accepted_handoff_base):
     from devkit_spec.base.errors import HandoffNotReadyError
     from devkit_spec.features.delivery.usecases.native_handoff import prepare
@@ -684,6 +694,10 @@ def test_handoff_recovery_refuses_changed_provenance_before_effects(accepted_han
 
 
 @pytest.mark.parametrize("policy", ["ask", "auto"])
+@pytest.mark.contract(
+    "CAP-DLV-project-policy#decision-boundaries-and-task-intent",
+    "CAP-DLV-delivery-workflows#decision-boundaries-and-authority",
+)
 def test_handoff_boundary_follows_owning_policy(accepted_handoff_base, policy):
     from devkit_spec.features.delivery.usecases.native_handoff import HandoffUseCase
 
@@ -699,6 +713,7 @@ def test_handoff_boundary_follows_owning_policy(accepted_handoff_base, policy):
     assert result["activity_effort"] == ("low" if policy == "ask" else "high")
 
 
+@pytest.mark.contract("CAP-DLV-project-policy#decision-boundaries-and-task-intent")
 def test_handoff_automatic_policy_revocation_preserves_git_state(accepted_handoff_base, monkeypatch):
     import devkit_spec.features.delivery.usecases.native_handoff as module
 
@@ -758,6 +773,7 @@ def test_moved_target_that_changed_tool_spec_integrates_through_the_spec_provide
     assert git(repo, "rev-parse", "HEAD^1", "HEAD^2").split() == [moved, tip]
 
 
+@pytest.mark.contract("CAP-INT-mcp-services#confirmed-landing", "CAP-INT-mcp-services#content-boundary")
 def test_reference_drift_is_left_to_final_landed_rules(tmp_path: Path, synced_template: Path) -> None:
     repo = _make_synced_repo(tmp_path, synced_template)
     cited = "docs/capabilities/delivery/CAP-DLV-cited.md"

@@ -4,6 +4,7 @@ import json
 from datetime import date
 from pathlib import Path
 
+import pytest
 from click.testing import CliRunner, Result
 from devkit_dist.cli import cli as devkit_cli
 from spec_support.proposals import GATED, PROPOSAL_WORKFLOW, accept, write_workflow
@@ -100,6 +101,7 @@ def test_handoff_refuses_an_unapproved_proposal(workspace: Path) -> None:
     assert (workspace / "docs/proposals/PROP-draft-one/proposal.md").is_file()
 
 
+@pytest.mark.contract("CAP-DLV-proposal-planning#rewriting-never-fails-a-handoff")
 def test_handoff_text(workspace: Path, write: Write) -> None:
     write_workflow(workspace, "sdd-spec-feature")
     _proposal(workspace, "new", "shipit")
@@ -211,6 +213,7 @@ def test_handoff_refuses_a_merge_conflict(workspace: Path, write: Write) -> None
     assert (workspace / "docs/proposals/PROP-conflict/proposal.md").is_file()
 
 
+@pytest.mark.contract("CAP-DLV-proposal-handoff#gates")
 def test_handoff_reports_dropped_records_and_carried_gates(workspace: Path) -> None:
     write_workflow(workspace, "sdd-proposal", PROPOSAL_WORKFLOW)
     write_workflow(workspace, "sdd-spec-feature", GATED.format(id="sdd-spec-feature", middle=""))

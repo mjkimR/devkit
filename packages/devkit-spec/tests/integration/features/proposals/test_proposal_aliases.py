@@ -45,6 +45,7 @@ def _meta(path: Path) -> dict[str, object]:
     return data
 
 
+@pytest.mark.contract("CAP-DLV-proposal-handoff#spec-bundle", "CAP-DLV-proposal-handoff#rewriting")
 def test_handoff_carries_translates_and_rewrites_aliases(workspace: Path, write: Write) -> None:
     _proposal(workspace, "carry", "PROP-carry-old")
     _padr(workspace, "carry", "Choice", "PADR-choice-old")
@@ -98,6 +99,7 @@ def test_handoff_refuses_two_padrs_declaring_one_alias(workspace: Path) -> None:
     assert proposal.is_file() and not spec_dir(workspace, "pair").exists()
 
 
+@pytest.mark.contract("CAP-DLV-proposal-planning#a-proposal-and-a-spec-never-share-a-slug")
 def test_handoff_refuses_a_spec_id_that_is_an_existing_alias(workspace: Path, write: Write) -> None:
     proposal = _proposal(workspace, "renamed")
     write(
@@ -109,6 +111,7 @@ def test_handoff_refuses_a_spec_id_that_is_an_existing_alias(workspace: Path, wr
     assert proposal.is_file()
 
 
+@pytest.mark.contract("CAP-DLV-spec-bundles#one-slug-one-unit")
 def test_scaffolding_treats_a_spec_alias_like_a_declared_spec(workspace: Path, write: Write) -> None:
     write(
         "specs/2026-01/20260101-current/spec.md", "---\nid: SPEC-current\nstatus: completed\naliases: [SPEC-old]\n---\n"

@@ -28,6 +28,11 @@ def _meta(path: Path) -> dict[str, object]:
     return data
 
 
+@pytest.mark.contract(
+    "CAP-DLV-spec-bundles#slug-normalization",
+    "CAP-DLV-spec-bundles#skeleton-marker",
+    "CAP-DLV-spec-bundles#binding",
+)
 def test_creates_a_bound_bundle(workspace: Path) -> None:
     write_workflow(workspace, "sdd-spec-feature")
     created = create_spec(workspace, "SPEC-Login Flow", title="Login: Flow", day=TODAY)
@@ -59,6 +64,7 @@ def test_creates_a_bound_bundle(workspace: Path) -> None:
     assert "_Requirements: AC-01_" in (target / "tasks.md").read_text(encoding="utf-8")
 
 
+@pytest.mark.contract("CAP-DLV-spec-bundles#bugfix-bundles-start-with-spec-md-only")
 def test_a_bugfix_spec_starts_with_spec_md_and_no_kind_field(workspace: Path) -> None:
     write_workflow(workspace, "sdd-spec-bugfix")
     created = create_spec(workspace, "crash", workflow="sdd-spec-bugfix", day=TODAY)
@@ -70,6 +76,7 @@ def test_a_bugfix_spec_starts_with_spec_md_and_no_kind_field(workspace: Path) ->
 
 
 @pytest.mark.parametrize("definition", [None, WORKFLOW.format(id="sdd-spec-bugfix").replace("schema_version: 1", "")])
+@pytest.mark.contract("CAP-DLV-spec-bundles#binding", "CAP-DLV-spec-bundles#validate-before-writing")
 def test_an_unbindable_workflow_writes_nothing(workspace: Path, definition: str | None) -> None:
     if definition is not None:
         write_workflow(workspace, "sdd-spec-bugfix", definition)
@@ -102,6 +109,7 @@ def test_without_the_default_workflow_the_spec_stays_unbound(workspace: Path) ->
 @pytest.mark.parametrize(
     ("error", "raised_type"), [(FrontmatterError("bad"), FrontmatterError), (RuntimeError("bug"), SpecWriteError)]
 )
+@pytest.mark.contract("CAP-DLV-spec-bundles#roll-back-on-failure")
 def test_any_failure_while_writing_is_rolled_back(
     workspace: Path, monkeypatch: pytest.MonkeyPatch, error: Exception, raised_type: type[Exception]
 ) -> None:
@@ -119,6 +127,7 @@ def test_any_failure_while_writing_is_rolled_back(
 
 
 @pytest.mark.parametrize("error", [FrontmatterError("bad"), RuntimeError("bug")])
+@pytest.mark.contract("CAP-DLV-spec-bundles#roll-back-on-failure")
 def test_an_incomplete_roll_back_says_so(workspace: Path, monkeypatch: pytest.MonkeyPatch, error: Exception) -> None:
     write_workflow(workspace, "sdd-spec-feature")
 
@@ -137,6 +146,7 @@ def test_an_incomplete_roll_back_says_so(workspace: Path, monkeypatch: pytest.Mo
     assert (workspace / "specs").is_dir(), "what the roll-back could not remove is left in place"
 
 
+@pytest.mark.contract("CAP-DLV-spec-bundles#one-slug-one-unit", "CAP-DLV-spec-bundles#slug-normalization")
 def test_refuses_a_taken_slug(workspace: Path, write: Write) -> None:
     write("specs/2026-09/20260901-old/spec.md", "---\nid: SPEC-old\nstatus: completed\n---\n")
     with pytest.raises(SpecExistsError) as raised:
@@ -153,6 +163,7 @@ def test_refuses_a_taken_slug(workspace: Path, write: Write) -> None:
     assert not spec_dir(workspace, "old").exists() and not spec_dir(workspace, "idea").exists()
 
 
+@pytest.mark.contract("CAP-DLV-spec-bundles#one-slug-one-unit")
 def test_cli(workspace: Path) -> None:
     write_workflow(workspace, "sdd-spec-feature")
     result = _spec_new(workspace, "demo", "--date", "2026-09-02")
@@ -186,6 +197,7 @@ def _devkit(root: Path, *args: str) -> subprocess.CompletedProcess[str]:
     )
 
 
+@pytest.mark.contract("CAP-DLV-delivery-workflows#explicit-task-authorization")
 def test_a_new_bundle_passes_the_rules_and_starts_its_workflow(tmp_path: Path) -> None:
     """With the spec bundle synced: RULE-id-convention and the other rules accept it, and its workflow begins."""
     subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
@@ -206,6 +218,7 @@ def test_a_new_bundle_passes_the_rules_and_starts_its_workflow(tmp_path: Path) -
     assert result.returncode == 0, result.stdout + result.stderr
 
 
+@pytest.mark.contract("CAP-DLV-spec-bundles#bugfix-bundles-start-with-spec-md-only")
 def test_a_characterized_bugfix_bundle_passes_the_rules(tmp_path: Path) -> None:
     """A bugfix bundle has no tasks.md until plan-tasks, so its characterized spec.md alone is lint-clean."""
     subprocess.run(["git", "init", "-q", "-b", "dev-x", str(tmp_path)], check=True)
@@ -233,6 +246,7 @@ def test_a_characterized_bugfix_bundle_passes_the_rules(tmp_path: Path) -> None:
     assert result.returncode == 0, result.stdout + result.stderr
 
 
+@pytest.mark.contract("CAP-DLV-spec-bundles#on-the-slugs-development-branch")
 def test_spec_new_runs_on_the_slugs_development_branch(tmp_path: Path) -> None:
     subprocess.run(["git", "init", "-q", "-b", "main", str(tmp_path)], check=True)
     refused = _devkit(tmp_path, "spec", "new", "demo", "--format", "json")
@@ -241,6 +255,7 @@ def test_spec_new_runs_on_the_slugs_development_branch(tmp_path: Path) -> None:
     assert not (tmp_path / "specs").exists()
 
 
+@pytest.mark.contract("CAP-DLV-spec-bundles#slug-normalization")
 def test_a_slug_fits_its_activity_branches() -> None:
     from devkit_spec.base.errors import SpecSlugError
     from devkit_spec.features.proposals.usecases.scaffold import new_slug

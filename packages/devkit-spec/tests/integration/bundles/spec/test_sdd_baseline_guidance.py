@@ -9,6 +9,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
 from devkit_dist.features.distribution.services.bundles import load_bundle
 from distsupport.guidance import assert_rule
 from spec_support.bundle_text import BUNDLE, raw, text
@@ -56,6 +57,16 @@ def test_synced_consumer_discovers_entry_and_report_without_creating_a_unit(tmp_
     invoke("sync", "--check")
 
 
+@pytest.mark.contract(
+    "CAP-DLV-sdd-baseline-adoption#explicit-entry",
+    "CAP-DLV-sdd-baseline-adoption#preparation-state",
+    "CAP-DLV-sdd-baseline-adoption#retained-coverage",
+    "CAP-DLV-sdd-baseline-adoption#readiness-threshold",
+    "CAP-DLV-sdd-baseline-adoption#exact-activation-effects",
+    "CAP-DLV-sdd-baseline-adoption#evidence-freshness",
+    "CAP-DLV-sdd-baseline-adoption#partial-failure",
+    "CAP-DLV-sdd-baseline-adoption#future-routing",
+)
 def test_guidance_orders_evidence_before_activation_and_preserves_current_state() -> None:
     body = raw(ENTRY)
     assert body.index("## 2. Compare") < body.index("## 3. Activate")

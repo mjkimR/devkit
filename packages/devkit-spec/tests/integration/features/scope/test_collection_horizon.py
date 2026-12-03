@@ -85,6 +85,7 @@ def problems(data: dict[str, Any], branch: str) -> list[dict[str, Any]]:
     return [p for p in data["coverage"]["problems"] if p["source_id"] == f"refs/heads/{branch}"]
 
 
+@pytest.mark.contract("CAP-COLL-work-scope-registry#detection-never-blocking")
 def test_ac01_disjoint_planning_writes_with_future_overlap_stay_informational(repo: Path) -> None:
     planning(repo, "a", CAP_A)
     planning(repo, "b", CAP_B, CAP_NEW)
@@ -163,6 +164,7 @@ def test_ac04_handed_off_proposal_on_a_dev_ref_is_current(repo: Path) -> None:
     assert data["summary"]["current_overlapping"] >= 1
 
 
+@pytest.mark.contract("CAP-COLL-work-scope-registry#unknown-is-not-no-overlap")
 def test_ac05_coverage_gap_names_its_unresolved_inputs(repo: Path) -> None:
     development(repo, "d", "`src/shared.py`, `docs/capabilities/x/`", reconcile=False)
     result = invoke(repo, "--base", "main", "--format", "json")

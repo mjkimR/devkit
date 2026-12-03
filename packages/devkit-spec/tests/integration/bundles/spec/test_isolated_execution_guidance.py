@@ -7,6 +7,11 @@ from devkit_dist.features.distribution.services.bundles.subagents import read_co
 from spec_support.bundle_text import flat, raw
 
 
+@pytest.mark.contract(
+    "CAP-DLV-delivery-workflows#batching",
+    "CAP-DLV-delivery-workflows#recovery",
+    "CAP-DLV-delivery-workflows#completion-evidence",
+)
 def test_local_orch_launch_wait_work_collect_and_repair_order() -> None:
     main = raw("skills/spec-orchestrate/SKILL.md")
     assert "references/isolated-execution.md" in main
