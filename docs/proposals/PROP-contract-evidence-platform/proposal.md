@@ -2,7 +2,7 @@
 id: PROP-contract-evidence-platform
 title: Contract evidence backfill for harness, distribution and foundation package tests
 summary: Marks existing harness, distribution and foundation package tests that verify a capability rule with contract markers, and reports rules without evidence as unverified.
-status: draft                         # draft | reviewing | accepted | rejected
+status: reviewing                  # draft | reviewing | accepted | rejected
 created_at: 2026-12-03
 target_area: capabilities/harness/
 priority: high                        # critical | high | medium | low
