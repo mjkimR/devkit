@@ -1,0 +1,16 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-03T08:07:20.855133Z'
+status: completed
+review: review-01.yaml
+summary: 'Implementer verified at af05dcc19: placeholder-free [FIX] committed; test_agent_output_contract passes and just test-affected --base 0f775a779 passes (2775 passed); medium effort, no repeat review call needed (fix is one string)'
+findings:
+- issue: The [FIX] of UnresolvedRuleError (DOCS_RULE_UNRESOLVED) carries <CAP ID>#<slug> placeholders, breaking the runnable-fix contract (ARCH-08-1-agent-output)
+  evidence: packages/devkit-docs/src/devkit_docs/base/errors.py:56-60; packages/devkit/tests/integration/package/test_agent_output_contract.py::test_class_fixes_carry_no_placeholder fails
+  failure_condition: Any test-affected or CI run at the head; every DOCS_RULE_UNRESOLVED prints a templated [FIX]
+  suggested_action: Commit a placeholder-free fix string and rerun the contract test and test-affected
+  resolution: resolved
+  severity: P1
+checks: {}
