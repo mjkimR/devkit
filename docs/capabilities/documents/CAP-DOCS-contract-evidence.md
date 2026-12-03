@@ -94,7 +94,7 @@ so the evidence it shows is exactly what collection validated (`ADR-contract-mar
 4. **Selection**: an `ID` argument MUST be a capability ID (all its rules) or a rule ID (that rule), resolved before
    any collection runs; without `ID` every capability that is not historical or of a terminal status is selected,
    whatever its namespace.
-   `--area` keeps capabilities whose `area` contains the text, `--uncovered` the rules with no counted test. Rules
+   `--area` keeps capabilities whose `area` contains the text (case-insensitive), `--uncovered` the rules with no counted test. Rules
    are reported in capability ID order, then in document order, each once.
 5. **Missing evidence is data**: WHEN the report is produced, the command MUST exit `0`, whatever the number of
    uncovered rules.
@@ -123,8 +123,10 @@ def test_behavior(): ...
 | Option | `--contract-index PATH` (with `--collect-only` only) |
 | Opt-out | `-p no:devkit-contract` in `addopts`, or `PYTEST_DISABLE_PLUGIN_AUTOLOAD` |
 
-A collection error reads `ERROR collecting <module>` followed by one line per invalid argument,
-`<CODE> <node ID> argument=<argument>: <message>` with its fix, and the opt-out sentence.
+A collection error reads `ERROR collecting <module>`, then the header line
+`devkit-contract: invalid contract markers in <module>`, one line per invalid argument
+`<CODE> <node ID> argument=<argument>: <message>`, each followed by an indented `fix: <fix>` line, and the opt-out
+sentence last.
 
 ### 4.2 Command
 

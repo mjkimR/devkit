@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-contract-test-marker
-status: pending
+status: resolved
 targets:
   - file: docs/capabilities/documents/CAP-DOCS-contract-evidence.md
     resolution: modified
@@ -61,7 +61,8 @@ wording. The other candidates are configuration files, tests, READMEs and the gu
 ## Review fixes
 
 `review-01` finding 2 reworded `CAP-DOCS-contract-evidence` 3.3 Selection to the implemented behavior (every
-capability not historical or of a terminal status, whatever its namespace), as the spec assumption states.
+capability not historical or of a terminal status, whatever its namespace), as the spec assumption states. `reconcile-check-01` P3 findings: 3.3 Selection now states the case-insensitive
+`--area` match, and 4.1 documents the header and `fix:` lines of the collection error text.
 
 ## Deferred work and source feedback
 
