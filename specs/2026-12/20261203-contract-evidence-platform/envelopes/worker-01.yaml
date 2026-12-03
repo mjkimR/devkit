@@ -1,0 +1,19 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-03T09:30:19.060744Z'
+status: completed
+summary: 'Development from specify to final-change-report: 372 contract markers on 94 owned test files via 7 disjoint parallel readers; in-reach covered 0 -> 238/382 (workspace 244/685); code-reviewer sampled all 29 touched capabilities, 2 loose tags removed; reconcile-reviewer pass with 1 P3 fixed; sync output .devkit/installation.json recorded on Tasks 1.2 and 1.3; 2 feedback items recorded. Before counts reproduced in this worktree at ae8b585b0 (all covered=0).'
+findings: []
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected --base ae8b585b0 mode=full 7218 passed 4 skipped
+  test_dist: FAIL 1 known pre-existing tomlkit failure, 1412 passed
+  collect: PASS 7670 collected
+  lint: PASS rules check --ci, ruff, git diff --check, sync --check
+  types: PASS just check
+diff_scope:
+  base: ''
+  head: 39285f860a1305b867b54a00cd4f7531069bdd69
+activity_effort: medium
