@@ -16,7 +16,14 @@ boundaries:
     - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/
     - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/
     - packages/devkit-spec/src/devkit_spec/features/proposals/
+    - packages/devkit-spec/src/devkit_spec/features/governance/
+    - packages/devkit-spec/src/devkit_spec/features/worker/
+    - packages/devkit-spec/src/devkit_spec/base/errors.py
+    - packages/devkit-spec/pyproject.toml
+    - packages/devkit-docs/src/devkit_docs/features/documents/
+    - packages/devkit-docs/src/devkit_docs/features/governance/
     - docs/capabilities/
+    - docs/usecases/governance/UC-keep-the-living-spec-consistent.md
     - packages/devkit-docs/tests/
     - packages/devkit-spec/tests/
   excludes:
@@ -88,6 +95,45 @@ Non-Goals:
 - Computing rule status from markers or tests (`PROP-rule-status-lookup`).
 
 Transition cost is not a constraint (user).
+
+### Planning decisions
+
+Q4 is settled by `PADR-rule-markers`; where direction lives and who writes it by `PADR-planned-direction-placement`.
+The exact Living Spec and guidance changes are in `PROP-planned-rule-markers-target`.
+
+- **Q4, syntax**: `N. **Name** [planned: <ID>]: <rule text>` with the marker right after the bold span (an optional
+  `:` before it is accepted); `[partial]` takes no argument and means a lasting limit stated in the rule, so remaining
+  work is a separate planned rule. One marker per rule; the marker never changes the rule slug.
+- **Q4, examples**: markers are read only at that position on rule item lines of capability documents, so fences,
+  indented code, comments, prose, nested and unnamed items and other document kinds never match. A
+  `[planned`/`[partial` bracket at the position that does not parse is still a marker, with no valid work, so it
+  surfaces instead of reading as current behavior.
+- **Q4, references**: a `planned` marker names exactly one `PROP-` or `SPEC-` ID; the ID is a parsed body reference
+  flagged `marker: planned`, so handoff rewrites it to the spec ID and `devkit docs refs <ID> --direction in` lists
+  the planned rules. `RULE-document-reference` skips marker references, so nothing blocks.
+- **Q4, notices**: devkit-spec's `devkit.hygiene` extension `spec-planned-rules` (whole-workspace
+  `devkit rules check -p hygiene` only) returns `NOTICE` advisories `SPEC_PLANNED_WITHOUT_WORK` (no valid PROP/SPEC
+  ID), `SPEC_PLANNED_WORK_ENDED` (rejected proposal, completed spec, or nothing resolves; a missing `PROP-<slug>`
+  follows to `SPEC-<slug>`) and `SPEC_PARTIAL_MALFORMED`. Status comes from the document index; draft, reviewing
+  and accepted proposals and unfinished specs raise nothing. A hygiene extension rather than a `RULE-*` rule because
+  rule violations carry no code of their own.
+- **Placement**: Planning writes added rules and replacing rules (new name, first sentence `Replaces **<name>**.`) as
+  planned rules in the owner capability documents on `plan-<slug>`; removals, new or retired documents, non-rule
+  sections, use cases, Screens, architecture and governance stay in `target-docs.md`, whose `targets` also list the
+  capability files with planned rules and become the Planning write scope (`devkit spec worker inspect` derives it).
+  `spec-sync` removes delivered markers. A rejected proposal's planned rules: question q1.
+- **Guidance**: exact new wording for the docs constitution, `living-spec-writing`, `capability-writing`, the
+  capability template, the spec constitution §2, `planning.md`, the `planning-worker` contract, the Planning payload,
+  `proposals-catalog.md`, `spec-sync` and the `target-docs.md` scaffold is in the blueprint §4-§5.
+- **Ad-hoc wording**: four places describe unaccepted future direction (`CAP-COLL-shared-artifacts`,
+  `CAP-COLL-work-scope-registry`, `CAP-HARN-agent-guidance`, `CAP-DIST-in-repo-bundles` §7); none is on a rule or
+  names accepted work, so they become current-state limits or are deleted rather than converted to markers. No
+  existing `partial` case was found; the first one is written when a delivered rule needs it.
+- **Boundaries**: `owns` adds the documents parser and governance features of devkit-docs, devkit-spec's governance
+  and worker features, its error module and `pyproject.toml` (entry point), and one use case. No
+  `.devkit/architecture.toml` change: every new import follows an existing `feature_dependencies` edge.
+- **Size**: one spec, one task kind, small code in four features and text in about fifteen files; `M` holds.
+  `dev_effort` stays `medium`.
 
 ## 4. Lifecycle & Retirement Criteria
 
