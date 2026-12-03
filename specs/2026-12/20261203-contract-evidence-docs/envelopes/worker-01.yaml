@@ -1,0 +1,18 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-03T09:16:31.238631Z'
+status: completed
+summary: 'Development from specify to the final change report: spec/plan/tasks written; contract markers added to 36 existing test files (additions only) by four parallel nested taggers; code-reviewer sampled 41 pairs across all 8 tagged capabilities, one non-verifying marker removed (reverify-01); reconcile self-verified with no Living Spec target; one feedback recorded. Sync output: .devkit/installation.json (declared in Task 1.2). Evidence covered after: documents 77/102, viewer 1/28, traceability 1/11, governance 21/57 (baseline 0).'
+findings: []
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected --base 5885d790b 2945 passed
+  collect: PASS uv run pytest --collect-only -q 7670 collected
+  lint: PASS devkit rules check --ci --base 5885d790b; ruff on touched files; git diff --check
+  sync_end: PASS devkit sync --check exit 0
+diff_scope:
+  base: ''
+  head: 5c8f0363dfff4254e5021b62eef97029471b1dad
+activity_effort: medium
