@@ -2,7 +2,7 @@
 id: SPEC-contract-evidence-docs
 title: Contract evidence backfill for devkit-docs and devkit-viewer tests
 summary: Marks existing devkit-docs and devkit-viewer tests that verify a capability rule with contract markers, and reports rules without evidence as unverified.
-status: planned
+status: in-progress
 created: 2026-12-03
 depends_on:
   - SPEC-contract-test-marker

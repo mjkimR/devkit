@@ -8,6 +8,8 @@ import tomllib
 from pathlib import Path
 from typing import Any
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[5]
 DIST = "packages/devkit-dist/pyproject.toml"
 DOCS = "packages/devkit-docs/pyproject.toml"
@@ -33,12 +35,14 @@ def test_the_scan_finds_the_ten_configurations() -> None:
     assert {"pyproject.toml", DIST, DOCS} <= set(_pytest_sections())
 
 
+@pytest.mark.contract("CAP-DOCS-contract-evidence#workspace-configuration")
 def test_every_configuration_uses_strict_markers_without_required_plugins() -> None:
     for name, section in _pytest_sections().items():
         assert "--strict-markers" in section.get("addopts", []), name
         assert "required_plugins" not in section, name
 
 
+@pytest.mark.contract("CAP-DOCS-contract-evidence#workspace-configuration")
 def test_only_devkit_dist_declares_the_contract_marker() -> None:
     declaring = {
         name
@@ -48,6 +52,7 @@ def test_only_devkit_dist_declares_the_contract_marker() -> None:
     assert declaring == {DIST}
 
 
+@pytest.mark.contract("CAP-DOCS-contract-evidence#plugin")
 def test_devkit_docs_registers_the_plugin_entry_point() -> None:
     data = tomllib.loads((ROOT / DOCS).read_text(encoding="utf-8"))
     assert data["project"]["entry-points"]["pytest11"] == {"devkit-contract": "devkit_docs.adapters.pytest_plugin"}

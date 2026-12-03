@@ -38,6 +38,7 @@ def _search(root: Path, *args: str) -> Result:
     )
 
 
+@pytest.mark.contract("CAP-DOCS-document-search#glossary-expansion")
 def test_selected_namespace_keeps_global_and_excludes_others(registers: Path) -> None:
     result = _search(registers, "--namespace", "api")
     assert result.exit_code == 0, result.output

@@ -28,6 +28,7 @@ def test_resolvable_references_pass(tmp_path: Path) -> None:
     assert check(RULE, tmp_path, files) == []
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#relation-fields")
 def test_reference_problems(tmp_path: Path) -> None:
     files = {"docs/a.md": _doc("CAP-A-a", "`UC-none`\n", "usecases:\n  - CAP-A-a\n  - docs/b.md\nspec: [x]\n")}
     assert _found(check(RULE, tmp_path, files)) == [
@@ -51,6 +52,7 @@ def test_duplicates_and_shared_proposal_slugs(tmp_path: Path) -> None:
     assert any(path == "docs/proposals/x/proposal.md" and "shares its slug" in m for path, _, m in messages)
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#prose-references")
 def test_brackets_and_handed_off_proposals_are_fixed(tmp_path: Path) -> None:
     files = {
         "specs/2026-10/20261001-x/spec.md": _doc("SPEC-x", "", "proposal: PROP-x\n"),
@@ -80,6 +82,7 @@ def test_internal_path_links_must_be_ids(tmp_path: Path) -> None:
     ]
 
 
+@pytest.mark.contract("CAP-GOV-spec-rules#history", "CAP-GOV-spec-rules#materials")
 def test_history_and_materials_are_skipped_unless_targeted(tmp_path: Path) -> None:
     files = {
         "specs/2026-10/20261001-done/spec.md": _doc("SPEC-done", "`UC-gone` [UC-x]\n", status="completed"),
@@ -90,6 +93,7 @@ def test_history_and_materials_are_skipped_unless_targeted(tmp_path: Path) -> No
     assert [m for _, _, m in targeted] == ["no document has the ID UC-gone", "no document has the ID UC-x"]
 
 
+@pytest.mark.contract("CAP-GOV-spec-rules#targeting")
 def test_only_targets_are_reported(tmp_path: Path) -> None:
     files = {"docs/a.md": _doc("CAP-A-a", "`UC-none`\n"), "docs/b.md": _doc("CAP-A-b", "`UC-none`\n")}
     assert [file for file, _, _ in _found(check(RULE, tmp_path, files, targets=["docs/b.md"]))] == ["docs/b.md"]
@@ -105,6 +109,7 @@ def test_milestone_cycles_are_seen_through_untargeted_nodes(tmp_path: Path) -> N
     assert len(found) == 1 and "dependency cycle includes MS-a" in found[0].message
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#provenance")
 def test_milestone_wrong_kind_and_historical_origins(tmp_path: Path) -> None:
     files = {
         "docs/roadmap/MS-a.md": _doc("MS-a", header="depends_on: [PROP-x]\n"),
@@ -118,6 +123,7 @@ def test_milestone_wrong_kind_and_historical_origins(tmp_path: Path) -> None:
     assert not any("PROP-deleted" in message for message in messages)
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#provenance")
 def test_self_cycle_and_wrong_provenance_shape(tmp_path: Path) -> None:
     files = {
         "docs/roadmap/MS-a.md": _doc("MS-a", header="depends_on: [MS-a]\n"),
@@ -276,6 +282,7 @@ def _aliased(document_id: str, aliases: str, body: str = "", header: str = "", s
     return _doc(document_id, body, f"aliases: [{aliases}]\n{header}", status)
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#renaming")
 def test_alias_references_are_fixed_in_current_documents(tmp_path: Path) -> None:
     files = {
         "docs/new.md": _aliased("UC-new", "UC-old", "Formerly `UC-old`.\n"),
@@ -335,6 +342,7 @@ def test_alias_fixes_preserve_anchors_shared_by_scalar_and_list_fields(tmp_path:
     assert check(RULE, tmp_path) == []
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#renaming")
 def test_alias_references_in_history_stay(tmp_path: Path) -> None:
     files = {
         "docs/new.md": _aliased("UC-new", "UC-old"),
@@ -372,6 +380,7 @@ def test_relation_field_typing_is_kept_for_aliases(tmp_path: Path) -> None:
     assert _found(check(RULE, tmp_path, files)) == [("docs/usecase.md", 4, "usecases takes UC- IDs, got CAP-A-old")]
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#shape", "CAP-DOCS-document-model#canonical-mapping")
 def test_alias_shape_and_collisions_are_identity_checks(tmp_path: Path) -> None:
     files = {
         "docs/materials/m.md": _aliased("MAT-m", "MAT-old, CAP-A-x", "`UC-gone` `MAT-old`\n"),
@@ -416,6 +425,7 @@ def test_glossary_owner_naming_an_alias_is_fixed(tmp_path: Path) -> None:
     assert (tmp_path / "docs/steering/glossary.md").read_text() == glossary.replace("CAP-A-old", "CAP-A-new")
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#canonical-mapping")
 def test_cycles_through_aliases(tmp_path: Path) -> None:
     files = {
         "docs/roadmap/MS-a.md": _doc("MS-a", header="depends_on: [MS-b-old]\n"),
@@ -491,6 +501,7 @@ def test_the_old_glossary_path_is_no_longer_read(tmp_path: Path) -> None:
     assert check(RULE, tmp_path, files) == []
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#steering-documents")
 def test_ids_cited_in_steering_files_resolve_with_alias_fixes_without_edges(tmp_path: Path) -> None:
     from devkit_docs.features.documents import DocumentIndex
 
@@ -552,6 +563,7 @@ def test_ids_cited_in_a_namespace_steering_file_resolve_with_alias_fixes(tmp_pat
 _QUICK = ("docs/development/x.md", "guides/install/y.md", "packages/p/README.md", "tools/t/README.md")
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#renaming")
 def test_an_alias_cited_in_a_quick_reference_is_fixed(tmp_path: Path) -> None:
     files: dict[str, str] = {"docs/a.md": _aliased("ADR-new", "ADR-old")}
     files.update({path: "# Notes\n\nSee `ADR-old` and `ADR-new`; ADR-old in prose stays.\n" for path in _QUICK})
@@ -604,6 +616,7 @@ def test_only_visible_citations_of_unindexed_quick_references_are_checked(tmp_pa
     ]
 
 
+@pytest.mark.contract("CAP-GOV-spec-rules#fixes")
 def test_quick_references_follow_targets_and_exclusions(tmp_path: Path) -> None:
     files = {
         "docs/a.md": _aliased("UC-new", "UC-old"),
@@ -621,6 +634,7 @@ def test_quick_references_follow_targets_and_exclusions(tmp_path: Path) -> None:
     assert (tmp_path / "guides/b.md").read_text() == "`UC-new`\n"
 
 
+@pytest.mark.contract("CAP-GOV-spec-rules#tuning")
 def test_the_quick_reference_set_is_a_setting(tmp_path: Path) -> None:
     files = {"notes/n.md": "`UC-none`\n", "guides/y.md": "`UC-none`\n"}
     custom = check(RULE, tmp_path, files, settings={"quick_references": ["notes/**/*.md"]})
@@ -729,6 +743,7 @@ def test_masked_first_cell_without_outer_pipe_does_not_shift_owner(tmp_path: Pat
     assert check(RULE, tmp_path, fix=True) == []
 
 
+@pytest.mark.contract("CAP-GOV-spec-rules#namespaces")
 def test_cross_namespace_milestone_dependency_resolves(tmp_path: Path) -> None:
     files = {
         ".devkit/config.toml": '[[tool.docs.namespaces]]\nname = "api"\npath = "packages/api"\n',
@@ -770,6 +785,7 @@ def test_rule_citations_of_declared_slugs_pass(tmp_path: Path) -> None:
     assert check(RULE, tmp_path, _rule_files("`CAP-A-x#some-rule` and `CAP-A-x#other`\n")) == []
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#rule-citations", "CAP-DOCS-document-model#prose-references")
 def test_invalid_and_undeclared_fragments_are_reported_in_documents(tmp_path: Path) -> None:
     files = _rule_files("`CAP-A-x#missing` `CAP-A-x#Bad Name` `CAP-A-x#` `CAP-A-gone#a` `CAP-A-old#some-rule`\n")
     assert [
@@ -783,6 +799,7 @@ def test_invalid_and_undeclared_fragments_are_reported_in_documents(tmp_path: Pa
     ]
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#rule-citations")
 def test_stale_rule_citations_in_history_are_not_reported(tmp_path: Path) -> None:
     files = _rule_files("")
     files["specs/2026-10/20261001-done/spec.md"] = _doc("SPEC-done", "`CAP-A-x#missing`\n", status="completed")
@@ -810,6 +827,7 @@ def test_rule_citations_in_steering_files_and_quick_references_are_checked(tmp_p
     ]
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#rule-citations")
 def test_an_alias_rule_citation_in_a_quick_reference_keeps_its_fragment(tmp_path: Path) -> None:
     files = _rule_files("")
     files["guides/a.md"] = "`CAP-A-old#some-rule`\n"
@@ -820,6 +838,7 @@ def test_an_alias_rule_citation_in_a_quick_reference_keeps_its_fragment(tmp_path
     assert (tmp_path / "guides/a.md").read_text() == "`CAP-A-x#some-rule`\n"
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#prose-references")
 def test_a_bracket_rule_citation_is_converted_whole(tmp_path: Path) -> None:
     files = _rule_files("[CAP-A-x#some-rule] and [CAP-A-old#other] stay `CAP-A-x#some-rule`.\n")
     violations = check(RULE, tmp_path, files)

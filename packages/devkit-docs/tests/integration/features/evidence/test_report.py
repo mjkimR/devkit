@@ -51,6 +51,7 @@ def _evidence(project: Path, *args: str) -> Result:
     return CliRunner().invoke(devkit_cli, ["docs", "evidence", *args, "-w", str(project)])
 
 
+@pytest.mark.contract("CAP-DOCS-contract-evidence#missing-evidence-is-data")
 def test_the_text_report_lists_each_rule_then_the_summary(project: Path, runs: list[Path]) -> None:
     result = _evidence(project)
     assert result.exit_code == 0, result.output
@@ -74,6 +75,7 @@ def test_a_named_rule_lists_its_tests(project: Path, runs: list[Path]) -> None:
     ]
 
 
+@pytest.mark.contract("CAP-DOCS-contract-evidence#selection")
 def test_a_capability_selects_its_rules_without_test_lines(project: Path, runs: list[Path]) -> None:
     lines = _evidence(project, "CAP-A-x").stdout.splitlines()
     assert lines[:2] == [
@@ -83,6 +85,7 @@ def test_a_capability_selects_its_rules_without_test_lines(project: Path, runs: 
     assert lines[2].startswith("[EVIDENCE_SUMMARY: rules=2 covered=1 uncovered=1 ")
 
 
+@pytest.mark.contract("CAP-DOCS-contract-evidence#selection")
 def test_area_and_uncovered_narrow_the_selection(project: Path, runs: list[Path]) -> None:
     assert _evidence(project, "--area", "bet").stdout.splitlines()[0] == (
         "[RULE_EVIDENCE: CAP-B-y#only counted=0 excluded=0 conditional=0]"
@@ -140,6 +143,7 @@ def test_the_json_report(project: Path, runs: list[Path]) -> None:
         ("CAP-A-x#a#b", "DOCS_RULE_UNRESOLVED"),
     ],
 )
+@pytest.mark.contract("CAP-DOCS-contract-evidence#selection")
 def test_an_unresolved_id_fails_before_any_collection(
     project: Path, runs: list[Path], argument: str, code: str
 ) -> None:
@@ -188,6 +192,7 @@ def test_a_failed_collection_exits_2_with_its_code(
         assert "DOCS_RULE_UNRESOLVED tests/test_a.py::test_a" in result.stderr
 
 
+@pytest.mark.contract("CAP-DOCS-contract-evidence#evidence-report")
 def test_the_failure_output_is_bounded(project: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     output = "\n".join(f"line {number}" for number in range(100))
     monkeypatch.setattr(collect_module, "run_collection", lambda root, python: CollectionRun(1, output, None))
@@ -199,6 +204,7 @@ def test_the_failure_output_is_bounded(project: Path, monkeypatch: pytest.Monkey
     assert "60 earlier lines omitted" in message
 
 
+@pytest.mark.contract("CAP-DOCS-contract-evidence#collection-unavailable")
 def test_without_pytest_the_collection_is_unavailable(project: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(collect_module, "pytest_importable", lambda: False)
     result = _evidence(project)
@@ -207,6 +213,7 @@ def test_without_pytest_the_collection_is_unavailable(project: Path, monkeypatch
     assert "uv run devkit docs evidence" in result.stderr
 
 
+@pytest.mark.contract("CAP-DOCS-contract-evidence#evidence-report")
 def test_the_collection_command_writes_the_index_into_a_removed_temporary_directory(
     project: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

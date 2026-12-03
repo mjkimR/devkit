@@ -35,6 +35,7 @@ def _messages(rule, root: Path, files: dict[str, str]) -> list[tuple[str, str]]:
 PLAN = {"specs/2026-10/20261001-unit/plan.md": "---\nid: PLAN-unit\nspec: SPEC-unit\n---\n# Plan\n"}
 
 
+@pytest.mark.contract("CAP-GOV-spec-rules#kind-facts")
 def test_the_summary_requirement_follows_the_table(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     assert _messages(DocumentSummaryRule(), tmp_path, PLAN) == []
     _inject(monkeypatch, PLAN={"summary": Summary.ALWAYS})
@@ -116,6 +117,7 @@ def test_every_living_spec_row_has_a_path_grammar() -> None:
     assert set(id_convention._LIVING_GRAMMARS) == living
 
 
+@pytest.mark.contract("CAP-GOV-spec-rules#kind-facts")
 def test_a_living_spec_kind_without_a_grammar_fails(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     files = {"docs/padrs/PADR-x.md": "---\nid: PADR-x\ntitle: X\nstatus: draft\n---\n# X\n"}
     assert _messages(IdConventionRule(), tmp_path, files) == []
@@ -126,6 +128,7 @@ def test_a_living_spec_kind_without_a_grammar_fails(tmp_path: Path, monkeypatch:
         id_convention._living_spec("docs/padrs/PADR-x.md", Kind.PROPOSAL_DECISION, "docs", ())
 
 
+@pytest.mark.contract("CAP-GOV-spec-rules#kind-facts")
 def test_an_area_scoped_kind_whose_grammar_sets_no_area_fails(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     files = {
         "docs/architecture/ARCH-sample.md": "---\nid: ARCH-sample\ntitle: A\nstatus: active\n---\n# [ARCH-sample] A\n"

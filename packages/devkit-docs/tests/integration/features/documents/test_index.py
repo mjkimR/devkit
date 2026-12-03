@@ -14,6 +14,7 @@ def _doc(document_id: str, body: str = "", status: str = "active") -> str:
     return f"---\nid: {document_id}\nstatus: {status}\n---\n{body}"
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#location", "CAP-DOCS-document-model#exclusions")
 def test_only_documents_under_docs_and_specs_are_indexed(workspace: Path, write: Write) -> None:
     write("docs/a.md", _doc("CAP-A-a"))
     write("specs/2026-10/20261001-b/spec.md", _doc("SPEC-b"))
@@ -35,6 +36,7 @@ def test_only_documents_under_docs_and_specs_are_indexed(workspace: Path, write:
     ]
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#frontmatter-grammar")
 def test_a_malformed_file_is_a_warning_and_the_rest_is_indexed(workspace: Path, write: Write) -> None:
     write("docs/a.md", _doc("CAP-A-a"))
     write("docs/bad.md", "---\nid: CAP-A-bad\nid: again\n---\n")
@@ -44,6 +46,7 @@ def test_a_malformed_file_is_a_warning_and_the_rest_is_indexed(workspace: Path, 
     assert problem.code == "DOCS_DOCUMENT_INVALID" and problem.target_files == ("docs/bad.md",)
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#resolution", "CAP-DOCS-document-model#uniqueness")
 def test_resolve(workspace: Path, write: Write) -> None:
     write("docs/a.md", _doc("CAP-A-a"))
     write("docs/b.md", _doc("UC-dup"))
@@ -57,6 +60,7 @@ def test_resolve(workspace: Path, write: Write) -> None:
     assert caught.value.target_files == ("docs/b.md", "docs/c.md")
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#reference-queries")
 def test_references_in_both_directions(workspace: Path, write: Write) -> None:
     write("docs/a.md", _doc("CAP-A-a", "`UC-b` `UC-c` [UC-b]\n"))
     write("docs/b.md", _doc("UC-b", "`CAP-A-a`\n"))
@@ -67,6 +71,7 @@ def test_references_in_both_directions(workspace: Path, write: Write) -> None:
     assert list(index.incoming("CAP-A-a")) == ["UC-b"]
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#historical-documents")
 def test_files_of_completed_spec_bundles_are_historical(workspace: Path, write: Write) -> None:
     write("specs/2026-10/20261001-done/spec.md", _doc("SPEC-done", status="completed"))
     write("specs/2026-10/20261001-done/plan.md", _doc("PLAN-done"))
@@ -91,6 +96,7 @@ def test_a_completed_status_is_read_case_insensitively(workspace: Path, write: W
     assert all(index.is_historical(document) for document in index.documents)
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#exclusions")
 def test_symlinked_source_directory_is_skipped(workspace: Path, write: Write) -> None:
     write("external_docs/doc.md", _doc("CAP-A-ext"))
     os.symlink(workspace / "external_docs", workspace / "docs")

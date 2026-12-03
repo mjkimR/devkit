@@ -31,6 +31,7 @@ def docs(workspace: Path, write: Write) -> Path:
     return workspace
 
 
+@pytest.mark.contract("CAP-DOCS-document-lookup#resolved-documents", "CAP-DOCS-document-lookup#workspace")
 def test_resolve(docs: Path) -> None:
     result = _docs("resolve", "UC-b", "SPEC-open", workspace=docs)
     assert result.exit_code == 0
@@ -46,6 +47,7 @@ def test_resolve_help_names_the_workspace_relative_anchor(workspace: Path) -> No
     assert "Print the workspace-relative path of each document ID." in result.stdout
 
 
+@pytest.mark.contract("CAP-DOCS-document-lookup#resolve-errors")
 def test_resolve_reports_each_unresolved_id_after_the_resolved_ones(docs: Path) -> None:
     result = _docs("resolve", "UC-b", "UC-none", "UC-other", workspace=docs)
     assert result.exit_code == 2
@@ -53,6 +55,7 @@ def test_resolve_reports_each_unresolved_id_after_the_resolved_ones(docs: Path) 
     assert result.stderr.count("(DOCS_ID_UNRESOLVED)") == 2
 
 
+@pytest.mark.contract("CAP-DOCS-document-lookup#resolve-errors")
 def test_resolve_json(docs: Path) -> None:
     result = _docs("resolve", "UC-b", "UC-none", "--format", "json", workspace=docs)
     payload = json.loads(result.stdout)
@@ -81,6 +84,7 @@ def test_refs_in_pages(docs: Path) -> None:
     assert second.stdout.splitlines()[0].startswith("[REF: UC-c ")
 
 
+@pytest.mark.contract("CAP-DOCS-document-lookup#refs-errors")
 def test_refs_of_an_unknown_id(docs: Path) -> None:
     result = _docs("refs", "UC-none", workspace=docs)
     assert result.exit_code == 2 and "(DOCS_ID_UNRESOLVED)" in result.stderr
@@ -94,6 +98,7 @@ def test_feedback_of_a_completed_bundle_is_listed_without_history(docs: Path, wr
     assert "SPEC-done" not in _docs("list", "spec", workspace=docs).stdout
 
 
+@pytest.mark.contract("CAP-DOCS-document-lookup#line-fields")
 def test_list_hides_history_and_counts_tasks(docs: Path) -> None:
     result = _docs("list", "spec", workspace=docs)
     assert result.stdout.splitlines() == [
@@ -137,6 +142,7 @@ def statuses(workspace: Path, write: Write) -> Path:
     return workspace
 
 
+@pytest.mark.contract("CAP-DOCS-document-lookup#warnings-and-notices")
 def test_list_names_an_unknown_status(statuses: Path) -> None:
     # AC-01: the page and the exit code stay as they were; one notice names the value and the known statuses.
     result = _docs("list", "spec", "--status", "bogus", workspace=statuses)
@@ -149,6 +155,7 @@ def test_list_names_an_unknown_status(statuses: Path) -> None:
     assert fix.endswith("completed, planned")
 
 
+@pytest.mark.contract("CAP-DOCS-document-lookup#warnings-and-notices")
 def test_list_json_carries_the_unknown_status_notice(statuses: Path) -> None:
     # AC-02
     result = _docs("list", "spec", "--status", "bogus", "--format", "json", workspace=statuses)
@@ -159,6 +166,7 @@ def test_list_json_carries_the_unknown_status_notice(statuses: Path) -> None:
     assert notice["advisory"]["fix"].endswith("completed, planned")
 
 
+@pytest.mark.contract("CAP-DOCS-document-lookup#filters")
 def test_list_names_only_the_unknown_statuses(statuses: Path) -> None:
     # AC-03: the comparison stays case-insensitive and the known value is not named.
     result = _docs("list", "spec", "--status", "Planned,bogus", "--format", "json", workspace=statuses)
@@ -206,6 +214,7 @@ def test_negative_paging_is_an_argument_error(docs: Path) -> None:
     assert result.exit_code == 2 and "(ARGUMENT_INVALID)" in result.stderr
 
 
+@pytest.mark.contract("CAP-DOCS-document-lookup#warnings-and-notices")
 def test_invalid_documents_are_warnings(docs: Path, write: Write) -> None:
     write("docs/bad.md", "---\nid: [x]\n---\n")
     result = _docs("list", "usecase", workspace=docs)
@@ -214,6 +223,7 @@ def test_invalid_documents_are_warnings(docs: Path, write: Write) -> None:
     assert _docs("list", "--strict", workspace=docs).exit_code == 1
 
 
+@pytest.mark.contract("CAP-DOCS-document-lookup#filters")
 def test_list_by_entrypoint_overlap(workspace: Path, write: Write) -> None:
     write(
         "docs/capabilities/core/CAP-CORE-a.md",
@@ -283,6 +293,7 @@ def test_where_matches_booleans_and_list_elements(feedback: Path) -> None:
 
 
 @pytest.mark.parametrize("item", ["severity", "=critical", "severity=", "severity=,", " =x"])
+@pytest.mark.contract("CAP-DOCS-document-lookup#filters")
 def test_malformed_where_is_an_argument_error(feedback: Path, item: str) -> None:
     # AC-04
     result = _docs("list", "--where", item, workspace=feedback)
@@ -290,11 +301,13 @@ def test_malformed_where_is_an_argument_error(feedback: Path, item: str) -> None
     assert "(ARGUMENT_INVALID)" in result.stderr and f"--where {item}:" in result.stderr
 
 
+@pytest.mark.contract("CAP-DOCS-document-lookup#order")
 def test_feedback_is_ordered_by_severity_within_its_kind(feedback: Path) -> None:
     # AC-05: critical, blocked, workaround, noise, then any other or missing value; ties by ID.
     assert _ids(feedback) == ["CAP-CORE-a", "FB-a", "FB-d", "FB-b", "FB-e", "FB-c", "FB-f"]
 
 
+@pytest.mark.contract("CAP-DOCS-document-lookup#line-fields")
 def test_feedback_lines_and_records_carry_severity_scope_and_target(feedback: Path) -> None:
     # AC-06
     lines = _docs("list", "--where", "scope=upstream", "--where", "severity=critical", workspace=feedback).stdout
@@ -349,6 +362,7 @@ def test_feedback_with_unknown_owner_remains_discoverable(feedback: Path, write:
     assert payload["documents"][0]["target"] == "devkit workflow next"
 
 
+@pytest.mark.contract("CAP-DOCS-document-lookup#line-fields")
 def test_proposal_lines_and_records_carry_task_kind_and_effort_hints(workspace: Path, write: Write) -> None:
     write(
         "docs/proposals/PROP-a/proposal.md",
@@ -404,6 +418,9 @@ def aliased(workspace: Path, write: Write) -> Path:
     return workspace
 
 
+@pytest.mark.contract(
+    "CAP-DOCS-document-lookup#resolved-documents", "CAP-DOCS-document-model#declaration-across-contracts"
+)
 def test_resolve_an_alias(aliased: Path) -> None:
     result = _docs("resolve", "CAP-CORE-old", "CAP-CORE-new", workspace=aliased)
     assert result.exit_code == 0 and result.stderr == ""
@@ -420,6 +437,7 @@ def test_resolve_an_alias(aliased: Path) -> None:
     assert payload["notices"] == []
 
 
+@pytest.mark.contract("CAP-DOCS-document-lookup#aliases")
 def test_refs_with_aliases(aliased: Path) -> None:
     incoming = _docs("refs", "CAP-CORE-new", "--direction", "in", "--format", "json", workspace=aliased)
     items = json.loads(incoming.stdout)["items"]
@@ -433,6 +451,12 @@ def test_refs_with_aliases(aliased: Path) -> None:
     assert json.loads(by_alias.stdout)["id"] == "CAP-CORE-new"
 
 
+@pytest.mark.contract(
+    "CAP-DOCS-document-lookup#decision-identity",
+    "CAP-DOCS-document-lookup#both-directions",
+    "CAP-DOCS-document-lookup#scope",
+    "CAP-DOCS-document-lookup#source-text",
+)
 def test_supersession_both_directions_alias_and_json(workspace: Path, write: Write) -> None:
     write("docs/decisions/old.md", _doc("ADR-old", status="accepted"))
     write(
@@ -465,6 +489,7 @@ def test_supersession_both_directions_alias_and_json(workspace: Path, write: Wri
 @pytest.mark.parametrize(
     "document_id,code", [("CAP-CORE-a", "ARGUMENT_INVALID"), ("ADR-unknown", "DOCS_ID_UNRESOLVED")]
 )
+@pytest.mark.contract("CAP-DOCS-document-lookup#decision-identity")
 def test_supersession_errors(docs: Path, document_id: str, code: str) -> None:
     result = _docs("supersession", document_id, workspace=docs)
     assert result.exit_code == 2 and code in result.stderr

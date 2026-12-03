@@ -279,6 +279,7 @@ def test_dashboard_metadata_endpoint(server: ViewerServer) -> None:
 
 @pytest.mark.parametrize(("prefix", "directory"), [("DESIGN", "designs"), ("DOMAIN", "domain"), ("OPS", "operations")])
 @pytest.mark.parametrize("docs_root", ["docs", "docs/packages/registered"])
+@pytest.mark.contract("CAP-VIEW-repository-viewer#bytes-and-formats")
 def test_http_formal_documents_and_artifacts_preserve_bytes_and_missing_paths(
     server: ViewerServer, prefix: str, directory: str, docs_root: str
 ) -> None:

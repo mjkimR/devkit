@@ -136,6 +136,7 @@ def _bounded(context: dict[str, object], namespaces: int) -> None:
     assert len(elsewhere) <= namespaces
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#steering-documents")
 def test_a_package_directory_and_for_list_that_package_beside_the_root(project: Path) -> None:
     from_package = _context(project, cwd=project / "packages/api")
     with_for = _context(project, "--for", "packages/api")
@@ -150,6 +151,7 @@ def test_a_package_directory_and_for_list_that_package_beside_the_root(project: 
     _bounded(from_package, 2)
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#steering-documents")
 def test_the_root_lists_the_global_directory_and_names_every_namespace(project: Path) -> None:
     context = _context(project)
     assert _names(context, project) == sorted(f"docs/steering/topic-{n}.md" for n in range(10))
@@ -173,6 +175,7 @@ def test_a_malformed_registry_degrades_to_the_root_directory_with_a_warning(proj
     assert _devkit(project, "get-context", "docs", "--strict", cwd=project / "packages/api").returncode == 1
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#steering-documents")
 def test_optional_namespace_registers_are_listed_with_global_registers(project: Path) -> None:
     for directory in ("docs/steering", API, WEB):
         for name in ("glossary.md", "ux-objects.md"):
