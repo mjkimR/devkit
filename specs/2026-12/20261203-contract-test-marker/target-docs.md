@@ -3,7 +3,7 @@ id: PROP-contract-test-marker-target
 title: Contract marker and rule evidence target blueprint
 summary: "Plans the Living Spec, architecture and configuration changes for the contract pytest marker, its collection-time validation and the devkit docs evidence report."
 status: draft
-proposal: PROP-contract-test-marker
+proposal: SPEC-contract-test-marker
 targets:
   - file: docs/architecture/ARCH-05-2-components.md
   - file: docs/steering/glossary.md
@@ -15,8 +15,8 @@ targets:
 
 # [PROP-contract-test-marker-target] Contract marker and rule evidence target blueprint
 
-The future contract for `PROP-contract-test-marker`; owner documents stay unchanged during Planning. Decisions:
-`PADR-contract-marker-plugin` (plugin home and loading) and `PADR-collected-rule-evidence` (evidence source and
+The future contract for `SPEC-contract-test-marker`; owner documents stay unchanged during Planning. Decisions:
+`ADR-contract-marker-plugin` (plugin home and loading) and `ADR-collected-rule-evidence` (evidence source and
 counting). Rule IDs, their grammar, resolution and the codes `DOCS_RULE_UNRESOLVED` and `DOCS_RULE_DUPLICATE` come
 from `SPEC-capability-rule-ids`; this blueprint uses them as that proposal delivers them. A rule ID is written here
 as `<CAP ID>#<slug>`.
@@ -151,7 +151,7 @@ One standing bullet beside the existing "Upgrading later" bullets, with no versi
 a pytest plugin that validates `contract` markers in every pytest run of its environment, so a test carrying the
 project's own `contract` marker fails collection; add `-p no:devkit-contract` to the project's pytest `addopts` and keep the marker in its own
 `markers`. After upgrading, run `uv sync` before testing. The repository keeps no hand-written changelog; this
-bullet, the `devkit-docs` README and the summary of the ADR promoted from `PADR-contract-marker-plugin` carry the
+bullet, the `devkit-docs` README and the summary of the ADR promoted from `ADR-contract-marker-plugin` carry the
 migration. The minor bump of the release carrying it (`ARCH-07-deployment` §1) is a release-time consequence the
 release preparer applies, not a Development deliverable.
 

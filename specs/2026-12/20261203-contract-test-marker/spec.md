@@ -1,48 +1,27 @@
 ---
-id: PROP-contract-test-marker
+id: SPEC-contract-test-marker
 title: contract pytest marker with collection-time validation and coverage report
 summary: Adds a contract pytest marker that every package suite validates at collection against rule IDs, and a coverage report built from the same collected markers, so test evidence links to single rules.
-status: accepted                     # draft | reviewing | accepted | rejected
-created_at: 2026-12-03
-target_area: capabilities/documents/
-priority: high                        # critical | high | medium | low
-size: M                               # S | M | L | XL (XL: would need two or more specs or task kinds; decompose before Planning)
-planning_effort: medium               # low | medium | high (hint for Planning)
-dev_effort: medium                    # low | medium | high (hint for Development)
-milestone: MS-capability-contract-status
-depends_on: [SPEC-capability-rule-ids]
-boundaries:
-  owns:
-    - pyproject.toml
-    - packages/devkit-advisory/pyproject.toml
-    - packages/devkit-cli/pyproject.toml
-    - packages/devkit-core/pyproject.toml
-    - packages/devkit-dist/pyproject.toml
-    - packages/devkit-docs/pyproject.toml
-    - packages/devkit-mcp/pyproject.toml
-    - packages/devkit-spec/pyproject.toml
-    - packages/devkit-viewer/pyproject.toml
-    - packages/devkit/pyproject.toml
-    - packages/devkit-docs/src/devkit_docs/
-    - packages/devkit-docs/tests/
-    - packages/devkit-docs/README.md
-    - .devkit/architecture.toml
-    - docs/capabilities/documents/
-    - docs/architecture/ARCH-05-2-components.md
-    - docs/steering/glossary.md
-    - docs/development/reference/README.md
-    - guides/INSTALL_GUIDE.md
-  excludes:
-    - docs/decisions/
-    - specs/
-task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>
+status: planned
+created: 2026-12-03
+depends_on:
+  - SPEC-capability-rule-ids
 decomposed_from: PROP-capability-contract-status
-workflow: sdd-proposal
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-contract-test-marker] contract pytest marker with collection-time validation and coverage report
+# [SPEC-contract-test-marker] contract pytest marker with collection-time validation and coverage report
 
-## 1. Background & Hypothesis
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-contract-test-marker on 2026-12-03.
+- **Preserved Materials**: `docs/materials/2026-12/20261203-contract-test-marker`
+- Target Docs Blueprint: `PROP-contract-test-marker-target` (Living Spec targets for this plan and reconcile.md)
+
+### 1. Background & Hypothesis
 
 This proposal is decomposed from the draft ~~PROP-capability-contract-status~~ (size XL, last present at 18da2c8dd). That draft found that
 capability documents must describe current behavior only (`living-spec-writing`; spec constitution §2 calls `docs/`
@@ -60,12 +39,31 @@ from those tests and from a visible in-text marker, and accepted direction is wr
 agents read one contract for both current behavior and the direction to stay compatible with, and evidence gaps become
 measurable instead of anecdotal.
 
-## 2. Technical Spike Questions
+## 2. User Stories
+
+- **US-1**: As a developer/agent, I want to implement contract pytest marker with collection-time validation and coverage report so that system capabilities are extended.
+
+## 3. Non-Goals
+
+1. **Scope Excluded**: <what this change will not do>
+
+## 4. Acceptance Criteria & Behavioral Contracts
+
+### [AC-01] <scenario>
+- **Given** <precondition>
+- **When** <action>
+- **Then** <expected result>
+
+## 5. Carried Proposal Notes
+
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+
+### 2. Technical Spike Questions
 
 - **Q2**: Where does the `contract` pytest marker live so every package's suite registers and validates it at collection (root `pyproject.toml`, a shared plugin in `devkit-core` or `devkit-docs`), without adding a forbidden import edge?
-- **Q3'**: How do the lookup and the report obtain the collected-marker set (static scan or `pytest --collect-only`) so it matches what collection validates? (Replaces the parent's Q3 on obtaining test results, dropped by the user.) Shared between `PROP-contract-test-marker` and `PROP-rule-status-lookup`; whichever plans first settles it.
+- **Q3'**: How do the lookup and the report obtain the collected-marker set (static scan or `pytest --collect-only`) so it matches what collection validates? (Replaces the parent's Q3 on obtaining test results, dropped by the user.) Shared between `SPEC-contract-test-marker` and `PROP-rule-status-lookup`; whichever plans first settles it.
 
-## 3. Proposed Design & Impact
+### 3. Proposed Design & Impact
 
 Decided direction inherited from the parent (user), numbered as in the parent:
 
@@ -87,11 +85,11 @@ Scope:
   `packages/devkit-docs/src/devkit_docs/features/evidence/` and the adapter
   `packages/devkit-docs/src/devkit_docs/adapters/pytest_plugin.py`.
 
-### Planning decisions
+#### Planning decisions
 
 Target documents: `target-docs.md`. Evidence: `MAT-contract-marker-planning-evidence`.
 
-- **Q2 (plugin home)**, `PADR-contract-marker-plugin`: the plugin is `devkit_docs.adapters.pytest_plugin`, loaded
+- **Q2 (plugin home)**, `ADR-contract-marker-plugin`: the plugin is `devkit_docs.adapters.pytest_plugin`, loaded
   through a `pytest11` entry point of `devkit-docs`, so the root run, `just test <module>` and package-directory
   runs all load it without any `conftest.py` or `-p` option. An invalid marker is a collection error of its module
   carrying the code; the run fails, and under `pytest-xdist` other modules may still run. No source import edge is
@@ -110,12 +108,12 @@ Target documents: `target-docs.md`. Evidence: `MAT-contract-marker-planning-evid
   the opt-out as the fix for a project-owned `contract` marker.
 - **Consumer migration (host)**: the repository keeps no hand-written changelog. The migration is stated in an
   upgrade bullet of `guides/INSTALL_GUIDE.md`, in the `devkit-docs` README and in the summary of the ADR promoted
-  from `PADR-contract-marker-plugin`: a test carrying the project's own `contract` marker now fails collection;
+  from `ADR-contract-marker-plugin`: a test carrying the project's own `contract` marker now fails collection;
   opt out with `-p no:devkit-contract` and declare the marker in the project's `markers`; sync after upgrading. The
   guide and README text are standing statements with no version reference. The change is breaking for consumers,
   so the release carrying it takes a minor bump (`ARCH-07-deployment` §1), applied at release time, not in
   Development. In an opted-out project `devkit docs evidence` reports `EVIDENCE_PLUGIN_DISABLED`.
-- **Q3' (evidence source)**, `PADR-collected-rule-evidence`: settled here for both proposals. The index comes only
+- **Q3' (evidence source)**, `ADR-collected-rule-evidence`: settled here for both proposals. The index comes only
   from `pytest --collect-only` with the plugin's `--contract-index PATH`, from one complete collection; there is no
   static scan. `devkit docs evidence` runs that collection from the workspace root with its own interpreter and the
   project's pytest configuration and deletes the temporary index. Full collection costs 1.9-8.4 s here.
@@ -156,7 +154,7 @@ Non-Goals:
 
 Transition cost is not a constraint (user).
 
-## 4. Lifecycle & Retirement Criteria
+### 4. Lifecycle & Retirement Criteria
 
 - Decomposed from ~~PROP-capability-contract-status~~ into `MS-capability-contract-status`; the parent draft is deleted in
   the decomposition commit.
@@ -164,3 +162,4 @@ Transition cost is not a constraint (user).
   and handoff with `devkit spec proposal handoff contract-test-marker`; decisions become ADRs at handoff.
 - On rejection: `status: rejected` only, with the user's reason in the commit message; a later hygiene pass writes the
   rejection ADR and deletes the proposal.
+

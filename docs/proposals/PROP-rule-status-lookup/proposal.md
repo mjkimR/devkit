@@ -10,7 +10,7 @@ size: M                               # S | M | L | XL (XL: would need two or mo
 planning_effort: medium               # low | medium | high (hint for Planning)
 dev_effort: medium                    # low | medium | high (hint for Development)
 milestone: MS-capability-contract-status
-depends_on: [PROP-contract-test-marker, PROP-planned-rule-markers]
+depends_on: [SPEC-contract-test-marker, PROP-planned-rule-markers]
 boundaries:
   owns:
     - packages/devkit-docs/src/devkit_docs/
@@ -47,7 +47,7 @@ measurable instead of anecdotal.
 
 ## 2. Technical Spike Questions
 
-- **Q3'**: How do the lookup and the report obtain the collected-marker set (static scan or `pytest --collect-only`) so it matches what collection validates? (Replaces the parent's Q3 on obtaining test results, dropped by the user.) Shared between `PROP-contract-test-marker` and `PROP-rule-status-lookup`; whichever plans first settles it.
+- **Q3'**: How do the lookup and the report obtain the collected-marker set (static scan or `pytest --collect-only`) so it matches what collection validates? (Replaces the parent's Q3 on obtaining test results, dropped by the user.) Shared between `SPEC-contract-test-marker` and `PROP-rule-status-lookup`; whichever plans first settles it.
 - **Q5**: Which feature owns rule-level lookup (`docs show CAP-X#slug`) and the per-area status report, and which `feature_dependencies` edges in `.devkit/architecture.toml` that requires?
 
 ## 3. Proposed Design & Impact
@@ -77,7 +77,7 @@ Scope:
 - A `RULE-*` check for ADR citations that do not exist.
 - The `feature_dependencies` edges the owning feature needs in `.devkit/architecture.toml`.
 
-Sequencing: Depends on `PROP-contract-test-marker` and `PROP-planned-rule-markers`. Precedes `PROP-reconcile-rule-evidence`.
+Sequencing: Depends on `SPEC-contract-test-marker` and `PROP-planned-rule-markers`. Precedes `PROP-reconcile-rule-evidence`.
 
 Non-Goals:
 

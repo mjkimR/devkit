@@ -1,18 +1,18 @@
 ---
-id: PADR-contract-marker-plugin
+id: ADR-contract-marker-plugin
 title: Contract marker plugin ships in devkit-docs through pytest11
 summary: "For validating contract markers in every suite without a forbidden import edge, we ship the plugin in devkit-docs as an always-on pytest11 entry point, consumers included, accepting that a consumer's own contract marker now fails collection unless it opts out with -p no:devkit-contract."
-proposal: PROP-contract-test-marker
-status: draft
+proposal: SPEC-contract-test-marker
+status: accepted
 created_at: 2026-12-03
 ---
 
-# [PADR-contract-marker-plugin] Contract marker plugin ships in devkit-docs through pytest11
+# [ADR-contract-marker-plugin] Contract marker plugin ships in devkit-docs through pytest11
 
 ## 1. Context & Problem Statement
 
 A `contract` marker names the capability rule a test verifies, and an unknown rule ID must fail collection
-(`PROP-contract-test-marker`, direction 2). Validating an ID needs the document index and the rule ID grammar, which
+(`SPEC-contract-test-marker`, direction 2). Validating an ID needs the document index and the rule ID grammar, which
 `devkit-docs` owns (`devkit_docs.features.documents.models.ids`, extended by `SPEC-capability-rule-ids`).
 
 At the Planning head no suite registers a custom marker or loads a project pytest plugin, and there is no root or

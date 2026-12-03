@@ -69,7 +69,7 @@ Chosen option: A.
 8. **Renames**: renaming a rule changes its ID, and no rule alias keeps the old slug resolvable (user). The author
    updates every citation of the old ID in the same change. `RULE-document-reference` reports a citation of the old
    ID left in current documents, steering files and quick references, and the contract marker of
-   `PROP-contract-test-marker` rejects a stale test marker. A stale citation in a bundle asset, a source comment or
+   `SPEC-contract-test-marker` rejects a stale test marker. A stale citation in a bundle asset, a source comment or
    docstring, or a historical file (a completed spec, `materials/`) is not reported and stops resolving.
 9. **Document renames**: a rule citation written with a document alias (`<old CAP ID>#<slug>`) resolves through the
    document's canonical mapping, and the document rename fix rewrites the ID part and keeps the fragment.

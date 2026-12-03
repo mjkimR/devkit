@@ -1,0 +1,8 @@
+request: gate:plan-accept
+kind: approve
+action: accept
+workflow: sdd-spec-feature
+stage: direction-handoff
+note: PROP-contract-test-marker
+by: user
+at: '2026-12-03T08:15:29.523537Z'
