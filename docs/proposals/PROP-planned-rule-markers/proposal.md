@@ -2,7 +2,7 @@
 id: PROP-planned-rule-markers
 title: In-text planned and partial rule markers with relaxed living-spec guidance
 summary: Adds visible planned and partial markers on capability rule titles with a non-blocking hygiene notice, and relaxes current-state-only guidance so accepted direction is written in the real contract.
-status: draft                         # draft | reviewing | accepted | rejected
+status: reviewing                     # draft | reviewing | accepted | rejected
 created_at: 2026-12-03
 target_area: capabilities/documents/
 priority: high                        # critical | high | medium | low
