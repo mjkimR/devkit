@@ -95,7 +95,8 @@ over its existing edge.
 ## 6. Confirmation
 
 Unit tests of the parser and index (valid and invalid fragments, bracket form, alias document part, masked spans,
-the fragment end offset); a memo round-trip test with rules and rule citations; a fix-convergence test for the
-bracket form with a fragment; integration tests of `resolve` and `refs` text and JSON with both new codes; rule
+the fragment end offset); a memo round-trip test with rules and rule citations; fix-convergence tests for the
+bracket form with a fragment, including an alias document part (expected: the code-span form with the canonical
+ID and the fragment unchanged); integration tests of `resolve` and `refs` text and JSON with both new codes; rule
 tests beside `RULE-capability-rule-ids` and the extended `RULE-document-reference`; `just test-affected` across
 `devkit-spec` and `devkit-adaptive`.
