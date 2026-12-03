@@ -14,9 +14,14 @@ depends_on: [SPEC-contract-test-marker, PROP-planned-rule-markers]
 boundaries:
   owns:
     - packages/devkit-docs/src/devkit_docs/
-    - packages/devkit-docs/tests/
+    - packages/devkit-docs/tests/unit/features/evidence/
+    - packages/devkit-docs/tests/integration/features/evidence/
+    - packages/devkit-docs/tests/e2e/features/evidence/
+    - packages/devkit-docs/tests/support/
     - packages/devkit-docs/README.md
+    - .devkit/architecture.toml
     - docs/capabilities/documents/
+    - docs/capabilities/traceability/CAP-TRACE-code-entrypoints.md
     - docs/steering/glossary.md
     - docs/architecture/ARCH-05-2-components.md
   excludes:
@@ -55,7 +60,8 @@ measurable instead of anecdotal.
   so they count exactly what collection validated.
 - **Q5** (settled, `PADR-computed-rule-status`, `PADR-rule-show`): `devkit_docs.features.evidence` computes status
   and serves both the new `devkit docs show <CAP ID>#<slug>...` and the per-area report, which is
-  `devkit docs evidence` extended with status; no new `feature_dependencies` edge is needed.
+  `devkit docs evidence` extended with status. Status needs no new edge; rule-level entrypoints (q1, option b) add
+  `feature_dependencies.evidence += devkit_docs.features.governance` to reuse the entrypoint path contract.
 
 ## 3. Proposed Design & Impact
 
@@ -85,7 +91,8 @@ Scope:
   --format json` with status per rule and per-status counts.
 - Non-existent ADR citations: covered by the existing `RULE-document-reference`; no new `RULE-*` check
   (`PADR-rule-show` decision 11, `materials/planning-evidence.md`).
-- No `feature_dependencies` edge: the evidence feature already depends on `devkit_docs.features.documents`.
+- The `feature_dependencies` edge `evidence` → `devkit_docs.features.governance` for rule-level entrypoints (none
+  for status: the evidence feature already depends on `devkit_docs.features.documents`).
 - Living Spec and guidance changes listed in `target-docs.md`.
 
 Sequencing: Depends on `SPEC-contract-test-marker` (integrated) and `PROP-planned-rule-markers` (accepted, no
@@ -115,8 +122,16 @@ Transition cost is not a constraint (user).
 - The inherited scope item "a `RULE-*` check for ADR citations that do not exist" is met by
   `RULE-document-reference`, which already errors on every unresolved prose citation; the only unresolved `ADR-`
   tokens in `docs/capabilities/` at the Planning head are masked examples. No new check.
-- Per-rule entrypoints: existing file-path code spans in the rule, else the document's `entrypoints` (q1 asks the
-  user to confirm this convention).
+- Per-rule entrypoints: an opt-in indented `Entrypoints:` line in the rule, listed beside the document's
+  `entrypoints` (q1 asks the user; the challenger measured that reading existing file-path code spans would list
+  mostly test and configuration files).
+- `docs show` degrades when collection fails: marker-derived status, no tests, warning
+  `RULE_EVIDENCE_UNCOLLECTED`, exit `0`, so a rule stays readable where the plugin is off or a test module fails
+  to import (`PADR-rule-show` decision 2; follows the Host's direction to keep `docs show` usable).
+- The per-area report reads the working tree and is labelled with the HEAD commit (`head`), as `devkit docs
+  evidence` is today; it is never stored.
+- Development owns only the evidence test directories and `tests/support/` of `devkit-docs`, narrowing the overlap
+  with the draft `PROP-contract-evidence-docs`, which owns the whole test tree.
 - Size stays `M`: one feature of one package, two use cases and one command, plus Living Spec text. `dev_effort`
   stays `medium`.
 

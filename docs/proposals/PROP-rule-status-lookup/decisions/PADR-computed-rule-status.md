@@ -61,23 +61,29 @@ Chosen: owner A, collection A, report (a).
    The counts stay beside the status, so a `planned` or `partial` rule with tests, and a `partial` rule without
    any, remain visible.
 2. **Owner**: `devkit_docs.features.evidence` computes status in a pure service over a rule record and its
-   collected tests, and exposes it through its use cases; no other feature computes it. No new
-   `feature_dependencies` edge is needed.
+   collected tests, and exposes it through its use cases; no other feature computes it. Status needs no new
+   `feature_dependencies` edge (the rule-level entrypoints of `PADR-rule-show` add one, evidence → governance).
 3. **No cache**: every command call runs exactly one collection through `CollectEvidenceUseCase`, whatever the
    number of IDs, and keeps nothing after it exits.
-4. **Per-area report**: `devkit docs evidence` reports each rule's `status`, `marker` and `work` and counts the
-   selection per status; `devkit docs evidence --area <text> --limit 0 --format json` is the per-area status report
-   at HEAD. Exit stays `0` whatever the statuses.
+4. **Per-area report**: `devkit docs evidence` reports each rule's `status`, `marker` and `work`, in text as
+   `status=<status> marker=planned|partial|- work=<ID|->` appended to `[RULE_EVIDENCE: ...]` and in JSON as the
+   keys `status`, `marker` and `work`, and counts the whole selection per status (`implemented=`, `unverified=`,
+   `planned=`, `partial=` after `uncovered=` in `[EVIDENCE_SUMMARY: ...]`; a `statuses` object in the JSON summary).
+   `devkit docs evidence --area <text> --limit 0 --format json` is the per-area status report: it reads the working
+   tree, uncommitted edits included, and carries the workspace's HEAD commit as `head`. `covered`, `uncovered` and
+   `--uncovered` keep their meaning (at least one counted test, or none), independent of status: a planned rule
+   without tests is both `planned` and uncovered. Exit stays `0` whatever the statuses.
 5. **Document status unchanged**: the capability's frontmatter `status` keeps its lifecycle meaning; `resolve`
    keeps printing it as `document_status` and prints no rule status (`ADR-rule-references` decision 5).
 
 ## 5. Consequences
 
-- Good: one counting rule, no stored state, no new edge, and the report reuses the existing selection, paging and
+- Good: one counting rule, no stored state, no new edge for status, and the report reuses the existing selection, paging and
   JSON envelope.
 - Good: a planned rule with an `xfail` test written ahead of Development stays `planned`, not `implemented`.
 - Bad: each `docs show` or `docs evidence` call costs one full collection (about 9 s on this repository); an agent
   batching several rules passes them in one call.
+- Neutral: `head` names the commit the working tree is on, not a guarantee that the report describes it exactly.
 - Bad: the `[RULE_EVIDENCE: ...]` and `[EVIDENCE_SUMMARY: ...]` lines and the JSON gain keys (additive).
 - Neutral: until `PROP-planned-rule-markers` lands no rule has a marker, so every status is `implemented` or
   `unverified`; this proposal's Development integrates after it.
