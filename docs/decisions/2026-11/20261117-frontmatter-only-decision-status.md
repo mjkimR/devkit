@@ -15,7 +15,7 @@ The decision template opens the body with a metadata list: `- **Status**`, `- **
 `- **Involved Components/Capabilities**`. Status and Date copy the frontmatter `status` and `created_at`, and the
 superseded form copies `superseded_by`. The PADR scaffold writes `- **Status**: Draft` and `- **Date**`, and the
 proposal handoff rewrites the first visible `- **Status**: Draft|Proposed` line to `Accepted` when it promotes a PADR
-(`CAP-DLV-proposal-lifecycle` handoff step 4); integration tests pin both.
+(`CAP-DLV-proposal-handoff` handoff step 4); integration tests pin both.
 
 At this proposal's base, 71 of the 94 ADRs carry the block and every Status and Date value agrees with the
 frontmatter; 27 carry Deciders and 45 Involved Components. No rule, viewer module, `devkit docs` command, handbook
@@ -54,7 +54,7 @@ synchronization code and one layout across the corpus.
   → `CAP-DLV-proposal-planning` §4.4 (MUST)
 - PADR promotion sets the frontmatter status to `accepted` and rewrites no body status; it deletes the block an earlier
   scaffold wrote, so a PADR scaffolded before the change reaches the ledger without a stale `Draft`.
-  → `CAP-DLV-proposal-lifecycle` §4.1 step 4 (MUST)
+  → `CAP-DLV-proposal-handoff` §4.1 step 4 (MUST)
 - Removing the block leaves every "Superseded in part by" line where it is.
 - The existing blocks are removed in one wording and metadata repair that changes no decision, which the
   `docs/decisions/` ledger allows without a superseding ADR. A backticked ID that only the Involved Components line

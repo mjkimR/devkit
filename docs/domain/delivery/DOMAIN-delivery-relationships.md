@@ -4,7 +4,7 @@ title: "Delivery relationships"
 status: active
 area: delivery
 summary: "Distinguishes proposal and spec identity, milestone membership, prerequisites and provenance across delivery."
-related_capabilities: [CAP-DOCS-document-model, CAP-DLV-proposal-lifecycle, CAP-DLV-spec-bundles]
+related_capabilities: [CAP-DOCS-document-model, CAP-DLV-proposal-handoff, CAP-DLV-spec-bundles]
 ---
 
 # [DOMAIN-delivery-relationships] Delivery relationships
@@ -15,7 +15,7 @@ provenance: each answers a different question, and handoff carries, relocates or
 ## Relationship overview
 
 A proposal and a spec are different Unit anchors: Planning settles a proposal's direction; handoff creates the spec
-bundle for Development. `CAP-DLV-proposal-lifecycle` §4.1 owns that transformation and its validation.
+bundle for Development. `CAP-DLV-proposal-handoff` §4.1 owns that transformation and its validation.
 A direct spec starts without a proposal or milestone membership (`CAP-DLV-spec-bundles` §3 rule 7).
 
 Three relationships answer different questions (`CAP-DOCS-document-model` §3.3):
@@ -28,7 +28,7 @@ Three relationships answer different questions (`CAP-DOCS-document-model` §3.3)
 
 At handoff, outgoing Unit prerequisites are carried to the spec and live incoming prerequisite targets are relocated.
 Milestone membership is not carried. The retained `proposal` field records origin, not a current prerequisite or
-fulfillment claim. These transformations and their refusal behavior belong to `CAP-DLV-proposal-lifecycle` §4.1.
+fulfillment claim. These transformations and their refusal behavior belong to `CAP-DLV-proposal-handoff` §4.1.
 
 ## Membership-change walkthrough
 
@@ -38,10 +38,10 @@ whether Foundation is complete or whether A still depends on it. It creates no p
 
 If A is then handed off, the resulting spec retains the prerequisite and the proposal origin, while milestone
 membership stays outside the spec. The projected dependency validation and reference relocation follow
-`CAP-DLV-proposal-lifecycle` §4.1.
+`CAP-DLV-proposal-handoff` §4.1.
 
 ## Update triggers
 
 - `CAP-DOCS-document-model` §3.3 changes a relationship field or its graph.
-- `CAP-DLV-proposal-lifecycle` §4.1 changes how handoff carries, relocates or drops a relationship.
+- `CAP-DLV-proposal-handoff` §4.1 changes how handoff carries, relocates or drops a relationship.
 - `CAP-DLV-spec-bundles` §3 rule 7 changes how a spec starts without a proposal.
