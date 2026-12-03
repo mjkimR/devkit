@@ -2,7 +2,7 @@
 id: PROP-reconcile-rule-evidence
 title: Item-level reconcile check for planned-to-implemented rules
 summary: Adds an item-level reconcile check that a rule moving from planned to implemented has at least one collected contract marker test, alongside the existing prose rewrite and diff evidence.
-status: reviewing                     # draft | reviewing | accepted | rejected
+status: accepted                     # draft | reviewing | accepted | rejected
 created_at: 2026-12-03
 target_area: capabilities/delivery/
 priority: high                        # critical | high | medium | low
