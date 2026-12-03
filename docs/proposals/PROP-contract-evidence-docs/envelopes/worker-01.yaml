@@ -1,0 +1,15 @@
+kind: worker
+stage: direction-handoff
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-03T08:57:25.157185Z'
+status: completed
+summary: 'Planning turn 1 complete, no questions: measured baseline (documents 102, viewer 28, traceability 11, governance 57 rules; 0 covered), mapped 130 primary and 32 shared rules, added the missing capability_rule_ids tests path to owns, refined tagging criteria, defined acceptance with a reviewer sample, kept size M, one spec, dev_effort medium; ready for plan-accept'
+findings: []
+checks:
+  rules_check: PASS errors=0
+  owns_paths: PASS 13/13 tracked
+diff_scope:
+  base: ''
+  head: 21d645179c31388ba63fae1ff7fe39a157bf2f5d
+activity_effort: low
