@@ -1,54 +1,26 @@
 ---
-id: PROP-contract-evidence-platform
+id: SPEC-contract-evidence-platform
 title: Contract evidence backfill for harness, distribution and foundation package tests
 summary: Marks existing harness, distribution and foundation package tests that verify a capability rule with contract markers, and reports rules without evidence as unverified.
-status: accepted                  # draft | reviewing | accepted | rejected
-created_at: 2026-12-03
-target_area: capabilities/harness/
-priority: high                        # critical | high | medium | low
-size: L                               # S | M | L | XL (XL: would need two or more specs or task kinds; decompose before Planning)
-planning_effort: low                  # low | medium | high (hint for Planning)
-dev_effort: medium                    # low | medium | high (hint for Development)
-milestone: MS-capability-contract-status
-depends_on: [SPEC-contract-test-marker]
-boundaries:
-  owns:
-    - packages/devkit/tests/
-    - packages/devkit-dist/tests/
-    - packages/devkit-core/tests/
-    - packages/devkit-cli/tests/
-    - packages/devkit-mcp/tests/
-    - packages/devkit-advisory/tests/
-    - packages/devkit-catalog/tests/
-    - packages/devkit-starter/tests/
-    - tools/devkit-dev/tests/
-    - packages/devkit/src/devkit_agt/bundles/authoring/bundle/rules/agent_asset_wording/tests/
-    - packages/devkit/src/devkit_agt/bundles/authoring/bundle/rules/agent_guide_size/tests/
-    - packages/devkit/src/devkit_agt/bundles/authoring/bundle/rules/skill_document_size/tests/
-    - packages/devkit/src/devkit_agt/features/rules/services/builtins/clean_artifacts/tests/
-    - packages/devkit/src/devkit_agt/features/rules/services/builtins/cli_contract/tests/
-    - packages/devkit/src/devkit_agt/features/rules/services/builtins/file_length/tests/
-    - packages/devkit/src/devkit_agt/features/rules/services/builtins/markdown_link/tests/
-    - packages/devkit/src/devkit_agt/features/rules/services/builtins/secret_leak/tests/
-    - packages/devkit-dist/src/devkit_dist/bundles/advisory/bundle/rules/unique_code/tests/
-    - packages/devkit-catalog/src/devkit_catalog/cli_tool/bundle/rules/command_boundary/tests/
-    - packages/devkit-catalog/src/devkit_catalog/cli_tool/bundle/rules/heavy_imports/tests/
-    - packages/devkit-catalog/src/devkit_catalog/cli_tool/bundle/rules/layers/tests/
-    - packages/devkit-catalog/src/devkit_catalog/cli_tool/bundle/rules/layout/tests/
-    - packages/devkit-catalog/src/devkit_catalog/cli_tool/bundle/rules/library_output/tests/
-    - tools/devkit-dev/src/devkit_dev/bundle/rules/architecture/tests/
-    - tools/devkit-dev/src/devkit_dev/bundle/rules/usecase-boundaries/tests/
-  excludes:
-    - docs/decisions/
-    - specs/
-task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>
+status: planned
+created: 2026-12-03
+depends_on:
+  - SPEC-contract-test-marker
 decomposed_from: PROP-capability-contract-status
-workflow: sdd-proposal
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-contract-evidence-platform] Contract evidence backfill for harness, distribution and foundation package tests
+# [SPEC-contract-evidence-platform] Contract evidence backfill for harness, distribution and foundation package tests
 
-## 1. Background & Hypothesis
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-contract-evidence-platform on 2026-12-03.
+- **Preserved Materials**: `docs/materials/2026-12/20261203-contract-evidence-platform`
+
+### 1. Background & Hypothesis
 
 This proposal is decomposed from the draft ~~PROP-capability-contract-status~~ (size XL, last present at 18da2c8dd). That draft found that
 capability documents must describe current behavior only (`living-spec-writing`; spec constitution §2 calls `docs/`
@@ -65,11 +37,30 @@ from those tests and from a visible in-text marker, and accepted direction is wr
 agents read one contract for both current behavior and the direction to stay compatible with, and evidence gaps become
 measurable instead of anecdotal.
 
-## 2. Technical Spike Questions
+## 2. User Stories
+
+- **US-1**: As a developer/agent, I want to implement Contract evidence backfill for harness, distribution and foundation package tests so that system capabilities are extended.
+
+## 3. Non-Goals
+
+1. **Scope Excluded**: <what this change will not do>
+
+## 4. Acceptance Criteria & Behavioral Contracts
+
+### [AC-01] <scenario>
+- **Given** <precondition>
+- **When** <action>
+- **Then** <expected result>
+
+## 5. Carried Proposal Notes
+
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+
+### 2. Technical Spike Questions
 
 - None inherited: the decided direction settles the check; Planning confirms its placement in the reconcile contract rule.
 
-## 3. Proposed Design & Impact
+### 3. Proposed Design & Impact
 
 Decided direction inherited from the parent (user), numbered as in the parent:
 
@@ -86,7 +77,7 @@ Scope:
 - Report the rules of these capabilities left without evidence as unverified.
 
 Backfill rules (user, shared by `PROP-contract-evidence-docs`, `PROP-contract-evidence-spec` and
-`PROP-contract-evidence-platform`):
+`SPEC-contract-evidence-platform`):
 
 - Mark existing tests only. A rule without an existing verifying test is reported unverified; writing new tests is out
   of scope.
@@ -107,9 +98,9 @@ Non-Goals:
 
 Transition cost is not a constraint (user).
 
-### Planning decisions
+#### Planning decisions
 
-Measured at 6c65d74b5 (`materials/baseline.md` holds the per-capability counts). The scope follows the owned test
+Measured at 6c65d74b5 (`docs/materials/2026-12/20261203-contract-evidence-platform/baseline.md` holds the per-capability counts). The scope follows the owned test
 paths, not a rule area (host decision applying the user-approved split by test package).
 
 - **Rules in reach**: about 382 rule IDs, 0 covered, of 685 in the Living Spec:
@@ -171,7 +162,7 @@ Acceptance criteria:
 Baseline: the before counts are all `covered=0`; a development worker reproduces them in its worktree before adding
 markers.
 
-## 4. Lifecycle & Retirement Criteria
+### 4. Lifecycle & Retirement Criteria
 
 - Decomposed from ~~PROP-capability-contract-status~~ into `MS-capability-contract-status`; the parent draft is deleted in
   the decomposition commit.
@@ -179,3 +170,4 @@ markers.
   and handoff with `devkit spec proposal handoff contract-evidence-platform`; decisions become ADRs at handoff.
 - On rejection: `status: rejected` only, with the user's reason in the commit message; a later hygiene pass writes the
   rejection ADR and deletes the proposal.
+

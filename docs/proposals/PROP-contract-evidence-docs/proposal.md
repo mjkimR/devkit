@@ -113,7 +113,7 @@ devkit-viewer tests in parallel, since no test file is shared between them. `dev
 reading-heavy, and the review sample is the quality control.
 
 Backfill rules (user, shared by `PROP-contract-evidence-docs`, `PROP-contract-evidence-spec` and
-`PROP-contract-evidence-platform`):
+`SPEC-contract-evidence-platform`):
 
 - Mark existing tests only. A rule without an existing verifying test is reported unverified; writing new tests is out
   of scope.

@@ -68,7 +68,7 @@ Scope:
   `CAP-GOV-spec-rules`. Report those left without evidence as unverified.
 
 Backfill rules (user, shared by `PROP-contract-evidence-docs`, `PROP-contract-evidence-spec` and
-`PROP-contract-evidence-platform`):
+`SPEC-contract-evidence-platform`):
 
 - Mark existing tests only. A rule without an existing verifying test is reported unverified; writing new tests is out
   of scope.
@@ -87,9 +87,9 @@ Measured area (worktree HEAD on base `6c65d74b5`; detail in `materials/baseline.
 - 162 target rules belong to capabilities whose entrypoints are devkit-spec or devkit-adaptive (DLV adaptive,
   delivery, policy, proposal, baseline, bundle and orchestration capabilities, plus `CAP-GOV-spec-rules`). The other
   220 DLV rules belong to capabilities implemented in devkit-catalog, devkit or tools/devkit-dev, whose tests lie in
-  paths `PROP-contract-evidence-platform` owns.
+  paths `SPEC-contract-evidence-platform` owns.
 - Split by test path (answer `dlv-outside-paths`, `by-test-path`, Host within the approved decomposition): each
-  backfill proposal tags every rule its own owned tests verify. `PROP-contract-evidence-platform` covers the 220 DLV
+  backfill proposal tags every rule its own owned tests verify. `SPEC-contract-evidence-platform` covers the 220 DLV
   rules above and the GOV capabilities implemented in devkit-agt (`CAP-GOV-rules-engine`,
   `CAP-GOV-evaluation-lifecycle`, `CAP-GOV-rule-authoring`); this proposal does not report those as its gap. Its
   owns are unchanged, so no two backfill proposals edit the same files.
@@ -123,7 +123,7 @@ Acceptance:
   (baseline in `materials/baseline.md`, reproducible in the Development worktree before the first marker); the
   number of tags added, counted over every rule regardless of area, with the tags outside the 162 primary rules
   listed by capability; covered/uncovered per primary capability; and the primary rules left uncovered, reported
-  unverified. Rules of capabilities `PROP-contract-evidence-platform` covers are not reported as this proposal's gap.
+  unverified. Rules of capabilities `SPEC-contract-evidence-platform` covers are not reported as this proposal's gap.
 - No test body, assertion, fixture or non-test file changes; `just test-affected` passes.
 - The review sample finds no tagged pair that fails criteria 1-4, or every such pair is untagged before completion.
 
