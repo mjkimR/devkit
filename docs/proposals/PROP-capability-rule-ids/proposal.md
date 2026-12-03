@@ -32,8 +32,10 @@ This proposal is decomposed from the draft ~~PROP-capability-contract-status~~ (
 capability documents must describe current behavior only (`living-spec-writing`; spec constitution §2 calls `docs/`
 "the Living Spec: the current capabilities"), so accepted direction lives in separate prose such as a proposal's or
 spec's `target-docs.md`. An agent reading a capability cannot see what is accepted but not yet built, and links between
-a rule, its decisions, its code and its verifying tests are loose and document-level. The Living Spec then held 59 CAP
-documents (about 14k lines) with 654 bold-named numbered rules, only 33 of which cite their enforcing check.
+a rule, its decisions, its code and its verifying tests are loose and document-level. At this Planning head the Living
+Spec holds 59 CAP documents (about 14k lines) with 650 column-0 numbered rules carrying a bold name, 57 of which cite
+an enforcing check (`Check:` or `RULE-`) in their own text; the draft's 654 and 33 do not reproduce
+([evidence](materials/rule-id-planning-evidence.md)).
 
 Rules in capability documents are bold-named and numbered but have no address of their own: references, evidence and
 lookups can only point at a whole document. Sequence numbers change when rules are inserted, so they cannot serve as
@@ -69,6 +71,36 @@ Scope:
 
 Sequencing: Depends on `PROP-proposal-lifecycle-capability-split`. Precedes `PROP-contract-test-marker` and `PROP-planned-rule-markers`.
 
+### Planning decisions
+
+Q1 and Q5 are settled by `PADR-capability-rule-ids` and `PADR-rule-references`; the target documents are in
+`PROP-capability-rule-ids-target` and the measurements in [evidence](materials/rule-id-planning-evidence.md).
+
+- **Q1, derivation**: a rule is a column-0 numbered item whose text starts with a bold span, in any section; its slug
+  is computed from the bold span only (code spans unwrapped, apostrophes dropped, ASCII-folded, lowercased, other
+  runs to `-`). IDs are purely computed: no anchors are added to the 650 rules. Bullets, nested items and the 93
+  unnamed numbered items get no ID. Fenced and indented code and HTML comments never yield rules.
+- **Q1, collisions**: a slug shared by two rules of one document is an error, never auto-suffixed; the one current
+  collision is removed by renaming `Identity` in section 4.4 of `CAP-VIEW-repository-viewer` to
+  `Supersession identity`.
+- **Q1, renames**: a rename changes the ID; whether renamed rules keep an alias is question q1 to the user
+  (recommended: no alias, citations updated in the same change and caught by `RULE-document-reference`).
+- **Q5, owner**: `devkit_docs.features.documents` owns the grammar, rule records, index and `resolve`/`refs`;
+  `devkit_docs.features.governance` owns both checks over its existing edge. No `feature_dependencies` edge and no
+  `public_modules` entry changes in `.devkit/architecture.toml`: the grammar and slug function go into the public
+  `models.ids`, so the later proposals import one implementation.
+- **Q5, surface**: `resolve CAP-X#slug` prints `[CAP_RULE: …]` (JSON `rules`); `refs CAP-X#slug` narrows to the
+  rule's citations (`in`) or its extent (`out`); reference objects gain `rule`; new codes `DOCS_RULE_UNRESOLVED`
+  (input error) and `DOCS_RULE_DUPLICATE` (maintenance), both exit `2`.
+- **Checks**: new `RULE-capability-rule-ids` (linter, error: empty or duplicate slugs) and an extended
+  `RULE-document-reference` (error: a citation of an undeclared slug). No notice is added for unnamed items, and
+  neither rule has a fix.
+- **Interfaces for later proposals**: the slug ignores text after the bold span, so a planned or partial marker sits
+  after it (`PROP-planned-rule-markers`); IDs are `[a-z0-9-]` after `#`, safe as the string argument of a pytest
+  marker (`PROP-contract-test-marker`); the rule extent gives in-rule citations to `PROP-rule-status-lookup`.
+- **Size**: one spec and one task kind in one package plus four capability documents and two bundle assets; `L`
+  holds. `dev_effort` stays `medium`.
+
 Non-Goals:
 
 - Hand-maintained status documents or status fields.
@@ -76,6 +108,8 @@ Non-Goals:
 - Blocking checks for planned rules without work.
 - Usecase-derived status display in the viewer (deferred by the user; a later proposal may add it).
 - Status, evidence markers, planned markers or the rule lookup (sibling proposals).
+- Viewer links for rule citations (the viewer renders them as plain code).
+- A rule-level MCP tool; `devkit-docs` has no MCP adapter.
 
 Transition cost is not a constraint (user).
 
