@@ -1,0 +1,15 @@
+kind: answer
+stage: direction-handoff
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-03T07:48:35.563882Z'
+status: completed
+summary: 'q1 decided: rejected Planning branches are not merged; rejection recorded as an ADR and the branch deleted'
+findings: []
+checks: {}
+answers_to: worker-01.yaml
+answers:
+- question: q1
+  choice: null
+  decision: A rejected proposal's plan-<slug> branch is never merged into the base; the rejection is recorded as an ADR stating the direction not taken and why, and the branch is deleted.
+  by: user

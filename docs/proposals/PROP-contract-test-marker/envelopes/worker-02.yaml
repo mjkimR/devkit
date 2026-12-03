@@ -1,0 +1,15 @@
+kind: worker
+stage: direction-handoff
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-03T07:52:44.971458Z'
+status: completed
+summary: 'Planning turn 2: recorded q1 (b, always on, consumers included; by user) in answer-01; folded into PADR-contract-marker-plugin (option A selected, no required_plugins, --strict-markers as the loud check, lazy project loading, -p no:devkit-contract opt-out, version-free consumer migration in guides/INSTALL_GUIDE.md and devkit-docs README, minor bump as release-time consequence), target-docs (rules 3, 4, 8, 9 Opt-out, 10, section 8 upgrade note) and Planning decisions; boundaries.owns gains guides/INSTALL_GUIDE.md; challenger-01 #3 resolved (reverify-02); challenger-02 at medium on the changed parts: 3 P3 folded and resolved (reverify-03; EVIDENCE_PLUGIN_DISABLED, shared resolution codes). No open findings or questions; size M and dev_effort medium hold; awaiting plan-accept.'
+findings: []
+checks:
+  rules_check: PASS errors=0 warnings=0
+  diff_check: PASS
+diff_scope:
+  base: 326b7e127e7264b0301e496ab6a0062009464cd7
+  head: 2d1d093c967240d175e286a3bb24869ad6cc4ab8
+activity_effort: medium

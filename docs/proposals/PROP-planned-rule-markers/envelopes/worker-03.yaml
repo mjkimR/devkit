@@ -1,0 +1,14 @@
+kind: worker
+stage: direction-handoff
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-03T08:03:07.300922Z'
+status: completed
+summary: 'Planning turn 3: the user''s decision on challenger-02 F2 (option a, by: user: split the rejection procedure into PROP-unmerged-proposal-rejection) has no answer-envelope form (the answer CLI takes only worker questions; FB-decision-needed-finding-answer-has-no-envelope); it is recorded in reverify-03 and here. Folded: depends_on, Sequencing, Rejection and Lifecycle bullets, PADR-planned-direction-placement 4, 5 and 6 name PROP-unmerged-proposal-rejection; materials status note and inventory updated (CAP-DLV-proposal-authoring, CAP-DLV-proposal-acceptance). target-docs: the stale CAP-DLV-proposal-lifecycle target and handoff row dropped, scaffold statements moved to CAP-DLV-proposal-planning, the three successors stated unaffected; rule-ids decisions cited as PADR-capability-rule-ids and PADR-rule-references (their ADR IDs are not on this head). reverify-03 resolves F2 and F3; no open findings. Size M holds. No new questions; waiting on plan-accept.'
+findings: []
+checks:
+  rules: PASS proposal dir 0 errors
+diff_scope:
+  base: fca71e393aa10b531a16aa875836b05a1a29cfb9
+  head: 4fb17d2e533a22805642cdf984bdf6792e52adc0
+activity_effort: medium
