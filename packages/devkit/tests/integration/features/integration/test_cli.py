@@ -22,6 +22,7 @@ def test_lifecycle_mcp_service_registration_is_removed():
     assert "devkit.host.services" not in entries
 
 
+@pytest.mark.contract("CAP-INT-mcp-services#confirmed-landing")
 def test_integrate_cli_executes_after_host_conversation(repo):
     base, worktree = repo
     result = CliRunner().invoke(
@@ -225,6 +226,7 @@ def _integrate_args(base, *extra):
     return ["integrate", "dev-demo", *extra, "-w", str(base)]
 
 
+@pytest.mark.contract("CAP-INT-mcp-services#approval")
 def test_ask_without_digest_asks_the_user_with_the_exact_command(repo):
     base, _ = repo
     digest = IntegrationService(base).prepare("dev-demo").request.digest
@@ -241,6 +243,7 @@ def test_ask_without_digest_asks_the_user_with_the_exact_command(repo):
     assert advisory["what_to_report"]
 
 
+@pytest.mark.contract("CAP-INT-mcp-services#approval")
 def test_a_stale_digest_asks_the_user_again_with_the_current_digest(repo):
     base, _ = repo
     digest = IntegrationService(base).prepare("dev-demo").request.digest
@@ -261,6 +264,7 @@ def test_automatic_policy_refusing_the_pull_request_route_stays_blocked(repo):
     assert (advisory["code"], advisory["mode"]) == ("INTEGRATION_AUTHORITY_REQUIRED", "BLOCKED")
 
 
+@pytest.mark.contract("CAP-INT-mcp-services#confirmed-landing")
 def test_prepare_shows_the_approval_scope(repo):
     base, worktree = repo
     args = ["prepare", "dev-demo", "-w", str(base)]
@@ -398,6 +402,7 @@ def test_receipt_only_conflict_cli_states_the_seeded_artifact(repo):
 
 @pytest.mark.parametrize("command", ["prepare", "integrate"])
 @pytest.mark.parametrize("option", ["--task-kind", "--task-id", "--unit", "--claims"])
+@pytest.mark.contract("CAP-INT-mcp-services#explicit-source")
 def test_removed_metadata_options_are_argument_errors(repo, command, option):
     base, worktree = repo
     result = CliRunner().invoke(cli, [command, "dev-demo", option, "unused", "-w", str(base)])

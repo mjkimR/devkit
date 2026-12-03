@@ -7,6 +7,7 @@ import tomllib
 from pathlib import Path
 
 import devkit_agt.features.gate.usecases.hooks.local_config as local_config
+import pytest
 from click.testing import CliRunner
 from devkit.advisory import ActionMode, AdvisoryError
 from devkit_agt.features.gate import GateRefusedError, Stage, load_gate_project
@@ -67,6 +68,7 @@ def test_status_shows_whether_verify_commands_has_commands(repo: Path) -> None:
     assert next(row for row in data["gates"] if row["id"] == "rules-check")["setup"] is None
 
 
+@pytest.mark.contract("CAP-GATE-commit-gates#system-in-the-core-policy-in-bundles")
 def test_the_tracked_template_lists_the_built_in_gates_at_their_defaults(repo: Path) -> None:
     tables = local_config.config_tables()
     assert [table.path for table in tables] == [

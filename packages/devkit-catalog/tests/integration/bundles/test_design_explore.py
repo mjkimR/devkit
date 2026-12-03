@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+import pytest
 import yaml
 from devkit_dist.features.distribution.services.bundles import load_bundle
 from devkit_dist.features.distribution.services.installation.config import update_config
@@ -24,6 +25,7 @@ def _installed() -> list[InstalledBundle]:
     return [InstalledBundle("devkit-catalog", bundle.version, bundle)]
 
 
+@pytest.mark.contract("CAP-DLV-design-exploration#opt-in-entry", "CAP-DLV-design-exploration#explicit-invocation")
 def test_explicit_selection_projects_local_roles_and_user_only_entry(tmp_path: Path) -> None:  # AC-01
     update_config(tmp_path, agents=HOSTS)
     sync_project(tmp_path, _installed())
@@ -62,6 +64,7 @@ def test_explicit_selection_projects_local_roles_and_user_only_entry(tmp_path: P
     assert all(role not in guidance for role in ROLES)
 
 
+@pytest.mark.contract("CAP-DLV-design-exploration#independent-lifecycle")
 def test_removal_preserves_user_artifacts_and_other_selected_assets(tmp_path: Path) -> None:  # AC-06
     other = load_bundle(PACKAGE / "src/devkit_catalog/command_design/bundle")
     installed = [*_installed(), InstalledBundle("devkit-catalog", other.version, other)]
@@ -97,6 +100,14 @@ def test_installed_text_is_self_contained_and_links_only_conditional_references(
         assert not (SKILL / f"roles/{role}.md").read_text().startswith("---")
 
 
+@pytest.mark.contract(
+    "CAP-DLV-design-exploration#output-authority",
+    "CAP-DLV-design-exploration#retention-owner",
+    "CAP-DLV-design-exploration#exploration-boundary",
+    "CAP-DLV-design-exploration#optional-support",
+    "CAP-DLV-design-exploration#preserved-differences",
+    "CAP-DLV-design-exploration#useful-distinction",
+)
 def test_general_design_and_output_authority_contracts() -> None:  # AC-02, AC-04
     text = (SKILL / "SKILL.md").read_text()
     assert_rule(text, "actual goal and hard constraints")
@@ -113,6 +124,13 @@ def test_general_design_and_output_authority_contracts() -> None:  # AC-02, AC-0
     assert_rule(methods, "hard-constraint conflict", "infeasible sketch", "user changes that constraint")
 
 
+@pytest.mark.contract(
+    "CAP-DLV-design-exploration#local-assignments",
+    "CAP-DLV-design-exploration#independent-first-passes",
+    "CAP-DLV-design-exploration#honest-fallback",
+    "CAP-DLV-design-exploration#role-authority",
+    "CAP-DLV-design-exploration#bounded-uncertainty",
+)
 def test_optional_local_assignments_and_evidence_boundaries() -> None:  # AC-03, AC-04, AC-05
     text = (SKILL / "references/orchestration.md").read_text()
     assert_rule(text, "directory containing the invoked `SKILL.md`", "not the working directory")
@@ -139,6 +157,14 @@ def test_optional_local_assignments_and_evidence_boundaries() -> None:  # AC-03,
 
 
 # SPEC-design-explore-counterarguments AC-01..05
+@pytest.mark.contract(
+    "CAP-DLV-design-exploration#optional-response-exchange",
+    "CAP-DLV-design-exploration#response-assignment",
+    "CAP-DLV-design-exploration#response-handling",
+    "CAP-DLV-design-exploration#objection-disposition",
+    "CAP-DLV-design-exploration#further-pass-bound",
+    "CAP-DLV-design-exploration#honest-fallback",
+)
 def test_optional_author_response_has_evidence_disposition_and_stop_contracts() -> None:
     orchestration = (SKILL / "references/orchestration.md").read_text()
     assert_rule(

@@ -391,6 +391,7 @@ def test_a_source_that_does_not_parse_aborts_with_one_finding_naming_it(tmp_path
     assert message.endswith("(broken.py, line 1)")  # the file name, no longer <unknown>
 
 
+@pytest.mark.contract("CAP-GOV-rules-engine#fresh-judgment", "CAP-GOV-rule-authoring#executing-provenance")
 def test_persistent_facts_roundtrip_callbacks_and_cross_file_edits(tmp_path: Path, monkeypatch) -> None:
     from devkit_agt.features.rules import WorkspaceCache
 
@@ -436,6 +437,7 @@ class Handler:
 
 
 @pytest.mark.parametrize("corruption", ["calls", "all_calls", "root", "receiver", "cycle"])
+@pytest.mark.contract("CAP-GOV-rule-authoring#strict-codecs", "CAP-GOV-rules-engine#derived-state")
 def test_malformed_warm_execution_records_reextract(tmp_path: Path, corruption: str, monkeypatch) -> None:
     import json
 

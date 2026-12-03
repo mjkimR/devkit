@@ -1,0 +1,19 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-03T09:26:17.995847Z'
+status: completed
+summary: 'reconcile-reviewer: no Living Spec target needed; formal_docs reasons bounded; counts spot-checked (4 areas, 4 capabilities, 382/238 in reach, 144 unverified match); baseline all 0; feedback handling acceptable; one P3 wording error'
+findings:
+- issue: reconcile.md and FB-contract-marker-needs-param-conversion call CAP-HARN-command-mount stdout-is-the-result unverified, but five other tests cover it; only three of the four parametrize-limited rules are unverified
+  evidence: specs/2026-12/20261203-contract-evidence-platform/reconcile.md:84
+  failure_condition: A reader or Backlog triage believes stdout-is-the-result has no evidence
+  suggested_action: Say three rules stay unverified and that stdout-is-the-result is covered by other tests; correct the FB workaround
+  resolution: open
+  severity: P3
+checks:
+  lint: PASS devkit rules check --ci --base ae8b585b0
+diff_scope:
+  base: ae8b585b07e619b1552a46ccb3f4dbe921106ffb
+  head: 62a745ecccd351d21a7ee098d40a4940eb634d87

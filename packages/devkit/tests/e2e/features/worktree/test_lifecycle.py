@@ -294,6 +294,7 @@ def test_what_a_failed_worktree_add_cannot_remove_is_named_with_its_command(
     git(repo, "branch", "-D", "dev-demo")
 
 
+@pytest.mark.contract("CAP-WT-task-worktrees#remove")
 def test_a_timed_out_removal_names_the_half_removed_worktree(repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     created = start(locate(repo), "dev-demo")
     git(repo, "merge", "-q", "--ff-only", "dev-demo")
@@ -335,6 +336,7 @@ def test_status_treats_a_worktree_on_an_unborn_branch_as_unmerged(repo: Path) ->
     assert (rows[created.path].branch, rows[created.path].head, rows[created.path].merged) == ("fresh", None, False)
 
 
+@pytest.mark.contract("CAP-WT-task-worktrees#check-the-merge")
 def test_finish_refuses_from_the_worktree_and_an_unmerged_branch(repo: Path) -> None:
     created = start(locate(repo), "dev-demo")
     commit(created.path, "work.txt")
@@ -387,6 +389,7 @@ def test_finish_refuses_a_locked_worktree_before_any_change(repo: Path) -> None:
     assert finish(locate(repo), "dev-demo").branch_deleted
 
 
+@pytest.mark.contract("CAP-WT-task-worktrees#delete-the-branch")
 def test_a_failed_branch_deletion_carries_the_result_and_a_rerun_deletes_the_branch(
     repo: Path, refuse_deleting: Callable[[Path, str], Path]
 ) -> None:
@@ -438,6 +441,7 @@ def test_finish_keeping_the_branch_never_resumes_a_branch_start_did_not_create(r
     assert seen == [] and git(repo, "branch", "--list", "dev-old").strip() == "dev-old"
 
 
+@pytest.mark.contract("CAP-WT-task-worktrees#delete-the-branch")
 def test_finish_keeping_the_branch_resumes_after_a_removed_worktree_until_it_completes(repo: Path) -> None:
     created = start(locate(repo), "dev-demo")
     git(repo, "worktree", "remove", str(created.path))  # what a stopped run leaves: the marked branch resumes
@@ -470,6 +474,7 @@ def test_finish_with_a_worktree_needs_no_marker(repo: Path) -> None:
     assert not created.path.exists() and git(repo, "branch", "--list", "dev-demo") == ""
 
 
+@pytest.mark.contract("CAP-WT-task-worktrees#remove")
 def test_a_failed_removal_carries_the_result_and_a_rerun_resumes(repo: Path) -> None:
     created = start(locate(repo), "dev-demo")
     commit(created.path, "sub/work.txt")
@@ -502,6 +507,7 @@ def test_finish_resumes_after_a_dirty_worktree_and_cleans_up(repo: Path) -> None
     assert not created.path.exists() and "dev-demo" not in git(repo, "branch", "--list", "dev-demo")
 
 
+@pytest.mark.contract("CAP-WT-task-worktrees#before-removal", "CAP-WT-task-worktrees#delete-the-branch")
 def test_finish_without_branch_deletion_and_with_a_caller_cleanup(repo: Path) -> None:
     created = start(locate(repo), "dev-demo")
     seen: list[tuple[str, bool | None, bool]] = []
@@ -517,6 +523,7 @@ def test_finish_without_branch_deletion_and_with_a_caller_cleanup(repo: Path) ->
     assert not created.path.exists()
 
 
+@pytest.mark.contract("CAP-WT-task-worktrees#before-removal")
 def test_an_advisory_the_caller_cleanup_raises_carries_the_partial_result(repo: Path) -> None:
     created = start(locate(repo), "dev-demo")
     commit(created.path, "work.txt")

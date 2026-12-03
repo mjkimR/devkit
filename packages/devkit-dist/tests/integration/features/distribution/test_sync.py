@@ -87,6 +87,7 @@ def write_config(root: Path, content: str) -> None:
     path.write_text(content)
 
 
+@pytest.mark.contract("CAP-DIST-workspace-ownership#native-projections")
 def test_sync_noop_restore_and_package_removal(installed: list[InstalledBundle], target: Path) -> None:
     update_config(target, agents=["codex"])
     first = sync_project(target, installed).to_dict()
@@ -125,6 +126,7 @@ def test_update_preset_and_reset(installed: list[InstalledBundle], target: Path)
 
 
 @pytest.mark.parametrize("removal", [False, True])
+@pytest.mark.contract("CAP-DIST-workspace-ownership#user-modifications")
 def test_user_edit_blocks_all_writes(installed: list[InstalledBundle], target: Path, removal: bool) -> None:
     sync_project(target, installed)
     guide = target / ".devkit/managed/team/guide.md"
@@ -153,6 +155,7 @@ def test_mode_edit_is_protected(installed: list[InstalledBundle], target: Path) 
 
 
 @pytest.mark.parametrize("mode", [0o664, 0o600, 0o640])
+@pytest.mark.contract("CAP-DIST-workspace-ownership#user-modifications")
 def test_permission_noise_is_not_an_edit(installed: list[InstalledBundle], target: Path, mode: int) -> None:
     # A checkout under umask 002 writes 0o664; only the execute bit is part of a file's signature.
     sync_project(target, installed)
@@ -172,6 +175,7 @@ def test_unowned_native_collision_preserves_other_tool(installed: list[Installed
     assert not (target / RECEIPT_PATH).exists()
 
 
+@pytest.mark.contract("CAP-DIST-sync-and-transactions#pre-flight")
 def test_dry_run_is_read_only_and_missing_variant_is_reported(installed: list[InstalledBundle], target: Path) -> None:
     assert sync_project(target, installed, dry_run=True).to_dict()["actions"]
     assert not (target / RECEIPT_PATH).exists()
@@ -207,6 +211,7 @@ def test_receipt_path_escape_rejected(installed: list[InstalledBundle], target: 
         sync_project(target, installed)
 
 
+@pytest.mark.contract("CAP-DIST-sync-and-transactions#recovery")
 def test_interruption_recovery_and_later_edit_protection(
     installed: list[InstalledBundle], target: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -374,6 +379,7 @@ def test_unselected_bundles_are_not_deployed(installed: list[InstalledBundle], b
     }
 
 
+@pytest.mark.contract("CAP-DIST-sync-and-transactions#config-toml")
 def test_preset_union_and_one_run_selection(installed: list[InstalledBundle], target: Path, tmp_path: Path) -> None:
     root = installed[0].bundle.root
     with (root / "bundle.toml").open("a") as stream:
@@ -560,6 +566,7 @@ enabled = true
     assert (bare / managed).is_file()
 
 
+@pytest.mark.contract("CAP-DIST-workspace-ownership#project-configuration-devkit-config-toml")
 def test_receipt_cannot_own_config(installed: list[InstalledBundle], target: Path) -> None:
     sync_project(target, installed)
     path = target / RECEIPT_PATH
@@ -679,6 +686,7 @@ def test_cli_add_requires_preset_without_default(
     assert (bare / CONFIG_PATH).read_text().startswith("schema = 1\n")
 
 
+@pytest.mark.contract("CAP-DIST-sync-and-transactions#cli-selection")
 def test_cli_sync_preset_saves_unless_no_save(
     installed: list[InstalledBundle], target: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -698,6 +706,7 @@ def test_cli_sync_preset_saves_unless_no_save(
     assert result.exit_code != 0
 
 
+@pytest.mark.contract("CAP-DIST-workspace-ownership#foreign-files")
 def test_stray_files_under_managed_root_are_reported_not_touched(
     installed: list[InstalledBundle], target: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -730,6 +739,7 @@ def test_stray_files_under_managed_root_are_reported_not_touched(
     assert quiet.exit_code == 1 and "(MANAGED_FILE_STRAY)" in quiet.stderr  # -q never hides a warning
 
 
+@pytest.mark.contract("CAP-DIST-sync-and-transactions#defaults")
 def test_agents_default_to_every_host_and_empty_list_disables_projection(
     installed: list[InstalledBundle], bare: Path
 ) -> None:
@@ -794,6 +804,7 @@ def _pulled(tmp_path: Path, installed: list[InstalledBundle], target: Path) -> l
     return newer
 
 
+@pytest.mark.contract("CAP-DIST-workspace-ownership#user-modifications")
 def test_files_behind_a_pulled_receipt_are_updated_not_conflicts(
     tmp_path: Path, installed: list[InstalledBundle], target: Path
 ) -> None:

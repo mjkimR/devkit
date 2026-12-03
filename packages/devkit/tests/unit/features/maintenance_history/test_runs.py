@@ -55,6 +55,9 @@ def close(run: Path, **kwargs: object) -> None:
     finish(run, outcome="completed", result=None, report=None, applied_commits=(), follow_ups=(), **kwargs)  # type: ignore[arg-type]
 
 
+@pytest.mark.contract(
+    "CAP-DLV-maintenance-history#inspected-identity", "CAP-DLV-maintenance-history#local-git-preservation"
+)
 def test_snapshot_preserves_index_refs_and_reports_dirty_identity(repo: Path) -> None:
     (repo / "tracked.txt").write_text("changed\n")
     (repo / "untracked.bin").write_bytes(b"\x00new")
@@ -90,6 +93,7 @@ def test_global_excludes_change_snapshot_identity(repo: Path, tmp_path: Path) ->
 
 
 @pytest.mark.parametrize("inside", [True, False])
+@pytest.mark.contract("CAP-DLV-maintenance-history#inspected-identity")
 def test_run_and_report_never_count_as_drift(repo: Path, tmp_path: Path, inside: bool) -> None:
     into = repo / "runs" if inside else tmp_path / "runs"
     report = repo / "report.md" if inside else tmp_path / "report.md"
@@ -103,6 +107,7 @@ def test_run_and_report_never_count_as_drift(repo: Path, tmp_path: Path, inside:
     assert record["diff_digest"] is None
 
 
+@pytest.mark.contract("CAP-DLV-maintenance-history#frozen-evidence")
 def test_finish_refuses_mismatch_and_secrets_without_freezing(repo: Path, tmp_path: Path) -> None:
     report = tmp_path / "report.md"
     run = begin(repo, tmp_path / "runs", report)
@@ -119,6 +124,7 @@ def test_finish_refuses_mismatch_and_secrets_without_freezing(repo: Path, tmp_pa
         evidence(run, read_record(run), ())
 
 
+@pytest.mark.contract("CAP-DLV-maintenance-history#frozen-evidence")
 def test_freeze_extra_files_and_require_registered_selection(repo: Path, tmp_path: Path) -> None:
     report, extra = tmp_path / "report.md", tmp_path / "extra.txt"
     run = begin(repo, tmp_path / "runs", report)

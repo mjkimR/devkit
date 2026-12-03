@@ -61,6 +61,7 @@ def test_deployed_gate_packages_reads_gate_assets_only(tmp_path: Path) -> None:
     assert deployed.errors[0].mode is ActionMode.AUTO
 
 
+@pytest.mark.contract("CAP-GATE-commit-gates#shared-dispatchers-runtime-discovery")
 def test_receipt_listed_gate_files_load_whatever_their_name(tmp_path: Path) -> None:
     deploy_gate(tmp_path, gate_source("private-gate"), ".devkit/managed/team/gates/private/_private.py")
     deployed = deployed_gate_packages(tmp_path)
@@ -215,6 +216,7 @@ def test_gate_result_cannot_report_failure() -> None:
     assert (info.value.code, info.value.mode) == ("GATE_RESULT_INVALID", ActionMode.MAINTENANCE)
 
 
+@pytest.mark.contract("CAP-GATE-commit-gates#one-error-format")
 def test_gate_refusals_exit_findings_and_config_errors_exit_error() -> None:
     refused = GateRefusedError("refused", fix="Do it differently")
     assert (refused.code, refused.exit_code, refused.mode) == ("GATE_FAILED", ExitCode.FINDINGS, ActionMode.BLOCKED)

@@ -1858,7 +1858,7 @@
     },
     ".devkit/managed/advisory/rules/unique_code/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "c929c0eb34d33804f9193b42cae41a21bf9c52f1e72ab6169ce4ec9b64ee36d7"
+      "sha256": "2942bb55f707dcd7230e06b9b210278fd055f98293288c0fa6deea9ba8a7959b"
     },
     ".devkit/managed/authoring/bundle.toml": {
       "mode": 420,
@@ -1998,7 +1998,7 @@
     },
     ".devkit/managed/devkit-dev/rules/architecture/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "ae25ba8fb7f2696b020fcb1b5541e8f462fafe3836e174669731d098c2d47518"
+      "sha256": "97171b22cecf8d3a411a5c79c5dca9619403a420a2fca57dab2c3cc0cad5191b"
     },
     ".devkit/managed/devkit-dev/rules/usecase-boundaries/facts.py": {
       "mode": 420,
@@ -2014,7 +2014,7 @@
     },
     ".devkit/managed/devkit-dev/rules/usecase-boundaries/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "d7793efed213b61a7304e9a68e45500fee1fcd8b59bace24e22775eb1f9fab76"
+      "sha256": "4b6aa37c71215c06c28370251a1d480fa598d05e167f662cf705794a2fcb31a0"
     },
     ".devkit/managed/devkit/AGENTS.md": {
       "mode": 420,

@@ -1,0 +1,18 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-03T09:30:09.128869Z'
+status: completed
+summary: 372 contract markers on existing tests in 94 owned files (markers and import pytest only). In-reach rules covered 0 -> 238 of 382 (workspace 0 -> 244 of 685); per-area and per-capability before/after counts, the 144 unverified rules and out-of-scope candidates are in reconcile.md. Review sampled all 29 touched capabilities; two loose tags removed.
+findings: []
+assumptions:
+- The catalog installed-consumer E2E tests fail on the same pre-existing tomlkit _insert_after defect inside the built wheel venv, unrelated to markers
+- Rules verified only by one case of a plain-value parametrize were left unverified rather than converting the case to pytest.param (FB-contract-marker-needs-param-conversion)
+checks:
+  tests: PASS just test-affected --base ae8b585b0 mode=full 7218 passed 4 skipped; just test-dist 1412 passed, 1 known pre-existing failure test_snapshots.py::test_built_wrapper_fresh_clone_refresh_reinstall_and_rule_execution (FB-docs-consumer-e2e-tomlkit-private-insert); pytest --collect-only 7670 collected, no error
+  build: PASS just check pyright 0 errors; devkit sync --check clean
+  lint: PASS devkit rules check --ci --base ae8b585b0; ruff check and format on 94 touched files; git diff --check
+diff_scope:
+  base: ae8b585b07e619b1552a46ccb3f4dbe921106ffb
+  head: 2dfcebd544921667e6560c76ab7f99fb21eec0ec

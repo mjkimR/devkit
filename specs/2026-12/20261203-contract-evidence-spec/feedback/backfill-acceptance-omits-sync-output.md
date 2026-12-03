@@ -19,7 +19,7 @@ created_at: 2026-12-03
 - **Current Procedure**: The accepted backfill acceptance (shared wording in `SPEC-contract-evidence-spec`) says no
   test body, assertion, fixture or non-test file changes. In-source bundle rule tests are bundle sources, so adding a
   marker to them requires `devkit sync`, which rewrites the tracked receipt `.devkit/installation.json`.
-- **Proposed Procedure**: In `PROP-contract-evidence-platform`, whose owned paths also hold in-source rule tests,
+- **Proposed Procedure**: In `SPEC-contract-evidence-platform`, whose owned paths also hold in-source rule tests,
   state in the acceptance that the `devkit sync` output of edited in-source rule tests is allowed and declared as
   `(sync output)` on the owning task.
 - **Expected Benefit**: The review finds no literal AC violation, and no one-off exception or waiver is needed.
@@ -35,7 +35,7 @@ created_at: 2026-12-03
 - **Versions**: base `0073a5806`.
 - **Conditions**: An in-source bundle rule test directory inside the owned paths.
 - **Workarounds Attempted**: Declared the receipt as `(sync output)` on Task 1.1 and waived the P3 finding.
-- **Related Assets**: `SPEC-contract-evidence-spec` AC-02, `PROP-contract-evidence-platform`, `devkit sync`.
+- **Related Assets**: `SPEC-contract-evidence-spec` AC-02, `SPEC-contract-evidence-platform`, `devkit sync`.
 
 ## Evidence
 

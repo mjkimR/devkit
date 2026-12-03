@@ -50,6 +50,7 @@ def test_a_passing_command_without_a_recognized_summary_shows_its_last_lines() -
     assert data["summaries"] == [] and data["last_lines"] == ["done"]
 
 
+@pytest.mark.contract("CAP-CMP-bounded-execution#same-contract-as-every-devkit-command")
 def test_a_failing_command_adds_the_excerpt_and_exits_1() -> None:
     result = _python("import sys; print('E   assert 1 == 2'); print('1 failed in 0.1s'); sys.exit(5)")
     assert result.exit_code == 1
@@ -76,6 +77,7 @@ def test_progress_is_filtered_out_of_the_excerpt_and_counted() -> None:
     assert json.loads(_python(code, "--format", "json").stdout)["filtered"] == 1
 
 
+@pytest.mark.contract("CAP-CMP-bounded-execution#the-log-is-complete-the-view-is-bounded")
 def test_omissions_are_reported() -> None:
     result = _python("import sys; [print(f'{i:04d}' + 'x' * 75) for i in range(500)]; sys.exit(1)")
     assert "[RUN_OMITTED: summaries=0 failures=0 warnings=0 advisories=0 output=" in result.stdout
@@ -89,6 +91,7 @@ def test_a_passing_command_does_not_count_the_excerpt_it_does_not_show() -> None
     assert data["omitted"]["output"] == 0 and data["output"] is None
 
 
+@pytest.mark.contract("CAP-CMP-bounded-execution#directives-survive")
 def test_relayed_advisories_go_to_stderr_warnings_first_errors_last() -> None:
     error = AdvisoryError("broken", code="CONFIG_INVALID").render()
     warning = AdvisoryError("drift", code="OVERRIDE_DRIFT", level=Level.WARNING).render()
@@ -125,12 +128,14 @@ def test_the_output_options_reach_the_command_as_environment() -> None:
     assert _python(code, "-v", env={"DEVKIT_QUIET": "1"}).stdout.splitlines()[-1] == "0 1 0"
 
 
+@pytest.mark.contract("CAP-CMP-bounded-execution#the-runner-wraps-it-does-not-plan")
 def test_options_after_the_command_belong_to_it() -> None:
     result = _run(PY, "-c", "import sys; print(sys.argv[1:]); sys.exit(1)", "-q", "--format", "json")
     assert result.exit_code == 1
     assert result.stdout.splitlines()[-1] == "['-q', '--format', 'json']"
 
 
+@pytest.mark.contract("CAP-CMP-bounded-execution#same-contract-as-every-devkit-command")
 def test_json_is_one_object() -> None:
     result = _python("import sys; print('2 failed in 0.1s'); sys.exit(1)", "--format", "json")
     data = json.loads(result.stdout)
@@ -163,6 +168,7 @@ def test_a_long_command_is_cut_on_the_run_line_and_kept_in_json() -> None:
     assert json.loads(shown.stdout)["command"][-1] == "tests/test_099.py"
 
 
+@pytest.mark.contract("CAP-CMP-bounded-execution#same-contract-as-every-devkit-command")
 def test_a_command_that_cannot_start_exits_2() -> None:
     result = _run("--", "devkit-no-such-command")
     assert result.exit_code == 2

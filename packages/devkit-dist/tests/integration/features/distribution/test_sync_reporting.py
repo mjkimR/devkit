@@ -69,6 +69,7 @@ def _git(root: Path, *args: str) -> None:
 # --- the configuration a selection command writes -------------------------------------------------------------------
 
 
+@pytest.mark.contract("CAP-DIST-sync-and-transactions#pre-flight")
 def test_a_first_selection_lists_the_configuration_it_creates(discovered: list[InstalledBundle], project: Path) -> None:
     preview = AddSelection().execute(project, {"team": [""]}, dry_run=True)
     assert (CONFIG_PATH, "create") in [(item.path, item.action) for item in preview.actions]

@@ -5,6 +5,9 @@ import pytest
 ROOT = Path(__file__).parents[3] / "src/devkit_catalog/maintenance/bundle/playbooks"
 
 
+@pytest.mark.contract(
+    "CAP-DLV-maintenance-history#opt-in-composition", "CAP-DLV-maintenance-history#independent-defaults"
+)
 @pytest.mark.parametrize(
     "relative", ["weekly-report.md", "drift-reconciliation.md", "review-refactor/SKILL.md", "performance-pass/SKILL.md"]
 )

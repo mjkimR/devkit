@@ -67,6 +67,7 @@ def notices(root: Path, **kwargs):
     return run_project_rules(root, rules_dir=root / "rules", **kwargs)
 
 
+@pytest.mark.contract("CAP-GOV-rule-authoring#semantic-relevance")
 def test_relevant_unrelated_deleted_and_hygiene(tmp_path: Path) -> None:
     root = workspace(tmp_path)
     (root / "a.py").write_text(AFTER)
@@ -84,6 +85,7 @@ def test_relevant_unrelated_deleted_and_hygiene(tmp_path: Path) -> None:
     assert run.result.violations[0].change_span.side == "before"
 
 
+@pytest.mark.contract("CAP-GOV-evaluation-lifecycle#exact-source-pair")
 def test_staged_ci_and_alternate_index_use_exact_sources(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     root = workspace(tmp_path)
     base = git(root, "rev-parse", "HEAD")
@@ -105,6 +107,9 @@ def test_staged_ci_and_alternate_index_use_exact_sources(tmp_path: Path, monkeyp
     assert len(notices(root, snapshot=ci).result.violations) == 1
 
 
+@pytest.mark.contract(
+    "CAP-GOV-rules-engine#explicit-read-companion", "CAP-GOV-rules-engine#transient-reminder-suppression"
+)
 def test_read_context_always_returns_hunks_and_token_suppresses_messages(tmp_path: Path) -> None:
     root = workspace(tmp_path)
     (root / "a.py").write_text(AFTER)
@@ -127,6 +132,7 @@ def test_read_context_always_returns_hunks_and_token_suppresses_messages(tmp_pat
     assert unchanged.change["status"] == "unchanged" and not unchanged.hunks and not unchanged.findings
 
 
+@pytest.mark.contract("CAP-GOV-rules-engine#explicit-read-companion")
 def test_read_context_deleted_unavailable_no_rules_and_invalid(tmp_path: Path) -> None:
     root = workspace(tmp_path)
     (root / "a.py").unlink()
@@ -141,6 +147,7 @@ def test_read_context_deleted_unavailable_no_rules_and_invalid(tmp_path: Path) -
         ReadRuleContextUseCase().execute(root, "../outside.py")
 
 
+@pytest.mark.contract("CAP-GOV-rules-engine#nonblocking-consideration", "CAP-GOV-rules-engine#no-repair-obligation")
 def test_cli_notice_strict_and_legacy_warning_info_results(tmp_path: Path) -> None:
     root = workspace(tmp_path)
     (root / "a.py").write_text(AFTER)
@@ -161,6 +168,7 @@ def test_cli_notice_strict_and_legacy_warning_info_results(tmp_path: Path) -> No
         assert legacy.exit_code == 0 and f"severity={severity}" in legacy.stdout
 
 
+@pytest.mark.contract("CAP-GOV-rules-engine#bounded-memo-failure")
 def test_session_expiry_corruption_cap_and_lock_failure(tmp_path: Path) -> None:
     fingerprint = "a" * 64
     assert suppress(tmp_path, "token", [fingerprint], now=0) == (set(), None)
@@ -193,6 +201,7 @@ def test_session_concurrency_does_not_duplicate_successful_delivery(tmp_path: Pa
 
 
 @pytest.mark.parametrize("initial,final,expected", [(BEFORE, AFTER, 1), (AFTER, BEFORE, 0)])
+@pytest.mark.contract("CAP-GOV-evaluation-lifecycle#fresh-autofix-pass")
 def test_autofix_refreshes_after_evidence_against_original_base(
     tmp_path: Path, initial: str, final: str, expected: int
 ) -> None:
@@ -218,6 +227,7 @@ def test_autofix_refreshes_after_evidence_against_original_base(
     assert run.context is not None and run.context.before_text("a.py") == baseline
 
 
+@pytest.mark.contract("CAP-GOV-evaluation-lifecycle#fresh-autofix-pass")
 def test_failed_fixer_unknown_writes_recaptures_all_evidence(tmp_path: Path) -> None:
     root = workspace(tmp_path)
     fixer = root / "rules/fixer"
@@ -234,6 +244,7 @@ def test_failed_fixer_unknown_writes_recaptures_all_evidence(tmp_path: Path) -> 
     assert len([v for v in run.result.violations if v.severity is Severity.NOTICE]) == 1
 
 
+@pytest.mark.contract("CAP-GOV-evaluation-lifecycle#unavailable-evidence")
 def test_unavailable_working_evidence_does_not_fail_independent_rules(tmp_path: Path) -> None:
     (tmp_path / "rules/notice").mkdir(parents=True)
     (tmp_path / "rules/notice/__init__.py").write_text(NOTICE)
@@ -244,6 +255,9 @@ def test_unavailable_working_evidence_does_not_fail_independent_rules(tmp_path: 
     assert [n.code for n in run.notices] == ["RULE_CHANGE_EVIDENCE_UNAVAILABLE"]
 
 
+@pytest.mark.contract(
+    "CAP-GOV-evaluation-lifecycle#deletion-and-mode-evidence", "CAP-GOV-evaluation-lifecycle#exact-source-pair"
+)
 def test_unborn_staged_rename_mode_and_exclusion(tmp_path: Path) -> None:
     root = tmp_path.resolve()
     git(root, "init", "-q")
@@ -290,6 +304,7 @@ def test_unborn_staged_rename_mode_and_exclusion(tmp_path: Path) -> None:
     assert notices(root).result.violations == []
 
 
+@pytest.mark.contract("CAP-GOV-rules-engine#nonblocking-consideration")
 def test_gate_and_workflow_lint_clean_keep_considerations_nonblocking(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

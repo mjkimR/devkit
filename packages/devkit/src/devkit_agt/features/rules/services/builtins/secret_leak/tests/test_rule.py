@@ -17,6 +17,7 @@ def _check(root: Path, files: dict[str, bytes]) -> list[tuple[str, int, str]]:
     return [(v.file, v.line, v.message) for v in check(SecretLeakRule(), root, files, targets=list(files))]
 
 
+@pytest.mark.contract("CAP-GOV-rules-engine#deterministic-checks")
 def test_secret_leak_detects_files_and_contents_among_targets(tmp_path: Path) -> None:
     files = {
         ".env": b"TOKEN=1\n",

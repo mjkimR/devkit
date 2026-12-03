@@ -73,6 +73,9 @@ def diverge(root: Path, ours: dict[str, str], theirs: dict[str, str]) -> subproc
     return attempt(root, "merge", "--no-edit", "other")
 
 
+@pytest.mark.contract(
+    "CAP-GEN-tracked-artifacts#classify", "CAP-GEN-tracked-artifacts#stage", "CAP-GEN-tracked-artifacts#report"
+)
 def test_resolve_regenerates_the_conflicted_files_and_their_dependents_and_stages_them(repo: Path) -> None:
     merge = diverge(repo, {"src/a.txt": "a\n"}, {"src/b.txt": "b\n"})
     # Both sides counted 2 lines: count.txt merges cleanly, and is regenerated as gen's dependent.
@@ -92,6 +95,7 @@ def test_resolve_regenerates_the_conflicted_files_and_their_dependents_and_stage
     assert attempt(repo, "merge", "--continue").returncode == 0
 
 
+@pytest.mark.contract("CAP-GEN-tracked-artifacts#refuse-on-conflicted-inputs")
 def test_a_conflicted_input_blocks_resolve_before_any_change(repo: Path) -> None:
     diverge(repo, {"src/base.txt": "ours\n"}, {"src/base.txt": "theirs\n"})
     before = (repo / "gen/out.txt").read_text()
@@ -104,6 +108,7 @@ def test_a_conflicted_input_blocks_resolve_before_any_change(repo: Path) -> None
     assert set(unmerged(repo)) == {"src/base.txt", "gen/out.txt"}
 
 
+@pytest.mark.contract("CAP-GEN-tracked-artifacts#refuse-on-conflicted-inputs")
 def test_an_artifact_without_inputs_is_blocked_by_any_other_conflict(repo: Path) -> None:
     write(repo, ".devkit/generated.toml", CONFIG.replace('inputs = ["src/**"]\n', ""))
     commit_all(repo, "no inputs")
@@ -113,6 +118,7 @@ def test_an_artifact_without_inputs_is_blocked_by_any_other_conflict(repo: Path)
     assert caught.value.details == ("README.md: read by gen",)
 
 
+@pytest.mark.contract("CAP-GEN-tracked-artifacts#report")
 def test_other_conflicts_remain_with_a_warning_and_no_next_command(repo: Path) -> None:
     diverge(repo, {"README.md": "ours\n", "src/a.txt": "a\n"}, {"README.md": "theirs\n", "src/b.txt": "b\n"})
 
@@ -124,6 +130,7 @@ def test_other_conflicts_remain_with_a_warning_and_no_next_command(repo: Path) -
     assert (repo / "gen/out.txt").read_text() == "a\nb\nbase\n"
 
 
+@pytest.mark.contract("CAP-GEN-tracked-artifacts#seed", "CAP-GEN-tracked-artifacts#stage")
 def test_a_side_that_deleted_the_file_is_seeded_as_deleted(repo: Path) -> None:
     write(
         repo,
@@ -148,6 +155,7 @@ def test_a_side_that_deleted_the_file_is_seeded_as_deleted(repo: Path) -> None:
     assert git(repo, "status", "--porcelain") == "D  gen2.txt"
 
 
+@pytest.mark.contract("CAP-GEN-tracked-artifacts#regenerate")
 def test_a_failed_command_stops_with_its_log_and_stages_nothing(repo: Path) -> None:
     diverge(repo, {"src/a.txt": "a\n"}, {"src/b.txt": "b\n"})
     write(repo, ".devkit/generated.toml", CONFIG.replace("mkdir -p gen && cat", "echo broken >&2; exit 3; cat"))
@@ -161,6 +169,7 @@ def test_a_failed_command_stops_with_its_log_and_stages_nothing(repo: Path) -> N
     assert set(unmerged(repo)) == {"gen/out.txt"}
 
 
+@pytest.mark.contract("CAP-GEN-tracked-artifacts#regenerate")
 def test_a_command_writing_outside_its_files_is_refused(repo: Path) -> None:
     diverge(repo, {"src/a.txt": "a\n"}, {"src/b.txt": "b\n"})
     write(repo, ".devkit/generated.toml", CONFIG.replace("mkdir -p gen &&", "echo x > stray.txt && mkdir -p gen &&"))
@@ -182,6 +191,7 @@ def test_a_dry_run_changes_nothing(repo: Path) -> None:
     assert (repo / "gen/out.txt").read_text() == before and set(unmerged(repo)) == {"gen/out.txt"}
 
 
+@pytest.mark.contract("CAP-GEN-tracked-artifacts#report")
 def test_resolve_continues_a_rebase(repo: Path) -> None:
     git(repo, "switch", "-q", "-c", "other")
     write(repo, "src/b.txt", "b\n")
@@ -257,6 +267,7 @@ def test_check_is_stale_only_when_owned_files_change(repo: Path) -> None:
     assert "gen/note.txt" in stale.stderr and "README.md" not in stale.stderr
 
 
+@pytest.mark.contract("CAP-GEN-tracked-artifacts#refuse-on-conflicted-inputs")
 def test_a_conflict_in_a_file_an_artifact_updates_blocks_resolve(repo: Path) -> None:
     updates = CONFIG.replace(
         'inputs = ["src/**"]\ncommand = "mkdir -p gen && cat src/*.txt > gen/out.txt"',

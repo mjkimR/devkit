@@ -7,12 +7,14 @@ import os
 import subprocess
 from pathlib import Path
 
+import pytest
 import yaml
 
 ROOT = Path(__file__).resolve().parents[6]
 ROLES = ("solution-explorer", "reference-researcher", "design-critic")
 
 
+@pytest.mark.contract("CAP-DLV-design-exploration#opt-in-entry", "CAP-DLV-design-exploration#independent-lifecycle")
 def test_installed_design_exploration_without_delivery_packages(tmp_path: Path) -> None:
     env = {
         key: value for key, value in os.environ.items() if not key.startswith(("DEVKIT_", "PYTHONPATH", "VIRTUAL_ENV"))

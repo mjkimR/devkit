@@ -278,6 +278,7 @@ def test_python_ast_is_one_shared_tree_per_file(temp_workspace: Path, workspace_
     assert _dump(tree) == _dump(ast.parse((temp_workspace / "pkg/mod.py").read_bytes()))
 
 
+@pytest.mark.contract("CAP-GOV-rules-engine#session-caching")
 def test_python_ast_remembers_a_syntax_error(
     temp_workspace: Path, workspace_cache: WorkspaceCache, parse_calls: list[str]
 ) -> None:
@@ -330,6 +331,7 @@ def test_python_ast_is_dropped_on_invalidation(
     assert _dump(tree) == _dump(ast.parse(new_source))
 
 
+@pytest.mark.contract("CAP-GOV-rules-engine#session-caching")
 def test_a_path_argument_resolves_once_between_invalidations(
     temp_workspace: Path, workspace_cache: WorkspaceCache, resolve_calls: list[str]
 ) -> None:
@@ -384,6 +386,7 @@ def test_write_text_resolves_afresh_after_a_parent_became_an_outside_symlink(tmp
     assert not (outside / "a.md").exists()
 
 
+@pytest.mark.contract("CAP-GOV-rules-engine#session-caching")
 def test_get_or_compute_caches_and_invalidates(tmp_path: Path) -> None:
     cache = WorkspaceCache(tmp_path)
     calls = 0

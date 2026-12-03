@@ -56,6 +56,7 @@ def warm(root: Path, descriptor: FileFactsDescriptor, *, paths: tuple[str, ...] 
     return root / ".devkit/transient/rules/facts/RULE-test-facts.json"
 
 
+@pytest.mark.contract("CAP-GOV-rules-engine#persistent-extraction")
 def test_fresh_cache_hits_without_ast_and_does_not_rewrite(root: Path, descriptor: FileFactsDescriptor) -> None:
     memo = warm(root, descriptor)
     stamp = memo.stat().st_mtime_ns
@@ -66,6 +67,7 @@ def test_fresh_cache_hits_without_ast_and_does_not_rewrite(root: Path, descripto
     assert memo.stat().st_mtime_ns == stamp
 
 
+@pytest.mark.contract("CAP-GOV-rules-engine#fresh-judgment")
 def test_same_size_restored_mtime_and_context_changes_miss(root: Path, descriptor: FileFactsDescriptor) -> None:
     warm(root, descriptor)
     path = root / "one.py"
@@ -82,6 +84,7 @@ def test_same_size_restored_mtime_and_context_changes_miss(root: Path, descripto
 
 
 @pytest.mark.parametrize("change", ["schema", "helper", "framework", "python", "missing"])
+@pytest.mark.contract("CAP-GOV-rules-engine#fresh-judgment", "CAP-GOV-rule-authoring#executing-provenance")
 def test_provenance_changes_invalidate(root: Path, descriptor: FileFactsDescriptor, monkeypatch, change: str) -> None:
     warm(root, descriptor)
     if change == "schema":
@@ -103,6 +106,7 @@ def test_provenance_changes_invalidate(root: Path, descriptor: FileFactsDescript
 
 
 @pytest.mark.parametrize("bad", ["{", "[]", '{"version": false}', '{"version": 1, "entries": []}', "null"])
+@pytest.mark.contract("CAP-GOV-rules-engine#derived-state")
 def test_corrupt_stores_are_silent_misses(root: Path, descriptor: FileFactsDescriptor, bad: str) -> None:
     memo = warm(root, descriptor)
     memo.write_text(bad)
@@ -143,6 +147,7 @@ def test_bad_entry_codec_is_a_miss(root: Path, descriptor: FileFactsDescriptor) 
         ".devkit/transient/rules/facts/RULE-test-facts.json",
     ],
 )
+@pytest.mark.contract("CAP-GOV-rules-engine#safe-memo-paths")
 def test_symlink_components_are_not_read_or_written(
     root: Path, descriptor: FileFactsDescriptor, component: str
 ) -> None:
@@ -159,6 +164,7 @@ def test_symlink_components_are_not_read_or_written(
     assert path.is_symlink()
 
 
+@pytest.mark.contract("CAP-GOV-rules-engine#safe-memo-paths")
 def test_no_transient_and_default_library_calls_never_create_store(
     tmp_path: Path, descriptor: FileFactsDescriptor
 ) -> None:
@@ -209,6 +215,7 @@ def test_invalidation_drops_old_dirty_entries_and_rechecks(root: Path, descripto
     assert cache.get_file_facts("one.py", descriptor) == ("one.py", 4)
 
 
+@pytest.mark.contract("CAP-GOV-rules-engine#bounded-pruning")
 def test_partial_preserves_and_explicit_full_enumeration_prunes(root: Path, descriptor: FileFactsDescriptor) -> None:
     memo = warm(root, descriptor)
     (root / "two.py").unlink()
@@ -230,6 +237,7 @@ def test_partial_preserves_and_explicit_full_enumeration_prunes(root: Path, desc
     assert json.loads(memo.read_text())["entries"] == {}
 
 
+@pytest.mark.contract("CAP-GOV-rules-engine#derived-state", "CAP-GOV-rules-engine#safe-memo-paths")
 def test_nonregular_and_unwritable_memos_are_silent(root: Path, descriptor: FileFactsDescriptor) -> None:
     memo = warm(root, descriptor)
     memo.unlink()
@@ -255,6 +263,7 @@ def test_concurrent_atomic_writers_leave_valid_memo(root: Path, descriptor: File
     assert WorkspaceCache(root).get_file_facts("one.py", descriptor) == ("one.py", 1)
 
 
+@pytest.mark.contract("CAP-GOV-rules-engine#derived-state")
 def test_invalid_json_payload_bypasses_and_extractor_errors_propagate(
     root: Path, descriptor: FileFactsDescriptor
 ) -> None:
@@ -318,6 +327,7 @@ def test_virtual_dry_run_bytes_never_flush(root: Path, descriptor: FileFactsDesc
     assert WorkspaceCache(root).get_file_facts("one.py", descriptor) == ("one.py", 1)
 
 
+@pytest.mark.contract("CAP-GOV-rule-authoring#executing-provenance")
 def test_dependency_uses_loader_verified_source_not_changed_disk(root: Path) -> None:
     import sys
     from importlib.abc import Loader as ImportLoader

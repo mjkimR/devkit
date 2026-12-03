@@ -411,6 +411,7 @@ def test_linked_worktree_shares_hooks_and_clone_config(repo: Path, tmp_path: Pat
     assert code == 0, output
 
 
+@pytest.mark.contract("CAP-GATE-commit-gates#fail-closed-where-git-can-still-refuse")
 def test_run_command_verbose_and_post_commit_never_blocks(repo: Path) -> None:
     message = repo / "MSG"
     message.write_text("fix: y\n")
@@ -570,6 +571,7 @@ def test_dispatcher_order_arguments_environment_and_direct_children(repo: Path) 
     ]
 
 
+@pytest.mark.contract("CAP-GATE-commit-gates#fail-closed-where-git-can-still-refuse")
 def test_custom_script_failure_blocks_with_original_code_and_post_commit_continues(repo: Path) -> None:
     _install(repo)
     for stage in (Stage.PRE_COMMIT, Stage.POST_COMMIT):
@@ -722,6 +724,7 @@ def test_status_with_core_hooks_path_warns_with_its_fix_instead_of_install(repo:
     assert _invoke("install", "-w", str(repo), "--python", sys.executable)[0] != 0
 
 
+@pytest.mark.contract("CAP-GATE-commit-gates#one-error-format")
 def test_post_commit_script_failure_is_rendered_by_the_advisory_library(repo: Path) -> None:
     from devkit_agt.features.gate.models.errors import HookScriptFailedNotice
 

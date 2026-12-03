@@ -569,6 +569,7 @@ def test_snapshot_borrows_origin_facts_read_only(
     assert not run.context.cache._file_facts.writer
 
 
+@pytest.mark.contract("CAP-GOV-rules-engine#persistence-authority")
 def test_dry_project_check_does_not_enable_facts_writer(tmp_path: Path) -> None:
     (tmp_path / ".devkit/transient").mkdir(parents=True)
     run = run_project_rules(tmp_path, dry_run=True)
@@ -576,6 +577,7 @@ def test_dry_project_check_does_not_enable_facts_writer(tmp_path: Path) -> None:
     assert not run.context.cache._file_facts.writer
 
 
+@pytest.mark.contract("CAP-GOV-rule-authoring#executing-provenance")
 def test_snapshot_facts_match_executing_helper_and_source_bytes(tmp_path: Path) -> None:
     root = init_repo(tmp_path / "repo")
     _write(root, ".gitignore", ".devkit/transient/\n")

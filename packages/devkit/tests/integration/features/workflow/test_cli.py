@@ -123,6 +123,7 @@ def test_end_to_end_new_next_bind_envelope_list(workspace: Path) -> None:
     assert as_json["stage"]["id"] == "build-verify" and as_json["bound"] is True and as_json["complete"] is False
 
 
+@pytest.mark.contract("CAP-DLV-workflow-orchestration#bindings-follow-current-definitions")
 def test_next_applies_definition_changes_without_rebinding(workspace: Path) -> None:
     write_config(workspace, CONFIG)
     _run("new", "-w", str(workspace), "login")
@@ -160,6 +161,7 @@ def test_next_unknown_unit_is_unit_not_found(workspace: Path) -> None:
     assert result.exit_code == 2 and "(UNIT_NOT_FOUND) no anchor file (task.md) found in nowhere" in result.stderr
 
 
+@pytest.mark.contract("CAP-DLV-workflow-orchestration#layout-is-a-template")
 def test_specrig_style_layout_from_config(workspace: Path) -> None:
     write_config(
         workspace,

@@ -15,6 +15,7 @@ def _files(*paths: str) -> dict[str, str]:
     return dict.fromkeys(paths, "")
 
 
+@pytest.mark.contract("CAP-CLI-agent-cli-toolkit#feature-layout")
 def test_package_level_modules_outside_the_layout_are_reported(tmp_path: Path) -> None:  # AC-01
     files = _files(
         "src/pkg/__init__.py",
@@ -29,6 +30,7 @@ def test_package_level_modules_outside_the_layout_are_reported(tmp_path: Path) -
     assert {(v.severity, v.phase) for v in found} == {(Severity.ERROR, Phase.LINTER)}
 
 
+@pytest.mark.contract("CAP-CLI-agent-cli-toolkit#feature-layout")
 def test_feature_modules_outside_the_layers_are_reported(tmp_path: Path) -> None:  # AC-02
     scan = "src/pkg/features/scan"
     files = _files(
@@ -50,6 +52,7 @@ def test_files_outside_a_src_package_and_tests_are_not_checked(tmp_path: Path) -
     assert check(RULE, tmp_path, files) == []
 
 
+@pytest.mark.contract("CAP-CLI-agent-cli-toolkit#feature-layout")
 def test_version_modules_are_allowed_and_a_nested_src_file_does_not_stop_the_run(tmp_path: Path) -> None:
     files = _files("src/pkg/__about__.py", "src/pkg/_version.py", "src/pkg/templates/src/x.py", "src/pkg/helpers.py")
     assert [v.file for v in check(RULE, tmp_path, files)] == ["src/pkg/helpers.py"]

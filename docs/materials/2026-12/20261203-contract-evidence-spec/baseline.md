@@ -36,7 +36,7 @@ Owned by this proposal's test paths (devkit-spec, devkit-adaptive), 162 rules:
 | CAP-GOV-spec-rules | 21 | devkit-spec, devkit-docs |
 
 Entrypoints outside this proposal's test paths, 220 DLV rules; their candidate tests sit in paths owned by
-`PROP-contract-evidence-platform`:
+`SPEC-contract-evidence-platform`:
 
 | Capability | Rules | Entrypoint | Candidate test files (examples) |
 | --- | ---: | --- | --- |
@@ -52,7 +52,7 @@ Entrypoints outside this proposal's test paths, 220 DLV rules; their candidate t
 | CAP-DLV-release-handbook | 21 | tools/devkit-dev, scripts | `tools/devkit-dev/tests/integration/test_handbook_script.py` |
 
 The other GOV capabilities (`CAP-GOV-evaluation-lifecycle` 12, `CAP-GOV-rule-authoring` 7, `CAP-GOV-rules-engine` 17)
-are implemented in devkit-agt. Under the answer `dlv-outside-paths` (`by-test-path`), `PROP-contract-evidence-platform`
+are implemented in devkit-agt. Under the answer `dlv-outside-paths` (`by-test-path`), `SPEC-contract-evidence-platform`
 covers them and the 220 DLV rules above; tags this proposal's tests add for them still count in its report.
 
 ## Owned test inventory

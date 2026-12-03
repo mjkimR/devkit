@@ -62,6 +62,7 @@ def test_uncommented_lines_are_kept_and_take_effect(repo: Path) -> None:
     assert project.config.gates["team-block"].values == {"allow": True}
 
 
+@pytest.mark.contract("CAP-GATE-commit-gates#shared-dispatchers-runtime-discovery")
 def test_post_sync_appends_only_new_gates(repo: Path) -> None:
     _install(repo)
     path = _config(repo)

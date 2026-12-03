@@ -37,6 +37,7 @@ def test_a_clean_staged_tree_passes_without_notices(repo: Path) -> None:
     assert result.note == "2 staged file(s) checked" and result.notices == ()
 
 
+@pytest.mark.contract("CAP-GATE-commit-gates#one-error-format")
 def test_an_error_violation_refuses_the_commit(repo: Path) -> None:
     _stage(repo, "a.md", "[bad](missing.md)\n")
     with pytest.raises(GateRefusedError) as info:

@@ -5,6 +5,8 @@ from __future__ import annotations
 import tomllib
 from pathlib import Path
 
+import pytest
+
 PACKAGES = Path(__file__).resolve().parents[4]
 WHEELS = {
     "devkit-core": "devkit-core",
@@ -24,6 +26,7 @@ def _pins(project: dict, name: str) -> list[str]:
     return [dep.split(";")[0].split("#")[0].replace(" ", "") for dep in project["dependencies"] if dep.startswith(name)]
 
 
+@pytest.mark.contract("CAP-CLI-agent-cli-toolkit#semver-contract")
 def test_each_wheel_pins_actual_dependency_versions() -> None:
     from packaging.requirements import Requirement
     from packaging.utils import canonicalize_name

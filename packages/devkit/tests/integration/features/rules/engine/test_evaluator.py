@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
 from devkit.advisory import ActionMode, AdvisoryError
 from devkit_agt.features.rules import (
     Phase,
@@ -13,6 +14,7 @@ from devkit_agt.features.rules import (
 )
 
 
+@pytest.mark.contract("CAP-GOV-rules-engine#convergent-autofix")
 def test_evaluator_autofix_convergence(temp_workspace: Path, workspace_cache: WorkspaceCache) -> None:
     # A broken relative link whose target basename exists exactly once elsewhere
     (temp_workspace / "docs" / "guides").mkdir(parents=True)
@@ -111,6 +113,7 @@ def test_each_fix_invalidates_cache_for_next_rule(tmp_path: Path) -> None:
     assert evaluate_rules(ctx, [DirectWrite(), Reader()]).ok
 
 
+@pytest.mark.contract("CAP-GOV-rules-engine#convergent-autofix")
 def test_fixed_status_survives_fixes_that_move_lines(tmp_path: Path) -> None:
     from devkit_agt.features.rules.services.builtins import BaseRule
 

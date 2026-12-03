@@ -118,6 +118,7 @@ def _maintenance_files(name: str) -> set[str]:
     return {f"playbooks/{name}.md"}
 
 
+@pytest.mark.contract("CAP-DLV-test-management#deployment")
 @pytest.mark.parametrize("preset", sorted(MAINTENANCE_PRESETS))
 def test_maintenance_selection_and_independent_lookup(
     tmp_path: Path, preset: str
@@ -151,6 +152,7 @@ def test_maintenance_selection_and_independent_lookup(
     assert not (root / "skills").exists()
 
 
+@pytest.mark.contract("CAP-DLV-test-management#deployment")
 def test_maintenance_uses_default_all_and_valid_presets() -> None:  # SPEC-review-refactor AC-01
     bundle = load_bundle(_bundle_root(ENTRY_POINTS["maintenance"]))
     assert bundle.default_preset == "all"
@@ -194,6 +196,7 @@ def _assert_self_contained_within_budget(root: Path, expected: tuple[str, ...]) 
     return files
 
 
+@pytest.mark.contract("CAP-DLV-review-refactor#entry")
 def test_review_refactor_entry_condition_and_description() -> None:  # SPEC-review-refactor AC-03
     description, body = _description_and_body(_review_refactor_root())
     assert_rule(description, "review", "refactor", "user-selected", "code", "agent guidance", "CLI command roots")
@@ -244,6 +247,7 @@ def _headings(path: Path) -> set[str]:
     }
 
 
+@pytest.mark.contract("CAP-DLV-performance-pass#application")
 def test_performance_pass_cites_existing_review_refactor_headings() -> None:  # SPEC-performance-pass AC-03
     citations = {
         match
@@ -255,6 +259,7 @@ def test_performance_pass_cites_existing_review_refactor_headings() -> None:  # 
         assert heading in _headings(_review_refactor_root() / file), (file, heading)
 
 
+@pytest.mark.contract("CAP-DLV-performance-pass#entry")
 def test_performance_pass_entry_condition_and_description() -> None:  # SPEC-performance-pass AC-04
     description, body = _description_and_body(_playbook_root("performance-pass"))
     assert_rule(description, "performance pass", "user-selected", "slow")
@@ -264,6 +269,7 @@ def test_performance_pass_entry_condition_and_description() -> None:  # SPEC-per
     assert_rule(body, "unattended", "stops", "decision round", "nothing applied")
 
 
+@pytest.mark.contract("CAP-DLV-performance-pass#no-bundled-script")
 def test_performance_pass_is_self_contained_and_within_budget() -> None:  # SPEC-performance-pass AC-05
     root = _playbook_root("performance-pass")
     files = _assert_self_contained_within_budget(root, PERFORMANCE_PASS)
@@ -278,6 +284,7 @@ def test_performance_pass_is_self_contained_and_within_budget() -> None:  # SPEC
         assert not [other for other in references if other != name and other in text], name
 
 
+@pytest.mark.contract("CAP-CLI-agent-cli-toolkit#opt-in-bundle")
 def test_cli_tool_deploys_its_guide_and_rules_only_when_selected(tmp_path: Path) -> None:  # SPEC-cli-toolkit AC-12
     from devkit_agt.features.rules import RuleRegistry, resolve_managed_rules
     from devkit_dist.features.distribution.services.installation.config import update_config
@@ -308,12 +315,14 @@ def test_cli_tool_deploys_its_guide_and_rules_only_when_selected(tmp_path: Path)
     }
 
 
+@pytest.mark.contract("CAP-CLI-agent-cli-toolkit#opt-in-bundle")
 def test_cli_tool_guide_preset_has_no_rules() -> None:
     bundle = load_bundle(_bundle_root(ENTRY_POINTS["cli-tool"]))
     assert bundle.default_preset == "all"
     assert tuple(bundle.presets["guide"]) == ("cli-tool-structure",)
 
 
+@pytest.mark.contract("CAP-HARN-command-design#selection")
 def test_command_design_is_conditional_instruction_only(tmp_path: Path) -> None:
     from devkit_dist.features.distribution.services.installation.config import update_config
     from devkit_dist.features.distribution.services.installation.discovery import InstalledBundle

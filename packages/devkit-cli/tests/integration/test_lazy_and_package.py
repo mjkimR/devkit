@@ -52,6 +52,7 @@ def _group() -> click.Group:
     return cli
 
 
+@pytest.mark.contract("CAP-CLI-agent-cli-toolkit#lazy-commands")
 def test_a_lazy_command_is_imported_only_when_it_runs(lazy_package: str) -> None:  # AC-06
     outcome = invoke(_group(), ["scan"])
     assert (outcome.exit_code, outcome.stdout) == (0, "[SCAN: ran]\n")
@@ -64,6 +65,7 @@ def test_listing_shows_eager_and_lazy_commands(lazy_package: str) -> None:
     assert group.list_commands(click.Context(group)) == ["broken", "eager", "report", "scan"]
 
 
+@pytest.mark.contract("CAP-CLI-agent-cli-toolkit#lazy-commands")
 def test_a_target_that_is_not_a_command_is_a_type_error(lazy_package: str) -> None:  # AC-06
     group = _group()
     with pytest.raises(TypeError, match=r"lazypkg\.broken:command is not a click command"):
@@ -71,6 +73,7 @@ def test_a_target_that_is_not_a_command_is_a_type_error(lazy_package: str) -> No
     assert group.get_command(click.Context(group), "missing") is None
 
 
+@pytest.mark.contract("CAP-CLI-agent-cli-toolkit#dependencies")
 def test_importing_the_toolkit_loads_only_its_dependencies() -> None:  # AC-07
     script = textwrap.dedent(
         """
@@ -87,6 +90,7 @@ def test_importing_the_toolkit_loads_only_its_dependencies() -> None:  # AC-07
     assert "devkit_cli.testing" not in loaded
 
 
+@pytest.mark.contract("CAP-CLI-agent-cli-toolkit#semver-contract")
 def test_the_public_names_are_pinned() -> None:
     # The semver surface (CAP-CLI-agent-cli-toolkit): removing or renaming a name is breaking (a minor bump within 0.x).
     import devkit_cli
@@ -121,6 +125,7 @@ def test_the_public_names_are_pinned() -> None:
     assert {"invoke", "Outcome"} <= set(dir(cli_testing))
 
 
+@pytest.mark.contract("CAP-CLI-agent-cli-toolkit#dependencies")
 def test_the_distribution_depends_on_click_and_the_advisory_library_only() -> None:
     project = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]
     assert [requirement.split("=")[0].split(">")[0] for requirement in project["dependencies"]] == [

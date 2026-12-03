@@ -7,6 +7,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
 from testsupport.gate import git
 from testsupport.rules import digests, write_receipt
 
@@ -21,6 +22,7 @@ class Consider(BaseRule):
 """
 
 
+@pytest.mark.contract("CAP-GOV-rules-engine#nonblocking-consideration")
 def test_notice_passes_strict_installed_cli_and_real_commit(repo: Path) -> None:
     rel = ".devkit/managed/team/rules/consider/rule.py"
     source = repo / rel

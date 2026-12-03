@@ -57,6 +57,7 @@ def _block(root: Path) -> str:
     return block
 
 
+@pytest.mark.contract("CAP-DIST-workspace-ownership#host-guidance-block-root-agents-md")
 def test_fragment_renders_with_the_managed_path_in_a_stable_order(tmp_path: Path) -> None:
     alpha = _bundle(tmp_path, "alpha", "- Alpha: read `{path:conventions}`.\n  Then follow it.\n")
     beta = _bundle(tmp_path, "beta", "- Beta rule.\n")

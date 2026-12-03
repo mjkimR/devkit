@@ -13,6 +13,12 @@ from devkit_agt.features.rules.services.testing import check, write_files
 LONG = "x" * 50
 
 
+@pytest.mark.contract(
+    "CAP-GOV-evaluation-lifecycle#ordinary-limit",
+    "CAP-GOV-evaluation-lifecycle#file-level-advisory",
+    "CAP-GOV-evaluation-lifecycle#opt-in-budget",
+    "CAP-GOV-rules-engine#deterministic-checks",
+)
 def test_default_budget_and_single_line_overflow(tmp_path: Path) -> None:
     assert DEFAULT_MAX_BYTES == 49152
     assert FileLengthSettings().max_bytes == 49152
@@ -31,6 +37,9 @@ def test_default_budget_and_single_line_overflow(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize(
     "raw", [b"", b"abcd", b"abcde", "가".encode(), "가나".encode(), b"a\nb", b"a\r\nb", b"a\r\nb\n", b"\xff" * 5]
+)
+@pytest.mark.contract(
+    "CAP-GOV-evaluation-lifecycle#raw-evaluated-bytes", "CAP-GOV-evaluation-lifecycle#file-level-advisory"
 )
 def test_raw_bytes_not_characters_or_normalized_newlines(tmp_path: Path, raw: bytes) -> None:
     (tmp_path / "doc.md").write_bytes(raw)
@@ -78,6 +87,7 @@ def test_invalid_byte_settings_fail_the_run(tmp_path: Path, field: str, budget: 
 
 @pytest.mark.parametrize("field", ["max_lines", "consolidated_max_lines"])
 @pytest.mark.parametrize("override", [False, True])
+@pytest.mark.contract("CAP-GOV-evaluation-lifecycle#ordinary-limit")
 def test_obsolete_line_keys_are_errors_not_converted(tmp_path: Path, field: str, override: bool) -> None:
     settings = {"overrides": [{"path": "docs/**", field: 600}]} if override else {field: 600}
     with pytest.raises(RulesRunError) as raised:
@@ -105,6 +115,11 @@ def _record(header: str, size: int, *, final_newline: bool = True) -> str:
 )
 @pytest.mark.parametrize("size", [500, 600, 601])
 @pytest.mark.parametrize("final_newline", [True, False])
+@pytest.mark.contract(
+    "CAP-GOV-evaluation-lifecycle#record-selection",
+    "CAP-GOV-evaluation-lifecycle#budget-precedence",
+    "CAP-GOV-evaluation-lifecycle#bounded-warning",
+)
 def test_consolidated_thresholds(tmp_path: Path, identity: str, aliases: str, size: int, final_newline: bool) -> None:
     text = _record(f"id: {identity}\naliases: {aliases}", size, final_newline=final_newline)
     assert len(text.encode()) == size
@@ -145,6 +160,7 @@ def test_consolidated_thresholds(tmp_path: Path, identity: str, aliases: str, si
         "- a non-mapping header",
     ],
 )
+@pytest.mark.contract("CAP-GOV-evaluation-lifecycle#record-selection")
 def test_nonqualifying_or_invalid_headers_keep_ordinary_findings(tmp_path: Path, header: str) -> None:
     files = {"record.md": _record(header, 500)}
     ordinary = check(FileLengthRule(), tmp_path, files, settings={"max_bytes": 400})
@@ -161,6 +177,7 @@ def test_absent_or_unterminated_frontmatter_keeps_ordinary_limit(tmp_path: Path,
     assert len(found) == 1 and found[0].line == 1
 
 
+@pytest.mark.contract("CAP-GOV-evaluation-lifecycle#opt-in-budget", "CAP-GOV-evaluation-lifecycle#budget-precedence")
 def test_omitted_option_and_higher_ordinary_override(tmp_path: Path) -> None:
     files = {"record.md": _record("id: ADR-example\naliases: [old, older]", 700)}
     ordinary = check(FileLengthRule(), tmp_path, files, settings={"max_bytes": 400})

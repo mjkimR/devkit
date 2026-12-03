@@ -75,6 +75,7 @@ def _dangling_file(root: Path) -> None:
 
 
 @pytest.mark.parametrize("layout", list(LAYOUTS))
+@pytest.mark.contract("CAP-GOV-rules-engine#safe-memo-paths")
 def test_every_unsafe_layout_is_refused_silently(root: Path, layout: str, caplog: pytest.LogCaptureFixture) -> None:
     change, refusal = LAYOUTS[layout]
     change(root)
@@ -83,6 +84,7 @@ def test_every_unsafe_layout_is_refused_silently(root: Path, layout: str, caplog
     assert caplog.records == []
 
 
+@pytest.mark.contract("CAP-GOV-rules-engine#safe-memo-paths")
 def test_a_directory_that_resolves_elsewhere_is_moved(root: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     facts = root / ".devkit/transient/rules/facts"
     real_resolve = Path.resolve
@@ -104,6 +106,7 @@ def test_create_makes_missing_directories_below_transient_only(root: Path) -> No
     assert not (root / ".devkit/transient").exists()
 
 
+@pytest.mark.contract("CAP-GOV-rules-engine#safe-memo-paths")
 def test_create_never_replaces_a_symlink_or_a_file(root: Path) -> None:
     _relink(root / ".devkit/transient/rules/facts")
     assert safe_memo_path(root, PARTS, create=True) is PathRefusal.SYMLINK

@@ -70,6 +70,7 @@ def history(fake: FakeGitHub) -> GitHubHistory:
     return GitHubHistory("owner/repo", "maintenance-history", fake)
 
 
+@pytest.mark.contract("CAP-DLV-maintenance-history#authority", "CAP-DLV-maintenance-history#dedicated-root")
 def test_initialize_validate_foreign_and_authority() -> None:
     fake = FakeGitHub()
     with pytest.raises(AuthorityMissing):
@@ -85,6 +86,9 @@ def test_initialize_validate_foreign_and_authority() -> None:
         history(fake).initialize("simulated test authority")
 
 
+@pytest.mark.contract(
+    "CAP-DLV-maintenance-history#atomic-publication", "CAP-DLV-maintenance-history#local-git-preservation"
+)
 def test_atomic_publish_duplicate_get_list_and_immutable_record(repo: Path, tmp_path: Path) -> None:
     fake = FakeGitHub()
     history(fake).initialize("simulated")
@@ -109,6 +113,7 @@ def test_atomic_publish_duplicate_get_list_and_immutable_record(repo: Path, tmp_
     assert refs == subprocess.check_output(["git", "-C", str(repo), "for-each-ref"])
 
 
+@pytest.mark.contract("CAP-DLV-maintenance-history#concurrent-writers")
 def test_interleaved_writers_rebuild_index_without_losing_either(repo: Path, tmp_path: Path) -> None:
     fake = FakeGitHub()
     history(fake).initialize("simulated")
@@ -127,6 +132,7 @@ def test_interleaved_writers_rebuild_index_without_losing_either(repo: Path, tmp
     assert run_path(second.name) + "/record.json" in fake.files()
 
 
+@pytest.mark.contract("CAP-DLV-maintenance-history#inspected-retries")
 def test_lost_ref_response_then_retry_inspects_without_republishing(repo: Path, tmp_path: Path) -> None:
     fake = FakeGitHub()
     history(fake).initialize("simulated")
@@ -200,6 +206,7 @@ def test_rate_limit_and_object_failures_defer(
     assert fake.head == ROOT_COMMIT
 
 
+@pytest.mark.contract("CAP-DLV-maintenance-history#inspected-retries")
 def test_permission_missing_branch_collision_and_changed_evidence(repo: Path, tmp_path: Path) -> None:
     fake = FakeGitHub()
     run = ready(repo, tmp_path)
@@ -225,6 +232,7 @@ def test_permission_missing_branch_collision_and_changed_evidence(repo: Path, tm
     assert len(fake.calls) == calls
 
 
+@pytest.mark.contract("CAP-DLV-maintenance-history#amendments")
 def test_amendment_unknown_retry_and_two_in_one_second(repo: Path, tmp_path: Path) -> None:
     fake = FakeGitHub()
     history(fake).initialize("simulated")
@@ -292,6 +300,7 @@ def test_empty_repository_and_read_timeout(repo: Path, tmp_path: Path) -> None:
     assert read_record(run)["publication"] == "pending"
 
 
+@pytest.mark.contract("CAP-DLV-maintenance-history#concurrent-writers")
 def test_three_races_defer_without_losing_other_writers(repo: Path, tmp_path: Path) -> None:
     fake = FakeGitHub()
     history(fake).initialize("simulated")
@@ -361,6 +370,7 @@ def test_changed_finished_record_is_refused_before_first_publication(repo: Path,
     assert fake.head == ROOT_COMMIT
 
 
+@pytest.mark.contract("CAP-DLV-maintenance-history#inspected-retries")
 def test_headerless_transport_failure_persists_unknown_and_retry_inspects(repo: Path, tmp_path: Path) -> None:
     from devkit_agt.features.maintenance_history.models.errors import TransportFailure
 

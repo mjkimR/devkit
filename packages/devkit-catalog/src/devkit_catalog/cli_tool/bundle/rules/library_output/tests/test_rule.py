@@ -17,6 +17,7 @@ def _found(found: list) -> list[tuple[str, int, str]]:
     return [(v.file, v.line, v.message) for v in found]
 
 
+@pytest.mark.contract("CAP-CLI-agent-cli-toolkit#no-print", "CAP-CLI-agent-cli-toolkit#library-output")
 def test_print_everywhere_and_terminal_writes_outside_cli_modules_are_reported(tmp_path: Path) -> None:  # AC-14
     files = {"src/pkg/services/scan.py": WRITES, "src/pkg/cli.py": WRITES}
     found = check(RULE, tmp_path, files)
@@ -28,6 +29,7 @@ def test_print_everywhere_and_terminal_writes_outside_cli_modules_are_reported(t
     assert {(v.severity, v.phase) for v in found} == {(Severity.ERROR, Phase.LINTER)}
 
 
+@pytest.mark.contract("CAP-CLI-agent-cli-toolkit#library-output")
 def test_import_aliases_are_resolved(tmp_path: Path) -> None:
     source = (
         "import click as c\nimport sys\nfrom click import secho as say\nfrom sys import stderr\n\n\n"

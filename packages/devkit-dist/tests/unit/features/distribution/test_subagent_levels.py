@@ -33,6 +33,7 @@ def test_builtin_pair(level: str, host: str, model: str | None, effort: str | No
     assert resolve_settings(SubagentPolicy(), "team:review", level, host) == ModelSettings(model, effort)
 
 
+@pytest.mark.contract("CAP-DIST-agent-projections#explicit-resolution")
 def test_absence_explicit_inheritance_and_precedence() -> None:
     assert resolve_settings(SubagentPolicy(), "team:r", None, "codex") is None
     assert resolve_settings(SubagentPolicy(), "team:r", "inherit", "codex") == ModelSettings()

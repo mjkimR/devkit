@@ -259,6 +259,7 @@ def test_commit_index_applies_only_to_its_own_repository(
 
 
 @pytest.mark.parametrize("staged,live,overflow", [(b"x" * 31, b"x", True), (b"x", b"x" * 31, False)])
+@pytest.mark.contract("CAP-GOV-evaluation-lifecycle#raw-evaluated-bytes")
 def test_file_byte_budget_uses_materialized_snapshot_not_live_size(
     repo: Path, tmp_path: Path, staged: bytes, live: bytes, overflow: bool
 ) -> None:

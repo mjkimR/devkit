@@ -60,6 +60,7 @@ def test_host_approved_cli_integrates_and_cleans_without_network(repo, monkeypat
     assert result.compact_dict()["landed_sha"] == git(base, "rev-parse", "HEAD")
 
 
+@pytest.mark.contract("CAP-INT-mcp-services#approval")
 def test_ask_cli_without_the_presented_digest_has_no_authority(repo):
     base, worktree = repo
     before = git(base, "show-ref")
@@ -91,6 +92,7 @@ def test_changed_scope_invalidates_the_presented_digest(repo, moved):
     assert git(base, "rev-parse", "HEAD") == before
 
 
+@pytest.mark.contract("CAP-INT-mcp-services#content-boundary")
 def test_merge_does_not_discover_or_call_readiness(repo, ready_provider, monkeypatch):
     base, worktree = repo
     ready_provider.allowed = False
@@ -217,6 +219,7 @@ def test_scoped_cleanup_receives_exact_targets_and_reports_partial_after_git_is_
     assert result.cleanup_steps == {"scoped": "failed"} and cleanup.attempts == 1
 
 
+@pytest.mark.contract("CAP-INT-mcp-services#integration-table")
 def test_empty_integration_table_is_supported(repo):
     """AC-03: an empty [integration] table needs no setting (the fixture covers the absent table)."""
     base, worktree = repo
@@ -231,6 +234,7 @@ def test_empty_integration_table_is_supported(repo):
     ("config", "named"),
     [('[integration]\nunknown = "x"\nother = 1\n', "other, unknown"), ('integration = "x"\n', "[integration]")],
 )
+@pytest.mark.contract("CAP-INT-mcp-services#integration-table")
 def test_unknown_integration_configuration_is_actionable(repo, config, named):
     """AC-02: [integration] accepts no keys; other keys and a non-table shape name what to remove."""
     base, _ = repo
@@ -242,6 +246,7 @@ def test_unknown_integration_configuration_is_actionable(repo, config, named):
 
 
 @pytest.mark.parametrize("config", ['[integration]\nprovider = "spec"\n', '[integration]\nprovider = "x"\nother = 1\n'])
+@pytest.mark.contract("CAP-INT-mcp-services#integration-table")
 def test_retired_provider_key_is_refused_with_a_deletion_fix(repo, config):
     """AC-01: the retired provider key is refused before any Git effect, with a fix to delete it."""
     base, _ = repo

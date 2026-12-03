@@ -154,6 +154,7 @@ def test_the_fix_scan_finds_the_fields() -> None:
     assert fields == {"fix", "what_to_report", "details"}
 
 
+@pytest.mark.contract("CAP-ADV-agent-advisory-protocol#direct-do-not-describe")
 def test_fixes_carry_no_placeholder() -> None:
     problems = {
         f"{file}:{line}": text for field, file, line, text in _literals() if field == "fix" and _templated(text)
@@ -161,6 +162,7 @@ def test_fixes_carry_no_placeholder() -> None:
     assert problems == {}, "a [FIX] is the exact command or edit: fill the value in or name the command that lists it"
 
 
+@pytest.mark.contract("CAP-ADV-agent-advisory-protocol#direct-do-not-describe")
 def test_class_fixes_carry_no_placeholder() -> None:
     problems = {
         f"{cls.__module__}.{cls.__qualname__}": cls.fix
@@ -223,6 +225,7 @@ def test_the_class_scan_finds_every_package() -> None:
     assert {"devkit_core", "devkit_dist", "devkit_agt"} <= owners
 
 
+@pytest.mark.contract("CAP-ADV-agent-advisory-protocol#scoped-prohibition")
 def test_blocked_and_maintenance_fixes_do_not_direct_a_retry() -> None:
     problems = {
         cls.__qualname__: cls.fix
@@ -246,6 +249,7 @@ def test_a_subclass_of_a_guardrail_error_declares_guardrail_itself() -> None:
     assert problems == []
 
 
+@pytest.mark.contract("CAP-ADV-agent-advisory-protocol#context-budget")
 def test_a_notice_without_fix_is_brief() -> None:
     """A notice asks for nothing, so without a ``fix`` its ``[ACTION]`` directive only costs context
     (``CAP-ADV-agent-advisory-protocol``: a notice without fix should be brief)."""

@@ -98,6 +98,7 @@ def test_block_names_the_get_context_rule_only_with_a_selection(installed: list[
     assert "unselected source bundle" not in text  # bundle authors read it in the authoring instruction
 
 
+@pytest.mark.contract("CAP-DIST-workspace-ownership#host-guidance-block-root-agents-md")
 def test_bytes_outside_markers_are_preserved(installed: list[InstalledBundle], target: Path) -> None:
     agents = target / AGENTS_FILE
     agents.write_text("# My project\n\nHouse rules.\n")
@@ -113,6 +114,7 @@ def test_bytes_outside_markers_are_preserved(installed: list[InstalledBundle], t
     assert text.count(START) == 1
 
 
+@pytest.mark.contract("CAP-DIST-workspace-ownership#host-guidance-block-root-agents-md")
 def test_hand_edited_block_blocks_all_writes(installed: list[InstalledBundle], target: Path) -> None:
     sync_project(target, installed)
     agents = target / AGENTS_FILE
@@ -137,6 +139,7 @@ def test_removed_block_is_written_again(installed: list[InstalledBundle], target
     assert {"path": AGENTS_FILE, "action": "create"} in sync_project(target, installed).to_dict()["actions"]
 
 
+@pytest.mark.contract("CAP-DIST-workspace-ownership#host-guidance-block-root-agents-md")
 def test_unowned_or_malformed_block_is_rejected(installed: list[InstalledBundle], target: Path) -> None:
     (target / AGENTS_FILE).write_text(f"{START}\nhand written\n{END}\n")
     with pytest.raises(ConflictError, match="unowned guidance block"):

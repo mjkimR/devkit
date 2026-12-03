@@ -215,6 +215,7 @@ def test_moved_target_before_preparation_lands_a_merge_without_a_base_merge(repo
     assert result.request.context.finish.source_sha == tip and not worktree.exists()
 
 
+@pytest.mark.contract("CAP-INT-mcp-services#git-scope")
 def test_moved_target_conflict_refuses_at_prepare_with_nothing_changed(repo):
     base, worktree = repo
     tip = commit(worktree, "README.md", "ours\n")
@@ -264,6 +265,7 @@ def test_moved_target_receipt_consistency_waits_for_final_checks(repo):
     assert integrate(IntegrationService(base)).verification == "pending"
 
 
+@pytest.mark.contract("CAP-INT-mcp-services#git-scope")
 def test_moved_target_digest_does_not_depend_on_identity_or_time_zone(repo, monkeypatch):
     base, worktree = repo
     commit(base, "theirs.txt")
@@ -277,6 +279,7 @@ def test_moved_target_digest_does_not_depend_on_identity_or_time_zone(repo, monk
     assert not worktree.exists()
 
 
+@pytest.mark.contract("CAP-INT-mcp-services#git-scope")
 def test_moved_target_under_ff_only_still_refuses_at_prepare(repo):
     base, worktree = repo
     commit(worktree, ".devkit/config.toml", '[worktree]\nmerge = "ff-only"\n')

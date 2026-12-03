@@ -1,0 +1,22 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-03T09:22:21.226378Z'
+status: completed
+review: review-01.yaml
+summary: 'Both P2 loose tags removed at 53879bd3d46b1e507ca47971f3c67c6b6d1b3d6d and verified by the worker: markers gone, the two files pass (53 passed), diffcheck added-only; no new scope, so no repeat review call at medium'
+findings:
+- issue: test_publication.py::test_permission_missing_branch_collision_and_changed_evidence is tagged CAP-DLV-maintenance-history#empty-history but never asserts the BranchAbsent notice the rule requires; an ordinary empty listing also yields count 0
+  evidence: packages/devkit/tests/integration/features/maintenance_history/test_publication.py:209
+  failure_condition: Removing the BranchAbsent notice in services/publication.py leaves the test green while the rule reads covered
+  suggested_action: remove marker CAP-DLV-maintenance-history#empty-history from the test; report the rule unverified
+  resolution: resolved
+  severity: P2
+- issue: test_bundles.py::test_performance_pass_cites_existing_review_refactor_headings is tagged CAP-DLV-performance-pass#resolving-review-refactor but asserts only that citations resolve to headings, not the playbook-get, source.path and override-fallback procedure the rule states
+  evidence: packages/devkit-catalog/tests/integration/bundles/test_bundles.py:250
+  failure_condition: Deleting the resolving steps from the shipped performance-pass SKILL.md leaves the test green
+  suggested_action: 'remove marker CAP-DLV-performance-pass#resolving-review-refactor from the test, keep #application; report the rule unverified'
+  resolution: resolved
+  severity: P2
+checks: {}

@@ -21,7 +21,7 @@ CAP-DOCS-namespaces also has no numbered rules. Workspace collection: 7670 items
 - Shared with `SPEC-contract-evidence-spec`: CAP-GOV-spec-rules (devkit-spec and devkit-docs governance) and
   CAP-TRACE-code-entrypoints (devkit-spec entrypoints and the devkit-docs `code_entrypoints` rule): 32 rules.
 - Not in this proposal's tests: CAP-GOV-rules-engine, CAP-GOV-evaluation-lifecycle and CAP-GOV-rule-authoring are
-  devkit-agt code (`PROP-contract-evidence-platform`): 36 rules.
+  devkit-agt code (`SPEC-contract-evidence-platform`): 36 rules.
 
 ## Test inventory (write scope)
 

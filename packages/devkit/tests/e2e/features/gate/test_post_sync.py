@@ -32,6 +32,7 @@ def target(tmp_path: Path) -> Path:
     return root
 
 
+@pytest.mark.contract("CAP-GATE-commit-gates#shared-dispatchers-runtime-discovery")
 def test_sync_installs_hooks_only_after_writing(target: Path, installed: list[InstalledBundle]) -> None:
     git(target, "init", "-q")
     preview = sync_project(target, installed, dry_run=True)

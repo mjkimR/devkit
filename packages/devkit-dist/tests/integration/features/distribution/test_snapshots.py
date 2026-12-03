@@ -45,6 +45,11 @@ def refresh(checkout: tuple[Path, Path, Path], *, apply: bool = False):
     )
 
 
+@pytest.mark.contract(
+    "CAP-DIST-in-repo-bundles#snapshot-packaging",
+    "CAP-DIST-in-repo-bundles#snapshot-provenance",
+    "CAP-DIST-in-repo-bundles#explicit-continuation",
+)
 def test_complete_provider_bytes_modes_versions_and_path_free_provenance(checkout) -> None:
     root, source, destination = checkout
     outcome = create(checkout)
@@ -73,6 +78,7 @@ def test_complete_provider_bytes_modes_versions_and_path_free_provenance(checkou
     validate_package(destination)
 
 
+@pytest.mark.contract("CAP-DIST-in-repo-bundles#snapshot-preview", "CAP-DIST-in-repo-bundles#idempotence")
 def test_preview_apply_mode_deletion_additions_and_bytecode_idempotence(checkout) -> None:
     _, source, destination = checkout
     initial = create(checkout)
@@ -100,6 +106,7 @@ def test_preview_apply_mode_deletion_additions_and_bytecode_idempotence(checkout
     assert times == {rel: (destination / rel).stat().st_mtime_ns for rel in snapshot}
 
 
+@pytest.mark.contract("CAP-DIST-in-repo-bundles#reviewed-adoption")
 def test_refresh_requires_both_reviewed_digests_and_detects_source_drift(checkout) -> None:
     root, source, destination = checkout
     create(checkout)
@@ -126,6 +133,7 @@ def test_refresh_requires_both_reviewed_digests_and_detects_source_drift(checkou
 
 
 @pytest.mark.parametrize("drift", ["edit", "addition", "mode", "deletion", "symlink"])
+@pytest.mark.contract("CAP-DIST-in-repo-bundles#authored-drift")
 def test_authored_local_drift_never_overwrites(checkout, drift: str) -> None:
     _, _, destination = checkout
     create(checkout)
@@ -173,6 +181,7 @@ def test_invalid_schema_and_aggregate_refuse(checkout) -> None:
         "__import__('private_runtime')\n",
     ],
 )
+@pytest.mark.contract("CAP-DIST-in-repo-bundles#supported-inputs")
 def test_unsupported_python_is_rejected_before_destination_writes(checkout, expression: str) -> None:
     root, source, destination = checkout
     (source / "src/private_content/alpha/bundle/rules/example/extra.py").write_text(expression)
@@ -182,6 +191,7 @@ def test_unsupported_python_is_rejected_before_destination_writes(checkout, expr
 
 
 @pytest.mark.parametrize("mutation", ["dependency", "command", "initializer", "mapping", "hook", "workflow"])
+@pytest.mark.contract("CAP-DIST-in-repo-bundles#supported-inputs")
 def test_unsupported_provider_metadata_and_declarative_references(checkout, mutation: str) -> None:
     _, source, destination = checkout
     metadata = source / "pyproject.toml"
@@ -213,6 +223,7 @@ def test_unsupported_provider_metadata_and_declarative_references(checkout, muta
 
 
 @pytest.mark.parametrize("failure", [OSError, SnapshotInvalidError])
+@pytest.mark.contract("CAP-DIST-in-repo-bundles#replacement-recovery")
 def test_validated_replacement_failure_rolls_back_prior_package(
     checkout, monkeypatch: pytest.MonkeyPatch, failure
 ) -> None:
@@ -237,12 +248,14 @@ def test_validated_replacement_failure_rolls_back_prior_package(
 @pytest.mark.parametrize(
     "target", [".git/copy", ".devkit/copy", ".agents/copy", "nested/.git/copy", "../outside", "AGENTS.md"]
 )
+@pytest.mark.contract("CAP-DIST-in-repo-bundles#destination")
 def test_protected_or_out_of_root_destinations_refuse(checkout, target: str) -> None:
     root, source, _ = checkout
     with pytest.raises(SnapshotInvalidError):
         CreateBundleSnapshot().execute(root, source, Path(target), "team-copy")
 
 
+@pytest.mark.contract("CAP-DIST-in-repo-bundles#destination")
 def test_existing_nested_and_source_overlapping_destinations_refuse(checkout) -> None:
     root, source, destination = checkout
     create(checkout)
@@ -256,6 +269,7 @@ def test_existing_nested_and_source_overlapping_destinations_refuse(checkout) ->
         refresh(checkout)
 
 
+@pytest.mark.contract("CAP-DIST-in-repo-bundles#explicit-continuation")
 def test_provider_and_entrypoint_changes_return_reinstall_and_deselection(checkout) -> None:
     root, source, _ = checkout
     create(checkout)
@@ -322,6 +336,7 @@ def test_subdirectory_commit_and_source_path_spelling(subdirectory_checkout, mon
 
 
 @pytest.mark.parametrize("change", ["bytes", "mode"])
+@pytest.mark.contract("CAP-DIST-in-repo-bundles#verified-identity")
 def test_subdirectory_commit_rejects_dirty_copied_inputs(subdirectory_checkout, change: str) -> None:
     _, source, destination = subdirectory_checkout
     create(subdirectory_checkout)
@@ -365,6 +380,7 @@ def test_subdirectory_commit_metadata_only_refresh(subdirectory_checkout, monkey
     assert adopted_times == {rel: (destination / rel).stat().st_mtime_ns for rel in adopted}
 
 
+@pytest.mark.contract("CAP-DIST-in-repo-bundles#authored-drift")
 def test_edit_during_candidate_preparation_is_preserved(checkout, monkeypatch: pytest.MonkeyPatch) -> None:
     root, source, destination = checkout
     create(checkout)
@@ -388,6 +404,7 @@ def test_edit_during_candidate_preparation_is_preserved(checkout, monkeypatch: p
     assert sorted(destination.parent.iterdir()) == [destination]
 
 
+@pytest.mark.contract("CAP-DIST-in-repo-bundles#verified-identity")
 def test_source_commit_is_bound_to_the_captured_head(checkout, monkeypatch: pytest.MonkeyPatch) -> None:
     from devkit_dist.features.distribution.repositories import snapshots as repository
 
@@ -431,6 +448,7 @@ def test_source_commit_is_bound_to_the_captured_head(checkout, monkeypatch: pyte
     assert json.loads((destination / "snapshot.json").read_text())["source"]["commit"] is None
 
 
+@pytest.mark.contract("CAP-DIST-in-repo-bundles#verified-identity")
 def test_source_path_spelling_does_not_change_provenance(checkout) -> None:
     root, source, destination = checkout
     for args in (
@@ -466,6 +484,7 @@ def test_source_symlinked_parent_stays_rejected_before_canonicalization(checkout
     assert not destination.exists()
 
 
+@pytest.mark.contract("CAP-DIST-in-repo-bundles#destination")
 def test_destination_symlinked_parent_refusal_names_the_resolved_path(checkout) -> None:
     root, source, _ = checkout
     alias = root.parent / "consumer-alias"
@@ -491,6 +510,7 @@ def test_symlink_inside_source_checkout_stays_rejected(checkout) -> None:
     assert not destination.exists()
 
 
+@pytest.mark.contract("CAP-DIST-in-repo-bundles#idempotence")
 def test_finder_metadata_in_snapshot_is_not_authored_drift(checkout) -> None:
     _, _, destination = checkout
     create(checkout)

@@ -337,6 +337,7 @@ def test_source_change_after_remote_merge_blocks_local_fast_forward(remote_servi
     assert git(base, "rev-parse", "HEAD") == before and worktree.exists()
 
 
+@pytest.mark.contract("CAP-INT-mcp-services#content-boundary")
 def test_pr_ignores_content_provider_and_reports_pending(remote_service, ready_provider):
     service, fake, _base, _worktree = remote_service
     ready_provider.allowed = False

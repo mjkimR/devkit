@@ -34,6 +34,7 @@ def test_missing_anchor_raises(tmp_path: Path) -> None:
         evaluate_definition(DOC, _opts(tmp_path, tmp_path / "nope"))
 
 
+@pytest.mark.contract("CAP-DLV-workflow-orchestration#gates-are-enforced-by-policy-not-prose")
 def test_gate_ask_blocks_until_given(tmp_path: Path) -> None:
     unit = write_unit(tmp_path, "work/a")
     res = evaluate_definition(DOC, _opts(tmp_path, unit))
@@ -50,6 +51,7 @@ def test_gate_ask_blocks_until_given(tmp_path: Path) -> None:
     assert res.done == ["intent"] and res.stage is not None and res.stage.id == "build-verify"
 
 
+@pytest.mark.contract("CAP-DLV-workflow-orchestration#gates-are-enforced-by-policy-not-prose")
 def test_gate_auto_passes_and_off_skips(tmp_path: Path) -> None:
     unit = write_unit(tmp_path, "work/a")
     res = evaluate_definition(DOC, _opts(tmp_path, unit, approvals={"direction": "auto"}))
@@ -82,6 +84,7 @@ def test_stage_policy_off_skips_ungated_stage(tmp_path: Path) -> None:
     assert res.complete and res.done == [] and len(res.skipped) == 4
 
 
+@pytest.mark.contract("CAP-DLV-workflow-orchestration#the-cli-decides-the-stage")
 def test_full_progression_to_complete(tmp_path: Path) -> None:
     unit = write_unit(tmp_path, "work/a")
     approvals = {"direction": "auto"}

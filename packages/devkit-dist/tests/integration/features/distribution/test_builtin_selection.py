@@ -72,6 +72,7 @@ def _config(root: Path) -> dict:
     return tomllib.loads((root / CONFIG_PATH).read_text())
 
 
+@pytest.mark.contract("CAP-DIST-sync-and-transactions#defaults")
 def test_empty_project_gets_auto_selected_builtins_only(bundles: list[InstalledBundle], target: Path) -> None:
     result = sync_project(target, bundles).to_dict()
     assert _selection(target) == {"kit": ["core"]}
