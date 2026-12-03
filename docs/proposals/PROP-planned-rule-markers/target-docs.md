@@ -10,7 +10,6 @@ targets:
   - file: docs/capabilities/documents/CAP-DOCS-document-lookup.md
   - file: docs/capabilities/governance/CAP-GOV-spec-rules.md
   - file: docs/capabilities/delivery/CAP-DLV-proposal-planning.md
-  - file: docs/capabilities/delivery/CAP-DLV-proposal-lifecycle.md
   - file: docs/capabilities/delivery/CAP-DLV-delivery-roles.md
   - file: docs/capabilities/collaboration/CAP-COLL-shared-artifacts.md
   - file: docs/capabilities/collaboration/CAP-COLL-work-scope-registry.md
@@ -36,18 +35,19 @@ targets:
 This is the future contract for `PROP-planned-rule-markers`; the owner documents stay unchanged during this Planning
 (the convention it introduces does not apply yet). Decisions: `PADR-rule-markers` (grammar, references, notices) and
 `PADR-planned-direction-placement` (what goes into capability bodies, who writes and removes it). The rule grammar
-builds on the rule-ID and rule-reference decisions of `PROP-capability-rule-ids`, a dependency still in Planning. Capability IDs are those of this Planning head; when
-`SPEC-proposal-lifecycle-capability-split` lands first, its successor documents receive the same statements.
+builds on `PADR-capability-rule-ids` and `PADR-rule-references` of the accepted `PROP-capability-rule-ids`.
+Capability IDs are those of this Planning head, after `SPEC-proposal-lifecycle-capability-split` split the former
+proposal lifecycle capability into `CAP-DLV-proposal-authoring`, `CAP-DLV-proposal-acceptance` and
+`CAP-DLV-proposal-handoff`.
 
 ## 1. Capabilities
 
 | Capability | Change | Statement owner |
 | --- | --- | --- |
-| `CAP-DOCS-document-model` | In the capability-rule section that `PROP-capability-rule-ids` adds: marker grammar, keywords, position, lookalikes, the rule record's `marker` and `work`, and that a marker never changes the slug. In the prose-reference rules: a valid ID in a `planned` marker is a body reference with `marker: planned`; 3.3 rule 4 (link labels) stays, and a bracket followed by `:` is never a marker. The 4.2 reference record lists `marker` (null otherwise). | `PADR-rule-markers` 1-7 |
-| `CAP-DOCS-document-lookup` | The `refs` JSON reference keys (4.3) gain `marker`. `resolve` JSON `rules` items stay as `PROP-capability-rule-ids` defines them; exposing `marker` and `work` there is left to `PROP-rule-status-lookup`. | `PADR-rule-markers` 7 |
+| `CAP-DOCS-document-model` | In the capability-rule section that `PROP-capability-rule-ids` adds (`PADR-capability-rule-ids`): marker grammar, keywords, position, lookalikes, the rule record's `marker` and `work`, and that a marker never changes the slug. In the prose-reference rules: a valid ID in a `planned` marker is a body reference with `marker: planned`; 3.3 rule 4 (link labels) stays, and a bracket followed by `:` is never a marker. The 4.2 reference record lists `marker` (null otherwise). | `PADR-rule-markers` 1-7 |
+| `CAP-DOCS-document-lookup` | The `refs` JSON reference keys (4.3) gain `marker`. `resolve` JSON `rules` items stay as `PADR-rule-references` defines them; exposing `marker` and `work` there is left to `PROP-rule-status-lookup`. | `PADR-rule-markers` 7 |
 | `CAP-GOV-spec-rules` | `RULE-document-reference` never reports a marker reference; its fix still rewrites alias and handed-off targets in markers. A new "Planned rule hygiene" section: the `spec-planned-rules` `devkit.hygiene` extension, its three `NOTICE` codes (`SPEC_PLANNED_WITHOUT_WORK`, `SPEC_PLANNED_WORK_ENDED`, `SPEC_PARTIAL_MALFORMED`) with trigger, `[TARGET]` and the statuses that raise nothing. | `PADR-rule-markers` 7-8 |
-| `CAP-DLV-proposal-planning` | Planning writes planned rules on its branch (`PADR-planned-direction-placement` 1, 3); the `target-docs.md` recommendation and body list shrink to the kept content (2), and `targets` is required when planned rules are written. Rule 13: a Planning return for decomposition restores the capability files in `targets` to their merge-base content before it is committed. Rule 9 (rejection) is not changed here: a separate follow-up proposal owns it (`PADR-planned-direction-placement` 4). | `PADR-planned-direction-placement` |
-| `CAP-DLV-proposal-handoff` | The scaffolded `target-docs.md` body (4.x scaffold description) matches §4 below. | `PADR-planned-direction-placement` 2 |
+| `CAP-DLV-proposal-planning` | Planning writes planned rules on its branch (`PADR-planned-direction-placement` 1, 3); the `target-docs.md` recommendation and body list shrink to the kept content (2), and `targets` is required when planned rules are written. Rule 13: a Planning return for decomposition restores the capability files in `targets` to their merge-base content before it is committed. The `target-docs.md` line of the bundle layout and the design-assessment sentence on the generated blueprint describe the scaffold body of §4 below. Rule 9 (rejection) is not changed here: `PROP-unmerged-proposal-rejection` owns it (`PADR-planned-direction-placement` 4). | `PADR-planned-direction-placement` |
 | `CAP-DLV-delivery-roles` | `planning-worker` write row: "the proposal directory and the capability documents its `target-docs.md` `targets` list, planned rules of its own proposal only". §4.2 Scope: a proposal unit adds each capability `targets` file with source `planned-rules`. | `PADR-planned-direction-placement` 3 |
 
 ### Ad-hoc direction wording inventory
@@ -79,6 +79,9 @@ changes. No other use case or Screens draft changes.
 - Architecture: no new feature edge. The extension sits in `devkit_spec.features.governance`, which already depends
   on `devkit_docs.features.documents`; the marker parser sits in `devkit_docs.features.documents`; worker inspect in
   `devkit_spec.features.worker` reads `target-docs.md` from Git as it reads `tasks.md`.
+- Capabilities unaffected: `CAP-DLV-proposal-handoff` (handoff step 6 rewrites a marker reference like any other
+  reference into the proposal), `CAP-DLV-proposal-authoring` (its `--with-target-docs` row states no scaffold body
+  text) and `CAP-DLV-proposal-acceptance` (acceptance checks are unchanged).
 - Design: `DESIGN-proposal-handoff` is unaffected; handoff copies `target-docs.md` and rewrites marker references
   through the existing ID rewrite.
 - Domain: none; the delivery and distribution domain documents do not define capability rules.

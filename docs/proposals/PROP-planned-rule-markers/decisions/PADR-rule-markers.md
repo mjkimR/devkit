@@ -15,7 +15,7 @@ The user decided that accepted direction is written in capability bodies with a 
 for example `[planned: PROP-…|SPEC-…]`, that a planned rule with no work reference or a terminal one yields a
 non-blocking hygiene notice, and that `partial` gets a short explicit marker (`PROP-planned-rule-markers` directions 5
 and 6; `PROP-reconcile-rule-evidence` direction 3 names a platform-limited rule as the `partial` case).
-The rule-ID decision of `PROP-capability-rule-ids` (still in Planning) defines a rule as a column-0 numbered item that starts with
+`PADR-capability-rule-ids` (accepted with `PROP-capability-rule-ids`) defines a rule as a column-0 numbered item that starts with
 a bold span, derives its slug from the bold span only, and never yields rules from fenced or indented code or HTML
 comments. This decision fixes the marker grammar, what a marker may name, how the work reference is stored, which
 states raise a notice, under which codes and on which surface.
@@ -65,7 +65,7 @@ a message; (b) a `devkit.hygiene` extension of devkit-spec returning advisories 
 Chosen: position A, storage A, `partial` (a), surface (b).
 
 1. **Grammar**: a marker is a square-bracket span on a rule's item line (the rule population of
-   `PROP-capability-rule-ids`), after the closing `**` of the leading bold span, separated from it by whitespace or
+   `PADR-capability-rule-ids`), after the closing `**` of the leading bold span, separated from it by whitespace or
    by one `:` and whitespace, with nothing else between, and not followed by `:`. The canonical written form is
    `N. **Name**: [planned: <ID>] <rule text>`; `N. **Name.** [planned: <ID>] <rule text>` and
    `N. **Name** [planned: <ID>] <rule text>` are also read. A bracket followed by `:` (`**Name** [planned: <ID>]:`)
@@ -85,8 +85,8 @@ Chosen: position A, storage A, `partial` (a), surface (b).
    1-3 (no ID, several IDs, a wrong separator, an argument on `partial`) is still a marker of that keyword with no
    valid work, so it surfaces (rule 8) instead of silently reading as current behavior. Text anywhere else, in other
    document kinds, in fenced or indented code, in HTML comments, or in nested and unnamed items is never a marker.
-5. **Slug**: the marker is outside the bold span and never changes the rule ID (slug from the bold span only, in the rule-ID decision of `PROP-capability-rule-ids`).
-6. **Rule record**: the index's rule record (the rule-reference decision of `PROP-capability-rule-ids`) gains `marker`: `planned`, `partial` or
+5. **Slug**: the marker is outside the bold span and never changes the rule ID (slug from the bold span only, `PADR-capability-rule-ids`).
+6. **Rule record**: the index's rule record (`PADR-rule-references`) gains `marker`: `planned`, `partial` or
    null, and `work`: the marker's ID as written or null. The parse memo stores both.
 7. **Reference**: a valid document ID in a `planned` marker, of any prefix, is a body reference of the capability,
    with offsets covering the ID only and a new reference field `marker` set to `planned` (null on every other

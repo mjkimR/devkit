@@ -1,7 +1,9 @@
 # Rejection procedure follow-up: decided direction and current mechanics
 
-Evidence for a separate follow-up proposal that changes how a proposal is rejected. Inventory read at the Planning
-head of `PROP-planned-rule-markers` (turn 2); capability IDs are those of this head.
+Evidence for `PROP-unmerged-proposal-rejection`, the follow-up proposal that changes how a proposal is rejected; the
+user chose to split this change out of `PROP-planned-rule-markers` (challenger round 2), which depends on it. Inventory
+read at the Planning head of `PROP-planned-rule-markers` (turn 2) and rechecked in turn 3 after the base merge;
+capability IDs are those of the turn 3 head.
 
 ## Decided direction
 
@@ -21,8 +23,10 @@ There is no reject command. Rejection is a manual status edit followed by the no
 
 - `CAP-DLV-proposal-planning` rule 9 ("Rejection changes the status only"): set `status: rejected`, reason in the
   commit message, close open questions with `choice: null`, merge the Planning branch; a later hygiene pass writes
-  the rejection ADR, preserves feedback and deletes the proposal. Also §3 scope line 44, Scope Excluded line 54, the
-  feedback paragraph after rule 13 (line 208) and the frontmatter table `status` row (line 263).
+  the rejection ADR, preserves feedback and deletes the proposal. Also §3 scope line 46, Scope Excluded line 56, the
+  feedback paragraph after rule 13 (line 210) and the frontmatter table `status` row (line 265).
+- `CAP-DLV-proposal-authoring`: the `SPEC_PROPOSAL_REJECTED_PENDING` row of its error table;
+  `CAP-DLV-proposal-acceptance`: `SPEC_PROPOSAL_ACCEPT_REFUSED` for a `rejected` proposal.
 - `CAP-DLV-delivery-workflows`: `collect-feedback` paragraph (lines 304-308, "Rejection starts no new agent",
   "like a rejection's cleanup") and the `plan-accept` request line 342.
 - `UC-plan-and-hand-off-a-proposal`: extension 5a (lines 102-106), the feedback line 168, Scenario 9 (lines 238-244).
