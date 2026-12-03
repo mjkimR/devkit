@@ -148,8 +148,11 @@ paths, not a rule area (host decision applying the user-approved split by test p
   - `just test-dist` accepts `devkit-dist` markers without validating them; the workspace collection behind
     `devkit docs evidence` validates every marker.
 - **Size**: `L` by the size definition (one feature spec, one task kind, no cross-package design choice), but the
-  volume roughly tripled with the package-based scope. Development fans the reading out to parallel subagents by
-  package or capability document; a proposal split by package remains the alternative (question `split`).
+  volume roughly tripled with the package-based scope. The proposal stays one proposal (host decision on question
+  `split`; the user may override).
+- **Development fan-out**: Development fans the reading out to parallel nested subagents, each owning whole packages
+  or whole test files; no two subagents write the same file. The `code-reviewer` sample check still covers every
+  touched capability document.
 - **Development effort**: `medium` holds: the change spans nine packages and the reviewer sample check of criterion
   (5) needs the independent `code-reviewer` pass.
 
