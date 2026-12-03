@@ -7,6 +7,7 @@ proposal: PROP-planned-rule-markers
 created_at: 2026-12-03
 targets:
   - file: docs/capabilities/documents/CAP-DOCS-document-model.md
+  - file: docs/capabilities/documents/CAP-DOCS-document-lookup.md
   - file: docs/capabilities/governance/CAP-GOV-spec-rules.md
   - file: docs/capabilities/delivery/CAP-DLV-proposal-planning.md
   - file: docs/capabilities/delivery/CAP-DLV-proposal-lifecycle.md
@@ -35,16 +36,16 @@ targets:
 This is the future contract for `PROP-planned-rule-markers`; the owner documents stay unchanged during this Planning
 (the convention it introduces does not apply yet). Decisions: `PADR-rule-markers` (grammar, references, notices) and
 `PADR-planned-direction-placement` (what goes into capability bodies, who writes and removes it). The rule grammar
-builds on PADR-capability-rule-ids and the rule records of PADR-rule-references (both of
-`PROP-capability-rule-ids`, a dependency). Capability IDs are those of this Planning head; when
+builds on the rule-ID and rule-reference decisions of `PROP-capability-rule-ids`, a dependency still in Planning. Capability IDs are those of this Planning head; when
 `PROP-proposal-lifecycle-capability-split` lands first, its successor documents receive the same statements.
 
 ## 1. Capabilities
 
 | Capability | Change | Statement owner |
 | --- | --- | --- |
-| `CAP-DOCS-document-model` | In the capability-rule section that `PROP-capability-rule-ids` adds: marker grammar, keywords, position, lookalikes, the rule record's `marker` and `work`, and that a marker never changes the slug. In the prose-reference rules: a valid ID in a `planned` marker is a body reference with `marker: planned`; JSON reference objects gain `marker` (null otherwise). | `PADR-rule-markers` 1-7 |
-| `CAP-GOV-spec-rules` | `RULE-document-reference` neither reports nor fixes a marker reference. A new "Planned rule hygiene" section: the `spec-planned-rules` `devkit.hygiene` extension, its three `NOTICE` codes (`SPEC_PLANNED_WITHOUT_WORK`, `SPEC_PLANNED_WORK_ENDED`, `SPEC_PARTIAL_MALFORMED`) with trigger, `[TARGET]` and the statuses that raise nothing. | `PADR-rule-markers` 7-8 |
+| `CAP-DOCS-document-model` | In the capability-rule section that `PROP-capability-rule-ids` adds: marker grammar, keywords, position, lookalikes, the rule record's `marker` and `work`, and that a marker never changes the slug. In the prose-reference rules: a valid ID in a `planned` marker is a body reference with `marker: planned`; 3.3 rule 4 (link labels) stays, and a bracket followed by `:` is never a marker. The 4.2 reference record lists `marker` (null otherwise). | `PADR-rule-markers` 1-7 |
+| `CAP-DOCS-document-lookup` | The `refs` JSON reference keys (4.3) gain `marker`. `resolve` JSON `rules` items stay as `PROP-capability-rule-ids` defines them; exposing `marker` and `work` there is left to `PROP-rule-status-lookup`. | `PADR-rule-markers` 7 |
+| `CAP-GOV-spec-rules` | `RULE-document-reference` never reports a marker reference; its fix still rewrites alias and handed-off targets in markers. A new "Planned rule hygiene" section: the `spec-planned-rules` `devkit.hygiene` extension, its three `NOTICE` codes (`SPEC_PLANNED_WITHOUT_WORK`, `SPEC_PLANNED_WORK_ENDED`, `SPEC_PARTIAL_MALFORMED`) with trigger, `[TARGET]` and the statuses that raise nothing. | `PADR-rule-markers` 7-8 |
 | `CAP-DLV-proposal-planning` | Planning writes planned rules on its branch (`PADR-planned-direction-placement` 1, 3); the `target-docs.md` recommendation and body list shrink to the kept content (2), and `targets` is required when planned rules are written; rule 9 per q1. | `PADR-planned-direction-placement` |
 | `CAP-DLV-proposal-lifecycle` | The scaffolded `target-docs.md` body (4.x scaffold description) matches §4 below. | `PADR-planned-direction-placement` 2 |
 | `CAP-DLV-delivery-roles` | `planning-worker` write row: "the proposal directory and the capability documents its `target-docs.md` `targets` list, planned rules of its own proposal only". §4.2 Scope: a proposal unit adds each capability `targets` file with source `planned-rules`. | `PADR-planned-direction-placement` 3 |
@@ -60,6 +61,7 @@ accepted proposal or an open spec, so none becomes a marker (`PADR-planned-direc
 | `CAP-COLL-shared-artifacts` §Public extensions, last sentence | "No concrete remote backend is shipped; the retained follow-up is `FB-remote-shared-adapter-follow-up`." | Keep "No concrete remote backend is shipped."; drop the follow-up clause (the feedback is `dismissed`). |
 | `CAP-COLL-work-scope-registry` §4.9 Explicit Host observation | "A cloud-backed registry repository for initial snapshot sharing is a future direction under ADR-host-owned-scope-observation, not a deployed backend or distributed watcher." | "No cloud-backed registry repository or distributed watcher shares snapshots." |
 | `CAP-HARN-agent-guidance` §Host scope observation | "Future cloud snapshot sharing is a direction only." | Delete. |
+| `CAP-HARN-agent-guidance` lines 201-202 | "`docs/` is the current-state Living Spec" | "`docs/` is the Living Spec: current behavior and accepted direction on planned rules". |
 | `CAP-DIST-in-repo-bundles` §7 Open Items | Two unaccepted ideas ("Not implemented.", "Not planned until a concrete need appears.") | Delete the section; renumber §8. |
 
 Other hits are current behavior that uses the words in another sense (`planned` spec and milestone statuses,
@@ -86,11 +88,13 @@ changes. No other use case or Screens draft changes.
 
 - `devkit_docs.features.documents`: marker parsing on rule item lines; rule record `marker`, `work`; reference field
   `marker`; memo format version raised with these fields.
-- `devkit_docs.features.governance` (`RULE-document-reference`): skip marker references.
+- `devkit_docs.features.governance` (`RULE-document-reference`): report no marker reference; keep the alias and
+  handed-off fix for them.
 - `devkit_spec.features.governance.usecases.hygiene`: `planned_rules(workspace_root)`; entry point
   `spec-planned-rules` in `packages/devkit-spec/pyproject.toml`; the three codes as `NOTICE` advisories in
   `devkit_spec.base.errors`.
-- `devkit_spec.features.worker.usecases.inputs.derive_scope`: proposal units add capability `targets`.
+- `devkit_spec.features.worker.usecases.inputs.derive_scope`: proposal units add each `targets` file whose
+  `unnamespaced(path)` (`devkit_docs.base.layout`, already imported) starts with `docs/capabilities/`; no new edge.
 - `devkit_spec.features.proposals.usecases.scaffold._target_docs`: the §1 placeholder becomes
   `<Capability changes rules cannot carry: removed rules, new, renamed or retired documents, scope, interface and code
   tables. Write added and replacing rules as planned rules in the owner documents and list those files in targets.>`;
@@ -114,18 +118,22 @@ Bundle text uses placeholders only (`agent-asset-writing` Self-Containment).
    ```markdown
    ## Planned and Partial Rules
 
-   - Mark a rule that is not built yet with `[planned: <work ID>]` directly after its bold name:
-     `3. **Name** [planned: PROP-<slug>]: WHEN ...`. The work ID names the proposal or spec that delivers it.
+   - Mark a rule that is not built yet with `[planned: <work ID>]` after its bold name and colon:
+     `3. **Name**: [planned: PROP-<slug>] WHEN ...`. The work ID names the proposal or spec that delivers it. Never
+     put a colon after the bracket: `[...]:` reads as a link label, not a marker.
+   - In a planned rule, cite only documents that exist; leave citations of documents still to be written to the
+     work's own records.
    - Write a changed rule as a planned rule under a new name whose first sentence is `Replaces **<current name>**.`;
      keep the current rule until the change lands.
    - Mark a rule that holds only in part as a lasting state with `[partial]` and state the limit in one sentence.
      Write remaining work as a separate planned rule.
-   - When the work lands, remove the marker, delete the rule it replaces and drop the `Replaces` sentence.
+   - When the work lands, remove the marker, delete the rule it replaces, drop the `Replaces` sentence and give the
+     replacement the replaced rule's name unless the change intends a new one, so the rule ID stays.
    - The marker is outside the bold name, so the rule ID does not change.
    ```
 
-4. Capability template, Business Rules comment (line 20): append "Mark a rule not built yet `**Name** [planned: <work
-   ID>]:` and one that holds in part `**Name** [partial]:`."
+4. Capability template, Business Rules comment (line 20): append "Mark a rule not built yet `**Name**: [planned:
+   <work ID>]` and one that holds in part `**Name**: [partial]`."
 5. Spec constitution §2 (`AGENTS.md.jinja`), first bullet's first sentence becomes "`docs/` is the Living Spec: the
    current capabilities, use cases, architecture and decisions, and the accepted direction on capability rules marked
    `[planned: <PROP or SPEC ID>]`." New bullet after it:
@@ -134,15 +142,18 @@ Bundle text uses placeholders only (`agent-asset-writing` Self-Containment).
    within its stated limit."
 6. `planning.md` step 3, new sub-bullet: "Write each rule the proposal adds or changes as a planned rule
    (`capability-writing`) in its owner capability document with `[planned: PROP-<slug>]`, and list that file in
-   `target-docs.md` `targets`; keep removals, new documents and non-rule changes in `target-docs.md`."
+   `target-docs.md` `targets`; keep removals, new documents and non-rule changes in `target-docs.md`. Cite only
+   documents that exist on the branch in a planned rule."
 7. `planning-worker.md.jinja` Write boundaries, Allowed: "the proposal directory, the planned rules of this proposal
-   in the capability documents its `target-docs.md` `targets` list, and a new draft proposal for a follow-up".
+   in the capability documents its `target-docs.md` `targets` list, and a new draft proposal for a follow-up"; the
+   opening sentence "The next worker reads only the proposal bundle, its envelopes and the caller's handoff" adds
+   "and the planned rules in the capability files its `targets` list".
 8. `payload.md` `planning-worker` row: write scope "the proposal directory and the capability files of its `targets`".
 9. `proposals-catalog.md` `target-docs.md` bullet: "what the Living Spec changes beyond the planned rules written in
    capability documents: removed rules, new or retired documents, non-rule sections, use cases, Screens,
    architecture, decisions, conventions and before/after comparisons; required when the proposal writes planned
    rules, whose files its `targets` list."
 10. `spec-sync` step 1, new sub-bullet: "Planned rules: list them with `devkit docs refs SPEC-<slug> --direction in`.
-    Remove the marker of each delivered rule, delete each rule a delivered replacement names and drop its `Replaces`
-    sentence. Re-point an undelivered rule to an open proposal or spec, or remove it and hand it off as deferred work."
+    Remove the marker of each delivered rule, delete each rule a delivered replacement names, drop its `Replaces`
+    sentence and give the replacement the replaced rule's name unless the change intends a new one. Re-point an undelivered rule to an open proposal or spec, or remove it and hand it off as deferred work."
 11. `sdd-proposal.md` rejection bullet and the proposal template's rejection line: per q1.

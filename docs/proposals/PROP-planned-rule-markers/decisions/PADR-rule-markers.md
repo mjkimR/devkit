@@ -15,7 +15,7 @@ The user decided that accepted direction is written in capability bodies with a 
 for example `[planned: PROP-…|SPEC-…]`, that a planned rule with no work reference or a terminal one yields a
 non-blocking hygiene notice, and that `partial` gets a short explicit marker (`PROP-planned-rule-markers` directions 5
 and 6; `PROP-reconcile-rule-evidence` direction 3 names a platform-limited rule as the `partial` case).
-PADR-capability-rule-ids (of `PROP-capability-rule-ids`) defines a rule as a column-0 numbered item that starts with
+The rule-ID decision of `PROP-capability-rule-ids` (still in Planning) defines a rule as a column-0 numbered item that starts with
 a bold span, derives its slug from the bold span only, and never yields rules from fenced or indented code or HTML
 comments. This decision fixes the marker grammar, what a marker may name, how the work reference is stored, which
 states raise a notice, under which codes and on which surface.
@@ -41,7 +41,7 @@ Marker position and form:
 
 | Option | Raw readability | Parsing risk | Cost |
 | --- | --- | --- | --- |
-| A. Bracket right after the bold span: `N. **Name** [planned: <ID>]: …` | Visible on the title | Only rule lines are scanned, at one position | Parser change in the document model |
+| A. Bracket right after the bold name and its colon: `N. **Name**: [planned: <ID>] …` | Visible on the title | Only rule lines are scanned, at one position | Parser change in the document model |
 | B. Trailing tag at the end of the rule text | Visible only at the end of a long rule | Rule extent must be computed first; lookalikes in rule prose | Same |
 | C. HTML comment `<!-- planned: <ID> -->` | Invisible in rendered views | Comments are masked today | Contradicts direction 5 |
 
@@ -64,12 +64,16 @@ a message; (b) a `devkit.hygiene` extension of devkit-spec returning advisories 
 
 Chosen: position A, storage A, `partial` (a), surface (b).
 
-1. **Grammar**: a marker is a square-bracket span on a rule's item line (PADR-capability-rule-ids population),
-   after the closing `**` of the leading bold span, separated from it by whitespace or by one `:` and whitespace,
-   with nothing else between: `N. **Name** [planned: <ID>]: <rule text>`, `N. **Name.** [planned: <ID>] <rule
-   text>` or `N. **Name**: [planned: <ID>] <rule text>`. The canonical written form puts the marker directly after
-   the bold span. Two keywords exist, lower case: `planned` and `partial`. At most one marker per rule; a second
-   bracket after it is rule text.
+1. **Grammar**: a marker is a square-bracket span on a rule's item line (the rule population of
+   `PROP-capability-rule-ids`), after the closing `**` of the leading bold span, separated from it by whitespace or
+   by one `:` and whitespace, with nothing else between, and not followed by `:`. The canonical written form is
+   `N. **Name**: [planned: <ID>] <rule text>`; `N. **Name.** [planned: <ID>] <rule text>` and
+   `N. **Name** [planned: <ID>] <rule text>` are also read. A bracket followed by `:` (`**Name** [planned: <ID>]:`)
+   is a link label that `CAP-DOCS-document-model` 3.3 rule 4 masks, so it is never a marker and rule 4 stays as
+   written; `capability-writing` shows only the canonical form. Two keywords exist, lower case: `planned` and
+   `partial`, each followed by `]`, `:` or whitespace, so a word such as `[partially` is not a keyword. At most one
+   marker per rule; a second bracket after it is rule text. Markers are read from the masked lines, like other body
+   references.
 2. **`planned`**: `[planned: <ID>]` with exactly one document ID. The rule states behavior that is not current; the ID
    names the work that will deliver it. The base branch carries only rules whose ID names an accepted proposal or a
    spec that is not completed; a proposal under review writes them on its own Planning branch
@@ -81,13 +85,15 @@ Chosen: position A, storage A, `partial` (a), surface (b).
    1-3 (no ID, several IDs, a wrong separator, an argument on `partial`) is still a marker of that keyword with no
    valid work, so it surfaces (rule 8) instead of silently reading as current behavior. Text anywhere else, in other
    document kinds, in fenced or indented code, in HTML comments, or in nested and unnamed items is never a marker.
-5. **Slug**: the marker is outside the bold span and never changes the rule ID (PADR-capability-rule-ids rule 2).
-6. **Rule record**: the index's rule record (PADR-rule-references rule 4) gains `marker`: `planned`, `partial` or
+5. **Slug**: the marker is outside the bold span and never changes the rule ID (slug from the bold span only, in the rule-ID decision of `PROP-capability-rule-ids`).
+6. **Rule record**: the index's rule record (the rule-reference decision of `PROP-capability-rule-ids`) gains `marker`: `planned`, `partial` or
    null, and `work`: the marker's ID as written or null. The parse memo stores both.
-7. **Reference**: a valid ID in a `planned` marker is a body reference of the capability, with offsets covering the
-   ID only and a new reference field `marker` set to `planned` (null on every other reference; additive JSON key).
-   Handoff's ID rewrite, `devkit rules fix` renames and `devkit docs refs` treat it like any other reference.
-   `RULE-document-reference` neither reports nor fixes a marker reference, so a missing work item never blocks.
+7. **Reference**: a valid document ID in a `planned` marker, of any prefix, is a body reference of the capability,
+   with offsets covering the ID only and a new reference field `marker` set to `planned` (null on every other
+   reference; an additive JSON key of `devkit docs refs` and of the document model's reference record). Handoff's
+   ID rewrite and `devkit docs refs` treat it like any other reference. `RULE-document-reference` never reports a
+   marker reference, so a missing work item never blocks; its fix still rewrites a marker reference written with an
+   alias or naming a handed-off `PROP-<slug>`, as for any reference.
 8. **Hygiene notices**: devkit-spec registers the `devkit.hygiene` extension `spec-planned-rules`, run by a
    whole-workspace `devkit rules check -p hygiene`. It loads the document index once and returns one `NOTICE`
    advisory per affected rule, naming `<CAP ID>#<slug>`, the path and line in `[TARGET]`:

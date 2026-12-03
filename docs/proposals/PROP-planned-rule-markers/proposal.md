@@ -101,8 +101,9 @@ Transition cost is not a constraint (user).
 Q4 is settled by `PADR-rule-markers`; where direction lives and who writes it by `PADR-planned-direction-placement`.
 The exact Living Spec and guidance changes are in `PROP-planned-rule-markers-target`.
 
-- **Q4, syntax**: `N. **Name** [planned: <ID>]: <rule text>` with the marker right after the bold span (an optional
-  `:` before it is accepted); `[partial]` takes no argument and means a lasting limit stated in the rule, so remaining
+- **Q4, syntax**: `N. **Name**: [planned: <ID>] <rule text>`, the marker right after the bold name and its colon
+  (also read without the colon); a bracket followed by `:` is a link label the document model masks, so it is never
+  a marker. `[partial]` takes no argument and means a lasting limit stated in the rule, so remaining
   work is a separate planned rule. One marker per rule; the marker never changes the rule slug.
 - **Q4, examples**: markers are read only at that position on rule item lines of capability documents, so fences,
   indented code, comments, prose, nested and unnamed items and other document kinds never match. A
@@ -110,7 +111,8 @@ The exact Living Spec and guidance changes are in `PROP-planned-rule-markers-tar
   surfaces instead of reading as current behavior.
 - **Q4, references**: a `planned` marker names exactly one `PROP-` or `SPEC-` ID; the ID is a parsed body reference
   flagged `marker: planned`, so handoff rewrites it to the spec ID and `devkit docs refs <ID> --direction in` lists
-  the planned rules. `RULE-document-reference` skips marker references, so nothing blocks.
+  the planned rules. `RULE-document-reference` never reports a marker reference, so nothing blocks; its fix still
+  rewrites alias and handed-off targets in markers. A planned rule cites only documents that exist on its branch.
 - **Q4, notices**: devkit-spec's `devkit.hygiene` extension `spec-planned-rules` (whole-workspace
   `devkit rules check -p hygiene` only) returns `NOTICE` advisories `SPEC_PLANNED_WITHOUT_WORK` (no valid PROP/SPEC
   ID), `SPEC_PLANNED_WORK_ENDED` (rejected proposal, completed spec, or nothing resolves; a missing `PROP-<slug>`
@@ -121,7 +123,8 @@ The exact Living Spec and guidance changes are in `PROP-planned-rule-markers-tar
   planned rules in the owner capability documents on `plan-<slug>`; removals, new or retired documents, non-rule
   sections, use cases, Screens, architecture and governance stay in `target-docs.md`, whose `targets` also list the
   capability files with planned rules and become the Planning write scope (`devkit spec worker inspect` derives it).
-  `spec-sync` removes delivered markers. A rejected proposal's planned rules: question q1.
+  `spec-sync` removes delivered markers and gives a delivered replacement the replaced rule's name, so rule IDs
+  survive behavior changes. A rejected proposal's planned rules: question q1.
 - **Guidance**: exact new wording for the docs constitution, `living-spec-writing`, `capability-writing`, the
   capability template, the spec constitution §2, `planning.md`, the `planning-worker` contract, the Planning payload,
   `proposals-catalog.md`, `spec-sync` and the `target-docs.md` scaffold is in the blueprint §4-§5.

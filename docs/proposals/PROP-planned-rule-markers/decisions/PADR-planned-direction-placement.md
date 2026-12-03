@@ -54,7 +54,10 @@ Chosen: A, written by Planning.
 1. **Planned rules in the body**: for each rule the proposal adds, Planning writes the rule in its owner capability
    document with `[planned: PROP-<slug>]`, at the place the rule will live. For each current rule whose behavior the
    proposal changes, Planning writes a planned replacement under a different bold name whose first sentence is
-   `Replaces **<current name>**.`; the current rule stays unchanged until Development delivers the replacement.
+   `Replaces **<current name>**.`; the current rule stays unchanged until Development delivers the replacement. A
+   planned rule cites only IDs that exist on the Planning branch (current documents, its proposal and its PADRs);
+   a citation of a document still to be created stays in `target-docs.md` until Development writes it, so no planned
+   rule fails `RULE-document-reference` on the Planning branch.
 2. **`target-docs.md` keeps the rest**: removal of a current rule; new, renamed, moved or retired documents;
    non-rule sections (scope, interfaces, code and output tables); use cases and their Screens drafts; architecture,
    decisions, conventions and governance; and the before/after comparison. `targets` keeps listing every Living Spec
@@ -63,14 +66,16 @@ Chosen: A, written by Planning.
 3. **Planning write scope**: a `planning-worker` writes the proposal directory and the capability documents listed
    in its `target-docs.md` `targets`, and there only planned rules of its own proposal. The role's write row and the
    Planning payload say so, and `devkit spec worker inspect` derives a proposal unit's scope as the unit directory
-   plus each `targets` file whose path the document layout places in the `capability` kind, with source
-   `planned-rules`.
+   plus each `targets` file whose `unnamespaced(path)` (`devkit_docs.base.layout`, already imported there) starts
+   with `docs/capabilities/`, with source `planned-rules`. The contract's statement that the next worker reads only
+   the proposal bundle also names those capability files.
 4. **Rejection**: settled by Planning question q1 of `PROP-planned-rule-markers`. Recommended: the party that sets
    `status: rejected` also restores, in the same commit, each capability document the Planning branch changed to its
    content at the branch's merge base with the base branch, so the merge lands no rejected direction.
 5. **Development**: `spec-sync` finds the spec's planned rules with `devkit docs refs SPEC-<slug> --direction in`
    (handoff has rewritten the proposal ID), removes the marker from each rule the spec delivers, deletes each current
-   rule a delivered replacement names and drops the `Replaces` sentence. A planned rule the spec does not deliver
+   rule a delivered replacement names, drops the `Replaces` sentence and renames the replacement to the replaced
+   rule's bold name unless the change intends a new name, so the rule ID and its citations survive the change. A planned rule the spec does not deliver
    keeps a marker only when it is re-pointed to another open proposal or spec; otherwise it is removed and handed off
    as deferred work. A delivered rule that holds only in part as a lasting state gets `[partial]`.
 6. **Agent guidance**: a planned rule is a constraint to design toward and stay compatible with; implement it only
