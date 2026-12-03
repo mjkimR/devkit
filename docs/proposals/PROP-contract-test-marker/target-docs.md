@@ -9,6 +9,7 @@ targets:
   - file: docs/steering/glossary.md
   - file: docs/development/reference/README.md
   - file: packages/devkit-docs/README.md
+  - file: guides/INSTALL_GUIDE.md
   - file: .devkit/architecture.toml
 ---
 
@@ -33,15 +34,18 @@ Business rules (bold names give the rule IDs):
    `pytestmark` or `pytest.param`; every form counts the same.
 2. **Plugin**: `devkit-docs` registers the plugin `devkit_docs.adapters.pytest_plugin` under pytest's `pytest11`
    entry-point group as `devkit-contract`; every pytest run of an environment that installs `devkit-docs` loads it.
-3. **Activation**: the plugin MUST act only WHILE the run's `required_plugins` names `devkit-docs`; otherwise it MUST
-   register and validate nothing. When active it registers the `contract` marker and MUST NOT load the document
-   index until a collected item carries the marker. (Pending q1: option A removes the `required_plugins`
-   condition.)
+3. **Activation**: the plugin MUST be active in every pytest run that loads it, consumer projects included, with no
+   configuration condition. It registers the `contract` marker and the `--contract-index` option, and MUST NOT load
+   the project or its document index until a collected item carries the marker: a suite without markers is
+   unaffected, even outside a devkit project or a Git work tree.
 4. **Validation at collection**: WHEN a collected item carries a `contract` marker whose argument is not a string,
    names a document without a rule fragment, carries a keyword argument or has no argument, the run MUST fail
    collection with `CONTRACT_MARKER_INVALID`; WHEN an argument does not resolve to a rule, with
    `DOCS_RULE_UNRESOLVED`. The error is a collection error of the item's module naming the code, the node ID and the
-   argument; the run exits non-zero and the module's tests do not run (serially, no test runs).
+   argument; the run exits non-zero and the module's tests do not run (serially, no test runs). The project is the
+   devkit project containing pytest's `rootpath`; in a project with no capability documents every argument is
+   unresolved. A failing project lookup (for example `DEVKIT_ROOT_NESTED`) is a collection error of the marked
+   module carrying that code.
 5. **Canonical IDs**: an argument written with a document alias resolves to the rule of the current document,
    through the same resolution as `devkit docs resolve`.
 6. **Collected index**: WHEN pytest runs with `--collect-only --contract-index PATH`, the plugin MUST write one JSON
@@ -55,11 +59,14 @@ Business rules (bold names give the rule IDs):
    --collect-only --contract-index <temporary file>` with its own interpreter from the workspace root under the
    project's pytest configuration, and MUST delete the temporary file before exiting. pytest exit `0` or `5` (no
    tests collected) yields the report.
-9. **Workspace configuration**: in this repository every `[tool.pytest.ini_options]` adds `--strict-markers`; all
-   but `devkit-dist` set `required_plugins = ["devkit-docs"]`; `devkit-dist` declares the `contract` marker in
-   `markers` so its package and dist-only runs accept markers without validating them; the full root run validates
-   them. Enforced by a configuration test in `packages/devkit-docs/tests/`. After upgrading, an environment needs a
-   sync (`uv sync` or `just init`) before `required_plugins` finds the plugin.
+9. **Opt-out**: a project whose tests use `contract` as a marker of its own MUST be able to turn the plugin off with
+   `-p no:devkit-contract` in its pytest `addopts` and then declares the marker in its own `markers`. Every
+   collection error of rule 4 names this opt-out as the fix for a project-owned `contract` marker.
+10. **Workspace configuration**: in this repository every `[tool.pytest.ini_options]` adds `--strict-markers` and none
+    sets `required_plugins`; only `devkit-dist` declares the `contract` marker in `markers`, so `just test-dist` (no
+    `devkit-docs`) accepts its markers unvalidated, while every workspace run, `devkit-dist` package runs included,
+    loads the plugin and validates them. A `contract` marker in any other configuration's run without the plugin
+    fails collection as an unregistered marker. Enforced by a configuration test in `packages/devkit-docs/tests/`.
 
 Interface section (4.x):
 
@@ -120,9 +127,9 @@ rejected synonyms: evidence tag, rule tag; code identifiers `pytest.mark.contrac
 
 | File | Change |
 | --- | --- |
-| `pyproject.toml` (root) | `--strict-markers` in `addopts`; `required_plugins = ["devkit-docs"]` |
-| `packages/devkit-advisory`, `-cli`, `-core`, `-docs`, `-mcp`, `-spec`, `-viewer`, `packages/devkit` `pyproject.toml` | same two lines |
-| `packages/devkit-dist/pyproject.toml` | `--strict-markers`; `markers = ["contract(*rule_ids): capability rules this test verifies"]`; no `required_plugins` |
+| `pyproject.toml` (root) | `--strict-markers` in `addopts` |
+| `packages/devkit-advisory`, `-cli`, `-core`, `-docs`, `-mcp`, `-spec`, `-viewer`, `packages/devkit` `pyproject.toml` | the same |
+| `packages/devkit-dist/pyproject.toml` | `--strict-markers`; `markers = ["contract(*rule_ids): capability rules this test verifies"]` |
 | `packages/devkit-docs/pyproject.toml` | also `[project.entry-points.pytest11] devkit-contract = "devkit_docs.adapters.pytest_plugin"` |
 
 devkit-adaptive, devkit-catalog, devkit-starter and `tools/devkit-dev` have no pytest section and inherit the root
@@ -131,9 +138,19 @@ file; they gain none.
 ## 7. References and READMEs
 
 - `docs/development/reference/README.md`: the `devkit_docs` row adds CAP-DOCS-contract-evidence.
-- `packages/devkit-docs/README.md`: the `evidence` feature and the pytest plugin in its module map.
+- `packages/devkit-docs/README.md`: the `evidence` feature and the pytest plugin in its module map, the plugin's
+  always-on loading in every environment that installs `devkit-docs`, and the opt-out `-p no:devkit-contract`.
 
-## 8. Design, domain and operations
+## 8. Consumer upgrade note (`guides/INSTALL_GUIDE.md`)
+
+One bullet beside the existing "Upgrading later" bullets: from the release carrying this change, every pytest run in
+an environment with `devkit-docs` validates `contract` markers, so a test carrying the project's own `contract`
+marker fails collection; add `-p no:devkit-contract` to the project's pytest `addopts` and keep the marker in its own
+`markers`. After upgrading, run `uv sync` before testing. The repository keeps no hand-written changelog; this
+bullet, the `devkit-docs` README and the summary of the ADR promoted from `PADR-contract-marker-plugin` carry the
+migration, and the release carrying it bumps the minor number (`ARCH-07-deployment` §1).
+
+## 9. Design, domain and operations
 
 Unaffected. The design and domain documents cover only the `delivery` and `distribution` areas, and none describes
 document lookup or test configuration. No operations document routes pytest runs or document lookup (the five

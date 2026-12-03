@@ -31,6 +31,7 @@ boundaries:
     - docs/architecture/ARCH-05-2-components.md
     - docs/steering/glossary.md
     - docs/development/reference/README.md
+    - guides/INSTALL_GUIDE.md
   excludes:
     - docs/decisions/
     - specs/
@@ -74,7 +75,7 @@ Decided direction inherited from the parent (user), numbered as in the parent:
 Scope:
 
 - Register a `contract` marker so every package suite validates it at collection (an unknown rule ID fails), including
-  runs from a package directory.
+  runs from a package directory, and so does every consumer project that installs `devkit-docs` (user).
 - The collected marker index is the sole evidence source, built by the same collection that validates the IDs.
 - Generate a coverage report from the markers.
 - Choose a plugin home without forbidden import edges: `devkit-dist` stays free of `devkit_agt` and the MCP SDK, and
@@ -92,13 +93,26 @@ Target documents: `target-docs.md`. Evidence: `MAT-contract-marker-planning-evid
 
 - **Q2 (plugin home)**, `PADR-contract-marker-plugin`: the plugin is `devkit_docs.adapters.pytest_plugin`, loaded
   through a `pytest11` entry point of `devkit-docs`, so the root run, `just test <module>` and package-directory
-  runs all load it without any `conftest.py` or `-p` option. It acts only when the run's `required_plugins` names
-  `devkit-docs`, which every workspace pytest configuration except `devkit-dist` sets; every one adds
-  `--strict-markers`; `devkit-dist` declares the marker in `markers`, so its package runs and `just test-dist` (no
-  `devkit-docs`) accept markers unvalidated and the full root run validates them. An invalid marker is a collection
-  error of its module carrying the code; the run fails, and under `pytest-xdist` other modules may still run. No
-  source import edge is added, and `devkit-dist` configuration names no `devkit_docs` module. Whether consumers get
-  validation too (no `required_plugins` condition) is Planning question q1.
+  runs all load it without any `conftest.py` or `-p` option. An invalid marker is a collection error of its module
+  carrying the code; the run fails, and under `pytest-xdist` other modules may still run. No source import edge is
+  added, and `devkit-dist` configuration names no `devkit_docs` module.
+- **Consumer activation (q1, user)**: the plugin is always on wherever `devkit-docs` is installed, consumer projects
+  included; `-p no:devkit-contract` is the only opt-out. This replaces the `required_plugins` gate of turn 1.
+- **No `required_plugins` (host)**: no configuration sets it. Activation no longer needs it, and `--strict-markers`
+  in every configuration already fails a `contract` marker in an environment without the plugin, because only
+  `devkit-dist` declares the marker in ini. `just test-dist` (no `devkit-docs`) therefore accepts `devkit-dist`
+  markers unvalidated, and every workspace run, `devkit-dist` package runs included, validates them. Dropping it
+  also removes turn 1's risk that a stale environment stops every `just test` run.
+- **Projects without devkit documents (host)**: the plugin loads no project or index until a collected item carries
+  the marker, so unmarked suites run unchanged even outside a devkit project or Git work tree. A marked test in a
+  project with no capability documents fails collection with `DOCS_RULE_UNRESOLVED` (the rule set is empty; no new
+  code); a failing project lookup is a collection error carrying its own code. Each plugin collection error names
+  the opt-out as the fix for a project-owned `contract` marker.
+- **Consumer migration (host)**: the repository keeps no hand-written changelog. The migration is stated in an
+  upgrade bullet of `guides/INSTALL_GUIDE.md`, in the `devkit-docs` README and in the summary of the ADR promoted
+  from `PADR-contract-marker-plugin`: a test carrying the project's own `contract` marker now fails collection;
+  opt out with `-p no:devkit-contract` and declare the marker in the project's `markers`; sync after upgrading. The
+  change is breaking for consumers, so the release carrying it bumps the minor number (`ARCH-07-deployment` §1).
 - **Q3' (evidence source)**, `PADR-collected-rule-evidence`: settled here for both proposals. The index comes only
   from `pytest --collect-only` with the plugin's `--contract-index PATH`, from one complete collection; there is no
   static scan. `devkit docs evidence` runs that collection from the workspace root with its own interpreter and the
@@ -123,8 +137,8 @@ Target documents: `target-docs.md`. Evidence: `MAT-contract-marker-planning-evid
   `adapters/cli.py` (`ARCH-05-2-components` 1.1).
 - **Not taken from challenger-01**: no `test-affected` selection for marked tests after a docs-only rule rename; the
   full CI run, which the user trusts as the gate, catches a stale marker.
-- **Size**: M holds: one plugin, one feature with one command, ten one-to-two-line configuration edits and one new
-  capability. `dev_effort` stays `medium`.
+- **Size**: M holds: one plugin, one feature with one command, ten one-to-two-line configuration edits, one new
+  capability and one upgrade bullet. `dev_effort` stays `medium`.
 
 Sequencing: Depends on `PROP-capability-rule-ids`. Precedes `PROP-rule-status-lookup` and the three backfill proposals.
 
