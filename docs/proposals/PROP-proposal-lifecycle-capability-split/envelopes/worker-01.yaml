@@ -1,0 +1,27 @@
+kind: worker
+stage: direction-handoff
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-03T07:05:59.632627Z'
+status: needs_input
+summary: 'Planning turn 1: status reviewing; Q6 settled in proposal Planning decisions and target-docs.md (3 successors by command group, alias on CAP-DLV-proposal-handoff, approach precondition deferred to CAP-DLV-delivery-workflows, full inbound repoint table from docs refs); boundaries widened to the 5 ADRs and 5 spec feedback files that rules fix must rewrite, excludes reduced to docs/materials/; design/domain impact is ID repoint only, operations unaffected; low effort, no scout or challenger; one question q1 on the split option'
+findings: []
+checks:
+  rules: PASS errors=0 warnings=0
+diff_scope:
+  base: ''
+  head: 6efc03fc01ed38689295df49f73a521922fb07d0
+questions:
+- id: q1
+  title: Split option for proposal-lifecycle
+  prompt: Which split should Development apply to CAP-DLV-proposal-lifecycle?
+  context: The draft listed four successors taken from the document's section headings (handoff; Host-authorized lifecycle CLI; review briefings and combined acceptance; approach precondition). That list leaves new, padr, check and the basic accept without an owner, splits accept-plan across two documents (it appears in both the Host-authorized and the combined-acceptance sections), and makes a five-line document of the approach precondition, a rule CAP-DLV-delivery-workflows already states with its test. PROP-capability-rule-ids derives rule slugs from the final documents, so the split is fixed once chosen. Either option keeps CAP-DLV-proposal-lifecycle as an alias on CAP-DLV-proposal-handoff and the same inbound repoints; target-docs.md is written for option a.
+  options:
+  - id: a
+    description: 'By command group, three documents: CAP-DLV-proposal-authoring (new, padr, check), CAP-DLV-proposal-acceptance (accept, accept-plan, report, decision boundaries) and CAP-DLV-proposal-handoff (handoff, composed handoff, prune; keeps the old ID as alias and section numbers 4.1-4.8). The duplicate approach precondition is deleted in favour of CAP-DLV-delivery-workflows. Each command and each rule has one owner.'
+    recommended: true
+  - id: b
+    description: 'As drafted, four documents by section: CAP-DLV-proposal-handoff (also takes new, padr, check, accept and prune), CAP-DLV-proposal-host-lifecycle (accept-plan and composed handoff under Host authority), CAP-DLV-proposal-review-briefings (report and combined acceptance) and CAP-DLV-proposal-approach-precondition. Matches the draft text, but the handoff document stays mixed, accept-plan text is split across two documents and the precondition is stated twice.'
+    recommended: false
+  allow_note: true
+activity_effort: low
