@@ -1,42 +1,26 @@
 ---
-id: PROP-contract-evidence-docs
+id: SPEC-contract-evidence-docs
 title: Contract evidence backfill for devkit-docs and devkit-viewer tests
 summary: Marks existing devkit-docs and devkit-viewer tests that verify a capability rule with contract markers, and reports rules without evidence as unverified.
-status: accepted                     # draft | reviewing | accepted | rejected
-created_at: 2026-12-03
-target_area: capabilities/documents/
-priority: high                        # critical | high | medium | low
-size: M                               # S | M | L | XL (XL: would need two or more specs or task kinds; decompose before Planning)
-planning_effort: low                  # low | medium | high (hint for Planning)
-dev_effort: medium                    # low | medium | high (hint for Development)
-milestone: MS-capability-contract-status
-depends_on: [SPEC-contract-test-marker]
-boundaries:
-  owns:
-    - packages/devkit-docs/tests/
-    - packages/devkit-viewer/tests/
-    - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/capability_rule_ids/tests/
-    - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/code_entrypoints/tests/
-    - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/decision_supersession/tests/
-    - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/document_reference/tests/
-    - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/document_summary/tests/
-    - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/id_convention/tests/
-    - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/spec_format/tests/
-    - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/steering_documents/tests/
-    - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/traceability_link/tests/
-    - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/ux_coverage/tests/
-    - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/ux_links/tests/
-  excludes:
-    - docs/decisions/
-    - specs/
-task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>
+status: planned
+created: 2026-12-03
+depends_on:
+  - SPEC-contract-test-marker
 decomposed_from: PROP-capability-contract-status
-workflow: sdd-proposal
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-contract-evidence-docs] Contract evidence backfill for devkit-docs and devkit-viewer tests
+# [SPEC-contract-evidence-docs] Contract evidence backfill for devkit-docs and devkit-viewer tests
 
-## 1. Background & Hypothesis
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-contract-evidence-docs on 2026-12-03.
+- **Preserved Materials**: `docs/materials/2026-12/20261203-contract-evidence-docs`
+
+### 1. Background & Hypothesis
 
 This proposal is decomposed from the draft ~~PROP-capability-contract-status~~ (size XL, last present at 18da2c8dd). That draft found that
 capability documents must describe current behavior only (`living-spec-writing`; spec constitution §2 calls `docs/`
@@ -53,11 +37,30 @@ from those tests and from a visible in-text marker, and accepted direction is wr
 agents read one contract for both current behavior and the direction to stay compatible with, and evidence gaps become
 measurable instead of anecdotal.
 
-## 2. Technical Spike Questions
+## 2. User Stories
+
+- **US-1**: As a developer/agent, I want to implement Contract evidence backfill for devkit-docs and devkit-viewer tests so that system capabilities are extended.
+
+## 3. Non-Goals
+
+1. **Scope Excluded**: <what this change will not do>
+
+## 4. Acceptance Criteria & Behavioral Contracts
+
+### [AC-01] <scenario>
+- **Given** <precondition>
+- **When** <action>
+- **Then** <expected result>
+
+## 5. Carried Proposal Notes
+
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+
+### 2. Technical Spike Questions
 
 - None inherited: the decided direction settles the check; Planning confirms its placement in the reconcile contract rule.
 
-## 3. Proposed Design & Impact
+### 3. Proposed Design & Impact
 
 Decided direction inherited from the parent (user), numbered as in the parent:
 
@@ -70,7 +73,7 @@ Scope:
   mainly DOCS, GOV, SRCH, TRACE and VIEW.
 - Report the rules of these areas left without evidence as unverified.
 
-Measured area (Planning, `materials/measurement.md`; baseline 0 covered in every area below):
+Measured area (Planning, `docs/materials/2026-12/20261203-contract-evidence-docs/measurement.md`; baseline 0 covered in every area below):
 
 - Primary rules: the 102 rules of `--area documents` (five CAP-DOCS capabilities) and the 28 of `--area viewer`
   (CAP-VIEW-repository-viewer). CAP-SRCH-document-search and CAP-DOCS-namespaces have no numbered rules.
@@ -101,7 +104,7 @@ Acceptance:
 - No owned test changes beyond adding `contract` markers (and the `pytest` import a marker needs); the owned tests
   pass as before.
 - The final report gives `devkit docs evidence --area documents`, `--area viewer`, `--area traceability` and
-  `--area governance` rule and covered counts before (all 0, `materials/measurement.md`) and after, and lists the
+  `--area governance` rule and covered counts before (all 0, `docs/materials/2026-12/20261203-contract-evidence-docs/measurement.md`) and after, and lists the
   primary rules left uncovered (`--uncovered -n 0`) as unverified, naming frontend-only and guidance-only rules as such.
 - Development review samples tagged pairs (at least one per tagged capability, and at least ten pairs overall) and
   finds no marker on a test that does not verify its rule; a found non-verifying pair is removed and the reviewer
@@ -112,7 +115,7 @@ area is needed; the development worker may tag the disjoint groups devkit-docs c
 devkit-viewer tests in parallel, since no test file is shared between them. `dev_effort: medium` stays: the work is
 reading-heavy, and the review sample is the quality control.
 
-Backfill rules (user, shared by `PROP-contract-evidence-docs`, `PROP-contract-evidence-spec` and
+Backfill rules (user, shared by `SPEC-contract-evidence-docs`, `PROP-contract-evidence-spec` and
 `PROP-contract-evidence-platform`):
 
 - Mark existing tests only. A rule without an existing verifying test is reported unverified; writing new tests is out
@@ -134,7 +137,7 @@ Non-Goals:
 
 Transition cost is not a constraint (user).
 
-## 4. Lifecycle & Retirement Criteria
+### 4. Lifecycle & Retirement Criteria
 
 - Decomposed from ~~PROP-capability-contract-status~~ into `MS-capability-contract-status`; the parent draft is deleted in
   the decomposition commit.
@@ -142,3 +145,4 @@ Transition cost is not a constraint (user).
   and handoff with `devkit spec proposal handoff contract-evidence-docs`; decisions become ADRs at handoff.
 - On rejection: `status: rejected` only, with the user's reason in the commit message; a later hygiene pass writes the
   rejection ADR and deletes the proposal.
+
