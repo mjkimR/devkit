@@ -67,7 +67,7 @@ collision. No behavior changes.
 ## 6. Placeholder repair
 
 Once fragments parse, an exact code span or bracket holding a sample capability ID with a fragment (for example in
-the `PROP-proposal-lifecycle-capability-split` text or a later proposal) cites a missing document. Development
+the `SPEC-proposal-lifecycle-capability-split` text or a later proposal) cites a missing document. Development
 rewrites every such span left in current documents of its base into the non-ID form `<CAP ID>#<slug>`; a span in an
 open spec bundle is a scope extension it reports.
 
