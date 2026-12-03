@@ -2,7 +2,7 @@
 id: PROP-proposal-lifecycle-capability-split-target
 title: Target Living Spec Structure for PROP-proposal-lifecycle-capability-split
 status: draft
-proposal: PROP-proposal-lifecycle-capability-split
+proposal: SPEC-proposal-lifecycle-capability-split
 created_at: 2026-12-03
 targets:
   - file: docs/capabilities/delivery/CAP-DLV-proposal-lifecycle.md

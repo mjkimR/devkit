@@ -1,41 +1,24 @@
 ---
-id: PROP-proposal-lifecycle-capability-split
+id: SPEC-proposal-lifecycle-capability-split
 title: Split CAP-DLV-proposal-lifecycle into single-capability documents
 summary: Splits CAP-DLV-proposal-lifecycle into one capability document per capability and repoints live references, so rule IDs later derive once from final single-capability documents.
-status: accepted                       # draft | reviewing | accepted | rejected
-created_at: 2026-12-03
-target_area: capabilities/delivery/
-priority: high                        # critical | high | medium | low
-size: S                               # S | M | L | XL (XL: would need two or more specs or task kinds; decompose before Planning)
-planning_effort: low                  # low | medium | high (hint for Planning)
-dev_effort: low                       # low | medium | high (hint for Development)
-milestone: MS-capability-contract-status
-boundaries:
-  owns:
-    - docs/capabilities/
-    - docs/designs/delivery/DESIGN-proposal-handoff/
-    - docs/domain/delivery/
-    - docs/usecases/delivery/UC-plan-and-hand-off-a-proposal.md
-    - docs/decisions/2026-10/20261022-document-id-aliases.md
-    - docs/decisions/2026-11/20261102-proposal-handoff.md
-    - docs/decisions/2026-11/20261104-namespace-milestone-roots.md
-    - docs/decisions/2026-11/20261110-partial-supersession-statements.md
-    - docs/decisions/2026-11/20261117-frontmatter-only-decision-status.md
-    - specs/2026-11/feedback/20261113-integration-prune-without-proposal.md
-    - specs/2026-11/20261116-formal-document-templates/feedback/handoff-skeleton-keeps-proposal-boundary.md
-    - specs/2026-11/20261117-handoff-sibling-alias-rewrite/feedback/refs-rewritten-notice-docstring.md
-    - specs/2026-11/20261116-formal-docs-feedback-handoff/feedback/proposal-lifecycle-capability-holds-mechanism-detail.md
-    - specs/2026-11/20261117-adr-body-metadata-removal/feedback/handoff-leaves-stale-sibling-proposal-aliases.md
-  excludes:
-    - docs/materials/
-task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>
+status: planned
+created: 2026-12-03
 decomposed_from: PROP-capability-contract-status
-workflow: sdd-proposal
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-proposal-lifecycle-capability-split] Split CAP-DLV-proposal-lifecycle into single-capability documents
+# [SPEC-proposal-lifecycle-capability-split] Split CAP-DLV-proposal-lifecycle into single-capability documents
 
-## 1. Background & Hypothesis
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-proposal-lifecycle-capability-split on 2026-12-03.
+- Target Docs Blueprint: `PROP-proposal-lifecycle-capability-split-target` (Living Spec targets for this plan and reconcile.md)
+
+### 1. Background & Hypothesis
 
 This proposal is decomposed from the draft ~~PROP-capability-contract-status~~ (size XL, last present at 18da2c8dd). That draft found that
 capability documents must describe current behavior only (`living-spec-writing`; spec constitution §2 calls `docs/`
@@ -55,12 +38,31 @@ from those tests and from a visible in-text marker, and accepted direction is wr
 agents read one contract for both current behavior and the direction to stay compatible with, and evidence gaps become
 measurable instead of anecdotal.
 
-## 2. Technical Spike Questions
+## 2. User Stories
+
+- **US-1**: As a developer/agent, I want to implement Split CAP-DLV-proposal-lifecycle into single-capability documents so that system capabilities are extended.
+
+## 3. Non-Goals
+
+1. **Scope Excluded**: <what this change will not do>
+
+## 4. Acceptance Criteria & Behavioral Contracts
+
+### [AC-01] <scenario>
+- **Given** <precondition>
+- **When** <action>
+- **Then** <expected result>
+
+## 5. Carried Proposal Notes
+
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+
+### 2. Technical Spike Questions
 
 - **Q6**: How does `CAP-DLV-proposal-lifecycle` split, and which inbound references need repointing (`devkit docs refs`)?
   Answered in Planning decisions below and `target-docs.md` §1; the split option is settled by the user (q1, option a).
 
-## 3. Proposed Design & Impact
+### 3. Proposed Design & Impact
 
 Decided direction inherited from the parent (user), numbered as in the parent:
 
@@ -113,7 +115,7 @@ Non-Goals:
 
 Transition cost is not a constraint (user).
 
-## 4. Lifecycle & Retirement Criteria
+### 4. Lifecycle & Retirement Criteria
 
 - Decomposed from ~~PROP-capability-contract-status~~ into `MS-capability-contract-status`; the parent draft is deleted in
   the decomposition commit.
@@ -121,3 +123,4 @@ Transition cost is not a constraint (user).
   and handoff with `devkit spec proposal handoff proposal-lifecycle-capability-split`; decisions become ADRs at handoff.
 - On rejection: `status: rejected` only, with the user's reason in the commit message; a later hygiene pass writes the
   rejection ADR and deletes the proposal.
+
