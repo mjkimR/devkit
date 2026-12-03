@@ -68,6 +68,7 @@ def test_coverage_uses_nested_negation_and_excludes_neighbors(root: Path) -> Non
     assert not (root / NATIVE).exists()  # planned, not yet deployed
 
 
+@pytest.mark.contract("CAP-DIST-workspace-ownership#git-policy")
 def test_tracked_ignored_and_removed_files_preserve_index(root: Path) -> None:
     path = root / NATIVE
     path.parent.mkdir(parents=True)

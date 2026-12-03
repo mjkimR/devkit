@@ -3,6 +3,7 @@
 import tomllib
 from pathlib import Path
 
+import pytest
 from devkit_dist.features.distribution.services.bundles import load_bundle
 
 
@@ -25,6 +26,7 @@ def test_bundle_loads_with_its_declared_default_preset() -> None:
     assert project["dependencies"] == []
 
 
+@pytest.mark.contract("CAP-DLV-release-handbook#human-review")
 def test_handbook_playbook_names_the_refresh_procedure() -> None:
     package = Path(__file__).resolve().parents[2]
     text = (package / "src/devkit_dev/bundle/playbooks/handbook.md").read_text()

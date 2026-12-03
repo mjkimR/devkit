@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+import pytest
 import yaml
 from devkit_dist.features.distribution.services.bundles import load_bundle
 from devkit_dist.features.distribution.services.installation.config import update_config
@@ -24,6 +25,7 @@ def _installed() -> list[InstalledBundle]:
     return [InstalledBundle("devkit-catalog", bundle.version, bundle)]
 
 
+@pytest.mark.contract("CAP-DLV-uiux-improvement#opt-in-distribution", "CAP-DLV-uiux-improvement#explicit-invocation")
 def test_explicit_selection_projects_local_roles_and_user_only_entry(tmp_path: Path) -> None:  # AC-07, AC-08
     update_config(tmp_path, agents=HOSTS)
     sync_project(tmp_path, _installed())
@@ -73,6 +75,7 @@ def test_explicit_selection_projects_local_roles_and_user_only_entry(tmp_path: P
     assert all(role not in guidance for role in ROLES)
 
 
+@pytest.mark.contract("CAP-DLV-uiux-improvement#artifact-preservation")
 def test_removal_preserves_user_artifacts_and_other_selected_assets(tmp_path: Path) -> None:  # AC-08
     other = load_bundle(PACKAGE / "src/devkit_catalog/command_design/bundle")
     installed = [*_installed(), InstalledBundle("devkit-catalog", other.version, other)]
@@ -108,6 +111,14 @@ def test_installed_text_is_self_contained_and_links_only_conditional_references(
         assert not (SKILL / f"roles/{role}.md").read_text().startswith("---")
 
 
+@pytest.mark.contract(
+    "CAP-DLV-uiux-improvement#narrower-request",
+    "CAP-DLV-uiux-improvement#optional-perspectives",
+    "CAP-DLV-uiux-improvement#role-packet",
+    "CAP-DLV-uiux-improvement#independent-context",
+    "CAP-DLV-uiux-improvement#role-authority",
+    "CAP-DLV-uiux-improvement#qualified-completion",
+)
 def test_entry_preserves_improvement_scope_and_consumer_authority() -> None:  # AC-01, AC-09
     skill = (SKILL / "SKILL.md").read_text()
     assert_rule(skill, "review-only", "findings", "no product edits")
@@ -140,6 +151,12 @@ def test_entry_preserves_improvement_scope_and_consumer_authority() -> None:  # 
         assert "retained files" in text
 
 
+@pytest.mark.contract(
+    "CAP-DLV-uiux-improvement#consumer-authority",
+    "CAP-DLV-uiux-improvement#task-route-choice",
+    "CAP-DLV-uiux-improvement#scope-growth",
+    "CAP-DLV-uiux-improvement#git-effects",
+)
 def test_task_route_approval_is_explicit_reused_and_bounded() -> None:  # SPEC-uiux-improve-run-model AC-01..08
     skill = (SKILL / "SKILL.md").read_text()
     assert_rule(
@@ -181,6 +198,7 @@ def test_task_route_approval_is_explicit_reused_and_bounded() -> None:  # SPEC-u
     assert_rule(guide, "required reviews", "outside route", "applicable project checks", "before/after verification")
 
 
+@pytest.mark.contract("CAP-DLV-uiux-improvement#goal-driven-improvement")
 def test_framing_is_proportionate_and_reads_ooux_documents_only_where_present() -> None:  # AC-01, AC-10
     skill = (SKILL / "SKILL.md").read_text()
     assert_rule(skill, "local change", "without an ORCA pass")
@@ -207,6 +225,12 @@ def test_framing_is_proportionate_and_reads_ooux_documents_only_where_present() 
         assert not re.search(r"spec-sync|living spec|sdd\b", text), path
 
 
+@pytest.mark.contract(
+    "CAP-DLV-uiux-improvement#user-selected-delegation",
+    "CAP-DLV-uiux-improvement#session-brief-and-routing",
+    "CAP-DLV-uiux-improvement#coordinator-acceptance",
+    "CAP-DLV-uiux-improvement#host-limits",
+)
 def test_impeccable_delegation_is_selected_briefed_routed_and_accepted() -> None:  # AC-02, AC-03, AC-04, AC-06, AC-09
     skill = (SKILL / "SKILL.md").read_text()
     assert_rule(skill, "impeccable only after the user selects it", "without that selection, work inline")
@@ -261,6 +285,7 @@ def test_impeccable_delegation_is_selected_briefed_routed_and_accepted() -> None
     assert_rule(orchestration, "ooux document", "made stale", "edit none", "documentation process", "separate request")
 
 
+@pytest.mark.contract("CAP-DLV-uiux-improvement#session-brief-and-routing")
 def test_interactive_relay_requires_native_capabilities_and_every_user_answer() -> None:  # AC-01..06
     skill = (SKILL / "SKILL.md").read_text()
     assert_rule(skill, "interactive work", "every user-confirmed answer", "same child", "user-operated session")
@@ -283,6 +308,7 @@ def test_interactive_relay_requires_native_capabilities_and_every_user_answer() 
     assert_rule(orchestration, "make no product edits until the session returns")
 
 
+@pytest.mark.contract("CAP-DLV-uiux-improvement#host-limits", "CAP-DLV-uiux-improvement#session-brief-and-routing")
 def test_relay_failure_reporting_preserves_authority_and_honest_coverage() -> None:  # AC-03, AC-07..08
     orchestration = (SKILL / "references/orchestration.md").read_text()
     assert_rule(orchestration, "observed current-project plugin enablement", "native availability", "blocker")
@@ -302,6 +328,9 @@ def test_relay_failure_reporting_preserves_authority_and_honest_coverage() -> No
     assert_rule(guide, "native plugin loading", "claude code and codex remain unverified", "per-run observations")
 
 
+@pytest.mark.contract(
+    "CAP-DLV-uiux-improvement#consumer-context-files", "CAP-DLV-uiux-improvement#user-requested-setup-and-cleanup"
+)
 def test_project_files_setup_and_cleanup_follow_the_users_request() -> None:  # AC-05
     orchestration = (SKILL / "references/orchestration.md").read_text()
     assert_rule(orchestration, "`product.md`, `design.md`", "consumer-owned", "report", "project files and git")
@@ -335,6 +364,7 @@ GUIDE_SECTIONS = (
 )
 
 
+@pytest.mark.contract("CAP-DLV-uiux-improvement#opt-in-distribution")
 def test_usage_guide_stays_a_human_document_outside_agent_assets(tmp_path: Path) -> None:  # AC-11
     guide = BUNDLE / "README.md"
     text = guide.read_text()
@@ -359,6 +389,7 @@ def test_usage_guide_stays_a_human_document_outside_agent_assets(tmp_path: Path)
         assert not list((tmp_path / projected).rglob("README.md"))
 
 
+@pytest.mark.contract("CAP-DLV-uiux-improvement#verification")
 def test_verification_targets_the_changed_branch_and_qualifies_mocks() -> None:  # hygiene AC-01
     for text in ((SKILL / "SKILL.md").read_text(), (SKILL / "references/design-guidance.md").read_text()):
         assert_rule(text, "local branch build", "before and after", "same representative task", "data")
@@ -370,6 +401,9 @@ def test_verification_targets_the_changed_branch_and_qualifies_mocks() -> None: 
     assert_rule(guide, "repeatable mocks", "not an end-to-end check")
 
 
+@pytest.mark.contract(
+    "CAP-DLV-uiux-improvement#goal-driven-improvement", "CAP-DLV-uiux-improvement#coordinator-acceptance"
+)
 def test_brief_focus_precedence_and_acceptance_preserve_the_approved_goal() -> None:  # hygiene AC-02..04
     skill = (SKILL / "SKILL.md").read_text()
     assert_rule(skill, "focus such as color first orders work", "only user-stated constraints or explicit deferrals")
@@ -383,6 +417,7 @@ def test_brief_focus_precedence_and_acceptance_preserve_the_approved_goal() -> N
     )
 
 
+@pytest.mark.contract("CAP-DLV-uiux-improvement#verification")
 def test_color_work_requires_computed_effective_color_contrast() -> None:  # hygiene AC-05
     for path in (
         SKILL / "references/design-guidance.md",
@@ -394,6 +429,7 @@ def test_color_work_requires_computed_effective_color_contrast() -> None:  # hyg
         assert_rule(text, "estimate", "measurement" if path.parent.name == "roles" else "measured contrast")
 
 
+@pytest.mark.contract("CAP-DLV-uiux-improvement#consumer-context-files")
 def test_local_context_and_plugin_diagnosis_stay_workflow_neutral() -> None:  # hygiene AC-06..07
     orchestration = (SKILL / "references/orchestration.md").read_text()
     assert_rule(orchestration, "`product.md` or `design.md`", "untracked or excluded", "session runs elsewhere")
@@ -419,6 +455,12 @@ def test_local_context_and_plugin_diagnosis_stay_workflow_neutral() -> None:  # 
     assert "worktree" in (SKILL / "SKILL.md").read_text()
 
 
+@pytest.mark.contract(
+    "CAP-DLV-uiux-improvement#detector-evidence",
+    "CAP-DLV-uiux-improvement#capability-brief",
+    "CAP-DLV-uiux-improvement#unavailable-autonomy-probe",
+    "CAP-DLV-uiux-improvement#supported-audit-persistence",
+)
 def test_impeccable_limits_require_evidence_and_authorized_continuation() -> None:  # AC-01..04
     entry = (SKILL / "SKILL.md").read_text()
     assert_rule(entry, "read `references/impeccable-limits.md`", "when preparing", "or handling")
@@ -457,6 +499,9 @@ def test_impeccable_limits_require_evidence_and_authorized_continuation() -> Non
     assert_rule(guide, "audit-storage write", "session report", "local mitigations", "not upstream runtime fixes")
 
 
+@pytest.mark.contract(
+    "CAP-DLV-uiux-improvement#source-retention-ownership", "CAP-DLV-uiux-improvement#user-requested-setup-and-cleanup"
+)
 def test_context_link_setup_and_check_keep_consumer_authority() -> None:
     entry = (SKILL / "SKILL.md").read_text()
     assert_rule(entry, "read `references/context-links.md`", "before requested", "when inspecting")

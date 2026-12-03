@@ -16,6 +16,7 @@ def _found(found: list) -> list[tuple[str, int]]:
     return sorted((v.file, v.line) for v in found)
 
 
+@pytest.mark.contract("CAP-CLI-agent-cli-toolkit#command-line-confined")
 def test_click_and_devkit_cli_stay_in_cli_modules(tmp_path: Path) -> None:  # AC-03
     both = "import click\nfrom devkit_cli import echo_json\n"
     files = {
@@ -34,6 +35,7 @@ def test_click_and_devkit_cli_stay_in_cli_modules(tmp_path: Path) -> None:  # AC
     assert {(v.severity, v.phase) for v in found} == {(Severity.ERROR, Phase.LINTER)}
 
 
+@pytest.mark.contract("CAP-CLI-agent-cli-toolkit#layer-direction")
 def test_layers_import_downward_only(tmp_path: Path) -> None:  # AC-04
     files = {
         f"{SCAN}/models.py": "from pkg.features.scan.services import scan\n",
@@ -59,6 +61,7 @@ def test_relative_imports_resolve_against_the_file_package(tmp_path: Path) -> No
     ]
 
 
+@pytest.mark.contract("CAP-CLI-agent-cli-toolkit#command-line-confined")
 def test_command_line_libraries_are_confined_in_every_file_of_the_package(tmp_path: Path) -> None:
     files = {
         "src/pkg/features/__init__.py": "import click\n",
@@ -77,6 +80,7 @@ def test_a_file_in_a_nested_src_directory_does_not_stop_the_run(tmp_path: Path) 
     assert _found(check(RULE, tmp_path, files)) == [(f"{SCAN}/services.py", 1)]
 
 
+@pytest.mark.contract("CAP-CLI-agent-cli-toolkit#command-line-confined")
 def test_transports_reach_any_lower_layer_but_lower_layers_never_reach_the_command_line(tmp_path: Path) -> None:
     files = {  # AC-05
         f"{SCAN}/cli.py": "from pkg.features.scan.usecases import Scan\nfrom pkg.features.scan import repositories\n",
@@ -88,6 +92,7 @@ def test_transports_reach_any_lower_layer_but_lower_layers_never_reach_the_comma
     assert found[0].message == "pkg.cli is the command line; only CLI modules import it"
 
 
+@pytest.mark.contract("CAP-CLI-agent-cli-toolkit#lazy-root-group")
 def test_the_root_group_loads_features_lazily(tmp_path: Path) -> None:  # AC-06
     source = (
         "import click\nfrom pkg.features.scan.cli import scan\nfrom pkg import errors\n\n\n"
@@ -98,6 +103,7 @@ def test_the_root_group_loads_features_lazily(tmp_path: Path) -> None:  # AC-06
     assert found[0].message.startswith("the root cli imports pkg.features.scan.cli at module level")
 
 
+@pytest.mark.contract("CAP-CLI-agent-cli-toolkit#layer-direction")
 def test_package_level_modules_stay_below_features(tmp_path: Path) -> None:  # AC-07
     files = {
         "src/pkg/base/contracts.py": "from pkg.features.scan.models import Item\n",

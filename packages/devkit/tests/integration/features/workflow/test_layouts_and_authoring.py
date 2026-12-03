@@ -105,6 +105,7 @@ def test_stage_id_grammar_is_validated() -> None:
 # --- CLI across two layouts ------------------------------------------------------------
 
 
+@pytest.mark.contract("CAP-DLV-workflow-orchestration#layout-is-a-template")
 def test_new_list_next_bind_across_layouts(two_layouts: Path) -> None:
     root = two_layouts
     spec = _run("new", "-w", str(root), "login", "--date", "2026-10-12")

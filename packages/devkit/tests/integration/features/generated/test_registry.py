@@ -137,6 +137,7 @@ def test_registry_at_a_commit_reads_only_that_commit(tmp_path: Path) -> None:
         load_registry_at(root, git(root, "rev-parse", "HEAD"))
 
 
+@pytest.mark.contract("CAP-GEN-tracked-artifacts#classify")
 def test_conflicts_are_classified_by_owner_seed_and_readers(tmp_path: Path) -> None:
     configure(
         tmp_path,

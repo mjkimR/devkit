@@ -35,6 +35,11 @@ def test_harness_metadata_registers_gate_check() -> None:
 
 
 @pytest.mark.parametrize("damage", ["overwrite", "missing-entry", "nonexecutable-entry", "hooks-path"])
+@pytest.mark.contract(
+    "CAP-DIST-sync-and-transactions#optional-harness",
+    "CAP-DIST-sync-and-transactions#advisory-contract",
+    "CAP-DIST-sync-and-transactions#cli-behavior",
+)
 def test_hook_diagnostics_reach_general_status_without_mutation(
     repo: Path, monkeypatch: pytest.MonkeyPatch, damage: str
 ) -> None:
@@ -69,6 +74,7 @@ def test_hook_diagnostics_reach_general_status_without_mutation(
     assert _snapshot(repo / ".git") == before
 
 
+@pytest.mark.contract("CAP-DIST-sync-and-transactions#optional-harness")
 def test_baseline_with_provider_disabled_then_enabled(repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     hooks.install(repo, sys.executable)
     (repo / ".git/hooks/pre-commit").write_text("#!/bin/sh\nexit 0\n")

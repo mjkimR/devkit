@@ -153,6 +153,7 @@ def test_syntax_errors_stay_click_usage_errors(item: InstalledBundle) -> None:
     assert result.exit_code == 2 and result.stdout == ""
 
 
+@pytest.mark.contract("CAP-HARN-command-mount#stdout-is-the-result")
 def test_every_json_command_prints_one_object(item: InstalledBundle, target: Path) -> None:
     update_config(target, presets={"team": ["all"]}, agents=[])
     assert _invoke("sync", "-w", str(target)).exit_code == 0
@@ -170,6 +171,7 @@ def test_every_json_command_prints_one_object(item: InstalledBundle, target: Pat
     assert json.loads(_invoke("override", "list", "-w", str(target)).stdout) == {"overrides": []}
 
 
+@pytest.mark.contract("CAP-DIST-sync-and-transactions#project-lock")
 def test_a_held_lock_defers_and_exits_2(item: InstalledBundle, target: Path) -> None:
     update_config(target, presets={"team": ["all"]}, agents=[])
     with project_lock(target):
@@ -220,6 +222,7 @@ def test_dry_run_validates_but_never_saves(item: InstalledBundle, target: Path) 
     assert _invoke("remove", "missing", "--dry-run", "-w", str(target)).exit_code == 2
 
 
+@pytest.mark.contract("CAP-DIST-sync-and-transactions#cli-selection")
 def test_selection_edits_preserve_inline_tables_and_comments(target: Path) -> None:
     (target / CONFIG_PATH).write_text(
         'schema = 1\n# selected bundles\npresets = { team = "all", other = "core" }  # inline\n'
@@ -261,6 +264,7 @@ def test_status_help_names_sync_check_as_the_readiness_gate() -> None:
     assert "MCP registration" not in text
 
 
+@pytest.mark.contract("CAP-DIST-workspace-ownership#git-policy")
 def test_sync_locked_restores_recorded_files_and_never_changes_committed_ones(
     item: InstalledBundle, target: Path
 ) -> None:
@@ -386,6 +390,7 @@ def test_a_receipt_stale_refusal_lists_at_most_twenty_planned_writes() -> None:
 
 
 @pytest.mark.parametrize("mode", ["save", "no-save", "dry-run", "clear-agents", "environment"])
+@pytest.mark.contract("CAP-DIST-sync-and-transactions#cli-selection")
 def test_public_sync_selection_matches_cli_policy(item: InstalledBundle, tmp_path: Path, mode: str) -> None:
     roots = [tmp_path / "library", tmp_path / "transport"]
     for root in roots:

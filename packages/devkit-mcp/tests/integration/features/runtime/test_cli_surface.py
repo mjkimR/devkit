@@ -87,6 +87,7 @@ def _inspection(**overrides) -> dict:
 
 
 @pytest.mark.parametrize("command", ["setup", "remove"])
+@pytest.mark.contract("CAP-HARN-command-mount#warnings-and-notices-are-results")
 def test_registration_warnings_fail_only_under_strict(
     command: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -101,6 +102,7 @@ def test_registration_warnings_fail_only_under_strict(
     assert invoke(cli, [command, "-w", str(tmp_path)], env={"DEVKIT_STRICT": "1"}).exit_code == 1
 
 
+@pytest.mark.contract("CAP-HARN-command-mount#stdout-is-the-result")
 def test_status_text_distinguishes_runtime_and_each_host(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     module = importlib.import_module("devkit_mcp.features.runtime.cli.registration")
     monkeypatch.setattr(module.registration.InspectMcpUseCase, "execute", lambda *_: _inspection())
@@ -113,6 +115,9 @@ def test_status_text_distinguishes_runtime_and_each_host(tmp_path: Path, monkeyp
     ]
 
 
+@pytest.mark.contract(
+    "CAP-HARN-command-mount#stdout-is-the-result", "CAP-HARN-command-mount#warnings-and-notices-are-results"
+)
 def test_status_reports_a_failed_inspection_as_an_error_with_exit_1(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

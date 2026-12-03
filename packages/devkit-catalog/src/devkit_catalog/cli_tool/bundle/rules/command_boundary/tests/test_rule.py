@@ -17,6 +17,7 @@ def _found(found: list) -> list[tuple[str, int]]:
     return [(v.file, v.line) for v in found]
 
 
+@pytest.mark.contract("CAP-CLI-agent-cli-toolkit#command-boundary")
 def test_a_command_without_a_boundary_is_reported(tmp_path: Path) -> None:  # AC-13
     source = (
         HEAD
@@ -39,6 +40,7 @@ def test_every_spelling_of_the_boundary_counts(tmp_path: Path, decorator: str) -
     assert check(RULE, tmp_path, {"src/pkg/cli/commands.py": source}) == []
 
 
+@pytest.mark.contract("CAP-CLI-agent-cli-toolkit#command-boundary")
 def test_a_boundary_above_the_click_decorator_is_reported(tmp_path: Path) -> None:
     source = HEAD + "\n\n@boundary\n@cli.command()\ndef misplaced():\n    pass\n"
     found = check(RULE, tmp_path, {"src/pkg/cli.py": source})
@@ -49,6 +51,7 @@ def test_a_boundary_above_the_click_decorator_is_reported(tmp_path: Path) -> Non
     )
 
 
+@pytest.mark.contract("CAP-CLI-agent-cli-toolkit#command-boundary")
 def test_groups_and_files_outside_cli_modules_are_not_checked(tmp_path: Path) -> None:
     command = "import click\n\n\n@click.command()\ndef bare():\n    pass\n"
     files = {

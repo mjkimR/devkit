@@ -63,11 +63,13 @@ def test_unknown_commands_resolve_to_nothing() -> None:
     assert cli.get_command(click.Context(cli), "no-such-command") is None
 
 
+@pytest.mark.contract("CAP-CLI-agent-cli-toolkit#lazy-commands")
 def test_version_imports_no_area() -> None:
     assert _loaded_areas("--version") == set()
 
 
 @pytest.mark.parametrize("name", sorted(COMMANDS))
+@pytest.mark.contract("CAP-CLI-agent-cli-toolkit#lazy-commands")
 def test_a_command_imports_only_its_area_and_lower_layers(name: str) -> None:
     area = _area(name)
     loaded = _loaded_areas(name, "--help")

@@ -103,6 +103,7 @@ def test_unclosed_block_is_an_error(text: str) -> None:
         ("? [a]\n: 1\n", "invalid YAML frontmatter"),
     ],
 )
+@pytest.mark.contract("CAP-DOCS-document-model#frontmatter-grammar")
 def test_invalid_headers(header: str, message: str) -> None:
     with pytest.raises(FrontmatterError, match=message.replace("[", r"\[")):
         parse(f"---\n{header}---\n")
@@ -170,6 +171,7 @@ def test_libyaml_rejects_invalid_header(header: str) -> None:
         frontmatter.load_header(header)
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#frontmatter-grammar")
 def test_parser_mark_uses_document_line_and_column() -> None:
     with pytest.raises(FrontmatterError, match=r"document line 4, column"):
         parse("---\na: 1\nb: [unclosed\n---\n")
@@ -185,6 +187,7 @@ def test_recursive_aliases_keep_identity() -> None:
     assert data["k"][0] is data["k"]
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#frontmatter-grammar")
 def test_missing_libyaml_is_a_distinct_dependency_error(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delattr(yaml, "CSafeLoader", raising=False)
     assert locate("---\ntitle: plain\n---\n") is not None

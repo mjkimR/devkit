@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
 from devkit_agt.features.rules import RuleContext, WorkspaceCache
 from devkit_agt.features.rules.services.builtins.markdown_link import MarkdownLinkRule
 from devkit_agt.features.rules.services.testing import check, write_files
@@ -13,6 +14,7 @@ def _messages(root: Path) -> list[tuple[int, str]]:
     return [(v.line, v.message) for v in MarkdownLinkRule().check(RuleContext(workspace_root=root))]
 
 
+@pytest.mark.contract("CAP-GOV-rules-engine#deterministic-checks")
 def test_a_broken_link_is_reported_and_fixed(tmp_path: Path) -> None:
     write_files(
         tmp_path,

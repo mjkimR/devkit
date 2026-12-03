@@ -137,6 +137,7 @@ def test_override_retained_names_the_add_command(installed: list[InstalledBundle
     assert notice["advisory"]["fix"] == "uv run devkit add team:guidance"
 
 
+@pytest.mark.contract("CAP-ADV-agent-advisory-protocol#direct-do-not-describe")
 def test_edited_managed_file_names_its_asset(installed: list[InstalledBundle], root: Path) -> None:
     _synced(root, installed)
     edited = ".devkit/managed/team/guide.md"
@@ -152,6 +153,7 @@ def test_edited_managed_file_names_its_asset(installed: list[InstalledBundle], r
     assert problem["advisory"]["fix"] == error["advisory"]["fix"]
 
 
+@pytest.mark.contract("CAP-ADV-agent-advisory-protocol#direct-do-not-describe")
 def test_playbook_get_malformed_selector_fix_is_runnable(installed: list[InstalledBundle], root: Path) -> None:
     _synced(root, installed)
     error = _error(_invoke("playbook", "get", "Team", "-w", str(root)))

@@ -37,6 +37,9 @@ def test_mode_derivation_order(advisory: Advisory, mode: ActionMode) -> None:
     assert advisory.mode is mode
 
 
+@pytest.mark.contract(
+    "CAP-ADV-agent-advisory-protocol#direct-do-not-describe", "CAP-ADV-agent-advisory-protocol#deterministic-wording"
+)
 def test_every_mode_has_a_directive() -> None:
     assert set(ACTION_TEXT) == set(ActionMode)
     for mode, text in ACTION_TEXT.items():
@@ -44,6 +47,7 @@ def test_every_mode_has_a_directive() -> None:
         assert "likely" not in text
 
 
+@pytest.mark.contract("CAP-ADV-agent-advisory-protocol#scoped-prohibition")
 def test_lines_follow_sentinel_format() -> None:
     advisory = Advisory(
         code="CONFIG_INVALID",
@@ -157,6 +161,7 @@ def test_serialization_and_problem_details() -> None:
     assert "status" not in bare and "advisory" not in bare
 
 
+@pytest.mark.contract("CAP-CLI-agent-cli-toolkit#argument-errors")
 def test_argument_error_is_the_input_error_of_command_lines() -> None:
     error = ArgumentError("--limit must be positive", target_files="--limit", fix="Pass --limit 1 or more")
     assert (error.code, error.mode, error.exit_code) == ("ARGUMENT_INVALID", ActionMode.INPUT_ERROR, ExitCode.ERROR)
@@ -356,11 +361,13 @@ def test_blank_values_render_no_line_and_leading_blank_lines_are_skipped() -> No
     assert AdvisoryError("\n\nfirst\n\nsecond").lines()[:2] == ["[ERROR]  (GENERAL_ERROR) first", "         second"]
 
 
+@pytest.mark.contract("CAP-ADV-agent-advisory-protocol#stable-codes")
 def test_the_headline_is_always_rendered_with_the_code() -> None:
     assert AdvisoryError("", code="X").lines()[0] == "[ERROR]  (X)"
     assert AdvisoryError("", code="X", level=Level.NOTICE, brief=True).lines() == ["[NOTICE] (X)"]
 
 
+@pytest.mark.contract("CAP-ADV-agent-advisory-protocol#stable-codes")
 def test_an_empty_code_is_the_default_code_everywhere() -> None:
     class Blank(AdvisoryError):
         code = ""

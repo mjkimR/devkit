@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
 from devkit_agt.features.rules import ChangeSpan, Phase, RuleContext, Severity, Violation
 from devkit_agt.features.rules.models.phases import remaining_by_rule
 from devkit_agt.features.rules.services.builtins import BaseRule
@@ -9,6 +10,9 @@ from devkit_agt.features.rules.services.changes import excerpts, file_change
 from devkit_agt.features.rules.services.evaluator import evaluate_rules
 
 
+@pytest.mark.contract(
+    "CAP-GOV-rule-authoring#exact-construct-evidence", "CAP-GOV-evaluation-lifecycle#deletion-and-mode-evidence"
+)
 def test_exact_spans_and_deletion_anchors() -> None:
     change = file_change(
         "a.py", b"def f():\n    old()\n", b"def f():\n    new()\n", mode="working", base="tree", status="modified"
@@ -21,6 +25,7 @@ def test_exact_spans_and_deletion_anchors() -> None:
     assert deleted.hunks[0].after.start == deleted.hunks[0].after.end == 1
 
 
+@pytest.mark.contract("CAP-GOV-rule-authoring#consideration-metadata", "CAP-GOV-rules-engine#no-repair-obligation")
 def test_notice_metadata_is_nonrepairable_and_info_distinct() -> None:
     class Notice(BaseRule):
         def check(self, ctx: RuleContext) -> list[Violation]:
@@ -33,6 +38,7 @@ def test_notice_metadata_is_nonrepairable_and_info_distinct() -> None:
     assert remaining_by_rule([Violation("RULE-fixture", "a.py", 1, "consider", severity=Severity.NOTICE)]) == {}
 
 
+@pytest.mark.contract("CAP-GOV-evaluation-lifecycle#independent-selection")
 def test_change_rules_are_omitted_in_hygiene_and_reject_bad_policy() -> None:
     class Notice(BaseRule):
         def check(self, ctx: RuleContext) -> list[Violation]:
@@ -45,6 +51,7 @@ def test_change_rules_are_omitted_in_hygiene_and_reject_bad_policy() -> None:
     assert any(e.code == "RULES_POLICY_INVALID" for e in bad.errors)
 
 
+@pytest.mark.contract("CAP-GOV-rules-engine#bounded-excerpts")
 def test_excerpt_limits_are_utf8_byte_bounded() -> None:
     change = file_change("a.py", b"", ("가" * 500 + "\n").encode() * 30, mode="working", base="tree", status="added")
     hunks, omitted = excerpts(change)

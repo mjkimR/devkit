@@ -171,6 +171,7 @@ def test_a_complete_handbook_reports_no_finding(script, handbook):
     assert lines(result) == ["[HANDBOOK_STATUS: tag=v0.2.0 stale=0 translations=0 gaps=0 parity=0 terms=0]"]
 
 
+@pytest.mark.contract("CAP-DLV-release-handbook#english-staleness")
 def test_a_changed_source_marks_its_english_page_stale(script, handbook):
     write(handbook, {"docs/usecases/delivery/UC-ship-a-change.md": doc("UC-ship-a-change", "Ship", "Changed.")})
     commit(handbook)
@@ -180,6 +181,7 @@ def test_a_changed_source_marks_its_english_page_stale(script, handbook):
     assert "stale=1" in lines(result)[-1]
 
 
+@pytest.mark.contract("CAP-DLV-release-handbook#stamping")
 def test_stamping_a_stale_page_records_the_current_sources(script, handbook):
     write(handbook, {"docs/usecases/delivery/UC-ship-a-change.md": doc("UC-ship-a-change", "Ship", "Changed.")})
     commit(handbook)
@@ -187,6 +189,7 @@ def test_stamping_a_stale_page_records_the_current_sources(script, handbook):
     assert run(script, handbook, "status").exit_code == 0
 
 
+@pytest.mark.contract("CAP-DLV-release-handbook#translation-staleness")
 def test_a_header_only_english_change_keeps_translations_fresh(script, handbook):
     write(handbook, {"VERSION": "0.3.0\n"})
     commit(handbook)
@@ -196,6 +199,7 @@ def test_a_header_only_english_change_keeps_translations_fresh(script, handbook)
     assert result.exit_code == 0, result.stdout
 
 
+@pytest.mark.contract("CAP-DLV-release-handbook#translation-staleness")
 def test_a_narrative_english_change_marks_the_translation_stale(script, handbook):
     page = handbook / "handbook/en/README.md"
     page.write_text(page.read_text().replace("distributes agent assets", "distributes and projects agent assets"))
@@ -204,6 +208,7 @@ def test_a_narrative_english_change_marks_the_translation_stale(script, handbook
     assert "[HANDBOOK_TRANSLATION_STALE: page=ko/README.md source=en/README.md]" in lines(result)
 
 
+@pytest.mark.contract("CAP-DLV-release-handbook#coverage")
 def test_an_uncited_use_case_or_capability_is_a_gap(script, handbook):
     write(
         handbook,
@@ -218,6 +223,7 @@ def test_an_uncited_use_case_or_capability_is_a_gap(script, handbook):
     assert not any("CAP-GATE-old" in line for line in lines(result))
 
 
+@pytest.mark.contract("CAP-DLV-release-handbook#layout")
 def test_missing_and_extra_translations_are_parity_mismatches(script, handbook):
     write(handbook, {"handbook/en/concepts.md": "# Concepts\n\nText.\n", "handbook/ko/extra.md": "# 추가\n"})
     result = run(script, handbook, "status")
@@ -267,6 +273,7 @@ def test_a_commit_without_a_glossary_cannot_run(script, repo):
 # --- verify (AC-05) --------------------------------------------------------------------------------------------------
 
 
+@pytest.mark.contract("CAP-DLV-release-handbook#verification")
 def test_a_complete_handbook_verifies(script, handbook):
     head = git(handbook, "rev-parse", "HEAD").strip()
     result = run(script, handbook, "verify")
@@ -286,6 +293,7 @@ def test_a_complete_handbook_verifies(script, handbook):
         ("[Next](missing.md)", "HANDBOOK_LINK_BROKEN"),
     ],
 )
+@pytest.mark.contract("CAP-DLV-release-handbook#verification")
 def test_verification_rejects_an_inaccurate_page(script, handbook, narrative, code):
     write(handbook, {"handbook/en/concepts.md": f"# Concepts\n\n{narrative}\n", "handbook/ko/concepts.md": "# 개념\n"})
     run(script, handbook, "stamp", "ko/concepts.md")
@@ -315,6 +323,7 @@ def test_a_preview_accepts_links_pinned_to_the_upcoming_tag(script, handbook):
     assert result.exit_code == 0, result.stdout
 
 
+@pytest.mark.contract("CAP-DLV-release-handbook#closed-blocks")
 def test_an_unclosed_block_stops_generation_before_any_write(script, handbook):
     page = handbook / "handbook/en/README.md"
     text = page.read_text().replace(
@@ -340,6 +349,12 @@ def test_verification_without_a_manifest_cannot_run(script, repo):
 # --- generate (AC-06, AC-07) -----------------------------------------------------------------------------------------
 
 
+@pytest.mark.contract(
+    "CAP-DLV-release-handbook#generated-pages",
+    "CAP-DLV-release-handbook#source-links",
+    "CAP-DLV-release-handbook#provenance",
+    "CAP-DLV-release-handbook#release-run",
+)
 def test_generation_writes_manifest_provenance_and_generated_pages(script, handbook):
     head = git(handbook, "rev-parse", "HEAD").strip()
     manifest = json.loads((handbook / "handbook/manifest.json").read_text())
@@ -361,6 +376,7 @@ def test_generation_writes_manifest_provenance_and_generated_pages(script, handb
     assert "first handbook snapshot" in (handbook / "handbook/en/changes.md").read_text()
 
 
+@pytest.mark.contract("CAP-DLV-release-handbook#release-run")
 def test_generation_keeps_narrative_and_is_repeatable(script, handbook):
     before = {path: path.read_text() for path in (handbook / "handbook").rglob("*") if path.is_file()}
     assert run(script, handbook, "generate", "--date", DATE).exit_code == 0
@@ -384,6 +400,7 @@ def test_changes_list_new_decisions_since_the_previous_snapshot(script, handbook
     assert json.loads((handbook / "handbook/manifest.json").read_text())["previous"]["tag"] == "v0.2.0"
 
 
+@pytest.mark.contract("CAP-DLV-release-handbook#committed-source")
 def test_generation_refuses_uncommitted_docs_and_writes_nothing(script, repo):
     write(repo, {"handbook/en/README.md": EN_README})
     (repo / "docs/glossary.md").write_text(GLOSSARY + "\nDraft.\n")
@@ -394,6 +411,7 @@ def test_generation_refuses_uncommitted_docs_and_writes_nothing(script, repo):
     assert not (repo / "handbook/manifest.json").exists()
 
 
+@pytest.mark.contract("CAP-DLV-release-handbook#preview")
 def test_a_preview_writes_only_the_preview_directory(script, handbook):
     tracked = {path: path.read_text() for path in (handbook / "handbook").rglob("*") if path.is_file()}
     result = run(script, handbook, "generate", "--preview", "--date", DATE)
@@ -405,6 +423,7 @@ def test_a_preview_writes_only_the_preview_directory(script, handbook):
     assert json.loads((handbook / "dist/handbook-preview/manifest.json").read_text())["tag"] is None
 
 
+@pytest.mark.contract("CAP-DLV-release-handbook#preview")
 def test_a_preview_without_a_tracked_handbook_creates_none(script, repo):
     assert run(script, repo, "generate", "--preview", "--date", DATE).exit_code == 0
     assert not (repo / "handbook").exists()
@@ -434,6 +453,7 @@ def test_a_refreshing_release_with_a_matching_docs_tree_passes(script, handbook)
     assert lines(result)[-1].startswith("[HANDBOOK_VERIFIED: tag=v0.2.0 ")
 
 
+@pytest.mark.contract("CAP-DLV-release-handbook#refreshing-release")
 def test_a_refreshing_release_with_changed_docs_fails(script, handbook):
     _commit_handbook(handbook)
     write(handbook, {"docs/glossary.md": GLOSSARY + "\nLater.\n"})
@@ -443,6 +463,7 @@ def test_a_refreshing_release_with_changed_docs_fails(script, handbook):
     assert any("code=HANDBOOK_DOCS_MISMATCH" in line for line in lines(result))
 
 
+@pytest.mark.contract("CAP-DLV-release-handbook#refreshing-release")
 def test_a_refreshing_release_with_a_failing_check_fails(script, handbook):
     write(handbook, {"handbook/ko/extra.md": "# 추가\n"})
     _commit_handbook(handbook)
@@ -452,6 +473,7 @@ def test_a_refreshing_release_with_a_failing_check_fails(script, handbook):
 
 
 @pytest.mark.parametrize("with_handbook", [True, False])
+@pytest.mark.contract("CAP-DLV-release-handbook#other-releases")
 def test_a_release_that_did_not_refresh_skips_and_writes_nothing(script, repo, with_handbook):
     if with_handbook:
         make_handbook(script, repo)
@@ -466,6 +488,7 @@ def test_a_release_that_did_not_refresh_skips_and_writes_nothing(script, repo, w
     assert _files(repo) == before
 
 
+@pytest.mark.contract("CAP-DLV-release-handbook#refreshing-release")
 def test_the_release_build_checks_the_handbook_before_building_wheels():
     release = (ROOT / "scripts/release.sh").read_text()
     assert 'scripts/releases/cli.py build "$@"' in release
@@ -478,6 +501,7 @@ def test_the_release_build_checks_the_handbook_before_building_wheels():
 # --- repository rules (AC-09) ----------------------------------------------------------------------------------------
 
 
+@pytest.mark.contract("CAP-DLV-release-handbook#rules")
 def test_stale_handbook_citations_are_excluded_from_the_cli_contract_rule(tmp_path):
     from devkit_agt.features.rules.services.builtins.cli_contract import CliContractRule
     from devkit_agt.features.rules.services.builtins.markdown_link.rule import MarkdownLinkRule

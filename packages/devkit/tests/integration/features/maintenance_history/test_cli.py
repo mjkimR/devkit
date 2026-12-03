@@ -12,6 +12,7 @@ from devkit_agt.features.maintenance_history.models.errors import Deferred, GhUn
 from devkit_agt.features.maintenance_history.repositories.github import run_gh
 
 
+@pytest.mark.contract("CAP-DLV-maintenance-history#authority", "CAP-DLV-maintenance-history#agent-output")
 def test_cli_discovery_json_and_advisory_channels(tmp_path: Path) -> None:
     runner = CliRunner()
     (tmp_path / ".devkit").mkdir()

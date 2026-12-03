@@ -10,6 +10,7 @@ from devkit_agt.features.workflow.services.envelope.model import parse_envelope_
 
 @pytest.mark.parametrize("prefix", ["SPEC", "PROP"])
 @pytest.mark.parametrize("seq", [1, 100])
+@pytest.mark.contract("CAP-DLV-workflow-envelopes#tracked-identity")
 def test_message_uses_only_anchor_and_record_identity(prefix: str, seq: int) -> None:
     name = f"final-report-{seq:02d}.yaml"
     envelope = parse_envelope_text(

@@ -29,6 +29,7 @@ execute = importlib.import_module("devkit_agt.features.compact.usecases.execute"
 PY = sys.executable
 
 
+@pytest.mark.contract("CAP-CMP-bounded-execution#the-log-is-complete-the-view-is-bounded")
 def test_the_log_holds_the_complete_combined_output(tmp_path: Path) -> None:
     code = "import sys; print('out'); print('err', file=sys.stderr); print('3 passed in 0.1s')"
     run = run_command([PY, "-c", code], log_dir=tmp_path / "logs")

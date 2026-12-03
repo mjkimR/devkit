@@ -77,6 +77,7 @@ def reported(output_format: str) -> None:
     raise Reported(error)
 
 
+@pytest.mark.contract("CAP-CLI-agent-cli-toolkit#errors")
 def test_a_failure_is_one_advisory_block_and_its_exit_code() -> None:  # AC-01
     outcome = invoke(failing)
     assert (outcome.exit_code, outcome.stdout) == (1, "")
@@ -84,6 +85,7 @@ def test_a_failure_is_one_advisory_block_and_its_exit_code() -> None:  # AC-01
     assert outcome.codes() == ["UNSELECTED", "THING_MISSING"]
 
 
+@pytest.mark.contract("CAP-CLI-agent-cli-toolkit#errors")
 def test_a_failure_without_notices_prints_exactly_its_block() -> None:  # AC-01, AC-08
     outcome = invoke(missing)
     assert (outcome.exit_code, outcome.stdout) == (1, "")
@@ -94,6 +96,7 @@ def test_a_failure_without_notices_prints_exactly_its_block() -> None:  # AC-01,
     assert as_json.json() == {"error": ThingMissingError("thing.toml is missing").to_dict()}
 
 
+@pytest.mark.contract("CAP-CLI-agent-cli-toolkit#errors")
 def test_json_mode_carries_the_error_and_the_notices_in_one_document() -> None:  # AC-02
     outcome = invoke(failing, ["--format", "json"])
     document = outcome.json()
@@ -102,6 +105,7 @@ def test_json_mode_carries_the_error_and_the_notices_in_one_document() -> None: 
     assert [notice["code"] for notice in document["notices"]] == ["UNSELECTED"]
 
 
+@pytest.mark.contract("CAP-CLI-agent-cli-toolkit#unexpected-exceptions")
 def test_json_only_and_reported_errors_keep_one_document() -> None:
     only = invoke(json_only)
     assert (only.exit_code, only.stderr, only.json()["error"]["code"]) == (1, "", "THING_MISSING")
@@ -112,6 +116,7 @@ def test_json_only_and_reported_errors_keep_one_document() -> None:
     assert as_json.stderr == ""
 
 
+@pytest.mark.contract("CAP-CLI-agent-cli-toolkit#one-boundary-per-tool", "CAP-CLI-agent-cli-toolkit#output-options")
 def test_output_options_follow_the_tool_prefix() -> None:  # AC-03
     plain = invoke(reporting)
     assert (plain.exit_code, plain.codes()) == (0, ["DRIFTED", "UNSELECTED"])  # warnings first
@@ -123,6 +128,7 @@ def test_output_options_follow_the_tool_prefix() -> None:  # AC-03
     assert invoke(reporting, env={"DEVKIT_STRICT": "1"}).exit_code == 0  # another tool's variable
 
 
+@pytest.mark.contract("CAP-CLI-agent-cli-toolkit#output-options")
 def test_quiet_and_verbose_together_are_an_argument_error() -> None:  # AC-03
     flags = invoke(reporting, ["-q", "-v"])
     assert (flags.exit_code, flags.codes(), flags.stdout) == (2, ["ARGUMENT_INVALID"], "")
@@ -131,6 +137,7 @@ def test_quiet_and_verbose_together_are_an_argument_error() -> None:  # AC-03
     assert invoke(reporting, ["-q"], env={"MYTOOL_VERBOSE": "1"}).exit_code == 0  # a flag wins
 
 
+@pytest.mark.contract("CAP-CLI-agent-cli-toolkit#one-boundary-per-tool")
 def test_verbose_prints_the_tool_log_records() -> None:  # AC-04
     verbose = invoke(logging_command, ["-v"])
     assert "[INFO]   scan: checked 3 files" in verbose.stderr.splitlines()
@@ -138,6 +145,7 @@ def test_verbose_prints_the_tool_log_records() -> None:  # AC-04
     assert "[INFO]" not in invoke(logging_command, env={"MYTOOL_VERBOSE": "0"}).stderr
 
 
+@pytest.mark.contract("CAP-CLI-agent-cli-toolkit#unexpected-exceptions")
 def test_an_unexpected_exception_is_unexpected_error_with_its_traceback_under_verbose() -> None:  # AC-05
     crash = invoke(crashing)
     assert (crash.exit_code, crash.codes()) == (2, ["UNEXPECTED_ERROR"])
@@ -147,6 +155,7 @@ def test_an_unexpected_exception_is_unexpected_error_with_its_traceback_under_ve
     assert verbose.stderr.index("[INFO]") < verbose.stderr.index("[ERROR]")
 
 
+@pytest.mark.contract("CAP-CLI-agent-cli-toolkit#unexpected-exceptions")
 def test_only_click_usage_errors_exits_and_aborts_pass_through() -> None:  # rule 5
     @click.command()
     @FORMAT_OPTION
@@ -179,6 +188,7 @@ def test_the_boundary_log_can_be_the_tool_own_logger() -> None:
     assert "[INFO]   adapters.cli: unexpected error" in invoke(crash, ["-v"]).stderr
 
 
+@pytest.mark.contract("CAP-CLI-agent-cli-toolkit#closed-reader")
 def test_a_closed_reader_ends_the_command_with_exit_2_and_no_advisory(tmp_path) -> None:  # AC-05
     script = tmp_path / "tool.py"
     script.write_text(
@@ -205,6 +215,7 @@ def test_a_closed_reader_ends_the_command_with_exit_2_and_no_advisory(tmp_path) 
     assert (process.returncode, stderr) == (2, "")
 
 
+@pytest.mark.contract("CAP-CLI-agent-cli-toolkit#locale-independence")
 def test_output_is_utf8_whatever_the_locale(tmp_path) -> None:
     script = tmp_path / "tool.py"
     script.write_text(
@@ -216,6 +227,7 @@ def test_output_is_utf8_whatever_the_locale(tmp_path) -> None:
     assert (result.returncode, result.stdout) == (0, "[PATH: 문서.md]\n".encode())
 
 
+@pytest.mark.contract("CAP-CLI-agent-cli-toolkit#locale-independence")
 def test_utf8_output_reconfigures_open_streams_and_skips_closed_ones(monkeypatch) -> None:
     stdout = io.TextIOWrapper(io.BytesIO(), encoding="ascii", errors="strict")
     stderr = io.TextIOWrapper(io.BytesIO(), encoding="ascii", errors="strict")
@@ -238,6 +250,7 @@ def test_utf8_output_reconfigures_open_streams_and_skips_closed_ones(monkeypatch
     ("name", "prefix", "variable"),
     [("mytool", None, "MYTOOL_QUIET"), ("my-tool", None, "MY_TOOL_QUIET"), ("mytool", "MT", "MT_QUIET")],
 )
+@pytest.mark.contract("CAP-CLI-agent-cli-toolkit#one-boundary-per-tool")
 def test_environment_names_derive_from_the_tool(name: str, prefix: str | None, variable: str) -> None:
     assert Boundary(name, env_prefix=prefix).quiet_env == variable
 

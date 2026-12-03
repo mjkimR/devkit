@@ -15,6 +15,7 @@ def _found(found: list) -> list[tuple[str, int, str]]:
     return [(v.file, v.line, v.message) for v in found]
 
 
+@pytest.mark.contract("CAP-CLI-agent-cli-toolkit#heavy-imports")
 def test_only_module_level_heavy_imports_are_reported(tmp_path: Path) -> None:  # AC-15
     source = "import click\nimport httpx\n\n\ndef scan():\n    import numpy\n"
     found = check(RULE, tmp_path, {"src/pkg/cli.py": source})
@@ -24,6 +25,7 @@ def test_only_module_level_heavy_imports_are_reported(tmp_path: Path) -> None:  
     assert {(v.severity, v.phase) for v in found} == {(Severity.ERROR, Phase.LINTER)}
 
 
+@pytest.mark.contract("CAP-CLI-agent-cli-toolkit#heavy-imports")
 def test_extra_heavy_modules_cover_the_tool_own_modules(tmp_path: Path) -> None:  # AC-15
     files = {
         "src/pkg/cli/scan.py": "from pkg.models import Model\nfrom ..models import Other\nfrom . import helpers\n",
@@ -49,6 +51,7 @@ def test_every_import_executed_at_import_time_counts(tmp_path: Path, source: str
     assert len(check(RULE, tmp_path, {"src/pkg/__main__.py": source})) == 1
 
 
+@pytest.mark.contract("CAP-CLI-agent-cli-toolkit#heavy-imports")
 def test_annotations_only_and_non_cli_modules_are_not_reported(tmp_path: Path) -> None:
     typed = "from typing import TYPE_CHECKING\n\nif TYPE_CHECKING:\n    import pandas\nelse:\n    pass\n"
     qualified = "import typing\n\nif typing.TYPE_CHECKING:\n    from httpx import Client\n"

@@ -63,6 +63,7 @@ def test_the_bundle_names_no_harness_command() -> None:
     assert {name: commands for name, commands in found.items() if commands} == {}
 
 
+@pytest.mark.contract("CAP-DIST-agent-projections#shared-role-worker")
 def test_role_worker_projects_for_every_host_with_inherited_model(tmp_path: Path) -> None:  # AC-01, AC-02
     target = tmp_path / "consumer"
     target.mkdir()
@@ -98,6 +99,7 @@ def test_role_worker_projects_for_every_host_with_inherited_model(tmp_path: Path
     assert "role-worker" not in (target / "AGENTS.md").read_text()
 
 
+@pytest.mark.contract("CAP-DIST-agent-projections#role-file-procedure")
 def test_role_worker_is_neutral_and_follows_the_named_role_file() -> None:  # AC-03
     contract = read_contract((_root() / "subagents/role-worker.md").read_bytes(), "devkit", "role-worker")
     assert contract.level is None and contract.skill is None

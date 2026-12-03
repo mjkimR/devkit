@@ -36,6 +36,7 @@ from devkit_dist.features.project.repositories.receipt import parse_receipt
         (LockUnsupportedError, "LOCK_UNSUPPORTED", ActionMode.BLOCKED),
     ],
 )
+@pytest.mark.contract("CAP-ADV-agent-advisory-protocol#stable-codes")
 def test_core_errors_are_advisories_with_stable_codes(cls: type[DevkitCoreError], code: str, mode: ActionMode) -> None:
     error = cls("x")
     assert isinstance(error, AdvisoryError) and not isinstance(error, ValueError)

@@ -190,6 +190,7 @@ def test_parse_record_validation() -> None:
 # --- evaluation ---------------------------------------------------------------------
 
 
+@pytest.mark.contract("CAP-DLV-workflow-orchestration#gates-are-enforced-by-policy-not-prose")
 def test_gate_request_and_recorded_approval(tmp_path: Path) -> None:
     unit = write_unit(tmp_path, "work/a")
     res = evaluate_definition(parse_definition(WORKFLOW), _opts(tmp_path, unit))

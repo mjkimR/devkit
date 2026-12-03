@@ -198,6 +198,7 @@ def test_manifest_validates_contract_source(tmp_path: Path) -> None:
         load_bundle(root)
 
 
+@pytest.mark.contract("CAP-DIST-workspace-ownership#native-projections")
 def test_sync_projects_contract_per_agent(tmp_path: Path) -> None:
     target = tmp_path / "consumer"
     target.mkdir()
@@ -277,6 +278,7 @@ def test_contract_extension_keys_are_kept_but_never_rendered(tmp_path: Path) -> 
 
 
 @pytest.mark.parametrize("level", ["inherit", "minimal", "compact", "lean", "standard", "deep", "maximal"])
+@pytest.mark.contract("CAP-DIST-agent-projections#explicit-resolution")
 def test_source_level_projects_all_hosts(level: str) -> None:
     body = CONTRACT.replace("skill: review", f"level: {level}\nskill: review").replace(
         "  antigravity: unsupported", "  antigravity: native"
@@ -302,6 +304,7 @@ def test_source_level_projects_all_hosts(level: str) -> None:
 
 
 @pytest.mark.parametrize("native", ["    model: custom\n", "    model_reasoning_effort: high\n"])
+@pytest.mark.contract("CAP-DIST-agent-projections#source-conflicts")
 def test_source_level_conflicts_with_native_fields(native: str) -> None:
     body = CONTRACT.replace("skill: review", "level: inherit\nskill: review").replace(
         "    sandbox_mode: read-only\n", "    sandbox_mode: read-only\n" + native
@@ -394,6 +397,9 @@ def test_invalid_policy_leaves_owned_files_unchanged(tmp_path: Path, tail: str) 
     assert {p.relative_to(target): p.read_bytes() for p in target.rglob("*") if p.is_file()} == before
 
 
+@pytest.mark.contract(
+    "CAP-DIST-agent-projections#default-inheritance", "CAP-DIST-agent-projections#explicit-resolution"
+)
 def test_explicit_project_inherit_clears_native_escape_hatch(tmp_path: Path) -> None:
     target = tmp_path / "consumer"
     target.mkdir()
@@ -413,6 +419,7 @@ def test_explicit_project_inherit_clears_native_escape_hatch(tmp_path: Path) -> 
     assert data["sandbox_mode"] == "read-only"
 
 
+@pytest.mark.contract("CAP-DIST-agent-projections#variant-boundary")
 def test_native_variants_stay_verbatim_and_reject_role_overrides(tmp_path: Path) -> None:
     from devkit_dist.base.errors import ConfigError
 

@@ -230,6 +230,7 @@ def test_b4_evaluating_another_workflow_reports_binding(tmp_path: Path) -> None:
     assert data["bound_elsewhere"] == "a" and "drift" not in data
 
 
+@pytest.mark.contract("CAP-DLV-workflow-orchestration#bindings-follow-current-definitions")
 def test_r1_current_definition_checks_apply_without_rebinding(tmp_path: Path) -> None:
     root = _workspace(tmp_path, {"d": D}, "d")
     assert _run("new", "-w", str(root), "u").exit_code == 0

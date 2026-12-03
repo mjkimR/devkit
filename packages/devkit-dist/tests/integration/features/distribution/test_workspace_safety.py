@@ -151,6 +151,7 @@ def test_malformed_receipt_entries_are_receipt_errors(item: InstalledBundle, tar
         read_receipt(target)
 
 
+@pytest.mark.contract("CAP-DIST-sync-and-transactions#project-lock")
 def test_readers_share_the_lock_and_writers_exclude_them(
     item: InstalledBundle, target: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -169,6 +170,7 @@ def test_readers_share_the_lock_and_writers_exclude_them(
 
 
 @pytest.mark.parametrize("code", [errno.EROFS, errno.EACCES])
+@pytest.mark.contract("CAP-DIST-sync-and-transactions#project-lock")
 def test_a_reader_on_a_read_only_file_system_reads_without_the_lock(
     item: InstalledBundle, target: Path, monkeypatch: pytest.MonkeyPatch, code: int
 ) -> None:
@@ -218,6 +220,7 @@ def test_post_sync_extensions_run_after_the_lock_is_released(
     assert [notice.message for notice in sync_project(target, [item]).notices] == ["hook read team"]
 
 
+@pytest.mark.contract("CAP-DIST-sync-and-transactions#write-ahead-journal")
 def test_a_file_where_a_destination_directory_must_be_is_unsafe(item: InstalledBundle, target: Path) -> None:
     blocker = target / ".claude/skills/review"
     blocker.parent.mkdir(parents=True)
@@ -258,6 +261,7 @@ def test_a_managed_file_that_becomes_a_directory_upstream_is_replaced(tmp_path: 
     assert sync_project(target, [upgraded]).actions == []
 
 
+@pytest.mark.contract("CAP-DIST-sync-and-transactions#write-ahead-journal")
 def test_a_rolled_back_file_to_directory_transition_restores_the_file(
     tmp_path: Path, target: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -295,6 +299,7 @@ def test_a_managed_directory_that_becomes_a_file_upstream_is_replaced(tmp_path: 
     assert sync_project(target, [upgraded]).actions == []
 
 
+@pytest.mark.contract("CAP-DIST-sync-and-transactions#write-ahead-journal")
 def test_a_managed_directory_holding_an_unowned_file_is_never_replaced_by_a_file(tmp_path: Path, target: Path) -> None:
     sync_project(target, [write_bundle(tmp_path / "v1", NOTES, {"notes/SKILL.md": "directory\n"})])
     (target / NOTES_FILE / "mine.md").write_text("a project file\n")
@@ -309,6 +314,7 @@ def test_a_managed_directory_holding_an_unowned_file_is_never_replaced_by_a_file
 
 
 @pytest.mark.parametrize("stop", ["deleted", "emptied", "written"])
+@pytest.mark.contract("CAP-DIST-sync-and-transactions#recovery")
 def test_an_interrupted_directory_to_file_transition_is_recovered(
     tmp_path: Path, target: Path, monkeypatch: pytest.MonkeyPatch, stop: str
 ) -> None:
@@ -367,6 +373,7 @@ def test_a_project_file_deleted_in_the_same_change_set_still_blocks_a_directory(
     assert (tmp_path / "docs").read_text() == "a project file\n"
 
 
+@pytest.mark.contract("CAP-DIST-sync-and-transactions#recovery")
 def test_a_journal_from_an_earlier_devkit_is_refused_with_a_manual_rollback(target: Path) -> None:
     journal = target / ".devkit/transient/sync-journal.json"
     journal.parent.mkdir(parents=True, exist_ok=True)
@@ -381,6 +388,7 @@ def test_a_journal_from_an_earlier_devkit_is_refused_with_a_manual_rollback(targ
     assert journal.exists()
 
 
+@pytest.mark.contract("CAP-DIST-sync-and-transactions#directory-pruning")
 def test_removed_projections_leave_no_empty_directories(item: InstalledBundle, target: Path) -> None:
     sync_project(target, [item])
     assert (target / ".claude/skills/review/SKILL.md").is_file()

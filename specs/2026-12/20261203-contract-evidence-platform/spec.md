@@ -2,7 +2,7 @@
 id: SPEC-contract-evidence-platform
 title: Contract evidence backfill for harness, distribution and foundation package tests
 summary: Marks existing harness, distribution and foundation package tests that verify a capability rule with contract markers, and reports rules without evidence as unverified.
-status: planned
+status: in-progress
 created: 2026-12-03
 depends_on:
   - SPEC-contract-test-marker

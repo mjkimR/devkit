@@ -65,6 +65,11 @@ def hook(root: Path, name: str, script: str) -> Path:
     return p
 
 
+@pytest.mark.contract(
+    "CAP-DLV-workflow-envelopes#opt-in-boundary",
+    "CAP-DLV-workflow-envelopes#ordinary-commit",
+    "CAP-DLV-workflow-envelopes#idempotent-repeat",
+)
 def test_exact_commit_idempotence_and_evidence(repo: Path) -> None:
     record = repo / UNIT / FILE
     before = git(repo, "rev-parse", "HEAD")
@@ -88,6 +93,7 @@ def test_exact_commit_idempotence_and_evidence(repo: Path) -> None:
 
 
 @pytest.mark.parametrize("dirty", ["untracked", "unstaged", "staged"])
+@pytest.mark.contract("CAP-DLV-workflow-envelopes#index-and-dirty-scope")
 def test_unrelated_changes_refuse_without_staging(repo: Path, dirty: str) -> None:
     path = repo / ("other" if dirty == "untracked" else ".devkit/workflows/w.md")
     path.write_text(path.read_text() + "\n" if path.exists() else "new")
@@ -96,6 +102,7 @@ def test_unrelated_changes_refuse_without_staging(repo: Path, dirty: str) -> Non
     refusal(repo, "ENVELOPE_COMMIT_STATE")
 
 
+@pytest.mark.contract("CAP-DLV-workflow-envelopes#index-and-dirty-scope")
 def test_partial_staging_and_historical_edits_refuse(repo: Path) -> None:
     git(repo, "add", "--", f"{UNIT}/{FILE}")
     record = repo / UNIT / FILE
@@ -108,6 +115,7 @@ def test_partial_staging_and_historical_edits_refuse(repo: Path) -> None:
 
 
 @pytest.mark.parametrize("name", ["pre-commit", "commit-msg"])
+@pytest.mark.contract("CAP-DLV-workflow-envelopes#failure-recovery")
 def test_hook_failure_retains_staged_record_and_same_file_retry(repo: Path, name: str) -> None:
     h = hook(repo, name, "echo rejected-hook >&2\nexit 1")
     before = git(repo, "rev-parse", "HEAD")
@@ -135,6 +143,7 @@ def test_signing_failure_is_retained_and_retryable(repo: Path) -> None:
     assert commit(repo)["outcome"] == "committed"
 
 
+@pytest.mark.contract("CAP-DLV-workflow-envelopes#ordinary-commit")
 def test_post_commit_metadata_rewrite_reports_actual_head(repo: Path) -> None:
     hook(
         repo,
@@ -156,6 +165,7 @@ def test_post_commit_metadata_rewrite_reports_actual_head(repo: Path) -> None:
         "git -c core.hooksPath=/dev/null commit --allow-empty -m unexpected >/dev/null",
     ],
 )
+@pytest.mark.contract("CAP-DLV-workflow-envelopes#failure-recovery")
 def test_unexpected_hook_effects_are_preserved(repo: Path, script: str) -> None:
     hook(repo, "post-commit", script)
     with pytest.raises(WorkflowError) as caught:
@@ -201,6 +211,7 @@ def test_nonliteral_paths_refuse(repo: Path, file: str) -> None:
     refusal(repo, "ENVELOPE_COMMIT_INVALID", file)
 
 
+@pytest.mark.contract("CAP-DLV-workflow-envelopes#authored-file")
 def test_ignored_and_symlink_files_refuse(repo: Path) -> None:
     ignore = repo / ".git/info/exclude"
     ignore.write_text("review-01.yaml\n")
@@ -224,6 +235,7 @@ def test_ignored_and_symlink_files_refuse(repo: Path) -> None:
         "alternate",
     ],
 )
+@pytest.mark.contract("CAP-DLV-workflow-envelopes#supported-git-state")
 def test_unsupported_state_refuses(repo: Path, monkeypatch: pytest.MonkeyPatch, state: str) -> None:
     if state == "detached":
         git(repo, "checkout", "--detach")
@@ -250,6 +262,7 @@ def test_cli_json_text_and_errors(repo: Path) -> None:
     assert "ENVELOPE_COMMIT_INVALID" in result.stderr
 
 
+@pytest.mark.contract("CAP-DLV-workflow-envelopes#opt-in-boundary")
 def test_no_git_authoring_remains_write_only(tmp_path: Path) -> None:
     simple_workspace(tmp_path)
     unit = tmp_path / UNIT
@@ -287,6 +300,7 @@ def test_authored_nonpassing_records_commit_without_passing_gate(repo: Path, sta
     assert not ws.evaluate_unit(ws.resolve_unit(UNIT), lint=False).complete
 
 
+@pytest.mark.contract("CAP-DLV-workflow-envelopes#opt-in-boundary")
 def test_review_reverify_final_report_readiness_and_read_only_commands(repo: Path) -> None:
     definition = repo / ".devkit/workflows/w.md"
     definition.write_text(
@@ -335,6 +349,7 @@ def test_review_reverify_final_report_readiness_and_read_only_commands(repo: Pat
 
 
 @pytest.mark.parametrize("identity", ["unsupported", "PROP-second-unit"])
+@pytest.mark.contract("CAP-DLV-workflow-envelopes#tracked-identity")
 def test_tracked_anchor_identity(repo: Path, identity: str) -> None:
     anchor = repo / UNIT / "task.md"
     anchor.write_text(anchor.read_text().replace("SPEC-example", identity))
@@ -347,6 +362,7 @@ def test_tracked_anchor_identity(repo: Path, identity: str) -> None:
         assert commit(repo)["subject"] == "chore(workflow): record second-unit review-01"
 
 
+@pytest.mark.contract("CAP-DLV-workflow-envelopes#failure-recovery")
 def test_unknown_git_outcome_keeps_staging(repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     from devkit_agt.features.workflow.repositories.envelope_commit import EnvelopeCommitRepository
     from devkit_core.core import GitError
@@ -389,6 +405,7 @@ def test_slow_commit_hook_is_not_bounded_by_the_git_query_timeout(repo: Path, mo
     assert commit(repo)["outcome"] == "committed"
 
 
+@pytest.mark.contract("CAP-DLV-workflow-envelopes#tracked-identity")
 def test_subject_uses_the_file_stem(repo: Path) -> None:
     (repo / UNIT / FILE).rename(repo / UNIT / "envelopes/review-007.yaml")
     assert commit(repo, "envelopes/review-007.yaml")["subject"] == "chore(workflow): record example review-007"
@@ -455,6 +472,7 @@ def test_reverify_other_refusals_and_skeleton_keep_their_behavior(repo: Path) ->
     assert bare.stdout.rstrip().endswith("skeleton=yes]")
 
 
+@pytest.mark.contract("CAP-DLV-workflow-envelopes#authored-file")
 def test_commit_refusal_names_the_empty_summary_and_its_flag(repo: Path) -> None:
     """AC-02: the refusal names the empty field, the writer flag that fills it and the same-file retry."""
     commit(repo)
@@ -540,6 +558,7 @@ def test_workspace_relative_file_inside_the_unit_commits(repo: Path, unit: str) 
         "../review-01.yaml",
     ],
 )
+@pytest.mark.contract("CAP-DLV-workflow-envelopes#authored-file")
 def test_file_outside_the_unit_names_the_unit_relative_form(repo: Path, file: str) -> None:
     """AC-02: a path that is not an immediate envelope of the Unit is refused; the fix names a working form."""
     error = refusal(repo, "ENVELOPE_COMMIT_INVALID", file)

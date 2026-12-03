@@ -190,6 +190,7 @@ def test_failure_after_the_commit_keeps_the_override_files(
 # --- adoption and conflicts --------------------------------------------------
 
 
+@pytest.mark.contract("CAP-DIST-workspace-ownership#foreign-files")
 def test_identical_unowned_files_and_block_are_adopted_without_a_write(item: InstalledBundle, target: Path) -> None:
     sync_project(target, [item])
     owned = json.loads((target / RECEIPT_PATH).read_text())
@@ -202,6 +203,7 @@ def test_identical_unowned_files_and_block_are_adopted_without_a_write(item: Ins
     assert (target / AGENTS_FILE).read_bytes() == agents
 
 
+@pytest.mark.contract("CAP-DIST-workspace-ownership#foreign-files")
 def test_every_conflicting_path_is_reported_at_once(item: InstalledBundle, target: Path) -> None:
     sync_project(target, [item])
     edited = [".claude/skills/review/SKILL.md", ".devkit/managed/team/guide.md"]

@@ -152,6 +152,7 @@ def test_utf8_output_is_the_toolkit_helper() -> None:
     assert adapters_cli.utf8_output is devkit_cli.utf8_output
 
 
+@pytest.mark.contract("CAP-CLI-agent-cli-toolkit#locale-independence")
 def test_output_is_utf8_whatever_the_locale() -> None:
     script = _PROBE + "cmd(['--mode', 'advisory', '--format', 'json'])\n"
     result = _run_python(script, LC_ALL="C", PYTHONIOENCODING="latin-1", PYTHONUTF8="0")
@@ -164,6 +165,7 @@ def test_output_is_utf8_whatever_the_locale() -> None:
     assert "— " in text.stderr.decode("utf-8")  # the ACTION text's em dash, in UTF-8
 
 
+@pytest.mark.contract("CAP-CLI-agent-cli-toolkit#locale-independence")
 def test_json_with_a_lone_surrogate_stays_valid_whatever_the_locale() -> None:
     script = _PROBE + "cmd(['--mode', 'surrogate', '--format', 'json'])\n"
     result = _run_python(script, LC_ALL="C", PYTHONIOENCODING="latin-1", PYTHONUTF8="0")
@@ -173,6 +175,7 @@ def test_json_with_a_lone_surrogate_stays_valid_whatever_the_locale() -> None:
 
 
 @pytest.mark.parametrize("mode", ["lines", "json"])
+@pytest.mark.contract("CAP-CLI-agent-cli-toolkit#closed-reader")
 def test_a_closed_stdout_ends_the_command_quietly(mode: str) -> None:
     process = subprocess.Popen(
         [sys.executable, "-c", _PROBE + f"cmd(['--mode', '{mode}'])\n"],
@@ -187,6 +190,7 @@ def test_a_closed_stdout_ends_the_command_quietly(mode: str) -> None:
     assert stderr == b""  # no advisory, no "Exception ignored" noise
 
 
+@pytest.mark.contract("CAP-CLI-agent-cli-toolkit#errors", "CAP-HARN-command-mount#stdout-is-the-result")
 def test_errors_go_to_exactly_one_channel(tmp_path: Path) -> None:
     # A host that merges stdout and stderr must read each advisory once: JSON on stdout, or the block on stderr.
     as_json = _invoke("-w", str(tmp_path), "--format", "json", "--mode", "fail")
@@ -198,6 +202,7 @@ def test_errors_go_to_exactly_one_channel(tmp_path: Path) -> None:
     assert as_text.stderr.startswith("[ERROR]  (TEST_FINDING) refused\n[ACTION] HALT — ")
 
 
+@pytest.mark.contract("CAP-CLI-agent-cli-toolkit#errors")
 def test_notices_collected_before_a_json_failure_are_in_the_error_document(tmp_path: Path) -> None:
     result = _invoke("-w", str(tmp_path), "--format", "json", "--mode", "notices-then-fail")
     assert result.exit_code == int(ExitCode.FINDINGS) and result.stderr == ""
@@ -210,6 +215,7 @@ def test_notices_collected_before_a_json_failure_are_in_the_error_document(tmp_p
     )
 
 
+@pytest.mark.contract("CAP-CLI-agent-cli-toolkit#unexpected-exceptions")
 def test_unexpected_errors_and_a_missing_workspace_root(tmp_path: Path) -> None:
     crash = _invoke("-w", str(tmp_path), "--format", "json", "--mode", "crash")
     assert crash.exit_code == 2 and json.loads(crash.stdout)["error"]["code"] == "UNEXPECTED_ERROR"
@@ -250,6 +256,7 @@ def test_resolve_root_applies_require_devkit_root_to_the_workspace_root(repo: Pa
     assert result.exit_code == 2 and json.loads(result.stdout)["error"]["code"] == "DEVKIT_ROOT_NESTED"
 
 
+@pytest.mark.contract("CAP-CLI-agent-cli-toolkit#unexpected-exceptions")
 def test_a_reported_error_keeps_stdout_to_the_result(tmp_path: Path) -> None:
     result = _invoke("-w", str(tmp_path), "--format", "json", "--mode", "reported")
     assert result.exit_code == 2 and json.loads(result.stdout) == {"result": "partial"}
@@ -322,6 +329,7 @@ def test_every_command_has_the_output_options() -> None:
     assert missing == ["devkit host hook"]
 
 
+@pytest.mark.contract("CAP-HARN-command-mount#warnings-and-notices-are-results")
 def test_notices_follow_the_result_and_respect_quiet_and_strict(tmp_path: Path) -> None:
     result = _invoke("-w", str(tmp_path), "--mode", "notices")
     assert result.exit_code == 0 and len(json.loads(result.stdout)["notices"]) == 2
@@ -336,6 +344,7 @@ def test_notices_follow_the_result_and_respect_quiet_and_strict(tmp_path: Path) 
     assert CliRunner().invoke(probe, ["--mode", "notices"], env={"DEVKIT_STRICT": "1"}).exit_code == 1
 
 
+@pytest.mark.contract("CAP-CLI-agent-cli-toolkit#output-options", "CAP-CLI-agent-cli-toolkit#one-boundary-per-tool")
 def test_quiet_and_verbose_conflict_and_flags_win_over_the_environment(tmp_path: Path) -> None:
     both = _invoke("-w", str(tmp_path), "--format", "json", "-q", "-v")
     assert both.exit_code == 2 and json.loads(both.stdout)["error"]["code"] == "ARGUMENT_INVALID"
@@ -351,6 +360,7 @@ def test_quiet_and_verbose_conflict_and_flags_win_over_the_environment(tmp_path:
     assert output_settings() == OutputSettings()  # reset after the command
 
 
+@pytest.mark.contract("CAP-CLI-agent-cli-toolkit#one-boundary-per-tool", "CAP-HARN-command-mount#stdout-is-the-result")
 def test_logs_are_silent_by_default_and_info_lines_under_verbose(tmp_path: Path) -> None:
     quiet = _invoke("-w", str(tmp_path), "--mode", "log")
     assert quiet.exit_code == 0 and quiet.stderr == ""  # the NullHandler keeps logger.exception off stderr

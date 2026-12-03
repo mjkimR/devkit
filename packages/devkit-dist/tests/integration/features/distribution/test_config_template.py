@@ -136,6 +136,7 @@ def test_creates_the_file_with_devkit_keys_at_their_defaults(tmp_path: Path, too
     assert not (tmp_path / ".devkit/transient").exists()  # no lock file in a project without .devkit/
 
 
+@pytest.mark.contract("CAP-DIST-workspace-ownership#project-configuration-devkit-config-toml")
 def test_adds_devkit_keys_after_the_last_top_level_key_and_keeps_every_line(
     project: Path, tools: list[SimpleNamespace]
 ) -> None:
@@ -351,6 +352,7 @@ def test_selection_edits_never_land_below_a_commented_tool_table(project: Path, 
     assert tomllib.loads(uncomment(tool_part)) == {"tool": {"demo": {"enabled": True, "limits": {"timeout": 10}}}}
 
 
+@pytest.mark.contract("CAP-DIST-workspace-ownership#project-configuration-devkit-config-toml")
 def test_a_selection_command_creates_the_file_with_the_template(tmp_path: Path, tools: list[SimpleNamespace]) -> None:
     tools.append(_entry("demo", lambda: DEMO))
     update_config(tmp_path, presets={"team": ["all"]})

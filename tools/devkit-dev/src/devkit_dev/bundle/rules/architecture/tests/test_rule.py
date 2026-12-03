@@ -490,6 +490,7 @@ def test_a_source_that_does_not_parse_is_reported_at_its_file(tmp_path: Path) ->
     assert message.startswith("cannot parse source: ") and message.endswith("(broken.py, line 1)")
 
 
+@pytest.mark.contract("CAP-GOV-rules-engine#fresh-judgment", "CAP-GOV-rule-authoring#executing-provenance")
 def test_persistent_facts_roundtrip_and_current_policy(tmp_path: Path, monkeypatch) -> None:
     import sys
 
@@ -522,6 +523,7 @@ def test_persistent_facts_roundtrip_and_current_policy(tmp_path: Path, monkeypat
     assert {d.name for d in module.FACTS.source_dependencies} == {"RULE-architecture.rule", "RULE-architecture.facts"}
 
 
+@pytest.mark.contract("CAP-GOV-rules-engine#bounded-pruning")
 def test_caught_parse_failure_does_not_prune_unseen_entries(tmp_path: Path) -> None:
     import json
     import sys

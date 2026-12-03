@@ -66,6 +66,7 @@ def _scan(text: str, *, notices: bool = True, base: list[str] | None = None) -> 
         "[SUMMARY: errors=0 warnings=2 infos=0 fixed=0]",
     ],
 )
+@pytest.mark.contract("CAP-CMP-bounded-execution#match-output-not-commands")
 def test_recognizes_terminal_summaries_with_color_and_crlf(line: str) -> None:
     result = _scan(f"uninteresting output\n\x1b[32m{line}\x1b[0m\r\n")
     assert result.summaries == (line.strip().strip("=").strip(),)
@@ -76,6 +77,7 @@ def test_coverage_total_has_context(line: str) -> None:
     assert _scan(line).summaries == (f"Coverage: {line}",)
 
 
+@pytest.mark.contract("CAP-CMP-bounded-execution#match-output-not-commands")
 def test_does_not_infer_results_from_progress_or_arbitrary_messages() -> None:
     result = _scan(
         "tests/test_sample.py::test_ok PASSED\n"
@@ -158,6 +160,7 @@ def test_small_output_is_kept_whole() -> None:
 _MARKER = re.compile(r"\[\.\.\. (?P<chars>\d+) characters omitted, log lines (?P<first>\d+)-(?P<last>\d+) \.\.\.\]\n")
 
 
+@pytest.mark.contract("CAP-CMP-bounded-execution#the-log-is-complete-the-view-is-bounded")
 def test_large_output_keeps_head_and_tail_with_a_marker() -> None:
     text = "".join(f"line {i:05d} {'x' * 60}\n" for i in range(1000)) + "FAILED tests/test_a.py::test_last\n"
     result = _scan(text)
@@ -199,6 +202,7 @@ def test_advisory_blocks_are_relayed_whole_and_left_out_of_the_excerpt() -> None
     assert result.output == "before\nbetween\nafter\n"
 
 
+@pytest.mark.contract("CAP-CMP-bounded-execution#directives-survive")
 def test_an_advisory_survives_when_the_output_around_it_is_cut() -> None:
     error = _block(Level.ERROR, "RULES_CONFIG_INVALID", "bad table")
     filler = "".join(f"{i:03d} {'y' * 80}\n" for i in range(200))
@@ -250,6 +254,7 @@ def test_lines_that_only_look_like_continuations_stay_in_the_excerpt() -> None:
         "··········",
     ],
 )
+@pytest.mark.contract("CAP-CMP-bounded-execution#progress-and-noise-are-not-output")
 def test_progress_lines_are_filtered_and_counted(line: str) -> None:
     result = _scan(f"before\n{line}\nafter\n")
     assert result.output == "before\nafter\n" and result.filtered == 1
@@ -279,6 +284,7 @@ def test_progress_lines_are_filtered_and_counted(line: str) -> None:
         "worker 'gw1' crashed while running 'tests/test_mix.py::test_crash'",
     ],
 )
+@pytest.mark.contract("CAP-CMP-bounded-execution#progress-and-noise-are-not-output")
 def test_lines_that_name_a_failure_or_carry_content_are_kept(line: str) -> None:
     result = _scan(f"{line}\n")
     assert result.output == f"{line}\n" and result.filtered == 0
@@ -431,6 +437,7 @@ def test_an_empty_line_ends_an_advisory_block() -> None:
     assert result.output == f"\n{indented}tests/x.py:3: AssertionError\n"
 
 
+@pytest.mark.contract("CAP-CMP-bounded-execution#directives-survive")
 def test_a_block_longer_than_its_budget_stays_in_the_excerpt_and_is_counted() -> None:
     lines = "".join(f"         code {i}\n" for i in range(300))  # 5,400 characters: over the budget, not the excerpt's
     result = _scan(f"[WARN]   (X_DRIFT) w\n{lines}FAILED tests/x.py::t - boom\n")
@@ -570,6 +577,7 @@ def test_failures_have_a_budget_and_each_left_out_test_is_counted_once() -> None
     assert len(named) + result.omitted.failures + sum(f"::test_{i:03d} " in result.output for i in range(300)) == 300
 
 
+@pytest.mark.contract("CAP-CMP-bounded-execution#progress-and-noise-are-not-output")
 def test_identical_lines_keep_the_first_and_a_count_with_their_log_lines() -> None:
     line = "connect ECONNREFUSED 127.0.0.1:5432, retrying in 1s"
     text = "start\n" + f"{line}\n" * 100 + "Error: gave up\n"

@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
 from click.testing import CliRunner, Result
 from devkit_agt.features.workflow import (
     Options,
@@ -168,6 +169,7 @@ def test_list_status_filters(workspace: Path) -> None:
 # --- shared stages --------------------------------------------------------------
 
 
+@pytest.mark.contract("CAP-DLV-delivery-workflows#shared-stages-are-identical")
 def test_shared_stage_problems() -> None:
     a = parse_definition(WORKFLOW)
     same = parse_definition(WORKFLOW.replace("id: direct-delivery", "id: bugfix"))
@@ -185,6 +187,7 @@ def test_shared_stage_problems() -> None:
     assert {p.code for p in problems} == {"SHARED_STAGE_MISMATCH"}
 
 
+@pytest.mark.contract("CAP-DLV-delivery-workflows#shared-stages-are-identical")
 def test_validate_cli_reports_shared_stage_drift_only_for_the_whole_workspace(workspace: Path) -> None:
     other = workspace / ".devkit/workflows/bugfix.md"
     other.write_text(

@@ -38,6 +38,9 @@ def _entries(monkeypatch: pytest.MonkeyPatch, entries: list[Entry]) -> None:
     )
 
 
+@pytest.mark.contract(
+    "CAP-DIST-sync-and-transactions#optional-providers", "CAP-DIST-sync-and-transactions#advisory-contract"
+)
 def test_check_order_and_advisory_identity(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     calls: list[tuple[str, Path]] = []
     warning = StatusCheckExtensionFailedNotice("provider warning")
@@ -68,6 +71,7 @@ def test_check_order_and_advisory_identity(tmp_path: Path, monkeypatch: pytest.M
     "result",
     [None, "text", [object()], [StatusCheckExtensionFailedNotice("valid"), object()], [NotSynchronizedError("error")]],
 )
+@pytest.mark.contract("CAP-DIST-sync-and-transactions#failure-isolation")
 def test_invalid_result_is_rejected_atomically(result: object, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     _entries(monkeypatch, [Entry("bad", "bad:check", lambda _: result)])
     [warning] = status_checks.status_check_notices(tmp_path)
@@ -76,6 +80,7 @@ def test_invalid_result_is_rejected_atomically(result: object, tmp_path: Path, m
 
 
 @pytest.mark.parametrize("failure", [RuntimeError("broken"), SystemExit(9)])
+@pytest.mark.contract("CAP-DIST-sync-and-transactions#failure-isolation")
 def test_provider_failure_preserves_later_checks(
     failure: BaseException, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -109,6 +114,7 @@ def test_keyboard_interrupt_propagates(tmp_path: Path, monkeypatch: pytest.Monke
         status_checks.status_check_notices(tmp_path)
 
 
+@pytest.mark.contract("CAP-DIST-sync-and-transactions#cli-behavior", "CAP-DIST-sync-and-transactions#optional-harness")
 def test_empty_group_and_json_strict_boundary(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     _entries(monkeypatch, [])
     assert get_project_status(tmp_path, []).notices == []
@@ -122,6 +128,7 @@ def test_empty_group_and_json_strict_boundary(tmp_path: Path, monkeypatch: pytes
         assert [item["code"] for item in report["notices"]] == ["STATUS_CHECK_EXTENSION_FAILED"]
 
 
+@pytest.mark.contract("CAP-DIST-sync-and-transactions#failure-isolation")
 def test_extension_failure_keeps_core_status_errors(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     from devkit_dist.features.distribution.usecases import status
 

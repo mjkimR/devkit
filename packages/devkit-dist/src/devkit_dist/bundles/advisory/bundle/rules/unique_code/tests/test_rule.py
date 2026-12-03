@@ -17,6 +17,7 @@ def _found(found: list) -> list[tuple[str, int, str]]:
     return [(v.file, v.line, v.message) for v in found]
 
 
+@pytest.mark.contract("CAP-CLI-agent-cli-toolkit#argument-errors")
 def test_unrelated_classes_declaring_one_code_are_reported(tmp_path: Path) -> None:
     files = {
         "a.py": ADVISORY + 'class A(AdvisoryError):\n    code = "DUP"\n',
@@ -30,6 +31,7 @@ def test_unrelated_classes_declaring_one_code_are_reported(tmp_path: Path) -> No
     assert {(v.severity, v.phase) for v in found} == {(Severity.ERROR, Phase.LINTER)}
 
 
+@pytest.mark.contract("CAP-CLI-agent-cli-toolkit#argument-errors")
 def test_a_subclass_may_redeclare_its_base_code(tmp_path: Path) -> None:
     files = {
         "src/kit/core.py": ADVISORY + 'class LockHeld(AdvisoryError):\n    code = "LOCK_HELD"\n',
@@ -235,6 +237,7 @@ def _parses_through_the_shared_cache(root: Path, monkeypatch: pytest.MonkeyPatch
     assert parsed == []  # the rule had already parsed every scanned file through ctx.cache
 
 
+@pytest.mark.contract("CAP-GOV-rules-engine#session-caching")
 def test_sources_are_parsed_once_through_the_shared_cache(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     files = {
         "a.py": ADVISORY + 'class A(AdvisoryError):\n    code = "DUP"\n',
@@ -243,6 +246,7 @@ def test_sources_are_parsed_once_through_the_shared_cache(tmp_path: Path, monkey
     _parses_through_the_shared_cache(tmp_path, monkeypatch, files)
 
 
+@pytest.mark.contract("CAP-GOV-rules-engine#persistent-extraction", "CAP-GOV-rule-authoring#executing-provenance")
 def test_persistent_facts_roundtrip_lazy_imports_and_constant_edit(tmp_path: Path, monkeypatch) -> None:
     import sys
 
@@ -288,6 +292,7 @@ def outer():
 
 
 @pytest.mark.parametrize("corruption", ["callee", "base"])
+@pytest.mark.contract("CAP-GOV-rule-authoring#strict-codecs", "CAP-GOV-rules-engine#derived-state")
 def test_malformed_warm_attribute_records_reextract(tmp_path: Path, corruption: str, monkeypatch) -> None:
     import json
 

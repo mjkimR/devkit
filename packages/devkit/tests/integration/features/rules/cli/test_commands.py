@@ -938,6 +938,7 @@ def test_json_check_that_cannot_run_prints_the_error_envelope(tmp_path: Path) ->
         ("explain", "RULE-nope"),
     ],
 )
+@pytest.mark.contract("CAP-CLI-agent-cli-toolkit#argument-errors")
 def test_argument_errors_in_json_mode_print_one_document(tmp_path: Path, args: tuple[str, ...]) -> None:
     result = CliRunner().invoke(cli, [*args, "-w", str(tmp_path), "--format", "json"])
     assert result.exit_code == 2, result.output
@@ -970,6 +971,7 @@ def test_exit_codes_of_phases(tmp_path: Path) -> None:
     )
 
 
+@pytest.mark.contract("CAP-CLI-agent-cli-toolkit#errors")
 def test_exit_codes_of_explain(tmp_path: Path) -> None:
     runner = CliRunner()
     assert runner.invoke(cli, ["explain", "-w", str(tmp_path), "RULE-file-length"]).exit_code == 0
@@ -980,6 +982,7 @@ def test_exit_codes_of_explain(tmp_path: Path) -> None:
     assert as_text.exit_code == 2 and "[ACTION] INPUT_ERROR" in as_text.stderr
 
 
+@pytest.mark.contract("CAP-CLI-agent-cli-toolkit#unexpected-exceptions")
 def test_unexpected_errors_exit_2_as_advisories(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     def explode(*_args: object, **_kwargs: object) -> None:
         raise RuntimeError("disk on fire")
@@ -1065,6 +1068,7 @@ def test_cli_staged_with_files_targets_the_files_not_the_phase(tmp_path: Path) -
 
 
 @pytest.mark.parametrize("budget", ["true", "'600'", "0", "-1"])
+@pytest.mark.contract("CAP-GOV-evaluation-lifecycle#opt-in-budget")
 def test_cli_invalid_consolidated_budget_returns_settings_error(tmp_path: Path, budget: str) -> None:
     _write_config(tmp_path, f"[rules.settings.RULE-file-length]\nconsolidated_max_bytes = {budget}\n")
     result = CliRunner().invoke(cli, ["check", "-w", str(tmp_path), "--phase", "hygiene", "--format", "json"])
@@ -1077,6 +1081,7 @@ def test_cli_invalid_consolidated_budget_returns_settings_error(tmp_path: Path, 
 
 
 @pytest.mark.parametrize("key", ["max_lines", "consolidated_max_lines"])
+@pytest.mark.contract("CAP-GOV-evaluation-lifecycle#ordinary-limit")
 def test_cli_obsolete_line_keys_are_explicit_settings_errors(tmp_path: Path, key: str) -> None:
     _write_config(tmp_path, f"[rules.settings.RULE-file-length]\n{key} = 600\n")
     result = CliRunner().invoke(cli, ["check", "-w", str(tmp_path), "--phase", "hygiene", "--format", "json"])

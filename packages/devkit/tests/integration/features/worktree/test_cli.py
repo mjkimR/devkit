@@ -66,6 +66,7 @@ def test_start_runs_the_configured_setup_and_warns_when_it_fails(repo: Path) -> 
     assert invoke("start", "dev-demo", "-w", str(repo), "--strict").exit_code == 2  # existing: refused, no setup
 
 
+@pytest.mark.contract("CAP-WT-task-worktrees#remove")
 def test_a_dirty_worktree_refuses_finish_before_any_change(repo: Path) -> None:
     configure(repo, 'pull_request = "auto"\n')
     git(repo, "add", ".")
@@ -166,6 +167,7 @@ def test_finish_local_only_is_an_unknown_option(repo: Path) -> None:
     assert path.is_dir() and git(repo, "branch", "--list", "dev-demo")
 
 
+@pytest.mark.contract("CAP-WT-task-worktrees#check-the-merge")
 def test_an_unmerged_branch_is_refused_with_the_integration_route(repo: Path) -> None:
     path = work(repo)
     refused = json.loads(invoke("finish", "dev-demo", "-w", str(repo), "--format", "json").stdout)["error"]

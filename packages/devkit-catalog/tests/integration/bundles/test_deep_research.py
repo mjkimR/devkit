@@ -37,6 +37,7 @@ def _files(root: Path) -> dict[Path, bytes]:
     return {path.relative_to(root): path.read_bytes() for path in root.rglob("*") if path.is_file()}
 
 
+@pytest.mark.contract("CAP-DLV-deep-research#explicit-selection")
 def test_requires_explicit_selection_and_deploys_exactly_its_preset(tmp_path: Path) -> None:  # AC-01
     bundle = load_bundle(BUNDLE)
     assert not bundle.auto_select
@@ -70,6 +71,7 @@ def test_requires_explicit_selection_and_deploys_exactly_its_preset(tmp_path: Pa
         assert not (tmp_path / absent).exists(), absent
 
 
+@pytest.mark.contract("CAP-DLV-idea-discovery#explicit-entry")
 @pytest.mark.parametrize("entry", ["deep-research", "discovery"])
 def test_entry_projects_explicit_invocation_for_each_host(tmp_path: Path, entry: str) -> None:  # AC-02
     update_config(tmp_path, agents=HOSTS, presets={"deep-research": ["core"]})
@@ -96,6 +98,7 @@ def test_entry_projects_explicit_invocation_for_each_host(tmp_path: Path, entry:
     assert not re.search(r"\b(use|when|suggest|trigger)\b", description, re.IGNORECASE), description
 
 
+@pytest.mark.contract("CAP-DLV-deep-research#approach-neutrality")
 def test_bundle_text_is_approach_neutral_and_self_contained() -> None:  # AC-03
     text = SKILL.read_text()
     references = set(re.findall(r"`(references/[a-z-]+\.md)`", text))
@@ -143,6 +146,7 @@ def test_moved_role_policy_key_follows_the_bundle(tmp_path: Path, role: str) -> 
     sync_project(tmp_path, installed)
 
 
+@pytest.mark.contract("CAP-DLV-deep-research#role-boundaries")
 def test_roles_keep_optional_execution_and_coordinator_material_ownership() -> None:  # AC-06
     for role in ROLES:
         body = (SKILL.parent / f"roles/{role}.md").read_text()
@@ -167,6 +171,12 @@ def test_roles_keep_optional_execution_and_coordinator_material_ownership() -> N
     assert_rule(orchestration, "research-investigator", "one question per instance")
 
 
+@pytest.mark.contract(
+    "CAP-DLV-deep-research#one-material-per-investigation",
+    "CAP-DLV-deep-research#collision-check",
+    "CAP-DLV-deep-research#resume",
+    "CAP-DLV-deep-research#citation",
+)
 def test_retention_contract_and_no_commit_are_stated() -> None:  # AC-07
     skill = SKILL.read_text()
     synthesis = (SKILL.parent / "references/synthesis.md").read_text()
@@ -185,6 +195,7 @@ def test_retention_contract_and_no_commit_are_stated() -> None:  # AC-07
     assert_rule(skill, "committed to the base", "commit it through the project's git policy")
 
 
+@pytest.mark.contract("CAP-DLV-deep-research#material-preservation")
 def test_reselection_preserves_retained_material(tmp_path: Path) -> None:
     update_config(tmp_path, agents=["codex"], presets={"deep-research": ["core"]})
     material = tmp_path / "docs/materials/2026-10/20261030-reading/20261030-reading.md"
@@ -201,6 +212,7 @@ def test_reselection_preserves_retained_material(tmp_path: Path) -> None:
     assert material.read_bytes() == expected
 
 
+@pytest.mark.contract("CAP-DLV-deep-research#sdd-intake-exemption", "CAP-DLV-deep-research#citation")
 def test_spec_intake_exempts_the_entry_and_proposals_cite_materials() -> None:  # AC-10
     spec = REPOSITORY / "packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec"
     intake = (spec / "SKILL.md.jinja").read_text()
@@ -213,6 +225,7 @@ def _guidance() -> list[Path]:
     return [*sorted((REPOSITORY / "guides").rglob("*.md")), PACKAGE / "README.md"]
 
 
+@pytest.mark.contract("CAP-DLV-deep-research#no-suggestion")
 def test_guides_name_the_bundle_only_as_a_selection() -> None:  # AC-09
     allowed = (
         "devkit add deep-research",
@@ -269,6 +282,16 @@ def test_upgrade_removes_registered_roles(tmp_path: Path) -> None:
         assert (consumer / f".agents/skills/deep-research/roles/{role}.md").is_file()
 
 
+@pytest.mark.contract(
+    "CAP-DLV-deep-research#optional-cloud-research",
+    "CAP-DLV-deep-research#cloud-request",
+    "CAP-DLV-deep-research#cloud-disclosure",
+    "CAP-DLV-deep-research#cloud-status",
+    "CAP-DLV-deep-research#cloud-association",
+    "CAP-DLV-deep-research#cloud-evidence",
+    "CAP-DLV-deep-research#report-authority",
+    "CAP-DLV-deep-research#missing-cloud-result",
+)
 def test_cloud_handoff_keeps_inspectable_requests_and_truthful_returns() -> None:  # SPEC-cloud-research-handoff
     cloud = (SKILL.parent / "references/cloud-handoff.md").read_text()
     assert_rule(cloud, "local-only research", "free of a cloud request", "provider account")
@@ -289,6 +312,7 @@ def test_cloud_handoff_keeps_inspectable_requests_and_truthful_returns() -> None
     assert_rule(cloud, "`reviewed`", "does not imply every claim", "faithful summaries", "sensitive reports")
 
 
+@pytest.mark.contract("CAP-DLV-deep-research#cloud-resume", "CAP-DLV-deep-research#resume")
 def test_cloud_handoff_resume_requires_only_retained_partial_evidence() -> None:  # SPEC-cloud-research-handoff
     cloud = (SKILL.parent / "references/cloud-handoff.md").read_text()
     assert_rule(
@@ -311,6 +335,7 @@ def test_cloud_handoff_resume_requires_only_retained_partial_evidence() -> None:
         )
 
 
+@pytest.mark.contract("CAP-DLV-idea-discovery#upgrade-compatibility", "CAP-DLV-deep-research#material-preservation")
 def test_discovery_upgrade_preserves_research_override_and_material(tmp_path: Path) -> None:
     legacy = tmp_path / "research-only"
     shutil.copytree(BUNDLE, legacy)

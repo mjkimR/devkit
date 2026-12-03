@@ -60,6 +60,9 @@ def tree(root: Path) -> dict[str, tuple[int, int, bytes | str]]:
     }
 
 
+@pytest.mark.contract(
+    "CAP-DLV-uiux-improvement#read-only-context-inspection", "CAP-DLV-uiux-improvement#bounded-context-setup"
+)
 @pytest.mark.parametrize("shell", SHELLS)
 def test_links_are_relative_idempotent_and_checked_without_writes(tmp_path: Path, shell: str) -> None:
     root, source = repository(tmp_path)
@@ -84,6 +87,11 @@ def test_links_are_relative_idempotent_and_checked_without_writes(tmp_path: Path
     assert all("LINK_OK" in line for line in checked.stdout.splitlines() if line.startswith("[CONTEXT_LINK:"))
 
 
+@pytest.mark.contract(
+    "CAP-DLV-uiux-improvement#context-link-helper",
+    "CAP-DLV-uiux-improvement#read-only-context-inspection",
+    "CAP-DLV-uiux-improvement#bounded-context-setup",
+)
 @pytest.mark.parametrize("shell", SHELLS)
 def test_check_reports_every_unresolved_state_and_preserves_root(tmp_path: Path, shell: str) -> None:
     root, source = repository(tmp_path)
@@ -107,6 +115,7 @@ def test_check_reports_every_unresolved_state_and_preserves_root(tmp_path: Path,
     assert tree(root) == before
 
 
+@pytest.mark.contract("CAP-DLV-uiux-improvement#context-link-helper")
 def test_source_absence_stale_missing_wrong_and_type_mismatch(tmp_path: Path) -> None:
     root, source = repository(tmp_path)
     (source / "DESIGN.md").unlink()
@@ -193,6 +202,7 @@ def test_invalid_arguments_do_not_mutate(tmp_path: Path, args: tuple[str, ...]) 
     assert tree(root) == before
 
 
+@pytest.mark.contract("CAP-DLV-uiux-improvement#context-link-helper")
 def test_source_preflight_bounds_paths_and_accepts_explicit_dash_path(tmp_path: Path) -> None:
     root, source = repository(tmp_path, "-context")
     assert run(root, "--", "-context").returncode == 0
@@ -231,6 +241,7 @@ def test_source_control_characters_and_wrong_types_refuse_before_links(tmp_path:
     assert tree(root) == before
 
 
+@pytest.mark.contract("CAP-DLV-uiux-improvement#bounded-context-setup")
 def test_excludes_preserve_unterminated_bytes_deduplicate_and_respect_lock(tmp_path: Path) -> None:
     root, _ = repository(tmp_path)
     exclude = root / ".git/info/exclude"

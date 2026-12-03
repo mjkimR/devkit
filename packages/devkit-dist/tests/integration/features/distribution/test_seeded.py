@@ -152,6 +152,7 @@ def test_manifest_accepts_seeded_document(installed: list[InstalledBundle]) -> N
     assert any(item["destination"] == ".devkit/managed/sdd/reference.md" for item in plan["files"])
 
 
+@pytest.mark.contract("CAP-DIST-workspace-ownership#seeded-files-write-once-scaffolding")
 def test_seeded_files_are_written_once_and_then_project_owned(installed: list[InstalledBundle], target: Path) -> None:
     first = sync_project(target, installed).to_dict()
     seeds = {a["path"] for a in first["actions"] if a["action"] == "seed"}
@@ -201,6 +202,7 @@ def test_seeded_files_are_written_once_and_then_project_owned(installed: list[In
     assert not (target / ".devkit/managed/sdd/reference.md").exists()
 
 
+@pytest.mark.contract("CAP-DIST-workspace-ownership#seeded-files-write-once-scaffolding")
 def test_existing_target_is_not_a_collision(installed: list[InstalledBundle], target: Path) -> None:
     (target / "docs").mkdir()
     (target / "docs/README.md").write_text("# Existing\n")
@@ -210,6 +212,7 @@ def test_existing_target_is_not_a_collision(installed: list[InstalledBundle], ta
     assert any(entry["path"] == "docs/README.md" for entry in json.loads((target / RECEIPT_PATH).read_text())["seeded"])
 
 
+@pytest.mark.contract("CAP-DIST-sync-and-transactions#pre-flight")
 def test_dry_run_and_check_list_pending_seeds_without_writing(
     installed: list[InstalledBundle], target: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -257,6 +260,7 @@ target = "docs/README.md"
     assert not (target / "docs").exists()
 
 
+@pytest.mark.contract("CAP-DIST-workspace-ownership#seeded-files-write-once-scaffolding")
 def test_seeded_target_blocked_by_directory_or_symlink(installed: list[InstalledBundle], target: Path) -> None:
     (target / "docs/README.md").mkdir(parents=True)
     with pytest.raises(UnsafeWorkspaceError, match=r"nonregular deployment path: docs/README\.md"):
@@ -329,6 +333,7 @@ def test_seed_writes_are_journaled_and_rolled_back(
     assert (target / "docs/README.md").exists()
 
 
+@pytest.mark.contract("CAP-DIST-sync-and-transactions#directory-pruning")
 def test_rollback_removes_the_directories_a_failed_transaction_created(
     installed: list[InstalledBundle], target: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -398,6 +403,7 @@ def _gitignore_actions(result: dict) -> list[str]:
     return [item["action"] for item in result["actions"] if item["path"] == ".devkit/.gitignore"]
 
 
+@pytest.mark.contract("CAP-DIST-workspace-ownership#git-policy")
 def test_devkit_gitignore_preserves_project_rules_and_manages_local_config(tmp_path: Path) -> None:
     gitignore = tmp_path / ".devkit/.gitignore"
     assert _gitignore_actions(sync_project(tmp_path, [], dry_run=True).to_dict()) == ["seed"]

@@ -12,6 +12,7 @@ import tomllib
 from importlib import resources
 from pathlib import Path
 
+import pytest
 from click.testing import CliRunner
 from devkit_dist.cli import cli
 from devkit_dist.features.distribution.services.bundles import load_bundle
@@ -67,6 +68,7 @@ def test_discovery_reports_both_wheels_bundles_as_built_in() -> None:
     assert harness.auto_selected and harness.bundle.default_preset == "core"
 
 
+@pytest.mark.contract("CAP-DIST-sync-and-transactions#defaults")
 def test_a_fresh_sync_deploys_harness_without_an_auto_selected_notice(tmp_path: Path) -> None:
     result = CliRunner().invoke(cli, ["sync", "-w", str(tmp_path), "--format", "json"])
     assert result.exit_code == 0, result.output

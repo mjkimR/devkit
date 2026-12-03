@@ -10,6 +10,7 @@ from testsupport.rules import git, init_repo, write
 
 @pytest.mark.parametrize("approach", ["adaptive-dev", "sdd"])
 @pytest.mark.parametrize("table", ["", "[integration]\n"], ids=["absent", "empty"])
+@pytest.mark.contract("CAP-INT-mcp-services#explicit-source")
 def test_merge_needs_no_readiness_provider_or_claims(tmp_path: Path, approach, table):
     base = init_repo(tmp_path / "base")
     write(base, ".devkit/config.toml", f'[development]\napproach="{approach}"\n' + table)

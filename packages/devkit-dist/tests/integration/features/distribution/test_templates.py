@@ -52,6 +52,7 @@ language = {language}
 """)
 
 
+@pytest.mark.contract("CAP-DIST-workspace-ownership#managed-assets-devkit-managed-bundle")
 def test_render_sync_configuration_and_locked_restore(tmp_path: Path) -> None:
     item = bundle(tmp_path)
     root = tmp_path / "project"
@@ -80,6 +81,7 @@ def test_render_sync_configuration_and_locked_restore(tmp_path: Path) -> None:
     assert result.to_dict()["actions"]
 
 
+@pytest.mark.contract("CAP-DIST-workspace-ownership#managed-assets-devkit-managed-bundle")
 def test_defaults_and_raw_override_lifecycle(tmp_path: Path) -> None:
     item = bundle(tmp_path)
     inventory = desired_inventory([item], {"style": ["all"]}, [])
