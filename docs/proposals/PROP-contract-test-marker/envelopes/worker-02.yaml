@@ -10,6 +10,6 @@ checks:
   rules_check: PASS errors=0 warnings=0
   diff_check: PASS
 diff_scope:
-  base: ''
+  base: 326b7e127e7264b0301e496ab6a0062009464cd7
   head: 2d1d093c967240d175e286a3bb24869ad6cc4ab8
 activity_effort: medium
