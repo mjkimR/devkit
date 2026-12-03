@@ -86,7 +86,7 @@ Measured area (worktree HEAD on base `6c65d74b5`; detail in `materials/baseline.
 - 162 target rules belong to capabilities whose entrypoints are devkit-spec or devkit-adaptive (DLV adaptive,
   delivery, policy, proposal, baseline, bundle and orchestration capabilities, plus `CAP-GOV-spec-rules`). The other
   220 DLV rules belong to capabilities implemented in devkit-catalog, devkit or tools/devkit-dev, whose tests lie in
-  paths `PROP-contract-evidence-platform` owns; Q1 settles who tags them.
+  paths `PROP-contract-evidence-platform` owns; the open question on DLV rules tested elsewhere settles who tags them.
 - Owned tests: 1934 collected items, 1715 in `packages/devkit-spec/tests`, 108 in `packages/devkit-adaptive/tests`
   and 111 in the five in-source rule test directories. Every `owns` path is tracked in git.
 
