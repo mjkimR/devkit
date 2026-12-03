@@ -15,20 +15,11 @@ boundaries:
   owns:
     - packages/devkit-spec/tests/
     - packages/devkit-adaptive/tests/
-    - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/rules/code_entrypoints/tests/
-    - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/rules/document_reference/tests/
-    - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/rules/document_summary/tests/
-    - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/rules/id_convention/tests/
     - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/rules/proposal_boundaries/tests/
     - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/rules/reconcile_contract/tests/
-    - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/rules/spec_format/tests/
     - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/rules/spec_lifecycle/tests/
     - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/rules/spec_progress/tests/
-    - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/rules/steering_documents/tests/
     - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/rules/task_coverage/tests/
-    - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/rules/traceability_link/tests/
-    - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/rules/ux_coverage/tests/
-    - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/rules/ux_links/tests/
   excludes:
     - docs/decisions/
     - specs/
