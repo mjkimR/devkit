@@ -1,0 +1,43 @@
+kind: worker
+stage: direction-handoff
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-03T09:08:36.305958Z'
+status: needs_input
+summary: 'Planning turn 1: status reviewing; Q5 settled (evidence feature owns computed status, new docs show command, per-area report as docs evidence extension, one collection per call, no cache) in PADR-computed-rule-status and PADR-rule-show; no new RULE check (RULE-document-reference covers missing ADR citations); target-docs.md written; one challenger round folded (7 resolved, 2 open as q1 and q2); size M, dev_effort medium; Development waits for PROP-planned-rule-markers to integrate.'
+findings: []
+checks:
+  rules: PASS proposal dir errors=0
+  diff_check: PASS
+diff_scope:
+  base: ''
+  head: 7f2268bab8a3a29d3debcaf01a88fe833a6d7e49
+questions:
+- id: q1
+  title: How a rule declares its own entrypoints
+  prompt: Direction 7 says entrypoints are document-level by default and optional per rule, file-level only. Which per-rule form should docs show read?
+  context: This sets an authoring convention for every capability and decides whether the evidence feature gains an edge to governance (to reuse the entrypoint path contract) and whether CAP-TRACE-code-entrypoints changes. Measured at the Planning head, 94 of 685 rules already hold a file-path code span, but 84 of those 112 paths are test files and 17 are configuration files, which is not where a rule is built.
+  options:
+  - id: b
+    description: An explicit opt-in indented `Entrypoints:` line in the rule, files only, under the CAP-TRACE path contract; listed before the capability's frontmatter entrypoints; invalid or missing paths give a surface-only warning. No existing rule changes meaning; adds one feature edge (evidence to governance) and a CAP-TRACE and capability-writing update.
+    recommended: true
+  - id: a
+    description: Read any existing code span in the rule that names a workspace file. No new syntax, but test and config files show up as entrypoints today and some results differ by filesystem; the same edge is still needed.
+    recommended: false
+  - id: c
+    description: Document-level only for now; docs show lists the capability's frontmatter entrypoints. No edge, no CAP-TRACE or guidance change; the per-rule option of direction 7 is deferred to a later proposal.
+    recommended: false
+  allow_note: true
+- id: q2
+  title: docs show without a collection
+  prompt: When the pytest collection fails or is unavailable (plugin turned off, devkit installed as a standalone tool, a test module failing to import), should docs show fail or degrade?
+  context: This decides whether a rule can be read through docs show in consumer projects that opted out of the contract plugin and during broken-test states. It does not change what implemented or unverified mean; those are never shown without a collection. docs evidence keeps failing with its existing codes either way.
+  options:
+  - id: degrade
+    description: Print the full lookup (text, decisions, entrypoints, marker) with status planned or partial from the marker and none otherwise, no tests, and the warning RULE_EVIDENCE_UNCOLLECTED naming the collection code; exit 0 (1 under --strict).
+    recommended: true
+  - id: fail
+    description: Fail with the collection's error code and exit 2, like docs evidence. Simpler contract, but no rule can be read through docs show in those environments; resolve and refs still work.
+    recommended: false
+  allow_note: true
+activity_effort: medium
