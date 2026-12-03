@@ -1,0 +1,10 @@
+kind: feedback
+stage: collect-feedback
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-03T08:49:18.220240Z'
+status: completed
+summary: Swept this Development run and its diff; recorded FB-compact-long-command-test-path-length; duplicate FB-docs-consumer-e2e-tomlkit-private-insert (open; also fails the adaptive, catalog and dist snapshot E2E tests and just test-dist)
+findings: []
+checks:
+  swept: PASS recorded=1 duplicates=1
