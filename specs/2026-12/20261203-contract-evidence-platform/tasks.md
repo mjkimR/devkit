@@ -34,7 +34,7 @@ plan: PLAN-contract-evidence-platform
 
 ## Phase 2: Evidence measurement
 
-- [ ] **Task 2.1**: Measure the before and after evidence counts and the unverified rules
+- [x] **Task 2.1**: Measure the before and after evidence counts and the unverified rules
   - **_Boundary**: specs/2026-12/20261203-contract-evidence-platform/
   - _Requirements: AC-01, AC-04_
   - **Verification**: `uv run devkit docs evidence -n 0 --format json`; `devkit docs evidence --area <value>` and `devkit docs evidence <CAP ID>` per owned area and capability
