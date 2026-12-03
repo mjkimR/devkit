@@ -2,7 +2,7 @@
 id: PROP-proposal-lifecycle-capability-split
 title: Split CAP-DLV-proposal-lifecycle into single-capability documents
 summary: Splits CAP-DLV-proposal-lifecycle into one capability document per capability and repoints live references, so rule IDs later derive once from final single-capability documents.
-status: draft                         # draft | reviewing | accepted | rejected
+status: accepted                       # draft | reviewing | accepted | rejected
 created_at: 2026-12-03
 target_area: capabilities/delivery/
 priority: high                        # critical | high | medium | low
@@ -15,9 +15,19 @@ boundaries:
     - docs/capabilities/
     - docs/designs/delivery/DESIGN-proposal-handoff/
     - docs/domain/delivery/
+    - docs/usecases/delivery/UC-plan-and-hand-off-a-proposal.md
+    - docs/decisions/2026-10/20261022-document-id-aliases.md
+    - docs/decisions/2026-11/20261102-proposal-handoff.md
+    - docs/decisions/2026-11/20261104-namespace-milestone-roots.md
+    - docs/decisions/2026-11/20261110-partial-supersession-statements.md
+    - docs/decisions/2026-11/20261117-frontmatter-only-decision-status.md
+    - specs/2026-11/feedback/20261113-integration-prune-without-proposal.md
+    - specs/2026-11/20261116-formal-document-templates/feedback/handoff-skeleton-keeps-proposal-boundary.md
+    - specs/2026-11/20261117-handoff-sibling-alias-rewrite/feedback/refs-rewritten-notice-docstring.md
+    - specs/2026-11/20261116-formal-docs-feedback-handoff/feedback/proposal-lifecycle-capability-holds-mechanism-detail.md
+    - specs/2026-11/20261117-adr-body-metadata-removal/feedback/handoff-leaves-stale-sibling-proposal-aliases.md
   excludes:
-    - docs/decisions/
-    - specs/
+    - docs/materials/
 task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>
 decomposed_from: PROP-capability-contract-status
 workflow: sdd-proposal
@@ -48,6 +58,7 @@ measurable instead of anecdotal.
 ## 2. Technical Spike Questions
 
 - **Q6**: How does `CAP-DLV-proposal-lifecycle` split, and which inbound references need repointing (`devkit docs refs`)?
+  Answered in Planning decisions below and `target-docs.md` §1; the split option is settled by the user (q1, option a).
 
 ## 3. Proposed Design & Impact
 
@@ -59,13 +70,31 @@ Decided direction inherited from the parent (user), numbered as in the parent:
 
 Scope:
 
-- Split `CAP-DLV-proposal-lifecycle` into one CAP document per capability (handoff; Host-authorized lifecycle CLI;
-  review briefings and combined acceptance; approach precondition).
-- Keep the old ID as an alias on the primary successor (`ADR-document-id-aliases`).
-- Repoint live inbound references, including `CAP-DLV-proposal-planning`, `DESIGN-proposal-handoff`,
-  `DOMAIN-delivery-relationships`, `CAP-DLV-spec-bundles`, `CAP-DLV-delivery-workflows`, `CAP-DLV-project-policy` and
-  `CAP-HARN-command-mount`; confirm the set with `devkit docs refs` at Planning.
-- Docs only; `specs/` history stays unchanged.
+- Split `CAP-DLV-proposal-lifecycle` into one CAP document per capability, by command group (user decision, q1 option
+  a): CAP-DLV-proposal-authoring (`new`, `padr`, `check`), CAP-DLV-proposal-acceptance (`accept`, `accept-plan`,
+  `report`, decision boundaries) and CAP-DLV-proposal-handoff (`handoff`, composed handoff, `prune`). The duplicate
+  "Approach precondition" section is deleted; `CAP-DLV-delivery-workflows` already owns that rule.
+- CAP-DLV-proposal-handoff is the existing file renamed and keeps `CAP-DLV-proposal-lifecycle` in `aliases`
+  (`ADR-document-id-aliases`, `CAP-DOCS-document-model` §3.5 rule 5); it keeps section numbers §4.1 to §4.8.
+- Move text without changing rule, interface or code meaning; placement rules for shared text are in
+  `target-docs.md` §1.2.
+- Repoint every inbound reference in a current document (`target-docs.md` §1.3): the capabilities, design, domain and
+  use case named there, and, by `devkit rules fix` plus one manual repair, the five ADRs and five spec feedback files
+  that cite the old ID.
+- Docs only; completed spec bundles outside `feedback/` and materials stay as written and resolve through the alias.
+
+Planning decisions (host, within the approved scope):
+
+- **Alias holder**: CAP-DLV-proposal-handoff. It holds §4.1 to §4.4, which most inbound citations name (the
+  design, domain, four ADRs, the planning rules), so `devkit rules fix` lands those on the right document.
+- **Decision records**: `ADR-decision-ledger` makes an alias reference in an ADR a `RULE-document-reference` error
+  that `devkit rules fix` rewrites, and `CAP-DOCS-document-model` §3.5 rule 5 puts those ADRs and every spec
+  `feedback/` file in the rename's write scope. The boundary therefore owns those ten exact files; the edit is a
+  reference repair the spec constitution §2 permits, never a decision change.
+- **Successor IDs**: descriptive nouns of the capability, stable for `PROP-capability-rule-ids` slug derivation; no
+  sequence or section number in an ID.
+- **No PADR**: document structure under existing rules does not meet the `decision-writing` admission criteria.
+- **Design and domain impact**: ID repoint only (`target-docs.md` §6); operations unaffected.
 
 Direction item 1 applies here only as the reason for the split: slug IDs are assigned later by
 `PROP-capability-rule-ids`.
@@ -79,7 +108,8 @@ Non-Goals:
 - Blocking checks for planned rules without work.
 - Usecase-derived status display in the viewer (deferred by the user; a later proposal may add it).
 - Assigning rule IDs or changing rule wording beyond what the split needs.
-- Rewriting completed specs or decisions that cite the old ID.
+- Changing what a decision or completed spec states; the only edit to those files is the alias reference repair
+  named in Scope.
 
 Transition cost is not a constraint (user).
 
