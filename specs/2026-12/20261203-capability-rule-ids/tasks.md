@@ -20,14 +20,14 @@ plan: PLAN-capability-rule-ids
 ## Phase 2: Lookup
 
 - [x] **Task 2.1**: Rule lookup in the index, error codes, `resolve` and `refs` for rule IDs, with integration tests
-  - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/documents/repositories/index.py`, `packages/devkit-docs/src/devkit_docs/base/errors.py`, `packages/devkit-docs/src/devkit_docs/features/documents/usecases/browse.py`, `packages/devkit-docs/src/devkit_docs/features/documents/cli/commands.py`, `packages/devkit-docs/tests/integration/features/documents/`
+  - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/documents/repositories/index.py`, `packages/devkit-docs/src/devkit_docs/base/errors.py`, `packages/devkit-docs/src/devkit_docs/features/documents/usecases/browse.py`, `packages/devkit-docs/src/devkit_docs/features/documents/cli/commands.py`, `packages/devkit-docs/tests/integration/features/documents/`, `docs/usecases/documents/UC-find-the-right-documents.md` (scope extension: its extensions restate the lookup failure codes of CAP-DOCS-document-lookup, which gains DOCS_RULE_UNRESOLVED and DOCS_RULE_DUPLICATE)
   - _Requirements: AC-05, AC-06, AC-07_
   - **Verification**: `uv run pytest packages/devkit-docs/tests/integration/features/documents`
 
 ## Phase 3: Checks
 
 - [x] **Task 3.1**: `RULE-capability-rule-ids` rule and bundle asset, with rule tests and sync outputs
-  - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/governance/usecases/capability_rule_ids.py`, `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/capability_rule_ids/`, `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/bundle.toml`, `packages/devkit-docs/tests/integration/bundles/docs/test_distribution.py`, `.devkit/installation.json` (sync output)
+  - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/governance/usecases/capability_rule_ids.py`, `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/capability_rule_ids/`, `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/bundle.toml`, `packages/devkit-docs/tests/integration/bundles/docs/test_distribution.py`, `.devkit/installation.json` (sync output), `packages/devkit-docs/README.md` (scope extension: the package README restates the docs rule set and the resolve and refs arguments that RULE-capability-rule-ids and CAP-DOCS-document-lookup change)
   - _Requirements: AC-08_
   - **Verification**: `uv run pytest packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/capability_rule_ids`
 - [x] **Task 3.2**: `RULE-document-reference` fragment checks and whole-citation bracket fix, with rule tests

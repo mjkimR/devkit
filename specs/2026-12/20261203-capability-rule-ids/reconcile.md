@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-capability-rule-ids
-status: pending
+status: resolved
 targets:
   - file: docs/capabilities/documents/CAP-DOCS-document-model.md
     resolution: modified
@@ -9,6 +9,8 @@ targets:
   - file: docs/capabilities/governance/CAP-GOV-spec-rules.md
     resolution: modified
   - file: docs/capabilities/viewer/CAP-VIEW-repository-viewer.md
+    resolution: modified
+  - file: docs/usecases/documents/UC-find-the-right-documents.md
     resolution: modified
 formal_docs:
   design: "none: the only DESIGN documents cover the delivery and distribution areas; no design owns the document index, parse memo or lookup commands, and the slug derivation is a capability interface (CAP-DOCS-document-model 3.6)"
@@ -39,9 +41,13 @@ The targets follow `PROP-capability-rule-ids-target` and the diff `0f775a779..HE
   rules' tests.
 - `CAP-VIEW-repository-viewer`: rule 3 of 4.4 renamed to `Supersession identity`; no behavior change.
 
-`UC-find-the-right-documents` keeps its steps: rule lookup uses the same `resolve` and `refs` commands, and its
-extensions already route unresolved lookups. Search keeps indexing rule text lexically (`CAP-DOCS-document-search`).
-No quick reference or package README documents `resolve` or `refs` output.
+- `UC-find-the-right-documents` keeps its main steps (rule lookup uses the same `resolve` and `refs` commands); new
+  extensions 2c and 2d route `DOCS_RULE_UNRESOLVED` and `DOCS_RULE_DUPLICATE` (scope extension recorded on Task 2.1).
+- `packages/devkit-docs/README.md` (support, not a Living Spec target): the rule list now names
+  `capability-rule-ids` and the previously missing `decision-supersession`, and the command line names rule IDs
+  (scope extension recorded on Task 3.1).
+
+Search keeps indexing rule text lexically (`CAP-DOCS-document-search`).
 
 ## Placeholder repair
 
@@ -70,4 +76,6 @@ None carried from Planning.
 
 ## Deferred work
 
-None.
+- `ARCH-05-1-containers` still says "the nine document rules" for `devkit_docs.features.governance`; it was already
+  stale at the base (ten rules) and now trails by two. `docs/architecture/` is outside this unit's write scope, so
+  the Host owns the one-word repair (drop the count or say eleven).

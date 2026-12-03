@@ -3,9 +3,11 @@
 The devkit document system for AI coding agents, built on [devkit](../../README.md). One Python package ships:
 
 - the document model: kinds, IDs, frontmatter, references, aliases, namespaces and the document index;
-- the `devkit docs` command group (`devkit.commands`): `resolve`, `refs`, `list` and `search`;
-- the auto-selected `docs` bundle and its document rules (`document-reference`, `id-convention`, `spec-format`,
-  `traceability-link`, `document-summary`, `steering-documents`, `ux-links`, `ux-coverage`, `code-entrypoints`);
+- the `devkit docs` command group (`devkit.commands`): `resolve`, `refs`, `list` and `search`; `resolve` and `refs`
+  also take a capability rule ID `<CAP ID>#<slug>`;
+- the auto-selected `docs` bundle and its document rules (`document-reference`, `capability-rule-ids`,
+  `decision-supersession`, `id-convention`, `spec-format`, `traceability-link`, `document-summary`,
+  `steering-documents`, `ux-links`, `ux-coverage`, `code-entrypoints`);
 - the `[tool.docs]` settings (document namespaces) and their config template;
 - the `devkit.context_documents` provider (`features/documents/services/context_documents.py`): `devkit get-context`
   lists a registered namespace's mirror of a `docs/`-rooted context directory (`docs/packages/<name>/steering/`)
