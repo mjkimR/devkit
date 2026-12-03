@@ -22,8 +22,8 @@ class ContractMarkerInvalidError(DocsError):
     code = "CONTRACT_MARKER_INVALID"
     input_error = True
     fix = (
-        'Pass one or more rule IDs as positional strings, e.g. @pytest.mark.contract("CAP-X-name#rule-slug") '
-        f"({DEVKIT} docs resolve <CAP ID> lists a capability's rules)"
+        'Pass one or more rule IDs as positional strings, e.g. @pytest.mark.contract("CAP-X-name#rule-slug"); '
+        f"{DEVKIT} docs list capability shows the capabilities"
     )
 
 
