@@ -2,7 +2,7 @@
 id: PROP-contract-test-marker
 title: contract pytest marker with collection-time validation and coverage report
 summary: Adds a contract pytest marker that every package suite validates at collection against rule IDs, and a coverage report built from the same collected markers, so test evidence links to single rules.
-status: reviewing                     # draft | reviewing | accepted | rejected
+status: accepted                     # draft | reviewing | accepted | rejected
 created_at: 2026-12-03
 target_area: capabilities/documents/
 priority: high                        # critical | high | medium | low
