@@ -1,0 +1,10 @@
+kind: feedback
+stage: collect-feedback
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-03T08:57:54.582138Z'
+status: completed
+summary: Swept Planning turn 1 (area measurement, criteria, acceptance); no tool or asset defects observed; the area/path ownership gap is a scope question in the worker envelope, not feedback
+findings: []
+checks:
+  swept: PASS recorded=0 duplicates=0
