@@ -92,21 +92,24 @@ Target documents: `target-docs.md`. Evidence: `MAT-contract-marker-planning-evid
 
 - **Q2 (plugin home)**, `PADR-contract-marker-plugin`: the plugin is `devkit_docs.adapters.pytest_plugin`, loaded
   through a `pytest11` entry point of `devkit-docs`, so the root run, `just test <module>` and package-directory
-  runs all load it without any `conftest.py` or `-p` option. Every workspace pytest configuration except
-  `devkit-dist` sets `required_plugins = ["devkit-docs"]`; every one adds `--strict-markers`; `devkit-dist` declares
-  the marker in `markers` so `just test-dist` (no `devkit-docs`) accepts markers unvalidated. No source import edge
-  is added, and `devkit-dist` configuration names no `devkit_docs` module. The consumer effect of the entry point is
-  Planning question q1.
+  runs all load it without any `conftest.py` or `-p` option. It acts only when the run's `required_plugins` names
+  `devkit-docs`, which every workspace pytest configuration except `devkit-dist` sets; every one adds
+  `--strict-markers`; `devkit-dist` declares the marker in `markers`, so its package runs and `just test-dist` (no
+  `devkit-docs`) accept markers unvalidated and the full root run validates them. An invalid marker is a collection
+  error of its module carrying the code; the run fails, and under `pytest-xdist` other modules may still run. No
+  source import edge is added, and `devkit-dist` configuration names no `devkit_docs` module. Whether consumers get
+  validation too (no `required_plugins` condition) is Planning question q1.
 - **Q3' (evidence source)**, `PADR-collected-rule-evidence`: settled here for both proposals. The index comes only
   from `pytest --collect-only` with the plugin's `--contract-index PATH`, from one complete collection; there is no
   static scan. `devkit docs evidence` runs that collection from the workspace root with its own interpreter and the
   project's pytest configuration and deletes the temporary index. Full collection costs 1.9-8.4 s here.
   Recommendation for `PROP-rule-status-lookup`: reuse the `devkit_docs.features.evidence` collection use case for
   the lookup and the status report; accept one collection per call or add a cache keyed by the test tree.
-- **Skipped and xfail tests**: a collected marker test counts unless it carries an unconditional `skip` or any
-  `xfail` mark; a `skipif` with a runtime condition counts and is flagged `conditional`; excluded tests stay listed
-  with their reason. An `xfail` declares the behavior does not hold yet, and an unconditional skip never runs, so
-  neither may promote a rule to `implemented`.
+- **Skipped and xfail tests**: a collected marker test counts unless it carries `skip` or an `xfail` with no
+  condition; every `skipif` and conditional `xfail` counts and is flagged `conditional`; excluded tests stay listed
+  with their reason. The judgment uses the mark's form only, because boolean conditions are already evaluated at
+  import and would make evidence differ per host. An unconditional `xfail` declares the behavior does not hold, and
+  `skip` never runs, so neither may promote a rule to `implemented`.
 - **Report surface**: `devkit docs evidence [ID]...` with `--area`, `--uncovered`, paging, `--format text|json`;
   `[RULE_EVIDENCE: ...]`, `[EVIDENCE_TEST: ...]` and `[EVIDENCE_SUMMARY: ...]` lines or one JSON object; exit `0`
   with uncovered rules, `2` on `EVIDENCE_COLLECTION_FAILED` or `EVIDENCE_COLLECTION_UNAVAILABLE`
@@ -118,6 +121,8 @@ Target documents: `target-docs.md`. Evidence: `MAT-contract-marker-planning-evid
 - **Feature home**: a new `devkit_docs.features.evidence` feature with edges to `devkit_docs.features.documents`
   and `devkit_dist.features.project` in `.devkit/architecture.toml`; the pytest adapter sits beside
   `adapters/cli.py` (`ARCH-05-2-components` 1.1).
+- **Not taken from challenger-01**: no `test-affected` selection for marked tests after a docs-only rule rename; the
+  full CI run, which the user trusts as the gate, catches a stale marker.
 - **Size**: M holds: one plugin, one feature with one command, ten one-to-two-line configuration edits and one new
   capability. `dev_effort` stays `medium`.
 

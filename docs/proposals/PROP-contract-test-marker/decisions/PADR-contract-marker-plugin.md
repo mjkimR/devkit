@@ -1,7 +1,7 @@
 ---
 id: PADR-contract-marker-plugin
 title: Contract marker plugin ships in devkit-docs through pytest11
-summary: "For validating contract markers in every suite without a forbidden import edge, we ship the plugin in devkit-docs as a pytest11 entry point required by each workspace pytest configuration, covering root and package runs, accepting that consumers installing devkit-docs load it too."
+summary: "For validating contract markers in every suite without a forbidden import edge, we ship the plugin in devkit-docs as a pytest11 entry point that acts only where required_plugins names devkit-docs, leaving consumers untouched, accepting that devkit-dist package runs do not validate."
 proposal: PROP-contract-test-marker
 status: draft
 created_at: 2026-12-03
@@ -34,42 +34,50 @@ and entry-point targets, and its tests run in an environment without `devkit-agt
 - No new import edge from a lower package, and no `devkit_docs` module path named in `devkit-dist` configuration.
 - The dist-only environment keeps passing when its tests carry `contract` markers.
 - A missing plugin is loud, never a silent loss of validation.
+- No effect on consumer test runs that install `devkit-docs`, where `contract` may already be a marker of their own.
 - Least configuration to keep in step across ten configuration files.
 
 ## 3. Considered Options
 
 | Option | Coverage | Import constraints | Cost |
 | --- | --- | --- | --- |
-| A. Plugin in `devkit-docs`, `pytest11` entry point, `required_plugins` in each workspace configuration (selected) | Every run of the workspace environment, whatever its configuration file | No source import; `devkit-dist` configuration names no module | One entry point, one ini line per file; consumers who install `devkit-docs` load the plugin |
-| B. Plugin module in `devkit-docs` loaded by `-p` in each `addopts` | Every configuration but `devkit-dist`, whose `addopts` cannot name a `devkit_docs` module and whose dist-only environment lacks it | `devkit-dist` excluded, so its package runs never validate | One `-p` per file; no consumer effect |
+| A. Plugin in `devkit-docs`, `pytest11` entry point, active in every environment that installs it | Every workspace run, `devkit-dist` package runs included | No source import; `devkit-dist` configuration names no module | Consumers load it; a consumer test already using its own `contract` marker fails collection |
+| A'. As A, but the plugin acts only when the run's `required_plugins` names `devkit-docs` (selected) | Every workspace run except `devkit-dist` package runs, which the full root run covers | As A | One ini line per file; no consumer effect |
+| B. Plugin module in `devkit-docs` loaded by `-p` in each `addopts` | Same as A', since `devkit-dist` `addopts` cannot name a `devkit_docs` module | As A | One `-p` per file; no loud check for a missing plugin, so A' dominates it |
 | C. Root `conftest.py` | Full root run only; package runs never load it | None | Fails the package-directory driver |
 | D. Plugin in `devkit-core` | Would need the document index | `devkit-core` would import an application package | Forbidden |
 | E. Plugin in `tools/devkit-dev` | Every workspace run | `devkit-dev` would import `devkit_docs` against its bundle-only layout | Splits the marker from the `devkit-docs` evidence command consumers get |
 
 ## 4. Decision Outcome
 
-Chosen option: A, because it is the only option that validates in every workspace run (coverage driver) while no
-configuration of `devkit-dist` names a `devkit_docs` module (import driver). Pending Planning question q1: if the
-user keeps the plugin out of consumer environments, option B replaces it and `devkit-dist` package runs validate
-only through the full root run.
+Chosen option: A', because it validates in every workspace configuration that can load `devkit-docs` (coverage
+driver), names no `devkit_docs` module in `devkit-dist` configuration (import driver) and leaves consumer runs
+untouched (consumer driver). Pending Planning question q1: if the user wants consumers to get validation too, option
+A replaces it (clause 2 drops the activation condition and `devkit-dist` package runs validate as well).
 
 1. The plugin is the transport adapter `devkit_docs.adapters.pytest_plugin`, registered under pytest's `pytest11`
    entry-point group as `devkit-contract` in `devkit-docs`. → CAP-DOCS-contract-evidence (planned) rule "Plugin"
    (MUST).
-2. The plugin registers the `contract` marker in `pytest_configure` and imports nothing beyond pytest at load; it
-   loads the document index only when a collected item carries the marker, so a run without markers pays no index
-   cost. → CAP-DOCS-contract-evidence (planned) rule "Inert without markers" (MUST).
-3. The plugin calls a use case of the new `devkit_docs.features.evidence` feature to validate markers; the feature
+2. The plugin acts only when the run's `required_plugins` ini value names `devkit-docs`; otherwise it registers
+   nothing and validates nothing. → CAP-DOCS-contract-evidence (planned) rule "Activation" (MUST).
+3. When active, it registers the `contract` marker in `pytest_configure`, imports nothing beyond pytest at load and
+   loads the document index only when a collected item carries the marker. → CAP-DOCS-contract-evidence (planned)
+   rule "Activation" (MUST).
+4. An invalid or unresolved marker is reported as a collection error of the item's module carrying the code, the
+   node ID and the argument; the run exits non-zero and the module's tests do not run. Serially no test runs; under
+   `pytest-xdist` other modules may still run, since stopping the whole distributed run would depend on xdist
+   internals. → CAP-DOCS-contract-evidence (planned) rule "Validation at collection" (MUST).
+5. The plugin calls a use case of the new `devkit_docs.features.evidence` feature to validate markers; the feature
    depends on `devkit_docs.features.documents` and `devkit_dist.features.project`. → `ARCH-05-2-components` 1.1.
-4. The root and every package `[tool.pytest.ini_options]` except `devkit-dist` set
-   `required_plugins = ["devkit-docs"]`, so a run whose environment lacks the plugin or disables autoload stops
-   before collection.
-5. Every `[tool.pytest.ini_options]`, `devkit-dist` included, adds `--strict-markers` to `addopts`, so a misspelled
+6. The root and every package `[tool.pytest.ini_options]` except `devkit-dist` set
+   `required_plugins = ["devkit-docs"]`, which both activates the plugin and stops a run whose environment lacks it
+   (or disables autoload) before collection.
+7. Every `[tool.pytest.ini_options]`, `devkit-dist` included, adds `--strict-markers` to `addopts`, so a misspelled
    marker name fails instead of silently dropping evidence. The tree collects all 7519 items under
    `--strict-markers` at the Planning head.
-6. `devkit-dist` declares the marker in its `markers` ini list and sets no `required_plugins`, so its dist-only
-   run accepts `contract` markers without validating them; the workspace runs validate them.
-7. The project for validation is the devkit project containing pytest's `rootpath`, found the way `devkit docs`
+8. `devkit-dist` declares the marker in its `markers` ini list and sets no `required_plugins`, so its dist-only and
+   package runs accept `contract` markers unvalidated; the full root run validates them.
+9. The project for validation is the devkit project containing pytest's `rootpath`, found the way `devkit docs`
    commands find it from the working directory.
 
 ## 5. Consequences
@@ -77,9 +85,15 @@ only through the full root run.
 - Good: one mechanism covers the root run, `just test <module>`, package-directory runs and `test-affected`; the
   packages without their own pytest configuration inherit the root file.
 - Good: no source import edge; `devkit-dist` configuration stays free of `devkit_docs` module paths.
-- Bad: any environment that installs `devkit-docs` (a consumer's dev dependencies included) loads the plugin. It
-  only registers the `contract` marker until a test uses it; `-p no:devkit-contract` disables it.
-- Bad: the dist-only run cannot validate `devkit-dist` markers; the workspace runs do.
+- Good: a consumer's own `contract` marker keeps working; consumers can opt in by naming `devkit-docs` in their
+  `required_plugins`.
+- Bad: `just test devkit-dist`, package-directory runs of `devkit-dist` and `just test-dist` do not validate its
+  markers; the full root run in CI does.
+- Bad: a stale marker left by a rule rename in a docs-only change passes `just test-affected` (its selection does not
+  re-collect marked tests) and fails the full CI run, which the user trusts as the gate.
+- Risk: a virtual environment not re-synced after this lands lacks the entry point, and `required_plugins` stops
+  every `just test` run (`scripts/module.sh` runs `uv run --no-sync`) until `uv sync` or `just init`; pytest's
+  "Missing required plugins" message names the plugin.
 - Risk: the `devkit-core`, `devkit-advisory` and `devkit-cli` test configurations require an application
   package's plugin. This is test-environment configuration, not an import; the workspace environment always
   installs `devkit-docs`.
@@ -87,8 +101,10 @@ only through the full root run.
 ## 6. Confirmation
 
 - `pytester` tests of `devkit_docs.adapters.pytest_plugin` under `packages/devkit-docs/tests/`: an unresolved rule
-  ID, a document ID without a rule fragment and a malformed marker each fail collection with no test run, serially
-  and under `-n 2`; a valid ID collects; a run without markers loads no index.
+  ID, a document ID without a rule fragment and a malformed marker each fail collection with the code, node ID and
+  argument, serially (no test runs) and under `-n 2` (non-zero exit, the module does not run); a valid ID collects;
+  a run without markers loads no index; without `devkit-docs` in `required_plugins` the plugin registers nothing.
 - A test that reads every `[tool.pytest.ini_options]` in the workspace and asserts `--strict-markers` everywhere,
   `required_plugins` everywhere but `devkit-dist`, and the marker declaration in `devkit-dist`.
-- `just test-dist` passes with a `contract` marker present in a `devkit-dist` test.
+- A `pytester` test runs a marked fixture under `-c` with the `devkit-dist` ini and `-p no:devkit-contract` and
+  collects it without warning or error.

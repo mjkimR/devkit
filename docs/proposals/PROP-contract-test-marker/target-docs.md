@@ -32,30 +32,34 @@ Business rules (bold names give the rule IDs):
    more positional rule IDs as strings, no keyword arguments. A marker may sit on a function, class, module
    `pytestmark` or `pytest.param`; every form counts the same.
 2. **Plugin**: `devkit-docs` registers the plugin `devkit_docs.adapters.pytest_plugin` under pytest's `pytest11`
-   entry-point group as `devkit-contract`. WHILE `devkit-docs` is installed, every pytest run of that environment
-   loads it, whatever its configuration file.
-3. **Inert without markers**: the plugin MUST register the `contract` marker and MUST NOT load the document index
-   until a collected item carries the marker.
+   entry-point group as `devkit-contract`; every pytest run of an environment that installs `devkit-docs` loads it.
+3. **Activation**: the plugin MUST act only WHILE the run's `required_plugins` names `devkit-docs`; otherwise it MUST
+   register and validate nothing. When active it registers the `contract` marker and MUST NOT load the document
+   index until a collected item carries the marker. (Pending q1: option A removes the `required_plugins`
+   condition.)
 4. **Validation at collection**: WHEN a collected item carries a `contract` marker whose argument is not a string,
    names a document without a rule fragment, carries a keyword argument or has no argument, the run MUST fail
    collection with `CONTRACT_MARKER_INVALID`; WHEN an argument does not resolve to a rule, with
-   `DOCS_RULE_UNRESOLVED`. The failure names the node ID and the argument, and no test runs, serially or under
-   `pytest-xdist`.
+   `DOCS_RULE_UNRESOLVED`. The error is a collection error of the item's module naming the code, the node ID and the
+   argument; the run exits non-zero and the module's tests do not run (serially, no test runs).
 5. **Canonical IDs**: an argument written with a document alias resolves to the rule of the current document,
    through the same resolution as `devkit docs resolve`.
-6. **Collected index**: WHEN pytest runs with `--contract-index PATH`, the plugin MUST write one JSON object to
-   `PATH` after a complete collection: the collected node IDs per canonical rule ID with their counting fields.
+6. **Collected index**: WHEN pytest runs with `--collect-only --contract-index PATH`, the plugin MUST write one JSON
+   object to `PATH` after the collection: the collected node IDs per canonical rule ID with their counting fields.
+   `--contract-index` without `--collect-only` is a usage error.
    Only this option writes it; nothing stores it.
-7. **Counted tests**: a collected marker test counts as evidence unless it carries an unconditional skip (`skip`,
-   or `skipif` with a literal true condition) or any `xfail` mark; a `skipif` with a runtime condition counts and is
-   reported `conditional`. Excluded tests stay in the index with `reason` `skip` or `xfail`. No test result is read.
+7. **Counted tests**: a collected marker test counts as evidence unless it carries a `skip` mark or an `xfail` mark
+   with no condition argument, judged by the mark's form, never by an evaluated condition; every `skipif` and every
+   conditional `xfail` counts and is reported `conditional`. Excluded tests stay in the index with `reason` `skip` or `xfail`. No test result is read.
 8. **Evidence report**: `devkit docs evidence` MUST obtain the index only by running `python -m pytest
    --collect-only --contract-index <temporary file>` with its own interpreter from the workspace root under the
-   project's pytest configuration, and MUST delete the temporary file before exiting.
+   project's pytest configuration, and MUST delete the temporary file before exiting. pytest exit `0` or `5` (no
+   tests collected) yields the report.
 9. **Workspace configuration**: in this repository every `[tool.pytest.ini_options]` adds `--strict-markers`; all
    but `devkit-dist` set `required_plugins = ["devkit-docs"]`; `devkit-dist` declares the `contract` marker in
-   `markers` so its dist-only run accepts markers without validating them. Enforced by a configuration test in
-   `packages/devkit-docs/tests/`.
+   `markers` so its package and dist-only runs accept markers without validating them; the full root run validates
+   them. Enforced by a configuration test in `packages/devkit-docs/tests/`. After upgrading, an environment needs a
+   sync (`uv sync` or `just init`) before `required_plugins` finds the plugin.
 
 Interface section (4.x):
 
@@ -71,15 +75,15 @@ Interface section (4.x):
   selection, then the shared `[PAGE: ...]` and `[NEXT_CMD: ...]` lines. An empty selection still prints the
   summary line (`rules=0`) and `[PAGE: ...]` with `count=0`.
 - **JSON output** (`ARCH-08-1-agent-output` 4): one compact object
-  `{"head","summary":{"rules","covered","uncovered","collected"},"rules":[{"id","document","tests":[{"node","counted","reason","conditional"}]}],"page":{"total","offset","limit","count","next"},"notices":[]}`;
-  `tests` is always present in JSON.
+  `{"head","summary":{"rules","covered","uncovered","collected"},"rules":[{"id","document","tests":[{"node","counted","reason","conditional"}]}],"total","offset","limit","next","notices":[]}`,
+  with the paging keys at the top level as in `docs list` and `docs refs`; `tests` is always present in JSON.
 - **Exit codes**: `0` when the report is produced, uncovered rules included (missing evidence is data, not a
-  failure; no blocking check for rules without tests). `2` on `EVIDENCE_COLLECTION_FAILED` (pytest collection ended
-  with an error or interruption; the advisory carries the bounded collection output, including any
+  failure; no blocking check for rules without tests). `2` on `EVIDENCE_COLLECTION_FAILED` (pytest exited other than `0` or
+  `5`; the advisory carries the bounded collection output, including any
   `CONTRACT_MARKER_INVALID` or `DOCS_RULE_UNRESOLVED` lines), `EVIDENCE_COLLECTION_UNAVAILABLE` (pytest cannot be
   imported by the interpreter running devkit; `[ACTION]` run it through the project environment,
-  `uv run devkit docs evidence`), `DOCS_RULE_UNRESOLVED` or the lookup's existing not-found code for an `ID`
-  argument, and `ARGUMENT_INVALID` for a bad `--limit` or `--offset`.
+  `uv run devkit docs evidence`), `DOCS_ID_UNRESOLVED`, `DOCS_ID_DUPLICATE`, `DOCS_RULE_UNRESOLVED` or
+  `DOCS_RULE_DUPLICATE` for an `ID` argument, and `ARGUMENT_INVALID` for a bad `--limit` or `--offset`.
 - **Library**: `devkit_docs.features.evidence.usecases` exposes the collection use case that returns the index;
   later proposals call it rather than reading markers themselves. It joins `public_modules` only when a package
   other than `devkit-docs` imports it.
