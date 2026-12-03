@@ -52,7 +52,8 @@ Entrypoints outside this proposal's test paths, 220 DLV rules; their candidate t
 | CAP-DLV-release-handbook | 21 | tools/devkit-dev, scripts | `tools/devkit-dev/tests/integration/test_handbook_script.py` |
 
 The other GOV capabilities (`CAP-GOV-evaluation-lifecycle` 12, `CAP-GOV-rule-authoring` 7, `CAP-GOV-rules-engine` 17)
-are not spec-bundle rules and stay with the other backfill proposals.
+are implemented in devkit-agt. Under the answer `dlv-outside-paths` (`by-test-path`), `PROP-contract-evidence-platform`
+covers them and the 220 DLV rules above; tags this proposal's tests add for them still count in its report.
 
 ## Owned test inventory
 
