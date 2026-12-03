@@ -1,7 +1,7 @@
 ---
 id: CAP-DOCS-document-lookup
 title: Document Lookup
-summary: "Defines devkit docs resolve, refs, supersession and list: map IDs to paths, follow references both ways, and browse documents by kind, status (with a notice for an unused status), area, text, frontmatter field, history, namespace or owned code path, with feedback by severity, paging and JSON output."
+summary: "Defines devkit docs resolve, refs, supersession and list: map document and capability rule IDs to paths, follow references of a document or rule both ways, and browse documents by kind, status, area, frontmatter field, history, namespace or owned code path, with paging and JSON output."
 area: documents
 status: active
 usecases:
@@ -16,7 +16,8 @@ created_at: 2026-10-13
 ## 1. Summary
 
 Four commands give an agent deterministic access to the document index (`CAP-DOCS-document-model`): `devkit docs
-resolve` maps IDs to paths, `devkit docs refs` follows the references of one document in either direction, and
+resolve` maps document IDs and capability rule IDs to paths, `devkit docs refs` follows the references of one
+document or rule in either direction, and
 `devkit docs list` browses documents with filters. `devkit docs supersession` lists a decision's replacements and their replaced scope. They are the exact-match counterpart of `devkit docs search`
 (`CAP-DOCS-document-search`), which ranks by meaning when the ID is not known. Each call loads the index through
 the parse memo of `CAP-DOCS-document-model` where the workspace has one (section 3.4 there), so a repeated call in an
@@ -52,24 +53,37 @@ changes an argument, output, code or exit status.
 
 ### 3.2 `devkit docs resolve ID...`
 
-1. Prints one `[DOCUMENT: ...]` line per resolved ID, in argument order. An ID argument may be an alias
-   (`CAP-DOCS-document-model` section 3.5): the line names the canonical document and adds `alias=<alias>`; no notice
-   is emitted.
-2. Each unresolved or duplicated ID (a colliding alias included) MUST be reported as an error after the lines that
-   did resolve (`DOCS_ID_UNRESOLVED`, `DOCS_ID_DUPLICATE`); the command then exits `2`.
+1. **Resolved documents**: Prints one `[DOCUMENT: ...]` line per resolved ID, in argument order. An ID argument may
+   be an alias (`CAP-DOCS-document-model` section 3.5): the line names the canonical document and adds
+   `alias=<alias>`; no notice is emitted.
+2. **Resolve errors**: each unresolved or duplicated ID (a colliding alias included) or rule ID MUST be reported as an
+   error after the lines that did resolve (`DOCS_ID_UNRESOLVED`, `DOCS_ID_DUPLICATE`, `DOCS_RULE_UNRESOLVED`,
+   `DOCS_RULE_DUPLICATE`); the command then exits `2`.
+3. **Resolved rules**: WHEN an argument is a rule ID `<CAP ID>#<slug>` (`CAP-DOCS-document-model` section 3.6),
+   `resolve` MUST print one
+   `[CAP_RULE: <CAP ID>#<slug> document=<CAP ID> document_status= path= line= name=]` line in argument order among
+   the `[DOCUMENT: ...]` lines, with the canonical rule ID, the capability's own `status` as `document_status`, the
+   rule's line and its bold name; a document part written as an alias adds `alias=<alias>`. A rule has no `status`
+   of its own here (`ADR-rule-references`).
 
 ### 3.3 `devkit docs refs ID`
 
 1. `--direction out` (default) lists the documents ID references; `--direction in` the documents that reference ID.
 2. One `[REF: <id> ...]` line per document on the other side, in ID order. `fields` lists where the references are
-   (`body` or frontmatter field names, sorted, comma-separated), `count` how many references there are.
+   (`body` or frontmatter field names, sorted, comma-separated), `count` how many references there are. A document
+   argument counts every rule citation of the document as a reference to it.
 3. `path=-` and `status=-` mark an ID that no single document declares: a dangling reference, or a duplicated ID.
 4. The `proposal` provenance field is not a reference and MUST NOT appear.
-5. An unresolvable ID argument fails with `DOCS_ID_UNRESOLVED` or `DOCS_ID_DUPLICATE` (exit `2`); an alias argument
-   names its document.
+5. **Refs errors**: an unresolvable ID argument fails with `DOCS_ID_UNRESOLVED` or `DOCS_ID_DUPLICATE`, and an
+   unresolvable rule ID with `DOCS_RULE_UNRESOLVED` or `DOCS_RULE_DUPLICATE` (exit `2`); an alias argument names its
+   document.
 6. **Aliases**: `--direction in` includes references written with an alias that resolves to the document;
    `--direction out` groups a reference written with an alias under its canonical ID, as one target with the
    references written either way.
+7. **Rule refs**: WHEN the argument is a rule ID `<CAP ID>#<slug>`, `--direction in` MUST list the documents whose
+   citations name that rule (the document part its ID or a resolving alias, the fragment exactly the slug) and
+   `--direction out` the references written inside the rule's extent, with the same lines, paging and JSON page
+   shape; the JSON `id` and `[NEXT_CMD: ...]` carry the canonical rule ID.
 
 ### 3.3a `devkit docs supersession ID`
 
@@ -166,6 +180,8 @@ changes an argument, output, code or exit status.
 ```bash
 devkit docs supersession ADR-example                # replaced decisions and replacement scopes
 devkit docs resolve CAP-CORE-search UC-find-docs     # the path of each ID
+devkit docs resolve 'CAP-CORE-search#ranking'       # the path and line of one capability rule
+devkit docs refs 'CAP-CORE-search#ranking' --direction in  # who cites that rule
 devkit docs refs CAP-CORE-search                      # what it references
 devkit docs refs CAP-CORE-search --direction in       # what references it
 devkit docs list usecase --status active --area core  # browse
@@ -191,7 +207,9 @@ devkit docs list feedback --status resolved            # resolved feedback, with
 ```
 
 `resolve` prints `[DOCUMENT: <id> kind= status= path=]`, with `alias=<alias>` appended when the argument was an
-alias; `list` prints
+alias, and for a rule ID
+`[CAP_RULE: <CAP ID>#<slug> document=<CAP ID> document_status= path= line= name=]`, with `alias=<alias>` appended
+when the document part was an alias; `list` prints
 `[DOCUMENT: <id> kind= status= path= [overlay fields] tasks= task_kind= planning_effort= dev_effort= severity= scope= target= namespace= title=]`, `tasks=` only on spec lines, `task_kind=`, `planning_effort=` and `dev_effort=` only on proposal lines, `severity=`, `scope=` and
 `target=` only on feedback lines, `namespace=` only with registered namespaces, and the overlay fields (3.6), such as
 `planning_branch=`, only on documents an overlay names. Values follow devkit's sentinel conventions: `-` for empty, `yes`/`no` for booleans, a JSON
@@ -204,14 +222,14 @@ string when the value holds whitespace, quotes, brackets, `=` or a backslash.
 
 | Command | Keys |
 | --- | --- |
-| `resolve` | `documents` (document records: `id`, `kind`, `path`, `status`, `title`, `area`, `summary`, plus `alias`: the alias argument, `null` for a declared ID), `errors` (advisory objects), `notices` |
+| `resolve` | `documents` (document records: `id`, `kind`, `path`, `status`, `title`, `area`, `summary`, plus `alias`: the alias argument, `null` for a declared ID), `rules` (one per rule ID argument: `id` the canonical rule ID, `document`, `slug`, `name`, `path`, `line`, `document_status`, `alias`), `errors` (advisory objects), `notices` |
 | `supersession` | `id`, `supersedes`, `superseded_by` (records: `id`, `path`, `status`, `scope`, `line`, `text`), `notices` |
-| `refs` | `id`, `direction`, `total`, `offset`, `limit`, `items` (`id`, `path`, `status`, `references`: `target`, `source`, `path`, `field`, `line`, `column`, `bracket`), `notices`; `path` and `status` are `null` for an ID no single document declares |
+| `refs` | `id` (the canonical document or rule ID), `direction`, `total`, `offset`, `limit`, `items` (`id`, `path`, `status`, `references`: `target`, `source`, `path`, `field`, `line`, `column`, `bracket`, `rule`), `notices`; `path` and `status` are `null` for an ID no single document declares |
 | `list` | `total`, `hidden` (the page line's `hidden`), `offset`, `limit`, `namespace` (the selection, `null` for every namespace), `documents` (document records plus `namespace`, `historical` (`true` for a document historical by rule 7 or 8 of `CAP-DOCS-document-model`), `tasks` (spec records); proposal records also `task_kind`, `planning_effort`, `dev_effort`; feedback records also `severity`, `scope`, `target`; a key without a value is left out; the fields of a status overlay (3.6), its `status` replacing the declared one), `notices` |
 
 ### 4.4 Exit Codes
 
-`0` success; `2` an unresolved or duplicated ID, or an argument error. Warnings exit `0` (`1` under `--strict`);
+`0` success; `2` an unresolved or duplicated ID or rule ID, or an argument error. Warnings exit `0` (`1` under `--strict`);
 notices always exit `0`.
 
 ### 4.5 Error Codes
@@ -220,6 +238,8 @@ notices always exit `0`.
 | --- | --- | --- | --- |
 | `DOCS_ID_UNRESOLVED` | `ERROR` (`INPUT_ERROR`) | `UnresolvedIdError` | No document declares the ID. |
 | `DOCS_ID_DUPLICATE` | `ERROR` (`MAINTENANCE`) | `DuplicateIdError` | More than one document declares the ID; `[TARGET]` lists them. |
+| `DOCS_RULE_UNRESOLVED` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.base.errors.UnresolvedRuleError` | `resolve`, `refs`: a rule ID whose fragment is not a valid slug or names no rule of the resolved capability. |
+| `DOCS_RULE_DUPLICATE` | `ERROR` (`MAINTENANCE`) | `devkit_docs.base.errors.DuplicateRuleError` | `resolve`, `refs`: several rules of the capability share the slug; `[TARGET]` lists their lines. |
 | `DOCS_DOCUMENT_INVALID` | `WARNING` | `DocumentInvalidWarning` | A file under `docs/` or `specs/` cannot be read or has malformed frontmatter; it is left out. A `refs` that then fails (`DOCS_ID_UNRESOLVED`) still reports these warnings, before the error in text and under `notices` of `{"error": ...}` in JSON. |
 | `ARGUMENT_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_core.base.errors.ArgumentError` | A non-decision `supersession` ID; a negative `--limit` or `--offset`; a `--where` item without `=`, field or value; an unknown `--namespace`, or `--namespace` combined with `--all-namespaces`. |
 | `DOCS_CONFIG_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.base.errors.DocsConfigError` | `list`: a malformed `[tool.docs]` table, namespaces included (`CAP-DOCS-namespaces`). |
