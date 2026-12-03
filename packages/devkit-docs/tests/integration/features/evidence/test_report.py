@@ -16,8 +16,7 @@ from docs_support.contract import write_project
 from devkit_docs.features.evidence.models.evidence import EvidenceIndex, EvidenceTest
 from devkit_docs.features.evidence.repositories import collection
 from devkit_docs.features.evidence.repositories.collection import CollectionRun
-
-COLLECT = "devkit_docs.features.evidence.usecases.collect"
+from devkit_docs.features.evidence.usecases import collect as collect_module
 
 INDEX = EvidenceIndex(
     2,
@@ -44,7 +43,7 @@ def runs(monkeypatch: pytest.MonkeyPatch) -> list[Path]:
         seen.append(root)
         return CollectionRun(0, "2 tests collected", json.dumps(INDEX.to_dict()))
 
-    monkeypatch.setattr(f"{COLLECT}.run_collection", run)
+    monkeypatch.setattr(collect_module, "run_collection", run)
     return seen
 
 
@@ -181,7 +180,7 @@ def test_a_negative_page_option_is_an_argument_error(project: Path, runs: list[P
 def test_a_failed_collection_exits_2_with_its_code(
     project: Path, monkeypatch: pytest.MonkeyPatch, run: CollectionRun, code: str
 ) -> None:
-    monkeypatch.setattr(f"{COLLECT}.run_collection", lambda root, python: run)
+    monkeypatch.setattr(collect_module, "run_collection", lambda root, python: run)
     result = _evidence(project)
     assert result.exit_code == 2
     assert code in result.stderr
@@ -191,7 +190,7 @@ def test_a_failed_collection_exits_2_with_its_code(
 
 def test_the_failure_output_is_bounded(project: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     output = "\n".join(f"line {number}" for number in range(100))
-    monkeypatch.setattr(f"{COLLECT}.run_collection", lambda root, python: CollectionRun(1, output, None))
+    monkeypatch.setattr(collect_module, "run_collection", lambda root, python: CollectionRun(1, output, None))
     result = _evidence(project, "--format", "json")
     assert result.exit_code == 2
     message = json.loads(result.stdout)["error"]["message"]
@@ -201,7 +200,7 @@ def test_the_failure_output_is_bounded(project: Path, monkeypatch: pytest.Monkey
 
 
 def test_without_pytest_the_collection_is_unavailable(project: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(f"{COLLECT}.pytest_importable", lambda: False)
+    monkeypatch.setattr(collect_module, "pytest_importable", lambda: False)
     result = _evidence(project)
     assert result.exit_code == 2
     assert "EVIDENCE_COLLECTION_UNAVAILABLE" in result.stderr

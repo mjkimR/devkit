@@ -92,7 +92,8 @@ so the evidence it shows is exactly what collection validated (`ADR-contract-mar
 3. **Collection unavailable**: IF the interpreter running devkit cannot import pytest, THEN the command MUST report
    `EVIDENCE_COLLECTION_UNAVAILABLE` without running anything.
 4. **Selection**: an `ID` argument MUST be a capability ID (all its rules) or a rule ID (that rule), resolved before
-   any collection runs; without `ID` every capability that `devkit docs list` shows by default is selected.
+   any collection runs; without `ID` every capability that is not historical or of a terminal status is selected,
+   whatever its namespace.
    `--area` keeps capabilities whose `area` contains the text, `--uncovered` the rules with no counted test. Rules
    are reported in capability ID order, then in document order, each once.
 5. **Missing evidence is data**: WHEN the report is produced, the command MUST exit `0`, whatever the number of
