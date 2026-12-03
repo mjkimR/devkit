@@ -22,8 +22,7 @@ This blueprint states how the Living Spec changes if the proposal is accepted. I
 as plain text. Upon handoff it is copied into the spec as the baseline for `plan.md` boundaries and `reconcile.md`
 targets.
 
-The split below is the recommended option (q1, option `a`) of the open Planning question; option `b` changes only
-section 1 as noted there.
+The split below is option `a` of Planning question q1, decided by the user: three successors by command group.
 
 ---
 

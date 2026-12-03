@@ -58,7 +58,7 @@ measurable instead of anecdotal.
 ## 2. Technical Spike Questions
 
 - **Q6**: How does `CAP-DLV-proposal-lifecycle` split, and which inbound references need repointing (`devkit docs refs`)?
-  Answered in Planning decisions below and `target-docs.md` §1; the split option itself waits on question q1.
+  Answered in Planning decisions below and `target-docs.md` §1; the split option is settled by the user (q1, option a).
 
 ## 3. Proposed Design & Impact
 
@@ -70,8 +70,8 @@ Decided direction inherited from the parent (user), numbered as in the parent:
 
 Scope:
 
-- Split `CAP-DLV-proposal-lifecycle` into one CAP document per capability, by command group (recommended option of
-  q1): CAP-DLV-proposal-authoring (`new`, `padr`, `check`), CAP-DLV-proposal-acceptance (`accept`, `accept-plan`,
+- Split `CAP-DLV-proposal-lifecycle` into one CAP document per capability, by command group (user decision, q1 option
+  a): CAP-DLV-proposal-authoring (`new`, `padr`, `check`), CAP-DLV-proposal-acceptance (`accept`, `accept-plan`,
   `report`, decision boundaries) and CAP-DLV-proposal-handoff (`handoff`, composed handoff, `prune`). The duplicate
   "Approach precondition" section is deleted; `CAP-DLV-delivery-workflows` already owns that rule.
 - CAP-DLV-proposal-handoff is the existing file renamed and keeps `CAP-DLV-proposal-lifecycle` in `aliases`
