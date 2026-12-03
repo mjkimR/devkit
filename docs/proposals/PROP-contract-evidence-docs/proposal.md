@@ -75,7 +75,7 @@ Measured area (Planning, `materials/measurement.md`; baseline 0 covered in every
 - Primary rules: the 102 rules of `--area documents` (five CAP-DOCS capabilities) and the 28 of `--area viewer`
   (CAP-VIEW-repository-viewer). CAP-SRCH-document-search and CAP-DOCS-namespaces have no numbered rules.
 - Shared rules: CAP-GOV-spec-rules (21) and CAP-TRACE-code-entrypoints (11) are implemented partly in devkit-docs and
-  partly in devkit-spec; this proposal tags only its own test directories, and `PROP-contract-evidence-spec` may tag
+  partly in devkit-spec; this proposal tags only its own test directories, and `SPEC-contract-evidence-spec` may tag
   the same rules from its tests. The other GOV capabilities (36 rules) are devkit-agt code and get no marker here.
 - Tests to read: about 1090 collected items, 619 in `packages/devkit-docs/tests/`, 327 in the 11 docs bundle rule
   test folders and 145 in `packages/devkit-viewer/tests/`.
@@ -112,7 +112,7 @@ area is needed; the development worker may tag the disjoint groups devkit-docs c
 devkit-viewer tests in parallel, since no test file is shared between them. `dev_effort: medium` stays: the work is
 reading-heavy, and the review sample is the quality control.
 
-Backfill rules (user, shared by `PROP-contract-evidence-docs`, `PROP-contract-evidence-spec` and
+Backfill rules (user, shared by `PROP-contract-evidence-docs`, `SPEC-contract-evidence-spec` and
 `PROP-contract-evidence-platform`):
 
 - Mark existing tests only. A rule without an existing verifying test is reported unverified; writing new tests is out
