@@ -29,11 +29,13 @@ decisions are `PADR-capability-rule-ids` (identity) and `PADR-rule-references` (
 | 3.5 Aliases | A rule citation's document part may be an alias. Rename behavior of rules per the q1 answer | `PADR-capability-rule-ids` 8-9 |
 | 4.x JSON, errors, library | Reference objects gain `rule`; the error table gains both codes; the library names the slug and rule-reference functions in `models.ids` | `PADR-rule-references` |
 
-The memo rules of 3.4 stay as written: a memoized load returns the same rules as a fresh one.
+The memo rules of 3.4 stay as written: a memoized load returns the same rules and references as a fresh one; the
+memo format version changes with the new fields.
 
 ## 2. `CAP-DOCS-document-lookup`
 
-- 3.2 `resolve`: a `CAP-X#slug` argument prints `[CAP_RULE: …]` in argument order; the document part may be an
+- Give bold names to the 3.2 and 3.3 items this change edits or adds, so the new behavior has rule IDs.
+- 3.2 `resolve`: a `<CAP ID>#<slug>` argument prints `[CAP_RULE: …]` (with `document_status`) in argument order; the document part may be an
   alias; the new codes join the error rule.
 - 3.3 `refs`: a rule argument narrows `--direction in` to citations of that rule and `--direction out` to references
   inside its extent; document arguments keep their meaning and now include rule citations in `count`.
@@ -44,8 +46,9 @@ The memo rules of 3.4 stay as written: a memoized load returns the same rules as
 
 - Catalog row for `RULE-capability-rule-ids`: linter, error, capability documents; reports an empty slug and a slug
   shared by two rules of one document; no fix.
-- `RULE-document-reference`: reports a rule citation whose slug its capability does not declare, in documents and in
-  the ID-free files it already checks; the bracket fix keeps the fragment.
+- `RULE-document-reference`: reports a rule citation whose fragment is not a valid slug or whose slug its capability
+  does not declare, in documents and in the ID-free files it already checks; the bracket fix converts the whole
+  citation, fragment included.
 
 ## 4. `CAP-VIEW-repository-viewer`
 
@@ -54,12 +57,19 @@ collision. No behavior changes.
 
 ## 5. Bundle assets (`devkit-docs` docs bundle)
 
-- `capability-writing`: the bold name is the rule's ID source (`CAP-X#slug`); keep it short and unique within the
+- `capability-writing`: the bold name is the rule's ID source (`<CAP ID>#<slug>`); keep it short and unique within the
   document; put any marker after the bold span; renaming changes the ID (with the q1 consequence); cite a rule as
-  `` `CAP-X#slug` ``; give an unnamed numbered item a bold name when something must point at it.
+  `<CAP ID>#<slug>`; give an unnamed numbered item a bold name when something must point at it.
 - Capability template: next to the `[Rule N Name]` placeholders, state that the name derives the rule ID.
 
-## 6. Design, domain and operations
+## 6. Placeholder repair
+
+Once fragments parse, an exact code span or bracket holding a sample capability ID with a fragment (for example in
+the `PROP-proposal-lifecycle-capability-split` text or a later proposal) cites a missing document. Development
+rewrites every such span left in current documents of its base into the non-ID form `<CAP ID>#<slug>`; a span in an
+open spec bundle is a scope extension it reports.
+
+## 7. Design, domain and operations
 
 Unaffected: the only design and domain documents cover the `delivery` and `distribution` areas, and no operations
 document routes document lookup (the five cover assignment attention, distribution sync, host hooks, MCP refusals and

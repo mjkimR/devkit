@@ -14,7 +14,7 @@ created_at: 2026-12-03
 Capability rules are numbered list items that start with a short bold name, and the `capability-writing` instruction
 already asks for that name so that reviews and other documents can point to it. Nothing gives the name an address:
 references, evidence tests and lookups can name only a whole capability, and sequence numbers move when rules are
-inserted. The user decided that rules get stable IDs `CAP-X#slug` derived from the rule name, never from sequence
+inserted. The user decided that rules get stable IDs `<CAP ID>#<slug>` derived from the rule name, never from sequence
 numbers (`PROP-capability-rule-ids`, direction 1). This decision fixes which items are rules, how the slug is
 computed, what a collision is and what a rename does.
 
@@ -56,8 +56,10 @@ Chosen option: A.
    No length cap; `capability-writing` asks for short names.
 4. **ID**: `<capability ID>#<slug>`, for example `CAP-DOCS-document-lookup#workspace`. The fragment is unique per
    document only; the same slug in two capabilities is two rules.
-5. **Extent**: a rule's text runs from its item line to the line before the next column-0 list item, heading or
-   end of the body; nested items and continuation paragraphs belong to it. Lookups use the extent for a rule's
+5. **Extent**: a rule's text runs from its item line to where its list item ends: the line before the next column-0
+   list item or heading, or before the first non-blank line that follows a blank line and is neither indented nor a
+   list item (a section paragraph or table after the list), or the end of the body. Indented continuation lines and
+   nested items belong to it. Lookups use the extent for a rule's
    outgoing references and later proposals for its in-rule citations.
 6. **Collisions**: two rules of one document with the same slug are an error of `RULE-capability-rule-ids`; there
    is no automatic suffix, because a suffix would depend on order. The current collision (`Identity` twice in
@@ -67,7 +69,7 @@ Chosen option: A.
 8. **Renames**: renaming a rule changes its ID. Whether a renamed rule keeps its old slug resolvable is settled by
    Planning question q1 of `PROP-capability-rule-ids`; the recommended option keeps no rule alias and relies on
    `RULE-document-reference` reporting citations of the old ID in checked documents.
-9. **Document renames**: a rule citation written with a document alias (`CAP-OLD#slug`) resolves through the
+9. **Document renames**: a rule citation written with a document alias (`<old CAP ID>#<slug>`) resolves through the
    document's canonical mapping, and the document rename fix rewrites the ID part and keeps the fragment.
 
 ## 5. Consequences
@@ -83,4 +85,5 @@ Chosen option: A.
 
 `RULE-capability-rule-ids` reports invalid and duplicate slugs; `RULE-document-reference` reports a citation whose
 slug no rule of the target capability declares; unit tests of the slug function cover code spans, apostrophes,
-trailing periods, text after the bold span, fences and nested items.
+trailing periods, text after the bold span, fences, nested items and the extent ending before a trailing section
+paragraph or table.

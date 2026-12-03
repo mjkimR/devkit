@@ -16,6 +16,7 @@ boundaries:
     - packages/devkit-docs/src/devkit_docs/
     - docs/capabilities/
     - packages/devkit-docs/tests/
+    - docs/proposals/
   excludes:
     - docs/decisions/
     - specs/
@@ -48,7 +49,7 @@ measurable instead of anecdotal.
 
 ## 2. Technical Spike Questions
 
-- **Q1**: Slug derivation: how does a rule name map to `CAP-X#slug` (normalization, collision handling inside one document), and what happens to a slug when a rule is renamed (alias, `devkit rules fix` rewrite, or a check)?
+- **Q1**: Slug derivation: how does a rule name map to `<CAP ID>#<slug>` (normalization, collision handling inside one document), and what happens to a slug when a rule is renamed (alias, `devkit rules fix` rewrite, or a check)?
 - **Q5**: Which feature owns rule-ID resolution in `devkit docs resolve` and `devkit docs refs`, and which `feature_dependencies` edges in `.devkit/architecture.toml` that requires? (The lookup and report part of the parent's Q5 belongs to `PROP-rule-status-lookup`.)
 
 ## 3. Proposed Design & Impact
@@ -56,14 +57,14 @@ measurable instead of anecdotal.
 Decided direction inherited from the parent (user), numbered as in the parent:
 
 1. Capability documents become status-marked target contracts. Existing bold-named numbered rules get stable slug
-   IDs, `CAP-X#slug`, derived from the rule name and never from sequence numbers; `devkit docs resolve` and
+   IDs, `<CAP ID>#<slug>`, derived from the rule name and never from sequence numbers; `devkit docs resolve` and
    `devkit docs refs` address them.
 9. The document-level capability `status` (`draft | active | deprecated`) keeps its lifecycle meaning, distinct from
    computed rule status.
 
 Scope:
 
-- Derive `CAP-X#slug` from each bold rule name: normalization, collisions inside one document, and rename behavior.
+- Derive `<CAP ID>#<slug>` from each bold rule name: normalization, collisions inside one document, and rename behavior.
 - Extend the document model and `devkit docs resolve`/`devkit docs refs` to rule IDs.
 - Add a `RULE-*` check for rule-ID validity and uniqueness.
 - Update the `capability-writing` instruction and the capability template.
@@ -89,11 +90,18 @@ Q1 and Q5 are settled by `PADR-capability-rule-ids` and `PADR-rule-references`; 
   `devkit_docs.features.governance` owns both checks over its existing edge. No `feature_dependencies` edge and no
   `public_modules` entry changes in `.devkit/architecture.toml`: the grammar and slug function go into the public
   `models.ids`, so the later proposals import one implementation.
-- **Q5, surface**: `resolve CAP-X#slug` prints `[CAP_RULE: …]` (JSON `rules`); `refs CAP-X#slug` narrows to the
-  rule's citations (`in`) or its extent (`out`); reference objects gain `rule`; new codes `DOCS_RULE_UNRESOLVED`
-  (input error) and `DOCS_RULE_DUPLICATE` (maintenance), both exit `2`.
+- **Q5, surface**: `resolve CAP-X#slug` prints `[CAP_RULE: …]` with `document_status` (JSON `rules`; `status` stays
+  free for the computed rule status of `PROP-rule-status-lookup`); `refs CAP-X#slug` narrows to the rule's citations
+  (`in`) or its extent (`out`, which ends where the list item ends); reference objects gain `rule`; new codes
+  `DOCS_RULE_UNRESOLVED` (input error) and `DOCS_RULE_DUPLICATE` (maintenance), both exit `2`. Any fragment after a
+  capability ID is a citation, so a malformed one is reported rather than ignored; the memo stores the new fields
+  under a new format version.
 - **Checks**: new `RULE-capability-rule-ids` (linter, error: empty or duplicate slugs) and an extended
-  `RULE-document-reference` (error: a citation of an undeclared slug). No notice is added for unnamed items, and
+  `RULE-document-reference` (error: a malformed fragment or a citation of an undeclared slug; the bracket fix
+  converts the whole citation).
+- **Placeholders**: once fragments parse, an exact span holding a sample ID with a fragment cites a missing document;
+  Development rewrites those left in current documents into the non-ID form `<CAP ID>#<slug>` (hence
+  `docs/proposals/` in `owns`, for that editorial repair only). No notice is added for unnamed items, and
   neither rule has a fix.
 - **Interfaces for later proposals**: the slug ignores text after the bold span, so a planned or partial marker sits
   after it (`PROP-planned-rule-markers`); IDs are `[a-z0-9-]` after `#`, safe as the string argument of a pytest

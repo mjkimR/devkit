@@ -32,16 +32,17 @@ the counts above.
 
 | Option | What a rename needs | Development cost | Historical citations |
 | --- | --- | --- | --- |
-| A. No rule alias | Update every citation in the same change; `RULE-document-reference` reports the ones left in checked documents, and contract marker collection (later proposal) rejects stale markers | None beyond the checks already planned | Completed specs and materials keep an unresolvable fragment |
+| A. No rule alias | Update every citation in the same change (`rg` the old ID); `RULE-document-reference` reports the ones left in current documents, steering files and quick references, and contract marker collection (later proposal) rejects stale test markers. Bundle assets and source comments or docstrings are not checked | None beyond the checks already planned | Completed specs and materials keep an unresolvable fragment |
 | B. Rule aliases in capability frontmatter (`rule_aliases`, old slug to current slug) | Add the old slug to the list; `devkit rules fix` rewrites prose citations | A new frontmatter field, its validation and collision rules, alias resolution in resolve, refs and the checks, and fix support | Keep resolving through the alias |
 | C. Explicit anchors per rule | Nothing; the anchor survives the rename | 650 in-text edits plus a missing-anchor check | Keep resolving |
 
 C contradicts the decided direction (IDs derived from the rule name). A is recommended: it adds no surface, and the
-checks catch every live citation it would break.
+checks catch stale citations in documents, quick references and test markers; a stale citation in a bundle asset or
+a source comment stays silent until someone resolves it, as with B for any place the fix does not rewrite.
 
 ## Current reference handling
 
-- `` `CAP-X#slug` `` is masked as ordinary code and creates no reference
+- `<CAP ID>#<slug>` is masked as ordinary code and creates no reference
   (`packages/devkit-docs/src/devkit_docs/features/documents/models/markdown.py:110`,
   `packages/devkit-docs/src/devkit_docs/features/documents/models/parse.py:43-44`).
 - `devkit docs resolve 'CAP-DOCS-document-lookup#workspace'` fails with `DOCS_ID_UNRESOLVED`, exit 2.
