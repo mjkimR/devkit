@@ -1,0 +1,31 @@
+kind: worker
+stage: direction-handoff
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-03T07:21:53.331799Z'
+status: needs_input
+summary: 'Planning turn 1 at high: status reviewing; Q1 and the resolve/refs part of Q5 settled in PADR-capability-rule-ids and PADR-rule-references with target-docs and evidence; two scouts and two challenger rounds (round 1: 6 P2 + 2 P3 folded; round 2: 1 P3 folded, self-verified); size L holds, dev_effort medium; one user question (rename policy).'
+findings: []
+assumptions:
+- PROP-proposal-lifecycle-capability-split is handed off and integrated before this Development starts (depends_on); no dev branch exists for it at this head
+checks:
+  rules_check: PASS errors=0 (proposal bundle)
+  challenger_rounds: PASS 2 rounds, 0 open findings
+  feedback_sweep: PASS recorded=0
+diff_scope:
+  base: ''
+  head: 9329b38618c7c13780c2d216863274ce8b36f765
+questions:
+- id: q1
+  title: 'Rule rename policy: alias or not'
+  prompt: When a capability rule's bold name is renamed, its ID (CAP-X#slug) changes. Should a renamed rule keep its old ID resolvable through an alias?
+  context: 'Rule IDs are computed from the bold rule name (decided direction 1). This answer fixes clause 8 of PADR-capability-rule-ids, the capability-writing guidance on renames, and how much Development builds. It matters now because later proposals (contract test markers, planned markers, rule lookup) cite rule IDs from tests and documents. Details: materials/rule-id-planning-evidence.md, Rename options.'
+  options:
+  - id: a
+    description: No rule alias. A rename changes the ID; the author updates citations in the same change. RULE-document-reference reports stale citations in current documents, steering files and quick references, and the later contract marker rejects stale test markers. Stale citations in bundle assets, source comments and historical files (completed specs, materials) are not reported and stop resolving. Adds no new surface; size L unchanged.
+    recommended: true
+  - id: b
+    description: 'Rule aliases in capability frontmatter (rule_aliases: old slug to current slug). Old IDs keep resolving in resolve, refs and checks, and devkit rules fix rewrites prose citations to the current ID; history keeps resolving. Adds a frontmatter field with validation and collision rules, alias handling in the index, both checks and the fix; larger Development but still within L. A rule moved to another capability is not covered by either option.'
+    recommended: false
+  allow_note: true
+activity_effort: high

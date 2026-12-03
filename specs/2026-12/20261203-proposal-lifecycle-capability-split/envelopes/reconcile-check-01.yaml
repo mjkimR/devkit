@@ -1,0 +1,14 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-03T07:21:25.660285Z'
+status: completed
+summary: 'Self-checked reconcile at low effort: 16 targets match the diff (3 successors, 5 CAPs, UC, DESIGN, DOMAIN, 5 ADRs); coverage probe allocates every base statement or names the narrowed/split/deleted line; design/domain ID-only, operations none; no entrypoint candidates'
+findings: []
+checks:
+  rules: PASS devkit rules check --ci --base 9ce43197d
+  refs: 'PASS rg CAP-DLV-proposal-lifecycle: only alias entry, completed history and plain-text feedback quotes'
+diff_scope:
+  base: 9ce43197da3a43ae1ea5e10575500eea52a08858
+  head: 7aec513c68f5b10609f1f5357f6598afac67cba5

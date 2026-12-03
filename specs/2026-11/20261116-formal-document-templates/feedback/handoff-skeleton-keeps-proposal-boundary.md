@@ -44,4 +44,4 @@ tasks.md (handoff skeleton) Task 1.1 _Boundary: ..., docs/proposals/PROP-formal-
 ls docs/proposals/ | rg formal  -> no entry
 ```
 
-- **Disposition**: `SPEC-open-feedback-fixes`: the handoff drops the proposal's own path (exact match) from the carried boundaries, as `CAP-DLV-proposal-lifecycle` now states; `test_carries_the_proposal_body` covers the removal and a prefix sibling kept.
+- **Disposition**: `SPEC-open-feedback-fixes`: the handoff drops the proposal's own path (exact match) from the carried boundaries, as `CAP-DLV-proposal-handoff` now states; `test_carries_the_proposal_body` covers the removal and a prefix sibling kept.

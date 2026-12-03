@@ -45,7 +45,7 @@ created_at: 2026-11-17
 - **Workarounds Attempted**: `devkit rules fix` on the carried spec, then a manual commit of the staged handoff;
   succeeded. The same three stale references in the base `proposal.md` were removed with the proposal by the handoff.
 - **Related Assets**: `devkit spec proposal handoff`, `devkit spec proposal accept`, `RULE-document-reference`,
-  `CAP-DLV-proposal-lifecycle` §4.1.
+  `CAP-DLV-proposal-handoff` §4.1.
 
 ## Evidence
 
@@ -62,5 +62,5 @@ fix: devkit rules fix <spec.md>, then a manual commit of the staged handoff (dd9
   runs `rewrite_aliases` on the carried spec bundle files and the promoted ADRs, rewriting a handed-off sibling's
   `PROP-<slug>` to its `SPEC-<slug>` and another document's alias to its ID with the resolution
   `RULE-document-reference` fixes, reported as `[REWRITTEN ... kind=id]`, so the composed commit passes the gate.
-  `CAP-DLV-proposal-lifecycle` §4.1 and §4.3 state the guarantee. Verified by the regression tests in
+  `CAP-DLV-proposal-handoff` §4.1 and §4.3 state the guarantee. Verified by the regression tests in
   `test_proposal_aliases.py` and `just test-affected --base main` (1789 passed).
