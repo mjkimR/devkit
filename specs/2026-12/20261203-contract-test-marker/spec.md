@@ -2,12 +2,13 @@
 id: SPEC-contract-test-marker
 title: contract pytest marker with collection-time validation and coverage report
 summary: Adds a contract pytest marker that every package suite validates at collection against rule IDs, and a coverage report built from the same collected markers, so test evidence links to single rules.
-status: planned
+status: in-progress
 created: 2026-12-03
 depends_on:
   - SPEC-capability-rule-ids
 decomposed_from: PROP-capability-contract-status
 related_capabilities:
+  - CAP-DOCS-contract-evidence
   - CAP-DOCS-document-lookup
 related_usecases: []
 workflow: sdd-spec-feature

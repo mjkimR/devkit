@@ -1,0 +1,145 @@
+"""``devkit docs evidence``: per capability rule, the collected tests that count as its evidence."""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+from dataclasses import dataclass
+from pathlib import Path
+
+from devkit.advisory import AdvisoryError
+from devkit_core.base.errors import ArgumentError
+from devkit_core.base.usecase import BaseUseCase
+
+from devkit_docs.features.documents import Document, DocumentIndex, Kind, Rule
+from devkit_docs.features.documents.models.ids import split_citation
+from devkit_docs.features.evidence.models.evidence import EvidenceTest
+from devkit_docs.features.evidence.repositories.collection import git_head
+from devkit_docs.features.evidence.usecases.collect import CollectEvidenceUseCase
+from devkit_docs.utils.paging import page
+
+
+@dataclass(frozen=True)
+class RuleEvidence:
+    """One selected rule with its collected tests; ``named`` when an ``ID`` argument named the rule itself."""
+
+    id: str
+    document: str
+    tests: tuple[EvidenceTest, ...]
+    named: bool
+
+    @property
+    def counted(self) -> int:
+        return sum(test.counted for test in self.tests)
+
+    @property
+    def excluded(self) -> int:
+        return sum(not test.counted for test in self.tests)
+
+    @property
+    def conditional(self) -> int:
+        return sum(test.conditional for test in self.tests)
+
+    def to_dict(self) -> dict[str, object]:
+        return {"id": self.id, "document": self.document, "tests": [test.to_dict() for test in self.tests]}
+
+
+@dataclass(frozen=True)
+class EvidenceReport:
+    """``selected`` every rule of the selection in report order, ``shown`` its page, ``collected`` how many items
+    the collection gathered, ``head`` the workspace commit (``None`` outside Git)."""
+
+    head: str | None
+    selected: list[RuleEvidence]
+    shown: list[RuleEvidence]
+    collected: int
+    notices: Sequence[AdvisoryError]
+
+    @property
+    def covered(self) -> int:
+        return sum(1 for rule in self.selected if rule.counted)
+
+    @property
+    def uncovered(self) -> int:
+        return len(self.selected) - self.covered
+
+
+Selected = tuple[Document, Rule, bool]
+
+
+def _check_page(limit: int, offset: int) -> None:
+    if limit < 0 or offset < 0:
+        raise ArgumentError(
+            f"--limit {limit} --offset {offset}: must not be negative",
+            target_files=["--limit", "--offset"],
+            fix="Pass --limit 0 or more (0 returns every rule) and --offset 0 or more",
+        )
+
+
+def _rules(document: Document) -> list[Rule]:
+    """The rules of a capability that have an ID (a rule whose name yields no slug has none)."""
+    return [rule for rule in document.rules if rule.slug]
+
+
+def _select(index: DocumentIndex, ids: Sequence[str]) -> list[Selected]:
+    """The rules ``ids`` name (a capability ID: all its rules; a rule ID: that rule, ``named``), or the rules of every
+    current capability when there is none; lookup errors propagate with the index problems attached."""
+    if not ids:
+        return [
+            (document, rule, False)
+            for document in index.documents
+            if document.kind is Kind.CAPABILITY and not index.is_browsing_historical(document)
+            for rule in _rules(document)
+        ]
+    selected: list[Selected] = []
+    for written in ids:
+        with index.problems_on_refusal():
+            if split_citation(written) is not None:
+                document, rule, _ = index.lookup_rule(written)
+                selected.append((document, rule, True))
+                continue
+            document = index.resolve(written)
+            if document.kind is not Kind.CAPABILITY:
+                raise ArgumentError(
+                    f"{written} is a {document.kind} document; evidence is reported for capabilities and their rules",
+                    target_files=[written],
+                    fix="Pass a capability ID (CAP-...) or a rule ID <CAP ID>#<slug>",
+                )
+            selected.extend((document, rule, False) for rule in _rules(document))
+    return selected
+
+
+def _ordered(selected: list[Selected]) -> list[Selected]:
+    """``selected`` by capability ID, then rule order, each rule once (``named`` when any argument named it)."""
+    merged: dict[str, Selected] = {}
+    for document, rule, named in selected:
+        key = DocumentIndex.rule_id(document, rule)
+        earlier = merged.get(key)
+        merged[key] = (document, rule, named or (earlier is not None and earlier[2]))
+    return sorted(merged.values(), key=lambda item: (item[0].id, item[1].line))
+
+
+class EvidenceReportUseCase(BaseUseCase):
+    """EvidenceReport execution boundary. The ``ID`` arguments resolve before the collection runs, so a wrong ID
+    costs no collection; ``area`` keeps capabilities whose ``area`` contains the text and ``uncovered`` the rules with
+    no counted test, before paging."""
+
+    def __init__(self, collect: CollectEvidenceUseCase | None = None) -> None:
+        self._collect = collect or CollectEvidenceUseCase()
+
+    def execute(
+        self, root: Path, ids: Sequence[str], area: str | None, uncovered: bool, offset: int, limit: int
+    ) -> EvidenceReport:
+        _check_page(limit, offset)
+        index = DocumentIndex.load(root)
+        selected = [item for item in _ordered(_select(index, ids)) if not area or area.lower() in item[0].area.lower()]
+        evidence = self._collect.execute(index.root)
+        rules = [
+            RuleEvidence(rule_id, document.id, evidence.tests(rule_id), named)
+            for document, rule, named in selected
+            for rule_id in (DocumentIndex.rule_id(document, rule),)
+        ]
+        if uncovered:
+            rules = [rule for rule in rules if not rule.counted]
+        return EvidenceReport(
+            git_head(index.root), rules, page(rules, offset, limit), evidence.collected, index.problems
+        )

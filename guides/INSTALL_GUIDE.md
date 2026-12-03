@@ -122,6 +122,11 @@ uv run python -c "import yaml; assert hasattr(yaml, 'CSafeLoader'), 'PyYAML LibY
   pinned devkit requirement with the new ref instead, for example
   `uv add --no-build-package pyyaml --dev "devkit-agt @ git+https://github.com/mjkimR/devkit.git@<new-ref>#subdirectory=packages/devkit"`,
   then `uv sync` and `uv run devkit sync`.
+- `devkit-docs` (installed with `devkit-spec` or `devkit-adaptive`) brings the pytest plugin `devkit-contract`, which
+  every pytest run of that environment loads and which validates `@pytest.mark.contract` markers as capability rule
+  IDs, so a test carrying the project's own `contract` marker fails collection. Then add `-p no:devkit-contract` to
+  the project's pytest `addopts` and keep `contract` in its own `markers`. After upgrading, run `uv sync` before
+  testing.
 
 ### Adaptive development
 

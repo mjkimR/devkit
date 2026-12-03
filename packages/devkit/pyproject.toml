@@ -77,5 +77,5 @@ packages = ["src/devkit_agt"]
 testpaths = ["tests", "src"]  # rule tests live in each rule's folder (`<rule>/tests/`)
 # devkit-agt's tests also use devkit-dist's test helpers (`distsupport`); devkit-dist's tests never use these.
 pythonpath = ["tests/support", "../devkit-dist/tests/support"]
-addopts = ["--import-mode=importlib"]
+addopts = ["--import-mode=importlib", "--strict-markers"]
 log_level = "INFO"

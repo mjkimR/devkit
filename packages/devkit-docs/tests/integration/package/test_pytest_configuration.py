@@ -1,0 +1,53 @@
+"""Every pytest configuration of the workspace validates markers strictly and leaves the ``contract`` marker to the
+``devkit-contract`` plugin, except ``devkit-dist``, which declares it for its runs without ``devkit-docs``
+(``SPEC-contract-test-marker`` AC-09, ``ADR-contract-marker-plugin``)."""
+
+from __future__ import annotations
+
+import tomllib
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[5]
+DIST = "packages/devkit-dist/pyproject.toml"
+DOCS = "packages/devkit-docs/pyproject.toml"
+
+
+def _pytest_sections() -> dict[str, dict[str, Any]]:
+    files = [
+        ROOT / "pyproject.toml",
+        *sorted(ROOT.glob("packages/*/pyproject.toml")),
+        *sorted(ROOT.glob("tools/*/pyproject.toml")),
+    ]
+    sections: dict[str, dict[str, Any]] = {}
+    for path in files:
+        data = tomllib.loads(path.read_text(encoding="utf-8"))
+        section = data.get("tool", {}).get("pytest", {}).get("ini_options")
+        if section is not None:
+            sections[path.relative_to(ROOT).as_posix()] = section
+    return sections
+
+
+def test_the_scan_finds_the_ten_configurations() -> None:
+    assert len(_pytest_sections()) == 10
+    assert {"pyproject.toml", DIST, DOCS} <= set(_pytest_sections())
+
+
+def test_every_configuration_uses_strict_markers_without_required_plugins() -> None:
+    for name, section in _pytest_sections().items():
+        assert "--strict-markers" in section.get("addopts", []), name
+        assert "required_plugins" not in section, name
+
+
+def test_only_devkit_dist_declares_the_contract_marker() -> None:
+    declaring = {
+        name
+        for name, section in _pytest_sections().items()
+        if any(line.split("(")[0].split(":")[0].strip() == "contract" for line in section.get("markers", []))
+    }
+    assert declaring == {DIST}
+
+
+def test_devkit_docs_registers_the_plugin_entry_point() -> None:
+    data = tomllib.loads((ROOT / DOCS).read_text(encoding="utf-8"))
+    assert data["project"]["entry-points"]["pytest11"] == {"devkit-contract": "devkit_docs.adapters.pytest_plugin"}

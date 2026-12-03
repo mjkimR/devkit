@@ -1,0 +1,57 @@
+"""Errors of contract markers and the evidence report: ``AdvisoryError`` subclasses of ``DocsError``.
+
+``CONTRACT_MARKER_INVALID`` is raised for a malformed marker at collection; the three ``EVIDENCE_`` codes are the ways
+``devkit docs evidence`` cannot obtain the collected index (``CAP-DOCS-contract-evidence``).
+"""
+
+from __future__ import annotations
+
+from devkit.advisory import Actor
+
+from devkit_docs.base.errors import DEVKIT, DocsError
+
+OPT_OUT = "-p no:devkit-contract"
+"""The pytest option that turns the contract plugin off in a project whose tests use ``contract`` as their own
+marker."""
+
+
+class ContractMarkerInvalidError(DocsError):
+    """A ``contract`` marker has no argument, a keyword argument, a non-string argument or an argument that is not a
+    rule ID ``<CAP ID>#<slug>`` (``INPUT_ERROR``)."""
+
+    code = "CONTRACT_MARKER_INVALID"
+    input_error = True
+    fix = (
+        'Pass one or more rule IDs as positional strings, e.g. @pytest.mark.contract("CAP-X-name#rule-slug") '
+        f"({DEVKIT} docs resolve <CAP ID> lists a capability's rules)"
+    )
+
+
+class EvidenceCollectionFailedError(DocsError):
+    """The ``pytest --collect-only`` run of ``devkit docs evidence`` exited other than ``0`` or ``5``, or wrote no
+    readable index (``INPUT_ERROR``); the message carries the end of its output."""
+
+    code = "EVIDENCE_COLLECTION_FAILED"
+    input_error = True
+    fix = "Fix the collection errors the output names (uv run pytest --collect-only -q shows them), then rerun"
+
+
+class EvidencePluginDisabledError(DocsError):
+    """The project runs pytest with the contract plugin turned off (``-p no:devkit-contract`` or plugin autoloading
+    disabled), so ``--contract-index`` is not recognized (``INPUT_ERROR``)."""
+
+    code = "EVIDENCE_PLUGIN_DISABLED"
+    actor = Actor.USER
+    input_error = True
+    fix = (
+        f"The project has opted out of contract evidence ({OPT_OUT} or plugin autoload off); remove the opt-out "
+        "from its pytest configuration to collect it"
+    )
+
+
+class EvidenceCollectionUnavailableError(DocsError):
+    """pytest cannot be imported by the interpreter running devkit, so no collection can run (``INPUT_ERROR``)."""
+
+    code = "EVIDENCE_COLLECTION_UNAVAILABLE"
+    input_error = True
+    fix = f"Run it through the project environment, which has pytest: {DEVKIT} docs evidence"

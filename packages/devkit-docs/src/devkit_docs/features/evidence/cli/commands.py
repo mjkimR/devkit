@@ -1,0 +1,123 @@
+"""``devkit docs evidence``: per capability rule, the collected tests marked with ``contract`` (CAP-DOCS-contract-evidence).
+
+Text output: one ``[RULE_EVIDENCE: <rule ID> counted= excluded= conditional=]`` line per rule in capability ID, then
+rule order; after the line of a rule an ``ID`` argument named, one ``[EVIDENCE_TEST: <node ID> rule= counted=
+reason= conditional=]`` line per test; then ``[EVIDENCE_SUMMARY: rules= covered= uncovered= collected= head=]`` over
+the whole selection, ``[PAGE: ...]`` and, when more rules follow, ``[NEXT_CMD: ...]``. JSON: one object with
+``head``, ``summary``, ``rules`` (each with ``tests``), the paging keys and ``notices``. Uncovered rules are data:
+the command exits ``0`` when the report is produced.
+"""
+
+from __future__ import annotations
+
+import click
+from devkit.advisory import AdvisoryError
+from devkit_dist.adapters.cli import (
+    FORMAT_OPTION,
+    boundary,
+    echo_json,
+    echo_notices,
+    echo_page,
+    exit_on_warnings,
+    fields_line,
+    is_json,
+    resolve_root,
+    sentinel,
+    workspace_option,
+)
+
+from devkit_docs.adapters.cli import COMMAND
+from devkit_docs.features.evidence.usecases.report import EvidenceReportUseCase
+
+DEFAULT_LIMIT = 20
+
+
+@click.command(name="evidence")
+@click.argument("ids", nargs=-1, metavar="[ID]...")
+@click.option("--area", "-a", default=None, help="Keep capabilities whose frontmatter area contains this text")
+@click.option("--uncovered", is_flag=True, help="Keep only the rules with no counted test")
+@click.option("--limit", "-n", type=int, default=DEFAULT_LIMIT, show_default=True, help="Rules per page; 0 for all")
+@click.option("--offset", type=int, default=0, show_default=True, help="Rules to skip")
+@workspace_option()
+@FORMAT_OPTION
+@boundary
+def evidence_cmd(
+    ids: tuple[str, ...],
+    area: str | None,
+    uncovered: bool,
+    limit: int,
+    offset: int,
+    workspace_root: str | None,
+    output_format: str,
+) -> None:
+    """Report the collected tests marked @pytest.mark.contract per capability rule, from one pytest --collect-only run.
+
+    ID is a capability ID (all its rules) or a rule ID CAP-X#slug (that rule, with its tests listed); without ID every
+    current capability is reported. A test counts unless it carries skip or an xfail without condition; skipif and
+    conditional xfail count and are flagged conditional. The project's pytest configuration selects the tests.
+    """
+    try:
+        report = EvidenceReportUseCase().execute(resolve_root(workspace_root), ids, area, uncovered, offset, limit)
+    except AdvisoryError as exc:
+        echo_notices(getattr(exc, "notices", ()))
+        raise
+    following = offset + len(report.shown) if limit and offset + len(report.shown) < len(report.selected) else None
+    if is_json(output_format):
+        echo_json(
+            {
+                "head": report.head,
+                "summary": {
+                    "rules": len(report.selected),
+                    "covered": report.covered,
+                    "uncovered": report.uncovered,
+                    "collected": report.collected,
+                },
+                "rules": [rule.to_dict() for rule in report.shown],
+                "total": len(report.selected),
+                "offset": offset,
+                "limit": limit,
+                "next": following,
+                "notices": [notice.to_dict() for notice in report.notices],
+            }
+        )
+    else:
+        for rule in report.shown:
+            click.echo(
+                sentinel(
+                    "RULE_EVIDENCE",
+                    rule.id,
+                    counted=rule.counted,
+                    excluded=rule.excluded,
+                    conditional=rule.conditional,
+                )
+            )
+            if not rule.named:
+                continue
+            for test in rule.tests:
+                click.echo(
+                    sentinel(
+                        "EVIDENCE_TEST",
+                        test.node,
+                        rule=rule.id,
+                        counted=test.counted,
+                        reason=test.reason,
+                        conditional=test.conditional,
+                    )
+                )
+        click.echo(
+            fields_line(
+                "EVIDENCE_SUMMARY",
+                rules=len(report.selected),
+                covered=report.covered,
+                uncovered=report.uncovered,
+                collected=report.collected,
+                head=report.head,
+            )
+        )
+        args = ["evidence", *ids]
+        args += ["--area", area] if area is not None else []
+        args += ["--uncovered"] if uncovered else []
+        args += [*(["-w", workspace_root] if workspace_root is not None else []), "--limit", str(limit)]
+        echo_page(COMMAND, len(report.selected), offset, limit, len(report.shown), args)
+    echo_notices(report.notices)
+    exit_on_warnings(report.notices)
