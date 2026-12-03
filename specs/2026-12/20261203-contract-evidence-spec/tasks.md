@@ -31,7 +31,7 @@ plan: PLAN-contract-evidence-spec
 
 ## Phase 2: Review and report
 
-- [ ] **Task 2.1**: Review the tagged pairs by sample, remove any marker that fails the backfill criteria, and measure the evidence before and after
+- [x] **Task 2.1**: Review the tagged pairs by sample, remove any marker that fails the backfill criteria, and measure the evidence before and after
   - **_Boundary**: `specs/2026-12/20261203-contract-evidence-spec/`
   - _Requirements: AC-03, AC-04_
   - **Verification**: `uv run devkit docs evidence --area delivery -n 0 --format json && uv run devkit docs evidence --area governance -n 0 --format json`

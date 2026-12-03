@@ -1,0 +1,17 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-03T09:16:18.576163Z'
+status: completed
+review: review-01.yaml
+summary: 'P3 waived: declared sync output, reported as a one-off AC-02 exception in the final change report; verified by the worker'
+findings:
+- issue: AC-02 says no non-test file outside the unit directory changes, but .devkit/installation.json changed (4 sha256 lines for in-source rule tests), the devkit sync output declared on Task 1.1
+  evidence: .devkit/installation.json:2369; specs/2026-12/20261203-contract-evidence-spec/tasks.md:12
+  failure_condition: Read literally, AC-02 fails on this declared sync output; devkit sync --check is clean
+  suggested_action: State it as a one-off exception within the approved scope in the final change report
+  resolution: waived
+  waiver: 'one-off exception within the approved scope: the Host write scope requires devkit sync after editing in-source bundle rule tests and its tracked output is declared as (sync output) on Task 1.1; devkit sync --check is clean'
+  severity: P3
+checks: {}
