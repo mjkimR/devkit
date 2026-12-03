@@ -1,0 +1,17 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-03T09:16:51.136689Z'
+status: completed
+summary: 'Self-verified at medium (reconcile-reviewer skipped): no Living Spec target; rule status is computed by devkit docs evidence from the markers, no capability text, use case, architecture or formal document changes; entrypoints derive proposes nothing'
+findings: []
+assumptions:
+- 'Skip condition holds: every affected contract identified (CAP-DOCS-contract-evidence, used unchanged), agreement shown by collect-only 7670 with no error, nothing cross-component: no behavior or agent-facing text changes in any package'
+checks:
+  lint: PASS devkit rules check specs/2026-12/20261203-contract-evidence-spec
+  entrypoints: 'PASS devkit spec entrypoints derive: no candidate'
+diff_scope:
+  base: 0073a58064d3e1b50c97038a0d2413106dd6cce9
+  head: a97542b514407180a5b4046be0d2fceb5ad02736
+activity_effort: medium
