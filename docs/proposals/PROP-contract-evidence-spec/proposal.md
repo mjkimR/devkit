@@ -2,7 +2,7 @@
 id: PROP-contract-evidence-spec
 title: Contract evidence backfill for devkit-spec and devkit-adaptive tests
 summary: Marks existing devkit-spec and devkit-adaptive tests that verify a capability rule with contract markers, and reports rules without evidence as unverified.
-status: reviewing                     # draft | reviewing | accepted | rejected
+status: accepted                     # draft | reviewing | accepted | rejected
 created_at: 2026-12-03
 target_area: capabilities/delivery/
 priority: high                        # critical | high | medium | low
