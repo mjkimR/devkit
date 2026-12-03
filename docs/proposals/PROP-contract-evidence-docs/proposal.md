@@ -2,7 +2,7 @@
 id: PROP-contract-evidence-docs
 title: Contract evidence backfill for devkit-docs and devkit-viewer tests
 summary: Marks existing devkit-docs and devkit-viewer tests that verify a capability rule with contract markers, and reports rules without evidence as unverified.
-status: reviewing                     # draft | reviewing | accepted | rejected
+status: accepted                     # draft | reviewing | accepted | rejected
 created_at: 2026-12-03
 target_area: capabilities/documents/
 priority: high                        # critical | high | medium | low
