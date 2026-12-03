@@ -14,8 +14,11 @@ depends_on: [SPEC-contract-test-marker, PROP-planned-rule-markers]
 boundaries:
   owns:
     - packages/devkit-docs/src/devkit_docs/
-    - .devkit/architecture.toml
     - packages/devkit-docs/tests/
+    - packages/devkit-docs/README.md
+    - docs/capabilities/documents/
+    - docs/steering/glossary.md
+    - docs/architecture/ARCH-05-2-components.md
   excludes:
     - docs/decisions/
     - specs/
@@ -47,8 +50,12 @@ measurable instead of anecdotal.
 
 ## 2. Technical Spike Questions
 
-- **Q3'**: How do the lookup and the report obtain the collected-marker set (static scan or `pytest --collect-only`) so it matches what collection validates? (Replaces the parent's Q3 on obtaining test results, dropped by the user.) Shared between `SPEC-contract-test-marker` and `PROP-rule-status-lookup`; whichever plans first settles it.
-- **Q5**: Which feature owns rule-level lookup (`docs show CAP-X#slug`) and the per-area status report, and which `feature_dependencies` edges in `.devkit/architecture.toml` that requires?
+- **Q3'** (settled by `SPEC-contract-test-marker`): the lookup and the report obtain the collected-marker set only
+  through `devkit_docs.features.evidence.usecases.collect` (one `pytest --collect-only --contract-index` run),
+  so they count exactly what collection validated.
+- **Q5** (settled, `PADR-computed-rule-status`, `PADR-rule-show`): `devkit_docs.features.evidence` computes status
+  and serves both the new `devkit docs show <CAP ID>#<slug>...` and the per-area report, which is
+  `devkit docs evidence` extended with status; no new `feature_dependencies` edge is needed.
 
 ## 3. Proposed Design & Impact
 
@@ -62,7 +69,7 @@ Decided direction inherited from the parent (user), numbered as in the parent:
    green and by the existing `drift-reconciliation` playbook.
 7. ADR links are extracted from in-rule citations and filtered by existence; there is no per-rule decisions field.
    Entrypoints stay document-level by default, are optional per rule, and are file-level only.
-8. A lookup (for example `devkit docs show CAP-X#slug`) assembles the rule text, the extracted ADRs with their
+8. A lookup (for example `devkit docs show <CAP ID>#<slug>`) assembles the rule text, the extracted ADRs with their
    status, the evidence tests listed by node ID without results, the entrypoints and the planned marker. A per-area
    status report is generated at HEAD as JSON, anchored to the commit and never stored (user amendment: no results).
 9. The document-level capability `status` (`draft | active | deprecated`) keeps its lifecycle meaning, distinct from
@@ -70,14 +77,21 @@ Decided direction inherited from the parent (user), numbered as in the parent:
 
 Scope:
 
-- Compute `implemented`, `unverified`, `planned` and `partial` with no stored state.
-- `devkit docs show CAP-X#slug` assembles the rule text, existing in-rule ADR citations with their status, evidence
-  tests as node IDs (no results), optional file-level entrypoints and the planned marker.
-- A per-area JSON status report generated at HEAD, never stored.
-- A `RULE-*` check for ADR citations that do not exist.
-- The `feature_dependencies` edges the owning feature needs in `.devkit/architecture.toml`.
+- Compute `implemented`, `unverified`, `planned` and `partial` with no stored state (`PADR-computed-rule-status`).
+- `devkit docs show <CAP ID>#<slug>...` assembles the rule text, existing in-rule decision citations with their
+  status, evidence tests as node IDs (no results), optional file-level entrypoints and the planned marker
+  (`PADR-rule-show`).
+- A per-area JSON status report generated at HEAD, never stored: `devkit docs evidence --area <text> --limit 0
+  --format json` with status per rule and per-status counts.
+- Non-existent ADR citations: covered by the existing `RULE-document-reference`; no new `RULE-*` check
+  (`PADR-rule-show` decision 11, `materials/planning-evidence.md`).
+- No `feature_dependencies` edge: the evidence feature already depends on `devkit_docs.features.documents`.
+- Living Spec and guidance changes listed in `target-docs.md`.
 
-Sequencing: Depends on `SPEC-contract-test-marker` and `PROP-planned-rule-markers`. Precedes `PROP-reconcile-rule-evidence`.
+Sequencing: Depends on `SPEC-contract-test-marker` (integrated) and `PROP-planned-rule-markers` (accepted, no
+Development branch at the Planning head): its rule record fields `marker` and `work` (`PADR-rule-markers` decision 6)
+are this proposal's input, so this proposal's Development starts after that Development integrates. Precedes
+`PROP-reconcile-rule-evidence`.
 
 Non-Goals:
 
@@ -88,6 +102,23 @@ Non-Goals:
 - Fetching, running or storing test results.
 
 Transition cost is not a constraint (user).
+
+### Planning decisions
+
+- Owner, status precedence (`planned` > `partial` > `implemented` > `unverified`, counts kept beside), no cache and
+  the per-area report as an extension of `devkit docs evidence`: `PADR-computed-rule-status`.
+- `devkit docs show` as a new evidence-feature command, its parts, sentinels, JSON, codes and exit:
+  `PADR-rule-show`. `resolve` stays collection-free and keeps `document_status`.
+- Caching: one collection per call, shared by every ID of the call (9.3 s wall on this repository,
+  `materials/planning-evidence.md`); a cache keyed by the test tree is rejected as stored state that
+  `CAP-DOCS-contract-evidence` excludes.
+- The inherited scope item "a `RULE-*` check for ADR citations that do not exist" is met by
+  `RULE-document-reference`, which already errors on every unresolved prose citation; the only unresolved `ADR-`
+  tokens in `docs/capabilities/` at the Planning head are masked examples. No new check.
+- Per-rule entrypoints: existing file-path code spans in the rule, else the document's `entrypoints` (q1 asks the
+  user to confirm this convention).
+- Size stays `M`: one feature of one package, two use cases and one command, plus Living Spec text. `dev_effort`
+  stays `medium`.
 
 ## 4. Lifecycle & Retirement Criteria
 
