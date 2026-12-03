@@ -26,7 +26,7 @@ decisions are `PADR-capability-rule-ids` (identity) and `PADR-rule-references` (
 | 3.3 rule 3 Prose references | A code span or bracket may hold a capability ID followed by `#<slug>`; only `CAP` takes a fragment | `PADR-rule-references` 1-2 |
 | 3.3 rule 7 Positions | The ID offsets cover the document ID only; the reference also keeps its rule slug or none | `PADR-rule-references` 3 |
 | 3.4 rules 6-8 Resolution, queries, rewriting | Rule resolution by canonical document and slug with `DOCS_RULE_UNRESOLVED` and `DOCS_RULE_DUPLICATE`; document-level queries count rule citations; rewriting keeps the fragment | `PADR-rule-references` 3-4, 7 |
-| 3.5 Aliases | A rule citation's document part may be an alias. Rename behavior of rules per the q1 answer | `PADR-capability-rule-ids` 8-9 |
+| 3.5 Aliases | A rule citation's document part may be an alias. Rules have no aliases: a rename changes the ID, and a citation of the old ID is reported where `RULE-document-reference` checks and otherwise stops resolving | `PADR-capability-rule-ids` 8-9 |
 | 4.x JSON, errors, library | Reference objects gain `rule`; the error table gains both codes; the library names the slug and rule-reference functions in `models.ids` | `PADR-rule-references` |
 
 The memo rules of 3.4 stay as written: a memoized load returns the same rules and references as a fresh one; the
@@ -58,7 +58,9 @@ collision. No behavior changes.
 ## 5. Bundle assets (`devkit-docs` docs bundle)
 
 - `capability-writing`: the bold name is the rule's ID source (`<CAP ID>#<slug>`); keep it short and unique within the
-  document; put any marker after the bold span; renaming changes the ID (with the q1 consequence); cite a rule as
+  document; put any marker after the bold span; renaming changes the ID and keeps no alias, so update every citation
+  of the old ID in the same change (search the old ID; the checks catch only documents, steering files, quick
+  references and, later, test markers, not bundle assets, source comments or docstrings); cite a rule as
   `<CAP ID>#<slug>`; give an unnamed numbered item a bold name when something must point at it.
 - Capability template: next to the `[Rule N Name]` placeholders, state that the name derives the rule ID.
 

@@ -36,7 +36,7 @@ the counts above.
 | B. Rule aliases in capability frontmatter (`rule_aliases`, old slug to current slug) | Add the old slug to the list; `devkit rules fix` rewrites prose citations | A new frontmatter field, its validation and collision rules, alias resolution in resolve, refs and the checks, and fix support | Keep resolving through the alias |
 | C. Explicit anchors per rule | Nothing; the anchor survives the rename | 650 in-text edits plus a missing-anchor check | Keep resolving |
 
-C contradicts the decided direction (IDs derived from the rule name). A is recommended: it adds no surface, and the
+Decided: A (user, `answer-01.yaml`). C contradicts the decided direction (IDs derived from the rule name). A was recommended: it adds no surface, and the
 checks catch stale citations in documents, quick references and test markers; a stale citation in a bundle asset or
 a source comment stays silent until someone resolves it, as with B for any place the fix does not rewrite.
 

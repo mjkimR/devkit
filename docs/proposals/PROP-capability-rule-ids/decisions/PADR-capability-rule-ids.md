@@ -66,9 +66,11 @@ Chosen option: A.
    `CAP-VIEW-repository-viewer`) is fixed by renaming one rule.
 7. **Purely computed**: the index derives rule IDs from the text on every parse; no anchor, frontmatter list or
    generated file stores them.
-8. **Renames**: renaming a rule changes its ID. Whether a renamed rule keeps its old slug resolvable is settled by
-   Planning question q1 of `PROP-capability-rule-ids`; the recommended option keeps no rule alias and relies on
-   `RULE-document-reference` reporting citations of the old ID in checked documents.
+8. **Renames**: renaming a rule changes its ID, and no rule alias keeps the old slug resolvable (user). The author
+   updates every citation of the old ID in the same change. `RULE-document-reference` reports a citation of the old
+   ID left in current documents, steering files and quick references, and the contract marker of
+   `PROP-contract-test-marker` rejects a stale test marker. A stale citation in a bundle asset, a source comment or
+   docstring, or a historical file (a completed spec, `materials/`) is not reported and stops resolving.
 9. **Document renames**: a rule citation written with a document alias (`<old CAP ID>#<slug>`) resolves through the
    document's canonical mapping, and the document rename fix rewrites the ID part and keeps the fragment.
 
@@ -77,8 +79,10 @@ Chosen option: A.
 - Good: no in-text migration beyond one rename; IDs are plain `[a-z0-9-]` tokens usable as
   `@pytest.mark.contract("CAP-X#slug")` arguments and beside a `[planned: …]` marker.
 - Good: the 93 unnamed numbered items and all bullets stay out, so scope and mapping lists never become rules.
-- Bad: rewording a bold name changes the ID; without a rule alias every citation of the old ID must be updated in
-  the same change, and citations in historical files (completed specs, materials) stop resolving.
+- Good: no rule alias field, alias index or alias fix to build or validate.
+- Bad: rewording a bold name changes the ID; every citation of the old ID must be updated in the same change, and
+  citations in bundle assets, source comments, docstrings and historical files (completed specs, materials) stop
+  resolving without a report.
 - Neutral: whether a numbered item is a rule depends only on its bold name, so naming an item creates a rule.
 
 ## 6. Confirmation

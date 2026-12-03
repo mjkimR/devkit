@@ -84,8 +84,10 @@ Q1 and Q5 are settled by `PADR-capability-rule-ids` and `PADR-rule-references`; 
 - **Q1, collisions**: a slug shared by two rules of one document is an error, never auto-suffixed; the one current
   collision is removed by renaming `Identity` in section 4.4 of `CAP-VIEW-repository-viewer` to
   `Supersession identity`.
-- **Q1, renames**: a rename changes the ID; whether renamed rules keep an alias is question q1 to the user
-  (recommended: no alias, citations updated in the same change and caught by `RULE-document-reference`).
+- **Q1, renames** (user, q1 option a): a rename changes the ID and no rule alias exists. The author updates
+  citations in the same change; `RULE-document-reference` reports stale citations in current documents, steering
+  files and quick references, and the later contract marker rejects stale test markers. Stale citations in bundle
+  assets, source comments, docstrings and historical files are not reported and stop resolving.
 - **Q5, owner**: `devkit_docs.features.documents` owns the grammar, rule records, index and `resolve`/`refs`;
   `devkit_docs.features.governance` owns both checks over its existing edge. No `feature_dependencies` edge and no
   `public_modules` entry changes in `.devkit/architecture.toml`: the grammar and slug function go into the public
