@@ -1,0 +1,24 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-03T09:13:29.848745Z'
+status: completed
+summary: 'REVISE: 41 tagged pairs sampled across all 8 tagged capabilities; 40 verify, one does not (terminal-statuses on a decision_supersession test, shown by a probe); AC-02 mechanically confirmed (markers and import only); AC-04 counts documents 77/102, viewer 1/28, traceability 1/11, governance 21/57.'
+findings:
+- issue: Non-verifying contract marker CAP-DOCS-document-model#terminal-statuses on decision_supersession test_whole_successor_requires_reciprocal_supersedes
+  evidence: packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/decision_supersession/tests/test_rule.py:54; probe scratch/review-01/test_probe_terminal.py makes every terminal document historical and the test still passes
+  failure_condition: If terminal-status documents became historical for the rules or appeared in browse or search by default, the test still passes, so the marker counts the rule with no evidence behind it
+  suggested_action: Remove only the terminal-statuses argument and keep CAP-GOV-spec-rules#reciprocity; the rule stays covered by test_terminal_history.py
+  resolution: open
+  severity: P2
+assumptions:
+- A pair verifies when breaking at least one stated clause of the rule in the tested component fails an assertion
+checks:
+  tests: SKIP not rerun; implementer reports PASS just test-affected --base 5885d790b 2945 passed at a9a5d18028f07fd6ef871c8921c8468cc88ebcc8
+  lint: SKIP not rerun; implementer reports PASS devkit rules check --ci --base 5885d790b and ruff on 36 files at a9a5d18028f07fd6ef871c8921c8468cc88ebcc8
+  ac02_diff: PASS AST strip-and-compare of 36 files, 0 mismatches
+  evidence_report: PASS devkit docs evidence 4 areas exit 0
+diff_scope:
+  base: 5885d790b4fdfee8e8c3f508314848555cc2c2e1
+  head: a9a5d18028f07fd6ef871c8921c8468cc88ebcc8
