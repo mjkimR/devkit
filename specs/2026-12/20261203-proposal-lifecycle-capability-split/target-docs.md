@@ -34,9 +34,9 @@ commands of one successor.
 
 ### 1.1 Successors
 
-| Successor (plain text: new or renamed) | Title | Holds from `CAP-DLV-proposal-lifecycle` | `aliases` |
+| Successor (plain text: new or renamed) | Title | Holds from CAP-DLV-proposal-lifecycle | `aliases` |
 | --- | --- | --- | --- |
-| CAP-DLV-proposal-handoff (file renamed from `CAP-DLV-proposal-lifecycle.md`) | Proposal handoff | §4.1 Handoff Steps, §4.2 Carrying the Proposal Body, §4.3 Rewriting Links and References, §4.4 Prune; the `handoff` and `prune` parts of §4.5 to §4.8; the composed `devkit spec proposal handoff <slug> --effort` paragraphs, its sentinels, recovery and policy read from "Host-authorized proposal lifecycle CLI" | `CAP-DLV-proposal-lifecycle` |
+| CAP-DLV-proposal-handoff (file renamed from `CAP-DLV-proposal-lifecycle.md`) | Proposal handoff | §4.1 Handoff Steps, §4.2 Carrying the Proposal Body, §4.3 Rewriting Links and References, §4.4 Prune; the `handoff` and `prune` parts of §4.5 to §4.8; the composed `devkit spec proposal handoff <slug> --effort` paragraphs, its sentinels, recovery and policy read from "Host-authorized proposal lifecycle CLI" | CAP-DLV-proposal-lifecycle |
 | CAP-DLV-proposal-acceptance | Proposal acceptance | `accept` (planning, `--direct`, repair, `--check`) parts of §4.5 to §4.8; the `accept-plan` paragraphs of "Host-authorized proposal lifecycle CLI"; all of "Proposal review briefings and combined acceptance", including `proposal report` and its codes; "Policy-aware decision boundaries" | none |
 | CAP-DLV-proposal-authoring | Proposal and PADR authoring | `new`, `padr` and `check` parts of §4.5 to §4.8 (options, output, library, codes) | none |
 
@@ -106,7 +106,7 @@ rule 5). No package source, test, guide or agent asset names the ID (`rg` over `
 
 ## 2. Use Cases Plan (docs/usecases/)
 
-`UC-plan-and-hand-off-a-proposal`: `capabilities` replaces `CAP-DLV-proposal-lifecycle` with the three successors.
+`UC-plan-and-hand-off-a-proposal`: `capabilities` replaces CAP-DLV-proposal-lifecycle with the three successors.
 No scenario, step or extension changes.
 
 ---
@@ -127,12 +127,12 @@ None. No rule, workflow, skill or CLI changes.
 
 ## 5. System Before & After Comparison (Before & After)
 
-Before: one 567-line document, `CAP-DLV-proposal-lifecycle`, holds authoring, acceptance, briefing, handoff, prune
+Before: one 567-line document, CAP-DLV-proposal-lifecycle, holds authoring, acceptance, briefing, handoff, prune
 and a duplicate approach precondition.
 
 After: CAP-DLV-proposal-authoring (`new`, `padr`, `check`), CAP-DLV-proposal-acceptance (`accept`, `accept-plan`,
 `report`, decision boundaries) and CAP-DLV-proposal-handoff (`handoff`, composed handoff, `prune`; declares
-`CAP-DLV-proposal-lifecycle` as alias). The approach precondition lives only in `CAP-DLV-delivery-workflows`.
+CAP-DLV-proposal-lifecycle as alias). The approach precondition lives only in `CAP-DLV-delivery-workflows`.
 
 ---
 
@@ -142,4 +142,4 @@ After: CAP-DLV-proposal-authoring (`new`, `padr`, `check`), CAP-DLV-proposal-acc
 | --- | --- | --- | --- |
 | Domain | `DOMAIN-delivery-relationships`: only the owner ID of the handoff transformation changes (lines 7, 18, 31, 41, 46 cite §4.1); no relationship, cardinality or example changes. | Owner of the transformation statements: CAP-DLV-proposal-handoff §4.1. | Rules fix rewrites the ID; `devkit rules check docs/domain/delivery/` passes. |
 | Design | `DESIGN-proposal-handoff`: only cited owner IDs change; §4.1 to §4.3 numbers stay; line 36 names §4.9 for the composed handoff; the walk-through and its source order are unchanged. | Owner: CAP-DLV-proposal-handoff §4.1 to §4.3 and §4.9. | Rules fix plus the line 36 edit; `devkit rules check docs/designs/delivery/DESIGN-proposal-handoff/` passes. |
-| Operations | Unaffected: no operations document cites `CAP-DLV-proposal-lifecycle` (inbound refs list no `OPS-` source) and no symptom, route or action changes. | - | none |
+| Operations | Unaffected: no operations document cites CAP-DLV-proposal-lifecycle (inbound refs list no `OPS-` source) and no symptom, route or action changes. | - | none |
