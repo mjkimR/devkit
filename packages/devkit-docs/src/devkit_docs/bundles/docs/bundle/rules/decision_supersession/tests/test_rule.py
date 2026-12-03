@@ -51,7 +51,7 @@ def test_invalid_whole_replacements_report_source(tmp_path: Path, header: str, s
     assert all(v.remediation and v.line >= 1 for v in found)
 
 
-@pytest.mark.contract("CAP-GOV-spec-rules#reciprocity", "CAP-DOCS-document-model#terminal-statuses")
+@pytest.mark.contract("CAP-GOV-spec-rules#reciprocity")
 def test_whole_successor_requires_reciprocal_supersedes(tmp_path: Path) -> None:
     found = check(
         RULE,
