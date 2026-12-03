@@ -10,7 +10,7 @@ size: M                               # S | M | L | XL (XL: would need two or mo
 planning_effort: medium               # low | medium | high (hint for Planning)
 dev_effort: medium                    # low | medium | high (hint for Development)
 milestone: MS-capability-contract-status
-depends_on: [PROP-capability-rule-ids, PROP-unmerged-proposal-rejection]
+depends_on: [SPEC-capability-rule-ids, PROP-unmerged-proposal-rejection]
 boundaries:
   owns:
     - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/
@@ -84,7 +84,7 @@ Scope:
 - Replace ad-hoc planned or follow-up wording (for example in `CAP-COLL-shared-artifacts` and `CAP-HARN-agent-guidance`)
   with markers.
 
-Sequencing: Depends on `PROP-capability-rule-ids` and `PROP-unmerged-proposal-rejection`. Must precede
+Sequencing: Depends on `SPEC-capability-rule-ids` and `PROP-unmerged-proposal-rejection`. Must precede
 `PROP-rule-status-lookup`. Its Development integrates only after `PROP-unmerged-proposal-rejection` lands, so the
 rejection procedure no longer merges a rejected Planning branch and no rejected direction reaches the base as planned
 rules.

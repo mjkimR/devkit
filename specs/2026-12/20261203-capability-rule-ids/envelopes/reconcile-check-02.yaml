@@ -1,0 +1,14 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-03T08:11:07.629171Z'
+status: completed
+summary: 'Implementer self-verified the fixes for reconcile-check-01 at a59f1d6e4: package README lists the eleven docs rules and rule-ID arguments; UC-find-the-right-documents 2c/2d route DOCS_RULE_UNRESOLVED and DOCS_RULE_DUPLICATE and is a modified target; ARCH-05-1 count deferred to the Host (outside write scope, stale at base)'
+findings: []
+checks:
+  reconcile: 'PASS findings 1-2 addressed (1 partly: ARCH-05-1 deferred)'
+  rules: PASS devkit rules check --ci --base 0f775a779
+diff_scope:
+  base: 0f775a779be0e82d0ad918de65604801b999885c
+  head: a59f1d6e47ec9adc1314af2a1545a61ddfb08e17

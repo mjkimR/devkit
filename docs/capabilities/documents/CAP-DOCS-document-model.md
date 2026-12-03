@@ -1,7 +1,7 @@
 ---
 id: CAP-DOCS-document-model
 title: Document Model
-summary: "Markdown identity, references, indexing and parsing, including ADR supersession validation, flat terminal milestone storage, and the independent docs bundle of shared formats, writing guidance and document rules."
+summary: "Markdown identity, references, capability rule IDs, indexing and parsing, including ADR supersession validation, flat terminal milestone storage, and the independent docs bundle of shared formats, writing guidance and document rules."
 area: documents
 status: active
 usecases:
@@ -34,7 +34,10 @@ become graph edges.
 - **In-Scope**:
   - What a document is: location, frontmatter identity, exclusions.
   - The ID grammar and the kind each prefix names.
-  - The reference forms (frontmatter relation fields, prose ID spans and brackets) and what prose excludes.
+  - The reference forms (frontmatter relation fields, prose ID spans and brackets, rule citations) and what prose
+    excludes.
+  - Capability rules: which numbered items are rules, their computed IDs `<CAP ID>#<slug>` and extents
+    (`ADR-capability-rule-ids`).
   - The `proposal`, `decomposed_from` and `supersedes` provenance fields.
   - Historical documents (completed spec bundle files except feedback, and done/dropped milestones).
   - The `summary` field as data of the model.
@@ -287,7 +290,11 @@ service, docs-to-spec import or implicit delivery lifecycle is introduced.
    or `panel`) that is not a reference. Proposal anchors may declare `milestone`, one MS ID; SPEC milestone metadata is ignored and yields no membership reference. Milestones may declare `depends_on`, a list of MS IDs; proposal/spec anchors may declare a list of exact PROP/SPEC anchor IDs. Omit an empty optional field; an explicit empty list is valid. Auxiliary documents cannot declare unit prerequisites. Completed SPEC targets remain resolvable and are terminal for unit cycle traversal; the MS and unit graphs stay separate. A field of the wrong shape (a scalar where a list is expected, a non-string
    item) is recorded as an issue and skipped; `RULE-document-reference` reports it.
 3. **Prose references**: a single-backtick code span holding exactly one ID (the canonical form) or the same ID in
-   square brackets (the bracket form, which `devkit rules fix` converts to the canonical form).
+   square brackets (the bracket form, which `devkit rules fix` converts to the canonical form). The span or bracket
+   may instead hold a rule citation: a capability ID, `#` and a fragment, every character up to the closing backtick
+   or bracket (`[` and `]` excluded inside a code span), such as `CAP-DOCS-document-lookup#workspace`. Only the `CAP`
+   prefix takes a fragment; any other `<ID>#...` is no reference. A rule citation is a reference to its capability
+   whatever its fragment, so a malformed fragment is reported rather than ignored (`ADR-rule-references`).
 4. **Prose exclusions**: fenced code blocks (a run of three or more backticks or tildes indented at most three
    spaces, closed by a run of the same character at least as long), lines indented four or more spaces, HTML
    comments, backslash escapes, every other inline code span, `~~strikethrough~~`, and link or image labels
@@ -297,8 +304,9 @@ service, docs-to-spec import or implicit delivery lifecycle is introduced.
    reference.
 6. **Provenance**: `proposal` (the proposal a spec was handed off from), and `decomposed_from`/`supersedes` on Unit anchors, are provenance, not current references. They are kept apart from the reference graph: `refs` does not show them and reference rules do not require their sources to exist. New origin fields are scalar PROP IDs; wrong shapes and kinds are errors.
 7. **Positions**: every reference MUST keep its field (`body` for prose), its 1-based line and column, and the
-   character offsets of the ID in the file (quotes included for a quoted frontmatter value), so a fix rewrites
-   exactly what was read and nothing else.
+   character offsets of the document ID in the file (quotes included for a quoted frontmatter value), so a fix
+   rewrites exactly what was read and nothing else. A rule citation also keeps its fragment as written and the offset
+   where the fragment ends; any other reference has no fragment.
 
 ### 3.4 Index
 
@@ -317,8 +325,9 @@ service, docs-to-spec import or implicit delivery lifecycle is introduced.
    has no entry. The memo is used only on the safe memo path shared with the rule facts memo
    (`devkit_core.core.memo`): no symbolic link, non-directory or directory that resolves elsewhere at any component
    from `.devkit/` down, and a regular file or none at the memo path; a writing load creates a missing `docs/`. A memo
-   with any top-level key besides `version`, `fingerprint` and `entries` is discarded. Deleting the file is always
-   safe: the next load rebuilds it.
+   with any top-level key besides `version`, `fingerprint` and `entries` is discarded. A memoized load MUST return the
+   same capability rules and rule citations as a fresh one; format version `2` stores them, so a version `1` memo is
+   discarded. Deleting the file is always safe: the next load rebuilds it.
 4. **Memo writes**: only a load that walks the workspace with the default reader MUST write the memo, and only when
    its entries differ from those it read (a new, changed or removed file, or a discarded memo), by atomic replace
    without a lock; a load with a supplied file list or reader reads the memo and never writes it
@@ -333,10 +342,17 @@ service, docs-to-spec import or implicit delivery lifecycle is introduced.
    several declare the alias; `[TARGET]` lists their paths).
 7. **Reference queries**: outgoing references are grouped by canonical target ID (an alias with its document) and
    incoming references, written with the document's ID or a resolving alias, by source ID, both in ID order. A target
-   that no single document declares stays in the result (a dangling or ambiguous reference).
+   that no single document declares stays in the result (a dangling or ambiguous reference). A rule citation counts
+   as a reference to its capability. For one rule, incoming references are the citations whose fragment is exactly
+   its slug, and outgoing references the prose references within its extent (section 3.6).
 8. **Rewriting**: `rewrite` replaces only parsed references whose target a mapping names, never other occurrences
    of the ID. A quoted frontmatter value keeps its quote style; a bracket reference becomes a code-span reference
-   (mapping an ID to itself converts the notation only).
+   (mapping an ID to itself converts the notation only). A rule citation keeps its fragment: only its document ID is
+   replaced, and its bracket form is converted whole.
+9. **Rule resolution**: resolving a rule ID `<CAP ID>#<slug>` MUST resolve its document part as in rule 6, then
+   return the one rule of that capability with that slug, else raise `DOCS_RULE_UNRESOLVED` (the fragment is not a
+   valid slug, or no rule of the capability has it) or `DOCS_RULE_DUPLICATE` (several rules share it; `[TARGET]` lists
+   their lines) (`ADR-rule-references`).
 
 ### 3.5 Aliases
 
@@ -374,6 +390,35 @@ service, docs-to-spec import or implicit delivery lifecycle is introduced.
    taken spec or proposal slug, a duplicate PADR, a graduating ADR), an alias declaration counts as a declaration;
    wherever a command takes an ID argument that it resolves through the index (`devkit docs resolve`, `refs`,
    `entrypoints --target`, `proposal new --milestone`), an alias resolves to its canonical document.
+7. **Rule citations**: the document part of a rule citation or rule ID MAY be an alias; it resolves through the
+   canonical mapping, and the rename fix rewrites the document part and keeps the fragment. Rules have no aliases
+   (user, `ADR-capability-rule-ids`): renaming a rule changes its ID. `RULE-document-reference` reports a citation of
+   the old ID left in current documents, steering files and quick references; elsewhere (historical files,
+   materials, bundle assets, source comments, docstrings) it stops resolving without a report.
+
+### 3.6 Capability Rules
+
+1. **Rule population**: in the body of a capability document, every list item that starts at column 0 with
+   `<number>. ` and whose text opens with a bold span MUST be a rule, in any section. Bullets, indented (nested)
+   items, numbered items without a leading bold span, and lines the prose exclusions of section 3.3 rule 4 mask as
+   code or comments MUST NOT be rules; a nested item belongs to the rule containing it. Other kinds have no rules
+   (`ADR-capability-rule-ids`).
+2. **Rule name**: a rule's name is the content of its leading bold span only; text after the closing `**` (the body,
+   a marker, a parenthesis) never changes it.
+3. **Rule slug**: the slug MUST be computed from the name by keeping code-span text without its backticks, dropping
+   apostrophes (`'` and `’`), decomposing to ASCII (NFKD, non-ASCII dropped), lower-casing, turning each run of
+   characters outside `[a-z0-9]` into one `-` and trimming `-` at both ends. A valid slug matches
+   `[a-z0-9]+(-[a-z0-9]+)*`; a name that yields none is invalid. There is no length cap.
+4. **Rule ID**: a rule's ID is `<capability ID>#<slug>`, unique per document only: the same slug in two
+   capabilities names two rules.
+5. **Rule extent**: a rule runs from its item line to its last non-blank line before the next column-0 list item or
+   heading (prose lines only), or before the first non-blank line that follows a blank line and is neither indented
+   nor a list item (a section paragraph or table), or to the end of the body; indented continuation lines and nested
+   items belong to it.
+6. **Computed on every parse**: rule IDs MUST be derived from the text on every parse; no anchor, frontmatter field
+   or generated file stores them.
+7. **Slug collisions**: a slug shared by two rules of one document, or a name that yields no slug, is an error of
+   `RULE-capability-rule-ids` (`CAP-GOV-spec-rules`); no suffix is added automatically.
 
 ## 4. Interfaces & Data Contracts
 
@@ -399,7 +444,8 @@ service, docs-to-spec import or implicit delivery lifecycle is introduced.
 
 Commands that print documents in JSON use the record `id`, `kind`, `path` (workspace-relative), `status`, `title`,
 `area`, `summary`; an absent or non-string value is `""`. A reference is `target`, `source`, `path`, `field`, `line`,
-`column`, `bracket` (`true` for the bracket form).
+`column`, `bracket` (`true` for the bracket form), `rule` (the fragment of a rule citation as written, `null`
+otherwise).
 
 ### 4.3 Error Codes
 
@@ -409,6 +455,8 @@ Commands that print documents in JSON use the record `id`, `kind`, `path` (works
 | `YAML_BINDING_UNAVAILABLE` | `ERROR` (execution failure) | `YamlBindingUnavailableError` | A YAML read starts without PyYAML's `CSafeLoader`; exit `2` before parsing or memo reuse, and never as `DOCS_DOCUMENT_INVALID`. |
 | `DOCS_ID_UNRESOLVED` | `ERROR` (`INPUT_ERROR`) | `UnresolvedIdError` | No document declares the ID. |
 | `DOCS_ID_DUPLICATE` | `ERROR` (`MAINTENANCE`) | `DuplicateIdError` | More than one document declares the ID, or (no document declaring it as its ID) the alias; `[TARGET]` lists them. |
+| `DOCS_RULE_UNRESOLVED` | `ERROR` (`INPUT_ERROR`) | `UnresolvedRuleError` | A rule ID's capability resolves but its fragment is not a valid slug or no rule of the capability has it. |
+| `DOCS_RULE_DUPLICATE` | `ERROR` (`MAINTENANCE`) | `DuplicateRuleError` | Several rules of the capability share the slug; `[TARGET]` lists their lines. |
 
 ### 4.4 Library
 
@@ -426,7 +474,16 @@ index.incoming(document.id)  # {source ID: [Reference, ...]}, alias-written refe
 index.is_historical(document)  # a completed bundle's file outside its feedback/, or a done/dropped milestone
 index.is_terminal(document)  # its status is one of its kind's terminal_statuses in the kind table (rule 8)
 index.is_browsing_historical(document)  # what list and search hide unless asked: either of the above
+document, rule, alias = index.lookup_rule("CAP-CORE-search#ranking")  # UnresolvedRuleError, DuplicateRuleError
+index.rule_incoming(document, rule.slug)  # {source ID: [Reference, ...]}: citations of that rule
+index.rule_outgoing(document, rule)  # {canonical target ID: [Reference, ...]}: references inside its extent
 ```
+
+`document.rules` lists a capability's `Rule` records (`slug`, `name`, `line`, `end_line`) in document order;
+`Reference.rule` is a citation's fragment. `devkit_docs.features.documents.models.ids` holds the one implementation
+of the rule grammar that later checks and markers import: `rule_slug(name)`, `is_rule_slug(value)`,
+`rule_id(document_id, slug)`, `split_citation(value)` and `CITATION_SOURCE`; `is_id` and `ID_PATTERN` stay
+document-only.
 
 `definitions()` returns the kind table in kind order and `definition(kind)` one row (`KindDefinition`);
 `relation_prefixes()` maps each relation field to the prefix it takes, `by_prefix(value)` returns the row whose
@@ -442,7 +499,7 @@ file selection.
 ## Document asset distribution
 
 The devkit-docs wheel MUST register the auto-selected `docs:core` bundle. It owns eleven writing instructions,
-ten document rule assets, eight formal templates, the reference page template and the docs-pointer. The reference
+eleven document rule assets, eight formal templates, the reference page template and the docs-pointer. The reference
 page template has no frontmatter or ID and gives code tables the columns `Code | Level | Condition | Fix`; it applies
 to new reference pages and new code tables, and existing pages are not migrated. Only docs declares the `docs/steering`
 context directory and registers the `devkit.context_documents` provider that adds a registered namespace's steering

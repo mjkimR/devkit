@@ -49,7 +49,10 @@ def _doc(document_id: str, body: str = "", **fields: str) -> str:
 
 
 def _base(write: Write) -> None:
-    write("docs/capabilities/core/CAP-CORE-a.md", _doc("CAP-CORE-a", "`UC-b` [UC-c] `UC-gone`\n", area="core"))
+    write(
+        "docs/capabilities/core/CAP-CORE-a.md",
+        _doc("CAP-CORE-a", "`UC-b` [UC-c] `UC-gone`\n\n1. **Some Rule**: `CAP-CORE-a#some-rule`\n", area="core"),
+    )
     write("docs/usecases/core/UC-b.md", _doc("UC-b", "`CAP-CORE-a`\n", title="B", area="core", aliases="[UC-old]"))
     write("docs/usecases/ops/UC-c.md", _doc("UC-c", "`UC-old`\n", title="C", created="2026-10-22"))
     write("specs/2026-10/20261001-done/spec.md", _doc("SPEC-done").replace("active", "completed"))
@@ -119,6 +122,9 @@ def test_a_warm_memo_parses_nothing_and_equals_a_fresh_build(transient: Path, wr
     warm = _view(_load(transient))
     assert parses == []
     assert warm == _view(_fresh(transient))
+    capability = _load(transient).resolve("CAP-CORE-a")
+    assert [rule.slug for rule in capability.rules] == ["some-rule"]
+    assert [ref.rule for ref in capability.references] == [None, None, None, "some-rule"]
 
 
 def test_a_warm_memo_does_not_hide_a_missing_libyaml_binding(
@@ -368,6 +374,7 @@ CORRUPTIONS: dict[str, Callable[[Path], object]] = {
     "invalid JSON": lambda path: path.write_text("{not json", encoding="utf-8"),
     "not UTF-8": lambda path: path.write_bytes(b"\xff\xfe{}"),
     "another version": _rewrite(lambda stored: stored.update(version=99)),
+    "the version before rules": _rewrite(lambda stored: stored.update(version=1)),
     "a boolean version": _rewrite(lambda stored: stored.update(version=True)),
     "another fingerprint": _rewrite(lambda stored: stored.update(fingerprint="other")),
     "not the shape": lambda path: path.write_text("[]", encoding="utf-8"),

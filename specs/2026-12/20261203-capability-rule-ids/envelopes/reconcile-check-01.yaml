@@ -1,0 +1,25 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-03T08:10:29.979736Z'
+status: completed
+summary: 'reconcile-reviewer check 1 at 18f959c49: four targets match the diff, PROP-capability-rule-ids-target and both ADRs; formal_docs reasons hold; two omissions found (package README/ARCH-05-1 rule lists, UC extension codes)'
+findings:
+- issue: 'packages/devkit-docs/README.md and ARCH-05-1-containers list the document rules without capability-rule-ids (both already stale at base: decision-supersession missing, ''nine'')'
+  evidence: packages/devkit-docs/README.md:7; docs/architecture/ARCH-05-1-containers.md:124
+  failure_condition: An agent derives the docs bundle rule set from the README or container view
+  suggested_action: Update the README list; update or defer ARCH-05-1; list the files in reconcile.md
+  resolution: open
+  severity: P2
+- issue: UC-find-the-right-documents extensions 2a/2b do not name DOCS_RULE_UNRESOLVED/DOCS_RULE_DUPLICATE while reconcile.md claims it unaffected
+  evidence: docs/usecases/documents/UC-find-the-right-documents.md:67-70
+  failure_condition: An agent with a stale rule citation gets DOCS_RULE_UNRESOLVED and no extension routes it
+  suggested_action: Fold the rule codes into the extensions and list the use case as a target
+  resolution: open
+  severity: P3
+checks:
+  reconcile: FAIL 2 findings
+diff_scope:
+  base: 0f775a779be0e82d0ad918de65604801b999885c
+  head: 18f959c49c95e5418d2bb1408bd8fd8fac9e79f5

@@ -66,7 +66,7 @@ and collection runs no test (no-results driver).
    with a condition counts and is flagged `conditional`. Excluded tests stay in the index with their reason. Skips called inside a test body are invisible
    to collection and count. → CAP-DOCS-contract-evidence (planned) rule "Counted tests" (MUST).
 5. Rule IDs in the index are canonical: a marker written with a document alias resolves to the current document ID
-   through the same resolution `devkit docs resolve` uses, whatever rename policy `PROP-capability-rule-ids`
+   through the same resolution `devkit docs resolve` uses, whatever rename policy `SPEC-capability-rule-ids`
    settles.
 6. The evidence services live in the new `devkit_docs.features.evidence` feature, which the later lookup, status
    report and reconcile check reuse instead of extracting markers again.

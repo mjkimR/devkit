@@ -19,6 +19,10 @@ A document may declare ``aliases``, previous or alternate IDs
 target to its document: a declared ID always wins, and an alias resolves only
 when exactly one document declares it and none has it as its ID. Every lookup
 of the index goes through it.
+
+A capability's rules come with its parse (``models.rules``). ``lookup_rule``
+resolves ``<CAP ID>#<slug>`` through ``canonical`` for the document part, then by
+slug among that document's rules (``ADR-rule-references``); rules have no aliases.
 """
 
 from __future__ import annotations
@@ -32,10 +36,17 @@ from pathlib import Path
 from devkit.advisory import AdvisoryError
 from devkit_core.core import FrontmatterError, require_libyaml
 
-from devkit_docs.base.errors import DocumentInvalidWarning, DuplicateIdError, UnresolvedIdError
+from devkit_docs.base.errors import (
+    DocumentInvalidWarning,
+    DuplicateIdError,
+    DuplicateRuleError,
+    UnresolvedIdError,
+    UnresolvedRuleError,
+)
 from devkit_docs.base.layout import anchor_of, is_spec_anchor
+from devkit_docs.features.documents.models.ids import is_rule_slug, rule_id, split_citation
 from devkit_docs.features.documents.models.kinds import Kind, definition, definitions
-from devkit_docs.features.documents.models.model import Document, Reference
+from devkit_docs.features.documents.models.model import BODY, Document, Reference, Rule
 from devkit_docs.features.documents.models.parse import parse_document
 from devkit_docs.features.documents.repositories.memo import (
     UNSTORABLE_RESULT,
@@ -324,6 +335,53 @@ class DocumentIndex:
         """The one document ``document_id`` names, a declared ID or an alias; ``UnresolvedIdError`` or
         ``DuplicateIdError`` otherwise."""
         return self.lookup(document_id)[0]
+
+    @staticmethod
+    def rules_named(document: Document, slug: str) -> list[Rule]:
+        """The rules of ``document`` whose slug is ``slug``, in document order: one, none, or several (a duplicate)."""
+        return [rule for rule in document.rules if rule.slug == slug]
+
+    def lookup_rule(self, written: str) -> tuple[Document, Rule, str | None]:
+        """The capability and the one rule ``written`` (``<CAP ID>#<slug>``, the document part an ID or an alias) names,
+        and the alias used. The document part fails as ``lookup`` does; then ``UnresolvedRuleError`` for a fragment
+        that is not a valid slug or that no rule declares, ``DuplicateRuleError`` when several rules share it."""
+        cited = split_citation(written)
+        if cited is None:
+            raise UnresolvedRuleError(f"{written} is not a rule ID <CAP ID>#<slug>", target_files=[written])
+        document_id, slug = cited
+        document, alias = self.lookup(document_id)
+        if not is_rule_slug(slug):
+            raise UnresolvedRuleError(
+                f"{written}: {slug!r} is not a rule slug ([a-z0-9] words joined by '-')", target_files=[written]
+            )
+        found = self.rules_named(document, slug)
+        if not found:
+            raise UnresolvedRuleError(f"{document.id} has no rule {slug}", target_files=[written])
+        if len(found) > 1:
+            places = [f"{document.path}:{rule.line}" for rule in found]
+            raise DuplicateRuleError(
+                f"{len(found)} rules of {document.id} have the slug {slug}", *places, target_files=places
+            )
+        return document, found[0], alias
+
+    def rule_incoming(self, document: Document, slug: str) -> dict[str, list[Reference]]:
+        """Citations of the rule ``slug`` of ``document`` (its document part written with its ID or a resolving alias,
+        the fragment exactly ``slug``), grouped by the ID of the citing document, in ID order."""
+        names = {document.id} | {alias for alias in document.aliases if self._names(alias, document)}
+        refs = [
+            ref for source in self.documents for ref in source.references if ref.rule == slug and ref.target in names
+        ]
+        return _grouped(refs, lambda ref: ref.source)
+
+    def rule_outgoing(self, document: Document, rule: Rule) -> dict[str, list[Reference]]:
+        """The prose references written inside ``rule``'s extent, grouped by canonical target ID, in ID order."""
+        refs = [ref for ref in document.references if ref.field == BODY and rule.line <= ref.line <= rule.end_line]
+        return _grouped(refs, lambda ref: self.canonical_id(ref.target))
+
+    @staticmethod
+    def rule_id(document: Document, rule: Rule) -> str:
+        """The canonical ID of ``rule`` of ``document``: ``<CAP ID>#<slug>``."""
+        return rule_id(document.id, rule.slug)
 
     def outgoing(self, document: Document) -> dict[str, list[Reference]]:
         """``document``'s references grouped by canonical target ID (an alias with its document), in ID order."""

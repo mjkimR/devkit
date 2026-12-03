@@ -6,24 +6,36 @@ kind (``CAP-<AREA>-<slug>`` under ``docs/capabilities/<area>/``, dated
 partitions for decisions and specs) are checked by the rules, not here: the
 index accepts any well-formed ID wherever it is declared. ``Kind`` and the facts of each
 kind live in ``kinds``.
+
+A capability rule has the ID ``<capability ID>#<slug>`` (``ADR-capability-rule-ids``): ``rule_slug`` derives the slug
+from the rule's bold name and ``is_rule_slug`` tells a valid one. A rule citation is a capability ID, ``#`` and a
+fragment (``ADR-rule-references``): ``CITATION_SOURCE`` matches one inside a code span or bracket and
+``split_citation`` splits an exact one. Only the ``CAP`` prefix takes a fragment.
 """
 
 from __future__ import annotations
 
 import re
+import unicodedata
 
 from devkit_docs.features.documents.models.kinds import Kind, definitions
 
 __all__ = [
+    "CITATION_SOURCE",
     "ID_PATTERN",
     "ID_SOURCE",
     "PREFIXES",
+    "RULE_PREFIX",
     "Kind",
     "is_id",
     "is_legacy_id",
+    "is_rule_slug",
     "is_word_led_slug",
     "kind_of",
     "legacy_references",
+    "rule_id",
+    "rule_slug",
+    "split_citation",
     "word_led",
 ]
 
@@ -32,6 +44,16 @@ PREFIXES: dict[str, Kind] = {row.prefix: row.kind for row in definitions()}
 
 ID_SOURCE = rf"(?:{'|'.join(PREFIXES)})-[A-Za-z0-9][A-Za-z0-9_-]*"
 ID_PATTERN = re.compile(rf"^{ID_SOURCE}$")
+
+# The one prefix whose IDs take a rule fragment; any other ``ID#...`` is not a citation.
+RULE_PREFIX = "CAP"
+# A rule citation: the capability ID (group 1), ``#`` and the fragment as written (group 2), every character up to the
+# end of the code span or bracket. A fragment never holds a backtick, a bracket or a line break, so a code span and a
+# bracket citation never overlap.
+CITATION_SOURCE = rf"({RULE_PREFIX}-[A-Za-z0-9][A-Za-z0-9_-]*)#([^`\[\]\n]*)"
+_CITATION = re.compile(rf"^{CITATION_SOURCE}$")
+_RULE_SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*", re.ASCII)
+_NOT_SLUG = re.compile(r"[^a-z0-9]+")
 
 # Date- or number-based references that are never valid identifiers (``RULE-id-convention`` reports them, and an
 # alias of that form is refused, so the two never disagree).
@@ -60,6 +82,32 @@ def is_word_led_slug(value: str) -> bool:
 def is_id(value: str) -> bool:
     """Whether ``value`` is a well-formed document ID."""
     return ID_PATTERN.match(value) is not None
+
+
+def split_citation(value: str) -> tuple[str, str] | None:
+    """The capability ID and the fragment of ``value`` when the whole value is a rule citation, else ``None``. The
+    fragment is returned as written, valid slug or not."""
+    match = _CITATION.match(value)
+    return (match.group(1), match.group(2)) if match is not None else None
+
+
+def rule_slug(name: str) -> str:
+    """The slug of a rule's bold ``name``: code-span text kept without its backticks, apostrophes dropped, ASCII-folded
+    (NFKD, non-ASCII dropped), lower-cased, every other run of characters outside ``[a-z0-9]`` turned into one ``-``
+    and ``-`` trimmed at both ends. ``""`` when nothing remains (an invalid name)."""
+    text = name.replace("`", "").replace("'", "").replace("\u2019", "")
+    text = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode("ascii").lower()
+    return _NOT_SLUG.sub("-", text).strip("-")
+
+
+def is_rule_slug(value: str) -> bool:
+    """Whether ``value`` is a valid rule slug: ``[a-z0-9]`` words joined by single ``-``."""
+    return _RULE_SLUG.fullmatch(value) is not None
+
+
+def rule_id(document_id: str, slug: str) -> str:
+    """The ID of the rule ``slug`` of the capability ``document_id``."""
+    return f"{document_id}#{slug}"
 
 
 def kind_of(document_id: str) -> Kind | None:

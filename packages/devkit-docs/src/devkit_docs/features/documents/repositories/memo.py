@@ -47,11 +47,12 @@ from devkit_core.core.logs import get_logger
 from devkit_core.core.memo import EnvelopeProblem, PathRefusal, envelope_problem, safe_memo_path
 
 from devkit_docs.features.documents.models.ids import Kind, kind_of
-from devkit_docs.features.documents.models.model import Document, Issue, Reference
+from devkit_docs.features.documents.models.model import Document, Issue, Reference, Rule
 
 _log = get_logger(__name__)
 
-FORMAT_VERSION = 1
+# 2: documents store their capability rules and references their rule fragment (``ADR-rule-references``).
+FORMAT_VERSION = 2
 MEMO_PARTS = (".devkit", "transient", "docs", "document-index.json")
 # The read, parse and codec path: every module of these packages, and these modules (including the shared Markdown
 # scanner that ``models.markdown`` reads bodies with).
@@ -192,9 +193,11 @@ CODEC_FIELDS: dict[type, tuple[str, ...]] = {
         "aliases",
         "alias_spans",
         "alias_issues",
+        "rules",
     ),
-    Reference: ("target", "source", "path", "field", "line", "column", "start", "end", "bracket"),
+    Reference: ("target", "source", "path", "field", "line", "column", "start", "end", "bracket", "rule", "rule_end"),
     Issue: ("line", "message"),
+    Rule: ("slug", "name", "line", "end_line"),
 }
 
 
@@ -223,6 +226,7 @@ def _encode_document(document: Document) -> list[Any]:
         [_string(alias) for alias in document.aliases],
         [[_integer(start), _integer(end)] for start, end in document.alias_spans],
         [_encode_issue(issue) for issue in document.alias_issues],
+        [_encode_rule(rule) for rule in document.rules],
     ]
 
 
@@ -237,7 +241,13 @@ def _encode_reference(document: Document, reference: Reference) -> list[Any]:
         _integer(reference.start),
         _integer(reference.end),
         reference.bracket,
+        _optional_string(reference.rule),
+        _optional_integer(reference.rule_end),
     ]
+
+
+def _encode_rule(rule: Rule) -> list[Any]:
+    return [_string(rule.slug), _string(rule.name), _integer(rule.line), _integer(rule.end_line)]
 
 
 def _encode_issue(issue: Issue) -> list[Any]:
@@ -254,6 +264,14 @@ def _integer(value: object) -> int:
     if type(value) is not int:
         raise Unstorable("a field that is not an integer")
     return value
+
+
+def _optional_string(value: object) -> str | None:
+    return None if value is None else _string(value)
+
+
+def _optional_integer(value: object) -> int | None:
+    return None if value is None else _integer(value)
 
 
 class _Unstorable:
@@ -282,9 +300,9 @@ def decode_entry(relative: str, entry: Entry) -> Parsed | _Unstorable:
 
 
 def _decode_document(relative: str, payload: object) -> Document:
-    if type(payload) is not list or len(payload) != 9:
-        raise MemoError("a stored document is not a nine-item list")
-    document_id, kind, frontmatter, references, provenance, issues, aliases, spans, alias_issues = payload
+    if type(payload) is not list or len(payload) != 10:
+        raise MemoError("a stored document is not a ten-item list")
+    document_id, kind, frontmatter, references, provenance, issues, aliases, spans, alias_issues, rules = payload
     if type(document_id) is not str or type(kind) is not str or kind_of(document_id) is not Kind(kind):
         raise MemoError("a stored document has no well-formed ID and kind")
     data = decode_value(frontmatter)
@@ -297,6 +315,7 @@ def _decode_document(relative: str, payload: object) -> Document:
     document.aliases = tuple(_require_str(item) for item in _items(aliases))
     document.alias_spans = tuple(_decode_span(item) for item in _items(spans))
     document.alias_issues = [_decode_issue(item) for item in _items(alias_issues)]
+    document.rules = tuple(_decode_rule(item) for item in _items(rules))
     return document
 
 
@@ -307,9 +326,9 @@ def _items(value: object) -> list[Any]:
 
 
 def _decode_reference(document: Document, item: object) -> Reference:
-    if type(item) is not list or len(item) != 7:
-        raise MemoError("a stored reference is not a seven-item list")
-    target, field, line, column, start, end, bracket = item
+    if type(item) is not list or len(item) != 9:
+        raise MemoError("a stored reference is not a nine-item list")
+    target, field, line, column, start, end, bracket, rule, rule_end = item
     if not (
         type(target) is str
         and type(field) is str
@@ -318,9 +337,20 @@ def _decode_reference(document: Document, item: object) -> Reference:
         and type(start) is int
         and type(end) is int
         and type(bracket) is bool
+        and (rule is None or type(rule) is str)
+        and (rule_end is None or type(rule_end) is int)
     ):
         raise MemoError("a stored reference has a field of the wrong type")
-    return Reference(target, document.id, document.path, field, line, column, start, end, bracket)
+    return Reference(target, document.id, document.path, field, line, column, start, end, bracket, rule, rule_end)
+
+
+def _decode_rule(item: object) -> Rule:
+    if type(item) is not list or len(item) != 4:
+        raise MemoError("a stored rule is not a four-item list")
+    slug, name, line, end_line = item
+    if not (type(slug) is str and type(name) is str and type(line) is int and type(end_line) is int):
+        raise MemoError("a stored rule has a field of the wrong type")
+    return Rule(slug, name, line, end_line)
 
 
 def _decode_issue(item: object) -> Issue:

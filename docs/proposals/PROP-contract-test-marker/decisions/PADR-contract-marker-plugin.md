@@ -13,7 +13,7 @@ created_at: 2026-12-03
 
 A `contract` marker names the capability rule a test verifies, and an unknown rule ID must fail collection
 (`PROP-contract-test-marker`, direction 2). Validating an ID needs the document index and the rule ID grammar, which
-`devkit-docs` owns (`devkit_docs.features.documents.models.ids`, extended by `PROP-capability-rule-ids`).
+`devkit-docs` owns (`devkit_docs.features.documents.models.ids`, extended by `SPEC-capability-rule-ids`).
 
 At the Planning head no suite registers a custom marker or loads a project pytest plugin, and there is no root or
 package `conftest.py` above the test trees. pytest selects one configuration file per run from the common ancestor

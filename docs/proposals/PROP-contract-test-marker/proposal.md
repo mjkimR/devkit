@@ -10,7 +10,7 @@ size: M                               # S | M | L | XL (XL: would need two or mo
 planning_effort: medium               # low | medium | high (hint for Planning)
 dev_effort: medium                    # low | medium | high (hint for Development)
 milestone: MS-capability-contract-status
-depends_on: [PROP-capability-rule-ids]
+depends_on: [SPEC-capability-rule-ids]
 boundaries:
   owns:
     - pyproject.toml
@@ -134,7 +134,7 @@ Target documents: `target-docs.md`. Evidence: `MAT-contract-marker-planning-evid
 - **Marker form**: one or more positional rule IDs; a document ID without a rule fragment, keyword arguments or no
   argument fail collection with `CONTRACT_MARKER_INVALID`; an unresolved argument fails with the shared resolution's `DOCS_ID_*` or `DOCS_RULE_*` code;
   aliases resolve to canonical IDs through `devkit docs resolve`, so either rename policy of
-  `PROP-capability-rule-ids` works.
+  `SPEC-capability-rule-ids` works.
 - **Feature home**: a new `devkit_docs.features.evidence` feature with edges to `devkit_docs.features.documents`
   and `devkit_dist.features.project` in `.devkit/architecture.toml`; the pytest adapter sits beside
   `adapters/cli.py` (`ARCH-05-2-components` 1.1).
@@ -143,7 +143,7 @@ Target documents: `target-docs.md`. Evidence: `MAT-contract-marker-planning-evid
 - **Size**: M holds: one plugin, one feature with one command, ten one-to-two-line configuration edits, one new
   capability and one upgrade bullet. `dev_effort` stays `medium`.
 
-Sequencing: Depends on `PROP-capability-rule-ids`. Precedes `PROP-rule-status-lookup` and the three backfill proposals.
+Sequencing: Depends on `SPEC-capability-rule-ids`. Precedes `PROP-rule-status-lookup` and the three backfill proposals.
 
 Non-Goals:
 

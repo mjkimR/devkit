@@ -1,0 +1,10 @@
+kind: feedback
+stage: collect-feedback
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-03T08:11:12.959063Z'
+status: completed
+summary: Swept this Development run and its diff; recorded FB-docs-consumer-e2e-tomlkit-private-insert (devkit-dist private tomlkit call breaks the docs consumer E2E); no duplicates; the stale ARCH-05-1 rule count is deferred work in reconcile.md
+findings: []
+checks:
+  swept: PASS recorded=1 duplicates=0

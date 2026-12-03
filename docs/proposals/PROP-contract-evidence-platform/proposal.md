@@ -89,7 +89,7 @@ Backfill rules (user, shared by `PROP-contract-evidence-docs`, `PROP-contract-ev
   of scope.
 - Tag a test only when it actually verifies the rule's stated behavior: marker presence alone promotes a rule to
   `implemented`.
-- Use the marker and rule IDs as `PROP-contract-test-marker` and `PROP-capability-rule-ids` deliver them.
+- Use the marker and rule IDs as `PROP-contract-test-marker` and `SPEC-capability-rule-ids` deliver them.
 
 Sequencing: Depends on `PROP-contract-test-marker`. Independent of the other backfill proposals.
 

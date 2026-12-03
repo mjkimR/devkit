@@ -46,6 +46,12 @@ only) one `MS` ID and `depends_on` (milestones only) a list of `MS` IDs, without
   reported in current documents, decision records (ADRs and PADRs) included. A document mentioning its own alias is not reported.
 - **Declarations**: the duplicate-ID, shared-slug and alias checks (shape and collisions) cover every targeted
   document, materials and completed specs included.
+- **Rule citations**: a capability rule is cited as `` `<CAP ID>#<slug>` `` (or in brackets): a reference to the
+  capability that also names one of its rules, the slug computed from the rule's bold name. In documents, steering
+  files and quick references the fragment must be a valid slug (`[a-z0-9]` words joined by `-`) of a rule the
+  resolved capability declares. A rename changes a rule's ID and no alias keeps the old one, so a stale citation in a
+  completed spec or a material is not reported; one in a bundle asset, a source comment or a docstring is outside the
+  rule. Only the `CAP` prefix takes a fragment.
 
 ## 2. Cause of Violation
 
@@ -59,7 +65,10 @@ only) one `MS` ID and `depends_on` (milestones only) a list of `MS` IDs, without
   takes PROP- IDs, got '<value>'`).
 - A `depends_on` chain that returns to a milestone, reported on each targeted milestone in the cycle: `milestone
   dependency cycle includes <ID>`.
-- `[ID]` in prose (fixable): `` prose reference <ID> must be written `<ID>`, not [<ID>] ``.
+- `[ID]` in prose (fixable): `` prose reference <ID> must be written `<ID>`, not [<ID>] ``; a bracket rule citation
+  reads the same with `<CAP ID>#<slug>`.
+- A rule citation whose fragment is not a valid slug: `rule citation <CAP ID>#<fragment> has no valid slug ([a-z0-9]
+  words joined by '-')`; or whose slug the capability does not declare: `<CAP ID> declares no rule <slug>`.
 - A `PROP-<slug>` reference in a current document that no longer resolves while exactly one `SPEC-<slug>` exists
   (fixable), typically added on another branch after the handoff: `` <ID> was handed off; reference `SPEC-<slug>` ``.
 - A reference to an ID no document declares: `no document has the ID <ID>`; or that several declare: `<ID> is declared
@@ -85,7 +94,7 @@ only) one `MS` ID and `depends_on` (milestones only) a list of `MS` IDs, without
 
 ## 3. Remediation
 
-- **Autofix**: `devkit rules fix` converts `[ID]` to `` `ID` ``, replaces a handed-off `PROP-<slug>` with the
+- **Autofix**: `devkit rules fix` converts `[ID]` to `` `ID` `` (a rule citation whole, its fragment kept), replaces a handed-off `PROP-<slug>` with the
   canonical ID of `SPEC-<slug>` and an alias reference with the canonical ID, keeping a quoted frontmatter value's
   quote style; decision records (ADRs and PADRs) are rewritten like any current document, and so are the code-span
   alias citations of steering files and quick references. It also replaces aliases in root and registered namespace glossary Owner cells,
@@ -98,7 +107,9 @@ only) one `MS` ID and `depends_on` (milestones only) a list of `MS` IDs, without
   Create the intended document or correct the exact ID; give each document its own ID, then update the references to
   it; replace a document link with the target's ID; remove an already handed-off proposal or rename it to an unused
   slug; remove a `depends_on` edge to break a cycle; keep a colliding alias on one document only, and correct a
-  malformed `aliases` item to a previous ID of the document with its own prefix.
+  malformed `aliases` item to a previous ID of the document with its own prefix. Correct a rule citation's slug to a
+  rule the capability declares (`devkit docs resolve <CAP ID>#<slug>` confirms it); after a rule rename, cite the new
+  ID.
 - **Related**: before replacing a link or a reference by hand, read the `docs:living-spec-writing` instruction
   (References) for which documents take an ID and which keep an ordinary link.
 

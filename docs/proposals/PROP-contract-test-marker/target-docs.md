@@ -18,7 +18,7 @@ targets:
 The future contract for `PROP-contract-test-marker`; owner documents stay unchanged during Planning. Decisions:
 `PADR-contract-marker-plugin` (plugin home and loading) and `PADR-collected-rule-evidence` (evidence source and
 counting). Rule IDs, their grammar, resolution and the codes `DOCS_RULE_UNRESOLVED` and `DOCS_RULE_DUPLICATE` come
-from `PROP-capability-rule-ids`; this blueprint uses them as that proposal delivers them. A rule ID is written here
+from `SPEC-capability-rule-ids`; this blueprint uses them as that proposal delivers them. A rule ID is written here
 as `<CAP ID>#<slug>`.
 
 ## 1. New capability CAP-DOCS-contract-evidence (planned)

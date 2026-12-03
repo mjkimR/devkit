@@ -1,0 +1,30 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-03T08:12:40.097656Z'
+status: completed
+summary: 'Development turn 1 from specify to final change report. Sync output admitted: .devkit/installation.json (Task 3.1 boundary). Baseline: rule resolve failed with DOCS_ID_UNRESOLVED at base per Planning evidence (650 rules/59 CAPs); head measures 653 rules/61 CAPs and resolves rule IDs. Code review: 1 P1 fixed and reverified; reconcile check: 2 findings fixed, ARCH-05-1 rule count deferred to Host (outside write scope).'
+findings: []
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected --base 0f775a779 2775 passed
+  lint: PASS just lint-check; just check; devkit rules check --ci --base 0f775a779; git diff --check
+  sync_end: PASS devkit sync --check
+diff_scope:
+  base: ''
+  head: e3578cdd8e43c30f82068e493403bca650234d5f
+scope_extensions:
+- path: packages/devkit-docs/README.md
+  task: 4
+  reason: the package README restates the docs rule set and the resolve and refs arguments that RULE-capability-rule-ids and CAP-DOCS-document-lookup change
+  requirements:
+  - AC-08
+- path: docs/usecases/documents/UC-find-the-right-documents.md
+  task: 3
+  reason: its extensions restate the lookup failure codes of CAP-DOCS-document-lookup, which gains DOCS_RULE_UNRESOLVED and DOCS_RULE_DUPLICATE
+  requirements:
+  - AC-05
+  - AC-06
+  - AC-07
+activity_effort: medium

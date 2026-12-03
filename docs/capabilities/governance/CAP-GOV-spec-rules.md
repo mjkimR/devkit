@@ -50,7 +50,8 @@ commit.
 
 | Rule | Checks | Fix |
 | --- | --- | --- |
-| `RULE-document-reference` | Relation fields hold full IDs of the right kind; references resolve to exactly one document except missing historical feedback IDs; prose uses the code-span form; current documents use canonical IDs, not aliases; no relative links to ID-bearing documents; no duplicate IDs; well-formed, non-colliding aliases; no proposal sharing its slug with a spec; IDs cited in steering files, glossary Owners and the configured quick references resolve. | Bracket form to code-span form; a handed-off `PROP-<slug>` to its canonical spec ID; an alias reference, a steering or quick-reference code-span alias, or a glossary Owner alias to the canonical ID. |
+| `RULE-document-reference` | Relation fields hold full IDs of the right kind; references resolve to exactly one document except missing historical feedback IDs; prose uses the code-span form; current documents use canonical IDs, not aliases; no relative links to ID-bearing documents; no duplicate IDs; well-formed, non-colliding aliases; no proposal sharing its slug with a spec; IDs cited in steering files, glossary Owners and the configured quick references resolve; rule citations name a valid slug their capability declares. | Bracket form to code-span form (a rule citation whole); a handed-off `PROP-<slug>` to its canonical spec ID; an alias reference, a steering or quick-reference code-span alias, or a glossary Owner alias to the canonical ID. |
+| `RULE-capability-rule-ids` | Every bold-named rule of a capability yields a non-empty slug, and no two rules of one capability share a slug. | none |
 | `RULE-decision-supersession` | ADR whole and partial replacement status, metadata resolution and reciprocal partial pointers and partial-supersession statements agree; historical ADRs checked, materials excluded, PADRs checked for statements only. | none |
 | `RULE-id-convention` | Dated partitions and path-derived IDs; Living Spec stems; `area` matching the directory; the first H1's ID token; duplicate path-derived IDs; no date- or number-based references. | `id`, `reconcile_id`, `area` and the H1 token aligned to the path. |
 | `RULE-spec-format` | Capabilities, use cases and proposals have a frontmatter block with string `id`, `title`, `status`; a proposal's `planning_effort` and `dev_effort` are `low`, `medium` or `high`; a proposal's or spec's `namespace` is `global` or registered. | Adds a missing block or missing fields. |
@@ -165,6 +166,26 @@ evaluates it. No indexing or graph edges; plain-text IDs and feedback `target` f
   document involved). The `depends_on` cycle checks follow alias edges to their documents.
 - Reference extraction follows `CAP-DOCS-document-model`: code, comments, escapes, link labels and
   `~~strikethrough~~` are not prose, so a historical mention of a removed document MAY stay in strikethrough.
+- **Rule citation fragments**: IF a rule citation (`CAP-DOCS-document-model` section 3.3) in a current document, a
+  steering file or a quick reference resolves to a capability but its fragment is not a valid slug or names no rule
+  of that capability, THEN the rule MUST report it, at the citation: `rule citation <CAP ID>#<fragment> has no valid
+  slug ([a-z0-9] words joined by '-')` or `<CAP ID> declares no rule <slug>`. Its document part is checked like any
+  reference. A rule citation in historical files and materials is not checked for its fragment: a renamed rule's old
+  ID stops resolving there without a report (`ADR-capability-rule-ids`). The bracket fix converts the whole
+  citation, fragment included, and the alias fix rewrites only its document part.
+
+### 3.3a `RULE-capability-rule-ids`
+
+1. **Shared slug**: IF two or more rules of one capability (`CAP-DOCS-document-model` section 3.6) yield the same
+   slug, THEN the rule MUST report a non-fixable error at each of those rules' lines:
+   `rule ID <CAP ID>#<slug> is shared with the rule at line <n>`.
+2. **Empty slug**: IF a rule's bold name yields no slug, THEN the rule MUST report a non-fixable error at its line:
+   `rule name '<name>' yields no slug for a rule ID`.
+3. **Scope**: the rule checks targeted current capability documents (history only when explicitly targeted); other
+   kinds have no rules. The same slug in two capabilities is not reported.
+
+The rule is deployed with `docs:core`, phase linter and severity error, with no settings; it names
+`docs:capability-writing` in `related`. Tests: `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/capability_rule_ids/tests/`.
 
 ### 3.4 `RULE-id-convention`
 
@@ -470,8 +491,8 @@ max_length = 300
 
 ### 4.3 Packaging
 
-Each rule is a class in a package (`ADR-document-system`). The document rules (`RULE-code-entrypoints`,
-`RULE-document-reference`, `RULE-decision-supersession`, `RULE-document-summary`, `RULE-id-convention`, `RULE-spec-format`,
+Each rule is a class in a package (`ADR-document-system`). The document rules (`RULE-capability-rule-ids`,
+`RULE-code-entrypoints`, `RULE-document-reference`, `RULE-decision-supersession`, `RULE-document-summary`, `RULE-id-convention`, `RULE-spec-format`,
 `RULE-steering-documents`, `RULE-traceability-link`, `RULE-ux-coverage`, `RULE-ux-links`) live in
 `devkit_docs.features.governance.usecases.<name>`, beside the document model they check (`ADR-document-system`);
 the lifecycle rules (`RULE-spec-lifecycle`, `RULE-spec-progress`, `RULE-task-coverage`, `RULE-reconcile-contract`,
@@ -481,7 +502,7 @@ Document rule assets ship in the `docs` bundle; lifecycle rule assets ship in `s
 `rules/<name>/guide.md`, to `.devkit/managed/<owner>/rules/<name>/`. Keeping the logic in the package means one tested
 implementation and a deployed file that never changes when the rule does. A rule whose judgment lives in a bundle
 instruction names it in `related` (`docs:living-spec-writing` for the reference, traceability, summary, steering,
-identifier and lifecycle rules, `docs:decision-writing` for `RULE-decision-supersession`, `docs:contract-authoring` for `RULE-task-coverage`, `docs:ux-writing` and
+identifier and lifecycle rules, `docs:decision-writing` for `RULE-decision-supersession`, `docs:capability-writing` for `RULE-capability-rule-ids`, `docs:contract-authoring` for `RULE-task-coverage`, `docs:ux-writing` and
 `docs:usecase-writing` for `RULE-ux-links` and `RULE-ux-coverage`), and `devkit rules explain` prints its deployed
 path. `devkit_docs.features.governance` exposes `document_index(ctx)`, `namespaces(ctx)` and the targeting helpers the rules share.
 

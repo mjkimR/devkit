@@ -15,7 +15,8 @@ from devkit_core.base.usecase import BaseUseCase
 from devkit_core.core.extensions import ExtensionFailed, call_extensions
 
 from devkit_docs.base.errors import ListStatusUnknownNotice, OverlayFailedWarning
-from devkit_docs.features.documents import Document, DocumentIndex, Kind, Reference
+from devkit_docs.features.documents import Document, DocumentIndex, Kind, Reference, Rule
+from devkit_docs.features.documents.models.ids import split_citation
 from devkit_docs.features.documents.models.namespace import Namespace
 from devkit_docs.features.documents.repositories.config import read_docs_config
 from devkit_docs.features.documents.services.namespaces import Selection, namespace_resolver, select
@@ -300,39 +301,80 @@ class _RefGroup:
         }
 
 
+@dataclass(frozen=True)
+class ResolvedRule:
+    """A capability rule a ``<CAP ID>#<slug>`` argument named, with the document alias it was written with."""
+
+    document: Document
+    rule: Rule
+    alias: str | None
+
+    @property
+    def id(self) -> str:
+        return DocumentIndex.rule_id(self.document, self.rule)
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "id": self.id,
+            "document": self.document.id,
+            "slug": self.rule.slug,
+            "name": self.rule.name,
+            "path": self.document.path,
+            "line": self.rule.line,
+            "document_status": self.document.status,
+            "alias": self.alias,
+        }
+
+
+Resolved = tuple[Document, str | None] | ResolvedRule
+
+
 class ResolveDocumentsUseCase(BaseUseCase):
-    """ResolveDocuments execution boundary: each resolved document with the alias it was named by (``None`` for its
-    declared ID)."""
+    """ResolveDocuments execution boundary: in argument order, each resolved document with the alias it was named by
+    (``None`` for its declared ID), or the rule a ``<CAP ID>#<slug>`` argument names."""
 
     def execute(
         self, root: Path, ids: tuple[str, ...]
-    ) -> tuple[list[tuple[Document, str | None]], list[AdvisoryError], Sequence[AdvisoryError]]:
+    ) -> tuple[list[Resolved], list[AdvisoryError], Sequence[AdvisoryError]]:
         index = DocumentIndex.load(root)
-        found: list[tuple[Document, str | None]] = []
+        found: list[Resolved] = []
         errors: list[AdvisoryError] = []
-        for document_id in ids:
+        for written in ids:
             try:
-                found.append(index.lookup(document_id))
+                if split_citation(written) is not None:
+                    found.append(ResolvedRule(*index.lookup_rule(written)))
+                else:
+                    found.append(index.lookup(written))
             except AdvisoryError as error:
                 errors.append(error)
         return found, errors, index.problems
 
 
 class ReferenceDocumentsUseCase(BaseUseCase):
-    """ReferenceDocuments execution boundary."""
+    """ReferenceDocuments execution boundary: the references of a document or, for ``<CAP ID>#<slug>``, of one rule
+    (``in``: its citations; ``out``: the references inside its extent). Returns the canonical ID of what was asked."""
 
     def execute(
-        self, root: Path, document_id: str, direction: str, limit: int, offset: int
-    ) -> tuple[Document, list[str], list[_RefGroup], Sequence[AdvisoryError]]:
+        self, root: Path, written: str, direction: str, limit: int, offset: int
+    ) -> tuple[str, list[str], list[_RefGroup], Sequence[AdvisoryError]]:
         _check_page(limit, offset)
         index = DocumentIndex.load(root)
-        with index.problems_on_refusal():
-            document = index.resolve(document_id)
-        groups = index.outgoing(document) if direction == "out" else index.incoming(document.id)
+        if split_citation(written) is not None:
+            with index.problems_on_refusal():
+                document, rule, _ = index.lookup_rule(written)
+            subject = index.rule_id(document, rule)
+            groups = (
+                index.rule_outgoing(document, rule) if direction == "out" else index.rule_incoming(document, rule.slug)
+            )
+        else:
+            with index.problems_on_refusal():
+                document = index.resolve(written)
+            subject = document.id
+            groups = index.outgoing(document) if direction == "out" else index.incoming(document.id)
         keys = list(groups)
         shown = page(keys, offset, limit)
         items = [_RefGroup.of(index, key, groups[key]) for key in shown]
-        return document, keys, items, index.problems
+        return subject, keys, items, index.problems
 
 
 @dataclass(frozen=True)

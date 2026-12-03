@@ -1,6 +1,7 @@
 """devkit_docs.features.documents: the document model of spec-driven development.
 
-IDs (``ids``), the kind definition table (``kinds``), documents and references (``model``), the parser
+IDs and rule IDs (``ids``), the kind definition table (``kinds``), documents, references and capability rules
+(``model``), the parser
 (``parse_document``), the Markdown body scanner (``markdown``) and the
 workspace index (``DocumentIndex``). Contract: ``CAP-DOCS-document-model`` (``docs/capabilities/documents/``).
 """
@@ -19,7 +20,7 @@ from devkit_docs.features.documents.models.kinds import (
 )
 from devkit_docs.features.documents.models.markdown import VisibleLine, visible_lines
 from devkit_docs.features.documents.models.milestones import milestone_path_valid
-from devkit_docs.features.documents.models.model import Document, Issue, Reference
+from devkit_docs.features.documents.models.model import Document, Issue, Reference, Rule
 from devkit_docs.features.documents.models.parse import body_references, field_node, parse_document
 from devkit_docs.features.documents.repositories.index import (
     SOURCE_DIRECTORIES,
@@ -44,6 +45,7 @@ __all__ = [
     "KindTableError",
     "Layout",
     "Reference",
+    "Rule",
     "Summary",
     "VisibleLine",
     "body_references",

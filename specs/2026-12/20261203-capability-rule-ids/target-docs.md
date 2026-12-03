@@ -3,7 +3,7 @@ id: PROP-capability-rule-ids-target
 title: Capability rule IDs target blueprint
 summary: "Plans the Living Spec and bundle changes that give capability rules CAP-X#slug IDs and let resolve, refs and the rules address them."
 status: draft
-proposal: PROP-capability-rule-ids
+proposal: SPEC-capability-rule-ids
 targets:
   - file: docs/capabilities/documents/CAP-DOCS-document-model.md
   - file: docs/capabilities/documents/CAP-DOCS-document-lookup.md
@@ -15,19 +15,19 @@ targets:
 
 # [PROP-capability-rule-ids-target] Capability rule IDs target blueprint
 
-This is the future contract for `PROP-capability-rule-ids`; the owner documents stay unchanged during Planning. The
-decisions are `PADR-capability-rule-ids` (identity) and `PADR-rule-references` (references and lookup).
+This is the future contract for `SPEC-capability-rule-ids`; the owner documents stay unchanged during Planning. The
+decisions are `ADR-capability-rule-ids` (identity) and `ADR-rule-references` (references and lookup).
 
 ## 1. `CAP-DOCS-document-model`
 
 | Section | Change | Statement owner |
 | --- | --- | --- |
-| New 3.6 Capability rules | Population (column-0 numbered item with a leading bold span, any section, masked lines excluded; bullets, nested and unnamed items are not rules), name (the bold span only), slug normalization and grammar, ID `<CAP ID>#<slug>`, extent, purely computed, duplicates reported by `RULE-capability-rule-ids` | `PADR-capability-rule-ids` |
-| 3.3 rule 3 Prose references | A code span or bracket may hold a capability ID followed by `#<slug>`; only `CAP` takes a fragment | `PADR-rule-references` 1-2 |
-| 3.3 rule 7 Positions | The ID offsets cover the document ID only; the reference also keeps its rule slug or none | `PADR-rule-references` 3 |
-| 3.4 rules 6-8 Resolution, queries, rewriting | Rule resolution by canonical document and slug with `DOCS_RULE_UNRESOLVED` and `DOCS_RULE_DUPLICATE`; document-level queries count rule citations; rewriting keeps the fragment | `PADR-rule-references` 3-4, 7 |
-| 3.5 Aliases | A rule citation's document part may be an alias. Rules have no aliases: a rename changes the ID, and a citation of the old ID is reported where `RULE-document-reference` checks and otherwise stops resolving | `PADR-capability-rule-ids` 8-9 |
-| 4.x JSON, errors, library | Reference objects gain `rule`; the error table gains both codes; the library names the slug and rule-reference functions in `models.ids` | `PADR-rule-references` |
+| New 3.6 Capability rules | Population (column-0 numbered item with a leading bold span, any section, masked lines excluded; bullets, nested and unnamed items are not rules), name (the bold span only), slug normalization and grammar, ID `<CAP ID>#<slug>`, extent, purely computed, duplicates reported by `RULE-capability-rule-ids` | `ADR-capability-rule-ids` |
+| 3.3 rule 3 Prose references | A code span or bracket may hold a capability ID followed by `#<slug>`; only `CAP` takes a fragment | `ADR-rule-references` 1-2 |
+| 3.3 rule 7 Positions | The ID offsets cover the document ID only; the reference also keeps its rule slug or none | `ADR-rule-references` 3 |
+| 3.4 rules 6-8 Resolution, queries, rewriting | Rule resolution by canonical document and slug with `DOCS_RULE_UNRESOLVED` and `DOCS_RULE_DUPLICATE`; document-level queries count rule citations; rewriting keeps the fragment | `ADR-rule-references` 3-4, 7 |
+| 3.5 Aliases | A rule citation's document part may be an alias. Rules have no aliases: a rename changes the ID, and a citation of the old ID is reported where `RULE-document-reference` checks and otherwise stops resolving | `ADR-capability-rule-ids` 8-9 |
+| 4.x JSON, errors, library | Reference objects gain `rule`; the error table gains both codes; the library names the slug and rule-reference functions in `models.ids` | `ADR-rule-references` |
 
 The memo rules of 3.4 stay as written: a memoized load returns the same rules and references as a fresh one; the
 memo format version changes with the new fields.
@@ -40,7 +40,7 @@ memo format version changes with the new fields.
 - 3.3 `refs`: a rule argument narrows `--direction in` to citations of that rule and `--direction out` to references
   inside its extent; document arguments keep their meaning and now include rule citations in `count`.
 - 4.2 text, 4.3 JSON (`rules` array of resolve; `rule` key of reference objects), 4.4 exit codes, 4.5 errors:
-  as in `PADR-rule-references` 5-7.
+  as in `ADR-rule-references` 5-7.
 
 ## 3. `CAP-GOV-spec-rules`
 
