@@ -51,7 +51,7 @@ any rule through `show`.
 
 ## 4. Decision Outcome
 
-Chosen: A, per-rule entrypoints (b) pending the user's answer to q1, collection failure (ii).
+Chosen: A, per-rule entrypoints (b) pending the user's answer to q1, collection failure (ii) pending q2.
 
 1. **Command**: `devkit docs show <CAP ID>#<slug>... [-w ROOT] [--format text|json] [-q] [-v] [--strict]`, a
    command of `devkit_docs.features.evidence`. Every argument MUST be a rule ID resolved through the shared rule

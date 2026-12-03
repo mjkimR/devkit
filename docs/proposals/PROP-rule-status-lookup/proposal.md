@@ -127,7 +127,7 @@ Transition cost is not a constraint (user).
   mostly test and configuration files).
 - `docs show` degrades when collection fails: marker-derived status, no tests, warning
   `RULE_EVIDENCE_UNCOLLECTED`, exit `0`, so a rule stays readable where the plugin is off or a test module fails
-  to import (`PADR-rule-show` decision 2; follows the Host's direction to keep `docs show` usable).
+  to import (`PADR-rule-show` decision 2; recommended in q2, which asks the user to confirm it over a hard failure).
 - The per-area report reads the working tree and is labelled with the HEAD commit (`head`), as `devkit docs
   evidence` is today; it is never stored.
 - Development owns only the evidence test directories and `tests/support/` of `devkit-docs`, narrowing the overlap
