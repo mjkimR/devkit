@@ -1,7 +1,7 @@
 # Rule ID Planning evidence
 
 Measured at the Planning head of `plan-capability-rule-ids` (first commit `eb89681af`) by the scouts recorded as
-`envelopes/scout-01.yaml` and `envelopes/scout-02.yaml`.
+historical Git `881cd1e25fd4158f18531b129bafdfa6563b090e:docs/proposals/PROP-capability-rule-ids/envelopes/scout-01.yaml` and historical Git `881cd1e25fd4158f18531b129bafdfa6563b090e:docs/proposals/PROP-capability-rule-ids/envelopes/scout-02.yaml`.
 
 ## Rule population
 
@@ -19,7 +19,7 @@ Measured at the Planning head of `plan-capability-rule-ids` (first commit `eb896
 The draft's 654 rules and 33 check-citing rules do not reproduce under any stated definition; the proposal now uses
 the counts above.
 
-## Slugs under `PADR-capability-rule-ids`
+## Slugs under `ADR-capability-rule-ids`
 
 - Length: min 3, median 17, p90 26, max 77 characters; 6 exceed 40.
 - Names with code spans 17, slashes 2, parentheses 4, apostrophes or quotes 4; none non-ASCII, none digit-first,

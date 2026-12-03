@@ -1,17 +1,17 @@
 ---
-id: PADR-rule-references
+id: ADR-rule-references
 title: Rule references in the document model and lookup
 summary: 'References and lookups address a rule as a fragment of its capability ID: the reference keeps the document ID as its target and adds the rule slug, and devkit docs resolve and refs accept CAP-X#slug with their own error codes.'
-proposal: PROP-capability-rule-ids
-status: draft
+proposal: SPEC-capability-rule-ids
+status: accepted
 created_at: 2026-12-03
 ---
 
-# [PADR-rule-references] Rule references in the document model and lookup
+# [ADR-rule-references] Rule references in the document model and lookup
 
 ## 1. Context & Problem Statement
 
-`PADR-capability-rule-ids` gives each capability rule the ID `<CAP ID>#<slug>`. Today the document model recognizes a
+`ADR-capability-rule-ids` gives each capability rule the ID `<CAP ID>#<slug>`. Today the document model recognizes a
 reference only when a code span or bracket holds exactly one ID, so `<CAP ID>#<slug>` is masked as ordinary code:
 it creates no reference, `refs` does not see it and `RULE-document-reference` does not check it. `devkit docs
 resolve` and `refs` fail such an argument with `DOCS_ID_UNRESOLVED`. The reference record's `target` and its
@@ -47,7 +47,7 @@ over its existing edge.
 
 1. **Grammar**: a rule citation is a capability ID, `#`, and a fragment: every character up to the end of the code
    span or bracket. Only the `CAP` prefix takes a fragment; any other `ID#…` stays non-reference text as today. A
-   fragment that is not a valid slug of `PADR-capability-rule-ids` (for example a copied rule name with capitals, or a
+   fragment that is not a valid slug of `ADR-capability-rule-ids` (for example a copied rule name with capitals, or a
    section number) is still a citation, so the checks can report it. The grammar, the slug function and the slug
    validity test live in the public module `devkit_docs.features.documents.models.ids`, so later proposals import
    one implementation; `is_id` and `ID_PATTERN` stay unchanged.

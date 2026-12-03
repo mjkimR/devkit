@@ -1,13 +1,13 @@
 ---
-id: PADR-capability-rule-ids
+id: ADR-capability-rule-ids
 title: Capability rule IDs derive from bold rule names
 summary: Every column-0 numbered capability rule with a bold name gets the ID CAP-<AREA>-<slug>#<rule-slug>, computed from the name with no in-text anchor; duplicate slugs in one document are errors.
-proposal: PROP-capability-rule-ids
-status: draft
+proposal: SPEC-capability-rule-ids
+status: accepted
 created_at: 2026-12-03
 ---
 
-# [PADR-capability-rule-ids] Capability rule IDs derive from bold rule names
+# [ADR-capability-rule-ids] Capability rule IDs derive from bold rule names
 
 ## 1. Context & Problem Statement
 
@@ -15,7 +15,7 @@ Capability rules are numbered list items that start with a short bold name, and 
 already asks for that name so that reviews and other documents can point to it. Nothing gives the name an address:
 references, evidence tests and lookups can name only a whole capability, and sequence numbers move when rules are
 inserted. The user decided that rules get stable IDs `<CAP ID>#<slug>` derived from the rule name, never from sequence
-numbers (`PROP-capability-rule-ids`, direction 1). This decision fixes which items are rules, how the slug is
+numbers (`SPEC-capability-rule-ids`, direction 1). This decision fixes which items are rules, how the slug is
 computed, what a collision is and what a rename does.
 
 At the Planning head the capability documents hold 650 column-0 numbered items with a bold name (584 `N. **Name**:`,

@@ -10,7 +10,7 @@ size: M                               # S | M | L | XL (XL: would need two or mo
 planning_effort: medium               # low | medium | high (hint for Planning)
 dev_effort: medium                    # low | medium | high (hint for Development)
 milestone: MS-capability-contract-status
-depends_on: [PROP-capability-rule-ids]
+depends_on: [SPEC-capability-rule-ids]
 boundaries:
   owns:
     - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/
@@ -77,7 +77,7 @@ Scope:
 - Replace ad-hoc planned or follow-up wording (for example in `CAP-COLL-shared-artifacts` and `CAP-HARN-agent-guidance`)
   with markers.
 
-Sequencing: Depends on `PROP-capability-rule-ids`. Must precede `PROP-rule-status-lookup`.
+Sequencing: Depends on `SPEC-capability-rule-ids`. Must precede `PROP-rule-status-lookup`.
 
 Non-Goals:
 

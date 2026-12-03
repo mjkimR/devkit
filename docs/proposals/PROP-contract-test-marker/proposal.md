@@ -10,7 +10,7 @@ size: M                               # S | M | L | XL (XL: would need two or mo
 planning_effort: medium               # low | medium | high (hint for Planning)
 dev_effort: medium                    # low | medium | high (hint for Development)
 milestone: MS-capability-contract-status
-depends_on: [PROP-capability-rule-ids]
+depends_on: [SPEC-capability-rule-ids]
 boundaries:
   owns:
     - pyproject.toml
@@ -76,7 +76,7 @@ Scope:
 - Planning decides whether skipped or xfail tests count as evidence.
 - The `pyproject.toml` files are owned for their `[tool.pytest]` sections only.
 
-Sequencing: Depends on `PROP-capability-rule-ids`. Precedes `PROP-rule-status-lookup` and the three backfill proposals.
+Sequencing: Depends on `SPEC-capability-rule-ids`. Precedes `PROP-rule-status-lookup` and the three backfill proposals.
 
 Non-Goals:
 

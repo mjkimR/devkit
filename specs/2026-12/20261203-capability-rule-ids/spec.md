@@ -1,33 +1,27 @@
 ---
-id: PROP-capability-rule-ids
+id: SPEC-capability-rule-ids
 title: Stable slug IDs for capability rules, addressable by resolve and refs
 summary: Gives every bold-named capability rule a stable CAP-X#slug ID derived from its name and makes devkit docs resolve and refs address it, so evidence and lookup can point at single rules.
-status: accepted                     # draft | reviewing | accepted | rejected
-created_at: 2026-12-03
-target_area: capabilities/documents/
-priority: high                        # critical | high | medium | low
-size: L                               # S | M | L | XL (XL: would need two or more specs or task kinds; decompose before Planning)
-planning_effort: high                 # low | medium | high (hint for Planning)
-dev_effort: medium                    # low | medium | high (hint for Development)
-milestone: MS-capability-contract-status
-depends_on: [SPEC-proposal-lifecycle-capability-split]
-boundaries:
-  owns:
-    - packages/devkit-docs/src/devkit_docs/
-    - docs/capabilities/
-    - packages/devkit-docs/tests/
-    - docs/proposals/
-  excludes:
-    - docs/decisions/
-    - specs/
-task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>
+status: planned
+created: 2026-12-03
+depends_on:
+  - SPEC-proposal-lifecycle-capability-split
 decomposed_from: PROP-capability-contract-status
-workflow: sdd-proposal
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-capability-rule-ids] Stable slug IDs for capability rules, addressable by resolve and refs
+# [SPEC-capability-rule-ids] Stable slug IDs for capability rules, addressable by resolve and refs
 
-## 1. Background & Hypothesis
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-capability-rule-ids on 2026-12-03.
+- **Preserved Materials**: `docs/materials/2026-12/20261203-capability-rule-ids`
+- Target Docs Blueprint: `PROP-capability-rule-ids-target` (Living Spec targets for this plan and reconcile.md)
+
+### 1. Background & Hypothesis
 
 This proposal is decomposed from the draft ~~PROP-capability-contract-status~~ (size XL, last present at 18da2c8dd). That draft found that
 capability documents must describe current behavior only (`living-spec-writing`; spec constitution §2 calls `docs/`
@@ -36,7 +30,7 @@ spec's `target-docs.md`. An agent reading a capability cannot see what is accept
 a rule, its decisions, its code and its verifying tests are loose and document-level. At this Planning head the Living
 Spec holds 59 CAP documents (about 14k lines) with 650 column-0 numbered rules carrying a bold name, 57 of which cite
 an enforcing check (`Check:` or `RULE-`) in their own text; the draft's 654 and 33 do not reproduce
-([evidence](materials/rule-id-planning-evidence.md)).
+([evidence](../../../docs/materials/2026-12/20261203-capability-rule-ids/rule-id-planning-evidence.md)).
 
 Rules in capability documents are bold-named and numbered but have no address of their own: references, evidence and
 lookups can only point at a whole document. Sequence numbers change when rules are inserted, so they cannot serve as
@@ -47,12 +41,31 @@ from those tests and from a visible in-text marker, and accepted direction is wr
 agents read one contract for both current behavior and the direction to stay compatible with, and evidence gaps become
 measurable instead of anecdotal.
 
-## 2. Technical Spike Questions
+## 2. User Stories
+
+- **US-1**: As a developer/agent, I want to implement Stable slug IDs for capability rules, addressable by resolve and refs so that system capabilities are extended.
+
+## 3. Non-Goals
+
+1. **Scope Excluded**: <what this change will not do>
+
+## 4. Acceptance Criteria & Behavioral Contracts
+
+### [AC-01] <scenario>
+- **Given** <precondition>
+- **When** <action>
+- **Then** <expected result>
+
+## 5. Carried Proposal Notes
+
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+
+### 2. Technical Spike Questions
 
 - **Q1**: Slug derivation: how does a rule name map to `<CAP ID>#<slug>` (normalization, collision handling inside one document), and what happens to a slug when a rule is renamed (alias, `devkit rules fix` rewrite, or a check)?
 - **Q5**: Which feature owns rule-ID resolution in `devkit docs resolve` and `devkit docs refs`, and which `feature_dependencies` edges in `.devkit/architecture.toml` that requires? (The lookup and report part of the parent's Q5 belongs to `PROP-rule-status-lookup`.)
 
-## 3. Proposed Design & Impact
+### 3. Proposed Design & Impact
 
 Decided direction inherited from the parent (user), numbered as in the parent:
 
@@ -72,10 +85,10 @@ Scope:
 
 Sequencing: Depends on `SPEC-proposal-lifecycle-capability-split`. Precedes `PROP-contract-test-marker` and `PROP-planned-rule-markers`.
 
-### Planning decisions
+#### Planning decisions
 
-Q1 and Q5 are settled by `PADR-capability-rule-ids` and `PADR-rule-references`; the target documents are in
-`PROP-capability-rule-ids-target` and the measurements in [evidence](materials/rule-id-planning-evidence.md).
+Q1 and Q5 are settled by `ADR-capability-rule-ids` and `ADR-rule-references`; the target documents are in
+`PROP-capability-rule-ids-target` and the measurements in [evidence](../../../docs/materials/2026-12/20261203-capability-rule-ids/rule-id-planning-evidence.md).
 
 - **Q1, derivation**: a rule is a column-0 numbered item whose text starts with a bold span, in any section; its slug
   is computed from the bold span only (code spans unwrapped, apostrophes dropped, ASCII-folded, lowercased, other
@@ -123,7 +136,7 @@ Non-Goals:
 
 Transition cost is not a constraint (user).
 
-## 4. Lifecycle & Retirement Criteria
+### 4. Lifecycle & Retirement Criteria
 
 - Decomposed from ~~PROP-capability-contract-status~~ into `MS-capability-contract-status`; the parent draft is deleted in
   the decomposition commit.
@@ -131,3 +144,4 @@ Transition cost is not a constraint (user).
   and handoff with `devkit spec proposal handoff capability-rule-ids`; decisions become ADRs at handoff.
 - On rejection: `status: rejected` only, with the user's reason in the commit message; a later hygiene pass writes the
   rejection ADR and deletes the proposal.
+
