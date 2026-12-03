@@ -22,9 +22,9 @@ created_at: 2026-12-03
 - **Actual**: Four rules are verified by a single case of a parametrize whose values are plain strings or tuples. A
   function-wide marker would also cover cases that do not verify the rule (criterion 3), and a per-case mark needs the
   value rewrapped as `pytest.param(..., marks=...)`, which keeps the case and its ID but rewrites the parametrize line.
-- **Workaround (or Interpretation Chosen)**: The four rules were left unverified: `CAP-DLV-deep-research#explicit-invocation`,
-  `CAP-DLV-release-handbook#wording`, `CAP-DIST-in-repo-bundles#snapshot-source` and
-  `CAP-HARN-command-mount#stdout-is-the-result`.
+- **Workaround (or Interpretation Chosen)**: The cases were left untagged. Three rules stay unverified:
+  `CAP-DLV-deep-research#explicit-invocation`, `CAP-DLV-release-handbook#wording` and
+  `CAP-DIST-in-repo-bundles#snapshot-source`; `CAP-HARN-command-mount#stdout-is-the-result` is covered by other tests.
 - **Suggestion**: Decide whether wrapping a plain parametrize value in `pytest.param` with an unchanged ID counts as a
   marker-only change for backfills, and state it in `CAP-DOCS-contract-evidence` marker forms.
 

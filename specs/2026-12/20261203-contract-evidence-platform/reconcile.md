@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-contract-evidence-platform
-status: pending
+status: resolved
 targets: []
 formal_docs:
   design: "none: the change adds pytest contract markers to existing tests only; no DESIGN document describes test markers, and no source, format or mechanism changes"
@@ -80,8 +80,9 @@ No owned test verifies these 144 rules under the backfill criteria (rule slugs p
 - CAP-HARN-command-mount (4): errors-are-advisories, libraries-never-print, every-code-is-documented, public-surface-only
 
 Most DLV gaps are agent-facing procedure rules whose shipped text no test asserts. The review removed two loose tags
-(maintenance-history empty-history and performance-pass resolving-review-refactor), so those rules count as unverified. Four rules are verified only by
-one case of a plain-value parametrize and stay unverified (`FB-contract-marker-needs-param-conversion`); the
+(maintenance-history empty-history and performance-pass resolving-review-refactor), so those rules count as unverified. Three rules are verified only by
+one case of a plain-value parametrize and stay unverified; a fourth, command-mount stdout-is-the-result, is covered by
+other tests although its parametrized case could not be tagged (`FB-contract-marker-needs-param-conversion`); the
 test-management Worker ownership rule has no rule ID (`FB-lettered-rule-number-gets-no-rule-id`).
 
 ## Candidate tests outside the write scope
