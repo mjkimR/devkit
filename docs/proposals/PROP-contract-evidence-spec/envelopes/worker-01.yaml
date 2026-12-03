@@ -1,0 +1,32 @@
+kind: worker
+stage: direction-handoff
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-03T08:58:12.184786Z'
+status: needs_input
+summary: 'Planning turn 1: set reviewing; measured the area (361 DLV and 57 GOV rules, all uncovered; 162 target rules in devkit-spec/devkit-adaptive capabilities incl. 21 in CAP-GOV-spec-rules; 1934 owned test items), confirmed every owns path is tracked, refined the shared backfill criteria, defined acceptance with before/after evidence counts, kept size L as one spec with parallel workers split by test file; one scope question'
+findings: []
+checks:
+  rules-check: PASS errors=0
+  owns-tracked: PASS 7/7
+  diff-check: PASS
+diff_scope:
+  base: ''
+  head: 853fafc6b1766faf138df663faf76c3d6781269d
+questions:
+- id: dlv-outside-paths
+  title: Who tags DLV rules tested elsewhere
+  prompt: 220 of the 361 DLV rules belong to capabilities implemented in devkit-catalog, devkit or tools/devkit-dev (deep research, design exploration, idea discovery, performance pass, review refactor, test management, UI/UX improvement, maintenance history, workflow envelopes, release handbook). Their candidate tests sit in paths PROP-contract-evidence-platform owns, whose areas exclude DLV. Who tags them?
+  context: As drafted, this proposal owns only devkit-spec and devkit-adaptive tests and the platform proposal targets non-DLV areas, so these 220 rules would be reported unverified even where a verifying test exists (for example test_deep_research.py, test_app_uiux_improve.py, the maintenance_history and test_envelope_* tests). The answer sets this proposal's coverage target and possibly the platform proposal's scope; both are being planned in parallel now.
+  options:
+  - id: by-test-path
+    description: Each backfill proposal tags every rule its owned tests verify, whatever the area. The platform proposal tags these DLV rules; this proposal keeps its paths and reports them as handled there. No overlapping writes; the Host carries the scope note to the platform proposal.
+    recommended: true
+  - id: report-unverified
+    description: Keep areas as drafted. These 220 DLV rules are reported unverified here even where a verifying test exists; a later proposal may tag them.
+    recommended: false
+  - id: extend-this-proposal
+    description: Add the relevant catalog, devkit and devkit-dev test files to this proposal's owns. They overlap the platform proposal's owns, so the two Developments must be sequenced or split by file.
+    recommended: false
+  allow_note: true
+activity_effort: low
