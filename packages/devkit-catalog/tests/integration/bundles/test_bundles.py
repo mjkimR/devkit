@@ -247,7 +247,7 @@ def _headings(path: Path) -> set[str]:
     }
 
 
-@pytest.mark.contract("CAP-DLV-performance-pass#resolving-review-refactor", "CAP-DLV-performance-pass#application")
+@pytest.mark.contract("CAP-DLV-performance-pass#application")
 def test_performance_pass_cites_existing_review_refactor_headings() -> None:  # SPEC-performance-pass AC-03
     citations = {
         match

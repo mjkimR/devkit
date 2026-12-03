@@ -1,0 +1,27 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-03T09:22:04.041828Z'
+status: completed
+summary: code-reviewer sampled pairs from all 29 touched capabilities (uiux 22/22 tests, deep-research 10, release-handbook 10, design-exploration 5, others 1-5); two loose tags found, the rest pass criteria 1-4; AC-02 structure passes (372 markers, 0 removed lines)
+findings:
+- issue: test_publication.py::test_permission_missing_branch_collision_and_changed_evidence is tagged CAP-DLV-maintenance-history#empty-history but never asserts the BranchAbsent notice the rule requires; an ordinary empty listing also yields count 0
+  evidence: packages/devkit/tests/integration/features/maintenance_history/test_publication.py:209
+  failure_condition: Removing the BranchAbsent notice in services/publication.py leaves the test green while the rule reads covered
+  suggested_action: remove marker CAP-DLV-maintenance-history#empty-history from the test; report the rule unverified
+  resolution: open
+  severity: P2
+- issue: test_bundles.py::test_performance_pass_cites_existing_review_refactor_headings is tagged CAP-DLV-performance-pass#resolving-review-refactor but asserts only that citations resolve to headings, not the playbook-get, source.path and override-fallback procedure the rule states
+  evidence: packages/devkit-catalog/tests/integration/bundles/test_bundles.py:250
+  failure_condition: Deleting the resolving steps from the shipped performance-pass SKILL.md leaves the test green
+  suggested_action: 'remove marker CAP-DLV-performance-pass#resolving-review-refactor from the test, keep #application; report the rule unverified'
+  resolution: open
+  severity: P2
+checks:
+  tests: SKIP not rerun by reviewer; worker ran just test-affected --base ae8b585b0 mode=full PASS 7218 passed 4 skipped at de8665e94
+  lint: PASS devkit rules check --ci --base ae8b585b0
+  diff: PASS scratch/dev/diffcheck.py added 519 removed 0
+diff_scope:
+  base: ae8b585b07e619b1552a46ccb3f4dbe921106ffb
+  head: de8665e9450fb9165e922f248dc38699280d270f

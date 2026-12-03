@@ -206,7 +206,7 @@ def test_rate_limit_and_object_failures_defer(
     assert fake.head == ROOT_COMMIT
 
 
-@pytest.mark.contract("CAP-DLV-maintenance-history#inspected-retries", "CAP-DLV-maintenance-history#empty-history")
+@pytest.mark.contract("CAP-DLV-maintenance-history#inspected-retries")
 def test_permission_missing_branch_collision_and_changed_evidence(repo: Path, tmp_path: Path) -> None:
     fake = FakeGitHub()
     run = ready(repo, tmp_path)
