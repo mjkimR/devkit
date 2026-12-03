@@ -2,7 +2,7 @@
 id: PROP-capability-rule-ids
 title: Stable slug IDs for capability rules, addressable by resolve and refs
 summary: Gives every bold-named capability rule a stable CAP-X#slug ID derived from its name and makes devkit docs resolve and refs address it, so evidence and lookup can point at single rules.
-status: reviewing                     # draft | reviewing | accepted | rejected
+status: accepted                     # draft | reviewing | accepted | rejected
 created_at: 2026-12-03
 target_area: capabilities/documents/
 priority: high                        # critical | high | medium | low
