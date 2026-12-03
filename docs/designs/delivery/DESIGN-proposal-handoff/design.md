@@ -4,7 +4,7 @@ title: "Proposal handoff mechanism"
 status: active
 summary: "Walks devkit spec proposal handoff in source order on one real handoff: worktree, preflight, spec bundle, body carry, ADR promotion, moves, reference rewriting, record carry, scope registration, commit and rollback; contracts stay with the proposal capabilities."
 area: delivery
-related_capabilities: [CAP-DLV-proposal-lifecycle, CAP-DLV-proposal-planning, CAP-DLV-spec-bundles, CAP-COLL-work-scope-registry]
+related_capabilities: [CAP-DLV-proposal-handoff, CAP-DLV-proposal-planning, CAP-DLV-spec-bundles, CAP-COLL-work-scope-registry]
 related_domains: [DOMAIN-delivery-relationships, DOMAIN-feedback-lifecycle]
 related_designs: [DESIGN-workflow-stage-evaluation]
 entrypoints:
@@ -20,7 +20,7 @@ entrypoints:
 
 A handoff turns an accepted proposal bundle into a spec unit in one pass that writes, moves, edits and deletes files
 across `specs/`, `docs/decisions/`, `docs/materials/` and every document that pointed into the proposal. Its contract
-is stated rule by rule in `CAP-DLV-proposal-lifecycle` §4.1 to §4.3, but the rules do not show the order the source
+is stated rule by rule in `CAP-DLV-proposal-handoff` §4.1 to §4.3, but the rules do not show the order the source
 applies them in. That order decides which refusals leave the repository untouched, which failures are rolled back
 and which are only reported once the handoff is done. This walk-through follows the composed
 `devkit spec proposal handoff <slug> --effort <level>` through
@@ -33,7 +33,7 @@ and which are only reported once the handoff is done. This walk-through follows 
 
 The command has two forms. Without `--effort` it runs only `HandoffProposalUseCase` in an existing `dev-<slug>`
 checkout and commits nothing. With `--effort`, `HandoffUseCase` composes worktree creation, the handoff and one
-commit from the retained base checkout (`CAP-DLV-proposal-lifecycle`, Host-authorized proposal lifecycle CLI). The
+commit from the retained base checkout (`CAP-DLV-proposal-handoff` §4.9). The
 composed form runs these phases in order.
 
 ### 1. Base preflight and worktree
@@ -63,25 +63,25 @@ refusal here writes nothing:
    validated, the docs index is loaded, a malformed `depends_on` is refused and a same-slug spec is a conflict.
 2. **Workflow binding.** `resolve_binding` picks `sdd-spec-<task_kind>`. A `bugfix` workflow that does not resolve is
    `SPEC_PROPOSAL_WORKFLOW_INVALID`; a missing `sdd-spec-feature` only leaves the spec unbound with
-   `SPEC_PROPOSAL_UNBOUND` later (`CAP-DLV-proposal-lifecycle` §4.1 step 2).
+   `SPEC_PROPOSAL_UNBOUND` later (`CAP-DLV-proposal-handoff` §4.1 step 2).
 3. **Plans.** For a bundle, the handoff plans the PADR promotions, lists the unit's workflow records, validates
    every feedback file and selects the open ones (`plan_open_feedback` in
    [feedback.py](../../../../packages/devkit-spec/src/devkit_spec/features/proposals/usecases/feedback.py)), and
    plans every other bundle file as a carried extra. Translated aliases are checked, every destination is checked
    for collisions (`SPEC_PROPOSAL_TARGET_EXISTS`) and the partial-supersession pointers are planned. A merge into an
    existing materials directory is planned leaf by leaf in this same pass, over the `materials/` leaves and the
-   carried files, so every merge conflict is known before the first write (`CAP-DLV-proposal-lifecycle` §4.1 step 5
+   carried files, so every merge conflict is known before the first write (`CAP-DLV-proposal-handoff` §4.1 step 5
    states the outcomes). Last, no destination may resolve outside the workspace.
 4. **Body carry.** `carry_proposal_body` in
    [body.py](../../../../packages/devkit-spec/src/devkit_spec/features/proposals/services/body.py) splits the body
    after the first H1 into H2 sections and sorts each by its heading into a spec section, as the classification
-   table of `CAP-DLV-proposal-lifecycle` §4.2 states. `spec_files` then renders `spec.md`, `plan.md` and `tasks.md`
+   table of `CAP-DLV-proposal-handoff` §4.2 states. `spec_files` then renders `spec.md`, `plan.md` and `tasks.md`
    as skeletons, with the origin line, the preserved materials path and the blueprint reference, and drops the
    proposal's own path from the planned boundaries. A `bugfix` spec keeps `spec.md` only.
 5. **Projected dependency graph.** The dependency projection runs last because it needs the rendered `spec.md`:
    it removes the proposal from an in-memory copy of the index, adds the new spec, points every live `depends_on`
    written with the proposal's ID or alias at the spec, and refuses a missing, ambiguous or wrong-kind target or a
-   cycle with `SPEC_PROPOSAL_INVALID` (`CAP-DLV-proposal-lifecycle` §4.1, the paragraph before the numbered steps).
+   cycle with `SPEC_PROPOSAL_INVALID` (`CAP-DLV-proposal-handoff` §4.1, the paragraph before the numbered steps).
 
 ### 3. Writes, inside the rollback boundary
 
@@ -108,7 +108,7 @@ After the block, copied cross-file-system sources are removed.
 From here nothing raises; problems become notices on a handoff that already happened. A `RelocationPlan` maps every
 old path to its new one, the docs index is reloaded, and the scan set is every Markdown file under `docs/` and
 `specs/` except the proposal and completed spec bundles (their `feedback/` stays in). Five passes run in order
-(`CAP-DLV-proposal-lifecycle` §4.3):
+(`CAP-DLV-proposal-handoff` §4.3):
 
 1. `rewrite_history` in
    [history.py](../../../../packages/devkit-spec/src/devkit_spec/features/proposals/services/history.py) turns a
@@ -170,8 +170,8 @@ today would omit that path.
 
 ## Authority boundary
 
-`CAP-DLV-proposal-lifecycle` owns the handoff steps, body carry and rewriting contracts (§4.1 to §4.3), the output
-and codes (§4.6, §4.8) and the composed command (Host-authorized proposal lifecycle CLI).
+`CAP-DLV-proposal-handoff` owns the handoff steps, body carry and rewriting contracts (§4.1 to §4.3), the output
+and codes (§4.6, §4.8) and the composed command (§4.9).
 `CAP-DLV-proposal-planning` owns acceptance, Planning feedback routing (§3.1) and the gate record that the handoff
 carries. `CAP-DLV-spec-bundles` owns the spec skeletons, `CAP-COLL-work-scope-registry` the registration and
 `ADR-proposal-handoff` the composed commit transaction.
@@ -180,5 +180,5 @@ carries. `CAP-DLV-spec-bundles` owns the spec skeletons, `CAP-COLL-work-scope-re
 
 - `handoff_proposal`, `HandoffUseCase`, `prepare`, `carry_proposal_body`, `roll_back`, the five rewrite passes, the
   gate carry or `auto_register` change their order, inputs or failure handling.
-- `CAP-DLV-proposal-lifecycle` §4.1 to §4.3 change an outcome this walk-through cites.
+- `CAP-DLV-proposal-handoff` §4.1 to §4.3 change an outcome this walk-through cites.
 - The worked example is in doubt: compare it with `git show --name-status -M 93e72152c`.

@@ -59,7 +59,7 @@ No new dependency, persisted format, identity derivation, ordering or code is in
 | AC-02 | Read each successor's frontmatter, Scope and §4 headings against the blueprint §1.1 and §1.2. |
 | AC-03 | Probe script under `scratch/dev/` (ignored) that lists every nonblank base line not found verbatim in a successor; each listed line is checked by hand to be a narrowed subject, a split row or the deleted section. |
 | AC-04 | `rg -n "Approach precondition" docs/capabilities/delivery/` lists only `CAP-DLV-spec-bundles`, `CAP-DLV-delivery-workflows` references and the planning stub. |
-| AC-05 | `uv run devkit docs refs CAP-DLV-proposal-lifecycle --direction in -n 0` (no live `docs/` or `feedback/` source); `rg` of the repointed lines. |
+| AC-05 | `rg -n CAP-DLV-proposal-lifecycle docs specs` (only the alias entry and plain-text feedback quotes in live files; `devkit docs refs` follows the alias, so it is no leftover check); `rg` of the repointed lines. |
 | AC-06 | `git diff 9ce43197d -- <ADR and feedback files>`; `uv run devkit rules check` exit `0`. |
 
 Repository checks: `uv run devkit rules check`, `git diff --check` and `just test-affected --base 9ce43197d` (keeping

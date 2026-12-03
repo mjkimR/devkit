@@ -2,7 +2,7 @@
 id: SPEC-proposal-lifecycle-capability-split
 title: Split CAP-DLV-proposal-lifecycle into single-capability documents
 summary: Splits CAP-DLV-proposal-lifecycle into one capability document per capability and repoints live references, so rule IDs later derive once from final single-capability documents.
-status: planned
+status: in-progress
 created: 2026-12-03
 decomposed_from: PROP-capability-contract-status
 related_capabilities:
@@ -94,8 +94,10 @@ mechanism detail the capability holds; this split keeps that level.
 
 ### [AC-05] Live references name the owning successor
 - **Given** the inbound references listed in `PROP-proposal-lifecycle-capability-split-target` §1.3
-- **When** `uv run devkit docs refs CAP-DLV-proposal-lifecycle --direction in -n 0` runs after the split
-- **Then** it lists no source under `docs/` outside `docs/materials/` and no spec `feedback/` file, and the
+- **When** `rg -n CAP-DLV-proposal-lifecycle docs specs` runs after the split (`devkit docs refs` follows the alias
+  and lists every reference to CAP-DLV-proposal-handoff, so it cannot show leftovers)
+- **Then** outside `docs/materials/`, `docs/proposals/`, completed spec bundles and this bundle it finds only the
+  `aliases` entry of CAP-DLV-proposal-handoff and plain-text quotes in spec `feedback/` files, and the
   `UC-plan-and-hand-off-a-proposal` `capabilities` list, the `CAP-HARN-command-mount` command rows, the
   `CAP-DLV-proposal-planning` pointer stubs and summary, `CAP-DLV-delivery-workflows`, `CAP-DLV-project-policy` and
   `ADR-namespace-milestone-roots` each name the successor the blueprint §1.3 assigns
