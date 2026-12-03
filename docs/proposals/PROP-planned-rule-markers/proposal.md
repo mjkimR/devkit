@@ -84,7 +84,9 @@ Scope:
 - Replace ad-hoc planned or follow-up wording (for example in `CAP-COLL-shared-artifacts` and `CAP-HARN-agent-guidance`)
   with markers.
 
-Sequencing: Depends on `PROP-capability-rule-ids`. Must precede `PROP-rule-status-lookup`.
+Sequencing: Depends on `PROP-capability-rule-ids`. Must precede `PROP-rule-status-lookup`. Its Development
+integrates only after the rejection procedure no longer merges a rejected Planning branch (the follow-up under
+Planning decisions, Rejection), so no rejected direction reaches the base as planned rules.
 
 Non-Goals:
 
@@ -124,7 +126,16 @@ The exact Living Spec and guidance changes are in `PROP-planned-rule-markers-tar
   sections, use cases, Screens, architecture and governance stay in `target-docs.md`, whose `targets` also list the
   capability files with planned rules and become the Planning write scope (`devkit spec worker inspect` derives it).
   `spec-sync` removes delivered markers and gives a delivered replacement the replaced rule's name, so rule IDs
-  survive behavior changes. A rejected proposal's planned rules: question q1.
+  survive behavior changes.
+- **Rejection** (q1, user): a rejected proposal's `plan-<slug>` branch is never merged, so its planned rules never
+  reach the base; the rejection is recorded as an ADR stating the direction not taken and why, and the branch is
+  deleted. The Host refined it: an ADR only for a lasting rejection likely to come up again, useful research carried
+  into that ADR or `docs/materials/` first, incoming edges handled by the existing prerequisite disposition and
+  feedback retirement, and a draft with no Planning branch deleted as today. Changing the procedure touches rule 9 of
+  `CAP-DLV-proposal-planning`, two more delivery documents, two use cases, about a dozen spec bundle files and the
+  rejected-proposal hygiene code (`materials/rejection-procedure-follow-up.md`), applies to every proposal with or
+  without planned rules, and is deliverable alone. It therefore belongs to a separate follow-up proposal, not to this
+  one; this proposal changes no rejection text and only depends on the order above.
 - **Guidance**: exact new wording for the docs constitution, `living-spec-writing`, `capability-writing`, the
   capability template, the spec constitution §2, `planning.md`, the `planning-worker` contract, the Planning payload,
   `proposals-catalog.md`, `spec-sync` and the `target-docs.md` scaffold is in the blueprint §4-§5.
@@ -135,7 +146,8 @@ The exact Living Spec and guidance changes are in `PROP-planned-rule-markers-tar
 - **Boundaries**: `owns` adds the documents parser and governance features of devkit-docs, devkit-spec's governance
   and worker features, its error module and `pyproject.toml` (entry point), and one use case. No
   `.devkit/architecture.toml` change: every new import follows an existing `feature_dependencies` edge.
-- **Size**: one spec, one task kind, small code in four features and text in about fifteen files; `M` holds.
+- **Size**: one spec, one task kind, small code in four features and text in about fifteen files; `M` holds with the
+  rejection procedure left to its follow-up (with it, about thirty files and a second code area: beyond `M`).
   `dev_effort` stays `medium`.
 
 ## 4. Lifecycle & Retirement Criteria
@@ -144,5 +156,5 @@ The exact Living Spec and guidance changes are in `PROP-planned-rule-markers-tar
   the decomposition commit.
 - On acceptance: `devkit spec proposal accept planned-rule-markers --by user` (after Planning, or `--direct` for an eligible draft)
   and handoff with `devkit spec proposal handoff planned-rule-markers`; decisions become ADRs at handoff.
-- On rejection: `status: rejected` only, with the user's reason in the commit message; a later hygiene pass writes the
-  rejection ADR and deletes the proposal.
+- On rejection: the rejection procedure in force then (`CAP-DLV-proposal-planning` rule 9; the follow-up replaces
+  the status-only merge with an unmerged, deleted Planning branch and an ADR when the rejection is lasting).

@@ -24,7 +24,8 @@ current-state wording and `target-docs.md` shrink accordingly (`PROP-planned-rul
 Today a `planning-worker` may write only its proposal directory, which `devkit spec worker inspect` also derives as
 a proposal unit's whole scope (`CAP-DLV-delivery-roles` §4.2), and a rejected
 proposal's Planning branch is merged with only its status changed (`CAP-DLV-proposal-planning` rule 9). Both meet
-this decision. This decision fixes which changes become planned rules, who writes and removes them, what
+this decision: the first blocks writing planned rules, the second would land a rejected proposal's planned rules on
+the base. The user decided that a rejected proposal's Planning branch is never merged (Planning answer q1). This decision fixes which changes become planned rules, who writes and removes them, what
 `target-docs.md` keeps and which guidance changes.
 
 ## 2. Decision Drivers
@@ -69,9 +70,11 @@ Chosen: A, written by Planning.
    plus each `targets` file whose `unnamespaced(path)` (`devkit_docs.base.layout`, already imported there) starts
    with `docs/capabilities/`, with source `planned-rules`. The contract's statement that the next worker reads only
    the proposal bundle also names those capability files.
-4. **Rejection**: settled by Planning question q1 of `PROP-planned-rule-markers`. Recommended: the party that sets
-   `status: rejected` also restores, in the same commit, each capability document the Planning branch changed to its
-   content at the branch's merge base with the base branch, so the merge lands no rejected direction.
+4. **Rejection**: a rejected proposal's Planning branch is never merged into the base, so its planned rules never
+   reach it; the rejection is recorded as an ADR when it is lasting, and the branch is deleted. That procedure
+   changes every rejection, with or without planned rules, and is delivered by its own proposal; this decision
+   requires only that it is in force before Planning writes planned rules, so `PROP-planned-rule-markers` integrates
+   after it.
 5. **Development**: `spec-sync` finds the spec's planned rules with `devkit docs refs SPEC-<slug> --direction in`
    (handoff has rewritten the proposal ID), removes the marker from each rule the spec delivers, deletes each current
    rule a delivered replacement names, drops the `Replaces` sentence and renames the replacement to the replaced
@@ -100,11 +103,12 @@ Chosen: A, written by Planning.
   (`CAP-COLL-work-scope-registry` horizon rule), so Planning runs that plan rules in the same capability document
   serialize instead of running in parallel, and merging two accepted Planning branches can conflict in that file.
 - Bad: until Development delivers a replacement, the document holds the current rule and its planned replacement.
+- Bad: the placement cannot land before the rejection procedure stops merging rejected Planning branches.
 - Neutral: a direct acceptance of a draft without Planning writes no planned rules; its Development writes current
   state as today.
 
 ## 6. Confirmation
 
 Review of the changed guidance against this decision; the hygiene notices of `PADR-rule-markers` on a fixture
-workspace where a completed spec still names a planned rule; for q1 option a, a test or review step of the rejection
-procedure showing the restored documents.
+workspace where a completed spec still names a planned rule; and a check at `PROP-planned-rule-markers`
+integration that the base's rejection procedure no longer merges a rejected Planning branch.
