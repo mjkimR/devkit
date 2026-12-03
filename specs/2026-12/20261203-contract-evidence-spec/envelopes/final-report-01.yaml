@@ -1,0 +1,29 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-03T09:19:33.655974Z'
+status: completed
+summary: 'Tagged 247 existing tests with 325 contract rule tags (142 rules; 257 primary, 68 outside the 162 primary). devkit docs evidence: delivery 361 rules 0->106 covered (361->255 uncovered); governance 57 rules 0->3 covered (57->54 uncovered). Primary 109/162 covered, 53 unverified.'
+findings: []
+assumptions:
+- 'Tags outside the 162 primary rules by capability: CAP-TRACE-code-entrypoints 28, CAP-COLL-work-scope-registry 18, CAP-INT-mcp-services 6, CAP-HARN-agent-guidance 6, CAP-DOCS-documentation-ownership 4, CAP-DOCS-document-lookup 3, CAP-DOCS-document-model 2, CAP-HARN-command-mount 1'
+- 'Covered/uncovered per primary capability: adaptive-assignments 12/1, adaptive-development 22/17, delivery-roles 2/0, delivery-workflows 17/6, project-policy 7/3, proposal-acceptance 2/0, proposal-authoring 1/0, proposal-handoff 9/1, proposal-planning 16/0, sdd-baseline-adoption 8/2, spec-bundles 9/0, workflow-orchestration 1/5, GOV-spec-rules 3/18'
+- 'One-off AC-02 exception within the approved scope: .devkit/installation.json changed as declared devkit sync output of the edited in-source rule tests (review-01 P3, waived in reverify-01)'
+- 'Host removed 4 tagger markers: CAP-DLV-adaptive-assignments#approach-independence (fixture-only, criterion 1) and 3 redundant CAP-DLV-spec-bundles#binding tags (criterion 2)'
+unverified_areas:
+- 'CAP-DLV-adaptive-assignments: approach-independence'
+- 'CAP-DLV-adaptive-development: approach-inspection, inactive-entry, unreadable-policy, adaptive-clarification, bounded-evidence, representative-implementation, truthful-verification, iteration-scope, changed-direction, role-boundaries, voluntary-adoption, writer-isolation, recovery, risk-based-probes, probe-classification, no-progress-diagnosis, useful-recovery-facts'
+- 'CAP-DLV-delivery-workflows: definitions-are-authoritative, dev-integration-is-per-integration-unit, integration-is-a-stage-not-a-persona, exception-stage, a-session-has-no-unit-and-no-artifacts, branch-checks'
+- 'CAP-DLV-project-policy: read-through-the-command, devkit-tables-first, autonomy-between-boundaries'
+- 'CAP-DLV-proposal-handoff: verification-boundary'
+- 'CAP-DLV-sdd-baseline-adoption: actual-evidence, current-choices'
+- 'CAP-DLV-workflow-orchestration: procedure-is-data, the-cli-decides-the-stage, bindings-follow-current-definitions, layout-is-a-template, agent-neutral'
+- 'CAP-GOV-spec-rules: document-index, materials, namespaces, malformed-tool-docs, kind-facts, tuning, shared-slug, empty-slug, scope, whole-replacement, reciprocity, replacement-targets, canonical-identity, evaluation-boundaries, partial-history, statement-presence, statement-shape, pointer-text'
+checks:
+  tests: 'PASS just test-affected --base 0073a5806 mode=full at fc93d1aa6: 7217 passed, 4 skipped, 1 failed pre-existing (packages/devkit/tests/integration/features/compact/test_cli.py long-path RUN line); touched E2E files 88 passed, 1 failed pre-existing tomlkit _insert_after (FB-docs-consumer-e2e-tomlkit-private-insert); later commits touch only the unit directory'
+  build: 'PASS uv run pytest --collect-only -q: 7670 collected, no error'
+  lint: PASS devkit rules check --ci --base 0073a5806; ruff check and ruff format --check on 75 touched test files; git diff --check; devkit sync --check
+diff_scope:
+  base: 0073a58064d3e1b50c97038a0d2413106dd6cce9
+  head: f54278736821c30125c5c99e06932653052bf5e0
