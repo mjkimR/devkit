@@ -34,23 +34,27 @@ def _ids(root: Path, query: str, **options: object) -> list[str]:
     return [hit.document.id for hit in result.hits]
 
 
+@pytest.mark.contract("CAP-DOCS-document-search#fields")
 def test_lexical_ranking_uses_metadata_and_body(docs: Path) -> None:
     assert _ids(docs, "search documents") == ["CAP-CORE-search", "UC-find-docs"]
     assert _ids(docs, "vectors") == ["ADR-cache"]
 
 
+@pytest.mark.contract("CAP-DOCS-document-search#pinning")
 def test_exact_id_path_and_file_name_are_pinned_first(docs: Path) -> None:
     for query in ("ADR-cache", "adr-cache", "docs/decisions/2026-10/20261001-cache.md", "20261001-cache.md"):
         result = search_documents(DocumentIndex.load(docs), query, mode=SearchMode.LEXICAL)
         assert result.hits[0].document.id == "ADR-cache" and result.hits[0].pinned and result.hits[0].score is None
 
 
+@pytest.mark.contract("CAP-DOCS-document-search#candidates")
 def test_kinds_history_and_limit(docs: Path) -> None:
     assert _ids(docs, "search", kinds={Kind.USECASE, Kind.CAPABILITY}) == ["CAP-CORE-search"]
     assert "SPEC-done" not in _ids(docs, "search work")
     assert "SPEC-done" in _ids(docs, "search work", history=True)
 
 
+@pytest.mark.contract("CAP-DOCS-document-search#limit")
 def test_feedback_of_a_completed_bundle_is_found_without_history(docs: Path, write: Write) -> None:
     # AC-02: feedback stays current after its bundle completes.
     write("specs/2026-10/20261001-done/feedback/slow.md", _doc("FB-slow", "Zanzibar sync blocks", status="open"))
@@ -58,6 +62,7 @@ def test_feedback_of_a_completed_bundle_is_found_without_history(docs: Path, wri
     assert len(_ids(docs, "documents search", limit=1)) == 1
 
 
+@pytest.mark.contract("CAP-DOCS-document-search#glossary-expansion")
 def test_glossary_expands_the_query(docs: Path, write: Write) -> None:
     write("docs/steering/glossary.yaml", "terms:\n  - primary: cache\n    synonyms: [캐시, derived data]\n")
     glossary = load_glossary(docs)
@@ -67,6 +72,7 @@ def test_glossary_expands_the_query(docs: Path, write: Write) -> None:
     assert _ids(docs, "캐시") == ["ADR-cache"]
 
 
+@pytest.mark.contract("CAP-DOCS-document-search#glossary-expansion")
 def test_glossary_terms_match_as_tokenized_words(docs: Path, write: Write) -> None:
     write("docs/steering/glossary.yaml", "terms:\n  - primary: work-scope\n    synonyms: [café, scope_registry]\n")
     glossary = load_glossary(docs)
@@ -76,6 +82,7 @@ def test_glossary_terms_match_as_tokenized_words(docs: Path, write: Write) -> No
     assert expand_query("workscope", glossary) == "workscope"
 
 
+@pytest.mark.contract("CAP-DOCS-document-search#glossary-expansion")
 def test_glossary_terms_with_the_same_words_merge_their_clusters(docs: Path, write: Write) -> None:
     write(
         "docs/steering/glossary.yaml",
@@ -130,12 +137,14 @@ def test_cli_json_and_empty_result(docs: Path) -> None:
     assert _search(docs, "zzz", "--mode", "lexical").stdout == "[SEARCH: query=zzz mode=lexical count=0]\n"
 
 
+@pytest.mark.contract("CAP-DOCS-document-search#limit")
 def test_cli_rejects_a_negative_limit(docs: Path) -> None:
     result = _search(docs, "search", "--limit", "-1")
     assert result.exit_code == 2 and "(ARGUMENT_INVALID)" in result.stderr
 
 
 @pytest.mark.parametrize("words", [("",), ("   ",), ("", " ")])
+@pytest.mark.contract("CAP-DOCS-document-search#query")
 def test_cli_rejects_a_blank_query(docs: Path, words: tuple[str, ...]) -> None:
     # AC-01: an empty or whitespace-only query is refused before any search runs.
     result = _search(docs, *words, "--mode", "lexical")
@@ -146,6 +155,7 @@ def test_cli_rejects_a_blank_query(docs: Path, words: tuple[str, ...]) -> None:
     assert "[SEARCH:" not in result.stdout
 
 
+@pytest.mark.contract("CAP-DOCS-document-search#query")
 def test_cli_rejects_a_blank_query_in_json(docs: Path) -> None:
     # AC-02: the JSON format reports the same error as one object.
     result = _search(docs, "  ", "--mode", "lexical", "--format", "json")
@@ -160,6 +170,7 @@ def test_cli_keeps_a_non_blank_query(docs: Path) -> None:
     assert result.stdout.splitlines()[0].startswith('[SEARCH: query="cache policy" mode=lexical count=')
 
 
+@pytest.mark.contract("CAP-DOCS-document-search#pinning")
 def test_exact_alias_is_pinned_first(docs: Path, write: Write) -> None:
     write(
         "docs/decisions/2026-10/20261001-cache.md",

@@ -59,6 +59,7 @@ def project(pytester: pytest.Pytester) -> Path:
     return write_project(pytester.path)
 
 
+@pytest.mark.contract("CAP-DOCS-contract-evidence#plugin", "CAP-DOCS-contract-evidence#activation")
 def test_the_plugin_is_registered_with_its_option_and_marker(pytester: pytest.Pytester) -> None:
     config = pytester.parseconfigure()
     assert config.pluginmanager.get_plugin("devkit-contract") is pytest_plugin
@@ -74,6 +75,7 @@ def test_the_plugin_module_imports_only_pytest_at_load() -> None:
     assert imported <= {"__future__", "pathlib", "pytest"}
 
 
+@pytest.mark.contract("CAP-DOCS-contract-evidence#marker-form")
 def test_every_marker_form_collects_and_runs(pytester: pytest.Pytester, project: Path) -> None:
     write_file(project, "tests/test_forms.py", MARKER_FORMS)
     result = _run(pytester, "tests")
@@ -91,6 +93,7 @@ def test_every_marker_form_collects_and_runs(pytester: pytest.Pytester, project:
         ('contract("ADR-a#first")', "argument=ADR-a#first"),
     ],
 )
+@pytest.mark.contract("CAP-DOCS-contract-evidence#validation-at-collection", "CAP-DOCS-contract-evidence#opt-out")
 def test_a_malformed_marker_fails_collection_and_runs_nothing(
     pytester: pytest.Pytester, project: Path, marker: str, argument: str
 ) -> None:
@@ -114,6 +117,7 @@ def test_a_malformed_marker_fails_collection_and_runs_nothing(
         ("CAP-A-x#Bad_Slug", "DOCS_RULE_UNRESOLVED"),
     ],
 )
+@pytest.mark.contract("CAP-DOCS-contract-evidence#validation-at-collection", "CAP-DOCS-contract-evidence#opt-out")
 def test_an_unresolved_marker_fails_collection_with_the_resolution_code(
     pytester: pytest.Pytester, project: Path, argument: str, code: str
 ) -> None:
@@ -142,6 +146,7 @@ def test_a_git_work_tree_without_devkit_documents_resolves_nothing(pytester: pyt
     assert "DOCS_ID_UNRESOLVED tests/test_a.py::test_a" in result.stdout.str()
 
 
+@pytest.mark.contract("CAP-DOCS-contract-evidence#validation-at-collection")
 def test_a_failing_project_lookup_is_the_marked_modules_collection_error(pytester: pytest.Pytester) -> None:
     _git_init(pytester.path)
     write_project(pytester.path / "sub")
@@ -157,6 +162,7 @@ def test_a_failing_project_lookup_is_the_marked_modules_collection_error(pyteste
     assert "DEVKIT_ROOT_NESTED tests/test_a.py::test_a" in result.stdout.str()
 
 
+@pytest.mark.contract("CAP-DOCS-contract-evidence#activation")
 def test_a_suite_without_markers_loads_no_project(pytester: pytest.Pytester, monkeypatch: pytest.MonkeyPatch) -> None:
     def refuse(*args: object, **kwargs: object) -> None:
         raise AssertionError("the plugin loaded a project")
@@ -169,6 +175,7 @@ def test_a_suite_without_markers_loads_no_project(pytester: pytest.Pytester, mon
     result.assert_outcomes(passed=1)
 
 
+@pytest.mark.contract("CAP-DOCS-contract-evidence#opt-out")
 def test_the_opt_out_keeps_a_projects_own_marker(pytester: pytest.Pytester) -> None:
     write_file(
         pytester.path,
@@ -234,6 +241,12 @@ INDEX_FORMS = """\
 """
 
 
+@pytest.mark.contract(
+    "CAP-DOCS-contract-evidence#marker-form",
+    "CAP-DOCS-contract-evidence#canonical-ids",
+    "CAP-DOCS-contract-evidence#collected-index",
+    "CAP-DOCS-contract-evidence#counted-tests",
+)
 def test_the_collected_index_lists_every_form_with_its_counting(pytester: pytest.Pytester, project: Path) -> None:
     write_file(project, "tests/test_forms.py", MARKER_FORMS)
     write_file(project, "tests/test_index.py", INDEX_FORMS)
@@ -263,6 +276,7 @@ def test_the_collected_index_lists_every_form_with_its_counting(pytester: pytest
     assert "tests/test_index.py::test_unmarked" not in first
 
 
+@pytest.mark.contract("CAP-DOCS-contract-evidence#index-needs-collect-only")
 def test_the_index_option_requires_collect_only(pytester: pytest.Pytester, project: Path) -> None:
     write_file(project, "tests/test_a.py", "def test_a():\n    pass\n")
     index = project / "index.json"

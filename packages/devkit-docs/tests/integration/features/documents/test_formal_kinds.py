@@ -180,6 +180,7 @@ def test_typed_relations_on_existing_kinds_reject_shape_prefix_duplicate_missing
 
 
 @pytest.mark.parametrize(("directory", "prefix", "kind"), ROLES)
+@pytest.mark.contract("CAP-DOCS-documentation-ownership#supporting-artifacts")
 def test_parent_owned_artifact_exception_is_narrow(tmp_path: Path, directory: str, prefix: str, kind: Kind) -> None:
     del kind
     parent = f"{prefix}-parent"
@@ -200,6 +201,7 @@ def test_parent_owned_artifact_exception_is_narrow(tmp_path: Path, directory: st
     assert check(IdConventionRule(), tmp_path, {f"docs/{directory}/nested/detail.md": "# Independent question\n"})
 
 
+@pytest.mark.contract("CAP-TRACE-code-entrypoints#entrypoint-bearing-documents")
 def test_design_entrypoints_are_optional_safe_and_canonical(tmp_path: Path) -> None:
     path = role_path("designs", "DESIGN-source")
     files = {path: doc("DESIGN-source", "entrypoints: [src/file.py]\n"), "src/file.py": "x = 1\n"}
@@ -343,6 +345,7 @@ def test_all_roles_search_with_a_deterministic_local_embedding_model(
 
 
 @pytest.mark.parametrize(("directory", "prefix", "kind"), ROLES)
+@pytest.mark.contract("CAP-DOCS-document-model#shape")
 def test_role_aliases_reject_own_repeated_cross_prefix_legacy_and_colliding_identity(
     tmp_path: Path, directory: str, prefix: str, kind: Kind
 ) -> None:
@@ -378,6 +381,7 @@ def test_summary_quoting_uses_actual_yaml_value_not_body_examples(tmp_path: Path
         ("related_operations", "OPS", "operations"),
     ],
 )
+@pytest.mark.contract("CAP-GOV-spec-rules#materials")
 def test_material_opt_in_role_metadata_is_typed_without_policing_its_prose(
     tmp_path: Path, field: str, prefix: str, directory: str
 ) -> None:
@@ -559,6 +563,7 @@ def test_quoted_yaml_identity_keys_are_valid_and_fix_is_idempotent(
 
 
 @pytest.mark.parametrize(("directory", "prefix", "kind"), ROLES)
+@pytest.mark.contract("CAP-DOCS-documentation-ownership#supporting-artifacts")
 def test_artifacts_reject_every_parser_identity_field_but_allow_fenced_examples(
     tmp_path: Path, directory: str, prefix: str, kind: Kind
 ) -> None:
@@ -579,6 +584,7 @@ def test_artifacts_reject_every_parser_identity_field_but_allow_fenced_examples(
     assert [d.id for d in DocumentIndex.load(tmp_path).documents] == [parent]
 
 
+@pytest.mark.contract("CAP-DOCS-document-search#pinning")
 def test_a_bundle_anchor_file_name_pins_no_bundle(tmp_path: Path) -> None:
     write_files(
         tmp_path,

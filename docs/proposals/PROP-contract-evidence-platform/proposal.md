@@ -85,7 +85,7 @@ Scope:
   two of them edit the same file.
 - Report the rules of these capabilities left without evidence as unverified.
 
-Backfill rules (user, shared by `PROP-contract-evidence-docs`, `PROP-contract-evidence-spec` and
+Backfill rules (user, shared by `SPEC-contract-evidence-docs`, `PROP-contract-evidence-spec` and
 `PROP-contract-evidence-platform`):
 
 - Mark existing tests only. A rule without an existing verifying test is reported unverified; writing new tests is out

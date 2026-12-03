@@ -139,12 +139,14 @@ def test_dated_partitions(tmp_path: Path) -> None:
     }
 
 
+@pytest.mark.contract("CAP-GOV-spec-rules#targeting")
 def test_only_targets_are_reported(tmp_path: Path) -> None:
     write_files(tmp_path, _fixture())
     violations = check(RULE, tmp_path, targets=["docs/capabilities/x/CAP-X-alpha.md"])
     assert {v.file for v in violations} == {"docs/capabilities/x/CAP-X-alpha.md"} and len(violations) == 3
 
 
+@pytest.mark.contract("CAP-GOV-spec-rules#fixes")
 def test_fix_is_idempotent_and_honours_dry_run(tmp_path: Path) -> None:
     write_files(tmp_path, _fixture())
     ctx = RuleContext(workspace_root=tmp_path, fix=True, dry_run=True)
@@ -345,6 +347,7 @@ def test_fix_keeps_crlf_and_quoted_values(tmp_path: Path) -> None:
     assert check(RULE, tmp_path) == []
 
 
+@pytest.mark.contract("CAP-GOV-spec-rules#history", "CAP-DOCS-document-model#historical-documents")
 def test_completed_bundles_are_checked_only_when_targeted(tmp_path: Path) -> None:
     spec = "specs/2026-10/20261001-done/spec.md"
     files = {
@@ -365,6 +368,7 @@ def _living(document_id: str, area: str = "") -> str:
     return f"---\nid: {document_id}\n{area_line}title: T\nstatus: active\n---\n# T\n"
 
 
+@pytest.mark.contract("CAP-GOV-spec-rules#namespaces")
 def test_namespace_docs_roots_follow_the_living_spec_conventions(tmp_path: Path) -> None:
     root = "docs/packages/api"
     files = {
@@ -417,6 +421,7 @@ def test_namespace_docs_roots_need_registration(tmp_path: Path) -> None:
     ]
 
 
+@pytest.mark.contract("CAP-GOV-spec-rules#malformed-tool-docs")
 def test_malformed_namespace_config_fails_the_run(tmp_path: Path) -> None:
     write_files(tmp_path, {".devkit/config.toml": '[[tool.docs.namespaces]]\nname = "global"\npath = "x"\n'})
     result = evaluate_rules(RuleContext(workspace_root=tmp_path), [RULE])
@@ -424,6 +429,7 @@ def test_malformed_namespace_config_fails_the_run(tmp_path: Path) -> None:
     assert "tool.docs.namespaces[0]" in str(result.errors[0])
 
 
+@pytest.mark.contract("CAP-GOV-spec-rules#history", "CAP-DOCS-document-model#historical-documents")
 def test_feedback_of_a_completed_bundle_is_checked_like_current_documents(tmp_path: Path) -> None:
     # Feedback stays current after its bundle completes; the bundle's other files are history.
     base = "specs/2026-10/20261005-done"
@@ -618,6 +624,7 @@ def test_misplaced_path_remediation_names_each_kinds_location(tmp_path: Path) ->
     }
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#historical-documents")
 def test_historical_milestone_ids_require_explicit_target(tmp_path: Path) -> None:
     path = "docs/roadmap/MS-old.md"
     assert check(RULE, tmp_path, {path: "---\nid: MS-wrong\nstatus: done\n---\n# [MS-wrong] Old\n"}) == []
@@ -844,6 +851,7 @@ def test_design_bundles_and_domain_areas_pass_in_every_docs_root(tmp_path: Path,
 
 
 @pytest.mark.parametrize("root", ["docs", "docs/packages/api"])
+@pytest.mark.contract("CAP-DOCS-documentation-ownership#formal-standing")
 def test_design_and_domain_path_errors(tmp_path: Path, root: str) -> None:
     write_files(tmp_path, {".devkit/config.toml": _namespaces("api")})
     design_issue = (
@@ -879,6 +887,7 @@ def test_design_and_domain_path_errors(tmp_path: Path, root: str) -> None:
 
 
 @pytest.mark.parametrize("root", ["docs", "docs/packages/api"])
+@pytest.mark.contract("CAP-DOCS-documentation-ownership#supporting-artifacts")
 def test_bundle_strays_and_orphans(tmp_path: Path, root: str) -> None:
     bundle = f"{root}/designs/core/DESIGN-x"
     write_files(tmp_path, {".devkit/config.toml": _namespaces("api"), f"{bundle}/design.md": _role("DESIGN-x")})
@@ -913,6 +922,7 @@ def test_bundle_strays_and_orphans(tmp_path: Path, root: str) -> None:
 
 
 @pytest.mark.parametrize("root", ["docs", "docs/packages/api"])
+@pytest.mark.contract("CAP-DOCS-documentation-ownership#supporting-artifacts")
 def test_a_readme_under_domain_artifacts_is_supporting_markdown(tmp_path: Path, root: str) -> None:
     artifacts = f"{root}/domain/core/DOMAIN-x/artifacts"
     write_files(
@@ -938,6 +948,7 @@ def test_a_readme_under_domain_artifacts_is_supporting_markdown(tmp_path: Path, 
 
 
 @pytest.mark.parametrize("root", ["docs", "docs/packages/api"])
+@pytest.mark.contract("CAP-DOCS-documentation-ownership#supporting-artifacts")
 def test_binary_files_off_the_role_grammar_are_reported(tmp_path: Path, root: str) -> None:
     accepted = {
         ".devkit/config.toml": _namespaces("api"),

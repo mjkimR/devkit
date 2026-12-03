@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
 from devkit_agt.features.rules import Violation
 from devkit_agt.features.rules.services.testing import check, load_rule
 
@@ -19,6 +20,7 @@ def _capability(body: str, document_id: str = "CAP-A-x") -> str:
     return f"---\nid: {document_id}\nstatus: active\n---\n{body}"
 
 
+@pytest.mark.contract("CAP-GOV-spec-rules#shared-slug", "CAP-DOCS-document-model#slug-collisions")
 def test_a_shared_slug_is_reported_at_every_rule_sharing_it(tmp_path: Path) -> None:
     body = "1. **Identity**: a\n2. **Other**: b\n3. **identity.** c\n"
     assert _found(check(RULE, tmp_path, {CAP: _capability(body)})) == [
@@ -27,6 +29,7 @@ def test_a_shared_slug_is_reported_at_every_rule_sharing_it(tmp_path: Path) -> N
     ]
 
 
+@pytest.mark.contract("CAP-GOV-spec-rules#empty-slug", "CAP-DOCS-document-model#slug-collisions")
 def test_a_name_without_a_slug_is_reported(tmp_path: Path) -> None:
     assert _found(check(RULE, tmp_path, {CAP: _capability("1. **Good**: a\n2. ***** b\n3. **日本**: c\n")})) == [
         (CAP, 6, "rule name '*' yields no slug for a rule ID", False),
@@ -46,6 +49,7 @@ def test_unique_slugs_bullets_nested_and_unnamed_items_pass(tmp_path: Path) -> N
     assert check(RULE, tmp_path, {CAP: _capability(body)}) == []
 
 
+@pytest.mark.contract("CAP-GOV-spec-rules#scope")
 def test_the_same_slug_in_two_capabilities_and_other_kinds_pass(tmp_path: Path) -> None:
     files = {
         CAP: _capability("1. **Same**: a\n"),

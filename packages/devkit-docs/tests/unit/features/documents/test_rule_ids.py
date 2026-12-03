@@ -34,16 +34,19 @@ def _rules(body: str, path: str = "docs/capabilities/a/CAP-A-x.md", document_id:
         ("\u65e5\u672c", ""),
     ],
 )
+@pytest.mark.contract("CAP-DOCS-document-model#rule-slug")
 def test_the_slug_of_a_rule_name(name: str, slug: str) -> None:
     assert rule_slug(name) == slug
     assert is_rule_slug(slug) is bool(slug)
 
 
 @pytest.mark.parametrize("value", ["", "Some-Rule", "a--b", "-a", "a-", "a b", "3.1", "a_b"])
+@pytest.mark.contract("CAP-DOCS-document-model#rule-slug")
 def test_invalid_slugs(value: str) -> None:
     assert not is_rule_slug(value)
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#rule-id")
 def test_the_rule_id_and_the_citation_grammar() -> None:
     assert rule_id("CAP-A-x", "some-rule") == "CAP-A-x#some-rule"
     assert split_citation("CAP-A-x#some-rule") == ("CAP-A-x", "some-rule")
@@ -54,6 +57,7 @@ def test_the_rule_id_and_the_citation_grammar() -> None:
     assert not is_id("CAP-A-x#some-rule")
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#rule-population")
 def test_only_column_0_numbered_items_with_a_leading_bold_span_are_rules() -> None:
     body = (
         "# [CAP-A-x] X\n"  # line 5
@@ -89,11 +93,13 @@ def test_only_column_0_numbered_items_with_a_leading_bold_span_are_rules() -> No
     ]
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#rule-population")
 def test_other_kinds_have_no_rules() -> None:
     document = parse_document("docs/usecases/a/UC-a.md", _capability("1. **Step**: text\n", "UC-a"))
     assert document is not None and document.rules == ()
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#rule-name")
 def test_text_after_the_bold_span_never_changes_the_slug() -> None:
     rules = _rules("1. **Name** [planned: x] (note)\n2. **Other**: body with **bold**\n")
     assert [rule.slug for rule in rules] == ["name", "other"]
@@ -112,6 +118,7 @@ def test_text_after_the_bold_span_never_changes_the_slug() -> None:
         ("\n   more continuation\n", 11),
     ],
 )
+@pytest.mark.contract("CAP-DOCS-document-model#rule-extent")
 def test_the_extent_of_a_rule(after: str, end_line: int) -> None:
     body = (
         "# [CAP-A-x] X\n"  # 5
@@ -125,6 +132,7 @@ def test_the_extent_of_a_rule(after: str, end_line: int) -> None:
     assert (rule.line, rule.end_line) == (7, end_line)
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#rule-extent")
 def test_a_fenced_heading_inside_a_rule_does_not_end_it() -> None:
     body = "1. **Some Rule**: text\n   ```\n# not a heading\n   ```\n   tail\n"
     rule = _rules(body)[0]
@@ -147,6 +155,7 @@ def _references(body: str) -> list[tuple[str, str | None, bool, str, str | None]
     ]
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#prose-references", "CAP-DOCS-document-model#positions")
 def test_rule_citations_are_references_to_their_capability() -> None:
     body = "See `CAP-A-y#some-rule`, [CAP-A-y#some-rule], `CAP-A-y#Bad Name`, `CAP-A-y#` and `UC-a`.\n"
     assert _references(body) == [

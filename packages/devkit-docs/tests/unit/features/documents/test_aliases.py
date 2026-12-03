@@ -38,22 +38,26 @@ def _parse(text: str, path: str = "docs/x.md") -> Document:
         ("FB-new", "FB-old"),
     ],
 )
+@pytest.mark.contract("CAP-DOCS-document-model#field")
 def test_every_kind_declares_aliases(document_id: str, alias: str) -> None:
     document = _parse(_doc(document_id, f"[{alias}]"))
     assert document.aliases == (alias,) and document.alias_issues == []
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#field")
 def test_reconcile_id_declares_aliases() -> None:
     document = _parse(_doc("REC-new", "[REC-old]", field="reconcile_id"), "specs/2026-10/20261001-new/reconcile.md")
     assert document.aliases == ("REC-old",)
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#identity-not-reference")
 def test_aliases_are_not_references() -> None:
     document = _parse(_doc("CAP-A-new", "\n  - CAP-A-old\n  - 'CAP-A-older'", "`UC-x`\n"))
     assert document.aliases == ("CAP-A-old", "CAP-A-older")
     assert [ref.target for ref in document.references] == ["UC-x"]
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#shape")
 def test_shape_issues() -> None:
     text = _doc(
         "CAP-A-new",
@@ -71,6 +75,7 @@ def test_shape_issues() -> None:
     ]
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#shape")
 def test_aliases_must_be_a_list() -> None:
     document = _parse(_doc("CAP-A-new", "CAP-A-old"))
     assert document.aliases == ()
@@ -104,6 +109,7 @@ def _index(tmp_path: Path, files: dict[str, str]) -> DocumentIndex:
     return DocumentIndex.load(tmp_path)
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#canonical-mapping")
 def test_canonical_mapping(tmp_path: Path) -> None:
     index = _index(
         tmp_path,
@@ -124,6 +130,7 @@ def test_canonical_mapping(tmp_path: Path) -> None:
     assert index.alias_collisions() == []
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#canonical-mapping")
 def test_declared_id_wins_over_an_alias(tmp_path: Path) -> None:
     """An ID declared later (any status) shadows the alias; the collision lists every document involved."""
     index = _index(
@@ -140,6 +147,7 @@ def test_declared_id_wins_over_an_alias(tmp_path: Path) -> None:
     assert list(index.incoming("CAP-A-new")) == []
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#canonical-mapping", "CAP-DOCS-document-model#resolution")
 def test_alias_declared_twice_stays_ambiguous(tmp_path: Path) -> None:
     index = _index(
         tmp_path,

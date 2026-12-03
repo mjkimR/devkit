@@ -10,6 +10,7 @@ from devkit_docs.features.documents import DocumentIndex
 from devkit_docs.features.governance.services.documents import document_index, field_line
 
 
+@pytest.mark.contract("CAP-GOV-spec-rules#document-index")
 def test_document_index_is_cached_per_run(tmp_path: Path) -> None:
     docs_dir = tmp_path / "docs"
     docs_dir.mkdir()
@@ -34,6 +35,7 @@ def test_document_index_is_cached_per_run(tmp_path: Path) -> None:
         assert index2 is index1
 
 
+@pytest.mark.contract("CAP-GOV-spec-rules#document-index")
 def test_document_index_invalidates_on_cache_write(tmp_path: Path) -> None:
     docs_dir = tmp_path / "docs"
     docs_dir.mkdir()

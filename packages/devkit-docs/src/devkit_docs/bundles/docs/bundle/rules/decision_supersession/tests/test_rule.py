@@ -44,12 +44,14 @@ def test_a_comment_after_a_partial_statement_is_not_its_text(tmp_path: Path) -> 
         ("superseded_by: null\n", "superseded"),
     ],
 )
+@pytest.mark.contract("CAP-GOV-spec-rules#whole-replacement")
 def test_invalid_whole_replacements_report_source(tmp_path: Path, header: str, status: str) -> None:
     found = check(RULE, tmp_path, {OLD: _doc("ADR-old", header, status=status), NEW: _doc("ADR-new")})
     assert found and all(v.rule_id == RULE.id and v.file == OLD and not v.fixable for v in found)
     assert all(v.remediation and v.line >= 1 for v in found)
 
 
+@pytest.mark.contract("CAP-GOV-spec-rules#reciprocity")
 def test_whole_successor_requires_reciprocal_supersedes(tmp_path: Path) -> None:
     found = check(
         RULE,
@@ -63,12 +65,14 @@ def test_whole_successor_requires_reciprocal_supersedes(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize("value", ["ADR-missing", "CAP-A-x", "[ADR-old, 3]", "{x: ADR-old}", "null"])
+@pytest.mark.contract("CAP-GOV-spec-rules#replacement-targets")
 def test_invalid_supersedes_metadata(tmp_path: Path, value: str) -> None:
     files = {NEW: _doc("ADR-new", f"supersedes: {value}\n"), "docs/cap.md": _doc("CAP-A-x")}
     found = check(RULE, tmp_path, files)
     assert found and all(v.file == NEW and v.line == 4 for v in found)
 
 
+@pytest.mark.contract("CAP-GOV-spec-rules#reciprocity", "CAP-GOV-spec-rules#replacement-targets")
 def test_missing_partial_counterparts_are_reported_on_both_sides(tmp_path: Path) -> None:
     files = {OLD: _doc("ADR-old"), NEW: _doc("ADR-new", "supersedes: ADR-old\n")}
     assert [v.file for v in check(RULE, tmp_path, files)] == [NEW, NEW]
@@ -77,12 +81,14 @@ def test_missing_partial_counterparts_are_reported_on_both_sides(tmp_path: Path)
     assert [v.file for v in check(RULE, tmp_path, files)] == [OLD]
 
 
+@pytest.mark.contract("CAP-GOV-spec-rules#partial-history")
 def test_partial_pointer_must_resolve_and_target_stays_accepted(tmp_path: Path) -> None:
     files = {OLD: _doc("ADR-old", body="Superseded in part by `ADR-missing`: retries.\n", status="deprecated")}
     found = check(RULE, tmp_path, files)
     assert len(found) == 2 and {v.file for v in found} == {OLD}
 
 
+@pytest.mark.contract("CAP-GOV-spec-rules#canonical-identity")
 def test_aliases_on_both_sides_resolve_canonically(tmp_path: Path) -> None:
     files = {
         OLD: _doc("ADR-old", "aliases: [ADR-old-alias]\n", "Superseded in part by `ADR-new-alias`: retries.\n"),
@@ -97,6 +103,7 @@ def test_aliases_on_both_sides_resolve_canonically(tmp_path: Path) -> None:
     assert check(RULE, tmp_path, files) == []
 
 
+@pytest.mark.contract("CAP-GOV-spec-rules#canonical-identity")
 def test_ambiguous_aliases_are_not_guessed(tmp_path: Path) -> None:
     files = {
         OLD: _doc("ADR-old", "aliases: [ADR-retired]\n"),
@@ -106,6 +113,7 @@ def test_ambiguous_aliases_are_not_guessed(tmp_path: Path) -> None:
     assert [v.file for v in check(RULE, tmp_path, files)] == [NEW]
 
 
+@pytest.mark.contract("CAP-GOV-spec-rules#evaluation-boundaries", "CAP-GOV-spec-rules#partial-history")
 def test_masked_examples_and_padrs_are_outside_scope(tmp_path: Path) -> None:
     pointer = "Superseded in part by `ADR-missing`: retries."
     body = f"```markdown\n{pointer}\n```\n\n    {pointer}\n\n<!-- {pointer} -->\n\n~~{pointer}~~\n"
@@ -116,6 +124,7 @@ def test_masked_examples_and_padrs_are_outside_scope(tmp_path: Path) -> None:
     assert check(RULE, tmp_path, files) == []
 
 
+@pytest.mark.contract("CAP-GOV-spec-rules#evaluation-boundaries")
 def test_targeting_exclusions_and_fix_immutability(tmp_path: Path) -> None:
     files = {OLD: _doc("ADR-old", status="superseded"), NEW: _doc("ADR-new", "supersedes: ADR-missing\n")}
     found = check(RULE, tmp_path, files, targets=[OLD], fix=True)
@@ -142,6 +151,7 @@ def test_declared_inputs_cover_snapshot_reads(tmp_path: Path) -> None:
     assert all(any(match_path(pattern, name) for pattern in (getattr(RULE, "inputs", None) or ())) for name in opened)
 
 
+@pytest.mark.contract("CAP-GOV-spec-rules#partial-history")
 def test_historical_partial_pointer_survives_later_whole_replacement(tmp_path: Path) -> None:
     files = {
         OLD: _doc(
@@ -155,6 +165,7 @@ def test_historical_partial_pointer_survives_later_whole_replacement(tmp_path: P
     assert [v.file for v in check(RULE, tmp_path, files)] == [OLD]
 
 
+@pytest.mark.contract("CAP-GOV-spec-rules#evaluation-boundaries", "CAP-GOV-spec-rules#materials")
 def test_root_and_nested_materials_are_free_form(tmp_path: Path) -> None:
     files = {
         "docs/materials/example.md": _doc("ADR-example", status="superseded"),
@@ -164,6 +175,7 @@ def test_root_and_nested_materials_are_free_form(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize("kind", ["ADR", "PADR"])
+@pytest.mark.contract("CAP-GOV-spec-rules#statement-presence")
 def test_missing_statement_and_padr_pointer_exemption(tmp_path: Path, kind: str) -> None:
     path = NEW if kind == "ADR" else "docs/proposals/p/decisions/PADR-new.md"
     name = f"{kind}-new"
@@ -185,6 +197,7 @@ def test_missing_statement_and_padr_pointer_exemption(tmp_path: Path, kind: str)
         ("Supersedes in part `ADR-old`: retries.\n\nSupersedes in part `ADR-old`: retries.\n", "duplicated"),
     ],
 )
+@pytest.mark.contract("CAP-GOV-spec-rules#statement-shape")
 def test_statement_shape_errors(tmp_path: Path, body: str, fragment: str) -> None:
     files = {
         OLD: _doc("ADR-old", body="Superseded in part by `ADR-new`: retries.\n"),
@@ -196,6 +209,7 @@ def test_statement_shape_errors(tmp_path: Path, body: str, fragment: str) -> Non
 
 
 @pytest.mark.parametrize("targets", [[OLD], [NEW], [OLD, NEW]])
+@pytest.mark.contract("CAP-GOV-spec-rules#pointer-text")
 def test_pointer_text_targeting_and_source_comparison(tmp_path: Path, targets: list[str]) -> None:
     files = {
         OLD: _doc("ADR-old", body="Superseded in part by `ADR-new`: the `old` mode.\n"),
@@ -211,6 +225,7 @@ def test_pointer_text_targeting_and_source_comparison(tmp_path: Path, targets: l
     assert check(RULE, tmp_path, files, targets=targets) == []
 
 
+@pytest.mark.contract("CAP-GOV-spec-rules#statement-presence")
 def test_frontmatter_statement_does_not_satisfy_padr_body(tmp_path: Path) -> None:
     path = "docs/proposals/p/decisions/PADR-new.md"
     files = {

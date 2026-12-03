@@ -67,7 +67,7 @@ Scope:
 - Primary target: the 162 rules of the capabilities implemented in devkit-spec or devkit-adaptive, including
   `CAP-GOV-spec-rules`. Report those left without evidence as unverified.
 
-Backfill rules (user, shared by `PROP-contract-evidence-docs`, `PROP-contract-evidence-spec` and
+Backfill rules (user, shared by `SPEC-contract-evidence-docs`, `PROP-contract-evidence-spec` and
 `PROP-contract-evidence-platform`):
 
 - Mark existing tests only. A rule without an existing verifying test is reported unverified; writing new tests is out
