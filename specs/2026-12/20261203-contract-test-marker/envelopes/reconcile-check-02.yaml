@@ -1,0 +1,25 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-03T08:48:51.961244Z'
+status: completed
+summary: round 1; closes reconcile-check-01; implementer rechecked the whole reflection after the two wording fixes in CAP-DOCS-contract-evidence 3.3 and 4.1; reconcile.md resolved
+findings:
+- issue: 3.3 Selection does not state that --area matches case-insensitively, as the code and CAP-DOCS-document-lookup do
+  evidence: docs/capabilities/documents/CAP-DOCS-contract-evidence.md:95
+  failure_condition: A reimplementation from the text makes --area case-sensitive
+  suggested_action: State case-insensitive substring of the frontmatter area
+  resolution: resolved
+  severity: P3
+- issue: 4.1 omits the header line and the indented fix line of the plugin's collection error text
+  evidence: docs/capabilities/documents/CAP-DOCS-contract-evidence.md:125
+  failure_condition: A consumer parsing the documented layout misreads the header line as an argument line
+  suggested_action: Document the header line and the fix line
+  resolution: resolved
+  severity: P3
+checks:
+  rules: PASS devkit rules check (working tree) and git diff --check
+diff_scope:
+  base: a3a372836955c5bdb885b5ec6a6adbb6d6bd9514
+  head: 92e140fcb85e9c24ca56e5bd432efebd503ad09e
