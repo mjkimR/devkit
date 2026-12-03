@@ -42,22 +42,26 @@ def test_identity_and_fields() -> None:
     )
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#identity")
 def test_a_reconcile_file_is_identified_by_reconcile_id() -> None:
     document = parse_document("specs/m/b/reconcile.md", "---\nreconcile_id: REC-b\n---\n")
     assert document is not None and document.id == "REC-b" and document.kind is Kind.RECONCILE
 
 
 @pytest.mark.parametrize("text", ["no frontmatter\n", "---\ntitle: x\n---\n", "---\nid: not-an-id\n---\n"])
+@pytest.mark.contract("CAP-DOCS-document-model#identity")
 def test_files_without_a_well_formed_id_are_not_documents(text: str) -> None:
     assert parse_document("docs/x.md", text) is None
 
 
 @pytest.mark.parametrize("text", ["---\nid: [CAP-x]\n---\n", "---\nid: CAP-x\nstatus: 3\n---\n", "---\nid: CAP-x\n"])
+@pytest.mark.contract("CAP-DOCS-document-model#frontmatter-grammar")
 def test_malformed_frontmatter_raises(text: str) -> None:
     with pytest.raises(FrontmatterError):
         parse_document("docs/x.md", text)
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#positions", "CAP-DOCS-document-model#provenance")
 def test_frontmatter_references_keep_their_positions() -> None:
     text = _doc("", "id: CAP-CORE-x\nusecases:\n  - UC-a\n  - 'UC-b'\nspec: SPEC-s\nproposal: PROP-p\n")
     document = parse_document("docs/x.md", text)
@@ -71,6 +75,7 @@ def test_frontmatter_references_keep_their_positions() -> None:
     assert [(r.target, r.field) for r in document.provenance] == [("PROP-p", "proposal")]
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#relation-fields")
 def test_malformed_reference_fields_are_issues() -> None:
     document = parse_document(
         "docs/x.md", _doc("", "id: CAP-CORE-x\nusecases: UC-a\nspec: [SPEC-s]\ncapabilities: [1]\n")
@@ -83,11 +88,13 @@ def test_malformed_reference_fields_are_issues() -> None:
     ]
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#prose-references")
 def test_body_references() -> None:
     body = "# [CAP-CORE-x] Title\n\nSee `UC-a` and [ADR-b], not `UC-a b` or `x UC-c`.\n"
     assert _refs(_doc(body)) == [("UC-a", "body", 7, False), ("ADR-b", "body", 7, True)]
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#positions")
 def test_body_reference_positions() -> None:
     text = _doc("intro\n  uses `UC-a` here\n")
     document = parse_document("docs/x.md", text)
@@ -111,6 +118,7 @@ def test_body_reference_positions() -> None:
         "~~gone\n`UC-a`~~\n",
     ],
 )
+@pytest.mark.contract("CAP-DOCS-document-model#prose-exclusions")
 def test_non_prose_is_not_referenced(body: str) -> None:
     assert _refs(_doc(body)) == []
 
@@ -124,10 +132,12 @@ def test_non_prose_is_not_referenced(body: str) -> None:
         "Type <!-- to open a comment.\n```\ncode\n```\nSee `UC-a` here.\n",
     ],
 )
+@pytest.mark.contract("CAP-DOCS-document-model#prose-exclusions")
 def test_a_literal_comment_opener_hides_nothing_after_it(body: str) -> None:
     assert [ref[0] for ref in _refs(_doc(body))] == ["UC-a"]
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#self-heading")
 def test_a_heading_does_not_reference_its_own_document() -> None:
     assert _refs(_doc("# `CAP-CORE-x` and `UC-a`\n## `CAP-CORE-x`\n")) == [
         ("UC-a", "body", 5, False),
@@ -170,6 +180,7 @@ def test_indented_prose_is_referenced(body: str) -> None:
 
 
 @pytest.mark.parametrize("body", ["    `UC-a`\n", "text\n\n    `UC-a`\n", "text\n\n    code\n\n    `UC-a`\n"])
+@pytest.mark.contract("CAP-DOCS-document-model#prose-exclusions")
 def test_indented_code_is_not(body: str) -> None:
     assert _refs(_doc(body)) == []
 
@@ -185,6 +196,7 @@ def test_body_references_of_a_file_without_an_id() -> None:
     assert text[refs[1].start : refs[1].end] == "ADR-b"
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#self-heading")
 def test_body_references_skip_the_source_id_only_in_headings() -> None:
     text = "# `UC-a` and `UC-b`\n\n`UC-a` again\n"
     refs = body_references(text, path="docs/a.md", source_id="UC-a")

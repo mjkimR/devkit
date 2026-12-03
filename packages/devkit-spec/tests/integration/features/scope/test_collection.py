@@ -369,6 +369,7 @@ def test_bounded_git_kills_slow_process_group(tmp_path: Path, monkeypatch: pytes
     assert time.monotonic() - started < 2
 
 
+@pytest.mark.contract("CAP-COLL-work-scope-registry#unknown-is-not-no-overlap")
 def test_leading_and_trailing_whitespace_in_git_paths_is_preserved(repo: Path) -> None:
     paths = [" leading.py", "src/trailing .py", "src/name\nwith-newline.py"]
     for path in paths:

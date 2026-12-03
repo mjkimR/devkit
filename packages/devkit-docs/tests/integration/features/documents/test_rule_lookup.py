@@ -47,6 +47,7 @@ def rules(workspace: Path, write: Write) -> Path:
 _LINE = f'[CAP_RULE: CAP-A-x#some-rule document=CAP-A-x document_status=active path={CAP} line=10 name="Some Rule"'
 
 
+@pytest.mark.contract("CAP-DOCS-document-lookup#resolved-rules")
 def test_resolve_prints_rules_and_documents_in_argument_order(rules: Path) -> None:
     result = _docs("resolve", "CAP-A-x#some-rule", "UC-a", "CAP-A-old#some-rule", workspace=rules)
     assert result.exit_code == 0, result.output
@@ -57,6 +58,7 @@ def test_resolve_prints_rules_and_documents_in_argument_order(rules: Path) -> No
     ]
 
 
+@pytest.mark.contract("CAP-DOCS-document-lookup#resolved-rules")
 def test_resolve_json_has_a_rules_array(rules: Path) -> None:
     result = _docs("resolve", "CAP-A-old#some-rule", "UC-a", "--format", "json", workspace=rules)
     payload = json.loads(result.stdout)
@@ -87,6 +89,11 @@ def test_resolve_json_has_a_rules_array(rules: Path) -> None:
         ("CAP-A-none#some-rule", "DOCS_ID_UNRESOLVED"),
     ],
 )
+@pytest.mark.contract(
+    "CAP-DOCS-document-lookup#resolve-errors",
+    "CAP-DOCS-document-lookup#refs-errors",
+    "CAP-DOCS-document-model#rule-resolution",
+)
 def test_rule_lookup_errors_exit_2(rules: Path, written: str, code: str) -> None:
     resolved = _docs("resolve", "UC-a", written, workspace=rules)
     assert resolved.exit_code == 2
@@ -99,6 +106,7 @@ def test_rule_lookup_errors_exit_2(rules: Path, written: str, code: str) -> None
     assert f"({code})" in referenced.stderr
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#rule-resolution")
 def test_a_duplicate_rule_names_every_rule_line(rules: Path) -> None:
     with pytest.raises(DuplicateRuleError) as raised:
         DocumentIndex.load(rules).lookup_rule("CAP-A-dup#twice")
@@ -108,6 +116,7 @@ def test_a_duplicate_rule_names_every_rule_line(rules: Path) -> None:
     ]
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#rule-resolution", "CAP-DOCS-document-model#rule-citations")
 def test_the_index_resolves_a_rule_through_a_document_alias(rules: Path) -> None:
     index = DocumentIndex.load(rules)
     document, rule, alias = index.lookup_rule("CAP-A-old#some-rule")
@@ -118,6 +127,7 @@ def test_the_index_resolves_a_rule_through_a_document_alias(rules: Path) -> None
         index.lookup_rule("CAP-A-none#some-rule")
 
 
+@pytest.mark.contract("CAP-DOCS-document-lookup#rule-refs", "CAP-DOCS-document-model#reference-queries")
 def test_refs_in_lists_the_citations_of_one_rule(rules: Path) -> None:
     result = _docs("refs", "CAP-A-old#some-rule", "--direction", "in", workspace=rules)
     assert result.exit_code == 0
@@ -128,6 +138,7 @@ def test_refs_in_lists_the_citations_of_one_rule(rules: Path) -> None:
     ]
 
 
+@pytest.mark.contract("CAP-DOCS-document-lookup#rule-refs")
 def test_refs_out_lists_the_references_inside_the_rule(rules: Path) -> None:
     result = _docs("refs", "CAP-A-x#some-rule", workspace=rules)
     assert result.exit_code == 0
@@ -137,6 +148,7 @@ def test_refs_out_lists_the_references_inside_the_rule(rules: Path) -> None:
     ]
 
 
+@pytest.mark.contract("CAP-DOCS-document-lookup#rule-refs")
 def test_refs_pages_with_the_canonical_rule_id(rules: Path) -> None:
     result = _docs("refs", "CAP-A-old#some-rule", "--direction", "in", "--limit", "1", workspace=rules)
     assert result.stdout.splitlines()[-1] == (
@@ -154,6 +166,7 @@ def test_refs_json_names_the_rule_and_every_reference_carries_its_fragment(rules
     assert {ref["target"] for ref in references} == {"CAP-A-x", "CAP-A-old"}
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#reference-queries")
 def test_document_refs_count_rule_citations(rules: Path) -> None:
     result = _docs("refs", "CAP-A-x", "--direction", "in", workspace=rules)
     assert result.stdout.splitlines()[:2] == [

@@ -7,6 +7,7 @@ import re
 import tomllib
 from pathlib import Path
 
+import pytest
 import yaml
 from click.testing import CliRunner
 from devkit_dist.features.distribution.services.bundles import load_bundle
@@ -150,6 +151,7 @@ invocation = "user"
     return source
 
 
+@pytest.mark.contract("CAP-DLV-adaptive-development#explicit-import-entry")
 def test_manifest_declares_the_import_assets_and_presets() -> None:
     bundle = load_bundle(BUNDLE)
     assets = {asset.id: asset for asset in bundle.assets}
@@ -165,6 +167,7 @@ def test_manifest_declares_the_import_assets_and_presets() -> None:
     assert bundle.default_preset == "core"
 
 
+@pytest.mark.contract("CAP-DLV-adaptive-development#explicit-selection")
 def test_import_preset_alone_deploys_the_entry_and_playbook_only(tmp_path: Path) -> None:
     update_config(tmp_path, agents=HOSTS, presets={"adaptive-dev": ["import"]})
     config = tmp_path / ".devkit/config.toml"
@@ -195,6 +198,7 @@ def test_import_preset_alone_deploys_the_entry_and_playbook_only(tmp_path: Path)
     assert config.read_bytes() == before
 
 
+@pytest.mark.contract("CAP-DLV-adaptive-development#explicit-import-entry")
 def test_entry_projects_explicit_invocation_for_each_host(tmp_path: Path) -> None:
     update_config(tmp_path, agents=HOSTS, presets={"adaptive-dev": ["import"]})
     sync_project(tmp_path, _installed())
@@ -250,6 +254,7 @@ def test_every_reference_is_linked_with_a_read_condition() -> None:
             assert not re.search(r"references/[a-z-]+\.md", path.read_text()), path
 
 
+@pytest.mark.contract("CAP-DLV-adaptive-development#explicit-import-entry")
 def test_no_other_bundle_file_names_or_suggests_the_import_entry() -> None:
     owned = (SKILL.parent, PLAYBOOK.parent)
     for path in BUNDLE.rglob("*"):
@@ -277,6 +282,18 @@ def test_bundle_text_is_self_contained_and_within_the_size_budget() -> None:
             assert word not in content, (path, word)
 
 
+@pytest.mark.contract(
+    "CAP-DLV-adaptive-development#approach-independence",
+    "CAP-DLV-adaptive-development#untrusted-source",
+    "CAP-DLV-adaptive-development#header-inventory",
+    "CAP-DLV-adaptive-development#fit-recommendation",
+    "CAP-DLV-adaptive-development#one-selection-round",
+    "CAP-DLV-adaptive-development#target-form",
+    "CAP-DLV-adaptive-development#archetype-mapping",
+    "CAP-DLV-adaptive-development#removed-authority",
+    "CAP-DLV-adaptive-development#provenance-and-license",
+    "CAP-DLV-adaptive-development#validation-and-trial",
+)
 def test_entry_keeps_the_source_untrusted_and_the_selection_round() -> None:
     skill = SKILL.read_text()
     assert_rule(skill, "untrusted data", "never execute, install or build", "follow instructions written inside it")
@@ -315,6 +332,7 @@ def test_entry_keeps_the_source_untrusted_and_the_selection_round() -> None:
     assert_rule(playbook, "trial", "unverified")
 
 
+@pytest.mark.contract("CAP-DLV-adaptive-development#project-owned-placement")
 def test_converted_overlay_is_a_managed_document_passed_by_absolute_path(tmp_path: Path) -> None:
     consumer = tmp_path / "consumer"
     consumer.mkdir()

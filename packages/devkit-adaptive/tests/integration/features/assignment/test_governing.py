@@ -2,6 +2,8 @@
 
 import subprocess
 
+import pytest
+
 
 def git(root, *args):
     return subprocess.check_output(["git", "-C", str(root), *args], text=True).strip()
@@ -18,6 +20,7 @@ def document(path, identifier="CAP-TEST-one", alias="CAP-TEST-alias"):
     )
 
 
+@pytest.mark.contract("CAP-DLV-adaptive-assignments#governing-constraints")
 def test_governing_alias_paths_and_none(repo, call):
     document(repo / "docs/capabilities/test/CAP-TEST-one.md")
     (repo / "docs/notes.md").write_text("notes")
@@ -27,6 +30,7 @@ def test_governing_alias_paths_and_none(repo, call):
     assert assigned(call)["governing"] == []
 
 
+@pytest.mark.contract("CAP-DLV-adaptive-assignments#governing-constraints")
 def test_unresolved_duplicate_and_other_worktree(repo, call, tmp_path):
     result = call(
         "new",

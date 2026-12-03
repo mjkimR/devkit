@@ -8,9 +8,16 @@ import subprocess
 import tomllib
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[6]
 
 
+@pytest.mark.contract(
+    "CAP-DLV-adaptive-assignments#independent-installation",
+    "CAP-DLV-adaptive-development#independent-installation",
+    "CAP-DLV-adaptive-development#context-preservation",
+)
 def test_installed_adaptive_dev_without_spec(tmp_path: Path) -> None:
     env = {
         key: value for key, value in os.environ.items() if not key.startswith(("DEVKIT_", "PYTHONPATH", "VIRTUAL_ENV"))

@@ -163,6 +163,7 @@ def test_no_specs_directory(tmp_path: Path) -> None:
     assert check(RULE, tmp_path) == []
 
 
+@pytest.mark.contract("CAP-GOV-spec-rules#targeting")
 def test_pair_is_checked_when_either_file_is_targeted(tmp_path: Path) -> None:
     write_files(tmp_path, {SPEC: SPEC_TWO, TASKS: "- [ ] First [AC-01]\n", "docs/unrelated.md": "# unrelated\n"})
     expected = [(TASKS, 1, "acceptance criteria without a task: AC-02")]
@@ -171,6 +172,7 @@ def test_pair_is_checked_when_either_file_is_targeted(tmp_path: Path) -> None:
     assert check(RULE, tmp_path, targets=["docs/unrelated.md"]) == []
 
 
+@pytest.mark.contract("CAP-GOV-spec-rules#history")
 def test_completed_pairs_are_checked_only_when_explicitly_targeted(tmp_path: Path) -> None:
     assert check(RULE, tmp_path, {SPEC: "---\nstatus: completed\n---\n" + SPEC_ONE, TASKS: ""}) == []
     assert _found(check(RULE, tmp_path, targets=[TASKS])) == [(TASKS, 1, MISSING_01)]

@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import replace
 from pathlib import Path
 
+import pytest
 from devkit_dist.features.project.services.config_template import check_tables, render_tool_template, uncomment
 from spec_support.types import Write
 
@@ -19,6 +20,7 @@ def test_the_template_renders() -> None:
     ]
 
 
+@pytest.mark.contract("CAP-DLV-project-policy#template-at-the-defaults")
 def test_uncommented_defaults_are_the_defaults(workspace: Path, write: Write) -> None:
     """The keys with a default, uncommented, configure what an empty ``[tool.spec]`` does."""
     tables = [

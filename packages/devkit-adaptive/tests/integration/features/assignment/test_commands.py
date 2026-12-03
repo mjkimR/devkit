@@ -21,6 +21,10 @@ def returned(call, identifier="a1", *args):
     return call("return", identifier, "--status", "completed", *args)
 
 
+@pytest.mark.contract(
+    "CAP-DLV-adaptive-assignments#shared-ledger",
+    "CAP-DLV-adaptive-assignments#repository-preservation",
+)
 def test_shared_ledger_and_unchanged_status(repo, call, tmp_path):
     linked = tmp_path / "linked"
     git(repo, "worktree", "add", "-qb", "dev", str(linked))
@@ -34,6 +38,7 @@ def test_shared_ledger_and_unchanged_status(repo, call, tmp_path):
     assert "[GRANT: commit=no]" in call("show", "a1", text=True)
 
 
+@pytest.mark.contract("CAP-DLV-adaptive-assignments#overlap", "CAP-DLV-adaptive-assignments#literal-scope")
 def test_overlap_and_sequenced_exemption(repo, call):
     assigned(call, "--write", "src/a")
     before = Ledger(repo).path.read_bytes()
@@ -62,6 +67,7 @@ def test_clean_return_and_checks(repo, call, commit):
 
 
 @pytest.mark.parametrize("kind", ["committed-rename", "dirty-rename", "untracked"])
+@pytest.mark.contract("CAP-DLV-adaptive-assignments#returned-work", "CAP-DLV-adaptive-assignments#changed-paths")
 def test_scope_violations(repo, call, kind):
     assigned(call, "--write", "src", "--commit")
     if kind == "untracked":
@@ -78,6 +84,7 @@ def test_scope_violations(repo, call, kind):
     assert call("show", "a1")["assignment"]["status"] == "rejected"
 
 
+@pytest.mark.contract("CAP-DLV-adaptive-assignments#returned-work")
 def test_diverged_final_and_head_moved(repo, call):
     assigned(call, "--write", ".", "--commit")
     base = git(repo, "rev-parse", "HEAD")
@@ -94,6 +101,7 @@ def test_diverged_final_and_head_moved(repo, call):
 @pytest.mark.parametrize(
     "outcome,code", [(None, "ADAPTIVE_CHECK_OUTCOME_MISSING"), ("skipped", "ADAPTIVE_CHECK_NOT_PASSED")]
 )
+@pytest.mark.contract("CAP-DLV-adaptive-assignments#returned-work")
 def test_missing_and_nonpassing_checks(repo, call, outcome, code):
     assigned(call, "--check", "tests", "--check", "lint")
     returned(call, "a1", "--check", "tests=pass", *(["--check", f"lint={outcome}"] if outcome else []))
@@ -114,6 +122,7 @@ def test_commit_grant_and_strict_uncommitted(repo, call):
     assert result["notices"][0]["code"] == "ADAPTIVE_UNCOMMITTED_CHANGES"
 
 
+@pytest.mark.contract("CAP-DLV-adaptive-assignments#narrowed-children", "CAP-DLV-adaptive-assignments#closing")
 def test_deep_nesting_preserves_authority_and_bottom_up_completion(repo, call):
     assigned(call, "--write", "src", "--commit")
     assigned(call, "--parent", "a1", "--write", "src/a", "--commit")
@@ -150,6 +159,7 @@ def test_deep_nesting_preserves_authority_and_bottom_up_completion(repo, call):
     assert call("list")["assignments"] == []
 
 
+@pytest.mark.contract("CAP-DLV-adaptive-assignments#overlap")
 def test_deep_nesting_exempts_ancestors_but_not_siblings_or_unrelated_assignments(repo, call):
     assigned(call, "--write", "src")
     assigned(call, "--parent", "a1", "--write", "src/a")
@@ -172,6 +182,7 @@ def test_deep_nesting_exempts_ancestors_but_not_siblings_or_unrelated_assignment
         assert Ledger(repo).path.read_bytes() == before
 
 
+@pytest.mark.contract("CAP-DLV-adaptive-assignments#closing")
 def test_retry_return_close_and_history(repo, call):
     assigned(call, "--check", "tests")
     returned(call)
@@ -187,6 +198,7 @@ def test_retry_return_close_and_history(repo, call):
     assert call("verify", "a1", expected=2)["error"]["code"] == "ADAPTIVE_ASSIGNMENT_CLOSED"
 
 
+@pytest.mark.contract("CAP-DLV-adaptive-assignments#resume-observations")
 def test_list_observations_missing_moved_and_untouched(repo, call, tmp_path):
     assigned(call)
     observed = call("list")["assignments"][0]["observed"]
@@ -202,6 +214,7 @@ def test_list_observations_missing_moved_and_untouched(repo, call, tmp_path):
     assert missing["head"] is None
 
 
+@pytest.mark.contract("CAP-DLV-adaptive-assignments#changed-paths")
 def test_preexisting_dirty_and_nested_repository(repo, call):
     (repo / "old").write_text("preexisting")
     assigned(call, "--write", "vendor")
@@ -214,6 +227,7 @@ def test_preexisting_dirty_and_nested_repository(repo, call):
     assert result["notices"][0]["code"] == "ADAPTIVE_PREEXISTING_DIRTY"
 
 
+@pytest.mark.contract("CAP-DLV-adaptive-assignments#fragment-recovery", "CAP-DLV-adaptive-assignments#shared-ledger")
 def test_fragment_repair_invalid_line_and_concurrency(repo, call):
     assigned(call)
     ledger = Ledger(repo)
@@ -268,6 +282,7 @@ def test_nonrepository_refused(repo, call, tmp_path, args):
     assert call(*args, root=tmp_path, expected=2)["error"]["code"] == "ADAPTIVE_REPOSITORY_UNSUPPORTED"
 
 
+@pytest.mark.contract("CAP-DLV-adaptive-assignments#shared-ledger")
 def test_unborn_and_bare_worktree(repo, call, tmp_path):
     unborn = tmp_path / "unborn"
     unborn.mkdir()
@@ -306,6 +321,7 @@ def test_ledger_unwritable_reports_unrecorded(repo, call):
     assert result["error"]["code"] == "ADAPTIVE_LEDGER_UNWRITABLE"
 
 
+@pytest.mark.contract("CAP-DLV-adaptive-assignments#narrowed-children")
 def test_readonly_parent_does_not_grant_commit(repo, call):
     assigned(call, "--write", "src")
     result = call("new", "--owner", "o", "--goal", "g", "--parent", "a1", "--commit", expected=2)
@@ -343,6 +359,7 @@ def test_explicit_empty_final_does_not_append(repo, call):
     assert Ledger(repo).path.read_bytes() == before
 
 
+@pytest.mark.contract("CAP-DLV-adaptive-assignments#resume-observations")
 def test_list_reports_unreadable_worktree_and_exits_zero(repo, call, tmp_path):
     linked = tmp_path / "linked"
     git(repo, "worktree", "add", "-qb", "dev", str(linked))

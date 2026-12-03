@@ -79,6 +79,7 @@ def test_shape_and_frontmatter_findings(tmp_path: Path, path: str, text: str, ex
     assert (file, line) == (path, expected[0]) and message.startswith(expected[1])
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#steering-documents")
 def test_a_missing_title_and_summary_on_a_file_without_frontmatter(tmp_path: Path) -> None:
     assert _found(check(RULE, tmp_path, {"docs/steering/a.md": "# A\n"})) == [
         ("docs/steering/a.md", 1, "steering document has no title"),
@@ -86,6 +87,7 @@ def test_a_missing_title_and_summary_on_a_file_without_frontmatter(tmp_path: Pat
     ]
 
 
+@pytest.mark.contract("CAP-GOV-spec-rules#tuning")
 def test_body_size_limit_and_setting(tmp_path: Path) -> None:
     exact = {"docs/steering/a.md": _doc(body="x" * 24576)}
     assert check(RULE, tmp_path / "exact", exact) == []
@@ -102,6 +104,7 @@ def _eleven() -> dict[str, str]:
     return files
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#steering-documents")
 def test_file_count_limit_reports_each_file_beyond_it(tmp_path: Path) -> None:
     assert _found(check(RULE, tmp_path, _eleven())) == [("docs/steering/topic-10.md", 1, COUNT)]
     assert check(RULE, tmp_path, settings={"max_files": 11}) == []
@@ -200,6 +203,7 @@ def test_namespace_findings_name_the_namespace_directory(
     assert (file, line) == (path, expected[0]) and message.startswith(expected[1])
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#steering-documents")
 def test_namespace_glossary_files_follow_the_root_contract(tmp_path: Path) -> None:
     files = {
         ".devkit/config.toml": _namespaces("api"),

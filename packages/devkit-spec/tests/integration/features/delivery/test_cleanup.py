@@ -96,6 +96,7 @@ def test_a_project_without_the_spec_bundle_is_left_alone(tmp_path: Path) -> None
     assert after_finish(tmp_path, {"slug": "x", "path": str(tmp_path / "wt")}) is None
 
 
+@pytest.mark.contract("CAP-COLL-work-scope-registry#cleanup-after-finish")
 def test_finish_prunes_the_proposal_and_removes_only_the_finished_worktree_record(tmp_path: Path) -> None:
     repo = make_repo(tmp_path / "repo")
     (repo / ".devkit/managed/spec").mkdir(parents=True)
@@ -164,6 +165,7 @@ def test_a_malformed_config_is_reported_with_the_sweep_fix(tmp_path: Path) -> No
     )
 
 
+@pytest.mark.contract("CAP-COLL-work-scope-registry#cleanup-after-finish")
 def test_a_failed_prune_is_a_warning_and_the_sweep_still_runs(tmp_path: Path) -> None:
     repo = make_repo(tmp_path / "repo")
     (repo / ".devkit/managed/spec").mkdir(parents=True)
@@ -187,6 +189,7 @@ def test_a_failed_prune_is_a_warning_and_the_sweep_still_runs(tmp_path: Path) ->
     assert locked.is_dir(), "nothing was removed"
 
 
+@pytest.mark.contract("CAP-COLL-work-scope-registry#cleanup-after-finish")
 def test_scoped_cleanup_plans_validates_and_runs_exact_targets(tmp_path: Path) -> None:
     assert integration_local_only is True and after_finish.integration_local_only is True
     repo = make_repo(tmp_path / "repo")

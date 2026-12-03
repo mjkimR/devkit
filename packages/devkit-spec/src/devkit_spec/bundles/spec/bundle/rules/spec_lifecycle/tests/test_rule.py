@@ -52,6 +52,7 @@ def test_statuses_are_compared_case_insensitively(tmp_path: Path) -> None:
     assert check(RULE, tmp_path) == []
 
 
+@pytest.mark.contract("CAP-GOV-spec-rules#fixes")
 def test_fix_sets_stale_status_in_place(tmp_path: Path) -> None:
     _bundle(tmp_path, "no-rec", "completed", tasks="- [x] A\n")
     spec = _bundle(tmp_path, "stale", "planned", "resolved", "- [x] A\n")
@@ -119,11 +120,13 @@ def test_stale_spec_without_status_line_is_not_fixable(tmp_path: Path) -> None:
     assert "status ''" in violations[0].message
 
 
+@pytest.mark.contract("CAP-GOV-spec-rules#history")
 def test_completed_bundles_are_checked(tmp_path: Path) -> None:
     spec = _bundle(tmp_path, "done", "completed", "pending")
     assert [file for file, _, _ in _found(check(RULE, tmp_path))] == [spec]
 
 
+@pytest.mark.contract("CAP-GOV-spec-rules#targeting")
 def test_targets_select_bundles(tmp_path: Path) -> None:
     pending = _bundle(tmp_path, "pending", "completed", "pending")
     stale = _bundle(tmp_path, "stale", "planned", "resolved", "- [x] A\n")

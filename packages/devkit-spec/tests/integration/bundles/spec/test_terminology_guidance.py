@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import re
 
+import pytest
 from distsupport.guidance import assert_rule
 from spec_support.bundle_text import raw, text
 
@@ -38,6 +39,7 @@ def test_the_seeded_glossary_has_five_columns_and_no_rename_mandate() -> None:
     assert "Authoring Guidelines" not in glossary and "Code symbols (classes, DB tables, API fields)" not in glossary
 
 
+@pytest.mark.contract("CAP-DLV-delivery-workflows#living-spec-before-dev-integration")
 def test_spec_sync_asks_the_glossary_question_in_step_one() -> None:
     step_one = raw("skills/spec-sync/SKILL.md").split("1. **Impact**", 1)[1].split("2. **Record**", 1)[0]
     assert_rule(step_one, "introduce or rename a domain term", "`docs/steering/glossary.md`")

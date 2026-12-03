@@ -25,6 +25,7 @@ def doc(name: str, edges: str = "", status: str = "draft") -> str:
         ("depends_on: null\n", True),
     ],
 )
+@pytest.mark.contract("CAP-DOCS-document-model#relation-fields")
 def test_anchor_field_shapes(edges: str, issues: bool) -> None:
     parsed = parse_document("docs/proposals/PROP-x/proposal.md", doc("PROP-x", edges))
     assert parsed is not None
@@ -71,6 +72,7 @@ def test_missing_ambiguous_self_and_namespaced_edges(tmp_path: Path) -> None:
     assert any("PROP-b resolves to 2" in m for m in messages)
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#relation-fields")
 def test_spec_milestone_is_not_membership(workspace: Path, write) -> None:
     write("docs/roadmap/MS-theme.md", doc("MS-theme"))
     write("specs/2026-10/x/spec.md", doc("SPEC-x", "milestone: MS-theme\n"))

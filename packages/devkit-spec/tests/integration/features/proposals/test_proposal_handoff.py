@@ -60,6 +60,11 @@ def _codes(result: HandoffResult) -> list[str]:
     return [notice.code for notice in result.notices]
 
 
+@pytest.mark.contract(
+    "CAP-DLV-proposal-handoff#spec-bundle",
+    "CAP-DLV-proposal-handoff#blueprint",
+    "CAP-DLV-proposal-planning#promoted-decisions-are-accepted",
+)
 def test_lifecycle(workspace: Path) -> None:
     proposal = _new(
         workspace,
@@ -133,6 +138,10 @@ def test_without_target_docs(workspace: Path) -> None:
     assert not (workspace / "docs/proposals/PROP-lean-idea").exists()
 
 
+@pytest.mark.contract(
+    "CAP-DLV-proposal-planning#approval-is-explicit-and-recorded",
+    "CAP-DLV-proposal-handoff#planning-policy",
+)
 @pytest.mark.parametrize("status", ["draft", "reviewing", "rejected"])
 def test_only_an_accepted_proposal_is_handed_off(workspace: Path, status: str) -> None:
     proposal = _new(workspace, "pending")
@@ -146,6 +155,7 @@ def test_only_an_accepted_proposal_is_handed_off(workspace: Path, status: str) -
     assert proposal.is_file() and not (workspace / "specs").exists()
 
 
+@pytest.mark.contract("CAP-DLV-proposal-planning#approval-is-explicit-and-recorded")
 def test_a_proposal_marked_for_decomposition_is_never_handed_off(workspace: Path) -> None:
     proposal = _new(workspace, "large")
     accept(proposal, "\nneeds_decompose: true")
@@ -160,6 +170,7 @@ def test_unknown_proposal(workspace: Path) -> None:
         handoff_proposal(workspace, "nothing", today=TODAY)
 
 
+@pytest.mark.contract("CAP-DLV-proposal-handoff#rewriting", "CAP-DLV-proposal-planning#rewriting-never-fails-a-handoff")
 def test_rewrites_links_into_the_bundle(workspace: Path, write: Write) -> None:
     proposal = _new(workspace, "linked", title="Linked Proposal", with_target_docs=True)
     bundle = proposal.parent
@@ -238,6 +249,7 @@ def test_rewrites_links_into_the_bundle(workspace: Path, write: Write) -> None:
     assert not bundle.exists()
 
 
+@pytest.mark.contract("CAP-DLV-proposal-handoff#spec-bundle")
 def test_carries_the_proposal_body(workspace: Path, write: Write) -> None:
     write("docs/capabilities/lifecycle/CAP-X.md", "# cap\n")
     write(
@@ -341,6 +353,7 @@ Nested detail.
     assert result.unresolved == []
 
 
+@pytest.mark.contract("CAP-DLV-proposal-handoff#rewriting", "CAP-DLV-proposal-planning#rewriting-never-fails-a-handoff")
 def test_rewrites_id_references_and_provenance(workspace: Path, write: Write) -> None:
     proposal = _new(workspace, "ref-test", title="Test", with_target_docs=True)
     CreateProposalDecisionUseCase().execute(workspace, "ref-test", "Choose parser")
@@ -373,6 +386,7 @@ def test_rewrites_id_references_and_provenance(workspace: Path, write: Write) ->
     assert "SPEC_PROPOSAL_REFS_REWRITTEN" in _codes(result)
 
 
+@pytest.mark.contract("CAP-DLV-proposal-planning#removal-last")
 def test_carries_the_files_nothing_else_carries(workspace: Path, write: Write) -> None:
     proposal = _new(workspace, "relative")
     write("docs/proposals/PROP-relative/decisions/unpromoted.md", "---\nid: PADR-unpromoted\n---\n")
@@ -420,6 +434,7 @@ def test_refuses_a_carried_file_that_clashes_with_materials(workspace: Path, wri
     assert proposal.is_file() and not (workspace / "specs").exists()
 
 
+@pytest.mark.contract("CAP-DLV-proposal-planning#promoted-decisions-are-accepted")
 def test_promotes_a_draft_status_with_a_comment(workspace: Path) -> None:
     proposal = _new(workspace, "commented")
     CreateProposalDecisionUseCase().execute(workspace, "commented", "Pick One")
@@ -445,6 +460,7 @@ def _with_legacy_block(padr: Path, block: str = LEGACY_BLOCK, before: str = "") 
     return text[heading : h1_end - 2]
 
 
+@pytest.mark.contract("CAP-DLV-proposal-handoff#padr-promotion")
 def test_promotion_deletes_the_legacy_scaffold_block(workspace: Path) -> None:
     # ADR-frontmatter-only-decision-status: a PADR scaffolded before the change reaches the ledger without its block.
     proposal = _new(workspace, "legacy")
@@ -582,6 +598,7 @@ def _superseding(workspace: Path, slug: str, title: str, supersedes: str, *, sum
     return proposal
 
 
+@pytest.mark.contract("CAP-DLV-proposal-handoff#padr-promotion")
 def test_a_padr_supersedes_reaches_the_adr_and_the_named_adr_gets_the_pointer(workspace: Path, write: Write) -> None:
     # SPEC-proposal-scaffold-and-handoff-pointers: the partly replaced ADR keeps its status and text and gains the one
     # line RULE-decision-supersession needs, below its heading, so the handoff commit passes the gate.
@@ -681,6 +698,7 @@ def test_two_superseders_of_one_adr_write_two_pointers_in_decision_order(workspa
     assert [(p.by, p.line) for p in result.pointers] == [("ADR-pick-a", 9), ("ADR-pick-b", 11)]
 
 
+@pytest.mark.contract("CAP-DLV-proposal-planning#roll-back-a-failed-write")
 def test_a_failed_write_restores_the_pointed_adr(workspace: Path, write: Write) -> None:
     write(OLD_ADR, OLD_TEXT)
     proposal = _superseding(workspace, "undo", "Pick A", "[ADR-old]")
@@ -809,6 +827,10 @@ def test_marks_skeletons(workspace: Path) -> None:
     assert result.next_command == f"uv run devkit workflow next --unit {SPEC}-marked"
 
 
+@pytest.mark.contract(
+    "CAP-DLV-proposal-handoff#workflow-binding",
+    "CAP-DLV-proposal-planning#the-follow-up-workflow-comes-from-task-kind-effort-hints-stay-on-the-proposal",
+)
 def test_binds_the_proposal_workflow(workspace: Path) -> None:
     write_workflow(workspace, "sdd-spec-feature")
     write_workflow(workspace, "sdd-spec-bugfix")
@@ -830,6 +852,7 @@ def test_binds_the_proposal_workflow(workspace: Path) -> None:
     assert result.workflow == "sdd-spec-bugfix" and "SPEC_PROPOSAL_UNBOUND" not in _codes(result)
 
 
+@pytest.mark.contract("CAP-DLV-proposal-handoff#workflow-binding")
 @pytest.mark.parametrize("definition", [None, WORKFLOW.format(id="sdd-spec-bugfix").replace("schema_version: 1", "")])
 def test_an_unbindable_proposal_workflow_writes_nothing(workspace: Path, definition: str | None) -> None:
     write_workflow(workspace, "sdd-spec-feature")
@@ -857,6 +880,7 @@ def test_the_proposal_units_own_binding_is_not_carried(workspace: Path) -> None:
     assert spec is not None and spec["workflow"] == "sdd-spec-feature" and "kind" not in spec
 
 
+@pytest.mark.contract("CAP-DLV-proposal-handoff#workflow-binding")
 def test_without_the_default_workflow_the_spec_stays_unbound(workspace: Path) -> None:
     accept(_new(workspace, "unbound"))
     result = handoff_proposal(workspace, "unbound", today=TODAY)
@@ -865,6 +889,7 @@ def test_without_the_default_workflow_the_spec_stays_unbound(workspace: Path) ->
     assert "SPEC_PROPOSAL_UNBOUND" in _codes(result)
 
 
+@pytest.mark.contract("CAP-DLV-proposal-planning#a-proposal-and-a-spec-never-share-a-slug")
 def test_refuses_a_slug_a_spec_already_uses(workspace: Path, write: Write) -> None:
     write("specs/2026-09/20260901-demo/spec.md", "---\nid: SPEC-demo\nstatus: completed\n---\n")
     proposal = write(
@@ -877,6 +902,7 @@ def test_refuses_a_slug_a_spec_already_uses(workspace: Path, write: Write) -> No
     assert [p.name for p in (workspace / "specs").iterdir()] == ["2026-09"]
 
 
+@pytest.mark.contract("CAP-DLV-proposal-planning#validate-everything-before-writing")
 def test_refuses_to_overwrite_and_writes_nothing(workspace: Path, write: Write) -> None:
     proposal = _new(workspace, "clash")
     CreateProposalDecisionUseCase().execute(workspace, "clash", "Taken")
@@ -939,6 +965,7 @@ def _fail_binding(error: Exception) -> Callable[..., None]:
     return write_binding
 
 
+@pytest.mark.contract("CAP-DLV-proposal-planning#roll-back-a-failed-write")
 @pytest.mark.parametrize(
     ("error", "raised_type"), [(FrontmatterError("bad"), FrontmatterError), (RuntimeError("bug"), ProposalHandoffError)]
 )
@@ -1052,6 +1079,9 @@ def test_a_bugfix_handoff_drops_the_proposal_directory_from_its_notes(workspace:
     assert "PROP-fixit/" not in spec
 
 
+@pytest.mark.contract(
+    "CAP-DLV-proposal-planning#the-follow-up-workflow-comes-from-task-kind-effort-hints-stay-on-the-proposal",
+)
 @pytest.mark.parametrize("value", ["refactor", "elsewhere/x.md", "[feature]"])
 def test_a_task_kind_outside_the_axis_writes_nothing(workspace: Path, value: str) -> None:
     write_workflow(workspace, "sdd-spec-feature")
@@ -1063,6 +1093,7 @@ def test_a_task_kind_outside_the_axis_writes_nothing(workspace: Path, value: str
     assert proposal.is_file() and not (workspace / "specs").exists()
 
 
+@pytest.mark.contract("CAP-DLV-proposal-planning#validate-everything-before-writing")
 @pytest.mark.parametrize("field", ["planning_effort", "dev_effort"])
 @pytest.mark.parametrize("value", ["extreme", "123", "[low]", "''"])
 def test_an_effort_hint_outside_the_axis_writes_nothing(workspace: Path, field: str, value: str) -> None:
@@ -1076,6 +1107,9 @@ def test_an_effort_hint_outside_the_axis_writes_nothing(workspace: Path, field: 
     assert proposal.is_file() and not (workspace / "specs").exists()
 
 
+@pytest.mark.contract(
+    "CAP-DLV-proposal-planning#the-follow-up-workflow-comes-from-task-kind-effort-hints-stay-on-the-proposal",
+)
 def test_handoff_returns_dev_effort_and_never_copies_effort_hints_to_spec(workspace: Path, write: Write) -> None:
     proposal = CreateProposalUseCase().execute(
         workspace, "with-effort", planning_effort="low", dev_effort="high", today=TODAY
@@ -1255,6 +1289,7 @@ def test_a_roll_back_leaves_no_directory_inside_the_materials(
     assert not (workspace / "docs/materials").exists() and not (workspace / "specs").exists()
 
 
+@pytest.mark.contract("CAP-DLV-proposal-planning#roll-back-a-failed-write")
 def test_a_roll_back_never_removes_what_it_could_not_move_back(
     workspace: Path, write: Write, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -1365,6 +1400,7 @@ def test_mixed_acceptance_and_non_goals_carry_as_contract(workspace: Path) -> No
     assert contract.index("- AC1") < contract.index("## 6. Carried Proposal Notes")
 
 
+@pytest.mark.contract("CAP-DLV-proposal-handoff#padr-promotion")
 def test_missing_statement_refuses_before_any_write(workspace: Path, write: Write) -> None:
     from devkit_spec.base.errors import ProposalInvalidError
 

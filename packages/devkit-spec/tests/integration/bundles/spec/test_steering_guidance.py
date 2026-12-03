@@ -34,12 +34,14 @@ def test_the_constitution_names_the_list_and_its_trigger(environment: str) -> No
 
 
 @pytest.mark.parametrize("role", ROLES)
+@pytest.mark.contract("CAP-HARN-agent-guidance#context-first")
 def test_every_role_contract_loads_the_spec_context(role: str) -> None:
     contract = text(f"subagents/{role}")
     assert "`uv run devkit get-context spec`" in contract
     assert ".devkit/managed/spec/AGENTS.md" not in contract
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#steering-documents")
 def test_the_seed_holds_the_steering_glossary_and_no_root_copy() -> None:
     seed = DOCS / "seed/docs"
     assert not (seed / "glossary.md").exists() and not (seed / "glossary.yaml").exists()
@@ -90,6 +92,7 @@ def test_the_glossary_guidance_names_the_steering_path(source: str) -> None:
     )
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#steering-documents")
 def test_living_spec_writing_defines_steering_documents() -> None:
     body = raw("instructions/living-spec-writing.md")
     section = flat(body[body.index("## Steering documents") : body.index("## Glossary")])

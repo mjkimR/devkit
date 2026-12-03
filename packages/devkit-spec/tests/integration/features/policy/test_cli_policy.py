@@ -16,6 +16,7 @@ def _policy(workspace: Path, *args: str) -> Result:
     return CliRunner().invoke(devkit_cli, ["spec", "policy", "-w", str(workspace), *args])
 
 
+@pytest.mark.contract("CAP-DLV-project-policy#defaults", "CAP-DLV-project-policy#feedback-defaults")
 def test_defaults(workspace: Path) -> None:
     result = _policy(workspace)
     assert result.exit_code == 0
@@ -65,6 +66,7 @@ def test_main_approval_boundaries_accept_ask_and_auto(workspace: Path, write: Wr
 
 
 @pytest.mark.parametrize("gate", ["plan-accept", "proposal-handoff", "dev-integration"])
+@pytest.mark.contract("CAP-DLV-project-policy#decision-boundaries-and-task-intent")
 def test_main_approval_boundaries_cannot_be_skipped(workspace: Path, write: Write, gate: str) -> None:
     write(".devkit/config.toml", f'[workflow.approvals]\n{gate} = "off"\n')
     result = _policy(workspace)
@@ -88,6 +90,7 @@ def test_a_key_for_no_gate_warns_and_is_not_listed(workspace: Path, write: Write
     "table",
     ['worktree = "yes"', "worktree = true", "worktree = false", 'depth_escalation = "never"', "other = 1", "spec = 1"],
 )
+@pytest.mark.contract("CAP-DLV-project-policy#strict-table")
 def test_malformed_tool_spec(workspace: Path, write: Write, table: str) -> None:
     body = f"[tool.spec]\n{table}\n" if not table.startswith("spec") else f"[tool]\n{table}\n"
     write(".devkit/config.toml", body)
@@ -98,11 +101,13 @@ def test_malformed_tool_spec(workspace: Path, write: Write, table: str) -> None:
     assert result.exit_code == 2 and "CONFIG_INVALID" in result.stderr
 
 
+@pytest.mark.contract("CAP-DLV-project-policy#defaults")
 def test_absent_table_is_the_default(workspace: Path) -> None:
     assert read_spec_config(workspace) == SpecConfig()
     assert SpecConfig().worktree == "auto" and SpecConfig().depth_escalation == "auto"
 
 
+@pytest.mark.contract("CAP-DLV-project-policy#strict-table")
 def test_a_boolean_pull_request_policy_stops_the_command(workspace: Path, write: Write) -> None:
     write(".devkit/config.toml", "[worktree]\npull_request = true\n")
     result = _policy(workspace)
@@ -116,6 +121,7 @@ def test_spec_config_error_is_a_config_error() -> None:
 
 
 @pytest.mark.parametrize("policy", ["ask", "auto", "off"])
+@pytest.mark.contract("CAP-DLV-project-policy#decision-boundaries-and-task-intent")
 def test_retired_intent_key_warns_without_active_gate(workspace: Path, write: Write, policy: str) -> None:
     write(".devkit/config.toml", f'[workflow.approvals]\nplan-intent = "{policy}"\ncustom = "off"\n')
     result = _policy(workspace)

@@ -31,6 +31,7 @@ def _row(text: str, first_cell: str) -> str:
 
 
 # AC-01
+@pytest.mark.contract("CAP-DLV-delivery-workflows#activity-effort-sets-the-review-never-the-floor")
 def test_the_loop_defines_round_fixing_next_round_end_and_count() -> None:
     loop = raw(LOOP)
     assert_rule(loop, "fresh reviewer instance", "never a continued one")
@@ -66,6 +67,7 @@ def test_minor_fix_self_verification_has_four_conditions_per_review_kind() -> No
 
 
 # AC-03
+@pytest.mark.contract("CAP-DLV-delivery-workflows#no-development-direction-gate")
 def test_bounded_recovery_is_host_owned_without_an_extra_user_gate() -> None:
     loop = _section(raw(LOOP), "## 4. Bounded recovery")
     assert_rule(loop, "cap round", "third after the initial review", "fails section 2")
@@ -79,6 +81,7 @@ def test_bounded_recovery_is_host_owned_without_an_extra_user_gate() -> None:
 
 
 # AC-04
+@pytest.mark.contract("CAP-DLV-delivery-workflows#activity-effort-sets-the-review-never-the-floor")
 def test_severity_is_p1_p2_or_p3_on_every_review_finding() -> None:
     table = raw(LOOP)
     assert "| Level | Code review | Reconcile | Planning |" in table

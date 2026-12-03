@@ -20,6 +20,7 @@ def _held(write, *, parent=None, commit=False):
         ("a:b", "a:b", True),
     ],
 )
+@pytest.mark.contract("CAP-DLV-adaptive-assignments#literal-scope")
 def test_overlapping_scope_is_refused_either_way(mine, theirs, overlap):
     if overlap:
         with pytest.raises(ScopeOverlap):
@@ -28,6 +29,7 @@ def test_overlapping_scope_is_refused_either_way(mine, theirs, overlap):
         authority(_held([theirs]), [mine], False, None, [])
 
 
+@pytest.mark.contract("CAP-DLV-adaptive-assignments#narrowed-children")
 def test_child_scope_must_fit_the_parent():
     authority(_held(["src"]), ["src/a"], False, "a1", [])
     with pytest.raises(AuthorityNotNarrowed):

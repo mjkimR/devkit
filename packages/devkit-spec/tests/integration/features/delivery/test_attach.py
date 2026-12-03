@@ -51,6 +51,7 @@ def test_a_plan_branch_carries_its_proposal_bound_to_sdd_proposal(tmp_path: Path
     assert "not a proposal bundle" in attach_check(root, "plan-login", SPEC, tip)[0]
 
 
+@pytest.mark.contract("CAP-DLV-proposal-planning#rejection-changes-the-status-only")
 def test_a_plan_branch_refuses_a_rejected_or_undecomposed_proposal(tmp_path: Path) -> None:
     root = _repo(tmp_path)
     rejected = _commit(root, "plan-login", {f"{PROPOSAL}/proposal.md": _anchor("sdd-proposal", "rejected")})
@@ -61,6 +62,7 @@ def test_a_plan_branch_refuses_a_rejected_or_undecomposed_proposal(tmp_path: Pat
     assert any("needs_decompose" in reason for reason in reasons)
 
 
+@pytest.mark.contract("CAP-DLV-proposal-planning#backlog-changes-only-a-draft-not-in-planning")
 def test_only_a_plan_attach_of_an_unaccepted_proposal_is_refused_for_size(tmp_path: Path) -> None:
     # SPEC-backlog-subagent-roles: an XL draft is decomposed before Planning; a dev- attach and the readiness of an
     # accepted proposal never see the size.

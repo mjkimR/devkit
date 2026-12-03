@@ -1,0 +1,16 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-03T09:14:07.831260Z'
+status: completed
+review: review-01.yaml
+summary: 'Finding 1 resolved by the implementer at bce6f5fc5: the terminal-statuses argument was removed and reciprocity kept; the decision_supersession tests pass 31/31, ruff passes, devkit sync --check exits 0, and the rule stays covered by three test_terminal_history.py tests. The reviewer had already widened CAP-DOCS-document-model to 18 pairs with no other non-verifying pair.'
+findings:
+- issue: Non-verifying contract marker CAP-DOCS-document-model#terminal-statuses on decision_supersession test_whole_successor_requires_reciprocal_supersedes
+  evidence: packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/decision_supersession/tests/test_rule.py:54; probe scratch/review-01/test_probe_terminal.py makes every terminal document historical and the test still passes
+  failure_condition: If terminal-status documents became historical for the rules or appeared in browse or search by default, the test still passes, so the marker counts the rule with no evidence behind it
+  suggested_action: Remove only the terminal-statuses argument and keep CAP-GOV-spec-rules#reciprocity; the rule stays covered by test_terminal_history.py
+  resolution: resolved
+  severity: P2
+checks: {}

@@ -2,9 +2,15 @@
 
 from pathlib import Path
 
+import pytest
+
 BUNDLE = Path(__file__).parents[4] / "src/devkit_spec/bundles/spec/bundle"
 
 
+@pytest.mark.contract(
+    "CAP-DLV-proposal-planning#formal-responsibility-impact",
+    "CAP-DOCS-documentation-ownership#maintenance",
+)
 def test_existing_sdd_boundaries_require_change_specific_formal_comparison() -> None:
     paths = [
         "skills/spec-plan/SKILL.md",
@@ -41,6 +47,10 @@ def test_entrypoint_guidance_consumes_eligibility_and_distinguishes_design_subje
     assert "canonical DESIGN" in (BUNDLE / "skills/spec-entrypoints/references/backfill.md").read_text()
 
 
+@pytest.mark.contract(
+    "CAP-DLV-sdd-baseline-adoption#retained-coverage",
+    "CAP-DLV-sdd-baseline-adoption#evidence-freshness",
+)
 def test_adoption_reuses_canonical_roles_and_requires_evidence() -> None:
     brown = (BUNDLE / "playbooks/brownfield-adoption/SKILL.md").read_text()
     assert "Canonical DESIGN/DOMAIN/OPS" in brown and "not legacy" in brown

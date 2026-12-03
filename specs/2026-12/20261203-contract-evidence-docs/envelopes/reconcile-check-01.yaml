@@ -1,0 +1,17 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-03T09:14:43.711983Z'
+status: completed
+summary: 'Self-verified at medium (reconcile-reviewer skipped): no Living Spec target. The diff adds only contract markers to existing tests and the sync hash; no behavior, command, output or agent-facing text changes in any package, and the markers are evidence data read by CAP-DOCS-contract-evidence at collection.'
+findings: []
+assumptions:
+- 'Skip exception of effort.md medium: every affected contract identified (the eight related capabilities, none needs text), agreement shown in reconcile.md, nothing cross-component because no package changes behavior or agent-facing text'
+checks:
+  rules: PASS devkit rules check specs/2026-12/20261203-contract-evidence-docs 0 errors
+  entrypoints: PASS devkit spec entrypoints derive pairs=0
+  diff_scope_review: PASS git diff 5885d790b..HEAD touches only owned test paths, .devkit/installation.json and the unit
+diff_scope:
+  base: 5885d790b4fdfee8e8c3f508314848555cc2c2e1
+  head: f464466f5bdece195f23137ef09c2de8084c0ea0

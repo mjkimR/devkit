@@ -9,6 +9,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
 from spec_support.proposals import accept, record_acceptance
 
 OLD = "docs/decisions/2026-09/20260901-old.md"
@@ -37,6 +38,7 @@ def _git(root: Path, *args: str) -> str:
     return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, check=True, env=env).stdout
 
 
+@pytest.mark.contract("CAP-DLV-proposal-handoff#padr-promotion")
 def test_the_handoff_result_passes_the_supersession_rule(tmp_path: Path) -> None:
     _git(tmp_path, "init", "-q", "-b", "dev-partial")
     assert _devkit(tmp_path, "sync").returncode == 0

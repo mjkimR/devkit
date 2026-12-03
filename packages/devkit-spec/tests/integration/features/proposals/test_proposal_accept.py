@@ -95,6 +95,7 @@ def _plan_accepts(root: Path, slug: str) -> list[dict[str, object]]:
     ]
 
 
+@pytest.mark.contract("CAP-DLV-proposal-planning#one-writer-of-an-acceptance")
 def test_a_direct_acceptance_writes_the_status_and_records_the_gate(tmp_path: Path) -> None:
     root = _repo(tmp_path)
     proposal = _draft(root)
@@ -119,6 +120,10 @@ def test_a_direct_acceptance_writes_the_status_and_records_the_gate(tmp_path: Pa
     assert ws.evaluate_unit(ws.resolve_unit(unit), lint=False).complete
 
 
+@pytest.mark.contract(
+    "CAP-DLV-proposal-planning#one-writer-of-an-acceptance",
+    "CAP-DLV-proposal-acceptance#planning-policy",
+)
 def test_every_failed_condition_is_listed_and_nothing_is_written(tmp_path: Path) -> None:
     root = _repo(tmp_path)
     proposal = _draft(root, intent=False)
@@ -344,6 +349,7 @@ def test_the_planning_form_on_its_branch(tmp_path: Path) -> None:
     assert [record["note"] for record in _plan_accepts(root, "small")] == ["after review"]
 
 
+@pytest.mark.contract("CAP-DLV-proposal-planning#one-writer-of-an-acceptance")
 @pytest.mark.parametrize("case", ["draft", "reviewing-direct", "rejected", "recorded", "single-file", "unbound"])
 def test_forms_the_command_does_not_accept(tmp_path: Path, case: str) -> None:
     root = _repo(tmp_path)

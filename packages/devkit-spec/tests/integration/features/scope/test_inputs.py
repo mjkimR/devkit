@@ -68,6 +68,7 @@ def test_from_proposal(repo: Path) -> None:
         from_proposal(repo, "nope")
 
 
+@pytest.mark.contract("CAP-COLL-work-scope-registry#declarations-are-not-merged")
 def test_from_spec(repo: Path) -> None:
     scope = from_spec(repo, SPEC)
     assert scope.id == "SPEC-s"

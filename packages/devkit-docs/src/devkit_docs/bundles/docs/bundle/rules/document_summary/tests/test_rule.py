@@ -34,6 +34,7 @@ def _doc(document_id: str, summary: str | None = None, status: str = "active", b
         "specs/2026-10/20261001-a/spec.md",
     ],
 )
+@pytest.mark.contract("CAP-DOCS-document-model#summary")
 def test_required_kinds(tmp_path: Path, path: str) -> None:
     ids = {"capabilities": "CAP-CORE-a", "usecases": "UC-a", "decisions": "ADR-a", "architecture": "ARCH-03-context"}
     document_id = next((v for k, v in ids.items() if f"/{k}/" in path), "PROP-a" if "proposals" in path else "SPEC-a")
@@ -60,6 +61,7 @@ def test_optional_kinds_and_skeletons(tmp_path: Path) -> None:
         ("Search with カタカナ", "summary must be English; it contains カタナ"),
     ],
 )
+@pytest.mark.contract("CAP-DOCS-document-model#summary")
 def test_malformed_summaries(tmp_path: Path, summary: str, message: str) -> None:
     files = {"docs/capabilities/core/CAP-CORE-a.md": _doc("CAP-CORE-a", summary)}
     assert _found(check(RULE, tmp_path, files)) == [("docs/capabilities/core/CAP-CORE-a.md", 4, message)]
@@ -91,6 +93,7 @@ def test_history_and_targets(tmp_path: Path) -> None:
     ]
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#summary")
 def test_milestone_summary_required_and_history_targeting(tmp_path: Path) -> None:
     from devkit_agt.features.rules.services.testing import check
 

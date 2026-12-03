@@ -5,6 +5,7 @@ import pytest
 from devkit_spec.features.entrypoints.repositories.bundle import parse_acceptance_ids, parse_boundaries
 
 
+@pytest.mark.contract("CAP-TRACE-code-entrypoints#code-side")
 def test_annotation_preserves_values_and_scanner_ordinals() -> None:
     text = """---
 example: '- [ ] skipped'
@@ -37,6 +38,7 @@ def test_invalid_note_is_exposed_for_inspection(note: str) -> None:
     assert task.annotation_errors
 
 
+@pytest.mark.contract("CAP-TRACE-code-entrypoints#code-side")
 def test_legacy_multiline_note_with_nested_call_backticks_and_commas() -> None:
     # FB-entrypoints-derive-boundary-annotations: prose must not become a bogus path.
     text = """- [ ] task

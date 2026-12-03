@@ -77,6 +77,7 @@ def passed(_root: Path, _args: object) -> dict:
     return {"status": "pass", "result": {"stage": "build-verify"}}
 
 
+@pytest.mark.contract("CAP-DLV-delivery-roles#read-only-inspection")
 def test_first_turn_derives_range_scope_and_preserves_state(repo: Path) -> None:
     returned = worker(repo, 1)
     before = git(repo, "status", "--porcelain")
@@ -280,6 +281,7 @@ def test_feedback_and_marker(repo: Path, source: str, identifier: str) -> None:
     "source", ["specs/earlier/feedback/observation.md", "specs/2026-10/feedback/20261028-observation.md"]
 )
 @pytest.mark.parametrize("explicit_base", [False, True])
+@pytest.mark.contract("CAP-DLV-delivery-roles#read-only-inspection")
 def test_resolved_source_keeps_scope_from_audit_base(repo: Path, source: str, explicit_base: bool) -> None:
     write(repo, f"{UNIT}/spec.md", (repo / UNIT / "spec.md").read_text() + "\n## Source feedback\n`FB-observation`\n")
     write(repo, source, "---\nid: FB-observation\nstatus: open\n---\n")

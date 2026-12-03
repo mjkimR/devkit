@@ -1,0 +1,23 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-03T09:16:21.253642Z'
+status: completed
+summary: 'Contract markers added to existing devkit-docs, docs bundle rule and devkit-viewer tests (36 files, additions only). Evidence rules/covered before -> after: documents 102/0 -> 102/77, viewer 28/0 -> 28/1, traceability 11/0 -> 11/1, governance 57/0 -> 57/21 (all CAP-GOV-spec-rules; the 36 devkit-agt GOV rules are out of scope).'
+findings: []
+assumptions:
+- CAP-VIEW-repository-viewer#bytes-and-formats is covered only by backend byte-preservation tests; its preview and download clauses are verified by frontend TypeScript tests only
+unverified_areas:
+- 'Guidance-only (13): CAP-DOCS-documentation-ownership#unique-authority, #orientation, #transfer, #role-separation, #fact-type-routing, #operational-authority, #observable-contract, #system-responsibility, #local-mechanism, #independent-usefulness, #maintenance, #navigation, #datasheets'
+- 'Frontend-only (27): CAP-VIEW-repository-viewer#surfaces, #derivation, #supersession-identity, #replacement-scope, #statement-text, #proposed-changes, #loading-and-uncertainty, #freshness, #read-budget, #navigation-and-safety, #identity, #independent-detail, #search, #retirement, #direct-targets, #current-context, #uncertainty, #provenance, #source-controls, #supporting-reads, #image-bounds, #unavailable-files, #index-budget, #delivered-layout, #support-inventory, #support-identity-isolation, #inventory-budget'
+- 'No verifying pytest test found (12): CAP-DOCS-document-lookup#namespaces-ignored-for-identity, #kinds, #reserved-fields, #display-only, #devkit-specs-overlay; CAP-DOCS-document-model#full-ids-only, #built-per-load, #parse-reuse, #rewriting, #computed-on-every-parse; CAP-DOCS-document-search#modes, #similarity-floor'
+- 'Shared CAP-TRACE-code-entrypoints: 10 of 11 rules uncovered from this spec''s tests (derivation CLI lives in devkit-spec; PROP-contract-evidence-spec may tag them)'
+checks:
+  tests: PASS just test-affected --base 5885d790b 2945 passed (partial selection, full fallback kept)
+  build: PASS uv run pytest --collect-only -q 7670 collected, no collection error; devkit sync --check exit 0
+  lint: PASS devkit rules check --ci --base 5885d790b 0 errors; ruff check and format on 36 touched files; git diff --check
+  evidence: PASS devkit docs evidence --area documents|viewer|traceability|governance -n 0 exit 0
+diff_scope:
+  base: 5885d790b4fdfee8e8c3f508314848555cc2c2e1
+  head: d48648ab6d451f3acdb98bcd4516937b8f3bffed

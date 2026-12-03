@@ -6,11 +6,14 @@ import ast
 import re
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[5]
 SRC = Path(__file__).resolve().parents[3] / "src"
 CODE = re.compile(r"""\bcode\s*(?::\s*str\s*)?=\s*["']([A-Z][A-Z0-9_]+)["']""")
 
 
+@pytest.mark.contract("CAP-HARN-command-mount#every-code-is-documented")
 def test_every_code_is_documented() -> None:
     codes = {match.group(1) for path in SRC.rglob("*.py") for match in CODE.finditer(path.read_text())}
     assert "SPEC_CONFIG_INVALID" in codes  # the scan works

@@ -90,6 +90,7 @@ def test_without_an_existing_directory_nothing_is_merged(workspace: Path, write:
     assert result.materials_merged is False and result.dropped_duplicates == []
 
 
+@pytest.mark.contract("CAP-DLV-proposal-handoff#feedback-and-materials")
 def test_drops_byte_identical_duplicates_and_keeps_the_destination_copy(workspace: Path, write: Write) -> None:
     _new(workspace, "dups")
     write(f"{_dest('dups')}/same.md", "# Same\n")
@@ -194,6 +195,7 @@ def _non_regular(root: Path, write: Write) -> tuple[str, str]:
     return "materials/a.md", "a.md"
 
 
+@pytest.mark.contract("CAP-DLV-proposal-handoff#feedback-and-materials")
 @pytest.mark.parametrize(
     ("arrange", "kind"),
     [
@@ -345,6 +347,7 @@ def _merge_bundle(workspace: Path, write: Write, slug: str) -> tuple[Path, Path]
     return bundle, workspace / _dest(slug)
 
 
+@pytest.mark.contract("CAP-DLV-proposal-planning#roll-back-a-failed-write")
 @pytest.mark.parametrize("failing", [2, 4])
 def test_a_failed_merge_never_touches_pre_existing_paths(
     workspace: Path, write: Write, monkeypatch: pytest.MonkeyPatch, failing: int

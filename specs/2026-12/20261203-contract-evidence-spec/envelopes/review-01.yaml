@@ -1,0 +1,21 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-03T09:16:11.469621Z'
+status: completed
+summary: 'code-reviewer PASS: AC-01 collect-only 7670 no error; AC-02 only marker, import pytest and blank lines added, none removed; AC-03 80+ sampled pairs over all 21 tagged capabilities meet criteria 1-4; one P3 on the declared sync output'
+findings:
+- issue: AC-02 says no non-test file outside the unit directory changes, but .devkit/installation.json changed (4 sha256 lines for in-source rule tests), the devkit sync output declared on Task 1.1
+  evidence: .devkit/installation.json:2369; specs/2026-12/20261203-contract-evidence-spec/tasks.md:12
+  failure_condition: Read literally, AC-02 fails on this declared sync output; devkit sync --check is clean
+  suggested_action: State it as a one-off exception within the approved scope in the final change report
+  resolution: open
+  severity: P3
+checks:
+  tests: SKIP not rerun by reviewer; caller just test-affected --base 0073a5806 at fc93d1aa6 full mode 7217 passed 1 failed pre-existing compact test_cli long-path RUN line
+  lint: PASS devkit rules check --ci --base 0073a5806
+  collect: PASS pytest --collect-only 7670
+diff_scope:
+  base: 0073a58064d3e1b50c97038a0d2413106dd6cce9
+  head: fc93d1aa677004771c7c3420928bafb70903ee99

@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
 from click.testing import CliRunner
 from devkit_dist.cli import cli as devkit_cli
 from spec_support.proposals import TODAY, accept
@@ -32,6 +33,11 @@ def _spec(root: Path, *args: str) -> object:
     return CliRunner().invoke(devkit_cli, ["spec", *args, "-w", str(root)])
 
 
+@pytest.mark.contract(
+    "CAP-DLV-proposal-planning#discovery-is-dynamic",
+    "CAP-DOCS-document-lookup#devkit-specs-overlay",
+    "CAP-DOCS-document-lookup#shown-status",
+)
 def test_list_shows_a_draft_in_planning_as_reviewing_without_writing(tmp_path: Path) -> None:
     root = _repo(tmp_path)
     result = CliRunner().invoke(devkit_cli, ["docs", "list", "proposal", "-w", str(root), "--format", "json"])
@@ -50,6 +56,7 @@ def test_list_shows_a_draft_in_planning_as_reviewing_without_writing(tmp_path: P
     assert "DOCS_LIST_STATUS_UNKNOWN" not in text.stderr  # the filter and the known statuses agree
 
 
+@pytest.mark.contract("CAP-DOCS-document-lookup#shown-status")
 def test_a_status_only_stored_under_a_shown_one_is_unknown(tmp_path: Path) -> None:
     root = _repo(tmp_path)
     for slug in ("remote", "idle", "taken"):
@@ -59,6 +66,10 @@ def test_a_status_only_stored_under_a_shown_one_is_unknown(tmp_path: Path) -> No
     assert text.exit_code == 0 and "total=0 " in text.stdout and "DOCS_LIST_STATUS_UNKNOWN" in text.stderr
 
 
+@pytest.mark.contract(
+    "CAP-DLV-proposal-planning#backlog-changes-only-a-draft-not-in-planning",
+    "CAP-DLV-proposal-authoring#planning-policy",
+)
 def test_backlog_changes_only_a_draft_without_a_planning_branch(tmp_path: Path) -> None:
     root = _repo(tmp_path)
     ok = CliRunner().invoke(devkit_cli, ["spec", "proposal", "check", "idle", "-w", str(root)])
@@ -80,6 +91,10 @@ def test_backlog_changes_only_a_draft_without_a_planning_branch(tmp_path: Path) 
     assert "[TARGET] docs/proposals/PROP-nothing/proposal.md" in missing.stderr
 
 
+@pytest.mark.contract(
+    "CAP-DLV-proposal-planning#backlog-changes-only-a-draft-not-in-planning",
+    "CAP-DLV-proposal-authoring#planning-policy",
+)
 def test_a_padr_of_a_proposal_in_planning_is_written_on_its_branch_only(tmp_path: Path) -> None:
     root = _repo(tmp_path)
     for slug, branch in (("local", "plan-local"), ("remote", "origin/plan-remote")):
@@ -96,6 +111,7 @@ def test_a_padr_of_a_proposal_in_planning_is_written_on_its_branch_only(tmp_path
     assert on_branch.exit_code == 0 and on_branch.stdout.startswith("[PADR: PADR-pick "), on_branch.output
 
 
+@pytest.mark.contract("CAP-DLV-proposal-planning#backlog-changes-only-a-draft-not-in-planning")
 def test_decomposition_recovery_is_specific_and_preserves_source(tmp_path: Path) -> None:
     root = _repo(tmp_path)
     for slug in ("local", "remote", "done"):

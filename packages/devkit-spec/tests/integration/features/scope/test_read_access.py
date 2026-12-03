@@ -76,6 +76,7 @@ def test_read_snapshot_and_mutation_cleanup(tmp_path: Path, monkeypatch: pytest.
     assert not leftover.exists()
 
 
+@pytest.mark.contract("CAP-COLL-work-scope-registry#atomic-publication")
 def test_reader_times_out_behind_writer(tmp_path: Path) -> None:
     fs = registry(tmp_path)
     fs.register(record("a", "/wt/a"), Deadline(1))
@@ -89,6 +90,7 @@ def test_reader_times_out_behind_writer(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize("operation", ["register", "release", "sweep"])
+@pytest.mark.contract("CAP-COLL-work-scope-registry#atomic-publication")
 def test_shared_reader_excludes_writer_process(tmp_path: Path, operation: str) -> None:
     fs = registry(tmp_path)
     token, stored = fs.register(record("a", "/wt/a"), Deadline(1))

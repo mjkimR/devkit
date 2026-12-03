@@ -50,6 +50,10 @@ def synced(tmp_path_factory: pytest.TempPathFactory) -> Path:
     return root
 
 
+@pytest.mark.contract(
+    "CAP-DLV-delivery-workflows#one-definition-per-classification",
+    "CAP-DLV-delivery-workflows#shared-stages-are-identical",
+)
 def test_the_workflows_validate_with_roles_checked_and_shared_stages_equal(synced: Path) -> None:
     result = _devkit("workflow", "validate", "-w", str(synced), "--format", "json")
     assert result.returncode == 0, result.stdout + result.stderr
@@ -102,6 +106,7 @@ def test_show_renders_each_workflow(synced: Path, workflow: str) -> None:
 
 
 @pytest.mark.parametrize("workflow", ["sdd-spec-feature", "sdd-spec-bugfix"])
+@pytest.mark.contract("CAP-DLV-delivery-workflows#explicit-task-authorization")
 def test_a_spec_unit_passes_intent_without_a_gate(synced: Path, workflow: str) -> None:
     slug = workflow.removeprefix("sdd-spec-")
     created = _devkit("workflow", "new", slug, "--workflow", workflow, "--date", "2026-01-15", "-w", str(synced))
@@ -133,6 +138,7 @@ def _definition(workflow: str) -> dict[str, object]:
 
 
 @pytest.mark.parametrize("workflow", WORKFLOWS)
+@pytest.mark.contract("CAP-DLV-delivery-workflows#decision-boundaries-and-authority")
 def test_the_gates_fix_their_policies_and_integration_is_answered_by_given(workflow: str) -> None:
     data = _definition(workflow)
     gates = {stage.get("human_gate") for stage in data["stages"]}  # type: ignore[union-attr]
@@ -146,6 +152,10 @@ def test_the_gates_fix_their_policies_and_integration_is_answered_by_given(workf
 
 
 @pytest.mark.parametrize("workflow", WORKFLOWS)
+@pytest.mark.contract(
+    "CAP-DLV-delivery-workflows#gates-are-named-activity-decision",
+    "CAP-DLV-delivery-workflows#no-development-direction-gate",
+)
 def test_only_the_three_named_gates_are_used_and_development_has_no_direction_gate(workflow: str) -> None:
     stages = _definition(workflow)["stages"]
     assert {stage.get("human_gate") for stage in stages} <= GATES  # type: ignore[union-attr]
@@ -167,6 +177,7 @@ def test_a_session_requires_no_unit_envelope_spec_or_reconcile_artifact(workflow
         assert not any("envelopes/" in str(item) or "reconcile" in str(item) for item in stage["artifacts"]), stage
 
 
+@pytest.mark.contract("CAP-DLV-delivery-workflows#bugfix-evidence-order")
 def test_the_session_bugfix_reproduces_before_it_fixes() -> None:
     order = [stage["id"] for stage in _definition("sdd-session-bugfix")["stages"]]  # type: ignore[union-attr]
     assert order.index("reproduce-session") < order.index("execute-verify")
@@ -181,6 +192,7 @@ def test_plan_accept_is_asked_only_for_a_proposal_in_review() -> None:
 
 
 @pytest.mark.parametrize("workflow", ["sdd-spec-feature", "sdd-spec-bugfix"])
+@pytest.mark.contract("CAP-DLV-delivery-workflows#living-spec-before-dev-integration")
 def test_the_living_spec_stage_requires_the_reconcile_check(workflow: str) -> None:
     stage = next(s for s in _definition(workflow)["stages"] if s["id"] == "living-spec-draft")  # type: ignore[union-attr]
     assert stage["exit"] == [
@@ -242,6 +254,7 @@ def test_proposal_sweep_controls_plan_accept(synced: Path, tmp_path: Path, case:
     assert (root / unit / "envelopes/feedback-01.yaml").exists() == (case in {"failed", "zero", "requested-only"})
 
 
+@pytest.mark.contract("CAP-DLV-proposal-planning#rejection-changes-the-status-only")
 def test_a_rejection_records_a_decision_sentence_never_a_quote() -> None:
     """SPEC-rejection-reason-rewritten AC-01, AC-02: the rejection path follows the records rule."""
     workflow = raw("workflows/sdd-proposal.md")
@@ -261,6 +274,7 @@ def test_a_rejection_records_a_decision_sentence_never_a_quote() -> None:
 
 
 @pytest.mark.parametrize("status", ["planned", "completed"])
+@pytest.mark.contract("CAP-DLV-delivery-workflows#explicit-task-authorization")
 def test_legacy_intent_records_remain_readable_without_migration(synced: Path, tmp_path: Path, status: str) -> None:
     root = tmp_path / "legacy"
     shutil.copytree(synced, root)
@@ -308,6 +322,7 @@ def test_legacy_intent_records_remain_readable_without_migration(synced: Path, t
     assert record.read_bytes() == before
 
 
+@pytest.mark.contract("CAP-DLV-workflow-orchestration#gates-are-enforced-by-policy-not-prose")
 def test_custom_workflow_gate_is_still_requested(synced: Path, tmp_path: Path) -> None:
     root = tmp_path / "custom"
     shutil.copytree(synced, root)
@@ -327,6 +342,7 @@ def test_custom_workflow_gate_is_still_requested(synced: Path, tmp_path: Path) -
     assert "[REQUEST: id=gate:custom-authorization" in result.stdout
 
 
+@pytest.mark.contract("CAP-DLV-delivery-workflows#explicit-task-authorization")
 def test_intake_and_prerequisite_overrides_need_no_intent_record() -> None:
     classification = raw("skills/spec/references/classification.md")
     pickup = raw("skills/spec-next/references/next-work.md")
