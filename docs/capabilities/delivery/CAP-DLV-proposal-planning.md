@@ -3,7 +3,7 @@ id: CAP-DLV-proposal-planning
 aliases:
   - CAP-DLV-proposal-incubation
 title: Proposal Planning and Handoff
-summary: "Proposal Planning defines bundle layout, eligibility, approval, retirement and handoff policy. Detailed lifecycle execution and command interfaces belong to CAP-DLV-proposal-lifecycle."
+summary: "Proposal Planning defines bundle layout, eligibility, approval, retirement and handoff policy. Detailed lifecycle execution and command interfaces belong to CAP-DLV-proposal-authoring, CAP-DLV-proposal-acceptance and CAP-DLV-proposal-handoff."
 area: delivery
 status: active
 created_at: 2026-10-13
@@ -39,7 +39,9 @@ removes it.
 - **In-Scope**: proposal bundle layout and frontmatter, slug rules, Planning eligibility, acceptance authority,
   handoff preservation policy and retirement/feedback policy.
 - **Out-of-Scope**:
-  - Detailed lifecycle command, write, output, library and recovery interfaces: `CAP-DLV-proposal-lifecycle`.
+  - Detailed lifecycle command, write, output, library and recovery interfaces: `CAP-DLV-proposal-authoring`
+    (`new`, `padr`, `check`), `CAP-DLV-proposal-acceptance` (`accept`, `accept-plan`, `report`) and
+    `CAP-DLV-proposal-handoff` (`handoff`, `prune`).
   - The stages and gates of `sdd-proposal` and of the workflow the spec follows: `CAP-DLV-delivery-workflows`.
   - Planning's question rounds, acceptance and rejection procedure and the Backlog decomposition: the `spec` skills
     (`CAP-HARN-agent-guidance`).
@@ -73,9 +75,9 @@ removes it.
 4. **Validate everything before writing**: handoff checks the slug, the proposal file and its frontmatter, the
    approval, `namespace` (`global` or registered, else `SPEC_PROPOSAL_INVALID`), `summary` (a string, else
    `SPEC_PROPOSAL_INVALID`), `planning_effort` and `dev_effort` (`low` | `medium` | `high` when present, else `SPEC_PROPOSAL_INVALID`), the slug conflict, the workflow binding and every path it would create before its first
-   write. A path that already exists (except the dated materials directory, which is merged into: `CAP-DLV-proposal-lifecycle` §4.1, step 5), a
+   write. A path that already exists (except the dated materials directory, which is merged into: `CAP-DLV-proposal-handoff` §4.1, step 5), a
    merge conflict with that directory, two PADRs that would become the same ADR, a graduating `ADR-<slug>` or
-   `SPEC-<slug>` or a translated alias (`CAP-DLV-proposal-lifecycle` §4.1, steps 1 and 4) that equals an existing document ID or alias or another
+   `SPEC-<slug>` or a translated alias (`CAP-DLV-proposal-handoff` §4.1, steps 1 and 4) that equals an existing document ID or alias or another
    ID or translated alias graduating in the same handoff, a carried bundle file whose path under the materials directory a file or symbolic link of `materials/`
    takes too (or lies below; a `materials/` that is itself a symbolic link takes every such path), or a path it would
    create (the spec bundle, an ADR, the materials directory, a carried file) whose directory resolves outside the
@@ -84,7 +86,7 @@ removes it.
    `SPEC_PROPOSAL_SLUG_INVALID`.
 5. **Roll back a failed write**: any failure while writing the spec bundle, the blueprint, the ADRs or moving the
    materials and carried files removes what was written, restores the text of every ADR it gave a pointer
-   (`CAP-DLV-proposal-lifecycle` §4.1, step 4), moves them back and keeps the proposal, so the handoff can be rerun. The roll-back MUST NOT remove a directory that still holds something it could not move back, and MUST
+   (`CAP-DLV-proposal-handoff` §4.1, step 4), moves them back and keeps the proposal, so the handoff can be rerun. The roll-back MUST NOT remove a directory that still holds something it could not move back, and MUST
    NOT move, remove or record a path that existed before the handoff: no pre-existing file or directory of a merged
    materials directory is recorded as written or moved, on one file system or across file systems. An advisory
    error (such as `FRONTMATTER_INVALID` binding `spec.md`) is reported with its own code after a complete roll-back,
@@ -99,7 +101,7 @@ removes it.
 8. **Removal last**: the proposal is removed after every write and rewrite; if it cannot be removed the handoff still
    succeeded and `SPEC_PROPOSAL_CLEANUP_FAILED` names what to delete. Nothing else in the bundle is lost with it:
    files outside `proposal.md`, `target-docs.md`, the promoted `PADR-*.md` and `materials/` are carried to the
-   materials directory first (`CAP-DLV-proposal-lifecycle` §4.1, step 5), except open feedback, which enters the spec's feedback directory.
+   materials directory first (`CAP-DLV-proposal-handoff` §4.1, step 5), except open feedback, which enters the spec's feedback directory.
    Operating-system junk and the unit's workflow records (rule 12) are excluded.
 9. **Rejection changes the status only**: the party that received the user's rejection sets `status: rejected`
    with the user's decision and its reason in the commit message (kept through a squash), rewritten as one English
@@ -313,48 +315,52 @@ current two-confirmation Backlog review. No lifecycle hook or runtime milestone 
 
 ### 4.5 Handoff Steps
 
-Detailed contract: `CAP-DLV-proposal-lifecycle` §4.1, including preflight, writes and recovery.
+Detailed contract: `CAP-DLV-proposal-handoff` §4.1, including preflight, writes and recovery.
 
 ### 4.6 Carrying the Proposal Body
 
-Detailed contract: `CAP-DLV-proposal-lifecycle` §4.2.
+Detailed contract: `CAP-DLV-proposal-handoff` §4.2.
 
 ### 4.7 Rewriting Links and References
 
-Detailed contract: `CAP-DLV-proposal-lifecycle` §4.3.
+Detailed contract: `CAP-DLV-proposal-handoff` §4.3.
 
 ### 4.8 Prune
 
-Detailed contract: `CAP-DLV-proposal-lifecycle` §4.4.
+Detailed contract: `CAP-DLV-proposal-handoff` §4.4.
 
 ### 4.9 Commands and Options
 
-Detailed contract: `CAP-DLV-proposal-lifecycle` §4.5.
+Detailed contract: `CAP-DLV-proposal-authoring` §4.1, `CAP-DLV-proposal-acceptance` §4.1 and
+`CAP-DLV-proposal-handoff` §4.5.
 
 ### 4.10 Output
 
-Detailed contract: `CAP-DLV-proposal-lifecycle` §4.6.
+Detailed contract: `CAP-DLV-proposal-authoring` §4.2, `CAP-DLV-proposal-acceptance` §4.2 and
+`CAP-DLV-proposal-handoff` §4.6.
 
 ### 4.11 Library
 
-Detailed contract: `CAP-DLV-proposal-lifecycle` §4.7.
+Detailed contract: `CAP-DLV-proposal-authoring` §4.3, `CAP-DLV-proposal-acceptance` §4.3 and
+`CAP-DLV-proposal-handoff` §4.7.
 
 ### 4.12 Codes
 
-Detailed contract: `CAP-DLV-proposal-lifecycle` §4.8.
+Detailed contract: `CAP-DLV-proposal-authoring` §4.4, `CAP-DLV-proposal-acceptance` §4.4 and
+`CAP-DLV-proposal-handoff` §4.8.
 
 ## Host-authorized proposal lifecycle CLI
 
-Detailed contract: `CAP-DLV-proposal-lifecycle` Host-authorized proposal lifecycle CLI.
+Detailed contract: `CAP-DLV-proposal-acceptance` §4.5; the composed handoff: `CAP-DLV-proposal-handoff` §4.9.
 
 ## Proposal review briefings and combined acceptance
 
-Detailed contract: `CAP-DLV-proposal-lifecycle` Proposal review briefings and combined acceptance.
+Detailed contract: `CAP-DLV-proposal-acceptance` §4.6.
 
 ### Policy-aware decision boundaries
 
-Detailed contract: `CAP-DLV-proposal-lifecycle` Policy-aware decision boundaries.
+Detailed contract: `CAP-DLV-proposal-acceptance` §4.7.
 
 ## Approach precondition
 
-Detailed contract: `CAP-DLV-proposal-lifecycle` Approach precondition.
+Detailed contract: `CAP-DLV-delivery-workflows` Adaptive development applicability.

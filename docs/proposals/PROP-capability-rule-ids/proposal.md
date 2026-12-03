@@ -10,7 +10,7 @@ size: L                               # S | M | L | XL (XL: would need two or mo
 planning_effort: high                 # low | medium | high (hint for Planning)
 dev_effort: medium                    # low | medium | high (hint for Development)
 milestone: MS-capability-contract-status
-depends_on: [PROP-proposal-lifecycle-capability-split]
+depends_on: [SPEC-proposal-lifecycle-capability-split]
 boundaries:
   owns:
     - packages/devkit-docs/src/devkit_docs/
@@ -67,7 +67,7 @@ Scope:
 - Update the `capability-writing` instruction and the capability template.
 - Apply across all CAP documents wherever derivation needs rule-name edits.
 
-Sequencing: Depends on `PROP-proposal-lifecycle-capability-split`. Precedes `PROP-contract-test-marker` and `PROP-planned-rule-markers`.
+Sequencing: Depends on `SPEC-proposal-lifecycle-capability-split`. Precedes `PROP-contract-test-marker` and `PROP-planned-rule-markers`.
 
 Non-Goals:
 

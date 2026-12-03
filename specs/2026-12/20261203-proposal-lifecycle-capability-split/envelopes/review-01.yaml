@@ -1,0 +1,14 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-03T07:20:26.234127Z'
+status: completed
+summary: 'Low-effort self-review: AC-01 alias resolves to CAP-DLV-proposal-handoff; AC-02 frontmatter, scope and section layout match blueprint 1.1/1.2; AC-03 coverage probe lists only narrowed, split or deleted base lines; AC-04 no successor holds Approach precondition; AC-05 rg finds only the alias entry, completed-bundle history and plain-text feedback quotes; AC-06 ADR/feedback diffs are ID-only plus the milestone section number. No findings.'
+findings: []
+checks:
+  tests: PASS just test-affected --base 9ce43197d (24 passed)
+  lint: PASS devkit rules check --ci --base 9ce43197d
+diff_scope:
+  base: 9ce43197da3a43ae1ea5e10575500eea52a08858
+  head: 222284b1fdfe94c5a9d7664efc431c888f5f95dd

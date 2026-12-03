@@ -36,7 +36,7 @@ Category other: cleanup-plan noise in integration output.
   derives `expected_prune` from the branch slug alone.
 - **Conditions**: consumer repository, `dev-integration` local route.
 - **Workarounds Attempted**: none needed.
-- **Related Assets**: `cleanup.py` (`_parse_targets`, `KIND_PROPOSAL`), `CAP-DLV-proposal-lifecycle`.
+- **Related Assets**: `cleanup.py` (`_parse_targets`, `KIND_PROPOSAL`), `CAP-DLV-proposal-handoff`.
 
 ## Evidence
 
