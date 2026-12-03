@@ -105,7 +105,7 @@ pythonpath = [
     "tools/devkit-dev/tests",
     "tools/devkit-dev/src",
 ]
-addopts = ["--import-mode=importlib"]
+addopts = ["--import-mode=importlib", "--strict-markers"]
 log_level = "INFO"
 
 [tool.coverage.run]

@@ -1,0 +1,18 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-03T08:51:56.776883Z'
+status: completed
+summary: Always-on devkit-contract pytest plugin (pytest11, devkit-docs), devkit_docs.features.evidence and devkit docs evidence; --strict-markers in all ten pytest sections, contract marker declared only in devkit-dist; CAP-DOCS-contract-evidence and target docs reflected; review-01 and reconcile-check-01 closed
+findings: []
+assumptions:
+- Commit b7c399dca holds the whole implementation (plugin, evidence feature, tests, ten pytest configs, architecture.toml) besides the documents, despite its docs-only subject; the commit gate refused the code-only commit because spec.md cited the not-yet-staged capability, and history is not rewritten
+- 'just test-dist: 1412 passed, 1 failed (test_snapshots, same open tomlkit defect)'
+checks:
+  tests: 'PASS just test-affected --base a3a372836: 7217 passed, 1 failed environmental outside the change (FB-compact-long-command-test-path-length); new tests 80/80; e2e tier failures are only the open tomlkit defect FB-docs-consumer-e2e-tomlkit-private-insert'
+  build: PASS uv build --package devkit-docs --wheel; pytest11 devkit-contract in entry_points.txt; full pytest --collect-only 7643 items under --strict-markers
+  lint: PASS just lint-check, just check (pyright 0 errors), devkit rules check --ci --base a3a372836, git diff --check, devkit sync --check
+diff_scope:
+  base: a3a372836955c5bdb885b5ec6a6adbb6d6bd9514
+  head: 7eab04ea826809b4b838cef5b26d38d7f680b4ae

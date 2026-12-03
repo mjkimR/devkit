@@ -25,7 +25,7 @@ layout decision; `ADR-document-system` places the document layer in `devkit_docs
 graph TD
     CLI["devkit_dist root CLI"]
     Agt["devkit_agt.features: harness engines"]
-    Docs["devkit_docs.features: documents, document rules"]
+    Docs["devkit_docs.features: documents, document rules, contract evidence"]
     Spec["devkit_spec.features: SDD"]
     Viewer["devkit_viewer.features: local viewer"]
     Mcp["devkit_mcp.features: MCP runtime"]
@@ -77,7 +77,7 @@ package-level `core/`, or a layer solely to forward a call. `base/` and
 `utils/` are optional. The foundation package is the explicit exception: `devkit_core.base` holds
 shared errors and SDK-free MCP contracts, and `devkit_core.core` holds generic implementations.
 A package may explicitly declare shared transport adapters: dist owns `adapters/cli.py` for
-its common CLI boundary, and docs and spec each own `adapters/cli.py` for the sentinel output their commands share. These adapters remain above application layers. Application-owned bundles live under
+its common CLI boundary, and docs and spec each own `adapters/cli.py` for the sentinel output their commands share. docs also owns `adapters/pytest_plugin.py`, the pytest transport of its `evidence` feature, beside `adapters/cli.py`. These adapters remain above application layers and call use cases. Application-owned bundles live under
 `bundles/<name>/bundle/`, including a package with only one bundle. Content-only packages
 may retain their existing bundle-only layouts. The content-only catalog owns the opt-in `deep-research` bundle under
 `devkit_catalog/deep_research/bundle/` and the `app-uiux-improve` and `design-explore` bundles below.
@@ -134,6 +134,8 @@ required `BaseRepository`, Command registry or Unit of Work. CLI commands remain
   `devkit.config_tables`, `devkit.config_template`, `devkit.context_documents`, `devkit.host.services`,
   `devkit.mcp.registrations`, `devkit.hygiene` and `devkit.docs.status_overlay` retain their public names; the
   `devkit.finish_guard` group is retired (`ADR-single-local-landing-route`). Their targets use the owning package namespace.
+  pytest's external `pytest11` group is registered by `devkit-docs` alone, for its `devkit-contract` plugin
+  (`ADR-contract-marker-plugin`); `devkit-dist` configuration names no `devkit_docs` module.
 - Domain MCP adapters consume `devkit_core.base.mcp` contracts. The optional MCP runtime adapts them
   to the SDK; dist discovers only the narrow registration launch provider.
 - Bundle rule code is content loaded by the rule engine. It uses public foundation and rule APIs;
@@ -202,6 +204,7 @@ e2e combinations; individual packages need no duplicate installation suites.
 | **`devkit_agt.features.compact`** (agt) | Bounded command execution with persistent log capture. | `devkit run` |
 | **`devkit_docs.features.documents`** (docs) | Document model, index and memo, namespaces, references, browse and search. | `docs resolve`, `docs refs`, `docs list`, `docs search`, `docs supersession` |
 | **`devkit_docs.features.governance`** (docs) | Document rule implementations and the entrypoint path contract. | Library API (rule wrappers in the `docs` bundle) |
+| **`devkit_docs.features.evidence`** (docs) | Contract marker validation, the collected rule evidence index and its report (`CAP-DOCS-contract-evidence`). | `docs evidence`, the `devkit-contract` pytest plugin |
 | **`devkit_spec.features`** (spec) | Proposals, delivery, scope, worker inspection, policy, entrypoints and lifecycle rules. | `spec new`, `spec proposal`, `spec policy`, `spec entrypoints`, `spec scope`, `spec worker` |
 | **`devkit_dist.features.search`** (dist) | Lexical (BM25), dense (embeddings), and hybrid document retrieval. | Library API |
 | **`devkit_dist.features.host`** (dist) | Host environment discovery, lifecycle event hook dispatch, exact project MCP registrations. | `host status` |

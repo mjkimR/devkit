@@ -3,8 +3,11 @@
 The devkit document system for AI coding agents, built on [devkit](../../README.md). One Python package ships:
 
 - the document model: kinds, IDs, frontmatter, references, aliases, namespaces and the document index;
-- the `devkit docs` command group (`devkit.commands`): `resolve`, `refs`, `list` and `search`; `resolve` and `refs`
-  also take a capability rule ID `<CAP ID>#<slug>`;
+- the `devkit docs` command group (`devkit.commands`): `resolve`, `refs`, `list`, `search` and `evidence`; `resolve`
+  and `refs` also take a capability rule ID `<CAP ID>#<slug>`, and `evidence` reports per rule the collected tests
+  marked `@pytest.mark.contract("<CAP ID>#<slug>")` (`CAP-DOCS-contract-evidence`);
+- the pytest plugin `devkit-contract` (`pytest11` entry point, `adapters/pytest_plugin.py`), which validates
+  `contract` markers at collection;
 - the auto-selected `docs` bundle and its document rules (`document-reference`, `capability-rule-ids`,
   `decision-supersession`, `id-convention`, `spec-format`, `traceability-link`, `document-summary`,
   `steering-documents`, `ux-links`, `ux-coverage`, `code-entrypoints`);
@@ -32,11 +35,23 @@ uv run devkit docs list        # the current Living Spec documents
 
 The `search` extra enables dense and hybrid `devkit docs search` (devkit's embedding runtime).
 
+### Contract marker plugin
+
+Every pytest run of an environment that installs devkit-docs loads the `devkit-contract` plugin, consumer projects
+included, with no configuration. It registers the `contract` marker and `--contract-index`, and loads the project
+and its documents only when a collected test carries the marker, so unmarked suites run unchanged. A marker
+argument that is not a rule ID of the project's capabilities fails collection with `CONTRACT_MARKER_INVALID` or the
+`DOCS_ID_*`/`DOCS_RULE_*` code of the failed resolution. A test carrying the project's own `contract` marker
+therefore fails collection: add `-p no:devkit-contract` to the project's pytest `addopts` and keep `contract` in its
+own `markers`. After upgrading, run `uv sync` before testing.
+
 ## Modules
 
 - `features/documents/`: the document model (`models/`), the index and its memo (`repositories/`), namespaces,
   references and dependencies (`services/`), browsing and search (`usecases/`) and the commands (`cli/`).
 - `features/governance/`: the document rules' implementations and the services they share.
+- `features/evidence/`: contract marker validation, the collected evidence index (`usecases/collect.py`, reused by
+  later reports) and `devkit docs evidence`; `adapters/pytest_plugin.py` is its pytest transport.
 - `base/`: the `DOCS_` errors and the document layout vocabulary.
 
 The docs context owns shared writing instructions, steering discovery and templates. Run

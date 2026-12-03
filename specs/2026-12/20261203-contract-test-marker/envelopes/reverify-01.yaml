@@ -1,0 +1,29 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-03T08:46:24.388040Z'
+status: completed
+review: review-01.yaml
+summary: 'Implementer verified: report tests patch the module object (repro command now 80 passed, 0 errors); CAP selection rule reworded to the implemented namespace-independent behavior; lint, pyright and rules check pass at the fix head'
+findings:
+- issue: test_report.py monkeypatches by dotted string; after an in-process pytester test lazily imported devkit_docs.features.evidence.usecases, the sys.modules restore leaves a stale package attribute and the lookup of usecases.collect fails with AttributeError
+  evidence: packages/devkit-docs/tests/integration/features/evidence/test_report.py:47
+  failure_condition: A run where a plugin pytester test precedes the first report test in one process, e.g. pytest test_pytest_plugin.py tests/integration/features/evidence
+  suggested_action: Patch the module object imported at the top of the test instead of a dotted string
+  resolution: resolved
+  severity: P2
+- issue: CAP-DOCS-contract-evidence 3.3 Selection says the no-ID selection equals devkit docs list's default, which also applies namespace selection; the report selects every non-historical capability
+  evidence: docs/capabilities/documents/CAP-DOCS-contract-evidence.md:95
+  failure_condition: A workspace with registered namespaces run from inside a namespace directory
+  suggested_action: Reword the rule to the implemented behavior stated in the spec assumption
+  resolution: resolved
+  severity: P3
+- issue: Commit b7c399dca carries the whole implementation under a docs-only subject
+  evidence: git show --stat b7c399dca
+  failure_condition: History readers or bisect by subject see a docs-only commit
+  suggested_action: Do not rewrite history; name the real content in the final report
+  resolution: waived
+  waiver: history is not rewritten under the worker contract; the final report and worker envelope name the real content of b7c399dca
+  severity: P3
+checks: {}

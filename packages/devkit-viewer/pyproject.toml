@@ -58,7 +58,7 @@ extraPaths = ["tests/support"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["tests/support"]
-addopts = ["--import-mode=importlib"]
+addopts = ["--import-mode=importlib", "--strict-markers"]
 log_level = "INFO"
 
 [tool.coverage.run]

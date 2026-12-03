@@ -98,9 +98,10 @@ namespace = "devkit_docs"
 root = "packages/devkit-docs/src/devkit_docs"
 data_roots = ["bundles"]
 kind = "features"
-features = ["documents", "governance"]
+features = ["documents", "governance", "evidence"]
 feature_dependencies.documents = ["devkit_agt.features.rules", "devkit_dist.features.project", "devkit_dist.features.search"]
 feature_dependencies.governance = ["devkit_agt.features.rules", "devkit_dist.features.project", "devkit_docs.features.documents"]
+feature_dependencies.evidence = ["devkit_dist.features.project", "devkit_docs.features.documents"]
 root_modules = ["cli", "adapters"]
 dependencies = ["devkit_agt", "devkit_dist", "devkit_core", "devkit.advisory"]
 

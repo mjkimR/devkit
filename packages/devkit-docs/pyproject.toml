@@ -30,6 +30,11 @@ docs = "devkit_docs.features.documents.repositories.config:template"
 [project.entry-points."devkit.context_documents"]
 docs = "devkit_docs.features.documents.services.context_documents:provide"
 
+# The contract marker plugin: every pytest run of an environment that installs devkit-docs loads it
+# (`-p no:devkit-contract` turns it off); CAP-DOCS-contract-evidence.
+[project.entry-points.pytest11]
+devkit-contract = "devkit_docs.adapters.pytest_plugin"
+
 [dependency-groups]
 dev = [
     "pyright>=1.1.390",
@@ -68,4 +73,4 @@ indent-style = "space"
 [tool.pytest.ini_options]
 testpaths = ["tests", "src/devkit_docs/bundles/docs/bundle/rules"]
 pythonpath = ["tests/support", "../devkit-dist/tests/support"]
-addopts = ["--import-mode=importlib"]
+addopts = ["--import-mode=importlib", "--strict-markers"]

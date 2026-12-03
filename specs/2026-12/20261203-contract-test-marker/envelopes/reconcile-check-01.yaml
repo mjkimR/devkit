@@ -1,0 +1,27 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-03T08:48:25.051692Z'
+status: completed
+summary: 'reconcile-reviewer: targets CAP-DOCS-contract-evidence, CAP-DOCS-document-lookup, ARCH-05-2-components and glossary cover the diff; formal_docs none-reasons hold; two P3 wording gaps in CAP-DOCS-contract-evidence'
+findings:
+- issue: 3.3 Selection does not state that --area matches case-insensitively, as the code and CAP-DOCS-document-lookup do
+  evidence: docs/capabilities/documents/CAP-DOCS-contract-evidence.md:95
+  failure_condition: A reimplementation from the text makes --area case-sensitive
+  suggested_action: State case-insensitive substring of the frontmatter area
+  resolution: open
+  severity: P3
+- issue: 4.1 omits the header line and the indented fix line of the plugin's collection error text
+  evidence: docs/capabilities/documents/CAP-DOCS-contract-evidence.md:125
+  failure_condition: A consumer parsing the documented layout misreads the header line as an argument line
+  suggested_action: Document the header line and the fix line
+  resolution: open
+  severity: P3
+assumptions:
+- native Claude Code reconcile-reviewer nested in the development worker; tree snapshot ec57f27fc3cd unchanged
+checks:
+  rules: SKIP not rerun; implementer reports devkit rules check PASS at 1e70af843898b37add9e10847ccf3a902ad6f8d9
+diff_scope:
+  base: a3a372836955c5bdb885b5ec6a6adbb6d6bd9514
+  head: 1e70af843898b37add9e10847ccf3a902ad6f8d9

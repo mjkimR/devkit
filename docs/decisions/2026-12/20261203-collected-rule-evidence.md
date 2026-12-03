@@ -1,18 +1,18 @@
 ---
-id: PADR-collected-rule-evidence
+id: ADR-collected-rule-evidence
 title: Rule evidence comes from one pytest collection
 summary: "For rule evidence that matches what collection validates, we build the evidence index only from a pytest --collect-only run with the contract plugin and count a test unless it carries skip or an unconditional xfail, accepting a few seconds of collection per report."
-proposal: PROP-contract-test-marker
-status: draft
+proposal: SPEC-contract-test-marker
+status: accepted
 created_at: 2026-12-03
 ---
 
-# [PADR-collected-rule-evidence] Rule evidence comes from one pytest collection
+# [ADR-collected-rule-evidence] Rule evidence comes from one pytest collection
 
 ## 1. Context & Problem Statement
 
 The user decided that the collected marker index is the sole evidence source, built by the same collection that
-validates the IDs, and that test results are never fetched or stored (`PROP-contract-test-marker`). The evidence
+validates the IDs, and that test results are never fetched or stored (`SPEC-contract-test-marker`). The evidence
 report of this proposal, the rule lookup and per-area status of `PROP-rule-status-lookup` and the reconcile check of
 `PROP-reconcile-rule-evidence` all need that index. pytest attaches markers through decorators, a module or class
 `pytestmark`, parametrize `pytest.param(marks=...)` and plugins, so a source scan cannot see the same set as

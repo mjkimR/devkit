@@ -30,6 +30,7 @@ changes an argument, output, code or exit status.
   keys, exit codes and error codes.
 - **Out-of-Scope** (Non-Goals):
   - Ranking by meaning: `CAP-DOCS-document-search`.
+  - Per-rule test evidence (`devkit docs evidence`): `CAP-DOCS-contract-evidence`.
   - Namespace semantics (membership, default selection): `CAP-DOCS-namespaces`; this capability only applies them.
   - Per-kind listing extras: filters by linked use case or capability (`--with-usecase`, `--with-cap`) and a `--sort`
     option. Scope Excluded: `list` filters by the generic fields and `--where` below; proposal priority and size,

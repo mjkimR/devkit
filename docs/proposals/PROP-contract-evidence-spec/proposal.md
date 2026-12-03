@@ -10,7 +10,7 @@ size: L                               # S | M | L | XL (XL: would need two or mo
 planning_effort: low                  # low | medium | high (hint for Planning)
 dev_effort: medium                    # low | medium | high (hint for Development)
 milestone: MS-capability-contract-status
-depends_on: [PROP-contract-test-marker]
+depends_on: [SPEC-contract-test-marker]
 boundaries:
   owns:
     - packages/devkit-spec/tests/
@@ -71,9 +71,9 @@ Backfill rules (user, shared by `PROP-contract-evidence-docs`, `PROP-contract-ev
   of scope.
 - Tag a test only when it actually verifies the rule's stated behavior: marker presence alone promotes a rule to
   `implemented`.
-- Use the marker and rule IDs as `PROP-contract-test-marker` and `SPEC-capability-rule-ids` deliver them.
+- Use the marker and rule IDs as `SPEC-contract-test-marker` and `SPEC-capability-rule-ids` deliver them.
 
-Sequencing: Depends on `PROP-contract-test-marker`. Independent of the other backfill proposals.
+Sequencing: Depends on `SPEC-contract-test-marker`. Independent of the other backfill proposals.
 
 Non-Goals:
 
