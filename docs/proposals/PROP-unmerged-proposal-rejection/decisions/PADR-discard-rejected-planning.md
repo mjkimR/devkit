@@ -60,18 +60,26 @@ Chosen option: **A**.
      for or against an ADR. The ADR restates the user's decision and reason as a decision sentence and references the
      proposal as a deleted document (`~~PROP-<slug>~~`), never a branch commit;
    - copies research still useful into that ADR's evidence or a `docs/materials/` document, reading it from the
-     branch (`git show plan-<slug>:<path>`);
-   - moves the open proposal feedback of the branch and of the base per the feedback retirement procedure, reading
-     branch files the same way;
+     branch (`git show <ref>:<path>`, `<ref>` being `plan-<slug>`, or `origin/plan-<slug>` when only the fetched
+     remote branch exists);
+   - moves the open proposal feedback per the feedback retirement procedure, reading branch files the same way; where
+     a feedback file exists on both, the branch copy is authoritative;
    - applies the prerequisite disposition to every incoming `depends_on` edge and turns historical mentions into
-     struck-through references;
+     struck-through references; a mention of a branch-only document cites the rejection commit, never a branch
+     revision;
    - deletes the base's draft of the proposal directory;
    - carries the user's decision and reason in its message as one decision sentence naming `user`.
-   It then closes a Planning pull request, deletes a pushed remote branch within existing network authorization, and
-   runs `devkit worktree finish plan-<slug> --discard` from the base checkout (a dirty Planning worktree is refused,
-   never forced). The rejection is the one draft deletion that proceeds while `SPEC_PROPOSAL_IN_PLANNING` holds,
-   because it discards that branch. A draft rejected before any Planning branch exists takes the same base commit
+   It then closes a Planning pull request, deletes a pushed remote branch within existing network authorization (or
+   reports it left), and runs `devkit worktree finish plan-<slug> --discard` from the base checkout when a local
+   branch or worktree exists (a dirty Planning worktree is refused, never forced). The rejection report names the
+   discarded branch tip as a recovery point until Git collects it. The rejection is the one draft deletion that
+   proceeds while `SPEC_PROPOSAL_IN_PLANNING` holds, because it discards that branch; `CAP-DLV-proposal-planning`
+   rule 13 states that exception. A draft rejected before any Planning branch exists takes the same base commit
    without the branch steps.
+   - **Blocked rejection**: when a step cannot complete (a feedback collision, an unresolved live dependency, an edge
+     the user has not disposed of), the base commit is not written. The executor commits `status: rejected` with the
+     decision sentence on the unmerged `plan-<slug>` only, so the accept and attach refusals hold the proposal,
+     reports the blocker, and finishes the procedure once it is cleared. That branch is still never merged.
 2. **No status write**: the procedure never writes `status: rejected`; the base sees the proposal go from `draft` to
    deleted in one commit, so nothing waits for cleanup.
 3. **Legacy status kept readable**: `rejected` stays a valid, terminal proposal status for documents that already
@@ -79,7 +87,9 @@ Chosen option: **A**.
    `--history` help), and so are the scope registry's terminal statuses. `devkit spec proposal accept` and the
    `plan-`/`dev-` attach check keep refusing such a proposal, and `SPEC_PROPOSAL_REJECTED_PENDING` keeps reporting
    it; their messages and `[FIX]` name the rejection procedure (ADR when lasting, feedback retirement, prerequisite
-   disposition, deletion in one base commit) instead of a cleanup the rejection deferred. The proposal scaffold and
+   disposition, deletion in one base commit) instead of a cleanup the rejection deferred; for a proposal merged as
+   rejected, that commit also reverts what the merged Planning branch changed outside the proposal directory,
+   planned rules included. The proposal scaffold and
    template stop listing `rejected` as a value to write (`draft | reviewing | accepted`), and the scaffolded
    lifecycle line names the procedure.
 4. **Reason record**: open questions of the last Planning run are not closed with `answer` envelopes; their records
@@ -88,8 +98,8 @@ Chosen option: **A**.
    paths. `worker-records` §2 keeps the `choice: null` closing only for a return to Backlog for decomposition, which
    is still merged.
 5. **No command**: the procedure is written in the `sdd-proposal` workflow's Gate rules and rule 9; the existing
-   discard and hygiene warning are the only tools. A mistaken merge of a rejected branch is caught by
-   `SPEC_PROPOSAL_REJECTED_PENDING` on the status.
+   discard and hygiene warning are the only tools. A mistaken merge of a rejected branch (including a blocked rejection
+   that committed the status on its branch) is caught by `SPEC_PROPOSAL_REJECTED_PENDING` on the status.
 6. **Planned rules of a rejected proposal**: they never reach the base. A dropped proposal's planned rules end with
    the proposal's deletion, after which its marker ID resolves to nothing, which PROP-planned-rule-markers'
    `SPEC_PLANNED_WORK_ENDED` already reports. Its `status: rejected` clause stays valid for the legacy and

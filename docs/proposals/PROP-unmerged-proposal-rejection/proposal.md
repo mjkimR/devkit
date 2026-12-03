@@ -113,10 +113,14 @@ The decision is `PADR-discard-rejected-planning`; the exact changes per document
   `docs/materials/` document, moves open feedback by the feedback retirement procedure (branch files read with
   `git show plan-<slug>:<path>`), applies the prerequisite disposition and deletes the draft. The Planning pull
   request and a pushed remote branch are closed before the discard. A draft without a Planning branch takes the same
-  commit without the branch steps, which is today's deletion path.
+  commit without the branch steps, which is today's deletion path. Challenger round 1 added: rule 13's exception for
+  this deletion, reading a fetched `origin/plan-<slug>` when no local branch exists (discard only a local branch),
+  the branch copy of feedback winning, citations of the rejection commit for branch-only documents, the branch tip
+  named in the report, and a blocked rejection that commits `status: rejected` on the unmerged branch only.
 - **Q2, legacy status** (PADR 2-3): keep `rejected` as a readable legacy value that the procedure never writes. The
   accept and attach refusals and `SPEC_PROPOSAL_REJECTED_PENDING` stay, with messages and `[FIX]` naming the new
-  procedure; they cover proposals merged as rejected before this change and a mistaken merge. Retiring them
+  procedure; they cover proposals merged as rejected before this change and a mistaken merge, whose cleanup also
+  reverts the merged Planning changes outside the proposal directory (planned rules included). Retiring them
   (option C) would turn such a proposal back into live, acceptable work. The scaffold and template stop listing
   `rejected` as a value to write.
 - **Q3, devkit-docs** (PADR 3): no devkit-docs change. `terminal_statuses` and the status help keep `rejected`, so
@@ -135,8 +139,9 @@ The decision is `PADR-discard-rejected-planning`; the exact changes per document
   proposal's trigger text needs no change.
 - **Boundaries outside delivery**: `CAP-DOCS-document-model` (feedback of a rejected proposal awaiting cleanup) and
   `CAP-HARN-agent-guidance` (rejected feedback stays until deletion) change and join `owns`; `CAP-DOCS-document-lookup`,
-  `CAP-GOV-spec-rules`, `ARCH-04-1-ecosystem-boundaries` and `DOMAIN-feedback-lifecycle` stay valid as written. Open
-  proposals on the base keep their scaffolded "On rejection" line; the `sdd-proposal` workflow governs the procedure.
+  `CAP-GOV-spec-rules`, `ARCH-04-1-ecosystem-boundaries` and `DOMAIN-feedback-lifecycle` stay valid as written.
+  `CAP-DLV-workflow-envelopes` (a rejection closes questions) changes too (challenger round 1). The scaffolded
+  "On rejection" line of seven open proposals on the base is open for the user (q1 of this run).
 - **Other ends without delivery** (PADR 7): decomposition return, supersede and abandon are unchanged.
 - **Design, domain and operations**: unaffected. No `DESIGN-`, `DOMAIN-` or `OPS-` document describes the rejection
   procedure (`DOMAIN-feedback-lifecycle` names "rejected" only as a generic destination state).
