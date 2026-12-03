@@ -182,6 +182,7 @@ def test_dashboard_archive_and_nested_detail(repo: Path, status: str) -> None:
 
 @pytest.mark.parametrize(("prefix", "directory"), [("DESIGN", "designs"), ("DOMAIN", "domain"), ("OPS", "operations")])
 @pytest.mark.parametrize("docs_root", ["docs", "docs/packages/registered"])
+@pytest.mark.contract("CAP-VIEW-repository-viewer#bytes-and-formats")
 def test_formal_documents_and_parent_artifacts_use_existing_byte_and_guard_contract(
     repo: Path, prefix: str, directory: str, docs_root: str
 ) -> None:

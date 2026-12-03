@@ -67,6 +67,7 @@ def test_symlink_outside_workspace_is_dead(tmp_path: Path, tmp_path_factory: pyt
     assert len(_found(check(RULE, tmp_path, files))) == 1
 
 
+@pytest.mark.contract("CAP-TRACE-code-entrypoints#entrypoint-bearing-documents")
 def test_only_targets_and_bearing_documents(tmp_path: Path) -> None:
     files = {
         USECASE: "---\nid: UC-invalid\nentrypoints: [missing]\n---\n",
@@ -112,6 +113,7 @@ def test_deleting_declared_code_is_caught_without_touching_the_document(tmp_path
     assert "Dead code entrypoint" in found[0][1]
 
 
+@pytest.mark.contract("CAP-TRACE-code-entrypoints#entrypoint-bearing-documents")
 def test_bundle_design_anchors_are_checked_in_every_docs_root(tmp_path: Path) -> None:
     design = "docs/designs/core/DESIGN-x/design.md"
     package = "docs/packages/api/designs/core/DESIGN-y/design.md"

@@ -48,10 +48,12 @@ def test_malformed_parts_are_contract_marker_invalid(mark: MarkUse, argument: st
         ((MarkUse("parametrize", ("a", [1])),), (True, None, False)),
     ],
 )
+@pytest.mark.contract("CAP-DOCS-contract-evidence#counted-tests")
 def test_counting_follows_the_mark_form(marks: tuple[MarkUse, ...], expected: tuple[bool, str | None, bool]) -> None:
     assert counting(marks) == expected
 
 
+@pytest.mark.contract("CAP-DOCS-contract-evidence#collected-index")
 def test_build_index_lists_tests_under_each_canonical_rule() -> None:
     tests = [("t.py::a", [MarkUse("contract")]), ("t.py::b", [MarkUse("xfail")]), ("t.py::c", [])]
     rules = {"t.py::a": ("CAP-A-x#first", "CAP-A-x#second"), "t.py::b": ("CAP-A-x#first",)}

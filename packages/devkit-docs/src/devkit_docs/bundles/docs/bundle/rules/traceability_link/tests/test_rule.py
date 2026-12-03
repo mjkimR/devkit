@@ -100,6 +100,7 @@ def test_fix_keeps_list_style(tmp_path: Path) -> None:
 @pytest.mark.parametrize("newline", ["\n", "\r\n"])
 @pytest.mark.parametrize("style", [">-", "|-"])
 @pytest.mark.parametrize("following", ["title: 한글 # keep\n", ""])
+@pytest.mark.contract("CAP-GOV-spec-rules#fixes")
 def test_fix_after_block_scalar_preserves_other_bytes(tmp_path: Path, newline: str, style: str, following: str) -> None:
     header = f"usecases:\n  - {style}\n    UC-zero\n{following}"
     cap = _one_sided(tmp_path, header)
@@ -154,6 +155,7 @@ def test_malformed_field_is_not_fixed(tmp_path: Path) -> None:
     assert "usecases: UC-zero\n" in (tmp_path / cap).read_text()
 
 
+@pytest.mark.contract("CAP-GOV-spec-rules#targeting")
 def test_targeting(tmp_path: Path) -> None:
     cap = _one_sided(tmp_path)
     assert _found(check(RULE, tmp_path, targets=[CAP])) == [
@@ -169,6 +171,7 @@ def test_targeting(tmp_path: Path) -> None:
     assert check(RULE, tmp_path, targets=["docs/capabilities/governance/CAP-OTHER-contract.md"]) == []
 
 
+@pytest.mark.contract("CAP-GOV-spec-rules#materials")
 def test_materials_are_skipped(tmp_path: Path) -> None:
     files = {
         "docs/usecases/materials/UC-m.md": _doc("UC-m", "capabilities: [CAP-A-one]\n"),

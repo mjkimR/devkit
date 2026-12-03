@@ -114,6 +114,7 @@ def parses(monkeypatch: pytest.MonkeyPatch) -> list[str]:
     return seen
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#parse-memo")
 def test_a_warm_memo_parses_nothing_and_equals_a_fresh_build(transient: Path, write: Write, parses: list[str]) -> None:
     _base(write)
     _load(transient)
@@ -127,6 +128,7 @@ def test_a_warm_memo_parses_nothing_and_equals_a_fresh_build(transient: Path, wr
     assert [ref.rule for ref in capability.references] == [None, None, None, "some-rule"]
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#frontmatter-grammar")
 def test_a_warm_memo_does_not_hide_a_missing_libyaml_binding(
     transient: Path, write: Write, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -175,6 +177,7 @@ CHANGES: dict[str, Callable[[Path], object]] = {
 
 
 @pytest.mark.parametrize("change", list(CHANGES))
+@pytest.mark.contract("CAP-DOCS-document-model#parse-memo")
 def test_loads_after_a_change_equal_a_fresh_build(transient: Path, write: Write, change: str) -> None:
     _base(write)
     _load(transient)
@@ -196,6 +199,7 @@ def test_a_malformed_frontmatter_turned_back_reuses_nothing_stale(transient: Pat
     assert _load(transient).problems == []
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#parse-memo")
 def test_a_changed_fingerprint_discards_the_memo(
     transient: Path, write: Write, parses: list[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -384,6 +388,7 @@ CORRUPTIONS: dict[str, Callable[[Path], object]] = {
 
 
 @pytest.mark.parametrize("corruption", list(CORRUPTIONS))
+@pytest.mark.contract("CAP-DOCS-document-model#memo-silence")
 def test_a_corrupt_memo_gives_a_fresh_build_and_is_rewritten(
     transient: Path, write: Write, monkeypatch: pytest.MonkeyPatch, corruption: str
 ) -> None:
@@ -399,6 +404,7 @@ def test_a_corrupt_memo_gives_a_fresh_build_and_is_rewritten(
     _assert_valid_memo(transient)
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#memo-silence")
 def test_a_discarded_memo_is_logged_only_under_verbose(transient: Path, write: Write) -> None:
     _base(write)
     _load(transient)
@@ -412,6 +418,7 @@ def test_a_discarded_memo_is_logged_only_under_verbose(transient: Path, write: W
     assert verbose.stdout == quiet.stdout and verbose.exit_code == quiet.exit_code == 0
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#memo-silence")
 def test_a_directory_at_the_memo_path_is_left_alone(transient: Path, write: Write) -> None:
     _base(write)
     (transient / MEMO).mkdir(parents=True)
@@ -528,6 +535,7 @@ def test_a_symbolic_link_on_the_way_is_not_followed(tmp_path: Path, link: str) -
 # --- writers --------------------------------------------------------------------------------------------------------
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#memo-writes")
 def test_an_unchanged_workspace_leaves_the_memo_untouched(transient: Path, write: Write) -> None:
     _base(write)
     write("docs/usecases/core/UC-nan.md", _doc("UC-nan", weight=".nan"))
@@ -556,6 +564,7 @@ def test_an_unreadable_file_is_no_change(transient: Path, write: Write) -> None:
         locked.chmod(0o644)
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#memo-writes")
 def test_loads_with_a_supplied_list_or_reader_never_write(transient: Path, write: Write, parses: list[str]) -> None:
     _base(write)
     files = sorted((transient / "docs").rglob("*.md"))
@@ -572,6 +581,7 @@ def test_loads_with_a_supplied_list_or_reader_never_write(transient: Path, write
     assert ((transient / MEMO).read_bytes(), (transient / MEMO).stat().st_mtime_ns) == before
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#memo-writes")
 def test_a_supplied_list_reuses_the_memo(transient: Path, write: Write, parses: list[str]) -> None:
     _base(write)
     _load(transient)

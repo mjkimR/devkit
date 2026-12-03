@@ -10,6 +10,7 @@ from devkit_docs.features.documents import DocumentIndex, parse_document
 from devkit_docs.features.documents.models.ids import Kind
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#historical-documents")
 def test_milestone_history_and_current_incoming_members(workspace: Path, write) -> None:
     write("docs/roadmap/MS-old.md", "---\nid: MS-old\nstatus: done\n---\n")
     write("docs/roadmap/MS-next.md", "---\nid: MS-next\nstatus: planned\ndepends_on: [MS-old]\n---\n")
@@ -26,6 +27,7 @@ def test_milestone_history_and_current_incoming_members(workspace: Path, write) 
     assert history.exit_code == 0 and "[DOCUMENT: MS-old" in history.stdout
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#provenance")
 def test_kind_scoped_fields_and_unresolved_provenance() -> None:
     document = parse_document("docs/a.md", "---\nid: CAP-A-a\nmilestone: MS-a\ndepends_on: []\n---\n")
     assert document is not None and len(document.issues) == 2 and document.references == []
@@ -40,6 +42,7 @@ def test_kind_scoped_fields_and_unresolved_provenance() -> None:
 
 
 @pytest.mark.parametrize("status", ["done", "dropped"])
+@pytest.mark.contract("CAP-DOCS-document-model#historical-documents")
 def test_archived_identity_refs_and_cli_history(workspace: Path, write, status: str) -> None:
     path = f"docs/roadmap/_archive/MS-old-{status}.md"
     identifier = f"MS-old-{status}"

@@ -131,6 +131,7 @@ def test_fix_leaves_accepted_and_malformed_files_alone(tmp_path: Path) -> None:
     assert all((tmp_path / path).read_text() == text for path, text in texts.items())
 
 
+@pytest.mark.contract("CAP-GOV-spec-rules#namespaces")
 def test_namespace_docs_roots_are_checked(tmp_path: Path) -> None:
     capability = "docs/packages/api/capabilities/auth/CAP-AUTH-x.md"
     files = {

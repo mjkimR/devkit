@@ -66,6 +66,7 @@ def _reviewing(_root: Path, documents: Sequence[object]) -> Mapping[str, Mapping
     return {"CAP-CORE-x": {"status": "reviewing", "owner": "planning"}}
 
 
+@pytest.mark.contract("CAP-DOCS-document-lookup#shown-status", "CAP-DOCS-document-lookup#extra-fields")
 def test_an_overlay_replaces_the_shown_status_and_adds_fields(
     workspace: Path, write: Write, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -101,6 +102,7 @@ def test_an_overlay_replaces_the_shown_status_and_adds_fields(
         "load fails",
     ],
 )
+@pytest.mark.contract("CAP-DOCS-document-lookup#failure-isolation")
 def test_a_broken_overlay_is_left_out_with_a_warning(
     workspace: Path, write: Write, monkeypatch: pytest.MonkeyPatch, overlay: Callable[..., object] | None
 ) -> None:
@@ -114,6 +116,7 @@ def test_a_broken_overlay_is_left_out_with_a_warning(
     assert notice["code"] == "DOCS_OVERLAY_FAILED" and "extension: a" in notice["advisory"]["details"]
 
 
+@pytest.mark.contract("CAP-DOCS-document-lookup#precedence", "CAP-DOCS-document-lookup#registration")
 def test_a_later_overlay_wins_a_field_both_set(workspace: Path, write: Write, monkeypatch: pytest.MonkeyPatch) -> None:
     write("docs/capabilities/core/CAP-CORE-x.md", CAPABILITY)
     _install(monkeypatch, b=lambda _root, _documents: {"CAP-CORE-x": {"owner": "second"}}, a=_reviewing)
@@ -121,6 +124,7 @@ def test_a_later_overlay_wins_a_field_both_set(workspace: Path, write: Write, mo
     assert record["owner"] == "second" and record["status"] == "reviewing"
 
 
+@pytest.mark.contract("CAP-DOCS-document-lookup#failure-isolation")
 def test_a_failed_overlay_is_a_warning_under_strict(
     workspace: Path, write: Write, monkeypatch: pytest.MonkeyPatch
 ) -> None:

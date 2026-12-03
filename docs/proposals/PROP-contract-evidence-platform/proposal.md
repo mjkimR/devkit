@@ -2,7 +2,7 @@
 id: PROP-contract-evidence-platform
 title: Contract evidence backfill for harness, distribution and foundation package tests
 summary: Marks existing harness, distribution and foundation package tests that verify a capability rule with contract markers, and reports rules without evidence as unverified.
-status: draft                         # draft | reviewing | accepted | rejected
+status: accepted                  # draft | reviewing | accepted | rejected
 created_at: 2026-12-03
 target_area: capabilities/harness/
 priority: high                        # critical | high | medium | low
@@ -78,11 +78,14 @@ Decided direction inherited from the parent (user), numbered as in the parent:
 
 Scope:
 
-- Add `contract` markers to existing harness, distribution and foundation package tests that verify capability rules in the areas
-  DIST, HARN, GATE, WT, CMP, COLL, HOST, INT, MCP, CLI, ADV and GEN.
-- Report the rules of these areas left without evidence as unverified.
+- Add `contract` markers to the existing tests under this proposal's owned paths that verify a capability rule, whatever
+  the rule's area (host decision applying the user-approved split by test package): mainly the areas DIST, HARN, GATE,
+  WT, CMP, COLL, HOST, INT, MCP, CLI, ADV and GEN, plus the DLV and GOV capabilities implemented in `devkit-agt`,
+  `devkit-catalog` and `tools/devkit-dev`. The sibling backfill proposals tag only their own test directories, so no
+  two of them edit the same file.
+- Report the rules of these capabilities left without evidence as unverified.
 
-Backfill rules (user, shared by `PROP-contract-evidence-docs`, `SPEC-contract-evidence-spec` and
+Backfill rules (user, shared by `SPEC-contract-evidence-docs`, `SPEC-contract-evidence-spec` and
 `PROP-contract-evidence-platform`):
 
 - Mark existing tests only. A rule without an existing verifying test is reported unverified; writing new tests is out
@@ -103,6 +106,70 @@ Non-Goals:
 - Tagging tests that only touch a rule without verifying it.
 
 Transition cost is not a constraint (user).
+
+### Planning decisions
+
+Measured at 6c65d74b5 (`materials/baseline.md` holds the per-capability counts). The scope follows the owned test
+paths, not a rule area (host decision applying the user-approved split by test package).
+
+- **Rules in reach**: about 382 rule IDs, 0 covered, of 685 in the Living Spec:
+  - 126 in the 15 capability documents of the areas DIST, HARN, GATE, WT, CMP, COLL, INT, CLI, ADV and GEN. Seven
+    documents of these areas carry no rule ID (`CAP-HOST-lifecycle-observation`, `CAP-MCP-runtime-registration`,
+    `CAP-HARN-isolated-execution`, `CAP-DIST-context-and-playbooks`, `CAP-DIST-content-packages`,
+    `CAP-DIST-manifest-spec`, `CAP-COLL-shared-artifacts`); they have nothing to tag, and adding rule IDs is out of
+    scope.
+  - 220 in the DLV capabilities implemented in `devkit-catalog`, `devkit-agt` and `tools/devkit-dev`, and 36 in
+    `CAP-GOV-rules-engine`, `CAP-GOV-evaluation-lifecycle` and `CAP-GOV-rule-authoring`.
+  - A rule of another capability (for example `CAP-DLV-workflow-orchestration` or `CAP-DLV-project-policy`, partly
+    implemented in `devkit-agt`) is tagged when an owned test verifies it.
+- **Counting**: `devkit docs evidence --area` keeps capabilities whose frontmatter `area` contains the given text, not
+  the ID prefix. The area values `distribution`, `harness`, `gate`, `worktree`, `compact`, `collaboration`,
+  `integration`, `cli`, `advisory` and `generated` belong to this proposal alone; `delivery` and `governance` are
+  shared with the sibling backfill proposals, so their capabilities are counted per capability ID
+  (`devkit docs evidence <CAP ID>`).
+- **Tests**: about 2,630 test functions in 220 files under the owned `tests/` directories (`packages/devkit` 116
+  files, `devkit-dist` 60, `devkit-core` 21, `devkit-catalog` 10, others 13) plus the 16 owned in-source rule test
+  directories. Every `owns` path has tracked files; the other in-source rule test directories (`devkit-docs`,
+  `devkit-spec`) belong to the sibling backfill proposals.
+- **Criteria**: the shared backfill criteria apply unchanged: (1) a test qualifies only when its assertions would fail
+  if the rule's stated behavior broke; touching the area is not enough; (2) the narrowest test per rule, at most a
+  few per rule, and one test may carry several rule IDs; (3) a class or module marker only when every test in it
+  verifies the rule; (4) each pair is decided by reading the rule text and the test, never by name matching; (5)
+  quality control is a reviewer sample check of tagged pairs in Development review, not per-pair approval; (6) the
+  final report gives the before/after counts. Refinements for this proposal:
+  - A rule with several obligations (for example an IF/THEN refusal and its error code) qualifies when the test
+    asserts the outcome the rule states; a `MUST NOT` rule needs a test asserting the refusal or absence.
+  - A rule that describes agent-facing guidance (many DLV skill-bundle rules) qualifies only through a test asserting
+    the shipped content or behavior the rule states; a test that only loads or projects the bundle does not.
+  - A rule verified only by a test outside this write scope stays unverified here; the final report names that test
+    as a candidate.
+  - The change adds only `pytest.mark.contract` markers (decorator, `pytestmark` or a `pytest.param` mark) and an
+    `import pytest` where missing; no test body, assertion, fixture, parametrization or source changes.
+  - `just test-dist` accepts `devkit-dist` markers without validating them; the workspace collection behind
+    `devkit docs evidence` validates every marker.
+- **Size**: `L` by the size definition (one feature spec, one task kind, no cross-package design choice), but the
+  volume roughly tripled with the package-based scope. The proposal stays one proposal (host decision on question
+  `split`; the user may override).
+- **Development fan-out**: Development fans the reading out to parallel nested subagents, each owning whole packages
+  or whole test files; no two subagents write the same file. The `code-reviewer` sample check still covers every
+  touched capability document.
+- **Development effort**: `medium` holds: the change spans nine packages and the reviewer sample check of criterion
+  (5) needs the independent `code-reviewer` pass.
+
+Acceptance criteria:
+
+1. Every added marker names a resolving rule ID; the workspace collection (`uv run devkit docs evidence`) reports no
+   collection error.
+2. The diff under the owned paths adds only `contract` markers and missing `import pytest` lines; `just test-affected`
+   and `just test-dist` pass.
+3. Each tagged pair meets criteria (1) to (4); the `code-reviewer` samples pairs from every touched capability
+   document, and each loose tag it finds is removed or corrected before completion.
+4. The final report gives before and after `rules` and `covered` per owned area value (`devkit docs evidence --area
+   <value>`) and per DLV and GOV capability in reach (`devkit docs evidence <CAP ID>`), lists the rules in reach still
+   without evidence as unverified, and names the out-of-scope candidate tests of the refinement above.
+
+Baseline: the before counts are all `covered=0`; a development worker reproduces them in its worktree before adding
+markers.
 
 ## 4. Lifecycle & Retirement Criteria
 

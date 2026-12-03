@@ -40,6 +40,7 @@ def settled(workspace: Path, write: Write) -> Path:
     return workspace
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#terminal-statuses")
 def test_terminal_statuses_are_hidden_by_default(settled: Path) -> None:
     result = _docs("list", "feedback", "decision", "proposal", workspace=settled)
     assert result.exit_code == 0
@@ -86,6 +87,7 @@ def test_no_hint_without_hidden_documents(workspace: Path, write: Write) -> None
     assert "[HISTORY_CMD:" not in result.stdout
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#terminal-statuses", "CAP-DOCS-document-search#candidates")
 def test_every_kind_selection_and_search_follow_the_rule(settled: Path) -> None:
     listed = _docs("list", workspace=settled)
     assert sorted(_ids(listed)) == ["ADR-kept", "FB-open", "PROP-live"]
@@ -110,6 +112,7 @@ def test_every_kind_selection_and_search_follow_the_rule(settled: Path) -> None:
     assert sorted(hit["id"] for hit in json.loads(every.stdout)["hits"]) == sorted(f"FB-{s}" for s in FEEDBACK)
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#terminal-statuses")
 def test_historical_ids_stay_resolvable(settled: Path) -> None:
     result = _docs("resolve", "ADR-old", workspace=settled)
     assert result.exit_code == 0

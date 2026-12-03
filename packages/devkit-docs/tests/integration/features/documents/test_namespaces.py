@@ -201,6 +201,7 @@ def test_list_text_shows_namespaces_only_when_configured(monorepo: Path, monkeyp
     assert first[-1].endswith("--namespace web -w " + str(monorepo) + " --limit 1 --offset 1]")
 
 
+@pytest.mark.contract("CAP-DOCS-document-search#candidates")
 def test_search_follows_the_namespace(monorepo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.chdir(monorepo / "services/api")
     assert set(_ids(_docs(monorepo, "search", "search", "--mode", "lexical", "--format", "json"))) == {

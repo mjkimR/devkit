@@ -81,6 +81,7 @@ def _head(root: Path) -> str:
     ).stdout.strip()
 
 
+@pytest.mark.contract("CAP-DOCS-contract-evidence#missing-evidence-is-data")
 def test_the_report_comes_from_one_real_collection(tmp_path: Path, temporary: Path) -> None:
     root = _project(tmp_path / "project")
     result = _evidence(root, temporary)
@@ -103,6 +104,7 @@ def test_a_named_rule_in_json_lists_its_real_node_ids(tmp_path: Path, temporary:
     assert [test["node"] for test in rules[0]["tests"]] == ["tests/test_a.py::test_one", "tests/test_a.py::test_two"]
 
 
+@pytest.mark.contract("CAP-DOCS-contract-evidence#evidence-report")
 def test_an_empty_test_tree_reports_nothing_collected(tmp_path: Path, temporary: Path) -> None:
     root = _project(tmp_path / "project", tests="")
     result = _evidence(root, temporary, "--uncovered", "--limit", "0")
@@ -110,6 +112,7 @@ def test_an_empty_test_tree_reports_nothing_collected(tmp_path: Path, temporary:
     assert f"[EVIDENCE_SUMMARY: rules=3 covered=0 uncovered=3 collected=0 head={_head(root)}]" in result.stdout
 
 
+@pytest.mark.contract("CAP-DOCS-contract-evidence#evidence-report")
 def test_a_collection_error_is_evidence_collection_failed(tmp_path: Path, temporary: Path) -> None:
     root = _project(
         tmp_path / "project", tests='@__import__("pytest").mark.contract("CAP-A-x#none")\ndef test_a():\n    pass\n'
@@ -121,6 +124,7 @@ def test_a_collection_error_is_evidence_collection_failed(tmp_path: Path, tempor
     assert list(temporary.iterdir()) == []
 
 
+@pytest.mark.contract("CAP-DOCS-contract-evidence#plugin-disabled")
 def test_an_opted_out_project_is_evidence_plugin_disabled(tmp_path: Path, temporary: Path) -> None:
     root = _project(
         tmp_path / "project",
@@ -133,6 +137,7 @@ def test_an_opted_out_project_is_evidence_plugin_disabled(tmp_path: Path, tempor
     assert list(temporary.iterdir()) == []
 
 
+@pytest.mark.contract("CAP-DOCS-contract-evidence#validation-at-collection")
 def test_under_xdist_the_invalid_module_does_not_run(tmp_path: Path, temporary: Path) -> None:
     root = write_project(tmp_path / "project")
     ran = tmp_path / "ran"
@@ -164,6 +169,7 @@ def test_under_xdist_the_invalid_module_does_not_run(tmp_path: Path, temporary: 
     assert not ran.exists()
 
 
+@pytest.mark.contract("CAP-DOCS-contract-evidence#workspace-configuration")
 def test_a_marked_test_collects_under_the_dist_configuration_when_opted_out(tmp_path: Path, temporary: Path) -> None:
     write_file(
         tmp_path,

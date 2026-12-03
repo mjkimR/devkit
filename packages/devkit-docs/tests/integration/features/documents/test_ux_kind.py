@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
 from click.testing import CliRunner
 from devkit_agt.features.rules.services.testing import check
 from devkit_dist.cli import cli
@@ -36,6 +37,7 @@ def test_a_ux_document_is_indexed_listed_and_searched(workspace: Path, write: Wr
     assert "[HIT: UX-login " in _run(workspace, "search", "login screen", "--mode", "lexical")
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#summary")
 def test_format_and_summary_rules_check_ux_documents(tmp_path: Path) -> None:
     files = {
         LOGIN: TEXT.replace("status: draft\n", ""),
