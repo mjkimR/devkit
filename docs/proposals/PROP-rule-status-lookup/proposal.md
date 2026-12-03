@@ -2,7 +2,7 @@
 id: PROP-rule-status-lookup
 title: Computed rule status from contract markers, rule lookup and per-area status report
 summary: Computes rule status from collected contract markers and in-text markers with no stored state, and adds a rule lookup and a per-area JSON status report generated at HEAD.
-status: draft                         # draft | reviewing | accepted | rejected
+status: reviewing                     # draft | reviewing | accepted | rejected
 created_at: 2026-12-03
 target_area: capabilities/documents/
 priority: high                        # critical | high | medium | low
