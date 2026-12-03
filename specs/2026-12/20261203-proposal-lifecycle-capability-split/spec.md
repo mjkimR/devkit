@@ -2,7 +2,7 @@
 id: SPEC-proposal-lifecycle-capability-split
 title: Split CAP-DLV-proposal-lifecycle into single-capability documents
 summary: Splits CAP-DLV-proposal-lifecycle into one capability document per capability and repoints live references, so rule IDs later derive once from final single-capability documents.
-status: in-progress
+status: completed
 created: 2026-12-03
 decomposed_from: PROP-capability-contract-status
 related_capabilities:
