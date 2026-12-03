@@ -44,6 +44,7 @@ def test_a_selected_bundle_change_carries_its_sync_outputs(environment: str) -> 
 
 # SPEC-seeded-paths-in-boundaries AC-03
 @pytest.mark.parametrize("environment", ENVIRONMENTS)
+@pytest.mark.contract("CAP-DLV-delivery-roles#host-acceptance")
 def test_the_host_checks_each_sync_output_against_the_receipt(environment: str) -> None:
     validate = raw(WORKER_RESULTS, environment)
     assert_rule(validate, "`(sync output)`", "`<accepted>`", "`<returned>`", "scope pass", "no evidence")

@@ -207,6 +207,7 @@ def test_support_roles_shell_access() -> None:
 
 
 @pytest.mark.parametrize("role", WORKERS)
+@pytest.mark.contract("CAP-DLV-delivery-workflows#only-the-workers-write-to-git")
 def test_a_worker_commits_its_result_and_records_in_its_worktree(role: str) -> None:
     # ADR-worker-delivers-committed-result; 01 §4.1-4.2: one-shot workers write their own records and commit.
     metadata, body = _contract(role)
@@ -224,6 +225,7 @@ def test_a_worker_commits_its_result_and_records_in_its_worktree(role: str) -> N
     assert "do not write envelope files" not in flat(body)
 
 
+@pytest.mark.contract("CAP-DLV-delivery-workflows#no-development-direction-gate")
 def test_the_development_worker_commits_at_stage_boundaries_and_on_a_problem() -> None:
     body = _contract("development-worker")[1]
     for tokens in (
@@ -312,6 +314,7 @@ def test_the_planning_worker_keeps_its_worker_obligations() -> None:
 
 
 @pytest.mark.parametrize("role", [r for r in ROLES if r not in (*WORKERS, "git-operator")])
+@pytest.mark.contract("CAP-DLV-delivery-workflows#only-the-workers-write-to-git")
 def test_every_other_role_stays_read_only(role: str) -> None:
     assert _contract(role)[0]["x-git-actions"] == ["read"]
 
@@ -346,6 +349,7 @@ def test_tasks_name_the_docs_a_worker_must_write() -> None:
     assert_rule(raw(TASKS), "development worker", "scope extension:", "name expected `docs/` paths initially")
 
 
+@pytest.mark.contract("CAP-DLV-delivery-roles#host-acceptance")
 def test_the_host_validates_the_committed_range_and_blocks_a_failure() -> None:
     delegate = raw(DELEGATE)
     assert_rule(delegate, "worker", "commits only", "activity branch")

@@ -14,6 +14,7 @@ from devkit_spec.base.errors import SpecConfigError
 from devkit_spec.features.policy.services.config import FEEDBACK_CHOICES, FeedbackConfig, read_spec_config
 
 
+@pytest.mark.contract("CAP-DLV-project-policy#feedback-defaults")
 def test_missing_and_empty_tables_use_repository_defaults(workspace: Path, write: Write) -> None:
     assert read_spec_config(workspace).feedback == FeedbackConfig()
     write(".devkit/config.toml", "[tool.spec.feedback]\n")
@@ -50,6 +51,7 @@ def test_invalid_shape_or_unknown_keys(workspace: Path, write: Write, body: str)
         read_spec_config(workspace)
 
 
+@pytest.mark.contract("CAP-DLV-project-policy#feedback-consumption")
 def test_policy_exposes_configured_values_alongside_stage_switch(workspace: Path, write: Write) -> None:
     write(
         ".devkit/config.toml",

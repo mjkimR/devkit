@@ -91,12 +91,14 @@ def test_missing_id_and_frontmatter(tmp_path: Path) -> None:
     assert _found(check(RULE, tmp_path, files))[0][2].startswith("frontmatter is malformed")
 
 
+@pytest.mark.contract("CAP-GOV-spec-rules#history")
 def test_completed_bundles_only_when_targeted(tmp_path: Path) -> None:
     files = {SPEC: _spec("completed"), RECORD: _record("status: done\n")}
     assert check(RULE, tmp_path, files) == []
     assert len(_found(check(RULE, tmp_path, targets=[RECORD]))) == 2
 
 
+@pytest.mark.contract("CAP-GOV-spec-rules#targeting")
 def test_only_targets_are_reported(tmp_path: Path) -> None:
     files = {SPEC: _spec(), RECORD: _record("status: done\ntargets: []\n")}
     assert check(RULE, tmp_path, files, targets=[SPEC]) == []

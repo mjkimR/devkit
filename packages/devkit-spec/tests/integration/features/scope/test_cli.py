@@ -70,6 +70,7 @@ def test_retired_commands_are_usage_errors(repo: Path, command: str) -> None:
     assert "[SCOPE_ACK" not in result.output
 
 
+@pytest.mark.contract("CAP-COLL-work-scope-registry#idempotent-release")
 def test_release_and_sweep_after_creation_registration(worktrees: tuple[Path, Path], repo: Path) -> None:
     a, b = worktrees
     _register(a, SPEC)

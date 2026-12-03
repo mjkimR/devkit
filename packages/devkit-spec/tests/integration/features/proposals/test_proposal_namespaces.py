@@ -24,6 +24,7 @@ def _meta(path: Path) -> dict[str, object]:
     return data
 
 
+@pytest.mark.contract("CAP-DLV-spec-bundles#optional-fields")
 def test_proposal_and_spec_record_the_namespace(workspace: Path, write: Write) -> None:
     write(".devkit/config.toml", CONFIG)
     proposal = workspace / CreateProposalUseCase().execute(workspace, "a", namespace="api", today=TODAY).path
@@ -41,6 +42,7 @@ def test_proposal_and_spec_record_the_namespace(workspace: Path, write: Write) -
     assert "namespace" not in _meta(spec_dir(workspace, "e") / "spec.md")
 
 
+@pytest.mark.contract("CAP-DLV-spec-bundles#validate-before-writing")
 def test_unknown_namespace_is_an_argument_error(workspace: Path, write: Write) -> None:
     with pytest.raises(ArgumentError) as raised:
         CreateProposalUseCase().execute(workspace, "a", namespace="api", today=TODAY)
@@ -87,6 +89,7 @@ def test_handoff_carries_the_namespace(workspace: Path, write: Write) -> None:
     assert "namespace" not in _meta(spec_dir(workspace, "b") / "spec.md")
 
 
+@pytest.mark.contract("CAP-DLV-proposal-planning#validate-everything-before-writing")
 @pytest.mark.parametrize("value", ["web", "3", "[api]"])
 def test_handoff_refuses_an_unknown_namespace(workspace: Path, write: Write, value: str) -> None:
     write(".devkit/config.toml", CONFIG)
@@ -105,6 +108,7 @@ def _new(workspace: Path, *args: str) -> list[str]:
     return result.stdout.splitlines()
 
 
+@pytest.mark.contract("CAP-DLV-spec-bundles#optional-fields")
 def test_new_bundles_take_the_namespace_of_the_current_directory(
     workspace: Path, write: Write, monkeypatch: pytest.MonkeyPatch
 ) -> None:

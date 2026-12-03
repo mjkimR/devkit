@@ -1,0 +1,17 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-03T09:19:45.221582Z'
+status: completed
+summary: 'Development specify to final-change-report: 325 contract tags on 247 existing tests via five parallel file-disjoint taggers; code-reviewer PASS (80+ pairs, all 21 tagged capabilities; P3 sync-output exception waived); no Living Spec impact. Evidence delivery 0->106/361, governance 0->3/57; primary 109/162 covered. Sync output: .devkit/installation.json (declared on Task 1.1).'
+findings: []
+checks:
+  sync_start: PASS exit=0
+  tests: 'PASS just test-affected full: 7217 passed, 1 pre-existing failure (compact test_cli long-path RUN); touched E2E 88 passed, 1 pre-existing tomlkit failure'
+  build: PASS collect-only 7670
+  lint: PASS rules check --ci --base 0073a5806, ruff, git diff --check, sync --check
+diff_scope:
+  base: ''
+  head: 89abaaeb5ed08245c1e5b066ef4dfecbc70a05d4
+activity_effort: medium

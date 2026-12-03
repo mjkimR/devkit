@@ -464,6 +464,7 @@ def test_composed_formal_maintenance(tmp_path: Path, docs_root: str, directory: 
 
 
 @pytest.mark.parametrize("multi_role", [False, True])
+@pytest.mark.contract("CAP-DLV-proposal-planning#formal-responsibility-impact")
 def test_source_bound_sdd_impact_plan_review_and_reconcile(tmp_path: Path, multi_role: bool) -> None:
     e = Exercise(tmp_path / "impact")
     e.write("app.py", 'import json\nprint(json.dumps(["ready"]))\n')

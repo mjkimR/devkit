@@ -57,6 +57,7 @@ def test_locate_defaults_and_configuration(repo: Path, tmp_path: Path) -> None:
         locate(outside, ScopeConfig(), Deadline(10))
 
 
+@pytest.mark.contract("CAP-COLL-work-scope-registry#idempotent-release")
 def test_register_release_flow(repo: Path) -> None:
     session = open_session(repo)
     assert own(session) is None, "a worktree without a token owns no record"
@@ -85,6 +86,7 @@ def test_register_release_flow(repo: Path) -> None:
     assert not (session.location.shared_path / session.location.namespace / "journal.jsonl").exists()
 
 
+@pytest.mark.contract("CAP-COLL-work-scope-registry#unknown-is-not-no-overlap")
 def test_creation_records_declarations_and_dirty_paths_without_a_committed_range(repo: Path, tmp_path: Path) -> None:
     linked = tmp_path / "repo-wt-dev-s"
     git(repo, "worktree", "add", "-q", "-b", "dev-s", str(linked))
@@ -128,6 +130,7 @@ def test_a_dirty_path_timeout_fails_the_registration(
     assert session.registry.query(session.location.namespace, Deadline(5))[0] == [], "nothing is registered"
 
 
+@pytest.mark.contract("CAP-COLL-work-scope-registry#one-token-per-worktree")
 def test_second_registration_in_a_worktree_is_refused(repo: Path) -> None:
     session = open_session(repo)
     RegisterScopeUseCase().execute(session, SPEC, "first")
@@ -136,6 +139,7 @@ def test_second_registration_in_a_worktree_is_refused(repo: Path) -> None:
     assert [item.task_id for item in session.registry.query(session.location.namespace, Deadline(5))[0]] == ["first"]
 
 
+@pytest.mark.contract("CAP-COLL-work-scope-registry#one-token-per-worktree")
 def test_a_registration_that_loses_the_token_race_is_rolled_back(repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     session = open_session(repo)
     namespace = session.location.namespace
@@ -199,6 +203,7 @@ def test_save_token_is_exclusive(tmp_path: Path) -> None:
     assert [entry.name for entry in path.parent.iterdir()] == [TOKEN_FILE], "no temporary file is left"
 
 
+@pytest.mark.contract("CAP-COLL-work-scope-registry#one-token-per-worktree")
 def test_a_failed_rollback_is_a_detail_of_the_original_error(repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     session = open_session(repo)
 
@@ -222,6 +227,7 @@ def test_a_failed_rollback_is_a_detail_of_the_original_error(repo: Path, monkeyp
     assert "scope timeout" in raised.value.details[0]
 
 
+@pytest.mark.contract("CAP-COLL-work-scope-registry#idempotent-release")
 def test_release_of_a_named_task(repo: Path) -> None:
     session = open_session(repo)
     # Without a token nothing of this worktree is registered: release succeeds and changes nothing (its --help).

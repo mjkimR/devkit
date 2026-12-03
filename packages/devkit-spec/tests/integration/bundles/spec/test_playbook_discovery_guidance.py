@@ -33,6 +33,7 @@ def _intake_step(environment: str) -> str:
 
 # AC-01
 @pytest.mark.parametrize("environment", ["local", "cloud"])
+@pytest.mark.contract("CAP-HARN-agent-guidance#playbooks-offered-at-intake-run-on-confirmation")
 def test_intake_runs_one_bounded_search_before_classification(environment: str) -> None:
     skill = text(SKILL, environment)
     step = _intake_step(environment)
@@ -49,6 +50,7 @@ def test_intake_runs_one_bounded_search_before_classification(environment: str) 
 
 
 # AC-02
+@pytest.mark.contract("CAP-HARN-agent-guidance#playbooks-offered-at-intake-run-on-confirmation")
 def test_skip_table_conversation_stops_and_not_skipped_cases() -> None:
     step = _intake_step("local")
     for row in (
@@ -77,6 +79,7 @@ def test_selection_rule_offers_operations_never_topics() -> None:
 
 
 # AC-04
+@pytest.mark.contract("CAP-HARN-agent-guidance#playbooks-offered-at-intake-run-on-confirmation")
 def test_confirm_first_offer_silent_no_match_and_recorded_selection() -> None:
     step = _intake_step("local")
     reference = raw(REFERENCE)
@@ -148,6 +151,7 @@ def test_adr_consolidation_groups_by_topic_and_handles_crossing_supersessions() 
 
 
 # AC-08
+@pytest.mark.contract("CAP-HARN-agent-guidance#one-pointer-in-agents-md")
 def test_guidance_pointer_keeps_the_intake_rule_in_one_line() -> None:
     pointer = raw("guidance/spec-pointer.md")
     assert len(pointer.strip().splitlines()) == 1

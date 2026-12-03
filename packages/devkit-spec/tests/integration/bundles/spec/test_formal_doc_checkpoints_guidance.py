@@ -7,6 +7,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+import pytest
 from distsupport.guidance import assert_rule
 from spec_support.bundle_text import raw, text
 
@@ -25,6 +26,7 @@ def _fact_rows(markdown: str) -> list[str]:
     return rows
 
 
+@pytest.mark.contract("CAP-DOCS-documentation-ownership#fact-type-routing")
 def test_one_routing_table_of_fifteen_fact_types_matches_the_capability() -> None:
     """SPEC-formal-doc-padding-trim AC-03: the fact-type and responsibility tables are one table of 15 rows."""
     guide = raw("instructions/living-spec-writing.md")
@@ -42,6 +44,10 @@ def test_one_routing_table_of_fifteen_fact_types_matches_the_capability() -> Non
         assert "| Responsibility / reader question |" not in document
 
 
+@pytest.mark.contract(
+    "CAP-DOCS-documentation-ownership#observable-contract",
+    "CAP-DOCS-documentation-ownership#datasheets",
+)
 def test_capability_design_and_reference_guidance() -> None:
     capability = raw("instructions/capability-writing.md")
     assert "\n## What Stays Out\n" in capability
@@ -56,12 +62,14 @@ def test_capability_design_and_reference_guidance() -> None:
     assert not template.startswith("---") and "| Code | Level | Condition | Fix |" in template
 
 
+@pytest.mark.contract("CAP-DLV-delivery-workflows#living-spec-before-dev-integration")
 def test_the_reconcile_record_indexes_the_formal_assessment() -> None:
     sync = raw("skills/spec-sync/SKILL.md")
     assert "related_designs: [DESIGN-<slug>]" in sync and 'domain: "none: <bounded source-based reason>"' in sync
     assert_rule(text("skills/spec-sync/SKILL.md"), "`formal_docs.<role>", "never both", "body keeps")
 
 
+@pytest.mark.contract("CAP-DLV-delivery-workflows#activity-effort-sets-the-review-never-the-floor")
 def test_the_reconcile_reviewer_names_four_reimplementability_classes() -> None:
     reviewer = raw("subagents/reconcile-reviewer.md")
     assert_rule(reviewer, "`diff_scope` adds or changes", "never for gaps older")

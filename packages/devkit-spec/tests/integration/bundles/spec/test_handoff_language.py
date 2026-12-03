@@ -7,6 +7,10 @@ from devkit_spec.features.delivery.usecases.native_handoff import HandoffPreview
 @pytest.mark.parametrize(
     ("policy", "effort", "authority"), [("ask", "low", "host-conversation"), ("auto", "medium", "policy")]
 )
+@pytest.mark.contract(
+    "CAP-DLV-delivery-workflows#decision-boundaries-and-authority",
+    "CAP-DLV-project-policy#decision-boundaries-and-task-intent",
+)
 def test_handoff_cli_uses_host_or_retained_policy_authority(tmp_path, monkeypatch, policy, effort, authority):
     preview = HandoffPreview(
         tmp_path,
@@ -37,6 +41,7 @@ def test_handoff_cli_uses_host_or_retained_policy_authority(tmp_path, monkeypatc
     assert executed == [(preview, effort)]
 
 
+@pytest.mark.contract("CAP-DLV-delivery-workflows#acceptance")
 def test_automatic_handoff_uses_the_declared_effort(tmp_path, monkeypatch):
     preview = HandoffPreview(tmp_path, "idea", "sha", "main", "/worktree", None, "digest", "title", "", "plan", "high")
     monkeypatch.setattr("devkit_spec.features.delivery.usecases.native_handoff.prepare", lambda *args: preview)

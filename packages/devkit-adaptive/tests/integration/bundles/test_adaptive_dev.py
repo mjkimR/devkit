@@ -39,6 +39,7 @@ def test_adaptive_dev_requires_explicit_selection(tmp_path: Path) -> None:
     assert not load_bundle(BUNDLE).auto_select
 
 
+@pytest.mark.contract("CAP-DLV-adaptive-development#explicit-selection")
 def test_adaptive_dev_projects_roles_and_entry_without_seeding_product_state(tmp_path: Path) -> None:
     update_config(tmp_path, agents=["codex", "claude-code", "antigravity"], presets={"adaptive-dev": ["core"]})
     sync_project(tmp_path, _installed())
@@ -87,6 +88,7 @@ def test_adaptive_dev_projects_roles_and_entry_without_seeding_product_state(tmp
     assert not (tmp_path / ".devkit/managed/spec").exists()
 
 
+@pytest.mark.contract("CAP-DLV-adaptive-development#coordinator-led-delegation")
 def test_coordinator_delegates_without_fixed_child_depth_or_budget() -> None:
     skill = BUNDLE / "skills/adaptive-dev"
     assert_rule(
@@ -129,6 +131,7 @@ def test_coordinator_delegates_without_fixed_child_depth_or_budget() -> None:
             assert removed_clause not in text, path
 
 
+@pytest.mark.contract("CAP-DLV-adaptive-development#context-preservation")
 def test_reselection_preserves_project_owned_context_and_settings(tmp_path: Path) -> None:
     update_config(tmp_path, agents=["codex"], presets={"adaptive-dev": ["core"]})
     config = tmp_path / ".devkit/config.toml"
@@ -152,6 +155,7 @@ def test_reselection_preserves_project_owned_context_and_settings(tmp_path: Path
     assert tomllib.loads(config.read_text())["presentation"]["language"] == "ko"
 
 
+@pytest.mark.contract("CAP-DLV-adaptive-development#current-context-ownership")
 def test_roles_keep_optional_execution_and_coordinator_context_ownership() -> None:
     for role in ROLES:
         content = (BUNDLE / f"subagents/{role}.md").read_bytes()
@@ -180,6 +184,7 @@ def test_preset_keeps_product_iteration_without_the_research_entry() -> None:  #
     assert set(bundle.presets["import"]) == IMPORT
 
 
+@pytest.mark.contract("CAP-DLV-adaptive-development#useful-alternatives")
 def test_no_file_names_or_suggests_the_research_entry() -> None:  # SPEC-deep-research-bundle AC-09
     for path in BUNDLE.rglob("*"):
         if path.is_file():
@@ -210,6 +215,7 @@ def test_guidance_is_self_contained_and_references_are_conditional() -> None:
     assert_rule((BUNDLE / "skills/adaptive-dev/references/delegation.md").read_text(), "no SDD envelope")
 
 
+@pytest.mark.contract("CAP-DLV-adaptive-development#one-name")
 def test_bundle_names_only_adaptive_dev() -> None:  # SPEC-rename-incubation-to-adaptive-dev AC-04
     assert load_bundle(BUNDLE).name == "adaptive-dev"
     for path in BUNDLE.rglob("*"):
@@ -226,6 +232,7 @@ def test_bundle_names_only_adaptive_dev() -> None:  # SPEC-rename-incubation-to-
     assert "incubation" not in entry_points
 
 
+@pytest.mark.contract("CAP-DLV-adaptive-development#one-name")
 def test_former_incubation_selection_is_refused(tmp_path: Path) -> None:  # SPEC-rename-incubation-to-adaptive-dev AC-04
     update_config(tmp_path, agents=["codex"], presets={"incubation": ["core"]})
     with pytest.raises(SelectionError) as raised:
@@ -234,6 +241,10 @@ def test_former_incubation_selection_is_refused(tmp_path: Path) -> None:  # SPEC
     assert not (tmp_path / ".devkit/managed/adaptive-dev").exists()
 
 
+@pytest.mark.contract(
+    "CAP-DLV-adaptive-development#explicit-selection",
+    "CAP-DLV-adaptive-development#reusable-execution-contracts",
+)
 def test_agents_only_preserves_sdd_and_projects_no_entry(tmp_path: Path) -> None:
     update_config(tmp_path, agents=["codex", "claude-code", "antigravity"], presets={"adaptive-dev": ["agents"]})
     config = tmp_path / ".devkit/config.toml"
@@ -261,6 +272,7 @@ def test_agents_only_preserves_sdd_and_projects_no_entry(tmp_path: Path) -> None
     assert "`/adaptive-dev`" not in (tmp_path / "AGENTS.md").read_text()
 
 
+@pytest.mark.contract("CAP-DLV-adaptive-development#reusable-execution-contracts")
 def test_extension_model_policy_and_collision_are_transactional(tmp_path: Path) -> None:
     extension = tmp_path / "project-bundle"
     (extension / "subagents").mkdir(parents=True)
@@ -323,6 +335,10 @@ def test_local_role_paths_resolve_from_installed_skill_not_cwd(tmp_path: Path, m
     assert not (skill.parent / "references/roles/builder.md").exists()
 
 
+@pytest.mark.contract(
+    "CAP-DLV-adaptive-development#independent-installation",
+    "CAP-DLV-adaptive-assignments#independent-installation",
+)
 def test_distribution_declares_runtime_and_command_entrypoint() -> None:
     metadata = tomllib.loads((PACKAGE / "pyproject.toml").read_text())
     project = metadata["project"]

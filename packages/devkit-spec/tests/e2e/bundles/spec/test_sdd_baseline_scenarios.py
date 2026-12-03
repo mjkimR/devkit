@@ -13,6 +13,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 APP = """import json, sys
 from pathlib import Path
 store = Path(sys.argv[1])
@@ -146,6 +148,11 @@ class Exercise:
         return path
 
 
+@pytest.mark.contract(
+    "CAP-DLV-sdd-baseline-adoption#preparation-state",
+    "CAP-DLV-sdd-baseline-adoption#future-routing",
+    "CAP-DLV-delivery-workflows#explicit-task-authorization",
+)
 def test_ready_product_activates_exact_effects_and_next_change_uses_sdd(tmp_path: Path) -> None:
     exercise = Exercise(tmp_path / "consumer")
     assert "[integration]" not in (exercise.root / ".devkit/config.toml").read_text()
@@ -209,6 +216,7 @@ def test_changed_source_invalidates_observation_until_rechecked(tmp_path: Path) 
     assert exercise.config()["development"]["approach"] == "adaptive-dev"
 
 
+@pytest.mark.contract("CAP-DLV-sdd-baseline-adoption#partial-failure")
 def test_actual_sync_failure_reports_partial_state_and_supported_recovery(tmp_path: Path) -> None:
     exercise = Exercise(tmp_path / "consumer")
     exercise.verify_product()
@@ -233,6 +241,7 @@ def test_actual_sync_failure_reports_partial_state_and_supported_recovery(tmp_pa
     )
 
 
+@pytest.mark.contract("CAP-DLV-sdd-baseline-adoption#retained-coverage")
 def test_formal_baseline_coverage_gaps_and_source_invalidation(tmp_path: Path) -> None:
     exercise = Exercise(tmp_path / "formal-baseline")
     guide = (exercise.root / ".devkit/managed/spec/playbooks/sdd-baseline/SKILL.md").read_text()

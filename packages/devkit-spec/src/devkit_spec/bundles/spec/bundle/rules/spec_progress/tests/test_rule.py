@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
 from devkit_agt.features.rules import Severity
 from devkit_agt.features.rules.services.testing import check, load_rule, write_files
 
@@ -35,6 +36,7 @@ def test_started_draft_or_planned_specs_are_reported(tmp_path: Path) -> None:
     assert violations[started].message == (f"Spec status 'planned' of {started} is behind its tasks: 1 of 2 checked")
 
 
+@pytest.mark.contract("CAP-GOV-spec-rules#fixes")
 def test_fix_sets_in_progress_in_place(tmp_path: Path) -> None:
     spec = _bundle(tmp_path, "started", "planned", "- [x] A\n- [ ] B\n")
     path = tmp_path / spec

@@ -40,6 +40,7 @@ def _add_rule(worktree: Path, source: str) -> None:
         "import not_an_installed_distribution_xyz\n",
     ],
 )
+@pytest.mark.contract("CAP-INT-mcp-services#content-boundary")
 def test_upgrade_merges_without_importing_source_rules(tmp_path: Path, synced_template: Path, source: str) -> None:
     repo = _make_synced_repo(tmp_path, synced_template)
     worktree = _start_worktree(repo, "dev-newrule", tmp_path / "wt-newrule")
@@ -51,6 +52,7 @@ def test_upgrade_merges_without_importing_source_rules(tmp_path: Path, synced_te
     assert not worktree.exists()
 
 
+@pytest.mark.contract("CAP-INT-mcp-services#content-boundary")
 def test_future_receipt_schema_does_not_require_old_reader(tmp_path: Path, synced_template: Path) -> None:
     repo = _make_synced_repo(tmp_path, synced_template)
     worktree = _start_worktree(repo, "dev-future", tmp_path / "wt-future")

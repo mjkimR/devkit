@@ -27,6 +27,7 @@ def test_triage_is_delegated_above_five_open_items_on_a_native_host() -> None:
     assert_rule(hygiene, "commit", "body names the `triage` role", "when one was used")
 
 
+@pytest.mark.contract("CAP-DLV-proposal-planning#backlog-changes-only-a-draft-not-in-planning")
 def test_the_decomposer_runs_from_backlog_only_and_the_host_verifies_and_applies() -> None:
     backlog = raw(BACKLOG)
     for rule in (
@@ -118,6 +119,7 @@ def test_the_snapshot_replaces_the_status_comparison() -> None:
     assert_rule(raw(DELEGATE), "`git diff --name-only <before> <after>`", "snapshots", "before and after the run")
 
 
+@pytest.mark.contract("CAP-DLV-proposal-planning#backlog-changes-only-a-draft-not-in-planning")
 def test_the_size_gate_reads_as_decompose_first_everywhere() -> None:
     assert_rule(raw(BACKLOG), "decompose first", "never edit the size to pass")
     # The workflow and the pickup reference point at the backlog's gate instead of restating it.

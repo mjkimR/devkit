@@ -216,6 +216,7 @@ def test_processes_register_and_release_concurrently_through_flock(tmp_path: Pat
 
 
 @pytest.mark.skipif(os.geteuid() == 0, reason="permissions are not enforced for root")
+@pytest.mark.contract("CAP-COLL-work-scope-registry#atomic-publication")
 def test_write_failure_leaves_the_records_intact(tmp_path: Path) -> None:
     fs = registry(tmp_path)
     fs.register(record("a", "/wt/a"), Deadline(5))

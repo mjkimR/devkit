@@ -33,6 +33,7 @@ def test_orchestrate_no_longer_requires_a_base_merge_before_integration() -> Non
     assert_rule(operations, "merges a conflict-free moved target itself", "a base merge after a reported conflict")
 
 
+@pytest.mark.contract("CAP-DLV-delivery-workflows#batching", "CAP-DLV-delivery-workflows#recovery")
 def test_orchestrate_completion_runs_the_batch_tests_once_finished_units_include_held_ones() -> None:
     orchestrate = raw("skills/spec-orchestrate/SKILL.md")
     completion = orchestrate.split("## Completion", 1)[1]
@@ -94,6 +95,7 @@ def test_seeded_generated_artifacts_are_presented_and_regenerated_on_the_base(en
         assert_rule(integrate, "5. Run `devkit integration prepare", "generated artifacts it keeps from one side")
 
 
+@pytest.mark.contract("CAP-DLV-delivery-workflows#final-verification")
 def test_batch_test_run_regenerates_stale_generated_artifacts_first() -> None:
     completion = raw("skills/spec-orchestrate/SKILL.md").split("## Completion", 1)[1]
     assert_rule(
@@ -111,6 +113,12 @@ def test_batch_test_run_regenerates_stale_generated_artifacts_first() -> None:
 
 
 @pytest.mark.parametrize("environment", ["local", "cloud"])
+@pytest.mark.contract(
+    "CAP-DLV-delivery-workflows#final-verification",
+    "CAP-DLV-delivery-workflows#completion-evidence",
+    "CAP-DLV-delivery-workflows#recovery",
+    "CAP-DLV-delivery-workflows#batching",
+)
 def test_final_verification_follows_landing_setup_and_regeneration(environment):
     integrate = raw("skills/spec-integrate/SKILL.md", environment)
     markers = [

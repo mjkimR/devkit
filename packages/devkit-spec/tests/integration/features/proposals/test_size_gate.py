@@ -71,6 +71,7 @@ def test_one_size_predicate(meta: dict[str, Any], blocked: str | None) -> None:
     assert size_blocker(meta) == blocked
 
 
+@pytest.mark.contract("CAP-DLV-proposal-planning#backlog-changes-only-a-draft-not-in-planning")
 @pytest.mark.parametrize("policy", ["ask", "auto"])
 @pytest.mark.parametrize("size", ["XL", "xl"])
 def test_an_xl_draft_leaves_plan_intent_unmet_at_next(tmp_path: Path, policy: str, size: str) -> None:
@@ -115,6 +116,7 @@ def _accept_check(root: Path) -> Result:
                 "--format", "json")  # fmt: skip
 
 
+@pytest.mark.contract("CAP-DLV-proposal-acceptance#planning-policy")
 def test_a_direct_acceptance_check_names_the_size_blocker(tmp_path: Path) -> None:
     root = _repo(tmp_path)
     proposal = _draft(root, "L")

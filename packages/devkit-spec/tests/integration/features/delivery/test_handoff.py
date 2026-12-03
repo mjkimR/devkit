@@ -61,6 +61,7 @@ def test_handoff_registers_after_writing_spec_and_preserves_notices(accepted_wor
     }
 
 
+@pytest.mark.contract("CAP-DLV-proposal-handoff#workflow-binding", "CAP-DLV-proposal-handoff#removal")
 def test_registration_failure_is_silent_after_a_successful_handoff(accepted_worktree: Path) -> None:
     root = accepted_worktree
     session = open_session(root)

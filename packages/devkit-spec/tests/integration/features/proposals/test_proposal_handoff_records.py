@@ -76,6 +76,11 @@ def _spec_records(root: Path, slug: str) -> list[dict[str, object]]:
     return [yaml.safe_load(path.read_text(encoding="utf-8")) for path in sorted(directory.iterdir())]
 
 
+@pytest.mark.contract(
+    "CAP-DLV-proposal-planning#workflow-records-stay-behind-acceptance-carries-by-name",
+    "CAP-DLV-proposal-planning#removal-last",
+    "CAP-DLV-proposal-handoff#removal",
+)
 def test_drops_the_unit_records_and_carries_the_rest(workspace: Path, write: Write) -> None:
     proposal = _proposal(workspace, "records")
     unit = UNIT.format(slug="records")
@@ -115,6 +120,10 @@ def test_records_alone_create_no_materials_directory(workspace: Path) -> None:
     assert len(result.dropped_records) == 2
 
 
+@pytest.mark.contract(
+    "CAP-DLV-proposal-planning#workflow-records-stay-behind-acceptance-carries-by-name",
+    "CAP-DLV-proposal-handoff#gates",
+)
 def test_carries_only_plan_accept_and_drops_historical_intent(workspace: Path) -> None:
     accept(_proposal(workspace, "carry"))
     _answered(workspace, "carry")
@@ -152,6 +161,7 @@ def test_keeps_who_answered(workspace: Path) -> None:
     assert [record["by"] for record in _spec_records(workspace, "remote")] == ["autohub"]
 
 
+@pytest.mark.contract("CAP-DLV-proposal-planning#approval-is-explicit-and-recorded")
 @pytest.mark.parametrize(
     "records",
     [
@@ -240,6 +250,7 @@ def test_records_nothing_for_an_unbound_spec(workspace: Path) -> None:
     assert _spec_records(workspace, "loose") == []
 
 
+@pytest.mark.contract("CAP-DLV-proposal-planning#workflow-records-stay-behind-acceptance-carries-by-name")
 def test_a_recording_failure_is_a_warning(workspace: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     accept(_proposal(workspace, "fails"))
     _answered(workspace, "fails")
