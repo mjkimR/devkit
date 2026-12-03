@@ -74,8 +74,10 @@ option A' that an earlier Planning turn proposed.
    `pytest-xdist` other modules may still run, since stopping the whole distributed run would depend on xdist
    internals. → CAP-DOCS-contract-evidence (planned) rule "Validation at collection" (MUST).
 5. The project is the devkit project containing pytest's `rootpath`, found the way `devkit docs` commands find it
-   from the working directory. A project with no capability documents or no `.devkit/` has an empty rule set, so
-   every marker argument there fails with `DOCS_RULE_UNRESOLVED`; there is no separate code. A project lookup that
+   from the working directory. An argument that does not resolve fails with the shared resolution's own code:
+   `DOCS_ID_UNRESOLVED` or `DOCS_ID_DUPLICATE` for its document part, `DOCS_RULE_UNRESOLVED` or
+   `DOCS_RULE_DUPLICATE` for its rule part. A project with no capability documents or no `.devkit/` resolves no
+   document, so every marker there fails with `DOCS_ID_UNRESOLVED`; there is no separate code. A project lookup that
    raises (for example `DEVKIT_ROOT_NESTED`) is a collection error of the marked module carrying that code. Every
    collection error of the plugin names the opt-out `-p no:devkit-contract` as the fix when `contract` is the
    project's own marker. → CAP-DOCS-contract-evidence (planned) rules "Validation at collection" and "Opt-out"
@@ -93,9 +95,14 @@ option A' that an earlier Planning turn proposed.
 9. The consumer migration is stated where consumers read upgrades: the upgrade bullets of `guides/INSTALL_GUIDE.md`
    and the `devkit-docs` README name the breaking behavior (a test carrying the project's own `contract` marker now
    fails collection) and the opt-out `-p no:devkit-contract` in the project's pytest `addopts`, with its own
-   `markers` declaration, and tell an upgraded environment to sync. The change is breaking for consumers, so the
-   release carrying it bumps the minor number (`ARCH-07-deployment` §1); this decision's summary names the same
+   `markers` declaration, and tell an upgraded environment to sync. Both are standing statements with no version
+   reference, since the version is chosen only in the release commit. This decision's summary names the same
    behavior and opt-out. The repository keeps no hand-written changelog, so no other release-notes file changes.
+10. When the plugin is disabled in the project (`-p no:devkit-contract` or autoload off), `--contract-index` is not
+    registered; `devkit docs evidence` recognizes that pytest usage error and reports `EVIDENCE_PLUGIN_DISABLED`
+    (exit `2`), whose `[ACTION]` says the project turned the contract plugin off and so has no contract evidence. It
+    never forces `-p devkit-contract`, which would re-enable validation of the project's own marker.
+    → CAP-DOCS-contract-evidence (planned) rule "Evidence report" (MUST).
 
 ## 5. Consequences
 
@@ -113,6 +120,8 @@ option A' that an earlier Planning turn proposed.
 - Bad: `just test-dist` does not validate `devkit-dist` markers; every workspace run does.
 - Bad: a stale marker left by a rule rename in a docs-only change passes `just test-affected` (its selection does not
   re-collect marked tests) and fails the full CI run, which the user trusts as the gate.
+- Consequence for the release: the change is breaking for consumers, so the release carrying it takes a minor
+  bump (`ARCH-07-deployment` §1); the release preparer chooses the number, not Development.
 - Risk: a stale virtual environment gives the generic unregistered-marker error with no hint to sync; the upgrade
   note says to sync (`uv sync` or `just init`) after upgrading.
 
@@ -122,7 +131,7 @@ option A' that an earlier Planning turn proposed.
   ID, a document ID without a rule fragment and a malformed marker each fail collection with the code, node ID,
   argument and the opt-out hint, serially (no test runs) and under `-n 2` (non-zero exit, the module does not
   run); a valid ID collects; a run without markers loads no project or index, also in a directory with no `.devkit/`
-  and no Git; a marked test in a project with no capability documents fails with `DOCS_RULE_UNRESOLVED`; with
+  and no Git; a marked test in a project with no capability documents fails with `DOCS_ID_UNRESOLVED`; with
   `-p no:devkit-contract` and the marker declared in ini, the same marked test collects without error.
 - A test that reads every `[tool.pytest.ini_options]` in the workspace and asserts `--strict-markers` everywhere, no
   `required_plugins` anywhere, and the `contract` marker declaration only in `devkit-dist`.

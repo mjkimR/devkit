@@ -40,11 +40,12 @@ Business rules (bold names give the rule IDs):
    unaffected, even outside a devkit project or a Git work tree.
 4. **Validation at collection**: WHEN a collected item carries a `contract` marker whose argument is not a string,
    names a document without a rule fragment, carries a keyword argument or has no argument, the run MUST fail
-   collection with `CONTRACT_MARKER_INVALID`; WHEN an argument does not resolve to a rule, with
-   `DOCS_RULE_UNRESOLVED`. The error is a collection error of the item's module naming the code, the node ID and the
+   collection with `CONTRACT_MARKER_INVALID`; WHEN an argument does not resolve, with the shared resolution's code
+   (`DOCS_ID_UNRESOLVED` or `DOCS_ID_DUPLICATE` for its document part, `DOCS_RULE_UNRESOLVED` or
+   `DOCS_RULE_DUPLICATE` for its rule part). The error is a collection error of the item's module naming the code, the node ID and the
    argument; the run exits non-zero and the module's tests do not run (serially, no test runs). The project is the
-   devkit project containing pytest's `rootpath`; in a project with no capability documents every argument is
-   unresolved. A failing project lookup (for example `DEVKIT_ROOT_NESTED`) is a collection error of the marked
+   devkit project containing pytest's `rootpath`; in a project with no capability documents every argument fails
+   with `DOCS_ID_UNRESOLVED`. A failing project lookup (for example `DEVKIT_ROOT_NESTED`) is a collection error of the marked
    module carrying that code.
 5. **Canonical IDs**: an argument written with a document alias resolves to the rule of the current document,
    through the same resolution as `devkit docs resolve`.
@@ -58,7 +59,8 @@ Business rules (bold names give the rule IDs):
 8. **Evidence report**: `devkit docs evidence` MUST obtain the index only by running `python -m pytest
    --collect-only --contract-index <temporary file>` with its own interpreter from the workspace root under the
    project's pytest configuration, and MUST delete the temporary file before exiting. pytest exit `0` or `5` (no
-   tests collected) yields the report.
+   tests collected) yields the report. WHEN pytest rejects `--contract-index` as unrecognized (the project disabled
+   the plugin), the command MUST report `EVIDENCE_PLUGIN_DISABLED` and MUST NOT re-enable the plugin.
 9. **Opt-out**: a project whose tests use `contract` as a marker of its own MUST be able to turn the plugin off with
    `-p no:devkit-contract` in its pytest `addopts` and then declares the marker in its own `markers`. Every
    collection error of rule 4 names this opt-out as the fix for a project-owned `contract` marker.
@@ -87,7 +89,9 @@ Interface section (4.x):
 - **Exit codes**: `0` when the report is produced, uncovered rules included (missing evidence is data, not a
   failure; no blocking check for rules without tests). `2` on `EVIDENCE_COLLECTION_FAILED` (pytest exited other than `0` or
   `5`; the advisory carries the bounded collection output, including any
-  `CONTRACT_MARKER_INVALID` or `DOCS_RULE_UNRESOLVED` lines), `EVIDENCE_COLLECTION_UNAVAILABLE` (pytest cannot be
+  `CONTRACT_MARKER_INVALID` or `DOCS_*_UNRESOLVED` lines), `EVIDENCE_PLUGIN_DISABLED` (the project runs pytest
+  with `-p no:devkit-contract` or autoload off; `[ACTION]` the project has opted out of contract evidence; remove
+  the opt-out to collect it), `EVIDENCE_COLLECTION_UNAVAILABLE` (pytest cannot be
   imported by the interpreter running devkit; `[ACTION]` run it through the project environment,
   `uv run devkit docs evidence`), `DOCS_ID_UNRESOLVED`, `DOCS_ID_DUPLICATE`, `DOCS_RULE_UNRESOLVED` or
   `DOCS_RULE_DUPLICATE` for an `ID` argument, and `ARGUMENT_INVALID` for a bad `--limit` or `--offset`.
@@ -143,12 +147,13 @@ file; they gain none.
 
 ## 8. Consumer upgrade note (`guides/INSTALL_GUIDE.md`)
 
-One bullet beside the existing "Upgrading later" bullets: from the release carrying this change, every pytest run in
-an environment with `devkit-docs` validates `contract` markers, so a test carrying the project's own `contract`
-marker fails collection; add `-p no:devkit-contract` to the project's pytest `addopts` and keep the marker in its own
+One standing bullet beside the existing "Upgrading later" bullets, with no version reference: `devkit-docs` installs
+a pytest plugin that validates `contract` markers in every pytest run of its environment, so a test carrying the
+project's own `contract` marker fails collection; add `-p no:devkit-contract` to the project's pytest `addopts` and keep the marker in its own
 `markers`. After upgrading, run `uv sync` before testing. The repository keeps no hand-written changelog; this
 bullet, the `devkit-docs` README and the summary of the ADR promoted from `PADR-contract-marker-plugin` carry the
-migration, and the release carrying it bumps the minor number (`ARCH-07-deployment` §1).
+migration. The minor bump of the release carrying it (`ARCH-07-deployment` §1) is a release-time consequence the
+release preparer applies, not a Development deliverable.
 
 ## 9. Design, domain and operations
 

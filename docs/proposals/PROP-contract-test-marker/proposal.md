@@ -105,14 +105,16 @@ Target documents: `target-docs.md`. Evidence: `MAT-contract-marker-planning-evid
   also removes turn 1's risk that a stale environment stops every `just test` run.
 - **Projects without devkit documents (host)**: the plugin loads no project or index until a collected item carries
   the marker, so unmarked suites run unchanged even outside a devkit project or Git work tree. A marked test in a
-  project with no capability documents fails collection with `DOCS_RULE_UNRESOLVED` (the rule set is empty; no new
-  code); a failing project lookup is a collection error carrying its own code. Each plugin collection error names
+  project with no capability documents fails collection with `DOCS_ID_UNRESOLVED`, the shared resolution's code (no
+  new code); a failing project lookup is a collection error carrying its own code. Each plugin collection error names
   the opt-out as the fix for a project-owned `contract` marker.
 - **Consumer migration (host)**: the repository keeps no hand-written changelog. The migration is stated in an
   upgrade bullet of `guides/INSTALL_GUIDE.md`, in the `devkit-docs` README and in the summary of the ADR promoted
   from `PADR-contract-marker-plugin`: a test carrying the project's own `contract` marker now fails collection;
   opt out with `-p no:devkit-contract` and declare the marker in the project's `markers`; sync after upgrading. The
-  change is breaking for consumers, so the release carrying it bumps the minor number (`ARCH-07-deployment` §1).
+  guide and README text are standing statements with no version reference. The change is breaking for consumers,
+  so the release carrying it takes a minor bump (`ARCH-07-deployment` §1), applied at release time, not in
+  Development. In an opted-out project `devkit docs evidence` reports `EVIDENCE_PLUGIN_DISABLED`.
 - **Q3' (evidence source)**, `PADR-collected-rule-evidence`: settled here for both proposals. The index comes only
   from `pytest --collect-only` with the plugin's `--contract-index PATH`, from one complete collection; there is no
   static scan. `devkit docs evidence` runs that collection from the workspace root with its own interpreter and the
@@ -126,10 +128,11 @@ Target documents: `target-docs.md`. Evidence: `MAT-contract-marker-planning-evid
   `skip` never runs, so neither may promote a rule to `implemented`.
 - **Report surface**: `devkit docs evidence [ID]...` with `--area`, `--uncovered`, paging, `--format text|json`;
   `[RULE_EVIDENCE: ...]`, `[EVIDENCE_TEST: ...]` and `[EVIDENCE_SUMMARY: ...]` lines or one JSON object; exit `0`
-  with uncovered rules, `2` on `EVIDENCE_COLLECTION_FAILED` or `EVIDENCE_COLLECTION_UNAVAILABLE`
+  with uncovered rules, `2` on `EVIDENCE_COLLECTION_FAILED`, `EVIDENCE_PLUGIN_DISABLED` or
+  `EVIDENCE_COLLECTION_UNAVAILABLE`
   (`target-docs.md` section 1). The name avoids "coverage", which `just test-cov` already uses for code coverage.
 - **Marker form**: one or more positional rule IDs; a document ID without a rule fragment, keyword arguments or no
-  argument fail collection with `CONTRACT_MARKER_INVALID`; an unresolved rule fails with `DOCS_RULE_UNRESOLVED`;
+  argument fail collection with `CONTRACT_MARKER_INVALID`; an unresolved argument fails with the shared resolution's `DOCS_ID_*` or `DOCS_RULE_*` code;
   aliases resolve to canonical IDs through `devkit docs resolve`, so either rename policy of
   `PROP-capability-rule-ids` works.
 - **Feature home**: a new `devkit_docs.features.evidence` feature with edges to `devkit_docs.features.documents`
