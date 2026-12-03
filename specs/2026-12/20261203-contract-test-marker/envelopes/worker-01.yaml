@@ -1,0 +1,21 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-03T08:52:10.496826Z'
+status: completed
+summary: 'Development turn 1 from specify to final-change-report: plugin, evidence feature, devkit docs evidence, ten pytest configs, CAP-DOCS-contract-evidence and target docs; review-01 (1 P2, 2 P3) and reconcile-check-01 (2 P3) closed; feedback FB-compact-long-command-test-path-length recorded. Commit b7c399dca holds the implementation and docs under a docs-only subject. No sync output: no bundle source changed.'
+findings: []
+assumptions:
+- uv.lock unchanged by the pytest11 entry point
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected --base a3a372836 7217 passed, 1 environmental failure (FB-compact-long-command-test-path-length); new tests 80/80
+  e2e: FAIL just test-affected --tier e2e 429 passed, 6 failed, all the pre-existing open tomlkit defect FB-docs-consumer-e2e-tomlkit-private-insert
+  test_dist: FAIL just test-dist 1412 passed, 1 failed (same tomlkit defect)
+  lint: PASS just lint-check, just check, devkit rules check --ci --base a3a372836, git diff --check, devkit sync --check
+  outcome: 'PASS pytest --collect-only under --strict-markers: 7643 items collected without error (Planning baseline MAT-contract-marker-planning-evidence: 7519 items); full collection 7.4 s'
+diff_scope:
+  base: a3a372836955c5bdb885b5ec6a6adbb6d6bd9514
+  head: 496156722429d958323363685b17f175090b793f
+activity_effort: medium
