@@ -1,0 +1,32 @@
+kind: challenger
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-03T07:51:55.478282Z'
+status: completed
+summary: 'Changed parts after the q1 fold hold: no required_plugins with --strict-markers is a sufficient loud check, lazy loading is implementable, -p no:devkit-contract blocks the entry point. Three P3: empty-project code, evidence command in an opted-out project, version-bound migration wording.'
+findings:
+- issue: The empty-project clause promises DOCS_RULE_UNRESOLVED, but the shared resolution raises DOCS_ID_UNRESOLVED when the document part does not exist.
+  evidence: PADR-contract-marker-plugin section 4 item 5 and section 6; target-docs.md section 1 rules 4-5; packages/devkit-docs/src/devkit_docs/features/documents/repositories/index.py:307-321
+  failure_condition: Development reuses the shared resolution and the empty-project confirmation fails, or it adds a remapping.
+  suggested_action: An unresolved argument fails with the resolution's own code (DOCS_ID_UNRESOLVED/DOCS_ID_DUPLICATE for the document part, DOCS_RULE_UNRESOLVED/DOCS_RULE_DUPLICATE for the rule part); the empty-project confirmation asserts DOCS_ID_UNRESOLVED.
+  resolution: open
+  severity: P3
+- issue: In a project that opted out (-p no:devkit-contract) or disabled autoload, --contract-index is never registered, so devkit docs evidence gets pytest exit 4 and reports EVIDENCE_COLLECTION_FAILED with an action that misses the cause.
+  evidence: target-docs.md section 1 rules 8-9 and Exit codes; pytest 9.1.1 _pytest/config/__init__.py:1559-1583
+  failure_condition: An agent runs devkit docs evidence in an opted-out consumer and gets a non-deterministic remedy.
+  suggested_action: Recognize the unregistered --contract-index case under a stable code whose action says the contract plugin is disabled, without forcing -p devkit-contract.
+  resolution: open
+  severity: P3
+- issue: '''The release carrying it bumps the minor number'' and ''from the release carrying this change'' cannot be written or checked in Development: VERSION changes only in the release commit and no tracked breaking-change note reaches the release preparer.'
+  evidence: docs/development/ci-cd.md section 3; scripts/releases/install.py notes(); proposal.md Consumer migration; target-docs.md section 8; PADR-contract-marker-plugin section 4 item 9
+  failure_condition: The guide ships a bullet naming an unidentified release, or Development is held to a version bump it cannot make.
+  suggested_action: Write the guide and README text as a standing statement without a version reference; keep the minor bump as a release-time consequence in the ADR, not a Development deliverable.
+  resolution: open
+  severity: P3
+unverified_areas:
+- pytester run of the planned plugin outside Git and .devkit (judged from code)
+- DocumentIndex load on a root without .devkit/config.toml or docs/
+- 'xdist worker parsing of -p no: from ini addopts (inferred from _preparse)'
+checks: {}
+activity_effort: medium
