@@ -8,7 +8,7 @@ target: devkit sync --locked
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-04
 ---
 
@@ -37,3 +37,7 @@ worktree: uv run devkit sync --locked -> [ERROR] (RECEIPT_STALE) ... it wrote no
 base checkout: uv run devkit sync --dry-run -> update .devkit/installation.json and two managed rule tests
 git commit (worktree) -> RULES_LOAD_FAILED synchronized rule .devkit/managed/.../rule.py is missing (x23)
 ```
+
+## Resolution
+
+- **Disposition**: Session fix (.devkit/config.toml, .github/workflows/ci.yml, docs/development/ci-cd.md, docs/development/setup.md): the commit gate's `verify-commands` now runs `uv run devkit sync --check` (about 1 s on a clean tree), which refuses a commit whose working tree holds a bundle source edit without the receipt `devkit sync` writes; CI's workspace job restores managed copies with `devkit sync --locked` (CAP-DIST-in-repo-bundles), so a committed stale receipt fails with `RECEIPT_STALE` instead of being rewritten, which with the viewer job's `generated check viewer-assets` covers every registered artifact in CI (CAP-GEN-tracked-artifacts). The gate reads the working tree, not the index (CAP-GATE-commit-gates), so a receipt refreshed but left unstaged still passes it; sync checks, generated check and rules check pass.

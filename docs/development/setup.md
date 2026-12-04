@@ -39,6 +39,10 @@ just rules-test RULE-<id>  # Run a bundle rule's tests (run `uv run devkit sync`
 just smoke                 # Build packages and verify fresh consumer installation
 ```
 
+The commit gate's `verify-commands` runs `uv run devkit sync --check` (`.devkit/config.toml`): a commit that edits a
+bundle source must carry the receipt `devkit sync` writes for it. The gate sees the working tree, so stage the
+receipt with the source.
+
 After changing `packages/devkit-viewer/frontend/` (see [viewer](reference/viewer.md)):
 
 ```bash

@@ -19,6 +19,7 @@ consumer smoke and the viewer job run on Linux. The workflow executes:
 
 | Step | Command Executed | Purpose |
 | :--- | :--- | :--- |
+| **Managed Copies** | `uv run --no-active devkit sync --locked` | Restores the Git-ignored bundle copies under `.devkit/managed/` that tests and rules read, and fails (`RECEIPT_STALE`) when a bundle source was committed without the receipt it produces. |
 | **Lint & Format** | `just lint-check` | Enforces Ruff formatting and linter invariants. |
 | **Type Check** | `just check` | Enforces Pyright static typing across all workspace code. |
 | **Test Suite** | `just test` | Runs the full pytest test suite across all workspace packages. |
@@ -26,7 +27,7 @@ consumer smoke and the viewer job run on Linux. The workflow executes:
 | **Governance Rules** | `just rules-check` | Runs devkit governance rules on the working tree. |
 | **Consumer Smoke** | `just smoke` | Builds wheels and verifies installation in a clean consumer environment. |
 | **Viewer Frontend** | `just viewer install`, `lint`, `check`, `test` | With Node 24: formatting, `svelte-check` and the frontend tests. |
-| **Viewer Build** | `uv run --no-active devkit generated check viewer-assets` | Rebuilds the page from the lockfile in a clean checkout and fails when the committed build under `packages/devkit-viewer/src/devkit_viewer/static/` differs. |
+| **Viewer Build** | `uv run --no-active devkit generated check viewer-assets` | Rebuilds the page from the lockfile in a clean checkout and fails when the committed build under `packages/devkit-viewer/src/devkit_viewer/static/` differs. The receipt, the other registered artifact, is checked by the Managed Copies step. |
 
 For cumulative branch verification before integration, also run `just rules-check --ci --base <base-ref>` locally.
 The consumer smoke first installs the `devkit-dist` wheel alone (distribution-only sync, the coded answers to harness

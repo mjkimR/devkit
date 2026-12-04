@@ -41,8 +41,9 @@ jobs:
       - uses: extractions/setup-just@v2
       - run: uv python install 3.12.8
       - run: just init
-      # Tests and rules read the bundle copies under .devkit/managed/, which Git ignores; sync rebuilds them.
-      - run: uv run --no-active devkit sync
+      # Tests and rules read the bundle copies under .devkit/managed/, which Git ignores; a locked sync restores them
+      # and fails (RECEIPT_STALE) when a bundle source was committed without the receipt it produces.
+      - run: uv run --no-active devkit sync --locked
       - run: just lint-check
       - run: just check
       - run: just test
@@ -82,5 +83,6 @@ jobs:
       - run: just viewer lint
       - run: just viewer check
       - run: just viewer test
-      # Rebuilds the page from the lockfile in a clean checkout and fails when the committed build differs.
+      # Rebuilds the page from the lockfile in a clean checkout and fails when the committed build differs. The
+      # receipt, the other registered artifact, is checked by the workspace job's locked sync.
       - run: uv run --no-active devkit generated check viewer-assets
