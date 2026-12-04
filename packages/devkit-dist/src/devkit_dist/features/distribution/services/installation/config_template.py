@@ -25,13 +25,14 @@ import tomllib
 from collections.abc import Callable, Collection, Sequence
 from dataclasses import dataclass
 from importlib import metadata
-from typing import Any
+from typing import Any, cast
 
 import tomlkit
 from devkit.advisory import AdvisoryError
 from devkit_core.core.extensions import ExtensionFailed, call_extensions
 from tomlkit.container import Container
-from tomlkit.items import AoT, Table
+from tomlkit.items import AoT, Item, Key, Table
+from tomlkit.toml_document import TOMLDocument
 
 from devkit_dist.features.distribution.models.errors import ConfigTemplateExtensionFailedNotice
 from devkit_dist.features.project.services.config_template import (
@@ -72,24 +73,63 @@ class ToolTemplate:
     package: str | None = None
 
 
-def set_entry(container: Container | Table, name: str, value: object) -> None:
-    """Set ``name``; a new key goes right after the container's last key-value entry.
+def set_entry[C: Container | Table](container: C, name: str, value: object) -> C:
+    """``container`` with ``name`` set; a new key goes right after the container's last key-value entry.
 
     tomlkit appends a new key after the comment lines that follow a table's last entry, where a commented table
     of the template would take the key as its own once uncommented. Without a key-value entry the new key goes
-    first. An existing key is replaced in place; another kind of container (an inline table) appends.
+    first. An existing key is replaced in place, and another kind of container (an inline table) or an empty one
+    appends: both return ``container`` itself.
+
+    tomlkit has no public positional insert, so a new key in a non-empty container is placed by copying the
+    container's items, in order and with the new key at its place, into a new container of the same kind: the
+    caller uses the returned container in place of ``container`` (``set_table_entry`` does so for a table).
     """
     inner = container.value if isinstance(container, Table) else container
-    if name in container or not isinstance(inner, Container):
+    if name in container or not isinstance(inner, Container) or not inner.body:
         container[name] = value
-        return
-    keys = [key for key, item in inner.body if key is not None and not isinstance(item, (Table, AoT))]
+        return container
+    body = inner.body
+    keys = [index for index, (key, item) in enumerate(body) if key is not None and not isinstance(item, (Table, AoT))]
+    position = keys[-1] + 1 if keys else 0
     if keys:
-        inner._insert_after(keys[-1], name, value)  # tomlkit has no public positional insert
-    elif inner.body:
-        inner._insert_at(0, name, value)
-    else:
-        container[name] = value
+        last = body[keys[-1]][1]
+        if "\n" not in last.trivia.trail:
+            last.trivia.trail += "\n"
+    return _rebuilt(container, [*body[:position], (name, tomlkit.item(value)), *body[position:]])
+
+
+def set_table_entry(doc: TOMLDocument, table: str, name: str, value: object) -> TOMLDocument:
+    """``doc`` with ``name`` set in its top-level table ``table`` by ``set_entry``; a rebuilt table takes the
+    original's place in a rebuilt ``doc``, so no line outside the new key changes."""
+    original = doc[table]
+    updated = set_entry(original, name, value)
+    if updated is original:
+        return doc
+    return _rebuilt(doc, [(key, updated if item is original else item) for key, item in doc.body])
+
+
+def _rebuilt[C: Container | Table](container: C, items: Sequence[tuple[Key | str | None, Item]]) -> C:
+    """A new container of ``container``'s kind holding ``items`` in order; a table keeps its header and flags.
+
+    The items are appended in parsing mode, as tomlkit's parser appends them, so none is moved or reformatted.
+    """
+    inner = container.value if isinstance(container, Table) else container
+    rebuilt = type(inner)(True)
+    for key, item in items:
+        rebuilt.append(key, item)
+    rebuilt.parsing(False)
+    if not isinstance(container, Table):
+        return cast(C, rebuilt)
+    table = Table(
+        rebuilt,
+        container.trivia,
+        container.is_aot_element(),
+        container.is_super_table(),
+        container.name,
+        container.display_name,
+    )
+    return cast(C, table)
 
 
 def _failed(name: str, problem: str, *, group: str = GROUP) -> ConfigTemplateExtensionFailedNotice:
@@ -181,8 +221,7 @@ def _devkit_block(text: str, data: dict[str, Any], header: str, sections: Sequen
 
 def _insert_top_level(text: str, lines: list[str]) -> str:
     """``text`` with ``lines`` right after its last top-level key, where tomlkit puts a new top-level key."""
-    doc = tomlkit.parse(text)
-    set_entry(doc, _MARKER, 0)
+    doc = set_entry(tomlkit.parse(text), _MARKER, 0)
     marked = tomlkit.dumps(doc)
     line = f"{_MARKER} = 0\n"
     position = marked.index(line)

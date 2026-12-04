@@ -42,6 +42,7 @@ from devkit_dist.features.distribution.services.installation.config_template imp
     load_reserved_templates,
     load_tool_templates,
     set_entry,
+    set_table_entry,
 )
 from devkit_dist.features.distribution.services.installation.discovery import InstalledBundle, unusable_bundles
 from devkit_dist.features.distribution.services.installation.transaction import project_lock, replace_file
@@ -533,19 +534,18 @@ def prepare_config_update(
         return ConfigUpdate(root, None)
     doc = _document(root)
     if agents is not None:
-        set_entry(doc, "agents", sorted(set(agents)))
+        doc = set_entry(doc, "agents", sorted(set(agents)))
     if presets or deselect or opt_out:
-        table = doc.get("presets")
-        if table is None:
-            table = tomlkit.table()
-            doc["presets"] = table
+        if doc.get("presets") is None:
+            doc["presets"] = tomlkit.table()
         for name, values in (presets or {}).items():
-            set_entry(table, name, _preset_value(values))
+            doc = set_table_entry(doc, "presets", name, _preset_value(values))
+        table = doc["presets"]
         for name in deselect:
             if name in table:
                 del table[name]
         for name in opt_out:
-            set_entry(table, name, False)
+            doc = set_table_entry(doc, "presets", name, False)
     _check_writable(root)
     path = _config_path(root)
     before = Content(path.read_bytes(), path.stat().st_mode & 0o777) if path.exists() else None
