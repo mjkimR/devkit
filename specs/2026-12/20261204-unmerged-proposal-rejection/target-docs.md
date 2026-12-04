@@ -3,7 +3,7 @@ id: PROP-unmerged-proposal-rejection-target
 title: Unmerged proposal rejection target blueprint
 summary: "Plans the Living Spec, spec bundle and devkit-spec message changes that replace the merged status-only rejection with a base commit and an unmerged, discarded Planning branch."
 status: draft
-proposal: PROP-unmerged-proposal-rejection
+proposal: SPEC-unmerged-proposal-rejection
 created_at: 2026-12-03
 targets:
   - file: docs/capabilities/delivery/CAP-DLV-proposal-planning.md
@@ -19,8 +19,8 @@ targets:
 
 # [PROP-unmerged-proposal-rejection-target] Unmerged proposal rejection target blueprint
 
-The future contract for `PROP-unmerged-proposal-rejection`; owner documents stay unchanged during Planning. The
-decision is `PADR-discard-rejected-planning` (points 1-7 below cite it as "P<n>"). Line numbers are those of the
+The future contract for `SPEC-unmerged-proposal-rejection`; owner documents stay unchanged during Planning. The
+decision is `ADR-discard-rejected-planning` (points 1-7 below cite it as "P<n>"). Line numbers are those of the
 Planning base `460a097c5`.
 
 ## 1. Living Spec
@@ -36,7 +36,7 @@ Planning base `460a097c5`.
 | `CAP-HARN-agent-guidance` | Line 323: "Rejected/decomposition-return feedback stays with the proposal until deletion" becomes decomposition-return only; a rejection moves it in the rejection commit. Lines 458 and 467 (rejected prerequisite, retained rejected anchors) unchanged: legacy. | P1, P3 |
 | `UC-plan-and-hand-off-a-proposal` | Extension 2d (line 103): Backlog changes are refused while the Planning branch exists, except a rejection (5a). Extension 5a rewritten to P1: the agent commits the rejection on the base (ADR when lasting, kept research, open feedback, prerequisite disposition, deletion, decision sentence) and discards the Planning branch unmerged; the use case ends. Minimal guarantee (line 170) unchanged in meaning. Scenario 7 Given keeps "rejected". Scenario 9 replaced by "A rejected proposal never reaches the base": Given a proposal in review that the user rejects; When the agent follows the rejection; Then one base commit deletes the draft and carries what is kept, `plan-<slug>` is discarded with `devkit worktree finish --discard`, and no `status: rejected` appears on the base. | P1, P2 |
 | `docs/proposals/README.md` | Line 11: "Rejection: the Planning branch is discarded unmerged; a lasting rejection becomes an ADR, and the draft is deleted on the base." | P1 |
-| Open proposals (`docs/proposals/PROP-*/proposal.md`) | Each proposal open on the Development base (eight at the Planning head: `PROP-capability-rule-ids`, `PROP-contract-evidence-docs`, `PROP-contract-evidence-platform`, `PROP-contract-evidence-spec`, `PROP-contract-test-marker`, `PROP-planned-rule-markers`, `PROP-reconcile-rule-evidence`, `PROP-rule-status-lookup`): the Lifecycle "On rejection" line is rewritten to the wording `templates/proposal.md` then emits; nothing else in those proposals changes (user, q1). | P1 |
+| Open proposals (`docs/proposals/PROP-*/proposal.md`) | Each proposal open on the Development base (eight at the Planning head: `SPEC-capability-rule-ids`, `SPEC-contract-evidence-docs`, `SPEC-contract-evidence-platform`, `SPEC-contract-evidence-spec`, `SPEC-contract-test-marker`, `PROP-planned-rule-markers`, `PROP-reconcile-rule-evidence`, `PROP-rule-status-lookup`): the Lifecycle "On rejection" line is rewritten to the wording `templates/proposal.md` then emits; nothing else in those proposals changes (user, q1). | P1 |
 
 Checked and unchanged: `CAP-DOCS-document-lookup` (proposal `rejected` stays terminal), `CAP-GOV-spec-rules` lines 478
 and 504 (the hygiene module and milestone exclusion still apply to legacy proposals), `ARCH-04-1-ecosystem-boundaries`

@@ -1,13 +1,13 @@
 ---
-id: PADR-discard-rejected-planning
+id: ADR-discard-rejected-planning
 title: Reject on the base and discard the Planning branch
 summary: 'For a rejected proposal, we commit the rejection to the base and discard plan-<slug> unmerged, keeping status: rejected only as a legacy value, to keep rejected direction off the base, accepting that branch-only records survive only through that commit.'
-proposal: PROP-unmerged-proposal-rejection
-status: draft
+proposal: SPEC-unmerged-proposal-rejection
+status: accepted
 created_at: 2026-12-03
 ---
 
-# [PADR-discard-rejected-planning] Reject on the base and discard the Planning branch
+# [ADR-discard-rejected-planning] Reject on the base and discard the Planning branch
 
 ## 1. Context & Problem Statement
 

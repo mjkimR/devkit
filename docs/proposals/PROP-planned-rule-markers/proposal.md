@@ -10,7 +10,7 @@ size: M                               # S | M | L | XL (XL: would need two or mo
 planning_effort: medium               # low | medium | high (hint for Planning)
 dev_effort: medium                    # low | medium | high (hint for Development)
 milestone: MS-capability-contract-status
-depends_on: [SPEC-capability-rule-ids, PROP-unmerged-proposal-rejection]
+depends_on: [SPEC-capability-rule-ids, SPEC-unmerged-proposal-rejection]
 boundaries:
   owns:
     - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/
@@ -84,8 +84,8 @@ Scope:
 - Replace ad-hoc planned or follow-up wording (for example in `CAP-COLL-shared-artifacts` and `CAP-HARN-agent-guidance`)
   with markers.
 
-Sequencing: Depends on `SPEC-capability-rule-ids` and `PROP-unmerged-proposal-rejection`. Must precede
-`PROP-rule-status-lookup`. Its Development integrates only after `PROP-unmerged-proposal-rejection` lands, so the
+Sequencing: Depends on `SPEC-capability-rule-ids` and `SPEC-unmerged-proposal-rejection`. Must precede
+`PROP-rule-status-lookup`. Its Development integrates only after `SPEC-unmerged-proposal-rejection` lands, so the
 rejection procedure no longer merges a rejected Planning branch and no rejected direction reaches the base as planned
 rules.
 
@@ -136,7 +136,7 @@ The exact Living Spec and guidance changes are in `PROP-planned-rule-markers-tar
   `CAP-DLV-proposal-planning`, `CAP-DLV-proposal-authoring` (`SPEC_PROPOSAL_REJECTED_PENDING`),
   `CAP-DLV-delivery-workflows`, two use cases, about a dozen spec bundle files and the rejected-proposal hygiene code
   (`materials/rejection-procedure-follow-up.md`), applies to every proposal with or without planned rules, and is
-  deliverable alone. The user chose to split it (challenger round 2): `PROP-unmerged-proposal-rejection` owns it;
+  deliverable alone. The user chose to split it (challenger round 2): `SPEC-unmerged-proposal-rejection` owns it;
   this proposal changes no rejection text and depends on it for the order above. Its own paths that end a
   proposal without delivery do change: a Planning return for decomposition restores the capability files in
   `targets` to their merge-base content, and a supersede or abandon close deletes the proposal's planned rules
@@ -152,7 +152,7 @@ The exact Living Spec and guidance changes are in `PROP-planned-rule-markers-tar
   and worker features, its error module and `pyproject.toml` (entry point), and one use case. No
   `.devkit/architecture.toml` change: every new import follows an existing `feature_dependencies` edge.
 - **Size**: one spec, one task kind, small code in four features and text in about fifteen files; `M` holds with the
-  rejection procedure left to `PROP-unmerged-proposal-rejection` (with it, about thirty files and a second code area: beyond `M`).
+  rejection procedure left to `SPEC-unmerged-proposal-rejection` (with it, about thirty files and a second code area: beyond `M`).
   `dev_effort` stays `medium`.
 
 ## 4. Lifecycle & Retirement Criteria
@@ -162,5 +162,5 @@ The exact Living Spec and guidance changes are in `PROP-planned-rule-markers-tar
 - On acceptance: `devkit spec proposal accept planned-rule-markers --by user` (after Planning, or `--direct` for an eligible draft)
   and handoff with `devkit spec proposal handoff planned-rule-markers`; decisions become ADRs at handoff.
 - On rejection: the rejection procedure in force then (`CAP-DLV-proposal-planning` rule 9;
-  `PROP-unmerged-proposal-rejection` replaces the status-only merge with an unmerged, deleted Planning branch and an
+  `SPEC-unmerged-proposal-rejection` replaces the status-only merge with an unmerged, deleted Planning branch and an
   ADR when the rejection is lasting).

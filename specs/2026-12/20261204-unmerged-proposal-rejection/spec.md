@@ -1,35 +1,23 @@
 ---
-id: PROP-unmerged-proposal-rejection
+id: SPEC-unmerged-proposal-rejection
 title: Reject a proposal without merging its Planning branch
 summary: 'Rejects a proposal by deleting its unmerged Planning branch, recording a lasting rejection as an ADR, instead of merging status: rejected into the base.'
-status: accepted                     # draft | reviewing | accepted | rejected
-created_at: 2026-12-03
-target_area: capabilities/delivery/
-priority: high                        # critical | high | medium | low
-size: L                               # S | M | L | XL (XL: would need two or more specs or task kinds; decompose before Planning)
-planning_effort: medium               # low | medium | high (hint for Planning)
-dev_effort: medium                    # low | medium | high (hint for Development)
-milestone: MS-capability-contract-status
-boundaries:
-  owns:
-    - docs/capabilities/delivery/
-    - docs/usecases/delivery/
-    - packages/devkit-spec/src/devkit_spec/
-    - packages/devkit-spec/tests/
-    - docs/capabilities/documents/CAP-DOCS-document-model.md
-    - docs/capabilities/harness/CAP-HARN-agent-guidance.md
-    - docs/proposals/
-  excludes:
-    - docs/decisions/
-    - docs/materials/
-    - specs/
-task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>
-workflow: sdd-proposal
+status: planned
+created: 2026-12-04
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-unmerged-proposal-rejection] Reject a proposal without merging its Planning branch
+# [SPEC-unmerged-proposal-rejection] Reject a proposal without merging its Planning branch
 
-## 1. Background & Hypothesis
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-unmerged-proposal-rejection on 2026-12-04.
+- Target Docs Blueprint: `PROP-unmerged-proposal-rejection-target` (Living Spec targets for this plan and reconcile.md)
+
+### 1. Background & Hypothesis
 
 Today a proposal is rejected by merging its Planning branch: `CAP-DLV-proposal-planning` rule 9 ("Rejection changes
 the status only") sets `status: rejected` with the reason in the commit message, closes open questions with
@@ -56,7 +44,26 @@ Refinements (Host, accepted by the user):
 Hypothesis: rejecting on the base, with the branch discarded, keeps rejected direction out of the Living Spec and
 removes the pending-cleanup state that the merge-then-hygiene path needs.
 
-## 2. Technical Spike Questions
+## 2. User Stories
+
+- **US-1**: As a developer/agent, I want to implement Reject a proposal without merging its Planning branch so that system capabilities are extended.
+
+## 3. Non-Goals
+
+1. **Scope Excluded**: <what this change will not do>
+
+## 4. Acceptance Criteria & Behavioral Contracts
+
+### [AC-01] <scenario>
+- **Given** <precondition>
+- **When** <action>
+- **Then** <expected result>
+
+## 5. Carried Proposal Notes
+
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+
+### 2. Technical Spike Questions
 
 - **Q1**: How does open feedback and kept research reach the base before the branch is deleted: one base commit that
   retires feedback and copies research, then `devkit worktree finish plan-<slug> --discard`, as in
@@ -74,7 +81,7 @@ removes the pending-cleanup state that the merge-then-hygiene path needs.
 - **Q6**: The `SPEC_PLANNED_WORK_ENDED` trigger that PROP-planned-rule-markers plans for a rejected proposal: what
   event replaces a merged `status: rejected`?
 
-## 3. Proposed Design & Impact
+### 3. Proposed Design & Impact
 
 Direction only; Planning settles the mechanics.
 
@@ -103,9 +110,9 @@ prerequisite of its own.
 Size L: one feature spec, but it spans eight Living Spec documents, six devkit-spec modules (text and tests) and
 about ten spec bundle files.
 
-### Planning decisions
+#### Planning decisions
 
-The decision is `PADR-discard-rejected-planning`; the exact changes per document are in
+The decision is `ADR-discard-rejected-planning`; the exact changes per document are in
 `PROP-unmerged-proposal-rejection-target`.
 
 - **Q1, carry-over** (PADR 1): yes, one Backlog commit on the base, from the base checkout while `plan-<slug>`
@@ -153,7 +160,8 @@ The decision is `PADR-discard-rejected-planning`; the exact changes per document
 - **Size**: `L` holds by breadth (about 25 files across Living Spec, bundle and code), though the code part shrank to
   message text; `dev_effort` stays `medium`.
 
-## 4. Lifecycle & Retirement Criteria
+### 4. Lifecycle & Retirement Criteria
+
 <!--
 - Preliminary decisions: devkit spec proposal padr unmerged-proposal-rejection "<title>" --summary "<Y-statement: For <context>, we <decision>, to <quality>, accepting <downside>.>" records a PADR in decisions/.
 - Research: collect benchmarks and references in materials/ (created with its first file).
@@ -163,3 +171,4 @@ The decision is `PADR-discard-rejected-planning`; the exact changes per document
 - On rejection: change only status: rejected, with the user's decision and reason as a decision sentence in the
   commit message (no quote); a later hygiene pass writes the rejection ADR and deletes the proposal directory.
 -->
+
