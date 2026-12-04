@@ -14,7 +14,7 @@ from devkit_core.base.errors import ArgumentError
 from devkit_core.base.usecase import BaseUseCase
 from devkit_core.core.extensions import ExtensionFailed, call_extensions
 
-from devkit_docs.base.errors import ListStatusUnknownNotice, OverlayFailedWarning
+from devkit_docs.base.errors import ListAreaNoMatchNotice, ListStatusUnknownNotice, OverlayFailedWarning
 from devkit_docs.features.documents import Document, DocumentIndex, Kind, Reference, Rule
 from devkit_docs.features.documents.models.ids import split_citation
 from devkit_docs.features.documents.models.namespace import Namespace
@@ -240,6 +240,30 @@ def _unknown_statuses(
     ]
 
 
+def _area_notices(area: str | None, candidates: list[Document]) -> list[AdvisoryError]:
+    """``DOCS_LIST_AREA_NO_MATCH`` when ``area`` is given and no document of ``candidates`` (the selection of every other
+    filter, historical documents included) has an area containing it; the ``fix`` names their distinct areas,
+    sorted. Empty otherwise. The evidence feature's ``EVIDENCE_AREA_NO_MATCH`` helper is not shared: ``evidence``
+    depends on ``documents``, so importing it here would add a cyclic feature edge."""
+    if not area:
+        return []
+    areas = sorted({document.area for document in candidates if document.area})
+    if any(area.lower() in value.lower() for value in areas):
+        return []
+    fix = (
+        f"Pass a text one of these areas contains: {', '.join(areas)}"
+        if areas
+        else "No selected document has an area; drop --area"
+    )
+    return [
+        ListAreaNoMatchNotice(
+            f"--area {area}: no area of the selected documents contains this text; the filter was applied as given",
+            target_files=["--area"],
+            fix=fix,
+        )
+    ]
+
+
 def _overlaps(document: Document, path: str) -> bool:
     """Whether one of the document's ``entrypoints`` is ``path``, under it, or a directory containing it."""
     entrypoints = document.frontmatter.get("entrypoints")
@@ -424,16 +448,16 @@ class ListDocumentsUseCase(BaseUseCase):
         statuses = set(requested)
         wanted = {Kind(kind) for kind in kinds}
         overlays, overlay_failures = _overlays(index)
-        matching = [
+        candidates = [
             document
             for document in index.documents
             if (not wanted or document.kind in wanted)
             and (not statuses or _shown_status(document, overlays).lower() in statuses)
-            and (not area or area.lower() in document.area.lower())
             and _matches(document, where)
             and scope.accepts(document)
             and (file is None or _overlaps(document, file))
         ]
+        matching = [document for document in candidates if not area or area.lower() in document.area.lower()]
         everything = history or bool(statuses)
         selected = [document for document in matching if everything or not index.is_browsing_historical(document)]
         selected.sort(
@@ -441,7 +465,12 @@ class ListDocumentsUseCase(BaseUseCase):
         )
         shown = page(selected, offset, limit)
         tasks = {document.path: _tasks(index.root, document) for document in shown}
-        notices = [*index.problems, *overlay_failures, *_unknown_statuses(index, wanted, requested, overlays)]
+        notices = [
+            *index.problems,
+            *overlay_failures,
+            *_unknown_statuses(index, wanted, requested, overlays),
+            *_area_notices(area, candidates),
+        ]
         historical = {document.path: index.is_browsing_historical(document) for document in shown}
         return ListResult(
             selected, shown, len(matching) - len(selected), tasks, notices, scope, overlays, where, historical
