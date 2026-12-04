@@ -4,11 +4,10 @@ title: Review-verified rule status
 summary: Give capability rules verified by review or judgment instead of tests an explicit review status, so unverified means only a missing test.
 status: planned
 created: 2026-12-04
-related_capabilities: []
+related_capabilities: [CAP-DOCS-document-model, CAP-DOCS-contract-evidence, CAP-GOV-spec-rules, CAP-DLV-delivery-workflows]
 related_usecases: []
 workflow: sdd-spec-feature
 ---
-<!-- devkit:skeleton -->
 
 # [SPEC-review-verified-rules] Review-verified rule status
 
@@ -18,122 +17,125 @@ Handed off from proposal PROP-review-verified-rules on 2026-12-04.
 - **Preserved Materials**: `docs/materials/2026-12/20261204-review-verified-rules`
 - Target Docs Blueprint: `PROP-review-verified-rules-target` (Living Spec targets for this plan and reconcile.md)
 
-### 1. Background & Hypothesis
-
 Rule status is computed (`CAP-DOCS-contract-evidence`): `planned` or `partial` by an in-text marker, else
-`implemented` with a counted contract test, else `unverified`. After the evidence backfill, 176 of 716 rules are
-`unverified`, and about 150 of them are not missing tests:
+`implemented` with a counted contract test, else `unverified`. At the Planning head 176 of 716 rules were
+`unverified`, and about 149 of them outside `CAP-VIEW-repository-viewer` are not missing tests: they state agent
+guidance carried by bundle assets, or judgments review makes. Because both kinds share `unverified`, its count does
+not say which rules lack a test that should exist.
 
-- About 93 state agent guidance carried by bundle assets (playbook, skill and instruction MUST lines, for example
-  in `CAP-DLV-performance-pass`, `CAP-DLV-review-refactor`, `CAP-DLV-test-management`, `CAP-DLV-deep-research`).
-  A keyword assertion on the asset would count but verify no meaning and break on every rewording.
-- About 56 are judgment or SHOULD rules whose capability docs already say review or behavioral exercise verifies
-  them (for example `CAP-DOCS-documentation-ownership`, `CAP-HARN-command-design`, `CAP-DLV-idea-discovery`).
-- The 27 `CAP-VIEW-repository-viewer` rules verified by frontend tests are handled by
-  `SPEC-frontend-contract-evidence`.
-
-Because both kinds share `unverified`, the count does not say which rules lack a test that should exist.
-
-Hypothesis: a short in-text marker, read like `partial`, gives such rules a computed `review` status, so
-`unverified` means only a missing test and its count becomes actionable.
+A bare in-text `[review]` marker, read like `[partial]`, gives such rules a computed `review` status ranked below
+`implemented`, so `unverified` means only a missing test and `devkit docs evidence --status unverified` becomes a work
+queue (`ADR-review-rule-status`).
 
 ## 2. User Stories
 
-- **US-1**: As a developer/agent, I want to implement Review-verified rule status so that system capabilities are extended.
+- **US-1**: As an agent maintaining capabilities, I want to mark a rule whose verification needs an agent or a human
+  as `[review]`, so that it no longer reads as a missing test.
+- **US-2**: As an agent planning test work, I want `devkit docs evidence --status unverified` to list only rules that
+  lack a test they should have, so that I can act on the list directly.
+- **US-3**: As a reviewer, I want a notice when a `review`-marked rule gains a counted test and a hygiene notice for a
+  malformed marker, so that stale or broken markers get cleaned up without blocking anything.
 
 ## 3. Non-Goals
 
-1. **Scope Excluded**: <what this change will not do>
+1. **Scope Excluded**: a reason kind or free text inside the marker (`[review: guidance]`); a reason argument is a
+   malformed marker.
+2. **Scope Excluded**: converting any rule to prose or deleting a rule during the backfill (user decision); a rule
+   that states no obligation is rewritten only in a separate change.
+3. **Scope Excluded**: writing new tests for the backfilled rules; `test-missing` rules stay unmarked and
+   `unverified`.
+4. **Scope Excluded**: changing the counted-test meaning of `covered`, `uncovered` and `--uncovered`.
+5. **Scope Excluded**: the `CAP-VIEW-repository-viewer` rules (handled by `SPEC-frontend-contract-evidence`) and any
+   edit under `docs/decisions/` (handoff wrote the ADR pointers).
+6. **Scope Excluded**: a parse memo format version change; the memo fingerprint covers the parser source.
 
 ## 4. Acceptance Criteria & Behavioral Contracts
 
-### [AC-01] <scenario>
-- **Given** <precondition>
-- **When** <action>
-- **Then** <expected result>
+### [AC-01] The parser reads a bare `[review]` marker and its lookalikes
+- **Given** a capability whose rules carry `[review]` in each accepted position (`**N**: [review]`, `**N.** [review]`,
+  `**N** [review]`) and lookalikes `[review: x]`, `[review x]` and `[review` without a closing bracket
+- **When** the document is parsed and its parse memo entry is encoded and decoded
+- **Then** each valid rule record has `marker` `review`, `work` null and `malformed` false, each lookalike has
+  `marker` `review`, `work` null and `malformed` true, `review` text elsewhere on the line is no marker, and the
+  decoded records equal the parsed ones.
 
-## 5. Carried Proposal Notes
+### [AC-02] Status ranks implemented above review
+- **Given** rules with markers `planned`, `partial`, `review` (valid and malformed) or none, each with counted tests,
+  only excluded tests or no tests
+- **When** the status is computed with a collection and without one
+- **Then** the status follows the order `planned`, `partial`, `implemented`, `review`, `unverified`: a `review` rule
+  with a counted test is `implemented`, without one `review`; without a collection a `review` rule has no status; the
+  status list is `implemented`, `unverified`, `planned`, `partial`, `review`.
 
-Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+### [AC-03] Evidence and show report the review marker and status
+- **Given** a capability with a `review`-marked rule without counted tests beside planned, partial, implemented and
+  unverified rules
+- **When** `devkit docs evidence <CAP ID>` runs in text and JSON, and `devkit docs show <rule ID>` runs
+- **Then** the rule's line reads `status=review marker=review`, `[EVIDENCE_SUMMARY: ...]` carries `review=<n>` right
+  after `partial=`, the JSON `summary.statuses` has the key `review`, the five status counts add up to `rules`, and
+  `[RULE_STATUS: ...]` reads `status=review marker=review`; with a failed collection `show` prints `status=-` for it.
 
-### 2. Technical Spike Questions
+### [AC-04] A tested review marker raises `RULE_REVIEW_TESTED`
+- **Given** a `review`-marked rule with at least one counted test
+- **When** `devkit docs evidence` selects it (also with `--strict`), or `devkit docs show <rule ID>` runs
+- **Then** its status is `implemented`, exactly one `NOTICE` `RULE_REVIEW_TESTED` per such rule of the selection after
+  filtering and before paging names the rule ID with `[TARGET]` `<path>:<line>` and a `[FIX]` removing `[review]`, and
+  the exit code is `0`, `--strict` included.
 
-<!-- Define key uncertainties and technical questions to answer -->
-- **Q1**: Marker name and grammar (for example `[review]`, or one carrying its reason kind such as guidance or
-  judgment), and whether a reason is required.
-- **Q2**: Conflicts: a `review`-marked rule that also has a counted test, and a `review` marker beside `planned` or
-  `partial`; notice, error or precedence?
-- **Q3**: Should some judgment rules leave the numbered rules for prose instead of being marked?
-- **Q4**: How do `devkit docs evidence`, `docs show`, reconcile and hygiene report and treat `review`?
+### [AC-05] `--status` selects rules by computed status
+- **Given** a selection with rules of several statuses
+- **When** `devkit docs evidence --status review --status unverified` runs, alone and with `--area`, `--uncovered` and
+  `--limit`
+- **Then** only rules whose status is one of the named values are reported, the summary, `[PAGE: ...]` `total` and
+  `[NEXT_CMD: ...]` (which repeats the `--status` options) count what it keeps; `--status bogus` exits `2` with
+  `ARGUMENT_INVALID` before any collection runs.
 
-### 3. Proposed Design & Impact
+### [AC-06] Hygiene reports a malformed review marker
+- **Given** a workspace with the spec bundle and capability rules carrying `[review: x]` and a valid `[review]`
+- **When** `devkit rules check -p hygiene` runs over the workspace
+- **Then** it returns exactly one `NOTICE` `SPEC_REVIEW_MALFORMED` naming the malformed rule's `<CAP ID>#<slug>` with
+  `[TARGET]` its path and line, nothing for the valid marker, and exits `0`; the linter phase reports nothing.
 
-Direction settled by the user in the question round (historical Git `f0e1b925300e5339c1aae56fa6128fb643b4b826:docs/proposals/PROP-review-verified-rules/envelopes/answer-01.yaml`: bare `[review]`, the counted test
-wins with `RULE_REVIEW_TESTED`, no prose conversion); recorded in
-`ADR-review-rule-status` and written as planned rules in `CAP-DOCS-document-model` section 3.6 rule 11,
+### [AC-07] Guidance names the marker and its criterion
+- **Given** the bundle assets `capability-writing`, the capability template, `spec-sync`, `reconcile-reviewer` and the
+  drift-reconciliation playbook
+- **When** they are read after `devkit sync`
+- **Then** each names `[review]`: the authoring assets with its criterion, `spec-sync` and `reconcile-reviewer` with the
+  `--uncovered` run over the delivered rule IDs, `review` as satisfied, the three outcomes and the P2 for a marker the
+  criterion excludes, and the playbook reads a `review` rule as no coverage gap; `devkit sync --check` exits `0`.
+
+### [AC-08] Backfill judges each unverified rule once
+- **Given** the `unverified` rules outside `CAP-VIEW-repository-viewer` re-derived at the Development head after the
+  marker feature lands and before any marker is added
+- **When** each is judged once against the criterion of `CAP-DOCS-document-model` section 3.6 and the `review` ones
+  are marked `N. **Name**: [review] <rule text>`
+- **Then** the table in `materials/` has one row per rule (rule ID, outcome, one-line reason),
+  `devkit docs evidence --status unverified -n 0 --format json` lists exactly the `test-missing` rules plus the
+  `CAP-VIEW-repository-viewer` rules still `unverified`, `--status review` lists exactly the `review` rules, and no
+  rule text other than the marker changed.
+
+## 5. Source Proposal Notes
+
+Spike answers and design carried from the handed-off proposal, settled by the user and recorded in
+`ADR-review-rule-status`; the planned rules are `CAP-DOCS-document-model` section 3.6 rule 11,
 `CAP-DOCS-contract-evidence` section 3.4 rules 4-7, `CAP-GOV-spec-rules` section 3.18 rule 5 and
-`CAP-DLV-delivery-workflows` section 3 rule 18; `target-docs.md` lists the non-rule changes and the backfill.
-Evidence: `docs/materials/2026-12/20261204-review-verified-rules/backfill-inventory.md` (149 non-viewer `unverified` rules at the Planning head, re-derived with
-`devkit docs evidence --uncovered -n 0 --format json`: 716 rules, 540 implemented, 176 unverified).
+`CAP-DLV-delivery-workflows` section 3 rule 18; `PROP-review-verified-rules-target` lists the non-rule changes,
+their retirement and the backfill.
 
-#### Spike answers
+- **Marker** (user): bare `[review]`; an argument or a missing `]` is malformed, still reads as `review` and raises
+  `SPEC_REVIEW_MALFORMED`. One marker per rule: never beside `planned` or `partial`.
+- **Precedence** (user): a counted test of any evidence source outranks the marker; `RULE_REVIEW_TESTED` never changes
+  the exit.
+- **Backfill** (user): no prose conversion; every rule is marked `review` or left `test-missing`.
+- **Reconcile**: `spec-sync` runs `devkit docs evidence <rule ID>... --uncovered` over the delivered rule IDs and
+  accepts status `review`; `reconcile-reviewer` reports P2 for a listed rule without a test, a fitting `[review]` or a
+  stated reason, and for a `[review]` the criterion excludes.
 
-- **Q1** (marker): a bare `[review]`, the third marker keyword, in the positions `planned` and `partial` use; an
-  argument or a missing `]` is a malformed `review` marker that still reads as `review` and raises the hygiene
-  notice `SPEC_REVIEW_MALFORMED`. No reason kind: it would change no command's behavior, and the rule text already
-  shows guidance or judgment. Its criterion: checking the rule needs an agent or a human to act or judge; any part a
-  deterministic test of devkit code, a command, an exit code or the structure of an index or shipped file can check
-  makes it `test-missing` instead, and guidance text in a bundle asset never counts as such a part.
-- **Q2** (conflicts): one marker per rule stays, so `[review]` never sits beside `planned` or `partial`; a planned
-  rule that ends review-verified takes `[review]` when Development removes its `[planned: <ID>]`. A counted test
-  outranks the marker: the order is `planned`, `partial`, `implemented`, `review`, `unverified`, and the notice
-  `RULE_REVIEW_TESTED` (never changing the exit) asks to drop a stale marker. Counted tests include every evidence
-  source `SPEC-frontend-contract-evidence` plans.
-- **Q3** (prose instead of a marker): no (user): this backfill converts no rule to prose; every rule is marked
-  `review` or left `test-missing`, and a rule that states no obligation is rewritten in a separate change. Conversion
-  would delete a rule ID, and `devkit docs refs` misses citations in bundle assets and source comments
-  (`CAP-DOCS-document-model` section 3.5 rule 7).
-- **Q4** (reporting): `marker=review` and `status=review` in `evidence` and `show`, `review=<n>` in the summary and
-  `"review"` in the JSON `statuses`; a repeatable `--status STATUS` filter on `evidence`; without a collection a
-  `review` rule shows no status. Hygiene adds `SPEC_REVIEW_MALFORMED`; reconcile keeps
-  `devkit docs evidence --uncovered`, now over the delivered rule IDs instead of whole capabilities, accepts status
-  `review` as satisfied, and asks a test, a `[review]` meeting the criterion or a stated reason for every other listed
-  rule (a delivered `[partial]` rule without a test included), with a P2 for a `[review]` the criterion excludes.
+### Assumptions
 
-#### Design
-
-1. **Grammar and record** (`devkit_docs.features.documents`): the marker parser reads `review` like `partial`
-   (bare, malformed on an argument); the rule record's `marker` gains `review`.
-2. **Status and reports** (`devkit_docs.features.evidence`): the status service ranks `implemented` above `review`;
-   `STATUSES` gains `review`; `evidence` gains `--status`; both commands emit `RULE_REVIEW_TESTED`.
-3. **Hygiene** (`devkit_spec.features.governance`): `spec-planned-rules` returns `SPEC_REVIEW_MALFORMED`.
-4. **Guidance**: `capability-writing`, the capability template, `spec-sync`, `reconcile-reviewer` and the
-   drift-reconciliation playbook name the marker and its criterion.
-5. **Backfill**: after the feature lands, Development judges each rule of the re-derived inventory once
-   (`review` or `test-missing`) against the criterion, records the table in its
-   `materials/`, and adds the markers; the backfill writes no test. Verification: `--status unverified` lists exactly
-   the `test-missing` rules plus the viewer rules still unverified, and `reconcile-reviewer` checks every added
-   marker.
-
-#### Planning decisions
-
-- Challenger round 1 (historical Git `f0e1b925300e5339c1aae56fa6128fb643b4b826:docs/proposals/PROP-review-verified-rules/envelopes/challenger-01.yaml`) folded: one criterion wording in rule 11, rule 18, the PADR
-  and the backfill; reconcile selects delivered rule IDs with `--uncovered`; handoff, not Development, writes the
-  ADR pointers; retirement numbering fixed and the cross-proposal citation dropped; the PADR's supersession statement
-  names `ADR-rule-markers` clauses 4 and 8. Its Decision needed finding 7 was settled by the user's answers (q1-q3, choice a each).
-- No new feature edge: the change stays inside `devkit_docs.features.documents`, `devkit_docs.features.evidence`
-  and `devkit_spec.features.governance`, whose edges exist.
-- No parse memo version change: its fingerprint covers the parser source.
-- `--status` instead of redefining `--uncovered`: `covered`, `uncovered` and `--uncovered` keep their counted-test
-  meaning (`CAP-DOCS-contract-evidence` 3.3 rule 6).
-- Concurrency with `SPEC-frontend-contract-evidence`: it also writes planned rules into `CAP-DOCS-contract-evidence`
-  (3.3 rule 8, 3.5 rule 9, section 3.7) and edits `reconcile-reviewer.md`. This proposal's rules there stay in
-  section 3.4; source tests count through 3.2 rule 3 as that proposal's 3.7 rule 3 states, so neither text cites the
-  other and either may land first; 3.5 rule 3 needs no change from either.
-
-### 4. Lifecycle & Retirement Criteria
-
-- Retire the planned rules into their owners as `target-docs.md` states when Development lands.
-- Retirement of `[review]` itself: a rule loses the marker when a test verifies it (`RULE_REVIEW_TESTED`), or when it
-  is rewritten into an observable rule.
-
+1. `RULE_REVIEW_TESTED` is raised by both commands through one shared service and, for `show`, once per shown rule;
+   the `--strict` exit never counts it because it is a `NOTICE` (`ARCH-08-1-agent-output` section 6).
+2. `--status` values are validated by the use case before the index loads, so an unknown value never costs a
+   collection; the use case receives a tuple of statuses (empty for no filter).
+3. Main already merged `SPEC-frontend-contract-evidence`: source tests count through the shared evidence index, so the
+   status needs no source-specific code; the backfill inventory excludes the viewer rules still unverified.

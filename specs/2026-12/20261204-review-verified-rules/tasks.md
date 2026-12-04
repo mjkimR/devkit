@@ -3,12 +3,31 @@ id: TASKS-review-verified-rules
 spec: SPEC-review-verified-rules
 plan: PLAN-review-verified-rules
 ---
-<!-- devkit:skeleton -->
 
 # Task Breakdown: `SPEC-review-verified-rules` Review-verified rule status
 
-## Phase 1: Implementation
-- [ ] **Task 1.1**: Core Implementation
-  - **_Boundary**: packages/devkit-docs/src/devkit_docs/, packages/devkit-docs/tests/, packages/devkit-docs/README.md, packages/devkit-spec/src/devkit_spec/base/errors.py, packages/devkit-spec/src/devkit_spec/features/governance/, packages/devkit-spec/tests/, packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-sync/SKILL.md, packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/reconcile-reviewer.md, packages/devkit-catalog/src/devkit_catalog/maintenance/bundle/playbooks/drift-reconciliation.md, docs/capabilities/
+## Phase 1: Marker feature
+
+- [ ] **Task 1.1**: Parse the bare `[review]` marker and its lookalikes, with unit tests
+  - **_Boundary**: packages/devkit-docs/src/devkit_docs/features/documents/, packages/devkit-docs/tests/unit/features/documents/test_rule_markers.py
   - _Requirements: AC-01_
-  - **Verification**: <command that verifies the task>
+  - **Verification**: `uv run pytest packages/devkit-docs/tests/unit/features/documents/test_rule_markers.py`
+- [ ] **Task 1.2**: Review status, `RULE_REVIEW_TESTED`, reporting and `--status` in `evidence` and `show`, with tests
+  - **_Boundary**: packages/devkit-docs/src/devkit_docs/features/evidence/, packages/devkit-docs/tests/unit/features/evidence/, packages/devkit-docs/tests/integration/features/evidence/, packages/devkit-docs/tests/e2e/features/evidence/, packages/devkit-docs/tests/support/docs_support/contract.py, packages/devkit-docs/README.md
+  - _Requirements: AC-02, AC-03, AC-04, AC-05_
+  - **Verification**: `uv run pytest packages/devkit-docs/tests/unit/features/evidence packages/devkit-docs/tests/integration/features/evidence packages/devkit-docs/tests/e2e/features/evidence`
+- [ ] **Task 1.3**: Hygiene notice `SPEC_REVIEW_MALFORMED`, with tests
+  - **_Boundary**: packages/devkit-spec/src/devkit_spec/base/errors.py, packages/devkit-spec/src/devkit_spec/features/governance/, packages/devkit-spec/tests/integration/features/governance/test_hygiene.py
+  - _Requirements: AC-06_
+  - **Verification**: `uv run pytest packages/devkit-spec/tests/integration/features/governance/test_hygiene.py`
+- [ ] **Task 1.4**: Guidance on the marker and its criterion in the bundle assets, then `devkit sync`
+  - **_Boundary**: packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/capability-writing.md, packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/templates/capability.md, packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-sync/SKILL.md, packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/reconcile-reviewer.md, packages/devkit-catalog/src/devkit_catalog/maintenance/bundle/playbooks/drift-reconciliation.md
+  - _Requirements: AC-07_
+  - **Verification**: `uv run devkit sync --check`
+
+## Phase 2: Backfill
+
+- [ ] **Task 2.1**: Judge each re-derived unverified rule once, record the table and add the `[review]` markers
+  - **_Boundary**: docs/capabilities/, specs/2026-12/20261204-review-verified-rules/materials/
+  - _Requirements: AC-08_
+  - **Verification**: `uv run devkit docs evidence --status unverified -n 0 --format json` and `--status review` compared with `materials/backfill-judgment.md`
