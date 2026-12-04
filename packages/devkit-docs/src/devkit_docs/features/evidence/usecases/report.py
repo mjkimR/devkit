@@ -13,6 +13,7 @@ from devkit_core.base.usecase import BaseUseCase
 
 from devkit_docs.features.documents import Document, DocumentIndex, Kind, Rule
 from devkit_docs.features.documents.models.ids import split_citation
+from devkit_docs.features.evidence.models.errors import EvidenceAreaNoMatchNotice
 from devkit_docs.features.evidence.models.evidence import EvidenceTest
 from devkit_docs.features.evidence.repositories.collection import git_head
 from devkit_docs.features.evidence.services.status import STATUSES, rule_status
@@ -150,10 +151,32 @@ def _ordered(selected: list[Selected]) -> list[Selected]:
     return sorted(merged.values(), key=lambda item: (item[0].id, item[1].line))
 
 
+def _area_notices(area: str | None, selected: list[Selected]) -> list[AdvisoryError]:
+    """``EVIDENCE_AREA_NO_MATCH`` when ``area`` is given and no capability of ``selected`` (the selection before the
+    area filter) has an area containing it; the ``fix`` names their distinct areas, sorted. Empty otherwise."""
+    if not area:
+        return []
+    areas = sorted({document.area for document, _, _ in selected if document.area})
+    if any(area.lower() in value.lower() for value in areas):
+        return []
+    fix = (
+        f"Pass a text one of these areas contains: {', '.join(areas)}"
+        if areas
+        else "No selected capability has an area; drop --area"
+    )
+    return [
+        EvidenceAreaNoMatchNotice(
+            f"--area {area}: no area of the selected capabilities contains this text; the filter was applied as given",
+            target_files=["--area"],
+            fix=fix,
+        )
+    ]
+
+
 class EvidenceReportUseCase(BaseUseCase):
     """EvidenceReport execution boundary. The ``ID`` arguments resolve before the collection runs, so a wrong ID
-    costs no collection; ``area`` keeps capabilities whose ``area`` contains the text and ``uncovered`` the rules with
-    no counted test, before paging."""
+    costs no collection; ``area`` keeps capabilities whose ``area`` contains the text (``EVIDENCE_AREA_NO_MATCH``
+    when it keeps none) and ``uncovered`` the rules with no counted test, before paging."""
 
     def __init__(self, collect: CollectEvidenceUseCase | None = None) -> None:
         self._collect = collect or CollectEvidenceUseCase()
@@ -163,7 +186,8 @@ class EvidenceReportUseCase(BaseUseCase):
     ) -> EvidenceReport:
         _check_page(limit, offset)
         index = DocumentIndex.load(root)
-        selected = [item for item in _ordered(_select(index, ids)) if not area or area.lower() in item[0].area.lower()]
+        candidates = _ordered(_select(index, ids))
+        selected = [item for item in candidates if not area or area.lower() in item[0].area.lower()]
         evidence = self._collect.execute(index.root)
         rules = [
             RuleEvidence(rule_id, document.id, rule, evidence.tests(rule_id), named)
@@ -173,5 +197,9 @@ class EvidenceReportUseCase(BaseUseCase):
         if uncovered:
             rules = [rule for rule in rules if not rule.counted]
         return EvidenceReport(
-            git_head(index.root), rules, page(rules, offset, limit), evidence.collected, index.problems
+            git_head(index.root),
+            rules,
+            page(rules, offset, limit),
+            evidence.collected,
+            [*index.problems, *_area_notices(area, candidates)],
         )
