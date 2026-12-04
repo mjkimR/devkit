@@ -45,7 +45,7 @@ The choice is separate worktrees for concurrent writers, with serialized executi
 - Cleanup waits for active writers and preserves dirty worktrees and unmerged results until retained or separately
   authorized for removal.
 
-`CAP-DLV-adaptive-development` rules 9, 14, 20 and 21 and `UC-advance-an-idea` extensions 5b3, 6a and 7b
+`CAP-DLV-adaptive-development` rules 9, 18, 24 and 25 and `UC-advance-an-idea` extensions 5b3, 6a and 7b
 restate isolation, combined verification and recovery. Separate worktrees reduce
 same-checkout interference; they do not guarantee native path confinement, a compilable checkout, conflict-free merges
 or isolation of databases, ports, caches and other external test resources.

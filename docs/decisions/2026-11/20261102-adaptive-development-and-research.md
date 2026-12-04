@@ -239,14 +239,14 @@ self-contained `deep-research` catalog bundle.
 - No compatibility is kept: `"incubation"` is an ordinary invalid approach value, refused in the working configuration
   and in committed snapshots with `DEVELOPMENT_CONFIG_INVALID`, whose fix names `"sdd"` or `"adaptive-dev"`.
   (ADR-adaptive-dev-approach-name)
-- The `incubation` bundle name gets no alias. (ADR-adaptive-dev-approach-name) → `CAP-DLV-adaptive-development` rule 18
+- The `incubation` bundle name gets no alias. (ADR-adaptive-dev-approach-name) → `CAP-DLV-adaptive-development` rule 22
   (MUST NOT)
 - `.devkit/incubation.md` gets no fallback read. (ADR-adaptive-dev-approach-name) → `CAP-DLV-adaptive-development`
-  rule 18 (MUST NOT)
+  rule 22 (MUST NOT)
 - Documents call the approach "adaptive development". (ADR-adaptive-dev-approach-name) →
-  `CAP-DLV-adaptive-development` rule 18 (MUST)
+  `CAP-DLV-adaptive-development` rule 22 (MUST)
 - Identifiers and commands use `adaptive-dev`. (ADR-adaptive-dev-approach-name) → `CAP-DLV-adaptive-development`
-  rule 18 (MUST)
+  rule 22 (MUST)
 - The approach contract is unchanged by the name: a product may stay in adaptive development, and SDD adoption stays
   the explicit `sdd-baseline` procedure. (ADR-adaptive-dev-approach-name)
 

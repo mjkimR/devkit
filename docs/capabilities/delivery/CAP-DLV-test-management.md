@@ -68,34 +68,34 @@ structure and isolated deployment, not consumer behavior or performance.
     selected asynchronous E2E after light required synchronous landed checks within existing completion rules.
     The direct Host owns bounded batches, collection, outstanding intervals and repair priority on failed/unknown
     results; an optional verifier assists and Git operators remain restricted to Git lifecycle work.
-12a. **Worker ownership**: WHEN recommending delegated verification, the agent MUST keep required native checks
+13. **Worker ownership**: WHEN recommending delegated verification, the agent MUST keep required native checks
     synchronous in the worker's assigned worktree, including necessary selective E2E, and keep the Host's
     post-integration asynchronous lifecycle out of worker payloads. Directory location does not choose the role;
     direct/session work keeps native verification. Test: `packages/devkit-catalog/tests/integration/bundles/test_verification_ownership.py`.
-13. **Cloud example**: WHERE PR CI and nightly repair operate without an active Host, the recommendation SHOULD
+14. **Cloud example**: WHERE PR CI and nightly repair operate without an active Host, the recommendation SHOULD
     explain required PR CI including existing required E2E coverage, failed-CI rework, automatic merge under existing authority and accepted
     nightly detection of potentially broken combined main. The example adds no latest-base prospective testing,
     forced refresh, merge queue, immediate postmerge CI or always-on Host prerequisite. Combined synchronous/CI
     commands and suites without E2E can still receive consultation and scheduling recommendations.
-14. **Existing requirements**: WHEN a scheduling recommendation would alter an existing required check, the agent
+15. **Existing requirements**: WHEN a scheduling recommendation would alter an existing required check, the agent
     MUST route that requirement change through the same decision round and native approvals. The cloud example's
     intentionally absent immediate check does not silently remove consumer-required integrated-result checks.
-15. **Repair routing**: WHEN recommending nightly detection, the agent MUST identify the consumer's existing
+16. **Repair routing**: WHEN recommending nightly detection, the agent MUST identify the consumer's existing
     repair mechanism or report its absence as a proposed candidate. No adapter/recipient schema is required.
-16. **Observation**: WHERE optional devkit execution is used, the agent MUST distinguish native outcome, observer
+17. **Observation**: WHERE optional devkit execution is used, the agent MUST distinguish native outcome, observer
     completion and cleanup result. Timeout/interruption ends observation only; confirmed managed cancellation
     retains the checkout; guarded cleanup requires an eligible inactive environment and retains original
     outcomes/logs. Diagnostic artifacts favor retaining the checkout by default.
-17. **Result delivery**: WHEN recommending background waiting, the agent MUST name tool completion delivery or a
+18. **Result delivery**: WHEN recommending background waiting, the agent MUST name tool completion delivery or a
     later collection action instead of promising push notification. One outstanding run is contention advice,
     not an executor limit; native-compatible alternatives remain valid without harness/spec installation.
-18. **Comparable evidence**: WHERE tuning is proposed, the agent MUST require comparable revision/selection,
+19. **Comparable evidence**: WHERE tuning is proposed, the agent MUST require comparable revision/selection,
     identities, outcomes/skips, isolation and cleanup before default promotion. Report Host blocking separately
     from run count, native duration, setup and resource contention; incomplete evidence supports no speedup claim.
-19. **Decision**: WHEN presenting proposed edits, the agent MUST combine recommendation, reasons, meaningful
+20. **Decision**: WHEN presenting proposed edits, the agent MUST combine recommendation, reasons, meaningful
     alternatives, exact scope and validation in the existing single change-decision round. An unattended assessment
     stops with no edits; unanswered candidates stay pending and approved work retains native integration approvals.
-20. **Evidence limits**: WHEN reporting results, the agent MUST distinguish executed tests from examples,
+21. **Evidence limits**: WHEN reporting results, the agent MUST distinguish executed tests from examples,
     instruction walkthroughs and performance evidence. Keep raw logs outside versioned reports and identify
     retained evidence locations. Walkthrough: SPEC-test-playbook-verification-policy.
 

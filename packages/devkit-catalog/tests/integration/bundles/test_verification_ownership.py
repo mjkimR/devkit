@@ -7,7 +7,10 @@ import pytest
 ROOT = Path(__file__).parents[3] / "src/devkit_catalog/maintenance/bundle/playbooks/test-management"
 
 
-@pytest.mark.contract("CAP-DLV-test-management#independent-groups")
+@pytest.mark.contract(
+    "CAP-DLV-test-management#independent-groups",
+    "CAP-DLV-test-management#worker-ownership",
+)
 def test_execution_recommendation_preserves_native_worker_and_combined_coverage() -> None:
     text = " ".join((ROOT / "references/execution.md").read_text().split())
     assert "workers run required native checks synchronously in their assigned worktree" in text
