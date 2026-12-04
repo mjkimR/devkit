@@ -48,7 +48,8 @@ changes an argument, output, code or exit status.
    directory), `--format text|json` and devkit's output options (`-q`, `-v`, `--strict`), as every `devkit docs`
    command does (`CAP-HARN-command-mount`). Paths in the output MUST be workspace-relative.
 2. **Warnings and notices**: files the index left out are `DOCS_DOCUMENT_INVALID` warnings, and an unknown
-   `list --status` value is a `DOCS_LIST_STATUS_UNKNOWN` notice (3.4); both go to stderr (under `notices` in JSON).
+   `list --status` value is a `DOCS_LIST_STATUS_UNKNOWN` notice and an unmatched `list --area` text a
+   `DOCS_LIST_AREA_NO_MATCH` notice (3.4); all go to stderr (under `notices` in JSON).
    They MUST NOT change the exit code, except a warning under `--strict`.
 3. **Namespaces ignored for identity**: `resolve`, `refs` and `supersession` MUST resolve IDs repository-wide whatever namespace is
    selected; only `list` (and `search`) narrows by namespace.
@@ -112,7 +113,8 @@ changes an argument, output, code or exit status.
      overlay's value where one applies, 3.6), historical or in another namespace included, adds one `DOCS_LIST_STATUS_UNKNOWN` notice naming those values, with the statuses that do occur in
      its `[FIX]` (`SPEC-list-unknown-status`). The filter still applies as given, so a valid status no document carries yet
      gives an empty page plus the notice.
-   - `--area/-a TEXT`: case-insensitive substring of the frontmatter `area`.
+   - `--area/-a TEXT`: case-insensitive substring of the frontmatter `area`; a text no selected document's area
+     contains adds a notice (rule 5).
    - `--where FIELD=VALUE[,VALUE...]` (repeatable): documents whose frontmatter `FIELD` holds one of the values. The
      field name is case-sensitive; values are compared case-insensitively after trimming against the parsed value:
      a scalar's text, `true`/`false` for a boolean, the ISO 8601 form of a date or timestamp, any scalar element of a
@@ -137,6 +139,13 @@ changes an argument, output, code or exit status.
    as devkit counts checklist items; `-` for other kinds or without `tasks.md`), on proposal lines only `task_kind`,
    `planning_effort` and `dev_effort` (`-` when absent), on feedback lines only `severity`,
    `scope` and `target` (`-` when absent), `namespace` (only in a workspace that registers namespaces), `title`.
+
+5. **Area without a match**: When `--area` is given with a non-empty text and no document that every other filter
+   selects (`KIND`, `--status`, `--where`, `--file` and the namespace selection, historical documents included)
+   has an area containing it, `list` MUST add one `DOCS_LIST_AREA_NO_MATCH` notice naming the text, with the
+   distinct non-empty areas of those documents, sorted, in its `[FIX]` (`SPEC-docs-list-area-notice`). The filter
+   still applies as given, so the page is empty, and the exit code is unchanged, also under `--strict`. An area
+   that only hidden historical documents carry is a match: the page's `hidden` counts them and no notice is added.
 
 ### 3.5 Paging (`refs`, `list`)
 
@@ -248,6 +257,7 @@ notices always exit `0`.
 | `DOCS_ENTRYPOINTS_PATH_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.base.errors.EntrypointsPathError` | `list --file`: the path breaks the entrypoint path contract (`CAP-TRACE-code-entrypoints`). |
 | `DOCS_OVERLAY_FAILED` | `WARNING` | `devkit_docs.base.errors.OverlayFailedWarning` | `list`: a `devkit.docs.status_overlay` extension failed to load, raised, returned a malformed result, named a field that is no lower-case identifier or set a reserved field (3.6); its result is left out and the detail names it. The exit code is that of any other warning (4.4). |
 | `DOCS_LIST_STATUS_UNKNOWN` | `NOTICE` | `devkit_docs.base.errors.ListStatusUnknownNotice` | `list --status`: a value no indexed document of the selected kinds (every kind without `KIND`) carries as its shown status (3.6), whatever its history or namespace; `[FIX]` lists the statuses that do occur. The filter still applies and the exit code is unchanged. |
+| `DOCS_LIST_AREA_NO_MATCH` | `NOTICE` | `devkit_docs.base.errors.ListAreaNoMatchNotice` | `list --area`: no document the other filters select, historical included, has an area containing the text (3.4 rule 5); `[FIX]` lists the areas those documents carry. The filter still applies and the exit code is unchanged. |
 
 Formal DESIGN, DOMAIN and OPS IDs participate in resolve/refs and kind filtering exactly as the other indexed kinds.
 Their retired status is hidden by default and visible with --history or explicit --status retired; aliases still

@@ -91,6 +91,15 @@ class ListStatusUnknownNotice(DocsError):
     fix = f"Pass a status the documents of the selected kinds carry ({DEVKIT} docs list shows them)"
 
 
+class ListAreaNoMatchNotice(DocsError):
+    """``devkit docs list --area``: no area of the documents the other filters select contains the text, so the page is
+    empty (``NOTICE``); the message names the text and the ``fix`` the existing areas of that selection."""
+
+    code = "DOCS_LIST_AREA_NO_MATCH"
+    level = Level.NOTICE
+    fix = f"Pass a text a document's frontmatter area contains ({DEVKIT} docs list shows them)"
+
+
 class OverlayFailedWarning(DocsError):
     """A ``devkit.docs.status_overlay`` extension failed to load, raised, returned something other than
     ``{document ID: {field: text}}``, named a field that is no lower-case identifier or set a field ``list`` already

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import Any
 
 import pytest
 from click.testing import CliRunner, Result
@@ -207,6 +208,74 @@ def test_list_without_status_values_adds_no_notice(statuses: Path) -> None:
     result = _docs("list", "spec", "--status", ",", "--format", "json", workspace=statuses)
     payload = json.loads(result.stdout)
     assert payload["total"] == 2 and payload["notices"] == []
+
+
+AREA_NO_MATCH = "(DOCS_LIST_AREA_NO_MATCH)"
+AREA_RULE = "CAP-DOCS-document-lookup#area-without-a-match"
+
+
+def _area_notices(payload: dict[str, Any]) -> list[dict[str, Any]]:
+    return [notice for notice in payload["notices"] if notice["code"] == "DOCS_LIST_AREA_NO_MATCH"]
+
+
+@pytest.mark.contract(AREA_RULE)
+def test_list_names_the_areas_when_area_matches_none(docs: Path) -> None:
+    # SPEC-docs-list-area-notice AC-01: the page and the exit code stay as they were; one notice names the areas.
+    result = _docs("list", "--area", "WT", workspace=docs)
+    assert result.exit_code == 0
+    assert result.stdout.splitlines() == ["[PAGE: total=0 offset=0 limit=20 count=0 next=- hidden=0]"]
+    assert result.stderr.count(AREA_NO_MATCH) == 1
+    notice = next(line for line in result.stderr.splitlines() if AREA_NO_MATCH in line)
+    assert notice.startswith("[NOTICE]") and "--area WT" in notice
+    fix = next(line for line in result.stderr.splitlines() if line.startswith("[FIX]"))
+    assert fix.endswith("core, ops")
+
+
+@pytest.mark.contract(AREA_RULE)
+def test_list_area_notice_is_json_data_and_keeps_the_exit(docs: Path) -> None:
+    # AC-02: a notice never changes the exit, also under --strict.
+    result = _docs("list", "--area", "WT", "--format", "json", "--strict", workspace=docs)
+    payload = json.loads(result.stdout)
+    assert result.exit_code == 0 and payload["total"] == 0
+    [notice] = payload["notices"]
+    assert notice["code"] == "DOCS_LIST_AREA_NO_MATCH" and notice["level"] == "NOTICE"
+
+
+@pytest.mark.contract(AREA_RULE, "CAP-DOCS-document-lookup#filters")
+def test_list_area_matching_is_unchanged(docs: Path) -> None:
+    # AC-03: a case-insensitive substring matches; a capability ID prefix does not.
+    matched = json.loads(_docs("list", "--area", "OP", "--format", "json", workspace=docs).stdout)
+    assert [d["id"] for d in matched["documents"]] == ["UC-c"] and _area_notices(matched) == []
+    prefix = json.loads(_docs("list", "--area", "CAP-CORE", "--format", "json", workspace=docs).stdout)
+    assert prefix["total"] == 0 and len(_area_notices(prefix)) == 1
+
+
+@pytest.mark.contract(AREA_RULE)
+def test_list_area_notice_names_the_areas_of_the_selection(docs: Path) -> None:
+    # AC-04: the other filters select the documents whose areas the fix names.
+    result = _docs("list", "usecase", "--status", "proposed", "--area", "core", "--format", "json", workspace=docs)
+    payload = json.loads(result.stdout)
+    assert result.exit_code == 0 and payload["total"] == 0
+    [notice] = _area_notices(payload)
+    fix = notice["advisory"]["fix"]
+    assert fix.endswith(": ops") and "core" not in fix
+
+
+@pytest.mark.contract(AREA_RULE)
+def test_list_area_notice_without_selected_areas(docs: Path) -> None:
+    # AC-05
+    result = _docs("list", "spec", "--area", "core", "--format", "json", workspace=docs)
+    payload = json.loads(result.stdout)
+    assert result.exit_code == 0 and payload["total"] == 0
+    [notice] = _area_notices(payload)
+    assert notice["advisory"]["fix"] == "No selected document has an area; drop --area"
+
+
+def test_list_area_of_hidden_documents_is_a_match(workspace: Path, write: Write) -> None:
+    # Spec Non-Goal 3: an area only a historical document carries matches; hidden reports it.
+    write("specs/2026-10/20261001-done/spec.md", _doc("SPEC-done", status="completed", area="legacy"))
+    payload = json.loads(_docs("list", "--area", "legacy", "--format", "json", workspace=workspace).stdout)
+    assert payload["total"] == 0 and payload["hidden"] == 1 and _area_notices(payload) == []
 
 
 def test_negative_paging_is_an_argument_error(docs: Path) -> None:
