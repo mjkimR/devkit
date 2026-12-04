@@ -1,13 +1,13 @@
 ---
-id: PADR-planned-direction-placement
+id: ADR-planned-direction-placement
 title: Accepted direction lives in capability bodies, not target-docs
 summary: 'Planning writes the proposal''s new and replacing capability rules as planned rules in the owner documents on its plan branch, Development removes the markers it delivers, and target-docs.md keeps only what rules cannot carry; living-spec guidance and the spec constitution admit marked rules.'
-proposal: PROP-planned-rule-markers
-status: draft
+proposal: SPEC-planned-rule-markers
+status: accepted
 created_at: 2026-12-03
 ---
 
-# [PADR-planned-direction-placement] Accepted direction lives in capability bodies, not target-docs
+# [ADR-planned-direction-placement] Accepted direction lives in capability bodies, not target-docs
 
 ## 1. Context & Problem Statement
 
@@ -16,10 +16,10 @@ current behavior, structure and choices"), the spec constitution §2 ("`docs/` i
 capabilities, …") and `living-spec-writing` ("Current State and History"). Accepted direction therefore lives in a
 proposal's `target-docs.md`, which the owner documents ignore until Development, and in ad-hoc sentences such as "a
 future direction" or "Not implemented" that carry no work reference. The user decided that planned direction is
-written directly in capability bodies with a visible marker (`PADR-rule-markers`), that the base carries only
+written directly in capability bodies with a visible marker (`ADR-rule-markers`), that the base carries only
 direction from an accepted proposal or an open spec while a proposal under review writes it in its own worktree, that
 a planned rule is a constraint to design toward and is implemented only by the task it names, and that the
-current-state wording and `target-docs.md` shrink accordingly (`PROP-planned-rule-markers` directions 5, 6 and 9).
+current-state wording and `target-docs.md` shrink accordingly (`SPEC-planned-rule-markers` directions 5, 6 and 9).
 
 Today a `planning-worker` may write only its proposal directory, which `devkit spec worker inspect` also derives as
 a proposal unit's whole scope (`CAP-DLV-delivery-roles` §4.2), and a rejected
@@ -32,7 +32,7 @@ the base. The user decided that a rejected proposal's Planning branch is never m
 
 - One contract read: an agent reading a capability sees current rules and accepted rules side by side.
 - No rule on the base claims behavior that does not exist without a marker that says so.
-- Light checks: no gate or blocking check is added; the hygiene notices of `PADR-rule-markers` surface leftovers.
+- Light checks: no gate or blocking check is added; the hygiene notices of `ADR-rule-markers` surface leftovers.
 - A marker is per rule; non-rule content (scope, interface tables, code tables) has no marker.
 
 ## 3. Considered Options
@@ -74,7 +74,7 @@ Chosen: A, written by Planning.
    reach it; the rejection is recorded as an ADR when it is lasting, and the branch is deleted. That procedure
    changes every rejection, with or without planned rules, and is delivered by `SPEC-unmerged-proposal-rejection`;
    this decision requires only that it is in force before Planning writes planned rules, so
-   `PROP-planned-rule-markers` depends on it and integrates after it. Every other path that ends a proposal without delivery while keeping its Planning content on the base
+   `SPEC-planned-rule-markers` depends on it and integrates after it. Every other path that ends a proposal without delivery while keeping its Planning content on the base
    removes the proposal's planned rules in the commit that ends it: a Planning return for decomposition restores each
    capability file in `targets` to its content at the branch's merge base before the return is committed, and a
    supersede or abandon close of an accepted proposal deletes its planned rules in the close commit.
@@ -112,7 +112,7 @@ Chosen: A, written by Planning.
 
 ## 6. Confirmation
 
-Review of the changed guidance against this decision; the hygiene notices of `PADR-rule-markers` on a fixture
-workspace where a completed spec still names a planned rule; and a check at `PROP-planned-rule-markers`
+Review of the changed guidance against this decision; the hygiene notices of `ADR-rule-markers` on a fixture
+workspace where a completed spec still names a planned rule; and a check at `SPEC-planned-rule-markers`
 integration that `SPEC-unmerged-proposal-rejection` has landed, so the base's rejection procedure no longer merges a
 rejected Planning branch.

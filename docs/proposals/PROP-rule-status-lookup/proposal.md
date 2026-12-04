@@ -10,7 +10,7 @@ size: M                               # S | M | L | XL (XL: would need two or mo
 planning_effort: medium               # low | medium | high (hint for Planning)
 dev_effort: medium                    # low | medium | high (hint for Development)
 milestone: MS-capability-contract-status
-depends_on: [SPEC-contract-test-marker, PROP-planned-rule-markers]
+depends_on: [SPEC-contract-test-marker, SPEC-planned-rule-markers]
 boundaries:
   owns:
     - packages/devkit-docs/src/devkit_docs/
@@ -95,8 +95,8 @@ Scope:
   for status: the evidence feature already depends on `devkit_docs.features.documents`).
 - Living Spec and guidance changes listed in `target-docs.md`.
 
-Sequencing: Depends on `SPEC-contract-test-marker` (integrated) and `PROP-planned-rule-markers` (accepted, no
-Development branch at the Planning head): its rule record fields `marker` and `work` (`PADR-rule-markers` decision 6)
+Sequencing: Depends on `SPEC-contract-test-marker` (integrated) and `SPEC-planned-rule-markers` (accepted, no
+Development branch at the Planning head): its rule record fields `marker` and `work` (`ADR-rule-markers` decision 6)
 are this proposal's input, so this proposal's Development starts after that Development integrates. Precedes
 `PROP-reconcile-rule-evidence`.
 

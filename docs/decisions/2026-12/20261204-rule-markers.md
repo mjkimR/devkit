@@ -1,19 +1,19 @@
 ---
-id: PADR-rule-markers
+id: ADR-rule-markers
 title: Planned and partial markers on capability rule titles
 summary: 'Capability rules mark accepted direction with [planned: <PROP or SPEC ID>] and lasting limits with [partial] right after the bold name, parsed only on rule lines, with the work ID kept as a reference and non-blocking hygiene notices for missing or ended work.'
-proposal: PROP-planned-rule-markers
-status: draft
+proposal: SPEC-planned-rule-markers
+status: accepted
 created_at: 2026-12-03
 ---
 
-# [PADR-rule-markers] Planned and partial markers on capability rule titles
+# [ADR-rule-markers] Planned and partial markers on capability rule titles
 
 ## 1. Context & Problem Statement
 
 The user decided that accepted direction is written in capability bodies with a visible marker on the rule title,
 for example `[planned: PROP-…|SPEC-…]`, that a planned rule with no work reference or a terminal one yields a
-non-blocking hygiene notice, and that `partial` gets a short explicit marker (`PROP-planned-rule-markers` directions 5
+non-blocking hygiene notice, and that `partial` gets a short explicit marker (`SPEC-planned-rule-markers` directions 5
 and 6; `PROP-reconcile-rule-evidence` direction 3 names a platform-limited rule as the `partial` case).
 `ADR-capability-rule-ids` (accepted with `SPEC-capability-rule-ids`) defines a rule as a column-0 numbered item that starts with
 a bold span, derives its slug from the bold span only, and never yields rules from fenced or indented code or HTML
@@ -77,7 +77,7 @@ Chosen: position A, storage A, `partial` (a), surface (b).
 2. **`planned`**: `[planned: <ID>]` with exactly one document ID. The rule states behavior that is not current; the ID
    names the work that will deliver it. The base branch carries only rules whose ID names an accepted proposal or a
    spec that is not completed; a proposal under review writes them on its own Planning branch
-   (`PADR-planned-direction-placement`).
+   (`ADR-planned-direction-placement`).
 3. **`partial`**: `[partial]` with no argument. The rule holds only in part as a lasting state (for example on some
    platforms); the rule text states the limitation in one sentence. Remaining work is a separate planned rule, never
    a `partial` argument.

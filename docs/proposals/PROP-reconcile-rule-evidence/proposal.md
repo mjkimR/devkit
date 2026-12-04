@@ -10,7 +10,7 @@ size: S                               # S | M | L | XL (XL: would need two or mo
 planning_effort: low                  # low | medium | high (hint for Planning)
 dev_effort: low                       # low | medium | high (hint for Development)
 milestone: MS-capability-contract-status
-depends_on: [PROP-planned-rule-markers]
+depends_on: [SPEC-planned-rule-markers]
 boundaries:
   owns:
     - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-sync/SKILL.md
@@ -68,7 +68,7 @@ Scope:
 - Update the `reconcile-reviewer` instructions.
 - Add the item-level view to the `drift-reconciliation` playbook.
 
-Sequencing: Depends on `PROP-planned-rule-markers`, which writes the planned marker and the `spec-sync` step that
+Sequencing: Depends on `SPEC-planned-rule-markers`, which writes the planned marker and the `spec-sync` step that
 removes it on delivery; this proposal extends that step. `PROP-rule-status-lookup` is not a prerequisite (Planning
 decisions below).
 
@@ -90,7 +90,7 @@ Transition cost is not a constraint (user).
   markers, and need a new `devkit_spec.features.governance` -> `devkit_docs.features.evidence` edge, for a check the
   user wants light and trust-based; the procedure reaches the same rules through the existing commands.
 - **Reuse**: delivered rules are the ones `spec-sync` already lists with `devkit docs refs SPEC-<slug> --direction in`
-  and whose marker it removes (`PROP-planned-rule-markers`, its marker parsing); their evidence comes from the landed
+  and whose marker it removes (`SPEC-planned-rule-markers`, its marker parsing); their evidence comes from the landed
   `devkit docs evidence <capability ID>... --uncovered` (`CAP-DOCS-contract-evidence` 3.3, one pytest collection, no
   results read). Nothing is parsed or collected a second time.
 - **Severity**: a delivered rule with no collected `contract` test and no stated reason is a `P2` `reconcile-check`
@@ -106,7 +106,7 @@ Transition cost is not a constraint (user).
   its computed status is exactly whether `devkit docs evidence` lists a counted test, so the check needs nothing the
   status lookup adds. Either order of integration works.
 - **Exact text** (bundle text cites no repository document IDs):
-  1. `spec-sync` `SKILL.md` step 1, the "Planned rules" sub-bullet `PROP-planned-rule-markers` adds, a nested item:
+  1. `spec-sync` `SKILL.md` step 1, the "Planned rules" sub-bullet `SPEC-planned-rule-markers` adds, a nested item:
      "Run `devkit docs evidence <capability ID>... --uncovered` over the capabilities holding a delivered rule. If it
      lists a delivered rule, add a `contract` marker test naming that rule, or state in the `reconcile.md` body why
      the rule has none. If the command reports `EVIDENCE_PLUGIN_DISABLED`, `EVIDENCE_COLLECTION_UNAVAILABLE` or

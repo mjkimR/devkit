@@ -20,8 +20,8 @@ targets:
 
 This is the future contract for `PROP-rule-status-lookup`; the owner documents stay unchanged during this Planning.
 Decisions: `PADR-computed-rule-status` (status values, owner, no cache, the per-area report) and `PADR-rule-show`
-(the lookup command and its output). The rule record fields `marker` and `work` come from `PADR-rule-markers` of
-`PROP-planned-rule-markers`, whose Development integrates first.
+(the lookup command and its output). The rule record fields `marker` and `work` come from `ADR-rule-markers` of
+`SPEC-planned-rule-markers`, whose Development integrates first.
 
 ## Before and after
 
@@ -111,5 +111,5 @@ status, decisions, entrypoints and evidence.
 
 - `docs/domain/`, `docs/designs/`, `docs/operations/`: no document covers documents or evidence (`rg evidence`
   over them matches only unrelated delivery and distribution text).
-- `CAP-DOCS-document-model`: the rule record gains `marker` and `work` through `PROP-planned-rule-markers`, not here.
+- `CAP-DOCS-document-model`: the rule record gains `marker` and `work` through `SPEC-planned-rule-markers`, not here.
 - `CAP-GOV-spec-rules`: no new `RULE-*` check (`PADR-rule-show` decision 11).

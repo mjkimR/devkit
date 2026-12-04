@@ -16,8 +16,8 @@ least one existing, collected `contract` marker test, `unverified` when it has n
 the in-text planned marker and `partial` when it carries the partial marker; no test result is fetched or stored and
 no verification commit is kept (`PROP-rule-status-lookup` directions 3 and 4). `CAP-DOCS-contract-evidence` already
 collects the marker tests with one `pytest --collect-only --contract-index` run (`ADR-collected-rule-evidence`) and
-excludes skipped and unconditionally expected-to-fail tests from the count; `PADR-rule-markers` of
-`PROP-planned-rule-markers` adds `marker` and `work` to the document index's rule record. This decision fixes which
+excludes skipped and unconditionally expected-to-fail tests from the count; `ADR-rule-markers` of
+`SPEC-planned-rule-markers` adds `marker` and `work` to the document index's rule record. This decision fixes which
 feature computes status, how the four values combine, whether the collection is cached and where the per-area report
 lives.
 
@@ -56,7 +56,7 @@ Chosen: owner A, collection A, report (a).
 
 1. **Status values**: a rule's computed status is one of `planned`, `partial`, `implemented`, `unverified`, decided
    in that order: `planned` when the rule record's `marker` is `planned` (a lookalike marker included, as
-   `PADR-rule-markers` rule 4 reads it); otherwise `partial` when `marker` is `partial`; otherwise `implemented` when
+   `ADR-rule-markers` rule 4 reads it); otherwise `partial` when `marker` is `partial`; otherwise `implemented` when
    at least one collected test of the rule counts (`CAP-DOCS-contract-evidence` 3.2 rule 3); otherwise `unverified`.
    The counts stay beside the status, so a `planned` or `partial` rule with tests, and a `partial` rule without
    any, remain visible.
@@ -85,7 +85,7 @@ Chosen: owner A, collection A, report (a).
   batching several rules passes them in one call.
 - Neutral: `head` names the commit the working tree is on, not a guarantee that the report describes it exactly.
 - Bad: the `[RULE_EVIDENCE: ...]` and `[EVIDENCE_SUMMARY: ...]` lines and the JSON gain keys (additive).
-- Neutral: until `PROP-planned-rule-markers` lands no rule has a marker, so every status is `implemented` or
+- Neutral: until `SPEC-planned-rule-markers` lands no rule has a marker, so every status is `implemented` or
   `unverified`; this proposal's Development integrates after it.
 
 ## 6. Confirmation

@@ -1,42 +1,28 @@
 ---
-id: PROP-planned-rule-markers
+id: SPEC-planned-rule-markers
 title: In-text planned and partial rule markers with relaxed living-spec guidance
 summary: Adds visible planned and partial markers on capability rule titles with a non-blocking hygiene notice, and relaxes current-state-only guidance so accepted direction is written in the real contract.
-status: accepted                     # draft | reviewing | accepted | rejected
-created_at: 2026-12-03
-target_area: capabilities/documents/
-priority: high                        # critical | high | medium | low
-size: M                               # S | M | L | XL (XL: would need two or more specs or task kinds; decompose before Planning)
-planning_effort: medium               # low | medium | high (hint for Planning)
-dev_effort: medium                    # low | medium | high (hint for Development)
-milestone: MS-capability-contract-status
-depends_on: [SPEC-capability-rule-ids, SPEC-unmerged-proposal-rejection]
-boundaries:
-  owns:
-    - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/
-    - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/
-    - packages/devkit-spec/src/devkit_spec/features/proposals/
-    - packages/devkit-spec/src/devkit_spec/features/governance/
-    - packages/devkit-spec/src/devkit_spec/features/worker/
-    - packages/devkit-spec/src/devkit_spec/base/errors.py
-    - packages/devkit-spec/pyproject.toml
-    - packages/devkit-docs/src/devkit_docs/features/documents/
-    - packages/devkit-docs/src/devkit_docs/features/governance/
-    - docs/capabilities/
-    - docs/usecases/governance/UC-keep-the-living-spec-consistent.md
-    - packages/devkit-docs/tests/
-    - packages/devkit-spec/tests/
-  excludes:
-    - docs/decisions/
-    - specs/
-task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>
+status: planned
+created: 2026-12-04
+depends_on:
+  - SPEC-capability-rule-ids
+  - SPEC-unmerged-proposal-rejection
 decomposed_from: PROP-capability-contract-status
-workflow: sdd-proposal
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-planned-rule-markers] In-text planned and partial rule markers with relaxed living-spec guidance
+# [SPEC-planned-rule-markers] In-text planned and partial rule markers with relaxed living-spec guidance
 
-## 1. Background & Hypothesis
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-planned-rule-markers on 2026-12-04.
+- **Preserved Materials**: `docs/materials/2026-12/20261204-planned-rule-markers`
+- Target Docs Blueprint: `PROP-planned-rule-markers-target` (Living Spec targets for this plan and reconcile.md)
+
+### 1. Background & Hypothesis
 
 This proposal is decomposed from the draft ~~PROP-capability-contract-status~~ (size XL, last present at 18da2c8dd). That draft found that
 capability documents must describe current behavior only (`living-spec-writing`; spec constitution §2 calls `docs/`
@@ -55,11 +41,30 @@ from those tests and from a visible in-text marker, and accepted direction is wr
 agents read one contract for both current behavior and the direction to stay compatible with, and evidence gaps become
 measurable instead of anecdotal.
 
-## 2. Technical Spike Questions
+## 2. User Stories
+
+- **US-1**: As a developer/agent, I want to implement In-text planned and partial rule markers with relaxed living-spec guidance so that system capabilities are extended.
+
+## 3. Non-Goals
+
+1. **Scope Excluded**: <what this change will not do>
+
+## 4. Acceptance Criteria & Behavioral Contracts
+
+### [AC-01] <scenario>
+- **Given** <precondition>
+- **When** <action>
+- **Then** <expected result>
+
+## 5. Carried Proposal Notes
+
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+
+### 2. Technical Spike Questions
 
 - **Q4**: Exact syntax of the planned marker (`[planned: PROP-…|SPEC-…]`) and the `partial` marker on a rule title, and how `RULE-*` checks parse them without false matches in examples.
 
-## 3. Proposed Design & Impact
+### 3. Proposed Design & Impact
 
 Decided direction inherited from the parent (user), numbered as in the parent:
 
@@ -99,9 +104,9 @@ Non-Goals:
 
 Transition cost is not a constraint (user).
 
-### Planning decisions
+#### Planning decisions
 
-Q4 is settled by `PADR-rule-markers`; where direction lives and who writes it by `PADR-planned-direction-placement`.
+Q4 is settled by `ADR-rule-markers`; where direction lives and who writes it by `ADR-planned-direction-placement`.
 The exact Living Spec and guidance changes are in `PROP-planned-rule-markers-target`.
 
 - **Q4, syntax**: `N. **Name**: [planned: <ID>] <rule text>`, the marker right after the bold name and its colon
@@ -135,12 +140,12 @@ The exact Living Spec and guidance changes are in `PROP-planned-rule-markers-tar
   feedback retirement, and a draft with no Planning branch deleted as today. Changing the procedure touches rule 9 of
   `CAP-DLV-proposal-planning`, `CAP-DLV-proposal-authoring` (`SPEC_PROPOSAL_REJECTED_PENDING`),
   `CAP-DLV-delivery-workflows`, two use cases, about a dozen spec bundle files and the rejected-proposal hygiene code
-  (`materials/rejection-procedure-follow-up.md`), applies to every proposal with or without planned rules, and is
+  (`docs/materials/2026-12/20261204-planned-rule-markers/rejection-procedure-follow-up.md`), applies to every proposal with or without planned rules, and is
   deliverable alone. The user chose to split it (challenger round 2): `SPEC-unmerged-proposal-rejection` owns it;
   this proposal changes no rejection text and depends on it for the order above. Its own paths that end a
   proposal without delivery do change: a Planning return for decomposition restores the capability files in
   `targets` to their merge-base content, and a supersede or abandon close deletes the proposal's planned rules
-  (`PADR-planned-direction-placement` 4; challenger round 2).
+  (`ADR-planned-direction-placement` 4; challenger round 2).
 - **Guidance**: exact new wording for the docs constitution, `living-spec-writing`, `capability-writing`, the
   capability template, the spec constitution §2, `planning.md`, the `planning-worker` contract, the Planning payload,
   `proposals-catalog.md`, `spec-sync` and the `target-docs.md` scaffold is in the blueprint §4-§5.
@@ -155,7 +160,7 @@ The exact Living Spec and guidance changes are in `PROP-planned-rule-markers-tar
   rejection procedure left to `SPEC-unmerged-proposal-rejection` (with it, about thirty files and a second code area: beyond `M`).
   `dev_effort` stays `medium`.
 
-## 4. Lifecycle & Retirement Criteria
+### 4. Lifecycle & Retirement Criteria
 
 - Decomposed from ~~PROP-capability-contract-status~~ into `MS-capability-contract-status`; the parent draft is deleted in
   the decomposition commit.
@@ -165,3 +170,4 @@ The exact Living Spec and guidance changes are in `PROP-planned-rule-markers-tar
   proposal and keeps what is still useful (the rejection ADR when the rejection is lasting, research, open feedback,
   the prerequisite disposition), with the user's decision and reason as a decision sentence in its message (no quote);
   then devkit worktree finish plan-planned-rule-markers --discard deletes the Planning branch unmerged.
+

@@ -8,10 +8,10 @@ Facts rechecked at the Planning head for `PROP-rule-status-lookup`.
   It delivered `CAP-DOCS-contract-evidence`, `ADR-contract-marker-plugin`, `ADR-collected-rule-evidence`, the
   `evidence` feature of `devkit_docs` and `devkit docs evidence`; Q3' was settled there (one `pytest --collect-only
   --contract-index` run per command).
-- `PROP-planned-rule-markers` is `accepted` with no `dev-planned-rule-markers` branch (`git branch -a --list
-  'dev-planned-rule-markers' '*/dev-planned-rule-markers'` is empty). Its `PADR-rule-markers` decision 6 adds
+- `SPEC-planned-rule-markers` is `accepted` with no `dev-planned-rule-markers` branch (`git branch -a --list
+  'dev-planned-rule-markers' '*/dev-planned-rule-markers'` is empty). Its `ADR-rule-markers` decision 6 adds
   `marker` (`planned`, `partial` or null) and `work` (the marker's ID as written or null) to the index's rule record;
-  this proposal reads those two fields. It already lists `PROP-planned-rule-markers` in `depends_on`, so its
+  this proposal reads those two fields. It already lists `SPEC-planned-rule-markers` in `depends_on`, so its
   Development starts only after that proposal's Development integrates.
 - `ADR-rule-references` decision 5 keeps the key `status` free for computed rule status; decision 6 gives the
   references written inside a rule's extent (`devkit docs refs <CAP ID>#<slug> --direction out`).
