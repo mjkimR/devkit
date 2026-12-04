@@ -2,7 +2,7 @@
 id: SPEC-frontend-contract-evidence
 title: Contract evidence from frontend tests
 summary: Let rule evidence count frontend (Vitest) tests, so capability rules verified only by the viewer's frontend tests stop reporting unverified.
-status: in-progress
+status: completed
 created: 2026-12-04
 related_capabilities: [CAP-DOCS-contract-evidence, CAP-DOCS-namespaces, CAP-VIEW-repository-viewer]
 related_usecases: []
