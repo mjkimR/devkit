@@ -67,7 +67,7 @@ over its existing edge.
    `[CAP_RULE: <CAP ID>#<slug> document=<CAP ID> document_status=<document status> path=<path> line=<n> name="<name>"]`,
    adding `alias=<alias>` when one was written, in argument order with the `[DOCUMENT: …]` lines. JSON adds a
    `rules` array beside `documents`, each item `{id, document, slug, name, path, line, document_status, alias}`.
-   The key `status` stays free for the computed rule status of `PROP-rule-status-lookup`; the capability's own
+   The key `status` stays free for the computed rule status of `SPEC-rule-status-lookup`; the capability's own
    `status` keeps its lifecycle meaning (direction 9).
 6. **`devkit docs refs`**: for `<CAP ID>#<slug>`, `--direction in` lists the documents whose references cite that
    rule and `--direction out` the references written inside the rule's extent, with the existing `[REF: …]` lines,

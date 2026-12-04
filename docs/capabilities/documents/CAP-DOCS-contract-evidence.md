@@ -1,7 +1,7 @@
 ---
 id: CAP-DOCS-contract-evidence
-title: Contract Markers and Rule Evidence
-summary: "Defines the contract pytest marker that names the capability rules a test verifies, its collection-time validation by the always-on devkit-contract plugin of devkit-docs, the collected evidence index and devkit docs evidence, which reports per rule the collected tests that count as its evidence."
+title: Contract Markers, Rule Evidence and Rule Status
+summary: "Defines the contract pytest marker and its validation by the devkit-contract plugin, the collected evidence index, the computed rule status, devkit docs evidence, which reports per rule its counted tests and status, and the rule lookup devkit docs show."
 area: documents
 status: active
 entrypoints:
@@ -10,7 +10,7 @@ entrypoints:
 created_at: 2026-12-03
 ---
 
-# [CAP-DOCS-contract-evidence] Contract Markers and Rule Evidence
+# [CAP-DOCS-contract-evidence] Contract Markers, Rule Evidence and Rule Status
 
 ## 1. Summary
 
@@ -19,20 +19,23 @@ A test names the capability rules it verifies with the `contract` pytest marker,
 validates every marker when pytest collects, in every run of an environment that installs `devkit-docs`, and
 writes the collected markers as an index when asked. `devkit docs evidence` builds its report from that index alone,
 so the evidence it shows is exactly what collection validated (`ADR-contract-marker-plugin`,
-`ADR-collected-rule-evidence`). Missing evidence is data: no check blocks a rule without tests.
+`ADR-collected-rule-evidence`). A rule's status is computed on every call from its in-text marker and its collected
+tests, never stored (`ADR-computed-rule-status`), and `devkit docs show` assembles one rule's status, the decisions it
+cites, its entrypoints, its tests and its text (`ADR-rule-show`). Missing evidence and every status are data: no
+check blocks a rule without tests.
 
 ## 2. Scope & Boundary
 
 - **In-Scope**: the marker form, the plugin and its activation, validation at collection, the opt-out, the
   `--contract-index` option and its index, the counting of skipped and expected-to-fail tests, the workspace pytest
-  configuration and `devkit docs evidence`.
+  configuration, `devkit docs evidence`, the computed rule status and the rule lookup `devkit docs show`.
 - **Out-of-Scope** (Non-Goals):
   - Rule IDs, their grammar and their resolution: `CAP-DOCS-document-model`; `devkit docs resolve` and `refs`:
     `CAP-DOCS-document-lookup`.
-  - Computed rule status and a rule lookup that combines it with evidence. Scope Excluded: this capability reports
-    collected tests only. When to Reconsider: when a status proposal is accepted.
   - Test results, stored reports, per-rule verification commits and a cache of the index. Scope Excluded: the index
     exists only as the file one collection run writes.
+  - The capability's lifecycle `status` (`draft`, `active`, `deprecated`): `CAP-DOCS-document-model`; rule status
+    never changes it.
   - Code coverage: `just test-cov` (`docs/development/setup.md`).
 
 ## 3. Business Rules & Policies
@@ -71,7 +74,7 @@ so the evidence it shows is exactly what collection validated (`ADR-contract-mar
 
 1. **Collected index**: WHEN pytest runs with `--collect-only --contract-index PATH`, the plugin MUST write one JSON
    object to `PATH` after the collection: the number of collected items and, per canonical rule ID, the collected
-   node IDs with their counting fields (4.4). Only this option writes it; nothing stores it.
+   node IDs with their counting fields (4.5). Only this option writes it; nothing stores it.
 2. **Index needs collect-only**: IF `--contract-index` is given without `--collect-only`, THEN pytest MUST stop with
    a usage error (exit `4`) and write no file.
 3. **Counted tests**: a collected marker test MUST count as evidence unless it carries a `skip` mark or an `xfail`
@@ -86,7 +89,8 @@ so the evidence it shows is exactly what collection validated (`ADR-contract-mar
    --collect-only -q --contract-index <temporary file>` with its own interpreter from the workspace root under the
    project's pytest configuration, and MUST delete the temporary file before exiting. pytest exit `0` or `5` (no
    tests collected) yields the report; any other exit, or an unreadable index, is `EVIDENCE_COLLECTION_FAILED`
-   carrying the last 40 lines of the collection output.
+   carrying the last 40 lines of the collection output. The report reads the working tree, uncommitted edits
+   included, and `head` names the workspace's HEAD commit.
 2. **Plugin disabled**: IF pytest rejects `--contract-index` as an unrecognized argument (the project turned the
    plugin off), THEN the command MUST report `EVIDENCE_PLUGIN_DISABLED` and MUST NOT re-enable the plugin.
 3. **Collection unavailable**: IF the interpreter running devkit cannot import pytest, THEN the command MUST report
@@ -98,8 +102,53 @@ so the evidence it shows is exactly what collection validated (`ADR-contract-mar
    are reported in capability ID order, then in document order, each once.
 5. **Missing evidence is data**: WHEN the report is produced, the command MUST exit `0`, whatever the number of
    uncovered rules.
+6. **Status in the report**: each reported rule MUST carry its status (3.4), `marker` and `work`, and the summary
+   MUST count the whole selection per status. `covered`, `uncovered` and `--uncovered` keep their counted-test
+   meaning, independent of status: a planned rule without tests is both `planned` and uncovered.
+   `devkit docs evidence --area <text> --limit 0 --format json` is the per-area status report; it is never stored.
 
-### 3.4 Workspace configuration
+### 3.4 Rule status
+
+1. **Computed status**: a rule's status MUST be `planned` when its rule record's `marker` is `planned` (a malformed
+   marker included, `CAP-DOCS-document-model` section 3.6), otherwise `partial` when the marker is `partial`,
+   otherwise `implemented` when at least one collected test of the rule counts (3.2 rule 3), otherwise `unverified`.
+   The counts stay beside the status, so a `planned` or `partial` rule with tests remains visible.
+2. **No stored status**: the status MUST be computed on every call from one collection run; no status field, report
+   file or cache of the collection is kept after the command exits.
+3. **Status is data**: WHEN a report or lookup is produced, the command MUST exit `0` whatever the statuses.
+
+### 3.5 `devkit docs show <CAP ID>#<slug>...`
+
+1. **Rule arguments only**: every argument MUST be a rule ID resolved through the shared rule resolution. All
+   arguments MUST be resolved before any collection runs, and every failing argument MUST be reported (the
+   resolution's code, or `ARGUMENT_INVALID` for a capability ID or another document ID) before the command exits `2`
+   without collecting. Repeated arguments naming the same rule are shown once, in first-argument order, with the
+   first argument's alias.
+2. **One collection per call**: the command MUST run exactly one collection (3.3 rules 1 to 3) shared by every
+   argument.
+3. **Lookup without collection**: IF the collection fails with `EVIDENCE_COLLECTION_FAILED`,
+   `EVIDENCE_PLUGIN_DISABLED` or `EVIDENCE_COLLECTION_UNAVAILABLE`, THEN the command MUST still print the lookup of
+   every rule with the status its `planned` or `partial` marker gives and none otherwise, null counts and no tests,
+   and report the warning `RULE_EVIDENCE_UNCOLLECTED` naming the collection's code with that code's `[ACTION]`;
+   `implemented` and `unverified` are never shown without a collection.
+4. **Decisions cited in the rule**: the lookup MUST list the references inside the rule's extent whose target
+   resolves to exactly one document of kind `decision` or `proposal-decision`, once each in first-citation order,
+   with that document's status and path; a citation that resolves to nothing is left out without a notice
+   (`RULE-document-reference` reports it).
+5. **Rule entrypoints**: a rule MAY carry an indented continuation line in its extent starting with `Entrypoints:`
+   followed by comma-separated code spans of workspace-relative files (`CAP-TRACE-code-entrypoints`). The lookup
+   MUST list those that exist as files with source `rule`, then the capability's frontmatter `entrypoints` with
+   source `document`. An item that breaks the path contract, is no code span, names a directory or does not exist
+   MUST be left out with the warning `RULE_ENTRYPOINT_INVALID` naming the rule, the line and the item; no check
+   blocks on it.
+6. **Rule tests**: the lookup MUST list every collected test of the rule with `counted`, `reason` and `conditional`,
+   in collection order, as 3.3 reports them, and no result.
+7. **Rule text as written**: the lookup MUST carry the rule's lines from its item line to the end of its extent as
+   written, marker included, and its `status`, `marker`, `work` and the status of the document `work` resolves to.
+8. **Lookup is data**: WHEN the lookup is produced, a degraded one included, the command MUST exit `0`; warnings
+   exit `1` only under `--strict`.
+
+### 3.6 Workspace configuration
 
 1. **Workspace configuration**: in this repository every `[tool.pytest.ini_options]` MUST add `--strict-markers`
    and none sets `required_plugins`; only `packages/devkit-dist/pyproject.toml` declares the `contract` marker in
@@ -128,59 +177,86 @@ A collection error reads `ERROR collecting <module>`, then the header line
 `<CODE> <node ID> argument=<argument>: <message>`, each followed by an indented `fix: <fix>` line, and the opt-out
 sentence last.
 
-### 4.2 Command
+### 4.2 Commands
 
 ```text
 devkit docs evidence [ID]... [-a/--area TEXT] [--uncovered] [-n/--limit N] [--offset N] [-w ROOT]
     [--format text|json] [-q] [-v] [--strict]
+devkit docs show <CAP ID>#<slug>... [-w ROOT] [--format text|json] [-q] [-v] [--strict]
 ```
 
 `--limit` defaults to `20` (`0` for all). The project's pytest configuration selects the test paths; they are not
 an option.
 
-### 4.3 Text output
+### 4.3 Text output of `evidence`
 
 ```text
-[RULE_EVIDENCE: <rule ID> counted=<n> excluded=<n> conditional=<n>]
+[RULE_EVIDENCE: <rule ID> counted=<n> excluded=<n> conditional=<n> status=<status> marker=planned|partial|- work=<ID|->]
 [EVIDENCE_TEST: <node ID> rule=<rule ID> counted=yes|no reason=-|skip|xfail conditional=yes|no]
-[EVIDENCE_SUMMARY: rules=<n> covered=<n> uncovered=<n> collected=<n> head=<commit>]
+[EVIDENCE_SUMMARY: rules=<n> covered=<n> uncovered=<n> implemented=<n> unverified=<n> planned=<n> partial=<n> collected=<n> head=<commit>]
 [PAGE: total=<n> offset=<n> limit=<n> count=<n> next=<n|->]
 [NEXT_CMD: uv run devkit docs evidence ... --offset <n>]
 ```
 
 One `[RULE_EVIDENCE: ...]` line per rule of the page; `[EVIDENCE_TEST: ...]` lines follow only a rule an `ID`
 argument named. `[EVIDENCE_SUMMARY: ...]` covers the whole selection: `covered` rules have at least one counted
-test, `collected` is the number of items the collection gathered and `head` the workspace commit (`-` outside Git).
+test, the four status counts add up to `rules`, `collected` is the number of items the collection gathered and
+`head` the workspace commit (`-` outside Git).
 `[PAGE: ...]` and `[NEXT_CMD: ...]` follow `ARCH-08-1-agent-output` section 3; an empty selection still prints the
 summary with `rules=0` and `[PAGE: ...]` with `count=0`.
 
-### 4.4 JSON and index
+### 4.4 Text output of `show`
 
-`--format json` prints one object:
-`{"head", "summary": {"rules", "covered", "uncovered", "collected"}, "rules": [{"id", "document", "tests":
-[{"node", "counted", "reason", "conditional"}]}], "total", "offset", "limit", "next", "notices"}`; `tests` is
-always present.
+```text
+[RULE_STATUS: <rule ID> status=<status|-> marker=planned|partial|- work=<ID|-> work_status=<status|-> counted=<n|-> excluded=<n|-> conditional=<n|-> document=<CAP ID> document_status=<status> path=<path> line=<n> name="<name>"]
+[RULE_DECISION: <rule ID> decision=<ID> status=<status> path=<path>]
+[RULE_ENTRYPOINT: <rule ID> path=<path> source=rule|document]
+[EVIDENCE_TEST: <node ID> rule=<rule ID> counted=yes|no reason=-|skip|xfail conditional=yes|no]
+[RULE_SHOW: rules=<n> collected=<n|-> head=<commit|->]
+[RULE_TEXT: <rule ID> lines=<n>]
+<the n lines of the rule as written>
+```
+
+First the result lines of every rule in argument order, then `[RULE_SHOW: ...]`, then one `[RULE_TEXT: ...]` block
+per rule; only those blocks, last in the output, hold raw lines. `[RULE_STATUS: ...]` appends `alias=<alias>` when
+the argument used one, as `[CAP_RULE: ...]` does; a kind with no item prints no line. Without a collection the
+counts and `collected` are `-` and no `[EVIDENCE_TEST: ...]` line is printed.
+
+### 4.5 JSON and index
+
+`evidence --format json` prints one object:
+`{"head", "summary": {"rules", "covered", "uncovered", "collected", "statuses": {"implemented", "unverified",
+"planned", "partial"}}, "rules": [{"id", "document", "status", "marker", "work", "tests": [{"node", "counted",
+"reason", "conditional"}]}], "total", "offset", "limit", "next", "notices"}`; `tests` is always present.
+
+`show --format json` prints one object `{"head", "collected", "rules": [{"id", "document", "slug", "name", "path",
+"line", "document_status", "alias", "status", "marker", "work", "work_status", "counted", "excluded",
+"conditional", "decisions": [{"id", "status", "path"}], "entrypoints": [{"path", "source"}], "tests": [{"node",
+"counted", "reason", "conditional"}], "text"}], "notices"}`; list keys are always present and absent scalars are
+`null`. On argument errors it prints `{"errors", "notices"}` instead.
 
 The `--contract-index` file is one object `{"version": 1, "collected": <n>, "rules": {"<rule ID>": [{"node",
 "counted", "reason", "conditional"}]}}`, rules under their canonical IDs and tests in collection order;
 `devkit_docs.features.evidence.usecases.collect` returns it to later reports.
 
-### 4.5 Exit codes
+### 4.6 Exit codes
 
-`0` when the report is produced, uncovered rules included; `2` on any error code below. Warnings exit `0` (`1` under
-`--strict`). A pytest run with an invalid marker exits non-zero (`2` serially, as any collection error).
+`0` when the report or lookup is produced, uncovered rules, every status and a lookup without collection included;
+`2` on any error code below. Warnings exit `0` (`1` under `--strict`). A pytest run with an invalid marker exits non-zero (`2` serially, as any collection error).
 
-### 4.6 Error codes
+### 4.7 Error codes
 
 | Code | Level | Class | Condition |
 | --- | --- | --- | --- |
 | `CONTRACT_MARKER_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.features.evidence.models.errors.ContractMarkerInvalidError` | Collection: a `contract` marker with no argument, a keyword argument, a non-string argument or an argument that is not a rule ID (3.1 rule 4). |
-| `EVIDENCE_COLLECTION_FAILED` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.features.evidence.models.errors.EvidenceCollectionFailedError` | `evidence`: pytest exited other than `0` or `5`, or wrote no readable index; the message carries the bounded output, including any `CONTRACT_MARKER_INVALID` or `DOCS_*` lines. |
-| `EVIDENCE_PLUGIN_DISABLED` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.features.evidence.models.errors.EvidencePluginDisabledError` | `evidence`: the project runs pytest with `-p no:devkit-contract` or autoload off; `[ACTION]` says the project opted out of contract evidence and that removing the opt-out collects it. |
-| `EVIDENCE_COLLECTION_UNAVAILABLE` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.features.evidence.models.errors.EvidenceCollectionUnavailableError` | `evidence`: pytest cannot be imported by the interpreter running devkit; `[ACTION]` names `uv run devkit docs evidence`. |
-| `DOCS_ID_UNRESOLVED`, `DOCS_ID_DUPLICATE`, `DOCS_RULE_UNRESOLVED`, `DOCS_RULE_DUPLICATE` | `ERROR` | `devkit_docs.base.errors` | Collection: an unresolved marker argument; `evidence`: an unresolved `ID` argument (`CAP-DOCS-document-lookup` 4.5). |
-| `ARGUMENT_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_core.base.errors.ArgumentError` | `evidence`: a negative `--limit` or `--offset`, or an `ID` naming a document that is not a capability. |
-| `DOCS_DOCUMENT_INVALID` | `WARNING` | `devkit_docs.base.errors.DocumentInvalidWarning` | `evidence`: a file the index left out. |
+| `EVIDENCE_COLLECTION_FAILED` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.features.evidence.models.errors.EvidenceCollectionFailedError` | `evidence` (for `show`, the cause `RULE_EVIDENCE_UNCOLLECTED` names): pytest exited other than `0` or `5`, or wrote no readable index; the message carries the bounded output, including any `CONTRACT_MARKER_INVALID` or `DOCS_*` lines. |
+| `EVIDENCE_PLUGIN_DISABLED` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.features.evidence.models.errors.EvidencePluginDisabledError` | `evidence` (for `show`, a cause): the project runs pytest with `-p no:devkit-contract` or autoload off; `[ACTION]` says the project opted out of contract evidence and that removing the opt-out collects it. |
+| `EVIDENCE_COLLECTION_UNAVAILABLE` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.features.evidence.models.errors.EvidenceCollectionUnavailableError` | `evidence` (for `show`, a cause): pytest cannot be imported by the interpreter running devkit; `[ACTION]` names `uv run devkit docs evidence`. |
+| `DOCS_ID_UNRESOLVED`, `DOCS_ID_DUPLICATE`, `DOCS_RULE_UNRESOLVED`, `DOCS_RULE_DUPLICATE` | `ERROR` | `devkit_docs.base.errors` | Collection: an unresolved marker argument; `evidence` and `show`: an unresolved argument (`CAP-DOCS-document-lookup` 4.5). |
+| `ARGUMENT_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_core.base.errors.ArgumentError` | `evidence`: a negative `--limit` or `--offset`, or an `ID` naming a document that is not a capability; `show`: an argument that is not a rule ID. |
+| `RULE_EVIDENCE_UNCOLLECTED` | `WARNING` | `devkit_docs.features.evidence.models.errors.RuleEvidenceUncollectedWarning` | `show`: the collection failed with the code the message names; the lookup was printed without tests (3.5 rule 3); `[ACTION]` is that code's. |
+| `RULE_ENTRYPOINT_INVALID` | `WARNING` | `devkit_docs.features.evidence.models.errors.RuleEntrypointInvalidWarning` | `show`: an `Entrypoints:` item left out (3.5 rule 5); `[TARGET]` is `<path>:<line>`. |
+| `DOCS_DOCUMENT_INVALID` | `WARNING` | `devkit_docs.base.errors.DocumentInvalidWarning` | `evidence` and `show`: a file the index left out. |
 
 ## 5. Example
 
@@ -198,15 +274,30 @@ def test_two(): ...
 `uv run devkit docs evidence CAP-A-x` prints:
 
 ```text
-[RULE_EVIDENCE: CAP-A-x#first counted=1 excluded=1 conditional=0]
-[RULE_EVIDENCE: CAP-A-x#second counted=0 excluded=0 conditional=0]
-[EVIDENCE_SUMMARY: rules=2 covered=1 uncovered=1 collected=2 head=0308f4ab4c2e...]
+[RULE_EVIDENCE: CAP-A-x#first counted=1 excluded=1 conditional=0 status=implemented marker=- work=-]
+[RULE_EVIDENCE: CAP-A-x#second counted=0 excluded=0 conditional=0 status=unverified marker=- work=-]
+[EVIDENCE_SUMMARY: rules=2 covered=1 uncovered=1 implemented=1 unverified=1 planned=0 partial=0 collected=2 head=0308f4ab4c2e...]
 [PAGE: total=2 offset=0 limit=20 count=2 next=-]
 ```
 
 and `--format json` prints the same report as
-`{"head": "0308f4ab4c2e...", "summary": {"rules": 2, "covered": 1, "uncovered": 1, "collected": 2}, "rules":
-[{"id": "CAP-A-x#first", "document": "CAP-A-x", "tests": [{"node": "tests/test_a.py::test_one", "counted": true,
-"reason": null, "conditional": false}, {"node": "tests/test_a.py::test_two", "counted": false, "reason": "xfail",
-"conditional": false}]}, {"id": "CAP-A-x#second", "document": "CAP-A-x", "tests": []}], "total": 2, "offset": 0,
-"limit": 20, "next": null, "notices": []}`.
+`{"head": "0308f4ab4c2e...", "summary": {"rules": 2, "covered": 1, "uncovered": 1, "collected": 2, "statuses":
+{"implemented": 1, "unverified": 1, "planned": 0, "partial": 0}}, "rules": [{"id": "CAP-A-x#first", "document":
+"CAP-A-x", "status": "implemented", "marker": null, "work": null, "tests": [{"node": "tests/test_a.py::test_one",
+"counted": true, "reason": null, "conditional": false}, {"node": "tests/test_a.py::test_two", "counted": false,
+"reason": "xfail", "conditional": false}]}, {"id": "CAP-A-x#second", "document": "CAP-A-x", "status": "unverified",
+"marker": null, "work": null, "tests": []}], "total": 2, "offset": 0, "limit": 20, "next": null, "notices": []}`.
+
+`uv run devkit docs show CAP-A-x#first` prints, when rule First cites ADR-a and the capability declares the
+entrypoint `src/x.py`:
+
+```text
+[RULE_STATUS: CAP-A-x#first status=implemented marker=- work=- work_status=- counted=1 excluded=1 conditional=0 document=CAP-A-x document_status=active path=docs/capabilities/a/CAP-A-x.md line=12 name=First]
+[RULE_DECISION: CAP-A-x#first decision=ADR-a status=accepted path=docs/decisions/ADR-a.md]
+[RULE_ENTRYPOINT: CAP-A-x#first path=src/x.py source=document]
+[EVIDENCE_TEST: tests/test_a.py::test_one rule=CAP-A-x#first counted=yes reason=- conditional=no]
+[EVIDENCE_TEST: tests/test_a.py::test_two rule=CAP-A-x#first counted=no reason=xfail conditional=no]
+[RULE_SHOW: rules=1 collected=2 head=0308f4ab4c2e...]
+[RULE_TEXT: CAP-A-x#first lines=1]
+1. **First**: the first rule (ADR-a).
+```

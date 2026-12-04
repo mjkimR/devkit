@@ -1,0 +1,21 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-04T00:03:43.877213Z'
+status: completed
+summary: 'code-reviewer pass at medium: AC-01 to AC-09 tested and passing; diff inside _Boundary; one P3 (superseded decision case untested)'
+findings:
+- issue: ADR-rule-show Confirmation lists a superseded-decision case for decision extraction; no test cites a superseded ADR
+  evidence: packages/devkit-docs/tests/support/docs_support/contract.py (STATUS_FILES all accepted); packages/devkit-docs/tests/integration/features/evidence/test_show.py
+  failure_condition: a change filtering _decisions by status would drop superseded ADRs from RULE_DECISION and no test would fail
+  suggested_action: add a superseded ADR to the fixture, cite it from a rule and assert its RULE_DECISION line with status=superseded
+  resolution: open
+  severity: P3
+checks:
+  tests: PASS evidence unit/integration/e2e 84 passed; just test-affected --base 96da3f0d8 7284 passed 4 skipped
+  lint: PASS devkit rules check --ci --base 96da3f0d8
+  sync: PASS devkit sync --check
+diff_scope:
+  base: 96da3f0d836f9111bcb7c0ba19a65de6eb661fb5
+  head: 98f7e365286f8e586528c7f6c37d1c3d2fd6b998

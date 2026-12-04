@@ -3,9 +3,10 @@
 The devkit document system for AI coding agents, built on [devkit](../../README.md). One Python package ships:
 
 - the document model: kinds, IDs, frontmatter, references, aliases, namespaces and the document index;
-- the `devkit docs` command group (`devkit.commands`): `resolve`, `refs`, `list`, `search` and `evidence`; `resolve`
-  and `refs` also take a capability rule ID `<CAP ID>#<slug>`, and `evidence` reports per rule the collected tests
-  marked `@pytest.mark.contract("<CAP ID>#<slug>")` (`CAP-DOCS-contract-evidence`);
+- the `devkit docs` command group (`devkit.commands`): `resolve`, `refs`, `list`, `search`, `evidence` and `show`;
+  `resolve` and `refs` also take a capability rule ID `<CAP ID>#<slug>`, `evidence` reports per rule the collected
+  tests marked `@pytest.mark.contract("<CAP ID>#<slug>")` and the rule's computed status, and `show <CAP ID>#<slug>`
+  prints one rule's status, cited decisions, entrypoints, tests and text (`CAP-DOCS-contract-evidence`);
 - the pytest plugin `devkit-contract` (`pytest11` entry point, `adapters/pytest_plugin.py`), which validates
   `contract` markers at collection;
 - the auto-selected `docs` bundle and its document rules (`document-reference`, `capability-rule-ids`,
@@ -50,8 +51,9 @@ own `markers`. After upgrading, run `uv sync` before testing.
 - `features/documents/`: the document model (`models/`), the index and its memo (`repositories/`), namespaces,
   references and dependencies (`services/`), browsing and search (`usecases/`) and the commands (`cli/`).
 - `features/governance/`: the document rules' implementations and the services they share.
-- `features/evidence/`: contract marker validation, the collected evidence index (`usecases/collect.py`, reused by
-  later reports) and `devkit docs evidence`; `adapters/pytest_plugin.py` is its pytest transport.
+- `features/evidence/`: contract marker validation, the collected evidence index (`usecases/collect.py`), the
+  computed rule status (`services/status.py`), `devkit docs evidence` and `devkit docs show`;
+  `adapters/pytest_plugin.py` is its pytest transport.
 - `base/`: the `DOCS_` errors and the document layout vocabulary.
 
 The docs context owns shared writing instructions, steering discovery and templates. Run

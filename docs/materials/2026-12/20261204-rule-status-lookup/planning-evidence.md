@@ -1,6 +1,6 @@
 # Planning evidence (head a96220112, base 6c65d74b5)
 
-Facts rechecked at the Planning head for `PROP-rule-status-lookup`.
+Facts rechecked at the Planning head for `SPEC-rule-status-lookup`.
 
 ## Prerequisites
 

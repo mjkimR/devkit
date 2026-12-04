@@ -17,6 +17,7 @@ from devkit_dist.adapters.cli import version_option
 from devkit_docs.features.documents.cli.commands import list_cmd, refs_cmd, resolve_cmd, supersession_cmd
 from devkit_docs.features.documents.cli.search import search_cmd
 from devkit_docs.features.evidence.cli.commands import evidence_cmd
+from devkit_docs.features.evidence.cli.show import show_cmd
 
 DISTRIBUTION = "devkit-docs"
 
@@ -32,5 +33,6 @@ cli.add_command(refs_cmd)
 cli.add_command(list_cmd)
 cli.add_command(search_cmd)
 cli.add_command(evidence_cmd)
+cli.add_command(show_cmd)
 
 cli.add_command(supersession_cmd)

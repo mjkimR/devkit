@@ -1,5 +1,6 @@
-"""Real pytest and ``devkit docs evidence`` runs against fixture projects (``SPEC-contract-test-marker`` AC-06, AC-07,
-AC-10 and AC-13). Fixture rule IDs: CAP-A-x#first, CAP-A-x#second, CAP-B-y#only."""
+"""Real pytest, ``devkit docs evidence`` and ``devkit docs show`` runs against fixture projects
+(``SPEC-contract-test-marker`` AC-06, AC-07, AC-10 and AC-13; ``SPEC-rule-status-lookup`` AC-08). Fixture rule IDs:
+CAP-A-x#first, CAP-A-x#second, CAP-B-y#only."""
 
 from __future__ import annotations
 
@@ -64,9 +65,9 @@ def _project(root: Path, tests: str = TESTS, extra: str = "") -> Path:
     return root
 
 
-def _evidence(root: Path, temporary: Path, *args: str) -> subprocess.CompletedProcess[str]:
+def _evidence(root: Path, temporary: Path, *args: str, command: str = "evidence") -> subprocess.CompletedProcess[str]:
     return subprocess.run(
-        [sys.executable, "-m", "devkit_dist", "docs", "evidence", *args, "-w", str(root)],
+        [sys.executable, "-m", "devkit_dist", "docs", command, *args, "-w", str(root)],
         cwd=root,
         capture_output=True,
         text=True,
@@ -87,10 +88,11 @@ def test_the_report_comes_from_one_real_collection(tmp_path: Path, temporary: Pa
     result = _evidence(root, temporary)
     assert result.returncode == 0, result.stderr
     assert result.stdout.splitlines() == [
-        "[RULE_EVIDENCE: CAP-A-x#first counted=1 excluded=1 conditional=0]",
-        "[RULE_EVIDENCE: CAP-A-x#second counted=0 excluded=0 conditional=0]",
-        "[RULE_EVIDENCE: CAP-B-y#only counted=0 excluded=0 conditional=0]",
-        f"[EVIDENCE_SUMMARY: rules=3 covered=1 uncovered=2 collected=2 head={_head(root)}]",
+        "[RULE_EVIDENCE: CAP-A-x#first counted=1 excluded=1 conditional=0 status=implemented marker=- work=-]",
+        "[RULE_EVIDENCE: CAP-A-x#second counted=0 excluded=0 conditional=0 status=unverified marker=- work=-]",
+        "[RULE_EVIDENCE: CAP-B-y#only counted=0 excluded=0 conditional=0 status=unverified marker=- work=-]",
+        "[EVIDENCE_SUMMARY: rules=3 covered=1 uncovered=2 implemented=1 unverified=2 planned=0 partial=0 collected=2 "
+        f"head={_head(root)}]",
         "[PAGE: total=3 offset=0 limit=20 count=3 next=-]",
     ]
     assert list(temporary.iterdir()) == []
@@ -100,8 +102,32 @@ def test_a_named_rule_in_json_lists_its_real_node_ids(tmp_path: Path, temporary:
     root = _project(tmp_path / "project")
     result = _evidence(root, temporary, "CAP-A-x#first", "--format", "json")
     assert result.returncode == 0, result.stderr
-    rules = json.loads(result.stdout)["rules"]
-    assert [test["node"] for test in rules[0]["tests"]] == ["tests/test_a.py::test_one", "tests/test_a.py::test_two"]
+    data = json.loads(result.stdout)
+    assert [test["node"] for test in data["rules"][0]["tests"]] == [
+        "tests/test_a.py::test_one",
+        "tests/test_a.py::test_two",
+    ]
+    assert data["summary"]["statuses"] == {"implemented": 1, "unverified": 0, "planned": 0, "partial": 0}
+
+
+@pytest.mark.contract(
+    "CAP-DOCS-contract-evidence#one-collection-per-call",
+    "CAP-DOCS-contract-evidence#computed-status",
+)
+def test_show_computes_status_from_one_real_collection(tmp_path: Path, temporary: Path) -> None:
+    root = _project(tmp_path / "project")
+    result = _evidence(root, temporary, "CAP-A-x#first", "CAP-A-x#second", command="show")
+    assert result.returncode == 0, result.stderr
+    lines = result.stdout.splitlines()
+    statuses = [line.split()[1:3] for line in lines if line.startswith("[RULE_STATUS:")]
+    assert statuses == [["CAP-A-x#first", "status=implemented"], ["CAP-A-x#second", "status=unverified"]]
+    assert [line for line in lines if line.startswith("[EVIDENCE_TEST:")] == [
+        "[EVIDENCE_TEST: tests/test_a.py::test_one rule=CAP-A-x#first counted=yes reason=- conditional=no]",
+        "[EVIDENCE_TEST: tests/test_a.py::test_two rule=CAP-A-x#first counted=no reason=xfail conditional=no]",
+    ]
+    assert f"[RULE_SHOW: rules=2 collected=2 head={_head(root)}]" in lines
+    assert lines[-2:] == ["[RULE_TEXT: CAP-A-x#second lines=1]", "2. **Second**: the second rule."]
+    assert list(temporary.iterdir()) == []
 
 
 @pytest.mark.contract("CAP-DOCS-contract-evidence#evidence-report")
@@ -109,7 +135,10 @@ def test_an_empty_test_tree_reports_nothing_collected(tmp_path: Path, temporary:
     root = _project(tmp_path / "project", tests="")
     result = _evidence(root, temporary, "--uncovered", "--limit", "0")
     assert result.returncode == 0, result.stderr
-    assert f"[EVIDENCE_SUMMARY: rules=3 covered=0 uncovered=3 collected=0 head={_head(root)}]" in result.stdout
+    assert (
+        "[EVIDENCE_SUMMARY: rules=3 covered=0 uncovered=3 implemented=0 unverified=3 planned=0 partial=0 collected=0 "
+        f"head={_head(root)}]"
+    ) in result.stdout
 
 
 @pytest.mark.contract("CAP-DOCS-contract-evidence#evidence-report")

@@ -13,13 +13,13 @@ created_at: 2026-12-03
 
 The user decided that the collected marker index is the sole evidence source, built by the same collection that
 validates the IDs, and that test results are never fetched or stored (`SPEC-contract-test-marker`). The evidence
-report of this proposal, the rule lookup and per-area status of `PROP-rule-status-lookup` and the reconcile check of
+report of this proposal, the rule lookup and per-area status of `SPEC-rule-status-lookup` and the reconcile check of
 `SPEC-reconcile-rule-evidence` all need that index. pytest attaches markers through decorators, a module or class
 `pytestmark`, parametrize `pytest.param(marks=...)` and plugins, so a source scan cannot see the same set as
 collection.
 
 A marked test can also be skipped or expected to fail. Rule status counts a rule `implemented` when at least one
-collected marker test exists (`PROP-rule-status-lookup`, direction 3), so a test that never runs, or that is
+collected marker test exists (`SPEC-rule-status-lookup`, direction 3), so a test that never runs, or that is
 declared not to pass, would make an unbuilt rule look implemented.
 
 At the Planning head a full `pytest --collect-only -q` collects 7519 items in 8.4 s cold and 1.9 s warm on the
@@ -77,11 +77,11 @@ and collection runs no test (no-results driver).
 - Good: a `skip` or unconditional `xfail` cannot promote a rule, and the same tree gives the same evidence on every
   host.
 - Bad: a `skipif` that is true on every CI host still counts; the `conditional` flag shows it.
-- Bad: every report pays a full collection (2-9 s here); a per-rule lookup in `PROP-rule-status-lookup` pays it too
+- Bad: every report pays a full collection (2-9 s here); a per-rule lookup in `SPEC-rule-status-lookup` pays it too
   unless that proposal adds a cache keyed by the test tree.
 - Bad: the report needs pytest and the project's test dependencies in the environment running devkit; a devkit
   installed as a standalone tool reports `EVIDENCE_COLLECTION_UNAVAILABLE`.
-- Follow-up: `PROP-rule-status-lookup` reuses the `evidence` feature for lookup and status (trigger: its Planning).
+- Follow-up: `SPEC-rule-status-lookup` reuses the `evidence` feature for lookup and status (trigger: its Planning).
 
 ## 6. Confirmation
 

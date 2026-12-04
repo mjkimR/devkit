@@ -32,7 +32,7 @@ reinterpreted.
 - Nothing about markers may block a commit, CI or integration; problems surface only (user: light, trust-based
   checks; terminal references included).
 - Every condition an agent acts on has a stable `UPPER_SNAKE` code (`ARCH-08-1-agent-output`).
-- `PROP-rule-status-lookup` computes `planned` and `partial` status from the marker, so the parsed marker must be
+- `SPEC-rule-status-lookup` computes `planned` and `partial` status from the marker, so the parsed marker must be
   available on the rule record.
 
 ## 3. Considered Options
