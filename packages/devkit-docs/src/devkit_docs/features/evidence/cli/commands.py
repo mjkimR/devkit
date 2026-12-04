@@ -2,7 +2,7 @@
 
 Text output: one ``[RULE_EVIDENCE: <rule ID> counted= excluded= conditional= status= marker= work=]`` line per rule in
 capability ID, then rule order; after the line of a rule an ``ID`` argument named, one ``[EVIDENCE_TEST: <node ID>
-rule= counted= reason= conditional=]`` line per test; then ``[EVIDENCE_SUMMARY: rules= covered= uncovered=
+rule= counted= reason= conditional= source=]`` line per test; then ``[EVIDENCE_SUMMARY: rules= covered= uncovered=
 implemented= unverified= planned= partial= collected= head=]`` over the whole selection, ``[PAGE: ...]`` and, when
 more rules follow, ``[NEXT_CMD: ...]``. JSON: one object with ``head``, ``summary`` (with ``statuses``), ``rules``
 (each with ``status``, ``marker``, ``work`` and ``tests``), the paging keys and ``notices``. Uncovered rules and
@@ -108,6 +108,7 @@ def evidence_cmd(
                         counted=test.counted,
                         reason=test.reason,
                         conditional=test.conditional,
+                        source=test.source,
                     )
                 )
         click.echo(

@@ -35,7 +35,7 @@ Verify the implementer's Living Spec reflection for a spec unit's Development: e
      - P2: a new persisted format, identity derivation or ordering with no statement in its owner (the fact-type table in `living-spec-writing`).
      - P2: a new code with no documented trigger condition.
      - P3: new capability text that restates mechanism instead of an observable contract.
-   - P2: a rule whose `[planned: <ID>]` marker the diff removes that `devkit docs evidence <capability ID>... --uncovered` lists and whose missing test the `reconcile.md` body does not explain. If the command reports `EVIDENCE_PLUGIN_DISABLED`, `EVIDENCE_COLLECTION_UNAVAILABLE` or `EVIDENCE_COLLECTION_FAILED`, name the skipped check in `summary` instead.
+   - P2: a rule whose `[planned: <ID>]` marker the diff removes that `devkit docs evidence <capability ID>... --uncovered` lists and whose missing test the `reconcile.md` body does not explain. If the command reports `EVIDENCE_PLUGIN_DISABLED`, `EVIDENCE_COLLECTION_UNAVAILABLE`, `EVIDENCE_COLLECTION_FAILED` or `EVIDENCE_SOURCE_FAILED`, name the skipped check in `summary` instead.
 3. At `high`, follow `.devkit/managed/spec/skills/spec/references/review-loop.md` for the round's scope and `recurs:` marking.
 
 ## Return

@@ -127,6 +127,10 @@ uv run python -c "import yaml; assert hasattr(yaml, 'CSafeLoader'), 'PyYAML LibY
   IDs, so a test carrying the project's own `contract` marker fails collection. Then add `-p no:devkit-contract` to
   the project's pytest `addopts` and keep `contract` in its own `markers`. After upgrading, run `uv sync` before
   testing.
+- Evidence sources are optional: `devkit docs evidence` reads the pytest collection alone until the project declares
+  a suite pytest does not collect in `[[tool.docs.evidence.sources]]` of `.devkit/config.toml` (`name`, `command`,
+  optional `cwd` and `setup`). A declared source must be runnable wherever evidence is read: one that fails stops the
+  report with `EVIDENCE_SOURCE_FAILED` and its `setup` as the fix.
 
 ### Adaptive development
 

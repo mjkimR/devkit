@@ -1,0 +1,29 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-04T05:21:24.717707Z'
+status: completed
+summary: 'Development complete to the final change report. Probes: a rule-ID tag passes Vitest''s tag check; vitest list calls no reporter, so the writer uses the Node API collect fallback (ADR-vitest-rule-tags decision 5) and reads task.containsOnly for focus, guarded by a real-writer test. 28 CAP-VIEW 4.4/4.5 rules tagged; CAP-VIEW-repository-viewer implemented=1 unverified=27 planned=4 -> implemented=32 unverified=0 planned=0 (baseline measured at head with the source undeclared). Sync output: .devkit/installation.json. Review: 1 P2 + 1 P3 fixed and reverified; reconcile-reviewer 0 findings. Feedback FB-viewer-recipe-comment-omits-actions.'
+findings: []
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected 3062; e2e 113; viewer 253
+  lint: PASS just lint-check; pyright; viewer lint/check; rules check --ci
+  build: PASS just viewer build no diff
+diff_scope:
+  base: ''
+  head: d78d70057746d3816bb716d1c4ea0204d975187d
+scope_extensions:
+- path: docs/development/reference/viewer.md
+  task: 2
+  reason: restates the just viewer contract-index command and the worktree setup this task adds, CAP-VIEW-repository-viewer#frontend-evidence-source
+  requirements:
+  - AC-07
+  - AC-11
+- path: packages/devkit-spec/tests/integration/bundles/spec/test_formal_doc_checkpoints_guidance.py
+  task: 3
+  reason: test mirror of the spec-sync and reconcile-reviewer guidance whose collection codes and coverage fix AC-12 changes
+  requirements:
+  - AC-12
+activity_effort: medium

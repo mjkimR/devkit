@@ -1,7 +1,7 @@
 """Errors of contract markers and the evidence report: ``AdvisoryError`` subclasses of ``DocsError``.
 
-``CONTRACT_MARKER_INVALID`` is raised for a malformed marker at collection; the three ``EVIDENCE_`` codes are the ways
-``devkit docs evidence`` cannot obtain the collected index (``CAP-DOCS-contract-evidence``). ``devkit docs show``
+``CONTRACT_MARKER_INVALID`` is raised for a malformed marker at collection; the four ``EVIDENCE_`` codes are the ways
+``devkit docs evidence`` cannot obtain the collected index, ``EVIDENCE_SOURCE_FAILED`` for a declared evidence source (``CAP-DOCS-contract-evidence``). ``devkit docs show``
 turns those into the warning ``RULE_EVIDENCE_UNCOLLECTED`` and reports a bad ``Entrypoints:`` path as
 ``RULE_ENTRYPOINT_INVALID``. ``EVIDENCE_AREA_NO_MATCH`` is the notice of an ``--area`` that keeps no capability.
 """
@@ -57,6 +57,19 @@ class EvidenceCollectionUnavailableError(DocsError):
     code = "EVIDENCE_COLLECTION_UNAVAILABLE"
     input_error = True
     fix = f"Run it through the project environment, which has pytest: {DEVKIT} docs evidence"
+
+
+class EvidenceSourceFailedError(DocsError):
+    """A declared evidence source could not start, exited other than ``0``, wrote no valid index, or wrote rule IDs
+    that are invalid or do not resolve (``INPUT_ERROR``); the message names the source and carries the end of its
+    output or the failing keys. The raiser passes the source's ``setup`` as the ``fix`` when it declares one."""
+
+    code = "EVIDENCE_SOURCE_FAILED"
+    input_error = True
+    fix = (
+        "Make the source the message names runnable (its command and toolchain in [[tool.docs.evidence.sources]] of "
+        ".devkit/config.toml) or fix the rule IDs it lists, then rerun"
+    )
 
 
 class EvidenceAreaNoMatchNotice(DocsError):

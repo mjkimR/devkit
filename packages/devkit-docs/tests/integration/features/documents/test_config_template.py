@@ -12,7 +12,7 @@ from devkit_docs.features.documents.repositories.config import DocsConfig, read_
 
 
 def test_the_template_renders() -> None:
-    assert [table.path for table in check_tables(template())] == [("namespaces",)]
+    assert [table.path for table in check_tables(template())] == [("namespaces",), ("evidence", "sources")]
 
 
 def test_an_absent_table_has_no_namespaces(workspace: Path) -> None:
@@ -21,4 +21,6 @@ def test_an_absent_table_has_no_namespaces(workspace: Path) -> None:
 
 def test_uncommented_examples_are_valid(workspace: Path, write: Write) -> None:
     write(".devkit/config.toml", uncomment(render_tool_template("docs", template())))
-    assert read_docs_config(workspace).namespaces == (Namespace("api", "services/api"),)
+    config = read_docs_config(workspace)
+    assert config.namespaces == (Namespace("api", "services/api"),)
+    assert config.evidence_sources == ({"name": "web", "command": ["npm", "run", "contract-index"], "setup": "npm ci"},)

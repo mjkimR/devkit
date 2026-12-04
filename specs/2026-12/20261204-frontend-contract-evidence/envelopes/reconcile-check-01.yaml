@@ -1,0 +1,15 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-04T05:19:28.719330Z'
+status: completed
+summary: 'reconcile-reviewer: all five Living Spec targets agree with the diff and AC-01..AC-12; formal_docs none-reasons hold; evidence --uncovered lists no rule (no check skipped); no findings'
+findings: []
+checks:
+  reconcile: PASS reconcile-reviewer, 0 findings
+  evidence: 'PASS devkit docs evidence CAP-DOCS-contract-evidence CAP-VIEW-repository-viewer: implemented=66 unverified=0'
+  rules: PASS devkit rules check --ci --base 1a052c6c5
+diff_scope:
+  base: 1a052c6c5b56fc97cfa13f244afcf68d2486922b
+  head: 99996d876877fa951710dbac04dea07e42e52aeb

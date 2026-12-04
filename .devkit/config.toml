@@ -14,7 +14,9 @@ dev-integration = "auto"
 
 [worktree]
 pull_request = "auto"
-setup = "just init"  # a new worktree gets the workspace environment before its first devkit command
+# A new worktree gets the workspace environment and the viewer frontend dependencies the evidence source viewer
+# needs before its first devkit command.
+setup = "just init && just viewer install"
 
 [rules.settings.RULE-cli-contract]
 # Records of rejected, past or planned commands: decisions weigh alternatives, proposals and specs describe commands
@@ -29,6 +31,12 @@ consolidated_max_bytes = 65536
 [[rules.settings.RULE-file-length.overrides]]
 path = "docs/capabilities/**"
 max_bytes = 65536
+
+## [tool.docs.evidence]: the viewer's Vitest tests name capability rules as tags (CAP-VIEW-repository-viewer 6.1).
+[[tool.docs.evidence.sources]]
+name = "viewer"
+command = ["bash", "scripts/viewer.sh", "contract-index"]
+setup = "just viewer install"
 
 ## [tool.spec]: the settings of devkit-spec; devkit passes [tool.*] tables through unread.
 [tool.spec]

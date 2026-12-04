@@ -80,8 +80,8 @@ def test_the_text_lookup_prints_results_then_summary_then_text(project: Path, ru
         "[RULE_DECISION: CAP-S-z#planned decision=ADR-c status=superseded path=docs/decisions/ADR-c.md]",
         "[RULE_ENTRYPOINT: CAP-S-z#planned path=src/z.py source=rule]",
         "[RULE_ENTRYPOINT: CAP-S-z#planned path=src/z.py source=document]",
-        "[EVIDENCE_TEST: tests/test_s.py::test_one rule=CAP-S-z#planned counted=yes reason=- conditional=no]",
-        "[EVIDENCE_TEST: tests/test_s.py::test_two rule=CAP-S-z#planned counted=no reason=skip conditional=no]",
+        "[EVIDENCE_TEST: tests/test_s.py::test_one rule=CAP-S-z#planned counted=yes reason=- conditional=no source=pytest]",
+        "[EVIDENCE_TEST: tests/test_s.py::test_two rule=CAP-S-z#planned counted=no reason=skip conditional=no source=pytest]",
         "[RULE_SHOW: rules=1 collected=4 head=-]",
         f"[RULE_TEXT: CAP-S-z#planned lines={len(text)}]",
         *text,
@@ -120,7 +120,15 @@ def test_the_json_lookup_keeps_first_argument_order_and_collects_once(project: P
         "conditional": 1,
         "decisions": [],
         "entrypoints": [{"path": "src/z.py", "source": "document"}],
-        "tests": [{"node": "tests/test_s.py::test_three", "counted": True, "reason": None, "conditional": True}],
+        "tests": [
+            {
+                "node": "tests/test_s.py::test_three",
+                "counted": True,
+                "reason": None,
+                "conditional": True,
+                "source": "pytest",
+            }
+        ],
         "text": "3. **Covered**: the covered rule.",
     }
     assert (bare["id"], bare["alias"], bare["status"], bare["tests"]) == ("CAP-S-z#bare", None, "unverified", [])

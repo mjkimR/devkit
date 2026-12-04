@@ -41,7 +41,7 @@ Rule status is computed (`CAP-DOCS-contract-evidence`): `planned` or `partial` b
 - About 56 are judgment or SHOULD rules whose capability docs already say review or behavioral exercise verifies
   them (for example `CAP-DOCS-documentation-ownership`, `CAP-HARN-command-design`, `CAP-DLV-idea-discovery`).
 - The 27 `CAP-VIEW-repository-viewer` rules verified by frontend tests are handled by
-  `PROP-frontend-contract-evidence`.
+  `SPEC-frontend-contract-evidence`.
 
 Because both kinds share `unverified`, the count does not say which rules lack a test that should exist.
 

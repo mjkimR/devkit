@@ -39,7 +39,8 @@ reference rules stay repository-wide. devkit-docs owns the registry (`ADR-docume
 
 ### 3.1 Registry
 
-1. `[tool.docs]` of `.devkit/config.toml` MUST be a table whose only key is `namespaces`, an array of tables.
+1. `[tool.docs]` of `.devkit/config.toml` MUST be a table whose keys are `namespaces`, an array of tables, and
+   `evidence`, a table whose only key is `sources`, an array of tables (`CAP-DOCS-contract-evidence` section 3.7).
 2. Each `[[tool.docs.namespaces]]` entry MUST have exactly the keys `name` and `path`.
 3. `name` MUST be lowercase letters and digits in words joined by `-`, and MUST NOT be `global`.
 4. `path` MUST be a safe workspace-relative directory (the package's source directory) in canonical form: no `./`
@@ -48,7 +49,9 @@ reference rules stay repository-wide. devkit-docs owns the registry (`ADR-docume
 5. Names and paths MUST be unique across entries.
 6. A namespace's docs root is `docs/packages/<name>/`.
 7. A malformed `[tool.docs]` table MUST fail with `DOCS_CONFIG_INVALID` in every command that reads it, and fail a
-   rules run (`DOCS_CONFIG_INVALID` attributed to the rule, exit `2`; `CAP-GOV-spec-rules`).
+   rules run (`DOCS_CONFIG_INVALID` attributed to the rule, exit `2`; `CAP-GOV-spec-rules`). Of `evidence`, every
+   reader checks only that shape; the content of each source entry is checked only by `devkit docs evidence` and
+   `devkit docs show` (`CAP-DOCS-contract-evidence#evidence-sources`), so a source typo never fails a rules run.
 
 ### 3.2 Membership
 
@@ -138,7 +141,8 @@ every `docs/packages/<name>/`) and `docs_roots` (`docs` plus every namespace doc
 `devkit_docs.features.documents.repositories.config.read_docs_config(root).namespaces` reads the registry;
 `devkit_docs.features.documents.models.namespace` holds `Namespace` (`name`, `path` and `docs`, the
 `docs/packages/<name>` root), `GLOBAL` and `PACKAGES_DIR`. The
-`devkit.config_template` entry point `docs` writes the commented `[tool.docs]` table for `devkit config template`.
+`devkit.config_template` entry point `docs` writes the commented `[tool.docs]` table for `devkit config template`,
+with a `[[tool.docs.namespaces]]` and a `[[tool.docs.evidence.sources]]` example.
 The `devkit.context_documents` entry point `docs`
 (`devkit_docs.features.documents.services.context_documents.provide(root, working, directory)`) answers
 `devkit get-context` for a `docs/`-rooted declared directory (`CAP-DIST-context-and-playbooks`): it MUST return

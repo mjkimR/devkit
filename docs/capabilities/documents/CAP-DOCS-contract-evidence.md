@@ -1,7 +1,7 @@
 ---
 id: CAP-DOCS-contract-evidence
 title: Contract Markers, Rule Evidence and Rule Status
-summary: "Defines the contract pytest marker and its validation by the devkit-contract plugin, the collected evidence index, the computed rule status, devkit docs evidence, which reports per rule its counted tests and status, and the rule lookup devkit docs show."
+summary: "Defines the contract pytest marker and its validation by the devkit-contract plugin, the collected evidence index and the evidence sources merged into it, the computed rule status, devkit docs evidence, which reports per rule its counted tests and status, and the rule lookup devkit docs show."
 area: documents
 status: active
 entrypoints:
@@ -22,18 +22,23 @@ so the evidence it shows is exactly what collection validated (`ADR-contract-mar
 `ADR-collected-rule-evidence`). A rule's status is computed on every call from its in-text marker and its collected
 tests, never stored (`ADR-computed-rule-status`), and `devkit docs show` assembles one rule's status, the decisions it
 cites, its entrypoints, its tests and its text (`ADR-rule-show`). Missing evidence and every status are data: no
-check blocks a rule without tests.
+check blocks a rule without tests. A suite pytest does not collect counts through evidence sources: commands the
+project declares that write the index format, which devkit validates and merges with the pytest collection
+(`ADR-external-evidence-sources`); a declared source that cannot run fails the report (`ADR-evidence-source-failure`).
 
 ## 2. Scope & Boundary
 
 - **In-Scope**: the marker form, the plugin and its activation, validation at collection, the opt-out, the
   `--contract-index` option and its index, the counting of skipped and expected-to-fail tests, the workspace pytest
-  configuration, `devkit docs evidence`, the computed rule status and the rule lookup `devkit docs show`.
+  configuration, the declared evidence sources, their validation and merge, `devkit docs evidence`, the computed
+  rule status and the rule lookup `devkit docs show`.
 - **Out-of-Scope** (Non-Goals):
   - Rule IDs, their grammar and their resolution: `CAP-DOCS-document-model`; `devkit docs resolve` and `refs`:
     `CAP-DOCS-document-lookup`.
-  - Test results, stored reports, per-rule verification commits and a cache of the index. Scope Excluded: the index
-    exists only as the file one collection run writes.
+  - Test results, stored reports, per-rule verification commits and a cache of the index. Scope Excluded: the indexes
+    exist only as the files one collection writes (the plugin's and each source's).
+  - The writer of an evidence source and how its tests name rules: the project that declares it
+    (`CAP-VIEW-repository-viewer` section 6.1 for the viewer).
   - The capability's lifecycle `status` (`draft`, `active`, `deprecated`): `CAP-DOCS-document-model`; rule status
     never changes it.
   - Code coverage: `just test-cov` (`docs/development/setup.md`).
@@ -85,12 +90,13 @@ check blocks a rule without tests.
 
 ### 3.3 `devkit docs evidence [ID]...`
 
-1. **Evidence report**: `devkit docs evidence` MUST obtain the index only by running `python -m pytest
-   --collect-only -q --contract-index <temporary file>` with its own interpreter from the workspace root under the
-   project's pytest configuration, and MUST delete the temporary file before exiting. pytest exit `0` or `5` (no
-   tests collected) yields the report; any other exit, or an unreadable index, is `EVIDENCE_COLLECTION_FAILED`
-   carrying the last 40 lines of the collection output. The report reads the working tree, uncommitted edits
-   included, and `head` names the workspace's HEAD commit.
+1. **Evidence report**: `devkit docs evidence` MUST obtain its evidence only from one collection: first the run of
+   `python -m pytest --collect-only -q --contract-index <temporary file>` with its own interpreter from the workspace
+   root under the project's pytest configuration, deleting the temporary file before exiting, then every evidence
+   source the project declares (3.7); it MUST report the merged index. pytest exit `0` or `5` (no tests collected)
+   continues the collection; any other exit, or an unreadable index, is `EVIDENCE_COLLECTION_FAILED` carrying the last
+   40 lines of the collection output. The report reads the working tree, uncommitted edits included, and `head` names
+   the workspace's HEAD commit.
 2. **Plugin disabled**: IF pytest rejects `--contract-index` as an unrecognized argument (the project turned the
    plugin off), THEN the command MUST report `EVIDENCE_PLUGIN_DISABLED` and MUST NOT re-enable the plugin.
 3. **Collection unavailable**: IF the interpreter running devkit cannot import pytest, THEN the command MUST report
@@ -111,11 +117,6 @@ check blocks a rule without tests.
    names the text and whose `[FIX]` names the distinct non-empty areas of that selection, sorted; it MUST still
    produce the empty report and exit `0`, `--strict` included (`ARCH-08-1-agent-output` section 6). The match stays
    the one of rule 4: a capability ID area prefix such as `WT` is not matched.
-8. **Evidence from every source**: [planned: PROP-frontend-contract-evidence] Replaces **Evidence report**.
-   `devkit docs evidence` MUST obtain its evidence only from one collection: the pytest run of rule 1, with its exit
-   handling and its temporary file, followed by every evidence source the project declares (3.7), and MUST report
-   the merged index. The report reads the working tree, uncommitted edits included, and `head` names the
-   workspace's HEAD commit.
 
 ### 3.4 Rule status
 
@@ -158,10 +159,10 @@ check blocks a rule without tests.
 2. **One collection per call**: the command MUST run exactly one collection (3.3 rules 1 to 3) shared by every
    argument.
 3. **Lookup without collection**: IF the collection fails with `EVIDENCE_COLLECTION_FAILED`,
-   `EVIDENCE_PLUGIN_DISABLED` or `EVIDENCE_COLLECTION_UNAVAILABLE`, THEN the command MUST still print the lookup of
-   every rule with the status its `planned` or `partial` marker gives and none otherwise, null counts and no tests,
-   and report the warning `RULE_EVIDENCE_UNCOLLECTED` naming the collection's code with that code's `[ACTION]`;
-   `implemented` and `unverified` are never shown without a collection.
+   `EVIDENCE_PLUGIN_DISABLED`, `EVIDENCE_COLLECTION_UNAVAILABLE` or `EVIDENCE_SOURCE_FAILED`, THEN the command MUST
+   still print the lookup of every rule with the status its `planned` or `partial` marker gives and none otherwise,
+   null counts and no tests, and report the warning `RULE_EVIDENCE_UNCOLLECTED` naming the collection's code with
+   that code's `[ACTION]`; `implemented` and `unverified` are never shown without a collection of every source.
 4. **Decisions cited in the rule**: the lookup MUST list the references inside the rule's extent whose target
    resolves to exactly one document of kind `decision` or `proposal-decision`, once each in first-citation order,
    with that document's status and path; a citation that resolves to nothing is left out without a notice
@@ -172,18 +173,12 @@ check blocks a rule without tests.
    source `document`. An item that breaks the path contract, is no code span, names a directory or does not exist
    MUST be left out with the warning `RULE_ENTRYPOINT_INVALID` naming the rule, the line and the item; no check
    blocks on it.
-6. **Rule tests**: the lookup MUST list every collected test of the rule with `counted`, `reason` and `conditional`,
-   in collection order, as 3.3 reports them, and no result.
+6. **Rule tests**: the lookup MUST list every collected test of the rule with `counted`, `reason`, `conditional` and
+   `source`, in the order of 3.7 rule 6, as 3.3 reports them, and no result.
 7. **Rule text as written**: the lookup MUST carry the rule's lines from its item line to the end of its extent as
    written, marker included, and its `status`, `marker`, `work` and the status of the document `work` resolves to.
 8. **Lookup is data**: WHEN the lookup is produced, a degraded one included, the command MUST exit `0`; warnings
    exit `1` only under `--strict`.
-9. **Lookup without a source**: [planned: PROP-frontend-contract-evidence] Replaces **Lookup without collection**.
-   IF the collection fails with `EVIDENCE_COLLECTION_FAILED`, `EVIDENCE_PLUGIN_DISABLED`,
-   `EVIDENCE_COLLECTION_UNAVAILABLE` or `EVIDENCE_SOURCE_FAILED`, THEN the command MUST still print the lookup of
-   every rule with the status its `planned` or `partial` marker gives and none otherwise, null counts and no tests,
-   and report the warning `RULE_EVIDENCE_UNCOLLECTED` naming the collection's code with that code's `[ACTION]`;
-   `implemented` and `unverified` are never shown without a collection of every source.
 
 ### 3.6 Workspace configuration
 
@@ -197,39 +192,39 @@ check blocks a rule without tests.
 ### 3.7 Evidence sources
 
 An evidence source is a project command that collects tests of a suite pytest does not collect and writes their
-rule IDs in the index format of 4.5; devkit validates and merges what it writes (`PADR-external-evidence-sources`,
-`PADR-evidence-source-failure`). The writer of a source belongs to the project; the viewer's is in
+rule IDs in the index format of 4.5; devkit validates and merges what it writes (`ADR-external-evidence-sources`,
+`ADR-evidence-source-failure`). The writer of a source belongs to the project; the viewer's is in
 `CAP-VIEW-repository-viewer` section 6.
 
-1. **Evidence sources**: [planned: PROP-frontend-contract-evidence] `[tool.docs.evidence]` of `.devkit/config.toml`
+1. **Evidence sources**: `[tool.docs.evidence]` of `.devkit/config.toml`
    MAY declare evidence sources as `[[tool.docs.evidence.sources]]` entries with exactly the keys `name` (lower-case
    letters, digits and `-`, unique, never `pytest`), `command` (a non-empty array of strings), and optionally `cwd`
    (an existing workspace-relative directory in canonical form, default the workspace root) and `setup` (one line
    naming how to make the source runnable). IF an entry is malformed, THEN `devkit docs evidence` and
    `devkit docs show` MUST fail with `DOCS_CONFIG_INVALID` naming the value, before any collection runs; the shape of
    the `evidence` table itself belongs to `CAP-DOCS-namespaces` section 3.1.
-2. **Source run**: [planned: PROP-frontend-contract-evidence] WHEN the pytest run of 3.3 rule 1 has yielded its
+2. **Source run**: WHEN the pytest run of 3.3 rule 1 has yielded its
    index, the command MUST run each declared source once, in declaration order, as its `command` argument list
    without a shell from its `cwd`, capturing its standard output and error without forwarding them, with
    `DEVKIT_CONTRACT_INDEX` set to the absolute path of a fresh file per source in a temporary directory outside the
    workspace and `DEVKIT_WORKSPACE_ROOT` set to the absolute workspace root, and MUST delete that directory before
    exiting, whatever happened.
-3. **Source index**: [planned: PROP-frontend-contract-evidence] A source MUST write to `DEVKIT_CONTRACT_INDEX` one
+3. **Source index**: A source MUST write to `DEVKIT_CONTRACT_INDEX` one
    JSON object of the `--contract-index` format (4.5) whose `rules` keys are the rule IDs as its tests write them
    and whose `collected` counts the tests the source collected; devkit MUST take each test's `node`, `counted`,
    `reason` and `conditional` as written and evaluate no runner mode, and a source test with `counted` true counts
    for 3.4 rule 1 as a counted test of 3.2 rule 3 does.
-4. **Source validation**: [planned: PROP-frontend-contract-evidence] IF a `rules` key of a source's index is not a
+4. **Source validation**: IF a `rules` key of a source's index is not a
    rule ID or does not resolve, THEN the collection MUST fail with `EVIDENCE_SOURCE_FAILED` whose message names the
    source and lists every failing key with its code (`CONTRACT_MARKER_INVALID`, or the shared resolution's code of
    3.1 rule 4) and the first node carrying it. A key written with a document alias MUST count under its canonical
    rule ID (3.1 rule 5), and a test listed under two keys of one rule MUST count once.
-5. **Source failure**: [planned: PROP-frontend-contract-evidence] IF a source's command cannot start, exits other
+5. **Source failure**: IF a source's command cannot start, exits other
    than `0`, or leaves at `DEVKIT_CONTRACT_INDEX` no file or one that is not a valid object of the 4.5 format, THEN
    `devkit docs evidence` MUST fail with `EVIDENCE_SOURCE_FAILED` (exit `2`) naming the source and carrying the last
    40 lines of its output, with the source's `setup` as `[FIX]` when it is declared, and MUST NOT report without the
    source.
-6. **Source in the report**: [planned: PROP-frontend-contract-evidence] Every reported test MUST name its source,
+6. **Source in the report**: Every reported test MUST name its source,
    `pytest` for the run of 3.3 rule 1 and the source's `name` otherwise, as `source=<name>` in
    `[EVIDENCE_TEST: ...]` and as `"source"` in each `tests` item of the `evidence` and `show` JSON; a rule's tests
    MUST be listed with the pytest tests first in collection order, then each source's in declaration order of the
@@ -270,15 +265,16 @@ an option.
 
 ```text
 [RULE_EVIDENCE: <rule ID> counted=<n> excluded=<n> conditional=<n> status=<status> marker=planned|partial|- work=<ID|->]
-[EVIDENCE_TEST: <node ID> rule=<rule ID> counted=yes|no reason=-|skip|xfail conditional=yes|no]
+[EVIDENCE_TEST: <node ID> rule=<rule ID> counted=yes|no reason=-|skip|xfail conditional=yes|no source=<name>]
 [EVIDENCE_SUMMARY: rules=<n> covered=<n> uncovered=<n> implemented=<n> unverified=<n> planned=<n> partial=<n> collected=<n> head=<commit>]
 [PAGE: total=<n> offset=<n> limit=<n> count=<n> next=<n|->]
 [NEXT_CMD: uv run devkit docs evidence ... --offset <n>]
 ```
 
 One `[RULE_EVIDENCE: ...]` line per rule of the page; `[EVIDENCE_TEST: ...]` lines follow only a rule an `ID`
-argument named. `[EVIDENCE_SUMMARY: ...]` covers the whole selection: `covered` rules have at least one counted
-test, the four status counts add up to `rules`, `collected` is the number of items the collection gathered and
+argument named; `source` is `pytest` or the name of the evidence source that collected the test (3.7 rule 6).
+`[EVIDENCE_SUMMARY: ...]` covers the whole selection: `covered` rules have at least one counted
+test, the four status counts add up to `rules`, `collected` is the number of items every source gathered and
 `head` the workspace commit (`-` outside Git).
 `[PAGE: ...]` and `[NEXT_CMD: ...]` follow `ARCH-08-1-agent-output` section 3; an empty selection still prints the
 summary with `rules=0` and `[PAGE: ...]` with `count=0`.
@@ -289,7 +285,7 @@ summary with `rules=0` and `[PAGE: ...]` with `count=0`.
 [RULE_STATUS: <rule ID> status=<status|-> marker=planned|partial|- work=<ID|-> work_status=<status|-> counted=<n|-> excluded=<n|-> conditional=<n|-> document=<CAP ID> document_status=<status> path=<path> line=<n> name="<name>"]
 [RULE_DECISION: <rule ID> decision=<ID> status=<status> path=<path>]
 [RULE_ENTRYPOINT: <rule ID> path=<path> source=rule|document]
-[EVIDENCE_TEST: <node ID> rule=<rule ID> counted=yes|no reason=-|skip|xfail conditional=yes|no]
+[EVIDENCE_TEST: <node ID> rule=<rule ID> counted=yes|no reason=-|skip|xfail conditional=yes|no source=<name>]
 [RULE_SHOW: rules=<n> collected=<n|-> head=<commit|->]
 [RULE_TEXT: <rule ID> lines=<n>]
 <the n lines of the rule as written>
@@ -305,21 +301,33 @@ counts and `collected` are `-` and no `[EVIDENCE_TEST: ...]` line is printed.
 `evidence --format json` prints one object:
 `{"head", "summary": {"rules", "covered", "uncovered", "collected", "statuses": {"implemented", "unverified",
 "planned", "partial"}}, "rules": [{"id", "document", "status", "marker", "work", "tests": [{"node", "counted",
-"reason", "conditional"}]}], "total", "offset", "limit", "next", "notices"}`; `tests` is always present.
+"reason", "conditional", "source"}]}], "total", "offset", "limit", "next", "notices"}`; `tests` is always present.
 
 `show --format json` prints one object `{"head", "collected", "rules": [{"id", "document", "slug", "name", "path",
 "line", "document_status", "alias", "status", "marker", "work", "work_status", "counted", "excluded",
 "conditional", "decisions": [{"id", "status", "path"}], "entrypoints": [{"path", "source"}], "tests": [{"node",
-"counted", "reason", "conditional"}], "text"}], "notices"}`; list keys are always present and absent scalars are
+"counted", "reason", "conditional", "source"}], "text"}], "notices"}`; list keys are always present and absent scalars are
 `null`. On argument errors it prints `{"errors", "notices"}` instead.
 
 The `--contract-index` file is one object `{"version": 1, "collected": <n>, "rules": {"<rule ID>": [{"node",
 "counted", "reason", "conditional"}]}}`, rules under their canonical IDs and tests in collection order;
-`devkit_docs.features.evidence.usecases.collect` returns it to later reports.
+`devkit_docs.features.evidence.usecases.collect` returns the merged index to later reports. An evidence source writes
+the same object with its rule IDs as its tests write them (3.7 rule 3); the `source` of a report item is never in an
+index.
+
+This repository declares the viewer's Vitest suite as a source:
+
+```toml
+[[tool.docs.evidence.sources]]
+name = "viewer"
+command = ["bash", "scripts/viewer.sh", "contract-index"]
+setup = "just viewer install"
+```
 
 ### 4.6 Exit codes
 
-`0` when the report or lookup is produced, uncovered rules, every status and a lookup without collection included;
+`0` when the report or lookup is produced, uncovered rules, every status and a lookup without collection (any
+failure 3.5 rule 3 names, `EVIDENCE_SOURCE_FAILED` included) included;
 `2` on any error code below. Warnings exit `0` (`1` under `--strict`); the notice `EVIDENCE_AREA_NO_MATCH` never
 changes the exit. A pytest run with an invalid marker exits non-zero (`2` serially, as any collection error).
 
@@ -330,12 +338,14 @@ changes the exit. A pytest run with an invalid marker exits non-zero (`2` serial
 | `CONTRACT_MARKER_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.features.evidence.models.errors.ContractMarkerInvalidError` | Collection: a `contract` marker with no argument, a keyword argument, a non-string argument or an argument that is not a rule ID (3.1 rule 4). |
 | `EVIDENCE_COLLECTION_FAILED` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.features.evidence.models.errors.EvidenceCollectionFailedError` | `evidence` (for `show`, the cause `RULE_EVIDENCE_UNCOLLECTED` names): pytest exited other than `0` or `5`, or wrote no readable index; the message carries the bounded output, including any `CONTRACT_MARKER_INVALID` or `DOCS_*` lines. |
 | `EVIDENCE_PLUGIN_DISABLED` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.features.evidence.models.errors.EvidencePluginDisabledError` | `evidence` (for `show`, a cause): the project runs pytest with `-p no:devkit-contract` or autoload off; `[ACTION]` says the project opted out of contract evidence and that removing the opt-out collects it. |
+| `EVIDENCE_SOURCE_FAILED` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.features.evidence.models.errors.EvidenceSourceFailedError` | `evidence` (for `show`, a cause): a declared source could not start, exited other than `0`, wrote no valid index, or wrote rule IDs that are invalid or unresolved (each key listed with its `CONTRACT_MARKER_INVALID` or `DOCS_*` code and first node); the message names the source and carries the last 40 lines of its output; `[FIX]` is the source's `setup` when declared (3.7 rules 4 and 5). |
 | `EVIDENCE_COLLECTION_UNAVAILABLE` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.features.evidence.models.errors.EvidenceCollectionUnavailableError` | `evidence` (for `show`, a cause): pytest cannot be imported by the interpreter running devkit; `[ACTION]` names `uv run devkit docs evidence`. |
 | `DOCS_ID_UNRESOLVED`, `DOCS_ID_DUPLICATE`, `DOCS_RULE_UNRESOLVED`, `DOCS_RULE_DUPLICATE` | `ERROR` | `devkit_docs.base.errors` | Collection: an unresolved marker argument; `evidence` and `show`: an unresolved argument (`CAP-DOCS-document-lookup` 4.5). |
 | `ARGUMENT_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_core.base.errors.ArgumentError` | `evidence`: a negative `--limit` or `--offset`, or an `ID` naming a document that is not a capability; `show`: an argument that is not a rule ID. |
-| `RULE_EVIDENCE_UNCOLLECTED` | `WARNING` | `devkit_docs.features.evidence.models.errors.RuleEvidenceUncollectedWarning` | `show`: the collection failed with the code the message names; the lookup was printed without tests (3.5 rule 3); `[ACTION]` is that code's. |
+| `RULE_EVIDENCE_UNCOLLECTED` | `WARNING` | `devkit_docs.features.evidence.models.errors.RuleEvidenceUncollectedWarning` | `show`: the collection failed with the code the message names; the lookup was printed without tests (3.5 rule 3), for example after `EVIDENCE_SOURCE_FAILED`; `[ACTION]` is that code's. |
 | `RULE_ENTRYPOINT_INVALID` | `WARNING` | `devkit_docs.features.evidence.models.errors.RuleEntrypointInvalidWarning` | `show`: an `Entrypoints:` item left out (3.5 rule 5); `[TARGET]` is `<path>:<line>`. |
 | `EVIDENCE_AREA_NO_MATCH` | `NOTICE` | `devkit_docs.features.evidence.models.errors.EvidenceAreaNoMatchNotice` | `evidence`: `--area` keeps no capability of the selection (3.3 rule 7); `[TARGET]` is `--area` and `[FIX]` names the selection's areas. |
+| `DOCS_CONFIG_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.base.errors.DocsConfigError` | `evidence` and `show`: a malformed `[[tool.docs.evidence.sources]]` entry, before any collection (3.7 rule 1); the `[tool.docs]` shape itself: `CAP-DOCS-namespaces`. |
 | `DOCS_DOCUMENT_INVALID` | `WARNING` | `devkit_docs.base.errors.DocumentInvalidWarning` | `evidence` and `show`: a file the index left out. |
 
 ## 5. Example
@@ -351,7 +361,8 @@ def test_one(): ...
 def test_two(): ...
 ```
 
-`uv run devkit docs evidence CAP-A-x` prints:
+`uv run devkit docs evidence CAP-A-x` prints (the `[EVIDENCE_TEST: ...]` lines of a rule follow only when its rule ID is
+the argument, as in the source example below):
 
 ```text
 [RULE_EVIDENCE: CAP-A-x#first counted=1 excluded=1 conditional=0 status=implemented marker=- work=-]
@@ -375,9 +386,19 @@ entrypoint `src/x.py`:
 [RULE_STATUS: CAP-A-x#first status=implemented marker=- work=- work_status=- counted=1 excluded=1 conditional=0 document=CAP-A-x document_status=active path=docs/capabilities/a/CAP-A-x.md line=12 name=First]
 [RULE_DECISION: CAP-A-x#first decision=ADR-a status=accepted path=docs/decisions/ADR-a.md]
 [RULE_ENTRYPOINT: CAP-A-x#first path=src/x.py source=document]
-[EVIDENCE_TEST: tests/test_a.py::test_one rule=CAP-A-x#first counted=yes reason=- conditional=no]
-[EVIDENCE_TEST: tests/test_a.py::test_two rule=CAP-A-x#first counted=no reason=xfail conditional=no]
+[EVIDENCE_TEST: tests/test_a.py::test_one rule=CAP-A-x#first counted=yes reason=- conditional=no source=pytest]
+[EVIDENCE_TEST: tests/test_a.py::test_two rule=CAP-A-x#first counted=no reason=xfail conditional=no source=pytest]
 [RULE_SHOW: rules=1 collected=2 head=0308f4ab4c2e...]
 [RULE_TEXT: CAP-A-x#first lines=1]
 1. **First**: the first rule (ADR-a).
+```
+
+With a declared source `web` whose index lists `web/a.test.ts::renders` under the alias key CAP-A-old#second,
+`uv run devkit docs evidence CAP-A-x#second` prints:
+
+```text
+[RULE_EVIDENCE: CAP-A-x#second counted=1 excluded=0 conditional=0 status=implemented marker=- work=-]
+[EVIDENCE_TEST: web/a.test.ts::renders rule=CAP-A-x#second counted=yes reason=- conditional=no source=web]
+[EVIDENCE_SUMMARY: rules=1 covered=1 uncovered=0 implemented=1 unverified=0 planned=0 partial=0 collected=3 head=0308f4ab4c2e...]
+[PAGE: total=1 offset=0 limit=20 count=1 next=-]
 ```

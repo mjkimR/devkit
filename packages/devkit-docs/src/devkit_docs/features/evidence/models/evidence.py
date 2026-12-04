@@ -7,7 +7,8 @@ The index is the JSON object ``--contract-index PATH`` writes after a ``--collec
      "rules": {"<CAP ID>#<slug>": [{"node": ..., "counted": true, "reason": null, "conditional": false}, ...]}}
 
 Rule IDs are canonical (a marker written with a document alias is listed under the current document ID); each rule's
-tests keep collection order. Nothing stores the index: it exists only as the file the option names.
+tests keep collection order. Nothing stores the index: it exists only as the file the option names. An evidence
+source writes the same object with its rule IDs as its tests write them (``CAP-DOCS-contract-evidence`` section 3.7).
 """
 
 from __future__ import annotations
@@ -38,15 +39,22 @@ class MarkUse:
 @dataclass(frozen=True)
 class EvidenceTest:
     """One collected test naming a rule: ``counted`` unless a ``skip`` or unconditional ``xfail`` mark excludes it
-    (``reason``), ``conditional`` when a ``skipif`` or conditional ``xfail`` mark applies."""
+    (``reason``), ``conditional`` when a ``skipif`` or conditional ``xfail`` mark applies; ``source`` names the
+    collection that reported it (``pytest`` or an evidence source)."""
 
     node: str
     counted: bool
     reason: str | None
     conditional: bool
+    source: str = "pytest"
 
     def to_dict(self) -> dict[str, object]:
+        """The test as an index entry."""
         return {"node": self.node, "counted": self.counted, "reason": self.reason, "conditional": self.conditional}
+
+    def report_dict(self) -> dict[str, object]:
+        """The test as a report item: the index entry and its ``source``."""
+        return {**self.to_dict(), "source": self.source}
 
     @classmethod
     def from_dict(cls, data: object) -> EvidenceTest:
