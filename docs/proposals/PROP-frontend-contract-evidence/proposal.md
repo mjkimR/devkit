@@ -11,7 +11,17 @@ planning_effort: medium               # low | medium | high (hint for Planning)
 dev_effort: medium                    # low | medium | high (hint for Development)
 boundaries:
   owns:
-    - documents/
+    - packages/devkit-docs/src/devkit_docs/
+    - packages/devkit-docs/tests/
+    - packages/devkit-docs/README.md
+    - packages/devkit-viewer/frontend/
+    - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/reconcile-reviewer.md
+    - scripts/viewer.sh
+    - .devkit/config.toml
+    - docs/capabilities/documents/
+    - docs/capabilities/viewer/CAP-VIEW-repository-viewer.md
+    - docs/architecture/ARCH-05-2-components.md
+    - guides/INSTALL_GUIDE.md
   excludes:
     - docs/decisions/
 task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>
@@ -42,17 +52,68 @@ trust-based semantics.
 - **Q3**: Is the collector generic (any configured non-pytest suite) or limited to the viewer's Vitest suite?
 
 ## 3. Proposed Design & Impact
-<!-- Describe expected architectural design, CLI commands, and structural impact -->
+
+Direction settled by the user in the question round (scope generic; an unrunnable source fails; Vitest rules as
+strict literal tags), recorded in `decisions/` and written as planned rules in `CAP-DOCS-contract-evidence` and
+`CAP-VIEW-repository-viewer` (`target-docs.md` lists the rest). Evidence: `materials/vitest-evidence.md`.
+
+### Spike answers
+
+- **Q1** (rule form in Vitest): native `tags` written as string literals on a test or an enclosing `describe`,
+  declared in `test.tags` with `strictTags` on, so an undeclared tag fails its file in every `vitest run`. devkit
+  rejects a key that is not a rule ID with `CONTRACT_MARKER_INVALID` and an unresolved one with the shared
+  resolution's code when it merges the source (`PADR-vitest-rule-tags`). `vitest list --json` carries no tags and
+  drops skipped tests, so it is not the channel.
+- **Q2** (collection): devkit runs project-declared commands; the viewer's runs Vitest's runtime collection (no test
+  body) with a custom reporter writing the contract index. It is not optional: a declared source that cannot run
+  fails the report with `EVIDENCE_SOURCE_FAILED`, exit `2` (`PADR-evidence-source-failure`).
+- **Q3** (scope): generic. Any project declares `[[tool.docs.evidence.sources]]`; each command writes the
+  `--contract-index` format; the viewer is the first adopter (`PADR-external-evidence-sources`).
+
+### Design
+
+1. **Configuration**: `[[tool.docs.evidence.sources]]` with `name`, `command`, optional `cwd` and `setup`
+   (`CAP-DOCS-contract-evidence#evidence-sources`). `[tool.docs]` gains the `evidence` key beside `namespaces`.
+2. **One collection**: `devkit docs evidence` and `devkit docs show` run the pytest collection, then each source in
+   declaration order with `DEVKIT_CONTRACT_INDEX` naming a temporary file outside the workspace
+   (`#source-run`, `#evidence-from-every-source`); the first failure stops it.
+3. **Validation and merge**: each source's `rules` keys pass the marker validation and canonical resolution of the
+   plugin (`#source-validation`); counting fields are trusted as written (`#source-index`); every reported test
+   carries `source` and `collected` sums all sources (`#source-in-the-report`).
+4. **Failure**: `EVIDENCE_SOURCE_FAILED` with the source's `setup` as `[FIX]` (`#source-failure`); `show` degrades
+   to the lookup without statuses, as for the other collection failures (`#lookup-without-a-source`).
+5. **Viewer adoption**: `scripts/viewer.sh contract-index` runs the reporter; tests of the frontend-only
+   `CAP-VIEW-repository-viewer` rules get rule-ID tags (`CAP-VIEW-repository-viewer#frontend-contract-tags`,
+   `#declared-contract-tags`, `#frontend-evidence-source`); `.devkit/config.toml` declares the source `viewer`.
+
+Status semantics are unchanged: a rule is `implemented` when a counted test of any source names it.
+
+### Planning decisions
+
+- No answer envelope: the user's answers reached this turn through the Host for questions no worker envelope
+  carried; they are folded here and named in the turn's `worker` summary.
+- Mode mapping without a new `reason` value: Vitest `skip` and `todo` map to `skip`, `fails` to `xfail`;
+  `skipIf`/`runIf` are evaluated by Vitest at collection and cannot be flagged `conditional`.
+- Node ID of a source test: chosen by the source; the viewer's is `<workspace-relative file>::<full test name>`.
+- No source timeout, matching the pytest collection.
+- `CAP-DOCS-namespaces` section 3.1 items 1 and 7 are unnamed items (no rule ID), so their change is a non-rule
+  edit in `target-docs.md`.
+
+### Impact
+
+- Packages: `devkit-docs` (evidence feature, `[tool.docs]` parsing), `devkit-viewer` frontend and
+  `scripts/viewer.sh`; one bundle role text in `devkit-spec`. No new feature edge: the evidence feature already
+  depends on `devkit_docs.features.documents`, which parses `[tool.docs]`.
+- Design, domain and operations: unaffected. No design or domain document covers the evidence feature
+  (`devkit docs refs CAP-DOCS-contract-evidence`); the operations-facing fact (Node needed for evidence here) is
+  stated by the `setup` hint and `CAP-VIEW-repository-viewer` section 6.1.
+- Baseline for the outcome: `uv run devkit docs evidence CAP-VIEW-repository-viewer --limit 0` reports
+  `implemented=1 unverified=27` at the Planning head (`materials/vitest-evidence.md`); a development worker
+  reproduces it in its worktree with the source undeclared.
 
 ## 4. Lifecycle & Retirement Criteria
-<!--
-- Preliminary decisions: devkit spec proposal padr frontend-contract-evidence "<title>" --summary "<Y-statement: For <context>, we <decision>, to <quality>, accepting <downside>.>" records a PADR in decisions/.
-- Research: collect benchmarks and references in materials/ (created with its first file).
-- On acceptance (plan-accept): devkit spec proposal accept frontend-contract-evidence --by user records gate:plan-accept and status:
-  accepted, then the Planning branch is merged; an eligible draft may instead be accepted with --direct on the base,
-  without Planning. Development starts with devkit spec proposal handoff frontend-contract-evidence.
-- On rejection: no worker runs and status: rejected is never written on the base. One base commit deletes this
-  proposal and keeps what is still useful (the rejection ADR when the rejection is lasting, research, open feedback,
-  the prerequisite disposition), with the user's decision and reason as a decision sentence in its message (no quote);
-  then devkit worktree finish plan-frontend-contract-evidence --discard deletes the Planning branch unmerged.
--->
+
+- Accepted at `plan-accept`, handed off to `sdd-spec-feature`; the three PADRs become ADRs, and the handoff writes
+  the "Superseded in part by" line into `ADR-collected-rule-evidence`.
+- Retire the planned markers when Development lands the rules; the replaced rules **Evidence report** and
+  **Lookup without collection** are deleted then and their replacements take their names.
