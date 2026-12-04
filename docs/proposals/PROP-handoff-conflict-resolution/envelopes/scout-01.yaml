@@ -1,0 +1,30 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-04T01:58:20.065620Z'
+status: completed
+summary: Integration builds the merge with merge-tree and only seeds registered generated artifacts by side; the handoff rewrite list is output-only. A three-way ID-only classifier is feasible as a Host-run command now; inside integration it needs a content-carrying settler and an ADR.
+findings:
+- issue: Integrate merges the target into the source tree in the object store (merge-tree, parents target and source) and fast-forwards the base checkout; WORKTREE_MERGE_CONFLICT is raised for any conflict no settler takes.
+  evidence: packages/devkit/src/devkit_agt/features/worktree/services/merging.py:140-165, 207-276; packages/devkit/src/devkit_agt/features/integration/usecases/service.py:112-164, 563-620
+  resolution: open
+- issue: 'The only automatic settler is GeneratedSeeding: it keeps the seed side of registered generated artifacts and refuses when any unowned conflict remains; ConflictSettler returns a side only and _seeded_tree copies stage blobs verbatim.'
+  evidence: packages/devkit/src/devkit_agt/features/integration/services/seeding.py:29-58; packages/devkit/src/devkit_agt/features/worktree/models/merging.py:11-20; packages/devkit/src/devkit_agt/features/worktree/services/merging.py:112-137
+  resolution: open
+- issue: 'The handoff rewrite of sibling files (rewrite_ids) is reported as [REWRITTEN: ...] but persisted nowhere; the handoff commit has a fixed subject and no body.'
+  evidence: packages/devkit-spec/src/devkit_spec/features/proposals/services/rewrite.py:134-160, 205-252; packages/devkit-spec/src/devkit_spec/features/delivery/usecases/native_handoff.py:68, 83-85
+  resolution: open
+- issue: RULE-document-reference fix maps PROP-<slug> to SPEC-<slug> when no document declares the PROP ID and SPEC-<slug> resolves; current_id in the rewrite service does the same. No tree-derivable map exists for PADR-<slug> to ADR-<slug>.
+  evidence: packages/devkit-docs/src/devkit_docs/features/governance/usecases/document_reference.py:72-79, 546-589; packages/devkit-spec/src/devkit_spec/features/proposals/services/rewrite.py:254-269; packages/devkit-spec/src/devkit_spec/features/proposals/usecases/handoff.py:447, 719
+  resolution: open
+- issue: The current sibling recipe (git checkout --theirs, devkit rules fix) fails for a path the base deleted and never checks that the discarded side changed only IDs; the spec-integrate recovery has no sibling recipe.
+  evidence: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-next/references/post-handoff.md:19-24; packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-integrate/references/recovery.md.jinja:5-12; docs/capabilities/delivery/CAP-DLV-proposal-handoff.md:230-235
+  resolution: open
+- issue: A side-versus-side comparison is unsafe; the classifier must compare each side with the merge base (stage 1) so a base content change is never dropped.
+  evidence: packages/devkit/src/devkit_agt/features/worktree/services/merging.py:112-121
+  resolution: open
+unverified_areas:
+- ADR-generated-conflicts-in-prepared-merge read only through code docstrings
+- No test or devkit command run; rules fix behavior from code reading
+checks: {}

@@ -1,0 +1,40 @@
+kind: reverify
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-04T02:04:55.778583Z'
+status: completed
+review: challenger-01.yaml
+summary: 'All five findings folded: ID map from the HEAD and MERGE_HEAD trees with the replacement on both texts, unreadable and conflict-type reasons, 4.8 exit preamble, winner staged unchanged with ID repair left to rules fix; precise replay settles 10 of 10.'
+findings:
+- issue: Rule 3 resolves IDs on the in-merge working tree; in a modify/delete conflict Git keeps the modified handed-off PROP file there, so current_id maps nothing and several replayed files would stay unsettled. The 10/10 replay used a cruder unconditional map.
+  evidence: docs/capabilities/delivery/CAP-DLV-proposal-handoff.md:47-48; packages/devkit-spec/src/devkit_spec/features/proposals/services/rewrite.py:261-268; packages/devkit-docs/src/devkit_docs/features/documents/repositories/index.py:218-231; docs/proposals/PROP-handoff-conflict-resolution/materials/conflict-replay.md:17-19
+  failure_condition: 'Merge 4beac93d7: both PROP files stay on disk and declare their IDs, so the ADR crossing rewrite is reported unsettled.'
+  suggested_action: Define the resolution view mechanically (for example SPEC-x declared in the HEAD or MERGE_HEAD tree), reword rule 3, and replay the four merges with the precise resolver.
+  resolution: resolved
+  severity: P1
+- issue: Rule 3 does not say the ID replacement applies to the merge-base text as well as the side, nor name the reference positions.
+  evidence: docs/capabilities/delivery/CAP-DLV-proposal-handoff.md:47-49; docs/proposals/PROP-handoff-conflict-resolution/proposal.md:97-101
+  failure_condition: A side-only normalization matches the MUST text and settles nothing.
+  suggested_action: Reword to apply the same replacement to both texts and name the reader of reference positions.
+  resolution: resolved
+  severity: P2
+- issue: No unsettled reason for a stage that cannot be read as a document (unparseable frontmatter, not UTF-8).
+  evidence: docs/proposals/PROP-handoff-conflict-resolution/target-docs.md:37; packages/devkit-spec/src/devkit_spec/features/proposals/services/rewrite.py:233-235
+  failure_condition: An invalid frontmatter in one stage crashes the command or yields an undefined reason.
+  suggested_action: Add reason=unreadable to 4.6 and rule 5 and a fixture for it.
+  resolution: resolved
+  severity: P2
+- issue: Section 4.8's exit preamble defines exit 1 only for the composed handoff; target-docs does not amend it for settle-conflicts.
+  evidence: docs/capabilities/delivery/CAP-DLV-proposal-handoff.md:341-343; docs/proposals/PROP-handoff-conflict-resolution/target-docs.md:40-42
+  failure_condition: An agent reads settle-conflicts exit 1 as a partial handoff.
+  suggested_action: Amend the 4.8 preamble in target-docs.
+  resolution: resolved
+  severity: P3
+- issue: 'Simpler: stage the winning side''s blob or deletion verbatim and leave ID repair to the devkit rules fix step the recovery already runs.'
+  evidence: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-integrate/references/recovery.md.jinja:11; packages/devkit-spec/src/devkit_spec/features/proposals/services/rewrite.py:254-260
+  failure_condition: Not a defect; the content-writing path duplicates the fixer and adds test surface.
+  suggested_action: Keep normalization only for classification; stage the winning stage unchanged.
+  resolution: resolved
+  severity: P3
+checks: {}

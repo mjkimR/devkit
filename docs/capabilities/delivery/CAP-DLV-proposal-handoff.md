@@ -41,6 +41,22 @@ handoff under Host-carried authority.
    policies in `CAP-DLV-proposal-planning` §3; the interfaces below define their execution and recovery.
 2. **Verification boundary**: Confirmed Git effects MUST remain distinct from pending landed-head verification,
    as specified in 4.9.
+3. **ID-only conflicts**: [planned: PROP-handoff-conflict-resolution] WHEN a base merge in a task worktree stops on
+   conflicts, the `settle-conflicts` subcommand of `devkit spec proposal` MUST settle each unmerged Markdown path of
+   the rewrite scan set (4.3) in which one side's change against the merge base is ID-only, and MUST leave every other
+   unmerged path as Git left it. A side is ID-only when it exists at the merge base, differs from it, and equals it
+   once the same replacement is applied to both texts: in the reference positions the handoff's ID rewrite reads
+   (4.3), each `PROP-<slug>` becomes `SPEC-<slug>` when the committed tree of either side (`HEAD` or `MERGE_HEAD`)
+   declares `SPEC-<slug>`, and `[ID]` is written `` `ID` ``. The working tree, aliases and `PADR-` IDs take no part.
+   A deleted side, a stage that cannot be read as a document and a conflict other than a content or modify/delete
+   conflict are never ID-only, and a side is never compared with the other side.
+4. **Settled result**: [planned: PROP-handoff-conflict-resolution] For a settled path the other side of the ID-only
+   side MUST win unchanged: its deletion, or its stage as committed; when both sides are ID-only the base side wins.
+   Stale IDs in the result are left to `devkit rules fix`. The command MUST stage each settled path and MUST NOT
+   commit, abort the merge or change a path Git did not leave unmerged.
+5. **Settlement report**: [planned: PROP-handoff-conflict-resolution] The command MUST report each settled path with
+   the side kept and each unsettled path with its reason, exit `0` when no unmerged path remains and `1` when any
+   remains, and MUST refuse with exit `2`, changing nothing, when no merge is in progress.
 
 ## 4. Interfaces & Data Contracts
 
