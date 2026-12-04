@@ -135,7 +135,7 @@ Transition cost is not a constraint (user).
 - The per-area report reads the working tree and is labelled with the HEAD commit (`head`), as `devkit docs
   evidence` is today; it is never stored.
 - Development owns only the evidence test directories and `tests/support/` of `devkit-docs`, narrowing the overlap
-  with the draft `PROP-contract-evidence-docs`, which owns the whole test tree.
+  with the draft `SPEC-contract-evidence-docs`, which owns the whole test tree.
 - Size stays `M`: one feature of one package, two use cases and one command, plus Living Spec text. `dev_effort`
   stays `medium`.
 
