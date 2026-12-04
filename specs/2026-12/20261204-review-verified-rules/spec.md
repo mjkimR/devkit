@@ -1,35 +1,24 @@
 ---
-id: PROP-review-verified-rules
+id: SPEC-review-verified-rules
 title: Review-verified rule status
 summary: Give capability rules verified by review or judgment instead of tests an explicit review status, so unverified means only a missing test.
-status: accepted                     # draft | reviewing | accepted
-created_at: 2026-12-04
-target_area: documents/
-priority: high                        # critical | high | medium | low
-size: M                               # S | M | L | XL (XL: would need two or more specs or task kinds; decompose before Planning)
-planning_effort: medium               # low | medium | high (hint for Planning)
-dev_effort: medium                    # low | medium | high (hint for Development)
-boundaries:
-  owns:
-    - packages/devkit-docs/src/devkit_docs/
-    - packages/devkit-docs/tests/
-    - packages/devkit-docs/README.md
-    - packages/devkit-spec/src/devkit_spec/base/errors.py
-    - packages/devkit-spec/src/devkit_spec/features/governance/
-    - packages/devkit-spec/tests/
-    - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-sync/SKILL.md
-    - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/reconcile-reviewer.md
-    - packages/devkit-catalog/src/devkit_catalog/maintenance/bundle/playbooks/drift-reconciliation.md
-    - docs/capabilities/
-  excludes:
-    - docs/decisions/
-task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>
-workflow: sdd-proposal
+status: planned
+created: 2026-12-04
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-review-verified-rules] Review-verified rule status
+# [SPEC-review-verified-rules] Review-verified rule status
 
-## 1. Background & Hypothesis
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-review-verified-rules on 2026-12-04.
+- **Preserved Materials**: `docs/materials/2026-12/20261204-review-verified-rules`
+- Target Docs Blueprint: `PROP-review-verified-rules-target` (Living Spec targets for this plan and reconcile.md)
+
+### 1. Background & Hypothesis
 
 Rule status is computed (`CAP-DOCS-contract-evidence`): `planned` or `partial` by an in-text marker, else
 `implemented` with a counted contract test, else `unverified`. After the evidence backfill, 176 of 716 rules are
@@ -48,7 +37,27 @@ Because both kinds share `unverified`, the count does not say which rules lack a
 Hypothesis: a short in-text marker, read like `partial`, gives such rules a computed `review` status, so
 `unverified` means only a missing test and its count becomes actionable.
 
-## 2. Technical Spike Questions
+## 2. User Stories
+
+- **US-1**: As a developer/agent, I want to implement Review-verified rule status so that system capabilities are extended.
+
+## 3. Non-Goals
+
+1. **Scope Excluded**: <what this change will not do>
+
+## 4. Acceptance Criteria & Behavioral Contracts
+
+### [AC-01] <scenario>
+- **Given** <precondition>
+- **When** <action>
+- **Then** <expected result>
+
+## 5. Carried Proposal Notes
+
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+
+### 2. Technical Spike Questions
+
 <!-- Define key uncertainties and technical questions to answer -->
 - **Q1**: Marker name and grammar (for example `[review]`, or one carrying its reason kind such as guidance or
   judgment), and whether a reason is required.
@@ -57,17 +66,17 @@ Hypothesis: a short in-text marker, read like `partial`, gives such rules a comp
 - **Q3**: Should some judgment rules leave the numbered rules for prose instead of being marked?
 - **Q4**: How do `devkit docs evidence`, `docs show`, reconcile and hygiene report and treat `review`?
 
-## 3. Proposed Design & Impact
+### 3. Proposed Design & Impact
 
-Direction settled by the user in the question round (`envelopes/answer-01.yaml`: bare `[review]`, the counted test
+Direction settled by the user in the question round (historical Git `f0e1b925300e5339c1aae56fa6128fb643b4b826:docs/proposals/PROP-review-verified-rules/envelopes/answer-01.yaml`: bare `[review]`, the counted test
 wins with `RULE_REVIEW_TESTED`, no prose conversion); recorded in
-`decisions/PADR-review-rule-status.md` and written as planned rules in `CAP-DOCS-document-model` section 3.6 rule 11,
+`ADR-review-rule-status` and written as planned rules in `CAP-DOCS-document-model` section 3.6 rule 11,
 `CAP-DOCS-contract-evidence` section 3.4 rules 4-7, `CAP-GOV-spec-rules` section 3.18 rule 5 and
 `CAP-DLV-delivery-workflows` section 3 rule 18; `target-docs.md` lists the non-rule changes and the backfill.
-Evidence: `materials/backfill-inventory.md` (149 non-viewer `unverified` rules at the Planning head, re-derived with
+Evidence: `docs/materials/2026-12/20261204-review-verified-rules/backfill-inventory.md` (149 non-viewer `unverified` rules at the Planning head, re-derived with
 `devkit docs evidence --uncovered -n 0 --format json`: 716 rules, 540 implemented, 176 unverified).
 
-### Spike answers
+#### Spike answers
 
 - **Q1** (marker): a bare `[review]`, the third marker keyword, in the positions `planned` and `partial` use; an
   argument or a missing `]` is a malformed `review` marker that still reads as `review` and raises the hygiene
@@ -91,7 +100,7 @@ Evidence: `materials/backfill-inventory.md` (149 non-viewer `unverified` rules a
   `review` as satisfied, and asks a test, a `[review]` meeting the criterion or a stated reason for every other listed
   rule (a delivered `[partial]` rule without a test included), with a P2 for a `[review]` the criterion excludes.
 
-### Design
+#### Design
 
 1. **Grammar and record** (`devkit_docs.features.documents`): the marker parser reads `review` like `partial`
    (bare, malformed on an argument); the rule record's `marker` gains `review`.
@@ -106,9 +115,9 @@ Evidence: `materials/backfill-inventory.md` (149 non-viewer `unverified` rules a
    the `test-missing` rules plus the viewer rules still unverified, and `reconcile-reviewer` checks every added
    marker.
 
-### Planning decisions
+#### Planning decisions
 
-- Challenger round 1 (`envelopes/challenger-01.yaml`) folded: one criterion wording in rule 11, rule 18, the PADR
+- Challenger round 1 (historical Git `f0e1b925300e5339c1aae56fa6128fb643b4b826:docs/proposals/PROP-review-verified-rules/envelopes/challenger-01.yaml`) folded: one criterion wording in rule 11, rule 18, the PADR
   and the backfill; reconcile selects delivered rule IDs with `--uncovered`; handoff, not Development, writes the
   ADR pointers; retirement numbering fixed and the cross-proposal citation dropped; the PADR's supersession statement
   names `ADR-rule-markers` clauses 4 and 8. Its Decision needed finding 7 was settled by the user's answers (q1-q3, choice a each).
@@ -122,8 +131,9 @@ Evidence: `materials/backfill-inventory.md` (149 non-viewer `unverified` rules a
   section 3.4; source tests count through 3.2 rule 3 as that proposal's 3.7 rule 3 states, so neither text cites the
   other and either may land first; 3.5 rule 3 needs no change from either.
 
-## 4. Lifecycle & Retirement Criteria
+### 4. Lifecycle & Retirement Criteria
 
 - Retire the planned rules into their owners as `target-docs.md` states when Development lands.
 - Retirement of `[review]` itself: a rule loses the marker when a test verifies it (`RULE_REVIEW_TESTED`), or when it
   is rewritten into an observable rule.
+

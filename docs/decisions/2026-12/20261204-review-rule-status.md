@@ -1,14 +1,14 @@
 ---
-id: PADR-review-rule-status
+id: ADR-review-rule-status
 title: Review rule status from an in-text marker
 summary: For capability rules verified by review or judgment rather than a test, we add a bare [review] rule marker that yields a computed review status ranked below implemented, to make unverified mean only a missing test, accepting a third marker keyword and a judgment criterion applied per rule.
-proposal: PROP-review-verified-rules
+proposal: SPEC-review-verified-rules
 supersedes: [ADR-computed-rule-status, ADR-rule-markers]
-status: draft
+status: accepted
 created_at: 2026-12-04
 ---
 
-# [PADR-review-rule-status] Review rule status from an in-text marker
+# [ADR-review-rule-status] Review rule status from an in-text marker
 
 ## 1. Context & Problem Statement
 
@@ -16,7 +16,7 @@ created_at: 2026-12-04
 `ADR-rule-markers` admits only the `planned` and `partial` markers: status is never hand-written. At the Planning
 head 176 of 716 rules are `unverified`, and most of the 149 outside `CAP-VIEW-repository-viewer` (which
 `SPEC-frontend-contract-evidence` handles) state agent guidance carried by bundle assets or judgments a reviewer
-makes (`materials/backfill-inventory.md`). A keyword assertion on an asset would count as a test yet verify no
+makes (`docs/materials/2026-12/20261204-review-verified-rules/backfill-inventory.md`). A keyword assertion on an asset would count as a test yet verify no
 meaning, so these rules stay `unverified` beside rules that lack a test they should have, and the count says nothing
 actionable. The user agreed to revisit the original decision for this case: a short in-text marker yields a computed
 `review` status.

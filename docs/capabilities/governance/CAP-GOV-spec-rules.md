@@ -478,7 +478,7 @@ notices; nothing about a marker blocks a commit, CI or integration (`ADR-rule-ma
    in-progress spec MUST raise nothing.
 4. **Never blocking**: the extension MUST NOT change files or fail the run; the `linter` phase, explicit targets, the
    commit gate and CI never run it, and a project without the spec bundle gets none of these notices.
-5. **Malformed review marker**: [planned: PROP-review-verified-rules] The `spec-planned-rules` extension MUST also
+5. **Malformed review marker**: [planned: SPEC-review-verified-rules] The `spec-planned-rules` extension MUST also
    return the `NOTICE` `SPEC_REVIEW_MALFORMED` for a `review` marker with an argument or another malformed form
    (`CAP-DOCS-document-model` section 3.6), in the form and under the conditions of rules 2 and 4.
 
