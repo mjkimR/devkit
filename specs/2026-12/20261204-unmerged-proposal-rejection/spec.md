@@ -4,11 +4,18 @@ title: Reject a proposal without merging its Planning branch
 summary: 'Rejects a proposal by deleting its unmerged Planning branch, recording a lasting rejection as an ADR, instead of merging status: rejected into the base.'
 status: planned
 created: 2026-12-04
-related_capabilities: []
-related_usecases: []
+related_capabilities:
+  - CAP-DLV-proposal-planning
+  - CAP-DLV-proposal-authoring
+  - CAP-DLV-proposal-acceptance
+  - CAP-DLV-delivery-workflows
+  - CAP-DLV-workflow-envelopes
+  - CAP-DOCS-document-model
+  - CAP-HARN-agent-guidance
+related_usecases:
+  - UC-plan-and-hand-off-a-proposal
 workflow: sdd-spec-feature
 ---
-<!-- devkit:skeleton -->
 
 # [SPEC-unmerged-proposal-rejection] Reject a proposal without merging its Planning branch
 
@@ -16,159 +23,133 @@ workflow: sdd-spec-feature
 
 Handed off from proposal PROP-unmerged-proposal-rejection on 2026-12-04.
 - Target Docs Blueprint: `PROP-unmerged-proposal-rejection-target` (Living Spec targets for this plan and reconcile.md)
+- Decision: `ADR-discard-rejected-planning` (points 1-7 are cited below as "P<n>").
 
-### 1. Background & Hypothesis
+Today a proposal is rejected by merging its Planning branch: `CAP-DLV-proposal-planning` rule 9 sets
+`status: rejected` with the reason in the commit message, closes open questions with `choice: null` answers and merges
+`plan-<slug>`; a later hygiene pass writes the rejection ADR, preserves feedback and deletes the proposal, and
+`devkit rules check -p hygiene` warns with `SPEC_PROPOSAL_REJECTED_PENDING` until it does. Once Planning writes planned
+rules into capability documents on `plan-<slug>` (PROP-planned-rule-markers), that merge would land rejected
+direction in the Living Spec.
 
-Today a proposal is rejected by merging its Planning branch: `CAP-DLV-proposal-planning` rule 9 ("Rejection changes
-the status only") sets `status: rejected` with the reason in the commit message, closes open questions with
-`choice: null` answers and merges `plan-<slug>`; a later hygiene pass writes the rejection ADR, preserves feedback and
-deletes the proposal, and `devkit rules check -p hygiene` warns with `SPEC_PROPOSAL_REJECTED_PENDING`
-(`CAP-DLV-proposal-authoring`) until it does. There is no reject command.
-
-PROP-planned-rule-markers makes Planning write planned rules into real capability documents on `plan-<slug>`. Merging
-a rejected Planning branch would then land rejected direction in the Living Spec. The change applies to every
-proposal, whether or not its Planning edits capability documents.
-
-Decided direction (user): a rejected proposal's `plan-<slug>` branch is never merged into the base; the rejection is
-recorded as an ADR and the branch is deleted.
-
-Refinements (Host, accepted by the user):
-
-1. Write the ADR only when the rejection is a lasting decision likely to come up again (a direction deliberately not
-   taken); otherwise delete the branch with no record beyond the base commit and the report.
-2. Before deletion, carry still-useful research into the ADR's evidence or a `docs/materials/` copy.
-3. Incoming edges (`depends_on`, feedback, citations) follow the existing prerequisite disposition and feedback
-   retirement, now pointing to the ADR or removed.
-4. A draft rejected before any Planning branch exists has no branch and keeps the existing deletion path.
-
-Hypothesis: rejecting on the base, with the branch discarded, keeps rejected direction out of the Living Spec and
-removes the pending-cleanup state that the merge-then-hygiene path needs.
+The user decided that a rejected proposal's `plan-<slug>` branch is never merged into the base; the rejection is
+recorded as an ADR when it is lasting and the branch is deleted. This spec delivers that decision as a written
+procedure (P5: no new command): one Backlog commit on the base carries what is kept and deletes the draft, then
+`devkit worktree finish plan-<slug> --discard` removes the branch. `rejected` stays a readable legacy status (P3);
+the tools that read it keep their codes and behavior and change only their message text.
 
 ## 2. User Stories
 
-- **US-1**: As a developer/agent, I want to implement Reject a proposal without merging its Planning branch so that system capabilities are extended.
+- **US-1**: As the Host receiving a user's rejection, I want one documented procedure that commits what is kept to
+  the base and discards the Planning branch unmerged, so that rejected direction never reaches the Living Spec and no
+  rejected proposal waits for cleanup.
+- **US-2**: As an agent meeting a legacy `rejected` proposal (merged before this change or by mistake), I want the
+  refusals and the hygiene warning to name that same procedure, so that I clean it up without a second, older path.
+- **US-3**: As a proposal author, I want a scaffolded proposal to state the current rejection path and never offer
+  `rejected` as a status to write.
 
 ## 3. Non-Goals
 
-1. **Scope Excluded**: <what this change will not do>
+1. **Scope Excluded**: a `devkit spec proposal reject` command or any new code path (P5); the existing discard and
+   hygiene warning stay the only tools.
+2. **Scope Excluded**: retiring the `rejected` status value, `SPEC_PROPOSAL_REJECTED_PENDING`, the accept or attach
+   refusals, the scope registry's terminal statuses or any devkit-docs code or help text (P3).
+3. **Scope Excluded**: the planned-rule marker syntax and its notices (PROP-planned-rule-markers), and any change to
+   acceptance, handoff, decomposition return, supersede or abandon (P7).
+4. **Scope Excluded**: editing anything in an open proposal other than its Lifecycle "On rejection" line.
 
 ## 4. Acceptance Criteria & Behavioral Contracts
 
-### [AC-01] <scenario>
-- **Given** <precondition>
-- **When** <action>
-- **Then** <expected result>
+### [AC-01] The rejection procedure is the Living Spec contract
 
-## 5. Carried Proposal Notes
+- **Given** `CAP-DLV-proposal-planning`, `UC-plan-and-hand-off-a-proposal` and `docs/proposals/README.md` at the head
+- **When** `uv run devkit rules check --ci --base <handoff commit>` runs and the documents are read
+- **Then** it exits `0`; rule 9 is titled **Rejection discards the Planning branch** and states P1, P2 and P4 (one
+  base commit from the base checkout with the ADR when lasting, kept research, open feedback, prerequisite
+  disposition, the draft's deletion and the decision sentence, then the pull request, remote branch and
+  `devkit worktree finish plan-<slug> --discard`; the remote-only branch, the blocked rejection and the branch-tip
+  recovery point); rule 13 names the rejection as the one deletion allowed while `plan-<slug>` exists; the status
+  row calls `rejected` a legacy value never written; extension 5a and Scenario 9 of the use case describe the
+  discard; and no sentence of these documents says a rejection merges the Planning branch or sets
+  `status: rejected`.
 
-Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+### [AC-02] Neighbouring contracts follow the procedure
 
-### 2. Technical Spike Questions
+- **Given** `CAP-DLV-proposal-authoring`, `CAP-DLV-proposal-acceptance`, `CAP-DLV-delivery-workflows`,
+  `CAP-DLV-workflow-envelopes`, `CAP-DOCS-document-model` and `CAP-HARN-agent-guidance`
+- **When** they are read at the head
+- **Then** each carries the change its row of `PROP-unmerged-proposal-rejection-target` names: the
+  `SPEC_PROPOSAL_REJECTED_PENDING` row covers a legacy or mistakenly merged proposal and its fix applies the rule 9
+  procedure plus the revert of the merged Planning changes outside the proposal directory; `choice: null` closing
+  belongs to a decomposition return only; feedback of a rejection moves in the rejection commit.
 
-- **Q1**: How does open feedback and kept research reach the base before the branch is deleted: one base commit that
-  retires feedback and copies research, then `devkit worktree finish plan-<slug> --discard`, as in
-  `UC-resolve-stale-activity-branches` Scenario 10?
-- **Q2**: With `status: rejected` never written on the base, should `SPEC_PROPOSAL_REJECTED_PENDING`
-  (`ProposalRejectedPendingWarning`, the `devkit.hygiene` entry point), the `rejected` refusals in `accept` and
-  `attach`, and the `rejected` status value be kept, narrowed or retired?
-- **Q3**: Retiring or narrowing `rejected` touches its devkit-docs dependents (`terminal_statuses` in
-  `devkit_docs.features.documents.models.kinds` and the status help in `cli/commands.py` and `cli/search.py`). Which
-  change keeps already rejected proposals in other repositories readable?
-- **Q4**: Open questions closed with `choice: null` answers on a deleted branch leave no record. Does the ADR or the
-  report carry the reason, and what does `worker-records` §2 say instead?
-- **Q5**: Is a command (for example a reject operation) needed to make the base commit and discard deterministic, or
-  is a documented procedure enough?
-- **Q6**: The `SPEC_PLANNED_WORK_ENDED` trigger that PROP-planned-rule-markers plans for a rejected proposal: what
-  event replaces a merged `status: rejected`?
+### [AC-03] The spec bundle guidance carries the procedure
 
-### 3. Proposed Design & Impact
+- **Given** the spec bundle sources (`workflows/sdd-proposal.md`, `templates/proposal.md`, the `spec` skill
+  references `proposals-catalog.md`, `backlog.md.jinja`, `feedback-retirement.md` and `worker-records.md`, the
+  `spec-next` skill and the `feedback-hygiene` playbook)
+- **When** the bundle guidance tests run
+  (`uv run pytest packages/devkit-spec/tests/integration/bundles/spec/test_workflows.py`)
+- **Then** they pass, asserting that the `sdd-proposal` Gate rule **Rejection discards the Planning branch** names
+  the base commit, `devkit worktree finish plan-<slug> --discard`, the decision sentence (never a conversation
+  quote) and that `status: rejected` is never written; that `worker-records.md` keeps `choice: null` closing for a
+  decomposition return only; and that the playbook's `SPEC_PROPOSAL_REJECTED_PENDING` step applies the rejection
+  procedure with the revert of the merged Planning changes.
 
-Direction only; Planning settles the mechanics.
+### [AC-04] The hygiene warning names the procedure, its code and behavior unchanged
 
-- Living Spec: `CAP-DLV-proposal-planning` rule 9, its scope lines, the feedback paragraph after rule 13 and the
-  `status` row of the frontmatter table; `CAP-DLV-proposal-authoring` (the rejected-proposal hygiene warning);
-  `CAP-DLV-delivery-workflows` (`collect-feedback` paragraph, `plan-accept` request line);
-  `UC-plan-and-hand-off-a-proposal` (extension 5a, feedback line, Scenario 9); `UC-resolve-stale-activity-branches`
-  Scenario 10 as the nearest existing shape.
-- Open proposals (`docs/proposals/`): the scaffolded "On rejection" line of each `proposal.md` open on the base.
-- Code (`packages/devkit-spec/src/devkit_spec/`), message text and tests only (Planning decisions, Q2):
-  `features/governance/usecases/hygiene.py`, `base/errors.py`, `features/proposals/usecases/accept.py`,
-  `features/delivery/usecases/attach.py`, `features/proposals/usecases/backlog.py`,
-  `features/proposals/usecases/scaffold.py`. The scope services, the `devkit.hygiene` entry point and devkit-docs
-  stay unchanged (Q3).
-- Spec bundle (`bundles/spec/bundle/`): `workflows/sdd-proposal.md`, `templates/proposal.md`, the `spec` skill
-  references `proposals-catalog.md`, `backlog.md.jinja` (Prerequisite disposition), `feedback-retirement.md`,
-  `worker-records.md` §2, `depth-and-close.md` (Abandon row) and `milestone-completion.md`, the `spec-next` skill and
-  its `next-work.md`, and the `feedback-hygiene` playbook Step 4.
+- **Given** a workspace with the spec bundle, a proposal directory and a single-file proposal with
+  `status: rejected`
+- **When** `rejected_proposals(root)` runs, or `devkit rules check -p hygiene` through the installed entry point
+- **Then** it returns one `SPEC_PROPOSAL_REJECTED_PENDING` warning per proposal, as before; the message reads
+  `<path> is rejected and still in the base`; the `[FIX]` names the rejection commit lookup, the rejection procedure
+  (`CAP-DLV-proposal-planning` rule 9), the ADR when lasting and the revert of the merged Planning changes outside the
+  proposal directory; a workspace without the bundle still returns `None`.
 
-Non-Goals: the planned-rule marker syntax and its notices (PROP-planned-rule-markers); any change to acceptance or
-handoff.
+### [AC-05] The accept and attach refusals name the procedure
 
-Sequencing: this proposal precedes PROP-planned-rule-markers, which adds a `depends_on` edge to it. It has no
-prerequisite of its own.
+- **Given** a bound proposal with `status: rejected`
+- **When** `devkit spec proposal accept <slug> --by user` runs, or the attach check runs for its `plan-` branch
+- **Then** accept still refuses with `SPEC_PROPOSAL_ACCEPT_REFUSED` and a fix naming the rejection procedure; the
+  attach check still refuses with the reason `<unit> is rejected: a rejected proposal is never resumed; remove it
+  with the rejection procedure`.
 
-Size L: one feature spec, but it spans eight Living Spec documents, six devkit-spec modules (text and tests) and
-about ten spec bundle files.
+### [AC-06] Backlog and supersede refusals name the procedure
 
-#### Planning decisions
+- **Given** a draft whose `plan-<slug>` branch exists, and a `--supersedes` target that is not `accepted`
+- **When** `devkit spec proposal check <slug>` runs, or `devkit spec proposal new ... --supersedes <PROP ID>` runs
+- **Then** the check still refuses with `SPEC_PROPOSAL_IN_PLANNING`, its fix saying a rejection discards the Planning
+  branch (`sdd-proposal` Gate rules); the supersede refusal's fix says a rejected proposal is removed with the
+  rejection procedure.
 
-The decision is `ADR-discard-rejected-planning`; the exact changes per document are in
-`PROP-unmerged-proposal-rejection-target`.
+### [AC-07] A scaffolded proposal states the new path
 
-- **Q1, carry-over** (PADR 1): yes, one Backlog commit on the base, from the base checkout while `plan-<slug>`
-  exists, then `devkit worktree finish plan-<slug> --discard`, the shape of `UC-resolve-stale-activity-branches`
-  Scenario 10. The commit writes the ADR when the rejection is lasting, copies kept research into the ADR or a
-  `docs/materials/` document, moves open feedback by the feedback retirement procedure (branch files read with
-  `git show plan-<slug>:<path>`), applies the prerequisite disposition and deletes the draft. The Planning pull
-  request and a pushed remote branch are closed before the discard. A draft without a Planning branch takes the same
-  commit without the branch steps, which is today's deletion path. Challenger round 1 added: rule 13's exception for
-  this deletion, reading a fetched `origin/plan-<slug>` when no local branch exists (discard only a local branch),
-  the branch copy of feedback winning, citations of the rejection commit for branch-only documents, the branch tip
-  named in the report, and a blocked rejection that commits `status: rejected` on the unmerged branch only.
-- **Q2, legacy status** (PADR 2-3): keep `rejected` as a readable legacy value that the procedure never writes. The
-  accept and attach refusals and `SPEC_PROPOSAL_REJECTED_PENDING` stay, with messages and `[FIX]` naming the new
-  procedure; they cover proposals merged as rejected before this change and a mistaken merge, whose cleanup also
-  reverts the merged Planning changes outside the proposal directory (planned rules included). Retiring them
-  (option C) would turn such a proposal back into live, acceptable work. The scaffold and template stop listing
-  `rejected` as a value to write.
-- **Q3, devkit-docs** (PADR 3): no devkit-docs change. `terminal_statuses` and the status help keep `rejected`, so
-  already rejected proposals in other repositories stay historical, resolvable and hidden by default. The devkit-docs
-  paths leave `owns`.
-- **Q4, reason** (PADR 4): the rejection commit message always carries the user's decision and reason as one
-  decision sentence; the ADR repeats it when written; the rejection report names the commit, the ADR or why none was
-  written, and the preservation paths. Open questions are not answered; their records go with the branch.
-  `worker-records` §2 keeps `choice: null` closing for a decomposition return only.
-- **Q5, command** (PADR 5): a written procedure, no reject command. Its judgment steps (lasting or not, which
-  research, each edge with the user) cannot be mechanized, and the existing discard already makes branch deletion
-  deterministic; the kept `SPEC_PROPOSAL_REJECTED_PENDING` catches a mistaken merge.
-- **Q6, planned-work end** (PADR 6): a rejected proposal's planned rules never reach the base, so no replacement event
-  is needed there. Deleting a proposal makes its marker ID resolve to nothing, which PROP-planned-rule-markers'
-  `SPEC_PLANNED_WORK_ENDED` already reports; its `status: rejected` clause stays valid for the legacy case. That
-  proposal's trigger text needs no change.
-- **Boundaries outside delivery**: `CAP-DOCS-document-model` (feedback of a rejected proposal awaiting cleanup) and
-  `CAP-HARN-agent-guidance` (rejected feedback stays until deletion) change and join `owns`; `CAP-DOCS-document-lookup`,
-  `CAP-GOV-spec-rules`, `ARCH-04-1-ecosystem-boundaries` and `DOMAIN-feedback-lifecycle` stay valid as written.
-  `CAP-DLV-workflow-envelopes` (a rejection closes questions) changes too (challenger round 1).
-- **Stale "On rejection" lines** (user, q1 of Planning turn 1): Development rewrites the scaffolded "On rejection"
-  line to the new procedure in every proposal open on the base at Development time (eight at the Planning head,
-  `PROP-planned-rule-markers` included), the same wording the template and `scaffold.py` then emit. No merge-time guard
-  in devkit-agt. `owns` takes `docs/proposals/` for those `proposal.md` files (and the README); a proposal whose
-  Planning branch is open may need a trivial merge of that line.
-- **Other ends without delivery** (PADR 7): decomposition return, supersede and abandon are unchanged.
-- **Design, domain and operations**: unaffected. No `DESIGN-`, `DOMAIN-` or `OPS-` document describes the rejection
-  procedure (`DOMAIN-feedback-lifecycle` names "rejected" only as a generic destination state).
-- **Size**: `L` holds by breadth (about 25 files across Living Spec, bundle and code), though the code part shrank to
-  message text; `dev_effort` stays `medium`.
+- **Given** `devkit spec proposal new <slug>`
+- **When** the proposal is scaffolded
+- **Then** its `status` comment lists `draft | reviewing | accepted`; its Lifecycle "On rejection" line says that
+  no worker runs and `status: rejected` is never written, one base commit deletes the proposal and keeps what is
+  still useful with the decision sentence, and `plan-<slug>` is discarded unmerged with
+  `devkit worktree finish plan-<slug> --discard`; `templates/proposal.md` states the same path.
 
-### 4. Lifecycle & Retirement Criteria
+### [AC-08] Open proposals carry the new line and nothing else changes in them
 
-<!--
-- Preliminary decisions: devkit spec proposal padr unmerged-proposal-rejection "<title>" --summary "<Y-statement: For <context>, we <decision>, to <quality>, accepting <downside>.>" records a PADR in decisions/.
-- Research: collect benchmarks and references in materials/ (created with its first file).
-- On acceptance (plan-accept): devkit spec proposal accept unmerged-proposal-rejection --by user records gate:plan-accept and status:
-  accepted, then the Planning branch is merged; an eligible draft may instead be accepted with --direct on the base,
-  without Planning. Development starts with devkit spec proposal handoff unmerged-proposal-rejection.
-- On rejection: change only status: rejected, with the user's decision and reason as a decision sentence in the
-  commit message (no quote); a later hygiene pass writes the rejection ADR and deletes the proposal directory.
--->
+- **Given** every `docs/proposals/PROP-*/proposal.md` present at the Development head
+- **When** `git diff <handoff commit> -- docs/proposals/` is read
+- **Then** each changed proposal differs only in its Lifecycle "On rejection" line, which equals the scaffolded
+  wording with its own slug; the README's rejection line states that the Planning branch is discarded unmerged.
 
+## 5. Source decisions
+
+- `ADR-discard-rejected-planning`, points 1-7 (procedure, no status write, legacy status, reason record, no
+  command, planned-rule end, other ends unchanged).
+- User, Planning turn 1, q1: Development rewrites the "On rejection" line in every proposal open on its base.
+
+## 6. Assumptions
+
+1. The open proposals at the Development base are `PROP-planned-rule-markers`, `PROP-reconcile-rule-evidence` and
+   `PROP-rule-status-lookup`; the five others the blueprint listed were handed off before this base and are not in
+   `docs/proposals/`. A proposal that reaches the base later is the integrator's to align.
+2. Contract markers that named rule 9 of `CAP-DLV-proposal-planning` by its old slug move to the slug of its new
+   title, because the rule is renamed.
+3. The proposal materials that describe the old procedure (`PROP-planned-rule-markers` materials) stay as written:
+   they are that proposal's research, not its lifecycle line (Non-Goal 4).
