@@ -73,10 +73,27 @@ def test_the_reconcile_record_indexes_the_formal_assessment() -> None:
 def test_the_reconcile_reviewer_names_four_reimplementability_classes() -> None:
     reviewer = raw("subagents/reconcile-reviewer.md")
     assert_rule(reviewer, "`diff_scope` adds or changes", "never for gaps older")
-    classes = re.findall(r"^\s+- (P[123]): (.+)$", reviewer, flags=re.MULTILINE)
+    classes = re.findall(r"^ {5}- (P[123]): (.+)$", reviewer, flags=re.MULTILINE)
     assert [severity for severity, _ in classes] == ["P1", "P2", "P2", "P3"]
     assert "contradicts" in classes[0][1] and "persisted format" in classes[1][1]
     assert "trigger condition" in classes[2][1] and "restates mechanism" in classes[3][1]
+
+
+@pytest.mark.contract("CAP-DLV-delivery-workflows#activity-effort-sets-the-review-never-the-floor")
+def test_a_delivered_planned_rule_without_collected_evidence_is_checked() -> None:
+    """SPEC-reconcile-rule-evidence AC-01, AC-02: spec-sync runs the uncovered evidence check on delivered rules and
+    the reconcile reviewer reports an unexplained listed rule as P2, skipping on the three collection codes."""
+    codes = ("EVIDENCE_PLUGIN_DISABLED", "EVIDENCE_COLLECTION_UNAVAILABLE", "EVIDENCE_COLLECTION_FAILED")
+    reviewer = raw("subagents/reconcile-reviewer.md")
+    items = re.findall(r"^ {3}- (P[123]): (.+)$", reviewer, flags=re.MULTILINE)
+    assert [severity for severity, _ in items] == ["P2"]
+    finding = items[0][1]
+    assert "`[planned: <ID>]` marker the diff removes" in finding
+    assert "`devkit docs evidence <capability ID>... --uncovered`" in finding and "`reconcile.md` body" in finding
+    assert all(code in finding for code in codes) and "skipped check in `summary`" in finding
+    sync = text("skills/spec-sync/SKILL.md")
+    assert_rule(sync, "devkit docs evidence <capability ID>... --uncovered", "delivered rule", "`contract` marker test")
+    assert_rule(sync, *codes, "skipped check in the `reconcile-check` summary")
 
 
 def test_plan_and_review_route_new_formats_derivations_orderings_and_codes() -> None:

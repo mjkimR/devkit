@@ -1,0 +1,14 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-03T23:52:36.579180Z'
+status: completed
+summary: 'Self-review at low: AC-01 and AC-02 confirmed by the new contract test in test_formal_doc_checkpoints_guidance.py, AC-03 by exact text in drift-reconciliation.md, AC-04 by the rule 15 and drift section 3 edits with rules check, AC-05 by hygiene, the ID scan and sync check; the test scope extension is necessary for AC-02 and strengthens, not weakens, the four-class check; no non-goal implemented'
+findings: []
+checks:
+  tests: 'PASS just test-affected --base 82e5d88a4: 1950 passed'
+  lint: PASS devkit rules check --ci --base 82e5d88a4; ruff and pyright on the changed test
+diff_scope:
+  base: 82e5d88a4eabcf057f1a308e2b8d07821e48e50f
+  head: 7261390da03af48fdc45cd738f92d4d5561a793a
