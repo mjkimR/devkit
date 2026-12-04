@@ -76,6 +76,7 @@ def test_the_text_lookup_prints_results_then_summary_then_text(project: Path, ru
         "[RULE_DECISION: CAP-S-z#planned decision=ADR-a status=accepted path=docs/decisions/ADR-a.md]",
         "[RULE_DECISION: CAP-S-z#planned decision=PADR-b status=accepted "
         "path=docs/proposals/PROP-x/decisions/PADR-b.md]",
+        "[RULE_DECISION: CAP-S-z#planned decision=ADR-c status=superseded path=docs/decisions/ADR-c.md]",
         "[RULE_ENTRYPOINT: CAP-S-z#planned path=src/z.py source=rule]",
         "[RULE_ENTRYPOINT: CAP-S-z#planned path=src/z.py source=document]",
         "[EVIDENCE_TEST: tests/test_s.py::test_one rule=CAP-S-z#planned counted=yes reason=- conditional=no]",
@@ -91,6 +92,7 @@ def test_the_text_lookup_prints_results_then_summary_then_text(project: Path, ru
 @pytest.mark.contract(
     "CAP-DOCS-contract-evidence#rule-arguments-only",
     "CAP-DOCS-contract-evidence#one-collection-per-call",
+    "CAP-DOCS-contract-evidence#no-stored-status",
 )
 def test_the_json_lookup_keeps_first_argument_order_and_collects_once(project: Path, runs: list[Path]) -> None:
     result = _show(project, "CAP-S-old#covered", "CAP-S-z#covered", "CAP-S-z#bare", "--format", "json")

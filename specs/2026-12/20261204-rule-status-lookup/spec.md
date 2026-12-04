@@ -108,14 +108,14 @@ Example IDs below (CAP-S-z, ADR-a, PADR-b, PROP-x and the like) are fixtures, wr
 
 ### [AC-03] `devkit docs show` prints the lookup
 
-- **Given** a workspace whose rule CAP-S-z#planned cites ADR-a (accepted), PADR-b, an unresolved ADR ID and ADR-a again,
+- **Given** a workspace whose rule CAP-S-z#planned cites ADR-a (accepted), PADR-b, an unresolved ADR ID, a superseded ADR-c and ADR-a again,
   carries `[planned: PROP-x]` naming an existing proposal, has an `Entrypoints:` line naming one existing file, and
   whose capability declares one document entrypoint, and a fake collection with one counted and one skipped test of
   the rule
 - **When** `devkit docs show CAP-S-z#planned` runs
 - **Then** it prints in order `[RULE_STATUS: CAP-S-z#planned status=planned marker=planned work=PROP-x
   work_status=accepted counted=1 excluded=1 conditional=0 document=CAP-S-z document_status=active path=... line=...
-  name=Planned]`, one `[RULE_DECISION: ...]` each for ADR-a and PADR-b in first-citation order (the unresolved one left
+  name=Planned]`, one `[RULE_DECISION: ...]` each for ADR-a, PADR-b and ADR-c (`status=superseded`) in first-citation order (the unresolved one left
   out without a notice), `[RULE_ENTRYPOINT: ... source=rule]` then `[RULE_ENTRYPOINT: ... source=document]`, two
   `[EVIDENCE_TEST: ...]` lines in collection order, `[RULE_SHOW: rules=1 collected=<n> head=<commit|->]`, and last
   `[RULE_TEXT: CAP-S-z#planned lines=<n>]` followed by the rule's lines as written, nothing on stderr; exit `0`.
