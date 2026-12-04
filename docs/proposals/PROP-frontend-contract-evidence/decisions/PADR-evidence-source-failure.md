@@ -44,7 +44,11 @@ code with a fix (agent driver).
    the last 40 lines of its output, with the source's `setup` hint as `[FIX]` when declared.
    → CAP-DOCS-contract-evidence (planned) rule "Source failure" (MUST).
 2. The first failing step stops the collection: the pytest collection first, then sources in declaration order.
-3. `devkit docs show` treats `EVIDENCE_SOURCE_FAILED` like the other collection failures: it prints the lookup
+3. The repository's worktree setup also runs `just viewer install`, so a new worktree can run the viewer source
+   where `spec-sync` and `reconcile-reviewer` collect evidence (user decision); Node and npm become preconditions of
+   creating a worktree here. A failed setup stays the worktree start's `WORKTREE_SETUP_FAILED` warning
+   (`CAP-WT-task-worktrees`).
+4. `devkit docs show` treats `EVIDENCE_SOURCE_FAILED` like the other collection failures: it prints the lookup
    without collection and warns `RULE_EVIDENCE_UNCOLLECTED` naming the code, never `implemented` or `unverified`.
    → CAP-DOCS-contract-evidence (planned) rule "Lookup without a source" (MUST).
 
@@ -53,6 +57,8 @@ code with a fix (agent driver).
 - Good: an `implemented` or `unverified` status is never an artifact of a missing toolchain.
 - Bad: in this repository every `devkit docs evidence` call needs the viewer's `node_modules`; a host without Node
   gets exit `2` with the `just viewer install` fix, and `devkit docs show` degrades to the lookup without statuses.
+- Bad: creating a worktree here now needs Node and npm and takes the `npm ci` time; without them the start warns
+  `WORKTREE_SETUP_FAILED` and evidence fails until the fix runs.
 - Good: one code covers every source failure, so `spec-sync` and `reconcile-reviewer` name one more skipped-check
   code, and `devkit docs show` degrades on a renamed rule's stale tag as it does on a stale pytest marker.
 - Bad: a slow or hanging source command delays every report; no timeout is added, as the pytest collection has none.

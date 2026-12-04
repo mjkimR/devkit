@@ -85,7 +85,8 @@ strict literal tags), recorded in `decisions/` and written as planned rules in `
    `DEVKIT_WORKSPACE_ROOT` and captured output (`#source-run`).
 4. **Failure**: `EVIDENCE_SOURCE_FAILED` with the source's `setup` as `[FIX]` (`#source-failure`); `show` degrades
    to the lookup without statuses, as for the other collection failures (`#lookup-without-a-source`).
-5. **Viewer adoption**: `scripts/viewer.sh contract-index` runs the reporter; tests of the frontend-only
+5. **Worktree setup**: `.devkit/config.toml` `[worktree] setup` becomes `just init && just viewer install`.
+6. **Viewer adoption**: `scripts/viewer.sh contract-index` runs the reporter; tests of the frontend-only
    `CAP-VIEW-repository-viewer` rules get rule-ID tags (`CAP-VIEW-repository-viewer#frontend-contract-tags`,
    `#declared-contract-tags`, `#frontend-evidence-source`, `#no-focused-tests-in-evidence`); `.devkit/config.toml`
    declares the source `viewer`.
@@ -104,7 +105,9 @@ Status semantics are unchanged: a rule is `implemented` when a counted test of a
   source-validation failures inside `EVIDENCE_SOURCE_FAILED`, so `show` degrades as for a stale pytest marker;
   `[tool.docs]` readers check only the `evidence` table shape; sorted source tests; fresh index path, workspace root
   and captured output per source; `only` mode fails the viewer source; `spec-sync` joins the guidance edits.
-  Open for the user: whether worktree setup installs the viewer's `node_modules`.
+- Worktree setup (user, `envelopes/answer-01.yaml`): `[worktree] setup` also runs `just viewer install`, so every
+  new worktree can collect the viewer source; Node and npm become preconditions of creating a worktree here
+  (`PADR-evidence-source-failure`).
 - `CAP-DOCS-namespaces` section 3.1 items 1 and 7 are unnamed items (no rule ID), so their change is a non-rule
   edit in `target-docs.md`.
 

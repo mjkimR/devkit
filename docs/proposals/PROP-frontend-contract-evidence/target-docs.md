@@ -69,6 +69,8 @@ section 6.1 rules 1-4. The rest below is the non-rule change Development makes.
 - `.devkit/config.toml`: declare the source
   `[[tool.docs.evidence.sources]] name = "viewer"`, `command = ["bash", "scripts/viewer.sh", "contract-index"]`,
   `setup = "just viewer install"`.
+- `.devkit/config.toml` `[worktree] setup`: `"just init && just viewer install"` (user decision on worker-01 q1),
+  with its comment saying a new worktree also gets the viewer frontend dependencies the evidence source needs.
 - `scripts/viewer.sh`: add the `contract-index` action (needs `DEVKIT_CONTRACT_INDEX`; same `node_modules` check).
 - `packages/devkit-viewer/frontend/`: the reporter module, `vite.config.ts` `test.tags`, and tags on the frontend
   tests of the 27 frontend-only rules of `CAP-VIEW-repository-viewer` and the frontend clauses of
