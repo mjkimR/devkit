@@ -17,9 +17,9 @@ plan: PLAN-frontend-contract-evidence
 
 ## Phase 2: Viewer evidence source
 
-- [ ] **Task 2.1**: Vitest writer, declared strict rule-ID tags, `scripts/viewer.sh contract-index`, the rule-ID
+- [x] **Task 2.1**: Vitest writer, declared strict rule-ID tags, `scripts/viewer.sh contract-index`, the rule-ID
   tags on the viewer tests and the repository configuration
-  - **_Boundary**: packages/devkit-viewer/frontend/, scripts/viewer.sh, .devkit/config.toml
+  - **_Boundary**: packages/devkit-viewer/frontend/, scripts/viewer.sh, .devkit/config.toml, `docs/development/reference/viewer.md` (scope extension: restates the just viewer contract-index command and the worktree setup this task adds, CAP-VIEW-repository-viewer#frontend-evidence-source)
   - _Requirements: AC-07, AC-08, AC-09, AC-10, AC-11_
   - **Verification**: `bash scripts/viewer.sh test && bash scripts/viewer.sh lint && bash scripts/viewer.sh check && uv run devkit docs evidence CAP-VIEW-repository-viewer --limit 0`
 

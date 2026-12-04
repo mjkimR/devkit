@@ -20,79 +20,98 @@ describe.each([
 	['DOMAIN', 'domain', 'Domain'],
 	['OPS', 'operations', 'Operations']
 ])('%s complete browser identity', (prefix, dir, group) => {
-	it('groups global, registered and structural namespaces while excluding artifacts', () => {
-		for (const root of ['docs', 'docs/packages/registered', 'docs/packages/structural'])
-			expect(bookGroup(doc(`${root}/${dir}/${prefix}-x.md`, `${prefix}-x`))).toBe(group);
-		expect(
-			bookGroup(doc(`docs/${dir}/${prefix}-x/artifacts/example.md`, `${prefix}-forbidden`))
-		).toBeNull();
-		expect(bookGroup(doc(`docs/${dir}/README.md`, `${prefix}-readme`))).toBeNull();
-	});
-	it('resolves canonical before aliases and reports ambiguity, preserving retired targets', () => {
-		const target = doc(
-			`docs/${dir}/${prefix}-new.md`,
-			`${prefix}-new`,
-			'',
-			`aliases: [${prefix}-old_name]\n`
-		);
-		target.meta.status = 'retired';
-		const page = doc(
-			'docs/a.md',
-			'CAP-A-a',
-			`See [${prefix}-old_name] and \`${prefix}-new\`.\n\n\`\`\`md\n[${prefix}-hidden]\n\`\`\`\n<!-- [${prefix}-comment] -->\n\n    [${prefix}-indented]`
-		);
-		expect(visibleReferences(page)).toEqual([`${prefix}-old_name`, `${prefix}-new`]);
-		const html = renderDocument(page, [page, target]).html;
-		expect(html.match(/data-doc-path=/g)).toHaveLength(2);
-		expect(identityResolver([target]).resolve(`${prefix}-old_name`).document).toBe(target);
-		const canonical = doc(`docs/${dir}/${prefix}-old_name.md`, `${prefix}-old_name`);
-		expect(identityResolver([target, canonical]).resolve(`${prefix}-old_name`).document).toBe(
-			canonical
-		);
-		expect(
-			identityResolver([target, { ...target, path: 'docs/duplicate.md' }]).resolve(`${prefix}-new`)
-				.unavailable
-		).toBe('ambiguous');
-	});
-	it('shows current typed/prose graph from any indexed source and separates provenance/aliases', () => {
-		const field = {
-			DESIGN: 'related_designs',
-			DOMAIN: 'related_domains',
-			OPS: 'related_operations'
-		}[prefix]!;
-		const target = doc(
-			`docs/${dir}/${prefix}-new.md`,
-			`${prefix}-new`,
-			'',
-			`aliases: [${prefix}-old_name]\nrelated_capabilities: [CAP-A-owner]\nproposal: PROP-origin\n`
-		);
-		const incoming = doc(
-			'docs/materials/MAT-evidence.md',
-			'MAT-evidence',
-			`See [${prefix}-old_name].`,
-			`${field}: [${prefix}-new]\n`
-		);
-		const owner = doc('docs/capabilities/a/CAP-A-owner.md', 'CAP-A-owner');
-		const refs = deriveReferences(target, [target, incoming, owner]);
-		expect(refs.incoming.map((row) => row.field)).toEqual(['body', field]);
-		expect(refs.outgoing.map((row) => row.id)).toEqual(['CAP-A-owner']);
-		expect(refs.provenance[0].written).toBe('PROP-origin');
-		expect(refs.issues).toEqual([]);
-		incoming.meta[field] = [42, 'CAP-wrong'];
-		expect(deriveReferences(target, [incoming, target]).issues).toHaveLength(2);
-	});
-	it('recognizes statement targets with underscores but keeps decision supersession UI interpretation separate', () => {
-		const adr = doc(
-			'docs/decisions/ADR-later.md',
-			'ADR-later',
-			`Supersedes in part \`${prefix}-under_score\`: Replacement.\n\n\`\`\`md\nSupersedes in part \`${prefix}-hidden\`: hidden\n\`\`\``,
-			'supersedes: [ADR-earlier]\n'
-		);
-		expect(replacementStatements(adr)).toEqual([
-			{ id: `${prefix}-under_score`, text: 'Replacement.' }
-		]);
-		expect(deriveSupersession(adr, [adr]).outgoing[0].id).toBe('ADR-earlier');
-	});
+	it(
+		'groups global, registered and structural namespaces while excluding artifacts',
+		{ tags: ['CAP-VIEW-repository-viewer#independent-detail'] },
+		() => {
+			for (const root of ['docs', 'docs/packages/registered', 'docs/packages/structural'])
+				expect(bookGroup(doc(`${root}/${dir}/${prefix}-x.md`, `${prefix}-x`))).toBe(group);
+			expect(
+				bookGroup(doc(`docs/${dir}/${prefix}-x/artifacts/example.md`, `${prefix}-forbidden`))
+			).toBeNull();
+			expect(bookGroup(doc(`docs/${dir}/README.md`, `${prefix}-readme`))).toBeNull();
+		}
+	);
+	it(
+		'resolves canonical before aliases and reports ambiguity, preserving retired targets',
+		{ tags: ['CAP-VIEW-repository-viewer#identity'] },
+		() => {
+			const target = doc(
+				`docs/${dir}/${prefix}-new.md`,
+				`${prefix}-new`,
+				'',
+				`aliases: [${prefix}-old_name]\n`
+			);
+			target.meta.status = 'retired';
+			const page = doc(
+				'docs/a.md',
+				'CAP-A-a',
+				`See [${prefix}-old_name] and \`${prefix}-new\`.\n\n\`\`\`md\n[${prefix}-hidden]\n\`\`\`\n<!-- [${prefix}-comment] -->\n\n    [${prefix}-indented]`
+			);
+			expect(visibleReferences(page)).toEqual([`${prefix}-old_name`, `${prefix}-new`]);
+			const html = renderDocument(page, [page, target]).html;
+			expect(html.match(/data-doc-path=/g)).toHaveLength(2);
+			expect(identityResolver([target]).resolve(`${prefix}-old_name`).document).toBe(target);
+			const canonical = doc(`docs/${dir}/${prefix}-old_name.md`, `${prefix}-old_name`);
+			expect(identityResolver([target, canonical]).resolve(`${prefix}-old_name`).document).toBe(
+				canonical
+			);
+			expect(
+				identityResolver([target, { ...target, path: 'docs/duplicate.md' }]).resolve(
+					`${prefix}-new`
+				).unavailable
+			).toBe('ambiguous');
+		}
+	);
+	it(
+		'shows current typed/prose graph from any indexed source and separates provenance/aliases',
+		{
+			tags: ['CAP-VIEW-repository-viewer#current-context', 'CAP-VIEW-repository-viewer#provenance']
+		},
+		() => {
+			const field = {
+				DESIGN: 'related_designs',
+				DOMAIN: 'related_domains',
+				OPS: 'related_operations'
+			}[prefix]!;
+			const target = doc(
+				`docs/${dir}/${prefix}-new.md`,
+				`${prefix}-new`,
+				'',
+				`aliases: [${prefix}-old_name]\nrelated_capabilities: [CAP-A-owner]\nproposal: PROP-origin\n`
+			);
+			const incoming = doc(
+				'docs/materials/MAT-evidence.md',
+				'MAT-evidence',
+				`See [${prefix}-old_name].`,
+				`${field}: [${prefix}-new]\n`
+			);
+			const owner = doc('docs/capabilities/a/CAP-A-owner.md', 'CAP-A-owner');
+			const refs = deriveReferences(target, [target, incoming, owner]);
+			expect(refs.incoming.map((row) => row.field)).toEqual(['body', field]);
+			expect(refs.outgoing.map((row) => row.id)).toEqual(['CAP-A-owner']);
+			expect(refs.provenance[0].written).toBe('PROP-origin');
+			expect(refs.issues).toEqual([]);
+			incoming.meta[field] = [42, 'CAP-wrong'];
+			expect(deriveReferences(target, [incoming, target]).issues).toHaveLength(2);
+		}
+	);
+	it(
+		'recognizes statement targets with underscores but keeps decision supersession UI interpretation separate',
+		{ tags: ['CAP-VIEW-repository-viewer#identity'] },
+		() => {
+			const adr = doc(
+				'docs/decisions/ADR-later.md',
+				'ADR-later',
+				`Supersedes in part \`${prefix}-under_score\`: Replacement.\n\n\`\`\`md\nSupersedes in part \`${prefix}-hidden\`: hidden\n\`\`\``,
+				'supersedes: [ADR-earlier]\n'
+			);
+			expect(replacementStatements(adr)).toEqual([
+				{ id: `${prefix}-under_score`, text: 'Replacement.' }
+			]);
+			expect(deriveSupersession(adr, [adr]).outgoing[0].id).toBe('ADR-earlier');
+		}
+	);
 });
 it('uses the selected full group order', () =>
 	expect(bookGroups).toEqual([
@@ -114,6 +133,7 @@ it.each([
 	['OPS', 'operations']
 ])(
 	'%s maintenance projections retain current parents, independent splits and cross-kind retirement',
+	{ tags: ['CAP-VIEW-repository-viewer#independent-detail'] },
 	(prefix, dir) => {
 		const old = doc(
 			`docs/${dir}/${prefix}-old.md`,
@@ -161,13 +181,17 @@ it('retains malformed recursive metadata as explicit uncertainty without crashin
 	expect(deriveReferences(subject, [subject]).issues.join(' ')).toContain('Recursive metadata');
 });
 
-it('uses reconcile_id identity for typed references from another indexed kind', () => {
-	const target = doc('docs/designs/DESIGN-x.md', 'DESIGN-x');
-	const source = parseBlob(
-		'specs/month/unit/reconcile.md',
-		'---\nreconcile_id: REC-example\nstatus: resolved\nrelated_designs: [DESIGN-x]\n---\n# Reconcile',
-		'utf-8'
-	);
-	expect(identityResolver([source, target]).resolve('REC-example').document).toBe(source);
-	expect(deriveReferences(target, [source, target]).incoming[0].id).toBe('REC-example');
-});
+it(
+	'uses reconcile_id identity for typed references from another indexed kind',
+	{ tags: ['CAP-VIEW-repository-viewer#current-context'] },
+	() => {
+		const target = doc('docs/designs/DESIGN-x.md', 'DESIGN-x');
+		const source = parseBlob(
+			'specs/month/unit/reconcile.md',
+			'---\nreconcile_id: REC-example\nstatus: resolved\nrelated_designs: [DESIGN-x]\n---\n# Reconcile',
+			'utf-8'
+		);
+		expect(identityResolver([source, target]).resolve('REC-example').document).toBe(source);
+		expect(deriveReferences(target, [source, target]).incoming[0].id).toBe('REC-example');
+	}
+);

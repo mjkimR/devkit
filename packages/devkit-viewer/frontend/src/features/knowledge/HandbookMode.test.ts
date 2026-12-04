@@ -105,27 +105,31 @@ afterEach(() => {
 });
 
 describe('reading tab: handbook first', () => {
-	it('opens the handbook within the read budget and renders no chapter', async () => {
-		const source = repository({ ...living, ...handbook });
-		renderViews(source);
-		await waitFor(() => expect(pageTitle()).toBe('devkit handbook'));
-		await waitFor(() =>
-			expect(document.querySelector('.handbook-header')?.getAttribute('data-staleness')).toBe(
-				'equal'
-			)
-		);
-		expect(document.querySelector('.handbook-header')?.textContent).toContain('v0.1.4');
-		expect(document.querySelector('.handbook-header')?.textContent).toContain('2026-10-26');
-		expect(blobs(source).sort()).toEqual([
-			'VERSION',
-			'handbook/en/README.md',
-			'handbook/manifest.json'
-		]);
-		expect(scans(source)).toEqual([]);
-		expect(document.querySelector('section.chapter')).toBeNull();
-		expect(screen.getByRole('button', { name: 'Handbook home' })).toBeTruthy();
-		expect(screen.getByRole('button', { name: 'Journeys' })).toBeTruthy();
-	});
+	it(
+		'opens the handbook within the read budget and renders no chapter',
+		{ tags: ['CAP-VIEW-repository-viewer#read-budget', 'CAP-VIEW-repository-viewer#index-budget'] },
+		async () => {
+			const source = repository({ ...living, ...handbook });
+			renderViews(source);
+			await waitFor(() => expect(pageTitle()).toBe('devkit handbook'));
+			await waitFor(() =>
+				expect(document.querySelector('.handbook-header')?.getAttribute('data-staleness')).toBe(
+					'equal'
+				)
+			);
+			expect(document.querySelector('.handbook-header')?.textContent).toContain('v0.1.4');
+			expect(document.querySelector('.handbook-header')?.textContent).toContain('2026-10-26');
+			expect(blobs(source).sort()).toEqual([
+				'VERSION',
+				'handbook/en/README.md',
+				'handbook/manifest.json'
+			]);
+			expect(scans(source)).toEqual([]);
+			expect(document.querySelector('section.chapter')).toBeNull();
+			expect(screen.getByRole('button', { name: 'Handbook home' })).toBeTruthy();
+			expect(screen.getByRole('button', { name: 'Journeys' })).toBeTruthy();
+		}
+	);
 
 	it('shows the absence and the book control after one read', async () => {
 		const source = repository(living);

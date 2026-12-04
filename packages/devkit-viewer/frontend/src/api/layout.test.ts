@@ -44,36 +44,51 @@ describe.each(['docs', 'docs/packages/registered'])('%s bundle projection', (roo
 		'image.png',
 		'DESIGN-nested/design.md'
 	].map((p) => `${root}/designs/alpha/DESIGN-parent/${p}`);
-	it('keeps every non-anchor file outside the identity registry, including stray IDs, nested anchors and orphans', () => {
-		for (const path of support) expect(isArtifactPath(path)).toBe(true);
-		expect(isArtifactPath(parent)).toBe(false);
-		const documents = [parent, ...support, `${root}/designs/beta/DESIGN-orphan/stray.md`].map(
-			(path, i) =>
-				parseBlob(path, `---\nid: ${i ? 'CAP-X-fake' : 'DESIGN-parent'}\n---\n# Example`, 'utf-8')
-		);
-		expect(identityResolver(documents).resolve('CAP-X-fake').document).toBeNull();
-		expect(identityResolver(documents).resolve('DESIGN-parent').document?.path).toBe(parent);
-		expect(formalArea(documents[0])).toBe('alpha');
-		expect(supportRoot(documents[0])).toBe(parent.slice(0, -9));
-		expect(namespaceOf(documents[0])).toBe(root === 'docs' ? 'global' : 'registered');
-	});
-	it('collects all tree files once without reading supporting blobs', async () => {
-		const files = [parent, ...support];
-		const source = testSource({
-			treeRecursive: vi.fn(async () => ({
-				items: files.map((path) => ({ path, name: path.split('/').at(-1)!, type: 'blob' }))
-			})),
-			blob: vi.fn(async (path) => ({
-				path,
-				content: '---\nid: DESIGN-parent\n---\n# Parent',
-				encoding: 'utf-8'
-			}))
-		});
-		const result = await indexDocuments(source, 'main', new AbortController().signal);
-		expect(result.documents.map((d) => d.path)).toEqual([parent]);
-		expect(result.files?.map((f) => f.path)).toEqual([...files].sort((a, b) => a.localeCompare(b)));
-		expect(source.blob).toHaveBeenCalledTimes(1);
-		await indexDocuments(source, 'main', new AbortController().signal);
-		expect(source.treeRecursive).toHaveBeenCalledTimes(2);
-	});
+	it(
+		'keeps every non-anchor file outside the identity registry, including stray IDs, nested anchors and orphans',
+		{
+			tags: [
+				'CAP-VIEW-repository-viewer#support-identity-isolation',
+				'CAP-VIEW-repository-viewer#delivered-layout'
+			]
+		},
+		() => {
+			for (const path of support) expect(isArtifactPath(path)).toBe(true);
+			expect(isArtifactPath(parent)).toBe(false);
+			const documents = [parent, ...support, `${root}/designs/beta/DESIGN-orphan/stray.md`].map(
+				(path, i) =>
+					parseBlob(path, `---\nid: ${i ? 'CAP-X-fake' : 'DESIGN-parent'}\n---\n# Example`, 'utf-8')
+			);
+			expect(identityResolver(documents).resolve('CAP-X-fake').document).toBeNull();
+			expect(identityResolver(documents).resolve('DESIGN-parent').document?.path).toBe(parent);
+			expect(formalArea(documents[0])).toBe('alpha');
+			expect(supportRoot(documents[0])).toBe(parent.slice(0, -9));
+			expect(namespaceOf(documents[0])).toBe(root === 'docs' ? 'global' : 'registered');
+		}
+	);
+	it(
+		'collects all tree files once without reading supporting blobs',
+		{ tags: ['CAP-VIEW-repository-viewer#inventory-budget'] },
+		async () => {
+			const files = [parent, ...support];
+			const source = testSource({
+				treeRecursive: vi.fn(async () => ({
+					items: files.map((path) => ({ path, name: path.split('/').at(-1)!, type: 'blob' }))
+				})),
+				blob: vi.fn(async (path) => ({
+					path,
+					content: '---\nid: DESIGN-parent\n---\n# Parent',
+					encoding: 'utf-8'
+				}))
+			});
+			const result = await indexDocuments(source, 'main', new AbortController().signal);
+			expect(result.documents.map((d) => d.path)).toEqual([parent]);
+			expect(result.files?.map((f) => f.path)).toEqual(
+				[...files].sort((a, b) => a.localeCompare(b))
+			);
+			expect(source.blob).toHaveBeenCalledTimes(1);
+			await indexDocuments(source, 'main', new AbortController().signal);
+			expect(source.treeRecursive).toHaveBeenCalledTimes(2);
+		}
+	);
 });

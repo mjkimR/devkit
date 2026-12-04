@@ -91,13 +91,20 @@ just viewer install   # npm ci in packages/devkit-viewer/frontend
 just viewer lint      # prettier --check
 just viewer check     # svelte-check
 just viewer test      # vitest
+DEVKIT_CONTRACT_INDEX=<file> just viewer contract-index   # the evidence source viewer: rule-ID tags to <file>
 just viewer probe <abs-dir> [vitest args]   # vitest on the *.test.ts files of a directory outside src/ (review probes)
 just viewer build     # rebuild the committed app under src/devkit_viewer/static/
 uv run devkit generated check viewer-assets   # the committed build matches the sources
 ```
 
-Every recipe but `install` exits 2 with an error naming `just viewer install` when `node_modules` is missing,
-as in a newly created task worktree, which does not share the base checkout's dependencies.
+Every recipe but `install` exits 2 with an error naming `just viewer install` when `node_modules` is missing; a
+new task worktree gets them from its setup (`just init && just viewer install`), since it does not share the base
+checkout's dependencies.
+
+`just viewer contract-index` is the command of the evidence source `viewer` that `devkit docs evidence` runs
+(`CAP-VIEW-repository-viewer` section 6.1): Vitest collects the tests without running them and the rule-ID tags of
+each test are written to `DEVKIT_CONTRACT_INDEX`; a focused (`only`) test or a file that fails to collect exits `1`
+and writes nothing.
 
 `just viewer probe` collects only the test files under the given absolute directory, for example a reviewer's
 `<worktree>/scratch/review-NN/`, with the package's Vite config and every dependency the package declares resolved from

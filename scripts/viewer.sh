@@ -4,6 +4,9 @@
 #   viewer.sh lint      prettier --check
 #   viewer.sh check     svelte-check, warnings fail
 #   viewer.sh test      vitest
+#   viewer.sh contract-index
+#                       write the suite's contract index to DEVKIT_CONTRACT_INDEX (the evidence source viewer of
+#                       devkit docs evidence): Vitest collects the tests without running them
 #   viewer.sh probe DIR [ARGS...]
 #                       vitest on the *.test.ts files under the absolute directory DIR outside src/ (a reviewer's
 #                       throwaway probes), with the package's config and its dependencies resolved from the package;
@@ -12,7 +15,7 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../packages/devkit-viewer/frontend"
 
-action=${1:?Expected an action: install, lint, check, test, probe or build}
+action=${1:?Expected an action: install, lint, check, test, contract-index, probe or build}
 if [[ $action != install && ! -d node_modules ]]; then
     echo "error: viewer frontend dependencies are not installed (no packages/devkit-viewer/frontend/node_modules); run \`just viewer install\` first" >&2
     exit 2
@@ -22,6 +25,13 @@ case "$action" in
     lint) npm run --silent lint ;;
     check) npm run --silent check ;;
     test) npm run --silent test ;;
+    contract-index)
+        if [[ -z ${DEVKIT_CONTRACT_INDEX:-} ]]; then
+            echo "error: contract-index needs DEVKIT_CONTRACT_INDEX (devkit docs evidence sets it)" >&2
+            exit 2
+        fi
+        DEVKIT_WORKSPACE_ROOT=${DEVKIT_WORKSPACE_ROOT:-$(cd ../../.. && pwd)} node contract-index.ts
+        ;;
     probe)
         dir=${2:?Expected the absolute directory of the probe tests}
         if [[ $dir != /* || ! -d $dir ]]; then

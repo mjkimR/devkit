@@ -70,184 +70,221 @@ afterEach(() => {
 	vi.unstubAllGlobals();
 });
 describe.each(roles)('%s real reading surfaces', (prefix, dir) => {
-	it('searches aliases/body and exposes retired only explicitly or as a direct target', async () => {
-		const files = {
-			[`docs/${dir}/${prefix}-active.md`]: page(
-				`${prefix}-active`,
-				'unique needle',
-				`aliases: [${prefix}-old_name]\n`
-			),
-			[`docs/packages/registered/${dir}/${prefix}-retired.md`]: page(
-				`${prefix}-retired`,
-				'historical evidence',
-				''
-			).replace('status: active', 'status: retired'),
-			[`docs/${dir}/${prefix}-other-retired.md`]: page(`${prefix}-other-retired`).replace(
-				'status: active',
-				'status: retired'
-			)
-		};
-		const view = render(KnowledgeViews, props(repository(files)));
-		await waitFor(() => expect(document.querySelectorAll('.chapter')).toHaveLength(1));
-		await fireEvent.input(screen.getByRole('textbox', { name: 'Search documents' }), {
-			target: { value: `${prefix}-old_name` }
-		});
-		expect(document.querySelectorAll('.chapter')).toHaveLength(1);
-		await fireEvent.input(screen.getByRole('textbox', { name: 'Search documents' }), {
-			target: { value: 'unique needle' }
-		});
-		expect(document.querySelectorAll('.chapter')).toHaveLength(1);
-		await fireEvent.input(screen.getByRole('textbox', { name: 'Search documents' }), {
-			target: { value: '' }
-		});
-		await fireEvent.click(screen.getByRole('checkbox', { name: 'Include retired' }));
-		await waitFor(() => expect(document.querySelectorAll('.chapter')).toHaveLength(3));
-		await fireEvent.click(screen.getByRole('checkbox', { name: 'Include retired' }));
-		await view.rerender({ ...props(repository(files)), requestedPath: `${prefix}-retired` });
-		await waitFor(() =>
-			expect(
-				document.getElementById(
-					documentAnchor(`docs/packages/registered/${dir}/${prefix}-retired.md`)
+	it(
+		'searches aliases/body and exposes retired only explicitly or as a direct target',
+		{
+			tags: [
+				'CAP-VIEW-repository-viewer#search',
+				'CAP-VIEW-repository-viewer#retirement',
+				'CAP-VIEW-repository-viewer#direct-targets'
+			]
+		},
+		async () => {
+			const files = {
+				[`docs/${dir}/${prefix}-active.md`]: page(
+					`${prefix}-active`,
+					'unique needle',
+					`aliases: [${prefix}-old_name]\n`
+				),
+				[`docs/packages/registered/${dir}/${prefix}-retired.md`]: page(
+					`${prefix}-retired`,
+					'historical evidence',
+					''
+				).replace('status: active', 'status: retired'),
+				[`docs/${dir}/${prefix}-other-retired.md`]: page(`${prefix}-other-retired`).replace(
+					'status: active',
+					'status: retired'
 				)
-			).not.toBeNull()
-		);
-		expect(document.querySelectorAll('.chapter')).toHaveLength(2);
-		expect(
-			(screen.getByRole('checkbox', { name: 'Include retired' }) as HTMLInputElement).checked
-		).toBe(false);
-	});
-	it('reads a moved parent by alias, independent detail, supporting formats, missing old artifact and raw/Back', async () => {
-		const path = `docs/packages/registered/${dir}/${prefix}-new.md`,
-			artifact = `docs/packages/registered/${dir}/${prefix}-new/artifacts/data sheet.csv`;
+			};
+			const view = render(KnowledgeViews, props(repository(files)));
+			await waitFor(() => expect(document.querySelectorAll('.chapter')).toHaveLength(1));
+			await fireEvent.input(screen.getByRole('textbox', { name: 'Search documents' }), {
+				target: { value: `${prefix}-old_name` }
+			});
+			expect(document.querySelectorAll('.chapter')).toHaveLength(1);
+			await fireEvent.input(screen.getByRole('textbox', { name: 'Search documents' }), {
+				target: { value: 'unique needle' }
+			});
+			expect(document.querySelectorAll('.chapter')).toHaveLength(1);
+			await fireEvent.input(screen.getByRole('textbox', { name: 'Search documents' }), {
+				target: { value: '' }
+			});
+			await fireEvent.click(screen.getByRole('checkbox', { name: 'Include retired' }));
+			await waitFor(() => expect(document.querySelectorAll('.chapter')).toHaveLength(3));
+			await fireEvent.click(screen.getByRole('checkbox', { name: 'Include retired' }));
+			await view.rerender({ ...props(repository(files)), requestedPath: `${prefix}-retired` });
+			await waitFor(() =>
+				expect(
+					document.getElementById(
+						documentAnchor(`docs/packages/registered/${dir}/${prefix}-retired.md`)
+					)
+				).not.toBeNull()
+			);
+			expect(document.querySelectorAll('.chapter')).toHaveLength(2);
+			expect(
+				(screen.getByRole('checkbox', { name: 'Include retired' }) as HTMLInputElement).checked
+			).toBe(false);
+		}
+	);
+	it(
+		'reads a moved parent by alias, independent detail, supporting formats, missing old artifact and raw/Back',
+		{
+			tags: [
+				'CAP-VIEW-repository-viewer#source-controls',
+				'CAP-VIEW-repository-viewer#independent-detail',
+				'CAP-VIEW-repository-viewer#supporting-reads'
+			]
+		},
+		async () => {
+			const path = `docs/packages/registered/${dir}/${prefix}-new.md`,
+				artifact = `docs/packages/registered/${dir}/${prefix}-new/artifacts/data sheet.csv`;
+			const files = {
+				[path]: page(
+					`${prefix}-new`,
+					`![Chart](${prefix}-new/artifacts/chart.png)\n\n[Example](${prefix}-new/artifacts/example.md)\n\n[Binary](${prefix}-new/artifacts/data.bin)\n\n[Data sheet](${prefix}-new/artifacts/data%20sheet.csv#row%202)\n\n[Gone](${prefix}-old/artifacts/data%20sheet.csv)\n\n[${prefix}-detail]`,
+					`aliases: [${prefix}-old]\n`
+				),
+				[`docs/packages/registered/${dir}/${prefix}-detail.md`]: page(
+					`${prefix}-detail`,
+					'Independent detail.'
+				),
+				[artifact]: 'name,value\nalpha,42',
+				[`docs/packages/registered/${dir}/${prefix}-new/artifacts/example.md`]: `# Parent-owned example\n\nSupport owned by ${prefix}-new.\n\n\`\`\`mermaid\ngraph TD\nA-->B\n\`\`\``,
+				[`docs/packages/registered/${dir}/${prefix}-new/artifacts/chart.png`]:
+					'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==',
+				[`docs/packages/registered/${dir}/${prefix}-new/artifacts/data.bin`]: btoa(
+					String.fromCharCode(255, 254)
+				)
+			};
+			const source = repository(files);
+			render(KnowledgeViews, props(source, `${prefix}-old`));
+			await waitFor(() => expect(document.querySelectorAll('.chapter')).toHaveLength(2));
+			const chapter = document.getElementById(documentAnchor(path))!;
+			await waitFor(() =>
+				expect(within(chapter).getByRole('img', { name: 'Chart' }).getAttribute('src')).toMatch(
+					/^blob:/
+				)
+			);
+			await fireEvent.click(within(chapter).getByRole('button', { name: 'View raw' }));
+			expect(chapter.textContent).toContain('aliases:');
+			await fireEvent.click(within(chapter).getByRole('button', { name: 'Rendered' }));
+			await fireEvent.click(within(chapter).getByRole('link', { name: 'Data sheet' }));
+			await screen.findByText(/name,value\s+alpha,42/);
+			expect(source.blob).toHaveBeenCalledWith(artifact, expect.anything());
+			await fireEvent.click(screen.getByRole('button', { name: `Back to ${prefix}-new` }));
+			await fireEvent.click(within(chapter).getByRole('link', { name: 'Example' }));
+			await screen.findByRole('heading', { name: 'Parent-owned example' });
+			expect(
+				document.querySelector('.supporting-artifact .language-mermaid')?.textContent
+			).toContain('A-->B');
+			await fireEvent.click(screen.getByRole('button', { name: `Back to ${prefix}-new` }));
+			await fireEvent.click(within(chapter).getByRole('link', { name: 'Binary' }));
+			await screen.findByText(/Unsupported preview format/);
+			expect(screen.getByRole('link', { name: 'Download file' })).toBeTruthy();
+			await fireEvent.click(screen.getByRole('button', { name: `Back to ${prefix}-new` }));
+			await fireEvent.click(within(chapter).getByRole('link', { name: 'Gone' }));
+			await screen.findByText(/File unavailable:.*old\/artifacts/);
+			await fireEvent.click(screen.getByRole('button', { name: `Back to ${prefix}-new` }));
+			await fireEvent.click(within(chapter).getByRole('link', { name: `[${prefix}-detail]` }));
+			await screen.findByRole('button', { name: 'Back to previous document' });
+			await fireEvent.click(screen.getByRole('button', { name: 'Back to previous document' }));
+			expect(source.treeRecursive).toHaveBeenCalledTimes(2);
+		}
+	);
+	it(
+		'cold Files shares canonical/alias links and current incoming/outgoing context before book',
+		{ tags: ['CAP-VIEW-repository-viewer#current-context'] },
+		async () => {
+			const path = `docs/${dir}/${prefix}-node.md`;
+			const source = repository({
+				[path]: page(
+					`${prefix}-node`,
+					'See [CAP-A-owner].',
+					'related_capabilities: [CAP-A-owner]\n'
+				),
+				'docs/capabilities/a/CAP-A-owner.md': page('CAP-A-owner', `See [${prefix}-alias].`)
+			});
+			// Current node gains an identity alias; no alias graph edge is created.
+			const original = source.blob;
+			source.blob = vi.fn(async (path: string, signal: AbortSignal) => {
+				const blob = await original(path, signal);
+				return path.endsWith(`${prefix}-node.md`)
+					? {
+							...blob,
+							content: blob.content.replace(
+								'status: active',
+								'status: active\naliases: [' + prefix + '-alias]'
+							)
+						}
+					: blob;
+			});
+			render(SddViewer, { dataSource: source });
+			await openFile(path);
+			const panel = await screen.findByRole('complementary', {
+				name: `References for ${prefix}-node`
+			});
+			await waitFor(() =>
+				expect(within(panel).getAllByRole('button', { name: /CAP-A-owner/ }).length).toBe(3)
+			);
+			const link = document.querySelector<HTMLAnchorElement>(
+				'.content-viewport article a[data-doc-path]'
+			)!;
+			expect(link.textContent).toBe('[CAP-A-owner]');
+			await fireEvent.click(link);
+			await screen.findAllByRole('heading', { name: 'CAP-A-owner title' });
+		}
+	);
+	it(
+		'keeps missing and ambiguous written direct IDs explicit',
+		{ tags: ['CAP-VIEW-repository-viewer#identity'] },
+		async () => {
+			const files = {
+				[`docs/${dir}/${prefix}-one.md`]: page(
+					`${prefix}-one`,
+					'',
+					`aliases: [${prefix}-ambiguous]\n`
+				),
+				[`docs/${dir}/${prefix}-two.md`]: page(
+					`${prefix}-two`,
+					'',
+					`aliases: [${prefix}-ambiguous]\n`
+				)
+			};
+			render(KnowledgeViews, props(repository(files), `${prefix}-ambiguous`));
+			await screen.findByText(`${prefix}-ambiguous — unavailable (ambiguous)`);
+		}
+	);
+});
+it(
+	'keeps raw, supporting-file and handbook reads outside the identity-index budget',
+	{ tags: ['CAP-VIEW-repository-viewer#index-budget'] },
+	async () => {
 		const files = {
-			[path]: page(
-				`${prefix}-new`,
-				`![Chart](${prefix}-new/artifacts/chart.png)\n\n[Example](${prefix}-new/artifacts/example.md)\n\n[Binary](${prefix}-new/artifacts/data.bin)\n\n[Data sheet](${prefix}-new/artifacts/data%20sheet.csv#row%202)\n\n[Gone](${prefix}-old/artifacts/data%20sheet.csv)\n\n[${prefix}-detail]`,
-				`aliases: [${prefix}-old]\n`
-			),
-			[`docs/packages/registered/${dir}/${prefix}-detail.md`]: page(
-				`${prefix}-detail`,
-				'Independent detail.'
-			),
-			[artifact]: 'name,value\nalpha,42',
-			[`docs/packages/registered/${dir}/${prefix}-new/artifacts/example.md`]: `# Parent-owned example\n\nSupport owned by ${prefix}-new.\n\n\`\`\`mermaid\ngraph TD\nA-->B\n\`\`\``,
-			[`docs/packages/registered/${dir}/${prefix}-new/artifacts/chart.png`]:
-				'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/iZk9HQAAAABJRU5ErkJggg==',
-			[`docs/packages/registered/${dir}/${prefix}-new/artifacts/data.bin`]: btoa(
-				String.fromCharCode(255, 254)
-			)
+			'docs/plain.md': '---\nrelated_designs: [DESIGN-x]\n---\n# Plain',
+			'docs/designs/DESIGN-x.md': page('DESIGN-x'),
+			'docs/designs/DESIGN-x/artifacts/table.csv': 'a,b\n1,2'
 		};
 		const source = repository(files);
-		render(KnowledgeViews, props(source, `${prefix}-old`));
-		await waitFor(() => expect(document.querySelectorAll('.chapter')).toHaveLength(2));
-		const chapter = document.getElementById(documentAnchor(path))!;
-		await waitFor(() =>
-			expect(within(chapter).getByRole('img', { name: 'Chart' }).getAttribute('src')).toMatch(
-				/^blob:/
-			)
-		);
-		await fireEvent.click(within(chapter).getByRole('button', { name: 'View raw' }));
-		expect(chapter.textContent).toContain('aliases:');
-		await fireEvent.click(within(chapter).getByRole('button', { name: 'Rendered' }));
-		await fireEvent.click(within(chapter).getByRole('link', { name: 'Data sheet' }));
-		await screen.findByText(/name,value\s+alpha,42/);
-		expect(source.blob).toHaveBeenCalledWith(artifact, expect.anything());
-		await fireEvent.click(screen.getByRole('button', { name: `Back to ${prefix}-new` }));
-		await fireEvent.click(within(chapter).getByRole('link', { name: 'Example' }));
-		await screen.findByRole('heading', { name: 'Parent-owned example' });
-		expect(document.querySelector('.supporting-artifact .language-mermaid')?.textContent).toContain(
-			'A-->B'
-		);
-		await fireEvent.click(screen.getByRole('button', { name: `Back to ${prefix}-new` }));
-		await fireEvent.click(within(chapter).getByRole('link', { name: 'Binary' }));
-		await screen.findByText(/Unsupported preview format/);
-		expect(screen.getByRole('link', { name: 'Download file' })).toBeTruthy();
-		await fireEvent.click(screen.getByRole('button', { name: `Back to ${prefix}-new` }));
-		await fireEvent.click(within(chapter).getByRole('link', { name: 'Gone' }));
-		await screen.findByText(/File unavailable:.*old\/artifacts/);
-		await fireEvent.click(screen.getByRole('button', { name: `Back to ${prefix}-new` }));
-		await fireEvent.click(within(chapter).getByRole('link', { name: `[${prefix}-detail]` }));
-		await screen.findByRole('button', { name: 'Back to previous document' });
-		await fireEvent.click(screen.getByRole('button', { name: 'Back to previous document' }));
-		expect(source.treeRecursive).toHaveBeenCalledTimes(2);
-	});
-	it('cold Files shares canonical/alias links and current incoming/outgoing context before book', async () => {
-		const path = `docs/${dir}/${prefix}-node.md`;
-		const source = repository({
-			[path]: page(`${prefix}-node`, 'See [CAP-A-owner].', 'related_capabilities: [CAP-A-owner]\n'),
-			'docs/capabilities/a/CAP-A-owner.md': page('CAP-A-owner', `See [${prefix}-alias].`)
-		});
-		// Current node gains an identity alias; no alias graph edge is created.
-		const original = source.blob;
-		source.blob = vi.fn(async (path: string, signal: AbortSignal) => {
-			const blob = await original(path, signal);
-			return path.endsWith(`${prefix}-node.md`)
-				? {
-						...blob,
-						content: blob.content.replace(
-							'status: active',
-							'status: active\naliases: [' + prefix + '-alias]'
-						)
-					}
-				: blob;
-		});
 		render(SddViewer, { dataSource: source });
-		await openFile(path);
-		const panel = await screen.findByRole('complementary', {
-			name: `References for ${prefix}-node`
-		});
+		await openFile('docs/plain.md');
+		await screen.findByRole('heading', { name: 'Plain' });
+		await fireEvent.click(screen.getByRole('button', { name: '📝 Raw' }));
+		await openFile('docs/designs/DESIGN-x.md');
 		await waitFor(() =>
-			expect(within(panel).getAllByRole('button', { name: /CAP-A-owner/ }).length).toBe(3)
+			expect(
+				document.querySelector('.raw-viewer')?.textContent ??
+					document.querySelector('pre')?.textContent
+			).toContain('DESIGN-x')
 		);
-		const link = document.querySelector<HTMLAnchorElement>(
-			'.content-viewport article a[data-doc-path]'
-		)!;
-		expect(link.textContent).toBe('[CAP-A-owner]');
-		await fireEvent.click(link);
-		await screen.findAllByRole('heading', { name: 'CAP-A-owner title' });
-	});
-	it('keeps missing and ambiguous written direct IDs explicit', async () => {
-		const files = {
-			[`docs/${dir}/${prefix}-one.md`]: page(
-				`${prefix}-one`,
-				'',
-				`aliases: [${prefix}-ambiguous]\n`
-			),
-			[`docs/${dir}/${prefix}-two.md`]: page(
-				`${prefix}-two`,
-				'',
-				`aliases: [${prefix}-ambiguous]\n`
-			)
-		};
-		render(KnowledgeViews, props(repository(files), `${prefix}-ambiguous`));
-		await screen.findByText(`${prefix}-ambiguous — unavailable (ambiguous)`);
-	});
-});
-it('keeps raw, supporting-file and handbook reads outside the identity-index budget', async () => {
-	const files = {
-		'docs/plain.md': '---\nrelated_designs: [DESIGN-x]\n---\n# Plain',
-		'docs/designs/DESIGN-x.md': page('DESIGN-x'),
-		'docs/designs/DESIGN-x/artifacts/table.csv': 'a,b\n1,2'
-	};
-	const source = repository(files);
-	render(SddViewer, { dataSource: source });
-	await openFile('docs/plain.md');
-	await screen.findByRole('heading', { name: 'Plain' });
-	await fireEvent.click(screen.getByRole('button', { name: '📝 Raw' }));
-	await openFile('docs/designs/DESIGN-x.md');
-	await waitFor(() =>
-		expect(
-			document.querySelector('.raw-viewer')?.textContent ??
-				document.querySelector('pre')?.textContent
-		).toContain('DESIGN-x')
-	);
-	expect(source.treeRecursive).not.toHaveBeenCalled();
-	await openFile('docs/designs/DESIGN-x/artifacts/table.csv');
-	await screen.findByText(/a,b\s+1,2/);
-	expect(source.treeRecursive).not.toHaveBeenCalled();
-});
+		expect(source.treeRecursive).not.toHaveBeenCalled();
+		await openFile('docs/designs/DESIGN-x/artifacts/table.csv');
+		await screen.findByText(/a,b\s+1,2/);
+		expect(source.treeRecursive).not.toHaveBeenCalled();
+	}
+);
 it.each(roles)(
 	'%s cold Files exposes incomplete index/retry and replaces stale source responses',
+	{ tags: ['CAP-VIEW-repository-viewer#uncertainty'] },
 	async (prefix, dir) => {
 		const path = `docs/${dir}/${prefix}-node.md`,
 			files = {
@@ -281,6 +318,7 @@ it.each(
 	])
 )(
 	'an indexed %s role relation on %s/%s has a usable shared Files route',
+	{ tags: ['CAP-VIEW-repository-viewer#current-context'] },
 	async (prefix, dir, owner, path) => {
 		const field: Record<string, string> = {
 			DESIGN: 'related_designs',
@@ -301,41 +339,45 @@ it.each(
 		await screen.findByRole('complementary', { name: `References for ${prefix}-node` });
 	}
 );
-it('never indexes a no-ID typed declaration, ID-bearing artifact or handbook file', async () => {
-	const files = {
-		'docs/no-id.md': '---\nrelated_designs: [DESIGN-x]\n---\n# No ID',
-		'docs/designs/DESIGN-x/artifacts/invalid.md': page('ADR-not-a-canonical-decision'),
-		'handbook/en/README.md': page('DESIGN-not-a-handbook-identity')
-	};
-	const source = repository(files);
-	const listing = source.tree;
-	// The root listing names the handbook page, which lies outside `docs`.
-	source.tree = vi.fn(async (path: string, signal: AbortSignal) =>
-		path
-			? listing(path, signal)
-			: { items: [{ name: 'README.md', path: 'handbook/en/README.md', type: 'blob' }] }
-	);
-	render(SddViewer, { dataSource: source });
-	await openFile('docs/no-id.md');
-	await screen.findByRole('heading', { name: 'No ID' });
-	expect(source.treeRecursive).not.toHaveBeenCalled();
-	await openFile('docs/designs/DESIGN-x/artifacts/invalid.md');
-	await screen.findByText('Format: text/markdown');
-	expect(source.treeRecursive).not.toHaveBeenCalled();
-	// The handbook lies outside `docs`: open it from the root listing.
-	await fireEvent.click(screen.getByRole('button', { name: 'root' }));
-	await fireEvent.click(
-		await waitFor(() => {
-			const node = [...document.querySelectorAll<HTMLButtonElement>('.tree-node')].find(
-				(button) => button.querySelector('.node-name')?.textContent === 'README.md'
-			);
-			if (!node) throw new Error('no handbook entry');
-			return node;
-		})
-	);
-	await screen.findAllByRole('heading', { name: 'DESIGN-not-a-handbook-identity title' });
-	expect(source.treeRecursive).not.toHaveBeenCalled();
-});
+it(
+	'never indexes a no-ID typed declaration, ID-bearing artifact or handbook file',
+	{ tags: ['CAP-VIEW-repository-viewer#index-budget'] },
+	async () => {
+		const files = {
+			'docs/no-id.md': '---\nrelated_designs: [DESIGN-x]\n---\n# No ID',
+			'docs/designs/DESIGN-x/artifacts/invalid.md': page('ADR-not-a-canonical-decision'),
+			'handbook/en/README.md': page('DESIGN-not-a-handbook-identity')
+		};
+		const source = repository(files);
+		const listing = source.tree;
+		// The root listing names the handbook page, which lies outside `docs`.
+		source.tree = vi.fn(async (path: string, signal: AbortSignal) =>
+			path
+				? listing(path, signal)
+				: { items: [{ name: 'README.md', path: 'handbook/en/README.md', type: 'blob' }] }
+		);
+		render(SddViewer, { dataSource: source });
+		await openFile('docs/no-id.md');
+		await screen.findByRole('heading', { name: 'No ID' });
+		expect(source.treeRecursive).not.toHaveBeenCalled();
+		await openFile('docs/designs/DESIGN-x/artifacts/invalid.md');
+		await screen.findByText('Format: text/markdown');
+		expect(source.treeRecursive).not.toHaveBeenCalled();
+		// The handbook lies outside `docs`: open it from the root listing.
+		await fireEvent.click(screen.getByRole('button', { name: 'root' }));
+		await fireEvent.click(
+			await waitFor(() => {
+				const node = [...document.querySelectorAll<HTMLButtonElement>('.tree-node')].find(
+					(button) => button.querySelector('.node-name')?.textContent === 'README.md'
+				);
+				if (!node) throw new Error('no handbook entry');
+				return node;
+			})
+		);
+		await screen.findAllByRole('heading', { name: 'DESIGN-not-a-handbook-identity title' });
+		expect(source.treeRecursive).not.toHaveBeenCalled();
+	}
+);
 
 it('reads the four retained formal documents and their real capability ingress through shared book routes', async () => {
 	const capability = 'docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md';
@@ -387,41 +429,54 @@ it('reads the four retained formal documents and their real capability ingress t
 	await follow(operations, capability);
 });
 
-it('lists current bundle support at every depth without creating identities or rereading its tree', async () => {
-	const parent = 'docs/designs/alpha/DESIGN-parent/design.md';
-	const support = 'docs/designs/alpha/DESIGN-parent/examples/deep/table.csv';
-	const stray = 'docs/designs/alpha/DESIGN-parent/examples/stray.md';
-	const source = repository({
-		[parent]: page('DESIGN-parent', '[DESIGN-peer]', 'area: alpha\n'),
-		'docs/designs/beta/DESIGN-peer/design.md': page('DESIGN-peer', '', 'area: beta\n'),
-		[support]: 'a,b\n1,2',
-		[stray]: page('CAP-X-fake'),
-		'docs/designs/alpha/DESIGN-parent/README.md': '# Support readme',
-		'docs/designs/alpha/DESIGN-parent/nested/DESIGN-child/design.md': page('DESIGN-child'),
-		'docs/designs/alpha/DESIGN-orphan/note.md': page('DOMAIN-fake'),
-		'docs/domain/alpha/DOMAIN-real.md': page('DOMAIN-real', '', 'area: alpha\n'),
-		'docs/domain/alpha/DOMAIN-real/artifacts/example.md': page('ADR-fake'),
-		'docs/operations/OPS-real.md': page('OPS-real'),
-		'docs/operations/OPS-real/artifacts/example.csv': 'x,y'
-	});
-	render(KnowledgeViews, props(source, 'DESIGN-parent'));
-	await waitFor(() => expect(document.querySelectorAll('.chapter')).toHaveLength(4));
-	const chapter = document.getElementById(documentAnchor(parent))!;
-	const panel = within(chapter).getByRole('complementary', {
-		name: 'References for DESIGN-parent'
-	});
-	expect(within(panel).getByRole('button', { name: 'examples/stray.md' })).toBeTruthy();
-	expect(within(panel).getByRole('button', { name: 'README.md' })).toBeTruthy();
-	expect(within(panel).getByRole('button', { name: 'nested/DESIGN-child/design.md' })).toBeTruthy();
-	expect(screen.getAllByRole('heading', { name: 'alpha' }).length).toBeGreaterThan(0);
-	expect(screen.getAllByRole('heading', { name: 'beta' }).length).toBeGreaterThan(0);
-	expect(source.blob).not.toHaveBeenCalledWith(stray, expect.anything());
-	const reads = vi.mocked(source.treeRecursive).mock.calls.length;
-	await fireEvent.click(within(panel).getByRole('button', { name: 'examples/deep/table.csv' }));
-	await screen.findByText(/a,b\s+1,2/);
-	await fireEvent.click(screen.getByRole('button', { name: 'Back to DESIGN-parent' }));
-	expect(vi.mocked(source.treeRecursive).mock.calls.length).toBe(reads);
-});
+it(
+	'lists current bundle support at every depth without creating identities or rereading its tree',
+	{
+		tags: [
+			'CAP-VIEW-repository-viewer#support-inventory',
+			'CAP-VIEW-repository-viewer#delivered-layout',
+			'CAP-VIEW-repository-viewer#inventory-budget',
+			'CAP-VIEW-repository-viewer#support-identity-isolation'
+		]
+	},
+	async () => {
+		const parent = 'docs/designs/alpha/DESIGN-parent/design.md';
+		const support = 'docs/designs/alpha/DESIGN-parent/examples/deep/table.csv';
+		const stray = 'docs/designs/alpha/DESIGN-parent/examples/stray.md';
+		const source = repository({
+			[parent]: page('DESIGN-parent', '[DESIGN-peer]', 'area: alpha\n'),
+			'docs/designs/beta/DESIGN-peer/design.md': page('DESIGN-peer', '', 'area: beta\n'),
+			[support]: 'a,b\n1,2',
+			[stray]: page('CAP-X-fake'),
+			'docs/designs/alpha/DESIGN-parent/README.md': '# Support readme',
+			'docs/designs/alpha/DESIGN-parent/nested/DESIGN-child/design.md': page('DESIGN-child'),
+			'docs/designs/alpha/DESIGN-orphan/note.md': page('DOMAIN-fake'),
+			'docs/domain/alpha/DOMAIN-real.md': page('DOMAIN-real', '', 'area: alpha\n'),
+			'docs/domain/alpha/DOMAIN-real/artifacts/example.md': page('ADR-fake'),
+			'docs/operations/OPS-real.md': page('OPS-real'),
+			'docs/operations/OPS-real/artifacts/example.csv': 'x,y'
+		});
+		render(KnowledgeViews, props(source, 'DESIGN-parent'));
+		await waitFor(() => expect(document.querySelectorAll('.chapter')).toHaveLength(4));
+		const chapter = document.getElementById(documentAnchor(parent))!;
+		const panel = within(chapter).getByRole('complementary', {
+			name: 'References for DESIGN-parent'
+		});
+		expect(within(panel).getByRole('button', { name: 'examples/stray.md' })).toBeTruthy();
+		expect(within(panel).getByRole('button', { name: 'README.md' })).toBeTruthy();
+		expect(
+			within(panel).getByRole('button', { name: 'nested/DESIGN-child/design.md' })
+		).toBeTruthy();
+		expect(screen.getAllByRole('heading', { name: 'alpha' }).length).toBeGreaterThan(0);
+		expect(screen.getAllByRole('heading', { name: 'beta' }).length).toBeGreaterThan(0);
+		expect(source.blob).not.toHaveBeenCalledWith(stray, expect.anything());
+		const reads = vi.mocked(source.treeRecursive).mock.calls.length;
+		await fireEvent.click(within(panel).getByRole('button', { name: 'examples/deep/table.csv' }));
+		await screen.findByText(/a,b\s+1,2/);
+		await fireEvent.click(screen.getByRole('button', { name: 'Back to DESIGN-parent' }));
+		expect(vi.mocked(source.treeRecursive).mock.calls.length).toBe(reads);
+	}
+);
 
 const currentPath = (prefix: string, dir: string, id: string, root = 'docs', area = 'alpha') =>
 	prefix === 'DESIGN'
@@ -440,6 +495,12 @@ it.each(
 	)
 )(
 	'%s current grammar in %s/%s preserves cold Files, support, graph, alias and source budgets',
+	{
+		tags: [
+			'CAP-VIEW-repository-viewer#support-inventory',
+			'CAP-VIEW-repository-viewer#inventory-budget'
+		]
+	},
 	async (prefix, dir, root) => {
 		const id = prefix + '-current',
 			path = currentPath(prefix, dir, id, root);
@@ -480,6 +541,7 @@ it.each(
 
 it.each(['DESIGN', 'DOMAIN'])(
 	'%s area moves keep identity while bundle rename/root moves retain aliases and reject stale paths',
+	{ tags: ['CAP-VIEW-repository-viewer#identity'] },
 	async (prefix) => {
 		const dir = prefix === 'DESIGN' ? 'designs' : 'domain';
 		const oldPath = currentPath(prefix, dir, prefix + '-before');
@@ -512,12 +574,21 @@ it.each(['DESIGN', 'DOMAIN'])(
 	}
 );
 
-it('cold Files reads an identified bundle support file without scanning identities', async () => {
-	const path = 'docs/packages/registered/designs/alpha/DESIGN-parent/examples/stray.md';
-	const source = repository({ [path]: page('CAP-X-stray') });
-	render(SddViewer, { dataSource: source });
-	await openFile(path);
-	await screen.findByText('Format: text/markdown');
-	expect(source.treeRecursive).not.toHaveBeenCalled();
-	expect(screen.queryByRole('complementary', { name: 'References for CAP-X-stray' })).toBeNull();
-});
+it(
+	'cold Files reads an identified bundle support file without scanning identities',
+	{
+		tags: [
+			'CAP-VIEW-repository-viewer#index-budget',
+			'CAP-VIEW-repository-viewer#support-identity-isolation'
+		]
+	},
+	async () => {
+		const path = 'docs/packages/registered/designs/alpha/DESIGN-parent/examples/stray.md';
+		const source = repository({ [path]: page('CAP-X-stray') });
+		render(SddViewer, { dataSource: source });
+		await openFile(path);
+		await screen.findByText('Format: text/markdown');
+		expect(source.treeRecursive).not.toHaveBeenCalled();
+		expect(screen.queryByRole('complementary', { name: 'References for CAP-X-stray' })).toBeNull();
+	}
+);
