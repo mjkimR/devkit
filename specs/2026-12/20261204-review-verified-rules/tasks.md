@@ -13,7 +13,7 @@ plan: PLAN-review-verified-rules
   - _Requirements: AC-01_
   - **Verification**: `uv run pytest packages/devkit-docs/tests/unit/features/documents/test_rule_markers.py`
 - [x] **Task 1.2**: Review status, `RULE_REVIEW_TESTED`, reporting and `--status` in `evidence` and `show`, with tests
-  - **_Boundary**: packages/devkit-docs/src/devkit_docs/features/evidence/, packages/devkit-docs/tests/unit/features/evidence/, packages/devkit-docs/tests/integration/features/evidence/, packages/devkit-docs/tests/e2e/features/evidence/, packages/devkit-docs/tests/support/docs_support/contract.py, packages/devkit-docs/README.md
+  - **_Boundary**: packages/devkit-docs/src/devkit_docs/features/evidence/, packages/devkit-docs/tests/unit/features/evidence/, packages/devkit-docs/tests/integration/features/evidence/, packages/devkit-docs/tests/e2e/features/evidence/, packages/devkit-docs/tests/support/docs_support/contract.py, packages/devkit-docs/README.md, docs/steering/glossary.md (scope extension: the Rule status entry restates the CAP-DOCS-contract-evidence status values, which gain review)
   - _Requirements: AC-02, AC-03, AC-04, AC-05_
   - **Verification**: `uv run pytest packages/devkit-docs/tests/unit/features/evidence packages/devkit-docs/tests/integration/features/evidence packages/devkit-docs/tests/e2e/features/evidence`
 - [x] **Task 1.3**: Hygiene notice `SPEC_REVIEW_MALFORMED`, with tests
