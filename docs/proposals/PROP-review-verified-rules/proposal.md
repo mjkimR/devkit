@@ -2,7 +2,7 @@
 id: PROP-review-verified-rules
 title: Review-verified rule status
 summary: Give capability rules verified by review or judgment instead of tests an explicit review status, so unverified means only a missing test.
-status: reviewing                     # draft | reviewing | accepted
+status: accepted                     # draft | reviewing | accepted
 created_at: 2026-12-04
 target_area: documents/
 priority: high                        # critical | high | medium | low
