@@ -2,7 +2,7 @@
 id: SPEC-review-verified-rules
 title: Review-verified rule status
 summary: Give capability rules verified by review or judgment instead of tests an explicit review status, so unverified means only a missing test.
-status: in-progress
+status: completed
 created: 2026-12-04
 related_capabilities: [CAP-DOCS-document-model, CAP-DOCS-contract-evidence, CAP-GOV-spec-rules, CAP-DLV-delivery-workflows, CAP-DLV-drift-reconciliation]
 related_usecases: []

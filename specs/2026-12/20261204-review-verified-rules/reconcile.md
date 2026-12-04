@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-review-verified-rules
-status: pending
+status: resolved
 targets:
   - file: docs/capabilities/delivery/CAP-DLV-adaptive-development.md
     resolution: modified
@@ -85,6 +85,13 @@ formal_docs:
 At the backfill head, `devkit docs evidence --status unverified -n 0 --format json` lists exactly the 13
 `test-missing` rules of the table (no `CAP-VIEW-repository-viewer` rule is still `unverified`) and `--status review`
 exactly the 136 `review` rules; neither raises `RULE_REVIEW_TESTED`.
+
+## Guidance alignment
+
+`reconcile-check-01` raised two P3 wording findings, fixed in 02d0bb7a2: the `drift-reconciliation` playbook names
+test-less `[planned: <ID>]` and `[partial]` rules as coverage gaps (as `CAP-DLV-drift-reconciliation` rule 3 does), and
+`capability-writing` states the marker criterion in the words of `CAP-DOCS-document-model` section 3.6 rule 8 ("the
+structure of an index or shipped file"; an agent-written report is not a shipped file).
 
 ## Entrypoints
 
