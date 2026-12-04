@@ -1,5 +1,6 @@
-"""``devkit spec proposal new|padr|accept|accept-plan|handoff|prune|check|report``: plan a proposal, record its
-preliminary decisions, record the user's acceptance, hand it off, and guard Backlog changes.
+"""``devkit spec proposal new|padr|accept|accept-plan|handoff|prune|settle-conflicts|check|report``: plan a
+proposal, record its preliminary decisions, record the user's acceptance, hand it off, settle the base-merge conflicts
+its ID rewrites cause, and guard Backlog changes.
 
 Text output (paths are relative to the workspace root):
 
@@ -8,6 +9,10 @@ Text output (paths are relative to the workspace root):
   workflow, ``[NEXT_CMD: uv run devkit workflow next --unit <dir>]``.
 - ``padr``: ``[PADR: <id> path= proposal=]``.
 - ``prune``: ``[PRUNED: <dir>]`` per empty proposal directory removed, else ``[OK: nothing to prune]``.
+- ``settle-conflicts``: ``[SETTLED: <path> kept=base|task result=content|deleted]`` per settled path,
+  ``[UNSETTLED: <path> reason=]`` per path left unmerged, ``[CONFLICTS: settled= unsettled=]`` and, when no unmerged
+  path remains, ``[NEXT_CMD: uv run devkit rules fix]``; exit ``1`` with ``SPEC_CONFLICTS_REMAIN`` while any remains,
+  ``2`` with ``SPEC_MERGE_NOT_IN_PROGRESS`` outside a merge.
 - ``report``: the report template Markdown of the source itself, read-only and nothing published (JSON: ``proposal``,
   ``source_sha``, ``report``); ``source_sha`` defaults to the workspace ``HEAD``.
 - ``accept``: ``[ACCEPTED: ...]`` with basic Backlog acceptance, and ``[ACCEPT_CHECK: ... eligible=yes|no]`` with
@@ -59,6 +64,7 @@ from devkit_dist.adapters.cli import (
     echo_json,
     echo_notices,
     exit_on_warnings,
+    fields_line,
     is_json,
     output_settings,
     resolve_root,
@@ -71,6 +77,7 @@ from devkit_spec.base.errors import SpecError
 from devkit_spec.features.delivery.usecases.handoff import HandoffProposalUseCase
 from devkit_spec.features.delivery.usecases.native_handoff import HandoffUseCase
 from devkit_spec.features.delivery.usecases.native_plan_accept import PlanAcceptUseCase
+from devkit_spec.features.proposals import SettleConflictsUseCase
 from devkit_spec.features.proposals.usecases.accept import ACTOR, AcceptProposalUseCase
 from devkit_spec.features.proposals.usecases.backlog import CheckBacklogUseCase
 from devkit_spec.features.proposals.usecases.prune import PruneProposalsUseCase
@@ -538,6 +545,35 @@ def prune_cmd(slug: str | None, workspace_root: str | None, output_format: str) 
             click.echo(sentinel("PRUNED", path))
     else:
         click.echo("[OK: nothing to prune]")
+
+
+@proposal_group.command(name="settle-conflicts")
+@WORKSPACE
+@FORMAT_OPTION
+@boundary
+def settle_conflicts_cmd(workspace_root: str | None, output_format: str) -> None:
+    """Settle the merge conflicts that only handoff ID rewrites caused, and stage them.
+
+    Run it in the task worktree while merging the base stops on conflicts, after `devkit generated resolve`. For each
+    unmerged Markdown file under docs/ or specs/ where one side only rewrote handed-off PROP- IDs against the merge
+    base, the other side wins unchanged. It never commits or aborts the merge; every other conflict is listed as
+    unsettled for you to resolve.
+    """
+    result = SettleConflictsUseCase().execute(resolve_root(workspace_root))
+    if is_json(output_format):
+        echo_json(result.to_dict())
+    else:
+        for item in result.settled:
+            click.echo(sentinel("SETTLED", item.path, kept=item.kept, result=item.result))
+        for item in result.unsettled:
+            click.echo(sentinel("UNSETTLED", item.path, reason=item.reason))
+        click.echo(fields_line("CONFLICTS", settled=len(result.settled), unsettled=len(result.unsettled)))
+        if result.next_command:
+            click.echo(f"[NEXT_CMD: {result.next_command}]")
+        echo_notices(result.notices)
+    if result.remaining:
+        # Unmerged paths remain: a negative result, not a warning (--strict changes nothing).
+        raise click.exceptions.Exit(int(ExitCode.FINDINGS))
 
 
 @proposal_group.command(name="check")

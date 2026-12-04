@@ -2,7 +2,7 @@
 id: SPEC-handoff-conflict-resolution
 title: Settle handoff reference-rewrite conflicts at integration without a manual base merge
 summary: Handoff rewrites of sibling proposals' citations force a manual base merge at most integrations of a multi-proposal milestone; give the Host a mechanical resolution so these conflicts need no hand work.
-status: planned
+status: in-progress
 created: 2026-12-04
 related_capabilities:
   - CAP-DLV-proposal-handoff

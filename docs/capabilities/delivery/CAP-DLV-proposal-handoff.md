@@ -3,7 +3,7 @@ id: CAP-DLV-proposal-handoff
 aliases:
   - CAP-DLV-proposal-lifecycle
 title: Proposal handoff
-summary: "Proposal handoff carries an accepted proposal into a spec bundle, preserving decisions, feedback and references, and prune removes the directories it leaves empty. The composed handoff separates confirmed Git effects from pending final verification; cleanup binds to pinned Git history."
+summary: "Handoff carries an accepted proposal into a spec bundle with its decisions, feedback and references; prune removes the directories it empties; settle-conflicts settles its ID rewrites' merge conflicts. The composed handoff separates Git effects from pending checks; cleanup binds to pinned history."
 area: delivery
 status: active
 created_at: 2026-11-10
@@ -12,6 +12,7 @@ usecases:
 entrypoints:
   - packages/devkit-spec/src/devkit_spec/features/delivery/cli/proposals.py
   - packages/devkit-spec/src/devkit_spec/features/proposals/usecases/handoff.py
+  - packages/devkit-spec/src/devkit_spec/features/proposals/usecases/conflicts.py
 ---
 
 # [CAP-DLV-proposal-handoff] Proposal handoff
@@ -20,11 +21,13 @@ entrypoints:
 
 Handoff carries an accepted proposal across layouts into Development, and prune removes the empty proposal
 directories a merged handoff leaves. The composed handoff also creates the Development worktree and commits the
-handoff under Host-carried authority.
+handoff under Host-carried authority. `settle-conflicts` settles the base-merge conflicts that only the handoff's ID
+rewrites of sibling documents caused.
 
 ## 2. Scope & Boundary
 
-- **In-Scope**: handoff writes, body and reference relocation, prune, the `handoff` and `prune`
+- **In-Scope**: handoff writes, body and reference relocation, prune, settling ID-only conflicts of handoff
+  reference rewrites during a base merge, the `handoff`, `prune` and `settle-conflicts`
   command/library/output/error interfaces, the composed handoff and its partial-effect recovery.
 - **Out-of-Scope**:
   - Proposal and PADR creation and the Backlog `check`: `CAP-DLV-proposal-authoring`.
@@ -41,7 +44,7 @@ handoff under Host-carried authority.
    policies in `CAP-DLV-proposal-planning` §3; the interfaces below define their execution and recovery.
 2. **Verification boundary**: Confirmed Git effects MUST remain distinct from pending landed-head verification,
    as specified in 4.9.
-3. **ID-only conflicts**: [planned: SPEC-handoff-conflict-resolution] WHEN a base merge in a task worktree stops on
+3. **ID-only conflicts**: WHEN a base merge in a task worktree stops on
    conflicts, the `settle-conflicts` subcommand of `devkit spec proposal` MUST settle each unmerged Markdown path of
    the rewrite scan set (4.3) in which one side's change against the merge base is ID-only, and MUST leave every other
    unmerged path as Git left it. A side is ID-only when it exists at the merge base, differs from it, and equals it
@@ -50,11 +53,11 @@ handoff under Host-carried authority.
    declares `SPEC-<slug>`, and `[ID]` is written `` `ID` ``. The working tree, aliases and `PADR-` IDs take no part.
    A deleted side, a stage that cannot be read as a document and a conflict other than a content or modify/delete
    conflict are never ID-only, and a side is never compared with the other side.
-4. **Settled result**: [planned: SPEC-handoff-conflict-resolution] For a settled path the other side of the ID-only
+4. **Settled result**: For a settled path the other side of the ID-only
    side MUST win unchanged: its deletion, or its stage as committed; when both sides are ID-only the base side wins.
    Stale IDs in the result are left to `devkit rules fix`. The command MUST stage each settled path and MUST NOT
    commit, abort the merge or change a path Git did not leave unmerged.
-5. **Settlement report**: [planned: SPEC-handoff-conflict-resolution] The command MUST report each settled path with
+5. **Settlement report**: The command MUST report each settled path with
    the side kept and each unsettled path with its reason, exit `0` when no unmerged path remains and `1` when any
    remains, and MUST refuse with exit `2`, changing nothing, when no merge is in progress.
 
@@ -246,9 +249,11 @@ The `spec-next` skill's post-handoff check follows up the reported lines.
 The rewrite also covers a sibling draft that is in its own Planning on `plan-<other>`: its `depends_on` and ID
 references to the handed-off proposal are rewritten, because a skipped `depends_on` dangles once `dev-<slug>` lands
 and every later handoff that projects the graph refuses. WHEN the sibling's Planning merges into the base first and
-merging the base into `dev-<slug>` conflicts in a file under `docs/proposals/PROP-<other>/`, the Host SHOULD take the
-base version of that file and run `devkit rules fix` on it, which rewrites each citation `RULE-document-reference`
-reports as `PROP-<slug> was handed off` to `SPEC-<slug>` (`FB-handoff-rewrite-edits-sibling-draft`).
+merging the base into `dev-<slug>` conflicts on files the handoff rewrote, the Host runs
+`devkit spec proposal settle-conflicts` (rules 3-5, 4.10) and settles by hand only what it reports as unsettled; the
+recovery's `devkit rules fix` then rewrites each citation `RULE-document-reference` reports as
+`PROP-<slug> was handed off` to `SPEC-<slug>` (`FB-handoff-rewrite-edits-sibling-draft`,
+`FB-handoff-rewrite-conflicts-recur-in-milestone`).
 
 ### 4.4 Prune
 
@@ -283,6 +288,7 @@ Every command takes `-w/--workspace-root`, `--format text|json`, `-q`, `-v` and 
 ```bash
 uv run devkit spec proposal handoff fast-engine                      # status: accepted (plan-accept recorded)
 uv run devkit spec proposal prune [<slug>]                           # base checkout; finish's extension does it per slug
+uv run devkit spec proposal settle-conflicts                         # task worktree, base merge stopped on conflicts
 ```
 
 The composed `devkit spec proposal handoff <slug> --effort low|medium|high` is described in 4.9.
@@ -305,6 +311,9 @@ The composed `devkit spec proposal handoff <slug> --effort low|medium|high` is d
 [NEXT_CMD: uv run devkit workflow next --unit specs/2026-10/20261013-fast-engine]
 [PRUNED: docs/proposals/PROP-fast-engine]
 [OK: nothing to prune]
+[SETTLED: docs/proposals/PROP-other/proposal.md kept=base result=deleted]
+[UNSETTLED: docs/capabilities/core/CAP-X-y.md reason=content]
+[CONFLICTS: settled=1 unsettled=1]
 ```
 
 - `handoff`: `[HANDOFF: ...]` (`workflow=-`: unbound; `dev_effort=<effort>` when the proposal declared `dev_effort`), `[TARGET_DOCS: ...]` and `[MATERIALS: ...]` when the bundle had
@@ -323,18 +332,25 @@ The composed `devkit spec proposal handoff <slug> --effort low|medium|high` is d
   (`path`, `line`, `kind`, `from`, `to`), `unresolved` (`path`, `line`, `kind`, `target`, `reason`), `next_command`,
   `notices`, `scope` (`record`, `token`, `namespace`, `shared_path`, or `null`).
 - `prune`: `[PRUNED: <dir>]` per directory removed, else `[OK: nothing to prune]`. JSON: `{"pruned": [...]}`.
+- `settle-conflicts`: one `[SETTLED: <path> kept=base|task result=content|deleted]` per settled path, then one
+  `[UNSETTLED: <path> reason=content|no-base|unreadable|conflict-type|not-markdown|outside-scan]` per path left
+  unmerged, each in path order, then `[CONFLICTS: settled=<n> unsettled=<n>]` and, when no unmerged path remains,
+  `[NEXT_CMD: uv run devkit rules fix]`. JSON: `{"settled": [{"path", "kept", "result"}], "unsettled": [{"path",
+  "reason"}], "next_command", "notices"}` (`next_command` `null` while paths remain).
 
 ### 4.7 Library
 
 ```python
 from devkit_spec.features.proposals import (
     PruneProposalsUseCase,
+    SettleConflictsUseCase,
     handoff_proposal,
 )
 
 result = handoff_proposal(root, "fast-engine")  # HandoffResult
 result.dir, result.workflow, result.dev_effort, result.decisions, result.rewritten, result.unresolved, result.notices
 PruneProposalsUseCase().execute(root, "fast-engine")  # list of removed dirs
+settled = SettleConflictsUseCase().execute(root)  # SettleResult: settled, unsettled, remaining, notices
 ```
 
 `carry_proposal_body` and `ensure_ac_ids` implement 4.2, `RelocationPlan`, `Rewritten` and `Unresolved` 4.3.
@@ -342,7 +358,8 @@ PruneProposalsUseCase().execute(root, "fast-engine")  # list of removed dirs
 ### 4.8 Codes
 
 `0` success; `1` a composed handoff that stopped after some effects; `2` refused or failed (nothing was handed
-off).
+off). `settle-conflicts` exits `1` when unmerged paths remain (a negative result, not a warning) and `2` when it
+refuses.
 Warnings exit `0` (`1` under `--strict`, which never turns a `2` into a `1`). Every command an advisory or
 `[NEXT_CMD: ...]` names is written as the agent runs it, `uv run devkit ...`.
 
@@ -368,6 +385,8 @@ Warnings exit `0` (`1` under `--strict`, which never turns a `2` into a `1`). Ev
 | `SPEC_PROPOSAL_LINK_UNRESOLVED` | `WARNING` | `ProposalLinkUnresolvedWarning` | Links or references into the proposal were left as they were; the `[UNRESOLVED_LINK]` lines list them. |
 | `SPEC_PROPOSAL_REFS_REWRITTEN` | `NOTICE` | `ProposalReferencesRewrittenNotice` | ID references now name the spec, the ADRs or the current ID of a stale reference (4.3); reread each `[REWRITTEN ... kind=id]` sentence. |
 | `SPEC_PROPOSAL_UNBOUND` | `NOTICE` | `ProposalUnboundNotice` | `handoff`: `task_kind` is `feature` (or absent) and `sdd-spec-feature` is not available, `spec.md` is unbound. The `[FIX]` is `devkit workflow bind --unit <dir> --workflow <id>`. |
+| `SPEC_MERGE_NOT_IN_PROGRESS` | `ERROR` (`INPUT_ERROR`) | `MergeNotInProgressError` | `settle-conflicts`: no merge is in progress in the worktree (`MERGE_HEAD` absent); nothing changed (exit `2`). |
+| `SPEC_CONFLICTS_REMAIN` | `NOTICE` | `ConflictsRemainNotice` | `settle-conflicts`: unmerged paths remain, listed by `[UNSETTLED]`; `[ACTION]` resolves and stages them by hand, then runs `devkit rules fix` (exit `1`). |
 | `DOCS_CONFIG_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.base.errors.DocsConfigError` | `[tool.docs]` is malformed and the namespace registry must be read: a proposal's `namespace` other than `global` at handoff, or a handoff in a linked worktree (`CAP-DOCS-namespaces`). |
 
 ### 4.9 Composed handoff
@@ -411,3 +430,27 @@ decision and reads no policy itself.
 This command does not dispatch a worker, create a pull request or authorize final Development integration. A
 partial result requires Git/worktree inspection; after an already-landed operation, recovery runs only a guarded
 remaining cleanup. `ADR-delivery-approval-and-lifecycle-authority` defines Host authorization and recovery boundaries.
+
+### 4.10 Settling ID-only conflicts
+
+`devkit spec proposal settle-conflicts` takes no slug and runs in the task worktree while a merge of the base into it
+is stopped. The task side is `HEAD` (stage 2), the base side `MERGE_HEAD` (stage 3). It reads every path `git ls-files
+-u` reports and classifies it in this order:
+
+| Reason | Path left unmerged when |
+| --- | --- |
+| `not-markdown` | It does not end in `.md`. |
+| `outside-scan` | It is outside the 4.3 scan set (not under `docs/` or `specs/`, under a directory starting with `.`, or in a bundle whose `spec.md` is `status: completed` in either committed tree, its `feedback/` aside), or a stage is not a regular file. |
+| `no-base` | It has no merge-base stage (add/add). |
+| `conflict-type` | Neither side has a stage, stage 1 is not a merge base's blob at the path (a rename, or a criss-cross virtual base), or a side's stage is not its commit's blob at the path. |
+| `unreadable` | No side is ID-only and a stage is not UTF-8 or its frontmatter does not parse. |
+| `content` | No side is ID-only. |
+
+The declared `SPEC-` IDs of rule 3 are the frontmatter `id`s of `specs/<YYYY-MM>/<dir>/spec.md` in the committed trees
+of `HEAD` and `MERGE_HEAD`. A side whose file mode differs from the merge base's is not ID-only. A kept side's stage is
+checked out from its commit (index and working tree) and a kept deletion is staged with `git rm`, both with literal
+pathspecs; the merge, `HEAD` and every other path stay as they were. The library is `SettleConflictsUseCase`
+(`devkit_spec.features.proposals`); the classifier is `devkit_spec.features.proposals.services.conflicts`. Tests:
+`packages/devkit-spec/tests/unit/features/proposals/test_conflict_classifier.py` and
+`packages/devkit-spec/tests/integration/features/proposals/test_settle_conflicts.py`
+(`SPEC-handoff-conflict-resolution`).

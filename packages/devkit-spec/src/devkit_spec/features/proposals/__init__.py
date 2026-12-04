@@ -4,7 +4,8 @@
 has it), ``CreateProposalDecisionUseCase`` (``usecases.scaffold``) a preliminary decision inside it, ``AcceptProposalUseCase`` records the user's acceptance (also a
 direct acceptance of an eligible draft), and ``handoff_proposal`` turns an approved proposal into
 ``specs/<YYYY-MM>/<YYYYMMDD>-<slug>/``, promoting PADRs to ADRs, moving materials and rewriting what pointed into
-the proposal. ``create_spec`` creates a spec bundle without a proposal. Contracts: ``CAP-DLV-proposal-planning`` and ``CAP-DLV-spec-bundles`` (``docs/capabilities/delivery/``).
+the proposal. ``SettleConflictsUseCase`` settles the base-merge conflicts that only handoff ID rewrites caused
+(``CAP-DLV-proposal-handoff``). ``create_spec`` creates a spec bundle without a proposal. Contracts: ``CAP-DLV-proposal-planning`` and ``CAP-DLV-spec-bundles`` (``docs/capabilities/delivery/``).
 """
 
 from devkit_docs.base.layout import EFFORTS
@@ -13,6 +14,7 @@ from devkit_spec.base.axes import PROPOSAL_WORKFLOW, TASK_KINDS
 from devkit_spec.features.proposals.services.body import carry_proposal_body, ensure_ac_ids
 from devkit_spec.features.proposals.services.rewrite import Rewritten, Unresolved
 from devkit_spec.features.proposals.usecases.accept import AcceptProposalUseCase
+from devkit_spec.features.proposals.usecases.conflicts import SettleConflictsUseCase
 from devkit_spec.features.proposals.usecases.handoff import (
     TASK_KIND,
     CarriedGate,
@@ -50,6 +52,7 @@ __all__ = [
     "HandoffResult",
     "PruneProposalsUseCase",
     "Rewritten",
+    "SettleConflictsUseCase",
     "SupersessionPointer",
     "Unresolved",
     "carry_proposal_body",

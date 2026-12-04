@@ -1258,7 +1258,7 @@
     },
     ".agents/skills/spec-integrate/references/recovery.md": {
       "mode": 420,
-      "sha256": "8d905a86a0930acd063a7c43eda75e2a48b01928c881c6d2dbef70455558b9bc"
+      "sha256": "8382b77d1daf97e04ea25da1fe90a370abe4fc375506a6438ea6b11e5c921a1c"
     },
     ".agents/skills/spec-next/SKILL.md": {
       "mode": 420,
@@ -1270,7 +1270,7 @@
     },
     ".agents/skills/spec-next/references/post-handoff.md": {
       "mode": 420,
-      "sha256": "d0d851ea8f796e7424a1684b3601839b254c07366ed6740fab82c29377e68698"
+      "sha256": "eeea404e3b60e5aad60f059521286855f7c516f9bcc3a36b0540319b7d9b769b"
     },
     ".agents/skills/spec-next/references/workflow-signals.md": {
       "mode": 420,
@@ -1594,7 +1594,7 @@
     },
     ".claude/skills/spec-integrate/references/recovery.md": {
       "mode": 420,
-      "sha256": "8d905a86a0930acd063a7c43eda75e2a48b01928c881c6d2dbef70455558b9bc"
+      "sha256": "8382b77d1daf97e04ea25da1fe90a370abe4fc375506a6438ea6b11e5c921a1c"
     },
     ".claude/skills/spec-next/SKILL.md": {
       "mode": 420,
@@ -1606,7 +1606,7 @@
     },
     ".claude/skills/spec-next/references/post-handoff.md": {
       "mode": 420,
-      "sha256": "d0d851ea8f796e7424a1684b3601839b254c07366ed6740fab82c29377e68698"
+      "sha256": "eeea404e3b60e5aad60f059521286855f7c516f9bcc3a36b0540319b7d9b769b"
     },
     ".claude/skills/spec-next/references/workflow-signals.md": {
       "mode": 420,
@@ -2446,7 +2446,7 @@
     },
     ".devkit/managed/spec/skills/spec-integrate/references/recovery.md": {
       "mode": 420,
-      "sha256": "8d905a86a0930acd063a7c43eda75e2a48b01928c881c6d2dbef70455558b9bc"
+      "sha256": "8382b77d1daf97e04ea25da1fe90a370abe4fc375506a6438ea6b11e5c921a1c"
     },
     ".devkit/managed/spec/skills/spec-next/SKILL.md": {
       "mode": 420,
@@ -2458,7 +2458,7 @@
     },
     ".devkit/managed/spec/skills/spec-next/references/post-handoff.md": {
       "mode": 420,
-      "sha256": "d0d851ea8f796e7424a1684b3601839b254c07366ed6740fab82c29377e68698"
+      "sha256": "eeea404e3b60e5aad60f059521286855f7c516f9bcc3a36b0540319b7d9b769b"
     },
     ".devkit/managed/spec/skills/spec-next/references/workflow-signals.md": {
       "mode": 420,
