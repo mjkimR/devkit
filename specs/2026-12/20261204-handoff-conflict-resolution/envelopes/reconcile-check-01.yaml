@@ -1,0 +1,16 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-04T03:07:20.921049Z'
+status: completed
+summary: 'Self-verification at medium (first reconcile-reviewer call skipped): the only affected contract is CAP-DLV-proposal-handoff, compared section by section with the blueprint and the diff (rules 3-5 delivered, 4.3, 4.5-4.8, 4.10, entrypoints); the change stays in devkit-spec and the delivery capability area, so nothing is cross-component; unaffected documents carry bounded reasons in reconcile.md'
+findings: []
+assumptions:
+- 'medium skip conditions: every affected contract identified (CAP-DLV-proposal-handoff), agreement shown in reconcile.md, one package and one capability area, nothing open to interpretation'
+checks:
+  rules: PASS devkit rules check --ci --base 3eb34b346
+  evidence: PASS devkit docs evidence CAP-DLV-proposal-handoff --uncovered lists only verification-boundary, untouched
+diff_scope:
+  base: 3eb34b3464441ec06dd862883b327a3efb4767bb
+  head: 6d8fbe13c12d79e9a6c410aa5fb88029530938cf

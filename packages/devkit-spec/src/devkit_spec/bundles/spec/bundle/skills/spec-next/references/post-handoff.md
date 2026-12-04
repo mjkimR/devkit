@@ -19,6 +19,7 @@ including those outside the new spec and promoted ADRs. Commit link fixes on `de
 The handoff also rewrites a sibling draft's `depends_on` and ID references to the handed-off proposal, even when the
 sibling is in its own Planning: a skipped `depends_on` would dangle once `dev-<slug>` lands. When the sibling's
 Planning merges into the base first, merging the base into `dev-<slug>` conflicts in
-`docs/proposals/PROP-<other>/`. Take the base version of each conflicting file
-(`git checkout --theirs -- <path>` while merging the base), run `devkit rules fix <path>`, which rewrites each
-citation the reference rule reports as `PROP-<slug> was handed off` to `SPEC-<slug>`, and commit the merge.
+`docs/proposals/PROP-<other>/`. Settle those conflicts with the base-merge recovery of the `spec-integrate` skill
+(`references/recovery.md`): `devkit spec proposal settle-conflicts` keeps the other side of each ID-only rewrite, and
+`devkit rules fix` then rewrites each citation the reference rule reports as `PROP-<slug> was handed off` to
+`SPEC-<slug>`.
