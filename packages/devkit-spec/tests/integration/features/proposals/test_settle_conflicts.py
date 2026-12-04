@@ -101,6 +101,9 @@ def _run(root: Path, *args: str):
     return CliRunner().invoke(cli, ["spec", "proposal", "settle-conflicts", "-w", str(root), *args])
 
 
+@pytest.mark.contract("CAP-DLV-proposal-handoff#id-only-conflicts")
+@pytest.mark.contract("CAP-DLV-proposal-handoff#settled-result")
+@pytest.mark.contract("CAP-DLV-proposal-handoff#settlement-report")
 def test_modify_delete_yields_to_the_deletion_both_ways(merge: Merge) -> None:
     # The task handed off PROP-a (deleted it, rewrote PROP-b's citation); the base handed off PROP-b likewise.
     root = merge(
@@ -133,6 +136,8 @@ def test_modify_delete_yields_to_the_deletion_both_ways(merge: Merge) -> None:
     assert git(root, "rev-parse", "-q", "--verify", "MERGE_HEAD")
 
 
+@pytest.mark.contract("CAP-DLV-proposal-handoff#id-only-conflicts")
+@pytest.mark.contract("CAP-DLV-proposal-handoff#settled-result")
 def test_an_id_rewrite_yields_to_a_real_edit_either_way(merge: Merge) -> None:
     d = "docs/proposals/PROP-d/proposal.md"
     ancestor = {C: proposal("c", "PROP-a"), d: proposal("d", "PROP-b")}
@@ -160,6 +165,7 @@ def test_an_id_rewrite_yields_to_a_real_edit_either_way(merge: Merge) -> None:
     assert "then ships" in (root / C).read_text() and "the parser" in (root / d).read_text()
 
 
+@pytest.mark.contract("CAP-DLV-proposal-handoff#settled-result")
 def test_crossing_rewrites_on_an_adr_line_keep_the_base_side(merge: Merge) -> None:
     adr = "docs/decisions/2026-12/20261203-evidence.md"
     text = "---\nid: ADR-evidence\ntitle: Evidence\nstatus: accepted\n---\n\n# [ADR-evidence] Evidence\n\nSee `PROP-a` and `PROP-b`.\n"
@@ -174,6 +180,8 @@ def test_crossing_rewrites_on_an_adr_line_keep_the_base_side(merge: Merge) -> No
     assert "`PROP-a` and `SPEC-b`" in (root / adr).read_text()
 
 
+@pytest.mark.contract("CAP-DLV-proposal-handoff#id-only-conflicts")
+@pytest.mark.contract("CAP-DLV-proposal-handoff#settlement-report")
 def test_other_conflicts_stay_unmerged_with_their_reason(merge: Merge) -> None:
     cap = "docs/capabilities/x/CAP-X-x.md"
     padr = "docs/proposals/PROP-p/proposal.md"
@@ -252,6 +260,7 @@ def test_other_conflicts_stay_unmerged_with_their_reason(merge: Merge) -> None:
     assert remaining == "\n".join(line for line in stages.splitlines() if feedback not in line)
 
 
+@pytest.mark.contract("CAP-DLV-proposal-handoff#settlement-report")
 def test_json_output(merge: Merge) -> None:
     cap = "docs/capabilities/x/CAP-X-x.md"
     adr = "docs/decisions/2026-12/20261203-e.md"
@@ -284,6 +293,7 @@ def test_a_rename_is_left_as_a_conflict_type(merge: Merge) -> None:
     assert settled.remaining
 
 
+@pytest.mark.contract("CAP-DLV-proposal-handoff#settlement-report")
 def test_refuses_outside_a_merge(tmp_path: Path) -> None:
     git(tmp_path, "init", "-q", "-b", "main")
     git(tmp_path, "config", "user.email", "test@example.invalid")
