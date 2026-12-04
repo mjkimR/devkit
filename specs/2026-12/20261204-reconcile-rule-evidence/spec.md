@@ -7,147 +7,124 @@ created: 2026-12-04
 depends_on:
   - SPEC-planned-rule-markers
 decomposed_from: PROP-capability-contract-status
-related_capabilities: []
+related_capabilities:
+  - CAP-DLV-delivery-workflows
+  - CAP-DLV-drift-reconciliation
+  - CAP-DOCS-contract-evidence
 related_usecases: []
 workflow: sdd-spec-feature
 ---
-<!-- devkit:skeleton -->
 
 # [SPEC-reconcile-rule-evidence] Item-level reconcile check for planned-to-implemented rules
 
 ## 1. Problem Statement & Motivation
 
-Handed off from proposal PROP-reconcile-rule-evidence on 2026-12-04.
+Handed off from proposal PROP-reconcile-rule-evidence on 2026-12-04, decomposed from the draft
+~~PROP-capability-contract-status~~ into `MS-capability-contract-status`.
 
-### 1. Background & Hypothesis
+Reconcile checks Living Spec changes as prose rewrites with diff evidence. Since `SPEC-planned-rule-markers`,
+accepted direction is written in capability bodies as rules marked `[planned: <ID>]`, and `spec-sync` removes the
+marker of each rule the work delivers. Nothing then shows that the delivered rule's behavior has a test: a rule can
+lose its marker without evidence, and its computed status silently becomes `unverified`.
 
-This proposal is decomposed from the draft ~~PROP-capability-contract-status~~ (size XL, last present at 18da2c8dd). That draft found that
-capability documents must describe current behavior only (`living-spec-writing`; spec constitution §2 calls `docs/`
-"the Living Spec: the current capabilities"), so accepted direction lives in separate prose such as a proposal's or
-spec's `target-docs.md`. An agent reading a capability cannot see what is accepted but not yet built, and links between
-a rule, its decisions, its code and its verifying tests are loose and document-level. The Living Spec then held 59 CAP
-documents (about 14k lines) with 654 bold-named numbered rules, only 33 of which cite their enforcing check.
+The evidence already exists on the base: `devkit docs evidence <capability ID>... --uncovered`
+(`CAP-DOCS-contract-evidence`) lists, from one pytest collection and without reading results, the rules with no
+counted `contract` marker test. This spec makes reconcile, its independent reviewer and the manual drift review use
+it rule by rule. Rule status stays computed (`implemented` with a collected `contract` test, `unverified` without,
+`planned` with the marker); test results are never fetched or stored, because the base is trusted green through the
+CI and integration gates.
 
-Reconcile checks Living Spec changes as prose rewrites with diff evidence. Once planned direction is written in CAP
-bodies, a rule can lose its planned marker without any evidence that the behavior exists.
+Premises checked against the base `82e5d88a4`: the `spec-sync` "Planned rules" sub-bullet, the `--uncovered`
+option, the codes `EVIDENCE_PLUGIN_DISABLED`, `EVIDENCE_COLLECTION_UNAVAILABLE` and `EVIDENCE_COLLECTION_FAILED`,
+and `CAP-DLV-delivery-workflows` rule 15 all exist as the proposal assumed.
 
-Hypothesis (inherited): when each capability rule has a stable ID, evidence tests point at that ID, status is computed
-from those tests and from a visible in-text marker, and accepted direction is written in place with that marker,
-agents read one contract for both current behavior and the direction to stay compatible with, and evidence gaps become
-measurable instead of anecdotal.
+### Planning decisions (user, carried)
+
+- **Placement**: the check is a step of the reconcile procedure (`spec-sync`) the implementer runs at every effort,
+  mirrored as a `reconcile-reviewer` finding; `RULE-reconcile-contract` is unchanged, since a rule would run a pytest
+  collection inside the commit gate and need a new `devkit_spec` to `devkit_docs.features.evidence` feature edge.
+- **Reuse**: delivered rules are the ones `spec-sync` already lists with `devkit docs refs SPEC-<slug> --direction in`
+  and whose marker it removes; their evidence comes from the landed `devkit docs evidence ... --uncovered`.
+- **Severity**: a delivered rule with no collected `contract` test and no stated reason is a `P2` `reconcile-check`
+  finding, waivable with a reason through the existing review loop. A rule may stay untested when `reconcile.md`
+  says why; its computed status is then `unverified`, which stays visible.
+- **Unavailable collection**: on any of the three collection codes the check is skipped and named in the
+  `reconcile-check` summary; it never blocks reconcile.
+
+### Exact texts
+
+1. `spec-sync` step 1, nested under the "Planned rules" sub-bullet: "Run `devkit docs evidence <capability ID>...
+   --uncovered` over the capabilities holding a delivered rule. If it lists a delivered rule, add a `contract` marker
+   test naming that rule, or state in the `reconcile.md` body why the rule has none. If the command reports
+   `EVIDENCE_PLUGIN_DISABLED`, `EVIDENCE_COLLECTION_UNAVAILABLE` or `EVIDENCE_COLLECTION_FAILED`, name the skipped
+   check in the `reconcile-check` summary."
+2. `reconcile-reviewer` Procedure step 2, a list item after the reimplementability items: "P2: a rule whose
+   `[planned: <ID>]` marker the diff removes that `devkit docs evidence <capability ID>... --uncovered` lists and
+   whose missing test the `reconcile.md` body does not explain. If the command reports `EVIDENCE_PLUGIN_DISABLED`,
+   `EVIDENCE_COLLECTION_UNAVAILABLE` or `EVIDENCE_COLLECTION_FAILED`, name the skipped check in `summary` instead."
+3. `drift-reconciliation` playbook §2, after the first paragraph: "In a devkit-spec repository, review each selected
+   capability rule by rule and cite each mismatch by its rule ID: `devkit docs evidence <capability ID>...` lists
+   each rule's collected `contract` tests. Read a rule marked `[planned: <ID>]` as accepted direction, not drift.
+   Record a rule with no collected test as a coverage gap, not a mismatch."
 
 ## 2. User Stories
 
-- **US-1**: As a developer/agent, I want to implement Item-level reconcile check for planned-to-implemented rules so that system capabilities are extended.
+- **US-1**: As an implementing agent, I want reconcile to tell me when a rule I deliver has no collected `contract`
+  test, so that I add the test or state why the rule has none.
+- **US-2**: As a `reconcile-reviewer`, I want a defined finding for a delivered rule without evidence, so that the
+  gap is reported at a known severity instead of passing unnoticed.
+- **US-3**: As a developer running drift reconciliation, I want to review capabilities rule by rule with their
+  collected tests, so that planned direction is not reported as drift and untested rules show as coverage gaps.
 
 ## 3. Non-Goals
 
-1. **Scope Excluded**: <what this change will not do>
+1. **Scope Excluded**: a change to `RULE-reconcile-contract`, any source in `devkit-spec` or `devkit-docs`, a new
+   code, notice or blocking check, or a new feature edge in `.devkit/architecture.toml`.
+2. **Scope Excluded**: hand-maintained status documents or fields, and stored status reports, test results or
+   per-rule verification SHAs.
+3. **Scope Excluded**: running tests or reading test results during reconcile; checks of planned rules whose work
+   has not started; usecase-derived status display in the viewer.
 
 ## 4. Acceptance Criteria & Behavioral Contracts
 
-### [AC-01] <scenario>
-- **Given** <precondition>
-- **When** <action>
-- **Then** <expected result>
+### [AC-01] spec-sync runs the item-level evidence check on delivered rules
 
-## 5. Carried Proposal Notes
+- **Given** the `spec` bundle's `spec-sync` skill source
+- **When** a reader opens step 1's "Planned rules" sub-bullet
+- **Then** it holds one nested item whose text is exact text 1, apart from line wrapping
 
-Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+### [AC-02] reconcile-reviewer reports an unexplained delivered rule without evidence as P2
 
-### 2. Technical Spike Questions
+- **Given** the `reconcile-reviewer` role source
+- **When** a reader opens Procedure step 2
+- **Then** the item after the reimplementability items is exact text 2, apart from line wrapping
 
-- None inherited: the decided direction settles the check. Planning settled its placement in the reconcile procedure
-  and the `reconcile-reviewer` instructions rather than in `RULE-reconcile-contract` (Planning decisions below).
+### [AC-03] drift reconciliation reviews rule by rule
 
-### 3. Proposed Design & Impact
+- **Given** the `maintenance` bundle's `drift-reconciliation` playbook
+- **When** a reader opens §2 "Collect evidence"
+- **Then** the paragraph right after the first is exact text 3, apart from line wrapping
 
-Decided direction inherited from the parent (user), numbered as in the parent:
+### [AC-04] The Living Spec states the delivered contract
 
-9. Reconcile keeps its prose rewrite and diff evidence and adds an item-level check: a rule moving from planned to
-   implemented has evidence.
-3. Rule status is computed, never hand-written: `implemented` when the rule has at least one existing, collected
-   `contract` marker test; `unverified` when no such test exists; `planned` when the in-text planned marker is
-   present. Only `partial` (for example a platform-limited rule) gets a short explicit marker. Test results are never
-   fetched or stored: the base branch is trusted green through the CI and integration gates (user amendment).
+- **Given** the change's Living Spec reflection
+- **When** `CAP-DLV-delivery-workflows` rule 15 and `CAP-DLV-drift-reconciliation` section 3 rules 2 and 3 are read
+- **Then** rule 15 names the implementer's `spec-sync` check, the reviewer's `P2` finding and its skip on the three
+  collection codes, and rules 2 and 3 state the per-rule review, planned rules as direction and an untested rule as a
+  coverage gap
+- **And** `uv run devkit rules check --ci --base 82e5d88a4` exits `0`
 
-Scope:
+### [AC-05] The changed assets stay clean and synced
 
-- Keep the prose rewrite and diff evidence.
-- A rule moving from planned to implemented must have at least one collected `contract` marker test at the task
-  branch HEAD; no test results are read.
-- Update the `reconcile-reviewer` instructions.
-- Add the item-level view to the `drift-reconciliation` playbook.
+- **Given** the three changed bundle assets
+- **When** `uv run devkit rules check --phase hygiene` and `uv run devkit sync --check` run
+- **Then** hygiene reports no `RULE-agent-asset-wording` warning for them, the added bundle text cites no repository
+  document ID other than placeholders, `sync --check` exits `0` and `git diff --check` reports nothing
 
-Sequencing: Depends on `SPEC-planned-rule-markers`, which writes the planned marker and the `spec-sync` step that
-removes it on delivery; this proposal extends that step. `PROP-rule-status-lookup` is not a prerequisite (Planning
-decisions below).
+## 5. Assumptions
 
-Non-Goals:
-
-- Hand-maintained status documents or status fields.
-- Storing generated status reports, test results or per-rule verification SHAs.
-- Blocking checks for planned rules without work.
-- Usecase-derived status display in the viewer (deferred by the user; a later proposal may add it).
-- Running or reading test results during reconcile.
-
-Transition cost is not a constraint (user).
-
-#### Planning decisions
-
-- **Placement**: the item-level check is a step of the reconcile procedure (`spec-sync`) that the implementer runs
-  at every effort, mirrored as a `reconcile-reviewer` finding; it is not added to `RULE-reconcile-contract`. A rule
-  would run a pytest collection inside the commit gate, read capability files at the snapshot base to find removed
-  markers, and need a new `devkit_spec.features.governance` -> `devkit_docs.features.evidence` edge, for a check the
-  user wants light and trust-based; the procedure reaches the same rules through the existing commands.
-- **Reuse**: delivered rules are the ones `spec-sync` already lists with `devkit docs refs SPEC-<slug> --direction in`
-  and whose marker it removes (`SPEC-planned-rule-markers`, its marker parsing); their evidence comes from the landed
-  `devkit docs evidence <capability ID>... --uncovered` (`CAP-DOCS-contract-evidence` 3.3, one pytest collection, no
-  results read). Nothing is parsed or collected a second time.
-- **Severity**: a delivered rule with no collected `contract` test and no stated reason is a `P2` `reconcile-check`
-  finding, waivable with a reason through the existing review loop; no new code, notice or blocking check. A rule
-  may stay without a test when `reconcile.md` says why (for example agent guidance text no test can observe); its
-  computed status is then `unverified`, which stays visible.
-- **Unavailable collection**: when `devkit docs evidence` reports `EVIDENCE_PLUGIN_DISABLED`,
-  `EVIDENCE_COLLECTION_UNAVAILABLE` or `EVIDENCE_COLLECTION_FAILED`, the check is skipped and named in the
-  `reconcile-check` summary; it never blocks reconcile.
-- **Import edges**: none. No source in `devkit-spec` or `devkit-docs` changes, and `.devkit/architecture.toml` is
-  unchanged.
-- **Dependencies**: `PROP-rule-status-lookup` is dropped from `depends_on`: once a delivered rule's marker is removed,
-  its computed status is exactly whether `devkit docs evidence` lists a counted test, so the check needs nothing the
-  status lookup adds. Either order of integration works.
-- **Exact text** (bundle text cites no repository document IDs):
-  1. `spec-sync` `SKILL.md` step 1, the "Planned rules" sub-bullet `SPEC-planned-rule-markers` adds, a nested item:
-     "Run `devkit docs evidence <capability ID>... --uncovered` over the capabilities holding a delivered rule. If it
-     lists a delivered rule, add a `contract` marker test naming that rule, or state in the `reconcile.md` body why
-     the rule has none. If the command reports `EVIDENCE_PLUGIN_DISABLED`, `EVIDENCE_COLLECTION_UNAVAILABLE` or
-     `EVIDENCE_COLLECTION_FAILED`, name the skipped check in the `reconcile-check` summary."
-  2. `reconcile-reviewer.md` Procedure step 2, a list item after the reimplementability items: "P2: a rule whose
-     `[planned: <ID>]` marker the diff removes that `devkit docs evidence <capability ID>... --uncovered` lists and
-     whose missing test the `reconcile.md` body does not explain. If the command reports `EVIDENCE_PLUGIN_DISABLED`,
-     `EVIDENCE_COLLECTION_UNAVAILABLE` or `EVIDENCE_COLLECTION_FAILED`, name the skipped check in `summary`
-     instead."
-  3. `drift-reconciliation` playbook §2, after the first paragraph: "In a devkit-spec repository, review each
-     selected capability rule by rule and cite each mismatch by its rule ID: `devkit docs evidence <capability
-     ID>...` lists each rule's collected `contract` tests. Read a rule marked `[planned: <ID>]` as accepted
-     direction, not drift. Record a rule with no collected test as a coverage gap, not a mismatch."
-  4. Living Spec, written by Development's `spec-sync`: `CAP-DLV-delivery-workflows` rule 15 adds the P2 finding to
-     the `reconcile-reviewer` list; `CAP-DLV-drift-reconciliation` §3 rules 2 and 3 add the per-rule review, planned
-     rules as direction and an untested rule as a coverage gap. Design, domain and operations: unaffected, since no
-     persisted format, domain term or operational route changes.
-- **Size**: `S` holds: text in three bundle files and two capability documents, no code. `dev_effort` stays `low`.
-  Verification: `uv run devkit rules check --phase hygiene` on the three assets reports no
-  `RULE-agent-asset-wording` warning, the bundle ID scan of `agent-asset-writing` reports only placeholders, and
-  `git diff --check` passes.
-
-### 4. Lifecycle & Retirement Criteria
-
-- Decomposed from ~~PROP-capability-contract-status~~ into `MS-capability-contract-status`; the parent draft is deleted in
-  the decomposition commit.
-- On acceptance: `devkit spec proposal accept reconcile-rule-evidence --by user` (after Planning, or `--direct` for an eligible draft)
-  and handoff with `devkit spec proposal handoff reconcile-rule-evidence`; decisions become ADRs at handoff.
-- On rejection: no worker runs and status: rejected is never written on the base. One base commit deletes this
-  proposal and keeps what is still useful (the rejection ADR when the rejection is lasting, research, open feedback,
-  the prerequisite disposition), with the user's decision and reason as a decision sentence in its message (no quote);
-  then devkit worktree finish plan-reconcile-rule-evidence --discard deletes the Planning branch unmerged.
-
+1. The exact texts are applied verbatim; only Markdown line wrapping follows the surrounding file.
+2. `UC-reconcile-living-spec-drift` is unaffected: its steps 3 and 3a already require evidence per finding and
+   coverage gaps with reasons; reading rule by rule refines `CAP-DLV-drift-reconciliation` only.
+3. No guidance test is added: Planning's verification for this text-only change is hygiene, the ID scan and
+   `git diff --check`, and the AC texts are checked by exact search.
