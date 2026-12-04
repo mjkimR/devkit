@@ -22,6 +22,10 @@ targets:
     resolution: modified
   - file: docs/usecases/governance/UC-keep-the-living-spec-consistent.md
     resolution: modified
+  - file: docs/usecases/delivery/UC-plan-and-hand-off-a-proposal.md
+    resolution: modified
+  - file: docs/architecture/ARCH-04-1-ecosystem-boundaries.md
+    resolution: modified
 formal_docs:
   design: "none: DESIGN-proposal-handoff copies target-docs.md and rewrites body references through the existing ID rewrite, which now sees marker references with no change of its own; no other DESIGN describes rule parsing, worker inspection scope or hygiene extensions"
   domain: "none: no DOMAIN document defines capability rules, markers or rule hygiene; the delivery and distribution domain documents are unaffected"
@@ -59,6 +63,14 @@ are `ADR-rule-markers` and `ADR-planned-direction-placement`.
   spec-pointer sentence as the blueprint says, `CAP-DIST-in-repo-bundles` deletes §7 Open Items.
 - `UC-keep-the-living-spec-consistent`: the goal's closing clause now names accepted direction marked on rules (the
   blueprint calls it the postcondition; the sentence sits in the goal). No step changes.
+- `UC-plan-and-hand-off-a-proposal`: step 3 names the planned rules Planning writes and lists in `targets`
+  (rule 17); extension 2d restores those capability files before the decomposition return (rule 13). The blueprint
+  said no other use case changes; reconcile-check-01 found this one restates both rules.
+- `ARCH-04-1-ecosystem-boundaries`: the Planning Worker row allows its proposal's planned rules in the `targets`
+  capability documents and restricts writes outside them, as `CAP-DLV-delivery-roles` states.
+- `CAP-GOV-spec-rules` names `spec-rejected-proposals` as the extension holding the milestone checks, now that
+  devkit-spec registers two; `CAP-HARN-agent-guidance` routing rows add the planned-rule trigger of
+  `living-spec-writing` and `capability-writing`.
 - Guidance (bundle sources, not Living Spec targets): blueprint §5 items 1-13 are applied in the docs and spec
   bundles; `devkit sync` updated `.devkit/installation.json`.
 

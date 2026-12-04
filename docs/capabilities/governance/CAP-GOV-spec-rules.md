@@ -548,7 +548,7 @@ both packages' `bundles/<owner>/bundle/rules/`.
 
 ### Milestone hygiene advisories
 
-The existing spec hygiene extension also checks repository milestone membership on the base. It reads direct proposal anchors only; rejected proposals are excluded and SPEC milestone metadata is ignored. It never claims to inspect unmerged branches.
+The `spec-rejected-proposals` hygiene extension also checks repository milestone membership on the base. It reads direct proposal anchors only; rejected proposals are excluded and SPEC milestone metadata is ignored. It never claims to inspect unmerged branches.
 
 | Code | Level | Condition and resolution |
 | --- | --- | --- |

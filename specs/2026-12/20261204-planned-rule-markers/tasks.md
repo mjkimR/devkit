@@ -35,6 +35,6 @@ plan: PLAN-planned-rule-markers
   - _Requirements: AC-08_
   - **Verification**: `uv run devkit sync --check`
 - [x] **Task 3.2**: Capability and use case changes of blueprint §1 and §2
-  - **_Boundary**: `docs/capabilities/`, `docs/usecases/governance/UC-keep-the-living-spec-consistent.md`
+  - **_Boundary**: `docs/capabilities/`, `docs/usecases/governance/UC-keep-the-living-spec-consistent.md`, `docs/architecture/ARCH-04-1-ecosystem-boundaries.md` (scope extension: restates the planning-worker write scope of CAP-DLV-delivery-roles that this change widens), `docs/usecases/delivery/UC-plan-and-hand-off-a-proposal.md` (scope extension: restates CAP-DLV-proposal-planning rules 13 and 17 that this change adds to Planning)
   - _Requirements: AC-09_
   - **Verification**: `uv run devkit rules check --ci --base 6147e6683`
