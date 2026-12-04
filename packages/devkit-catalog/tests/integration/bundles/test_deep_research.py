@@ -72,7 +72,13 @@ def test_requires_explicit_selection_and_deploys_exactly_its_preset(tmp_path: Pa
 
 
 @pytest.mark.contract("CAP-DLV-idea-discovery#explicit-entry")
-@pytest.mark.parametrize("entry", ["deep-research", "discovery"])
+@pytest.mark.parametrize(
+    "entry",
+    [
+        pytest.param("deep-research", marks=pytest.mark.contract("CAP-DLV-deep-research#explicit-invocation")),
+        "discovery",
+    ],
+)
 def test_entry_projects_explicit_invocation_for_each_host(tmp_path: Path, entry: str) -> None:  # AC-02
     update_config(tmp_path, agents=HOSTS, presets={"deep-research": ["core"]})
     sync_project(tmp_path, _installed())
