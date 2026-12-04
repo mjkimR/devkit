@@ -33,7 +33,10 @@ uv run devkit docs list feedback --status open --all-namespaces -n 0
 - Classify the observation against the current contract: defect, normal behavior, improvement or already addressed;
   evidence of an event alone does not establish a defect.
 - Treat normal, obsolete or already addressed items and items without observed Evidence as dismissal candidates. If
-  evidence is insufficient to recommend a destination, keep the item open and name the missing fact.
+  a fact you can check in this session decides the destination, keep the item open and name the missing fact.
+- If an item's next step waits only on a count or time trigger ("after five specs", "if it happens again"), or its
+  cause could not be reproduced, recommend dismissal instead of keeping it open; nothing rechecks such a trigger, and
+  a new occurrence is recorded as a new item. Name in its reason the fresh evidence that would warrant that new item.
 - Group items by `target`; a group shares one decision.
 - Order by `critical`, then `recurring: true`, then `blocked`, `workaround`, `noise`.
 

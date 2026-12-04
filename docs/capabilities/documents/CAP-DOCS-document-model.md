@@ -141,6 +141,10 @@ Resolution closes an observation directly fixed and verified without promotion, 
 are terminal: completing promoted work does not convert its source to resolved. Dismissal records a reason and
 forwarding requires an actual authorized submission.
 
+An item whose next step waits only on a count or time trigger, or whose cause could not be reproduced, MUST be
+dismissed rather than kept open; its reason names the fresh evidence that would warrant a new item, and a new
+occurrence with that evidence opens a new item citing the dismissed ID (`ADR-dismiss-untriggered-feedback`).
+
 Capture writes open observations and never changes status. Completion resolves only explicitly linked open
 sources directly addressed and verified, with outcome and evidence in their Disposition. Partial or unverified
 direct fixes stay open. Terminal references require no completion update. Generic list/status filters discover
