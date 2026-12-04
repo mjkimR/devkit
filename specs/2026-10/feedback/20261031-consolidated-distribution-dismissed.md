@@ -1,12 +1,13 @@
 ---
 id: FB-consolidated-distribution-dismissed
 title: Distribution feedback, dismissed
-summary: Bundle asset synchronization, presets, and package distribution.
+summary: Bundle asset synchronization, presets, package distribution, and the command form of bundle prose.
 target: docs/capabilities/distribution/
 status: dismissed
 created_at: 2026-10-31
 aliases:
   - FB-compacted-distribution-dismissed
+  - FB-bundle-text-bare-devkit-commands
   - FB-common-exclusion-policy-helper
   - FB-maintenance-companion-playbooks
   - FB-parallel-pruning-cuts-both-owners
@@ -14,6 +15,12 @@ aliases:
 ---
 
 # [FB-consolidated-distribution-dismissed] Distribution feedback, dismissed
+
+## FB-bundle-text-bare-devkit-commands
+
+- **Symptom**: Bundle bodies name bare devkit commands while the documented agent form is uv run devkit
+- **Response**: Dismissed by user decision in `SPEC-retire-stale-integration-clauses`
+- **Reason**: `CAP-DIST-context-and-playbooks` scopes the `uv run devkit` rule to output-suggested invocations, and the spec bundle's constitution runs bare commands from bundle prose in the documented form, so rewriting bundle prose adds text without changing behavior.
 
 ## FB-common-exclusion-policy-helper
 

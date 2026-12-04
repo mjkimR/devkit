@@ -1,7 +1,7 @@
 ---
 id: FB-consolidated-other-promoted
 title: Other feedback, promoted
-summary: General operational feedback and development ergonomics.
+summary: General operational feedback, development ergonomics, and shared helpers missing from devkit-core.
 target: other
 status: promoted
 created_at: 2026-10-31
@@ -13,6 +13,7 @@ aliases:
   - FB-entrypoints-apply-duplicate-key
   - FB-example-ids-in-acceptance-criteria
   - FB-just-test-package-relative-path
+  - FB-no-public-git-observation-helpers
   - FB-smoke-response-style-instruction-path
   - FB-spec-status-stays-planned-during-build
   - FB-spec-summary-missing-from-new-guides
@@ -55,6 +56,12 @@ aliases:
 - **Symptom**: just test refuses a package-relative test file path
 - **Response**: scripts/module.sh
 - **Reason**: a selector is also resolved from the module directory, and the unknown-area error says where paths are taken from
+
+## FB-no-public-git-observation-helpers
+
+- **Symptom**: No public helper lists worktrees or parses git status, so each package writes its own
+- **Response**: Queued as a draft proposal, since handed off as `SPEC-core-git-observation-helpers`
+- **Reason**: Adds the public Git observation helpers to devkit-core and moves the existing parsers to them.
 
 ## FB-smoke-response-style-instruction-path
 

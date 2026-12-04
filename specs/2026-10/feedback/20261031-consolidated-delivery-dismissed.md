@@ -1,14 +1,17 @@
 ---
 id: FB-consolidated-delivery-dismissed
 title: Delivery feedback, dismissed
-summary: Delivery workflow stages, envelopes, and proposal handoff.
+summary: Delivery workflow stages, envelopes, proposal handoff records, worker write boundaries, and proposal scaffolding.
 target: docs/capabilities/delivery/
 status: dismissed
 created_at: 2026-10-31
 aliases:
   - FB-compacted-delivery-dismissed
+  - FB-attention-base-check-differs-from-verify
   - FB-automatic-review-managed-sync
+  - FB-cross-package-bundle-fixture-needs-host-round-trip
   - FB-handbook-journey-misses-handoff-commit
+  - FB-handoff-carries-proposal-stage-decision
   - FB-handoff-premise-drift-unreported
   - FB-intent-stage-lists-a-proposal-artifact
   - FB-nested-project-paths-in-integration-and-worker
@@ -20,9 +23,16 @@ aliases:
   - FB-specify-boundary-commit-refused-by-task-coverage
   - FB-spike-complete-without-evidence
   - FB-split-feedback-disposition-outside-scope
+  - FB-target-docs-not-scaffoldable-after-new
 ---
 
 # [FB-consolidated-delivery-dismissed] Delivery feedback, dismissed
+
+## FB-attention-base-check-differs-from-verify
+
+- **Symptom**: Adaptive assignments capability does not say list base-not-ancestor uses HEAD while verify base uses the return's final commit
+- **Response**: Already covered by `CAP-DLV-adaptive-assignments` §4; no contract edit needed
+- **Reason**: §4 states that `list` base-not-ancestor compares HEAD with the base, that the `verify` `base` check compares the return's final commit, that closed assignments render observed fields as `-` (`"observed": null` in JSON), that each list line carries its own `status`, and that `head-moved` signals HEAD moving past the return.
 
 ## FB-automatic-review-managed-sync
 
@@ -30,11 +40,23 @@ aliases:
 - **Response**: Dismissed outcome
 - **Reason**: dismissed. The observation concerns host-level automatic permission review prompt/policy in OpenAI Codex, which mistakenly interpreted the direct-edit prohibition as forbidding the sanctioned recovery generator (`devkit sync`). devkit repository code does not own or configure the host's automatic review model behavior.
 
+## FB-cross-package-bundle-fixture-needs-host-round-trip
+
+- **Symptom**: A test in another package that copies a changed bundle manifest forces a Host round trip
+- **Response**: Normal behavior: development-worker Tier B stops before a non-adjacent write by design, and the brittle fixture is already hardened (harness test_bundle regex with a count)
+- **Reason**: Name foreseeable cross-package fixture tests in the initial scope instead; widening Tier B would need a proposal.
+
 ## FB-handbook-journey-misses-handoff-commit
 
 - **Symptom**: Handbook proposal journey misses the composed handoff commit
 - **Response**: Dismissed by the user
 - **Reason**: the release handbook is refreshed only when a release requests it, and that refresh finds stale pages itself (`just handbook status`, `HANDBOOK_STALE`). Development does not track handbook drift.
+
+## FB-handoff-carries-proposal-stage-decision
+
+- **Symptom**: Spec handoff carries a plan-accept decision record whose stage is not in the spec workflow
+- **Response**: Intended behavior, already documented in `CAP-DLV-proposal-planning` rule 12
+- **Reason**: The carried record retains the proposal stage under the spec's workflow binding, satisfies no spec stage and serves only the acceptance audit trail; `handoff.py` `_record_gates` and `test_proposal_handoff_records.py` pin this shape.
 
 ## FB-handoff-premise-drift-unreported
 
@@ -101,3 +123,9 @@ aliases:
 - **Symptom**: A Planning split leaves promoted source feedback pointing at the narrowed proposal
 - **Response**: Dismissed under `ADR-feedback-lifecycle-ledger`
 - **Reason**: promotion closes the originating feedback. Subsequent splitting or completion is tracked in the receiving work, without reopening the source or requiring a new source disposition. No additional Planning-worker permission to maintain terminal feedback is needed. The original observation is retained as history.
+
+## FB-target-docs-not-scaffoldable-after-new
+
+- **Symptom**: No command adds target-docs.md to a proposal bundle created without it
+- **Response**: Dismissed: no additional CLI or asset is planned
+- **Reason**: Adding a scaffold command or template for an existing proposal is not required by the current contract; manual authoring using the blueprint structure in `CAP-DLV-proposal-planning` section 4.4 is sufficient.

@@ -1,7 +1,7 @@
 ---
 id: FB-consolidated-delivery-promoted
 title: Delivery feedback, promoted
-summary: Delivery workflow stages, envelopes, and proposal handoff.
+summary: Delivery workflow stages, envelopes, proposal scaffolding, and proposal handoff with its partial-supersession pointers.
 target: docs/capabilities/delivery/
 status: promoted
 created_at: 2026-10-31
@@ -12,8 +12,12 @@ aliases:
   - FB-envelope-head-accepts-unknown-commit
   - FB-handoff-carried-padr-path
   - FB-handoff-moves-gate-decisions-to-materials
+  - FB-handoff-pointer-owner-docstring-mismatch
+  - FB-handoff-writes-no-partial-supersession-pointer
   - FB-lint-clean-detail-lists-every-violation
+  - FB-partial-supersession-pointer-still-summary
   - FB-proposal-new-target-area-placeholder
+  - FB-proposal-scaffold-dirs-vanish-in-worktree
   - FB-return-keeps-later-disk-stages-done
   - FB-review-head-before-any-commit
   - FB-worker-manual-check-writes-outside-worktree
@@ -55,17 +59,41 @@ aliases:
 - **Response**: `SPEC-handoff-unit-records`
 - **Reason**: the handoff drops the proposal unit's gate records and envelopes, and records the spec's gates from the user's direction answer. The two records this observation left under `docs/materials/` were removed there.
 
+## FB-handoff-pointer-owner-docstring-mismatch
+
+- **Symptom**: Handoff docstrings say Development rewrites the partial-supersession pointer while post-handoff guidance gives it to the Host
+- **Response**: `SPEC-partial-adr-supersession-statements` (Q6)
+- **Reason**: Q6 settles whether a post-handoff pointer clarification remains once handoff derives the pointer, and what the handoff docstrings and post-handoff reference then say.
+
+## FB-handoff-writes-no-partial-supersession-pointer
+
+- **Symptom**: Handoff promotes a partially superseding PADR without writing the pointer its commit gate requires
+- **Response**: `SPEC-proposal-scaffold-and-handoff-pointers`
+- **Reason**: The handoff writes the partial-supersession pointer for each target ADR that stays accepted.
+
 ## FB-lint-clean-detail-lists-every-violation
 
 - **Symptom**: The lint-clean check detail lists every violation on one line
 - **Response**: devkit packages/devkit/src/devkit/workflow/evaluation/evaluate.py
 - **Reason**: the `lint-clean` detail quotes the first three violations and counts the rest, naming `devkit rules check <unit>`
 
+## FB-partial-supersession-pointer-still-summary
+
+- **Symptom**: The partial-supersession pointer reached Development still repeating the new ADR's summary
+- **Response**: `SPEC-partial-adr-supersession-statements`
+- **Reason**: The replaced scope becomes a structured statement in the superseding ADR that handoff copies into the pointer and a rule checks, replacing the guidance-only clarification step.
+
 ## FB-proposal-new-target-area-placeholder
 
 - **Symptom**: devkit spec proposal new leaves target_area and boundaries as placeholders
 - **Response**: PROP-envelope-record-gaps
 - **Reason**: a rule for the literal target_area placeholder (Q3); proposal new already takes --target-area for both fields
+
+## FB-proposal-scaffold-dirs-vanish-in-worktree
+
+- **Symptom**: Proposal scaffold's empty decisions and materials directories do not exist in the Planning worktree
+- **Response**: `SPEC-proposal-scaffold-and-handoff-pointers`
+- **Reason**: The scaffold creates no empty directories; the planning reference names on-demand creation.
 
 ## FB-return-keeps-later-disk-stages-done
 
