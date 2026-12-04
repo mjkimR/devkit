@@ -18,7 +18,7 @@ boundaries:
     - packages/devkit-spec/tests/
     - docs/capabilities/documents/CAP-DOCS-document-model.md
     - docs/capabilities/harness/CAP-HARN-agent-guidance.md
-    - docs/proposals/README.md
+    - docs/proposals/
   excludes:
     - docs/decisions/
     - docs/materials/
@@ -83,6 +83,7 @@ Direction only; Planning settles the mechanics.
   `CAP-DLV-delivery-workflows` (`collect-feedback` paragraph, `plan-accept` request line);
   `UC-plan-and-hand-off-a-proposal` (extension 5a, feedback line, Scenario 9); `UC-resolve-stale-activity-branches`
   Scenario 10 as the nearest existing shape.
+- Open proposals (`docs/proposals/`): the scaffolded "On rejection" line of each `proposal.md` open on the base.
 - Code (`packages/devkit-spec/src/devkit_spec/`), message text and tests only (Planning decisions, Q2):
   `features/governance/usecases/hygiene.py`, `base/errors.py`, `features/proposals/usecases/accept.py`,
   `features/delivery/usecases/attach.py`, `features/proposals/usecases/backlog.py`,
@@ -140,8 +141,12 @@ The decision is `PADR-discard-rejected-planning`; the exact changes per document
 - **Boundaries outside delivery**: `CAP-DOCS-document-model` (feedback of a rejected proposal awaiting cleanup) and
   `CAP-HARN-agent-guidance` (rejected feedback stays until deletion) change and join `owns`; `CAP-DOCS-document-lookup`,
   `CAP-GOV-spec-rules`, `ARCH-04-1-ecosystem-boundaries` and `DOMAIN-feedback-lifecycle` stay valid as written.
-  `CAP-DLV-workflow-envelopes` (a rejection closes questions) changes too (challenger round 1). The scaffolded
-  "On rejection" line of seven open proposals on the base is open for the user (q1 of this run).
+  `CAP-DLV-workflow-envelopes` (a rejection closes questions) changes too (challenger round 1).
+- **Stale "On rejection" lines** (user, q1 of Planning turn 1): Development rewrites the scaffolded "On rejection"
+  line to the new procedure in every proposal open on the base at Development time (eight at the Planning head,
+  `PROP-planned-rule-markers` included), the same wording the template and `scaffold.py` then emit. No merge-time guard
+  in devkit-agt. `owns` takes `docs/proposals/` for those `proposal.md` files (and the README); a proposal whose
+  Planning branch is open may need a trivial merge of that line.
 - **Other ends without delivery** (PADR 7): decomposition return, supersede and abandon are unchanged.
 - **Design, domain and operations**: unaffected. No `DESIGN-`, `DOMAIN-` or `OPS-` document describes the rejection
   procedure (`DOMAIN-feedback-lifecycle` names "rejected" only as a generic destination state).
