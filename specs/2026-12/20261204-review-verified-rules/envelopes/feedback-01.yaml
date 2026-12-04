@@ -1,0 +1,10 @@
+kind: feedback
+stage: collect-feedback
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-04T05:54:18.595083Z'
+status: completed
+summary: 'Swept this session and the diff: recorded FB-delivery-evidence-skip-codes-miss-source-failure; the architecture layer refusal of a CLI import of the status values was the rule working as intended and is not recorded'
+findings: []
+checks:
+  swept: PASS recorded=1 duplicates=0
