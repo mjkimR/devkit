@@ -1,0 +1,26 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-04T00:12:32.476651Z'
+status: completed
+summary: 'Development turn 1 at medium, specify through final-change-report: status service and status in devkit docs evidence, devkit docs show (degraded lookup RULE_EVIDENCE_UNCOLLECTED, rule Entrypoints: with RULE_ENTRYPOINT_INVALID), edge evidence->governance, Living Spec and docs bundle guidance; review-01 P3 and reconcile-check-01 P2/P3 fixed; one Tier B extension (CAP-HARN-command-mount catalog row); ARCH-05-1 CLI list drift filed as FB-docs-cli-list-in-containers-view-drift (protected tree); sync output .devkit/installation.json; outcome: Planning baseline 9.3 s per evidence collection, head devkit docs show of two rules 9.6 s wall and devkit docs evidence CAP-DOCS-contract-evidence 3.1 s wall, both one collection'
+findings: []
+assumptions:
+- the 6 e2e failures are the known tomlkit _insert_after issue in devkit-dist config_template.py
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected --base 96da3f0d8 mode=full 7284 passed 4 skipped; e2e tier 430 passed 6 failed (pre-existing tomlkit _insert_after)
+  build: PASS pyright devkit-docs 0 errors; devkit sync --check exit 0
+  lint: PASS ruff check/format; devkit rules check --ci --base 96da3f0d8 errors=0; git diff --check clean
+  envelopes: PASS devkit workflow envelope check
+diff_scope:
+  base: 96da3f0d836f9111bcb7c0ba19a65de6eb661fb5
+  head: 3597d143d434a15d43f54ef1d73288f25be28964
+scope_extensions:
+- path: docs/capabilities/harness/CAP-HARN-command-mount.md
+  task: 5
+  reason: the subcommand catalog restates the owner CAP-DOCS-contract-evidence of devkit docs evidence and show
+  requirements:
+  - AC-09
+activity_effort: medium
