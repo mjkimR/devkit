@@ -2,7 +2,7 @@
 id: SPEC-docs-list-area-notice
 title: Notice when devkit docs list --area matches no area
 summary: 'devkit docs list --area returns an empty result silently when its text matches no document area; add a notice naming the existing area values, as devkit docs evidence does (Source feedback: FB-docs-list-area-no-match-silent).'
-status: in-progress
+status: completed
 created: 2026-12-04
 related_capabilities: [CAP-DOCS-document-lookup]
 related_usecases: []
