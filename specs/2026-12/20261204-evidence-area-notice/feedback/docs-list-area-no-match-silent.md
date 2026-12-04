@@ -8,7 +8,7 @@ target: devkit docs list
 origin: agent
 severity: noise
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-04
 ---
 
@@ -43,3 +43,7 @@ created_at: 2026-12-04
 ```text
 uv run devkit docs list --area WT -> [PAGE: total=0 offset=0 limit=20 count=0 next=- hidden=0], no stderr notice
 ```
+
+## Resolution
+
+- **Disposition**: SPEC-docs-list-area-notice: `devkit docs list --area` with no match among the documents the other filters select emits notice DOCS_LIST_AREA_NO_MATCH naming their areas, exit unchanged; five contract tests verify it. The notice is judged against the other filters' selection, so an empty combination of other filters lists no areas.
