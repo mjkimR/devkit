@@ -14,7 +14,7 @@ targets:
 
 This is the future contract for `PROP-frontend-contract-evidence`. The planned rules are written:
 `CAP-DOCS-contract-evidence` 3.3 rule 8, 3.5 rule 9 and section 3.7 rules 1-6, and `CAP-VIEW-repository-viewer`
-section 6.1 rules 1-3. The rest below is the non-rule change Development makes.
+section 6.1 rules 1-4. The rest below is the non-rule change Development makes.
 
 ## Before and after
 
@@ -29,7 +29,9 @@ section 6.1 rules 1-3. The rest below is the non-rule change Development makes.
 
 - Frontmatter `summary`, section 1 and section 2 In-Scope: add evidence sources (declared commands writing the
   index format, validated and merged). Out-of-Scope: a source's writer, owned by the project
-  (`CAP-VIEW-repository-viewer` section 6.1 for the viewer).
+  (`CAP-VIEW-repository-viewer` section 6.1 for the viewer). Replace the Out-of-Scope sentence "the index exists only
+  as the file one collection run writes" with: the indexes exist only as the files one collection writes (the
+  plugin's and each source's).
 - When the planned rules land: delete **Evidence report** and **Lookup without collection**, rename the replacements
   to those names (rule IDs `evidence-report` and `lookup-without-collection` stay), and move them to their original
   positions.
@@ -39,17 +41,20 @@ section 6.1 rules 1-3. The rest below is the non-rule change Development makes.
   repository.
 - Section 4.7: add `EVIDENCE_SOURCE_FAILED` (`ERROR`, `INPUT_ERROR`,
   `devkit_docs.features.evidence.models.errors.EvidenceSourceFailedError`): a source could not start, exited other
-  than `0` or wrote no valid index; message names the source and carries the bounded output; `[FIX]` is the
-  source's `setup` when declared. Extend the `CONTRACT_MARKER_INVALID`, `DOCS_*` and `DOCS_CONFIG_INVALID` rows with
-  the source cases; `RULE_EVIDENCE_UNCOLLECTED` names `EVIDENCE_SOURCE_FAILED` as a possible cause.
+  than `0`, wrote no valid index, or wrote rule IDs that are invalid or unresolved (each key listed with its
+  `CONTRACT_MARKER_INVALID` or `DOCS_*` code in the message); message names the source and carries the bounded output;
+  `[FIX]` is the source's `setup` when declared. Extend the `DOCS_CONFIG_INVALID` row with a malformed source entry;
+  `RULE_EVIDENCE_UNCOLLECTED` names `EVIDENCE_SOURCE_FAILED` as a possible cause. Section 4.6: `show` keeps exit `0`
+  when degraded by it.
 - Section 5: add one source test to the example.
 
 ## `CAP-DOCS-namespaces`
 
 - Section 3.1 items 1 and 7 (unnamed items, no rule IDs): `[tool.docs]` keys become `namespaces` and `evidence`;
-  `evidence` is a table whose only key is `sources`, an array of tables owned by `CAP-DOCS-contract-evidence`
-  section 3.7 rule 1; a malformed `evidence` value fails with `DOCS_CONFIG_INVALID` like any malformed
-  `[tool.docs]`. Section 2 In-Scope keeps only the registry; the `devkit config template` table for `docs` gains a
+  `evidence` is a table whose only key is `sources`, an array of tables. Every `[tool.docs]` reader (rules runs
+  included) checks only that shape and fails with `DOCS_CONFIG_INVALID` when it is broken; the content of each
+  entry is checked only by `devkit docs evidence` and `devkit docs show` (`CAP-DOCS-contract-evidence` section 3.7
+  rule 1), so a source typo never fails a rules run or the commit gate. Section 2 In-Scope keeps only the registry; the `devkit config template` table for `docs` gains a
   commented `[[tool.docs.evidence.sources]]` example.
 
 ## `CAP-VIEW-repository-viewer`
@@ -70,12 +75,15 @@ section 6.1 rules 1-3. The rest below is the non-rule change Development makes.
   `CAP-VIEW-repository-viewer#bytes-and-formats`.
 - `packages/devkit-docs/README.md`, `guides/INSTALL_GUIDE.md` (consumers: evidence sources are optional) and the
   `devkit_docs.features.evidence` row of the feature table in `ARCH-05-2-components`: name evidence sources.
-- `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/reconcile-reviewer.md`: add
-  `EVIDENCE_SOURCE_FAILED` to the collection codes that make the reviewer name the skipped check (run
-  `uv run devkit get-context authoring` first). The `spec-sync` skill and the drift-reconciliation playbook list no
-  codes and stay unchanged.
+- `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/reconcile-reviewer.md` and
+  `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-sync/SKILL.md`: add `EVIDENCE_SOURCE_FAILED`
+  to the collection codes that make the agent name the skipped check, and phrase the coverage fix of `spec-sync`
+  runner-neutrally (a test naming the rule in its suite's form: a `contract` marker or a declared source's form).
+  Run `uv run devkit get-context authoring` first. The drift-reconciliation playbook lists no codes and stays
+  unchanged.
 
 ## Unchanged
 
 - The `devkit-contract` pytest plugin, the `contract` marker, the counting rules of 3.2 and the status rules of 3.4.
-- `ADR-collected-rule-evidence` decisions other than decision 3; handoff writes its "Superseded in part by" line.
+- `ADR-collected-rule-evidence` decisions 2, 5 and 6; handoff writes its "Superseded in part by" line for decisions
+  1, 3 and 4.

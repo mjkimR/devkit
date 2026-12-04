@@ -16,6 +16,7 @@ boundaries:
     - packages/devkit-docs/README.md
     - packages/devkit-viewer/frontend/
     - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/reconcile-reviewer.md
+    - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-sync/SKILL.md
     - scripts/viewer.sh
     - .devkit/config.toml
     - docs/capabilities/documents/
@@ -78,13 +79,16 @@ strict literal tags), recorded in `decisions/` and written as planned rules in `
    declaration order with `DEVKIT_CONTRACT_INDEX` naming a temporary file outside the workspace
    (`#source-run`, `#evidence-from-every-source`); the first failure stops it.
 3. **Validation and merge**: each source's `rules` keys pass the marker validation and canonical resolution of the
-   plugin (`#source-validation`); counting fields are trusted as written (`#source-index`); every reported test
-   carries `source` and `collected` sums all sources (`#source-in-the-report`).
+   plugin, a failing key reported inside `EVIDENCE_SOURCE_FAILED` (`#source-validation`); counting fields are
+   trusted as written and count for status (`#source-index`); every reported test carries `source`, a source's tests
+   are sorted by node and `collected` sums all sources (`#source-in-the-report`). Each source gets a fresh index path,
+   `DEVKIT_WORKSPACE_ROOT` and captured output (`#source-run`).
 4. **Failure**: `EVIDENCE_SOURCE_FAILED` with the source's `setup` as `[FIX]` (`#source-failure`); `show` degrades
    to the lookup without statuses, as for the other collection failures (`#lookup-without-a-source`).
 5. **Viewer adoption**: `scripts/viewer.sh contract-index` runs the reporter; tests of the frontend-only
    `CAP-VIEW-repository-viewer` rules get rule-ID tags (`CAP-VIEW-repository-viewer#frontend-contract-tags`,
-   `#declared-contract-tags`, `#frontend-evidence-source`); `.devkit/config.toml` declares the source `viewer`.
+   `#declared-contract-tags`, `#frontend-evidence-source`, `#no-focused-tests-in-evidence`); `.devkit/config.toml`
+   declares the source `viewer`.
 
 Status semantics are unchanged: a rule is `implemented` when a counted test of any source names it.
 
@@ -96,6 +100,11 @@ Status semantics are unchanged: a rule is `implemented` when a counted test of a
   `skipIf`/`runIf` are evaluated by Vitest at collection and cannot be flagged `conditional`.
 - Node ID of a source test: chosen by the source; the viewer's is `<workspace-relative file>::<full test name>`.
 - No source timeout, matching the pytest collection.
+- Folded from `envelopes/challenger-01.yaml`: supersession of decisions 1, 3 and 4 of `ADR-collected-rule-evidence`;
+  source-validation failures inside `EVIDENCE_SOURCE_FAILED`, so `show` degrades as for a stale pytest marker;
+  `[tool.docs]` readers check only the `evidence` table shape; sorted source tests; fresh index path, workspace root
+  and captured output per source; `only` mode fails the viewer source; `spec-sync` joins the guidance edits.
+  Open for the user: whether worktree setup installs the viewer's `node_modules`.
 - `CAP-DOCS-namespaces` section 3.1 items 1 and 7 are unnamed items (no rule ID), so their change is a non-rule
   edit in `target-docs.md`.
 

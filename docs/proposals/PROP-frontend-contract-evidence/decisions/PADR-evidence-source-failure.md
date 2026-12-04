@@ -39,8 +39,8 @@ silent degradation.
 Chosen option: A, because only it keeps every reported status host-independent (determinism driver) and gives one
 code with a fix (agent driver).
 
-1. IF a source's command cannot start, exits other than `0`, or writes no readable index of the contract index
-   format, THEN `devkit docs evidence` fails with `EVIDENCE_SOURCE_FAILED` (exit `2`) naming the source, carrying
+1. IF a source's command cannot start, exits other than `0`, writes no readable index of the contract index
+   format, or writes a rule ID that is invalid or does not resolve (each key listed with its code), THEN `devkit docs evidence` fails with `EVIDENCE_SOURCE_FAILED` (exit `2`) naming the source, carrying
    the last 40 lines of its output, with the source's `setup` hint as `[FIX]` when declared.
    → CAP-DOCS-contract-evidence (planned) rule "Source failure" (MUST).
 2. The first failing step stops the collection: the pytest collection first, then sources in declaration order.
@@ -51,8 +51,10 @@ code with a fix (agent driver).
 ## 5. Consequences
 
 - Good: an `implemented` or `unverified` status is never an artifact of a missing toolchain.
-- Bad: in this repository every `devkit docs evidence` call needs `just viewer install` once per worktree; a host
-  without Node gets exit `2` with that fix.
+- Bad: in this repository every `devkit docs evidence` call needs the viewer's `node_modules`; a host without Node
+  gets exit `2` with the `just viewer install` fix, and `devkit docs show` degrades to the lookup without statuses.
+- Good: one code covers every source failure, so `spec-sync` and `reconcile-reviewer` name one more skipped-check
+  code, and `devkit docs show` degrades on a renamed rule's stale tag as it does on a stale pytest marker.
 - Bad: a slow or hanging source command delays every report; no timeout is added, as the pytest collection has none.
 - Follow-up: if a docs-only workflow needs evidence without Node, weigh a selection option that names the sources
   to run, with its own visible status meaning.

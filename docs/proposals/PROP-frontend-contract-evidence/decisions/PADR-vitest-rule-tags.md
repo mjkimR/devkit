@@ -46,8 +46,9 @@ reads the collected tree (no-source-text driver) without running bodies.
 2. The viewer's Vitest configuration declares every rule-ID tag in `test.tags` and keeps `strictTags` on.
    → CAP-VIEW-repository-viewer (planned) rule "Frontend contract tags" (MUST).
 3. The viewer's writer is a custom Vitest reporter run over a runtime collection that runs no test body; it writes
-   the contract index format with node `<workspace-relative file>::<full test name>`, `reason` `skip` for `skip` and
-   `todo`, `xfail` for `fails`, and `conditional` `false`. → CAP-VIEW-repository-viewer (planned) rule "Frontend
+   the contract index format with node `<file relative to DEVKIT_WORKSPACE_ROOT>::<full test name>`, `reason` `skip`
+   for `skip` and `todo`, `xfail` for `fails`, and `conditional` `false`; a collected test in `only` mode makes it
+   exit non-zero, because a focused test skips its siblings and `allowOnly` differs between local runs and CI. → CAP-VIEW-repository-viewer (planned) rule "Frontend
    evidence source" (MUST).
 4. The repository declares the viewer source in `[tool.docs.evidence]` with `scripts/viewer.sh` as its command and
    `just viewer install` as its `setup` hint.
@@ -62,7 +63,8 @@ reads the collected tree (no-source-text driver) without running bodies.
 - Bad: a declared tag that does not resolve (a renamed rule) passes `vitest run` and fails only `devkit docs
   evidence`, through the source validation.
 - Bad: `skipIf` and `runIf` are evaluated at collection into `skip`, so a tagged test using them is counted or
-  excluded by the host's condition; no viewer test uses them at the Planning head.
+  excluded by the host's condition, unlike a pytest `skipif` (`PADR-external-evidence-sources` supersedes that
+  counting clause for sources); no viewer test uses them at the Planning head.
 - Bad: the declared tag list repeats rule IDs that the tests also carry.
 
 ## 6. Confirmation
