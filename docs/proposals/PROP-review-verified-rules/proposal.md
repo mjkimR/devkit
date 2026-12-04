@@ -79,8 +79,11 @@ Evidence: `materials/backfill-inventory.md` (149 non-viewer `unverified` rules a
   outranks the marker: the order is `planned`, `partial`, `implemented`, `review`, `unverified`, and the notice
   `RULE_REVIEW_TESTED` (never changing the exit) asks to drop a stale marker. Counted tests include every evidence
   source `PROP-frontend-contract-evidence` plans.
-- **Q3** (prose instead of a marker): recommended that the backfill MAY turn an item into prose only when it states no
-  obligation and nothing names its rule ID; every other judgment rule is marked or left as a missing test.
+- **Q3** (prose instead of a marker): recommended (q3 option a) that this backfill converts no rule to prose: every rule
+  is marked `review` or left `test-missing`, and a rule that states no obligation is rewritten in a separate change.
+  Conversion deletes a rule ID, and `devkit docs refs` misses citations in bundle assets and source comments
+  (`CAP-DOCS-document-model` section 3.5 rule 7). Under option b, conversion needs no obligation, empty `refs` and an
+  `rg` sweep of the rule ID over the repository.
 - **Q4** (reporting): `marker=review` and `status=review` in `evidence` and `show`, `review=<n>` in the summary and
   `"review"` in the JSON `statuses`; a repeatable `--status STATUS` filter on `evidence`; without a collection a
   `review` rule shows no status. Hygiene adds `SPEC_REVIEW_MALFORMED`; reconcile keeps
