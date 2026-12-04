@@ -119,6 +119,7 @@ def test_list_hides_history_and_counts_tasks(docs: Path) -> None:
         (("--area", "ops"), ["UC-c"]),
     ],
 )
+@pytest.mark.contract("CAP-DOCS-document-lookup#kinds")
 def test_list_filters(docs: Path, args: tuple[str, ...], ids: list[str]) -> None:
     payload = json.loads(_docs("list", *args, "--format", "json", workspace=docs).stdout)
     assert [d["id"] for d in payload["documents"]] == ids
@@ -558,7 +559,7 @@ def test_supersession_both_directions_alias_and_json(workspace: Path, write: Wri
 @pytest.mark.parametrize(
     "document_id,code", [("CAP-CORE-a", "ARGUMENT_INVALID"), ("ADR-unknown", "DOCS_ID_UNRESOLVED")]
 )
-@pytest.mark.contract("CAP-DOCS-document-lookup#decision-identity")
+@pytest.mark.contract("CAP-DOCS-document-lookup#decision-identity", "CAP-HARN-command-mount#errors-are-advisories")
 def test_supersession_errors(docs: Path, document_id: str, code: str) -> None:
     result = _docs("supersession", document_id, workspace=docs)
     assert result.exit_code == 2 and code in result.stderr

@@ -177,7 +177,11 @@ CHANGES: dict[str, Callable[[Path], object]] = {
 
 
 @pytest.mark.parametrize("change", list(CHANGES))
-@pytest.mark.contract("CAP-DOCS-document-model#parse-memo")
+@pytest.mark.contract(
+    "CAP-DOCS-document-model#parse-memo",
+    "CAP-DOCS-document-model#built-per-load",
+    "CAP-DOCS-document-model#parse-reuse",
+)
 def test_loads_after_a_change_equal_a_fresh_build(transient: Path, write: Write, change: str) -> None:
     _base(write)
     _load(transient)
@@ -328,6 +332,7 @@ def _line_endings(root: Path) -> None:
 
 
 @pytest.mark.parametrize("walk_first", [True, False])
+@pytest.mark.contract("CAP-DOCS-document-model#parse-reuse")
 def test_readers_with_other_line_endings_never_share_an_entry(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, walk_first: bool
 ) -> None:

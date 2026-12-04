@@ -69,6 +69,7 @@ def test_brackets_and_handed_off_proposals_are_fixed(tmp_path: Path) -> None:
     assert "proposal: PROP-x" in (tmp_path / "specs/2026-10/20261001-x/spec.md").read_text()
 
 
+@pytest.mark.contract("CAP-DOCS-document-model#full-ids-only")
 def test_internal_path_links_must_be_ids(tmp_path: Path) -> None:
     files = {
         "docs/a/one.md": _doc(
@@ -282,7 +283,7 @@ def _aliased(document_id: str, aliases: str, body: str = "", header: str = "", s
     return _doc(document_id, body, f"aliases: [{aliases}]\n{header}", status)
 
 
-@pytest.mark.contract("CAP-DOCS-document-model#renaming")
+@pytest.mark.contract("CAP-DOCS-document-model#renaming", "CAP-DOCS-document-model#rewriting")
 def test_alias_references_are_fixed_in_current_documents(tmp_path: Path) -> None:
     files = {
         "docs/new.md": _aliased("UC-new", "UC-old", "Formerly `UC-old`.\n"),
@@ -838,7 +839,7 @@ def test_an_alias_rule_citation_in_a_quick_reference_keeps_its_fragment(tmp_path
     assert (tmp_path / "guides/a.md").read_text() == "`CAP-A-x#some-rule`\n"
 
 
-@pytest.mark.contract("CAP-DOCS-document-model#prose-references")
+@pytest.mark.contract("CAP-DOCS-document-model#prose-references", "CAP-DOCS-document-model#rewriting")
 def test_a_bracket_rule_citation_is_converted_whole(tmp_path: Path) -> None:
     files = _rule_files("[CAP-A-x#some-rule] and [CAP-A-old#other] stay `CAP-A-x#some-rule`.\n")
     violations = check(RULE, tmp_path, files)

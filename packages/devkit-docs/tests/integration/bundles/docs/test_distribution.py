@@ -9,6 +9,7 @@ import sys
 from importlib.metadata import entry_points
 from pathlib import Path
 
+import pytest
 from devkit_dist.features.distribution.services.bundles import load_bundle
 from distsupport.guidance import assert_rule
 
@@ -79,6 +80,7 @@ def test_inventory_and_guidance_have_independent_ownership() -> None:
     assert_rule(constitution, "`status: completed`", "in place as history", "new spec")
 
 
+@pytest.mark.contract("CAP-HARN-agent-guidance#templates-by-path")
 def test_selection_round_trip_and_project_owned_seed_bytes(tmp_path: Path) -> None:
     subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
     invoke(tmp_path, "sync")

@@ -126,7 +126,7 @@ def test_the_work_id_is_a_flagged_body_reference_covering_the_id_only() -> None:
     assert document.references[0].to_dict()["marker"] is None
 
 
-@pytest.mark.contract("CAP-DOCS-document-model#parse-memo")
+@pytest.mark.contract("CAP-DOCS-document-model#parse-memo", "CAP-DOCS-document-model#marker-record")
 def test_markers_round_trip_through_the_memo() -> None:
     text = _capability("1. **A**: [planned: PROP-x] text\n2. **B**: [partial: x] text\n3. **C**: [partial] y\n")
     document = parse_document("docs/capabilities/a/CAP-A-x.md", text)

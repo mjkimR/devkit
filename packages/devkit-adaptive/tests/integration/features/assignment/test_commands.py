@@ -50,6 +50,7 @@ def test_overlap_and_sequenced_exemption(repo, call):
     assigned(call, "--write", "src/a", "--depends-on", "a1")
 
 
+@pytest.mark.contract("CAP-DLV-adaptive-assignments#approach-independence")
 @pytest.mark.parametrize("commit", [False, True])
 def test_clean_return_and_checks(repo, call, commit):
     assigned(call, "--write", "src", "--check", "tests", *(["--commit"] if commit else []))

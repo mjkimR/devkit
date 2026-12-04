@@ -107,6 +107,7 @@ def test_installed_text_is_self_contained_and_links_only_conditional_references(
     "CAP-DLV-design-exploration#optional-support",
     "CAP-DLV-design-exploration#preserved-differences",
     "CAP-DLV-design-exploration#useful-distinction",
+    "CAP-DLV-design-exploration#preserved-goal",
 )
 def test_general_design_and_output_authority_contracts() -> None:  # AC-02, AC-04
     text = (SKILL / "SKILL.md").read_text()

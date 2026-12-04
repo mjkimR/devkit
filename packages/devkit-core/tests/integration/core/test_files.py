@@ -73,6 +73,7 @@ def test_atomic_write_replaces_a_symlink_instead_of_writing_through_it(tmp_path:
     assert not link.is_symlink() and link.read_bytes() == b"new" and target.read_bytes() == b"target"
 
 
+@pytest.mark.contract("CAP-DIST-sync-and-transactions#atomic-replacement")
 def test_a_failed_atomic_write_leaves_the_target_and_no_temporary(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

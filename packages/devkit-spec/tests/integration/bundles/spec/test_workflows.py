@@ -167,6 +167,7 @@ def test_only_the_three_named_gates_are_used_and_development_has_no_direction_ga
 
 
 @pytest.mark.parametrize("workflow", ["sdd-session-feature", "sdd-session-bugfix", "sdd-overall-refactor"])
+@pytest.mark.contract("CAP-DLV-delivery-workflows#a-session-has-no-unit-and-no-artifacts")
 def test_a_session_requires_no_unit_envelope_spec_or_reconcile_artifact(workflow: str) -> None:
     data = _definition(workflow)
     assert "layout" not in data

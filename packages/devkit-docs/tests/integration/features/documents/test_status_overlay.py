@@ -84,7 +84,10 @@ def test_an_overlay_replaces_the_shown_status_and_adds_fields(
     [
         lambda _root, _documents: (_ for _ in ()).throw(RuntimeError("overlay broke")),
         lambda _root, _documents: ["not", "a", "mapping"],
-        lambda _root, _documents: {"CAP-CORE-x": {"title": "taken"}},
+        pytest.param(
+            lambda _root, _documents: {"CAP-CORE-x": {"title": "taken"}},
+            marks=pytest.mark.contract("CAP-DOCS-document-lookup#reserved-fields"),
+        ),
         lambda _root, _documents: {"CAP-CORE-x": {"status": 3}},
         lambda _root, _documents: _Unreadable(),
         lambda _root, _documents: {"CAP-CORE-x": {"a b": "c"}},

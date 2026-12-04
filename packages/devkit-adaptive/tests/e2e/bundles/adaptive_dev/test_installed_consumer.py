@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[6]
 
 @pytest.mark.contract(
     "CAP-DLV-adaptive-assignments#independent-installation",
+    "CAP-DLV-adaptive-assignments#approach-independence",
     "CAP-DLV-adaptive-development#independent-installation",
     "CAP-DLV-adaptive-development#context-preservation",
 )

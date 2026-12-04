@@ -222,6 +222,7 @@ def test_resource_rule_tests_and_static_assets_are_not_product_modules(tmp_path:
     )
 
 
+@pytest.mark.contract("CAP-HARN-command-mount#public-surface-only")
 def test_cross_package_imports_keep_layers_and_public_api(tmp_path: Path) -> None:
     import sys
 

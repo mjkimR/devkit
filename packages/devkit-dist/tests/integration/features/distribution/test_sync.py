@@ -537,6 +537,7 @@ integration = "ask"
     assert receipt["selection"]["agents"] == ["codex"]
 
 
+@pytest.mark.contract("CAP-GATE-commit-gates#deployed-with-their-preset")
 def test_sync_deploys_gate_assets_and_ignores_gates_table(tmp_path: Path, bare: Path) -> None:
     root = tmp_path / "gate_source"
     (root / "gates/block").mkdir(parents=True)

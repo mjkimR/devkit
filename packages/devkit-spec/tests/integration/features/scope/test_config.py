@@ -22,7 +22,10 @@ def test_scope_table(workspace: Path, write: Write) -> None:
 @pytest.mark.parametrize(
     "table",
     [
-        'shared_path = "relative/dir"',
+        pytest.param(
+            'shared_path = "relative/dir"',
+            marks=pytest.mark.contract("CAP-COLL-work-scope-registry#absolute-shared-path"),
+        ),
         'shared_path = ""',
         "shared_path = 3",
         'namespace = ".hidden"',
