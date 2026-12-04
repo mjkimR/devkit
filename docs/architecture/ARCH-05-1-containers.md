@@ -118,7 +118,8 @@ their selected actual versions (`ADR-selective-package-versions`, `ARCH-07-deplo
 
 ### 2.4 `devkit-docs` (`packages/devkit-docs`)
 - **Distribution Wheel**: `devkit_docs-<version>-py3-none-any.whl`
-- **CLI**: `devkit docs` (`resolve`, `refs`, `list`, `search`), mounted through `devkit.commands`.
+- **CLI**: `devkit docs`, mounted through `devkit.commands`; its subcommands are cataloged in
+  `CAP-HARN-command-mount` §4.2.
 - **Contents**: The document system: the document model (kinds, IDs, frontmatter, references, aliases), the
   document index and its memo, namespaces (`[[tool.docs.namespaces]]`), browse and search
   (`devkit_docs.features.documents`); the implementations of the document rules and the entrypoint path

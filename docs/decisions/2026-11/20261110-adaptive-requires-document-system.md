@@ -19,7 +19,7 @@ orchestration reference assumes no harness.
 
 Adaptive development is being raised from a content bundle to a package with commands
 (`ADR-adaptive-assignment-commands`). An assignment names its governing documents by ID or path
-(`CAP-DLV-adaptive-development` rule 26). A command can check those names only when the document index is importable.
+(`CAP-DLV-adaptive-development` rule 30). A command can check those names only when the document index is importable.
 `devkit-docs` already requires `devkit-agt`, which requires `devkit-dist`, so the two-requirement installation
 already carries the harness; the guidance and several guides describe it as if it did not.
 
@@ -57,9 +57,9 @@ the consumer declares side by side. The independence from `devkit-spec` in the s
 - Recording an assignment validates its governing documents: an ID through the document index, a path by existence.
   → `CAP-DLV-adaptive-assignments` §3 (MUST).
 - The document system's kinds, destinations and checks are the default for adaptive documents. A project's own
-  document conventions stay in force where it has them. → `CAP-DLV-adaptive-development` rules 26 and 27.
+  document conventions stay in force where it has them. → `CAP-DLV-adaptive-development` rules 30 and 31.
 - A document is written only where its subject warrants one. No document tree is seeded for a project that has no
-  document, and document work adds no per-change record. → `CAP-DLV-adaptive-development` rule 27 (MUST).
+  document, and document work adds no per-change record. → `CAP-DLV-adaptive-development` rule 31 (MUST).
 - The requirement adds no SDD stage, gate, envelope or approach change. The approach check of the `/adaptive-dev`
   entry is unchanged.
 - `ADR-worktree-isolated-parallel-workers` stays in force unchanged. Its clause "Use the existing harness lifecycle

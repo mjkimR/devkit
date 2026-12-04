@@ -35,7 +35,10 @@ def test_documents_reference_uses_the_project_document_system_when_one_exists() 
     assert_rule(text, "no document yet", "current context", "seed no document tree", "first document")
 
 
-@pytest.mark.contract("CAP-DLV-adaptive-development#governing-documents")
+@pytest.mark.contract(
+    "CAP-DLV-adaptive-development#governing-documents",
+    "CAP-DLV-adaptive-development#interface-identity",
+)
 def test_documents_reference_binds_assignments_and_shared_interfaces_to_documents() -> None:
     text = DOCUMENTS.read_text()
     assert_rule(text, "before partitioning", "multi-writer", "govern the goal", "architecture", "decisions")
@@ -84,6 +87,7 @@ def test_delegation_orchestration_and_context_name_project_documents() -> None:
     assert_rule(template, "retained behavior, structure or choice", "document ID", "`undocumented`", "never copy")
 
 
+@pytest.mark.contract("CAP-DLV-adaptive-development#role-checks")
 def test_architect_and_builder_overlays_hold_to_governing_documents() -> None:
     architect = (SKILL / "roles/architect.md").read_text()
     assert_rule(architect, "governing documents", "report a partition that conflicts")
@@ -95,6 +99,7 @@ def test_architect_and_builder_overlays_hold_to_governing_documents() -> None:
     assert_rule(builder, "agreed interface and failure handling")
 
 
+@pytest.mark.contract("CAP-DLV-adaptive-development#assignment-handoff")
 def test_assignment_guidance_records_verifies_and_resumes_without_install_condition():
     delegation = (SKILL / "references/delegation.md").read_text()
     assert_rule(
