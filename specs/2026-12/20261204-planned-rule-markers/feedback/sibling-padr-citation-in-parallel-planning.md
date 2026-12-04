@@ -8,7 +8,7 @@ target: RULE-document-reference
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-03
 ---
 
@@ -27,3 +27,7 @@ created_at: 2026-12-03
 - **Suggestion**: State in the Planning reference how to cite a decision of a dependency proposal that is not on
   the base yet (cite the proposal ID plus a description), or let `RULE-document-reference` accept a PADR whose
   proposal is a listed `depends_on` with a `plan-<slug>` branch.
+
+## Resolution
+
+- **Disposition**: SPEC-planning-citation-guidance: a decision that exists only as a PADR of a depends_on proposal still in Planning is cited by its PROP ID plus a description until handoff (CAP-DLV-delivery-roles, planning.md); a bundle guidance test verifies it.

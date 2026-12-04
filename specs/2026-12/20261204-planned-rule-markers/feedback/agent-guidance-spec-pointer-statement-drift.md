@@ -8,7 +8,7 @@ target: CAP-HARN-agent-guidance
 origin: agent
 severity: noise
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-04
 ---
 
@@ -36,3 +36,7 @@ packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/guidance/spec-pointer.m
 docs/capabilities/harness/CAP-HARN-agent-guidance.md §4.3: "The spec-pointer line ... orient with /spec-next;
 docs/ is the Living Spec: ... and specs/ holds feature specs."
 ```
+
+## Resolution
+
+- **Disposition**: Session fix (7dcfd069e; CAP-HARN-agent-guidance §4.3): the paragraph states what the spec-pointer fragment projects; rules check passes.

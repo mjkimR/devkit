@@ -8,7 +8,7 @@ target: devkit workflow envelope answer
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-03
 ---
 
@@ -30,3 +30,7 @@ created_at: 2026-12-03
 - **Suggestion**: State in `planning.md` step 2 that a decision on a finding is recorded by the resolving `reverify`
   envelope's summary and the worker summary, or tell Planning to raise each `Decision needed:` finding as a worker
   question so the answer envelope can carry it.
+
+## Resolution
+
+- **Disposition**: SPEC-planning-citation-guidance: Planning step 2 records a Decision needed finding settled without a worker question in the reverify and worker summaries, with no answer envelope; a bundle guidance test verifies it.

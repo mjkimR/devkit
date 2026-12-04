@@ -8,7 +8,7 @@ target: packages/devkit-dist/src/devkit_dist/features/distribution/services/inst
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-03
 ---
 
@@ -44,3 +44,7 @@ created_at: 2026-12-03
 packages/devkit-dist/src/devkit_dist/features/distribution/services/installation/config_template.py:88:
     inner._insert_after(keys[-1], name, value)  # tomlkit has no public positional insert
 ```
+
+## Resolution
+
+- **Disposition**: Session fix (c26648b93; packages/devkit-dist/src/devkit_dist/features/distribution/services/installation/config_template.py, config.py): the positional insert rebuilds the container with public tomlkit calls only; the new unit test passes on tomlkit 0.13.0, 0.15.1 and 0.15.3, and the installed-consumer E2E `test_document_only_built_wheels` passes on a fresh resolve (0.15.3).

@@ -8,7 +8,7 @@ target: devkit docs evidence
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-03
 ---
 
@@ -44,3 +44,7 @@ created_at: 2026-12-03
 --area worktree -> rules=4 covered=0 uncovered=4
 --area CMP     -> rules=0 ...; --area compact -> rules=6 ...
 ```
+
+## Resolution
+
+- **Disposition**: SPEC-evidence-area-notice: `devkit docs evidence --area` with no match emits notice EVIDENCE_AREA_NO_MATCH naming the existing areas; four contract tests verify it.

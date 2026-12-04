@@ -8,7 +8,7 @@ target: CAP-DIST-in-repo-bundles
 origin: agent
 severity: noise
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-04
 ---
 
@@ -33,3 +33,7 @@ Nature: a cosmetic numbering gap kept to avoid breaking a section-number citatio
 docs/capabilities/distribution/CAP-DIST-in-repo-bundles.md: "## 6. Project-Specific Mechanisms" then "## 8. Bundle Source Snapshots"
 docs/decisions/2026-11/20261110-adaptive-dev-distribution.md:22 cites `CAP-DIST-in-repo-bundles` §8
 ```
+
+## Resolution
+
+- **Disposition**: Session fix (7dcfd069e): CAP-DIST-in-repo-bundles §8 is renumbered §7 together with the citing ADR-adaptive-dev-distribution; rules check passes.

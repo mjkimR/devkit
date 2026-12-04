@@ -8,7 +8,7 @@ target: CAP-DLV-test-management
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-03
 ---
 
@@ -34,3 +34,7 @@ docs/capabilities/delivery/CAP-DLV-test-management.md:71: 12a. **Worker ownershi
 devkit docs evidence -n 0 --format json: no rule id ending in #worker-ownership
 @pytest.mark.contract("CAP-DLV-test-management#worker-ownership") -> DOCS_RULE_UNRESOLVED at collection
 ```
+
+## Resolution
+
+- **Disposition**: Session fix (7dcfd069e; CAP-DLV-test-management, CAP-DLV-adaptive-development and the citing ADRs): the five lettered rules are renumbered and get rule IDs listed by `devkit docs evidence`; rules check passes.

@@ -8,7 +8,7 @@ target: packages/devkit/tests/integration/features/compact/test_cli.py
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-03
 ---
 
@@ -40,3 +40,7 @@ created_at: 2026-12-03
 [RUN: "<worktree>/.venv/bin/python -c 'print(...)' tests/test_000.py ... tests/test_003.py ... +96 args" outcome=passed ...]
 assert re.match(r'\[RUN: ".{1,200} \.\.\. \+\d+ args" outcome=passed ', line)  -> None
 ```
+
+## Resolution
+
+- **Disposition**: Session fix (4578975e3; packages/devkit/tests/integration/features/compact/test_cli.py): the cause was JSON escaping of shlex-added quotes, not path length; the test now checks the decoded command against the 200-character budget, verified for simulated interpreter path lengths 5-199.

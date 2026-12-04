@@ -8,7 +8,7 @@ target: ARCH-05-1-containers
 origin: agent
 severity: noise
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-04
 ---
 
@@ -34,3 +34,7 @@ created_at: 2026-12-04
 docs/architecture/ARCH-05-1-containers.md:121: **CLI**: `devkit docs` (`resolve`, `refs`, `list`, `search`)
 packages/devkit-docs/src/devkit_docs/cli.py: resolve, refs, list, search, evidence, show, supersession
 ```
+
+## Resolution
+
+- **Disposition**: Session fix (7dcfd069e; ARCH-05-1-containers §2.4): the subcommand list is replaced by a pointer to the CAP-HARN-command-mount catalog; rules check passes.

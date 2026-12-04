@@ -8,7 +8,7 @@ target: CAP-DOCS-contract-evidence
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-03
 ---
 
@@ -36,3 +36,7 @@ tools/devkit-dev/tests/integration/test_handbook_script.py: test_verification_re
 packages/devkit-dist/tests/integration/features/distribution: test_unsupported_provider_metadata_and_declarative_references; only the initializer case checks that provider code is not executed
 packages/devkit tests: read-only command parametrize mixes mount and non-mount commands
 ```
+
+## Resolution
+
+- **Disposition**: Session fix (4578975e3): the single verifying case of each of the three tests is a `pytest.param` with a `contract` mark; `devkit docs evidence` reports each rule counted=1, status=implemented, with node IDs unchanged.
