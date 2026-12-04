@@ -1,0 +1,16 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-04T01:57:50.618324Z'
+status: completed
+summary: 'Self-review at activity-effort low: diff 9e55b6da1..4e177750e against AC-01 to AC-05; each AC has a contract-marked CliRunner test in test_cli_documents.py that passes; no non-goal implemented (substring match unchanged, historical-only matches emit no notice); no findings'
+findings: []
+checks:
+  tests: 'PASS just test-affected --base 9e55b6da1: 2923 passed (partial selection)'
+  lint: 'PASS ruff check, ruff format --check, pyright packages/devkit-docs: 0 errors'
+  rules: 'PASS devkit rules check --ci --base 9e55b6da1: 0 errors'
+diff_scope:
+  base: 9e55b6da11a1392be335ae94f5da29a1e06d4b65
+  head: 4e177750ed135c2e3d6b54a4872f746216c1b2ef
+activity_effort: low
