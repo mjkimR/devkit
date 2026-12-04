@@ -71,8 +71,9 @@ Evidence: `materials/backfill-inventory.md` (149 non-viewer `unverified` rules a
 - **Q1** (marker): a bare `[review]`, the third marker keyword, in the positions `planned` and `partial` use; an
   argument or a missing `]` is a malformed `review` marker that still reads as `review` and raises the hygiene
   notice `SPEC_REVIEW_MALFORMED`. No reason kind: it would change no command's behavior, and the rule text already
-  shows guidance or judgment. Its criterion: no assertion on a command's output, an exit code, a file or an index can
-  check the rule's meaning.
+  shows guidance or judgment. Its criterion: checking the rule needs an agent or a human to act or judge; any part a
+  deterministic test of devkit code, a command, an exit code or the structure of an index or shipped file can check
+  makes it `test-missing` instead, and guidance text in a bundle asset never counts as such a part.
 - **Q2** (conflicts): one marker per rule stays, so `[review]` never sits beside `planned` or `partial`; a planned
   rule that ends review-verified takes `[review]` when Development removes its `[planned: <ID>]`. A counted test
   outranks the marker: the order is `planned`, `partial`, `implemented`, `review`, `unverified`, and the notice
@@ -82,9 +83,10 @@ Evidence: `materials/backfill-inventory.md` (149 non-viewer `unverified` rules a
   obligation and nothing names its rule ID; every other judgment rule is marked or left as a missing test.
 - **Q4** (reporting): `marker=review` and `status=review` in `evidence` and `show`, `review=<n>` in the summary and
   `"review"` in the JSON `statuses`; a repeatable `--status STATUS` filter on `evidence`; without a collection a
-  `review` rule shows no status. Hygiene adds `SPEC_REVIEW_MALFORMED`; reconcile runs
-  `devkit docs evidence --status unverified` over delivered rules and accepts a test, a `[review]` meeting the
-  criterion or a stated reason, with a P2 for a `[review]` added to an observable rule.
+  `review` rule shows no status. Hygiene adds `SPEC_REVIEW_MALFORMED`; reconcile keeps
+  `devkit docs evidence --uncovered`, now over the delivered rule IDs instead of whole capabilities, accepts status
+  `review` as satisfied, and asks a test, a `[review]` meeting the criterion or a stated reason for every other listed
+  rule (a delivered `[partial]` rule without a test included), with a P2 for a `[review]` the criterion excludes.
 
 ### Design
 
@@ -103,6 +105,10 @@ Evidence: `materials/backfill-inventory.md` (149 non-viewer `unverified` rules a
 
 ### Planning decisions
 
+- Challenger round 1 (`envelopes/challenger-01.yaml`) folded: one criterion wording in rule 11, rule 18, the PADR
+  and the backfill; reconcile selects delivered rule IDs with `--uncovered`; handoff, not Development, writes the
+  ADR pointers; retirement numbering fixed and the cross-proposal citation dropped; the PADR's supersession statement
+  names `ADR-rule-markers` clauses 4 and 8. Its Decision needed finding 7 is the question round.
 - No new feature edge: the change stays inside `devkit_docs.features.documents`, `devkit_docs.features.evidence`
   and `devkit_spec.features.governance`, whose edges exist.
 - No parse memo version change: its fingerprint covers the parser source.
@@ -110,7 +116,8 @@ Evidence: `materials/backfill-inventory.md` (149 non-viewer `unverified` rules a
   meaning (`CAP-DOCS-contract-evidence` 3.3 rule 6).
 - Concurrency with `PROP-frontend-contract-evidence`: it also writes planned rules into `CAP-DOCS-contract-evidence`
   (3.3 rule 8, 3.5 rule 9, section 3.7) and edits `reconcile-reviewer.md`. This proposal's rules there stay in
-  section 3.4, its status rule counts that proposal's source tests, and 3.5 rule 3 needs no change from either.
+  section 3.4; source tests count through 3.2 rule 3 as that proposal's 3.7 rule 3 states, so neither text cites the
+  other and either may land first; 3.5 rule 3 needs no change from either.
 
 ## 4. Lifecycle & Retirement Criteria
 

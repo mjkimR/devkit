@@ -124,8 +124,7 @@ check blocks a rule without tests.
 4. **Computed status with review**: [planned: PROP-review-verified-rules] Replaces **Computed status**. A rule's
    status MUST be `planned` when its rule record's `marker` is `planned` (a malformed marker included,
    `CAP-DOCS-document-model` section 3.6), otherwise `partial` when the marker is `partial`, otherwise `implemented`
-   when at least one collected test of the rule counts (3.2 rule 3, and a test of every evidence source the
-   collection runs as `PROP-frontend-contract-evidence` plans it), otherwise `review` when the marker is `review` (a
+   when at least one collected test of the rule counts (3.2 rule 3), otherwise `review` when the marker is `review` (a
    malformed one included), otherwise `unverified`. `unverified` therefore means only that a test is missing; the
    counts stay beside the status (`PADR-review-rule-status`).
 5. **Tested review marker**: [planned: PROP-review-verified-rules] WHEN `devkit docs evidence` or `devkit docs show`

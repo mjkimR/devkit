@@ -38,8 +38,11 @@ non-rule change and the backfill Development makes.
 
 ## `CAP-DOCS-contract-evidence`
 
-- When the planned rules land: delete **Computed status** and rename **Computed status with review** to it (rule ID
-  `computed-status` stays), keep rules 5-7 under their names. Rule 3.5 rule 3 needs no change: without a collection
+- When the planned rules land: delete **Computed status**, rename **Computed status with review** to it at position 1
+  (rule ID `computed-status` stays) and renumber rules 5-7 to 2-4 after it (**Status is data** moves to 5); update the
+  numbered citations of these rules, the 4.7 row of `RULE_REVIEW_TESTED` included. Status counts tests of every
+  evidence source through 3.2 rule 3 whichever of this proposal and `PROP-frontend-contract-evidence` lands first;
+  neither rule text cites the other proposal. Rule 3.5 rule 3 needs no change: without a collection
   only `planned` and `partial` give a status (`PROP-frontend-contract-evidence` replaces that rule for its evidence
   sources; its wording "the status its `planned` or `partial` marker gives and none otherwise" already holds).
 - Frontmatter `summary`, section 1 and section 2 In-Scope: the `review` status and `--status`.
@@ -71,15 +74,16 @@ non-rule change and the backfill Development makes.
   `**Name**: [review]`.
 - `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-sync/SKILL.md` and
   `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/reconcile-reviewer.md`: the
-  `--status unverified` command and the three outcomes of `CAP-DLV-delivery-workflows` rule 18, and the P2 for a
-  `[review]` marker on an observable rule. `PROP-frontend-contract-evidence` also edits `reconcile-reviewer.md`
+  `--uncovered` run over the delivered rule IDs, `review` accepted as satisfied, the three outcomes of
+  `CAP-DLV-delivery-workflows` rule 18, and the P2 for a `[review]` marker the criterion excludes. `PROP-frontend-contract-evidence` also edits `reconcile-reviewer.md`
   (its evidence-source failure); the Host serializes the two.
 - `packages/devkit-catalog/src/devkit_catalog/maintenance/bundle/playbooks/drift-reconciliation.md`: read a
   `[review]` rule as verified by review, its absence of tests no coverage gap; a rule with no counted test and no
   marker stays a coverage gap.
 - `packages/devkit-docs/README.md`: the status module names the `review` status.
-- ADR pointers: handoff promotes `PADR-review-rule-status`; Development adds the reciprocal "Superseded in part by"
-  lines to `ADR-computed-rule-status` and `ADR-rule-markers` that `RULE-decision-supersession` requires.
+- ADR pointers: handoff promotes `PADR-review-rule-status` and writes the reciprocal "Superseded in part by" lines
+  into `ADR-computed-rule-status` and `ADR-rule-markers` from its statements; Development does not edit
+  `docs/decisions/`.
 
 ## Backfill
 
@@ -88,16 +92,21 @@ rules at the Planning head), re-derived at its own head with `devkit docs eviden
 any marker is added, excluding `CAP-VIEW-repository-viewer`. The marker feature lands before the backfill.
 
 - **Per-rule judgment**: each rule gets exactly one outcome, recorded in a table in the spec bundle's `materials/`
-  (rule ID, outcome, one-line reason naming what verifies it):
-  - `review`: the rule meets the `CAP-DOCS-document-model` section 3.6 rule 11 criterion; the marker is added as
+  (rule ID, outcome, one-line reason naming what verifies it or the deterministic test that could):
+  - `review`: checking the rule needs an agent or a human to act or judge (`CAP-DOCS-document-model` section 3.6
+    rule 11); the marker is added as
     `N. **Name**: [review] <rule text>`, keeping the rule text otherwise unchanged.
-  - `test-missing`: a command's output, an exit code, a file or an index can observe the rule; it stays unmarked and
-    `unverified`. The backfill writes no new test.
+  - `test-missing`: a deterministic test of devkit code, a command's output, an exit code or the structure of an index
+    or shipped file can check some part of it without running an agent; it stays unmarked and `unverified`. The
+    backfill writes no new test.
   - `prose` (only under Q3 option b, see the proposal): the item states no obligation and no `contract` marker, rule
     citation or rule-ID reference names it (`devkit docs refs <rule ID>` empty); it becomes an unnumbered bullet or
     paragraph.
 - **Judged by**: the criterion text, not by the subagent classification counts in the proposal background. A rule
-  that mixes a guidance obligation with an observable effect is `test-missing`.
+  that mixes a guidance obligation with a testable part is `test-missing`, even when its text names review as its
+  verifier (for example `CAP-GOV-rule-authoring#file-local-extraction`); the presence or wording of guidance text in a
+  bundle asset never counts as a testable part. An agent-produced artifact (a report, a measurement record) is not
+  a shipped file: a rule that only obliges an agent to write it is `review`.
 - **Verified by**: after the backfill, `devkit docs evidence --status unverified -n 0 --format json` lists exactly
   the `test-missing` rules of the table plus the `CAP-VIEW-repository-viewer` rules still unverified at that head,
   `--status review` lists exactly the `review` rules, and `reconcile-reviewer` checks every added marker under

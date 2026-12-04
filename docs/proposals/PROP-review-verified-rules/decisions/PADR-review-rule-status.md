@@ -52,9 +52,10 @@ Chosen: form (a), precedence (a), one marker per rule.
    `ADR-rule-markers` decision 1. Its valid form is a bare `[review]`; an argument or a missing `]` is a malformed
    `review` marker (lookalike), which still reads as `review` and raises the hygiene notice `SPEC_REVIEW_MALFORMED`.
    The rule record's `marker` gains the value `review`.
-2. **Criterion**: `[review]` marks a rule whose meaning no assertion on a command's output, an exit code, a file or an
-   index can check: guidance text an agent follows or a judgment an agent or reviewer makes. A rule whose effect such
-   an assertion can observe never carries it. `reconcile-reviewer` reports a `[review]` marker a diff adds to such a
+2. **Criterion**: `[review]` marks a rule whose checking needs an agent or a human to act or judge. A rule any part
+   of which a deterministic test of devkit code, a command's output, an exit code or the structure of an index or
+   shipped file can check without running an agent never carries it, even when its text names review; guidance text
+   in a bundle asset never makes a rule testable. `reconcile-reviewer` reports a `[review]` marker a diff adds to such a
    rule (P2).
 3. **Status**: a rule's status is `planned`, `partial`, `implemented`, `review` or `unverified`, decided in that
    order; `implemented` counts tests of every evidence source the collection runs. `RULE_REVIEW_TESTED`, a notice of
@@ -65,7 +66,7 @@ Chosen: form (a), precedence (a), one marker per rule.
 
 Supersedes in part `ADR-computed-rule-status`: Decision Outcome clause 1, the four status values and their order, and the four status counts of clause 4. Its owner, cache, per-area report and document-status clauses remain in force.
 
-Supersedes in part `ADR-rule-markers`: Decision Outcome clause 1, the two marker keywords, and clause 6, the rule record's marker values. Its planned, partial, lookalike, slug, reference and hygiene clauses remain in force.
+Supersedes in part `ADR-rule-markers`: Decision Outcome clause 1, the two marker keywords; clause 4, the lookalike keywords, which gain `review`; clause 6, the rule record's marker values; and clause 8, the hygiene notice list, which gains `SPEC_REVIEW_MALFORMED`. Its planned, partial, slug and reference clauses remain in force.
 
 ## 5. Consequences
 

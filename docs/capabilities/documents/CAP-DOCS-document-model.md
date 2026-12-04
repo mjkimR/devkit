@@ -444,10 +444,11 @@ service, docs-to-spec import or implicit delivery lifecycle is introduced.
     three (section 3.4).
 11. **Review marker**: [planned: PROP-review-verified-rules] Rule 8 MUST read a third lower-case keyword, `review`,
     in the same positions and followed by `]`, `:` or whitespace; its valid form is a bare `[review]`
-    (`N. **Name**: [review] <rule text>`). It marks a rule verified by review instead of a test: guidance text an
-    agent follows or a judgment an agent or reviewer makes, whose meaning no assertion on a command's output, an exit
-    code, a file or an index can check. A rule whose effect such an assertion can observe MUST NOT carry it. A
-    `review` bracket with an argument or without a closing `]` is a lookalike of rule 9. Each rule record's `marker`
+    (`N. **Name**: [review] <rule text>`). It marks a rule verified by review instead of a test: checking it
+    needs an agent or a human to act or judge. A rule any part of which a deterministic test of devkit code, a
+    command's output, an exit code or the structure of an index or shipped file can check without running an agent
+    MUST NOT carry it, even when its text names review; the presence or wording of guidance text in a bundle asset
+    never makes a rule testable. A `review` bracket with an argument or without a closing `]` is a lookalike of rule 9. Each rule record's `marker`
     MUST then be `planned`, `partial`, `review` or null, with `work` and `malformed` as rule 10 defines them
     (`PADR-review-rule-status`).
 
