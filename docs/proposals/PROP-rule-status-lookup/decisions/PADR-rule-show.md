@@ -42,7 +42,7 @@ the rule; (c) none, document-level only. The Planning challenger measured (a) at
 hold a file-path code span, and of the 112 paths 84 are test files and 17 configuration files the rule talks about,
 one matches only on a case-insensitive filesystem and two are ignored runtime files. (a) would list them as where the
 rule is built. (b) has no false positives and no migration (no rule uses it today); (c) defers direction 7's
-per-rule option. (b) is recommended to the user (Planning question q1); the outcome below states (b).
+per-rule option. The user chose (b).
 
 Collection failure: (i) fail the whole lookup (exit `2`), as `devkit docs evidence` does; (ii) degrade: print the
 lookup without tests and with only marker-derived status, plus a warning. Under (i) a consumer that opted out of the
@@ -51,7 +51,7 @@ any rule through `show`.
 
 ## 4. Decision Outcome
 
-Chosen: A, per-rule entrypoints (b) pending the user's answer to q1, collection failure (ii) pending q2.
+Chosen: A, per-rule entrypoints (b) and collection failure (ii), both decided by the user.
 
 1. **Command**: `devkit docs show <CAP ID>#<slug>... [-w ROOT] [--format text|json] [-q] [-v] [--strict]`, a
    command of `devkit_docs.features.evidence`. Every argument MUST be a rule ID resolved through the shared rule

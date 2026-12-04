@@ -95,8 +95,7 @@ Section 2 Out-of-Scope gains that the reverse query and the rule cover frontmatt
 
 After "End a rule a check enforces with that check: `RULE-<slug>` or a test path", add: a rule MAY end with one
 indented line `Entrypoints:` followed by comma-separated code spans of workspace-relative files where it is built;
-omit it when the capability's `entrypoints` suffice. (Only under q1 option (b); option (a) replaces it with a note
-that cited file paths are listed; option (c) drops this item and the `CAP-TRACE-code-entrypoints` item.)
+omit it when the capability's `entrypoints` suffice.
 
 ## Docs bundle `AGENTS.md`
 
@@ -106,7 +105,7 @@ status, decisions, entrypoints and evidence.
 ## `.devkit/architecture.toml`
 
 `feature_dependencies.evidence` adds `devkit_docs.features.governance` (rule-level entrypoints reuse
-`devkit_docs.features.governance.services.entrypoint_paths`); dropped under q1 option (c).
+`devkit_docs.features.governance.services.entrypoint_paths`).
 
 ## Unaffected
 

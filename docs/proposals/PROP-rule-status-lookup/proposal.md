@@ -60,7 +60,7 @@ measurable instead of anecdotal.
   so they count exactly what collection validated.
 - **Q5** (settled, `PADR-computed-rule-status`, `PADR-rule-show`): `devkit_docs.features.evidence` computes status
   and serves both the new `devkit docs show <CAP ID>#<slug>...` and the per-area report, which is
-  `devkit docs evidence` extended with status. Status needs no new edge; rule-level entrypoints (q1, option b) add
+  `devkit docs evidence` extended with status. Status needs no new edge; rule-level entrypoints (user decision, q1) add
   `feature_dependencies.evidence += devkit_docs.features.governance` to reuse the entrypoint path contract.
 
 ## 3. Proposed Design & Impact
@@ -122,12 +122,16 @@ Transition cost is not a constraint (user).
 - The inherited scope item "a `RULE-*` check for ADR citations that do not exist" is met by
   `RULE-document-reference`, which already errors on every unresolved prose citation; the only unresolved `ADR-`
   tokens in `docs/capabilities/` at the Planning head are masked examples. No new check.
-- Per-rule entrypoints: an opt-in indented `Entrypoints:` line in the rule, listed beside the document's
-  `entrypoints` (q1 asks the user; the challenger measured that reading existing file-path code spans would list
-  mostly test and configuration files).
-- `docs show` degrades when collection fails: marker-derived status, no tests, warning
-  `RULE_EVIDENCE_UNCOLLECTED`, exit `0`, so a rule stays readable where the plugin is off or a test module fails
-  to import (`PADR-rule-show` decision 2; recommended in q2, which asks the user to confirm it over a hard failure).
+- Per-rule entrypoints (user, q1): an explicit opt-in indented `Entrypoints:` line in the rule, files only, checked
+  against the `CAP-TRACE-code-entrypoints` path contract and listed before the capability's frontmatter
+  `entrypoints`; an invalid or missing path is a warning only. The user accepted the edge evidence →
+  `devkit_docs.features.governance` and the `CAP-TRACE-code-entrypoints` and `capability-writing` updates. Reading
+  existing file-path code spans was rejected: the challenger measured that it would list mostly test and
+  configuration files.
+- `docs show` degrades when collection fails (user, q2): the full lookup without tests, status from the `planned`
+  or `partial` marker or none, warning `RULE_EVIDENCE_UNCOLLECTED` naming the cause, exit `0` (`1` under
+  `--strict`), so a rule stays readable where the plugin is off or a test module fails to import; `implemented` and
+  `unverified` are never shown without a collection (`PADR-rule-show` decision 2).
 - The per-area report reads the working tree and is labelled with the HEAD commit (`head`), as `devkit docs
   evidence` is today; it is never stored.
 - Development owns only the evidence test directories and `tests/support/` of `devkit-docs`, narrowing the overlap
