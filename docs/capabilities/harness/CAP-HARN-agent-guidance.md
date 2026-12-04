@@ -196,10 +196,10 @@ Authors SHOULD specify fresh context without parent conversation inheritance whe
 limitation otherwise. Unavailable delegation or permissions leave explicit missing coverage. Review checks these
 semantic criteria; authoring bundle tests check distribution, self-containment and size.
 
-The `spec-pointer` line in the root `AGENTS.md` block: run `uv run devkit get-context spec` once per agent context
-before development work; start work with `/spec <intent>`, each new task intake running its intake step first (so
-the rule survives a lost skill body), orient with `/spec-next`; `docs/` is the Living Spec:
-current behavior and accepted direction on planned rules, and `specs/` holds feature specs.
+The `spec-pointer` line in the root `AGENTS.md` block: read `uv run devkit config show`; under `sdd`, run
+`uv run devkit get-context spec` and start work with `/spec <intent>`, each new task intake running its intake step
+first (so the rule survives a lost skill body); under `adaptive-dev`, use that approach's guidance and independent
+checks without SDD records.
 
 ### 4.4 Skills
 
