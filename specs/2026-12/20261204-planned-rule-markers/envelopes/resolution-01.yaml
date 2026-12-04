@@ -1,0 +1,10 @@
+kind: resolution
+stage: '-'
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-03T23:45:54.812455Z'
+status: completed
+summary: 'The user authorized the one-row ARCH-04-1-ecosystem-boundaries edit (commit beea12ac0) as in scope: the row restates the Planning worker write scope this spec widens (CAP-DLV-delivery-roles, ADR-planned-direction-placement), so the range is accepted as committed.'
+findings: []
+checks: {}
+resolves: worker-01.yaml

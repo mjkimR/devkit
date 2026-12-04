@@ -37,7 +37,7 @@ become graph edges.
   - The reference forms (frontmatter relation fields, prose ID spans and brackets, rule citations) and what prose
     excludes.
   - Capability rules: which numbered items are rules, their computed IDs `<CAP ID>#<slug>` and extents
-    (`ADR-capability-rule-ids`).
+    (`ADR-capability-rule-ids`), and the `planned` and `partial` markers on their titles (`ADR-rule-markers`).
   - The `proposal`, `decomposed_from` and `supersedes` provenance fields.
   - Historical documents (completed spec bundle files except feedback, and done/dropped milestones).
   - The `summary` field as data of the model.
@@ -307,6 +307,11 @@ service, docs-to-spec import or implicit delivery lifecycle is introduced.
    character offsets of the document ID in the file (quotes included for a quoted frontmatter value), so a fix
    rewrites exactly what was read and nothing else. A rule citation also keeps its fragment as written and the offset
    where the fragment ends; any other reference has no fragment.
+8. **Marker references**: the document ID of a valid `planned` marker on a capability rule (section 3.6) MUST be a
+   body reference of the capability, of any prefix, with offsets covering the ID only and `marker` set to `planned`;
+   every other reference has no `marker`. Handoff's ID rewrite, `rewrite` and `devkit docs refs` treat it like any
+   other reference, so `devkit docs refs <work ID> --direction in` lists the rules a work item plans. Rule 4 holds
+   as written: a bracket followed by `:` is a link label and never a marker (`ADR-rule-markers`).
 
 ### 3.4 Index
 
@@ -326,8 +331,8 @@ service, docs-to-spec import or implicit delivery lifecycle is introduced.
    (`devkit_core.core.memo`): no symbolic link, non-directory or directory that resolves elsewhere at any component
    from `.devkit/` down, and a regular file or none at the memo path; a writing load creates a missing `docs/`. A memo
    with any top-level key besides `version`, `fingerprint` and `entries` is discarded. A memoized load MUST return the
-   same capability rules and rule citations as a fresh one; format version `2` stores them, so a version `1` memo is
-   discarded. Deleting the file is always safe: the next load rebuilds it.
+   same capability rules, rule markers and rule citations as a fresh one; format version `3` stores them with each
+   reference's `marker`, so an older memo is discarded. Deleting the file is always safe: the next load rebuilds it.
 4. **Memo writes**: only a load that walks the workspace with the default reader MUST write the memo, and only when
    its entries differ from those it read (a new, changed or removed file, or a discarded memo), by atomic replace
    without a lock; a load with a supplied file list or reader reads the memo and never writes it
@@ -419,6 +424,24 @@ service, docs-to-spec import or implicit delivery lifecycle is introduced.
    or generated file stores them.
 7. **Slug collisions**: a slug shared by two rules of one document, or a name that yields no slug, is an error of
    `RULE-capability-rule-ids` (`CAP-GOV-spec-rules`); no suffix is added automatically.
+8. **Rule markers**: a marker is a square-bracket span on a rule's item line, as the prose exclusions of section 3.3
+   rule 4 mask it, right after the closing `**` of the bold span and separated from it by whitespace or by one `:`
+   and whitespace, with nothing else between and not followed by `:`. The canonical form is
+   `N. **Name**: [planned: <ID>] <rule text>`; `N. **Name.** [planned: <ID>]` and `N. **Name** [planned: <ID>]` are
+   also read. The two lower-case keywords are `planned` and `partial`, each followed by `]`, `:` or whitespace.
+   `[planned: <ID>]` with exactly one document ID marks behavior not built yet, the ID naming the work that delivers
+   it; a bare `[partial]` marks a rule that holds only in part as a lasting state, its limit stated in the rule text.
+   At most one marker per rule: a second bracket after it is rule text. The marker never changes the rule name, slug
+   or ID (`ADR-rule-markers`).
+9. **Marker lookalikes**: a bracket at the marker position that opens with a keyword but does not match rule 8 (no
+   ID, several IDs, an ID in a code span, a wrong separator, an argument on `partial`, no closing `]`) MUST still be a
+   marker of that keyword, malformed and without work, so it surfaces as a hygiene notice (`CAP-GOV-spec-rules`)
+   instead of reading as current behavior. Marker text anywhere else (rule text, prose, bullets, nested and unnamed
+   items, fenced or indented code, HTML comments, inline code, an escaped bracket, other document kinds) MUST NOT be
+   a marker.
+10. **Marker record**: each rule record MUST carry `marker` (`planned`, `partial` or null), `work` (a valid `planned`
+    marker's ID as written, else null) and `malformed` (true for a lookalike of rule 9); the parse memo stores all
+    three (section 3.4).
 
 ## 4. Interfaces & Data Contracts
 
@@ -445,7 +468,7 @@ service, docs-to-spec import or implicit delivery lifecycle is introduced.
 Commands that print documents in JSON use the record `id`, `kind`, `path` (workspace-relative), `status`, `title`,
 `area`, `summary`; an absent or non-string value is `""`. A reference is `target`, `source`, `path`, `field`, `line`,
 `column`, `bracket` (`true` for the bracket form), `rule` (the fragment of a rule citation as written, `null`
-otherwise).
+otherwise), `marker` (`planned` for the work ID of a `planned` marker, `null` otherwise).
 
 ### 4.3 Error Codes
 
@@ -479,8 +502,9 @@ index.rule_incoming(document, rule.slug)  # {source ID: [Reference, ...]}: citat
 index.rule_outgoing(document, rule)  # {canonical target ID: [Reference, ...]}: references inside its extent
 ```
 
-`document.rules` lists a capability's `Rule` records (`slug`, `name`, `line`, `end_line`) in document order;
-`Reference.rule` is a citation's fragment. `devkit_docs.features.documents.models.ids` holds the one implementation
+`document.rules` lists a capability's `Rule` records (`slug`, `name`, `line`, `end_line`, `marker`, `work`,
+`malformed`) in document order; `Reference.rule` is a citation's fragment and `Reference.marker` flags a marker
+reference. `devkit_docs.features.documents.models.ids` holds the one implementation
 of the rule grammar that later checks and markers import: `rule_slug(name)`, `is_rule_slug(value)`,
 `rule_id(document_id, slug)`, `split_citation(value)` and `CITATION_SOURCE`; `is_id` and `ID_PATTERN` stay
 document-only.

@@ -28,11 +28,14 @@ typed role relation fields on indexed materials:
   slug the resolved capability declares no rule for, in current documents, steering files and quick references; in
   historical files a stale rule citation is not reported (``ADR-capability-rule-ids`` rule 8).
 
+The work ID of a capability rule's ``planned`` marker (``Reference.marker``) is never reported, so a missing or
+ended work item never blocks; the planned-rule hygiene notices surface it (``ADR-rule-markers``).
+
 References resolve through ``DocumentIndex.canonical``: a declared ID always wins, an alias only when exactly one
 document declares it. The fix converts ``[ID]`` to `` `ID` ``, rewrites handed-off proposal references to the
-canonical spec and alias references to the canonical ID, never the ``proposal`` provenance field, in current
-documents and quick references only (within the targets, when the run names any). A rule citation is converted and
-rewritten whole: the document ID changes, the fragment stays.
+canonical spec and alias references to the canonical ID (marker references included), never the ``proposal``
+provenance field, in current documents and quick references only (within the targets, when the run names any). A rule
+citation is converted and rewritten whole: the document ID changes, the fragment stays.
 """
 
 from __future__ import annotations
@@ -283,6 +286,8 @@ class DocumentReferenceRule(BaseRule):
         )
 
     def _reference(self, index: DocumentIndex, document: Document, ref: Reference, historical: bool, add: Add) -> None:
+        if ref.marker is not None:
+            return  # a planned rule's work ID: the planned-rule hygiene notices report it, nothing blocks
         if not is_id(ref.target):
             add(
                 document,

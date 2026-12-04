@@ -39,6 +39,9 @@ class Reference:
     included), so a rewrite replaces exactly what was read. ``bracket`` marks a ``[ID]`` body reference rather than
     the canonical `` `ID` ``.
 
+    ``marker`` is ``"planned"`` for the work ID of a capability rule's ``[planned: <ID>]`` marker
+    (``ADR-rule-markers``) and ``None`` for every other reference.
+
     A rule citation (``<CAP ID>#<fragment>``, ``ADR-rule-references``) keeps the document ID as ``target`` with its
     offsets; ``rule`` is the fragment as written, valid slug or not, and ``rule_end`` the offset after it. Both are
     ``None`` for a reference to a whole document.
@@ -55,6 +58,7 @@ class Reference:
     bracket: bool = False
     rule: str | None = None
     rule_end: int | None = None
+    marker: str | None = None
 
     def to_dict(self) -> dict[str, object]:
         return {
@@ -66,6 +70,7 @@ class Reference:
             "column": self.column,
             "bracket": self.bracket,
             "rule": self.rule,
+            "marker": self.marker,
         }
 
 
@@ -75,12 +80,20 @@ class Rule:
 
     ``name`` is the bold span's content, ``slug`` its ``ids.rule_slug`` (``""`` when the name yields none), ``line`` the
     1-based line of the item and ``end_line`` the last non-blank line of its extent.
+
+    ``marker`` is the keyword of the bracket right after the bold span (``ADR-rule-markers``): ``"planned"``,
+    ``"partial"`` or ``None``. ``work`` is a valid ``planned`` marker's document ID as written, else ``None``, and
+    ``malformed`` tells a bracket at the marker position that does not match the grammar (a ``planned`` marker without
+    exactly one ID, a ``partial`` marker with an argument, a wrong separator or a missing ``]``).
     """
 
     slug: str
     name: str
     line: int
     end_line: int
+    marker: str | None = None
+    work: str | None = None
+    malformed: bool = False
 
 
 @dataclass(frozen=True, slots=True)

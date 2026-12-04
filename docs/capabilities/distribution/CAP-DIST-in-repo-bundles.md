@@ -184,13 +184,6 @@ order between bundles is not a declared priority, so rule IDs SHOULD be prefixed
 | Add rules, skills, playbooks, subagents, workflows or gates that belong to this repository | In-repository bundle |
 | Try an unfinished rule without recording it | `devkit rules check --rules-dir <dir>`; with `--staged`/`--ci` a directory inside the repository is read from the snapshot, one outside it or untracked is refused, and the commit gate's staged-rules gate never takes it |
 
-## 7. Open Items
-
-- **Scaffolding**: a `bundle init <path>` subcommand writing the `pyproject.toml`, `__init__.py` and a minimal
-  `bundle.toml`. Not implemented.
-- **Explicit rule precedence**: a declared load order replacing bundle name ordering, if shadowing upstream rules
-  becomes common. Not planned until a concrete need appears.
-
 ## 8. Bundle Source Snapshots
 
 `ADR-bundle-source-snapshots` owns complete-provider packaging, credential-free provenance and explicit

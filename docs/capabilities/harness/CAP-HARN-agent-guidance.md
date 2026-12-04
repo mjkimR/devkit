@@ -158,10 +158,10 @@ Planning-only UX timing belong to the spec constitution.
 | Asset | Read before |
 | --- | --- |
 | `contract-authoring` | Authoring or reviewing specifications, acceptance criteria, policies, instructions, rules or workflows: RFC 2119 wording, measurable contracts, Non-Goals, examples (policy exceptions are in the spec constitution). |
-| `living-spec-writing` | Authoring, editing or reviewing `docs/` or `specs/`: current-state writing, approach-owned retention boundaries, traceability, summaries, ID references, and terminology and the global-plus-selected-namespace steering glossary: six domain-neutral naming rules in its Glossary section (`ADR-writing-and-terminology-guidance`) that inform naming, enforce nothing and do not authorize renaming code, APIs or schemas. |
+| `living-spec-writing` | Authoring, editing or reviewing `docs/` or `specs/`: current-state writing (unbuilt behavior only as planned rules), approach-owned retention boundaries, traceability, summaries, ID references, and terminology and the global-plus-selected-namespace steering glossary: six domain-neutral naming rules in its Glossary section (`ADR-writing-and-terminology-guidance`) that inform naming, enforce nothing and do not authorize renaming code, APIs or schemas. |
 | `document-writing` | Writing or editing any document: the sentence-level baseline (one directive or claim per sentence, condition first, prohibitions with their alternative, one-clause reasons with background by ID, no hedges or emphatic capitals, one default, concrete examples); the per-kind instructions add to it. |
 | `decision-writing` | Writing an ADR or PADR: the admission criteria both share (costly to reverse, cross-area, weighed options, a changed contract; other choices stay in proposal or spec records), Y-statement `summary`, context, drivers, options, a Decision Outcome of declarative clauses where a restated clause ends with its trace (`→ <ID> <section or rule> (<keyword>)`; the restating document stays authoritative), consequences and the `Confirmation` section naming the check, test, review or restating IDs. |
-| `capability-writing` | Writing a capability: EARS business rules (`WHEN`, `WHILE`, `IF ... THEN`, `WHERE`) with RFC 2119 keywords and their enforcing rule or test, scope owners, exact interfaces. |
+| `capability-writing` | Writing a capability: EARS business rules (`WHEN`, `WHILE`, `IF ... THEN`, `WHERE`) with RFC 2119 keywords and their enforcing rule or test, planned and partial rule markers, scope owners, exact interfaces. |
 | `usecase-writing` | Writing a use case: goal, main success scenario, extensions keyed to its steps, postconditions, Example Mapping to Given/When/Then scenarios, UX step citations (the screen a step happens on, `off screen: <reason>`, long-running activities and system judgements cited by perceived outcome). |
 | `ux-writing` | Writing a UX document (`docs/ux/`) or a Screens draft: one screen, modal or panel per document, purpose, content tree without character-cell layouts, states, interactions naming the served step, criteria for surfaces beyond pages and forms (element choice, continuous input in prose with `global:` rows, modes as states, transitions, task-less surfaces, mismatch recorded as feedback; `SPEC-ux-writing-non-page-surfaces`), contrasting candidates, root and selected namespace `steering/ux-objects.md` registers created only for needed shared/local rows, style and medium left to the project (`ADR-ux-screens`). |
 | `architecture-writing` | Writing `docs/architecture/`: arc42 placement, C4 diagram scope, constraints with their enforcing check (fitness function) or "review only", quality-attribute scenarios. |
@@ -198,8 +198,8 @@ semantic criteria; authoring bundle tests check distribution, self-containment a
 
 The `spec-pointer` line in the root `AGENTS.md` block: run `uv run devkit get-context spec` once per agent context
 before development work; start work with `/spec <intent>`, each new task intake running its intake step first (so
-the rule survives a lost skill body), orient with `/spec-next`; `docs/` is the current-state
-Living Spec and `specs/` holds feature specs.
+the rule survives a lost skill body), orient with `/spec-next`; `docs/` is the Living Spec:
+current behavior and accepted direction on planned rules, and `specs/` holds feature specs.
 
 ### 4.4 Skills
 
@@ -266,7 +266,7 @@ resolved during integration in overlap order and named in no worker payload as a
 paths) does not serialize Planning runs. Before a handoff the Host treats a unit's `future` evidence as `current`,
 so units whose `future` evidence overlaps are handed off and integrated sequentially. Partial coverage and unknown
 attribution inform both choices, never prove independence, and grant or refuse no write. Other-PC dirty/unpushed work is invisible; PRs improve published-change
-visibility. Future cloud snapshot sharing is a direction only. `workflow next` has no collection side effect.
+visibility. `workflow next` has no collection side effect.
 
 The contract is CAP-COLL-work-scope-registry; the rationale is ADR-host-owned-scope-observation and
 `ADR-collect-only-scope-observation`. Source assets are

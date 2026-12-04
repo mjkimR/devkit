@@ -7,6 +7,8 @@ description: Read before authoring, editing or reviewing docs/ or specs/ documen
 
 ## Current State and History
 
+- Describe current behavior. Write behavior that is not built yet only as a planned capability rule
+  (`capability-writing`); never as future-tense prose, "not implemented" notes or open-item lists.
 - When behavior or a decision changes, rewrite the affected statements in `docs/` in place, citing the source ID
   (ADR, MAT, SPEC) where the reason matters. Add no dated headings, correction notes ("changed from X to Y") or
   history sections.

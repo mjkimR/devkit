@@ -52,6 +52,9 @@ only) one `MS` ID and `depends_on` (milestones only) a list of `MS` IDs, without
   resolved capability declares. A rename changes a rule's ID and no alias keeps the old one, so a stale citation in a
   completed spec or a material is not reported; one in a bundle asset, a source comment or a docstring is outside the
   rule. Only the `CAP` prefix takes a fragment.
+- **Planned markers**: the work ID of a capability rule's `[planned: <ID>]` marker is a reference, but it is never
+  reported, so a missing or ended work item never blocks; `devkit rules check -p hygiene` shows it as a notice. The
+  fix still rewrites an alias or a handed-off `PROP-<slug>` written in a marker.
 
 ## 2. Cause of Violation
 

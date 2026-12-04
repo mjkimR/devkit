@@ -55,8 +55,9 @@ capabilities:
 2. The agent starts Planning on `plan-<slug>` and sets the proposal in review (`CAP-DLV-delivery-workflows`).
 3. The agent gathers evidence through `scout` and criticism through `challenger` as the Planning effort requires,
    records change-specific formal responsibility/source/maintenance impact in the blueprint, records their returns,
-   and records preliminary decisions as PADRs (`CAP-DLV-delivery-workflows`,
-   `CAP-DLV-proposal-planning`).
+   records preliminary decisions as PADRs, and writes each capability rule the proposal adds or changes as a planned
+   rule marked `[planned: PROP-<slug>]` in its owner capability document, listing that file in the blueprint's
+   `targets` (`CAP-DLV-delivery-workflows`, `CAP-DLV-proposal-planning`).
 4. The agent puts every open question to the user in one round, folds the answers into the proposal and its PADRs,
    refines the Development effort hint, and records fresh feedback-sweep coverage before each return to the user
    (`CAP-DLV-delivery-workflows`).
@@ -97,8 +98,9 @@ capabilities:
 - **2c.** At pickup the user decides that a queued draft without PADRs is `session` work: the agent deletes the
   draft in one base commit that preserves its open feedback, and does the work as a session under a new slug
   (`CAP-DLV-proposal-planning`); the use case ends.
-- **2d.** Planning finds that the proposal must be split: the run returns it as a draft marked for decomposition and
-  closes its open questions; the agent integrates the return, removes the Planning branch, and Backlog creates the
+- **2d.** Planning finds that the proposal must be split: the run restores the capability files its blueprint
+  targets to their merge-base content, returns the proposal as a draft marked for decomposition and closes its open
+  questions; the agent integrates the return, removes the Planning branch, and Backlog creates the
   child drafts once the proposal check passes on the base (`CAP-DLV-proposal-planning`); while the Planning branch
   exists, Backlog changes are refused with `SPEC_PROPOSAL_IN_PLANNING`, except a rejection (5a); the use case ends.
 - **5a.** The user rejects the direction: from the base checkout the agent writes one base commit that carries the

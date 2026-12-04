@@ -1,8 +1,8 @@
 # Rejection procedure follow-up: decided direction and current mechanics
 
 Evidence for `SPEC-unmerged-proposal-rejection`, the follow-up proposal that changes how a proposal is rejected; the
-user chose to split this change out of `PROP-planned-rule-markers` (challenger round 2), which depends on it. Inventory
-read at the Planning head of `PROP-planned-rule-markers` (turn 2) and rechecked in turn 3 after the base merge;
+user chose to split this change out of `SPEC-planned-rule-markers` (challenger round 2), which depends on it. Inventory
+read at the Planning head of `SPEC-planned-rule-markers` (turn 2) and rechecked in turn 3 after the base merge;
 capability IDs are those of the turn 3 head.
 
 ## Decided direction
@@ -62,7 +62,7 @@ There is no reject command. Rejection is a manual status edit followed by the no
 - The `rejected` status has dependents outside devkit-spec: `devkit_docs.features.documents.models.kinds`
   (`terminal_statuses` including `rejected`, line 207), the status help in
   `devkit_docs/features/documents/cli/commands.py` line 200 and `cli/search.py` line 49, and the
-  `SPEC_PLANNED_WORK_ENDED` trigger for a rejected proposal (`PADR-rule-markers` rule 8). Retiring or narrowing the
+  `SPEC_PLANNED_WORK_ENDED` trigger for a rejected proposal (`ADR-rule-markers` rule 8). Retiring or narrowing the
   status updates them together.
 - Branch deletion goes through the existing discard path (`devkit worktree finish plan-<slug> --discard`) after the
   base commit, as in `UC-resolve-stale-activity-branches` Scenario 10.

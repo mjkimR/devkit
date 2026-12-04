@@ -23,6 +23,10 @@ Run at `living-spec-draft`, after `spec-review` passes; write `docs/` by the `li
      with the bounded reason; never both for one role. The body keeps the detailed assessment.
    - Screens: if `spec.md` has a `Screens` section, write its drafts and register rows by
      [screens](references/screens.md).
+   - Planned rules: list them with `devkit docs refs SPEC-<slug> --direction in`. Remove the marker of each
+     delivered rule, delete each rule a delivered replacement names, drop its `Replaces` sentence and give the
+     replacement the replaced rule's name unless the change intends a new one. Re-point an undelivered rule to an
+     open proposal or spec, or remove it and hand it off as deferred work.
    - Copy no user stories into `docs/` (they state the request, not the contract); fold the delivered behavior into
      the use cases it changes: steps, extensions with codes, postconditions, scenarios (`usecase-writing`).
 2. **Record**: create `reconcile.md` in the bundle with one target per changed Living Spec file, or no-impact

@@ -164,6 +164,8 @@ evaluates it. No indexing or graph edges; plain-text IDs and feedback `target` f
 - MUST report, as identity checks over every targeted document (materials and completed specs included), each
   malformed `aliases` item and each alias another document declares as its ID or several documents declare (on every
   document involved). The `depends_on` cycle checks follow alias edges to their documents.
+- MUST NOT report a marker reference (`CAP-DOCS-document-model` section 3.3 rule 8), whatever its target; its fix
+  still rewrites one written with an alias or naming a handed-off `PROP-<slug>` (section 3.18 rule 1).
 - Reference extraction follows `CAP-DOCS-document-model`: code, comments, escapes, link labels and
   `~~strikethrough~~` are not prose, so a historical mention of a removed document MAY stay in strikethrough.
 - **Rule citation fragments**: IF a rule citation (`CAP-DOCS-document-model` section 3.3) in a current document, a
@@ -454,6 +456,29 @@ The rule is deployed with `docs:core`, phase linter and severity error. It has n
 Review determines whether the replacement actually covers all or part of an ADR; the rule checks recorded
 relationships. Tests: `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/decision_supersession/tests/`.
 
+### 3.18 Planned rule hygiene
+
+Planned and partial markers on capability rules (`CAP-DOCS-document-model` section 3.6) surface problems only as
+notices; nothing about a marker blocks a commit, CI or integration (`ADR-rule-markers`).
+
+1. **Marker references never block**: `RULE-document-reference` MUST NOT report the work ID of a `planned` marker,
+   whether it is missing, of another kind or ended; its fix MUST still rewrite a marker reference written with an
+   alias to the canonical ID and a handed-off `PROP-<slug>` to its `SPEC-<slug>`, as for any reference.
+2. **Planned rule notices**: devkit-spec registers the `devkit.hygiene` extension `spec-planned-rules`, which a
+   whole-workspace `devkit rules check -p hygiene` runs; WHERE the project has the spec bundle, it MUST load the
+   document index once and return one `NOTICE` per affected rule of a capability document, its message naming
+   `<CAP ID>#<slug>` and its `[TARGET]` the path and line:
+   - `SPEC_PLANNED_WITHOUT_WORK`: a `planned` marker with no valid ID, or with an ID that is neither a `PROP-` nor a
+     `SPEC-` document ID.
+   - `SPEC_PLANNED_WORK_ENDED`: a `planned` marker whose ID resolves through the canonical mapping to a proposal with
+     `status: rejected` or a spec with `status: completed`, or resolves to nothing; a missing `PROP-<slug>` whose
+     `SPEC-<slug>` exists counts as that spec.
+   - `SPEC_PARTIAL_MALFORMED`: a `partial` marker with an argument or another malformed form.
+3. **Open work is silent**: a `planned` marker naming a draft, reviewing or accepted proposal or a draft, planned or
+   in-progress spec MUST raise nothing.
+4. **Never blocking**: the extension MUST NOT change files or fail the run; the `linter` phase, explicit targets, the
+   commit gate and CI never run it, and a project without the spec bundle gets none of these notices.
+
 ## 4. Interfaces & Data Contracts
 
 7. **Statement presence**: WHEN an ADR or PADR lists a resolving non-superseded ADR in `supersedes`, the rule MUST
@@ -496,7 +521,8 @@ Each rule is a class in a package (`ADR-document-system`). The document rules (`
 `RULE-steering-documents`, `RULE-traceability-link`, `RULE-ux-coverage`, `RULE-ux-links`) live in
 `devkit_docs.features.governance.usecases.<name>`, beside the document model they check (`ADR-document-system`);
 the lifecycle rules (`RULE-spec-lifecycle`, `RULE-spec-progress`, `RULE-task-coverage`, `RULE-reconcile-contract`,
-`RULE-proposal-boundaries`) and the rejected-proposal hygiene live in `devkit_spec.features.governance.usecases.<name>`.
+`RULE-proposal-boundaries`), the rejected-proposal hygiene and the planned-rule hygiene live in
+`devkit_spec.features.governance.usecases.<name>`.
 Document rule assets ship in the `docs` bundle; lifecycle rule assets ship in `spec`. Each owner deploys
 `rules/<name>/rule.py`, a thin subclass (devkit instantiates only classes a rule file defines), and the guide
 `rules/<name>/guide.md`, to `.devkit/managed/<owner>/rules/<name>/`. Keeping the logic in the package means one tested
@@ -522,7 +548,7 @@ both packages' `bundles/<owner>/bundle/rules/`.
 
 ### Milestone hygiene advisories
 
-The existing spec hygiene extension also checks repository milestone membership on the base. It reads direct proposal anchors only; rejected proposals are excluded and SPEC milestone metadata is ignored. It never claims to inspect unmerged branches.
+The `spec-rejected-proposals` hygiene extension also checks repository milestone membership on the base. It reads direct proposal anchors only; rejected proposals are excluded and SPEC milestone metadata is ignored. It never claims to inspect unmerged branches.
 
 | Code | Level | Condition and resolution |
 | --- | --- | --- |

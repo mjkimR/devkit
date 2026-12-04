@@ -1,0 +1,15 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-03T23:41:42.978142Z'
+status: completed
+summary: 'Capability rules carry [planned: <ID>] and [partial] markers parsed on rule title lines (record marker/work/malformed, flagged marker references, memo v3); RULE-document-reference never reports marker references; spec-planned-rules hygiene notices SPEC_PLANNED_WITHOUT_WORK, SPEC_PLANNED_WORK_ENDED, SPEC_PARTIAL_MALFORMED; worker inspect admits a proposal''s targets capability files (planned-rules); target-docs scaffold, docs/spec bundle guidance and twelve Living Spec documents updated'
+findings: []
+checks:
+  tests: 'PASS just test-affected --base 6147e6683 at 59a1a2dde: 7255 passed, 4 skipped, 1 known pre-existing failure (compact long-path RUN test); later commits are docs/specs only'
+  build: PASS pyright devkit-docs devkit-spec 0 errors; devkit sync --check OK
+  lint: PASS ruff check/format devkit-docs devkit-spec; devkit rules check --ci --base 6147e6683 errors=0; git diff --check clean
+diff_scope:
+  base: 6147e668302fe456e9ebcaf0dd1306a069b717c7
+  head: 408924b0ad7fb134e62add5a1d5a3c6741ee4819

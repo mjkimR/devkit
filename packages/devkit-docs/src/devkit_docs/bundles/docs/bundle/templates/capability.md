@@ -18,7 +18,7 @@ usecases:
 
 ## 3. Business Rules & Policies
 <!-- One EARS sentence per rule with an RFC 2119 keyword (capability-writing): [WHEN <event> | WHILE <state> | IF <condition> THEN | WHERE <feature>,] <system> MUST <response>. End a checked rule with its RULE-<slug> or test path. Observable contract only; route mechanism, private formats and syntax by living-spec-writing. -->
-<!-- The bold rule name derives the rule ID <CAP ID>#<slug> (lower-cased, other characters as '-'): keep it short and unique in this document; renaming it changes the ID. -->
+<!-- The bold rule name derives the rule ID <CAP ID>#<slug> (lower-cased, other characters as '-'): keep it short and unique in this document; renaming it changes the ID. Mark a rule not built yet `**Name**: [planned: <work ID>]` and one that holds in part `**Name**: [partial]`. -->
 1. **[Rule 1 Name]**: <!-- Rule specification and RFC 2119 keyword (MUST). -->
 2. **[Rule 2 Name]**: <!-- Rule specification and RFC 2119 keyword (MUST). -->
 3. **[Rule 3 Name]**: <!-- Rule specification and RFC 2119 keyword (SHOULD NOT). -->
