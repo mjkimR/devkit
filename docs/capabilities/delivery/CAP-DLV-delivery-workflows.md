@@ -159,6 +159,12 @@ sequence.
     the diff contradicts (P1), a new persisted format, identity derivation or ordering without a statement in its
     owner (P2), a new code without a documented trigger condition (P2) and new capability text that restates
     mechanism (P3) (`ADR-recorded-formal-docs-assessment`).
+    At every effort the implementer's `spec-sync` runs `devkit docs evidence <capability ID>... --uncovered` over the
+    capabilities holding a rule whose `[planned: <ID>]` marker the change removes (`CAP-DOCS-contract-evidence`), and
+    adds a `contract` marker test for each such rule it lists or states in the `reconcile.md` body why the rule has
+    none; `reconcile-reviewer` reports such a listed rule without that statement as P2. On
+    `EVIDENCE_PLUGIN_DISABLED`, `EVIDENCE_COLLECTION_UNAVAILABLE` or `EVIDENCE_COLLECTION_FAILED` the check is skipped
+    and named in the `reconcile-check` summary; it never blocks reconcile and reads no test results.
     Only medium permits omitting the initial reconcile reviewer when all affected contracts and documents are
     identified, agreement with the actual diff is directly demonstrated, and no unresolved contract interpretation or
     cross-component impact remains (behavior or agent-facing text changed in more than one package, in more than one

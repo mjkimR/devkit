@@ -14,7 +14,7 @@ created_at: 2026-12-03
 The user decided that accepted direction is written in capability bodies with a visible marker on the rule title,
 for example `[planned: PROP-…|SPEC-…]`, that a planned rule with no work reference or a terminal one yields a
 non-blocking hygiene notice, and that `partial` gets a short explicit marker (`SPEC-planned-rule-markers` directions 5
-and 6; `PROP-reconcile-rule-evidence` direction 3 names a platform-limited rule as the `partial` case).
+and 6; `SPEC-reconcile-rule-evidence` direction 3 names a platform-limited rule as the `partial` case).
 `ADR-capability-rule-ids` (accepted with `SPEC-capability-rule-ids`) defines a rule as a column-0 numbered item that starts with
 a bold span, derives its slug from the bold span only, and never yields rules from fenced or indented code or HTML
 comments. This decision fixes the marker grammar, what a marker may name, how the work reference is stored, which

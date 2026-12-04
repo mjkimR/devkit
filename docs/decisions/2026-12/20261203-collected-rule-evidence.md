@@ -14,7 +14,7 @@ created_at: 2026-12-03
 The user decided that the collected marker index is the sole evidence source, built by the same collection that
 validates the IDs, and that test results are never fetched or stored (`SPEC-contract-test-marker`). The evidence
 report of this proposal, the rule lookup and per-area status of `PROP-rule-status-lookup` and the reconcile check of
-`PROP-reconcile-rule-evidence` all need that index. pytest attaches markers through decorators, a module or class
+`SPEC-reconcile-rule-evidence` all need that index. pytest attaches markers through decorators, a module or class
 `pytestmark`, parametrize `pytest.param(marks=...)` and plugins, so a source scan cannot see the same set as
 collection.
 

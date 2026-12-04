@@ -27,6 +27,10 @@ Run at `living-spec-draft`, after `spec-review` passes; write `docs/` by the `li
      delivered rule, delete each rule a delivered replacement names, drop its `Replaces` sentence and give the
      replacement the replaced rule's name unless the change intends a new one. Re-point an undelivered rule to an
      open proposal or spec, or remove it and hand it off as deferred work.
+     - Run `devkit docs evidence <capability ID>... --uncovered` over the capabilities holding a delivered rule. If
+       it lists a delivered rule, add a `contract` marker test naming that rule, or state in the `reconcile.md` body
+       why the rule has none. If the command reports `EVIDENCE_PLUGIN_DISABLED`, `EVIDENCE_COLLECTION_UNAVAILABLE`
+       or `EVIDENCE_COLLECTION_FAILED`, name the skipped check in the `reconcile-check` summary.
    - Copy no user stories into `docs/` (they state the request, not the contract); fold the delivered behavior into
      the use cases it changes: steps, extensions with codes, postconditions, scenarios (`usecase-writing`).
 2. **Record**: create `reconcile.md` in the bundle with one target per changed Living Spec file, or no-impact
