@@ -2,7 +2,7 @@
 id: PROP-frontend-contract-evidence
 title: Contract evidence from frontend tests
 summary: Let rule evidence count frontend (Vitest) tests, so capability rules verified only by the viewer's frontend tests stop reporting unverified.
-status: draft                         # draft | reviewing | accepted
+status: reviewing                     # draft | reviewing | accepted
 created_at: 2026-12-04
 target_area: documents/
 priority: high                        # critical | high | medium | low
