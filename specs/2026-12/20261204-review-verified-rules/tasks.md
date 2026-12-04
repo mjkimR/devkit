@@ -27,7 +27,7 @@ plan: PLAN-review-verified-rules
 
 ## Phase 2: Backfill
 
-- [ ] **Task 2.1**: Judge each re-derived unverified rule once, record the table and add the `[review]` markers
+- [x] **Task 2.1**: Judge each re-derived unverified rule once, record the table and add the `[review]` markers
   - **_Boundary**: docs/capabilities/, specs/2026-12/20261204-review-verified-rules/materials/
   - _Requirements: AC-08_
   - **Verification**: `uv run devkit docs evidence --status unverified -n 0 --format json` and `--status review` compared with `materials/backfill-judgment.md`

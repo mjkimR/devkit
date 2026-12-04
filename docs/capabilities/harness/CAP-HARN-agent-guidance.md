@@ -75,9 +75,9 @@ directories and writes the guidance pointer into the root `AGENTS.md` block.
    the work by adding a spec Unit; Development never returns to Planning, and a wrong direction is a close (depth
    escalation, supersede or abandon) under a new slug. The mode is chosen per activity: `direct` by default,
    `local-orchestrated` and `cloud-pr` only on the user's instruction. Explicit user instructions take precedence.
-5. **Progressive disclosure**: a skill loads only the instructions and references of the current phase; a reference
+5. **Progressive disclosure**: [review] a skill loads only the instructions and references of the current phase; a reference
    names the moment to read it ("Read this before ...").
-6. **No session hijacking**: agents MUST NOT unilaterally terminate the user's session or stop active work without
+6. **No session hijacking**: [review] agents MUST NOT unilaterally terminate the user's session or stop active work without
    user direction.
 7. **Playbooks offered at intake, run on confirmation**: playbooks are occasional procedures, not part of routine
    delivery. The `spec` skill runs one `devkit playbook search "<English query>" --limit 3 --max-bytes 4096` as the
@@ -131,17 +131,17 @@ the spec bundle declares no context directory). Shared instructions and steering
 `devkit get-context docs`.
 The constitution's sections:
 
-1. **Context**: read it once per agent context and each relevant instruction before the action it governs; a
+1. **Context**: [review] read it once per agent context and each relevant instruction before the action it governs; a
    mandatory check wins over an instruction.
 2. **Living Spec and Scope**: `docs/` holds the current contract; feature specs are `specs/<YYYY-MM>/<YYYYMMDD>-<slug>/`;
    shared document context loaded through docs; namespaces under
    `docs/packages/<name>/`; references by full ID; Non-Goals and `_Boundary:` are the expected scope.
-3. **Classification and Authority**: the three axes, the `sdd-<planning-depth>[-<task-kind>]` workflow names, raising
+3. **Classification and Authority**: [review] the three axes, the `sdd-<planning-depth>[-<task-kind>]` workflow names, raising
    and lowering the depth, the approval boundaries `plan-accept`, `proposal-handoff` and `dev-integration` with
    `ask|auto`, task scope authorized by an explicit instruction, and policy read through `devkit spec policy`.
-4. **Verification and Completion**: compare diff, requirements, check results and Living Spec impact before
+4. **Verification and Completion**: [review] compare diff, requirements, check results and Living Spec impact before
    reporting completion; a `session` task reports in its final response or PR body.
-5. **Managed Files**: template paths, policy read through `devkit spec policy`, managed files changed only by override.
+5. **Managed Files**: [review] template paths, policy read through `devkit spec policy`, managed files changed only by override.
 
 ### 4.3 Shared Instructions and Guidance Pointers
 

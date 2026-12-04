@@ -36,35 +36,35 @@ structure and isolated deployment, not consumer behavior or performance.
 
 1. **Deployment**: WHEN testing or all is selected, the bundle MUST deploy the complete directory-form playbook
    while existing individual presets retain their asset sets. Tests: `packages/devkit-catalog/tests/integration/bundles/test_bundles.py`.
-2. **Entry**: WHEN the user explicitly invokes or confirms the playbook, the agent MUST treat that authority as
+2. **Entry**: [review] WHEN the user explicitly invokes or confirms the playbook, the agent MUST treat that authority as
    assessment only. Retrieval and selection start no assessment; proposed edits need the decision below.
-3. **Repository evidence**: WHEN establishing current facts, the agent MUST read actual code, tests, fixtures,
+3. **Repository evidence**: [review] WHEN establishing current facts, the agent MUST read actual code, tests, fixtures,
    scripts, runner configuration and CI before asking for facts available from the repository.
-4. **User aims**: WHERE relevant aims remain missing, the agent SHOULD ask concise bundled questions about
+4. **User aims**: [review] WHERE relevant aims remain missing, the agent SHOULD ask concise bundled questions about
    responsiveness, resources, delayed-detection tolerance and observer/repair availability needed for its recommendation.
    Preference clarification is neither edit consent, integration approval nor a policy-mode choice.
-5. **Recommendation**: WHEN evidence and aims are established, the agent MUST synthesize a concrete recommended
+5. **Recommendation**: [review] WHEN evidence and aims are established, the agent MUST synthesize a concrete recommended
    arrangement with prioritized aims, reasons, coverage/latency/resource/failure-detection tradeoffs, meaningful
    alternatives and remaining constraints. Evidence favoring the current setup supports a keep recommendation.
-6. **Resource safety**: BEFORE execution including collection, the agent MUST inspect hooks and prerequisites;
+6. **Resource safety**: [review] BEFORE execution including collection, the agent MUST inspect hooks and prerequisites;
    an unresolved resource boundary leaves the affected command unexecuted. Keep disposable data/services and
    credential-free evidence; never infer permission for paid providers or product-data modification.
-7. **Inventory**: WHEN assessing tests, the agent MUST record coverage, exclusions, overlap, commands/triggers,
+7. **Inventory**: [review] WHEN assessing tests, the agent MUST record coverage, exclusions, overlap, commands/triggers,
    required checks, measured cost and resource isolation separately. Directory names and tier labels establish
    neither E2E existence, cost nor independent execution; non-Python commands and costly integration retain ownership.
 8. **Independent groups**: IF complete required coverage cannot be mapped to supported independently runnable
    groups, THEN the agent MUST keep existing required commands synchronous. Proposed restructuring uses the same
    change-decision round; the assessment fabricates neither E2E nor empty coverage.
-9. **Native verification**: WHEN recommending iteration or scheduling, the agent MUST preserve native required
+9. **Native verification**: [review] WHEN recommending iteration or scheduling, the agent MUST preserve native required
    checks, affected-selection fallback and final integrated-result checks. Frequent existing unit/integration
    iteration and necessary selective E2E retain lint/types/rules/frontend checks without a blanket full-E2E policy.
-10. **Incomplete evidence**: IF a required prerequisite is unavailable or execution is failed, pending or unknown,
+10. **Incomplete evidence**: [review] IF a required prerequisite is unavailable or execution is failed, pending or unknown,
     THEN the report MUST preserve that state and unmet coverage. Optional skips name coverage they do not establish;
     intentionally absent checks differ from unavailable required checks.
-11. **Exact revision**: WHEN reporting asynchronous verification, the agent MUST retain tested SHA, command,
+11. **Exact revision**: [review] WHEN reporting asynchronous verification, the agent MUST retain tested SHA, command,
     selection baseline where applicable, run ID, outstanding coverage and collection action. Launch success or an
     ancestor's pass establishes no required descendant coverage.
-12. **Local example**: WHERE an active Host uses independently runnable groups, the recommendation SHOULD overlap
+12. **Local example**: [review] WHERE an active Host uses independently runnable groups, the recommendation SHOULD overlap
     selected asynchronous E2E after light required synchronous landed checks within existing completion rules.
     The direct Host owns bounded batches, collection, outstanding intervals and repair priority on failed/unknown
     results; an optional verifier assists and Git operators remain restricted to Git lifecycle work.
@@ -72,30 +72,30 @@ structure and isolated deployment, not consumer behavior or performance.
     synchronous in the worker's assigned worktree, including necessary selective E2E, and keep the Host's
     post-integration asynchronous lifecycle out of worker payloads. Directory location does not choose the role;
     direct/session work keeps native verification. Test: `packages/devkit-catalog/tests/integration/bundles/test_verification_ownership.py`.
-14. **Cloud example**: WHERE PR CI and nightly repair operate without an active Host, the recommendation SHOULD
+14. **Cloud example**: [review] WHERE PR CI and nightly repair operate without an active Host, the recommendation SHOULD
     explain required PR CI including existing required E2E coverage, failed-CI rework, automatic merge under existing authority and accepted
     nightly detection of potentially broken combined main. The example adds no latest-base prospective testing,
     forced refresh, merge queue, immediate postmerge CI or always-on Host prerequisite. Combined synchronous/CI
     commands and suites without E2E can still receive consultation and scheduling recommendations.
-15. **Existing requirements**: WHEN a scheduling recommendation would alter an existing required check, the agent
+15. **Existing requirements**: [review] WHEN a scheduling recommendation would alter an existing required check, the agent
     MUST route that requirement change through the same decision round and native approvals. The cloud example's
     intentionally absent immediate check does not silently remove consumer-required integrated-result checks.
-16. **Repair routing**: WHEN recommending nightly detection, the agent MUST identify the consumer's existing
+16. **Repair routing**: [review] WHEN recommending nightly detection, the agent MUST identify the consumer's existing
     repair mechanism or report its absence as a proposed candidate. No adapter/recipient schema is required.
 17. **Observation**: WHERE optional devkit execution is used, the agent MUST distinguish native outcome, observer
     completion and cleanup result. Timeout/interruption ends observation only; confirmed managed cancellation
     retains the checkout; guarded cleanup requires an eligible inactive environment and retains original
     outcomes/logs. Diagnostic artifacts favor retaining the checkout by default.
-18. **Result delivery**: WHEN recommending background waiting, the agent MUST name tool completion delivery or a
+18. **Result delivery**: [review] WHEN recommending background waiting, the agent MUST name tool completion delivery or a
     later collection action instead of promising push notification. One outstanding run is contention advice,
     not an executor limit; native-compatible alternatives remain valid without harness/spec installation.
-19. **Comparable evidence**: WHERE tuning is proposed, the agent MUST require comparable revision/selection,
+19. **Comparable evidence**: [review] WHERE tuning is proposed, the agent MUST require comparable revision/selection,
     identities, outcomes/skips, isolation and cleanup before default promotion. Report Host blocking separately
     from run count, native duration, setup and resource contention; incomplete evidence supports no speedup claim.
-20. **Decision**: WHEN presenting proposed edits, the agent MUST combine recommendation, reasons, meaningful
+20. **Decision**: [review] WHEN presenting proposed edits, the agent MUST combine recommendation, reasons, meaningful
     alternatives, exact scope and validation in the existing single change-decision round. An unattended assessment
     stops with no edits; unanswered candidates stay pending and approved work retains native integration approvals.
-21. **Evidence limits**: WHEN reporting results, the agent MUST distinguish executed tests from examples,
+21. **Evidence limits**: [review] WHEN reporting results, the agent MUST distinguish executed tests from examples,
     instruction walkthroughs and performance evidence. Keep raw logs outside versioned reports and identify
     retained evidence locations. Walkthrough: SPEC-test-playbook-verification-policy.
 

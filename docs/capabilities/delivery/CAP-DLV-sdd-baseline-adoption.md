@@ -46,12 +46,12 @@ adaptive development.
    parent-owned support agreement. Canonical formal nodes are retained, not legacy solely by kind. Missing required
    role documents or source evidence remain gaps; an unwarranted responsibility needs a bounded reason.
    Each item is `verified`, `gap` or `excluded`; exclusions name their reason and never count as verified coverage.
-4. **Actual evidence**: WHEN reporting verification, the agent MUST distinguish performed command/usage outcomes
+4. **Actual evidence**: [review] WHEN reporting verification, the agent MUST distinguish performed command/usage outcomes
    from failed, skipped or unavailable checks. Format-check success proves its checked conditions, not semantic readiness.
 5. **Readiness threshold**: IF a retained-scope mismatch or required document/check/usage evidence gap remains,
    THEN the agent MUST leave adoption unready. A user-selected scope change may remove an excluded item from
    retained scope; a required retained item cannot be waived into readiness.
-6. **Current choices**: WHEN drafting retained-choice documents, the agent MUST state current known reasons without
+6. **Current choices**: [review] WHEN drafting retained-choice documents, the agent MUST state current known reasons without
    invented past alternatives or approvals. Existing accurate documents and SDD history are preserved.
 7. **Exact activation effects**: WHEN the ready source, retained scope and policy effects are presented, the agent
    MUST obtain or reuse explicit user authority bound to those same approach and asset effects before activation.

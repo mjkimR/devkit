@@ -23,16 +23,16 @@ CAP-GATE-commit-gates owns command execution; CAP-DLV-review-refactor owns reque
    skill projection, rule or automatic configuration (`packages/devkit-catalog/tests/integration/bundles/test_bundles.py`).
 2. **Conditional context**: The instruction description MUST identify creation, configuration and extension as its
    reading trigger; the body is loaded only when relevant through the existing context mechanism.
-3. **Purpose**: Before adding an entry point, the agent SHOULD identify its operation, caller and existing execution
+3. **Purpose**: [review] Before adding an entry point, the agent SHOULD identify its operation, caller and existing execution
    path, reusing that path when it meets the caller's needs.
-4. **Distinct entry points**: The agent SHOULD add a wrapper or alias only for useful task composition, required
+4. **Distinct entry points**: [review] The agent SHOULD add a wrapper or alias only for useful task composition, required
    execution context or a distinct caller contract.
-5. **Interfaces**: The instruction SHOULD preserve established recipe names, keep commit checks fast and explicit,
+5. **Interfaces**: [review] The instruction SHOULD preserve established recipe names, keep commit checks fast and explicit,
    avoid duplicate hook checks, keep specialized help discoverable, and select MCP tools by caller needs rather
    than mirroring every CLI command.
-6. **Compatibility**: Extending an interface SHOULD preserve existing public commands; removing one is a separate
+6. **Compatibility**: [review] Extending an interface SHOULD preserve existing public commands; removing one is a separate
    compatibility decision. Unused hypothetical tasks do not justify new placeholder commands.
-7. **Verification**: The agent SHOULD verify retained entry points from their documented working directory with
+7. **Verification**: [review] The agent SHOULD verify retained entry points from their documented working directory with
    their required tools and confirm each addition has a purpose.
 
 ## 3. Interfaces
