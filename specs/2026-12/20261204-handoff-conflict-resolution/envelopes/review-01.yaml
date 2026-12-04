@@ -1,0 +1,23 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-04T03:04:28.928693Z'
+status: completed
+summary: 'code-reviewer (nested subagent, native): AC-01..AC-08 met and tested; AC-08 replay rerun independently 10/10 settled with the replay table sides; one P3 on non-UTF-8 path names'
+findings:
+- issue: 'An unmerged path whose name is not valid UTF-8 crashes the run with UNEXPECTED_ERROR (exit 2): paths are decoded with surrogateescape but the cat-file input is encoded with plain .encode()'
+  evidence: packages/devkit-spec/src/devkit_spec/features/proposals/usecases/conflicts.py:90,100,120; probe scratch/review-01/probe_nonutf8.sh
+  failure_condition: A merge stopped on conflicts includes an unmerged path with non-UTF-8 bytes in its name; no path is classified or reported (index unchanged)
+  suggested_action: Encode cat-file input with utf-8 surrogateescape or report such a path as unsettled; add a regression test built with git update-index --index-info
+  resolution: open
+  severity: P3
+assumptions:
+- 'route: native code-reviewer subagent, isolation preferred; pre/post index snapshot f7246ed22 unchanged'
+checks:
+  tests: PASS uv run pytest unit and integration files of the unit, 40 passed, rerun by reviewer
+  lint: SKIP not rerun; implementer reports PASS ruff, pyright, devkit rules check --ci --base 3eb34b346 at 398c696cceeb8ce32bc6c92ae94dcb60e61487a1
+  replay: PASS AC-08 reviewer rerun 10/10 settled, exit 0 x4
+diff_scope:
+  base: 3eb34b3464441ec06dd862883b327a3efb4767bb
+  head: 398c696cceeb8ce32bc6c92ae94dcb60e61487a1
