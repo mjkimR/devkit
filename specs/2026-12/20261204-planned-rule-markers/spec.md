@@ -8,11 +8,16 @@ depends_on:
   - SPEC-capability-rule-ids
   - SPEC-unmerged-proposal-rejection
 decomposed_from: PROP-capability-contract-status
-related_capabilities: []
-related_usecases: []
+related_capabilities:
+  - CAP-DOCS-document-model
+  - CAP-DOCS-document-lookup
+  - CAP-GOV-spec-rules
+  - CAP-DLV-proposal-planning
+  - CAP-DLV-delivery-roles
+related_usecases:
+  - UC-keep-the-living-spec-consistent
 workflow: sdd-spec-feature
 ---
-<!-- devkit:skeleton -->
 
 # [SPEC-planned-rule-markers] In-text planned and partial rule markers with relaxed living-spec guidance
 
@@ -22,152 +27,150 @@ Handed off from proposal PROP-planned-rule-markers on 2026-12-04.
 - **Preserved Materials**: `docs/materials/2026-12/20261204-planned-rule-markers`
 - Target Docs Blueprint: `PROP-planned-rule-markers-target` (Living Spec targets for this plan and reconcile.md)
 
-### 1. Background & Hypothesis
+### 1.1 Background & Hypothesis
 
 This proposal is decomposed from the draft ~~PROP-capability-contract-status~~ (size XL, last present at 18da2c8dd). That draft found that
 capability documents must describe current behavior only (`living-spec-writing`; spec constitution §2 calls `docs/`
 "the Living Spec: the current capabilities"), so accepted direction lives in separate prose such as a proposal's or
-spec's `target-docs.md`. An agent reading a capability cannot see what is accepted but not yet built, and links between
-a rule, its decisions, its code and its verifying tests are loose and document-level. The Living Spec then held 59 CAP
-documents (about 14k lines) with 654 bold-named numbered rules, only 33 of which cite their enforcing check.
+spec's `target-docs.md`. An agent reading a capability cannot see what is accepted but not yet built. Some CAP
+documents carry ad-hoc future wording (for example `CAP-COLL-shared-artifacts` and `CAP-HARN-agent-guidance`) without a
+convention for it.
 
-Because capability documents must describe current behavior only, accepted direction lives in `target-docs.md`
-prose outside the contract. Some CAP documents already carry ad-hoc planned or follow-up wording against the current
-rule (for example `CAP-COLL-shared-artifacts` and `CAP-HARN-agent-guidance`), which shows the need without a convention
-for it.
+Hypothesis (inherited): when accepted direction is written in place on the capability rule with a visible marker,
+agents read one contract for both current behavior and the direction to stay compatible with.
 
-Hypothesis (inherited): when each capability rule has a stable ID, evidence tests point at that ID, status is computed
-from those tests and from a visible in-text marker, and accepted direction is written in place with that marker,
-agents read one contract for both current behavior and the direction to stay compatible with, and evidence gaps become
-measurable instead of anecdotal.
+### 1.2 Decisions
+
+`ADR-rule-markers` fixes the marker grammar, the rule record and reference fields and the hygiene notices;
+`ADR-planned-direction-placement` fixes what Planning writes as planned rules, what `target-docs.md` keeps, who
+removes markers and the guidance changes. `PROP-planned-rule-markers-target` holds the exact Living Spec and guidance
+text. This spec implements them as accepted; it changes no architecture MUST and adds no feature edge.
+
+### 1.3 Premise check against the base
+
+At the handoff base 6147e6683 `SPEC-capability-rule-ids` and `SPEC-unmerged-proposal-rejection` are completed, so
+rule IDs, `@pytest.mark.contract` and the unmerged rejection procedure are in place. No capability document holds
+`[planned` or `[partial` text, so no existing text is reinterpreted. The five ad-hoc wording sites of the blueprint
+inventory are present as quoted. The spec-pointer guidance line no longer says "current-state Living Spec", so the
+`CAP-HARN-agent-guidance` sentence that quotes it is already stale; this spec applies the blueprint wording and
+records the drift as feedback instead of widening scope (assumption).
+
+Assumption: the rule record gains a third field besides `marker` and `work`, `malformed` (true when the bracket at the
+marker position does not match the grammar), because `ADR-rule-markers` 8 needs to tell a `partial` with an argument
+from a valid one and the record keeps no marker text. It is a record attribute stored in the parse memo, not a new
+JSON key.
 
 ## 2. User Stories
 
-- **US-1**: As a developer/agent, I want to implement In-text planned and partial rule markers with relaxed living-spec guidance so that system capabilities are extended.
+- **US-1**: As an agent reading a capability, I want rules not yet built to carry a visible `[planned: <ID>]` marker
+  naming the work that delivers them, so that I design toward them without mistaking them for current behavior.
+- **US-2**: As a Planning worker, I want to write the rules my proposal adds or replaces in their owner capability
+  documents, with my write scope and worker inspection admitting those files, so that accepted direction lives in the
+  contract.
+- **US-3**: As a maintainer, I want non-blocking hygiene notices for planned rules whose work is missing or ended and
+  for malformed `partial` markers, so that leftovers surface without blocking commits or CI.
+- **US-4**: As a later proposal that computes rule status, I want the parsed marker on the rule record and the marker
+  reference flagged, so that status can be computed from them.
+
+The postcondition of `UC-keep-the-living-spec-consistent` changes: the Living Spec also holds accepted direction
+marked on its rules.
 
 ## 3. Non-Goals
 
-1. **Scope Excluded**: <what this change will not do>
+1. **Scope Excluded**: hand-maintained status documents or status fields, and stored status reports, test results
+   or per-rule verification SHAs.
+2. **Scope Excluded**: any blocking check for planned rules; the new advisories are notices.
+3. **Scope Excluded**: computing rule status from markers or tests, exposing `marker` and `work` in `devkit docs
+   resolve` JSON `rules` items, and reconcile rule evidence (the scope of the dependent proposals
+   `PROP-rule-status-lookup` and `PROP-reconcile-rule-evidence`).
+4. **Scope Excluded**: usecase-derived status display in the viewer.
+5. **Scope Excluded**: the rejection procedure (`SPEC-unmerged-proposal-rejection` owns it; `CAP-DLV-proposal-planning`
+   rule 9 is not changed here).
+6. **Scope Excluded**: converting existing ad-hoc wording into markers; none sits on a rule or names accepted work.
 
 ## 4. Acceptance Criteria & Behavioral Contracts
 
-### [AC-01] <scenario>
-- **Given** <precondition>
-- **When** <action>
-- **Then** <expected result>
+Example IDs below (PROP-x, SPEC-y and the like) are fixtures, written as plain text.
 
-## 5. Carried Proposal Notes
+### [AC-01] Marker grammar on capability rule lines
 
-Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+- **Given** a capability document whose column-0 bold-named numbered items read `1. **A**: [planned: PROP-x] text`,
+  `2. **B.** [planned: SPEC-y] text`, `3. **C** [partial] text` and `4. **D**: [planned: PROP-x] [partial] text`
+- **When** the document is parsed (`parse_document`)
+- **Then** the rules have `marker` `planned`, `planned`, `partial`, `planned`, `work` PROP-x, SPEC-y, null, PROP-x,
+  `malformed` false, and the slugs `a`, `b`, `c`, `d` of the bold names alone; the second bracket on D is rule text.
 
-### 2. Technical Spike Questions
+### [AC-02] Lookalikes and examples never parse as valid markers
 
-- **Q4**: Exact syntax of the planned marker (`[planned: PROP-…|SPEC-…]`) and the `partial` marker on a rule title, and how `RULE-*` checks parse them without false matches in examples.
+- **Given** a capability body with the marker text inside a fenced block, an indented code block, an HTML comment, a
+  bullet, a nested item, an unnamed numbered item, a prose paragraph, a rule written `**E** [planned: PROP-x]: text`
+  (a link label), a rule written `**F**: [partially done]`, and a non-capability document holding a canonical marker
+- **When** each is parsed
+- **Then** none yields a marker; and rules written `**G**: [planned]`, `**H**: [planned: PROP-a PROP-b]`,
+  `**I**: [planned - PROP-x]` and `**J**: [partial: PROP-x]` yield marker `planned`, `planned`, `planned`, `partial`
+  with `work` null and `malformed` true.
 
-### 3. Proposed Design & Impact
+### [AC-03] The marker's work ID is a flagged body reference
 
-Decided direction inherited from the parent (user), numbered as in the parent:
+- **Given** rule `1. **A**: [planned: PROP-x] text` at line L of capability CAP-A-x
+- **When** the document is parsed and `devkit docs refs PROP-x --direction in --format json` runs on a workspace where
+  PROP-x exists
+- **Then** the capability has one body reference to PROP-x at line L with offsets covering the ID only and `marker`
+  `planned`, every other reference has `marker` null, the JSON reference object carries the `marker` key, the parse
+  memo round-trips `marker`, `work`, `malformed` and the reference `marker` under a raised format version, and the
+  handoff ID rewrite of PROP-x to SPEC-x rewrites the marker to `[planned: SPEC-x]`.
 
-5. Planned direction is written directly in CAP bodies with a visible in-text marker on the rule title, for example
-   `[planned: PROP-…|SPEC-…]`, so a raw file read cannot mistake it for current behavior. By convention the base
-   branch carries only direction from an accepted proposal or an open spec; a proposal under review writes it in its
-   own worktree. A planned rule with no work reference, or one referencing a terminal work item, yields a hygiene
-   notice (for example `PLANNED_WITHOUT_WORK`) and never blocks.
-6. Agent guidance: a planned rule is a constraint to design toward and stay compatible with, not work to do unless
-   the current task is the referenced PROP or SPEC.
-9. The "current behavior only" constraint in `living-spec-writing` and the constitution §2 wording are relaxed
-   accordingly, and `target-docs.md` shrinks to what the CAP bodies cannot carry.
+### [AC-04] `RULE-document-reference` never reports a marker reference
 
-Scope:
+- **Given** a capability whose planned rules name a missing PROP-gone, an alias of an existing proposal, and a
+  handed-off PROP-done whose SPEC-done exists
+- **When** `devkit rules check` runs on it and then `devkit rules fix`
+- **Then** the check reports no violation for any marker reference, and the fix rewrites the alias to the canonical
+  ID and PROP-done to SPEC-done inside the markers.
 
-- Define the planned and partial marker syntax and parsing that ignores examples.
-- Add a non-blocking `PLANNED_WITHOUT_WORK` notice for a planned rule with no work reference or a terminal one.
-- Relax `living-spec-writing` and the constitution §2 wording (spec bundle `AGENTS.md.jinja`).
-- Guidance: planned rules are compatibility constraints, implemented only when the current task is the referenced PROP
-  or SPEC.
-- Shrink `target-docs.md` scaffolding and guidance to what CAP bodies cannot carry.
-- Replace ad-hoc planned or follow-up wording (for example in `CAP-COLL-shared-artifacts` and `CAP-HARN-agent-guidance`)
-  with markers.
+### [AC-05] Planned-rule hygiene notices
 
-Sequencing: Depends on `SPEC-capability-rule-ids` and `SPEC-unmerged-proposal-rejection`. Must precede
-`PROP-rule-status-lookup`. Its Development integrates only after `SPEC-unmerged-proposal-rejection` lands, so the
-rejection procedure no longer merges a rejected Planning branch and no rejected direction reaches the base as planned
-rules.
+- **Given** a workspace with the spec bundle installed and capability rules marked `[planned]` (no ID),
+  `[planned: ADR-x]`, a rejected proposal, a completed spec, a PROP ID that resolves to nothing, a PROP ID of a
+  handed-off proposal whose completed SPEC exists, `[partial: PROP-x]`, and others naming draft, reviewing and accepted
+  proposals and draft, planned and in-progress specs
+- **When** `devkit rules check -p hygiene` runs over the whole workspace
+- **Then** it prints one `NOTICE` per affected rule: `SPEC_PLANNED_WITHOUT_WORK` for the first two,
+  `SPEC_PLANNED_WORK_ENDED` for the next four and `SPEC_PARTIAL_MALFORMED` for the partial one, each message naming
+  `<CAP ID>#<slug>` and `[TARGET]` `<path>:<line>`; the non-terminal work items raise nothing; the exit code is `0`;
+  and a project without the spec bundle gets none of them.
 
-Non-Goals:
+### [AC-06] Worker inspection admits a proposal's planned-rule files
 
-- Hand-maintained status documents or status fields.
-- Storing generated status reports, test results or per-rule verification SHAs.
-- Blocking checks for planned rules without work.
-- Usecase-derived status display in the viewer (deferred by the user; a later proposal may add it).
-- Computing rule status from markers or tests (`PROP-rule-status-lookup`).
+- **Given** a committed proposal unit whose `target-docs.md` `targets` list a capability file under
+  `docs/capabilities/`, one under a namespace's `docs/packages/<name>/capabilities/` and a use case file
+- **When** `devkit spec worker inspect` derives the scope
+- **Then** the scope holds the unit directory (source `unit`) and the two capability files with source
+  `planned-rules`, and not the use case file; a proposal without `target-docs.md` keeps only the unit directory.
 
-Transition cost is not a constraint (user).
+### [AC-07] The `target-docs.md` scaffold names only what capability bodies cannot carry
 
-#### Planning decisions
+- **Given** `devkit spec proposal new <slug> --with-target-docs`
+- **When** the scaffold is written
+- **Then** its intro names "the Living Spec changes that capability bodies do not carry as planned rules" and its
+  §1 placeholder is the blueprint §4 text that directs added and replacing rules into the owner documents.
 
-Q4 is settled by `ADR-rule-markers`; where direction lives and who writes it by `ADR-planned-direction-placement`.
-The exact Living Spec and guidance changes are in `PROP-planned-rule-markers-target`.
+### [AC-08] Guidance admits planned rules and tells agents to design toward them
 
-- **Q4, syntax**: `N. **Name**: [planned: <ID>] <rule text>`, the marker right after the bold name and its colon
-  (also read without the colon); a bracket followed by `:` is a link label the document model masks, so it is never
-  a marker. `[partial]` takes no argument and means a lasting limit stated in the rule, so remaining
-  work is a separate planned rule. One marker per rule; the marker never changes the rule slug.
-- **Q4, examples**: markers are read only at that position on rule item lines of capability documents, so fences,
-  indented code, comments, prose, nested and unnamed items and other document kinds never match. A
-  `[planned`/`[partial` bracket at the position that does not parse is still a marker, with no valid work, so it
-  surfaces instead of reading as current behavior.
-- **Q4, references**: a `planned` marker names exactly one `PROP-` or `SPEC-` ID; the ID is a parsed body reference
-  flagged `marker: planned`, so handoff rewrites it to the spec ID and `devkit docs refs <ID> --direction in` lists
-  the planned rules. `RULE-document-reference` never reports a marker reference, so nothing blocks; its fix still
-  rewrites alias and handed-off targets in markers. A planned rule cites only documents that exist on its branch.
-- **Q4, notices**: devkit-spec's `devkit.hygiene` extension `spec-planned-rules` (whole-workspace
-  `devkit rules check -p hygiene` only) returns `NOTICE` advisories `SPEC_PLANNED_WITHOUT_WORK` (no valid PROP/SPEC
-  ID), `SPEC_PLANNED_WORK_ENDED` (rejected proposal, completed spec, or nothing resolves; a missing `PROP-<slug>`
-  follows to `SPEC-<slug>`) and `SPEC_PARTIAL_MALFORMED`. Status comes from the document index; draft, reviewing
-  and accepted proposals and unfinished specs raise nothing. A hygiene extension rather than a `RULE-*` rule because
-  rule violations carry no code of their own.
-- **Placement**: Planning writes added rules and replacing rules (new name, first sentence `Replaces **<name>**.`) as
-  planned rules in the owner capability documents on `plan-<slug>`; removals, new or retired documents, non-rule
-  sections, use cases, Screens, architecture and governance stay in `target-docs.md`, whose `targets` also list the
-  capability files with planned rules and become the Planning write scope (`devkit spec worker inspect` derives it).
-  `spec-sync` removes delivered markers and gives a delivered replacement the replaced rule's name, so rule IDs
-  survive behavior changes.
-- **Rejection** (q1, user): a rejected proposal's `plan-<slug>` branch is never merged, so its planned rules never
-  reach the base; the rejection is recorded as an ADR stating the direction not taken and why, and the branch is
-  deleted. The Host refined it, and the user accepted the refinements: an ADR only for a lasting rejection likely to come up again, useful research carried
-  into that ADR or `docs/materials/` first, incoming edges handled by the existing prerequisite disposition and
-  feedback retirement, and a draft with no Planning branch deleted as today. Changing the procedure touches rule 9 of
-  `CAP-DLV-proposal-planning`, `CAP-DLV-proposal-authoring` (`SPEC_PROPOSAL_REJECTED_PENDING`),
-  `CAP-DLV-delivery-workflows`, two use cases, about a dozen spec bundle files and the rejected-proposal hygiene code
-  (`docs/materials/2026-12/20261204-planned-rule-markers/rejection-procedure-follow-up.md`), applies to every proposal with or without planned rules, and is
-  deliverable alone. The user chose to split it (challenger round 2): `SPEC-unmerged-proposal-rejection` owns it;
-  this proposal changes no rejection text and depends on it for the order above. Its own paths that end a
-  proposal without delivery do change: a Planning return for decomposition restores the capability files in
-  `targets` to their merge-base content, and a supersede or abandon close deletes the proposal's planned rules
-  (`ADR-planned-direction-placement` 4; challenger round 2).
-- **Guidance**: exact new wording for the docs constitution, `living-spec-writing`, `capability-writing`, the
-  capability template, the spec constitution §2, `planning.md`, the `planning-worker` contract, the Planning payload,
-  `proposals-catalog.md`, `spec-sync` and the `target-docs.md` scaffold is in the blueprint §4-§5.
-- **Ad-hoc wording**: four places describe unaccepted future direction (`CAP-COLL-shared-artifacts`,
-  `CAP-COLL-work-scope-registry`, `CAP-HARN-agent-guidance`, `CAP-DIST-in-repo-bundles` §7); none is on a rule or
-  names accepted work, so they become current-state limits or are deleted rather than converted to markers. No
-  existing `partial` case was found; the first one is written when a delivered rule needs it.
-- **Boundaries**: `owns` adds the documents parser and governance features of devkit-docs, devkit-spec's governance
-  and worker features, its error module and `pyproject.toml` (entry point), and one use case. No
-  `.devkit/architecture.toml` change: every new import follows an existing `feature_dependencies` edge.
-- **Size**: one spec, one task kind, small code in four features and text in about fifteen files; `M` holds with the
-  rejection procedure left to `SPEC-unmerged-proposal-rejection` (with it, about thirty files and a second code area: beyond `M`).
-  `dev_effort` stays `medium`.
+- **Given** the docs and spec bundle sources after this change and `devkit sync`
+- **When** an agent reads the docs constitution, `living-spec-writing`, `capability-writing`, the capability
+  template, the spec constitution §2, `planning.md`, `planning-worker`, the Planning payload, `proposals-catalog.md`,
+  `spec-sync`, `backlog.md` and `depth-and-close.md`
+- **Then** each carries the blueprint §5 wording: only marked rules state unbuilt behavior, the canonical grammar with
+  its colon caveat, planned rules are compatibility constraints implemented only by the work they name, Planning writes
+  them and lists their files in `targets`, `spec-sync` removes delivered markers, and decomposition returns and
+  supersede or abandon closes remove them; `devkit sync --check` exits `0`.
 
-### 4. Lifecycle & Retirement Criteria
+### [AC-09] The Living Spec reflects the markers and drops ad-hoc direction
 
-- Decomposed from ~~PROP-capability-contract-status~~ into `MS-capability-contract-status`; the parent draft is deleted in
-  the decomposition commit.
-- On acceptance: `devkit spec proposal accept planned-rule-markers --by user` (after Planning, or `--direct` for an eligible draft)
-  and handoff with `devkit spec proposal handoff planned-rule-markers`; decisions become ADRs at handoff.
-- On rejection: no worker runs and status: rejected is never written on the base. One base commit deletes this
-  proposal and keeps what is still useful (the rejection ADR when the rejection is lasting, research, open feedback,
-  the prerequisite disposition), with the user's decision and reason as a decision sentence in its message (no quote);
-  then devkit worktree finish plan-planned-rule-markers --discard deletes the Planning branch unmerged.
-
+- **Given** the capability and use case targets of `PROP-planned-rule-markers-target`
+- **When** the change lands
+- **Then** `CAP-DOCS-document-model`, `CAP-DOCS-document-lookup`, `CAP-GOV-spec-rules`, `CAP-DLV-proposal-planning`
+  and `CAP-DLV-delivery-roles` state the blueprint §1 changes, the five ad-hoc wording sites are rewritten or deleted
+  as its inventory says, `UC-keep-the-living-spec-consistent` carries the new postcondition, no capability rule of
+  the base carries a marker, and `devkit rules check --ci` reports no violation.
