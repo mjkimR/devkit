@@ -41,8 +41,9 @@ Write each rule as one EARS sentence with an RFC 2119 keyword. Choose the templa
   Write remaining work as a separate planned rule.
 - Mark a rule verified by review instead of a test with a bare `[review]`: `3. **Name**: [review] <rule text>`. Use
   it only when checking the rule needs an agent or a human to act or judge (guidance or judgment no assertion can
-  check); never on a rule any part of which a deterministic test of code, a command's output, an exit code, a file
-  or an index can check, even when its text names review. Guidance wording in a bundle asset is no such part.
+  check); never on a rule any part of which a deterministic test of code, a command's output, an exit code or the
+  structure of an index or shipped file can check, even when its text names review. Guidance wording in a bundle
+  asset is no such part, and an agent-written report or record is not a shipped file.
 - When `RULE_REVIEW_TESTED` names a rule, remove its `[review]` marker: a counted test now verifies it.
 - When the work lands, remove the marker, delete the rule it replaces, drop the `Replaces` sentence and give the
   replacement the replaced rule's name unless the change intends a new one, so the rule ID stays.
