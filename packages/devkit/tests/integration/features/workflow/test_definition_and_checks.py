@@ -340,3 +340,33 @@ def test_definition_repository_targets_read_and_parse_errors(tmp_path: Path, con
     assert caught.value.code == "WORKFLOW_DEFINITION_INVALID"
     assert caught.value.target_files == (path.as_posix(),)
     assert str(path) in str(caught.value)
+
+
+# Prose that mimics frontmatter, stage keys, checks and a malformed YAML line: none of it may reach the engine.
+HOSTILE_BODY = (
+    "\n---\nid: hijack\nstages: []\n---\n\n"
+    "- id: smuggled\n  human_gate: hijack\n  exit: [unregistered-check]\n"
+    "gates: { hijack: { answer: given } }\n{{ not: [yaml\n"
+)
+
+
+@pytest.mark.contract("CAP-DLV-workflow-orchestration#procedure-is-data")
+def test_the_definition_body_is_never_parsed(tmp_path: Path) -> None:
+    head, _, body = WORKFLOW.partition("\n---\n")
+    assert body.strip()  # the shipped fixture carries prose gate rules
+    assert parse_definition(head + "\n---\n" + HOSTILE_BODY) == parse_definition(WORKFLOW)
+    assert parse_definition(head + "\n---\n") == parse_definition(WORKFLOW)
+
+    root = simple_workspace(tmp_path)
+    assert run_cli("new", "-w", str(root), "u").exit_code == 0
+
+    def observe() -> tuple[str, str]:
+        validated = run_cli("validate", "-w", str(root), "--format", "json")
+        stepped = run_cli("next", "-w", str(root), "--unit", SIMPLE_UNIT, "--no-lint", "--format", "json")
+        assert validated.exit_code == 0 and stepped.exit_code == 0, validated.output + stepped.output
+        return validated.stdout, stepped.stdout
+
+    plain = observe()
+    definition = root / ".devkit/workflows/w.md"
+    definition.write_text(definition.read_text() + HOSTILE_BODY)
+    assert observe() == plain

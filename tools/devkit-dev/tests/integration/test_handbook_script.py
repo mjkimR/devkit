@@ -310,6 +310,22 @@ def test_verification_rejects_an_inaccurate_page(script, handbook, narrative, co
     assert any(f"page=en/concepts.md line=3 code={code}" in line for line in findings), findings
 
 
+@pytest.mark.contract("CAP-DLV-release-handbook#no-index-entry")
+def test_a_page_with_id_frontmatter_is_rejected(script, handbook):
+    write(
+        handbook,
+        {
+            "handbook/en/concepts.md": "---\nid: CAP-DIST-bundles\n---\n\n# Concepts\n\nBody.\n",
+            "handbook/ko/concepts.md": "# 개념\n",
+        },
+    )
+    run(script, handbook, "stamp", "ko/concepts.md")
+    result = run(script, handbook, "verify")
+    assert result.exit_code == 1
+    findings = [line for line in lines(result) if "code=HANDBOOK_FRONTMATTER_ID" in line]
+    assert len(findings) == 1 and "page=en/concepts.md line=1 " in findings[0], lines(result)
+
+
 def test_normative_keywords_inside_code_are_allowed(script, handbook):
     write(handbook, {"handbook/en/concepts.md": "# Concepts\n\nThe word `MUST` is quoted.\n"})
     write(handbook, {"handbook/ko/concepts.md": "# 개념\n"})

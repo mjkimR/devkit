@@ -226,3 +226,28 @@ def test_rejected_proposal_feedback_is_discoverable_with_namespace(workspace: Pa
     assert index.resolve("FB-observed").path == feedback
     assert not index.is_historical(index.resolve("FB-observed"))
     assert list(index.incoming("PROP-review")) == ["FB-observed"]
+
+
+@pytest.mark.contract("CAP-DOCS-document-lookup#namespaces-ignored-for-identity")
+def test_identity_commands_find_a_document_of_another_namespace(
+    monorepo: Path, write: Write, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    write("docs/packages/api/usecases/core/UC-api-x.md", _doc("UC-api-x") + "Uses `CAP-WEB-search`.\n")
+    write("docs/packages/web/decisions/ADR-web-old.md", _doc("ADR-web-old").replace("active", "accepted"))
+    write(
+        "docs/packages/web/decisions/ADR-web-new.md",
+        _doc("ADR-web-new", "supersedes: ADR-web-old\n").replace("active", "accepted"),
+    )
+    monkeypatch.chdir(monorepo / "services/api/src")
+    assert "CAP-WEB-search" not in _ids(_docs(monorepo, "list", "--format", "json"))  # list narrows to api
+    resolved = _docs(monorepo, "resolve", "CAP-WEB-search", "--format", "json")
+    assert resolved.exit_code == 0, resolved.output
+    assert [document["id"] for document in json.loads(resolved.stdout)["documents"]] == ["CAP-WEB-search"]
+    incoming = _docs(monorepo, "refs", "CAP-WEB-search", "--direction", "in")
+    assert incoming.exit_code == 0, incoming.output
+    assert incoming.stdout.splitlines()[0].startswith("[REF: UC-api-x path=docs/packages/api/")
+    outgoing = _docs(monorepo, "refs", "UC-api-x")
+    assert outgoing.stdout.splitlines()[0].startswith("[REF: CAP-WEB-search path=docs/packages/web/")
+    supersession = _docs(monorepo, "supersession", "ADR-web-old", "--format", "json")
+    assert supersession.exit_code == 0, supersession.output
+    assert [item["id"] for item in json.loads(supersession.stdout)["superseded_by"]] == ["ADR-web-new"]

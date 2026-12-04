@@ -135,3 +135,28 @@ def test_a_failed_overlay_is_a_warning_under_strict(
     _install(monkeypatch, a=None)
     assert _list(workspace).exit_code == 0
     assert _list(workspace, "--strict").exit_code == 1
+
+
+@pytest.mark.contract("CAP-DOCS-document-lookup#display-only")
+def test_an_overlay_writes_nothing_and_lookups_read_the_declared_status(
+    workspace: Path, write: Write, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    write("docs/capabilities/core/CAP-CORE-x.md", CAPABILITY)
+    write("docs/usecases/core/UC-a.md", "---\nid: UC-a\ntitle: A\nstatus: active\n---\nUses `CAP-CORE-x`.\n")
+    _install(monkeypatch, a=_reviewing)
+    files = {path: path.read_bytes() for path in workspace.rglob("*") if path.is_file()}
+
+    def run(*args: str) -> Result:
+        result = CliRunner().invoke(devkit_cli, ["docs", *args, "-w", str(workspace)])
+        assert result.exit_code == 0, result.output
+        return result
+
+    listed = json.loads(run("list", "--format", "json").stdout)["documents"]
+    assert {record["id"]: record["status"] for record in listed}["CAP-CORE-x"] == "reviewing"  # the overlay ran
+    [resolved] = json.loads(run("resolve", "CAP-CORE-x", "--format", "json").stdout)["documents"]
+    assert resolved["status"] == "active"
+    assert run("refs", "UC-a").stdout.splitlines()[0].startswith("[REF: CAP-CORE-x ")
+    assert " status=active " in run("refs", "UC-a").stdout.splitlines()[0]
+    hits = json.loads(run("search", "CAP-CORE-x", "--mode", "lexical", "--format", "json").stdout)["hits"]
+    assert hits[0]["id"] == "CAP-CORE-x" and hits[0]["status"] == "active"
+    assert {path: path.read_bytes() for path in workspace.rglob("*") if path.is_file()} == files

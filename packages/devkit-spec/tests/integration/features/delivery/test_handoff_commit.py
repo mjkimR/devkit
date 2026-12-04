@@ -198,3 +198,25 @@ def test_the_plain_handoff_stays_write_only(base: Path) -> None:
     assert " commit=" not in result.stdout.splitlines()[0]
     assert git(worktree, "rev-parse", "HEAD") == before
     assert git(worktree, "status", "--porcelain", "--untracked-files=all") != ""
+
+
+@pytest.mark.contract("CAP-DLV-proposal-handoff#verification-boundary")
+def test_a_handoff_reports_its_git_effects_and_leaves_landed_verification_pending(base: Path) -> None:
+    result = CliRunner().invoke(
+        proposal_group, ["handoff", "idea", "--effort", "low", "-w", str(base), "--format", "json"]
+    )
+
+    assert result.exit_code == 0, result.output
+    payload = json.loads(result.stdout)
+    worktree = _worktree(base)
+    # The confirmed Git effects: the created worktree and the handoff commit HEAD names.
+    assert payload["status"] == "handed_off" and payload["errors"] == []
+    assert payload["worktree"]["created"] is True and payload["commit"] == git(worktree, "rev-parse", "HEAD")
+    # No landed-head verification is claimed: the exit 0 is the Git effects, never a final-test pass.
+    assert not {"verification", "landed_sha", "target_sha"} & set(payload)
+    # That verification stays ahead in the handed-off unit, which starts Development.
+    unit = payload["handoff"]["dir"]
+    assert payload["next_command"] == f"uv run devkit workflow next --unit {unit}"
+    step = json.loads(_cli(worktree, "workflow", "next", "--unit", unit, "--no-lint", "--format", "json"))
+    assert step["stage"]["id"] not in {"final-change-report", "integration-approval", "integrate", "merge"}
+    assert not {"final-change-report", "integrate"} & set(step["done"])

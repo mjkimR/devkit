@@ -1,5 +1,6 @@
 from pathlib import Path
 
+import pytest
 from devkit_agt.features.rules import RuleRegistry
 
 
@@ -115,3 +116,44 @@ class Limits(BaseRule):
     assert registry.errors == [] and rule.description == "at most 3"
     assert rule.check(None) == []  # type: ignore[arg-type]
     assert guide_path(rule) == (package / "limits.md").resolve()
+
+
+@pytest.mark.contract("CAP-GOV-rules-engine#no-built-in-document-model")
+def test_the_default_registry_holds_only_repository_agnostic_rules(tmp_path: Path) -> None:
+    import ast
+    import inspect
+
+    from devkit_agt.features.rules import default_rule_registry
+    from devkit_agt.features.rules.services.testing import evaluate
+
+    rules = default_rule_registry().get_all()
+    assert sorted(rule.id for rule in rules) == [
+        "RULE-clean-artifacts",
+        "RULE-cli-contract",
+        "RULE-file-length",
+        "RULE-markdown-link",
+        "RULE-secret-leak",
+    ]
+    # Document grammars belong to the bundles that define them; no built-in reaches into their owners.
+    for rule in rules:
+        source = Path(inspect.getfile(type(rule))).parent
+        for module in source.rglob("*.py"):
+            for node in ast.walk(ast.parse(module.read_text(encoding="utf-8"))):
+                names = (
+                    [alias.name for alias in node.names]
+                    if isinstance(node, ast.Import)
+                    else [node.module or ""]
+                    if isinstance(node, ast.ImportFrom)
+                    else []
+                )
+                assert not [n for n in names if n.split(".")[0] in {"devkit_docs", "devkit_spec"}], module
+    # Specification-shaped documents that break every document-model convention are not built-in findings.
+    files = {
+        "docs/capabilities/CAP-bad.md": "---\nid: not an identifier\nstatus: bogus\nkind: nonsense\n---\n\n"
+        "# Bad\n\nSee `ADR-missing`, `UC-nowhere` and `SPEC-unknown`.\n",
+        "specs/whatever/spec.md": "# Spec without frontmatter\n\n1. **Rule**: no anchor.\n",
+        "docs/decisions/adr.md": "---\nid: CAP-bad\n---\n\n# Duplicate id\n",
+    }
+    for rule in rules:
+        result = evaluate(rule, tmp_path, files)
+        assert (rule.id, result.violations, result.errors) == (rule.id, [], [])

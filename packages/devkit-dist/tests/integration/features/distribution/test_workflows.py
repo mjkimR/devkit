@@ -156,3 +156,19 @@ def test_generated_skills_are_shared_by_codex_and_antigravity(tmp_path: Path, ta
     sync_project(target, installed, agents=["antigravity"])
     assert (target / ".agents/skills/devkit-workflow/SKILL.md").exists()
     assert not (target / ".agents/skills/devkit-workflow/agents/openai.yaml").exists()
+
+
+@pytest.mark.contract("CAP-DLV-workflow-orchestration#agent-neutral")
+def test_definitions_and_entry_skill_are_the_same_bytes_for_every_host(tmp_path: Path, target: Path) -> None:
+    installed = [make_bundle(tmp_path, "team")]
+    update_config(target, presets={"team": ["delivery"]}, agents=["codex", "claude-code", "antigravity"])
+    sync_project(target, installed)
+
+    # One host-neutral definition copy, never a per-host projection.
+    assert (target / ".devkit/managed/team/flows/delivery.md").read_bytes() == WORKFLOW.encode()
+    assert not any(target.glob(".claude/**/delivery.md")) and not any(target.glob(".agents/**/delivery.md"))
+    # The entry skill is identical everywhere; only Codex's invocation policy file is added beside it.
+    managed = (target / MANAGED_ROOT / "SKILL.md").read_bytes()
+    assert (target / f".claude/skills/{NAME}/SKILL.md").read_bytes() == managed
+    assert (target / f".agents/skills/{NAME}/SKILL.md").read_bytes() == managed
+    assert {skill_files(agent)["SKILL.md"] for agent in (None, "codex", "claude-code", "antigravity")} == {managed}

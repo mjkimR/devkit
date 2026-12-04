@@ -489,3 +489,58 @@ def test_malformed_warm_execution_records_reextract(tmp_path: Path, corruption: 
     monkeypatch.setattr(fresh, "get_python_ast", parse)
     assert inspect_usecases(tmp_path, cache=fresh) == expected
     assert extracted == ["src/sample/features/one/cli.py"]
+
+
+def _assert_immutable(value: object, seen: set[int] | None = None) -> None:
+    """A frozen record tree of scalars, tuples and frozen dataclasses; no live AST node or mutable container."""
+    import ast
+    import dataclasses
+
+    seen = set() if seen is None else seen
+    if id(value) in seen or value is None or isinstance(value, (str, int, float, bool)):
+        return
+    seen.add(id(value))
+    assert not isinstance(value, ast.AST), value
+    if isinstance(value, tuple):
+        for item in value:
+            _assert_immutable(item, seen)
+        return
+    assert dataclasses.is_dataclass(value) and not isinstance(value, type), type(value)
+    assert type(value).__dataclass_params__.frozen, type(value)  # type: ignore[attr-defined]
+    for field in dataclasses.fields(value):
+        _assert_immutable(getattr(value, field.name), seen)
+
+
+@pytest.mark.contract("CAP-GOV-rule-authoring#immutable-records")
+def test_extracted_scopes_are_immutable_records_without_ast_nodes(tmp_path: Path) -> None:
+    import dataclasses
+
+    from devkit_agt.features.rules import WorkspaceCache
+
+    source = tmp_path / "src/sample/features/one/cli.py"
+    write_files(
+        tmp_path,
+        {
+            "src/sample/features/one/cli.py": """from .usecases import Run as Operation
+from . import services
+@decorator(name="x")
+class Handler(Base):
+    operation: Operation
+    def __init__(self, operation: "Operation", *args, **kwargs) -> None:
+        self.operation = operation
+    async def invoke(self, value: str = "a"):
+        alias = self.operation.execute
+        def nested():
+            register(services.helper, callback=lambda: alias(value))
+        return nested()
+Operation().execute(value=[1, {"k": 2}])
+""",
+        },
+    )
+    descriptor = sys.modules[RULE.__module__].FACTS
+    scope = WorkspaceCache(tmp_path, facts_enabled=False).get_file_facts(source, descriptor)
+    assert scope.imports and scope.declarations and scope.all_calls
+    for record in (scope, descriptor.decode(descriptor.encode(scope))):
+        _assert_immutable(record)
+    with pytest.raises(dataclasses.FrozenInstanceError):
+        scope.calls = ()  # type: ignore[misc]

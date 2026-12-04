@@ -557,3 +557,57 @@ def test_caught_parse_failure_does_not_prune_unseen_entries(tmp_path: Path) -> N
     inspect(tmp_path, cache=cache)
     cache.flush_file_facts()
     assert gone not in json.loads(memo.read_text())["entries"]
+
+
+def _assert_immutable(value: object, seen: set[int] | None = None) -> None:
+    """A frozen record tree of scalars, tuples and frozen dataclasses; no live AST node or mutable container."""
+    import ast
+    import dataclasses
+
+    seen = set() if seen is None else seen
+    if id(value) in seen or value is None or isinstance(value, (str, int, float, bool)):
+        return
+    seen.add(id(value))
+    assert not isinstance(value, ast.AST), value
+    if isinstance(value, tuple):
+        for item in value:
+            _assert_immutable(item, seen)
+        return
+    assert dataclasses.is_dataclass(value) and not isinstance(value, type), type(value)
+    assert type(value).__dataclass_params__.frozen, type(value)  # type: ignore[attr-defined]
+    for field in dataclasses.fields(value):
+        _assert_immutable(getattr(value, field.name), seen)
+
+
+@pytest.mark.contract("CAP-GOV-rule-authoring#immutable-records")
+def test_extracted_facts_are_immutable_records_without_ast_nodes(tmp_path: Path) -> None:
+    import dataclasses
+    import sys
+
+    from devkit_agt.features.rules import WorkspaceCache
+
+    source = tmp_path / "src/sample/features/one/cli.py"
+    write_files(
+        tmp_path,
+        {
+            "src/sample/features/one/cli.py": '''"""Docstring sample.models:Model is prose."""
+import os, sys as system
+from importlib import import_module as load
+from ..two import models as m
+ENTRY = "sample.features.two.models:Model"
+load("sample.features.two", package="sample")
+__import__("sample.features.one.usecases")
+value = m.Model.field.attr
+def run():
+    from . import usecases
+    return os.path.join(system.prefix, f"{ENTRY}")
+'''
+        },
+    )
+    facts_descriptor = sys.modules[RULE.__module__].FACTS
+    facts = WorkspaceCache(tmp_path, facts_enabled=False).get_file_facts(source, facts_descriptor)
+    assert facts.imports and facts.attributes and facts.scan and facts.facade
+    for record in (facts, facts_descriptor.decode(facts_descriptor.encode(facts))):
+        _assert_immutable(record)
+    with pytest.raises(dataclasses.FrozenInstanceError):
+        facts.imports = ()  # type: ignore[misc]

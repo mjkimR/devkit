@@ -405,3 +405,44 @@ def test_repository_probe_uses_canonical_endpoint_without_trailing_slash() -> No
 
     GitHubHistory("owner/repo", "maintenance-history", runner).repository()
     assert calls == ["repos/owner/repo"]
+
+
+@pytest.mark.contract("CAP-DLV-maintenance-history#outcome-separation")
+def test_run_outcome_and_publication_state_are_independent(repo: Path, tmp_path: Path) -> None:
+    fake = FakeGitHub()
+    history(fake).initialize("simulated")
+    report = tmp_path / "failed.md"
+    report.write_text("safe report")
+    started = start(
+        repo,
+        repository="owner/repo",
+        playbook="weekly-report",
+        scope="failed",
+        into=tmp_path / "runs",
+        report=report,
+        zone="UTC",
+        supersedes=(),
+        prior_runs=(),
+    )
+    run = Path(started.data["path"])
+    finished = finish(run, outcome="failed", result=None, report=None, applied_commits=(), follow_ups=())
+    assert (finished.data["record"]["outcome"], finished.data["record"]["publication"]) == ("failed", "pending")
+    fake.hook = lambda method, path, payload: Response(404, {}, {}) if path == "" else None
+    with pytest.raises(PublishFailed):
+        publish(history(fake), run, "simulated", (), "owner/repo")
+    assert (read_record(run)["outcome"], read_record(run)["publication"]) == ("failed", "failed")
+    fake.hook = None
+    published = publish(history(fake), run, "simulated", (), "owner/repo")
+    assert published.kind == "HISTORY_PUBLISHED" and published.data["publication"] == "published"
+    assert "outcome" not in published.data
+    assert (read_record(run)["outcome"], read_record(run)["publication"]) == ("failed", "published")
+    # Publication state is local: the published record and index carry the outcome only.
+    record = json.loads(fake.files()[run_path(run.name) + "/record.json"])
+    assert record["outcome"] == "failed" and "publication" not in record
+    assert [(entry["outcome"], "publication" in entry) for entry in fake.indexes()] == [("failed", False)]
+    # A completed run whose publication is deferred stays completed.
+    completed = ready(repo, tmp_path, "completed")
+    fake.hook = lambda method, path, payload: Response(429, {"retry-after": "120"}, {}) if method == "GET" else None
+    with pytest.raises(Deferred):
+        publish(history(fake), completed, "simulated", (), "owner/repo")
+    assert (read_record(completed)["outcome"], read_record(completed)["publication"]) == ("completed", "pending")

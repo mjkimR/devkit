@@ -3,6 +3,7 @@
 import ast
 from pathlib import Path
 
+import pytest
 from devkit_dev.bundle.rules.architecture.rule import inspect_architecture
 
 
@@ -41,3 +42,42 @@ def test_workspace_modules_use_shared_logger() -> None:
             ):
                 violations.append(f"{py_file.relative_to(root)}:{node.lineno}")
     assert not violations, f"Workspace modules must use devkit_core.core.logs.get_logger(__name__): {violations}"
+
+
+def _direct_output(tree: ast.AST) -> list[int]:
+    """Lines of ``print()``, ``click.echo``/``secho`` calls and ``sys.stdout``/``sys.stderr`` references."""
+    lines: list[int] = []
+    for node in ast.walk(tree):
+        if (
+            (isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "print")
+            or (
+                isinstance(node, ast.Attribute)
+                and isinstance(node.value, ast.Name)
+                and (node.value.id, node.attr)
+                in {("sys", "stdout"), ("sys", "stderr"), ("click", "echo"), ("click", "secho")}
+            )
+            or (
+                isinstance(node, ast.ImportFrom)
+                and node.module == "click"
+                and {"echo", "secho"} & {a.name for a in node.names}
+            )
+        ):
+            lines.append(node.lineno)
+    return lines
+
+
+@pytest.mark.contract("CAP-HARN-command-mount#libraries-never-print")
+def test_spec_and_docs_libraries_write_no_output_outside_command_adapters() -> None:
+    root = Path(__file__).resolve().parents[4]
+    scanned = 0
+    violations: list[str] = []
+    for package in ("devkit-spec/src/devkit_spec", "devkit-docs/src/devkit_docs"):
+        for py_file in (root / "packages" / package).rglob("*.py"):
+            parts = py_file.relative_to(root / "packages" / package).parts
+            if "cli" in parts or "adapters" in parts or "tests" in parts or py_file.name == "cli.py":
+                continue  # command adapters write through devkit_dist.adapters.cli
+            scanned += 1
+            tree = ast.parse(py_file.read_text(encoding="utf-8"))
+            violations.extend(f"{py_file.relative_to(root)}:{line}" for line in _direct_output(tree))
+    assert scanned > 50
+    assert not violations, violations

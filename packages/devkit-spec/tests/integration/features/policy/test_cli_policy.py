@@ -133,3 +133,30 @@ def test_retired_intent_key_warns_without_active_gate(workspace: Path, write: Wr
     assert data["notices"][0]["code"] == "SPEC_APPROVAL_KEY_IGNORED"
     assert "Remove plan-intent" in data["notices"][0]["advisory"]["fix"]
     assert _policy(workspace, "--strict").exit_code == 1
+
+
+@pytest.mark.parametrize(
+    "table,devkit_table",
+    [
+        ('[tool.spec.approvals]\ndev-integration = "auto"', '[workflow.approvals]\ndev-integration = "auto"'),
+        ('[tool.spec.stages]\ncollect-feedback = "off"', '[workflow.stages]\ncollect-feedback = "off"'),
+        ('[tool.spec]\npull_request = "required"', '[worktree]\npull_request = "required"'),
+        ("[tool.spec]\ndelete_branch = false", "[worktree]\ndelete_branch = false"),
+        ('[tool.spec]\nmerge = "ff-only"', '[worktree]\nmerge = "ff-only"'),
+        ('[tool.spec]\nsetup = "uv sync"', '[worktree]\nsetup = "uv sync"'),
+    ],
+)
+@pytest.mark.contract("CAP-DLV-project-policy#devkit-tables-first")
+def test_a_policy_devkit_models_is_refused_in_tool_spec(
+    workspace: Path, write: Write, table: str, devkit_table: str
+) -> None:
+    write(".devkit/config.toml", table + "\n")
+    with pytest.raises(SpecConfigError) as caught:
+        read_spec_config(workspace)
+    assert caught.value.code == "SPEC_CONFIG_INVALID"
+    result = _policy(workspace, "--format", "json")
+    assert result.exit_code == 2 and json.loads(result.stdout)["error"]["code"] == "SPEC_CONFIG_INVALID"
+    # The same policy in devkit's own table is accepted and leaves [tool.spec] at its defaults.
+    write(".devkit/config.toml", devkit_table + "\n")
+    assert read_spec_config(workspace) == SpecConfig()
+    assert _policy(workspace).exit_code == 0

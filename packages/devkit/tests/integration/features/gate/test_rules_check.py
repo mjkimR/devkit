@@ -161,3 +161,40 @@ def test_a_strict_abort_ends_with_an_error_block(repo: Path) -> None:
     assert result.exit_code == 1, result.output
     assert result.output.index("(TEAM_WARNED)") < result.output.index("[ERROR]  (GATE_STRICT_WARNINGS)")
     assert "TEAM_WARNED" in result.output.split("[ERROR]")[1]  # the error names what made strict refuse
+
+
+@pytest.mark.contract("CAP-GOV-rules-engine#one-evaluation-path")
+def test_cli_gate_and_lint_clean_share_the_project_evaluation(repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import dataclasses
+    import json
+
+    from devkit_agt.features.rules import Violation
+    from devkit_agt.features.rules.cli import cli as rules_cli
+    from devkit_agt.features.rules.usecases import project
+    from devkit_agt.features.workflow.usecases.lint import lint_with_rules
+
+    _stage(repo, "a.md", "# Clean\n")
+
+    def check_all() -> tuple[tuple[int, list[str]], str, list[str]]:
+        result = CliRunner().invoke(rules_cli, ["check", "-w", str(repo), "--format", "json"])
+        cli_result = (result.exit_code, [v["rule_id"] for v in json.loads(result.stdout)["violations"]])
+        try:
+            _run(repo)
+            gate = "passed"
+        except GateRefusedError as error:
+            gate = error.code
+        return cli_result, gate, lint_with_rules(repo, ["a.md"])
+
+    assert check_all() == ((0, []), "passed", [])
+    original = project._run
+    injected = Violation(rule_id="RULE-injected", file="a.md", line=1, message="injected")
+
+    def patched(*args, **kwargs):
+        run = original(*args, **kwargs)
+        result = dataclasses.replace(run.result, violations=[*run.result.violations, injected])
+        return dataclasses.replace(run, result=result)
+
+    monkeypatch.setattr(project, "_run", patched)
+    cli_result, gate, lint = check_all()
+    assert (cli_result, gate) == ((1, ["RULE-injected"]), "GATE_RULES_FAILED")
+    assert [line.split()[1] for line in lint] == ["RULE-injected"]

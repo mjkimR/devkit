@@ -6,12 +6,17 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner, Result
 from devkit_dist.cli import cli as devkit_cli
-from devkit_dist.features.search import SearchMode
+from devkit_dist.features.search import SearchExtraMissingError, SearchMode
 from docs_support.types import Write
 
 from devkit_docs.base.errors import GlossaryInvalidError
 from devkit_docs.features.documents import DocumentIndex, Kind
-from devkit_docs.features.documents.usecases.search import expand_query, load_glossary, search_documents
+from devkit_docs.features.documents.usecases.search import (
+    DEFAULT_MIN_SIMILARITY,
+    expand_query,
+    load_glossary,
+    search_documents,
+)
 
 
 def _doc(document_id: str, title: str, body: str = "", status: str = "active") -> str:
@@ -178,3 +183,77 @@ def test_exact_alias_is_pinned_first(docs: Path, write: Write) -> None:
     )
     result = search_documents(DocumentIndex.load(docs), "ADR-store", mode=SearchMode.LEXICAL)
     assert result.hits[0].document.id == "ADR-cache" and result.hits[0].pinned
+
+
+_LOAD_EMBEDDER = "devkit_dist.features.search.services.index.load_embedder"
+
+
+def _without_the_extra(monkeypatch: pytest.MonkeyPatch) -> None:
+    def load(name: str) -> object:
+        raise SearchExtraMissingError("dense search needs the search extra")
+
+    monkeypatch.setattr(_LOAD_EMBEDDER, load)
+
+
+_SIMILARITY = {"near": 0.9, "close": 0.5, "far": 0.3}
+
+
+class _Embedder:
+    """Embeds by keyword: the query is (1, 0); a document's cosine similarity to it is set by its ID."""
+
+    def encode(self, texts: list[str]) -> object:
+        import numpy as np
+
+        def vector(text: str) -> list[float]:
+            for word, cosine in _SIMILARITY.items():
+                if word in text:
+                    return [cosine, (1 - cosine**2) ** 0.5]
+            return [1.0, 0.0]
+
+        return np.array([vector(text) for text in texts])
+
+
+@pytest.mark.contract("CAP-DOCS-document-search#modes")
+def test_auto_is_lexical_without_the_extra_and_explicit_dense_modes_fail(
+    docs: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _without_the_extra(monkeypatch)
+    auto = _search(docs, "search", "--format", "json")
+    assert auto.exit_code == 0, auto.output
+    assert json.loads(auto.stdout)["mode"] == "lexical"
+    for mode in ("dense", "hybrid"):
+        result = _search(docs, "search", "--mode", mode, "--format", "json")
+        assert result.exit_code == 2
+        assert json.loads(result.stdout)["error"]["code"] == "SEARCH_EXTRA_MISSING"
+
+
+@pytest.mark.contract("CAP-DOCS-document-search#modes")
+def test_auto_is_hybrid_with_the_extra_and_the_reported_mode_is_never_auto(
+    docs: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(_LOAD_EMBEDDER, lambda name: _Embedder())
+    assert search_documents(DocumentIndex.load(docs), "search").mode is SearchMode.HYBRID
+    for mode, reported in (("auto", "hybrid"), ("lexical", "lexical"), ("dense", "dense"), ("hybrid", "hybrid")):
+        result = _search(docs, "search", "--mode", mode)
+        assert result.exit_code == 0, result.output
+        assert result.stdout.splitlines()[0].startswith(f"[SEARCH: query=search mode={reported} ")
+
+
+@pytest.mark.contract("CAP-DOCS-document-search#similarity-floor")
+def test_min_similarity_drops_the_dense_tail_with_a_035_default(
+    workspace: Path, write: Write, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    for name in ("near", "close", "far"):
+        write(f"docs/capabilities/core/CAP-CORE-{name}.md", _doc(f"CAP-CORE-{name}", name.title()))
+    monkeypatch.setattr(_LOAD_EMBEDDER, lambda name: _Embedder())
+    assert DEFAULT_MIN_SIMILARITY == 0.35
+
+    def ids(mode: str, *args: str) -> list[str]:
+        result = _search(workspace, "query", "--mode", mode, *args, "--format", "json")
+        assert result.exit_code == 0, result.output
+        return [hit["id"] for hit in json.loads(result.stdout)["hits"]]
+
+    assert ids("dense") == ["CAP-CORE-near", "CAP-CORE-close"]  # 0.3 is under the default floor
+    assert ids("dense", "--min-similarity", "0.2") == ["CAP-CORE-near", "CAP-CORE-close", "CAP-CORE-far"]
+    assert ids("dense", "--min-similarity", "0.6") == ["CAP-CORE-near"]
+    assert set(ids("hybrid", "--min-similarity", "0.6")) == {"CAP-CORE-near"}

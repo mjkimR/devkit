@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 import yaml
 from distsupport.guidance import assert_rule
-from spec_support.bundle_text import flat, raw
+from spec_support.bundle_text import BUNDLE, flat, raw
 
 WORKFLOWS = (
     "sdd-session-feature",
@@ -385,3 +385,53 @@ def test_intake_and_prerequisite_overrides_need_no_intent_record() -> None:
     assert_rule(classification, "create no intent approval record")
     assert_rule(pickup, "record the override", "proposal Planning decisions or `spec.md`")
     assert "intent decision" not in flat(pickup)
+
+
+@pytest.mark.parametrize("workflow", WORKFLOWS)
+@pytest.mark.contract("CAP-DLV-delivery-workflows#exception-stage")
+def test_every_workflow_has_the_out_of_band_exception_stage_on_human_checks(workflow: str) -> None:
+    data = _definition(workflow)
+    [stage] = [s for s in data["stages"] if s.get("exception")]  # type: ignore[union-attr]
+    assert stage["id"] == "exception" and stage["human_gate"] is False
+    assert stage["entry"] == ["exception-raised"] and stage["exit"] == ["exception-handled"]
+    classes = {check["name"]: check["class"] for check in data["checks"]}  # type: ignore[union-attr]
+    assert classes["exception-raised"] == classes["exception-handled"] == "human"
+    assert "exception" not in data["gates"]  # type: ignore[operator]
+
+
+@pytest.mark.parametrize("workflow", ["sdd-spec-feature", "sdd-spec-bugfix"])
+@pytest.mark.contract("CAP-DLV-delivery-workflows#dev-integration-is-per-integration-unit")
+def test_dev_integration_is_asked_once_the_final_change_report_holds(workflow: str) -> None:
+    data = _definition(workflow)
+    stages = {s["id"]: s for s in data["stages"]}  # type: ignore[union-attr]
+    order = list(stages)
+    [approval] = [s for s in stages.values() if s["human_gate"] == "dev-integration"]
+    # No exit checks of its own: the gate is the only thing the stage waits for.
+    assert approval["exit"] == []
+    # Current exactly when the final change report holds, after review and reconciliation.
+    assert approval["entry"] == stages["final-change-report"]["exit"]
+    assert order.index("review-refine") < order.index("living-spec-draft") < order.index(approval["id"])
+    assert order.index("final-change-report") + 1 == order.index(approval["id"])
+    assert data["gates"]["dev-integration"]["policies"] == ["ask", "auto"]  # type: ignore[index]
+
+
+@pytest.mark.contract("CAP-HARN-agent-guidance#skill-names")
+def test_every_spec_bundle_skill_is_named_spec_or_spec_procedure() -> None:
+    skills = sorted(path for path in (BUNDLE / "skills").iterdir() if path.is_dir() and path.name != "__pycache__")
+    assert skills and "spec" in {path.name for path in skills}
+    for path in skills:
+        assert re.fullmatch(r"spec(-[a-z0-9]+(-[a-z0-9]+)*)?", path.name), path.name
+        frontmatter = yaml.safe_load(raw(f"skills/{path.name}/SKILL.md").split("---\n", 2)[1])
+        assert frontmatter["name"] == path.name
+
+
+@pytest.mark.contract("CAP-DLV-workflow-orchestration#agent-neutral")
+def test_the_entry_skills_are_the_same_bytes_for_every_host(synced: Path) -> None:
+    names = ("devkit-workflow", *(path.name for path in (BUNDLE / "skills").iterdir() if path.is_dir()))
+    projected = [name for name in names if (synced / f".claude/skills/{name}/SKILL.md").is_file()]
+    assert {"devkit-workflow", "spec"} <= set(projected)
+    for name in projected:
+        # Claude's native invocation setting is the one per-host difference; distribution owns it.
+        claude = (synced / f".claude/skills/{name}/SKILL.md").read_bytes()
+        neutral = claude.replace(b"\ndisable-model-invocation: true\n", b"\n", 1)
+        assert (synced / f".agents/skills/{name}/SKILL.md").read_bytes() == neutral, name

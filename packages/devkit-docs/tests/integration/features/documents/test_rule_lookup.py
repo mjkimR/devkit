@@ -184,3 +184,22 @@ def test_refs_in_lists_the_rules_a_work_item_plans_with_the_marker_key(workspace
     payload = json.loads(_docs("refs", "PROP-x", "--direction", "in", "--format", "json", workspace=workspace).stdout)
     references = [ref for item in payload["items"] for ref in item["references"]]
     assert [(ref["line"], ref["marker"]) for ref in references] == [(4, "planned"), (5, None)]
+
+
+@pytest.mark.contract("CAP-DOCS-document-model#computed-on-every-parse")
+def test_a_renamed_rule_gets_its_new_id_and_nothing_stores_rule_ids(workspace: Path, write: Write) -> None:
+    path = "docs/capabilities/a/CAP-A-z.md"
+    write(path, _doc("CAP-A-z", "# [CAP-A-z] Z\n\n1. **Old Name**: text\n", status="active"))
+    assert _docs("resolve", "CAP-A-z#old-name", workspace=workspace).exit_code == 0
+    write(path, _doc("CAP-A-z", "# [CAP-A-z] Z\n\n1. **New Name**: text\n", status="active"))
+    renamed = _docs("resolve", "CAP-A-z#new-name", "--format", "json", workspace=workspace)
+    assert renamed.exit_code == 0, renamed.output
+    assert [rule["id"] for rule in json.loads(renamed.stdout)["rules"]] == ["CAP-A-z#new-name"]
+    stale = _docs("resolve", "CAP-A-z#old-name", "--format", "json", workspace=workspace)
+    assert stale.exit_code == 2
+    assert [error["code"] for error in json.loads(stale.stdout)["errors"]] == ["DOCS_RULE_UNRESOLVED"]
+    # No anchor, frontmatter field or generated file holds a derived rule ID.
+    for file in workspace.rglob("*"):
+        if file.is_file():
+            text = file.read_text(encoding="utf-8", errors="replace")
+            assert "old-name" not in text and "new-name" not in text, file
