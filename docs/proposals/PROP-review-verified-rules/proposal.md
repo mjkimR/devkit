@@ -11,7 +11,16 @@ planning_effort: medium               # low | medium | high (hint for Planning)
 dev_effort: medium                    # low | medium | high (hint for Development)
 boundaries:
   owns:
-    - documents/
+    - packages/devkit-docs/src/devkit_docs/
+    - packages/devkit-docs/tests/
+    - packages/devkit-docs/README.md
+    - packages/devkit-spec/src/devkit_spec/base/errors.py
+    - packages/devkit-spec/src/devkit_spec/features/governance/
+    - packages/devkit-spec/tests/
+    - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-sync/SKILL.md
+    - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/reconcile-reviewer.md
+    - packages/devkit-catalog/src/devkit_catalog/maintenance/bundle/playbooks/drift-reconciliation.md
+    - docs/capabilities/
   excludes:
     - docs/decisions/
 task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>
@@ -49,17 +58,62 @@ Hypothesis: a short in-text marker, read like `partial`, gives such rules a comp
 - **Q4**: How do `devkit docs evidence`, `docs show`, reconcile and hygiene report and treat `review`?
 
 ## 3. Proposed Design & Impact
-<!-- Describe expected architectural design, CLI commands, and structural impact -->
+
+Recommended direction, pending the question round (q1-q3 of this turn's `worker` envelope); recorded in
+`decisions/PADR-review-rule-status.md` and written as planned rules in `CAP-DOCS-document-model` section 3.6 rule 11,
+`CAP-DOCS-contract-evidence` section 3.4 rules 4-7, `CAP-GOV-spec-rules` section 3.18 rule 5 and
+`CAP-DLV-delivery-workflows` section 3 rule 18; `target-docs.md` lists the non-rule changes and the backfill.
+Evidence: `materials/backfill-inventory.md` (149 non-viewer `unverified` rules at the Planning head, re-derived with
+`devkit docs evidence --uncovered -n 0 --format json`: 716 rules, 540 implemented, 176 unverified).
+
+### Spike answers
+
+- **Q1** (marker): a bare `[review]`, the third marker keyword, in the positions `planned` and `partial` use; an
+  argument or a missing `]` is a malformed `review` marker that still reads as `review` and raises the hygiene
+  notice `SPEC_REVIEW_MALFORMED`. No reason kind: it would change no command's behavior, and the rule text already
+  shows guidance or judgment. Its criterion: no assertion on a command's output, an exit code, a file or an index can
+  check the rule's meaning.
+- **Q2** (conflicts): one marker per rule stays, so `[review]` never sits beside `planned` or `partial`; a planned
+  rule that ends review-verified takes `[review]` when Development removes its `[planned: <ID>]`. A counted test
+  outranks the marker: the order is `planned`, `partial`, `implemented`, `review`, `unverified`, and the notice
+  `RULE_REVIEW_TESTED` (never changing the exit) asks to drop a stale marker. Counted tests include every evidence
+  source `PROP-frontend-contract-evidence` plans.
+- **Q3** (prose instead of a marker): recommended that the backfill MAY turn an item into prose only when it states no
+  obligation and nothing names its rule ID; every other judgment rule is marked or left as a missing test.
+- **Q4** (reporting): `marker=review` and `status=review` in `evidence` and `show`, `review=<n>` in the summary and
+  `"review"` in the JSON `statuses`; a repeatable `--status STATUS` filter on `evidence`; without a collection a
+  `review` rule shows no status. Hygiene adds `SPEC_REVIEW_MALFORMED`; reconcile runs
+  `devkit docs evidence --status unverified` over delivered rules and accepts a test, a `[review]` meeting the
+  criterion or a stated reason, with a P2 for a `[review]` added to an observable rule.
+
+### Design
+
+1. **Grammar and record** (`devkit_docs.features.documents`): the marker parser reads `review` like `partial`
+   (bare, malformed on an argument); the rule record's `marker` gains `review`.
+2. **Status and reports** (`devkit_docs.features.evidence`): the status service ranks `implemented` above `review`;
+   `STATUSES` gains `review`; `evidence` gains `--status`; both commands emit `RULE_REVIEW_TESTED`.
+3. **Hygiene** (`devkit_spec.features.governance`): `spec-planned-rules` returns `SPEC_REVIEW_MALFORMED`.
+4. **Guidance**: `capability-writing`, the capability template, `spec-sync`, `reconcile-reviewer` and the
+   drift-reconciliation playbook name the marker and its criterion.
+5. **Backfill**: after the feature lands, Development judges each rule of the re-derived inventory once
+   (`review`, `test-missing` or, under Q3 option b, `prose`) against the criterion, records the table in its
+   `materials/`, and adds the markers; the backfill writes no test. Verification: `--status unverified` lists exactly
+   the `test-missing` rules plus the viewer rules still unverified, and `reconcile-reviewer` checks every added
+   marker.
+
+### Planning decisions
+
+- No new feature edge: the change stays inside `devkit_docs.features.documents`, `devkit_docs.features.evidence`
+  and `devkit_spec.features.governance`, whose edges exist.
+- No parse memo version change: its fingerprint covers the parser source.
+- `--status` instead of redefining `--uncovered`: `covered`, `uncovered` and `--uncovered` keep their counted-test
+  meaning (`CAP-DOCS-contract-evidence` 3.3 rule 6).
+- Concurrency with `PROP-frontend-contract-evidence`: it also writes planned rules into `CAP-DOCS-contract-evidence`
+  (3.3 rule 8, 3.5 rule 9, section 3.7) and edits `reconcile-reviewer.md`. This proposal's rules there stay in
+  section 3.4, its status rule counts that proposal's source tests, and 3.5 rule 3 needs no change from either.
 
 ## 4. Lifecycle & Retirement Criteria
-<!--
-- Preliminary decisions: devkit spec proposal padr review-verified-rules "<title>" --summary "<Y-statement: For <context>, we <decision>, to <quality>, accepting <downside>.>" records a PADR in decisions/.
-- Research: collect benchmarks and references in materials/ (created with its first file).
-- On acceptance (plan-accept): devkit spec proposal accept review-verified-rules --by user records gate:plan-accept and status:
-  accepted, then the Planning branch is merged; an eligible draft may instead be accepted with --direct on the base,
-  without Planning. Development starts with devkit spec proposal handoff review-verified-rules.
-- On rejection: no worker runs and status: rejected is never written on the base. One base commit deletes this
-  proposal and keeps what is still useful (the rejection ADR when the rejection is lasting, research, open feedback,
-  the prerequisite disposition), with the user's decision and reason as a decision sentence in its message (no quote);
-  then devkit worktree finish plan-review-verified-rules --discard deletes the Planning branch unmerged.
--->
+
+- Retire the planned rules into their owners as `target-docs.md` states when Development lands.
+- Retirement of `[review]` itself: a rule loses the marker when a test verifies it (`RULE_REVIEW_TESTED`), or when it
+  is rewritten into an observable rule.

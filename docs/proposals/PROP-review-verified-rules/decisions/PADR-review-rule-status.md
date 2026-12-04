@@ -1,0 +1,86 @@
+---
+id: PADR-review-rule-status
+title: Review rule status from an in-text marker
+summary: For capability rules verified by review or judgment rather than a test, we add a bare [review] rule marker that yields a computed review status ranked below implemented, to make unverified mean only a missing test, accepting a third marker keyword and a judgment criterion applied per rule.
+proposal: PROP-review-verified-rules
+supersedes: [ADR-computed-rule-status, ADR-rule-markers]
+status: draft
+created_at: 2026-12-04
+---
+
+# [PADR-review-rule-status] Review rule status from an in-text marker
+
+## 1. Context & Problem Statement
+
+`ADR-computed-rule-status` computes a rule's status as `planned`, `partial`, `implemented` or `unverified`, and
+`ADR-rule-markers` admits only the `planned` and `partial` markers: status is never hand-written. At the Planning
+head 176 of 716 rules are `unverified`, and most of the 149 outside `CAP-VIEW-repository-viewer` (which
+`PROP-frontend-contract-evidence` handles) state agent guidance carried by bundle assets or judgments a reviewer
+makes (`materials/backfill-inventory.md`). A keyword assertion on an asset would count as a test yet verify no
+meaning, so these rules stay `unverified` beside rules that lack a test they should have, and the count says nothing
+actionable. The user agreed to revisit the original decision for this case: a short in-text marker yields a computed
+`review` status.
+
+## 2. Decision Drivers
+
+- `unverified` must mean exactly "a test is missing", so its count and list are a work queue.
+- Status stays computed on every call from the text and one collection; nothing is stored.
+- A deterministic test, when one exists, outranks a claim of review.
+- Marker problems never block (`ADR-rule-markers` decision 8); notices never change the exit
+  (`ARCH-08-1-agent-output`).
+- One way to write each fact: the marker states the verification method, the rule text states the rule.
+
+## 3. Considered Options
+
+Marker form: (a) a bare `[review]`; (b) `[review: guidance|judgment]` carrying a reason kind; (c) `[review: <text>]`
+with a free reason. The kind in (b) changes no command's behavior or next step, and the rule text already shows
+whether it is guidance or a judgment; (c) adds unparsed prose to the title line.
+
+Precedence of a counted test over `review`: (a) `implemented` wins, with a notice to drop the stale marker; (b) the
+marker wins like `partial`, counts beside; (c) a hygiene notice only. Under (b) a rule a test verifies would still read
+`review`; (c) needs a collection inside hygiene, which runs no pytest.
+
+Interaction with `planned` and `partial`: one marker per rule stays (`ADR-rule-markers` decision 1). A planned rule
+that will be review-verified takes `[review]` when its Development removes `[planned: <ID>]`; a `partial` rule keeps
+`partial`.
+
+## 4. Decision Outcome
+
+Chosen: form (a), precedence (a), one marker per rule.
+
+1. **Marker**: `review` is the third lower-case marker keyword, read in the positions and with the separators of
+   `ADR-rule-markers` decision 1. Its valid form is a bare `[review]`; an argument or a missing `]` is a malformed
+   `review` marker (lookalike), which still reads as `review` and raises the hygiene notice `SPEC_REVIEW_MALFORMED`.
+   The rule record's `marker` gains the value `review`.
+2. **Criterion**: `[review]` marks a rule whose meaning no assertion on a command's output, an exit code, a file or an
+   index can check: guidance text an agent follows or a judgment an agent or reviewer makes. A rule whose effect such
+   an assertion can observe never carries it. `reconcile-reviewer` reports a `[review]` marker a diff adds to such a
+   rule (P2).
+3. **Status**: a rule's status is `planned`, `partial`, `implemented`, `review` or `unverified`, decided in that
+   order; `implemented` counts tests of every evidence source the collection runs. `RULE_REVIEW_TESTED`, a notice of
+   `devkit docs evidence` and `devkit docs show`, names a `review`-marked rule computed `implemented`. Without a
+   collection a `review`-marked rule shows no status.
+4. **Reports**: `marker=review`, `review=<n>` in the summary and `"review"` in the JSON `statuses`; a repeatable
+   `--status STATUS` filter on `devkit docs evidence` selects by computed status before paging.
+
+Supersedes in part `ADR-computed-rule-status`: Decision Outcome clause 1, the four status values and their order, and the four status counts of clause 4. Its owner, cache, per-area report and document-status clauses remain in force.
+
+Supersedes in part `ADR-rule-markers`: Decision Outcome clause 1, the two marker keywords, and clause 6, the rule record's marker values. Its planned, partial, lookalike, slug, reference and hygiene clauses remain in force.
+
+## 5. Consequences
+
+- Good: `devkit docs evidence --status unverified` is the list of rules missing a test; `review` counts what review
+  carries.
+- Good: a test added later wins automatically and the notice cleans up the marker.
+- Bad: marking is a judgment per rule; the criterion and the `reconcile-reviewer` P2 are its only checks, and a wrong
+  `[review]` hides a missing test until someone reads the rule.
+- Bad: the evidence text and JSON gain a status value and a summary key (additive), and the marker grammar a keyword.
+- Neutral: no memo format change; the parse memo fingerprint covers the parser source.
+
+## 6. Confirmation
+
+Unit tests of the marker parser (`[review]` in each position, an argument, no closing bracket, a second bracket) and
+of the status service (each precedence case, a malformed `review`, `review` with only excluded tests, without a
+collection); integration tests of `devkit docs evidence` and `devkit docs show` showing `marker=review`, `review=<n>`,
+`--status` selection with paging and `ARGUMENT_INVALID`, and `RULE_REVIEW_TESTED` with exit `0` under `--strict`; a
+hygiene extension test for `SPEC_REVIEW_MALFORMED`; the backfill verified as `target-docs.md` Backfill states.

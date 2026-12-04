@@ -442,6 +442,14 @@ service, docs-to-spec import or implicit delivery lifecycle is introduced.
 10. **Marker record**: each rule record MUST carry `marker` (`planned`, `partial` or null), `work` (a valid `planned`
     marker's ID as written, else null) and `malformed` (true for a lookalike of rule 9); the parse memo stores all
     three (section 3.4).
+11. **Review marker**: [planned: PROP-review-verified-rules] Rule 8 MUST read a third lower-case keyword, `review`,
+    in the same positions and followed by `]`, `:` or whitespace; its valid form is a bare `[review]`
+    (`N. **Name**: [review] <rule text>`). It marks a rule verified by review instead of a test: guidance text an
+    agent follows or a judgment an agent or reviewer makes, whose meaning no assertion on a command's output, an exit
+    code, a file or an index can check. A rule whose effect such an assertion can observe MUST NOT carry it. A
+    `review` bracket with an argument or without a closing `]` is a lookalike of rule 9. Each rule record's `marker`
+    MUST then be `planned`, `partial`, `review` or null, with `work` and `malformed` as rule 10 defines them
+    (`PADR-review-rule-status`).
 
 ## 4. Interfaces & Data Contracts
 
