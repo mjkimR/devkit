@@ -1,0 +1,20 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-04T00:59:55.864183Z'
+status: completed
+summary: 'Development turn 1 from specify through final-report-01: EVIDENCE_AREA_NO_MATCH NOTICE in devkit docs evidence --area naming the selection''s areas; CAP-DOCS-contract-evidence 3.3 rule 7, 4.6, 4.7; four contract tests. Before (head 0b0e03160, change not yet built): devkit docs evidence --area WT printed rules=0 and no notice, exit 0. After: same stdout plus [NOTICE] (EVIDENCE_AREA_NO_MATCH) whose FIX lists the 15 repository areas, exit 0. Feedback FB-docs-list-area-no-match-silent recorded; FB-evidence-area-filter-no-match-silent disposition left to the Host (other bundle). No sync outputs, no scope extensions.'
+findings: []
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected --base f048e2e9b 2915 passed; test_report.py 21 passed
+  lint: PASS ruff, ruff format --check, pyright devkit-docs 0 errors
+  rules: PASS devkit rules check --ci --base f048e2e9b
+  build: PASS uv build --package devkit-docs
+  diff: PASS git diff --check
+  sync_end: PASS devkit sync --check exit=0
+diff_scope:
+  base: ''
+  head: 7a8880af05e800cf5aa2e39d0040ae971eab56b1
+activity_effort: low
