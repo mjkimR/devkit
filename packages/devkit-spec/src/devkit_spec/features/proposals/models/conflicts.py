@@ -34,10 +34,7 @@ class MergeNotInProgressError(SpecError):
 
     code = "SPEC_MERGE_NOT_IN_PROGRESS"
     input_error = True
-    fix = (
-        "Run the command in the task worktree while `git merge <base-branch>` is stopped on conflicts "
-        "(MERGE_HEAD exists)"
-    )
+    fix = "Run the command in the task worktree while its merge of the base branch is stopped on conflicts"
 
 
 class ConflictsRemainNotice(SpecError):
