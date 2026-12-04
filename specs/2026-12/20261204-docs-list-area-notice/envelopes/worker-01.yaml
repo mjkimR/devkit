@@ -1,0 +1,20 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-04T01:59:16.297999Z'
+status: completed
+summary: 'Development turn 1 from specify through final-report-01: DOCS_LIST_AREA_NO_MATCH NOTICE in devkit docs list --area naming the areas of the selection before --area (historical included); CAP-DOCS-document-lookup 3.1 rule 2, 3.4 rules 2 and 5, 4.5; five contract tests plus one historical-match test. Helper duplicated in browse.py because reusing the evidence helper would need a new cyclic documents->evidence edge. Before (head 9e55b6da1, change not yet built): devkit docs list --area WT printed total=0 and no notice, exit 0. After: same stdout plus [NOTICE] (DOCS_LIST_AREA_NO_MATCH) whose FIX lists the 18 repository areas, exit 0, also under --strict. FB-docs-list-area-no-match-silent disposition left to the Host (other bundle). No sync outputs, no scope extensions.'
+findings: []
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected --base 9e55b6da1 2923 passed; test_cli_documents.py 49 passed
+  lint: PASS ruff, ruff format --check, pyright devkit-docs 0 errors
+  rules: PASS devkit rules check --ci --base 9e55b6da1
+  build: PASS uv build --package devkit-docs
+  diff: PASS git diff --check
+  sync_end: PASS devkit sync --check exit=0
+diff_scope:
+  base: ''
+  head: 1466fee8bfe44b1085582cf905096be69467529b
+activity_effort: low
