@@ -1,0 +1,15 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-04T00:58:12.526059Z'
+status: completed
+summary: 'Planning reference: a Decision needed finding settled without a worker question gets no answer envelope (reverify and worker summaries name it); a decision existing only as a PADR of a depends_on proposal still in Planning is cited by proposal ID plus description until its handoff; CAP-DLV-delivery-roles and CAP-DLV-workflow-envelopes state both; new guidance test; source feedback disposition left to the Host'
+findings: []
+checks:
+  tests: PASS just test-affected --base c4f84c8f9 mode=partial 1798 passed
+  build: PASS no Python source changed; devkit sync --check exit 0
+  lint: PASS ruff check and format on the new test; devkit rules check --ci --base c4f84c8f9 errors=0; git diff --check clean
+diff_scope:
+  base: c4f84c8f91f74e09fc3b17cbdf6ba976b1a25a85
+  head: ab303359a516f49a11437286f2d6487fdb29e580

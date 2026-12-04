@@ -203,7 +203,11 @@ Planning resolves operational instructions and CLI execution in the assigned wor
 base document IDs or CLI features, the Host incorporates the base and synchronizes that worktree's installed
 instructions under existing Git and permission policy before resuming. A worker discovering that dependency returns
 a problem for Host recovery; it never merges, resolves references from another branch, hides missing IDs in prose,
-or fabricates unsupported records. Base advancement alone does not require a refresh.
+or fabricates unsupported records. Base advancement alone does not require a refresh. One exception needs no
+refresh, because none can bring the document: a Planning run citing a decision that exists only as a PADR on a
+`depends_on` proposal's own `plan-<slug>` branch cites that proposal's ID, which resolves on the base, with a short
+description of the decision instead of the PADR ID, until that proposal hands off; its handoff rewrites the
+proposal ID to the spec ID (`SPEC-planning-citation-guidance`).
 
 The Planning payload names an ignored probe path inside the proposal directory and allowed write scope; the Host
 verifies or prepares it before delegation. The worker leaves temporary files and throwaway repositories, including

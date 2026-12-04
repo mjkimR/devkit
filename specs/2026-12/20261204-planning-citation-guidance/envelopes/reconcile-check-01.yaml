@@ -1,0 +1,13 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-04T00:57:46.563877Z'
+status: completed
+summary: 'Self-verified at low effort: both targets restate planning.md''s new items and the unchanged worker-records rule; CAP-DLV-proposal-planning and RULE-document-reference unaffected; no planned marker names this spec; source feedback disposition left to the Host (outside write scope)'
+findings: []
+checks:
+  lint: PASS devkit rules check --ci --base c4f84c8f9
+diff_scope:
+  base: c4f84c8f91f74e09fc3b17cbdf6ba976b1a25a85
+  head: 700ff18927f30c9ef5d86ac9e83f62f9e7f30cce

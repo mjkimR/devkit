@@ -77,7 +77,10 @@ A run of delegated work leaves one `worker` envelope: what it did, the questions
 
 User direction that neither answers a recorded question nor settles a recorded worker assumption is incorporated
 into the proposal/PADR (or spec/plan) and summarized in the subsequent worker record. It requires no fabricated
-question or new envelope kind. Existing pending questions and settles-only answers retain their normal procedure.
+question or new envelope kind. A user decision on a `challenger` `Decision needed:` finding that no worker question
+carried is such direction: no `answer` envelope is written, and the `reverify` that resolves the finding names the
+decision in its summary (`SPEC-planning-citation-guidance`). Existing pending questions and settles-only answers
+retain their normal procedure.
 
 ```yaml
 # envelopes/worker-01.yaml: one run that stopped to ask, gathering its questions in one round
