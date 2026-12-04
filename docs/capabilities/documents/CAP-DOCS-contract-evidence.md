@@ -126,6 +126,27 @@ check blocks a rule without tests.
 2. **No stored status**: the status MUST be computed on every call from one collection run; no status field, report
    file or cache of the collection is kept after the command exits.
 3. **Status is data**: WHEN a report or lookup is produced, the command MUST exit `0` whatever the statuses.
+4. **Computed status with review**: [planned: PROP-review-verified-rules] Replaces **Computed status**. A rule's
+   status MUST be `planned` when its rule record's `marker` is `planned` (a malformed marker included,
+   `CAP-DOCS-document-model` section 3.6), otherwise `partial` when the marker is `partial`, otherwise `implemented`
+   when at least one collected test of the rule counts (3.2 rule 3), otherwise `review` when the marker is `review` (a
+   malformed one included), otherwise `unverified`. `unverified` therefore means only that a test is missing; the
+   counts stay beside the status (`PADR-review-rule-status`).
+5. **Tested review marker**: [planned: PROP-review-verified-rules] WHEN `devkit docs evidence` or `devkit docs show`
+   computes `implemented` for a rule whose marker is `review`, it MUST return one notice `RULE_REVIEW_TESTED` per such
+   rule of its selection after filtering and before paging, naming the rule ID, with `[TARGET]` the rule's
+   `<path>:<line>` and a `[FIX]` that removes the `[review]` marker; the notice never changes the exit, `--strict`
+   included (`ARCH-08-1-agent-output` section 6).
+6. **Review in reports**: [planned: PROP-review-verified-rules] `devkit docs evidence` and `devkit docs show` MUST
+   report the marker `review` as `marker=review` in text and `"review"` in JSON, `devkit docs evidence` MUST count it
+   as `review=<n>` after `partial=` in `[EVIDENCE_SUMMARY: ...]` and as `"review"` in the JSON `statuses`, and the
+   five status counts add up to `rules`. Without a collection a `review`-marked rule shows no status, as an unmarked
+   one does (3.5 rule 3), because a counted test would make it `implemented`.
+7. **Status selection**: [planned: PROP-review-verified-rules] `devkit docs evidence` MUST accept a repeatable
+   `--status STATUS` naming `implemented`, `unverified`, `planned`, `partial` or `review`, keep only the rules whose
+   computed status is one of them, and apply it with `--area` and `--uncovered` before paging, so the summary,
+   `[PAGE: ...]` and `total` count what it keeps; any other value is `ARGUMENT_INVALID` before any collection runs.
+   The evidence report with `--status unverified` is the list of rules that lack a test they should have.
 
 ### 3.5 `devkit docs show <CAP ID>#<slug>...`
 

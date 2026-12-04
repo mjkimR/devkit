@@ -243,6 +243,15 @@ sequence.
     reset or amend (`ADR-orchestration-workers`).
 
 17. **Stage commits and record-only opt-in**: WHEN a stage boundary is reached, the executor MUST persist its changes with ordinary Git hooks. For one fully authored envelope as the sole pending file, it MAY use `devkit workflow envelope commit --unit DIR --file envelopes/NAME.yaml` (`CAP-DLV-workflow-envelopes`). Review/reverify, final-report and feedback with no findings are eligible after their associated work is committed. Accompanying source/document changes, multiple records, Planning returns, acceptance/decision transactions and problem/emergency work keep their required combined manual commits. Evidence SHAs remain unchanged. Integration preparation follows record commit; changed HEAD invalidates older preparation. A known Git/hook/signing failure uses same-file retry after fixing the cause, while uncertain effects require inspection. This adds no approval, push or merge authority. At feature `specify`, uncommitted Screens are reviewed against the last committed HEAD with an uncommitted-draft assumption. Findings are folded before `spec-plan` and `spec-tasks`; after `RULE-task-coverage` passes, spec, plan, tasks and associated UX review records share one ordinary manual commit. A review record is not detached while its reviewed spec remains uncommitted. Source guidance checks: `packages/devkit-spec/tests/integration/bundles/spec/test_envelope_commit_guidance.py` and `packages/devkit-spec/tests/integration/bundles/spec/test_feedback_guidance.py`.
+18. **Delivered rules without a test**: [planned: PROP-review-verified-rules] Replaces the `devkit docs evidence`
+    sentences of rule 15. At every effort the implementer's `spec-sync` MUST run
+    `devkit docs evidence <rule ID>... --uncovered` over each rule whose `[planned: <ID>]` marker the change removes
+    (`CAP-DOCS-contract-evidence`), and for each listed rule whose status is not `review` add a `contract` marker
+    test, mark it `[review]` when it meets that marker's criterion (`CAP-DOCS-document-model` section 3.6), or state
+    in the `reconcile.md` body why it has neither. For what `diff_scope` adds or changes, `reconcile-reviewer`
+    reports as P2 a listed rule without one of these and a `[review]` marker on a rule that criterion excludes. On `EVIDENCE_PLUGIN_DISABLED`,
+    `EVIDENCE_COLLECTION_UNAVAILABLE` or `EVIDENCE_COLLECTION_FAILED` the check is skipped and named in the
+    `reconcile-check` summary; it never blocks reconcile and reads no test results.
 
 ## 4. Interfaces & Data Contracts
 

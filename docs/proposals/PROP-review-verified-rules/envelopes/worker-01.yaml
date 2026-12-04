@@ -1,0 +1,50 @@
+kind: worker
+stage: direction-handoff
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-04T04:44:30.112775Z'
+status: needs_input
+summary: 'Planning turn 1: status reviewing; re-derived evidence (716 rules, 540 implemented, 176 unverified, 149 non-viewer backfill set in materials/backfill-inventory.md); PADR-review-rule-status (bare [review], computed review status below implemented, partially supersedes ADR-computed-rule-status and ADR-rule-markers); planned rules CAP-DOCS-document-model 3.6 rule 11, CAP-DOCS-contract-evidence 3.4 rules 4-7 (status order, RULE_REVIEW_TESTED, reporting, --status filter), CAP-GOV-spec-rules 3.18 rule 5 (SPEC_REVIEW_MALFORMED), CAP-DLV-delivery-workflows rule 18 (reconcile over delivered rule IDs with --uncovered, review satisfied); target-docs with backfill judgment and verification; challenger-01 findings 1-6 folded and reverified, finding 7 open as q1-q3. Overlap: PROP-frontend-contract-evidence also writes CAP-DOCS-contract-evidence (3.3 rule 8, 3.5 rule 9, 3.7) and reconcile-reviewer.md; this proposal stays in 3.4 and cites neither.'
+findings: []
+checks: {}
+diff_scope:
+  base: ''
+  head: 09859de1e82485909f08356fab5c61b8b8f28a81
+questions:
+- id: q1
+  title: Review marker form
+  prompt: Which form should the review marker take?
+  context: Decides the marker grammar Development parses and the 149-rule backfill writes. A reason kind would change no command's behavior or next step; the rule text already shows whether a rule is guidance or judgment.
+  options:
+  - id: a
+    description: A bare [review], read like [partial]; an argument makes it malformed (hygiene notice SPEC_REVIEW_MALFORMED).
+    recommended: true
+  - id: b
+    description: '[review: guidance|judgment] with a required reason kind, reported per kind.'
+    recommended: false
+  allow_note: true
+- id: q2
+  title: Review marker beside a counted test
+  prompt: When a [review] rule also has a counted test, which status wins?
+  context: Decides the status order. Option a keeps a test as the stronger, deterministic evidence and cleans stale markers; option b makes the marker win as partial does, so a test-verified rule could keep reading review.
+  options:
+  - id: a
+    description: implemented wins (order planned, partial, implemented, review, unverified); evidence and show return the notice RULE_REVIEW_TESTED asking to drop the marker, never changing the exit.
+    recommended: true
+  - id: b
+    description: review wins like partial; the counts stay beside the status and no notice is raised.
+    recommended: false
+  allow_note: true
+- id: q3
+  title: Prose conversion in the backfill
+  prompt: May the backfill turn a numbered rule that states no obligation into prose instead of marking it?
+  context: Decides the backfill's outcomes. Conversion deletes a rule ID, and devkit docs refs misses citations in bundle assets and source comments, so they would stop resolving silently.
+  options:
+  - id: a
+    description: No conversion in this backfill; every rule becomes review or stays test-missing, and a rule stating no obligation is rewritten in a separate change.
+    recommended: true
+  - id: b
+    description: Allow conversion when the item states no obligation, devkit docs refs is empty and an rg sweep of the rule ID finds no citation.
+    recommended: false
+  allow_note: true
+activity_effort: medium
