@@ -1,0 +1,22 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-04T05:15:13.792810Z'
+status: completed
+review: review-01.yaml
+summary: 'Implementer verified: P2 fixed by src/evidence/contractIndexWriter.test.ts, which runs contract-index.ts over fixture files (tag inheritance, skip/todo/fails mapping, no body side effect, exit 2 without DEVKIT_CONTRACT_INDEX, it.only and describe.only exit 1 naming the test with no index), viewer test 253 passed; P3 fixed by asserting the recorded index parent is gone on every failure mode, test_sources.py 23 passed'
+findings:
+- issue: No automated test runs the real viewer writer; focus detection reads the undeclared task.containsOnly through a cast with no test covering that read, and the exit-2 path is untested
+  evidence: packages/devkit-viewer/frontend/contract-index.ts:19-21; packages/devkit-viewer/frontend/src/evidence/contractIndex.test.ts:111-128; scripts/viewer.sh:28-34
+  failure_condition: A Vitest upgrade drops containsOnly or changes collect; an it.only file then writes an index with siblings excluded while every suite stays green
+  suggested_action: 'Test the actual writer over fixture test files: only/describe.only exit non-zero naming the test with no index, mode mapping, no body side effect, exit 2 without DEVKIT_CONTRACT_INDEX'
+  resolution: resolved
+  severity: P2
+- issue: The AC-06 failure-path cleanup assertion globs tmp_path although the source temp dir is in the system temp dir, so it can never fail
+  evidence: packages/devkit-docs/tests/integration/features/evidence/test_sources.py:159-160
+  failure_condition: A change leaving the source temp dir behind on failure paths still passes
+  suggested_action: Assert the recorded index parent from seen.json no longer exists on failure paths
+  resolution: resolved
+  severity: P3
+checks: {}
