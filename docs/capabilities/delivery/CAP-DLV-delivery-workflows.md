@@ -301,11 +301,11 @@ skills and artifacts as the Development stage. Feedback files and sweep envelope
 requiring a spec or reconcile record. Before every Planning return (including questions), the executor writes fresh
 sweep evidence, then its single worker record. Latest-envelope checks do not enforce run freshness mechanically;
 the executor validates coverage. Stage-off writes no envelope, requested-only writes policy-skip PASS, zero
-observations passes, and incomplete coverage records FAIL with its gap. Rejection starts no new agent and uses the
-last recorded coverage/skip/gap. A rejected proposal may show an unmet collect-feedback check; it is ended work, not
-an instruction to start another sweep. A direct acceptance has no Planning run: the Host's sweep covers the acceptance
+observations passes, and incomplete coverage records FAIL with its gap. Rejection starts no new agent, uses the
+last recorded coverage/skip/gap and moves the open feedback in its own base commit (`CAP-DLV-proposal-planning`
+rule 9). A direct acceptance has no Planning run: the Host's sweep covers the acceptance
 session, under the same policy, before `devkit spec proposal accept --direct`; a draft deleted for a session
-reclassification preserves its open feedback like a rejection's cleanup. Handoff drops Planning envelopes; Development
+reclassification preserves its open feedback in its deletion commit. Handoff drops Planning envelopes; Development
 runs its own sweep.
 
 The `spike` stage of `sdd-proposal` delegates to the `scout` role (isolation `preferred`, skill `spec-delegate`) and
@@ -339,7 +339,7 @@ writes into the proposal's `materials/`; `scout` and `challenger` returns are re
   three boundaries outside `ask` or `auto` with `SPEC_CONFIG_INVALID` (`CAP-DLV-project-policy`).
 - `plan-accept` is asked only for a proposal in review, or for a draft once a direct acceptance wrote
   `status: accepted`: the `direction-handoff` exit is `frontmatter(proposal.md status reviewing|accepted)`, so a draft
-  otherwise, or a rejected proposal, gets no request. A `plan-accept` acceptance is recorded with
+  otherwise, or a rejected (legacy) proposal, gets no request. A `plan-accept` acceptance is recorded with
   `devkit spec proposal accept`. Under `plan-accept = "auto"` the gate passes by policy and `handoff` has no exit,
   so once feedback is swept `next` prints `[STAGE: - complete=yes]` for a `reviewing` proposal before any
   acceptance ran. A Planning run in that state records its `worker` envelope at `direction-handoff`, never

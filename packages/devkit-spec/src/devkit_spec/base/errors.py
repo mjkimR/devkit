@@ -83,8 +83,8 @@ class ProposalInvalidError(SpecError):
 
 
 class ProposalRejectedPendingWarning(SpecError):
-    """``rules check --phase hygiene``: a rejected proposal is still in the base, waiting for the Host's cleanup
-    (rejection ADR, then deletion; ``WARNING``)."""
+    """``rules check --phase hygiene``: a legacy or mistakenly merged rejected proposal is still in the base, waiting
+    for the rejection procedure (ADR when lasting, then deletion; ``WARNING``)."""
 
     code = "SPEC_PROPOSAL_REJECTED_PENDING"
     level = Level.WARNING

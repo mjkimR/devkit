@@ -1,0 +1,17 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-03T23:11:57.210391Z'
+status: completed
+summary: Rejection now commits once on the base and discards plan-<slug> unmerged (rule 9 renamed Rejection discards the Planning branch); rejected stays a legacy status whose refusals and SPEC_PROPOSAL_REJECTED_PENDING keep codes and name the procedure; scaffold/template and the three open proposals carry the new On rejection line
+findings: []
+assumptions:
+- PROP-rule-status-lookup changed on main after this base; its On rejection line here may need a trivial merge at integration
+checks:
+  tests: 'PASS just test-affected --base bd4a544f6: 1810 passed (partial selection, full fallback kept); targeted devkit-spec 1081 passed'
+  build: PASS pyright devkit-spec 0 errors; devkit sync --check OK
+  lint: PASS ruff format/check devkit-spec; devkit rules check --ci --base bd4a544f6 errors=0; git diff --check clean
+diff_scope:
+  base: bd4a544f6ae3a7feffe4c4d7198e0ada348bb52c
+  head: b9656326dadf957d4e975305d47a9217c5168fc5

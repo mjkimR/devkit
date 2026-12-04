@@ -1,0 +1,35 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-03T23:08:57.742087Z'
+status: completed
+review: review-01.yaml
+summary: 'Worker verified fixes at 3860b1fbc6a49775925cee29222d6f30bf56b1ef: F1 dropped the undefined planned-rules term from the hygiene FIX and playbook; F2 qualified never written as on the base in rule 9, scaffold, template, three proposals and tests; F4 rewrapped attach.py docstring; 1081 targeted tests pass, ruff, sync check OK. F3 waived'
+findings:
+- issue: Consumer-facing [FIX] and playbook text says 'planned rules included', a term the shipped bundle does not define yet
+  evidence: packages/devkit-spec/src/devkit_spec/features/governance/usecases/hygiene.py:59; packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/playbooks/feedback-hygiene/SKILL.md:91
+  failure_condition: A consumer meets SPEC_PROPOSAL_REJECTED_PENDING or runs the playbook before planned-rule markers land and finds an undefined term
+  suggested_action: Drop '(planned rules included)' from the two consumer-facing texts; keep it in the Living Spec
+  resolution: resolved
+  severity: P3
+- issue: 'Rule 9 opening, scaffold line and template say status: rejected is never written without ''on the base'', while the blocked path commits it on the unmerged branch'
+  evidence: docs/capabilities/delivery/CAP-DLV-proposal-planning.md:107 vs :133; scaffold.py:367; templates/proposal.md:48
+  failure_condition: 'A blocked rejection: an agent reads the branch-only status commit as forbidden'
+  suggested_action: Qualify as 'never written on the base'
+  resolution: resolved
+  severity: P3
+- issue: CAP-WT-task-worktrees 3a lists closes that use finish --discard without naming a rejection
+  evidence: docs/capabilities/worktree/CAP-WT-task-worktrees.md:142
+  failure_condition: A reader checking whether finish --discard is sanctioned for a rejected plan- branch finds rejection missing
+  suggested_action: Add 'a rejection' or record CAP-WT as checked-unchanged because the list is non-exhaustive
+  resolution: waived
+  waiver: CAP-WT-task-worktrees 3a gives a non-exhaustive example list of finish --discard callers; it stays correct, lies outside this unit's write scope, and the rejection procedure in CAP-DLV-proposal-planning rule 9 names the discard itself
+  severity: P3
+- issue: Edited attach.py module docstring line is 154 characters, over the 120 line length
+  evidence: packages/devkit-spec/src/devkit_spec/features/delivery/usecases/attach.py:10
+  failure_condition: A reader expects docstrings wrapped at 120
+  suggested_action: Rewrap at 120 columns
+  resolution: resolved
+  severity: P3
+checks: {}

@@ -1,6 +1,6 @@
 # Rejection procedure follow-up: decided direction and current mechanics
 
-Evidence for `PROP-unmerged-proposal-rejection`, the follow-up proposal that changes how a proposal is rejected; the
+Evidence for `SPEC-unmerged-proposal-rejection`, the follow-up proposal that changes how a proposal is rejected; the
 user chose to split this change out of `PROP-planned-rule-markers` (challenger round 2), which depends on it. Inventory
 read at the Planning head of `PROP-planned-rule-markers` (turn 2) and rechecked in turn 3 after the base merge;
 capability IDs are those of the turn 3 head.

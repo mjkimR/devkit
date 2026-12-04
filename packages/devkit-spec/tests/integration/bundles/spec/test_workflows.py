@@ -254,12 +254,16 @@ def test_proposal_sweep_controls_plan_accept(synced: Path, tmp_path: Path, case:
     assert (root / unit / "envelopes/feedback-01.yaml").exists() == (case in {"failed", "zero", "requested-only"})
 
 
-@pytest.mark.contract("CAP-DLV-proposal-planning#rejection-changes-the-status-only")
+@pytest.mark.contract("CAP-DLV-proposal-planning#rejection-discards-the-planning-branch")
 def test_a_rejection_records_a_decision_sentence_never_a_quote() -> None:
     """SPEC-rejection-reason-rewritten AC-01, AC-02: the rejection path follows the records rule."""
     workflow = raw("workflows/sdd-proposal.md")
     assert_rule(
-        workflow, "`status: rejected`", "decision and its reason", "decision sentence", "never as a conversation quote"
+        workflow,
+        "rejection discards the planning branch",
+        "decision and its reason",
+        "decision sentence",
+        "never as a conversation quote",
     )
     assert "unrewritten" not in workflow
     playbook = raw("playbooks/feedback-hygiene/SKILL.md")
@@ -271,6 +275,36 @@ def test_a_rejection_records_a_decision_sentence_never_a_quote() -> None:
         "never as a quote",
     )
     assert "quoting the reason" not in playbook
+
+
+@pytest.mark.contract("CAP-DLV-proposal-planning#rejection-discards-the-planning-branch")
+def test_a_rejection_discards_the_planning_branch_and_never_writes_the_status() -> None:
+    """SPEC-unmerged-proposal-rejection AC-03, AC-07: one base commit, then the unmerged discard."""
+    workflow = raw("workflows/sdd-proposal.md")
+    assert_rule(
+        workflow,
+        "rejection discards the planning branch",
+        "never merge a rejected proposal's `plan-<slug>`",
+        "never write `status: rejected` on the base",
+        "one backlog commit on the base",
+        "`devkit worktree finish plan-<slug> --discard`",
+        "`origin/plan-<slug>`",
+        "write no base commit",
+    )
+    assert "Rejection changes the status only" not in workflow and "status only |" not in workflow
+    assert_rule(workflow, "`rejected`", "legacy, never written")
+    playbook = raw("playbooks/feedback-hygiene/SKILL.md")
+    assert_rule(
+        playbook, "`spec_proposal_rejected_pending`", "legacy or mistakenly merged", "revert what the merged planning"
+    )
+    records = raw("skills/spec/references/worker-records.md")
+    assert_rule(records, "return to backlog for decomposition", "`choice: null`", "a rejection closes none")
+    assert "When a rejection or return to Backlog ends the Planning" not in records
+    retirement = raw("skills/spec/references/feedback-retirement.md")
+    assert_rule(retirement, "for a rejection", "`git show <ref>:<path>`", "the branch copy wins", "rejection commit")
+    template = raw("templates/proposal.md")
+    assert "# draft | reviewing | accepted\n" in template and "later hygiene pass" not in template
+    assert_rule(template, "on rejection", "status: rejected is never written on the base", "--discard")
 
 
 @pytest.mark.parametrize("status", ["planned", "completed"])

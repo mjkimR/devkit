@@ -16,7 +16,7 @@ def _proposal(root: Path, slug: str, status: str) -> None:
     write(root, f"docs/proposals/PROP-{slug}/proposal.md", f"---\nid: PROP-{slug}\nstatus: {status}\n---\n# x\n")
 
 
-@pytest.mark.contract("CAP-DLV-proposal-planning#rejection-changes-the-status-only")
+@pytest.mark.contract("CAP-DLV-proposal-planning#rejection-discards-the-planning-branch")
 def test_rejected_proposals_are_reported_until_they_are_cleaned_up(tmp_path: Path) -> None:
     assert rejected_proposals(tmp_path) is None  # no spec bundle: left alone
     (tmp_path / ".devkit/managed/spec").mkdir(parents=True)
@@ -27,13 +27,21 @@ def test_rejected_proposals_are_reported_until_they_are_cleaned_up(tmp_path: Pat
     found = rejected_proposals(tmp_path)
     assert found is not None
     assert [(w.code, w.message) for w in found] == [
-        ("SPEC_PROPOSAL_REJECTED_PENDING", "docs/proposals/PROP-gone is rejected and waits for its cleanup"),
-        ("SPEC_PROPOSAL_REJECTED_PENDING", "docs/proposals/PROP-single.md is rejected and waits for its cleanup"),
+        ("SPEC_PROPOSAL_REJECTED_PENDING", "docs/proposals/PROP-gone is rejected and still in the base"),
+        ("SPEC_PROPOSAL_REJECTED_PENDING", "docs/proposals/PROP-single.md is rejected and still in the base"),
     ]
-    assert found[0].fix is not None and "rejection ADR" in found[0].fix
+    fix = found[0].fix or ""
+    for part in (
+        "-S'status: rejected' -- docs/proposals/PROP-gone/proposal.md",
+        "rejection procedure (sdd-proposal Gate rules)",
+        "rejection ADR when the rejection is lasting",
+        "revert of what the merged Planning branch changed outside docs/proposals/PROP-gone",
+        "deletion of docs/proposals/PROP-gone",
+    ):
+        assert part in fix
 
 
-@pytest.mark.contract("CAP-DLV-proposal-planning#rejection-changes-the-status-only")
+@pytest.mark.contract("CAP-DLV-proposal-planning#rejection-discards-the-planning-branch")
 def test_the_hygiene_run_shows_them_through_the_installed_entry_point(tmp_path: Path) -> None:
     (tmp_path / ".devkit/managed/spec").mkdir(parents=True)
     _proposal(tmp_path, "gone", "rejected")

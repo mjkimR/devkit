@@ -136,7 +136,10 @@ def _form(slug: str, status: str, direct: bool, recorded: bool, rel: str) -> str
             "Repair it with --direct on the base checkout, after the user's explicit acceptance",
         )
     elif status == REJECTED:
-        reason, fix = "is rejected", "A rejected proposal is never accepted; leave it to the hygiene cleanup"
+        reason, fix = (
+            "is rejected",
+            "A rejected proposal is never accepted; remove it with the rejection procedure (sdd-proposal Gate rules)",
+        )
     else:
         reason, fix = f"has status {status or '-'}", "Correct the proposal's status (draft, reviewing, accepted)"
     raise ProposalAcceptRefusedError(

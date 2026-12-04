@@ -5,7 +5,7 @@ Backlog holds queued requests as draft proposals, follow-ups as feedback, and mi
 ## Requests and decomposition
 
 - Keep every request not starting now as a draft proposal, including small work.
-- Before editing, splitting or deleting a draft, fetch (within existing network authorization) and run `devkit spec proposal check <slug>`; on `SPEC_PROPOSAL_IN_PLANNING`, leave the draft to its Planning branch.
+- Before editing, splitting or deleting a draft, fetch (within existing network authorization) and run `devkit spec proposal check <slug>`; on `SPEC_PROPOSAL_IN_PLANNING`, leave the draft to its Planning branch. The one exception is a rejection: its base commit deletes the draft while `plan-<slug>` exists, because it discards that branch (the `sdd-proposal` workflow's Gate rules).
 - If a draft claims its handoff precedes another proposal's, or its cost depends on another proposal's or spec's state, check each named one before committing the draft: its base `status` and `git branch -a --list 'dev-<slug>' '*/dev-<slug>'`. Read local and already fetched branches; fetch only within existing network authorization, never implicitly.
   - If a `dev-<slug>` branch or a `SPEC-<slug>` exists, the proposal was handed off: rewrite the premise.
   - If it is still `accepted` with no `dev-<slug>` branch, ask the user to sequence the two before committing, and state the decision in the draft's body.

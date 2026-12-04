@@ -51,11 +51,13 @@ def test_a_plan_branch_carries_its_proposal_bound_to_sdd_proposal(tmp_path: Path
     assert "not a proposal bundle" in attach_check(root, "plan-login", SPEC, tip)[0]
 
 
-@pytest.mark.contract("CAP-DLV-proposal-planning#rejection-changes-the-status-only")
+@pytest.mark.contract("CAP-DLV-proposal-planning#rejection-discards-the-planning-branch")
 def test_a_plan_branch_refuses_a_rejected_or_undecomposed_proposal(tmp_path: Path) -> None:
     root = _repo(tmp_path)
     rejected = _commit(root, "plan-login", {f"{PROPOSAL}/proposal.md": _anchor("sdd-proposal", "rejected")})
-    assert any("is rejected" in reason for reason in attach_check(root, "plan-login", PROPOSAL, rejected))
+    assert f"{PROPOSAL} is rejected: a rejected proposal is never resumed; remove it with the rejection procedure" in (
+        attach_check(root, "plan-login", PROPOSAL, rejected)
+    )
     split = _anchor("sdd-proposal").replace("status: draft\n", "status: draft\nneeds_decompose: true\n")
     marked = _commit(root, "plan-split", {"docs/proposals/PROP-split/proposal.md": split})
     reasons = attach_check(root, "plan-split", "docs/proposals/PROP-split", marked)

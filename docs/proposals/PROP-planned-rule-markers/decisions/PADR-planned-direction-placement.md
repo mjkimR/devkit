@@ -72,7 +72,7 @@ Chosen: A, written by Planning.
    the proposal bundle also names those capability files.
 4. **Rejection**: a rejected proposal's Planning branch is never merged into the base, so its planned rules never
    reach it; the rejection is recorded as an ADR when it is lasting, and the branch is deleted. That procedure
-   changes every rejection, with or without planned rules, and is delivered by `PROP-unmerged-proposal-rejection`;
+   changes every rejection, with or without planned rules, and is delivered by `SPEC-unmerged-proposal-rejection`;
    this decision requires only that it is in force before Planning writes planned rules, so
    `PROP-planned-rule-markers` depends on it and integrates after it. Every other path that ends a proposal without delivery while keeping its Planning content on the base
    removes the proposal's planned rules in the commit that ends it: a Planning return for decomposition restores each
@@ -106,7 +106,7 @@ Chosen: A, written by Planning.
   (`CAP-COLL-work-scope-registry` horizon rule), so Planning runs that plan rules in the same capability document
   serialize instead of running in parallel, and merging two accepted Planning branches can conflict in that file.
 - Bad: until Development delivers a replacement, the document holds the current rule and its planned replacement.
-- Bad: the placement cannot land before `PROP-unmerged-proposal-rejection` stops merging rejected Planning branches.
+- Bad: the placement cannot land before `SPEC-unmerged-proposal-rejection` stops merging rejected Planning branches.
 - Neutral: a direct acceptance of a draft without Planning writes no planned rules; its Development writes current
   state as today.
 
@@ -114,5 +114,5 @@ Chosen: A, written by Planning.
 
 Review of the changed guidance against this decision; the hygiene notices of `PADR-rule-markers` on a fixture
 workspace where a completed spec still names a planned rule; and a check at `PROP-planned-rule-markers`
-integration that `PROP-unmerged-proposal-rejection` has landed, so the base's rejection procedure no longer merges a
+integration that `SPEC-unmerged-proposal-rejection` has landed, so the base's rejection procedure no longer merges a
 rejected Planning branch.

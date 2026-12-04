@@ -7,7 +7,8 @@ checks only the branch name and that the directory exists at ``tip``; which unit
 spec-driven knowledge, so it is checked here (``CAP-DLV-delivery-workflows``):
 
 - ``plan-<slug>``: the proposal bundle ``docs/proposals/PROP-<slug>`` bound to ``sdd-proposal``, neither
-  ``rejected`` (a rejected proposal is never resumed) nor marked ``needs_decompose`` (Backlog splits it first),
+  ``rejected`` (a legacy rejected proposal is never resumed; the rejection procedure removes it) nor marked
+  ``needs_decompose`` (Backlog splits it first),
   and, unless already accepted, with a ``size`` that is absent or ``S``, ``M`` or ``L`` (an ``XL`` draft is decomposed
   first; the readiness of an accepted proposal's ``plan-`` branch never sees it);
 - ``dev-<slug>``: the spec bundle ``specs/<YYYY-MM>/<YYYYMMDD>-<slug>`` bound to an ``sdd-spec-*`` workflow, or,
@@ -104,7 +105,9 @@ def attach_check(root: Path, branch: str, unit: str, tip: str) -> list[str]:
         fits = False
     if anchor == "proposal.md" and activity == "plan" and meta is not None:
         if meta.get("status") == "rejected":
-            reasons.append(f"{unit} is rejected: a rejected proposal is never resumed; it waits for hygiene cleanup")
+            reasons.append(
+                f"{unit} is rejected: a rejected proposal is never resumed; remove it with the rejection procedure"
+            )
         if meta.get("needs_decompose") is True:
             reasons.append(f"{unit} is marked needs_decompose: Backlog splits it before Planning")
         if meta.get("status") != "accepted" and (size := size_blocker(meta)) is not None:

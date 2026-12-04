@@ -1,0 +1,16 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-03T23:12:06.800445Z'
+status: completed
+summary: 'Development turn 1 from specify to final change report at medium: spec/plan/tasks, devkit-spec message text and tests, spec bundle guidance, nine Living Spec targets and the On rejection line of the three open proposals (planned-rule-markers, reconcile-rule-evidence, rule-status-lookup). code-reviewer review-01 had 4 P3 (3 fixed, CAP-WT 3a waived in reverify-01); reconcile-reviewer reconcile-check-01 PASS. Sync output: .devkit/installation.json. Outcome: message text only, no runtime baseline to measure; before/after compared by tests asserting the new texts. PROP-rule-status-lookup changed on main after the base, so its edited line may need a trivial merge at integration'
+findings: []
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected --base bd4a544f6 1810 passed; targeted 1081 passed
+  lint: PASS ruff, pyright, rules check --ci --base bd4a544f6, git diff --check, devkit sync --check
+diff_scope:
+  base: ''
+  head: 5fe0e79082578c5a5d03fb7d278d6c7fe6e88e46
+activity_effort: medium
