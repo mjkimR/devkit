@@ -204,7 +204,7 @@ e2e combinations; individual packages need no duplicate installation suites.
 | **`devkit_agt.features.compact`** (agt) | Bounded command execution with persistent log capture. | `devkit run` |
 | **`devkit_docs.features.documents`** (docs) | Document model, index and memo, namespaces, references, browse and search. | `docs resolve`, `docs refs`, `docs list`, `docs search`, `docs supersession` |
 | **`devkit_docs.features.governance`** (docs) | Document rule implementations and the entrypoint path contract. | Library API (rule wrappers in the `docs` bundle) |
-| **`devkit_docs.features.evidence`** (docs) | Contract marker validation, the collected rule evidence index, its report, the computed rule status and the rule lookup (`CAP-DOCS-contract-evidence`). | `docs evidence`, `docs show`, the `devkit-contract` pytest plugin |
+| **`devkit_docs.features.evidence`** (docs) | Contract marker validation, the collected rule evidence index merged with declared evidence sources, its report, the computed rule status and the rule lookup (`CAP-DOCS-contract-evidence`). | `docs evidence`, `docs show`, the `devkit-contract` pytest plugin |
 | **`devkit_spec.features`** (spec) | Proposals, delivery, scope, worker inspection, policy, entrypoints and lifecycle rules. | `spec new`, `spec proposal`, `spec policy`, `spec entrypoints`, `spec scope`, `spec worker` |
 | **`devkit_dist.features.search`** (dist) | Lexical (BM25), dense (embeddings), and hybrid document retrieval. | Library API |
 | **`devkit_dist.features.host`** (dist) | Host environment discovery, lifecycle event hook dispatch, exact project MCP registrations. | `host status` |
