@@ -2,7 +2,7 @@
 id: SPEC-reconcile-rule-evidence
 title: Item-level reconcile check for planned-to-implemented rules
 summary: Adds an item-level reconcile check that a rule moving from planned to implemented has at least one collected contract marker test, alongside the existing prose rewrite and diff evidence.
-status: in-progress
+status: completed
 created: 2026-12-04
 depends_on:
   - SPEC-planned-rule-markers

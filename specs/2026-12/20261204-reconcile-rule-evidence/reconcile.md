@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-reconcile-rule-evidence
-status: pending
+status: resolved
 targets:
   - file: docs/capabilities/delivery/CAP-DLV-delivery-workflows.md
     resolution: modified

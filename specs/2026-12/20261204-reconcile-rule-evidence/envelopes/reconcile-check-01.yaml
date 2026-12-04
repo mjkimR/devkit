@@ -1,0 +1,15 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-03T23:54:27.690160Z'
+status: completed
+summary: 'Self-check at low by the implementer: verified targets CAP-DLV-delivery-workflows rule 15, CAP-DLV-drift-reconciliation section 3 rules 2 and 3 and the CAP-HARN-agent-guidance spec-sync row against the three bundle diffs; formal_docs none reasons hold (no format, term or route); item-level evidence check: the diff removes no planned marker; devkit docs evidence ran (collected 7709) and rule 15 is covered'
+findings: []
+checks:
+  rules: PASS devkit rules check --ci --base 82e5d88a4
+  tests: 'PASS just test-affected --base 82e5d88a4: 1950 passed'
+  sync_start: PASS exit=0
+diff_scope:
+  base: 82e5d88a4eabcf057f1a308e2b8d07821e48e50f
+  head: f0f64c91fc37e8238301c94aa1e0d9e5606d59aa
