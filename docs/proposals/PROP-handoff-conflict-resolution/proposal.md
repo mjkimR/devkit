@@ -119,6 +119,9 @@ rule settles all 10 files (`materials/conflict-replay.md`, `materials/classify_r
 
 ### 3.4 Planning decisions
 
+- The user chose a CLI command over a playbook for the deterministic resolution, and chose the whole rewrite scan set
+  (Markdown under `docs/` and `specs/`, completed spec bundles excluded) as the paths the command classifies, not only
+  `docs/proposals/` and `docs/decisions/` (answer-01, q1). Safety comes from the three-way check, not the path.
 - The command is `devkit spec proposal settle-conflicts`, in the `proposals` feature of `devkit-spec` (its declared
   dependencies already cover `devkit_agt.features.worktree` and `devkit_docs.features.documents`; no new feature
   edge). Integration (`packages/devkit/`) does not change.
