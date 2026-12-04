@@ -1,0 +1,52 @@
+kind: reverify
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-03T22:55:59.002158Z'
+status: completed
+review: challenger-01.yaml
+summary: 'F5 settled by q1: Development rewrites the On rejection line in every open proposal on its base; docs/proposals/ joins owns'
+findings:
+- issue: The rejection deletes the draft while plan-<slug> exists, contradicting CAP-DLV-proposal-planning rule 13, which the target leaves unchanged
+  evidence: docs/capabilities/delivery/CAP-DLV-proposal-planning.md:133-141; CAP-DLV-proposal-authoring.md:122; UC-plan-and-hand-off-a-proposal.md:103; target-docs.md:29,50
+  failure_condition: An agent following rule 13 gets SPEC_PROPOSAL_IN_PLANNING and leaves the draft; guidance and Living Spec disagree.
+  suggested_action: Add the rule 9 exception to rule 13 in the target (optionally the authoring check row).
+  resolution: resolved
+  severity: P2
+- issue: CAP-DLV-workflow-envelopes still says a rejection closes open questions with choice null, contradicting PADR point 4; missing from the inventory
+  evidence: docs/capabilities/delivery/CAP-DLV-workflow-envelopes.md:144; PADR-discard-rejected-planning.md:85-89; target-docs.md:8-16
+  failure_condition: After delivery the envelope contract tells a rejecting Host to write answers on a branch about to be discarded.
+  suggested_action: Add a target row narrowing it to a decomposition return.
+  resolution: resolved
+  severity: P2
+- issue: The procedure assumes a local plan-<slug>; with only origin/plan-<slug> fetched, git show plan-<slug> and finish --discard fail after the base commit
+  evidence: packages/devkit/src/devkit_agt/features/worktree/usecases/lifecycle.py:1140-1145; CAP-DLV-proposal-planning.md:137; PADR-discard-rejected-planning.md:62-71
+  failure_condition: Rejecting a proposal planned on another machine fails midway after the draft is deleted on the base.
+  suggested_action: Read from origin/plan-<slug> when no local branch exists; run finish --discard only for a local branch or worktree, else delete the remote branch only; report a remote branch left without network authorization.
+  resolution: resolved
+  severity: P2
+- issue: A blocked rejection (feedback collision, unresolved live dependency, pending edge disposition) leaves no record and the proposal still reads as a live Planning that accept would take
+  evidence: skills/spec/references/feedback-retirement.md:2,7-8; backlog.md.jinja:64-67; UC-plan-and-hand-off-a-proposal.md:225-231; PADR-discard-rejected-planning.md:75-76
+  failure_condition: The rejection stops before the base commit and a later session sees an ordinary Planning in review.
+  suggested_action: Commit status rejected with the decision sentence on the unmerged plan-<slug> only, so accept and attach hold it; report the blocker; finish once cleared.
+  resolution: resolved
+  severity: P2
+- issue: Seven open proposals on the base keep the scaffolded On rejection line (status rejected only) line, the path to a mistaken merge that the written procedure only warns about afterwards
+  evidence: git grep On-rejection main -- docs/proposals (PROP-capability-rule-ids:132, PROP-contract-evidence-docs:100, PROP-contract-evidence-platform:113, PROP-contract-evidence-spec:95, PROP-contract-test-marker:165, PROP-reconcile-rule-evidence:88, PROP-rule-status-lookup:98); proposal.md:138-139
+  failure_condition: An agent rejecting one of them follows its lifecycle line and merges status rejected; with planned rules that lands rejected direction.
+  suggested_action: 'Decision needed: (a) Development rewrites those lines (owns grows), (b) a merge-time guard in devkit-agt (outside owns), or (c) accept the warn-afterwards risk.'
+  resolution: resolved
+  severity: P2
+- issue: The legacy or mistaken-merge cleanup deletes only the proposal and never reverts what the merged Planning branch changed outside it, planned rules included
+  evidence: target-docs.md:30,54,66; main:docs/proposals/PROP-planned-rule-markers/decisions/PADR-planned-direction-placement.md:73-80; PADR-rule-markers.md:102-104
+  failure_condition: A mistakenly merged rejected branch with planned rules is cleaned up but its rules stay and SPEC_PLANNED_WORK_ENDED keeps reporting them.
+  suggested_action: Add the revert of the merged Planning changes outside the proposal directory to the REJECTED_PENDING [FIX], the authoring row and feedback-hygiene Step 4.
+  resolution: resolved
+  severity: P2
+- issue: Branch-only content is unrecoverable after discard; feedback retirement's source revision would be a discarded commit; which copy wins when a feedback file differs between base and branch is unstated
+  evidence: feedback-retirement.md:6-7; PADR-discard-rejected-planning.md:61,104-109; lifecycle.py:1152-1166
+  failure_condition: The rejection moves a stale base open copy, or cites a revision later garbage-collected.
+  suggested_action: Name the branch tip in the report; branch copy authoritative; cite the rejection commit for branch-only mentions.
+  resolution: resolved
+  severity: P3
+checks: {}
