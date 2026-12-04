@@ -100,7 +100,7 @@ def test_a_source_merges_after_pytest_sorted_and_named(tmp_path: Path, runs: lis
         "[EVIDENCE_TEST: tests/test_a.py::test_one rule=CAP-A-x#first counted=yes reason=- conditional=no source=pytest]",
         "[EVIDENCE_TEST: web/a.test.ts::a rule=CAP-A-x#first counted=no reason=skip conditional=no source=web]",
         "[EVIDENCE_TEST: web/b.test.ts::b rule=CAP-A-x#first counted=yes reason=- conditional=no source=web]",
-        "[EVIDENCE_SUMMARY: rules=1 covered=1 uncovered=0 implemented=1 unverified=0 planned=0 partial=0 collected=8 head=-]",
+        "[EVIDENCE_SUMMARY: rules=1 covered=1 uncovered=0 implemented=1 unverified=0 planned=0 partial=0 review=0 collected=8 head=-]",
     ]
     report = json.loads(_docs(project, "evidence", "CAP-A-x#first", "--format", "json").stdout)
     assert [test["source"] for test in report["rules"][0]["tests"]] == ["pytest", "web", "web"]

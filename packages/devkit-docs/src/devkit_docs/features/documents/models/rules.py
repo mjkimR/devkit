@@ -12,10 +12,10 @@ extent. IDs are computed on every parse; no anchor stores them.
 
 A rule's marker (``ADR-rule-markers``) is read from its item line as the prose scanner masks it
 (``markdown.visible_lines``), right after the closing ``**`` of the bold span: one ``:`` or none, whitespace, then
-``[planned`` or ``[partial`` with the keyword followed by ``]``, ``:`` or whitespace. ``[planned: <ID>]`` with exactly
-one document ID and a bare ``[partial]`` are valid; any other bracket opening with a keyword there (no ID, several IDs,
-a wrong separator, an argument on ``partial``, no closing ``]``) is still a marker of that keyword, malformed and
-without work. A bracket followed by ``:`` is a link label the scanner masks, so it is never a marker. Only the first
+``[planned``, ``[partial`` or ``[review`` with the keyword followed by ``]``, ``:`` or whitespace. ``[planned: <ID>]``
+with exactly one document ID and a bare ``[partial]`` or ``[review]`` are valid (``ADR-review-rule-status``); any
+other bracket opening with a keyword there (no ID, several IDs, a wrong separator, an argument on ``partial`` or
+``review``, no closing ``]``) is still a marker of that keyword, malformed and without work. A bracket followed by ``:`` is a link label the scanner masks, so it is never a marker. Only the first
 bracket counts; the slug comes from the bold span alone.
 """
 
@@ -37,7 +37,10 @@ _HEADING = re.compile(r"^#{1,6}(?:[ \t]|$)")
 _ENDING_KINDS = (LineKind.PROSE, LineKind.FENCE, LineKind.COMMENT)
 PLANNED = "planned"
 PARTIAL = "partial"
-_MARKER = re.compile(r"(?::)?[ \t]+\[(planned|partial)(?=[\]: \t])")
+REVIEW = "review"
+_BARE = (PARTIAL, REVIEW)
+"""The keywords whose valid marker is the bare bracket; an argument makes it malformed."""
+_MARKER = re.compile(r"(?::)?[ \t]+\[(planned|partial|review)(?=[\]: \t])")
 _PLANNED_WORK = re.compile(rf":[ \t]*({ID_SOURCE})[ \t]*")
 
 
@@ -112,8 +115,8 @@ def _marked(rule: Rule, masked: str, after: int) -> tuple[Rule, int | None]:
         return rule, None  # a link label; the scanner masks it already
     if close < 0:
         return replace(rule, marker=keyword, malformed=True), None
-    if keyword == PARTIAL:
-        return replace(rule, marker=PARTIAL, malformed=bool(masked[opened:close].strip())), None
+    if keyword in _BARE:
+        return replace(rule, marker=keyword, malformed=bool(masked[opened:close].strip())), None
     work = _PLANNED_WORK.fullmatch(masked, opened, close)
     if work is None:
         return replace(rule, marker=PLANNED, malformed=True), None

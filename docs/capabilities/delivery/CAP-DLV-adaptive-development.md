@@ -66,35 +66,35 @@ and current context, linking a research material by its ID, and the approach, bu
    lifecycle authority. Tests: `packages/devkit-adaptive/tests/integration/bundles/test_adaptive_dev.py` and `packages/devkit-adaptive/tests/integration/bundles/test_adaptive_import.py`.
 2. **Independent installation**: The devkit-adaptive distribution MUST require devkit-docs and install without a devkit-spec distribution; its installation provides the document system and harness with their own auto-selected core bundles.
    Test: `packages/devkit-adaptive/tests/e2e/bundles/adaptive_dev/test_installed_consumer.py`.
-3. **Approach inspection**: WHEN the entry starts product work, the coordinator MUST inspect the effective common
+3. **Approach inspection**: [review] WHEN the entry starts product work, the coordinator MUST inspect the effective common
    development approach rather than infer it from bundle selection.
-4. **Inactive entry**: IF the approach is not `adaptive-dev`, THEN the entry MUST stop product actions and report the
+4. **Inactive entry**: [review] IF the approach is not `adaptive-dev`, THEN the entry MUST stop product actions and report the
    shared configuration action before any user-directed approach change.
-5. **Unreadable policy**: IF policy inspection fails, THEN the coordinator MUST report the actual error and next
+5. **Unreadable policy**: [review] IF policy inspection fails, THEN the coordinator MUST report the actual error and next
    configuration action without performing product work.
-6. **Adaptive clarification**: WHEN the next action needs a product decision, the coordinator SHOULD reuse known
+6. **Adaptive clarification**: [review] WHEN the next action needs a product decision, the coordinator SHOULD reuse known
    answers and ask only the consequential missing decision.
-7. **Bounded evidence**: WHEN research or an experiment informs work, the coordinator MUST distinguish observations,
+7. **Bounded evidence**: [review] WHEN research or an experiment informs work, the coordinator MUST distinguish observations,
    assumptions, limitations and the decision informed; an experiment names its write boundary and stop condition.
-8. **Representative implementation**: WHEN implementation is retained, the coordinator MUST provide executable run
+8. **Representative implementation**: [review] WHEN implementation is retained, the coordinator MUST provide executable run
    and verification instructions for its representative flow.
-9. **Truthful verification**: WHEN reporting a check, the coordinator MUST identify actual source/artifact-specific
+9. **Truthful verification**: [review] WHEN reporting a check, the coordinator MUST identify actual source/artifact-specific
    execution and limitations; skipped, unavailable or inconclusive evidence remains unverified. Worker, aggregate
    and applicable landed-target results MUST identify their actual checked SHAs/artifacts, commands and outcomes.
-10. **Iteration scope**: WHILE the product goal and constraints hold, the coordinator MAY reconstruct retained code,
+10. **Iteration scope**: [review] WHILE the product goal and constraints hold, the coordinator MAY reconstruct retained code,
     tests and documents without per-change SDD Units, approvals, envelopes or immutable experiment history.
-11. **Changed direction**: IF the goal or constraints change, THEN the coordinator MUST obtain user direction before
+11. **Changed direction**: [review] IF the goal or constraints change, THEN the coordinator MUST obtain user direction before
     dependent work.
 12. **Coordinator-led delegation**: WHERE useful work is separable, the coordinator SHOULD delegate research,
     implementation and verification while retaining decomposition, coordination, integration and final validation;
     no action requires all roles or a fixed team count.
-13. **Role boundaries**: WHEN a role is invoked, the coordinator MUST supply one goal, absolute boundaries,
+13. **Role boundaries**: [review] WHEN a role is invoked, the coordinator MUST supply one goal, absolute boundaries,
     source/base identity, governing documents by ID or absolute path or `none`, permitted actions and Git operations,
     checks, stop condition and expected output before verifying the actual return. Child authority MUST narrow the
     parent assignment. The role reports native/emulated availability truthfully.
 14. **Assignment handoff**: WHEN delegating a deliverable, the coordinator MUST name one owner, dependency or
     none, completion evidence and expected integration handoff alongside the existing assignment fields. It SHOULD record the assignment before dispatch and verify its return with `CAP-DLV-adaptive-assignments`; if a command cannot record, the existing manual obligations apply and the assignment is reported as unrecorded.
-15. **Shared interface**: WHEN concurrent writers depend on an unsettled shared interface, the coordinator MUST
+15. **Shared interface**: [review] WHEN concurrent writers depend on an unsettled shared interface, the coordinator MUST
     assign its ownership and resolve it before dependent concurrent writes, or sequence those writers.
 16. **Interface identity**: WHEN an assignment depends on a shared interface, the coordinator MUST provide the
     agreed interface and its source or artifact identity; a missing version requires explicit input or deferral.
@@ -116,7 +116,7 @@ and current context, linking a research material by its ID, and the approach, bu
     passing QA is not a prerequisite. Current context names outstanding assignment IDs and next actions; the ledger retains their ownership, base, scope and checks.
 19. **Context preservation**: WHEN sync, removal or re-selection runs, sync MUST preserve existing project-owned
     context and product notes. Tests: devkit-adaptive integration and installed-consumer tests.
-20. **Voluntary adoption**: WHEN the user explicitly requests SDD adoption, the coordinator MUST leave activation to
+20. **Voluntary adoption**: [review] WHEN the user explicitly requests SDD adoption, the coordinator MUST leave activation to
     the separately available baseline procedure while explaining preparation with adaptive development still active.
 21. **Useful alternatives**: WHEN research choices affect resume, current facts SHOULD link retained notes, surviving
     alternatives and conditions that would reopen a choice, and link a retained research material by its `MAT-<slug>`
@@ -131,17 +131,17 @@ and current context, linking a research material by its ID, and the approach, bu
     compatible callers retain their own workflow and authority, including SDD. Existing bundle-qualified model policy applies.
     Projects MAY extend via distinct prefixed IDs or verified caller-owned absolute overlays without changing shipped defaults;
     overlays MUST NOT expand tool, write or Git permissions. Public IDs have one owning bundle.
-24. **Writer isolation**: Concurrent writers MUST own separate worktrees and absolute boundaries; parents MUST wait
+24. **Writer isolation**: [review] Concurrent writers MUST own separate worktrees and absolute boundaries; parents MUST wait
     before writing in child-owned checkouts. Unavailable isolation requires serial writers. Actual changed paths MUST
     be checked before integration; only the Host integrates into the final target.
-25. **Recovery**: On failure/interruption, the lead MUST stop or collect children before releasing ownership and
+25. **Recovery**: [review] On failure/interruption, the lead MUST stop or collect children before releasing ownership and
     preserve active, dirty or unmerged worktrees until results are retained or removal has separate authority.
     Failed combined checks return to bounded repair with reproducing evidence or an explicit unresolved result.
 
-26. **Risk-based probes**: WHEN verifying a change, the coordinator MUST choose normal, relevant failure and integration probes from the changed behavior and consequence of failure and retain the expected signal, actual interaction, source identity, outcome and limitation.
-27. **Probe classification**: IF a probe fails before valid product execution, THEN the coordinator MUST classify a harness or environment failure only on evidence and otherwise retain an unknown cause; product behavior remains unverified until a valid product probe passes.
-28. **No-progress diagnosis**: IF no assignment repair bound is supplied and two consecutive attempts produce the same symptom without material new diagnostic evidence, THEN the coordinator MUST change strategy before another equivalent attempt. Material evidence changes or tests a causal hypothesis, isolates a dependency or identifies a distinct failure. The trigger does not cap authorized work or establish completion.
-29. **Useful recovery facts**: WHEN a failed approach affects the next action, the Host MUST retain its reason, source identity, owner, surviving hypothesis, retry condition and next recovery action; on resume the coordinator rechecks applicability.
+26. **Risk-based probes**: [review] WHEN verifying a change, the coordinator MUST choose normal, relevant failure and integration probes from the changed behavior and consequence of failure and retain the expected signal, actual interaction, source identity, outcome and limitation.
+27. **Probe classification**: [review] IF a probe fails before valid product execution, THEN the coordinator MUST classify a harness or environment failure only on evidence and otherwise retain an unknown cause; product behavior remains unverified until a valid product probe passes.
+28. **No-progress diagnosis**: [review] IF no assignment repair bound is supplied and two consecutive attempts produce the same symptom without material new diagnostic evidence, THEN the coordinator MUST change strategy before another equivalent attempt. Material evidence changes or tests a causal hypothesis, isolates a dependency or identifies a distinct failure. The trigger does not cap authorized work or establish completion.
+29. **Useful recovery facts**: [review] WHEN a failed approach affects the next action, the Host MUST retain its reason, source identity, owner, surviving hypothesis, retry condition and next recovery action; on resume the coordinator rechecks applicability.
 
 30. **Governing documents**: WHEN the coordinator partitions a multi-writer
     build, it MUST find the documents that govern the goal and name them in each assignment by ID, by absolute path

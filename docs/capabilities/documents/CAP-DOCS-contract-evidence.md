@@ -1,7 +1,7 @@
 ---
 id: CAP-DOCS-contract-evidence
 title: Contract Markers, Rule Evidence and Rule Status
-summary: "Defines the contract pytest marker and its validation by the devkit-contract plugin, the collected evidence index and the evidence sources merged into it, the computed rule status, devkit docs evidence, which reports per rule its counted tests and status, and the rule lookup devkit docs show."
+summary: "Defines the contract pytest marker and its devkit-contract plugin, the collected evidence index and its evidence sources, the computed rule status with its review value, devkit docs evidence, which reports and selects rules by counted tests and status, and the rule lookup devkit docs show."
 area: documents
 status: active
 entrypoints:
@@ -20,7 +20,8 @@ validates every marker when pytest collects, in every run of an environment that
 writes the collected markers as an index when asked. `devkit docs evidence` builds its report from that index alone,
 so the evidence it shows is exactly what collection validated (`ADR-contract-marker-plugin`,
 `ADR-collected-rule-evidence`). A rule's status is computed on every call from its in-text marker and its collected
-tests, never stored (`ADR-computed-rule-status`), and `devkit docs show` assembles one rule's status, the decisions it
+tests, never stored (`ADR-computed-rule-status`): a `[review]`-marked rule without a counted test is `review`, so
+`unverified` means only that a test is missing (`ADR-review-rule-status`), and `devkit docs show` assembles one rule's status, the decisions it
 cites, its entrypoints, its tests and its text (`ADR-rule-show`). Missing evidence and every status are data: no
 check blocks a rule without tests. A suite pytest does not collect counts through evidence sources: commands the
 project declares that write the index format, which devkit validates and merges with the pytest collection
@@ -30,8 +31,9 @@ project declares that write the index format, which devkit validates and merges 
 
 - **In-Scope**: the marker form, the plugin and its activation, validation at collection, the opt-out, the
   `--contract-index` option and its index, the counting of skipped and expected-to-fail tests, the workspace pytest
-  configuration, the declared evidence sources, their validation and merge, `devkit docs evidence`, the computed
-  rule status and the rule lookup `devkit docs show`.
+  configuration, the declared evidence sources, their validation and merge, `devkit docs evidence` and its
+  `--status` selection, the computed rule status with its `review` value and the `RULE_REVIEW_TESTED` notice, and
+  the rule lookup `devkit docs show`.
 - **Out-of-Scope** (Non-Goals):
   - Rule IDs, their grammar and their resolution: `CAP-DOCS-document-model`; `devkit docs resolve` and `refs`:
     `CAP-DOCS-document-lookup`.
@@ -122,32 +124,27 @@ project declares that write the index format, which devkit validates and merges 
 
 1. **Computed status**: a rule's status MUST be `planned` when its rule record's `marker` is `planned` (a malformed
    marker included, `CAP-DOCS-document-model` section 3.6), otherwise `partial` when the marker is `partial`,
-   otherwise `implemented` when at least one collected test of the rule counts (3.2 rule 3), otherwise `unverified`.
-   The counts stay beside the status, so a `planned` or `partial` rule with tests remains visible.
-2. **No stored status**: the status MUST be computed on every call from one collection run; no status field, report
+   otherwise `implemented` when at least one collected test of the rule counts (3.2 rule 3), otherwise `review` when
+   the marker is `review` (a malformed one included), otherwise `unverified`. `unverified` therefore means only that a
+   test is missing; the counts stay beside the status, so a `planned`, `partial` or `review`-marked rule with tests
+   remains visible (`ADR-computed-rule-status`, `ADR-review-rule-status`).
+2. **Tested review marker**: WHEN `devkit docs evidence` or `devkit docs show` computes `implemented` for a rule whose
+   marker is `review`, it MUST return one notice `RULE_REVIEW_TESTED` per such rule of its selection after filtering
+   and before paging, naming the rule ID, with `[TARGET]` the rule's `<path>:<line>` and a `[FIX]` that removes the
+   `[review]` marker; the notice never changes the exit, `--strict` included (`ARCH-08-1-agent-output` section 6).
+3. **Review in reports**: `devkit docs evidence` and `devkit docs show` MUST report the marker `review` as
+   `marker=review` in text and `"review"` in JSON, `devkit docs evidence` MUST count it as `review=<n>` after
+   `partial=` in `[EVIDENCE_SUMMARY: ...]` and as `"review"` in the JSON `statuses`, and the five status counts add up
+   to `rules`. Without a collection a `review`-marked rule shows no status, as an unmarked one does (3.5 rule 3),
+   because a counted test would make it `implemented`.
+4. **Status selection**: `devkit docs evidence` MUST accept a repeatable `--status STATUS` naming `implemented`,
+   `unverified`, `planned`, `partial` or `review`, keep only the rules whose computed status is one of them, and apply
+   it with `--area` and `--uncovered` before paging, so the summary, `[PAGE: ...]` and `total` count what it keeps;
+   any other value is `ARGUMENT_INVALID` before any collection runs. The evidence report with `--status unverified` is
+   the list of rules that lack a test they should have.
+5. **Status is data**: WHEN a report or lookup is produced, the command MUST exit `0` whatever the statuses.
+6. **No stored status**: the status MUST be computed on every call from one collection run; no status field, report
    file or cache of the collection is kept after the command exits.
-3. **Status is data**: WHEN a report or lookup is produced, the command MUST exit `0` whatever the statuses.
-4. **Computed status with review**: [planned: PROP-review-verified-rules] Replaces **Computed status**. A rule's
-   status MUST be `planned` when its rule record's `marker` is `planned` (a malformed marker included,
-   `CAP-DOCS-document-model` section 3.6), otherwise `partial` when the marker is `partial`, otherwise `implemented`
-   when at least one collected test of the rule counts (3.2 rule 3), otherwise `review` when the marker is `review` (a
-   malformed one included), otherwise `unverified`. `unverified` therefore means only that a test is missing; the
-   counts stay beside the status (`PADR-review-rule-status`).
-5. **Tested review marker**: [planned: PROP-review-verified-rules] WHEN `devkit docs evidence` or `devkit docs show`
-   computes `implemented` for a rule whose marker is `review`, it MUST return one notice `RULE_REVIEW_TESTED` per such
-   rule of its selection after filtering and before paging, naming the rule ID, with `[TARGET]` the rule's
-   `<path>:<line>` and a `[FIX]` that removes the `[review]` marker; the notice never changes the exit, `--strict`
-   included (`ARCH-08-1-agent-output` section 6).
-6. **Review in reports**: [planned: PROP-review-verified-rules] `devkit docs evidence` and `devkit docs show` MUST
-   report the marker `review` as `marker=review` in text and `"review"` in JSON, `devkit docs evidence` MUST count it
-   as `review=<n>` after `partial=` in `[EVIDENCE_SUMMARY: ...]` and as `"review"` in the JSON `statuses`, and the
-   five status counts add up to `rules`. Without a collection a `review`-marked rule shows no status, as an unmarked
-   one does (3.5 rule 3), because a counted test would make it `implemented`.
-7. **Status selection**: [planned: PROP-review-verified-rules] `devkit docs evidence` MUST accept a repeatable
-   `--status STATUS` naming `implemented`, `unverified`, `planned`, `partial` or `review`, keep only the rules whose
-   computed status is one of them, and apply it with `--area` and `--uncovered` before paging, so the summary,
-   `[PAGE: ...]` and `total` count what it keeps; any other value is `ARGUMENT_INVALID` before any collection runs.
-   The evidence report with `--status unverified` is the list of rules that lack a test they should have.
 
 ### 3.5 `devkit docs show <CAP ID>#<slug>...`
 
@@ -253,7 +250,7 @@ sentence last.
 ### 4.2 Commands
 
 ```text
-devkit docs evidence [ID]... [-a/--area TEXT] [--uncovered] [-n/--limit N] [--offset N] [-w ROOT]
+devkit docs evidence [ID]... [-a/--area TEXT] [--uncovered] [--status STATUS]... [-n/--limit N] [--offset N] [-w ROOT]
     [--format text|json] [-q] [-v] [--strict]
 devkit docs show <CAP ID>#<slug>... [-w ROOT] [--format text|json] [-q] [-v] [--strict]
 ```
@@ -264,9 +261,9 @@ an option.
 ### 4.3 Text output of `evidence`
 
 ```text
-[RULE_EVIDENCE: <rule ID> counted=<n> excluded=<n> conditional=<n> status=<status> marker=planned|partial|- work=<ID|->]
+[RULE_EVIDENCE: <rule ID> counted=<n> excluded=<n> conditional=<n> status=<status> marker=planned|partial|review|- work=<ID|->]
 [EVIDENCE_TEST: <node ID> rule=<rule ID> counted=yes|no reason=-|skip|xfail conditional=yes|no source=<name>]
-[EVIDENCE_SUMMARY: rules=<n> covered=<n> uncovered=<n> implemented=<n> unverified=<n> planned=<n> partial=<n> collected=<n> head=<commit>]
+[EVIDENCE_SUMMARY: rules=<n> covered=<n> uncovered=<n> implemented=<n> unverified=<n> planned=<n> partial=<n> review=<n> collected=<n> head=<commit>]
 [PAGE: total=<n> offset=<n> limit=<n> count=<n> next=<n|->]
 [NEXT_CMD: uv run devkit docs evidence ... --offset <n>]
 ```
@@ -274,7 +271,7 @@ an option.
 One `[RULE_EVIDENCE: ...]` line per rule of the page; `[EVIDENCE_TEST: ...]` lines follow only a rule an `ID`
 argument named; `source` is `pytest` or the name of the evidence source that collected the test (3.7 rule 6).
 `[EVIDENCE_SUMMARY: ...]` covers the whole selection: `covered` rules have at least one counted
-test, the four status counts add up to `rules`, `collected` is the number of items every source gathered and
+test, the five status counts add up to `rules`, `collected` is the number of items every source gathered and
 `head` the workspace commit (`-` outside Git).
 `[PAGE: ...]` and `[NEXT_CMD: ...]` follow `ARCH-08-1-agent-output` section 3; an empty selection still prints the
 summary with `rules=0` and `[PAGE: ...]` with `count=0`.
@@ -282,7 +279,7 @@ summary with `rules=0` and `[PAGE: ...]` with `count=0`.
 ### 4.4 Text output of `show`
 
 ```text
-[RULE_STATUS: <rule ID> status=<status|-> marker=planned|partial|- work=<ID|-> work_status=<status|-> counted=<n|-> excluded=<n|-> conditional=<n|-> document=<CAP ID> document_status=<status> path=<path> line=<n> name="<name>"]
+[RULE_STATUS: <rule ID> status=<status|-> marker=planned|partial|review|- work=<ID|-> work_status=<status|-> counted=<n|-> excluded=<n|-> conditional=<n|-> document=<CAP ID> document_status=<status> path=<path> line=<n> name="<name>"]
 [RULE_DECISION: <rule ID> decision=<ID> status=<status> path=<path>]
 [RULE_ENTRYPOINT: <rule ID> path=<path> source=rule|document]
 [EVIDENCE_TEST: <node ID> rule=<rule ID> counted=yes|no reason=-|skip|xfail conditional=yes|no source=<name>]
@@ -300,7 +297,7 @@ counts and `collected` are `-` and no `[EVIDENCE_TEST: ...]` line is printed.
 
 `evidence --format json` prints one object:
 `{"head", "summary": {"rules", "covered", "uncovered", "collected", "statuses": {"implemented", "unverified",
-"planned", "partial"}}, "rules": [{"id", "document", "status", "marker", "work", "tests": [{"node", "counted",
+"planned", "partial", "review"}}, "rules": [{"id", "document", "status", "marker", "work", "tests": [{"node", "counted",
 "reason", "conditional", "source"}]}], "total", "offset", "limit", "next", "notices"}`; `tests` is always present.
 
 `show --format json` prints one object `{"head", "collected", "rules": [{"id", "document", "slug", "name", "path",
@@ -328,8 +325,8 @@ setup = "just viewer install"
 
 `0` when the report or lookup is produced, uncovered rules, every status and a lookup without collection (any
 failure 3.5 rule 3 names, `EVIDENCE_SOURCE_FAILED` included) included;
-`2` on any error code below. Warnings exit `0` (`1` under `--strict`); the notice `EVIDENCE_AREA_NO_MATCH` never
-changes the exit. A pytest run with an invalid marker exits non-zero (`2` serially, as any collection error).
+`2` on any error code below. Warnings exit `0` (`1` under `--strict`); the notices `EVIDENCE_AREA_NO_MATCH` and
+`RULE_REVIEW_TESTED` never change the exit. A pytest run with an invalid marker exits non-zero (`2` serially, as any collection error).
 
 ### 4.7 Error codes
 
@@ -341,16 +338,17 @@ changes the exit. A pytest run with an invalid marker exits non-zero (`2` serial
 | `EVIDENCE_SOURCE_FAILED` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.features.evidence.models.errors.EvidenceSourceFailedError` | `evidence` (for `show`, a cause): a declared source could not start, exited other than `0`, wrote no valid index, or wrote rule IDs that are invalid or unresolved (each key listed with its `CONTRACT_MARKER_INVALID` or `DOCS_*` code and first node); the message names the source and carries the last 40 lines of its output; `[FIX]` is the source's `setup` when declared (3.7 rules 4 and 5). |
 | `EVIDENCE_COLLECTION_UNAVAILABLE` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.features.evidence.models.errors.EvidenceCollectionUnavailableError` | `evidence` (for `show`, a cause): pytest cannot be imported by the interpreter running devkit; `[ACTION]` names `uv run devkit docs evidence`. |
 | `DOCS_ID_UNRESOLVED`, `DOCS_ID_DUPLICATE`, `DOCS_RULE_UNRESOLVED`, `DOCS_RULE_DUPLICATE` | `ERROR` | `devkit_docs.base.errors` | Collection: an unresolved marker argument; `evidence` and `show`: an unresolved argument (`CAP-DOCS-document-lookup` 4.5). |
-| `ARGUMENT_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_core.base.errors.ArgumentError` | `evidence`: a negative `--limit` or `--offset`, or an `ID` naming a document that is not a capability; `show`: an argument that is not a rule ID. |
+| `ARGUMENT_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_core.base.errors.ArgumentError` | `evidence`: a negative `--limit` or `--offset`, an `ID` naming a document that is not a capability, or an unknown `--status` value (3.4 rule 4), before any collection; `show`: an argument that is not a rule ID. |
 | `RULE_EVIDENCE_UNCOLLECTED` | `WARNING` | `devkit_docs.features.evidence.models.errors.RuleEvidenceUncollectedWarning` | `show`: the collection failed with the code the message names; the lookup was printed without tests (3.5 rule 3), for example after `EVIDENCE_SOURCE_FAILED`; `[ACTION]` is that code's. |
 | `RULE_ENTRYPOINT_INVALID` | `WARNING` | `devkit_docs.features.evidence.models.errors.RuleEntrypointInvalidWarning` | `show`: an `Entrypoints:` item left out (3.5 rule 5); `[TARGET]` is `<path>:<line>`. |
 | `EVIDENCE_AREA_NO_MATCH` | `NOTICE` | `devkit_docs.features.evidence.models.errors.EvidenceAreaNoMatchNotice` | `evidence`: `--area` keeps no capability of the selection (3.3 rule 7); `[TARGET]` is `--area` and `[FIX]` names the selection's areas. |
+| `RULE_REVIEW_TESTED` | `NOTICE` | `devkit_docs.features.evidence.models.errors.RuleReviewTestedNotice` | `evidence` and `show`: a `review`-marked rule computed `implemented` (3.4 rule 2); `[TARGET]` is `<path>:<line>` and `[FIX]` removes the marker. |
 | `DOCS_CONFIG_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.base.errors.DocsConfigError` | `evidence` and `show`: a malformed `[[tool.docs.evidence.sources]]` entry, before any collection (3.7 rule 1); the `[tool.docs]` shape itself: `CAP-DOCS-namespaces`. |
 | `DOCS_DOCUMENT_INVALID` | `WARNING` | `devkit_docs.base.errors.DocumentInvalidWarning` | `evidence` and `show`: a file the index left out. |
 
 ## 5. Example
 
-A workspace with capability CAP-A-x (rules First and Second) and these tests:
+A workspace with capability CAP-A-x (rules First, Second and Third, Third marked `[review]`) and these tests:
 
 ```python
 @pytest.mark.contract("CAP-A-x#first")
@@ -367,17 +365,19 @@ the argument, as in the source example below):
 ```text
 [RULE_EVIDENCE: CAP-A-x#first counted=1 excluded=1 conditional=0 status=implemented marker=- work=-]
 [RULE_EVIDENCE: CAP-A-x#second counted=0 excluded=0 conditional=0 status=unverified marker=- work=-]
-[EVIDENCE_SUMMARY: rules=2 covered=1 uncovered=1 implemented=1 unverified=1 planned=0 partial=0 collected=2 head=0308f4ab4c2e...]
-[PAGE: total=2 offset=0 limit=20 count=2 next=-]
+[RULE_EVIDENCE: CAP-A-x#third counted=0 excluded=0 conditional=0 status=review marker=review work=-]
+[EVIDENCE_SUMMARY: rules=3 covered=1 uncovered=2 implemented=1 unverified=1 planned=0 partial=0 review=1 collected=2 head=0308f4ab4c2e...]
+[PAGE: total=3 offset=0 limit=20 count=3 next=-]
 ```
 
 and `--format json` prints the same report as
-`{"head": "0308f4ab4c2e...", "summary": {"rules": 2, "covered": 1, "uncovered": 1, "collected": 2, "statuses":
-{"implemented": 1, "unverified": 1, "planned": 0, "partial": 0}}, "rules": [{"id": "CAP-A-x#first", "document":
+`{"head": "0308f4ab4c2e...", "summary": {"rules": 3, "covered": 1, "uncovered": 2, "collected": 2, "statuses":
+{"implemented": 1, "unverified": 1, "planned": 0, "partial": 0, "review": 1}}, "rules": [{"id": "CAP-A-x#first", "document":
 "CAP-A-x", "status": "implemented", "marker": null, "work": null, "tests": [{"node": "tests/test_a.py::test_one",
 "counted": true, "reason": null, "conditional": false}, {"node": "tests/test_a.py::test_two", "counted": false,
 "reason": "xfail", "conditional": false}]}, {"id": "CAP-A-x#second", "document": "CAP-A-x", "status": "unverified",
-"marker": null, "work": null, "tests": []}], "total": 2, "offset": 0, "limit": 20, "next": null, "notices": []}`.
+"marker": null, "work": null, "tests": []}, {"id": "CAP-A-x#third", "document": "CAP-A-x", "status": "review",
+"marker": "review", "work": null, "tests": []}], "total": 3, "offset": 0, "limit": 20, "next": null, "notices": []}`.
 
 `uv run devkit docs show CAP-A-x#first` prints, when rule First cites ADR-a and the capability declares the
 entrypoint `src/x.py`:
@@ -399,6 +399,6 @@ With a declared source `web` whose index lists `web/a.test.ts::renders` under th
 ```text
 [RULE_EVIDENCE: CAP-A-x#second counted=1 excluded=0 conditional=0 status=implemented marker=- work=-]
 [EVIDENCE_TEST: web/a.test.ts::renders rule=CAP-A-x#second counted=yes reason=- conditional=no source=web]
-[EVIDENCE_SUMMARY: rules=1 covered=1 uncovered=0 implemented=1 unverified=0 planned=0 partial=0 collected=3 head=0308f4ab4c2e...]
+[EVIDENCE_SUMMARY: rules=1 covered=1 uncovered=0 implemented=1 unverified=0 planned=0 partial=0 review=0 collected=3 head=0308f4ab4c2e...]
 [PAGE: total=1 offset=0 limit=20 count=1 next=-]
 ```

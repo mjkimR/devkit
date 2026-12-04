@@ -3,7 +3,8 @@
 ``CONTRACT_MARKER_INVALID`` is raised for a malformed marker at collection; the four ``EVIDENCE_`` codes are the ways
 ``devkit docs evidence`` cannot obtain the collected index, ``EVIDENCE_SOURCE_FAILED`` for a declared evidence source (``CAP-DOCS-contract-evidence``). ``devkit docs show``
 turns those into the warning ``RULE_EVIDENCE_UNCOLLECTED`` and reports a bad ``Entrypoints:`` path as
-``RULE_ENTRYPOINT_INVALID``. ``EVIDENCE_AREA_NO_MATCH`` is the notice of an ``--area`` that keeps no capability.
+``RULE_ENTRYPOINT_INVALID``. ``EVIDENCE_AREA_NO_MATCH`` is the notice of an ``--area`` that keeps no capability, and
+``RULE_REVIEW_TESTED`` the notice of both commands for a ``review``-marked rule a counted test verifies.
 """
 
 from __future__ import annotations
@@ -79,6 +80,15 @@ class EvidenceAreaNoMatchNotice(DocsError):
     code = "EVIDENCE_AREA_NO_MATCH"
     level = Level.NOTICE
     fix = f"Pass a text a capability's frontmatter area contains ({DEVKIT} docs list capability shows them)"
+
+
+class RuleReviewTestedNotice(DocsError):
+    """``devkit docs evidence`` and ``devkit docs show``: a rule marked ``[review]`` has a counted test, so its status is
+    ``implemented`` (``NOTICE``); the message names the rule and ``[TARGET]`` its ``<path>:<line>``."""
+
+    code = "RULE_REVIEW_TESTED"
+    level = Level.NOTICE
+    fix = "Remove the [review] marker from the rule in [TARGET]: a test now verifies it"
 
 
 class RuleEvidenceUncollectedWarning(DocsError):

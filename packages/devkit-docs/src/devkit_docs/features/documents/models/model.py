@@ -81,10 +81,11 @@ class Rule:
     ``name`` is the bold span's content, ``slug`` its ``ids.rule_slug`` (``""`` when the name yields none), ``line`` the
     1-based line of the item and ``end_line`` the last non-blank line of its extent.
 
-    ``marker`` is the keyword of the bracket right after the bold span (``ADR-rule-markers``): ``"planned"``,
-    ``"partial"`` or ``None``. ``work`` is a valid ``planned`` marker's document ID as written, else ``None``, and
-    ``malformed`` tells a bracket at the marker position that does not match the grammar (a ``planned`` marker without
-    exactly one ID, a ``partial`` marker with an argument, a wrong separator or a missing ``]``).
+    ``marker`` is the keyword of the bracket right after the bold span (``ADR-rule-markers``,
+    ``ADR-review-rule-status``): ``"planned"``, ``"partial"``, ``"review"`` or ``None``. ``work`` is a valid
+    ``planned`` marker's document ID as written, else ``None``, and ``malformed`` tells a bracket at the marker position
+    that does not match the grammar (a ``planned`` marker without exactly one ID, a ``partial`` or ``review`` marker
+    with an argument, a wrong separator or a missing ``]``).
     """
 
     slug: str

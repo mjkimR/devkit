@@ -1,0 +1,26 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-04T05:52:47.860496Z'
+status: completed
+summary: 'reconcile-reviewer (nested, native): 18 targets match the diff, retired planned rules agree with the implementation, 136 markers keep text and meet the criterion on a 70-rule sample; two P3 guidance wording findings'
+findings:
+- issue: The drift-reconciliation playbook's 'Record every other rule with no collected test' follows the [planned] and [review] sentence and can read as exempting test-less [planned] rules, while CAP-DLV-drift-reconciliation rule 3 exempts only [review].
+  evidence: packages/devkit-catalog/src/devkit_catalog/maintenance/bundle/playbooks/drift-reconciliation.md:28-30; docs/capabilities/delivery/CAP-DLV-drift-reconciliation.md:45-47
+  failure_condition: An agent running the playbook omits the coverage gap for a test-less [planned] or [partial] rule.
+  suggested_action: Name [planned] and [partial] rules explicitly as coverage gaps unless marked [review].
+  resolution: open
+  severity: P3
+- issue: capability-writing excludes [review] when 'a file or an index' can be checked, broader than CAP-DOCS-document-model 3.6 rule 8 ('the structure of an index or shipped file'); an agent-written report is a file but not a shipped one.
+  evidence: packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/capability-writing.md:42-45; docs/capabilities/documents/CAP-DOCS-document-model.md:436-439
+  failure_condition: An author leaves a rule about agent-written report content unmarked, so the unverified queue regains non-test-missing rules.
+  suggested_action: Use 'the structure of an index or shipped file' and state that an agent-written report is not a shipped file.
+  resolution: open
+  severity: P3
+checks:
+  reconcile: PASS targets and rule reflection
+diff_scope:
+  base: 2b3f54d5606677c5070a59ab52086212311c6552
+  head: 382c719f3b59dc7df7e022469fcbf2bbdb55adf0
+activity_effort: medium

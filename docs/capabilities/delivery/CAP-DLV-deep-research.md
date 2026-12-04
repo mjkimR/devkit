@@ -60,41 +60,41 @@ citation. `ADR-skill-local-research-roles` owns skill-local role distribution.
 6. **SDD intake exemption**: WHILE the effective approach is SDD, an explicit `/deep-research` invocation MUST NOT be
    classified into a planning depth or create a Unit; work the research informs starts as ordinary intake
    (`CAP-HARN-agent-guidance`).
-7. **Research authority**: WHEN the entry runs, the coordinator MUST write only its transient run directory and the
+7. **Research authority**: [review] WHEN the entry runs, the coordinator MUST write only its transient run directory and the
    retained material; it MUST NOT implement, publish, stage or commit, or create a Unit, approval or envelope.
-8. **Bounded evidence**: WHEN research or an experiment informs the investigation, the coordinator MUST distinguish
+8. **Bounded evidence**: [review] WHEN research or an experiment informs the investigation, the coordinator MUST distinguish
    observations, assumptions, limitations and the decision informed; an experiment names its write boundary and
    stop condition.
-9. **Truthful verification**: WHEN reporting a check or role result, the coordinator MUST identify the actual
+9. **Truthful verification**: [review] WHEN reporting a check or role result, the coordinator MUST identify the actual
    source- or artifact-specific execution and its limits; skipped, unavailable or inconclusive evidence remains
    unverified.
-10. **Optional support**: WHERE a separable question warrants delegation, the coordinator MAY invoke a research role;
+10. **Optional support**: [review] WHERE a separable question warrants delegation, the coordinator MAY invoke a research role;
     no investigation requires all roles, a fixed team count or a role sequence.
 11. **Role boundaries**: WHEN a role is invoked, the coordinator MUST supply one goal, absolute boundaries,
     source/artifact identity, permitted actions, stop condition and expected output before verifying the actual
     return. The coordinator MUST spawn a `role-worker` subagent (`CAP-DIST-agent-projections`) for every role with the selected role file path and instruct it to read that file first; IF `role-worker` is unavailable, THEN it MUST stop that delegation and report the missing subagent and its cause instead of spawning another type (`ADR-role-worker-subagent`). It MUST use a fresh context without parent conversation inheritance where supported and otherwise report that limitation. Role documents confer no native tool or sandbox settings; the role reports actual host limits. Test:
     `test_roles_keep_optional_execution_and_coordinator_material_ownership`.
-12. **Independent alternatives**: WHILE direction is open, the coordinator SHOULD develop materially different
+12. **Independent alternatives**: [review] WHILE direction is open, the coordinator SHOULD develop materially different
     premises independently before sharing peer conclusions, then compare them under relevant common criteria.
-13. **Research provenance**: WHEN a claim informs a direction, the investigation MUST retain its inspected source,
+13. **Research provenance**: [review] WHEN a claim informs a direction, the investigation MUST retain its inspected source,
     material date or version, relevant inspected location or finding and limits while distinguishing vendor claims, inference, contradictions and unknowns
     from observation. Synthetic users and fixtures are scenario input.
-14. **Optional criticism**: WHEN shared assumptions or unsupported convergence need examination, the coordinator MAY
+14. **Optional criticism**: [review] WHEN shared assumptions or unsupported convergence need examination, the coordinator MAY
     use discovery-critic for evidence, framing or output usefulness; zero supported findings is a valid return.
-15. **Initial synthesis**: WHEN retaining research documents and a roadmap, the coordinator MUST distinguish
+15. **Initial synthesis**: [review] WHEN retaining research documents and a roadmap, the coordinator MUST distinguish
     recommendations, actual user decisions, assumptions and proposed behavior rather than claim implemented
     capability or a delivery commitment.
-16. **Bounded partial result**: IF evidence, delegation or research effort is insufficient, THEN the coordinator MUST
+16. **Bounded partial result**: [review] IF evidence, delegation or research effort is insufficient, THEN the coordinator MUST
     retain the actual partial evidence and missing coverage in a `partial` material without inventing a winner,
     execution or runtime limit.
-17. **Research completion**: WHEN the entry returns, the coordinator MUST report its bounded outcome, the retained
+17. **Research completion**: [review] WHEN the entry returns, the coordinator MUST report its bounded outcome, the retained
     material's path and ID and the next decision, and MUST tell the user to commit the material through the
     project's Git policy before a consumer cites it; implementation and publication require their own authority.
 18. **Research workspace**: WHEN scratch writes are needed, the coordinator MUST allocate separate run and task paths
     under `.devkit/transient/deep-research/`, verify Git ignore and untracked state where applicable, and grant only
     explicit task scratch writes; product source and the retained material stay read-only to members. Test:
     `packages/devkit-catalog/tests/e2e/bundles/deep_research/test_installed_consumer.py`.
-19. **Selective promotion**: WHEN retaining research outputs, the coordinator MUST select useful synthesis and
+19. **Selective promotion**: [review] WHEN retaining research outputs, the coordinator MUST select useful synthesis and
     evidence rather than copy the whole run, and resolve retained references without transient-only dependencies;
     allocation edits no ignore rule and deletes no scratch automatically.
 20. **One material per investigation**: WHEN an investigation is retained, the coordinator MUST create one directory
@@ -110,13 +110,13 @@ citation. `ADR-skill-local-research-roles` owns skill-local role distribution.
     `test_reselection_preserves_retained_material` and
     `packages/devkit-catalog/tests/e2e/bundles/deep_research/test_installed_consumer.py`.
 
-25. **Deliverable framing**: WHEN framing a run, the coordinator SHOULD record its requested deliverable, intended use, known constraints and stop condition in the existing brief, with each assignment identifying its contribution.
-26. **Usefulness**: BEFORE retention, the coordinator SHOULD check the requested artifact, intended next action and unwanted prerequisites; an optional critic receives those criteria and the relevant user constraints.
-27. **Selective verification**: WHEN validating a return, the coordinator SHOULD review its inspected evidence and reopen sources for consequential gaps, contradictions or suspect support rather than repeat a supported investigation by default.
-28. **Retrieval recovery**: IF a public-source timeout, broken link or unreadable result occurs without an access refusal, THEN the coordinator or assigned role MAY retry or inspect another legitimately accessible primary source within the original assignment bound.
-29. **Access refusal**: IF trust, sandbox, permission or source access is refused, or authorization is ambiguous, THEN the coordinator and roles MUST stop access to that resource without another tool, path, process, identity or setting bypass; unrelated permitted work may continue.
-30. **Proportionate follow-up**: WHEN the user declines comparative validation, the synthesis MUST keep uncertain benefits explicit without making a same-task comparison or proof of superiority an adoption prerequisite; other checks remain optional unless a consequential choice depends on them.
-31. **Recovery provenance**: WHEN retrieval recovery is used, the return MUST identify the failed retrieval and actual inspected replacement, leaving a claim unverified when that replacement does not support it.
+25. **Deliverable framing**: [review] WHEN framing a run, the coordinator SHOULD record its requested deliverable, intended use, known constraints and stop condition in the existing brief, with each assignment identifying its contribution.
+26. **Usefulness**: [review] BEFORE retention, the coordinator SHOULD check the requested artifact, intended next action and unwanted prerequisites; an optional critic receives those criteria and the relevant user constraints.
+27. **Selective verification**: [review] WHEN validating a return, the coordinator SHOULD review its inspected evidence and reopen sources for consequential gaps, contradictions or suspect support rather than repeat a supported investigation by default.
+28. **Retrieval recovery**: [review] IF a public-source timeout, broken link or unreadable result occurs without an access refusal, THEN the coordinator or assigned role MAY retry or inspect another legitimately accessible primary source within the original assignment bound.
+29. **Access refusal**: [review] IF trust, sandbox, permission or source access is refused, or authorization is ambiguous, THEN the coordinator and roles MUST stop access to that resource without another tool, path, process, identity or setting bypass; unrelated permitted work may continue.
+30. **Proportionate follow-up**: [review] WHEN the user declines comparative validation, the synthesis MUST keep uncertain benefits explicit without making a same-task comparison or proof of superiority an adoption prerequisite; other checks remain optional unless a consequential choice depends on them.
+31. **Recovery provenance**: [review] WHEN retrieval recovery is used, the return MUST identify the failed retrieval and actual inspected replacement, leaving a claim unverified when that replacement does not support it.
 
 32. **Optional cloud research**: WHEN a bounded missing question benefits from cloud research or the user requests it inside the invoked investigation, the coordinator MAY prepare a user-mediated request without requiring cloud work for local-only research.
 33. **Cloud request**: WHEN preparing cloud work, the coordinator MUST supply one self-contained copyable prompt with a request label/revision, intended decision, bounded questions, known facts and limits, constraints, source expectations and report format. Tests: `test_cloud_handoff_keeps_inspectable_requests_and_truthful_returns`.

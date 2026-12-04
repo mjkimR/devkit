@@ -4,7 +4,7 @@ Each lookup holds the rule's computed status, marker and work, the decisions cit
 document entrypoints, its collected tests and its text as written. Every argument is resolved before the collection
 runs, and every failing argument is returned, so a wrong ID costs no collection. A collection that cannot run turns
 into the warning ``RULE_EVIDENCE_UNCOLLECTED``: the lookups are still produced, without tests and with only the status
-a marker gives.
+a marker gives. A ``review``-marked rule a counted test verifies adds the notice ``RULE_REVIEW_TESTED``.
 """
 
 from __future__ import annotations
@@ -30,7 +30,7 @@ from devkit_docs.features.evidence.models.errors import (
 from devkit_docs.features.evidence.models.evidence import EvidenceIndex, EvidenceTest
 from devkit_docs.features.evidence.repositories.collection import git_head
 from devkit_docs.features.evidence.services.entrypoints import rule_entrypoints
-from devkit_docs.features.evidence.services.status import rule_status
+from devkit_docs.features.evidence.services.status import review_tested, rule_status
 from devkit_docs.features.evidence.usecases.collect import CollectEvidenceUseCase
 
 DECISION_KINDS = (Kind.DECISION, Kind.PROPOSAL_DECISION)
@@ -208,13 +208,17 @@ class ShowRulesUseCase(BaseUseCase):
             notices.extend(own.invalid)
             entrypoints = [(path, RULE) for path in own.paths]
             entrypoints += [(path, DOCUMENT) for path in _document_entrypoints(document)]
+            tests = evidence.tests(rule_id) if evidence is not None else None
+            tested = review_tested(rule_id, rule, tests, document.path)
+            if tested is not None:
+                notices.append(tested)
             lookups.append(
                 RuleLookup(
                     document=document,
                     rule=rule,
                     alias=alias,
                     work_status=_work_status(index, rule),
-                    tests=evidence.tests(rule_id) if evidence is not None else None,
+                    tests=tests,
                     decisions=_decisions(index, document, rule),
                     entrypoints=tuple(entrypoints),
                     text=tuple(text[rule.line - 1 : rule.end_line]),

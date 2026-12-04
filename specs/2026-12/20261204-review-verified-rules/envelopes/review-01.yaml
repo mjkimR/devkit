@@ -1,0 +1,20 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-04T05:46:09.166591Z'
+status: completed
+summary: 'code-reviewer (nested, native): AC-01..AC-08 confirmed by tests, sync check and scripted backfill comparison; one P2 on the drift-reconciliation playbook wording'
+findings:
+- issue: The playbook edit exempts test-less [partial] and [planned] rules from coverage gaps too ('no marker') and contradicts CAP-DLV-drift-reconciliation section 3 rule 3, which no Living Spec target updates.
+  evidence: packages/devkit-catalog/src/devkit_catalog/maintenance/bundle/playbooks/drift-reconciliation.md:28-30; docs/capabilities/delivery/CAP-DLV-drift-reconciliation.md:45-46
+  failure_condition: After landing, the capability still requires a coverage gap for a [review] rule, and the playbook drops the gap for test-less [partial] and [planned] rules.
+  suggested_action: Exempt only [review] rules in the playbook and update CAP-DLV-drift-reconciliation rule 3 as a reconcile target.
+  resolution: open
+  severity: P2
+checks:
+  tests: PASS 167 targeted (reviewer); just test-affected 3168 passed (worker)
+  lint: PASS devkit rules check; ruff
+diff_scope:
+  base: 2b3f54d5606677c5070a59ab52086212311c6552
+  head: 55878397c889043f83ba95ee0e07ae36cf2a6d65

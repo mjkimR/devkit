@@ -458,8 +458,9 @@ relationships. Tests: `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/
 
 ### 3.18 Planned rule hygiene
 
-Planned and partial markers on capability rules (`CAP-DOCS-document-model` section 3.6) surface problems only as
-notices; nothing about a marker blocks a commit, CI or integration (`ADR-rule-markers`).
+Planned, partial and review markers on capability rules (`CAP-DOCS-document-model` section 3.6) surface problems
+only as notices; nothing about a marker blocks a commit, CI or integration (`ADR-rule-markers`,
+`ADR-review-rule-status`).
 
 1. **Marker references never block**: `RULE-document-reference` MUST NOT report the work ID of a `planned` marker,
    whether it is missing, of another kind or ended; its fix MUST still rewrite a marker reference written with an
@@ -474,13 +475,11 @@ notices; nothing about a marker blocks a commit, CI or integration (`ADR-rule-ma
      `status: rejected` or a spec with `status: completed`, or resolves to nothing; a missing `PROP-<slug>` whose
      `SPEC-<slug>` exists counts as that spec.
    - `SPEC_PARTIAL_MALFORMED`: a `partial` marker with an argument or another malformed form.
+   - `SPEC_REVIEW_MALFORMED`: a `review` marker with an argument or another malformed form.
 3. **Open work is silent**: a `planned` marker naming a draft, reviewing or accepted proposal or a draft, planned or
    in-progress spec MUST raise nothing.
 4. **Never blocking**: the extension MUST NOT change files or fail the run; the `linter` phase, explicit targets, the
    commit gate and CI never run it, and a project without the spec bundle gets none of these notices.
-5. **Malformed review marker**: [planned: PROP-review-verified-rules] The `spec-planned-rules` extension MUST also
-   return the `NOTICE` `SPEC_REVIEW_MALFORMED` for a `review` marker with an argument or another malformed form
-   (`CAP-DOCS-document-model` section 3.6), in the form and under the conditions of rules 2 and 4.
 
 ## 4. Interfaces & Data Contracts
 

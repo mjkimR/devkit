@@ -73,7 +73,7 @@ within the existing critique/refinement pass.
 14. **Bounded uncertainty**: WHEN reporting evidence or critique, the coordinator SHOULD separate inspected support,
     inference and unknowns, permit zero criticism findings and normally use one useful refinement pass.
     Review: local researcher/critic instructions and semantic review of `SPEC-design-explore-counterarguments`.
-15. **Refused operation**: IF access or a requested destination is refused, THEN the coordinator MUST stop that
+15. **Refused operation**: [review] IF access or a requested destination is refused, THEN the coordinator MUST stop that
     operation without bypassing the refusal and name the blocked work alongside the useful result.
     Review: entry procedure and local role boundaries.
 16. **Independent lifecycle**: WHEN the bundle is removed or reselected, sync MUST preserve user artifacts and other

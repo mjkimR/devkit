@@ -1,5 +1,5 @@
 """``devkit docs evidence``: per capability rule, the collected tests that count as its evidence and its computed
-status (``ADR-computed-rule-status``)."""
+status (``ADR-computed-rule-status``, ``ADR-review-rule-status``)."""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ from devkit_docs.features.documents.models.ids import split_citation
 from devkit_docs.features.evidence.models.errors import EvidenceAreaNoMatchNotice
 from devkit_docs.features.evidence.models.evidence import EvidenceTest
 from devkit_docs.features.evidence.repositories.collection import git_head
-from devkit_docs.features.evidence.services.status import STATUSES, rule_status
+from devkit_docs.features.evidence.services.status import STATUSES, review_tested, rule_status
 from devkit_docs.features.evidence.usecases.collect import CollectEvidenceUseCase
 from devkit_docs.utils.paging import page
 
@@ -24,13 +24,14 @@ from devkit_docs.utils.paging import page
 @dataclass(frozen=True)
 class RuleEvidence:
     """One selected rule with its record and collected tests; ``named`` when an ``ID`` argument named the rule
-    itself."""
+    itself, ``path`` the workspace-relative path of its document."""
 
     id: str
     document: str
     rule: Rule
     tests: tuple[EvidenceTest, ...]
     named: bool
+    path: str = ""
 
     @property
     def status(self) -> str:
@@ -108,6 +109,16 @@ def _check_page(limit: int, offset: int) -> None:
         )
 
 
+def _check_statuses(statuses: Sequence[str]) -> None:
+    unknown = [status for status in statuses if status not in STATUSES]
+    if unknown:
+        raise ArgumentError(
+            f"--status {', '.join(unknown)}: not a rule status",
+            target_files=["--status"],
+            fix=f"Pass --status with one of: {', '.join(STATUSES)}",
+        )
+
+
 def _rules(document: Document) -> list[Rule]:
     """The rules of a capability that have an ID (a rule whose name yields no slug has none)."""
     return [rule for rule in document.rules if rule.slug]
@@ -176,30 +187,46 @@ def _area_notices(area: str | None, selected: list[Selected]) -> list[AdvisoryEr
 class EvidenceReportUseCase(BaseUseCase):
     """EvidenceReport execution boundary. The ``ID`` arguments resolve before the collection runs, so a wrong ID
     costs no collection; ``area`` keeps capabilities whose ``area`` contains the text (``EVIDENCE_AREA_NO_MATCH``
-    when it keeps none) and ``uncovered`` the rules with no counted test, before paging."""
+    when it keeps none), ``uncovered`` the rules with no counted test and ``statuses`` (when given) the rules whose
+    computed status is one of them, before paging (an unknown status fails before the index loads). Each kept
+    ``review``-marked rule a counted test verifies adds ``RULE_REVIEW_TESTED``."""
+
+    STATUSES: tuple[str, ...] = STATUSES
+    """The values ``statuses`` accepts, in summary order."""
 
     def __init__(self, collect: CollectEvidenceUseCase | None = None) -> None:
         self._collect = collect or CollectEvidenceUseCase()
 
     def execute(
-        self, root: Path, ids: Sequence[str], area: str | None, uncovered: bool, offset: int, limit: int
+        self,
+        root: Path,
+        ids: Sequence[str],
+        area: str | None,
+        uncovered: bool,
+        offset: int,
+        limit: int,
+        statuses: Sequence[str] = (),
     ) -> EvidenceReport:
         _check_page(limit, offset)
+        _check_statuses(statuses)
         index = DocumentIndex.load(root)
         candidates = _ordered(_select(index, ids))
         selected = [item for item in candidates if not area or area.lower() in item[0].area.lower()]
         evidence = self._collect.execute(index.root, index)
         rules = [
-            RuleEvidence(rule_id, document.id, rule, evidence.tests(rule_id), named)
+            RuleEvidence(rule_id, document.id, rule, evidence.tests(rule_id), named, document.path)
             for document, rule, named in selected
             for rule_id in (DocumentIndex.rule_id(document, rule),)
         ]
         if uncovered:
             rules = [rule for rule in rules if not rule.counted]
+        if statuses:
+            rules = [rule for rule in rules if rule.status in statuses]
+        tested = [review_tested(rule.id, rule.rule, rule.tests, rule.path) for rule in rules]
         return EvidenceReport(
             git_head(index.root),
             rules,
             page(rules, offset, limit),
             evidence.collected,
-            [*index.problems, *_area_notices(area, candidates)],
+            [*index.problems, *_area_notices(area, candidates), *(notice for notice in tested if notice is not None)],
         )

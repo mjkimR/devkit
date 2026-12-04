@@ -3,7 +3,7 @@ id: PROP-review-verified-rules-target
 title: Review-verified rule status target blueprint
 summary: "Plans the Living Spec changes that add a bare [review] rule marker, a computed review status ranked below implemented, its reporting and selection in devkit docs evidence and show, its hygiene notice, the reconcile check that uses it, and the per-rule backfill of the rules review verifies."
 status: draft
-proposal: PROP-review-verified-rules
+proposal: SPEC-review-verified-rules
 created_at: 2026-12-04
 targets:
   - file: docs/capabilities/documents/CAP-DOCS-document-model.md
@@ -14,7 +14,7 @@ targets:
 
 # [PROP-review-verified-rules-target] Review-verified rule status target blueprint
 
-This is the future contract for `PROP-review-verified-rules`. The planned rules are written:
+This is the future contract for `SPEC-review-verified-rules`. The planned rules are written:
 `CAP-DOCS-document-model` section 3.6 rule 11, `CAP-DOCS-contract-evidence` section 3.4 rules 4-7,
 `CAP-GOV-spec-rules` section 3.18 rule 5 and `CAP-DLV-delivery-workflows` section 3 rule 18. The rest below is the
 non-rule change and the backfill Development makes.
@@ -81,13 +81,13 @@ non-rule change and the backfill Development makes.
   `[review]` rule as verified by review, its absence of tests no coverage gap; a rule with no counted test and no
   marker stays a coverage gap.
 - `packages/devkit-docs/README.md`: the status module names the `review` status.
-- ADR pointers: handoff promotes `PADR-review-rule-status` and writes the reciprocal "Superseded in part by" lines
+- ADR pointers: handoff promotes `ADR-review-rule-status` and writes the reciprocal "Superseded in part by" lines
   into `ADR-computed-rule-status` and `ADR-rule-markers` from its statements; Development does not edit
   `docs/decisions/`.
 
 ## Backfill
 
-Development applies the marker to the rules `materials/backfill-inventory.md` lists (149 non-viewer `unverified`
+Development applies the marker to the rules `docs/materials/2026-12/20261204-review-verified-rules/backfill-inventory.md` lists (149 non-viewer `unverified`
 rules at the Planning head), re-derived at its own head with `devkit docs evidence --uncovered -n 0 --format json` (status `unverified`) before
 any marker is added, excluding `CAP-VIEW-repository-viewer`. The marker feature lands before the backfill.
 
