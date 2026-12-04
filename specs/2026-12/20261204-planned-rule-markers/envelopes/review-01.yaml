@@ -1,0 +1,26 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-03T23:35:32.437121Z'
+status: completed
+summary: 'code-reviewer round 1: AC-01..AC-09 confirmed by unit, integration, rule and CLI tests and blueprint comparison; two P3 bookkeeping findings'
+findings:
+- issue: CAP-DIST-in-repo-bundles drops §7 but keeps the next heading as '## 8', departing from the blueprint's renumbering; the reason (ADR-adaptive-dev-distribution cites §8, docs/decisions/ outside the write scope) is not recorded in the unit.
+  evidence: docs/capabilities/distribution/CAP-DIST-in-repo-bundles.md:187
+  failure_condition: Reconcile compares the Living Spec with the blueprint and finds an unexplained §6 to §8 numbering gap.
+  suggested_action: Record the deviation and its reason in reconcile.md; optionally file feedback to renumber with the ADR citation.
+  resolution: open
+  severity: P3
+- issue: CAP-HARN-agent-guidance states spec-pointer wording the real spec-pointer guidance does not carry (pre-existing drift); spec.md §1.3 promises feedback that is not filed yet.
+  evidence: docs/capabilities/harness/CAP-HARN-agent-guidance.md:199
+  failure_condition: The unit completes without the promised feedback, leaving the drift untracked.
+  suggested_action: File the feedback in the unit's feedback/ before completion.
+  resolution: open
+  severity: P3
+checks:
+  tests: 'PASS just test-affected --base 6147e6683: 7255 passed, 1 known pre-existing failure (compact long-path RUN)'
+  lint: PASS ruff, pyright, devkit rules check --ci --base 6147e6683
+diff_scope:
+  base: 6147e668302fe456e9ebcaf0dd1306a069b717c7
+  head: 59a1a2ddecd9a435399963557ced810b33c506fc
