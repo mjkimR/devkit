@@ -222,9 +222,12 @@ removes it.
     `Replaces **<current name>**.`, leaving the current rule unchanged. A planned rule cites only IDs that exist on the Planning branch.
     The proposal then has a `target-docs.md` whose `targets` list every Living Spec file it changes, those holding
     its planned rules included; the planning worker's write scope is the proposal directory plus those capability
-    files (`CAP-DLV-delivery-roles`). On the base a planned rule names an accepted proposal or an open spec only; a
-    supersede or abandon close of an accepted proposal deletes its planned rules in the close commit, and a rejected
-    Planning branch is never merged (rule 9) (`ADR-planned-direction-placement`).
+    files (`CAP-DLV-delivery-roles`). On the base a planned rule names an accepted proposal or an open spec only. The
+    delivery flow guarantees this, not a check: acceptance merges the Planning branch together with the commit that
+    accepts the proposal, a supersede or abandon close of an accepted proposal deletes its planned rules in the close
+    commit, and a rejected Planning branch is never merged (rule 9) (`ADR-planned-direction-placement`). The hygiene
+    check reports only a planned rule without a work ID or whose work has ended (`CAP-GOV-spec-rules` section 3.18); it stays silent
+    for a draft or reviewing proposal, which is the normal state on its own Planning branch.
 
 ### 3.1 Planning feedback retirement
 
