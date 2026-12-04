@@ -1,0 +1,16 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-04T00:04:09.432933Z'
+status: completed
+review: review-01.yaml
+summary: 'Implementer verified: fixture adds superseded ADR-c cited by CAP-S-z#planned; test_show asserts its RULE_DECISION line with status=superseded; evidence unit and integration 76 passed; ruff clean'
+findings:
+- issue: ADR-rule-show Confirmation lists a superseded-decision case for decision extraction; no test cites a superseded ADR
+  evidence: packages/devkit-docs/tests/support/docs_support/contract.py (STATUS_FILES all accepted); packages/devkit-docs/tests/integration/features/evidence/test_show.py
+  failure_condition: a change filtering _decisions by status would drop superseded ADRs from RULE_DECISION and no test would fail
+  suggested_action: add a superseded ADR to the fixture, cite it from a rule and assert its RULE_DECISION line with status=superseded
+  resolution: resolved
+  severity: P3
+checks: {}
