@@ -358,3 +358,26 @@ filesystem symlink exclusions of §2. Check: `frontend/src/api/milestones.test.t
 The viewer reads no shared artifacts: `/review/<repo>/<generation>` and any shared path answer `404 VIEWER_NOT_FOUND`
 like any other unknown endpoint, and a `proposal-review` artifact is read through `devkit shared` or the MCP shared
 tools (`CAP-COLL-shared-artifacts`).
+
+### 6.1 Frontend contract evidence
+
+The frontend suite is the evidence source `viewer` of `CAP-DOCS-contract-evidence` section 3.7, so a rule that only
+frontend tests verify gets a computed status (`PADR-vitest-rule-tags`).
+
+1. **Frontend contract tags**: [planned: PROP-frontend-contract-evidence] A frontend test MUST name the capability
+   rules it verifies as rule-ID tags written as string literals in the `tags` option of the test or of an enclosing
+   `describe`; a tag containing `#` is a rule ID.
+2. **Declared contract tags**: [planned: PROP-frontend-contract-evidence] `frontend/vite.config.ts` MUST declare
+   every rule-ID tag the tests use in `test.tags` and leave `strictTags` on, so a test carrying an undeclared tag
+   fails its file in every `vitest run`.
+3. **Frontend evidence source**: [planned: PROP-frontend-contract-evidence] WHEN `scripts/viewer.sh contract-index`
+   runs with `DEVKIT_CONTRACT_INDEX` set, it MUST collect the frontend tests through Vitest without running any test
+   body and write to that path the index format of `CAP-DOCS-contract-evidence` section 4.5: each rule-ID tag of a
+   test, its own or inherited, as a `rules` key; node `<test file relative to DEVKIT_WORKSPACE_ROOT>::<full test
+   name>`; `counted` false with `reason` `skip` for a skipped or todo test and `xfail` for a `fails` test;
+   `conditional` false.
+   Entrypoints: `scripts/viewer.sh`
+4. **No focused tests in evidence**: [planned: PROP-frontend-contract-evidence] IF a collected frontend test has
+   Vitest's `only` mode, THEN `scripts/viewer.sh contract-index` MUST exit non-zero naming the test and write no
+   index, so a focused test never turns its siblings into excluded evidence.
+   Entrypoints: `scripts/viewer.sh`

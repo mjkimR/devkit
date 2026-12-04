@@ -111,6 +111,11 @@ check blocks a rule without tests.
    names the text and whose `[FIX]` names the distinct non-empty areas of that selection, sorted; it MUST still
    produce the empty report and exit `0`, `--strict` included (`ARCH-08-1-agent-output` section 6). The match stays
    the one of rule 4: a capability ID area prefix such as `WT` is not matched.
+8. **Evidence from every source**: [planned: PROP-frontend-contract-evidence] Replaces **Evidence report**.
+   `devkit docs evidence` MUST obtain its evidence only from one collection: the pytest run of rule 1, with its exit
+   handling and its temporary file, followed by every evidence source the project declares (3.7), and MUST report
+   the merged index. The report reads the working tree, uncommitted edits included, and `head` names the
+   workspace's HEAD commit.
 
 ### 3.4 Rule status
 
@@ -152,6 +157,12 @@ check blocks a rule without tests.
    written, marker included, and its `status`, `marker`, `work` and the status of the document `work` resolves to.
 8. **Lookup is data**: WHEN the lookup is produced, a degraded one included, the command MUST exit `0`; warnings
    exit `1` only under `--strict`.
+9. **Lookup without a source**: [planned: PROP-frontend-contract-evidence] Replaces **Lookup without collection**.
+   IF the collection fails with `EVIDENCE_COLLECTION_FAILED`, `EVIDENCE_PLUGIN_DISABLED`,
+   `EVIDENCE_COLLECTION_UNAVAILABLE` or `EVIDENCE_SOURCE_FAILED`, THEN the command MUST still print the lookup of
+   every rule with the status its `planned` or `partial` marker gives and none otherwise, null counts and no tests,
+   and report the warning `RULE_EVIDENCE_UNCOLLECTED` naming the collection's code with that code's `[ACTION]`;
+   `implemented` and `unverified` are never shown without a collection of every source.
 
 ### 3.6 Workspace configuration
 
@@ -161,6 +172,47 @@ check blocks a rule without tests.
    `devkit-dist` package runs included, loads the plugin and validates them. A `contract` marker in any other
    configuration's run without the plugin fails collection as an unregistered marker.
    `packages/devkit-docs/tests/integration/package/test_pytest_configuration.py`
+
+### 3.7 Evidence sources
+
+An evidence source is a project command that collects tests of a suite pytest does not collect and writes their
+rule IDs in the index format of 4.5; devkit validates and merges what it writes (`PADR-external-evidence-sources`,
+`PADR-evidence-source-failure`). The writer of a source belongs to the project; the viewer's is in
+`CAP-VIEW-repository-viewer` section 6.
+
+1. **Evidence sources**: [planned: PROP-frontend-contract-evidence] `[tool.docs.evidence]` of `.devkit/config.toml`
+   MAY declare evidence sources as `[[tool.docs.evidence.sources]]` entries with exactly the keys `name` (lower-case
+   letters, digits and `-`, unique, never `pytest`), `command` (a non-empty array of strings), and optionally `cwd`
+   (an existing workspace-relative directory in canonical form, default the workspace root) and `setup` (one line
+   naming how to make the source runnable). IF an entry is malformed, THEN `devkit docs evidence` and
+   `devkit docs show` MUST fail with `DOCS_CONFIG_INVALID` naming the value, before any collection runs; the shape of
+   the `evidence` table itself belongs to `CAP-DOCS-namespaces` section 3.1.
+2. **Source run**: [planned: PROP-frontend-contract-evidence] WHEN the pytest run of 3.3 rule 1 has yielded its
+   index, the command MUST run each declared source once, in declaration order, as its `command` argument list
+   without a shell from its `cwd`, capturing its standard output and error without forwarding them, with
+   `DEVKIT_CONTRACT_INDEX` set to the absolute path of a fresh file per source in a temporary directory outside the
+   workspace and `DEVKIT_WORKSPACE_ROOT` set to the absolute workspace root, and MUST delete that directory before
+   exiting, whatever happened.
+3. **Source index**: [planned: PROP-frontend-contract-evidence] A source MUST write to `DEVKIT_CONTRACT_INDEX` one
+   JSON object of the `--contract-index` format (4.5) whose `rules` keys are the rule IDs as its tests write them
+   and whose `collected` counts the tests the source collected; devkit MUST take each test's `node`, `counted`,
+   `reason` and `conditional` as written and evaluate no runner mode, and a source test with `counted` true counts
+   for 3.4 rule 1 as a counted test of 3.2 rule 3 does.
+4. **Source validation**: [planned: PROP-frontend-contract-evidence] IF a `rules` key of a source's index is not a
+   rule ID or does not resolve, THEN the collection MUST fail with `EVIDENCE_SOURCE_FAILED` whose message names the
+   source and lists every failing key with its code (`CONTRACT_MARKER_INVALID`, or the shared resolution's code of
+   3.1 rule 4) and the first node carrying it. A key written with a document alias MUST count under its canonical
+   rule ID (3.1 rule 5), and a test listed under two keys of one rule MUST count once.
+5. **Source failure**: [planned: PROP-frontend-contract-evidence] IF a source's command cannot start, exits other
+   than `0`, or leaves at `DEVKIT_CONTRACT_INDEX` no file or one that is not a valid object of the 4.5 format, THEN
+   `devkit docs evidence` MUST fail with `EVIDENCE_SOURCE_FAILED` (exit `2`) naming the source and carrying the last
+   40 lines of its output, with the source's `setup` as `[FIX]` when it is declared, and MUST NOT report without the
+   source.
+6. **Source in the report**: [planned: PROP-frontend-contract-evidence] Every reported test MUST name its source,
+   `pytest` for the run of 3.3 rule 1 and the source's `name` otherwise, as `source=<name>` in
+   `[EVIDENCE_TEST: ...]` and as `"source"` in each `tests` item of the `evidence` and `show` JSON; a rule's tests
+   MUST be listed with the pytest tests first in collection order, then each source's in declaration order of the
+   sources and sorted by node within a source, and `collected` MUST be the sum of the items every source collected.
 
 ## 4. Interfaces & Data Contracts
 
