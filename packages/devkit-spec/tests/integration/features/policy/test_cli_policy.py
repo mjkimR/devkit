@@ -160,3 +160,27 @@ def test_a_policy_devkit_models_is_refused_in_tool_spec(
     write(".devkit/config.toml", devkit_table + "\n")
     assert read_spec_config(workspace) == SpecConfig()
     assert _policy(workspace).exit_code == 0
+
+
+@pytest.mark.contract("CAP-DLV-project-policy#read-through-the-command")
+def test_the_command_is_the_policy_read_and_its_error_carries_no_policy(workspace: Path, write: Write) -> None:
+    payload = json.loads(_policy(workspace, "--format", "json").stdout)
+    assert payload["approvals"]["dev-integration"]["policy"] == "ask"
+    write(".devkit/config.toml", '[workflow.approvals]\ndev-integration = "off"\n')
+    text = _policy(workspace)
+    assert text.exit_code == 2 and text.stdout == ""
+    assert "(SPEC_CONFIG_INVALID)" in text.stderr and "[ACTION] INPUT_ERROR" in text.stderr
+    # A policy-dependent caller gets an error object, never a policy to act on.
+    failed = json.loads(_policy(workspace, "--format", "json").stdout)
+    assert set(failed) == {"error"} and failed["error"]["code"] == "SPEC_CONFIG_INVALID"
+    assert failed["error"]["exit_code"] == 2
+
+
+@pytest.mark.contract("CAP-DLV-project-policy#autonomy-between-boundaries")
+def test_a_routine_finding_is_reported_with_a_code_and_action_without_asking(workspace: Path, write: Write) -> None:
+    write(".devkit/config.toml", '[workflow.approvals]\nexception = "auto"\n')
+    result = CliRunner().invoke(devkit_cli, ["spec", "policy", "-w", str(workspace)], input="")
+    assert result.exit_code == 0, result.output
+    assert "(SPEC_APPROVAL_KEY_IGNORED)" in result.stderr
+    assert "[ACTION] CONTINUE" in result.stderr and "[FIX]" in result.stderr
+    assert "[y/N]" not in result.output and "Continue?" not in result.output

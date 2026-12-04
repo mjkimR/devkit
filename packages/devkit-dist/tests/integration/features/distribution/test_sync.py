@@ -147,6 +147,23 @@ def test_user_edit_blocks_all_writes(installed: list[InstalledBundle], target: P
     assert (target / RECEIPT_PATH).read_bytes() == receipt
 
 
+@pytest.mark.parametrize("path", [".devkit/managed/team/guide.md", ".codex/agents/reviewer.toml"])
+@pytest.mark.contract("CAP-HARN-agent-guidance#managed-files-are-read-only")
+def test_managed_and_projected_edits_are_flagged_and_restored_once_discarded(
+    installed: list[InstalledBundle], target: Path, path: str
+) -> None:
+    sync_project(target, installed)
+    edited = target / path
+    pristine = edited.read_bytes()
+    edited.write_text("hand edit\n")
+    with pytest.raises(ConflictError, match="managed files were edited"):
+        sync_project(target, installed)
+    assert edited.read_text() == "hand edit\n"
+    edited.unlink()
+    sync_project(target, installed)
+    assert edited.read_bytes() == pristine
+
+
 def test_mode_edit_is_protected(installed: list[InstalledBundle], target: Path) -> None:
     sync_project(target, installed)
     (target / ".devkit/managed/team/guide.md").chmod(0o755)

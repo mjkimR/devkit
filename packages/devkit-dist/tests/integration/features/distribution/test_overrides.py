@@ -68,6 +68,7 @@ def target(tmp_path: Path) -> Path:
     return root
 
 
+@pytest.mark.contract("CAP-HARN-agent-guidance#managed-files-are-read-only")
 def test_override_create_and_sync_instruction(installed: list[InstalledBundle], target: Path) -> None:
     sync_project(target, installed)
     # Initially get-context shows upstream header

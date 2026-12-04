@@ -611,3 +611,28 @@ def test_formal_bundle_source_inventory_excludes_identified_support_and_nested_o
     assert documents.get("OPS-example").kind == "operations"
     for identifier in ["CAP-X-stray", "DESIGN-nested", "DOMAIN-orphan", "CAP-X-domain-stray", "CAP-X-ops-stray"]:
         assert documents.get(identifier) is None
+
+
+def _non_english_letters(text: str) -> set[str]:
+    return {char for char in text if char.isalpha() and not char.isascii()}
+
+
+@pytest.mark.contract("CAP-DLV-release-handbook#language-boundary")
+def test_generated_non_english_text_stays_in_the_translation_directory(script, handbook):
+    files = {
+        path.relative_to(handbook).as_posix(): path.read_text()
+        for path in handbook.rglob("*")
+        if path.is_file() and ".git" not in path.relative_to(handbook).parts
+    }
+    non_english = {name for name, text in files.items() if _non_english_letters(text)}
+    assert non_english and all(name.startswith("handbook/ko/") for name in non_english), non_english
+    assert {"handbook/ko/decisions.md", "handbook/ko/glossary.md", "handbook/ko/changes.md"} <= non_english
+    identifiers = {
+        "decisions.md": ("ADR-first", f"github.com/{REPOSITORY}/blob/"),
+        "glossary.md": ("CAP-DIST-bundles",),
+    }
+    for name, expected in identifiers.items():
+        # Identifiers are never translated: document IDs, paths and code identifiers keep their English form.
+        for identifier in expected:
+            assert identifier in files[f"handbook/en/{name}"], (name, identifier)
+            assert identifier in files[f"handbook/ko/{name}"], (name, identifier)

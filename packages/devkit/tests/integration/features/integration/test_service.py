@@ -1,5 +1,9 @@
 from __future__ import annotations
 
+import ast
+from pathlib import Path
+
+import devkit_agt.features.integration as integration
 import devkit_agt.features.integration.services.providers as providers
 import devkit_agt.features.worktree.services.merging as merging
 import devkit_agt.features.worktree.usecases.lifecycle as lifecycle
@@ -106,6 +110,36 @@ def test_merge_does_not_discover_or_call_readiness(repo, ready_provider, monkeyp
     result = integrate(IntegrationService(base))
     assert result.status == "completed" and result.verification == "pending"
     assert ready_provider.calls == [] and not worktree.exists()
+
+
+@pytest.mark.contract("CAP-DLV-delivery-workflows#branch-checks")
+def test_generic_integration_parses_no_problem_question_or_stage_evidence_record(repo):
+    base, worktree = repo
+    unit = "specs/2026-01/20260101-demo"
+    write(worktree, f"{unit}/spec.md", "---\nworkflow: sdd-spec-feature\nstatus: in-progress\n---\n# Demo\n")
+    write(worktree, f"{unit}/envelopes/worker-01.yaml", "kind: worker\nstatus: problem\nproblem: unresolved scope\n")
+    write(worktree, f"{unit}/envelopes/review-01.yaml", "kind: review\nverdict: pending\nevidence: [\n")
+    write(worktree, f"{unit}/decisions/01-question.yaml", "kind: question\naction: pending\n")
+    git(worktree, "add", ".")
+    git(worktree, "commit", "-qm", "unresolved source records")
+    tip = git(worktree, "rev-parse", "HEAD")
+    # The Host holds such records before approval; the generic path neither reads nor blocks on them.
+    result = integrate(IntegrationService(base))
+    assert result.status == "completed" and git(base, "rev-parse", "HEAD^2") == tip
+
+
+@pytest.mark.contract("CAP-DLV-delivery-workflows#branch-checks")
+def test_generic_integration_imports_no_workflow_or_spec_record_reader():
+    package = Path(integration.__file__).parent
+    imported = set()
+    for path in package.rglob("*.py"):
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if isinstance(node, ast.ImportFrom) and node.module:
+                imported.add(node.module)
+            elif isinstance(node, ast.Import):
+                imported.update(alias.name for alias in node.names)
+    forbidden = ("devkit_agt.features.workflow", "devkit_spec")
+    assert not {name for name in imported if name.startswith(forbidden)}
 
 
 @pytest.mark.parametrize("dirty", ["base", "source", "locked"])

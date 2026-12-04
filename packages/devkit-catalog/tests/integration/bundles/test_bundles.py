@@ -248,6 +248,7 @@ def _headings(path: Path) -> set[str]:
 
 
 @pytest.mark.contract("CAP-DLV-performance-pass#application")
+@pytest.mark.contract("CAP-DLV-performance-pass#resolving-review-refactor")
 def test_performance_pass_cites_existing_review_refactor_headings() -> None:  # SPEC-performance-pass AC-03
     citations = {
         match
@@ -257,6 +258,32 @@ def test_performance_pass_cites_existing_review_refactor_headings() -> None:  # 
     assert not REQUIRED_REVIEW_REFACTOR_CITATIONS - citations, REQUIRED_REVIEW_REFACTOR_CITATIONS - citations
     for file, heading in citations:
         assert heading in _headings(_review_refactor_root() / file), (file, heading)
+
+
+@pytest.mark.contract("CAP-DLV-performance-pass#resolving-review-refactor")
+def test_performance_pass_resolves_cited_review_refactor_files_from_playbook_source(tmp_path: Path) -> None:
+    from devkit_dist.features.distribution.services.installation.config import update_config
+    from devkit_dist.features.distribution.services.installation.discovery import InstalledBundle
+    from devkit_dist.features.distribution.usecases.playbook_get import GetPlaybook
+    from devkit_dist.features.distribution.usecases.sync import sync_project
+
+    raw = _description_and_body(_playbook_root("performance-pass"))[1]
+    body = _collapsed(raw)
+    assert "Run `devkit playbook get maintenance/review-refactor`." in body
+    assert "next to the returned `source.path`" in body
+    assert "`.devkit/managed/maintenance/playbooks/review-refactor/references/<file>`" in body
+    assert_rule(raw, "reference reading, not an invocation", "intake", "batches", "decision round")
+    assert_rule(raw, "cited heading is missing", "stop the run", "report the missing section")
+
+    bundle = load_bundle(_bundle_root(ENTRY_POINTS["maintenance"]))
+    installed = [InstalledBundle("devkit-catalog", PROJECT["version"], bundle)]
+    update_config(tmp_path, agents=[], presets={"maintenance": ["performance"]})
+    sync_project(tmp_path, installed)
+    source = Path(GetPlaybook().execute(tmp_path, "maintenance/review-refactor").path)
+    managed = tmp_path / ".devkit/managed/maintenance/playbooks/review-refactor"
+    assert source.parent == managed
+    for file, heading in REQUIRED_REVIEW_REFACTOR_CITATIONS:
+        assert heading in _headings(source.parent / file), (file, heading)
 
 
 @pytest.mark.contract("CAP-DLV-performance-pass#entry")
@@ -347,6 +374,27 @@ def test_command_design_is_conditional_instruction_only(tmp_path: Path) -> None:
     assert "# Design command entry points" not in instruction.header
     assert Path(instruction.path).is_file()
     assert not (tmp_path / ".agents/skills/command-design").exists()
+
+
+@pytest.mark.contract("CAP-HARN-command-design#conditional-context")
+def test_command_design_description_names_its_trigger_and_body_loads_on_demand(tmp_path: Path) -> None:
+    from devkit_dist.features.distribution.services.installation.config import update_config
+    from devkit_dist.features.distribution.services.installation.discovery import InstalledBundle
+    from devkit_dist.features.distribution.usecases.context import GetContext
+    from devkit_dist.features.distribution.usecases.sync import sync_project
+
+    root = _bundle_root(ENTRY_POINTS["command-design"])
+    header, body = (root / "instructions/command-design.md").read_text().split("\n---\n", 1)
+    description = _collapsed(header.split("description:", 1)[1])
+    assert_rule(description, "Read before", "creating", "configuring", "extending")
+
+    update_config(tmp_path, agents=["codex"], presets={"command-design": ["core"]})
+    sync_project(tmp_path, [InstalledBundle("devkit-catalog", PROJECT["version"], load_bundle(root))])
+    (instruction,) = GetContext().execute(tmp_path, "command-design").instructions
+    assert description in _collapsed(instruction.header)
+    first_body_line = next(line for line in body.splitlines() if line.strip())
+    assert first_body_line not in instruction.header
+    assert Path(instruction.path).read_text().split("\n---\n", 1)[1] == body
 
 
 def test_test_management_references_are_bounded_and_conditional() -> None:

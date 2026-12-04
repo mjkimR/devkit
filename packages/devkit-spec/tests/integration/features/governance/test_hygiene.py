@@ -199,3 +199,31 @@ def test_the_hygiene_run_shows_planned_rule_notices_and_exits_zero(tmp_path: Pat
     linter = CliRunner().invoke(devkit_cli, ["rules", "check", "-p", "linter", "-w", str(tmp_path)])
     assert "SPEC_PLANNED" not in linter.stderr
     assert "SPEC_REVIEW_MALFORMED" not in linter.stderr
+
+
+@pytest.mark.contract("CAP-DLV-proposal-planning#planning-writes-planned-rules")
+def test_a_planned_rule_on_the_base_names_an_accepted_proposal_or_open_spec(tmp_path: Path) -> None:
+    (tmp_path / ".devkit/managed/spec").mkdir(parents=True)
+    _proposal(tmp_path, "accepted", "accepted")
+    _proposal(tmp_path, "rejected", "rejected")
+    for slug, status in (("open", "in-progress"), ("done", "completed")):
+        write(tmp_path, f"specs/2026-12/20261201-{slug}/spec.md", f"---\nid: SPEC-{slug}\nstatus: {status}\n---\n")
+    write(
+        tmp_path,
+        "docs/capabilities/a/CAP-A-p.md",
+        "---\nid: CAP-A-p\nstatus: active\n---\n"
+        "1. **Current**: text\n"
+        "2. **New**: [planned: PROP-accepted] text\n"
+        "3. **Changed**: [planned: SPEC-open] Replaces **Current**. text\n"
+        "4. **Bare**: [planned] text\n"
+        "5. **Rejected**: [planned: PROP-rejected] text\n"
+        "6. **Delivered**: [planned: SPEC-done] text\n"
+        "7. **Unknown**: [planned: PROP-unknown] text\n",
+    )
+    found = planned_rules(tmp_path) or []
+    assert [(n.code, n.message.split(" ")[0]) for n in found] == [
+        ("SPEC_PLANNED_WITHOUT_WORK", "CAP-A-p#bare"),
+        ("SPEC_PLANNED_WORK_ENDED", "CAP-A-p#rejected"),
+        ("SPEC_PLANNED_WORK_ENDED", "CAP-A-p#delivered"),
+        ("SPEC_PLANNED_WORK_ENDED", "CAP-A-p#unknown"),
+    ]

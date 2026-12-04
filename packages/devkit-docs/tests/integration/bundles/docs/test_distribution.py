@@ -111,3 +111,26 @@ def test_selection_round_trip_and_project_owned_seed_bytes(tmp_path: Path) -> No
     spec_context = json.loads(invoke(tmp_path, "get-context", "spec").stdout)
     assert len(docs_context["documents"]) == 1
     assert spec_context["documents"] == []
+
+
+def _h2_headings(path: Path) -> list[str]:
+    return [line[3:].strip() for line in path.read_text().splitlines() if line.startswith("## ")]
+
+
+@pytest.mark.contract("CAP-DOCS-documentation-ownership#independent-usefulness")
+@pytest.mark.parametrize(
+    ("template", "closing"),
+    [
+        ("design", ["Authority boundary", "Update triggers"]),
+        ("domain", ["Update triggers"]),
+        ("operations", ["Update triggers"]),
+    ],
+)
+def test_formal_document_templates_end_with_their_closing_sections(template: str, closing: list[str]) -> None:
+    headings = _h2_headings(BUNDLE / f"templates/{template}.md")
+    assert headings[-len(closing) :] == closing
+    # An optional Authority boundary may precede Update triggers; nothing else closes the document.
+    assert headings.count("Authority boundary") <= 1 and headings.count("Update triggers") == 1
+    if "Authority boundary" in headings:
+        assert headings.index("Authority boundary") == len(headings) - 2
+    assert not [heading for heading in headings if "question" in heading.lower()]

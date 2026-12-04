@@ -105,6 +105,25 @@ def test_show_renders_each_workflow(synced: Path, workflow: str) -> None:
     assert result.stdout.startswith(f"[WORKFLOW: {workflow} ")
 
 
+@pytest.mark.parametrize("workflow", WORKFLOWS)
+@pytest.mark.contract("CAP-DLV-delivery-workflows#definitions-are-authoritative")
+def test_show_reports_stage_order_checks_gates_and_returns_from_the_definition(synced: Path, workflow: str) -> None:
+    result = _devkit("workflow", "show", workflow, "-w", str(synced), "--format", "json")
+    assert result.returncode == 0, result.stdout + result.stderr
+    shown = json.loads(result.stdout)
+    data = _definition(workflow)
+    stages = data["stages"]
+    assert isinstance(stages, list)
+    assert [stage["id"] for stage in shown["stages"]] == [stage["id"] for stage in stages]
+    for got, want in zip(shown["stages"], stages, strict=True):
+        assert (got["entry"], got["exit"], got["returns"]) == (want["entry"], want["exit"], want["returns"]), want["id"]
+        assert got["human_gate"] == (want["human_gate"] or None), want["id"]
+    declared = data.get("checks") or []
+    assert isinstance(declared, list)
+    assert [(c["name"], c["class"]) for c in shown["checks"]] == [(c["name"], c["class"]) for c in declared]
+    assert shown["gates"] == (data.get("gates") or {})
+
+
 @pytest.mark.parametrize("workflow", ["sdd-spec-feature", "sdd-spec-bugfix"])
 @pytest.mark.contract("CAP-DLV-delivery-workflows#explicit-task-authorization")
 def test_a_spec_unit_passes_intent_without_a_gate(synced: Path, workflow: str) -> None:

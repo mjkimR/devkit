@@ -297,6 +297,27 @@ def test_context_is_frozen_and_key_is_canonical(root: Path, descriptor: FileFact
     assert contexts[0]["b"] == (2,)
 
 
+@pytest.mark.contract("CAP-GOV-rule-authoring#file-local-extraction")
+def test_extractor_receives_only_the_file_local_source_view(root: Path, descriptor: FileFactsDescriptor) -> None:
+    sources: list[FileFactsSource] = []
+
+    def extract(source: FileFactsSource):
+        sources.append(source)
+        return descriptor.extract(source)
+
+    WorkspaceCache(root).get_file_facts("one.py", replace(descriptor, extract=extract), context_key={"a": [1]})
+    (source,) = sources
+    public = {name for name in dir(source) if not name.startswith("_")}
+    assert public == {"path", "context", "get_python_ast", "get_python_nodes"}
+    assert source.path == "one.py"
+    assert isinstance(source.get_python_ast(), ast.Module)
+    with pytest.raises((AttributeError, TypeError)):
+        source.path = "two.py"  # type: ignore[misc]
+    with pytest.raises(TypeError):
+        source.context["a"] = 2  # type: ignore[index]
+    assert source.context["a"] == (1,)  # type: ignore[index]
+
+
 @pytest.mark.parametrize("data", [b"\xef\xbb\xbfvalue=1\n", b"# coding: latin-1\n# caf\xe9\nvalue=1\n"])
 def test_raw_python_encodings_roundtrip(root: Path, descriptor: FileFactsDescriptor, data: bytes) -> None:
     (root / "one.py").write_bytes(data)

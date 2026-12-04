@@ -279,3 +279,17 @@ def test_a_bugfix_spec_is_characterized_not_told_as_a_story() -> None:
     ):
         assert f"**{section}**" in bugfix
     assert "## 2. User Stories" in feature and "Defect Characterization" not in feature
+
+
+@pytest.mark.contract("CAP-HARN-agent-guidance#living-spec-and-scope")
+def test_a_feature_spec_lives_under_its_month_and_dated_slug(workspace: Path) -> None:
+    # Unbound, so the layout is the command's own, not one the test workflow declares.
+    result = _spec_new(workspace, "Layout Check", "--date", "2026-03-07")
+    assert result.exit_code == 0, result.output
+    assert "path=specs/2026-03/20260307-layout-check" in result.stdout
+    target = workspace / "specs/2026-03/20260307-layout-check"
+    assert (target / "spec.md").is_file()
+    assert [p.relative_to(workspace).as_posix() for p in (workspace / "specs").rglob("*") if p.is_dir()] == [
+        "specs/2026-03",
+        "specs/2026-03/20260307-layout-check",
+    ]
