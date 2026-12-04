@@ -1,0 +1,19 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-04T05:56:24.341904Z'
+status: completed
+summary: 'Bare [review] marker, computed review status ranked below implemented, RULE_REVIEW_TESTED, --status filter and SPEC_REVIEW_MALFORMED delivered with guidance; backfill judged 149 unverified rules once: 136 review, 13 test-missing; planned rules folded into their owners'
+findings: []
+assumptions:
+- 'Outcome against the Planning measurement (176 unverified of 716): at the Development head before the backfill 149 rules were unverified and none in CAP-VIEW-repository-viewer; after it devkit docs evidence --status unverified lists 13 and --status review 136'
+- 'docs/steering/glossary.md was a Tier B scope extension on Task 1.2: its Rule status entry restates the CAP-DOCS-contract-evidence status values'
+- CAP-DLV-drift-reconciliation section 3 rule 3 joined the reconcile targets after review-01, so the drift-reconciliation playbook and its contract agree
+checks:
+  tests: PASS just test-affected 3168 passed; devkit-docs evidence e2e 9 passed
+  build: PASS just check 0 errors; devkit sync --check clean
+  lint: PASS just lint-check; devkit rules check --ci --base f0e1b9253
+diff_scope:
+  base: f0e1b925300e5339c1aae56fa6128fb643b4b826
+  head: c7377c07f906d8942ffac674547819c46af9d064
