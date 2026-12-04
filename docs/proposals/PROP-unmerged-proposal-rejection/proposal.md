@@ -2,7 +2,7 @@
 id: PROP-unmerged-proposal-rejection
 title: Reject a proposal without merging its Planning branch
 summary: 'Rejects a proposal by deleting its unmerged Planning branch, recording a lasting rejection as an ADR, instead of merging status: rejected into the base.'
-status: reviewing                     # draft | reviewing | accepted | rejected
+status: accepted                     # draft | reviewing | accepted | rejected
 created_at: 2026-12-03
 target_area: capabilities/delivery/
 priority: high                        # critical | high | medium | low
