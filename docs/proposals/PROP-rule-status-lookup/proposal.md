@@ -2,7 +2,7 @@
 id: PROP-rule-status-lookup
 title: Computed rule status from contract markers, rule lookup and per-area status report
 summary: Computes rule status from collected contract markers and in-text markers with no stored state, and adds a rule lookup and a per-area JSON status report generated at HEAD.
-status: draft                         # draft | reviewing | accepted | rejected
+status: accepted                     # draft | reviewing | accepted | rejected
 created_at: 2026-12-03
 target_area: capabilities/documents/
 priority: high                        # critical | high | medium | low
@@ -14,8 +14,16 @@ depends_on: [SPEC-contract-test-marker, PROP-planned-rule-markers]
 boundaries:
   owns:
     - packages/devkit-docs/src/devkit_docs/
+    - packages/devkit-docs/tests/unit/features/evidence/
+    - packages/devkit-docs/tests/integration/features/evidence/
+    - packages/devkit-docs/tests/e2e/features/evidence/
+    - packages/devkit-docs/tests/support/
+    - packages/devkit-docs/README.md
     - .devkit/architecture.toml
-    - packages/devkit-docs/tests/
+    - docs/capabilities/documents/
+    - docs/capabilities/traceability/CAP-TRACE-code-entrypoints.md
+    - docs/steering/glossary.md
+    - docs/architecture/ARCH-05-2-components.md
   excludes:
     - docs/decisions/
     - specs/
@@ -47,8 +55,13 @@ measurable instead of anecdotal.
 
 ## 2. Technical Spike Questions
 
-- **Q3'**: How do the lookup and the report obtain the collected-marker set (static scan or `pytest --collect-only`) so it matches what collection validates? (Replaces the parent's Q3 on obtaining test results, dropped by the user.) Shared between `SPEC-contract-test-marker` and `PROP-rule-status-lookup`; whichever plans first settles it.
-- **Q5**: Which feature owns rule-level lookup (`docs show CAP-X#slug`) and the per-area status report, and which `feature_dependencies` edges in `.devkit/architecture.toml` that requires?
+- **Q3'** (settled by `SPEC-contract-test-marker`): the lookup and the report obtain the collected-marker set only
+  through `devkit_docs.features.evidence.usecases.collect` (one `pytest --collect-only --contract-index` run),
+  so they count exactly what collection validated.
+- **Q5** (settled, `PADR-computed-rule-status`, `PADR-rule-show`): `devkit_docs.features.evidence` computes status
+  and serves both the new `devkit docs show <CAP ID>#<slug>...` and the per-area report, which is
+  `devkit docs evidence` extended with status. Status needs no new edge; rule-level entrypoints (user decision, q1) add
+  `feature_dependencies.evidence += devkit_docs.features.governance` to reuse the entrypoint path contract.
 
 ## 3. Proposed Design & Impact
 
@@ -62,7 +75,7 @@ Decided direction inherited from the parent (user), numbered as in the parent:
    green and by the existing `drift-reconciliation` playbook.
 7. ADR links are extracted from in-rule citations and filtered by existence; there is no per-rule decisions field.
    Entrypoints stay document-level by default, are optional per rule, and are file-level only.
-8. A lookup (for example `devkit docs show CAP-X#slug`) assembles the rule text, the extracted ADRs with their
+8. A lookup (for example `devkit docs show <CAP ID>#<slug>`) assembles the rule text, the extracted ADRs with their
    status, the evidence tests listed by node ID without results, the entrypoints and the planned marker. A per-area
    status report is generated at HEAD as JSON, anchored to the commit and never stored (user amendment: no results).
 9. The document-level capability `status` (`draft | active | deprecated`) keeps its lifecycle meaning, distinct from
@@ -70,14 +83,22 @@ Decided direction inherited from the parent (user), numbered as in the parent:
 
 Scope:
 
-- Compute `implemented`, `unverified`, `planned` and `partial` with no stored state.
-- `devkit docs show CAP-X#slug` assembles the rule text, existing in-rule ADR citations with their status, evidence
-  tests as node IDs (no results), optional file-level entrypoints and the planned marker.
-- A per-area JSON status report generated at HEAD, never stored.
-- A `RULE-*` check for ADR citations that do not exist.
-- The `feature_dependencies` edges the owning feature needs in `.devkit/architecture.toml`.
+- Compute `implemented`, `unverified`, `planned` and `partial` with no stored state (`PADR-computed-rule-status`).
+- `devkit docs show <CAP ID>#<slug>...` assembles the rule text, existing in-rule decision citations with their
+  status, evidence tests as node IDs (no results), optional file-level entrypoints and the planned marker
+  (`PADR-rule-show`).
+- A per-area JSON status report generated at HEAD, never stored: `devkit docs evidence --area <text> --limit 0
+  --format json` with status per rule and per-status counts.
+- Non-existent ADR citations: covered by the existing `RULE-document-reference`; no new `RULE-*` check
+  (`PADR-rule-show` decision 11, `materials/planning-evidence.md`).
+- The `feature_dependencies` edge `evidence` → `devkit_docs.features.governance` for rule-level entrypoints (none
+  for status: the evidence feature already depends on `devkit_docs.features.documents`).
+- Living Spec and guidance changes listed in `target-docs.md`.
 
-Sequencing: Depends on `SPEC-contract-test-marker` and `PROP-planned-rule-markers`. Precedes `PROP-reconcile-rule-evidence`.
+Sequencing: Depends on `SPEC-contract-test-marker` (integrated) and `PROP-planned-rule-markers` (accepted, no
+Development branch at the Planning head): its rule record fields `marker` and `work` (`PADR-rule-markers` decision 6)
+are this proposal's input, so this proposal's Development starts after that Development integrates. Precedes
+`PROP-reconcile-rule-evidence`.
 
 Non-Goals:
 
@@ -88,6 +109,35 @@ Non-Goals:
 - Fetching, running or storing test results.
 
 Transition cost is not a constraint (user).
+
+### Planning decisions
+
+- Owner, status precedence (`planned` > `partial` > `implemented` > `unverified`, counts kept beside), no cache and
+  the per-area report as an extension of `devkit docs evidence`: `PADR-computed-rule-status`.
+- `devkit docs show` as a new evidence-feature command, its parts, sentinels, JSON, codes and exit:
+  `PADR-rule-show`. `resolve` stays collection-free and keeps `document_status`.
+- Caching: one collection per call, shared by every ID of the call (9.3 s wall on this repository,
+  `materials/planning-evidence.md`); a cache keyed by the test tree is rejected as stored state that
+  `CAP-DOCS-contract-evidence` excludes.
+- The inherited scope item "a `RULE-*` check for ADR citations that do not exist" is met by
+  `RULE-document-reference`, which already errors on every unresolved prose citation; the only unresolved `ADR-`
+  tokens in `docs/capabilities/` at the Planning head are masked examples. No new check.
+- Per-rule entrypoints (user, q1): an explicit opt-in indented `Entrypoints:` line in the rule, files only, checked
+  against the `CAP-TRACE-code-entrypoints` path contract and listed before the capability's frontmatter
+  `entrypoints`; an invalid or missing path is a warning only. The user accepted the edge evidence →
+  `devkit_docs.features.governance` and the `CAP-TRACE-code-entrypoints` and `capability-writing` updates. Reading
+  existing file-path code spans was rejected: the challenger measured that it would list mostly test and
+  configuration files.
+- `docs show` degrades when collection fails (user, q2): the full lookup without tests, status from the `planned`
+  or `partial` marker or none, warning `RULE_EVIDENCE_UNCOLLECTED` naming the cause, exit `0` (`1` under
+  `--strict`), so a rule stays readable where the plugin is off or a test module fails to import; `implemented` and
+  `unverified` are never shown without a collection (`PADR-rule-show` decision 2).
+- The per-area report reads the working tree and is labelled with the HEAD commit (`head`), as `devkit docs
+  evidence` is today; it is never stored.
+- Development owns only the evidence test directories and `tests/support/` of `devkit-docs`, narrowing the overlap
+  with the draft `PROP-contract-evidence-docs`, which owns the whole test tree.
+- Size stays `M`: one feature of one package, two use cases and one command, plus Living Spec text. `dev_effort`
+  stays `medium`.
 
 ## 4. Lifecycle & Retirement Criteria
 
