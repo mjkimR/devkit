@@ -98,7 +98,7 @@ Scope:
 Sequencing: Depends on `SPEC-contract-test-marker` (integrated) and `SPEC-planned-rule-markers` (accepted, no
 Development branch at the Planning head): its rule record fields `marker` and `work` (`ADR-rule-markers` decision 6)
 are this proposal's input, so this proposal's Development starts after that Development integrates. Precedes
-`PROP-reconcile-rule-evidence`.
+`SPEC-reconcile-rule-evidence`.
 
 Non-Goals:
 

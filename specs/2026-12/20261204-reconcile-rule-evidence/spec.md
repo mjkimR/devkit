@@ -1,33 +1,25 @@
 ---
-id: PROP-reconcile-rule-evidence
+id: SPEC-reconcile-rule-evidence
 title: Item-level reconcile check for planned-to-implemented rules
 summary: Adds an item-level reconcile check that a rule moving from planned to implemented has at least one collected contract marker test, alongside the existing prose rewrite and diff evidence.
-status: accepted                     # draft | reviewing | accepted | rejected
-created_at: 2026-12-03
-target_area: capabilities/delivery/
-priority: high                        # critical | high | medium | low
-size: S                               # S | M | L | XL (XL: would need two or more specs or task kinds; decompose before Planning)
-planning_effort: low                  # low | medium | high (hint for Planning)
-dev_effort: low                       # low | medium | high (hint for Development)
-milestone: MS-capability-contract-status
-depends_on: [SPEC-planned-rule-markers]
-boundaries:
-  owns:
-    - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-sync/SKILL.md
-    - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/reconcile-reviewer.md
-    - packages/devkit-catalog/src/devkit_catalog/maintenance/bundle/playbooks/drift-reconciliation.md
-    - docs/capabilities/delivery/
-  excludes:
-    - docs/decisions/
-    - specs/
-task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>
+status: planned
+created: 2026-12-04
+depends_on:
+  - SPEC-planned-rule-markers
 decomposed_from: PROP-capability-contract-status
-workflow: sdd-proposal
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-reconcile-rule-evidence] Item-level reconcile check for planned-to-implemented rules
+# [SPEC-reconcile-rule-evidence] Item-level reconcile check for planned-to-implemented rules
 
-## 1. Background & Hypothesis
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-reconcile-rule-evidence on 2026-12-04.
+
+### 1. Background & Hypothesis
 
 This proposal is decomposed from the draft ~~PROP-capability-contract-status~~ (size XL, last present at 18da2c8dd). That draft found that
 capability documents must describe current behavior only (`living-spec-writing`; spec constitution §2 calls `docs/`
@@ -44,12 +36,31 @@ from those tests and from a visible in-text marker, and accepted direction is wr
 agents read one contract for both current behavior and the direction to stay compatible with, and evidence gaps become
 measurable instead of anecdotal.
 
-## 2. Technical Spike Questions
+## 2. User Stories
+
+- **US-1**: As a developer/agent, I want to implement Item-level reconcile check for planned-to-implemented rules so that system capabilities are extended.
+
+## 3. Non-Goals
+
+1. **Scope Excluded**: <what this change will not do>
+
+## 4. Acceptance Criteria & Behavioral Contracts
+
+### [AC-01] <scenario>
+- **Given** <precondition>
+- **When** <action>
+- **Then** <expected result>
+
+## 5. Carried Proposal Notes
+
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+
+### 2. Technical Spike Questions
 
 - None inherited: the decided direction settles the check. Planning settled its placement in the reconcile procedure
   and the `reconcile-reviewer` instructions rather than in `RULE-reconcile-contract` (Planning decisions below).
 
-## 3. Proposed Design & Impact
+### 3. Proposed Design & Impact
 
 Decided direction inherited from the parent (user), numbered as in the parent:
 
@@ -82,7 +93,7 @@ Non-Goals:
 
 Transition cost is not a constraint (user).
 
-### Planning decisions
+#### Planning decisions
 
 - **Placement**: the item-level check is a step of the reconcile procedure (`spec-sync`) that the implementer runs
   at every effort, mirrored as a `reconcile-reviewer` finding; it is not added to `RULE-reconcile-contract`. A rule
@@ -129,7 +140,7 @@ Transition cost is not a constraint (user).
   `RULE-agent-asset-wording` warning, the bundle ID scan of `agent-asset-writing` reports only placeholders, and
   `git diff --check` passes.
 
-## 4. Lifecycle & Retirement Criteria
+### 4. Lifecycle & Retirement Criteria
 
 - Decomposed from ~~PROP-capability-contract-status~~ into `MS-capability-contract-status`; the parent draft is deleted in
   the decomposition commit.
@@ -139,3 +150,4 @@ Transition cost is not a constraint (user).
   proposal and keeps what is still useful (the rejection ADR when the rejection is lasting, research, open feedback,
   the prerequisite disposition), with the user's decision and reason as a decision sentence in its message (no quote);
   then devkit worktree finish plan-reconcile-rule-evidence --discard deletes the Planning branch unmerged.
+
