@@ -1,0 +1,20 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-04T01:59:06.011614Z'
+status: completed
+summary: devkit docs list --area now returns the NOTICE DOCS_LIST_AREA_NO_MATCH naming the areas of the documents the other filters select when the text matches none; matching unchanged, exit 0 also under --strict; CAP-DOCS-document-lookup 3.1 rule 2, 3.4 rules 2 and 5, and 4.5 updated with five contract tests
+findings: []
+assumptions:
+- 'Notice level NOTICE: ARCH-08-1-agent-output section 6 says --strict counts warnings only, so the exit stays 0 under --strict'
+- The selection before --area is every other filter (KIND, --status, --where, --file, namespace) with historical documents included; an area only hidden historical documents carry is a match reported by hidden, not a notice
+- 'Small helper duplicated in browse.py: evidence depends on documents, so reusing the evidence helper would need a new cyclic feature edge'
+- FB-docs-list-area-no-match-silent lives in another spec bundle; its resolved disposition is left to the Host
+checks:
+  tests: 'PASS just test-affected --base 9e55b6da1: 2923 passed (partial selection); test_cli_documents.py 49 passed'
+  build: PASS uv build --package devkit-docs
+  lint: PASS ruff check, ruff format --check, pyright devkit-docs 0 errors; devkit rules check --ci --base 9e55b6da1 0 errors; git diff --check
+diff_scope:
+  base: 9e55b6da11a1392be335ae94f5da29a1e06d4b65
+  head: bf948e2a1c0503d94d7f34a9c957292a7741c479
