@@ -1,0 +1,19 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-04T00:59:43.065060Z'
+status: completed
+summary: devkit docs evidence --area now returns the NOTICE EVIDENCE_AREA_NO_MATCH naming the selection's areas when the text keeps no capability; matching unchanged, exit 0 also under --strict; CAP-DOCS-contract-evidence 3.3 rule 7, 4.6 and 4.7 updated with four contract tests
+findings: []
+assumptions:
+- 'Notice level NOTICE: ARCH-08-1-agent-output section 6 says --strict counts warnings only, so the exit stays 0 under --strict'
+- devkit docs list --area keeps the same substring match without a notice (Non-Goal 2); recorded as FB-docs-list-area-no-match-silent
+- FB-evidence-area-filter-no-match-silent lives in another spec bundle; its resolved disposition is left to the Host
+checks:
+  tests: 'PASS just test-affected --base f048e2e9b: 2915 passed (partial selection, source unchanged since 2bea3eafb); test_report.py 21 passed'
+  build: PASS uv build --package devkit-docs
+  lint: PASS ruff check, ruff format --check, pyright devkit-docs 0 errors; devkit rules check --ci --base f048e2e9b 0 errors; git diff --check
+diff_scope:
+  base: f048e2e9b03c4ebba50774930dd6c35d684852cb
+  head: 18b1d5aa9f65d6207237cedad6e19dec5a0a1c77
