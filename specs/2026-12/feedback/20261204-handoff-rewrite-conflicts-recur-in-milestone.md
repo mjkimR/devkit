@@ -8,7 +8,7 @@ target: devkit spec proposal handoff
 origin: agent
 severity: workaround
 recurring: true
-status: open
+status: promoted
 created_at: 2026-12-04
 ---
 
@@ -49,3 +49,7 @@ dev-rule-status-lookup: docs/decisions/<promoted ADR>.md, one line naming
 Each conflict was resolved without a design choice. Then devkit rules fix
 reported fixed=0 or rewrote only IDs.
 ```
+
+## Resolution
+
+- **Disposition**: PROP-handoff-conflict-resolution: Backlog draft; Planning chooses among a Host playbook or script (preferred), integration-side resolution, or no sibling rewrite.

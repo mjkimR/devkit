@@ -8,7 +8,7 @@ target: CAP-DOCS-contract-evidence
 origin: agent
 severity: noise
 recurring: false
-status: open
+status: dismissed
 created_at: 2026-12-03
 ---
 
@@ -43,3 +43,7 @@ CAP-VIEW-repository-viewer rule 11 Bytes and formats: preserve UTF-8/base64 byte
 Check: frontend/src/api/artifacts.test.ts and frontend/src/features/document/SupportingArtifact.test.ts.
 Tagged: test_worktree.py and test_server.py byte-preservation tests (backend only).
 ```
+
+## Resolution
+
+- **Disposition**: Dismissal: normal behavior; `covered` means a counted contract test under CAP-DOCS-contract-evidence, and `[partial]` describes partial implementation, not partial verification.

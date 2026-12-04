@@ -8,7 +8,7 @@ target: PROP-contract-evidence-platform
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: dismissed
 created_at: 2026-12-03
 ---
 
@@ -44,3 +44,7 @@ git diff --stat 0073a5806 -- .devkit/installation.json
  .devkit/installation.json | 8 ++++----
 review-01.yaml finding 1 (P3): AC-02 literally fails on the declared sync output
 ```
+
+## Resolution
+
+- **Disposition**: Dismissal: already addressed; SPEC-contract-evidence-platform allowed and declared `.devkit/installation.json` as sync output, the other unit waived the finding once, both units are completed and no backfill is pending.
