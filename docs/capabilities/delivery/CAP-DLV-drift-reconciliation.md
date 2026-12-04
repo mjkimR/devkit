@@ -43,8 +43,8 @@ semantic drift; they are navigation/scope aids.
    with each rule's collected `contract` tests from `devkit docs evidence` (`CAP-DOCS-contract-evidence`), and MUST
    cite each mismatch by its rule ID. It MUST read a rule marked `[planned: <ID>]` as accepted direction, not drift.
 3. Missing tools, malformed documents, absent entrypoints, unavailable checks and insufficient evidence MUST be
-   recorded as named coverage gaps with reasons, and so MUST a capability rule with no collected `contract` test,
-   never as a mismatch. The playbook MUST NOT treat a deterministic failure as proof of more than its checked
+   recorded as named coverage gaps with reasons, and so MUST a capability rule with no collected `contract` test
+   unless it is marked `[review]` (verified by review, `CAP-DOCS-document-model` section 3.6), never as a mismatch. The playbook MUST NOT treat a deterministic failure as proof of more than its checked
    condition. It MUST NOT treat a passing check as proof of semantic consistency.
 4. The playbook MUST present findings together for explicit user dispositions: update documentation/guidance, fix
    code, defer or waive. It MUST record the reason and decision provenance per key. A deferral MUST name an existing
