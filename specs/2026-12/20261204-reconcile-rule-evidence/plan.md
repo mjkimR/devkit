@@ -18,7 +18,7 @@ no repository document ID (`agent-asset-writing`).
 | Component | Change | AC |
 | --- | --- | --- |
 | `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-sync/SKILL.md` | Exact text 1 as a nested item under step 1's "Planned rules" sub-bullet. | AC-01 |
-| `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/reconcile-reviewer.md` | Exact text 2 as the last item of Procedure step 2's reimplementability list. | AC-02 |
+| `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/reconcile-reviewer.md` | Exact text 2 as a step 2 item right after the nested reimplementability items. | AC-02 |
 | `packages/devkit-catalog/src/devkit_catalog/maintenance/bundle/playbooks/drift-reconciliation.md` | Exact text 3 as a paragraph after §2's first paragraph. | AC-03 |
 | `docs/capabilities/delivery/CAP-DLV-delivery-workflows.md` | Rule 15: the implementer's check and the reviewer's `P2` finding. | AC-04 |
 | `docs/capabilities/delivery/CAP-DLV-drift-reconciliation.md` | Section 3 rules 2 and 3: per-rule review, planned rules as direction, untested rule as coverage gap. | AC-04 |

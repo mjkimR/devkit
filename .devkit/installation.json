@@ -1110,7 +1110,7 @@
     },
     ".agents/agents/reconcile-reviewer.md": {
       "mode": 420,
-      "sha256": "496ebd465a5f589e59fa440665d741017f2ada4963c058b439f21b10410353ec"
+      "sha256": "b64694ec70e16af091e0aacd8cdba1a07e93976ec72c894eb660df8d1f094873"
     },
     ".agents/agents/role-worker.md": {
       "mode": 420,
@@ -1346,7 +1346,7 @@
     },
     ".agents/skills/spec-sync/SKILL.md": {
       "mode": 420,
-      "sha256": "ec4fcb0a6ac96014c133a5295a15badc9bc58da1a164a100a52cbeb21c072b75"
+      "sha256": "d14ca5467c725ce0303c31557434f2c288c998c9bb41687fd7842215e0de0dbc"
     },
     ".agents/skills/spec-sync/references/screens.md": {
       "mode": 420,
@@ -1462,7 +1462,7 @@
     },
     ".claude/agents/reconcile-reviewer.md": {
       "mode": 420,
-      "sha256": "99ef77beaa06b590c81885751550620a18613557bc4829b0829f6a6be1e98d3b"
+      "sha256": "5063c40e60e78777b6cb14c527dc74d8e4e08f6a25c4f9cc2a990ec96210a32e"
     },
     ".claude/agents/role-worker.md": {
       "mode": 420,
@@ -1678,7 +1678,7 @@
     },
     ".claude/skills/spec-sync/SKILL.md": {
       "mode": 420,
-      "sha256": "ec4fcb0a6ac96014c133a5295a15badc9bc58da1a164a100a52cbeb21c072b75"
+      "sha256": "d14ca5467c725ce0303c31557434f2c288c998c9bb41687fd7842215e0de0dbc"
     },
     ".claude/skills/spec-sync/references/screens.md": {
       "mode": 420,
@@ -1794,7 +1794,7 @@
     },
     ".codex/agents/reconcile-reviewer.toml": {
       "mode": 420,
-      "sha256": "5beb2d2d85c47c731e204d069cbb8c42f243aa19ca06d21ba1df3b83857c5eae"
+      "sha256": "dc5592e33b48d3366c5eb5b82deca7b8d2759f4b4fb2d999339783bad68f3e3e"
     },
     ".codex/agents/role-worker.toml": {
       "mode": 420,
@@ -2530,7 +2530,7 @@
     },
     ".devkit/managed/spec/skills/spec-sync/SKILL.md": {
       "mode": 420,
-      "sha256": "ec4fcb0a6ac96014c133a5295a15badc9bc58da1a164a100a52cbeb21c072b75"
+      "sha256": "d14ca5467c725ce0303c31557434f2c288c998c9bb41687fd7842215e0de0dbc"
     },
     ".devkit/managed/spec/skills/spec-sync/references/screens.md": {
       "mode": 420,
@@ -2646,7 +2646,7 @@
     },
     ".devkit/managed/spec/subagents/reconcile-reviewer.md": {
       "mode": 420,
-      "sha256": "634c442806b449249c817ebcefa5ba90676a958908e92b7d770d84537aaf1f63"
+      "sha256": "40129ada78b28b5216c7939e75151523a63efaa7b4c4c9b9ca9c4e2fb744a140"
     },
     ".devkit/managed/spec/subagents/scout.md": {
       "mode": 420,
