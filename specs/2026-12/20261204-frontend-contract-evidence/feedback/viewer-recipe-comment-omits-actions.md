@@ -8,7 +8,7 @@ target: justfile
 origin: agent
 severity: noise
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-04
 ---
 
@@ -32,3 +32,7 @@ Documentation drift in the command list `just --list` shows.
 justfile: "# Frontend of devkit-viewer (needs Node): install, lint, check, test, or build (the committed page)"
 scripts/viewer.sh: action=${1:?Expected an action: install, lint, check, test, contract-index, probe or build}
 ```
+
+## Resolution
+
+- **Disposition**: Session fix (justfile): the `viewer` recipe comment lists every action `scripts/viewer.sh` accepts (install, lint, check, test, contract-index, probe DIR, build), confirmed in `just --list`; rules check passes.

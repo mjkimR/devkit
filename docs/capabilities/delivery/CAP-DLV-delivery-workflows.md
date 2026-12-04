@@ -165,8 +165,8 @@ sequence.
     criterion (`CAP-DOCS-document-model` section 3.6), or state in the `reconcile.md` body why it has neither. For what
     `diff_scope` adds or changes, `reconcile-reviewer` reports as P2 a listed rule without one of these and a
     `[review]` marker on a rule that criterion excludes. On `EVIDENCE_PLUGIN_DISABLED`,
-    `EVIDENCE_COLLECTION_UNAVAILABLE` or `EVIDENCE_COLLECTION_FAILED` the check is skipped and named in the
-    `reconcile-check` summary; it never blocks reconcile and reads no test results.
+    `EVIDENCE_COLLECTION_UNAVAILABLE`, `EVIDENCE_COLLECTION_FAILED` or `EVIDENCE_SOURCE_FAILED` the check is skipped
+    and named in the `reconcile-check` summary; it never blocks reconcile and reads no test results.
     Only medium permits omitting the initial reconcile reviewer when all affected contracts and documents are
     identified, agreement with the actual diff is directly demonstrated, and no unresolved contract interpretation or
     cross-component impact remains (behavior or agent-facing text changed in more than one package, in more than one

@@ -8,7 +8,7 @@ target: CAP-DLV-delivery-workflows
 origin: agent
 severity: noise
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-04
 ---
 
@@ -34,3 +34,7 @@ CAP-DLV-delivery-workflows rule 15: "On EVIDENCE_PLUGIN_DISABLED, EVIDENCE_COLLE
 EVIDENCE_COLLECTION_FAILED the check is skipped"
 spec-sync SKILL.md and reconcile-reviewer.md: the same three codes plus EVIDENCE_SOURCE_FAILED
 ```
+
+## Resolution
+
+- **Disposition**: Session fix (docs/capabilities/delivery/CAP-DLV-delivery-workflows.md section 3 rule 15): the skip codes now name `EVIDENCE_SOURCE_FAILED` with the other three, matching the `spec-sync` skill, the `reconcile-reviewer` role and CAP-DOCS-contract-evidence; a repository search found no other current document or bundle source with the omission (ADR records left as history); rules check passes.

@@ -32,6 +32,9 @@ extension by [scope extension](references/scope-extension.md).
 Every `[AC-NN]` scenario in `spec.md`, edge and error cases included, is tested and passing; no non-goal is
 implemented. A bugfix has its Red and Green envelopes and keeps the regression test.
 
+For each `contract` marker the diff adds or moves, compare the test's assertions with the cited rule's text; a test
+that verifies only part of the rule without stating the uncovered part, or a different behavior, is a finding.
+
 ### Step 3: Checks
 
 Run the repository's test policy on the reviewed content (e.g. `just test-affected`, keeping selector fallbacks and
