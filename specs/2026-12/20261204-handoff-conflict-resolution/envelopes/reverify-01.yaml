@@ -1,0 +1,16 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-04T03:06:06.687263Z'
+status: completed
+review: review-01.yaml
+summary: 'Implementer verified the P3 fix at d6748c182: cat-file input keeps path bytes with surrogateescape and a non-UTF-8 path name is reported unsettled reason=unreadable with backslash escapes while other paths settle; regression test test_a_path_name_that_is_not_utf8_stays_unmerged_and_the_rest_settles passes; CAP 4.10 documents the case. Contract markers added afterwards are test-only'
+findings:
+- issue: 'An unmerged path whose name is not valid UTF-8 crashes the run with UNEXPECTED_ERROR (exit 2): paths are decoded with surrogateescape but the cat-file input is encoded with plain .encode()'
+  evidence: packages/devkit-spec/src/devkit_spec/features/proposals/usecases/conflicts.py:90,100,120; probe scratch/review-01/probe_nonutf8.sh
+  failure_condition: A merge stopped on conflicts includes an unmerged path with non-UTF-8 bytes in its name; no path is classified or reported (index unchanged)
+  suggested_action: Encode cat-file input with utf-8 surrogateescape or report such a path as unsettled; add a regression test built with git update-index --index-info
+  resolution: resolved
+  severity: P3
+checks: {}
