@@ -20,6 +20,6 @@ plan: PLAN-reconcile-rule-evidence
 ## Phase 2: Living Spec
 
 - [x] **Task 2.1**: `CAP-DLV-delivery-workflows` rule 15 and `CAP-DLV-drift-reconciliation` section 3 rules 2 and 3
-  - **_Boundary**: `docs/capabilities/delivery/`
+  - **_Boundary**: `docs/capabilities/delivery/`, `docs/capabilities/harness/CAP-HARN-agent-guidance.md` (scope extension: its spec-sync skill row restates the commands of the reconcile step that CAP-DLV-delivery-workflows rule 15 now extends with docs evidence)
   - _Requirements: AC-04_
   - **Verification**: `uv run devkit rules check --ci --base 82e5d88a4`
