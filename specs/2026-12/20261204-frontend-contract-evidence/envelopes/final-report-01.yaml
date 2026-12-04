@@ -1,0 +1,16 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-04T05:21:10.601173Z'
+status: completed
+summary: Evidence sources land in devkit-docs (EVIDENCE_SOURCE_FAILED, source= in reports, show degrades); the viewer Vitest suite is source viewer with strict rule-ID tags; CAP-VIEW-repository-viewer moved from implemented=1 unverified=27 planned=4 to implemented=32 unverified=0 planned=0
+findings: []
+checks:
+  tests: PASS just test-affected --base 1a052c6c5 3062 passed; e2e tier 113 passed; just viewer test 253 passed
+  build: PASS just viewer build (no diff to committed static); devkit sync --check
+  lint: PASS just lint-check; pyright devkit-docs 0 errors; just viewer lint and check; devkit rules check --ci --base 1a052c6c5
+diff_scope:
+  base: 1a052c6c5b56fc97cfa13f244afcf68d2486922b
+  head: e6a2334b0238792fe774ecb973f8076e179475b2
+activity_effort: medium
