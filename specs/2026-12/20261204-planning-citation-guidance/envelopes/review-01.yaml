@@ -1,0 +1,14 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-04T00:56:48.130954Z'
+status: completed
+summary: 'Author self-review at low effort: AC-01 and AC-02 asserted by test_planning_citation_guidance.py on the shipped planning.md; AC-03 by the two capability statements and rules check; AC-04 by sync --check and the test; no non-goal implemented, no finding'
+findings: []
+checks:
+  tests: 'PASS just test-affected --base c4f84c8f9: 1798 passed'
+  lint: PASS devkit rules check --ci --base c4f84c8f9; ruff check and format
+diff_scope:
+  base: c4f84c8f91f74e09fc3b17cbdf6ba976b1a25a85
+  head: 3ccfe13ac8d8170a3915ad287865dc2e49894c78
