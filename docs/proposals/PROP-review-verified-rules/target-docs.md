@@ -41,9 +41,9 @@ non-rule change and the backfill Development makes.
 - When the planned rules land: delete **Computed status**, rename **Computed status with review** to it at position 1
   (rule ID `computed-status` stays) and renumber rules 5-7 to 2-4 after it (**Status is data** moves to 5); update the
   numbered citations of these rules, the 4.7 row of `RULE_REVIEW_TESTED` included. Status counts tests of every
-  evidence source through 3.2 rule 3 whichever of this proposal and `PROP-frontend-contract-evidence` lands first;
+  evidence source through 3.2 rule 3 whichever of this proposal and `SPEC-frontend-contract-evidence` lands first;
   neither rule text cites the other proposal. Rule 3.5 rule 3 needs no change: without a collection
-  only `planned` and `partial` give a status (`PROP-frontend-contract-evidence` replaces that rule for its evidence
+  only `planned` and `partial` give a status (`SPEC-frontend-contract-evidence` replaces that rule for its evidence
   sources; its wording "the status its `planned` or `partial` marker gives and none otherwise" already holds).
 - Frontmatter `summary`, section 1 and section 2 In-Scope: the `review` status and `--status`.
 - Section 4.2: `devkit docs evidence` gains `[--status STATUS]...`. Section 4.3: `marker=planned|partial|review|-`
@@ -75,7 +75,7 @@ non-rule change and the backfill Development makes.
 - `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-sync/SKILL.md` and
   `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/reconcile-reviewer.md`: the
   `--uncovered` run over the delivered rule IDs, `review` accepted as satisfied, the three outcomes of
-  `CAP-DLV-delivery-workflows` rule 18, and the P2 for a `[review]` marker the criterion excludes. `PROP-frontend-contract-evidence` also edits `reconcile-reviewer.md`
+  `CAP-DLV-delivery-workflows` rule 18, and the P2 for a `[review]` marker the criterion excludes. `SPEC-frontend-contract-evidence` also edits `reconcile-reviewer.md`
   (its evidence-source failure); the Host serializes the two.
 - `packages/devkit-catalog/src/devkit_catalog/maintenance/bundle/playbooks/drift-reconciliation.md`: read a
   `[review]` rule as verified by review, its absence of tests no coverage gap; a rule with no counted test and no

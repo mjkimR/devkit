@@ -15,7 +15,7 @@ created_at: 2026-12-04
 `ADR-computed-rule-status` computes a rule's status as `planned`, `partial`, `implemented` or `unverified`, and
 `ADR-rule-markers` admits only the `planned` and `partial` markers: status is never hand-written. At the Planning
 head 176 of 716 rules are `unverified`, and most of the 149 outside `CAP-VIEW-repository-viewer` (which
-`PROP-frontend-contract-evidence` handles) state agent guidance carried by bundle assets or judgments a reviewer
+`SPEC-frontend-contract-evidence` handles) state agent guidance carried by bundle assets or judgments a reviewer
 makes (`materials/backfill-inventory.md`). A keyword assertion on an asset would count as a test yet verify no
 meaning, so these rules stay `unverified` beside rules that lack a test they should have, and the count says nothing
 actionable. The user agreed to revisit the original decision for this case: a short in-text marker yields a computed

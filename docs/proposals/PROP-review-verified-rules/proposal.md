@@ -79,7 +79,7 @@ Evidence: `materials/backfill-inventory.md` (149 non-viewer `unverified` rules a
   rule that ends review-verified takes `[review]` when Development removes its `[planned: <ID>]`. A counted test
   outranks the marker: the order is `planned`, `partial`, `implemented`, `review`, `unverified`, and the notice
   `RULE_REVIEW_TESTED` (never changing the exit) asks to drop a stale marker. Counted tests include every evidence
-  source `PROP-frontend-contract-evidence` plans.
+  source `SPEC-frontend-contract-evidence` plans.
 - **Q3** (prose instead of a marker): no (user): this backfill converts no rule to prose; every rule is marked
   `review` or left `test-missing`, and a rule that states no obligation is rewritten in a separate change. Conversion
   would delete a rule ID, and `devkit docs refs` misses citations in bundle assets and source comments
@@ -117,7 +117,7 @@ Evidence: `materials/backfill-inventory.md` (149 non-viewer `unverified` rules a
 - No parse memo version change: its fingerprint covers the parser source.
 - `--status` instead of redefining `--uncovered`: `covered`, `uncovered` and `--uncovered` keep their counted-test
   meaning (`CAP-DOCS-contract-evidence` 3.3 rule 6).
-- Concurrency with `PROP-frontend-contract-evidence`: it also writes planned rules into `CAP-DOCS-contract-evidence`
+- Concurrency with `SPEC-frontend-contract-evidence`: it also writes planned rules into `CAP-DOCS-contract-evidence`
   (3.3 rule 8, 3.5 rule 9, section 3.7) and edits `reconcile-reviewer.md`. This proposal's rules there stay in
   section 3.4; source tests count through 3.2 rule 3 as that proposal's 3.7 rule 3 states, so neither text cites the
   other and either may land first; 3.5 rule 3 needs no change from either.
