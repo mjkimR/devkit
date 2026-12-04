@@ -439,6 +439,7 @@ is stopped. The task side is `HEAD` (stage 2), the base side `MERGE_HEAD` (stage
 
 | Reason | Path left unmerged when |
 | --- | --- |
+| `unreadable` | Its name is not UTF-8 (reported with backslash escapes). |
 | `not-markdown` | It does not end in `.md`. |
 | `outside-scan` | It is outside the 4.3 scan set (not under `docs/` or `specs/`, under a directory starting with `.`, or in a bundle whose `spec.md` is `status: completed` in either committed tree, its `feedback/` aside), or a stage is not a regular file. |
 | `no-base` | It has no merge-base stage (add/add). |

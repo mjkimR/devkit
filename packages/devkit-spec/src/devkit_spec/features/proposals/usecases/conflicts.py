@@ -31,6 +31,7 @@ from devkit_spec.features.proposals.models.conflicts import (
     NO_BASE,
     OUTSIDE_SCAN,
     TASK,
+    UNREADABLE,
     ConflictsRemainNotice,
     MergeNotInProgressError,
     SettledPath,
@@ -92,12 +93,22 @@ def _unmerged(top: Path) -> dict[str, dict[int, _Stage]]:
     return entries
 
 
+def _names(names: list[str]) -> bytes:
+    """``cat-file`` input: one name per line, path bytes kept as Git gave them (``surrogateescape``)."""
+    return "".join(f"{name}\n" for name in names).encode("utf-8", errors="surrogateescape")
+
+
+def _display(path: str) -> str:
+    """``path`` printable: bytes that are not UTF-8 are written as backslash escapes."""
+    return path.encode("utf-8", errors="surrogateescape").decode("utf-8", errors="backslashreplace")
+
+
 def _batch(top: Path, names: list[str]) -> list[bytes | None]:
     """``git cat-file --batch`` for ``names`` (object names, ``<rev>:<path>`` included): each object's bytes, or
     ``None`` when it is missing or not a blob."""
     if not names:
         return []
-    output = run_git(top, "cat-file", "--batch", input="".join(f"{name}\n" for name in names).encode())
+    output = run_git(top, "cat-file", "--batch", input=_names(names))
     found: list[bytes | None] = []
     position = 0
     for _ in names:
@@ -117,7 +128,7 @@ def _object_ids(top: Path, names: list[str]) -> list[str | None]:
     """``git cat-file --batch-check`` for ``names``: each object ID, or ``None`` when missing."""
     if not names:
         return []
-    output = run_git(top, "cat-file", "--batch-check", input="".join(f"{name}\n" for name in names).encode())
+    output = run_git(top, "cat-file", "--batch-check", input=_names(names))
     found: list[str | None] = []
     for line in output.split(b"\n")[: len(names)]:
         found.append(None if line.endswith(_ABSENT) else line.split(b" ", 1)[0].decode())
@@ -187,12 +198,12 @@ class SettleConflictsUseCase(BaseUseCase):
         unsettled: list[UnsettledPath] = []
         for path in paths:
             stages = entries[path]
-            reason = scan_reason(path, trees.completed)
+            reason = UNREADABLE if _display(path) != path else scan_reason(path, trees.completed)
             if reason is None and any(stage.mode not in REGULAR_MODES for stage in stages.values()):
                 reason = OUTSIDE_SCAN
             reason = reason or _conflict_reason(path, stages, committed)
             if reason is not None:
-                unsettled.append(UnsettledPath(path, reason))
+                unsettled.append(UnsettledPath(_display(path), reason))
                 continue
             base = contents.get(stages[1].blob)
             states = []

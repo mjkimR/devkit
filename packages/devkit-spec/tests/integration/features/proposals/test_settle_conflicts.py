@@ -314,3 +314,21 @@ def test_no_conflicts_left_reports_nothing_and_points_to_rules_fix(merge: Merge)
     again = SettleConflictsUseCase().execute(root)
     assert again.settled == [] and again.unsettled == [] and again.next_command == "uv run devkit rules fix"
     assert UnsettledPath("x", "content").to_dict() == {"path": "x", "reason": "content"}
+
+
+def test_a_path_name_that_is_not_utf8_stays_unmerged_and_the_rest_settles(merge: Merge) -> None:
+    root = merge(
+        {A: proposal("a", "PROP-b")},
+        {A: None},
+        {SPEC_B: spec("b"), A: proposal("a", "PROP-b").replace("PROP-b", "SPEC-b")},
+    )
+    blob = git(root, "rev-parse", f"MERGE_HEAD:{A}")
+    name = b"docs/caf\xe9.md"
+    entries = b"".join(b"100644 %s %d\t%s\0" % (blob.encode(), stage, name) for stage in (1, 2, 3))
+    subprocess.run(["git", "-C", str(root), "update-index", "-z", "--index-info"], input=entries, check=True)
+    result = _run(root)
+    assert result.exit_code == 1, result.output
+    assert result.stdout.splitlines()[:2] == [
+        f"[SETTLED: {A} kept=task result=deleted]",
+        '[UNSETTLED: "docs/caf\\\\xe9.md" reason=unreadable]',  # field_value quotes the escaped name
+    ]
