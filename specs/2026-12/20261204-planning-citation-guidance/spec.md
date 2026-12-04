@@ -2,7 +2,7 @@
 id: SPEC-planning-citation-guidance
 title: Planning guidance for decisions no question carried and citations of a dependency still in Planning
 summary: Align planning.md with worker-records for a Decision needed finding settled without a worker question, and allow citing a dependency proposal still in Planning by ID plus description (FB-decision-needed-finding-answer-has-no-envelope, FB-sibling-padr-citation-in-parallel-planning).
-status: planned
+status: in-progress
 created: 2026-12-04
 related_capabilities:
   - CAP-DLV-delivery-roles
