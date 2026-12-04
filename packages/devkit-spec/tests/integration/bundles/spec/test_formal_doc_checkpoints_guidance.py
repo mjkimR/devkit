@@ -82,8 +82,14 @@ def test_the_reconcile_reviewer_names_four_reimplementability_classes() -> None:
 @pytest.mark.contract("CAP-DLV-delivery-workflows#activity-effort-sets-the-review-never-the-floor")
 def test_a_delivered_planned_rule_without_collected_evidence_is_checked() -> None:
     """SPEC-reconcile-rule-evidence AC-01, AC-02: spec-sync runs the uncovered evidence check on delivered rules and
-    the reconcile reviewer reports an unexplained listed rule as P2, skipping on the three collection codes."""
-    codes = ("EVIDENCE_PLUGIN_DISABLED", "EVIDENCE_COLLECTION_UNAVAILABLE", "EVIDENCE_COLLECTION_FAILED")
+    the reconcile reviewer reports an unexplained listed rule as P2, skipping on the four collection codes
+    (SPEC-frontend-contract-evidence AC-12 adds EVIDENCE_SOURCE_FAILED and the runner-neutral coverage fix)."""
+    codes = (
+        "EVIDENCE_PLUGIN_DISABLED",
+        "EVIDENCE_COLLECTION_UNAVAILABLE",
+        "EVIDENCE_COLLECTION_FAILED",
+        "EVIDENCE_SOURCE_FAILED",
+    )
     reviewer = raw("subagents/reconcile-reviewer.md")
     items = re.findall(r"^ {3}- (P[123]): (.+)$", reviewer, flags=re.MULTILINE)
     assert [severity for severity, _ in items] == ["P2"]
@@ -92,7 +98,14 @@ def test_a_delivered_planned_rule_without_collected_evidence_is_checked() -> Non
     assert "`devkit docs evidence <capability ID>... --uncovered`" in finding and "`reconcile.md` body" in finding
     assert all(code in finding for code in codes) and "skipped check in `summary`" in finding
     sync = text("skills/spec-sync/SKILL.md")
-    assert_rule(sync, "devkit docs evidence <capability ID>... --uncovered", "delivered rule", "`contract` marker test")
+    assert_rule(
+        sync,
+        "devkit docs evidence <capability ID>... --uncovered",
+        "delivered rule",
+        "in its suite's form",
+        "`contract` marker",
+        "`[[tool.docs.evidence.sources]]`",
+    )
     assert_rule(sync, *codes, "skipped check in the `reconcile-check` summary")
 
 

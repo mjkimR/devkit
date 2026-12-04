@@ -27,6 +27,6 @@ plan: PLAN-frontend-contract-evidence
 
 - [x] **Task 3.1**: Collection codes in the reconcile reviewer and spec-sync guidance, and the reference documents
   that name evidence sources
-  - **_Boundary**: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/reconcile-reviewer.md, packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-sync/SKILL.md, docs/capabilities/documents/, docs/capabilities/viewer/CAP-VIEW-repository-viewer.md, docs/architecture/ARCH-05-2-components.md, guides/INSTALL_GUIDE.md, `.devkit/installation.json` (sync output)
+  - **_Boundary**: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/reconcile-reviewer.md, packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-sync/SKILL.md, docs/capabilities/documents/, docs/capabilities/viewer/CAP-VIEW-repository-viewer.md, docs/architecture/ARCH-05-2-components.md, guides/INSTALL_GUIDE.md, `.devkit/installation.json` (sync output), `packages/devkit-spec/tests/integration/bundles/spec/test_formal_doc_checkpoints_guidance.py` (scope extension: test mirror of the spec-sync and reconcile-reviewer guidance whose collection codes and coverage fix AC-12 changes)
   - _Requirements: AC-12_
   - **Verification**: `uv run devkit sync --check && uv run devkit rules check`
