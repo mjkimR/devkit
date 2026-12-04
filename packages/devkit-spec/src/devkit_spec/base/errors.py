@@ -110,6 +110,7 @@ class PlannedWithoutWorkNotice(SpecError):
 
     code = "SPEC_PLANNED_WITHOUT_WORK"
     level = Level.NOTICE
+    fix = "Name the proposal or spec that delivers the rule in its planned marker in [TARGET] (one PROP- or SPEC- ID), or remove the rule"
 
 
 class PlannedWorkEndedNotice(SpecError):
@@ -118,6 +119,7 @@ class PlannedWorkEndedNotice(SpecError):
 
     code = "SPEC_PLANNED_WORK_ENDED"
     level = Level.NOTICE
+    fix = "Remove the marker in [TARGET] if the rule was delivered, re-point it to an open proposal or spec, or delete the rule"
 
 
 class PartialMalformedNotice(SpecError):
@@ -126,6 +128,7 @@ class PartialMalformedNotice(SpecError):
 
     code = "SPEC_PARTIAL_MALFORMED"
     level = Level.NOTICE
+    fix = "Write a bare [partial] in [TARGET] and state the limit in the rule text; write remaining work as a separate planned rule"
 
 
 class ProposalInPlanningError(SpecError):

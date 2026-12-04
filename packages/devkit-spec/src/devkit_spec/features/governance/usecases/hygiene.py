@@ -127,9 +127,9 @@ def planned_rules(root: Path) -> list[AdvisoryError] | None:
     index = DocumentIndex.load(root)
     found: list[AdvisoryError] = []
 
-    def notice(kind: type[AdvisoryError], document: Document, rule: Rule, message: str, fix: str) -> None:
+    def notice(kind: type[AdvisoryError], document: Document, rule: Rule, message: str) -> None:
         name = rule_id(document.id, rule.slug) if rule.slug else document.id
-        found.append(kind(f"{name} {message}", target_files=[f"{document.path}:{rule.line}"], fix=fix))
+        found.append(kind(f"{name} {message}", target_files=[f"{document.path}:{rule.line}"]))
 
     for document in sorted(index.documents, key=lambda d: d.path):
         if document.kind is not Kind.CAPABILITY:
@@ -141,8 +141,6 @@ def planned_rules(root: Path) -> list[AdvisoryError] | None:
                     document,
                     rule,
                     "has a malformed partial marker",
-                    "Write a bare [partial] and state the limit in the rule text; write remaining work as a separate"
-                    " planned rule",
                 )
             if rule.marker != PLANNED:
                 continue
@@ -153,7 +151,6 @@ def planned_rules(root: Path) -> list[AdvisoryError] | None:
                     document,
                     rule,
                     "is planned without a proposal or spec",
-                    "Write [planned: <PROP or SPEC ID>] naming the work that delivers the rule, or remove the rule",
                 )
                 continue
             ended = _ended(index, work)
@@ -163,8 +160,6 @@ def planned_rules(root: Path) -> list[AdvisoryError] | None:
                     document,
                     rule,
                     f"is planned for {work}, which {ended}",
-                    "Remove the marker if the rule was delivered, re-point it to an open proposal or spec, or delete"
-                    " the rule",
                 )
     return found or None
 
