@@ -6,7 +6,7 @@ Text output, first the result lines of every rule in argument order, then the su
   document_status= path= line= name=]``, with ``alias=<alias>`` when the argument used one;
 - ``[RULE_DECISION: <rule ID> decision= status= path=]`` per cited decision;
 - ``[RULE_ENTRYPOINT: <rule ID> path= source=rule|document]`` per entrypoint;
-- ``[EVIDENCE_TEST: <node ID> rule= counted= reason= conditional=]`` per collected test;
+- ``[EVIDENCE_TEST: <node ID> rule= counted= reason= conditional= source=]`` per collected test;
 - ``[RULE_SHOW: rules= collected= head=]``;
 - ``[RULE_TEXT: <rule ID> lines=<n>]`` followed by the ``n`` lines of the rule as written.
 
@@ -69,6 +69,7 @@ def _echo_rule(lookup: RuleLookup) -> None:
                 counted=test.counted,
                 reason=test.reason,
                 conditional=test.conditional,
+                source=test.source,
             )
         )
 

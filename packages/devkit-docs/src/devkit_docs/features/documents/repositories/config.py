@@ -6,7 +6,15 @@ devkit passes ``[tool.<name>]`` tables through unread, so devkit-docs owns this 
 [[tool.docs.namespaces]]   # a package of a monorepo with its own Living Spec under docs/packages/<name>/
 name = "api"
 path = "services/api"
+
+[[tool.docs.evidence.sources]]   # a command writing the contract index of a suite pytest does not collect
+name = "web"
+command = ["npm", "run", "contract-index"]
 ```
+
+Only the shape of ``evidence`` (a table whose only key is ``sources``, an array of tables) is checked here; each
+entry is checked by ``devkit docs evidence`` and ``devkit docs show`` (``CAP-DOCS-contract-evidence``), so a source
+typo never fails another reader.
 
 ``template`` is the ``devkit.config_template`` extension: ``devkit config template`` writes this table into
 ``.devkit/config.toml`` as comments.
@@ -25,11 +33,15 @@ from devkit_docs.base.errors import DocsConfigError
 from devkit_docs.features.documents.models.namespace import GLOBAL, NAMESPACE_NAME, PACKAGES_DIR, Namespace
 
 TABLE = "docs"
+KEYS = ("namespaces", "evidence")
 
 
 @dataclass(frozen=True)
 class DocsConfig:
+    """``namespaces`` the registry; ``evidence_sources`` the ``[[tool.docs.evidence.sources]]`` entries as written."""
+
     namespaces: tuple[Namespace, ...] = field(default=())
+    evidence_sources: tuple[dict[str, object], ...] = field(default=())
 
 
 def template() -> list[TemplateTable]:
@@ -54,6 +66,31 @@ def template() -> list[TemplateTable]:
             help="A package of a monorepo with its own Living Spec; one table per package.",
             array=True,
         ),
+        TemplateTable(
+            (
+                TemplateKey(
+                    "name",
+                    help="lowercase letters, digits and -, unique, not 'pytest'; reported as source=<name>",
+                    kind="string",
+                    example="web",
+                ),
+                TemplateKey(
+                    "command",
+                    help="the argument list run without a shell; it writes the contract index to DEVKIT_CONTRACT_INDEX",
+                    kind="array of strings",
+                    example=["npm", "run", "contract-index"],
+                ),
+                TemplateKey(
+                    "setup",
+                    help="one line naming how to make the source runnable, the fix of its failure; unset: a generic fix",
+                    kind="string",
+                    example="npm ci",
+                ),
+            ),
+            path=("evidence", "sources"),
+            help="An evidence source: a suite pytest does not collect whose tests name capability rules.",
+            array=True,
+        ),
     ]
 
 
@@ -63,10 +100,25 @@ def read_docs_config(root: Path) -> DocsConfig:
     table = tool.get(TABLE, {}) if isinstance(tool, dict) else None
     if not isinstance(table, dict):
         raise DocsConfigError("config tool.docs: expected a table")
-    unknown = sorted(set(table) - {"namespaces"})
+    unknown = sorted(set(table) - set(KEYS))
     if unknown:
         raise DocsConfigError(f"config tool.docs: unknown keys: {', '.join(unknown)}")
-    return DocsConfig(namespaces=_namespaces(table.get("namespaces", [])))
+    return DocsConfig(
+        namespaces=_namespaces(table.get("namespaces", [])), evidence_sources=_evidence(table.get("evidence", {}))
+    )
+
+
+def _evidence(value: object) -> tuple[dict[str, object], ...]:
+    """The source entries of ``[tool.docs.evidence]``; only the table's shape is checked."""
+    if not isinstance(value, dict):
+        raise DocsConfigError("config tool.docs.evidence: expected a table")
+    unknown = sorted(set(value) - {"sources"})
+    if unknown:
+        raise DocsConfigError(f"config tool.docs.evidence: unknown keys: {', '.join(unknown)}")
+    sources = value.get("sources", [])
+    if not isinstance(sources, list) or not all(isinstance(entry, dict) for entry in sources):
+        raise DocsConfigError("config tool.docs.evidence.sources: expected an array of tables")
+    return tuple(sources)
 
 
 def _namespaces(value: object) -> tuple[Namespace, ...]:

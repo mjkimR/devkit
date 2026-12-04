@@ -64,7 +64,7 @@ class RuleEvidence:
             "status": self.status,
             "marker": self.marker,
             "work": self.work,
-            "tests": [test.to_dict() for test in self.tests],
+            "tests": [test.report_dict() for test in self.tests],
         }
 
 
@@ -188,7 +188,7 @@ class EvidenceReportUseCase(BaseUseCase):
         index = DocumentIndex.load(root)
         candidates = _ordered(_select(index, ids))
         selected = [item for item in candidates if not area or area.lower() in item[0].area.lower()]
-        evidence = self._collect.execute(index.root)
+        evidence = self._collect.execute(index.root, index)
         rules = [
             RuleEvidence(rule_id, document.id, rule, evidence.tests(rule_id), named)
             for document, rule, named in selected

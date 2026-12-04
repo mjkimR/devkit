@@ -8,7 +8,7 @@ plan: PLAN-frontend-contract-evidence
 
 ## Phase 1: Evidence sources in devkit-docs
 
-- [ ] **Task 1.1**: `[tool.docs]` evidence table shape, source entries, source runs, validation, merge and
+- [x] **Task 1.1**: `[tool.docs]` evidence table shape, source entries, source runs, validation, merge and
   `EVIDENCE_SOURCE_FAILED`, with `source` in the report and the `show` degradation, with unit, integration and e2e
   tests
   - **_Boundary**: packages/devkit-docs/src/devkit_docs/, packages/devkit-docs/tests/, packages/devkit-docs/README.md

@@ -71,8 +71,8 @@ def test_a_named_rule_lists_its_tests(project: Path, runs: list[Path]) -> None:
     assert result.exit_code == 0, result.output
     assert result.stdout.splitlines()[:3] == [
         "[RULE_EVIDENCE: CAP-A-x#first counted=1 excluded=1 conditional=0 status=implemented marker=- work=-]",
-        "[EVIDENCE_TEST: tests/test_a.py::test_one rule=CAP-A-x#first counted=yes reason=- conditional=no]",
-        "[EVIDENCE_TEST: tests/test_a.py::test_two rule=CAP-A-x#first counted=no reason=xfail conditional=no]",
+        "[EVIDENCE_TEST: tests/test_a.py::test_one rule=CAP-A-x#first counted=yes reason=- conditional=no source=pytest]",
+        "[EVIDENCE_TEST: tests/test_a.py::test_two rule=CAP-A-x#first counted=no reason=xfail conditional=no source=pytest]",
     ]
 
 
@@ -176,8 +176,20 @@ def test_the_json_report(project: Path, runs: list[Path]) -> None:
                 "marker": None,
                 "work": None,
                 "tests": [
-                    {"node": "tests/test_a.py::test_one", "counted": True, "reason": None, "conditional": False},
-                    {"node": "tests/test_a.py::test_two", "counted": False, "reason": "xfail", "conditional": False},
+                    {
+                        "node": "tests/test_a.py::test_one",
+                        "counted": True,
+                        "reason": None,
+                        "conditional": False,
+                        "source": "pytest",
+                    },
+                    {
+                        "node": "tests/test_a.py::test_two",
+                        "counted": False,
+                        "reason": "xfail",
+                        "conditional": False,
+                        "source": "pytest",
+                    },
                 ],
             },
             {

@@ -122,8 +122,8 @@ def test_show_computes_status_from_one_real_collection(tmp_path: Path, temporary
     statuses = [line.split()[1:3] for line in lines if line.startswith("[RULE_STATUS:")]
     assert statuses == [["CAP-A-x#first", "status=implemented"], ["CAP-A-x#second", "status=unverified"]]
     assert [line for line in lines if line.startswith("[EVIDENCE_TEST:")] == [
-        "[EVIDENCE_TEST: tests/test_a.py::test_one rule=CAP-A-x#first counted=yes reason=- conditional=no]",
-        "[EVIDENCE_TEST: tests/test_a.py::test_two rule=CAP-A-x#first counted=no reason=xfail conditional=no]",
+        "[EVIDENCE_TEST: tests/test_a.py::test_one rule=CAP-A-x#first counted=yes reason=- conditional=no source=pytest]",
+        "[EVIDENCE_TEST: tests/test_a.py::test_two rule=CAP-A-x#first counted=no reason=xfail conditional=no source=pytest]",
     ]
     assert f"[RULE_SHOW: rules=2 collected=2 head={_head(root)}]" in lines
     assert lines[-2:] == ["[RULE_TEXT: CAP-A-x#second lines=1]", "2. **Second**: the second rule."]
@@ -231,3 +231,33 @@ def test_a_marked_test_collects_under_the_dist_configuration_when_opted_out(tmp_
     assert result.returncode == 0, result.stdout + result.stderr
     assert "1 passed" in result.stdout
     assert "warning" not in result.stdout.lower()
+
+
+SOURCE = """\
+    import json, os, pathlib
+
+    test = {"node": "web/a.test.ts::a", "counted": True, "reason": None, "conditional": False}
+    index = {"version": 1, "collected": 4, "rules": {"CAP-B-y#only": [test]}}
+    pathlib.Path(os.environ["DEVKIT_CONTRACT_INDEX"]).write_text(json.dumps(index))
+"""
+
+
+@pytest.mark.contract("CAP-DOCS-contract-evidence#evidence-report", "CAP-DOCS-contract-evidence#source-in-the-report")
+def test_a_declared_source_merges_into_a_real_collection(tmp_path: Path, temporary: Path) -> None:
+    root = tmp_path / "project"
+    write_project(root)
+    write_file(root, "tools/source.py", SOURCE)
+    write_file(
+        root,
+        ".devkit/config.toml",
+        f'[[tool.docs.evidence.sources]]\nname = "web"\ncommand = {json.dumps([sys.executable, "tools/source.py"])}\n',
+    )
+    root = _project(root)
+    result = _evidence(root, temporary, "CAP-B-y#only")
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.splitlines()[:3] == [
+        "[RULE_EVIDENCE: CAP-B-y#only counted=1 excluded=0 conditional=0 status=implemented marker=- work=-]",
+        "[EVIDENCE_TEST: web/a.test.ts::a rule=CAP-B-y#only counted=yes reason=- conditional=no source=web]",
+        f"[EVIDENCE_SUMMARY: rules=1 covered=1 uncovered=0 implemented=1 unverified=0 planned=0 partial=0 collected=6 head={_head(root)}]",
+    ]
+    assert list(temporary.iterdir()) == []

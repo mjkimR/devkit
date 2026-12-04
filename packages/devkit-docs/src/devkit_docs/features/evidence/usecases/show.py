@@ -24,6 +24,7 @@ from devkit_docs.features.evidence.models.errors import (
     EvidenceCollectionFailedError,
     EvidenceCollectionUnavailableError,
     EvidencePluginDisabledError,
+    EvidenceSourceFailedError,
     RuleEvidenceUncollectedWarning,
 )
 from devkit_docs.features.evidence.models.evidence import EvidenceIndex, EvidenceTest
@@ -35,7 +36,12 @@ from devkit_docs.features.evidence.usecases.collect import CollectEvidenceUseCas
 DECISION_KINDS = (Kind.DECISION, Kind.PROPOSAL_DECISION)
 RULE, DOCUMENT = "rule", "document"
 """The sources of an entrypoint: the rule's own ``Entrypoints:`` line, or the capability's frontmatter."""
-_UNCOLLECTED = (EvidenceCollectionFailedError, EvidencePluginDisabledError, EvidenceCollectionUnavailableError)
+_UNCOLLECTED = (
+    EvidenceCollectionFailedError,
+    EvidencePluginDisabledError,
+    EvidenceCollectionUnavailableError,
+    EvidenceSourceFailedError,
+)
 
 
 @dataclass(frozen=True)
@@ -102,7 +108,7 @@ class RuleLookup:
                 {"id": decision.id, "status": decision.status, "path": decision.path} for decision in self.decisions
             ],
             "entrypoints": [{"path": path, "source": source} for path, source in self.entrypoints],
-            "tests": [test.to_dict() for test in self.tests or ()],
+            "tests": [test.report_dict() for test in self.tests or ()],
             "text": "\n".join(self.text),
         }
 
@@ -183,7 +189,7 @@ class ShowRulesUseCase(BaseUseCase):
             return RuleShow(None, None, errors=errors, notices=notices)
         evidence: EvidenceIndex | None
         try:
-            evidence = self._collect.execute(index.root)
+            evidence = self._collect.execute(index.root, index)
         except _UNCOLLECTED as cause:
             evidence = None
             notices.append(

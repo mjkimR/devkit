@@ -5,14 +5,15 @@ The devkit document system for AI coding agents, built on [devkit](../../README.
 - the document model: kinds, IDs, frontmatter, references, aliases, namespaces and the document index;
 - the `devkit docs` command group (`devkit.commands`): `resolve`, `refs`, `list`, `search`, `evidence` and `show`;
   `resolve` and `refs` also take a capability rule ID `<CAP ID>#<slug>`, `evidence` reports per rule the collected
-  tests marked `@pytest.mark.contract("<CAP ID>#<slug>")` and the rule's computed status, and `show <CAP ID>#<slug>`
+  tests marked `@pytest.mark.contract("<CAP ID>#<slug>")`, merged with the tests of every declared evidence source,
+  and the rule's computed status, and `show <CAP ID>#<slug>`
   prints one rule's status, cited decisions, entrypoints, tests and text (`CAP-DOCS-contract-evidence`);
 - the pytest plugin `devkit-contract` (`pytest11` entry point, `adapters/pytest_plugin.py`), which validates
   `contract` markers at collection;
 - the auto-selected `docs` bundle and its document rules (`document-reference`, `capability-rule-ids`,
   `decision-supersession`, `id-convention`, `spec-format`, `traceability-link`, `document-summary`,
   `steering-documents`, `ux-links`, `ux-coverage`, `code-entrypoints`);
-- the `[tool.docs]` settings (document namespaces) and their config template;
+- the `[tool.docs]` settings (document namespaces and evidence sources) and their config template;
 - the `devkit.context_documents` provider (`features/documents/services/context_documents.py`): `devkit get-context`
   lists a registered namespace's mirror of a `docs/`-rooted context directory (`docs/packages/<name>/steering/`)
   when the working directory lies in that package, and names the other namespaces' under `documents_elsewhere`.
@@ -46,12 +47,23 @@ argument that is not a rule ID of the project's capabilities fails collection wi
 therefore fails collection: add `-p no:devkit-contract` to the project's pytest `addopts` and keep `contract` in its
 own `markers`. After upgrading, run `uv sync` before testing.
 
+### Evidence sources
+
+A suite pytest does not collect (a frontend runner, for example) counts as rule evidence when the project declares
+it in `[[tool.docs.evidence.sources]]` of `.devkit/config.toml` with a `name`, a `command` argument list, and
+optionally `cwd` and `setup`. The command writes the `--contract-index` JSON format to `DEVKIT_CONTRACT_INDEX`;
+devkit validates and canonicalizes its rule IDs and merges its tests after the pytest collection. Sources are
+optional, but a declared one that cannot run fails `devkit docs evidence` with `EVIDENCE_SOURCE_FAILED` (exit `2`,
+the source's `setup` as the fix) and degrades `devkit docs show` to the lookup without statuses
+(`CAP-DOCS-contract-evidence` section 3.7).
+
 ## Modules
 
 - `features/documents/`: the document model (`models/`), the index and its memo (`repositories/`), namespaces,
   references and dependencies (`services/`), browsing and search (`usecases/`) and the commands (`cli/`).
 - `features/governance/`: the document rules' implementations and the services they share.
-- `features/evidence/`: contract marker validation, the collected evidence index (`usecases/collect.py`), the
+- `features/evidence/`: contract marker validation, the collected evidence index and its evidence sources
+  (`usecases/collect.py`, `services/sources.py`, `repositories/sources.py`), the
   computed rule status (`services/status.py`), `devkit docs evidence` and `devkit docs show`;
   `adapters/pytest_plugin.py` is its pytest transport.
 - `base/`: the `DOCS_` errors and the document layout vocabulary.
