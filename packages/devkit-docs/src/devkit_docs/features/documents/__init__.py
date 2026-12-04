@@ -22,7 +22,7 @@ from devkit_docs.features.documents.models.markdown import VisibleLine, visible_
 from devkit_docs.features.documents.models.milestones import milestone_path_valid
 from devkit_docs.features.documents.models.model import Document, Issue, Reference, Rule
 from devkit_docs.features.documents.models.parse import body_references, field_node, parse_document
-from devkit_docs.features.documents.models.rules import PARTIAL, PLANNED
+from devkit_docs.features.documents.models.rules import PARTIAL, PLANNED, REVIEW
 from devkit_docs.features.documents.repositories.index import (
     SOURCE_DIRECTORIES,
     TERMINAL_STATUSES,
@@ -37,6 +37,7 @@ __all__ = [
     "PARTIAL",
     "PLANNED",
     "PREFIXES",
+    "REVIEW",
     "SOURCE_DIRECTORIES",
     "TERMINAL_STATUSES",
     "Document",

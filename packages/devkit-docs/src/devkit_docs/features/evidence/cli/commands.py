@@ -3,10 +3,11 @@
 Text output: one ``[RULE_EVIDENCE: <rule ID> counted= excluded= conditional= status= marker= work=]`` line per rule in
 capability ID, then rule order; after the line of a rule an ``ID`` argument named, one ``[EVIDENCE_TEST: <node ID>
 rule= counted= reason= conditional= source=]`` line per test; then ``[EVIDENCE_SUMMARY: rules= covered= uncovered=
-implemented= unverified= planned= partial= collected= head=]`` over the whole selection, ``[PAGE: ...]`` and, when
+implemented= unverified= planned= partial= review= collected= head=]`` over the whole selection, ``[PAGE: ...]`` and, when
 more rules follow, ``[NEXT_CMD: ...]``. JSON: one object with ``head``, ``summary`` (with ``statuses``), ``rules``
 (each with ``status``, ``marker``, ``work`` and ``tests``), the paging keys and ``notices``. Uncovered rules and
-every status are data: the command exits ``0`` when the report is produced.
+every status are data: the command exits ``0`` when the report is produced; the notice ``RULE_REVIEW_TESTED`` never
+changes it.
 """
 
 from __future__ import annotations
@@ -37,6 +38,13 @@ DEFAULT_LIMIT = 20
 @click.argument("ids", nargs=-1, metavar="[ID]...")
 @click.option("--area", "-a", default=None, help="Keep capabilities whose frontmatter area contains this text")
 @click.option("--uncovered", is_flag=True, help="Keep only the rules with no counted test")
+@click.option(
+    "--status",
+    "statuses",
+    multiple=True,
+    metavar="STATUS",
+    help=f"Keep only the rules with this computed status (repeatable): {', '.join(EvidenceReportUseCase.STATUSES)}",
+)
 @click.option("--limit", "-n", type=int, default=DEFAULT_LIMIT, show_default=True, help="Rules per page; 0 for all")
 @click.option("--offset", type=int, default=0, show_default=True, help="Rules to skip")
 @workspace_option()
@@ -46,6 +54,7 @@ def evidence_cmd(
     ids: tuple[str, ...],
     area: str | None,
     uncovered: bool,
+    statuses: tuple[str, ...],
     limit: int,
     offset: int,
     workspace_root: str | None,
@@ -56,10 +65,13 @@ def evidence_cmd(
     ID is a capability ID (all its rules) or a rule ID CAP-X#slug (that rule, with its tests listed); without ID every
     current capability is reported. A test counts unless it carries skip or an xfail without condition; skipif and
     conditional xfail count and are flagged conditional. The project's pytest configuration selects the tests.
-    Each rule's status is planned or partial by its marker, else implemented with a counted test, else unverified.
+    Each rule's status is planned or partial by its marker, else implemented with a counted test, else review by its
+    marker, else unverified; --status unverified lists the rules that lack a test they should have.
     """
     try:
-        report = EvidenceReportUseCase().execute(resolve_root(workspace_root), ids, area, uncovered, offset, limit)
+        report = EvidenceReportUseCase().execute(
+            resolve_root(workspace_root), ids, area, uncovered, offset, limit, statuses
+        )
     except AdvisoryError as exc:
         echo_notices(getattr(exc, "notices", ()))
         raise
@@ -125,6 +137,7 @@ def evidence_cmd(
         args = ["evidence", *ids]
         args += ["--area", area] if area is not None else []
         args += ["--uncovered"] if uncovered else []
+        args += [item for status in statuses for item in ("--status", status)]
         args += [*(["-w", workspace_root] if workspace_root is not None else []), "--limit", str(limit)]
         echo_page(COMMAND, len(report.selected), offset, limit, len(report.shown), args)
     echo_notices(report.notices)

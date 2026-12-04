@@ -60,7 +60,7 @@ def test_the_text_report_lists_each_rule_then_the_summary(project: Path, runs: l
         "[RULE_EVIDENCE: CAP-A-x#first counted=1 excluded=1 conditional=0 status=implemented marker=- work=-]",
         "[RULE_EVIDENCE: CAP-A-x#second counted=0 excluded=0 conditional=0 status=unverified marker=- work=-]",
         "[RULE_EVIDENCE: CAP-B-y#only counted=0 excluded=0 conditional=0 status=unverified marker=- work=-]",
-        "[EVIDENCE_SUMMARY: rules=3 covered=1 uncovered=2 implemented=1 unverified=2 planned=0 partial=0 collected=2 head=-]",
+        "[EVIDENCE_SUMMARY: rules=3 covered=1 uncovered=2 implemented=1 unverified=2 planned=0 partial=0 review=0 collected=2 head=-]",
         "[PAGE: total=3 offset=0 limit=20 count=3 next=-]",
     ]
     assert runs == [project.resolve()]
@@ -105,7 +105,7 @@ def test_paging_prints_the_next_command(project: Path, runs: list[Path]) -> None
 
 def test_an_empty_selection_still_prints_the_summary_and_page(project: Path, runs: list[Path]) -> None:
     assert _evidence(project, "--area", "none").stdout.splitlines() == [
-        "[EVIDENCE_SUMMARY: rules=0 covered=0 uncovered=0 implemented=0 unverified=0 planned=0 partial=0 collected=2 head=-]",
+        "[EVIDENCE_SUMMARY: rules=0 covered=0 uncovered=0 implemented=0 unverified=0 planned=0 partial=0 review=0 collected=2 head=-]",
         "[PAGE: total=0 offset=0 limit=20 count=0 next=-]",
     ]
 
@@ -116,7 +116,7 @@ def test_an_unmatched_area_reports_a_notice_naming_the_areas(project: Path, runs
     result = _evidence(project, "--area", "WT")
     assert result.exit_code == 0, result.output
     assert result.stdout.splitlines() == [
-        "[EVIDENCE_SUMMARY: rules=0 covered=0 uncovered=0 implemented=0 unverified=0 planned=0 partial=0 collected=2 head=-]",
+        "[EVIDENCE_SUMMARY: rules=0 covered=0 uncovered=0 implemented=0 unverified=0 planned=0 partial=0 review=0 collected=2 head=-]",
         "[PAGE: total=0 offset=0 limit=20 count=0 next=-]",
     ]
     assert result.stderr.count("[NOTICE] (EVIDENCE_AREA_NO_MATCH) --area WT:") == 1
@@ -166,7 +166,7 @@ def test_the_json_report(project: Path, runs: list[Path]) -> None:
             "covered": 1,
             "uncovered": 2,
             "collected": 2,
-            "statuses": {"implemented": 1, "unverified": 2, "planned": 0, "partial": 0},
+            "statuses": {"implemented": 1, "unverified": 2, "planned": 0, "partial": 0, "review": 0},
         },
         "rules": [
             {
@@ -340,10 +340,10 @@ def test_each_rule_carries_its_status_and_the_summary_counts_them(
         "[RULE_EVIDENCE: CAP-S-z#covered counted=1 excluded=0 conditional=1 status=implemented marker=- work=-]",
         "[RULE_EVIDENCE: CAP-S-z#bare counted=0 excluded=1 conditional=0 status=unverified marker=- work=-]",
         "[RULE_EVIDENCE: CAP-S-z#wide counted=0 excluded=0 conditional=0 status=unverified marker=- work=-]",
-        "[EVIDENCE_SUMMARY: rules=5 covered=2 uncovered=3 implemented=1 unverified=2 planned=1 partial=1 collected=3 head=-]",
+        "[EVIDENCE_SUMMARY: rules=5 covered=2 uncovered=3 implemented=1 unverified=2 planned=1 partial=1 review=0 collected=3 head=-]",
     ]
     data = json.loads(_evidence(project, "--area", "gamma", "--limit", "0", "--format", "json").stdout)
-    assert data["summary"]["statuses"] == {"implemented": 1, "unverified": 2, "planned": 1, "partial": 1}
+    assert data["summary"]["statuses"] == {"implemented": 1, "unverified": 2, "planned": 1, "partial": 1, "review": 0}
     assert (data["summary"]["covered"], data["summary"]["uncovered"]) == (2, 3)
     assert [(rule["status"], rule["marker"], rule["work"]) for rule in data["rules"]] == [
         ("planned", "planned", "PROP-x"),

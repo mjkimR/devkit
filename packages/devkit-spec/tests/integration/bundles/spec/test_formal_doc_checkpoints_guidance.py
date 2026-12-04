@@ -92,21 +92,35 @@ def test_a_delivered_planned_rule_without_collected_evidence_is_checked() -> Non
     )
     reviewer = raw("subagents/reconcile-reviewer.md")
     items = re.findall(r"^ {3}- (P[123]): (.+)$", reviewer, flags=re.MULTILINE)
-    assert [severity for severity, _ in items] == ["P2"]
+    assert [severity for severity, _ in items] == ["P2", "P2"]
     finding = items[0][1]
     assert "`[planned: <ID>]` marker the diff removes" in finding
-    assert "`devkit docs evidence <capability ID>... --uncovered`" in finding and "`reconcile.md` body" in finding
+    assert "`devkit docs evidence <rule ID>... --uncovered`" in finding and "`reconcile.md` body" in finding
+    assert "status other than `review`" in finding
     assert all(code in finding for code in codes) and "skipped check in `summary`" in finding
     sync = text("skills/spec-sync/SKILL.md")
     assert_rule(
         sync,
-        "devkit docs evidence <capability ID>... --uncovered",
+        "devkit docs evidence <rule ID>... --uncovered",
         "delivered rule",
         "in its suite's form",
         "`contract` marker",
         "`[[tool.docs.evidence.sources]]`",
     )
     assert_rule(sync, *codes, "skipped check in the `reconcile-check` summary")
+
+
+@pytest.mark.contract("CAP-DLV-delivery-workflows#activity-effort-sets-the-review-never-the-floor")
+def test_a_delivered_rule_may_take_review_and_a_misplaced_review_marker_is_p2() -> None:
+    """SPEC-review-verified-rules AC-07: spec-sync names the three outcomes for a listed rule and the reconcile
+    reviewer reports a `[review]` marker on a deterministically testable rule as P2."""
+    sync = text("skills/spec-sync/SKILL.md")
+    assert_rule(sync, "status is not `review`", "add a test", "mark it `[review]`", "agent or a human", "neither")
+    reviewer = raw("subagents/reconcile-reviewer.md")
+    items = re.findall(r"^ {3}- (P[123]): (.+)$", reviewer, flags=re.MULTILINE)
+    misplaced = items[1][1]
+    assert "`[review]` marker `diff_scope` adds" in misplaced and "deterministic test" in misplaced
+    assert "guidance wording in a bundle asset never makes a rule testable" in misplaced
 
 
 def test_plan_and_review_route_new_formats_derivations_orderings_and_codes() -> None:

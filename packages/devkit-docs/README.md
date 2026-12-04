@@ -6,7 +6,8 @@ The devkit document system for AI coding agents, built on [devkit](../../README.
 - the `devkit docs` command group (`devkit.commands`): `resolve`, `refs`, `list`, `search`, `evidence` and `show`;
   `resolve` and `refs` also take a capability rule ID `<CAP ID>#<slug>`, `evidence` reports per rule the collected
   tests marked `@pytest.mark.contract("<CAP ID>#<slug>")`, merged with the tests of every declared evidence source,
-  and the rule's computed status, and `show <CAP ID>#<slug>`
+  and the rule's computed status (`implemented`, `unverified`, `planned`, `partial` or `review`, the last from a
+  `[review]` marker; `--status` selects by it), and `show <CAP ID>#<slug>`
   prints one rule's status, cited decisions, entrypoints, tests and text (`CAP-DOCS-contract-evidence`);
 - the pytest plugin `devkit-contract` (`pytest11` entry point, `adapters/pytest_plugin.py`), which validates
   `contract` markers at collection;
@@ -64,7 +65,8 @@ the source's `setup` as the fix) and degrades `devkit docs show` to the lookup w
 - `features/governance/`: the document rules' implementations and the services they share.
 - `features/evidence/`: contract marker validation, the collected evidence index and its evidence sources
   (`usecases/collect.py`, `services/sources.py`, `repositories/sources.py`), the
-  computed rule status (`services/status.py`), `devkit docs evidence` and `devkit docs show`;
+  computed rule status with its `review` value and the `RULE_REVIEW_TESTED` notice (`services/status.py`),
+  `devkit docs evidence` and `devkit docs show`;
   `adapters/pytest_plugin.py` is its pytest transport.
 - `base/`: the `DOCS_` errors and the document layout vocabulary.
 

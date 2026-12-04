@@ -131,6 +131,15 @@ class PartialMalformedNotice(SpecError):
     fix = "Write a bare [partial] in [TARGET] and state the limit in the rule text; write remaining work as a separate planned rule"
 
 
+class ReviewMalformedNotice(SpecError):
+    """``rules check --phase hygiene``: a capability rule's ``review`` marker has an argument or another malformed form
+    (``NOTICE``)."""
+
+    code = "SPEC_REVIEW_MALFORMED"
+    level = Level.NOTICE
+    fix = "Write a bare [review] in [TARGET]; the rule text, not the marker, states the rule"
+
+
 class ProposalInPlanningError(SpecError):
     """``proposal check``: Backlog may not change the proposal: its ``plan-<slug>`` exists (Planning runs there), or
     it is no longer a draft (``BLOCKED``): a workflow guardrail. ``proposal check`` raises it as its negative answer

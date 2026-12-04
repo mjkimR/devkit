@@ -91,7 +91,7 @@ def test_the_report_comes_from_one_real_collection(tmp_path: Path, temporary: Pa
         "[RULE_EVIDENCE: CAP-A-x#first counted=1 excluded=1 conditional=0 status=implemented marker=- work=-]",
         "[RULE_EVIDENCE: CAP-A-x#second counted=0 excluded=0 conditional=0 status=unverified marker=- work=-]",
         "[RULE_EVIDENCE: CAP-B-y#only counted=0 excluded=0 conditional=0 status=unverified marker=- work=-]",
-        "[EVIDENCE_SUMMARY: rules=3 covered=1 uncovered=2 implemented=1 unverified=2 planned=0 partial=0 collected=2 "
+        "[EVIDENCE_SUMMARY: rules=3 covered=1 uncovered=2 implemented=1 unverified=2 planned=0 partial=0 review=0 collected=2 "
         f"head={_head(root)}]",
         "[PAGE: total=3 offset=0 limit=20 count=3 next=-]",
     ]
@@ -107,7 +107,7 @@ def test_a_named_rule_in_json_lists_its_real_node_ids(tmp_path: Path, temporary:
         "tests/test_a.py::test_one",
         "tests/test_a.py::test_two",
     ]
-    assert data["summary"]["statuses"] == {"implemented": 1, "unverified": 0, "planned": 0, "partial": 0}
+    assert data["summary"]["statuses"] == {"implemented": 1, "unverified": 0, "planned": 0, "partial": 0, "review": 0}
 
 
 @pytest.mark.contract(
@@ -136,7 +136,7 @@ def test_an_empty_test_tree_reports_nothing_collected(tmp_path: Path, temporary:
     result = _evidence(root, temporary, "--uncovered", "--limit", "0")
     assert result.returncode == 0, result.stderr
     assert (
-        "[EVIDENCE_SUMMARY: rules=3 covered=0 uncovered=3 implemented=0 unverified=3 planned=0 partial=0 collected=0 "
+        "[EVIDENCE_SUMMARY: rules=3 covered=0 uncovered=3 implemented=0 unverified=3 planned=0 partial=0 review=0 collected=0 "
         f"head={_head(root)}]"
     ) in result.stdout
 
@@ -258,6 +258,6 @@ def test_a_declared_source_merges_into_a_real_collection(tmp_path: Path, tempora
     assert result.stdout.splitlines()[:3] == [
         "[RULE_EVIDENCE: CAP-B-y#only counted=1 excluded=0 conditional=0 status=implemented marker=- work=-]",
         "[EVIDENCE_TEST: web/a.test.ts::a rule=CAP-B-y#only counted=yes reason=- conditional=no source=web]",
-        f"[EVIDENCE_SUMMARY: rules=1 covered=1 uncovered=0 implemented=1 unverified=0 planned=0 partial=0 collected=6 head={_head(root)}]",
+        f"[EVIDENCE_SUMMARY: rules=1 covered=1 uncovered=0 implemented=1 unverified=0 planned=0 partial=0 review=0 collected=6 head={_head(root)}]",
     ]
     assert list(temporary.iterdir()) == []

@@ -124,7 +124,9 @@ def _planned_workspace(root: Path) -> None:
         "12. **Open Planned**: [planned: SPEC-planned-spec] text\n"
         "13. **Open Running**: [planned: SPEC-running] text\n"
         "14. **Partial**: [partial] holds on macOS only\n"
-        "15. **Current**: text\n",
+        "15. **Current**: text\n"
+        "16. **Review Arg**: [review: guidance] text\n"
+        "17. **Review**: [review] judged by review\n",
     )
 
 
@@ -175,6 +177,7 @@ def test_planned_rule_markers_raise_notices_for_missing_and_ended_work(tmp_path:
             (f"{path}:10",),
         ),
         ("SPEC_PARTIAL_MALFORMED", Level.NOTICE, "CAP-A-x#partial-arg has a malformed partial marker", (f"{path}:11",)),
+        ("SPEC_REVIEW_MALFORMED", Level.NOTICE, "CAP-A-x#review-arg has a malformed review marker", (f"{path}:20",)),
     ]
     assert all(n.fix for n in found)
 
@@ -188,8 +191,11 @@ def test_the_hygiene_run_shows_planned_rule_notices_and_exits_zero(tmp_path: Pat
     assert "(SPEC_PLANNED_WITHOUT_WORK) CAP-A-x#no-id is planned without a proposal or spec" in result.stderr
     assert "(SPEC_PLANNED_WORK_ENDED) CAP-A-x#rejected is planned for PROP-rejected" in result.stderr
     assert "(SPEC_PARTIAL_MALFORMED) CAP-A-x#partial-arg" in result.stderr
+    assert result.stderr.count("(SPEC_REVIEW_MALFORMED)") == 1
+    assert "(SPEC_REVIEW_MALFORMED) CAP-A-x#review-arg" in result.stderr
     assert "[TARGET] docs/capabilities/a/CAP-A-x.md:5" in result.stderr
     assert "CAP-A-x#open-" not in result.stderr
     assert (tmp_path / "docs/capabilities/a/CAP-A-x.md").read_text() == before
     linter = CliRunner().invoke(devkit_cli, ["rules", "check", "-p", "linter", "-w", str(tmp_path)])
     assert "SPEC_PLANNED" not in linter.stderr
+    assert "SPEC_REVIEW_MALFORMED" not in linter.stderr

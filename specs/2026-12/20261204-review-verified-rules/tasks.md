@@ -8,20 +8,20 @@ plan: PLAN-review-verified-rules
 
 ## Phase 1: Marker feature
 
-- [ ] **Task 1.1**: Parse the bare `[review]` marker and its lookalikes, with unit tests
+- [x] **Task 1.1**: Parse the bare `[review]` marker and its lookalikes, with unit tests
   - **_Boundary**: packages/devkit-docs/src/devkit_docs/features/documents/, packages/devkit-docs/tests/unit/features/documents/test_rule_markers.py
   - _Requirements: AC-01_
   - **Verification**: `uv run pytest packages/devkit-docs/tests/unit/features/documents/test_rule_markers.py`
-- [ ] **Task 1.2**: Review status, `RULE_REVIEW_TESTED`, reporting and `--status` in `evidence` and `show`, with tests
+- [x] **Task 1.2**: Review status, `RULE_REVIEW_TESTED`, reporting and `--status` in `evidence` and `show`, with tests
   - **_Boundary**: packages/devkit-docs/src/devkit_docs/features/evidence/, packages/devkit-docs/tests/unit/features/evidence/, packages/devkit-docs/tests/integration/features/evidence/, packages/devkit-docs/tests/e2e/features/evidence/, packages/devkit-docs/tests/support/docs_support/contract.py, packages/devkit-docs/README.md
   - _Requirements: AC-02, AC-03, AC-04, AC-05_
   - **Verification**: `uv run pytest packages/devkit-docs/tests/unit/features/evidence packages/devkit-docs/tests/integration/features/evidence packages/devkit-docs/tests/e2e/features/evidence`
-- [ ] **Task 1.3**: Hygiene notice `SPEC_REVIEW_MALFORMED`, with tests
+- [x] **Task 1.3**: Hygiene notice `SPEC_REVIEW_MALFORMED`, with tests
   - **_Boundary**: packages/devkit-spec/src/devkit_spec/base/errors.py, packages/devkit-spec/src/devkit_spec/features/governance/, packages/devkit-spec/tests/integration/features/governance/test_hygiene.py
   - _Requirements: AC-06_
   - **Verification**: `uv run pytest packages/devkit-spec/tests/integration/features/governance/test_hygiene.py`
-- [ ] **Task 1.4**: Guidance on the marker and its criterion in the bundle assets, then `devkit sync`
-  - **_Boundary**: packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/capability-writing.md, packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/templates/capability.md, packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-sync/SKILL.md, packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/reconcile-reviewer.md, packages/devkit-catalog/src/devkit_catalog/maintenance/bundle/playbooks/drift-reconciliation.md
+- [x] **Task 1.4**: Guidance on the marker and its criterion in the bundle assets, then `devkit sync`
+  - **_Boundary**: packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/capability-writing.md, packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/templates/capability.md, packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-sync/SKILL.md, packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/reconcile-reviewer.md, packages/devkit-catalog/src/devkit_catalog/maintenance/bundle/playbooks/drift-reconciliation.md, packages/devkit-spec/tests/integration/bundles/spec/test_formal_doc_checkpoints_guidance.py, .devkit/installation.json (sync output)
   - _Requirements: AC-07_
   - **Verification**: `uv run devkit sync --check`
 

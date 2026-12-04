@@ -25,7 +25,8 @@ documented commands, options, interfaces, terminology and behavior with implemen
 
 In a devkit-spec repository, review each selected capability rule by rule and cite each mismatch by its rule ID:
 `devkit docs evidence <capability ID>...` lists each rule's collected `contract` tests. Read a rule marked
-`[planned: <ID>]` as accepted direction, not drift. Record a rule with no collected test as a coverage gap, not a
+`[planned: <ID>]` as accepted direction, not drift, and a rule marked `[review]` as verified by review, so its
+missing test is no coverage gap. Record a rule with no collected test and no marker as a coverage gap, not a
 mismatch.
 
 Per mismatch, record a report-local key; contract ID and citation; code or guidance citation at the recorded
