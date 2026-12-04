@@ -16,7 +16,7 @@ keep no `archive/` directories.
 ```text
 docs/proposals/PROP-{slug}/
 ├── proposal.md            # (Required) background, hypothesis, spike questions, non-goals
-├── target-docs.md         # (Recommended) target Living Spec changes upon acceptance
+├── target-docs.md         # (Recommended) Living Spec changes beyond the planned rules
 ├── decisions/             # (Optional) preliminary decision records (PADR-{slug}.md ...)
 └── materials/             # (Optional) on-demand research, benchmarks, external surveys
 ```
@@ -25,5 +25,5 @@ docs/proposals/PROP-{slug}/
   annotates the fields. `planning_effort` / `dev_effort` are non-authoritative hints ([effort](effort.md)); `handoff`
   returns `dev_effort`, and the applied effort is recorded only on `worker-NN.yaml` envelopes, never copied to `spec.md`.
 - `materials/` Markdown: name it `{YYYYMMDD}-{slug}.md` with `id: MAT-<slug>`, `created_at` and H1 `# [MAT-<slug>] <title>`; recommended, not checked (`RULE-spec-format` skips `materials/`). Non-Markdown files need no metadata. Cite research retained under `docs/materials/` by its `MAT-<slug>` ID in a code span, never copied into `materials/`.
-- `target-docs.md`: what `docs/` will look like once accepted (`proposal.md` holds the why): capability ledger, use cases, architecture and decisions, conventions and governance, before/after comparisons. Recommended for `size: M/L` or expected Living Spec structural changes.
+- `target-docs.md`: what the Living Spec changes beyond the planned rules written in capability documents (`proposal.md` holds the why): removed rules, new or retired documents, non-rule sections, use cases, Screens, architecture, decisions, conventions and before/after comparisons. Recommended for `size: M/L` or expected Living Spec structural changes; required when the proposal writes planned rules, whose files its `targets` list.
 - `size: XL`: decompose it before Planning ([XL size gate](backlog.md#the-xl-size-gate)).

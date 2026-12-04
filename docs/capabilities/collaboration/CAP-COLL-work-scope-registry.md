@@ -330,9 +330,8 @@ separate: repeatable `--fetch <remote>` accepts only configured remotes and upda
 namespace, without tags, pruning, submodules, interactive prompts, pushes or automatic deepening. Without fetch, refs
 are locally cached evidence. Successful fetch times are in `coverage.layers.fetch`; previous cache freshness is
 unknown. No observation reads another PC's private/unpushed changes. Separate clones do not share registry snapshots
-by default. PRs with pushed declarations/changes are recommended for frequent multi-PC work. A cloud-backed registry
-repository for initial snapshot sharing is a future direction under ADR-host-owned-scope-observation, not a deployed
-backend or distributed watcher.
+by default. PRs with pushed declarations/changes are recommended for frequent multi-PC work. No cloud-backed registry
+repository or distributed watcher shares snapshots.
 
 Each candidate exposes `activity=active-candidate|inactive|unknown`, identity evidence and a reason. Physical worktree
 access and lifecycle evidence are distinct. Terminal clean units are excluded from comparison; terminal dirty

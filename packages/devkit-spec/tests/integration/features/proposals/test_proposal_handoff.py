@@ -386,6 +386,25 @@ def test_rewrites_id_references_and_provenance(workspace: Path, write: Write) ->
     assert "SPEC_PROPOSAL_REFS_REWRITTEN" in _codes(result)
 
 
+@pytest.mark.contract("CAP-DLV-proposal-handoff#rewriting", "CAP-DOCS-document-model#marker-references")
+def test_rewrites_the_work_id_of_a_planned_rule_marker(workspace: Path, write: Write) -> None:
+    proposal = _new(workspace, "marked", title="Marked")
+    accept(proposal)
+    write(
+        "docs/capabilities/a/CAP-A-x.md",
+        "---\nid: CAP-A-x\nstatus: active\n---\n1. **Some Rule**: [planned: PROP-marked] WHEN x\n"
+        "2. **Other**: text [planned: PROP-marked]\n",
+    )
+
+    result = handoff_proposal(workspace, "marked", today=TODAY)
+
+    capability = (workspace / "docs/capabilities/a/CAP-A-x.md").read_text(encoding="utf-8")
+    assert "1. **Some Rule**: [planned: SPEC-marked] WHEN x" in capability
+    assert "2. **Other**: text [planned: PROP-marked]" in capability
+    ids = {(r.path, r.line, r.old, r.new) for r in result.rewritten if r.kind == "id"}
+    assert ("docs/capabilities/a/CAP-A-x.md", 5, "PROP-marked", "SPEC-marked") in ids
+
+
 @pytest.mark.contract("CAP-DLV-proposal-planning#removal-last")
 def test_carries_the_files_nothing_else_carries(workspace: Path, write: Write) -> None:
     proposal = _new(workspace, "relative")

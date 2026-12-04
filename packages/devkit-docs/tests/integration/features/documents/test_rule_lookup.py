@@ -175,3 +175,12 @@ def test_document_refs_count_rule_citations(rules: Path) -> None:
     ]
     document_json = json.loads(_docs("refs", "UC-c", "--direction", "in", "--format", "json", workspace=rules).stdout)
     assert {ref["rule"] for item in document_json["items"] for ref in item["references"]} == {None}
+
+
+@pytest.mark.contract("CAP-DOCS-document-model#marker-references", "CAP-DOCS-document-lookup#rule-refs")
+def test_refs_in_lists_the_rules_a_work_item_plans_with_the_marker_key(workspace: Path, write: Write) -> None:
+    write("docs/proposals/PROP-x/proposal.md", _doc("PROP-x", status="accepted"))
+    write(CAP, _doc("CAP-A-x", "1. **Some Rule**: [planned: PROP-x] text\n2. **Other**: cites `PROP-x`\n"))
+    payload = json.loads(_docs("refs", "PROP-x", "--direction", "in", "--format", "json", workspace=workspace).stdout)
+    references = [ref for item in payload["items"] for ref in item["references"]]
+    assert [(ref["line"], ref["marker"]) for ref in references] == [(4, "planned"), (5, None)]

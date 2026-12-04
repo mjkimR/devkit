@@ -104,6 +104,30 @@ class MilestoneDroppedUnsettledWarning(SpecError):
     level = Level.WARNING
 
 
+class PlannedWithoutWorkNotice(SpecError):
+    """``rules check --phase hygiene``: a capability rule's ``planned`` marker names no proposal or spec (no valid ID,
+    or an ID of another kind; ``NOTICE``)."""
+
+    code = "SPEC_PLANNED_WITHOUT_WORK"
+    level = Level.NOTICE
+
+
+class PlannedWorkEndedNotice(SpecError):
+    """``rules check --phase hygiene``: a capability rule's ``planned`` marker names a rejected proposal, a completed
+    spec or nothing that resolves (``NOTICE``)."""
+
+    code = "SPEC_PLANNED_WORK_ENDED"
+    level = Level.NOTICE
+
+
+class PartialMalformedNotice(SpecError):
+    """``rules check --phase hygiene``: a capability rule's ``partial`` marker has an argument or another malformed
+    form (``NOTICE``)."""
+
+    code = "SPEC_PARTIAL_MALFORMED"
+    level = Level.NOTICE
+
+
 class ProposalInPlanningError(SpecError):
     """``proposal check``: Backlog may not change the proposal: its ``plan-<slug>`` exists (Planning runs there), or
     it is no longer a draft (``BLOCKED``): a workflow guardrail. ``proposal check`` raises it as its negative answer

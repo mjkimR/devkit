@@ -852,3 +852,25 @@ def test_a_bracket_rule_citation_is_converted_whole(tmp_path: Path) -> None:
     assert (tmp_path / "docs/usecases/a/UC-a.md").read_text() == expected
     assert check(RULE, tmp_path, fix=True) == []
     assert (tmp_path / "docs/usecases/a/UC-a.md").read_text() == expected
+
+
+@pytest.mark.contract("CAP-GOV-spec-rules#marker-references-never-block")
+def test_marker_references_are_never_reported_and_their_aliases_are_fixed(tmp_path: Path) -> None:
+    files = {
+        "docs/proposals/PROP-live/proposal.md": _doc("PROP-live", "", "aliases: [PROP-old]\n", status="accepted"),
+        "specs/2026-10/20261001-done/spec.md": _doc("SPEC-done", "", "proposal: PROP-done\n", status="planned"),
+        "docs/capabilities/a/CAP-A-a.md": _doc(
+            "CAP-A-a",
+            "1. **Gone**: [planned: PROP-gone] text\n"
+            "2. **Aliased**: [planned: PROP-old] text\n"
+            "3. **Handed**: [planned: PROP-done] text\n"
+            "4. **Other**: [planned: ADR-none] text\n",
+        ),
+    }
+    assert _found(check(RULE, tmp_path, files)) == []
+    check(RULE, tmp_path, fix=True)
+    body = (tmp_path / "docs/capabilities/a/CAP-A-a.md").read_text()
+    assert "1. **Gone**: [planned: PROP-gone] text\n" in body
+    assert "2. **Aliased**: [planned: PROP-live] text\n" in body
+    assert "3. **Handed**: [planned: SPEC-done] text\n" in body
+    assert check(RULE, tmp_path, fix=True) == []

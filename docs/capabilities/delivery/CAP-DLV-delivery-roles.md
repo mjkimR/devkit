@@ -66,7 +66,7 @@ supersedes only the scout-only source-level restriction for git-operator. No mod
 | `ux-reviewer` | `spec-ux-review` | inherit | nothing: walks the use cases through the drafted screens and scores the rubric, before code, as an optional delegation | `ux-review` |
 | `triage` | none: the contract cites `feedback-hygiene` Steps 1 and 2 | inherit | nothing: groups open feedback and recommends a destination per group, in Backlog | none: a message |
 | `decomposer` | none: the contract cites the `spec` skill's `references/backlog.md` | inherit | nothing: proposes a split of one draft into children with provenance, edges and an exit, in Backlog | none: a message |
-| `planning-worker` | none: the procedure is in `spec/references/planning.md`, which the contract cites | inherit | the proposal directory in its `plan-` worktree, committed | `worker` (its own) |
+| `planning-worker` | none: the procedure is in `spec/references/planning.md`, which the contract cites | inherit | the proposal directory and the capability documents its `target-docs.md` `targets` list, planned rules of its own proposal only, in its `plan-` worktree, committed | `worker` (its own) |
 | `git-operator` | none: operating reference in spec-orchestrate | lean / medium where supported; Flash effort omitted | exact guarded lifecycle effects in the current Host job; no production authoring | none: concise role message |
 | `development-worker` | none: the procedure is in the contract | inherit | the unit's write scope in its `dev-` worktree, committed at every stage boundary | `worker` (its own) and the stage envelopes |
 
@@ -290,7 +290,9 @@ compared with changed paths as they are. `N/A`/`none` boundaries and empty recon
 - Rules base: `--rules-base` when supplied; otherwise the single merge base with `devkitBase` or the registered
   base checkout branch, independently of previous workers and `--base`. Without a recorded base branch or registered
   checkout, the audit base is used with source `audit-base-fallback`. Invalid recorded references remain errors.
-- Scope: a Planning proposal directory; for Development, the unit directory, literal task boundaries, materials
+- Scope: a Planning proposal directory, plus each file its committed `target-docs.md` `targets` list whose path,
+  read without a `docs/packages/<name>/` namespace prefix, starts with `docs/capabilities/`, with source
+  `planned-rules`: Planning writes its planned rules there (`ADR-planned-direction-placement`); for Development, the unit directory, literal task boundaries, materials
   directory, reconciliation targets and explicitly linked Source feedback files whose returned-head status is `open`.
   WHEN a linked source is `resolved` at returned head and the same exact path and ID was `open` at the audit base,
   inspection MUST retain its `source-feedback` scope entry for that completion transition. Already terminal,

@@ -5,7 +5,8 @@ description: Read before writing or editing a capability (docs/capabilities/). D
 
 # Capability Writing
 
-A capability is the current contract of one feature area: what the system guarantees. Start from the `capability`
+A capability is the contract of one feature area: what the system guarantees now, and on rules marked planned, what
+it will guarantee. Start from the `capability`
 template.
 
 ## Business Rules
@@ -24,6 +25,21 @@ Write each rule as one EARS sentence with an RFC 2119 keyword. Choose the templa
 - Keep one response per rule; split a rule with two responses into two numbered rules.
 - Start each rule with a short bold name: `1. **Name**: ...`.
 - End a rule a check enforces with that check: `RULE-<slug>` or a test path.
+
+## Planned and Partial Rules
+
+- Mark a rule that is not built yet with `[planned: <work ID>]` after its bold name and colon:
+  `3. **Name**: [planned: PROP-<slug>] WHEN ...`. The work ID names the proposal or spec that delivers it. Never
+  put a colon after the bracket: `[...]:` reads as a link label, not a marker.
+- In a planned rule, cite only documents that exist; leave citations of documents still to be written to the
+  work's own records.
+- Write a changed rule as a planned rule under a new name whose first sentence is `Replaces **<current name>**.`;
+  keep the current rule until the change lands.
+- Mark a rule that holds only in part as a lasting state with `[partial]` and state the limit in one sentence.
+  Write remaining work as a separate planned rule.
+- When the work lands, remove the marker, delete the rule it replaces, drop the `Replaces` sentence and give the
+  replacement the replaced rule's name unless the change intends a new one, so the rule ID stays.
+- The marker is outside the bold name, so the rule ID does not change.
 
 ## Rule IDs
 

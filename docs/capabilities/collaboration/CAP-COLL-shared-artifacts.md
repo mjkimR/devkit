@@ -91,5 +91,4 @@ THEN resolution MUST fail with SHARED_ADAPTER_UNAVAILABLE, without fallback. Bac
 preserved, and continuation tokens are opaque to the adapter boundary. Public input/result types and the reusable
 assert_conformance helper cover immutable generations, live retry, exact expiry, pagination, cleanup and error
 mapping. Adapter authors own remote namespace provisioning, authentication and transaction consistency. Protocol
-checks and the test adapter provide no production cross-host evidence. No concrete remote backend is shipped; the
-retained follow-up is `FB-remote-shared-adapter-follow-up`.
+checks and the test adapter provide no production cross-host evidence. No concrete remote backend is shipped.

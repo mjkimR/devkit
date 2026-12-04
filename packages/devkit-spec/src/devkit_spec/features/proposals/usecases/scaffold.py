@@ -386,13 +386,14 @@ targets: []
 
 # [Blueprint] PROP-{slug}: Target Living Spec Structure for {title}
 
-This document defines the target blueprint of how the docs/ backbone (Living Spec) will evolve if proposal PROP-{slug} is accepted. It represents a hypothesis plan subject to adjustment during implementation. Upon handoff, it is copied into specs/ to serve as a baseline for plan.md boundaries and reconcile.md targets.
+This document defines the target blueprint of the Living Spec changes that capability bodies do not carry as planned rules if proposal PROP-{slug} is accepted. It represents a hypothesis plan subject to adjustment during implementation. Upon handoff, it is copied into specs/ to serve as a baseline for plan.md boundaries and reconcile.md targets.
 
 ---
 
 ## 1. System Capabilities Plan (docs/capabilities/)
 
-<Specify new, modified, or deprecated CAP documents, rationale, and key changes.>
+<Capability changes rules cannot carry: removed rules, new, renamed or retired documents, scope, interface and code
+tables. Write added and replacing rules as planned rules in the owner documents and list those files in targets.>
 
 ---
 

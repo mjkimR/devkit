@@ -31,7 +31,7 @@ plan: PLAN-planned-rule-markers
 ## Phase 3: Guidance and Living Spec
 
 - [ ] **Task 3.1**: Docs and spec bundle guidance of blueprint §5, synced
-  - **_Boundary**: `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/`, `packages/devkit-spec/tests/`, `packages/devkit-docs/tests/`
+  - **_Boundary**: `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/`, `packages/devkit-spec/tests/`, `packages/devkit-docs/tests/`, `.devkit/installation.json` (sync output)
   - _Requirements: AC-08_
   - **Verification**: `uv run devkit sync --check`
 - [ ] **Task 3.2**: Capability and use case changes of blueprint §1 and §2

@@ -8,7 +8,9 @@ its ``id`` (or, for a reconcile file, ``reconcile_id``) is a well-formed ID;
 a heading line ``# ... ID ...`` does not reference the document's own ID. A
 rule citation `` `<CAP ID>#<fragment>` `` (or in brackets) is a reference to the
 capability that keeps its fragment (``ADR-rule-references``), and a capability
-document lists its rules (``models.rules``).
+document lists its rules (``models.rules``). The work ID of a capability rule's
+valid ``[planned: <ID>]`` marker is a body reference too, flagged ``marker``
+``planned`` (``ADR-rule-markers``).
 
 ``aliases`` declares previous or alternate IDs of the document itself
 (``ADR-document-id-aliases``): a list of full IDs with the document's own
@@ -42,7 +44,7 @@ from devkit_docs.features.documents.models.model import (
     Reference,
     is_unit_anchor,
 )
-from devkit_docs.features.documents.models.rules import capability_rules
+from devkit_docs.features.documents.models.rules import PLANNED, rules_with_markers
 
 _CODE_SPAN_ID = re.compile(rf"`({ID_SOURCE})`")
 _BRACKET_ID = re.compile(rf"\[({ID_SOURCE})\]")
@@ -90,11 +92,26 @@ def parse_document(path: str, text: str) -> Document | None:
             continue
         refs = _field_references(document, name, data[name], _value(nodes.get(name)), line_starts, header_line)
         (document.provenance if name in PROVENANCE_FIELDS else document.references).extend(refs)
-    document.references.extend(
-        body_references(text, path=document.path, source_id=document.id, start=block.end, first_line=block.body_line)
-    )
+    body = body_references(text, path=document.path, source_id=document.id, start=block.end, first_line=block.body_line)
     if kind is Kind.CAPABILITY:
-        document.rules = capability_rules(text, start=block.end, first_line=block.body_line)
+        document.rules, spans = rules_with_markers(text, start=block.end, first_line=block.body_line)
+        if spans:
+            body.extend(
+                Reference(
+                    target=span.work,
+                    source=document.id,
+                    path=document.path,
+                    field=BODY,
+                    line=span.line,
+                    column=span.column,
+                    start=span.start,
+                    end=span.end,
+                    marker=PLANNED,
+                )
+                for span in spans
+            )
+            body.sort(key=lambda ref: ref.start)
+    document.references.extend(body)
     return document
 
 

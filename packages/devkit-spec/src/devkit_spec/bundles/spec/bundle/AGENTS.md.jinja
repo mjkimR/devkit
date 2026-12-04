@@ -19,9 +19,13 @@ instructions take precedence. Never end the user's session on your own.
 
 ## 2. Living Spec and Scope
 
-- `docs/` is the Living Spec: the current capabilities, use cases, architecture and decisions. A feature spec is
+- `docs/` is the Living Spec: the current capabilities, use cases, architecture and decisions, and the accepted
+  direction on capability rules marked `[planned: <PROP or SPEC ID>]`. A feature spec is
   `specs/<YYYY-MM>/<YYYYMMDD>-<slug>/` (`spec.md`, `plan.md`, `tasks.md`). A spec with `status: completed` stays in
   place as history; start a later behavior change in a new spec.
+- A planned rule on the base names an accepted proposal or an open spec. Design new work compatible with it;
+  implement it only when the current task is the proposal or spec it names. A `[partial]` rule is current behavior
+  within its stated limit.
 - Before document work, run `uv run devkit get-context docs` once per agent context and apply it.
 - Read current contracts and active specs (`devkit docs list spec`) before drafting new work. In a package namespace
   (`docs/packages/<name>/`), `list` and `search` cover it plus global documents; `--all-namespaces` adds

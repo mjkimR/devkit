@@ -31,8 +31,10 @@ spec = "devkit_spec.features.delivery.usecases.cleanup:after_finish"
 [project.entry-points."devkit.attach_check"]
 spec = "devkit_spec.features.delivery.usecases.attach:attach_check"
 
-# Hygiene extension: `devkit rules check -p hygiene` warns about rejected proposals still waiting for their cleanup.
+# Hygiene extensions: `devkit rules check -p hygiene` warns about rejected proposals still waiting for their cleanup
+# and notes capability rules whose planned or partial marker needs attention.
 [project.entry-points."devkit.hygiene"]
+spec-planned-rules = "devkit_spec.features.governance.usecases.hygiene:planned_rules"
 spec-rejected-proposals = "devkit_spec.features.governance.usecases.hygiene:rejected_proposals"
 
 # Status overlay: `devkit docs list` shows a draft proposal whose plan-<slug> branch exists as reviewing.

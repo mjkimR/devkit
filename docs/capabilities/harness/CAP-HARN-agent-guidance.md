@@ -198,8 +198,8 @@ semantic criteria; authoring bundle tests check distribution, self-containment a
 
 The `spec-pointer` line in the root `AGENTS.md` block: run `uv run devkit get-context spec` once per agent context
 before development work; start work with `/spec <intent>`, each new task intake running its intake step first (so
-the rule survives a lost skill body), orient with `/spec-next`; `docs/` is the current-state
-Living Spec and `specs/` holds feature specs.
+the rule survives a lost skill body), orient with `/spec-next`; `docs/` is the Living Spec:
+current behavior and accepted direction on planned rules, and `specs/` holds feature specs.
 
 ### 4.4 Skills
 
@@ -266,7 +266,7 @@ resolved during integration in overlap order and named in no worker payload as a
 paths) does not serialize Planning runs. Before a handoff the Host treats a unit's `future` evidence as `current`,
 so units whose `future` evidence overlaps are handed off and integrated sequentially. Partial coverage and unknown
 attribution inform both choices, never prove independence, and grant or refuse no write. Other-PC dirty/unpushed work is invisible; PRs improve published-change
-visibility. Future cloud snapshot sharing is a direction only. `workflow next` has no collection side effect.
+visibility. `workflow next` has no collection side effect.
 
 The contract is CAP-COLL-work-scope-registry; the rationale is ADR-host-owned-scope-observation and
 `ADR-collect-only-scope-observation`. Source assets are

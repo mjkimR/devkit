@@ -23,7 +23,8 @@ created_at: 2026-10-13
 - **Goal**: have every structural inconsistency the agent introduces (a broken reference, a one-sided link, a
   misplaced file, a stale spec status, an unreconciled change, a dead code entrypoint) reported with a stable rule ID
   and a deterministic remediation, and repaired automatically where the repair is unambiguous, so that the Living Spec
-  stays a trustworthy current-state contract that later agents navigate by ID without re-validating it
+  stays a trustworthy contract of current behavior and of accepted direction marked on its rules that later agents
+  navigate by ID without re-validating it
 - **Scope**: the `spec` bundle's rules run by devkit's rule engine (`devkit rules check`, `fix`, the commit gate and
   CI); semantic drift that structure cannot show is reconciled under `UC-reconcile-living-spec-drift`
 - **Trigger**: the agent has changed documents or code in a project that uses the `spec` bundle
