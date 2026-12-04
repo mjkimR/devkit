@@ -2,7 +2,7 @@
 id: SPEC-unmerged-proposal-rejection
 title: Reject a proposal without merging its Planning branch
 summary: 'Rejects a proposal by deleting its unmerged Planning branch, recording a lasting rejection as an ADR, instead of merging status: rejected into the base.'
-status: in-progress
+status: completed
 created: 2026-12-04
 related_capabilities:
   - CAP-DLV-proposal-planning

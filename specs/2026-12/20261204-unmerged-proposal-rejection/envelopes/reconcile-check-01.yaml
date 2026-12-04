@@ -1,0 +1,16 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-03T23:11:24.450696Z'
+status: completed
+summary: 'reconcile-reviewer (nested subagent): 9 targets verified against code and bundle text in bd4a544f6..67fd935ab and the blueprint; Not-changed claims, formal_docs none-reasons and the CAP-WT-task-worktrees 3a waiver hold; no contradicting Living Spec document; no findings'
+findings: []
+checks:
+  diff_review: PASS docs and devkit-spec src diff read against reconcile.md and target-docs.md
+  contradiction_scan: PASS rg over docs capabilities, usecases, architecture, domain, designs, operations, steering, development, guides, devkit-spec README
+  formal_docs: PASS no DESIGN/OPS mention; DOMAIN-feedback-lifecycle generic only
+  rules: SKIP not rerun by reviewer; worker PASS rules check --ci at 67fd935ab
+diff_scope:
+  base: bd4a544f6ae3a7feffe4c4d7198e0ada348bb52c
+  head: 67fd935abeeb2f31b42bba3e7265bc5042365fd4
