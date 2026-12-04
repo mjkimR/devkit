@@ -1,0 +1,26 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-04T05:13:59.027348Z'
+status: completed
+summary: 'code-reviewer: AC-01..AC-06 by test_sources.py, unit merge and e2e tests; AC-07..AC-09 by contractIndex/contractTags tests, a live contract-index run and a Vitest Node API probe; AC-10 implemented=28 unverified=0; AC-11 config; AC-12 guidance diffs and test; tags sampled, no over-tagging'
+findings:
+- issue: No automated test runs the real viewer writer; focus detection reads the undeclared task.containsOnly through a cast with no test covering that read, and the exit-2 path is untested
+  evidence: packages/devkit-viewer/frontend/contract-index.ts:19-21; packages/devkit-viewer/frontend/src/evidence/contractIndex.test.ts:111-128; scripts/viewer.sh:28-34
+  failure_condition: A Vitest upgrade drops containsOnly or changes collect; an it.only file then writes an index with siblings excluded while every suite stays green
+  suggested_action: 'Test the actual writer over fixture test files: only/describe.only exit non-zero naming the test with no index, mode mapping, no body side effect, exit 2 without DEVKIT_CONTRACT_INDEX'
+  resolution: open
+  severity: P2
+- issue: The AC-06 failure-path cleanup assertion globs tmp_path although the source temp dir is in the system temp dir, so it can never fail
+  evidence: packages/devkit-docs/tests/integration/features/evidence/test_sources.py:159-160
+  failure_condition: A change leaving the source temp dir behind on failure paths still passes
+  suggested_action: Assert the recorded index parent from seen.json no longer exists on failure paths
+  resolution: open
+  severity: P3
+checks:
+  tests: PASS just test-affected 3062; e2e 113; viewer test 249
+  lint: PASS just lint-check; pyright 0; devkit rules check --ci --base 1a052c6c5
+diff_scope:
+  base: 1a052c6c5b56fc97cfa13f244afcf68d2486922b
+  head: a2653f9ac8991517ca57fe20bd167adf283268d0
