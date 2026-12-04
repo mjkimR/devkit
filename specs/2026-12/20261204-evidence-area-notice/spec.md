@@ -2,7 +2,7 @@
 id: SPEC-evidence-area-notice
 title: Notice when devkit docs evidence --area matches no capability
 summary: 'devkit docs evidence --area reports zero rules silently when its text matches no capability area; add a notice naming the existing area values (Source feedback: FB-evidence-area-filter-no-match-silent).'
-status: in-progress
+status: completed
 created: 2026-12-04
 related_capabilities: [CAP-DOCS-contract-evidence]
 related_usecases: []
