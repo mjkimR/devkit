@@ -42,7 +42,10 @@ Design, domain and operations: unaffected; no persisted format, domain term or o
 
 ## 5. Verification & Test Plan
 
-- AC-01 to AC-03: exact-text search of each asset (`rg -F`) and review against the spec's exact texts.
+- AC-01, AC-02: `packages/devkit-spec/tests/integration/bundles/spec/test_formal_doc_checkpoints_guidance.py`, a
+  `contract` test of `CAP-DLV-delivery-workflows` rule 15; its reimplementability class test is scoped to the nested
+  items so the new step 2 item is not counted as a fifth class.
+- AC-03: exact-text search of the playbook and review against the spec's exact text 3.
 - AC-04: `uv run devkit rules check --ci --base 82e5d88a4`.
 - AC-05: `uv run devkit rules check --phase hygiene` on the three assets, the `agent-asset-writing` ID scan of the
   added text, `uv run devkit sync --check`, `git diff --check`.

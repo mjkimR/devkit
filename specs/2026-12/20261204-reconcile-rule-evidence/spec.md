@@ -126,5 +126,6 @@ and `CAP-DLV-delivery-workflows` rule 15 all exist as the proposal assumed.
 1. The exact texts are applied verbatim; only Markdown line wrapping follows the surrounding file.
 2. `UC-reconcile-living-spec-drift` is unaffected: its steps 3 and 3a already require evidence per finding and
    coverage gaps with reasons; reading rule by rule refines `CAP-DLV-drift-reconciliation` only.
-3. No guidance test is added: Planning's verification for this text-only change is hygiene, the ID scan and
-   `git diff --check`, and the AC texts are checked by exact search.
+3. The existing reconcile-reviewer guidance test counted every `P` item of Procedure step 2, so it is scoped to the
+   nested reimplementability items, and a `contract` test of rule 15 checks the AC-01 and AC-02 texts. The playbook
+   text of AC-03 is checked by exact search.
