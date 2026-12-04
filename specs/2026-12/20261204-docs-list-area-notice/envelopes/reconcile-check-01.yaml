@@ -1,0 +1,15 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-04T01:58:38.818174Z'
+status: completed
+summary: 'Self-checked reconcile at activity-effort low: CAP-DOCS-document-lookup 3.1 rule 2, 3.4 rules 2 and 5, and 4.5 match browse.py and errors.py; the new rule has 5 counted contract tests (devkit docs evidence on the rule: implemented, uncovered=0); entrypoints unchanged (commands.py untouched); devkit docs evidence and the other lookup commands unaffected'
+findings: []
+checks:
+  rules: PASS devkit rules check --ci --base 9e55b6da1
+  evidence: PASS devkit docs evidence CAP-DOCS-document-lookup#area-without-a-match counted=5
+diff_scope:
+  base: 9e55b6da11a1392be335ae94f5da29a1e06d4b65
+  head: d63af720289fe05f8f818a2bb4a1a975542e3d83
+activity_effort: low
