@@ -3,7 +3,7 @@ id: PROP-handoff-conflict-resolution-target
 title: Handoff conflict resolution target blueprint
 summary: "Plans the Living Spec and guidance changes that add devkit spec proposal settle-conflicts, which settles ID-only base-merge conflicts left by handoff reference rewrites."
 status: draft
-proposal: PROP-handoff-conflict-resolution
+proposal: SPEC-handoff-conflict-resolution
 created_at: 2026-12-04
 targets:
   - file: docs/capabilities/delivery/CAP-DLV-proposal-handoff.md
@@ -11,7 +11,7 @@ targets:
 
 # [PROP-handoff-conflict-resolution-target] Handoff conflict resolution target blueprint
 
-This is the future contract for `PROP-handoff-conflict-resolution`. The planned rules 3-5 in
+This is the future contract for `SPEC-handoff-conflict-resolution`. The planned rules 3-5 in
 `CAP-DLV-proposal-handoff` section 3 are written; the rest below is the non-rule change Development makes.
 
 ## Before and after

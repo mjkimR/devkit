@@ -1,33 +1,24 @@
 ---
-id: PROP-handoff-conflict-resolution
+id: SPEC-handoff-conflict-resolution
 title: Settle handoff reference-rewrite conflicts at integration without a manual base merge
 summary: Handoff rewrites of sibling proposals' citations force a manual base merge at most integrations of a multi-proposal milestone; give the Host a mechanical resolution so these conflicts need no hand work.
-status: accepted                     # draft | reviewing | accepted
-created_at: 2026-12-04
-target_area: capabilities/delivery/
-priority: medium                       # critical | high | medium | low
-size: M                               # S | M | L | XL (XL: would need two or more specs or task kinds; decompose before Planning)
-planning_effort: medium               # low | medium | high (hint for Planning)
-dev_effort: medium                    # low | medium | high (hint for Development)
-boundaries:
-  owns:
-    - docs/capabilities/delivery/CAP-DLV-proposal-handoff.md
-    - packages/devkit-spec/src/devkit_spec/features/proposals/
-    - packages/devkit-spec/src/devkit_spec/features/delivery/cli/proposals.py
-    - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-integrate/references/recovery.md.jinja
-    - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-next/references/post-handoff.md
-    - packages/devkit-spec/tests/
-    - packages/devkit-spec/README.md
-  excludes:
-    - packages/devkit/
-    - docs/decisions/
-task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>
-workflow: sdd-proposal
+status: planned
+created: 2026-12-04
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-handoff-conflict-resolution] Settle handoff reference-rewrite conflicts at integration without a manual base merge
+# [SPEC-handoff-conflict-resolution] Settle handoff reference-rewrite conflicts at integration without a manual base merge
 
-## 1. Background & Hypothesis
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-handoff-conflict-resolution on 2026-12-04.
+- **Preserved Materials**: `docs/materials/2026-12/20261204-handoff-conflict-resolution`
+- Target Docs Blueprint: `PROP-handoff-conflict-resolution-target` (Living Spec targets for this plan and reconcile.md)
+
+### 1. Background & Hypothesis
 
 Source feedback: FB-handoff-rewrite-conflicts-recur-in-milestone.
 
@@ -41,7 +32,27 @@ not occur in ordinary single-proposal work.
 Hypothesis: the smallest sufficient response is a Host procedure (a playbook or script) that applies the documented
 resolution mechanically, with no change to integration or handoff.
 
-## 2. Technical Spike Questions
+## 2. User Stories
+
+- **US-1**: As a developer/agent, I want to implement Settle handoff reference-rewrite conflicts at integration without a manual base merge so that system capabilities are extended.
+
+## 3. Non-Goals
+
+1. **Scope Excluded**: <what this change will not do>
+
+## 4. Acceptance Criteria & Behavioral Contracts
+
+### [AC-01] <scenario>
+- **Given** <precondition>
+- **When** <action>
+- **Then** <expected result>
+
+## 5. Carried Proposal Notes
+
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+
+### 2. Technical Spike Questions
+
 <!-- Define key uncertainties and technical questions to answer -->
 - **Q1** (answered in 3.2): Which response does Planning choose? The user prefers the smallest alternative first:
   - a Host playbook or script that merges the base, drops proposal files the base deleted, takes the base side of
@@ -53,13 +64,13 @@ resolution mechanically, with no change to integration or handoff.
 - **Q2** (answered in 3.3): How does any mechanical resolution tell an ID-only conflict from a real content conflict, especially under
   `docs/decisions/`, so it never settles a conflict that needs a design choice?
 
-## 3. Proposed Design & Impact
+### 3. Proposed Design & Impact
 
-### 3.1 Facts (head `121a501ea`, base `ffd2db51e`)
+#### 3.1 Facts (head `121a501ea`, base `ffd2db51e`)
 
 - **Frequency**: 15 `dev-*` integrations landed on 2026-12-03 and 2026-12-04; 4 needed a manual base merge with
   conflicts, 10 conflicted files in total (9 `docs/proposals/PROP-*/proposal.md`, 1 ADR under `docs/decisions/`). The
-  feedback counts plan acceptances too ("at least five"). Replay and classification: `materials/conflict-replay.md`.
+  feedback counts plan acceptances too ("at least five"). Replay and classification: `docs/materials/2026-12/20261204-handoff-conflict-resolution/conflict-replay.md`.
 - **Exposure**: only while two or more proposals are open at once and hand off in turn (a milestone run). Every
   base-side change to a sibling traced to another proposal's handoff commit. Single-proposal work never conflicts this
   way.
@@ -75,7 +86,7 @@ resolution mechanically, with no change to integration or handoff.
   `packages/devkit-spec/src/devkit_spec/features/proposals/services/rewrite.py`, the same resolution as
   `RULE-document-reference`); a PADR-to-ADR map is not (scout-01).
 
-### 3.2 Options
+#### 3.2 Options
 
 | | Host command and playbook (recommended) | A: integration settles | B: no sibling rewrite |
 | --- | --- | --- | --- |
@@ -92,7 +103,7 @@ classifier would be the command's, so A stays open as a later step if the stop i
 playbook alone (no command) leaves the three-way normalized comparison to an agent reading conflict hunks, which is
 the error-prone part. Option B is not taken.
 
-### 3.3 Classifier (Q2)
+#### 3.3 Classifier (Q2)
 
 Per unmerged path, read the merge base (stage 1), the task side (stage 2) and the base side (stage 3). A side is
 **ID-only** when it exists in stage 1, differs from it, and equals it once the same replacement is applied to both
@@ -115,9 +126,9 @@ The comparison is with the merge base, never side against side: comparing the tw
 edit in `ddd0dc4e6` and fail the crossing rewrite in `4beac93d7`. Under `docs/decisions/` the same rule applies: the
 result is one side's committed text, and the following ID repair is a reference repair the constitution allows on an
 existing ADR; any other ADR edit on both sides stays with the Host. Replayed with this map on the four merges, the
-rule settles all 10 files (`materials/conflict-replay.md`, `materials/classify_replay.py`).
+rule settles all 10 files (`docs/materials/2026-12/20261204-handoff-conflict-resolution/conflict-replay.md`, `docs/materials/2026-12/20261204-handoff-conflict-resolution/classify_replay.py`).
 
-### 3.4 Planning decisions
+#### 3.4 Planning decisions
 
 - The user chose a CLI command over a playbook for the deterministic resolution, and chose the whole rewrite scan set
   (Markdown under `docs/` and `specs/`, completed spec bundles excluded) as the paths the command classifies, not only
@@ -131,21 +142,22 @@ rule settles all 10 files (`materials/conflict-replay.md`, `materials/classify_r
   recipe is replaced by a pointer to it. `devkit rules fix` and `devkit sync` stay in the recovery as today.
 - `RULE-document-reference` and the handoff rewrite do not change; a PADR-to-ADR map is out of scope.
 
-### 3.5 Design, domain and operations impact
+#### 3.5 Design, domain and operations impact
 
 - Design: unaffected; `DESIGN-proposal-handoff` walks the handoff itself (its section on reference rewriting is
   unchanged), and no design document covers the base-merge recovery.
 - Domain: unaffected; no new term beyond "ID-only conflict", defined in the capability rule.
 - Operations: unaffected; the command runs in an agent's task worktree, no repository operation or CI changes.
 
-### 3.6 Verification baseline
+#### 3.6 Verification baseline
 
 Development reproduces each class in a temporary repository fixture (modify/delete each way, crossing rewrites,
 ID rewrite against a real edit, a real conflict left, a `PADR-` difference left, an unreadable stage left, not
-merging refused), and replays the four milestone merges of `materials/conflict-replay.md` with the real classifier
+merging refused), and replays the four milestone merges of `docs/materials/2026-12/20261204-handoff-conflict-resolution/conflict-replay.md` with the real classifier
 (all 10 files settled). No base measurement is needed.
 
-## 4. Lifecycle & Retirement Criteria
+### 4. Lifecycle & Retirement Criteria
+
 <!--
 - Preliminary decisions: devkit spec proposal padr handoff-conflict-resolution "<title>" --summary "<Y-statement: For <context>, we <decision>, to <quality>, accepting <downside>.>" records a PADR in decisions/.
 - Research: collect benchmarks and references in materials/ (created with its first file).
@@ -157,3 +169,4 @@ merging refused), and replays the four milestone merges of `materials/conflict-r
   the prerequisite disposition), with the user's decision and reason as a decision sentence in its message (no quote);
   then devkit worktree finish plan-handoff-conflict-resolution --discard deletes the Planning branch unmerged.
 -->
+
