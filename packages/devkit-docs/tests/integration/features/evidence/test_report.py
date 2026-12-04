@@ -110,6 +110,51 @@ def test_an_empty_selection_still_prints_the_summary_and_page(project: Path, run
     ]
 
 
+@pytest.mark.contract("CAP-DOCS-contract-evidence#area-without-a-match")
+def test_an_unmatched_area_reports_a_notice_naming_the_areas(project: Path, runs: list[Path]) -> None:
+    """``SPEC-evidence-area-notice`` AC-01."""
+    result = _evidence(project, "--area", "WT")
+    assert result.exit_code == 0, result.output
+    assert result.stdout.splitlines() == [
+        "[EVIDENCE_SUMMARY: rules=0 covered=0 uncovered=0 implemented=0 unverified=0 planned=0 partial=0 collected=2 head=-]",
+        "[PAGE: total=0 offset=0 limit=20 count=0 next=-]",
+    ]
+    assert result.stderr.count("[NOTICE] (EVIDENCE_AREA_NO_MATCH) --area WT:") == 1
+    assert "[FIX]    Pass a text one of these areas contains: alpha, beta" in result.stderr
+
+
+@pytest.mark.contract("CAP-DOCS-contract-evidence#area-without-a-match")
+def test_the_area_notice_is_json_data_and_keeps_exit_zero_under_strict(project: Path, runs: list[Path]) -> None:
+    """``SPEC-evidence-area-notice`` AC-02."""
+    result = _evidence(project, "--area", "WT", "--format", "json", "--strict")
+    assert result.exit_code == 0, result.output
+    data = json.loads(result.stdout)
+    assert data["summary"]["rules"] == 0
+    assert [(notice["code"], notice["level"]) for notice in data["notices"]] == [("EVIDENCE_AREA_NO_MATCH", "NOTICE")]
+
+
+@pytest.mark.contract("CAP-DOCS-contract-evidence#area-without-a-match", "CAP-DOCS-contract-evidence#selection")
+def test_the_area_match_stays_a_substring_of_the_area(project: Path, runs: list[Path]) -> None:
+    """``SPEC-evidence-area-notice`` AC-03: a matching text gives no notice; a capability ID prefix does not match."""
+    matched = _evidence(project, "--area", "BET")
+    assert matched.stdout.splitlines()[0].startswith("[RULE_EVIDENCE: CAP-B-y#only ")
+    assert "EVIDENCE_AREA_NO_MATCH" not in matched.stderr
+    prefix = _evidence(project, "--area", "CAP-A")
+    assert prefix.stdout.splitlines()[0].startswith("[EVIDENCE_SUMMARY: rules=0 ")
+    assert "EVIDENCE_AREA_NO_MATCH" in prefix.stderr
+
+
+@pytest.mark.contract("CAP-DOCS-contract-evidence#area-without-a-match")
+def test_the_area_notice_names_the_areas_of_the_selection(project: Path, runs: list[Path]) -> None:
+    """``SPEC-evidence-area-notice`` AC-04."""
+    result = _evidence(project, "CAP-A-x", "--area", "beta", "--format", "json")
+    assert result.exit_code == 0, result.output
+    data = json.loads(result.stdout)
+    assert data["summary"]["rules"] == 0
+    (notice,) = [notice for notice in data["notices"] if notice["code"] == "EVIDENCE_AREA_NO_MATCH"]
+    assert notice["advisory"]["fix"] == "Pass a text one of these areas contains: alpha"
+
+
 def test_the_json_report(project: Path, runs: list[Path]) -> None:
     result = _evidence(project, "--format", "json", "--limit", "2")
     assert result.exit_code == 0, result.output

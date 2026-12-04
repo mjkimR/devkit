@@ -106,6 +106,11 @@ check blocks a rule without tests.
    MUST count the whole selection per status. `covered`, `uncovered` and `--uncovered` keep their counted-test
    meaning, independent of status: a planned rule without tests is both `planned` and uncovered.
    `devkit docs evidence --area <text> --limit 0 --format json` is the per-area status report; it is never stored.
+7. **Area without a match**: IF `--area` is given and no capability of the selection before it (rule 4) has an
+   `area` containing the text, THEN the command MUST return the notice `EVIDENCE_AREA_NO_MATCH`, whose message
+   names the text and whose `[FIX]` names the distinct non-empty areas of that selection, sorted; it MUST still
+   produce the empty report and exit `0`, `--strict` included (`ARCH-08-1-agent-output` section 6). The match stays
+   the one of rule 4: a capability ID area prefix such as `WT` is not matched.
 
 ### 3.4 Rule status
 
@@ -242,7 +247,8 @@ The `--contract-index` file is one object `{"version": 1, "collected": <n>, "rul
 ### 4.6 Exit codes
 
 `0` when the report or lookup is produced, uncovered rules, every status and a lookup without collection included;
-`2` on any error code below. Warnings exit `0` (`1` under `--strict`). A pytest run with an invalid marker exits non-zero (`2` serially, as any collection error).
+`2` on any error code below. Warnings exit `0` (`1` under `--strict`); the notice `EVIDENCE_AREA_NO_MATCH` never
+changes the exit. A pytest run with an invalid marker exits non-zero (`2` serially, as any collection error).
 
 ### 4.7 Error codes
 
@@ -256,6 +262,7 @@ The `--contract-index` file is one object `{"version": 1, "collected": <n>, "rul
 | `ARGUMENT_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_core.base.errors.ArgumentError` | `evidence`: a negative `--limit` or `--offset`, or an `ID` naming a document that is not a capability; `show`: an argument that is not a rule ID. |
 | `RULE_EVIDENCE_UNCOLLECTED` | `WARNING` | `devkit_docs.features.evidence.models.errors.RuleEvidenceUncollectedWarning` | `show`: the collection failed with the code the message names; the lookup was printed without tests (3.5 rule 3); `[ACTION]` is that code's. |
 | `RULE_ENTRYPOINT_INVALID` | `WARNING` | `devkit_docs.features.evidence.models.errors.RuleEntrypointInvalidWarning` | `show`: an `Entrypoints:` item left out (3.5 rule 5); `[TARGET]` is `<path>:<line>`. |
+| `EVIDENCE_AREA_NO_MATCH` | `NOTICE` | `devkit_docs.features.evidence.models.errors.EvidenceAreaNoMatchNotice` | `evidence`: `--area` keeps no capability of the selection (3.3 rule 7); `[TARGET]` is `--area` and `[FIX]` names the selection's areas. |
 | `DOCS_DOCUMENT_INVALID` | `WARNING` | `devkit_docs.base.errors.DocumentInvalidWarning` | `evidence` and `show`: a file the index left out. |
 
 ## 5. Example

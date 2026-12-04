@@ -3,7 +3,7 @@
 ``CONTRACT_MARKER_INVALID`` is raised for a malformed marker at collection; the three ``EVIDENCE_`` codes are the ways
 ``devkit docs evidence`` cannot obtain the collected index (``CAP-DOCS-contract-evidence``). ``devkit docs show``
 turns those into the warning ``RULE_EVIDENCE_UNCOLLECTED`` and reports a bad ``Entrypoints:`` path as
-``RULE_ENTRYPOINT_INVALID``.
+``RULE_ENTRYPOINT_INVALID``. ``EVIDENCE_AREA_NO_MATCH`` is the notice of an ``--area`` that keeps no capability.
 """
 
 from __future__ import annotations
@@ -57,6 +57,15 @@ class EvidenceCollectionUnavailableError(DocsError):
     code = "EVIDENCE_COLLECTION_UNAVAILABLE"
     input_error = True
     fix = f"Run it through the project environment, which has pytest: {DEVKIT} docs evidence"
+
+
+class EvidenceAreaNoMatchNotice(DocsError):
+    """``devkit docs evidence --area``: no area of the selected capabilities contains the text, so the report is empty
+    (``NOTICE``); the message names the text and the ``fix`` the existing areas of the selection."""
+
+    code = "EVIDENCE_AREA_NO_MATCH"
+    level = Level.NOTICE
+    fix = f"Pass a text a capability's frontmatter area contains ({DEVKIT} docs list capability shows them)"
 
 
 class RuleEvidenceUncollectedWarning(DocsError):
