@@ -19,7 +19,7 @@ delegated assignments and verify returned results (`SPEC-adaptive-assignment-cli
 
 `devkit-catalog` holds content only and declares no runtime requirement. Projects that never use adaptive
 development select its other bundles, and `devkit bundle snapshot` accepts a source only while it has no runtime
-requirement and no entry point besides `devkit.bundles` (`CAP-DIST-in-repo-bundles` §8). Code for adaptive
+requirement and no entry point besides `devkit.bundles` (`CAP-DIST-in-repo-bundles` §7). Code for adaptive
 development inside the catalog would end both properties for every catalog bundle.
 
 A project selects the bundle by its name `adaptive-dev` in `.devkit/config.toml`, and the receipt records the
