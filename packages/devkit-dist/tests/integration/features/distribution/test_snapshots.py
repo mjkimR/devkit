@@ -190,7 +190,17 @@ def test_unsupported_python_is_rejected_before_destination_writes(checkout, expr
     assert not destination.exists() and not (root / "tools").exists()
 
 
-@pytest.mark.parametrize("mutation", ["dependency", "command", "initializer", "mapping", "hook", "workflow"])
+@pytest.mark.parametrize(
+    "mutation",
+    [
+        "dependency",
+        "command",
+        pytest.param("initializer", marks=pytest.mark.contract("CAP-DIST-in-repo-bundles#snapshot-source")),
+        "mapping",
+        "hook",
+        "workflow",
+    ],
+)
 @pytest.mark.contract("CAP-DIST-in-repo-bundles#supported-inputs")
 def test_unsupported_provider_metadata_and_declarative_references(checkout, mutation: str) -> None:
     _, source, destination = checkout

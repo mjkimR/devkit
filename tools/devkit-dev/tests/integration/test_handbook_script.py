@@ -289,7 +289,11 @@ def test_a_complete_handbook_verifies(script, handbook):
         ("Run `devkit sync --no-such-option`.", "HANDBOOK_COMMAND_UNKNOWN"),
         (f"[Gone](https://github.com/{REPOSITORY}/blob/v0.2.0/docs/gone.md)", "HANDBOOK_SOURCE_MISSING"),
         (f"[Main](https://github.com/{REPOSITORY}/blob/main/docs/glossary.md)", "HANDBOOK_LINK_REF"),
-        ("Readers MUST read this.", "HANDBOOK_NORMATIVE_KEYWORD"),
+        pytest.param(
+            "Readers MUST read this.",
+            "HANDBOOK_NORMATIVE_KEYWORD",
+            marks=pytest.mark.contract("CAP-DLV-release-handbook#wording"),
+        ),
         ("[Next](missing.md)", "HANDBOOK_LINK_BROKEN"),
     ],
 )

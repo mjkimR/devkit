@@ -162,7 +162,11 @@ def test_a_long_command_is_cut_on_the_run_line_and_kept_in_json() -> None:
     args = [f"tests/test_{i:03}.py" for i in range(100)]
     result = _run("--", PY, "-c", "print('1 passed in 0.1s')", *args)
     line = result.stdout.splitlines()[0]
-    assert re.match(r'\[RUN: ".{1,200} \.\.\. \+\d+ args" outcome=passed ', line), line
+    match = re.match(r'\[RUN: ("(?:[^"\\]|\\.)*") outcome=passed ', line)
+    assert match, line
+    # The budget counts the shown command, not the JSON escapes the quoted field adds to it.
+    command = re.fullmatch(r"(.+) \.\.\. \+\d+ args", json.loads(match[1]))
+    assert command and len(command[1]) <= 200, line
     assert "tests/test_099.py" not in line
     shown = _run("--format", "json", "--", PY, "-c", "print('1 passed in 0.1s')", *args)
     assert json.loads(shown.stdout)["command"][-1] == "tests/test_099.py"
