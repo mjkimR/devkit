@@ -1,0 +1,18 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-04T03:08:39.159762Z'
+status: completed
+summary: 'devkit spec proposal settle-conflicts added to the devkit-spec proposals feature: three-way ID-only classification against the merge base, other side staged unchanged, everything else listed unsettled; recovery and post-handoff guidance name it; CAP-DLV-proposal-handoff rules 3-5 delivered'
+findings: []
+assumptions:
+- A non-UTF-8 conflicted path name is reported unsettled reason=unreadable (review P3 fix)
+checks:
+  tests: 'PASS just test-affected --base 3eb34b346: 1836 passed'
+  build: PASS ruff check, ruff format --check, pyright packages/devkit-spec 0 errors; devkit sync --check exit 0
+  lint: PASS devkit rules check --ci --base 3eb34b346; git diff --check
+  replay: 'PASS AC-08: 4 milestone merges, 10/10 files settled, exit 0 each'
+diff_scope:
+  base: 3eb34b3464441ec06dd862883b327a3efb4767bb
+  head: 283fd0eaada917976b09f7fd6696dbe2bdfa5f0a
