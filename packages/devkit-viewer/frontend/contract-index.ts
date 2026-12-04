@@ -1,4 +1,4 @@
-// scripts/viewer.sh contract-index: write the frontend suite's contract index to DEVKIT_CONTRACT_INDEX
+// scripts/viewer.sh contract-index [CONFIG]: write the frontend suite's contract index to DEVKIT_CONTRACT_INDEX
 // (CAP-VIEW-repository-viewer section 6.1). Vitest's CLI list mode calls no reporter, so the collected tree comes from
 // its Node API: collect with staticParse off imports each test file and runs no test body (ADR-vitest-rule-tags).
 import { writeFileSync } from 'node:fs';
@@ -20,7 +20,13 @@ function containsOnly(module: object): boolean {
 	return (module as { task?: { containsOnly?: boolean } }).task?.containsOnly === true;
 }
 
-const vitest = await createVitest('test', { watch: false, reporters: [] });
+// An optional Vitest config path replaces vite.config.ts (the writer's own tests collect fixture files with it).
+const config = process.argv[2];
+const vitest = await createVitest('test', {
+	watch: false,
+	reporters: [],
+	...(config ? { config } : {})
+});
 let modules: CollectedModule[];
 let unhandled: string[];
 try {

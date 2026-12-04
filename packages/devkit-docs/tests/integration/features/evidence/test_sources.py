@@ -156,8 +156,7 @@ def test_a_failing_source_fails_the_report_with_its_setup(
     assert "[FIX]    just viewer install" in result.stderr
     if mode == "fail":
         assert "vitest missing" in result.stderr
-    (project / "seen.json").unlink()
-    assert not list(tmp_path.glob("**/contract-index.json"))
+    assert not Path(json.loads((project / "seen.json").read_text())["index"]).parent.exists()
 
 
 @pytest.mark.contract("CAP-DOCS-contract-evidence#source-failure")
