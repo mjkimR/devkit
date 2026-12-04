@@ -1,0 +1,23 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-04T05:56:38.612655Z'
+status: completed
+summary: 'Development of SPEC-review-verified-rules through the final change report: review marker feature, guidance and sync output, backfill of 149 rules (136 review, 13 test-missing, table in materials/backfill-judgment.md), Living Spec fold; review-01 P2 and reconcile-check-01 two P3 resolved; feedback FB-delivery-evidence-skip-codes-miss-source-failure recorded. Sync output .devkit/installation.json committed with the bundle edits. Integration is left to the Host.'
+findings: []
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected 3168 passed; devkit-docs evidence e2e 9 passed
+  lint: PASS just lint-check; just check; devkit rules check --ci --base f0e1b9253
+diff_scope:
+  base: ''
+  head: 1bf504ea3cd65e77ba556694c8b005527e015881
+scope_extensions:
+- path: docs/steering/glossary.md
+  task: 2
+  reason: the Rule status entry restates the CAP-DOCS-contract-evidence status values, which gain review
+  requirements:
+  - AC-02
+  - AC-03
+activity_effort: medium
