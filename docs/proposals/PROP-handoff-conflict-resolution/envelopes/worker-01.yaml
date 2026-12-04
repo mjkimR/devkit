@@ -1,0 +1,26 @@
+kind: worker
+stage: direction-handoff
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-04T02:05:27.786541Z'
+status: needs_input
+summary: 'Planning turn 1: status reviewing; replayed the milestone''s 4 manual base merges (10 conflicted files, all settleable); recommended a devkit-spec command (settle-conflicts) that settles ID-only conflicts by a three-way check against the merge base with the PROP-to-SPEC map of both committed trees and stages the winning side unchanged, integration unchanged; option A deferred, B not taken. Planned rules 3-5 in CAP-DLV-proposal-handoff, target-docs, boundaries; size M, dev_effort medium. scout-01, challenger-01 (1 P1, 2 P2, 2 P3 all folded, reverify-01), feedback-01. One question on path scope.'
+findings: []
+checks: {}
+diff_scope:
+  base: ''
+  head: a6c3387d41e5633762d2bd3401a83572aab527df
+questions:
+- id: q1
+  title: Paths settle-conflicts may settle
+  prompt: Should the command classify every unmerged Markdown path of the handoff rewrite scan set, or only files under docs/proposals/ and docs/decisions/ where the milestone conflicts occurred?
+  context: The handoff rewrites IDs in every Markdown file under docs/ and specs/ (capabilities, use cases, feedback included), so the same ID-only conflict can appear outside the two observed directories. Safety comes from the three-way check against the merge base, not from the path, and a path that fails the check is always left to the Host. A narrower scope settles fewer cases by hand-written exclusion; the planned rule 3 in CAP-DLV-proposal-handoff currently says the whole scan set.
+  options:
+  - id: a
+    description: The whole rewrite scan set (Markdown under docs/ and specs/, completed spec bundles excluded), as planned rule 3 states.
+    recommended: true
+  - id: b
+    description: Only docs/proposals/PROP-*/ and docs/decisions/; any other conflicted path is left to the Host even when ID-only.
+    recommended: false
+  allow_note: true
+activity_effort: medium
