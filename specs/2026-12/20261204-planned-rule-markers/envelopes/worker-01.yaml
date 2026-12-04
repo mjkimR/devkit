@@ -1,0 +1,33 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-03T23:42:51.790686Z'
+status: failed
+summary: 'Development turn 1 from specify to final change report at medium: spec/plan/tasks; marker parsing, rule record and marker references in devkit-docs (memo v3); RULE-document-reference exemption; spec-planned-rules hygiene notices; worker-inspect planned-rules scope; target-docs scaffold; docs and spec bundle guidance per blueprint section 5; twelve Living Spec documents. code-reviewer review-01: 2 P3 resolved in reverify-01 (feedback files, recorded deviation); reconcile-reviewer reconcile-check-01: 1 P1, 1 P2, 2 P3 fixed and self-verified in reconcile-check-02. Sync output: .devkit/installation.json. Outcome: behavioral, no baseline measurement named by the spec; before/after shown by tests. Problem: the P1 fix edits ARCH-04-1-ecosystem-boundaries, a protected tree Tier B cannot admit.'
+findings: []
+checks:
+  sync_start: PASS exit=0
+  tests: 'PASS just test-affected --base 6147e6683: 7255 passed, 1 known pre-existing failure (compact long-path RUN)'
+  lint: PASS ruff, pyright, rules check --ci --base 6147e6683, git diff --check, devkit sync --check
+  inspect: 'FAIL devkit spec worker inspect --base 6147e6683: scope_extensions protected tree docs/architecture/ARCH-04-1-ecosystem-boundaries.md'
+diff_scope:
+  base: ''
+  head: be36ebeec4cd6d60591325faf0d80ac258ad28ee
+scope_extensions:
+- path: docs/architecture/ARCH-04-1-ecosystem-boundaries.md
+  task: 6
+  reason: restates the planning-worker write scope of CAP-DLV-delivery-roles that this change widens
+  requirements:
+  - AC-09
+- path: docs/usecases/delivery/UC-plan-and-hand-off-a-proposal.md
+  task: 6
+  reason: restates CAP-DLV-proposal-planning rules 13 and 17 that this change adds to Planning
+  requirements:
+  - AC-09
+problem:
+  cause: 'reconcile-check-01 P1: ARCH-04-1-ecosystem-boundaries Planning Worker row contradicted the widened planning-worker write scope (CAP-DLV-delivery-roles, ADR-planned-direction-placement 3); the fix (one table row, commit beea12ac0) is in docs/architecture/, a protected tree outside the initial write scope, so worker inspect fails scope_extensions'
+  attempts:
+  - Recorded the edit as a Tier B scope extension of task 6; inspect refuses protected trees for Tier B. All other checks pass.
+  recovery: Host authorizes the one-row ARCH-04-1 edit as in scope (it restates the delivery-roles write row this spec changes) and accepts the range; or reverts that row and keeps the P1 as follow-up work
+activity_effort: medium
