@@ -52,4 +52,4 @@ reported fixed=0 or rewrote only IDs.
 
 ## Resolution
 
-- **Disposition**: PROP-handoff-conflict-resolution: Backlog draft; Planning chooses among a Host playbook or script (preferred), integration-side resolution, or no sibling rewrite.
+- **Disposition**: SPEC-handoff-conflict-resolution (handed off from PROP-handoff-conflict-resolution, integrated in 01507b814): `devkit spec proposal settle-conflicts` settles ID-only handoff rewrite conflicts in a base merge and lists every conflict holding a real edit (CAP-DLV-proposal-handoff); integration-side settling stays out of scope until the remaining stop costs too much.
