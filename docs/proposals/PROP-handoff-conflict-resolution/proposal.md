@@ -81,7 +81,7 @@ resolution mechanically, with no change to integration or handoff.
 | --- | --- | --- | --- |
 | Change | A `devkit-spec` command run in the task worktree during the base merge; recovery guidance names it | A content-writing settler in `devkit-agt` integration, fed an ID map from `devkit-spec` through a new extension point | Handoff skips open sibling proposals |
 | Integrations still stopped | Yes, the Host runs one command and continues | No | No, but later handoffs refuse on dangling `depends_on` |
-| Safety check | Three-way per path (3.3) | Same check, plus a `rules check` on the built tree | None needed |
+| Safety check | Three-way per path against the merge base (3.3) | Same check, plus a `rules check` on the built tree | None needed |
 | Contract cost | New command in `CAP-DLV-proposal-handoff`; integration unchanged | New ADR: integration authors content; settler model, extension point, disclosure notice | Reverses the decision kept in `FB-handoff-rewrite-edits-sibling-draft` |
 | Size | M | L | S, plus the dangling-reference cost |
 
@@ -95,29 +95,35 @@ the error-prone part. Option B is not taken.
 ### 3.3 Classifier (Q2)
 
 Per unmerged path, read the merge base (stage 1), the task side (stage 2) and the base side (stage 3). A side is
-**ID-only** when it exists in stage 1, differs from it, and equals it after normalization: each document ID reference
-(the positions `RULE-document-reference` reads: frontmatter reference fields, a lone ID in a code span, `[ID]` in
-prose) is replaced by the ID `current_id` resolves it to on the working tree, and `[ID]` is written `` `ID` `` as the
-handoff writes it. A deleted side is never ID-only.
+**ID-only** when it exists in stage 1, differs from it, and equals it once the same replacement is applied to both
+texts: in the reference positions the handoff's ID rewrite reads (`CAP-DLV-proposal-handoff` 4.3), each
+`PROP-<slug>` becomes `SPEC-<slug>` when the committed tree of either side (`HEAD` or `MERGE_HEAD`) declares
+`SPEC-<slug>`, and `[ID]` is written `` `ID` ``. The map is read from the two committed trees, never the working
+tree: in a modify/delete conflict Git leaves the handed-off `PROP-<slug>` file on disk, where it still declares its ID
+(challenger-01 finding 1). Aliases and `PADR-` IDs take no part; no tree-derivable PADR-to-ADR map exists. A deleted
+side and a stage that cannot be read as a document are never ID-only.
 
-- If one side is ID-only, the other side wins: its deletion, or its content with the same ID replacement applied.
-  If both are ID-only (crossing rewrites on one line), the base side wins with the replacement applied.
-- Otherwise the conflict is real and stays unmerged for the Host. This covers any non-ID edit on both sides, a
-  difference only in a `PADR-` reference (no tree-derivable map), a relative-link rewrite, a path with no stage 1, a
-  non-Markdown or binary path and any path outside the rewrite scan set.
+- If one side is ID-only, the other side wins unchanged: its deletion, or its stage as committed. If both are
+  ID-only (crossing rewrites on one line), the base side wins. The ID repair of the result is the recovery's existing
+  `devkit rules fix` step, which resolves on the settled working tree, where the handed-off proposal is gone
+  (challenger-01 finding 5).
+- Otherwise the conflict stays unmerged for the Host: any non-ID edit on both sides, a difference only in a `PADR-`
+  reference, a relative-link rewrite, a path with no stage 1, an unreadable stage, a rename or other conflict type, a
+  non-Markdown path and any path outside the rewrite scan set.
 
 The comparison is with the merge base, never side against side: comparing the two sides would drop the base's real
 edit in `ddd0dc4e6` and fail the crossing rewrite in `4beac93d7`. Under `docs/decisions/` the same rule applies: the
-result keeps one side's text verbatim apart from ID repairs, which the constitution allows on an existing ADR; any
-other ADR edit on both sides stays with the Host. Replayed on the milestone, the rule settles all 10 files
-(`materials/conflict-replay.md`).
+result is one side's committed text, and the following ID repair is a reference repair the constitution allows on an
+existing ADR; any other ADR edit on both sides stays with the Host. Replayed with this map on the four merges, the
+rule settles all 10 files (`materials/conflict-replay.md`, `materials/classify_replay.py`).
 
 ### 3.4 Planning decisions
 
 - The command is `devkit spec proposal settle-conflicts`, in the `proposals` feature of `devkit-spec` (its declared
   dependencies already cover `devkit_agt.features.worktree` and `devkit_docs.features.documents`; no new feature
   edge). Integration (`packages/devkit/`) does not change.
-- It stages what it settles and never commits, aborts the merge or touches a path Git did not leave unmerged.
+- It stages the winning stage or deletion unchanged and never commits, aborts the merge, writes merged content or
+  touches a path Git did not leave unmerged; like `GeneratedSeeding`, it chooses a side.
 - The `spec-integrate` recovery runs it right after `devkit generated resolve`; the `spec-next` post-handoff sibling
   recipe is replaced by a pointer to it. `devkit rules fix` and `devkit sync` stay in the recovery as today.
 - `RULE-document-reference` and the handoff rewrite do not change; a PADR-to-ADR map is out of scope.
@@ -132,8 +138,9 @@ other ADR edit on both sides stays with the Host. Replayed on the milestone, the
 ### 3.6 Verification baseline
 
 Development reproduces each class in a temporary repository fixture (modify/delete each way, crossing rewrites,
-ID rewrite against a real edit, a real conflict left, a `PADR-` difference left, not merging refused). No base
-measurement is needed.
+ID rewrite against a real edit, a real conflict left, a `PADR-` difference left, an unreadable stage left, not
+merging refused), and replays the four milestone merges of `materials/conflict-replay.md` with the real classifier
+(all 10 files settled). No base measurement is needed.
 
 ## 4. Lifecycle & Retirement Criteria
 <!--

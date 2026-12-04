@@ -19,7 +19,7 @@ This is the future contract for `PROP-handoff-conflict-resolution`. The planned 
 | Need | Before | After |
 | --- | --- | --- |
 | Base merge stops on sibling proposal files | Hand-settle each path: `git checkout --theirs` (fails on a base deletion), `devkit rules fix` | `uv run devkit spec proposal settle-conflicts` settles every ID-only path and stages it |
-| Tell an ID rewrite from a real edit | Read the hunks | Three-way check against the merge base (rules 3-4); real conflicts stay unmerged and are listed |
+| Tell an ID rewrite from a real edit | Read the hunks | Three-way check against the merge base with the PROP-to-SPEC map of both committed trees (rule 3); the other side wins unchanged (rule 4); real conflicts stay unmerged and are listed |
 | A promoted ADR conflicts on a citation line | Hand-settle | Same rule; any non-ID ADR edit stays with the Host |
 
 ## `CAP-DLV-proposal-handoff`
@@ -34,9 +34,12 @@ This is the future contract for `PROP-handoff-conflict-resolution`. The planned 
 - Section 4.5: add `uv run devkit spec proposal settle-conflicts` (task worktree, merge in progress; no slug).
 - Section 4.6: add the output lines:
   - `[SETTLED: <path> kept=base|task result=content|deleted]` per settled path;
-  - `[UNSETTLED: <path> reason=content|no-base|not-markdown|outside-scan]` per path left unmerged;
+  - `[UNSETTLED: <path> reason=content|no-base|unreadable|conflict-type|not-markdown|outside-scan]` per path left
+    unmerged;
   - `[CONFLICTS: settled=<n> unsettled=<n>]`, then `[NEXT_CMD: uv run devkit rules fix]` when none remains.
   JSON: `{"settled": [{"path", "kept", "result"}], "unsettled": [{"path", "reason"}]}`.
+- Section 4.8 preamble: `settle-conflicts` exits `1` when unmerged paths remain (a negative result, not a warning)
+  and `2` when it refuses; the composed-handoff meaning of `1` stays.
 - Section 4.8: `SPEC_MERGE_NOT_IN_PROGRESS` (`ERROR`, `INPUT_ERROR`): no merge is in progress in the worktree;
   nothing changed (exit `2`). `SPEC_CONFLICTS_REMAIN` (`NOTICE`): unmerged paths remain, listed by `[UNSETTLED]`;
   `[ACTION]` resolves them by hand (exit `1`). Development may rename the codes within the `SPEC_` prefix.

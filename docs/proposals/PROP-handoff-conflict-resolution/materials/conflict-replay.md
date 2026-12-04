@@ -16,9 +16,13 @@ further merges of `main` into `plan-*` branches (`99910a26b`, `2caf6bc3c`, `94e4
 
 ## Three-way classification
 
-For each conflicted file, each side was compared with the merge base after a normalization that maps `PROP-x` to
-`SPEC-x`, `PADR-x` to `ADR-x` and `[ID]` to `` `ID` `` (a crude stand-in for the precise handed-off ID map).
-"id-only" means the side changed the file and the change disappears under the normalization.
+For each conflicted file, each side was compared with the merge base after the same replacement on both texts:
+`PROP-<slug>` becomes `SPEC-<slug>` when the committed tree of either merge parent declares `SPEC-<slug>` (an
+`id: SPEC-<slug>` line under `specs/`), and `[SPEC-<slug>]` is written `` `SPEC-<slug>` ``. No alias or `PADR-` map
+is used, and the working tree is not read. "id-only" means the side changed the file and the change disappears under
+the replacement. The probe is `classify_replay.py` (`python3 -I classify_replay.py <repo> <merge>...`); it replaces IDs
+anywhere in the text, a superset of the reference positions the command reads, so Development's replay with the real
+reader is the binding check. An earlier crude run that mapped every `PROP-` and `PADR-` ID gave the same table.
 
 | Merge | File | Task side | Base side |
 | --- | --- | --- | --- |
@@ -37,14 +41,12 @@ In every file at least one side's change is id-only. Two shapes matter for the c
 
 - **Crossing rewrites** (`4beac93d7`, the ADR): one line, each side rewrote a different sibling ID
   (`PROP-rule-status-lookup` to `SPEC-...` on the task side, `PROP-reconcile-rule-evidence` to `SPEC-...` on the
-  base). Comparing the two sides with each other fails; neither side alone is current. Taking either side and
-  rerunning the ID repair is correct.
+  base). Comparing the two sides with each other fails; neither side alone is current. Taking the base side and
+  running `devkit rules fix` afterwards is correct.
 - **ID rewrite against a real edit** (`ddd0dc4e6`, `8efdcf2cf` platform): the base added a dependency and sequencing
   prose at acceptance, the task side only rewrote an ID. Comparing the two sides fails; comparing the task side with
-  the merge base shows it is id-only, so the base side wins and the ID repair reapplies the rewrite.
+  the merge base shows it is id-only, so the base side wins and `devkit rules fix` reapplies the rewrite.
 
 So the criterion is three-way: a side whose change against the merge base is only handed-off ID rewrites yields to
 the other side (its content, or its deletion), and the ID repair runs afterwards. When neither side is id-only, the
 conflict is real and stays with the Host.
-
-Script used: a throwaway Python probe in the session scratchpad (not kept); its logic is the paragraph above.
