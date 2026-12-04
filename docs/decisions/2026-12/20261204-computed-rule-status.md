@@ -1,20 +1,20 @@
 ---
-id: PADR-computed-rule-status
+id: ADR-computed-rule-status
 title: Computed rule status in the evidence feature
 summary: Rule status is computed on every call by the evidence feature from the rule record's marker and one contract-marker collection, with precedence planned, partial, implemented, unverified, no cache, and the per-area report served by devkit docs evidence.
-proposal: PROP-rule-status-lookup
-status: draft
+proposal: SPEC-rule-status-lookup
+status: accepted
 created_at: 2026-12-03
 ---
 
-# [PADR-computed-rule-status] Computed rule status in the evidence feature
+# [ADR-computed-rule-status] Computed rule status in the evidence feature
 
 ## 1. Context & Problem Statement
 
 The user decided that a capability rule's status is computed, never hand-written: `implemented` when the rule has at
 least one existing, collected `contract` marker test, `unverified` when it has none, `planned` when the rule carries
 the in-text planned marker and `partial` when it carries the partial marker; no test result is fetched or stored and
-no verification commit is kept (`PROP-rule-status-lookup` directions 3 and 4). `CAP-DOCS-contract-evidence` already
+no verification commit is kept (`SPEC-rule-status-lookup` directions 3 and 4). `CAP-DOCS-contract-evidence` already
 collects the marker tests with one `pytest --collect-only --contract-index` run (`ADR-collected-rule-evidence`) and
 excludes skipped and unconditionally expected-to-fail tests from the count; `ADR-rule-markers` of
 `SPEC-planned-rule-markers` adds `marker` and `work` to the document index's rule record. This decision fixes which
@@ -44,7 +44,7 @@ Collection:
 
 | Option | `docs show` latency | State |
 | --- | --- | --- |
-| A. One collection per command call, shared by every ID of the call | One collection (9.3 s wall at the Planning head, `materials/planning-evidence.md`) | None |
+| A. One collection per command call, shared by every ID of the call | One collection (9.3 s wall at the Planning head, `docs/materials/2026-12/20261204-rule-status-lookup/planning-evidence.md`) | None |
 | B. A cache keyed by a hash of the test tree and configuration | Fast on a hit | A stored file, invalidation rules, a second source of truth that `CAP-DOCS-contract-evidence` excludes |
 
 Per-area report: (a) extend `devkit docs evidence`, which already selects by `--area`, prints JSON and anchors the
@@ -62,7 +62,7 @@ Chosen: owner A, collection A, report (a).
    any, remain visible.
 2. **Owner**: `devkit_docs.features.evidence` computes status in a pure service over a rule record and its
    collected tests, and exposes it through its use cases; no other feature computes it. Status needs no new
-   `feature_dependencies` edge (the rule-level entrypoints of `PADR-rule-show` add one, evidence → governance).
+   `feature_dependencies` edge (the rule-level entrypoints of `ADR-rule-show` add one, evidence → governance).
 3. **No cache**: every command call runs exactly one collection through `CollectEvidenceUseCase`, whatever the
    number of IDs, and keeps nothing after it exits.
 4. **Per-area report**: `devkit docs evidence` reports each rule's `status`, `marker` and `work`, in text as

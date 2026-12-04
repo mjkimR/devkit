@@ -69,7 +69,7 @@ Scope:
 - Add the item-level view to the `drift-reconciliation` playbook.
 
 Sequencing: Depends on `SPEC-planned-rule-markers`, which writes the planned marker and the `spec-sync` step that
-removes it on delivery; this proposal extends that step. `PROP-rule-status-lookup` is not a prerequisite (Planning
+removes it on delivery; this proposal extends that step. `SPEC-rule-status-lookup` is not a prerequisite (Planning
 decisions below).
 
 Non-Goals:
@@ -102,7 +102,7 @@ Transition cost is not a constraint (user).
   `reconcile-check` summary; it never blocks reconcile.
 - **Import edges**: none. No source in `devkit-spec` or `devkit-docs` changes, and `.devkit/architecture.toml` is
   unchanged.
-- **Dependencies**: `PROP-rule-status-lookup` is dropped from `depends_on`: once a delivered rule's marker is removed,
+- **Dependencies**: `SPEC-rule-status-lookup` is dropped from `depends_on`: once a delivered rule's marker is removed,
   its computed status is exactly whether `devkit docs evidence` lists a counted test, so the check needs nothing the
   status lookup adds. Either order of integration works.
 - **Exact text** (bundle text cites no repository document IDs):

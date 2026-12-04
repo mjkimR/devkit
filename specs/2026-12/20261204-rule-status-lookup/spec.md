@@ -1,40 +1,28 @@
 ---
-id: PROP-rule-status-lookup
+id: SPEC-rule-status-lookup
 title: Computed rule status from contract markers, rule lookup and per-area status report
 summary: Computes rule status from collected contract markers and in-text markers with no stored state, and adds a rule lookup and a per-area JSON status report generated at HEAD.
-status: accepted                     # draft | reviewing | accepted | rejected
-created_at: 2026-12-03
-target_area: capabilities/documents/
-priority: high                        # critical | high | medium | low
-size: M                               # S | M | L | XL (XL: would need two or more specs or task kinds; decompose before Planning)
-planning_effort: medium               # low | medium | high (hint for Planning)
-dev_effort: medium                    # low | medium | high (hint for Development)
-milestone: MS-capability-contract-status
-depends_on: [SPEC-contract-test-marker, SPEC-planned-rule-markers]
-boundaries:
-  owns:
-    - packages/devkit-docs/src/devkit_docs/
-    - packages/devkit-docs/tests/unit/features/evidence/
-    - packages/devkit-docs/tests/integration/features/evidence/
-    - packages/devkit-docs/tests/e2e/features/evidence/
-    - packages/devkit-docs/tests/support/
-    - packages/devkit-docs/README.md
-    - .devkit/architecture.toml
-    - docs/capabilities/documents/
-    - docs/capabilities/traceability/CAP-TRACE-code-entrypoints.md
-    - docs/steering/glossary.md
-    - docs/architecture/ARCH-05-2-components.md
-  excludes:
-    - docs/decisions/
-    - specs/
-task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>
+status: planned
+created: 2026-12-04
+depends_on:
+  - SPEC-contract-test-marker
+  - SPEC-planned-rule-markers
 decomposed_from: PROP-capability-contract-status
-workflow: sdd-proposal
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-rule-status-lookup] Computed rule status from contract markers, rule lookup and per-area status report
+# [SPEC-rule-status-lookup] Computed rule status from contract markers, rule lookup and per-area status report
 
-## 1. Background & Hypothesis
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-rule-status-lookup on 2026-12-04.
+- **Preserved Materials**: `docs/materials/2026-12/20261204-rule-status-lookup`
+- Target Docs Blueprint: `PROP-rule-status-lookup-target` (Living Spec targets for this plan and reconcile.md)
+
+### 1. Background & Hypothesis
 
 This proposal is decomposed from the draft ~~PROP-capability-contract-status~~ (size XL, last present at 18da2c8dd). That draft found that
 capability documents must describe current behavior only (`living-spec-writing`; spec constitution §2 calls `docs/`
@@ -53,17 +41,36 @@ from those tests and from a visible in-text marker, and accepted direction is wr
 agents read one contract for both current behavior and the direction to stay compatible with, and evidence gaps become
 measurable instead of anecdotal.
 
-## 2. Technical Spike Questions
+## 2. User Stories
+
+- **US-1**: As a developer/agent, I want to implement Computed rule status from contract markers, rule lookup and per-area status report so that system capabilities are extended.
+
+## 3. Non-Goals
+
+1. **Scope Excluded**: <what this change will not do>
+
+## 4. Acceptance Criteria & Behavioral Contracts
+
+### [AC-01] <scenario>
+- **Given** <precondition>
+- **When** <action>
+- **Then** <expected result>
+
+## 5. Carried Proposal Notes
+
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+
+### 2. Technical Spike Questions
 
 - **Q3'** (settled by `SPEC-contract-test-marker`): the lookup and the report obtain the collected-marker set only
   through `devkit_docs.features.evidence.usecases.collect` (one `pytest --collect-only --contract-index` run),
   so they count exactly what collection validated.
-- **Q5** (settled, `PADR-computed-rule-status`, `PADR-rule-show`): `devkit_docs.features.evidence` computes status
+- **Q5** (settled, `ADR-computed-rule-status`, `ADR-rule-show`): `devkit_docs.features.evidence` computes status
   and serves both the new `devkit docs show <CAP ID>#<slug>...` and the per-area report, which is
   `devkit docs evidence` extended with status. Status needs no new edge; rule-level entrypoints (user decision, q1) add
   `feature_dependencies.evidence += devkit_docs.features.governance` to reuse the entrypoint path contract.
 
-## 3. Proposed Design & Impact
+### 3. Proposed Design & Impact
 
 Decided direction inherited from the parent (user), numbered as in the parent:
 
@@ -83,14 +90,14 @@ Decided direction inherited from the parent (user), numbered as in the parent:
 
 Scope:
 
-- Compute `implemented`, `unverified`, `planned` and `partial` with no stored state (`PADR-computed-rule-status`).
+- Compute `implemented`, `unverified`, `planned` and `partial` with no stored state (`ADR-computed-rule-status`).
 - `devkit docs show <CAP ID>#<slug>...` assembles the rule text, existing in-rule decision citations with their
   status, evidence tests as node IDs (no results), optional file-level entrypoints and the planned marker
-  (`PADR-rule-show`).
+  (`ADR-rule-show`).
 - A per-area JSON status report generated at HEAD, never stored: `devkit docs evidence --area <text> --limit 0
   --format json` with status per rule and per-status counts.
 - Non-existent ADR citations: covered by the existing `RULE-document-reference`; no new `RULE-*` check
-  (`PADR-rule-show` decision 11, `materials/planning-evidence.md`).
+  (`ADR-rule-show` decision 11, `docs/materials/2026-12/20261204-rule-status-lookup/planning-evidence.md`).
 - The `feature_dependencies` edge `evidence` → `devkit_docs.features.governance` for rule-level entrypoints (none
   for status: the evidence feature already depends on `devkit_docs.features.documents`).
 - Living Spec and guidance changes listed in `target-docs.md`.
@@ -110,14 +117,14 @@ Non-Goals:
 
 Transition cost is not a constraint (user).
 
-### Planning decisions
+#### Planning decisions
 
 - Owner, status precedence (`planned` > `partial` > `implemented` > `unverified`, counts kept beside), no cache and
-  the per-area report as an extension of `devkit docs evidence`: `PADR-computed-rule-status`.
+  the per-area report as an extension of `devkit docs evidence`: `ADR-computed-rule-status`.
 - `devkit docs show` as a new evidence-feature command, its parts, sentinels, JSON, codes and exit:
-  `PADR-rule-show`. `resolve` stays collection-free and keeps `document_status`.
+  `ADR-rule-show`. `resolve` stays collection-free and keeps `document_status`.
 - Caching: one collection per call, shared by every ID of the call (9.3 s wall on this repository,
-  `materials/planning-evidence.md`); a cache keyed by the test tree is rejected as stored state that
+  `docs/materials/2026-12/20261204-rule-status-lookup/planning-evidence.md`); a cache keyed by the test tree is rejected as stored state that
   `CAP-DOCS-contract-evidence` excludes.
 - The inherited scope item "a `RULE-*` check for ADR citations that do not exist" is met by
   `RULE-document-reference`, which already errors on every unresolved prose citation; the only unresolved `ADR-`
@@ -131,7 +138,7 @@ Transition cost is not a constraint (user).
 - `docs show` degrades when collection fails (user, q2): the full lookup without tests, status from the `planned`
   or `partial` marker or none, warning `RULE_EVIDENCE_UNCOLLECTED` naming the cause, exit `0` (`1` under
   `--strict`), so a rule stays readable where the plugin is off or a test module fails to import; `implemented` and
-  `unverified` are never shown without a collection (`PADR-rule-show` decision 2).
+  `unverified` are never shown without a collection (`ADR-rule-show` decision 2).
 - The per-area report reads the working tree and is labelled with the HEAD commit (`head`), as `devkit docs
   evidence` is today; it is never stored.
 - Development owns only the evidence test directories and `tests/support/` of `devkit-docs`, narrowing the overlap
@@ -139,7 +146,7 @@ Transition cost is not a constraint (user).
 - Size stays `M`: one feature of one package, two use cases and one command, plus Living Spec text. `dev_effort`
   stays `medium`.
 
-## 4. Lifecycle & Retirement Criteria
+### 4. Lifecycle & Retirement Criteria
 
 - Decomposed from ~~PROP-capability-contract-status~~ into `MS-capability-contract-status`; the parent draft is deleted in
   the decomposition commit.
@@ -149,3 +156,4 @@ Transition cost is not a constraint (user).
   proposal and keeps what is still useful (the rejection ADR when the rejection is lasting, research, open feedback,
   the prerequisite disposition), with the user's decision and reason as a decision sentence in its message (no quote);
   then devkit worktree finish plan-rule-status-lookup --discard deletes the Planning branch unmerged.
+

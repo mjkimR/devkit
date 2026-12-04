@@ -3,7 +3,7 @@ id: PROP-rule-status-lookup-target
 title: Rule status lookup target blueprint
 summary: "Plans the Living Spec and guidance changes that add computed rule status to devkit docs evidence and the rule lookup devkit docs show."
 status: draft
-proposal: PROP-rule-status-lookup
+proposal: SPEC-rule-status-lookup
 created_at: 2026-12-03
 targets:
   - file: docs/capabilities/documents/CAP-DOCS-contract-evidence.md
@@ -18,8 +18,8 @@ targets:
 
 # [PROP-rule-status-lookup-target] Rule status lookup target blueprint
 
-This is the future contract for `PROP-rule-status-lookup`; the owner documents stay unchanged during this Planning.
-Decisions: `PADR-computed-rule-status` (status values, owner, no cache, the per-area report) and `PADR-rule-show`
+This is the future contract for `SPEC-rule-status-lookup`; the owner documents stay unchanged during this Planning.
+Decisions: `ADR-computed-rule-status` (status values, owner, no cache, the per-area report) and `ADR-rule-show`
 (the lookup command and its output). The rule record fields `marker` and `work` come from `ADR-rule-markers` of
 `SPEC-planned-rule-markers`, whose Development integrates first.
 
@@ -38,14 +38,14 @@ Decisions: `PADR-computed-rule-status` (status values, owner, no cache, the per-
   `devkit docs show`; `entrypoints` unchanged (the `evidence` feature directory already covers the new code).
 - Section 2: remove the Out-of-Scope item "Computed rule status and a rule lookup that combines it with evidence";
   add both to In-Scope. Keep "Test results, stored reports, per-rule verification commits and a cache of the index".
-- New section 3.4 "Rule status" (the current 3.4 becomes 3.6), rules from `PADR-computed-rule-status` decision 1:
+- New section 3.4 "Rule status" (the current 3.4 becomes 3.6), rules from `ADR-computed-rule-status` decision 1:
   **Computed status** (the four values, their precedence and the counts kept beside them), **No stored status** (no
   field, file or cache; one collection per call), **Status is data** (exit `0` whatever the statuses).
 - Section 3.3 `devkit docs evidence`: a new rule **Status in the report**: each reported rule carries its status,
   `marker` and `work`, and the summary counts the whole selection per status; `covered`, `uncovered` and
   `--uncovered` keep their counted-test meaning, independent of status. Rule 1 states that the report reads the
   working tree and `head` names its HEAD commit.
-- New section 3.5 "`devkit docs show <CAP ID>#<slug>...`" with the rules of `PADR-rule-show` decisions 1-7, 10
+- New section 3.5 "`devkit docs show <CAP ID>#<slug>...`" with the rules of `ADR-rule-show` decisions 1-7, 10
   and 12: **Rule arguments only** (all argument errors reported before any collection), **One collection per call**,
   **Lookup without collection** (degraded output and `RULE_EVIDENCE_UNCOLLECTED`), **Decisions cited in the rule**
   (kinds `decision` and `proposal-decision`), **Rule entrypoints** (the opt-in `Entrypoints:` line, then the
@@ -53,7 +53,7 @@ Decisions: `PADR-computed-rule-status` (status values, owner, no cache, the per-
 - Section 4: the `show` signature in 4.2; `[RULE_EVIDENCE: ...]` gains `status=<status> marker=planned|partial|-
   work=<ID|->` after `conditional=`, and
   `[EVIDENCE_SUMMARY: ...]` gains `implemented=<n> unverified=<n> planned=<n> partial=<n>` after `uncovered=`; a new
-  4.x for `show` text (`PADR-rule-show` decision 8: `RULE_STATUS`, `RULE_DECISION`, `RULE_ENTRYPOINT`,
+  4.x for `show` text (`ADR-rule-show` decision 8: `RULE_STATUS`, `RULE_DECISION`, `RULE_ENTRYPOINT`,
   `EVIDENCE_TEST`, `RULE_SHOW`, then the `RULE_TEXT` blocks last); JSON: evidence rule items gain `status`, `marker`, `work`, its summary
   gains `statuses: {"implemented", "unverified", "planned", "partial"}`; the `show` object of decision 9. Exit codes
   and the error table name `show` beside `evidence` for every resolution code and for `ARGUMENT_INVALID` (a
@@ -112,4 +112,4 @@ status, decisions, entrypoints and evidence.
 - `docs/domain/`, `docs/designs/`, `docs/operations/`: no document covers documents or evidence (`rg evidence`
   over them matches only unrelated delivery and distribution text).
 - `CAP-DOCS-document-model`: the rule record gains `marker` and `work` through `SPEC-planned-rule-markers`, not here.
-- `CAP-GOV-spec-rules`: no new `RULE-*` check (`PADR-rule-show` decision 11).
+- `CAP-GOV-spec-rules`: no new `RULE-*` check (`ADR-rule-show` decision 11).
