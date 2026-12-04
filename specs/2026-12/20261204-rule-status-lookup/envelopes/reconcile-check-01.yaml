@@ -1,0 +1,29 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-04T00:06:54.932854Z'
+status: completed
+summary: 'reconcile-reviewer (independent, medium): reflection agrees with the code and covers the blueprint; formal_docs reasons hold; one P2 missing catalog target and one P3 missing rule'
+findings:
+- issue: The subcommand catalog of CAP-HARN-command-mount 4.2 lists no owner for devkit docs show (nor evidence); ARCH-05-1-containers 2.4 lists the devkit docs CLI as resolve, refs, list, search
+  evidence: docs/capabilities/harness/CAP-HARN-command-mount.md 4.2; docs/architecture/ARCH-05-1-containers.md:121
+  failure_condition: an agent looking up the owning contract of devkit docs show in the catalog finds none
+  suggested_action: add a devkit docs evidence, show row naming CAP-DOCS-contract-evidence; list show in ARCH-05-1 2.4 or say why not; list both as reconcile targets
+  resolution: open
+  severity: P2
+- issue: ADR-rule-show decision 6 (the lookup's tests in collection order with counted, reason, conditional) has no rule in CAP-DOCS-contract-evidence 3.5
+  evidence: docs/capabilities/documents/CAP-DOCS-contract-evidence.md 3.5; docs/decisions/2026-12/20261204-rule-show.md decision 6
+  failure_condition: a reimplementation from 3.5 has no stated selection or ordering contract for the lookup's tests
+  suggested_action: add a Rule tests rule to 3.5
+  resolution: open
+  severity: P3
+checks:
+  head_matches_diff_scope: PASS
+  evidence_uncovered: PASS rules=0
+  planned_markers: PASS
+  formal_docs_reasons: PASS
+  blueprint_coverage: PASS
+diff_scope:
+  base: 96da3f0d836f9111bcb7c0ba19a65de6eb661fb5
+  head: 4359a1928b902f10230c7d0b3d227dc10ec66929
