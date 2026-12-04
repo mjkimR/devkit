@@ -59,7 +59,8 @@ Hypothesis: a short in-text marker, read like `partial`, gives such rules a comp
 
 ## 3. Proposed Design & Impact
 
-Recommended direction, pending the question round (q1-q3 of this turn's `worker` envelope); recorded in
+Direction settled by the user in the question round (`envelopes/answer-01.yaml`: bare `[review]`, the counted test
+wins with `RULE_REVIEW_TESTED`, no prose conversion); recorded in
 `decisions/PADR-review-rule-status.md` and written as planned rules in `CAP-DOCS-document-model` section 3.6 rule 11,
 `CAP-DOCS-contract-evidence` section 3.4 rules 4-7, `CAP-GOV-spec-rules` section 3.18 rule 5 and
 `CAP-DLV-delivery-workflows` section 3 rule 18; `target-docs.md` lists the non-rule changes and the backfill.
@@ -79,11 +80,10 @@ Evidence: `materials/backfill-inventory.md` (149 non-viewer `unverified` rules a
   outranks the marker: the order is `planned`, `partial`, `implemented`, `review`, `unverified`, and the notice
   `RULE_REVIEW_TESTED` (never changing the exit) asks to drop a stale marker. Counted tests include every evidence
   source `PROP-frontend-contract-evidence` plans.
-- **Q3** (prose instead of a marker): recommended (q3 option a) that this backfill converts no rule to prose: every rule
-  is marked `review` or left `test-missing`, and a rule that states no obligation is rewritten in a separate change.
-  Conversion deletes a rule ID, and `devkit docs refs` misses citations in bundle assets and source comments
-  (`CAP-DOCS-document-model` section 3.5 rule 7). Under option b, conversion needs no obligation, empty `refs` and an
-  `rg` sweep of the rule ID over the repository.
+- **Q3** (prose instead of a marker): no (user): this backfill converts no rule to prose; every rule is marked
+  `review` or left `test-missing`, and a rule that states no obligation is rewritten in a separate change. Conversion
+  would delete a rule ID, and `devkit docs refs` misses citations in bundle assets and source comments
+  (`CAP-DOCS-document-model` section 3.5 rule 7).
 - **Q4** (reporting): `marker=review` and `status=review` in `evidence` and `show`, `review=<n>` in the summary and
   `"review"` in the JSON `statuses`; a repeatable `--status STATUS` filter on `evidence`; without a collection a
   `review` rule shows no status. Hygiene adds `SPEC_REVIEW_MALFORMED`; reconcile keeps
@@ -101,7 +101,7 @@ Evidence: `materials/backfill-inventory.md` (149 non-viewer `unverified` rules a
 4. **Guidance**: `capability-writing`, the capability template, `spec-sync`, `reconcile-reviewer` and the
    drift-reconciliation playbook name the marker and its criterion.
 5. **Backfill**: after the feature lands, Development judges each rule of the re-derived inventory once
-   (`review`, `test-missing` or, under Q3 option b, `prose`) against the criterion, records the table in its
+   (`review` or `test-missing`) against the criterion, records the table in its
    `materials/`, and adds the markers; the backfill writes no test. Verification: `--status unverified` lists exactly
    the `test-missing` rules plus the viewer rules still unverified, and `reconcile-reviewer` checks every added
    marker.
@@ -111,7 +111,7 @@ Evidence: `materials/backfill-inventory.md` (149 non-viewer `unverified` rules a
 - Challenger round 1 (`envelopes/challenger-01.yaml`) folded: one criterion wording in rule 11, rule 18, the PADR
   and the backfill; reconcile selects delivered rule IDs with `--uncovered`; handoff, not Development, writes the
   ADR pointers; retirement numbering fixed and the cross-proposal citation dropped; the PADR's supersession statement
-  names `ADR-rule-markers` clauses 4 and 8. Its Decision needed finding 7 is the question round.
+  names `ADR-rule-markers` clauses 4 and 8. Its Decision needed finding 7 was settled by the user's answers (q1-q3, choice a each).
 - No new feature edge: the change stays inside `devkit_docs.features.documents`, `devkit_docs.features.evidence`
   and `devkit_spec.features.governance`, whose edges exist.
 - No parse memo version change: its fingerprint covers the parser source.

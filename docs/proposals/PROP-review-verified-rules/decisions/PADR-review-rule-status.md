@@ -46,7 +46,7 @@ that will be review-verified takes `[review]` when its Development removes `[pla
 
 ## 4. Decision Outcome
 
-Chosen: form (a), precedence (a), one marker per rule.
+Chosen (user): form (a), precedence (a), one marker per rule.
 
 1. **Marker**: `review` is the third lower-case marker keyword, read in the positions and with the separators of
    `ADR-rule-markers` decision 1. Its valid form is a bare `[review]`; an argument or a missing `]` is a malformed

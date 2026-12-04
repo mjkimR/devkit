@@ -99,9 +99,8 @@ any marker is added, excluding `CAP-VIEW-repository-viewer`. The marker feature 
   - `test-missing`: a deterministic test of devkit code, a command's output, an exit code or the structure of an index
     or shipped file can check some part of it without running an agent; it stays unmarked and `unverified`. The
     backfill writes no new test.
-  - `prose` (only if the user chooses q3 option b; the recommendation has no such outcome): the item states no
-    obligation, `devkit docs refs <rule ID>` is empty and an `rg` sweep of the rule ID finds no citation; it becomes
-    an unnumbered bullet or paragraph.
+  No rule is converted to prose or removed (user); a rule that states no obligation is judged like any other and
+  rewritten only in a separate change.
 - **Judged by**: the criterion text, not by the subagent classification counts in the proposal background. A rule
   that mixes a guidance obligation with a testable part is `test-missing`, even when its text names review as its
   verifier (for example `CAP-GOV-rule-authoring#file-local-extraction`); the presence or wording of guidance text in a
