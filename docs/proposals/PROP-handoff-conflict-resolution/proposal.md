@@ -2,7 +2,7 @@
 id: PROP-handoff-conflict-resolution
 title: Settle handoff reference-rewrite conflicts at integration without a manual base merge
 summary: Handoff rewrites of sibling proposals' citations force a manual base merge at most integrations of a multi-proposal milestone; give the Host a mechanical resolution so these conflicts need no hand work.
-status: draft                         # draft | reviewing | accepted
+status: reviewing                     # draft | reviewing | accepted
 created_at: 2026-12-04
 target_area: capabilities/delivery/
 priority: medium                       # critical | high | medium | low
