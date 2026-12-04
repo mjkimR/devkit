@@ -1,8 +1,8 @@
 # Vitest metadata channels and the current evidence baseline
 
-Evidence gathered in Planning of `PROP-frontend-contract-evidence`. Vitest facts come from a read-only `scout` over
+Evidence gathered in Planning of `SPEC-frontend-contract-evidence`. Vitest facts come from a read-only `scout` over
 the installed `vitest` 5.0.5 package of `packages/devkit-viewer/frontend/node_modules` (base checkout) and the
-official vitest.dev guide pages; no test was compiled or run (`envelopes/scout-01.yaml`).
+official vitest.dev guide pages; no test was compiled or run (historical Git `1a052c6c5b56fc97cfa13f244afcf68d2486922b:docs/proposals/PROP-frontend-contract-evidence/envelopes/scout-01.yaml`).
 
 ## Baseline at the Planning head
 

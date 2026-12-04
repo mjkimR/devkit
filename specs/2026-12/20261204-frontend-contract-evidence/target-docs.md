@@ -3,7 +3,7 @@ id: PROP-frontend-contract-evidence-target
 title: Frontend contract evidence target blueprint
 summary: "Plans the Living Spec changes that let devkit docs evidence merge project-declared evidence sources, with the viewer's Vitest suite as the first source naming rules through strict literal tags."
 status: draft
-proposal: PROP-frontend-contract-evidence
+proposal: SPEC-frontend-contract-evidence
 created_at: 2026-12-04
 targets:
   - file: docs/capabilities/documents/CAP-DOCS-contract-evidence.md
@@ -12,7 +12,7 @@ targets:
 
 # [PROP-frontend-contract-evidence-target] Frontend contract evidence target blueprint
 
-This is the future contract for `PROP-frontend-contract-evidence`. The planned rules are written:
+This is the future contract for `SPEC-frontend-contract-evidence`. The planned rules are written:
 `CAP-DOCS-contract-evidence` 3.3 rule 8, 3.5 rule 9 and section 3.7 rules 1-6, and `CAP-VIEW-repository-viewer`
 section 6.1 rules 1-4. The rest below is the non-rule change Development makes.
 

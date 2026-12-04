@@ -1,17 +1,17 @@
 ---
-id: PADR-evidence-source-failure
+id: ADR-evidence-source-failure
 title: Unavailable evidence source fails the report
 summary: For a configured evidence source that cannot run, we fail devkit docs evidence with EVIDENCE_SOURCE_FAILED (exit 2) instead of reporting without it, to keep every status host-independent, accepting that Node becomes a precondition of evidence here.
-proposal: PROP-frontend-contract-evidence
-status: draft
+proposal: SPEC-frontend-contract-evidence
+status: accepted
 created_at: 2026-12-04
 ---
 
-# [PADR-evidence-source-failure] Unavailable evidence source fails the report
+# [ADR-evidence-source-failure] Unavailable evidence source fails the report
 
 ## 1. Context & Problem Statement
 
-An external evidence source (`PADR-external-evidence-sources`) runs a project command that may need a toolchain the
+An external evidence source (`ADR-external-evidence-sources`) runs a project command that may need a toolchain the
 host lacks: the viewer's Vitest source needs Node and `packages/devkit-viewer/frontend/node_modules`, which
 `scripts/viewer.sh` refuses to run without. A report that silently left such a source out would show its rules
 `unverified` on one host and `implemented` on another for the same tree, and the `spec-sync` and

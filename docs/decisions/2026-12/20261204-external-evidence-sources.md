@@ -1,21 +1,21 @@
 ---
-id: PADR-external-evidence-sources
+id: ADR-external-evidence-sources
 title: External contract evidence sources
 summary: For rule evidence from suites pytest cannot collect, we let a project configure evidence sources whose command writes the contract index format that devkit validates and merges, to keep one deterministic evidence report, accepting a project-owned writer per suite.
-proposal: PROP-frontend-contract-evidence
+proposal: SPEC-frontend-contract-evidence
 supersedes: [ADR-collected-rule-evidence]
-status: draft
+status: accepted
 created_at: 2026-12-04
 ---
 
-# [PADR-external-evidence-sources] External contract evidence sources
+# [ADR-external-evidence-sources] External contract evidence sources
 
 ## 1. Context & Problem Statement
 
 `devkit docs evidence` and `devkit docs show` build rule evidence only from one `pytest --collect-only` run with the
 `devkit-contract` plugin (`ADR-collected-rule-evidence`). Rules verified by a suite pytest cannot collect report
 `unverified` whatever their tests assert: at the Planning head 27 of the 28 rules of `CAP-VIEW-repository-viewer`,
-whose checks are Vitest tests under `packages/devkit-viewer/frontend/src/` (`materials/vitest-evidence.md`).
+whose checks are Vitest tests under `packages/devkit-viewer/frontend/src/` (`docs/materials/2026-12/20261204-frontend-contract-evidence/vitest-evidence.md`).
 `devkit-docs` is a Python wheel that consumer projects install, so any reader of another test runner's metadata
 either lives in devkit (one adapter per runner, kept in step with each runner's releases) or in the project.
 
@@ -59,7 +59,7 @@ Supersedes in part `ADR-collected-rule-evidence`: decisions 1, 3 and 4, so confi
 3. A source writes the `--contract-index` format (`version` 1, `collected`, `rules` per rule ID with `node`,
    `counted`, `reason`, `conditional`); its rule IDs are as written, and devkit applies the marker validation and
    canonical resolution of `CAP-DOCS-contract-evidence` 3.1 rules 4 and 5 to each, reporting a failing key inside
-   `EVIDENCE_SOURCE_FAILED` (`PADR-evidence-source-failure`) as the pytest path reports an invalid marker inside
+   `EVIDENCE_SOURCE_FAILED` (`ADR-evidence-source-failure`) as the pytest path reports an invalid marker inside
    `EVIDENCE_COLLECTION_FAILED`.
    → CAP-DOCS-contract-evidence (planned) rule "Source validation" (MUST).
 4. A source's counting fields are taken as written: devkit evaluates no runner mode; the source maps its own skip

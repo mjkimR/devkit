@@ -9,6 +9,8 @@ created_at: 2026-12-03
 
 # [ADR-collected-rule-evidence] Rule evidence comes from one pytest collection
 
+Superseded in part by `ADR-external-evidence-sources`: decisions 1, 3 and 4, so configured evidence sources also write the index format, the evidence report merges them with the pytest collection, and the counting of decision 4 applies to the pytest collection while a source's counting fields are taken as written.
+
 ## 1. Context & Problem Statement
 
 The user decided that the collected marker index is the sole evidence source, built by the same collection that

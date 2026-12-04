@@ -1,19 +1,19 @@
 ---
-id: PADR-vitest-rule-tags
+id: ADR-vitest-rule-tags
 title: Vitest rule IDs as strict literal tags
 summary: For naming rules in Vitest tests, we use native literal tags declared under strictTags and read by a custom reporter in a runtime collect, to make an undeclared ID fail every vitest run, accepting a declared tag list beside the tests.
-proposal: PROP-frontend-contract-evidence
-status: draft
+proposal: SPEC-frontend-contract-evidence
+status: accepted
 created_at: 2026-12-04
 ---
 
-# [PADR-vitest-rule-tags] Vitest rule IDs as strict literal tags
+# [ADR-vitest-rule-tags] Vitest rule IDs as strict literal tags
 
 ## 1. Context & Problem Statement
 
-The viewer's Vitest suite is the first external evidence source (`PADR-external-evidence-sources`). Its writer must
+The viewer's Vitest suite is the first external evidence source (`ADR-external-evidence-sources`). Its writer must
 learn, per collected test, the rule IDs it verifies and whether it is skipped, todo or expected to fail. In Vitest
-5.0.5 (`materials/vitest-evidence.md`): native `tags` exist per test and per `describe`, are inherited, are read by
+5.0.5 (`docs/materials/2026-12/20261204-frontend-contract-evidence/vitest-evidence.md`): native `tags` exist per test and per `describe`, are inherited, are read by
 the static parser only as literals, and must be declared in `test.tags` while `strictTags` is on (the default);
 `meta` is runtime-only; `vitest list --json` emits neither tags nor modes and drops skipped tests; a reporter of a
 runtime collection sees `tags`, `options.mode` and `options.fails` without running test bodies. The user decided on
@@ -63,7 +63,7 @@ reads the collected tree (no-source-text driver) without running bodies.
 - Bad: a declared tag that does not resolve (a renamed rule) passes `vitest run` and fails only `devkit docs
   evidence`, through the source validation.
 - Bad: `skipIf` and `runIf` are evaluated at collection into `skip`, so a tagged test using them is counted or
-  excluded by the host's condition, unlike a pytest `skipif` (`PADR-external-evidence-sources` supersedes that
+  excluded by the host's condition, unlike a pytest `skipif` (`ADR-external-evidence-sources` supersedes that
   counting clause for sources); no viewer test uses them at the Planning head.
 - Bad: the declared tag list repeats rule IDs that the tests also carry.
 

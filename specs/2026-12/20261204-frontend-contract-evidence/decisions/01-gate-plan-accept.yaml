@@ -1,0 +1,8 @@
+request: gate:plan-accept
+kind: approve
+action: accept
+workflow: sdd-spec-feature
+stage: direction-handoff
+note: PROP-frontend-contract-evidence
+by: user
+at: '2026-12-04T04:51:37.363062Z'
