@@ -1,11 +1,12 @@
 """``devkit docs evidence``: per capability rule, the collected tests marked with ``contract`` (CAP-DOCS-contract-evidence).
 
-Text output: one ``[RULE_EVIDENCE: <rule ID> counted= excluded= conditional=]`` line per rule in capability ID, then
-rule order; after the line of a rule an ``ID`` argument named, one ``[EVIDENCE_TEST: <node ID> rule= counted=
-reason= conditional=]`` line per test; then ``[EVIDENCE_SUMMARY: rules= covered= uncovered= collected= head=]`` over
-the whole selection, ``[PAGE: ...]`` and, when more rules follow, ``[NEXT_CMD: ...]``. JSON: one object with
-``head``, ``summary``, ``rules`` (each with ``tests``), the paging keys and ``notices``. Uncovered rules are data:
-the command exits ``0`` when the report is produced.
+Text output: one ``[RULE_EVIDENCE: <rule ID> counted= excluded= conditional= status= marker= work=]`` line per rule in
+capability ID, then rule order; after the line of a rule an ``ID`` argument named, one ``[EVIDENCE_TEST: <node ID>
+rule= counted= reason= conditional=]`` line per test; then ``[EVIDENCE_SUMMARY: rules= covered= uncovered=
+implemented= unverified= planned= partial= collected= head=]`` over the whole selection, ``[PAGE: ...]`` and, when
+more rules follow, ``[NEXT_CMD: ...]``. JSON: one object with ``head``, ``summary`` (with ``statuses``), ``rules``
+(each with ``status``, ``marker``, ``work`` and ``tests``), the paging keys and ``notices``. Uncovered rules and
+every status are data: the command exits ``0`` when the report is produced.
 """
 
 from __future__ import annotations
@@ -55,6 +56,7 @@ def evidence_cmd(
     ID is a capability ID (all its rules) or a rule ID CAP-X#slug (that rule, with its tests listed); without ID every
     current capability is reported. A test counts unless it carries skip or an xfail without condition; skipif and
     conditional xfail count and are flagged conditional. The project's pytest configuration selects the tests.
+    Each rule's status is planned or partial by its marker, else implemented with a counted test, else unverified.
     """
     try:
         report = EvidenceReportUseCase().execute(resolve_root(workspace_root), ids, area, uncovered, offset, limit)
@@ -71,6 +73,7 @@ def evidence_cmd(
                     "covered": report.covered,
                     "uncovered": report.uncovered,
                     "collected": report.collected,
+                    "statuses": report.statuses,
                 },
                 "rules": [rule.to_dict() for rule in report.shown],
                 "total": len(report.selected),
@@ -89,6 +92,9 @@ def evidence_cmd(
                     counted=rule.counted,
                     excluded=rule.excluded,
                     conditional=rule.conditional,
+                    status=rule.status,
+                    marker=rule.marker,
+                    work=rule.work,
                 )
             )
             if not rule.named:
@@ -110,6 +116,7 @@ def evidence_cmd(
                 rules=len(report.selected),
                 covered=report.covered,
                 uncovered=report.uncovered,
+                **report.statuses,
                 collected=report.collected,
                 head=report.head,
             )

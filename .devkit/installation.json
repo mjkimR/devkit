@@ -2046,7 +2046,7 @@
     },
     ".devkit/managed/docs/AGENTS.md": {
       "mode": 420,
-      "sha256": "895eb641c712f1f0e3cb52721a4f263a461b9d8962333962d100ad9baf810048"
+      "sha256": "9a097f8a0f78aba01b8d203f25d11acd611a53da3ca2ace683e02a8dcae71382"
     },
     ".devkit/managed/docs/bundle.toml": {
       "mode": 420,
@@ -2062,7 +2062,7 @@
     },
     ".devkit/managed/docs/instructions/capability-writing.md": {
       "mode": 420,
-      "sha256": "7a971b05bea2d28c30d675a0bdcafb5e6645c4d92c7025eb4fbc8e36ca3c890e"
+      "sha256": "d01e1b216d9b3d511b784d2a7be25b9e85f04d074cfe8fbff56c87b9f4e63964"
     },
     ".devkit/managed/docs/instructions/contract-authoring.md": {
       "mode": 420,

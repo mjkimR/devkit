@@ -25,6 +25,8 @@ Write each rule as one EARS sentence with an RFC 2119 keyword. Choose the templa
 - Keep one response per rule; split a rule with two responses into two numbered rules.
 - Start each rule with a short bold name: `1. **Name**: ...`.
 - End a rule a check enforces with that check: `RULE-<slug>` or a test path.
+- If the capability's `entrypoints` are too broad for a rule, end the rule with one indented line `Entrypoints:`
+  followed by comma-separated code spans of the workspace-relative files that build it; omit the line otherwise.
 
 ## Planned and Partial Rules
 

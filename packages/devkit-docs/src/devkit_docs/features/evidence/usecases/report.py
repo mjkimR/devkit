@@ -1,4 +1,5 @@
-"""``devkit docs evidence``: per capability rule, the collected tests that count as its evidence."""
+"""``devkit docs evidence``: per capability rule, the collected tests that count as its evidence and its computed
+status (``ADR-computed-rule-status``)."""
 
 from __future__ import annotations
 
@@ -14,18 +15,34 @@ from devkit_docs.features.documents import Document, DocumentIndex, Kind, Rule
 from devkit_docs.features.documents.models.ids import split_citation
 from devkit_docs.features.evidence.models.evidence import EvidenceTest
 from devkit_docs.features.evidence.repositories.collection import git_head
+from devkit_docs.features.evidence.services.status import STATUSES, rule_status
 from devkit_docs.features.evidence.usecases.collect import CollectEvidenceUseCase
 from devkit_docs.utils.paging import page
 
 
 @dataclass(frozen=True)
 class RuleEvidence:
-    """One selected rule with its collected tests; ``named`` when an ``ID`` argument named the rule itself."""
+    """One selected rule with its record and collected tests; ``named`` when an ``ID`` argument named the rule
+    itself."""
 
     id: str
     document: str
+    rule: Rule
     tests: tuple[EvidenceTest, ...]
     named: bool
+
+    @property
+    def status(self) -> str:
+        """The computed status; a collection ran, so there always is one."""
+        return rule_status(self.rule, self.tests) or ""
+
+    @property
+    def marker(self) -> str | None:
+        return self.rule.marker
+
+    @property
+    def work(self) -> str | None:
+        return self.rule.work
 
     @property
     def counted(self) -> int:
@@ -40,7 +57,14 @@ class RuleEvidence:
         return sum(test.conditional for test in self.tests)
 
     def to_dict(self) -> dict[str, object]:
-        return {"id": self.id, "document": self.document, "tests": [test.to_dict() for test in self.tests]}
+        return {
+            "id": self.id,
+            "document": self.document,
+            "status": self.status,
+            "marker": self.marker,
+            "work": self.work,
+            "tests": [test.to_dict() for test in self.tests],
+        }
 
 
 @dataclass(frozen=True)
@@ -61,6 +85,14 @@ class EvidenceReport:
     @property
     def uncovered(self) -> int:
         return len(self.selected) - self.covered
+
+    @property
+    def statuses(self) -> dict[str, int]:
+        """How many selected rules have each status, every status present."""
+        counts = dict.fromkeys(STATUSES, 0)
+        for rule in self.selected:
+            counts[rule.status] += 1
+        return counts
 
 
 Selected = tuple[Document, Rule, bool]
@@ -134,7 +166,7 @@ class EvidenceReportUseCase(BaseUseCase):
         selected = [item for item in _ordered(_select(index, ids)) if not area or area.lower() in item[0].area.lower()]
         evidence = self._collect.execute(index.root)
         rules = [
-            RuleEvidence(rule_id, document.id, evidence.tests(rule_id), named)
+            RuleEvidence(rule_id, document.id, rule, evidence.tests(rule_id), named)
             for document, rule, named in selected
             for rule_id in (DocumentIndex.rule_id(document, rule),)
         ]

@@ -2,7 +2,7 @@
 id: SPEC-rule-status-lookup
 title: Computed rule status from contract markers, rule lookup and per-area status report
 summary: Computes rule status from collected contract markers and in-text markers with no stored state, and adds a rule lookup and a per-area JSON status report generated at HEAD.
-status: planned
+status: in-progress
 created: 2026-12-04
 depends_on:
   - SPEC-contract-test-marker
@@ -84,7 +84,7 @@ Assumptions taken where the decisions leave a detail open:
 
 ## 4. Acceptance Criteria & Behavioral Contracts
 
-Example IDs below (CAP-A-x, ADR-a, PROP-x and the like) are fixtures, written as plain text.
+Example IDs below (CAP-S-z, ADR-a, PADR-b, PROP-x and the like) are fixtures, written as plain text.
 
 ### [AC-01] Status precedence
 
@@ -96,33 +96,34 @@ Example IDs below (CAP-A-x, ADR-a, PROP-x and the like) are fixtures, written as
 
 ### [AC-02] `devkit docs evidence` reports status
 
-- **Given** a workspace whose capability CAP-A-x has a rule marked `[planned: PROP-x]` with one counted test, a rule
-  marked `[partial]` without tests, a rule with one counted test and a rule with none, and a fake collection
-- **When** `devkit docs evidence CAP-A-x` runs in text and in `--format json`
+- **Given** a workspace whose capability CAP-S-z has a rule marked `[planned: PROP-x]` with one counted test, a rule
+  marked `[partial]` without tests, a rule with one counted test, a rule with only an excluded test and a rule with
+  none, and a fake collection
+- **When** `devkit docs evidence CAP-S-z` runs in text, `--area <its area> --limit 0 --format json` and `--uncovered`
 - **Then** each `[RULE_EVIDENCE: ...]` line ends with `status=<status> marker=planned|partial|- work=<ID|->` after
-  `conditional=`, `[EVIDENCE_SUMMARY: ...]` carries `implemented=1 unverified=1 planned=1 partial=1` after
+  `conditional=`, `[EVIDENCE_SUMMARY: ...]` carries `implemented=1 unverified=2 planned=1 partial=1` after
   `uncovered=`, each JSON rule item has `status`, `marker` and `work`, the JSON summary has `statuses` with the same
-  four counts, `covered` and `uncovered` keep their counted-test meaning (`covered=2 uncovered=2`), and the command
-  exits `0`.
+  four counts, `covered` and `uncovered` keep their counted-test meaning (`covered=2 uncovered=3`, the partial rule
+  listed by `--uncovered`), and the command exits `0`.
 
 ### [AC-03] `devkit docs show` prints the lookup
 
-- **Given** a workspace whose rule CAP-A-x#first cites ADR-a (accepted), a PADR, an unresolved ADR ID and ADR-a again,
+- **Given** a workspace whose rule CAP-S-z#planned cites ADR-a (accepted), PADR-b, an unresolved ADR ID and ADR-a again,
   carries `[planned: PROP-x]` naming an existing proposal, has an `Entrypoints:` line naming one existing file, and
   whose capability declares one document entrypoint, and a fake collection with one counted and one skipped test of
   the rule
-- **When** `devkit docs show CAP-A-x#first` runs
-- **Then** it prints in order `[RULE_STATUS: CAP-A-x#first status=planned marker=planned work=PROP-x
-  work_status=<status> counted=1 excluded=1 conditional=0 document=CAP-A-x document_status=active path=... line=...
-  name=...]`, one `[RULE_DECISION: ...]` each for ADR-a and the PADR in first-citation order (the unresolved one left
+- **When** `devkit docs show CAP-S-z#planned` runs
+- **Then** it prints in order `[RULE_STATUS: CAP-S-z#planned status=planned marker=planned work=PROP-x
+  work_status=accepted counted=1 excluded=1 conditional=0 document=CAP-S-z document_status=active path=... line=...
+  name=Planned]`, one `[RULE_DECISION: ...]` each for ADR-a and PADR-b in first-citation order (the unresolved one left
   out without a notice), `[RULE_ENTRYPOINT: ... source=rule]` then `[RULE_ENTRYPOINT: ... source=document]`, two
   `[EVIDENCE_TEST: ...]` lines in collection order, `[RULE_SHOW: rules=1 collected=<n> head=<commit|->]`, and last
-  `[RULE_TEXT: CAP-A-x#first lines=<n>]` followed by the rule's lines as written; exit `0`.
+  `[RULE_TEXT: CAP-S-z#planned lines=<n>]` followed by the rule's lines as written, nothing on stderr; exit `0`.
 
 ### [AC-04] `devkit docs show` JSON and repeated arguments
 
-- **Given** the workspace of AC-03 and a capability alias of CAP-A-x
-- **When** `devkit docs show <alias>#first CAP-A-x#first CAP-A-x#second --format json` runs
+- **Given** the workspace of AC-03, where CAP-S-old is an alias of CAP-S-z
+- **When** `devkit docs show CAP-S-old#covered CAP-S-z#covered CAP-S-z#bare --format json` runs
 - **Then** stdout is one object with `head`, `collected`, `rules` and `notices`; `rules` holds two items in
   first-argument order, the first with `alias` set to the alias, every key of `ADR-rule-show` decision 9 present
   (list keys always, absent scalars `null`), and `text` the rule's lines; the collection ran once.

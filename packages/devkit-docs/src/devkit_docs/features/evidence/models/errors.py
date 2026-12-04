@@ -1,12 +1,14 @@
 """Errors of contract markers and the evidence report: ``AdvisoryError`` subclasses of ``DocsError``.
 
 ``CONTRACT_MARKER_INVALID`` is raised for a malformed marker at collection; the three ``EVIDENCE_`` codes are the ways
-``devkit docs evidence`` cannot obtain the collected index (``CAP-DOCS-contract-evidence``).
+``devkit docs evidence`` cannot obtain the collected index (``CAP-DOCS-contract-evidence``). ``devkit docs show``
+turns those into the warning ``RULE_EVIDENCE_UNCOLLECTED`` and reports a bad ``Entrypoints:`` path as
+``RULE_ENTRYPOINT_INVALID``.
 """
 
 from __future__ import annotations
 
-from devkit.advisory import Actor
+from devkit.advisory import Actor, Level
 
 from devkit_docs.base.errors import DEVKIT, DocsError
 
@@ -55,3 +57,23 @@ class EvidenceCollectionUnavailableError(DocsError):
     code = "EVIDENCE_COLLECTION_UNAVAILABLE"
     input_error = True
     fix = f"Run it through the project environment, which has pytest: {DEVKIT} docs evidence"
+
+
+class RuleEvidenceUncollectedWarning(DocsError):
+    """``devkit docs show`` could not collect the evidence and printed its lookup without tests (``WARNING``); the
+    message names the collection's code and the ``fix`` is that code's own."""
+
+    code = "RULE_EVIDENCE_UNCOLLECTED"
+    level = Level.WARNING
+
+
+class RuleEntrypointInvalidWarning(DocsError):
+    """A path of a rule's ``Entrypoints:`` line breaks the entrypoint path contract, names a directory or does not
+    exist, and was left out of the lookup (``WARNING``)."""
+
+    code = "RULE_ENTRYPOINT_INVALID"
+    level = Level.WARNING
+    fix = (
+        "Write each Entrypoints: item as a code span holding the workspace-relative path of an existing file "
+        "(no directory, glob or absolute path), or remove the line"
+    )

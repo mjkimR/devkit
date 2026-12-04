@@ -1,7 +1,10 @@
 """Fixture projects for the contract marker plugin and ``devkit docs evidence`` tests.
 
 Rule IDs here are fixture IDs: CAP-A-x (rules ``first`` and ``second``, alias CAP-A-old) and CAP-B-y (rule
-``only``).
+``only``). ``write_status_project`` adds CAP-S-z (alias CAP-S-old) for rule status and ``devkit docs show``: rules
+``planned`` (``[planned: PROP-x]``, citing ADR-a, PADR-b, the unresolved ADR-gone and ADR-a again, with an
+``Entrypoints:`` line), ``partial``, ``covered``, ``bare`` and ``wide`` (invalid entrypoints and a fenced
+lookalike), the documents ADR-a, PROP-x and PADR-b and the file ``src/z.py``.
 """
 
 from __future__ import annotations
@@ -66,3 +69,52 @@ def write_file(root: Path, relative: str, text: str) -> Path:
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(textwrap.dedent(text), encoding="utf-8")
     return target
+
+
+CAP_S = textwrap.dedent(
+    """\
+    ---
+    id: CAP-S-z
+    title: Z
+    summary: Fixture capability Z.
+    area: gamma
+    status: active
+    aliases:
+      - CAP-S-old
+    entrypoints:
+      - src/z.py
+    ---
+
+    # [CAP-S-z] Z
+
+    ## 3. Rules
+
+    1. **Planned**: [planned: PROP-x] the planned rule follows `ADR-a`, `PADR-b`, `ADR-gone` and `ADR-a`.
+       Entrypoints: `src/z.py`
+    2. **Partial**: [partial] the partial rule.
+    3. **Covered**: the covered rule.
+    4. **Bare**: the bare rule.
+    5. **Wide**: the rule with bad entrypoints.
+       Entrypoints: `src/z.py`, `src`, `missing.py`, `/abs.py`, `src/*.py`
+
+       ```text
+       Entrypoints: `src/fenced.py`
+       ```
+    """
+)
+
+STATUS_FILES = {
+    "docs/capabilities/s/CAP-S-z.md": CAP_S,
+    "docs/decisions/ADR-a.md": "---\nid: ADR-a\nstatus: accepted\n---\n# [ADR-a] A\n",
+    "docs/proposals/PROP-x/proposal.md": "---\nid: PROP-x\nstatus: accepted\n---\n# [PROP-x] X\n",
+    "docs/proposals/PROP-x/decisions/PADR-b.md": "---\nid: PADR-b\nstatus: accepted\n---\n# B\n",
+    "src/z.py": "",
+}
+
+
+def write_status_project(root: Path) -> Path:
+    """``write_project`` with the rule status fixtures of ``STATUS_FILES`` added."""
+    write_project(root)
+    for relative, text in STATUS_FILES.items():
+        write_file(root, relative, text)
+    return root
