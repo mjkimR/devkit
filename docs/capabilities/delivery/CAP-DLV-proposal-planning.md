@@ -103,19 +103,42 @@ removes it.
    files outside `proposal.md`, `target-docs.md`, the promoted `PADR-*.md` and `materials/` are carried to the
    materials directory first (`CAP-DLV-proposal-handoff` §4.1, step 5), except open feedback, which enters the spec's feedback directory.
    Operating-system junk and the unit's workflow records (rule 12) are excluded.
-9. **Rejection changes the status only**: the party that received the user's rejection sets `status: rejected`
-   with the user's decision and its reason in the commit message (kept through a squash), rewritten as one English
-   decision sentence and never as a conversation quote (the records rule of the spec constitution), and merges the
-   Planning branch; no worker runs. A later hygiene pass writes a rejection ADR outside the proposal directory,
-   restating that decision and reason, referencing the proposal and the rejection commit, preserves open feedback,
-   and deletes the proposal in the same commit; no `archive/`
-   directory is kept. Feedback remains with the rejected proposal until that cleanup; no new rejection sweep runs. A `rejected`
-   proposal is never resumed, accepted or handed off, and the tools hold to it: its `plan-accept` is never answered,
-   the attach check refuses it on `plan-` and `dev-` branches, and a
-   whole-workspace `devkit rules check -p hygiene` warns about each rejected proposal still in the base
-   (`SPEC_PROPOSAL_REJECTED_PENDING`, the `devkit.hygiene` extension) until its cleanup is done. Open questions of
-   the last Planning run are closed with `choice: null` answers giving the rejection as the decision (01 §6.2), so
-   they do not hold the merge of the Planning branch.
+9. **Rejection discards the Planning branch**: a rejected proposal's `plan-<slug>` branch MUST never be merged into
+   the base, and the procedure never writes `status: rejected` (`ADR-discard-rejected-planning`). The party that
+   received the user's rejection ends Planning without a worker. From the base checkout, while `plan-<slug>` still
+   exists, it writes one Backlog commit on the base that:
+   - writes a rejection ADR when the rejection is a lasting decision likely to come up again (a direction
+     deliberately not taken); the Host judges and names its judgment in the rejection report, and the user may ask
+     for or against an ADR. The ADR restates the user's decision and reason and references the proposal as a deleted
+     document (`~~PROP-<slug>~~`), never a branch commit;
+   - copies research still useful into that ADR's evidence or a `docs/materials/` document, reading it from the
+     branch (`git show <ref>:<path>`, `<ref>` being `plan-<slug>`, or `origin/plan-<slug>` when only the fetched
+     remote branch exists);
+   - moves the open proposal feedback by the retirement procedure below, reading branch files the same way; where a
+     feedback file exists on both, the branch copy is authoritative;
+   - applies the prerequisite disposition to every incoming `depends_on` edge and turns historical mentions into
+     struck-through references; a mention of a branch-only document cites the rejection commit, never a branch
+     revision;
+   - deletes the base's draft of the proposal directory; no `archive/` directory is kept;
+   - carries the user's decision and its reason in its message (kept through a squash), rewritten as one English
+     decision sentence naming `user` and never as a conversation quote (the records rule of the spec constitution).
+
+   It then closes a Planning pull request, deletes a pushed remote branch within existing network authorization (or
+   reports it left), and runs `devkit worktree finish plan-<slug> --discard` from the base checkout when a local
+   branch or worktree exists; a dirty Planning worktree is refused, never forced. The rejection report names the
+   commit, the ADR or why none was written, the preservation paths and the discarded branch tip as a recovery point
+   until Git collects it. Open questions of the last Planning run are not answered; their records go with the
+   branch, and no new rejection sweep runs. A draft rejected before any Planning branch exists takes the same base
+   commit without the branch steps. When a step cannot complete (a feedback collision, an unresolved live dependency,
+   an edge the user has not disposed of), the base commit is not written: the executor commits `status: rejected`
+   with the decision sentence on the unmerged `plan-<slug>` only, reports the blocker and finishes the procedure once
+   it is cleared; that branch is still never merged.
+   A `rejected` proposal on the base is legacy, merged before this procedure or by mistake. It is never resumed,
+   accepted or handed off, and the tools hold to it: its `plan-accept` is never answered, the attach check refuses
+   it on `plan-` and `dev-` branches, and a whole-workspace `devkit rules check -p hygiene` warns about each one
+   (`SPEC_PROPOSAL_REJECTED_PENDING`, the `devkit.hygiene` extension) until the same procedure removes it, its
+   commit also reverting what the merged Planning branch changed outside the proposal directory, planned rules
+   included.
 10. **Discovery is dynamic**: active proposals are listed with `devkit docs list proposal`, never through catalog
     tables maintained in README files. A `draft` whose `plan-<slug>` exists, locally or fetched from a remote, is
     listed as `reviewing` with its `planning_branch` through devkit-spec's status overlay
@@ -159,6 +182,8 @@ removes it.
     Planning branch blockers under existing merge, cleanup and network authority, then reruns the Backlog check on
     the base before creating children. Changing status alone is insufficient. The decomposition refusal retains
     `SPEC_PROPOSAL_IN_PLANNING` and directs the caller to this Host-managed return, never to retry on the plan branch.
+    The one exception to the Planning-branch refusal is a rejection: the procedure of rule 9 deletes the draft on the
+    base while `plan-<slug>` exists, because it discards that branch.
 14. **One writer of an acceptance**: `accept` records the user's acceptance in one step, after the user's explicit
     acceptance (`--by user`) or validated owning policy delegation (`--by policy`). Its form follows from the
     status: `planning` for a proposal in review on its `plan-<slug>` (another branch is
@@ -207,8 +232,9 @@ work and closes the feedback without claiming implementation success. Promoted a
 no completion edits or re-verification; their references remain traceability. Handoff never resolves open feedback.
 Only direct fixes of explicit open sources are checked at completion under `ADR-feedback-lifecycle-ledger`.
 
-Without handoff, rejection/decomposition return keeps feedback in place until authorized Host deletion; a draft
-deleted for a session reclassification (rule 13) preserves its open feedback the same way, in its deletion commit.
+Without handoff, a decomposition return keeps feedback in place until authorized Host deletion; a rejection (rule 9)
+moves open feedback in its own base commit, and a draft deleted for a session reclassification (rule 13) preserves
+its open feedback the same way, in its deletion commit.
 Before any such deletion, the Host moves open files once to `specs/<current-month>/feedback/<today>-<name>.md` in
 the same commit, preserving observation dates; settled records remain in Git. Inspect all source/destination paths
 and IDs.
@@ -262,7 +288,7 @@ legacy proposal or PADR whose slug starts that way, before writing anything, wit
 | `id` | `PROP-<slug>`. |
 | `title` | `--title` (default: the slug). |
 | `summary` | One or two English sentences (`--summary`); carried to `spec.md`. Without the option, `new` writes the commented placeholder `# summary: <one or two English sentences: what this proposal changes and why>`, which the agent replaces with the field before committing. |
-| `status` | `draft` (scaffolded), `reviewing`, `accepted`, `rejected`. |
+| `status` | `draft` (scaffolded), `reviewing`, `accepted`; `rejected` is a legacy terminal value that the rejection procedure (rule 9) never writes. |
 | `created_at` | Scaffold date. |
 | `target_area` | `--target-area` (default `capabilities/<area>/`, a trailing `/` added): the capability area on graduation. It and every `boundaries.owns` entry name an existing repository path, docs-root path or capability area, a path the Development will create by its nearest existing parent directory, and a path a `depends_on` prerequisite will create or move by its current path until that prerequisite lands, the expected path then going into Development's `_Boundary:` entries; `RULE-proposal-boundaries` warns on the rest and on the placeholder, and the Planning executor clears its reports before the `plan-accept` request (`ADR-proposal-acceptance`). |
 | `namespace` | Optional (`--namespace`): `global` or a registered namespace (`CAP-DOCS-namespaces`); carried to `spec.md`. Every file of the bundle belongs to it. |

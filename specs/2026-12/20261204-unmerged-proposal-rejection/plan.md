@@ -22,7 +22,7 @@ the reworded text.
 | Component | Change | AC |
 | --- | --- | --- |
 | `base/errors.py` | `ProposalRejectedPendingWarning` docstring: a legacy or mistakenly merged rejected proposal. | AC-04 |
-| `features/governance/usecases/hygiene.py` | Module docstring; the warning's message `<path> is rejected and still in the base` and its `[FIX]`: rejection commit lookup, the rejection procedure of `CAP-DLV-proposal-planning` rule 9 (ADR when lasting, feedback retirement, prerequisite disposition, deletion in one base commit) and the revert of the merged Planning changes outside the proposal directory. | AC-04 |
+| `features/governance/usecases/hygiene.py` | Module docstring; the warning's message `<path> is rejected and still in the base` and its `[FIX]`: rejection commit lookup, the rejection procedure of the `sdd-proposal` Gate rules (`CAP-DLV-proposal-planning` rule 9, named by the bundle's own workflow because a consumer has no devkit document; ADR when lasting, feedback retirement, prerequisite disposition, deletion in one base commit) and the revert of the merged Planning changes outside the proposal directory. | AC-04 |
 | `features/proposals/usecases/accept.py` | Rejected refusal fix: never accepted; remove it with the rejection procedure. | AC-05 |
 | `features/delivery/usecases/attach.py` | Docstring and reason: never resumed; remove it with the rejection procedure. | AC-05 |
 | `features/proposals/usecases/backlog.py` | `SPEC_PROPOSAL_IN_PLANNING` fix: a rejection discards the Planning branch (`sdd-proposal` Gate rules). | AC-06 |

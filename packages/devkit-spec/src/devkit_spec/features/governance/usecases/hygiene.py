@@ -1,11 +1,11 @@
-"""``devkit.hygiene`` extension: rejected proposals waiting for their cleanup (01 §6.2, ``CAP-DLV-proposal-planning``).
+"""``devkit.hygiene`` extension: rejected proposals still in the base (01 §6.2, ``CAP-DLV-proposal-planning``).
 
-A rejection only sets ``status: rejected`` (the user's reason is in the commit message) and merges the Planning
-branch. The later cleanup is the Host's: a rejection ADR outside the proposal directory, referencing the proposal
-and the rejection commit, and the deletion of the proposal in the same commit. A whole-workspace ``devkit rules check
---phase hygiene`` calls ``rejected_proposals(root)``, which reports each rejected proposal still in the base as a
-``SPEC_PROPOSAL_REJECTED_PENDING`` warning, so the cleanup is not forgotten. A project without the ``spec`` bundle is
-left alone.
+A rejection never writes ``status: rejected``: one base commit deletes the draft and keeps what is still useful, and
+the Planning branch is discarded unmerged (``CAP-DLV-proposal-planning`` rule 9). A ``rejected`` proposal on the base
+is legacy (merged before that procedure) or a mistaken merge. A whole-workspace ``devkit rules check --phase
+hygiene`` calls ``rejected_proposals(root)``, which reports each one as a ``SPEC_PROPOSAL_REJECTED_PENDING`` warning
+whose fix applies the same procedure and reverts what the merged Planning branch changed outside the proposal
+directory. A project without the ``spec`` bundle is left alone.
 """
 
 from __future__ import annotations
@@ -51,11 +51,13 @@ def rejected_proposals(root: Path) -> list[AdvisoryError] | None:
         target = rel.removesuffix("/proposal.md")
         found.append(
             ProposalRejectedPendingWarning(
-                f"{target} is rejected and waits for its cleanup",
+                f"{target} is rejected and still in the base",
                 target_files=[rel],
-                fix=f"Find the rejection commit and its reason (git log -1 --format='%H %B' -S'status: rejected' --"
-                f" {rel}), write a rejection ADR under docs/decisions/ referencing {target} and that commit, and delete"
-                f" {target} in the same commit",
+                fix=f"Find the commit that set the status and its reason (git log -1 --format='%H %B' -S'status:"
+                f" rejected' -- {rel}), then apply the rejection procedure (sdd-proposal Gate rules) in one"
+                f" base commit: a rejection ADR when the rejection is lasting, feedback retirement, the prerequisite"
+                f" disposition, the revert of what the merged Planning branch changed outside {target} (planned rules"
+                f" included) and the deletion of {target}",
             )
         )
     return [*found, *milestone_members(root)] or None

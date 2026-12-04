@@ -2,7 +2,7 @@
 id: PROP-<slug>
 title: Proposal Title (e.g., Pre-action Hook Context Advisor)
 summary: "One or two English sentences: what this proposal changes and why"   # required, English; quote it, it may contain ": "
-status: draft                         # draft | reviewing | accepted | rejected
+status: draft                         # draft | reviewing | accepted
 created_at: YYYY-MM-DD
 target_area: capabilities/<area>/      # Target capability area on graduation: an existing area, docs-root or repository path (e.g., governance/)
 priority: high                        # critical | high | medium | low (estimated priority)
@@ -45,5 +45,5 @@ Resolution closes a verified direct fix without promotion. Omit this section whe
 ## 4. Lifecycle & Retirement Criteria
 <!-- 
 - On Acceptance: recorded with devkit spec proposal accept (after Planning, or --direct for an eligible draft in Backlog); handed off to a spec bundle on dev-<slug>; the proposal is deleted there and its decisions become ADRs
-- On Rejection: status: rejected only, with the user's reason in the commit message; a later hygiene pass writes the rejection ADR and deletes the proposal
+- On Rejection: no worker runs and status: rejected is never written; one base commit deletes the proposal and keeps what is still useful (the rejection ADR when the rejection is lasting, research, open feedback, the prerequisite disposition) with the user's decision and reason as a decision sentence in its message; then devkit worktree finish plan-<slug> --discard deletes the Planning branch unmerged
 -->

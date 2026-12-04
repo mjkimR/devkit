@@ -320,7 +320,8 @@ envelope and incomplete coverage records FAIL with its gap. Explicit user sweeps
 recorded coverage/skip/gap and starts no new worker/Cloud Agent; it claims no sweep of a later conversation.
 
 Handoff carries only `status: open` files into the spec and settled files into materials
-(`CAP-DLV-proposal-planning`). Rejected/decomposition-return feedback stays with the proposal until deletion.
+(`CAP-DLV-proposal-planning`). Decomposition-return feedback stays with the proposal until deletion; a rejection
+moves it in the rejection commit, reading the Planning branch's copy.
 The Host then preserves open files in the month-level backlog in the deletion commit, updates links and historical
 references with Git context, validates current references, and keeps the proposal on invalid input, collision or an
 unresolved live dependency. Capture and relocation never change feedback status. The procedure is

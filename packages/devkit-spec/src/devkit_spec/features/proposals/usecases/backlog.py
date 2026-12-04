@@ -66,7 +66,8 @@ class CheckBacklogUseCase(BaseUseCase):
                 exit_code=answer,
                 fix=recovery
                 if decomposition
-                else f"Change it on {branch} as part of its Planning, or wait until that branch is merged and removed",
+                else f"Change it on {branch} as part of its Planning, or wait until that branch is merged and removed;"
+                " a rejection alone deletes the draft on the base and discards that branch (sdd-proposal Gate rules)",
             )
         if status != "draft":
             raise ProposalInPlanningError(
@@ -76,6 +77,7 @@ class CheckBacklogUseCase(BaseUseCase):
                 exit_code=answer,
                 fix=recovery
                 if decomposition
-                else "Leave it to its Planning, its Development or the hygiene cleanup of a rejected proposal",
+                else "Leave it to its Planning or its Development; a rejection discards the Planning branch, and a"
+                " legacy rejected proposal is removed with the same procedure (sdd-proposal Gate rules)",
             )
         return BacklogCheck(f"PROP-{slug}", rel, status)

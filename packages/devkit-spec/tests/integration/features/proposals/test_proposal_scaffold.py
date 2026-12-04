@@ -77,6 +77,15 @@ def test_create_proposal_bundle(workspace: Path) -> None:
     assert "workflow" not in meta and meta["task_kind"] == "feature"
     assert meta["planning_effort"] == "medium" and meta["dev_effort"] == "medium"
     assert "supersedes" not in meta and "needs_decompose" not in meta
+    # ADR-discard-rejected-planning: the procedure never writes status: rejected, so the scaffold never offers it.
+    text = (bundle / "proposal.md").read_text(encoding="utf-8")
+    assert "status: draft                         # draft | reviewing | accepted\n" in text
+    assert (
+        "- On rejection: no worker runs and status: rejected is never written. One base commit deletes this proposal"
+        in text
+    )
+    assert "then devkit worktree finish plan-fast-engine --discard deletes the Planning branch unmerged." in text
+    assert "later hygiene pass" not in text
     target = (bundle / "target-docs.md").read_text(encoding="utf-8")
     assert "id: PROP-fast-engine-target\n" in target
     assert "proposal: PROP-fast-engine\n" in target
@@ -111,6 +120,7 @@ def test_create_proposal_supersedes_an_accepted_proposal_only(workspace: Path) -
     with pytest.raises(ProposalNotApprovedError) as draft:
         CreateProposalUseCase().execute(workspace, "fix", supersedes="PROP-old-fix")
     assert draft.value.code == "SPEC_PROPOSAL_NOT_APPROVED" and "draft, not accepted" in str(draft.value)
+    assert "a rejected one is removed with the rejection procedure" in (draft.value.fix or "")
     assert draft.value.target_files == ("docs/proposals/PROP-old-fix/proposal.md",)
     assert not (workspace / "docs/proposals/PROP-fix").exists()
 

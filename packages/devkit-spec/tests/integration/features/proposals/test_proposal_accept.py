@@ -374,6 +374,8 @@ def test_forms_the_command_does_not_accept(tmp_path: Path, case: str) -> None:
 
     assert error["code"] == "SPEC_PROPOSAL_ACCEPT_REFUSED"
     assert _snapshot(root, "small") == before
+    if case == "rejected":
+        assert "remove it with the rejection procedure" in json.dumps(error)
 
 
 def test_a_direct_acceptance_without_its_record_is_repaired(tmp_path: Path) -> None:

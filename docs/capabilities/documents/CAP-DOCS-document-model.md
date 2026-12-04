@@ -106,7 +106,7 @@ become graph edges.
    namespace's (`CAP-DIST-context-and-playbooks`); `RULE-steering-documents` bounds each directory and
    `RULE-document-reference` resolves the IDs they cite (`CAP-GOV-spec-rules`).
 
-Proposal-local feedback also stays current while a rejected proposal awaits cleanup. Handoff carries open feedback
+Proposal-local feedback also stays current while a proposal returned for decomposition awaits deletion. Handoff carries open feedback
 into the spec; Host deletion without handoff preserves it in the month-level backlog
 (`CAP-DLV-proposal-planning`). Existing discovery, resolution and namespace rules apply before and after moves.
 

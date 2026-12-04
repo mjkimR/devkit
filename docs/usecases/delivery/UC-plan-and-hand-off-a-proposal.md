@@ -100,11 +100,11 @@ capabilities:
 - **2d.** Planning finds that the proposal must be split: the run returns it as a draft marked for decomposition and
   closes its open questions; the agent integrates the return, removes the Planning branch, and Backlog creates the
   child drafts once the proposal check passes on the base (`CAP-DLV-proposal-planning`); while the Planning branch
-  exists, Backlog changes are refused with `SPEC_PROPOSAL_IN_PLANNING`; the use case ends.
-- **5a.** The user rejects the direction: the agent sets `status: rejected` with the user's decision and reason, as a
-  decision sentence and never a quote, in the commit
-  message, closes the open questions and merges the Planning branch per policy; a later hygiene pass, warned by
-  `SPEC_PROPOSAL_REJECTED_PENDING`, writes the rejection ADR, preserves open feedback and deletes the proposal
+  exists, Backlog changes are refused with `SPEC_PROPOSAL_IN_PLANNING`, except a rejection (5a); the use case ends.
+- **5a.** The user rejects the direction: from the base checkout the agent writes one base commit that carries the
+  rejection ADR when the rejection is lasting, the research still useful, the open feedback and the prerequisite
+  disposition, deletes the draft, and states the user's decision and reason as a decision sentence, never a quote,
+  in its message; it then discards the Planning branch unmerged with `devkit worktree finish plan-<slug> --discard`
   (`CAP-DLV-proposal-planning`); the use case ends.
 - **5b.** The workflow does not open `plan-accept` (a missing feedback sweep, an envelope hold): the system refuses
   with `SPEC_PROPOSAL_GATE_NOT_OPEN`, restores the status and lists the unmet checks (`CAP-DLV-proposal-planning`);
@@ -237,13 +237,12 @@ capabilities:
 - **When**: the agent runs `devkit spec proposal check <slug>` before splitting it
 - **Then**: the command refuses with `SPEC_PROPOSAL_IN_PLANNING`, and the draft is left to its Planning branch
 
-### Scenario 9: A rejected proposal waits for its cleanup
+### Scenario 9: A rejected proposal never reaches the base
 - **Covers**: 5a
-- **Given**: a proposal whose direction the user rejected in Planning, its Planning branch merged per policy with
-  `status: rejected` and the user's reason in the commit message, and still in the base
-- **When**: the agent runs `devkit rules check -p hygiene` on the whole workspace
-- **Then**: a `SPEC_PROPOSAL_REJECTED_PENDING` warning names it, and its `[FIX]` writes the rejection ADR and deletes
-  the proposal in one commit
+- **Given**: a proposal in review on its `plan-<slug>` branch whose direction the user rejects
+- **When**: the agent follows the rejection
+- **Then**: one base commit deletes the draft and carries what is kept, `plan-<slug>` is discarded with
+  `devkit worktree finish plan-<slug> --discard` without being merged, and no `status: rejected` appears on the base
 
 ### Scenario 10: An unopened acceptance gate restores the proposal
 - **Covers**: 5b

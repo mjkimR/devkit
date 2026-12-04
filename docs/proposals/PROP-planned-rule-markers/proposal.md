@@ -161,6 +161,7 @@ The exact Living Spec and guidance changes are in `PROP-planned-rule-markers-tar
   the decomposition commit.
 - On acceptance: `devkit spec proposal accept planned-rule-markers --by user` (after Planning, or `--direct` for an eligible draft)
   and handoff with `devkit spec proposal handoff planned-rule-markers`; decisions become ADRs at handoff.
-- On rejection: the rejection procedure in force then (`CAP-DLV-proposal-planning` rule 9;
-  `SPEC-unmerged-proposal-rejection` replaces the status-only merge with an unmerged, deleted Planning branch and an
-  ADR when the rejection is lasting).
+- On rejection: no worker runs and status: rejected is never written. One base commit deletes this proposal and
+  keeps what is still useful (the rejection ADR when the rejection is lasting, research, open feedback, the
+  prerequisite disposition), with the user's decision and reason as a decision sentence in its message (no quote);
+  then devkit worktree finish plan-planned-rule-markers --discard deletes the Planning branch unmerged.

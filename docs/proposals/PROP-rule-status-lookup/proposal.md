@@ -95,5 +95,7 @@ Transition cost is not a constraint (user).
   the decomposition commit.
 - On acceptance: `devkit spec proposal accept rule-status-lookup --by user` (after Planning, or `--direct` for an eligible draft)
   and handoff with `devkit spec proposal handoff rule-status-lookup`; decisions become ADRs at handoff.
-- On rejection: `status: rejected` only, with the user's reason in the commit message; a later hygiene pass writes the
-  rejection ADR and deletes the proposal.
+- On rejection: no worker runs and status: rejected is never written. One base commit deletes this proposal and
+  keeps what is still useful (the rejection ADR when the rejection is lasting, research, open feedback, the
+  prerequisite disposition), with the user's decision and reason as a decision sentence in its message (no quote);
+  then devkit worktree finish plan-rule-status-lookup --discard deletes the Planning branch unmerged.

@@ -185,7 +185,7 @@ def _check_superseded(root: Path, proposal_id: str | None) -> None:
             target_files=[rel],
             what_to_report="The status of the proposal --supersedes names; a supersede reverses an accepted direction",
             fix="Pass --supersedes the PROP- ID of an accepted proposal, or drop the option: a draft or reviewing"
-            " proposal is changed in Backlog or its Planning, a rejected one is cleaned up by hygiene",
+            " proposal is changed in Backlog or its Planning, a rejected one is removed with the rejection procedure",
         )
 
 
@@ -329,7 +329,7 @@ def _proposal(
 id: PROP-{slug}
 title: {scalar(title)}
 {summary_line}
-status: draft                         # draft | reviewing | accepted | rejected
+status: draft                         # draft | reviewing | accepted
 created_at: {created}
 target_area: {scalar(area)}
 {namespace_line}priority: high                        # critical | high | medium | low
@@ -364,8 +364,10 @@ size: M                               # S | M | L | XL (XL: would need two or mo
 - On acceptance (plan-accept): devkit spec proposal accept {slug} --by user records gate:plan-accept and status:
   accepted, then the Planning branch is merged; an eligible draft may instead be accepted with --direct on the base,
   without Planning. Development starts with devkit spec proposal handoff {slug}.
-- On rejection: change only status: rejected, with the user's decision and reason as a decision sentence in the
-  commit message (no quote); a later hygiene pass writes the rejection ADR and deletes the proposal directory.
+- On rejection: no worker runs and status: rejected is never written. One base commit deletes this proposal and
+  keeps what is still useful (the rejection ADR when the rejection is lasting, research, open feedback, the
+  prerequisite disposition), with the user's decision and reason as a decision sentence in its message (no quote);
+  then devkit worktree finish plan-{slug} --discard deletes the Planning branch unmerged.
 -->
 """
 

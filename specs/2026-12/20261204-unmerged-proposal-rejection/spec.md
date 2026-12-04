@@ -2,7 +2,7 @@
 id: SPEC-unmerged-proposal-rejection
 title: Reject a proposal without merging its Planning branch
 summary: 'Rejects a proposal by deleting its unmerged Planning branch, recording a lasting rejection as an ADR, instead of merging status: rejected into the base.'
-status: planned
+status: in-progress
 created: 2026-12-04
 related_capabilities:
   - CAP-DLV-proposal-planning
@@ -103,7 +103,7 @@ the tools that read it keep their codes and behavior and change only their messa
 - **When** `rejected_proposals(root)` runs, or `devkit rules check -p hygiene` through the installed entry point
 - **Then** it returns one `SPEC_PROPOSAL_REJECTED_PENDING` warning per proposal, as before; the message reads
   `<path> is rejected and still in the base`; the `[FIX]` names the rejection commit lookup, the rejection procedure
-  (`CAP-DLV-proposal-planning` rule 9), the ADR when lasting and the revert of the merged Planning changes outside the
+  (`sdd-proposal` Gate rules, the bundle's statement of `CAP-DLV-proposal-planning` rule 9), the ADR when lasting and the revert of the merged Planning changes outside the
   proposal directory; a workspace without the bundle still returns `None`.
 
 ### [AC-05] The accept and attach refusals name the procedure
