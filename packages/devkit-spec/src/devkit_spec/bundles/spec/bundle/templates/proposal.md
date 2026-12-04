@@ -45,5 +45,5 @@ Resolution closes a verified direct fix without promotion. Omit this section whe
 ## 4. Lifecycle & Retirement Criteria
 <!-- 
 - On Acceptance: recorded with devkit spec proposal accept (after Planning, or --direct for an eligible draft in Backlog); handed off to a spec bundle on dev-<slug>; the proposal is deleted there and its decisions become ADRs
-- On Rejection: no worker runs and status: rejected is never written; one base commit deletes the proposal and keeps what is still useful (the rejection ADR when the rejection is lasting, research, open feedback, the prerequisite disposition) with the user's decision and reason as a decision sentence in its message; then devkit worktree finish plan-<slug> --discard deletes the Planning branch unmerged
+- On Rejection: no worker runs and status: rejected is never written on the base; one base commit deletes the proposal and keeps what is still useful (the rejection ADR when the rejection is lasting, research, open feedback, the prerequisite disposition) with the user's decision and reason as a decision sentence in its message; then devkit worktree finish plan-<slug> --discard deletes the Planning branch unmerged
 -->

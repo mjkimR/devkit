@@ -364,9 +364,9 @@ size: M                               # S | M | L | XL (XL: would need two or mo
 - On acceptance (plan-accept): devkit spec proposal accept {slug} --by user records gate:plan-accept and status:
   accepted, then the Planning branch is merged; an eligible draft may instead be accepted with --direct on the base,
   without Planning. Development starts with devkit spec proposal handoff {slug}.
-- On rejection: no worker runs and status: rejected is never written. One base commit deletes this proposal and
-  keeps what is still useful (the rejection ADR when the rejection is lasting, research, open feedback, the
-  prerequisite disposition), with the user's decision and reason as a decision sentence in its message (no quote);
+- On rejection: no worker runs and status: rejected is never written on the base. One base commit deletes this
+  proposal and keeps what is still useful (the rejection ADR when the rejection is lasting, research, open feedback,
+  the prerequisite disposition), with the user's decision and reason as a decision sentence in its message (no quote);
   then devkit worktree finish plan-{slug} --discard deletes the Planning branch unmerged.
 -->
 """

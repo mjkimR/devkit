@@ -304,7 +304,7 @@ def test_a_rejection_discards_the_planning_branch_and_never_writes_the_status() 
     assert_rule(retirement, "for a rejection", "`git show <ref>:<path>`", "the branch copy wins", "rejection commit")
     template = raw("templates/proposal.md")
     assert "# draft | reviewing | accepted\n" in template and "later hygiene pass" not in template
-    assert_rule(template, "on rejection", "status: rejected is never written", "--discard")
+    assert_rule(template, "on rejection", "status: rejected is never written on the base", "--discard")
 
 
 @pytest.mark.parametrize("status", ["planned", "completed"])

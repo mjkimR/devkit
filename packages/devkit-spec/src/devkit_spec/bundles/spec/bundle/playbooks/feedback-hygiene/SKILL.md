@@ -87,8 +87,8 @@ Append a disposition line to each item, linking every destination for a cross-to
   rejection is lasting, stating the decision and reason recorded in the commit that set the status
   (`git log -1 --format='%H %B' -S'status: rejected' -- <proposal.md>`) as a decision sentence, never as a quote;
   preserve feedback by the [feedback retirement procedure](../../skills/spec/references/feedback-retirement.md); apply
-  the prerequisite disposition; revert what the merged Planning branch changed outside the proposal directory,
-  planned rules included; and delete the proposal.
+  the prerequisite disposition; revert what the merged Planning branch changed outside the proposal directory; and
+  delete the proposal.
 
 ## Completion conditions
 

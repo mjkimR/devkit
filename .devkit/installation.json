@@ -2334,7 +2334,7 @@
     },
     ".devkit/managed/spec/playbooks/feedback-hygiene/SKILL.md": {
       "mode": 420,
-      "sha256": "14685a65470786001bcdaa3e40c5d3cbe551227ddb2256f7f18a825deea27d49"
+      "sha256": "222a6d2597d7385efd8f810fddc61db0cdf76b452736a478316bb0145403a2b6"
     },
     ".devkit/managed/spec/playbooks/sdd-baseline/SKILL.md": {
       "mode": 420,
@@ -2662,7 +2662,7 @@
     },
     ".devkit/managed/spec/templates/proposal.md": {
       "mode": 420,
-      "sha256": "adcebcee36e0ef9fd7c619aebd9e3b35cc55cd302e322cbc54fa559e74dd6b75"
+      "sha256": "4fb029d31f1930646ae97c42f3ccebe94f5c87cdaf078d798ef1eb4a214d3522"
     },
     ".devkit/managed/spec/workflows/sdd-overall-refactor.md": {
       "mode": 420,

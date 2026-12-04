@@ -104,7 +104,7 @@ removes it.
    materials directory first (`CAP-DLV-proposal-handoff` §4.1, step 5), except open feedback, which enters the spec's feedback directory.
    Operating-system junk and the unit's workflow records (rule 12) are excluded.
 9. **Rejection discards the Planning branch**: a rejected proposal's `plan-<slug>` branch MUST never be merged into
-   the base, and the procedure never writes `status: rejected` (`ADR-discard-rejected-planning`). The party that
+   the base, and the procedure never writes `status: rejected` on the base (`ADR-discard-rejected-planning`). The party that
    received the user's rejection ends Planning without a worker. From the base checkout, while `plan-<slug>` still
    exists, it writes one Backlog commit on the base that:
    - writes a rejection ADR when the rejection is a lasting decision likely to come up again (a direction

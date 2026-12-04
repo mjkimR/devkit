@@ -81,7 +81,7 @@ def test_create_proposal_bundle(workspace: Path) -> None:
     text = (bundle / "proposal.md").read_text(encoding="utf-8")
     assert "status: draft                         # draft | reviewing | accepted\n" in text
     assert (
-        "- On rejection: no worker runs and status: rejected is never written. One base commit deletes this proposal"
+        "- On rejection: no worker runs and status: rejected is never written on the base. One base commit deletes this"
         in text
     )
     assert "then devkit worktree finish plan-fast-engine --discard deletes the Planning branch unmerged." in text

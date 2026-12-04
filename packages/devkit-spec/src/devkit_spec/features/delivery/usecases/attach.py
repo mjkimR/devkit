@@ -7,7 +7,8 @@ checks only the branch name and that the directory exists at ``tip``; which unit
 spec-driven knowledge, so it is checked here (``CAP-DLV-delivery-workflows``):
 
 - ``plan-<slug>``: the proposal bundle ``docs/proposals/PROP-<slug>`` bound to ``sdd-proposal``, neither
-  ``rejected`` (a legacy rejected proposal is never resumed; the rejection procedure removes it) nor marked ``needs_decompose`` (Backlog splits it first),
+  ``rejected`` (a legacy rejected proposal is never resumed; the rejection procedure removes it) nor marked
+  ``needs_decompose`` (Backlog splits it first),
   and, unless already accepted, with a ``size`` that is absent or ``S``, ``M`` or ``L`` (an ``XL`` draft is decomposed
   first; the readiness of an accepted proposal's ``plan-`` branch never sees it);
 - ``dev-<slug>``: the spec bundle ``specs/<YYYY-MM>/<YYYYMMDD>-<slug>`` bound to an ``sdd-spec-*`` workflow, or,

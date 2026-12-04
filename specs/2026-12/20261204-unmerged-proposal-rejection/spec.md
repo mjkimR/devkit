@@ -127,7 +127,7 @@ the tools that read it keep their codes and behavior and change only their messa
 - **Given** `devkit spec proposal new <slug>`
 - **When** the proposal is scaffolded
 - **Then** its `status` comment lists `draft | reviewing | accepted`; its Lifecycle "On rejection" line says that
-  no worker runs and `status: rejected` is never written, one base commit deletes the proposal and keeps what is
+  no worker runs and `status: rejected` is never written on the base, one base commit deletes the proposal and keeps what is
   still useful with the decision sentence, and `plan-<slug>` is discarded unmerged with
   `devkit worktree finish plan-<slug> --discard`; `templates/proposal.md` states the same path.
 

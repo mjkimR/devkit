@@ -34,9 +34,9 @@ the reworded text.
 The scaffolded "On rejection" line (one source, `scaffold.py`, copied into each open proposal with its slug):
 
 ```text
-- On rejection: no worker runs and status: rejected is never written. One base commit deletes this proposal and
-  keeps what is still useful (the rejection ADR when the rejection is lasting, research, open feedback, the
-  prerequisite disposition), with the user's decision and reason as a decision sentence in its message (no quote);
+- On rejection: no worker runs and status: rejected is never written on the base. One base commit deletes this
+  proposal and keeps what is still useful (the rejection ADR when the rejection is lasting, research, open feedback,
+  the prerequisite disposition), with the user's decision and reason as a decision sentence in its message (no quote);
   then devkit worktree finish plan-<slug> --discard deletes the Planning branch unmerged.
 ```
 
