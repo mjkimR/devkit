@@ -141,9 +141,11 @@ check blocks a rule without tests.
    source `document`. An item that breaks the path contract, is no code span, names a directory or does not exist
    MUST be left out with the warning `RULE_ENTRYPOINT_INVALID` naming the rule, the line and the item; no check
    blocks on it.
-6. **Rule text as written**: the lookup MUST carry the rule's lines from its item line to the end of its extent as
+6. **Rule tests**: the lookup MUST list every collected test of the rule with `counted`, `reason` and `conditional`,
+   in collection order, as 3.3 reports them, and no result.
+7. **Rule text as written**: the lookup MUST carry the rule's lines from its item line to the end of its extent as
    written, marker included, and its `status`, `marker`, `work` and the status of the document `work` resolves to.
-7. **Lookup is data**: WHEN the lookup is produced, a degraded one included, the command MUST exit `0`; warnings
+8. **Lookup is data**: WHEN the lookup is produced, a degraded one included, the command MUST exit `0`; warnings
    exit `1` only under `--strict`.
 
 ### 3.6 Workspace configuration

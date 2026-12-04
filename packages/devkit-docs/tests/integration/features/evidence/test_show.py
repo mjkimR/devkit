@@ -63,6 +63,7 @@ def _rule_lines(number: int) -> list[str]:
 @pytest.mark.contract(
     "CAP-DOCS-contract-evidence#decisions-cited-in-the-rule",
     "CAP-DOCS-contract-evidence#rule-entrypoints",
+    "CAP-DOCS-contract-evidence#rule-tests",
     "CAP-DOCS-contract-evidence#rule-text-as-written",
     "CAP-DOCS-contract-evidence#lookup-is-data",
 )

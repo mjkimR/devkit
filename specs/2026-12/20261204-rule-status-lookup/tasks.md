@@ -31,6 +31,6 @@ plan: PLAN-rule-status-lookup
 ## Phase 3: Living Spec and guidance
 
 - [x] **Task 5**: Living Spec, README and docs bundle guidance of the blueprint
-  - **_Boundary**: `docs/capabilities/documents/`, `docs/capabilities/traceability/CAP-TRACE-code-entrypoints.md`, `docs/steering/glossary.md`, `docs/architecture/ARCH-05-2-components.md`, `packages/devkit-docs/README.md`, `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/capability-writing.md`, `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/AGENTS.md`, `.devkit/installation.json` (sync output)
+  - **_Boundary**: `docs/capabilities/documents/`, `docs/capabilities/traceability/CAP-TRACE-code-entrypoints.md`, `docs/steering/glossary.md`, `docs/architecture/ARCH-05-2-components.md`, `packages/devkit-docs/README.md`, `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/capability-writing.md`, `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/AGENTS.md`, `.devkit/installation.json` (sync output), `docs/capabilities/harness/CAP-HARN-command-mount.md` (scope extension: the subcommand catalog restates the owner CAP-DOCS-contract-evidence of devkit docs evidence and show)
   - _Requirements: AC-09_
   - **Verification**: `uv run devkit sync --check` and `uv run devkit rules check --ci --base 96da3f0d8`

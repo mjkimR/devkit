@@ -12,6 +12,8 @@ targets:
     resolution: modified
   - file: docs/steering/glossary.md
     resolution: modified
+  - file: docs/capabilities/harness/CAP-HARN-command-mount.md
+    resolution: modified
 formal_docs:
   design: "none: no DESIGN document describes document lookup, contract evidence or rule status (rg evidence over docs/designs matches only delivery and distribution text); the command adds no mechanism beyond its capability interface"
   domain: "none: no DOMAIN document covers documents or evidence; rule status is a computed value whose definition lives in the glossary row and CAP-DOCS-contract-evidence 3.4"
@@ -29,7 +31,7 @@ The targets follow `PROP-rule-status-lookup-target` and the diff `96da3f0d8..HEA
   `head`; new rule Status in the report matches `usecases/report.py` (`RuleEvidence.status`, `EvidenceReport.statuses`)
   and `cli/commands.py`. 3.4 Computed status, No stored status and Status is data match `services/status.py`
   (`rule_status`, `STATUSES`). 3.5 Rule arguments only, One collection per call, Lookup without collection, Decisions
-  cited in the rule, Rule entrypoints, Rule text as written and Lookup is data match `usecases/show.py`,
+  cited in the rule, Rule entrypoints, Rule tests, Rule text as written and Lookup is data match `usecases/show.py`,
   `services/entrypoints.py` and `cli/show.py`. Section 4 gives the `show` signature, both text outputs, both JSON
   objects (including the `{"errors", "notices"}` form on argument errors, a spec assumption), exit codes and the two
   new warnings; section 5 adds the `statuses` key and a `show` example. Verified by
@@ -45,6 +47,12 @@ The targets follow `PROP-rule-status-lookup-target` and the diff `96da3f0d8..HEA
   status and `docs show`. The new feature edge evidence → `devkit_docs.features.governance` is declared in
   `.devkit/architecture.toml`; the ARCH document lists no per-feature edges, so no edge text changes.
 - Glossary: new term Rule status in section 2.
+- `CAP-HARN-command-mount` (scope extension of Task 5, reconcile-check-01 finding 1): the 4.2 subcommand catalog
+  gains `devkit docs evidence`, `show` → `CAP-DOCS-contract-evidence`.
+- `ARCH-05-1-containers` 2.4 lists the `devkit docs` CLI as `resolve`, `refs`, `list`, `search`; it already omitted
+  `evidence` and `supersession` before this change. `docs/architecture/` outside `ARCH-05-2-components` is not in this
+  spec's write scope and cannot be admitted as an extension, so the drift is filed as
+  `FB-docs-cli-list-in-containers-view-drift` for a later change.
 
 Support, not Living Spec targets: `.devkit/architecture.toml` (the edge), `packages/devkit-docs/README.md` (command
 overview and module map), the docs bundle `capability-writing` (the opt-in `Entrypoints:` line) and bundle
