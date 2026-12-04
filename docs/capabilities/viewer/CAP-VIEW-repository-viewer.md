@@ -221,16 +221,16 @@ The local source answers recursive metadata requests (§2), so a scan makes no H
 `UC-read-decision-supersession`, `UX-view-decision` and `UX-decision-supersession` describe the reader's flow and surfaces.
 `ADR-viewer-indexed-decision-supersession` records the browser derivation and inline placement decision.
 
-1. **Surfaces**: WHEN a rendered ADR opens in Read or Files, the viewer MUST show outgoing Supersedes and incoming Superseded by groups below the header and above the body. Check: `frontend/src/SddViewer.test.ts`, `frontend/src/features/knowledge/KnowledgeViews.test.ts`.
-2. **Derivation**: The viewer MUST derive outgoing edges from the subject's supersedes and incoming edges only from later ADR supersedes fields in the full checkout index, before namespace filters. Body pointers alone create no edge. Check: `frontend/src/features/document/supersession.test.ts`.
-3. **Supersession identity**: The viewer MUST resolve canonical IDs before aliases and refuse ambiguous target navigation; missing or ambiguous written identities remain visible without links. Rows sort by canonical ID, written ID and path. Check: `frontend/src/features/document/supersession.test.ts`.
-4. **Replacement scope**: A relation MUST be whole only when the earlier ADR is superseded and its superseded_by resolves to the later decision; otherwise it is partial. Check: `frontend/src/features/document/supersession.test.ts`.
-5. **Statement text**: The viewer MUST read the later decision's first matching visible Supersedes in part statement using the source-aware Markdown boundaries of `CAP-DOCS-document-lookup`; it MUST preserve literal inline markup as escaped text and show Replacement scope not recorded when absent. Check: `frontend/src/features/document/supersession.test.ts`, `frontend/src/features/document/SupersessionSummary.test.ts`.
-6. **Proposed changes**: WHEN a PADR is rendered, the viewer MUST show outgoing Proposed supersession only, retain the actual Planning source badge when applicable, and exclude PADRs from applied ADR incoming lists. A proposal-detail related ADR opens its checkout copy in Files. Check: `frontend/src/features/knowledge/KnowledgeViews.test.ts`.
-7. **Loading and uncertainty**: IF indexing is pending or partly fails, THEN the viewer MUST keep the selected body readable, identify loading or Incomplete state, retain successful relations, list failed paths and offer Reload relations. An incomplete empty incoming list says No incoming relations found in the documents read. Check: `frontend/src/SddViewer.test.ts`, `frontend/src/features/document/SupersessionSummary.test.ts`.
-8. **Freshness**: WHEN relations reload, the viewer MUST refresh peer documents while each summary continues using its exact displayed subject metadata and statement. Files opens saved subjects independently of the index TTL. Source or branch changes MUST prevent older loads publishing. Check: `frontend/src/SddViewer.test.ts`, `frontend/src/features/knowledge/KnowledgeViews.test.ts`.
-9. **Read budget**: For supersession context, Files MUST request the existing document index lazily only for a rendered ADR or PADR; §4.5 defines the additional formal-context triggers. This supersession trigger MUST NOT start a scan for raw mode, ordinary files, supporting artifacts, dashboard or handbook-only navigation. Read reuses its existing index; reload invalidates the source cache. Check: `frontend/src/SddViewer.test.ts`, `frontend/src/features/knowledge/HandbookMode.test.ts`.
-10. **Navigation and safety**: Resolved targets MUST use focusable same-view links; Read reveals another namespace when needed. Relation metadata and statement text MUST render escaped, without inserting source HTML. Check: `frontend/src/features/knowledge/KnowledgeViews.test.ts`, `frontend/src/features/document/SupersessionSummary.test.ts`.
+1. **Surfaces**: WHEN a rendered ADR opens in Read or Files, the viewer MUST show outgoing Supersedes and incoming Superseded by groups below the header and above the body.
+2. **Derivation**: The viewer MUST derive outgoing edges from the subject's supersedes and incoming edges only from later ADR supersedes fields in the full checkout index, before namespace filters. Body pointers alone create no edge.
+3. **Supersession identity**: The viewer MUST resolve canonical IDs before aliases and refuse ambiguous target navigation; missing or ambiguous written identities remain visible without links. Rows sort by canonical ID, written ID and path.
+4. **Replacement scope**: A relation MUST be whole only when the earlier ADR is superseded and its superseded_by resolves to the later decision; otherwise it is partial.
+5. **Statement text**: The viewer MUST read the later decision's first matching visible Supersedes in part statement using the source-aware Markdown boundaries of `CAP-DOCS-document-lookup`; it MUST preserve literal inline markup as escaped text and show Replacement scope not recorded when absent.
+6. **Proposed changes**: WHEN a PADR is rendered, the viewer MUST show outgoing Proposed supersession only, retain the actual Planning source badge when applicable, and exclude PADRs from applied ADR incoming lists. A proposal-detail related ADR opens its checkout copy in Files.
+7. **Loading and uncertainty**: IF indexing is pending or partly fails, THEN the viewer MUST keep the selected body readable, identify loading or Incomplete state, retain successful relations, list failed paths and offer Reload relations. An incomplete empty incoming list says No incoming relations found in the documents read.
+8. **Freshness**: WHEN relations reload, the viewer MUST refresh peer documents while each summary continues using its exact displayed subject metadata and statement. Files opens saved subjects independently of the index TTL. Source or branch changes MUST prevent older loads publishing.
+9. **Read budget**: For supersession context, Files MUST request the existing document index lazily only for a rendered ADR or PADR; §4.5 defines the additional formal-context triggers. This supersession trigger MUST NOT start a scan for raw mode, ordinary files, supporting artifacts, dashboard or handbook-only navigation. Read reuses its existing index; reload invalidates the source cache.
+10. **Navigation and safety**: Resolved targets MUST use focusable same-view links; Read reveals another namespace when needed. Relation metadata and statement text MUST render escaped, without inserting source HTML.
 
 ### 4.5 Formal documents and supporting files
 
@@ -240,60 +240,49 @@ The local source answers recursive metadata requests (§2), so a scan makes no H
 
 1. **Identity**: WHEN a formal document is read, the viewer MUST resolve canonical identities before same-prefix
    aliases and leave missing or ambiguous written IDs unavailable. The permissive ID recognizers include
-   underscores; canonical path validity remains a core governance concern. Check: `frontend/src/features/document/formal.test.ts`.
+   underscores; canonical path validity remains a core governance concern.
 2. **Independent detail**: The book MUST exclude role artifacts and README files from canonical navigation,
-   counts, search and graph identities while retaining independently identified peer details. Check:
-   `frontend/src/features/document/formal.test.ts` and `frontend/src/features/knowledge/FormalReading.test.ts`.
+   counts, search and graph identities while retaining independently identified peer details.
 3. **Search**: WHEN the reader searches the book, the viewer MUST match title, canonical ID, aliases, summary and
-   body in the selected structural namespace plus global context. Check: `frontend/src/features/knowledge/FormalReading.test.ts`.
+   body in the selected structural namespace plus global context.
 4. **Retirement**: Normal book navigation MUST hide retired formal nodes until Include retired is selected.
-   Check: `frontend/src/features/knowledge/FormalReading.test.ts`.
 5. **Direct targets**: WHEN an explicit path, canonical ID, alias or reference selects a filtered or retired node,
-   the viewer MUST materialize that target with status without enabling unrelated history; a later explicit filter change expires that selection override. Check:
-   `frontend/src/features/knowledge/FormalReading.test.ts`.
+   the viewer MUST materialize that target with status without enabling unrelated history; a later explicit filter change expires that selection override.
 6. **Current context**: Rendered formal nodes and identified documents declaring related_designs, related_domains or related_operations in Read and Files MUST share outgoing/incoming typed and visible
    prose references over the loaded index, including references from any indexed kind. Rows retain direction,
-   field, written alias, canonical identity and status; aliases create no graph edge. Check:
-   `frontend/src/features/document/formal.test.ts` and `frontend/src/features/knowledge/FormalReading.test.ts`.
+   field, written alias, canonical identity and status; aliases create no graph edge.
 7. **Uncertainty**: IF known metadata is malformed or an index read fails, THEN the panel MUST retain the body,
    successful rows and incomplete information with reload; missing/ambiguous targets have no arbitrary link.
-   Check: `frontend/src/features/document/SupportingArtifact.test.ts` and `frontend/src/features/knowledge/FormalReading.test.ts`.
 8. **Provenance**: The formal panel MUST label historical origin separately from current references and retain
    unknown metadata in inspectable metadata/raw source. Declared source entrypoints are not a source-liveness or
-   semantic-validity claim. Check: `frontend/src/features/document/formal.test.ts`.
+   semantic-validity claim.
 9. **Source controls**: WHEN View raw or Rendered is selected in Read, the viewer MUST switch the exact document
    source/body in place. Back from a reference or supporting file restores the prior reading context and position.
-   Check: `frontend/src/features/knowledge/FormalReading.test.ts`.
 10. **Supporting reads**: WHEN a relative document/image/support link opens, the viewer MUST resolve it from the
     origin path and source through existing blob callbacks, preserving decoded fragments and cancellation.
-    Planning content never falls back to checkout content. Check: `frontend/src/api/artifacts.test.ts` and
-    `frontend/src/features/document/SupportingArtifact.test.ts`.
+    Planning content never falls back to checkout content.
 11. **Bytes and formats**: The supporting reader MUST preserve UTF-8/base64 bytes, preview Markdown/Mermaid,
     readable CSV/diagram/source text and PNG/JPEG/GIF/WebP/AVIF or sanitized SVG, and leave other formats explicit
-    with download from available bytes. It MUST NOT decode binary data as UTF-8 text. Check:
-    `frontend/src/api/artifacts.test.ts` and `frontend/src/features/document/SupportingArtifact.test.ts`.
+    with download from available bytes. It MUST NOT decode binary data as UTF-8 text.
 12. **Image bounds**: A supporting preview MUST cap each blob at 8 MiB and each rendered article at 32 repository
     images and 16 MiB of image bytes. Relative image sources and srcset MUST NOT reach the viewer origin before
-    source hydration; generated object URLs are revoked on replacement/disposal. Check: `frontend/src/api/artifacts.test.ts`.
+    source hydration; generated object URLs are revoked on replacement/disposal.
 13. **Unavailable files**: IF a supporting read is missing, invalid or unsupported, THEN the reader MUST retain
     path, format/source context, explanation and Back; Retry applies to failed reads; raw/download controls require available readable
-    source/bytes. Check: `frontend/src/features/document/SupportingArtifact.test.ts`.
+    source/bytes.
 14. **Index budget**: Raw files, supporting artifacts and handbook reads MUST NOT request an identity index solely
-    by opening. Switching a formal Files node to rendered mode may request it. Check:
-    `frontend/src/features/knowledge/FormalReading.test.ts` and `frontend/src/SddViewer.test.ts`.
+    by opening. Switching a formal Files node to rendered mode may request it.
 
 15. **Delivered layout**: The viewer MUST group DESIGN and DOMAIN entries by area and label DESIGN anchors by
     canonical bundle ID alongside their title. Core `CAP-DOCS-document-model` owns canonical path/area validity.
-    Check: `frontend/src/api/layout.test.ts`, `frontend/src/features/knowledge/FormalReading.test.ts`.
 16. **Support inventory**: WHEN a formal context is indexed, the viewer MUST list every non-anchor DESIGN bundle
     file at any depth, or the adjacent ID/artifacts files for DOMAIN/OPS, from the same source tree inventory.
-    List selection uses the existing source-bound supporting reader and Back. Check:
-    `frontend/src/features/knowledge/FormalReading.test.ts`.
+    List selection uses the existing source-bound supporting reader and Back.
 17. **Support identity isolation**: The viewer MUST exclude all non-anchor DESIGN bundle files from canonical
     identities, graph nodes, search and counts, including stray identified Markdown, nested anchors and README.
-    Orphan support has no canonical node; generic Files still reads it. Check: `frontend/src/api/layout.test.ts`.
+    Orphan support has no canonical node; generic Files still reads it.
 18. **Inventory budget**: Supporting lists MUST reuse the document scan's tree inventory without per-document
-    whole-tree scans or reading supporting blobs until requested. Check: `frontend/src/api/layout.test.ts`.
+    whole-tree scans or reading supporting blobs until requested.
 
 The viewer does not repair stale source anchors, orphan artifacts or repository governance errors. Canonical aliases
 follow current identities; ordinary obsolete file paths remain unavailable rather than becoming alias redirects.
@@ -338,6 +327,7 @@ roadmap and RoadmapView frontend tests; backend working-tree selective-header te
 `packages/devkit-viewer/frontend/` is one Svelte 5 Vite application with one source tree under `frontend/src/`
 (`ADR-internal-repository-viewer`). It is not packaged as a library: there is no component-library build output,
 package `exports`, peer dependency or tarball.
+Its test suite is also an evidence source of rule status (6.1).
 
 - **Committed build**: The application MUST be built by Vite into `src/devkit_viewer/static/` and committed. It is the
   tracked generated artifact `viewer-assets` in `.devkit/generated.toml` (`CAP-GEN-tracked-artifacts`):
@@ -362,22 +352,24 @@ tools (`CAP-COLL-shared-artifacts`).
 ### 6.1 Frontend contract evidence
 
 The frontend suite is the evidence source `viewer` of `CAP-DOCS-contract-evidence` section 3.7, so a rule that only
-frontend tests verify gets a computed status (`ADR-vitest-rule-tags`).
+frontend tests verify gets a computed status (`ADR-vitest-rule-tags`); `devkit docs show <rule ID>` lists the tagged
+tests of each rule of sections 4.4 and 4.5. Collecting it needs Node and the frontend dependencies, which the
+repository's worktree setup installs.
 
-1. **Frontend contract tags**: [planned: SPEC-frontend-contract-evidence] A frontend test MUST name the capability
+1. **Frontend contract tags**: A frontend test MUST name the capability
    rules it verifies as rule-ID tags written as string literals in the `tags` option of the test or of an enclosing
    `describe`; a tag containing `#` is a rule ID.
-2. **Declared contract tags**: [planned: SPEC-frontend-contract-evidence] `frontend/vite.config.ts` MUST declare
+2. **Declared contract tags**: `frontend/vite.config.ts` MUST declare
    every rule-ID tag the tests use in `test.tags` and leave `strictTags` on, so a test carrying an undeclared tag
    fails its file in every `vitest run`.
-3. **Frontend evidence source**: [planned: SPEC-frontend-contract-evidence] WHEN `scripts/viewer.sh contract-index`
+3. **Frontend evidence source**: WHEN `scripts/viewer.sh contract-index`
    runs with `DEVKIT_CONTRACT_INDEX` set, it MUST collect the frontend tests through Vitest without running any test
    body and write to that path the index format of `CAP-DOCS-contract-evidence` section 4.5: each rule-ID tag of a
    test, its own or inherited, as a `rules` key; node `<test file relative to DEVKIT_WORKSPACE_ROOT>::<full test
    name>`; `counted` false with `reason` `skip` for a skipped or todo test and `xfail` for a `fails` test;
    `conditional` false.
    Entrypoints: `scripts/viewer.sh`
-4. **No focused tests in evidence**: [planned: SPEC-frontend-contract-evidence] IF a collected frontend test has
+4. **No focused tests in evidence**: IF a collected frontend test has
    Vitest's `only` mode, THEN `scripts/viewer.sh contract-index` MUST exit non-zero naming the test and write no
    index, so a focused test never turns its siblings into excluded evidence.
    Entrypoints: `scripts/viewer.sh`
