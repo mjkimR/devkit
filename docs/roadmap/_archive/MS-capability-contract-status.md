@@ -2,7 +2,7 @@
 id: MS-capability-contract-status
 title: Status-marked capability contracts with rule-level evidence
 summary: "Makes capability documents status-marked target contracts whose rules carry stable IDs, contract-marker test evidence and computed status, assembled at lookup; done when all nine decomposed proposals are delivered."
-status: planned
+status: done
 created_at: 2026-12-03
 depends_on: []
 ---
@@ -35,5 +35,5 @@ behavior and the accepted direction it must stay compatible with, and evidence g
 
 ## Completion review
 
-Decomposition: pending
-Direct proposal work: pending
+Decomposition: confirmed
+Direct proposal work: confirmed
