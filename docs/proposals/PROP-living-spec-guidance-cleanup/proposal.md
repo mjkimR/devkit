@@ -64,6 +64,12 @@ model and eliminates stale status/marker wording without mixing unrelated behavi
   `ADR-planned-direction-placement`, `ADR-rule-show`, `ADR-evidence-source-failure`, `ADR-external-evidence-sources`,
   `ADR-vitest-rule-tags`, `ADR-discard-rejected-planning`) have complete, reciprocal `superseded_by` / `supersedes`
   metadata without deleting any historical ADR?
+- **Q3 (Layer separation & lightweight anti-rot routine)**: How should `CAP-HARN-agent-guidance`,
+  `CAP-DLV-adaptive-development`, `devkit-spec` (`spec-sync`), `hygiene`, and `drift-reconciliation`
+  (`CAP-DLV-drift-reconciliation`) articulate the boundary that `devkit-docs` stays minimal and workflow-neutral while
+  consumer guidance and periodic `hygiene`/`drift-reconciliation` playbooks offset doc drift without re-introducing
+  blocking coverage gates—including the lightweight anti-rot routine (non-blocking `[planned]` + `linked` CLI signals
+  plus an optional `drift-reconciliation` check at milestone close or major feature boundaries)?
 
 ## 3. Proposed Design & Impact
 
@@ -72,6 +78,12 @@ model and eliminates stale status/marker wording without mixing unrelated behavi
   `docs` / `spec` bundle guidance to the Doc-first design and contract framing—allowing `planned` / `partial` direction
   in `docs/` without current-state-only lock-in while instructing agents to verify runtime behavior alongside code,
   entrypoints, and `devkit docs show`.
+- **Layer-separation & anti-rot guidance**: State clearly across `CAP-HARN-agent-guidance`,
+  `CAP-DLV-adaptive-development`, `devkit-spec` (`spec-sync`), `hygiene`, and `drift-reconciliation` guidance that
+  `devkit-docs` stays minimal and workflow-neutral (structural framing and factual lookup only) while consumer guidance
+  and periodic `hygiene`/`drift-reconciliation` playbooks offset doc drift without re-introducing blocking coverage
+  gates. Document the lightweight anti-rot routine: rely on non-blocking CLI signals (`[planned]` + `linked` notice)
+  plus an optional `drift-reconciliation` check at milestone close or major feature boundaries.
 - **Reference docs, glossary, and seed files**: Update `docs/README.md`, `docs/proposals/README.md`,
   `docs/steering/glossary.md`, `docs/development/`, and `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/seed/`
   to reflect the Doc-first framing and remove stale `[review]` / `[planned: <ID>]` / mandatory-coverage references.
@@ -80,6 +92,8 @@ model and eliminates stale status/marker wording without mixing unrelated behavi
 
 ### Non-Goals
 
+- **Scope Excluded**: Re-introducing blocking coverage or drift gates into `devkit-spec`, `devkit-adaptive`, `hygiene`,
+  or `drift-reconciliation`.
 - **Scope Excluded**: Fixing the `--scope` flag bug in `spec-delegate` `references/worker.md` (obsoleted by
   `PROP-decouple-planned-rule-markers`, which removes the `planned-rules` derived worker scope).
 - **Scope Excluded**: Closing, editing, or changing the status of `MS-capability-contract-status` (milestone status

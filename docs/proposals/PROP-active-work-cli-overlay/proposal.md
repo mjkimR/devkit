@@ -51,12 +51,21 @@ rewrites (the prerequisite for `PROP-decouple-planned-rule-markers`).
 - **Q3 (Coexistence with inline markers)**: How should the computed active-work overlay coexist cleanly with remaining
   `[planned: <ID>]` work-ID markers until `PROP-decouple-planned-rule-markers` lands, and alongside bare `[planned]` /
   `[partial]` progress markers afterward?
+- **Q4 (Workflow-neutral boundary & extension mechanism)**: Given the architectural constraint that `devkit-docs` must
+  not depend on or reverse-import `devkit-spec`, what portion of active-work overlays should be computed strictly from
+  `devkit-docs`'s own document index (for example, incoming non-terminal `proposal`/`spec` refs), and what—if
+  anything—should flow through an opt-in consumer extension point following the existing `devkit.docs.status_overlay`
+  entry-point pattern?
 
 ## 3. Proposed Design & Impact
 
+- **Layer-separation constraint**: `devkit-docs` must remain workflow-neutral and must not depend on or reverse-import
+  `devkit-spec` to compute active-work overlays (`ARCH-04-1-ecosystem-boundaries`, `ARCH-05-2-components`). Compute
+  overlays strictly from `devkit-docs`'s own document index (e.g., incoming non-terminal `proposal`/`spec` refs) or an
+  opt-in consumer extension point following the existing `devkit.docs.status_overlay` entry-point pattern.
 - **On-demand active-work index**: Build a read-only lookup in `packages/devkit-docs/src/devkit_docs/features/documents/`
   and `features/evidence/` that maps capabilities and `<CAP ID>#<slug>` rules to active `PROP` and `SPEC` documents
-  (excluding terminal/completed work).
+  (excluding terminal/completed work) while respecting the `devkit-docs` boundary above.
 - **CLI lookup & browse integration**: Extend `devkit docs show` (both capability and rule lookup) and relevant browse
   commands under `CAP-DOCS-document-lookup` and `CAP-DOCS-contract-evidence` to include the computed active-work overlay
   in deterministic text and `--format json` output.
@@ -65,6 +74,7 @@ rewrites (the prerequisite for `PROP-decouple-planned-rule-markers`).
 
 ### Non-Goals
 
+- **Scope Excluded**: Adding a package dependency or reverse import from `devkit-docs` to `devkit-spec`.
 - **Scope Excluded**: Removing embedded `PROP`/`SPEC` work-ID syntax from `[planned]` markers, `Replaces **<old>**.`
   rewrites, `spec-planned-rules`, handoff rewrites, or `settle-conflicts` (handled in
   `PROP-decouple-planned-rule-markers`).

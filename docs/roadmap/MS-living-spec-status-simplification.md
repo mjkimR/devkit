@@ -18,6 +18,12 @@ current-state-only lock-in to **Doc-first design and contract documents** (`stat
 work naturally without requiring an existing `PROP` or `SPEC` ID, while cutting heavy coupling, annotation, and
 merge-conflict overhead and keeping high-ROI rule-level addressing and lightweight on-demand CLI visibility.
 
+This milestone enforces a strict **layer responsibility separation**: `devkit-docs` remains workflow-neutral (minimal
+structural and reference checks, unified status schema, bare `[planned]`/`[partial]` parsing, and factual CLI
+lookup/overlays with no reverse import of `devkit-spec`), while consumer layers (`devkit-spec`, `devkit-adaptive`,
+`hygiene`, and the `drift-reconciliation` playbook) absorb drift through lightweight, non-blocking guidance and periodic
+cleanup rather than migrating blocking coverage or drift gates into consumer workflows.
+
 ## Exit condition
 
 - All Living Spec kinds (`CAP`, `UC`, `ARCH`, `UX`, `DESIGN`, `DOMAIN`, `OPS`) share a unified, validated frontmatter
@@ -31,11 +37,13 @@ merge-conflict overhead and keeping high-ROI rule-level addressing and lightweig
 - Bare `[planned]` and `[partial]` capability rule markers remain decoupled from `PROP`/`SPEC` work IDs—retiring
   `[planned: <ID>]` syntax, `PROP-`→`SPEC-` planned-rule handoff rewrites, `planned-rules` derived worker scope,
   `Replaces **<old>**.` rewrites, `settle-conflicts`, and 9-step unmerged rejection surgery—while `devkit docs show`
-  computes live `PROP`/`SPEC` active-work overlays alongside rule text, ADRs, entrypoints, and opt-in test links, and
-  `devkit docs evidence` summarizes active (`linked`/`unlinked`), `partial`, and `planned` counts per area with a
-  non-blocking drift notice when a `[planned]` rule already has linked tests.
+  computes live `PROP`/`SPEC` active-work overlays (without introducing a reverse dependency from `devkit-docs` on
+  `devkit-spec`) alongside rule text, ADRs, entrypoints, and opt-in test links, and `devkit docs evidence` summarizes
+  active (`linked`/`unlinked`), `partial`, and `planned` counts per area with a non-blocking drift notice when a
+  `[planned]` rule already has linked tests.
 - Cross-cutting guidance, bundle seed files, glossary, reference docs, and reciprocal ADR supersession metadata are
-  reconciled with the Doc-first design and contract model.
+  reconciled with the Doc-first design and contract model and the layer responsibility separation (`devkit-docs` stays
+  minimal and workflow-neutral; consumer workflows mitigate drift non-blockingly).
 - All six proposals decomposed from the original draft are delivered.
 
 ## Non-goals
@@ -43,6 +51,9 @@ merge-conflict overhead and keeping high-ROI rule-level addressing and lightweig
 - **Scope Excluded**: Removing `<CAP ID>#<slug>` rule addressing (`RULE-capability-rule-ids`), document and rule
   reference checks (`RULE-document-reference`), or on-demand `devkit docs resolve`, `devkit docs refs`, and
   `devkit docs show` navigation.
+- **Scope Excluded**: Introducing a reverse dependency from `devkit-docs` on `devkit-spec`, or migrating blocking
+  coverage or drift gates into consumer workflows (`devkit-spec`, `devkit-adaptive`, `hygiene`, or
+  `drift-reconciliation`).
 - **Scope Excluded**: Executing test suites during `devkit docs evidence` collection or storing test-run results or
   per-rule verification SHAs in the repository.
 - **Scope Excluded**: Deleting existing ADRs in `docs/decisions/` or retroactively rewriting historical `specs/` records
