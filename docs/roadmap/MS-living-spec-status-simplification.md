@@ -1,7 +1,7 @@
 ---
 id: MS-living-spec-status-simplification
 title: Simplify Living Spec status model and contract evidence
-summary: "Simplifies Living Spec frontmatter statuses, retires inline review and planned rule markers in favor of a dynamic CLI active-work overlay, and repositions contract evidence as opt-in with graceful external sources; done when all six decomposed proposals are delivered."
+summary: "Shifts Living Spec to a Doc-first model with unified planned/active/retired statuses and bare planned/partial rule markers, makes contract evidence opt-in and scope-aware, and replaces work-ID coupling with CLI active-work overlays; done when all six proposals land."
 status: planned
 created_at: 2026-12-05
 depends_on: []
@@ -12,23 +12,30 @@ depends_on: []
 ## Goal
 
 Advances `ARCH-01-introduction-and-goals` §1.2 (Repository Governance & Deterministic Verification), §1.3 (Delivery
-Workflow Orchestration), and §2 (Agent-First Design Philosophy — Bounded context). Simplifies the Living Spec status
-model and contract evidence system to cut annotation, process, and merge-conflict overhead while retaining high-ROI
-rule-level addressing and lightweight, on-demand CLI visibility into active work and contract links.
+Workflow Orchestration), and §2 (Agent-First Design Philosophy — Bounded context). Shifts the Living Spec from strict
+current-state-only lock-in to **Doc-first design and contract documents** (`status: planned | active | retired` and bare
+`[planned]` / `[partial]` capability rule markers) so chained design and single-document partial-implementation tracking
+work naturally without requiring an existing `PROP` or `SPEC` ID, while cutting heavy coupling, annotation, and
+merge-conflict overhead and keeping high-ROI rule-level addressing and lightweight on-demand CLI visibility.
 
 ## Exit condition
 
-- All Living Spec kinds share a unified, validated frontmatter `status` vocabulary with consistent historical terminal
-  handling, keeping work-progress statuses strictly on work documents (`MS`, `PROP`, `SPEC`) and aligned in
+- All Living Spec kinds (`CAP`, `UC`, `ARCH`, `UX`, `DESIGN`, `DOMAIN`, `OPS`) share a unified, validated frontmatter
+  `status` vocabulary (`planned | active | retired`, with spike decision on `draft`) and consistent `retired` terminal
+  handling, keeping execution-workflow statuses strictly on work documents (`MS`, `PROP`, `SPEC`) and aligned in
   `devkit-viewer`.
-- Contract evidence is opt-in, reports honest link-presence status tokens, uses a non-blocking default `devkit-contract`
-  pytest plugin, routes external sources by scope with graceful degradation (plus CI verification for frontend Vitest
-  contract tags when present), and retires `[review]` inline rule markers and mandatory coverage audits.
-- Dynamic on-demand CLI overlays in `devkit docs show` and relevant browse commands surface active `PROP` and `SPEC`
-  work targeting a capability or rule without editing shared capability files, replacing inline `[planned: <ID>]`
-  markers and simplifying proposal conflict and rejection handling.
+- Contract evidence is opt-in, reports honest link-presence tokens (`linked`/`unlinked` or `covered`/`uncovered`)
+  instead of `implemented`/`unverified`, uses a non-blocking default `devkit-contract` pytest plugin, routes external
+  sources by scope with graceful degradation (plus CI verification for frontend Vitest contract tags when present), and
+  retires `[review]` inline rule markers and mandatory 100% coverage audits.
+- Bare `[planned]` and `[partial]` capability rule markers remain decoupled from `PROP`/`SPEC` work IDs—retiring
+  `[planned: <ID>]` syntax, `PROP-`→`SPEC-` planned-rule handoff rewrites, `planned-rules` derived worker scope,
+  `Replaces **<old>**.` rewrites, `settle-conflicts`, and 9-step unmerged rejection surgery—while `devkit docs show`
+  computes live `PROP`/`SPEC` active-work overlays alongside rule text, ADRs, entrypoints, and opt-in test links, and
+  `devkit docs evidence` summarizes active (`linked`/`unlinked`), `partial`, and `planned` counts per area with a
+  non-blocking drift notice when a `[planned]` rule already has linked tests.
 - Cross-cutting guidance, bundle seed files, glossary, reference docs, and reciprocal ADR supersession metadata are
-  reconciled with the simplified model.
+  reconciled with the Doc-first design and contract model.
 - All six proposals decomposed from the original draft are delivered.
 
 ## Non-goals

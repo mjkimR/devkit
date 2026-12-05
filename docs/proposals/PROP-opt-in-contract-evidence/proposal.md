@@ -72,7 +72,8 @@ preserving `<CAP ID>#<slug>` rule addressing and on-demand CLI inspection.
 
 - **Honest link-presence tokens**: Replace `implemented`/`unverified` tokens in `CAP-DOCS-contract-evidence` and
   `packages/devkit-docs/src/devkit_docs/features/evidence/` with link-presence tokens (`linked`/`unlinked` or
-  `covered`/`uncovered`), superseding/revising `ADR-collected-rule-evidence` and `ADR-computed-rule-status`.
+  `covered`/`uncovered`), summarizing active (`linked`/`unlinked`), `partial`, and `planned` counts per area in
+  `devkit docs evidence` and superseding/revising `ADR-collected-rule-evidence` and `ADR-computed-rule-status`.
 - **Non-blocking default pytest plugin**: Change `packages/devkit-docs/src/devkit_docs/adapters/pytest_plugin.py` and
   entry-point/config wiring (`packages/devkit-docs/pyproject.toml`, `packages/devkit-dist/pyproject.toml`,
   `pyproject.toml`) so `devkit-contract` is opt-in or warning-only by default, revising `ADR-contract-marker-plugin`
@@ -94,7 +95,8 @@ preserving `<CAP ID>#<slug>` rule addressing and on-demand CLI inspection.
 - **Scope Excluded**: Removing `<CAP ID>#<slug>` rule IDs (`RULE-capability-rule-ids`), `RULE-document-reference`, or
   executing test suites during `devkit docs evidence` collection.
 - **Scope Excluded**: External evidence source scope routing or Vitest tag CI (`PROP-external-evidence-source-scoping`),
-  or retiring `[planned: <ID>]` / `[partial]` markers (`PROP-retire-planned-rule-markers`).
+  or decoupling `[planned]` markers from `PROP`/`SPEC` work IDs (`PROP-decouple-planned-rule-markers`); bare `[planned]`
+  and `[partial]` remain as inline progress indicators.
 - **Scope Excluded**: Deleting existing ADRs in `docs/decisions/` or rewriting historical `specs/`.
 
 ## 4. Lifecycle & Retirement Criteria

@@ -30,15 +30,15 @@ workflow: sdd-proposal
 
 ## 1. Background & Hypothesis
 
-Today, visibility into planned or in-flight changes against a capability rule relies on editing shared files in
-`docs/capabilities/` with inline `[planned: PROP-...]` / `[planned: SPEC-...]` markers. That coupling serializes
-Proposal Planning on shared areas, creates merge conflicts across concurrent work, and introduces `spec-review`↔`spec-sync`
-ordering traps.
+Today, visibility into which proposal or spec is changing a capability rule relies on embedding `PROP`/`SPEC` work IDs
+in shared `docs/capabilities/` files via `[planned: PROP-...]` / `[planned: SPEC-...]` markers and rewriting those IDs
+at handoff. That work-ID coupling serializes Proposal Planning on shared areas, creates merge conflicts across
+concurrent work, and introduces `spec-review`↔`spec-sync` ordering traps.
 
-**Hypothesis**: Computing active `PROP` and `SPEC` work targeting a capability or `<CAP ID>#<slug>` rule dynamically on
-demand in `devkit docs show` and relevant browse commands gives agents accurate active-work visibility in both text and
-JSON output without mutating shared capability files—creating the clean replacement needed before retiring inline
-`[planned: <ID>]` markers in `PROP-retire-planned-rule-markers`.
+**Hypothesis**: Computing live `PROP` and `SPEC` overlays on demand in `devkit docs show` and relevant browse commands
+gives agents accurate active-work visibility in both text and JSON output without mutating shared capability files—so
+bare `[planned]` / `[partial]` markers in capability docs no longer need embedded `PROP`/`SPEC` work IDs or handoff
+rewrites (the prerequisite for `PROP-decouple-planned-rule-markers`).
 
 ## 2. Technical Spike Questions
 
@@ -48,8 +48,9 @@ JSON output without mutating shared capability files—creating the clean replac
 - **Q2 (Output contract & JSON schema)**: What exact text and `--format json` output structure should carry active
   proposal/spec overlays in `devkit docs show` and browse commands (`CAP-DOCS-document-lookup`,
   `CAP-DOCS-contract-evidence`, revising `ADR-rule-show`) while keeping default agent output bounded?
-- **Q3 (Coexistence before retirement)**: How should the computed active-work overlay coexist cleanly with any remaining
-  inline `[planned: <ID>]` markers until `PROP-retire-planned-rule-markers` lands?
+- **Q3 (Coexistence with inline markers)**: How should the computed active-work overlay coexist cleanly with remaining
+  `[planned: <ID>]` work-ID markers until `PROP-decouple-planned-rule-markers` lands, and alongside bare `[planned]` /
+  `[partial]` progress markers afterward?
 
 ## 3. Proposed Design & Impact
 
@@ -64,8 +65,9 @@ JSON output without mutating shared capability files—creating the clean replac
 
 ### Non-Goals
 
-- **Scope Excluded**: Removing inline `[planned: <ID>]` or `[partial]` markers, `spec-planned-rules`, handoff rewrites,
-  or `settle-conflicts` (handled in `PROP-retire-planned-rule-markers`).
+- **Scope Excluded**: Removing embedded `PROP`/`SPEC` work-ID syntax from `[planned]` markers, `Replaces **<old>**.`
+  rewrites, `spec-planned-rules`, handoff rewrites, or `settle-conflicts` (handled in
+  `PROP-decouple-planned-rule-markers`).
 - **Scope Excluded**: Storing generated overlay state in `docs/` or mutating capability files during lookup.
 - **Scope Excluded**: Deleting existing ADRs in `docs/decisions/` or rewriting historical `specs/`.
 

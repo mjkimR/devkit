@@ -1,7 +1,7 @@
 ---
 id: PROP-living-spec-guidance-cleanup
 title: Reconcile Living Spec status guidance, seed files, and glossary
-summary: "Reconcile cross-cutting Living Spec status and workflow wording across harness, adaptive-dev, docs READMEs, glossary, development docs, and seed files, and verify reciprocal ADR supersession links."
+summary: "Reconcile cross-cutting Living Spec Doc-first design and contract guidance across harness, adaptive-dev, docs READMEs, glossary, development docs, and seed files, and verify reciprocal ADR supersession links."
 status: draft                         # draft | reviewing | accepted
 created_at: 2026-12-05
 target_area: capabilities/harness/
@@ -10,7 +10,7 @@ size: S                               # S | M | L | XL (XL: would need two or mo
 planning_effort: low                  # low | medium | high (hint for Planning)
 dev_effort: medium                    # low | medium | high (hint for Development)
 milestone: MS-living-spec-status-simplification
-depends_on: [PROP-living-spec-status-unification, PROP-external-evidence-source-scoping, PROP-retire-planned-rule-markers]
+depends_on: [PROP-living-spec-status-unification, PROP-external-evidence-source-scoping, PROP-decouple-planned-rule-markers]
 boundaries:
   owns:
     - docs/capabilities/harness/CAP-HARN-agent-guidance.md
@@ -29,7 +29,7 @@ boundaries:
     - packages/devkit/src/devkit_agt/
     - packages/devkit/tests/
   excludes:
-    - docs/roadmap/MS-capability-contract-status.md
+    - docs/roadmap/_archive/MS-capability-contract-status.md
     - specs/
 task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>
 decomposed_from: PROP-living-spec-status-simplification
@@ -42,20 +42,23 @@ workflow: sdd-proposal
 
 After the Living Spec status unification (`PROP-living-spec-status-unification`), opt-in contract evidence and external
 source scoping (`PROP-opt-in-contract-evidence`, `PROP-external-evidence-source-scoping`), and active-work overlay plus
-planned-marker retirement (`PROP-active-work-cli-overlay`, `PROP-retire-planned-rule-markers`) land, cross-cutting
+planned-marker decoupling (`PROP-active-work-cli-overlay`, `PROP-decouple-planned-rule-markers`) land, cross-cutting
 reference docs, seed templates, harness/adaptive-dev guidance, glossary definitions, and ADR supersession metadata must
-speak with one consistent vocabulary.
+speak with one consistent **Doc-first design and contract** vocabulary (`docs/` allows `planned`/`partial` direction
+without strict current-state-only lock-in, and agents verify runtime behavior alongside code, entrypoints, and
+`devkit docs show`).
 
 **Hypothesis**: A final bounded cleanup pass across cross-cutting guidance, bundle `seed/` files, reference READMEs,
-glossary entries, and `docs/decisions/2026-12/` supersession links eliminates stale status/marker wording without
-mixing unrelated behavioral changes into earlier specs.
+glossary entries, and `docs/decisions/2026-12/` supersession links aligns every surface with the Doc-first Living Spec
+model and eliminates stale status/marker wording without mixing unrelated behavioral changes into earlier specs.
 
 ## 2. Technical Spike Questions
 
 - **Q1 (Cross-cutting wording & seed alignment)**: Which cross-cutting files across `CAP-HARN-agent-guidance`,
   `CAP-DLV-adaptive-development` (`adaptive-dev` bundle), `docs/README.md`, `docs/proposals/README.md`,
   `docs/steering/glossary.md`, `docs/development/`, and `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/seed/`
-  still carry stale pre-simplification status, `[review]`, `[planned: <ID>]`, or mandatory-coverage wording?
+  still carry strict current-state-only lock-in wording or stale `[review]`, `[planned: <ID>]`, or mandatory-coverage
+  references?
 - **Q2 (ADR supersession metadata audit)**: Do all superseded ADRs under `docs/decisions/2026-12/` (`ADR-collected-rule-evidence`,
   `ADR-contract-marker-plugin`, `ADR-computed-rule-status`, `ADR-review-rule-status`, `ADR-rule-markers`,
   `ADR-planned-direction-placement`, `ADR-rule-show`, `ADR-evidence-source-failure`, `ADR-external-evidence-sources`,
@@ -64,19 +67,21 @@ mixing unrelated behavioral changes into earlier specs.
 
 ## 3. Proposed Design & Impact
 
-- **Guidance & capability alignment**: Reconcile status and workflow wording in `CAP-HARN-agent-guidance`,
-  `CAP-DLV-adaptive-development`, `packages/devkit-adaptive/src/devkit_adaptive/`, `packages/devkit/src/devkit_agt/`,
-  and `docs` / `spec` bundle guidance so agent instructions match the landed status model.
+- **Guidance & capability alignment**: Reconcile `CAP-HARN-agent-guidance`, `CAP-DLV-adaptive-development`
+  (`adaptive-dev` bundle), `packages/devkit-adaptive/src/devkit_adaptive/`, `packages/devkit/src/devkit_agt/`, and
+  `docs` / `spec` bundle guidance to the Doc-first design and contract framing—allowing `planned` / `partial` direction
+  in `docs/` without current-state-only lock-in while instructing agents to verify runtime behavior alongside code,
+  entrypoints, and `devkit docs show`.
 - **Reference docs, glossary, and seed files**: Update `docs/README.md`, `docs/proposals/README.md`,
   `docs/steering/glossary.md`, `docs/development/`, and `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/seed/`
-  to remove stale marker and status references.
+  to reflect the Doc-first framing and remove stale `[review]` / `[planned: <ID>]` / mandatory-coverage references.
 - **Reciprocal ADR supersession verification**: Audit `docs/decisions/2026-12/` and repair any missing reciprocal
   supersession metadata links without changing decisions or deleting ADRs.
 
 ### Non-Goals
 
 - **Scope Excluded**: Fixing the `--scope` flag bug in `spec-delegate` `references/worker.md` (obsoleted by
-  `PROP-retire-planned-rule-markers`, which removes the `planned-rules` derived worker scope).
+  `PROP-decouple-planned-rule-markers`, which removes the `planned-rules` derived worker scope).
 - **Scope Excluded**: Closing, editing, or changing the status of `MS-capability-contract-status` (milestone status
   changes remain a Backlog-only user decision).
 - **Scope Excluded**: Deleting existing ADRs in `docs/decisions/` or rewriting historical `specs/`.
