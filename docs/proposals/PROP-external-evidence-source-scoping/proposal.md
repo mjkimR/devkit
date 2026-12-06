@@ -16,10 +16,11 @@ boundaries:
     - docs/capabilities/documents/CAP-DOCS-contract-evidence.md
     - docs/capabilities/documents/CAP-DOCS-namespaces.md
     - docs/capabilities/viewer/CAP-VIEW-repository-viewer.md
-    - docs/decisions/2026-12/
+    - docs/decisions/
     - packages/devkit-docs/src/devkit_docs/features/documents/
     - packages/devkit-docs/src/devkit_docs/features/evidence/
     - packages/devkit-docs/tests/
+    - packages/devkit-docs/README.md
     - packages/devkit-viewer/
     - scripts/viewer.sh
     - .devkit/config.toml
@@ -51,11 +52,16 @@ polyglot repositories.
   filters to `[[tool.docs.evidence.sources]]` entries (`CAP-DOCS-namespaces`, `CAP-DOCS-contract-evidence`) so
   irrelevant external sources are skipped cleanly?
 - **Q2 (Graceful degradation contract)**: What exact exit code, `--strict` interaction, and structured advisory notice
-  code/format apply when a configured external source cannot run or is unavailable (revising
-  `ADR-evidence-source-failure` and `ADR-external-evidence-sources`)?
+  code/format apply when a configured external source cannot run or is unavailable—revising
+  `ADR-evidence-source-failure` (including clause 3's `.devkit/config.toml` `[worktree]`
+  `setup = "just init && just viewer install"` precondition) alongside `ADR-external-evidence-sources` and updating
+  `packages/devkit-docs/README.md`?
 - **Q3 (Opt-in Vitest tag CI)**: How should frontend Vitest contract tags (`ADR-vitest-rule-tags`,
   `CAP-VIEW-repository-viewer`, `scripts/viewer.sh`, `.github/workflows/ci.yml`) be repositioned as opt-in invariant
-  links and verified in CI when tags are present without reintroducing a 100% coverage requirement?
+  links and verified in CI when tags are present without reintroducing a 100% coverage requirement—given that
+  `.github/workflows/ci.yml`'s `viewer` job runs `just init viewer` without installing `devkit-docs`, so CI verification
+  against `docs/capabilities/` rule slugs must either run without importing `devkit-docs` in the `viewer` job or run in
+  a step with `devkit-docs` available?
 
 ## 3. Proposed Design & Impact
 
@@ -64,11 +70,15 @@ polyglot repositories.
   `packages/devkit-docs/src/devkit_docs/features/evidence/` so `--area` and document/rule ID filters run only matching
   external sources.
 - **Graceful degradation on source failure**: Replace hard-fail behavior when an external source is unavailable with a
-  documented exit code and structured advisory notice (revising `ADR-evidence-source-failure` and
-  `ADR-external-evidence-sources` via new superseding ADRs under `docs/decisions/2026-12/`).
+  documented exit code and structured advisory notice—revising `ADR-evidence-source-failure` (including clause 3's
+  `.devkit/config.toml` `[worktree]` `setup = "just init && just viewer install"` precondition) alongside
+  `ADR-external-evidence-sources` via superseding ADRs under `docs/decisions/`, and updating
+  `packages/devkit-docs/README.md`.
 - **Opt-in Vitest contract tags & CI check**: Reposition Vitest contract tags in `packages/devkit-viewer/` and
   `CAP-VIEW-repository-viewer` as opt-in invariant links (`ADR-vitest-rule-tags`), and wire CI verification
-  (`scripts/viewer.sh`, `.github/workflows/ci.yml`) to validate present Vitest contract tags against existing rule IDs.
+  (`scripts/viewer.sh`, `.github/workflows/ci.yml`) to validate present Vitest contract tags against
+  `docs/capabilities/` rule slugs—either without importing `devkit-docs` in the `viewer` job (which runs
+  `just init viewer` without installing `devkit-docs`) or in a step with `devkit-docs` available.
 
 ### Non-Goals
 

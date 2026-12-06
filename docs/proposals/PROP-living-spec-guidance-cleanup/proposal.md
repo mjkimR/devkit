@@ -15,11 +15,14 @@ boundaries:
   owns:
     - docs/capabilities/harness/CAP-HARN-agent-guidance.md
     - docs/capabilities/delivery/CAP-DLV-adaptive-development.md
+    - docs/architecture/ARCH-05-2-components.md
+    - docs/usecases/governance/UC-keep-the-living-spec-consistent.md
     - docs/development/
     - docs/steering/glossary.md
     - docs/README.md
     - docs/proposals/README.md
-    - docs/decisions/2026-12/
+    - docs/decisions/
+    - packages/devkit-docs/README.md
     - packages/devkit-docs/src/devkit_docs/bundles/docs/
     - packages/devkit-docs/tests/
     - packages/devkit-spec/src/devkit_spec/bundles/spec/
@@ -28,6 +31,7 @@ boundaries:
     - packages/devkit-adaptive/tests/
     - packages/devkit/src/devkit_agt/
     - packages/devkit/tests/
+    - guides/INSTALL_GUIDE.md
   excludes:
     - docs/roadmap/_archive/MS-capability-contract-status.md
     - specs/
@@ -49,46 +53,63 @@ without strict current-state-only lock-in, and agents verify runtime behavior al
 `devkit docs show`).
 
 **Hypothesis**: A final bounded cleanup pass across cross-cutting guidance, bundle `seed/` files, reference READMEs,
-glossary entries, and `docs/decisions/2026-12/` supersession links aligns every surface with the Doc-first Living Spec
+glossary entries, and `docs/decisions/` supersession links aligns every surface with the Doc-first Living Spec
 model and eliminates stale status/marker wording without mixing unrelated behavioral changes into earlier specs.
 
 ## 2. Technical Spike Questions
 
-- **Q1 (Cross-cutting wording & seed alignment)**: Which cross-cutting files across `CAP-HARN-agent-guidance`,
-  `CAP-DLV-adaptive-development` (`adaptive-dev` bundle), `docs/README.md`, `docs/proposals/README.md`,
-  `docs/steering/glossary.md`, `docs/development/`, and `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/seed/`
-  still carry strict current-state-only lock-in wording or stale `[review]`, `[planned: <ID>]`, or mandatory-coverage
-  references?
-- **Q2 (ADR supersession metadata audit)**: Do all superseded ADRs under `docs/decisions/2026-12/` (`ADR-collected-rule-evidence`,
-  `ADR-contract-marker-plugin`, `ADR-computed-rule-status`, `ADR-review-rule-status`, `ADR-rule-markers`,
-  `ADR-planned-direction-placement`, `ADR-rule-show`, `ADR-evidence-source-failure`, `ADR-external-evidence-sources`,
-  `ADR-vitest-rule-tags`, `ADR-discard-rejected-planning`) have complete, reciprocal `superseded_by` / `supersedes`
-  metadata without deleting any historical ADR?
+- **Q1 (Cross-cutting wording, adaptive-dev & reading guidance alignment)**: Which cross-cutting files across
+  `CAP-HARN-agent-guidance`, `CAP-DLV-adaptive-development` (`adaptive-dev` bundle `references/documents.md`),
+  `ARCH-05-2-components`, `UC-keep-the-living-spec-consistent`, `docs/README.md`, `docs/proposals/README.md`,
+  `docs/steering/glossary.md`, `docs/development/`, `packages/devkit-docs/README.md`, `guides/INSTALL_GUIDE.md`, and
+  `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/seed/` still carry strict current-state-only lock-in
+  wording or stale `[review]`, `[planned: <ID>]`, or mandatory-coverage references? How should agent reading guidance
+  across `spec-plan`, `challenger`, `code-reviewer`, and `adaptive-dev` distinguish `status: planned` documents and
+  `[planned]` capability rules (intended future direction—compatible where practical, never assumed to be live runtime
+  behavior, never implemented unasked) from `active` non-`CAP` document bodies (which remain current-state-only)?
+- **Q2 (ADR supersession metadata audit)**: Do all touched and superseded ADRs across `docs/decisions/`—including
+  `ADR-collected-rule-evidence`, `ADR-contract-marker-plugin`, `ADR-computed-rule-status`, `ADR-review-rule-status`,
+  `ADR-rule-markers`, `ADR-planned-direction-placement`, `ADR-rule-show`, `ADR-evidence-source-failure`,
+  `ADR-external-evidence-sources`, `ADR-vitest-rule-tags`, `ADR-discard-rejected-planning`,
+  `ADR-terminal-statuses-are-historical`, `ADR-formal-role-document-identities`, and `ADR-ux-screens`—have complete,
+  reciprocal `superseded_by` / `supersedes` metadata without deleting any historical ADR?
 - **Q3 (Layer separation & lightweight anti-rot routine)**: How should `CAP-HARN-agent-guidance`,
-  `CAP-DLV-adaptive-development`, `devkit-spec` (`spec-sync`), `hygiene`, and `drift-reconciliation`
-  (`CAP-DLV-drift-reconciliation`) articulate the boundary that `devkit-docs` stays minimal and workflow-neutral while
-  consumer guidance and periodic `hygiene`/`drift-reconciliation` playbooks offset doc drift without re-introducing
-  blocking coverage gates—including the lightweight anti-rot routine (non-blocking `[planned]` + `linked` CLI signals
-  plus an optional `drift-reconciliation` check at milestone close or major feature boundaries)?
+  `CAP-DLV-adaptive-development`, `devkit-spec` (`spec-sync` and `references/milestone-completion.md`), `hygiene`
+  (`devkit rules check -p hygiene`), and `drift-reconciliation` (`CAP-DLV-drift-reconciliation`) articulate the boundary
+  that `devkit-docs` stays minimal and workflow-neutral while consumer guidance and periodic anti-rot checks offset doc
+  drift without re-introducing blocking coverage gates—including wiring the lightweight planned-inventory / anti-rot
+  check into `spec` bundle's `references/milestone-completion.md` and `devkit rules check -p hygiene` so repositories
+  without the opt-in `maintenance` catalog bundle still run periodic anti-rot review at milestone boundaries?
 
 ## 3. Proposed Design & Impact
 
-- **Guidance & capability alignment**: Reconcile `CAP-HARN-agent-guidance`, `CAP-DLV-adaptive-development`
-  (`adaptive-dev` bundle), `packages/devkit-adaptive/src/devkit_adaptive/`, `packages/devkit/src/devkit_agt/`, and
-  `docs` / `spec` bundle guidance to the Doc-first design and contract framing—allowing `planned` / `partial` direction
-  in `docs/` without current-state-only lock-in while instructing agents to verify runtime behavior alongside code,
-  entrypoints, and `devkit docs show`.
-- **Layer-separation & anti-rot guidance**: State clearly across `CAP-HARN-agent-guidance`,
-  `CAP-DLV-adaptive-development`, `devkit-spec` (`spec-sync`), `hygiene`, and `drift-reconciliation` guidance that
-  `devkit-docs` stays minimal and workflow-neutral (structural framing and factual lookup only) while consumer guidance
-  and periodic `hygiene`/`drift-reconciliation` playbooks offset doc drift without re-introducing blocking coverage
-  gates. Document the lightweight anti-rot routine: rely on non-blocking CLI signals (`[planned]` + `linked` notice)
-  plus an optional `drift-reconciliation` check at milestone close or major feature boundaries.
-- **Reference docs, glossary, and seed files**: Update `docs/README.md`, `docs/proposals/README.md`,
-  `docs/steering/glossary.md`, `docs/development/`, and `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/seed/`
-  to reflect the Doc-first framing and remove stale `[review]` / `[planned: <ID>]` / mandatory-coverage references.
-- **Reciprocal ADR supersession verification**: Audit `docs/decisions/2026-12/` and repair any missing reciprocal
-  supersession metadata links without changing decisions or deleting ADRs.
+- **Guidance, adaptive-dev & reading alignment**: Reconcile `CAP-HARN-agent-guidance`, `CAP-DLV-adaptive-development`
+  (`adaptive-dev` bundle `references/documents.md`), `packages/devkit-adaptive/src/devkit_adaptive/`,
+  `packages/devkit/src/devkit_agt/`, and `docs` / `spec` bundle guidance to the Doc-first design and contract
+  framing—allowing `status: planned` documents and `[planned]` capability rules to be written before code integration
+  (superseding `ADR-planned-direction-placement` clause 9 via a superseding ADR under `docs/decisions/`). Ensure agent
+  reading guidance across `spec-plan`, `challenger`, `code-reviewer`, and `adaptive-dev` treats `status: planned`
+  documents and `[planned]` rules returned by `devkit docs list`/`search` as intended future direction (compatible where
+  practical, never assumed to be live runtime behavior, and never implemented unasked), while keeping `active` non-`CAP`
+  document bodies current-state-only and instructing agents to verify runtime behavior alongside code, entrypoints,
+  and `devkit docs show`.
+- **Layer-separation & anti-rot wiring**: State clearly across `CAP-HARN-agent-guidance`, `CAP-DLV-adaptive-development`,
+  `devkit-spec` (`spec-sync` and `references/milestone-completion.md`), `hygiene`, and `drift-reconciliation` guidance
+  that `devkit-docs` stays minimal and workflow-neutral (structural framing and factual lookup only) while consumer
+  guidance and periodic `hygiene`/`drift-reconciliation` playbooks offset doc drift without re-introducing blocking
+  coverage gates. Wire the lightweight planned-inventory / anti-rot check into `spec` bundle's
+  `references/milestone-completion.md` and `devkit rules check -p hygiene` so repositories without the opt-in
+  `maintenance` catalog bundle still run periodic anti-rot review at milestone boundaries, alongside non-blocking CLI
+  signals (`[planned]` + `linked` notice) and `drift-reconciliation` when installed.
+- **Reference docs, architecture, usecase, glossary, and seed files**: Update `ARCH-05-2-components`,
+  `UC-keep-the-living-spec-consistent`, `docs/README.md`, `docs/proposals/README.md`, `docs/steering/glossary.md`,
+  `docs/development/`, `packages/devkit-docs/README.md`, `guides/INSTALL_GUIDE.md`, and
+  `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/seed/` to reflect the Doc-first framing and remove stale
+  `[review]` / `[planned: <ID>]` / mandatory-coverage references.
+- **Reciprocal ADR supersession verification**: Widen the audit from `docs/decisions/2026-12/` to all touched ADRs
+  under `docs/decisions/` (including `ADR-terminal-statuses-are-historical`, `ADR-formal-role-document-identities`, and
+  `ADR-ux-screens`) and repair any missing reciprocal supersession metadata links without changing decisions or deleting
+  ADRs.
 
 ### Non-Goals
 

@@ -28,19 +28,30 @@ cleanup rather than migrating blocking coverage or drift gates into consumer wor
 
 - All Living Spec kinds (`CAP`, `UC`, `ARCH`, `UX`, `DESIGN`, `DOMAIN`, `OPS`) share a unified, validated frontmatter
   `status` vocabulary (`planned | active | retired`, with spike decision on `draft`) and consistent `retired` terminal
-  handling, keeping execution-workflow statuses strictly on work documents (`MS`, `PROP`, `SPEC`) and aligned in
-  `devkit-viewer`.
-- Contract evidence is opt-in, reports honest link-presence tokens (`linked`/`unlinked` or `covered`/`uncovered`)
-  instead of `implemented`/`unverified`, uses a non-blocking default `devkit-contract` pytest plugin, routes external
-  sources by scope with graceful degradation (plus CI verification for frontend Vitest contract tags when present), and
-  retires `[review]` inline rule markers and mandatory 100% coverage audits.
-- Bare `[planned]` and `[partial]` capability rule markers remain decoupled from `PROP`/`SPEC` work IDs—retiring
-  `[planned: <ID>]` syntax, `PROP-`→`SPEC-` planned-rule handoff rewrites, `planned-rules` derived worker scope,
-  `Replaces **<old>**.` rewrites, `settle-conflicts`, and 9-step unmerged rejection surgery—while `devkit docs show`
-  computes live `PROP`/`SPEC` active-work overlays (without introducing a reverse dependency from `devkit-docs` on
-  `devkit-spec`) alongside rule text, ADRs, entrypoints, and opt-in test links, and `devkit docs evidence` summarizes
-  active (`linked`/`unlinked`), `partial`, and `planned` counts per area with a non-blocking drift notice when a
-  `[planned]` rule already has linked tests.
+  handling: `Kind.terminal_statuses` (`retired`) hides retired documents from default `devkit docs list`, search, and
+  evidence while **keeping governance lint active on terminal documents with status-aware `retired`/`planned` exemptions**
+  (`RULE-code-entrypoints`, `RULE-traceability-link`, `RULE-ux-links`, `RULE-ux-coverage`, `RULE-cli-contract`, and
+  `scripts/handbook.py`), unmarked rules inside a `status: planned` capability inherit effective `planned` status, `active`
+  non-`CAP` Living Spec bodies remain current-state-only (future non-`CAP` design uses new `status: planned` documents or
+  `PROP`/`SPEC` artifacts), execution-workflow statuses stay strictly on work documents (`MS`: `planned | active | done | dropped`;
+  `PROP`: `draft | reviewing | accepted`; `SPEC`: `draft | planned | in-progress | completed`), and `devkit-viewer`
+  aligns labels and filters across all seven kinds.
+- Contract evidence is opt-in, reports honest link-presence tokens (`linked`/`unlinked`, avoiding collision with
+  orthogonal `covered`/`uncovered` test-count fields) instead of `implemented`/`unverified`, keeps the `devkit-contract`
+  pytest plugin autoloaded for `@pytest.mark.contract` marker registration while making validation non-blocking by
+  default, routes external sources by scope with graceful degradation (plus CI verification for frontend Vitest
+  contract tags when present), and retires `[review]` inline rule markers and mandatory 100% coverage audits.
+- Bare `[planned]`, `[partial]`, and work-ID-free `Replaces **<old>**.` capability rule markers remain decoupled from
+  `PROP`/`SPEC` work IDs—retiring `[planned: <PROP|SPEC ID>]` syntax, `PROP-`→`SPEC-` planned-rule handoff rewrites,
+  `planned-rules` derived worker scope, `settle-conflicts`, and 9-step unmerged rejection surgery—while permitting pure
+  Doc-first design authoring (`status: planned` documents and `[planned]` capability rules without touching production
+  code or active contracts) at `sdd-session` depth and in `adaptive-dev`; `devkit docs show` and browse views render
+  **document-level** `PROP`/`SPEC` active-work overlays across base and local `plan-*`/`dev-*` branches via a
+  workflow-neutral `devkit.docs` extension point implemented by `devkit-spec` (no reverse dependency from `devkit-docs`
+  on `devkit-spec`), `devkit docs evidence` summarizes active (`linked`/`unlinked`), `partial`, and `planned` counts per
+  area, and non-blocking drift signals cover `[planned]` + `linked` notices, `status: planned` + live `entrypoints:`
+  notices, `spec-sync`/`reconcile-reviewer` target-document `[planned]`/`status: planned` checks, `hygiene`
+  planned-inventory counts, and active `[planned]`/`status: planned` inspection in `drift-reconciliation`.
 - Cross-cutting guidance, bundle seed files, glossary, reference docs, and reciprocal ADR supersession metadata are
   reconciled with the Doc-first design and contract model and the layer responsibility separation (`devkit-docs` stays
   minimal and workflow-neutral; consumer workflows mitigate drift non-blockingly).
