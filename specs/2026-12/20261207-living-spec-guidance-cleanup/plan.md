@@ -80,7 +80,7 @@ Patterns of `MAT-stale-wording-baseline` over the owned surfaces at the base:
   (`CAP-DLV-adaptive-development#interface-identity`, `#planned-direction-documents`, `#planned-direction-upkeep`);
   `rg -n "marked agreed" packages/devkit-adaptive/src`.
 - AC-05, AC-06, AC-07: `uv run devkit rules check --ci` on the unit and touched documents, `uv run devkit rules check
-  docs/decisions/`, `rg -n '\[planned: ' docs/capabilities`.
+  docs/decisions/`, `rg -n '\[planned: (PROP|SPEC)-living-spec-guidance-cleanup\]' docs/`.
 - Repository checks: `just lint`, type checks, `just test-affected` (with its `mode=full` fallback), `uv run devkit
   sync --check`, `uv run devkit rules check --phase hygiene` on changed bundle assets.
 - Outcome baseline: the base `9f4bce3ea` (`MAT-stale-wording-baseline` and the rescan above); after the change the

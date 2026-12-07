@@ -119,8 +119,8 @@ anti-rot extension).
   blueprint's non-rule edits hold (`CAP-HARN-agent-guidance` §4.2 item 2 and the `living-spec-writing` row,
   `CAP-DLV-adaptive-development` summary and product notes, `UC-advance-an-idea` 5b5 and 6c,
   `UC-keep-the-living-spec-consistent` goal and anti-rot extension, `ARCH-05-2-components` layer split and evidence
-  status vocabulary), `rg -n '\[planned: ' docs/capabilities` reports 0 matches and `uv run devkit rules check --ci`
-  over the touched documents reports `errors=0`.
+  status vocabulary), `rg -n '\[planned: (PROP|SPEC)-living-spec-guidance-cleanup\]' docs/` reports 0 matches and
+  `uv run devkit rules check --ci` reports `errors=0`.
 
 ### [AC-06] Stale-wording rescan leaves only legitimate uses
 

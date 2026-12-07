@@ -23,8 +23,8 @@ created_at: 2026-10-13
 - **Goal**: have every structural inconsistency the agent introduces (a broken reference, a one-sided link, a
   misplaced file, a stale spec status, an unreconciled change, a dead code entrypoint) reported with a stable rule ID
   and a deterministic remediation, and repaired automatically where the repair is unambiguous, so that the Living Spec
-  stays a trustworthy contract of current behavior and of accepted direction marked on its rules that later agents
-  navigate by ID without re-validating it
+  stays a trustworthy contract of current behavior and of planned direction (`[planned]` capability rules and
+  `status: planned` documents) that later agents navigate by ID without re-validating it
 - **Scope**: the `spec` bundle's rules run by devkit's rule engine (`devkit rules check`, `fix`, the commit gate and
   CI); semantic drift that structure cannot show is reconciled under `UC-reconcile-living-spec-drift`
 - **Trigger**: the agent has changed documents or code in a project that uses the `spec` bundle
@@ -51,6 +51,11 @@ created_at: 2026-10-13
 
 ## 3. Extensions
 
+- **1a.** The agent prepares a milestone completion candidate: it runs `devkit rules check -p hygiene`, reviews the
+  `SPEC_PLANNED_INVENTORY` notice for planned direction that delivered or dropped work left behind, and runs the
+  `drift-reconciliation` playbook where the `maintenance` bundle is installed; each stale planned item or drift
+  becomes feedback or follow-up work, and no finding alone holds the milestone open or fails a check
+  (`CAP-HARN-agent-guidance`); resumes at step 1.
 - **2a.** The `[tool.docs]` table is malformed: the run fails with `DOCS_CONFIG_INVALID` attributed to the rule,
   because the rules cannot tell which documents follow which conventions; the agent corrects the table; resumes at
   step 1.
@@ -156,3 +161,10 @@ created_at: 2026-10-13
 - **Then**: `RULE-reconcile-contract` reports `formal_docs role operations is not covered`, and adding
   `related_operations` IDs or `formal_docs.operations: "none: <reason>"` clears it; a record already `resolved` at the
   base is not required to add the field
+
+### Scenario 12: Reviews planned direction at a milestone close without a gate
+- **Covers**: 1a
+- **Given**: a milestone completion candidate and a planned rule whose delivering work has landed
+- **When**: the agent runs `devkit rules check -p hygiene`
+- **Then**: the run reports the `SPEC_PLANNED_INVENTORY` notice and exits `0`, and the agent records the stale rule as
+  feedback or follow-up work without keeping the milestone open

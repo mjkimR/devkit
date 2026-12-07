@@ -152,6 +152,11 @@ implementations, and `devkit_spec.features.governance` the lifecycle rules. `dev
 `devkit.docs.status_overlay` entry-point group, and delivery work reaches `devkit docs show` and
 `devkit docs list --active-work` only through the `devkit.docs.active_work` entry-point group, whose provider lives in
 `devkit_spec.features.scope` (`RULE-architecture` over `.devkit/architecture.toml`).
+The `devkit_docs` features stay workflow-neutral: document structure, the Living Spec status schema, rule marker
+parsing, factual lookup and the overlays those two entry-point groups supply, with no coverage or drift gate. Consumer
+guidance absorbs documentation drift without blocking: the `spec` and `adaptive-dev` bundles, the planned inventory of
+the `devkit_spec.features.governance` hygiene extension and the `drift-reconciliation` playbook of the opt-in
+`maintenance` bundle report stale planned direction as notices or findings (`CAP-HARN-agent-guidance`).
 
 Repository structure rules check folder conventions, layer direction and explicit per-feature
 dependencies, including actual feature cycles. Package tests cover package ownership;
@@ -206,7 +211,7 @@ e2e combinations; individual packages need no duplicate installation suites.
 | **`devkit_agt.features.compact`** (agt) | Bounded command execution with persistent log capture. | `devkit run` |
 | **`devkit_docs.features.documents`** (docs) | Document model, index and memo, namespaces, references, browse and search. | `docs resolve`, `docs refs`, `docs list`, `docs search`, `docs supersession` |
 | **`devkit_docs.features.governance`** (docs) | Document rule implementations and the entrypoint path contract. | Library API (rule wrappers in the `docs` bundle) |
-| **`devkit_docs.features.evidence`** (docs) | Contract marker validation (warning by default), the collected rule evidence index merged with declared evidence sources, its report, the computed rule status and the rule lookup (`CAP-DOCS-contract-evidence`). | `docs evidence`, `docs show`, the `devkit-contract` pytest plugin |
+| **`devkit_docs.features.evidence`** (docs) | Contract marker validation (warning by default), the collected rule evidence index merged with declared evidence sources, its report, the computed rule status (`linked`, `unlinked`, `planned`, `partial`) and the rule lookup (`CAP-DOCS-contract-evidence`). | `docs evidence`, `docs show`, the `devkit-contract` pytest plugin |
 | **`devkit_spec.features`** (spec) | Proposals, delivery, scope, worker inspection, policy, entrypoints and lifecycle rules. | `spec new`, `spec proposal`, `spec policy`, `spec entrypoints`, `spec scope`, `spec worker` |
 | **`devkit_dist.features.search`** (dist) | Lexical (BM25), dense (embeddings), and hybrid document retrieval. | Library API |
 | **`devkit_dist.features.host`** (dist) | Host environment discovery, lifecycle event hook dispatch, exact project MCP registrations. | `host status` |

@@ -47,15 +47,15 @@ Supersedes in part `ADR-planned-direction-placement`: clause 9, adaptive develop
 
 1. In adaptive development, the coordinator may record agreed direction before its code is retained as a
    `status: planned` document or a planned capability rule, with no SDD proposal or spec; the documenter reports
-   neither as a defect. → `CAP-DLV-adaptive-development` rule 45 (MAY, MUST NOT).
+   neither as a defect. → `CAP-DLV-adaptive-development#planned-direction-documents` (MAY, MUST NOT).
 2. A shared interface that outlives its assignment is recorded as a planned capability rule or in a `status: planned`
    document, and that ID plus source identity identify it; the separate "marked agreed" note is retired.
-   → `CAP-DLV-adaptive-development` rule 44 (MUST).
+   → `CAP-DLV-adaptive-development#interface-identity` (MUST).
 3. An unmarked statement of unimplemented behavior in an `active` document stays a defect.
-   → `CAP-DLV-adaptive-development` rule 45 (MUST NOT).
+   → `CAP-DLV-adaptive-development#planned-direction-documents` (MUST NOT).
 4. When the Host integrates a retained result that delivers planned direction, it removes the marker or sets the
    document `active` in that integration; dropped direction is removed, or its document deleted or retired.
-   → `CAP-DLV-adaptive-development` rule 46 (MUST).
+   → `CAP-DLV-adaptive-development#planned-direction-upkeep` (MUST).
 5. Agents in either approach read planned direction as intended, not live, behavior and check runtime behavior against
    code, entrypoints or `devkit docs show`. → `CAP-HARN-agent-guidance` rules 10 and 11 (MUST).
 
@@ -65,13 +65,16 @@ Supersedes in part `ADR-planned-direction-placement`: clause 9, adaptive develop
   notices the dependencies add to the CLI cover adaptive projects too.
 - Negative: an architecture-level shared interface needs a `status: planned` peer document instead of a note in the
   `active` one.
-- Risk: planned direction left after an abandoned experiment; rule 46 and the milestone anti-rot review
+- Risk: planned direction left after an abandoned experiment;
+  `CAP-DLV-adaptive-development#planned-direction-upkeep` and the milestone anti-rot review
   (`CAP-HARN-agent-guidance` rules 12 and 13) surface it without a gate.
 - Follow-up: `UC-advance-an-idea` step 5b5 and the adaptive `references/documents.md` and `roles/documenter.md`
   change with the rules in the same Development.
 
 ## 6. Confirmation
 
-Restating IDs: `CAP-DLV-adaptive-development` rules 44 to 46 and `CAP-HARN-agent-guidance` rules 10 and 11; review
+Restating IDs: `CAP-DLV-adaptive-development#interface-identity`,
+`CAP-DLV-adaptive-development#planned-direction-documents`,
+`CAP-DLV-adaptive-development#planned-direction-upkeep` and `CAP-HARN-agent-guidance` rules 10 and 11; review
 only for the adaptive bundle wording. `RULE-decision-supersession` checks the partial-supersession statement and,
 after handoff, the pointer in `ADR-planned-direction-placement`.

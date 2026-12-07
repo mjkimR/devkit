@@ -3,7 +3,7 @@ id: CAP-DLV-adaptive-development
 aliases:
   - CAP-DLV-idea-incubation
 title: Adaptive Development
-summary: "An opt-in content bundle supports coordinator-led adaptive product iteration with active delegation, current-state project documents with a swarm-worker documenter overlay and isolated writers, plus user-selected imports of third-party agents or skills."
+summary: "An opt-in content bundle supports coordinator-led adaptive product iteration with active delegation, current-state project documents and planned direction with a swarm-worker documenter overlay and isolated writers, plus user-selected imports of third-party agents or skills."
 area: delivery
 status: active
 usecases:
@@ -22,7 +22,9 @@ entrypoints:
 
 The opt-in `adaptive-dev` bundle of `devkit-adaptive` supplies `/adaptive-dev` for adaptive product iteration, three optional
 support roles, three reusable execution archetypes and a current-context template. The invoking agent coordinates decomposition, delegation, integration and final validation. A product can remain
-in adaptive development; no amount of work implies eventual SDD adoption. Explicit research teams are a separate bundle
+in adaptive development; no amount of work implies eventual SDD adoption. Retained results land in the project's
+current-state documents, and agreed direction not yet built in planned capability rules or `status: planned`
+documents. Explicit research teams are a separate bundle
 (`CAP-DLV-deep-research`); this bundle neither invokes nor suggests them and links their retained material by ID.
 
 The bundle also supplies the user-invoked `/adaptive-import` entry and its `agent-asset-conversion` playbook. Given a
@@ -42,9 +44,10 @@ and current context, linking a research material by its ID, and the approach, bu
 ## 2. Scope and Boundary
 
 - **In-Scope**: adaptive clarification, bounded research/experiments, representative implementation and actual
-  usage, reusable execution agents, optional role leads, mutable current facts and resume; linkage of assignments,
-  shared interfaces and retained results to the project's current-state documents; explicit import of user-selected
-  third-party subagents and skills: source exploration, fit recommendation, one selection round and conversion.
+  usage, reusable execution agents, optional role leads, mutable current facts and resume; linkage of assignments
+  and retained results to the project's current-state documents, and of shared interfaces and agreed direction to
+  planned capability rules or `status: planned` documents; explicit import of user-selected third-party subagents and
+  skills: source exploration, fit recommendation, one selection round and conversion.
 - **Out-of-Scope**: explicit research teams and their retained materials (`CAP-DLV-deep-research`), shared approach
   policy (`CAP-DLV-project-policy`), generic projection (`CAP-DIST-agent-projections`), document formats
   (`CAP-DOCS-document-model`), project build/test tools and the separate baseline readiness/activation procedure
@@ -97,11 +100,11 @@ and current context, linking a research material by its ID, and the approach, bu
 15. **Shared interface**: WHEN concurrent writers depend on an unsettled shared interface, the coordinator MUST
     assign its ownership and resolve it before dependent concurrent writes, or sequence those writers.
 16. **Interface identity**: WHEN an assignment depends on a shared interface, the coordinator MUST provide the
-    agreed interface and its source or artifact identity; a missing version requires explicit input or deferral.
-    A changed interface requires reassessing dependent assignments before accepting their results. An interface that
-    outlives its assignment MUST first be recorded in its current-state document, marked as agreed until its
-    implementation is integrated; that document's ID plus source identity then identify it, while a short-lived
-    interface stays in the assignment.
+    agreed interface and its source or artifact identity; a missing version requires explicit input or deferral, and
+    a changed interface requires reassessing dependent assignments before accepting their results. An interface that
+    outlives its assignment MUST first be recorded as a planned capability rule or in a `status: planned` document;
+    that rule or document ID plus source identity then identify it, while a short-lived interface stays in the
+    assignment.
 17. **Role checks**: WHERE the architect overlay is used, it MUST identify deliverables, blocking dependencies,
     interface ownership and assumptions that invalidate the split, read the assigned governing documents before
     partitioning and report a partition that conflicts with one instead of working around it. WHERE the builder
@@ -200,20 +203,15 @@ and current context, linking a research material by its ID, and the approach, bu
 43. **Validation and trial**: WHEN an asset is placed, the agent MUST repeat bundle validation, planning and sync
     until each exits `0`, then run one bounded trial assignment through the archetype and compare its return with the
     archetype's return fields; IF the host cannot run the trial, THEN the agent MUST report it as unverified.
-44. **Planned interface identity**: [planned: PROP-living-spec-guidance-cleanup] Replaces **Interface identity**.
-    WHEN an assignment depends on a shared interface, the coordinator MUST provide the agreed interface and its
-    source or artifact identity; a missing version requires explicit input or deferral, and a changed interface
-    requires reassessing dependent assignments before accepting their results. An interface that outlives its
-    assignment MUST first be recorded as a planned capability rule or in a `status: planned` document; that rule or
-    document ID plus source identity then identify it, while a short-lived interface stays in the assignment.
-45. **Planned direction documents**: [planned: PROP-living-spec-guidance-cleanup] WHERE the coordinator records
-    agreed direction before the code that delivers it is retained, it MAY write a `status: planned` document or a
-    planned capability rule without an SDD proposal or spec, and the documenter MUST NOT report that document or rule
-    as a defect; an unmarked statement of unimplemented behavior in an `active` document remains a defect.
-46. **Planned direction upkeep**: [planned: PROP-living-spec-guidance-cleanup] WHEN the Host integrates a retained
-    result that delivers a planned capability rule or a `status: planned` document, it MUST remove the rule's marker
-    or set the document `active` in that integration, and WHEN the direction is dropped, it MUST remove the planned
-    rule or delete or retire the planned document.
+44. **Planned direction documents**: WHERE the coordinator records agreed direction before the code that delivers it
+    is retained, it MAY write a `status: planned` document or a planned capability rule without an SDD proposal or
+    spec, and the documenter MUST NOT report that document or rule as a defect; an unmarked statement of unimplemented
+    behavior in an `active` document remains a defect. Test:
+    `packages/devkit-adaptive/tests/integration/bundles/test_adaptive_dev_documents.py`.
+45. **Planned direction upkeep**: WHEN the Host integrates a retained result that delivers a planned capability rule
+    or a `status: planned` document, it MUST remove the rule's marker or set the document `active` in that
+    integration, and WHEN the direction is dropped, it MUST remove the planned rule or delete or retire the planned
+    document. Test: `packages/devkit-adaptive/tests/integration/bundles/test_adaptive_dev_documents.py`.
 
 Rules 33 to 41 and 43 bind the agent; `packages/devkit-adaptive/tests/integration/bundles/test_adaptive_import.py`
 asserts that the entry and the playbook state each directive.
@@ -347,8 +345,9 @@ exclusive document paths, the described source identity and governing documents,
 The documenter compares that implementation with existing documents, updates warranted current-state documents,
 returns conflicts to the Host and runs document checks, reporting unavailable checks as unverified.
 Its return includes changed paths, source identity and retained-item document mappings for the Host; current-context
-writes and final integration remain with the Host. A document describing unimplemented behavior is a defect unless
-it is a shared interface marked agreed and awaiting implementation.
+writes and final integration remain with the Host. Agreed direction not yet retained may be a `status: planned`
+document or a planned capability rule, which the documenter does not report as a defect; an unmarked statement of
+unimplemented behavior in an `active` document is one.
 
 `.devkit/adaptive-dev.md` remains mutable project-owned Markdown, not managed/transient state or a parsed lifecycle.
 Keep current goals, choices versus assumptions, source-specific checks, unresolved evidence and exact note links,

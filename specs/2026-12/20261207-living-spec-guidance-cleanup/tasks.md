@@ -19,7 +19,7 @@ plan: PLAN-living-spec-guidance-cleanup
 
 ## Phase 2: Living Spec
 
-- [ ] **Task 2.1**: Land rules 10-13 and 44-46 with the blueprint's non-rule edits, the glossary entry and the ADR reference repair; confirm the stale-wording rescan
+- [x] **Task 2.1**: Land rules 10-13 and 44-46 with the blueprint's non-rule edits, the glossary entry and the ADR reference repair; confirm the stale-wording rescan
   - **_Boundary**: `docs/capabilities/harness/CAP-HARN-agent-guidance.md`, `docs/capabilities/delivery/CAP-DLV-adaptive-development.md`, `docs/usecases/delivery/UC-advance-an-idea.md`, `docs/usecases/governance/UC-keep-the-living-spec-consistent.md`, `docs/architecture/ARCH-05-2-components.md`, `docs/steering/glossary.md`, `docs/decisions/`
   - _Requirements: AC-05, AC-06, AC-07_
-  - **Verification**: `uv run devkit rules check --ci`, `uv run devkit rules check docs/decisions/` and `rg -n '\[planned: ' docs/capabilities`
+  - **Verification**: `uv run devkit rules check --ci`, `uv run devkit rules check docs/decisions/` and `rg -n '\[planned: (PROP|SPEC)-living-spec-guidance-cleanup\]' docs/`
