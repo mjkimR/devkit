@@ -1,0 +1,17 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T09:45:39.382816Z'
+status: completed
+summary: 'Development turn 1 complete to final-change-report. specify (spec/plan/tasks), build-verify (OVERRIDE_ORPHANED notice in devkit-dist distribution: models/errors.py, services/installation/overrides.py, usecases/sync.py, usecases/override_commands.py; test_override_orphaned.py, test_subagent_move.py), review-01 (2 P3) fixed and reverify-01, reconcile-check-01 (1 P2) fixed and reconcile-check-02, Living Spec CAP-DIST-workspace-ownership §3 and reference row, FB-sync-silent-on-override-of-removed-asset resolved, feedback-01 (2 new FB), final-report-01. No scope extensions, no sync outputs. Integration left to the Host.'
+findings: []
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected --base 6ca272282 3575 passed 1 skipped; just test-dist 1442 passed
+  lint: PASS just lint-check; just check; devkit rules check --ci --base 6ca272282 errors=0
+  build: PASS devkit sync --check exit 0
+diff_scope:
+  base: ''
+  head: 15ed34a3068643ba28bd8d54c27e2eced1cd6561
+activity_effort: medium
