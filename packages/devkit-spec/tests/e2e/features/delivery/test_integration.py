@@ -756,9 +756,7 @@ def test_moved_target_that_changed_tool_spec_integrates_through_the_spec_provide
     assert git(repo, "rev-parse", "HEAD^1", "HEAD^2").split() == [moved, tip]
 
 
-@pytest.mark.contract(
-    "CAP-INT-mcp-services#confirmed-landing", "CAP-INT-mcp-services#content-boundary"
-)
+@pytest.mark.contract("CAP-INT-mcp-services#confirmed-landing", "CAP-INT-mcp-services#content-boundary")
 def test_reference_drift_is_left_to_final_landed_rules(tmp_path: Path, synced_template: Path) -> None:
     repo = _make_synced_repo(tmp_path, synced_template)
     cited = "docs/capabilities/delivery/CAP-DLV-cited.md"
