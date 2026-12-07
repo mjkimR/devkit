@@ -49,18 +49,12 @@ Add these rules to section 3.1 after **Living Spec status**:
 2. **Current placement**: WHILE a capability, use case, UX, architecture, design, domain or operations document or a milestone has `status: planned` or `active`, the document MUST NOT live under an archive. `RULE-id-convention`
 3. **Archive directories**: An archive MUST hold only archivable directories. Any indexed document elsewhere under an archive is misplaced. `RULE-id-convention`
 4. **Logical path**: WHEN a path lies under `<docs-root>/_archive/<directory>/` for an archivable `<directory>`, its logical path MUST be that path with the `_archive/` segment removed. Every other path is its own logical path. These judgments MUST use the logical path: layout, kind directory, area, bundle and entrypoint eligibility in `RULE-id-convention`, `RULE-spec-format`, `RULE-traceability-link` and `RULE-code-entrypoints`, entrypoint derivation, roadmap discovery and the viewer classifiers. Every read, returned path and reported location MUST use the physical path.
-5. **Archive moves**: WHEN a change sets or clears a terminal status of a document of the seven Living Spec kinds or a milestone, the same change MUST move the document across the archive boundary. It moves a design bundle whole, and a domain or operations document with its `<ROLE-ID>/artifacts/` subtree. The filename, ID and aliases stay the same.
+5. **Archive moves**: WHEN a change sets or clears `status: retired` on a capability, use case, UX, architecture, design, domain or operations document, the same change MUST move the document across the archive boundary. It moves a design bundle whole, and a domain or operations document with its `<ROLE-ID>/artifacts/` subtree. The filename, ID and aliases stay the same.
 6. **Archive link repair**: WHEN a change moves a document or bundle across the archive boundary, the same change MUST repair every relative Markdown link of a current file that crosses the moved boundary, in either direction. Historical files (completed spec bundles outside `feedback/`, done and dropped milestones) and materials stay as written, as for renames. `RULE-markdown-link`
 7. **Milestone archive placement**: WHILE a milestone has `status: done` or `dropped`, the milestone MUST live at `<docs-root>/_archive/roadmap/MS-<slug>.md`. `RULE-id-convention`
-8. **Historical documents and placement**: Replaces **Historical documents**.
-   - The files of a spec bundle (`specs/<YYYY-MM>/<bundle>/...`) whose `spec.md` has `status: completed` are historical: work history kept in place. Browsing and search MUST hide them unless `--history` is passed, and the rules check them only when they are named as explicit targets.
-   - The bundle's `feedback/` directory is the exception. Observations may remain open after the bundle completes, so its feedback MUST NOT become historical through the bundle's status (`SPEC-open-feedback-and-progress`). Open feedback stays current, and feedback of a terminal status is historical by CAP-DOCS-document-model `#terminal-statuses`.
-   - Milestones whose status is done or dropped are also historical: hidden from browsing and search by default, resolvable, and available with `--history`. The rules check them only when explicitly targeted, except that CAP-GOV-spec-rules `#milestone-placement-errors` reports their placement and duplicate-ID errors on every run.
-   - A history marker covers only the milestone's own file.
-   - A user-decided merge into a broader theme milestone MAY delete a milestone. Its ID then resolves as an alias of the theme (`ADR-roadmap-and-milestones-ledger`).
-9. **Archive move destination**: WHEN an author moves a file or directory across the archive boundary, the author MUST first confirm that the destination path does not exist, and create its parent directory. IF the destination exists, THEN the move MUST stop without writing. A nested bundle or duplicate ID left by a missed check is reported by `RULE-id-convention`.
+8. **Archive move destination**: WHEN an author moves a Living Spec document or bundle across the archive boundary, the author MUST first confirm that the destination path does not exist, and create its parent directory. IF the destination exists, THEN the move MUST stop without writing. A nested bundle or duplicate ID left by a missed check is reported by `RULE-id-convention`.
 
-Leave `CAP-DOCS-document-model#terminal-statuses`, `#identity` and `#location` unchanged. **Milestone archive placement** and **Historical documents and placement** belong to the migration commit (Roadmap migration below). The index already walks the archive. An archived document keeps its identity, aliases, references and status-derived history.
+Leave `CAP-DOCS-document-model#terminal-statuses`, `#historical-documents`, `#identity` and `#location` unchanged. **Milestone archive placement** belongs to the migration commit (Roadmap migration below). The index already walks the archive. An archived document keeps its identity, aliases, references and status-derived history.
 
 Make three prose changes:
 
@@ -72,7 +66,9 @@ Rewrite the **Milestone placement** section as follows:
 
 - A milestone belongs to one docs root.
 - Planned and active milestones use `<docs-root>/roadmap/MS-<slug>.md`. Done and dropped milestones use `<docs-root>/_archive/roadmap/MS-<slug>.md`, with the same filename, ID and aliases (CAP-DOCS-document-model `#milestone-archive-placement`, `ADR-namespace-milestone-roots`).
-- A done or dropped milestone still at the legacy `<docs-root>/roadmap/_archive/MS-<slug>.md` stays indexed and discoverable, and is reported as misplaced.
+- A done or dropped milestone still at the legacy `<docs-root>/roadmap/_archive/MS-<slug>.md` stays indexed and discoverable, and is reported as misplaced (CAP-GOV-spec-rules `#milestone-placement-errors`).
+- Close, drop and reopen move the milestone across the archive boundary in the commit that changes its status. A destination collision stops without writing (`CAP-HARN-agent-guidance`).
+- A done milestone's history marker covers only its own file.
 - Other nesting stays invalid, as does a roadmap directory under an unregistered `docs/packages/<name>/`.
 - The checks stay `RULE-id-convention` and `test_milestones.py`.
 
@@ -84,7 +80,7 @@ Add these rules to section 3.4 `RULE-id-convention`:
 
 1. **Archive scope**: `RULE-id-convention` MUST check the files under every archivable directory of each supported docs root's archive against the layout of their logical path (CAP-DOCS-document-model `#logical-path`), with the findings and fixes it gives the same file in place.
 2. **Placement by status**: IF a document's location violates CAP-DOCS-document-model `#archive-placement`, `#current-placement` or `#archive-directories`, THEN `RULE-id-convention` MUST report a non-fixable error naming the expected physical path, in addition to the file's other findings.
-3. **Milestone placement errors**: IF a done or dropped milestone violates CAP-DOCS-document-model `#milestone-archive-placement`, which includes a milestone still at the legacy `<docs-root>/roadmap/_archive/`, or two milestone files declare one ID, THEN `RULE-id-convention` MUST report a non-fixable error on every run, targeted or not. A placement remediation names `<docs-root>/_archive/roadmap/MS-<slug>.md`. This rule belongs to the migration commit.
+3. **Milestone placement errors**: IF a done or dropped milestone violates CAP-DOCS-document-model `#milestone-archive-placement`, which includes a milestone still at the legacy `<docs-root>/roadmap/_archive/`, or two milestone files declare one ID, THEN `RULE-id-convention` MUST report a non-fixable error whenever the file is among the run's targets (every file in a whole-workspace run), although the milestone is historical: an exception to the explicit-targeting clause of `CAP-DOCS-document-model#historical-documents`, as `RULE-spec-lifecycle` is. A placement remediation names `<docs-root>/_archive/roadmap/MS-<slug>.md`. This rule belongs to the migration commit.
 
 Add a rule to section 3.5 `RULE-spec-format`:
 
@@ -93,7 +89,7 @@ Add a rule to section 3.5 `RULE-spec-format`:
 Further edits:
 
 - In section 3.5, extend the **Scope** bullet with the archive directories.
-- In the migration commit, replace the placement sentence of the **Milestone validation contract** with citations of CAP-DOCS-document-model `#milestone-archive-placement` and `#current-placement` and of CAP-GOV-spec-rules `#milestone-placement-errors`. Keep "Placement checks never move files".
+- In the migration commit, replace the placement sentence of the **Milestone validation contract** with citations of CAP-DOCS-document-model `#milestone-archive-placement` and `#current-placement` and of CAP-GOV-spec-rules `#milestone-placement-errors`. Keep "Placement checks never move files". Append to its sentence "Done/dropped milestone history follows explicit targeting" the exception: "except CAP-GOV-spec-rules `#milestone-placement-errors`".
 - In section 3.1, update the `RULE-id-convention` catalog row to name archive placement.
 - Leave the Scope Excluded line "no fix ever moves or renames a file" unchanged.
 - In the `RULE-spec-format` guide, state that a **Legacy status fix** from `deprecated` to `retired` leaves the file in place. CAP-GOV-spec-rules `#placement-by-status` then reports the move, which the author performs by CAP-DOCS-document-model `#archive-moves`.
@@ -160,7 +156,7 @@ Move the ten files under `docs/roadmap/_archive/` to `docs/_archive/roadmap/` wi
 
 One migration commit holds the renames, the milestone-specific rules, and every file that states the milestone archive path:
 
-- CAP-DOCS-document-model `#milestone-archive-placement`, `#historical-documents-and-placement`, the Milestone placement section and the `MS` kind row;
+- CAP-DOCS-document-model `#milestone-archive-placement`, the Milestone placement section and the `MS` kind row;
 - CAP-GOV-spec-rules `#milestone-placement-errors` and the Milestone validation contract;
 - the milestone sentences of CAP-DOCS-namespaces, CAP-VIEW-repository-viewer section 5, CAP-HARN-agent-guidance and CAP-DLV-proposal-planning;
 
@@ -175,7 +171,7 @@ One migration commit holds the renames, the milestone-specific rules, and every 
 - `docs/roadmap/README.md` and `docs/development/reference/viewer.md`;
 - the milestone tests.
 
-Reverting that commit restores today's milestone layout, readers, rules and documentation. The general archive rules stay in force after a revert. They mention `roadmap` only to permit it as an archive directory and to define its logical path, and nothing in them requires a milestone to move. The promoted PADR's milestone supersession statements also stay in force after a revert. Because the readers also discover the legacy path, a revert hides no milestone.
+Reverting that commit restores today's milestone layout, readers, rules and documentation. The general archive rules stay in force and agree with that layout: they move and place only Living Spec documents, and they mention `roadmap` only to permit it as an archive directory and to define its logical path. The promoted ADR's milestone clauses are not reverted with the code. If a revert is kept, they need a superseding decision. Because the readers also discover the legacy path, a revert hides no milestone.
 
 ## Non-Living-Spec changes (for Development scope)
 

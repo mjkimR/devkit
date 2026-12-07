@@ -41,7 +41,7 @@ Chosen: the author moves the document with a Git rename in the same commit that 
 - The move repairs, in the same commit, the relative links of current files that cross the moved boundary in either direction. Historical files and materials stay as written, as for renames. → CAP-DOCS-document-model `#archive-link-repair` (planned, MUST); `RULE-markdown-link` enforces it.
 - The author confirms the destination path does not exist and creates its parent before the rename. If the destination exists, the move stops without writing. → CAP-DOCS-document-model `#archive-move-destination` (planned, MUST).
 - `RULE-id-convention` reports a document misplaced in either direction. No rule fix moves it. → CAP-GOV-spec-rules `#placement-by-status` (planned, MUST).
-- Milestone close, drop and reopen keep their single Backlog commit, with the destination at the new archive path. → CAP-DOCS-document-model `#archive-moves` (planned, MUST); the `CAP-HARN-agent-guidance` milestone storage paragraph holds no rule ID.
+- Milestone close, drop and reopen keep their single Backlog commit, with the destination at the new archive path. → CAP-DOCS-document-model `#milestone-archive-placement` (planned, MUST); the guidance is in the `CAP-HARN-agent-guidance` milestone storage paragraph, which holds no rule ID.
 - No archive, restore or purge command is added. Deleting a document stays governed as it is today.
 
 ## 5. Consequences

@@ -144,7 +144,7 @@ Delivery is complete when each of the following passes:
   - a malformed archived document reports the same finding as in place;
   - placement errors are reported in both directions;
   - a document outside the archivable directories is reported;
-  - a legacy-archived milestone is reported on an untargeted run but stays indexed;
+  - a legacy-archived milestone is reported in a whole-workspace run but stays indexed, and a staged run that does not touch it reports nothing;
   - a done milestone that was not moved leaves neighbouring active milestones checked.
 - **Identity**: a resolve test on an archived capability returns its physical path and resolves a `<CAP ID>#<slug>` citation to the archived rule.
 - **Derive**: a derive test where a completed bundle's legacy target moved to the archive binds the same document once.
@@ -182,9 +182,16 @@ Delivery is complete when each of the following passes:
   - `RULE-traceability-link` added to the logical-path readers;
   - the relocation batch clause added to the supersession.
 - **Challenger round 2 folds** (`challenger-02`):
-  - milestone placement and duplicate-ID errors reported on every run, through a `Replaces` draft of `CAP-DOCS-document-model#historical-documents`;
+  - milestone placement and duplicate-ID errors reported even though done milestones are history;
   - a history marker that covers only the milestone's own file;
   - milestone clauses split into rules the migration commit delivers;
   - README and `next-work.md` milestone sentences moved into that commit;
   - the unneeded legacy member-resolution line dropped.
+- **Challenger round 3 folds** (`challenger-03`):
+  - archive moves limited to Living Spec documents; milestone moves stay in the milestone rule and guidance that the migration commit delivers;
+  - the milestone error exemption bounded by the run's targets, as the `RULE-spec-lifecycle` exception is;
+  - the explicit-targeting sentence for milestone history given that exception;
+  - the `Replaces` draft of `CAP-DOCS-document-model#historical-documents` dropped, so the rule keeps its slug and number;
+  - the PADR's statements about the history rule and the index qualified;
+  - the revert claim narrowed: the promoted ADR's milestone clauses need a superseding decision if a revert is kept.
 - **Corrected citations**: the Backlog close guidance is at `milestone-completion.md:29`. The size rubric is cited from its source bundle, not from the projected `.agents/` copy.
