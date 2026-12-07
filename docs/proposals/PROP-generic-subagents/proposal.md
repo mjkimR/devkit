@@ -2,7 +2,7 @@
 id: PROP-generic-subagents
 title: Generic development subagents in the docs bundle
 summary: Move role-worker and generalized scout, critique and implement subagents into the docs bundle as the development-base layer, so any development work can spawn them, and turn the spec-specific roles into overlays passed at spawn time.
-status: reviewing                     # draft | reviewing | accepted
+status: accepted                     # draft | reviewing | accepted
 created_at: 2026-12-07
 target_area: distribution/
 priority: high                        # critical | high | medium | low
