@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-external-evidence-source-scoping
-status: pending
+status: resolved
 targets:
   - file: docs/capabilities/documents/CAP-DOCS-contract-evidence.md
     resolution: modified
