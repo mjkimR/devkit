@@ -152,3 +152,32 @@ def test_retired_living_spec_documents_are_historical(retired_living: Path) -> N
     ]  # fmt: skip
     resolved = _docs("resolve", "CAP-A-gone", workspace=retired_living)
     assert resolved.exit_code == 0 and resolved.stdout.startswith("[DOCUMENT: CAP-A-gone kind=capability ")
+
+
+@pytest.mark.contract("CAP-DOCS-document-model#terminal-statuses")
+def test_retired_living_spec_documents_stay_queryable_and_out_of_default_evidence(
+    retired_living: Path, write: Write, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from devkit_docs.features.evidence.models.evidence import EvidenceIndex
+    from devkit_docs.features.evidence.repositories.collection import CollectionRun
+    from devkit_docs.features.evidence.usecases import collect as collect_module
+
+    for suffix, status in (("kept", "active"), ("old", "retired")):
+        write(
+            f"docs/capabilities/a/CAP-A-{suffix}.md",
+            _doc(f"CAP-A-{suffix}", status=status, title="Slow sync", usecases=f"[UC-{suffix}]")
+            + "\n## 3. Rules\n\n1. **Sync**: the sync rule.\n",
+        )
+    empty = json.dumps(EvidenceIndex(0, {}).to_dict())
+    monkeypatch.setattr(collect_module, "run_collection", lambda root, python: CollectionRun(0, "0 tests", empty))
+    evidence = _docs("evidence", "--format", "json", workspace=retired_living)
+    assert evidence.exit_code == 0, evidence.output
+    assert [rule["id"] for rule in json.loads(evidence.stdout)["rules"]] == ["CAP-A-kept#sync"]
+    named = json.loads(_docs("evidence", "CAP-A-old", "--format", "json", workspace=retired_living).stdout)
+    assert [rule["id"] for rule in named["rules"]] == ["CAP-A-old#sync"]
+    refs = _docs("refs", "CAP-A-old", workspace=retired_living)
+    assert refs.exit_code == 0 and "UC-old" in refs.stdout
+    every = _docs(
+        "search", "slow", "sync", "--mode", "lexical", "--history", "--format", "json", workspace=retired_living
+    )
+    assert {"UC-old", "UX-old", "ARCH-01-old"} <= {hit["id"] for hit in json.loads(every.stdout)["hits"]}

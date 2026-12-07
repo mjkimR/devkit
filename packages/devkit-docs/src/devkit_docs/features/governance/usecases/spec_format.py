@@ -287,7 +287,10 @@ def _living_status(status: Any, text: str) -> list[_Problem]:
         return [_Problem(message, remediation, line=line)]
     target = LEGACY_TARGETS.get(normalized)
     if target is not None:
-        return [_Problem(message, f"Set status to {target} ({LIVING_VALUES}), or run `{FIX_COMMAND}`", True, line)]
+        # Fixable only when the fix can rewrite the line (a plain or quoted scalar, not a block scalar).
+        if _rewrite_status(text, target) is not None:
+            return [_Problem(message, f"Set status to {target} ({LIVING_VALUES}), or run `{FIX_COMMAND}`", True, line)]
+        return [_Problem(message, f"Set status to {target} ({LIVING_VALUES})", line=line)]
     return [_Problem(message, f"Set status to one of {LIVING_VALUES}", line=line)]
 
 

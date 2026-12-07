@@ -554,3 +554,12 @@ def test_architecture_documents_are_checked_without_role_checks(tmp_path: Path) 
             "Living Spec status 'draft' is not planned | active | retired",
         ),
     ]
+
+
+@pytest.mark.contract("CAP-GOV-spec-rules#legacy-status-fix")
+def test_a_legacy_value_the_fix_cannot_rewrite_is_not_fixable(tmp_path: Path) -> None:
+    path = "docs/capabilities/a/CAP-A-x.md"
+    text = _living("CAP-A-x", ">-\n  Active")
+    found = _status_reports(check(RULE, tmp_path, {path: text}, fix=True))
+    assert len(found) == 1 and found[0][2] is False and "rules fix" not in found[0][1]
+    assert (tmp_path / path).read_text() == text

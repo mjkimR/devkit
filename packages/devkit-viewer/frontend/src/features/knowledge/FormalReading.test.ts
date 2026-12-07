@@ -101,9 +101,15 @@ describe.each(livingSpec)('%s Living Spec status', (_kind, dir, idPrefix) => {
 			const labels = () =>
 				[...document.querySelectorAll('.chapter .decision-status')].map((el) => el.textContent);
 			expect(labels()).toEqual(expect.arrayContaining(['active', 'planned']));
+			const styled = (name: string) =>
+				document.querySelectorAll(`.chapter .decision-status.status-${name}`);
+			expect([styled('active').length, styled('planned').length, styled('retired').length]).toEqual(
+				[1, 1, 0]
+			);
 			await fireEvent.click(screen.getByRole('checkbox', { name: 'Include retired' }));
 			await waitFor(() => expect(document.querySelectorAll('.chapter')).toHaveLength(3));
 			expect(labels()).toHaveLength(3);
+			expect(styled('retired')).toHaveLength(1);
 			await fireEvent.click(screen.getByRole('checkbox', { name: 'Include retired' }));
 			await waitFor(() => expect(document.querySelectorAll('.chapter')).toHaveLength(2));
 		}
