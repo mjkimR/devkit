@@ -8,7 +8,7 @@ target: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/ref
 origin: agent
 severity: noise
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-07
 ---
 
@@ -38,3 +38,5 @@ target-docs.md: "orchestrator MUST continue without a hold (`CAP-DLV-proposal-pl
 target-docs.md: "Development renumbers it and any `rule N` citation of it at landing."
 capability-writing.md: "Cite a rule as `<CAP ID>#<slug>` in a code span, never by its number."
 ```
+
+- **Disposition**: session dev-feedback-guidance-fixes (spec Planning reference, step 3): rule drafts cite another rule by its rule ID, a draft by the slug of its bold name, never by its number; verified by `devkit sync` projection and the bundle guidance tests.
