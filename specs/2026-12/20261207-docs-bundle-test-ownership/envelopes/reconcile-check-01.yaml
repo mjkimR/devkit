@@ -1,0 +1,16 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T13:11:45.827043Z'
+status: completed
+summary: 'Self-verification at medium; reconcile-reviewer call skipped: the only Living Spec change is the one-line test path repair in CAP-HARN-agent-guidance section 4.3, the cited file holds test_every_instruction_header_names_its_trigger_within_the_budget at line 40, no current-state capability, use case, architecture or UX document still cites a moved test path (rg exit 1), and the diff changes no behavior or agent-facing text in any package (tests only), so nothing is cross-component or open to interpretation.'
+findings: []
+assumptions:
+- 'Skip of the first reconcile-reviewer call per effort.md medium rule: every affected document identified and shown to agree with the diff'
+checks:
+  reconcile: 'PASS self-verified: git diff 5836e3e02 HEAD -- docs/ is the single citation line; rg of moved spec test paths in docs/capabilities docs/usecases docs/architecture docs/ux exit 1'
+  lint: PASS devkit rules check on the CAP and the Unit
+diff_scope:
+  base: 5836e3e0239d6ea096cbe4171fcb9292f2338a31
+  head: 9bc71cf715a46e39309dd3951d772164f03bcfde

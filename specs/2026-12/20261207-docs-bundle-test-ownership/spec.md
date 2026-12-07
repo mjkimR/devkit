@@ -2,7 +2,7 @@
 id: SPEC-docs-bundle-test-ownership
 title: Move docs bundle guidance tests to devkit-docs
 summary: 'Close FB-docs-bundle-guidance-pinned-from-spec-tests: tests that pin docs bundle text move from the devkit-spec test tree to devkit-docs, matching source ownership.'
-status: in-progress
+status: completed
 created: 2026-12-07
 related_capabilities: []
 related_usecases: []
