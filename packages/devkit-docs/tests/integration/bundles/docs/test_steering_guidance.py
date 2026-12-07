@@ -55,3 +55,19 @@ def test_seed_ux_creates_only_registers_with_needed_rows() -> None:
     guide = (BUNDLE / "seed/docs/ux/README.md").read_text()
     assert_rule(guide, "`docs/steering/ux-objects.md`", "created only when shared rows are needed")
     assert_rule(guide, "existing root", "`docs/packages/<name>/steering/ux-objects.md`", "only for needed local rows")
+
+
+def test_a_planned_marker_is_bare_and_names_no_work() -> None:
+    """SPEC-decouple-planned-rule-markers AC-09: the docs bundle writes a bare `[planned]`; an argument is a malformed
+    marker whose ID is no reference."""
+    for relative in ("AGENTS.md", "instructions/capability-writing.md", "templates/capability.md"):
+        content = (BUNDLE / relative).read_text()
+        assert "[planned: <work ID>]" not in content and "[planned: PROP-<slug>]" not in content, relative
+        assert "[planned]" in content, relative
+    writing = (BUNDLE / "instructions/capability-writing.md").read_text()
+    assert_rule(
+        writing, "bare `[planned]`", "name no work item", "`[planned: <id>]` is a malformed marker", "no reference"
+    )
+    guide = (BUNDLE / "rules/document_reference/guide.md").read_text()
+    assert_rule(guide, "planned markers", "names no document", "no reference", "neither reports nor rewrites")
+    assert "never\n  reported, so a missing or ended work item" not in guide

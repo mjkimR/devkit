@@ -78,7 +78,7 @@ def test_evidence_reports_every_rule_of_a_planned_capability_as_planned(project:
     ]
     text = _run(project, "evidence", "CAP-P-p")
     assert text.stdout.splitlines()[0] == (
-        "[RULE_EVIDENCE: CAP-P-p#tested counted=1 excluded=0 conditional=0 status=planned marker=- work=-]"
+        "[RULE_EVIDENCE: CAP-P-p#tested counted=1 excluded=0 conditional=0 status=planned marker=-]"
     )
 
 

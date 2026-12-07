@@ -23,10 +23,15 @@ Run at `living-spec-draft`, after `spec-review` passes; write `docs/` by the `li
      with the bounded reason; never both for one role. The body keeps the detailed assessment.
    - Screens: if `spec.md` has a `Screens` section, write its drafts and register rows by
      [screens](references/screens.md).
-   - Planned rules: list them with `devkit docs refs SPEC-<slug> --direction in`. Remove the marker of each
-     delivered rule, delete each rule a delivered replacement names, drop its `Replaces` sentence and give the
-     replacement the replaced rule's name unless the change intends a new one. Re-point an undelivered rule to an
-     open proposal or spec, or remove it and hand it off as deferred work.
+   - Rule drafts: write each `target-docs.md` rule draft the change delivers into its owner capability document as a
+     current rule, or as a `[planned]` rule for a part the spec defers.
+   - Planned direction: in each document the `reconcile.md` targets list, inspect every `[planned]` rule (`Replaces`
+     replacements included) and every `status: planned` frontmatter; a marker names no work, so
+     `devkit docs refs SPEC-<slug>` does not find them. For each one the change delivers, remove the marker, delete
+     the rule a delivered replacement names, drop its `Replaces` sentence and give the replacement the replaced
+     rule's name unless the change intends a new one (`capability-writing`), or set the document `status: active`.
+     Record each outcome in the `reconcile.md` body. Leave one the change does not deliver as it is: never re-point
+     or remove it.
    - Copy no user stories into `docs/` (they state the request, not the contract); fold the delivered behavior into
      the use cases it changes: steps, extensions with codes, postconditions, scenarios (`usecase-writing`).
 2. **Record**: create `reconcile.md` in the bundle with one target per changed Living Spec file, or no-impact

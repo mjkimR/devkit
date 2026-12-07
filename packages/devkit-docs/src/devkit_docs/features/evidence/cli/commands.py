@@ -1,15 +1,15 @@
 """``devkit docs evidence``: per capability rule, the collected tests marked with ``contract`` (CAP-DOCS-contract-evidence).
 
-Text output: one ``[RULE_EVIDENCE: <rule ID> counted= excluded= conditional= status= marker= work=]`` line per rule in
+Text output: one ``[RULE_EVIDENCE: <rule ID> counted= excluded= conditional= status= marker=]`` line per rule in
 capability ID, then rule order; after the line of a rule an ``ID`` argument named, one ``[EVIDENCE_TEST: <node ID>
 rule= counted= reason= conditional= source=]`` line per test; then one ``[EVIDENCE_AREA: <area|-> rules= linked=
 unlinked= planned= partial=]`` line per area and ``[EVIDENCE_SUMMARY: rules= covered= uncovered= linked= unlinked=
 planned= partial= uncollected= collected= head=]`` over the whole selection, ``[PAGE: ...]`` and, when more rules
 follow, ``[NEXT_CMD: ...]``. JSON: one object with ``head``, ``summary`` (with ``uncollected``, ``statuses`` and
-``areas``), ``rules`` (each with ``status``, ``null`` for an uncollected rule, ``marker``, ``work`` and ``tests``), the
-paging keys and ``notices``. Uncovered rules and every status are data: the command exits ``0`` when the report is
-produced; the warnings ``EVIDENCE_MARKER_INVALID`` and ``EVIDENCE_SOURCE_UNAVAILABLE`` exit ``1`` only under
-``--strict``.
+``areas``), ``rules`` (each with ``status``, ``null`` for an uncollected rule, ``marker`` and ``tests``), the paging keys and
+``notices``. Uncovered rules and every status are data: the command exits ``0`` when the report is produced; the
+warnings ``EVIDENCE_MARKER_INVALID`` and ``EVIDENCE_SOURCE_UNAVAILABLE`` exit ``1`` only under ``--strict``, and the
+notices ``EVIDENCE_AREA_NO_MATCH`` and ``RULE_PLANNED_LINKED`` never change the exit.
 """
 
 from __future__ import annotations
@@ -114,7 +114,6 @@ def evidence_cmd(
                     conditional=rule.conditional,
                     status=rule.status,
                     marker=rule.marker,
-                    work=rule.work,
                 )
             )
             if not rule.named:

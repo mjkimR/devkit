@@ -104,3 +104,38 @@ def test_capability_guidance_makes_contract_links_optional() -> None:
 def test_plan_and_review_route_new_formats_derivations_orderings_and_codes() -> None:
     for path in ("skills/spec-plan/SKILL.md", "skills/spec-review/SKILL.md"):
         assert_rule(raw(path), "persisted format", "identity derivation", "ordering", "code", "fact-type table")
+
+
+def test_spec_sync_settles_planned_direction_in_its_reconcile_targets() -> None:
+    """SPEC-decouple-planned-rule-markers AC-09: spec-sync inspects the planned rules and planned documents of its
+    reconcile targets instead of looking them up by the spec ID, and leaves undelivered direction as it is."""
+    sync = raw("skills/spec-sync/SKILL.md")
+    assert_rule(
+        sync,
+        "the `reconcile.md` targets list",
+        "every `[planned]` rule",
+        "`replaces` replacements included",
+        "every `status: planned` frontmatter",
+        "`devkit docs refs spec-<slug>` does not find them",
+        "remove the marker",
+        "set the document `status: active`",
+        "record each outcome in the `reconcile.md` body",
+        "never re-point or remove it",
+    )
+    assert "refs SPEC-<slug> --direction in" not in sync and "Re-point an undelivered rule" not in sync
+    assert_rule(sync, "`target-docs.md` rule draft", "as a current rule", "`[planned]` rule for a part the spec defers")
+
+
+def test_the_reconcile_reviewer_reports_delivered_but_marked_planned_direction_as_p2() -> None:
+    """SPEC-decouple-planned-rule-markers AC-09: a target's planned rule or document the diff delivers but leaves
+    marked is a P2 finding."""
+    reviewer = raw("subagents/reconcile-reviewer.md")
+    assert_rule(
+        reviewer,
+        "`diff_scope` adds or changes",
+        "as p2",
+        "`[planned]` rule",
+        "`status: planned` document",
+        "`reconcile.md` target",
+        "delivers but leaves marked",
+    )

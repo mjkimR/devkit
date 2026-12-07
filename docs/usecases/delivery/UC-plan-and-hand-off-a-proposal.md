@@ -55,9 +55,9 @@ capabilities:
 2. The agent starts Planning on `plan-<slug>` and sets the proposal in review (`CAP-DLV-delivery-workflows`).
 3. The agent gathers evidence through `scout` and criticism through `challenger` as the Planning effort requires,
    records change-specific formal responsibility/source/maintenance impact in the blueprint, records their returns,
-   records preliminary decisions as PADRs, and writes each capability rule the proposal adds or changes as a planned
-   rule marked `[planned: PROP-<slug>]` in its owner capability document, listing that file in the blueprint's
-   `targets` (`CAP-DLV-delivery-workflows`, `CAP-DLV-proposal-planning`).
+   records preliminary decisions as PADRs, and writes each capability rule the proposal adds or changes as a rule
+   draft in the blueprint, listing its owner capability file in the blueprint's `targets`; capability files stay
+   untouched until Development (`CAP-DLV-delivery-workflows`, `CAP-DLV-proposal-planning`).
 4. The agent puts every open question to the user in one round, folds the answers into the proposal and its PADRs,
    refines the Development effort hint, and records fresh feedback-sweep coverage before each return to the user
    (`CAP-DLV-delivery-workflows`).

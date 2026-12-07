@@ -29,14 +29,14 @@ created_at: 2026-12-07
 
 ## Diagnostic Details
 
-- **Reproduction**: Planning step 0 recheck of `PROP-decouple-planned-rule-markers` against its milestone.
+- **Reproduction**: Planning step 0 recheck of `SPEC-decouple-planned-rule-markers` against its milestone.
 - **Expected / Actual**: Expected the draft's premises to hold at the Planning head; four did not (see Evidence).
 - **Versions**: Planning head of `plan-decouple-planned-rule-markers` (base 6862c59bb).
 - **Conditions**: A draft decomposed from a larger draft into a six-proposal milestone.
 - **Workarounds Attempted**: Planning corrected the premises and put the two affected exit items to the user as
   questions.
-- **Related Assets**: `MS-living-spec-status-simplification`, `PROP-decouple-planned-rule-markers`
-  (`envelopes/scout-01.yaml`, `envelopes/scout-02.yaml`).
+- **Related Assets**: `MS-living-spec-status-simplification`, `SPEC-decouple-planned-rule-markers`
+  (historical Git `4cd1d314181b9f6827f165cbe196ee51d827a100:docs/proposals/PROP-decouple-planned-rule-markers/envelopes/scout-01.yaml`, historical Git `4cd1d314181b9f6827f165cbe196ee51d827a100:docs/proposals/PROP-decouple-planned-rule-markers/envelopes/scout-02.yaml`).
 
 ## Evidence
 

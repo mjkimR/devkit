@@ -5,7 +5,7 @@ records, decision revision and artifact retention.
 
 - Read this context once before document work, and each relevant instruction before its action.
 - `docs/` describes current behavior, structure and choices; keep it aligned with the implementation being
-  retained. Behavior not yet built is stated only in a capability rule marked `[planned: <work ID>]`
+  retained. Behavior not yet built is stated only in a capability rule marked `[planned]`
   (`capability-writing`) or in a Living Spec document with `status: planned` (`living-spec-writing`).
 - Refer to ID-bearing documents by full ID (`devkit docs resolve <ID>`, `devkit docs refs <ID>`).
 - Before changing a capability rule, run `devkit docs show <CAP ID>#<slug>` for its status, decisions, entrypoints

@@ -16,7 +16,7 @@ created_at: 2026-12-07
 current state only, a marker needs a proposal or spec, and `CAP-DLV-adaptive-development` treats a document
 describing unimplemented behavior as a defect unless it is a shared interface marked agreed. The milestone
 `MS-living-spec-status-simplification` permits Doc-first design authoring in adaptive development, and its
-dependencies remove the reason for clause 9: the planned-marker decision of `PROP-decouple-planned-rule-markers` drops
+dependencies remove the reason for clause 9: the planned-marker decision of `SPEC-decouple-planned-rule-markers` drops
 the work ID from the marker, and the status decision of `SPEC-living-spec-status-unification` adds `status: planned`
 documents while keeping `active` non-`CAP` bodies current-state-only. The adaptive "marked agreed" interface note is
 then a second, adaptive-only way to write unbuilt direction, and in an `active` architecture document it contradicts

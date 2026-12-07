@@ -95,7 +95,7 @@ def _memo(root: Path) -> dict[str, Any]:
 
 def _assert_valid_memo(root: Path) -> None:
     stored = _memo(root)
-    assert stored["version"] == memo_module.FORMAT_VERSION and stored["fingerprint"] == memo_module.fingerprint()
+    assert stored["version"] == memo_module.FORMAT_VERSION == 4 and stored["fingerprint"] == memo_module.fingerprint()
     for relative, entry in stored["entries"].items():
         decode_entry(relative, entry)
 
@@ -384,6 +384,7 @@ CORRUPTIONS: dict[str, Callable[[Path], object]] = {
     "not UTF-8": lambda path: path.write_bytes(b"\xff\xfe{}"),
     "another version": _rewrite(lambda stored: stored.update(version=99)),
     "the version before rules": _rewrite(lambda stored: stored.update(version=1)),
+    "the version with work IDs": _rewrite(lambda stored: stored.update(version=3)),
     "a boolean version": _rewrite(lambda stored: stored.update(version=True)),
     "another fingerprint": _rewrite(lambda stored: stored.update(fingerprint="other")),
     "not the shape": lambda path: path.write_text("[]", encoding="utf-8"),

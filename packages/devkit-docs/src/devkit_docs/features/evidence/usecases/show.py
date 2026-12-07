@@ -1,7 +1,7 @@
 """``devkit docs show``: one lookup per capability rule after one collection, and one per Living Spec document
 (``ADR-rule-show``, ``ADR-active-work-overlay``).
 
-Each rule lookup holds the rule's computed status, marker and work, the decisions cited inside its extent, its rule
+Each rule lookup holds the rule's computed status and marker (no work, ``ADR-bare-planned-markers``), the decisions cited inside its extent, its rule
 and document entrypoints, its collected tests and its text as written; each document lookup its ID, kind, status,
 path and title. Every named document and the capability of every named rule carry their active-work items
 (``collect_active_work``), computed independently of any marker. Every argument is resolved before the collection
@@ -9,7 +9,8 @@ runs, and every failing argument is returned, so a wrong ID costs no collection;
 none. Only the evidence sources the rule arguments' capabilities route to run. A collection that cannot run turns
 into the warning ``RULE_EVIDENCE_UNCOLLECTED``: the lookups are still produced, without tests and with only the
 status a marker gives. An unavailable source keeps the rest of the collection: its ``EVIDENCE_SOURCE_UNAVAILABLE`` is
-returned and the untested rules of its scope have no status (``ADR-unavailable-evidence-source``).
+returned and the untested rules of its scope have no status (``ADR-unavailable-evidence-source``). A
+``planned``-marked rule with a counted test adds the notice ``RULE_PLANNED_LINKED``.
 """
 
 from __future__ import annotations
@@ -35,7 +36,7 @@ from devkit_docs.features.evidence.models.errors import (
 from devkit_docs.features.evidence.models.evidence import EvidenceIndex, EvidenceTest
 from devkit_docs.features.evidence.repositories.collection import git_head
 from devkit_docs.features.evidence.services.entrypoints import rule_entrypoints
-from devkit_docs.features.evidence.services.status import planned_document, scoped_status
+from devkit_docs.features.evidence.services.status import planned_document, planned_linked, scoped_status
 from devkit_docs.features.evidence.usecases.collect import CollectEvidenceUseCase
 
 DECISION_KINDS = (Kind.DECISION, Kind.PROPOSAL_DECISION)
@@ -69,7 +70,6 @@ class RuleLookup:
     document: Document
     rule: Rule
     alias: str | None
-    work_status: str | None
     tests: tuple[EvidenceTest, ...] | None
     decisions: tuple[Document, ...]
     entrypoints: tuple[tuple[str, str], ...]
@@ -119,8 +119,6 @@ class RuleLookup:
             "alias": self.alias,
             "status": self.status,
             "marker": self.rule.marker,
-            "work": self.rule.work,
-            "work_status": self.work_status,
             "counted": self.counted,
             "excluded": self.excluded,
             "conditional": self.conditional,
@@ -223,11 +221,6 @@ def _decisions(index: DocumentIndex, document: Document, rule: Rule) -> tuple[Do
     return tuple(found.values())
 
 
-def _work_status(index: DocumentIndex, rule: Rule) -> str | None:
-    target = index.canonical(rule.work) if rule.work else None
-    return (target[0].status or None) if target is not None else None
-
-
 def _document_entrypoints(document: Document) -> list[str]:
     value = document.frontmatter.get("entrypoints")
     if isinstance(value, str):
@@ -273,12 +266,13 @@ class ShowRulesUseCase(BaseUseCase):
             entrypoints = [(path, RULE) for path in own.paths]
             entrypoints += [(path, DOCUMENT) for path in _document_entrypoints(document)]
             tests = evidence.tests(rule_id) if evidence is not None else None
+            if (linked := planned_linked(rule_id, rule, tests, document.path)) is not None:
+                notices.append(linked)
             lookups.append(
                 RuleLookup(
                     document=document,
                     rule=rule,
                     alias=alias,
-                    work_status=_work_status(index, rule),
                     tests=tests,
                     decisions=_decisions(index, document, rule),
                     entrypoints=tuple(entrypoints),

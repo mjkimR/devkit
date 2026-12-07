@@ -32,3 +32,13 @@ def test_drift_reconciliation_reads_a_rule_without_a_test_as_no_gap() -> None:
     assert "supporting evidence for a rule, never as a requirement" in text
     assert "Record a rule without a collected test as neither a mismatch nor a coverage gap." in text
     assert "[review]" not in text
+
+
+def test_drift_reconciliation_reads_planned_direction_and_reports_a_stale_marker() -> None:
+    """SPEC-decouple-planned-rule-markers AC-09: planned direction is not drift; one the implementation already shows
+    is a stale-marker finding, with entrypoints and Git age only selecting candidates."""
+    text = " ".join((ROOT / "drift-reconciliation.md").read_text().split())
+    assert "[planned: <ID>]" not in text
+    assert "Read a rule marked `[planned]` or a document with `status: planned` as direction, not drift" in text
+    assert "report as a finding one whose behavior the implementation already shows (a stale marker)" in text
+    assert "Entrypoints and Git age only select candidates" in text

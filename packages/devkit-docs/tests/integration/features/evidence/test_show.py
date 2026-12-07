@@ -72,7 +72,7 @@ def test_the_text_lookup_prints_results_then_summary_then_text(project: Path, ru
     assert result.exit_code == 0, result.output
     text = _rule_lines(1)
     assert result.stdout.splitlines() == [
-        "[RULE_STATUS: CAP-S-z#planned status=planned marker=planned work=PROP-x work_status=accepted counted=1 "
+        "[RULE_STATUS: CAP-S-z#planned status=planned marker=planned counted=1 "
         f"excluded=1 conditional=0 document=CAP-S-z document_status=active path={PATH} line=17 name=Planned]",
         "[RULE_DECISION: CAP-S-z#planned decision=ADR-a status=accepted path=docs/decisions/ADR-a.md]",
         "[RULE_DECISION: CAP-S-z#planned decision=PADR-b status=accepted "
@@ -86,7 +86,8 @@ def test_the_text_lookup_prints_results_then_summary_then_text(project: Path, ru
         f"[RULE_TEXT: CAP-S-z#planned lines={len(text)}]",
         *text,
     ]
-    assert result.stderr == ""
+    # The planned rule has a counted test: one RULE_PLANNED_LINKED notice, the exit unchanged.
+    assert "(RULE_PLANNED_LINKED) CAP-S-z#planned" in result.stderr
     assert runs == [project.resolve()]
 
 
@@ -113,8 +114,6 @@ def test_the_json_lookup_keeps_first_argument_order_and_collects_once(project: P
         "alias": "CAP-S-old",
         "status": "linked",
         "marker": None,
-        "work": None,
-        "work_status": None,
         "counted": 1,
         "excluded": 0,
         "conditional": 1,

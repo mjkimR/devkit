@@ -15,7 +15,7 @@ SOURCE = (EvidenceTest("web/a.test.ts::renders", True, None, False, source="web"
 
 
 def _rule(marker: str | None = None, *, malformed: bool = False) -> Rule:
-    return Rule("r", "R", 1, 1, marker=marker, work="PROP-x" if marker == "planned" else None, malformed=malformed)
+    return Rule("r", "R", 1, 1, marker=marker, malformed=malformed)
 
 
 @pytest.mark.parametrize(

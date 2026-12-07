@@ -164,8 +164,9 @@ evaluates it. No indexing or graph edges; plain-text IDs and feedback `target` f
 - MUST report, as identity checks over every targeted document (materials and completed specs included), each
   malformed `aliases` item and each alias another document declares as its ID or several documents declare (on every
   document involved). The `depends_on` cycle checks follow alias edges to their documents.
-- MUST NOT report a marker reference (`CAP-DOCS-document-model` section 3.3 rule 8), whatever its target; its fix
-  still rewrites one written with an alias or naming a handed-off `PROP-<slug>` (section 3.18 rule 1).
+- Text inside a capability rule's marker bracket is no reference (`CAP-DOCS-document-model` section 3.6 rule 9), so
+  neither the check nor its fix reads or rewrites an ID a legacy `[planned: <ID>]` names; the planned-rule hygiene
+  reports the malformed marker (section 3.18 rule 1).
 - Reference extraction follows `CAP-DOCS-document-model`: code, comments, escapes, link labels and
   `~~strikethrough~~` are not prose, so a historical mention of a removed document MAY stay in strikethrough.
 - **Rule citation fragments**: IF a rule citation (`CAP-DOCS-document-model` section 3.3) in a current document, a
@@ -490,30 +491,14 @@ relationships. Tests: `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/
 
 ### 3.18 Planned rule hygiene
 
-Planned and partial markers on capability rules (`CAP-DOCS-document-model` section 3.6) surface problems only as
-notices; nothing about a marker blocks a commit, CI or integration (`ADR-rule-markers`).
+Planned and partial markers on capability rules (`CAP-DOCS-document-model` section 3.6) and Living Spec documents
+with `status: planned` surface problems only as notices; nothing about planned direction blocks a commit, CI or
+integration (`ADR-rule-markers`, `ADR-bare-planned-markers`).
 
-1. **Marker references never block**: `RULE-document-reference` MUST NOT report the work ID of a `planned` marker,
-   whether it is missing, of another kind or ended; its fix MUST still rewrite a marker reference written with an
-   alias to the canonical ID and a handed-off `PROP-<slug>` to its `SPEC-<slug>`, as for any reference.
-2. **Planned rule notices**: devkit-spec registers the `devkit.hygiene` extension `spec-planned-rules`, which a
+1. **Planned rule notices**: devkit-spec registers the `devkit.hygiene` extension `spec-planned-rules`, which a
    whole-workspace `devkit rules check -p hygiene` runs; WHERE the project has the spec bundle, it MUST load the
-   document index once and return one `NOTICE` per affected rule of a capability document, its message naming
-   `<CAP ID>#<slug>` and its `[TARGET]` the path and line:
-   - `SPEC_PLANNED_WITHOUT_WORK`: a `planned` marker with no valid ID, or with an ID that is neither a `PROP-` nor a
-     `SPEC-` document ID.
-   - `SPEC_PLANNED_WORK_ENDED`: a `planned` marker whose ID resolves through the canonical mapping to a proposal with
-     `status: rejected` or a spec with `status: completed`, or resolves to nothing; a missing `PROP-<slug>` whose
-     `SPEC-<slug>` exists counts as that spec.
-   - `SPEC_PARTIAL_MALFORMED`: a `partial` marker with an argument or another malformed form.
-3. **Open work is silent**: a `planned` marker naming a draft, reviewing or accepted proposal or a draft, planned or
-   in-progress spec MUST raise nothing.
-4. **Never blocking**: the extension MUST NOT change files or fail the run; the `linter` phase, explicit targets, the
-   commit gate and CI never run it, and a project without the spec bundle gets none of these notices.
-5. **Planned inventory notices**: [planned: PROP-decouple-planned-rule-markers] Replaces **Planned rule notices**. devkit-spec registers the
-   `devkit.hygiene` extension `spec-planned-rules`, which a whole-workspace `devkit rules check -p hygiene` runs;
-   WHERE the project has the spec bundle, it MUST load the document index once, read no work document's status and
-   return these `NOTICE` advisories (`PADR-bare-planned-markers`):
+   document index once, read no work document's status and return these `NOTICE` advisories
+   (`ADR-bare-planned-markers`):
    - `SPEC_PLANNED_MALFORMED`: one per capability rule whose `planned` marker is malformed (an argument, a legacy
      work ID included), its message naming `<CAP ID>#<slug>`, its `[TARGET]` the path and line and its `[FIX]`
      reading, as fixed text: write a bare `[planned]`, except when the argument resolves through the canonical
@@ -522,13 +507,15 @@ notices; nothing about a marker blocks a commit, CI or integration (`ADR-rule-ma
      proposal is handed off).
    - `SPEC_PARTIAL_MALFORMED`: one per capability rule whose `partial` marker has an argument or another malformed
      form, named and targeted the same way.
-   - `SPEC_PLANNED_DOCUMENT_LIVE`: one per document that is neither historical nor of a terminal status, has
-     frontmatter `status: planned` and lists `entrypoints` that all exist, its message naming the document ID, its
-     `[TARGET]` the path and its `[FIX]` setting the status to `active` when the behavior is built or removing the
-     entrypoints not built yet.
-   - `SPEC_PLANNED_INVENTORY`: one per run when at least one `planned` or `partial` rule or `status: planned`
+   - `SPEC_PLANNED_DOCUMENT_LIVE`: one per Living Spec document that is neither historical nor of a terminal status,
+     has frontmatter `status: planned` (compared trimmed and case-insensitively) and lists `entrypoints` that all
+     exist as files or directories, its message naming the document ID, its `[TARGET]` the path and its `[FIX]`
+     setting the status to `active` when the behavior is built or removing the entrypoints not built yet.
+   - `SPEC_PLANNED_INVENTORY`: one per run when at least one `planned` or `partial` rule or such `status: planned`
      document exists, its message counting planned rules, partial rules and `status: planned` documents and its
-     `[TARGET]` the IDs of the capabilities that hold planned rules, sorted.
+     `[TARGET]` the IDs of the capabilities that hold planned rules, sorted (none when no capability does).
+2. **Never blocking**: the extension MUST NOT change files or fail the run; the `linter` phase, explicit targets, the
+   commit gate and CI never run it, and a project without the spec bundle gets none of these notices.
 
 ## 4. Interfaces & Data Contracts
 

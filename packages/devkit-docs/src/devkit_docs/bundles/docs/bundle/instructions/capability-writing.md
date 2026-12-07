@@ -30,9 +30,10 @@ Write each rule as one EARS sentence with an RFC 2119 keyword. Choose the templa
 
 ## Planned and Partial Rules
 
-- Mark a rule that is not built yet with `[planned: <work ID>]` after its bold name and colon:
-  `3. **Name**: [planned: PROP-<slug>] WHEN ...`. The work ID names the proposal or spec that delivers it. Never
-  put a colon after the bracket: `[...]:` reads as a link label, not a marker.
+- Mark a rule that is not built yet with a bare `[planned]` after its bold name and colon:
+  `3. **Name**: [planned] WHEN ...`. Name no work item in the marker: `[planned: <ID>]` is a malformed marker that
+  still reads as planned, and its ID is no reference. Never put a colon after the bracket: `[...]:` reads as a link
+  label, not a marker.
 - In a planned rule, cite only documents that exist; leave citations of documents still to be written to the
   work's own records.
 - Write a changed rule as a planned rule under a new name whose first sentence is `Replaces **<current name>**.`;

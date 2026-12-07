@@ -1,7 +1,8 @@
 """``devkit docs evidence``: per capability rule, the collected tests that count as its evidence and its computed
-status, per area the status counts, and a warning per invalid marker argument or source key and per unavailable
-source (``ADR-computed-rule-status``, ``ADR-opt-in-contract-links``, ``ADR-warning-contract-validation``,
-``ADR-warning-source-keys``, ``ADR-unavailable-evidence-source``)."""
+status, per area the status counts, a warning per invalid marker argument or source key and per unavailable source,
+and a notice per planned rule with a counted test (``ADR-computed-rule-status``, ``ADR-bare-planned-markers``,
+``ADR-opt-in-contract-links``, ``ADR-warning-contract-validation``, ``ADR-warning-source-keys``,
+``ADR-unavailable-evidence-source``)."""
 
 from __future__ import annotations
 
@@ -19,7 +20,13 @@ from devkit_docs.features.evidence.models.errors import EvidenceAreaNoMatchNotic
 from devkit_docs.features.evidence.models.evidence import EvidenceTest, InvalidLink
 from devkit_docs.features.evidence.models.source import PYTEST
 from devkit_docs.features.evidence.repositories.collection import git_head
-from devkit_docs.features.evidence.services.status import RETIRED, STATUSES, planned_document, scoped_status
+from devkit_docs.features.evidence.services.status import (
+    RETIRED,
+    STATUSES,
+    planned_document,
+    planned_linked,
+    scoped_status,
+)
 from devkit_docs.features.evidence.usecases.collect import CollectEvidenceUseCase
 from devkit_docs.utils.paging import page
 
@@ -55,10 +62,6 @@ class RuleEvidence:
         return self.rule.marker
 
     @property
-    def work(self) -> str | None:
-        return self.rule.work
-
-    @property
     def counted(self) -> int:
         return sum(test.counted for test in self.tests)
 
@@ -76,7 +79,6 @@ class RuleEvidence:
             "document": self.document,
             "status": self.status,
             "marker": self.marker,
-            "work": self.work,
             "tests": [test.report_dict() for test in self.tests],
         }
 
@@ -218,6 +220,14 @@ def _ordered(selected: list[Selected]) -> list[Selected]:
     return sorted(merged.values(), key=lambda item: (item[0].id, item[1].line))
 
 
+def _planned_linked(rules: Sequence[RuleEvidence]) -> list[AdvisoryError]:
+    """One ``RULE_PLANNED_LINKED`` per ``planned``-marked rule of ``rules`` (the selection after filtering, before
+    paging) that has a counted test, in report order."""
+    return [
+        notice for rule in rules if (notice := planned_linked(rule.id, rule.rule, rule.tests, rule.path)) is not None
+    ]
+
+
 def _area_notices(area: str | None, selected: list[Selected]) -> list[AdvisoryError]:
     """``EVIDENCE_AREA_NO_MATCH`` when ``area`` is given and no capability of ``selected`` (the selection before the
     area filter) has an area containing it; the ``fix`` names their distinct areas, sorted. Empty otherwise."""
@@ -301,5 +311,6 @@ class EvidenceReportUseCase(BaseUseCase):
                 *_area_notices(area, candidates),
                 *_marker_notices(evidence.invalid),
                 *(source.notice for source in evidence.unavailable),
+                *_planned_linked(rules),
             ],
         )

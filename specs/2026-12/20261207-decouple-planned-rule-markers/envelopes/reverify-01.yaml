@@ -1,0 +1,31 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T02:00:49.786282Z'
+status: completed
+review: review-01.yaml
+summary: 'round 1 closed by minor-fix self-verification: implementer renumbered CAP-DLV-delivery-workflows rules 19-20 to 18-19, repaired the clause arrows of ADR-bare-planned-markers and ADR-blueprint-held-direction to the delivered rule names, and reflowed and lowercased the landed rules; text-only at the named locations, no contract or rule ID change (contract markers cite slugs), rules check --ci and spec bundle guidance tests pass'
+findings:
+- issue: CAP-DLV-delivery-workflows section 3 numbering goes 17, 19, 20 after rule 18 moved into rule 13's place; rules 19 and 20 were not renumbered
+  evidence: docs/capabilities/delivery/CAP-DLV-delivery-workflows.md:243-248
+  failure_condition: A reader or later change cites rule 19 or 20 by number and source and rendered numbering differ
+  suggested_action: Renumber Planned direction is implemented only when scoped to 18 and Spec-sync settles planned direction in its targets to 19
+  resolution: resolved
+  severity: P3
+- issue: The accepted ADRs' traceability arrows still name the planned-rule titles the landing removed (Bare rule markers, Marker lookalikes with an argument, Marker record without work, Parse memo without marker references, Planned inventory notices, A session may author planned direction) and call them planned rules
+  evidence: docs/decisions/2026-12/20261207-bare-planned-markers.md:69-88; docs/decisions/2026-12/20261207-blueprint-held-direction.md:57-77
+  failure_condition: A reader follows an ADR clause arrow to its capability rule and finds no rule of that name
+  suggested_action: Repair the arrows to the delivered rule names and drop planned from them (reference repair, decision unchanged)
+  resolution: resolved
+  severity: P3
+- issue: 'Rules that replaced their originals in place keep the planned-rule wrap and capitalization: a capitalized word after the colon and a short first line'
+  evidence: docs/capabilities/documents/CAP-DOCS-contract-evidence.md:141,220; docs/capabilities/documents/CAP-DOCS-document-model.md:334,436-449
+  failure_condition: Reading or diffing these sections shows inconsistent style; no behavior impact
+  suggested_action: Lowercase the first word after the colon where not EARS-led and reflow to the surrounding width
+  resolution: resolved
+  severity: P3
+checks: {}
+diff_scope:
+  base: ''
+  head: e0566a9c417217b712eeb7da144084aff8ac63cb

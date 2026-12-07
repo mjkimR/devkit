@@ -25,7 +25,9 @@ documented commands, options, interfaces, terminology and behavior with implemen
 
 In a devkit-spec repository, review each selected capability rule by rule and cite each mismatch by its rule ID:
 `devkit docs evidence <capability ID>...` lists each rule's collected `contract` tests; use them as supporting
-evidence for a rule, never as a requirement. Read a rule marked `[planned: <ID>]` as accepted direction, not drift.
+evidence for a rule, never as a requirement. Read a rule marked `[planned]` or a document with `status: planned` as
+direction, not drift; report as a finding one whose behavior the implementation already shows (a stale marker).
+Entrypoints and Git age only select candidates for that check, never prove it.
 Record a rule without a collected test as neither a mismatch nor a coverage gap.
 
 Per mismatch, record a report-local key; contract ID and citation; code or guidance citation at the recorded

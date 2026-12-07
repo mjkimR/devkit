@@ -53,7 +53,8 @@ _log = get_logger(__name__)
 
 # 2: documents store their capability rules and references their rule fragment (``ADR-rule-references``).
 # 3: rules store their marker, work and malformed flag, references their marker (``ADR-rule-markers``).
-FORMAT_VERSION = 3
+# 4: rules store their marker and malformed flag without a work ID, references no marker (``ADR-bare-planned-markers``).
+FORMAT_VERSION = 4
 MEMO_PARTS = (".devkit", "transient", "docs", "document-index.json")
 # The read, parse and codec path: every module of these packages, and these modules (including the shared Markdown
 # scanner that ``models.markdown`` reads bodies with).
@@ -208,10 +209,9 @@ CODEC_FIELDS: dict[type, tuple[str, ...]] = {
         "bracket",
         "rule",
         "rule_end",
-        "marker",
     ),
     Issue: ("line", "message"),
-    Rule: ("slug", "name", "line", "end_line", "marker", "work", "malformed"),
+    Rule: ("slug", "name", "line", "end_line", "marker", "malformed"),
 }
 
 
@@ -257,7 +257,6 @@ def _encode_reference(document: Document, reference: Reference) -> list[Any]:
         reference.bracket,
         _optional_string(reference.rule),
         _optional_integer(reference.rule_end),
-        _optional_string(reference.marker),
     ]
 
 
@@ -270,7 +269,6 @@ def _encode_rule(rule: Rule) -> list[Any]:
         _integer(rule.line),
         _integer(rule.end_line),
         _optional_string(rule.marker),
-        _optional_string(rule.work),
         rule.malformed,
     ]
 
@@ -351,9 +349,9 @@ def _items(value: object) -> list[Any]:
 
 
 def _decode_reference(document: Document, item: object) -> Reference:
-    if type(item) is not list or len(item) != 10:
-        raise MemoError("a stored reference is not a ten-item list")
-    target, field, line, column, start, end, bracket, rule, rule_end, marker = item
+    if type(item) is not list or len(item) != 9:
+        raise MemoError("a stored reference is not a nine-item list")
+    target, field, line, column, start, end, bracket, rule, rule_end = item
     if not (
         type(target) is str
         and type(field) is str
@@ -364,29 +362,25 @@ def _decode_reference(document: Document, item: object) -> Reference:
         and type(bracket) is bool
         and (rule is None or type(rule) is str)
         and (rule_end is None or type(rule_end) is int)
-        and (marker is None or type(marker) is str)
     ):
         raise MemoError("a stored reference has a field of the wrong type")
-    return Reference(
-        target, document.id, document.path, field, line, column, start, end, bracket, rule, rule_end, marker
-    )
+    return Reference(target, document.id, document.path, field, line, column, start, end, bracket, rule, rule_end)
 
 
 def _decode_rule(item: object) -> Rule:
-    if type(item) is not list or len(item) != 7:
-        raise MemoError("a stored rule is not a seven-item list")
-    slug, name, line, end_line, marker, work, malformed = item
+    if type(item) is not list or len(item) != 6:
+        raise MemoError("a stored rule is not a six-item list")
+    slug, name, line, end_line, marker, malformed = item
     if not (
         type(slug) is str
         and type(name) is str
         and type(line) is int
         and type(end_line) is int
         and (marker is None or type(marker) is str)
-        and (work is None or type(work) is str)
         and type(malformed) is bool
     ):
         raise MemoError("a stored rule has a field of the wrong type")
-    return Rule(slug, name, line, end_line, marker, work, malformed)
+    return Rule(slug, name, line, end_line, marker, malformed)
 
 
 def _decode_issue(item: object) -> Issue:

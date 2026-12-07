@@ -5,8 +5,10 @@ ways ``devkit docs evidence`` cannot obtain the collected index, ``EVIDENCE_SOUR
 source (``CAP-DOCS-contract-evidence``). ``devkit docs show`` turns those into the warning
 ``RULE_EVIDENCE_UNCOLLECTED`` and reports a bad ``Entrypoints:`` path as ``RULE_ENTRYPOINT_INVALID``.
 ``EVIDENCE_SOURCE_UNAVAILABLE`` is the warning of a source that cannot run on this host, ``EVIDENCE_AREA_NO_MATCH`` the
-notice of an ``--area`` that keeps no capability, and ``EVIDENCE_MARKER_INVALID`` the warning of
-``devkit docs evidence`` for each invalid marker argument or evidence source key the collected index lists.
+notice of an ``--area`` that keeps no capability, ``EVIDENCE_MARKER_INVALID`` the warning of
+``devkit docs evidence`` for each invalid marker argument or evidence source key the collected index lists, and
+``RULE_PLANNED_LINKED`` the notice of ``devkit docs evidence`` and ``devkit docs show`` for a ``planned``-marked rule
+with a counted test.
 """
 
 from __future__ import annotations
@@ -99,6 +101,18 @@ class EvidenceAreaNoMatchNotice(DocsError):
     code = "EVIDENCE_AREA_NO_MATCH"
     level = Level.NOTICE
     fix = f"Pass a text a capability's frontmatter area contains ({DEVKIT} docs list capability shows them)"
+
+
+class RulePlannedLinkedNotice(DocsError):
+    """``devkit docs evidence`` and ``devkit docs show``: a rule marked ``planned`` (a malformed marker included) has at
+    least one counted test (``NOTICE``, ``ADR-bare-planned-markers``); the message names the rule ID and ``[TARGET]``
+    is ``<path>:<line>``. Its status stays ``planned`` and the exit code is unchanged."""
+
+    code = "RULE_PLANNED_LINKED"
+    level = Level.NOTICE
+    fix = (
+        "Remove the [planned] marker when the behavior is built; otherwise remove the test's contract link to the rule"
+    )
 
 
 class EvidenceMarkerInvalidWarning(DocsError):

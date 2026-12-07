@@ -9,6 +9,8 @@ created_at: 2026-12-03
 
 # [ADR-rule-markers] Planned and partial markers on capability rule titles
 
+Superseded in part by `ADR-bare-planned-markers`: clause 1, the canonical `[planned: <ID>]` form; clause 2, the work ID of a planned marker; clause 4, the planned lookalike forms; clause 6, the `work` field; clause 7, the marker reference; and clause 8, the codes `SPEC_PLANNED_WITHOUT_WORK` and `SPEC_PLANNED_WORK_ENDED`.
+
 Superseded in part by `ADR-review-rule-status`: Decision Outcome clause 1, the two marker keywords; clause 4, the lookalike keywords, which gain `review`; clause 6, the rule record's marker values; and clause 8, the hygiene notice list, which gains `SPEC_REVIEW_MALFORMED`. Its planned, partial, slug and reference clauses remain in force.
 
 ## 1. Context & Problem Statement

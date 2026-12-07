@@ -454,3 +454,46 @@ def test_the_entry_skills_are_the_same_bytes_for_every_host(synced: Path) -> Non
         claude = (synced / f".claude/skills/{name}/SKILL.md").read_bytes()
         neutral = claude.replace(b"\ndisable-model-invocation: true\n", b"\n", 1)
         assert (synced / f".agents/skills/{name}/SKILL.md").read_bytes() == neutral, name
+
+
+def test_a_session_may_author_planned_direction_in_the_doc_first_lane() -> None:
+    """SPEC-decouple-planned-rule-markers AC-09: the constitution and the session workflow keep a needed Living Spec
+    change at `spec` depth except planned direction that changes no production code."""
+    tokens = (
+        "doc-first lane",
+        "no production code change",
+        "add, edit or delete `[planned]` capability rules",
+        "`replaces` replacements included",
+        "create or edit `status: planned` documents",
+        "nothing but `[planned]` rules in a document of another status",
+        "removing a `[planned]` marker",
+    )
+    assert_rule(raw("AGENTS.md.jinja"), "a needed living spec change raises it to `spec`", *tokens)
+    assert_rule(raw("workflows/sdd-session-feature.md"), "raises the depth to `spec`", *tokens)
+
+
+def test_planned_direction_names_no_work_and_is_implemented_only_when_scoped() -> None:
+    """SPEC-decouple-planned-rule-markers AC-09: the base convention names no work item in a planned rule."""
+    constitution = raw("AGENTS.md.jinja")
+    assert "[planned: <PROP or SPEC ID>]" not in constitution and "the proposal or spec it names" not in constitution
+    assert_rule(constitution, "`docs/` is the living spec", "marked `[planned]`", "`status: planned`")
+    assert_rule(
+        constitution,
+        "a `[planned]` rule names no work item",
+        "`status: planned` document",
+        "only when the current task's scope or acceptance criteria name it",
+    )
+
+
+def test_a_close_finds_legacy_planned_rules_with_rg() -> None:
+    """SPEC-decouple-planned-rule-markers AC-09: supersede and abandon delete legacy rules found by `rg`, never by
+    `devkit docs refs`; otherwise a close changes no capability file."""
+    close = raw("skills/spec/references/depth-and-close.md")
+    assert "refs PROP-" not in close
+    assert_rule(
+        close,
+        "a close changes no capability file except legacy planned rules",
+        "supersede or abandon",
+        "abandon of a spec",
+        "`rg -n '\\[planned: (prop|spec)-<slug>\\]' docs/`",
+    )
