@@ -1,0 +1,25 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T09:00:20.337283Z'
+status: completed
+summary: 'round 2; fix batch 9953eff34..5846014dc reviewed: 11 round-1 findings resolved, 1 waived-accepted, 1 new P3 in the legacy relocation guidance'
+findings:
+- issue: The rewritten existing-history relocation batch and the Backlog legacy-move sentence lack the parent-creation and same-commit link-repair steps; 'git mv only those files' reads as forbidding link edits.
+  evidence: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/milestone-completion.md:41; packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/backlog.md.jinja:80; docs/capabilities/harness/CAP-HARN-agent-guidance.md:457-458
+  failure_condition: 'A project with legacy-archived milestones and no <docs-root>/_archive/roadmap/ runs the relocation batch: git mv exits 128, and current files linking to the legacy path stay broken until RULE-markdown-link.'
+  suggested_action: Give the relocation-batch bullet and the Backlog legacy sentence the close/drop/reopen move steps, narrow 'only those files' to the moved milestones, and pin it in test_milestone_archive_guidance.py.
+  resolution: open
+  severity: P3
+assumptions:
+- one fresh reviewer covered spec-review Steps 1-4 over the fix diff (no lens split)
+- worker checks at 5846014dc relied on; directly affected tests rerun by the reviewer
+unverified_areas:
+- 'the #11 test against pre-fix code'
+- viewer frontend tests not rerun by the reviewer
+checks: {}
+diff_scope:
+  base: 9953eff343a9a8ac3fbc6e1748f67f4f170fb78b
+  head: 5846014dc6c253bb02c4f1106d8542c4fb14d93e
+activity_effort: high
