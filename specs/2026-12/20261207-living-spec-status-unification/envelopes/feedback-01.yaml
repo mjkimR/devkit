@@ -1,0 +1,10 @@
+kind: feedback
+stage: collect-feedback
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T00:25:28.472256Z'
+status: completed
+summary: 'Swept this Development turn and its diff: recorded FB-viewer-lint-has-no-format-recipe; FB-cli-contract-has-no-owning-capability stays open from Planning'
+findings: []
+checks:
+  swept: PASS recorded=1 duplicates=0
