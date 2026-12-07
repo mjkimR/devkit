@@ -3,12 +3,135 @@ id: TASKS-unified-docs-root-archive
 spec: SPEC-unified-docs-root-archive
 plan: PLAN-unified-docs-root-archive
 ---
-<!-- devkit:skeleton -->
 
 # Task Breakdown: `SPEC-unified-docs-root-archive` Unify archives at each docs root
 
-## Phase 1: Implementation
-- [ ] **Task 1.1**: Core Implementation
-  - **_Boundary**: docs/, docs/decisions/, docs/roadmap/, packages/devkit-docs/, packages/devkit-spec/, packages/devkit-viewer/
-  - _Requirements: AC-01_
-  - **Verification**: <command that verifies the task>
+Leaves receive only the source and test paths of a task. The orchestrator keeps the Living Spec, guide and README paths listed in a boundary, the rebuilt viewer asset, `devkit sync`, the milestone renames and every Unit record. Wave 3 lands as one migration commit.
+
+## Wave 1
+
+- [ ] [T-01] Add the archive layout helper (archivable directories, `logical_path`, `archive_root`, `archive_counterpart`) and make `living_path` map the logical path, with `logical=False` keeping the archive segment. Test both docs roots, non-archivable directories, `docs/_archive/packages/...` and the legacy roadmap archive, and test that an archived capability resolves at its physical path with its rule slugs.
+  - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/documents/models/archive.py`,
+    `packages/devkit-docs/src/devkit_docs/features/documents/services/namespaces.py`,
+    `packages/devkit-docs/src/devkit_docs/features/documents/__init__.py`,
+    `packages/devkit-docs/tests/unit/features/documents/test_archive.py`,
+    `packages/devkit-docs/tests/integration/features/documents/test_archive_identity.py`
+  - _Requirements: AC-01, AC-02_
+  - _Depends-On: none_
+  - _Exit-Check: .venv/bin/pytest packages/devkit-docs/tests/unit/features/documents/test_archive.py packages/devkit-docs/tests/integration/features/documents/test_archive_identity.py packages/devkit-docs/tests/integration/features/documents/test_namespaces.py_
+
+## Wave 2
+
+- [ ] [T-02] Extend `RULE-id-convention` and `RULE-spec-format` to every docs root's archive, judged on the logical layout. Add the non-fixable placement-by-status and archive-directory findings. Keep entrypoint eligibility, `RULE-code-entrypoints` and `RULE-traceability-link` on the logical path. Test fixtures at `docs/` and a registered namespace.
+  - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/governance/usecases/id_convention.py`,
+    `packages/devkit-docs/src/devkit_docs/features/governance/usecases/spec_format.py`,
+    `packages/devkit-docs/src/devkit_docs/features/governance/usecases/code_entrypoints.py`,
+    `packages/devkit-docs/src/devkit_docs/features/governance/usecases/traceability_link.py`,
+    `packages/devkit-docs/src/devkit_docs/features/governance/services/role_artifacts.py`,
+    `packages/devkit-docs/src/devkit_docs/features/governance/services/entrypoint_paths.py`,
+    `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/id_convention/tests/test_rule.py`,
+    `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/spec_format/tests/test_rule.py`,
+    `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/code_entrypoints/tests/test_rule.py`,
+    `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/traceability_link/tests/test_rule.py`,
+    `packages/devkit-docs/tests/integration/features/documents/test_formal_kinds.py`,
+    `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/id_convention/guide.md`,
+    `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/spec_format/guide.md`,
+    `docs/capabilities/documents/CAP-DOCS-document-model.md`,
+    `docs/capabilities/documents/CAP-DOCS-namespaces.md`,
+    `docs/capabilities/governance/CAP-GOV-spec-rules.md`
+  - _Requirements: AC-03, AC-04, AC-05, AC-06_
+  - _Depends-On: T-01_
+  - _Exit-Check: .venv/bin/pytest packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/id_convention/tests packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/spec_format/tests packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/code_entrypoints/tests packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/traceability_link/tests packages/devkit-docs/tests/integration/features/documents/test_formal_kinds.py_
+
+- [ ] [T-03] Bind a missing reconcile target to its counterpart across the archive boundary in `devkit spec entrypoints derive`, counting each bound document once per bundle. Test a moved legacy target, a bundle listing both paths and a target with neither.
+  - **_Boundary**: `packages/devkit-spec/src/devkit_spec/features/entrypoints/services/derive.py`,
+    `packages/devkit-spec/tests/integration/features/entrypoints/test_derive.py`,
+    `docs/capabilities/traceability/CAP-TRACE-code-entrypoints.md`
+  - _Requirements: AC-07_
+  - _Depends-On: T-01_
+  - _Exit-Check: .venv/bin/pytest packages/devkit-spec/tests/integration/features/entrypoints/test_derive.py_
+
+- [ ] [T-04] Classify viewer documents by their logical path in `localDocsPath`, `isArtifactPath`, `formalArea` and `bookGroup`, keeping `supportRoot` and blob reads physical. Test an archived design and its support file at both roots, then rebuild the tracked viewer asset.
+  - **_Boundary**: `packages/devkit-viewer/frontend/src/api/identity.ts`,
+    `packages/devkit-viewer/frontend/src/api/documents.ts`,
+    `packages/devkit-viewer/frontend/src/api/layout.test.ts`,
+    `packages/devkit-viewer/frontend/src/features/document/formal.test.ts`,
+    `packages/devkit-viewer/src/devkit_viewer/static/`,
+    `docs/capabilities/viewer/CAP-VIEW-repository-viewer.md`
+  - _Requirements: AC-08_
+  - _Depends-On: T-01_
+  - _Exit-Check: bash scripts/viewer.sh test_
+  - _Exit-Check: bash scripts/viewer.sh check_
+  - _Exit-Check: bash scripts/viewer.sh lint_
+
+- [ ] [T-05] State the archive move in the retirement guidance of `living-spec-writing` and in the Living Spec archive sentences of the three package READMEs, then sync the bundle.
+  - **_Boundary**: `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/living-spec-writing.md`,
+    `packages/devkit-docs/README.md`,
+    `packages/devkit-spec/README.md`,
+    `packages/devkit-viewer/README.md`
+  - _Requirements: AC-12_
+  - _Depends-On: T-01_
+  - _Exit-Check: .venv/bin/devkit sync --check_
+
+## Wave 3
+
+- [ ] [T-06] Move milestone placement to the docs-root archive in Python: the placement predicate with legacy discovery, the `RULE-id-convention` milestone targets, remediations and history exception, the index history marker, the proposal roadmap reader and the Python viewer roadmap reader. Test history, dependencies, placement, legacy discovery and reopening at both roots.
+  - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/documents/models/milestones.py`,
+    `packages/devkit-docs/src/devkit_docs/features/documents/repositories/index.py`,
+    `packages/devkit-docs/src/devkit_docs/features/governance/usecases/id_convention.py`,
+    `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/id_convention/tests/test_rule.py`,
+    `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/spec_format/tests/test_rule.py`,
+    `packages/devkit-docs/tests/integration/features/documents/test_milestones.py`,
+    `packages/devkit-docs/tests/integration/features/documents/test_terminal_history.py`,
+    `packages/devkit-spec/src/devkit_spec/features/proposals/usecases/roadmap.py`,
+    `packages/devkit-spec/tests/integration/features/proposals/test_roadmap.py`,
+    `packages/devkit-viewer/src/devkit_viewer/features/browse/repositories/worktree.py`,
+    `packages/devkit-viewer/tests/integration/features/browse/test_worktree.py`,
+    `packages/devkit-viewer/tests/integration/features/browse/test_namespace_roadmap.py`
+  - _Requirements: AC-09, AC-10_
+  - _Depends-On: T-02_
+  - _Exit-Check: .venv/bin/pytest packages/devkit-docs/tests/integration/features/documents/test_milestones.py packages/devkit-docs/tests/integration/features/documents/test_terminal_history.py packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/id_convention/tests packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/spec_format/tests packages/devkit-spec/tests/integration/features/proposals/test_roadmap.py packages/devkit-viewer/tests/integration/features/browse_
+
+- [ ] [T-07] Discover milestones at the docs-root archive, the namespace archive and the legacy roadmap archive in the TypeScript roadmap reader, and update the milestone frontend tests. Rebuild the tracked viewer asset.
+  - **_Boundary**: `packages/devkit-viewer/frontend/src/api/milestones.ts`,
+    `packages/devkit-viewer/frontend/src/api/milestones.test.ts`,
+    `packages/devkit-viewer/frontend/src/api/roadmap.test.ts`,
+    `packages/devkit-viewer/frontend/src/api/documents.test.ts`,
+    `packages/devkit-viewer/frontend/src/features/dashboard/dashboard.test.ts`,
+    `packages/devkit-viewer/frontend/src/features/dashboard/loading.test.ts`,
+    `packages/devkit-viewer/frontend/src/features/roadmap/RoadmapView.test.ts`,
+    `packages/devkit-viewer/src/devkit_viewer/static/`
+  - _Requirements: AC-10_
+  - _Depends-On: T-04_
+  - _Exit-Check: bash scripts/viewer.sh test_
+  - _Exit-Check: bash scripts/viewer.sh check_
+  - _Exit-Check: bash scripts/viewer.sh lint_
+
+- [ ] [T-08] Move the ten done milestones to `docs/_archive/roadmap/` with `git mv` and update every document that states the milestone archive path: the milestone template, the two rule guides, the Backlog and next-work guidance, the three package READMEs, the roadmap README, the viewer reference, the milestone sections of the Living Spec and the guidance test. Sync the bundles and check the migrated checkout.
+  - **_Boundary**: `docs/roadmap/_archive/`,
+    `docs/_archive/roadmap/`,
+    `docs/roadmap/README.md`,
+    `docs/development/reference/viewer.md`,
+    `docs/capabilities/documents/CAP-DOCS-document-model.md`,
+    `docs/capabilities/documents/CAP-DOCS-namespaces.md`,
+    `docs/capabilities/governance/CAP-GOV-spec-rules.md`,
+    `docs/capabilities/viewer/CAP-VIEW-repository-viewer.md`,
+    `docs/capabilities/harness/CAP-HARN-agent-guidance.md`,
+    `docs/capabilities/delivery/CAP-DLV-proposal-planning.md`,
+    `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/templates/milestone.md`,
+    `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/id_convention/guide.md`,
+    `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/spec_format/guide.md`,
+    `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/backlog.md.jinja`,
+    `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/milestone-completion.md`,
+    `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-next/references/next-work.md`,
+    `packages/devkit-spec/tests/integration/bundles/spec/test_milestone_archive_guidance.py`,
+    `packages/devkit-docs/README.md`,
+    `packages/devkit-spec/README.md`,
+    `packages/devkit-viewer/README.md`
+  - _Requirements: AC-11, AC-12_
+  - _Depends-On: T-02, T-04, T-05_
+  - _Exit-Check: .venv/bin/pytest packages/devkit-spec/tests/integration/bundles/spec/test_milestone_archive_guidance.py_
+  - _Exit-Check: .venv/bin/devkit sync --check_
+  - _Exit-Check: .venv/bin/devkit rules check_
+
+## Wave handoffs
