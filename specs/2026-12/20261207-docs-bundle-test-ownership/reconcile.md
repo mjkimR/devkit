@@ -20,9 +20,9 @@ documents that name a moved test by path:
 - `CAP-HARN-agent-guidance` section 4.3, **Instruction headers**: "Check:
   `packages/devkit-spec/tests/integration/bundles/spec/test_writing_guidance.py` (docs bundle)". The check
   (`test_every_instruction_header_names_its_trigger_within_the_budget`) now lives in
-  `packages/devkit-docs/tests/integration/bundles/docs/test_writing_guidance.py`; the citation needs that path.
-  **Pending**: `docs/**` is denied to this worker's write scope, so the one-line path repair waits for the Host
-  (recorded as the problem of the `worker` envelope).
+  `packages/devkit-docs/tests/integration/bundles/docs/test_writing_guidance.py`. **Modified**: that one line now
+  cites the devkit-docs path; nothing else in the file changed. The Host granted this exact path after `worker-01`
+  recorded the denied write as its problem; the `resolution` envelope closes it.
 
 Citations that stay correct:
 
