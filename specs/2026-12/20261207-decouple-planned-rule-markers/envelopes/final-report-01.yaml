@@ -1,0 +1,17 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T02:08:43.572779Z'
+status: completed
+summary: Bare [planned] is the only planned marker; argument forms read as malformed planned markers with no reference; Rule.work, Reference.marker and evidence/show work fields removed; memo format 4; RULE_PLANNED_LINKED notice; spec-planned-rules reports MALFORMED, DOCUMENT_LIVE and one INVENTORY notice; Planning writes rule drafts only in target-docs.md and handoff touches no capability; Living Spec, ADR arrows and guidance reflected
+findings: []
+assumptions:
+- 'Legacy [planned: PROP-living-spec-guidance-cleanup] markers stay as malformed planned markers until that accepted proposal lands'
+checks:
+  tests: 'PASS just test-affected --base 1890d87ff: 7588 passed, 4 skipped'
+  build: 'PASS just check: pyright 0 errors'
+  lint: PASS ruff check and format --check; devkit rules check --ci --base 1890d87ff clean; devkit sync --check clean
+diff_scope:
+  base: 1890d87ff2279b322a543f3f1a08e24461973393
+  head: cbddc0643cbc1d874cf30a1d89c4db5481822154
