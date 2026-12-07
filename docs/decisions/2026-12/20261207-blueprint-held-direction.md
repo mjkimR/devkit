@@ -1,14 +1,14 @@
 ---
-id: PADR-blueprint-held-direction
+id: ADR-blueprint-held-direction
 title: Proposal direction stays in the blueprint until Development
 summary: For accepted proposal direction, we keep Planning's rule drafts in target-docs.md and leave capability files to Development and session-depth Doc-first authoring, to restore parallel Planning on shared capabilities, accepting that open proposals show only through the overlay.
-proposal: PROP-decouple-planned-rule-markers
+proposal: SPEC-decouple-planned-rule-markers
 supersedes: [ADR-planned-direction-placement, ADR-discard-rejected-planning]
-status: draft
+status: accepted
 created_at: 2026-12-07
 ---
 
-# [PADR-blueprint-held-direction] Proposal direction stays in the blueprint until Development
+# [ADR-blueprint-held-direction] Proposal direction stays in the blueprint until Development
 
 ## 1. Context & Problem Statement
 
@@ -19,7 +19,7 @@ are `current` scope evidence) and why a rejected Planning branch must never be m
 cost: parallel Planning runs on one capability conflict, and the base carries a rule beside its planned replacement
 until Development.
 
-With bare markers (`PADR-bare-planned-markers`) a planned rule no longer names its work, so a proposal's planned
+With bare markers (`ADR-bare-planned-markers`) a planned rule no longer names its work, so a proposal's planned
 rules on the base could no longer be found, re-pointed or deleted when the proposal is closed. The active-work
 overlay of `SPEC-active-work-cli-overlay` (a `depends_on` prerequisite still in Planning; assumed to show reviewing
 and accepted proposals and open specs on each Living Spec document their `target-docs.md` `targets` name, across
@@ -45,7 +45,7 @@ also asks for Doc-first authoring of `status: planned` documents and `[planned]`
 - **C. Planning drafts in `target-docs.md` and handoff writes them as bare `[planned]` rules**: Planning is parallel,
   but Development branches conflict on capability files and a close must find untraceable bare markers.
 
-Comparison: `materials/options.md` O1.
+Comparison: `docs/materials/2026-12/20261207-decouple-planned-rule-markers/options.md` O1.
 
 ## 4. Decision Outcome
 
@@ -101,7 +101,7 @@ Supersedes in part `ADR-discard-rejected-planning`: clause 6, the planned rules 
 - Bad: if `SPEC-active-work-cli-overlay` lands without the document-level overlay, accepted direction is visible only
   by listing proposals; this proposal depends on it for that reason.
 - Neutral: Planning branches started before this lands move their planned rules into their blueprint on their next
-  turn; accepted work keeps its legacy markers until its own `spec-sync` or close (`PADR-bare-planned-markers`
+  turn; accepted work keeps its legacy markers until its own `spec-sync` or close (`ADR-bare-planned-markers`
   clause 8).
 
 ## 6. Confirmation

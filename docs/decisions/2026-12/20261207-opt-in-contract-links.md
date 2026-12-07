@@ -96,7 +96,7 @@ now read as `linked` and `unlinked`. Its collection, lookup and degraded-lookup 
   `ADR-warning-contract-validation` are the only signals.
 - Neutral: the parse memo needs no format change; its fingerprint covers the parser source.
 - Follow-up: `SPEC-external-evidence-source-scoping` and `SPEC-active-work-cli-overlay` build on these tokens; the
-  `[planned]` + `linked` notice belongs to `PROP-decouple-planned-rule-markers`.
+  `[planned]` + `linked` notice belongs to `SPEC-decouple-planned-rule-markers`.
 
 ## 6. Confirmation
 

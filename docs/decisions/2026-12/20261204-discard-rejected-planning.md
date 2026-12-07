@@ -9,6 +9,8 @@ created_at: 2026-12-03
 
 # [ADR-discard-rejected-planning] Reject on the base and discard the Planning branch
 
+Superseded in part by `ADR-blueprint-held-direction`: clause 6, the planned rules of a rejected proposal.
+
 ## 1. Context & Problem Statement
 
 A proposal is rejected today by setting `status: rejected` on its `plan-<slug>` branch and merging that branch

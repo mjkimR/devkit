@@ -3,7 +3,7 @@ id: PROP-decouple-planned-rule-markers-target
 title: Planned rule marker decoupling target blueprint
 summary: "Plans the Living Spec changes that make bare [planned] the only planned marker, drop work IDs from rule records, references and lookups, add non-blocking planned-inventory notices, keep proposal rule drafts in target-docs until Development, and allow Doc-first planned authoring at session depth."
 status: draft
-proposal: PROP-decouple-planned-rule-markers
+proposal: SPEC-decouple-planned-rule-markers
 created_at: 2026-12-07
 targets:
   - file: docs/capabilities/documents/CAP-DOCS-document-model.md
@@ -21,7 +21,7 @@ targets:
 
 # [PROP-decouple-planned-rule-markers-target] Planned rule marker decoupling target blueprint
 
-This is the future contract for `PROP-decouple-planned-rule-markers`. The planned rules are written in the current
+This is the future contract for `SPEC-decouple-planned-rule-markers`. The planned rules are written in the current
 base syntax (this proposal retires it; Development rewrites them with the rest):
 
 - `CAP-DOCS-document-model` section 3.4 rule 10 and section 3.6 rules 11-13;
@@ -31,8 +31,8 @@ base syntax (this proposal retires it; Development rewrites them with the rest):
 - `CAP-DLV-proposal-planning` section 3 rule 22.
 
 The rest below is the non-rule change, the removals, the guidance and code inventory, and the migration Development
-makes. Decisions: `PADR-bare-planned-markers`, `PADR-blueprint-held-direction`. Evidence: `envelopes/scout-01.yaml`,
-`envelopes/scout-02.yaml`, `materials/options.md`.
+makes. Decisions: `ADR-bare-planned-markers`, `ADR-blueprint-held-direction`. Evidence: historical Git `4cd1d314181b9f6827f165cbe196ee51d827a100:docs/proposals/PROP-decouple-planned-rule-markers/envelopes/scout-01.yaml`,
+historical Git `4cd1d314181b9f6827f165cbe196ee51d827a100:docs/proposals/PROP-decouple-planned-rule-markers/envelopes/scout-02.yaml`, `docs/materials/2026-12/20261207-decouple-planned-rule-markers/options.md`.
 
 ## Before and after
 
@@ -96,7 +96,7 @@ makes. Decisions: `PADR-bare-planned-markers`, `PADR-blueprint-held-direction`. 
   when it lands, rule 15's `spec-sync` evidence sentence selects "each
   rule the change adds or replaces from its blueprint drafts and each rule whose `[planned]` marker it removes"
   instead of "each rule whose `[planned: <ID>]` marker the change removes", so blueprint-held direction keeps the
-  check (`PADR-blueprint-held-direction` clause 5). `SPEC-opt-in-contract-evidence` rewrites the same sentence;
+  check (`ADR-blueprint-held-direction` clause 5). `SPEC-opt-in-contract-evidence` rewrites the same sentence;
   whichever lands second keeps the other's wording and applies only this selection change. If that proposal has
   retired the check, nothing remains to change here; the next `spec-sync` reconcile names that.
 
@@ -144,8 +144,8 @@ makes. Decisions: `PADR-bare-planned-markers`, `PADR-blueprint-held-direction`. 
 ## Decisions
 
 - At handoff the PADRs become ADRs. Each earlier ADR gains its partial-supersession pointer, repeating the
-  statement text: `ADR-rule-markers`, `ADR-computed-rule-status`, `ADR-rule-show` (from `PADR-bare-planned-markers`)
-  and `ADR-planned-direction-placement`, `ADR-discard-rejected-planning` (from `PADR-blueprint-held-direction`).
+  statement text: `ADR-rule-markers`, `ADR-computed-rule-status`, `ADR-rule-show` (from `ADR-bare-planned-markers`)
+  and `ADR-planned-direction-placement`, `ADR-discard-rejected-planning` (from `ADR-blueprint-held-direction`).
 - `SPEC-active-work-cli-overlay` also supersedes part of `ADR-rule-show` (its overlay); this proposal's statement
   names only clauses 3, 8 and 9 and their `work`/`work_status` fields.
 
@@ -168,7 +168,7 @@ makes. Decisions: `PADR-bare-planned-markers`, `PADR-blueprint-held-direction`. 
   above.
 - Run `uv run devkit get-context authoring` before editing these assets.
 
-## Code (from `envelopes/scout-01.yaml`)
+## Code (from historical Git `4cd1d314181b9f6827f165cbe196ee51d827a100:docs/proposals/PROP-decouple-planned-rule-markers/envelopes/scout-01.yaml`)
 
 - `devkit-docs` `features/documents/`: `models/rules.py` (grammar: bare `[planned]` valid, argument malformed, no
   work capture), `models/model.py` (`Rule.work`, `Reference.marker` removed), `models/parse.py` (no marker

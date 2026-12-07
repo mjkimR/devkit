@@ -1,7 +1,7 @@
 # Planning options for PROP-decouple-planned-rule-markers
 
 Planning head: the first Planning commit on `plan-decouple-planned-rule-markers` (base 6862c59bb). Facts below are
-read on that head; scout inventories are in `envelopes/scout-01.yaml` and `envelopes/scout-02.yaml`.
+read on that head; scout inventories are in historical Git `4cd1d314181b9f6827f165cbe196ee51d827a100:docs/proposals/PROP-decouple-planned-rule-markers/envelopes/scout-01.yaml` and historical Git `4cd1d314181b9f6827f165cbe196ee51d827a100:docs/proposals/PROP-decouple-planned-rule-markers/envelopes/scout-02.yaml`.
 
 ## O1. Where a proposal's direction lives during Planning
 

@@ -14,7 +14,7 @@ created_at: 2026-12-07
 
 The only record of which proposal or spec is changing a capability rule is the work ID inside its
 `[planned: <PROP or SPEC ID>]` marker in the shared capability file. Concurrent Planning on one area edits the same
-files, handoff rewrites the IDs, and `PROP-decouple-planned-rule-markers` can drop the work ID only once the same
+files, handoff rewrites the IDs, and `SPEC-decouple-planned-rule-markers` can drop the work ID only once the same
 fact is available another way. That fact lives where `main` cannot see it: a `reviewing` proposal's
 `target-docs.md` exists on its `plan-<slug>` branch and an open spec unit only on its `dev-<slug>` branch.
 
@@ -84,7 +84,7 @@ Supersedes in part `ADR-rule-show`: clause 1 (every argument a rule ID, a capabi
 ## 5. Consequences
 
 - Positive: active work is visible per document on `main` without editing shared capability files, which lets
-  `PROP-decouple-planned-rule-markers` drop work IDs from markers.
+  `SPEC-decouple-planned-rule-markers` drop work IDs from markers.
 - Positive: the default `list`, `resolve`, `refs` and `search` paths are unchanged in output and cost.
 - Negative: a `show` or `list --active-work` call reads Git objects of every activity ref; the time budget bounds it
   and reports skipped sources.
@@ -92,7 +92,7 @@ Supersedes in part `ADR-rule-show`: clause 1 (every argument a rule ID, a capabi
   it.
 - Risk: work running in another clone is not visible (no remote-tracking refs are read), and uncommitted Planning
   edits appear only once committed.
-- Follow-up: when `PROP-decouple-planned-rule-markers` removes the work ID from markers, the overlay becomes the only
+- Follow-up: when `SPEC-decouple-planned-rule-markers` removes the work ID from markers, the overlay becomes the only
   source of the link; no change here is needed.
 
 ## 6. Confirmation

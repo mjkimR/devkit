@@ -30,7 +30,7 @@ Dependency decisions assumed (cited by proposal ID until they hand off):
   (`draft` folded into `planned`), `active` non-`CAP` bodies stay current-state-only, and `status: planned` documents
   come only from Doc-first authoring outside proposals and specs (the adaptive lane of rule 45 is such authoring).
   It owns the docs bundle seed status comment.
-- The planned-marker decision of `PROP-decouple-planned-rule-markers`: bare `[planned]` and `[partial]` with no work
+- The planned-marker decision of `SPEC-decouple-planned-rule-markers`: bare `[planned]` and `[partial]` with no work
   ID, a non-blocking planned inventory in `hygiene`, the never-implemented-unasked rule in
   `CAP-DLV-delivery-workflows`, and `ADR-planned-direction-placement` clause 9 left to this proposal.
 - The source-scoping decision of `SPEC-external-evidence-source-scoping`: scoped evidence sources with graceful
@@ -38,7 +38,7 @@ Dependency decisions assumed (cited by proposal ID until they hand off):
   README, `docs/development/reference/viewer.md`, `docs/development/ci-cd.md` and the glossary.
 
 The planned rules in section 1 use this branch's `[planned: PROP-living-spec-guidance-cleanup]` syntax. After
-`PROP-decouple-planned-rule-markers` lands, Planning keeps rule changes as drafts in this file: on the first turn after
+`SPEC-decouple-planned-rule-markers` lands, Planning keeps rule changes as drafts in this file: on the first turn after
 a refresh brings it, rules 10-13 and 44-46 move here as drafts and both capability files return to the merge base.
 
 ## 1. Capabilities (docs/capabilities/)
@@ -69,7 +69,7 @@ a refresh brings it, rules 10-13 and 44-46 move here as drafts and both capabili
 - `UC-keep-the-living-spec-consistent`: its Summary's "accepted direction marked on its rules" becomes planned
   direction in capability rules and `status: planned` documents; add a periodic anti-rot extension at milestone close
   (hygiene planned inventory, `drift-reconciliation` when installed, non-blocking). Wording that
-  `PROP-decouple-planned-rule-markers` already changed stays.
+  `SPEC-decouple-planned-rule-markers` already changed stays.
 
 ## 3. Architecture (docs/architecture/)
 

@@ -247,7 +247,7 @@ removes it.
     reported as skipped, and outside Git the provider MUST report the current checkout's work alone, without a skipped
     source. In the current checkout, a slug with several units of one kind gives its one active unit, and several
     active units of one kind are reported as a skipped source (`checkout`) instead of an item.
-22. **Planning drafts rule changes in the blueprint**: [planned: PROP-decouple-planned-rule-markers] Replaces **Planning writes planned rules**. For
+22. **Planning drafts rule changes in the blueprint**: [planned: SPEC-decouple-planned-rule-markers] Replaces **Planning writes planned rules**. For
     each capability rule the proposal adds or changes, Planning MUST write a rule draft in its `target-docs.md` (a
     change as a draft under a different bold name whose first sentence is `Replaces **<current name>**.`), list every
     Living Spec file the proposal changes in `targets`, and change no file outside its proposal directory except a
@@ -258,7 +258,7 @@ removes it.
     or as a `[planned]` rule for a part the spec defers, so a Planning return for decomposition, a rejection and a
     supersede or abandon close of an accepted proposal change no capability file, except that the close deletes each
     legacy rule whose malformed marker `[planned: PROP-<slug>]` names the closed proposal
-    (`PADR-blueprint-held-direction`).
+    (`ADR-blueprint-held-direction`).
 
 ### 3.1 Planning feedback retirement
 

@@ -39,7 +39,7 @@ created_at: 2026-12-07
 - **Expected / Actual**: expected a stated procedure; observed none in planning.md, worker-records.md or
   capability-writing.
 - **Versions**: worktree head `5fdf45a11`.
-- **Conditions**: concurrent Planning of `MS-living-spec-status-simplification` children; `PROP-decouple-planned-rule-markers`
+- **Conditions**: concurrent Planning of `MS-living-spec-status-simplification` children; `SPEC-decouple-planned-rule-markers`
   may change the marker syntax later.
 - **Workarounds Attempted**: the alignment note above; not yet validated by an acceptance.
 - **Related Assets**: `CAP-DOCS-contract-evidence` 3.4 rule 3, `SPEC-opt-in-contract-evidence`, planning.md step 3.

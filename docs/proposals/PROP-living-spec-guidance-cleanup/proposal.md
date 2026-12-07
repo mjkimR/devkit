@@ -10,7 +10,7 @@ size: S                               # S | M | L | XL (XL: would need two or mo
 planning_effort: low                  # low | medium | high (hint for Planning)
 dev_effort: medium                    # low | medium | high (hint for Development)
 milestone: MS-living-spec-status-simplification
-depends_on: [SPEC-living-spec-status-unification, SPEC-external-evidence-source-scoping, PROP-decouple-planned-rule-markers]
+depends_on: [SPEC-living-spec-status-unification, SPEC-external-evidence-source-scoping, SPEC-decouple-planned-rule-markers]
 boundaries:
   owns:
     - docs/capabilities/harness/CAP-HARN-agent-guidance.md
@@ -47,7 +47,7 @@ workflow: sdd-proposal
 
 After the Living Spec status unification (`SPEC-living-spec-status-unification`), opt-in contract evidence and external
 source scoping (`SPEC-opt-in-contract-evidence`, `SPEC-external-evidence-source-scoping`), and active-work overlay plus
-planned-marker decoupling (`SPEC-active-work-cli-overlay`, `PROP-decouple-planned-rule-markers`) land, cross-cutting
+planned-marker decoupling (`SPEC-active-work-cli-overlay`, `SPEC-decouple-planned-rule-markers`) land, cross-cutting
 reference docs, seed templates, harness/adaptive-dev guidance, glossary definitions, and ADR supersession metadata must
 speak with one consistent **Doc-first design and contract** vocabulary (`docs/` allows `planned`/`partial` direction
 without strict current-state-only lock-in, and agents verify runtime behavior alongside code, entrypoints, and
@@ -117,12 +117,12 @@ model and eliminates stale status/marker wording without mixing unrelated behavi
 - **Scope Excluded**: Re-introducing blocking coverage or drift gates into `devkit-spec`, `devkit-adaptive`, `hygiene`,
   or `drift-reconciliation`.
 - **Scope Excluded**: Fixing the `--scope` flag bug in `spec-delegate` `references/worker.md` (obsoleted by
-  `PROP-decouple-planned-rule-markers`, which removes the `planned-rules` derived worker scope).
+  `SPEC-decouple-planned-rule-markers`, which removes the `planned-rules` derived worker scope).
 - **Scope Excluded**: Closing, editing, or changing the status of `MS-capability-contract-status` (milestone status
   changes remain a Backlog-only user decision).
 - **Scope Excluded**: Deleting existing ADRs in `docs/decisions/` or rewriting historical `specs/`.
 - **Scope Excluded**: Changing `hygiene` code or the `drift-reconciliation` playbook; the planned inventory and the
-  playbook's planned-direction check belong to `PROP-decouple-planned-rule-markers`, and this proposal only calls them
+  playbook's planned-direction check belong to `SPEC-decouple-planned-rule-markers`, and this proposal only calls them
   from milestone completion guidance.
 
 ### Planning decisions
@@ -137,7 +137,7 @@ order):
   proposals and specs. The adaptive lane (rule 45) is such authoring. That proposal changes the docs bundle seed
   `architecture/README.md` status comment but names none of the seven `ARCH-*.md` seeds (`status: draft`); this unit
   sets any seed still outside the landed vocabulary to `planned`.
-- **A2**: The planned-marker decision of `PROP-decouple-planned-rule-markers` makes markers bare `[planned]`, owns the
+- **A2**: The planned-marker decision of `SPEC-decouple-planned-rule-markers` makes markers bare `[planned]`, owns the
   `hygiene` planned inventory and the `drift-reconciliation` changes, and states the never-implemented-unasked rule
   (its planned rule **Planned direction is implemented only when scoped** in `CAP-DLV-delivery-workflows`); rule 10
   here only adds how planned direction is read. It leaves `ADR-planned-direction-placement` clause 9 to this proposal

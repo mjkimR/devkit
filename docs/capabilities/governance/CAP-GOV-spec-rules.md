@@ -510,10 +510,10 @@ notices; nothing about a marker blocks a commit, CI or integration (`ADR-rule-ma
    in-progress spec MUST raise nothing.
 4. **Never blocking**: the extension MUST NOT change files or fail the run; the `linter` phase, explicit targets, the
    commit gate and CI never run it, and a project without the spec bundle gets none of these notices.
-5. **Planned inventory notices**: [planned: PROP-decouple-planned-rule-markers] Replaces **Planned rule notices**. devkit-spec registers the
+5. **Planned inventory notices**: [planned: SPEC-decouple-planned-rule-markers] Replaces **Planned rule notices**. devkit-spec registers the
    `devkit.hygiene` extension `spec-planned-rules`, which a whole-workspace `devkit rules check -p hygiene` runs;
    WHERE the project has the spec bundle, it MUST load the document index once, read no work document's status and
-   return these `NOTICE` advisories (`PADR-bare-planned-markers`):
+   return these `NOTICE` advisories (`ADR-bare-planned-markers`):
    - `SPEC_PLANNED_MALFORMED`: one per capability rule whose `planned` marker is malformed (an argument, a legacy
      work ID included), its message naming `<CAP ID>#<slug>`, its `[TARGET]` the path and line and its `[FIX]`
      reading, as fixed text: write a bare `[planned]`, except when the argument resolves through the canonical

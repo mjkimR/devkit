@@ -1,57 +1,32 @@
 ---
-id: PROP-decouple-planned-rule-markers
+id: SPEC-decouple-planned-rule-markers
 title: Decouple planned rule markers from work IDs and simplify proposal conflict handling
-summary: "Make bare [planned] the only planned rule marker and drop work IDs from rule records, references, lookups and handoff, keep proposal rule drafts in target-docs.md until Development, allow Doc-first planned authoring at sdd-session depth, and add non-blocking planned-inventory and drift notices."
-status: accepted                     # draft | reviewing | accepted
-created_at: 2026-12-05
-target_area: capabilities/delivery/
-priority: high                        # critical | high | medium | low
-size: L                               # S | M | L | XL (XL: would need two or more specs or task kinds; decompose before Planning)
-planning_effort: high                 # low | medium | high (hint for Planning)
-dev_effort: high                      # low | medium | high (hint for Development)
-milestone: MS-living-spec-status-simplification
-depends_on: [SPEC-active-work-cli-overlay, SPEC-living-spec-status-unification]
-boundaries:
-  owns:
-    - docs/capabilities/documents/CAP-DOCS-document-model.md
-    - docs/capabilities/documents/CAP-DOCS-contract-evidence.md
-    - docs/capabilities/documents/CAP-DOCS-document-lookup.md
-    - docs/capabilities/governance/CAP-GOV-spec-rules.md
-    - docs/capabilities/delivery/CAP-DLV-delivery-workflows.md
-    - docs/capabilities/delivery/CAP-DLV-proposal-planning.md
-    - docs/capabilities/delivery/CAP-DLV-delivery-roles.md
-    - docs/capabilities/delivery/CAP-DLV-drift-reconciliation.md
-    - docs/decisions/
-    - docs/usecases/delivery/UC-plan-and-hand-off-a-proposal.md
-    - docs/architecture/ARCH-04-1-ecosystem-boundaries.md
-    - docs/steering/glossary.md
-    - packages/devkit-docs/src/devkit_docs/features/documents/
-    - packages/devkit-docs/src/devkit_docs/features/evidence/
-    - packages/devkit-docs/src/devkit_docs/features/governance/
-    - packages/devkit-docs/src/devkit_docs/bundles/docs/
-    - packages/devkit-docs/tests/
-    - packages/devkit-spec/src/devkit_spec/base/
-    - packages/devkit-spec/src/devkit_spec/features/proposals/
-    - packages/devkit-spec/src/devkit_spec/features/governance/
-    - packages/devkit-spec/src/devkit_spec/features/worker/
-    - packages/devkit-spec/src/devkit_spec/bundles/spec/
-    - packages/devkit-spec/tests/
-    - packages/devkit-catalog/src/devkit_catalog/maintenance/
-    - packages/devkit-catalog/tests/
-  excludes:
-    - specs/
-task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>
+summary: Make bare [planned] the only planned rule marker and drop work IDs from rule records, references, lookups and handoff, keep proposal rule drafts in target-docs.md until Development, allow Doc-first planned authoring at sdd-session depth, and add non-blocking planned-inventory and drift notices.
+status: planned
+created: 2026-12-07
+depends_on:
+  - SPEC-active-work-cli-overlay
+  - SPEC-living-spec-status-unification
 decomposed_from: PROP-living-spec-status-simplification
-workflow: sdd-proposal
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-decouple-planned-rule-markers] Decouple planned rule markers from work IDs and simplify proposal conflict handling
+# [SPEC-decouple-planned-rule-markers] Decouple planned rule markers from work IDs and simplify proposal conflict handling
 
-## 1. Background & Hypothesis
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-decouple-planned-rule-markers on 2026-12-07.
+- **Preserved Materials**: `docs/materials/2026-12/20261207-decouple-planned-rule-markers`
+- Target Docs Blueprint: `PROP-decouple-planned-rule-markers-target` (Living Spec targets for this plan and reconcile.md)
+
+### 1. Background & Hypothesis
 
 Embedding `PROP`/`SPEC` work IDs into inline `[planned: <PROP|SPEC ID>]` markers inside shared `docs/capabilities/`
 files couples the shared contract to work items (`ADR-rule-markers`, `ADR-planned-direction-placement`). Facts at the
-Planning head (`envelopes/scout-01.yaml`, `envelopes/scout-02.yaml`):
+Planning head (historical Git `4cd1d314181b9f6827f165cbe196ee51d827a100:docs/proposals/PROP-decouple-planned-rule-markers/envelopes/scout-01.yaml`, historical Git `4cd1d314181b9f6827f165cbe196ee51d827a100:docs/proposals/PROP-decouple-planned-rule-markers/envelopes/scout-02.yaml`):
 
 - The work ID is a body reference with a `marker` flag, stored as `Rule.work` and in the parse memo (format 3),
   printed by `devkit docs evidence` and resolved to `work_status` by `devkit docs show`; `RULE-document-reference`
@@ -81,9 +56,28 @@ authoring at `sdd-session` depth and replacing the work-status hygiene with mult
 preserves Doc-first authoring while restoring parallel Proposal Planning on shared capabilities and removing the
 work-ID machinery (reference flag, `work`/`work_status`, handoff marker rewrite, `planned-rules` scope).
 
-## 2. Technical Spike Questions
+## 2. User Stories
 
-- **Q1 (Bare `[planned]`, `[partial]`, `Replaces`, interfaces & drift/hygiene)**: settled by `PADR-bare-planned-markers`:
+- **US-1**: As a developer/agent, I want to implement Decouple planned rule markers from work IDs and simplify proposal conflict handling so that system capabilities are extended.
+
+## 3. Non-Goals
+
+1. **Scope Excluded**: <what this change will not do>
+
+## 4. Acceptance Criteria & Behavioral Contracts
+
+### [AC-01] <scenario>
+- **Given** <precondition>
+- **When** <action>
+- **Then** <expected result>
+
+## 5. Carried Proposal Notes
+
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+
+### 2. Technical Spike Questions
+
+- **Q1 (Bare `[planned]`, `[partial]`, `Replaces`, interfaces & drift/hygiene)**: settled by `ADR-bare-planned-markers`:
   bare `[planned]` only, an argument (a legacy work ID included) is a malformed planned marker; no `work`, no marker
   reference, memo format 4; `devkit docs evidence`/`show` drop `work`/`work_status` and add the notice
   `RULE_PLANNED_LINKED`; `spec-planned-rules` reports `SPEC_PLANNED_MALFORMED`, `SPEC_PARTIAL_MALFORMED`,
@@ -94,16 +88,16 @@ work-ID machinery (reference flag, `work`/`work_status`, handoff marker rewrite,
 - **Q3 (Rejection workflow disposition)**: its steps preserve branch-only records and dispose of edges, independent of
   planned rules; decided: keep the unmerged discard and supersede only its planned-rule clause (q3, option a, by the
   user).
-- **Q4 (Where Planning writes direction)**, added in Planning: settled by `PADR-blueprint-held-direction`: rule drafts
+- **Q4 (Where Planning writes direction)**, added in Planning: settled by `ADR-blueprint-held-direction`: rule drafts
   in `target-docs.md`, capability files untouched until Development or session-depth Doc-first authoring (q1, option
   a, by the user).
 
-## 3. Proposed Design & Impact
+### 3. Proposed Design & Impact
 
 Exact Living Spec text: the planned rules listed in `target-docs.md` and its non-rule changes. Options compared:
-`materials/options.md`.
+`docs/materials/2026-12/20261207-decouple-planned-rule-markers/options.md`.
 
-- **Bare markers** (`PADR-bare-planned-markers`): `CAP-DOCS-document-model` grammar, lookalike and record rules and
+- **Bare markers** (`ADR-bare-planned-markers`): `CAP-DOCS-document-model` grammar, lookalike and record rules and
   the memo; `devkit_docs.features.documents` (`models/rules.py`, `models/model.py`, `models/parse.py`,
   `repositories/memo.py`) and the `RULE-document-reference` exemption in `features/governance/`. Development
   rewrites to `[planned]` each `[planned: <ID>]` on its base that names no open proposal or spec (`target-docs.md`
@@ -115,7 +109,7 @@ Exact Living Spec text: the planned rules listed in `target-docs.md` and its non
   returns `SPEC_PLANNED_MALFORMED`, `SPEC_PARTIAL_MALFORMED`, `SPEC_PLANNED_DOCUMENT_LIVE` (a `status: planned`
   document whose entrypoints all exist) and one `SPEC_PLANNED_INVENTORY` summary; the work-status codes retire
   (`devkit_spec.base.errors`, `features/governance/usecases/hygiene.py`).
-- **Blueprint-held proposal direction** (`PADR-blueprint-held-direction`): Planning writes rule drafts in
+- **Blueprint-held proposal direction** (`ADR-blueprint-held-direction`): Planning writes rule drafts in
   `target-docs.md` and changes no file outside its proposal directory except a new follow-up draft
   (`CAP-DLV-proposal-planning`); the `planned-rules` worker scope goes (`features/worker/`,
   `CAP-DLV-delivery-roles`, `ARCH-04-1-ecosystem-boundaries`); the scaffolded `target-docs.md` text changes
@@ -137,7 +131,7 @@ Exact Living Spec text: the planned rules listed in `target-docs.md` and its non
   `CAP-DLV-proposal-handoff`; the unmerged rejection procedure except `ADR-discard-rejected-planning` clause 6.
   `RULE-cli-contract`, `devkit_agt` and feature edges are unchanged.
 
-### Planning decisions
+#### Planning decisions
 
 - Dependency assumptions: the document-level active-work overlay of `SPEC-active-work-cli-overlay` (reviewing and
   accepted proposals and open specs shown on each document their `target-docs.md` `targets` name, across the base
@@ -172,7 +166,7 @@ Exact Living Spec text: the planned rules listed in `target-docs.md` and its non
 - The draft's "drift-reconciliation skips planned rules" was inaccurate: it reads them as accepted direction; the
   change adds the stale-marker finding.
 
-### Non-Goals
+#### Non-Goals
 
 - **Scope Excluded**: Implementing the dynamic active-work CLI overlay (prerequisite `SPEC-active-work-cli-overlay`) or
   changing Living Spec frontmatter status enums (`SPEC-living-spec-status-unification`).
@@ -180,12 +174,13 @@ Exact Living Spec text: the planned rules listed in `target-docs.md` and its non
 - **Scope Excluded**: Deleting existing ADRs in `docs/decisions/` or rewriting historical `specs/`.
 - **Scope Excluded**: Modifying `MS-capability-contract-status` (archived milestone).
 
-## 4. Lifecycle & Retirement Criteria
+### 4. Lifecycle & Retirement Criteria
 
-- Preliminary decisions: `PADR-bare-planned-markers` and `PADR-blueprint-held-direction` in `decisions/`.
+- Preliminary decisions: `ADR-bare-planned-markers` and `ADR-blueprint-held-direction` in `decisions/`.
 - On acceptance (`plan-accept`): `devkit spec proposal accept decouple-planned-rule-markers --by user` records
   `gate:plan-accept` and `status: accepted`, then the Planning branch is merged. Development starts with
   `devkit spec proposal handoff decouple-planned-rule-markers`.
 - On rejection: one base commit deletes this proposal and keeps lasting rejection ADRs, research, open feedback, and
   prerequisite dispositions with the user's decision and reason in the commit message; then
   `devkit worktree finish plan-decouple-planned-rule-markers --discard` deletes the Planning branch unmerged.
+

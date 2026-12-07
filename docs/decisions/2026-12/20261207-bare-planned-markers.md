@@ -1,14 +1,14 @@
 ---
-id: PADR-bare-planned-markers
+id: ADR-bare-planned-markers
 title: Bare planned markers without work IDs
 summary: For capability rule markers, we make a bare [planned] the only valid planned form and drop the work ID from rule records, references and lookups, adding non-blocking planned-inventory notices, to stop binding contracts to work items, accepting that a planned rule no longer names its deliverer.
-proposal: PROP-decouple-planned-rule-markers
+proposal: SPEC-decouple-planned-rule-markers
 supersedes: [ADR-rule-markers, ADR-computed-rule-status, ADR-rule-show]
-status: draft
+status: accepted
 created_at: 2026-12-07
 ---
 
-# [PADR-bare-planned-markers] Bare planned markers without work IDs
+# [ADR-bare-planned-markers] Bare planned markers without work IDs
 
 ## 1. Context & Problem Statement
 
@@ -26,7 +26,7 @@ The milestone `MS-living-spec-status-simplification` keeps bare `[planned]`, `[p
 signal "the work that owns this rule ended" disappears, so drift needs other non-blocking signals; contract evidence
 becomes opt-in (`SPEC-opt-in-contract-evidence`), so a linked test is a useful but partial signal.
 
-At the Planning head no capability rule carries a `[planned` or `[partial` marker (`envelopes/scout-02.yaml`).
+At the Planning head no capability rule carries a `[planned` or `[partial` marker (historical Git `4cd1d314181b9f6827f165cbe196ee51d827a100:docs/proposals/PROP-decouple-planned-rule-markers/envelopes/scout-02.yaml`).
 
 ## 2. Decision Drivers
 
@@ -58,7 +58,7 @@ Drift signals once the work ID goes:
 Where the `status: planned` entrypoint signal is reported: the devkit-spec hygiene extension (selected; consumer
 layer, whole-workspace run), `devkit docs evidence` (evidence covers capability rules only) or
 `RULE-code-entrypoints` (its status-aware exemptions belong to `SPEC-living-spec-status-unification`). Comparison:
-`materials/options.md` O4 and O5.
+`docs/materials/2026-12/20261207-decouple-planned-rule-markers/options.md` O4 and O5.
 
 ## 4. Decision Outcome
 
@@ -91,7 +91,7 @@ Chosen: A with signals a.
    content (`ADR-planned-direction-placement` driver "a marker is per rule").
 8. **Migration**: the change that delivers this decision rewrites to `[planned]` each `[planned: <ID>]` marker on
    its base whose ID names no open proposal or spec; a marker that names open work stays as written, still read as
-   planned, and that work's `spec-sync` or close settles it (`PADR-blueprint-held-direction` clause 6). A repository
+   planned, and that work's `spec-sync` or close settles it (`ADR-blueprint-held-direction` clause 6). A repository
    that keeps one sees a malformed planned marker and a hygiene notice whose fix defers to open work.
 
 Supersedes in part `ADR-rule-markers`: clause 1, the canonical `[planned: <ID>]` form; clause 2, the work ID of a planned marker; clause 4, the planned lookalike forms; clause 6, the `work` field; clause 7, the marker reference; and clause 8, the codes `SPEC_PLANNED_WITHOUT_WORK` and `SPEC_PLANNED_WORK_ENDED`.

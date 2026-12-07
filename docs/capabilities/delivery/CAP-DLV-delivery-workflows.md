@@ -237,7 +237,7 @@ sequence.
     reset or amend (`ADR-orchestration-workers`).
 
 17. **Stage commits and record-only opt-in**: WHEN a stage boundary is reached, the executor MUST persist its changes with ordinary Git hooks. For one fully authored envelope as the sole pending file, it MAY use `devkit workflow envelope commit --unit DIR --file envelopes/NAME.yaml` (`CAP-DLV-workflow-envelopes`). Review/reverify, final-report and feedback with no findings are eligible after their associated work is committed. Accompanying source/document changes, multiple records, Planning returns, acceptance/decision transactions and problem/emergency work keep their required combined manual commits. Evidence SHAs remain unchanged. Integration preparation follows record commit; changed HEAD invalidates older preparation. A known Git/hook/signing failure uses same-file retry after fixing the cause, while uncertain effects require inspection. This adds no approval, push or merge authority. At feature `specify`, uncommitted Screens are reviewed against the last committed HEAD with an uncommitted-draft assumption. Findings are folded before `spec-plan` and `spec-tasks`; after `RULE-task-coverage` passes, spec, plan, tasks and associated UX review records share one ordinary manual commit. A review record is not detached while its reviewed spec remains uncommitted. Source guidance checks: `packages/devkit-spec/tests/integration/bundles/spec/test_envelope_commit_guidance.py` and `packages/devkit-spec/tests/integration/bundles/spec/test_feedback_guidance.py`.
-18. **A session may author planned direction**: [planned: PROP-decouple-planned-rule-markers] Replaces **A session has no unit and no artifacts**.
+18. **A session may author planned direction**: [planned: SPEC-decouple-planned-rule-markers] Replaces **A session has no unit and no artifacts**.
     `sdd-session-*` declare no layout and no stage or exit check that requires a Unit, envelope, spec, reconcile
     document or gate record file, at every `activity-effort`. They are not evaluated by `devkit workflow next`; the
     executor follows their stages from `devkit workflow show <id>` and reports the change, effort, review result,
@@ -246,19 +246,19 @@ sequence.
     create or edit documents with frontmatter `status: planned`, when it changes no production code and, in a
     document of another status, nothing but `[planned]` rules. Removing a `[planned]` marker, a lasting design
     record, a contract change and any other Living Spec change raise the depth to `spec`
-    (`PADR-blueprint-held-direction`).
-19. **Planned direction is implemented only when scoped**: [planned: PROP-decouple-planned-rule-markers] An executor MUST treat a `[planned]` rule or a
+    (`ADR-blueprint-held-direction`).
+19. **Planned direction is implemented only when scoped**: [planned: SPEC-decouple-planned-rule-markers] An executor MUST treat a `[planned]` rule or a
     document with `status: planned` as direction that new work stays compatible with, never as current behavior, and
     MUST implement it only when the current task's scope or acceptance criteria name that rule or document
-    (`PADR-blueprint-held-direction`).
-20. **Spec-sync settles planned direction in its targets**: [planned: PROP-decouple-planned-rule-markers] WHEN `spec-sync` runs, the implementer MUST
+    (`ADR-blueprint-held-direction`).
+20. **Spec-sync settles planned direction in its targets**: [planned: SPEC-decouple-planned-rule-markers] WHEN `spec-sync` runs, the implementer MUST
     inspect every `[planned]` rule, `Replaces` replacements included, and every `status: planned` frontmatter in the
     documents its `reconcile.md` targets list, and for each one the change delivers remove the marker (deleting the
     replaced rule and renaming the replacement per `capability-writing`) or set the status to `active`, recording
     the outcome in the `reconcile.md` body; one the change does not deliver stays as it is. For what `diff_scope` adds
     or changes, `reconcile-reviewer` MUST report as P2 a target's planned rule or document that the diff delivers but
     leaves marked. The `spec-sync` evidence check of rule 15 MUST also select each rule the change adds or replaces
-    from its blueprint drafts (`PADR-blueprint-held-direction`).
+    from its blueprint drafts (`ADR-blueprint-held-direction`).
 
 ## 4. Interfaces & Data Contracts
 
