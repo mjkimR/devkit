@@ -87,10 +87,9 @@ Phase `linter`, severity `error`, not fixable (`CAP-GOV-spec-rules`).
    declares it fails the commit gate and CI.
 4. Remediation: restore the code, point the declaration at where the code moved, or remove an obsolete declaration;
    `devkit spec entrypoints derive --spec <bundle>` proposes paths.
-5. **Planned entrypoints**: [planned: SPEC-living-spec-status-unification] WHILE a document has `status: planned`,
-   `RULE-code-entrypoints` MUST NOT report an `entrypoints` path for not existing, nor for being deleted by a
-   snapshot diff; the list, string and path-contract checks (section 3.1) still apply, and a retired document keeps
-   every check (`ADR-living-spec-lifecycle-status`).
+5. **Planned entrypoints**: WHILE a document has `status: planned`, `RULE-code-entrypoints` MUST NOT report an
+   `entrypoints` path for not existing, nor for being deleted by a snapshot diff; the list, string and path-contract
+   checks (section 3.1) still apply, and a retired document keeps every check (`ADR-living-spec-lifecycle-status`).
 
 ### 3.3 Reverse Query
 
@@ -98,8 +97,8 @@ Phase `linter`, severity `error`, not fixable (`CAP-GOV-spec-rules`).
 it, or are a directory containing it (`CAP-DOCS-document-lookup`). The path need not exist, so a deleted file still
 finds its documents; it MUST follow the path contract (`DOCS_ENTRYPOINTS_PATH_INVALID`).
 
-Retired DESIGN nodes remain subject to liveness checks; remove or replace obsolete declarations in the same change
-that deletes their source. Historical coordinates belong in prose with a source commit. Paths identify where to
+Every retired entrypoint-bearing document remains subject to liveness checks (section 3.2 rule 5); remove or replace
+obsolete declarations in the same change that deletes their source. Historical coordinates belong in prose with a source commit. Paths identify where to
 read and do not prove semantic correctness or a public adapter boundary.
 
 ### 3.4 Derivation Inputs

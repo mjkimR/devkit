@@ -245,7 +245,8 @@ The local source answers recursive metadata requests (§2), so a scan makes no H
    counts, search and graph identities while retaining independently identified peer details.
 3. **Search**: WHEN the reader searches the book, the viewer MUST match title, canonical ID, aliases, summary and
    body in the selected structural namespace plus global context.
-4. **Retirement**: Normal book navigation MUST hide retired formal nodes until Include retired is selected.
+4. **Retirement**: Normal book navigation MUST hide retired capability, use case, UX, architecture, design, domain
+   and operations documents until Include retired is selected (`CAP-DOCS-document-model` section 3.1).
 5. **Direct targets**: WHEN an explicit path, canonical ID, alias or reference selects a filtered or retired node,
    the viewer MUST materialize that target with status without enabling unrelated history; a later explicit filter change expires that selection override.
 6. **Current context**: Rendered formal nodes and identified documents declaring related_designs, related_domains or related_operations in Read and Files MUST share outgoing/incoming typed and visible
@@ -283,12 +284,9 @@ The local source answers recursive metadata requests (§2), so a scan makes no H
     Orphan support has no canonical node; generic Files still reads it.
 18. **Inventory budget**: Supporting lists MUST reuse the document scan's tree inventory without per-document
     whole-tree scans or reading supporting blobs until requested.
-19. **Retirement of every Living Spec kind**: [planned: SPEC-living-spec-status-unification] Replaces
-    **Retirement**. Normal book navigation MUST hide retired capability, use case, UX, architecture, design, domain
-    and operations documents until Include retired is selected (`CAP-DOCS-document-model` section 3.1).
-20. **Living Spec status labels**: [planned: SPEC-living-spec-status-unification] The book MUST show the status of
-    every capability, use case, UX, architecture, design, domain and operations document in its chapter entry and
-    frontmatter header, with one label style for each of `planned`, `active` and `retired`.
+19. **Living Spec status labels**: The book MUST show the status of every capability, use case, UX, architecture,
+    design, domain and operations document in its chapter entry and frontmatter header, with one label style for
+    each of `planned`, `active` and `retired`.
 
 The viewer does not repair stale source anchors, orphan artifacts or repository governance errors. Canonical aliases
 follow current identities; ordinary obsolete file paths remain unavailable rather than becoming alias redirects.

@@ -36,7 +36,7 @@ Spec status is `planned`, `active` or `retired`; the ID is checked by `RULE-id-c
 - One of them that is not a string (quote a value such as `id: "123"`): `frontmatter field '<name>' must be a string`.
 - A Living Spec `status` other than `planned`, `active` or `retired` in lower case: `Living Spec status '<value>' is
   not planned | active | retired`. Fixable when the value, trimmed and in any case, is `deprecated`, `planned`,
-  `active` or `retired`; for `draft` and `proposed` the remediation names `planned` (not built yet) or `active`
+  `active` or `retired`, written as a plain or quoted value on the `status:` line (a block scalar is set by hand); for `draft` and `proposed` the remediation names `planned` (not built yet) or `active`
   (built), chosen by hand.
 - A milestone `status` other than `planned`, `active`, `done` or `dropped`: `milestone status must be planned | active
   | done | dropped`; a milestone without `created_at`, fixable: `milestone is missing created_at`.

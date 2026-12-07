@@ -2,7 +2,7 @@
 id: SPEC-living-spec-status-unification
 title: Unify Living Spec frontmatter statuses and terminal handling
 summary: Unify Living Spec frontmatter lifecycle/readiness statuses (planned | active | retired, draft folded into planned) and retired terminal handling across all seven Living Spec kinds, enforce them in RULE-spec-format, and keep execution-workflow statuses restricted to work documents.
-status: in-progress
+status: completed
 created: 2026-12-07
 decomposed_from: PROP-living-spec-status-simplification
 related_capabilities:

@@ -2174,7 +2174,7 @@
     },
     ".devkit/managed/docs/rules/spec_format/guide.md": {
       "mode": 420,
-      "sha256": "3790fb2c10a87694697b91bf3afb20bc254b10d782f91d32458a8c0fa4551279"
+      "sha256": "d6d2c4074b7a8f9a4af3075428a9d117d1cb26db0c8671a9bdbb97fe1f6f4a86"
     },
     ".devkit/managed/docs/rules/spec_format/rule.py": {
       "mode": 420,
