@@ -100,18 +100,18 @@ Verify Book grouping, area, namespace, history filtering, ID navigation and supp
 
 Move the ten tracked files from `docs/roadmap/_archive/`. `git ls-files 'docs/roadmap/_archive/MS-*.md' | wc -l` counts 10 at Planning HEAD. Each file keeps its filename, ID, aliases, status, dependencies and completion assertions.
 
-Projects that consume devkit keep their milestones at the legacy `<docs-root>/roadmap/_archive/` until they move them. The viewer roadmap readers and the proposal roadmap reader therefore also discover that legacy path, and `RULE-id-convention` reports each such milestone as misplaced. Placement stays required, and no milestone disappears from view after an upgrade.
+Projects that consume devkit keep their milestones at the legacy `<docs-root>/roadmap/_archive/` until they move them. The viewer roadmap readers and the proposal roadmap reader therefore also discover that legacy path, and `RULE-id-convention` reports each such milestone as misplaced on every run. A done milestone is otherwise history and checked only when targeted, so this rule needs that exemption. Placement stays required, and no milestone disappears from view after an upgrade.
 
-The final wave lands as one migration commit. It holds the renames and every file that states the milestone archive path (`target-docs.md`, Roadmap migration), among them:
+The final wave lands as one migration commit. It holds the renames, the milestone-specific rules, and every file that states the milestone archive path (`target-docs.md`, Roadmap migration). Among them:
 
-- the placement predicate (`packages/devkit-docs/src/devkit_docs/features/documents/models/milestones.py:8`), the `RULE-id-convention` milestone remediations, and the milestone history prefix in the index;
+- the placement predicate (`packages/devkit-docs/src/devkit_docs/features/documents/models/milestones.py:8`), the `RULE-id-convention` milestone remediations, and the milestone history marker in the index, which then covers only the milestone's own file;
 - the milestone template, the two rule guides, the regenerated built viewer asset, and the milestone sections of the Living Spec documents;
 - both viewer roadmap readers (`packages/devkit-viewer/src/devkit_viewer/features/browse/repositories/worktree.py:190`, `packages/devkit-viewer/frontend/src/api/milestones.ts:10`);
 - the proposal roadmap reader (`packages/devkit-spec/src/devkit_spec/features/proposals/usecases/roadmap.py:26`);
 - the Backlog close, drop and reopen guidance (`packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/backlog.md.jinja:80`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/milestone-completion.md:29`);
 - the milestone tests.
 
-Reverting that commit restores today's milestone layout and its documentation without touching the Living Spec archive. Since the readers also discover the legacy path, no milestone is hidden while files and readers disagree.
+Reverting that commit restores today's milestone layout, readers, rules and documentation without touching the Living Spec archive. The general archive rules stay in force; they require no milestone to move. Since the readers also discover the legacy path, no milestone is hidden while files and readers disagree.
 
 Tests cover history enumeration, dependency resolution, placement and reopening at both roots. Supersede in part only the archive-placement clauses of `ADR-roadmap-and-milestones-ledger`, `ADR-namespace-milestone-roots` and `ADR-viewer-namespace-roadmap-discovery`.
 
@@ -144,7 +144,8 @@ Delivery is complete when each of the following passes:
   - a malformed archived document reports the same finding as in place;
   - placement errors are reported in both directions;
   - a document outside the archivable directories is reported;
-  - a legacy-archived milestone is reported but still indexed.
+  - a legacy-archived milestone is reported on an untargeted run but stays indexed;
+  - a done milestone that was not moved leaves neighbouring active milestones checked.
 - **Identity**: a resolve test on an archived capability returns its physical path and resolves a `<CAP ID>#<slug>` citation to the archived rule.
 - **Derive**: a derive test where a completed bundle's legacy target moved to the archive binds the same document once.
 - **Viewer**:
@@ -180,4 +181,10 @@ Delivery is complete when each of the following passes:
   - the namespace milestone history prefix;
   - `RULE-traceability-link` added to the logical-path readers;
   - the relocation batch clause added to the supersession.
+- **Challenger round 2 folds** (`challenger-02`):
+  - milestone placement and duplicate-ID errors reported on every run, through a `Replaces` draft of `CAP-DOCS-document-model#historical-documents`;
+  - a history marker that covers only the milestone's own file;
+  - milestone clauses split into rules the migration commit delivers;
+  - README and `next-work.md` milestone sentences moved into that commit;
+  - the unneeded legacy member-resolution line dropped.
 - **Corrected citations**: the Backlog close guidance is at `milestone-completion.md:29`. The size rubric is cited from its source bundle, not from the projected `.agents/` copy.
