@@ -2,7 +2,7 @@
 id: SPEC-decision-trace-rule-id
 title: Cite rules by ID in the decision-writing trace example
 summary: 'Close FB-decision-trace-example-cites-rule-number: the decision-writing instruction''s restatement-trace example cites a capability rule by number; make it cite by rule ID as capability-writing requires.'
-status: planned
+status: in-progress
 created: 2026-12-07
 related_capabilities: []
 related_usecases: []

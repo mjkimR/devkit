@@ -24,11 +24,12 @@ instruction already requires; no ADR, architecture constraint or capability rule
   "- <declarative clause>. → `CAP-<AREA>-<slug>#<rule-slug>` (<MUST|SHOULD|MAY>)" and the comment names the rule ID
   for a capability rule, never its number, and `ARCH-<id>` with its section for an architecture document. Reason:
   the old `<section or rule>` placeholder after the capability ID produces "rule 3" citations, the same defect.
-- Projection (AC-03): `uv run devkit sync` rewrites the projected copies
-  `.devkit/managed/docs/instructions/decision-writing.md` and `.devkit/managed/docs/templates/decision.md`.
+- Projection (AC-03): `uv run devkit sync` rewrites the ignored projected copies
+  `.devkit/managed/docs/instructions/decision-writing.md` and `.devkit/managed/docs/templates/decision.md` and records
+  their hashes in the tracked `.devkit/installation.json`.
 - Pinning test (AC-03): `packages/devkit-spec/tests/integration/bundles/spec/test_writing_guidance.py`
   (`test_the_decision_guide_and_template_mark_normative_outcome_clauses`) pins both the old example and the old
-  scaffold line; its two assertions change to the rule-ID form. No test under `packages/devkit-docs/tests/` pins the
+  scaffold line; its two assertions change to the rule-ID form, each with a guard against a number citation. No test under `packages/devkit-docs/tests/` pins the
   changed text.
 - Living Spec: `CAP-HARN-agent-guidance` summarizes the trace generically as "`→ <ID> <section or rule>
   (<keyword>)`"; a rule ID is an `<ID>`, so the summary stays true and is not edited.
