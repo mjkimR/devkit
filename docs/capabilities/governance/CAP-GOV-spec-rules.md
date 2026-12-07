@@ -222,9 +222,10 @@ sequence numbers are forbidden (they collide across parallel branches).
   code, inline code, HTML comments and escapes are not checked; Markdown link labels and targets are.
 - Fields are read from their top-level frontmatter lines as written.
 
-1. **Archive scope**: `RULE-id-convention` MUST check the files under every archivable directory of each supported
-   docs root's archive against the layout of their logical path (`CAP-DOCS-document-model#logical-path`), with the
-   findings and fixes it gives the same file in place.
+1. **Archive scope**: `RULE-id-convention` MUST check the files under each Living Spec kind directory of each
+   supported docs root's archive against the layout of their logical path (`CAP-DOCS-document-model#logical-path`),
+   with the findings and fixes it gives the same file in place. Milestones under the archive's `roadmap/` follow the
+   Milestone validation contract on their physical path.
 2. **Placement by status**: IF a document's location violates `CAP-DOCS-document-model#archive-placement` or
    `CAP-DOCS-document-model#current-placement`, THEN `RULE-id-convention` MUST report a non-fixable error naming the
    expected physical path, in addition to the file's other findings. IF it violates
