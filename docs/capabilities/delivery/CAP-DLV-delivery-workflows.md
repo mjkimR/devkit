@@ -251,8 +251,8 @@ sequence.
     executor follows their stages from `devkit workflow show <id>` and reports the change, effort, review result,
     verification and remaining constraints in the final response or PR body. A session MAY author planned direction:
     add, edit or delete `[planned]` capability rules, a `Replaces **<current name>**.` replacement included, and
-    create or edit documents with frontmatter `status: planned`, when it changes no production code, no rule without
-    a `[planned]` marker and no body of a document of another status. Removing a `[planned]` marker, a lasting design
+    create or edit documents with frontmatter `status: planned`, when it changes no production code and, in a
+    document of another status, nothing but `[planned]` rules. Removing a `[planned]` marker, a lasting design
     record, a contract change and any other Living Spec change raise the depth to `spec`
     (`PADR-blueprint-held-direction`).
 19. **Planned direction is implemented only when scoped**: [planned: PROP-decouple-planned-rule-markers] An executor MUST treat a `[planned]` rule or a

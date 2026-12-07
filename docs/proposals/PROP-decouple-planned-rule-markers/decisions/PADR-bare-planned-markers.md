@@ -82,15 +82,19 @@ Chosen: A with signals a.
    `CAP-DOCS-contract-evidence` section 3.4, planned rule **Planned rule with a counted test** (MUST).
 6. **Hygiene**: the `spec-planned-rules` extension keeps its name and reports `SPEC_PLANNED_MALFORMED`,
    `SPEC_PARTIAL_MALFORMED`, `SPEC_PLANNED_DOCUMENT_LIVE` and one `SPEC_PLANNED_INVENTORY` summary;
-   `SPEC_PLANNED_WITHOUT_WORK` and `SPEC_PLANNED_WORK_ENDED` are retired. → `CAP-GOV-spec-rules` section 3.18,
+   `SPEC_PLANNED_WITHOUT_WORK` and `SPEC_PLANNED_WORK_ENDED` are retired. `SPEC_PLANNED_DOCUMENT_LIVE` relies on
+   `PROP-living-spec-status-unification` letting a `status: planned` document list entrypoints not built yet. →
+   `CAP-GOV-spec-rules` section 3.18,
    planned rule **Planned inventory notices** (MUST).
 7. **No interface marker**: a planned rule states an unbuilt command or field in its prose; interface sections keep
    current entries only and `RULE-cli-contract` is unchanged, so no second marker system is added to non-rule
    content (`ADR-planned-direction-placement` driver "a marker is per rule").
-8. **Migration**: the change that delivers this decision rewrites every `[planned: <ID>]` marker on the base to
-   `[planned]`; a repository that keeps one sees it as a malformed planned marker and a hygiene notice.
+8. **Migration**: the change that delivers this decision rewrites to `[planned]` each `[planned: <ID>]` marker on
+   its base whose ID names no open proposal or spec; a marker that names open work stays as written, still read as
+   planned, and that work's `spec-sync` or close settles it (`PADR-blueprint-held-direction` clause 6). A repository
+   that keeps one sees a malformed planned marker and a hygiene notice whose fix defers to open work.
 
-Supersedes in part `ADR-rule-markers`: clause 2, the work ID of a planned marker; clause 4, the planned lookalike forms; clause 6, the `work` field; clause 7, the marker reference; and clause 8, the codes `SPEC_PLANNED_WITHOUT_WORK` and `SPEC_PLANNED_WORK_ENDED`.
+Supersedes in part `ADR-rule-markers`: clause 1, the canonical `[planned: <ID>]` form; clause 2, the work ID of a planned marker; clause 4, the planned lookalike forms; clause 6, the `work` field; clause 7, the marker reference; and clause 8, the codes `SPEC_PLANNED_WITHOUT_WORK` and `SPEC_PLANNED_WORK_ENDED`.
 
 Supersedes in part `ADR-computed-rule-status`: clause 4, the `work` field of the per-area report.
 

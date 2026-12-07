@@ -10,11 +10,12 @@ size: L                               # S | M | L | XL (XL: would need two or mo
 planning_effort: high                 # low | medium | high (hint for Planning)
 dev_effort: medium                    # low | medium | high (hint for Development)
 milestone: MS-living-spec-status-simplification
-depends_on: [PROP-active-work-cli-overlay]
+depends_on: [PROP-active-work-cli-overlay, PROP-living-spec-status-unification]
 boundaries:
   owns:
     - docs/capabilities/documents/CAP-DOCS-document-model.md
     - docs/capabilities/documents/CAP-DOCS-contract-evidence.md
+    - docs/capabilities/documents/CAP-DOCS-document-lookup.md
     - docs/capabilities/governance/CAP-GOV-spec-rules.md
     - docs/capabilities/delivery/CAP-DLV-delivery-workflows.md
     - docs/capabilities/delivery/CAP-DLV-proposal-planning.md
@@ -118,12 +119,13 @@ Exact Living Spec text: the planned rules listed in `target-docs.md` and its non
   `CAP-DLV-delivery-roles`, `ARCH-04-1-ecosystem-boundaries`); the scaffolded `target-docs.md` text changes
   (`features/proposals/usecases/scaffold.py`). Handoff then changes no capability file; its other ID rewrites stay.
 - **Doc-first lane at `sdd-session`** (`CAP-DLV-delivery-workflows` rules 18-19): a session may add, edit or delete
-  `[planned]` rules and create or edit `status: planned` documents when it changes no code, no unmarked rule and no
-  other document body; removing a marker or any other Living Spec change still raises the depth. Planned direction
-  is implemented only when a task scopes it in.
+  `[planned]` rules and create or edit `status: planned` documents when it changes no code and, in a document of
+  another status, nothing but `[planned]` rules; removing a marker or any other Living Spec change still raises the
+  depth. Planned direction is implemented only when a task scopes it in.
 - **Development settles planned direction** (rule 20): `spec-sync` inspects every `[planned]` rule and
   `status: planned` frontmatter in its `reconcile.md` targets instead of `devkit docs refs <SPEC ID>`, and
-  `reconcile-reviewer` reports a delivered but still marked one (P2). `drift-reconciliation` reports a stale marker
+  `reconcile-reviewer` reports a delivered but still marked one (P2); rule 15's evidence check also selects the rules
+  written from blueprint drafts. `drift-reconciliation` reports a stale marker
   or planned document as a finding, using entrypoints and Git age only to select candidates.
 - **Guidance**: docs bundle (`AGENTS.md`, `capability-writing`, `living-spec-writing`, capability template,
   `RULE-document-reference` guide), spec bundle (constitution §2 and §4, `planning`, `planning-worker`, `spec-sync`,
@@ -140,8 +142,16 @@ Exact Living Spec text: the planned rules listed in `target-docs.md` and its non
   and local `plan-*`/`dev-*` branches) lands first and supplies the visibility removed here; the `linked`/`unlinked`
   tokens and the retirement of `[review]` and `SPEC_REVIEW_MALFORMED` of `PROP-opt-in-contract-evidence` land first
   too. Each planned rule names no token, so it holds either way; `target-docs.md` states the fallback.
-- `status: planned` on Living Spec documents is read as written; its validation and the status-aware lint exemptions
-  belong to `PROP-living-spec-status-unification`, which this proposal does not depend on.
+- `PROP-living-spec-status-unification` is added to `depends_on`: it validates `status: planned` on every Living Spec
+  kind, exempts planned documents from the entrypoint and format checks that refuse them today, gives unmarked rules
+  of a planned capability the `planned` status and owns `ADR-planned-direction-placement` clause 7. The session
+  lane, rule 20, `SPEC_PLANNED_DOCUMENT_LIVE` and the drift item rely on that (assumption: it lands as its draft
+  states). It has no `depends_on`, so no cycle forms.
+- Legacy markers: Development rewrites only `[planned: <ID>]` markers that name no open work; markers of accepted
+  proposals and open specs stay until their own `spec-sync` or close, and open Planning branches move theirs into
+  their blueprint on their next turn (`target-docs.md` Migration).
+- `devkit docs refs` JSON loses `references[].marker` (`CAP-DOCS-document-lookup`, added to targets and
+  boundaries).
 - Adaptive development (`ADR-planned-direction-placement` clause 9, `CAP-DLV-adaptive-development`) is left to
   `PROP-living-spec-guidance-cleanup`, which depends on this proposal.
 - Boundaries narrowed to the documents and code the design changes: `features/entrypoints/`, `features/delivery/`,

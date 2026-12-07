@@ -8,6 +8,7 @@ created_at: 2026-12-07
 targets:
   - file: docs/capabilities/documents/CAP-DOCS-document-model.md
   - file: docs/capabilities/documents/CAP-DOCS-contract-evidence.md
+  - file: docs/capabilities/documents/CAP-DOCS-document-lookup.md
   - file: docs/capabilities/governance/CAP-GOV-spec-rules.md
   - file: docs/capabilities/delivery/CAP-DLV-delivery-workflows.md
   - file: docs/capabilities/delivery/CAP-DLV-proposal-planning.md
@@ -58,6 +59,13 @@ makes. Decisions: `PADR-bare-planned-markers`, `PADR-blueprint-held-direction`. 
 - Assumption: `PROP-opt-in-contract-evidence` retires `[review]` before this Development; if it has not, the
   delivered **Rule markers** and **Marker lookalikes** keep their `review` sentences and keyword unchanged.
 
+## `CAP-DOCS-document-lookup`
+
+- Section 4 JSON table, `refs` row: drop `marker` from `references` (a marker yields no reference). Code:
+  `packages/devkit-docs/src/devkit_docs/features/documents/usecases/browse.py` serializes `Reference.to_dict`.
+- `PROP-active-work-cli-overlay` also changes this document (its overlay); whichever lands second keeps the other's
+  change and applies only its own.
+
 ## `CAP-DOCS-contract-evidence`
 
 - When the planned rules land: delete **Status in the report** and **Rule text as written**, rename their
@@ -84,9 +92,12 @@ makes. Decisions: `PADR-bare-planned-markers`, `PADR-blueprint-held-direction`. 
 
 - When rule 18 lands: delete rule 13 **A session has no unit and no artifacts** and move the replacement to its
   position under the old name (ID `a-session-has-no-unit-and-no-artifacts` stays). Rules 19 and 20 stay new.
-- Rule 15 (**`activity-effort` sets the review, never the floor**): its `spec-sync` sentence names "each rule whose
-  `[planned]` marker the change removes" instead of `[planned: <ID>]`. `PROP-opt-in-contract-evidence` rewrites the
-  same sentence; whichever lands second keeps the other's wording and only its own change.
+- Rule 15 (**`activity-effort` sets the review, never the floor**): its `spec-sync` evidence sentence selects "each
+  rule the change adds or replaces from its blueprint drafts and each rule whose `[planned]` marker it removes"
+  instead of "each rule whose `[planned: <ID>]` marker the change removes", so blueprint-held direction keeps the
+  check (`PADR-blueprint-held-direction` clause 5). `PROP-opt-in-contract-evidence` rewrites the same sentence;
+  whichever lands second keeps the other's wording and applies only this selection change. If that proposal has
+  retired the check, nothing remains to change here; the next `spec-sync` reconcile names that.
 
 ## `CAP-DLV-proposal-planning`
 
@@ -157,7 +168,7 @@ makes. Decisions: `PADR-bare-planned-markers`, `PADR-blueprint-held-direction`. 
 
 - `devkit-docs` `features/documents/`: `models/rules.py` (grammar: bare `[planned]` valid, argument malformed, no
   work capture), `models/model.py` (`Rule.work`, `Reference.marker` removed), `models/parse.py` (no marker
-  reference), `repositories/memo.py` (`FORMAT_VERSION` 4, field lists).
+  reference), `repositories/memo.py` (`FORMAT_VERSION` 4, field lists), `usecases/browse.py` (`refs` JSON).
 - `devkit-docs` `features/evidence/`: `usecases/show.py` (`work`, `work_status`, `_work_status` removed;
   `RULE_PLANNED_LINKED`), `usecases/report.py`, `cli/show.py`, `cli/commands.py`, `models/errors.py`
   (`RulePlannedLinkedNotice`).
@@ -177,10 +188,17 @@ makes. Decisions: `PADR-bare-planned-markers`, `PADR-blueprint-held-direction`. 
 
 ## Migration
 
-- Rewrite every `[planned: <ID>]` capability marker on the Development base to `[planned]`; markers that other
-  accepted proposals or open specs wrote stay planned and are settled by their own `spec-sync` (rule 20).
-- A Planning branch still open when this lands may hold `[planned: <ID>]` rules in capability files; after its merge
-  they show as `SPEC_PLANNED_MALFORMED` until its Development rewrites them. No blocking check changes.
+- On the Development base, rewrite to `[planned]` each `[planned: <ID>]` capability marker whose ID names no open
+  proposal or spec (this proposal's own markers are delivered and removed). A marker naming an accepted proposal or
+  an open spec stays as written: it still reads as `planned`, raises `SPEC_PLANNED_MALFORMED` whose `[FIX]` defers
+  to that work, and that work's `spec-sync` (rule 20) or close settles it. Its handoff no longer rewrites it,
+  because a marker yields no reference; `rg '\[planned: (PROP|SPEC)-<slug>\]'` finds it.
+- Guidance (`spec` skill `references/planning.md`): a Planning branch still open when this lands, on its first turn
+  after a refresh that brings this change, moves each of its `[planned: PROP-<slug>]` rules into a `target-docs.md`
+  draft and restores those capability files to the merge base (the existing step-1 restore mechanic).
+- Guidance (`references/depth-and-close.md`): a supersede or abandon close of an accepted proposal, or an abandon of
+  a spec started before this change, deletes the legacy rules whose marker names it, found by `rg` instead of
+  `devkit docs refs`. No blocking check changes.
 
 ## Formal responsibility impact
 

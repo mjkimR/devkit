@@ -59,25 +59,35 @@ Chosen: B.
 2. **Worker scope**: a `planning-worker` writes its proposal directory only; `devkit spec worker inspect` derives no
    `planned-rules` scope. → `CAP-DLV-delivery-roles` section 4.2 and the role table (planned in `target-docs.md`).
 3. **Session-depth Doc-first authoring**: a session may add or edit `[planned]` rules (with `Replaces` replacements)
-   and create or edit `status: planned` documents when it changes no production code, no unmarked rule and no
-   active document's body; any other Living Spec change still raises the depth to `spec`. →
+   and create or edit `status: planned` documents when it changes no production code and, in a document of another
+   status, nothing but `[planned]` rules; removing a marker and any other Living Spec change still raise the depth
+   to `spec`. `status: planned` documents rely on `PROP-living-spec-status-unification` (a `depends_on`
+   prerequisite added in this Planning), which validates that status and exempts such documents from the
+   entrypoint and format checks that refuse them today. →
    `CAP-DLV-delivery-workflows` section 3, planned rule **A session may author planned direction** (MUST).
 4. **Never implemented unasked**: a `[planned]` rule or `status: planned` document is direction to stay compatible
    with, implemented only when the current task's scope or acceptance criteria name it. →
    `CAP-DLV-delivery-workflows` section 3, planned rule **Planned direction is implemented only when scoped** (MUST).
 5. **Development settles planned direction**: `spec-sync` inspects every `[planned]` rule and `status: planned`
    frontmatter in the documents its `reconcile.md` targets, and records each as delivered, kept with a reason or
-   removed; `devkit docs refs <SPEC ID> --direction in` is no longer the way to find them. →
+   removed; `devkit docs refs <SPEC ID> --direction in` is no longer the way to find them, and an undelivered
+   planned rule stays as it is instead of being removed or re-pointed. The `spec-sync` evidence check of
+   `CAP-DLV-delivery-workflows` rule 15 selects each rule the change adds or replaces from its blueprint drafts as
+   well as each rule whose `[planned]` marker it removes. →
    `CAP-DLV-delivery-workflows` section 3, planned rule **Spec-sync settles planned direction in its targets** (MUST).
 6. **Nothing to restore or delete**: a Planning return for decomposition restores no capability file, and a
    supersede or abandon close of an accepted proposal deletes no planned rule, because none was written; a
-   rejected Planning branch holds nothing outside the proposal directory. The unmerged rejection procedure of
+   rejected Planning branch holds nothing outside the proposal directory. Work started before this decision is the
+   exception: a Planning branch still open moves each of its planned rules into a `target-docs.md` draft and
+   restores those capability files to the merge base on its first turn after a refresh brings this change, and a
+   supersede or abandon close deletes the legacy rules whose marker still names the closed proposal. The unmerged
+   rejection procedure of
    `ADR-discard-rejected-planning` and `devkit spec proposal settle-conflicts` are not changed by this decision
    (their causes, branch-only records and sibling handoff rewrites, remain).
 7. **Adaptive development**: unchanged by this decision; `ADR-planned-direction-placement` clause 9 is left to
    `PROP-living-spec-guidance-cleanup`.
 
-Supersedes in part `ADR-planned-direction-placement`: clause 1, Planning writes planned rules in capability bodies; clause 2, what target-docs keeps; clause 3, the Planning write scope; clause 4, the restore and close deletions of planned rules; clause 5, spec-sync finding planned rules by the spec ID; and clause 6, implementing a planned rule when its marker names the task.
+Supersedes in part `ADR-planned-direction-placement`: clause 1, Planning writes planned rules in capability bodies; clause 2, what target-docs keeps; clause 3, the Planning write scope; clause 4, the restore and close deletions of planned rules; clause 5, spec-sync finding planned rules by the spec ID and removing or re-pointing an undelivered one; and clause 6, implementing a planned rule when its marker names the task.
 
 Supersedes in part `ADR-discard-rejected-planning`: clause 6, the planned rules of a rejected proposal.
 
@@ -90,12 +100,13 @@ Supersedes in part `ADR-discard-rejected-planning`: clause 6, the planned rules 
   overlay, not in the capability body.
 - Bad: if `PROP-active-work-cli-overlay` lands without the document-level overlay, accepted direction is visible only
   by listing proposals; this proposal depends on it for that reason.
-- Neutral: Planning branches started before this lands keep the planned rules they wrote; Development migrates
-  their markers to bare `[planned]` (`PADR-bare-planned-markers` clause 8).
+- Neutral: Planning branches started before this lands move their planned rules into their blueprint on their next
+  turn; accepted work keeps its legacy markers until its own `spec-sync` or close (`PADR-bare-planned-markers`
+  clause 8).
 
 ## 6. Confirmation
 
 `devkit spec worker inspect` tests showing a Planning unit's scope without a `planned-rules` source; review of the
 changed `planning`, `planning-worker`, `spec-sync`, `reconcile-reviewer`, session workflow and constitution text
-against clauses 1-6; `devkit rules check` on the Planning branch of the next proposal showing no capability file in
-its diff.
+against clauses 1-6; `git diff --name-only $(git merge-base <base> HEAD)..HEAD` on the next Planning branch listing
+only its proposal directory.

@@ -236,7 +236,9 @@ removes it.
     `[planned]` rule by its rule ID. The planning worker's write scope is the proposal directory
     (`CAP-DLV-delivery-roles`). Development writes each draft it delivers into the owner document as a current rule,
     or as a `[planned]` rule for a part the spec defers, so a Planning return for decomposition, a rejection and a
-    supersede or abandon close of an accepted proposal change no capability file (`PADR-blueprint-held-direction`).
+    supersede or abandon close of an accepted proposal change no capability file, except that the close deletes each
+    legacy rule whose malformed marker `[planned: PROP-<slug>]` names the closed proposal
+    (`PADR-blueprint-held-direction`).
 
 ### 3.1 Planning feedback retirement
 
