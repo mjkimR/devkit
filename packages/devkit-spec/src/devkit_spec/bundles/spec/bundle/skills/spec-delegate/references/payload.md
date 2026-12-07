@@ -56,6 +56,7 @@ Read this when one pass runs as concurrent lens leaves (the `spec` skill's `refe
 - Add linked open source feedback to the write scope, by its actual path, only when the worker fixes it directly; otherwise update it yourself at completion.
 - Before delegating a move or deletion, add each document linking to the target as an exact link-repair-only write path.
 - If an ADR the handoff promoted supersedes another ADR in part and announces a rewording of that ADR's body, add the superseded ADR as an exact rewording-only write path; its "Superseded in part" line must repeat the superseder's statement and cannot carry the rewording.
+- If an ADR the handoff promoted cites a rule draft of the spec's `target-docs.md` by its bold name, add that ADR as an exact reference-repair-only write path; the worker rewrites those citations to the rule IDs it writes (`spec-sync` step 1).
 - Name the official documentation the work needs as read authority, separate from any mutation authority; if the worker cannot read it, supply the verified content.
 - Planning: when the turn needs newer base IDs or CLI features, refresh the branch and installed instructions first (the worker never merges). Name an ignored probe path inside the assigned worktree, preparing one if none exists.
 - If a probe creates its own Python project or devkit installation under the probe path, use a plain venv
