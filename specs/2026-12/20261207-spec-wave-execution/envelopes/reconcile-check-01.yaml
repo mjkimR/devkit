@@ -1,0 +1,15 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T05:08:36.631669Z'
+status: completed
+summary: 'round 1; Independent read-only Codex reconcile-reviewer completed 3 rounds (resolving 2 P1, 2 P2: indented ## Wave heading after handoffs, low-effort code vs reconcile wording, CAP-TRACE-code-entrypoints §3.4, and glossary Task wave); Round 3 returned PASS across all 14 targets, 6 links, and 7 new entrypoints with 0 open findings.'
+findings: []
+checks:
+  rules: PASS 0 errors 0 warnings
+  entrypoints: PASS 7 new pairs verified
+diff_scope:
+  base: bf58604be0395ae442586b678e0e962ddee83288
+  head: 3c687fbd93f0de2b9522cd9d75f10ac8ecd5b85c
+activity_effort: high
