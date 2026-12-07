@@ -8,7 +8,7 @@ target: RULE-document-reference
 origin: agent
 severity: noise
 recurring: false
-status: open
+status: dismissed
 created_at: 2026-12-07
 ---
 
@@ -40,3 +40,4 @@ document_reference.py:12,29 — in historical files a stale rule citation is not
 document_reference.py:340 — the fragment is checked only when the file is not historical
 document_reference.py:325-355 — unresolved IDs in historical documents are still reported
 ```
+- **Disposition**: dismissed by the user: no historical document cites a missing rule today, leaving historical rule citations unchecked is a deliberate decision of `ADR-capability-rule-ids`, and a check without a concrete failure adds noise; revisit with a new ADR if a dangling historical citation causes a real misreading.
