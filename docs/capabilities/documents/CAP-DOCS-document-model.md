@@ -331,20 +331,18 @@ service, docs-to-spec import or implicit delivery lifecycle is introduced.
    (`check --staged`, `--ci`) indexes the snapshot and a fix is seen by the recheck.
 2. **Parse reuse**: a file's parse result MUST be reused only for the same workspace-relative path and the exact text
    the reader returned; within a process this makes the rules of one run parse every file once.
-3. **Parse memo**: WHERE `<root>/.devkit/transient/` is a
-   directory, the index MUST keep parse results between processes in
-   `<root>/.devkit/transient/docs/document-index.json`, each entry keyed by the path and the BLAKE2b digest of the
+3. **Parse memo**: WHERE `<root>/.devkit/transient/` is a directory, the index MUST keep parse results between processes
+   in `<root>/.devkit/transient/docs/document-index.json`, each entry keyed by the path and the BLAKE2b digest of the
    UTF-8 encoding of the text parsed, the whole file under a parser fingerprint (the format version, the source of the
-   read, parse and codec modules, the PyYAML version, libyaml presence and the Python version)
-   (`ADR-document-system`). A stored result is a document, "no document", a malformed-frontmatter reason or an
-   "unstorable" marker; a file that cannot be read or decoded has no entry. The memo is used only on the safe memo
-   path shared with the rule facts memo (`devkit_core.core.memo`): no symbolic link, non-directory or directory that
-   resolves elsewhere at any component from `.devkit/` down, and a regular file or none at the memo path; a writing
-   load creates a missing `docs/`. A memo with any top-level key besides `version`, `fingerprint` and `entries` is
-   discarded. A memoized load MUST return the same capability rules, rule markers and rule citations as a fresh one;
-   format version `4` stores each rule's `marker` and `malformed` without a work ID and no reference `marker`
-   (`ADR-bare-planned-markers`), so an older memo is discarded. Deleting the file is always safe: the next load
-   rebuilds it.
+   read, parse and codec modules, the PyYAML version, libyaml presence and the Python version) (`ADR-document-system`).
+   A stored result is a document, "no document", a malformed-frontmatter reason or an "unstorable" marker; a file that
+   cannot be read or decoded has no entry. The memo is used only on the safe memo path shared with the rule facts memo
+   (`devkit_core.core.memo`): no symbolic link, non-directory or directory that resolves elsewhere at any component from
+   `.devkit/` down, and a regular file or none at the memo path; a writing load creates a missing `docs/`. A memo with
+   any top-level key besides `version`, `fingerprint` and `entries` is discarded. A memoized load MUST return the same
+   capability rules, rule markers and rule citations as a fresh one; format version `4` stores each rule's `marker` and
+   `malformed` without a work ID and no reference `marker` (`ADR-bare-planned-markers`), so an older memo is discarded.
+   Deleting the file is always safe: the next load rebuilds it.
 4. **Memo writes**: only a load that walks the workspace with the default reader MUST write the memo, and only when
    its entries differ from those it read (a new, changed or removed file, or a discarded memo), by atomic replace
    without a lock; a load with a supplied file list or reader reads the memo and never writes it
@@ -436,28 +434,24 @@ service, docs-to-spec import or implicit delivery lifecycle is introduced.
    or generated file stores them.
 7. **Slug collisions**: a slug shared by two rules of one document, or a name that yields no slug, is an error of
    `RULE-capability-rule-ids` (`CAP-GOV-spec-rules`); no suffix is added automatically.
-8. **Rule markers**: A marker is a square-bracket span on a rule's
-   item line, as the prose exclusions of section 3.3 rule 4 mask it, right after the closing `**` of the bold span
-   and separated from it by whitespace or by one `:` and whitespace, with nothing else between and not followed by
-   `:`. The canonical form is `N. **Name**: [planned] <rule text>`; `N. **Name.** [planned]` and
-   `N. **Name** [planned]` are also read. The lower-case keywords are `planned` and `partial`, each followed by `]`,
-   `:` or whitespace. A bare `[planned]` marks behavior not built yet and names no work item; a bare `[partial]`
-   marks a rule that holds only in part as a lasting state, its limit stated in the rule text. A planned rule that
-   changes a current rule has a different bold name and the first sentence `Replaces **<current name>**.`. At most
-   one marker per rule: a second bracket after it is rule text. The marker never changes the rule name, slug or ID
-   (`ADR-bare-planned-markers`).
-9. **Marker lookalikes**: A bracket at the marker
-   position that opens with a keyword but does not match rule 8 (an argument after the keyword, a
-   legacy `[planned: <ID>]` included, a wrong separator, no closing `]`) MUST still be a marker of that keyword,
-   malformed, so it surfaces as a hygiene notice (`CAP-GOV-spec-rules` section 3.18) instead of reading as current
-   behavior, and text inside its bracket (to the end of the item line when it has no closing `]`) MUST NOT yield a
-   reference. Marker text anywhere else (rule text, prose, bullets,
-   nested and unnamed items, fenced or indented code, HTML comments, inline code, an escaped bracket, other document
-   kinds) MUST NOT be a marker.
-10. **Marker record**: Each rule record MUST carry `marker`
-    (`planned`, `partial` or null) and `malformed` (true for a lookalike of rule 9)
-    and no work ID; no reference record carries a `marker` field, because a marker yields no reference; the parse
-    memo stores both fields (section 3.4).
+8. **Rule markers**: a marker is a square-bracket span on a rule's item line, as the prose exclusions of section 3.3
+   rule 4 mask it, right after the closing `**` of the bold span and separated from it by whitespace or by one `:` and
+   whitespace, with nothing else between and not followed by `:`. The canonical form is `N. **Name**: [planned] <rule
+   text>`; `N. **Name.** [planned]` and `N. **Name** [planned]` are also read. The lower-case keywords are `planned` and
+   `partial`, each followed by `]`, `:` or whitespace. A bare `[planned]` marks behavior not built yet and names no work
+   item; a bare `[partial]` marks a rule that holds only in part as a lasting state, its limit stated in the rule text.
+   A planned rule that changes a current rule has a different bold name and the first sentence `Replaces **<current
+   name>**.`. At most one marker per rule: a second bracket after it is rule text. The marker never changes the rule
+   name, slug or ID (`ADR-bare-planned-markers`).
+9. **Marker lookalikes**: a bracket at the marker position that opens with a keyword but does not match rule 8 (an
+   argument after the keyword, a legacy `[planned: <ID>]` included, a wrong separator, no closing `]`) MUST still be a
+   marker of that keyword, malformed, so it surfaces as a hygiene notice (`CAP-GOV-spec-rules` section 3.18) instead of
+   reading as current behavior, and text inside its bracket (to the end of the item line when it has no closing `]`)
+   MUST NOT yield a reference. Marker text anywhere else (rule text, prose, bullets, nested and unnamed items, fenced or
+   indented code, HTML comments, inline code, an escaped bracket, other document kinds) MUST NOT be a marker.
+10. **Marker record**: each rule record MUST carry `marker` (`planned`, `partial` or null) and `malformed` (true for a
+    lookalike of rule 9) and no work ID; no reference record carries a `marker` field, because a marker yields no
+    reference; the parse memo stores both fields (section 3.4).
 
 ## 4. Interfaces & Data Contracts
 

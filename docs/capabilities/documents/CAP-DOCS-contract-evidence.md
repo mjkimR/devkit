@@ -138,12 +138,11 @@ fails the report (`ADR-unavailable-evidence-source`, `ADR-warning-source-keys`, 
    are reported in capability ID order, then in document order, each once.
 5. **Missing evidence is data**: WHEN the report is produced, the command MUST exit `0`, whatever the number of
    uncovered rules.
-6. **Status in the report**: Each reported rule MUST
-   carry its status (3.4) and `marker`, and no work ID, and the summary MUST count the whole selection per status,
-   each rule that has one (3.7 rule 9). `covered`, `uncovered` and `--uncovered` keep their counted-test meaning,
-   independent of status (an uncollected rule aside, 3.7 rule 10): a planned rule without tests is both `planned`
-   and uncovered. `devkit docs evidence --area <text> --limit 0 --format json` is the per-area status report; it is
-   never stored (`ADR-bare-planned-markers`).
+6. **Status in the report**: each reported rule MUST carry its status (3.4) and `marker`, and no work ID, and the
+   summary MUST count the whole selection per status, each rule that has one (3.7 rule 9). `covered`, `uncovered` and
+   `--uncovered` keep their counted-test meaning, independent of status (an uncollected rule aside, 3.7 rule 10): a
+   planned rule without tests is both `planned` and uncovered. `devkit docs evidence --area <text> --limit 0 --format
+   json` is the per-area status report; it is never stored (`ADR-bare-planned-markers`).
 7. **Area without a match**: IF `--area` is given and no capability of the selection before it (rule 4) has an
    `area` containing the text, THEN the command MUST return the notice `EVIDENCE_AREA_NO_MATCH`, whose message
    names the text and whose `[FIX]` names the distinct non-empty areas of that selection, sorted; it MUST still
@@ -181,13 +180,12 @@ fails the report (`ADR-unavailable-evidence-source`, `ADR-warning-source-keys`, 
    is `planned`, `devkit docs evidence` and `devkit docs show` MUST give each of its rules, whatever its marker and
    counted tests, the status a `planned` marker gives (rule 1), and MUST report its `marker` as written; its test
    counts stay beside the status (`CAP-DOCS-document-model` section 3.1).
-6. **Planned rule with a counted test**: WHEN `devkit docs evidence` or `devkit docs show` reports
-   a rule whose marker is `planned` (a malformed one included) and at least one collected test of the rule counts
-   (3.2 rule 3), it MUST return one notice `RULE_PLANNED_LINKED` per such rule of its selection after filtering and
-   before paging, naming the rule ID, with `[TARGET]` the rule's `<path>:<line>` and a `[FIX]` that removes the
-   `[planned]` marker when the behavior is built and otherwise removes the test's link to the rule; the status stays
-   `planned`, and the notice never changes the exit, `--strict` included (`ARCH-08-1-agent-output` section 6,
-   `ADR-bare-planned-markers`).
+6. **Planned rule with a counted test**: WHEN `devkit docs evidence` or `devkit docs show` reports a rule whose marker
+   is `planned` (a malformed one included) and at least one collected test of the rule counts (3.2 rule 3), it MUST
+   return one notice `RULE_PLANNED_LINKED` per such rule of its selection after filtering and before paging, naming the
+   rule ID, with `[TARGET]` the rule's `<path>:<line>` and a `[FIX]` that removes the `[planned]` marker when the
+   behavior is built and otherwise removes the test's link to the rule; the status stays `planned`, and the notice never
+   changes the exit, `--strict` included (`ARCH-08-1-agent-output` section 6, `ADR-bare-planned-markers`).
 
 ### 3.5 `devkit docs show <ID>...`
 
@@ -217,9 +215,8 @@ fails the report (`ADR-unavailable-evidence-source`, `ADR-warning-source-keys`, 
    blocks on it.
 6. **Rule tests**: the lookup MUST list every collected test of the rule with `counted`, `reason`, `conditional` and
    `source`, in the order of 3.7 rule 6, as 3.3 reports them, and no result.
-7. **Rule text as written**: The lookup MUST carry the
-   rule's lines from its item line to the end of its extent as written, marker included, and its `status` and
-   `marker`, and no work ID or work status (`ADR-bare-planned-markers`).
+7. **Rule text as written**: the lookup MUST carry the rule's lines from its item line to the end of its extent as
+   written, marker included, and its `status` and `marker`, and no work ID or work status (`ADR-bare-planned-markers`).
 8. **Lookup is data**: WHEN the lookup is produced, a degraded one included, the command MUST exit `0`; warnings
    exit `1` only under `--strict`.
 9. **Document lookup**: WHEN an argument names a document, the lookup MUST carry the document's ID, kind, declared

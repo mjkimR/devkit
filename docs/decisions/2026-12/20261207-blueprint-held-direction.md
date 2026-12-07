@@ -54,27 +54,27 @@ Chosen: B.
 1. **Planning drafts**: Planning writes each capability rule the proposal adds or changes as a rule draft in
    `target-docs.md` (a replacement as a draft under a new name whose first sentence is `Replaces **<current
    name>**.`), lists every Living Spec file it changes in `targets` and changes no file outside its proposal
-   directory except a new follow-up draft proposal. → `CAP-DLV-proposal-planning` section 3, planned rule
+   directory except a new follow-up draft proposal. → `CAP-DLV-proposal-planning` section 3, rule
    **Planning drafts rule changes in the blueprint** (MUST).
 2. **Worker scope**: a `planning-worker` writes its proposal directory only; `devkit spec worker inspect` derives no
-   `planned-rules` scope. → `CAP-DLV-delivery-roles` section 4.2 and the role table (planned in `target-docs.md`).
+   `planned-rules` scope. → `CAP-DLV-delivery-roles` section 4.2 and the role table.
 3. **Session-depth Doc-first authoring**: a session may add or edit `[planned]` rules (with `Replaces` replacements)
    and create or edit `status: planned` documents when it changes no production code and, in a document of another
    status, nothing but `[planned]` rules; removing a marker and any other Living Spec change still raise the depth
    to `spec`. `status: planned` documents rely on `SPEC-living-spec-status-unification` (a `depends_on`
    prerequisite added in this Planning), which validates that status and exempts such documents from the
    entrypoint and format checks that refuse them today. →
-   `CAP-DLV-delivery-workflows` section 3, planned rule **A session may author planned direction** (MUST).
+   `CAP-DLV-delivery-workflows` section 3, rule **A session has no unit and no artifacts** (MUST).
 4. **Never implemented unasked**: a `[planned]` rule or `status: planned` document is direction to stay compatible
    with, implemented only when the current task's scope or acceptance criteria name it. →
-   `CAP-DLV-delivery-workflows` section 3, planned rule **Planned direction is implemented only when scoped** (MUST).
+   `CAP-DLV-delivery-workflows` section 3, rule **Planned direction is implemented only when scoped** (MUST).
 5. **Development settles planned direction**: `spec-sync` inspects every `[planned]` rule and `status: planned`
    frontmatter in the documents its `reconcile.md` targets, and records each as delivered, kept with a reason or
    removed; `devkit docs refs <SPEC ID> --direction in` is no longer the way to find them, and an undelivered
    planned rule stays as it is instead of being removed or re-pointed. The `spec-sync` evidence check of
    `CAP-DLV-delivery-workflows` rule 15 selects each rule the change adds or replaces from its blueprint drafts as
    well as each rule whose `[planned]` marker it removes. →
-   `CAP-DLV-delivery-workflows` section 3, planned rule **Spec-sync settles planned direction in its targets** (MUST).
+   `CAP-DLV-delivery-workflows` section 3, rule **Spec-sync settles planned direction in its targets** (MUST).
 6. **Nothing to restore or delete**: a Planning return for decomposition restores no capability file, and a
    supersede or abandon close of an accepted proposal deletes no planned rule, because none was written; a
    rejected Planning branch holds nothing outside the proposal directory. Work started before this decision is the

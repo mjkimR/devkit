@@ -66,26 +66,25 @@ Chosen: A with signals a.
 
 1. **Grammar**: a planned marker is a bare `[planned]` at the marker position of `ADR-rule-markers` clause 1; the
    canonical form is `N. **Name**: [planned] <rule text>`, and `[partial]` and the `Replaces **<old name>**.` first
-   sentence are unchanged. → `CAP-DOCS-document-model` section 3.6, planned rule **Bare rule markers** (MUST).
+   sentence are unchanged. → `CAP-DOCS-document-model` section 3.6, rule **Rule markers** (MUST).
 2. **Lookalikes**: a `planned` bracket with any argument, a legacy `[planned: <ID>]` included, is a malformed planned
    marker: the rule still reads as not built and its text after the keyword yields no reference. →
-   `CAP-DOCS-document-model` section 3.6, planned rule **Marker lookalikes with an argument** (MUST).
+   `CAP-DOCS-document-model` section 3.6, rule **Marker lookalikes** (MUST).
 3. **Records**: the rule record keeps `marker` and `malformed` and loses `work`; the reference record loses `marker`
    and `RULE-document-reference` loses its marker exemption; the parse memo changes its format version. →
-   `CAP-DOCS-document-model` section 3.6, planned rule **Marker record without work**, and section 3.4, planned rule
-   **Parse memo without marker references** (MUST).
+   `CAP-DOCS-document-model` section 3.6, rule **Marker record**, and section 3.4, rule **Parse memo**
+   (MUST).
 4. **Lookups**: `devkit docs evidence` and `devkit docs show` drop `work` and `work_status` from text and JSON. →
-   `CAP-DOCS-contract-evidence` sections 3.3 and 3.5, planned rules **Status in the report without work** and
-   **Rule text and status without work** (MUST).
+   `CAP-DOCS-contract-evidence` sections 3.3 and 3.5, rules **Status in the report** and **Rule text as
+   written** (MUST).
 5. **Planned rule with a test**: a `planned` rule with at least one counted test raises the notice
    `RULE_PLANNED_LINKED` in `devkit docs evidence` and `devkit docs show`, never changing the exit. →
-   `CAP-DOCS-contract-evidence` section 3.4, planned rule **Planned rule with a counted test** (MUST).
+   `CAP-DOCS-contract-evidence` section 3.4, rule **Planned rule with a counted test** (MUST).
 6. **Hygiene**: the `spec-planned-rules` extension keeps its name and reports `SPEC_PLANNED_MALFORMED`,
    `SPEC_PARTIAL_MALFORMED`, `SPEC_PLANNED_DOCUMENT_LIVE` and one `SPEC_PLANNED_INVENTORY` summary;
    `SPEC_PLANNED_WITHOUT_WORK` and `SPEC_PLANNED_WORK_ENDED` are retired. `SPEC_PLANNED_DOCUMENT_LIVE` relies on
    `SPEC-living-spec-status-unification` letting a `status: planned` document list entrypoints not built yet. →
-   `CAP-GOV-spec-rules` section 3.18,
-   planned rule **Planned inventory notices** (MUST).
+   `CAP-GOV-spec-rules` section 3.18, rule **Planned rule notices** (MUST).
 7. **No interface marker**: a planned rule states an unbuilt command or field in its prose; interface sections keep
    current entries only and `RULE-cli-contract` is unchanged, so no second marker system is added to non-rule
    content (`ADR-planned-direction-placement` driver "a marker is per rule").
