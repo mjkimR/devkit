@@ -13,7 +13,7 @@ targets:
 # [PROP-external-evidence-source-scoping-target] Scoped and degradable evidence sources target blueprint
 
 This is the future contract for `PROP-external-evidence-source-scoping`. The planned rules are written:
-`CAP-DOCS-contract-evidence` 3.3 rule 8, 3.5 rules 9 and 10 and 3.7 rules 7-14, and `CAP-VIEW-repository-viewer`
+`CAP-DOCS-contract-evidence` 3.3 rule 10, 3.5 rules 14 and 15 and 3.7 rules 7-14, and `CAP-VIEW-repository-viewer`
 section 6.1 rules 5-7. The rest below is the non-rule change Development makes. Facts are pinned to the Planning head
 (`MAT-external-evidence-source-scoping-planning-evidence`).
 
@@ -42,7 +42,7 @@ section 6.1 rules 5-7. The rest below is the non-rule change Development makes. 
   `evidence-report`, `lookup-without-collection`, `evidence-sources`, `source-run`, `source-validation` and
   `source-failure` stay) and move it to the replaced position; the new rules **Lookup with an unavailable source**, **Source scope enforcement**,
   **Unavailable source**, **Status without a source** and **Uncollected in the summary** keep their names. Renumber
-  the cross-references (`3.3 rule 8` back to `3.3 rule 1`, `3.7 rule 8` to `3.7 rule 2`, `3.7 rule 14` to `3.7 rule 4`, `3.7 rule 11` to
+  the cross-references (`3.3 rule 10` back to `3.3 rule 1`, `3.7 rule 8` to `3.7 rule 2`, `3.7 rule 14` to `3.7 rule 4`, `3.7 rule 11` to
   `13` to their final positions).
 - Restatements at landing of the exceptions rules "Status without a source" and "Uncollected in the summary" already
   state with precedence: 3.4 rule 1 (**Computed status**) ends "except a rule 3.7 rule 12 leaves without status";

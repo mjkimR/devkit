@@ -1,0 +1,42 @@
+kind: worker
+stage: direction-handoff
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-06T23:19:10.892236Z'
+status: needs_input
+summary: 'First Planning turn: status reviewing; settled the design as a devkit.docs.active_work extension point (devkit-docs) with a devkit-spec provider in features/scope reading the current checkout and local plan-*/dev-* branches from declared targets and exact owned files; planned rules in CAP-DOCS-document-lookup 3.7 (1-7), CAP-DOCS-contract-evidence 3.5 (9-13), CAP-DLV-proposal-planning 18-21, CAP-DLV-spec-bundles 10; PADR-active-work-overlay (supersedes in part ADR-rule-show); target-docs.md; owns gained ARCH-04-1, ARCH-05-2, devkit-docs README and base/errors.py. Challenger round 1: 5 of 6 findings folded, finding 4 open pending q2. Feedback: FB-planned-rule-cli-citation-guidance. Two questions (fallback, remote refs); dev_effort stays medium.'
+findings: []
+checks: {}
+diff_scope:
+  base: ''
+  head: cc54aac8213f458df5f9bab78647b73b373f80b7
+questions:
+- id: q1
+  title: Fallback without devkit-spec
+  prompt: Should devkit-docs show any active work on its own when no workflow package provides it?
+  context: 'The draft said devkit-docs would fall back to listing proposals and specs on the base that reference a document, for when no provider is installed. Planning dropped it: proposals reference 6 to 19 documents each, mostly for context, against 1 to 8 they actually change, so the fallback would mislabel context documents as "under change". It would also miss every proposal under Planning and every spec under Development, because those live on their own branches, and devkit-docs would have to interpret work statuses, which the layer split keeps out of it. The answer settles CAP-DOCS-document-lookup section 3.7 rule 3 before acceptance.
+
+    '
+  options:
+  - id: a
+    description: No fallback. Without a provider the overlay is empty and silent; only devkit-spec's provider supplies active work (current plan).
+    recommended: true
+  - id: b
+    description: Add the fallback. Without a provider, devkit-docs lists non-terminal proposals and specs on the base whose body references the document, marked as reference matches. Accepts false matches and no branch visibility, and devkit-docs reads work statuses.
+    recommended: false
+  allow_note: true
+- id: q2
+  title: Read remote-tracking branches too?
+  prompt: Should active-work discovery also read fetched remote branches (origin/plan-*, origin/dev-*), or only local branches?
+  context: 'The milestone asks for active work across the base and local plan-*/dev-* branches. The existing "reviewing" display in `devkit docs list` also reads fetched plan-* branches. Reading fetched branches shows work started in another clone once fetched, but a stale fetched branch, for example after a rejection or after the work finished, keeps reporting that work until someone runs `git fetch --prune`. This decides CAP-DLV-proposal-planning rule 18 and the remaining open challenger finding.
+
+    '
+  options:
+  - id: a
+    description: Local branches only, as the milestone states. Work in another clone is not shown; no stale-remote reports (current plan).
+    recommended: true
+  - id: b
+    description: Also read fetched remote branches, a local branch winning over a fetched one of the same name. Shows work from other clones; a stale fetched branch reports finished or rejected work until pruned.
+    recommended: false
+  allow_note: true
+activity_effort: medium

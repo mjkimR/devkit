@@ -1,0 +1,25 @@
+kind: reverify
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-06T23:35:34.722752Z'
+status: completed
+review: challenger-02.yaml
+summary: 'Round 2 folded at a53ffd554 and self-verified under review-loop section 2: both fixes apply the findings'' concrete suggested_action as written in the named locations (PADR clause 8 timing and nested-run note, PADR supersession sentence, target-docs Source sentence and 4.1/4.7 text, root pyproject.toml dropped from boundaries.owns as the finding suggests since no option edits it); no decision changed and the diff is limited to those lines. The question option states the after-landing timing. Review loop ends.'
+findings:
+- issue: 'The strict opt-in in PADR clause 8 omits its timing and documents: ci.yml runs only nightly, on manual dispatch and at release, never on push or pull request, so it catches a stale marker only after landing; target-docs Source still says no pyproject.toml changes unless the answer opts in, contradicting clause 8; docs/development/ci-cd.md Test Suite row is in neither target-docs nor boundaries.owns; root pyproject.toml stays in owns although the root-ini path was dropped'
+  evidence: .github/workflows/ci.yml:12-14,49; docs/development/ci-cd.md:25,65-69,169; docs/proposals/PROP-opt-in-contract-evidence/decisions/PADR-warning-contract-validation.md:166-178; docs/proposals/PROP-opt-in-contract-evidence/target-docs.md:186; docs/proposals/PROP-opt-in-contract-evidence/proposal.md:34
+  failure_condition: The user opts in expecting pre-landing blocking and gets a red nightly build on main, or Development edits pyproject.toml instead of ci.yml and leaves ci-cd.md stale
+  suggested_action: State the nightly/manual/release timing in the question option and clause 8; replace the target-docs pyproject.toml sentence with ci.yml and the ci-cd.md Test Suite row only if the answer opts in; drop root pyproject.toml from boundaries.owns; optionally note nested pytest runs inherit PYTEST_ADDOPTS
+  resolution: resolved
+  severity: P2
+- issue: 4.1 text, the 4.7 CONTRACT_MARKER_INVALID row and the PADR sentence superseding ADR-contract-marker-plugin clauses 4 and 5 give the collection error under strict validation only, omitting Escalated warning
+  evidence: docs/proposals/PROP-opt-in-contract-evidence/target-docs.md:56-58,68-72; docs/proposals/PROP-opt-in-contract-evidence/decisions/PADR-warning-contract-validation.md:185-186
+  failure_condition: An agent branching on CONTRACT_MARKER_INVALID under filterwarnings = error expects a warning and gets a collection error
+  suggested_action: Add 'or when the project's warning filters escalate it (Escalated warning)' to the 4.1 text, the 4.7 row and the PADR supersession sentence
+  resolution: resolved
+  severity: P3
+checks: {}
+diff_scope:
+  base: ''
+  head: a53ffd554183ed8f0e9b5c1cc2f01d52cbeabf21
