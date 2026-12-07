@@ -2,7 +2,7 @@
 id: PROP-execution-size-xl-screening
 title: Execution-size estimation and cohesive XL screening
 summary: "Estimate execution size from independent implementation bundles and verified dependency stages. Screen proposals for separable outcomes and confirm cohesive XL work at plan-accept."
-status: draft
+status: reviewing
 created_at: 2026-12-07
 target_area: capabilities/delivery/
 priority: high
