@@ -2,7 +2,7 @@
 id: SPEC-sync-orphan-override-notice
 title: Sync notice for overrides of removed assets
 summary: Make devkit sync emit a stable notice, with an action naming devkit override list, when a project override targets an asset that no selected bundle ships any longer, so a bundle move or removal does not leave overrides silently inert.
-status: in-progress
+status: completed
 created: 2026-12-07
 related_capabilities: [CAP-DIST-workspace-ownership, CAP-DIST-sync-and-transactions]
 related_usecases: []

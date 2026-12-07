@@ -1,0 +1,14 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T09:42:19.796432Z'
+status: completed
+summary: 'Worker self-verification of the reconcile-check-01 P2 fix: CAP-DIST-workspace-ownership §3 bullet and the reference OVERRIDE_ORPHANED row now state that the message and target_files are sorted by bundle, then asset, matching orphaned_overrides and the AC-03 test; no other target changed. Medium effort: no repeat reviewer call.'
+findings: []
+checks:
+  rules: PASS uv run devkit rules check on both docs and the unit
+diff_scope:
+  base: 6ca272282494e8b1c90a02404baf0e39efee48a2
+  head: 7951971bc83999c2cb9324edfc98c5ec43a0c1e4
+activity_effort: medium
