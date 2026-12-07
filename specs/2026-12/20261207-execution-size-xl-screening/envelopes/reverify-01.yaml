@@ -1,0 +1,16 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T06:27:25.680941Z'
+status: completed
+review: review-01.yaml
+summary: 'Implementer verified the P3 fix: next-work.md and CAP-HARN-agent-guidance now scope the screen to an XL label predating the bundle/wave bands, matching backlog.md and CAP-DLV-proposal-planning; test_backlog_roles_guidance.py 14 passed, rules check and lint pass.'
+findings:
+- issue: spec-next and CAP-HARN-agent-guidance recommend the split screen for every draft labelled XL, while backlog.md and CAP-DLV-proposal-planning scope it to a pre-existing XL label
+  evidence: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-next/references/next-work.md:22-23; docs/capabilities/harness/CAP-HARN-agent-guidance.md:460; backlog.md.jinja:29; CAP-DLV-proposal-planning.md:170-171
+  failure_condition: A draft newly estimated XL under the bundle/wave bands and already screened is re-screened before Planning only because of its label
+  suggested_action: Narrow next-work.md and CAP-HARN to an XL label predating the bundle/wave bands, and update the matching test tokens
+  resolution: resolved
+  severity: P3
+checks: {}
