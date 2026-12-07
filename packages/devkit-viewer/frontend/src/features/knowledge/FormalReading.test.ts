@@ -69,6 +69,52 @@ afterEach(() => {
 	cleanup();
 	vi.unstubAllGlobals();
 });
+const livingSpec = [
+	['CAP', 'capabilities/documents', 'CAP-DOCS-'],
+	['UC', 'usecases/documents', 'UC-'],
+	['UX', 'ux/viewer', 'UX-'],
+	['ARCH', 'architecture', 'ARCH-01-']
+] as const;
+describe.each(livingSpec)('%s Living Spec status', (_kind, dir, idPrefix) => {
+	it(
+		'hides retired until Include retired is selected and labels each chapter status',
+		{
+			tags: [
+				'CAP-VIEW-repository-viewer#retirement',
+				'CAP-VIEW-repository-viewer#living-spec-status-labels'
+			]
+		},
+		async () => {
+			const files = {
+				[`docs/${dir}/${idPrefix}current.md`]: page(`${idPrefix}current`),
+				[`docs/${dir}/${idPrefix}next.md`]: page(`${idPrefix}next`).replace(
+					'status: active',
+					'status: planned'
+				),
+				[`docs/${dir}/${idPrefix}old.md`]: page(`${idPrefix}old`).replace(
+					'status: active',
+					'status: " Retired "'
+				)
+			};
+			render(KnowledgeViews, props(repository(files)));
+			await waitFor(() => expect(document.querySelectorAll('.chapter')).toHaveLength(2));
+			const labels = () =>
+				[...document.querySelectorAll('.chapter .decision-status')].map((el) => el.textContent);
+			expect(labels()).toEqual(expect.arrayContaining(['active', 'planned']));
+			const styled = (name: string) =>
+				document.querySelectorAll(`.chapter .decision-status.status-${name}`);
+			expect([styled('active').length, styled('planned').length, styled('retired').length]).toEqual(
+				[1, 1, 0]
+			);
+			await fireEvent.click(screen.getByRole('checkbox', { name: 'Include retired' }));
+			await waitFor(() => expect(document.querySelectorAll('.chapter')).toHaveLength(3));
+			expect(labels()).toHaveLength(3);
+			expect(styled('retired')).toHaveLength(1);
+			await fireEvent.click(screen.getByRole('checkbox', { name: 'Include retired' }));
+			await waitFor(() => expect(document.querySelectorAll('.chapter')).toHaveLength(2));
+		}
+	);
+});
 describe.each(roles)('%s real reading surfaces', (prefix, dir) => {
 	it(
 		'searches aliases/body and exposes retired only explicitly or as a direct target',

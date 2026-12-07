@@ -1,5 +1,11 @@
 <script lang="ts">
-	import { ID_PATTERN, identityResolver, isArtifactPath, formalArea } from '../../api/identity';
+	import {
+		ID_PATTERN,
+		identityResolver,
+		isArtifactPath,
+		isRetiredLivingSpec,
+		formalArea
+	} from '../../api/identity';
 	import SupportingArtifact from '../document/SupportingArtifact.svelte';
 	import { planningDataSource } from '../../api/planning';
 	import { tick, untrack } from 'svelte';
@@ -238,9 +244,7 @@
 	const book = $derived.by(() => {
 		const matches = scoped.filter(
 			(doc) =>
-				(includeRetired ||
-					doc.meta.status !== 'retired' ||
-					!/^(?:DESIGN|DOMAIN|OPS)-/.test(String(doc.meta.id))) &&
+				(includeRetired || !isRetiredLivingSpec(doc)) &&
 				(!query ||
 					`${doc.title} ${doc.meta.id ?? ''} ${Array.isArray(doc.meta.aliases) ? doc.meta.aliases.filter((value: unknown) => typeof value === 'string').join(' ') : ''} ${doc.meta.summary ?? ''} ${doc.body}`
 						.toLowerCase()

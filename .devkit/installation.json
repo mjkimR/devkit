@@ -2046,7 +2046,7 @@
     },
     ".devkit/managed/docs/AGENTS.md": {
       "mode": 420,
-      "sha256": "9a097f8a0f78aba01b8d203f25d11acd611a53da3ca2ace683e02a8dcae71382"
+      "sha256": "02e9d4328918ce9c5bbd46a5b80e59745f2938d01ae9c6e0ed93778911188265"
     },
     ".devkit/managed/docs/bundle.toml": {
       "mode": 420,
@@ -2062,7 +2062,7 @@
     },
     ".devkit/managed/docs/instructions/capability-writing.md": {
       "mode": 420,
-      "sha256": "1856f7ea4376b95ab0b7f6719e234a17b0d234ed3d4e2d483238e9d3e83bcf32"
+      "sha256": "fc320a2cc3cc0bb8b9d29635297276c9e0739afb496d83f972d23c979687b8b1"
     },
     ".devkit/managed/docs/instructions/contract-authoring.md": {
       "mode": 420,
@@ -2086,7 +2086,7 @@
     },
     ".devkit/managed/docs/instructions/living-spec-writing.md": {
       "mode": 420,
-      "sha256": "2af0efc73e8f06fa18b3bb2da493cfc5825d4fb9869f89c19869ab2cb9ec0649"
+      "sha256": "0e367d41d3dec8a1bcf450814a900abfb1ff4628bd210fd6128da7b51ef66f2e"
     },
     ".devkit/managed/docs/instructions/operations-writing.md": {
       "mode": 420,
@@ -2114,7 +2114,7 @@
     },
     ".devkit/managed/docs/rules/code_entrypoints/guide.md": {
       "mode": 420,
-      "sha256": "e27cbbf86a916053e2bdcfa9f0ee923c3b213f47a7820dcaba9da289f85dc06d"
+      "sha256": "1b30a17de1189390f843e1c3a23e3cbba055a812b4fec7372d3fa98e6b915095"
     },
     ".devkit/managed/docs/rules/code_entrypoints/rule.py": {
       "mode": 420,
@@ -2122,7 +2122,7 @@
     },
     ".devkit/managed/docs/rules/code_entrypoints/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "6b0d44132ba26d578aa87eedaa3ae0db0b43c77e09b267fe6259d55157e5ad31"
+      "sha256": "8ba5d0032d85543b1115b020367d897fd9e616dcbc989f603c0eec867a5b6434"
     },
     ".devkit/managed/docs/rules/decision_supersession/guide.md": {
       "mode": 420,
@@ -2174,7 +2174,7 @@
     },
     ".devkit/managed/docs/rules/spec_format/guide.md": {
       "mode": 420,
-      "sha256": "a6663e930351591da08ac6c71ccbcfdb1988428262f8fc641022598dcb25a45d"
+      "sha256": "d6d2c4074b7a8f9a4af3075428a9d117d1cb26db0c8671a9bdbb97fe1f6f4a86"
     },
     ".devkit/managed/docs/rules/spec_format/rule.py": {
       "mode": 420,
@@ -2182,7 +2182,7 @@
     },
     ".devkit/managed/docs/rules/spec_format/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "088a9724fe26d340b791d987c649c5bc1cc55a75716a9dd73ea5bf57b2c8d7c0"
+      "sha256": "90637e7d0ea9a17cc69532fe7d5b6d55ae9f0284dd05329ea23841779f7f2ca4"
     },
     ".devkit/managed/docs/rules/steering_documents/guide.md": {
       "mode": 420,
@@ -2198,7 +2198,7 @@
     },
     ".devkit/managed/docs/rules/traceability_link/guide.md": {
       "mode": 420,
-      "sha256": "8726e55ff663b77e98f74c5ad6d8b6c9c090f2916ba40cdcccf6022cafc105bd"
+      "sha256": "dd51c665303dfee51ca9fa7cd30d5be2f7c87828fe90a2f2dc3fd84c8b47153e"
     },
     ".devkit/managed/docs/rules/traceability_link/rule.py": {
       "mode": 420,
@@ -2206,11 +2206,11 @@
     },
     ".devkit/managed/docs/rules/traceability_link/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "1237d910cbed48ae61efce338f4e8054b99f5e367714e1fdf7fe5351e50ad475"
+      "sha256": "ee3adede3fdb5d8a99581bc445ad04a705135e880c97e51da750e71457684a5b"
     },
     ".devkit/managed/docs/rules/ux_coverage/guide.md": {
       "mode": 420,
-      "sha256": "5a45f0ca045d4db59cf46cddc3b0079447508b9de5a35ebba72eaf084a84ce12"
+      "sha256": "c6ea7d7118db4cb5e8a6e60233248212c77ffe3910472c763c7fbf8dbfad935e"
     },
     ".devkit/managed/docs/rules/ux_coverage/rule.py": {
       "mode": 420,
@@ -2218,11 +2218,11 @@
     },
     ".devkit/managed/docs/rules/ux_coverage/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "4f1174969a6f9ef3ea1d3dd7dfce838f5a5f790f9e9589406081c1b5bbe4f780"
+      "sha256": "aa1319c5d1da03ca274af990c2835d4ba807a15010f1373cf8bfb897dd6c8319"
     },
     ".devkit/managed/docs/rules/ux_links/guide.md": {
       "mode": 420,
-      "sha256": "6d250e9546e9363880d5bae758514f780c3daa5fcfbdb023fa4755784fe3ee03"
+      "sha256": "6e42326b6991979d82e85cd3b142f10fab4aadc2f851ae707d0d9cea88445381"
     },
     ".devkit/managed/docs/rules/ux_links/rule.py": {
       "mode": 420,
@@ -2230,11 +2230,11 @@
     },
     ".devkit/managed/docs/rules/ux_links/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "ee0392237ec078fcfdce5382a85623fb134895ec84335170100ce4aea4ef7947"
+      "sha256": "f186dd9f9799a2be45387ae193916e17ecdd9c08894b593c9cb4a17a18f1ba61"
     },
     ".devkit/managed/docs/templates/capability.md": {
       "mode": 420,
-      "sha256": "569e0ccbe5a836c20539896c249abe2f63c51cc923bd27afcb0846943204697b"
+      "sha256": "bfe44f8a7c95e454c62c8e4d25e51672cf6392fe9862f682d60ae3240e2846d2"
     },
     ".devkit/managed/docs/templates/decision.md": {
       "mode": 420,
@@ -2242,11 +2242,11 @@
     },
     ".devkit/managed/docs/templates/design.md": {
       "mode": 420,
-      "sha256": "937046a7666cac8d6dad96db521cc8c83d8624ce57e925b3d97fae2c9ba07f40"
+      "sha256": "4545ca2cc049ef40f85828a08cabe84c15ad81ed98e645e3462ec0930d37ab18"
     },
     ".devkit/managed/docs/templates/domain.md": {
       "mode": 420,
-      "sha256": "55b29ec31c9a41dfb211b85bd0f41ae38b27859533e2fa2092d235f428334833"
+      "sha256": "73a14d5042566ff58c64e9f39186273bfc01d4d5f9b67064e43a9695cb28490f"
     },
     ".devkit/managed/docs/templates/milestone.md": {
       "mode": 420,
@@ -2254,7 +2254,7 @@
     },
     ".devkit/managed/docs/templates/operations.md": {
       "mode": 420,
-      "sha256": "c5227cad11399dcf8476451399424b9e72d3dae3a6c6e39a0827e095497ba197"
+      "sha256": "d160de0afd2b48332c2eb95d8d12186ccc3a15285e0cc14e733170d6f9cc8aad"
     },
     ".devkit/managed/docs/templates/reference.md": {
       "mode": 420,
@@ -2262,11 +2262,11 @@
     },
     ".devkit/managed/docs/templates/usecase.md": {
       "mode": 420,
-      "sha256": "c9aac62977140abb271c3608d1933746ea8f1bacc50e8a75ae29f9b77ad21e89"
+      "sha256": "bc8c55b455ecf14ac22e501273de1cc02d1c486a7db02144c95ed87a65ca2bcf"
     },
     ".devkit/managed/docs/templates/ux.md": {
       "mode": 420,
-      "sha256": "0bdf56af39e2e2086a55227dd1adde373245de68336dd7c5e18aaac30ea3756b"
+      "sha256": "7a4575373b1f8a03106a6507433028d506597f84eca97fac5b433409a418a24c"
     },
     ".devkit/managed/harness/AGENTS.md": {
       "mode": 420,

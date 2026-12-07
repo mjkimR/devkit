@@ -124,3 +124,60 @@ def test_terminal_documents_stay_out_of_the_rules_history(settled: Path) -> None
     old = index.resolve("ADR-old")
     assert index.is_terminal(old) and index.is_browsing_historical(old)
     assert not index.is_historical(old)
+
+
+@pytest.fixture
+def retired_living(workspace: Path, write: Write) -> Path:
+    for status, suffix in (("active", "kept"), ("retired", "old"), ('" Retired "', "gone")):
+        write(f"docs/capabilities/a/CAP-A-{suffix}.md", _doc(f"CAP-A-{suffix}", status=status, title="Slow sync"))
+        write(f"docs/usecases/a/UC-{suffix}.md", _doc(f"UC-{suffix}", status=status, title="Slow sync"))
+        write(f"docs/ux/a/UX-{suffix}.md", _doc(f"UX-{suffix}", status=status, title="Slow sync"))
+        write(f"docs/architecture/ARCH-01-{suffix}.md", _doc(f"ARCH-01-{suffix}", status=status, title="Slow sync"))
+    return workspace
+
+
+@pytest.mark.contract("CAP-DOCS-document-model#terminal-statuses")
+def test_retired_living_spec_documents_are_historical(retired_living: Path) -> None:
+    kinds = ("capability", "usecase", "ux", "architecture")
+    listed = _docs("list", *kinds, workspace=retired_living)
+    assert sorted(_ids(listed)) == ["ARCH-01-kept", "CAP-A-kept", "UC-kept", "UX-kept"]
+    assert listed.stdout.splitlines()[-2].endswith(" hidden=8]")
+    every = _docs("list", *kinds, "--history", workspace=retired_living)
+    assert len(_ids(every)) == 12
+    retired = _docs("list", *kinds, "--status", "retired", workspace=retired_living)
+    assert len(_ids(retired)) == 8 and "CAP-A-kept" not in _ids(retired)
+    found = _docs("search", "slow", "sync", "--mode", "lexical", "--format", "json", workspace=retired_living)
+    assert sorted(hit["id"] for hit in json.loads(found.stdout)["hits"]) == [
+        "ARCH-01-kept", "CAP-A-kept", "UC-kept", "UX-kept",
+    ]  # fmt: skip
+    resolved = _docs("resolve", "CAP-A-gone", workspace=retired_living)
+    assert resolved.exit_code == 0 and resolved.stdout.startswith("[DOCUMENT: CAP-A-gone kind=capability ")
+
+
+@pytest.mark.contract("CAP-DOCS-document-model#terminal-statuses")
+def test_retired_living_spec_documents_stay_queryable_and_out_of_default_evidence(
+    retired_living: Path, write: Write, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from devkit_docs.features.evidence.models.evidence import EvidenceIndex
+    from devkit_docs.features.evidence.repositories.collection import CollectionRun
+    from devkit_docs.features.evidence.usecases import collect as collect_module
+
+    for suffix, status in (("kept", "active"), ("old", "retired")):
+        write(
+            f"docs/capabilities/a/CAP-A-{suffix}.md",
+            _doc(f"CAP-A-{suffix}", status=status, title="Slow sync", usecases=f"[UC-{suffix}]")
+            + "\n## 3. Rules\n\n1. **Sync**: the sync rule.\n",
+        )
+    empty = json.dumps(EvidenceIndex(0, {}).to_dict())
+    monkeypatch.setattr(collect_module, "run_collection", lambda root, python: CollectionRun(0, "0 tests", empty))
+    evidence = _docs("evidence", "--format", "json", workspace=retired_living)
+    assert evidence.exit_code == 0, evidence.output
+    assert [rule["id"] for rule in json.loads(evidence.stdout)["rules"]] == ["CAP-A-kept#sync"]
+    named = json.loads(_docs("evidence", "CAP-A-old", "--format", "json", workspace=retired_living).stdout)
+    assert [rule["id"] for rule in named["rules"]] == ["CAP-A-old#sync"]
+    refs = _docs("refs", "CAP-A-old", workspace=retired_living)
+    assert refs.exit_code == 0 and "UC-old" in refs.stdout
+    every = _docs(
+        "search", "slow", "sync", "--mode", "lexical", "--history", "--format", "json", workspace=retired_living
+    )
+    assert {"UC-old", "UX-old", "ARCH-01-old"} <= {hit["id"] for hit in json.loads(every.stdout)["hits"]}

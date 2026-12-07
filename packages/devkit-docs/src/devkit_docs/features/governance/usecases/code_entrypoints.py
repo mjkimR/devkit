@@ -10,7 +10,8 @@ Checks the capabilities and use cases (``docs/capabilities/``, ``docs/usecases/`
   missing). A snapshot run (``check --staged``, ``--ci``) checks against the snapshot's tree, where an empty
   directory does not exist.
 
-An omitted field and an empty list pass. Not fixable: the rule never guesses whether the code moved or the
+An omitted field and an empty list pass. A ``status: planned`` document's paths need not exist and are not reported
+for a snapshot deletion (``ADR-living-spec-lifecycle-status``); a retired document keeps every check. Not fixable: the rule never guesses whether the code moved or the
 declaration is obsolete. Reported for the targeted documents (devkit's targeting) and, in a snapshot run, also for
 every current document that declares a path the diff deletes: a commit that removes code without touching the
 document declaring it is caught by the commit gate and CI, not only by a whole-workspace run.
@@ -25,7 +26,7 @@ from devkit_core.core import FrontmatterError
 from devkit_core.core.frontmatter import locate
 
 from devkit_docs.base.errors import EntrypointsPathError
-from devkit_docs.features.documents import Document, DocumentIndex, definition, field_node
+from devkit_docs.features.documents import PLANNED, Document, DocumentIndex, definition, field_node, living_status
 from devkit_docs.features.governance import document_index, reportable
 from devkit_docs.features.governance.services.entrypoint_paths import entrypoint_bearing, exists
 from devkit_docs.utils.paths import covers, normalize
@@ -78,7 +79,7 @@ class CodeEntrypointsRule(BaseRule):
             except EntrypointsPathError as exc:
                 found.append(self._violation(document, line, exc.message))
                 continue
-            if not exists(ctx.workspace_root, path):
+            if not _planned(document) and not exists(ctx.workspace_root, path):
                 found.append(
                     self._violation(document, line, f"Dead code entrypoint: {item!r} (missing or outside workspace)")
                 )
@@ -88,6 +89,12 @@ class CodeEntrypointsRule(BaseRule):
         return Violation(rule_id=self.id, file=document.path, line=line, message=message, remediation=REMEDIATION)
 
 
+def _planned(document: Document) -> bool:
+    """Whether ``document`` describes code not built yet (``status: planned``, ``CAP-TRACE-code-entrypoints`` 3.2 rule
+    5): its paths need not exist, while the list, string and path-contract checks still apply."""
+    return living_status(document.frontmatter.get("status")) == PLANNED
+
+
 def _declares_deleted(ctx: RuleContext, index: DocumentIndex, document: Document) -> bool:
     """In a snapshot run, whether a current, non-excluded document declares a path the diff deletes.
 
@@ -95,7 +102,7 @@ def _declares_deleted(ctx: RuleContext, index: DocumentIndex, document: Document
     declaring it would otherwise pass, so such a document is checked too.
     """
     snapshot = ctx.snapshot
-    if snapshot is None or not snapshot.deleted or index.is_historical(document):
+    if snapshot is None or not snapshot.deleted or index.is_historical(document) or _planned(document):
         return False
     if any(match_path(pattern, document.path) for pattern in ctx.exclude):
         return False

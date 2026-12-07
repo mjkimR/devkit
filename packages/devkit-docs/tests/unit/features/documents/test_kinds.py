@@ -6,7 +6,17 @@ from dataclasses import replace
 
 import pytest
 
-from devkit_docs.features.documents import TERMINAL_STATUSES, Kind, KindTableError, definition, definitions, kind_of
+from devkit_docs.features.documents import (
+    LIVING_SPEC_STATUSES,
+    TERMINAL_STATUSES,
+    FormatScope,
+    Kind,
+    KindTableError,
+    definition,
+    definitions,
+    kind_of,
+    living_status,
+)
 from devkit_docs.features.documents.models import ids, kinds
 from devkit_docs.features.documents.models.kinds import ROWS, Layout, Summary, by_prefix, relation_prefixes, validate
 from devkit_docs.features.documents.repositories import memo
@@ -47,6 +57,10 @@ def test_the_id_grammar_keeps_its_values() -> None:
         Kind.FEEDBACK: frozenset({"resolved", "promoted", "dismissed", "forwarded"}),
         Kind.DECISION: frozenset({"superseded"}),
         Kind.PROPOSAL: frozenset({"rejected"}),
+        Kind.CAPABILITY: frozenset({"retired"}),
+        Kind.USECASE: frozenset({"retired"}),
+        Kind.UX: frozenset({"retired"}),
+        Kind.ARCHITECTURE: frozenset({"retired"}),
         Kind.DESIGN: frozenset({"retired"}),
         Kind.DOMAIN: frozenset({"retired"}),
         Kind.OPERATIONS: frozenset({"retired"}),
@@ -92,9 +106,11 @@ def test_the_rows_keep_each_kind_fact() -> None:
         Kind.PROPOSAL: "proposal.md",
         Kind.SPEC: "spec.md",
     }
+    living = {row.kind for row in definitions() if row.living_spec}
     assert {row.kind: row.default_status for row in definitions() if row.default_status != "draft"} == {
         Kind.FEEDBACK: "open",
         Kind.MILESTONE: "planned",
+        **dict.fromkeys(living, "planned"),
     }
     assert relation_prefixes() == {
         "usecases": "UC-",
@@ -176,3 +192,18 @@ def test_a_kind_without_a_row_raises(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_the_parse_memo_fingerprint_covers_the_table() -> None:
     assert "devkit_docs.features.documents.models.kinds" in memo.fingerprint_modules()
+
+
+@pytest.mark.contract("CAP-DOCS-document-model#living-spec-status", "CAP-DOCS-document-model#terminal-statuses")
+def test_every_living_spec_kind_shares_one_status_vocabulary() -> None:
+    living = [row for row in definitions() if row.living_spec]
+    assert {row.kind for row in living} == {
+        Kind.CAPABILITY, Kind.USECASE, Kind.UX, Kind.ARCHITECTURE, Kind.DESIGN, Kind.DOMAIN, Kind.OPERATIONS,
+    }  # fmt: skip
+    assert LIVING_SPEC_STATUSES == ("planned", "active", "retired")
+    for row in living:
+        assert row.terminal_statuses == frozenset({"retired"}), row.kind
+        assert row.default_status == "planned", row.kind
+        assert row.format_scope is FormatScope.EVERY_ROOT, row.kind
+    assert living_status("  Retired ") == "retired"
+    assert living_status(None) is None and living_status(3) is None

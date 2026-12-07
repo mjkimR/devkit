@@ -41,7 +41,7 @@ def test_a_ux_document_is_indexed_listed_and_searched(workspace: Path, write: Wr
 def test_format_and_summary_rules_check_ux_documents(tmp_path: Path) -> None:
     files = {
         LOGIN: TEXT.replace("status: draft\n", ""),
-        "docs/packages/api/ux/account/UX-pick.md": "---\nid: UX-pick\ntitle: Pick\nstatus: draft\n---\n# [UX-pick] P\n",
+        "docs/packages/api/ux/account/UX-pick.md": "---\nid: UX-pick\ntitle: Pick\nstatus: planned\n---\n# [UX-pick] P\n",
         ".devkit/config.toml": '[[tool.docs.namespaces]]\nname = "api"\npath = "packages/api"\n',
     }
     formats = [(v.file, v.message) for v in check(SpecFormatRule(), tmp_path, files)]

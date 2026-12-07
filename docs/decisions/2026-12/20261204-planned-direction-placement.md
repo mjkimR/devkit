@@ -9,6 +9,8 @@ created_at: 2026-12-03
 
 # [ADR-planned-direction-placement] Accepted direction lives in capability bodies, not target-docs
 
+Superseded in part by `ADR-living-spec-lifecycle-status`: clause 7, which admits marked rules as the only place unbuilt behavior is written in `docs/`; a `status: planned` Living Spec document is the other place.
+
 ## 1. Context & Problem Statement
 
 Three texts say the Living Spec holds current behavior only: the docs bundle constitution ("`docs/` describes

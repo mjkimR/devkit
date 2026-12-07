@@ -1,7 +1,7 @@
 ---
 id: CAP-DOCS-document-model
 title: Document Model
-summary: "Markdown identity, references, capability rule IDs and their planned, partial and review markers, indexing and parsing, including ADR supersession validation, flat terminal milestone storage, and the independent docs bundle of shared formats, writing guidance and document rules."
+summary: "Markdown identity, the shared Living Spec status, references, capability rule IDs and their markers, indexing and parsing, including ADR supersession validation, flat terminal milestone storage, and the independent docs bundle of shared formats, writing guidance and document rules."
 area: documents
 status: active
 usecases:
@@ -90,10 +90,14 @@ become graph edges.
    so its feedback MUST NOT become historical through the bundle's status (`SPEC-open-feedback-and-progress`); open
    feedback stays current, and feedback of a terminal status is historical by rule 8. Milestones whose status is done or dropped are also historical: hidden from browsing/search by default, resolvable and available with `--history`; rules check them only when explicitly targeted. A user-decided merge into a broader theme milestone MAY delete one; its ID then resolves as an alias of the theme (`ADR-roadmap-and-milestones-ledger`).
 8. **Terminal statuses**: a document whose own status is terminal for its kind, compared case-insensitively, is
-   historical for browsing and search whatever bundle holds it: feedback `resolved`, `promoted`, `dismissed` and
-   `forwarded`, decision `superseded`, proposal `rejected`, design/domain/operations `retired` (`ADR-terminal-statuses-are-historical`). Browsing and
-   search MUST hide it unless `--history` is passed (or `list --status` names its status, `CAP-DOCS-document-lookup`);
-   its ID stays resolvable and its references queryable while the document exists. Eligible resolved feedback may be deleted during consolidation (`ADR-feedback-lifecycle-ledger`). Unlike rule 7, the rules keep checking it on every run.
+   historical for browsing and search whatever bundle holds it: feedback `resolved`, `promoted`, `dismissed` and `forwarded`,
+   decision `superseded`, proposal `rejected`, and `retired` for capability, use case, UX, architecture, design,
+   domain and operations documents (`ADR-terminal-statuses-are-historical`, `ADR-living-spec-lifecycle-status`).
+   Browsing and search MUST hide it unless `--history` is passed (or `list --status` names its status,
+   `CAP-DOCS-document-lookup`); its ID stays resolvable and its references queryable while the document exists.
+   Eligible resolved feedback may be deleted during consolidation (`ADR-feedback-lifecycle-ledger`). Unlike rule 7,
+   the rules keep checking it on every run, except where a rule names a status it does not check
+   (`CAP-GOV-spec-rules`).
 
 9. **Steering documents**: `docs/steering/` holds project-wide background that is neither a contract nor evidence
    (`ADR-steering-documents`): one Markdown file per topic directly in the directory, with only `title` and
@@ -106,22 +110,12 @@ become graph edges.
    `devkit get-context docs` lists every root steering file's `title` and `summary` and, inside a package, that
    namespace's (`CAP-DIST-context-and-playbooks`); `RULE-steering-documents` bounds each directory and
    `RULE-document-reference` resolves the IDs they cite (`CAP-GOV-spec-rules`).
-10. **Living Spec status**: [planned: PROP-living-spec-status-unification] The frontmatter `status` of a capability,
-    use case, UX, architecture, design, domain or operations document MUST be exactly `planned` (it describes
-    behavior or structure that is not built yet), `active` (it describes the current state) or `retired` (it no
-    longer applies and is kept as history), written in lower case; execution-workflow statuses belong only to
-    milestones, proposals and spec bundles. Every behavior that depends on a Living Spec status MUST compare the value
-    trimmed and case-insensitively (`PADR-living-spec-lifecycle-status`, `RULE-spec-format`).
-11. **Terminal statuses of every kind**: [planned: PROP-living-spec-status-unification] Replaces **Terminal
-    statuses**. A document whose own status is terminal for its kind, compared case-insensitively, is historical for
-    browsing and search whatever bundle holds it: feedback `resolved`, `promoted`, `dismissed` and `forwarded`,
-    decision `superseded`, proposal `rejected`, and `retired` for capability, use case, UX, architecture, design,
-    domain and operations documents (`ADR-terminal-statuses-are-historical`, `PADR-living-spec-lifecycle-status`).
-    Browsing and search MUST hide it unless `--history` is passed (or `list --status` names its status,
-    `CAP-DOCS-document-lookup`); its ID stays resolvable and its references queryable while the document exists.
-    Eligible resolved feedback may be deleted during consolidation (`ADR-feedback-lifecycle-ledger`). Unlike rule 7,
-    the rules keep checking it on every run, except where a rule names a status it does not check
-    (`CAP-GOV-spec-rules`).
+10. **Living Spec status**: The frontmatter `status` of a capability, use case, UX, architecture, design, domain or
+    operations document MUST be exactly `planned` (it describes behavior or structure that is not built yet),
+    `active` (it describes the current state) or `retired` (it no longer applies and is kept as history), written in
+    lower case; execution-workflow statuses belong only to milestones, proposals and spec bundles. Every behavior
+    that depends on a Living Spec status MUST compare the value trimmed and case-insensitively
+    (`ADR-living-spec-lifecycle-status`, `RULE-spec-format`).
 
 Proposal-local feedback also stays current while a proposal returned for decomposition awaits deletion. Handoff carries open feedback
 into the spec; Host deletion without handoff preserves it in the month-level backlog
@@ -257,7 +251,7 @@ is the one exception, built from the rows at import (`packages/devkit-docs/tests
 table MUST NOT hold a template field: templates stay bundle files that no code reads.
 
 The `ux` row (`ADR-ux-screens`) is a Living Spec, area-scoped kind with an always-required summary, a heading
-token, no `entrypoints`, no terminal status (statuses `draft`, `active`, `deprecated`) and no relation field that
+token, no `entrypoints`, the Living Spec statuses and terminal `retired` of section 3.1 and no relation field that
 takes its IDs: a use case cites a UX ID in step prose, and `RULE-ux-links` and `RULE-ux-coverage` check those
 citations against the UX document's Interactions table (`CAP-GOV-spec-rules`).
 
@@ -269,8 +263,8 @@ in the first segment. All three are Living Spec kinds in every docs root. A desi
 `<docs-root>/designs/<area>/DESIGN-<slug>/` with the anchor `design.md`, whose directory name is the ID. A domain
 document is `area`-scoped: the file `<docs-root>/domain/<area>/DOMAIN-<slug>.md`. Both MUST declare `area` equal to
 their area directory; an area is a directory name the project chooses, and no registry lists valid areas. Operations
-documents stay `flat` at `<docs-root>/operations/OPS-<slug>.md` and MUST omit `area`. Status MUST be exactly
-draft, active or retired, with draft the template/fix default. Retirement hides default browse/search but keeps
+documents stay `flat` at `<docs-root>/operations/OPS-<slug>.md` and MUST omit `area`. Status follows section 3.1
+rule 10. Retirement hides default browse/search but keeps
 resolve/refs/aliases and governance checks active. Use prose and optional related_* successor edges for retirement,
 not ADR supersession. DOMAIN/OPS MUST omit entrypoints; DESIGN MAY declare safe existing workspace-relative paths.
 Role documents MUST omit proposal, decomposed_from, depends_on, milestone, supersedes and superseded_by. Existing
@@ -511,7 +505,7 @@ service, docs-to-spec import or implicit delivery lifecycle is introduced.
 | --- | --- | --- |
 | `id` | string | The document ID. |
 | `reconcile_id` | string | The ID of a reconcile record (used when `id` is absent). |
-| `status` | string | Lifecycle status; `completed` on a `spec.md` makes its bundle historical, its feedback aside; a terminal status makes the document historical for browsing (rule 8). |
+| `status` | string | Lifecycle status (section 3.1 rule 10 for Living Spec kinds); `completed` on a `spec.md` makes its bundle historical, its feedback aside; a terminal status makes the document historical for browsing (rule 8). |
 | `title` | string | Display title (any language). |
 | `summary` | string | One or two English sentences; embedded by search. |
 | `area` | string | Area of a capability, use case, UX, design or domain document (its area directory). |

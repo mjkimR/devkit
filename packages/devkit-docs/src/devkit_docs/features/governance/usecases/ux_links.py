@@ -16,6 +16,10 @@ Over every current UX document (kind ``ux``; parsing in ``governance.services.ux
   or ``modal`` not reachable from the use case's entries (panels are exempt from both);
 - a use case step citing the document while its ``usecases`` does not list the use case.
 
+Between a UX document and a listed use case of different Living Spec statuses, or with a retired end, the step
+citation, terminal and reachability reports are lifted (``ADR-living-spec-lifecycle-status``); every other report
+applies whatever the statuses.
+
 A finding that concerns a use case too is reported on the UX document, or on the use case (at the step's line) when
 only the use case is in the run, as ``RULE-traceability-link`` does for its targeted side. A use case or ID that does
 not resolve is ``RULE-document-reference``'s and is skipped here. Nothing is fixable.
@@ -30,7 +34,7 @@ from devkit_agt.features.rules.services.builtins import BaseRule
 
 from devkit_docs.features.documents import Document
 from devkit_docs.features.governance import document_index, reportable
-from devkit_docs.features.governance.services.ux import ELEMENTS, Model, UseCase, UxDocument, model
+from devkit_docs.features.governance.services.ux import ELEMENTS, Model, UseCase, UxDocument, agrees, model
 
 RULE_ID = "RULE-ux-links"
 COLUMNS = "Trigger | Step | From | To | Target | Capability | Feedback"
@@ -151,7 +155,7 @@ def _links(flows: Model, screen: UxDocument, add: Add) -> None:
                     f"Name a step or extension key of {ref.usecase} (renumbered steps change their keys)",
                     usecase=usecase.document,
                 )
-            elif screen.id not in step.screens:
+            elif screen.id not in step.screens and agrees(screen.document, usecase.document):
                 add(
                     screen,
                     row.line,
@@ -200,6 +204,8 @@ def _flow(flows: Model, screen: UxDocument, add: Add) -> None:
     if screen.element not in ("screen", "modal"):
         return
     for usecase in _served(flows, screen):
+        if not agrees(screen.document, usecase.document):
+            continue  # differing statuses or a retired end: no terminal or reachability report
         steps = usecase.citing(screen.id)
         line = steps[0].line
         if screen.element == "screen" and not screen.has_exit() and not any(usecase.terminal(s) for s in steps):

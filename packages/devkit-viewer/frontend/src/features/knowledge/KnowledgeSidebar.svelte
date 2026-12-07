@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { RepositoryDocument, RenderedDocument } from '../../api/documents';
-	import { formalArea } from '../../api/identity';
+	import { formalArea, normalizedStatus } from '../../api/identity';
 	import { bookGroups, bookGroup, documentAnchor } from '../../api/documents';
 
 	let {
@@ -136,7 +136,11 @@
 					onclick={() => onJump(doc.path)}
 				>
 					{doc.title}
-					<small>{doc.meta.id ?? ''}{doc.meta.status === 'retired' ? ' · retired' : ''}</small>
+					<small
+						>{doc.meta.id ?? ''}{normalizedStatus(doc.meta.status) === 'retired'
+							? ' · retired'
+							: ''}</small
+					>
 				</button>
 				{#each rendered
 					.get(doc.path)

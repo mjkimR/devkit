@@ -2,7 +2,9 @@
 
 The command tree is the click tree of the ``devkit`` invocation running the check, plugin commands included (the
 rules layer cannot import ``devkit_dist.cli``, so it reads the root of the current click context). A run outside a
-``devkit`` invocation (a library caller, a test that does not pass a root) checks nothing.
+``devkit`` invocation (a library caller, a test that does not pass a root) checks nothing. A Markdown file whose
+frontmatter ``status`` is ``planned`` or ``retired`` (trimmed, any case) is skipped: it describes commands not built yet
+or no longer current.
 """
 
 from __future__ import annotations
@@ -11,6 +13,7 @@ import re
 from dataclasses import dataclass, field
 
 import click
+from devkit_core.core import FrontmatterError
 
 from devkit_agt.features.rules.models.contracts import Phase, RuleContext, Severity, Violation
 from devkit_agt.features.rules.models.settings import match_path, validate_pattern
@@ -23,6 +26,9 @@ from devkit_agt.features.rules.services.builtins.cli_contract.citations import (
 )
 
 _COMMAND_NAME = re.compile(r"^[a-z][a-z0-9-]*$")
+# Frontmatter statuses of documents that describe commands not built yet or no longer current; their citations are
+# not checked (``ADR-living-spec-lifecycle-status``).
+SKIPPED_STATUSES = frozenset({"planned", "retired"})
 
 REMEDIATION = (
     "CLI citations are checked against the currently running CLI."
@@ -71,7 +77,7 @@ class CliContractRule(BaseRule):
             if not ctx.is_file_targeted(rel):
                 continue
             settings: CliContractSettings = ctx.settings(self, rel)
-            if any(match_path(pattern, rel) for pattern in settings.exclude):
+            if any(match_path(pattern, rel) for pattern in settings.exclude) or _skipped(ctx, rel):
                 continue
             unchecked = frozenset(tuple(command.split()) for command in settings.unchecked_commands)
             for citation in extract_citations(ctx.cache.read_text(path)):
@@ -87,6 +93,20 @@ class CliContractRule(BaseRule):
                         )
                     )
         return violations
+
+
+def _skipped(ctx: RuleContext, rel: str) -> bool:
+    """Whether the frontmatter ``status`` of ``rel``, trimmed and case-insensitive, is ``planned`` or ``retired``.
+
+    Read through the rule cache with no kind knowledge; a file without frontmatter, with a malformed block or with a
+    non-string status is checked.
+    """
+    try:
+        data = ctx.cache.get_frontmatter(rel)
+    except FrontmatterError:
+        return False
+    status = data.get("status") if isinstance(data, dict) else None
+    return isinstance(status, str) and status.strip().lower() in SKIPPED_STATUSES
 
 
 def _running_root() -> click.Command | None:

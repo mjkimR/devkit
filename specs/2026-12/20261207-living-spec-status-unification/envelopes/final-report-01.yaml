@@ -1,0 +1,18 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T00:25:54.688499Z'
+status: completed
+summary: All seven Living Spec kinds share planned | active | retired with retired terminal; status-aware liveness exemptions, planned-capability evidence, handbook coverage, viewer labels, templates and guidance delivered; Living Spec reconciled
+findings: []
+assumptions:
+- Seeded architecture documents and the seed README example moved from draft/active to planned, beyond the blueprint, because RULE-spec-format now checks architecture documents
+- docs/development/reference/rules.md lists only builtin rules, so only the RULE-cli-contract row changed
+checks:
+  tests: PASS just test-affected mode=partial 5101 passed; viewer vitest 260 passed
+  build: PASS just viewer build; just check docs/devkit/devkit-dev 0 errors
+  lint: PASS just lint-check; devkit rules check --ci --base 730bf867d errors=0
+diff_scope:
+  base: 730bf867db51b54dc4b79d76b3f0ce726abfc53f
+  head: abf410b4683c754b4071a8a0dd2440d0fe93efdc

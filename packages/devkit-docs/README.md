@@ -85,7 +85,7 @@ Kind.DESIGN (`design`, DESIGN), Kind.DOMAIN (`domain`, DOMAIN) and Kind.OPERATIO
 existing public Kind values. In global or registered package docs roots, write a designs/AREA/DESIGN-slug/design.md
 bundle, domain/AREA/DOMAIN-slug.md or flat operations/OPS-slug.md with id, title, status and a double-quoted English
 summary (plus `area` matching the area directory for a design or domain document), then
-`# [ID] title`. Status is draft, active or retired; history browsing exposes retired nodes while resolve/refs still work.
+`# [ID] title`. Status is the Living Spec status every Living Spec kind shares: planned, active or retired; history browsing exposes retired documents while resolve/refs still work.
 Optional typed related_designs, related_domains and related_operations lists work on every indexed kind. Same-prefix
 aliases retain identity; no reciprocal role links are required. Existing Document/Reference JSON keys stay unchanged.
 

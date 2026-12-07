@@ -10,7 +10,7 @@ size: L                               # S | M | L | XL (XL: would need two or mo
 planning_effort: high                 # low | medium | high (hint for Planning)
 dev_effort: high                      # low | medium | high (hint for Development)
 milestone: MS-living-spec-status-simplification
-depends_on: [PROP-active-work-cli-overlay, PROP-living-spec-status-unification]
+depends_on: [PROP-active-work-cli-overlay, SPEC-living-spec-status-unification]
 boundaries:
   owns:
     - docs/capabilities/documents/CAP-DOCS-document-model.md
@@ -144,7 +144,7 @@ Exact Living Spec text: the planned rules listed in `target-docs.md` and its non
   and local `plan-*`/`dev-*` branches) lands first and supplies the visibility removed here; the `linked`/`unlinked`
   tokens and the retirement of `[review]` and `SPEC_REVIEW_MALFORMED` of `PROP-opt-in-contract-evidence` land first
   too. Each planned rule names no token, so it holds either way; `target-docs.md` states the fallback.
-- `PROP-living-spec-status-unification` is added to `depends_on`: it validates `status: planned` on every Living Spec
+- `SPEC-living-spec-status-unification` is added to `depends_on`: it validates `status: planned` on every Living Spec
   kind, exempts planned documents from the entrypoint and format checks that refuse them today, gives unmarked rules
   of a planned capability the `planned` status and owns `ADR-planned-direction-placement` clause 7. The session
   lane, rule 20, `SPEC_PLANNED_DOCUMENT_LIVE` and the drift item rely on that (assumption: it lands as its draft
@@ -175,7 +175,7 @@ Exact Living Spec text: the planned rules listed in `target-docs.md` and its non
 ### Non-Goals
 
 - **Scope Excluded**: Implementing the dynamic active-work CLI overlay (prerequisite `PROP-active-work-cli-overlay`) or
-  changing Living Spec frontmatter status enums (`PROP-living-spec-status-unification`).
+  changing Living Spec frontmatter status enums (`SPEC-living-spec-status-unification`).
 - **Scope Excluded**: Changing the handoff's other ID rewrites (sibling `depends_on` and citations).
 - **Scope Excluded**: Deleting existing ADRs in `docs/decisions/` or rewriting historical `specs/`.
 - **Scope Excluded**: Modifying `MS-capability-contract-status` (archived milestone).

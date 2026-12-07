@@ -21,8 +21,10 @@ The primary region is the selected book node; secondary navigation contains scop
 
 - Selected repository/branch and handbook/book control.
 - Domain, Designs and Operations chapters with canonical ID/title/status; Domain and Designs group entries by area.
+  Entries of every Living Spec kind show canonical ID, title and status.
 - Design bundle entries show their canonical directory ID beside the title rather than using design.md as identity.
-- Search, Include retired and selected explicit target.
+- Search, Include retired (hiding retired documents of every Living Spec kind in every chapter until selected) and
+  selected explicit target.
 - Formal body or original raw source; `UX-formal-document-relations` below the header.
 - Independent detail/support links and Back to previous document.
 

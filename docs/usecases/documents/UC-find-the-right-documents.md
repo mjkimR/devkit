@@ -62,7 +62,7 @@ created_at: 2026-10-13
   the listing (`CAP-DOCS-namespaces`).
 - **1e.** The agent names a namespace that is not registered, or combines a namespace with all namespaces: the system
   refuses with `ARGUMENT_INVALID`, listing the valid names; resumes at 1d.
-- **1f.** The desired role document is retired: the agent includes history or selects its retired status when
+- **1f.** The desired Living Spec document is retired: the agent includes history or selects its retired status when
   browsing; its direct ID and aliases still resolve; resumes at step 2 (`CAP-DOCS-document-lookup`).
 - **2a.** No document declares the ID: the system reports the resolved IDs first, then fails with
   `DOCS_ID_UNRESOLVED`; the agent searches by meaning; resumes at 1a.

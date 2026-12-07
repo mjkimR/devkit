@@ -218,7 +218,7 @@ def _present(entry: dict[str, object]) -> dict[str, object]:
     is_flag=True,
     help="Include historical documents: completed spec bundles (their open feedback is always included), done or "
     "dropped milestones, and terminal statuses (feedback resolved, promoted, dismissed, forwarded; decision "
-    "superseded; proposal rejected; design/domain/operations retired). --status shows the statuses it names without it",
+    "superseded; proposal rejected; retired Living Spec documents). --status shows the statuses it names without it",
 )
 @click.option(
     "--where",

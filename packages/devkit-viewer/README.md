@@ -47,8 +47,9 @@ combined set before history filtering. History, totals and detail paths remain a
 done/dropped. Missing optional roots are empty and failed roots retain errors alongside successful results.
 
 
-Formal DESIGN, DOMAIN and OPS entries have explicit book chapters, canonical/alias search and an Include retired
-control. Direct references retain selected historical targets. Read and rendered Files share current incoming/
+Formal DESIGN, DOMAIN and OPS entries have explicit book chapters and canonical/alias search. Retired documents of
+every Living Spec kind (CAP, UC, UX, ARCH, DESIGN, DOMAIN, OPS) stay hidden until Include retired is selected, and each
+Living Spec chapter entry and frontmatter header shows its `planned`, `active` or `retired` status. Direct references retain selected historical targets. Read and rendered Files share current incoming/
 outgoing reference context and separately labelled provenance. View raw retains the reading context.
 Parent-linked Markdown/Mermaid, CSV/source text and safe image previews use the existing `blob` reads; unsupported
 bytes keep an explicit download state. Source/branch cancellation and object-URL cleanup apply, and Planning

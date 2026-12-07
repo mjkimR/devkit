@@ -209,3 +209,24 @@ def test_links_written_with_an_alias_count_without_a_duplicate_fix(tmp_path: Pat
     check(RULE, tmp_path, fix=True)
     text = (tmp_path / CAP).read_text()
     assert text.count("UC-test-usecase") == 0 and "  - UC-old-usecase\n  - UC-other\n" in text
+
+
+@pytest.mark.contract("CAP-GOV-spec-rules#retired-links")
+@pytest.mark.parametrize(
+    ("usecase_status", "cap_status", "reported"),
+    [("active", "retired", False), ("' Retired'", "active", False), ("planned", "planned", True)],
+    ids=["retired-capability", "retired-usecase", "both-planned"],
+)
+def test_a_link_with_a_retired_end_needs_no_reverse_link(
+    tmp_path: Path, usecase_status: str, cap_status: str, reported: bool
+) -> None:
+    files = {
+        USECASE: _doc("UC-test-usecase", "capabilities:\n  - CAP-TEST-contract\n", usecase_status),
+        CAP: _doc("CAP-TEST-contract", "usecases: []\n", cap_status),
+    }
+    assert bool(_found(check(RULE, tmp_path, files))) is reported
+    fixed = check(RULE, tmp_path, fix=True)
+    assert (
+        "- UC-test-usecase" in (tmp_path / CAP).read_text() or "UC-test-usecase]" in (tmp_path / CAP).read_text()
+    ) is reported
+    assert _found(fixed) == []

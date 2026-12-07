@@ -13,6 +13,9 @@ an intended gap is classified with a reason so that it stops warning; contradict
   document listing the use case that the run targets (path order, at its `usecases` entry), because the fix (a citation
   or an `off screen:` phrase) is written in the use case; `RULE-ux-links` keeps reporting on the UX document first,
   where its fixes mostly land. An interaction report lands on its UX document.
+- **Status**: a use case's steps are not reported when it is `retired`, or when every UX document listing it differs
+  from it in status (trimmed, any case) or is `retired`; interaction reports apply to every UX document whatever its
+  status.
 
 ## 2. Cause of Violation
 

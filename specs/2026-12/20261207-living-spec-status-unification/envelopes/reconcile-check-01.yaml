@@ -1,0 +1,16 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T00:24:37.435070Z'
+status: completed
+summary: 'reconcile-reviewer (nested) verified at c38396679: 14/14 planned rules delivered and unmarked, three replacements keep names and slugs, 10 targets match the code, formal_docs reasons accurate; its one P3 (block-scalar legacy status not fixable) folded into CAP-GOV-spec-rules 3.5 rule 2 and the spec_format guide by the implementer'
+findings: []
+unverified_areas:
+- rebuilt viewer static assets not compared with sources by the reviewer
+checks:
+  rules: PASS devkit rules check docs/ unit bundle errors=0
+  evidence: PASS devkit docs evidence 14 rule IDs covered=14 uncovered=0
+diff_scope:
+  base: 730bf867db51b54dc4b79d76b3f0ce726abfc53f
+  head: c38396679247ddb678227fadbbb0cc8651773f1b

@@ -18,6 +18,10 @@ document. The rule keeps every declared path alive, so an agent following an ent
   deleting code without touching the document that declares it fails the commit gate too. Snapshot runs resolve
   paths in the snapshot's tree, where an empty directory does not exist, so an unstaged or untracked path or an
   empty directory fails only there: stage the code rather than edit the declaration.
+- **Status**: in a document with `status: planned` (trimmed, any case), a path is not reported for not existing nor
+  for being deleted by a snapshot diff, because the code is not built yet; the list, string and path contract checks
+  still apply. A `retired` or `active` document keeps every check: entrypoints are navigation metadata, so remove
+  obsolete ones when the code goes.
 
 ## 2. Cause of Violation
 
@@ -57,4 +61,4 @@ entrypoints:
 
 ## Formal roles
 
-Canonical DESIGN bundle anchors (`designs/<area>/DESIGN-<slug>/design.md`) optionally declare the same safe existing workspace-relative paths as capabilities/use cases. Role README and support paths, bundle support Markdown included, do not qualify; DOMAIN/OPS declarations fail format checks. Retired DESIGN nodes still receive liveness and snapshot source-deletion checks. Remove or replace obsolete declarations in the source deletion change.
+Canonical DESIGN bundle anchors (`designs/<area>/DESIGN-<slug>/design.md`) optionally declare the same safe existing workspace-relative paths as capabilities/use cases. Role README and support paths, bundle support Markdown included, do not qualify; DOMAIN/OPS declarations fail format checks. Retired documents, DESIGN anchors included, still receive liveness and snapshot source-deletion checks. Remove or replace obsolete declarations in the source deletion change.

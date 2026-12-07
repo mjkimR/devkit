@@ -1,14 +1,14 @@
 ---
-id: PADR-living-spec-lifecycle-status
+id: ADR-living-spec-lifecycle-status
 title: Living Spec documents share one lifecycle status
 summary: For Living Spec kinds with diverging, partly unvalidated statuses, we give all seven one validated planned | active | retired vocabulary, retired terminal, liveness checks exempt for planned and retired, to support Doc-first design and retirement, accepting a one-time legacy migration.
-proposal: PROP-living-spec-status-unification
+proposal: SPEC-living-spec-status-unification
 supersedes: [ADR-formal-role-document-identities, ADR-ux-screens, ADR-planned-direction-placement, ADR-review-rule-status, ADR-terminal-statuses-are-historical]
-status: draft
+status: accepted
 created_at: 2026-12-07
 ---
 
-# [PADR-living-spec-lifecycle-status] Living Spec documents share one lifecycle status
+# [ADR-living-spec-lifecycle-status] Living Spec documents share one lifecycle status
 
 ## 1. Context & Problem Statement
 

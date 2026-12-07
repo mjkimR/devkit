@@ -10,6 +10,8 @@ created_at: 2026-12-04
 
 # [ADR-review-rule-status] Review rule status from an in-text marker
 
+Superseded in part by `ADR-living-spec-lifecycle-status`: clause 3, the inputs of a rule's status; a rule of a `planned` capability is `planned` before its marker and tests are read.
+
 ## 1. Context & Problem Statement
 
 `ADR-computed-rule-status` computes a rule's status as `planned`, `partial`, `implemented` or `unverified`, and

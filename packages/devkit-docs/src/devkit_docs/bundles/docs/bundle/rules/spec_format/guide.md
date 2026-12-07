@@ -2,14 +2,17 @@
 
 ## 1. Overview
 
-Every capability, use case, proposal and milestone starts with a YAML frontmatter block that sets `id`, `title` and
-`status`: without them a document cannot be indexed, searched or referenced. The rule checks that the fields are
-present, non-blank strings; their values are checked by the other spec rules (`RULE-id-convention` for the ID).
+Every capability, use case, UX, architecture, design, domain and operations document (the Living Spec kinds), proposal
+and milestone starts with a YAML frontmatter block that sets `id`, `title` and `status`: without them a document cannot
+be indexed, searched or referenced. The rule checks that the fields are present, non-blank strings, and that a Living
+Spec status is `planned`, `active` or `retired`; the ID is checked by `RULE-id-convention`.
 
 - **Phase and severity**: `linter`, `error`.
-- **What is checked**: the targeted Markdown files under `docs/capabilities/`, `docs/usecases/`, `docs/proposals/` and
-  `docs/roadmap/`, and under `capabilities/`, `usecases/` and `roadmap/` of each namespace docs root
-  (`docs/packages/<name>/`, registered in `[[tool.docs.namespaces]]`), even when they declare no ID. Milestones
+- **What is checked**: the targeted Markdown files under `docs/capabilities/`, `docs/usecases/`, `docs/ux/`,
+  `docs/architecture/`, `docs/designs/`, `docs/domain/`, `docs/operations/`, `docs/proposals/` and `docs/roadmap/`,
+  and under the same directories (except `proposals/`) of each namespace docs root (`docs/packages/<name>/`,
+  registered in `[[tool.docs.namespaces]]`), even when they declare no ID. Architecture documents get the
+  frontmatter, `id`, `title` and status checks, not the formal role checks. Milestones
   (`docs/roadmap/` and a registered `docs/packages/<name>/roadmap/`, each including its flat `_archive/`) also need
   `created_at` and a lifecycle `status`; `done` and `dropped` milestones are history, checked only when named as
   explicit targets.
@@ -31,6 +34,10 @@ present, non-blank strings; their values are checked by the other spec rules (`R
 - A missing or blank `id`, `title` or `status`, fixable (an `id` only where the path derives it, see Remediation):
   `frontmatter is missing the required field '<name>'`.
 - One of them that is not a string (quote a value such as `id: "123"`): `frontmatter field '<name>' must be a string`.
+- A Living Spec `status` other than `planned`, `active` or `retired` in lower case: `Living Spec status '<value>' is
+  not planned | active | retired`. Fixable when the value, trimmed and in any case, is `deprecated`, `planned`,
+  `active` or `retired`, written as a plain or quoted value on the `status:` line (a block scalar is set by hand); for `draft` and `proposed` the remediation names `planned` (not built yet) or `active`
+  (built), chosen by hand.
 - A milestone `status` other than `planned`, `active`, `done` or `dropped`: `milestone status must be planned | active
   | done | dropped`; a milestone without `created_at`, fixable: `milestone is missing created_at`.
 - A `namespace` in a bundle anchor that is not a string: `frontmatter field 'namespace' must be a string`; or that
@@ -44,10 +51,13 @@ present, non-blank strings; their values are checked by the other spec rules (`R
 
 - **Autofix**: `devkit rules fix` fills what is missing and leaves every present value alone:
   - a file without a block gets one: `id` the ID its path derives, `title` the first `# ` heading (a leading `[ID]`
-    dropped), else the file stem, `status: draft` (`open` for proposal feedback, `planned` for a milestone) and
-    `created_at` today;
+    dropped), else the file stem, the kind's default status (`planned` for a Living Spec document or a milestone,
+    `open` for proposal feedback, `draft` otherwise) and `created_at` today;
   - a block missing `id`, `title` or `status` (or setting it to an empty or null value) gets the same values for the
-    missing fields, plus `created_at` when none of `created_at`, `created` or `date` is set.
+    missing fields, plus `created_at` when none of `created_at`, `created` or `date` is set;
+  - a Living Spec `status` that is `deprecated`, or `planned`, `active` or `retired` written with other case or
+    surrounding spaces, has only the value of its top-level `status:` line rewritten: `deprecated` to `retired`,
+    the others to the lower-case value.
 
   The path derives the ID from the file stem, except a design bundle's `<area>/DESIGN-<slug>/design.md`
   (`DESIGN-<slug>`, also the default title), a bundle's `PROP-<slug>/proposal.md` (`PROP-<slug>`),
@@ -55,9 +65,12 @@ present, non-blank strings; their values are checked by the other spec rules (`R
   `docs/proposals/` than these, `PROP-<slug>.md` and `decisions/PADR-<name>.md` derives no ID: its missing `id` is
   reported without a fix and set by hand.
 
-  It never touches a malformed block, a field of the wrong type (or an invalid milestone status) or a file that is
-  not valid UTF-8. Review the filled-in values: `status: draft` and a title taken from the heading are starting
+  It never touches a malformed block, a field of the wrong type, any other invalid status or a file that is not
+  valid UTF-8. Review the filled-in values: the default status and a title taken from the heading are starting
   points, not decisions.
+- **Legacy statuses by hand**: set `draft`, `proposed` or another reported Living Spec status to `planned` when the
+  document describes behavior or structure not built yet, or to `active` when it is built; a fix never guesses
+  which.
 - **By hand**: close the block with `---` and fix its YAML; quote a non-string value. For `namespace`, set a name
   registered in `[[tool.docs.namespaces]]` of `.devkit/config.toml`, or remove the field: a bundle without one is
   global. For `planning_effort` and `dev_effort`, set `low`, `medium` or `high`, or remove the field. Neither
@@ -103,4 +116,4 @@ capabilities:
 
 ## Formal roles
 
-Formal design/domain/operations require nonempty string id/title/status and a double-quoted English summary. Status is exactly draft, active or retired. Reject proposal, decomposed_from, depends_on, milestone, supersedes and superseded_by; OPS also rejects area (a design's or domain document's area is checked against its area directory by `RULE-id-convention`), and DOMAIN/OPS also reject entrypoints. Parent-owned support (every file of a design bundle but its `design.md`, every file under a domain or operations `{ID}/artifacts/`) is out of scope, valid or not: `RULE-id-convention` checks it, and the fix never gives it an ID. Missing fields use existing deterministic fixes; a design bundle's `design.md` derives its ID and default title from the bundle directory name; invalid values are never guessed.
+Formal design/domain/operations require nonempty string id/title/status and a double-quoted English summary. Status is the Living Spec status (`planned`, `active` or `retired`). Reject proposal, decomposed_from, depends_on, milestone, supersedes and superseded_by; OPS also rejects area (a design's or domain document's area is checked against its area directory by `RULE-id-convention`), and DOMAIN/OPS also reject entrypoints. Parent-owned support (every file of a design bundle but its `design.md`, every file under a domain or operations `{ID}/artifacts/`) is out of scope, valid or not: `RULE-id-convention` checks it, and the fix never gives it an ID. Missing fields use existing deterministic fixes; a design bundle's `design.md` derives its ID and default title from the bundle directory name; invalid values are never guessed.

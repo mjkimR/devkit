@@ -41,7 +41,7 @@ project declares that write the index format, which devkit validates and merges 
     exist only as the files one collection writes (the plugin's and each source's).
   - The writer of an evidence source and how its tests name rules: the project that declares it
     (`CAP-VIEW-repository-viewer` section 6.1 for the viewer).
-  - The capability's lifecycle `status` (`draft`, `active`, `deprecated`): `CAP-DOCS-document-model`; rule status
+  - The capability's lifecycle `status` (`planned`, `active`, `retired`): `CAP-DOCS-document-model`; rule status
     never changes it.
   - Code coverage: `just test-cov` (`docs/development/setup.md`).
 
@@ -216,10 +216,10 @@ project declares that write the index format, which devkit validates and merges 
    summary, the area lines, `[PAGE: ...]` and `total` count what it keeps; any other value is `ARGUMENT_INVALID` before
    any collection runs, and for `implemented`, `unverified` or `review` its `[FIX]` names `linked`, `unlinked` or that
    `review` is retired.
-10. **Planned capability**: [planned: PROP-living-spec-status-unification] WHILE a capability's frontmatter `status`
-    is `planned`, `devkit docs evidence` and `devkit docs show` MUST give each of its rules, whatever its marker and
-    counted tests, the status a `planned` marker gives (rule 1), and MUST report its `marker` as written; its test
-    counts stay beside the status (`CAP-DOCS-document-model` section 3.1).
+10. **Planned capability**: WHILE a capability's frontmatter `status` is `planned`, `devkit docs evidence` and
+    `devkit docs show` MUST give each of its rules, whatever its marker and counted tests, the status a `planned`
+    marker gives (rule 1), and MUST report its `marker` as written; its test counts stay beside the status
+    (`CAP-DOCS-document-model` section 3.1).
 11. **Planned rule with a counted test**: [planned: PROP-decouple-planned-rule-markers] WHEN `devkit docs evidence` or `devkit docs show` reports
     a rule whose marker is `planned` (a malformed one included) and at least one collected test of the rule counts
     (3.2 rule 3), it MUST return one notice `RULE_PLANNED_LINKED` per such rule of its selection after filtering and

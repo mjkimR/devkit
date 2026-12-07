@@ -128,3 +128,41 @@ def test_bundle_design_anchors_are_checked_in_every_docs_root(tmp_path: Path) ->
         (design, 3, "Dead code entrypoint: 'src/gone.go' (missing or outside workspace)"),
         (package, 3, "Dead code entrypoint: 'src/missing/' (missing or outside workspace)"),
     ]
+
+
+PLANNED = "docs/capabilities/core/CAP-CORE-planned.md"
+RETIRED = "docs/capabilities/core/CAP-CORE-retired.md"
+
+
+@pytest.mark.contract("CAP-TRACE-code-entrypoints#planned-entrypoints")
+def test_a_planned_document_keeps_only_the_declaration_checks(tmp_path: Path) -> None:
+    files = {
+        PLANNED: "---\nid: CAP-CORE-planned\nstatus: ' Planned'\nentrypoints:\n  - src/later.py\n  - 42\n  - src/*\n---\n",
+        RETIRED: "---\nid: CAP-CORE-retired\nstatus: retired\nentrypoints: [src/gone.py]\n---\n",
+    }
+    assert sorted(_found(check(RULE, tmp_path, files))) == [
+        (PLANNED, 6, "entrypoints must contain only path strings"),
+        (PLANNED, 7, "invalid entrypoint 'src/*': use a literal workspace-relative path"),
+        (RETIRED, 4, "Dead code entrypoint: 'src/gone.py' (missing or outside workspace)"),
+    ]
+
+
+@pytest.mark.contract("CAP-TRACE-code-entrypoints#planned-entrypoints")
+def test_a_snapshot_deletion_is_not_reported_on_a_planned_document(tmp_path: Path) -> None:
+    _git(tmp_path, "init", "-q", "-b", "main")
+    _git(tmp_path, "config", "user.email", "t@example.com")
+    _git(tmp_path, "config", "user.name", "t")
+    write_files(
+        tmp_path,
+        {
+            "src/app/run.py": "x = 1\n",
+            PLANNED: "---\nid: CAP-CORE-planned\nstatus: planned\nentrypoints: [src/app/]\n---\n",
+            RETIRED: "---\nid: CAP-CORE-retired\nstatus: retired\nentrypoints: [src/app/]\n---\n",
+        },
+    )
+    _git(tmp_path, "add", "-A")
+    _git(tmp_path, "commit", "-q", "-m", "base")
+    _git(tmp_path, "rm", "-q", "-r", "src/app")
+    snapshot = git_snapshot(tmp_path, staged=True)
+    ctx = RuleContext(workspace_root=tmp_path, changed_files=list(snapshot.changed), snapshot=snapshot)
+    assert [v.file for v in evaluate_rules(ctx, [RULE]).violations] == [RETIRED]

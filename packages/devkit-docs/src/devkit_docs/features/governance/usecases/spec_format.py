@@ -1,17 +1,24 @@
-"""``RULE-spec-format``: capabilities, use cases and proposals carry a frontmatter block with ``id``, ``title`` and
-``status``.
+"""``RULE-spec-format``: Living Spec documents, proposals and milestones carry a frontmatter block with ``id``,
+``title`` and ``status``.
 
-Checks every document file (``documents.is_document_file``) under ``docs/capabilities/``, ``docs/usecases/``,
-``docs/proposals/`` and ``docs/roadmap/``, and under the ``capabilities/``, ``usecases/`` and ``roadmap/`` of every
-namespace docs root (``docs/packages/<name>/``, registered in ``[[tool.docs.namespaces]]``), outside ``materials/``
-directories, whether or not it declares a well-formed ID:
+Checks every document file (``documents.is_document_file``) under the directory of each kind whose ``format_scope``
+is not ``none`` (``docs/capabilities/``, ``docs/usecases/``, ``docs/ux/``, ``docs/architecture/``, ``docs/designs/``,
+``docs/domain/``, ``docs/operations/``, ``docs/proposals/`` and ``docs/roadmap/``), and under the same Living Spec and
+roadmap directories of every namespace docs root (``docs/packages/<name>/``, registered in
+``[[tool.docs.namespaces]]``), outside ``materials/`` directories, whether or not it declares a well-formed ID:
 
 - a file without a frontmatter block (fixable);
 - a frontmatter block that does not follow devkit's grammar (unclosed, invalid YAML, not a mapping);
-- a missing or blank ``id``, ``title`` or ``status`` (fixable), or one that is not a string.
+- a missing or blank ``id``, ``title`` or ``status`` (fixable), or one that is not a string;
+- a Living Spec ``status`` other than ``planned``, ``active`` or ``retired`` in lower case
+  (``ADR-living-spec-lifecycle-status``): ``deprecated`` and case or space variants of the three are fixable (rewritten
+  to ``retired`` and the lower-case value, only on the ``status:`` line); ``draft`` and ``proposed`` are reported with a
+  remediation naming ``planned`` for unbuilt and ``active`` for built behavior; every other value names the three.
+  Architecture documents get these checks but not the formal role checks below.
 
 The fix prepends a block to a file without one (``id`` the ID the path derives, ``title`` the first ``# `` heading
-without a leading ``[ID]``, else the file stem, ``status: draft`` (``open`` for proposal feedback) and ``created_at`` today) and fills the missing
+without a leading ``[ID]``, else the file stem, the kind's default ``status`` (``planned`` for Living Spec kinds and milestones, ``open`` for
+proposal feedback, ``draft`` otherwise) and ``created_at`` today) and fills the missing
 fields of an existing block with the same values, adding ``created_at`` when neither ``created_at``, ``created`` nor
 ``date`` is set. The path derives the ID (``_derived_id``) of a capability or use case (the file stem), of a design
 bundle anchor ``<area>/DESIGN-<slug>/design.md`` (the bundle directory name, also the default title), of a single-file
@@ -58,14 +65,18 @@ from devkit_docs.base.layout import (
     is_spec_anchor,
 )
 from devkit_docs.features.documents import (
+    LIVING_SPEC_STATUSES,
+    RETIRED,
     Document,
     DocumentIndex,
     FormatScope,
+    KindDefinition,
     by_prefix,
     definitions,
     field_node,
     in_source_directory,
     is_document_file,
+    living_status,
 )
 from devkit_docs.features.documents.models.namespace import GLOBAL, Namespace
 from devkit_docs.features.documents.services.namespaces import living_path
@@ -94,8 +105,18 @@ REMEDIATION = {
         " design.md, PROP-<slug> in a bundle's proposal.md and PROP-<slug>-target in its target-docs.md"
     ),
     "title": "Set title to the document's title",
-    "status": "Set status to the document's lifecycle status (for example draft, proposed, active)",
+    "status": "Set status to the document's lifecycle status (planned, active or retired for a Living Spec document)",
 }
+LIVING_VALUES = " | ".join(LIVING_SPEC_STATUSES)
+# Legacy Living Spec values the fix rewrites, by their trimmed lower-cased form (``CAP-GOV-spec-rules`` 3.5 rule 2);
+# ``draft`` and ``proposed`` are reported for a hand choice instead (rule 1).
+LEGACY_TARGETS = {"deprecated": RETIRED, **{value: value for value in LIVING_SPEC_STATUSES}}
+HAND_CHOSEN = ("draft", "proposed")
+# A top-level ``status:`` line: its value (plain or quoted scalar) and an optional trailing comment.
+_STATUS_LINE = re.compile(
+    r"""^(?P<key>status[ \t]*:[ \t]*)(?P<value>"[^"\r\n]*"|'[^'\r\n]*'|[^#\r\n]*?)(?P<rest>[ \t]*(?:#[^\r\n]*)?)(?=\r?$)""",
+    re.M,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -181,11 +202,12 @@ def _problems(ctx: RuleContext, path: str, registered: tuple[Namespace, ...]) ->
     local = living_path(path, namespaces=registered).split("/")
     row = by_prefix(str(data.get("id", "")))
     located = role_row(local[1]) if len(local) > 1 and local[0] == "docs" else None
+    located_living = _living_row(local)
     role = located or (row if row is not None and row.kind in ROLE_KINDS else None)
+    living = located_living or (row if row is not None and row.living_spec else None)
+    if living is not None:
+        problems.extend(_living_status(data.get("status"), ctx.cache.read_text(path)))
     if role is not None:
-        status = data.get("status")
-        if isinstance(status, str) and status.strip() and status not in {"draft", "active", "retired"}:
-            problems.append(_Problem("role status must be draft | active | retired", "Set an exact role status"))
         forbidden = {"proposal", "decomposed_from", "depends_on", "milestone", "supersedes", "superseded_by"}
         if not role.area_scoped:  # the area of an area-scoped role is checked against its directory instead
             forbidden.add("area")
@@ -242,6 +264,70 @@ def _problems(ctx: RuleContext, path: str, registered: tuple[Namespace, ...]) ->
     return problems
 
 
+def _living_row(local: list[str]) -> KindDefinition | None:
+    """The Living Spec row whose directory holds the docs-root-relative path ``local``, or ``None``."""
+    if len(local) < 3 or local[0] != "docs":
+        return None
+    return next((row for row in definitions() if row.living_spec and row.directory == local[1]), None)
+
+
+def _living_status(status: Any, text: str) -> list[_Problem]:
+    """The Living Spec vocabulary problem of ``status`` (``CAP-GOV-spec-rules`` section 3.5 rules 1-2); a missing,
+    blank or non-string status is reported by the required-field check instead."""
+    if not isinstance(status, str) or not status.strip() or status in LIVING_SPEC_STATUSES:
+        return []
+    normalized = living_status(status) or ""
+    line = field_line(text, "status")
+    message = f"Living Spec status {status!r} is not {LIVING_VALUES}"
+    if normalized in HAND_CHOSEN:
+        remediation = (
+            f"Set status to planned when the behavior or structure is not built yet, or active when it is built"
+            f" ({LIVING_VALUES}); the fix does not choose"
+        )
+        return [_Problem(message, remediation, line=line)]
+    target = LEGACY_TARGETS.get(normalized)
+    if target is not None:
+        # Fixable only when the fix can rewrite the line (a plain or quoted scalar, not a block scalar).
+        if _rewrite_status(text, target) is not None:
+            return [_Problem(message, f"Set status to {target} ({LIVING_VALUES}), or run `{FIX_COMMAND}`", True, line)]
+        return [_Problem(message, f"Set status to {target} ({LIVING_VALUES})", line=line)]
+    return [_Problem(message, f"Set status to one of {LIVING_VALUES}", line=line)]
+
+
+def _status_target(ctx: RuleContext, path: str, registered: tuple[Namespace, ...]) -> str | None:
+    """The status the fix writes over a legacy Living Spec value of the file at ``path``, or ``None``."""
+    try:
+        data = ctx.cache.get_frontmatter(path)
+    except FrontmatterError:
+        return None
+    if data is None:
+        return None
+    row = by_prefix(str(data.get("id", "")))
+    if _living_row(living_path(path, namespaces=registered).split("/")) is None and not (
+        row is not None and row.living_spec
+    ):
+        return None
+    status = data.get("status")
+    target = LEGACY_TARGETS.get(living_status(status) or "")
+    return target if target is not None and status != target else None
+
+
+def _rewrite_status(text: str, target: str) -> str | None:
+    """``text`` with only the value of its top-level ``status:`` line set to ``target``; ``None`` when the line
+    cannot be rewritten safely (no such line, or reparsing shows another change)."""
+    try:
+        block = locate(text)
+        if block is None:
+            return None
+        original = load_header(block.header)
+        header, count = _STATUS_LINE.subn(rf"\g<key>{target}\g<rest>", block.header, count=1)
+        if count == 0 or load_header(header) != original | {"status": target}:
+            return None
+    except FrontmatterError:
+        return None
+    return text[: block.header_start] + header + text[block.header_end :]
+
+
 def _directories(registered: tuple[Namespace, ...]) -> list[str]:
     """The ``docs/<directory>`` of every kind the rule checks (its ``format_scope`` in the kind table), then the
     directories of the kinds checked in every docs root under each namespace docs root, in table order."""
@@ -288,7 +374,7 @@ class SpecFormatRule(BaseRule):
         super().__init__(
             id=RULE_ID,
             name="spec-markdown-frontmatter-check",
-            description="Capabilities, use cases and proposals carry YAML frontmatter with id, title and status.",
+            description="Living Spec documents, proposals and milestones carry YAML frontmatter with id, title and status.",
             phase=Phase.LINTER,
             severity=Severity.ERROR,
             guide="guide.md",
@@ -356,6 +442,9 @@ class SpecFormatRule(BaseRule):
             if text is None:
                 continue
             updated = _fixed(text, _default_title(path, registered), _derived_id(path, registered), today)
+            target = _status_target(ctx, path, registered)
+            if target is not None:
+                updated = _rewrite_status(updated if updated is not None else text, target) or updated
             if updated is not None and updated != text:
                 ctx.cache.write_text(path, updated, dry_run=ctx.dry_run)
                 changed.append(path)
