@@ -228,6 +228,15 @@ removes it.
     commit, and a rejected Planning branch is never merged (rule 9) (`ADR-planned-direction-placement`). The hygiene
     check reports only a planned rule without a work ID or whose work has ended (`CAP-GOV-spec-rules` section 3.18); it stays silent
     for a draft or reviewing proposal, which is the normal state on its own Planning branch.
+18. **Planning drafts rule changes in the blueprint**: [planned: PROP-decouple-planned-rule-markers] Replaces **Planning writes planned rules**. For
+    each capability rule the proposal adds or changes, Planning MUST write a rule draft in its `target-docs.md` (a
+    change as a draft under a different bold name whose first sentence is `Replaces **<current name>**.`), list every
+    Living Spec file the proposal changes in `targets`, and change no file outside its proposal directory except a
+    new follow-up draft proposal. A draft cites only IDs that exist on the Planning branch and may cite an existing
+    `[planned]` rule by its rule ID. The planning worker's write scope is the proposal directory
+    (`CAP-DLV-delivery-roles`). Development writes each draft it delivers into the owner document as a current rule,
+    or as a `[planned]` rule for a part the spec defers, so a Planning return for decomposition, a rejection and a
+    supersede or abandon close of an accepted proposal change no capability file (`PADR-blueprint-held-direction`).
 
 ### 3.1 Planning feedback retirement
 

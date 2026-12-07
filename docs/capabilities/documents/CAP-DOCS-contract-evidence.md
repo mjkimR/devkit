@@ -119,6 +119,11 @@ project declares that write the index format, which devkit validates and merges 
    names the text and whose `[FIX]` names the distinct non-empty areas of that selection, sorted; it MUST still
    produce the empty report and exit `0`, `--strict` included (`ARCH-08-1-agent-output` section 6). The match stays
    the one of rule 4: a capability ID area prefix such as `WT` is not matched.
+8. **Status in the report without work**: [planned: PROP-decouple-planned-rule-markers] Replaces **Status in the report**. Each reported rule MUST
+   carry its status (3.4) and `marker`, and no work ID, and the summary MUST count the whole selection per status.
+   `covered`, `uncovered` and `--uncovered` keep their counted-test meaning, independent of status: a planned rule
+   without tests is both `planned` and uncovered. `devkit docs evidence --area <text> --limit 0 --format json` is the
+   per-area status report; it is never stored (`PADR-bare-planned-markers`).
 
 ### 3.4 Rule status
 
@@ -149,6 +154,13 @@ project declares that write the index format, which devkit validates and merges 
    assertions with the cited rule's text and report a finding when the test verifies only part of the rule without
    stating the uncovered part, or a different behavior; `implemented` records only that a counted test names the
    rule, not that the test verifies all of it.
+8. **Planned rule with a counted test**: [planned: PROP-decouple-planned-rule-markers] WHEN `devkit docs evidence` or `devkit docs show` reports
+   a rule whose marker is `planned` (a malformed one included) and at least one collected test of the rule counts
+   (3.2 rule 3), it MUST return one notice `RULE_PLANNED_LINKED` per such rule of its selection after filtering and
+   before paging, naming the rule ID, with `[TARGET]` the rule's `<path>:<line>` and a `[FIX]` that removes the
+   `[planned]` marker when the behavior is built and otherwise removes the test's link to the rule; the status stays
+   `planned`, and the notice never changes the exit, `--strict` included (`ARCH-08-1-agent-output` section 6,
+   `PADR-bare-planned-markers`).
 
 ### 3.5 `devkit docs show <CAP ID>#<slug>...`
 
@@ -180,6 +192,9 @@ project declares that write the index format, which devkit validates and merges 
    written, marker included, and its `status`, `marker`, `work` and the status of the document `work` resolves to.
 8. **Lookup is data**: WHEN the lookup is produced, a degraded one included, the command MUST exit `0`; warnings
    exit `1` only under `--strict`.
+9. **Rule text and status without work**: [planned: PROP-decouple-planned-rule-markers] Replaces **Rule text as written**. The lookup MUST carry the
+   rule's lines from its item line to the end of its extent as written, marker included, and its `status` and
+   `marker`, and no work ID or work status (`PADR-bare-planned-markers`).
 
 ### 3.6 Workspace configuration
 

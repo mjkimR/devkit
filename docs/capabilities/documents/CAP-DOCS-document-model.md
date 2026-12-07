@@ -363,6 +363,20 @@ service, docs-to-spec import or implicit delivery lifecycle is introduced.
    return the one rule of that capability with that slug, else raise `DOCS_RULE_UNRESOLVED` (the fragment is not a
    valid slug, or no rule of the capability has it) or `DOCS_RULE_DUPLICATE` (several rules share it; `[TARGET]` lists
    their lines) (`ADR-rule-references`).
+10. **Parse memo without marker references**: [planned: PROP-decouple-planned-rule-markers] Replaces **Parse memo**. WHERE `<root>/.devkit/transient/` is a
+    directory, the index MUST keep parse results between processes in
+    `<root>/.devkit/transient/docs/document-index.json`, each entry keyed by the path and the BLAKE2b digest of the
+    UTF-8 encoding of the text parsed, the whole file under a parser fingerprint (the format version, the source of the
+    read, parse and codec modules, the PyYAML version, libyaml presence and the Python version)
+    (`ADR-document-system`). A stored result is a document, "no document", a malformed-frontmatter reason or an
+    "unstorable" marker; a file that cannot be read or decoded has no entry. The memo is used only on the safe memo
+    path shared with the rule facts memo (`devkit_core.core.memo`): no symbolic link, non-directory or directory that
+    resolves elsewhere at any component from `.devkit/` down, and a regular file or none at the memo path; a writing
+    load creates a missing `docs/`. A memo with any top-level key besides `version`, `fingerprint` and `entries` is
+    discarded. A memoized load MUST return the same capability rules, rule markers and rule citations as a fresh one;
+    format version `4` stores each rule's `marker` and `malformed` without a work ID and no reference `marker`
+    (`PADR-bare-planned-markers`), so an older memo is discarded. Deleting the file is always safe: the next load
+    rebuilds it.
 
 ### 3.5 Aliases
 
@@ -451,6 +465,27 @@ service, docs-to-spec import or implicit delivery lifecycle is introduced.
 10. **Marker record**: each rule record MUST carry `marker` (`planned`, `partial`, `review` or null), `work` (a valid
     `planned` marker's ID as written, else null) and `malformed` (true for a lookalike of rule 9); the parse memo
     stores all three (section 3.4).
+11. **Bare rule markers**: [planned: PROP-decouple-planned-rule-markers] Replaces **Rule markers**. A marker is a square-bracket span on a rule's
+    item line, as the prose exclusions of section 3.3 rule 4 mask it, right after the closing `**` of the bold span
+    and separated from it by whitespace or by one `:` and whitespace, with nothing else between and not followed by
+    `:`. The canonical form is `N. **Name**: [planned] <rule text>`; `N. **Name.** [planned]` and
+    `N. **Name** [planned]` are also read. The lower-case keywords are `planned` and `partial`, each followed by `]`,
+    `:` or whitespace. A bare `[planned]` marks behavior not built yet and names no work item; a bare `[partial]`
+    marks a rule that holds only in part as a lasting state, its limit stated in the rule text. A planned rule that
+    changes a current rule has a different bold name and the first sentence `Replaces **<current name>**.`. At most
+    one marker per rule: a second bracket after it is rule text. The marker never changes the rule name, slug or ID
+    (`PADR-bare-planned-markers`).
+12. **Marker lookalikes with an argument**: [planned: PROP-decouple-planned-rule-markers] Replaces **Marker lookalikes**. A bracket at the marker
+    position that opens with a keyword but does not match **Bare rule markers** (an argument after the keyword, a
+    legacy `[planned: <ID>]` included, a wrong separator, no closing `]`) MUST still be a marker of that keyword,
+    malformed, so it surfaces as a hygiene notice (`CAP-GOV-spec-rules` section 3.18) instead of reading as current
+    behavior, and text inside it MUST NOT yield a reference. Marker text anywhere else (rule text, prose, bullets,
+    nested and unnamed items, fenced or indented code, HTML comments, inline code, an escaped bracket, other document
+    kinds) MUST NOT be a marker.
+13. **Marker record without work**: [planned: PROP-decouple-planned-rule-markers] Replaces **Marker record**. Each rule record MUST carry `marker`
+    (`planned`, `partial` or null) and `malformed` (true for a lookalike of **Marker lookalikes with an argument**)
+    and no work ID; no reference record carries a `marker` field, because a marker yields no reference; the parse
+    memo stores both fields (section 3.4).
 
 ## 4. Interfaces & Data Contracts
 
