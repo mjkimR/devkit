@@ -9,6 +9,8 @@ created_at: 2026-12-04
 
 # [ADR-vitest-rule-tags] Vitest rule IDs as strict literal tags
 
+Superseded in part by `ADR-opt-in-vitest-contract-tags`: decision 1, so a viewer test may name the rules it verifies as literal rule-ID tags and no test has to.
+
 ## 1. Context & Problem Statement
 
 The viewer's Vitest suite is the first external evidence source (`ADR-external-evidence-sources`). Its writer must

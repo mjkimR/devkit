@@ -9,6 +9,10 @@ created_at: 2026-12-04
 
 # [ADR-evidence-source-failure] Unavailable evidence source fails the report
 
+Superseded in part by `ADR-unavailable-evidence-source`: decisions 1 and 3, so a source whose bare command is not on PATH or that exits 69 is reported unavailable with a warning instead of failing, and the repository's worktree setup no longer installs the viewer's frontend dependencies.
+
+Superseded in part by `ADR-warning-source-keys`: decision 1, so a source key that is invalid or does not resolve no longer fails the report; the process and index-format failures stay `EVIDENCE_SOURCE_FAILED`.
+
 ## 1. Context & Problem Statement
 
 An external evidence source (`ADR-external-evidence-sources`) runs a project command that may need a toolchain the

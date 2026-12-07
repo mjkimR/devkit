@@ -1,14 +1,14 @@
 ---
-id: PADR-warning-source-keys
+id: ADR-warning-source-keys
 title: Evidence source keys warn when invalid
 summary: For a source index key that is not a rule ID, does not resolve or lies outside the source's scope, we drop the key and warn EVIDENCE_MARKER_INVALID instead of failing the report, to treat a stale frontend tag like a stale pytest marker, accepting that only a strict run fails on it.
-proposal: PROP-external-evidence-source-scoping
+proposal: SPEC-external-evidence-source-scoping
 supersedes: [ADR-external-evidence-sources, ADR-evidence-source-failure]
-status: draft
+status: accepted
 created_at: 2026-12-07
 ---
 
-# [PADR-warning-source-keys] Evidence source keys warn when invalid
+# [ADR-warning-source-keys] Evidence source keys warn when invalid
 
 ## 1. Context & Problem Statement
 
@@ -19,7 +19,7 @@ The warning validation decision of `SPEC-opt-in-contract-evidence` (a dependency
 the pytest side: an invalid or unresolved marker argument drops its link, the index lists it under `invalid` (a list a
 source's index may omit), and `devkit docs evidence` warns `EVIDENCE_MARKER_INVALID` per item while still reporting.
 That proposal leaves the source keys failing until this one decides. This proposal also adds a third invalid key: a
-key outside a scoped source's `capabilities` (`PADR-scoped-evidence-sources`).
+key outside a scoped source's `capabilities` (`ADR-scoped-evidence-sources`).
 
 ## 2. Decision Drivers
 
@@ -43,6 +43,7 @@ dropped key counts for no rule (status driver), the report continues (opt-in dri
 fails on the warning (strict driver).
 
 Supersedes in part `ADR-external-evidence-sources`: decision 3, so an invalid, unresolved or out-of-scope source key is dropped and warned as `EVIDENCE_MARKER_INVALID` instead of failing inside `EVIDENCE_SOURCE_FAILED`.
+
 Supersedes in part `ADR-evidence-source-failure`: decision 1, so a source key that is invalid or does not resolve no longer fails the report; the process and index-format failures stay `EVIDENCE_SOURCE_FAILED`.
 
 1. A `rules` key of a source's index that is not a rule ID or does not resolve counts for no rule, and
@@ -52,11 +53,11 @@ Supersedes in part `ADR-evidence-source-failure`: decision 1, so a source key th
    written with a document alias still counts under its canonical rule ID.
    → CAP-DOCS-contract-evidence (planned) rule "Source key validation" (MUST).
 2. A key outside a scoped source's `capabilities` is reported the same way with the code
-   `EVIDENCE_SOURCE_OUT_OF_SCOPE` (`PADR-scoped-evidence-sources` clause 3).
+   `EVIDENCE_SOURCE_OUT_OF_SCOPE` (`ADR-scoped-evidence-sources` clause 3).
    → CAP-DOCS-contract-evidence (planned) rule "Source scope enforcement" (MUST).
 3. `devkit docs show` returns no `EVIDENCE_MARKER_INVALID` for a source key, as for a pytest argument (the warning
    validation decision of `SPEC-opt-in-contract-evidence`): a dropped key adds nothing to its lookup.
-4. `EVIDENCE_SOURCE_FAILED` keeps only the broken process and index cases (`PADR-unavailable-evidence-source`
+4. `EVIDENCE_SOURCE_FAILED` keeps only the broken process and index cases (`ADR-unavailable-evidence-source`
    clause 2).
 
 ## 5. Consequences
@@ -64,7 +65,7 @@ Supersedes in part `ADR-evidence-source-failure`: decision 1, so a source key th
 - Good: a renamed rule with a stale frontend tag no longer blocks local reports; the warning names the tag to fix.
 - Good: `spec-sync`, `reconcile-reviewer` and other consumers meet one code for an invalid link.
 - Bad: a stale tag passes every non-strict report; the CI `viewer` job's `--strict` step
-  (`PADR-opt-in-vitest-contract-tags`) is where it fails, nightly and on release.
+  (`ADR-opt-in-vitest-contract-tags`) is where it fails, nightly and on release.
 - Bad: if `SPEC-opt-in-contract-evidence` is rejected or drops `EVIDENCE_MARKER_INVALID`, this decision has no code to
   reuse and returns to Planning.
 

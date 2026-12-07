@@ -151,7 +151,7 @@ project declares that write the index format, which devkit validates and merges 
    arguments in the index**), the command MUST return one warning `EVIDENCE_MARKER_INVALID` per item, in index order
    and whatever the selection, whose message names the argument and its code and whose `[TARGET]` is the node ID, and
    MUST still produce the report without those links.
-10. **Scoped evidence report**: [planned: PROP-external-evidence-source-scoping] Replaces **Evidence report**.
+10. **Scoped evidence report**: [planned: SPEC-external-evidence-source-scoping] Replaces **Evidence report**.
     `devkit docs evidence` MUST obtain its evidence only from one collection: first the run of
     `python -m pytest --collect-only -q --contract-index <temporary file>` with its own interpreter from the workspace
     root under the project's pytest configuration, deleting the temporary file before exiting, then the evidence
@@ -242,14 +242,14 @@ project declares that write the index format, which devkit validates and merges 
     that capability gets, printed once per capability whatever the number of its rules shown.
 13. **Active work beside markers**: [planned: PROP-active-work-cli-overlay] the command MUST compute the
     active-work items independently of the rule's in-text marker, so neither changes the other's reported value.
-14. **Lookup without a collection**: [planned: PROP-external-evidence-source-scoping] Replaces **Lookup without
+14. **Lookup without a collection**: [planned: SPEC-external-evidence-source-scoping] Replaces **Lookup without
     collection**. IF the collection fails with `EVIDENCE_COLLECTION_FAILED`, `EVIDENCE_PLUGIN_DISABLED`,
     `EVIDENCE_COLLECTION_UNAVAILABLE` or `EVIDENCE_SOURCE_FAILED`, THEN the command MUST still print the lookup of
     every rule with the status its `planned` or `partial` marker gives and none otherwise, null counts and no tests, and
     report the warning `RULE_EVIDENCE_UNCOLLECTED` naming the collection's code with that code's `[ACTION]`; a status
     that depends on counted tests is never shown without the pytest collection and every source 3.7 rule 8 runs for
     the arguments, except as 3.7 rule 12 allows for an unavailable source.
-15. **Lookup with an unavailable source**: [planned: PROP-external-evidence-source-scoping] IF a source the command
+15. **Lookup with an unavailable source**: [planned: SPEC-external-evidence-source-scoping] IF a source the command
     runs is unavailable (3.7 rule 11) and the rest of the collection succeeds, THEN the command MUST print the lookup
     of every rule with the tests of the pytest collection and of the other sources and the status 3.7 rule 12 gives,
     and return the source's `EVIDENCE_SOURCE_UNAVAILABLE` warning instead of `RULE_EVIDENCE_UNCOLLECTED`.
@@ -306,7 +306,7 @@ rule IDs in the index format of 4.5; devkit validates and merges what it writes 
    `[EVIDENCE_TEST: ...]` and as `"source"` in each `tests` item of the `evidence` and `show` JSON; a rule's tests
    MUST be listed with the pytest tests first in collection order, then each source's in declaration order of the
    sources and sorted by node within a source, and `collected` MUST be the sum of the items every source collected.
-7. **Evidence sources with scope**: [planned: PROP-external-evidence-source-scoping] Replaces **Evidence sources**.
+7. **Evidence sources with scope**: [planned: SPEC-external-evidence-source-scoping] Replaces **Evidence sources**.
    `[tool.docs.evidence]` of `.devkit/config.toml` MAY declare evidence sources as `[[tool.docs.evidence.sources]]`
    entries with exactly the keys `name` (lower-case letters, digits and `-`, unique, never `pytest`), `command` (a
    non-empty array of strings), and optionally `cwd` (an existing workspace-relative directory in canonical form,
@@ -315,7 +315,7 @@ rule IDs in the index format of 4.5; devkit validates and merges what it writes 
    an alias counting as its canonical ID). IF an entry is malformed, an ID of `capabilities` included, THEN
    `devkit docs evidence` and `devkit docs show` MUST fail with `DOCS_CONFIG_INVALID` naming the value, before any
    collection runs; the shape of the `evidence` table itself belongs to `CAP-DOCS-namespaces` section 3.1.
-8. **Scoped source run**: [planned: PROP-external-evidence-source-scoping] Replaces **Source run**. WHEN the pytest
+8. **Scoped source run**: [planned: SPEC-external-evidence-source-scoping] Replaces **Source run**. WHEN the pytest
    run of 3.3 rule 10 has yielded its index, the command MUST run once, in declaration order, each declared source
    that has no `capabilities` or whose `capabilities` hold a capability of the command's selection, and no other
    source: for `devkit docs evidence` the capabilities of the rules 3.3 rule 4 selects after `--area`, before
@@ -324,32 +324,32 @@ rule IDs in the index format of 4.5; devkit validates and merges what it writes 
    them, with `DEVKIT_CONTRACT_INDEX` set to the absolute path of a fresh file per source in a temporary directory
    outside the workspace and `DEVKIT_WORKSPACE_ROOT` set to the absolute workspace root, and MUST delete that
    directory before exiting, whatever happened.
-9. **Source scope enforcement**: [planned: PROP-external-evidence-source-scoping] IF a source that declares
+9. **Source scope enforcement**: [planned: SPEC-external-evidence-source-scoping] IF a source that declares
    `capabilities` writes a `rules` key whose canonical rule belongs to a capability outside them, THEN that key MUST
    NOT count for any rule, and the command MUST report it as rule 14 reports an invalid key, with the code
    `EVIDENCE_SOURCE_OUT_OF_SCOPE`, so a source skipped by rule 8 can never have held evidence of a selected rule.
-10. **Broken source failure**: [planned: PROP-external-evidence-source-scoping] Replaces **Source failure**. IF a
+10. **Broken source failure**: [planned: SPEC-external-evidence-source-scoping] Replaces **Source failure**. IF a
     source's command cannot start while it is not unavailable (rule 11), exits other than `0` and `69`, or exits `0`
     and leaves at `DEVKIT_CONTRACT_INDEX` no file or one that is not a valid object of the 4.5 format, THEN
     `devkit docs evidence` MUST fail with `EVIDENCE_SOURCE_FAILED` (exit `2`) naming the source and carrying the last
     40 lines of its output (or the start error), with the source's `setup` as `[FIX]` when it is declared, and MUST
     NOT report without the source.
-11. **Unavailable source**: [planned: PROP-external-evidence-source-scoping] IF a source's command exits `69`, or its
+11. **Unavailable source**: [planned: SPEC-external-evidence-source-scoping] IF a source's command exits `69`, or its
     first element contains no `/` and names no executable found on `PATH`, THEN the source is unavailable: the command
     MUST ignore any index it wrote, continue the collection without its tests and return one warning
     `EVIDENCE_SOURCE_UNAVAILABLE` per unavailable source, whose message names the source and its `capabilities` (or
     every capability) and carries the last 40 lines of its output, with the source's `setup` as `[FIX]` when it is
     declared; the report exits `0`, `1` under `--strict`.
-12. **Status without a source**: [planned: PROP-external-evidence-source-scoping] WHEN a source is unavailable, a
+12. **Status without a source**: [planned: SPEC-external-evidence-source-scoping] WHEN a source is unavailable, a
     selected rule of a capability in its `capabilities` (any rule when it declares none) MUST keep its computed status
     only when it has a counted test or a `planned` or `partial` marker, and MUST otherwise have no status instead of
     the status 3.4 rule 1 gives: `status=-` in text and `null` in JSON, matched by no `--status` value. Such a rule is
     uncollected; 3.3 rule 6's per-status count does not include it.
-13. **Uncollected in the summary**: [planned: PROP-external-evidence-source-scoping] `devkit docs evidence` MUST
+13. **Uncollected in the summary**: [planned: SPEC-external-evidence-source-scoping] `devkit docs evidence` MUST
     always report `uncollected=<n>` after the status counts in `[EVIDENCE_SUMMARY: ...]` and `"uncollected"` in the
     JSON `summary`, `0` when no source is unavailable, so the status counts and `uncollected` add up to `rules`; an
     uncollected rule counts as neither `covered` nor `uncovered`, and `--uncovered` does not keep it.
-14. **Source key validation**: [planned: PROP-external-evidence-source-scoping] Replaces **Source validation**. IF a
+14. **Source key validation**: [planned: SPEC-external-evidence-source-scoping] Replaces **Source validation**. IF a
     `rules` key of a source's index is not a rule ID or does not resolve, THEN that key MUST NOT count for any rule,
     and `devkit docs evidence` MUST return one warning `EVIDENCE_MARKER_INVALID` (the invalid-link warning of 3.3
     rule 9) per such key, whose message names the source, the key and its code

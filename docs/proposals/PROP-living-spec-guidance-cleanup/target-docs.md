@@ -33,7 +33,7 @@ Dependency decisions assumed (cited by proposal ID until they hand off):
 - The planned-marker decision of `PROP-decouple-planned-rule-markers`: bare `[planned]` and `[partial]` with no work
   ID, a non-blocking planned inventory in `hygiene`, the never-implemented-unasked rule in
   `CAP-DLV-delivery-workflows`, and `ADR-planned-direction-placement` clause 9 left to this proposal.
-- The source-scoping decision of `PROP-external-evidence-source-scoping`: scoped evidence sources with graceful
+- The source-scoping decision of `SPEC-external-evidence-source-scoping`: scoped evidence sources with graceful
   degradation and the worktree setup change to `just init`, which that proposal describes in the `devkit-docs`
   README, `docs/development/reference/viewer.md`, `docs/development/ci-cd.md` and the glossary.
 

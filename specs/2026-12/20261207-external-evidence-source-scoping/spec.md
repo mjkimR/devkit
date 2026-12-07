@@ -1,48 +1,27 @@
 ---
-id: PROP-external-evidence-source-scoping
+id: SPEC-external-evidence-source-scoping
 title: Add scope-aware graceful external evidence sources and Vitest tag CI
-summary: "Route external evidence sources by scope so irrelevant sources are skipped, degrade gracefully with structured advisories when a source is unavailable, and add CI verification for opt-in Vitest contract tags when present."
-status: accepted                     # draft | reviewing | accepted
-created_at: 2026-12-05
-target_area: capabilities/documents/
-priority: high                        # critical | high | medium | low
-size: M                               # S | M | L | XL (XL: would need two or more specs or task kinds; decompose before Planning)
-planning_effort: medium               # low | medium | high (hint for Planning)
-dev_effort: medium                    # low | medium | high (hint for Development)
-milestone: MS-living-spec-status-simplification
-depends_on: [SPEC-opt-in-contract-evidence]
-boundaries:
-  owns:
-    - docs/capabilities/documents/CAP-DOCS-contract-evidence.md
-    - docs/capabilities/viewer/CAP-VIEW-repository-viewer.md
-    - docs/decisions/
-    - docs/development/ci-cd.md
-    - docs/development/reference/viewer.md
-    - guides/INSTALL_GUIDE.md
-    - docs/capabilities/delivery/CAP-DLV-delivery-workflows.md
-    - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-sync/SKILL.md
-    - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/reconcile-reviewer.md
-    - packages/devkit-spec/tests/integration/bundles/spec/test_formal_doc_checkpoints_guidance.py
-    - packages/devkit-docs/src/devkit_docs/features/documents/
-    - packages/devkit-docs/src/devkit_docs/features/evidence/
-    - packages/devkit-docs/tests/
-    - packages/devkit-docs/README.md
-    - packages/devkit-viewer/
-    - packages/devkit/tests/integration/package/test_viewer_script.py
-    - scripts/viewer.sh
-    - .devkit/config.toml
-    - .devkit/installation.json
-    - .github/workflows/ci.yml
-  excludes:
-    - specs/
-task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>
+summary: Route external evidence sources by scope so irrelevant sources are skipped, degrade gracefully with structured advisories when a source is unavailable, and add CI verification for opt-in Vitest contract tags when present.
+status: planned
+created: 2026-12-07
+depends_on:
+  - SPEC-opt-in-contract-evidence
 decomposed_from: PROP-living-spec-status-simplification
-workflow: sdd-proposal
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-external-evidence-source-scoping] Add scope-aware graceful external evidence sources and Vitest tag CI
+# [SPEC-external-evidence-source-scoping] Add scope-aware graceful external evidence sources and Vitest tag CI
 
-## 1. Background & Hypothesis
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-external-evidence-source-scoping on 2026-12-07.
+- **Preserved Materials**: `docs/materials/2026-12/20261207-external-evidence-source-scoping`
+- Target Docs Blueprint: `PROP-external-evidence-source-scoping-target` (Living Spec targets for this plan and reconcile.md)
+
+### 1. Background & Hypothesis
 
 External evidence sources configured under `[[tool.docs.evidence.sources]]` currently run unconditionally and fail hard
 when unavailable (for example, when Node/frontend dependencies are absent while checking a Python-only capability area).
@@ -54,7 +33,26 @@ gracefully with a deterministic exit code and structured advisory notice when an
 verifying opt-in Vitest contract tags in CI when present makes evidence collection reliable and low-friction across
 polyglot repositories.
 
-## 2. Technical Spike Questions
+## 2. User Stories
+
+- **US-1**: As a developer/agent, I want to implement Add scope-aware graceful external evidence sources and Vitest tag CI so that system capabilities are extended.
+
+## 3. Non-Goals
+
+1. **Scope Excluded**: <what this change will not do>
+
+## 4. Acceptance Criteria & Behavioral Contracts
+
+### [AC-01] <scenario>
+- **Given** <precondition>
+- **When** <action>
+- **Then** <expected result>
+
+## 5. Carried Proposal Notes
+
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+
+### 2. Technical Spike Questions
 
 - **Q1 (Scope-aware source routing)**: How should `devkit docs evidence` map `--area`, namespace, and document/rule ID
   filters to `[[tool.docs.evidence.sources]]` entries (`CAP-DOCS-namespaces`, `CAP-DOCS-contract-evidence`) so
@@ -71,7 +69,7 @@ polyglot repositories.
   against `docs/capabilities/` rule slugs must either run without importing `devkit-docs` in the `viewer` job or run in
   a step with `devkit-docs` available?
 
-## 3. Proposed Design & Impact
+### 3. Proposed Design & Impact
 
 - **Scope-aware `[[tool.docs.evidence.sources]]` routing**: Extend source configuration schema and routing in
   `CAP-DOCS-namespaces`, `CAP-DOCS-contract-evidence`, `.devkit/config.toml`, and
@@ -88,11 +86,11 @@ polyglot repositories.
   `docs/capabilities/` rule slugs—either without importing `devkit-docs` in the `viewer` job (which runs
   `just init viewer` without installing `devkit-docs`) or in a step with `devkit-docs` available.
 
-### Planning decisions
+#### Planning decisions
 
 The planned rules and `target-docs.md` hold the contract; the PADRs hold the reasons.
 
-- **Q1, scope routing** (`PADR-scoped-evidence-sources`): a source MAY declare `capabilities`, a list of capability
+- **Q1, scope routing** (`ADR-scoped-evidence-sources`): a source MAY declare `capabilities`, a list of capability
   IDs resolved through the shared resolution. `devkit docs evidence` runs a scoped source only when its selection
   after `ID` arguments and `--area` holds one of them (`--uncovered` and `--status` need statuses, so they never
   narrow routing); `devkit docs show` uses its rule arguments' capabilities. A key outside the scope never counts and
@@ -100,20 +98,20 @@ The planned rules and `target-docs.md` hold the contract; the PADRs hold the rea
   and a `--source` option were weighed and rejected (no registry for areas, namespaces do not fit global
   capabilities, a caller-chosen source set makes statuses depend on the caller). `CAP-DOCS-namespaces` is unaffected
   (it checks only the `evidence` table shape) and left `boundaries.owns`.
-- **Q2, degradation** (`PADR-unavailable-evidence-source`): a source is unavailable when it exits `69` or its bare
+- **Q2, degradation** (`ADR-unavailable-evidence-source`): a source is unavailable when it exits `69` or its bare
   command name is not on `PATH`; the report continues with warning `EVIDENCE_SOURCE_UNAVAILABLE` (exit `0`, `1` under
   `--strict`), and a rule in that source's scope with no counted test and no `planned` or `partial` marker gets no
   status, counts under the always-present `uncollected` and leaves `uncovered` (user decision, q1, over statuses
   computed as if the source had no tests). Any other process or index failure, a path-like command that cannot start
   included, stays `EVIDENCE_SOURCE_FAILED` (exit `2`). The repository's worktree setup becomes `just init` (user
   decision, q2), replacing the user decision of `ADR-evidence-source-failure` clause 3.
-- **Source keys** (`PADR-warning-source-keys`): `SPEC-opt-in-contract-evidence` makes an invalid pytest marker
+- **Source keys** (`ADR-warning-source-keys`): `SPEC-opt-in-contract-evidence` makes an invalid pytest marker
   argument the warning `EVIDENCE_MARKER_INVALID` and leaves evidence-source keys to this proposal. Decided: source
   keys degrade too. A key that is not a rule ID, does not resolve or lies outside the source's `capabilities` never
   counts and gets one `EVIDENCE_MARKER_INVALID` per key; `devkit docs evidence` still reports, and no key fails
   `EVIDENCE_SOURCE_FAILED`. Keeping the failure was rejected: a stale frontend tag would block every local report
   while a stale pytest marker only warns. The CI step's `--strict` still fails on it.
-- **Q3, Vitest tags** (`PADR-opt-in-vitest-contract-tags`): tags become optional (`MAY`); the CI `viewer` job syncs
+- **Q3, Vitest tags** (`ADR-opt-in-vitest-contract-tags`): tags become optional (`MAY`); the CI `viewer` job syncs
   the full workspace (`just init`) and runs `devkit docs evidence` under `--strict` after `just viewer install`, so a
   stale, unresolved or out-of-scope tag or an unavailable source fails CI, and no tag means an empty index that
   passes. A `--source` option for a slim environment, Node in the `workspace` job and a Node-side slug parser were
@@ -127,11 +125,11 @@ The planned rules and `target-docs.md` hold the contract; the PADRs hold the rea
   test what changes; added conditionally (only if they still name `EVIDENCE_SOURCE_FAILED` as a skip cause when
   Development starts) `CAP-DLV-delivery-workflows`, the `spec-sync` skill, the `reconcile-reviewer` role, their
   guidance test and the bundle receipt `.devkit/installation.json`.
-- **Challenger round 1** (`envelopes/challenger-01.yaml`): findings 1, 2, 4, 5, 6 and 7 folded; finding 3 settled by
+- **Challenger round 1** (historical Git `bae8d257cd123bb664d2f531ffc1f9f7c76a1d70:docs/proposals/PROP-external-evidence-source-scoping/envelopes/challenger-01.yaml`): findings 1, 2, 4, 5, 6 and 7 folded; finding 3 settled by
   the answer to q2; finding 8 (a Node older than `engines`) waived: it fails today too, and checking `engines` in `viewer.sh` adds a
   semver parser for a rare host.
 
-### Non-Goals
+#### Non-Goals
 
 - **Scope Excluded**: Executing test suites during `devkit docs evidence` collection or storing test-run results in the
   repository.
@@ -139,7 +137,7 @@ The planned rules and `target-docs.md` hold the contract; the PADRs hold the rea
   `SPEC-opt-in-contract-evidence`).
 - **Scope Excluded**: Deleting existing ADRs in `docs/decisions/` or rewriting historical `specs/`.
 
-## 4. Lifecycle & Retirement Criteria
+### 4. Lifecycle & Retirement Criteria
 
 - Preliminary decisions: `devkit spec proposal padr external-evidence-source-scoping "<title>" --summary "<Y-statement>"`
   records a PADR in `decisions/`.
@@ -150,3 +148,4 @@ The planned rules and `target-docs.md` hold the contract; the PADRs hold the rea
 - On rejection: one base commit deletes this proposal and keeps lasting rejection ADRs, research, open feedback, and
   prerequisite dispositions with the user's decision and reason in the commit message; then
   `devkit worktree finish plan-external-evidence-source-scoping --discard` deletes the Planning branch unmerged.
+

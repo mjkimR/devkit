@@ -1,14 +1,14 @@
 ---
-id: PADR-opt-in-vitest-contract-tags
+id: ADR-opt-in-vitest-contract-tags
 title: Opt-in Vitest contract tags checked in CI
 summary: For frontend contract tags, we make tagging optional and run a strict evidence report in the CI viewer job, to catch stale or unresolved tags where they exist without a coverage duty, accepting the full workspace environment in that job.
-proposal: PROP-external-evidence-source-scoping
+proposal: SPEC-external-evidence-source-scoping
 supersedes: [ADR-vitest-rule-tags]
-status: draft
+status: accepted
 created_at: 2026-12-07
 ---
 
-# [PADR-opt-in-vitest-contract-tags] Opt-in Vitest contract tags checked in CI
+# [ADR-opt-in-vitest-contract-tags] Opt-in Vitest contract tags checked in CI
 
 ## 1. Context & Problem Statement
 
