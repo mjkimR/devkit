@@ -1,49 +1,29 @@
 ---
-id: PROP-living-spec-guidance-cleanup
+id: SPEC-living-spec-guidance-cleanup
 title: Reconcile Living Spec status guidance, seed files, and glossary
-summary: "Reconcile cross-cutting Living Spec Doc-first design and contract guidance across harness, adaptive-dev, docs READMEs, glossary, development docs, and seed files, and verify reciprocal ADR supersession links."
-status: accepted                     # draft | reviewing | accepted
-created_at: 2026-12-05
-target_area: capabilities/harness/
-priority: high                        # critical | high | medium | low
-size: S                               # S | M | L | XL (XL: would need two or more specs or task kinds; decompose before Planning)
-planning_effort: low                  # low | medium | high (hint for Planning)
-dev_effort: medium                    # low | medium | high (hint for Development)
-milestone: MS-living-spec-status-simplification
-depends_on: [SPEC-living-spec-status-unification, SPEC-external-evidence-source-scoping, SPEC-decouple-planned-rule-markers]
-boundaries:
-  owns:
-    - docs/capabilities/harness/CAP-HARN-agent-guidance.md
-    - docs/capabilities/delivery/CAP-DLV-adaptive-development.md
-    - docs/architecture/ARCH-05-2-components.md
-    - docs/usecases/delivery/UC-advance-an-idea.md
-    - docs/usecases/governance/UC-keep-the-living-spec-consistent.md
-    - docs/development/
-    - docs/steering/glossary.md
-    - docs/README.md
-    - docs/proposals/README.md
-    - docs/decisions/
-    - packages/devkit-docs/README.md
-    - packages/devkit-docs/src/devkit_docs/bundles/docs/
-    - packages/devkit-docs/tests/
-    - packages/devkit-spec/src/devkit_spec/bundles/spec/
-    - packages/devkit-spec/tests/
-    - packages/devkit-adaptive/src/devkit_adaptive/
-    - packages/devkit-adaptive/tests/
-    - packages/devkit/src/devkit_agt/
-    - packages/devkit/tests/
-    - guides/INSTALL_GUIDE.md
-  excludes:
-    - docs/roadmap/_archive/MS-capability-contract-status.md
-    - specs/
-task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>
+summary: Reconcile cross-cutting Living Spec Doc-first design and contract guidance across harness, adaptive-dev, docs READMEs, glossary, development docs, and seed files, and verify reciprocal ADR supersession links.
+status: planned
+created: 2026-12-07
+depends_on:
+  - SPEC-living-spec-status-unification
+  - SPEC-external-evidence-source-scoping
+  - SPEC-decouple-planned-rule-markers
 decomposed_from: PROP-living-spec-status-simplification
-workflow: sdd-proposal
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-living-spec-guidance-cleanup] Reconcile Living Spec status guidance, seed files, and glossary
+# [SPEC-living-spec-guidance-cleanup] Reconcile Living Spec status guidance, seed files, and glossary
 
-## 1. Background & Hypothesis
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-living-spec-guidance-cleanup on 2026-12-07.
+- **Preserved Materials**: `docs/materials/2026-12/20261207-living-spec-guidance-cleanup`
+- Target Docs Blueprint: `PROP-living-spec-guidance-cleanup-target` (Living Spec targets for this plan and reconcile.md)
+
+### 1. Background & Hypothesis
 
 After the Living Spec status unification (`SPEC-living-spec-status-unification`), opt-in contract evidence and external
 source scoping (`SPEC-opt-in-contract-evidence`, `SPEC-external-evidence-source-scoping`), and active-work overlay plus
@@ -57,7 +37,26 @@ without strict current-state-only lock-in, and agents verify runtime behavior al
 glossary entries, and `docs/decisions/` supersession links aligns every surface with the Doc-first Living Spec
 model and eliminates stale status/marker wording without mixing unrelated behavioral changes into earlier specs.
 
-## 2. Technical Spike Questions
+## 2. User Stories
+
+- **US-1**: As a developer/agent, I want to implement Reconcile Living Spec status guidance, seed files, and glossary so that system capabilities are extended.
+
+## 3. Non-Goals
+
+1. **Scope Excluded**: <what this change will not do>
+
+## 4. Acceptance Criteria & Behavioral Contracts
+
+### [AC-01] <scenario>
+- **Given** <precondition>
+- **When** <action>
+- **Then** <expected result>
+
+## 5. Carried Proposal Notes
+
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+
+### 2. Technical Spike Questions
 
 - **Q1 (Cross-cutting wording, adaptive-dev & reading guidance alignment)**: Which cross-cutting files across
   `CAP-HARN-agent-guidance`, `CAP-DLV-adaptive-development` (`adaptive-dev` bundle `references/documents.md`),
@@ -82,7 +81,7 @@ model and eliminates stale status/marker wording without mixing unrelated behavi
   check into `spec` bundle's `references/milestone-completion.md` and `devkit rules check -p hygiene` so repositories
   without the opt-in `maintenance` catalog bundle still run periodic anti-rot review at milestone boundaries?
 
-## 3. Proposed Design & Impact
+### 3. Proposed Design & Impact
 
 - **Guidance, adaptive-dev & reading alignment**: Reconcile `CAP-HARN-agent-guidance`, `CAP-DLV-adaptive-development`
   (`adaptive-dev` bundle `references/documents.md`), `packages/devkit-adaptive/src/devkit_adaptive/`,
@@ -112,7 +111,7 @@ model and eliminates stale status/marker wording without mixing unrelated behavi
   `ADR-ux-screens`) and repair any missing reciprocal supersession metadata links without changing decisions or deleting
   ADRs.
 
-### Non-Goals
+#### Non-Goals
 
 - **Scope Excluded**: Re-introducing blocking coverage or drift gates into `devkit-spec`, `devkit-adaptive`, `hygiene`,
   or `drift-reconciliation`.
@@ -125,7 +124,7 @@ model and eliminates stale status/marker wording without mixing unrelated behavi
   playbook's planned-direction check belong to `SPEC-decouple-planned-rule-markers`, and this proposal only calls them
   from milestone completion guidance.
 
-### Planning decisions
+#### Planning decisions
 
 Dependency assumptions (each cited by proposal ID until it hands off; the Host sequences acceptance in `depends_on`
 order):
@@ -152,8 +151,8 @@ order):
   `docs/development/setup.md` is the frontend-change routine, which stays.
 - **A4**: The evidence decision of `SPEC-opt-in-contract-evidence` uses `linked`/`unlinked`, retires `[review]` and
   warns on invalid markers; the glossary item uses that vocabulary.
-- **User decision q1** (`envelopes/answer-01.yaml`): adaptive development folds the agreed shared-interface note into
-  planned markers (`PADR-adaptive-doc-first-direction` option C, rule 44, `UC-advance-an-idea` step 5b5).
+- **User decision q1** (historical Git `806564b9900b9e72e1064142c6c944f3501a01bc:docs/proposals/PROP-living-spec-guidance-cleanup/envelopes/answer-01.yaml`): adaptive development folds the agreed shared-interface note into
+  planned markers (`ADR-adaptive-doc-first-direction` option C, rule 44, `UC-advance-an-idea` step 5b5).
 
 Spike answers:
 
@@ -162,7 +161,7 @@ Spike answers:
   after they land, plus the guidance no sibling owns: planned-direction reading for all roles and both approaches
   (`CAP-HARN-agent-guidance` rules 10-11, written once in the harness and pointed to from `spec-plan`, `challenger`,
   `code-reviewer` and the adaptive bundle) and the adaptive Doc-first lane (`CAP-DLV-adaptive-development` rules
-  44-46, `PADR-adaptive-doc-first-direction`). Folding the adaptive "marked agreed" interface note into planned
+  44-46, `ADR-adaptive-doc-first-direction`). Folding the adaptive "marked agreed" interface note into planned
   direction touches `UC-advance-an-idea` step 5b5, so that file joins `boundaries.owns`.
 - **Q2**: `RULE-decision-supersession` already enforces reciprocal `supersedes`, `superseded_by` and partial pointer
   text, and passes at this head. The audit is one `devkit rules check docs/decisions/` run after the dependencies'
@@ -173,7 +172,7 @@ Spike answers:
   become feedback or follow-up work and never hold the milestone open (`CAP-HARN-agent-guidance` rules 12-13). The
   layer split is stated once in `ARCH-05-2-components`; `devkit-docs` gains no check.
 
-## 4. Lifecycle & Retirement Criteria
+### 4. Lifecycle & Retirement Criteria
 
 - Preliminary decisions: `devkit spec proposal padr living-spec-guidance-cleanup "<title>" --summary "<Y-statement>"`
   records a PADR in `decisions/`.
@@ -184,3 +183,4 @@ Spike answers:
 - On rejection: one base commit deletes this proposal and keeps lasting rejection ADRs, research, open feedback, and
   prerequisite dispositions with the user's decision and reason in the commit message; then
   `devkit worktree finish plan-living-spec-guidance-cleanup --discard` deletes the Planning branch unmerged.
+

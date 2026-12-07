@@ -36,7 +36,7 @@ created_at: 2026-12-07
 - **Versions**: base `6862c59bb`.
 - **Conditions**: Six children planned concurrently on separate `plan-*` branches.
 - **Workarounds Attempted**: Stated the dependency's ownership as an assumption and excluded the item here.
-- **Related Assets**: `PROP-living-spec-guidance-cleanup`, `SPEC-decouple-planned-rule-markers`,
+- **Related Assets**: `SPEC-living-spec-guidance-cleanup`, `SPEC-decouple-planned-rule-markers`,
   `SPEC-opt-in-contract-evidence`, `SPEC-living-spec-status-unification`.
 
 ## Evidence

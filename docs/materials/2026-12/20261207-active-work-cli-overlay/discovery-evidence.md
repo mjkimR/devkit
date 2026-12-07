@@ -42,10 +42,10 @@ Feature edges (`.devkit/architecture.toml`): `scope` already depends on `proposa
 | `SPEC-decouple-planned-rule-markers` | 15 | 4 |
 | `SPEC-living-spec-status-unification` | 10 | 7 |
 | `SPEC-external-evidence-source-scoping` | 6 | 3 |
-| `PROP-living-spec-guidance-cleanup` | 19 | 8 |
+| `SPEC-living-spec-guidance-cleanup` | 19 | 8 |
 
 Every referenced document of `SPEC-decouple-planned-rule-markers`, `SPEC-opt-in-contract-evidence` and 18 of 19 of
-`PROP-living-spec-guidance-cleanup` lie under a directory prefix of their `boundaries.owns` (`docs/capabilities/`,
+`SPEC-living-spec-guidance-cleanup` lie under a directory prefix of their `boundaries.owns` (`docs/capabilities/`,
 `docs/decisions/`), so prefix matching would mark every capability, and body references name context documents
 (ADRs, architecture) the work does not change. Exact file entries and declared targets are the precise signal.
 

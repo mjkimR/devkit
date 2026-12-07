@@ -1,14 +1,14 @@
 ---
-id: PADR-adaptive-doc-first-direction
+id: ADR-adaptive-doc-first-direction
 title: Doc-first direction in adaptive development
 summary: 'For adaptive development under the Doc-first Living Spec, we let the coordinator write status: planned documents and planned capability rules for agreed direction, folding the agreed shared-interface mark into them, to share one vocabulary with SDD, accepting a marker cleanup step at integration.'
-proposal: PROP-living-spec-guidance-cleanup
+proposal: SPEC-living-spec-guidance-cleanup
 supersedes: [ADR-planned-direction-placement]
-status: draft
+status: accepted
 created_at: 2026-12-07
 ---
 
-# [PADR-adaptive-doc-first-direction] Doc-first direction in adaptive development
+# [ADR-adaptive-doc-first-direction] Doc-first direction in adaptive development
 
 ## 1. Context & Problem Statement
 

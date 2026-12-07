@@ -2,7 +2,7 @@
 id: PROP-living-spec-guidance-cleanup-target
 title: Target Living Spec Structure for PROP-living-spec-guidance-cleanup
 status: draft
-proposal: PROP-living-spec-guidance-cleanup
+proposal: SPEC-living-spec-guidance-cleanup
 created_at: 2026-12-07
 # The Living Spec files this proposal changes, one "- file: <workspace-relative path>" each;
 # devkit spec scope compare reads them to find overlaps with other work.
@@ -92,7 +92,7 @@ a refresh brings it, rules 10-13 and 44-46 move here as drafts and both capabili
 
 ## 5. Decisions (docs/decisions/)
 
-- `PADR-adaptive-doc-first-direction` becomes an ADR at handoff; Development adds its "Superseded in part by" pointer
+- `ADR-adaptive-doc-first-direction` becomes an ADR at handoff; Development adds its "Superseded in part by" pointer
   to `ADR-planned-direction-placement`.
 - Reciprocal supersession: run `devkit rules check docs/decisions/` after the dependencies' ADRs land and repair each
   `RULE-decision-supersession` finding by metadata or pointer text only; no decision changes and no ADR is deleted.
