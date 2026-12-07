@@ -76,6 +76,22 @@ project declares that write the index format, which devkit validates and merges 
    `-p no:devkit-contract` in its pytest `addopts` (or by turning plugin autoloading off) and then declares the
    marker in its own `markers`. Every collection error of rule 4 MUST name this opt-out as the fix for a
    project-owned `contract` marker.
+7. **Warning validation**: [planned: PROP-opt-in-contract-evidence] Replaces **Validation at collection**. WHILE strict validation is off (rule 9), IF
+   a collected item carries a `contract` marker argument that rule 4 rejects (`CONTRACT_MARKER_INVALID`, or the shared
+   resolution's code), THEN the plugin MUST issue one pytest warning of category
+   `devkit_docs.adapters.pytest_plugin.ContractMarkerWarning` (a `pytest.PytestWarning`) per such argument on that
+   item, reading `<CODE> <node ID> argument=<argument>: <message>` with its fix and the opt-out sentence of rule 6, and
+   MUST drop only that argument's link: the item stays collected and runs, its other arguments keep their links, and
+   the run's exit is unchanged.
+8. **Project lookup warning**: [planned: PROP-opt-in-contract-evidence] WHILE strict validation is off and `--contract-index` is not given, IF
+   the project lookup of rule 4 fails (for example `DEVKIT_ROOT_NESTED`, or no devkit project contains pytest's
+   `rootpath`), THEN the plugin MUST issue one `ContractMarkerWarning` for the run naming that code, validate no
+   argument and leave every item collected.
+9. **Strict validation**: [planned: PROP-opt-in-contract-evidence] WHERE `--contract-strict` is given or the boolean ini option
+   `contract_strict` is true, the plugin MUST fail collection on every argument rule 7 names, and on a failing project
+   lookup, as a collection error of the item's module naming the code, the node ID and the argument, in the form of
+   4.1; the run exits non-zero and the module's tests do not run. IF `--contract-index` is given and the project lookup
+   fails, THEN the plugin MUST fail collection the same way whatever the strict setting.
 
 ### 3.2 Collected index
 
@@ -89,6 +105,10 @@ project declares that write the index format, which devkit validates and merges 
    every conditional `xfail` counts and is reported `conditional`. Excluded tests stay in the index with `reason`
    `skip` or `xfail`. No test result is read. A skip called inside a test body is invisible to collection, and the
    test counts.
+4. **Invalid arguments in the index**: [planned: PROP-opt-in-contract-evidence] WHEN the plugin writes the `--contract-index` object, it MUST
+   carry `invalid`: one item per argument rule 7 names, with `node`, `argument`, `code` and `message`, in collection
+   order (an empty list when there is none), and `rules` MUST list every other argument's link, a valid argument of the
+   same marker included.
 
 ### 3.3 `devkit docs evidence [ID]...`
 
@@ -119,6 +139,15 @@ project declares that write the index format, which devkit validates and merges 
    names the text and whose `[FIX]` names the distinct non-empty areas of that selection, sorted; it MUST still
    produce the empty report and exit `0`, `--strict` included (`ARCH-08-1-agent-output` section 6). The match stays
    the one of rule 4: a capability ID area prefix such as `WT` is not matched.
+8. **Area summary**: [planned: PROP-opt-in-contract-evidence] WHEN the report is produced, `devkit docs evidence` MUST count the statuses
+   (3.4 rule 8) of the whole selection after filtering and before paging per capability `area`, printing one
+   `[EVIDENCE_AREA: ...]` line per distinct area, sorted by area with an empty area as `-` first, right before
+   `[EVIDENCE_SUMMARY: ...]`, and the same counts as the JSON list `summary.areas`; an empty selection prints no area
+   line and an empty list.
+9. **Invalid marker notice**: [planned: PROP-opt-in-contract-evidence] WHEN the pytest index of a `devkit docs evidence` call lists `invalid`
+   items (3.2 rule 4), the command MUST return one warning `EVIDENCE_MARKER_INVALID` per item, in index order and
+   whatever the selection, whose message names the argument and its code and whose `[TARGET]` is the node ID, and MUST
+   still produce the report without those links.
 
 ### 3.4 Rule status
 
@@ -149,6 +178,18 @@ project declares that write the index format, which devkit validates and merges 
    assertions with the cited rule's text and report a finding when the test verifies only part of the rule without
    stating the uncovered part, or a different behavior; `implemented` records only that a counted test names the
    rule, not that the test verifies all of it.
+8. **Link-presence status**: [planned: PROP-opt-in-contract-evidence] Replaces **Computed status**. A rule's status MUST be `planned` when its
+   rule record's `marker` is `planned` (a malformed marker included, `CAP-DOCS-document-model` section 3.6), otherwise
+   `partial` when the marker is `partial`, otherwise `linked` when at least one collected test of the rule counts (3.2
+   rule 3, 3.7 rule 3), otherwise `unlinked`. `linked` records only that a counted test names the rule, never that the
+   test ran or verifies all of it; neither `linked` nor `unlinked` is shown without a collection of every source, and
+   the counts stay beside the status, so a `planned` or `partial` rule with tests remains visible.
+9. **Status selection by link**: [planned: PROP-opt-in-contract-evidence] Replaces **Status selection**. `devkit docs evidence` MUST accept a
+   repeatable `--status STATUS` naming `linked`, `unlinked`, `planned` or `partial`, keep only the rules whose
+   computed status is one of them, and apply it with `--area` and `--uncovered` before paging, so the summary, the
+   area lines, `[PAGE: ...]` and `total` count what it keeps; any other value is `ARGUMENT_INVALID` before any
+   collection runs, and for `implemented`, `unverified` or `review` its `[FIX]` names `linked`, `unlinked` or that
+   `review` is retired.
 
 ### 3.5 `devkit docs show <CAP ID>#<slug>...`
 

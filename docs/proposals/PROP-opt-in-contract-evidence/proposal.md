@@ -43,72 +43,107 @@ workflow: sdd-proposal
 
 ## 1. Background & Hypothesis
 
-Empirical inspection of the repository after `MS-capability-contract-status` shows heavy annotation and enforcement
-overhead for 100% rule-level contract traceability:
+Inspection of the repository at the Planning head (`materials/options.md`) shows heavy annotation and enforcement
+overhead for rule-level contract traceability:
 
-- 62 active capabilities hold 730 rules (`implemented: 593` comprising 562 pytest rules and 31 viewer-only rules,
-  `review: 137`, `unverified: 0`, `planned: 0`, `partial: 0`), requiring ~1,100+ annotations across the repository:
-  966 `@pytest.mark.contract` decorators (2,041 links), 32 dual-maintained Vitest tags, and 137 `[review]` markers.
-- `pytest --collect-only` reporting `implemented` overstates semantic verification because test collection proves link
-  existence, not test execution or behavioral proof.
-- The always-on `devkit-contract` `pytest11` plugin can block external consumers and `build-verify` at test collection,
-  while `spec-review` marker-assertion audits and `reconcile-reviewer` P2 checks enforce 100% rule coverage even for
-  rules where traceability adds friction rather than value.
+- 62 active capabilities in 18 areas hold 730 rules: `implemented: 593` (561 with pytest tests only, 31 with viewer
+  Vitest tests only, 1 with both), `review: 137`, `unverified: 0`, `planned: 0`, `partial: 0`. The repository carries
+  958 `@pytest.mark.contract` decorators, 2,201 test links across both evidence sources and 137 `[review]` markers.
+- `pytest --collect-only` reporting `implemented` overstates semantic verification: collection proves that a counted
+  test names a rule, not that it ran or verifies the rule.
+- The always-on `devkit-contract` `pytest11` plugin fails collection of any module with an invalid or unresolved
+  marker, so a rule rename stops unrelated runs (consumer suites, `build-verify` worktrees), and `devkit docs evidence`
+  fails entirely with `EVIDENCE_COLLECTION_FAILED` on one stale marker (`envelopes/scout-01.yaml`).
+- `spec-sync` must add a test, a `[review]` marker or a written reason for each delivered rule, `reconcile-reviewer`
+  reports a missing one as P2, and `spec-review` audits each added marker's assertions, even where traceability adds
+  friction rather than value.
 - `packages/devkit-catalog/src/devkit_catalog/maintenance/bundle/playbooks/drift-reconciliation.md`
-  (`CAP-DLV-drift-reconciliation`) contains a coverage-gap contradiction with current review/evidence expectations.
+  (`CAP-DLV-drift-reconciliation`) records every rule without a collected test, `[planned]` rules included, as a
+  coverage gap, while the delivery roles treat the same rule as a required action.
 
 **Hypothesis**: Replacing `implemented`/`unverified` with `linked`/`unlinked` link-presence status tokens (avoiding
-collision with the orthogonal `covered`/`uncovered` raw test-count fields on `devkit docs evidence`), keeping
-`devkit-contract` autoloaded for `@pytest.mark.contract` registration while making validation non-blocking by default,
-retiring `[review]` inline markers and mandatory coverage audits, and repositioning `@pytest.mark.contract` as opt-in
-high-value invariant links will sharply reduce annotation and review friction while preserving `<CAP ID>#<slug>` rule
+collision with the orthogonal `covered`/`uncovered` raw test-count fields), keeping `devkit-contract` autoloaded for
+`@pytest.mark.contract` registration while turning validation into warnings unless strict validation is requested,
+retiring `[review]` markers and mandatory coverage audits, and repositioning `@pytest.mark.contract` as an opt-in link
+for high-value invariants will sharply reduce annotation and review friction while preserving `<CAP ID>#<slug>` rule
 addressing and on-demand CLI inspection.
 
 ## 2. Technical Spike Questions
 
-- **Q1 (Link-presence status tokens & exact migration)**: Settle `linked`/`unlinked` as the link-presence status tokens
-  replacing `implemented`/`unverified` in `CAP-DOCS-contract-evidence` (since `covered`/`uncovered` already exist as
-  orthogonal raw test-count fields on `devkit docs evidence` in `CAP-DOCS-contract-evidence` and
-  `ADR-computed-rule-status` clause 4). What exact CLI/JSON/filter migration (`--status linked` / `--status unlinked`,
-  JSON schema fields) and ADR updates (`ADR-collected-rule-evidence`, `ADR-computed-rule-status`, `ADR-rule-show`
-  clause 2, and `ADR-capability-rule-ids` clause 8) are required?
-- **Q2 (`devkit-contract` pytest11 plugin default)**: How should `[project.entry-points.pytest11]` stay autoloaded so
-  `@pytest.mark.contract` remains registered across all workspace packages under `--strict-markers` and `devkit rules test`
-  without editing unowned package `pyproject.toml` files, while making validation non-blocking (no-op or warning-only)
-  by default unless explicitly requested (revising `ADR-contract-marker-plugin`, `ARCH-05-2-components`,
-  `packages/devkit-docs/README.md`, and `guides/INSTALL_GUIDE.md`)?
-- **Q3 (Review role & drift-reconciliation contract)**: What exact rule-marker validation stays in `spec-review`,
-  `reconcile-reviewer` (`CAP-DLV-delivery-roles`, `CAP-DLV-delivery-workflows`), and `drift-reconciliation.md`
-  (`CAP-DLV-drift-reconciliation`) once mandatory rule-coverage / marker-assertion audits and `[review]` markers retire?
+- **Q1 (Link-presence status tokens & exact migration)** — settled (`PADR-opt-in-contract-links`): statuses
+  `planned`, `partial`, `linked`, `unlinked` in that order; summary and JSON `statuses` carry those four keys;
+  `--status` accepts the four, and `implemented`, `unverified` and `review` become `ARGUMENT_INVALID` whose `[FIX]`
+  names the replacement or the retirement; `devkit docs evidence` adds per-area counts. ADRs: supersedes
+  `ADR-review-rule-status` entirely and `ADR-computed-rule-status` (clauses 1 and 4) and `ADR-rule-show` (clause 2) in
+  part; `ADR-capability-rule-ids` clause 8 is superseded in part by `PADR-warning-contract-validation` (the stale-marker
+  sentence), not by the token change.
+- **Q2 (`devkit-contract` pytest11 plugin default)** — settled except the repository's own opt-in
+  (`PADR-warning-contract-validation`, question `q1` of this turn): the entry point and the marker registration stay;
+  an invalid or unresolved argument is a pytest warning and its link is dropped; `--contract-strict` or the ini option
+  `contract_strict` restores the collection error; the index lists invalid arguments and `devkit docs evidence`
+  reports each as `EVIDENCE_MARKER_INVALID` without failing. No package `pyproject.toml` changes.
+- **Q3 (Review role & drift-reconciliation contract)** — settled (`PADR-opt-in-contract-links` clause 6): no rule-marker
+  or coverage validation stays in `spec-sync`, `reconcile-reviewer` or `spec-review`; a marker the diff adds is
+  reviewed as any other test change; `drift-reconciliation` reads a rule without a counted test as neither a mismatch
+  nor a coverage gap and uses collected tests as supporting evidence only.
 
 ## 3. Proposed Design & Impact
 
-- **Honest link-presence tokens (`linked`/`unlinked`)**: Replace `implemented`/`unverified` status tokens in
-  `CAP-DOCS-contract-evidence` and `packages/devkit-docs/src/devkit_docs/features/evidence/` with `linked`/`unlinked`
-  (preserving orthogonal `covered`/`uncovered` raw test-count fields), migrate CLI `--status` filters and JSON output,
-  summarize active (`linked`/`unlinked`), `partial`, and `planned` counts per area in `devkit docs evidence`, and
-  update/supersede `ADR-collected-rule-evidence`, `ADR-computed-rule-status`, `ADR-rule-show` (clause 2), and
-  `ADR-capability-rule-ids` (clause 8).
-- **Non-blocking autoloaded pytest plugin**: Keep `[project.entry-points.pytest11]` autoloaded in
-  `packages/devkit-docs/pyproject.toml` so `@pytest.mark.contract` stays registered across all workspace packages under
-  `--strict-markers` and `devkit rules test` without touching unowned package `pyproject.toml` files, while changing
-  `packages/devkit-docs/src/devkit_docs/adapters/pytest_plugin.py` and config wiring (`packages/devkit-dist/pyproject.toml`,
-  `pyproject.toml`) so validation is non-blocking (no-op or warning-only) by default unless explicitly requested; update
-  `ADR-contract-marker-plugin`, `ARCH-05-2-components`, `packages/devkit-docs/README.md`, and `guides/INSTALL_GUIDE.md`.
-- **Retire `[review]` inline rule markers in lockstep**: Remove `[review]` parsing, status handling, `RULE_REVIEW_TESTED`,
-  and `--status review` from `CAP-DOCS-document-model`, `CAP-DOCS-contract-evidence`, `features/documents/`,
-  `features/evidence/`, and `docs` bundle guidance, alongside lockstep removal of `REVIEW` and `ReviewMalformedNotice`
-  (`SPEC_REVIEW_MALFORMED`) from `packages/devkit-spec/src/devkit_spec/features/governance/usecases/hygiene.py`,
-  `packages/devkit-spec/src/devkit_spec/base/errors.py`, and `CAP-GOV-spec-rules.md` (superseding
-  `ADR-review-rule-status` and amending `ADR-rule-markers`). Strip the 137 `[review]` annotations across
-  `docs/capabilities/`, and update **Contract marker** and **Rule status** in `docs/steering/glossary.md` in Wave 1.
-- **Opt-in invariant links & review simplification**: Reposition `@pytest.mark.contract` as opt-in invariant links in
-  `docs` and `spec` bundle guidance; drop mandatory rule-coverage and marker-assertion audits from `spec-review` and
-  `reconcile-reviewer` (`CAP-DLV-delivery-roles`, `CAP-DLV-delivery-workflows`,
-  `packages/devkit-spec/src/devkit_spec/bundles/spec/`).
-- **Drift-reconciliation fix**: Fix the coverage-gap contradiction in
-  `packages/devkit-catalog/src/devkit_catalog/maintenance/bundle/playbooks/drift-reconciliation.md`
-  (`CAP-DLV-drift-reconciliation`).
+The planned rules are in `CAP-DOCS-contract-evidence`; every removal and non-rule change is in `target-docs.md`.
+
+- **Link-presence status (`linked`/`unlinked`)**: `CAP-DOCS-contract-evidence` rules **Link-presence status** and
+  **Status selection by link** replace **Computed status** and **Status selection**; **Area summary** adds one
+  `[EVIDENCE_AREA: <area> rules= linked= unlinked= planned= partial=]` line per area of the selection before
+  `[EVIDENCE_SUMMARY: ...]` and `summary.areas` in JSON. `covered`/`uncovered` keep their meaning. Source:
+  `packages/devkit-docs/src/devkit_docs/features/evidence/`.
+- **Warning validation in the autoloaded plugin**: rules **Warning validation** (replacing **Validation at
+  collection**), **Project lookup warning**, **Strict validation**, **Invalid arguments in the index** and **Invalid
+  marker notice**. `packages/devkit-docs/pyproject.toml` keeps the `pytest11` entry point; the plugin
+  (`packages/devkit-docs/src/devkit_docs/adapters/pytest_plugin.py`) registers `--contract-strict` and
+  `contract_strict`; `packages/devkit-dist/pyproject.toml` keeps its marker declaration. `ARCH-05-2-components`,
+  `packages/devkit-docs/README.md` and `guides/INSTALL_GUIDE.md` say an invalid marker warns.
+- **Retire `[review]` in lockstep**: remove the `review` keyword, status, `--status review`, `RULE_REVIEW_TESTED`
+  (`features/documents/`, `features/evidence/`) together with `REVIEW` and `ReviewMalformedNotice`
+  (`SPEC_REVIEW_MALFORMED`) in `packages/devkit-spec/src/devkit_spec/features/governance/usecases/hygiene.py` and
+  `packages/devkit-spec/src/devkit_spec/base/errors.py`; remove the matching text of `CAP-DOCS-document-model`
+  section 3.6, `CAP-GOV-spec-rules` section 3.18 and `CAP-DOCS-contract-evidence` section 3.4. A `[review]` left in a
+  consumer project reads as rule text. Strip the 137 `[review]` markers across `docs/capabilities/` and update
+  **Contract marker** and **Rule status** in `docs/steering/glossary.md`.
+- **Opt-in links & review simplification**: reposition `@pytest.mark.contract` as an optional link in the `docs` and
+  `spec` bundle guidance; delete the evidence step of `spec-sync`, the two P2 items of `reconcile-reviewer`, the
+  marker-assertion audit of `spec-review` and the matching sentences of `CAP-DLV-delivery-workflows` rule 15.
+  `CAP-DLV-delivery-roles` needs no change (its `reconcile-reviewer` row cites rule 15).
+- **Drift-reconciliation fix**: `drift-reconciliation.md` and the unnamed section 3 items of
+  `CAP-DLV-drift-reconciliation` stop counting a rule without a counted test as a coverage gap.
+
+### Planning decisions
+
+- Status tokens, review retirement and delivery obligations: `PADR-opt-in-contract-links`. Plugin default, strict
+  option and invalid-marker reporting: `PADR-warning-contract-validation`.
+- Retired `--status` values fail with `ARGUMENT_INVALID` rather than acting as aliases: one spelling per fact in an
+  agent-facing interface; the `[FIX]` names the replacement.
+- `[review]` text becomes ordinary rule text rather than a retired-marker lookalike with a notice.
+- The per-area summary prints in every `devkit docs evidence` report, unpaged, as the milestone exit condition asks;
+  with an `ID` argument it is usually one line.
+- `devkit docs show` returns no `EVIDENCE_MARKER_INVALID`: an invalid argument names no resolvable rule of its
+  selection.
+- Evidence-source index keys keep failing with `EVIDENCE_SOURCE_FAILED`; whether they degrade to
+  `EVIDENCE_MARKER_INVALID` is left to `PROP-external-evidence-source-scoping`.
+- Only `CAP-DOCS-contract-evidence` carries planned rules; the other capability changes are removals of text this
+  change retires, kept in `target-docs.md` per `capability-writing`, which limits overlap with sibling planned rules.
+- `dev_effort` stays `medium`: the change spans three packages and breaks a CLI contract, but each part is mechanical
+  once the decisions hold.
+
+### Decisions siblings rely on
+
+- `PROP-external-evidence-source-scoping` and `PROP-active-work-cli-overlay` can rely on: the four status values and
+  their order, the four JSON `statuses` keys, `summary.areas` with `{area, rules, statuses}`, the `invalid` list of
+  the index format (optional for a source), and `EVIDENCE_MARKER_INVALID` as the warning for an invalid link.
+- `PROP-decouple-planned-rule-markers` rewrites `CAP-DOCS-document-model` section 3.6 rules 8-10 and the
+  `SPEC_PLANNED_*` bullets of `CAP-GOV-spec-rules` **Planned rule notices**; this proposal removes only the `review`
+  parts of the same text. Assumption: its `[planned]` + `linked` notice uses the `linked` token defined here.
+- `PROP-living-spec-status-unification` makes unmarked rules of a `status: planned` capability compute `planned`;
+  assumption: it extends the first branch of **Link-presence status** without changing the other three values.
 
 ### Non-Goals
 
