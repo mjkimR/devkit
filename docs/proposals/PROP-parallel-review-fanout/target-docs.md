@@ -23,11 +23,12 @@ New rule, appended after the last rule of §3 (rule 24 on this branch; see the s
 1. **Lens fan-out within one review pass**: WHEN an orchestrator commissions a `code-reviewer` pass at
    `review-refine`, a `reconcile-reviewer` check at `living-spec-draft` or a `challenger` pass at Planning `spike`, it
    MAY run that pass as concurrent read-only leaves of the same role, each assigned one named lens, choosing the
-   split and its parallelism on its own judgment. The lenses MUST together cover the role's whole assignment, and
-   every leaf MUST receive the same stage, `activity-effort`, `diff_scope` base and head, shared contracts and
-   earlier-round evidence, with its lens. The orchestrator MUST merge the returns into the single `review`,
-   `reconcile-check` or `challenger` envelope of that pass and name every covered lens, a lens without findings
-   included, in its `assumptions`.
+   split and its parallelism on its own judgment. Each lens MUST name the items of the role's procedure it owns,
+   and the lenses together MUST own every item. Every leaf MUST receive the same stage, `activity-effort`,
+   `diff_scope` base and head, shared contracts, earlier-round evidence and check results, with its lens; the
+   orchestrator reruns missing or stale checks before dispatch and leaves read them. The orchestrator MUST merge the
+   returns into the single `review`, `reconcile-check` or `challenger` envelope of that pass and record in its
+   `assumptions` every lens, a lens without findings included, with the items it owned.
    - The split is one pass and one round: it never advances the `round <N>;` marker, a cap, recurrence or recovery,
      and rule 15's fresh-reviewer, whole-change and whole-batch conditions apply to the leaves together. No size or
      scope threshold requires or forbids a split; one whole-scope reviewer remains a valid pass at every effort.
@@ -35,12 +36,12 @@ New rule, appended after the last rule of §3 (rule 24 on this branch; see the s
      failure condition; the combined finding keeps the highest severity a leaf assigned and every leaf's evidence,
      each tagged with its lens. Distinct failure conditions stay separate findings, also at one location. A lens
      reporting nothing cancels no finding. Conflicting evidence stays on the finding for the existing contested-P1
-     handling; `recurs:` stays at the start of `issue` and `Decision needed:` at the start of `suggested_action`.
-   - A leaf that fails, times out, is still running or returns nothing, a changed `diff_scope`, or a failed batch
-     snapshot comparison (`CAP-DLV-delivery-roles`) leaves the pass incomplete, and no subset of lenses is
-     recorded as the pass. The orchestrator then reruns the missing lens on the identical verified input, reruns the
-     whole pass on a newly pinned range, or runs one whole-scope reviewer, sequentially when concurrency is
-     unavailable. Where independent review is required and none can run, the existing hold applies.
+     handling; `recurs:` stays at the start of `issue` and `Decision needed:` at the start of `suggested_action`. A
+     combined finding is in the round's scope when any of its evidence paths is in the round's diff.
+   - A leaf that fails, times out or returns nothing, a changed `diff_scope`, or a failed batch snapshot comparison
+     (`CAP-DLV-delivery-roles`) leaves the pass incomplete, and no subset of lenses is recorded as the pass. The
+     orchestrator then reruns the missing lens on the identical verified input, reruns the whole pass on a newly
+     pinned range, or runs one whole-scope reviewer, sequentially when concurrency is unavailable. Where independent review is required and none can run, the existing hold applies.
 
 ## CAP-DLV-delivery-roles
 
@@ -48,9 +49,11 @@ New rule 7 in §3, after **Use available attribution**:
 
 1. **Read-only lens batch**: WHEN dispatching concurrent read-only lens leaves for one pass
    (`CAP-DLV-delivery-workflows`), the orchestrator MUST take the support-role working-tree snapshot once before
-   the first dispatch, write nothing in the activity worktree until every leaf has returned or been stopped, then
-   take one snapshot and require an unchanged HEAD and an empty comparison of the two. A nonempty comparison fails
-   the whole batch, since read-only leaves admit no writes to attribute. Leaves keep `x-git-actions: [read]`, return
+   the first dispatch, write nothing in the activity worktree until every leaf has returned or its termination is
+   confirmed, then take one snapshot and require an unchanged HEAD and an empty comparison of the two. A leaf whose
+   termination cannot be confirmed fails the batch. A nonempty comparison fails the whole batch, since read-only
+   leaves admit no writes to attribute. A rerun of a missing lens takes its own snapshot pair, and its first
+   snapshot MUST equal the batch's first snapshot. Leaves keep `x-git-actions: [read]`, return
    to the orchestrator, and a `code-reviewer` lens writes probes only in its own lens subdirectory of the round's
    probe path, which no sibling reads. Lens leaves are siblings at leaf depth; the chain stays Host → activity
    worker → leaf.
@@ -93,7 +96,8 @@ labels and screening.
 
 - **Design.** No `DESIGN-*` document owns review dispatch; the procedure owners are bundle guidance. Statement
   owners for Development: the `spec` skill's `references/review-loop.md` (a lens section: recommended lens sets per
-  role, merge and completion, applying to every effort, not only `high`), `references/effort.md.jinja` ("one pass"
+  role, each defined by the procedure items it owns as in the proposal's table, merge, completion and the
+  `materials/envelope-roundtrip-probe.md` example, applying to every effort, not only `high`), `references/effort.md.jinja` ("one pass"
   may be lens leaves), `spec-delegate` `SKILL.md` (one snapshot pair per batch) and `references/payload.md` (a lens
   line and the lens probe subdirectory), the `code-reviewer`, `reconcile-reviewer` and `challenger` contracts
   (accept a lens, follow evidence across the whole range, report a defect seen outside the lens), the

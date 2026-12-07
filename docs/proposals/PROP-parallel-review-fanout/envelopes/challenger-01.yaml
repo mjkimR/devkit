@@ -1,0 +1,40 @@
+kind: challenger
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-07T05:45:52.951201Z'
+status: completed
+summary: 'One medium pass over the drafts at ccbb1f80d: rule 15 and ADR-review-loop unchanged holds; narrowed targets hold; every restriction protects a concrete failure. Four findings on coverage verifiability, probe convention, leaf termination and shared checks; none needs a user decision.'
+findings:
+- issue: Recommended lens sets do not cover the role's whole assignment (challenger items 5-6, spec-review Step 4 drift optional), and assumptions naming lenses only make coverage uncheckable
+  evidence: docs/proposals/PROP-parallel-review-fanout/target-docs.md workflows draft; proposal.md section 3 table; packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/challenger.md:32-37; packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-review/SKILL.md Step 4
+  failure_condition: A recommended two-lens split leaves hidden decisions or rule-15 drift unreviewed while the merged envelope looks complete
+  suggested_action: Define each recommended lens by the contract items it owns and require assumptions to map each lens to its items
+  resolution: open
+  severity: P2
+- issue: 'The round-trip probe demonstrates the rejected issue-prefix convention with recurs: not at the start of issue; section 3 says summary or assumptions while the draft says assumptions'
+  evidence: docs/proposals/PROP-parallel-review-fanout/materials/envelope-roundtrip-probe.md; proposal.md sections 2, 3 and 5
+  failure_condition: Development copies the probe and a recurring P1 does not trigger the rule-7 stop
+  suggested_action: Rerun the probe with lens tags on evidence and markers in place; align section 3 to assumptions
+  resolution: open
+  severity: P2
+- issue: The snapshot pair closes on a leaf 'returned or stopped' without confirmed termination; a rerun lens has no comparison with the batch's pre-dispatch tree
+  evidence: docs/proposals/PROP-parallel-review-fanout/target-docs.md roles draft rule 7 and workflows draft third bullet; materials/snapshot-and-host-evidence.md item 4
+  failure_condition: A timed-out leaf keeps running and writes after the post snapshot, or a rerun lens reviews a different input than the batch
+  suggested_action: Count a leaf stopped only on confirmed termination, else fail the batch; a rerun lens takes its own snapshot pair whose pre tree equals the batch's
+  resolution: open
+  severity: P2
+- issue: Unstated whether concurrent code lenses rerun checks or probes in the shared worktree, and how the out-of-diff evidence rule applies to merged evidence
+  evidence: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-review/SKILL.md Step 3; packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/review-loop.md section 1
+  failure_condition: Concurrent check reruns give flaky P1 evidence, or a recurring P1 with one out-of-diff evidence path escapes the recurrence stop
+  suggested_action: 'Optional: the orchestrator reruns missing or stale checks before dispatch and leaves read them; a merged finding is in scope when any evidence path is in the round''s diff'
+  resolution: open
+  severity: P3
+assumptions:
+- 'No code parses evidence paths, lens tags or recurs:/Decision needed: markers'
+unverified_areas:
+- effort.md.jinja and payload.md not read in full; CAP-DLV-proposal-planning checked by keyword search
+checks: {}
+diff_scope:
+  base: edf01baf966ea495363aaaa32ba27f372c667c48
+  head: ccbb1f80d65fc2ac20c2854a813e172a6b6291db
