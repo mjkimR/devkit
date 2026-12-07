@@ -1,0 +1,22 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T01:11:19.367558Z'
+status: completed
+review: review-01.yaml
+summary: 'Both P3 findings fixed and verified by the worker: active_work listed as a reserved overlay field with a parametrized test; checkout reused slug gives its active unit or an ambiguous skipped source, stated in CAP-DLV-proposal-planning rule 21, with a test; 931 devkit-docs and scope tests pass'
+findings:
+- issue: list rejects a devkit.docs.status_overlay that sets active_work as a reserved field on every list call; the Living Spec reserved-field list does not say so
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/usecases/browse.py:155; docs/capabilities/documents/CAP-DOCS-document-lookup.md section 3.6 rule 5
+  failure_condition: An installed status overlay returns a field named active_work; plain devkit docs list drops its whole result with DOCS_OVERLAY_FAILED, which the documented 3.6 contract does not predict
+  suggested_action: Add active_work to the reserved fields in CAP-DOCS-document-lookup 3.6 rule 5 and its DOCS_OVERLAY_FAILED row, with a test
+  resolution: resolved
+  severity: P3
+- issue: Checkout discovery keeps only the first indexed unit per kind and slug and silently ignores another unit of the same slug, while branch discovery reports it as ambiguous
+  evidence: packages/devkit-spec/src/devkit_spec/features/scope/services/active_work.py:119 vs :197-198
+  failure_condition: The checkout holds a completed and an in-progress spec bundle of one slug; if the completed one is indexed first, the active spec is never reported and no DOCS_ACTIVE_WORK_PARTIAL notice appears
+  suggested_action: Report a checkout slug with several units of one kind as a skipped source with an ambiguous reason, with a test
+  resolution: resolved
+  severity: P3
+checks: {}
