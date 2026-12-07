@@ -1,0 +1,14 @@
+kind: worker
+stage: direction-handoff
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-07T03:43:56.144075Z'
+status: completed
+summary: 'Folded q1=a and q2=a; returned PROP-intra-spec-wave-orchestration as draft with needs_decompose: true for Backlog split into wave-execution and XL-screening proposals.'
+findings: []
+checks:
+  rules: PASS
+diff_scope:
+  base: ''
+  head: cdc8512643e5e02bc369bb0253a4d18c033205f7
+activity_effort: high
