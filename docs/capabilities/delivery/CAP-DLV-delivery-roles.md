@@ -329,8 +329,9 @@ user's request to split or a screen that found separate goals; the Host verifies
 the role in the Backlog commit body, with no envelope. Implementation stages keep
 `role: developer`; the orchestration mode hands their turn to a worker. `[DELEGATE: role=<role> isolation=...]` in
 `next` names the role; `spec-delegate` decides between a host subagent and a main-session substitute and records the
-choice. A projected role receives only the per-call payload, since the host loads the contract body as its system
-prompt.
+choice. A projected subagent contract receives only the per-call payload, since the host loads its body as the system
+prompt; for a role file, the caller also passes the role file's absolute path to its subagent (**Spawn by role
+file**).
 
 ### 4.2 Worker result inspection
 

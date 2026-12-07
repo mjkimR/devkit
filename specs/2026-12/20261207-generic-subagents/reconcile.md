@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-generic-subagents
-status: pending
+status: resolved
 targets:
   - file: docs/capabilities/distribution/CAP-DIST-agent-projections.md
     resolution: modified
@@ -50,7 +50,8 @@ rules because the change delivers each of them.
 - `CAP-DOCS-document-model`: "Document asset distribution" lists the generic subagents and the `doc-writer` role file;
   rules **Doc-writer role** and **Doc-writer route** are new. "The bundle introduces no SDD entry" stays true: no
   generic body loads spec context (checked by `test_distribution.py`).
-- `CAP-DLV-delivery-roles`: rules **Spec role files** and **Spawn by role file** are new; §4.1 describes role files on
+- `CAP-DLV-delivery-roles`: rules **Spec role files** and **Spawn by role file** are new; §4.1 says a role file's
+  subagent also receives the role file path (reconcile-check-01 finding 1); §4.1 describes role files on
   generic subagents, the role table gains a "Subagent" column, the implementer host table moved to
   `CAP-DIST-agent-projections`, the scout level names the generic `scout` and roles on one subagent share its level.
   Entrypoints name the role files instead of `subagents/implementer.md.jinja`.
@@ -112,4 +113,8 @@ Each role file keeps the former body; only the frontmatter changed to `role`, `s
   `packages/devkit-dist/src/devkit_dist/features/distribution/services/installation/config.py` still shows
   `"spec:scout"` as the role override example; that source is outside this unit's write scope and is recorded as
   feedback `FB-config-role-override-example-names-removed-identity` for the Host.
+- `guides/install/bundle-recommendations.md` (SDD row) and `packages/devkit-spec/README.md` say `docs:core` supplies
+  writing instructions and document rules without adding that the spec role files run on its generic subagents
+  (reconcile-check-01 finding 2, P3). The rows stay true but incomplete; both files are outside every task
+  `_Boundary:` and the scope-extension annotation window has passed, so the addition is reported to the Host.
 - Release notes carry the identity and override mapping of `PLAN-generic-subagents` §4.
