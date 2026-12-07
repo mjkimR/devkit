@@ -43,7 +43,8 @@ cleanup rather than migrating blocking coverage or drift gates into consumer wor
   contract tags when present), and retires `[review]` inline rule markers and mandatory 100% coverage audits.
 - Bare `[planned]`, `[partial]`, and work-ID-free `Replaces **<old>**.` capability rule markers remain decoupled from
   `PROP`/`SPEC` work IDs—retiring `[planned: <PROP|SPEC ID>]` syntax, `PROP-`→`SPEC-` planned-rule handoff rewrites,
-  `planned-rules` derived worker scope, `settle-conflicts`, and 9-step unmerged rejection surgery—while permitting pure
+  and `planned-rules` derived worker scope, and reducing the unmerged-discard rejection procedure's planned-rule
+  clause, while `settle-conflicts` stays for the proposal-ID handoff-rewrite conflicts it settles—while permitting pure
   Doc-first design authoring (`status: planned` documents and `[planned]` capability rules without touching production
   code or active contracts) at `sdd-session` depth and in `adaptive-dev`; `devkit docs show` and browse views render
   **document-level** `PROP`/`SPEC` active-work overlays across base and local `plan-*`/`dev-*` branches via a
