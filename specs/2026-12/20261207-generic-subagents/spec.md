@@ -4,11 +4,10 @@ title: Generic development subagents in the docs bundle
 summary: Move role-worker and generalized scout, critique and implement subagents into the docs bundle as the development-base layer, so any development work can spawn them, and turn the spec-specific roles into overlays passed at spawn time.
 status: planned
 created: 2026-12-07
-related_capabilities: []
+related_capabilities: [CAP-DIST-agent-projections, CAP-DOCS-document-model, CAP-DLV-delivery-roles, CAP-DLV-workflow-orchestration]
 related_usecases: []
 workflow: sdd-spec-feature
 ---
-<!-- devkit:skeleton -->
 
 # [SPEC-generic-subagents] Generic development subagents in the docs bundle
 
@@ -17,36 +16,144 @@ workflow: sdd-spec-feature
 Handed off from proposal PROP-generic-subagents on 2026-12-07.
 - **Preserved Materials**: `docs/materials/2026-12/20261207-generic-subagents`
 - Target Docs Blueprint: `PROP-generic-subagents-target` (Living Spec targets for this plan and reconcile.md)
+- Placement decision: `ADR-generic-subagents-in-docs-bundle`, superseding in part `ADR-role-worker-subagent`.
 
-### 1. Background & Hypothesis
+devkit ships 18 subagents: 11 in the `spec` bundle, 6 in `adaptive_dev` and `role-worker` in the devkit-dist
+`devkit` bundle. Research, critique and implementation are needed in any development work, yet `scout`,
+`challenger`, `implementer` and the spec reviewers each start with `devkit get-context spec` and return spec
+envelopes, so no other workflow can spawn them. Development with devkit always installs devkit-docs, whose `docs`
+bundle is auto-selected, while devkit-dist alone serves distribution only (`MAT-subagent-move-evidence` §2).
 
-devkit ships 18 subagents: 11 in the `spec` bundle (devkit-spec), 6 in `adaptive_dev` (devkit-adaptive) and
-`role-worker` in the `devkit` bundle (devkit-dist); devkit-docs and devkit-catalog ship none. Research, critique and
-implementation are needed in any development work, yet `scout`, `challenger` and `implementer` hard-wire spec context:
-each starts with `devkit get-context spec` and returns spec envelopes (`envelope.md`, `review-loop.md`, `materials/`).
-
-Packages follow two usage patterns: devkit-dist alone serves distribution only, with no devkit development; development
-with devkit always installs devkit-docs, which unifies the document structure. Hypothesis: treating the `docs` bundle as
-the development-base layer and placing generic subagents there lets every development workflow spawn them, while each
-workflow adds its own contract as instructions passed at spawn time.
-
-`ADR-role-worker-subagent` placed `role-worker` in the `devkit` bundle so that it arrives wherever devkit-dist syncs,
-without a bundle dependency mechanism. Moving it is a changed decision and needs a superseding ADR.
+The change makes the `docs` bundle the development base: it ships four generic subagents (`role-worker`, `scout`,
+`reviewer`, `implementer`), one file per host permission set, and each workflow specializes them with role files
+the caller names at spawn time. The spec roles become spec role files; the stage role names, envelope kinds and
+workflow definitions stay.
 
 ## 2. User Stories
 
-- **US-1**: As a developer/agent, I want to implement Generic development subagents in the docs bundle so that system capabilities are extended.
+- **US-1**: As an agent in any development workflow, I want generic research, critique and implementation subagents
+  from the `docs` bundle so that I can delegate without loading spec context.
+- **US-2**: As a spec Host or worker, I want the spec stage roles to resolve to spec role files on those generic
+  subagents so that `[DELEGATE]` still tells me which contract and which subagent to use.
+- **US-3**: As an agent delegating a document draft, I want a `doc-writer` role file so that the draft follows the
+  document system's writing instructions and templates.
+- **US-4**: As a project maintainer upgrading devkit, I want the move to land in one sync so that old projections
+  and managed copies are replaced without a `BUNDLE_CONFLICT`.
 
 ## 3. Non-Goals
 
-1. **Scope Excluded**: <what this change will not do>
+1. **Scope Excluded**: consolidating the adaptive subagents (`product-researcher`, `swarm-verifier`,
+   `swarm-worker`) or folding `triage` or `decomposer` into a generic subagent; both are follow-ups.
+2. **Scope Excluded**: a bundle dependency mechanism; the catalog states its need for the `docs` bundle in its
+   README and stop-cause text only.
+3. **Scope Excluded**: renaming stage roles, envelope kinds or migrating envelope records.
+4. **Scope Excluded**: a new package or bundle, and a projection or sync code change in devkit-dist beyond its
+   `devkit` bundle and tests.
+5. **Scope Excluded**: an automatic migration of project overrides or `[subagents.roles."<bundle>:<asset>"]`
+   entries; the mapping is a release-note item.
 
 ## 4. Acceptance Criteria & Behavioral Contracts
 
-### [AC-01] <scenario>
-- **Given** <precondition>
-- **When** <action>
-- **Then** <expected result>
+### [AC-01] The docs bundle projects four generic subagents
+- **Given** a project that selects the `docs` bundle's `core` preset and the agents `claude-code`, `codex` and
+  `antigravity`
+- **When** `devkit sync` runs
+- **Then** `.claude/agents/<name>.md`, `.codex/agents/<name>.toml` and `.agents/agents/<name>.md` exist for each of
+  `role-worker`, `scout`, `reviewer` and `implementer`, with the statuses and native settings of the host table in
+  §5, Proposed Design (Claude Code tools for `reviewer` exactly `Read, Grep, Glob, Bash` with `disallowedTools: [Write, Edit]`;
+  no `sandbox_mode` in `.codex/agents/reviewer.toml`), and the receipt records each as a `docs` bundle `subagent`
+  asset.
+
+### [AC-02] Generic subagent contracts follow the role file within fixed limits
+- **Given** each of the four generic subagent sources in the `docs` bundle
+- **When** its body is read
+- **Then** it directs the child to read the role file its prompt names first and follow it, to stop and return the
+  cause when that file is missing or unreadable, and to treat the prompt as the assignment when none is named
+- **And** it states that the host tool block and fixed limits bind before any text, that a role file and the payload
+  narrow boundaries and set return fields but never widen them, and that a payload contradicting the role file
+  makes the child return `needs_input`
+- **And** `reviewer` states that it modifies, stages and commits nothing except throwaway probes inside the probe
+  path class its role file permits and that its write boundary rests on the caller's before/after snapshot
+  comparison; `scout` writes only inside the artifact path class its role file permits; `implementer` edits only
+  its assigned paths and never delegates; `role-worker` delegates only independent work, preferring `role-worker`
+  or a fitting dedicated subagent over `general-purpose`
+- **And** no generic body contains `devkit get-context` or a `.devkit/managed/spec/` path.
+
+### [AC-03] The spec bundle ships role files instead of the moved subagents
+- **Given** the `spec` bundle source
+- **When** its manifest and `roles/` directory are read
+- **Then** its `core` preset ships a `document` asset whose files land at `.devkit/managed/spec/roles/<role>.md`
+  for `challenger`, `code-reviewer`, `reconcile-reviewer` and `ux-reviewer` (frontmatter `subagent: reviewer`),
+  `scout` (`subagent: scout`) and `implementer` (`subagent: implementer`), each running
+  `uv run devkit get-context spec` once and returning the fields of its envelope kind (`challenger`, `review`,
+  `reconcile-check`, `ux-review`, `scout`) or, for `implementer`, its factual return
+- **And** `code-reviewer`, `reconcile-reviewer` and `ux-reviewer` keep their `skill` value and `code-reviewer`
+  keeps its probe path
+- **And** the spec bundle's `subagent` assets are exactly `planning-worker`, `development-worker`, `git-operator`,
+  `triage` and `decomposer`.
+
+### [AC-04] The devkit bundle ships no subagent
+- **Given** the devkit-dist `devkit` bundle
+- **When** its manifest is read and a project syncs it without the `docs` bundle
+- **Then** its `core` preset holds only the instructions `consumption`, `resource-kinds`, `in-repo-bundle` and
+  `content-snapshot`, and the sync writes no `.claude/agents/role-worker.md`.
+
+### [AC-05] The docs bundle ships the doc-writer role and routes to it
+- **Given** the `docs` bundle source
+- **When** `roles/doc-writer.md` and the `document-writing` instruction are read
+- **Then** `doc-writer` declares `subagent: implementer` and directs the child to run
+  `uv run devkit get-context docs`, read the writing instruction and template of the document kind it writes, work
+  from a brief naming purpose, reader, settled decisions and non-goals, and leave critique to the caller
+- **And** `document-writing` tells an agent that delegates a document draft to spawn `implementer` with the
+  `doc-writer` role file.
+
+### [AC-06] Stage roles resolve to role files with their subagent
+- **Given** a workspace whose receipt holds a `docs` `subagent` asset `scout` and a `spec` `document` file
+  `.devkit/managed/spec/roles/scout.md` declaring `role: scout` and `subagent: scout`
+- **When** `devkit workflow next` reaches a stage with `role: scout` and isolation `preferred`
+- **Then** stdout carries `[DELEGATE: role=scout isolation=preferred contract=.devkit/managed/spec/roles/scout.md
+  subagent=scout]` and the JSON `delegate` object is
+  `{"role": "scout", "isolation": "preferred", "contract": ".devkit/managed/spec/roles/scout.md", "subagent": "scout"}`
+- **And** an override `.devkit/overrides/spec/roles/scout.md` recorded in the receipt is cited instead of the
+  managed copy
+- **And** a role backed only by a `subagent` asset or by a `roles_dir` file without `subagent:` yields
+  `[DELEGATE: ...]` without `subagent=` and `"subagent": null`; a `roles_dir` file that declares `subagent: <name>`
+  yields `subagent=<name>`.
+
+### [AC-07] Invalid role files fail validation
+- **Given** two selected bundles that each ship a role file declaring `role: critic`, or one role file whose
+  `subagent` names no subagent asset or full `roles_dir` contract
+- **When** `devkit workflow validate` runs
+- **Then** it exits `1` and its top-level `errors` hold `ROLE_FILE_CONFLICT` naming both paths, or
+  `ROLE_SUBAGENT_UNKNOWN` naming the role file and the missing subagent, respectively
+- **And** a workspace whose role files are valid reports neither code and exits `0`.
+
+### [AC-08] A subagent moves between bundles in one sync
+- **Given** a project synced with bundle `a` shipping subagent `helper` and bundle `b` shipping none, with an
+  override of `a:helper`
+- **When** an upgrade moves `helper` to bundle `b` and `devkit sync` runs once
+- **Then** the sync succeeds without `BUNDLE_CONFLICT`, `.devkit/managed/a/subagents/helper.md` is removed,
+  `.devkit/managed/b/subagents/helper.md` exists, the projections cite the `b` contract, the receipt records
+  `helper` under `b`, and `devkit override list` still names the `a:helper` override.
+
+### [AC-09] The spec delegation procedure spawns a role file's subagent
+- **Given** the `spec-delegate` skill and its `hosts` reference
+- **When** they are read
+- **Then** they direct the caller to read host status and `x-git-actions` from the contract of the subagent
+  `[DELEGATE]` names in `subagent=`, spawn that subagent and pass the absolute role file path with the per-call
+  payload, and they contain no `.devkit/managed/spec/subagents/<role>.md` fallback.
+
+### [AC-10] Catalog delegation names the docs bundle
+- **Given** the devkit-catalog README and the orchestration references of `deep-research`, `design-explore` and
+  `app-uiux-improve`
+- **When** they are read
+- **Then** the README states that its delegating skills need `role-worker` from the `docs` bundle, and each
+  stop-cause text names a deselected `docs` bundle, never a deselected `devkit` bundle.
+
+### [AC-11] This repository runs on the moved assets
+- **Given** this repository after the change
+- **When** `uv run devkit sync --check` and `uv run devkit workflow validate` run
+- **Then** both exit `0`, `.claude/agents/reviewer.md` exists and `.claude/agents/challenger.md` does not.
 
 ## 5. Carried Proposal Notes
 
@@ -157,18 +264,3 @@ The design below applies the settled answers of §2.
 - Stage role names stay and resolve to role files, with the precedence and `[DELEGATE]` fields in §3.
 - `reviewer` carries no Codex `sandbox_mode`: one file per permission set holds because Codex enforces no
   per-subagent sandbox (Q5), so the read-only roles and `code-reviewer` share one permission set on every host.
-
-### 4. Lifecycle & Retirement Criteria
-
-<!--
-- Preliminary decisions: devkit spec proposal padr generic-subagents "<title>" --summary "<Y-statement: For <context>, we <decision>, to <quality>, accepting <downside>.>" records a PADR in decisions/.
-- Research: collect benchmarks and references in materials/ (created with its first file).
-- On acceptance (plan-accept): devkit spec proposal accept generic-subagents --by user records gate:plan-accept and status:
-  accepted, then the Planning branch is merged; an eligible draft may instead be accepted with --direct on the base,
-  without Planning. Development starts with devkit spec proposal handoff generic-subagents.
-- On rejection: no worker runs and status: rejected is never written on the base. One base commit deletes this
-  proposal and keeps what is still useful (the rejection ADR when the rejection is lasting, research, open feedback,
-  the prerequisite disposition), with the user's decision and reason as a decision sentence in its message (no quote);
-  then devkit worktree finish plan-generic-subagents --discard deletes the Planning branch unmerged.
--->
-
