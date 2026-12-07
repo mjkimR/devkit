@@ -1,0 +1,22 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T09:58:27.671888Z'
+status: completed
+summary: 'PASS with one P3: AC-01..AC-03 confirmed by CLI override list tests in test_override_orphaned.py (exact entry, uninstalled bundle, deployed/deselected/unloadable vs the warning set); AC-04 by reading the CAP, DOMAIN and reference diff; lookup identical to the warning'
+findings:
+- issue: Task 1.2 is checked and says dispose of the source feedback, but both source feedback files are still open; the disposition belongs to reconcile.md at living-spec-draft
+  evidence: specs/2026-12/20261207-override-list-orphaned/tasks.md:15
+  failure_condition: If the checked task is taken as the disposition, both FB records stay open after completion
+  suggested_action: Narrow the task 1.2 wording or resolve both FBs at living-spec-draft with a Disposition
+  resolution: open
+  severity: P3
+assumptions:
+- 'route: native nested reviewer subagent (code-reviewer role); delegate snapshots before and after equal (80bf42b0ca87), HEAD unchanged'
+checks:
+  tests: PASS uv run pytest test_override_orphaned.py 10 passed (rerun by reviewer); test-affected 3578 passed and test-dist 1444 passed per worker, not rerun, same head
+  lint: SKIP not rerun; worker reports PASS just lint-check, just check, devkit rules check --ci --base d1aee369c at 4a72297b1d23bf0e16ce1cb1768e6e3c20b07d75
+diff_scope:
+  base: d1aee369cf1518a8defc2a43033a8fa9dd3c2202
+  head: 4a72297b1d23bf0e16ce1cb1768e6e3c20b07d75
