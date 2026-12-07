@@ -57,15 +57,18 @@ def installed_asset(bundles: Mapping[str, Bundle], bundle: str, asset: str) -> t
 def orphaned_overrides(
     bundles: Mapping[str, Bundle], overrides: Mapping[str, Mapping[str, OverrideRecord]], *, skip: Collection[str] = ()
 ) -> list[tuple[str, str, OverrideRecord]]: ...
-def orphaned_advisory(orphans: Sequence[tuple[str, str, OverrideRecord]]) -> OverrideOrphanedNotice: ...
+def orphaned_advisory(
+    orphans: Sequence[tuple[str, str, OverrideRecord]], installed: Collection[str]
+) -> OverrideOrphanedNotice: ...
 ```
 
-Advisory fields: message `overrides no longer apply: no installed bundle ships their assets: <bundle>:<asset>, ...`;
+Advisory fields: message `overrides no longer apply, no installed bundle ships their assets: <bundle>:<asset>, ...`;
 `target_files` the override path of each record (`.devkit/overrides/<bundle>/<record source>`, the skill directory
 for a skill, as `override remove` deletes it); `fix` `uv run devkit override list`; `what_to_report` the decision to
 move each override to the asset's current bundle (`override create`) or drop it (`override remove` while its bundle
-is installed, else delete its files). The text renderer prints `[WARN]`, `[ACTION] CONTINUE`, `[TARGET]`, `[FIX]` and
-`[REPORT]` lines from these fields.
+is installed, else delete its files); one `[DETAIL]` per orphan whose bundle is in `installed`, its
+`uv run devkit override remove <bundle>:<asset>` (that command needs the bundle installed). The text renderer prints
+`[WARN]`, `[ACTION] CONTINUE`, `[TARGET]`, `[FIX]`, `[REPORT]` and `[DETAIL]` lines from these fields.
 
 ## 4. Error Handling & Edge Cases
 

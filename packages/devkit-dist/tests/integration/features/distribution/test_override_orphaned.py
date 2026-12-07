@@ -10,8 +10,9 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 from devkit.advisory import AdvisoryError
+from devkit_dist.features.distribution.models.errors import PackageError
 from devkit_dist.features.distribution.services.installation.config import update_config
-from devkit_dist.features.distribution.services.installation.discovery import InstalledBundle
+from devkit_dist.features.distribution.services.installation.discovery import Discovered, InstalledBundle
 from devkit_dist.features.distribution.services.installation.receipt import read_receipt
 from devkit_dist.features.distribution.usecases import commands as operations
 from devkit_dist.features.distribution.usecases.override_commands import create_override, remove_override
@@ -121,6 +122,33 @@ def test_overrides_that_apply_or_apply_again_are_not_orphaned(
     assert _orphaned(result.notices) == []
     receipt = read_receipt(project)
     assert receipt is not None and set(receipt.overrides) == {"a", "parked"}
+
+
+@pytest.mark.parametrize(("dry_run", "locked"), [(True, False), (False, True)], ids=["dry-run", "locked"])
+def test_dry_run_and_locked_syncs_warn_too(
+    orphaned_project: tuple[Path, list[InstalledBundle]], dry_run: bool, locked: bool
+) -> None:
+    project, upgraded = orphaned_project
+
+    (notice,) = _orphaned(sync_project(project, upgraded, dry_run=dry_run, locked=locked).notices)
+
+    assert notice.target_files == (f"{OVERRIDES_PATH}/a/subagents/helper.md",)
+
+
+def test_a_bundle_that_fails_to_load_is_not_reported(tmp_path: Path, project: Path, a: InstalledBundle) -> None:
+    other = _bundle(tmp_path, "other", GUIDE)
+    update_config(project, presets={"a": ["core"], "other": ["core"]}, agents=[])
+    sync_project(project, [a, other])
+    create_override(project, [a, other], "other:guide")
+    update_config(project, deselect=["other"])
+    sync_project(project, [a, other])
+
+    # The package of ``other`` is still installed but its bundle no longer loads: its assets are unknown.
+    unusable = Discovered([a], {"other": PackageError("other: installed bundle is invalid")})
+    result = sync_project(project, unusable)
+
+    assert _orphaned(result.notices) == []
+    assert "BUNDLE_PACKAGE_INVALID" in [notice.code for notice in result.notices]
 
 
 def test_removing_the_orphaned_override_ends_the_warning(orphaned_project: tuple[Path, list[InstalledBundle]]) -> None:
