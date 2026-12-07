@@ -228,6 +228,23 @@ removes it.
     commit, and a rejected Planning branch is never merged (rule 9) (`ADR-planned-direction-placement`). The hygiene
     check reports only a planned rule without a work ID or whose work has ended (`CAP-GOV-spec-rules` section 3.18); it stays silent
     for a draft or reviewing proposal, which is the normal state on its own Planning branch.
+18. **Active-work sources**: [planned: PROP-active-work-cli-overlay] devkit-spec's `devkit.docs.active_work`
+    provider (`CAP-DOCS-document-lookup` section 3.7) MUST read every unit of the current checkout's working tree and
+    the tip commit of every local `plan-*` and `dev-*` branch, and MUST NOT fetch, read a remote-tracking ref, check
+    out or read another worktree's uncommitted files.
+19. **Active proposals**: [planned: PROP-active-work-cli-overlay] WHEN a proposal's status read at a source is
+    `reviewing` or `accepted`, the provider MUST report it with each file of its `target-docs.md` `targets` (a
+    `waived` target excluded) as `via=targets` and each file entry under `docs/` of its `boundaries.owns` as
+    `via=owns`, a file under both as `via=targets`, and a directory entry of `boundaries.owns` MUST contribute no path.
+20. **One item per work**: [planned: PROP-active-work-cli-overlay] the provider MUST report each work ID once, read
+    from the current checkout when it is on that slug's `dev-<slug>` or `plan-<slug>` branch, else from the local
+    `dev-<slug>` branch, else from the local `plan-<slug>` branch, else from the current checkout, and MUST NOT
+    report `PROP-<slug>` WHILE any source holds `SPEC-<slug>`, whatever its status.
+21. **Bounded discovery**: [planned: PROP-active-work-cli-overlay] the provider MUST stop reading branches after 5
+    seconds and report as skipped, with its reason, every branch it did not read, could not read or whose slug names
+    more than one unit, while still reporting the work of every other source; a branch whose slug names no proposal
+    or spec carries no work and MUST NOT be reported as skipped, and outside Git the provider MUST report the current
+    checkout's work alone, without a skipped source.
 
 ### 3.1 Planning feedback retirement
 

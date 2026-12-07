@@ -1,0 +1,46 @@
+kind: reverify
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-06T23:18:38.199110Z'
+status: completed
+review: challenger-01.yaml
+summary: 'Folded: per-slug source order with activity branch before the base copy and current-checkout enumeration in rule 18 (1), via per path (2), skipped only for unread, unreadable or multi-unit branches (3), fixed 5-second budget (5), dropped fallback marked in sections 1-2 (6). Finding 4: suppression by any spec folded; local-only sources applied as recommended, left open for the user''s decision (q2).'
+findings:
+- issue: 'Rule 20 precedence (current checkout before local branch) reports nothing for a proposal under Planning: the base and every sibling checkout hold it as draft, and rule 19 reports only reviewing/accepted; identify() also raises on main, so current-checkout enumeration is unspecified.'
+  evidence: 'docs/capabilities/delivery/CAP-DLV-proposal-planning.md rules 19-20; git show 6862c59bb:docs/proposals/PROP-active-work-cli-overlay/proposal.md (status: draft); packages/devkit-spec/src/devkit_spec/features/scope/services/observation.py:42-63'
+  failure_condition: 'devkit docs show CAP-DOCS-document-lookup on main or in another plan-* worktree while plan-active-work-cli-overlay holds the reviewing proposal: no ACTIVE_WORK line.'
+  suggested_action: 'Order sources per slug: the current checkout when it is on plan-<slug>/dev-<slug>, then that slug''s local activity ref, then the current checkout for units no activity ref holds; state in rule 18 that the current checkout contributes all of its units.'
+  resolution: resolved
+  severity: P1
+- issue: The item model (one via, list of paths) cannot hold rule 19's via=targets and via=owns under rule 20's one item per work ID; overlap of a file in both is unspecified.
+  evidence: CAP-DOCS-document-lookup.md section 3.7 rules 1-2; CAP-DLV-proposal-planning.md rules 19-20
+  failure_condition: Any reviewing proposal with both target-docs targets and exact owned docs files (all six milestone proposals).
+  suggested_action: Carry via per path and let targets/reconcile outrank owns for a file under both.
+  resolution: resolved
+  severity: P2
+- issue: Rule 21 reports every source whose unit cannot be identified as skipped, so normal states (a session dev-<slug> with no bundle, a dev branch before devkit spec new, a non-Git workspace) add DOCS_ACTIVE_WORK_PARTIAL to every show.
+  evidence: .devkit/managed/spec/skills/spec/references/worktree.md:19; observation.py:63-64,78-79; CAP-DLV-proposal-planning.md rule 21; CAP-DOCS-document-lookup.md 3.7 rule 5
+  failure_condition: Any dev-<slug> session branch or pre-spec dev branch while an agent runs devkit docs show; devkit-spec in a non-Git workspace.
+  suggested_action: Skip only unreadable, timed-out or multi-candidate sources; a slug with no unit carries no work and no notice; outside Git only current-checkout items, without a notice.
+  resolution: resolved
+  severity: P2
+- issue: 'Leftover refs revive finished or rejected work: PROP-<slug> is suppressed only while a dev-<slug> source holds SPEC-<slug>; fetched refs also exceed the milestone''s base-and-local scope.'
+  evidence: CAP-DLV-proposal-planning.md rules 18 and 20; docs/roadmap/MS-living-spec-status-simplification.md exit condition ('base and local plan-*/dev-* branches'); materials/discovery-evidence.md
+  failure_condition: A stale origin/plan-x after rejection or completion, or an undeleted local plan-x after handoff and merge.
+  suggested_action: 'Suppress PROP-<slug> when any source holds SPEC-<slug> in any status. Decision needed: keep fetched refs, accepting stale-remote reports, or limit sources to local ones as the milestone states.'
+  resolution: open
+  severity: P2
+- issue: Rule 21's fixed time budget has no value, a hidden decision whose bound cannot be tested; existing scope deadlines differ.
+  evidence: CAP-DLV-proposal-planning.md rule 21; docs/capabilities/collaboration/CAP-COLL-work-scope-registry.md:219,410
+  failure_condition: Development picks an arbitrary budget; a slow repository blocks a document-only show or skips sources nondeterministically.
+  suggested_action: Name the budget in rule 21 so a contract test can assert it; optionally note in the PADR that show always pays the cost.
+  resolution: resolved
+  severity: P3
+- issue: Sections 1 and 2 of proposal.md still describe the dropped devkit-docs fallback from base incoming references.
+  evidence: docs/proposals/PROP-active-work-cli-overlay/proposal.md section 1 hypothesis and Q4 vs Planning decisions and CAP-DOCS-document-lookup 3.7 rule 3
+  failure_condition: Development reads the hypothesis as accepted direction and adds the fallback, breaking rule 3 and the layer separation.
+  suggested_action: Mark the fallback as dropped in sections 1 and 2, pointing to Planning decisions.
+  resolution: resolved
+  severity: P3
+checks: {}
