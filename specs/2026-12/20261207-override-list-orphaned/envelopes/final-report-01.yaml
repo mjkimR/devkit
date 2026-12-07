@@ -1,0 +1,17 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T10:02:44.719136Z'
+status: completed
+summary: override list entries carry an additive orphaned boolean computed by the OVERRIDE_ORPHANED lookup (unusable bundles skipped); CAP-DIST-workspace-ownership §3, DOMAIN-override-lifecycle and the distribution reference updated; both source feedback items resolved
+findings: []
+assumptions:
+- override list is JSON-only, so the marker has no separate text form (spec assumption 1)
+checks:
+  tests: PASS just test-affected --base d1aee369c mode=partial 3578 passed 1 skipped; just test-dist 1444 passed (code head 4a72297b1)
+  build: PASS uv run devkit sync --check exit 0
+  lint: PASS just lint-check; just check (pyright) 0 errors; devkit rules check --ci --base d1aee369c errors=0
+diff_scope:
+  base: d1aee369cf1518a8defc2a43033a8fa9dd3c2202
+  head: bed33248ecb8309c668c56be1ab8594dfb1dcbc4
