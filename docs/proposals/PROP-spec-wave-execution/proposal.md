@@ -17,10 +17,12 @@ boundaries:
     - docs/capabilities/delivery/CAP-DLV-delivery-workflows.md
     - docs/capabilities/delivery/CAP-DLV-delivery-roles.md
     - docs/capabilities/delivery/CAP-DLV-spec-bundles.md
+    - docs/capabilities/harness/CAP-HARN-command-mount.md
     - docs/usecases/delivery/UC-drive-development-to-integration.md
     - docs/architecture/ARCH-04-delivery-strategy.md
     - docs/architecture/ARCH-04-1-ecosystem-boundaries.md
     - docs/architecture/ARCH-04-2-delivery-policy.md
+    - docs/architecture/ARCH-05-2-components.md
     - docs/domain/delivery/DOMAIN-delivery-relationships.md
     - docs/designs/delivery/
     - docs/operations/
@@ -58,7 +60,7 @@ A single Development worker implements independent tasks in sequence and carries
 
 1. **Wave validation.** `devkit_spec.cli` mounts the proposed `wave` group. The worker feature owns its CLI, `CheckWaveUseCase` (a `BaseUseCase`) and validation services. The entrypoints feature shares the task reader in `repositories/bundle.py`. The existing worker → entrypoints dependency and public bundle module in `.devkit/architecture.toml` cover this use. The check reads the Unit’s `tasks.md` before reconciliation.
 2. **Leaf projection.** The existing distribution renderer accepts all three host contracts below. Register `implementer` as a `subagent` asset sourced from `subagents/implementer.md.jinja` and include it in `presets.core.assets` in the spec bundle manifest. The spec bundle owns the template, caller guidance and projection tests. File confinement and writer attribution require separate evidence from the running host.
-3. **Recovery.** The committed Unit task log identifies one green attempt by wave and attempt number. A first-parent Git history search for its exact heading identifies the commit containing its handoff and its verified source. Later handoffs, pending holds, and staged, unstaged or untracked files are inspected before release.
+3. **Recovery.** Replay the committed attempts in append order to recover the state of each wave. The shared Markdown scanner identifies the first-parent commit that adds each applicable green handoff. A prerequisite repair can invalidate a later wave that previously passed.
 
 ## 3. Proposed Design & Impact
 
@@ -89,7 +91,9 @@ A column-zero `## Wave N`, a checklist task ID or a graph-only child field opts 
   - _Exit-Check: python -m pytest tests/test_reader.py_
 ```
 
-When consumers share an interface, put its skeleton or boundary test in the prerequisite wave. The read-only command is `devkit spec wave check --unit <dir> [--format text|json]`. Validate the full graph first, then check canonical paths and known indirect outputs. Resolve symlinks through the existing ancestor of each new destination. Compare path components for equality and containment within each wave. Report the first failure in declaration order within each validation step.
+When consumers share an interface, put its skeleton or boundary test in the prerequisite wave. The read-only command is `devkit spec wave check --unit <dir> [-w/--workspace-root <dir>] [--format text|json]`. Resolve relative Unit and boundary paths against the selected workspace root under `CAP-HARN-command-mount` §4.3. Validate the graph and handoff tail first, then canonicalize declared paths, resolving symlinks through the existing ancestor of each new destination. Reject escapes and ambiguous destinations. Check static reservations before same-wave overlaps. Report the first failure in declaration order within each step.
+
+The static reservations are the selected Unit directory (including `tasks.md`, `reconcile.md` and `envelopes/`), the workspace-root paths `.devkit/`, `.claude/`, `.codex/`, `.agents/`, `AGENTS.md` and `CLAUDE.md`, and the repository root `.`. A declaration of the root itself is reserved. For every other reservation reject canonical equality, ancestors and descendants by path component. The CLI checks only declared paths against this fixed set and each other. Before dispatch the orchestrator checks tool-derived indirect outputs against the reservations, leaf scopes and other outputs. It narrows or serializes colliding assignments and runs shared generators itself. This division uses the existing worker feature edges without importing generated-output or distribution services.
 
 | Exit | Text (default) | JSON or recovery |
 | --- | --- | --- |
@@ -99,7 +103,9 @@ When consumers share an interface, put its skeleton or boundary test in the prer
 
 For both failure exits, JSON mode emits one stdout object with the sole key `error` containing `AdvisoryError.to_dict()`. The CLI uses the standard command boundary and advisory rendering in `ARCH-08-1-agent-output` and `CAP-CLI-agent-cli-toolkit`.
 
-The graph reader and `parse_boundaries` both stop at the first active column-zero `## Wave handoffs`. Handoff metadata cannot extend the last task or create another one. Retain the integer task ordinal in `scope_extensions`. Forbid edits that shift an ordinal with retained evidence. Repair an earlier wave in its existing task's admitted boundary. If that cannot cover the repair, hold for Host disposition before editing. A later follow-up may be appended only where its edges preserve order and no frozen ordinal moves.
+The graph reader and `parse_boundaries` end task metadata at the first active column-zero `## Wave handoffs`. The wave check scans the remaining lines with the same Markdown scanner even on a sequential list. An active checklist item, active level-two wave heading (including a second handoff section), malformed attempt heading or repeated wave/attempt pair makes the tail invalid (`SPEC_WAVE_GRAPH_INVALID`). Fenced or commented examples are inert. This preserves the task count used by the whole-file checklist and coverage readers.
+
+Retain the integer task ordinal in `scope_extensions`. Forbid edits that shift an ordinal with retained evidence. Repair an earlier wave in its existing task's admitted boundary. If that cannot cover the repair, hold for Host disposition before editing. A later follow-up may be appended only where its edges preserve order and no frozen ordinal moves.
 
 ### Verification, handoff and recovery
 
@@ -115,7 +121,9 @@ The orchestrator runs shared lint, formatting, sync, builds, checks and tests. I
 
 Only the orchestrator marks tasks complete and commits the green handoff with its verified source. Handoffs are append-only with unique wave/attempt pairs. Fence any quoted checklist so existing whole-file task counters ignore it.
 
-On resume, read `git show "HEAD:$tasks"`, where `tasks` is the repository-relative Unit task path. Select the last active green heading in append order and retain every applicable hold. For its decimal wave `N` and attempt `K`, run `git log --first-parent --format=%H --pickaxe-regex -S "^### Wave ${N} / attempt ${K} — green$" HEAD -- "$tasks"`. Require exactly one commit `G`. Verify that `G` adds the active entry relative to its first parent, its entry matches the committed entry at HEAD, and the recorded start is an ancestor of `G`, itself an ancestor of HEAD. Hold on missing or ambiguous evidence.
+On resume, read `git show "HEAD:$tasks"`, where `tasks` is the repository-relative Unit task path. Replay the active entries in append order. A held attempt blocks its wave until a later green attempt for the same wave. A new green repair to wave N makes the prior green results of every higher-numbered wave stale. Each stale wave requires another green attempt against the repaired inputs before its dependents can use it. A wave with no green attempt has no release evidence.
+
+For each active green heading at HEAD, enumerate `git log --first-parent --format=%H HEAD -- "$tasks"`. Use the shared Markdown scanner on each candidate's committed task file and its first parent's version (an absent file is empty). Require exactly one commit `G` whose snapshot has that exact wave ID, attempt number and green status and whose first parent lacks the active pair. Verify immutable entry content through HEAD, the recorded start's ancestry to `G`, and `G`'s ancestry to HEAD. Fences and comments may contain identical heading text. Missing or ambiguous evidence holds the wave.
 
 Inspect every intervening first-parent change, the net committed diff, index, unstaged changes and untracked paths using the commands in `MAT-spec-wave-execution-spike`. Recheck changed prerequisites on the combined tree. Release dependents only after all applicable holds are resolved. One worker envelope still describes the entire turn.
 
@@ -123,9 +131,9 @@ Inspect every intervening first-parent change, the net committed diff, index, un
 
 ### Pilot and boundaries
 
-**Living Spec ownership.** During Development, create `docs/designs/delivery/DESIGN-spec-wave-execution/design.md` for the wave reader, path checks and handoff identity, verified by the CLI cases and a worked restart. Extend `DOMAIN-delivery-relationships` with spec-local task identity and earlier-wave dependencies, verified using the same task ID in two Units. Create `docs/operations/OPS-spec-wave-recovery.md` for interrupted writers, changed prerequisites and unexplained dirt, verified by the corresponding recovery drills. The blueprint ties each change to its source and sole owner.
+**Living Spec ownership.** `CAP-DLV-spec-bundles` §4 owns the full wave CLI contract and `SPEC_WAVE_*` codes. Register the command and code owner in `CAP-HARN-command-mount` §§4.2 and 4.7, and update the module summary in `ARCH-05-2-components` §2 and document worker and entrypoints ownership in its prospective §3. During Development, create `docs/designs/delivery/DESIGN-spec-wave-execution/design.md` for the wave reader, path checks and handoff identity, verified by the CLI cases and a worked restart. Extend `DOMAIN-delivery-relationships` with spec-local task identity and earlier-wave dependencies, verified using the same task ID in two Units. Create `docs/operations/OPS-spec-wave-recovery.md` for interrupted writers, changed prerequisites and unexplained dirt, verified by the corresponding recovery drills.
 
-Run the same S/M/L fixture serially and with waves. Record actual host capabilities, elapsed time, prior diffs reloaded and whole-spec review defects. Exercise overlapping/aliased paths, an interrupted writer, a combined failure and a context reset. Require an independent whole-spec `code-reviewer` for concurrent writes on an emulated host. The orchestrator commissions the whole-spec `reconcile-reviewer` under the existing effort contract. The Host owns integration and approval.
+Run the same S/M/L fixture serially and with waves. Record actual host capabilities, elapsed time, prior diffs reloaded and whole-spec review defects. Exercise overlapping/aliased paths, an interrupted writer, a combined failure and a context reset. Whenever concurrent emulated-host leaf writes contribute to the spec, require an independent whole-spec `code-reviewer` even at `activity-effort: low`. This overrides low-effort author self-review for code review in `CAP-DLV-delivery-workflows` rule 15 and the bundle's `effort.md.jinja`. Reconciliation follows its existing effort contract, including low-effort self-verification. The Host owns integration and approval.
 
 **Non-goals.** `PROP-execution-size-xl-screening` owns execution-size classification, decomposition screening, acceptance and handoff eligibility, late-XL holds and the third-wave checkpoint. This pilot uses existing S/M/L eligibility. Per-leaf worktrees, adaptive writer changes, a new envelope kind and new human gates are outside scope.
 
