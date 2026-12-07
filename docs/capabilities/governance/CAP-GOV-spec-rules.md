@@ -243,6 +243,20 @@ non-blank strings.
   proposal or PADR, the bundle directory name for a design bundle's `design.md` anchor, `PROP-<slug>` for a bundle's `proposal.md` and `PROP-<slug>-target` for its `target-docs.md`, and
   `FB-<name>` for its direct `feedback/<name>.md`; any other file under `docs/proposals/` derives none, and its missing `id` is reported without a fix.
 
+1. **Living Spec status values**: [planned: PROP-living-spec-status-unification] IF the `status` of a capability, use
+   case, UX, architecture, design, domain or operations document is a non-blank string other than `planned`,
+   `active` or `retired`, THEN `RULE-spec-format` MUST report it with a remediation naming the three values
+   (`CAP-DOCS-document-model` section 3.1).
+2. **Legacy status fix**: [planned: PROP-living-spec-status-unification] WHEN `devkit rules fix` targets a Living
+   Spec document whose `status`, trimmed and compared case-insensitively, is `deprecated`, `draft` or `proposed`, the
+   fix MUST rewrite only the value of its top-level `status:` line, to `retired` for `deprecated` and to `planned`
+   otherwise; any other invalid value stays a report fixed by hand.
+3. **Living Spec missing status**: [planned: PROP-living-spec-status-unification] WHEN the fix fills a missing
+   `status` of a Living Spec document, it MUST write the kind's default status, `planned`.
+4. **Architecture in scope**: [planned: PROP-living-spec-status-unification] `RULE-spec-format` MUST check the
+   Markdown files under `docs/architecture/` and under the `architecture/` directory of every namespace docs root
+   with the scope exclusions and checks of the other Living Spec directories (`CAP-DOCS-namespaces` 3.4).
+
 ### 3.6 `RULE-traceability-link`
 
 Use cases and capabilities form an M:N relation recorded on both sides by exact ID: a use case's `capabilities`, a
@@ -257,6 +271,10 @@ capability's `usecases` (under `docs/` and every namespace docs root; links MAY 
 - A link written with an alias of the other document counts as a link to it in both directions, so the fix never adds
   the canonical ID beside an alias; `RULE-document-reference` rewrites the alias.
 - Missing targets, duplicate IDs, wrong kinds and malformed fields are `RULE-document-reference`'s.
+
+1. **Retired links**: [planned: PROP-living-spec-status-unification] IF either document of a link has `status:
+   retired`, THEN `RULE-traceability-link` MUST NOT report the link as one-sided, and its fix MUST NOT add the
+   reverse link.
 
 ### 3.7 `RULE-task-coverage`
 
@@ -416,6 +434,12 @@ otherwise.
 - Unresolved IDs are `RULE-document-reference`'s and are skipped. Extension-to-state coverage is not checked. Not
   fixable.
 
+1. **Agreement by status**: [planned: PROP-living-spec-status-unification] `RULE-ux-links` MUST check the agreement
+   of a UX document and a use case (Step pairs, `usecases` entries, step citations, and the terminal and
+   reachability reports) only when both have `status: active` or both have `status: planned`, so a retired document
+   takes part in no agreement check; the reports on a UX document's own `element`, Interactions table, Step and
+   Target cells and modal exit apply whatever its status.
+
 ### 3.16 `RULE-ux-coverage`
 
 The gaps `RULE-ux-links` does not refuse: not every step happens on a screen, and a screen may carry global controls.
@@ -436,6 +460,10 @@ is classified with a reason, per item, so that it stops warning while every othe
   UX document the run targets (path order, at its `usecases` entry, the use case path appended), because the fix is
   written in the use case (`ADR-ux-coverage-step-targeting`); `RULE-ux-links` keeps its UX-document-first placement
   for the same two documents. A row report is placed on its UX document.
+
+1. **Coverage by status**: [planned: PROP-living-spec-status-unification] `RULE-ux-coverage` MUST report a use
+   case's steps only for listing UX documents whose status equals the use case's, `active` or `planned`, and MUST
+   NOT report a retired use case or anything of a retired UX document.
 
 ### 3.17 `RULE-decision-supersession`
 

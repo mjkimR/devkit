@@ -14,10 +14,13 @@ boundaries:
   owns:
     - docs/capabilities/documents/CAP-DOCS-document-model.md
     - docs/capabilities/documents/CAP-DOCS-contract-evidence.md
+    - docs/capabilities/documents/CAP-DOCS-document-lookup.md
+    - docs/capabilities/traceability/CAP-TRACE-code-entrypoints.md
     - docs/capabilities/governance/CAP-GOV-spec-rules.md
     - docs/capabilities/viewer/CAP-VIEW-repository-viewer.md
     - docs/capabilities/delivery/CAP-DLV-release-handbook.md
     - docs/ux/viewer/UX-browse-formal-documents.md
+    - docs/usecases/documents/UC-find-the-right-documents.md
     - docs/development/reference/rules.md
     - docs/decisions/
     - packages/devkit-docs/src/devkit_docs/features/documents/
@@ -120,6 +123,41 @@ aligns `devkit-viewer` status display.
 - **Scope Excluded**: Changing contract evidence link-presence tokens (`PROP-opt-in-contract-evidence`), retiring
   `[review]` markers, decoupling `[planned]` markers from work IDs (`PROP-decouple-planned-rule-markers`), or deleting
   existing ADRs / rewriting historical `specs/`.
+
+### Planning decisions
+
+Decision: `PADR-living-spec-lifecycle-status`. Planned rules and the non-rule changes: `target-docs.md`. Evidence:
+`materials/status-handling-inventory.md`.
+
+- **Q1**: pending the user's answer on `draft` (worker question q1); the planned rules and the PADR are written for
+  the recommended option, `draft` folded into `planned`, with `planned` as the default status of every Living Spec
+  kind (`kinds.py` rows and the `RULE-spec-format` fix read the kind table's `default_status`; the module constant
+  `DEFAULT_STATUS` stays for non-Living-Spec kinds). Every rule of a `planned` capability gets the planned status,
+  whatever its marker, not only unmarked rules: a planned document states nothing built, so a `[partial]` or
+  `[review]` marker inside it must not report a current status (`CAP-DOCS-contract-evidence` rule 8).
+- **Q2**: no repository Living Spec document carries `deprecated` (all 122 are `active`), so migration is a
+  consumer concern; the legacy fix is pending the user's answer (worker question q2), written for the recommended
+  automatic rewrite. `retired` joins `terminal_statuses` of CAP, UC, UX and ARCH; list, search and default
+  evidence already read the table, so no further browsing code changes. Exemptions follow one principle: a status
+  lifts only a liveness check whose premise it makes false and whose correction would invent current behavior or
+  rewrite history.
+  - `RULE-code-entrypoints`: `planned` lifts existence and snapshot deletion; `retired` keeps them, as
+    `CAP-TRACE-code-entrypoints` already requires removing obsolete declarations of retired DESIGN documents.
+  - `RULE-cli-contract`: `planned` and `retired` Markdown files are skipped, read from frontmatter through the rule
+    cache with no `devkit_docs` import and no kind knowledge (so planned milestones and specs are skipped too).
+  - `RULE-traceability-link`: a link with a retired end needs no reverse link; planned documents keep reciprocity.
+  - `RULE-ux-links` and `RULE-ux-coverage`: agreement and coverage only between a UX document and a use case of the
+    same status, `active` or `planned`; structural checks on every UX document.
+  - `scripts/handbook.py`: `planned` and `retired` capabilities and use cases are no gaps.
+- **Q3**: ARCH takes `FormatScope.EVERY_ROOT`, which `CAP-DOCS-namespaces` section 3.4 already states and all 14
+  architecture documents already satisfy. One PADR supersedes in part `ADR-formal-role-document-identities`,
+  `ADR-ux-screens` and `ADR-planned-direction-placement` (clause 7); `ADR-terminal-statuses-are-historical` is
+  extended through its own follow-up, not superseded.
+- **Boundaries**: added `CAP-DOCS-document-lookup` (its formal-role retirement paragraph), `CAP-TRACE-code-entrypoints`
+  (the owner of the entrypoint liveness rule) and `UC-find-the-right-documents` (extension 1f).
+- **Siblings**: no `depends_on`; compatibility with `PROP-opt-in-contract-evidence`,
+  `PROP-decouple-planned-rule-markers`, `PROP-active-work-cli-overlay` and `PROP-external-evidence-source-scoping`
+  is in `target-docs.md`.
 
 ## 4. Lifecycle & Retirement Criteria
 

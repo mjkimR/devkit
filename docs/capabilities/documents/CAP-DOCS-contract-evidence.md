@@ -149,6 +149,10 @@ project declares that write the index format, which devkit validates and merges 
    assertions with the cited rule's text and report a finding when the test verifies only part of the rule without
    stating the uncovered part, or a different behavior; `implemented` records only that a counted test names the
    rule, not that the test verifies all of it.
+8. **Planned capability**: [planned: PROP-living-spec-status-unification] WHILE a capability's frontmatter `status`
+   is `planned`, `devkit docs evidence` and `devkit docs show` MUST give each of its rules, whatever its marker and
+   counted tests, the status a `planned` marker gives (rule 1), and MUST report its `marker` as written; its test
+   counts stay beside the status (`CAP-DOCS-document-model` section 3.1).
 
 ### 3.5 `devkit docs show <CAP ID>#<slug>...`
 

@@ -1,0 +1,27 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-06T23:08:01.659243Z'
+status: completed
+summary: 'Living Spec status is never an exemption key today: rules gate on historical only, browsing on is_terminal (retired for DESIGN/DOMAIN/OPS only), the handbook script exempts deprecated CAP/UC; no repository document uses a non-active status.'
+findings:
+- issue: Adding retired to the CAP, UC, UX and ARCH terminal_statuses rows hides them from list, search and default evidence with no other code change.
+  evidence: documents/repositories/index.py:279-285 is_browsing_historical; browse.py:462,474; search.py:178; evidence/usecases/report.py:134
+  resolution: resolved
+- issue: No governance rule reads status; planned or retired documents get every liveness check (entrypoint existence, CLI citations, UX step agreement, reciprocal links).
+  evidence: code_entrypoints.py:60,98; traceability_link.py:71,113,125,145; services/ux.py:401-407; cli_contract/rule.py:69-70
+  resolution: resolved
+- issue: RULE-cli-contract reads no frontmatter, imports no devkit_docs and has no owning capability; its contract is rules.md and its guide.md.
+  evidence: devkit_agt/features/rules/services/builtins/cli_contract/rule.py:10-18,69-70; docs/development/reference/rules.md:223
+  resolution: resolved
+- issue: ARCH is outside RULE-spec-format (FormatScope.NONE) although CAP-DOCS-namespaces 3.4 says the rule checks architecture/ of every docs root; all 14 ARCH documents already carry id, title, status.
+  evidence: kinds.py ARCH row format_scope=FormatScope.NONE; docs/capabilities/documents/CAP-DOCS-namespaces.md:82-85
+  resolution: resolved
+- issue: 'Legacy values live only in templates and consumer projects: capability and ux draft|active|deprecated, usecase proposed|active|completed|deprecated, seed architecture README draft|active|deprecated; every repository Living Spec document is active.'
+  evidence: bundles/docs/bundle/templates/{capability,ux,usecase}.md; seed/docs/architecture/README.md:33; materials/status-handling-inventory.md
+  resolution: resolved
+- issue: The viewer hides retired only for DESIGN/DOMAIN/OPS IDs and styles no Living Spec status badge.
+  evidence: frontend/src/features/knowledge/KnowledgeViews.svelte:240-243; FrontmatterHeader.svelte:74-81
+  resolution: resolved
+checks: {}
