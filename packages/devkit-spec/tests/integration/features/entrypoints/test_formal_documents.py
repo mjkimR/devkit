@@ -15,8 +15,8 @@ from devkit_spec.features.entrypoints import derive, load_bundle
 
 @pytest.mark.parametrize("docs_root", ["docs", "docs/packages/api"])
 @pytest.mark.contract(
-    "CAP-TRACE-code-entrypoints#entrypoint-bearing-documents",
-    "CAP-TRACE-code-entrypoints#document-side",
+    "CAP-TRACE-code-entrypoints#entrypoint-bearing-paths",
+    "CAP-TRACE-code-entrypoints#reconcile-document-side",
 )
 def test_design_alias_selection_apply_body_and_ineligible_targets(tmp_path: Path, docs_root: str) -> None:
     def write(path: str, text: str) -> Path:

@@ -1,6 +1,8 @@
 """Derivation: join a bundle's ``_Boundary`` code paths with its reconciled core-eligible documents.
 
-Document side: each ``reconcile.md`` target that is not ``waived`` and is entrypoint-bearing (``paths``), once.
+Document side: each ``reconcile.md`` target that is not ``waived`` and is entrypoint-bearing (``paths``) binds the
+indexed document at its written path or, when none is there, at that path's counterpart across the archive boundary
+(either direction); each bound document counts once per bundle, at its physical path. Bundle files are never rewritten.
 Code side: each authored ``_Boundary`` path outside ``docs/`` and ``specs/``, once per bundle; managed outputs
 are skipped using installation ownership. One
 under another candidate of the same bundle is folded into the shortest such ancestor. Every (document, code) pair
@@ -17,7 +19,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 from devkit_docs.base.errors import EntrypointsPathError
-from devkit_docs.features.documents import Document
+from devkit_docs.features.documents import Document, archive_counterpart
 from devkit_docs.features.governance.services.entrypoint_paths import ROOT, entrypoint_bearing, exists
 from devkit_docs.utils.paths import covers, normalize
 
@@ -95,14 +97,12 @@ def derive(root: Path, bundle: Bundle, documents: Mapping[str, Document]) -> tup
             skip(Reason.WAIVED)
         elif not entrypoint_bearing(file):
             skip(Reason.NOT_ENTRYPOINT_BEARING)
-        elif file in seen_docs:
-            continue
-        elif file in documents:
-            seen_docs.add(file)
-            document = documents[file]
-            docs.append(_Doc(document.id, file, declared_entrypoints(document)))
-        else:
+        elif (bound := _bound_document(root, file, documents)) is None:
             skip(Reason.NOT_A_DOCUMENT if (root / file).is_file() else Reason.MISSING_DOC)
+        elif bound not in seen_docs:
+            seen_docs.add(bound)
+            document = documents[bound]
+            docs.append(_Doc(document.id, bound, declared_entrypoints(document)))
 
     managed = load_managed_outputs(root)
     candidates: list[_Candidate] = []
@@ -135,6 +135,17 @@ def derive(root: Path, bundle: Bundle, documents: Mapping[str, Document]) -> tup
         for candidate in candidates
     ]
     return sort_pairs(pairs), skipped
+
+
+def _bound_document(root: Path, file: str, documents: Mapping[str, Document]) -> str | None:
+    """The indexed document path a target binds: ``file`` itself; when no file exists there, its archive counterpart;
+    else none."""
+    if file in documents:
+        return file
+    if (root / file).exists():
+        return None
+    counterpart = archive_counterpart(file)
+    return counterpart if counterpart is not None and counterpart in documents else None
 
 
 def _fold(candidates: list[_Candidate]) -> None:

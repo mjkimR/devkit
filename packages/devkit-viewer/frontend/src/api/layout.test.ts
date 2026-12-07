@@ -1,8 +1,14 @@
 import { describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { parseBlob, indexDocuments, namespaceOf } from './documents';
-import { isArtifactPath, identityResolver, formalArea, supportRoot } from './identity';
+import { parseBlob, indexDocuments, namespaceOf, bookGroup } from './documents';
+import {
+	isArtifactPath,
+	identityResolver,
+	formalArea,
+	supportRoot,
+	localDocsPath
+} from './identity';
 import { testSource } from '../testing/source';
 
 it('pins delivered Kind rows and preserves the immutable Planning pin', () => {
@@ -91,4 +97,53 @@ describe.each(['docs', 'docs/packages/registered'])('%s bundle projection', (roo
 			expect(source.treeRecursive).toHaveBeenCalledTimes(2);
 		}
 	);
+});
+
+describe('archived formal documents classify by logical path and read at physical path', () => {
+	const tags = ['CAP-VIEW-repository-viewer#archived-formal-documents'];
+	const archived = (path: string, id: string) =>
+		parseBlob(path, `---\nid: ${id}\nstatus: retired\n---\n# ${id}`, 'utf-8');
+	it.each([
+		['docs', 'global'],
+		['docs/packages/pkg', 'pkg']
+	])('%s/_archive projects onto its logical path', { tags }, (root, namespace) => {
+		const anchor = `${root}/_archive/designs/a/DESIGN-x/design.md`;
+		const support = `${root}/_archive/designs/a/DESIGN-x/notes.md`;
+		const domain = `${root}/_archive/domain/b/DOMAIN-y/artifacts/model.md`;
+		expect(localDocsPath(anchor)).toBe('docs/designs/a/DESIGN-x/design.md');
+		expect(localDocsPath(support)).toBe('docs/designs/a/DESIGN-x/notes.md');
+		expect(localDocsPath(domain)).toBe('docs/domain/b/DOMAIN-y/artifacts/model.md');
+		expect(isArtifactPath(anchor)).toBe(false);
+		expect(isArtifactPath(support)).toBe(true);
+		expect(isArtifactPath(domain)).toBe(true);
+		const design = archived(anchor, 'DESIGN-x');
+		expect(formalArea(design)).toBe('a');
+		expect(bookGroup(design)).toBe('Designs');
+		expect(bookGroup(archived(support, 'CAP-X-fake'))).toBeNull();
+		expect(bookGroup(archived(domain, 'DOMAIN-forbidden'))).toBeNull();
+		expect(formalArea(archived(`${root}/_archive/domain/b/DOMAIN-y.md`, 'DOMAIN-y'))).toBe('b');
+		expect(supportRoot(design)).toBe(`${root}/_archive/designs/a/DESIGN-x/`);
+		expect(namespaceOf(design)).toBe(namespace);
+		const resolver = identityResolver([design, archived(support, 'CAP-X-fake')]);
+		expect(resolver.resolve('DESIGN-x').document?.path).toBe(anchor);
+		expect(resolver.resolve('CAP-X-fake').document).toBeNull();
+	});
+	it('leaves non-archivable and legacy archive paths as written', { tags }, () => {
+		for (const path of [
+			'docs/_archive/packages/pkg/designs/a/DESIGN-x/design.md',
+			'docs/_archive/decisions/ADR-old.md',
+			'docs/roadmap/_archive/MS-old.md'
+		])
+			expect(localDocsPath(path)).toBe(path);
+		expect(localDocsPath('docs/packages/pkg/roadmap/_archive/MS-old.md')).toBe(
+			'docs/roadmap/_archive/MS-old.md'
+		);
+		const outside = archived('docs/_archive/packages/pkg/designs/a/DESIGN-x/design.md', 'DESIGN-x');
+		expect(namespaceOf(outside)).toBe('global');
+		expect(formalArea(outside)).toBe('');
+		expect(isArtifactPath('docs/_archive/packages/pkg/designs/a/DESIGN-x/notes.md')).toBe(false);
+		expect(localDocsPath('docs/packages/pkg/_archive/roadmap/MS-x.md')).toBe(
+			'docs/roadmap/MS-x.md'
+		);
+	});
 });

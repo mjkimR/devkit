@@ -22,7 +22,7 @@ Leaves receive only the source and test paths of a task. The orchestrator keeps 
 
 ## Wave 2
 
-- [ ] [T-02] Extend `RULE-id-convention` and `RULE-spec-format` to every docs root's archive, judged on the logical layout. Add the non-fixable placement-by-status and archive-directory findings. Keep entrypoint eligibility, `RULE-code-entrypoints` and `RULE-traceability-link` on the logical path. Test fixtures at `docs/` and a registered namespace.
+- [x] [T-02] Extend `RULE-id-convention` and `RULE-spec-format` to every docs root's archive, judged on the logical layout. Add the non-fixable placement-by-status and archive-directory findings. Keep entrypoint eligibility, `RULE-code-entrypoints` and `RULE-traceability-link` on the logical path. Test fixtures at `docs/` and a registered namespace.
   - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/governance/usecases/id_convention.py`,
     `packages/devkit-docs/src/devkit_docs/features/governance/usecases/spec_format.py`,
     `packages/devkit-docs/src/devkit_docs/features/governance/usecases/code_entrypoints.py`,
@@ -43,19 +43,21 @@ Leaves receive only the source and test paths of a task. The orchestrator keeps 
   - _Depends-On: T-01_
   - _Exit-Check: .venv/bin/pytest packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/id_convention/tests packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/spec_format/tests packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/code_entrypoints/tests packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/traceability_link/tests packages/devkit-docs/tests/integration/features/documents/test_formal_kinds.py_
 
-- [ ] [T-03] Bind a missing reconcile target to its counterpart across the archive boundary in `devkit spec entrypoints derive`, counting each bound document once per bundle. Test a moved legacy target, a bundle listing both paths and a target with neither.
+- [x] [T-03] Bind a missing reconcile target to its counterpart across the archive boundary in `devkit spec entrypoints derive`, counting each bound document once per bundle. Test a moved legacy target, a bundle listing both paths and a target with neither.
   - **_Boundary**: `packages/devkit-spec/src/devkit_spec/features/entrypoints/services/derive.py`,
     `packages/devkit-spec/tests/integration/features/entrypoints/test_derive.py`,
+    `packages/devkit-spec/tests/integration/features/entrypoints/test_formal_documents.py`,
     `docs/capabilities/traceability/CAP-TRACE-code-entrypoints.md`
   - _Requirements: AC-07_
   - _Depends-On: T-01_
   - _Exit-Check: .venv/bin/pytest packages/devkit-spec/tests/integration/features/entrypoints/test_derive.py_
 
-- [ ] [T-04] Classify viewer documents by their logical path in `localDocsPath`, `isArtifactPath`, `formalArea` and `bookGroup`, keeping `supportRoot` and blob reads physical. Test an archived design and its support file at both roots, then rebuild the tracked viewer asset.
+- [x] [T-04] Classify viewer documents by their logical path in `localDocsPath`, `isArtifactPath`, `formalArea` and `bookGroup`, keeping `supportRoot` and blob reads physical. Test an archived design and its support file at both roots, then rebuild the tracked viewer asset.
   - **_Boundary**: `packages/devkit-viewer/frontend/src/api/identity.ts`,
     `packages/devkit-viewer/frontend/src/api/documents.ts`,
     `packages/devkit-viewer/frontend/src/api/layout.test.ts`,
     `packages/devkit-viewer/frontend/src/features/document/formal.test.ts`,
+    `packages/devkit-viewer/frontend/vite.config.ts`,
     `packages/devkit-viewer/src/devkit_viewer/static/`,
     `docs/capabilities/viewer/CAP-VIEW-repository-viewer.md`
   - _Requirements: AC-08_
@@ -64,7 +66,7 @@ Leaves receive only the source and test paths of a task. The orchestrator keeps 
   - _Exit-Check: bash scripts/viewer.sh check_
   - _Exit-Check: bash scripts/viewer.sh lint_
 
-- [ ] [T-05] State the archive move in the retirement guidance of `living-spec-writing` and in the Living Spec archive sentences of the three package READMEs, then sync the bundle.
+- [x] [T-05] State the archive move in the retirement guidance of `living-spec-writing` and in the Living Spec archive sentences of the three package READMEs, then sync the bundle.
   - **_Boundary**: `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/living-spec-writing.md`,
     `packages/devkit-docs/README.md`,
     `packages/devkit-spec/README.md`,
@@ -147,3 +149,15 @@ Task IDs: T-01
 3. The exit check passed (51 tests). The whole devkit-docs suite passed (1215 tests), so the logical `living_path` changes no existing rule result. Ruff and pyright on the documents feature passed.
 4. None.
 5. Wave 2 consumes `living_path` (logical by default), `archive_root`, `archive_counterpart` and `archivable_directories`.
+
+### Wave 2 / attempt 1 — green
+
+Starting HEAD: 6a384d449bf7cd083ef3a97ed7b3301707a462dd
+Observed base: 25b696c7e979
+Task IDs: T-02, T-03, T-04, T-05
+
+1. T-02 (leaf) extended `id_convention.py` and `spec_format.py` to every docs root's archive, added the placement-by-status and archive-directory findings, updated docstrings of `role_artifacts.py`, `entrypoint_paths.py`, `code_entrypoints.py` and `traceability_link.py`, and added tests in the four rule test files and `test_formal_kinds.py`. T-03 (leaf) bound missing reconcile targets to their archive counterpart in `derive.py` with tests in `test_derive.py`; the orchestrator limited the counterpart to a target file that does not exist. T-04 (leaf) made `localDocsPath`, and through it `isArtifactPath`, `formalArea` and `bookGroup`, logical in `identity.ts` and `documents.ts`, with tests in `layout.test.ts` and `formal.test.ts`. The orchestrator declared the new tag in `vite.config.ts`, rebuilt the viewer asset under `packages/devkit-viewer/src/devkit_viewer/static/`, wrote the general archive rules in `CAP-DOCS-document-model`, `CAP-GOV-spec-rules`, `CAP-DOCS-namespaces`, `CAP-TRACE-code-entrypoints` and `CAP-VIEW-repository-viewer`, the two rule guides, `living-spec-writing.md` and the devkit-docs and devkit-viewer READMEs (T-05), and renamed the `#entrypoint-bearing-documents` and `#document-side` markers in `test_formal_documents.py` and `test_derive.py`. `devkit sync` wrote `.devkit/installation.json` (sync output).
+2. The two CAP-TRACE-code-entrypoints rules took their blueprint names, `Entrypoint-bearing paths` and `Reconcile document side`, so every test marker of the old slugs moved with them. `vite.config.ts` and `test_formal_documents.py` joined the T-04 and T-03 boundaries; both lie in the payload's package scope. The devkit-spec README needed no Living Spec archive sentence. A shipped guide may cite no repository ID (`test_bundle_citations.py`), so the spec_format guide states the move in prose.
+3. Each leaf's exit check passed; on the combined tree: devkit-docs, devkit-dev and entrypoints suites 1486 passed; `just test-affected --base 25b696c7e` 3551 passed with 1 failure (the bundle citation test), repaired and rerun green; viewer `test` 265 passed, `check` and `lint` clean; `just lint`, pyright on devkit-docs and devkit-spec, `devkit rules check` and `devkit sync --check` clean. Union inspection: every changed path lies in an assignment or the orchestrator's own paths; it cannot attribute an edit between concurrent siblings.
+4. None.
+5. Wave 3 consumes the archive-aware `RULE-id-convention` targets and the logical `localDocsPath`.

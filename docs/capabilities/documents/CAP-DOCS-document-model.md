@@ -1,7 +1,7 @@
 ---
 id: CAP-DOCS-document-model
 title: Document Model
-summary: "Markdown identity, the shared Living Spec status, references, capability rule IDs and their markers, indexing and parsing, including ADR supersession validation, flat terminal milestone storage, and the independent docs bundle of shared formats, writing guidance and document rules."
+summary: "Markdown identity, the shared Living Spec status, references, capability rule IDs and their markers, indexing and parsing, including ADR supersession validation, docs-root archive placement, and the independent docs bundle of shared formats, writing guidance and document rules."
 area: documents
 status: active
 usecases:
@@ -116,6 +116,38 @@ become graph edges.
     lower case; execution-workflow statuses belong only to milestones, proposals and spec bundles. Every behavior
     that depends on a Living Spec status MUST compare the value trimmed and case-insensitively
     (`ADR-living-spec-lifecycle-status`, `RULE-spec-format`).
+11. **Archive placement**: WHILE a capability, use case, UX, architecture, design, domain or operations document has
+    `status: retired`, the document MUST live at `<docs-root>/_archive/<directory>/<remainder>`. Here `<docs-root>`
+    is `docs/` or a registered namespace's `docs/packages/<name>/`, `<directory>` is its kind directory and
+    `<remainder>` its path below that directory (`ADR-docs-root-archive-placement`). `RULE-id-convention`
+12. **Current placement**: WHILE a capability, use case, UX, architecture, design, domain or operations document or a
+    milestone has `status: planned` or `active`, the document MUST NOT live under an archive. `RULE-id-convention`
+13. **Archive directories**: An archive MUST hold only the archivable directories: the seven Living Spec kind
+    directories (`capabilities`, `usecases`, `ux`, `architecture`, `designs`, `domain`, `operations`) and
+    `roadmap`. Any indexed document elsewhere under an archive is misplaced. `RULE-id-convention`
+14. **Logical path**: WHEN a path lies under `<docs-root>/_archive/<directory>/` for an archivable `<directory>`, its
+    logical path MUST be that path with the `_archive/` segment removed. Every other path is its own logical path, so
+    `docs/_archive/packages/...` never maps into a namespace. These judgments MUST use the logical path: layout, kind
+    directory, area, bundle and entrypoint eligibility in `RULE-id-convention`, `RULE-spec-format`,
+    `RULE-traceability-link` and `RULE-code-entrypoints`, entrypoint derivation, roadmap discovery and the viewer
+    classifiers. Every read, returned path and reported location MUST use the physical path.
+    Entrypoints: `packages/devkit-docs/src/devkit_docs/features/documents/models/archive.py`
+15. **Archive moves**: WHEN a change sets or clears `status: retired` on a capability, use case, UX, architecture,
+    design, domain or operations document, the same change MUST move the document across the archive boundary. It
+    moves a design bundle whole, and a domain or operations document with its `<ROLE-ID>/artifacts/` subtree. The
+    filename, ID and aliases stay the same (`ADR-archive-moves-by-author`).
+16. **Archive link repair**: WHEN a change moves a document or bundle across the archive boundary, the same change
+    MUST repair every relative Markdown link of a current file that crosses the moved boundary, in either direction.
+    Historical files (completed spec bundles outside `feedback/`, done and dropped milestones) and materials stay as
+    written, as for renames. `RULE-markdown-link`
+17. **Archive move destination**: WHEN an author moves a Living Spec document or bundle across the archive boundary,
+    the author MUST first confirm that the destination path does not exist, and create its parent directory. IF the
+    destination exists, THEN the move MUST stop without writing. A nested bundle or duplicate ID left by a missed
+    check is reported by `RULE-id-convention`.
+
+No command moves a document across the archive boundary, and no rule fix moves a file: the author renames it with
+`git mv` (`ADR-archive-moves-by-author`). The index walks the archive like any other directory under `docs/`, so an
+archived document keeps its identity, aliases, references, rule IDs and status-derived history.
 
 Proposal-local feedback also stays current while a proposal returned for decomposition awaits deletion. Handoff carries open feedback
 into the spec; Host deletion without handoff preserves it in the month-level backlog
@@ -231,6 +263,9 @@ live; the index itself does not check it.
 | `DOMAIN` | `domain` | `<docs-root>/domain/<area>/DOMAIN-<word-led-slug>.md` |
 | `OPS` | `operations` | `<docs-root>/operations/OPS-<word-led-slug>.md` |
 
+A retired document of the seven Living Spec kinds keeps its row's layout under `<docs-root>/_archive/`
+(`CAP-DOCS-document-model#archive-placement`).
+
 The table order is the kind order: `devkit docs list` sorts by it. Living Spec documents of a namespace live under
 `docs/packages/<name>/` with the same layout (`CAP-DOCS-namespaces`).
 
@@ -264,7 +299,8 @@ in the first segment. All three are Living Spec kinds in every docs root. A desi
 document is `area`-scoped: the file `<docs-root>/domain/<area>/DOMAIN-<slug>.md`. Both MUST declare `area` equal to
 their area directory; an area is a directory name the project chooses, and no registry lists valid areas. Operations
 documents stay `flat` at `<docs-root>/operations/OPS-<slug>.md` and MUST omit `area`. Status follows section 3.1
-rule 10. Retirement hides default browse/search but keeps
+rule 10. Retirement moves the document into its root's archive (`CAP-DOCS-document-model#archive-placement`).
+Retirement hides default browse/search but keeps
 resolve/refs/aliases and governance checks active. Use prose and optional related_* successor edges for retirement,
 not ADR supersession. DOMAIN/OPS MUST omit entrypoints; DESIGN MAY declare safe existing workspace-relative paths.
 Role documents MUST omit proposal, decomposed_from, depends_on, milestone, supersedes and superseded_by. Existing
@@ -286,7 +322,9 @@ becomes a peer bundle. A design bundle without `design.md` is an orphan. Invalid
 stray Markdown fail identity governance. `README.md` remains optional navigation, exempt in area directories and
 bundles; under `<ROLE-ID>/artifacts/` it is supporting Markdown. An area move changes the path and `area` and keeps the ID, aliases and incoming references; `devkit rules
 fix` repairs a stale `area` but never moves files. A move across docs roots changes namespace membership. Same-kind
-rename/root move carries the bundle or artifact subtree and repairs ordinary links; split/reclassification assigns
+rename/root move carries the bundle or artifact subtree and repairs ordinary links; an archive move follows
+`CAP-DOCS-document-model#archive-moves`, `CAP-DOCS-document-model#archive-link-repair` and
+`CAP-DOCS-document-model#archive-move-destination`. Split/reclassification assigns
 every retained support file one parent.
 Cross-kind reclassification retains the old node retired; cross-prefix aliases remain invalid.
 

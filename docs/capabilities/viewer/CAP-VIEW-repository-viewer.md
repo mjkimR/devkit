@@ -287,6 +287,9 @@ The local source answers recursive metadata requests (§2), so a scan makes no H
 19. **Living Spec status labels**: The book MUST show the status of every capability, use case, UX, architecture,
     design, domain and operations document in its chapter entry and frontmatter header, with one label style for
     each of `planned`, `active` and `retired`.
+20. **Archived formal documents**: WHEN a formal document or its supporting file lies under an archive, the viewer
+    MUST classify its book group, area, namespace, artifact status and support ownership by its logical path
+    (`CAP-DOCS-document-model#logical-path`), and read each file at its physical path.
 
 The viewer does not repair stale source anchors, orphan artifacts or repository governance errors. Canonical aliases
 follow current identities; ordinary obsolete file paths remain unavailable rather than becoming alias redirects.

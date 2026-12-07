@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { cleanup, render, screen } from '@testing-library/svelte';
+import { afterEach, describe, expect, it } from 'vitest';
 import {
 	parseBlob,
 	renderDocument,
@@ -6,7 +7,8 @@ import {
 	bookGroups,
 	visibleReferences
 } from '../../api/documents';
-import { identityResolver } from '../../api/identity';
+import { identityResolver, supportRoot } from '../../api/identity';
+import FormalReferences from './FormalReferences.svelte';
 import { deriveReferences } from './references';
 import { replacementStatements, deriveSupersession } from './supersession';
 const doc = (path: string, id: string, body = '', meta = '') =>
@@ -195,3 +197,32 @@ it(
 		expect(deriveReferences(target, [source, target]).incoming[0].id).toBe('REC-example');
 	}
 );
+
+describe.each(['docs', 'docs/packages/pkg'])('%s archived design', (root) => {
+	afterEach(cleanup);
+	it(
+		'keeps its supporting files attached to the archived anchor through the physical support root',
+		{ tags: ['CAP-VIEW-repository-viewer#archived-formal-documents'] },
+		() => {
+			const bundle = `${root}/_archive/designs/a/DESIGN-x/`;
+			const subject = doc(`${bundle}design.md`, 'DESIGN-x');
+			subject.meta.status = 'retired';
+			const support = doc(`${bundle}notes.md`, 'CAP-X-fake');
+			expect(supportRoot(subject)).toBe(bundle);
+			expect(bookGroup(subject)).toBe('Designs');
+			expect(identityResolver([subject, support]).resolve('CAP-X-fake').document).toBeNull();
+			const files = [
+				`${bundle}design.md`,
+				`${bundle}notes.md`,
+				`${bundle}examples/table.csv`,
+				`${root}/designs/a/DESIGN-x/live.md`
+			].map((path) => ({ path, name: path.split('/').at(-1)!, type: 'blob' }));
+			render(FormalReferences, { subject, documents: [subject], files });
+			const listed = screen
+				.getAllByRole('button')
+				.map((button) => button.textContent?.trim())
+				.filter((text) => text && !text.includes(' '));
+			expect(listed).toEqual(['notes.md', 'examples/table.csv']);
+		}
+	);
+});

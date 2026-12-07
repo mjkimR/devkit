@@ -9,8 +9,19 @@ export const documentId = (doc: RepositoryDocument | null | undefined): string =
 		: typeof doc?.meta.reconcile_id === 'string'
 			? doc.meta.reconcile_id
 			: '';
-/** Core-owned layout projection only; schema validation remains in devkit-docs. */
-export const localDocsPath = (path: string) => path.replace(/^docs\/packages\/[^/]+\//, 'docs/');
+// The archivable directories of a docs root's `_archive/`: each Living Spec kind's and the milestone's (devkit-docs
+// `models/archive.py`). `packages` and `decisions` are not among them, so `docs/_archive/packages/...` and
+// `docs/_archive/decisions/...` stay as written, as does the legacy `<root>/roadmap/_archive/`.
+const ARCHIVED =
+	/^docs\/_archive\/(capabilities|usecases|ux|architecture|designs|domain|operations|roadmap)\//;
+/**
+ * Core-owned layout projection only; schema validation remains in devkit-docs. Returns the logical path with the
+ * package namespace stripped: `docs/packages/<name>/` becomes `docs/`, then `docs/_archive/<dir>/` becomes
+ * `docs/<dir>/` for an archivable directory (devkit-docs `logical_path`). Classify by this path; read blobs and
+ * derive support roots and namespaces from the physical `doc.path`.
+ */
+export const localDocsPath = (path: string) =>
+	path.replace(/^docs\/packages\/[^/]+\//, 'docs/').replace(ARCHIVED, 'docs/$1/');
 export const isArtifactPath = (path: string) => {
 	const local = localDocsPath(path);
 	const bundle = local.match(/^docs\/designs\/[^/]+\/DESIGN-[^/]+\/(.+)$/);

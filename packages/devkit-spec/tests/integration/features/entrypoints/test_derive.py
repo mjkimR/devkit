@@ -53,7 +53,7 @@ def test_covers_and_overlaps_compare_whole_segments() -> None:
     assert overlaps("src/", "src/a/b.py") and overlaps("src/a/b.py", "./src") and not overlaps("src/*", "src")
 
 
-@pytest.mark.contract("CAP-TRACE-code-entrypoints#entrypoint-bearing-documents")
+@pytest.mark.contract("CAP-TRACE-code-entrypoints#entrypoint-bearing-paths")
 def test_entrypoint_bearing() -> None:
     assert entrypoint_bearing("docs/capabilities/x/CAP-X-a.md")
     assert entrypoint_bearing("docs/usecases/x/UC-a.md")
@@ -196,7 +196,7 @@ def test_derive_skips_a_declared_feedback_file(workspace: Path, write: Write) ->
 @pytest.mark.contract(
     "CAP-TRACE-code-entrypoints#skipped-entries",
     "CAP-TRACE-code-entrypoints#candidates",
-    "CAP-TRACE-code-entrypoints#document-side",
+    "CAP-TRACE-code-entrypoints#reconcile-document-side",
     "CAP-TRACE-code-entrypoints#pairs",
 )
 def test_derive_states_folding_and_skips(workspace: Path, write: Write) -> None:
@@ -224,7 +224,7 @@ def test_derive_states_folding_and_skips(workspace: Path, write: Write) -> None:
     assert [pair.doc_path for pair in pairs] == sorted(pair.doc_path for pair in pairs)
 
 
-@pytest.mark.contract("CAP-TRACE-code-entrypoints#document-side")
+@pytest.mark.contract("CAP-TRACE-code-entrypoints#reconcile-document-side")
 def test_derive_reports_targets_that_are_not_documents(workspace: Path, write: Write) -> None:
     fixture(write)
     write("docs/capabilities/x/CAP-X-noid.md", "---\ntitle: no id\n---\n")
@@ -252,6 +252,72 @@ def test_package_targets_carry_entrypoints(workspace: Path, write: Write) -> Non
     pairs, _ = derive(workspace, bundle, documents(workspace))
     assert pairs[0].doc_path == target
     assert _find(pairs, "CAP-CORE-alpha", "src/pkg") is not None
+
+
+ARCHIVED_CAP = "docs/_archive/capabilities/x/CAP-X-one.md"
+RECONCILE_SIDE = "CAP-TRACE-code-entrypoints#reconcile-document-side"
+
+
+def _move(workspace: Path, source: str, destination: str) -> None:
+    (workspace / destination).parent.mkdir(parents=True, exist_ok=True)
+    (workspace / source).rename(workspace / destination)
+
+
+def _bundle_bytes(workspace: Path) -> dict[str, bytes]:
+    return {path.name: path.read_bytes() for path in sorted((workspace / BUNDLE).iterdir())}
+
+
+@pytest.mark.contract(RECONCILE_SIDE)
+def test_derive_binds_a_target_archived_after_completion(workspace: Path, write: Write) -> None:
+    fixture(write)
+    _move(workspace, CAP, ARCHIVED_CAP)
+    before = _bundle_bytes(workspace)
+    pairs, skipped = derive(workspace, load_bundle(workspace, BUNDLE), documents(workspace))
+    archived = _find(pairs, "CAP-X-one", "src/declared/a.go")
+    assert archived is not None and archived.doc_path == ARCHIVED_CAP and archived.state is State.DECLARED
+    assert CAP not in {item.value for item in skipped}
+    assert _bundle_bytes(workspace) == before
+
+
+@pytest.mark.contract(RECONCILE_SIDE)
+def test_derive_binds_a_document_listed_at_both_paths_once(workspace: Path, write: Write) -> None:
+    fixture(write)
+    _move(workspace, CAP, ARCHIVED_CAP)
+    bundle = load_bundle(workspace, BUNDLE)
+    targets = (Target(CAP, "modified"), Target(ARCHIVED_CAP, "modified"))
+    pairs, skipped = derive(workspace, replace(bundle, targets=targets), documents(workspace))
+    assert len(pairs) == 4 and {pair.doc_path for pair in pairs} == {ARCHIVED_CAP}
+    assert [item for item in skipped if item.kind == "target"] == []
+
+
+@pytest.mark.contract(RECONCILE_SIDE)
+def test_derive_binds_a_returned_document_from_its_archive_path(workspace: Path, write: Write) -> None:
+    fixture(write)
+    bundle = load_bundle(workspace, BUNDLE)
+    pairs, _ = derive(workspace, replace(bundle, targets=(Target(ARCHIVED_CAP, "modified"),)), documents(workspace))
+    assert {(pair.doc, pair.doc_path) for pair in pairs} == {("CAP-X-one", CAP)}
+
+
+@pytest.mark.contract(RECONCILE_SIDE)
+def test_derive_binds_an_archived_namespace_document(workspace: Path, write: Write) -> None:
+    fixture(write)
+    target = "docs/packages/a/capabilities/core/CAP-CORE-alpha.md"
+    archived = "docs/packages/a/_archive/capabilities/core/CAP-CORE-alpha.md"
+    write(archived, "---\nid: CAP-CORE-alpha\nstatus: active\n---\n")
+    bundle = load_bundle(workspace, BUNDLE)
+    pairs, _ = derive(workspace, replace(bundle, targets=(Target(target, "modified"),)), documents(workspace))
+    assert {pair.doc_path for pair in pairs} == {archived}
+    assert _find(pairs, "CAP-CORE-alpha", "src/pkg") is not None
+
+
+@pytest.mark.contract(RECONCILE_SIDE)
+def test_derive_reports_a_target_absent_on_both_sides(workspace: Path, write: Write) -> None:
+    fixture(write)
+    absent = "docs/capabilities/x/CAP-X-absent.md"
+    bundle = load_bundle(workspace, BUNDLE)
+    pairs, skipped = derive(workspace, replace(bundle, targets=(Target(absent, "modified"),)), documents(workspace))
+    assert pairs == []
+    assert [(item.value, str(item.reason)) for item in skipped if item.kind == "target"] == [(absent, "missing-doc")]
 
 
 def _pair(code: str, spec: str, **fields: object) -> Pair:

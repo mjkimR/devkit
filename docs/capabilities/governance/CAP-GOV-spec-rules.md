@@ -53,7 +53,7 @@ commit.
 | `RULE-document-reference` | Relation fields hold full IDs of the right kind; references resolve to exactly one document except missing historical feedback IDs; prose uses the code-span form; current documents use canonical IDs, not aliases; no relative links to ID-bearing documents; no duplicate IDs; well-formed, non-colliding aliases; no proposal sharing its slug with a spec; IDs cited in steering files, glossary Owners and the configured quick references resolve; rule citations name a valid slug their capability declares. | Bracket form to code-span form (a rule citation whole); a handed-off `PROP-<slug>` to its canonical spec ID; an alias reference, a steering or quick-reference code-span alias, or a glossary Owner alias to the canonical ID. |
 | `RULE-capability-rule-ids` | Every bold-named rule of a capability yields a non-empty slug, and no two rules of one capability share a slug. | none |
 | `RULE-decision-supersession` | ADR whole and partial replacement status, metadata resolution and reciprocal partial pointers and partial-supersession statements agree; historical ADRs checked, materials excluded, PADRs checked for statements only. | none |
-| `RULE-id-convention` | Dated partitions and path-derived IDs; Living Spec stems; `area` matching the directory; the first H1's ID token; duplicate path-derived IDs; no date- or number-based references. | `id`, `reconcile_id`, `area` and the H1 token aligned to the path. |
+| `RULE-id-convention` | Dated partitions and path-derived IDs; Living Spec stems; `area` matching the directory; archive placement matching the status; the first H1's ID token; duplicate path-derived IDs; no date- or number-based references. | `id`, `reconcile_id`, `area` and the H1 token aligned to the path. |
 | `RULE-spec-format` | Living Spec documents (architecture included), proposals and milestones have a frontmatter block with string `id`, `title`, `status`; a Living Spec status is `planned`, `active` or `retired`; a proposal's `planning_effort` and `dev_effort` are `low`, `medium` or `high`; a proposal's or spec's `namespace` is `global` or registered. | Adds a missing block or missing fields; rewrites `deprecated` to `retired` and case variants of a Living Spec status to lower case. |
 | `RULE-traceability-link` | A use case's `capabilities` and a capability's `usecases` link both ways, unless either end is retired. | Appends the missing reverse ID. |
 | `RULE-task-coverage` | Acceptance-criterion IDs of a spec and the task references of its `tasks.md` cover each other. | none |
@@ -222,14 +222,23 @@ sequence numbers are forbidden (they collide across parallel branches).
   code, inline code, HTML comments and escapes are not checked; Markdown link labels and targets are.
 - Fields are read from their top-level frontmatter lines as written.
 
+1. **Archive scope**: `RULE-id-convention` MUST check the files under every archivable directory of each supported
+   docs root's archive against the layout of their logical path (`CAP-DOCS-document-model#logical-path`), with the
+   findings and fixes it gives the same file in place.
+2. **Placement by status**: IF a document's location violates `CAP-DOCS-document-model#archive-placement`,
+   `CAP-DOCS-document-model#current-placement` or `CAP-DOCS-document-model#archive-directories`, THEN
+   `RULE-id-convention` MUST report a non-fixable error naming the expected physical path, in addition to the file's
+   other findings.
+
 ### 3.5 `RULE-spec-format`
 
 Every capability, use case, UX, architecture, design, domain and operations document, proposal and milestone starts
 with a YAML frontmatter block that sets `id`, `title` and `status` as non-blank strings.
 
 - **Scope**: Markdown files under `docs/capabilities/`, `docs/usecases/`, `docs/ux/`, `docs/architecture/`,
-  `docs/designs/`, `docs/domain/`, `docs/operations/`, `docs/proposals/`, `docs/roadmap/`, and the same Living Spec
-  and roadmap directories of each namespace docs root, except `README.md`, templates, directories starting with `.` and
+  `docs/designs/`, `docs/domain/`, `docs/operations/`, `docs/proposals/`, `docs/roadmap/`, the same Living Spec
+  and roadmap directories of each namespace docs root, and those directories under the archive of every docs root
+  (rule 5), except `README.md`, templates, directories starting with `.` and
   `materials/`. Unlike the index, a file is checked even when it declares no ID.
 - MUST report: no block (`---` on the first line, closed by `---`); a malformed block (unclosed, invalid YAML,
   duplicate keys, not a mapping; fixed by hand); a missing, blank or non-string `id`, `title` or `status`; a
@@ -261,6 +270,9 @@ with a YAML frontmatter block that sets `id`, `title` and `status` as non-blank 
    Markdown files under `docs/architecture/` and under the `architecture/` directory of every namespace docs root,
    with the scope exclusions of the other directories, for the frontmatter block, `id`, `title` and `status` checks of
    this section and rules 1-3; the formal role checks do not apply to them (`CAP-DOCS-namespaces` 3.4).
+5. **Archive in scope**: `RULE-spec-format` MUST check the Markdown files under every archivable directory of each
+   supported docs root's archive, with the scope exclusions and checks of their logical directory
+   (`CAP-DOCS-document-model#logical-path`).
 
 ### 3.6 `RULE-traceability-link`
 

@@ -10,6 +10,10 @@
 ``<ID>/artifacts/`` it is supporting Markdown like any other. A non-Markdown file under a role directory that is
 neither support nor in a document location (``off_grammar``), such as one left at the flat ``<ID>/artifacts/`` path of
 an ``area`` kind, fits no path of its kind.
+
+``<root>`` is a docs root or its archive (``<root>/_archive/``): the layout is judged on the logical path
+(``living_path``), while parents, support roots and remediations keep the physical path, so an archived bundle or
+``<ID>/artifacts/`` subtree belongs to the anchor at the same physical location.
 """
 
 from __future__ import annotations
@@ -55,7 +59,8 @@ def role_row(directory: str) -> KindDefinition | None:
 @dataclass(frozen=True, slots=True)
 class Support:
     """A support file's owner: ``parent_path`` is the workspace path of the parent document, ``parent_id`` the ID
-    its path requires (the bundle or ``<ID>`` directory name) and ``docs_root`` its docs root."""
+    its path requires (the bundle or ``<ID>`` directory name) and ``docs_root`` the directory holding its role
+    directory (a docs root, or that root's ``_archive`` for archived support)."""
 
     row: KindDefinition
     parent_path: str

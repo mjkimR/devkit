@@ -2109,7 +2109,7 @@
     },
     ".devkit/managed/docs/instructions/living-spec-writing.md": {
       "mode": 420,
-      "sha256": "0e367d41d3dec8a1bcf450814a900abfb1ff4628bd210fd6128da7b51ef66f2e"
+      "sha256": "1ffac17dae2d0d02a375f7c86698596b327e9ad839aaf630421232e6cb13bf2f"
     },
     ".devkit/managed/docs/instructions/operations-writing.md": {
       "mode": 420,
@@ -2145,7 +2145,7 @@
     },
     ".devkit/managed/docs/rules/code_entrypoints/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "8ba5d0032d85543b1115b020367d897fd9e616dcbc989f603c0eec867a5b6434"
+      "sha256": "e493fc08ee7c22772f8f8928109f051bf5b4995d3a608dbdad7bdb1bbc9f6146"
     },
     ".devkit/managed/docs/rules/decision_supersession/guide.md": {
       "mode": 420,
@@ -2185,7 +2185,7 @@
     },
     ".devkit/managed/docs/rules/id_convention/guide.md": {
       "mode": 420,
-      "sha256": "3c37801e0ea785ac8988bd18264e8f8e4ffc1f7770f1bac457d1f4a18eae7049"
+      "sha256": "f5cf7c12f47777df6c3aa9e63ae61c1fd81ffd692d23e0bcc5ec251a8737370e"
     },
     ".devkit/managed/docs/rules/id_convention/rule.py": {
       "mode": 420,
@@ -2193,11 +2193,11 @@
     },
     ".devkit/managed/docs/rules/id_convention/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "6a2478332f671631bdb1b3ab0db4b55d39da1a55635b8d1ef69a613e6bb8bf5a"
+      "sha256": "6d6bf0e4ddb9a4a80703b1c16ce57068d7cef611095d5b7abe859a84e856e368"
     },
     ".devkit/managed/docs/rules/spec_format/guide.md": {
       "mode": 420,
-      "sha256": "d6d2c4074b7a8f9a4af3075428a9d117d1cb26db0c8671a9bdbb97fe1f6f4a86"
+      "sha256": "28180be2b1b1e14a92c2ede17214d83abbbb37a4c36842331e1cdba79b7a0e9d"
     },
     ".devkit/managed/docs/rules/spec_format/rule.py": {
       "mode": 420,
@@ -2205,7 +2205,7 @@
     },
     ".devkit/managed/docs/rules/spec_format/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "90637e7d0ea9a17cc69532fe7d5b6d55ae9f0284dd05329ea23841779f7f2ca4"
+      "sha256": "71e6e533f3e5eb3b0926d76a3af9aeec17fd488947cc3c2882e18510bdc4ea95"
     },
     ".devkit/managed/docs/rules/steering_documents/guide.md": {
       "mode": 420,
@@ -2229,7 +2229,7 @@
     },
     ".devkit/managed/docs/rules/traceability_link/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "ee3adede3fdb5d8a99581bc445ad04a705135e880c97e51da750e71457684a5b"
+      "sha256": "e5aab1a5a2e4de66f1de463872372da80393aae6bd0ca947a6c28ddaa13102f4"
     },
     ".devkit/managed/docs/rules/ux_coverage/guide.md": {
       "mode": 420,

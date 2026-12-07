@@ -1,7 +1,8 @@
 """``RULE-code-entrypoints``: every ``entrypoints`` path of a capability or use case exists in the workspace.
 
-Checks the capabilities and use cases (``docs/capabilities/``, ``docs/usecases/`` and the same directories under
-``docs/packages/<name>/``) that declare ``entrypoints``:
+Checks the entrypoint-bearing documents (``entrypoint_paths.entrypoint_bearing``: capabilities, use cases and design
+bundle anchors under ``docs/`` or ``docs/packages/<name>/``, or under the archive ``_archive/`` of either, judged on
+the logical path) that declare ``entrypoints``:
 
 - the field is a list, and each item a string;
 - each item is a literal workspace-relative path (``devkit_docs.utils.paths.normalize``: no glob, absolute path,

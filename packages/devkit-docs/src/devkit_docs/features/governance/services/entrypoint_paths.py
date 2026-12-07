@@ -8,8 +8,9 @@ case-sensitively: ``src/a`` covers ``src/a/b.py`` but not ``src/ab``.
 
 The kinds whose table row allows ``entrypoints`` carry them: capability and use case documents under
 ``docs/capabilities/`` or ``docs/usecases/``, and design bundle anchors ``docs/designs/<area>/DESIGN-<slug>/design.md``
-(the kind's ``area-bundle`` layout), and the same paths under a namespace's docs root ``docs/packages/<name>/``.
-Their paths stay workspace-relative, never package-relative.
+(the kind's ``area-bundle`` layout), and the same paths under a namespace's docs root ``docs/packages/<name>/`` and
+under the archive of either root (``<root>/_archive/``), judged on the logical path. Their paths stay
+workspace-relative, never package-relative.
 """
 
 from __future__ import annotations
@@ -29,7 +30,8 @@ def entrypoint_bearing(path: str) -> bool:
     the directory of a kind that allows them, or, for an ``area-bundle`` kind, its bundle anchor
     ``<directory>/<area>/<PREFIX>-<slug>/<layout_anchor>``.
 
-    Every ``docs/packages/<name>/`` counts, registered as a namespace or not, so callers need no configuration.
+    Every ``docs/packages/<name>/`` counts, registered as a namespace or not, so callers need no configuration; an
+    archived path counts by its logical path (``docs/_archive/capabilities/...`` as ``docs/capabilities/...``).
     """
     living = living_path(path, namespaces=None)
     for row in definitions():

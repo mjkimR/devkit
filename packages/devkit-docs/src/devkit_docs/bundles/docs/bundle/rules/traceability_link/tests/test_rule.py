@@ -230,3 +230,23 @@ def test_a_link_with_a_retired_end_needs_no_reverse_link(
         "- UC-test-usecase" in (tmp_path / CAP).read_text() or "UC-test-usecase]" in (tmp_path / CAP).read_text()
     ) is reported
     assert _found(fixed) == []
+
+
+@pytest.mark.parametrize("root", ["docs", "docs/packages/api"])
+@pytest.mark.contract("CAP-DOCS-document-model#logical-path")
+def test_an_archived_pair_is_judged_as_in_place(tmp_path: Path, root: str) -> None:
+    usecase = f"{root}/_archive/usecases/governance/UC-test-usecase.md"
+    capability = f"{root}/_archive/capabilities/governance/CAP-TEST-contract.md"
+    files = {
+        ".devkit/config.toml": _namespaces("api"),
+        usecase: _doc("UC-test-usecase", "capabilities:\n  - CAP-TEST-contract\n"),
+        capability: _doc("CAP-TEST-contract", "usecases: []\n"),
+    }
+    assert _found(check(RULE, tmp_path, files)) == [
+        (capability, 1, f"CAP-TEST-contract is missing the reverse use case link to UC-test-usecase ({usecase})")
+    ]
+    assert _found(check(RULE, tmp_path, fix=True)) == []
+    assert "usecases: [UC-test-usecase]\n" in (tmp_path / capability).read_text()
+    # A retired end needs no reverse link, in the archive as in place.
+    (tmp_path / capability).write_text(_doc("CAP-TEST-contract", status="retired"))
+    assert check(RULE, tmp_path) == []

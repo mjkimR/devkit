@@ -47,7 +47,9 @@ combined set before history filtering. History, totals and detail paths remain a
 done/dropped. Missing optional roots are empty and failed roots retain errors alongside successful results.
 
 
-Formal DESIGN, DOMAIN and OPS entries have explicit book chapters and canonical/alias search. Retired documents of
+Formal DESIGN, DOMAIN and OPS entries have explicit book chapters and canonical/alias search. Documents under a docs
+root's `_archive/` are classified by their logical path (the path without `_archive/`) and read at their physical
+path. Retired documents of
 every Living Spec kind (CAP, UC, UX, ARCH, DESIGN, DOMAIN, OPS) stay hidden until Include retired is selected, and each
 Living Spec chapter entry and frontmatter header shows its `planned`, `active` or `retired` status. Direct references retain selected historical targets. Read and rendered Files share current incoming/
 outgoing reference context and separately labelled provenance. View raw retains the reading context.
