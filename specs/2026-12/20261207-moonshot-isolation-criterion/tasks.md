@@ -24,7 +24,7 @@ plan: PLAN-moonshot-isolation-criterion
   - **_Boundary**: packages/devkit-docs/README.md, guides/install/bundle-recommendations.md
   - _Requirements: AC-05_
   - **Verification**: `rg -n moonshot packages/devkit-docs/README.md guides/install/bundle-recommendations.md`
-- [ ] **Task 1.5**: Run the repository checks on the final tree
+- [x] **Task 1.5**: Run the repository checks on the final tree
   - **_Boundary**: specs/2026-12/20261207-moonshot-isolation-criterion/
   - _Requirements: AC-06_
   - **Verification**: `uv run devkit rules check --ci --base 940b182d5 && uv run devkit sync --check`
