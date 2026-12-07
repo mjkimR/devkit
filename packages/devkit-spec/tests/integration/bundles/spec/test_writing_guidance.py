@@ -72,7 +72,8 @@ def test_the_decision_guide_and_template_mark_normative_outcome_clauses() -> Non
     guide = raw("instructions/decision-writing.md")
     assert_rule(guide, "one list item per clause", "declarative sentence without an rfc 2119 keyword")
     assert_rule(guide, "backticked id", "section or rule that holds it", "keyword that document uses")
-    assert_rule(guide, "`cap-<area>-<slug>` rule 3 (must)")
+    assert_rule(guide, "`cap-<area>-<slug>#<rule-slug>` (must)")
+    assert not re.search(r"\brule \d", guide)
     assert_rule(guide, "no document restates", "rationale or context only")
     assert_rule(guide, "follow the restating document", "where and how strongly")
     assert_rule(guide, "**confirmation**", "restating ids")
@@ -87,7 +88,8 @@ def test_the_decision_guide_and_template_mark_normative_outcome_clauses() -> Non
     # SPEC-proposal-scaffold-and-handoff-pointers: the scaffold leaves no materials/ for the worktree to inherit.
     assert_rule(planning, "`materials/`", "created with its first file")
     template = raw("templates/decision.md")
-    assert_rule(template, "<declarative clause>. → `cap-<area>-<slug>` <section or rule> (<must|should|may>)")
+    assert_rule(template, "<declarative clause>. → `cap-<area>-<slug>#<rule-slug>` (<must|should|may>)")
+    assert_rule(template, "never its number")
     assert_rule(template, "`arch-<id>`", "rationale clause carries no trace")
     completion = raw("skills/spec/references/completion.md")
     assert_rule(

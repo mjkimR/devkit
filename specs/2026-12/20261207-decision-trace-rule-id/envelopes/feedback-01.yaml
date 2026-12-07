@@ -1,0 +1,10 @@
+kind: feedback
+stage: collect-feedback
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T12:36:42.296232Z'
+status: completed
+summary: 'Swept this Development turn and its diff: recorded FB-docs-bundle-guidance-pinned-from-spec-tests; no duplicates found.'
+findings: []
+checks:
+  swept: PASS recorded=1 duplicates=0

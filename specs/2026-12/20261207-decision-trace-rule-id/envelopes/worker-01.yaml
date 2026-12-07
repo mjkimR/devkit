@@ -1,0 +1,24 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T12:37:59.502845Z'
+status: completed
+summary: 'Ran specify through final-change-report: decision-writing example and decision template trace scaffold cite CAP-<AREA>-<slug>#<rule-slug>; pinning test updated; FB-decision-trace-example-cites-rule-number resolved; FB-docs-bundle-guidance-pinned-from-spec-tests recorded. Sync output: .devkit/installation.json (sync output). Integration left to the Host.'
+findings: []
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected --base f35befc09 (3479 passed)
+  lint: PASS just lint-check; just check; devkit rules check --ci --base f35befc09; hygiene on both bundle files
+  sync: PASS devkit sync --check exit 0
+diff_scope:
+  base: f35befc092e0e8df472391dd36ba30d2c6cc01d7
+  head: 7fdaa9020ec70315587007557c8bac5033b17201
+scope_extensions:
+- path: packages/devkit-spec/tests/integration/bundles/spec/test_writing_guidance.py
+  task: 1
+  reason: the only test that pins the decision-writing trace example and decision template trace line of AC-01 and AC-02, which the payload directs to update; it tests the docs bundle text from the devkit-spec test tree
+  requirements:
+  - AC-01
+  - AC-02
+activity_effort: low

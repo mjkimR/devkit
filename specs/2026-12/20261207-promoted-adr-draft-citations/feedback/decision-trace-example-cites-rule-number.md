@@ -8,7 +8,7 @@ target: packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/de
 origin: agent
 severity: noise
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-07
 ---
 
@@ -34,3 +34,12 @@ created_at: 2026-12-07
 decision-writing.md:49: rule that holds it and the keyword that document uses: "Exports write UTF-8. → `CAP-<AREA>-<slug>` rule 3 (MUST)."
 capability-writing.md:60: - Cite a rule as `` `<CAP ID>#<slug>` `` in a code span, never by its number.
 ```
+
+## Disposition
+
+Resolved by `SPEC-decision-trace-rule-id`. The `decision-writing` example trace now reads "→
+`CAP-<AREA>-<slug>#<rule-slug>` (MUST)", and the decision template's trace scaffold and comment, which had the same
+defect through their `<section or rule>` placeholder, now name the rule ID, never its number. Verified by
+`packages/devkit-spec/tests/integration/bundles/spec/test_writing_guidance.py` (asserts both rule-ID forms and no
+"rule <n>" citation in the instruction), `just test-affected --base f35befc09`, `devkit rules check --phase hygiene`
+on both bundle files and `devkit sync --check`.
