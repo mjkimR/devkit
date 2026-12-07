@@ -2,7 +2,7 @@
 id: SPEC-promoted-adr-draft-citations
 title: Repair promoted ADR draft citations when rules land
 summary: 'Close FB-promoted-adr-keeps-draft-citations-after-landing: make Development repair a promoted ADR''s citations of rule drafts into landed rule IDs, and correct the auto-memory wording in ADR-brief-only-moonshot-subagent.'
-status: in-progress
+status: completed
 created: 2026-12-07
 related_capabilities: [CAP-DLV-proposal-planning]
 related_usecases: []

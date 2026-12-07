@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-promoted-adr-draft-citations
-status: pending
+status: resolved
 targets:
   - file: docs/decisions/2026-12/20261207-brief-only-moonshot-subagent.md
     resolution: modified
