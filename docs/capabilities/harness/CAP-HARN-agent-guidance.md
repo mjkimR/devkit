@@ -449,12 +449,13 @@ Milestones are MS documents at the global or a registered namespace's roadmap ro
 Milestone storage follows `ADR-docs-root-archive-placement` and `ADR-namespace-milestone-roots`: planned/active at
 `<docs-root>/roadmap/` of the milestone's docs root (global or a registered namespace's), done/dropped at that
 root's `<docs-root>/_archive/roadmap/`. Close, drop and reopen each keep one commit; each moves the file with
-`git mv` after confirming the destination does not exist. Close commits done, both confirmed assertions and movement together.
+`git mv` after confirming the destination does not exist and creating its parent directory, and repairs the
+relative links of current files that cross the moved boundary in the same commit. Close commits done, both confirmed assertions and movement together.
 Drop commits the agreed member/dependency disposition, dropped and movement together without creating completion
 assertions. Reopen commits active, both assertions pending and movement to the root together. These effects belong
 to the existing concrete user decision; no extra archive-only gate applies. Repeating unchanged archived close/drop
-writes nothing. Destination collisions stop without overwriting. Exact existing-history batches require concrete
-authority and passing readers, preserve source bytes and never retrofit missing assertions. Merges work from
+writes nothing. Destination collisions stop without overwriting. Exact existing-history batches move legacy
+`roadmap/_archive/` milestones to `_archive/roadmap/` under concrete authority, preserve source bytes and never retrofit missing assertions. Merges work from
 either location and retain aliases; the theme status selects its location. Check: rendered milestone guidance and
 `test_milestone_archive_guidance.py` with labelled simulated decisions and actual Git states.
 

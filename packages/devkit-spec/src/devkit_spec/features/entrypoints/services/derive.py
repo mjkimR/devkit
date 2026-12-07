@@ -98,7 +98,7 @@ def derive(root: Path, bundle: Bundle, documents: Mapping[str, Document]) -> tup
         elif not entrypoint_bearing(file):
             skip(Reason.NOT_ENTRYPOINT_BEARING)
         elif (bound := _bound_document(root, file, documents)) is None:
-            skip(Reason.NOT_A_DOCUMENT if (root / file).is_file() else Reason.MISSING_DOC)
+            skip(Reason.NOT_A_DOCUMENT if _present_file(root, file) else Reason.MISSING_DOC)
         elif bound not in seen_docs:
             seen_docs.add(bound)
             document = documents[bound]
@@ -365,3 +365,12 @@ def exclude(pairs: Sequence[Pair], excludes: Sequence[str]) -> tuple[list[Pair],
         else:
             kept.append(pair)
     return kept, skipped
+
+
+def _present_file(root: Path, file: str) -> bool:
+    """Whether a file stands where the target binds: at ``file`` itself, or when nothing exists there, at its
+    archive counterpart."""
+    if (root / file).exists():
+        return (root / file).is_file()
+    counterpart = archive_counterpart(file)
+    return counterpart is not None and (root / counterpart).is_file()

@@ -128,6 +128,22 @@ describe('archived formal documents classify by logical path and read at physica
 		expect(resolver.resolve('DESIGN-x').document?.path).toBe(anchor);
 		expect(resolver.resolve('CAP-X-fake').document).toBeNull();
 	});
+	// The eight archivable directories of devkit-docs `archivable_directories()`; change both together.
+	it.each([
+		'capabilities',
+		'usecases',
+		'ux',
+		'architecture',
+		'designs',
+		'domain',
+		'operations',
+		'roadmap'
+	])('maps the archivable directory %s at both roots', { tags }, (directory) => {
+		expect(localDocsPath(`docs/_archive/${directory}/a/X.md`)).toBe(`docs/${directory}/a/X.md`);
+		expect(localDocsPath(`docs/packages/pkg/_archive/${directory}/a/X.md`)).toBe(
+			`docs/${directory}/a/X.md`
+		);
+	});
 	it('leaves non-archivable and legacy archive paths as written', { tags }, () => {
 		for (const path of [
 			'docs/_archive/packages/pkg/designs/a/DESIGN-x/design.md',

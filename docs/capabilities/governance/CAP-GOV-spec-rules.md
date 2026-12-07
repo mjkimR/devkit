@@ -225,10 +225,11 @@ sequence numbers are forbidden (they collide across parallel branches).
 1. **Archive scope**: `RULE-id-convention` MUST check the files under every archivable directory of each supported
    docs root's archive against the layout of their logical path (`CAP-DOCS-document-model#logical-path`), with the
    findings and fixes it gives the same file in place.
-2. **Placement by status**: IF a document's location violates `CAP-DOCS-document-model#archive-placement`,
-   `CAP-DOCS-document-model#current-placement` or `CAP-DOCS-document-model#archive-directories`, THEN
-   `RULE-id-convention` MUST report a non-fixable error naming the expected physical path, in addition to the file's
-   other findings.
+2. **Placement by status**: IF a document's location violates `CAP-DOCS-document-model#archive-placement` or
+   `CAP-DOCS-document-model#current-placement`, THEN `RULE-id-convention` MUST report a non-fixable error naming the
+   expected physical path, in addition to the file's other findings. IF it violates
+   `CAP-DOCS-document-model#archive-directories`, THEN the rule MUST report a non-fixable path issue naming the
+   archive and its archivable directories.
 3. **Milestone placement errors**: IF a done or dropped milestone violates
    `CAP-DOCS-document-model#milestone-archive-placement`, which includes a milestone still at the legacy
    `<docs-root>/roadmap/_archive/`, or two milestone files declare one ID, THEN `RULE-id-convention` MUST report a

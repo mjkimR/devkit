@@ -48,7 +48,21 @@ def test_archive_transition_instructions(environment: str) -> None:
         ),
         ("unchanged archived drop", "writes nothing"),
         ("file movement", "no extra archive-only gate", "destination collision", "without overwriting"),
-        ("relocation batch", "exact unchanged batch", "only those files", "comparing bytes before/after"),
+        (
+            "destination collision",
+            "create the destination's parent directory",
+            "`git mv`",
+            "repair the relative links",
+            "same commit",
+        ),
+        (
+            "relocation batch",
+            "legacy `<docs-root>/roadmap/_archive/`",
+            "`<docs-root>/_archive/roadmap/`",
+            "exact unchanged batch",
+            "only those files",
+            "comparing bytes before/after",
+        ),
         ("keep absent historical assertions absent",),
         ("merge", "either supported location"),
     ):
@@ -73,6 +87,8 @@ def test_archive_transition_instructions(environment: str) -> None:
         "reset both assertions to pending",
         "one approved commit",
     )
+    assert_rule(backlog, "reopen", "parent directory", "`git mv`", "link repair")
+    assert "reader verification" not in procedure.lower()
     catalog = raw("skills/spec/references/roadmap-catalog.md", environment)
     assert_rule(catalog, "`MS-<slug>.md`", "global roadmap root", "namespace's roadmap root")
     assert_rule(catalog, "`devkit docs list milestone`", "current directory", "`--all-namespaces`")

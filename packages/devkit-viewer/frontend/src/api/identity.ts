@@ -10,8 +10,9 @@ export const documentId = (doc: RepositoryDocument | null | undefined): string =
 			? doc.meta.reconcile_id
 			: '';
 // The archivable directories of a docs root's `_archive/`: each Living Spec kind's and the milestone's (devkit-docs
-// `models/archive.py`). `packages` and `decisions` are not among them, so `docs/_archive/packages/...` and
-// `docs/_archive/decisions/...` stay as written, as does the legacy `<root>/roadmap/_archive/`.
+// `archivable_directories()` in `models/archive.py`; keep this list equal to it). `packages` and `decisions` are not
+// among them, so `docs/_archive/packages/...` and `docs/_archive/decisions/...` stay as written, as does the legacy
+// `<root>/roadmap/_archive/`.
 const ARCHIVED =
 	/^docs\/_archive\/(capabilities|usecases|ux|architecture|designs|domain|operations|roadmap)\//;
 /**

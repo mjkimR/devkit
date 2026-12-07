@@ -320,6 +320,19 @@ def test_derive_reports_a_target_absent_on_both_sides(workspace: Path, write: Wr
     assert [(item.value, str(item.reason)) for item in skipped if item.kind == "target"] == [(absent, "missing-doc")]
 
 
+@pytest.mark.contract(RECONCILE_SIDE)
+def test_derive_reports_an_archived_counterpart_that_is_no_document(workspace: Path, write: Write) -> None:
+    fixture(write)
+    written = "docs/capabilities/x/CAP-X-broken.md"
+    write("docs/_archive/capabilities/x/CAP-X-broken.md", "no frontmatter\n")
+    bundle = load_bundle(workspace, BUNDLE)
+    pairs, skipped = derive(workspace, replace(bundle, targets=(Target(written, "modified"),)), documents(workspace))
+    assert pairs == []
+    assert [(item.value, str(item.reason)) for item in skipped if item.kind == "target"] == [
+        (written, "not-a-document")
+    ]
+
+
 def _pair(code: str, spec: str, **fields: object) -> Pair:
     defaults: dict[str, object] = {"doc": "D", "doc_path": "docs/capabilities/x/D.md", "state": State.NEW}
     return Pair(code=code, spec=spec, exists=True, **(defaults | fields))  # type: ignore[arg-type]

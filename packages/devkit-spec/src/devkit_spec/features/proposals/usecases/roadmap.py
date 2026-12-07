@@ -4,7 +4,7 @@ from pathlib import Path
 
 from devkit_core.core import ArgumentError
 from devkit_dist.features.project.models.invocation import AGENT_INVOCATION as DEVKIT
-from devkit_docs.features.documents import DocumentIndex, milestone_path_valid
+from devkit_docs.features.documents import DocumentIndex, living_status, milestone_path_valid
 from devkit_docs.features.documents.models.ids import Kind
 from devkit_docs.features.documents.repositories.config import read_docs_config
 from devkit_docs.features.documents.services.namespaces import living_path
@@ -24,7 +24,9 @@ def milestone_id(root: Path, value: str | None) -> str | None:
         or found[0].kind is not Kind.MILESTONE
         or Path(found[0].path).stem != found[0].id
         or not milestone_path_valid(
-            living_path(found[0].path, namespaces=registered, logical=False), found[0].status, legacy=True
+            living_path(found[0].path, namespaces=registered, logical=False),
+            living_status(found[0].status),
+            legacy=True,
         )
     ):
         raise ArgumentError(

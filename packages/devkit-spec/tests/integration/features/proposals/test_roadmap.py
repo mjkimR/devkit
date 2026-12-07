@@ -329,3 +329,13 @@ def test_milestone_option_accepts_every_location(workspace: Path, path: str) -> 
     data = parse((workspace / "docs/proposals/PROP-member/proposal.md").read_text()).data
     assert data is not None and data["milestone"] == Path(path).stem
     assert (workspace / path).read_bytes() == before
+
+
+@pytest.mark.parametrize("status", ["Done", " DROPPED "])
+@pytest.mark.contract("CAP-DOCS-document-model#milestone-archive-placement")
+def test_milestone_option_compares_the_status_as_the_rules_do(workspace: Path, status: str) -> None:
+    target = workspace / "docs/_archive/roadmap/MS-old.md"
+    target.parent.mkdir(parents=True)
+    target.write_text(f"---\nid: MS-old\nstatus: {status}\n---\n")
+    result = new_member(workspace, "MS-old")
+    assert result.exit_code == 0, result.output

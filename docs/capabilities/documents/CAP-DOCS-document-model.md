@@ -129,8 +129,9 @@ become graph edges.
     logical path MUST be that path with the `_archive/` segment removed. Every other path is its own logical path, so
     `docs/_archive/packages/...` never maps into a namespace. These judgments MUST use the logical path: layout, kind
     directory, area, bundle and entrypoint eligibility in `RULE-id-convention`, `RULE-spec-format`,
-    `RULE-traceability-link` and `RULE-code-entrypoints`, entrypoint derivation, roadmap discovery and the viewer
-    classifiers. Every read, returned path and reported location MUST use the physical path.
+    `RULE-traceability-link` and `RULE-code-entrypoints`, entrypoint derivation and the viewer classifiers.
+    Milestone layout, placement and roadmap discovery use the physical path (Milestone placement below). Every read,
+    returned path and reported location MUST use the physical path.
     Entrypoints: `packages/devkit-docs/src/devkit_docs/features/documents/models/archive.py`
 15. **Archive moves**: WHEN a change sets or clears `status: retired` on a capability, use case, UX, architecture,
     design, domain or operations document, the same change MUST move the document across the archive boundary. It

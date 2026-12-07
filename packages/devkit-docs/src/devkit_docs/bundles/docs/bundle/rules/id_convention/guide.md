@@ -65,13 +65,13 @@ without `_archive/`, so it gets the findings and fixes of the same file in place
 
 - A path off the convention above (wrong depth, an undated or misdated partition, a non-kebab-case name, a dated
   feedback name inside a bundle, a slug whose first segment is a date or sequence number, chapter 09 or 12, a
-  capability or use case outside an area directory, a milestone outside `docs/roadmap/` and every registered
-  `docs/packages/<name>/roadmap/`, an archived milestone with a live status or vice versa): `Invalid partition
-  path: <what the path must be>`. Nothing else is reported for the file until it is moved; a misplaced milestone
-  stays indexed.
+  capability or use case outside an area directory, a milestone outside the roadmap root and the archive's
+  `roadmap/` of `docs/` and every registered `docs/packages/<name>/`): `Invalid partition path: <what the path must
+  be>`. Nothing else is reported for the file until it is moved; a misplaced milestone stays indexed.
 - A location that disagrees with the status (not fixable, reported in addition to the file's other findings):
-  `Status "retired" requires the archive: expected <path>` or `Status "<status>" requires a location outside the
-  archive: expected <path>`.
+  `Status "<status>" requires the archive: expected <path>` for a retired document or a done or dropped milestone
+  (also one left at the legacy `roadmap/_archive/`), or `Status "<status>" requires a location outside the
+  archive: expected <path>` for a planned or active one.
 - An indexed document under an archive outside its archivable directories (not fixable): `Invalid partition path:
   document is misplaced under the archive <archive>/, which holds only ...`.
 - No frontmatter (or one never closed): `Missing YAML frontmatter; expected <field>: <ID>`.
