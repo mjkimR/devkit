@@ -53,3 +53,12 @@ The old `--status` values become `ARGUMENT_INVALID` whose `[FIX]` names the repl
 | --- | --- | --- | --- |
 | Opt-in links (selected) | No evidence run or statement is required for a delivered rule; no finding for a rule without a counted test | No dedicated marker-assertion audit; a marker the diff adds is reviewed as any other test change | A rule without a counted test is neither a mismatch nor a coverage gap; collected tests stay supporting evidence |
 | Keep the reconcile list as advice | `spec-sync` still runs `--uncovered` and lists rules, without a P2 | unchanged | unchanged |
+
+## Probe: pytest warnings at collection
+
+A throwaway conftest under the ignored probe path (`tmp/planning-probe/warn/`) issued
+`item.warn(ContractMarkerWarning(...))` (a `pytest.PytestWarning` subclass) from `pytest_collection_modifyitems`:
+
+- `pytest --collect-only -q`: the warning appears under "warnings summary" with the test's location; exit `0`.
+- `pytest -n 2` (xdist): the run passes and the summary reports the warning once per worker (`2 warnings` for two
+  workers), since each worker collects; the text is identical.

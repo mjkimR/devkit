@@ -96,9 +96,11 @@ The planned rules are in `CAP-DOCS-contract-evidence`; every removal and non-rul
   `[EVIDENCE_AREA: <area> rules= linked= unlinked= planned= partial=]` line per area of the selection before
   `[EVIDENCE_SUMMARY: ...]` and `summary.areas` in JSON. `covered`/`uncovered` keep their meaning. Source:
   `packages/devkit-docs/src/devkit_docs/features/evidence/`.
-- **Warning validation in the autoloaded plugin**: rules **Warning validation** (replacing **Validation at
-  collection**), **Project lookup warning**, **Strict validation**, **Invalid arguments in the index** and **Invalid
-  marker notice**. `packages/devkit-docs/pyproject.toml` keeps the `pytest11` entry point; the plugin
+- **Warning validation in the autoloaded plugin**: rules **Validation with warnings** (replacing **Validation at
+  collection**, keeping its argument forms, codes and project), **Escalated warning** (a warning a project's
+  `filterwarnings = error` escalates becomes the module's collection error, never a session abort), **Project lookup
+  warning**, **Strict validation**, **Invalid arguments in the index** (index collection issues no warning) and
+  **Invalid marker notice**. `packages/devkit-docs/pyproject.toml` keeps the `pytest11` entry point; the plugin
   (`packages/devkit-docs/src/devkit_docs/adapters/pytest_plugin.py`) registers `--contract-strict` and
   `contract_strict`; `packages/devkit-dist/pyproject.toml` keeps its marker declaration. `ARCH-05-2-components`,
   `packages/devkit-docs/README.md` and `guides/INSTALL_GUIDE.md` say an invalid marker warns.
@@ -120,6 +122,10 @@ The planned rules are in `CAP-DOCS-contract-evidence`; every removal and non-rul
 
 - Status tokens, review retirement and delivery obligations: `PADR-opt-in-contract-links`. Plugin default, strict
   option and invalid-marker reporting: `PADR-warning-contract-validation`.
+- Challenger round 1 (`envelopes/challenger-01.yaml`) folded: the escalation fallback and warning-free index
+  collection, the kept argument definitions with name-based cross-references and a renumbering list, the
+  `CAP-HARN-agent-guidance` table row, per-process warning counts under `pytest-xdist`, the empty area as `""` in
+  JSON, and the consumer note on managed rule tests.
 - Retired `--status` values fail with `ARGUMENT_INVALID` rather than acting as aliases: one spelling per fact in an
   agent-facing interface; the `[FIX]` names the replacement.
 - `[review]` text becomes ordinary rule text rather than a retired-marker lookalike with a notice.

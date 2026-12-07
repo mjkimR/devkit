@@ -12,8 +12,8 @@ targets:
 # [PROP-opt-in-contract-evidence-target] Opt-in contract evidence target blueprint
 
 This is the future contract for `PROP-opt-in-contract-evidence`. The planned rules are written in
-`CAP-DOCS-contract-evidence`: section 3.1 rules 7-9, section 3.2 rule 4, section 3.3 rules 8-9 and section 3.4 rules
-8-9. Every other change below is a removal or a non-rule change; the decisions are `PADR-opt-in-contract-links` and
+`CAP-DOCS-contract-evidence`: section 3.1 rules 7-10, section 3.2 rule 4, section 3.3 rules 8-9 and section 3.4 rules
+8-9. They cite one another by bold name, so the renumbering below changes no reference inside them. Every other change below is a removal or a non-rule change; the decisions are `PADR-opt-in-contract-links` and
 `PADR-warning-contract-validation`.
 
 ## Before and after
@@ -32,18 +32,22 @@ This is the future contract for `PROP-opt-in-contract-evidence`. The planned rul
 
 When the planned rules land:
 
-- Section 3.1: delete **Validation at collection** and rename **Warning validation** to it (rule ID
-  `validation-at-collection` stays); keep **Project lookup warning** and **Strict validation**, whose reference "rule
-  7" then reads "rule 4". **Activation** names the registered `--contract-strict` option and `contract_strict` ini
-  option beside `--contract-index`. **Opt-out** says every warning of rule 4 and every collection error of strict
-  validation names the opt-out.
+- Section 3.1: delete **Validation at collection** and give **Validation with warnings** its name and position (rule
+  4, rule ID `validation-at-collection` stays); every "**Validation with warnings**" in **Escalated warning**,
+  **Project lookup warning**, **Strict validation** and **Invalid arguments in the index** then reads "**Validation at
+  collection**". **Escalated warning**, **Project lookup warning** and **Strict validation** become rules 7-9 under
+  their names. **Activation** names the registered `--contract-strict` option and `contract_strict` ini option beside
+  `--contract-index`. **Opt-out** says every `ContractMarkerWarning` and every collection error of strict validation
+  names the opt-out. References elsewhere to "3.1 rule 4" (3.7 rule 4, the 4.7 `CONTRACT_MARKER_INVALID` row) stay
+  valid.
 - Section 3.2: keep **Invalid arguments in the index** as rule 4.
-- Section 3.3: keep **Area summary** and **Invalid marker notice**; their reference "3.4 rule 8" then reads "3.4 rule 1".
+- Section 3.3: keep **Area summary** and **Invalid marker notice** as rules 8 and 9.
 - Section 3.4: delete **Computed status** and rename **Link-presence status** to it (`computed-status` stays); delete
   **Status selection** and rename **Status selection by link** to it (`status-selection` stays). Remove **Tested review
   marker**, **Review in reports** and **Marker review**: the `review` status, `RULE_REVIEW_TESTED` and the
   marker-assertion audit retire (`PADR-opt-in-contract-links` clauses 5 and 6). **Status is data** and **No stored
-  status** stay.
+  status** stay. Section 3.4 then reads 1 **Computed status**, 2 **Status selection**, 3 **Status is data**, 4 **No
+  stored status**; the 4.7 `ARGUMENT_INVALID` row's "(3.4 rule 4)" becomes "(3.4 rule 2)".
 - Section 3.5 **Lookup without collection**: its last clause reads "`linked` and `unlinked` are never shown without a
   collection of every source".
 - Frontmatter `summary`, section 1 and section 2 In-Scope: drop the `review` value and `RULE_REVIEW_TESTED`; name
@@ -58,11 +62,12 @@ When the planned rules land:
   collected=<n> head=<commit>]`; "the four status counts add up to `rules`".
 - Section 4.4: `[RULE_STATUS: ...]` reads `marker=planned|partial|-`.
 - Section 4.5: `statuses` holds `"linked"`, `"unlinked"`, `"planned"` and `"partial"`; `summary` gains `"areas": [{"area",
-  "rules", "statuses"}]`. The `--contract-index` object gains `"invalid": [{"node", "argument", "code", "message"}]`;
+  "rules", "statuses"}]` sorted by area, an empty area first as `""`. The `--contract-index` object gains `"invalid": [{"node", "argument", "code", "message"}]`;
   `version` stays `1`. An evidence source's index may omit `invalid`, and devkit reads none from a source until
   `PROP-external-evidence-source-scoping` decides otherwise.
 - Section 4.6: drop `RULE_REVIEW_TESTED`; `EVIDENCE_MARKER_INVALID` is a warning (exit `0`, `1` under `--strict`); a
-  pytest run with an invalid marker exits by its test results, non-zero only under strict validation.
+  pytest run with an invalid marker exits by its test results, non-zero only under strict validation or when the
+  project's warning filters escalate the warning (**Escalated warning**).
 - Section 4.7: the `CONTRACT_MARKER_INVALID` row says the code is a `ContractMarkerWarning` by default and a
   collection error under strict validation; add `EVIDENCE_MARKER_INVALID` (`WARNING`,
   `devkit_docs.features.evidence.models.errors.EvidenceMarkerInvalidWarning`, `evidence`: an `invalid` index item,
@@ -101,6 +106,11 @@ When the planned rules land:
 - Item 3: replace "and so MUST a capability rule with no collected `contract` test unless it is marked `[review]`
   (...)" with: a capability rule without a counted `contract` test is neither a mismatch nor a coverage gap.
 
+## `CAP-HARN-agent-guidance` (non-rule table)
+
+- The skill table's `spec-sync` row drops `docs evidence` from its commands: `spec-sync` no longer runs the evidence
+  check.
+
 ## `[review]` strip (capabilities)
 
 Development removes the 137 `[review]` markers at its own head, re-derived first with
@@ -128,7 +138,9 @@ rule line of `docs/capabilities/` opens its text with `[review]`, and `devkit do
   (warning by default, `--contract-strict`, the opt-out for a project-owned marker) and the `services/status.py`
   module line without `RULE_REVIEW_TESTED`.
 - `guides/INSTALL_GUIDE.md` upgrade bullet: an invalid marker now warns; `--contract-strict` restores the collection
-  error; a project-owned `contract` marker still needs `-p no:devkit-contract`.
+  error; a project-owned `contract` marker still needs `-p no:devkit-contract`; under `filterwarnings = error` an
+  invalid marker fails its module's collection; managed rule tests that `devkit rules test` runs carry devkit's own
+  rule IDs, so in a consumer project they warn as unresolved and need no action.
 
 ## Bundle assets (no rule IDs)
 
@@ -149,6 +161,15 @@ Development runs `uv run devkit get-context authoring` before editing these.
   `CAP-DLV-drift-reconciliation` item 3 above; drop the `[review]` reading.
 - Guidance tests asserting the removed text, among them
   `packages/devkit-spec/tests/integration/bundles/spec/test_formal_doc_checkpoints_guidance.py`.
+
+## Tests citing changed rule IDs
+
+- `contract` markers naming the removed rules `CAP-DOCS-contract-evidence#tested-review-marker` and
+  `CAP-DOCS-contract-evidence#review-in-reports` go with the tests that verify the retired behavior
+  (`packages/devkit-docs/tests/integration/features/evidence/test_review_status.py` and the review cases elsewhere);
+  a kept test moves to the rule it checks. Markers naming `validation-at-collection`, `computed-status` and
+  `status-selection` keep their IDs; their tests change to the new behavior. New planned rules get tests as
+  `PADR-warning-contract-validation` and `PADR-opt-in-contract-links` Confirmation list, links optional.
 
 ## Source (no rule IDs)
 

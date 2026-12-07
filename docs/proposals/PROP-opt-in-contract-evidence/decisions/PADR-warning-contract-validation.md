@@ -52,29 +52,42 @@ every run and report (second driver), and needs no configuration change (third d
 1. **Registration**: the plugin stays registered under `pytest11` as `devkit-contract` and active in every run that
    loads it; it registers the `contract` marker, `--contract-index`, `--contract-strict` and the boolean ini option
    `contract_strict`, and loads the project only when a collected item carries the marker.
-2. **Warning by default**: while strict validation is off, each invalid or unresolved argument is one pytest warning
-   of category `ContractMarkerWarning` (a `pytest.PytestWarning`) on its item, naming the code, node ID, argument and
-   the opt-out; only that argument's link is dropped and the item still runs. → CAP-DOCS-contract-evidence (planned)
-   rule "Warning validation" (MUST).
-3. **Project lookup**: while strict validation is off and no index is requested, a failing project lookup is one
-   warning for the run naming its code, and no argument is validated. → CAP-DOCS-contract-evidence (planned) rule
+2. **Warning by default**: the argument forms, resolution codes and project of `ADR-contract-marker-plugin` clause 5
+   stay. While strict validation is off and no index is requested, each invalid or unresolved argument is one pytest
+   warning of category `ContractMarkerWarning` (a `pytest.PytestWarning`) on its item per collecting process, naming
+   the code, node ID, argument and the opt-out; only that argument's link is dropped and the item still runs.
+   → CAP-DOCS-contract-evidence (planned) rule "Validation with warnings" (MUST).
+3. **Escalated warning**: when the project's warning filters (`filterwarnings = error`, `-W error`) turn that warning
+   into an error, the plugin catches it and reports the argument as a strict collection error of its module, since an
+   uncaught exception in the collection hook aborts the whole session with an internal error (exit `3`),
+   `devkit docs evidence` included. → CAP-DOCS-contract-evidence (planned) rule "Escalated warning" (MUST).
+4. **Project lookup**: while strict validation is off and no index is requested, a failing project lookup is one
+   warning per collecting process naming its code, and no argument is validated. → CAP-DOCS-contract-evidence (planned) rule
    "Project lookup warning" (MUST).
-4. **Strict on request**: with `--contract-strict` or `contract_strict = true`, the plugin fails collection with the
+5. **Strict on request**: with `--contract-strict` or `contract_strict = true`, the plugin fails collection with the
    codes and form `ADR-contract-marker-plugin` clauses 4 and 5 define. → CAP-DOCS-contract-evidence (planned) rule
    "Strict validation" (MUST).
-5. **Index**: the `--contract-index` object gains `invalid`, the list of invalid or unresolved arguments with `node`,
+6. **Index**: with `--contract-index` and strict validation off, the plugin issues no warning, so no warning filter
+   can stop the evidence collection; the `--contract-index` object gains `invalid`, the list of invalid or unresolved arguments with `node`,
    `argument`, `code` and `message`; a valid argument of the same marker keeps its link. → CAP-DOCS-contract-evidence
    (planned) rule "Invalid arguments in the index" (MUST).
-6. **Evidence report**: `devkit docs evidence` passes no strict option, reports each invalid argument of the index as
+7. **Evidence report**: `devkit docs evidence` passes no strict option, reports each invalid argument of the index as
    the warning `EVIDENCE_MARKER_INVALID` and still produces the report. A project that sets `contract_strict = true`
    in its own configuration gets `EVIDENCE_COLLECTION_FAILED` on an invalid marker, as today. → CAP-DOCS-contract-evidence
    (planned) rule "Invalid marker notice" (MUST).
-7. **Configuration**: no package `pyproject.toml` changes; `packages/devkit-dist/pyproject.toml` keeps declaring the
+8. **Configuration**: no package `pyproject.toml` changes; `packages/devkit-dist/pyproject.toml` keeps declaring the
    marker for runs without `devkit-docs`. This repository adds no strict opt-in unless the user's answer to the
-   proposal's question selects one.
-8. **Consumer note**: the upgrade bullets of `guides/INSTALL_GUIDE.md` and the `devkit-docs` README say that an invalid
-   marker now warns, that `--contract-strict` restores the collection error, and that a project-owned `contract`
-   marker still needs the opt-out `-p no:devkit-contract`.
+   proposal's question selects one; that opt-in would be the CI `just test` step setting
+   `PYTEST_ADDOPTS=--contract-strict` in `.github/workflows/ci.yml` (added to `boundaries.owns`), which reaches root
+   and package-directory runs alike; never the `just test-dist` step, whose environment has no plugin to know the
+   option. A
+   root ini `contract_strict = true` is not offered: `devkit docs evidence` runs under the root configuration and
+   would fail on one stale marker again (clause 7).
+9. **Consumer note**: the upgrade bullets of `guides/INSTALL_GUIDE.md` and the `devkit-docs` README say that an invalid
+   marker now warns (a module collection error under `filterwarnings = error`), that `--contract-strict` restores the
+   collection error, that a project-owned `contract` marker still needs the opt-out `-p no:devkit-contract`, and that
+   managed rule tests run by `devkit rules test` carry devkit's own rule IDs and warn as unresolved in a consumer
+   project.
 
 Supersedes in part `ADR-contract-marker-plugin`: Decision Outcome clause 4 and the failure parts of clause 5, which now
 hold only under strict validation, and clause 9, the consumer note. Its registration, activation, lazy loading, opt-out,
@@ -92,7 +105,10 @@ stale test marker; a stale marker now warns, and fails only under strict validat
 - Good: no package configuration changes; `--strict-markers` keeps catching a misspelled marker name.
 - Bad: a stale marker passes every run by default; its warning in the pytest summary and the evidence notice are the
   only signals, unless a project opts into strict validation.
-- Bad: a project that turns pytest warnings into errors (`-W error`) fails on an invalid marker by its own setting.
+- Bad: a project that turns pytest warnings into errors (`-W error`) gets a collection error of the marked module, as
+  today, by its own setting; its evidence report is unaffected because index collection issues no warning.
+- Neutral: under `pytest-xdist` each worker collects and relays its own warning, so a summary shows one copy per
+  worker (`materials/options.md`).
 - Risk: `PYTEST_DISABLE_PLUGIN_AUTOLOAD` or the opt-out still drops registration, so a marked module then fails as an
   unregistered marker, as today.
 - Follow-up: `PROP-external-evidence-source-scoping` decides whether an evidence source's invalid keys also degrade to
@@ -103,5 +119,7 @@ stale test marker; a stale marker now warns, and fails only under strict validat
 Integration tests of the plugin (`packages/devkit-docs/tests/integration/adapters/test_pytest_plugin.py`): an invalid
 and an unresolved argument each warn with exit `0` and the item runs; a valid argument beside an invalid one keeps its
 link in the index; `invalid` in the index; strict by option and by ini fails collection as before; a failing project
-lookup warns once; the opt-out. Integration tests of `devkit docs evidence` showing `EVIDENCE_MARKER_INVALID` with exit
+lookup warns once per collecting process; under `filterwarnings = error` an invalid argument is a collection error
+of its module and the session does not abort; `--contract-index` issues no warning under `filterwarnings = error`;
+the opt-out. Integration tests of `devkit docs evidence` showing `EVIDENCE_MARKER_INVALID` with exit
 `0`, `1` under `--strict`; `packages/devkit-docs/tests/integration/package/test_pytest_configuration.py` unchanged.
