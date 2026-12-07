@@ -1,0 +1,43 @@
+---
+id: PADR-spec-worktree-orchestrator
+title: One orchestrator per spec worktree
+summary: "For concurrent implementation in one spec, we give one orchestrator disjoint leaf assignments and combined verification, to retain one reviewed worktree, accepting limited writer attribution on emulated hosts."
+proposal: PROP-spec-wave-execution
+status: draft
+created_at: 2026-12-07
+---
+
+# [PADR-spec-worktree-orchestrator] One orchestrator per spec worktree
+
+## 1. Context & Problem Statement
+
+Independent consumers of a verified interface can be implemented concurrently. Their acceptance checks and final review belong to the same spec. A shared checkout can show that a change falls outside all assignments, but an aggregate diff cannot identify who touched a sibling's file.
+
+## 2. Decision Drivers
+
+- Keep one owner of the combined checkout, index, Unit records and review.
+- Catch accidental scope and integration mistakes before dependent work starts.
+- Support emulated host boundaries within the existing depth and authority limits.
+
+## 3. Considered Options
+
+- Per-leaf worktrees identify each submitted diff, at the cost of setup, serial integration and cleanup per assignment.
+- One orchestrator and disjoint leaves in a shared spec worktree (selected). This verifies the combined result once per wave and carries the attribution limitation of a shared checkout.
+- Require confinement or attribution to enable concurrency. The inspected Claude Code, Codex and Antigravity projections provide neither guarantee by themselves, so this would serialize independent work on all three.
+
+## 4. Decision Outcome
+
+- Each spec activity has one worktree and one orchestrator, the activity worker in local-orchestrated mode or the Host in direct mode. → `ARCH-04-1-ecosystem-boundaries` §4 (MUST).
+- The orchestrator permits concurrent disjoint leaves on emulated hosts after canonical path and output checks, and applies independent writer attribution when available. → `CAP-DLV-delivery-roles` §4.1 (MUST).
+- The orchestrator verifies the union of actual changes, runs combined exits and commissions an independent whole-spec code review. Only the orchestrator writes shared records and wave commits. → `CAP-DLV-delivery-workflows` §3 (MUST).
+- A writing leaf has no delegation or Git write authority. The deepest chain is Host → activity worker → leaf. → `ARCH-04-delivery-strategy` §5 (MUST).
+
+`ADR-worktree-isolated-parallel-workers` retains its separate-worktree decision for independent adaptive writers, including nested adaptive writers. Independently scheduled SDD specs also retain separate worktrees. This decision applies only to supervised leaves within a single SDD activity.
+
+## 5. Consequences
+
+Claude Code, Codex and Antigravity can run disjoint leaf edits concurrently where invocation is available. Serialize overlapping tasks or narrow them before dispatch. Without nested invocation the Host can orchestrate in direct mode or the activity worker can execute serially. A sibling-file edit within the union cannot be attributed from aggregate evidence alone. The Host retains lifecycle and integration authority.
+
+## 6. Confirmation
+
+Pilot two independent consumers on existing S/M/L work. Verify overlap refusal, admission on an emulated host, post-wave detection of an outside-union write, combined failure and whole-spec review. Exercise attribution when available and confirm that an ordinary union-only run claims none. Resume from the committed handoff and inspect the blocked dirty-worktree case.
