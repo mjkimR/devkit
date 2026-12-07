@@ -1,0 +1,10 @@
+kind: feedback
+stage: collect-feedback
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T13:12:21.508631Z'
+status: completed
+summary: 'Swept this Development run and its diff: recorded FB-spec-constitution-pinned-from-docs-tests (reverse-direction test ownership, test_distribution.py:76); no duplicates. Not recorded: devkit docs show rejecting FB IDs (designed behavior with a clear FIX line) and the denied docs/** citation repair (covered by existing spec-delegate payload guidance, handled by Host recovery).'
+findings: []
+checks:
+  swept: PASS recorded=1 duplicates=0
