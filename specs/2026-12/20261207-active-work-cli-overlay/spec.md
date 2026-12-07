@@ -1,47 +1,27 @@
 ---
-id: PROP-active-work-cli-overlay
+id: SPEC-active-work-cli-overlay
 title: Compute active proposal and spec overlays in devkit docs lookup
-summary: "Compute and display a 1:N overlay of active proposal and spec work targeting capability and Living Spec document IDs on demand in devkit docs show and browse commands without editing shared capability files."
-status: accepted                     # draft | reviewing | accepted
-created_at: 2026-12-05
-target_area: capabilities/documents/
-priority: high                        # critical | high | medium | low
-size: M                               # S | M | L | XL (XL: would need two or more specs or task kinds; decompose before Planning)
-planning_effort: medium               # low | medium | high (hint for Planning)
-dev_effort: medium                    # low | medium | high (hint for Development)
-milestone: MS-living-spec-status-simplification
-depends_on: [SPEC-opt-in-contract-evidence]
-boundaries:
-  owns:
-    - docs/capabilities/documents/CAP-DOCS-document-lookup.md
-    - docs/capabilities/documents/CAP-DOCS-contract-evidence.md
-    - docs/capabilities/delivery/CAP-DLV-proposal-planning.md
-    - docs/capabilities/delivery/CAP-DLV-spec-bundles.md
-    - docs/architecture/ARCH-04-1-ecosystem-boundaries.md
-    - docs/architecture/ARCH-05-2-components.md
-    - docs/decisions/
-    - .devkit/architecture.toml
-    - packages/devkit-docs/README.md
-    - packages/devkit-docs/src/devkit_docs/base/errors.py
-    - packages/devkit-docs/src/devkit_docs/features/documents/
-    - packages/devkit-docs/src/devkit_docs/features/evidence/
-    - packages/devkit-docs/tests/
-    - packages/devkit-spec/pyproject.toml
-    - packages/devkit-spec/src/devkit_spec/features/proposals/
-    - packages/devkit-spec/src/devkit_spec/features/policy/
-    - packages/devkit-spec/src/devkit_spec/features/scope/
-    - packages/devkit-spec/src/devkit_spec/features/entrypoints/
-    - packages/devkit-spec/tests/
-  excludes:
-    - specs/
-task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>
+summary: Compute and display a 1:N overlay of active proposal and spec work targeting capability and Living Spec document IDs on demand in devkit docs show and browse commands without editing shared capability files.
+status: planned
+created: 2026-12-07
+depends_on:
+  - SPEC-opt-in-contract-evidence
 decomposed_from: PROP-living-spec-status-simplification
-workflow: sdd-proposal
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-active-work-cli-overlay] Compute active proposal and spec overlays in devkit docs lookup
+# [SPEC-active-work-cli-overlay] Compute active proposal and spec overlays in devkit docs lookup
 
-## 1. Background & Hypothesis
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-active-work-cli-overlay on 2026-12-07.
+- **Preserved Materials**: `docs/materials/2026-12/20261207-active-work-cli-overlay`
+- Target Docs Blueprint: `PROP-active-work-cli-overlay-target` (Living Spec targets for this plan and reconcile.md)
+
+### 1. Background & Hypothesis
 
 Today, visibility into which proposal or spec is changing a capability rule relies on embedding `PROP`/`SPEC` work IDs
 in shared `docs/capabilities/` files via `[planned: PROP-...]` / `[planned: SPEC-...]` markers and rewriting those IDs
@@ -59,7 +39,26 @@ workflow-neutral overlay contract in `devkit_docs.features.documents` backed by 
 dependency from `devkit-docs` on `devkit-spec`—enabling `PROP-decouple-planned-rule-markers` to remove embedded
 `PROP`/`SPEC` work IDs and handoff rewrites.
 
-## 2. Technical Spike Questions
+## 2. User Stories
+
+- **US-1**: As a developer/agent, I want to implement Compute active proposal and spec overlays in devkit docs lookup so that system capabilities are extended.
+
+## 3. Non-Goals
+
+1. **Scope Excluded**: <what this change will not do>
+
+## 4. Acceptance Criteria & Behavioral Contracts
+
+### [AC-01] <scenario>
+- **Given** <precondition>
+- **When** <action>
+- **Then** <expected result>
+
+## 5. Carried Proposal Notes
+
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+
+### 2. Technical Spike Questions
 
 - **Q1 (Active-work discovery & document-level matching)**: How should active-work matching resolve a 1:N list of active
   `PROP` and `SPEC` items at the document level (`CAP` and Living Spec document IDs)—without relying on pre-creation
@@ -81,9 +80,9 @@ dependency from `devkit-docs` on `devkit-spec`—enabling `PROP-decouple-planned
   register the provider reading base proposals plus local `plan-*`/`dev-*` branches/worktrees (`target-docs.md`
   `targets`, `reconcile.md` targets, explicit document paths in `boundaries.owns`, and document references)?
 
-## 3. Proposed Design & Impact
+### 3. Proposed Design & Impact
 
-The planned rules hold the contract (`target-docs.md` lists them); `PADR-active-work-overlay` records the decision.
+The planned rules hold the contract (`target-docs.md` lists them); `ADR-active-work-overlay` records the decision.
 
 - **Workflow-neutral extension point** (`CAP-DOCS-document-lookup` section 3.7): a new entry-point group
   `devkit.docs.active_work`, separate from `devkit.docs.status_overlay`, whose contract lives in
@@ -94,7 +93,7 @@ The planned rules hold the contract (`target-docs.md` lists them); `PADR-active-
   nothing itself without a provider. No devkit-docs module imports devkit-spec.
 - **devkit-spec provider** (`CAP-DLV-proposal-planning` rules 18-21, `CAP-DLV-spec-bundles` rule 10): registered in
   `packages/devkit-spec/pyproject.toml` and placed in `devkit_spec.features.scope`, reusing its ref inventory, unit
-  identification, pinned-tree reader and declaration parsing (`materials/discovery-evidence.md`); `scope` already
+  identification, pinned-tree reader and declaration parsing (`docs/materials/2026-12/20261207-active-work-cli-overlay/discovery-evidence.md`); `scope` already
   depends on `proposals`, `policy` and `devkit_docs.features.documents`, so no feature edge changes. It reads the
   current checkout and the committed tips of local `plan-*`/`dev-*` branches under a 5-second budget: a
   `reviewing` or `accepted` proposal contributes its `target-docs.md` targets and the exact `docs/` files of its
@@ -106,11 +105,11 @@ The planned rules hold the contract (`target-docs.md` lists them); `PADR-active-
   document-only call, and prints `[ACTIVE_WORK: ...]` lines per named document and per rule's capability;
   `devkit docs list --active-work` keeps the documents under change and adds their work IDs. Default `list`,
   `resolve`, `refs` and `search` output and cost are unchanged.
-- **Decision and architecture text**: `PADR-active-work-overlay` supersedes in part `ADR-rule-show` (clause 1 and
+- **Decision and architecture text**: `ADR-active-work-overlay` supersedes in part `ADR-rule-show` (clause 1 and
   the one-collection sentence of clause 2); `ARCH-04-1-ecosystem-boundaries`, `ARCH-05-2-components` and the
   devkit-docs README name the new group.
 
-### Planning decisions
+#### Planning decisions
 
 - **Spike answers**: Q1 and Q4: declared targets plus exact owned document files, read from the current checkout and
   activity refs by a devkit-spec provider behind `devkit.docs.active_work`. Q2: `[ACTIVE_WORK: ...]` lines and an
@@ -122,7 +121,7 @@ The planned rules hold the contract (`target-docs.md` lists them); `PADR-active-
   from base incoming references of non-terminal proposals and specs: proposals reference 6 to 19 Living Spec
   documents each, mostly context (ADRs, architecture), against 1 to 8 explicit document files, and every one of
   them lies under a broad `boundaries.owns` prefix; the fallback would also see no activity branch and make
-  devkit-docs read work statuses (`PADR-active-work-overlay` option C). The user confirmed no fallback (q1):
+  devkit-docs read work statuses (`ADR-active-work-overlay` option C). The user confirmed no fallback (q1):
   without a provider the overlay is empty and silent (`CAP-DOCS-document-lookup` section 3.7 rule 3).
 - **Committed state only**: another worktree's uncommitted edits are not read; workers commit at the end of each
   turn, and reading worktree files would make the result depend on which checkouts exist.
@@ -132,7 +131,7 @@ The planned rules hold the contract (`target-docs.md` lists them); `PADR-active-
   The user confirmed local branches only (q2; `CAP-DLV-proposal-planning` rule 18).
 - **Challenger round 1 folded**: source order per slug (activity branch before the base copy), `via` per path, no
   skipped notice for branches without a unit or outside Git, a proposal suppressed by any spec of its slug, and a
-  fixed 5-second budget (`envelopes/challenger-01.yaml`).
+  fixed 5-second budget (historical Git `bae8d257cd123bb664d2f531ffc1f9f7c76a1d70:docs/proposals/PROP-active-work-cli-overlay/envelopes/challenger-01.yaml`).
 - **Dependency on `SPEC-opt-in-contract-evidence`**: assumed that its link-presence token decision (renaming the
   computed rule statuses and the evidence summary) leaves `show`'s argument and collection rules (section 3.5
   rules 1 and 2) and the `[RULE_SHOW: ...]` summary in place. This proposal adds rules beside them and replaces
@@ -144,7 +143,7 @@ The planned rules hold the contract (`target-docs.md` lists them); `PADR-active-
   Development; the overlay matches the files `target-docs.md` `targets` lists, not markers in those files, so it
   shows such a proposal on its target documents unchanged.
 
-### Non-Goals
+#### Non-Goals
 
 - **Scope Excluded**: Adding a package dependency or reverse import from `devkit-docs` to `devkit-spec`.
 - **Scope Excluded**: Removing embedded `PROP`/`SPEC` work-ID syntax from `[planned]` markers, `Replaces **<old>**.`
@@ -153,7 +152,7 @@ The planned rules hold the contract (`target-docs.md` lists them); `PADR-active-
 - **Scope Excluded**: Storing generated overlay state in `docs/` or mutating capability files during lookup.
 - **Scope Excluded**: Deleting existing ADRs in `docs/decisions/` or rewriting historical `specs/`.
 
-## 4. Lifecycle & Retirement Criteria
+### 4. Lifecycle & Retirement Criteria
 
 - Preliminary decisions: `devkit spec proposal padr active-work-cli-overlay "<title>" --summary "<Y-statement>"`
   records a PADR in `decisions/`.
@@ -163,3 +162,4 @@ The planned rules hold the contract (`target-docs.md` lists them); `PADR-active-
 - On rejection: one base commit deletes this proposal and keeps lasting rejection ADRs, research, open feedback, and
   prerequisite dispositions with the user's decision and reason in the commit message; then
   `devkit worktree finish plan-active-work-cli-overlay --discard` deletes the Planning branch unmerged.
+

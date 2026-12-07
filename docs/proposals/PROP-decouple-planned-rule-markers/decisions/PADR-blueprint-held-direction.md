@@ -21,7 +21,7 @@ until Development.
 
 With bare markers (`PADR-bare-planned-markers`) a planned rule no longer names its work, so a proposal's planned
 rules on the base could no longer be found, re-pointed or deleted when the proposal is closed. The active-work
-overlay of `PROP-active-work-cli-overlay` (a `depends_on` prerequisite still in Planning; assumed to show reviewing
+overlay of `SPEC-active-work-cli-overlay` (a `depends_on` prerequisite still in Planning; assumed to show reviewing
 and accepted proposals and open specs on each Living Spec document their `target-docs.md` `targets` name, across
 the base and local `plan-*`/`dev-*` branches) supplies the visibility the in-body placement gave. The milestone
 also asks for Doc-first authoring of `status: planned` documents and `[planned]` rules at `sdd-session` depth, which
@@ -98,7 +98,7 @@ Supersedes in part `ADR-discard-rejected-planning`: clause 6, the planned rules 
 - Good: Doc-first direction needs no Unit when it changes nothing current.
 - Bad: a reviewing or accepted proposal's rule direction is read in its `target-docs.md`, found through the
   overlay, not in the capability body.
-- Bad: if `PROP-active-work-cli-overlay` lands without the document-level overlay, accepted direction is visible only
+- Bad: if `SPEC-active-work-cli-overlay` lands without the document-level overlay, accepted direction is visible only
   by listing proposals; this proposal depends on it for that reason.
 - Neutral: Planning branches started before this lands move their planned rules into their blueprint on their next
   turn; accepted work keeps its legacy markers until its own `spec-sync` or close (`PADR-bare-planned-markers`

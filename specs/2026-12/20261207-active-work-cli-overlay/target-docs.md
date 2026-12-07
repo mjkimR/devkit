@@ -3,7 +3,7 @@ id: PROP-active-work-cli-overlay-target
 title: Active-work overlay target blueprint
 summary: "Plans the Living Spec changes for the devkit.docs.active_work extension point, its devkit-spec provider, devkit docs show on document IDs and devkit docs list --active-work, with their output, codes, architecture and decision updates."
 status: draft
-proposal: PROP-active-work-cli-overlay
+proposal: SPEC-active-work-cli-overlay
 created_at: 2026-12-07
 targets:
   - file: docs/capabilities/documents/CAP-DOCS-document-lookup.md
@@ -17,7 +17,7 @@ targets:
 
 # [PROP-active-work-cli-overlay-target] Active-work overlay target blueprint
 
-This is the future contract for `PROP-active-work-cli-overlay`. The planned rules are written:
+This is the future contract for `SPEC-active-work-cli-overlay`. The planned rules are written:
 `CAP-DOCS-document-lookup` section 3.7 rules 1-7, `CAP-DOCS-contract-evidence` section 3.5 rules 9-13,
 `CAP-DLV-proposal-planning` section 3 rules 18-21 and `CAP-DLV-spec-bundles` section 3 rule 10. The rest below is the
 non-rule change Development makes.
@@ -102,7 +102,7 @@ non-rule change Development makes.
 
 ## Decisions
 
-- `PADR-active-work-overlay` is promoted at handoff. `ADR-rule-show` gains one line below its heading repeating the
+- `ADR-active-work-overlay` is promoted at handoff. `ADR-rule-show` gains one line below its heading repeating the
   PADR's `Supersedes in part` statement, naming the promoted ADR; it stays `accepted`.
 
 ## Other synchronized text

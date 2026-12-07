@@ -40,7 +40,7 @@ makes. Decisions: `PADR-bare-planned-markers`, `PADR-blueprint-held-direction`. 
 | --- | --- | --- |
 | Write a rule that is not built yet | `[planned: <PROP or SPEC ID>]`; needs an existing work item | Bare `[planned]`; any task, no work item |
 | A proposal's new or changed rules during Planning | Planned rules in the owner capability files on `plan-<slug>` | Rule drafts in the proposal's `target-docs.md`; capability files untouched |
-| See which open work targets a document | `devkit docs refs <work ID> --direction in`, `work`/`work_status` on `devkit docs show` | The document-level active-work overlay of `PROP-active-work-cli-overlay` |
+| See which open work targets a document | `devkit docs refs <work ID> --direction in`, `work`/`work_status` on `devkit docs show` | The document-level active-work overlay of `SPEC-active-work-cli-overlay` |
 | Handoff | Rewrites planned markers `PROP-<slug>` to `SPEC-<slug>` in capability files | No capability file changes (other ID rewrites unchanged) |
 | Planning worker scope | Proposal directory plus `targets` capability files (`planned-rules`) | Proposal directory |
 | Doc-first design without code | Raises the depth to `spec` | Allowed at `sdd-session` depth |
@@ -63,7 +63,7 @@ makes. Decisions: `PADR-bare-planned-markers`, `PADR-blueprint-held-direction`. 
 
 - Section 4 JSON table, `refs` row: drop `marker` from `references` (a marker yields no reference). Code:
   `packages/devkit-docs/src/devkit_docs/features/documents/usecases/browse.py` serializes `Reference.to_dict`.
-- `PROP-active-work-cli-overlay` also changes this document (its overlay); whichever lands second keeps the other's
+- `SPEC-active-work-cli-overlay` also changes this document (its overlay); whichever lands second keeps the other's
   change and applies only its own.
 
 ## `CAP-DOCS-contract-evidence`
@@ -146,7 +146,7 @@ makes. Decisions: `PADR-bare-planned-markers`, `PADR-blueprint-held-direction`. 
 - At handoff the PADRs become ADRs. Each earlier ADR gains its partial-supersession pointer, repeating the
   statement text: `ADR-rule-markers`, `ADR-computed-rule-status`, `ADR-rule-show` (from `PADR-bare-planned-markers`)
   and `ADR-planned-direction-placement`, `ADR-discard-rejected-planning` (from `PADR-blueprint-held-direction`).
-- `PROP-active-work-cli-overlay` also supersedes part of `ADR-rule-show` (its overlay); this proposal's statement
+- `SPEC-active-work-cli-overlay` also supersedes part of `ADR-rule-show` (its overlay); this proposal's statement
   names only clauses 3, 8 and 9 and their `work`/`work_status` fields.
 
 ## Guidance (bundle text)

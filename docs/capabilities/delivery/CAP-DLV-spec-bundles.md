@@ -80,7 +80,7 @@ creates one without a proposal, writing the document IDs the spec rules expect (
    (`SPEC_WRONG_BRANCH`) to run on another branch than `dev-<slug>`, before writing: a spec unit is Development's and
    lives on its activity branch, which inline Planning starts first (`devkit worktree start dev-<slug>`, with
    `--no-worktree` to stay in the current checkout). A workspace outside Git is not checked.
-10. **Active spec units**: [planned: PROP-active-work-cli-overlay] WHEN a spec unit's `spec.md` status read at a
+10. **Active spec units**: [planned: SPEC-active-work-cli-overlay] WHEN a spec unit's `spec.md` status read at a
     source of devkit-spec's active-work provider (`CAP-DLV-proposal-planning` rule 18) is other than `completed`,
     the provider MUST report it with the files of its `reconcile.md` `targets` as `via=reconcile`, or, while it has
     no `reconcile.md` with `targets`, those of its `target-docs.md` as `via=targets`, a `waived` target excluded.

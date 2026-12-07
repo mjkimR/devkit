@@ -1,14 +1,14 @@
 ---
-id: PADR-active-work-overlay
+id: ADR-active-work-overlay
 title: Computed active-work overlay through a devkit.docs.active_work extension point
 summary: For visibility of which proposal or spec changes a Living Spec document, we compute a document-level overlay on demand through a devkit.docs.active_work entry point devkit-spec implements from declared targets on activity branches, to drop work-ID coupling, accepting Git reads per lookup.
-proposal: PROP-active-work-cli-overlay
+proposal: SPEC-active-work-cli-overlay
 supersedes: [ADR-rule-show]
-status: draft
+status: accepted
 created_at: 2026-12-07
 ---
 
-# [PADR-active-work-overlay] Computed active-work overlay through a devkit.docs.active_work extension point
+# [ADR-active-work-overlay] Computed active-work overlay through a devkit.docs.active_work extension point
 
 ## 1. Context & Problem Statement
 
@@ -38,7 +38,7 @@ a rule that does not exist yet (`RULE-document-reference`), and broad `boundarie
 | --- | --- |
 | A. New entry-point group `devkit.docs.active_work`, contract in `devkit_docs.features.documents`, devkit-spec provider in its `scope` feature (selected) | Carries a typed 1:N list; `list` and `show` (evidence feature, which depends on documents) both consume it; the provider reuses the scope inventory, unit identification and declaration parsing with no new feature edge |
 | B. Reuse `devkit.docs.status_overlay` with an `active_work` text field | No new group, but values are text only (a list encoded in a string), `show` never loads it and every `list` call pays the branch reads |
-| C. devkit-docs fallback from base incoming references of non-terminal proposals and specs | No provider needed, but it sees no Planning or Development branch, and proposals reference 6 to 19 Living Spec documents each for context against 1 to 8 explicit document files (`materials/discovery-evidence.md`); it also makes devkit-docs read work statuses |
+| C. devkit-docs fallback from base incoming references of non-terminal proposals and specs | No provider needed, but it sees no Planning or Development branch, and proposals reference 6 to 19 Living Spec documents each for context against 1 to 8 explicit document files (`docs/materials/2026-12/20261207-active-work-cli-overlay/discovery-evidence.md`); it also makes devkit-docs read work statuses |
 | D. Keep work IDs in markers only | No new code; keeps the coupling the milestone removes |
 
 Matching inputs: declared targets (`target-docs.md`, `reconcile.md`) and exact document files in a proposal's

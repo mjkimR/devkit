@@ -10,7 +10,7 @@ size: L                               # S | M | L | XL (XL: would need two or mo
 planning_effort: high                 # low | medium | high (hint for Planning)
 dev_effort: high                      # low | medium | high (hint for Development)
 milestone: MS-living-spec-status-simplification
-depends_on: [PROP-active-work-cli-overlay, SPEC-living-spec-status-unification]
+depends_on: [SPEC-active-work-cli-overlay, SPEC-living-spec-status-unification]
 boundaries:
   owns:
     - docs/capabilities/documents/CAP-DOCS-document-model.md
@@ -139,7 +139,7 @@ Exact Living Spec text: the planned rules listed in `target-docs.md` and its non
 
 ### Planning decisions
 
-- Dependency assumptions: the document-level active-work overlay of `PROP-active-work-cli-overlay` (reviewing and
+- Dependency assumptions: the document-level active-work overlay of `SPEC-active-work-cli-overlay` (reviewing and
   accepted proposals and open specs shown on each document their `target-docs.md` `targets` name, across the base
   and local `plan-*`/`dev-*` branches) lands first and supplies the visibility removed here; the `linked`/`unlinked`
   tokens and the retirement of `[review]` and `SPEC_REVIEW_MALFORMED` of `SPEC-opt-in-contract-evidence` land first
@@ -174,7 +174,7 @@ Exact Living Spec text: the planned rules listed in `target-docs.md` and its non
 
 ### Non-Goals
 
-- **Scope Excluded**: Implementing the dynamic active-work CLI overlay (prerequisite `PROP-active-work-cli-overlay`) or
+- **Scope Excluded**: Implementing the dynamic active-work CLI overlay (prerequisite `SPEC-active-work-cli-overlay`) or
   changing Living Spec frontmatter status enums (`SPEC-living-spec-status-unification`).
 - **Scope Excluded**: Changing the handoff's other ID rewrites (sibling `depends_on` and citations).
 - **Scope Excluded**: Deleting existing ADRs in `docs/decisions/` or rewriting historical `specs/`.

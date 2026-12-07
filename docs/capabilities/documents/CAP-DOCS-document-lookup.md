@@ -187,31 +187,31 @@ changes an argument, output, code or exit status.
 
 ### 3.7 Active-Work Overlay (`show`, `list --active-work`)
 
-1. **Active-work providers**: [planned: PROP-active-work-cli-overlay] WHEN `devkit docs show`, or `list` given
+1. **Active-work providers**: [planned: SPEC-active-work-cli-overlay] WHEN `devkit docs show`, or `list` given
    the option `--active-work`, computes active work, devkit-docs MUST call every callable registered in the
    entry-point group `devkit.docs.active_work`, in entry-point name order (then value), as
    `provider(root, documents)`, and read its result as work items, each with a work `id`, a `kind` (`proposal` or
    `spec`), a `status`, a `ref` (the branch it was read from, none for the current checkout) and the
    workspace-relative document `paths` it targets, each with a `via` (`targets`, `reconcile` or `owns`), plus the
    sources it skipped, each with a reason.
-2. **Document-level matching**: [planned: PROP-active-work-cli-overlay] devkit-docs MUST attach a work item to a
+2. **Document-level matching**: [planned: SPEC-active-work-cli-overlay] devkit-docs MUST attach a work item to a
    document only when one of the item's `paths` equals the document's indexed workspace-relative path, so a
    directory path, a path no indexed document has and a rule fragment match nothing; one document MAY carry several
    items, ordered by work ID then `ref`, and a work ID that several providers report for one document is kept once,
    from the provider loaded first.
-3. **No overlay without a provider**: [planned: PROP-active-work-cli-overlay] WHILE no provider is registered,
+3. **No overlay without a provider**: [planned: SPEC-active-work-cli-overlay] WHILE no provider is registered,
    the active-work overlay MUST be empty and add no notice: devkit-docs reads no work status, branch or
    work-document layout itself.
-4. **Provider failure isolation**: [planned: PROP-active-work-cli-overlay] IF a provider fails to load, raises or
+4. **Provider failure isolation**: [planned: SPEC-active-work-cli-overlay] IF a provider fails to load, raises or
    returns a malformed result, THEN devkit-docs MUST leave that provider's whole result out, add one
    `DOCS_OVERLAY_FAILED` warning naming it (`extension: <name>`) and still apply the other providers.
-5. **Skipped sources reported**: [planned: PROP-active-work-cli-overlay] WHEN a provider reports skipped sources,
+5. **Skipped sources reported**: [planned: SPEC-active-work-cli-overlay] WHEN a provider reports skipped sources,
    devkit-docs MUST add one `DOCS_ACTIVE_WORK_PARTIAL` notice listing each source with its reason, and the exit code
    MUST NOT change, also under `--strict`.
-6. **Active work is read-only**: [planned: PROP-active-work-cli-overlay] computing active work MUST NOT write a
+6. **Active work is read-only**: [planned: SPEC-active-work-cli-overlay] computing active work MUST NOT write a
    file, fetch, or create, move or delete a Git ref, and `resolve`, `refs`, `search` and the rules MUST NOT compute
    it.
-7. **List opt-in**: [planned: PROP-active-work-cli-overlay] WHEN `list` is given `--active-work`, it MUST keep
+7. **List opt-in**: [planned: SPEC-active-work-cli-overlay] WHEN `list` is given `--active-work`, it MUST keep
    only the documents every other filter selects that carry at least one active-work item, before paging, and add
    their work IDs to each line and the items to each JSON record; without the option `list` MUST NOT call any
    active-work provider.

@@ -224,23 +224,23 @@ project declares that write the index format, which devkit validates and merges 
    written, marker included, and its `status`, `marker`, `work` and the status of the document `work` resolves to.
 8. **Lookup is data**: WHEN the lookup is produced, a degraded one included, the command MUST exit `0`; warnings
    exit `1` only under `--strict`.
-9. **Rule or document arguments**: [planned: PROP-active-work-cli-overlay] Replaces **Rule arguments only**. Every
+9. **Rule or document arguments**: [planned: SPEC-active-work-cli-overlay] Replaces **Rule arguments only**. Every
    argument MUST be a rule ID or the ID or alias of a document of kind `capability`, `usecase`, `ux`,
    `architecture`, `decision`, `design`, `domain` or `operations`, resolved through the shared resolution; all
    arguments MUST be resolved before any collection runs, and every failing argument MUST be reported (the
    resolution's code, or `ARGUMENT_INVALID` for a document of another kind) before the command exits `2` without
    collecting, and repeated arguments naming the same rule or document are shown once, in first-argument order,
    with the first argument's alias.
-10. **Collection only for rules**: [planned: PROP-active-work-cli-overlay] Replaces **One collection per call**.
+10. **Collection only for rules**: [planned: SPEC-active-work-cli-overlay] Replaces **One collection per call**.
     The command MUST run exactly one collection (3.3 rules 1 to 3) shared by every rule argument, and none when
     every argument names a document.
-11. **Document lookup**: [planned: PROP-active-work-cli-overlay] WHEN an argument names a document, the lookup MUST
+11. **Document lookup**: [planned: SPEC-active-work-cli-overlay] WHEN an argument names a document, the lookup MUST
     carry the document's ID, kind, declared status, path and title and its active-work items
     (`CAP-DOCS-document-lookup` section 3.7), and no rule text, decision, entrypoint or test.
-12. **Active work of a rule's capability**: [planned: PROP-active-work-cli-overlay] WHEN an argument names a rule,
+12. **Active work of a rule's capability**: [planned: SPEC-active-work-cli-overlay] WHEN an argument names a rule,
     the lookup MUST carry the active-work items of the rule's capability, the same items a document argument naming
     that capability gets, printed once per capability whatever the number of its rules shown.
-13. **Active work beside markers**: [planned: PROP-active-work-cli-overlay] the command MUST compute the
+13. **Active work beside markers**: [planned: SPEC-active-work-cli-overlay] the command MUST compute the
     active-work items independently of the rule's in-text marker, so neither changes the other's reported value.
 14. **Lookup without a collection**: [planned: PROP-external-evidence-source-scoping] Replaces **Lookup without
     collection**. IF the collection fails with `EVIDENCE_COLLECTION_FAILED`, `EVIDENCE_PLUGIN_DISABLED`,

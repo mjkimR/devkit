@@ -13,7 +13,7 @@ read on that head; scout inventories are in `envelopes/scout-01.yaml` and `envel
 
 B returns the proposal's rule direction to the blueprint (`ADR-planned-direction-placement` options table, option
 "Development after handoff" for writing, without its objection: the base still shows accepted direction, through the
-active-work overlay of `PROP-active-work-cli-overlay` and the accepted proposal's `target-docs.md`). Bare `[planned]`
+active-work overlay of `SPEC-active-work-cli-overlay` and the accepted proposal's `target-docs.md`). Bare `[planned]`
 rules on the base then come only from Doc-first authoring (session depth, or a spec that defers part of its scope),
 which needs no work ID.
 
