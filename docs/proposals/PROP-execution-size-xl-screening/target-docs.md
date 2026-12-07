@@ -33,6 +33,8 @@ In §4.3 replace the `size` row: `S` one bundle in one wave; `M` (scaffolded) tw
 
 1. **An estimate never gates Development**: WHEN a spec's verified task graph differs from the proposal's estimate, including growth to four or more dependent waves, the orchestrator MUST continue without a hold (`CAP-DLV-proposal-planning` rule 3) and MAY note the grown estimate in the plan-deviations item of the wave handoff. A changed goal or scope or a newly required direction still follows the rule 11 exception route.
 
+Sequencing: a separate review fan-out spec, already in Development, appends its own rule to §3 first. This rule lands after it, and Development renumbers it and any `rule N` citation of it at landing.
+
 In §4.2 the `sdd-proposal` row's `intent-proposal` exit becomes `anchor-exists` only; drop the XL-unmet sentence. In §4.7 change the `worktree start` row: a `plan-` attach refuses a rejected or `needs_decompose` proposal; drop the size clause. Retain `WORKTREE_ATTACH_REFUSED`, tip-based evaluation and the Development attach identity checks.
 
 ## CAP-DLV-delivery-roles
