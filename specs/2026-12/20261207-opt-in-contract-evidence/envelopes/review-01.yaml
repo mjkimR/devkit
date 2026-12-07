@@ -1,0 +1,23 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T00:27:25.255398Z'
+status: completed
+summary: 'code-reviewer: AC-01..AC-14 verified against diff and tests; one P3 (argument order of invalid items within one test), no P1/P2'
+findings:
+- issue: 'Invalid marker arguments of one test are not kept in argument order: form problems precede resolution problems, so the index invalid list, the warnings and EVIDENCE_MARKER_INVALID can break collection order (3.2 rule 4, AC-10).'
+  evidence: 'packages/devkit-docs/src/devkit_docs/features/evidence/usecases/validate.py:57-82; probe tmp/dev-probe/review-01/test_probe_order.py fails: [''1'', ''CAP-A-x#nope''] != [''CAP-A-x#nope'', ''1'']'
+  failure_condition: One test whose contract marker has an unresolved rule ID before a malformed argument.
+  suggested_action: Sort problems by node position and argument position on both return paths; add a same-test ordering case to the AC-10 test.
+  resolution: open
+  severity: P3
+checks:
+  rules: PASS devkit rules check --ci --base 2caa9381c
+  sync: PASS devkit sync --check
+  tests: SKIP not rerun; implementer reports PASS just test-affected 3204 and e2e 119 at c8c05c462942c08da0022bbd9125eebe1b71d96f
+  probe: FAIL tmp/dev-probe/review-01/test_probe_order.py
+diff_scope:
+  base: 2caa9381cf5dccdf10489849dd12b8e71442706f
+  head: c8c05c462942c08da0022bbd9125eebe1b71d96f
+activity_effort: medium
