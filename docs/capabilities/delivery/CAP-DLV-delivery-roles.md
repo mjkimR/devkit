@@ -80,9 +80,9 @@ frontmatter names; `planning-worker`, `development-worker`, `git-operator`, `tri
 subagent contracts. A role file declares `role`, `subagent` and an optional `skill`, and lands at
 `.devkit/managed/spec/roles/<role>.md`. A subagent contract declares `role`, `title`, `description`, an optional
 `skill` and a `hosts` block for `claude-code`, `codex` and `antigravity`. Extension keys devkit does not interpret:
-`x-execution` (`isolated`), `x-invocation` (`optional`) and `x-git-actions` (`[read]` for the generic subagents and
-the Backlog roles, `[read, commit]` for the two workers and `[read, lifecycle]` for git-operator, whose lifecycle
-effects are bounded by the current job).
+the spec subagent contracts declare `x-execution` (`isolated`), `x-invocation` (`optional`) and `x-git-actions`
+(`[read]` for the Backlog roles, `[read, commit]` for the two workers and `[read, lifecycle]` for git-operator, whose
+lifecycle effects are bounded by the current job); the generic subagents declare only `x-git-actions: [read]`.
 
 The generic `scout` subagent selects `level: compact`; it requests Haiku, Luna or Flash with effort omitted. Roles
 on one generic subagent share its model level, so the four spec reviewers share `docs:reviewer`.

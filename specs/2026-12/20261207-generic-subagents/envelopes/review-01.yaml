@@ -1,0 +1,38 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T08:23:55.449682Z'
+status: completed
+summary: 'Initial code-reviewer pass (nested, emulated on the host code-reviewer type with the worktree reviewer contract and code-reviewer role file): AC-01..AC-11 implemented and tested; one P2 stale spec:scout example, two P3 wording findings.'
+findings:
+- issue: 'Two shipped examples still name the removed subagent identity spec:scout: the config template help for [subagents] roles (devkit-dist config.py) and the CAP-DIST-sync-and-transactions TOML example; following either now fails sync.'
+  evidence: packages/devkit-dist/src/devkit_dist/features/distribution/services/installation/config.py:687; docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md:175; probe scratch/review-01/test_probe_role_override_example.py fails with ConfigError subagents.roles.spec:scout (services/subagents.py:161)
+  failure_condition: A project copies the documented example into .devkit/config.toml with the spec bundle selected and runs devkit sync.
+  suggested_action: Change both examples to docs:scout and add CAP-DIST-sync-and-transactions to reconcile.md; config.py is outside every _Boundary, so the Host decides a scope extension or a follow-up.
+  resolution: open
+  severity: P2
+- issue: CAP-DLV-delivery-roles 4.1 lists x-execution and x-invocation together with x-git-actions for the generic subagents, which declare only x-git-actions.
+  evidence: 'docs/capabilities/delivery/CAP-DLV-delivery-roles.md:82-85; test_generic_subagents.py asserts extensions == {x-git-actions: [read]}'
+  failure_condition: An author adds x-execution or x-invocation to a generic subagent following 4.1; the test fails or doc and source disagree.
+  suggested_action: 'State that the spec subagent contracts carry x-execution and x-invocation and the generic subagents declare only x-git-actions: [read].'
+  resolution: open
+  severity: P3
+- issue: CAP-DLV-workflow-orchestration says ROLE_SUBAGENT_UNKNOWN fires when a role file's subagent names no subagent in the vocabulary, while the code accepts only receipt subagent assets and full roles_dir contracts.
+  evidence: docs/capabilities/delivery/CAP-DLV-workflow-orchestration.md:128; roles.py discover_roles spawnable set; CAP-DLV-cli-and-output.md:87
+  failure_condition: 'A project role file declares subagent: code-reviewer (a role file); the capability says valid, validate exits 1.'
+  suggested_action: Reword to names no receipt subagent asset and no full roles_dir contract.
+  resolution: open
+  severity: P3
+assumptions:
+- Spawned as the base checkout's code-reviewer agent type because the worktree reviewer projection is not registered in this session; the child read the worktree role file and reviewer contract by absolute path
+- 'Snapshot pair 488224337b62 before and after: unchanged, HEAD unchanged'
+unverified_areas:
+- Live host spawning of role files through the generic projections beyond this emulated run
+checks:
+  tests: PASS test-affected 4350, test-dist 1434, docs e2e 1
+  lint: PASS rules check --ci --base 3c28dc185
+diff_scope:
+  base: 3c28dc185a9faaeb10a2e44e708c6a54cd465485
+  head: 16f14cc505c7cd252a6c39c701dc2ff46a228d55
+activity_effort: medium

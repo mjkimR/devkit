@@ -6,6 +6,8 @@ targets:
     resolution: modified
   - file: docs/capabilities/distribution/CAP-DIST-content-packages.md
     resolution: modified
+  - file: docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md
+    resolution: modified
   - file: docs/capabilities/documents/CAP-DOCS-document-model.md
     resolution: modified
   - file: docs/capabilities/delivery/CAP-DLV-delivery-roles.md
@@ -45,6 +47,8 @@ rules because the change delivers each of them.
   settings** are new. Entrypoints name the four docs bundle sources instead of the devkit bundle's `role-worker`. The
   closing sentence names the `docs` bundle and the override split.
 - `CAP-DIST-content-packages`: the `devkit` row ships no development asset.
+- `CAP-DIST-sync-and-transactions`: the `[subagents.roles]` example names `docs:scout`, since `spec:scout` no longer
+  exists and that entry would fail sync (review-01 finding 1).
 - `CAP-DOCS-document-model`: "Document asset distribution" lists the generic subagents and the `doc-writer` role file;
   rules **Doc-writer role** and **Doc-writer route** are new. "The bundle introduces no SDD entry" stays true: no
   generic body loads spec context (checked by `test_distribution.py`).
@@ -105,4 +109,8 @@ Each role file keeps the former body; only the frontmatter changed to `role`, `s
 - A project override of a removed subagent stays recorded and `devkit override list` names it; `devkit sync` reports
   no notice for it (`packages/devkit-dist/tests/integration/features/distribution/test_subagent_move.py`). Adding a
   sync notice needs a devkit-dist sync change outside this unit's scope; it is reported to the Host.
+- The `devkit config` template help in
+  `packages/devkit-dist/src/devkit_dist/features/distribution/services/installation/config.py` still shows
+  `"spec:scout"` as the role override example; that source is outside this unit's write scope and is recorded as
+  feedback `FB-config-role-override-example-names-removed-identity` for the Host.
 - Release notes carry the identity and override mapping of `PLAN-generic-subagents` §4.
