@@ -485,6 +485,40 @@ def test_planned_direction_names_no_work_and_is_implemented_only_when_scoped() -
     )
 
 
+@pytest.mark.contract(
+    "CAP-HARN-agent-guidance#planned-direction-reading",
+    "CAP-HARN-agent-guidance#runtime-behavior-check",
+)
+def test_constitution_reads_planned_direction_as_intended_and_checks_live_behavior() -> None:
+    """SPEC-living-spec-guidance-cleanup AC-01: planned direction is never live behavior; liveness is checked."""
+    constitution = raw("AGENTS.md.jinja")
+    assert_rule(
+        constitution,
+        "a `[planned]` rule",
+        "`status: planned` document",
+        "intended direction",
+        "never as live runtime behavior",
+        "`active` document other than a capability is current state",
+    )
+    assert_rule(
+        constitution,
+        "depends on whether documented behavior is live",
+        "the code",
+        "`entrypoints`",
+        "`devkit docs show <id>`",
+    )
+
+
+@pytest.mark.parametrize(
+    "asset", ["skills/spec-plan/SKILL.md", "subagents/challenger.md", "subagents/code-reviewer.md"]
+)
+def test_roles_point_at_the_constitution_for_planned_direction(asset: str) -> None:
+    """SPEC-living-spec-guidance-cleanup AC-02: roles point at the constitution instead of restating the reading."""
+    text = raw(asset)
+    assert_rule(text, "planned rules and `status: planned` documents", "living spec and scope section directs")
+    assert "never as live runtime behavior" not in text
+
+
 def test_a_close_finds_legacy_planned_rules_with_rg() -> None:
     """SPEC-decouple-planned-rule-markers AC-09: supersede and abandon delete legacy rules found by `rg`, never by
     `devkit docs refs`; otherwise a close changes no capability file."""

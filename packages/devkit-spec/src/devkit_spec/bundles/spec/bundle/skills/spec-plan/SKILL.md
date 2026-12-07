@@ -14,7 +14,8 @@ with frontmatter `id: PLAN-<slug>` and `spec: SPEC-<slug>`.
 1. **Invariants**: check the design against accepted ADRs (`devkit docs search "<topic>" --kind decision`),
    `docs/architecture/` and the capabilities it touches (`devkit docs refs <CAP-ID> --direction in`). If an
    architectural invariant must change, propose an ADR (`docs/decisions/<YYYY-MM>/<YYYYMMDD>-<slug>.md`, template
-   `.devkit/managed/docs/templates/decision.md`).
+   `.devkit/managed/docs/templates/decision.md`). Read planned rules and `status: planned` documents as the
+   constitution's Living Spec and Scope section directs.
 2. **Choices**: inside the agreed intent, take the recommended option and record its reason. Outside it, raise a
    problem for the Host; a bugfix that needs a different defect scope returns to `characterize`.
 3. **Design**: every user story and `[AC-NN]` scenario gets a handling component; no non-goal is planned. Name the

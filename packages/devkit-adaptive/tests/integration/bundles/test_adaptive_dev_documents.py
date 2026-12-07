@@ -44,7 +44,14 @@ def test_documents_reference_binds_assignments_and_shared_interfaces_to_document
     assert_rule(text, "before partitioning", "multi-writer", "govern the goal", "architecture", "decisions")
     assert_rule(text, "governing documents", "by ID", "absolute path", "`none`")
     assert_rule(text, "assignee", "constraints", "conflict", "Host", "instead of resolving it silently")
-    assert_rule(text, "shared interface outlives its assignment", "current-state document", "interface identity")
+    assert_rule(
+        text,
+        "shared interface outlives its assignment",
+        "planned capability rule",
+        "`status: planned` document",
+        "interface identity",
+    )
+    assert "marked agreed" not in text
     assert_rule(text, "short-lived", "keep it in the assignment")
 
 
@@ -156,3 +163,21 @@ def test_formal_roles_have_source_bound_composed_maintenance_without_sdd() -> No
     assert "source changes" in documenter and "implicit SDD Unit" in documenter
     context = (BUNDLE / "templates/current-context.md").read_text()
     assert "DOMAIN, DESIGN and OPS" in context and "source changes invalidate" in context
+
+
+@pytest.mark.contract("CAP-DLV-adaptive-development#planned-direction-documents")
+def test_documents_reference_allows_planned_direction_and_flags_unmarked_behavior() -> None:
+    """SPEC-living-spec-guidance-cleanup AC-04: planned direction is no defect; unmarked unbuilt behavior is."""
+    text = DOCUMENTS.read_text()
+    assert_rule(text, "agreed direction", "`status: planned` document", "planned capability rule", "no SDD proposal")
+    assert_rule(text, "planned capability rule", "is not a defect", "unmarked", "unimplemented behavior", "`active`")
+    documenter = (SKILL / "roles/documenter.md").read_text()
+    assert_rule(documenter, "planned capability rule", "`status: planned` document", "unless the assignment delivers")
+
+
+@pytest.mark.contract("CAP-DLV-adaptive-development#planned-direction-upkeep")
+def test_documents_reference_activates_or_removes_planned_direction() -> None:
+    """SPEC-living-spec-guidance-cleanup AC-04: integration activates delivered direction and removes dropped."""
+    text = DOCUMENTS.read_text()
+    assert_rule(text, "delivers planned direction", "`[planned]` marker", "`active`", "in that integration")
+    assert_rule(text, "direction is dropped", "remove the planned rule", "delete or retire the planned document")

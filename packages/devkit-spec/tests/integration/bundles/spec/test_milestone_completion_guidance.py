@@ -159,3 +159,27 @@ def test_merge_procedure(environment: str) -> None:
     assert_rule(
         catalog, "merge follow [backlog](backlog.md) milestones", "[milestone completion](milestone-completion.md)"
     )
+
+
+@pytest.mark.contract(
+    "CAP-HARN-agent-guidance#milestone-anti-rot-review",
+    "CAP-HARN-agent-guidance#non-blocking-anti-rot-findings",
+)
+@pytest.mark.parametrize("environment", ["local", "cloud"])
+def test_close_review_runs_a_non_blocking_anti_rot_review(environment: str) -> None:
+    """SPEC-living-spec-guidance-cleanup AC-03: the candidate reviews planned direction without a gate."""
+    procedure = raw(PROCEDURE, environment)
+    assert_rule(
+        procedure,
+        "`devkit rules check -p hygiene`",
+        "`spec_planned_inventory`",
+        "`status: planned` documents",
+        "`devkit playbook get maintenance/drift-reconciliation`",
+    )
+    assert_rule(
+        procedure,
+        "stale planned item or drift",
+        "feedback or follow-up work",
+        "keeps no milestone open",
+        "adds no gate",
+    )

@@ -2,7 +2,7 @@
 id: SPEC-living-spec-guidance-cleanup
 title: Reconcile Living Spec status guidance, seed files, and glossary
 summary: Reconcile cross-cutting Living Spec Doc-first design and contract guidance across harness, adaptive-dev, docs READMEs, glossary, development docs, and seed files, and verify reciprocal ADR supersession links.
-status: planned
+status: in-progress
 created: 2026-12-07
 depends_on:
   - SPEC-living-spec-status-unification

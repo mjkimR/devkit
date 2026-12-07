@@ -23,9 +23,12 @@ instructions take precedence. Never end the user's session on your own.
   direction on capability rules marked `[planned]` and documents with `status: planned`. A feature spec is
   `specs/<YYYY-MM>/<YYYYMMDD>-<slug>/` (`spec.md`, `plan.md`, `tasks.md`). A spec with `status: completed` stays in
   place as history; start a later behavior change in a new spec.
-- A `[planned]` rule names no work item. Treat it, and a `status: planned` document, as direction new work stays
-  compatible with; implement it only when the current task's scope or acceptance criteria name it. A `[partial]` rule
-  is current behavior within its stated limit.
+- A `[planned]` rule names no work item. Treat it, and a `status: planned` document, as intended direction new work
+  stays compatible with where practical, never as live runtime behavior; implement it only when the current task's
+  scope or acceptance criteria name it. A `[partial]` rule is current behavior within its stated limit, and the body
+  of an `active` document other than a capability is current state.
+- When a planning, review or implementation decision depends on whether documented behavior is live, check the code,
+  the document's `entrypoints` or `devkit docs show <ID>` instead of the document text alone.
 - Before document work, run `uv run devkit get-context docs` once per agent context and apply it.
 - Read current contracts and active specs (`devkit docs list spec`) before drafting new work. In a package namespace
   (`docs/packages/<name>/`), `list` and `search` cover it plus global documents; `--all-namespaces` adds

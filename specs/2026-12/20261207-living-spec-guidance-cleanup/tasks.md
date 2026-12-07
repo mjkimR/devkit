@@ -8,11 +8,11 @@ plan: PLAN-living-spec-guidance-cleanup
 
 ## Phase 1: Bundle guidance
 
-- [ ] **Task 1.1**: Spec constitution planned reading and runtime check, role pointers in `spec-plan`, `challenger` and `code-reviewer`, and the milestone anti-rot step, with guidance tests and sync outputs
-  - **_Boundary**: `packages/devkit-spec/src/devkit_spec/bundles/spec/`, `packages/devkit-spec/tests/`
+- [x] **Task 1.1**: Spec constitution planned reading and runtime check, role pointers in `spec-plan`, `challenger` and `code-reviewer`, and the milestone anti-rot step, with guidance tests and sync outputs
+  - **_Boundary**: `packages/devkit-spec/src/devkit_spec/bundles/spec/`, `packages/devkit-spec/tests/`, `.devkit/installation.json` (sync output)
   - _Requirements: AC-01, AC-02, AC-03_
   - **Verification**: `uv run pytest packages/devkit-spec/tests/integration/bundles/spec/test_workflows.py packages/devkit-spec/tests/integration/bundles/spec/test_milestone_completion_guidance.py` and `uv run devkit sync --check`
-- [ ] **Task 1.2**: Adaptive constitution planned reading and the Doc-first lane in `references/documents.md` and `roles/documenter.md`, with guidance tests and sync outputs
+- [x] **Task 1.2**: Adaptive constitution planned reading and the Doc-first lane in `references/documents.md` and `roles/documenter.md`, with guidance tests and sync outputs
   - **_Boundary**: `packages/devkit-adaptive/src/devkit_adaptive/`, `packages/devkit-adaptive/tests/`
   - _Requirements: AC-01, AC-04_
   - **Verification**: `uv run pytest packages/devkit-adaptive/tests/integration/bundles` and `rg -n "marked agreed" packages/devkit-adaptive/src`
