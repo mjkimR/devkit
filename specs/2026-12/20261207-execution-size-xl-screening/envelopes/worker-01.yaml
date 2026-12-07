@@ -1,0 +1,20 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T06:34:55.276672Z'
+status: completed
+summary: 'Development turn 1 to the final change report. Removed size_blocker and constants (axes.py) and their callers (attach.py, accept.py), the sdd-proposal intent size exit; kept every needs_decompose refusal; rewrote Backlog, Planning, spec-next, proposals catalog, delegate payload, template, scaffold comment and decomposer guidance; landed the blueprint in six Living Spec targets (new CAP-DLV-proposal-planning rule 22, CAP-DLV-delivery-workflows rule 26 after rule 25). Independent code-reviewer PASS with one P3 fixed and reverified; independent reconcile-reviewer no findings; one feedback item recorded. Sync output (tracked): .devkit/installation.json (sync output). Missing base measurement: the spec names only the base; head measured by tests, base refusal taken from MAT-size-restriction-inventory.'
+findings: []
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected --base f0d466f16 (partial, 2061 passed)
+  lint: PASS just lint-check
+  types: PASS just check
+  sync: PASS devkit sync --check
+  rules: PASS devkit rules check --ci --base f0d466f16
+  envelopes: PASS devkit workflow envelope check
+diff_scope:
+  base: ''
+  head: 8236ca02590bf5eb6b2db6c88d9ddb736f4c959e
+activity_effort: medium
