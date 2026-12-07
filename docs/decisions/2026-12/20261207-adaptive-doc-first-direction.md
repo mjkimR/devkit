@@ -57,7 +57,8 @@ Supersedes in part `ADR-planned-direction-placement`: clause 9, adaptive develop
    document `active` in that integration; dropped direction is removed, or its document deleted or retired.
    → `CAP-DLV-adaptive-development#planned-direction-upkeep` (MUST).
 5. Agents in either approach read planned direction as intended, not live, behavior and check runtime behavior against
-   code, entrypoints or `devkit docs show`. → `CAP-HARN-agent-guidance` rules 10 and 11 (MUST).
+   code, entrypoints or `devkit docs show`. → `CAP-HARN-agent-guidance#planned-direction-reading` and
+   `CAP-HARN-agent-guidance#runtime-behavior-check` (MUST).
 
 ## 5. Consequences
 
@@ -67,7 +68,8 @@ Supersedes in part `ADR-planned-direction-placement`: clause 9, adaptive develop
   `active` one.
 - Risk: planned direction left after an abandoned experiment;
   `CAP-DLV-adaptive-development#planned-direction-upkeep` and the milestone anti-rot review
-  (`CAP-HARN-agent-guidance` rules 12 and 13) surface it without a gate.
+  (`CAP-HARN-agent-guidance#milestone-anti-rot-review` and `CAP-HARN-agent-guidance#non-blocking-anti-rot-findings`)
+  surface it without a gate.
 - Follow-up: `UC-advance-an-idea` step 5b5 and the adaptive `references/documents.md` and `roles/documenter.md`
   change with the rules in the same Development.
 
@@ -75,6 +77,7 @@ Supersedes in part `ADR-planned-direction-placement`: clause 9, adaptive develop
 
 Restating IDs: `CAP-DLV-adaptive-development#interface-identity`,
 `CAP-DLV-adaptive-development#planned-direction-documents`,
-`CAP-DLV-adaptive-development#planned-direction-upkeep` and `CAP-HARN-agent-guidance` rules 10 and 11; review
-only for the adaptive bundle wording. `RULE-decision-supersession` checks the partial-supersession statement and,
-after handoff, the pointer in `ADR-planned-direction-placement`.
+`CAP-DLV-adaptive-development#planned-direction-upkeep`, `CAP-HARN-agent-guidance#planned-direction-reading` and
+`CAP-HARN-agent-guidance#runtime-behavior-check`; review only for the adaptive bundle wording.
+`RULE-decision-supersession` checks the partial-supersession statement and, after handoff, the pointer in
+`ADR-planned-direction-placement`.

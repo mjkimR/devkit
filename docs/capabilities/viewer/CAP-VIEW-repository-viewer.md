@@ -363,8 +363,8 @@ tools (`CAP-COLL-shared-artifacts`).
 The frontend suite is the evidence source `viewer` of `CAP-DOCS-contract-evidence` section 3.7, so a rule that only
 frontend tests verify gets a computed status (`ADR-vitest-rule-tags`, `ADR-opt-in-vitest-contract-tags`);
 `devkit docs show <rule ID>` lists the tagged tests of each rule of sections 4.4 and 4.5. Collecting it needs Node and
-the frontend dependencies (`just viewer install`); without them the source reports unavailable (rule 5), and its scope
-is this capability.
+the frontend dependencies (`just viewer install`); without them the source reports unavailable
+(`CAP-VIEW-repository-viewer#unavailable-frontend-source`), and its scope is this capability.
 
 1. **Frontend contract tags**: A frontend test MAY name capability rules it verifies, and no rule requires one to;
    WHEN it names one, it MUST write it as a rule-ID tag, a string literal in the `tags` option of the test or of an

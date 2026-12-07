@@ -38,7 +38,8 @@ Option 1 is selected for ownership consistency and existing authority with compl
 - Planning and review assess every formal responsibility for the actual change, recording affected IDs/actions
   and source evidence or a bounded unaffected reason. → `CAP-DLV-proposal-planning` formal impact rules (MUST).
 - SDD reconciliation compares affected formal statements and identity/reference/detail/artifact maintenance with
-  retained source through existing records. → `CAP-DLV-delivery-workflows` rule 9 reflection and rule 15 coverage (MUST).
+  retained source through existing records. → `CAP-DLV-delivery-workflows#living-spec-before-dev-integration`
+  reflection and `CAP-DLV-delivery-workflows#activity-effort-sets-the-review-never-the-floor` coverage (MUST).
 - Delivery entrypoint derivation consumes the docs core's applicable-kind and path policy, with role-appropriate
   source review. → `CAP-TRACE-code-entrypoints` derivation and review rules (MUST).
 - Adaptive authoring uses the same core formal ownership and maintenance contract without implicit SDD Units,

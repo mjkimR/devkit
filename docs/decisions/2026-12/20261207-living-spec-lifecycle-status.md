@@ -61,36 +61,38 @@ Chosen: one `planned | active | retired` vocabulary, `retired` terminal, and exe
 
 - Every capability, use case, UX, architecture, design, domain and operations document has status `planned`,
   `active` or `retired`; status-aware behavior compares it trimmed and case-insensitively; execution-workflow
-  statuses belong to milestones, proposals and spec bundles only. → `CAP-DOCS-document-model` section 3.1 rule 10
+  statuses belong to milestones, proposals and spec bundles only. → `CAP-DOCS-document-model#living-spec-status`
   (MUST).
 - The fix-time default of every Living Spec kind is `planned`, and so is each Living Spec template's status.
-  → `CAP-GOV-spec-rules` section 3.5 rule 3 (MUST).
+  → `CAP-GOV-spec-rules#living-spec-missing-status` (MUST).
 - `RULE-spec-format` validates the vocabulary on all seven kinds and checks architecture documents in every docs
   root without the formal role checks. Its fix rewrites `deprecated` to `retired` and lower-cases case variants;
   `draft` and `proposed` are reported for a hand choice between `planned` and `active`.
-  → `CAP-GOV-spec-rules` section 3.5 rules 1-4 (MUST).
+  → `CAP-GOV-spec-rules#living-spec-status-values`, `CAP-GOV-spec-rules#legacy-status-fix`,
+  `CAP-GOV-spec-rules#living-spec-missing-status` and `CAP-GOV-spec-rules#architecture-in-scope` (MUST).
 - `retired` is terminal for every Living Spec kind: hidden from default list, search and evidence, resolvable, and
-  still checked by the rules except where a rule names a status it does not check. → `CAP-DOCS-document-model`
-  section 3.1 rule 11 (MUST).
+  still checked by the rules except where a rule names a status it does not check.
+  → `CAP-DOCS-document-model#terminal-statuses` (MUST).
 - An `active` non-capability body describes current state only. A work unit keeps drafts of new use cases, UX
   documents and other non-capability documents in its `target-docs.md` or `spec.md`, as
   `ADR-planned-direction-placement` and `ADR-ux-screens` decide; a `status: planned` document in `docs/` is written by
   Doc-first authoring outside a work unit.
 - Every rule of a `planned` capability has the status a `planned` marker gives, before its marker and tests are
-  read. → `CAP-DOCS-contract-evidence` section 3.4 rule 5 (MUST).
+  read. → `CAP-DOCS-contract-evidence#planned-capability` (MUST).
 - `planned` lifts entrypoint existence and snapshot-deletion checks; `retired` keeps them.
-  → `CAP-TRACE-code-entrypoints` section 3.2 rule 5 (MUST).
+  → `CAP-TRACE-code-entrypoints#planned-entrypoints` (MUST).
 - `planned` and `retired` Markdown files are skipped by the command-existence check of `RULE-cli-contract`, read from
   frontmatter by `devkit_agt` without importing `devkit_docs`; a file whose frontmatter is malformed or whose status
   is no string is checked.
-- A link with a retired end needs no reverse link. → `CAP-GOV-spec-rules` section 3.6 rule 1 (MUST).
+- A link with a retired end needs no reverse link. → `CAP-GOV-spec-rules#retired-links` (MUST).
 - Between a UX document and a use case of different statuses, or with a retired end, only the cross-document
   agreement checks are lifted: step citation, terminal and reachability; reference and structural checks stay.
-  → `CAP-GOV-spec-rules` sections 3.15 rule 1 and 3.16 rule 1 (MUST).
+  → `CAP-GOV-spec-rules#agreement-by-status` and `CAP-GOV-spec-rules#coverage-by-status` (MUST).
 - Release handbook coverage omits `planned` and `retired` capabilities and use cases.
-  → `CAP-DLV-release-handbook` section 3.2 rule 6 (MUST).
+  → `CAP-DLV-release-handbook#coverage` (MUST).
 - The viewer hides retired documents of every Living Spec kind until Include retired is selected and labels the
-  three statuses. → `CAP-VIEW-repository-viewer` section 4.5 rules 19-20 (MUST).
+  three statuses. → `CAP-VIEW-repository-viewer#retirement` and `CAP-VIEW-repository-viewer#living-spec-status-labels`
+  (MUST).
 
 Supersedes in part `ADR-formal-role-document-identities`: the clause making draft/active/retired the strict role vocabulary.
 

@@ -123,7 +123,7 @@ With `<YYYY-MM>` and `<YYYYMMDD>` today's date:
    settled feedback follows the generic extras route. `materials/` moves to `docs/materials/<YYYY-MM>/<YYYYMMDD>-<slug>/` when it holds a file other
    than operating-system junk (`.DS_Store`, `Thumbs.db`, `desktop.ini`) or a symbolic link. Every other bundle file the
    steps above do not carry (settled feedback, a `notes.md` beside `proposal.md`, an image, a non-PADR file under `decisions/`, a
-   hidden file other than junk) moves into the same directory, except the unit's workflow records (`CAP-DLV-proposal-planning` rule 12), at its path relative to the bundle, which is created
+   hidden file other than junk) moves into the same directory, except the unit's workflow records (`CAP-DLV-proposal-planning#workflow-records-stay-behind-acceptance-carries-by-name`), at its path relative to the bundle, which is created
    for them when `materials/` is not moved. Junk is never carried and is deleted with the proposal. Symbolic links
    are moved as links, never followed: a carried file whose path in `materials/` is taken, or lies below a file or
    symbolic link there or below a `materials/` that is itself a symbolic link, and a destination (the spec bundle,
@@ -155,7 +155,8 @@ With `<YYYY-MM>` and `<YYYYMMDD>` today's date:
 6. **Rewriting** of what pointed into the proposal, then of the stale references in the carried and promoted
    documents (4.3), so the handoff commit passes `RULE-document-reference`.
 7. **Removal** of the proposal, with its workflow records.
-8. **Gates**: the proposal's `plan-accept` record carried to the spec (`CAP-DLV-proposal-planning` rule 12).
+8. **Gates**: the proposal's `plan-accept` record carried to the spec
+   (`CAP-DLV-proposal-planning#workflow-records-stay-behind-acceptance-carries-by-name`).
 
 A failure in steps 1 to 5 rolls back: what was moved goes back, what was written is removed (a directory created
 inside the moved `materials/` is removed when empty), and the proposal is kept. Every pre-existing
@@ -250,8 +251,10 @@ The rewrite also covers a sibling draft that is in its own Planning on `plan-<ot
 references to the handed-off proposal are rewritten, because a skipped `depends_on` dangles once `dev-<slug>` lands
 and every later handoff that projects the graph refuses. WHEN the sibling's Planning merges into the base first and
 merging the base into `dev-<slug>` conflicts on files the handoff rewrote, the Host runs
-`devkit spec proposal settle-conflicts` (rules 3-5, 4.10) and settles by hand only what it reports as unsettled; the
-recovery's `devkit rules fix` then rewrites each citation `RULE-document-reference` reports as
+`devkit spec proposal settle-conflicts` (`CAP-DLV-proposal-handoff#id-only-conflicts`,
+`CAP-DLV-proposal-handoff#settled-result` and `CAP-DLV-proposal-handoff#settlement-report`, 4.10) and settles by hand
+only what it reports as unsettled; the recovery's `devkit rules fix` then rewrites each citation
+`RULE-document-reference` reports as
 `PROP-<slug> was handed off` to `SPEC-<slug>` (`FB-handoff-rewrite-edits-sibling-draft`,
 `FB-handoff-rewrite-conflicts-recur-in-milestone`).
 
@@ -321,8 +324,9 @@ The composed `devkit spec proposal handoff <slug> --effort low|medium|high` is d
   `[DROPPED_DUPLICATE: <path>]` per kept destination file whose identical proposal copy was dropped, one
   `[PROMOTED_ADR: ...]` per PADR, one `[SUPERSEDED_IN_PART: <adr> path=<path> line=<n> by=<promoted ADR>]` per
   "Superseded in part by" line written into an ADR (4.1, step 4), one `[DROPPED_RECORD: <path>]` per workflow record of the proposal
-  unit, one `[CARRIED_GATE: <request> decision=<path>]` per approval carried by name (`CAP-DLV-proposal-planning` rule 12),
-  one `[REWRITTEN: <path>:<line> kind=link|id|path from= to=]` per rewrite, one
+  unit, one `[CARRIED_GATE: <request> decision=<path>]` per approval carried by name
+  (`CAP-DLV-proposal-planning#workflow-records-stay-behind-acceptance-carries-by-name`), one
+  `[REWRITTEN: <path>:<line> kind=link|id|path from= to=]` per rewrite, one
   `[UNRESOLVED_LINK: <path>:<line> kind= target= reason=]` per link or reference left as it was, `[SCOPE: ...]` when
   it registered the bundle, and `[NEXT_CMD: ...]` when `spec.md` is bound. JSON: `proposal`, `spec`, `dir`,
   `workflow`, `dev_effort` (`null` when absent), `target_docs`, `materials`, `materials_merged` (boolean),
@@ -375,9 +379,9 @@ Warnings exit `0` (`1` under `--strict`, which never turns a `2` into a `1`). Ev
 | `SPEC_HANDOFF_REPLY_INVALID` | `ERROR` (`INPUT_ERROR`) | `HandoffReplyError` | The composed `proposal handoff` CLI needs `--effort low`, `--effort medium` or `--effort high` (an automatic handoff the proposal's `dev_effort`); the caller corrects the effort and reruns. |
 | `SPEC_PROPOSAL_INVALID` | `ERROR` (`INPUT_ERROR`) | `ProposalInvalidError` | `[TARGET]` names the file. A needed handoff pointer has no partial-supersession statement; or the proposal, its blueprint or a PADR cannot be read or its frontmatter does not parse; the composed handoff finds a `task_kind`, effort, `title` or `summary` it cannot use; or, at handoff, `namespace` is not a string naming `global` or a registered namespace, `summary` is not a string, `task_kind` is not `feature` or `bugfix`, or `planning_effort`/`dev_effort` is present and not `low`, `medium` or `high`; or a same-path pair of regular files of a materials merge cannot be read for the byte comparison. |
 | `SPEC_PROPOSAL_NOT_APPROVED` | `ERROR` (`INTERACTION`) | `ProposalNotApprovedError` | `handoff`: status is not `accepted`, `plan-accept` was not given; `[FIX]` records it with `devkit spec proposal accept` after the user's acceptance. |
-| `SPEC_PROPOSAL_ACCEPTANCE_UNRECORDED` | `ERROR` (`INTERACTION`) | `ProposalAcceptanceUnrecordedError` | `handoff`: a bundle bound to `sdd-proposal` says `accepted` without an effective accepted `gate:plan-accept` (`CAP-DLV-proposal-planning` rule 2); nothing written. `[FIX]` names the slug's exact repair command. |
+| `SPEC_PROPOSAL_ACCEPTANCE_UNRECORDED` | `ERROR` (`INTERACTION`) | `ProposalAcceptanceUnrecordedError` | `handoff`: a bundle bound to `sdd-proposal` says `accepted` without an effective accepted `gate:plan-accept` (`CAP-DLV-proposal-planning#approval-is-explicit-and-recorded`); nothing written. `[FIX]` names the slug's exact repair command. |
 | `SPEC_PROPOSAL_NEEDS_DECOMPOSE` | `ERROR` (`INTERACTION`) | `ProposalNeedsDecomposeError` | The proposal carries `needs_decompose: true`; Backlog splits it into new drafts. |
-| `SPEC_PROPOSAL_WRONG_WORKTREE` | `ERROR` (`INPUT_ERROR`) | `ProposalWrongWorktreeError` | `handoff` in a checkout, linked or base, on another branch than `dev-<slug>`, at either `[tool.spec] worktree` level (`CAP-DLV-proposal-planning` rule 11); `[TARGET]` is the branch to run on and `[FIX]` starts `dev-<slug>`, or continues an existing one with its committed unit directory. The composed `handoff --effort` off the retained base checkout, with the exact command in `[FIX]`. |
+| `SPEC_PROPOSAL_WRONG_WORKTREE` | `ERROR` (`INPUT_ERROR`) | `ProposalWrongWorktreeError` | `handoff` in a checkout, linked or base, on another branch than `dev-<slug>`, at either `[tool.spec] worktree` level (`CAP-DLV-proposal-planning#hand-off-on-the-slugs-development-branch`); `[TARGET]` is the branch to run on and `[FIX]` starts `dev-<slug>`, or continues an existing one with its committed unit directory. The composed `handoff --effort` off the retained base checkout, with the exact command in `[FIX]`. |
 | `SPEC_PROPOSAL_WORKFLOW_INVALID` | `ERROR` (`MAINTENANCE`) | `ProposalWorkflowError` | `task_kind: bugfix` and `sdd-spec-bugfix` does not resolve or validate; `[DETAIL]` carries devkit's code. |
 | `SPEC_PROPOSAL_TARGET_EXISTS` | `ERROR` (`BLOCKED`; `INTERACTION` for a merge conflict) | `ProposalTargetExistsError` | The spec bundle or an ADR file exists, a proposal path conflicts with the existing materials directory it would merge into (`INTERACTION`: `different-content`, `file-directory`, `symbolic-link`, `non-regular`, or the dated path is not a real directory; the fix names the first conflict's source, destination and kind), two PADRs map to one ADR, another document declares a promoted ADR's ID, the spec ID or a translated alias as its ID or an alias, two graduating IDs or translated aliases coincide, a carried bundle file clashes with a file or symbolic link of `materials/` (or `materials/` is itself a symbolic link), or the directory of the spec bundle, an ADR, the materials directory or a carried file resolves outside the workspace. |
 | `SPEC_PROPOSAL_HANDOFF_FAILED` | `ERROR` (`MAINTENANCE`) | `ProposalHandoffError` | A write failed; what was written is removed, the materials and carried files moved back, the proposal kept. When the roll-back was incomplete, `[DETAIL]` lists what could not be moved back or removed (kept, never deleted). |
@@ -447,8 +451,9 @@ is stopped. The task side is `HEAD` (stage 2), the base side `MERGE_HEAD` (stage
 | `unreadable` | No side is ID-only and a stage is not UTF-8 or its frontmatter does not parse. |
 | `content` | No side is ID-only. |
 
-The declared `SPEC-` IDs of rule 3 are the frontmatter `id`s of `specs/<YYYY-MM>/<dir>/spec.md` in the committed trees
-of `HEAD` and `MERGE_HEAD`. A side whose file mode differs from the merge base's is not ID-only. A kept side's stage is
+The declared `SPEC-` IDs of `CAP-DLV-proposal-handoff#id-only-conflicts` are the frontmatter `id`s of
+`specs/<YYYY-MM>/<dir>/spec.md` in the committed trees of `HEAD` and `MERGE_HEAD`. A side whose file mode differs from
+the merge base's is not ID-only. A kept side's stage is
 checked out from its commit (index and working tree) and a kept deletion is staged with `git rm`, both with literal
 pathspecs; the merge, `HEAD` and every other path stay as they were. The library is `SettleConflictsUseCase`
 (`devkit_spec.features.proposals`); the classifier is `devkit_spec.features.proposals.services.conflicts`. Tests:

@@ -54,9 +54,9 @@ commit newly resolves the record.
 - `reconcile-reviewer` reports, for what `diff_scope` adds or changes: recorded coverage the diff contradicts (P1);
   a new persisted format, identity derivation or ordering without a statement in its owner (P2); a new code without
   a documented trigger condition (P2); new capability text that restates mechanism (P3).
-  → `CAP-DLV-delivery-workflows` rule 15 (MUST)
-- The detailed assessment stays in the reconcile body; the frontmatter indexes it. → `CAP-DLV-delivery-workflows`
-  rule 9 (MUST)
+  → `CAP-DLV-delivery-workflows#activity-effort-sets-the-review-never-the-floor` (MUST)
+- The detailed assessment stays in the reconcile body; the frontmatter indexes it.
+  → `CAP-DLV-delivery-workflows#living-spec-before-dev-integration` (MUST)
 
 This is compatible with `ADR-formal-document-delivery-integration`: the coverage lives in the existing record and
 existing relation fields, adds no registry, and leaves semantic agreement with the author and the reviewer.

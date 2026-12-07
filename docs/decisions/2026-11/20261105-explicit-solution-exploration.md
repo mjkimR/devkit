@@ -33,14 +33,19 @@ provides a distribution precedent but governs research roles, not this independe
 
 - General solution exploration has one independent `design-explore` entry and opt-in content-only catalog bundle.
   It does not invoke or depend on deep-research, UI/UX improvement or adaptive-dev.
-  → `CAP-DLV-design-exploration` rules 1–2 (MUST) and section 2.
+  → `CAP-DLV-design-exploration#opt-in-entry` and `CAP-DLV-design-exploration#explicit-invocation` (MUST) and
+  section 2.
 - The skill loads selected local role documents and passes bounded assignments to general children with fresh
   contexts where supported. It registers no specialist subagents or always-loaded guidance.
-  → `CAP-DLV-design-exploration` rules 1, 3 (MUST), 4 (SHOULD) and 5 (MUST).
+  → `CAP-DLV-design-exploration#opt-in-entry`, `CAP-DLV-design-exploration#local-assignments` (MUST),
+  `CAP-DLV-design-exploration#independent-first-passes` (SHOULD) and `CAP-DLV-design-exploration#honest-fallback`
+  (MUST).
 - The result explains useful solution mechanisms, tradeoffs and decision-changing assumptions. It returns in
   conversation unless the user requests another destination; coordinator-owned retention confers no implementation,
   commit, delivery approval or publication authority.
-  → `CAP-DLV-design-exploration` rules 6–9 (MUST) and 11 (SHOULD).
+  → `CAP-DLV-design-exploration#output-authority`, `CAP-DLV-design-exploration#retention-owner`,
+  `CAP-DLV-design-exploration#role-authority` and `CAP-DLV-design-exploration#exploration-boundary` (MUST) and
+  `CAP-DLV-design-exploration#useful-distinction` (SHOULD).
 
 This decision changes no existing research ADR.
 

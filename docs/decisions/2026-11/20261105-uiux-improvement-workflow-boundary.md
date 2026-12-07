@@ -36,14 +36,19 @@ design-only role instructions into unrelated work. Consumers can use different d
 ## 4. Decision Outcome
 
 - `app-uiux-improve` is an opt-in catalog bundle with a user-invoked entry and local role documents. It registers no
-  global specialists and supplies no always-loaded design instruction. → `CAP-DLV-uiux-improvement` rules 1–2 (MUST).
+  global specialists and supplies no always-loaded design instruction.
+  → `CAP-DLV-uiux-improvement#opt-in-distribution` and `CAP-DLV-uiux-improvement#explicit-invocation` (MUST).
 - The coordinator chooses useful perspectives, owns synthesis and continues requested implementation through
   the consumer's existing development workflow. Selecting the bundle or invoking the skill changes no workflow
-  policy and grants no commit, integration or publication authority. → `CAP-DLV-uiux-improvement` rule 3 (MUST).
+  policy and grants no commit, integration or publication authority.
+  → `CAP-DLV-uiux-improvement#consumer-authority` (MUST).
 - The skill can finish a narrow request inline. Research, alternatives and critique are optional means of
-  improvement rather than a required cast, report, score or experiment. → `CAP-DLV-uiux-improvement` rule 6 (MAY).
+  improvement rather than a required cast, report, score or experiment.
+  → `CAP-DLV-uiux-improvement#optional-perspectives` (MAY).
 - A fresh child receives only its bounded assignment and selected role instructions where the host supports it.
-  Those instructions confer no native permission or shared-resource isolation. → `CAP-DLV-uiux-improvement` rules 7 (MUST), 8 (SHOULD) and 10 (MUST).
+  Those instructions confer no native permission or shared-resource isolation.
+  → `CAP-DLV-uiux-improvement#role-packet` (MUST), `CAP-DLV-uiux-improvement#independent-context` (SHOULD) and
+  `CAP-DLV-uiux-improvement#host-limits` (MUST).
 
 This decision does not supersede the research-specific `ADR-skill-local-research-roles`.
 

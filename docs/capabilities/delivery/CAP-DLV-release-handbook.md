@@ -71,8 +71,8 @@ it describes.
    nor `retired` and that no English page lists in `sources`.
 
 Formal DESIGN, DOMAIN and OPS canonical IDs and same-prefix aliases are supported source citations and staleness
-inputs. Formal sources do not add required coverage or automatic generated pages; generated ADR/SPEC membership
-retains §3.1 rule 3. Check: `tools/devkit-dev/tests/integration/test_handbook_script.py`.
+inputs. Formal sources do not add required coverage or automatic generated pages; generated ADR/SPEC membership retains
+`CAP-DLV-release-handbook#generated-pages`. Check: `tools/devkit-dev/tests/integration/test_handbook_script.py`.
 
 ### 3.3 Refresh and verification
 
@@ -98,9 +98,9 @@ retains §3.1 rule 3. Check: `tools/devkit-dev/tests/integration/test_handbook_s
 
 ### 3.4 Release check
 
-1. **Refreshing release**: WHEN `scripts/release.sh` builds a tag equal to the committed manifest tag, it MUST run
-   the verification of 3.3 rule 6 and compare `docs/` at `HEAD` with `docs/` at the manifest source commit before
-   any wheel build, and fail the build on a finding (`HANDBOOK_DOCS_MISMATCH` for the tree).
+1. **Refreshing release**: WHEN `scripts/release.sh` builds a tag equal to the committed manifest tag, it MUST run the
+   verification of `CAP-DLV-release-handbook#verification` and compare `docs/` at `HEAD` with `docs/` at the manifest
+   source commit before any wheel build, and fail the build on a finding (`HANDBOOK_DOCS_MISMATCH` for the tree).
 2. **Other releases**: WHEN the manifest tag differs from the built tag or no manifest exists, the check MUST print
    `[HANDBOOK_SKIPPED: ...]`, run no verification and write no file.
    (`tools/devkit-dev/tests/integration/test_handbook_script.py`)

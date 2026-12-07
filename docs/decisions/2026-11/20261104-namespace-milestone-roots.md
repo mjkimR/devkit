@@ -28,7 +28,8 @@ system, while `CAP-DOCS-namespaces` already mirrors every other Living Spec dire
 ## 2. Decision Drivers
 
 - The global roadmap stays readable when packages evolve on their own cadence.
-- Identity stays repository-wide (`CAP-DOCS-namespaces` 3.3 rule 5): no namespaced IDs, no per-package ID space.
+- Identity stays repository-wide (`CAP-DOCS-namespaces`, the rule that identity stays global): no namespaced IDs, no
+  per-package ID space.
 - The milestone lifecycle (placement, flat `_archive/`, closure, membership through direct proposals) has one
   definition, not one per root.
 - The change rides the existing namespace layer (`namespace_of`, `living_path`, `docs_roots`, the `docs list`
@@ -65,8 +66,8 @@ identity, lifecycle and selection as they are.
   layout; a file under an unregistered `docs/packages/<name>/roadmap/` stays misplaced, as any document of an
   unregistered directory does. → `CAP-GOV-spec-rules` (`RULE-id-convention`, `RULE-spec-format`).
 - IDs, aliases and the `MS-` prefix stay repository-wide; a namespace milestone belongs to its namespace by path
-  (`CAP-DOCS-namespaces` 3.2 rule 1) and is selected by `devkit docs list` and `search` as the other kinds are
-  (3.3). → `CAP-DOCS-namespaces` 3.2, 3.3 (MUST, unchanged rules).
+  (`CAP-DOCS-namespaces`, the rule on documents under `docs/packages/<name>/`) and is selected by `devkit docs list`
+  and `search` as the other kinds are (3.3). → `CAP-DOCS-namespaces` 3.2, 3.3 (MUST, unchanged rules).
 - A direct proposal of any namespace declares membership through `milestone` naming a milestone at either root;
   `devkit spec proposal new --milestone` accepts both. → `CAP-DLV-proposal-authoring` §4.1 (`--milestone`).
 - Milestone `depends_on` edges resolve across namespaces as any repository-wide reference does; the lifecycle

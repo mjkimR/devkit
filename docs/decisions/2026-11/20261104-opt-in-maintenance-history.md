@@ -32,9 +32,9 @@ Automatically start and finish history when commands are installed. This reduces
 
 We selected Option 1.
 
-- History commands run only after the user explicitly requests a companion history run; installation or playbook invocation alone never opts in or triggers a recurring offer. → `CAP-DLV-maintenance-history` rule 13 (MUST).
-- Default playbooks retain their report, outcome and completion procedures independently of history availability. → `CAP-DLV-maintenance-history` rule 14 (MUST).
-- Frozen evidence and append-only integration amendments apply only to the selected history run. → `CAP-DLV-maintenance-history` rules 3, 10 and 14 (MUST).
+- History commands run only after the user explicitly requests a companion history run; installation or playbook invocation alone never opts in or triggers a recurring offer. → `CAP-DLV-maintenance-history#opt-in-composition` (MUST).
+- Default playbooks retain their report, outcome and completion procedures independently of history availability. → `CAP-DLV-maintenance-history#independent-defaults` (MUST).
+- Frozen evidence and append-only integration amendments apply only to the selected history run. → `CAP-DLV-maintenance-history#frozen-evidence`, `CAP-DLV-maintenance-history#amendments` and `CAP-DLV-maintenance-history#independent-defaults` (MUST).
 - This decision supersedes only the blanket applicability of section 4 first clause in `ADR-history-branch-publication`: its publication semantics apply to explicitly selected history runs. All other branch, root, publication, authority and identity decisions remain in force.
 
 - Supersedes in part `ADR-history-branch-publication`: the blanket applicability of section 4 first clause; its publication semantics apply to explicitly selected history runs. All other decisions remain in force.

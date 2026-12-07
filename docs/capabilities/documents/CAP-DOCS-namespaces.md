@@ -99,9 +99,9 @@ spec's `namespace` names `global` or a registered namespace, and rechecks every 
 
 Agents read the root glossary and UX object register with the selected namespace's files; local glossary definitions
 apply only to that namespace, and shared rows remain global. Search synonyms follow the search namespace selection
-(`CAP-DOCS-document-search` rule 4). Registers are optional. A legacy `docs/packages/<name>/glossary.md` receives a
-manual migration finding; move or merge its content into `steering/glossary.md` with title/summary frontmatter.
-No automated move or duplicate global register is created.
+(`CAP-DOCS-document-search#glossary-expansion`). Registers are optional. A legacy `docs/packages/<name>/glossary.md`
+receives a manual migration finding; move or merge its content into `steering/glossary.md` with title/summary
+frontmatter. No automated move or duplicate global register is created.
 
 ## 4. Interfaces & Data Contracts
 
@@ -119,7 +119,7 @@ path = "services/api"   # the package's source directory
 | --- | --- | --- |
 | `--namespace NAME` | `devkit docs list`, `devkit docs search` | `NAME` plus global documents; `global` for the global documents only. |
 | `--all-namespaces` | `devkit docs list`, `devkit docs search` | Every namespace. |
-| `--namespace NAME` | `devkit spec new`, `devkit spec proposal new` | Writes the bundle's `namespace` field (`CAP-DLV-spec-bundles`, `CAP-DLV-proposal-planning`). Omitted, the field is the namespace the current directory selects (section 3.3, rule 3), and none outside every package. |
+| `--namespace NAME` | `devkit spec new`, `devkit spec proposal new` | Writes the bundle's `namespace` field (`CAP-DLV-spec-bundles`, `CAP-DLV-proposal-planning`). Omitted, the field is the namespace the current directory selects (`CAP-DOCS-namespaces`, the rule on the default selection), and none outside every package. |
 
 ### 4.3 Output
 
@@ -149,11 +149,11 @@ with a `[[tool.docs.namespaces]]` and a `[[tool.docs.evidence.sources]]` example
 The `devkit.context_documents` entry point `docs`
 (`devkit_docs.features.documents.services.context_documents.provide(root, working, directory)`) answers
 `devkit get-context` for a `docs/`-rooted declared directory (`CAP-DIST-context-and-playbooks`): it MUST return
-the mirror `docs/packages/<name>/<rest>` of the namespace the working directory selects (rule 3.3, item 3) to list
-and the other registered namespaces' mirrors to mention; when the working directory selects none, nothing to list
-and every registered namespace's mirror to mention; and nothing without registered namespaces or for another
-directory. A malformed registry raises `DOCS_CONFIG_INVALID`, which the command reports as a
-`CONTEXT_DOCUMENTS_EXTENSION_FAILED` warning.
+the mirror `docs/packages/<name>/<rest>` of the namespace the working directory selects (`CAP-DOCS-namespaces`, the
+rule on the default selection) to list and the other registered namespaces' mirrors to mention; when the working
+directory selects none, nothing to list and every registered namespace's mirror to mention; and nothing without
+registered namespaces or for another directory. A malformed registry raises `DOCS_CONFIG_INVALID`, which the
+command reports as a `CONTEXT_DOCUMENTS_EXTENSION_FAILED` warning.
 
 Formal roles have the same canonical homes under every registered docs root: `designs/<area>/DESIGN-<slug>/design.md`
 bundles, `domain/<area>/DOMAIN-<slug>.md` and flat `operations/OPS-<slug>.md` (`ADR-area-scoped-design-bundles`).

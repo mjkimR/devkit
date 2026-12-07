@@ -66,7 +66,9 @@ The choice is prefixed archetypes with role overlays, supporting optional role l
 - Host support status and subagent model levels use existing distribution contracts. No native enforcement or model
   savings is inferred from registration alone.
 
-`CAP-DLV-adaptive-development` rules 1, 12, 13 and 23 and its reusable-agent interface restate these clauses;
+`CAP-DLV-adaptive-development#explicit-selection`, `CAP-DLV-adaptive-development#coordinator-led-delegation`,
+`CAP-DLV-adaptive-development#role-boundaries` and `CAP-DLV-adaptive-development#reusable-execution-contracts` and its
+reusable-agent interface restate these clauses;
 `UC-advance-an-idea` extensions 5b through 5b4 cover optional teams and fallback. `ARCH-05-2-components`
 restates bundle ownership. The partial-supersession statement below names the replaced role-set and role-authority clauses.
 

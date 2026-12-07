@@ -18,11 +18,11 @@ error code that selects the owner.
 
 | Symptom or state | Discriminating evidence | Next useful owner |
 | --- | --- | --- |
-| Default run reports `mode=lexical` | The run passed `--mode auto` or no `--mode`. Rerun the query with `--mode hybrid` and route by that result (rows below). | `CAP-DOCS-document-search` §3 rule 5; `CAP-SRCH-document-search` §2 |
-| Search extra not importable | The explicit `--mode hybrid` run fails with `SEARCH_EXTRA_MISSING` and exit `2`. | The [reference row](../development/reference/search.md#error-codes) for `SEARCH_EXTRA_MISSING` and the advisory's own `[FIX]`. Which requirement carries the extra: `CAP-SRCH-document-search` §4 Model packages, `CAP-DOCS-document-search` §3 rule 5. |
+| Default run reports `mode=lexical` | The run passed `--mode auto` or no `--mode`. Rerun the query with `--mode hybrid` and route by that result (rows below). | `CAP-DOCS-document-search#modes`; `CAP-SRCH-document-search` §2 |
+| Search extra not importable | The explicit `--mode hybrid` run fails with `SEARCH_EXTRA_MISSING` and exit `2`. | The [reference row](../development/reference/search.md#error-codes) for `SEARCH_EXTRA_MISSING` and the advisory's own `[FIX]`. Which requirement carries the extra: `CAP-SRCH-document-search` §4 Model packages, `CAP-DOCS-document-search#modes`. |
 | No package registers the model | The explicit `--mode hybrid` run fails with `SEARCH_MODEL_NOT_FOUND` and exit `2`. | The reference row for `SEARCH_MODEL_NOT_FOUND` and the advisory's `[FIX]`; `CAP-SRCH-document-search` §4 Model packages |
 | Model package broken | `SEARCH_MODEL_INVALID` in `auto`, `dense` or `hybrid` mode, `auto` included because auto never falls back on it; a `--mode lexical` run never loads the model and does not report it. The message names the model and the cause: missing or malformed files, an import failure, or two packages registering one name. | The reference row for `SEARCH_MODEL_INVALID` and the advisory's `[FIX]`; `CAP-SRCH-document-search` §4 Model packages, §5 (an editable install builds without the model files) |
-| Lexical was requested | The command line carried `--mode lexical`. `mode=` names the ranking that ran, so this is no fallback. | `CAP-DOCS-document-search` §3 rule 5 |
+| Lexical was requested | The command line carried `--mode lexical`. `mode=` names the ranking that ran, so this is no fallback. | `CAP-DOCS-document-search#modes` |
 | Explicit run succeeds while an earlier auto run was lexical | The explicit `--mode hybrid` run prints `mode=hybrid`. Auto loads the model through the same path as the explicit run, so the earlier run used another environment (for example another `uv` project or virtual environment). | `CAP-SRCH-document-search` §2 |
 
 Read the actual advisory before acting; the install or reinstall step and its target requirement stay with the
@@ -39,7 +39,7 @@ their first line:
 [SEARCH: query=override mode=hybrid count=2]
 ```
 
-`CAP-DOCS-document-search` §4.2 owns this line. `CAP-DOCS-document-search` §3 rule 5 makes `mode=` the ranking
+`CAP-DOCS-document-search` §4.2 owns this line. `CAP-DOCS-document-search#modes` makes `mode=` the ranking
 that ran, never `auto`; `--format json` carries the same value as `"mode": "hybrid"` (§4.3). The observation is the
 mode, not the hits: `count=0` with exit `0` is still a successful search (§4.5).
 

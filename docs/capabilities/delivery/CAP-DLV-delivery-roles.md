@@ -99,7 +99,7 @@ The `Skill` column reads from the role file or contract.
 | Role | Subagent | Skill | Default model level / effort | Writes | Envelope kind |
 | --- | --- | --- | --- | --- | --- |
 | `challenger` | `reviewer` | none: the procedure is in the role file or contract | inherit | nothing | `challenger` |
-| `reconcile-reviewer` | `reviewer` | `spec-sync` | inherit | nothing: verifies the implementer's reconcile at `medium`/`high`, subject to `CAP-DLV-delivery-workflows` rule 15 | `reconcile-check` |
+| `reconcile-reviewer` | `reviewer` | `spec-sync` | inherit | nothing: verifies the implementer's reconcile at `medium`/`high`, subject to `CAP-DLV-delivery-workflows#activity-effort-sets-the-review-never-the-floor` | `reconcile-check` |
 | `code-reviewer` | `reviewer` | `spec-review` | inherit | nothing but throwaway probe tests in its round's own subdirectory, or its lens's subdirectory within it, of the ignored probe path the payload names, read by no other round, left for worktree removal and never the unit's tests: verifies implementation against requirements and checks | `review`, `reverify`, or a message for a session |
 | `scout` | `scout` | none: the procedure is in the role file or contract | compact / inherited | nothing, or the proposal's `materials/` on request | `scout` |
 | `ux-reviewer` | `reviewer` | `spec-ux-review` | inherit | nothing: walks the use cases through the drafted screens and scores the rubric, before code, as an optional delegation | `ux-review` |
@@ -322,9 +322,11 @@ enforcement; no persistent-grant or native confinement guarantee follows.
 
 Stages delegate to `code-reviewer` (`review-refine`), `reconcile-reviewer` (`living-spec-draft`, as verifier) and `scout`
 (`spike`); `challenger` has no stage of its own (its return is recorded at `spike`) and is delegated as the Planning effort asks
-(at `medium` and `high`, `CAP-DLV-delivery-workflows` rule 15); `ux-reviewer` has no stage either and is delegated before code when screens are
-drafted (`CAP-DLV-delivery-workflows` rule 15). `triage` and `decomposer` have no stage: Backlog delegates them from a clean checkout, `triage`
-above 5 open feedback items on a host that runs it natively, `decomposer` for a merged `needs_decompose` return, the
+(at `medium` and `high`, `CAP-DLV-delivery-workflows#activity-effort-sets-the-review-never-the-floor`); `ux-reviewer`
+has no stage either and is delegated before code when screens are drafted
+(`CAP-DLV-delivery-workflows#activity-effort-sets-the-review-never-the-floor`). `triage` and `decomposer` have no stage:
+Backlog delegates them from a clean checkout, `triage` above 5 open feedback items on a host that runs it natively,
+`decomposer` for a merged `needs_decompose` return, the
 user's request to split or a screen that found separate goals; the Host verifies the return, applies only what the user decides and names
 the role in the Backlog commit body, with no envelope. Implementation stages keep
 `role: developer`; the orchestration mode hands their turn to a worker. `[DELEGATE: role=<role> isolation=...]` in

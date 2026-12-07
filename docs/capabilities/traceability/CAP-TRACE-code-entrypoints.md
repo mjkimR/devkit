@@ -98,9 +98,10 @@ Phase `linter`, severity `error`, not fixable (`CAP-GOV-spec-rules`).
 it, or are a directory containing it (`CAP-DOCS-document-lookup`). The path need not exist, so a deleted file still
 finds its documents; it MUST follow the path contract (`DOCS_ENTRYPOINTS_PATH_INVALID`).
 
-Every retired entrypoint-bearing document remains subject to liveness checks (section 3.2 rule 5); remove or replace
-obsolete declarations in the same change that deletes their source. Historical coordinates belong in prose with a source commit. Paths identify where to
-read and do not prove semantic correctness or a public adapter boundary.
+Every retired entrypoint-bearing document remains subject to liveness checks
+(`CAP-TRACE-code-entrypoints#planned-entrypoints`); remove or replace obsolete declarations in the same change that
+deletes their source. Historical coordinates belong in prose with a source commit. Paths identify where to read and
+do not prove semantic correctness or a public adapter boundary.
 
 ### 3.4 Derivation Inputs
 
@@ -123,7 +124,8 @@ joins them.
      literal path. A note following whitespace can record `(scope extension: <reason>)` against the preceding
      path and its checklist ordinal. The wave check owns graph and handoff-tail validation.
 2. **Skipped entries** (`kind=boundary`): `not-a-path` (empty, `N/A`, `none`), `invalid-path` (section 3.1, globs
-   included), `excluded-tree` (`.`, `docs/...`, `specs/...`) and `managed-output` (rule 6).
+   included), `excluded-tree` (`.`, `docs/...`, `specs/...`) and `managed-output`
+   (`CAP-TRACE-code-entrypoints#managed-outputs`).
 3. **Candidates**: each path counts once per bundle, with the first task naming it. A candidate under another
    candidate of the same bundle is folded into the shortest such ancestor (`folded_into`).
 4. **Reconcile document side**: Every `reconcile.md` target (the shape `RULE-reconcile-contract` checks: `targets` of
@@ -177,7 +179,8 @@ supplied `relative` diagnostic path. It does not normalize paths or change the r
    - A `--code` path that equals a folded candidate of a document unfolds it, so `--apply` can write it.
    - A `--code` path that contains no candidate of a document but lies under one becomes a candidate of that
      document: a doorway file under a directory `_Boundary`. It takes the `spec` and `task` (or `count` and
-     `specs`) of the nearest such candidate; its `state` and `exists` follow rule 5 of section 3.4.
+     `specs`) of the nearest such candidate; its `state` and `exists` follow
+     `CAP-TRACE-code-entrypoints#pairs`.
    - When a `--code` path then equals, contains and lies under no candidate (of the `--target` documents with
      `--apply`), the run is refused with `SPEC_ENTRYPOINTS_CODE_UNMATCHED` before anything is written, listing every
      such value. It is a refusal, not a notice, as `--target` and a trailing-`/` code are: a notice would exit `0`
@@ -190,10 +193,10 @@ supplied `relative` diagnostic path. It does not normalize paths or change the r
 
 1. Nothing MUST be written without `--apply`.
 2. With `--apply`, for each document (only those named by `--target`: an ID, an alias, which resolves to its canonical
-   document (`CAP-DOCS-document-model` section 3.5 rule 6), or a workspace-relative path; the document MUST be among
-   the derived documents before `--code`/`--exclude`, else `SPEC_ENTRYPOINTS_TARGET_UNKNOWN`), the `new` pairs
-   whose path exists and is not folded are appended to the document's `entrypoints`: directories with a trailing `/`,
-   sorted, after the existing entries.
+   document (`CAP-DOCS-document-model#declaration-across-contracts`), or a workspace-relative path; the document MUST
+   be among the derived documents before `--code`/`--exclude`, else `SPEC_ENTRYPOINTS_TARGET_UNKNOWN`), the `new`
+   pairs whose path exists and is not folded are appended to the document's `entrypoints`: directories with a
+   trailing `/`, sorted, after the existing entries.
 3. An addition that an existing entry or another addition already covers is dropped, so one apply never lists a
    directory and files inside it.
 4. Folded and missing paths are reported as `kind=apply` with `reason=folded` or `missing-path`.

@@ -34,7 +34,16 @@ development approach, and no other asset of the bundle names or suggests it.
 
 `ADR-adaptive-development-and-research` owns the bundle's product-iteration contents and its retained approach check
 and current context, linking a research material by its ID, and the approach, bundle, entry and context-file names.
-`ADR-adaptive-assignment-commands` owns the command group and recording steps; `ADR-adaptive-requires-document-system` owns the dependency and document defaults in rules 2, 30 and 31. The import entry with its playbook (rules 32 to 43) keeps this capability as its contract.
+`ADR-adaptive-assignment-commands` owns the command group and recording steps; `ADR-adaptive-requires-document-system`
+owns the dependency and document defaults in `CAP-DLV-adaptive-development#independent-installation`,
+`CAP-DLV-adaptive-development#governing-documents` and `CAP-DLV-adaptive-development#current-state-documents`. The
+import entry with its playbook (`CAP-DLV-adaptive-development#explicit-import-entry`,
+`CAP-DLV-adaptive-development#approach-independence`, `CAP-DLV-adaptive-development#untrusted-source`,
+`CAP-DLV-adaptive-development#header-inventory`, `CAP-DLV-adaptive-development#fit-recommendation`,
+`CAP-DLV-adaptive-development#one-selection-round`, `CAP-DLV-adaptive-development#target-form`,
+`CAP-DLV-adaptive-development#archetype-mapping`, `CAP-DLV-adaptive-development#removed-authority`,
+`CAP-DLV-adaptive-development#provenance-and-license`, `CAP-DLV-adaptive-development#project-owned-placement` and
+`CAP-DLV-adaptive-development#validation-and-trial`) keeps this capability as its contract.
 `ADR-skill-local-swarm-roles` owns reusable execution agents and optional role leads;
 `ADR-coordinator-led-adaptive-delegation` owns active delegation without fixed nesting or child-budget rules;
 `ADR-worktree-isolated-parallel-workers` owns isolated writers and aggregate verification.
@@ -213,8 +222,13 @@ and current context, linking a research material by its ID, and the approach, bu
     integration, and WHEN the direction is dropped, it MUST remove the planned rule or delete or retire the planned
     document. Test: `packages/devkit-adaptive/tests/integration/bundles/test_adaptive_dev_documents.py`.
 
-Rules 33 to 41 and 43 bind the agent; `packages/devkit-adaptive/tests/integration/bundles/test_adaptive_import.py`
-asserts that the entry and the playbook state each directive.
+`CAP-DLV-adaptive-development#approach-independence`, `CAP-DLV-adaptive-development#untrusted-source`,
+`CAP-DLV-adaptive-development#header-inventory`, `CAP-DLV-adaptive-development#fit-recommendation`,
+`CAP-DLV-adaptive-development#one-selection-round`, `CAP-DLV-adaptive-development#target-form`,
+`CAP-DLV-adaptive-development#archetype-mapping`, `CAP-DLV-adaptive-development#removed-authority`,
+`CAP-DLV-adaptive-development#provenance-and-license` and `CAP-DLV-adaptive-development#validation-and-trial` bind the
+agent; `packages/devkit-adaptive/tests/integration/bundles/test_adaptive_import.py` asserts that the entry and the
+playbook state each directive.
 
 Distribution checks enforce file/metadata contracts. Clarification, evidence, optionality, resume, document linkage and
 import judgment are semantic agent contracts; keyword assertions alone do not establish them.

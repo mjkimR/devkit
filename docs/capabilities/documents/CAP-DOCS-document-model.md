@@ -88,25 +88,25 @@ become graph edges.
    `--history` is passed; the rules check them only when they are named as explicit targets. The bundle's
    `feedback/` directory is the exception: observations may remain open after the bundle completes,
    so its feedback MUST NOT become historical through the bundle's status (`SPEC-open-feedback-and-progress`); open
-   feedback stays current, and feedback of a terminal status is historical by rule 8. Milestones whose status is done or dropped are also historical: hidden from browsing/search by default, resolvable and available with `--history`; rules check them only when explicitly targeted. A user-decided merge into a broader theme milestone MAY delete one; its ID then resolves as an alias of the theme (`ADR-roadmap-and-milestones-ledger`).
+   feedback stays current, and feedback of a terminal status is historical by `CAP-DOCS-document-model#terminal-statuses`. Milestones whose status is done or dropped are also historical: hidden from browsing/search by default, resolvable and available with `--history`; rules check them only when explicitly targeted. A user-decided merge into a broader theme milestone MAY delete one; its ID then resolves as an alias of the theme (`ADR-roadmap-and-milestones-ledger`).
 8. **Terminal statuses**: a document whose own status is terminal for its kind, compared case-insensitively, is
    historical for browsing and search whatever bundle holds it: feedback `resolved`, `promoted`, `dismissed` and `forwarded`,
    decision `superseded`, proposal `rejected`, and `retired` for capability, use case, UX, architecture, design,
    domain and operations documents (`ADR-terminal-statuses-are-historical`, `ADR-living-spec-lifecycle-status`).
    Browsing and search MUST hide it unless `--history` is passed (or `list --status` names its status,
    `CAP-DOCS-document-lookup`); its ID stays resolvable and its references queryable while the document exists.
-   Eligible resolved feedback may be deleted during consolidation (`ADR-feedback-lifecycle-ledger`). Unlike rule 7,
-   the rules keep checking it on every run, except where a rule names a status it does not check
-   (`CAP-GOV-spec-rules`).
+   Eligible resolved feedback may be deleted during consolidation (`ADR-feedback-lifecycle-ledger`). Unlike
+   `CAP-DOCS-document-model#historical-documents`, the rules keep checking it on every run, except where a rule names
+   a status it does not check (`CAP-GOV-spec-rules`).
 
 9. **Steering documents**: `docs/steering/` holds project-wide background that is neither a contract nor evidence
    (`ADR-steering-documents`): one Markdown file per topic directly in the directory, with only `title` and
-   `summary` frontmatter and no `id`, so by rule 3 none is a document, and none is a search candidate. The glossary
-   (`glossary.md`, with the search synonyms `glossary.yaml`) is its first member. A registered namespace keeps its
-   package background in `docs/packages/<name>/steering/` under the same shape (`ADR-namespace-steering-directories`,
-   `CAP-DOCS-namespaces` 3.4), including optional `steering/glossary.md`, `steering/glossary.yaml` and
-   `steering/ux-objects.md` (`ADR-namespace-steering-registers`). Root and selected namespace registers are read
-   together; a package glossary definition applies only to that package.
+   `summary` frontmatter and no `id`, so by `CAP-DOCS-document-model#identity` none is a document, and none is a
+   search candidate. The glossary (`glossary.md`, with the search synonyms `glossary.yaml`) is its first member. A
+   registered namespace keeps its package background in `docs/packages/<name>/steering/` under the same shape
+   (`ADR-namespace-steering-directories`, `CAP-DOCS-namespaces` 3.4), including optional `steering/glossary.md`,
+   `steering/glossary.yaml` and `steering/ux-objects.md` (`ADR-namespace-steering-registers`). Root and selected
+   namespace registers are read together; a package glossary definition applies only to that package.
    `devkit get-context docs` lists every root steering file's `title` and `summary` and, inside a package, that
    namespace's (`CAP-DIST-context-and-playbooks`); `RULE-steering-documents` bounds each directory and
    `RULE-document-reference` resolves the IDs they cite (`CAP-GOV-spec-rules`).
@@ -203,8 +203,9 @@ all states; use `--status open` for the actionable backlog. Spec completion neve
 
 Decision status is `proposed`, `accepted`, `superseded`, `rejected` or `deprecated`. An ADR MUST get
 `status: superseded` and `superseded_by` only when a later ADR replaces all of its in-force decisions; it is then
-historical by rule 8. A later ADR that replaces only part of an earlier one names it in `supersedes` and states the
-replaced clauses in one fixed partial-supersession statement per target in Decision Outcome; the earlier ADR MUST stay `accepted`, so browsing and search still return its
+historical by `CAP-DOCS-document-model#terminal-statuses`. A later ADR that replaces only part of an earlier one
+names it in `supersedes` and states the replaced clauses in one fixed partial-supersession statement per target in
+Decision Outcome; the earlier ADR MUST stay `accepted`, so browsing and search still return its
 in-force clauses, MUST NOT carry `superseded_by`, and gains one body line per partial superseder, below its heading
 or at the affected statement: "Superseded in part by `ADR-<new>`: <the replaced clauses>."
 (`ADR-decision-ledger`, `ADR-partial-supersession-statements`).
@@ -225,7 +226,7 @@ consolidated member MUST name the member's replacement instead, and that replace
 "Superseded in part by" line. WHEN a consolidated member partially supersedes an ADR kept outside the run, its
 replacement MUST list that ADR in `supersedes`, and the kept ADR's pointer MUST name the replacement and repeat its statement text
 (`ADR-decision-ledger`). On a decision, `supersedes` and `superseded_by` are metadata the index
-does not read (section 3.3 rule 6 covers Unit anchors), so they do not add reference-graph edges.
+does not read (`CAP-DOCS-document-model#provenance` covers Unit anchors), so they do not add reference-graph edges.
 `devkit docs supersession` reads these relationships and statements independently (`CAP-DOCS-document-lookup`).
 `RULE-decision-supersession` MUST report inconsistent status and `superseded_by`, unresolved or malformed ADR
 replacement metadata, a `supersedes` target without superseded status or a matching partial pointer, and a partial
@@ -305,9 +306,9 @@ in the first segment. All three are Living Spec kinds in every docs root. A desi
 `<docs-root>/designs/<area>/DESIGN-<slug>/` with the anchor `design.md`, whose directory name is the ID. A domain
 document is `area`-scoped: the file `<docs-root>/domain/<area>/DOMAIN-<slug>.md`. Both MUST declare `area` equal to
 their area directory; an area is a directory name the project chooses, and no registry lists valid areas. Operations
-documents stay `flat` at `<docs-root>/operations/OPS-<slug>.md` and MUST omit `area`. Status follows section 3.1
-rule 10. Retirement moves the document into its root's archive (`CAP-DOCS-document-model#archive-placement`).
-Retirement hides default browse/search but keeps
+documents stay `flat` at `<docs-root>/operations/OPS-<slug>.md` and MUST omit `area`. Status follows
+`CAP-DOCS-document-model#living-spec-status`. Retirement moves the document into its root's archive
+(`CAP-DOCS-document-model#archive-placement`). Retirement hides default browse/search but keeps
 resolve/refs/aliases and governance checks active. Use prose and optional related_* successor edges for retirement,
 not ADR supersession. DOMAIN/OPS MUST omit entrypoints; DESIGN MAY declare safe existing workspace-relative paths.
 Role documents MUST omit proposal, decomposed_from, depends_on, milestone, supersedes and superseded_by. Existing
@@ -409,10 +410,10 @@ service, docs-to-spec import or implicit delivery lifecycle is introduced.
    of the ID. A quoted frontmatter value keeps its quote style; a bracket reference becomes a code-span reference
    (mapping an ID to itself converts the notation only). A rule citation keeps its fragment: only its document ID is
    replaced, and its bracket form is converted whole.
-9. **Rule resolution**: resolving a rule ID `<CAP ID>#<slug>` MUST resolve its document part as in rule 6, then
-   return the one rule of that capability with that slug, else raise `DOCS_RULE_UNRESOLVED` (the fragment is not a
-   valid slug, or no rule of the capability has it) or `DOCS_RULE_DUPLICATE` (several rules share it; `[TARGET]` lists
-   their lines) (`ADR-rule-references`).
+9. **Rule resolution**: resolving a rule ID `<CAP ID>#<slug>` MUST resolve its document part as in
+   `CAP-DOCS-document-model#resolution`, then return the one rule of that capability with that slug, else raise
+   `DOCS_RULE_UNRESOLVED` (the fragment is not a valid slug, or no rule of the capability has it) or
+   `DOCS_RULE_DUPLICATE` (several rules share it; `[TARGET]` lists their lines) (`ADR-rule-references`).
 
 ### 3.5 Aliases
 
@@ -436,10 +437,11 @@ service, docs-to-spec import or implicit delivery lifecycle is introduced.
    `reconcile.md`). An ADR gains aliases from its PADR at handoff (`CAP-DLV-proposal-planning`) or, as a consolidation
    replacement, lists the IDs of the ADRs it retires (`ADR-decision-ledger`). One `devkit rules fix` then moves current documents to the new ID.
    The current documents it rewrites include ADRs and PADRs (`ADR-decision-ledger`) and the
-   `feedback/` files of every spec bundle, whatever the bundle's or the feedback's status (section 3.1, rules 7 and
-   8), so a rename's write scope owns every path that references the old ID except historical files (completed spec
-   bundles outside `feedback/`, done or dropped milestones) and materials, which stay as written and resolve through
-   the alias. `uv run devkit docs refs <old-id> --direction in -n 0` lists the referencing paths, those included.
+   `feedback/` files of every spec bundle, whatever the bundle's or the feedback's status
+   (`CAP-DOCS-document-model#historical-documents` and `CAP-DOCS-document-model#terminal-statuses`), so a rename's
+   write scope owns every path that references the old ID except historical files (completed spec bundles outside
+   `feedback/`, done or dropped milestones) and materials, which stay as written and resolve through the alias.
+   `uv run devkit docs refs <old-id> --direction in -n 0` lists the referencing paths, those included.
    The same fix rewrites the old ID where an unindexed quick reference (`docs/development/`, `guides/`, package and
    tool READMEs by default; `CAP-GOV-spec-rules`) cites it in a code span. A manual sweep (`rg <old-id>`) still
    covers plain-text mentions, feedback `target` fields included, and every ID-free file outside the configured quick
@@ -460,9 +462,9 @@ service, docs-to-spec import or implicit delivery lifecycle is introduced.
 
 1. **Rule population**: in the body of a capability document, every list item that starts at column 0 with
    `<number>. ` and whose text opens with a bold span MUST be a rule, in any section. Bullets, indented (nested)
-   items, numbered items without a leading bold span, and lines the prose exclusions of section 3.3 rule 4 mask as
-   code or comments MUST NOT be rules; a nested item belongs to the rule containing it. Other kinds have no rules
-   (`ADR-capability-rule-ids`).
+   items, numbered items without a leading bold span, and lines the prose exclusions of
+   `CAP-DOCS-document-model#prose-exclusions` mask as code or comments MUST NOT be rules; a nested item belongs to the
+   rule containing it. Other kinds have no rules (`ADR-capability-rule-ids`).
 2. **Rule name**: a rule's name is the content of its leading bold span only; text after the closing `**` (the body,
    a marker, a parenthesis) never changes it.
 3. **Rule slug**: the slug MUST be computed from the name by keeping code-span text without its backticks, dropping
@@ -479,24 +481,25 @@ service, docs-to-spec import or implicit delivery lifecycle is introduced.
    or generated file stores them.
 7. **Slug collisions**: a slug shared by two rules of one document, or a name that yields no slug, is an error of
    `RULE-capability-rule-ids` (`CAP-GOV-spec-rules`); no suffix is added automatically.
-8. **Rule markers**: a marker is a square-bracket span on a rule's item line, as the prose exclusions of section 3.3
-   rule 4 mask it, right after the closing `**` of the bold span and separated from it by whitespace or by one `:` and
-   whitespace, with nothing else between and not followed by `:`. The canonical form is `N. **Name**: [planned] <rule
-   text>`; `N. **Name.** [planned]` and `N. **Name** [planned]` are also read. The lower-case keywords are `planned` and
-   `partial`, each followed by `]`, `:` or whitespace. A bare `[planned]` marks behavior not built yet and names no work
-   item; a bare `[partial]` marks a rule that holds only in part as a lasting state, its limit stated in the rule text.
-   A planned rule that changes a current rule has a different bold name and the first sentence `Replaces **<current
-   name>**.`. At most one marker per rule: a second bracket after it is rule text. The marker never changes the rule
-   name, slug or ID (`ADR-bare-planned-markers`).
-9. **Marker lookalikes**: a bracket at the marker position that opens with a keyword but does not match rule 8 (an
-   argument after the keyword, a legacy `[planned: <ID>]` included, a wrong separator, no closing `]`) MUST still be a
-   marker of that keyword, malformed, so it surfaces as a hygiene notice (`CAP-GOV-spec-rules` section 3.18) instead of
-   reading as current behavior, and text inside its bracket (to the end of the item line when it has no closing `]`)
-   MUST NOT yield a reference. Marker text anywhere else (rule text, prose, bullets, nested and unnamed items, fenced or
-   indented code, HTML comments, inline code, an escaped bracket, other document kinds) MUST NOT be a marker.
+8. **Rule markers**: a marker is a square-bracket span on a rule's item line, as the prose exclusions of
+   `CAP-DOCS-document-model#prose-exclusions` mask it, right after the closing `**` of the bold span and separated
+   from it by whitespace or by one `:` and whitespace, with nothing else between and not followed by `:`. The
+   canonical form is `N. **Name**: [planned] <rule text>`; `N. **Name.** [planned]` and `N. **Name** [planned]` are
+   also read. The lower-case keywords are `planned` and `partial`, each followed by `]`, `:` or whitespace. A bare
+   `[planned]` marks behavior not built yet and names no work item; a bare `[partial]` marks a rule that holds only
+   in part as a lasting state, its limit stated in the rule text. A planned rule that changes a current rule has a
+   different bold name and the first sentence `Replaces **<current name>**.`. At most one marker per rule: a second
+   bracket after it is rule text. The marker never changes the rule name, slug or ID (`ADR-bare-planned-markers`).
+9. **Marker lookalikes**: a bracket at the marker position that opens with a keyword but does not match
+   `CAP-DOCS-document-model#rule-markers` (an argument after the keyword, a legacy `[planned: <ID>]` included, a
+   wrong separator, no closing `]`) MUST still be a marker of that keyword, malformed, so it surfaces as a hygiene
+   notice (`CAP-GOV-spec-rules` section 3.18) instead of reading as current behavior, and text inside its bracket (to
+   the end of the item line when it has no closing `]`) MUST NOT yield a reference. Marker text anywhere else (rule
+   text, prose, bullets, nested and unnamed items, fenced or indented code, HTML comments, inline code, an escaped
+   bracket, other document kinds) MUST NOT be a marker.
 10. **Marker record**: each rule record MUST carry `marker` (`planned`, `partial` or null) and `malformed` (true for a
-    lookalike of rule 9) and no work ID; no reference record carries a `marker` field, because a marker yields no
-    reference; the parse memo stores both fields (section 3.4).
+    lookalike of `CAP-DOCS-document-model#marker-lookalikes`) and no work ID; no reference record carries a `marker`
+    field, because a marker yields no reference; the parse memo stores both fields (section 3.4).
 
 ## 4. Interfaces & Data Contracts
 
@@ -506,7 +509,7 @@ service, docs-to-spec import or implicit delivery lifecycle is introduced.
 | --- | --- | --- |
 | `id` | string | The document ID. |
 | `reconcile_id` | string | The ID of a reconcile record (used when `id` is absent). |
-| `status` | string | Lifecycle status (section 3.1 rule 10 for Living Spec kinds); `completed` on a `spec.md` makes its bundle historical, its feedback aside; a terminal status makes the document historical for browsing (rule 8). |
+| `status` | string | Lifecycle status (`CAP-DOCS-document-model#living-spec-status` for Living Spec kinds); `completed` on a `spec.md` makes its bundle historical, its feedback aside; a terminal status makes the document historical for browsing (`CAP-DOCS-document-model#terminal-statuses`). |
 | `title` | string | Display title (any language). |
 | `summary` | string | One or two English sentences; embedded by search. |
 | `area` | string | Area of a capability, use case, UX, design or domain document (its area directory). |
@@ -523,7 +526,7 @@ service, docs-to-spec import or implicit delivery lifecycle is introduced.
 Commands that print documents in JSON use the record `id`, `kind`, `path` (workspace-relative), `status`, `title`,
 `area`, `summary`; an absent or non-string value is `""`. A reference is `target`, `source`, `path`, `field`, `line`,
 `column`, `bracket` (`true` for the bracket form) and `rule` (the fragment of a rule citation as written, `null`
-otherwise); a rule marker yields no reference (section 3.6 rule 9).
+otherwise); a rule marker yields no reference (`CAP-DOCS-document-model#marker-lookalikes`).
 
 ### 4.3 Error Codes
 

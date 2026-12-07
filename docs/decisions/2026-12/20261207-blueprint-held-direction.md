@@ -25,7 +25,8 @@ overlay of `SPEC-active-work-cli-overlay` (a `depends_on` prerequisite still in 
 and accepted proposals and open specs on each Living Spec document their `target-docs.md` `targets` name, across
 the base and local `plan-*`/`dev-*` branches) supplies the visibility the in-body placement gave. The milestone
 also asks for Doc-first authoring of `status: planned` documents and `[planned]` rules at `sdd-session` depth, which
-`CAP-DLV-delivery-workflows` rule 13 forbids today ("a Living Spec change raises the depth to `spec`").
+`CAP-DLV-delivery-workflows#a-session-has-no-unit-and-no-artifacts` forbids today ("a Living Spec change raises the
+depth to `spec`").
 
 ## 2. Decision Drivers
 
@@ -72,10 +73,11 @@ Chosen: B.
    frontmatter in the documents its `reconcile.md` targets, and records each as delivered, kept with a reason or
    removed; `devkit docs refs <SPEC ID> --direction in` is no longer the way to find them, and an undelivered
    planned rule stays as it is instead of being removed or re-pointed. The `spec-sync` evidence check of
-   `CAP-DLV-delivery-workflows` rule 15 selects each rule the change adds or replaces from its blueprint drafts as
-   well as each rule whose `[planned]` marker it removes. →
+   `CAP-DLV-delivery-workflows#activity-effort-sets-the-review-never-the-floor` selects each rule the change adds or
+   replaces from its blueprint drafts as well as each rule whose `[planned]` marker it removes. →
    `CAP-DLV-delivery-workflows` section 3, rule **Spec-sync settles planned direction in its targets** (MUST); the
-   evidence-check sentence has no carrier, because `SPEC-opt-in-contract-evidence` retired that check from rule 15.
+   evidence-check sentence has no carrier, because `SPEC-opt-in-contract-evidence` retired that check from
+   `CAP-DLV-delivery-workflows#activity-effort-sets-the-review-never-the-floor`.
 6. **Nothing to restore or delete**: a Planning return for decomposition restores no capability file, and a
    supersede or abandon close of an accepted proposal deletes no planned rule, because none was written; a
    rejected Planning branch holds nothing outside the proposal directory. Work started before this decision is the

@@ -27,8 +27,8 @@ silent degradation.
 
 - The same tree and configuration give the same statuses on every host, or no statuses.
 - One stable code and a deterministic `[FIX]` for an agent to act on (`ARCH-08-1-agent-output`).
-- Consistency with the existing collection failures (`EVIDENCE_COLLECTION_FAILED`, 3.5 rule 3 of
-  `CAP-DOCS-contract-evidence`).
+- Consistency with the existing collection failures (`EVIDENCE_COLLECTION_FAILED`,
+  `CAP-DOCS-contract-evidence#lookup-without-collection`).
 
 ## 3. Considered Options
 

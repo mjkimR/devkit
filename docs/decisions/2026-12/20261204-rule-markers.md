@@ -73,11 +73,11 @@ Chosen: position A, storage A, `partial` (a), surface (b).
    by one `:` and whitespace, with nothing else between, and not followed by `:`. The canonical written form is
    `N. **Name**: [planned: <ID>] <rule text>`; `N. **Name.** [planned: <ID>] <rule text>` and
    `N. **Name** [planned: <ID>] <rule text>` are also read. A bracket followed by `:` (`**Name** [planned: <ID>]:`)
-   is a link label that `CAP-DOCS-document-model` 3.3 rule 4 masks, so it is never a marker and rule 4 stays as
-   written; `capability-writing` shows only the canonical form. Two keywords exist, lower case: `planned` and
-   `partial`, each followed by `]`, `:` or whitespace, so a word such as `[partially` is not a keyword. At most one
-   marker per rule; a second bracket after it is rule text. Markers are read from the masked lines, like other body
-   references.
+   is a link label that `CAP-DOCS-document-model#prose-exclusions` masks, so it is never a marker and
+   `CAP-DOCS-document-model#prose-exclusions` stays as written; `capability-writing` shows only the canonical form. Two
+   keywords exist, lower case: `planned` and `partial`, each followed by `]`, `:` or whitespace, so a word such as
+   `[partially` is not a keyword. At most one marker per rule; a second bracket after it is rule text. Markers are read
+   from the masked lines, like other body references.
 2. **`planned`**: `[planned: <ID>]` with exactly one document ID. The rule states behavior that is not current; the ID
    names the work that will deliver it. The base branch carries only rules whose ID names an accepted proposal or a
    spec that is not completed; a proposal under review writes them on its own Planning branch

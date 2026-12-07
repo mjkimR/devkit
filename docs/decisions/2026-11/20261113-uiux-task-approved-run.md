@@ -40,24 +40,26 @@ workflow departure on its own.
 
 - Before product edits or write-capable delegation, the coordinator announces the outside-workflow procedure and
   obtains the user's explicit route choice for this task, reusing an exact instruction already given. Without an
-  answer or approval channel, dependent edits wait. → `CAP-DLV-uiux-improvement` rule 20 (MUST).
+  answer or approval channel, dependent edits wait. → `CAP-DLV-uiux-improvement#task-route-choice` (MUST).
 - Requested inline, accepted delegated and explicitly requested setup/cleanup changes follow the selected route,
   retaining product constraints and host permissions. Selecting or invoking the bundle alone changes no configured
-  approach or workflow policy. → `CAP-DLV-uiux-improvement` rules 3 and 19 (MUST).
+  approach or workflow policy. → `CAP-DLV-uiux-improvement#consumer-authority` and
+  `CAP-DLV-uiux-improvement#user-requested-setup-and-cleanup` (MUST).
 - The outside route uses the improvement loop and applicable project checks and before/after interface verification;
-  independent roles and reviews remain optional, with missing coverage reported. → `CAP-DLV-uiux-improvement`
-  rules 6 (MAY), 11 (MUST) and 12 (SHOULD).
+  independent roles and reviews remain optional, with missing coverage reported.
+  → `CAP-DLV-uiux-improvement#optional-perspectives` (MAY), `CAP-DLV-uiux-improvement#verification` (MUST) and
+  `CAP-DLV-uiux-improvement#qualified-completion` (SHOULD).
 - Work beyond the approved goal or a change to a user constraint needs a new decision before the dependent edit.
-  → `CAP-DLV-uiux-improvement` rule 21 (MUST).
+  → `CAP-DLV-uiux-improvement#scope-growth` (MUST).
 - Route choice grants no commit, integration or publication authority. The coordinator reuses current task authority
-  or asks once for the named remaining effects before acting. → `CAP-DLV-uiux-improvement` rule 22 (MUST).
+  or asks once for the named remaining effects before acting. → `CAP-DLV-uiux-improvement#git-effects` (MUST).
 - Stale consumer OOUX and UX documents remain unedited in the run and are reported with the affected statement and a
   concrete separate follow-up through the consumer's documentation process where one exists or a separate task
   otherwise; no follow-up record is created without a separate request.
-  → `CAP-DLV-uiux-improvement` rule 17 (MUST).
+  → `CAP-DLV-uiux-improvement#coordinator-acceptance` (MUST).
 - The selected route determines whether consumer pre-implementation workflow steps apply; the Impeccable brief,
   permission boundaries, question/load routing and coordinator acceptance remain intact.
-  → `CAP-DLV-uiux-improvement` rules 16 and 17 (MUST).
+  → `CAP-DLV-uiux-improvement#session-brief-and-routing` and `CAP-DLV-uiux-improvement#coordinator-acceptance` (MUST).
 
 Supersedes in part `ADR-uiux-improvement-workflow-boundary`: Decision Outcome clause 2 unconditional continuation through the consumer development workflow. Selection-neutral workflow policy, no implicit Git authority and clauses 1, 3 and 4 remain in force.
 

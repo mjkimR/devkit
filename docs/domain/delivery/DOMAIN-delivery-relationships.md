@@ -16,7 +16,7 @@ provenance: each answers a different question, and handoff carries, relocates or
 
 A proposal and a spec are different Unit anchors: Planning settles a proposal's direction; handoff creates the spec
 bundle for Development. `CAP-DLV-proposal-handoff` §4.1 owns that transformation and its validation.
-A direct spec starts without a proposal or milestone membership (`CAP-DLV-spec-bundles` §3 rule 7).
+A direct spec starts without a proposal or milestone membership (`CAP-DLV-spec-bundles#optional-fields`).
 
 The anchor identifies the Unit. A checklist task ID identifies work within its enclosing spec.
 
@@ -53,5 +53,5 @@ either spec's Unit prerequisite.
 
 - `CAP-DOCS-document-model` §3.3 changes a relationship field or its graph.
 - `CAP-DLV-proposal-handoff` §4.1 changes how handoff carries, relocates or drops a relationship.
-- `CAP-DLV-spec-bundles` §3 rule 7 changes how a spec starts without a proposal.
+- `CAP-DLV-spec-bundles#optional-fields` changes how a spec starts without a proposal.
 - `CAP-DLV-spec-bundles` §4 changes the scope of a task ID, its dependency order or the use of its checklist ordinal.

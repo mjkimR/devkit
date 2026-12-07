@@ -53,7 +53,7 @@ Rename to consolidation with aliases, because it meets every driver at the cost 
   `ADR-feedback-lifecycle-ledger` and the `feedback-consolidation` playbook; no capability restates it.
 - The ADR consolidation groups and pointer rules of `CAP-DOCS-document-model` keep their clauses with the term
   replaced; the ledger ADRs are edited for wording only. → `CAP-DOCS-document-model` Decision supersession,
-  Consolidation groups (MUST) and section 3.5 rule 5
+  Consolidation groups (MUST) and `CAP-DOCS-document-model#renaming`
 - Retired alias IDs that carry the old word (ADR-adr-compaction, ADR-group-compaction-by-topic,
   ADR-closed-feedback-compacts-into-per-area-records-with-aliases and feedback aliases) stay as written: aliases are
   history.

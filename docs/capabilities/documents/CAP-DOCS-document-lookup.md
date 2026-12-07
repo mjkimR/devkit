@@ -120,7 +120,7 @@ changes an argument, output, code or exit status.
      its `[FIX]` (`SPEC-list-unknown-status`). The filter still applies as given, so a valid status no document carries yet
      gives an empty page plus the notice.
    - `--area/-a TEXT`: case-insensitive substring of the frontmatter `area`; a text no selected document's area
-     contains adds a notice (rule 5).
+     contains adds a notice (`CAP-DOCS-document-lookup#area-without-a-match`).
    - `--where FIELD=VALUE[,VALUE...]` (repeatable): documents whose frontmatter `FIELD` holds one of the values. The
      field name is case-sensitive; values are compared case-insensitively after trimming against the parsed value:
      a scalar's text, `true`/`false` for a boolean, the ISO 8601 form of a date or timestamp, any scalar element of a
@@ -128,11 +128,11 @@ changes an argument, output, code or exit status.
      or value MUST fail with `ARGUMENT_INVALID` (exit `2`, nothing on stdout).
    - `--history`: include historical documents: files of completed spec bundles, their feedback aside, done or
      dropped milestones, and documents of a terminal status (feedback `resolved`, `promoted`, `dismissed`,
-     `forwarded`; decision `superseded`; proposal `rejected`; `retired` Living Spec documents; `CAP-DOCS-document-model`
-     rules 7 and 8). Hidden by
-     default whatever kinds are selected, so `list feedback` and `list feedback spec` select alike
-     (`ADR-terminal-statuses-are-historical`). Historical IDs remain resolvable and their incoming membership
-     remains queryable.
+     `forwarded`; decision `superseded`; proposal `rejected`; `retired` Living Spec documents;
+     `CAP-DOCS-document-model#historical-documents` and `CAP-DOCS-document-model#terminal-statuses`). Hidden by default
+     whatever kinds are selected, so `list feedback` and `list feedback spec` select alike
+     (`ADR-terminal-statuses-are-historical`). Historical IDs remain resolvable and their incoming membership remains
+     queryable.
    - `--file PATH`: documents whose frontmatter `entrypoints` overlap the workspace-relative path: an entry equal to
      it, under it, or a directory containing it (whole path segments, case-sensitive; `CAP-TRACE-code-entrypoints`).
      The path need not exist, so a deleted file still finds its documents; a path that breaks the entrypoint path
@@ -140,7 +140,8 @@ changes an argument, output, code or exit status.
      any document is read. Only capabilities, use cases and canonical DESIGN documents declare `entrypoints`; DOMAIN/OPS do not.
    - `--namespace NAME` / `--all-namespaces`: the namespace selection (`CAP-DOCS-namespaces`). Default: the namespace
      of the current directory plus the global documents.
-   - `--active-work`: documents an active-work provider attaches at least one item to (3.7 rule 7).
+   - `--active-work`: documents an active-work provider attaches at least one item to
+     (`CAP-DOCS-document-lookup#list-opt-in`).
 3. **Order**: kind order (the table of `CAP-DOCS-document-model`), then, for feedback, `severity` (`critical`,
    `blocked`, `workaround`, `noise`, then any other or missing value, case-insensitive), then ID, then path.
 4. **Line fields**: `kind`, `status`, `path`, the fields a status overlay adds (3.6), `tasks` (`<checked>/<total>` of the `tasks.md` beside a spec, counted
@@ -193,8 +194,8 @@ changes an argument, output, code or exit status.
    declared status. Without a registered overlay, `list` shows the declared status.
 8. **devkit-spec's overlay**: devkit-spec registers `spec =
    devkit_spec.features.proposals.services.planning:planning_overlay`: a `draft` proposal whose `plan-<slug>` branch
-   exists, locally or fetched, is shown with `status=reviewing` and `planning_branch` (`CAP-DLV-proposal-planning`
-   rule 10, `ADR-document-system`).
+   exists, locally or fetched, is shown with `status=reviewing` and `planning_branch`
+   (`CAP-DLV-proposal-planning#discovery-is-dynamic`, `ADR-document-system`).
 
 ### 3.7 Active-Work Overlay (`show`, `list --active-work`)
 
@@ -276,7 +277,7 @@ string when the value holds whitespace, quotes, brackets, `=` or a backslash.
 | `resolve` | `documents` (document records: `id`, `kind`, `path`, `status`, `title`, `area`, `summary`, plus `alias`: the alias argument, `null` for a declared ID), `rules` (one per rule ID argument: `id` the canonical rule ID, `document`, `slug`, `name`, `path`, `line`, `document_status`, `alias`), `errors` (advisory objects), `notices` |
 | `supersession` | `id`, `supersedes`, `superseded_by` (records: `id`, `path`, `status`, `scope`, `line`, `text`), `notices` |
 | `refs` | `id` (the canonical document or rule ID), `direction`, `total`, `offset`, `limit`, `items` (`id`, `path`, `status`, `references`: `target`, `source`, `path`, `field`, `line`, `column`, `bracket`, `rule`; a rule marker yields no reference), `notices`; `path` and `status` are `null` for an ID no single document declares |
-| `list` | `total`, `hidden` (the page line's `hidden`), `offset`, `limit`, `namespace` (the selection, `null` for every namespace), `documents` (document records plus `namespace`, `historical` (`true` for a document historical by rule 7 or 8 of `CAP-DOCS-document-model`), `tasks` (spec records); proposal records also `task_kind`, `planning_effort`, `dev_effort`; feedback records also `severity`, `scope`, `target`; a key without a value is left out; the fields of a status overlay (3.6), its `status` replacing the declared one; with `--active-work` only, `active_work`: a list of `{"id", "kind", "status", "ref", "via"}`, `ref` `null` for the current checkout), `notices` |
+| `list` | `total`, `hidden` (the page line's `hidden`), `offset`, `limit`, `namespace` (the selection, `null` for every namespace), `documents` (document records plus `namespace`, `historical` (`true` for a document historical by `CAP-DOCS-document-model#historical-documents` or `CAP-DOCS-document-model#terminal-statuses`), `tasks` (spec records); proposal records also `task_kind`, `planning_effort`, `dev_effort`; feedback records also `severity`, `scope`, `target`; a key without a value is left out; the fields of a status overlay (3.6), its `status` replacing the declared one; with `--active-work` only, `active_work`: a list of `{"id", "kind", "status", "ref", "via"}`, `ref` `null` for the current checkout), `notices` |
 
 ### 4.4 Exit Codes
 
@@ -295,10 +296,10 @@ notices always exit `0`.
 | `ARGUMENT_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_core.base.errors.ArgumentError` | A non-decision `supersession` ID; a negative `--limit` or `--offset`; a `--where` item without `=`, field or value; an unknown `--namespace`, or `--namespace` combined with `--all-namespaces`. |
 | `DOCS_CONFIG_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.base.errors.DocsConfigError` | `list`: a malformed `[tool.docs]` table, namespaces included (`CAP-DOCS-namespaces`). |
 | `DOCS_ENTRYPOINTS_PATH_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.base.errors.EntrypointsPathError` | `list --file`: the path breaks the entrypoint path contract (`CAP-TRACE-code-entrypoints`). |
-| `DOCS_OVERLAY_FAILED` | `WARNING` | `devkit_docs.base.errors.OverlayFailedWarning` | `list`: a `devkit.docs.status_overlay` extension failed to load, raised, returned a malformed result, named a field that is no lower-case identifier or set a reserved field (3.6); `list --active-work` and `show`: a `devkit.docs.active_work` provider failed to load, raised or returned a malformed result (3.7 rule 4). Its result is left out and the detail names it (`extension: <name>`). The exit code is that of any other warning (4.4). |
-| `DOCS_ACTIVE_WORK_PARTIAL` | `NOTICE` | `devkit_docs.base.errors.ActiveWorkPartialNotice` | `list --active-work` and `show`: a provider skipped sources (3.7 rule 5); `[DETAIL]` lists `<source>: <reason>`. The exit code is unchanged, also under `--strict`. |
+| `DOCS_OVERLAY_FAILED` | `WARNING` | `devkit_docs.base.errors.OverlayFailedWarning` | `list`: a `devkit.docs.status_overlay` extension failed to load, raised, returned a malformed result, named a field that is no lower-case identifier or set a reserved field (3.6); `list --active-work` and `show`: a `devkit.docs.active_work` provider failed to load, raised or returned a malformed result (`CAP-DOCS-document-lookup#provider-failure-isolation`). Its result is left out and the detail names it (`extension: <name>`). The exit code is that of any other warning (4.4). |
+| `DOCS_ACTIVE_WORK_PARTIAL` | `NOTICE` | `devkit_docs.base.errors.ActiveWorkPartialNotice` | `list --active-work` and `show`: a provider skipped sources (`CAP-DOCS-document-lookup#skipped-sources-reported`); `[DETAIL]` lists `<source>: <reason>`. The exit code is unchanged, also under `--strict`. |
 | `DOCS_LIST_STATUS_UNKNOWN` | `NOTICE` | `devkit_docs.base.errors.ListStatusUnknownNotice` | `list --status`: a value no indexed document of the selected kinds (every kind without `KIND`) carries as its shown status (3.6), whatever its history or namespace; `[FIX]` lists the statuses that do occur. The filter still applies and the exit code is unchanged. |
-| `DOCS_LIST_AREA_NO_MATCH` | `NOTICE` | `devkit_docs.base.errors.ListAreaNoMatchNotice` | `list --area`: no document the other filters select, historical included, has an area containing the text (3.4 rule 5); `[FIX]` lists the areas those documents carry. The filter still applies and the exit code is unchanged. |
+| `DOCS_LIST_AREA_NO_MATCH` | `NOTICE` | `devkit_docs.base.errors.ListAreaNoMatchNotice` | `list --area`: no document the other filters select, historical included, has an area containing the text (`CAP-DOCS-document-lookup#area-without-a-match`); `[FIX]` lists the areas those documents carry. The filter still applies and the exit code is unchanged. |
 
 Formal DESIGN, DOMAIN and OPS IDs participate in resolve/refs and kind filtering exactly as the other indexed kinds.
 A retired document of any Living Spec kind is hidden by default and visible with --history or explicit --status

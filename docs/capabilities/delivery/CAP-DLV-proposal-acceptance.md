@@ -59,7 +59,7 @@ uv run devkit spec proposal accept small-fix --by user --direct --note "<reason>
 | --- | --- | --- |
 | `--by` | `accept`, `accept-plan` | Required: `user` for explicit acceptance or `policy` under owning `plan-accept=auto`; other values are usage errors (exit `2`). |
 | `--note` | `accept` | The decision note; with `--direct` the eligibility reason, required (blank: `ARGUMENT_INVALID`, `[TARGET] --note`, before the proposal is read). |
-| `--direct` | `accept` | Accept an eligible draft on the base checkout, or repair an accepted proposal without its record and without a `worker` envelope (`CAP-DLV-proposal-planning` rule 14). |
+| `--direct` | `accept` | Accept an eligible draft on the base checkout, or repair an accepted proposal without its record and without a `worker` envelope (`CAP-DLV-proposal-planning#one-writer-of-an-acceptance`). |
 | `--check` | `accept` | Run every check of the form and write nothing. |
 | `--mode` | `accept-plan` | Required: `accept_only` accepts and integrates `plan-<slug>`; `accept_and_handoff` also prepares the Development handoff, left not started. Other values and a missing `--mode` are usage errors (exit `2`). |
 | `--effort` | `accept-plan` | The Development activity-effort `low`, `medium` or `high`; `accept_and_handoff` without it is `SPEC_PROPOSAL_APPROVAL_REPLY_INVALID`. |
@@ -102,9 +102,9 @@ Warnings exit `0` (`1` under `--strict`, which never turns a `2` into a `1`). Ev
 | `SPEC_PROPOSAL_SLUG_INVALID` | `ERROR` (`INPUT_ERROR`) | `ProposalSlugError` | The slug keeps no letter or digit after normalization. |
 | `SPEC_PROPOSAL_NOT_FOUND` | `ERROR` (`INPUT_ERROR`) | `ProposalNotFoundError` | No bundle or single-file proposal has the slug. |
 | `SPEC_PROPOSAL_INVALID` | `ERROR` (`INPUT_ERROR`) | `ProposalInvalidError` | `[TARGET]` names the file. The proposal, its blueprint or a PADR cannot be read or its frontmatter does not parse; or the composed acceptance finds a `task_kind`, effort, `title` or `summary` it cannot use. |
-| `SPEC_PROPOSAL_ACCEPTANCE_UNRECORDED` | `ERROR` (`INTERACTION`) | `ProposalAcceptanceUnrecordedError` | The composed `accept-plan` on `plan-<slug>`: a bundle bound to `sdd-proposal` says `accepted` without an effective accepted `gate:plan-accept` (`CAP-DLV-proposal-planning` rule 2); nothing written. `[FIX]` names the slug's exact repair command. |
+| `SPEC_PROPOSAL_ACCEPTANCE_UNRECORDED` | `ERROR` (`INTERACTION`) | `ProposalAcceptanceUnrecordedError` | The composed `accept-plan` on `plan-<slug>`: a bundle bound to `sdd-proposal` says `accepted` without an effective accepted `gate:plan-accept` (`CAP-DLV-proposal-planning#approval-is-explicit-and-recorded`); nothing written. `[FIX]` names the slug's exact repair command. |
 | `SPEC_PROPOSAL_POLICY_NOT_AUTO` | `ERROR` (`BLOCKED`) | `ProposalPolicyNotAutoError` | `accept --by policy` or `accept-plan --by policy` while the owning `plan-accept` policy is not `auto`; nothing written. The composed form checks it before the checkout, and every command a composed refusal names keeps the caller's own `--by`. `[REPORT]` says the user accepts explicitly or changes the policy; no fix suggests `--by user`. |
-| `SPEC_PROPOSAL_ACCEPT_REFUSED` | `ERROR` (`INPUT_ERROR`) | `ProposalAcceptRefusedError` | `accept`: the status does not allow the form (a draft without `--direct`, a proposal in review with it, an accepted proposal whose record exists, a legacy rejected one), or the proposal is single-file or unbound (`CAP-DLV-proposal-planning` rule 14). |
+| `SPEC_PROPOSAL_ACCEPT_REFUSED` | `ERROR` (`INPUT_ERROR`) | `ProposalAcceptRefusedError` | `accept`: the status does not allow the form (a draft without `--direct`, a proposal in review with it, an accepted proposal whose record exists, a legacy rejected one), or the proposal is single-file or unbound (`CAP-DLV-proposal-planning#one-writer-of-an-acceptance`). |
 | `SPEC_PROPOSAL_NOT_ELIGIBLE` | `ERROR` (`INTERACTION`) | `ProposalNotEligibleError` | `accept --direct`: one or more direct-acceptance conditions fail, each a `blocking:` detail; nothing written. `[FIX]` names the exact `worktree start plan-<slug>` command. `accept --check` reports the same conditions under `pending` as `eligible=no` and exits `1`. |
 | `SPEC_PROPOSAL_GATE_NOT_OPEN` | `ERROR` (`INTERACTION`) | `ProposalGateNotOpenError` | `accept`: the workflow did not open `gate:plan-accept` (a missing sweep, a hold); the status is restored, `[DETAIL]` lists the unmet checks and hold reasons and `[TARGET]` the proposal; the user resolves them with the agent before the same command reruns. |
 | `SPEC_PROPOSAL_WRONG_WORKTREE` | `ERROR` (`INPUT_ERROR`) | `ProposalWrongWorktreeError` | `accept` without `--direct` on another branch than `plan-<slug>`. The composed `accept-plan` off the retained base checkout, with the exact command in `[FIX]`. |
@@ -146,7 +146,7 @@ prints the corresponding `_STOPPED` sentinel, completed effects, next action and
 before effects exits `2` with its errors. JSON returns one result or error document.
 
 `accept-plan --mode accept_and_handoff` and the composed handoff read the `proposal-handoff` policy
-(`CAP-DLV-project-policy` rule 4).
+(`CAP-DLV-project-policy#decision-boundaries-and-task-intent`).
 
 These operations do not dispatch a worker, create a pull request or authorize final Development integration. A
 partial result requires Git/worktree inspection; after an already-landed operation, recovery runs only a guarded

@@ -137,4 +137,9 @@ We decided to adopt **Option 1**.
 Integration tests of the `devkit maintenance history` commands with an injected runner (multi-file publication,
 interleaved writers with both index lines at the final head, lost response, collision, foreign branch, 404 on a
 private repository, amendment, unchanged local Git state) and the restating clauses of
-`CAP-DLV-maintenance-history` rules 1–12.
+`CAP-DLV-maintenance-history#inspected-identity`, `CAP-DLV-maintenance-history#local-git-preservation`,
+`CAP-DLV-maintenance-history#frozen-evidence`, `CAP-DLV-maintenance-history#authority`,
+`CAP-DLV-maintenance-history#dedicated-root`, `CAP-DLV-maintenance-history#atomic-publication`,
+`CAP-DLV-maintenance-history#inspected-retries`, `CAP-DLV-maintenance-history#concurrent-writers`,
+`CAP-DLV-maintenance-history#outcome-separation`, `CAP-DLV-maintenance-history#amendments`,
+`CAP-DLV-maintenance-history#empty-history` and `CAP-DLV-maintenance-history#agent-output`.

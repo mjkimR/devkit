@@ -36,10 +36,11 @@ expansion. Going from a known ID to its path stays `devkit docs resolve` (`CAP-D
 
 ## 3. Business Rules & Policies
 
-1. **Candidates**: the indexed documents (`CAP-DOCS-document-model`), without historical ones (rules 7 and 8 there:
-   completed bundles, done or dropped milestones, terminal statuses) unless `--history`, narrowed by
-   `--kind` (repeatable) and by the namespace selection (`--namespace NAME`, `--all-namespaces`, default: the current
-   directory's namespace plus the global documents; `CAP-DOCS-namespaces`).
+1. **Candidates**: the indexed documents (`CAP-DOCS-document-model`), without historical ones
+   (`CAP-DOCS-document-model#historical-documents` and `CAP-DOCS-document-model#terminal-statuses`: completed bundles,
+   done or dropped milestones, terminal statuses) unless `--history`, narrowed by `--kind` (repeatable) and by the
+   namespace selection (`--namespace NAME`, `--all-namespaces`, default: the current directory's namespace plus the
+   global documents; `CAP-DOCS-namespaces`).
 2. **Fields**: a document's ID and its English `summary` are its metadata, ranked lexically and densely (the ID alone
    for a document without a summary). The title, the area and the body after the frontmatter are ranked lexically
    only, in any language. `RULE-document-summary` requires the summary on the documents agents search.

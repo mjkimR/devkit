@@ -27,12 +27,12 @@ direction from an accepted proposal or an open spec while a proposal under revie
 a planned rule is a constraint to design toward and is implemented only by the task it names, and that the
 current-state wording and `target-docs.md` shrink accordingly (`SPEC-planned-rule-markers` directions 5, 6 and 9).
 
-Today a `planning-worker` may write only its proposal directory, which `devkit spec worker inspect` also derives as
-a proposal unit's whole scope (`CAP-DLV-delivery-roles` §4.2), and a rejected
-proposal's Planning branch is merged with only its status changed (`CAP-DLV-proposal-planning` rule 9). Both meet
-this decision: the first blocks writing planned rules, the second would land a rejected proposal's planned rules on
-the base. The user decided that a rejected proposal's Planning branch is never merged (Planning answer q1). This decision fixes which changes become planned rules, who writes and removes them, what
-`target-docs.md` keeps and which guidance changes.
+Today a `planning-worker` may write only its proposal directory, which `devkit spec worker inspect` also derives as a
+proposal unit's whole scope (`CAP-DLV-delivery-roles` §4.2), and a rejected proposal's Planning branch is merged with
+only its status changed (the former rejection rule of `CAP-DLV-proposal-planning`). Both meet this decision: the first
+blocks writing planned rules, the second would land a rejected proposal's planned rules on the base. The user decided
+that a rejected proposal's Planning branch is never merged (Planning answer q1). This decision fixes which changes
+become planned rules, who writes and removes them, what `target-docs.md` keeps and which guidance changes.
 
 ## 2. Decision Drivers
 

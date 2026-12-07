@@ -39,10 +39,12 @@ the decision with the user and invoking nothing on its own.
 
 - When a request states neither use nor non-use of Impeccable, the coordinator's first question round asks whether to
   use it for this request, says whether it appears installed and is combined with any route or missing-input
-  question. A request or exact prior instruction that decides skips the question. → `CAP-DLV-uiux-improvement` rule 15 (MUST).
+  question. A request or exact prior instruction that decides skips the question.
+  → `CAP-DLV-uiux-improvement#user-selected-delegation` (MUST).
 - A pending or unanswered question selects nothing: Impeccable stays unloaded and uninvoked, and work that does not
-  depend on the answer continues inline. → `CAP-DLV-uiux-improvement` rule 15 (MUST).
-- A yes without an installed Impeccable follows the existing unavailable path. → `CAP-DLV-uiux-improvement` rule 10 (MUST).
+  depend on the answer continues inline. → `CAP-DLV-uiux-improvement#user-selected-delegation` (MUST).
+- A yes without an installed Impeccable follows the existing unavailable path.
+  → `CAP-DLV-uiux-improvement#host-limits` (MUST).
 
 Supersedes in part `ADR-impeccable-session-authority`: Decision Outcome clause stating that an installed Impeccable permits an offer.
 
