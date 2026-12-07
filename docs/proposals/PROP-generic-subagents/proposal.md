@@ -20,7 +20,13 @@ boundaries:
     - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/
     - packages/devkit-dist/src/devkit_dist/bundles/devkit/bundle/
     - packages/devkit/src/devkit_agt/bundles/authoring/bundle/
-    - packages/devkit-catalog/src/devkit_catalog/
+    - packages/devkit-catalog/
+    - packages/devkit-docs/tests/
+    - packages/devkit-spec/tests/
+    - packages/devkit-dist/tests/
+    - packages/devkit/src/devkit_agt/features/workflow/
+    - packages/devkit/tests/
+    - documents/
   excludes:
     - packages/devkit-adaptive/
 task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>
@@ -46,37 +52,86 @@ without a bundle dependency mechanism. Moving it is a changed decision and needs
 
 ## 2. Technical Spike Questions
 
-- **Q1**: Keep the role name `challenger` (envelope role names and existing records use it) or rename it `critique`?
-- **Q2**: Overlay form: a role file each bundle owns (as catalog's `roles/*.md` with `role-worker`), or payload text in
-  `spec-delegate`'s references? Which precedence holds between the generic body and an overlay (an overlay can narrow
-  boundaries and set return fields; tool permissions stay fixed by the subagent's host block)?
-- **Q3**: How do consumers of `role-worker` that do not depend on devkit-docs directly (devkit-catalog, the `authoring`
-  bundle in devkit-agt) declare or accept the dependency? The reverse reference from `authoring` is accepted on the
-  user's decision (personal use); catalog's dependency form is open.
-- **Q4**: Does `implementer` generalize as is (no delegation, literal paths), and does `role-worker` stay distinct from
-  it (delegation and web tools allowed)?
+Planning turn 1 evidence: `MAT-subagent-move-evidence` and `envelopes/scout-01.yaml` to `scout-03.yaml`.
+
+- **Q1** (open, user question): the generic read-only critique subagent's name. Envelope kinds are free identifiers
+  decoupled from subagent names, and no committed record holds a `challenger-NN.yaml`, so every option keeps the
+  envelope kinds (`challenger`, `review`, `reconcile-check`, `ux-review`) and migrates no record. Recommended:
+  `reviewer` if the reviewers fold in (Q5), since `challenger` then names one of its roles only.
+- **Q2** (settled by the user): overlays are role files. The owning bundle ships them, the caller passes the role
+  file path at spawn, and the generic subagent reads it first and follows it as the assignment contract, as
+  `role-worker` already does. The payload carries only per-call inputs. Precedence and placement are in §3.
+- **Q3** (open, user question): how devkit-catalog declares that its skills need `role-worker` from devkit-docs.
+  `bundle.toml` has a closed key set with no dependency key, `devkit-catalog` has no package dependency, and the
+  catalog skills already stop and report a missing `role-worker`. Recommended: no mechanism; state the need in the
+  catalog README and the cause text.
+- **Q4** (open, user question): `role-worker` stays a fourth file, the broadest variant (write, web and delegation),
+  and `implementer` stays write-only without delegation or web tools, so the host enforces the wave rule "do not
+  delegate". Recommended: keep four files.
+- **Q5** (open, user question, from the user's scope input): fold `code-reviewer`, `reconcile-reviewer` and
+  `ux-reviewer` into the critique subagent beside `challenger`. Their Claude Code blocks are identical; only Codex
+  differs (`code-reviewer` inherits the parent sandbox for test caches and probes, the others set `read-only`), and the
+  `skill:` field only adds a projection header. Recommended: fold all four, Codex inheriting the parent sandbox, with
+  the support-role snapshot comparison as the boundary it already is.
 
 ## 3. Proposed Design & Impact
 
+The Living Spec changes are in `target-docs.md`; the placement decision is `PADR-generic-subagents-in-docs-bundle`.
+
 - **Layering**: the devkit-dist `devkit` bundle keeps only distribution guidance (consumption, resource-kinds,
-  in-repo-bundle, content-snapshot); the `docs` bundle is the development base and owns development subagents; spec,
-  adaptive and catalog add overlays. Record the rule "the distribution layer ships no development assets" in the
-  architecture documents (`ARCH-05-4-distribution-components`, `ARCH-04-1-ecosystem-boundaries`).
-- **Generic subagents** in the `docs` bundle: `role-worker` (moved), `scout` (read, web), critique (`challenger` or
-  `critique`, read-only) and `implementer` (write within assigned paths). Each body holds the generic contract only:
-  boundaries, evidence citation and a default return (status, result, evidence, assumptions, unverified areas), with
-  return fields a caller's instructions may replace. Separate files exist because tool permissions differ; everything
-  else extends through spawn-time instructions.
-- **spec overlays**: spec's `scout`, `challenger` and `implementer` files are removed; `spec-delegate` passes their spec
-  contract (`get-context spec`, envelope shape, review loop, Do-not-re-ask) at spawn. Other spec subagents
-  (`planning-worker`, `development-worker`, `git-operator`, `code-reviewer`, `reconcile-reviewer`, `ux-reviewer`,
-  `triage`, `decomposer`) stay in spec.
-- **Doc-writer overlay**: no new subagent. The `docs` bundle owns a doc-writing overlay on `implementer`
-  (`get-context docs`, the kind's writing instruction and template, a brief carrying purpose, reader, settled decisions
-  and non-goals). Critique review of a written document stays the Host's choice, not a mandatory step.
-- **Decision record**: a new ADR supersedes the placement clauses of `ADR-role-worker-subagent`.
-- **Out of scope**: consolidating adaptive subagents (`product-researcher`, `swarm-verifier`, `swarm-worker`) into the
-  generic set is a follow-up.
+  in-repo-bundle, content-snapshot) and ships no subagent; the `docs` bundle is the development base and owns the
+  generic subagents; spec, docs and catalog add role files. `ARCH-04-1-ecosystem-boundaries` and
+  `ARCH-05-4-distribution-components` record "the distribution layer ships no development assets".
+- **Generic subagents** in the `docs` bundle's `core` preset, one file per permission set:
+
+  | Subagent | Claude Code tools | Codex | Fixed limits |
+  | --- | --- | --- | --- |
+  | `role-worker` (moved) | Read, Grep, Glob, Bash, Edit, Write, WebSearch, WebFetch, Agent | emulated, workspace-write | none beyond the role file |
+  | `scout` | Read, Grep, Glob, WebSearch, WebFetch, Bash | emulated, read-only | writes only an artifact path both the role file and payload name |
+  | critique (Q1 name) | Read, Grep, Glob, Bash; Write and Edit disallowed | emulated; parent sandbox if Q5 folds the reviewers, else read-only | writes only a probe path both name |
+  | `implementer` | Read, Grep, Glob, Write, Edit, Bash | emulated, workspace-write | edits only assigned paths; never delegates |
+
+  Each body holds only the generic contract, the procedure `role-worker` follows today: read the named role file
+  first and follow it; stop if it is missing or unreadable; without one, the prompt is the assignment; act within the
+  stated boundaries; Markdown grants no tool or sandbox permission; wait for any child. The default return is status,
+  result, evidence, assumptions and unverified areas, which a role file may replace. No body runs
+  `devkit get-context` for a bundle; a role file does.
+- **Precedence**: the host tool block and the subagent's fixed limits bind first and no text widens them; the role
+  file is the assignment contract (procedure, narrowed boundaries, return fields); the payload carries per-call inputs
+  (`diff_scope`, relevant files, effort, boundaries) and may narrow the role file's boundaries but never widen them. A
+  payload that contradicts its role file makes the subagent return `needs_input`.
+- **Role files**: a bundle ships them as a `document` asset whose files land in `.devkit/managed/<bundle>/roles/<role>.md`
+  (overridable like any managed file). Frontmatter: `role`, `subagent` (the generic type to spawn) and an optional
+  `skill`. Catalog keeps skill-local `skills/<skill>/roles/` files, so explicit-only skills stay out of every shared
+  listing.
+  - spec: `challenger`, `scout` and the wave `implementer` contract (`get-context spec`, envelope shape, review loop,
+    Do-not-re-ask), plus `code-reviewer`, `reconcile-reviewer` and `ux-reviewer` if Q5 folds them (their `skill:`
+    value moves into the role file).
+  - docs: `doc-writer` on `implementer` (`get-context docs`, the kind's writing instruction and template, a brief with
+    purpose, reader, settled decisions and non-goals). Critique of a written document stays the caller's choice.
+- **Workflow roles**: stage roles keep their names (`scout`, `code-reviewer`, `reconcile-reviewer`). The workflow role
+  vocabulary adds the receipt's bundle role files, so `[DELEGATE: role=<role> contract=<role file>]` cites the role
+  file and the caller spawns the subagent its frontmatter names; `spec-delegate` replaces its literal
+  `.devkit/managed/spec/subagents/<role>.md` fallback.
+- **Spec keeps** `planning-worker`, `development-worker`, `git-operator`, `triage` and `decomposer` (and the three
+  reviewers unless Q5 folds them) as subagents.
+- **Migration**: the docs additions and the spec and devkit removals land in one change, because two selected bundles
+  shipping one subagent name fail sync with `BUNDLE_CONFLICT`; exact package pins keep every release consistent. A
+  same-sync move rewrites native projections and removes unedited old managed copies. Release notes name the moved
+  identities (`spec:<role>` and `devkit:role-worker` to `docs:<role>`) for overrides and `[subagents.roles]`.
+- **Tests** pinning current locations are listed in `MAT-subagent-move-evidence` §3 (`test_guide_bundle.py`,
+  `test_role_contracts.py`, `test_workflows.py`, `test_effort_procedure.py`, `test_steering_guidance.py`,
+  `test_bundle_budgets.py`, docs distribution tests, catalog `test_deep_research.py`).
+- **Out of scope**: consolidating adaptive subagents (`product-researcher`, `swarm-verifier`, `swarm-worker`) and
+  folding `triage` or `decomposer`; both are follow-ups.
+
+### Planning decisions
+
+- Envelope kinds stay unchanged whatever Q1 decides; the kind is a spec record vocabulary, not a subagent name.
+- Role files are managed `document` assets under `.devkit/managed/<bundle>/roles/`, not skill-local files, for spec
+  and docs: one host-neutral path the workflow vocabulary can resolve.
+- Stage role names stay and resolve to role files, so workflow definitions and `[DELEGATE]` consumers keep their role
+  names.
 
 ## 4. Lifecycle & Retirement Criteria
 <!--

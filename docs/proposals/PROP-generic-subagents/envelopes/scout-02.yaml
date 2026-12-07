@@ -1,0 +1,33 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-07T07:10:48.963286Z'
+status: completed
+summary: A same-sync move rewrites native projections cleanly; two bundles shipping one role name raise BUNDLE_CONFLICT. Managed paths, overrides and role model identities are bundle-keyed. No bundle dependency key exists; exact package pins move all owners in one release.
+findings:
+- issue: A transitional state where spec and docs both ship scout, challenger or implementer fails sync with BUNDLE_CONFLICT.
+  evidence: packages/devkit-dist/src/devkit_dist/features/distribution/services/installation/inventory.py:98-111; packages/devkit-adaptive/tests/integration/bundles/test_adaptive_dev.py:298-320
+  failure_condition: Development lands the docs additions and the spec removals in separate commits that each sync.
+  resolution: open
+  severity: P2
+- issue: Bundle-keyed overrides and [subagents.roles."spec:scout"] identities stop validating after the move.
+  evidence: packages/devkit-dist/src/devkit_dist/features/distribution/services/subagents.py:140-161; services/installation/overrides.py:69-80
+  failure_condition: A consumer that tuned spec:scout or overrode spec/subagents/scout.md gets a config error or a silently dropped override on upgrade.
+  resolution: open
+  severity: P2
+- issue: role-worker moved to docs is absent in devkit-dist-only projects and where docs = false.
+  evidence: packages/devkit-dist/pyproject.toml dependencies (no devkit-docs); packages/devkit-dist/src/devkit_dist/features/distribution/services/installation/config.py:226-242
+  failure_condition: A catalog skill in such a project stops its delegation; the existing stop-and-report rule covers it.
+  resolution: open
+  severity: P3
+- issue: Tests pin the current locations (list in materials/20261207-subagent-move-evidence.md section 3).
+  evidence: packages/devkit-dist/tests/integration/features/distribution/test_guide_bundle.py:28-114; packages/devkit-spec/tests/integration/bundles/spec/test_role_contracts.py:18-126; test_workflows.py:28,67-76,513
+  failure_condition: Development misses a pinned path and the suite fails.
+  resolution: open
+  severity: P3
+assumptions:
+- Code reading only; no sync or tests run
+unverified_areas:
+- test_bundle_budgets.py role lists; override migration behavior not executed
+checks: {}
