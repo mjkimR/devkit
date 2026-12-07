@@ -1,0 +1,24 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T09:41:56.676125Z'
+status: completed
+summary: 'reconcile-reviewer (nested reviewer subagent, native): CAP-DIST-workspace-ownership §3 bullet and reference OVERRIDE_ORPHANED row match the code; CAP-DIST-sync-and-transactions no-impact and formal_docs reasons hold; source feedback resolution backed. One P2: the sorted order of the orphan list is not stated in the Living Spec.'
+findings:
+- issue: AC-03's sorted order (by bundle, then asset) of the orphan list in the message and target_files is implemented and tested but stated neither in the CAP-DIST-workspace-ownership §3 bullet nor in the reference row
+  evidence: docs/capabilities/distribution/CAP-DIST-workspace-ownership.md:241; packages/devkit-dist/src/devkit_dist/features/distribution/services/installation/overrides.py orphaned_overrides
+  failure_condition: A reimplementation from the Living Spec could emit receipt or discovery order and still match every documented statement
+  suggested_action: State the ordering in the §3 bullet and the reference row, then recheck
+  resolution: open
+  severity: P2
+assumptions:
+- reconcile.md 'AC-08 move test' refers to SPEC-generic-subagents AC-08
+unverified_areas:
+- Tests, lint and rules check not rerun by the reviewer; only the first 20 incoming refs of CAP-DIST-workspace-ownership inspected
+checks:
+  rules: SKIP caller-supplied devkit rules check on the unit at eec75840c
+diff_scope:
+  base: 6ca272282494e8b1c90a02404baf0e39efee48a2
+  head: eec75840c9441d7d734c3255d9317f31c2e8f418
+activity_effort: medium

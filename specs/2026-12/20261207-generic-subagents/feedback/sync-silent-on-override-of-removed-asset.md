@@ -8,7 +8,7 @@ target: devkit sync
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-07
 ---
 
@@ -33,3 +33,12 @@ created_at: 2026-12-07
 packages/devkit-dist/tests/integration/features/distribution/test_subagent_move.py: sync exit 0 with no notice; override list names the
 stale override.
 ```
+
+## Disposition
+
+- **Disposition (resolved)**: `SPEC-sync-orphan-override-notice` makes every sync (`--dry-run`, `--check` and
+  `--locked` included) report the kept override records of assets no installed bundle ships in one
+  `OVERRIDE_ORPHANED` warning under `notices`, with `[FIX]` `uv run devkit override list`; it changes the exit code
+  only under `--strict` (`CAP-DIST-workspace-ownership` §3 Reconciliation). Verified by
+  `packages/devkit-dist/tests/integration/features/distribution/test_override_orphaned.py` (AC-01 to AC-06) and the
+  AC-08 move test `test_subagent_move.py`, which now asserts the sync notice.

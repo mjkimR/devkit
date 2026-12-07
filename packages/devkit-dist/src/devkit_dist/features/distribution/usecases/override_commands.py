@@ -42,6 +42,7 @@ from devkit_dist.features.distribution.services.installation.overrides import (
     baseline_rel,
     copy_overrides,
     has_override,
+    installed_asset,
     overridden_files,
     override_rel,
     primary_path,
@@ -435,10 +436,9 @@ def override_statuses(installed: list[InstalledBundle], receipt: Receipt | None)
     bundles = {item.bundle.name: item.bundle for item in installed}
     results: list[OverrideStatus] = []
     for bundle_name, records in sorted((receipt.overrides if receipt is not None else {}).items()):
-        bundle = bundles.get(bundle_name)
         for asset_id, record in sorted(records.items()):
-            asset = bundle.asset(asset_id) if bundle is not None else None
-            current = upstream_digest(bundle, asset) if bundle is not None and asset is not None else None
+            found = installed_asset(bundles, bundle_name, asset_id)
+            current = upstream_digest(*found) if found is not None else None
             results.append(
                 OverrideStatus(
                     bundle_name, asset_id, record.kind, record.relative_path, record.baseline_upstream_sha256, current

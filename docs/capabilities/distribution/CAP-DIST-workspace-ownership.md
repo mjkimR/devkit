@@ -238,6 +238,13 @@ bundle and path but loses content keeps applying, with drift reported, until the
 - Until `remove` reconciles such a kept record, `override list` reports it with `drift_detected: false`, since no
   current upstream digest exists, and `override diff` and `override accept` refuse with `SELECTION_INVALID` (asset
   not found).
+- Every sync (`--dry-run`, `--check` and `--locked` included, and the syncs the selection and override commands run)
+  MUST report the kept records of assets no installed bundle ships in one `OVERRIDE_ORPHANED` warning under `notices`:
+  the message names each `<bundle>:<asset>` and `[TARGET]` each record's override path, both sorted by bundle, then
+  asset; `[FIX]` is `uv run devkit override list` and each `[DETAIL]` the `override remove` command of an override
+  whose bundle is still installed. It changes no exit code except under `--strict`. A record of an asset its installed bundle still
+  ships but does not deploy (bundle deselected, preset narrowed) is not orphaned, nor is one under a bundle whose
+  package fails to load; override files no sync has recorded are not checked.
 
 
 ## Checkout-local ownership
