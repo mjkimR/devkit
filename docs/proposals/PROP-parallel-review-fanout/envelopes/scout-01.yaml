@@ -1,0 +1,29 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-07T05:43:34.156877Z'
+status: completed
+summary: 'Review-loop clause inventory: singular reviewer wording sits in CAP-DLV-delivery-workflows rule 15, ADR-review-loop and bundle review-loop/effort text; nothing forbids several reviewers per pass; no rule collision with PROP-execution-size-xl-screening.'
+findings:
+- issue: 'Rule 15 and ADR-review-loop phrase a pass and a round as one fresh reviewer; caps, round markers, recurs: and Decision needed: routing do not depend on reviewer count'
+  evidence: docs/capabilities/delivery/CAP-DLV-delivery-workflows.md:157-227; docs/decisions/2026-11/20261102-review-loop.md:134-149
+  suggested_action: Add a rule defining a pass of several lens leaves; keep rule 15 and the ADR unchanged (materials/rule-clause-inventory.md)
+  resolution: open
+- issue: Concurrent read-only dispatch is admitted only for Planning scouts; no rule governs concurrent review leaves
+  evidence: docs/capabilities/delivery/CAP-DLV-delivery-roles.md:96-101; specs/2026-12/20261207-spec-wave-execution/spec.md:81
+  suggested_action: Add a read-only lens batch rule to CAP-DLV-delivery-roles
+  resolution: open
+- issue: code-reviewer probes use one per-round subdirectory shared by sibling leaves
+  evidence: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/code-reviewer.md:33; docs/capabilities/delivery/CAP-DLV-delivery-roles.md:76
+  suggested_action: Use a per-lens subdirectory
+  resolution: open
+- issue: CAP-DLV-proposal-planning names no challenger; plan-accept presentation lives in CAP-DLV-delivery-workflows rule 15
+  evidence: docs/capabilities/delivery/CAP-DLV-proposal-planning.md:211; docs/capabilities/delivery/CAP-DLV-delivery-workflows.md:223-227
+  suggested_action: No change to CAP-DLV-proposal-planning
+  resolution: open
+- issue: PROP-execution-size-xl-screening appends rules to CAP-DLV-delivery-workflows section 3 and replaces CAP-DLV-proposal-planning rules 13-14; no shared rule
+  evidence: docs/proposals/PROP-execution-size-xl-screening/target-docs.md:24-37,63-66
+  suggested_action: Record a renumbering sequencing note
+  resolution: open
+checks: {}
