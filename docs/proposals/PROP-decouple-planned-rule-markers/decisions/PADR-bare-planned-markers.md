@@ -22,7 +22,7 @@ before a proposal or spec exists.
 
 The milestone `MS-living-spec-status-simplification` keeps bare `[planned]`, `[partial]` and work-ID-free
 `Replaces **<old>**.` and moves active-work visibility to an on-demand overlay computed from work documents
-(`PROP-active-work-cli-overlay`, a `depends_on` prerequisite still in Planning). Without a work ID, the hygiene
+(`SPEC-active-work-cli-overlay`, a `depends_on` prerequisite still in Planning). Without a work ID, the hygiene
 signal "the work that owns this rule ended" disappears, so drift needs other non-blocking signals; contract evidence
 becomes opt-in (`SPEC-opt-in-contract-evidence`), so a linked test is a useful but partial signal.
 
@@ -106,7 +106,7 @@ Supersedes in part `ADR-rule-show`: clause 3, `work` and `work_status`; clauses 
   touches capability files.
 - Good: devkit-docs no longer resolves work documents for a rule lookup.
 - Bad: a planned rule no longer says which work delivers it; agents find that through the active-work overlay of
-  `PROP-active-work-cli-overlay` at document level, or through a spec citing the rule.
+  `SPEC-active-work-cli-overlay` at document level, or through a spec citing the rule.
 - Bad: a stale planned rule is found by heuristics (a counted test, live entrypoints, inventory) rather than by a
   terminal work status.
 - Neutral: `[partial]` and the `Replaces` sentence are unchanged.

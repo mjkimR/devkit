@@ -82,7 +82,7 @@ def test_the_text_lookup_prints_results_then_summary_then_text(project: Path, ru
         "[RULE_ENTRYPOINT: CAP-S-z#planned path=src/z.py source=document]",
         "[EVIDENCE_TEST: tests/test_s.py::test_one rule=CAP-S-z#planned counted=yes reason=- conditional=no source=pytest]",
         "[EVIDENCE_TEST: tests/test_s.py::test_two rule=CAP-S-z#planned counted=no reason=skip conditional=no source=pytest]",
-        "[RULE_SHOW: rules=1 collected=4 head=-]",
+        "[RULE_SHOW: rules=1 documents=0 collected=4 head=-]",
         f"[RULE_TEXT: CAP-S-z#planned lines={len(text)}]",
         *text,
     ]
@@ -99,7 +99,7 @@ def test_the_json_lookup_keeps_first_argument_order_and_collects_once(project: P
     result = _show(project, "CAP-S-old#covered", "CAP-S-z#covered", "CAP-S-z#bare", "--format", "json")
     assert result.exit_code == 0, result.output
     data = json.loads(result.stdout)
-    assert list(data) == ["head", "collected", "rules", "notices"]
+    assert list(data) == ["head", "collected", "rules", "documents", "active_work", "notices"]
     assert (data["head"], data["collected"], data["notices"]) == (None, 4, [])
     covered, bare = data["rules"]
     assert covered == {
@@ -137,13 +137,14 @@ def test_the_json_lookup_keeps_first_argument_order_and_collects_once(project: P
 
 @pytest.mark.contract("CAP-DOCS-contract-evidence#rule-arguments-only")
 def test_every_argument_error_is_reported_before_any_collection(project: Path, runs: list[Path]) -> None:
-    result = _show(project, "CAP-S-none#first", "CAP-S-z#none", "CAP-S-z", "ADR-a", "CAP-S-z#planned")
+    result = _show(project, "CAP-S-none#first", "CAP-S-z#none", "PROP-x", "CAP-S-z", "ADR-a", "CAP-S-z#planned")
     assert result.exit_code == 2
-    assert "RULE_STATUS" not in result.stdout
+    assert "RULE_STATUS" not in result.stdout and "DOCUMENT_SHOW" not in result.stdout
     codes = [line.split("(")[1].split(")")[0] for line in result.stderr.splitlines() if line.startswith("[ERROR]")]
-    assert codes == ["DOCS_ID_UNRESOLVED", "DOCS_RULE_UNRESOLVED", "ARGUMENT_INVALID", "ARGUMENT_INVALID"]
+    assert codes == ["DOCS_ID_UNRESOLVED", "DOCS_RULE_UNRESOLVED", "ARGUMENT_INVALID"]
+    assert "PROP-x is a proposal document" in result.stderr
     assert runs == []
-    data = json.loads(_show(project, "CAP-S-z", "--format", "json").stdout)
+    data = json.loads(_show(project, "PROP-x", "--format", "json").stdout)
     assert [error["code"] for error in data["errors"]] == ["ARGUMENT_INVALID"]
     assert runs == []
 
@@ -172,7 +173,7 @@ def test_a_failed_collection_degrades_to_marker_status(
     assert statuses == ["status=planned", "status=partial", "status=-"]
     assert all("counted=- excluded=- conditional=-" in line for line in lines if line.startswith("[RULE_STATUS:"))
     assert not any(line.startswith("[EVIDENCE_TEST:") for line in lines)
-    assert "[RULE_SHOW: rules=3 collected=- head=-]" in lines
+    assert "[RULE_SHOW: rules=3 documents=0 collected=- head=-]" in lines
     assert "(RULE_EVIDENCE_UNCOLLECTED)" in result.stderr
     assert code in result.stderr
     strict = CliRunner().invoke(devkit_cli, ["docs", "show", *rules, "-w", str(project), "--strict"])

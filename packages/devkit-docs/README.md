@@ -6,9 +6,10 @@ The devkit document system for AI coding agents, built on [devkit](../../README.
 - the `devkit docs` command group (`devkit.commands`): `resolve`, `refs`, `list`, `search`, `evidence` and `show`;
   `resolve` and `refs` also take a capability rule ID `<CAP ID>#<slug>`, `evidence` reports per rule the collected
   tests marked `@pytest.mark.contract("<CAP ID>#<slug>")`, merged with the tests of the declared evidence sources
-  its selection routes to, and the rule's computed status (`linked`, `unlinked`, `planned` or `partial`; `--status` selects by it), counted
-  per area, and `show <CAP ID>#<slug>`
-  prints one rule's status, cited decisions, entrypoints, tests and text (`CAP-DOCS-contract-evidence`);
+  its selection routes to, and the rule's computed status (`linked`, `unlinked`, `planned` or `partial`; `--status`
+  selects by it), counted per area, and `show <ID>` prints one rule's status, cited decisions, entrypoints, tests
+  and text, or a Living Spec document's metadata, with the active work of each document and rule capability
+  (`CAP-DOCS-contract-evidence`);
 - the pytest plugin `devkit-contract` (`pytest11` entry point, `adapters/pytest_plugin.py`), which validates
   `contract` markers at collection and warns about invalid ones;
 - the auto-selected `docs` bundle and its document rules (`document-reference`, `capability-rule-ids`,
@@ -21,7 +22,9 @@ The devkit document system for AI coding agents, built on [devkit](../../README.
 
 It knows no delivery process. devkit-spec builds on it and adds proposals, spec bundles, workflows and the
 lifecycle rules; it registers how `devkit docs list` shows proposals under Planning through the
-`devkit.docs.status_overlay` entry point. Contracts start at `CAP-DOCS-document-model`; repository documentation
+`devkit.docs.status_overlay` entry point, and which proposals and specs are under way per document through the
+`devkit.docs.active_work` entry point, which `devkit docs show` (on rule and Living Spec document IDs) and
+`devkit docs list --active-work` read. Contracts start at `CAP-DOCS-document-model`; repository documentation
 starts at [docs/README.md](../../docs/README.md).
 
 ## Use in a project
@@ -69,12 +72,13 @@ statuses (`CAP-DOCS-contract-evidence` section 3.7).
 ## Modules
 
 - `features/documents/`: the document model (`models/`), the index and its memo (`repositories/`), namespaces,
-  references and dependencies (`services/`), browsing and search (`usecases/`) and the commands (`cli/`).
+  references and dependencies (`services/`), the active-work overlay (`services/active_work.py`), browsing and search
+  (`usecases/`) and the commands (`cli/`).
 - `features/governance/`: the document rules' implementations and the services they share.
 - `features/evidence/`: contract marker validation, the collected evidence index and its evidence sources
   (`usecases/collect.py`, `services/sources.py`, `repositories/sources.py`), the
   computed rule status (`services/status.py`),
-  `devkit docs evidence` and `devkit docs show`;
+  `devkit docs evidence` and `devkit docs show` (rules and Living Spec documents, with their active work);
   `adapters/pytest_plugin.py` is its pytest transport.
 - `base/`: the `DOCS_` errors and the document layout vocabulary.
 

@@ -1,12 +1,15 @@
-"""``devkit docs show``: one lookup per capability rule after one collection (``ADR-rule-show``).
+"""``devkit docs show``: one lookup per capability rule after one collection, and one per Living Spec document
+(``ADR-rule-show``, ``ADR-active-work-overlay``).
 
-Each lookup holds the rule's computed status, marker and work, the decisions cited inside its extent, its rule and
-document entrypoints, its collected tests and its text as written. Every argument is resolved before the collection
-runs, and every failing argument is returned, so a wrong ID costs no collection. Only the evidence sources the rule
-arguments' capabilities route to run. A collection that cannot run turns into the warning
-``RULE_EVIDENCE_UNCOLLECTED``: the lookups are still produced, without tests and with only the status a marker gives.
-An unavailable source keeps the rest of the collection: its ``EVIDENCE_SOURCE_UNAVAILABLE`` is returned and the
-untested rules of its scope have no status (``ADR-unavailable-evidence-source``).
+Each rule lookup holds the rule's computed status, marker and work, the decisions cited inside its extent, its rule
+and document entrypoints, its collected tests and its text as written; each document lookup its ID, kind, status,
+path and title. Every named document and the capability of every named rule carry their active-work items
+(``collect_active_work``), computed independently of any marker. Every argument is resolved before the collection
+runs, and every failing argument is returned, so a wrong ID costs no collection; a call naming only documents runs
+none. Only the evidence sources the rule arguments' capabilities route to run. A collection that cannot run turns
+into the warning ``RULE_EVIDENCE_UNCOLLECTED``: the lookups are still produced, without tests and with only the
+status a marker gives. An unavailable source keeps the rest of the collection: its ``EVIDENCE_SOURCE_UNAVAILABLE`` is
+returned and the untested rules of its scope have no status (``ADR-unavailable-evidence-source``).
 """
 
 from __future__ import annotations
@@ -20,7 +23,7 @@ from devkit_core.base.errors import ArgumentError
 from devkit_core.base.usecase import BaseUseCase
 
 from devkit_docs.base.errors import DEVKIT
-from devkit_docs.features.documents import Document, DocumentIndex, Kind, Rule
+from devkit_docs.features.documents import Document, DocumentIndex, Kind, Rule, WorkItem, collect_active_work
 from devkit_docs.features.documents.models.ids import split_citation
 from devkit_docs.features.evidence.models.errors import (
     EvidenceCollectionFailedError,
@@ -36,6 +39,17 @@ from devkit_docs.features.evidence.services.status import planned_document, scop
 from devkit_docs.features.evidence.usecases.collect import CollectEvidenceUseCase
 
 DECISION_KINDS = (Kind.DECISION, Kind.PROPOSAL_DECISION)
+DOCUMENT_KINDS = (
+    Kind.CAPABILITY,
+    Kind.USECASE,
+    Kind.UX,
+    Kind.ARCHITECTURE,
+    Kind.DECISION,
+    Kind.DESIGN,
+    Kind.DOMAIN,
+    Kind.OPERATIONS,
+)
+"""The kinds of Living Spec document ``show`` takes beside rule IDs."""
 RULE, DOCUMENT = "rule", "document"
 """The sources of an entrypoint: the rule's own ``Entrypoints:`` line, or the capability's frontmatter."""
 _UNCOLLECTED = (
@@ -120,40 +134,80 @@ class RuleLookup:
 
 
 @dataclass(frozen=True)
+class DocumentLookup:
+    """One shown Living Spec document with the alias it was named by (``None`` for its declared ID)."""
+
+    document: Document
+    alias: str | None
+
+    def to_dict(self) -> dict[str, object]:
+        document = self.document
+        return {
+            "id": document.id,
+            "kind": str(document.kind),
+            "status": document.status,
+            "path": document.path,
+            "title": document.title,
+            "alias": self.alias,
+        }
+
+
+@dataclass(frozen=True)
 class RuleShow:
     """The lookups in first-argument order with the collection's ``collected`` count (``None`` without one) and the
-    workspace ``head``; ``errors`` holds every argument error, in which case ``rules`` is empty and nothing was
-    collected."""
+    workspace ``head``; ``active_work`` maps every named document and every named rule's capability, in first-argument
+    order, to its items. ``errors`` holds every argument error, in which case nothing was looked up or collected."""
 
     head: str | None
     collected: int | None
     rules: list[RuleLookup] = field(default_factory=list)
     errors: list[AdvisoryError] = field(default_factory=list)
     notices: list[AdvisoryError] = field(default_factory=list)
+    documents: list[DocumentLookup] = field(default_factory=list)
+    active_work: dict[str, tuple[WorkItem, ...]] = field(default_factory=dict)
 
 
 Named = tuple[Document, Rule, str | None]
 
 
-def _resolve(index: DocumentIndex, ids: Sequence[str]) -> tuple[list[Named], list[AdvisoryError]]:
-    """The rule each argument names, once per canonical rule in first-argument order, and every argument error."""
-    named: dict[str, Named] = {}
-    errors: list[AdvisoryError] = []
+@dataclass
+class _Arguments:
+    """The rules and documents the arguments name, once each in first-argument order, the document IDs whose active
+    work is shown (a rule counting as its capability) and every argument error."""
+
+    rules: dict[str, Named] = field(default_factory=dict)
+    documents: dict[str, DocumentLookup] = field(default_factory=dict)
+    work_order: dict[str, None] = field(default_factory=dict)
+    errors: list[AdvisoryError] = field(default_factory=list)
+
+
+def _resolve(index: DocumentIndex, ids: Sequence[str]) -> _Arguments:
+    """Resolve every argument: a rule ID through the shared rule resolution, anything else as a document ID or alias
+    of a kind in ``DOCUMENT_KINDS`` (``ARGUMENT_INVALID`` for another kind)."""
+    found = _Arguments()
     for written in ids:
         try:
             if split_citation(written) is None:
-                document = index.resolve(written)
-                raise ArgumentError(
-                    f"{written} is a {document.kind} document; show takes rule IDs <CAP ID>#<slug>",
-                    target_files=[written],
-                    fix=f"Pass a rule ID <CAP ID>#<slug>; {DEVKIT} docs evidence <CAP ID> lists the rules of a capability",
-                )
+                document, alias = index.lookup(written)
+                if document.kind not in DOCUMENT_KINDS:
+                    kinds = ", ".join(str(kind) for kind in DOCUMENT_KINDS)
+                    raise ArgumentError(
+                        f"{written} is a {document.kind} document; show takes rule IDs <CAP ID>#<slug> and "
+                        f"documents of kind {kinds}",
+                        target_files=[written],
+                        fix=f"Pass a rule ID or a Living Spec document ID; {DEVKIT} docs resolve {written} "
+                        "prints its path",
+                    )
+                found.documents.setdefault(document.id, DocumentLookup(document, alias))
+                found.work_order.setdefault(document.id, None)
+                continue
             document, rule, alias = index.lookup_rule(written)
         except AdvisoryError as error:
-            errors.append(error)
+            found.errors.append(error)
             continue
-        named.setdefault(DocumentIndex.rule_id(document, rule), (document, rule, alias))
-    return list(named.values()), errors
+        found.rules.setdefault(DocumentIndex.rule_id(document, rule), (document, rule, alias))
+        found.work_order.setdefault(document.id, None)
+    return found
 
 
 def _decisions(index: DocumentIndex, document: Document, rule: Rule) -> tuple[Document, ...]:
@@ -182,29 +236,31 @@ def _document_entrypoints(document: Document) -> list[str]:
 
 
 class ShowRulesUseCase(BaseUseCase):
-    """ShowRules execution boundary: the lookup of every rule ``ids`` name, after one collection of ``root``."""
+    """ShowRules execution boundary: the lookup of every rule and document ``ids`` name, after one collection of
+    ``root`` when a rule is named, with their active work."""
 
     def __init__(self, collect: CollectEvidenceUseCase | None = None) -> None:
         self._collect = collect or CollectEvidenceUseCase()
 
     def execute(self, root: Path, ids: Sequence[str]) -> RuleShow:
         index = DocumentIndex.load(root)
-        named, errors = _resolve(index, ids)
+        arguments = _resolve(index, ids)
+        named = list(arguments.rules.values())
         notices: list[AdvisoryError] = list(index.problems)
-        if errors:
-            return RuleShow(None, None, errors=errors, notices=notices)
-        evidence: EvidenceIndex | None
-        try:
-            evidence = self._collect.execute(index.root, index, {document.id for document, _, _ in named})
-        except _UNCOLLECTED as cause:
-            evidence = None
-            notices.append(
-                RuleEvidenceUncollectedWarning(
-                    f"rule evidence was not collected ({cause.code}): {cause.message}", fix=cause.fix
+        if arguments.errors:
+            return RuleShow(None, None, errors=arguments.errors, notices=notices)
+        evidence: EvidenceIndex | None = None
+        if named:
+            try:
+                evidence = self._collect.execute(index.root, index, {document.id for document, _, _ in named})
+            except _UNCOLLECTED as cause:
+                notices.append(
+                    RuleEvidenceUncollectedWarning(
+                        f"rule evidence was not collected ({cause.code}): {cause.message}", fix=cause.fix
+                    )
                 )
-            )
-        else:
-            notices.extend(source.notice for source in evidence.unavailable)
+            else:
+                notices.extend(source.notice for source in evidence.unavailable)
         texts: dict[str, list[str]] = {}
         lookups: list[RuleLookup] = []
         for document, rule, alias in named:
@@ -230,8 +286,18 @@ class ShowRulesUseCase(BaseUseCase):
                     uncollected_scope=evidence is not None and evidence.uncollected(document.id),
                 )
             )
+        work = collect_active_work(index)
+        notices.extend(work.notices)
         collected = evidence.collected if evidence is not None else None
-        return RuleShow(git_head(index.root), collected, lookups, [], notices)
+        return RuleShow(
+            git_head(index.root),
+            collected,
+            lookups,
+            [],
+            notices,
+            list(arguments.documents.values()),
+            {document_id: work.of(document_id) for document_id in arguments.work_order},
+        )
 
 
 def _read(path: Path) -> list[str]:

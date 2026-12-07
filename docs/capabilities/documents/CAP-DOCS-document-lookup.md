@@ -1,13 +1,14 @@
 ---
 id: CAP-DOCS-document-lookup
 title: Document Lookup
-summary: "Defines devkit docs resolve, refs, supersession and list: map document and capability rule IDs to paths, follow references of a document or rule both ways, and browse documents by kind, status, area, frontmatter field, history, namespace or owned code path, with paging and JSON output."
+summary: "Defines devkit docs resolve, refs, supersession and list: map document and rule IDs to paths, follow references both ways, browse documents by kind, status, area, field, history, namespace, owned code or active work with paging and JSON, and the provider-fed active-work overlay."
 area: documents
 status: active
 usecases:
   - UC-find-the-right-documents
 entrypoints:
   - packages/devkit-docs/src/devkit_docs/features/documents/cli/commands.py
+  - packages/devkit-docs/src/devkit_docs/features/documents/services/active_work.py
 created_at: 2026-10-13
 ---
 
@@ -19,7 +20,9 @@ Four commands give an agent deterministic access to the document index (`CAP-DOC
 resolve` maps document IDs and capability rule IDs to paths, `devkit docs refs` follows the references of one
 document or rule in either direction, and
 `devkit docs list` browses documents with filters. `devkit docs supersession` lists a decision's replacements and their replaced scope. They are the exact-match counterpart of `devkit docs search`
-(`CAP-DOCS-document-search`), which ranks by meaning when the ID is not known. Each call loads the index through
+(`CAP-DOCS-document-search`), which ranks by meaning when the ID is not known. The active-work overlay (3.7) attaches the proposals and specs
+under way to the documents they target, computed on demand by registered providers for `devkit docs show` and
+`list --active-work` only. Each call loads the index through
 the parse memo of `CAP-DOCS-document-model` where the workspace has one (section 3.4 there), so a repeated call in an
 unchanged workspace parses again only documents whose frontmatter holds a value the memo cannot store. The memo never
 changes an argument, output, code or exit status.
@@ -27,7 +30,8 @@ changes an argument, output, code or exit status.
 ## 2. Scope & Boundary
 
 - **In-Scope**: `resolve`, `refs`, `supersession` and `list`: arguments, options, filters, ordering, paging, text sentinels, JSON
-  keys, exit codes and error codes.
+  keys, exit codes and error codes; the active-work overlay's extension point `devkit.docs.active_work`, its document
+  matching and `list --active-work`.
 - **Out-of-Scope** (Non-Goals):
   - Ranking by meaning: `CAP-DOCS-document-search`.
   - Per-rule test evidence (`devkit docs evidence`): `CAP-DOCS-contract-evidence`.
@@ -39,6 +43,8 @@ changes an argument, output, code or exit status.
     `refs` and `list` by hand for one of these questions.
   - Comparison operators, substring or pattern matching in `--where`: it matches whole values.
   - Validating references: `RULE-document-reference` (`CAP-GOV-spec-rules`).
+  - Computing which work is active and which documents it targets: the provider's owner (devkit-spec:
+    `CAP-DLV-proposal-planning`, `CAP-DLV-spec-bundles`).
 
 ## 3. Business Rules & Policies
 
@@ -134,12 +140,15 @@ changes an argument, output, code or exit status.
      any document is read. Only capabilities, use cases and canonical DESIGN documents declare `entrypoints`; DOMAIN/OPS do not.
    - `--namespace NAME` / `--all-namespaces`: the namespace selection (`CAP-DOCS-namespaces`). Default: the namespace
      of the current directory plus the global documents.
+   - `--active-work`: documents an active-work provider attaches at least one item to (3.7 rule 7).
 3. **Order**: kind order (the table of `CAP-DOCS-document-model`), then, for feedback, `severity` (`critical`,
    `blocked`, `workaround`, `noise`, then any other or missing value, case-insensitive), then ID, then path.
 4. **Line fields**: `kind`, `status`, `path`, the fields a status overlay adds (3.6), `tasks` (`<checked>/<total>` of the `tasks.md` beside a spec, counted
    as devkit counts checklist items; `-` for other kinds or without `tasks.md`), on proposal lines only `task_kind`,
    `planning_effort` and `dev_effort` (`-` when absent), on feedback lines only `severity`,
    `scope` and `target` (`-` when absent), `namespace` (only in a workspace that registers namespaces), `title`.
+   With `--active-work` only, `active_work` (the comma-separated work IDs of the document's items, 3.7) follows the
+   overlay fields.
 
 5. **Area without a match**: When `--area` is given with a non-empty text and no document that every other filter
    selects (`KIND`, `--status`, `--where`, `--file` and the namespace selection, historical documents included)
@@ -156,9 +165,11 @@ changes an argument, output, code or exit status.
    the last one. `list` adds `hidden=<n>` last: the documents that match every other filter but were left out as
    historical (`0` with `--history` or `--status`).
 3. When more items follow, `[NEXT_CMD: uv run devkit docs ...]` repeats the command with every given filter, `-w` when it
-   was given, `--limit` and the next `--offset`; each `--where` is repeated as given, in order.
+   was given, `--limit` and the next `--offset`; each `--where` is repeated as given, in order, and `--active-work`
+   when it was given.
 4. When `hidden` is above zero, `list` prints `[HISTORY_CMD: uv run devkit docs list ... --history]` last: the command with
-   every given filter, `--history`, `-w` when it was given and `--limit` when it is not the default.
+   every given filter (`--active-work` included), `--history`, `-w` when it was given and `--limit` when it is not the
+   default.
 
 ### 3.6 Status Overlays (`list`)
 
@@ -171,8 +182,8 @@ changes an argument, output, code or exit status.
    record.
 4. **Precedence**: IF two overlays set the same field of one document, THEN the one loaded later MUST win.
 5. **Reserved fields**: an overlay MAY set `status` but MUST NOT set a field `list` already shows (`id`, `kind`,
-   `path`, `title`, `area`, `summary`, `namespace`, `historical`, `tasks`, the proposal fields and the feedback
-   fields).
+   `path`, `title`, `area`, `summary`, `namespace`, `historical`, `tasks`, `active_work` (3.7), the proposal fields
+   and the feedback fields), whether or not `--active-work` is given.
 6. **Failure isolation**: IF an overlay fails to load, raises, returns anything other than a mapping of document IDs to
    mappings of text fields (one that raises while it is read included), names a field other than a lower-case
    identifier (`[a-z][a-z0-9_]*`), or sets a reserved field, THEN `list` MUST leave that overlay's whole result out,
@@ -187,34 +198,29 @@ changes an argument, output, code or exit status.
 
 ### 3.7 Active-Work Overlay (`show`, `list --active-work`)
 
-1. **Active-work providers**: [planned: PROP-active-work-cli-overlay] WHEN `devkit docs show`, or `list` given
-   the option `--active-work`, computes active work, devkit-docs MUST call every callable registered in the
-   entry-point group `devkit.docs.active_work`, in entry-point name order (then value), as
-   `provider(root, documents)`, and read its result as work items, each with a work `id`, a `kind` (`proposal` or
-   `spec`), a `status`, a `ref` (the branch it was read from, none for the current checkout) and the
-   workspace-relative document `paths` it targets, each with a `via` (`targets`, `reconcile` or `owns`), plus the
+1. **Active-work providers**: WHEN `devkit docs show`, or `list` given the option `--active-work`, computes active work,
+   devkit-docs MUST call every callable registered in the entry-point group `devkit.docs.active_work`, in entry-point
+   name order (then value), as `provider(root, documents)`, and read its result as work items, each with a work `id`, a
+   `kind` (`proposal` or `spec`), a `status`, a `ref` (the branch it was read from, none for the current checkout) and
+   the workspace-relative document `paths` it targets, each with a `via` (`targets`, `reconcile` or `owns`), plus the
    sources it skipped, each with a reason.
-2. **Document-level matching**: [planned: PROP-active-work-cli-overlay] devkit-docs MUST attach a work item to a
-   document only when one of the item's `paths` equals the document's indexed workspace-relative path, so a
-   directory path, a path no indexed document has and a rule fragment match nothing; one document MAY carry several
-   items, ordered by work ID then `ref`, and a work ID that several providers report for one document is kept once,
-   from the provider loaded first.
-3. **No overlay without a provider**: [planned: PROP-active-work-cli-overlay] WHILE no provider is registered,
-   the active-work overlay MUST be empty and add no notice: devkit-docs reads no work status, branch or
-   work-document layout itself.
-4. **Provider failure isolation**: [planned: PROP-active-work-cli-overlay] IF a provider fails to load, raises or
-   returns a malformed result, THEN devkit-docs MUST leave that provider's whole result out, add one
-   `DOCS_OVERLAY_FAILED` warning naming it (`extension: <name>`) and still apply the other providers.
-5. **Skipped sources reported**: [planned: PROP-active-work-cli-overlay] WHEN a provider reports skipped sources,
-   devkit-docs MUST add one `DOCS_ACTIVE_WORK_PARTIAL` notice listing each source with its reason, and the exit code
-   MUST NOT change, also under `--strict`.
-6. **Active work is read-only**: [planned: PROP-active-work-cli-overlay] computing active work MUST NOT write a
-   file, fetch, or create, move or delete a Git ref, and `resolve`, `refs`, `search` and the rules MUST NOT compute
-   it.
-7. **List opt-in**: [planned: PROP-active-work-cli-overlay] WHEN `list` is given `--active-work`, it MUST keep
-   only the documents every other filter selects that carry at least one active-work item, before paging, and add
-   their work IDs to each line and the items to each JSON record; without the option `list` MUST NOT call any
-   active-work provider.
+2. **Document-level matching**: devkit-docs MUST attach a work item to a document only when one of the item's `paths`
+   equals the document's indexed workspace-relative path, so a directory path, a path no indexed document has and a rule
+   fragment match nothing; one document MAY carry several items, ordered by work ID then `ref`, and a work ID that
+   several providers report for one document is kept once, from the provider loaded first.
+3. **No overlay without a provider**: WHILE no provider is registered, the active-work overlay MUST be empty and add no
+   notice: devkit-docs reads no work status, branch or work-document layout itself.
+4. **Provider failure isolation**: IF a provider fails to load, raises or returns a malformed result, THEN devkit-docs
+   MUST leave that provider's whole result out, add one `DOCS_OVERLAY_FAILED` warning naming it (`extension: <name>`)
+   and still apply the other providers.
+5. **Skipped sources reported**: WHEN a provider reports skipped sources, devkit-docs MUST add one
+   `DOCS_ACTIVE_WORK_PARTIAL` notice listing each source with its reason, and the exit code MUST NOT change, also under
+   `--strict`.
+6. **Active work is read-only**: computing active work MUST NOT write a file, fetch, or create, move or delete a Git
+   ref, and `resolve`, `refs`, `search` and the rules MUST NOT compute it.
+7. **List opt-in**: WHEN `list` is given `--active-work`, it MUST keep only the documents every other filter selects
+   that carry at least one active-work item, before paging, and add their work IDs to each line and the items to each
+   JSON record; without the option `list` MUST NOT call any active-work provider.
 
 ## 4. Interfaces & Data Contracts
 
@@ -233,6 +239,7 @@ devkit docs list spec --history --all-namespaces      # completed bundles too, e
 devkit docs list milestone --history                 # include done/dropped milestones
 devkit docs list feedback --where severity=critical -n 0   # open critical feedback (settled ones are historical)
 devkit docs list feedback --status resolved            # resolved feedback, without --history
+devkit docs list capability --active-work             # capabilities an active proposal or spec targets
 ```
 
 ### 4.2 Text Output
@@ -255,7 +262,8 @@ alias, and for a rule ID
 when the document part was an alias; `list` prints
 `[DOCUMENT: <id> kind= status= path= [overlay fields] tasks= task_kind= planning_effort= dev_effort= severity= scope= target= namespace= title=]`, `tasks=` only on spec lines, `task_kind=`, `planning_effort=` and `dev_effort=` only on proposal lines, `severity=`, `scope=` and
 `target=` only on feedback lines, `namespace=` only with registered namespaces, and the overlay fields (3.6), such as
-`planning_branch=`, only on documents an overlay names. Values follow devkit's sentinel conventions: `-` for empty, `yes`/`no` for booleans, a JSON
+`planning_branch=`, only on documents an overlay names; with `--active-work` only, `active_work=<work IDs>` follows the
+overlay fields. Values follow devkit's sentinel conventions: `-` for empty, `yes`/`no` for booleans, a JSON
 string when the value holds whitespace, quotes, brackets, `=` or a backslash.
 
 `supersession` prints `[SUPERSEDES: <id> scope= path= status= line= text=]` and
@@ -268,7 +276,7 @@ string when the value holds whitespace, quotes, brackets, `=` or a backslash.
 | `resolve` | `documents` (document records: `id`, `kind`, `path`, `status`, `title`, `area`, `summary`, plus `alias`: the alias argument, `null` for a declared ID), `rules` (one per rule ID argument: `id` the canonical rule ID, `document`, `slug`, `name`, `path`, `line`, `document_status`, `alias`), `errors` (advisory objects), `notices` |
 | `supersession` | `id`, `supersedes`, `superseded_by` (records: `id`, `path`, `status`, `scope`, `line`, `text`), `notices` |
 | `refs` | `id` (the canonical document or rule ID), `direction`, `total`, `offset`, `limit`, `items` (`id`, `path`, `status`, `references`: `target`, `source`, `path`, `field`, `line`, `column`, `bracket`, `rule`, `marker`: `planned` for the work ID of a `planned` rule marker, else `null`), `notices`; `path` and `status` are `null` for an ID no single document declares |
-| `list` | `total`, `hidden` (the page line's `hidden`), `offset`, `limit`, `namespace` (the selection, `null` for every namespace), `documents` (document records plus `namespace`, `historical` (`true` for a document historical by rule 7 or 8 of `CAP-DOCS-document-model`), `tasks` (spec records); proposal records also `task_kind`, `planning_effort`, `dev_effort`; feedback records also `severity`, `scope`, `target`; a key without a value is left out; the fields of a status overlay (3.6), its `status` replacing the declared one), `notices` |
+| `list` | `total`, `hidden` (the page line's `hidden`), `offset`, `limit`, `namespace` (the selection, `null` for every namespace), `documents` (document records plus `namespace`, `historical` (`true` for a document historical by rule 7 or 8 of `CAP-DOCS-document-model`), `tasks` (spec records); proposal records also `task_kind`, `planning_effort`, `dev_effort`; feedback records also `severity`, `scope`, `target`; a key without a value is left out; the fields of a status overlay (3.6), its `status` replacing the declared one; with `--active-work` only, `active_work`: a list of `{"id", "kind", "status", "ref", "via"}`, `ref` `null` for the current checkout), `notices` |
 
 ### 4.4 Exit Codes
 
@@ -287,7 +295,8 @@ notices always exit `0`.
 | `ARGUMENT_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_core.base.errors.ArgumentError` | A non-decision `supersession` ID; a negative `--limit` or `--offset`; a `--where` item without `=`, field or value; an unknown `--namespace`, or `--namespace` combined with `--all-namespaces`. |
 | `DOCS_CONFIG_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.base.errors.DocsConfigError` | `list`: a malformed `[tool.docs]` table, namespaces included (`CAP-DOCS-namespaces`). |
 | `DOCS_ENTRYPOINTS_PATH_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.base.errors.EntrypointsPathError` | `list --file`: the path breaks the entrypoint path contract (`CAP-TRACE-code-entrypoints`). |
-| `DOCS_OVERLAY_FAILED` | `WARNING` | `devkit_docs.base.errors.OverlayFailedWarning` | `list`: a `devkit.docs.status_overlay` extension failed to load, raised, returned a malformed result, named a field that is no lower-case identifier or set a reserved field (3.6); its result is left out and the detail names it. The exit code is that of any other warning (4.4). |
+| `DOCS_OVERLAY_FAILED` | `WARNING` | `devkit_docs.base.errors.OverlayFailedWarning` | `list`: a `devkit.docs.status_overlay` extension failed to load, raised, returned a malformed result, named a field that is no lower-case identifier or set a reserved field (3.6); `list --active-work` and `show`: a `devkit.docs.active_work` provider failed to load, raised or returned a malformed result (3.7 rule 4). Its result is left out and the detail names it (`extension: <name>`). The exit code is that of any other warning (4.4). |
+| `DOCS_ACTIVE_WORK_PARTIAL` | `NOTICE` | `devkit_docs.base.errors.ActiveWorkPartialNotice` | `list --active-work` and `show`: a provider skipped sources (3.7 rule 5); `[DETAIL]` lists `<source>: <reason>`. The exit code is unchanged, also under `--strict`. |
 | `DOCS_LIST_STATUS_UNKNOWN` | `NOTICE` | `devkit_docs.base.errors.ListStatusUnknownNotice` | `list --status`: a value no indexed document of the selected kinds (every kind without `KIND`) carries as its shown status (3.6), whatever its history or namespace; `[FIX]` lists the statuses that do occur. The filter still applies and the exit code is unchanged. |
 | `DOCS_LIST_AREA_NO_MATCH` | `NOTICE` | `devkit_docs.base.errors.ListAreaNoMatchNotice` | `list --area`: no document the other filters select, historical included, has an area containing the text (3.4 rule 5); `[FIX]` lists the areas those documents carry. The filter still applies and the exit code is unchanged. |
 

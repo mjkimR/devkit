@@ -1,0 +1,31 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T01:14:15.971591Z'
+status: completed
+summary: 'reconcile-reviewer: 8 targets verified, landed rules match the code; one P2 (false operations reason) and two P3 (README show bullet, ARCH-05-1 inversion sentence) open'
+findings:
+- issue: formal_docs.operations calls OPS-assignment-attention-routing the only operations document; the index has five
+  evidence: specs/2026-12/20261207-active-work-cli-overlay/reconcile.md:24
+  failure_condition: A check of the no-impact claim against the OPS index finds its premise false
+  suggested_action: State that none of the five OPS documents routes document lookup or active-work discovery
+  resolution: open
+  severity: P2
+- issue: The devkit-docs README command bullet still describes show as a rule-only lookup
+  evidence: packages/devkit-docs/README.md:10-11
+  failure_condition: A reader of the package summary learns that show takes only rule IDs
+  suggested_action: Reword the bullet to cover Living Spec document IDs and active work
+  resolution: open
+  severity: P3
+- issue: ARCH-05-1-containers names only devkit.docs.status_overlay as the delivery hook of devkit-docs
+  evidence: docs/architecture/ARCH-05-1-containers.md:128-129
+  failure_condition: Readers of the container view miss the active_work inversion point
+  suggested_action: Add the group to that sentence or state in reconcile.md why it stays unchanged
+  resolution: open
+  severity: P3
+checks:
+  planned_markers: PASS no planned marker of the spec remains
+diff_scope:
+  base: ed41e49767d43fe65df0739357b1ddeec55dc008
+  head: 6a25c9c9d0dcd6d3527cb1a42fd17535d080eb10

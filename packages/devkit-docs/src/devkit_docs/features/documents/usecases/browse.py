@@ -15,7 +15,15 @@ from devkit_core.base.usecase import BaseUseCase
 from devkit_core.core.extensions import ExtensionFailed, call_extensions
 
 from devkit_docs.base.errors import ListAreaNoMatchNotice, ListStatusUnknownNotice, OverlayFailedWarning
-from devkit_docs.features.documents import Document, DocumentIndex, Kind, Reference, Rule
+from devkit_docs.features.documents import (
+    ActiveWork,
+    Document,
+    DocumentIndex,
+    Kind,
+    Reference,
+    Rule,
+    collect_active_work,
+)
 from devkit_docs.features.documents.models.ids import split_citation
 from devkit_docs.features.documents.models.namespace import Namespace
 from devkit_docs.features.documents.repositories.config import read_docs_config
@@ -144,7 +152,7 @@ Overlay = Callable[[Path, Sequence[Document]], Mapping[str, Mapping[str, str]]]
 OVERLAY_FIELD = re.compile(r"[a-z][a-z0-9_]*")
 # The fields ``list`` already shows for a document; an overlay may replace ``status`` only.
 RESERVED_FIELDS = frozenset(
-    {"id", "kind", "path", "title", "area", "summary", "namespace", "historical", "tasks"}
+    {"id", "kind", "path", "title", "area", "summary", "namespace", "historical", "tasks", "active_work"}
     | set(PROPOSAL_FIELDS)
     | set(FEEDBACK_FIELDS)
 )
@@ -404,7 +412,8 @@ class ReferenceDocumentsUseCase(BaseUseCase):
 @dataclass(frozen=True)
 class ListResult:
     """``selected`` every matching document in list order, ``shown`` its page, ``hidden`` the documents that match
-    every other filter but were left out as historical (``0`` with ``--history`` or ``--status``)."""
+    every other filter but were left out as historical (``0`` with ``--history`` or ``--status``), ``active_work`` the
+    overlay ``--active-work`` computed (``None`` without the option, when no provider is called)."""
 
     selected: list[Document]
     shown: list[Document]
@@ -415,6 +424,7 @@ class ListResult:
     overlays: dict[str, dict[str, str]]
     where: Where
     historical: dict[str, bool]
+    active_work: ActiveWork | None = None
 
 
 class ListDocumentsUseCase(BaseUseCase):
@@ -437,6 +447,7 @@ class ListDocumentsUseCase(BaseUseCase):
         where_items: tuple[str, ...],
         offset: int,
         limit: int,
+        active_work: bool = False,
     ) -> ListResult:
         _check_page(limit, offset)
         where = parse_filter_options(where_items, file)
@@ -458,6 +469,10 @@ class ListDocumentsUseCase(BaseUseCase):
             and (file is None or _overlaps(document, file))
         ]
         matching = [document for document in candidates if not area or area.lower() in document.area.lower()]
+        # ``--active-work`` only: the providers are called, and the documents without an item are dropped before paging.
+        work = collect_active_work(index) if active_work else None
+        if work is not None:
+            matching = [document for document in matching if work.of(document.id)]
         everything = history or bool(statuses)
         selected = [document for document in matching if everything or not index.is_browsing_historical(document)]
         selected.sort(
@@ -470,8 +485,9 @@ class ListDocumentsUseCase(BaseUseCase):
             *overlay_failures,
             *_unknown_statuses(index, wanted, requested, overlays),
             *_area_notices(area, candidates),
+            *(work.notices if work is not None else ()),
         ]
         historical = {document.path: index.is_browsing_historical(document) for document in shown}
         return ListResult(
-            selected, shown, len(matching) - len(selected), tasks, notices, scope, overlays, where, historical
+            selected, shown, len(matching) - len(selected), tasks, notices, scope, overlays, where, historical, work
         )

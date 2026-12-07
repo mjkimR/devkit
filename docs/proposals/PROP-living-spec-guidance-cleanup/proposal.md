@@ -47,7 +47,7 @@ workflow: sdd-proposal
 
 After the Living Spec status unification (`SPEC-living-spec-status-unification`), opt-in contract evidence and external
 source scoping (`SPEC-opt-in-contract-evidence`, `SPEC-external-evidence-source-scoping`), and active-work overlay plus
-planned-marker decoupling (`PROP-active-work-cli-overlay`, `PROP-decouple-planned-rule-markers`) land, cross-cutting
+planned-marker decoupling (`SPEC-active-work-cli-overlay`, `PROP-decouple-planned-rule-markers`) land, cross-cutting
 reference docs, seed templates, harness/adaptive-dev guidance, glossary definitions, and ADR supersession metadata must
 speak with one consistent **Doc-first design and contract** vocabulary (`docs/` allows `planned`/`partial` direction
 without strict current-state-only lock-in, and agents verify runtime behavior alongside code, entrypoints, and

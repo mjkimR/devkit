@@ -1,0 +1,16 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T01:18:21.984362Z'
+status: completed
+summary: 'Development through final-change-report: devkit.docs.active_work contract in devkit_docs.features.documents, devkit docs show on Living Spec document IDs with [DOCUMENT_SHOW]/[ACTIVE_WORK] lines, devkit docs list --active-work, devkit-spec provider (scope/services/active_work.py, entry point in pyproject); planned rules landed (CAP-DOCS-contract-evidence 3.5 rules 1-2 replaced in place, 11-16 renumbered 9-14). Review: 2 P3 fixed and reverified; reconcile-check: 1 P2 and 2 P3 closed. Measurement vs recorded Planning baseline (blueprint Before/After): show CAP-DOCS-document-lookup was ARGUMENT_INVALID, now a document lookup listing PROP-decouple-planned-rule-markers and SPEC-active-work-cli-overlay in 0.37s; list --active-work lists 18 documents in 0.35s vs default list 0.26s. No sync output, no uv.lock change, no architecture.toml change, no scope extension. For the Host: other proposals'' blueprints cite CAP-DOCS-contract-evidence 3.5 rules 14-16 by number (now 12-14); ARCH-05-1-containers names only status_overlay; envelope commit fails under sync --check (FB-envelope-commit-literal-pathspecs-break-sync-check), so envelopes were committed manually'
+findings: []
+checks:
+  sync_start: PASS exit=0
+  tests: 'PASS just test-affected --base ed41e4976 mode=full: 7532 passed, 4 skipped'
+  lint: PASS ruff, pyright, devkit rules check --ci --base ed41e4976
+diff_scope:
+  base: ''
+  head: 2877b97c80e8cb325e3f2c1c4aa1ac73c8fc0980
+activity_effort: medium

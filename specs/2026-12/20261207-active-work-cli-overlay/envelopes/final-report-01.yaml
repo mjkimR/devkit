@@ -1,0 +1,18 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T01:18:07.062079Z'
+status: completed
+summary: devkit.docs.active_work extension point in devkit-docs, devkit docs show on Living Spec document IDs with active work, devkit docs list --active-work, and devkit-spec's provider over the checkout and local plan-*/dev-* branches; planned rules landed; review and reconcile closed
+findings: []
+assumptions:
+- Other proposals' blueprints cite CAP-DOCS-contract-evidence 3.5 rules 14-16 by number; they are now 12-14 (docs/proposals outside write scope)
+- ARCH-05-1-containers still names only devkit.docs.status_overlay; outside declared scope
+checks:
+  tests: 'PASS just test-affected --base ed41e4976 (mode=full): 7532 passed, 4 skipped'
+  build: PASS just check devkit-docs and devkit-spec (pyright 0 errors)
+  lint: PASS just lint-check devkit-docs/devkit-spec; uv run devkit rules check --ci --base ed41e4976
+diff_scope:
+  base: ed41e49767d43fe65df0739357b1ddeec55dc008
+  head: d6d07e76c3817dec47933893f329b32f68b69b13

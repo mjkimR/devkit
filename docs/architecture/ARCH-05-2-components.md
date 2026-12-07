@@ -43,7 +43,7 @@ graph TD
     Spec --> Docs
     Spec --> Agt
     Docs --> Agt
-    Docs -.->|devkit.docs.status_overlay| Spec
+    Docs -.->|devkit.docs.status_overlay, devkit.docs.active_work| Spec
     Agt --> Dist
     Viewer --> Dist
     Mcp --> Dist
@@ -132,7 +132,7 @@ required `BaseRepository`, Command registry or Unit of Work. CLI commands remain
   and entry-point targets. Its tests run with `devkit-agt` absent (`just test-dist`).
 - Entry-point groups preserve dependency inversion: `devkit.commands`, `devkit.post_sync`, `devkit.post_sync_preview`,
   `devkit.config_tables`, `devkit.config_template`, `devkit.context_documents`, `devkit.host.services`,
-  `devkit.mcp.registrations`, `devkit.hygiene` and `devkit.docs.status_overlay` retain their public names; the
+  `devkit.mcp.registrations`, `devkit.hygiene`, `devkit.docs.status_overlay` and `devkit.docs.active_work` retain their public names; the
   `devkit.finish_guard` group is retired (`ADR-single-local-landing-route`). Their targets use the owning package namespace.
   pytest's external `pytest11` group is registered by `devkit-docs` alone, for its `devkit-contract` plugin
   (`ADR-contract-marker-plugin`); `devkit-dist` configuration names no `devkit_docs` module.
@@ -149,7 +149,9 @@ orchestration. `devkit_docs.features.documents` owns the document kind definitio
 kinds and the first-class design/domain/operations definitions, that every `devkit_spec` feature reads; `devkit_docs.features.governance` owns the document rules'
 implementations, and `devkit_spec.features.governance` the lifecycle rules. `devkit_docs` MUST NOT import
 `devkit_spec`; a delivery-specific status reaches `devkit docs list` only through the
-`devkit.docs.status_overlay` entry-point group (`RULE-architecture` over `.devkit/architecture.toml`).
+`devkit.docs.status_overlay` entry-point group, and delivery work reaches `devkit docs show` and
+`devkit docs list --active-work` only through the `devkit.docs.active_work` entry-point group, whose provider lives in
+`devkit_spec.features.scope` (`RULE-architecture` over `.devkit/architecture.toml`).
 
 Repository structure rules check folder conventions, layer direction and explicit per-feature
 dependencies, including actual feature cycles. Package tests cover package ownership;

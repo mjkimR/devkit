@@ -3,9 +3,11 @@
 IDs and rule IDs (``ids``), the kind definition table (``kinds``), documents, references and capability rules
 (``model``), the parser
 (``parse_document``), the Markdown body scanner (``markdown``) and the
-workspace index (``DocumentIndex``). Contract: ``CAP-DOCS-document-model`` (``docs/capabilities/documents/``).
+workspace index (``DocumentIndex``) and the active-work overlay its providers feed (``collect_active_work``,
+``CAP-DOCS-document-lookup`` section 3.7). Contract: ``CAP-DOCS-document-model`` (``docs/capabilities/documents/``).
 """
 
+from devkit_docs.features.documents.models.active_work import WorkItem
 from devkit_docs.features.documents.models.ids import PREFIXES, Kind, is_id, kind_of
 from devkit_docs.features.documents.models.kinds import (
     LIVING_SPEC_STATUSES,
@@ -34,9 +36,11 @@ from devkit_docs.features.documents.repositories.index import (
     in_source_directory,
     is_document_file,
 )
+from devkit_docs.features.documents.services.active_work import ACTIVE_WORK_GROUP, ActiveWork, collect_active_work
 from devkit_docs.features.documents.services.rewrite import rewrite
 
 __all__ = [
+    "ACTIVE_WORK_GROUP",
     "LIVING_SPEC_STATUSES",
     "PARTIAL",
     "PLANNED",
@@ -44,6 +48,7 @@ __all__ = [
     "RETIRED",
     "SOURCE_DIRECTORIES",
     "TERMINAL_STATUSES",
+    "ActiveWork",
     "Document",
     "DocumentIndex",
     "FormatScope",
@@ -56,8 +61,10 @@ __all__ = [
     "Rule",
     "Summary",
     "VisibleLine",
+    "WorkItem",
     "body_references",
     "by_prefix",
+    "collect_active_work",
     "definition",
     "definitions",
     "field_node",

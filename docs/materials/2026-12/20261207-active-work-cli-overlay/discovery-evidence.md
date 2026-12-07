@@ -37,7 +37,7 @@ Feature edges (`.devkit/architecture.toml`): `scope` already depends on `proposa
 
 | Proposal | Living Spec documents its body references (`devkit docs refs`) | Explicit document files in `boundaries.owns` |
 | --- | --- | --- |
-| `PROP-active-work-cli-overlay` | 7 | 4 |
+| `SPEC-active-work-cli-overlay` | 7 | 4 |
 | `SPEC-opt-in-contract-evidence` | 13 | 2 |
 | `PROP-decouple-planned-rule-markers` | 15 | 4 |
 | `SPEC-living-spec-status-unification` | 10 | 7 |

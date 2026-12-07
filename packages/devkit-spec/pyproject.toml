@@ -41,6 +41,11 @@ spec-rejected-proposals = "devkit_spec.features.governance.usecases.hygiene:reje
 [project.entry-points."devkit.docs.status_overlay"]
 spec = "devkit_spec.features.proposals.services.planning:planning_overlay"
 
+# Active-work provider: `devkit docs show` and `devkit docs list --active-work` list the proposals and specs under way
+# on the checkout and the local plan-*/dev-* branches, per document they target.
+[project.entry-points."devkit.docs.active_work"]
+spec = "devkit_spec.features.scope.services.active_work:active_work"
+
 # Config template extension: `devkit config template` writes the commented [tool.spec] tables into .devkit/config.toml.
 [project.entry-points."devkit.config_template"]
 spec = "devkit_spec.features.policy.services.config:template"
