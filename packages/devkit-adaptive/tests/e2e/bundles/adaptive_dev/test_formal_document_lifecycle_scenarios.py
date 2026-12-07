@@ -128,6 +128,24 @@ class Exercise:
             (self.root / f"{source}.md").rename(self.root / f"{target}.md")
         (self.root / source).rename(self.root / target)
 
+    def archive(self, root: str, directory: str, identifier: str, area: str = AREA) -> str:
+        """Move a retiring document's home into ``<root>/_archive/`` and return its archived canonical path.
+
+        A DESIGN bundle moves whole; a DOMAIN/OPS file moves with its support directory when one remains.
+        """
+        source = home(root, directory, identifier, area)
+        target = home(f"{root}/_archive", directory, identifier, area)
+        moved = canonical(f"{root}/_archive", directory, identifier, area)
+        assert not (self.root / target).exists() and not (self.root / moved).exists(), target
+        (self.root / target).parent.mkdir(parents=True, exist_ok=True)
+        if directory != "designs":
+            (self.root / f"{source}.md").rename(self.root / moved)
+        if (self.root / source).exists():
+            (self.root / source).rename(self.root / target)
+        self.prune(self.root / source)
+        assert not (self.root / canonical(root, directory, identifier, area)).exists()
+        return moved
+
     def prune(self, path: Path) -> None:
         """Remove the empty directories left above ``path`` inside ``docs``."""
         for directory in path.parents:
@@ -305,6 +323,8 @@ def test_composed_formal_maintenance(tmp_path: Path, docs_root: str, directory: 
     (e.root / receiving_data).parent.mkdir(parents=True, exist_ok=True)
     (e.root / split_data).rename(e.root / receiving_data)
     e.prune(e.root / split_data)
+    # Retirement moves the retired document across the archive boundary in the same change.
+    split_path = e.archive(docs_root, directory, split)
     e.doc(split_path, split, f"Receiving owner `{receiving}`.", status="retired")
     e.doc(new_parent, renamed, body(new_parent, receiving_data, source_hash), f"aliases: [{identifier}]\n")
     e.write(artifact, f"# Example\nParent `{renamed}`. [data]({e.relative(artifact, receiving_data)}).\n")
@@ -356,6 +376,9 @@ def test_composed_formal_maintenance(tmp_path: Path, docs_root: str, directory: 
     retained = e.commit("retain updated source and composed maintenance")
     # Retirement and real source-deletion snapshot; obsolete live declarations cannot be waived by status.
     (e.root / "src/mechanism.py").unlink()
+    # The retired document and its support move into the archive; their relative links are repaired there.
+    new_parent = e.archive(docs_root, directory, renamed, area)
+    artifact = support(f"{docs_root}/_archive", directory, renamed, "example.md", area)
     history_body = f"Historical source src/mechanism.py at commit {retained}. [data]({e.relative(new_parent, receiving_data)}). Useful source src/other.py."
     e.doc(new_parent, renamed, history_body, extra, status="retired")
     e.write(
