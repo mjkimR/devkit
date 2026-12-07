@@ -26,7 +26,7 @@ created_at: 2026-12-07
   of reference-table prose.
 - **Cost & Risk**: One capability section; choosing the owner area may need a decision on where builtin harness
   rules are specified.
-- **Attempted**: Hypothesis; observed while planning `PROP-living-spec-status-unification`.
+- **Attempted**: Hypothesis; observed while planning `SPEC-living-spec-status-unification`.
 
 ## Diagnostic Details
 

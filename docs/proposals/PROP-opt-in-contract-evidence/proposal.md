@@ -151,7 +151,7 @@ The planned rules are in `CAP-DOCS-contract-evidence`; every removal and non-rul
   `SPEC_PLANNED_*` bullets of `CAP-GOV-spec-rules` **Planned rule notices**; this proposal removes only the `review`
   parts of the same text. Assumption: its `RULE_PLANNED_LINKED` notice for a bare `[planned]` rule with a counted test
   uses the `linked` token defined here.
-- `PROP-living-spec-status-unification` makes every rule of a `status: planned` capability compute `planned`;
+- `SPEC-living-spec-status-unification` makes every rule of a `status: planned` capability compute `planned`;
   assumption: it extends the first branch of **Link-presence status** without changing the other three values.
 
 ### Non-Goals

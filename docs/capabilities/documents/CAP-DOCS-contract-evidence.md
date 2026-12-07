@@ -216,7 +216,7 @@ project declares that write the index format, which devkit validates and merges 
    summary, the area lines, `[PAGE: ...]` and `total` count what it keeps; any other value is `ARGUMENT_INVALID` before
    any collection runs, and for `implemented`, `unverified` or `review` its `[FIX]` names `linked`, `unlinked` or that
    `review` is retired.
-10. **Planned capability**: [planned: PROP-living-spec-status-unification] WHILE a capability's frontmatter `status`
+10. **Planned capability**: [planned: SPEC-living-spec-status-unification] WHILE a capability's frontmatter `status`
     is `planned`, `devkit docs evidence` and `devkit docs show` MUST give each of its rules, whatever its marker and
     counted tests, the status a `planned` marker gives (rule 1), and MUST report its `marker` as written; its test
     counts stay beside the status (`CAP-DOCS-document-model` section 3.1).

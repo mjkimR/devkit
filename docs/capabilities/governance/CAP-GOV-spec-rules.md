@@ -243,19 +243,19 @@ non-blank strings.
   proposal or PADR, the bundle directory name for a design bundle's `design.md` anchor, `PROP-<slug>` for a bundle's `proposal.md` and `PROP-<slug>-target` for its `target-docs.md`, and
   `FB-<name>` for its direct `feedback/<name>.md`; any other file under `docs/proposals/` derives none, and its missing `id` is reported without a fix.
 
-1. **Living Spec status values**: [planned: PROP-living-spec-status-unification] IF the `status` of a capability, use
+1. **Living Spec status values**: [planned: SPEC-living-spec-status-unification] IF the `status` of a capability, use
    case, UX, architecture, design, domain or operations document is a non-blank string other than `planned`,
    `active` or `retired` in lower case, THEN `RULE-spec-format` MUST report it with a remediation naming the three
    values, and for `draft` or `proposed` (trimmed, any case) naming `planned` for unbuilt and `active` for built
    behavior (`CAP-DOCS-document-model` section 3.1).
-2. **Legacy status fix**: [planned: PROP-living-spec-status-unification] WHEN `devkit rules fix` targets a Living
+2. **Legacy status fix**: [planned: SPEC-living-spec-status-unification] WHEN `devkit rules fix` targets a Living
    Spec document whose `status`, trimmed and compared case-insensitively, is `deprecated`, `planned`, `active` or
    `retired` but not exactly one of the last three, the fix MUST rewrite only the value of its top-level `status:`
    line, to `retired` for `deprecated` and to the lower-case value otherwise; every other reported value, `draft` and
    `proposed` included, stays a report fixed by hand.
-3. **Living Spec missing status**: [planned: PROP-living-spec-status-unification] WHEN the fix fills a missing
+3. **Living Spec missing status**: [planned: SPEC-living-spec-status-unification] WHEN the fix fills a missing
    `status` of a Living Spec document, it MUST write the kind's default status, `planned`.
-4. **Architecture in scope**: [planned: PROP-living-spec-status-unification] `RULE-spec-format` MUST check the
+4. **Architecture in scope**: [planned: SPEC-living-spec-status-unification] `RULE-spec-format` MUST check the
    Markdown files under `docs/architecture/` and under the `architecture/` directory of every namespace docs root,
    with the scope exclusions of the other directories, for the frontmatter block, `id`, `title` and `status` checks of
    this section and rules 1-3; the formal role checks do not apply to them (`CAP-DOCS-namespaces` 3.4).
@@ -275,7 +275,7 @@ capability's `usecases` (under `docs/` and every namespace docs root; links MAY 
   the canonical ID beside an alias; `RULE-document-reference` rewrites the alias.
 - Missing targets, duplicate IDs, wrong kinds and malformed fields are `RULE-document-reference`'s.
 
-1. **Retired links**: [planned: PROP-living-spec-status-unification] IF either document of a link has `status:
+1. **Retired links**: [planned: SPEC-living-spec-status-unification] IF either document of a link has `status:
    retired`, THEN `RULE-traceability-link` MUST NOT report the link as one-sided, and its fix MUST NOT add the
    reverse link.
 
@@ -437,7 +437,7 @@ otherwise.
 - Unresolved IDs are `RULE-document-reference`'s and are skipped. Extension-to-state coverage is not checked. Not
   fixable.
 
-1. **Agreement by status**: [planned: PROP-living-spec-status-unification] IF a UX document and a use case its
+1. **Agreement by status**: [planned: SPEC-living-spec-status-unification] IF a UX document and a use case its
    `usecases` lists differ in status, or either is `retired`, THEN `RULE-ux-links` MUST NOT report that a use case
    step its Step cells name does not cite the UX document, nor the terminal and reachability reports of that use case
    over that UX document; every other report applies whatever the statuses, so a Step pair naming a step the use
@@ -464,7 +464,7 @@ is classified with a reason, per item, so that it stops warning while every othe
   written in the use case (`ADR-ux-coverage-step-targeting`); `RULE-ux-links` keeps its UX-document-first placement
   for the same two documents. A row report is placed on its UX document.
 
-1. **Coverage by status**: [planned: PROP-living-spec-status-unification] IF every UX document listing a use case
+1. **Coverage by status**: [planned: SPEC-living-spec-status-unification] IF every UX document listing a use case
    differs from it in status or is `retired`, or the use case is `retired`, THEN `RULE-ux-coverage` MUST NOT report
    that use case's steps; Interactions row reports apply to every UX document whatever its status.
 

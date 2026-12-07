@@ -10,7 +10,7 @@ size: S                               # S | M | L | XL (XL: would need two or mo
 planning_effort: low                  # low | medium | high (hint for Planning)
 dev_effort: medium                    # low | medium | high (hint for Development)
 milestone: MS-living-spec-status-simplification
-depends_on: [PROP-living-spec-status-unification, PROP-external-evidence-source-scoping, PROP-decouple-planned-rule-markers]
+depends_on: [SPEC-living-spec-status-unification, PROP-external-evidence-source-scoping, PROP-decouple-planned-rule-markers]
 boundaries:
   owns:
     - docs/capabilities/harness/CAP-HARN-agent-guidance.md
@@ -45,7 +45,7 @@ workflow: sdd-proposal
 
 ## 1. Background & Hypothesis
 
-After the Living Spec status unification (`PROP-living-spec-status-unification`), opt-in contract evidence and external
+After the Living Spec status unification (`SPEC-living-spec-status-unification`), opt-in contract evidence and external
 source scoping (`PROP-opt-in-contract-evidence`, `PROP-external-evidence-source-scoping`), and active-work overlay plus
 planned-marker decoupling (`PROP-active-work-cli-overlay`, `PROP-decouple-planned-rule-markers`) land, cross-cutting
 reference docs, seed templates, harness/adaptive-dev guidance, glossary definitions, and ADR supersession metadata must
@@ -130,7 +130,7 @@ model and eliminates stale status/marker wording without mixing unrelated behavi
 Dependency assumptions (each cited by proposal ID until it hands off; the Host sequences acceptance in `depends_on`
 order):
 
-- **A1**: The status decision of `PROP-living-spec-status-unification` gives Living Spec kinds
+- **A1**: The status decision of `SPEC-living-spec-status-unification` gives Living Spec kinds
   `planned | active | retired` with `draft` folded into `planned`, keeps `active` non-`CAP` bodies current-state-only,
   lets `devkit rules fix` rewrite only `deprecated` to `retired`, and keeps drafts of new non-capability documents of a
   proposal or spec in its own records, so `status: planned` documents come only from Doc-first authoring outside

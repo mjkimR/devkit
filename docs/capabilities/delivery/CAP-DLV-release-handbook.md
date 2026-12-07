@@ -69,7 +69,7 @@ it describes.
    `translated_from`.
 5. **Coverage**: `status` MUST report every use case and every capability that is not `deprecated` and that no
    English page lists in `sources` as a gap.
-6. **Coverage by status**: [planned: PROP-living-spec-status-unification] Replaces **Coverage**. `status` MUST
+6. **Coverage by status**: [planned: SPEC-living-spec-status-unification] Replaces **Coverage**. `status` MUST
    report as a gap every use case and every capability whose status is neither `planned` nor `retired` and that no
    English page lists in `sources`.
 

@@ -87,10 +87,10 @@ Phase `linter`, severity `error`, not fixable (`CAP-GOV-spec-rules`).
    declares it fails the commit gate and CI.
 4. Remediation: restore the code, point the declaration at where the code moved, or remove an obsolete declaration;
    `devkit spec entrypoints derive --spec <bundle>` proposes paths.
-5. **Planned entrypoints**: [planned: PROP-living-spec-status-unification] WHILE a document has `status: planned`,
+5. **Planned entrypoints**: [planned: SPEC-living-spec-status-unification] WHILE a document has `status: planned`,
    `RULE-code-entrypoints` MUST NOT report an `entrypoints` path for not existing, nor for being deleted by a
    snapshot diff; the list, string and path-contract checks (section 3.1) still apply, and a retired document keeps
-   every check (`PADR-living-spec-lifecycle-status`).
+   every check (`ADR-living-spec-lifecycle-status`).
 
 ### 3.3 Reverse Query
 

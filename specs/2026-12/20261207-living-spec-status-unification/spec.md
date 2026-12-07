@@ -1,50 +1,25 @@
 ---
-id: PROP-living-spec-status-unification
+id: SPEC-living-spec-status-unification
 title: Unify Living Spec frontmatter statuses and terminal handling
-summary: "Unify Living Spec frontmatter lifecycle/readiness statuses (planned | active | retired, draft folded into planned) and retired terminal handling across all seven Living Spec kinds, enforce them in RULE-spec-format, and keep execution-workflow statuses restricted to work documents."
-status: accepted                     # draft | reviewing | accepted
-created_at: 2026-12-05
-target_area: capabilities/documents/
-priority: high                        # critical | high | medium | low
-size: M                               # S | M | L | XL (XL: would need two or more specs or task kinds; decompose before Planning)
-planning_effort: medium               # low | medium | high (hint for Planning)
-dev_effort: medium                    # low | medium | high (hint for Development)
-milestone: MS-living-spec-status-simplification
-boundaries:
-  owns:
-    - docs/capabilities/documents/CAP-DOCS-document-model.md
-    - docs/capabilities/documents/CAP-DOCS-contract-evidence.md
-    - docs/capabilities/documents/CAP-DOCS-document-lookup.md
-    - docs/capabilities/traceability/CAP-TRACE-code-entrypoints.md
-    - docs/capabilities/governance/CAP-GOV-spec-rules.md
-    - docs/capabilities/viewer/CAP-VIEW-repository-viewer.md
-    - docs/capabilities/delivery/CAP-DLV-release-handbook.md
-    - docs/ux/viewer/UX-browse-formal-documents.md
-    - docs/usecases/documents/UC-find-the-right-documents.md
-    - docs/development/reference/rules.md
-    - docs/decisions/
-    - packages/devkit-docs/src/devkit_docs/features/documents/
-    - packages/devkit-docs/src/devkit_docs/features/governance/
-    - packages/devkit-docs/src/devkit_docs/features/evidence/
-    - packages/devkit-docs/src/devkit_docs/bundles/docs/
-    - packages/devkit-docs/README.md
-    - packages/devkit-docs/tests/
-    - packages/devkit-spec/tests/
-    - packages/devkit-viewer/
-    - packages/devkit/src/devkit_agt/features/rules/services/builtins/cli_contract/
-    - packages/devkit/tests/
-    - scripts/handbook.py
-    - tools/devkit-dev/
-  excludes:
-    - specs/
-task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>
+summary: Unify Living Spec frontmatter lifecycle/readiness statuses (planned | active | retired, draft folded into planned) and retired terminal handling across all seven Living Spec kinds, enforce them in RULE-spec-format, and keep execution-workflow statuses restricted to work documents.
+status: planned
+created: 2026-12-07
 decomposed_from: PROP-living-spec-status-simplification
-workflow: sdd-proposal
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-living-spec-status-unification] Unify Living Spec frontmatter statuses and terminal handling
+# [SPEC-living-spec-status-unification] Unify Living Spec frontmatter statuses and terminal handling
 
-## 1. Background & Hypothesis
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-living-spec-status-unification on 2026-12-07.
+- **Preserved Materials**: `docs/materials/2026-12/20261207-living-spec-status-unification`
+- Target Docs Blueprint: `PROP-living-spec-status-unification-target` (Living Spec targets for this plan and reconcile.md)
+
+### 1. Background & Hypothesis
 
 Under the current document model (`CAP-DOCS-document-model`), Living Spec frontmatter `status` values are inconsistent
 and partially unvalidated:
@@ -68,7 +43,26 @@ with explicit `retired`/`planned` exemptions (`ADR-terminal-statuses-are-histori
 statuses strictly on work documents resolves lifecycle contradictions cleanly, supports Doc-first chained design, and
 aligns `devkit-viewer` status display.
 
-## 2. Technical Spike Questions
+## 2. User Stories
+
+- **US-1**: As a developer/agent, I want to implement Unify Living Spec frontmatter statuses and terminal handling so that system capabilities are extended.
+
+## 3. Non-Goals
+
+1. **Scope Excluded**: <what this change will not do>
+
+## 4. Acceptance Criteria & Behavioral Contracts
+
+### [AC-01] <scenario>
+- **Given** <precondition>
+- **When** <action>
+- **Then** <expected result>
+
+## 5. Carried Proposal Notes
+
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+
+### 2. Technical Spike Questions
 
 - **Q1 (Living Spec status enum, defaults & evidence inheritance)**:
   - Standardize all seven Living Spec kinds (`CAP`, `UC`, `ARCH`, `UX`, `DESIGN`, `DOMAIN`, `OPS`) on
@@ -87,7 +81,7 @@ aligns `devkit-viewer` status display.
   (`CAP-GOV-spec-rules`), and what amendments or supersessions are needed for `ADR-terminal-statuses-are-historical`,
   `ADR-formal-role-document-identities`, `ADR-ux-screens`, and `ADR-planned-direction-placement` (clause 7)?
 
-## 3. Proposed Design & Impact
+### 3. Proposed Design & Impact
 
 - **Unified Living Spec status enum, defaults & ownership boundary**: Standardize frontmatter `status` across all seven
   Living Spec kinds (`CAP`, `UC`, `ARCH`, `UX`, `DESIGN`, `DOMAIN`, `OPS`) on `planned | active | retired` (`draft`
@@ -117,7 +111,7 @@ aligns `devkit-viewer` status display.
   `packages/devkit-viewer/`) status labels and filters across all seven Living Spec kinds (`KnowledgeViews.svelte`,
   `ChapterSection.svelte`, `KnowledgeSidebar.svelte`, `FrontmatterHeader.svelte`, and rebuilt static assets).
 
-### Non-Goals
+#### Non-Goals
 
 - **Scope Excluded**: Redesigning the `devkit-viewer` UI beyond keeping its status labels and filters consistent with
   the unified Living Spec status model.
@@ -125,10 +119,10 @@ aligns `devkit-viewer` status display.
   `[review]` markers, decoupling `[planned]` markers from work IDs (`PROP-decouple-planned-rule-markers`), or deleting
   existing ADRs / rewriting historical `specs/`.
 
-### Planning decisions
+#### Planning decisions
 
-Decision: `PADR-living-spec-lifecycle-status`. Planned rules and the non-rule changes: `target-docs.md`. Evidence:
-`materials/status-handling-inventory.md`.
+Decision: `ADR-living-spec-lifecycle-status`. Planned rules and the non-rule changes: `target-docs.md`. Evidence:
+`docs/materials/2026-12/20261207-living-spec-status-unification/status-handling-inventory.md`.
 
 - **Q1** (the user's answer to worker question q1): three statuses, `draft` folded into `planned`, with `planned` as
   the default status of every Living Spec kind (`kinds.py` rows and the `RULE-spec-format` fix read the kind table's
@@ -175,7 +169,7 @@ Decision: `PADR-living-spec-lifecycle-status`. Planned rules and the non-rule ch
   `PROP-decouple-planned-rule-markers`, `PROP-active-work-cli-overlay` and `PROP-external-evidence-source-scoping`
   is in `target-docs.md`.
 
-## 4. Lifecycle & Retirement Criteria
+### 4. Lifecycle & Retirement Criteria
 
 - Preliminary decisions: `devkit spec proposal padr living-spec-status-unification "<title>" --summary "<Y-statement>"`
   records a PADR in `decisions/`.
@@ -186,3 +180,4 @@ Decision: `PADR-living-spec-lifecycle-status`. Planned rules and the non-rule ch
 - On rejection: one base commit deletes this proposal and keeps lasting rejection ADRs, research, open feedback, and
   prerequisite dispositions with the user's decision and reason in the commit message; then
   `devkit worktree finish plan-living-spec-status-unification --discard` deletes the Planning branch unmerged.
+

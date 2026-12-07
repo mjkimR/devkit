@@ -1,6 +1,6 @@
 # Living Spec status handling at the Planning head
 
-Evidence for Planning of `PROP-living-spec-status-unification`, read at worktree HEAD `788fea378` (base
+Evidence for Planning of `SPEC-living-spec-status-unification`, read at worktree HEAD `788fea378` (base
 `6862c59bb`). Static reading; no command output is claimed beyond the counts below.
 
 ## Status values in use

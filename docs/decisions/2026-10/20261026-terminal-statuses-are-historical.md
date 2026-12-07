@@ -8,6 +8,8 @@ created_at: 2026-10-26
 
 # [ADR-terminal-statuses-are-historical] Terminal statuses are historical in document browsing
 
+Superseded in part by `ADR-living-spec-lifecycle-status`: the clause that the rules keep checking terminal-status documents on every run; a rule may name a status whose documents it does not check.
+
 ## 1. Context & Problem Statement
 
 `devkit spec list` and `devkit spec search` hide historical documents unless `--history` is passed: the files of
