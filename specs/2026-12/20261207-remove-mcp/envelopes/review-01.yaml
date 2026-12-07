@@ -1,0 +1,50 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T14:26:57.629017Z'
+status: completed
+summary: 'Two code-reviewer lens leaves (contract: Steps 1-2; edge+drift: Steps 3-4) over 71bbd8940..3b4a3a986: all paths in scope, AC-01..AC-08 evidenced, AC-09 pending reconcile; REVISE with 2 P2 and 4 P3 findings'
+findings:
+- issue: 'AC-08 and Assumption 3 were amended during build: CAP-INT-mcp-services keeps its ID instead of the agreed rename with alias, so a live capability ID still names MCP; no user or policy authority for the change is recorded'
+  evidence: specs/2026-12/20261207-remove-mcp/spec.md AC-08 and Assumption 3; tasks.md Wave 2 deviation 2; docs/capabilities/integration/CAP-INT-mcp-services.md:2
+  failure_condition: the user's agreed outcome (no MCP naming in live contracts, CAP-INT-mcp-services retired) is deferred without a recorded decision
+  suggested_action: 'Host decides: keep the ID and schedule the rename with authority over the open feedback records under specs/, or authorize those writes now'
+  resolution: open
+  severity: P2
+- issue: Upgrade guidance covers only the stale host server entry, not a devkit-mcp requirement, the devkit-agt[mcp] extra or [mcp] tables the old guide told users to add
+  evidence: guides/INSTALL_GUIDE.md:125-128; guides/install/existing-repository.md:218-220; deleted guides/install/mcp.md lines 3-5 and 42-43
+  failure_condition: a project that followed the old guide fails to relock or gets CONFIG_INVALID on every command with no guide explaining why
+  suggested_action: 'extend the upgrade note: drop the devkit-mcp requirement and the mcp extra, delete [mcp] from both config files'
+  resolution: open
+  severity: P2
+- issue: AC-03 test covers only absent host files, not pre-existing files with a devkit entry
+  evidence: packages/devkit-dist/tests/integration/features/distribution/test_sync_reporting.py:138-152
+  failure_condition: a later change that prunes or rewrites a pre-existing host MCP file passes the tests
+  suggested_action: seed the three files before the sync modes and assert their bytes are unchanged
+  resolution: open
+  severity: P3
+- issue: 'Guard hooks that only carried guard_execution keep no production caller: worktree start(before_step) and HandoffProposalUseCase.execute(before_registration)'
+  evidence: packages/devkit/src/devkit_agt/features/worktree/usecases/lifecycle.py:242-249; packages/devkit-spec/src/devkit_spec/features/delivery/usecases/handoff.py:33-44
+  failure_condition: readers infer an execution-guard contract nothing uses
+  suggested_action: remove them or record them as retained generic hooks under the general-cleanup non-goal
+  resolution: open
+  severity: P3
+- issue: ADR-proposal-acceptance Consequences still state that local missing MCP tools pause dependent work, with no supersession line
+  evidence: docs/decisions/2026-10/20261022-proposal-acceptance.md:314-315
+  failure_condition: an agent reading the in-force ADR pauses work to request an MCP connection that cannot exist
+  suggested_action: add ADR-proposal-acceptance to the new ADR's partial supersessions with the matching pointer line
+  resolution: open
+  severity: P3
+- issue: No regression test asserts that no installed package declares a devkit.host.services entry point
+  evidence: packages/devkit/tests/integration/features/integration/test_cli.py:19-22 reads only packages/devkit/pyproject.toml
+  failure_condition: re-adding the entry point to devkit-dist fails no test
+  suggested_action: assert entry_points(group='devkit.host.services') is empty for the installed workspace
+  resolution: open
+  severity: P3
+checks:
+  tests: PASS just test-affected --base 89d5fe4d2 mode=full 7841+1 fixed; just test-dist 1391; e2e 275
+  lint: PASS just lint-check; just check; devkit rules check --ci --base 89d5fe4d2
+diff_scope:
+  base: 71bbd89406fcfb081873957e3be064de3c7525b6
+  head: 3b4a3a98614dcbd16106c94ea4181fdffbbf12e4
