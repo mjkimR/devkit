@@ -1,7 +1,7 @@
 ---
 id: PROP-spec-wave-execution-target
 title: Living Spec targets for intra-spec wave execution
-proposal: PROP-spec-wave-execution
+proposal: SPEC-spec-wave-execution
 status: draft
 created_at: 2026-12-07
 targets:
@@ -19,7 +19,7 @@ targets:
   - file: docs/operations/OPS-spec-wave-recovery.md
 ---
 
-# Living Spec targets for `PROP-spec-wave-execution`
+# Living Spec targets for `SPEC-spec-wave-execution`
 
 These drafts cover execution of eligible S/M/L work. `PROP-execution-size-xl-screening` owns screening and attach policy.
 
@@ -81,7 +81,7 @@ Keep worker envelope and final reconciliation procedures. A held wave grants no 
 
 ## Formal design, domain and operations impact
 
-`PADR-spec-worktree-orchestrator` records the authority decision. Development reconciles the following statements with their sole document owners.
+`ADR-spec-worktree-orchestrator` records the authority decision. Development reconciles the following statements with their sole document owners.
 
 | Owner and maintenance action | Source and verification |
 | --- | --- |

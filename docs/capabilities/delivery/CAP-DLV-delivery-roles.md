@@ -1,7 +1,7 @@
 ---
 id: CAP-DLV-delivery-roles
 title: Delivery roles and worker result validation
-summary: "Delivery role contracts bound support, worker and lifecycle-executor authority. Committed worker ranges, scope evidence and read-only inspection support Host acceptance without granting approval."
+summary: "One orchestrator assigns disjoint work to implementers in an activity worktree. Role contracts, committed worker ranges and read-only inspection define the evidence the Host uses for acceptance."
 area: delivery
 status: active
 created_at: 2026-11-10
@@ -14,6 +14,7 @@ entrypoints:
   - packages/devkit-spec/src/devkit_spec/features/worker/cli/commands.py
   - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-delegate/SKILL.md
   - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/development-worker.md.jinja
+  - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/implementer.md.jinja
 ---
 
 # [CAP-DLV-delivery-roles] Delivery roles and worker result validation
@@ -25,7 +26,7 @@ acceptance of worker results; `devkit spec worker inspect` supplies read-only ev
 
 ## 2. Scope & Boundary
 
-- **In-Scope**: support-role and activity-worker contracts, guarded lifecycle-executor dispatch, worker write
+- **In-Scope**: support-role, implementer and activity-worker contracts, guarded lifecycle-executor dispatch, worker write
   admission, source/range acceptance and informational worker inspection.
 - **Out-of-Scope**: workflow stage order, gates and review effort (`CAP-DLV-delivery-workflows`); native projection
   and model-level mapping (`CAP-DIST-agent-projections`); Git integration effects (`CAP-INT-mcp-services`).
@@ -36,6 +37,17 @@ acceptance of worker results; `devkit spec worker inspect` supplies read-only ev
 1. **Host acceptance**: The Host MUST validate committed worker ranges against the authority and evidence in §4
    before accepting them. The informational inspection helper does not grant authority.
 2. **Read-only inspection**: The inspection helper MUST NOT change files, records, scope or Git state (§4.2).
+3. **One orchestrator per activity**: WHILE a spec activity runs, the activity worker in `local-orchestrated` mode or
+   the Host in `direct` mode MUST own its assignments and the combined result (`ADR-spec-worktree-orchestrator`).
+4. **Settled decisions in leaf briefs**: WHEN assigning a leaf, the orchestrator MUST supply the activity worktree,
+   baseline HEAD, wave and task IDs, ACs, literal scopes, reserved outputs, permitted read-only checks, current
+   interface, prior handoff and settled proposal or PADR decisions in a **Do not re-ask** block.
+5. **Leaf authority**: WHILE implementing, a leaf MUST limit writes to its assigned paths, run only permitted
+   read-only checks and return actual changed paths by task, checks and results, omitted checks and reasons,
+   deviations and blockers. A necessary edit outside its scope goes back to the orchestrator.
+6. **Use available attribution**: WHEN the host supplies independent writer attribution, the orchestrator MUST use
+   it alongside verification of the combined changes. Otherwise it records that aggregate evidence cannot identify
+   which leaf edited a sibling's admitted file.
 
 ## 4. Interfaces & Data Contracts
 
@@ -45,7 +57,7 @@ One Markdown contract per role in devkit's
 `CAP-DIST-agent-projections`:
 `role`, `title`, `description`, an optional `skill` and a `hosts` block for `claude-code`, `codex` and `antigravity`.
 Extension keys devkit does not interpret: `x-execution` (`isolated`), `x-invocation` (`optional`) and
-`x-git-actions` (`[read]` for support roles, `[read, commit]` for the two workers and `[read, lifecycle]`
+`x-git-actions` (`[read]` for support roles and the file-editing implementer, `[read, commit]` for the two workers and `[read, lifecycle]`
 for git-operator, whose lifecycle effects are bounded by the current job).
 
 The source scout contract selects `level: compact`; it requests Haiku, Luna or Flash with effort omitted.
@@ -66,9 +78,27 @@ supersedes only the scout-only source-level restriction for git-operator. No mod
 | `ux-reviewer` | `spec-ux-review` | inherit | nothing: walks the use cases through the drafted screens and scores the rubric, before code, as an optional delegation | `ux-review` |
 | `triage` | none: the contract cites `feedback-hygiene` Steps 1 and 2 | inherit | nothing: groups open feedback and recommends a destination per group, in Backlog | none: a message |
 | `decomposer` | none: the contract cites the `spec` skill's `references/backlog.md` | inherit | nothing: proposes a split of one draft into children with provenance, edges and an exit, in Backlog | none: a message |
+| `implementer` | none: the procedure is in the contract | inherit | assigned literal paths in the activity checkout | none: a factual return to the orchestrator |
 | `planning-worker` | none: the procedure is in `spec/references/planning.md`, which the contract cites | inherit | the proposal directory and a new follow-up draft proposal, in its `plan-` worktree, committed | `worker` (its own) |
 | `git-operator` | none: operating reference in spec-orchestrate | lean / medium where supported; Flash effort omitted | exact guarded lifecycle effects in the current Host job; no production authoring | none: concise role message |
 | `development-worker` | none: the procedure is in the contract | inherit | the unit's write scope in its `dev-` worktree, committed at every stage boundary | `worker` (its own) and the stage envelopes |
+
+The core preset ships `implementer` as an optional isolated role with read-only Git authority. The leaf cannot
+delegate, stage, commit or write Unit records. Shared formatting, sync, builds and generation belong to the
+orchestrator. The host projections provide these settings:
+
+| Host | Contract status and projected file | Settings |
+| --- | --- | --- |
+| Claude Code | emulated, `.claude/agents/implementer.md` | `tools: [Read, Grep, Glob, Write, Edit, Bash]` |
+| Codex | emulated, `.codex/agents/implementer.toml` | `sandbox_mode = "workspace-write"`, no projected tools list |
+| Antigravity | unverified, `.agents/agents/implementer.md` | `tools: [view_file, grep_search, replace_file_content, run_command]`, `commandExecutionPolicy: sandbox`, `subagent: true`, `mainAgent: false` |
+
+These settings do not establish per-file confinement or writer attribution. The orchestrator may dispatch
+canonically disjoint assignments concurrently on emulated hosts under `CAP-DLV-delivery-workflows`. It narrows
+overlaps or serializes them. Without nested leaf invocation, the Host can delegate directly, or the activity worker
+executes sequentially. Host → activity worker → leaf is the deepest chain. Planning can dispatch parallel read-only
+scouts, then commission the challenger and applicable UX review on the assembled design. Development assigns
+editing leaves and commissions code and reconcile review independently under `CAP-DLV-delivery-workflows`.
 
 The contract body is the role's prompt and holds only what the role needs: purpose, input fields, return fields,
 write boundaries, failure handling and, for a role whose procedure no main session runs (`challenger`, `scout`, the
@@ -192,11 +222,16 @@ Sync-output admission is an independent path class, not Tier B. A delegated chan
 tracked path `devkit sync` writes in the worktree after the change (seeded and projected files,
 `.devkit/installation.json`, the managed `AGENTS.md` block), not only the files `devkit sync --check` lists before it.
 The worker records its starting `devkit sync --check` exit as the `sync_start` check (a nonzero exit is a problem),
-runs `devkit sync`, commits every output, names each one the payload did not list in the owning task's `_Boundary:`
-as `(sync output)` and in its `worker` envelope summary, and never edits `.devkit/managed/`. The Host passes each new
+runs `devkit sync` and commits the tracked outputs. On a sequential checklist it records each output the payload
+did not list in the owning task's `_Boundary:` as `(sync output)` and in the worker summary. For a wave, the
+orchestrator records exact tracked sync paths as `(sync output)` in handoff item 1 and in the sole worker summary,
+keeping reserved outputs outside leaf boundaries. Managed files are updated through sync. The Host passes each new
 `(sync output)` entry only when `sync_start` is `0`, `devkit sync --check` exits `0` on the returned head and the path
 is under `seeded` or `files` in `.devkit/installation.json`, is the receipt itself or is `AGENTS.md`
-(`ADR-orchestration-workers`). A before/after acceptance outcome names a baseline the worker can produce in its
+(`ADR-orchestration-workers`). For a wave the Host also matches handoff and summary to the actual tracked changes,
+checks derived scope against the payload and extension evidence, and verifies that every outside path is a proven
+sync output. It reruns worker inspection with the complete verified scope, including those exact outputs, and
+requires passing scope and extension checks. A before/after acceptance outcome names a baseline the worker can produce in its
 worktree (the head with the change disabled, or a Planning measurement on the same machine), or the Host takes the
 base measurement, because the worker never checks out another commit (`SPEC-delegation-sandbox-guidance`).
 Planning resolves operational instructions and CLI execution in the assigned worktree. When a turn needs newer

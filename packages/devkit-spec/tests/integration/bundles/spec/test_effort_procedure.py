@@ -171,6 +171,16 @@ def test_the_workflow_bodies_are_all_cited() -> None:
     ]
 
 
+def test_concurrent_emulated_leaf_writes_override_only_low_effort_code_self_review() -> None:
+    effort = raw(EFFORT)
+    low = _row(effort, "Development (Unit path)").split("|")[2]
+    assert "wave exception" in low and "self-checked reconcile" in low
+    assert_rule(effort, "concurrent emulated-host leaf writes", "independent whole-spec", "`code-reviewer`", "`low`")
+    assert_rule(effort, "At `low`", "self-verification for reconciliation")
+    review = raw("skills/spec-review/SKILL.md")
+    assert_rule(review, "at low", "unless concurrent emulated-host", "independent", "actual range")
+
+
 # AC-08
 @pytest.mark.parametrize("role", ("code-reviewer", "reconcile-reviewer", "challenger"))
 def test_reviewer_payloads_carry_the_round_inputs(role: str) -> None:

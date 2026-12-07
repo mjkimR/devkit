@@ -20,6 +20,7 @@ from devkit_spec.features.entrypoints.cli.commands import entrypoints_group
 from devkit_spec.features.policy.cli.commands import policy_cmd
 from devkit_spec.features.scope.cli.commands import scope_group
 from devkit_spec.features.worker.cli.commands import worker_group
+from devkit_spec.features.worker.cli.wave import wave_group
 
 DISTRIBUTION = "devkit-spec"
 
@@ -36,3 +37,4 @@ cli.add_command(spec_new_cmd)
 cli.add_command(entrypoints_group)
 cli.add_command(scope_group)
 cli.add_command(worker_group)
+cli.add_command(wave_group)

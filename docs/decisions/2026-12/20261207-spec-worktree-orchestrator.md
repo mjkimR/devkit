@@ -1,13 +1,13 @@
 ---
-id: PADR-spec-worktree-orchestrator
+id: ADR-spec-worktree-orchestrator
 title: One orchestrator per spec worktree
 summary: "For concurrent implementation in one spec, we give one orchestrator disjoint leaf assignments and combined verification, to retain one reviewed worktree, accepting limited writer attribution on emulated hosts."
-proposal: PROP-spec-wave-execution
-status: draft
+proposal: SPEC-spec-wave-execution
+status: accepted
 created_at: 2026-12-07
 ---
 
-# [PADR-spec-worktree-orchestrator] One orchestrator per spec worktree
+# [ADR-spec-worktree-orchestrator] One orchestrator per spec worktree
 
 ## 1. Context & Problem Statement
 

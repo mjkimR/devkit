@@ -204,6 +204,11 @@ kind = "subagent"
 source = "subagents/git-operator.md"
 
 [[assets]]
+id = "implementer"
+kind = "subagent"
+source = "subagents/implementer.md.jinja"
+
+[[assets]]
 id = "development-worker"
 kind = "subagent"
 source = "subagents/development-worker.md.jinja"
@@ -282,6 +287,7 @@ assets = [
     "triage",
     "decomposer",
     "git-operator",
+    "implementer",
     "development-worker",
     "planning-worker",
     "brownfield-adoption",

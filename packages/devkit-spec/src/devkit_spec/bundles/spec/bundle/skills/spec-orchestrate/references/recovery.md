@@ -8,3 +8,82 @@
 ## Returning to direct
 
 Stop starting workers, validate running ones' results and continue the remaining units one at a time.
+
+## Resume a wave
+
+1. Stop all writers. From the activity worktree root set `tasks` to the Unit's repository-relative `tasks.md`. Run `devkit spec wave check --unit <dir>` and inspect `git show "HEAD:$tasks"`. Recover release evidence from the committed journal.
+2. With the Python environment that supplies devkit, run this read-only script as `python - "$tasks"`, passing the script on stdin. It prints each green entry with its introducing commit, then the state of each declared wave at HEAD. On any failed Git command, unreadable snapshot, invalid entry or failed comparison, hold dispatch.
+
+```python
+import json
+import re
+import subprocess
+import sys
+
+from devkit_spec.features.entrypoints.repositories.bundle import parse_wave_handoffs, task_prose
+
+path = sys.argv[1]
+pathspec = ":(literal)" + path
+
+
+def git(*args):
+    return subprocess.check_output(["git", *args]).decode("utf-8")
+
+
+def snapshot(commit):
+    text = git("show", f"{commit}:{path}")
+    waves = {int(m[1]) for line in task_prose(text) if (m := re.fullmatch(r"## Wave ([0-9]+)", line.text.rstrip()))}
+    return waves, parse_wave_handoffs(text, waves)
+
+
+head = git("rev-parse", "HEAD").strip()
+waves, expected = snapshot(head)
+history = git("log", "--first-parent", "--reverse", "--format=%H", head, "--", pathspec).splitlines()
+prior = ()
+green = []
+state = {wave: "absent" for wave in sorted(waves)}
+for index, commit in enumerate(history):
+    headers = git("cat-file", "-p", commit).partition("\n\n")[0].splitlines()
+    parent = next((s.removeprefix("parent ") for s in headers if s.startswith("parent ")), None)
+    if parent and git("ls-tree", parent, "--", pathspec):
+        _, before = snapshot(parent)
+    elif index == 0:
+        before = ()
+    else:
+        sys.exit(f"Hold: missing parent task file at {commit}")
+    _, after = snapshot(commit)
+    if before != prior or after[: len(before)] != before:
+        sys.exit(f"Hold: journal changed at {commit}")
+    for entry in after[len(before) :]:
+        if entry.status == "green":
+            green.append({"commit": commit, "wave": entry.wave, "attempt": entry.attempt, "entry": entry.content})
+            for later in state:
+                if later > entry.wave and state[later] == "green":
+                    state[later] = "stale"
+        state[entry.wave] = entry.status
+    prior = after
+if prior != expected:
+    sys.exit("Hold: first-parent entries differ from HEAD")
+for introduction in green:
+    print(json.dumps(introduction))
+print(json.dumps({"head": head, "waves": state}))
+```
+
+3. For every green entry at HEAD, read its starting HEAD into `start` and its unique introducing commit into `G`. Hold if its starting HEAD, observed base, task IDs or five handoff items are missing or ambiguous. Verify both ancestry relations before relying on the entry:
+
+```sh
+git merge-base --is-ancestor "$start" "$G" && git merge-base --is-ancestor "$G" HEAD
+```
+
+4. From each relied-on `G`, inspect each intervening first-parent commit and the net range. Compare deletions and additions (including both rename endpoints), index, unstaged changes and untracked paths against the admitted scopes and orchestrator-owned outputs:
+
+```sh
+git log --first-parent -m --name-status --no-renames "$G..HEAD"
+git diff --no-renames "$G" HEAD
+git diff --cached --no-renames
+git diff --no-renames
+git status --porcelain=v1 --untracked-files=all
+```
+
+5. Hold dependents for any interrupted writer, unexplained path, unaccounted return, unrun or failed exit, changed prerequisite, or prerequisite whose state is absent, held or stale. A later green clears only its own wave's hold. After an earlier green repair, recheck each stale wave against the repaired input and record a new green attempt in order. Repair in the earlier task's admitted boundary and retain every ordinal with scope-extension evidence. If it cannot fit, hold for Host disposition.
+6. Before release, verify HEAD and index against the observed baseline, inspect shared tool outputs, and rerun every required exit on the combined tree, deduplicated in task order. Append the disposition under the [worker records procedure](../../spec/references/worker-records.md). Release dependents only from a verified, committed green handoff.

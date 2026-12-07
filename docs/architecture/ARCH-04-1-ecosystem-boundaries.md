@@ -1,7 +1,7 @@
 ---
 id: ARCH-04-1-ecosystem-boundaries
 title: Ecosystem Boundaries & Responsibilities
-summary: "Package dependency directions, responsibilities, shared contracts, and actor matrices across devkit, devkit-docs, devkit-spec, and autohub."
+summary: "Package dependencies, shared delivery contracts and execution roles across devkit, devkit-docs, devkit-spec and autohub, including authority within a shared spec checkout."
 status: active
 created_at: 2026-10-21
 ---
@@ -93,8 +93,18 @@ flowchart BT
 | **Git Operator** | Reusable lifecycle executor per conversation/repository | Executes exact current Host-authorized guarded CLI jobs and returns actual effects/blockers. | Production authoring, semantic conflict resolution, approval/publication grants, repository-wide locking. |
 | **Planning Worker** | One-shot proposal planner | Drafts proposals, PADRs, records worker questions and answer envelopes; writes the proposal Unit, its rule drafts in `target-docs.md` included, and a new follow-up draft (`CAP-DLV-delivery-roles`). | Modifying files outside the proposal Unit, except restoring a capability file to its merge-base content (a decomposition return or the legacy migration turn), pushing/merging. |
 | **Development Worker**| One-shot unit developer | Authors specs, implements code, updates Living Spec and reconcile, runs review subagents. | Broadening scope outside the Unit, weakening tests. |
-| **Subagent Roles** | `scout`, `challenger`, `code-reviewer`, `reconcile-reviewer`, `ux-reviewer`, `triage`, `decomposer` | Read-only inspection, criticism, code and document verification, walkthrough review of drafted screens, Backlog feedback grouping and draft split proposals; returns structured messages. | Writing envelope files to disk, modifying production code. |
+| **Read-only support roles** | `scout`, `challenger`, `code-reviewer`, `reconcile-reviewer`, `ux-reviewer`, `triage`, `decomposer` | Read-only inspection, criticism, code and document verification, walkthrough review of drafted screens, Backlog feedback grouping and draft split proposals; returns structured messages. | Writing envelope files to disk, modifying production code. |
+| **Implementer** | Writing leaf in the activity checkout | Edits its assigned literal paths, runs permitted scoped read-only checks and returns actual changes and results. | Delegation, Git writes, shared tooling and Unit records. |
 | **Cloud Agent** | Remote runner agent | Mirrors worker execution inside cloud PR runs. | Handling local conversation prompts. |
+
+Each spec activity MUST have one orchestrator for its checkout and combined result. In `direct` mode the Host
+owns the assignments. In `local-orchestrated` mode the activity worker owns them. The orchestrator admits disjoint
+leaf scopes and tool outputs, verifies the union of actual changes, runs combined exits and records the wave.
+When concurrent emulated-host leaf writes contribute, the orchestrator commissions an independent whole-spec
+code review at every effort. Reconciliation follows the effort policy in `ARCH-04-delivery-strategy` §2.3.
+The Host retains lifecycle and integration decisions in both modes (`ADR-spec-worktree-orchestrator`).
+Role contracts and dispatch guidance are checked in `packages/devkit-spec/tests/integration/bundles/spec/test_role_contracts.py`
+and `packages/devkit-spec/tests/integration/bundles/spec/test_wave_dispatch_guidance.py`.
 
 The git-operator boundary is message-level and MUST preserve existing CLI guards
 (`ADR-delivery-approval-and-lifecycle-authority`). On Codex its projection is emulated: explicit paths, current-job
@@ -110,7 +120,8 @@ Review only.
 | **Backlog & Inline Planning** | Host | Host | — |
 | **Proposal Planning** | Host | Planning Worker | Cloud Agent |
 | **Development** | Host | Development Worker | Cloud Agent |
-| **Delegated Roles** (`code-reviewer`, etc.) | Host (as subagent) | Worker (as nested subagent) | Cloud Agent (as nested subagent) |
+| **Read-only support roles** | Host delegates | Activity worker delegates | Cloud agent delegates |
+| **Wave implementation** | Host assigns leaves directly | Development worker assigns leaves or executes serially when nesting is unavailable | — |
 | **Verification & Integration** | Host | Host decisions/acceptance; git-operator guarded execution | autohub + Human / Local Host via the `devkit integration` CLI |
 
 ---

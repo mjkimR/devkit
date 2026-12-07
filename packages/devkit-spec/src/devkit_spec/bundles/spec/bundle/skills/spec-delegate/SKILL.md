@@ -1,11 +1,13 @@
 ---
 name: spec-delegate
-description: Delegate to Scout, Challenger, Code Reviewer, Reconcile Reviewer, UX Reviewer, Triage, Decomposer or a local-orchestrated worker with an explicit payload; verify the returned envelope and the actual diff against write boundaries.
+description: Delegate to Scout, Challenger, Code Reviewer, Reconcile Reviewer, UX Reviewer, Triage, Decomposer, an implementer or a local-orchestrated worker with an explicit payload; verify the returned envelope and the actual diff against write boundaries.
 ---
 
 # spec-delegate: Support Role Invocation
 
 Hand one isolated task to a support role (`scout`, `challenger`, `code-reviewer`, `reconcile-reviewer`, `ux-reviewer`, `triage`, `decomposer`) or, in `local-orchestrated` mode, a worker (`planning-worker`, `development-worker`). A role's result is an opinion with evidence; completion rests on the agreed AC, checks, final diff and reconciliation.
+
+For a writing leaf, follow [waves within one activity](../spec-orchestrate/SKILL.md#waves-within-one-activity) and send an `implementer` brief from [payload](references/payload.md). Collect its factual return and verify actual edits after all writers stop. The support-role snapshot and worker envelope procedures below apply to their respective roles.
 
 For recurring lifecycle execution in `local-orchestrated`, use `git-operator` through
 [dispatch](../spec-orchestrate/references/git-operator-dispatch.md), with its per-job authority and effect checks.

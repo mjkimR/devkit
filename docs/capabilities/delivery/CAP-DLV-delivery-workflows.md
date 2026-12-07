@@ -1,7 +1,7 @@
 ---
 id: CAP-DLV-delivery-workflows
 title: Delivery Workflows
-summary: "SDD stages retain eligibility checks and historical records without task-intent approval. Later boundaries govern delivery; workers retain scope, the Host accepts verification and git-operator executes authorized lifecycle effects."
+summary: "SDD stages govern delivery, approval and final verification. An activity orchestrator admits disjoint assignments in one spec checkout, verifies combined changes and releases dependents from committed wave handoffs."
 area: delivery
 status: active
 created_at: 2026-10-13
@@ -17,6 +17,7 @@ entrypoints:
   - packages/devkit-spec/src/devkit_spec/features/worker/cli/commands.py
   - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/git-operator.md
   - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-orchestrate/references/isolated-execution.md
+  - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-orchestrate/SKILL.md.jinja
 ---
 
 # [CAP-DLV-delivery-workflows] Delivery Workflows
@@ -24,7 +25,7 @@ entrypoints:
 ## 1. Summary
 
 The `spec` bundle ships one devkit workflow definition per combination of `planning-depth` and `task-kind`
-(`kind = "workflow"` assets in `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/workflows/`), ten host-neutral role contracts
+(`kind = "workflow"` assets in `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/workflows/`), eleven host-neutral role contracts
 (`kind = "subagent"` assets in `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/`), all in the `core` preset. devkit's workflow engine
 evaluates the definitions (`CAP-DLV-workflow-orchestration`);
 `devkit sync` projects the roles into each agent host's subagent directory
@@ -36,7 +37,7 @@ sequence.
 
 - **In-Scope**: the six definitions (layout, anchor, stages, gates, entry and exit checks, returns, declared checks),
   the approval semantics of `plan-accept`, `proposal-handoff`, `dev-integration` and the `exception` stage, the envelope kinds
-  the stages require, the `activity-effort` rules of review and reconcile, the optional UX review, and Host-led branch and final verification.
+  the stages require, the `activity-effort` rules of review and reconcile, wave dispatch, handoffs and recovery, the optional UX review, and Host-led branch and final verification.
 - **Out-of-Scope**:
   - Role contracts, delegated work boundaries and worker inspection: `CAP-DLV-delivery-roles`.
   - Evaluating a definition, recording answers and envelopes, binding units: devkit's `devkit workflow` commands.
@@ -153,8 +154,10 @@ sequence.
     --direct --note "<reason>"`, without `reviewing`. It has no Planning branch, run, `activity-effort` or `worker` envelope; the
     stage schema is unchanged, and the request shows "Planning: skipped (direct acceptance)" where a Planning
     acceptance shows its effort record.
-15. **`activity-effort` sets the review, never the floor**: Development of a spec unit reviews at `low` by the author
-    (stated as self-review in the envelope), at `medium` with one mandatory initial `code-reviewer` pass regardless
+15. **`activity-effort` sets the review, never the floor**: WHEN concurrent emulated-host leaf writes contribute to a
+    spec, the orchestrator MUST commission independent whole-spec `code-reviewer` review of the actual range,
+    including at `low` effort. Otherwise the author performs low-effort code review and records it as self-review.
+    Reconciliation follows its own effort policy, including self-verification at `low`. Development reviews at `medium` with one mandatory initial `code-reviewer` pass regardless
     of size and a separate `reconcile-reviewer` check, at `high` with both reviewers in the bounded review loop below.
     Review MUST compare the formal responsibility assessment with the actual implementation diff and retained
     source identity, including composed artifact moves/transfers, ordinary links and obsolete source anchors.
@@ -236,9 +239,12 @@ sequence.
     or token source; when none exists and the change decides style, the author drafts a shared project-owned source
     within the agreed write scope. No fixed filename or seeded style file is required. The effort table recommends one round at
     `medium` and `high` when screens change; a `session` task applies the `ux-writing` instruction and runs none.
-16. **Only the workers write to Git**: a read-only role never stages or commits (`x-git-actions: [read]`). The two
-    workers (`[read, commit]`) commit on their activity branch, write their own records and never push, merge, rebase,
-    reset or amend (`ADR-orchestration-workers`).
+16. **Only the workers write to Git**: Within a delegated activity, read-only roles and the editing `implementer`
+    MUST retain `x-git-actions: [read]` and MUST NOT stage or commit. The two activity workers retain
+    `x-git-actions: [read, commit]`, write their own records and commit only on their activity branch. They MUST NOT
+    push, merge, rebase, reset or amend. Only the activity orchestrator writes shared Unit records, updates
+    checkboxes and commits waves. In direct mode the Host acts under its existing authority
+    (`ADR-orchestration-workers`, `ADR-spec-worktree-orchestrator`).
 
 17. **Stage commits and record-only opt-in**: WHEN a stage boundary is reached, the executor MUST persist its changes with ordinary Git hooks. For one fully authored envelope as the sole pending file, it MAY use `devkit workflow envelope commit --unit DIR --file envelopes/NAME.yaml` (`CAP-DLV-workflow-envelopes`). Review/reverify, final-report and feedback with no findings are eligible after their associated work is committed. Accompanying source/document changes, multiple records, Planning returns, acceptance/decision transactions and problem/emergency work keep their required combined manual commits. Evidence SHAs remain unchanged. Integration preparation follows record commit; changed HEAD invalidates older preparation. A known Git/hook/signing failure uses same-file retry after fixing the cause, while uncertain effects require inspection. This adds no approval, push or merge authority. At feature `specify`, uncommitted Screens are reviewed against the last committed HEAD with an uncommitted-draft assumption. Findings are folded before `spec-plan` and `spec-tasks`; after `RULE-task-coverage` passes, spec, plan, tasks and associated UX review records share one ordinary manual commit. A review record is not detached while its reviewed spec remains uncommitted. Source guidance checks: `packages/devkit-spec/tests/integration/bundles/spec/test_envelope_commit_guidance.py` and `packages/devkit-spec/tests/integration/bundles/spec/test_feedback_guidance.py`.
 18. **Planned direction is implemented only when scoped**: an executor MUST treat a `[planned]` rule or a document with
@@ -252,6 +258,30 @@ sequence.
     `reconcile.md` body; one the change does not deliver stays as it is. For what `diff_scope` adds or changes,
     `reconcile-reviewer` MUST report as P2 a target's planned rule or document that the diff delivers but leaves marked
     (`ADR-blueprint-held-direction`).
+20. **Pre-dispatch disjointness**: BEFORE dispatching a validated wave, the orchestrator MUST record the clean
+    starting HEAD, index and literal assignments, and compare canonical scopes and known tool outputs across leaves
+    and against reservations (`CAP-DLV-spec-bundles`). An escaping, intersecting or unbounded output holds
+    dispatch. Narrow or serialize collisions and retain shared generation with the orchestrator.
+21. **Inspect aggregate changes**: WHEN all writers stop, the orchestrator MUST account for each leaf return and
+    compare HEAD, index, tracked changes, deletions, both rename endpoints and untracked paths against the starting
+    state and the admitted union before running shared tools (`CAP-DLV-delivery-roles`).
+22. **Green wave release**: BEFORE releasing dependents, the orchestrator MUST inspect shared-tool outputs, run
+    every required exit on the final combined tree and commit the green handoff with its verified source. Identical
+    commands run once in task order. A missing return, skipped exit or failing check holds the wave until repair
+    and verification. The worker writes one envelope for the entire turn.
+23. **Block unsafe turns**: IF an unexplained outside-scope change survives quiescence, THEN the orchestrator MUST
+    preserve it, invalidate the wave checks and hold dependents. A blocked return reports the last committed HEAD,
+    dirty paths and status of the sole problem envelope. Any emergency commit is limited to admitted paths and that
+    envelope. The Host retains the worktree on `SPEC_WORKER_WORKTREE_DIRTY` and rejects committed outside paths on
+    `SPEC_WORKER_SCOPE_OUTSIDE`. See `OPS-spec-wave-recovery`.
+24. **Resume at a verified commit**: WHEN resuming from committed handoffs, the orchestrator MUST replay attempts
+    in append order per wave. Only a later green for the same wave clears its hold. A green repair invalidates
+    earlier greens of higher-numbered waves. Each stale prerequisite requires fresh checks and a committed green
+    in order. For every active green entry at HEAD, the shared Markdown scanner must establish a unique first-parent
+    commit introducing the intact entry. Missing, ambiguous or rewritten evidence holds dispatch. Inspect each
+    subsequent commit and the net range, then index, worktree and untracked paths, and recheck changed prerequisites
+    before release. `DESIGN-spec-wave-execution` owns the journal identity and recovery mechanism.
+    Evidence: `packages/devkit-spec/tests/integration/features/worker/test_wave_recovery.py`.
 
 ## 4. Interfaces & Data Contracts
 
@@ -418,7 +448,7 @@ has no envelope key: it lives in `reconcile.md`.
 
 ### 4.6 Role Contracts
 
-`CAP-DLV-delivery-roles` owns the ten role contracts (§4.1), reusable lifecycle executor (§4.1.1), one-shot activity
+`CAP-DLV-delivery-roles` owns the eleven role contracts (§4.1), reusable lifecycle executor (§4.1.1), one-shot activity
 workers (§4.1.2) and worker-result inspection (§4.2). Stage assignments and review effort remain defined here.
 
 ### 4.6.1 Reusable lifecycle execution

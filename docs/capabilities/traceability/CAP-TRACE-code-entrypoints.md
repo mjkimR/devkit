@@ -107,15 +107,20 @@ A spec bundle already declares both sides of a link: `tasks.md` names the code e
 lines, and `reconcile.md` names the Living Spec documents the change reconciled. `devkit spec entrypoints derive`
 joins them.
 
-1. **Code side**: every `_Boundary` line of the `tasks.md` body outside frontmatter, fenced or indented code and HTML
-   comments (as the shared Markdown scanner `devkit_agt.features.rules.scan` reports them), attached to the checklist
-   item above it (task `0` before the first one; tasks are numbered by checklist position from `1`, the same items
-   `count_tasks` counts). The label MAY carry
-   bold or italic markers and the line MAY be a list item. The value MAY continue on the following lines indented
-   deeper than the label line; a blank line, a list item (bullet or ordered), another `_Boundary` line, a fence or a
-   line indented no deeper ends it, and the lines are joined with a space (`SPEC-boundary-continuation-lines`). The
-   value loses its `(...)` notes and is then split on commas; each entry loses backticks, and a value wrapped in
-   `**...**` loses the markers.
+1. **Code side**: Derivation MUST read `_Boundary` lines only before the first active column-zero
+   `## Wave handoffs` heading, or through EOF when the heading is absent. The shared Markdown scanner
+   (`devkit_agt.features.rules.scan`) excludes frontmatter, fenced and indented code, and HTML comments.
+   A boundary belongs to the preceding checklist item, numbered from 1 in scanner order (task 0 before the
+   first item). Handoff entries and quoted boundaries in the journal supply no tasks or candidates.
+   - The label may carry bold or italic markers and the line may be a list item. Join deeper continuation
+     lines with a space until a blank line, list item, boundary label, scanner-excluded line or line at the
+     label's indentation or shallower (`SPEC-boundary-continuation-lines`).
+   - In a sequential task list, remove parenthetical notes before splitting on commas. Strip backticks and
+     wrapping bold markers from each entry.
+   - When the prefix opts into the wave grammar in `CAP-DLV-spec-bundles` §4.6, split on commas outside
+     backticked paths and parenthetical notes. For example, `src/(web)/a,b` enclosed in backticks is one
+     literal path. A note following whitespace can record `(scope extension: <reason>)` against the preceding
+     path and its checklist ordinal. The wave check owns graph and handoff-tail validation.
 2. **Skipped entries** (`kind=boundary`): `not-a-path` (empty, `N/A`, `none`), `invalid-path` (section 3.1, globs
    included), `excluded-tree` (`.`, `docs/...`, `specs/...`) and `managed-output` (rule 6).
 3. **Candidates**: each path counts once per bundle, with the first task naming it. A candidate under another

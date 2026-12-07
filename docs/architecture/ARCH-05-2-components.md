@@ -213,7 +213,7 @@ e2e combinations; individual packages need no duplicate installation suites.
 | **`devkit_docs.features.documents`** (docs) | Document model, index and memo, namespaces, references, browse and search. | `docs resolve`, `docs refs`, `docs list`, `docs search`, `docs supersession` |
 | **`devkit_docs.features.governance`** (docs) | Document rule implementations and the entrypoint path contract. | Library API (rule wrappers in the `docs` bundle) |
 | **`devkit_docs.features.evidence`** (docs) | Contract marker validation (warning by default), the collected rule evidence index merged with declared evidence sources, its report, the computed rule status (`linked`, `unlinked`, `planned`, `partial`) and the rule lookup (`CAP-DOCS-contract-evidence`). | `docs evidence`, `docs show`, the `devkit-contract` pytest plugin |
-| **`devkit_spec.features`** (spec) | Proposals, delivery, scope, worker inspection, policy, entrypoints and lifecycle rules. | `spec new`, `spec proposal`, `spec policy`, `spec entrypoints`, `spec scope`, `spec worker` |
+| **`devkit_spec.features`** (spec) | Proposals, delivery, scope, worker inspection, wave validation, policy, entrypoints and lifecycle rules. | `spec new`, `spec proposal`, `spec policy`, `spec entrypoints`, `spec scope`, `spec worker`, `spec wave check` |
 | **`devkit_dist.features.search`** (dist) | Lexical (BM25), dense (embeddings), and hybrid document retrieval. | Library API |
 | **`devkit_dist.features.host`** (dist) | Host environment discovery, lifecycle event hook dispatch, exact project MCP registrations. | `host status` |
 | **`devkit_agt.features.integration`** (agt) | Approval-bound integration through Host-authorized CLI operations. | `integration` |
@@ -233,7 +233,13 @@ lifecycle assets. No asset has two owners (`ADR-document-system`).
 The project feature owns typed shared development approach inspection in devkit-dist. Integration in devkit-agt owns approved Git effects and scoped cleanup, without content readiness. The Host runs branch checks and fresh-process final checks after synchronizing landed dependencies. SDD rule applicability and mutation judgments remain in devkit-spec. The common committed-ownership repository reads workflow anchor frontmatter without importing the
 workflow engine or optional SDD tooling. `RULE-architecture` enforces these dependency edges.
 
-## Isolated execution ownership
+## 3. Isolated execution ownership
+
+`devkit_spec.cli` mounts `spec wave check` from `devkit_spec.features.worker`. Its `CheckWaveUseCase` validates
+the Unit's task graph and declared boundaries. The worker feature uses the public task reader in
+`devkit_spec.features.entrypoints.repositories.bundle` through the worker → entrypoints dependency declared in
+`.devkit/architecture.toml` and enforced by `RULE-architecture`. The activity orchestrator dispatches leaves
+and verifies their combined work in the activity checkout (`DESIGN-spec-wave-execution`).
 
 `devkit_agt.features.isolated_execution` owns the separate `exec` lifecycle, typed use cases and persistent run evidence. Its repositories hold the captured standard-library supervisor, process observations and atomic records; its services apply observation/cancellation/cleanup policy. The only feature edges are to `devkit_agt.features.worktree` and `devkit_dist.features.project`, declared in `.devkit/architecture.toml`.
 

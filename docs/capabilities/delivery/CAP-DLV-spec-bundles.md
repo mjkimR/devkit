@@ -1,17 +1,19 @@
 ---
 id: CAP-DLV-spec-bundles
 title: Spec Bundles
-summary: "Spec creation validates summaries and scaffolds bound SPEC/PLAN/TASKS documents without milestone membership; optional direct prerequisites are authored in frontmatter."
+summary: "Spec creation scaffolds a bound Unit. Its task file supports sequential execution or an opt-in wave graph with validated dependencies, disjoint paths and an append-only handoff journal."
 area: delivery
 status: active
 created_at: 2026-10-13
 usecases:
   - UC-route-development-intent
   - UC-plan-and-hand-off-a-proposal
+  - UC-drive-development-to-integration
 entrypoints:
   - packages/devkit-spec/src/devkit_spec/features/delivery/cli/specs.py
   - packages/devkit-spec/src/devkit_spec/features/delivery/usecases/specs.py
   - packages/devkit-spec/src/devkit_spec/features/proposals/usecases/specs.py
+  - packages/devkit-spec/src/devkit_spec/features/worker/cli/wave.py
 ---
 
 # [CAP-DLV-spec-bundles] Spec Bundles
@@ -28,10 +30,10 @@ creates one without a proposal, writing the document IDs the spec rules expect (
 
 - **In-Scope**: `devkit spec new` (`create_spec`), the bundle layout and directory naming, the `spec.md`, `plan.md`
   and `tasks.md` skeletons and their skeleton marker, the workflow binding of `spec.md` and the `sdd-spec-bugfix` variant,
-  and the open spec units devkit-spec's active-work provider reports (rule 10).
+  the open spec units devkit-spec's active-work provider reports (rule 10), and the task format and static wave check.
 - **Out-of-Scope**:
   - Proposal Planning: `CAP-DLV-proposal-planning`; handoff operations: `CAP-DLV-proposal-handoff`.
-  - The stages that fill the skeletons and their checks: `CAP-DLV-delivery-workflows`.
+  - The stages that fill the skeletons, wave dispatch, combined verification and recovery: `CAP-DLV-delivery-workflows`.
   - Format, lifecycle, task coverage and reconcile rules over bundle files: `CAP-GOV-spec-rules`.
   - Namespace registration and resolution: `CAP-DOCS-namespaces`.
 - **Non-Goals**:
@@ -85,6 +87,11 @@ creates one without a proposal, writing the document IDs the spec rules expect (
     (`CAP-DLV-proposal-planning` rule 18) is other than `completed`, the provider MUST report it with the files of its
     `reconcile.md` `targets` as `via=reconcile`, or, while it has no `reconcile.md` with `targets`, those of its
     `target-docs.md` as `via=targets`, a `waived` target excluded.
+
+11. **Validate opt-in wave graphs**: WHEN the task section contains an active wave heading, a task ID in a checkbox title or a graph-only field, `devkit spec wave check` MUST validate the entire graph before dispatch. See `packages/devkit-spec/tests/unit/features/worker/test_wave_graph.py`.
+12. **Preserve sequential tasks**: IF the task section has no graph marker, THEN the reader MUST preserve checklist order, scanner ordinals, boundaries, extensions and AC interpretation. See `packages/devkit-spec/tests/unit/features/entrypoints/test_boundary_extensions.py`.
+13. **Validate the handoff section**: WHEN the shared Markdown scanner reaches the first active column-zero `## Wave handoffs`, the graph and boundary readers MUST end task metadata there and the wave check MUST validate the tail in either execution mode (§4.6). See `packages/devkit-spec/tests/unit/features/entrypoints/test_wave_reader.py`.
+14. **Retain scope-extension identity**: WHEN a task has retained ordinal-based `scope_extensions` evidence, replanning MUST preserve that task's scanner ordinal. See `packages/devkit-spec/tests/integration/bundles/spec/test_wave_dispatch_guidance.py`.
 
 ## 4. Interfaces & Data Contracts
 
@@ -174,7 +181,7 @@ create_spec(root, "quotas", cwd=Path.cwd())  # the namespace of cwd when --names
 `resolve_binding` (`devkit_spec.features.proposals.usecases.binding`) resolves and validates a workflow with devkit's `Workspace`
 before anything is written; `DEFAULT_WORKFLOW` is `sdd-spec-feature`, `BUGFIX_WORKFLOW` `sdd-spec-bugfix`.
 
-### 4.5 Codes
+### 4.5 Spec Creation Codes
 
 `0` success; `2` refused or failed. Notices do not change the exit code (warnings exit `1` under `--strict`).
 
@@ -189,6 +196,97 @@ before anything is written; `DEFAULT_WORKFLOW` is `sdd-spec-feature`, `BUGFIX_WO
 | `ARGUMENT_INVALID` | `ERROR` (`INPUT_ERROR`) | devkit's `ArgumentError` | `--namespace` is neither `global` nor registered, stripped `--summary` is empty, longer than 300 characters or not English, or `--task-kind` is given with `--workflow`, blank or outside `feature` and `bugfix` (`[TARGET] --task-kind`). |
 | `DOCS_CONFIG_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.base.errors.DocsConfigError` | `[tool.docs]` is malformed and the namespace is not `--namespace global` (it is validated or detected; `CAP-DOCS-namespaces`). |
 
+### 4.6 Task graphs and handoffs
+
+An unmarked checklist runs in file order. This legacy task has ordinal 1 and covers AC-01:
+
+```markdown
+- [ ] Publish the parser
+  - **_Boundary**: `src/parser.py`
+  - _Requirements: AC-01_
+```
+
+An active column-zero `## Wave` heading, a checklist title containing `[T-NN]`, or a graph-only
+`_Depends-On:` or `_Exit-Check:` field opts in the whole task section. Frontmatter, fenced examples and HTML
+comments are inactive. Use consecutive, nonempty `## Wave N` sections starting at 1. Each checkbox belongs to a
+wave and has exactly one spec-local task ID with at least two decimal digits. Use direct child list items for
+literal boundaries, comma-separated AC IDs, exactly one dependency field and one or more nonempty exit commands.
+Backticks preserve commas or parentheses inside a literal path. A dependency field contains `none` or distinct
+task IDs from strictly earlier waves. A consumer of a shared interface depends on the task that publishes the
+interface or its boundary test.
+
+```markdown
+## Wave 1
+- [ ] [T-01] Publish the parser
+  - **_Boundary**: `src/parser.py`
+  - _Requirements: AC-01_
+  - _Depends-On: none_
+  - _Exit-Check: pytest tests/test_parser.py_
+
+## Wave 2
+- [ ] [T-02] Update the reader
+  - **_Boundary**: `src/reader.py`
+  - _Requirements: AC-02_
+  - _Depends-On: T-01_
+  - _Exit-Check: pytest tests/test_reader.py_
+```
+
+Changing T-02's dependency to the undeclared `T-99` yields `SPEC_WAVE_GRAPH_INVALID`. Repair earlier work
+inside its existing task boundary. If that cannot contain the repair, hold for Host disposition. Append a
+follow-up only if it preserves dependency order and every retained ordinal.
+
+The first active column-zero `## Wave handoffs` starts the append-only journal. An active checklist item or
+level-two wave heading anywhere in the tail (including a second handoff section) is invalid. Use a column-zero
+`### Wave N / attempt K — green` or `### Wave N / attempt K — held` heading. N names a declared wave. K is a
+positive decimal integer that increases for that wave in append order. Duplicate pairs and malformed attempt
+headings are invalid. Fence quoted checklists or headings. Record the starting HEAD, observed base and task IDs,
+then five non-checklist items in this order:
+
+1. Changes by file and task, marking exact tracked orchestrator-produced sync paths with `(sync output)`.
+2. Plan deviations and their reasons.
+3. Checks run and their results, plus unrun checks and their reasons.
+4. Remaining issues.
+5. Inputs for the next wave, disposition and any user question.
+
+The CLI checks the tail's structure. The orchestrator verifies the recorded evidence on release and restart
+under `CAP-DLV-delivery-workflows`.
+
+### 4.7 Wave check
+
+```text
+devkit spec wave check --unit <dir> [-w/--workspace-root <dir>] [--format text|json]
+```
+
+The read-only check requires a Unit inside the selected workspace with a readable UTF-8 `tasks.md`. Resolve a
+relative Unit and literal boundaries against that workspace, which defaults to the devkit project containing
+the current directory. Report workspace paths relative to that root.
+
+The check validates graph structure and the handoff tail first, then path resolution, reservations and finally
+same-wave overlap. Within each step it reports the first defect in declaration order. For a new destination,
+resolve its existing ancestor through traversable symlinks before comparing components. Distinct siblings such
+as `src/api` and `src/api2` are disjoint. Absolute paths, parent traversal, glob patterns and ambiguous or
+escaping paths cannot be assigned.
+
+Declaring the workspace root itself (`.`) is reserved. A leaf declaration must also be disjoint from the Unit
+tree and the workspace-root entries `.devkit/`, `.claude/`, `.codex/`, `.agents/`, `AGENTS.md` and `CLAUDE.md`.
+Equality, an ancestor and a descendant all intersect. The reservation covers the literal spelling and
+resolvable backing destinations, including those of the Unit's `tasks.md`, `reconcile.md` and `envelopes/`.
+A broken optional record retains its lexical reservation. Dispatch checks for indirect tool outputs belong to
+`CAP-DLV-delivery-workflows`.
+
+| Exit | Result or advisory code | Next action |
+| --- | --- | --- |
+| 0 | Text stdout `[WAVE_CHECK: valid]` or JSON stdout `{"status":"valid"}` | Proceed to dispatch checks. |
+| 0 | Text stdout `[WAVE_CHECK: sequential]` or JSON stdout `{"status":"sequential"}` | Run the checklist in order. |
+| 1 | `SPEC_WAVE_GRAPH_INVALID` | Correct the reported task, field, dependency or handoff-tail defect. |
+| 1 | `SPEC_WAVE_PATH_ESCAPE` | Replace the named declaration with a resolvable literal path inside the workspace. |
+| 1 | `SPEC_WAVE_RESERVED_OUTPUT` | Remove the named reservation from the leaf assignment and give its production to the orchestrator. |
+| 1 | `SPEC_WAVE_OVERLAP` | Narrow the two named tasks' intersecting boundaries or move one to a later wave with a dependency. |
+| 2 | `SPEC_WAVE_UNIT_UNREADABLE` | Supply a readable Unit with UTF-8 `tasks.md`. |
+
+Success writes one stdout line. On failure, text mode leaves stdout empty and writes a coded advisory and
+corrective action to stderr. JSON mode writes one stdout object with the sole key `error` and the value
+`AdvisoryError.to_dict()`.
 
 ## Approach precondition
 

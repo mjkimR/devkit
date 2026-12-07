@@ -41,12 +41,16 @@ The range from `<accepted>` to the returned final HEAD `<returned>` (the commit 
   then include admitted extensions in the complete scope: `--scope`/`--scope-file` still replace it, never union it.
 - The worktree is clean.
 - The unit's checks pass on `<returned>`, confirmed by CI or a rerun; for a run that stopped on a problem, validate its paths only.
-- Each `(sync output)` entry `tasks.md` gained between `<accepted>` and `<returned>` passes only when you confirm all of these (`devkit spec worker inspect` derives its scope from `_Boundary:` at `<returned>`, so its scope pass is no evidence for that entry):
+- Each `(sync output)` entry the sequential boundaries or wave handoffs in `tasks.md` gained between `<accepted>` and `<returned>` passes only when you confirm all of these (`devkit spec worker inspect` derives its scope from `_Boundary:` at `<returned>`, so its scope pass is no evidence for that entry):
   - the worker's `sync_start` check is `PASS exit=0`;
   - `devkit sync --check` exits `0` on `<returned>`;
   - the path is under `seeded` or `files` in the returned head's `.devkit/installation.json`, is `.devkit/installation.json` itself, or is the file that holds the managed guidance block (`AGENTS.md`; the receipt records that block only as a hash).
 
+- For a wave graph, match handoff item 1 and the worker summary to the actual tracked sync changes and verify each output by the three provenance checks above. Before overriding scope, inspect the derived entries against the authorized payload and extension evidence, and require every outside path to be a verified sync output. Rerun `devkit spec worker inspect --format json` with the complete verified worker scope via repeated `--scope` or `--scope-file`: retain the admitted Unit, boundaries, extensions and other authorized entries and add only the exact sync paths. Keep the leaf graph unchanged. Require passing scope and extension checks on the returned range.
+
 Base advances (yours, another session's or an unknown author's) never block the range, and validation needs no base merge first; inspection's `base_checkout` is information you compare with nothing. A dirty base checkout still stops handoff and integration. Accepted residual: a worker commit made on the base branch through a wrong cwd, with the rest of its turn on its branch, passes every condition.
+
+When validating a worker that orchestrated waves, check the handoffs against the actual range. A held wave grants no release. If concurrent emulated-host leaves contributed, verify the independent whole-spec code review even at low effort. Count one worker envelope for the turn across all wave attempts.
 
 ## Accept or block
 

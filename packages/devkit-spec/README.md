@@ -76,7 +76,13 @@ the conflicts that only handoff ID rewrites caused and lists the rest (`CAP-DLV-
 `CAP-DOCS-document-model`, `CAP-DLV-proposal-planning` and `CAP-HARN-agent-guidance`; GitHub issue integration is
 excluded.
 
-### Worker result inspection
+### Wave admission and worker result inspection
+
+`devkit spec wave check --unit <dir>` validates a Unit's task graph and handoff headings before dispatch.
+It reads `tasks.md` and emits `[WAVE_CHECK: valid]` for an admitted graph or `[WAVE_CHECK: sequential]` for
+a legacy checklist. Use `-w/--workspace-root` to select the project and `--format json` for the status object.
+Invalid graphs or unsafe paths exit 1. Unreadable Unit input exits 2. The orchestrator accounts for indirect
+tool outputs before assigning disjoint work.
 
 `devkit spec worker inspect --format json` collects compact committed worker evidence (`--details` includes full wrapped results and envelope history): range and scope information, cleanliness,
 envelope validation, rules and workflow checks. Inputs derive from the activity worktree and committed records;
