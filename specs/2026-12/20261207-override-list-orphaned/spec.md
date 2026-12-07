@@ -2,7 +2,7 @@
 id: SPEC-override-list-orphaned
 title: Mark orphaned overrides in override list
 summary: Add an orphaned marker to devkit override list entries whose asset no installed bundle ships, and name the OVERRIDE_ORPHANED sync warning in DOMAIN-override-lifecycle, so the command the warning points to answers which overrides to move or drop.
-status: in-progress
+status: completed
 created: 2026-12-07
 related_capabilities: [CAP-DIST-workspace-ownership]
 related_usecases: []

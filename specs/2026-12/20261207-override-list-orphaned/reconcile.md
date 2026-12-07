@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-override-list-orphaned
-status: pending
+status: resolved
 targets:
   - file: docs/capabilities/distribution/CAP-DIST-workspace-ownership.md
     resolution: modified
