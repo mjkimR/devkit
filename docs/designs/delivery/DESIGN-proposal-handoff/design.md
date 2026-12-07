@@ -63,14 +63,14 @@ refusal here writes nothing:
    validated, the docs index is loaded, a malformed `depends_on` is refused and a same-slug spec is a conflict.
 2. **Workflow binding.** `resolve_binding` picks `sdd-spec-<task_kind>`. A `bugfix` workflow that does not resolve is
    `SPEC_PROPOSAL_WORKFLOW_INVALID`; a missing `sdd-spec-feature` only leaves the spec unbound with
-   `SPEC_PROPOSAL_UNBOUND` later (`CAP-DLV-proposal-handoff` §4.1 step 2).
+   `SPEC_PROPOSAL_UNBOUND` later (`CAP-DLV-proposal-handoff#workflow-binding`).
 3. **Plans.** For a bundle, the handoff plans the PADR promotions, lists the unit's workflow records, validates
    every feedback file and selects the open ones (`plan_open_feedback` in
    [feedback.py](../../../../packages/devkit-spec/src/devkit_spec/features/proposals/usecases/feedback.py)), and
    plans every other bundle file as a carried extra. Translated aliases are checked, every destination is checked
    for collisions (`SPEC_PROPOSAL_TARGET_EXISTS`) and the partial-supersession pointers are planned. A merge into an
    existing materials directory is planned leaf by leaf in this same pass, over the `materials/` leaves and the
-   carried files, so every merge conflict is known before the first write (`CAP-DLV-proposal-handoff` §4.1 step 5
+   carried files, so every merge conflict is known before the first write (`CAP-DLV-proposal-handoff#feedback-and-materials`
    states the outcomes). Last, no destination may resolve outside the workspace.
 4. **Body carry.** `carry_proposal_body` in
    [body.py](../../../../packages/devkit-spec/src/devkit_spec/features/proposals/services/body.py) splits the body

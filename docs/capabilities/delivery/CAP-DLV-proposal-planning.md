@@ -82,9 +82,9 @@ removes it.
 4. **Validate everything before writing**: handoff checks the slug, the proposal file and its frontmatter, the
    approval, `namespace` (`global` or registered, else `SPEC_PROPOSAL_INVALID`), `summary` (a string, else
    `SPEC_PROPOSAL_INVALID`), `planning_effort` and `dev_effort` (`low` | `medium` | `high` when present, else `SPEC_PROPOSAL_INVALID`), the slug conflict, the workflow binding and every path it would create before its first
-   write. A path that already exists (except the dated materials directory, which is merged into: `CAP-DLV-proposal-handoff` §4.1, step 5), a
+   write. A path that already exists (except the dated materials directory, which is merged into: `CAP-DLV-proposal-handoff#feedback-and-materials`), a
    merge conflict with that directory, two PADRs that would become the same ADR, a graduating `ADR-<slug>` or
-   `SPEC-<slug>` or a translated alias (`CAP-DLV-proposal-handoff` §4.1, steps 1 and 4) that equals an existing document ID or alias or another
+   `SPEC-<slug>` or a translated alias (`CAP-DLV-proposal-handoff#spec-bundle` and `CAP-DLV-proposal-handoff#padr-promotion`) that equals an existing document ID or alias or another
    ID or translated alias graduating in the same handoff, a carried bundle file whose path under the materials directory a file or symbolic link of `materials/`
    takes too (or lies below; a `materials/` that is itself a symbolic link takes every such path), or a path it would
    create (the spec bundle, an ADR, the materials directory, a carried file) whose directory resolves outside the
@@ -93,7 +93,7 @@ removes it.
    `SPEC_PROPOSAL_SLUG_INVALID`.
 5. **Roll back a failed write**: any failure while writing the spec bundle, the blueprint, the ADRs or moving the
    materials and carried files removes what was written, restores the text of every ADR it gave a pointer
-   (`CAP-DLV-proposal-handoff` §4.1, step 4), moves them back and keeps the proposal, so the handoff can be rerun. The roll-back MUST NOT remove a directory that still holds something it could not move back, and MUST
+   (`CAP-DLV-proposal-handoff#padr-promotion`), moves them back and keeps the proposal, so the handoff can be rerun. The roll-back MUST NOT remove a directory that still holds something it could not move back, and MUST
    NOT move, remove or record a path that existed before the handoff: no pre-existing file or directory of a merged
    materials directory is recorded as written or moved, on one file system or across file systems. An advisory
    error (such as `FRONTMATTER_INVALID` binding `spec.md`) is reported with its own code after a complete roll-back,
@@ -108,7 +108,7 @@ removes it.
 8. **Removal last**: the proposal is removed after every write and rewrite; if it cannot be removed the handoff still
    succeeded and `SPEC_PROPOSAL_CLEANUP_FAILED` names what to delete. Nothing else in the bundle is lost with it:
    files outside `proposal.md`, `target-docs.md`, the promoted `PADR-*.md` and `materials/` are carried to the
-   materials directory first (`CAP-DLV-proposal-handoff` §4.1, step 5), except open feedback, which enters the spec's feedback directory.
+   materials directory first (`CAP-DLV-proposal-handoff#feedback-and-materials`), except open feedback, which enters the spec's feedback directory.
    Operating-system junk and the unit's workflow records
    (`CAP-DLV-proposal-planning#workflow-records-stay-behind-acceptance-carries-by-name`) are excluded.
 9. **Rejection discards the Planning branch**: a rejected proposal's `plan-<slug>` branch MUST never be merged into

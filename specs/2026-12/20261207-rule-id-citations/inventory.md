@@ -12,8 +12,8 @@ the rule the number names today; the content match is written), `unresolved` (no
 the matching item has no bold name; the capability ID with a short description is written, no number and no slug),
 `excluded` (not a capability rule citation; left as written).
 
-Rows: 344; converted 311, mismatch 6, unresolved 9, excluded 18. A row may hold a range or list; the change writes
-458 rule-ID citations in 75 files.
+Rows: 344 from the leaves and 29 from review-01 (373); converted 334, mismatch 6, unresolved 10, excluded 23. A row may
+hold a range or list; the change writes 491 rule-ID citations in 81 files.
 
 ## Mismatches
 
@@ -39,6 +39,7 @@ Rows: 344; converted 311, mismatch 6, unresolved 9, excluded 18. A row may hold 
 | docs/decisions/2026-12/20261204-discard-rejected-planning.md:17 | `CAP-DLV-proposal-planning` rule 9 | the former rejection rule of `CAP-DLV-proposal-planning` | unresolved | Cited the earlier rule "Rejection changes the status only" (reject by merging the status change). This ADR replaced it, and today's rule 9 (`#rejection-discards-the-planning-branch`) says the opposite, so no current rule states the clause. |
 | docs/decisions/2026-12/20261204-planned-direction-placement.md:32 | `CAP-DLV-proposal-planning` rule 9 | the former rejection rule of `CAP-DLV-proposal-planning` | unresolved | Same as discard-rejected-planning:17. The cited "merged with only its status changed" rule was replaced. Paragraph reflowed. |
 | docs/decisions/2026-12/20261204-external-evidence-sources.md:81 | `CAP-DOCS-namespaces` rule 1 | the `CAP-DOCS-namespaces` registry rule on the `[tool.docs]` keys | unresolved | §3.1 item 1 is a numbered item with no bold name, so it is not a rule and has no ID. |
+| docs/capabilities/harness/CAP-HARN-isolated-execution.md:39 | Rules 1–9 are covered by | The rules of section 3 are covered by | unresolved | Names every numbered item of section 3, so cites the section (spec assumption 3). Those items carry no bold names, so no rule IDs exist (review-01 reclassified it from converted). |
 
 ## T-01: Contract-evidence, document-search, documentation-ownership and document-lookup capabilities
 
@@ -150,7 +151,7 @@ Rows: 344; converted 311, mismatch 6, unresolved 9, excluded 18. A row may hold 
 | docs/capabilities/cli/CAP-CLI-agent-cli-toolkit.md:98 | (rule 17) | (`CAP-CLI-agent-cli-toolkit#command-line-confined`) | converted | `click` and `devkit_cli` imports. |
 | docs/capabilities/cli/CAP-CLI-agent-cli-toolkit.md:114 | `backslashreplace` (rule 7) | `backslashreplace` (`CAP-CLI-agent-cli-toolkit#locale-independence`) | converted | Table cell text only. |
 | docs/capabilities/collaboration/CAP-COLL-work-scope-registry.md:278 | Post-finish cleanup retains rule 7. | Post-finish cleanup retains `CAP-COLL-work-scope-registry#cleanup-after-finish`. | converted | Rule 7 is the post-finish cleanup. |
-| docs/capabilities/harness/CAP-HARN-isolated-execution.md:39 | Rules 1–9 are covered by | The rules of section 3 are covered by | converted | Names every numbered item of section 3, so cites the section. Those items carry no bold names (no rule IDs exist). |
+| docs/capabilities/harness/CAP-HARN-isolated-execution.md:39 | Rules 1–9 are covered by | The rules of section 3 are covered by | unresolved | Names every numbered item of section 3, so cites the section (spec assumption 3). Those items carry no bold names, so no rule IDs exist (review-01 reclassified it from converted). |
 
 ## T-03: Delivery capabilities
 
@@ -413,3 +414,44 @@ Rows: 344; converted 311, mismatch 6, unresolved 9, excluded 18. A row may hold 
 | docs/decisions/2026-12/20261207-living-spec-lifecycle-status.md:91 | `CAP-DLV-release-handbook` section 3.2 rule 6 | `CAP-DLV-release-handbook#coverage` | mismatch | §3.2 has five rules today, so rule 6 points at nothing. The clause (coverage omits planned and retired) is rule 5 Coverage. At authoring, rule 6 was the planned replacement "Coverage by status", since merged into rule 5. |
 | docs/decisions/2026-12/20261207-living-spec-lifecycle-status.md:93 | `CAP-VIEW-repository-viewer` section 4.5 rules 19-20 (hide retired) | `CAP-VIEW-repository-viewer#retirement` | mismatch | Rule 20 today is Archived formal documents (not cited content). Hiding retired documents until Include retired is rule 4 Retirement. At authoring, rule 19 was the planned replacement "Retirement of every Living Spec kind", since merged into rule 4. |
 | docs/decisions/2026-12/20261207-living-spec-lifecycle-status.md:93 | `CAP-VIEW-repository-viewer` section 4.5 rules 19-20 (labels) | `CAP-VIEW-repository-viewer#living-spec-status-labels` | converted | Labels for the three statuses, today's rule 19 (inside the cited range). |
+
+## Review-01: capability rules cited as "step N"
+
+The AC-01 search does not match "step N", and `docs/usecases/` uses "step N" for its own steps throughout. The review
+found capability rules cited as steps: the named items of `CAP-DLV-proposal-handoff` section 4.1, of the `finish` list
+of `CAP-WT-task-worktrees` and of the `resolve` list of `CAP-GEN-tracked-artifacts`. The orchestrator searched
+`rg -n -i '\bsteps?\s+[0-9]' docs --glob '!docs/materials/**' --glob '!docs/usecases/**'` and its wrapped form and
+converted every such citation; the other matches cite unnamed procedure steps, skill or contract steps, or use case
+steps, and stay as written.
+
+| File | Original citation | Replacement | Class | Note |
+| --- | --- | --- | --- | --- |
+| docs/designs/delivery/DESIGN-proposal-handoff/design.md:66 | (`CAP-DLV-proposal-handoff` §4.1 step 2) | (`CAP-DLV-proposal-handoff#workflow-binding`) | converted | `SPEC_PROPOSAL_UNBOUND` for a missing `sdd-spec-feature` |
+| docs/designs/delivery/DESIGN-proposal-handoff/design.md:73 | (`CAP-DLV-proposal-handoff` §4.1 step 5 states the outcomes) | (`CAP-DLV-proposal-handoff#feedback-and-materials` states the outcomes) | converted | materials merge outcomes |
+| docs/capabilities/delivery/CAP-DLV-proposal-planning.md:85 | `CAP-DLV-proposal-handoff` §4.1, step 5 | `CAP-DLV-proposal-handoff#feedback-and-materials` | converted | dated materials directory merged into |
+| docs/capabilities/delivery/CAP-DLV-proposal-planning.md:87 | (`CAP-DLV-proposal-handoff` §4.1, steps 1 and 4) | (`CAP-DLV-proposal-handoff#spec-bundle` and `CAP-DLV-proposal-handoff#padr-promotion`) | converted | graduating `SPEC-<slug>` and `ADR-<slug>` and their translated aliases |
+| docs/capabilities/delivery/CAP-DLV-proposal-planning.md:96 | (`CAP-DLV-proposal-handoff` §4.1, step 4) | (`CAP-DLV-proposal-handoff#padr-promotion`) | converted | pointer written into a superseded ADR |
+| docs/capabilities/delivery/CAP-DLV-proposal-planning.md:111 | (`CAP-DLV-proposal-handoff` §4.1, step 5) | (`CAP-DLV-proposal-handoff#feedback-and-materials`) | converted | extras carried to the materials directory |
+| docs/decisions/2026-11/20261102-proposal-handoff.md:105 | `CAP-DLV-proposal-handoff` (§4.1, step 4) | `CAP-DLV-proposal-handoff#padr-promotion` | converted | partial-supersession pointer |
+| docs/decisions/2026-11/20261117-frontmatter-only-decision-status.md:18 | (`CAP-DLV-proposal-handoff` handoff step 4) | (`CAP-DLV-proposal-handoff#padr-promotion`) | converted | status rewrite on promotion |
+| docs/decisions/2026-11/20261117-frontmatter-only-decision-status.md:57 | → `CAP-DLV-proposal-handoff` §4.1 step 4 (MUST) | → `CAP-DLV-proposal-handoff#padr-promotion` (MUST) | converted | frontmatter-only status, scaffold block deleted |
+| docs/decisions/2026-11/20261110-partial-supersession-statements.md:86 | `CAP-DLV-proposal-handoff` §4.1 step 4 (MUST) | `CAP-DLV-proposal-handoff#padr-promotion` (MUST) | converted | pointer from the statement, refused without one |
+| docs/capabilities/delivery/CAP-DLV-proposal-handoff.md:96 | step 6 then rewrites | `CAP-DLV-proposal-handoff#rewriting` then rewrites | converted | own rule |
+| docs/capabilities/delivery/CAP-DLV-proposal-handoff.md:107 | left to step 6 | left to `CAP-DLV-proposal-handoff#rewriting` | converted | own rule |
+| docs/capabilities/delivery/CAP-DLV-proposal-handoff.md:161 | A failure in steps 1 to 5 | A failure in `#spec-bundle`, `#workflow-binding`, `#blueprint`, `#padr-promotion` or `#feedback-and-materials` (full IDs) | converted | own rules 1 to 5 of 4.1; the list has eight |
+| docs/capabilities/delivery/CAP-DLV-proposal-handoff.md:167 | the gates step 8 recorded | the gates `CAP-DLV-proposal-handoff#gates` recorded | converted | own rule |
+| docs/capabilities/delivery/CAP-DLV-proposal-handoff.md:326 | (4.1, step 4) | (`CAP-DLV-proposal-handoff#padr-promotion`) | converted | `SUPERSEDED_IN_PART` line |
+| docs/capabilities/delivery/CAP-DLV-proposal-handoff.md:334 | 4.1, step 4 | `CAP-DLV-proposal-handoff#padr-promotion` | converted | JSON `pointers` |
+| docs/capabilities/worktree/CAP-WT-task-worktrees.md:113 | those of step 1; checked before step 1 | `CAP-WT-task-worktrees#check-the-merge` (twice) | converted | `finish` list |
+| docs/capabilities/worktree/CAP-WT-task-worktrees.md:119 | (step 4) | (`CAP-WT-task-worktrees#delete-the-branch`) | converted | |
+| docs/capabilities/worktree/CAP-WT-task-worktrees.md:120 | when step 3 removes one | when `CAP-WT-task-worktrees#remove` removes one | converted | |
+| docs/capabilities/worktree/CAP-WT-task-worktrees.md:124 | after step 1 | after `CAP-WT-task-worktrees#check-the-merge` | converted | |
+| docs/capabilities/worktree/CAP-WT-task-worktrees.md:137 | passes step 1 | passes `CAP-WT-task-worktrees#check-the-merge` | converted | |
+| docs/capabilities/worktree/CAP-WT-task-worktrees.md:138 | skips step 3, runs step 4, by step 4 alone | `#remove`, `#delete-the-branch` (twice) (full IDs) | converted | resume after a stopped run |
+| docs/capabilities/generated/CAP-GEN-tracked-artifacts.md:116 | the classification of `resolve` steps 1 and 2 | the classification of `CAP-GEN-tracked-artifacts#classify` and `CAP-GEN-tracked-artifacts#refuse-on-conflicted-inputs` | converted | table cell, local integration |
+| docs/capabilities/generated/CAP-GEN-tracked-artifacts.md:84 | stop after step 2 | stop after `CAP-GEN-tracked-artifacts#refuse-on-conflicted-inputs` | converted | `--dry-run` |
+| docs/capabilities/worktree/CAP-WT-task-worktrees.md:23, 32, 39, 63, 176 | `start` step 3/4/5 | unchanged | excluded | the `start` list items have no bold names; procedure steps, not rule citations |
+| docs/capabilities/delivery/CAP-DLV-delivery-roles.md:106; docs/domain/delivery/DOMAIN-feedback-lifecycle.md:54, 74, 116 | `feedback-hygiene` / `spec-feedback` Step(s) N | unchanged | excluded | skill steps |
+| docs/decisions/** (2026-10 writing-and-terminology-guidance:105; 2026-11 delivery-classification:203, review-loop:254, orchestration-workers:56, 113, 374, release-handbook:256, steering-documents:28, decision-ledger:178, test-selection-and-ci:183; 2026-12 adaptive-doc-first-direction:73) | Step/steps N | unchanged | excluded | skill, contract, proposal, use case or procedure steps |
+| docs/domain/delivery/DOMAIN-feedback-lifecycle.md:36-41 (table) | `spec-feedback` skill step N | unchanged | excluded | skill steps |
+| docs/capabilities/worktree/CAP-WT-task-worktrees.md:82 | sync of step 5 | unchanged | excluded | `start` list item without a bold name |

@@ -93,8 +93,8 @@ With `<YYYY-MM>` and `<YYYYMMDD>` today's date:
    details). For `feature` (or no field), `sdd-spec-feature` is bound when the project has it; otherwise `spec.md`
    stays unbound with a `SPEC_PROPOSAL_UNBOUND` notice. An `sdd-spec-bugfix` spec gets `spec.md` only; the target
    area and boundaries go into a `### Target Area & Boundaries` section of its carried notes.
-3. **Blueprint**: `target-docs.md` is copied into the spec bundle as written; step 6 then rewrites its `proposal`
-   provenance and its links like those of any other file.
+3. **Blueprint**: `target-docs.md` is copied into the spec bundle as written; `CAP-DLV-proposal-handoff#rewriting` then
+   rewrites its `proposal` provenance and its links like those of any other file.
 4. **PADR promotion**: each `decisions/PADR-<slug>.md` becomes `docs/decisions/<YYYY-MM>/<YYYYMMDD>-<slug>.md`. Every
    `PADR-<slug>` in it becomes `ADR-<slug>`, and a frontmatter `status: draft` (or `proposed`) becomes
    `status: accepted`. Promotion MUST change the status only in the frontmatter and MUST write no body status line;
@@ -104,7 +104,8 @@ With `<YYYY-MM>` and `<YYYYMMDD>` today's date:
    and commented lines stay. The
    rest of the frontmatter, `summary` included, is kept, except that each item of the PADR's `aliases` has `PADR-`
    replaced by `ADR-`, so the own-prefix rule holds after the rename. Only the IDs of the PADRs this handoff promotes
-   change, and never inside a file name (`PADR-<slug>.md` in a link is left to step 6). Other files under
+   change, and never inside a file name (`PADR-<slug>.md` in a link is left to
+   `CAP-DLV-proposal-handoff#rewriting`). Other files under
    `decisions/` are not promoted. A `supersedes` reaches the ADR unchanged, and the scaffold's commented
    `# supersedes:` line, left unchanged, is dropped. For each `supersedes` entry that resolves to one ADR whose
    status is not `superseded`, the handoff MUST write one body line "Superseded in part by `ADR-<new>`: <clause>"
@@ -158,13 +159,15 @@ With `<YYYY-MM>` and `<YYYYMMDD>` today's date:
 8. **Gates**: the proposal's `plan-accept` record carried to the spec
    (`CAP-DLV-proposal-planning#workflow-records-stay-behind-acceptance-carries-by-name`).
 
-A failure in steps 1 to 5 rolls back: what was moved goes back, what was written is removed (a directory created
-inside the moved `materials/` is removed when empty), and the proposal is kept. Every pre-existing
+A failure in `CAP-DLV-proposal-handoff#spec-bundle`, `CAP-DLV-proposal-handoff#workflow-binding`,
+`CAP-DLV-proposal-handoff#blueprint`, `CAP-DLV-proposal-handoff#padr-promotion` or
+`CAP-DLV-proposal-handoff#feedback-and-materials` rolls back: what was moved goes back, what was written is removed
+(a directory created inside the moved `materials/` is removed when empty), and the proposal is kept. Every pre-existing
 path of a merged materials directory stays byte-identical, since none of them was recorded as written or moved. A directory that
 still holds something the roll-back could not move back is kept, never removed; `SPEC_PROPOSAL_HANDOFF_FAILED` then
 lists what could not be undone in its details.
 
-The new spec's workflow is then evaluated from its first stage, after the gates step 8 recorded. Inside a linked worktree, at either `[tool.spec] worktree` level, the CLI also
+The new spec's workflow is then evaluated from its first stage, after the gates `CAP-DLV-proposal-handoff#gates` recorded. Inside a linked worktree, at either `[tool.spec] worktree` level, the CLI also
 registers the new bundle in the work-scope registry (`CAP-COLL-work-scope-registry`). Automatic registration failures
 produce only verbose diagnostics and preserve the primary handoff output, exit code and `--strict` behavior. They
 create no worker registration/update/ACK duty. Primary handoff notices and errors retain their own semantics.
@@ -323,7 +326,7 @@ The composed `devkit spec proposal handoff <slug> --effort low|medium|high` is d
   them (`[MATERIALS: <dir> merged=yes]` when merged into an existing directory), one
   `[DROPPED_DUPLICATE: <path>]` per kept destination file whose identical proposal copy was dropped, one
   `[PROMOTED_ADR: ...]` per PADR, one `[SUPERSEDED_IN_PART: <adr> path=<path> line=<n> by=<promoted ADR>]` per
-  "Superseded in part by" line written into an ADR (4.1, step 4), one `[DROPPED_RECORD: <path>]` per workflow record of the proposal
+  "Superseded in part by" line written into an ADR (`CAP-DLV-proposal-handoff#padr-promotion`), one `[DROPPED_RECORD: <path>]` per workflow record of the proposal
   unit, one `[CARRIED_GATE: <request> decision=<path>]` per approval carried by name
   (`CAP-DLV-proposal-planning#workflow-records-stay-behind-acceptance-carries-by-name`), one
   `[REWRITTEN: <path>:<line> kind=link|id|path from= to=]` per rewrite, one
@@ -331,7 +334,7 @@ The composed `devkit spec proposal handoff <slug> --effort low|medium|high` is d
   it registered the bundle, and `[NEXT_CMD: ...]` when `spec.md` is bound. JSON: `proposal`, `spec`, `dir`,
   `workflow`, `dev_effort` (`null` when absent), `target_docs`, `materials`, `materials_merged` (boolean),
   `dropped_duplicates` (workspace-relative destination paths), `decisions` (`id`, `path`, `padr`), `pointers` (`adr`,
-  `path`, `line`, `by`; 4.1, step 4), `dropped_records` (paths),
+  `path`, `line`, `by`; `CAP-DLV-proposal-handoff#padr-promotion`), `dropped_records` (paths),
   `carried_gates` (`request`, `decision`), `rewritten_files`, `rewritten`
   (`path`, `line`, `kind`, `from`, `to`), `unresolved` (`path`, `line`, `kind`, `target`, `reason`), `next_command`,
   `notices`, `scope` (`record`, `token`, `namespace`, `shared_path`, or `null`).
