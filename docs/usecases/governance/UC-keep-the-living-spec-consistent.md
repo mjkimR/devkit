@@ -163,6 +163,7 @@ created_at: 2026-10-13
   base is not required to add the field
 
 ### Scenario 12: Reviews planned direction at a milestone close without a gate
+
 - **Covers**: 1a
 - **Given**: a milestone completion candidate and a planned rule whose delivering work has landed
 - **When**: the agent runs `devkit rules check -p hygiene`

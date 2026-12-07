@@ -1,0 +1,27 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T02:29:13.012635Z'
+status: completed
+summary: 'reconcile-reviewer: all 7 targets cover the changed docs, planned rules landed per capability-writing, docs match shipped guidance; two P3 nits'
+findings:
+- issue: ARCH-05-2-components layer-split paragraph says the adaptive-dev bundle reports stale planned direction as notices or findings; adaptive guidance only does planned-direction upkeep.
+  evidence: docs/architecture/ARCH-05-2-components.md layer-split paragraph; adaptive references/documents.md item 8
+  failure_condition: a reader expects an adaptive-dev step that reports stale planned direction
+  suggested_action: Attribute upkeep to adaptive-dev and reporting to the spec milestone step, hygiene inventory and drift-reconciliation.
+  resolution: open
+  severity: P3
+- issue: Scenario 12 heading in UC-keep-the-living-spec-consistent lacks the blank line the other scenarios have.
+  evidence: docs/usecases/governance/UC-keep-the-living-spec-consistent.md Scenario 12
+  failure_condition: formatting consistency check
+  suggested_action: Insert a blank line after the heading.
+  resolution: open
+  severity: P3
+checks:
+  targets: PASS 7 changed docs = 7 targets
+  rules: PASS devkit rules check --ci --base 9f4bce3ea errors=0
+diff_scope:
+  base: 9f4bce3eaf78f64ede695c324501e89eb605871e
+  head: 7268d9c6ed2d2449a50858ff181a40ce8595d52b
+activity_effort: medium

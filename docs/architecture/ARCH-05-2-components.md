@@ -154,9 +154,10 @@ implementations, and `devkit_spec.features.governance` the lifecycle rules. `dev
 `devkit_spec.features.scope` (`RULE-architecture` over `.devkit/architecture.toml`).
 The `devkit_docs` features stay workflow-neutral: document structure, the Living Spec status schema, rule marker
 parsing, factual lookup and the overlays those two entry-point groups supply, with no coverage or drift gate. Consumer
-guidance absorbs documentation drift without blocking: the `spec` and `adaptive-dev` bundles, the planned inventory of
-the `devkit_spec.features.governance` hygiene extension and the `drift-reconciliation` playbook of the opt-in
-`maintenance` bundle report stale planned direction as notices or findings (`CAP-HARN-agent-guidance`).
+guidance absorbs documentation drift without blocking: the `adaptive-dev` bundle activates or removes planned direction
+when work is integrated or dropped, and the `spec` milestone completion review, the planned inventory of the
+`devkit_spec.features.governance` hygiene extension and the `drift-reconciliation` playbook of the opt-in `maintenance`
+bundle report stale planned direction as notices or findings (`CAP-HARN-agent-guidance`).
 
 Repository structure rules check folder conventions, layer direction and explicit per-feature
 dependencies, including actual feature cycles. Package tests cover package ownership;
