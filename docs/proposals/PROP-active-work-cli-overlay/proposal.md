@@ -55,7 +55,7 @@ active-work visibility in both text and JSON output without mutating shared capa
 prefixes (such as `docs/capabilities/`). Because on `main` active `SPEC` units (`planned`/`in-progress`) live
 exclusively on `dev-<slug>` branches and `reviewing` proposals (`target-docs.md`) live on `plan-<slug>` branches, a
 workflow-neutral overlay contract in `devkit_docs.features.documents` backed by a `devkit-spec` entry-point provider
-(with base `DocumentIndex` incoming non-terminal refs as fallback) delivers cross-branch visibility with zero reverse
+(Planning dropped the draft's fallback from base `DocumentIndex` incoming references: see Planning decisions) delivers cross-branch visibility with zero reverse
 dependency from `devkit-docs` on `devkit-spec`—enabling `PROP-decouple-planned-rule-markers` to remove embedded
 `PROP`/`SPEC` work IDs and handoff rewrites.
 
@@ -76,8 +76,8 @@ dependency from `devkit-docs` on `devkit-spec`—enabling `PROP-decouple-planned
   `[partial]` progress markers afterward?
 - **Q4 (Cross-branch discovery & extension boundary)**: Given that `devkit-docs` must not depend on or reverse-import
   `devkit-spec`, how should `devkit_docs.features.documents` define a workflow-neutral overlay contract (consumable by
-  both `documents` browse and `evidence` `show` without a feature cycle, with base `DocumentIndex` incoming non-terminal
-  refs as fallback) following the `devkit.docs.status_overlay` entry-point pattern, and how should `devkit-spec`
+  both `documents` browse and `evidence` `show` without a feature cycle; the draft's fallback from base `DocumentIndex`
+  incoming references and its matching on document references were dropped in Planning) following the `devkit.docs.status_overlay` entry-point pattern, and how should `devkit-spec`
   register the provider reading base proposals plus local `plan-*`/`dev-*` branches/worktrees (`target-docs.md`
   `targets`, `reconcile.md` targets, explicit document paths in `boundaries.owns`, and document references)?
 
@@ -96,10 +96,11 @@ The planned rules hold the contract (`target-docs.md` lists them); `PADR-active-
   `packages/devkit-spec/pyproject.toml` and placed in `devkit_spec.features.scope`, reusing its ref inventory, unit
   identification, pinned-tree reader and declaration parsing (`materials/discovery-evidence.md`); `scope` already
   depends on `proposals`, `policy` and `devkit_docs.features.documents`, so no feature edge changes. It reads the
-  current checkout and the committed tips of local and fetched `plan-*`/`dev-*` refs under a time budget: a
+  current checkout and the committed tips of local `plan-*`/`dev-*` branches under a 5-second budget: a
   `reviewing` or `accepted` proposal contributes its `target-docs.md` targets and the exact `docs/` files of its
-  `boundaries.owns`; an open spec unit its `reconcile.md` targets, else its `target-docs.md` targets. One item per
-  work ID; a handed-off proposal gives way to its spec.
+  `boundaries.owns`; an open spec unit its `reconcile.md` targets, else its `target-docs.md` targets, each path with
+  its `via`. One item per work ID, read from the slug's activity branch before the base copy (which keeps a proposal
+  under Planning as `draft`); a proposal gives way to any spec of its slug.
 - **CLI** (`CAP-DOCS-contract-evidence` section 3.5 rules 9-13, `CAP-DOCS-document-lookup` section 3.7 rule 7):
   `devkit docs show` accepts Living Spec document IDs beside rule IDs, runs no evidence collection for a
   document-only call, and prints `[ACTIVE_WORK: ...]` lines per named document and per rule's capability;
@@ -124,6 +125,13 @@ The planned rules hold the contract (`target-docs.md` lists them); `PADR-active-
   devkit-docs read work statuses (`PADR-active-work-overlay` option C). Open for the user: q1 of this turn.
 - **Committed state only**: another worktree's uncommitted edits are not read; workers commit at the end of each
   turn, and reading worktree files would make the result depend on which checkouts exist.
+- **Local branches only**: remote-tracking `plan-*`/`dev-*` refs are not read, matching the milestone's "base and
+  local" scope; a stale fetched ref would otherwise report rejected or finished work until pruned. The existing
+  status overlay (`CAP-DLV-proposal-planning` rule 10) keeps reading fetched `plan-*` refs; the two differ on purpose.
+  Open for the user: q2 of this turn.
+- **Challenger round 1 folded**: source order per slug (activity branch before the base copy), `via` per path, no
+  skipped notice for branches without a unit or outside Git, a proposal suppressed by any spec of its slug, and a
+  fixed 5-second budget (`envelopes/challenger-01.yaml`).
 - **Dependency on `PROP-opt-in-contract-evidence`**: assumed that its link-presence token decision (renaming the
   computed rule statuses and the evidence summary) leaves `show`'s argument and collection rules (section 3.5
   rules 1 and 2) and the `[RULE_SHOW: ...]` summary in place. This proposal adds rules beside them and replaces

@@ -49,7 +49,7 @@ Matching inputs: declared targets (`target-docs.md`, `reconcile.md`) and exact d
 Chosen: A, without the fallback of C.
 
 1. devkit-docs defines the entry-point group `devkit.docs.active_work`; a provider returns work items (`id`, `kind`,
-   `status`, `ref`, `via`, `paths`) and skipped sources. → `CAP-DOCS-document-lookup` section 3.7 rule 1 (MUST).
+   `status`, `ref`, and `paths` each with its `via`) and skipped sources. → `CAP-DOCS-document-lookup` section 3.7 rule 1 (MUST).
 2. Items attach to documents by exact indexed path only, 1:N, so directories and rule fragments match nothing. →
    `CAP-DOCS-document-lookup` section 3.7 rule 2 (MUST).
 3. Without a provider the overlay is empty; devkit-docs reads no work status, branch or work layout. →
@@ -62,15 +62,19 @@ Chosen: A, without the fallback of C.
 6. `devkit docs show` accepts Living Spec document IDs beside rule IDs, collects evidence only for rule arguments, and
    reports the active work of each named document and of each rule's capability, independent of the rule's marker. →
    `CAP-DOCS-contract-evidence` section 3.5 rules 9 to 13 (MUST).
-7. devkit-spec's provider reads the current checkout and the committed tips of local and fetched `plan-*` and
-   `dev-*` refs, never fetching or reading another worktree's uncommitted files. → `CAP-DLV-proposal-planning`
+7. devkit-spec's provider reads every unit of the current checkout and the committed tips of local `plan-*` and
+   `dev-*` branches, never fetching, reading remote-tracking refs or reading another worktree's uncommitted files. → `CAP-DLV-proposal-planning`
    rule 18 (MUST).
 8. A `reviewing` or `accepted` proposal contributes its `target-docs.md` targets and the exact `docs/` files of its
-   `boundaries.owns`; an open spec unit contributes its `reconcile.md` targets, else its `target-docs.md` targets. →
+   `boundaries.owns` (a file under both counts as a target); an open spec unit contributes its `reconcile.md`
+   targets, else its `target-docs.md` targets. →
    `CAP-DLV-proposal-planning` rule 19 and `CAP-DLV-spec-bundles` rule 10 (MUST).
-9. Each work ID is reported once, the current checkout before a local branch before a fetched ref, and a handed-off
-   proposal gives way to its spec. → `CAP-DLV-proposal-planning` rule 20 (MUST).
-10. Discovery runs under a fixed time budget and reports what it skipped. → `CAP-DLV-proposal-planning` rule 21
+9. Each work ID is reported once, read from the slug's activity first (the current checkout on that activity
+   branch, then the local `dev-<slug>`, then the local `plan-<slug>`) and from the current checkout last, because the
+   base keeps a proposal under Planning as `draft`; a proposal gives way to any spec of its slug, so a leftover
+   branch never revives handed-off work. → `CAP-DLV-proposal-planning` rule 20 (MUST).
+10. Discovery stops after 5 seconds and reports only branches it did not or could not read, or whose slug names
+    several units; a branch without a unit and a workspace outside Git add no skipped source. → `CAP-DLV-proposal-planning` rule 21
     (MUST).
 
 Supersedes in part `ADR-rule-show`: clause 1 (every argument a rule ID, a capability or other document ID refused with `ARGUMENT_INVALID`) and the one-collection-per-call sentence of clause 2.
@@ -82,7 +86,10 @@ Supersedes in part `ADR-rule-show`: clause 1 (every argument a rule ID, a capabi
 - Positive: the default `list`, `resolve`, `refs` and `search` paths are unchanged in output and cost.
 - Negative: a `show` or `list --active-work` call reads Git objects of every activity ref; the time budget bounds it
   and reports skipped sources.
-- Risk: a branch made elsewhere appears only once fetched, and uncommitted Planning edits appear only once committed.
+- Negative: `show` pays the discovery cost on every call, a document-only call included; the 5-second budget bounds
+  it.
+- Risk: work running in another clone is not visible (no remote-tracking refs are read), and uncommitted Planning
+  edits appear only once committed.
 - Follow-up: when `PROP-decouple-planned-rule-markers` removes the work ID from markers, the overlay becomes the only
   source of the link; no change here is needed.
 

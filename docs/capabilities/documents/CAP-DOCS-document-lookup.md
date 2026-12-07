@@ -190,9 +190,9 @@ changes an argument, output, code or exit status.
    the option `--active-work`, computes active work, devkit-docs MUST call every callable registered in the
    entry-point group `devkit.docs.active_work`, in entry-point name order (then value), as
    `provider(root, documents)`, and read its result as work items, each with a work `id`, a `kind` (`proposal` or
-   `spec`), a `status`, a `ref` (the branch it was read from, none for the current checkout), a `via` (`targets`,
-   `reconcile` or `owns`) and the workspace-relative document `paths` it targets, plus the sources it skipped, each
-   with a reason.
+   `spec`), a `status`, a `ref` (the branch it was read from, none for the current checkout) and the
+   workspace-relative document `paths` it targets, each with a `via` (`targets`, `reconcile` or `owns`), plus the
+   sources it skipped, each with a reason.
 2. **Document-level matching**: [planned: PROP-active-work-cli-overlay] devkit-docs MUST attach a work item to a
    document only when one of the item's `paths` equals the document's indexed workspace-relative path, so a
    directory path, a path no indexed document has and a rule fragment match nothing; one document MAY carry several

@@ -63,7 +63,8 @@ non-rule change Development makes.
   `[DOCUMENT_SHOW: <document ID> kind=<kind> status=<status> path=<path> title="<title>"]` (with `alias=<alias>`
   when the argument was one) for each document argument, then
   `[ACTIVE_WORK: <document ID> work=<PROP or SPEC ID> kind=proposal|spec status=<status> ref=<branch|-> via=targets|reconcile|owns]`
-  per item of each named document and of each rule's capability, once per document, documents in first-argument
+  per item of each named document and of each rule's capability (`via` that of the item's path that matched the
+  document), once per document, documents in first-argument
   order; all result lines precede the summary, which becomes
   `[RULE_SHOW: rules=<n> documents=<n> collected=<n|-> head=<commit|->]`. A document without active work prints no
   `[ACTIVE_WORK: ...]` line. Without a rule argument `collected` is `-`.
