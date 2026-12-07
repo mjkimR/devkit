@@ -22,13 +22,14 @@ not prohibit its expressly authorized guarded lifecycle effects.
 - A support role never touches the index or HEAD; a worker commits only on its activity branch.
 - Zero findings is a valid result.
 - A `session` task's role returns a message: no envelope, no worker. A Backlog role (`triage`, `decomposer`) also returns a message: no envelope; the Backlog commit body names the role used.
+- `moonshot` takes no role file and no paths: give it only the brief of the `spec` skill's `references/planning.md`. Spawn it in proposal Planning by that reference and elsewhere only when the user asks. Its return is a design, not findings: record it as the material that reference names, not an envelope. If the host lacks `moonshot` or marks it `unsupported`, skip it with the reason; never substitute it in the main session.
 
 ## Procedure
 
 1. **Choose the route** from the stage's `isolation` (`[DELEGATE: ... isolation=none|preferred|required ...]`) and the host status; record it in the envelope's `assumptions`:
    - `native`, `emulated` or `unverified`: spawn an isolated subagent per [hosts](references/hosts.md); if not `native`, say so in the call.
    - `unsupported` with isolation `required`: stop with `needs_input`.
-   - `unsupported`, or `preferred` without a fresh context: substitute in the main session and follow the role file or contract body yourself.
+   - `unsupported`, or `preferred` without a fresh context: substitute in the main session and follow the role file or contract body yourself, except `moonshot` (Constraints).
 2. **Build the payload** per [payload](references/payload.md); record the head SHA you passed. Give a projected role only the payload, with the actual change and intent, not the main session's narrative. For a support role, also record this snapshot (it covers tracked edits and untracked files, so a write to an already-modified file shows too):
 
    ```bash

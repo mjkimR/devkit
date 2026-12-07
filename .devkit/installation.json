@@ -1111,7 +1111,7 @@
     },
     ".agents/agents/planning-worker.md": {
       "mode": 420,
-      "sha256": "04d7ec05cf401a8070673776bcca5cedf7b571f1b8dcece25f9d316ed6256f59"
+      "sha256": "bb7e4e8354da08be8664982f08c9ae61b7879c5cde03349cb0a8926fc7a9515b"
     },
     ".agents/agents/reviewer.md": {
       "mode": 420,
@@ -1219,7 +1219,7 @@
     },
     ".agents/skills/spec-delegate/SKILL.md": {
       "mode": 420,
-      "sha256": "9dd528c793da854dbf79b596b40c867cea9e31a2562dee56734dcce6e08de15d"
+      "sha256": "ef5e9c5f8099ba10c58931036ff0e760fae40be84973bcaa230585675140e810"
     },
     ".agents/skills/spec-delegate/references/hosts.md": {
       "mode": 420,
@@ -1407,7 +1407,7 @@
     },
     ".agents/skills/spec/references/planning.md": {
       "mode": 420,
-      "sha256": "8391d74d924e00579573e7cf8335ea41603220c848437151b7f138814d4560ba"
+      "sha256": "03966974958fbf06f503f4c7b084c4db628ee73aa7bb36398141518e022fd74b"
     },
     ".agents/skills/spec/references/playbooks.md": {
       "mode": 420,
@@ -1459,7 +1459,7 @@
     },
     ".claude/agents/planning-worker.md": {
       "mode": 420,
-      "sha256": "a0243e38a102834f9c255227dd86e19817057ce37f097f9d25d9de694b534369"
+      "sha256": "6eac06eb58c2d6ba286949e1b8512b821c5a1e19c0827297fe0989a9e69d0dcf"
     },
     ".claude/agents/reviewer.md": {
       "mode": 420,
@@ -1551,7 +1551,7 @@
     },
     ".claude/skills/spec-delegate/SKILL.md": {
       "mode": 420,
-      "sha256": "9dd528c793da854dbf79b596b40c867cea9e31a2562dee56734dcce6e08de15d"
+      "sha256": "ef5e9c5f8099ba10c58931036ff0e760fae40be84973bcaa230585675140e810"
     },
     ".claude/skills/spec-delegate/references/hosts.md": {
       "mode": 420,
@@ -1735,7 +1735,7 @@
     },
     ".claude/skills/spec/references/planning.md": {
       "mode": 420,
-      "sha256": "8391d74d924e00579573e7cf8335ea41603220c848437151b7f138814d4560ba"
+      "sha256": "03966974958fbf06f503f4c7b084c4db628ee73aa7bb36398141518e022fd74b"
     },
     ".claude/skills/spec/references/playbooks.md": {
       "mode": 420,
@@ -1787,7 +1787,7 @@
     },
     ".codex/agents/planning-worker.toml": {
       "mode": 420,
-      "sha256": "ab01af1c67929d1e12812c033dbf7957e88a3edd80da0fa2757b241ca7d65ced"
+      "sha256": "21fa9a6c2ca00949b250ce0ceb870f39b7c1563f36c7315e366c14fada9b9da6"
     },
     ".codex/agents/reviewer.toml": {
       "mode": 420,
@@ -2443,7 +2443,7 @@
     },
     ".devkit/managed/spec/skills/spec-delegate/SKILL.md": {
       "mode": 420,
-      "sha256": "9dd528c793da854dbf79b596b40c867cea9e31a2562dee56734dcce6e08de15d"
+      "sha256": "ef5e9c5f8099ba10c58931036ff0e760fae40be84973bcaa230585675140e810"
     },
     ".devkit/managed/spec/skills/spec-delegate/references/hosts.md": {
       "mode": 420,
@@ -2627,7 +2627,7 @@
     },
     ".devkit/managed/spec/skills/spec/references/planning.md": {
       "mode": 420,
-      "sha256": "8391d74d924e00579573e7cf8335ea41603220c848437151b7f138814d4560ba"
+      "sha256": "03966974958fbf06f503f4c7b084c4db628ee73aa7bb36398141518e022fd74b"
     },
     ".devkit/managed/spec/skills/spec/references/playbooks.md": {
       "mode": 420,
@@ -2671,7 +2671,7 @@
     },
     ".devkit/managed/spec/subagents/planning-worker.md": {
       "mode": 420,
-      "sha256": "b0c8e6d1408ac6bff2e1467e5068dae03408d4c52f637f9b73ec488312dd35d2"
+      "sha256": "761caa60fe9eebfa5fd51c0b6f307de269ac0f20cbb83cd4816abb724eefc6c2"
     },
     ".devkit/managed/spec/subagents/triage.md": {
       "mode": 420,
