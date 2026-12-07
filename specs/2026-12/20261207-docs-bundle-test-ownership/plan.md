@@ -91,7 +91,13 @@ Moved test bodies are copied verbatim; only their imports change (`docs_support.
 - `uv run pytest packages/devkit-spec/tests/integration/bundles packages/devkit-spec/tests/e2e/package` and
   `rg -n "DOCS /|bundle_text\.DOCS" packages/devkit-spec/tests` (AC-02).
 - An `ast` count of `assert` statements and `assert_rule`/`states_rule` calls per moved function at `5836e3e02` and at
-  the head; totals must be equal (AC-03).
+  the head: every base assertion appears unchanged in exactly one head function, except the one `assert` of the
+  parametrized `test_the_glossary_guidance_names_the_steering_path`, which both split parts repeat (147 at base, 148
+  at head); collected cases 37 at base, 41 at head (AC-03).
+- AC-03 and AC-04 were amended at `build-verify` within the agreed intent: a parametrized split repeats its one
+  `assert` statement, so the static total cannot stay equal; and the pre-existing reverse-direction path read at
+  `packages/devkit-docs/tests/integration/bundles/docs/test_distribution.py:76` names `devkit_spec` without importing
+  it, so the check matches imports only.
 - `rg -n "import devkit_spec|from devkit_spec|spec_support" packages/devkit-docs/tests` exits 1 (AC-04).
 - `uv run devkit docs list feedback --status resolved -n 0` lists `FB-docs-bundle-guidance-pinned-from-spec-tests` (AC-05).
 - `just lint-check`, `just check`, `just test-affected --base 5836e3e02`,
