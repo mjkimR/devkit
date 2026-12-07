@@ -66,6 +66,7 @@ class ValidateContractMarkersUseCase(BaseUseCase):
             validation.lookup = error
             for node, arguments in written:
                 validation.problems.extend(MarkerProblem(node, argument, error) for argument in arguments)
+            _order(validation, tests)
             return validation
         for node, arguments in written:
             canonical: list[str] = []
@@ -78,6 +79,23 @@ class ValidateContractMarkersUseCase(BaseUseCase):
                 canonical.append(DocumentIndex.rule_id(document, rule))
             if canonical:
                 validation.rules[node] = tuple(dict.fromkeys(canonical))
-        order = {node: position for position, (node, _) in enumerate(tests)}
-        validation.problems.sort(key=lambda problem: order[problem.node])
+        _order(validation, tests)
         return validation
+
+
+def _shown(mark: MarkUse) -> list[str]:
+    """Every part of ``mark`` as a problem shows it, in written order: ``-`` for no argument, each keyword, each
+    positional argument."""
+    parts = [] if mark.args or mark.keywords else ["-"]
+    parts += [f"{key}={value!r}" for key, value in mark.keywords.items()]
+    parts += [argument if isinstance(argument, str) else repr(argument) for argument in mark.args]
+    return parts
+
+
+def _order(validation: Validation, tests: Sequence[MarkedTest]) -> None:
+    """Sort ``validation.problems`` into collection order: by test, then by the argument's place in its marks."""
+    position: dict[tuple[str, str], tuple[int, int]] = {}
+    for test, (node, marks) in enumerate(tests):
+        for place, part in enumerate(part for mark in marks for part in _shown(mark)):
+            position.setdefault((node, part), (test, place))
+    validation.problems.sort(key=lambda problem: position.get((problem.node, problem.argument), (len(tests), 0)))

@@ -415,6 +415,21 @@ def test_the_index_lists_invalid_arguments_and_issues_no_warning(pytester: pytes
     assert all(item["message"] for item in data["invalid"])
 
 
+@pytest.mark.contract("CAP-DOCS-contract-evidence#invalid-arguments-in-the-index")
+def test_the_invalid_list_keeps_argument_order_within_one_test(pytester: pytest.Pytester, project: Path) -> None:
+    write_file(
+        project,
+        "tests/test_order.py",
+        'import pytest\n\n@pytest.mark.contract("CAP-A-x#nope", 1, "CAP-A-x#first")\ndef test_order():\n    pass\n',
+    )
+    index = project / "index.json"
+    result = _run(pytester, "--collect-only", "-q", f"--contract-index={index}", "tests")
+    assert result.ret == 0
+    data = json.loads(index.read_text(encoding="utf-8"))
+    assert [item["argument"] for item in data["invalid"]] == ["CAP-A-x#nope", "1"]
+    assert [test["node"] for test in data["rules"]["CAP-A-x#first"]] == ["tests/test_order.py::test_order"]
+
+
 @pytest.mark.contract("CAP-DOCS-contract-evidence#index-needs-collect-only")
 def test_the_index_option_requires_collect_only(pytester: pytest.Pytester, project: Path) -> None:
     write_file(project, "tests/test_a.py", "def test_a():\n    pass\n")
