@@ -226,7 +226,7 @@ checks without SDD records.
 | `spec-tasks` | Write `tasks.md` with `_Boundary:` and `_Requirements:`. | `docs list spec` |
 | `spec-review` | Verify the change against the spec, the diff and the checks before completion. | |
 | `spec-ux-review` | Run by the `ux-reviewer`: walk each linked use case through drafted screens and score each screen on six rubric items with evidence, before code, without severity, at most two rounds (`ADR-ux-screens`). | |
-| `spec-sync` | Reconcile the change into the Living Spec and resolve `reconcile.md`. | `docs list`, `docs refs`, `docs search`, `docs evidence`, `proposal new` |
+| `spec-sync` | Reconcile the change into the Living Spec and resolve `reconcile.md`. | `docs list`, `docs refs`, `docs search`, `proposal new` |
 | `spec-integrate` | Prepare integration: conflicts, re-verification, reconcile confirmation and cumulative check; obtain Host conversational approval, then run `devkit integration integrate` and recover from observed Git or PR state; clean up. | `policy`, `scope sweep`, `proposal prune` |
 | `spec-delegate` | Delegate to a role contract as the `activity-effort` asks, compare working-tree snapshots taken before and after a support role, record its envelope (none for a Backlog role), validate a worker's committed range and handle its questions and problems. | |
 | `spec-review-proposal` | Review a committed proposal and all PADRs; preserve exclusive Planning ownership during refinement, commit/review changes and present findings for approval. | `proposal report`, `proposal accept-plan` (local), `proposal accept` (other environments), `proposal handoff` |

@@ -46,7 +46,7 @@ an evidence run in every reconcile that decides nothing.
 
 ## 4. Decision Outcome
 
-Chosen (pending `plan-accept`): tokens (a), retired text (a), obligations (a), because they state only what collection
+Chosen: tokens (a), retired text (a), obligations (a), because they state only what collection
 proves (first driver) and remove the audits that made links mandatory (third driver).
 
 1. **Status values**: a rule's computed status is `planned`, `partial`, `linked` or `unlinked`, decided in that order:
@@ -75,8 +75,8 @@ proves (first driver) and remove the audits that made links mandatory (third dri
 7. **Guidance**: the `docs` and `spec` bundles describe `@pytest.mark.contract` as an optional link from a test to the
    rule it checks, worth adding for a high-value invariant, and no longer teach `[review]`.
 
-Supersedes in part `ADR-review-rule-status`: Decision Outcome clauses 1 to 4, every decision it holds (marker,
-criterion, status and reports), replaced by clauses 1, 2, 4, 5 and 6; it becomes `status: superseded` when this lands.
+Supersedes `ADR-review-rule-status` entirely: its Decision Outcome clauses 1 to 4, every decision it holds (marker,
+criterion, status and reports), are replaced by clauses 1, 2, 4, 5 and 6, and it is `status: superseded`.
 
 Supersedes in part `ADR-computed-rule-status`: Decision Outcome clause 1, the status values and their order, and the
 status tokens and counts of clause 4. Its owner, cache, per-area report and document-status clauses remain in force.

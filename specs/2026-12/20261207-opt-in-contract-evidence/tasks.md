@@ -40,7 +40,7 @@ plan: PLAN-opt-in-contract-evidence
 
 ## Phase 5: Living Spec documents
 
-- [ ] **Task 5.1**: Land the planned rules and removals in the capabilities, the ADR supersession records, glossary, architecture, package README and install guide
+- [x] **Task 5.1**: Land the planned rules and removals in the capabilities, the ADR supersession records, glossary, architecture, package README and install guide
   - **_Boundary**: `docs/capabilities/`, `docs/decisions/`, `docs/steering/glossary.md`, `docs/architecture/ARCH-05-2-components.md`, `packages/devkit-docs/README.md`, `guides/INSTALL_GUIDE.md`
   - _Requirements: AC-14_
   - **Verification**: `uv run devkit rules check`

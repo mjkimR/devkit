@@ -6,11 +6,11 @@ The devkit document system for AI coding agents, built on [devkit](../../README.
 - the `devkit docs` command group (`devkit.commands`): `resolve`, `refs`, `list`, `search`, `evidence` and `show`;
   `resolve` and `refs` also take a capability rule ID `<CAP ID>#<slug>`, `evidence` reports per rule the collected
   tests marked `@pytest.mark.contract("<CAP ID>#<slug>")`, merged with the tests of every declared evidence source,
-  and the rule's computed status (`implemented`, `unverified`, `planned`, `partial` or `review`, the last from a
-  `[review]` marker; `--status` selects by it), and `show <CAP ID>#<slug>`
+  and the rule's computed status (`linked`, `unlinked`, `planned` or `partial`; `--status` selects by it), counted
+  per area, and `show <CAP ID>#<slug>`
   prints one rule's status, cited decisions, entrypoints, tests and text (`CAP-DOCS-contract-evidence`);
 - the pytest plugin `devkit-contract` (`pytest11` entry point, `adapters/pytest_plugin.py`), which validates
-  `contract` markers at collection;
+  `contract` markers at collection and warns about invalid ones;
 - the auto-selected `docs` bundle and its document rules (`document-reference`, `capability-rule-ids`,
   `decision-supersession`, `id-convention`, `spec-format`, `traceability-link`, `document-summary`,
   `steering-documents`, `ux-links`, `ux-coverage`, `code-entrypoints`);
@@ -41,12 +41,16 @@ The `search` extra enables dense and hybrid `devkit docs search` (devkit's embed
 ### Contract marker plugin
 
 Every pytest run of an environment that installs devkit-docs loads the `devkit-contract` plugin, consumer projects
-included, with no configuration. It registers the `contract` marker and `--contract-index`, and loads the project
-and its documents only when a collected test carries the marker, so unmarked suites run unchanged. A marker
-argument that is not a rule ID of the project's capabilities fails collection with `CONTRACT_MARKER_INVALID` or the
-`DOCS_ID_*`/`DOCS_RULE_*` code of the failed resolution. A test carrying the project's own `contract` marker
-therefore fails collection: add `-p no:devkit-contract` to the project's pytest `addopts` and keep `contract` in its
-own `markers`. After upgrading, run `uv sync` before testing.
+included, with no configuration. It registers the `contract` marker, `--contract-index`, `--contract-strict` and the
+ini option `contract_strict`, and loads the project and its documents only when a collected test carries the marker,
+so unmarked suites run unchanged. A marker argument that is not a rule ID of the project's capabilities is a
+`ContractMarkerWarning` naming `CONTRACT_MARKER_INVALID` or the `DOCS_ID_*`/`DOCS_RULE_*` code of the failed
+resolution; its link is dropped and the test still runs, and `devkit docs evidence` reports it as
+`EVIDENCE_MARKER_INVALID`. `--contract-strict` or `contract_strict = true` turns it back into a collection error, as
+does a project's `filterwarnings = error`. A test carrying the project's own `contract` marker therefore warns: add
+`-p no:devkit-contract` to the project's pytest `addopts` and keep `contract` in its own `markers`. Managed rule tests
+that `devkit rules test` runs name devkit's own rule IDs, so in a consumer project they warn as unresolved and need
+no action. After upgrading, run `uv sync` before testing.
 
 ### Evidence sources
 
@@ -65,7 +69,7 @@ the source's `setup` as the fix) and degrades `devkit docs show` to the lookup w
 - `features/governance/`: the document rules' implementations and the services they share.
 - `features/evidence/`: contract marker validation, the collected evidence index and its evidence sources
   (`usecases/collect.py`, `services/sources.py`, `repositories/sources.py`), the
-  computed rule status with its `review` value and the `RULE_REVIEW_TESTED` notice (`services/status.py`),
+  computed rule status (`services/status.py`),
   `devkit docs evidence` and `devkit docs show`;
   `adapters/pytest_plugin.py` is its pytest transport.
 - `base/`: the `DOCS_` errors and the document layout vocabulary.

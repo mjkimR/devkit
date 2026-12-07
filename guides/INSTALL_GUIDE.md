@@ -124,9 +124,12 @@ uv run python -c "import yaml; assert hasattr(yaml, 'CSafeLoader'), 'PyYAML LibY
   then `uv sync` and `uv run devkit sync`.
 - `devkit-docs` (installed with `devkit-spec` or `devkit-adaptive`) brings the pytest plugin `devkit-contract`, which
   every pytest run of that environment loads and which validates `@pytest.mark.contract` markers as capability rule
-  IDs, so a test carrying the project's own `contract` marker fails collection. Then add `-p no:devkit-contract` to
-  the project's pytest `addopts` and keep `contract` in its own `markers`. After upgrading, run `uv sync` before
-  testing.
+  IDs. An invalid marker now warns and its test still runs; `--contract-strict` (or the ini option
+  `contract_strict = true`) restores the collection error, and under `filterwarnings = error` an invalid marker fails
+  its module's collection. A test carrying the project's own `contract` marker warns too: add `-p no:devkit-contract`
+  to the project's pytest `addopts` and keep `contract` in its own `markers`. Managed rule tests that
+  `devkit rules test` runs carry devkit's own rule IDs, so in a consumer project they warn as unresolved and need no
+  action. After upgrading, run `uv sync` before testing.
 - Evidence sources are optional: `devkit docs evidence` reads the pytest collection alone until the project declares
   a suite pytest does not collect in `[[tool.docs.evidence.sources]]` of `.devkit/config.toml` (`name`, `command`,
   optional `cwd` and `setup`). A declared source must be runnable wherever evidence is read: one that fails stops the

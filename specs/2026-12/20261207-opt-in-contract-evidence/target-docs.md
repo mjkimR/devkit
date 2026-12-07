@@ -166,8 +166,8 @@ Development runs `uv run devkit get-context authoring` before editing these.
 
 ## Tests citing changed rule IDs
 
-- `contract` markers naming the removed rules `CAP-DOCS-contract-evidence#tested-review-marker` and
-  `CAP-DOCS-contract-evidence#review-in-reports` go with the tests that verify the retired behavior
+- `contract` markers naming the removed rules CAP-DOCS-contract-evidence#tested-review-marker and
+  CAP-DOCS-contract-evidence#review-in-reports go with the tests that verify the retired behavior
   (`packages/devkit-docs/tests/integration/features/evidence/test_review_status.py` and the review cases elsewhere);
   a kept test moves to the rule it checks. Markers naming `validation-at-collection`, `computed-status` and
   `status-selection` keep their IDs; their tests change to the new behavior. New planned rules get tests as

@@ -46,7 +46,7 @@ evidence; (E2) the index lists invalid arguments and the report warns about each
 
 ## 4. Decision Outcome
 
-Chosen (pending `plan-accept`): A with E2, because it never blocks (first driver) while keeping the problem visible in
+Chosen: A with E2, because it never blocks (first driver) while keeping the problem visible in
 every run and report (second driver), and needs no configuration change (third driver).
 
 1. **Registration**: the plugin stays registered under `pytest11` as `devkit-contract` and active in every run that
