@@ -2,7 +2,7 @@
 id: PROP-unified-docs-root-archive
 title: Unify archives at each docs root
 summary: "Archive retired Living Spec documents and closed milestones under each docs root so current directories stay easy to browse while historical citations still resolve."
-status: draft
+status: reviewing
 created_at: 2026-12-07
 target_area: capabilities/documents/
 priority: medium
