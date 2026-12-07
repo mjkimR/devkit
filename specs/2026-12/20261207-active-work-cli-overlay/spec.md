@@ -7,159 +7,183 @@ created: 2026-12-07
 depends_on:
   - SPEC-opt-in-contract-evidence
 decomposed_from: PROP-living-spec-status-simplification
-related_capabilities: []
+related_capabilities: [CAP-DOCS-document-lookup, CAP-DOCS-contract-evidence, CAP-DLV-proposal-planning, CAP-DLV-spec-bundles]
 related_usecases: []
 workflow: sdd-spec-feature
 ---
-<!-- devkit:skeleton -->
 
 # [SPEC-active-work-cli-overlay] Compute active proposal and spec overlays in devkit docs lookup
 
 ## 1. Problem Statement & Motivation
 
-Handed off from proposal PROP-active-work-cli-overlay on 2026-12-07.
+Handed off from the accepted proposal on 2026-12-07; the decision is `ADR-active-work-overlay`.
+
 - **Preserved Materials**: `docs/materials/2026-12/20261207-active-work-cli-overlay`
-- Target Docs Blueprint: `PROP-active-work-cli-overlay-target` (Living Spec targets for this plan and reconcile.md)
+- **Target Docs Blueprint**: `PROP-active-work-cli-overlay-target` (Living Spec targets for this plan and
+  `reconcile.md`)
 
-### 1. Background & Hypothesis
+Today the only record of which proposal or spec is changing a capability is the work ID inside its
+`[planned: <PROP or SPEC ID>]` marker in the shared capability file. Concurrent Planning on one area edits the same
+files, handoff rewrites the IDs, and `PROP-decouple-planned-rule-markers` can drop the work ID only once the same fact
+is available another way. That fact lives where `main` cannot see it: a `reviewing` proposal's `target-docs.md` exists
+on its `plan-<slug>` branch and an open spec unit only on its `dev-<slug>` branch. `devkit docs show <CAP ID>` refuses
+a capability ID with `ARGUMENT_INVALID`, and no command lists the documents under change.
 
-Today, visibility into which proposal or spec is changing a capability rule relies on embedding `PROP`/`SPEC` work IDs
-in shared `docs/capabilities/` files via `[planned: PROP-...]` / `[planned: SPEC-...]` markers and rewriting those IDs
-at handoff. That work-ID coupling serializes Proposal Planning on shared areas, creates merge conflicts across
-concurrent work, and introduces `spec-review`↔`spec-sync` ordering traps.
-
-**Hypothesis**: Computing a document-level (`CAP` and Living Spec document IDs) 1:N overlay of active `PROP` and `SPEC`
-items on demand—surfacing it on `devkit docs show <CAP ID>[#<slug>]` and relevant browse commands—gives agents accurate
-active-work visibility in both text and JSON output without mutating shared capability files, avoiding pre-creation
-`<CAP ID>#<slug>` rule citations disallowed by `RULE-document-reference` and ignoring broad `boundaries.owns` directory
-prefixes (such as `docs/capabilities/`). Because on `main` active `SPEC` units (`planned`/`in-progress`) live
-exclusively on `dev-<slug>` branches and `reviewing` proposals (`target-docs.md`) live on `plan-<slug>` branches, a
-workflow-neutral overlay contract in `devkit_docs.features.documents` backed by a `devkit-spec` entry-point provider
-(Planning dropped the draft's fallback from base `DocumentIndex` incoming references: see Planning decisions) delivers cross-branch visibility with zero reverse
-dependency from `devkit-docs` on `devkit-spec`—enabling `PROP-decouple-planned-rule-markers` to remove embedded
-`PROP`/`SPEC` work IDs and handoff rewrites.
+**Hypothesis**: a document-level 1:N overlay of active proposals and specs, computed on demand by a devkit-spec
+provider behind a workflow-neutral `devkit.docs.active_work` entry-point group and shown by `devkit docs show` and
+`devkit docs list --active-work`, gives agents accurate active-work visibility in text and JSON without writing shared
+capability files and without any devkit-docs dependency on devkit-spec. Matching uses only declared targets and exact
+document files of `boundaries.owns`, never body references or directory prefixes
+(`docs/materials/2026-12/20261207-active-work-cli-overlay/discovery-evidence.md`).
 
 ## 2. User Stories
 
-- **US-1**: As a developer/agent, I want to implement Compute active proposal and spec overlays in devkit docs lookup so that system capabilities are extended.
+- **US-1**: As an agent about to change a capability, I want `devkit docs show <CAP ID>` to list every proposal and
+  spec currently targeting it, including work on `plan-*` and `dev-*` branches, so that I see concurrent work before I
+  edit the shared file.
+- **US-2**: As an agent reading one rule, I want `devkit docs show <CAP ID>#<slug>` to add its capability's active work
+  beside the rule's own marker, so that the overlay works whether or not the marker still carries a work ID.
+- **US-3**: As a Host planning parallel work, I want `devkit docs list --active-work` to list only the documents under
+  change with their work IDs, so that I find overlaps in one call while the default `list` stays as cheap as before.
 
 ## 3. Non-Goals
 
-1. **Scope Excluded**: <what this change will not do>
+1. **Scope Excluded**: any package dependency or import from devkit-docs on devkit-spec; devkit-docs computes nothing
+   without a provider.
+2. **Scope Excluded**: removing work IDs from `[planned]` markers, `Replaces **<old>**.` rewrites,
+   `spec-planned-rules`, handoff rewrites or `settle-conflicts` (`PROP-decouple-planned-rule-markers`).
+3. **Scope Excluded**: storing overlay state in `docs/`, writing a file or Git ref during lookup, fetching, or reading
+   remote-tracking refs or another worktree's uncommitted files.
+4. **Scope Excluded**: evidence source scoping, unavailable-source degradation and source key warnings
+   (`PROP-external-evidence-source-scoping`, developed in parallel).
+5. **Scope Excluded**: deleting ADRs or rewriting historical `specs/`.
 
 ## 4. Acceptance Criteria & Behavioral Contracts
 
-### [AC-01] <scenario>
-- **Given** <precondition>
-- **When** <action>
-- **Then** <expected result>
+Fixtures: a project with capability CAP-A-x (rules First and Second, Second marked `[planned: SPEC-b]`), capability
+CAP-A-y, decision ADR-d and a spec bundle; a stub provider registered in `devkit.docs.active_work` unless stated.
 
-## 5. Carried Proposal Notes
+### [AC-01] Document lookup with active work
 
-Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+- **Given** a provider reporting SPEC-b (kind `spec`, status `in-progress`, ref `dev-b`, path of CAP-A-x via
+  `reconcile`)
+- **When** an agent runs `devkit docs show CAP-A-x` and the same with `--format json`
+- **Then** the exit code is `0`, no evidence collection runs, and stdout is exactly
+  `[DOCUMENT_SHOW: CAP-A-x kind=capability status=active path=<path> title="X"]`,
+  `[ACTIVE_WORK: CAP-A-x work=SPEC-b kind=spec status=in-progress ref=dev-b via=reconcile]` and
+  `[RULE_SHOW: rules=0 documents=1 collected=- head=<commit|->]`; the JSON object has the keys `head`, `collected`
+  (`null`), `rules` (`[]`), `documents` (one `{id, kind, status, path, title, alias}`), `active_work`
+  (`{"CAP-A-x": [{"id": "SPEC-b", "kind": "spec", "status": "in-progress", "ref": "dev-b", "via": "reconcile"}]}`)
+  and `notices`
 
-### 2. Technical Spike Questions
+### [AC-02] Rule lookup carries its capability's active work
 
-- **Q1 (Active-work discovery & document-level matching)**: How should active-work matching resolve a 1:N list of active
-  `PROP` and `SPEC` items at the document level (`CAP` and Living Spec document IDs)—without relying on pre-creation
-  `<CAP ID>#<slug>` rule citations (prohibited under `RULE-document-reference`) or falsely matching broad directory
-  prefixes in `boundaries.owns` (such as `docs/capabilities/`)—and discover work across `main` and local branches given
-  that on `main` active `SPEC` units (`planned`/`in-progress`) live exclusively on `dev-<slug>` branches and `reviewing`
-  proposals (`target-docs.md`) live on `plan-<slug>` branches?
-- **Q2 (Output contract & JSON schema)**: What exact text and `--format json` output structure should carry the 1:N
-  document-level active `PROP`/`SPEC` overlay in `devkit docs show <CAP ID>[#<slug>]` and browse commands
-  (`CAP-DOCS-document-lookup`, `CAP-DOCS-contract-evidence`, revising `ADR-rule-show`) while keeping default agent
-  output bounded?
-- **Q3 (Coexistence with inline markers)**: How should the computed active-work overlay coexist cleanly with remaining
-  `[planned: <ID>]` work-ID markers until `PROP-decouple-planned-rule-markers` lands, and alongside bare `[planned]` /
-  `[partial]` progress markers afterward?
-- **Q4 (Cross-branch discovery & extension boundary)**: Given that `devkit-docs` must not depend on or reverse-import
-  `devkit-spec`, how should `devkit_docs.features.documents` define a workflow-neutral overlay contract (consumable by
-  both `documents` browse and `evidence` `show` without a feature cycle; the draft's fallback from base `DocumentIndex`
-  incoming references and its matching on document references were dropped in Planning) following the `devkit.docs.status_overlay` entry-point pattern, and how should `devkit-spec`
-  register the provider reading base proposals plus local `plan-*`/`dev-*` branches/worktrees (`target-docs.md`
-  `targets`, `reconcile.md` targets, explicit document paths in `boundaries.owns`, and document references)?
+- **Given** the provider of AC-01
+- **When** an agent runs `devkit docs show CAP-A-x#first CAP-A-x#second CAP-A-x`
+- **Then** exactly one collection runs, the output holds one `[ACTIVE_WORK: CAP-A-x ...]` line whatever the number of
+  rules and document arguments naming CAP-A-x, the summary reads `rules=2 documents=1`, and CAP-A-x#second keeps
+  `marker=planned work=SPEC-b` from its marker; with a provider reporting no item, the rule lines are unchanged and no
+  `[ACTIVE_WORK: ...]` line is printed
 
-### 3. Proposed Design & Impact
+### [AC-03] Argument kinds and errors
 
-The planned rules hold the contract (`target-docs.md` lists them); `ADR-active-work-overlay` records the decision.
+- **Given** the fixture project
+- **When** an agent runs `devkit docs show ADR-d` (a decision), `devkit docs show <spec ID>`, and
+  `devkit docs show CAP-A-x CAP-NOPE-z`
+- **Then** the decision is looked up (exit `0`); the spec ID exits `2` with `ARGUMENT_INVALID` naming its kind; the
+  last exits `2` reporting `DOCS_ID_UNRESOLVED` for CAP-NOPE-z; no collection runs and no provider is called on an
+  argument error; an alias argument prints `alias=<alias>`, and repeated arguments are shown once
 
-- **Workflow-neutral extension point** (`CAP-DOCS-document-lookup` section 3.7): a new entry-point group
-  `devkit.docs.active_work`, separate from `devkit.docs.status_overlay`, whose contract lives in
-  `devkit_docs.features.documents` so `list` (documents) and `show` (evidence, which already depends on documents)
-  both consume it without a feature cycle. A provider returns work items (`id`, `kind`, `status`, `ref`, `via`,
-  `paths`) and skipped sources; devkit-docs attaches items to documents by exact indexed path (1:N), isolates a
-  failing provider as `DOCS_OVERLAY_FAILED`, reports skipped sources as `DOCS_ACTIVE_WORK_PARTIAL`, and computes
-  nothing itself without a provider. No devkit-docs module imports devkit-spec.
-- **devkit-spec provider** (`CAP-DLV-proposal-planning` rules 18-21, `CAP-DLV-spec-bundles` rule 10): registered in
-  `packages/devkit-spec/pyproject.toml` and placed in `devkit_spec.features.scope`, reusing its ref inventory, unit
-  identification, pinned-tree reader and declaration parsing (`docs/materials/2026-12/20261207-active-work-cli-overlay/discovery-evidence.md`); `scope` already
-  depends on `proposals`, `policy` and `devkit_docs.features.documents`, so no feature edge changes. It reads the
-  current checkout and the committed tips of local `plan-*`/`dev-*` branches under a 5-second budget: a
-  `reviewing` or `accepted` proposal contributes its `target-docs.md` targets and the exact `docs/` files of its
-  `boundaries.owns`; an open spec unit its `reconcile.md` targets, else its `target-docs.md` targets, each path with
-  its `via`. One item per work ID, read from the slug's activity branch before the base copy (which keeps a proposal
-  under Planning as `draft`); a proposal gives way to any spec of its slug.
-- **CLI** (`CAP-DOCS-contract-evidence` section 3.5 rules 9-13, `CAP-DOCS-document-lookup` section 3.7 rule 7):
-  `devkit docs show` accepts Living Spec document IDs beside rule IDs, runs no evidence collection for a
-  document-only call, and prints `[ACTIVE_WORK: ...]` lines per named document and per rule's capability;
-  `devkit docs list --active-work` keeps the documents under change and adds their work IDs. Default `list`,
-  `resolve`, `refs` and `search` output and cost are unchanged.
-- **Decision and architecture text**: `ADR-active-work-overlay` supersedes in part `ADR-rule-show` (clause 1 and
-  the one-collection sentence of clause 2); `ARCH-04-1-ecosystem-boundaries`, `ARCH-05-2-components` and the
-  devkit-docs README name the new group.
+### [AC-04] Exact document matching
 
-#### Planning decisions
+- **Given** one provider whose items list `docs/capabilities/a/` (a directory), a path no indexed document has, a path
+  with a `#first` fragment, and two items SPEC-b (ref `dev-b`) and PROP-c (ref none) on CAP-A-x; and a second
+  provider, loaded later, reporting SPEC-b again on CAP-A-x with another status
+- **When** an agent runs `devkit docs show CAP-A-x CAP-A-y --format json`
+- **Then** `active_work["CAP-A-x"]` is PROP-c then SPEC-b, SPEC-b carrying the first provider's status, and
+  `active_work["CAP-A-y"]` is `[]`
 
-- **Spike answers**: Q1 and Q4: declared targets plus exact owned document files, read from the current checkout and
-  activity refs by a devkit-spec provider behind `devkit.docs.active_work`. Q2: `[ACTIVE_WORK: ...]` lines and an
-  `active_work` JSON object on `show`, opt-in `list --active-work` (`target-docs.md`). Q3: the overlay is computed
-  independently of the in-text marker (`CAP-DOCS-contract-evidence` section 3.5 rule 13): while `[planned: <ID>]`
-  markers remain, `show` reports both the marker's `work` and the active-work items, and a bare `[planned]` or
-  `[partial]` after `PROP-decouple-planned-rule-markers` changes nothing here.
-- **Dropped from the draft**: body references of work documents as a matching input, and the devkit-docs fallback
-  from base incoming references of non-terminal proposals and specs: proposals reference 6 to 19 Living Spec
-  documents each, mostly context (ADRs, architecture), against 1 to 8 explicit document files, and every one of
-  them lies under a broad `boundaries.owns` prefix; the fallback would also see no activity branch and make
-  devkit-docs read work statuses (`ADR-active-work-overlay` option C). The user confirmed no fallback (q1):
-  without a provider the overlay is empty and silent (`CAP-DOCS-document-lookup` section 3.7 rule 3).
-- **Committed state only**: another worktree's uncommitted edits are not read; workers commit at the end of each
-  turn, and reading worktree files would make the result depend on which checkouts exist.
-- **Local branches only**: remote-tracking `plan-*`/`dev-*` refs are not read, matching the milestone's "base and
-  local" scope; a stale fetched ref would otherwise report rejected or finished work until pruned. The existing
-  status overlay (`CAP-DLV-proposal-planning` rule 10) keeps reading fetched `plan-*` refs; the two differ on purpose.
-  The user confirmed local branches only (q2; `CAP-DLV-proposal-planning` rule 18).
-- **Challenger round 1 folded**: source order per slug (activity branch before the base copy), `via` per path, no
-  skipped notice for branches without a unit or outside Git, a proposal suppressed by any spec of its slug, and a
-  fixed 5-second budget (historical Git `bae8d257cd123bb664d2f531ffc1f9f7c76a1d70:docs/proposals/PROP-active-work-cli-overlay/envelopes/challenger-01.yaml`).
-- **Dependency on `SPEC-opt-in-contract-evidence`**: assumed that its link-presence token decision (renaming the
-  computed rule statuses and the evidence summary) leaves `show`'s argument and collection rules (section 3.5
-  rules 1 and 2) and the `[RULE_SHOW: ...]` summary in place. This proposal adds rules beside them and replaces
-  only those two; if that proposal rewrites them first, Development rebases rules 9 and 10 onto its wording without
-  changing their substance.
-- **Followed by `PROP-decouple-planned-rule-markers`**: that proposal can drop the marker's work ID because rule 13
-  keeps the overlay independent of it; no `dev-decouple-planned-rule-markers` branch exists at this head. Its
-  Planning keeps a proposal's rule drafts in `target-docs.md` and leaves capability files untouched until
-  Development; the overlay matches the files `target-docs.md` `targets` lists, not markers in those files, so it
-  shows such a proposal on its target documents unchanged.
+### [AC-05] Provider failure, skipped sources and no provider
 
-#### Non-Goals
+- **Given** a provider that raises, one that returns a malformed result, and one that reports skipped sources
+  `dev-q: budget exceeded`
+- **When** an agent runs `devkit docs show CAP-A-x`, then the same with `--strict`, then with no provider registered
+- **Then** each failing provider adds one `DOCS_OVERLAY_FAILED` warning with `[TARGET] extension: <name>` and the other
+  provider's items are still shown; the skipping provider adds one `DOCS_ACTIVE_WORK_PARTIAL` notice whose `[DETAIL]`
+  lists `dev-q: budget exceeded`; the exit is `0`, and `1` under `--strict` only because of the warnings (a notice
+  alone keeps `0`); without a provider no `[ACTIVE_WORK: ...]` line and no notice appears
 
-- **Scope Excluded**: Adding a package dependency or reverse import from `devkit-docs` to `devkit-spec`.
-- **Scope Excluded**: Removing embedded `PROP`/`SPEC` work-ID syntax from `[planned]` markers, `Replaces **<old>**.`
-  rewrites, `spec-planned-rules`, handoff rewrites, or `settle-conflicts` (handled in
-  `PROP-decouple-planned-rule-markers`).
-- **Scope Excluded**: Storing generated overlay state in `docs/` or mutating capability files during lookup.
-- **Scope Excluded**: Deleting existing ADRs in `docs/decisions/` or rewriting historical `specs/`.
+### [AC-06] `list --active-work`
 
-### 4. Lifecycle & Retirement Criteria
+- **Given** the provider of AC-04
+- **When** an agent runs `devkit docs list capability --active-work -n 1`, the same with `--format json`, and plain
+  `devkit docs list`, `resolve`, `refs` and `search` commands
+- **Then** only CAP-A-x is listed (`[PAGE: total=1 ...]`), its line carries `active_work=PROP-c,SPEC-b` after the
+  overlay fields, its JSON record carries `active_work` as the item list; `[NEXT_CMD: ...]` and `[HISTORY_CMD: ...]`
+  repeat `--active-work`; the other commands call no provider and their output carries no `active_work`
 
-- Preliminary decisions: `devkit spec proposal padr active-work-cli-overlay "<title>" --summary "<Y-statement>"`
-  records a PADR in `decisions/`.
-- On acceptance (`plan-accept`): `devkit spec proposal accept active-work-cli-overlay --by user` records
-  `gate:plan-accept` and `status: accepted`, then the Planning branch is merged; an eligible draft may instead be
-  accepted with `--direct` on the base. Development starts with `devkit spec proposal handoff active-work-cli-overlay`.
-- On rejection: one base commit deletes this proposal and keeps lasting rejection ADRs, research, open feedback, and
-  prerequisite dispositions with the user's decision and reason in the commit message; then
-  `devkit worktree finish plan-active-work-cli-overlay --discard` deletes the Planning branch unmerged.
+### [AC-07] devkit-spec provider sources
 
+- **Given** a Git repository whose checkout (on `main`) holds an accepted proposal PROP-a (targets CAP-A-x and a
+  `waived` target; `boundaries.owns` lists CAP-A-y's file, `docs/capabilities/` and a code file), a draft proposal
+  PROP-d whose local `plan-d` branch holds it as `reviewing`, a spec bundle of slug `c` on a local `dev-c` branch with
+  `reconcile.md` targets, a spec of slug `g` on `dev-g` with only `target-docs.md`, and a remote-tracking
+  `refs/remotes/origin/plan-r` holding a reviewing proposal
+- **When** the registered devkit-spec provider runs
+- **Then** it reports PROP-a (ref none) with CAP-A-x `via=targets` and CAP-A-y `via=owns`, PROP-d (`reviewing`, ref
+  `plan-d`), SPEC-c (ref `dev-c`, `via=reconcile`) and SPEC-g (`via=targets`), and nothing for `plan-r` or for the
+  waived target, the directory or the code file
+
+### [AC-08] One item per work
+
+- **Given** slug `e` with a local `plan-e` (proposal accepted) and `dev-e` (spec planned), a completed spec of slug `f`
+  in the checkout and a local `plan-f` holding an accepted PROP-f, and the checkout itself on `dev-c` with an
+  uncommitted `reconcile.md` target change
+- **When** the provider runs
+- **Then** it reports SPEC-e only, no PROP-f, and SPEC-c once with ref none and the checkout's uncommitted targets
+
+### [AC-09] Bounded discovery
+
+- **Given** a `dev-h` branch whose slug names two spec bundles, a `dev-z` branch with no unit, and a discovery budget
+  that has run out before the remaining branches
+- **When** the provider runs, and then runs on a workspace outside Git
+- **Then** `dev-h` and every unread branch are reported as skipped with their reasons, `dev-z` is not, the work of the
+  other sources is still reported; outside Git the checkout's work is reported with no skipped source
+
+### [AC-10] Read-only lookup
+
+- **Given** the repository of AC-07
+- **When** `devkit docs show CAP-A-x` and `devkit docs list --active-work` run
+- **Then** `git for-each-ref`, `git status --porcelain` and the files under the repository are unchanged
+
+### [AC-11] Living Spec and architecture agree
+
+- **Given** the change's Living Spec edits
+- **When** `devkit rules check` runs on the unit and the touched documents
+- **Then** no violation is reported; the rules this spec implements carry no `[planned: SPEC-active-work-cli-overlay]`
+  marker, **Rule arguments only** and **One collection per call** are replaced under their names, and no devkit-docs
+  module imports devkit-spec (`RULE-architecture`)
+
+## 5. Assumptions
+
+- The planned rules (`CAP-DOCS-document-lookup` section 3.7, `CAP-DOCS-contract-evidence` section 3.5 rules 9-13,
+  `CAP-DLV-proposal-planning` rules 18-21, `CAP-DLV-spec-bundles` rule 10) are the contract;
+  `PROP-active-work-cli-overlay-target` lists the non-rule edits. Their wording already sits on the landed
+  `SPEC-opt-in-contract-evidence` text, so no rebase of substance is needed.
+- A provider returns a plain mapping `{"items": [{"id", "kind", "status", "ref", "paths": [{"path", "via"}]}],
+  "skipped": [{"source", "reason"}]}`; any other shape is malformed. Plain data keeps the group workflow-neutral.
+- `DOCS_ACTIVE_WORK_PARTIAL` is added once per provider that reported skipped sources (rule 5 reads per provider).
+- `show` prints rule result lines, then `[DOCUMENT_SHOW: ...]` lines, then `[ACTIVE_WORK: ...]` lines grouped by
+  document in first-argument order (a rule counting as its capability), then the summary and the rule texts. JSON
+  `active_work` holds a key for every document shown or named through a rule, `[]` when it has no item; `head` is the
+  workspace commit also for a document-only call.
+- The provider takes a `boundaries.owns` entry as a file when it does not end with `/`, starts with `docs/` and is no
+  directory at that source; docs-root-relative entries are not matched.
+- A proposal or spec whose declarations cannot be read is a skipped source (the branch, or the unit directory in the
+  checkout) with the reason; the unit then falls back to the next source of its slug.
+- The provider's module is `devkit_spec.features.scope.services.active_work`; its entry point is
+  `spec = devkit_spec.features.scope.services.active_work:active_work`.
+
+## 6. Source feedback
+
+None carried from the proposal.
