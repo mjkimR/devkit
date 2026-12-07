@@ -16,7 +16,7 @@ plan: PLAN-moonshot-designer
   - **_Boundary**: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/planning.md, packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/planning-worker.md.jinja, packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-delegate/SKILL.md, .devkit/installation.json (sync output)
   - _Requirements: AC-04, AC-05_
   - **Verification**: `uv run pytest packages/devkit-spec/tests/integration/bundles/spec && uv run devkit sync --check`
-- [ ] **Task 1.3**: Land the blueprint's drafts in the three Living Spec targets and record the live isolation check
+- [x] **Task 1.3**: Land the blueprint's drafts in the three Living Spec targets and record the live isolation check
   - **_Boundary**: docs/capabilities/distribution/CAP-DIST-agent-projections.md, docs/capabilities/documents/CAP-DOCS-document-model.md, docs/capabilities/delivery/CAP-DLV-proposal-planning.md, specs/2026-12/20261207-moonshot-designer/
   - _Requirements: AC-03, AC-06_
   - **Verification**: `uv run devkit rules check docs/capabilities/distribution/CAP-DIST-agent-projections.md docs/capabilities/documents/CAP-DOCS-document-model.md docs/capabilities/delivery/CAP-DLV-proposal-planning.md specs/2026-12/20261207-moonshot-designer`
