@@ -2,7 +2,7 @@
 id: PROP-moonshot-designer
 title: Moonshot designer subagent for unanchored alternatives
 summary: "Add a generic read-only moonshot subagent to the docs bundle that designs one alternative from the intent, success outcomes and hard invariants alone, so proposal Planning sees perspectives that existing rules would otherwise anchor away."
-status: draft                         # draft | reviewing | accepted
+status: reviewing                     # draft | reviewing | accepted
 created_at: 2026-12-07
 target_area: delivery/
 priority: medium                      # critical | high | medium | low
