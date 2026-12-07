@@ -1,0 +1,18 @@
+kind: worker
+stage: direction-handoff
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-07T07:54:04.826161Z'
+status: failed
+summary: 'First Planning turn of PROP-unified-docs-root-archive. Three scouts, two PADRs (PADR-docs-root-archive-placement, PADR-archive-moves-by-author), target-docs rule drafts, MAT-archive-planning-evidence. User decisions folded with no answer envelope (no worker envelope carried them): q1 = placement required in both directions as for milestones (by user); q2 = roadmap migration stays as the final wave in one separately revertible commit (by user). Four challenger rounds; 24 of 25 findings resolved; challenger-04 #1 (a recurring wording finding) is fixed but left open because review-loop section 2 forbids self-verifying a recurrence in the cap round. No user questions remain.'
+findings: []
+checks: {}
+diff_scope:
+  base: ''
+  head: 31ad4d2d6eb642088cc181c8dc2fe1cbc98a7df8
+problem:
+  cause: 'Review-loop cap reached: challenger-04 finding #1 recurs (challenger-03 #2, ''on every run'' wording in the PADR and proposal); its fix is applied in 5daaa1738 but a recurring finding cannot be self-verified, so the cap-round batch fails section 2'
+  attempts:
+  - 'Applied the suggested action as written at PADR-docs-root-archive-placement lines 39, 43, 60 and proposal line 103; no ''every run'' text remains; rules check passes; findings #2 and #3 self-verified in reverify-04'
+  recovery: 'Host-directed recovery: one fresh challenger round outside the cap over 9f0d35711..31ad4d2d6 confirming challenger-04 #1, then reverify --from envelopes/challenger-04.yaml --resolve 1 and a resolution naming this worker envelope'
+activity_effort: high
