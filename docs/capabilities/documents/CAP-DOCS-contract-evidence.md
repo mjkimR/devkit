@@ -316,8 +316,8 @@ warning (`ADR-warning-source-keys`). The writer of a source belongs to the proje
    whose message names the source and its `capabilities` (or every capability) and carries the last 40 lines of its
    output, with the source's `setup` as `[FIX]` when it is declared; the report exits `0`, `1` under `--strict`.
 9. **Status without a source**: WHEN a source is unavailable, a selected rule of a capability in its `capabilities`
-   (any rule when it declares none) MUST keep its computed status only when it has a counted test or a `planned` or
-   `partial` marker, and MUST otherwise have no status instead of the status 3.4 rule 1 gives: `status=-` in text and
+   (any rule when it declares none) MUST keep its computed status only when it has a counted test or 3.4 rules 1 and
+   5 give it `planned` or `partial`, and MUST otherwise have no status instead of the status 3.4 rule 1 gives: `status=-` in text and
    `null` in JSON, matched by no `--status` value. Such a rule is uncollected; 3.3 rule 6's per-status count does not
    include it.
 10. **Uncollected in the summary**: `devkit docs evidence` MUST always report `uncollected=<n>` after the status

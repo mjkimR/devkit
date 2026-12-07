@@ -14,6 +14,8 @@ targets:
     resolution: modified
   - file: packages/devkit-docs/README.md
     resolution: modified
+  - file: docs/steering/glossary.md
+    resolution: modified
 formal_docs:
   design: "none: no DESIGN document under docs/designs/ states evidence collection, evidence sources or contract-index; the source run, routing and degradation stay in CAP-DOCS-contract-evidence section 3.7"
   domain: "none: no DOMAIN document under docs/domain/ mentions contract-index, an evidence source or devkit docs evidence; the one search hit, DOMAIN-bundle-selection-and-installation, means sync receipt evidence"
@@ -59,7 +61,10 @@ The targets follow the diff `64a257cf7..HEAD`; the blueprint is `PROP-external-e
   - Compatibility edit of another work item's planned rule: 3.3 rule 10 **Status in the report without work**
     (`PROP-decouple-planned-rule-markers`), which replaces 3.3 rule 6, got the same two phrases as rule 6 (per status
     only the rules that have one; an uncollected rule aside), so its landing does not drop this spec's behavior. Its
-    marker and the rest of its text are unchanged.
+    marker and the rest of its text are unchanged. Folding this spec's replacements renumbered that proposal's
+    planned rules 3.3 rule 11 to 10 and 3.5 rule 16 to 15; the rule names, which its blueprint lands by, are
+    unchanged, and its blueprint (`docs/proposals/`, outside this write scope) still lists the old numbers for the Host
+    to hand on.
 - `CAP-VIEW-repository-viewer` section 6.1: the introduction names `just viewer install`, the unavailable case and
   the scope; **Frontend contract tags** (rule 1, ID `frontend-contract-tags` kept, so the existing Vitest tag still
   resolves) is the opt-in text; **Unavailable frontend source** (rule 5) matches `scripts/viewer.sh` (checks `node`
@@ -72,6 +77,11 @@ The targets follow the diff `64a257cf7..HEAD`; the blueprint is `PROP-external-e
   `packages/devkit-docs/README.md`, `guides/INSTALL_GUIDE.md`, `docs/development/ci-cd.md` (new **Viewer Contract
   Tags** row) and `docs/development/reference/viewer.md` (exit `69`, the warning and failure codes, no worktree-setup
   install) describe the delivered behavior.
+- `docs/steering/glossary.md` (recorded scope extension): the **Rule status** entry names the uncollected no-status
+  state of `CAP-DOCS-contract-evidence` 3.7 rule 9, which `PROP-living-spec-guidance-cleanup` assumption A3 expects
+  this spec to describe.
+- 3.7 rule 9 reads "a counted test or 3.4 rules 1 and 5 give it `planned` or `partial`", so a markerless rule of a
+  `status: planned` capability keeps `planned`, as `scoped_status` does (reconcile-check-01 finding 2).
 - ADRs: the four promoted ADRs and the "Superseded in part" lines were written at handoff; nothing changed here. Their
   restatement traces keep the planned names, as the landed sibling ADRs do.
 

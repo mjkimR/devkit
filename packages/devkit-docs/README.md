@@ -61,7 +61,7 @@ optionally `cwd`, `setup` and `capabilities`. The command writes the `--contract
 collection. A source with `capabilities` runs only when the selection holds one of them, and a key it writes for
 another capability never counts. A source that exits `69` or whose bare command is not on `PATH` is unavailable: the
 report continues with `EVIDENCE_SOURCE_UNAVAILABLE` (exit `1` only under `--strict`, the source's `setup` as the fix)
-and the rules of its scope without a counted test or a `planned` or `partial` marker have no status (`uncollected`).
+and the rules of its scope without a counted test and not `planned` or `partial` have no status (`uncollected`).
 A key that is not a rule ID, does not resolve or lies outside the scope is dropped with `EVIDENCE_MARKER_INVALID`.
 Any other failure is `EVIDENCE_SOURCE_FAILED` (exit `2`) and degrades `devkit docs show` to the lookup without
 statuses (`CAP-DOCS-contract-evidence` section 3.7).

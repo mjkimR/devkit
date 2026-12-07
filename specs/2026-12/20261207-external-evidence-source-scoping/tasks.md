@@ -13,7 +13,7 @@ plan: PLAN-external-evidence-source-scoping
   - _Requirements: AC-01, AC-02, AC-03, AC-04_
   - **Verification**: `uv run pytest packages/devkit-docs/tests/integration/features/evidence packages/devkit-docs/tests/unit/features/evidence`
 - [x] **Task 1.2**: Unavailable source, uncollected statuses and summary, lookup with an unavailable source and the narrowed broken-source failure, with tests
-  - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/evidence/`, `packages/devkit-docs/tests/integration/features/evidence/`, `packages/devkit-docs/tests/e2e/features/evidence/`
+  - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/evidence/`, `packages/devkit-docs/tests/integration/features/evidence/`, `packages/devkit-docs/tests/e2e/features/evidence/`, `docs/steering/glossary.md` (scope extension: the Rule status entry restates CAP-DOCS-contract-evidence 3.7 rule 9, the uncollected no-status state)
   - _Requirements: AC-05, AC-06, AC-07, AC-08_
   - **Verification**: `uv run pytest packages/devkit-docs/tests/integration/features/evidence packages/devkit-docs/tests/e2e/features/evidence`
 
