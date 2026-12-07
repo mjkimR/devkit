@@ -11,7 +11,7 @@ planning_effort: medium
 dev_effort: medium
 task_kind: feature
 decomposed_from: PROP-intra-spec-wave-orchestration
-depends_on: [PROP-spec-wave-execution]
+depends_on: [SPEC-spec-wave-execution]
 workflow: sdd-proposal
 boundaries:
   owns:
@@ -51,7 +51,7 @@ A four-stage migration can have one useful end state and one rollback boundary. 
 
 1. How can workflow evaluation and the spec lifecycle call one screening predicate on the same source? Compare a narrow read-only evaluation hook with a generic conditional frontmatter primitive. Prove that an active Planning return marked `needs_decompose: true` still reaches `collect-feedback`.
 2. Can ordinary and composed acceptance and handoff reject the same invalid Unified XL packet before their first mutation? Exercise the heading, keys, reason codes and dedicated spec section in the blueprint, including a malformed packet and a legacy accepted source.
-3. Which evidence from the completed `PROP-spec-wave-execution` pilot establishes that the wave-three decision survives restart? Replay changed-base and missing-evidence cases. `MAT-xl-screening-spike` distinguishes measured source behavior from these proposed checks.
+3. Which evidence from the completed `SPEC-spec-wave-execution` pilot establishes that the wave-three decision survives restart? Replay changed-base and missing-evidence cases. `MAT-xl-screening-spike` distinguishes measured source behavior from these proposed checks.
 
 ## 3. Proposed Design & Impact
 
@@ -68,7 +68,7 @@ Screen new estimates for mixed task kinds or independent goals that can be verif
 
 After the third green wave and before the fourth, the orchestrator compares the initial base with the current base and assesses affected prerequisites, remaining whole-spec review and reconcile targets, and rollback feasibility. Record continue, repair or hold with evidence in the existing third-wave handoff. On restart reobserve the base and repeat the assessment if the disposition is missing or stale. A checkpoint grants no new Git or approval authority. Use pilot results before settling its operating detail.
 
-**Ownership and Non-Goals.** This child owns size interpretation, Backlog and Planning eligibility, the accepted XL packet, its handoff, the late-XL hold and the fourth-wave admission condition. `PROP-spec-wave-execution` owns task graph syntax, validation, host projections, leaf write scope, wave records and generic recovery, combined verification and the S/M/L pilot. Consume those outputs without changing their contracts. In the shared delivery-workflows document, this child owns XL-specific checkpoint/hold and §4.7 attachment eligibility.
+**Ownership and Non-Goals.** This child owns size interpretation, Backlog and Planning eligibility, the accepted XL packet, its handoff, the late-XL hold and the fourth-wave admission condition. `SPEC-spec-wave-execution` owns task graph syntax, validation, host projections, leaf write scope, wave records and generic recovery, combined verification and the S/M/L pilot. Consume those outputs without changing their contracts. In the shared delivery-workflows document, this child owns XL-specific checkpoint/hold and §4.7 attachment eligibility.
 
 ## 4. Lifecycle & Retirement Criteria
 

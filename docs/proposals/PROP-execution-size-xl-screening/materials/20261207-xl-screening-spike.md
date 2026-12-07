@@ -5,7 +5,7 @@ created_at: 2026-12-07
 
 # [MAT-xl-screening-spike] Proposal eligibility and the fourth dependent wave
 
-The Planning probe inspected commit `df6ff64fc6050edff7971bcdeec78f40d5a341bc`. The return and Round 1 findings are retained at `2c406ca639899f045c6610b6c37cd7c4bbe75456`. The matrix and checkpoint below are design cases. The S/M/L pilot in `PROP-spec-wave-execution` will supply measured evidence.
+The Planning probe inspected commit `df6ff64fc6050edff7971bcdeec78f40d5a341bc`. The return and Round 1 findings are retained at `2c406ca639899f045c6610b6c37cd7c4bbe75456`. The matrix and checkpoint below are design cases. The S/M/L pilot in `SPEC-spec-wave-execution` will supply measured evidence.
 
 ## Q4. Screen the same source at each lifecycle boundary
 

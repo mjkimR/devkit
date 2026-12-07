@@ -1,60 +1,48 @@
 ---
-id: PROP-spec-wave-execution
+id: SPEC-spec-wave-execution
 title: Intra-spec wave execution within one spec worktree
-summary: "One orchestrator delegates disjoint tasks in a spec worktree, validates their combined changes and records each verified wave for recovery and whole-spec review."
-status: accepted
-created_at: 2026-12-07
-target_area: capabilities/delivery/
-priority: high
-size: L
-planning_effort: medium
-dev_effort: high
-task_kind: feature
+summary: One orchestrator delegates disjoint tasks in a spec worktree, validates their combined changes and records each verified wave for recovery and whole-spec review.
+status: planned
+created: 2026-12-07
 decomposed_from: PROP-intra-spec-wave-orchestration
-workflow: sdd-proposal
-boundaries:
-  owns:
-    - docs/capabilities/delivery/CAP-DLV-delivery-workflows.md
-    - docs/capabilities/delivery/CAP-DLV-delivery-roles.md
-    - docs/capabilities/delivery/CAP-DLV-spec-bundles.md
-    - docs/capabilities/harness/CAP-HARN-command-mount.md
-    - docs/usecases/delivery/UC-drive-development-to-integration.md
-    - docs/architecture/ARCH-04-delivery-strategy.md
-    - docs/architecture/ARCH-04-1-ecosystem-boundaries.md
-    - docs/architecture/ARCH-04-2-delivery-policy.md
-    - docs/architecture/ARCH-05-2-components.md
-    - docs/domain/delivery/DOMAIN-delivery-relationships.md
-    - docs/designs/delivery/
-    - docs/operations/
-    - packages/devkit-spec/README.md
-    - packages/devkit-spec/src/devkit_spec/cli.py
-    - packages/devkit-spec/src/devkit_spec/base/errors.py
-    - packages/devkit-spec/src/devkit_spec/features/entrypoints/
-    - packages/devkit-spec/src/devkit_spec/features/worker/
-    - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/
-    - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/bundle.toml
-    - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-orchestrate/
-    - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-delegate/
-    - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-tasks/
-    - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/effort.md.jinja
-    - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/worker-records.md
-    - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-review/
-    - packages/devkit-spec/tests/unit/features/entrypoints/
-    - packages/devkit-spec/tests/unit/features/worker/
-    - packages/devkit-spec/tests/integration/features/entrypoints/
-    - packages/devkit-spec/tests/integration/features/worker/
-    - packages/devkit-spec/tests/integration/bundles/spec/
-  excludes:
-    - packages/devkit-adaptive/
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-spec-wave-execution] Intra-spec wave execution within one spec worktree
+# [SPEC-spec-wave-execution] Intra-spec wave execution within one spec worktree
 
-## 1. Background & Hypothesis
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-spec-wave-execution on 2026-12-07.
+- **Preserved Materials**: `docs/materials/2026-12/20261207-spec-wave-execution`
+- Target Docs Blueprint: `PROP-spec-wave-execution-target` (Living Spec targets for this plan and reconcile.md)
+
+### 1. Background & Hypothesis
 
 A single Development worker implements independent tasks in sequence and carries their diffs through testing, review fixes and reconciliation. A seven-wave orchestration run suggested a smaller unit of delegation. Give each leaf a bounded edit, verify consumers together, and give the next wave only the inputs and decisions it needs. A matched S/M/L pilot will measure elapsed time, prior diffs reloaded and defects first found in whole-spec review.
 
-## 2. Technical Spike Questions
+## 2. User Stories
+
+- **US-1**: As a developer/agent, I want to implement Intra-spec wave execution within one spec worktree so that system capabilities are extended.
+
+## 3. Non-Goals
+
+1. **Scope Excluded**: <what this change will not do>
+
+## 4. Acceptance Criteria & Behavioral Contracts
+
+### [AC-01] <scenario>
+- **Given** <precondition>
+- **When** <action>
+- **Then** <expected result>
+
+## 5. Carried Proposal Notes
+
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+
+### 2. Technical Spike Questions
 
 `MAT-spec-wave-execution-spike` records the code and Git evidence for these Planning decisions.
 
@@ -62,11 +50,11 @@ A single Development worker implements independent tasks in sequence and carries
 2. **Leaf projection.** The existing distribution renderer accepts all three host contracts below. Register `implementer` as a `subagent` asset sourced from `subagents/implementer.md.jinja` and include it in `presets.core.assets` in the spec bundle manifest. The spec bundle owns the template, caller guidance and projection tests. File confinement and writer attribution require separate evidence from the running host.
 3. **Recovery.** Replay the committed attempts in append order to recover the state of each wave. The shared Markdown scanner identifies the first-parent commit that adds each applicable green handoff. A prerequisite repair can invalidate a later wave that previously passed.
 
-## 3. Proposed Design & Impact
+### 3. Proposed Design & Impact
 
-### Assignments in one activity worktree
+#### Assignments in one activity worktree
 
-One slug uses one activity worktree and one Spec Orchestrator. In `local-orchestrated`, the `planning-worker` or `development-worker` orchestrates its turn. In `direct`, the Host orchestrates. Different specs keep separate worktrees. Planning can dispatch read-only scouts in parallel, then commission a challenger on the assembled design and a UX reviewer for applicable screens. Development dispatches leaf implementers, then independent review roles. The deepest chain is Host → worker → leaf. `PADR-spec-worktree-orchestrator` records the authority boundary.
+One slug uses one activity worktree and one Spec Orchestrator. In `local-orchestrated`, the `planning-worker` or `development-worker` orchestrates its turn. In `direct`, the Host orchestrates. Different specs keep separate worktrees. Planning can dispatch read-only scouts in parallel, then commission a challenger on the assembled design and a UX reviewer for applicable screens. Development dispatches leaf implementers, then independent review roles. The deepest chain is Host → worker → leaf. `ADR-spec-worktree-orchestrator` records the authority boundary.
 
 Each implementer receives its worktree, baseline HEAD, wave and task IDs, ACs, literal paths, reserved outputs, permitted read-only checks, current interface and prior handoff. A **Do not re-ask** block carries settled proposal and PADR decisions. Leaves edit assigned files and return actual paths, checks, deviations and blockers. They never delegate, stage, commit, edit Unit records, format shared files, run `devkit sync`, or run a repository-wide build or generator. The orchestrator owns the index, checkboxes, envelopes, shared outputs and wave commits.
 
@@ -78,7 +66,7 @@ The leaf contract declares `role: implementer`, `x-execution: isolated`, `x-invo
 | Codex | Emulated, `.codex/agents/implementer.toml` | `sandbox_mode = "workspace-write"`. The renderer emits no tool list. |
 | Antigravity | Unverified, `.agents/agents/implementer.md` | `tools: [view_file, grep_search, replace_file_content, run_command]`, `commandExecutionPolicy: sandbox`, `subagent: true`, `mainAgent: false`. |
 
-### Graph and deterministic admission
+#### Graph and deterministic admission
 
 A column-zero `## Wave N`, a checklist task ID or a graph-only child field opts the list into graph validation. Ignore fenced examples, comments and frontmatter. Use consecutive waves beginning at 1. Every implementation checkbox has a unique stable `[T-NN]` tag (at least two decimal digits), literal `_Boundary:`, direct-child `_Requirements:`, exactly one `_Depends-On:` and one or more `_Exit-Check:` lines. Dependencies are distinct earlier-wave IDs or `none`. For example:
 
@@ -107,7 +95,7 @@ The graph reader and `parse_boundaries` end task metadata at the first active co
 
 Retain the integer task ordinal in `scope_extensions`. Forbid edits that shift an ordinal with retained evidence. Repair an earlier wave in its existing task's admitted boundary. If that cannot cover the repair, hold for Host disposition before editing. A later follow-up may be appended only where its edges preserve order and no frozen ordinal moves.
 
-### Verification, handoff and recovery
+#### Verification, handoff and recovery
 
 At dispatch record the clean activity HEAD, index and literal assignments. Permit canonical disjoint leaves to run concurrently on emulated hosts. If nested invocation is unavailable, use direct Host delegation or sequential execution within the worker. At quiescence inspect both endpoints of renames, deletions and untracked creations, HEAD and index, and actual edits against the union of admitted paths before any shared tooling runs. Use independent writer attribution when the host provides it. Union checks cannot identify one leaf editing a sibling's admitted path. The combined exits and whole-spec independent code review cover the delivered result.
 
@@ -129,7 +117,7 @@ Inspect every intervening first-parent change, the net committed diff, index, un
 
 **Unexplained out-of-scope write.** Stop leaves, preserve actual files, name affected paths and invalidate the wave checks. Do not stage the foreign change, auto-revert it, widen scope retroactively or mark a green wave. If an authorized repair restores a clean, verified state, record the evidence and retry. If dirt remains at turn end, return a blocked/failed result to the Host with the last committed HEAD, dirty paths and status of the sole problem envelope. An emergency commit may contain only admitted paths and the problem envelope. If it cannot be made safely, report the absent/uncommitted record. The Host retains the worktree and holds acceptance on `SPEC_WORKER_WORKTREE_DIRTY`; an already committed outside path blocks range acceptance as `SPEC_WORKER_SCOPE_OUTSIDE`. Resume under existing recovery authority and require a clean, in-scope range and resolution of any recorded problem before acceptance.
 
-### Pilot and boundaries
+#### Pilot and boundaries
 
 **Living Spec ownership.** `CAP-DLV-spec-bundles` §4 owns the full wave CLI contract and `SPEC_WAVE_*` codes. Register the command and code owner in `CAP-HARN-command-mount` §§4.2 and 4.7, and update the module summary in `ARCH-05-2-components` §2 and document worker and entrypoints ownership in its prospective §3. During Development, create `docs/designs/delivery/DESIGN-spec-wave-execution/design.md` for the wave reader, path checks and handoff identity, verified by the CLI cases and a worked restart. Extend `DOMAIN-delivery-relationships` with spec-local task identity and earlier-wave dependencies, verified using the same task ID in two Units. Create `docs/operations/OPS-spec-wave-recovery.md` for interrupted writers, changed prerequisites and unexplained dirt, verified by the corresponding recovery drills.
 
@@ -137,8 +125,9 @@ Run the same S/M/L fixture serially and with waves. Record actual host capabilit
 
 **Non-goals.** `PROP-execution-size-xl-screening` owns execution-size classification, decomposition screening, acceptance and handoff eligibility, late-XL holds and the third-wave checkpoint. This pilot uses existing S/M/L eligibility. Per-leaf worktrees, adaptive writer changes, a new envelope kind and new human gates are outside scope.
 
-## 4. Lifecycle & Retirement Criteria
+### 4. Lifecycle & Retirement Criteria
 
 The proposal is in Planning review. At `planning_effort: medium`, the Host commissions one independent challenger pass on the committed refinement and resolves its findings before requesting `plan-accept`. Acceptance and handoff follow their existing authority. Handoff promotes the PADR and carries the blueprint, spike and pilot criteria into Development.
 
 Planning confirms `dev_effort: high` because external consumers rely on the published task grammar, CLI results and host role contracts. Before integration, demonstrate legacy compatibility, disjoint concurrent edits, deterministic recovery and independent whole-spec review on the matched pilot. Preserve the results for the dependent proposal. If the direction is rejected, retire the proposal under the existing procedure and settle that dependency.
+
