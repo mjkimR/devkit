@@ -83,7 +83,7 @@ No targeted document carries a `[planned]` rule or `status: planned` frontmatter
 
 ## Entrypoints
 
-`devkit spec entrypoints derive` proposed the bundle's whole boundary for every target. Every changed source already lies under a directory its owner declares: `features/documents/` (CAP-DOCS-document-model), `features/governance/` (CAP-GOV-spec-rules), `features/entrypoints/` (CAP-TRACE-code-entrypoints), and `src/devkit_viewer/` plus `frontend/src/` (CAP-VIEW-repository-viewer). So no pair is written. Rule 14 of CAP-DOCS-document-model carries a rule-level `Entrypoints:` line for `models/archive.py`. Tests, guides, READMEs and templates are no doorway files.
+`devkit spec entrypoints derive` proposed the bundle's whole boundary for every target. Every changed source already lies under a directory its owner declares: `features/documents/` (CAP-DOCS-document-model), `features/governance/` (CAP-GOV-spec-rules), `features/entrypoints/` (CAP-TRACE-code-entrypoints), and `src/devkit_viewer/` plus `frontend/src/` (CAP-VIEW-repository-viewer). `features/proposals/usecases/roadmap.py` is a declared file entrypoint of CAP-DLV-proposal-planning, and `frontend/vite.config.ts` is build configuration (the contract-tag declaration), not a doorway file. So no pair is written. Rule 14 of CAP-DOCS-document-model carries a rule-level `Entrypoints:` line for `models/archive.py`. Tests, guides, READMEs and templates are no doorway files.
 
 ## Deferred work and source feedback
 
