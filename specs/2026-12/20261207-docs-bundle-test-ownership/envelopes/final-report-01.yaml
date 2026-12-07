@@ -1,0 +1,17 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T13:12:47.018134Z'
+status: completed
+summary: 'Docs bundle text tests moved from devkit-spec to devkit-docs (inventory in plan.md section 2: 16 moved, 4 split, 9 kept with reasons); spec_support.bundle_text resolves spec paths only; CAP-HARN-agent-guidance section 4.3 cites the moved test; FB-docs-bundle-guidance-pinned-from-spec-tests resolved; FB-spec-constitution-pinned-from-docs-tests recorded for the reverse case. Assertions 147 at base, 148 at head (one assert repeated by the parametrized split), cases 37 to 41.'
+findings: []
+assumptions:
+- AC-03/AC-04 amendments accepted by the Host (answer-01)
+checks:
+  tests: 'PASS uv run pytest packages/devkit-docs/tests packages/devkit-spec/tests -n 8: 2895 passed at 6a56f223e; just test-affected --base 5836e3e02 mode=full 7935 passed 4 skipped; just test-affected --base 6a56f223e after the doc edit: 18 passed'
+  build: PASS just check (pyright) exit 0
+  lint: PASS just lint-check exit 0; devkit rules check --ci --base 5836e3e02 errors=0 at 96f2c35df
+diff_scope:
+  base: 5836e3e0239d6ea096cbe4171fcb9292f2338a31
+  head: 96f2c35dfee397ff556372a948867318a5704f96
