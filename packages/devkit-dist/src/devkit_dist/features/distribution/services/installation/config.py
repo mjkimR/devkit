@@ -684,7 +684,7 @@ def _templates() -> tuple[list[ToolTemplate], list[ToolTemplate], list[AdvisoryE
                         TemplateKey(
                             "roles",
                             tomlkit.inline_table(),
-                            'Bundle-qualified role overrides: {"spec:scout" = {level = "compact"}}; common contracts only',
+                            'Bundle-qualified role overrides: {"docs:scout" = {level = "compact"}}; common contracts only',
                         ),
                     ),
                     help="Shared-only subagent model policy; levels: inherit, minimal, compact, lean, standard, deep, maximal. Antigravity supports model tiers but no effort.",

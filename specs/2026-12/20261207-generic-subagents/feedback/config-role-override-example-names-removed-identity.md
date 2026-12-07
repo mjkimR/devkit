@@ -8,7 +8,7 @@ target: packages/devkit-dist/src/devkit_dist/features/distribution/services/inst
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-07
 ---
 
@@ -33,3 +33,10 @@ created_at: 2026-12-07
 config.py:687 'Bundle-qualified role overrides: {"spec:scout" = {level = "compact"}}; common contracts only'
 review-01 probe: ConfigError subagents.roles.spec:scout (services/subagents.py:161)
 ```
+
+## Disposition
+
+Resolved in session branch `dev-removed-identity-docs`: `config.py` help now shows `{"docs:scout" = {level = "compact"}}`;
+`test_config_help_role_override_example_names_a_shipped_generic_subagent` in
+`packages/devkit-docs/tests/integration/bundles/docs/test_generic_subagents.py` failed before the change and passes
+after it.

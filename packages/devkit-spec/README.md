@@ -119,7 +119,8 @@ live under `tests/integration/bundles/spec/`; installed entry-point contracts ar
 `tests/integration/package/`. Shared fixtures live in `tests/support/spec_support/`. Rule-owned tests remain
 with their distributable rule folders. Repository consumer smoke checks exercise wheel installation end to end.
 
-Shared document instructions, templates and document rules belong to docs:core. SDD reads both
+Shared document instructions, templates and document rules belong to docs:core, as do the generic `scout`,
+`reviewer` and `implementer` subagents that the spec role files under `roles/` run on. SDD reads both
 `uv run devkit get-context spec` and `uv run devkit get-context docs`. The supported SDD asset selection includes
 both bundles; restore an explicitly removed docs selection with `uv run devkit add docs`. Removing spec assets
 does not uninstall its command extensions or disable its runtime policies.

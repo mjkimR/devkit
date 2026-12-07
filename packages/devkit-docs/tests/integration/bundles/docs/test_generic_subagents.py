@@ -6,6 +6,8 @@ names at spawn time; no body loads a bundle's context.
 
 from __future__ import annotations
 
+import inspect
+import re
 import tomllib
 from pathlib import Path
 from typing import Any
@@ -14,6 +16,7 @@ import pytest
 import yaml
 from devkit_dist.features.distribution.services.bundles import load_bundle
 from devkit_dist.features.distribution.services.bundles.subagents import read_contract
+from devkit_dist.features.distribution.services.installation import config
 from devkit_dist.features.distribution.services.installation.config import update_config
 from devkit_dist.features.distribution.services.installation.discovery import InstalledBundle
 from devkit_dist.features.distribution.services.installation.receipt import read_receipt
@@ -191,3 +194,14 @@ def test_document_writing_routes_a_delegated_draft_to_the_doc_writer() -> None:
     text = (BUNDLE / "instructions/document-writing.md").read_text()
     assert_rule(text, "delegate a document draft", "`implementer`", "`doc-writer` role file")
     assert "../roles/doc-writer.md" in text
+
+
+def test_config_help_role_override_example_names_a_shipped_generic_subagent() -> None:
+    """The ``[subagents.roles]`` help example must name an identity sync accepts (a common docs subagent)."""
+    examples = re.findall(r'\{"([a-z-]+):([a-z-]+)" = \{level', inspect.getsource(config))
+    assert examples, "the config help shows no role override example"
+    assets = {asset.id: asset for asset in load_bundle(BUNDLE).assets}
+    for bundle_name, asset_id in examples:
+        assert bundle_name == "docs", f"{bundle_name}:{asset_id} names a bundle other than the generic subagents' docs"
+        assert asset_id in GENERIC
+        assert assets[asset_id].kind == "subagent" and "common" in dict(assets[asset_id].sources)
