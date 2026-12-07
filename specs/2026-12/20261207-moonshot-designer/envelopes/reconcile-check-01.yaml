@@ -1,0 +1,15 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T11:25:45.586520Z'
+status: completed
+summary: 'Independent reconcile-reviewer (reviewer subagent with the reconcile-reviewer role file): the three targets agree with the diff and PROP-moonshot-designer-target; reconcile.md names every changed Living Spec file; formal_docs reasons and no-impact items hold; no findings'
+findings: []
+assumptions:
+- 'route: native reviewer subagent; snapshot pair ac61c04cb before and after, empty diff, HEAD unchanged'
+checks:
+  rules: SKIP not rerun; worker reports 0 errors at 1f38c0897eff139f2ca3339556e3c03a731cdc11
+diff_scope:
+  base: 6ff3adedee19be88c140cd8d7489f1d807af2f9c
+  head: 1f38c0897eff139f2ca3339556e3c03a731cdc11

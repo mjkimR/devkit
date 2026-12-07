@@ -2,7 +2,7 @@
 id: SPEC-moonshot-designer
 title: Moonshot designer subagent for unanchored alternatives
 summary: Add a brief-only moonshot subagent to the docs bundle that designs one alternative from the intent, success outcomes and hard invariants alone, so proposal Planning sees perspectives that existing rules would otherwise anchor away.
-status: in-progress
+status: completed
 created: 2026-12-07
 related_capabilities:
   - CAP-DIST-agent-projections
