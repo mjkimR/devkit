@@ -287,6 +287,9 @@ The local source answers recursive metadata requests (§2), so a scan makes no H
 19. **Living Spec status labels**: The book MUST show the status of every capability, use case, UX, architecture,
     design, domain and operations document in its chapter entry and frontmatter header, with one label style for
     each of `planned`, `active` and `retired`.
+20. **Archived formal documents**: WHEN a formal document or its supporting file lies under an archive, the viewer
+    MUST classify its book group, area, namespace, artifact status and support ownership by its logical path
+    (`CAP-DOCS-document-model#logical-path`), and read each file at its physical path.
 
 The viewer does not repair stale source anchors, orphan artifacts or repository governance errors. Canonical aliases
 follow current identities; ordinary obsolete file paths remain unavailable rather than becoming alias redirects.
@@ -294,9 +297,11 @@ Tree/blob APIs retain the existing byte, traversal and symlink guards for all fo
 
 ## 5. Roadmap
 
-- **Discovery**: The dashboard and roadmap MUST discover `docs/roadmap/MS-*.md`,
-  `docs/roadmap/_archive/MS-*.md`, `docs/packages/<name>/roadmap/MS-*.md` and
-  `docs/packages/<name>/roadmap/_archive/MS-*.md`, with one nonempty package-directory segment and a flat archive.
+- **Discovery**: The dashboard and roadmap MUST discover `docs/roadmap/MS-*.md`, `docs/_archive/roadmap/MS-*.md`,
+  `docs/packages/<name>/roadmap/MS-*.md` and `docs/packages/<name>/_archive/roadmap/MS-*.md`, with one nonempty
+  package-directory segment, and the legacy `docs/roadmap/_archive/MS-*.md` and
+  `docs/packages/<name>/roadmap/_archive/MS-*.md`, so that an upgraded project whose milestones have not moved loses
+  none (`ADR-docs-root-archive-placement`).
   Check: `tests/integration/features/browse/test_namespace_roadmap.py` and
   `frontend/src/api/milestones.test.ts`.
 - **Registration independence**: Discovery MUST use structural paths without reading namespace registration;
@@ -321,8 +326,8 @@ Tree/blob APIs retain the existing byte, traversal and symlink guards for all fo
 
 Archived milestone discovery MUST work through the dashboard header listing and the roadmap's `tree`/`blob` reads,
 including post-load classification: done/dropped increase totalCount but not openCount. The roadmap reader uses
-shallow structural discovery through docs, direct package directories, their roadmap and reserved flat archive
-directories; it does not scan unrelated package document bodies. History/detail/deep
+shallow structural discovery through docs, direct package directories, their roadmap directories, each docs root's
+`_archive/roadmap/` and the legacy roadmap archive; it does not scan unrelated package document bodies. History/detail/deep
 links retain archived paths; reopened active files return to root browsing. Checks: dashboard loading/extraction,
 roadmap and RoadmapView frontend tests; backend working-tree selective-header tests.
 

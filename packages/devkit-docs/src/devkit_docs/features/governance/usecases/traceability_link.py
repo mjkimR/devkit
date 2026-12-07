@@ -19,7 +19,8 @@ link to it, in both directions, so the fix never adds the canonical ID beside an
 rewrites the alias).
 
 Use cases and capabilities of a namespace docs root (``docs/packages/<name>/usecases/``, ``.../capabilities/``)
-are checked as the global ones, and links cross namespaces freely: IDs are repository-wide.
+are checked as the global ones, and links cross namespaces freely: IDs are repository-wide. A document in a docs
+root's archive (``<root>/_archive/usecases/``, ``.../capabilities/``) is judged by its logical path, as in place.
 """
 
 from __future__ import annotations

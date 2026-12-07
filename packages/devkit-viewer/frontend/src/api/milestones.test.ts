@@ -12,14 +12,17 @@ const header = (id: string, status = 'planned', extra = '') =>
 	`---\nid: ${id}\nstatus: ${status}\n${extra}---\n# Body\n`;
 const files: Record<string, string> = {
 	'docs/roadmap/MS-global.md': header('MS-global', 'planned', 'depends_on: [MS-api]\n'),
-	'docs/roadmap/_archive/MS-base.md': header('MS-base', 'done'),
-	'docs/packages/api/roadmap/_archive/MS-api.md': header('MS-api', 'dropped'),
+	'docs/_archive/roadmap/MS-base.md': header('MS-base', 'done'),
+	'docs/packages/api/_archive/roadmap/MS-api.md': header('MS-api', 'dropped'),
 	'docs/packages/web/roadmap/MS-web.md': header(
 		'MS-web',
 		'planned',
 		'depends_on: [MS-base, MS-api]\n'
 	),
 	'docs/proposals/PROP-api/proposal.md': header('PROP-api', 'draft', 'milestone: MS-web\n'),
+	'docs/packages/api/_archive/roadmap/deep/MS-ignore.md': '# ignored',
+	'docs/packages/api/_archive/ux/MS-ignore.md': '# ignored',
+	'docs/_archive/packages/api/roadmap/MS-ignore.md': '# ignored',
 	'docs/packages/api/roadmap/_archive/deep/MS-ignore.md': '# ignored',
 	'docs/packages/api/roadmap/deep/MS-ignore.md': '# ignored',
 	'docs/packages/api/roadmap/README.md': '# ignored',
@@ -90,11 +93,51 @@ describe('namespace milestone discovery', () => {
 			);
 		}
 	);
+	it('discovers the root, docs-root archive and legacy archive milestones of docs and a namespace', async () => {
+		const six = [
+			'docs/_archive/roadmap/MS-archived.md',
+			'docs/packages/pkg/_archive/roadmap/MS-pkg-archived.md',
+			'docs/packages/pkg/roadmap/MS-pkg-live.md',
+			'docs/packages/pkg/roadmap/_archive/MS-pkg-legacy.md',
+			'docs/roadmap/MS-live.md',
+			'docs/roadmap/_archive/MS-legacy.md'
+		];
+		const source = fixture({
+			...Object.fromEntries(
+				six.map((path) => [path, header(path.slice(path.lastIndexOf('/') + 1, -3))])
+			),
+			'docs/_archive/ux/MS-other.md': '# ignored',
+			'docs/_archive/roadmap/deep/MS-nested.md': '# ignored',
+			'docs/_archive/packages/pkg/roadmap/MS-misplaced.md': '# ignored',
+			'docs/packages/pkg/_archive/designs/MS-other.md': '# ignored',
+			'docs/packages/pkg/_archive/roadmap/deep/MS-nested.md': '# ignored',
+			'docs/roadmap/_archive/deep/MS-nested.md': '# ignored'
+		});
+		expect(await discoverMilestonePaths(source, signal())).toMatchObject({
+			paths: six,
+			errors: []
+		});
+		expect(six.every(isMilestonePath)).toBe(true);
+		expect(source.treeRecursive).not.toHaveBeenCalled();
+		expect(
+			vi
+				.mocked(source.tree)
+				.mock.calls.some(
+					([p]) => /\/(?:ux|designs|packages\/pkg|deep)$/.test(p) && p.includes('_archive')
+				)
+		).toBe(false);
+	});
 	it.each([
 		'docs/packages/../roadmap/MS-x.md',
 		'docs/packages/.git/roadmap/MS-x.md',
 		'docs//roadmap/MS-x.md',
 		'docs/packages/api/roadmap/_archive/deep/MS-x.md',
+		'docs/packages/api/_archive/roadmap/deep/MS-x.md',
+		'docs/_archive/ux/MS-x.md',
+		'docs/_archive/MS-x.md',
+		'docs/_archive/packages/api/roadmap/MS-x.md',
+		'docs/_archive/roadmap/_archive/MS-x.md',
+		'docs/packages/api/deep/_archive/roadmap/MS-x.md',
 		'docs/packages/api/roadmap/MS-x.md/extra',
 		'docs/packages/api/roadmap/MS-x\\.md'
 	])('rejects noncanonical path %s', (path) => {
@@ -116,12 +159,13 @@ describe('namespace milestone discovery', () => {
 		const tree = source.tree;
 		let fail = true;
 		source.tree = vi.fn(async (...args: Parameters<RepositoryDataSource['tree']>) => {
-			if (fail && args[0] === 'docs/packages/api/roadmap') throw new Error('HTTP 403: Forbidden');
+			if (fail && args[0] === 'docs/packages/api/_archive/roadmap')
+				throw new Error('HTTP 403: Forbidden');
 			return tree(...args);
 		});
 		const first = await loadRoadmapDocuments(source, 'main', signal());
 		expect(first.documents.filter((d) => isMilestonePath(d.path))).toHaveLength(3);
-		expect(first.errors).toEqual(['docs/packages/api/roadmap: HTTP 403: Forbidden']);
+		expect(first.errors).toEqual(['docs/packages/api/_archive/roadmap: HTTP 403: Forbidden']);
 		fail = false;
 		expect(
 			(await loadRoadmapDocuments(source, 'main', signal())).documents.filter((d) =>
@@ -202,8 +246,8 @@ describe('namespace milestone discovery', () => {
 					header(`MS-${i}`)
 				])
 			),
-			'docs/roadmap/_archive/MS-base.md': header('MS-base', 'done'),
-			'docs/packages/api/roadmap/_archive/MS-api.md': header('MS-api', 'dropped')
+			'docs/_archive/roadmap/MS-base.md': header('MS-base', 'done'),
+			'docs/packages/api/_archive/roadmap/MS-api.md': header('MS-api', 'dropped')
 		};
 		const source = fixture(values);
 		source.dashboardList = vi.fn(async () => ({

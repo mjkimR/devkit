@@ -67,7 +67,7 @@ def test_symlink_outside_workspace_is_dead(tmp_path: Path, tmp_path_factory: pyt
     assert len(_found(check(RULE, tmp_path, files))) == 1
 
 
-@pytest.mark.contract("CAP-TRACE-code-entrypoints#entrypoint-bearing-documents")
+@pytest.mark.contract("CAP-TRACE-code-entrypoints#entrypoint-bearing-paths")
 def test_only_targets_and_bearing_documents(tmp_path: Path) -> None:
     files = {
         USECASE: "---\nid: UC-invalid\nentrypoints: [missing]\n---\n",
@@ -113,7 +113,7 @@ def test_deleting_declared_code_is_caught_without_touching_the_document(tmp_path
     assert "Dead code entrypoint" in found[0][1]
 
 
-@pytest.mark.contract("CAP-TRACE-code-entrypoints#entrypoint-bearing-documents")
+@pytest.mark.contract("CAP-TRACE-code-entrypoints#entrypoint-bearing-paths")
 def test_bundle_design_anchors_are_checked_in_every_docs_root(tmp_path: Path) -> None:
     design = "docs/designs/core/DESIGN-x/design.md"
     package = "docs/packages/api/designs/core/DESIGN-y/design.md"
@@ -166,3 +166,19 @@ def test_a_snapshot_deletion_is_not_reported_on_a_planned_document(tmp_path: Pat
     snapshot = git_snapshot(tmp_path, staged=True)
     ctx = RuleContext(workspace_root=tmp_path, changed_files=list(snapshot.changed), snapshot=snapshot)
     assert [v.file for v in evaluate_rules(ctx, [RULE]).violations] == [RETIRED]
+
+
+@pytest.mark.contract("CAP-TRACE-code-entrypoints#entrypoint-bearing-paths", "CAP-DOCS-document-model#logical-path")
+def test_archived_documents_are_checked_as_in_place(tmp_path: Path) -> None:
+    capability = "docs/_archive/capabilities/a/CAP-A-x.md"
+    design = "docs/packages/pkg/_archive/designs/a/DESIGN-x/design.md"
+    files = {
+        capability: "---\nid: CAP-A-x\nstatus: retired\nentrypoints: [src/gone.py]\n---\n",
+        design: "---\nid: DESIGN-x\nstatus: retired\nentrypoints: [src/gone/]\n---\n",
+        "docs/packages/pkg/_archive/designs/a/DESIGN-x/notes.md": "---\nentrypoints: [src/ignored.py]\n---\nDESIGN-x\n",
+        "docs/_archive/decisions/2026-12/20261207-x.md": "---\nid: ADR-x\nentrypoints: [src/ignored.py]\n---\n",
+    }
+    assert _found(check(RULE, tmp_path, files)) == [
+        (capability, 4, "Dead code entrypoint: 'src/gone.py' (missing or outside workspace)"),
+        (design, 4, "Dead code entrypoint: 'src/gone/' (missing or outside workspace)"),
+    ]

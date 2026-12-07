@@ -22,7 +22,7 @@ created_at: 2026-12-07
 - **Proposed Procedure**: Report it at info or warning severity for historical documents, without asking for a rewrite of history. The remediation names the commit where the rule last existed, or accepts the citation as history. As an alternative, a hygiene notice could list dangling historical rule citations on demand.
 - **Expected Benefit**: An agent following an old decision learns that the cited clause is gone, and does not conclude that the citation is wrong or open a different rule with a similar name.
 - **Cost & Risk**: The scan reuses the existing fragment check. Superseded ADRs that cite many replaced rules could produce noisy reports, which a non-error severity contains.
-- **Attempted**: Hypothesis. Observed in code during the Planning of `PROP-unified-docs-root-archive`, which keeps whole archived documents resolvable but leaves this rule-level gap out of scope.
+- **Attempted**: Hypothesis. Observed in code during the Planning of `SPEC-unified-docs-root-archive`, which keeps whole archived documents resolvable but leaves this rule-level gap out of scope.
 
 ## Diagnostic Details
 

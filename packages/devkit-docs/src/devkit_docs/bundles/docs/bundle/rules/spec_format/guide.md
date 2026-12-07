@@ -11,9 +11,11 @@ Spec status is `planned`, `active` or `retired`; the ID is checked by `RULE-id-c
 - **What is checked**: the targeted Markdown files under `docs/capabilities/`, `docs/usecases/`, `docs/ux/`,
   `docs/architecture/`, `docs/designs/`, `docs/domain/`, `docs/operations/`, `docs/proposals/` and `docs/roadmap/`,
   and under the same directories (except `proposals/`) of each namespace docs root (`docs/packages/<name>/`,
-  registered in `[[tool.docs.namespaces]]`), even when they declare no ID. Architecture documents get the
+  registered in `[[tool.docs.namespaces]]`), and under those Living Spec and roadmap directories of every docs root's
+  `_archive/`, checked as their logical directory, even when they declare no ID. Architecture documents get the
   frontmatter, `id`, `title` and status checks, not the formal role checks. Milestones
-  (`docs/roadmap/` and a registered `docs/packages/<name>/roadmap/`, each including its flat `_archive/`) also need
+  (`roadmap/` and `_archive/roadmap/` of `docs/` and of a registered `docs/packages/<name>/`, and the legacy
+  `roadmap/_archive/`) also need
   `created_at` and a lifecycle `status`; `done` and `dropped` milestones are history, checked only when named as
   explicit targets.
 - **What is not**: `README.md`, templates (`*-template.md`, `*_template.md`), directories starting with `.` and
@@ -68,6 +70,9 @@ Spec status is `planned`, `active` or `retired`; the ID is checked by `RULE-id-c
   It never touches a malformed block, a field of the wrong type, any other invalid status or a file that is not
   valid UTF-8. Review the filled-in values: the default status and a title taken from the heading are starting
   points, not decisions.
+- **Legacy status and the archive**: the fix from `deprecated` to `retired` leaves the file in place;
+  `RULE-id-convention` then reports its placement, and you move it into its docs root's archive with `git mv`
+  in the change that set the status, repairing the links that cross the move.
 - **Legacy statuses by hand**: set `draft`, `proposed` or another reported Living Spec status to `planned` when the
   document describes behavior or structure not built yet, or to `active` when it is built; a fix never guesses
   which.

@@ -1,17 +1,17 @@
 ---
-id: PADR-archive-moves-by-author
+id: ADR-archive-moves-by-author
 title: Authors move archived documents under checks
 summary: For moves into and out of a docs-root archive, we keep the move an authored Git rename guarded by placement and link checks, to avoid a write command for a rare operation, accepting that a forgotten link repair is caught at the commit gate rather than prevented.
-proposal: PROP-unified-docs-root-archive
-status: draft
+proposal: SPEC-unified-docs-root-archive
+status: accepted
 created_at: 2026-12-07
 ---
 
-# [PADR-archive-moves-by-author] Authors move archived documents under checks
+# [ADR-archive-moves-by-author] Authors move archived documents under checks
 
 ## 1. Context & Problem Statement
 
-`PADR-docs-root-archive-placement` makes placement follow status, so something must move a document when it is retired or restored, and when a milestone closes, drops or reopens. Today:
+`ADR-docs-root-archive-placement` makes placement follow status, so something must move a document when it is retired or restored, and when a milestone closes, drops or reopens. Today:
 
 - No devkit command moves Living Spec documents: the docs registry is read-only (`CAP-DOCS-document-lookup`).
 - By contract, rule fixes never move files (`CAP-GOV-spec-rules` Scope Excluded).

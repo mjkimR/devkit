@@ -2,8 +2,9 @@
 
 Milestones are MS-<slug>.md documents created from the deployed milestone template, at the global roadmap root
 `docs/roadmap/` or, for a package registered in `[[tool.docs.namespaces]]`, at its namespace roadmap root
-`docs/packages/<name>/roadmap/` (`ADR-namespace-milestone-roots`); each root keeps its flat `_archive/` for done and
-dropped milestones, and a lifecycle move stays inside the milestone's root. IDs stay repository-wide. User and agent
+`docs/packages/<name>/roadmap/` (`ADR-namespace-milestone-roots`). Done and dropped milestones live in the same
+docs root's archive, `docs/_archive/roadmap/` or `docs/packages/<name>/_archive/roadmap/`
+(`ADR-docs-root-archive-placement`), and a lifecycle move stays inside the milestone's docs root. IDs stay repository-wide. User and agent
 jointly review each theme and decompose it into direct proposal members. Proposal anchors declare membership;
 milestone bodies do not list work. Handoff does not carry milestone metadata into specs, and historical SPEC
 metadata is ignored. Inspect code/Git on demand for downstream outcomes; no delivery lineage is stored.

@@ -10,6 +10,8 @@ created_at: 2026-11-04
 
 # [ADR-namespace-milestone-roots] Per-namespace milestones under the namespace docs root
 
+Superseded in part by `ADR-docs-root-archive-placement`: the clause placing a namespace's done or dropped milestones in `docs/packages/<name>/roadmap/_archive/`.
+
 ## 1. Context & Problem Statement
 
 `ADR-roadmap-and-milestones-ledger` keeps milestones global ("Milestones are global; per-namespace roadmaps are

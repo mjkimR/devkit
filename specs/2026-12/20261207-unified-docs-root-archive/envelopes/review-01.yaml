@@ -1,0 +1,93 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T08:53:41.564246Z'
+status: completed
+summary: 'round 1; whole-change review by three lens leaves: AC-01..AC-11 traced, AC-12 partial; 3 P2 and 9 P3 findings in guidance, contract wording and edge handling'
+findings:
+- issue: Milestone close, drop and reopen guidance never tells the agent to create the destination's parent directory; AC-12 requires it (contract and drift lenses).
+  evidence: 'packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/milestone-completion.md:29,39,40; packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/backlog.md.jinja:80,84; docs/capabilities/harness/CAP-HARN-agent-guidance.md:449-452; test_milestone_archive_guidance.py:89 creates the parent itself; probe scratch/dev/review-01/drift/gitmv: git mv into a missing _archive/roadmap/ exits 128'
+  failure_condition: 'The first milestone close or drop in a project or namespace without <docs-root>/_archive/roadmap/: the authored git mv fails partway through the approved Backlog commit.'
+  suggested_action: Add 'create the destination's parent directory' to the close, drop and reopen steps and CAP-HARN-agent-guidance, and pin it with assert_rule in test_milestone_archive_guidance.py.
+  resolution: open
+  severity: P2
+- issue: Milestone close, drop and reopen guidance never tells the agent to repair relative links crossing the moved boundary in the same commit (contract lens).
+  evidence: 'milestone-completion.md:29,39,40; backlog.md.jinja:80,84; CAP-HARN-agent-guidance.md:449-452; CAP-DOCS-document-model.md:139 #archive-link-repair'
+  failure_condition: Current files linking to the moved milestone by relative path are not repaired in the status commit; the break only surfaces at the RULE-markdown-link gate.
+  suggested_action: Add the same-commit link-repair step to the milestone steps and CAP-HARN-agent-guidance and pin it in test_milestone_archive_guidance.py.
+  resolution: open
+  severity: P2
+- issue: The RULE-id-convention guide still says an archived milestone with a live status (or the reverse) or one under <root>/_archive/roadmap/ gets 'Invalid partition path' with nothing else reported; the placement bullet shows only Status "retired" (drift lens).
+  evidence: packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/id_convention/guide.md:66-74; id_convention.py _milestone and _target; probe scratch/dev/review-01/drift/test_probe_guide.py
+  failure_condition: An agent explains a milestone finding from the guide and expects the partition-path form alone, but gets a Status placement message plus heading and id findings.
+  suggested_action: Remove the archive and status/location cases from the partition-path bullet and make the placement bullet cover milestone statuses done/dropped.
+  resolution: open
+  severity: P2
+- issue: No guidance contract test covers the living-spec-writing.md retirement and restore steps (contract lens).
+  evidence: packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/living-spec-writing.md:23-34; plan.md section 6 AC-12 row
+  failure_condition: A later edit drops a retirement step such as the destination-existence stop and every test still passes.
+  suggested_action: Add assert_rule checks for the four retirement steps and the restore sentence.
+  resolution: open
+  severity: P3
+- issue: milestone-completion.md still prescribes the readers-first relocation batch that ADR-docs-root-archive-placement supersedes, and its test pins that wording (contract lens).
+  evidence: milestone-completion.md:41; docs/decisions/2026-12/20261207-docs-root-archive-placement.md:50; test_milestone_archive_guidance.py relocation batch tuple
+  failure_condition: A consumer moving legacy milestones follows the superseded readers-first protocol instead of the single git mv the Backlog legacy sentence directs.
+  suggested_action: Rewrite the relocation-batch bullet to the docs-root archive move and update its test tuple.
+  resolution: open
+  severity: P3
+- issue: CAP-DOCS-document-model rule 14 says id-convention layout judgments and roadmap discovery MUST use the logical path, while milestone placement and roadmap readers deliberately use the physical path (drift lens).
+  evidence: docs/capabilities/documents/CAP-DOCS-document-model.md:128-134; id_convention.py:443; roadmap.py:26-28; namespaces.py:110-121
+  failure_condition: Someone implementing to rule 14 makes the milestone predicate logical and milestone placement-by-status breaks.
+  suggested_action: 'Narrow rule 14: milestone layout, placement and roadmap discovery use the physical path.'
+  resolution: open
+  severity: P3
+- issue: The viewer's hand-written archivable-directory list has no parity check against archivable_directories() (drift and edge lenses).
+  evidence: packages/devkit-viewer/frontend/src/api/identity.ts:15-16; packages/devkit-docs/src/devkit_docs/features/documents/models/archive.py:23-27; layout.test.ts:109-140
+  failure_condition: A Living Spec kind is added to the kind table; the viewer leaves docs/_archive/<new>/ unmapped with no failing test.
+  suggested_action: Add a parity test against archivable_directories() or cover all eight directories naming the Python source.
+  resolution: open
+  severity: P3
+- issue: Commit 4c799ec06 accidentally carries the ten milestone renames that 0726b0849 reverts, leaving a non-atomic intermediate commit (drift and edge lenses).
+  evidence: git show --stat 4c799ec06; git show --stat 0726b0849; tasks.md Wave 3 / attempt 1 item 2
+  failure_condition: Bisect or checkout at 4c799ec06 sees milestones outside every supported location; reverting 4c799ec06 alone collides with 309d29c05.
+  suggested_action: 'Host decides: rewrite branch history, or accept as disclosed with 309d29c05 the single revertable migration.'
+  resolution: open
+  severity: P3
+- issue: docs/README.md directory map lacks the new _archive/ (and roadmap/) (drift lens).
+  evidence: docs/README.md:9-23
+  failure_condition: A reader orienting in docs/ finds _archive/ unexplained.
+  suggested_action: Add rows for roadmap/ and _archive/.
+  resolution: open
+  severity: P3
+- issue: The archive-directory finding names no expected physical path although CAP-GOV-spec-rules#placement-by-status requires one (edge lens).
+  evidence: docs/capabilities/governance/CAP-GOV-spec-rules.md:228-231; id_convention.py:166-170,539-545; probe scratch/dev/review-01/edge/test_probe_edge.py::test_archive_dir_variants
+  failure_condition: A document under <root>/_archive/<non-archivable>/ gets a remediation without a concrete destination; contract and behavior disagree.
+  suggested_action: Name the derivable destination or narrow the contract so the archive-directories case names the allowed directories.
+  resolution: open
+  severity: P3
+- issue: milestone_id passes the raw frontmatter status to milestone_path_valid while rules lower-case it; an archived 'Done' milestone is rejected by --milestone (edge lens).
+  evidence: packages/devkit-spec/src/devkit_spec/features/proposals/usecases/roadmap.py:26-28; probe scratch/dev/review-01/edge/test_probe_milestone_id.py
+  failure_condition: 'A done milestone with status Done at an archive location: --milestone exits with an argument error instead of the inactive notice.'
+  suggested_action: Pass living_status(found[0].status) and add a case-variant test in test_roadmap.py.
+  resolution: open
+  severity: P3
+- issue: When the written target is absent and the archive counterpart exists but is not a document, derive reports missing-doc instead of not-a-document (edge lens).
+  evidence: packages/devkit-spec/src/devkit_spec/features/entrypoints/services/derive.py:100-101,140-148
+  failure_condition: 'An archived target with broken frontmatter: the skip says missing, pointing the agent at restoring a file.'
+  suggested_action: Compute the skip reason from the counterpart when the written path is absent; add a test.
+  resolution: open
+  severity: P3
+assumptions:
+- 'lenses: contract = spec-review Steps 1-2 (3 findings); edge = Step 3 (5 findings); drift = Step 4 (6 findings); merged where failure conditions coincide'
+- batch snapshot tree dcf883d87eb5e1d6a7a5c6bcb69d718f364f15d4 unchanged after all leaves; HEAD 9953eff34 unchanged
+- check results supplied by the worker were not rerun by reviewers
+unverified_areas:
+- real --staged git snapshot for a milestone git mv (AC-09 tested through targets=)
+- viewer rendering in a browser
+- derive CLI-level probe for AC-07
+checks: {}
+diff_scope:
+  base: 25b696c7e9791f63097fbc7f8310fc8f45ef76e2
+  head: 9953eff343a9a8ac3fbc6e1748f67f4f170fb78b
+activity_effort: high

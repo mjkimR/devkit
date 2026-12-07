@@ -61,8 +61,8 @@ error                                       {"error": {"code", "message"}}
 
 The dashboard loads each section independently: `dashboard-list` supplies the frontmatter that sorts and counts the section, then the body of every eligible entry is read and all cards are shown, with no paging. A failed body read shows its path and error beside the other cards and still counts. Dashboard sections are not cached; Dashboard Refresh clears the source's caches and reloads saved changes. The document index and roadmap are reused for 30 seconds across tab switches. Recursive tree reads list metadata only and omit symlinks and `.git`.
 
-Dashboard and roadmap milestone discovery covers global `docs/roadmap/` and direct
-`docs/packages/<name>/roadmap/` roots, including each flat `_archive/`. Both routes use structural paths without
+Dashboard and roadmap milestone discovery covers global `docs/roadmap/` and `docs/_archive/roadmap/`, the same two
+directories under each direct `docs/packages/<name>/`, and the legacy `roadmap/_archive/` of each root. Both routes use structural paths without
 reading namespace registration, so unregistered directories can appear and namespace config errors do not change
 visibility. Cross-root archived prerequisites and direct proposal membership resolve over the complete set before
 history is filtered. The local filesystem reader applies the symlink exclusions. Missing optional roots are empty; listed-root failures remain visible without erasing successful roots.

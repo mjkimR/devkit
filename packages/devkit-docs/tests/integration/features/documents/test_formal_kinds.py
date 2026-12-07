@@ -201,7 +201,7 @@ def test_parent_owned_artifact_exception_is_narrow(tmp_path: Path, directory: st
     assert check(IdConventionRule(), tmp_path, {f"docs/{directory}/nested/detail.md": "# Independent question\n"})
 
 
-@pytest.mark.contract("CAP-TRACE-code-entrypoints#entrypoint-bearing-documents")
+@pytest.mark.contract("CAP-TRACE-code-entrypoints#entrypoint-bearing-paths")
 def test_design_entrypoints_are_optional_safe_and_canonical(tmp_path: Path) -> None:
     path = role_path("designs", "DESIGN-source")
     files = {path: doc("DESIGN-source", "entrypoints: [src/file.py]\n"), "src/file.py": "x = 1\n"}
@@ -271,7 +271,7 @@ def test_artifact_rename_root_move_split_and_reclassification(tmp_path: Path, ro
         doc("DESIGN-renamed", "aliases: [DESIGN-original]\nrelated_designs: [DESIGN-detail]\n")
     )
     assert not check(IdConventionRule(), tmp_path)
-    # Cross-kind transfer retains retired predecessor; no cross-prefix aliases.
+    # Cross-kind transfer retains the retired predecessor, moved into its root's archive; no cross-prefix aliases.
     ops = tmp_path / other / "operations"
     (ops / "OPS-detail/artifacts").mkdir(parents=True)
     (detail / "data.csv").rename(ops / "OPS-detail/artifacts/data.csv")
@@ -279,6 +279,12 @@ def test_artifact_rename_root_move_split_and_reclassification(tmp_path: Path, ro
     (detail / "design.md").write_text(
         doc("DESIGN-detail", "related_operations: [OPS-detail]\n", "Reclassified as `OPS-detail`.\n", status="retired")
     )
+    assert [v.message for v in check(IdConventionRule(), tmp_path)] == [
+        f'Status "retired" requires the archive: expected {other}/_archive/designs/{AREA}/DESIGN-detail/design.md'
+    ]
+    archived = tmp_path / other / "_archive" / "designs" / AREA / "DESIGN-detail"
+    archived.parent.mkdir(parents=True)
+    detail.rename(archived)
     assert not check(IdConventionRule(), tmp_path)
     assert not check(SpecFormatRule(), tmp_path)
     assert not check(DocumentReferenceRule(), tmp_path)
@@ -676,3 +682,55 @@ def test_rules_fix_writes_a_blank_bundle_anchor_id_and_stale_area(tmp_path: Path
     text = (tmp_path / anchor).read_text()
     assert "id: DESIGN-x\n" in text and "area: core\n" in text and 'id: ""' not in text
     assert [p.relative_to(tmp_path).as_posix() for p in (tmp_path / "docs").rglob("*.md")] == [anchor]
+
+
+@pytest.mark.contract("CAP-TRACE-code-entrypoints#entrypoint-bearing-paths", "CAP-DOCS-document-model#logical-path")
+def test_entrypoint_eligibility_judges_the_logical_path(tmp_path: Path) -> None:
+    capability = "docs/_archive/capabilities/a/CAP-A-x.md"
+    design = "docs/packages/pkg/_archive/designs/a/DESIGN-x/design.md"
+    support = "docs/packages/pkg/_archive/designs/a/DESIGN-x/notes.md"
+    assert entrypoint_bearing(capability) and entrypoint_bearing(design)
+    assert not entrypoint_bearing(support)
+    assert not entrypoint_bearing("docs/_archive/packages/pkg/capabilities/a/CAP-A-x.md")
+    write_files(
+        tmp_path,
+        {
+            capability: "---\nid: CAP-A-x\nstatus: retired\nentrypoints: [src/gone.py]\n---\n",
+            design: doc("DESIGN-x", "entrypoints: [src/gone.py]\n", status="retired", area="a"),
+            support: "---\nentrypoints: [src/gone.py]\n---\nSupport for DESIGN-x.\n",
+        },
+    )
+    assert sorted((v.file, v.message) for v in check(CodeEntrypointsRule(), tmp_path)) == [
+        (path, "Dead code entrypoint: 'src/gone.py' (missing or outside workspace)")
+        for path in sorted([capability, design])
+    ]
+
+
+@pytest.mark.parametrize("root", ["docs", "docs/packages/api"])
+@pytest.mark.contract("CAP-GOV-spec-rules#archive-scope", "CAP-GOV-spec-rules#placement-by-status")
+def test_retiring_a_role_document_moves_it_with_its_support_into_the_archive(tmp_path: Path, root: str) -> None:
+    config = '[[tool.docs.namespaces]]\nname = "api"\npath = "packages/api"\n'
+    files = {".devkit/config.toml": config}
+    for directory, prefix, _ in ROLES:
+        identifier = f"{prefix}-old"
+        files[role_path(directory, identifier, root)] = doc(
+            identifier, body=f"Support of `{identifier}`.\n", status="retired"
+        )
+        files[f"{support_dir(directory, identifier, root)}/data.csv"] = "a,b\n"
+        files[f"{support_dir(directory, identifier, root)}/notes.md"] = f"# Notes\nSupport for `{identifier}`.\n"
+    write_files(tmp_path, files)
+    found = check(IdConventionRule(), tmp_path)
+    assert sorted(v.file for v in found) == sorted(role_path(d, f"{p}-old", root) for d, p, _ in ROLES)
+    assert all(v.message.startswith('Status "retired" requires the archive') and not v.fixable for v in found)
+    for directory, prefix, _ in ROLES:
+        identifier = f"{prefix}-old"
+        source = tmp_path / root / directory
+        target = tmp_path / root / "_archive" / directory
+        target.mkdir(parents=True, exist_ok=True)
+        for name in sorted({p.relative_to(source).parts[0] for p in source.iterdir()}):
+            (source / name).rename(target / name)
+        assert DocumentIndex.load(tmp_path).resolve(identifier).path == role_path(
+            directory, identifier, f"{root}/_archive"
+        )
+    assert not check(IdConventionRule(), tmp_path)
+    assert not check(SpecFormatRule(), tmp_path)

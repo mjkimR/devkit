@@ -608,8 +608,8 @@ def test_misplaced_path_remediation_names_each_kinds_location(tmp_path: Path) ->
     remediations = {v.file: v.remediation for v in violations if v.message.startswith("Invalid partition path")}
     milestone = (
         "Rename or move the file to MS-{slug}.md under docs/roadmap/ or docs/packages/<name>/roadmap/ of a registered"
-        " namespace for planned/active, or under its _archive/ for done/dropped (the ID is the file stem), then run"
-        " `uv run devkit rules fix`"
+        " namespace for planned/active, or under docs/_archive/roadmap/ or docs/packages/<name>/_archive/roadmap/ for"
+        " done/dropped (the ID is the file stem), then run `uv run devkit rules fix`"
     )
     dated = "Move the file to {YYYY-MM}/{YYYYMMDD}-{slug} with the decision or start date, then run `uv run devkit rules fix`"
     living = (
@@ -626,7 +626,7 @@ def test_misplaced_path_remediation_names_each_kinds_location(tmp_path: Path) ->
 
 @pytest.mark.contract("CAP-DOCS-document-model#historical-documents")
 def test_historical_milestone_ids_require_explicit_target(tmp_path: Path) -> None:
-    path = "docs/roadmap/MS-old.md"
+    path = "docs/_archive/roadmap/MS-old.md"
     assert check(RULE, tmp_path, {path: "---\nid: MS-wrong\nstatus: done\n---\n# [MS-wrong] Old\n"}) == []
     assert check(RULE, tmp_path, targets=[path])
 
@@ -702,38 +702,50 @@ def test_fix_keeps_trailing_comments(tmp_path: Path) -> None:
     [
         ("docs/roadmap", "planned", True),
         ("docs/roadmap", "active", True),
-        ("docs/roadmap/_archive", "done", True),
-        ("docs/roadmap/_archive", "dropped", True),
+        ("docs/_archive/roadmap", "done", True),
+        ("docs/_archive/roadmap", "dropped", True),
+        ("docs/_archive/roadmap", "active", False),
+        ("docs/_archive/roadmap", "planned", False),
+        ("docs/roadmap/_archive", "done", False),
+        ("docs/roadmap/_archive", "dropped", False),
         ("docs/roadmap/_archive", "active", False),
         ("docs/roadmap/_archive", "planned", False),
         ("docs/roadmap", "done", False),
         ("docs/roadmap", "dropped", False),
         ("docs/roadmap/2026", "done", False),
         ("docs/roadmap/_archive/2026", "done", False),
+        ("docs/_archive/roadmap/2026", "done", False),
         ("docs/packages/api/roadmap", "planned", True),
         ("docs/packages/api/roadmap", "active", True),
         ("docs/packages/api/roadmap", "done", False),
         ("docs/packages/api/roadmap", "dropped", False),
-        ("docs/packages/api/roadmap/_archive", "done", True),
-        ("docs/packages/api/roadmap/_archive", "dropped", True),
+        ("docs/packages/api/_archive/roadmap", "done", True),
+        ("docs/packages/api/_archive/roadmap", "dropped", True),
+        ("docs/packages/api/_archive/roadmap", "planned", False),
+        ("docs/packages/api/_archive/roadmap", "active", False),
+        ("docs/packages/api/roadmap/_archive", "done", False),
+        ("docs/packages/api/roadmap/_archive", "dropped", False),
         ("docs/packages/api/roadmap/_archive", "planned", False),
         ("docs/packages/api/roadmap/_archive", "active", False),
         ("docs/packages/api/roadmap/2026", "done", False),
         ("docs/packages/web/roadmap", "planned", False),
+        ("docs/packages/web/_archive/roadmap", "done", False),
     ],
 )
+@pytest.mark.contract("CAP-DOCS-document-model#milestone-archive-placement")
 def test_milestone_status_location_pairs(tmp_path: Path, directory: str, status: str, valid: bool) -> None:
     path = f"{directory}/MS-example.md"
     original = f"---\nid: MS-example\nstatus: {status}\n---\n# [MS-example] Example\n"
     files = {path: original, ".devkit/config.toml": _namespaces("api")}
     violations = check(RULE, tmp_path, files, targets=[path], fix=True)
     assert bool([v for v in violations if not v.fixed]) is not valid
+    assert not any(v.fixable for v in violations)
     assert (tmp_path / path).read_text() == original
     assert len(list((tmp_path / "docs").rglob("MS-*.md"))) == 1
 
 
 def test_archived_metadata_repair_and_cross_location_identity_collision(tmp_path: Path) -> None:
-    archive = "docs/roadmap/_archive/MS-example.md"
+    archive = "docs/_archive/roadmap/MS-example.md"
     check(
         RULE,
         tmp_path,
@@ -756,32 +768,38 @@ def test_archived_metadata_repair_and_cross_location_identity_collision(tmp_path
 @pytest.mark.parametrize(
     "path",
     [
-        "docs/packages/api/roadmap/MS-example.md",
-        "docs/packages/api/roadmap/_archive/MS-example.md",
         "docs/packages/api/roadmap/2026/MS-example.md",
+        "docs/packages/api/_archive/roadmap/2026/MS-example.md",
         "docs/packages/web/roadmap/MS-example.md",
+        "docs/packages/web/_archive/roadmap/MS-example.md",
     ],
 )
+@pytest.mark.contract("CAP-DOCS-document-model#milestone-archive-placement")
 def test_misplaced_namespace_milestone_names_both_roots(tmp_path: Path, path: str) -> None:
-    status = "done" if path == "docs/packages/api/roadmap/MS-example.md" else "active"
-    original = f"---\nid: MS-example\nstatus: {status}\n---\n# [MS-example] Example\n"
+    original = "---\nid: MS-example\nstatus: active\n---\n# [MS-example] Example\n"
     files = {path: original, ".devkit/config.toml": _namespaces("api")}
     violations = [v for v in check(RULE, tmp_path, files, targets=[path], fix=True) if not v.fixed]
     assert [v.file for v in violations] == [path]
     assert violations[0].message.startswith("Invalid partition path")
     for text in (violations[0].message, violations[0].remediation):
-        assert "docs/roadmap/" in text and "docs/packages/<name>/roadmap/" in text and "_archive/" in text
+        assert "docs/roadmap/" in text and "docs/packages/<name>/roadmap/" in text
+        assert "docs/_archive/roadmap/" in text and "docs/packages/<name>/_archive/roadmap/" in text
+    assert violations[0].message == (
+        "Invalid partition path: Milestone needs a word-led slug at MS-{slug}.md under docs/roadmap/ or"
+        " docs/packages/<name>/roadmap/ of a registered namespace (planned/active), or under docs/_archive/roadmap/ or"
+        " docs/packages/<name>/_archive/roadmap/ (done/dropped)"
+    )
     assert violations[0].remediation == (
         "Rename or move the file to MS-{slug}.md under docs/roadmap/ or docs/packages/<name>/roadmap/ of a registered"
-        " namespace for planned/active, or under its _archive/ for done/dropped (the ID is the file stem), then run"
-        " `uv run devkit rules fix`"
+        " namespace for planned/active, or under docs/_archive/roadmap/ or docs/packages/<name>/_archive/roadmap/ for"
+        " done/dropped (the ID is the file stem), then run `uv run devkit rules fix`"
     )
     assert (tmp_path / path).read_text() == original
 
 
 def test_namespace_archived_metadata_repair_and_cross_location_identity_collision(tmp_path: Path) -> None:
     config = {".devkit/config.toml": _namespaces("api")}
-    archive = "docs/packages/api/roadmap/_archive/MS-example.md"
+    archive = "docs/packages/api/_archive/roadmap/MS-example.md"
     check(
         RULE,
         tmp_path,
@@ -812,7 +830,7 @@ def test_monorepo_namespace_milestones_pass_with_a_cross_namespace_edge(tmp_path
     files = {
         ".devkit/config.toml": _namespaces("api"),
         "docs/packages/api/roadmap/MS-api-launch.md": _milestone("MS-api-launch", "planned"),
-        "docs/packages/api/roadmap/_archive/MS-api-done.md": _milestone("MS-api-done", "done"),
+        "docs/packages/api/_archive/roadmap/MS-api-done.md": _milestone("MS-api-done", "done"),
         "docs/roadmap/MS-foundation.md": _milestone("MS-foundation", "planned", "depends_on: [MS-api-launch]\n"),
     }
     assert check(RULE, tmp_path, files) == []
@@ -1006,3 +1024,332 @@ def test_bundle_fix_writes_the_directory_id_and_area_without_moving_files(tmp_pa
     assert "# [DESIGN-x] Sample" in _read(tmp_path, anchor)
     assert _read(tmp_path, domain).startswith("---\nid: DOMAIN-y\narea: delivery\n")
     assert sorted(p.relative_to(tmp_path).as_posix() for p in (tmp_path / "docs").rglob("*.md")) == sorted(files)
+
+
+ROOTS = ["docs", "docs/packages/api"]
+_DIRECTORIES = "capabilities/, usecases/, ux/, architecture/, roadmap/, designs/, domain/, operations/"
+
+
+def _capability(identifier: str, status: str, area: str = "a") -> str:
+    return f"---\nid: {identifier}\ntitle: X\narea: {area}\nstatus: {status}\n---\n# [CAP-A-x] X\n"
+
+
+def _placement_free(violations: list[Violation]) -> list[tuple[int, str, bool]]:
+    """``(line, message, fixable)`` of every remaining finding but placement; remediations name the location."""
+    return sorted(
+        (v.line, v.message, v.fixable) for v in violations if not v.message.startswith("Status ") and not v.fixed
+    )
+
+
+def _placements(violations: list[Violation]) -> list[Violation]:
+    return [v for v in violations if not v.fixed and v.message.startswith("Status ")]
+
+
+@pytest.mark.parametrize("root", ROOTS)
+@pytest.mark.contract("CAP-GOV-spec-rules#archive-scope", "CAP-DOCS-document-model#logical-path")
+def test_an_archived_document_gets_the_in_place_findings_and_fixes(tmp_path: Path, root: str) -> None:
+    config = {".devkit/config.toml": _namespaces("api")}
+    current = f"{root}/capabilities/a/CAP-A-x.md"
+    archived = f"{root}/_archive/capabilities/a/CAP-A-x.md"
+    text = _capability("CAP-A-wrong", "retired", area="b")
+    in_place = check(RULE, tmp_path, config | {current: text})
+    (tmp_path / current).unlink()
+    found = check(RULE, tmp_path, {archived: text})
+    assert {v.file for v in found} == {archived}
+    assert not any(v.message.startswith("Status ") for v in found)
+    assert _placement_free(found) == _placement_free(in_place)
+    assert [(v.message, v.fixable) for v in found if "id is" in v.message] == [
+        ('Frontmatter id is "CAP-A-wrong" but the path requires "CAP-A-x"', True)
+    ]
+    area = next(v for v in found if v.message.startswith("Frontmatter area"))
+    assert area.remediation.endswith(f"(or move the file to {root}/_archive/capabilities/b/)")
+    assert _found(check(RULE, tmp_path, fix=True)) == []
+    assert _read(tmp_path, archived).startswith("---\nid: CAP-A-x\ntitle: X\narea: a\nstatus: retired\n")
+    assert sorted(p.relative_to(tmp_path).as_posix() for p in (tmp_path / "docs").rglob("*.md")) == [archived]
+
+
+@pytest.mark.parametrize("root", ROOTS)
+@pytest.mark.contract("CAP-GOV-spec-rules#archive-scope")
+def test_an_archived_path_off_the_grammar_names_its_archive_location(tmp_path: Path, root: str) -> None:
+    flat = f"{root}/_archive/capabilities/CAP-A-flat.md"
+    files = {".devkit/config.toml": _namespaces("api"), flat: _capability("CAP-A-flat", "retired")}
+    assert _found(check(RULE, tmp_path, files)) == [
+        (
+            flat,
+            1,
+            f"Invalid partition path: Capability must be stored at {root}/_archive/capabilities/{{area}}/"
+            "CAP-{AREA}-{slug}.md",
+        )
+    ]
+
+
+@pytest.mark.parametrize("root", ROOTS)
+@pytest.mark.contract("CAP-GOV-spec-rules#archive-scope", "CAP-DOCS-document-model#logical-path")
+def test_archived_role_support_stays_owned_by_its_anchor(tmp_path: Path, root: str) -> None:
+    archive = f"{root}/_archive"
+    bundle = f"{archive}/designs/core/DESIGN-x"
+    files = {
+        ".devkit/config.toml": _namespaces("api"),
+        f"{bundle}/design.md": _role("DESIGN-x", body="[Data](data.csv)\n").replace("active", "retired"),
+        f"{bundle}/data.csv": "a,b\n",
+        f"{bundle}/notes.md": "# Notes\nSupport for `DESIGN-x`.\n",
+        f"{bundle}/README.md": "# Bundle readme\n",
+        f"{archive}/domain/core/DOMAIN-y.md": _role("DOMAIN-y").replace("active", "retired"),
+        f"{archive}/domain/core/DOMAIN-y/artifacts/table.csv": "a,b\n",
+        f"{archive}/domain/core/DOMAIN-y/artifacts/table.md": "# Table\nSupport for `DOMAIN-y`.\n",
+        f"{archive}/operations/OPS-z.md": _role("OPS-z", area=None).replace("active", "retired"),
+        f"{archive}/operations/OPS-z/artifacts/b.png": "png",
+    }
+    assert _found(check(RULE, tmp_path, files)) == []
+    stray = f"{bundle}/detail.md"
+    found = [v for v in check(RULE, tmp_path, {stray: _role("DESIGN-detail")}) if v.file == stray]
+    assert [v.remediation for v in found] == [
+        f"Promote it to a peer bundle {archive}/designs/{{area}}/DESIGN-{{slug}}/design.md with its own ID, or"
+        " remove its ID and name the parent DESIGN-x in its text"
+    ]
+    (tmp_path / stray).unlink()
+    orphan = f"{archive}/designs/core/DESIGN-gone/data.csv"
+    assert _found(check(RULE, tmp_path, {orphan: "a,b\n"})) == [
+        (
+            orphan,
+            1,
+            "Invalid partition path: bundle has no eligible design.md anchor whose ID is the bundle directory name",
+        )
+    ]
+    (tmp_path / orphan).unlink()
+    loose = f"{archive}/domain/core/loose.png"
+    assert _found(check(RULE, tmp_path, {loose: "png"})) == [
+        (loose, 1, f"Invalid partition path: file under {archive}/domain/ fits no DOMAIN document or support path")
+    ]
+
+
+@pytest.mark.parametrize("root", ROOTS)
+@pytest.mark.contract("CAP-GOV-spec-rules#archive-scope")
+def test_an_id_shared_across_the_archive_boundary_is_a_duplicate(tmp_path: Path, root: str) -> None:
+    current = f"{root}/capabilities/a/CAP-A-x.md"
+    archived = f"{root}/_archive/capabilities/a/CAP-A-x.md"
+    files = {
+        ".devkit/config.toml": _namespaces("api"),
+        current: _capability("CAP-A-x", "active"),
+        archived: _capability("CAP-A-x", "retired"),
+    }
+    duplicate = f"Identifier CAP-A-x is duplicated across {current}, {archived}"
+    assert sorted(_found(check(RULE, tmp_path, files))) == sorted([(current, 1, duplicate), (archived, 1, duplicate)])
+
+
+@pytest.mark.parametrize("root", ROOTS)
+@pytest.mark.contract(
+    "CAP-GOV-spec-rules#placement-by-status",
+    "CAP-DOCS-document-model#archive-placement",
+    "CAP-DOCS-document-model#current-placement",
+)
+def test_placement_disagreeing_with_status_is_reported_in_both_directions(tmp_path: Path, root: str) -> None:
+    retired = f"{root}/capabilities/a/CAP-A-old.md"
+    active = f"{root}/_archive/capabilities/a/CAP-A-live.md"
+    milestone = f"{root}/_archive/roadmap/MS-next.md"
+    files = {
+        ".devkit/config.toml": _namespaces("api"),
+        retired: _capability("CAP-A-old", " Retired").replace("[CAP-A-x]", "[CAP-A-old]"),
+        active: _capability("CAP-A-live", "active", area="b").replace("[CAP-A-x]", "[CAP-A-live]"),
+        milestone: "---\nid: MS-next\nstatus: planned\n---\n# [MS-next] Next\n",
+    }
+    found = check(RULE, tmp_path, files)
+    placements = {v.file: v for v in found if v.message.startswith("Status ")}
+    assert {file: v.message for file, v in placements.items()} == {
+        retired: f'Status "retired" requires the archive: expected {root}/_archive/capabilities/a/CAP-A-old.md',
+        active: f'Status "active" requires a location outside the archive: expected {root}/capabilities/a/CAP-A-live.md',
+        milestone: f'Status "planned" requires a location outside the archive: expected {root}/roadmap/MS-next.md',
+    }
+    assert not any(v.fixable for v in placements.values())
+    assert placements[retired].remediation == (
+        f"Move the file to {root}/_archive/capabilities/a/CAP-A-old.md with `git mv` in the change that sets the"
+        " status, repairing its links there, or correct the status; `uv run devkit rules fix` never moves a file"
+    )
+    # The file's other findings are still reported: the area of the active capability. The milestone is on the
+    # milestone layout, so its placement is its only finding.
+    assert _has(found, active, 'Frontmatter area is "b" but the directory requires "a"')
+    assert [v.message for v in found if v.file == milestone] == [placements[milestone].message]
+    check(RULE, tmp_path, fix=True)
+    assert sorted(p.relative_to(tmp_path).as_posix() for p in (tmp_path / "docs").rglob("*.md")) == sorted(
+        [retired, active, milestone]
+    )
+    assert "area: a\n" in _read(tmp_path, active)
+    assert sorted(v.file for v in _placements(check(RULE, tmp_path))) == sorted([retired, active, milestone])
+
+
+@pytest.mark.parametrize("root", ROOTS)
+@pytest.mark.contract("CAP-GOV-spec-rules#placement-by-status", "CAP-DOCS-document-model#archive-placement")
+def test_a_design_bundle_is_placed_by_its_anchor(tmp_path: Path, root: str) -> None:
+    bundle = f"{root}/designs/core/DESIGN-x"
+    files = {
+        ".devkit/config.toml": _namespaces("api"),
+        f"{bundle}/design.md": _role("DESIGN-x").replace("active", "retired"),
+        f"{bundle}/data.csv": "a,b\n",
+        f"{root}/domain/core/DOMAIN-y.md": _role("DOMAIN-y").replace("active", "retired"),
+    }
+    found = check(RULE, tmp_path, files)
+    assert [(v.file, v.message, v.remediation) for v in found] == [
+        (
+            f"{bundle}/design.md",
+            f'Status "retired" requires the archive: expected {root}/_archive/designs/core/DESIGN-x/design.md',
+            f"Move the bundle directory to {root}/_archive/designs/core/DESIGN-x/ with `git mv` in the change that"
+            " sets the status, repairing its links there, or correct the status; `uv run devkit rules fix` never"
+            " moves a file",
+        ),
+        (
+            f"{root}/domain/core/DOMAIN-y.md",
+            f'Status "retired" requires the archive: expected {root}/_archive/domain/core/DOMAIN-y.md',
+            f"Move the file and any DOMAIN-y/artifacts/ subtree to {root}/_archive/domain/core/DOMAIN-y.md with"
+            " `git mv` in the change that sets the status, repairing its links there, or correct the status;"
+            " `uv run devkit rules fix` never moves a file",
+        ),
+    ]
+
+
+@pytest.mark.contract("CAP-GOV-spec-rules#placement-by-status", "CAP-DOCS-document-model#archive-placement")
+def test_placement_is_reported_beside_a_path_issue(tmp_path: Path) -> None:
+    flat = "docs/capabilities/CAP-A-flat.md"
+    found = _found(check(RULE, tmp_path, {flat: _capability("CAP-A-flat", "retired")}))
+    assert found == [
+        (flat, 1, 'Status "retired" requires the archive: expected docs/_archive/capabilities/CAP-A-flat.md'),
+        (flat, 1, "Invalid partition path: Capability must be stored at docs/capabilities/{area}/CAP-{AREA}-{slug}.md"),
+    ]
+
+
+@pytest.mark.contract("CAP-GOV-spec-rules#placement-by-status", "CAP-DOCS-document-model#archive-directories")
+def test_documents_outside_the_archivable_directories_are_misplaced(tmp_path: Path) -> None:
+    decision = "docs/_archive/decisions/2026-12/20261207-x.md"
+    package = "docs/_archive/packages/pkg/capabilities/a/CAP-A-x.md"
+    namespaced = "docs/packages/pkg/_archive/notes/CAP-A-y.md"
+    files = {
+        ".devkit/config.toml": _namespaces("pkg"),
+        decision: "---\nid: ADR-x\nstatus: accepted\n---\n# [ADR-x] X\n",
+        package: _capability("CAP-A-x", "retired"),
+        namespaced: _capability("CAP-A-y", "retired").replace("[CAP-A-x]", "[CAP-A-y]"),
+    }
+    found = check(RULE, tmp_path, files)
+    issue = (
+        "Invalid partition path: document is misplaced under the archive {archive}/, which holds only " + _DIRECTORIES
+    )
+    assert sorted((v.file, v.message, v.fixable) for v in found) == sorted(
+        [
+            (decision, issue.format(archive="docs/_archive"), False),
+            (package, issue.format(archive="docs/_archive"), False),
+            (namespaced, issue.format(archive="docs/packages/pkg/_archive"), False),
+        ]
+    )
+    remediation = next(v.remediation for v in found if v.file == namespaced)
+    assert remediation == (
+        "Move the file with `git mv` to its kind's location under docs/packages/pkg/ (a retired Living Spec document"
+        " to docs/packages/pkg/_archive/<kind directory>/), or remove it; `uv run devkit rules fix` never moves a file"
+    )
+    check(RULE, tmp_path, fix=True)
+    assert all((tmp_path / path).is_file() for path in (decision, package, namespaced))
+
+
+@pytest.mark.contract("CAP-GOV-spec-rules#archive-scope")
+def test_an_unregistered_package_archive_stays_a_plain_directory(tmp_path: Path) -> None:
+    path = "docs/packages/web/_archive/capabilities/a/CAP-A-x.md"
+    assert (
+        check(RULE, tmp_path, {".devkit/config.toml": _namespaces("api"), path: _capability("CAP-A-x", "active")}) == []
+    )
+
+
+def _milestone_heading(document_id: str, status: str, heading: str) -> str:
+    """A milestone whose first H1 token names ``heading`` instead of its ID."""
+    return _milestone(document_id, status).replace(f"# [{document_id}]", f"# [{heading}]")
+
+
+@pytest.mark.parametrize("root", ROOTS)
+@pytest.mark.contract(
+    "CAP-GOV-spec-rules#milestone-placement-errors", "CAP-DOCS-document-model#milestone-archive-placement"
+)
+def test_milestone_placement_errors_are_reported_whenever_targeted(tmp_path: Path, root: str) -> None:
+    from devkit_docs.features.documents import DocumentIndex
+
+    archived = f"{root}/_archive/roadmap/MS-archived.md"
+    legacy = f"{root}/roadmap/_archive/MS-legacy.md"
+    left = f"{root}/roadmap/MS-left.md"
+    active = f"{root}/roadmap/MS-live.md"
+    files = {
+        ".devkit/config.toml": _namespaces("api"),
+        archived: _milestone_heading("MS-archived", "done", "MS-stale"),
+        legacy: _milestone_heading("MS-legacy", "dropped", "MS-stale"),
+        left: _milestone("MS-left", "done"),
+        active: _milestone_heading("MS-live", "active", "MS-other"),
+    }
+    found = check(RULE, tmp_path, files)
+    assert sorted((v.file, v.message, v.fixable) for v in found) == sorted(
+        [
+            (legacy, f'Status "dropped" requires the archive: expected {root}/_archive/roadmap/MS-legacy.md', False),
+            (left, f'Status "done" requires the archive: expected {root}/_archive/roadmap/MS-left.md', False),
+            (active, "Heading token [MS-other] does not match identifier MS-live", True),
+        ]
+    )
+    assert next(v.remediation for v in found if v.file == legacy) == (
+        f"Move the file to {root}/_archive/roadmap/MS-legacy.md with `git mv` in the change that sets the status,"
+        " repairing its links there, or correct the status; `uv run devkit rules fix` never moves a file"
+    )
+    indexed = {document.path for document in DocumentIndex.load(tmp_path).documents}
+    assert {archived, legacy, left, active} <= indexed
+    # A run touching only the active milestone reports only its finding.
+    assert _found(check(RULE, tmp_path, targets=[active])) == [
+        (active, 8, "Heading token [MS-other] does not match identifier MS-live")
+    ]
+    # Naming a historical milestone restores its other findings beside its placement.
+    assert sorted(v.message for v in check(RULE, tmp_path, targets=[legacy])) == [
+        "Heading token [MS-stale] does not match identifier MS-legacy",
+        f'Status "dropped" requires the archive: expected {root}/_archive/roadmap/MS-legacy.md',
+    ]
+    # The fix never moves a milestone nor rewrites a historical one; it repairs the active one in place.
+    check(RULE, tmp_path, fix=True)
+    assert all((tmp_path / path).read_text() == files[path] for path in (archived, legacy, left))
+    assert "# [MS-live] " in _read(tmp_path, active)
+    assert sorted(p.relative_to(tmp_path).as_posix() for p in (tmp_path / "docs").rglob("MS-*.md")) == sorted(
+        [archived, legacy, left, active]
+    )
+
+
+@pytest.mark.parametrize("root", ROOTS)
+@pytest.mark.contract("CAP-GOV-spec-rules#milestone-placement-errors")
+def test_a_done_milestone_sharing_an_id_across_the_archive_boundary_is_a_duplicate(tmp_path: Path, root: str) -> None:
+    current = f"{root}/roadmap/MS-dup.md"
+    archived = f"{root}/_archive/roadmap/MS-dup.md"
+    files = {
+        ".devkit/config.toml": _namespaces("api"),
+        current: _milestone("MS-dup", "active"),
+        archived: _milestone("MS-dup", "done"),
+    }
+    duplicate = f"Identifier MS-dup is duplicated across {current}, {archived}"
+    assert sorted(_found(check(RULE, tmp_path, files))) == sorted([(current, 1, duplicate), (archived, 1, duplicate)])
+    assert _found(check(RULE, tmp_path, targets=[current])) == [(current, 1, duplicate)]
+
+
+@pytest.mark.parametrize("root", ROOTS)
+@pytest.mark.parametrize("archive", ["_archive/roadmap", "roadmap/_archive"])
+@pytest.mark.contract("CAP-DOCS-document-model#milestone-archive-placement")
+def test_a_planned_milestone_under_an_archive_names_its_roadmap(tmp_path: Path, root: str, archive: str) -> None:
+    path = f"{root}/{archive}/MS-next.md"
+    files = {".devkit/config.toml": _namespaces("api"), path: _milestone("MS-next", "planned")}
+    found = check(RULE, tmp_path, files)
+    assert [(v.file, v.message, v.fixable) for v in found] == [
+        (path, f'Status "planned" requires a location outside the archive: expected {root}/roadmap/MS-next.md', False)
+    ]
+
+
+@pytest.mark.parametrize("root", ROOTS)
+@pytest.mark.contract("CAP-DOCS-document-model#milestone-archive-placement")
+def test_reopening_moves_a_milestone_back_and_passes(tmp_path: Path, root: str) -> None:
+    archived = f"{root}/_archive/roadmap/MS-again.md"
+    reopened = f"{root}/roadmap/MS-again.md"
+    files = {
+        ".devkit/config.toml": _namespaces("api"),
+        archived: _milestone("MS-again", "done"),
+        "docs/roadmap/MS-next.md": _milestone("MS-next", "planned", "depends_on: [MS-again]\n"),
+    }
+    assert check(RULE, tmp_path, files) == []
+    (tmp_path / reopened).parent.mkdir(parents=True, exist_ok=True)
+    (tmp_path / archived).rename(tmp_path / reopened)
+    (tmp_path / reopened).write_text(_milestone("MS-again", "active"))
+    assert check(RULE, tmp_path) == []
+    assert check(RULE, tmp_path, targets=[reopened]) == []

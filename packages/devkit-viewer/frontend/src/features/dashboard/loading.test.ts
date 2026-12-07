@@ -59,7 +59,7 @@ describe('dashboard sections', () => {
 		const source = listed([
 			entry('docs/roadmap/MS-b.md', 'id: MS-b\nstatus: planned'),
 			entry('docs/roadmap/MS-c.md', 'id: MS-c\nstatus: active'),
-			entry('docs/roadmap/_archive/MS-d.md', 'id: MS-d\nstatus: done'),
+			entry('docs/_archive/roadmap/MS-d.md', 'id: MS-d\nstatus: done'),
 			entry('docs/roadmap/MS-a.md', 'id: MS-a\nstatus: active'),
 			entry('specs/a/feedback/z.md', 'id: FB-same\nstatus: open\nseverity: friction'),
 			entry('specs/a/feedback/a.md', 'id: FB-same\nstatus: open\nseverity: friction'),
@@ -82,7 +82,7 @@ describe('dashboard sections', () => {
 		const proposals = await loadDashboardSection(source, 'proposals', signal());
 		expect(ids(proposals.documents)).toEqual(['PROP-b', 'PROP-c', 'PROP-a']);
 		const read = vi.mocked(source.blob).mock.calls.map(([path]) => path);
-		expect(read).not.toContain('docs/roadmap/_archive/MS-d.md');
+		expect(read).not.toContain('docs/_archive/roadmap/MS-d.md');
 		expect(read).not.toContain('specs/a/feedback/r.md');
 	});
 

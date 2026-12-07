@@ -1,0 +1,26 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T09:01:46.294447Z'
+status: completed
+review: review-02.yaml
+summary: 'closes review-02: the relocation-batch bullet, the Backlog legacy sentence and CAP-HARN now carry the destination check, parent creation, git mv and same-commit link repair; self-verified under section 2'
+findings:
+- issue: The rewritten existing-history relocation batch and the Backlog legacy-move sentence lack the parent-creation and same-commit link-repair steps; 'git mv only those files' reads as forbidding link edits.
+  evidence: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/milestone-completion.md:41; packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/backlog.md.jinja:80; docs/capabilities/harness/CAP-HARN-agent-guidance.md:457-458
+  failure_condition: 'A project with legacy-archived milestones and no <docs-root>/_archive/roadmap/ runs the relocation batch: git mv exits 128, and current files linking to the legacy path stay broken until RULE-markdown-link.'
+  suggested_action: Give the relocation-batch bullet and the Backlog legacy sentence the close/drop/reopen move steps, narrow 'only those files' to the moved milestones, and pin it in test_milestone_archive_guidance.py.
+  resolution: resolved
+  severity: P3
+assumptions:
+- 'section 2: location only the files the finding names; nature the suggested_action applied as written; contract unchanged (guidance wording only); evidence test_milestone_archive_guidance.py pins parent directory and link repair for both the batch and the Backlog legacy sentence'
+checks:
+  guidance_test: PASS 3 passed
+  test_affected: PASS 3617 passed
+  rules_check: PASS exit=0
+  lint: PASS
+diff_scope:
+  base: 5846014dc6c253bb02c4f1106d8542c4fb14d93e
+  head: d0809fb13045fe4b856fee20480fa3e7bcef770d
+activity_effort: high

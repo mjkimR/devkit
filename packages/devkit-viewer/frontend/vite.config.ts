@@ -37,6 +37,7 @@ export const CONTRACT_RULES = [
 	'CAP-VIEW-repository-viewer#support-inventory',
 	'CAP-VIEW-repository-viewer#support-identity-isolation',
 	'CAP-VIEW-repository-viewer#inventory-budget',
+	'CAP-VIEW-repository-viewer#archived-formal-documents',
 	'CAP-VIEW-repository-viewer#frontend-contract-tags',
 	'CAP-VIEW-repository-viewer#declared-contract-tags',
 	'CAP-VIEW-repository-viewer#frontend-evidence-source',

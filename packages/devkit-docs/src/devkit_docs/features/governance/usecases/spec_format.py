@@ -5,7 +5,9 @@ Checks every document file (``documents.is_document_file``) under the directory 
 is not ``none`` (``docs/capabilities/``, ``docs/usecases/``, ``docs/ux/``, ``docs/architecture/``, ``docs/designs/``,
 ``docs/domain/``, ``docs/operations/``, ``docs/proposals/`` and ``docs/roadmap/``), and under the same Living Spec and
 roadmap directories of every namespace docs root (``docs/packages/<name>/``, registered in
-``[[tool.docs.namespaces]]``), outside ``materials/`` directories, whether or not it declares a well-formed ID:
+``[[tool.docs.namespaces]]``), and under the archive of each of these docs roots (``<root>/_archive/<directory>/``
+for each such directory that is archivable, ``CAP-DOCS-document-model#logical-path``) with the checks and exclusions
+of its logical directory, outside ``materials/`` directories, whether or not it declares a well-formed ID:
 
 - a file without a frontmatter block (fixable);
 - a frontmatter block that does not follow devkit's grammar (unclosed, invalid YAML, not a mapping);
@@ -65,12 +67,14 @@ from devkit_docs.base.layout import (
     is_spec_anchor,
 )
 from devkit_docs.features.documents import (
+    ARCHIVE,
     LIVING_SPEC_STATUSES,
     RETIRED,
     Document,
     DocumentIndex,
     FormatScope,
     KindDefinition,
+    archivable_directories,
     by_prefix,
     definitions,
     field_node,
@@ -330,12 +334,19 @@ def _rewrite_status(text: str, target: str) -> str | None:
 
 def _directories(registered: tuple[Namespace, ...]) -> list[str]:
     """The ``docs/<directory>`` of every kind the rule checks (its ``format_scope`` in the kind table), then the
-    directories of the kinds checked in every docs root under each namespace docs root, in table order."""
+    directories of the kinds checked in every docs root under each namespace docs root, in table order; each
+    archivable directory is followed by its counterpart in that docs root's archive (``<root>/_archive/<directory>``).
+    """
     rows = [row for row in definitions() if row.format_scope is not FormatScope.NONE]
     every_root = [row.directory for row in rows if row.format_scope is FormatScope.EVERY_ROOT]
+    archivable = set(archivable_directories())
+
+    def with_archive(root: str, name: str) -> list[str]:
+        return [f"{root}/{name}", *([f"{root}/{ARCHIVE}/{name}"] if name in archivable else [])]
+
     return [
-        *(f"docs/{row.directory}" for row in rows),
-        *(f"{namespace.docs}/{name}" for namespace in registered for name in every_root),
+        *(path for row in rows for path in with_archive("docs", row.directory)),
+        *(path for namespace in registered for name in every_root for path in with_archive(namespace.docs, name)),
     ]
 
 

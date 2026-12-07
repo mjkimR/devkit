@@ -4,7 +4,7 @@ import RoadmapView from './RoadmapView.svelte';
 import { testSource } from '../../testing/source';
 
 const main: Record<string, string> = {
-	'docs/roadmap/_archive/MS-old.md':
+	'docs/_archive/roadmap/MS-old.md':
 		'---\nid: MS-old\ntitle: Archived milestone\nstatus: done\n---\n# Historical detail\n',
 	'docs/roadmap/MS-b.md': '---\nid: MS-b\ntitle: Main milestone\nstatus: active\n---\n# B\n',
 	'specs/2026-10/20261019-s/spec.md':
@@ -82,5 +82,5 @@ it('opens an archived milestone from the history control using its retained path
 	await fireEvent.click(
 		screen.getByText('Archived milestone').closest('li')!.querySelector('button')!
 	);
-	expect(onOpen).toHaveBeenCalledWith('docs/roadmap/_archive/MS-old.md');
+	expect(onOpen).toHaveBeenCalledWith('docs/_archive/roadmap/MS-old.md');
 });

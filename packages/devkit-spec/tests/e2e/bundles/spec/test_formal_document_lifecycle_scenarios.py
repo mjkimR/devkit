@@ -387,6 +387,16 @@ def test_composed_formal_maintenance(tmp_path: Path, docs_root: str, directory: 
     (e.root / split_data).rename(e.root / receiving_data)
     e.prune(e.root / split_data)
     e.doc(split_path, split, f"Receiving owner `{receiving}`.", status="retired")
+    # Retirement moves the retired node into its docs root's archive in the same change.
+    split_home = home(docs_root, directory, split)
+    archived_split = home(f"{docs_root}/_archive", directory, split)
+    assert not (e.root / archived_split).exists() and not (e.root / f"{archived_split}.md").exists()
+    if directory == "designs" or (e.root / split_home).exists():
+        e.relocate(directory, split_home, archived_split)
+    else:
+        (e.root / archived_split).parent.mkdir(parents=True, exist_ok=True)
+        (e.root / split_path).rename(e.root / f"{archived_split}.md")
+    e.prune(e.root / split_path)
     e.doc(new_parent, renamed, body(new_parent, receiving_data, source_hash), f"aliases: [{identifier}]\n")
     e.write(artifact, f"# Example\nParent `{renamed}`. [data]({e.relative(artifact, receiving_data)}).\n")
     e.doc(router, "DESIGN-router", f"Owner `{renamed}`. [data]({e.relative(router, receiving_data)}).")
@@ -450,6 +460,20 @@ def test_composed_formal_maintenance(tmp_path: Path, docs_root: str, directory: 
         extra = f"aliases: [{identifier}]\nentrypoints: [src/other.py]\n"
         e.doc(new_parent, renamed, history_body, extra, status="retired")
         e.run("git", "add", new_parent)
+    # Retirement moves the document with its support into its docs root's archive and repairs the moved links.
+    archived_home = home(f"{docs_root}/_archive", directory, renamed, area)
+    assert not (e.root / archived_home).exists()
+    e.relocate(directory, new_home, archived_home)
+    e.prune(e.root / new_home)
+    new_parent = canonical(f"{docs_root}/_archive", directory, renamed, area)
+    artifact = support(f"{docs_root}/_archive", directory, renamed, "example.md", area)
+    history_body = f"Historical source src/mechanism.py at commit {retained}. [data]({e.relative(new_parent, receiving_data)}). Useful source src/other.py."
+    e.doc(new_parent, renamed, history_body, extra, status="retired")
+    e.write(
+        artifact,
+        f"# Example\nParent `{renamed}`. [data]({e.relative(artifact, receiving_data)}).\nHistorical source src/mechanism.py at commit {retained}. [live]({e.relative(artifact, 'src/other.py')}).\n",
+    )
+    e.run("git", "add", "-A", "docs")
     e.reconcile_snapshot()
     e.rules(staged=True)
     listed = e.json("docs", "list", kind, "--all-namespaces")["documents"]

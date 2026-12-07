@@ -87,8 +87,9 @@ The docs context owns shared writing instructions, steering discovery and templa
 assets. `uv run devkit remove spec` removes selected assets, not installed Python command extensions.
 A clean document-only runtime installs devkit-docs without devkit-spec.
 
-A milestone lives at one roadmap root, global `docs/roadmap/` or a registered namespace's `docs/packages/<name>/roadmap/`: planned/active at the root and done/dropped in that root's flat `_archive/`.
-The same IDs and aliases resolve in either location; history visibility remains status-derived.
+A milestone lives at one docs root, global `docs/` or a registered namespace's `docs/packages/<name>/`: planned/active in its `roadmap/` and done/dropped in its `_archive/roadmap/`.
+A done or dropped milestone still at the legacy `roadmap/_archive/` stays indexed and is reported as misplaced.
+The same IDs and aliases resolve in every location; history visibility remains status-derived.
 Document rules report invalid placement without moving files or changing lifecycle status.
 
 ## Formal role documents
@@ -97,7 +98,9 @@ Kind.DESIGN (`design`, DESIGN), Kind.DOMAIN (`domain`, DOMAIN) and Kind.OPERATIO
 existing public Kind values. In global or registered package docs roots, write a designs/AREA/DESIGN-slug/design.md
 bundle, domain/AREA/DOMAIN-slug.md or flat operations/OPS-slug.md with id, title, status and a double-quoted English
 summary (plus `area` matching the area directory for a design or domain document), then
-`# [ID] title`. Status is the Living Spec status every Living Spec kind shares: planned, active or retired; history browsing exposes retired documents while resolve/refs still work.
+`# [ID] title`. Status is the Living Spec status every Living Spec kind shares: planned, active or retired; history browsing exposes retired documents while resolve/refs still work. A retired
+document lives under its docs root's archive, `<docs-root>/_archive/<kind-directory>/<remainder>`; the author moves it
+with `git mv`, and the rules judge it by its logical path, the same path without `_archive/`.
 Optional typed related_designs, related_domains and related_operations lists work on every indexed kind. Same-prefix
 aliases retain identity; no reciprocal role links are required. Existing Document/Reference JSON keys stay unchanged.
 

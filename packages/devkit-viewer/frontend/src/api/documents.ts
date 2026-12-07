@@ -6,7 +6,8 @@ import {
 	documentId,
 	identityResolver,
 	isArtifactPath,
-	formalArea
+	formalArea,
+	localDocsPath
 } from './identity';
 import { visibleLines } from './markdown';
 import { parseFrontmatter } from './frontmatter';
@@ -339,7 +340,7 @@ export function renderDocument(
 const STEERING = 'Steering';
 
 export function bookGroup(doc: RepositoryDocument) {
-	const path = doc.path.replace(/^docs\/packages\/[^/]+\//, 'docs/');
+	const path = localDocsPath(doc.path);
 	if (
 		!path.startsWith('docs/') ||
 		/\/(proposals|materials)\//.test(path) ||

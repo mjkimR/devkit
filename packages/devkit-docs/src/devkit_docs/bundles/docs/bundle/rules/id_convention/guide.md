@@ -39,7 +39,7 @@ The ID is the file stem:
 | Capability | `docs/capabilities/{area}/CAP-{AREA}-{slug}.md` | `{AREA}` upper-case letters and digits; `area: {area}` |
 | Use case | `docs/usecases/{area}/UC-{slug}.md` | `area: {area}`; only `README.md` directly under `docs/usecases/` |
 | Architecture | `docs/architecture/ARCH-{slug}.md` or `ARCH-{NN}[-{n}]-{slug}.md` | `{NN}` an arc42 chapter, `{n}` a sub-document (1-9) |
-| Milestone | `MS-{slug}.md` under `docs/roadmap/` or `docs/packages/<name>/roadmap/` of a registered namespace for planned/active; under that root's `_archive/` for done/dropped | no other nesting; an unregistered `docs/packages/<name>/roadmap/` is misplaced |
+| Milestone | `MS-{slug}.md` under `docs/roadmap/` or `docs/packages/<name>/roadmap/` of a registered namespace for planned/active; under that docs root's `_archive/roadmap/` for done/dropped | no other nesting; an unregistered `docs/packages/<name>/roadmap/` is misplaced; a done/dropped milestone at the legacy `roadmap/_archive/` or left in `roadmap/` is reported whenever it is among the run's targets |
 
 The first segment of `{slug}` must contain a letter: `CAP-HARN-001-foo` and `UC-010-bar` are sequence numbers.
 `{NN}` is an arc42 chapter `01`-`11` in arc42's order (`05-1` containers, `05-2` components), except `09` (decisions
@@ -52,14 +52,28 @@ In a monorepo, a package registered in `[[tool.docs.namespaces]]` of `.devkit/co
 under `docs/packages/<name>/` with the same layout (`capabilities/`, `usecases/`, `architecture/`). IDs are
 repository-wide, so a slug is unique across `docs/` and every package.
 
+### Archive placement
+
+A retired capability, use case, UX, architecture, design, domain or operations document lives in its docs root's
+archive at `<docs-root>/_archive/<kind directory>/<remainder>` (`docs/_archive/capabilities/{area}/CAP-{AREA}-{slug}.md`,
+`docs/packages/<name>/_archive/designs/{area}/DESIGN-{slug}/design.md`); a planned or active document, or a planned
+or active milestone, never does. An archive holds only `capabilities/`, `usecases/`, `ux/`, `architecture/`,
+`designs/`, `domain/`, `operations/` and `roadmap/`. An archived file is checked by its logical path, the same path
+without `_archive/`, so it gets the findings and fixes of the same file in place.
+
 ## 2. Cause of Violation
 
 - A path off the convention above (wrong depth, an undated or misdated partition, a non-kebab-case name, a dated
   feedback name inside a bundle, a slug whose first segment is a date or sequence number, chapter 09 or 12, a
-  capability or use case outside an area directory, a milestone outside `docs/roadmap/` and every registered
-  `docs/packages/<name>/roadmap/`, an archived milestone with a live status or vice versa): `Invalid partition
-  path: <what the path must be>`. Nothing else is reported for the file until it is moved; a misplaced milestone
-  stays indexed.
+  capability or use case outside an area directory, a milestone outside the roadmap root and the archive's
+  `roadmap/` of `docs/` and every registered `docs/packages/<name>/`): `Invalid partition path: <what the path must
+  be>`. Nothing else is reported for the file until it is moved; a misplaced milestone stays indexed.
+- A location that disagrees with the status (not fixable, reported in addition to the file's other findings):
+  `Status "<status>" requires the archive: expected <path>` for a retired document or a done or dropped milestone
+  (also one left at the legacy `roadmap/_archive/`), or `Status "<status>" requires a location outside the
+  archive: expected <path>` for a planned or active one.
+- An indexed document under an archive outside its archivable directories (not fixable): `Invalid partition path:
+  document is misplaced under the archive <archive>/, which holds only ...`.
 - No frontmatter (or one never closed): `Missing YAML frontmatter; expected <field>: <ID>`.
 - A frontmatter `id` (`reconcile_id` in `reconcile.md`) other than the path requires (fixable): `Frontmatter <field>
   is "<declared>" but the path requires "<ID>"`.
@@ -84,7 +98,10 @@ repository-wide, so a slug is unique across `docs/` and every package.
 
 1. Move the file to the required path (for a Living Spec document or milestone, the ID is the file stem, for a design
    the bundle directory name; for a dated document, use the decision or start date). `devkit rules fix` never moves
-   files; `devkit docs resolve <ID>` finds a document by ID.
+   files; `devkit docs resolve <ID>` finds a document by ID. For a placement finding, move the file (a design's whole
+   bundle, a domain or operations document with its `<ID>/artifacts/` subtree) across the archive boundary with
+   `git mv` in the change that sets the status, after confirming the destination does not exist, and repair the
+   links that cross it; or correct the status.
 2. **Autofix**: `devkit rules fix` sets the `id` / `reconcile_id` and `area` lines (inserting a missing one: the ID as
    the first header line, `area` after the `id` line) and rewrites the heading token (in a spec bundle file, to
    `SPEC-{slug}`). It never moves a file or changes lifecycle status, never renames a duplicate slug, never

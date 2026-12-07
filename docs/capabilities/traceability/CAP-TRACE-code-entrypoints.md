@@ -65,10 +65,11 @@ entrypoints:
    `?`, `[`, `]`), NUL or a line break. Where a command takes a path argument under this contract, a violation fails
    with `DOCS_ENTRYPOINTS_PATH_INVALID`.
 4. Paths compare by whole segments, case-sensitively: `src/a` covers `src/a/b.py`, not `src/ab`.
-5. **Entrypoint-bearing documents** are the Markdown files under `docs/capabilities/` and `docs/usecases/`, and under
-   the same directories of a namespace docs root `docs/packages/<name>/` (`CAP-DOCS-namespaces`). Design bundle
-   anchors `designs/<area>/DESIGN-<slug>/design.md` also qualify (`ADR-area-scoped-design-bundles`); role README,
-   bundle support and artifact paths do not. DOMAIN/OPS reject entrypoints.
+5. **Entrypoint-bearing paths**: The entrypoint-bearing documents MUST be the Markdown files whose logical path
+   (`CAP-DOCS-document-model#logical-path`) lies under `capabilities/` or `usecases/` of a docs root (`docs/` or a
+   namespace's `docs/packages/<name>/`, `CAP-DOCS-namespaces`), and design bundle anchors whose logical path is
+   `designs/<area>/DESIGN-<slug>/design.md` (`ADR-area-scoped-design-bundles`). Role README, bundle support and
+   artifact paths MUST NOT qualify. DOMAIN and OPS reject entrypoints.
 
 The same contract governs the code paths of the work-scope registry (`CAP-COLL-work-scope-registry`) and the
 rule-level `Entrypoints:` line of a capability rule, whose paths MUST name files, never directories
@@ -125,13 +126,20 @@ joins them.
    included), `excluded-tree` (`.`, `docs/...`, `specs/...`) and `managed-output` (rule 6).
 3. **Candidates**: each path counts once per bundle, with the first task naming it. A candidate under another
    candidate of the same bundle is folded into the shortest such ancestor (`folded_into`).
-4. **Document side**: every `reconcile.md` target (the shape `RULE-reconcile-contract` checks: `targets` of `file`
-   and `resolution`) is a document unless its resolution is `waived` or it is not entrypoint-bearing. A target that
-   is not an indexed document is skipped as `missing-doc` (no such file) or `not-a-document` (an existing file without
-   an ID, with malformed frontmatter, a `README.md` or a template). Eligibility comes from the docs core's
-   `entrypoint_bearing` policy: a design bundle's `design.md` anchor participates; DOMAIN/OPS and README, bundle
-   support and artifact paths are skipped
-   as `not-entrypoint-bearing`. Each document counts once per bundle.
+4. **Reconcile document side**: Every `reconcile.md` target (the shape `RULE-reconcile-contract` checks: `targets` of
+   `file` and `resolution`) MUST be a document unless its resolution is `waived` or it is not entrypoint-bearing.
+   - IF the target file does not exist and its counterpart across the archive boundary exists, THEN derivation MUST
+     use the counterpart. The counterpart keeps the remainder below the archivable directory and adds or removes the
+     docs-root `_archive/` segment (`ADR-docs-root-archive-placement`).
+   - A target or counterpart that is not an indexed document MUST be skipped as `missing-doc` (no such file) or
+     `not-a-document`. `not-a-document` covers an existing file without an ID, with malformed frontmatter, a
+     `README.md` or a template.
+   - Eligibility MUST come from the docs core's `entrypoint_bearing` policy on the logical path. A design bundle's
+     `design.md` anchor participates. DOMAIN/OPS, README, bundle support and artifact paths MUST be skipped as
+     `not-entrypoint-bearing`.
+   - Each bound document MUST count once per bundle, even when the bundle lists both its legacy and its archived
+     path.
+   - Completed bundles MUST NOT be rewritten.
 5. **Pairs**: every document is paired with every candidate. `state` is `declared` when an existing entrypoint equals
    the path or is a directory containing it, else `new`; `exists` tells whether the path is in the working tree.
 6. **Managed outputs**: derivation MUST skip `.devkit/managed`, every descendant and `.devkit/installation.json`,

@@ -181,3 +181,31 @@ def test_retired_living_spec_documents_stay_queryable_and_out_of_default_evidenc
         "search", "slow", "sync", "--mode", "lexical", "--history", "--format", "json", workspace=retired_living
     )
     assert {"UC-old", "UX-old", "ARCH-01-old"} <= {hit["id"] for hit in json.loads(every.stdout)["hits"]}
+
+
+@pytest.mark.contract("CAP-DOCS-document-model#milestone-archive-placement")
+def test_only_completed_spec_bundles_mark_their_directory_as_history(settled: Path, write: Write) -> None:
+    write("specs/2026-10/20261001-done/plan.md", _doc("PLAN-done", status="draft"))
+    write("specs/2026-10/20261001-done/feedback/slow.md", _doc("FB-slow", status="open"))
+    write("docs/_archive/roadmap/MS-old.md", _doc("MS-old", status="done"))
+    write("docs/_archive/roadmap/MS-back.md", _doc("MS-back", status="active"))
+    write("docs/roadmap/MS-left.md", _doc("MS-left", status="dropped"))
+    write("docs/roadmap/MS-live.md", _doc("MS-live", status="active"))
+    write("docs/packages/api/_archive/roadmap/MS-api.md", _doc("MS-api", status="done"))
+    index = DocumentIndex.load(settled)
+    history = [
+        "specs/2026-10/20261001-done/plan.md",
+        "specs/2026-10/20261001-done/notes.txt",
+        "docs/_archive/roadmap/MS-old.md",
+        "docs/roadmap/MS-left.md",
+        "docs/packages/api/_archive/roadmap/MS-api.md",
+    ]
+    current = [
+        "specs/2026-10/20261001-done/feedback/slow.md",
+        "docs/_archive/roadmap/MS-back.md",
+        "docs/roadmap/MS-live.md",
+        "docs/packages/api/capabilities/a/CAP-A-x.md",
+        "docs/packages/api/_archive/roadmap/MS-next.md",
+    ]
+    assert [path for path in history if not index.is_historical_path(path)] == []
+    assert [path for path in current if index.is_historical_path(path)] == []

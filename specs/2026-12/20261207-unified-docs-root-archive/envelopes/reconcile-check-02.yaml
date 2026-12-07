@@ -1,0 +1,55 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T09:12:34.306273Z'
+status: completed
+summary: 'round 2; closes reconcile-check-01; fresh reconcile-reviewer re-verified all nine targets and ten renames: 4 earlier findings resolved, 2 new P3 open'
+findings:
+- issue: CAP-DOCS-namespaces 4.5 Library still describes living_path as namespace-only; it now applies the logical path by default and takes logical=False for milestone placement.
+  evidence: docs/capabilities/documents/CAP-DOCS-namespaces.md:141; packages/devkit-docs/src/devkit_docs/features/documents/services/namespaces.py living_path
+  failure_condition: A library caller follows 4.5, expects archive paths unchanged and judges milestones without logical=False.
+  suggested_action: State in 4.5 that living_path applies the logical path first and that logical=False keeps the archive segment for milestone placement.
+  resolution: resolved
+  severity: P2
+- issue: CAP-GOV-spec-rules#archive-scope applies the logical-path layout to every archivable directory including roadmap, contradicting CAP-DOCS-document-model rule 14's physical-path milestone judgments.
+  evidence: docs/capabilities/governance/CAP-GOV-spec-rules.md:225-227; docs/capabilities/documents/CAP-DOCS-document-model.md:128-134; id_convention.py _milestone
+  failure_condition: 'A reader applies #archive-scope to docs/_archive/roadmap/MS-x.md and expects a placement finding the implementation correctly omits.'
+  suggested_action: 'Limit #archive-scope to the seven Living Spec kind directories; milestones under _archive/roadmap/ follow the Milestone validation contract.'
+  resolution: resolved
+  severity: P2
+- issue: reconcile.md records no glossary assessment for archive, docs root, logical path and archivable directories.
+  evidence: specs/2026-12/20261207-unified-docs-root-archive/reconcile.md; docs/steering/glossary.md
+  failure_condition: A reader looks up 'logical path' or 'archive' in the glossary and finds nothing.
+  suggested_action: Add glossary entries owned by CAP-DOCS-document-model or state why the terms stay capability-local.
+  resolution: resolved
+  severity: P3
+- issue: The reconcile.md CAP-DOCS-document-model row misstates rule 14 as limiting the logical path to Living Spec kind directories.
+  evidence: reconcile.md Contract comparison; CAP-DOCS-document-model.md:128-134; identity.ts ARCHIVED regex
+  failure_condition: A later reviewer concludes _archive/roadmap/ paths have no logical path.
+  suggested_action: 'Reword: rule 14 defines the logical path for every archivable directory; milestone layout, placement and roadmap discovery use the physical path.'
+  resolution: resolved
+  severity: P3
+- issue: The CAP-GOV-spec-rules Milestone validation contract says placement maps the path through living_path with the registered namespaces; living_path now applies the logical path by default while the implementation passes logical=False.
+  evidence: docs/capabilities/governance/CAP-GOV-spec-rules.md:621; id_convention.py _milestone; roadmap.py milestone_id
+  failure_condition: A reader applies the default living_path and judges an archived done milestone as if at docs/roadmap/.
+  suggested_action: Say the path is mapped through living_path without the logical path (logical=False).
+  resolution: open
+  severity: P3
+- issue: The reconcile.md Entrypoints section omits roadmap.py (a file entrypoint of CAP-DLV-proposal-planning) and vite.config.ts (outside frontend/src/).
+  evidence: specs/2026-12/20261207-unified-docs-root-archive/reconcile.md:86; docs/capabilities/delivery/CAP-DLV-proposal-planning.md:20
+  failure_condition: A later reviewer finds a changed source outside every named owner directory.
+  suggested_action: Name roadmap.py as CAP-DLV-proposal-planning's declared file entrypoint and vite.config.ts as build configuration.
+  resolution: open
+  severity: P3
+assumptions:
+- one reviewer, no lens split; contracts and formal items covered
+unverified_areas:
+- test suites not rerun by the reviewer
+- viewer asset spot-checked only
+checks:
+  rules_check: PASS errors=0
+diff_scope:
+  base: 25b696c7e9791f63097fbc7f8310fc8f45ef76e2
+  head: b23f08512f9efad6f01d844676f498141f34cdd2
+activity_effort: high

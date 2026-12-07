@@ -82,8 +82,10 @@ Every document belongs to exactly one namespace:
 
 The rules treat `docs/packages/<name>/` like `docs/`: `RULE-id-convention`, `RULE-spec-format`,
 `RULE-traceability-link`, `RULE-code-entrypoints` and `RULE-document-summary` check its `capabilities/`, `usecases/`,
-`ux/` and `architecture/` directories as they check those of `docs/`; `RULE-id-convention` and `RULE-spec-format`
-check its `roadmap/` (with its flat `_archive/`) as they check `docs/roadmap/`, so a registered namespace keeps its
+`ux/` and `architecture/` directories, and the archivable directories of its `_archive/`
+(`CAP-DOCS-document-model#archive-placement`), as they check those of `docs/`; `RULE-id-convention` and `RULE-spec-format`
+check its `roadmap/` and its `_archive/` (`CAP-DOCS-document-model#archive-placement`) as they check `docs/roadmap/`
+and `docs/_archive/`, so a registered namespace keeps its
 own milestones there (`ADR-namespace-milestone-roots`; `CAP-GOV-spec-rules` Milestone validation contract); `RULE-ux-links` and `RULE-ux-coverage` read its UX
 documents and use cases as the global ones. `RULE-steering-documents` checks a registered namespace's
 `steering/` as it checks `docs/steering/`, per directory and including optional `glossary.md` and `ux-objects.md`;
@@ -137,7 +139,8 @@ path = "services/api"   # the package's source directory
 `devkit_docs.features.documents.services.namespaces`: `select` (the selection of the options or the current directory), `detect` (the namespace
 of a directory), `require` (validate a name), `namespace_resolver` (the namespace of each indexed document),
 `living_path` (`docs/packages/<name>/X` as the `docs/X` it mirrors, for the given namespaces or, given `None`, for
-every `docs/packages/<name>/`) and `docs_roots` (`docs` plus every namespace docs root).
+every `docs/packages/<name>/`, after first applying the logical path of `CAP-DOCS-document-model#logical-path`;
+`logical=False` keeps the archive segment for milestone placement) and `docs_roots` (`docs` plus every namespace docs root).
 `devkit_docs.features.documents.repositories.config.read_docs_config(root).namespaces` reads the registry;
 `devkit_docs.features.documents.models.namespace` holds `Namespace` (`name`, `path` and `docs`, the
 `docs/packages/<name>` root), `GLOBAL` and `PACKAGES_DIR`. The

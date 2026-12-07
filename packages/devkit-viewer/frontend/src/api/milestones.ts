@@ -7,8 +7,13 @@ const safePath = (path: string) =>
 	!path
 		.split('/')
 		.some((part) => !part || part === '.' || part === '..' || part.toLowerCase() === '.git');
+// A docs root's `roadmap/`, its `_archive/roadmap/` and the legacy `roadmap/_archive/`, for `docs/` and each
+// `docs/packages/<name>/`.
 export const isMilestonePath = (path: string) =>
-	safePath(path) && /^docs\/(?:packages\/[^/]+\/)?roadmap\/(?:_archive\/)?MS-[^/]+\.md$/.test(path);
+	safePath(path) &&
+	/^docs\/(?:packages\/[^/]+\/)?(?:roadmap\/(?:_archive\/)?|_archive\/roadmap\/)MS-[^/]+\.md$/.test(
+		path
+	);
 
 /** Shallow structural discovery of the roadmap tab. */
 export async function discoverMilestonePaths(
@@ -36,19 +41,26 @@ export async function discoverMilestonePaths(
 	const docs = root.some((item) => item.type === 'tree' && item.path === 'docs')
 		? await list('docs')
 		: [];
-	const roots = docs
-		.filter((item) => item.type === 'tree' && item.path === 'docs/roadmap')
-		.map((item) => item.path);
-	if (docs.some((item) => item.type === 'tree' && item.path === 'docs/packages'))
+	const hasTree = (entries: TreeItem[], path: string) =>
+		entries.some((item) => item.type === 'tree' && item.path === path);
+	const docsRoots: [string, TreeItem[]][] = [['docs', docs]];
+	if (hasTree(docs, 'docs/packages'))
 		for (const pkg of await list('docs/packages'))
-			if (pkg.type === 'tree')
-				for (const item of await list(pkg.path))
-					if (item.type === 'tree' && item.path === `${pkg.path}/roadmap`) roots.push(item.path);
+			if (pkg.type === 'tree') docsRoots.push([pkg.path, await list(pkg.path)]);
 	const paths: string[] = [];
-	for (const root of roots) {
-		const entries = await list(root);
-		if (entries.some((item) => item.type === 'tree' && item.path === `${root}/_archive`))
-			entries.push(...(await list(`${root}/_archive`)));
+	for (const [root, rootEntries] of docsRoots) {
+		const entries: TreeItem[] = [];
+		if (hasTree(rootEntries, `${root}/roadmap`)) {
+			const roadmap = await list(`${root}/roadmap`);
+			entries.push(...roadmap);
+			if (hasTree(roadmap, `${root}/roadmap/_archive`))
+				entries.push(...(await list(`${root}/roadmap/_archive`)));
+		}
+		if (hasTree(rootEntries, `${root}/_archive`)) {
+			const archive = await list(`${root}/_archive`);
+			if (hasTree(archive, `${root}/_archive/roadmap`))
+				entries.push(...(await list(`${root}/_archive/roadmap`)));
+		}
 		for (const item of entries)
 			if (item.type === 'blob' && isMilestonePath(item.path)) paths.push(item.path);
 	}

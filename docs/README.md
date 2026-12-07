@@ -16,6 +16,8 @@ This project manages its documentation based on **Spec-Driven Development (SDD)*
 | **`designs/`** | Implementation Design | Formal DESIGN IDs for mechanisms, worked examples and datasheets, one bundle per design (`<area>/DESIGN-<slug>/design.md`); parent-owned support lives in the bundle, and independent details are peer bundles |
 | **`domain/`** | Domain Models | Formal DOMAIN IDs for concepts, identities, relationships and lifecycles (`<area>/DOMAIN-<slug>.md`; support under `<ID>/artifacts/`) |
 | **`operations/`** | Operations | Formal OPS IDs for symptom/evidence → existing action owner → normal-state observation (flat `OPS-<slug>.md`; support under `<ID>/artifacts/`) |
+| **`roadmap/`** | Milestones | Planned and active milestone themes (`MS-<slug>.md`); see `roadmap/README.md` |
+| **`_archive/`** | Archive | Retired Living Spec documents and done or dropped milestones, kept resolvable under the same kind directories (`_archive/capabilities/...`, `_archive/roadmap/...`) |
 | **`materials/`** | Reference & Spikes | Technical spikes, benchmarks, external libraries, competitor analysis reports |
 | **`proposals/`** | Proposals | Pre-spec proposals that plan uncertain work (`PROP-<slug>`) |
 | **`development/`** | Development & Collaboration | Local environment setup, Git workflow, commit/PR conventions, CI/CD pipelines, and CLI/API quick references in `development/reference/` |

@@ -43,6 +43,25 @@ documents under the same conventions: ``docs/packages/<name>/capabilities/<area>
 ``docs/capabilities/<area>/CAP-<AREA>-<slug>.md``, and so on. IDs stay repository-wide, so a slug a package shares
 with ``docs/`` or another package is a duplicate. A package's ``materials/`` directory is skipped like
 ``docs/materials/``.
+
+Each docs root's archive (``<root>/_archive/``, ``CAP-DOCS-document-model#logical-path``) holds retired Living Spec
+documents under their kind directories. A file under ``<root>/_archive/<directory>/`` for a Living Spec directory is a
+target judged on its logical path (the path without ``_archive/``): the same grammar, area, heading, support and
+duplicate-ID findings and fixes as the same file in place, reported at its physical path, whose location the path
+remediations name. Placement by status is checked in addition to every other finding, and never fixed: a Living Spec
+document whose status (trimmed, lower-cased) is ``retired`` outside its root's archive, or ``planned`` or ``active``
+inside it, is reported with the expected physical path across the archive boundary (a design bundle by its anchor).
+An indexed document under ``<root>/_archive/`` outside the archivable directories (``docs/_archive/decisions/...``,
+``docs/_archive/packages/<name>/...``) is misplaced under the archive.
+
+Milestones (``CAP-DOCS-document-model#milestone-archive-placement``) are read from each docs root's ``roadmap/``
+(direct files and the legacy ``roadmap/_archive/``) and ``_archive/roadmap/``. A done or dropped milestone outside
+``<root>/_archive/roadmap/`` and a planned or active one under either archive keep their other checks and are reported,
+never fixed, with the expected physical path (``<root>/_archive/roadmap/MS-<slug>.md`` or
+``<root>/roadmap/MS-<slug>.md``); any other location is a path issue. A milestone's placement, path and duplicate-ID
+findings are reported whenever the file is among the run's targets, though it is historical
+(``CAP-GOV-spec-rules#milestone-placement-errors``); its other findings, like every historical file's, only when the
+run names it.
 """
 
 from __future__ import annotations
@@ -50,7 +69,7 @@ from __future__ import annotations
 import re
 from collections.abc import Callable, Iterator
 from contextlib import suppress
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import cache
 from pathlib import Path
 
@@ -60,11 +79,18 @@ from devkit_core.core import FrontmatterError
 from devkit_core.core.frontmatter import FrontmatterBlock, locate, set_field, trailing_comment
 
 from devkit_docs.features.documents import (
+    ARCHIVE,
+    RETIRED,
     Kind,
     KindTableError,
     VisibleLine,
+    archivable_directories,
+    archive_counterpart,
+    archive_root,
     definition,
     definitions,
+    living_status,
+    logical_path,
     milestone_path_valid,
     visible_lines,
 )
@@ -113,13 +139,14 @@ _PATH_REMEDIATIONS = {
     Kind.FEEDBACK: _DATED_REMEDIATION,
     Kind.MILESTONE: (
         f"Rename or move the file to MS-{{slug}}.md under docs/roadmap/ or docs/packages/<name>/roadmap/ of a registered"
-        f" namespace for planned/active, or under its _archive/ for done/dropped (the ID is the file stem), then run"
-        f" `{FIX_COMMAND}`"
+        f" namespace for planned/active, or under docs/_archive/roadmap/ or docs/packages/<name>/_archive/roadmap/ for"
+        f" done/dropped (the ID is the file stem), then run `{FIX_COMMAND}`"
     ),
 }
 _MILESTONE_PATH_ISSUE = (
     "Milestone needs a word-led slug at MS-{slug}.md under docs/roadmap/ or docs/packages/<name>/roadmap/ of a"
-    " registered namespace (planned/active) or under its _archive/ (done/dropped)"
+    " registered namespace (planned/active), or under docs/_archive/roadmap/ or docs/packages/<name>/_archive/roadmap/"
+    " (done/dropped)"
 )
 _LIVING_REMEDIATION = (
     f"Rename or move the file to the required path (the ID is the file stem), then run `{FIX_COMMAND}`"
@@ -127,6 +154,19 @@ _LIVING_REMEDIATION = (
 _BUNDLE_REMEDIATION = (
     "Rename or move the bundle to the required path (the ID is the bundle directory name, the document its {anchor}),"
     f" then run `{FIX_COMMAND}`"
+)
+_CURRENT_STATUSES = frozenset({"planned", "active"})
+_TERMINAL_MILESTONE = frozenset({"done", "dropped"})
+_PLACEMENT_ARCHIVED = 'Status "{status}" requires the archive: expected {expected}'
+_PLACEMENT_CURRENT = 'Status "{status}" requires a location outside the archive: expected {expected}'
+_PLACEMENT_REMEDIATION = (
+    "Move the {moved} to {destination} with `git mv` in the change that sets the status, repairing its links there, or"
+    f" correct the status; `{FIX_COMMAND}` never moves a file"
+)
+_ARCHIVE_DIRECTORY_ISSUE = "document is misplaced under the archive {archive}/, which holds only {directories}"
+_ARCHIVE_DIRECTORY_REMEDIATION = (
+    "Move the file with `git mv` to its kind's location under {root}/ (a retired Living Spec document to"
+    f" {{archive}}/<kind directory>/), or remove it; `{FIX_COMMAND}` never moves a file"
 )
 
 
@@ -178,7 +218,9 @@ def _path_remediation(kind: Kind) -> str:
 class _Target:
     """An identifier target: ``kind`` is ``SPEC`` for every spec bundle file; ``expected_id`` and ``slug`` are set
     when ``path_issue`` is empty; ``expected_area`` is the parent directory of a capability or use case; ``docs_root``
-    is the docs root of a Living Spec document (``docs`` or a namespace's ``docs/packages/<name>``)."""
+    is the directory holding a Living Spec document's kind directory (``docs``, a namespace's
+    ``docs/packages/<name>`` or the archive ``<root>/_archive`` of either), the location its remediations name;
+    ``placement`` is the expected physical path of a document whose location disagrees with its status."""
 
     path: str
     kind: Kind
@@ -189,6 +231,8 @@ class _Target:
     path_issue: str = ""
     docs_root: str = "docs"
     remediation: str = ""  # replaces the kind's path remediation of a ``path_issue``
+    placement: str = ""
+    status: str = ""  # the trimmed, lower-cased status that decides ``placement``
 
     def allowed_tokens(self) -> list[str]:
         """The IDs a first H1 token may name."""
@@ -379,6 +423,42 @@ def _living_spec(path: str, kind: Kind, docs_root: str, registered: tuple[Namesp
     return found
 
 
+def _placement(path: str, status: str | None) -> str:
+    """The expected physical path of the document at ``path`` with ``status`` (trimmed, lower-cased) when its
+    location disagrees with it (``CAP-DOCS-document-model#archive-placement``, ``#current-placement``), else ``""``."""
+    archived = archive_root(path) is not None
+    if status == RETIRED and not archived:
+        return archive_counterpart(path) or ""
+    if status in _CURRENT_STATUSES and archived:
+        return logical_path(path)
+    return ""
+
+
+def _milestone(path: str, docs_root: str, status: str | None, registered: tuple[Namespace, ...]) -> _Target:
+    """The target of a milestone under ``docs_root``: a path issue off the milestone layout, else its ID and, when
+    its location disagrees with its status, the expected physical path (``#milestone-archive-placement``); the legacy
+    ``<root>/roadmap/_archive/`` is on the layout but never the expected path."""
+    stem = _stem(path)
+    slug = stem.removeprefix("MS-")
+    physical = living_path(path, namespaces=registered, logical=False)
+    if not milestone_path_valid(physical, legacy=True):
+        return _Target(path, Kind.MILESTONE, slug=slug, path_issue=_MILESTONE_PATH_ISSUE)
+    expected = path
+    if status in _TERMINAL_MILESTONE:
+        expected = f"{docs_root}/{ARCHIVE}/roadmap/{stem}.md"
+    elif status in _CURRENT_STATUSES:
+        expected = f"{docs_root}/roadmap/{stem}.md"
+    placement = "" if expected == path else expected
+    return _Target(
+        path,
+        Kind.MILESTONE,
+        slug=slug,
+        expected_id=stem,
+        placement=placement,
+        status=(status or "") if placement else "",
+    )
+
+
 def _support_target(path: str, kind: Kind, problem: str, registered: tuple[Namespace, ...]) -> _Target:
     """The target of a role support file with ``problem``; a stray inside a bundle names its promotion."""
     stray = problem == BUNDLE_STRAY.format(prefix=definition(kind).prefix, anchor=definition(kind).layout_anchor)
@@ -412,41 +492,36 @@ def _targets(ctx: RuleContext) -> list[_Target]:
         if len(parts) >= 5 and parts[3] == "feedback" and not path.endswith("/README.md"):
             targets.append(_feedback(path))
     registered = namespaces(ctx)
-    milestone_status = {d.path: d.status for d in document_index(ctx).documents if d.kind is Kind.MILESTONE}
+    milestone_status = {
+        d.path: living_status(d.status) for d in document_index(ctx).documents if d.kind is Kind.MILESTONE
+    }
     for docs_root in docs_roots(registered):
-        for path in _markdown(ctx, f"{docs_root}/roadmap"):
-            if not is_document_file(Path(path).name):
-                continue
-            stem = _stem(path)
-            slug = stem.removeprefix("MS-")
-            status = milestone_status.get(path)
-            if status not in {"planned", "active", "done", "dropped"}:
-                status = None
-            valid = milestone_path_valid(living_path(path, namespaces=registered), status)
-            targets.append(
-                _Target(
-                    path,
-                    Kind.MILESTONE,
-                    slug=slug,
-                    expected_id=stem if valid else "",
-                    path_issue="" if valid else _MILESTONE_PATH_ISSUE,
-                )
-            )
+        for base in (docs_root, f"{docs_root}/{ARCHIVE}"):
+            for path in _markdown(ctx, f"{base}/roadmap"):
+                if is_document_file(Path(path).name):
+                    targets.append(_milestone(path, docs_root, milestone_status.get(path), registered))
+    statuses = {d.path: living_status(d.status) for d in document_index(ctx).documents}
     for docs_root in docs_roots(registered):
-        for row in definitions():
-            if not row.living_spec:
-                continue
-            for path in _markdown(ctx, f"{docs_root}/{row.directory}"):
-                artifact, problem = artifact_state(ctx, path, registered)
-                if artifact:
-                    if problem:
-                        targets.append(_support_target(path, row.kind, problem, registered))
-                elif not path.endswith("/README.md"):
-                    targets.append(_living_spec(path, row.kind, docs_root, registered))
+        for base in (docs_root, f"{docs_root}/{ARCHIVE}"):
+            for row in definitions():
+                if not row.living_spec:
+                    continue
+                for path in _markdown(ctx, f"{base}/{row.directory}"):
+                    artifact, problem = artifact_state(ctx, path, registered)
+                    if artifact:
+                        if problem:
+                            targets.append(_support_target(path, row.kind, problem, registered))
+                    elif not path.endswith("/README.md"):
+                        target = _living_spec(path, row.kind, base, registered)
+                        status = statuses.get(path)
+                        placement = _placement(path, status)
+                        if placement:
+                            target = replace(target, placement=placement, status=status or "")
+                        targets.append(target)
     # Binary support needs an owner too; do not read its contents or pretend it has an ID.
     for docs_root in docs_roots(registered):
-        for row in role_rows():
-            for candidate in ctx.cache.find_files(ctx.workspace_root / docs_root / row.directory, extensions=None):
+        for row, base in ((row, base) for row in role_rows() for base in (docs_root, f"{docs_root}/{ARCHIVE}")):
+            for candidate in ctx.cache.find_files(ctx.workspace_root / base / row.directory, extensions=None):
                 path = ctx.cache.relative_name(candidate)
                 if path.endswith(".md"):
                     continue
@@ -457,7 +532,18 @@ def _targets(ctx: RuleContext) -> list[_Target]:
                     issue, remediation = stray
                     targets.append(_Target(path, row.kind, path_issue=issue, remediation=remediation))
     covered = {target.path for target in targets}
+    archives = [f"{docs_root}/{ARCHIVE}" for docs_root in docs_roots(registered)]
     for document in document_index(ctx).documents:
+        archive = next((a for a in archives if document.path.startswith(f"{a}/")), None)
+        if archive is not None and archive_root(document.path) is None and document.path not in covered:
+            issue = _ARCHIVE_DIRECTORY_ISSUE.format(
+                archive=archive, directories=", ".join(f"{name}/" for name in archivable_directories())
+            )
+            remediation = _ARCHIVE_DIRECTORY_REMEDIATION.format(
+                root=archive.removesuffix(f"/{ARCHIVE}"), archive=archive
+            )
+            targets.append(_Target(document.path, document.kind, path_issue=issue, remediation=remediation))
+            continue
         if document.kind is Kind.MILESTONE and document.path not in covered:
             targets.append(_Target(document.path, Kind.MILESTONE, path_issue=_MILESTONE_PATH_ISSUE))
         if document.kind in ROLE_KINDS and document.path not in covered:
@@ -578,14 +664,20 @@ class IdConventionRule(BaseRule):
         index = document_index(ctx)
         found: list[Violation] = []
 
-        def reportable(path: str) -> bool:
+        def targeted(path: str) -> bool:
             if not ctx.is_file_targeted(path):
                 parent = artifact_parent(path, namespaces(ctx))
                 if ctx.snapshot is None or parent not in ctx.snapshot.deleted:
                     return False
                 if any(match_path(pattern, path) for pattern in ctx.exclude):
                     return False
+            return True
+
+        def current(path: str) -> bool:
             return not index.is_historical_path(path) or explicitly_targeted(ctx, path)
+
+        def reportable(path: str) -> bool:
+            return targeted(path) and current(path)
 
         def add(
             path: str, line: int, message: str, remediation: str, *, column: int = 0, fixable: bool = False
@@ -609,8 +701,12 @@ class IdConventionRule(BaseRule):
             if target.expected_id and (target.kind in unique or target.expected_id.startswith("SPEC-")):
                 owners.setdefault(target.expected_id, []).append(target.path)
         for target in targets:
-            if reportable(target.path):
+            if not targeted(target.path):
+                continue
+            if current(target.path):
                 self._target(ctx, target, owners, add)
+            elif target.kind is Kind.MILESTONE:  # ``CAP-GOV-spec-rules#milestone-placement-errors``
+                self._target(ctx, target, owners, add, history=True)
         for path in _reference_files(ctx):
             if not reportable(path):
                 continue
@@ -625,8 +721,13 @@ class IdConventionRule(BaseRule):
                     )
         return sorted(found, key=lambda v: (v.file, v.line, v.column))
 
-    def _target(self, ctx: RuleContext, target: _Target, owners: dict[str, list[str]], add: Add) -> None:
+    def _target(
+        self, ctx: RuleContext, target: _Target, owners: dict[str, list[str]], add: Add, *, history: bool = False
+    ) -> None:
+        """Every finding of ``target``; with ``history``, only its placement, path and duplicate-ID findings."""
         path = target.path
+        if target.placement:
+            self._placement(target, add)
         if target.path_issue:
             add(
                 path,
@@ -635,6 +736,21 @@ class IdConventionRule(BaseRule):
                 target.remediation or _path_remediation(target.kind),
             )
             return
+        if not history:
+            self._content(ctx, target, add)
+        sharing = owners.get(target.expected_id, [])
+        if len(sharing) > 1:
+            add(
+                path,
+                1,
+                f"Identifier {target.expected_id} is duplicated across {', '.join(sharing)}",
+                "Rename one slug; slugs must be unique per document type across all partitions and areas",
+            )
+
+    @staticmethod
+    def _content(ctx: RuleContext, target: _Target, add: Add) -> None:
+        """The frontmatter, area and heading findings of ``target``."""
+        path = target.path
         text = ctx.cache.read_text(path)
         block = _block(text)
         if block is None:
@@ -700,14 +816,25 @@ class IdConventionRule(BaseRule):
                     "Role heading must be # [ID] title matching frontmatter",
                     f"Write {expected}",
                 )
-        sharing = owners.get(target.expected_id, [])
-        if len(sharing) > 1:
-            add(
-                path,
-                1,
-                f"Identifier {target.expected_id} is duplicated across {', '.join(sharing)}",
-                "Rename one slug; slugs must be unique per document type across all partitions and areas",
-            )
+
+    @staticmethod
+    def _placement(target: _Target, add: Add) -> None:
+        """The non-fixable placement finding of ``target``, naming its expected physical path."""
+        expected, row = target.placement, definition(target.kind)
+        archived = target.status == RETIRED or target.status in _TERMINAL_MILESTONE
+        template = _PLACEMENT_ARCHIVED if archived else _PLACEMENT_CURRENT
+        if row.bundled and expected.endswith(f"/{row.layout_anchor}"):
+            moved, destination = "bundle directory", f"{expected.rsplit('/', 1)[0]}/"
+        elif target.kind in ROLE_KINDS:
+            moved, destination = f"file and any {_stem(target.path)}/artifacts/ subtree", expected
+        else:
+            moved, destination = "file", expected
+        add(
+            target.path,
+            1,
+            template.format(status=target.status, expected=expected),
+            _PLACEMENT_REMEDIATION.format(moved=moved, destination=destination),
+        )
 
     def fix(self, ctx: RuleContext) -> list[str]:
         index = document_index(ctx)

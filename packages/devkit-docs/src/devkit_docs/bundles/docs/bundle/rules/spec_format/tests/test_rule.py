@@ -305,7 +305,7 @@ def test_milestone_status_is_validated_and_created_at_fixed_independently(tmp_pa
 
 def test_archive_format_fix_preserves_status_and_placement(tmp_path: Path) -> None:
     for status in ("done", "dropped"):
-        path = f"docs/roadmap/_archive/MS-{status}.md"
+        path = f"docs/_archive/roadmap/MS-{status}.md"
         original = f"---\nid: MS-{status}\ntitle: History\nstatus: {status}\n---\n# Retained body\n"
         assert check(RULE, tmp_path, {path: original}) == []  # Existing default historical targeting.
         check(RULE, tmp_path, targets=[path], fix=True)
@@ -337,7 +337,7 @@ def test_namespace_milestones_are_checked_like_global_ones(tmp_path: Path) -> No
 
 
 def test_namespace_archive_format_fix_preserves_status_and_placement(tmp_path: Path) -> None:
-    path = "docs/packages/api/roadmap/_archive/MS-done.md"
+    path = "docs/packages/api/_archive/roadmap/MS-done.md"
     original = "---\nid: MS-done\ntitle: History\nstatus: done\n---\n# Retained body\n"
     assert check(RULE, tmp_path, {CONFIG: _namespaces("api"), path: original}) == []
     check(RULE, tmp_path, targets=[path], fix=True)
@@ -357,7 +357,7 @@ def test_monorepo_namespace_milestones_pass_at_both_locations(tmp_path: Path) ->
     files = {
         CONFIG: _namespaces("api"),
         "docs/packages/api/roadmap/MS-api-launch.md": _milestone("MS-api-launch", "planned"),
-        "docs/packages/api/roadmap/_archive/MS-api-done.md": _milestone("MS-api-done", "done"),
+        "docs/packages/api/_archive/roadmap/MS-api-done.md": _milestone("MS-api-done", "done"),
         "docs/roadmap/MS-foundation.md": _milestone("MS-foundation", "planned", "depends_on: [MS-api-launch]\n"),
     }
     assert check(RULE, tmp_path, files) == []
@@ -563,3 +563,64 @@ def test_a_legacy_value_the_fix_cannot_rewrite_is_not_fixable(tmp_path: Path) ->
     found = _status_reports(check(RULE, tmp_path, {path: text}, fix=True))
     assert len(found) == 1 and found[0][2] is False and "rules fix" not in found[0][1]
     assert (tmp_path / path).read_text() == text
+
+
+def _archived(path: str, root: str) -> str:
+    """``path`` (under ``docs/``) moved into the archive of ``root``."""
+    return path.replace("docs/", f"{root}/_archive/", 1)
+
+
+@pytest.mark.parametrize("root", ["docs", "docs/packages/api"])
+@pytest.mark.contract("CAP-GOV-spec-rules#archive-in-scope", "CAP-DOCS-document-model#logical-path")
+@pytest.mark.parametrize("document_id", sorted(LIVING_PATHS))
+def test_an_archived_document_gets_the_checks_of_its_logical_directory(
+    tmp_path: Path, root: str, document_id: str
+) -> None:
+    write_files(tmp_path, {CONFIG: _namespaces("api")})
+    current = LIVING_PATHS[document_id].replace("docs/", f"{root}/", 1)
+    archived = _archived(LIVING_PATHS[document_id], root)
+    text = _living(document_id, "deprecated")
+    in_place = [(v.message, v.fixable) for v in check(RULE, tmp_path, {current: text})]
+    (tmp_path / current).unlink()
+    found = check(RULE, tmp_path, {archived: text})
+    assert in_place and [(v.file, v.message, v.fixable) for v in found] == [
+        (archived, message, fixable) for message, fixable in in_place
+    ]
+    assert _found(check(RULE, tmp_path, fix=True)) == []
+    assert (tmp_path / archived).read_text() == _living(document_id, "retired")
+    assert not (tmp_path / current).exists()
+
+
+@pytest.mark.parametrize("root", ["docs", "docs/packages/api"])
+@pytest.mark.contract("CAP-GOV-spec-rules#archive-in-scope")
+def test_the_archive_keeps_the_scope_exclusions_and_fixes(tmp_path: Path, root: str) -> None:
+    archive = f"{root}/_archive"
+    raw = f"{archive}/usecases/a/UC-raw.md"
+    files = {
+        CONFIG: _namespaces("api"),
+        f"{archive}/designs/a/DESIGN-x/design.md": _living("DESIGN-x", "retired"),
+        f"{archive}/designs/a/DESIGN-x/notes.md": "# Notes\nNo frontmatter, support of DESIGN-x.\n",
+        f"{archive}/domain/a/DOMAIN-x/artifacts/table.md": "# Table\n",
+        f"{archive}/capabilities/a/README.md": "# Area\n",
+        f"{archive}/capabilities/materials/raw.md": "# Material\n",
+        raw: "# Raw use case\n",
+    }
+    assert _found(check(RULE, tmp_path, files)) == [
+        (raw, 1, "document has no YAML frontmatter block (--- ... --- on the first line)")
+    ]
+    assert _found(check(RULE, tmp_path, fix=True)) == []
+    assert (
+        (tmp_path / raw)
+        .read_text()
+        .startswith(f"---\nid: UC-raw\ntitle: Raw use case\nstatus: planned\ncreated_at: {TODAY}\n---\n")
+    )
+
+
+@pytest.mark.contract("CAP-GOV-spec-rules#archive-in-scope")
+def test_a_package_archive_is_checked_only_for_a_registered_namespace(tmp_path: Path) -> None:
+    files = {
+        CONFIG: _namespaces("api"),
+        "docs/packages/web/_archive/capabilities/a/CAP-A-x.md": "# Unregistered\n",
+        "docs/_archive/decisions/2026-12/20261207-x.md": "# Not a format-scoped directory\n",
+    }
+    assert check(RULE, tmp_path, files) == []

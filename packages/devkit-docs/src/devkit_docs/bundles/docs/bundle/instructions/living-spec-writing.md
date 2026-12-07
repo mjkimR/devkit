@@ -21,7 +21,17 @@ description: Read before authoring, editing or reviewing docs/ or specs/ documen
   `target-docs.md` or `spec.md`, not in `docs/`; write a `status: planned` document in `docs/` only when designing
   ahead outside a work unit (Doc-first authoring).
 - To retire a document, set `status: retired` and keep the document: its ID stays resolvable, and default list,
-  search and evidence hide it.
+  search and evidence hide it. In the same commit, move it to its docs root's archive:
+  1. Take the destination `<docs-root>/_archive/<kind-directory>/<remainder>`, where `<docs-root>` is `docs/` or
+     `docs/packages/<name>/` and `<remainder>` is the path below the kind directory. Move a design as its whole
+     `DESIGN-<slug>/` bundle, and a domain or operations document with its `<ID>/artifacts/` subtree.
+  2. If the destination exists, stop without moving. Otherwise create its parent directory and run
+     `git mv <source> <destination>`.
+  3. Repair the relative links of current files that cross the moved boundary, in both directions; leave completed
+     spec bundles, done and dropped milestones and materials as written. Fix links to source files by hand.
+  4. Run `devkit rules check` and fix what `RULE-id-convention` and `RULE-markdown-link` report until it passes.
+- To restore a retired document, set `status: planned` or `active` and move it back out of the archive by the same
+  steps.
 - When behavior or a decision changes, rewrite the affected statements in `docs/` in place, citing the source ID
   (ADR, MAT, SPEC) where the reason matters. Add no dated headings, correction notes ("changed from X to Y") or
   history sections.

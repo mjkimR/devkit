@@ -53,7 +53,7 @@ commit.
 | `RULE-document-reference` | Relation fields hold full IDs of the right kind; references resolve to exactly one document except missing historical feedback IDs; prose uses the code-span form; current documents use canonical IDs, not aliases; no relative links to ID-bearing documents; no duplicate IDs; well-formed, non-colliding aliases; no proposal sharing its slug with a spec; IDs cited in steering files, glossary Owners and the configured quick references resolve; rule citations name a valid slug their capability declares. | Bracket form to code-span form (a rule citation whole); a handed-off `PROP-<slug>` to its canonical spec ID; an alias reference, a steering or quick-reference code-span alias, or a glossary Owner alias to the canonical ID. |
 | `RULE-capability-rule-ids` | Every bold-named rule of a capability yields a non-empty slug, and no two rules of one capability share a slug. | none |
 | `RULE-decision-supersession` | ADR whole and partial replacement status, metadata resolution and reciprocal partial pointers and partial-supersession statements agree; historical ADRs checked, materials excluded, PADRs checked for statements only. | none |
-| `RULE-id-convention` | Dated partitions and path-derived IDs; Living Spec stems; `area` matching the directory; the first H1's ID token; duplicate path-derived IDs; no date- or number-based references. | `id`, `reconcile_id`, `area` and the H1 token aligned to the path. |
+| `RULE-id-convention` | Dated partitions and path-derived IDs; Living Spec stems; `area` matching the directory; archive placement matching the status; the first H1's ID token; duplicate path-derived IDs; no date- or number-based references. | `id`, `reconcile_id`, `area` and the H1 token aligned to the path. |
 | `RULE-spec-format` | Living Spec documents (architecture included), proposals and milestones have a frontmatter block with string `id`, `title`, `status`; a Living Spec status is `planned`, `active` or `retired`; a proposal's `planning_effort` and `dev_effort` are `low`, `medium` or `high`; a proposal's or spec's `namespace` is `global` or registered. | Adds a missing block or missing fields; rewrites `deprecated` to `retired` and case variants of a Living Spec status to lower case. |
 | `RULE-traceability-link` | A use case's `capabilities` and a capability's `usecases` link both ways, unless either end is retired. | Appends the missing reverse ID. |
 | `RULE-task-coverage` | Acceptance-criterion IDs of a spec and the task references of its `tasks.md` cover each other. | none |
@@ -222,14 +222,32 @@ sequence numbers are forbidden (they collide across parallel branches).
   code, inline code, HTML comments and escapes are not checked; Markdown link labels and targets are.
 - Fields are read from their top-level frontmatter lines as written.
 
+1. **Archive scope**: `RULE-id-convention` MUST check the files under each Living Spec kind directory of each
+   supported docs root's archive against the layout of their logical path (`CAP-DOCS-document-model#logical-path`),
+   with the findings and fixes it gives the same file in place. Milestones under the archive's `roadmap/` follow the
+   Milestone validation contract on their physical path.
+2. **Placement by status**: IF a document's location violates `CAP-DOCS-document-model#archive-placement` or
+   `CAP-DOCS-document-model#current-placement`, THEN `RULE-id-convention` MUST report a non-fixable error naming the
+   expected physical path, in addition to the file's other findings. IF it violates
+   `CAP-DOCS-document-model#archive-directories`, THEN the rule MUST report a non-fixable path issue naming the
+   archive and its archivable directories.
+3. **Milestone placement errors**: IF a done or dropped milestone violates
+   `CAP-DOCS-document-model#milestone-archive-placement`, which includes a milestone still at the legacy
+   `<docs-root>/roadmap/_archive/`, or two milestone files declare one ID, THEN `RULE-id-convention` MUST report a
+   non-fixable error whenever the file is among the run's targets (every file in a whole-workspace run), although the
+   milestone is historical: an exception to the explicit-targeting clause of
+   `CAP-DOCS-document-model#historical-documents`, as `RULE-spec-lifecycle` is. A placement remediation names
+   `<docs-root>/_archive/roadmap/MS-<slug>.md`.
+
 ### 3.5 `RULE-spec-format`
 
 Every capability, use case, UX, architecture, design, domain and operations document, proposal and milestone starts
 with a YAML frontmatter block that sets `id`, `title` and `status` as non-blank strings.
 
 - **Scope**: Markdown files under `docs/capabilities/`, `docs/usecases/`, `docs/ux/`, `docs/architecture/`,
-  `docs/designs/`, `docs/domain/`, `docs/operations/`, `docs/proposals/`, `docs/roadmap/`, and the same Living Spec
-  and roadmap directories of each namespace docs root, except `README.md`, templates, directories starting with `.` and
+  `docs/designs/`, `docs/domain/`, `docs/operations/`, `docs/proposals/`, `docs/roadmap/`, the same Living Spec
+  and roadmap directories of each namespace docs root, and those directories under the archive of every docs root
+  (rule 5), except `README.md`, templates, directories starting with `.` and
   `materials/`. Unlike the index, a file is checked even when it declares no ID.
 - MUST report: no block (`---` on the first line, closed by `---`); a malformed block (unclosed, invalid YAML,
   duplicate keys, not a mapping; fixed by hand); a missing, blank or non-string `id`, `title` or `status`; a
@@ -261,6 +279,9 @@ with a YAML frontmatter block that sets `id`, `title` and `status` as non-blank 
    Markdown files under `docs/architecture/` and under the `architecture/` directory of every namespace docs root,
    with the scope exclusions of the other directories, for the frontmatter block, `id`, `title` and `status` checks of
    this section and rules 1-3; the formal role checks do not apply to them (`CAP-DOCS-namespaces` 3.4).
+5. **Archive in scope**: `RULE-spec-format` MUST check the Markdown files under every archivable directory of each
+   supported docs root's archive, with the scope exclusions and checks of their logical directory
+   (`CAP-DOCS-document-model#logical-path`).
 
 ### 3.6 `RULE-traceability-link`
 
@@ -597,9 +618,9 @@ Warnings carry the milestone and member paths, deterministic remediation and the
 
 ### Milestone validation contract
 
-A milestone lives at its roadmap root: `docs/roadmap/` or, for a registered namespace, `docs/packages/<name>/roadmap/` (`ADR-namespace-milestone-roots`). Within that root, MS-<slug>.md holds planned/active and _archive/MS-<slug>.md holds done/dropped, with word-led kebab-case slugs and matching ID/H1. `RULE-id-convention` validates the placement of a namespace milestone by mapping its path through `living_path` with the registered namespaces onto the global layout (`CAP-DOCS-namespaces` 4.5); other nesting, a file under the roadmap directory of an unregistered `docs/packages/<name>/`, and a milestone outside every roadmap root are invalid, and the remediation names both roots. Placement checks never move files or change lifecycle status; invalid archived live documents remain indexed and reportable. Duplicate milestone identities across locations remain errors. Format requires id, title, status and created_at; summary follows the English summary rule. Status is planned/active/done/dropped. Safe fixes fill missing metadata with planned status and created_at; existing invalid statuses need correction by hand.
+A milestone lives at `<docs-root>/roadmap/MS-<slug>.md` while planned or active and at `<docs-root>/_archive/roadmap/MS-<slug>.md` while done or dropped (`CAP-DOCS-document-model#milestone-archive-placement`, `CAP-DOCS-document-model#current-placement`), with word-led kebab-case slugs and matching ID/H1. `RULE-id-convention` validates the placement of a namespace milestone by mapping its physical path through `living_path` with the registered namespaces and without the logical path (`logical=False`) onto the global layout (`CAP-DOCS-namespaces` 4.5) and reports a misplaced one by `CAP-GOV-spec-rules#milestone-placement-errors`; other nesting, a file under the roadmap directory of an unregistered `docs/packages/<name>/`, and a milestone outside every docs root are invalid. Placement checks never move files or change lifecycle status; invalid archived live documents remain indexed and reportable. Duplicate milestone identities across locations remain errors. Format requires id, title, status and created_at; summary follows the English summary rule. Status is planned/active/done/dropped. Safe fixes fill missing metadata with planned status and created_at; existing invalid statuses need correction by hand.
 
-Milestone membership is a scalar existing MS ID on proposal anchors only; legacy SPEC metadata yields no membership edge. Depends_on is an MS-ID list on milestones and a PROP/SPEC-anchor-ID list on proposal/spec anchors. Wrong field locations/shapes/kinds, auxiliary targets, unresolved or duplicate targets and cycles (including self-cycles) are errors. A targeted run checks each typed graph through the complete index and reports participating targeted anchors even when other cycle members are untargeted. Completed SPEC anchors resolve as terminal targets and do not contribute outgoing cycle edges. Exact same-slug handoff fixes also rewrite live incoming depends_on references; they do not infer completion or successors. Decomposed_from/supersedes on anchors are scalar PROP provenance; deleted sources are valid. Done/dropped milestone history follows explicit targeting and is never rewritten automatically.
+Milestone membership is a scalar existing MS ID on proposal anchors only; legacy SPEC metadata yields no membership edge. Depends_on is an MS-ID list on milestones and a PROP/SPEC-anchor-ID list on proposal/spec anchors. Wrong field locations/shapes/kinds, auxiliary targets, unresolved or duplicate targets and cycles (including self-cycles) are errors. A targeted run checks each typed graph through the complete index and reports participating targeted anchors even when other cycle members are untargeted. Completed SPEC anchors resolve as terminal targets and do not contribute outgoing cycle edges. Exact same-slug handoff fixes also rewrite live incoming depends_on references; they do not infer completion or successors. Decomposed_from/supersedes on anchors are scalar PROP provenance; deleted sources are valid. Done/dropped milestone history follows explicit targeting, except `CAP-GOV-spec-rules#milestone-placement-errors`, and is never rewritten automatically.
 
 
 ## Lifecycle applicability during adaptive development
