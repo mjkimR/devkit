@@ -7,145 +7,154 @@ created: 2026-12-07
 depends_on:
   - SPEC-opt-in-contract-evidence
 decomposed_from: PROP-living-spec-status-simplification
-related_capabilities: []
+related_capabilities: [CAP-DOCS-contract-evidence, CAP-VIEW-repository-viewer]
 related_usecases: []
 workflow: sdd-spec-feature
 ---
-<!-- devkit:skeleton -->
 
 # [SPEC-external-evidence-source-scoping] Add scope-aware graceful external evidence sources and Vitest tag CI
 
 ## 1. Problem Statement & Motivation
 
-Handed off from proposal PROP-external-evidence-source-scoping on 2026-12-07.
+Handed off from the accepted proposal on 2026-12-07; the decisions are `ADR-scoped-evidence-sources`,
+`ADR-unavailable-evidence-source`, `ADR-warning-source-keys` and `ADR-opt-in-vitest-contract-tags`.
+
 - **Preserved Materials**: `docs/materials/2026-12/20261207-external-evidence-source-scoping`
-- Target Docs Blueprint: `PROP-external-evidence-source-scoping-target` (Living Spec targets for this plan and reconcile.md)
+- **Target Docs Blueprint**: `PROP-external-evidence-source-scoping-target` (Living Spec targets for this plan and
+  `reconcile.md`)
 
-### 1. Background & Hypothesis
+Evidence sources declared under `[[tool.docs.evidence.sources]]` run on every `devkit docs evidence` and
+`devkit docs show` call whatever the selection, and any failure of one stops the report with `EVIDENCE_SOURCE_FAILED`
+(exit `2`). In this repository the only source, `viewer`, writes keys of `CAP-VIEW-repository-viewer` alone, yet a
+host without Node or `packages/devkit-viewer/frontend/node_modules` gets no report for `--area documents` either, and a
+new worktree must run `npm ci` (`just init && just viewer install`) before its first evidence call. A declared Vitest
+tag naming a renamed rule passes `vitest run` and every CI job; only a local evidence call fails on it, and that fails
+the whole report while a stale pytest marker only warns (`SPEC-opt-in-contract-evidence`).
 
-External evidence sources configured under `[[tool.docs.evidence.sources]]` currently run unconditionally and fail hard
-when unavailable (for example, when Node/frontend dependencies are absent while checking a Python-only capability area).
-Meanwhile, frontend Vitest contract tags (32 dual-maintained tags under `packages/devkit-viewer/`) lack a CI check
-verifying tag validity when tags are present.
-
-**Hypothesis**: Routing `[[tool.docs.evidence.sources]]` by scope so irrelevant sources are skipped, degrading
-gracefully with a deterministic exit code and structured advisory notice when an external source is unavailable, and
-verifying opt-in Vitest contract tags in CI when present makes evidence collection reliable and low-friction across
-polyglot repositories.
+**Hypothesis**: scoping a source by the capabilities its tests name, reporting a source whose toolchain is missing as
+unavailable with a warning and statuses that are right or absent, dropping an invalid source key with the warning a
+stale pytest marker gets, and running a strict evidence report in the CI `viewer` job make evidence collection
+reliable on every host while a stale tag still fails CI.
 
 ## 2. User Stories
 
-- **US-1**: As a developer/agent, I want to implement Add scope-aware graceful external evidence sources and Vitest tag CI so that system capabilities are extended.
+- **US-1**: As an agent reading the evidence of a Python-only capability, I want sources that cannot hold its evidence
+  skipped, so that a report or lookup never needs a toolchain irrelevant to it.
+- **US-2**: As an agent on a host without a source's toolchain, I want the report with what could be collected, a
+  warning naming the missing source and no status that depends on it, so that I can work without guessing whether a
+  rule is untested.
+- **US-3**: As a developer who renamed a rule, I want a stale frontend tag to warn like a stale pytest marker locally
+  and to fail CI, so that one tag never blocks every report and never drifts silently.
+- **US-4**: As a maintainer of this repository, I want a new worktree to need only `just init`, so that Node is needed
+  only for frontend work.
 
 ## 3. Non-Goals
 
-1. **Scope Excluded**: <what this change will not do>
+1. **Scope Excluded**: executing test suites during collection or storing test results in the repository.
+2. **Scope Excluded**: redesigning the `devkit-viewer` UI or renaming computed status tokens.
+3. **Scope Excluded**: deleting ADRs under `docs/decisions/` or rewriting historical `specs/`.
+4. **Scope Excluded**: an `areas`, `namespaces` or `--source` selection of sources, a Node-side rule-ID parser or Node
+   in the `workspace` CI job (`ADR-scoped-evidence-sources`, `ADR-opt-in-vitest-contract-tags`).
+5. **Scope Excluded**: checking the Node version against `engines` in `scripts/viewer.sh` (challenger finding 8 of
+   Planning, waived).
+6. **Scope Excluded**: the document arguments and active-work items of `devkit docs show` (`CAP-DOCS-contract-evidence`
+   section 3.5 rules 9 to 13), which SPEC-active-work-cli-overlay (developed in parallel) owns.
 
 ## 4. Acceptance Criteria & Behavioral Contracts
 
-### [AC-01] <scenario>
-- **Given** <precondition>
-- **When** <action>
-- **Then** <expected result>
+### [AC-01] A source declares its capabilities
+- **Given** a `[[tool.docs.evidence.sources]]` entry with `capabilities` holding capability IDs or aliases
+- **When** `devkit docs evidence` or `devkit docs show <rule ID>` runs
+- **Then** each alias counts as its canonical ID, and an entry whose `capabilities` is empty, not an array of strings,
+  holds a repeated ID, an ID that does not resolve or one naming a document that is not a capability fails with
+  `DOCS_CONFIG_INVALID` naming the value, exit `2`, before any collection runs.
 
-## 5. Carried Proposal Notes
+### [AC-02] A scoped source runs only for its capabilities
+- **Given** a source scoped to CAP-B-y and an unscoped source
+- **When** `devkit docs evidence` naming CAP-A-x, `devkit docs evidence --area <text of CAP-A-x>` or
+  `devkit docs show` on rule First of CAP-A-x runs
+- **Then** the scoped source does not run and the unscoped one runs, exit `0`; with a selection after `ID` arguments
+  and `--area` holding CAP-B-y (or a rule argument of CAP-B-y for `show`) both run, and `--uncovered` and
+  `--status` never change which sources run.
 
-Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+### [AC-03] An out-of-scope key never counts
+- **Given** a source scoped to CAP-A-x that writes a resolvable key of CAP-B-y
+- **When** `devkit docs evidence` runs
+- **Then** the key counts for no rule, one warning `EVIDENCE_MARKER_INVALID` names the source, the key and the code
+  `EVIDENCE_SOURCE_OUT_OF_SCOPE` with the key's first node as `[TARGET]`, and the report exits `0` (`1` under
+  `--strict`).
 
-### 2. Technical Spike Questions
+### [AC-04] An invalid source key warns instead of failing
+- **Given** a source whose index holds a key that is not a rule ID, one that does not resolve, and an `invalid` item
+- **When** `devkit docs evidence` runs
+- **Then** none of them counts, one `EVIDENCE_MARKER_INVALID` per key and per item names the source, the key and its
+  code (`CONTRACT_MARKER_INVALID`, `DOCS_ID_UNRESOLVED`, `DOCS_RULE_UNRESOLVED` or the item's code) with the first node
+  as `[TARGET]`, the report is produced with the valid keys' tests and exits `0` (`1` under `--strict`), no
+  `EVIDENCE_SOURCE_FAILED` is raised, and `devkit docs show` returns no such warning.
 
-- **Q1 (Scope-aware source routing)**: How should `devkit docs evidence` map `--area`, namespace, and document/rule ID
-  filters to `[[tool.docs.evidence.sources]]` entries (`CAP-DOCS-namespaces`, `CAP-DOCS-contract-evidence`) so
-  irrelevant external sources are skipped cleanly?
-- **Q2 (Graceful degradation contract)**: What exact exit code, `--strict` interaction, and structured advisory notice
-  code/format apply when a configured external source cannot run or is unavailable—revising
-  `ADR-evidence-source-failure` (including clause 3's `.devkit/config.toml` `[worktree]`
-  `setup = "just init && just viewer install"` precondition) alongside `ADR-external-evidence-sources` and updating
-  `packages/devkit-docs/README.md`?
-- **Q3 (Opt-in Vitest tag CI)**: How should frontend Vitest contract tags (`ADR-vitest-rule-tags`,
-  `CAP-VIEW-repository-viewer`, `scripts/viewer.sh`, `.github/workflows/ci.yml`) be repositioned as opt-in invariant
-  links and verified in CI when tags are present without reintroducing a 100% coverage requirement—given that
-  `.github/workflows/ci.yml`'s `viewer` job runs `just init viewer` without installing `devkit-docs`, so CI verification
-  against `docs/capabilities/` rule slugs must either run without importing `devkit-docs` in the `viewer` job or run in
-  a step with `devkit-docs` available?
+### [AC-05] An unavailable source degrades the report
+- **Given** a source that exits `69` (after writing an index or not), or whose bare command name is not on `PATH`
+- **When** `devkit docs evidence` runs
+- **Then** the report is produced without that source's tests and with one warning `EVIDENCE_SOURCE_UNAVAILABLE`
+  naming the source and its `capabilities` (or every capability), carrying the last 40 lines of its output and the
+  source's `setup` as `[FIX]` when declared; it exits `0`, `1` under `--strict`.
 
-### 3. Proposed Design & Impact
+### [AC-06] Rules of an unavailable source's scope are uncollected
+- **Given** an unavailable source scoped to CAP-A-x whose rules include one with a counted pytest test, one with a
+  `planned` or `partial` marker and one with neither
+- **When** `devkit docs evidence` runs
+- **Then** the first two keep their computed status, the third prints `status=-` (`"status": null` in JSON), matches
+  no `--status` value, is neither `covered` nor `uncovered` nor kept by `--uncovered`, and `[EVIDENCE_SUMMARY: ...]`
+  carries `uncollected=1` after the status counts (`"uncollected": 1` in the JSON `summary`), so the status counts and
+  `uncollected` add up to `rules`; without an unavailable source it carries `uncollected=0`.
 
-- **Scope-aware `[[tool.docs.evidence.sources]]` routing**: Extend source configuration schema and routing in
-  `CAP-DOCS-namespaces`, `CAP-DOCS-contract-evidence`, `.devkit/config.toml`, and
-  `packages/devkit-docs/src/devkit_docs/features/evidence/` so `--area` and document/rule ID filters run only matching
-  external sources.
-- **Graceful degradation on source failure**: Replace hard-fail behavior when an external source is unavailable with a
-  documented exit code and structured advisory notice—revising `ADR-evidence-source-failure` (including clause 3's
-  `.devkit/config.toml` `[worktree]` `setup = "just init && just viewer install"` precondition) alongside
-  `ADR-external-evidence-sources` via superseding ADRs under `docs/decisions/`, and updating
-  `packages/devkit-docs/README.md`.
-- **Opt-in Vitest contract tags & CI check**: Reposition Vitest contract tags in `packages/devkit-viewer/` and
-  `CAP-VIEW-repository-viewer` as opt-in invariant links (`ADR-vitest-rule-tags`), and wire CI verification
-  (`scripts/viewer.sh`, `.github/workflows/ci.yml`) to validate present Vitest contract tags against
-  `docs/capabilities/` rule slugs—either without importing `devkit-docs` in the `viewer` job (which runs
-  `just init viewer` without installing `devkit-docs`) or in a step with `devkit-docs` available.
+### [AC-07] A lookup keeps the collected evidence of an unavailable source
+- **Given** an unavailable source scoped to the capability of a shown rule
+- **When** `devkit docs show <rule ID>` runs
+- **Then** the lookup lists the pytest tests and the other sources' tests, gives the status of AC-06, returns
+  `EVIDENCE_SOURCE_UNAVAILABLE` and no `RULE_EVIDENCE_UNCOLLECTED`, and exits `0` (`1` under `--strict`).
 
-#### Planning decisions
+### [AC-08] A broken source still fails
+- **Given** a source that exits non-zero other than `69`, a path-like command that cannot start, or a source that
+  exits `0` with no index or a malformed one
+- **When** `devkit docs evidence` runs
+- **Then** it fails with `EVIDENCE_SOURCE_FAILED`, exit `2`, naming the source with the last 40 lines of its output
+  (or the start error) and its `setup` as `[FIX]` when declared; `devkit docs show` prints the lookup without
+  collection with `RULE_EVIDENCE_UNCOLLECTED`, exit `0`.
 
-The planned rules and `target-docs.md` hold the contract; the PADRs hold the reasons.
+### [AC-09] The viewer source reports itself unavailable
+- **Given** a checkout where `node` is not on `PATH` or `packages/devkit-viewer/frontend/node_modules` is missing
+- **When** `scripts/viewer.sh contract-index` runs with `DEVKIT_CONTRACT_INDEX` set
+- **Then** it exits `69` with an error naming the missing piece and `just viewer install` and writes no index, while
+  `lint`, `check`, `test` and `build` without `node_modules` keep exit `2`.
 
-- **Q1, scope routing** (`ADR-scoped-evidence-sources`): a source MAY declare `capabilities`, a list of capability
-  IDs resolved through the shared resolution. `devkit docs evidence` runs a scoped source only when its selection
-  after `ID` arguments and `--area` holds one of them (`--uncovered` and `--status` need statuses, so they never
-  narrow routing); `devkit docs show` uses its rule arguments' capabilities. A key outside the scope never counts and
-  is reported like an invalid key (code `EVIDENCE_SOURCE_OUT_OF_SCOPE`), so a skip can never hide evidence. An unscoped source and the pytest collection always run. `areas`, `namespaces`
-  and a `--source` option were weighed and rejected (no registry for areas, namespaces do not fit global
-  capabilities, a caller-chosen source set makes statuses depend on the caller). `CAP-DOCS-namespaces` is unaffected
-  (it checks only the `evidence` table shape) and left `boundaries.owns`.
-- **Q2, degradation** (`ADR-unavailable-evidence-source`): a source is unavailable when it exits `69` or its bare
-  command name is not on `PATH`; the report continues with warning `EVIDENCE_SOURCE_UNAVAILABLE` (exit `0`, `1` under
-  `--strict`), and a rule in that source's scope with no counted test and no `planned` or `partial` marker gets no
-  status, counts under the always-present `uncollected` and leaves `uncovered` (user decision, q1, over statuses
-  computed as if the source had no tests). Any other process or index failure, a path-like command that cannot start
-  included, stays `EVIDENCE_SOURCE_FAILED` (exit `2`). The repository's worktree setup becomes `just init` (user
-  decision, q2), replacing the user decision of `ADR-evidence-source-failure` clause 3.
-- **Source keys** (`ADR-warning-source-keys`): `SPEC-opt-in-contract-evidence` makes an invalid pytest marker
-  argument the warning `EVIDENCE_MARKER_INVALID` and leaves evidence-source keys to this proposal. Decided: source
-  keys degrade too. A key that is not a rule ID, does not resolve or lies outside the source's `capabilities` never
-  counts and gets one `EVIDENCE_MARKER_INVALID` per key; `devkit docs evidence` still reports, and no key fails
-  `EVIDENCE_SOURCE_FAILED`. Keeping the failure was rejected: a stale frontend tag would block every local report
-  while a stale pytest marker only warns. The CI step's `--strict` still fails on it.
-- **Q3, Vitest tags** (`ADR-opt-in-vitest-contract-tags`): tags become optional (`MAY`); the CI `viewer` job syncs
-  the full workspace (`just init`) and runs `devkit docs evidence` under `--strict` after `just viewer install`, so a
-  stale, unresolved or out-of-scope tag or an unavailable source fails CI, and no tag means an empty index that
-  passes. A `--source` option for a slim environment, Node in the `workspace` job and a Node-side slug parser were
-  rejected.
-- **Dependency** `SPEC-opt-in-contract-evidence` (in Planning): the planned rules name no test-dependent status token,
-  so they hold under its `linked`/`unlinked` tokens and its `review` retirement. Rule "Source key validation" reuses
-  its `EVIDENCE_MARKER_INVALID` warning and the optional `invalid` list of its index format, which exist because it
-  lands first. Consumer guidance naming `EVIDENCE_SOURCE_FAILED` stays with that proposal (layer separation).
-- **Boundary**: added `docs/development/ci-cd.md`, `docs/development/reference/viewer.md`,
-  `guides/INSTALL_GUIDE.md` and `packages/devkit/tests/integration/package/test_viewer_script.py`, which describe or
-  test what changes; added conditionally (only if they still name `EVIDENCE_SOURCE_FAILED` as a skip cause when
-  Development starts) `CAP-DLV-delivery-workflows`, the `spec-sync` skill, the `reconcile-reviewer` role, their
-  guidance test and the bundle receipt `.devkit/installation.json`.
-- **Challenger round 1** (historical Git `bae8d257cd123bb664d2f531ffc1f9f7c76a1d70:docs/proposals/PROP-external-evidence-source-scoping/envelopes/challenger-01.yaml`): findings 1, 2, 4, 5, 6 and 7 folded; finding 3 settled by
-  the answer to q2; finding 8 (a Node older than `engines`) waived: it fails today too, and checking `engines` in `viewer.sh` adds a
-  semver parser for a rare host.
+### [AC-10] The repository scopes its source and checks tags in CI
+- **Given** this repository's configuration and CI workflow
+- **When** they are read
+- **Then** the `viewer` source declares `capabilities = ["CAP-VIEW-repository-viewer"]`, the `[worktree]` setup is
+  `just init`, the CI `viewer` job runs `just init` and, after `just viewer install`, `devkit docs evidence --strict`
+  over its default selection, `devkit docs evidence --strict` exits `0` in a checkout with the frontend dependencies,
+  and the Living Spec makes frontend contract tags optional.
 
-#### Non-Goals
+### [AC-11] The config template and guides describe the scope and the unavailable case
+- **Given** `devkit config template`, `packages/devkit-docs/README.md`, `guides/INSTALL_GUIDE.md`,
+  `docs/development/ci-cd.md` and `docs/development/reference/viewer.md`
+- **When** they are read
+- **Then** the template's source example carries a `capabilities` key with its help, and each guide that describes
+  evidence sources names `capabilities`, exit `69` with `EVIDENCE_SOURCE_UNAVAILABLE`, the `EVIDENCE_MARKER_INVALID`
+  warning of an invalid key and `EVIDENCE_SOURCE_FAILED` for every other failure.
 
-- **Scope Excluded**: Executing test suites during `devkit docs evidence` collection or storing test-run results in the
-  repository.
-- **Scope Excluded**: Redesigning the `devkit-viewer` UI or changing computed status token names (handled in
-  `SPEC-opt-in-contract-evidence`).
-- **Scope Excluded**: Deleting existing ADRs in `docs/decisions/` or rewriting historical `specs/`.
+## 5. Assumptions
 
-### 4. Lifecycle & Retirement Criteria
-
-- Preliminary decisions: `devkit spec proposal padr external-evidence-source-scoping "<title>" --summary "<Y-statement>"`
-  records a PADR in `decisions/`.
-- On acceptance (`plan-accept`): `devkit spec proposal accept external-evidence-source-scoping --by user` records
-  `gate:plan-accept` and `status: accepted`, then the Planning branch is merged; an eligible draft may instead be
-  accepted with `--direct` on the base. Development starts with
-  `devkit spec proposal handoff external-evidence-source-scoping`.
-- On rejection: one base commit deletes this proposal and keeps lasting rejection ADRs, research, open feedback, and
-  prerequisite dispositions with the user's decision and reason in the commit message; then
-  `devkit worktree finish plan-external-evidence-source-scoping --discard` deletes the Planning branch unmerged.
-
+1. The PATH check of AC-05 uses the `PATH` of the process running devkit, the one the source inherits; a bare name
+   found there that still cannot start is broken (AC-08).
+2. `EVIDENCE_SOURCE_OUT_OF_SCOPE` is a per-key code inside the `EVIDENCE_MARKER_INVALID` warning, as
+   `CONTRACT_MARKER_INVALID` and the resolution codes are, and gets no advisory class or row of its own.
+3. `[EVIDENCE_AREA: ...]` lines and `summary.areas` keep their keys: an area's `rules` counts its uncollected rules and
+   its status counts do not; only the summary carries `uncollected` (blueprint section 4.3).
+4. A selection with no capability (an `--area` matching none) runs only the unscoped sources.
+5. The pytest `invalid` items are warned before the source keys, and source keys in source declaration order, each
+   source's keys before its `invalid` items.
+6. `CAP-DLV-delivery-workflows`, the `spec-sync` skill, the `reconcile-reviewer` role and their guidance test no
+   longer name `EVIDENCE_SOURCE_FAILED` at the handoff base, so the conditional boundary for them and
+   `.devkit/installation.json` is not used.
