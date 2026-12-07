@@ -40,4 +40,6 @@ Claude Code, Codex and Antigravity can run disjoint leaf edits concurrently wher
 
 ## 6. Confirmation
 
-Pilot two independent consumers on existing S/M/L work. Verify overlap refusal, admission on an emulated host, post-wave detection of an outside-union write, combined failure and whole-spec review. Exercise attribution when available and confirm that an ordinary union-only run claims none. Resume from the committed handoff and inspect the blocked dirty-worktree case.
+Pilot two independent consumers on existing S/M/L work. Before dispatch, exercise the wave check with a sequential checklist, two disjoint consumers, a canonical overlap and a reserved output. Verify `x-git-actions: [read]` in the source role contract. Compare each generated Claude Code, Codex and Antigravity role with its host settings in the projection matrix. Inspect the rendered prompt for the leaf's edit boundary, permitted checks and prohibitions on Git writes and delegation. Record which hosts support leaf invocation in the pilot.
+
+On an emulated host, verify admission of disjoint leaves, post-wave detection of an outside-union write, combined failure and independent whole-spec review. Exercise attribution when available and record the limits of a union-only run. After multiple green handoffs and a later held attempt, recover the introducing commit of the applicable green entry and check intervening changes. Verify that an unexplained dirty path holds dependent dispatch and that the Host retains the worktree for recovery.

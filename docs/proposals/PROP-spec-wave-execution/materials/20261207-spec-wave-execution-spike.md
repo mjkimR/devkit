@@ -5,7 +5,7 @@ created_at: 2026-12-07
 
 # [MAT-spec-wave-execution-spike] Executing and recovering a verified wave
 
-The parser and CLI observations below come from Planning at `df6ff64fc6050edff7971bcdeec78f40d5a341bc`. The source probe found no local or fetched `dev-*` branch. The confirmed decisions and first challenger review are retained in Git at `2c406ca639899f045c6610b6c37cd7c4bbe75456`. Pilot cases below describe expected results. Live host behavior and elapsed time remain unmeasured.
+The original parser probes came from Planning at `df6ff64fc6050edff7971bcdeec78f40d5a341bc`. The source probe found no local or fetched `dev-*` branch. The confirmed decisions and first challenger review are retained in Git at `2c406ca639899f045c6610b6c37cd7c4bbe75456`. The following source checks use Planning HEAD `1814fba80fd6ceacc9248653f44b7c104415b642`. The pilot tables describe expected results. Live host behavior and elapsed time remain unmeasured.
 
 ## Q1. Task identity, dependency order and literal paths
 
@@ -24,23 +24,72 @@ The in-memory two-task probe produced `(0, 2)` from `count_tasks` and two correc
 
 Inline IDs keep dependency edges stable and the established checklist retains ordinal-based scope evidence. A separate YAML graph keyed by ordinal would redirect an edge when a task is inserted. The comparison holds only for declared paths and known indirect outputs.
 
-## Q2. Persist one handoff and resume at its Git tree
+### CLI ownership and result contract
+
+Register `wave_group` alongside the other spec commands in `packages/devkit-spec/src/devkit_spec/cli.py:16–38`. The worker feature owns the CLI adapter, `CheckWaveUseCase(BaseUseCase)` and graph admission services. The shared task reader belongs in `features/entrypoints/repositories/bundle.py`. Read the Unit's `tasks.md` directly because `load_bundle` also requires `reconcile.md`, which can be absent before dispatch. Update tests in the existing worker and entrypoints integration directories.
+
+`.devkit/architecture.toml:129–130,141` already declares the worker-to-entrypoints dependency, access to the bundle reader and the entrypoints dependency on the checklist scanner. Existing callers include `features/worker/services/extensions.py:12` and `features/worker/usecases/inputs.py:26` in `devkit_spec`. This direction requires no architecture change.
+
+The proposed signature is `devkit spec wave check --unit <dir> [--format text|json]`. The table specifies the complete success output and the first failure reported. Validate graph structure before canonical paths. Within each phase, report the first conflict in declaration order.
+
+| Exit | Condition | Result and corrective action |
+| --- | --- | --- |
+| 0 | Valid graph | Default text stdout is `[WAVE_CHECK: valid]`. JSON stdout is `{"status":"valid"}`. |
+| 0 | Legacy sequential checklist | Default text stdout is `[WAVE_CHECK: sequential]`. JSON stdout is `{"status":"sequential"}`. |
+| 1 | Invalid task identity, graph field or dependency | `SPEC_WAVE_GRAPH_INVALID`. Identify the affected task IDs or checklist locations and the invalid field or edge. Correct the graph and repeat the check. |
+| 1 | Escaping, ambiguous or unresolvable destination | `SPEC_WAVE_PATH_ESCAPE`. Identify the task and declared path. Replace it with an unambiguous repository-relative destination inside the worktree. |
+| 1 | Leaf declaration intersects an orchestrator-owned output | `SPEC_WAVE_RESERVED_OUTPUT`. Identify the task, declaration and reserved path. Remove the output from the assignment and give its production to the orchestrator. |
+| 1 | Same-wave assignments intersect | `SPEC_WAVE_OVERLAP`. Identify both tasks and the conflicting destinations. Narrow the declarations or move one task to a later wave with a dependency. |
+| 2 | Missing or unreadable Unit or `tasks.md`, including invalid UTF-8 | `SPEC_WAVE_UNIT_UNREADABLE`. Identify the input path. Supply a readable Unit containing UTF-8 `tasks.md` and retry. |
+
+Use the CLI `@boundary` and `AdvisoryError` per `ARCH-08-1-agent-output`, `CAP-ADV-agent-advisory-protocol` and `CAP-CLI-agent-cli-toolkit`. On failure, text mode leaves stdout empty and writes the advisory with its code and action to stderr. JSON mode writes one `{"error": <AdvisoryError.to_dict()>}` object to stdout.
+
+## Q2. Leaf implementer projections
+
+`packages/devkit-dist/src/devkit_dist/features/distribution/services/bundles/subagents.py:30` enumerates host-specific projection keys. Its renderer at line 160 omits unsupported roles and annotates emulated/unverified ones. `packages/devkit-spec/tests/integration/bundles/spec/test_role_contracts.py:211` tests the worker's commit authority, and line 419 checks serialized Codex settings and the confinement caveat. `packages/devkit-dist/tests/integration/features/distribution/test_subagent_contracts.py:106` checks generated projections. The Planning and Development worker sources both give the worker commit authority and expose host-specific tool sets at `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/{planning-worker,development-worker}.md.jinja:7`.
+
+Register `[[assets]]` with `id = "implementer"`, `kind = "subagent"` and `source = "subagents/implementer.md.jinja"` in the spec bundle's `bundle.toml`. Add `implementer` to `[presets.core].assets`. The template declares role `implementer`, `x-execution: isolated`, `x-invocation: optional` and `x-git-actions: [read]`. Inherit model and effort. Use the existing spec bundle integration tests in `test_role_contracts.py` for this role.
+
+| Host and contract level | Generated file | Effective host settings |
+| --- | --- | --- |
+| Claude Code · emulated | `.claude/agents/implementer.md` | `tools: [Read, Grep, Glob, Write, Edit, Bash]`. Omit `Agent`. |
+| Codex · emulated | `.codex/agents/implementer.toml` | `sandbox_mode = "workspace-write"`. Codex has no projected `tools` key. |
+| Antigravity · unverified | `.agents/agents/implementer.md` | `tools: [view_file, grep_search, replace_file_content, run_command]`, `commandExecutionPolicy: sandbox`, `subagent: true`, `mainAgent: false`. |
+
+An in-memory `read_contract`/`render_projection` probe confirmed the generated filenames and host fields. The host key lists, role parser and serializers at `subagents.py:28–49,86–96,153–219` accept the proposed template unchanged. The `x-git-actions` field records role authority in the source contract. The leaf brief restricts shell use to permitted read-only checks and forbids delegation and Git writes. None of the rendered fields establish per-file confinement or writer attribution. In the two-file probe, A edited both its own file and B's assigned file. The union comparison passed, while a comparison of A's writes alone identified B's path.
+
+The proposed design permits concurrent disjoint leaves on these hosts. The orchestrator first checks canonical scopes, known outputs and reserved records, then verifies actual changes against their union after all leaves stop. It checks every combined exit and commissions a whole-spec code review. Use independent writer attribution when available. Otherwise record union verification and its limit. An unexplained path outside the union holds the wave. A sibling write entirely inside the union may be visible only to attribution or semantic review. Overlapping assignments are narrowed or serialized. When nested invocation is unavailable, use top-level leaves in direct mode or execute sequentially.
+
+## Q3. Resume at the commit introducing a green handoff
 
 The Unit already has implementation tasks. By contrast, `packages/devkit/src/devkit_agt/features/workflow/models/envelope.py:204` models envelope status, summary, checks, questions and problems. The worker CLI takes run-level evidence (`packages/devkit/src/devkit_agt/features/workflow/cli/envelope.py:191`). The spec procedure requires exactly one worker envelope per run, even on pause (`packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/worker-records.md:5`).
 
 One orchestrator records each attempt under `## Wave handoffs` in `tasks.md`. A green attempt commits the verified source and handoff together. The commit introducing that entry identifies the checked tree. A separate envelope per wave would change run counts and the meaning of an unresolved worker problem.
 
-In the reset drill, locate the commit introducing the latest applicable green entry on the activity branch and verify that it is an ancestor of HEAD. Inspect `git diff <wave-commit>..HEAD` and `git status --porcelain --untracked-files=all`. Check intervening commits, staged, unstaged and untracked paths against the affected prerequisites and outstanding holds. A changed verified input or missing return holds dependent work until repaired and checked. Whole-spec reviewers still read their committed scope.
+Use the activity branch with `tasks` set to the repository-relative path of this Unit's `tasks.md`. Read the committed file with `git show "HEAD:$tasks"`. Parse only active attempt headings under the handoff section. An attempt appends one immutable entry with a unique wave/attempt pair. Choose the last green entry in append order and retain every applicable hold, including later attempts. With no green entry, no dependent has a verified release. For the chosen decimal `N` and `K`, use the exact heading as a count-changing pickaxe query on the activity's first-parent history.
 
-## Q3. Concurrent disjoint leaves on emulated hosts
+```sh
+pattern="^### Wave ${N} / attempt ${K} — green$"
+git log --first-parent --format=%H --pickaxe-regex -S "$pattern" HEAD -- "$tasks"
+```
 
-`packages/devkit-dist/src/devkit_dist/features/distribution/services/bundles/subagents.py:30` enumerates host-specific projection keys. Its renderer at line 160 omits unsupported roles and annotates emulated/unverified ones. `packages/devkit-spec/tests/integration/bundles/spec/test_role_contracts.py:211` tests the worker's commit authority, and line 419 checks serialized Codex settings and the confinement caveat. `packages/devkit-dist/tests/integration/features/distribution/test_subagent_contracts.py:106` checks generated projections. The Planning and Development worker sources both give the worker commit authority and expose host-specific tool sets at `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/{planning-worker,development-worker}.md.jinja:7`.
+Require exactly one hash, `G`. Read the committed file at `G` and its first parent using `git show "$G:$tasks"` and `git show "$G^1:$tasks"` (allow a file first created at `G`). Verify that the selected active heading was added at `G` and that its entry still matches `HEAD`. Require both `git merge-base --is-ancestor "$start" "$G"`, using the entry's recorded starting HEAD, and `git merge-base --is-ancestor "$G" HEAD` to exit 0. A duplicate, edited or ambiguous entry holds dispatch. The heading and source share one commit, so the record needs no self-referential commit hash.
 
-Claude Code projects named tools, Codex projects a sandbox mode, and Antigravity projects tools and a command policy. These fields do not establish per-file confinement or independent per-writer change attribution. A two-file probe where A edited both A and B's assigned files passed a union comparison. Comparing A's writes alone identified B's path. The probe establishes the limit of aggregate evidence.
+Inspect each intervening commit and the net range, followed by index, working tree and untracked files.
 
-The approved choice permits concurrent disjoint leaves on these hosts. The orchestrator first checks canonical scopes, known outputs and reserved records, then verifies actual changes against their union after all leaves stop. It checks every combined exit and commissions a whole-spec code review. Use independent writer attribution when available. Otherwise record union verification and its limit. An unexplained path outside the union holds the wave. A sibling write entirely inside the union may be visible only to attribution or semantic review. Overlapping assignments are narrowed or serialized. When nested invocation is unavailable, use top-level leaves in direct mode or execute sequentially.
+```sh
+git log --first-parent --name-status --no-renames "$G..HEAD"
+git diff --no-renames "$G" HEAD
+git diff --cached --no-renames
+git diff --no-renames
+git status --porcelain=v1 --untracked-files=all
+```
 
-## Q5. Green-wave evidence and recovery
+Disabling rename detection exposes both endpoints as a deletion and an addition. Recheck changed prerequisites and resolve applicable holds before releasing dependents. For example, suppose wave 1 attempt 1 is green at G1, wave 2 attempt 1 is held, wave 2 attempt 2 is green at G2 and wave 3 attempt 1 is held at H3. The selected green commit is G2. H3 remains binding even when it is the latest commit touching `tasks.md`. A read-only probe using the proposal's §4 heading returned its introducing commit `a04f8c2d8f4eaee83300408274af5bf7ab4ddbf8`; the last path change was `1814fba80fd6ceacc9248653f44b7c104415b642`, and the ancestry check exited 0. The multi-handoff sequence is a Development pilot case.
+
+The worker inspection in `packages/devkit-spec/src/devkit_spec/features/worker/usecases/inspect.py:53–70,156–184` and the `worker-records.md:18,25–28,53` procedure distinguish dirty worktrees from outside-range paths. If an unexplained edit survives quiescence, invalidate the wave checks and retain the checkout. The Host holds acceptance on `SPEC_WORKER_WORKTREE_DIRTY`, or `SPEC_WORKER_SCOPE_OUTSIDE` for committed outside paths. Report the last committed HEAD, dirty paths and status of the sole problem envelope. An emergency commit may include only admitted paths and the problem envelope. If safe staging is impossible, report the absent or uncommitted record and preserve the foreign change for authorized recovery.
+
+### Pilot cases for recovery
 
 | Observation | Expected disposition |
 | --- | --- |
