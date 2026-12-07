@@ -27,15 +27,19 @@ only what remains.
 Dependency decisions assumed (cited by proposal ID until they hand off):
 
 - The status decision of `PROP-living-spec-status-unification`: Living Spec kinds use `planned | active | retired`
-  (its `draft` question settled either way), and `active` non-`CAP` bodies stay current-state-only.
+  (`draft` folded into `planned`), `active` non-`CAP` bodies stay current-state-only, and `status: planned` documents
+  come only from Doc-first authoring outside proposals and specs (the adaptive lane of rule 45 is such authoring).
+  It owns the docs bundle seed status comment.
 - The planned-marker decision of `PROP-decouple-planned-rule-markers`: bare `[planned]` and `[partial]` with no work
-  ID, a non-blocking planned inventory in `hygiene`, and the spec bundle's statement that agents never implement planned
-  direction unless the task scopes it in.
+  ID, a non-blocking planned inventory in `hygiene`, the never-implemented-unasked rule in
+  `CAP-DLV-delivery-workflows`, and `ADR-planned-direction-placement` clause 9 left to this proposal.
 - The source-scoping decision of `PROP-external-evidence-source-scoping`: scoped evidence sources with graceful
-  degradation, which the `devkit-docs` README and glossary describe.
+  degradation and the worktree setup change to `just init`, which that proposal describes in the `devkit-docs`
+  README, `docs/development/reference/viewer.md`, `docs/development/ci-cd.md` and the glossary.
 
-The planned rules below use this branch's `[planned: PROP-living-spec-guidance-cleanup]` syntax; the marker
-migration of `PROP-decouple-planned-rule-markers` rewrites them like every other planned rule.
+The planned rules in section 1 use this branch's `[planned: PROP-living-spec-guidance-cleanup]` syntax. After
+`PROP-decouple-planned-rule-markers` lands, Planning keeps rule changes as drafts in this file: on the first turn after
+a refresh brings it, rules 10-13 and 44-46 move here as drafts and both capability files return to the merge base.
 
 ## 1. Capabilities (docs/capabilities/)
 
@@ -81,8 +85,10 @@ migration of `PROP-decouple-planned-rule-markers` rewrites them like every other
   the model.
 - `docs/README.md`, `docs/proposals/README.md`, `docs/development/` (the pages siblings do not own), `packages/devkit-docs/README.md` and `guides/INSTALL_GUIDE.md`: remove stale `[review]`,
   `[planned: <ID>]`, `implemented`/`unverified` rule-status and mandatory-coverage wording that remains.
-- Docs bundle seed (`bundles/docs/bundle/seed/docs/`): the seven `ARCH-*.md` seeds use the landed default status, and
-  `architecture/README.md` lists the landed status vocabulary instead of `draft | active | deprecated`.
+- Docs bundle seed (`bundles/docs/bundle/seed/docs/`): `PROP-living-spec-status-unification` changes the
+  `architecture/README.md` status comment; its records do not name the seven `ARCH-*.md` seeds, which carry
+  `status: draft`. Each seed still carrying a status outside the landed vocabulary takes the landed default
+  (`planned`) here.
 
 ## 5. Decisions (docs/decisions/)
 

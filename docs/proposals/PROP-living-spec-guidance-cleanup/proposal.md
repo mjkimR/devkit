@@ -131,14 +131,29 @@ Dependency assumptions (each cited by proposal ID until it hands off; the Host s
 order):
 
 - **A1**: The status decision of `PROP-living-spec-status-unification` gives Living Spec kinds
-  `planned | active | retired` and keeps `active` non-`CAP` bodies current-state-only; seed statuses follow whatever it
-  settles for `draft`.
-- **A2**: The planned-marker decision of `PROP-decouple-planned-rule-markers` makes markers bare, adds a non-blocking
-  planned inventory to `hygiene`, states in the spec bundle that planned direction is never implemented unasked, and
-  does not itself replace `ADR-planned-direction-placement` clause 9. If it does replace clause 9, Development drops
-  the overlapping clause from this proposal's ADR.
+  `planned | active | retired` with `draft` folded into `planned`, keeps `active` non-`CAP` bodies current-state-only,
+  lets `devkit rules fix` rewrite only `deprecated` to `retired`, and keeps drafts of new non-capability documents of a
+  proposal or spec in its own records, so `status: planned` documents come only from Doc-first authoring outside
+  proposals and specs. The adaptive lane (rule 45) is such authoring. That proposal changes the docs bundle seed
+  `architecture/README.md` status comment but names none of the seven `ARCH-*.md` seeds (`status: draft`); this unit
+  sets any seed still outside the landed vocabulary to `planned`.
+- **A2**: The planned-marker decision of `PROP-decouple-planned-rule-markers` makes markers bare `[planned]`, owns the
+  `hygiene` planned inventory and the `drift-reconciliation` changes, and states the never-implemented-unasked rule
+  (its planned rule **Planned direction is implemented only when scoped** in `CAP-DLV-delivery-workflows`); rule 10
+  here only adds how planned direction is read. It leaves `ADR-planned-direction-placement` clause 9 to this proposal
+  (it supersedes clauses 1-6 only) and keeps `settle-conflicts` and the unmerged rejection procedure. After it lands,
+  Planning writes rule changes as drafts in `target-docs.md`: when a refresh brings it to this branch, the next turn
+  moves rules 10-13 and 44-46 into `target-docs.md` drafts and restores both capability files to the merge base, as
+  its legacy-branch clause requires. Planned commands stay in prose.
 - **A3**: The source-scoping decision of `PROP-external-evidence-source-scoping` is described in the `devkit-docs`
-  README and glossary by that proposal; this one only removes wording it left stale.
+  README and glossary by that proposal; this one only removes wording it left stale. Its worktree setup change to
+  `just init` is fully covered there (`.devkit/config.toml`, `docs/development/reference/viewer.md`,
+  `docs/development/ci-cd.md`); `guides/INSTALL_GUIDE.md` names no worktree setup, and the `just viewer install` in
+  `docs/development/setup.md` is the frontend-change routine, which stays.
+- **A4**: The evidence decision of `PROP-opt-in-contract-evidence` uses `linked`/`unlinked`, retires `[review]` and
+  warns on invalid markers; the glossary item uses that vocabulary.
+- **User decision q1** (`envelopes/answer-01.yaml`): adaptive development folds the agreed shared-interface note into
+  planned markers (`PADR-adaptive-doc-first-direction` option C, rule 44, `UC-advance-an-idea` step 5b5).
 
 Spike answers:
 
