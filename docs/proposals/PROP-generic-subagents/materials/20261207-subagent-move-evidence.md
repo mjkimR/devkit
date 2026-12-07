@@ -58,7 +58,7 @@ Planning turn 1 evidence, read at worktree HEAD `113290f8d` (three read-only sco
 | Test | Pins | Needed change |
 | --- | --- | --- |
 | `packages/devkit-dist/tests/integration/features/distribution/test_guide_bundle.py` (28, 41-48, 60-114) | `role-worker` is the devkit bundle's only subagent, its managed path and three host projections | Drop subagent assertions from the devkit bundle; move projection and contract assertions to a docs bundle test |
-| `packages/devkit-spec/tests/integration/bundles/spec/test_role_contracts.py` (18-30, 43-60, 86-126, 187-220, 375, 489, 601-606) | `ROLES` includes `scout`, `challenger`, `implementer` (and the reviewers); spec managed paths; scout model family | Shrink to spec-kept roles; re-home generic-role checks; check role files instead |
+| `packages/devkit-spec/tests/integration/bundles/spec/test_role_contracts.py` (18-30, 43-60, 86-126, 187-220, 375, 489, 601-606) | `ROLES` includes `scout`, `challenger`, `implementer` and the four reviewers; spec managed paths; scout model family | Shrink to spec-kept roles (workers, `git-operator`, `triage`, `decomposer`); re-home generic-role checks; check role files, including the `code-reviewer` probe path |
 | `packages/devkit-spec/tests/integration/bundles/spec/test_workflows.py` (28, 67-76, 513) | Stage roles projected at `.devkit/managed/spec/subagents/{role}.md`; `subagents/challenger.md` text | Resolve stage roles through the new vocabulary; read role files |
 | `packages/devkit-spec/tests/integration/bundles/spec/test_effort_procedure.py` (100, 185) | Reviewer and challenger contract text | Read the spec role files |
 | `packages/devkit-spec/tests/integration/bundles/spec/test_steering_guidance.py` (15-16, 39) | Every spec subagent's contract text by glob | Glob shrinks; re-home moved checks |
@@ -88,3 +88,24 @@ Planning turn 1 evidence, read at worktree HEAD `113290f8d` (three read-only sco
 | `ARCH-08-2-resource-taxonomy` | `agent-subagent`, mechanized row | No change |
 | `CAP-DLV-deep-research`, `-uiux-improvement`, `-design-exploration`, `-idea-discovery` | Rules naming `role-worker` | No change; name kept |
 | `docs/development/reference/distribution.md` | Lines 282-295 | Mirror the devkit bundle change |
+
+## 5. Codex sandbox for folded reviewers (Planning turn 2)
+
+Recorded for Q5, where the user folded all four spec reviewers into `reviewer`.
+
+- Current OpenAI Codex documentation ("Subagents", <https://learn.chatgpt.com/docs/agent-configuration/subagents>,
+  read 2026-12-07 by the Host) states that a subagent inherits the parent session's sandbox and that an agent file's
+  `sandbox_mode` does not override it. This is documentation evidence only; no live Codex run checked it.
+- devkit already projects `challenger`, `reconcile-reviewer` and `ux-reviewer` to Codex as `emulated`: the projected
+  `.codex/agents/challenger.toml` line 5 says "The host does not enforce the contract's boundaries itself", the
+  meaning `CAP-DIST-agent-projections` gives `emulated` (lines 70-71).
+- So `sandbox_mode: read-only` in today's read-only reviewer contracts gives no Codex-enforced guarantee, and dropping
+  it for `reviewer` (the `code-reviewer` setting, which `code-reviewer.md` lines 15-17 leave unset so tests can write
+  caches) weakens nothing. The guard on every host stays the caller's before/after snapshot comparison
+  (`spec-delegate/SKILL.md` lines 31-33), which misses ignored paths. On Claude Code, Bash can still write unless the
+  project's `permissions.deny` blocks it, as with each read-only reviewer today.
+- `code-reviewer` writes throwaway probes under the ignored probe path the payload names (`code-reviewer.md`
+  Procedure step 4); the `reviewer` fixed limit therefore allows probes inside the probe path class a role file
+  permits, and only the `code-reviewer` role file permits one.
+- Folded roles share the `docs:reviewer` model level: a project `[subagents.roles."spec:<reviewer>"]` entry stops
+  validating after upgrade, a release-note item.

@@ -20,10 +20,9 @@ targets:
 
 # Living Spec targets for `PROP-generic-subagents`
 
-The drafts assume the recommended answers of the open questions in `proposal.md` §2: the critique subagent is
-`reviewer` (Q1), `reconcile-reviewer` and `ux-reviewer` fold into it while `code-reviewer` stays a spec subagent (Q5),
-a `roles_dir` file is an overlay only when it declares `subagent:` (Q6), and `document-writing` cites the
-`doc-writer` role file (Q7). Development applies the answered choices. Evidence:
+The drafts apply the user's answers in `proposal.md` §2: the critique subagent is `reviewer` (Q1), all four spec
+reviewers fold into it with the `code-reviewer` host settings (Q5), a `roles_dir` file is an overlay only when it
+declares `subagent:` (Q6), and `document-writing` cites the `doc-writer` role file (Q7). Evidence:
 `materials/20261207-subagent-move-evidence.md`. Placement decision: `PADR-generic-subagents-in-docs-bundle`.
 
 ## CAP-DIST-agent-projections
@@ -51,14 +50,19 @@ assigns one then stops that delegation and reports the cause."
    before any text, that a role file and the payload may narrow its read and write boundaries and set its return
    fields but never widen them, and that the child returns `needs_input` when the payload contradicts the role file.
    `packages/devkit-docs/tests/integration/bundles/docs/`.
-4. **Fixed variant limits**: A generic subagent contract MUST state its fixed limit: `reviewer` writes nothing;
-   `scout` writes only inside the artifact path class its role file permits, at the instance the payload names; and
-   `implementer` edits only its assigned paths and never delegates.
+4. **Fixed variant limits**: A generic subagent contract MUST state its fixed limit: `reviewer` modifies, stages and
+   commits nothing except throwaway probes inside the probe path class its role file permits, at the instance the
+   payload names; `scout` writes only inside the artifact path class its role file permits, at the instance the
+   payload names; and `implementer` edits only its assigned paths and never delegates.
    `packages/devkit-docs/tests/integration/bundles/docs/`.
 5. **Bundle role files**: WHERE a bundle specializes a generic subagent, it MUST ship each role file as a managed
    document at `.devkit/managed/<bundle>/roles/<role>.md` whose frontmatter names `role`, `subagent` (a generic
    subagent) and an optional `skill`; a skill-local role stays in its skill's `roles/` directory.
    `packages/devkit-spec/tests/integration/bundles/spec/test_role_contracts.py`.
+6. **Reviewer host settings**: The `reviewer` contract MUST set no Codex `sandbox_mode`, so it runs in the parent
+   session's sandbox, and MUST state that its write boundary rests on the caller's before/after snapshot comparison
+   on every host.
+   `packages/devkit-docs/tests/integration/bundles/docs/`.
 
 ## CAP-DIST-content-packages
 
@@ -85,19 +89,20 @@ subagent body loads spec context.
 ## CAP-DLV-delivery-roles
 
 §4.1 opening becomes: "One Markdown role file per spec support role (`CAP-DIST-agent-projections`), spawned on the
-generic subagent its frontmatter names; `planning-worker`, `development-worker`, `git-operator`, `code-reviewer`,
-`triage` and `decomposer` stay spec subagent contracts." The role table gains a "Subagent" column: `challenger`,
-`reconcile-reviewer` and `ux-reviewer` → `reviewer`; `scout` → `scout`; `implementer` → `implementer`;
-`code-reviewer` and the workers → their own contract. The `Skill` column reads from the role file. The implementer
+generic subagent its frontmatter names; `planning-worker`, `development-worker`, `git-operator`, `triage` and
+`decomposer` stay spec subagent contracts." The role table gains a "Subagent" column: `challenger`, `code-reviewer`,
+`reconcile-reviewer` and `ux-reviewer` → `reviewer`; `scout` → `scout`; `implementer` → `implementer`; the workers,
+`git-operator`, `triage` and `decomposer` → their own contract. The `Skill` column reads from the role file. The implementer
 host table moves to `CAP-DIST-agent-projections`, which this document cites. The scout `level: compact` sentence
 names the generic `scout`, and a sentence states that roles on one generic subagent share its model level. "The
 contract body is the role's prompt" becomes "The role file or contract body is the role's assignment contract",
 keeping the same content split.
 
-1. **Spec role files**: The `spec` bundle MUST ship role files for `challenger`, `scout`, `implementer`,
-   `reconcile-reviewer` and `ux-reviewer`, each directing the child to run `devkit get-context spec` once and return
-   the fields of its envelope kind; the envelope kinds stay `challenger`, `scout`, `reconcile-check` and `ux-review`,
-   and the implementer keeps its factual return.
+1. **Spec role files**: The `spec` bundle MUST ship role files for `challenger`, `code-reviewer`, `scout`,
+   `implementer`, `reconcile-reviewer` and `ux-reviewer`, each directing the child to run `devkit get-context spec`
+   once and return the fields of its envelope kind; the envelope kinds stay `challenger`, `review`, `scout`,
+   `reconcile-check` and `ux-review`, the `code-reviewer` role file keeps its probe path, and the implementer keeps
+   its factual return.
    `packages/devkit-spec/tests/integration/bundles/spec/test_role_contracts.py`.
 2. **Spawn by role file**: WHEN delegating a role that `[DELEGATE]` resolves to a role file, the caller MUST read host
    status and `x-git-actions` from the contract of the subagent the line names, spawn that subagent and pass the
@@ -125,7 +130,7 @@ Non-rule edit, the `[DELEGATE: ...]` row: `[DELEGATE: role=R isolation=I contrac
 - Rule **Context first**: "Every role contract under `subagents/` runs `devkit get-context spec` itself" becomes
   "Every spec role file and spec subagent contract runs `devkit get-context spec` itself".
 - The §4 `subagent` inventory row lists the spec subagents that stay (`planning-worker`, `development-worker`,
-  `git-operator`, `code-reviewer`, `triage`, `decomposer`); the `document` row adds the `roles` asset (the spec role
+  `git-operator`, `triage`, `decomposer`); the `document` row adds the `roles` asset (the spec role
   files).
 - The skill-local delegation paragraph keeps `role-worker` by default and cites `PADR-generic-subagents-in-docs-bundle`
   (after handoff, its ADR) beside `ADR-role-worker-subagent` for the stop-on-missing rule.
@@ -137,8 +142,8 @@ Non-rule edit, the `[DELEGATE: ...]` row: `[DELEGATE: role=R isolation=I contrac
 - The devkit-docs row's "Owns" adds "generic development subagents and the `doc-writer` role"; its "Does not own"
   becomes "SDD delivery process: proposals, spec lifecycle, workflows" (dropping "bundles", which devkit-docs ships).
 - The devkit-spec row's "subagent roles" becomes "spec role files and spec-only subagents".
-- The support-roles row names `scout` and `reviewer` as the generic subagents carrying the spec roles; `code-reviewer`,
-  `triage` and `decomposer` stay spec subagents.
+- The support-roles row names `scout` and `reviewer` as the generic subagents carrying the spec roles, including all
+  four reviewers; `triage` and `decomposer` stay spec subagents.
 
 ## ARCH-05-4-distribution-components
 
@@ -163,7 +168,8 @@ sentence naming it; the docs bundle reference, where one exists, lists the gener
   inventory.
 - `CAP-DLV-deep-research`, `CAP-DLV-uiux-improvement`, `CAP-DLV-design-exploration`, `CAP-DLV-idea-discovery`: they
   name `role-worker` and cite `CAP-DIST-agent-projections`, which keeps owning it; only the catalog cause text
-  ("a deselected devkit bundle" to "a deselected docs bundle") changes in bundle sources.
+  ("a deselected devkit bundle" to "a deselected docs bundle") changes in bundle sources, and the devkit-catalog
+  README (not a Living Spec document) states the need for the `docs` bundle.
 - `CAP-DLV-workflow-envelopes`, `ADR-review-loop`: envelope kinds do not change.
 - Design, domain and operations: none of the four active designs (`DESIGN-distribution-file-directory-replacement`,
   `DESIGN-proposal-handoff`, `DESIGN-spec-wave-execution`, `DESIGN-workflow-stage-evaluation`) states subagent

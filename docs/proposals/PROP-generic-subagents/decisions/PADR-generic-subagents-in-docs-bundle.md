@@ -39,8 +39,9 @@ always installs devkit-docs, whose `docs` bundle is auto-selected (`MAT-subagent
 The choice is generic tool variants in the `docs` bundle with role-file overlays, because the `docs` bundle is present
 in every development installation and a role file reuses the procedure `role-worker` already follows.
 
-- The `docs` bundle's `core` preset ships the generic subagents `role-worker`, `scout`, a read-only critique subagent
-  and `implementer`; they differ only in their host tool blocks. → `CAP-DIST-agent-projections`, `CAP-DOCS-document-model`
+- The `docs` bundle's `core` preset ships the generic subagents `role-worker`, `scout`, `reviewer`
+  and `implementer`; they differ only in their host tool blocks. All four spec reviewers (`challenger`,
+  `code-reviewer`, `reconcile-reviewer`, `ux-reviewer`) become role files on `reviewer`. → `CAP-DIST-agent-projections`, `CAP-DOCS-document-model`
 - Each generic subagent reads the role file its prompt names first and follows it as the assignment contract; without
   one, the prompt is the assignment. A role file and the payload narrow boundaries and set return fields; neither
   widens the host tool block or the subagent's fixed limits. → `CAP-DIST-agent-projections`
@@ -61,11 +62,18 @@ Supersedes in part `ADR-role-worker-subagent`: the clauses that the `devkit` bun
   delegation and report the cause.
 - Managed paths and per-role model identities move to the generic subagent that carries each role
   (`devkit:role-worker` to `docs:role-worker`, `spec:scout` to `docs:scout`, `spec:implementer` to
-  `docs:implementer`, and the folded critique roles to the critique subagent); roles on one generic subagent share
+  `docs:implementer`, and `spec:challenger`, `spec:code-reviewer`, `spec:reconcile-reviewer` and `spec:ux-reviewer`
+  to `docs:reviewer`); roles on one generic subagent share
   its model level. An override splits: its procedure moves to `.devkit/overrides/<bundle>/roles/<role>.md` and its
   host settings to `.devkit/overrides/docs/subagents/<generic>.md`. Release notes name both mappings, and an edited
   managed copy is reported as an orphan.
 - On Codex, which has no tool allowlist, the `implementer` no-delegation limit rests on its contract text.
+- `reviewer` carries the `code-reviewer` host settings: no Codex `sandbox_mode`, and on Claude Code Read, Grep, Glob
+  and Bash with Write and Edit disallowed. Codex documentation states that a subagent inherits the parent session's
+  sandbox and that an agent file's `sandbox_mode` does not override it, so the folded read-only roles lose no
+  Codex-enforced guarantee (checked against documentation, not a live Codex run). Bash can still write on Claude
+  Code unless `permissions.deny` blocks it; the write guard stays the caller's before/after snapshot comparison,
+  which misses ignored paths, as today.
 - The docs additions and the spec and devkit removals land in one change: two selected bundles shipping one subagent
   name fail sync with `BUNDLE_CONFLICT`.
 - Envelope kinds (`scout`, `challenger`, `review`, `reconcile-check`, `ux-review`) do not change.
