@@ -18,7 +18,8 @@ formal_docs:
 
 - `CAP-DIST-workspace-ownership` §3 Reconciliation: a new bullet states that every sync (`--dry-run`, `--check`,
   `--locked`, and the syncs of the selection and override commands) reports kept records of assets no installed
-  bundle ships in one `OVERRIDE_ORPHANED` warning, its message, `[TARGET]`, `[FIX]` and `[DETAIL]` fields, the
+  bundle ships in one `OVERRIDE_ORPHANED` warning, its message, `[TARGET]` (both sorted by bundle, then asset), `[FIX]`
+  and `[DETAIL]` fields, the
   `--strict`-only exit change, and the three exclusions (asset only not deployed, bundle failing to load, override
   files no sync recorded). Matches `commit_locked` in `usecases/sync.py` and `orphaned_advisory` in
   `services/installation/overrides.py`; tests: `test_override_orphaned.py`.
@@ -47,7 +48,7 @@ or tests, rejected by `spec-entrypoints`; nothing was written.
 
 - `FB-sync-silent-on-override-of-removed-asset`: resolved. The implementation reports the orphaned override at sync
   time with a stable code and `[FIX]` `uv run devkit override list`, verified by `test_override_orphaned.py` (AC-01 to
-  AC-06) and the AC-08 move test now asserting the notice; disposition appended to the feedback file.
+  AC-06) and the `SPEC-generic-subagents` AC-08 move test now asserting the notice; disposition appended to the feedback file.
 
 ## Deferred work
 
