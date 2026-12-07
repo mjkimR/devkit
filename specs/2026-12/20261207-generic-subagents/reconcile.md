@@ -22,8 +22,6 @@ targets:
     resolution: modified
   - file: docs/architecture/ARCH-05-4-distribution-components.md
     resolution: modified
-  - file: docs/decisions/2026-11/20261110-role-worker-subagent.md
-    resolution: modified
   - file: docs/development/reference/distribution.md
     resolution: modified
   - file: docs/development/reference/workflow.md
@@ -68,8 +66,6 @@ rules because the change delivers each of them.
   devkit-docs, devkit-spec and support-roles rows follow the target.
 - `ARCH-05-4-distribution-components`: the `devkit` bundle is distribution guidance only; devkit-docs registers the
   `docs` bundle with the generic subagents.
-- `ADR-role-worker-subagent`: carries the "Superseded in part" line since Planning; no further edit. Its existing
-  supersession pointers to `ADR-skill-local-research-roles` and `ADR-package-ownership-and-release-version` stay.
 - `docs/development/reference/distribution.md` §4: the `role-worker` row and sentence are gone; the paragraph names
   the `docs` bundle. `docs/development/reference/workflow.md`: the `roles_dir` comment names the overlay form.
 
@@ -97,6 +93,9 @@ Each role file keeps the former body; only the frontmatter changed to `role`, `s
 
 ## Unaffected owners
 
+- `ADR-role-worker-subagent`: gained its "Superseded in part" line at the Planning handoff (the base of this range),
+  so this range does not change it; its pointers to `ADR-skill-local-research-roles` and
+  `ADR-package-ownership-and-release-version` stay.
 - `ARCH-08-2-resource-taxonomy`: defines the `agent-subagent` kind and the role-contract mechanism, no inventory.
 - `CAP-DLV-deep-research`, `CAP-DLV-uiux-improvement`, `CAP-DLV-design-exploration`, `CAP-DLV-idea-discovery`: name
   `role-worker` and cite `CAP-DIST-agent-projections`, which keeps owning it.
