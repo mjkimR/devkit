@@ -78,7 +78,7 @@ Leaves receive only the source and test paths of a task. The orchestrator keeps 
 
 ## Wave 3
 
-- [ ] [T-06] Move milestone placement to the docs-root archive in Python: the placement predicate with legacy discovery, the `RULE-id-convention` milestone targets, remediations and history exception, the index history marker, the proposal roadmap reader and the Python viewer roadmap reader. Test history, dependencies, placement, legacy discovery and reopening at both roots.
+- [x] [T-06] Move milestone placement to the docs-root archive in Python: the placement predicate with legacy discovery, the `RULE-id-convention` milestone targets, remediations and history exception, the index history marker, the proposal roadmap reader and the Python viewer roadmap reader. Test history, dependencies, placement, legacy discovery and reopening at both roots.
   - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/documents/models/milestones.py`,
     `packages/devkit-docs/src/devkit_docs/features/documents/repositories/index.py`,
     `packages/devkit-docs/src/devkit_docs/features/governance/usecases/id_convention.py`,
@@ -95,7 +95,7 @@ Leaves receive only the source and test paths of a task. The orchestrator keeps 
   - _Depends-On: T-02_
   - _Exit-Check: .venv/bin/pytest packages/devkit-docs/tests/integration/features/documents/test_milestones.py packages/devkit-docs/tests/integration/features/documents/test_terminal_history.py packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/id_convention/tests packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/spec_format/tests packages/devkit-spec/tests/integration/features/proposals/test_roadmap.py packages/devkit-viewer/tests/integration/features/browse_
 
-- [ ] [T-07] Discover milestones at the docs-root archive, the namespace archive and the legacy roadmap archive in the TypeScript roadmap reader, and update the milestone frontend tests. Rebuild the tracked viewer asset.
+- [x] [T-07] Discover milestones at the docs-root archive, the namespace archive and the legacy roadmap archive in the TypeScript roadmap reader, and update the milestone frontend tests. Rebuild the tracked viewer asset.
   - **_Boundary**: `packages/devkit-viewer/frontend/src/api/milestones.ts`,
     `packages/devkit-viewer/frontend/src/api/milestones.test.ts`,
     `packages/devkit-viewer/frontend/src/api/roadmap.test.ts`,
@@ -110,7 +110,7 @@ Leaves receive only the source and test paths of a task. The orchestrator keeps 
   - _Exit-Check: bash scripts/viewer.sh check_
   - _Exit-Check: bash scripts/viewer.sh lint_
 
-- [ ] [T-08] Move the ten done milestones to `docs/_archive/roadmap/` with `git mv` and update every document that states the milestone archive path: the milestone template, the two rule guides, the Backlog and next-work guidance, the three package READMEs, the roadmap README, the viewer reference, the milestone sections of the Living Spec and the guidance test. Sync the bundles and check the migrated checkout.
+- [x] [T-08] Move the ten done milestones to `docs/_archive/roadmap/` with `git mv` and update every document that states the milestone archive path: the milestone template, the two rule guides, the Backlog and next-work guidance, the three package READMEs, the roadmap README, the viewer reference, the milestone sections of the Living Spec and the guidance test. Sync the bundles and check the migrated checkout.
   - **_Boundary**: `docs/roadmap/_archive/`,
     `docs/_archive/roadmap/`,
     `docs/roadmap/README.md`,
@@ -174,3 +174,15 @@ Task IDs: T-02
 3. The scenario passed (9 tests) after the repair.
 4. None.
 5. The wave 3 migration commit follows.
+
+### Wave 3 / attempt 1 — green
+
+Starting HEAD: 4c799ec06
+Observed base: 25b696c7e979
+Task IDs: T-06, T-07, T-08
+
+1. T-06 (leaf) changed `milestones.py` (docs-root archive predicate with `legacy`), `index.py` (history prefix only for completed spec bundle files), `id_convention.py` (milestone targets at `roadmap/`, the legacy `roadmap/_archive/` and `_archive/roadmap/`, placement findings, the history exception), `roadmap.py`, `worktree.py` and their tests. T-07 (leaf) changed `milestones.ts` and the milestone frontend tests. T-08 (orchestrator) moved the ten milestones with `git mv`, rewrote the milestone sections of `CAP-DOCS-document-model`, `CAP-GOV-spec-rules`, `CAP-DOCS-namespaces`, `CAP-VIEW-repository-viewer`, `CAP-HARN-agent-guidance` and `CAP-DLV-proposal-planning`, the template, both rule guides, the Backlog, completion and next-work guidance, the three READMEs, the roadmap README and the viewer reference, updated `test_milestone_archive_guidance.py`, rebuilt the viewer asset and ran `devkit sync`, which wrote `.devkit/installation.json` (sync output). All of it is migration commit 309d29c05.
+2. The first attempt's renames were staged by `git mv` and entered the wave 2 repair commit 4c799ec06. Commit 0726b0849 moved them back on the wave 2 tree, and 309d29c05 carries the ten renames with every consumer. A historical milestone's off-layout path issue is reported under the same history exception as placement, so a done milestone outside every location is never silent. The milestone remediation text names concrete `docs/` and `docs/packages/<name>/` paths so `test_kind_table.py` keeps its prefix.
+3. `git diff --find-renames=100% --name-status 309d29c05~1 309d29c05 -- docs/roadmap docs/_archive` lists ten `R100` rows. On the combined tree: devkit-docs, devkit-spec, devkit-viewer and devkit-dev suites 3650 passed; `just test-affected --base 25b696c7e` 3613 passed; viewer `lint`, `check` clean and `test` 273 passed; pyright on the three packages and `just lint` clean; `devkit rules check` exit 0 with no finding; `devkit generated check` and `devkit sync --check` clean.
+4. None.
+5. Review of the whole range follows.
