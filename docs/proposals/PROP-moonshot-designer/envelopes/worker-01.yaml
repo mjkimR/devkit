@@ -1,0 +1,54 @@
+kind: worker
+stage: direction-handoff
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-07T10:52:38.038680Z'
+status: needs_input
+summary: 'First Planning turn at medium: status reviewing; Q1-Q6 settled (name moonshot, brief only, no variants, record in materials/, no review schedule, spawn by name); two scouts (owners; host isolation), PADR-brief-only-moonshot-subagent and target-docs drafts for CAP-DIST-agent-projections, CAP-DOCS-document-model, CAP-DLV-delivery-roles, CAP-DLV-proposal-planning and ARCH-04-1; challenger-01 folded except finding 4 (q3); dogfood moonshot run: divergences 8, raised 2, adopted pending, isolation: brief only (MAT-moonshot-dogfood). dev_effort stays medium. Three questions open.'
+findings: []
+checks:
+  rules: PASS devkit rules check docs/proposals/PROP-moonshot-designer/
+diff_scope:
+  base: ''
+  head: d07a097239e6fa5fe912b1996337f80dc60b37f4
+questions:
+- id: q1
+  title: Divergence classes and raised choices
+  prompt: The dogfood run found divergences that fit none of the three settled classes, and a genuinely better idea that no rule blocks, for which keep-the-rule / one-off exception / ADR revision are empty choices. How should the classes and the raised choices work?
+  context: In MAT-moonshot-dogfood, 5 of 8 divergences were neither rule-forced, nor lacking context, nor better (D1, D3, D6, D7, D8), and D5 shows the three rule-shaped choices do not apply to a better idea no rule blocks. The answer fixes the Divergence classes and Unblocked better divergences drafts of CAP-DLV-proposal-planning in target-docs.md, which change settled decision 4.
+  options:
+  - id: a
+    description: Four classes (rule-forced, lacked context, no better, genuinely better). Rule-forced divergences and genuinely better ones a rule blocks go to the user with the three choices; a genuinely better idea no rule blocks becomes a Planning decision in proposal.md, shown at plan-accept and counted as raised.
+    recommended: true
+  - id: b
+    description: Four classes, but every genuinely better divergence still goes to the user with the three choices, as settled.
+    recommended: false
+  - id: c
+    description: Keep the settled three classes and choices unchanged; the runner files a no-better divergence under lacked context.
+    recommended: false
+  allow_note: true
+- id: q2
+  title: Undocumented context as feedback
+  prompt: When the moonshot goes wrong because a fact is written nowhere in the Living Spec, should the Planning runner record that as feedback in the run's existing feedback sweep?
+  context: 'The dogfood moonshot''s own best idea (D4): its mistakes show which context the project relies on without writing it down. It uses the existing feedback path and adds no record kind. The answer keeps or removes the Undocumented context draft of CAP-DLV-proposal-planning (a SHOULD).'
+  options:
+  - id: a
+    description: Yes, as a SHOULD in the Planning feedback sweep; no new record or step.
+    recommended: true
+  - id: b
+    description: No; lacked-context divergences are counted and dropped.
+    recommended: false
+  allow_note: true
+- id: q3
+  title: Settled decisions in the brief
+  prompt: Besides the goal, the success outcomes and the hard invariants, should the brief also state the user's settled decisions and sizing for the proposal, as constraints without their rationale?
+  context: challenger-01 finding 4. In the dogfood run the brief omitted settled decision 3, and the moonshot's randomized trigger (D2) became a predictable lacked-context divergence. Including them removes that noise but narrows the moonshot to the direction the user already set; omitting them keeps it freer but costs one divergence per settled decision. The answer fixes the Moonshot brief contents draft of CAP-DLV-proposal-planning.
+  options:
+  - id: a
+    description: Yes; settled decisions and sizing are the user's direction, not repository rules, stated without rationale.
+    recommended: true
+  - id: b
+    description: No; the brief stays goal, success outcomes and hard invariants only.
+    recommended: false
+  allow_note: true
+activity_effort: medium

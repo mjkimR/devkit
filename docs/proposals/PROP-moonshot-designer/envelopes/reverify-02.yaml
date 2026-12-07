@@ -1,0 +1,85 @@
+kind: reverify
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-07T11:04:55.873473Z'
+status: completed
+review: challenger-01.yaml
+summary: 'q3 (by user) settles finding 4: the brief states the goal and success outcomes in the runner''s words, the hard invariants and the user''s settled decisions and sizing without rationale (the Moonshot brief draft of CAP-DLV-proposal-planning).'
+findings:
+- issue: 'The Claude Code native status overclaims isolation: auto memory and pre-v2.1.271 hosts are not covered, the projection test checks frontmatter only, and a leaky native run carries no isolation tag'
+  evidence: materials/20261207-moonshot-isolation-evidence.md:13-18; decisions/PADR-brief-only-moonshot-subagent.md:69-70,76-77; target-docs.md:29,75-78; the challenger's own startup context held the user's auto-memory index
+  failure_condition: omitClaudeMd does not drop auto memory or the host is older than v2.1.271; anchored and unanchored runs mix in the n/m/k data without a tag
+  suggested_action: Make one live run of the projected moonshot a Development acceptance check reporting its context sources; set claude-code emulated if a repository-derived source remains; state the minimum version
+  resolution: resolved
+  severity: P2
+- issue: Moonshot in Planning at every effort contradicts 'questions only at low' in the Planning effort rule, which is neither a target nor a companion change
+  evidence: docs/capabilities/delivery/CAP-DLV-delivery-workflows.md:215-216; .devkit/managed/spec/skills/spec/references/effort.md:20; target-docs.md:58-61,85-87
+  failure_condition: A low-effort Planning run breaks one of the two rules either way
+  suggested_action: Reconcile with CAP-DLV-delivery-workflows#activity-effort-sets-the-review-never-the-floor by a Replaces draft or a sentence placing the moonshot beside the effort procedure
+  resolution: resolved
+  severity: P2
+- issue: spec-delegate substitutes an unsupported role inline in the main session, so a missing or unsupported moonshot would be written by the anchored runner and counted as a moonshot run
+  evidence: .devkit/managed/spec/skills/spec-delegate/SKILL.md:13,36; target-docs.md:31,58-61,85-87
+  failure_condition: On Antigravity or after agents narrowing, the runner writes the alternative itself with full rule context
+  suggested_action: Require a skip reason and forbid inline substitution when moonshot is unavailable; add the spec-delegate exclusion to the companion changes
+  resolution: resolved
+  severity: P2
+- issue: 'The brief inputs are undefined: the proposal template has no success outcomes, and whether the user''s settled decisions and sizing belong in the brief is a user choice'
+  evidence: .devkit/managed/spec/templates/proposal.md:28-44; materials/20261207-moonshot-dogfood.md (D2); target-docs.md:39-42,58-61
+  failure_condition: Omitted settled decisions inflate n with predictable lacked-context divergences; ad hoc extras make runs incomparable and let the anchored runner shape the brief
+  suggested_action: 'Decision needed: should the brief carry the user''s settled decisions and sizing as constraints without rationale? Recommended yes; also name where the goal and success outcomes come from'
+  resolution: resolved
+  severity: P2
+- issue: adopted k is undefined and has no fold turn on several paths (decomposition return, rejection, m=0, plan-accept decisions)
+  evidence: target-docs.md:69-78; decisions/PADR-brief-only-moonshot-subagent.md:71-72; materials/20261207-moonshot-dogfood.md:129; .devkit/managed/spec/skills/spec/references/planning.md:12
+  failure_condition: Runners count k differently or leave it pending, so the narrowing criterion cannot be evaluated
+  suggested_action: Define adopted, write k=0 when m=0, update k at every fold and state the placeholder used until then
+  resolution: resolved
+  severity: P2
+- issue: The ADR revision candidate path does not say who writes the superseding ADR or where; Planning writes only in the proposal directory or a follow-up draft
+  evidence: target-docs.md:69-72; docs/capabilities/delivery/CAP-DLV-proposal-planning.md:223-227; proposal.md:21-23
+  failure_condition: A runner writes into docs/decisions/ on the plan branch or grows an unrelated PADR
+  suggested_action: A PADR with supersedes in the current proposal when the rule governs its design, otherwise a follow-up draft proposal
+  resolution: resolved
+  severity: P3
+- issue: CAP-DLV-proposal-planning lists Planning question rounds as out of scope, yet drafts 2-5 place Planning procedure there
+  evidence: docs/capabilities/delivery/CAP-DLV-proposal-planning.md:39-49; docs/capabilities/harness/CAP-HARN-agent-guidance.md:445
+  failure_condition: Rules land where the owner's scope disclaims them and later Planning-guidance edits miss them
+  suggested_action: Add the moonshot consultation to CAP-DLV-proposal-planning In-Scope, or move the drafts
+  resolution: resolved
+  severity: P3
+- issue: Drafts 2, 4 and 5 break capability-writing (multiple responses, non-system subject, hidden prohibition) and the CAP-DIST drafts cite a directory instead of a test
+  evidence: .devkit/managed/docs/instructions/capability-writing.md:14,25,27; target-docs.md:38,42,46,62-63,69-78
+  failure_condition: Multi-response rules land and no evidence link can point at one testable response
+  suggested_action: Split drafts 4 and 5, rewrite draft 2 as a WHILE ... MUST NOT rule, cite a test file name
+  resolution: resolved
+  severity: P3
+- issue: The moonshot record's file name and ID are unspecified, while MAT IDs are global after handoff
+  evidence: docs/capabilities/delivery/CAP-DLV-proposal-planning.md:314-316; docs/capabilities/documents/CAP-DOCS-document-model.md:81
+  failure_condition: A fixed name gives a duplicate ID on the second handed-off proposal
+  suggested_action: Name it <YYYYMMDD>-<proposal-slug>-moonshot.md with id MAT-<proposal-slug>-moonshot, plus -NN for a repeat
+  resolution: resolved
+  severity: P3
+- issue: Draft 1 omits x-git-actions [read], CAP-DLV-delivery-roles section 4.1 lists extension keys per subagent, and ARCH-04-1 names only the generic subagents for devkit-docs
+  evidence: docs/capabilities/delivery/CAP-DLV-delivery-workflows.md:242-243; docs/capabilities/delivery/CAP-DLV-delivery-roles.md:83-85; docs/architecture/ARCH-04-1-ecosystem-boundaries.md:56-58,71
+  failure_condition: spec-delegate finds no x-git-actions to read; ARCH-04-1 goes stale
+  suggested_action: Name x-git-actions [read] in draft 1 and CAP-DLV-delivery-roles; add an ARCH-04-1 non-rule change
+  resolution: resolved
+  severity: P3
+- issue: 'Optional: the PADR rests on ''only host settings keep the rules out'' while the dogfood child had AGENTS.md in context and showed no repository-specific concept, and Codex runs stay emulated'
+  evidence: materials/20261207-moonshot-isolation-evidence.md:19-21; materials/20261207-moonshot-dogfood.md:17-19; decisions/PADR-brief-only-moonshot-subagent.md:44-45
+  failure_condition: Either every Codex run is anchored, or the PADR's reason lacks support
+  suggested_action: 'Optional: reword the PADR reason to rest on the hypothesis and cite the dogfood as counter-evidence under Consequences'
+  resolution: resolved
+  severity: P3
+- issue: 'Optional: nothing orders the classification and any fold before the turn''s single medium challenger pass'
+  evidence: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/planning-worker.md.jinja:34; .devkit/managed/spec/skills/spec/references/effort.md:20
+  failure_condition: A folded moonshot idea reaches plan-accept without challenger review
+  suggested_action: 'Optional: state in the planning reference that classification and fold finish before the challenger pass'
+  resolution: resolved
+  severity: P3
+checks: {}
+diff_scope:
+  base: 7a16f07125979c63bd916c30b19de12f34b7096d
+  head: d7ea729a0a495ab15bcea1dd2dad5900b5f9a890

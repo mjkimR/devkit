@@ -1,0 +1,32 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-07T10:39:20.925089Z'
+status: completed
+summary: 'Living Spec owners: docs-bundle subagents and role files sit in CAP-DIST-agent-projections and CAP-DOCS-document-model (ADR-generic-subagents-in-docs-bundle, one subagent file per host permission set); Planning effort in CAP-DLV-delivery-workflows rule 15 and Planning review in CAP-DLV-proposal-planning. No per-run divergence record exists; SPEC-generic-subagents is completed, so the proposal''s sibling premise is stale.'
+findings:
+- issue: Generic docs subagents are one file per host permission set, specialized by role files; a stance-only role fits a role file, but a tool-enforced brief-only permission set needs its own subagent
+  evidence: docs/decisions/2026-12/20261207-generic-subagents-in-docs-bundle.md:42-54; docs/capabilities/distribution/CAP-DIST-agent-projections.md:119-165
+  suggested_action: Decide between a role file on an existing generic subagent and a new subagent by whether brief-only is tool-enforced
+  resolution: open
+- issue: 'Owners: CAP-DIST-agent-projections (#generic-subagents to #reviewer-host-settings), CAP-DOCS-document-model (Document asset distribution, #doc-writer-role), CAP-DLV-delivery-workflows #activity-effort-sets-the-review-never-the-floor, CAP-DLV-proposal-planning #planning-review-before-acceptance'
+  evidence: docs/capabilities/documents/CAP-DOCS-document-model.md:576-596; docs/capabilities/delivery/CAP-DLV-delivery-workflows.md:213-216; docs/capabilities/delivery/CAP-DLV-proposal-planning.md:214-223
+  suggested_action: Place the subagent rules in CAP-DIST-agent-projections and the Planning consumer rules in CAP-DLV-proposal-planning
+  resolution: open
+- issue: No per-run divergence record pattern exists; envelopes are dropped at handoff while materials/ is preserved
+  evidence: docs/capabilities/delivery/CAP-DLV-proposal-planning.md:154-160; .devkit/managed/spec/skills/spec-feedback/references/sweep.md:26-41; .devkit/managed/spec/skills/spec/references/envelope.md:72
+  suggested_action: Keep the record in a preserved location rather than a new envelope kind or field
+  resolution: open
+- issue: Consumers already spawn a subagent by name or role path; other bundles need no per-consumer contract for the spawn
+  evidence: docs/capabilities/delivery/CAP-DLV-delivery-roles.md:69-72; docs/capabilities/delivery/CAP-DLV-idea-discovery.md:46-48; packages/devkit-adaptive/src/devkit_adaptive/bundles/adaptive_dev/bundle/skills/adaptive-dev/references/delegation.md:3-8
+  suggested_action: Settle Q6 without consumer rules beyond spec Planning
+  resolution: open
+assumptions:
+- 'Route: native scout subagent with the spec scout role file, read-only; worktree HEAD 5d83917ff.'
+unverified_areas:
+- Whether worker --check accepts a free moonshot key; the CAP-DIST model-level rule slugs.
+checks: {}
+diff_scope:
+  base: 5d83917ffbdbc41a67297c260c7413f93f00c000
+  head: 5d83917ffbdbc41a67297c260c7413f93f00c000
