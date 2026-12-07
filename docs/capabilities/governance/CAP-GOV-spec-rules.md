@@ -511,6 +511,25 @@ only as notices; nothing about a marker blocks a commit, CI or integration (`ADR
    in-progress spec MUST raise nothing.
 4. **Never blocking**: the extension MUST NOT change files or fail the run; the `linter` phase, explicit targets, the
    commit gate and CI never run it, and a project without the spec bundle gets none of these notices.
+5. **Planned inventory notices**: [planned: PROP-decouple-planned-rule-markers] Replaces **Planned rule notices**. devkit-spec registers the
+   `devkit.hygiene` extension `spec-planned-rules`, which a whole-workspace `devkit rules check -p hygiene` runs;
+   WHERE the project has the spec bundle, it MUST load the document index once, read no work document's status and
+   return these `NOTICE` advisories (`PADR-bare-planned-markers`):
+   - `SPEC_PLANNED_MALFORMED`: one per capability rule whose `planned` marker is malformed (an argument, a legacy
+     work ID included), its message naming `<CAP ID>#<slug>`, its `[TARGET]` the path and line and its `[FIX]`
+     reading, as fixed text: write a bare `[planned]`, except when the argument resolves through the canonical
+     mapping (a missing `PROP-<slug>` whose `SPEC-<slug>` exists counting as that spec) to an open proposal or spec,
+     whose `spec-sync` or close then settles the rule (`devkit docs resolve` the ID, or its `SPEC-<slug>` once the
+     proposal is handed off).
+   - `SPEC_PARTIAL_MALFORMED`: one per capability rule whose `partial` marker has an argument or another malformed
+     form, named and targeted the same way.
+   - `SPEC_PLANNED_DOCUMENT_LIVE`: one per document that is neither historical nor of a terminal status, has
+     frontmatter `status: planned` and lists `entrypoints` that all exist, its message naming the document ID, its
+     `[TARGET]` the path and its `[FIX]` setting the status to `active` when the behavior is built or removing the
+     entrypoints not built yet.
+   - `SPEC_PLANNED_INVENTORY`: one per run when at least one `planned` or `partial` rule or `status: planned`
+     document exists, its message counting planned rules, partial rules and `status: planned` documents and its
+     `[TARGET]` the IDs of the capabilities that hold planned rules, sorted.
 
 ## 4. Interfaces & Data Contracts
 

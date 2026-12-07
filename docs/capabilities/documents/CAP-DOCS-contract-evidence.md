@@ -168,6 +168,11 @@ project declares that write the index format, which devkit validates and merges 
     collected) continues the collection; any other exit, or an unreadable index, is `EVIDENCE_COLLECTION_FAILED`
     carrying the last 40 lines of the collection output. The report reads the working tree, uncommitted edits
     included, and `head` names the workspace's HEAD commit.
+11. **Status in the report without work**: [planned: PROP-decouple-planned-rule-markers] Replaces **Status in the report**. Each reported rule MUST
+    carry its status (3.4) and `marker`, and no work ID, and the summary MUST count the whole selection per status.
+    `covered`, `uncovered` and `--uncovered` keep their counted-test meaning, independent of status: a planned rule
+    without tests is both `planned` and uncovered. `devkit docs evidence --area <text> --limit 0 --format json` is the
+    per-area status report; it is never stored (`PADR-bare-planned-markers`).
 
 ### 3.4 Rule status
 
@@ -215,6 +220,13 @@ project declares that write the index format, which devkit validates and merges 
     is `planned`, `devkit docs evidence` and `devkit docs show` MUST give each of its rules, whatever its marker and
     counted tests, the status a `planned` marker gives (rule 1), and MUST report its `marker` as written; its test
     counts stay beside the status (`CAP-DOCS-document-model` section 3.1).
+11. **Planned rule with a counted test**: [planned: PROP-decouple-planned-rule-markers] WHEN `devkit docs evidence` or `devkit docs show` reports
+    a rule whose marker is `planned` (a malformed one included) and at least one collected test of the rule counts
+    (3.2 rule 3), it MUST return one notice `RULE_PLANNED_LINKED` per such rule of its selection after filtering and
+    before paging, naming the rule ID, with `[TARGET]` the rule's `<path>:<line>` and a `[FIX]` that removes the
+    `[planned]` marker when the behavior is built and otherwise removes the test's link to the rule; the status stays
+    `planned`, and the notice never changes the exit, `--strict` included (`ARCH-08-1-agent-output` section 6,
+    `PADR-bare-planned-markers`).
 
 ### 3.5 `devkit docs show <CAP ID>#<slug>...`
 
@@ -275,6 +287,9 @@ project declares that write the index format, which devkit validates and merges 
     runs is unavailable (3.7 rule 11) and the rest of the collection succeeds, THEN the command MUST print the lookup
     of every rule with the tests of the pytest collection and of the other sources and the status 3.7 rule 12 gives,
     and return the source's `EVIDENCE_SOURCE_UNAVAILABLE` warning instead of `RULE_EVIDENCE_UNCOLLECTED`.
+16. **Rule text and status without work**: [planned: PROP-decouple-planned-rule-markers] Replaces **Rule text as written**. The lookup MUST carry the
+    rule's lines from its item line to the end of its extent as written, marker included, and its `status` and
+    `marker`, and no work ID or work status (`PADR-bare-planned-markers`).
 
 ### 3.6 Workspace configuration
 

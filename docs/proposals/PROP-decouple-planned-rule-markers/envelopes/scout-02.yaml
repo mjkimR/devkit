@@ -1,0 +1,45 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-06T23:10:28.168609Z'
+status: completed
+summary: 'Docs inventory: no live planned/partial marker on the base; marker, work-ID, planned-rules scope, rejection and session-depth statements located per rule; settle-conflicts has no ADR (SPEC-handoff-conflict-resolution, CAP-DLV-proposal-handoff rules 3-5); several proposal claims need correction'
+findings:
+- issue: 'Incoming references (docs/ only): ADR-planned-direction-placement 6, ADR-rule-markers 8, ADR-computed-rule-status 6, ADR-rule-show 6, ADR-discard-rejected-planning 3, CAP-DOCS-document-model 43, CAP-DOCS-contract-evidence 16, CAP-DLV-delivery-workflows 43+, CAP-DLV-proposal-planning 37, CAP-DLV-proposal-handoff 15, CAP-DLV-delivery-roles 16, CAP-GOV-spec-rules 25'
+  evidence: uv run devkit docs refs <ID> --direction in at the Planning head
+  suggested_action: Use the list as the challenger input
+  resolution: open
+- issue: 'Zero live [planned: <ID>] or [partial] rule markers in docs/capabilities; the 6 hits are prose or examples; no Living Spec document has status: planned'
+  evidence: docs/capabilities/documents/CAP-DOCS-document-model.md:435-438; CAP-DLV-proposal-planning.md:220; CAP-DLV-delivery-workflows.md:163; CAP-DLV-drift-reconciliation.md:44
+  suggested_action: Development migrates no existing marker on this base beyond those other accepted work adds
+  resolution: open
+- issue: 'Rules that change: CAP-DOCS-document-model #marker-references (3.3), #rule-markers, #marker-lookalikes, #marker-record (3.6); CAP-DOCS-contract-evidence #status-in-the-report, #lookup-without-collection/rule-text-as-written; CAP-DLV-delivery-workflows #a-session-has-no-unit-and-no-artifacts and the spec-sync sentence of #activity-effort-sets-the-review-never-the-floor; CAP-DLV-proposal-planning #planning-writes-planned-rules and the legacy clause of #rejection-discards-the-planning-branch; CAP-GOV-spec-rules 3.18 rules 1-3; CAP-DLV-delivery-roles worker table row and 4.2 scope paragraph; CAP-DLV-drift-reconciliation item 2'
+  evidence: 'line numbers in the scout report: document-model 315, 432-452; contract-evidence 113-115, 162-180; delivery-workflows 137-141, 163; proposal-planning 106-141, 218-229; spec-rules 465-481; delivery-roles 69, 299; drift 44'
+  suggested_action: Write planned replacements for these rules; keep table rows and unnamed items in target-docs
+  resolution: open
+- issue: 'Bundle text teaching the work-ID marker or the Planning placement: docs AGENTS.md:8, capability-writing.md:33-48, templates/capability.md, document_reference guide.md:55; spec AGENTS.md.jinja:23-27 and :71, planning.md:25, planning-worker.md.jinja:27/:46, reconcile-reviewer.md:38, spec-sync SKILL.md:26 (refs SPEC-), depth-and-close.md:23-24, proposals-catalog.md:19/:28, backlog.md.jinja, decomposer.md:31, payload.md:21, sdd-session-feature.md:110; catalog drift-reconciliation.md:28-29'
+  evidence: rg over the three bundle roots
+  suggested_action: List each in target-docs as guidance changes
+  resolution: open
+- issue: settle-conflicts is referenced by spec-next post-handoff.md:23 and spec-integrate recovery.md.jinja:10, packages/devkit-spec/README.md:74 and CAP-DLV-proposal-handoff rules 3-5 and 4.3/4.10; no ADR records it
+  evidence: specs/2026-12/20261204-handoff-conflict-resolution/spec.md; docs/capabilities/delivery/CAP-DLV-proposal-handoff.md:47-61, :249-256
+  suggested_action: A retirement would remove capability rules, not supersede an ADR
+  resolution: open
+- issue: The rejection procedure has 6 base-commit bullets plus PR/remote/discard steps; only the legacy-revert clause ('planned rules included') and rule 17's 'never merged' guarantee name capability files; no source says nine steps
+  evidence: docs/capabilities/delivery/CAP-DLV-proposal-planning.md:106-141, :226-229; docs/decisions/2026-12/20261204-discard-rejected-planning.md decision 1-7
+  suggested_action: Decide Q3 knowing the preservation steps are independent of planned rules
+  resolution: open
+- issue: Session depth today forbids any Living Spec change
+  evidence: docs/capabilities/delivery/CAP-DLV-delivery-workflows.md:141; spec AGENTS.md.jinja:71; workflows/sdd-session-feature.md:110
+  suggested_action: 'Planned replacement of #a-session-has-no-unit-and-no-artifacts plus the two guidance lines'
+  resolution: open
+- issue: ADR-rule-markers and ADR-computed-rule-status are already partly superseded by ADR-review-rule-status; ADR-planned-direction-placement, ADR-rule-show and ADR-discard-rejected-planning carry no supersession
+  evidence: docs/decisions/2026-12/20261204-rule-markers.md:12; 20261204-computed-rule-status.md:12; 20261204-review-rule-status.md:6
+  suggested_action: Name exact clauses in the new PADR's partial-supersession statements
+  resolution: open
+assumptions:
+- Rule slugs derived by hand from bold names
+unverified_areas:
+- CAP-DLV-delivery-workflows incoming refs beyond the 200 limit; full line numbers of every planned-rule hit in bundle skills
+checks: {}

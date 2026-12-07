@@ -1,0 +1,37 @@
+kind: reverify
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-06T23:35:17.899567Z'
+status: completed
+review: challenger-02.yaml
+summary: 'Folded round 2: migration statements narrowed to markers naming no open work; SPEC_PLANNED_MALFORMED [FIX] made fixed text with the canonical mapping; open-branch restore runs with an explicit --scope for that turn; planned rule 20 states the rule 15 selection change and rule 13 stays unchanged. Fix 3 chose one of two remedies, so round 3 reviews the batch.'
+findings:
+- issue: 'recurs: envelopes/challenger-01.yaml #7; the narrowed migration did not reach proposal.md section 3 (rewrites every legacy marker), the PADR-bare-planned-markers Confirmation (rg empty after delivery) or options.md O5'
+  evidence: proposal.md:107-108; decisions/PADR-bare-planned-markers.md:118-121; materials/options.md:60
+  failure_condition: The implementer rewrites open work's legacy markers to bare and a later close cannot find them
+  suggested_action: Narrow the three statements to markers naming no open work
+  resolution: resolved
+  severity: P2
+- issue: SPEC_PLANNED_MALFORMED's [FIX] depends on whether the argument names open work while the rule says the extension reads no work document's status; the canonical mapping of a handed-off PROP to its SPEC is lost
+  evidence: docs/capabilities/governance/CAP-GOV-spec-rules.md:485, :487-490, :472-474; target-docs.md:194-195
+  failure_condition: Development cannot satisfy both clauses; after handoff an agent finds no open PROP-x and rewrites the marker bare
+  suggested_action: Make the FIX a fixed two-branch instruction that reads no status, naming the canonical mapping; the agent resolves with devkit docs resolve
+  resolution: resolved
+  severity: P2
+- issue: The open-Planning-branch migration commits capability-file restores on a worker turn whose derived scope no longer covers them
+  evidence: target-docs.md:196-198; decisions/PADR-blueprint-held-direction.md:81-83; docs/capabilities/delivery/CAP-DLV-delivery-roles.md:291, :297-299, :350
+  failure_condition: worker inspect reports SPEC_WORKER_SCOPE_OUTSIDE for the restore
+  suggested_action: 'State who restores and how the scope check treats it: Host commit after refresh, or that turn''s inspect with --scope naming the targets capability files'
+  resolution: resolved
+  severity: P2
+- issue: The rule 15 selection change is only a target-docs edit, while the base convention requires a planned replacement for a current rule whose behavior changes; the rule 13 sentence removal is the same kind
+  evidence: target-docs.md:95-100, :109-110; docs/capabilities/delivery/CAP-DLV-delivery-workflows.md:162-168, :263-269; CAP-DLV-proposal-planning.md:217-222
+  failure_condition: The Planning branch breaks a current MUST and the base shows no planned direction for rule 15
+  suggested_action: Add the selection sentence to planned rule 20; keep the target-docs note for the wording merge
+  resolution: resolved
+  severity: P2
+checks: {}
+diff_scope:
+  base: d2fe250919b019d133d69daca536123f7514458f
+  head: e56b62b290394fa65a3ea4523e7f4812810f9560

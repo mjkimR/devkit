@@ -1,0 +1,23 @@
+kind: challenger
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-06T23:38:23.707774Z'
+status: completed
+summary: 'round 3; diff d2fe25091..403b52674. No P1. All four round-2 fixes hold (worker inspect --scope replaces the derived scope, so naming both paths works). One new P2 from fix 3: the legacy restore turn conflicts with planned rule 18 and the ARCH-04-1 target row without an exception. Optional: devkit docs resolve PROP-<slug> fails after handoff; the FIX names SPEC-<slug>.'
+findings:
+- issue: The open-branch legacy restore writes targets capability files on a worker turn, while planned rule 18 says Planning changes no file outside its proposal directory and the ARCH-04-1 target row forbids it; rule 13's return restore conflicts the same way
+  evidence: target-docs.md:198-203, :108-110, :136-137; docs/capabilities/delivery/CAP-DLV-proposal-planning.md:231-241, :181-183; docs/capabilities/delivery/CAP-DLV-delivery-roles.md:283-284, :297-299
+  failure_condition: The restore is refused by a reader of rule 18, leaving legacy markers to merge, or delivered guidance contradicts the capability
+  suggested_action: Add to planned rule 18 and the ARCH-04-1 target row that restoring a capability file to its merge-base content (rule 13 return or legacy migration turn) is not a change outside the proposal directory; optionally note in CAP-DLV-delivery-roles 4.2 that the Host covers that turn with --scope
+  resolution: open
+  severity: P2
+assumptions:
+- PROP-living-spec-status-unification lands as its draft states
+- 'A legacy [planned: PROP-x] marker counts as a [planned] rule for rule 20'
+unverified_areas:
+- Worker inspect treatment of refresh merges (pre-existing); sibling Planning branches; no rules or tests run
+checks: {}
+diff_scope:
+  base: d2fe250919b019d133d69daca536123f7514458f
+  head: 403b526748dc1b95c1de76f1009383165379470b

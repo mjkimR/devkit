@@ -1,0 +1,73 @@
+kind: worker
+stage: direction-handoff
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-06T23:39:30.610574Z'
+status: needs_input
+summary: 'First Planning turn at high: status reviewing; two scouts, three challenger rounds (round 3 closed by self-verification), PADR-bare-planned-markers and PADR-blueprint-held-direction, target-docs.md and 12 planned rules in five capabilities; PROP-living-spec-status-unification added to depends_on, CAP-DOCS-document-lookup and ARCH-04-1 added to boundaries, unchanged areas dropped, dev_effort high. Four questions for the user; challenger-01 finding 8 (milestone exit) stays open for plan-accept.'
+findings: []
+assumptions:
+- PROP-active-work-cli-overlay delivers a document-level active-work overlay from target-docs targets across base and local plan-/dev- branches before this Development
+- PROP-opt-in-contract-evidence retires [review] and SPEC_REVIEW_MALFORMED and renames tokens before this Development; target-docs states the fallback
+- 'PROP-living-spec-status-unification validates status: planned on all Living Spec kinds and exempts planned documents from entrypoint and format checks, as its draft states'
+unverified_areas:
+- Sibling Planning branches are not visible; their decisions are cited by proposal ID only
+checks:
+  rules: PASS devkit rules check on the proposal and the five capability files
+  feedback: PASS feedback-01 recorded=1
+diff_scope:
+  base: 6862c59bb56bba2d882572c1cc587e80463ef838
+  head: 0dda4e547413323b7083cd46b1f24f99efb367e3
+questions:
+- id: q1
+  title: Where Planning writes rule changes
+  prompt: Once rule markers no longer name a work item, should Planning keep a proposal's new and changed rules as drafts in its target-docs.md (capability files untouched until Development), or keep writing them as bare [planned] rules into the shared capability files on the Planning branch?
+  context: 'This decides whether Planning branches touch shared capability documents. Today they do, which is why the worker needs the derived planned-rules write scope, why two proposals planning the same capability conflict and serialize, and why a rejected Planning branch must never be merged. With bare markers, a closed proposal''s rules in capability files could no longer be traced back to it. The milestone exit asks to retire the derived worker scope, which only option a allows. Accepted direction stays visible through the active-work overlay of PROP-active-work-cli-overlay and the accepted proposal''s target-docs.md. Decision: PADR-blueprint-held-direction.'
+  options:
+  - id: a
+    description: Drafts in target-docs.md; capability files change only in Development or by session-depth Doc-first authoring (Planning runs in parallel, nothing to clean on close or rejection)
+    recommended: true
+  - id: b
+    description: Keep writing bare [planned] rules into capability files during Planning (direction readable in the contract itself; keeps the derived worker scope, serialized Planning and the unmerged-rejection dependency, and the milestone exit item on the derived scope is not met)
+    recommended: false
+  allow_note: true
+- id: q2
+  title: Keep or retire settle-conflicts
+  prompt: 'settle-conflicts turns out not to be about planned markers: it settles merge conflicts caused by handoff rewriting a handed-off PROP- ID to SPEC- in sibling proposals (their depends_on and citations). Keep it, or retire it as the milestone exit says?'
+  context: 'The cause survives this proposal: every handoff in a multi-proposal milestone still rewrites siblings'' references, and this milestone has a dependency chain of four. When the command was added, 4 of 15 integrations in a nine-proposal milestone stopped on such conflicts. It is 516 source and 427 test lines (the draft''s 1,482 does not reproduce). Keeping it means the milestone exit wording that lists it for retirement must be amended in a Backlog change; the user decides that amendment.'
+  options:
+  - id: a
+    description: Keep it unchanged and amend the milestone exit wording in Backlog (no regression; this proposal's scope stays as planned)
+    recommended: true
+  - id: b
+    description: Retire it anyway and settle these conflicts by hand (manual merges return for multi-proposal milestones; adds CAP-DLV-proposal-handoff, features/delivery and the devkit-spec README to this proposal's scope)
+    recommended: false
+  - id: c
+    description: Remove the cause in a separate follow-up proposal (handoff stops rewriting siblings and PROP-<slug> resolves to SPEC-<slug> implicitly); keep the command until then and amend the milestone exit in Backlog
+    recommended: false
+  allow_note: true
+- id: q3
+  title: Keep or change rejection procedure
+  prompt: Under q1 a, a rejected Planning branch holds nothing outside its proposal directory. Keep the current rejection procedure (one base commit that keeps what is worth keeping, then discard the branch unmerged), changing only its planned-rule clause, or change it as the milestone exit says?
+  context: The procedure's steps (lasting-rejection ADR, research copy, open-feedback move, prerequisite disposition, deletion, decision sentence, then closing the pull request, remote branch and worktree) preserve content and dispose of edges; only one legacy clause concerns capability files, and the draft's 'nine-step surgery' count does not match the source (six commit steps plus cleanup). Keeping it means the milestone exit wording that lists it for retirement must be amended in a Backlog change; the user decides that amendment.
+  options:
+  - id: a
+    description: Keep the unmerged discard; supersede only its planned-rule clause; amend the milestone exit wording in Backlog (nothing to implement)
+    recommended: true
+  - id: b
+    description: Merge the Planning branch, then delete the proposal on the base (files read from the working tree instead of the branch; two commits, rejected records enter base history, the rejection rule, sdd-proposal workflow text and use case change, adding scope)
+    recommended: false
+  allow_note: true
+- id: q4
+  title: Planned commands and interfaces
+  prompt: Should a planned rule write an unbuilt command or field only in its prose (no change), or should active capabilities allow '(planned)' entries in their interface sections together with a RULE-cli-contract exemption for planned rules?
+  context: The draft proposed both the '(planned)' interface entries and the exemption. RULE-cli-contract reports an unknown devkit command written in a code span; its guide already says a planned command is written as prose. An exemption needs its own rule-extent logic in devkit_agt (which cannot import devkit-docs) and adds a second marker on non-rule content. Choosing b adds devkit_agt and its tests to this proposal's scope.
+  options:
+  - id: a
+    description: 'Prose only: no ''(planned)'' interface entries, RULE-cli-contract unchanged; Development adds the interface entry when it delivers the rule'
+    recommended: true
+  - id: b
+    description: Allow '(planned)' interface entries in active capabilities and exempt planned rule extents and those entries from RULE-cli-contract (more scope, a second marker form)
+    recommended: false
+  allow_note: true
+activity_effort: high
