@@ -1,0 +1,25 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T01:04:07.428379Z'
+status: completed
+summary: code-reviewer (nested subagent, native isolation) confirmed AC-01 to AC-11 against the planned rules by test_sources.py, test_source_scope.py, test_unavailable_source.py, test_viewer_script.py, the config template test and config/CI read-through; one P3 doc gap in the viewer reference
+findings:
+- issue: The viewer reference describes the viewer evidence source but does not name EVIDENCE_MARKER_INVALID for an invalid or out-of-scope tag or EVIDENCE_SOURCE_FAILED for its other failures, which AC-11 requires of each guide describing evidence sources.
+  evidence: docs/development/reference/viewer.md:104
+  failure_condition: An agent reading the viewer reference learns the exit 69 case but not that a stale tag only warns or that exit 1 fails the report with EVIDENCE_SOURCE_FAILED.
+  suggested_action: Add both to the contract-index paragraph.
+  resolution: open
+  severity: P3
+assumptions:
+- 'Route: nested code-reviewer subagent; pre/post snapshot tree 34c2ae9b5 unchanged, HEAD unchanged'
+- Living Spec landing is the next stage and was out of this review's scope
+- CI viewer job pytest collection after just init alone not run; accepted from scripts/module.sh init all running uv sync --all-packages
+checks:
+  tests: PASS just test-affected mode=full 7545 passed 4 skipped (implementer, reused)
+  lint: PASS just lint-check; just check 0 errors; devkit rules check --ci --base 64a257cf7 errors=0 (reviewer)
+  frontend: PASS just viewer install/lint/check/test/build exit 0, no diff
+diff_scope:
+  base: 64a257cf73cbbcc7be57c46c56f5827223552e18
+  head: 73d32022094aacd8ab4fe2eca6cb1c814f53c432

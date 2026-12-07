@@ -1,0 +1,16 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T01:04:32.017564Z'
+status: completed
+review: review-01.yaml
+summary: 'Finding 1 resolved by the implementer in 3ffad6a41: the viewer reference now names EVIDENCE_MARKER_INVALID for a stale or out-of-scope tag and EVIDENCE_SOURCE_FAILED for every other failure; docs-only, verified by read-through and git diff --check'
+findings:
+- issue: The viewer reference describes the viewer evidence source but does not name EVIDENCE_MARKER_INVALID for an invalid or out-of-scope tag or EVIDENCE_SOURCE_FAILED for its other failures, which AC-11 requires of each guide describing evidence sources.
+  evidence: docs/development/reference/viewer.md:104
+  failure_condition: An agent reading the viewer reference learns the exit 69 case but not that a stale tag only warns or that exit 1 fails the report with EVIDENCE_SOURCE_FAILED.
+  suggested_action: Add both to the contract-index paragraph.
+  resolution: resolved
+  severity: P3
+checks: {}

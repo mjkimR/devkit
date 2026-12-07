@@ -20,6 +20,8 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
 
+from devkit.advisory import AdvisoryError
+
 INDEX_VERSION = 1
 SKIP = "skip"
 XFAIL = "xfail"
@@ -74,13 +76,15 @@ class EvidenceTest:
 
 @dataclass(frozen=True)
 class InvalidLink:
-    """One invalid or unresolved ``contract`` marker argument: the test's node ID, the argument as shown, and the
-    code and message of its error; its link was dropped."""
+    """One invalid or unresolved ``contract`` marker argument, or a dropped ``rules`` key or ``invalid`` item of an
+    evidence source: the test's node ID, the argument or key as shown, and the code and message of its error; its link
+    was dropped. ``source`` names the collection that wrote it and is not part of the index format."""
 
     node: str
     argument: str
     code: str
     message: str
+    source: str = "pytest"
 
     def to_dict(self) -> dict[str, object]:
         return {"node": self.node, "argument": self.argument, "code": self.code, "message": self.message}
@@ -98,13 +102,34 @@ class InvalidLink:
 
 
 @dataclass(frozen=True)
+class UnavailableSource:
+    """An evidence source that could not run on this host (``ADR-unavailable-evidence-source``): its name, the
+    canonical capability IDs of its scope (``None``: every capability) and its ``EVIDENCE_SOURCE_UNAVAILABLE``
+    warning."""
+
+    name: str
+    capabilities: tuple[str, ...] | None
+    notice: AdvisoryError
+
+    def covers(self, capability: str) -> bool:
+        """Whether a rule of ``capability`` lies in the scope of this source."""
+        return self.capabilities is None or capability in self.capabilities
+
+
+@dataclass(frozen=True)
 class EvidenceIndex:
     """The collected index: how many items the collection gathered, the tests of each canonical rule ID and the
-    invalid marker arguments whose links were dropped."""
+    invalid marker arguments and source keys whose links were dropped. ``unavailable`` lists the sources that could not
+    run on this host; like ``InvalidLink.source`` it is not part of the index format."""
 
     collected: int
     rules: Mapping[str, tuple[EvidenceTest, ...]]
     invalid: tuple[InvalidLink, ...] = ()
+    unavailable: tuple[UnavailableSource, ...] = ()
+
+    def uncollected(self, capability: str) -> bool:
+        """Whether an unavailable source's scope holds ``capability``, so its untested rules have no status."""
+        return any(source.covers(capability) for source in self.unavailable)
 
     def tests(self, rule_id: str) -> tuple[EvidenceTest, ...]:
         return self.rules.get(rule_id, ())

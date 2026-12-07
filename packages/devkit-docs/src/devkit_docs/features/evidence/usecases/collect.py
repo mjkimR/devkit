@@ -1,16 +1,20 @@
 """The collected evidence index of a workspace: one ``pytest --collect-only`` run (``ADR-collected-rule-evidence``),
-then every declared evidence source in declaration order (``ADR-external-evidence-sources``), merged.
+then, in declaration order, every declared evidence source the selection's capabilities route to
+(``ADR-external-evidence-sources``, ``ADR-scoped-evidence-sources``), merged.
 
 This is the library entry later lookups and reports reuse instead of reading markers themselves. The sources are read
-before anything runs, so a malformed entry costs no collection; the first failing step stops the collection
-(``ADR-evidence-source-failure``).
+before anything runs, so a malformed entry costs no collection. A source that cannot run on this host (exit ``69`` or
+its bare command not on ``PATH``) is listed as unavailable and the collection continues without it
+(``ADR-unavailable-evidence-source``); a key a source writes that is invalid, unresolved or outside its scope is
+dropped and listed with the index's invalid links (``ADR-warning-source-keys``); the first broken step stops the
+collection (``ADR-evidence-source-failure``).
 """
 
 from __future__ import annotations
 
 import json
 import sys
-from collections.abc import Callable
+from collections.abc import Callable, Collection
 from pathlib import Path
 
 from devkit_core.base.usecase import BaseUseCase
@@ -22,8 +26,9 @@ from devkit_docs.features.evidence.models.errors import (
     EvidenceCollectionUnavailableError,
     EvidencePluginDisabledError,
     EvidenceSourceFailedError,
+    EvidenceSourceUnavailableWarning,
 )
-from devkit_docs.features.evidence.models.evidence import EvidenceIndex, EvidenceTest
+from devkit_docs.features.evidence.models.evidence import EvidenceIndex, InvalidLink, UnavailableSource
 from devkit_docs.features.evidence.models.source import EvidenceSource
 from devkit_docs.features.evidence.repositories.collection import (
     INDEX_OPTION,
@@ -32,10 +37,18 @@ from devkit_docs.features.evidence.repositories.collection import (
     run_collection,
 )
 from devkit_docs.features.evidence.repositories.sources import INDEX_VARIABLE, SourceRun, run_source
-from devkit_docs.features.evidence.services.sources import merge, parse_sources, source_keys, source_tests
+from devkit_docs.features.evidence.services.sources import (
+    SourceTests,
+    merge,
+    parse_sources,
+    source_keys,
+    source_tests,
+)
 
 # pytest's exit codes: tests collected, no tests collected, usage error.
 OK, NO_TESTS, USAGE_ERROR = 0, 5, 4
+# The exit code by which a source says it cannot run on this host (EX_UNAVAILABLE of sysexits.h).
+UNAVAILABLE = 69
 # How many trailing lines of the collection output a failure carries.
 OUTPUT_LINES = 40
 
@@ -62,14 +75,28 @@ def _source_failure(source: EvidenceSource, message: str) -> EvidenceSourceFaile
     return EvidenceSourceFailedError(f"source {source.name}: {message}")
 
 
+def _unavailable(source: EvidenceSource, message: str) -> UnavailableSource:
+    scope = ", ".join(source.capabilities) if source.capabilities is not None else "every capability"
+    text = f"source {source.name} is unavailable on this host (capabilities: {scope}); its tests were not collected: "
+    text += message
+    notice = (
+        EvidenceSourceUnavailableWarning(text, fix=source.setup)
+        if source.setup
+        else EvidenceSourceUnavailableWarning(text)
+    )
+    return UnavailableSource(source.name, source.capabilities, notice)
+
+
 class CollectEvidenceUseCase(BaseUseCase):
     """CollectEvidence execution boundary: run the collection of ``root`` with the interpreter running devkit, then
-    every declared evidence source, and return the merged index. ``DOCS_CONFIG_INVALID`` for a malformed source entry
-    before anything runs; ``EVIDENCE_COLLECTION_UNAVAILABLE`` when that interpreter has no pytest,
-    ``EVIDENCE_PLUGIN_DISABLED`` when the project turned the plugin off (it is never re-enabled here),
-    ``EVIDENCE_COLLECTION_FAILED`` for any exit other than ``0`` or ``5`` or an unreadable index, and
-    ``EVIDENCE_SOURCE_FAILED`` for the first source that cannot run, writes no valid index or writes rule IDs that are
-    invalid or unresolved. ``index`` is the project's document index when the caller has it loaded."""
+    every declared evidence source that has no ``capabilities`` or whose ``capabilities`` hold one of
+    ``capabilities`` (every source when ``capabilities`` is ``None``), and return the merged index with its
+    unavailable sources. ``DOCS_CONFIG_INVALID`` for a malformed source entry before anything runs;
+    ``EVIDENCE_COLLECTION_UNAVAILABLE`` when that interpreter has no pytest, ``EVIDENCE_PLUGIN_DISABLED`` when the
+    project turned the plugin off (it is never re-enabled here), ``EVIDENCE_COLLECTION_FAILED`` for any exit other than
+    ``0`` or ``5`` or an unreadable index, and ``EVIDENCE_SOURCE_FAILED`` for the first source that is broken: it
+    cannot start while not unavailable, exits other than ``0`` and ``69``, or writes no valid index. ``index`` is the
+    project's document index when the caller has it loaded."""
 
     def __init__(
         self,
@@ -83,20 +110,42 @@ class CollectEvidenceUseCase(BaseUseCase):
         self._python = python or sys.executable
         self._run_source = run_source or _run_source
 
-    def execute(self, root: Path, index: DocumentIndex | None = None) -> EvidenceIndex:
-        sources = parse_sources(root, read_docs_config(root).evidence_sources)
+    def execute(
+        self, root: Path, index: DocumentIndex | None = None, capabilities: Collection[str] | None = None
+    ) -> EvidenceIndex:
+        loaded: list[DocumentIndex] = [index] if index is not None else []
+
+        def documents() -> DocumentIndex:
+            if not loaded:
+                loaded.append(DocumentIndex.load(root))
+            return loaded[0]
+
+        declared = parse_sources(root, read_docs_config(root).evidence_sources, documents)
         pytest = self._pytest(root)
+        sources = [source for source in declared if source.runs_for(capabilities)]
         if not sources:
             return pytest
-        documents = index or DocumentIndex.load(root)
-        return merge(pytest, [self._source(root, documents, source) for source in sources])
+        unavailable: list[UnavailableSource] = []
+        contributions: list[SourceTests] = []
+        for source in sources:
+            outcome = self._source(root, documents, source)
+            if isinstance(outcome, UnavailableSource):
+                unavailable.append(outcome)
+            else:
+                contributions.append(outcome)
+        merged = merge(pytest, contributions)
+        return EvidenceIndex(merged.collected, merged.rules, merged.invalid, tuple(unavailable))
 
     def _source(
-        self, root: Path, documents: DocumentIndex, source: EvidenceSource
-    ) -> tuple[int, dict[str, list[EvidenceTest]]]:
+        self, root: Path, documents: Callable[[], DocumentIndex], source: EvidenceSource
+    ) -> SourceTests | UnavailableSource:
         run = self._run_source(root, source)
+        if run.missing:
+            return _unavailable(source, run.error or f"{source.command[0]} is not found on PATH")
         if run.error is not None:
             raise _source_failure(source, f"could not start {' '.join(source.command)}: {run.error}")
+        if run.returncode == UNAVAILABLE:
+            return _unavailable(source, f"exited {UNAVAILABLE}:\n{_tail(run.output)}")
         if run.returncode != OK:
             raise _source_failure(source, f"exited {run.returncode}:\n{_tail(run.output)}")
         if run.index is None:
@@ -105,14 +154,11 @@ class CollectEvidenceUseCase(BaseUseCase):
             written = EvidenceIndex.from_dict(json.loads(run.index))
         except ValueError as exc:
             raise _source_failure(source, f"the contract index is malformed: {exc}\n{_tail(run.output)}") from exc
-        canonical, problems = source_keys(documents, written.rules)
-        if problems:
-            lines = "\n".join(
-                f"{problem.error.code} {problem.key} node={problem.node}: {problem.error.message}"
-                for problem in problems
-            )
-            raise _source_failure(source, f"invalid rule IDs:\n{lines}")
-        return written.collected, source_tests(source.name, written, canonical)
+        canonical, dropped = source_keys(documents(), source, written.rules)
+        dropped += [
+            InvalidLink(item.node, item.argument, item.code, item.message, source.name) for item in written.invalid
+        ]
+        return written.collected, source_tests(source.name, written, canonical), dropped
 
     def _pytest(self, root: Path) -> EvidenceIndex:
         if not self._importable():

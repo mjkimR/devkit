@@ -132,8 +132,11 @@ uv run python -c "import yaml; assert hasattr(yaml, 'CSafeLoader'), 'PyYAML LibY
   action. After upgrading, run `uv sync` before testing.
 - Evidence sources are optional: `devkit docs evidence` reads the pytest collection alone until the project declares
   a suite pytest does not collect in `[[tool.docs.evidence.sources]]` of `.devkit/config.toml` (`name`, `command`,
-  optional `cwd` and `setup`). A declared source must be runnable wherever evidence is read: one that fails stops the
-  report with `EVIDENCE_SOURCE_FAILED` and its `setup` as the fix.
+  optional `cwd`, `setup` and `capabilities`). A source with `capabilities` runs only when the report or lookup
+  selects one of them, and a key it writes outside them never counts. A source that exits `69`, or whose bare
+  command is not on `PATH`, is unavailable: the report continues with the warning `EVIDENCE_SOURCE_UNAVAILABLE` and
+  its `setup` as the fix. An invalid, unresolved or out-of-scope key warns `EVIDENCE_MARKER_INVALID` and is dropped;
+  every other failure of a source stops the report with `EVIDENCE_SOURCE_FAILED`.
 
 ### Adaptive development
 

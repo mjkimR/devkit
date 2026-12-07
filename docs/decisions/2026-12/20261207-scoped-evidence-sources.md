@@ -1,14 +1,14 @@
 ---
-id: PADR-scoped-evidence-sources
+id: ADR-scoped-evidence-sources
 title: Evidence sources scoped by capability
 summary: For evidence sources irrelevant to a report, we let a source declare the capabilities its tests name and run it only when the selection holds one of them, to skip unneeded toolchains soundly, accepting a scope list kept beside the suite.
-proposal: PROP-external-evidence-source-scoping
+proposal: SPEC-external-evidence-source-scoping
 supersedes: [ADR-external-evidence-sources]
-status: draft
+status: accepted
 created_at: 2026-12-07
 ---
 
-# [PADR-scoped-evidence-sources] Evidence sources scoped by capability
+# [ADR-scoped-evidence-sources] Evidence sources scoped by capability
 
 ## 1. Context & Problem Statement
 
@@ -55,7 +55,7 @@ Supersedes in part `ADR-external-evidence-sources`: decisions 1 and 2, so a sour
    → CAP-DOCS-contract-evidence (planned) rule "Scoped source run" (MUST).
 3. A key a scoped source writes whose canonical rule belongs to a capability outside its `capabilities` never counts
    for any rule and is reported as an invalid key is, a warning `EVIDENCE_MARKER_INVALID` with the code
-   `EVIDENCE_SOURCE_OUT_OF_SCOPE` (`PADR-warning-source-keys`); the invariant that it never counts is what keeps a
+   `EVIDENCE_SOURCE_OUT_OF_SCOPE` (`ADR-warning-source-keys`); the invariant that it never counts is what keeps a
    skip sound, whatever level that warning has.
    → CAP-DOCS-contract-evidence (planned) rule "Source scope enforcement" (MUST).
 4. The pytest collection keeps no scope: it always runs, as `ADR-collected-rule-evidence` decides.

@@ -97,14 +97,18 @@ just viewer build     # rebuild the committed app under src/devkit_viewer/static
 uv run devkit generated check viewer-assets   # the committed build matches the sources
 ```
 
-Every recipe but `install` exits 2 with an error naming `just viewer install` when `node_modules` is missing; a
-new task worktree gets them from its setup (`just init && just viewer install`), since it does not share the base
-checkout's dependencies.
+Every recipe but `install` and `contract-index` exits 2 with an error naming `just viewer install` when
+`node_modules` is missing. A new task worktree does not share the base checkout's dependencies and its setup
+(`just init`) does not install them: run `just viewer install` there before frontend work.
 
 `just viewer contract-index` is the command of the evidence source `viewer` that `devkit docs evidence` runs
 (`CAP-VIEW-repository-viewer` section 6.1): Vitest collects the tests without running them and the rule-ID tags of
 each test are written to `DEVKIT_CONTRACT_INDEX`; a focused (`only`) test or a file that fails to collect exits `1`
-and writes nothing.
+and writes nothing. Without `node` on `PATH` or without `node_modules` it exits `69` naming `just viewer install`,
+and `devkit docs evidence` reports the source unavailable (`EVIDENCE_SOURCE_UNAVAILABLE`) instead of failing; the
+source runs only for a selection holding `CAP-VIEW-repository-viewer`, its `capabilities`. A tag that does not resolve
+or names a rule outside that capability is dropped with the warning `EVIDENCE_MARKER_INVALID`; every other failure,
+the exit `1` above included, fails the report with `EVIDENCE_SOURCE_FAILED`.
 
 `just viewer probe` collects only the test files under the given absolute directory, for example a reviewer's
 `<worktree>/scratch/review-NN/`, with the package's Vite config and every dependency the package declares resolved from

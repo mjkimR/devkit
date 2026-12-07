@@ -6,7 +6,8 @@
 #   viewer.sh test      vitest
 #   viewer.sh contract-index
 #                       write the suite's contract index to DEVKIT_CONTRACT_INDEX (the evidence source viewer of
-#                       devkit docs evidence): Vitest collects the tests without running them
+#                       devkit docs evidence): Vitest collects the tests without running them; exits 69 (unavailable)
+#                       when node or node_modules is missing, so the report continues without it
 #   viewer.sh probe DIR [ARGS...]
 #                       vitest on the *.test.ts files under the absolute directory DIR outside src/ (a reviewer's
 #                       throwaway probes), with the package's config and its dependencies resolved from the package;
@@ -16,6 +17,18 @@ set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../packages/devkit-viewer/frontend"
 
 action=${1:?Expected an action: install, lint, check, test, contract-index, probe or build}
+# EX_UNAVAILABLE of sysexits.h: devkit docs evidence reports the source viewer unavailable instead of failed.
+unavailable=69
+if [[ $action == contract-index ]]; then
+    if ! command -v node >/dev/null 2>&1; then
+        echo "error: node is not on PATH, so the viewer evidence source cannot run; install Node, then run \`just viewer install\`" >&2
+        exit $unavailable
+    fi
+    if [[ ! -d node_modules ]]; then
+        echo "error: viewer frontend dependencies are not installed (no packages/devkit-viewer/frontend/node_modules); run \`just viewer install\` first" >&2
+        exit $unavailable
+    fi
+fi
 if [[ $action != install && ! -d node_modules ]]; then
     echo "error: viewer frontend dependencies are not installed (no packages/devkit-viewer/frontend/node_modules); run \`just viewer install\` first" >&2
     exit 2

@@ -5,8 +5,9 @@
 # devkit-dist tests again in an environment without devkit-agt (the dist-only check); the consumer smoke
 # builds the wheels, installs them into fresh projects the way a consumer would (devkit-dist alone, then with
 # devkit-agt) and commits through the installed gate hooks (it needs git, which the runner
-# image provides), and the viewer job checks the devkit-viewer frontend and that its
-# committed build matches the sources (it needs Node). Both install the devkit-embed model wheel from the release
+# image provides), and the viewer job checks the devkit-viewer frontend, that its
+# committed build matches the sources and, in the full workspace environment, that every frontend contract tag
+# resolves (it needs Node). Both install the devkit-embed model wheel from the release
 # pinned in packages/devkit-dist/pyproject.toml; nothing builds it here.
 #
 # It does not run on push or pull request. Local integration uses affected tests;
@@ -78,8 +79,11 @@ jobs:
           enable-cache: true
       - uses: extractions/setup-just@v2
       - run: uv python install 3.12
-      - run: just init viewer
+      - run: just init
       - run: just viewer install
+      # Every declared frontend contract tag resolves and lies in the viewer source's capabilities, and the source
+      # runs: a stale tag or an unavailable source is a warning, which --strict fails (CAP-VIEW-repository-viewer 6.1).
+      - run: uv run --no-active devkit docs evidence --strict --limit 1
       - run: just viewer lint
       - run: just viewer check
       - run: just viewer test

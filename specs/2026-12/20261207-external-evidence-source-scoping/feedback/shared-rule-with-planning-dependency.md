@@ -16,7 +16,7 @@ created_at: 2026-12-07
 
 ## 1. Friction / Question (friction, question)
 
-- **Context**: Planning `PROP-external-evidence-source-scoping`, which depends on `SPEC-opt-in-contract-evidence`
+- **Context**: Planning `SPEC-external-evidence-source-scoping`, which depends on `SPEC-opt-in-contract-evidence`
   (planned concurrently on its own branch). The new summary bucket `uncollected` needs the sentence "the five status
   counts add up to `rules`" of `CAP-DOCS-contract-evidence` rule "Review in reports" (3.4 rule 3) to include it; the
   dependency is expected to replace that same rule when it retires `review`.

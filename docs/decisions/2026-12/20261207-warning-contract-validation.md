@@ -110,7 +110,7 @@ stale test marker; a stale marker now warns, and fails only under strict validat
   worker (`docs/materials/2026-12/20261207-opt-in-contract-evidence/options.md`).
 - Risk: `PYTEST_DISABLE_PLUGIN_AUTOLOAD` or the opt-out still drops registration, so a marked module then fails as an
   unregistered marker, as today.
-- Follow-up: `PROP-external-evidence-source-scoping` decides whether an evidence source's invalid keys also degrade to
+- Follow-up: `SPEC-external-evidence-source-scoping` decides whether an evidence source's invalid keys also degrade to
   `EVIDENCE_MARKER_INVALID`; until then they keep failing with `EVIDENCE_SOURCE_FAILED`.
 
 ## 6. Confirmation

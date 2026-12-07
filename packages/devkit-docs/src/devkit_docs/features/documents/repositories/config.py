@@ -10,6 +10,7 @@ path = "services/api"
 [[tool.docs.evidence.sources]]   # a command writing the contract index of a suite pytest does not collect
 name = "web"
 command = ["npm", "run", "contract-index"]
+capabilities = ["CAP-WEB-pages"]  # optional: it runs only for these capabilities, and its keys must name their rules
 ```
 
 Only the shape of ``evidence`` (a table whose only key is ``sources``, an array of tables) is checked here; each
@@ -82,9 +83,18 @@ def template() -> list[TemplateTable]:
                 ),
                 TemplateKey(
                     "setup",
-                    help="one line naming how to make the source runnable, the fix of its failure; unset: a generic fix",
+                    help="one line naming how to make the source runnable, the fix when it fails or exits 69 (unavailable)",
                     kind="string",
                     example="npm ci",
+                ),
+                TemplateKey(
+                    "capabilities",
+                    help=(
+                        "capability IDs its tests name; it runs only when a report or lookup selects one of them, "
+                        "and a key outside them never counts; unset: it runs for every selection"
+                    ),
+                    kind="array of strings",
+                    example=["CAP-WEB-pages"],
                 ),
             ),
             path=("evidence", "sources"),

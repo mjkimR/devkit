@@ -94,7 +94,7 @@ def test_the_report_comes_from_one_real_collection(tmp_path: Path, temporary: Pa
         "[RULE_EVIDENCE: CAP-B-y#only counted=0 excluded=0 conditional=0 status=unlinked marker=- work=-]",
         "[EVIDENCE_AREA: alpha rules=2 linked=1 unlinked=1 planned=0 partial=0]",
         "[EVIDENCE_AREA: beta rules=1 linked=0 unlinked=1 planned=0 partial=0]",
-        "[EVIDENCE_SUMMARY: rules=3 covered=1 uncovered=2 linked=1 unlinked=2 planned=0 partial=0 collected=2 "
+        "[EVIDENCE_SUMMARY: rules=3 covered=1 uncovered=2 linked=1 unlinked=2 planned=0 partial=0 uncollected=0 collected=2 "
         f"head={_head(root)}]",
         "[PAGE: total=3 offset=0 limit=20 count=3 next=-]",
     ]
@@ -139,7 +139,7 @@ def test_an_empty_test_tree_reports_nothing_collected(tmp_path: Path, temporary:
     result = _evidence(root, temporary, "--uncovered", "--limit", "0")
     assert result.returncode == 0, result.stderr
     assert (
-        "[EVIDENCE_SUMMARY: rules=3 covered=0 uncovered=3 linked=0 unlinked=3 planned=0 partial=0 collected=0 "
+        "[EVIDENCE_SUMMARY: rules=3 covered=0 uncovered=3 linked=0 unlinked=3 planned=0 partial=0 uncollected=0 collected=0 "
         f"head={_head(root)}]"
     ) in result.stdout
 
@@ -307,6 +307,6 @@ def test_a_declared_source_merges_into_a_real_collection(tmp_path: Path, tempora
         "[RULE_EVIDENCE: CAP-B-y#only counted=1 excluded=0 conditional=0 status=linked marker=- work=-]",
         "[EVIDENCE_TEST: web/a.test.ts::a rule=CAP-B-y#only counted=yes reason=- conditional=no source=web]",
         "[EVIDENCE_AREA: beta rules=1 linked=1 unlinked=0 planned=0 partial=0]",
-        f"[EVIDENCE_SUMMARY: rules=1 covered=1 uncovered=0 linked=1 unlinked=0 planned=0 partial=0 collected=6 head={_head(root)}]",
+        f"[EVIDENCE_SUMMARY: rules=1 covered=1 uncovered=0 linked=1 unlinked=0 planned=0 partial=0 uncollected=0 collected=6 head={_head(root)}]",
     ]
     assert list(temporary.iterdir()) == []

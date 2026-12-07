@@ -7,6 +7,8 @@ own status is ``planned`` (trimmed, any case) is ``planned`` before its marker a
 (``ADR-living-spec-lifecycle-status``). ``linked`` records only that a counted test names the rule, never that the test
 ran or verifies all of it. Without a collection only ``planned`` and ``partial`` decide, and any other rule has no
 status: ``linked`` and ``unlinked`` are never shown without a collection of every source (``ADR-rule-show`` decision 2).
+While a source whose scope holds the rule's capability is unavailable, a rule that would be ``unlinked`` (no counted
+test, no ``planned`` or ``partial`` marker) has no status either: it is uncollected (``ADR-unavailable-evidence-source``).
 """
 
 from __future__ import annotations
@@ -43,3 +45,12 @@ def rule_status(rule: Rule, tests: Sequence[EvidenceTest] | None, *, planned: bo
     if tests is None:
         return None
     return LINKED if any(test.counted for test in tests) else UNLINKED
+
+
+def scoped_status(
+    rule: Rule, tests: Sequence[EvidenceTest] | None, *, planned: bool = False, uncollected: bool = False
+) -> str | None:
+    """The status of ``rule`` as ``rule_status`` computes it, except none when ``uncollected`` (an unavailable source's
+    scope holds its capability) and that status would be ``unlinked``."""
+    status = rule_status(rule, tests, planned=planned)
+    return None if uncollected and status == UNLINKED else status

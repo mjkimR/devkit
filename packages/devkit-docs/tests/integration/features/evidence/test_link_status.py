@@ -112,7 +112,7 @@ def test_evidence_reports_link_presence_statuses(project: Path, runs: list[Path]
         "[RULE_EVIDENCE: CAP-B-y#later counted=0 excluded=0 conditional=0 status=planned marker=planned work=SPEC-b]",
         "[EVIDENCE_AREA: alpha rules=3 linked=1 unlinked=1 planned=0 partial=1]",
         "[EVIDENCE_AREA: beta rules=2 linked=0 unlinked=1 planned=1 partial=0]",
-        "[EVIDENCE_SUMMARY: rules=5 covered=1 uncovered=4 linked=1 unlinked=2 planned=1 partial=1 collected=4 head=-]",
+        "[EVIDENCE_SUMMARY: rules=5 covered=1 uncovered=4 linked=1 unlinked=2 planned=1 partial=1 uncollected=0 collected=4 head=-]",
         "[PAGE: total=5 offset=0 limit=0 count=5 next=-]",
     ]
     data = json.loads(_run(project, "evidence", "-n", "0", "--format", "json").stdout)

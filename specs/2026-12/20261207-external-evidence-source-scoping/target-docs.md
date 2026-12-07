@@ -3,7 +3,7 @@ id: PROP-external-evidence-source-scoping-target
 title: Scoped and degradable evidence sources target blueprint
 summary: "Plans the Living Spec changes that scope evidence sources by capability, report an unavailable source as a warning with uncollected statuses, make Vitest contract tags opt-in and check present tags in CI."
 status: draft
-proposal: PROP-external-evidence-source-scoping
+proposal: SPEC-external-evidence-source-scoping
 created_at: 2026-12-07
 targets:
   - file: docs/capabilities/documents/CAP-DOCS-contract-evidence.md
@@ -12,7 +12,7 @@ targets:
 
 # [PROP-external-evidence-source-scoping-target] Scoped and degradable evidence sources target blueprint
 
-This is the future contract for `PROP-external-evidence-source-scoping`. The planned rules are written:
+This is the future contract for `SPEC-external-evidence-source-scoping`. The planned rules are written:
 `CAP-DOCS-contract-evidence` 3.3 rule 10, 3.5 rules 14 and 15 and 3.7 rules 7-14, and `CAP-VIEW-repository-viewer`
 section 6.1 rules 5-7. The rest below is the non-rule change Development makes. Facts are pinned to the Planning head
 (`MAT-external-evidence-source-scoping-planning-evidence`).
@@ -36,7 +36,7 @@ section 6.1 rules 5-7. The rest below is the non-rule change Development makes. 
   unavailable source degrades the report with a warning; section 1's last sentence ("a declared source that cannot run
   fails the report") becomes "a source that cannot run on this host is reported unavailable, an invalid key it writes
   is dropped with a warning, and a broken source fails the report", citing the promoted
-  `PADR-unavailable-evidence-source`, `PADR-warning-source-keys` and `PADR-scoped-evidence-sources` ADR IDs.
+  `ADR-unavailable-evidence-source`, `ADR-warning-source-keys` and `ADR-scoped-evidence-sources` ADR IDs.
 - When the planned rules land: delete **Evidence report**, **Lookup without collection**, **Evidence sources**,
   **Source run**, **Source validation** and **Source failure**, give each replacement the replaced name (rule IDs
   `evidence-report`, `lookup-without-collection`, `evidence-sources`, `source-run`, `source-validation` and
@@ -90,10 +90,10 @@ section 6.1 rules 5-7. The rest below is the non-rule change Development makes. 
 
 ## Decisions
 
-- Promote `PADR-scoped-evidence-sources` (supersedes in part `ADR-external-evidence-sources` decisions 1 and 2),
-  `PADR-unavailable-evidence-source` (supersedes in part `ADR-evidence-source-failure` decisions 1 and 3),
-  `PADR-warning-source-keys` (supersedes in part `ADR-external-evidence-sources` decision 3 and the key case of
-  `ADR-evidence-source-failure` decision 1) and `PADR-opt-in-vitest-contract-tags` (supersedes in part `ADR-vitest-rule-tags` decision 1). Each earlier ADR stays
+- Promote `ADR-scoped-evidence-sources` (supersedes in part `ADR-external-evidence-sources` decisions 1 and 2),
+  `ADR-unavailable-evidence-source` (supersedes in part `ADR-evidence-source-failure` decisions 1 and 3),
+  `ADR-warning-source-keys` (supersedes in part `ADR-external-evidence-sources` decision 3 and the key case of
+  `ADR-evidence-source-failure` decision 1) and `ADR-opt-in-vitest-contract-tags` (supersedes in part `ADR-vitest-rule-tags` decision 1). Each earlier ADR stays
   `accepted` and gains the "Superseded in part by" line repeating the statement text (`decision-writing`).
 
 ## Repository files
@@ -121,7 +121,7 @@ section 6.1 rules 5-7. The rest below is the non-rule change Development makes. 
   `unverified` to `linked` and `unlinked`) and retires `review`. The planned rules here never name those tokens: rule
   "Status without a source" keys on "a counted test or a `planned` or `partial` marker", which holds under either
   vocabulary. That proposal makes an invalid pytest marker argument the warning `EVIDENCE_MARKER_INVALID` and leaves
-  evidence-source keys to this proposal. Decision (`PADR-warning-source-keys`): source keys degrade too. Rule "Source
+  evidence-source keys to this proposal. Decision (`ADR-warning-source-keys`): source keys degrade too. Rule "Source
   key validation" (replacing "Source validation") drops an invalid or unresolved key with one `EVIDENCE_MARKER_INVALID`
   per key and never fails `EVIDENCE_SOURCE_FAILED` for a key; rule "Source scope enforcement" reports an out-of-scope
   key the same way (code `EVIDENCE_SOURCE_OUT_OF_SCOPE`), and the key never counts, so skipping stays sound. The CI
