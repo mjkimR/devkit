@@ -1,0 +1,17 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T11:27:48.125563Z'
+status: completed
+summary: Moonshot subagent shipped in docs:core (Claude Code native with WebSearch/WebFetch and omitClaudeMd, Codex emulated, Antigravity unsupported) with projection and contract tests; spec Planning guidance runs, briefs, routes and records it; five Planning rules and the projection rule landed as current rules. Code review round 1 one P3 fixed and self-verified; reconcile review no findings. Live Claude Code isolation check not run (session registry predates the projection), deferred to FB-moonshot-live-isolation-check-not-run; claude-code row stays native as accepted.
+findings: []
+assumptions:
+- Live isolation check of the projected Claude Code moonshot did not run; nothing claimed about which managed-policy, memory or git status sources reach the child
+checks:
+  tests: PASS just test-affected --base 6ff3adedee19 mode=partial 3487 passed; spec bundle tests 774 passed
+  build: PASS just check (pyright 0 errors); devkit sync --check clean
+  lint: PASS just lint-check; devkit rules check --ci --base 6ff3adedee19 errors=0
+diff_scope:
+  base: 6ff3adedee19be88c140cd8d7489f1d807af2f9c
+  head: bff3f5eed51ceb91bc0009e62ede595abc689363
