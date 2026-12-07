@@ -34,6 +34,7 @@ Leaves receive only the source and test paths of a task. The orchestrator keeps 
     `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/code_entrypoints/tests/test_rule.py`,
     `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/traceability_link/tests/test_rule.py`,
     `packages/devkit-docs/tests/integration/features/documents/test_formal_kinds.py`,
+    `packages/devkit-spec/tests/e2e/bundles/spec/test_formal_document_lifecycle_scenarios.py`,
     `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/id_convention/guide.md`,
     `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/spec_format/guide.md`,
     `docs/capabilities/documents/CAP-DOCS-document-model.md`,
@@ -161,3 +162,15 @@ Task IDs: T-02, T-03, T-04, T-05
 3. Each leaf's exit check passed; on the combined tree: devkit-docs, devkit-dev and entrypoints suites 1486 passed; `just test-affected --base 25b696c7e` 3551 passed with 1 failure (the bundle citation test), repaired and rerun green; viewer `test` 265 passed, `check` and `lint` clean; `just lint`, pyright on devkit-docs and devkit-spec, `devkit rules check` and `devkit sync --check` clean. Union inspection: every changed path lies in an assignment or the orchestrator's own paths; it cannot attribute an edit between concurrent siblings.
 4. None.
 5. Wave 3 consumes the archive-aware `RULE-id-convention` targets and the logical `localDocsPath`.
+
+### Wave 2 / attempt 2 — green
+
+Starting HEAD: 919e993cc808
+Observed base: 25b696c7e979
+Task IDs: T-02
+
+1. The orchestrator repaired `packages/devkit-spec/tests/e2e/bundles/spec/test_formal_document_lifecycle_scenarios.py`: the composed formal-maintenance scenario now moves each retired node, and the retired maintained document with its support, into its docs root's archive and repairs the moved links before checking the rules.
+2. The wave 2 affected selection did not run this e2e scenario; the wave 3 whole-package run exposed six placement errors there, which are the delivered `CAP-GOV-spec-rules#placement-by-status`. The path joined the T-02 boundary within the payload's devkit-spec test scope.
+3. The scenario passed (9 tests) after the repair.
+4. None.
+5. The wave 3 migration commit follows.
