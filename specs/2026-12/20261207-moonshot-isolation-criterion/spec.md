@@ -2,7 +2,7 @@
 id: SPEC-moonshot-isolation-criterion
 title: Moonshot native isolation criterion and follow-ups
 summary: Define the Claude Code native isolation criterion for the moonshot subagent from the live probe, keep the row native, repair the promoted ADR's draft citations and list moonshot in the devkit-docs README and install guide.
-status: in-progress
+status: completed
 created: 2026-12-07
 related_capabilities: [CAP-DIST-agent-projections]
 related_usecases: []
