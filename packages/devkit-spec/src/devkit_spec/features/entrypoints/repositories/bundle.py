@@ -17,18 +17,30 @@ mappings with ``file`` and ``resolution``. ``spec.md`` is optional: its ``id`` a
 from __future__ import annotations
 
 import re
+from collections.abc import Collection, Iterator
 from dataclasses import dataclass, field
+from itertools import takewhile
 from pathlib import Path
 
-from devkit_agt.features.rules import LineKind, scan
+from devkit_agt.features.rules import LineKind, ScannedLine, scan
 from devkit_core.core import FrontmatterError
 from devkit_core.core.frontmatter import parse
 
-from devkit_spec.base.errors import DEVKIT, EntrypointsInputInvalidError, EntrypointsInputMissingError
+from devkit_spec.base.errors import (
+    DEVKIT,
+    EntrypointsInputInvalidError,
+    EntrypointsInputMissingError,
+    WaveGraphInvalidError,
+)
 
 _BOUNDARY_LINE = re.compile(r"^\s*(?:[-*+]\s+)?\**_Boundary\**\s*:\**\s*(.*)$")
 _LIST_ITEM = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s")
 _BOLD = re.compile(r"^\*\*(.+)\*\*$")
+_WAVE_HEADING = re.compile(r"^##[ \t]+Wave\b")
+_ATTEMPT_HEADING = re.compile(r"^###\s+Wave\b")
+_ATTEMPT = re.compile(r"### Wave ([0-9]+) / attempt ([0-9]+) — (green|held)")
+TASK_ID = re.compile(r"\[(T-[0-9]{2,})\]")
+_GRAPH_FIELD = re.compile(r"^(?:[-*+]\s+)?\**_(?:Depends-On|Exit-Check)\b")
 
 
 @dataclass(frozen=True)
@@ -58,6 +70,7 @@ class TaskBoundary:
     extensions: list[BoundaryExtension] = field(default_factory=list)
     requirements: list[str] = field(default_factory=list)
     annotation_errors: list[str] = field(default_factory=list)
+    wave_errors_by_line: dict[int, str] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -71,18 +84,90 @@ class Bundle:
     tasks: tuple[TaskBoundary, ...]
 
 
+def _before_handoffs(line: ScannedLine) -> bool:
+    return line.kind is not LineKind.PROSE or line.text.rstrip() != "## Wave handoffs"
+
+
+def task_prose(text: str) -> Iterator[ScannedLine]:
+    """Active graph input up to the first column-zero handoff section."""
+    return (line for line in takewhile(_before_handoffs, scan(text, frontmatter=True)) if line.kind is LineKind.PROSE)
+
+
+def is_wave_marker(line: ScannedLine) -> bool:
+    """Whether an active task-section line opts in to the wave grammar."""
+    return line.kind is LineKind.PROSE and bool(
+        _WAVE_HEADING.match(line.text)
+        or (line.task is not None and TASK_ID.search(line.task.title))
+        or _GRAPH_FIELD.match(line.text.strip())
+    )
+
+
+@dataclass(frozen=True)
+class WaveHandoff:
+    """A committed attempt's identity and full entry, excluding separating newlines."""
+
+    wave: int
+    attempt: int
+    status: str
+    content: str
+
+
+def parse_wave_handoffs(text: str, waves: Collection[int]) -> tuple[WaveHandoff, ...]:
+    """Validate the active tail and retain raw entry text for first-parent comparisons."""
+    lines = scan(text, frontmatter=True)
+    for line in lines:
+        if not _before_handoffs(line):
+            break
+    starts: list[tuple[int, int, str, int]] = []
+    latest: dict[int, int] = {}
+    for line in lines:
+        if line.kind is not LineKind.PROSE:
+            continue
+        heading = line.text.rstrip()
+        if line.task is not None or _WAVE_HEADING.match(heading):
+            raise WaveGraphInvalidError(f"line {line.number}: task or wave heading after Wave handoffs")
+        if not _ATTEMPT_HEADING.match(heading.lstrip()):
+            continue
+        match = _ATTEMPT.fullmatch(heading)
+        if not match:
+            raise WaveGraphInvalidError(f"line {line.number}: malformed attempt heading: {heading}")
+        try:
+            wave, attempt = int(match[1]), int(match[2])
+        except ValueError as exc:
+            raise WaveGraphInvalidError(f"line {line.number}: invalid wave or attempt number") from exc
+        if wave <= 0 or wave not in waves or attempt <= latest.get(wave, 0):
+            raise WaveGraphInvalidError(f"line {line.number}: undeclared wave or non-increasing attempt: {heading}")
+        latest[wave] = attempt
+        starts.append((wave, attempt, match[3], line.offset))
+    entries = []
+    for index, (wave, attempt, status, start) in enumerate(starts):
+        end = starts[index + 1][3] if index + 1 < len(starts) else len(text)
+        entries.append(WaveHandoff(wave, attempt, status, text[start:end].rstrip("\r\n")))
+    return tuple(entries)
+
+
 def parse_boundaries(text: str) -> list[TaskBoundary]:
     """The ``_Boundary`` values of ``tasks.md``, grouped by task."""
     tasks: list[TaskBoundary] = []
     current: TaskBoundary | None = None
     items = 0
+    lines = list(takewhile(_before_handoffs, scan(text, frontmatter=True)))
+    wave = any(is_wave_marker(line) for line in lines)
     # The open boundary value: its label line's indentation and the text so far, until a line ends it.
     open_indent: int | None = None
+    open_line = 0
     value = ""
 
     def close() -> None:
         nonlocal open_indent, value
         if open_indent is not None and current is not None:
+            if wave:
+                previous_errors = len(current.annotation_errors)
+                _append_wave_boundaries(value, current)
+                if len(current.annotation_errors) > previous_errors:
+                    current.wave_errors_by_line[open_line] = current.annotation_errors[previous_errors]
+                open_indent, value = None, ""
+                return
             current.values.extend(split_boundary(value))
             # Preserve existing values; notes are additional evidence, never a new path grammar.
             matches = list(re.finditer(r"\(scope extension:([^)]*)\)", value))
@@ -101,7 +186,7 @@ def parse_boundaries(text: str) -> list[TaskBoundary]:
                 start = note.end()
         open_indent, value = None, ""
 
-    for scanned in scan(text, frontmatter=True):
+    for scanned in lines:
         prose = scanned.kind is LineKind.PROSE
         line = scanned.text
         stripped = line.strip()
@@ -131,9 +216,50 @@ def parse_boundaries(text: str) -> list[TaskBoundary]:
         if current is None:
             current = TaskBoundary(index=0)
             tasks.append(current)
-        open_indent, value = _indent(line), boundary.group(1)
+        open_indent, open_line, value = _indent(line), scanned.number, boundary.group(1)
     close()
     return tasks
+
+
+def _append_wave_boundaries(value: str, task: TaskBoundary) -> None:
+    """Separate literals on unquoted commas and accept parenthetical notes after whitespace."""
+    start = 0
+    depth = 0
+    note_start: int | None = None
+    # A complete code span is one token. Its path can contain commas or parentheses.
+    for token in re.finditer(r"`[^`]*`|[`(),]", value + ","):
+        char = token[0]
+        pos = token.start()
+        if char == "`":
+            task.annotation_errors.append("Unclosed backtick in boundary declaration")
+            return
+        if char == "(" and (depth or (pos > start and value[pos - 1].isspace())):
+            if note_start is None:
+                note_start = pos
+            depth += 1
+        elif char == ")" and depth:
+            depth -= 1
+        elif char == "," and not depth:
+            literal = value[start : note_start if note_start is not None else pos].strip()
+            literal = _BOLD.sub(r"\1", literal)
+            if literal.startswith("`") and literal.endswith("`"):
+                literal = literal[1:-1]
+            if not literal or "`" in literal:
+                task.annotation_errors.append("Expected one literal boundary path per entry")
+                return
+            task.values.append(literal)
+            if note_start is not None:
+                notes = value[note_start:pos]
+                if _strip_notes(notes).strip():
+                    task.annotation_errors.append("Unexpected text after boundary note")
+                for reason in re.findall(r"\(scope extension:([^)]*)\)", notes):
+                    if not reason.strip() or "(" in reason:
+                        task.annotation_errors.append("Expected a nonempty extension reason without parentheses")
+                    else:
+                        task.extensions.append(BoundaryExtension(literal, reason.strip()))
+            start, note_start = pos + 1, None
+    if depth:
+        task.annotation_errors.append("Unclosed parenthetical boundary note")
 
 
 def _indent(line: str) -> int:

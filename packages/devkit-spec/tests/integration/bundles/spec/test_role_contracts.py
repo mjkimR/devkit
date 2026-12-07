@@ -7,13 +7,17 @@ from typing import Any
 
 import pytest
 import yaml
-from devkit_dist.features.distribution.services.bundles.subagents import read_contract, render_projection
+from devkit_dist.features.distribution.services.bundles.subagents import (
+    projection_path,
+    read_contract,
+    render_projection,
+)
 from distsupport.guidance import assert_rule, states_rule
 from spec_support.bundle_text import BUNDLE, flat, raw, text
 
 WORKERS = ("development-worker", "planning-worker")
 BACKLOG_ROLES = ("triage", "decomposer")
-ROLES = (
+SUPPORT_AND_ACTIVITY_ROLES = (
     "challenger",
     "reconcile-reviewer",
     "code-reviewer",
@@ -23,6 +27,7 @@ ROLES = (
     *WORKERS,
     "git-operator",
 )
+ROLES = (*SUPPORT_AND_ACTIVITY_ROLES, "implementer")
 DELEGATE = BUNDLE / "skills/spec-delegate/SKILL.md"
 WORKER_RESULTS = BUNDLE / "skills/spec-delegate/references/worker.md"
 ORCHESTRATE = BUNDLE / "skills/spec-orchestrate/SKILL.md"
@@ -53,6 +58,64 @@ def test_every_shipped_role_is_checked_for_inheritance() -> None:
     assert {
         path.name.removesuffix(".jinja").removesuffix(".md") for path in (BUNDLE / "subagents").glob("*.md*")
     } == set(ROLES)
+
+
+@pytest.mark.parametrize(
+    ("host", "path", "status", "settings"),
+    [
+        (
+            "claude-code",
+            ".claude/agents/implementer.md",
+            "emulated",
+            {"tools": ["Read", "Grep", "Glob", "Write", "Edit", "Bash"]},
+        ),
+        ("codex", ".codex/agents/implementer.toml", "emulated", {"sandbox_mode": "workspace-write"}),
+        (
+            "antigravity",
+            ".agents/agents/implementer.md",
+            "unverified",
+            {
+                "tools": ["view_file", "grep_search", "replace_file_content", "run_command"],
+                "commandExecutionPolicy": "sandbox",
+                "subagent": True,
+                "mainAgent": False,
+            },
+        ),
+    ],
+)
+def test_core_implementer_projects_only_assigned_authority(
+    host: str, path: str, status: str, settings: dict[str, Any]
+) -> None:
+    manifest = tomllib.loads(raw("bundle.toml"))
+    assert "implementer" in manifest["presets"]["core"]["assets"]
+    asset = next(asset for asset in manifest["assets"] if asset["id"] == "implementer")
+    assert (asset["kind"], asset["source"]) == ("subagent", "subagents/implementer.md.jinja")
+    contract = read_contract(raw(asset["source"]).encode(), asset["source"], asset["id"])
+    assert dict(contract.extensions) == {
+        "x-execution": "isolated",
+        "x-invocation": "optional",
+        "x-git-actions": ["read"],
+    }
+    assert projection_path(host, contract.role) == path
+    projection = render_projection(host, contract, ".devkit/managed/spec/subagents/implementer.md")
+    assert projection is not None
+    if host == "codex":
+        metadata = tomllib.loads(projection.decode())
+        prompt = metadata.pop("developer_instructions")
+    else:
+        _, frontmatter, prompt = projection.decode().split("---\n", 2)
+        metadata = yaml.safe_load(frontmatter)
+    assert metadata == {"name": "implementer", "description": f"{contract.title}. {contract.description}", **settings}
+    assert f"Host projection: {status}." in prompt
+    assert "The host does not enforce the contract's boundaries itself" in prompt
+    for tokens in (
+        ("Edit only", "assigned literal paths"),
+        ("Use the shell only", "permitted read-only checks"),
+        ("Leave Git writes", "Unit records", "orchestrator"),
+        ("Do not delegate",),
+        ("Return", "actual changed paths", "checks run", "results", "deviations", "blockers"),
+    ):
+        assert_rule(prompt, *tokens)
 
 
 @pytest.mark.parametrize("role", ("scout", "challenger"))
@@ -341,7 +404,7 @@ def test_spec_delegate_passes_only_the_payload_to_a_projected_role() -> None:
     assert "Pass the role contract body" not in flat(delegate)
     assert "[payload](references/payload.md)" in flat(delegate)
     payload = raw(DELEGATE.parent / "references/payload.md")
-    for role in ROLES:
+    for role in SUPPORT_AND_ACTIVITY_ROLES:
         assert f"| `{role}` |" in payload, role
 
 

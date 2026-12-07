@@ -13,7 +13,8 @@ so the envelope's `--head` names it; state any included uncommitted changes in `
 - Never weaken, delete or rewrite tests or acceptance criteria to make a check pass; record the limitation as a
   finding, and a needed contract change as a problem for the Host.
 - At `activity-effort` medium and high the `code-reviewer` role runs this skill through `spec-delegate`; at low, the
-  Developer does. Each finding carries `evidence`, a `failure_condition` and a `severity` of `P1`, `P2` or `P3` at every
+  Developer does unless concurrent emulated-host leaf writes contributed. In that case commission an independent
+  whole-spec `code-reviewer` over the actual range. Keep reconciliation under its own effort policy. Each finding carries `evidence`, a `failure_condition` and a `severity` of `P1`, `P2` or `P3` at every
   effort. Rounds and re-verification: the `spec` skill's `references/effort.md` and `references/review-loop.md`.
 - Zero findings is a valid PASS.
 

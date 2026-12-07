@@ -11,7 +11,7 @@ Use `local-orchestrated` instead of `direct` for an activity when units can run 
 
 - A unit is one activity of one slug on `plan-<slug>` or `dev-<slug>`, in its own worktree from `devkit worktree start <branch>` (`--existing-branch <branch> --unit <dir>` continues an existing branch). A `session`-depth task never becomes a unit.
 - You split, retain inline Planning, validate, and own user questions, problems and integration decisions. Delegate recurring lifecycle execution to `git-operator`; workers do one Planning/Development turn.
-- Split by dependency order, conflicting files and independent verification, not to create approval points. Read `devkit spec scope collect` by horizon: units whose `horizon=current` evidence overlaps run sequentially, others in parallel; never two writers in one worktree. Exclude from that overlap a path whose evidence is `observed` only for both units and that each unit's handoff commit changed but `git diff --name-only <handoff commit>..<unit head>` does not list: it is integration-conflict evidence for integration, never a payload write target. A pair with only `future` evidence (a Planning unit's declared or candidate paths) does not serialize Planning runs. Before handing a unit off, treat its `future` evidence as `current`: units whose `future` evidence overlaps are handed off and integrated sequentially. Partial coverage informs both choices and never proves independence; no result grants or refuses a write.
+- Split by dependency order, conflicting files and independent verification, not to create approval points. Read `devkit spec scope collect` by horizon: units whose `horizon=current` evidence overlaps run sequentially, others in parallel; give each independently scheduled activity its own worktree. Exclude from that overlap a path whose evidence is `observed` only for both units and that each unit's handoff commit changed but `git diff --name-only <handoff commit>..<unit head>` does not list: it is integration-conflict evidence for integration, never a payload write target. A pair with only `future` evidence (a Planning unit's declared or candidate paths) does not serialize Planning runs. Before handing a unit off, treat its `future` evidence as `current`: units whose `future` evidence overlaps are handed off and integrated sequentially. Partial coverage informs both choices and never proves independence; no result grants or refuses a write.
 
 ## The loop per unit
 
@@ -22,6 +22,18 @@ Use `local-orchestrated` instead of `direct` for an activity when units can run 
 5. **Integrate** Development through `spec-integrate`, one unit at a time in overlap order. Delegate only guarded execution after Host authority.
 
 Keep one conversation line per unit: slug, activity, stage, worker state. After context loss, or to return to `direct`, read [recovery](references/recovery.md).
+
+## Waves within one activity
+
+The activity worker orchestrates its own waves in `local-orchestrated` mode. In `direct` mode the Host follows the same procedure under its existing authority. Leaves share the activity checkout. Limit delegation to Host → activity worker → leaf.
+
+1. Run `devkit spec wave check --unit <dir>`. For `[WAVE_CHECK: sequential]`, use the checklist in order. On failure, apply the advisory action and retry. For `[WAVE_CHECK: valid]`, continue only from verified prerequisites.
+2. Record the clean starting HEAD, index and literal assignments. Resolve every tool's known indirect outputs through existing ancestors and symlinks. Compare canonical path components across all leaf scopes and outputs and against the reserved outputs. If two disjoint sources generate the same file, withhold concurrent dispatch. Narrow or serialize colliding assignments. If outputs escape, intersect reservations or cannot be bounded, keep the tool with the orchestrator.
+3. Dispatch disjoint assignments through `spec-delegate` as `implementer` briefs. If nested leaf invocation is unavailable, use direct Host delegation or execute serially in the worker.
+4. Stop all writers before shared tooling. Account for each return and compare HEAD, index, tracked edits, deletions, both rename endpoints and all untracked paths with the baseline and admitted union. Use independent writer attribution when available. Otherwise record that union inspection cannot attribute a sibling-path edit. On an unexplained outside-union edit, preserve it, invalidate the checks and hold the wave.
+5. Run shared formatting, sync and builds as orchestrator. Collect actual tracked sync outputs for handoff item 1 outside the leaf boundaries. Inspect their outputs and run every required exit on the final combined tree, deduplicating identical commands in task order. Hold dependents on a missing return or a failed or skipped exit. Repeat verification after repair.
+6. As sole owner of Unit records and checkboxes, record the attempt in `tasks.md` by the [handoff and recovery procedure](references/recovery.md). Commit a green handoff with its verified source before releasing dependents. On interruption or a changed prerequisite, replay the committed entries by that procedure before dispatch.
+7. When concurrent emulated-host writes contributed, commission an independent whole-spec `code-reviewer` over the actual range, including at low effort. Apply the existing effort policy to reconciliation.
 
 ## Shared artifacts
 

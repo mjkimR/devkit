@@ -14,7 +14,7 @@ of `sdd-spec-bugfix`), keeping its frontmatter. A bugfix bundle has none yet: cr
 - Each task yields one result that can be verified on its own; keep code and its tests in one task.
 - `_Boundary:` estimates the paths the task touches; use literal files or narrow directory prefixes, never globs.
   A Development worker may later add a recorded `(scope extension: <reason>)` entry to a `_Boundary:`. Name expected
-  `docs/` paths initially. Sync outputs keep their `(sync output)` note.
+  `docs/` paths initially. Use `(sync output)` boundary notes only on sequential lists. In a wave graph, record orchestrator-owned tracked sync outputs in the handoff.
 - `_Requirements: AC-01, AC-02_` on a child line indented two spaces links the scenarios the task serves; a task
   covers every `[AC-NN]`.
 - Tasks hold implementation and verification only. Review, Living Spec sync and a bugfix's envelopes are stage
@@ -27,6 +27,25 @@ of `sdd-spec-bugfix`), keeping its frontmatter. A bugfix bundle has none yet: cr
   - _Requirements: AC-01_
   - **Verification**: `just test tests/domain/test_types.py`
 ```
+
+## Opt-in waves
+
+Keep an unmarked checklist for sequential work. To opt in, start consecutive column-zero `## Wave N` sections at 1 and assign every checkbox a unique spec-local `[T-NN]` ID with at least two digits. An active wave heading, task ID or graph-only field selects graph validation for the whole prefix.
+
+```markdown
+## Wave 1
+- [ ] [T-01] Publish the shared interface
+  - **_Boundary**: `src/interface.py`
+  - _Requirements: AC-01_
+  - _Depends-On: none_
+  - _Exit-Check: pytest tests/test_interface.py_
+```
+
+- Declare literal boundaries and direct-child requirements on every task. Give it exactly one `_Depends-On:` field with `none` or distinct IDs from earlier waves and one or more `_Exit-Check:` commands.
+- Put the shared interface or its boundary test in an earlier wave and name its task ID as a dependency of each consumer.
+- Keep each retained `scope_extensions` scanner ordinal fixed during edits. Repair an earlier wave in its existing task boundary. If that cannot cover the repair, hold for Host replanning before editing. Append a later task only where its dependencies preserve order and frozen ordinals.
+- Reserve the first column-zero `## Wave handoffs` for append-only attempts. Fence quoted checklists and headings there. Follow [the wave procedure](../spec-orchestrate/SKILL.md#waves-within-one-activity) to dispatch and release.
+- Run `devkit spec wave check --unit <dir>`; repair any reported edge, scope or handoff error before dispatch.
 
 ## Completion
 

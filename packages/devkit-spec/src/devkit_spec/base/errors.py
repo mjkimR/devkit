@@ -844,3 +844,47 @@ class ReportSourceInvalidError(SpecError):
 
     code = "SPEC_REPORT_SOURCE_INVALID"
     input_error = True
+
+
+class WaveGraphInvalidError(SpecError):
+    """The task graph or handoff tail does not satisfy the wave grammar."""
+
+    code = "SPEC_WAVE_GRAPH_INVALID"
+    input_error = True
+    exit_code = ExitCode.FINDINGS
+    fix = "Correct the named graph field, dependency or handoff entry and rerun the wave check"
+
+
+class WavePathEscapeError(SpecError):
+    """A declared boundary has no unambiguous workspace-relative destination."""
+
+    code = "SPEC_WAVE_PATH_ESCAPE"
+    input_error = True
+    exit_code = ExitCode.FINDINGS
+    fix = "Replace the declaration with a resolvable literal path inside the workspace"
+
+
+class WaveReservedOutputError(SpecError):
+    """A leaf boundary intersects an output reserved to the orchestrator."""
+
+    code = "SPEC_WAVE_RESERVED_OUTPUT"
+    input_error = True
+    exit_code = ExitCode.FINDINGS
+    fix = "Remove the reserved output from the assignment and give its production to the orchestrator"
+
+
+class WaveOverlapError(SpecError):
+    """Two different tasks in one wave have intersecting boundaries."""
+
+    code = "SPEC_WAVE_OVERLAP"
+    input_error = True
+    exit_code = ExitCode.FINDINGS
+    fix = "Narrow the intersecting boundaries or order the tasks in separate waves with a dependency"
+
+
+class WaveUnitUnreadableError(SpecError):
+    """The Unit or its UTF-8 tasks.md could not be read."""
+
+    code = "SPEC_WAVE_UNIT_UNREADABLE"
+    input_error = True
+    fix = "Supply a readable Unit directory containing UTF-8 tasks.md and rerun the wave check"

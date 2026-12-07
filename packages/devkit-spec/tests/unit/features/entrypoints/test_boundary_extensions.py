@@ -61,3 +61,41 @@ def test_acceptance_ids_ignore_examples_and_require_bracketed_heading_ids() -> N
 -->
 ### AC-04 informal
 """) == {"AC-01"}
+
+
+def test_handoff_cutoff_keeps_legacy_ordinals_extensions_requirements_and_continuations() -> None:
+    prefix = """- [ ] First
+  - **_Boundary**: `first`
+   ## Wave handoffs
+<!--
+## Wave handoffs
+-->
+```md
+## Wave handoffs
+```
+- [x] Second
+  - _Requirements: AC-02_
+  - **_Boundary**: `second`,
+    `extra` (scope extension: AC-02 follow-up)
+"""
+    tail = """## Wave handoffs
+  - **_Boundary**: `unowned`
+  - _Requirements: AC-09_
+- [ ] Quoted incorrectly
+  - **_Boundary**: `another`
+"""
+    expected = parse_boundaries(prefix)
+    assert [(task.index, task.title) for task in expected] == [(1, "First"), (2, "Second")]
+    assert expected[1].values == ["second", "extra"]
+    assert expected[1].requirements == ["AC-02"]
+    assert expected[1].extensions[0].reason == "AC-02 follow-up"
+    assert parse_boundaries(prefix + tail) == expected
+
+
+def test_wave_literals_keep_punctuation_in_scope_and_extension_evidence() -> None:
+    prefix = "- [ ] Task\n  - **_Boundary**: `src/(web)/a,b` (scope extension: fixture), src/a(b).py"
+    legacy = parse_boundaries(prefix)[0]
+    assert legacy.values == ["src//a", "b", "src/a.py"]
+    task = parse_boundaries("## Wave 1\n" + prefix)[0]
+    assert task.values == ["src/(web)/a,b", "src/a(b).py"]
+    assert [(e.path, e.reason) for e in task.extensions] == [("src/(web)/a,b", "fixture")]
