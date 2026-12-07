@@ -25,10 +25,10 @@ This is the future contract for `PROP-decouple-planned-rule-markers`. The planne
 base syntax (this proposal retires it; Development rewrites them with the rest):
 
 - `CAP-DOCS-document-model` section 3.4 rule 10 and section 3.6 rules 11-13;
-- `CAP-DOCS-contract-evidence` section 3.3 rule 8, section 3.4 rule 8 and section 3.5 rule 9;
+- `CAP-DOCS-contract-evidence` section 3.3 rule 11, section 3.4 rule 11 and section 3.5 rule 16;
 - `CAP-GOV-spec-rules` section 3.18 rule 5;
 - `CAP-DLV-delivery-workflows` section 3 rules 18-20;
-- `CAP-DLV-proposal-planning` section 3 rule 18.
+- `CAP-DLV-proposal-planning` section 3 rule 22.
 
 The rest below is the non-rule change, the removals, the guidance and code inventory, and the migration Development
 makes. Decisions: `PADR-bare-planned-markers`, `PADR-blueprint-held-direction`. Evidence: `envelopes/scout-01.yaml`,
@@ -75,7 +75,7 @@ makes. Decisions: `PADR-bare-planned-markers`, `PADR-blueprint-held-direction`. 
   `[RULE_STATUS: ...]`. Section 4.5: drop `"work"` and `"work_status"` from the JSON. Section 4.6: `RULE_PLANNED_LINKED`
   never changes the exit. Section 4.7: add `RULE_PLANNED_LINKED` (`NOTICE`,
   `devkit_docs.features.evidence.models.errors.RulePlannedLinkedNotice`): a `planned`-marked rule with a counted test
-  (3.4 rule 8); `[TARGET]` is `<path>:<line>`. Section 5 example: drop `work=-` and `"work": null`.
+  (3.4 rule 11); `[TARGET]` is `<path>:<line>`. Section 5 example: drop `work=-` and `"work": null`.
 - Token names follow `PROP-opt-in-contract-evidence` (its `linked`/`unlinked` replacement of `implemented` and
   `unverified`); the planned rule names no token, so it holds under either name set.
 
@@ -102,7 +102,7 @@ makes. Decisions: `PADR-bare-planned-markers`, `PADR-blueprint-held-direction`. 
 
 ## `CAP-DLV-proposal-planning`
 
-- When rule 18 lands: delete rule 17 **Planning writes planned rules** and move the replacement to position 17 (ID
+- When rule 22 lands: delete rule 17 **Planning writes planned rules** and move the replacement to position 17 (ID
   `planning-writes-planned-rules` is replaced by `planning-drafts-rule-changes-in-the-blueprint`; update its
   citations, `rg 'planning-writes-planned-rules'`).
 - Rule 13 is unchanged: its restore before a decomposition return still applies to a Planning branch that holds

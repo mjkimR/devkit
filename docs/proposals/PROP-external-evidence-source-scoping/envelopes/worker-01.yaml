@@ -1,0 +1,45 @@
+kind: worker
+stage: direction-handoff
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-06T23:25:01.722844Z'
+status: needs_input
+summary: 'First Planning turn: status reviewing; planned rules CAP-DOCS-contract-evidence 3.3 r8, 3.5 r9-10, 3.7 r7-13 and CAP-VIEW-repository-viewer 6.1 r5-7; three PADRs (scoped sources, unavailable source degrades, opt-in Vitest tags with strict CI step); target-docs and materials; one challenger round folded (6 resolved, 1 waived, finding 3 open as q2); feedback FB-shared-rule-with-planning-dependency. Waits for q1 and q2 before plan-accept.'
+findings: []
+assumptions:
+- PROP-opt-in-contract-evidence (in Planning) lands first; the planned rules name no test-dependent status token, so its linked/unlinked rename and review retirement do not conflict
+- Consumer guidance naming EVIDENCE_SOURCE_FAILED is retired by PROP-opt-in-contract-evidence; this proposal owns it only conditionally
+unverified_areas:
+- CI viewer job pytest collection after just init alone in a fresh checkout; one workflow_dispatch after landing confirms it
+checks:
+  rules-check: PASS proposal bundle and both target capabilities, 0 findings
+  challenger: PASS round 1 reverified, 1 Decision needed open
+diff_scope:
+  base: 6862c59bb56bba2d882572c1cc587e80463ef838
+  head: 2d19c75690c54a085b850f18326a9a1065d8be97
+questions:
+- id: q1
+  title: Status when a source cannot run
+  prompt: When an evidence source cannot run here (for example the viewer's frontend tests on a machine without Node), how should the affected rules be reported?
+  context: Today a missing Node stops the whole evidence report with an error. The plan makes the report continue with a warning instead. What remains is how to show rules whose only tests live in the missing source. This decides the summary format agents read and whether a rule's status can differ between two machines for the same code.
+  options:
+  - id: a
+    description: Rules that only that source could prove show no status ('-' / null) and are counted separately as 'uncollected'. A status shown is then the same on every machine; the summary gains one count.
+    recommended: true
+  - id: b
+    description: Compute statuses as if the source had no tests and only add the warning. Simpler output, but the same rule can read 'untested' on one machine and 'tested' on another.
+    recommended: false
+  allow_note: true
+- id: q2
+  title: Drop viewer install from worktree setup
+  prompt: Should new task worktrees in this repository stop running 'just viewer install' (npm install of the viewer frontend) as part of their setup?
+  context: You decided earlier that every worktree installs the viewer frontend so evidence always includes the frontend tests. With the new design, a missing frontend install no longer breaks evidence; it only shows the viewer's frontend-only rules as 'uncollected' with a warning. Dropping the step makes worktree creation faster and Node-free; frontend work still runs the install, which the frontend check command already includes.
+  options:
+  - id: a
+    description: 'Drop it: worktree setup becomes ''just init''. Worktrees no longer need Node; viewer-only evidence in a fresh worktree shows as uncollected until ''just viewer install'' runs.'
+    recommended: true
+  - id: b
+    description: 'Keep it: worktrees keep installing the frontend, so their evidence stays complete; the new degradation then only helps machines without Node.'
+    recommended: false
+  allow_note: true
+activity_effort: medium

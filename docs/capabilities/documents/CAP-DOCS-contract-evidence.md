@@ -76,6 +76,33 @@ project declares that write the index format, which devkit validates and merges 
    `-p no:devkit-contract` in its pytest `addopts` (or by turning plugin autoloading off) and then declares the
    marker in its own `markers`. Every collection error of rule 4 MUST name this opt-out as the fix for a
    project-owned `contract` marker.
+7. **Validation with warnings**: [planned: PROP-opt-in-contract-evidence] Replaces **Validation at collection**. WHEN a
+   collected item carries a `contract` marker, the plugin MUST validate each argument: one that is missing, a keyword
+   argument, not a string or not a rule ID (a document ID without a rule fragment included) is invalid with
+   `CONTRACT_MARKER_INVALID`, and one that does not resolve carries the shared resolution's code (`DOCS_ID_UNRESOLVED`
+   or `DOCS_ID_DUPLICATE` for its document part, `DOCS_RULE_UNRESOLVED` or `DOCS_RULE_DUPLICATE` for its rule part)
+   against the devkit project containing pytest's `rootpath`, found as `devkit docs` commands find it; in a project with
+   no capability documents every argument fails with `DOCS_ID_UNRESOLVED`. WHILE strict validation is off and
+   `--contract-index` is not given, the plugin MUST issue, in each collecting process (each `pytest-xdist` worker
+   included), one pytest warning of category `devkit_docs.adapters.pytest_plugin.ContractMarkerWarning` (a
+   `pytest.PytestWarning`) per invalid or unresolved argument on its item, reading `<CODE> <node ID>
+   argument=<argument>: <message>` with its fix and the opt-out sentence of **Opt-out**, and MUST drop only that
+   argument's link: the item stays collected and runs and its other arguments keep their links.
+8. **Escalated warning**: [planned: PROP-opt-in-contract-evidence] IF the project's warning filters (for example
+   `filterwarnings = error` or `-W error`) turn a `ContractMarkerWarning` into an error, THEN the plugin MUST catch it
+   and report that argument as **Strict validation** does, as a collection error of the item's module, so the session
+   never aborts with an internal error.
+9. **Project lookup warning**: [planned: PROP-opt-in-contract-evidence] WHILE strict validation is off and
+   `--contract-index` is not given, IF the project lookup of **Validation with warnings** fails (for example
+   `DEVKIT_ROOT_NESTED`, or no devkit project contains pytest's `rootpath`), THEN the plugin MUST issue one
+   `ContractMarkerWarning` per collecting process naming that code, validate no argument and leave every item collected;
+   an escalated one is handled as **Escalated warning** states, for each module that carries a marker.
+10. **Strict validation**: [planned: PROP-opt-in-contract-evidence] WHERE `--contract-strict` is given or the boolean
+    ini option `contract_strict` is true, the plugin MUST fail collection on every invalid or unresolved argument and on
+    a failing project lookup of **Validation with warnings**, as a collection error of the item's module naming the
+    code, the node ID and the argument in the form of 4.1; the run exits non-zero and the module's tests do not run
+    (serially no test runs; under `pytest-xdist` other modules may still run). IF `--contract-index` is given and the
+    project lookup fails, THEN the plugin MUST fail collection the same way whatever the strict setting.
 
 ### 3.2 Collected index
 
@@ -89,6 +116,11 @@ project declares that write the index format, which devkit validates and merges 
    every conditional `xfail` counts and is reported `conditional`. Excluded tests stay in the index with `reason`
    `skip` or `xfail`. No test result is read. A skip called inside a test body is invisible to collection, and the
    test counts.
+4. **Invalid arguments in the index**: [planned: PROP-opt-in-contract-evidence] WHILE strict validation is off, WHEN the
+   plugin writes the `--contract-index` object, it MUST issue no `ContractMarkerWarning` and MUST carry `invalid`: one
+   item per invalid or unresolved argument of **Validation with warnings**, with `node`, `argument`, `code` and
+   `message`, in collection order (an empty list when there is none), while `rules` lists every other argument's link, a
+   valid argument of the same marker included.
 
 ### 3.3 `devkit docs evidence [ID]...`
 
@@ -119,11 +151,28 @@ project declares that write the index format, which devkit validates and merges 
    names the text and whose `[FIX]` names the distinct non-empty areas of that selection, sorted; it MUST still
    produce the empty report and exit `0`, `--strict` included (`ARCH-08-1-agent-output` section 6). The match stays
    the one of rule 4: a capability ID area prefix such as `WT` is not matched.
-8. **Status in the report without work**: [planned: PROP-decouple-planned-rule-markers] Replaces **Status in the report**. Each reported rule MUST
-   carry its status (3.4) and `marker`, and no work ID, and the summary MUST count the whole selection per status.
-   `covered`, `uncovered` and `--uncovered` keep their counted-test meaning, independent of status: a planned rule
-   without tests is both `planned` and uncovered. `devkit docs evidence --area <text> --limit 0 --format json` is the
-   per-area status report; it is never stored (`PADR-bare-planned-markers`).
+8. **Area summary**: [planned: PROP-opt-in-contract-evidence] WHEN the report is produced, `devkit docs evidence` MUST
+   count the computed statuses (3.4) of the whole selection after filtering and before paging per capability `area`,
+   printing one `[EVIDENCE_AREA: ...]` line per distinct area right before `[EVIDENCE_SUMMARY: ...]` and the same counts
+   as the JSON list `summary.areas`, both sorted by area with an empty area first, written `-` in text and `""` in JSON;
+   an empty selection prints no area line and an empty list.
+9. **Invalid marker notice**: [planned: PROP-opt-in-contract-evidence] WHEN the pytest index of a `devkit docs evidence`
+   call lists `invalid` items (**Invalid arguments in the index**), the command MUST return one warning
+   `EVIDENCE_MARKER_INVALID` per item, in index order and whatever the selection, whose message names the argument and
+   its code and whose `[TARGET]` is the node ID, and MUST still produce the report without those links.
+10. **Scoped evidence report**: [planned: PROP-external-evidence-source-scoping] Replaces **Evidence report**.
+    `devkit docs evidence` MUST obtain its evidence only from one collection: first the run of
+    `python -m pytest --collect-only -q --contract-index <temporary file>` with its own interpreter from the workspace
+    root under the project's pytest configuration, deleting the temporary file before exiting, then the evidence
+    sources 3.7 rule 8 runs for its selection; it MUST report the merged index. pytest exit `0` or `5` (no tests
+    collected) continues the collection; any other exit, or an unreadable index, is `EVIDENCE_COLLECTION_FAILED`
+    carrying the last 40 lines of the collection output. The report reads the working tree, uncommitted edits
+    included, and `head` names the workspace's HEAD commit.
+11. **Status in the report without work**: [planned: PROP-decouple-planned-rule-markers] Replaces **Status in the report**. Each reported rule MUST
+    carry its status (3.4) and `marker`, and no work ID, and the summary MUST count the whole selection per status.
+    `covered`, `uncovered` and `--uncovered` keep their counted-test meaning, independent of status: a planned rule
+    without tests is both `planned` and uncovered. `devkit docs evidence --area <text> --limit 0 --format json` is the
+    per-area status report; it is never stored (`PADR-bare-planned-markers`).
 
 ### 3.4 Rule status
 
@@ -154,13 +203,30 @@ project declares that write the index format, which devkit validates and merges 
    assertions with the cited rule's text and report a finding when the test verifies only part of the rule without
    stating the uncovered part, or a different behavior; `implemented` records only that a counted test names the
    rule, not that the test verifies all of it.
-8. **Planned rule with a counted test**: [planned: PROP-decouple-planned-rule-markers] WHEN `devkit docs evidence` or `devkit docs show` reports
-   a rule whose marker is `planned` (a malformed one included) and at least one collected test of the rule counts
-   (3.2 rule 3), it MUST return one notice `RULE_PLANNED_LINKED` per such rule of its selection after filtering and
-   before paging, naming the rule ID, with `[TARGET]` the rule's `<path>:<line>` and a `[FIX]` that removes the
-   `[planned]` marker when the behavior is built and otherwise removes the test's link to the rule; the status stays
-   `planned`, and the notice never changes the exit, `--strict` included (`ARCH-08-1-agent-output` section 6,
-   `PADR-bare-planned-markers`).
+8. **Link-presence status**: [planned: PROP-opt-in-contract-evidence] Replaces **Computed status**. A rule's status MUST
+   be `planned` when its rule record's `marker` is `planned` (a malformed marker included, `CAP-DOCS-document-model`
+   section 3.6), otherwise `partial` when the marker is `partial`, otherwise `linked` when at least one collected test
+   of the rule counts (3.2 rule 3, 3.7 rule 3), otherwise `unlinked`. `linked` records only that a counted test names
+   the rule, never that the test ran or verifies all of it; neither `linked` nor `unlinked` is shown without a
+   collection of every source, and the counts stay beside the status, so a `planned` or `partial` rule with tests
+   remains visible.
+9. **Status selection by link**: [planned: PROP-opt-in-contract-evidence] Replaces **Status selection**. `devkit docs
+   evidence` MUST accept a repeatable `--status STATUS` naming `linked`, `unlinked`, `planned` or `partial`, keep only
+   the rules whose computed status is one of them, and apply it with `--area` and `--uncovered` before paging, so the
+   summary, the area lines, `[PAGE: ...]` and `total` count what it keeps; any other value is `ARGUMENT_INVALID` before
+   any collection runs, and for `implemented`, `unverified` or `review` its `[FIX]` names `linked`, `unlinked` or that
+   `review` is retired.
+10. **Planned capability**: [planned: PROP-living-spec-status-unification] WHILE a capability's frontmatter `status`
+    is `planned`, `devkit docs evidence` and `devkit docs show` MUST give each of its rules, whatever its marker and
+    counted tests, the status a `planned` marker gives (rule 1), and MUST report its `marker` as written; its test
+    counts stay beside the status (`CAP-DOCS-document-model` section 3.1).
+11. **Planned rule with a counted test**: [planned: PROP-decouple-planned-rule-markers] WHEN `devkit docs evidence` or `devkit docs show` reports
+    a rule whose marker is `planned` (a malformed one included) and at least one collected test of the rule counts
+    (3.2 rule 3), it MUST return one notice `RULE_PLANNED_LINKED` per such rule of its selection after filtering and
+    before paging, naming the rule ID, with `[TARGET]` the rule's `<path>:<line>` and a `[FIX]` that removes the
+    `[planned]` marker when the behavior is built and otherwise removes the test's link to the rule; the status stays
+    `planned`, and the notice never changes the exit, `--strict` included (`ARCH-08-1-agent-output` section 6,
+    `PADR-bare-planned-markers`).
 
 ### 3.5 `devkit docs show <CAP ID>#<slug>...`
 
@@ -192,9 +258,38 @@ project declares that write the index format, which devkit validates and merges 
    written, marker included, and its `status`, `marker`, `work` and the status of the document `work` resolves to.
 8. **Lookup is data**: WHEN the lookup is produced, a degraded one included, the command MUST exit `0`; warnings
    exit `1` only under `--strict`.
-9. **Rule text and status without work**: [planned: PROP-decouple-planned-rule-markers] Replaces **Rule text as written**. The lookup MUST carry the
-   rule's lines from its item line to the end of its extent as written, marker included, and its `status` and
-   `marker`, and no work ID or work status (`PADR-bare-planned-markers`).
+9. **Rule or document arguments**: [planned: PROP-active-work-cli-overlay] Replaces **Rule arguments only**. Every
+   argument MUST be a rule ID or the ID or alias of a document of kind `capability`, `usecase`, `ux`,
+   `architecture`, `decision`, `design`, `domain` or `operations`, resolved through the shared resolution; all
+   arguments MUST be resolved before any collection runs, and every failing argument MUST be reported (the
+   resolution's code, or `ARGUMENT_INVALID` for a document of another kind) before the command exits `2` without
+   collecting, and repeated arguments naming the same rule or document are shown once, in first-argument order,
+   with the first argument's alias.
+10. **Collection only for rules**: [planned: PROP-active-work-cli-overlay] Replaces **One collection per call**.
+    The command MUST run exactly one collection (3.3 rules 1 to 3) shared by every rule argument, and none when
+    every argument names a document.
+11. **Document lookup**: [planned: PROP-active-work-cli-overlay] WHEN an argument names a document, the lookup MUST
+    carry the document's ID, kind, declared status, path and title and its active-work items
+    (`CAP-DOCS-document-lookup` section 3.7), and no rule text, decision, entrypoint or test.
+12. **Active work of a rule's capability**: [planned: PROP-active-work-cli-overlay] WHEN an argument names a rule,
+    the lookup MUST carry the active-work items of the rule's capability, the same items a document argument naming
+    that capability gets, printed once per capability whatever the number of its rules shown.
+13. **Active work beside markers**: [planned: PROP-active-work-cli-overlay] the command MUST compute the
+    active-work items independently of the rule's in-text marker, so neither changes the other's reported value.
+14. **Lookup without a collection**: [planned: PROP-external-evidence-source-scoping] Replaces **Lookup without
+    collection**. IF the collection fails with `EVIDENCE_COLLECTION_FAILED`, `EVIDENCE_PLUGIN_DISABLED`,
+    `EVIDENCE_COLLECTION_UNAVAILABLE` or `EVIDENCE_SOURCE_FAILED`, THEN the command MUST still print the lookup of
+    every rule with the status its `planned` or `partial` marker gives and none otherwise, null counts and no tests, and
+    report the warning `RULE_EVIDENCE_UNCOLLECTED` naming the collection's code with that code's `[ACTION]`; a status
+    that depends on counted tests is never shown without the pytest collection and every source 3.7 rule 8 runs for
+    the arguments, except as 3.7 rule 12 allows for an unavailable source.
+15. **Lookup with an unavailable source**: [planned: PROP-external-evidence-source-scoping] IF a source the command
+    runs is unavailable (3.7 rule 11) and the rest of the collection succeeds, THEN the command MUST print the lookup
+    of every rule with the tests of the pytest collection and of the other sources and the status 3.7 rule 12 gives,
+    and return the source's `EVIDENCE_SOURCE_UNAVAILABLE` warning instead of `RULE_EVIDENCE_UNCOLLECTED`.
+16. **Rule text and status without work**: [planned: PROP-decouple-planned-rule-markers] Replaces **Rule text as written**. The lookup MUST carry the
+    rule's lines from its item line to the end of its extent as written, marker included, and its `status` and
+    `marker`, and no work ID or work status (`PADR-bare-planned-markers`).
 
 ### 3.6 Workspace configuration
 
@@ -245,6 +340,58 @@ rule IDs in the index format of 4.5; devkit validates and merges what it writes 
    `[EVIDENCE_TEST: ...]` and as `"source"` in each `tests` item of the `evidence` and `show` JSON; a rule's tests
    MUST be listed with the pytest tests first in collection order, then each source's in declaration order of the
    sources and sorted by node within a source, and `collected` MUST be the sum of the items every source collected.
+7. **Evidence sources with scope**: [planned: PROP-external-evidence-source-scoping] Replaces **Evidence sources**.
+   `[tool.docs.evidence]` of `.devkit/config.toml` MAY declare evidence sources as `[[tool.docs.evidence.sources]]`
+   entries with exactly the keys `name` (lower-case letters, digits and `-`, unique, never `pytest`), `command` (a
+   non-empty array of strings), and optionally `cwd` (an existing workspace-relative directory in canonical form,
+   default the workspace root), `setup` (one line naming how to make the source runnable) and `capabilities` (a
+   non-empty array of unique capability IDs, each resolving through the shared resolution to one capability document,
+   an alias counting as its canonical ID). IF an entry is malformed, an ID of `capabilities` included, THEN
+   `devkit docs evidence` and `devkit docs show` MUST fail with `DOCS_CONFIG_INVALID` naming the value, before any
+   collection runs; the shape of the `evidence` table itself belongs to `CAP-DOCS-namespaces` section 3.1.
+8. **Scoped source run**: [planned: PROP-external-evidence-source-scoping] Replaces **Source run**. WHEN the pytest
+   run of 3.3 rule 10 has yielded its index, the command MUST run once, in declaration order, each declared source
+   that has no `capabilities` or whose `capabilities` hold a capability of the command's selection, and no other
+   source: for `devkit docs evidence` the capabilities of the rules 3.3 rule 4 selects after `--area`, before
+   `--uncovered` and `--status`; for `devkit docs show` the capabilities of its rule arguments. It MUST run each as its
+   `command` argument list without a shell from its `cwd`, capturing its standard output and error without forwarding
+   them, with `DEVKIT_CONTRACT_INDEX` set to the absolute path of a fresh file per source in a temporary directory
+   outside the workspace and `DEVKIT_WORKSPACE_ROOT` set to the absolute workspace root, and MUST delete that
+   directory before exiting, whatever happened.
+9. **Source scope enforcement**: [planned: PROP-external-evidence-source-scoping] IF a source that declares
+   `capabilities` writes a `rules` key whose canonical rule belongs to a capability outside them, THEN that key MUST
+   NOT count for any rule, and the command MUST report it as rule 14 reports an invalid key, with the code
+   `EVIDENCE_SOURCE_OUT_OF_SCOPE`, so a source skipped by rule 8 can never have held evidence of a selected rule.
+10. **Broken source failure**: [planned: PROP-external-evidence-source-scoping] Replaces **Source failure**. IF a
+    source's command cannot start while it is not unavailable (rule 11), exits other than `0` and `69`, or exits `0`
+    and leaves at `DEVKIT_CONTRACT_INDEX` no file or one that is not a valid object of the 4.5 format, THEN
+    `devkit docs evidence` MUST fail with `EVIDENCE_SOURCE_FAILED` (exit `2`) naming the source and carrying the last
+    40 lines of its output (or the start error), with the source's `setup` as `[FIX]` when it is declared, and MUST
+    NOT report without the source.
+11. **Unavailable source**: [planned: PROP-external-evidence-source-scoping] IF a source's command exits `69`, or its
+    first element contains no `/` and names no executable found on `PATH`, THEN the source is unavailable: the command
+    MUST ignore any index it wrote, continue the collection without its tests and return one warning
+    `EVIDENCE_SOURCE_UNAVAILABLE` per unavailable source, whose message names the source and its `capabilities` (or
+    every capability) and carries the last 40 lines of its output, with the source's `setup` as `[FIX]` when it is
+    declared; the report exits `0`, `1` under `--strict`.
+12. **Status without a source**: [planned: PROP-external-evidence-source-scoping] WHEN a source is unavailable, a
+    selected rule of a capability in its `capabilities` (any rule when it declares none) MUST keep its computed status
+    only when it has a counted test or a `planned` or `partial` marker, and MUST otherwise have no status instead of
+    the status 3.4 rule 1 gives: `status=-` in text and `null` in JSON, matched by no `--status` value. Such a rule is
+    uncollected; 3.3 rule 6's per-status count does not include it.
+13. **Uncollected in the summary**: [planned: PROP-external-evidence-source-scoping] `devkit docs evidence` MUST
+    always report `uncollected=<n>` after the status counts in `[EVIDENCE_SUMMARY: ...]` and `"uncollected"` in the
+    JSON `summary`, `0` when no source is unavailable, so the status counts and `uncollected` add up to `rules`; an
+    uncollected rule counts as neither `covered` nor `uncovered`, and `--uncovered` does not keep it.
+14. **Source key validation**: [planned: PROP-external-evidence-source-scoping] Replaces **Source validation**. IF a
+    `rules` key of a source's index is not a rule ID or does not resolve, THEN that key MUST NOT count for any rule,
+    and `devkit docs evidence` MUST return one warning `EVIDENCE_MARKER_INVALID` (the invalid-link warning of
+    `PROP-opt-in-contract-evidence`) per such key, whose message names the source, the key and its code
+    (`CONTRACT_MARKER_INVALID`, or the shared resolution's code of 3.1 rule 4) and whose `[TARGET]` is the first node
+    carrying it, and MUST still produce the report; it MUST report an item of the `invalid` list a source's index may
+    carry (that proposal's index format) the same way, and never fail with `EVIDENCE_SOURCE_FAILED` for a key.
+    `devkit docs show` returns no such warning. A key written with a document alias MUST count under its canonical
+    rule ID (3.1 rule 5), and a test listed under two keys of one rule MUST count once.
 
 ## 4. Interfaces & Data Contracts
 

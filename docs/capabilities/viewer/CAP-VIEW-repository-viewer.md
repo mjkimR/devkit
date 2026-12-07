@@ -283,6 +283,12 @@ The local source answers recursive metadata requests (§2), so a scan makes no H
     Orphan support has no canonical node; generic Files still reads it.
 18. **Inventory budget**: Supporting lists MUST reuse the document scan's tree inventory without per-document
     whole-tree scans or reading supporting blobs until requested.
+19. **Retirement of every Living Spec kind**: [planned: PROP-living-spec-status-unification] Replaces
+    **Retirement**. Normal book navigation MUST hide retired capability, use case, UX, architecture, design, domain
+    and operations documents until Include retired is selected (`CAP-DOCS-document-model` section 3.1).
+20. **Living Spec status labels**: [planned: PROP-living-spec-status-unification] The book MUST show the status of
+    every capability, use case, UX, architecture, design, domain and operations document in its chapter entry and
+    frontmatter header, with one label style for each of `planned`, `active` and `retired`.
 
 The viewer does not repair stale source anchors, orphan artifacts or repository governance errors. Canonical aliases
 follow current identities; ordinary obsolete file paths remain unavailable rather than becoming alias redirects.
@@ -373,3 +379,18 @@ repository's worktree setup installs.
    Vitest's `only` mode, THEN `scripts/viewer.sh contract-index` MUST exit non-zero naming the test and write no
    index, so a focused test never turns its siblings into excluded evidence.
    Entrypoints: `scripts/viewer.sh`
+5. **Opt-in frontend contract tags**: [planned: PROP-external-evidence-source-scoping] Replaces **Frontend contract
+   tags**. A frontend test MAY name capability rules it verifies, and no rule requires one to; WHEN it names one, it
+   MUST write it as a rule-ID tag, a string literal in the `tags` option of the test or of an enclosing `describe`; a
+   tag containing `#` is a rule ID.
+6. **Unavailable frontend source**: [planned: PROP-external-evidence-source-scoping] IF
+   `scripts/viewer.sh contract-index` runs where `node` is not on `PATH` or `frontend/node_modules` is missing, THEN
+   it MUST exit `69` with an error naming the missing piece and `just viewer install`, and write no index, so
+   `devkit docs evidence` reports the source `viewer` unavailable instead of failed (`CAP-DOCS-contract-evidence`
+   section 3.7); every other failure of the action keeps a non-zero exit other than `69`.
+   Entrypoints: `scripts/viewer.sh`
+7. **Contract tags in CI**: [planned: PROP-external-evidence-source-scoping] WHEN the CI `viewer` job runs, it MUST
+   sync the full workspace environment, install the frontend dependencies and run `devkit docs evidence` over its
+   default selection under `--strict`, so a declared tag that does not resolve or names a rule outside the source's
+   `capabilities`, a failing source and an unavailable one each fail the job.
+   Entrypoints: `.github/workflows/ci.yml`

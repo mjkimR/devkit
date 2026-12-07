@@ -1,0 +1,10 @@
+kind: feedback
+stage: collect-feedback
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-06T23:28:47.546837Z'
+status: completed
+summary: 'Swept this Planning run (status change, scout, PADR, planned rules, target-docs, challenger fold): recorded FB-cli-contract-has-no-owning-capability; no duplicates.'
+findings: []
+checks:
+  swept: PASS recorded=1 duplicates=0

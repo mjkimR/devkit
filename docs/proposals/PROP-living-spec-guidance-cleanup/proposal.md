@@ -2,7 +2,7 @@
 id: PROP-living-spec-guidance-cleanup
 title: Reconcile Living Spec status guidance, seed files, and glossary
 summary: "Reconcile cross-cutting Living Spec Doc-first design and contract guidance across harness, adaptive-dev, docs READMEs, glossary, development docs, and seed files, and verify reciprocal ADR supersession links."
-status: draft                         # draft | reviewing | accepted
+status: accepted                     # draft | reviewing | accepted
 created_at: 2026-12-05
 target_area: capabilities/harness/
 priority: high                        # critical | high | medium | low
@@ -16,6 +16,7 @@ boundaries:
     - docs/capabilities/harness/CAP-HARN-agent-guidance.md
     - docs/capabilities/delivery/CAP-DLV-adaptive-development.md
     - docs/architecture/ARCH-05-2-components.md
+    - docs/usecases/delivery/UC-advance-an-idea.md
     - docs/usecases/governance/UC-keep-the-living-spec-consistent.md
     - docs/development/
     - docs/steering/glossary.md
@@ -120,6 +121,57 @@ model and eliminates stale status/marker wording without mixing unrelated behavi
 - **Scope Excluded**: Closing, editing, or changing the status of `MS-capability-contract-status` (milestone status
   changes remain a Backlog-only user decision).
 - **Scope Excluded**: Deleting existing ADRs in `docs/decisions/` or rewriting historical `specs/`.
+- **Scope Excluded**: Changing `hygiene` code or the `drift-reconciliation` playbook; the planned inventory and the
+  playbook's planned-direction check belong to `PROP-decouple-planned-rule-markers`, and this proposal only calls them
+  from milestone completion guidance.
+
+### Planning decisions
+
+Dependency assumptions (each cited by proposal ID until it hands off; the Host sequences acceptance in `depends_on`
+order):
+
+- **A1**: The status decision of `PROP-living-spec-status-unification` gives Living Spec kinds
+  `planned | active | retired` with `draft` folded into `planned`, keeps `active` non-`CAP` bodies current-state-only,
+  lets `devkit rules fix` rewrite only `deprecated` to `retired`, and keeps drafts of new non-capability documents of a
+  proposal or spec in its own records, so `status: planned` documents come only from Doc-first authoring outside
+  proposals and specs. The adaptive lane (rule 45) is such authoring. That proposal changes the docs bundle seed
+  `architecture/README.md` status comment but names none of the seven `ARCH-*.md` seeds (`status: draft`); this unit
+  sets any seed still outside the landed vocabulary to `planned`.
+- **A2**: The planned-marker decision of `PROP-decouple-planned-rule-markers` makes markers bare `[planned]`, owns the
+  `hygiene` planned inventory and the `drift-reconciliation` changes, and states the never-implemented-unasked rule
+  (its planned rule **Planned direction is implemented only when scoped** in `CAP-DLV-delivery-workflows`); rule 10
+  here only adds how planned direction is read. It leaves `ADR-planned-direction-placement` clause 9 to this proposal
+  (it supersedes clauses 1-6 only) and keeps `settle-conflicts` and the unmerged rejection procedure. After it lands,
+  Planning writes rule changes as drafts in `target-docs.md`: when a refresh brings it to this branch, the next turn
+  moves rules 10-13 and 44-46 into `target-docs.md` drafts and restores both capability files to the merge base, as
+  its legacy-branch clause requires. Planned commands stay in prose.
+- **A3**: The source-scoping decision of `PROP-external-evidence-source-scoping` is described in the `devkit-docs`
+  README and glossary by that proposal; this one only removes wording it left stale. Its worktree setup change to
+  `just init` is fully covered there (`.devkit/config.toml`, `docs/development/reference/viewer.md`,
+  `docs/development/ci-cd.md`); `guides/INSTALL_GUIDE.md` names no worktree setup, and the `just viewer install` in
+  `docs/development/setup.md` is the frontend-change routine, which stays.
+- **A4**: The evidence decision of `PROP-opt-in-contract-evidence` uses `linked`/`unlinked`, retires `[review]` and
+  warns on invalid markers; the glossary item uses that vocabulary.
+- **User decision q1** (`envelopes/answer-01.yaml`): adaptive development folds the agreed shared-interface note into
+  planned markers (`PADR-adaptive-doc-first-direction` option C, rule 44, `UC-advance-an-idea` step 5b5).
+
+Spike answers:
+
+- **Q1**: The baseline scan (`MAT-stale-wording-baseline`) finds the stale rule-status, `[review]` and work-ID marker
+  wording almost entirely on surfaces the dependencies and siblings already rewrite; this proposal owns the residue
+  after they land, plus the guidance no sibling owns: planned-direction reading for all roles and both approaches
+  (`CAP-HARN-agent-guidance` rules 10-11, written once in the harness and pointed to from `spec-plan`, `challenger`,
+  `code-reviewer` and the adaptive bundle) and the adaptive Doc-first lane (`CAP-DLV-adaptive-development` rules
+  44-46, `PADR-adaptive-doc-first-direction`). Folding the adaptive "marked agreed" interface note into planned
+  direction touches `UC-advance-an-idea` step 5b5, so that file joins `boundaries.owns`.
+- **Q2**: `RULE-decision-supersession` already enforces reciprocal `supersedes`, `superseded_by` and partial pointer
+  text, and passes at this head. The audit is one `devkit rules check docs/decisions/` run after the dependencies'
+  ADRs land, with repairs limited to metadata and pointer text, plus this proposal's own pointer in
+  `ADR-planned-direction-placement`.
+- **Q3**: The anti-rot routine is guidance, not a gate: milestone completion runs `devkit rules check -p hygiene` and
+  reviews its planned inventory, and runs `drift-reconciliation` when the `maintenance` bundle is installed; findings
+  become feedback or follow-up work and never hold the milestone open (`CAP-HARN-agent-guidance` rules 12-13). The
+  layer split is stated once in `ARCH-05-2-components`; `devkit-docs` gains no check.
 
 ## 4. Lifecycle & Retirement Criteria
 
