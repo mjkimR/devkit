@@ -1,11 +1,19 @@
-"""Namespace steering directories in the ``docs`` bundle guidance: the constitution item, the writing instruction and
-the steering rule guide name ``docs/packages/<name>/steering/`` beside ``docs/steering/``."""
+"""Steering documents in the ``docs`` bundle guidance: the manifest's context directory, the constitution item, the
+seeded steering glossary, the moved glossary paths (SPEC-foundation-documents) and the namespace steering directories
+``docs/packages/<name>/steering/`` beside ``docs/steering/``."""
 
 from __future__ import annotations
 
+import re
+import tomllib
 from pathlib import Path
 
+import pytest
+from devkit_core.core import frontmatter
 from distsupport.guidance import assert_rule
+from docs_support.bundle_text import flat, raw, text
+
+from devkit_docs.utils.text import foreign_letters
 
 BUNDLE = Path(__file__).resolve().parents[4] / "src/devkit_docs/bundles/docs/bundle"
 
@@ -71,3 +79,57 @@ def test_a_planned_marker_is_bare_and_names_no_work() -> None:
     guide = (BUNDLE / "rules/document_reference/guide.md").read_text()
     assert_rule(guide, "planned markers", "names no document", "no reference", "neither reports nor rewrites")
     assert "never\n  reported, so a missing or ended work item" not in guide
+
+
+def test_the_manifest_declares_the_steering_directory() -> None:
+    manifest = tomllib.loads((BUNDLE / "bundle.toml").read_text())
+    assert manifest["context_documents"] == "docs/steering"
+    core = manifest["presets"]["core"]["assets"]
+    assert "steering-documents" in core
+    assert any(asset["id"] == "steering-documents" and asset["kind"] == "rule" for asset in manifest["assets"])
+
+
+@pytest.mark.parametrize("environment", ["local", "cloud"])
+def test_the_constitution_names_the_list_and_its_trigger(environment: str) -> None:
+    constitution = raw(BUNDLE / "AGENTS.md", environment)
+    lines = [line for line in constitution.split("\n- ") if "`docs/steering/`" in line]
+    assert len(lines) == 1, lines
+    assert_rule(lines[0], "`devkit get-context docs`", "lists", "title", "summary", "`documents`")
+    assert_rule(lines[0], "read", "body", "before", "naming", "decision", "summary")
+
+
+@pytest.mark.contract("CAP-DOCS-document-model#steering-documents")
+def test_the_seed_holds_the_steering_glossary_and_no_root_copy() -> None:
+    seed = BUNDLE / "seed/docs"
+    assert not (seed / "glossary.md").exists() and not (seed / "glossary.yaml").exists()
+    assert (seed / "steering/glossary.yaml").is_file()
+    parsed = frontmatter.parse(raw("seed/docs/steering/glossary.md"))
+    assert parsed.data is not None and set(parsed.data) == {"title", "summary"}
+    summary = parsed.data["summary"]
+    assert isinstance(summary, str) and not foreign_letters(summary) and len(summary) <= 300
+    assert "| Term | Definition | Owner | Avoid | Code identifiers |" in parsed.body
+    assert sorted(path.name for path in (seed / "steering").iterdir()) == ["glossary.md", "glossary.yaml"]
+    assert "`../steering/glossary.md`" in raw("seed/docs/architecture/README.md")
+    assert "**`steering/`**" in raw("seed/docs/README.md") and "`glossary.md`" in raw("seed/docs/README.md")
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "instructions/living-spec-writing.md",
+        "instructions/architecture-writing.md",
+        "rules/document_reference/guide.md",
+        "rules/id_convention/guide.md",
+    ],
+)
+def test_the_glossary_guidance_names_the_steering_path(source: str) -> None:
+    assert "`docs/steering/glossary.md`" in text(source)
+
+
+@pytest.mark.contract("CAP-DOCS-document-model#steering-documents")
+def test_living_spec_writing_defines_steering_documents() -> None:
+    body = raw("instructions/living-spec-writing.md")
+    section = flat(body[body.index("## Steering documents") : body.index("## Glossary")])
+    assert "`docs/steering/`" in section and "no `id`" in section and "`RULE-steering-documents`" in section
+    description = re.search(r"^description: (.*)$", body, re.MULTILINE)
+    assert description is not None and "steering documents" in description.group(1)

@@ -238,23 +238,6 @@ def test_the_decomposer_returns_children_edges_and_an_exit_without_feedback_assi
     assert "below `size: XL`" not in body
 
 
-def test_support_roles_shell_access() -> None:
-    # The roles run on the generic docs subagents; their host blocks carry the shell and web access.
-    scout = _generic("scout")["hosts"]
-    assert "Bash" in scout["claude-code"]["tools"]
-    # The scout role file admits external sources: discovering them needs WebSearch, and the role stays read-only.
-    assert {"WebSearch", "WebFetch"} <= set(scout["claude-code"]["tools"])
-    assert not {"Write", "Edit"} & set(scout["claude-code"]["tools"])
-    assert "run_command" in scout["antigravity"]["tools"]
-    assert scout["antigravity"]["commandExecutionPolicy"] == "sandbox"
-    reviewer = _generic("reviewer")["hosts"]
-    assert reviewer["claude-code"]["tools"] == ["Read", "Grep", "Glob", "Bash"]
-    assert reviewer["claude-code"]["disallowedTools"] == ["Write", "Edit"]
-    assert "sandbox_mode" not in reviewer["codex"]  # the parent's sandbox: tests need a writable cache
-    assert "run_command" in reviewer["antigravity"]["tools"]
-    assert reviewer["antigravity"]["commandExecutionPolicy"] == "sandbox"
-
-
 @pytest.mark.parametrize("role", WORKERS)
 @pytest.mark.contract("CAP-DLV-delivery-workflows#only-the-workers-write-to-git")
 def test_a_worker_commits_its_result_and_records_in_its_worktree(role: str) -> None:
@@ -589,20 +572,6 @@ def test_a_condition_free_spike_completion_is_not_planning_evidence() -> None:
     assert_rule(planning, "only the recorded", "`scout`", "`challenger`", "`reverify`", "Planning evidence")
     assert_rule(signals, "`[DONE: ... spike]`", "not Planning evidence")
     assert_rule(signals, "`scout`", "`challenger`", "`reverify`", "recorded at `spike`")
-
-
-@pytest.mark.parametrize(
-    "host,expected_model", [("claude-code", "haiku"), ("codex", "gpt-6-luna"), ("antigravity", "flash")]
-)
-def test_scout_projection_selects_lightweight_family_and_omits_effort(host: str, expected_model: str) -> None:
-    contract = read_contract((DOCS / "subagents/scout.md").read_bytes(), "scout", "scout")
-    rendered = render_projection(host, contract, "contract.md")
-    assert rendered is not None
-    metadata = (
-        tomllib.loads(rendered.decode()) if host == "codex" else yaml.safe_load(rendered.decode().split("---\n")[1])
-    )
-    assert metadata["model"] == expected_model
-    assert not {"effort", "model_reasoning_effort", "level"} & metadata.keys()
 
 
 def test_the_planning_worker_writes_its_proposal_directory_only() -> None:

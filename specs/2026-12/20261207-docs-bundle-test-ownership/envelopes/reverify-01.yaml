@@ -1,0 +1,16 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T13:09:11.285386Z'
+status: completed
+review: review-01.yaml
+summary: 'P3 fixed by the implementer: plan.md section 4 now states the AC-03 per-assertion check (147 base, 148 head, the parametrized steering split repeats one assert) and records the AC-03/AC-04 measurement amendment; docs-only fix, verified by devkit rules check on the Unit; no code changed, so the reviewer was not recalled.'
+findings:
+- issue: plan.md section 4 says the AC-03 assertion totals must be equal, while the amended AC-03 expects 147 at base and 148 at head (the parametrized steering split repeats one assert).
+  evidence: specs/2026-12/20261207-docs-bundle-test-ownership/plan.md:94; spec.md:60-63
+  failure_condition: A reverifier following plan.md section 4 literally sees 147 != 148 and reports AC-03 as failing although the amended AC passes.
+  suggested_action: Align plan.md section 4 with AC-03 (exact per-assertion match; one repeated assert in the parametrized split) and record the AC-03/AC-04 measurement amendment for the Host.
+  resolution: resolved
+  severity: P3
+checks: {}

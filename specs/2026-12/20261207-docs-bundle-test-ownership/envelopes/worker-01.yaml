@@ -1,0 +1,23 @@
+kind: worker
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T13:10:19.081026Z'
+status: failed
+summary: 'Development from specify through review-refine: inventory of devkit-spec tests reading docs bundle files (plan.md section 2: 16 class a, 4 class c split, 9 class b kept with reasons); moved class a tests and the docs parts of class c tests to packages/devkit-docs/tests/integration/bundles/docs on new docs_support.bundle_text; spec_support.bundle_text.raw resolves spec bundle paths only; FB-docs-bundle-guidance-pinned-from-spec-tests resolved. Assertions: 147 at base, 148 at head (one assert repeated by the parametrized steering split), every base assertion unchanged in exactly one head function; cases 37 to 41. review-01 P3 fixed, reverify-01 closed. Stopped at living-spec-draft: reconcile.md drafted pending one Living Spec citation repair in denied docs/**. No sync outputs.'
+findings: []
+assumptions:
+- 'AC-03 and AC-04 amended at build-verify within the agreed intent: a parametrized split repeats its one assert, and the pre-existing path read at packages/devkit-docs/tests/integration/bundles/docs/test_distribution.py:76 names devkit_spec without importing it; plan.md section 4 records both'
+checks:
+  sync_start: PASS exit=0
+  tests: 'PASS uv run pytest packages/devkit-docs/tests packages/devkit-spec/tests -n 8: 2895 passed; just test-affected --base 5836e3e02: mode=full 7935 passed 4 skipped'
+  lint: PASS just lint-check exit 0; just check exit 0; devkit rules check --ci --base 5836e3e02 errors=0
+diff_scope:
+  base: ''
+  head: 63b9f38e03e466d34021e097378adee6727f6e3e
+problem:
+  cause: 'Living Spec drift: CAP-HARN-agent-guidance section 4.3 Instruction headers cites packages/devkit-spec/tests/integration/bundles/spec/test_writing_guidance.py as the check, which moved to packages/devkit-docs/tests/integration/bundles/docs/test_writing_guidance.py; docs/** is denied to this worker, so reconcile.md cannot resolve'
+  attempts:
+  - Drafted reconcile.md with the target and no-impact reasoning for the other citations; made no docs/ write
+  recovery: Host grants the exact path docs/capabilities/harness/CAP-HARN-agent-guidance.md for a one-line citation path repair, or applies it itself, then a recovery turn records the reconcile-check, resolves reconcile.md, sweeps feedback and writes the final report
+activity_effort: medium

@@ -1,0 +1,22 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T13:08:57.019055Z'
+status: completed
+summary: 'Independent code-reviewer (reviewer subagent, native, fresh context) at medium: AC-01..AC-05 confirmed at 6a56f223e; normalized AST comparison finds all 28 moved functions and helpers identical, split parts keep their assertions (20/20, 9/9, 4/4, 8 glossary sources); audit hook over the whole devkit-spec suite finds docs bundle reads only in class (b) tests; placement matches ARCH-05-2-components 1.3. One P3: plan.md section 4 still states the pre-amendment AC-03 check.'
+findings:
+- issue: plan.md section 4 says the AC-03 assertion totals must be equal, while the amended AC-03 expects 147 at base and 148 at head (the parametrized steering split repeats one assert).
+  evidence: specs/2026-12/20261207-docs-bundle-test-ownership/plan.md:94; spec.md:60-63
+  failure_condition: A reverifier following plan.md section 4 literally sees 147 != 148 and reports AC-03 as failing although the amended AC passes.
+  suggested_action: Align plan.md section 4 with AC-03 (exact per-assertion match; one repeated assert in the parametrized split) and record the AC-03/AC-04 measurement amendment for the Host.
+  resolution: open
+  severity: P3
+assumptions:
+- 'Route: reviewer subagent carrying .devkit/managed/spec/roles/code-reviewer.md, host status native; snapshot tree 3921bf0b993c before and after, HEAD unchanged'
+checks:
+  tests: PASS uv run pytest packages/devkit-spec/tests -n 8 (1956 passed); uv run pytest packages/devkit-docs/tests/integration/bundles/docs (87 passed)
+  lint: SKIP not rerun; implementer reports PASS for just lint-check, just check and devkit rules check --ci --base 5836e3e02 at 6a56f223eef2f7ad3c4218a833c4877c92142fb4
+diff_scope:
+  base: 5836e3e0239d6ea096cbe4171fcb9292f2338a31
+  head: 6a56f223eef2f7ad3c4218a833c4877c92142fb4

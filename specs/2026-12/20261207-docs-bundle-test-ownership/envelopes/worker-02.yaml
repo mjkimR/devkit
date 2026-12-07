@@ -1,0 +1,16 @@
+kind: worker
+stage: integration-approval
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T13:12:59.597115Z'
+status: completed
+summary: 'Recovery turn: recorded the Host''s AC-03/AC-04 acceptance (answer-01); repaired the CAP-HARN-agent-guidance section 4.3 test path on the Host-granted exact path, one line only, with resolution-01 clearing worker-01; reconcile-check-01 self-verified (reconcile-reviewer skipped per medium rule), reconcile.md resolved, spec completed; feedback sweep recorded FB-spec-constitution-pinned-from-docs-tests; final-report-01 committed. Ready for dev-integration.'
+findings: []
+checks:
+  sync_start: PASS exit=0
+  tests: 'PASS just test-affected --base 6a56f223e: 18 passed after the doc edit; earlier full suites 2895 passed at 6a56f223e'
+  lint: PASS devkit rules check --ci --base 5836e3e02 errors=0
+diff_scope:
+  base: ''
+  head: e1b9a62ed35899284b1890d37a6498efa044e092
+activity_effort: medium
