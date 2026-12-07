@@ -51,8 +51,9 @@ document or state unbuilt behavior as current (selected). Entrypoints are naviga
 
 Legacy values were weighed: rewriting `draft` and `proposed` to `planned` automatically (rejected: these were
 unchecked template and fix defaults, so a built document may carry them, and `planned` would silently lift its
-checks), and rewriting only `deprecated` to `retired` while reporting `draft` and `proposed` for a hand choice
-between `planned` and `active` (selected, pending the user's answer).
+checks), no automatic rewrite at all (rejected: `deprecated` and case variants have one safe target, so hand edits
+add cost without a choice), and rewriting only `deprecated` to `retired` while reporting `draft` and `proposed` for a
+hand choice between `planned` and `active` (selected).
 
 ## 4. Decision Outcome
 

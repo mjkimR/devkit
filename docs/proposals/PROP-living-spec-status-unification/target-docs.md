@@ -59,8 +59,9 @@ When the planned rules land, `spec-sync` removes the markers and:
 - `CAP-DOCS-contract-evidence`: section 2 Out-of-Scope "The capability's lifecycle `status` (`draft`, `active`,
   `deprecated`)" becomes "(`planned`, `active`, `retired`)"; section 3.3 rule 4 already excludes terminal
   capabilities and needs no change; section 5 Example is unchanged. Rule 8's wording "the status a `planned` marker
-  gives" holds whatever token names `PROP-opt-in-contract-evidence` settles; Development reconciles the wording only
-  if that proposal lands first and renames the planned status.
+  gives" names the status by reference, so it holds whichever of this proposal and `PROP-opt-in-contract-evidence`
+  lands first; that proposal keeps the status token `planned`, and Development reconciles the wording only if a
+  later change renames it.
 - `CAP-DOCS-document-lookup`: the formal-role paragraph after the error table ("Their retired status is hidden by
   default ...") covers every Living Spec kind; the `--history` help text in
   `packages/devkit-docs/src/devkit_docs/features/documents/cli/commands.py` names `retired` Living Spec documents
@@ -170,7 +171,10 @@ passing on this repository's 14 architecture documents. No before/after measurem
   is a separate rule appended after rule 7 and names the planned status by reference, not by token, so either can
   land first; a textual merge conflict at the section end is possible.
 - `PROP-decouple-planned-rule-markers` retires the `[planned: <work ID>]` syntax; this proposal's markers use the
-  syntax in force on the base and are rewritten by whichever procedure is current at handoff. Its notice for a
+  syntax in force on the base and are rewritten by whichever procedure is current at handoff; if that proposal lands
+  first, its procedure keeps Planning rule changes as drafts in `target-docs.md`, and these planned rules move there.
+  This proposal's placement decision (work units keep non-capability drafts in their own records; `status: planned`
+  documents come only from Doc-first authoring) matches its Doc-first permission. Its notice for a
   `status: planned` document with live `entrypoints` complements the exemption in `CAP-TRACE-code-entrypoints`
   section 3.2 rule 5. Its `[planned]` + `linked` notice should key on the computed status `planned`, so a rule of a
   `planned` capability (`CAP-DOCS-contract-evidence` section 3.4 rule 8), which carries no marker, is covered. It also owns `RULE-cli-contract`'s directory; this proposal adds only the document-level skip.

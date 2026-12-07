@@ -1,7 +1,7 @@
 ---
 id: PROP-living-spec-status-unification
 title: Unify Living Spec frontmatter statuses and terminal handling
-summary: "Unify Living Spec frontmatter lifecycle/readiness statuses (planned | active | retired, spike on draft) and retired terminal handling across all seven Living Spec kinds, enforce them in RULE-spec-format, and keep execution-workflow statuses restricted to work documents."
+summary: "Unify Living Spec frontmatter lifecycle/readiness statuses (planned | active | retired, draft folded into planned) and retired terminal handling across all seven Living Spec kinds, enforce them in RULE-spec-format, and keep execution-workflow statuses restricted to work documents."
 status: reviewing                     # draft | reviewing | accepted
 created_at: 2026-12-05
 target_area: capabilities/documents/
@@ -54,15 +54,15 @@ and partially unvalidated:
   search, and `devkit docs evidence` reports while lacking status-aware exemptions in governance lint and release
   handbook checks.
 - Living Spec kinds (`CAP`, `UC`, `ARCH`, `UX`, `DESIGN`, `DOMAIN`, `OPS`) do not share a single validated
-  lifecycle/readiness status enum (`planned | active | retired`, optionally `draft`), and `ARCH` has an inconsistent
+  lifecycle/readiness status enum (`planned | active | retired`), and `ARCH` has an inconsistent
   `FormatScope` relative to other Living Spec kinds.
 - Status ownership is blurred across document layers: Living Spec documents own lifecycle/readiness statuses
-  (`planned | active | retired`, optionally `draft`), whereas work documents (`MS`, `PROP`, `SPEC`) exclusively own
+  (`planned | active | retired`), whereas work documents (`MS`, `PROP`, `SPEC`) exclusively own
   execution-workflow statuses (`SPEC`: `draft | planned | in-progress | completed`; `PROP`: `draft | reviewing | accepted`;
   `MS`: `planned | active | done | dropped`).
 
 **Hypothesis**: Standardizing all seven Living Spec kinds on one validated lifecycle/readiness frontmatter `status`
-vocabulary (`planned | active | retired`, spike on `draft`), populating `Kind.terminal_statuses` with `retired` to hide
+vocabulary (`planned | active | retired`, `draft` folded into `planned`), populating `Kind.terminal_statuses` with `retired` to hide
 retired documents from default `devkit docs list`, search, and evidence while keeping terminal documents lint-checked
 with explicit `retired`/`planned` exemptions (`ADR-terminal-statuses-are-historical`), and keeping execution-workflow
 statuses strictly on work documents resolves lifecycle contradictions cleanly, supports Doc-first chained design, and
@@ -90,8 +90,8 @@ aligns `devkit-viewer` status display.
 ## 3. Proposed Design & Impact
 
 - **Unified Living Spec status enum, defaults & ownership boundary**: Standardize frontmatter `status` across all seven
-  Living Spec kinds (`CAP`, `UC`, `ARCH`, `UX`, `DESIGN`, `DOMAIN`, `OPS`) on `planned | active | retired` (with Q1
-  settling whether `draft` stays or folds into `planned`) and align `KindDefinition.default_status` in `kinds.py` and
+  Living Spec kinds (`CAP`, `UC`, `ARCH`, `UX`, `DESIGN`, `DOMAIN`, `OPS`) on `planned | active | retired` (`draft`
+  folded into `planned`, Planning decision Q1) and align `KindDefinition.default_status` in `kinds.py` and
   `DEFAULT_STATUS` in `spec_format.py` (`CAP-DOCS-document-model`). Keep execution-workflow statuses strictly on work
   documents (`SPEC`: `draft | planned | in-progress | completed`; `PROP`: `draft | reviewing | accepted`; `MS`:
   `planned | active | done | dropped`).
@@ -130,19 +130,18 @@ aligns `devkit-viewer` status display.
 Decision: `PADR-living-spec-lifecycle-status`. Planned rules and the non-rule changes: `target-docs.md`. Evidence:
 `materials/status-handling-inventory.md`.
 
-- **Q1**: pending the user's answer on `draft` (worker question q1); the planned rules and the PADR are written for
-  the recommended option, `draft` folded into `planned`, with `planned` as the default status of every Living Spec
-  kind (`kinds.py` rows and the `RULE-spec-format` fix read the kind table's `default_status`; the module constant
-  `DEFAULT_STATUS` stays for non-Living-Spec kinds). Every rule of a `planned` capability gets the planned status,
-  whatever its marker, not only unmarked rules: a planned document states nothing built, so a `[partial]` or
-  `[review]` marker inside it must not report a current status (`CAP-DOCS-contract-evidence` rule 8; partial
-  supersession of `ADR-review-rule-status` clause 3). Status-aware behavior compares trimmed and case-insensitively.
+- **Q1** (the user's answer to worker question q1): three statuses, `draft` folded into `planned`, with `planned` as
+  the default status of every Living Spec kind (`kinds.py` rows and the `RULE-spec-format` fix read the kind table's
+  `default_status`; the module constant `DEFAULT_STATUS` stays for non-Living-Spec kinds). Every rule of a `planned`
+  capability gets the planned status, whatever its marker, not only unmarked rules: a planned document states
+  nothing built, so a `[partial]` marker, or a `[review]` marker until `PROP-opt-in-contract-evidence` retires it,
+  inside it must not report a current status (`CAP-DOCS-contract-evidence` rule 8; partial supersession of
+  `ADR-review-rule-status` clause 3). Status-aware behavior compares trimmed and case-insensitively.
 - **Q2**: no repository Living Spec document carries a legacy value (all 122 are `active`), so migration is a
-  consumer concern. Pending the user's answer (worker question q2), the rules are written for the recommended
-  option: the fix rewrites only `deprecated` to `retired` and case variants to lower case; `draft` and `proposed`
-  are reported with a remediation naming `planned` (unbuilt) or `active` (built), because those were unchecked
-  defaults that built documents may carry (challenger-01 finding 2). `retired` joins `terminal_statuses` of CAP, UC,
-  UX and ARCH; list, search and default evidence already read the table. Exemptions follow one principle: a status
+  consumer concern. The user's answer to worker question q2: the fix rewrites only `deprecated` to `retired` and
+  case variants to lower case; `draft` and `proposed` are reported with a remediation naming `planned` (unbuilt) or
+  `active` (built), because those were unchecked defaults that built documents may carry (challenger-01 finding 2).
+  `retired` joins `terminal_statuses` of CAP, UC, UX and ARCH; list, search and default evidence already read the table. Exemptions follow one principle: a status
   lifts only a check whose correction would rewrite the narrative of a non-active document or state unbuilt behavior
   as current; navigation metadata and reference checks stay (partial supersession of
   `ADR-terminal-statuses-are-historical`'s "rules keep checking terminal documents").
@@ -156,10 +155,11 @@ Decision: `PADR-living-spec-lifecycle-status`. Planned rules and the non-rule ch
     retired end, only step citation, terminal, reachability and step coverage are lifted; reference and structural
     checks stay.
   - `scripts/handbook.py`: `planned` and `retired` capabilities and use cases are no gaps.
-- **Placement of planned documents**: pending the user's answer (worker question q3), written for the recommended
-  option: a work unit keeps drafts of new non-capability documents in `target-docs.md` or `spec.md` as
-  `ADR-planned-direction-placement` and `ADR-ux-screens` decide; a `status: planned` document in `docs/` comes from
-  Doc-first authoring outside a work unit, whose permission is `PROP-decouple-planned-rule-markers`'s. The
+- **Placement of planned documents** (the user's answer to worker question q3): a work unit keeps drafts of new
+  non-capability documents in `target-docs.md` or `spec.md` as `ADR-planned-direction-placement` and
+  `ADR-ux-screens` decide, so no accepted decision on draft placement changes; a `status: planned` document in
+  `docs/` comes only from Doc-first authoring outside a work unit, whose permission is
+  `PROP-decouple-planned-rule-markers`'s. The
   current-state rule for `active` non-capability bodies is guidance in `living-spec-writing`, not a capability rule,
   since no check can verify it.
 - **Q3**: ARCH takes `FormatScope.EVERY_ROOT`, which `CAP-DOCS-namespaces` section 3.4 already states and all 14
