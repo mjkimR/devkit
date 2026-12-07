@@ -8,7 +8,7 @@ target: packages/devkit-viewer/frontend/src/api/identity.ts
 origin: agent
 severity: noise
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-07
 ---
 
@@ -37,3 +37,4 @@ created_at: 2026-12-07
 Code review rounds 1 (drift and edge lenses) and 2 of this spec raised the gap at P3. Round 2 accepted the
 TypeScript-side pin, plus a waiver of the cross-language test, as the resolution within this unit's scope.
 ```
+- **Disposition**: session dev-feedback-archive-followups (`tools/devkit-dev/tests/integration/test_viewer_archive_parity.py`): a repository-level test compares the viewer's `ARCHIVED` alternation in `identity.ts` with `archivable_directories()`; verified green at head and red with an extra directory added to the regex.
