@@ -282,6 +282,30 @@ sequence.
     subsequent commit and the net range, then index, worktree and untracked paths, and recheck changed prerequisites
     before release. `DESIGN-spec-wave-execution` owns the journal identity and recovery mechanism.
     Evidence: `packages/devkit-spec/tests/integration/features/worker/test_wave_recovery.py`.
+25. **Lens fan-out within one review pass**: WHEN an orchestrator commissions a `code-reviewer` pass at
+    `review-refine`, a `reconcile-reviewer` check at `living-spec-draft` or a `challenger` pass at Planning `spike`,
+    it MAY run that pass as concurrent read-only leaves of the same role, each assigned one named lens, choosing the
+    split and its parallelism on its own judgment. Each lens MUST name the items of the role's procedure it owns,
+    and the lenses together MUST own every item. Every leaf MUST receive the same stage, `activity-effort`,
+    `diff_scope` base and head, shared contracts, earlier-round evidence and check results, with its lens; the
+    orchestrator reruns missing or stale checks before dispatch and leaves read them. The orchestrator MUST merge the
+    returns into the single `review`, `reconcile-check` or `challenger` envelope of that pass and record in its
+    `assumptions` every lens, a lens without findings included, with the items it owned.
+    - The split is one pass and one round: it never advances the `round <N>;` marker, a cap, recurrence or recovery,
+      and rule 15's fresh-reviewer, whole-change and whole-batch conditions apply to the leaves together. No size or
+      scope threshold requires or forbids a split; one whole-scope reviewer remains a valid pass at every effort.
+    - Findings from several lenses are combined only when they describe the same violated contract, trigger and
+      failure condition; the combined finding keeps the highest severity a leaf assigned and every leaf's evidence,
+      each tagged with its lens. Distinct failure conditions stay separate findings, also at one location. A lens
+      reporting nothing cancels no finding. Conflicting evidence stays on the finding for the existing contested-P1
+      handling; `recurs:` stays at the start of `issue` and `Decision needed:` at the start of `suggested_action`. A
+      combined finding is in the round's scope when any of its evidence paths is in the round's diff.
+    - A leaf that fails, times out or returns nothing, a changed `diff_scope`, or a failed batch snapshot comparison
+      (`CAP-DLV-delivery-roles`) leaves the pass incomplete, and no subset of lenses is recorded as the pass. The
+      orchestrator then reruns the missing lens on the identical verified input, reruns the whole pass on a newly
+      pinned range, or runs one whole-scope reviewer, sequentially when concurrency is unavailable. Where
+      independent review is required and none can run, the existing hold applies.
+    Evidence: `packages/devkit-spec/tests/integration/bundles/spec/test_review_fanout_guidance.py`.
 
 ## 4. Interfaces & Data Contracts
 

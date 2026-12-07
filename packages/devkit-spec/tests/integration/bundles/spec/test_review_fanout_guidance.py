@@ -1,0 +1,144 @@
+"""Lens fan-out guidance: one review, reconcile or challenge pass may run as concurrent read-only lens leaves.
+
+``skills/spec/references/review-loop.md`` section 6 owns the procedure at every effort; ``spec-delegate`` owns the
+batch snapshot and the lens brief; the role contracts accept a lens (``SPEC-parallel-review-fanout``).
+"""
+
+from __future__ import annotations
+
+import pytest
+from distsupport.guidance import assert_rule
+from spec_support.bundle_text import raw
+
+LOOP = "skills/spec/references/review-loop.md"
+FANOUT = "CAP-DLV-delivery-workflows#lens-fan-out-within-one-review-pass"
+BATCH = "CAP-DLV-delivery-roles#read-only-lens-batch"
+
+
+def _lens_section() -> str:
+    loop = raw(LOOP)
+    start = loop.index("## 6. Lens fan-out")
+    end = loop.find("\n## ", start + 1)
+    return loop[start:] if end < 0 else loop[start:end]
+
+
+# AC-03
+@pytest.mark.contract(FANOUT)
+def test_the_lens_section_applies_at_every_effort_and_leaves_the_split_to_the_orchestrator() -> None:
+    assert_rule(raw(LOOP), "section 6", "lens fan-out", "every effort")
+    lens = _lens_section()
+    assert_rule(lens, "every effort", "`code-reviewer`", "`reconcile-reviewer`", "`challenger`", "same role")
+    assert_rule(lens, "own judgment", "no size or scope threshold", "one whole-scope reviewer is always a valid pass")
+    assert_rule(lens, "procedure items it owns", "together own every item")
+
+
+# AC-03
+@pytest.mark.parametrize(
+    ("role", "tokens"),
+    [
+        ("`code-reviewer`", ("Steps 1-2", "Step 3", "`drift`: Step 4", "Step 4 unless `drift` runs")),
+        ("`reconcile-reviewer`", ("`contracts`", "`formal`", "every target or waiver in `reconcile.md`")),
+        ("`challenger`", ("items 3-5", "items 1, 2 and 6", "`Replaces` draft")),
+    ],
+)
+def test_the_recommended_lens_sets_cover_each_role_procedure(role: str, tokens: tuple[str, ...]) -> None:
+    assert_rule(_lens_section(), f"| {role} |", *tokens)
+
+
+# AC-04
+@pytest.mark.contract(FANOUT)
+def test_merging_keeps_severity_provenance_and_markers() -> None:
+    lens = _lens_section()
+    assert_rule(lens, "same violated contract, trigger and failure condition", "highest severity", "`(lens: <name>)`")
+    assert_rule(lens, "distinct failure conditions", "separate findings", "one location", "cancels no finding")
+    assert_rule(lens, "conflicting evidence", "contested-P1")
+    assert_rule(lens, "`recurs:` at the start of `issue`", "`Decision needed:` at the start of `suggested_action`")
+    assert_rule(lens, "any of its evidence paths", "round's diff")
+    assert_rule(lens, "one `review`, `reconcile-check` or `challenger` envelope", "`assumptions`", "without findings")
+
+
+# AC-05
+@pytest.mark.contract(FANOUT)
+def test_a_split_is_one_pass_and_one_round() -> None:
+    lens = _lens_section()
+    assert_rule(lens, "one pass and one round", "`round <N>;`", "cap", "recurrence", "recovery")
+    assert_rule(lens, "at `high`", "fresh lens leaves together", "every fix of the batch", "what it affects")
+    assert_rule(lens, "`reverify --from`", "whole-reflection `reconcile-check`")
+
+
+# AC-06
+@pytest.mark.contract(FANOUT)
+def test_an_incomplete_fan_out_is_never_a_pass() -> None:
+    lens = _lens_section()
+    assert_rule(lens, "times out", "termination cannot be confirmed", "`diff_scope`", "snapshot", "no subset")
+    assert_rule(
+        lens,
+        "identical verified input",
+        "newly pinned range",
+        "one whole-scope reviewer",
+        "sequentially",
+        "independent review is required",
+    )
+
+
+# AC-07
+@pytest.mark.contract(BATCH)
+def test_one_snapshot_pair_brackets_a_lens_batch() -> None:
+    delegate = raw("skills/spec-delegate/SKILL.md")
+    assert_rule(delegate, "lens leaves", "once before the first dispatch", "write nothing", "termination is confirmed")
+    assert_rule(delegate, "lens batch", "unchanged HEAD", "empty comparison", "fails the whole batch")
+    assert_rule(delegate, "cannot be confirmed fails the batch")
+    assert_rule(delegate, "rerun of a missing lens", "own snapshot pair", "equal the batch's first")
+
+
+# AC-08
+@pytest.mark.contract(FANOUT, BATCH)
+def test_lens_briefs_carry_identical_inputs_and_a_lens_probe_path() -> None:
+    payload = raw("skills/spec-delegate/references/payload.md")
+    assert_rule(
+        payload,
+        "same role, stage, `activity-effort`, `diff_scope` base and head",
+        "shared contracts",
+        "earlier-round evidence and check results",
+        "lens name",
+        "procedure items it owns",
+    )
+    assert_rule(payload, "missing or stale checks before dispatch")
+    assert_rule(payload, "whole `diff_scope` range", "outside its lens")
+    assert_rule(payload, "`code-reviewer` lens", "round's probe path", "<probe path>/review-NN/", "no sibling")
+    assert_rule(payload, "| `code-reviewer` |", "lens leaf", "lens's subdirectory")
+
+
+# AC-09
+@pytest.mark.parametrize(
+    ("role", "owns"),
+    [("code-reviewer", "`spec-review` Steps"), ("reconcile-reviewer", "procedure findings"), ("challenger", "items")],
+)
+def test_reviewer_contracts_accept_a_lens_without_narrowing_evidence(role: str, owns: str) -> None:
+    body = raw(f"subagents/{role}.md")
+    assert_rule(body, "payload names a lens", owns, "follow evidence across", "outside your lens")
+
+
+# AC-09
+@pytest.mark.contract(BATCH)
+def test_a_code_review_lens_keeps_its_probes_to_itself() -> None:
+    body = raw("subagents/code-reviewer.md")
+    assert_rule(body, "payload names a lens", "lens's subdirectory", "never read a sibling lens's probes")
+
+
+# AC-10
+@pytest.mark.parametrize("environment", ["local", "cloud"])
+@pytest.mark.parametrize("worker", ["development-worker", "planning-worker"])
+def test_worker_contracts_wait_for_lens_leaves_at_leaf_depth(worker: str, environment: str) -> None:
+    body = raw(f"subagents/{worker}.md", environment)
+    assert_rule(body, "lens leaves", "lens fan-out", "Host → worker → leaf", "snapshot pair", "wait for every leaf")
+
+
+# AC-10
+def test_effort_and_stage_skills_route_to_the_lens_section() -> None:
+    effort = raw("skills/spec/references/effort.md")
+    assert_rule(effort, "lens leaves", "one pass", "review-loop.md#6-lens-fan-out-every-effort")
+    review = raw("skills/spec-review/SKILL.md")
+    assert_rule(review, "lens leaves", "one envelope", "section 6", "review-loop.md")
+    sync = raw("skills/spec-sync/SKILL.md")
+    assert_rule(sync, "`reconcile-reviewer`", "lens leaves", "one `reconcile-check`", "section 6", "review-loop.md")

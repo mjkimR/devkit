@@ -15,7 +15,7 @@ Read this when building a payload (`spec-delegate` step 2).
 | --- | --- | --- |
 | `scout` | Starting points | The `materials/` path when an artifact is wanted; require full backticked IDs for ID-bearing documents cited there |
 | `challenger` | Proposal or spec, AC, non-goals, ADRs and capabilities as paths; at `high` the `scout` list | `activity-effort` |
-| `code-reviewer` | `spec.md`, `plan.md`, `tasks.md`, touched capabilities and ADRs | Your check results; `activity-effort`; an ignored probe path inside the worktree for throwaway probe tests, preparing one if none exists, and this round's own subdirectory of it (e.g. `<probe path>/review-NN/`) |
+| `code-reviewer` | `spec.md`, `plan.md`, `tasks.md`, touched capabilities and ADRs | Your check results; `activity-effort`; an ignored probe path inside the worktree for throwaway probe tests, preparing one if none exists, and this round's own subdirectory of it (e.g. `<probe path>/review-NN/`), or for a lens leaf its lens's subdirectory within it |
 | `ux-reviewer` | The Screens drafts (`spec.md` or `target-docs.md`), the use cases they list, `docs/steering/ux-objects.md` and selected namespace `docs/packages/<name>/steering/ux-objects.md` when they exist, the linked Evidence | The round number (at most two) and the earlier round's envelope; the last commit, stating any uncommitted draft |
 | `triage` | The open-feedback listing (`devkit docs list feedback --status open --all-namespaces -n 0`) or the user's named subset | The clean base HEAD as `diff_scope.head` |
 | `decomposer` | The draft's directory (`proposal.md`, `target-docs.md`, `decisions/`, `envelopes/`, `materials/`) and its `devkit docs refs PROP-<slug> --direction in -n 0` listing | The clean base HEAD as `diff_scope.head`; the trigger (`needs_decompose`, the user's request, `size: XL`); the parent's milestone; edges the user waived |
@@ -26,6 +26,18 @@ Read this when building a payload (`spec-delegate` step 2).
 | `planning-worker` | The proposal bundle and starting points | Absolute worktree path; the proposal directory as write scope (on the turn that moves legacy `[planned: PROP-<slug>]` rules into `target-docs.md`, also the capability files holding them, and inspect with `--scope` naming both); `activity-effort`; the rewritten answers, each naming who decided it (`by: user`, `host` or `policy`) |
 
 For a later reviewer round at `high`, also pass the earlier rounds' envelope files and set `diff_scope` to the fixes since the previous round (the `spec` skill's `references/review-loop.md`).
+
+## Lens leaves
+
+Read this when one pass runs as concurrent lens leaves (the `spec` skill's `references/review-loop.md` section 6).
+
+- Give every leaf the same role, stage, `activity-effort`, `diff_scope` base and head, shared contracts, earlier-round
+  evidence and check results; add only its lens name and the procedure items it owns.
+- Rerun missing or stale checks before dispatch, so leaves read your results and rerun none.
+- Tell each leaf to follow evidence across the whole `diff_scope` range and its contracts, and to report a defect it
+  sees outside its lens.
+- Give a `code-reviewer` lens its own subdirectory of the round's probe path (e.g. `<probe path>/review-NN/contract/`);
+  no sibling reads it.
 
 ## Workers
 

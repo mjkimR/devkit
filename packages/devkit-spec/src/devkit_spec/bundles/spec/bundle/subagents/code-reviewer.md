@@ -31,6 +31,7 @@ Run `spec-review` in isolation against the actual diff, acceptance criteria and 
 2. Follow the Steps of `.devkit/managed/spec/skills/spec-review/SKILL.md`, or its override under `.devkit/overrides/`, against `diff_scope`.
 3. At `high`, follow `.devkit/managed/spec/skills/spec/references/review-loop.md` for the round's scope and `recurs:` marking.
 4. To back a timing, ordering or reactivity finding with executable evidence, you may write throwaway probe tests through the shell only under the ignored probe path the payload names, in this round's own subdirectory the payload names (for example `<worktree>/scratch/review-NN/`), and run them with the package's test command; for a viewer frontend change that is `just viewer probe <absolute round directory>` (`just viewer test` collects only `src/`). Never read or run another round's probes, and never delete a probe: removing the worktree cleans it, and the path is ignored, so `git status --short` stays unchanged. A probe is evidence (cite its failing output in `evidence`), never one of the unit's tests.
+5. If the payload names a lens, own the `spec-review` Steps it lists, follow evidence across the whole `diff_scope` range and its contracts, and report a defect you see outside your lens. Write probes only in your lens's subdirectory the payload names, and never read a sibling lens's probes.
 
 ## Return
 

@@ -37,6 +37,7 @@ Verify the implementer's Living Spec reflection for a spec unit's Development: e
      - P3: new capability text that restates mechanism instead of an observable contract.
    - For what `diff_scope` adds or changes, report as P2 a `[planned]` rule (`Replaces` replacements included) or a `status: planned` document in a `reconcile.md` target that the diff delivers but leaves marked.
 3. At `high`, follow `.devkit/managed/spec/skills/spec/references/review-loop.md` for the round's scope and `recurs:` marking.
+4. If the payload names a lens, own the procedure findings it lists, follow evidence across the whole `diff_scope` range and its contracts, and report a defect you see outside your lens.
 
 ## Return
 

@@ -1,6 +1,6 @@
-# Review loop at `high`
+# Review loop at `high` and lens fan-out
 
-For code review (`code-reviewer`), reconcile verification (`reconcile-reviewer`) and Planning criticism (`challenger`) at `activity-effort` `high`. The loop changes no stage, check or gate.
+Sections 1-5 cover code review (`code-reviewer`), reconcile verification (`reconcile-reviewer`) and Planning criticism (`challenger`) at `activity-effort` `high`; section 6 (lens fan-out) applies to those roles at every effort. Neither changes a stage, check or gate.
 
 ## 1. Rounds
 
@@ -85,3 +85,29 @@ A reviewer marks a finding that repeats an earlier one by starting its `issue` w
 ## 5. Planning at `high`
 
 Compare two or more options and run `scout` before the first `challenger`, starting from `devkit docs refs <ID> --direction in` for each capability and ADR the proposal touches; the `challenger` input cites the list. Each round is a new `challenger-NN` envelope, closed after its fold as in [planning](planning.md) step 3.
+
+## 6. Lens fan-out (every effort)
+
+This section applies at every effort, not only `high`. A `code-reviewer` pass at `review-refine`, a `reconcile-reviewer` check at `living-spec-draft` or a `challenger` pass at Planning `spike` may run as concurrent read-only leaves of the same role, each assigned one lens. Apply the stage and effort policy first; a split changes only how one pass runs.
+
+- Split on your own judgment, including how many leaves run at once: no size or scope threshold requires or forbids a split, and one whole-scope reviewer is always a valid pass. Keep one reviewer for a localized change; a split helps for a range crossing packages or capability areas, many reconcile target kinds, or a proposal spanning several architectural boundaries.
+- Name for each lens the procedure items it owns; the lenses together own every item of the role's procedure. Choose lenses from the work under review, not from a size label. Start from these sets:
+
+| Role | Lens: items it owns |
+| --- | --- |
+| `code-reviewer` | `contract`: `spec-review` Steps 1-2, tracing producer-to-consumer behavior against the acceptance criteria. `edge`: Step 3 (failures, safety, scope extensions, tests that could pass incorrectly), and Step 4 unless `drift` runs. `drift`: Step 4 (architecture, bundle, agent-output and responsibility-assessment drift), split out when package boundaries, projected assets or machine-readable output change. |
+| `reconcile-reviewer` | `contracts`: procedure step 2 findings that compare changed behavior with capabilities, use cases, architecture and accepted ADRs (a contradicting reflection, a contradicted no-impact). `formal`: designs, domain models, operations, the glossary, entrypoints, links, reimplementability, planned markers and every target or waiver in `reconcile.md` (a missing target, a waived required mismatch). |
+| `challenger` | `feasibility`: items 3-5 (failure conditions, contract conflicts including the exact clauses a `Replaces` draft or ADR supersession would change, unverifiable claims), tested against actual entrypoints, supported hosts and recovery paths. `necessity`: items 1, 2 and 6 (necessity against the project's guardrails, simpler alternatives, independent deliverability, choices the human has not made). |
+
+- Brief every leaf by [payload](../../spec-delegate/references/payload.md) (Lens leaves) and dispatch the batch inside one snapshot pair by `spec-delegate` steps 2 and 4.
+- Merge the returns: combine reports only when they describe the same violated contract, trigger and failure condition. Keep the highest severity a leaf assigned and every leaf's evidence, each item tagged `(lens: <name>)`.
+- Keep distinct failure conditions as separate findings, also at one location. A lens that reports nothing cancels no finding. Keep conflicting evidence on the finding for the contested-P1 handling of section 4.
+- Keep `recurs:` at the start of `issue` and `Decision needed:` at the start of `suggested_action`; put the lens tag only on `evidence`. A combined finding is in the round's scope when any of its evidence paths is in the round's diff.
+- Record one `review`, `reconcile-check` or `challenger` envelope for the pass. List in its `assumptions` every lens with the items it owned, a lens without findings included:
+
+  ```text
+  lenses: contract = spec-review Steps 1-2; edge = Step 3; drift = Step 4 (0 findings)
+  ```
+
+- The split is one pass and one round: lens count never advances the `round <N>;` marker, a cap, recurrence or recovery. At `high`, a later round's fresh lens leaves together cover every fix of the batch and what it affects, as one fresh reviewer would. Close the pass as section 1 says: `reverify --from` for code and Planning, a new whole-reflection `reconcile-check` for reconcile.
+- A leaf that fails, times out, returns nothing or whose termination cannot be confirmed, a changed `diff_scope`, or a failed batch snapshot comparison leaves the pass incomplete: record no subset of lenses as the pass. Then rerun the missing lens on the identical verified input, rerun the whole pass on a newly pinned range, or run one whole-scope reviewer; run them sequentially when concurrency is unavailable. Where independent review is required and none can run, hold as the effort policy requires.

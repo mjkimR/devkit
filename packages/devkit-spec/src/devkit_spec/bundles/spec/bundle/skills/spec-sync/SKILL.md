@@ -64,7 +64,9 @@ Run at `living-spec-draft`, after `spec-review` passes; write `docs/` by the `li
 4. **Entrypoints**: run `spec-entrypoints` for this bundle.
 5. **Verify**: run the reconcile check for the effort; record it with
    `devkit workflow envelope new --unit <dir> --kind reconcile-check --stage living-spec-draft` (other flags: the
-   `spec` skill's [envelope reference](../spec/references/envelope.md)). Return an implementation-versus-contract
+   `spec` skill's [envelope reference](../spec/references/envelope.md)). A `reconcile-reviewer` check may run as lens
+   leaves merged into one `reconcile-check` by section 6 (lens fan-out) of the `spec` skill's
+   `references/review-loop.md`. Return an implementation-versus-contract
    mismatch to `build-verify` (`fix-verify` for a bugfix); never document it away. Run `devkit rules check --staged`
    or `--ci --base <ref>`, plus the project lint where it covers Markdown.
 6. **Complete**: once every target is reflected or waived, set `reconcile.md` `status: resolved`, then
