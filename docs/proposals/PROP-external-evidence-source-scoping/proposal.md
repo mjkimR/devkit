@@ -14,14 +14,16 @@ depends_on: [PROP-opt-in-contract-evidence]
 boundaries:
   owns:
     - docs/capabilities/documents/CAP-DOCS-contract-evidence.md
-    - docs/capabilities/documents/CAP-DOCS-namespaces.md
     - docs/capabilities/viewer/CAP-VIEW-repository-viewer.md
     - docs/decisions/
+    - docs/development/ci-cd.md
+    - docs/development/reference/viewer.md
     - packages/devkit-docs/src/devkit_docs/features/documents/
     - packages/devkit-docs/src/devkit_docs/features/evidence/
     - packages/devkit-docs/tests/
     - packages/devkit-docs/README.md
     - packages/devkit-viewer/
+    - packages/devkit/tests/integration/package/test_viewer_script.py
     - scripts/viewer.sh
     - .devkit/config.toml
     - .github/workflows/ci.yml
@@ -79,6 +81,36 @@ polyglot repositories.
   (`scripts/viewer.sh`, `.github/workflows/ci.yml`) to validate present Vitest contract tags against
   `docs/capabilities/` rule slugs—either without importing `devkit-docs` in the `viewer` job (which runs
   `just init viewer` without installing `devkit-docs`) or in a step with `devkit-docs` available.
+
+### Planning decisions
+
+The planned rules and `target-docs.md` hold the contract; the PADRs hold the reasons.
+
+- **Q1, scope routing** (`PADR-scoped-evidence-sources`): a source MAY declare `capabilities`, a list of capability
+  IDs resolved through the shared resolution. `devkit docs evidence` runs a scoped source only when its selection
+  after `ID` arguments and `--area` holds one of them (`--uncovered` and `--status` need statuses, so they never
+  narrow routing); `devkit docs show` uses its rule arguments' capabilities. A key outside the scope fails the source,
+  so a skip can never hide evidence. An unscoped source and the pytest collection always run. `areas`, `namespaces`
+  and a `--source` option were weighed and rejected (no registry for areas, namespaces do not fit global
+  capabilities, a caller-chosen source set makes statuses depend on the caller). `CAP-DOCS-namespaces` is unaffected
+  (it checks only the `evidence` table shape) and left `boundaries.owns`.
+- **Q2, degradation** (`PADR-unavailable-evidence-source`): a source is unavailable when its command cannot start or
+  exits `69`; the report continues with warning `EVIDENCE_SOURCE_UNAVAILABLE` (exit `0`, `1` under `--strict`), and a
+  rule in that source's scope with no counted test and no `planned` or `partial` marker gets no status and counts
+  under `uncollected`. Any other source failure stays `EVIDENCE_SOURCE_FAILED` (exit `2`). The worktree setup becomes
+  `just init`. The alternative of computing statuses as if the source had no tests is question q1 of this turn.
+- **Q3, Vitest tags** (`PADR-opt-in-vitest-contract-tags`): tags become optional (`MAY`); the CI `viewer` job syncs
+  the full workspace (`just init`) and runs `devkit docs evidence` under `--strict` after `just viewer install`, so a
+  stale, unresolved or out-of-scope tag or an unavailable source fails CI, and no tag means an empty index that
+  passes. A `--source` option for a slim environment, Node in the `workspace` job and a Node-side slug parser were
+  rejected.
+- **Dependency** `PROP-opt-in-contract-evidence` (in Planning): the planned rules name no test-dependent status token,
+  so they hold whether that proposal's link-presence token decision (`linked`/`unlinked`) and its `review` retirement
+  land first or not; assumption: it keeps `devkit docs evidence` failing on an invalid collected rule ID (if it makes
+  that a warning, the source key rules follow it and the CI step's `--strict` still catches it). Consumer guidance
+  naming `EVIDENCE_SOURCE_FAILED` stays with that proposal (layer separation).
+- **Boundary**: added `docs/development/ci-cd.md`, `docs/development/reference/viewer.md` and
+  `packages/devkit/tests/integration/package/test_viewer_script.py`, which describe or test what changes.
 
 ### Non-Goals
 
