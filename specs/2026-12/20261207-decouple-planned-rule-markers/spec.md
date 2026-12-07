@@ -8,179 +8,170 @@ depends_on:
   - SPEC-active-work-cli-overlay
   - SPEC-living-spec-status-unification
 decomposed_from: PROP-living-spec-status-simplification
-related_capabilities: []
-related_usecases: []
+related_capabilities: [CAP-DOCS-document-model, CAP-DOCS-contract-evidence, CAP-DOCS-document-lookup, CAP-GOV-spec-rules, CAP-DLV-delivery-workflows, CAP-DLV-proposal-planning, CAP-DLV-delivery-roles, CAP-DLV-drift-reconciliation]
+related_usecases: [UC-plan-and-hand-off-a-proposal]
 workflow: sdd-spec-feature
 ---
-<!-- devkit:skeleton -->
 
 # [SPEC-decouple-planned-rule-markers] Decouple planned rule markers from work IDs and simplify proposal conflict handling
 
 ## 1. Problem Statement & Motivation
 
-Handed off from proposal PROP-decouple-planned-rule-markers on 2026-12-07.
+Handed off from the accepted proposal on 2026-12-07; the decisions are `ADR-bare-planned-markers` and
+`ADR-blueprint-held-direction`.
+
 - **Preserved Materials**: `docs/materials/2026-12/20261207-decouple-planned-rule-markers`
-- Target Docs Blueprint: `PROP-decouple-planned-rule-markers-target` (Living Spec targets for this plan and reconcile.md)
+- **Target Docs Blueprint**: `PROP-decouple-planned-rule-markers-target` (Living Spec targets for this plan and
+  `reconcile.md`)
 
-### 1. Background & Hypothesis
+A planned capability rule today names its work item: `[planned: <PROP or SPEC ID>]`. The ID is a body reference
+with a `marker` flag, stored as `Rule.work` and in the parse memo (format 3), printed by `devkit docs evidence` and
+resolved to `work_status` by `devkit docs show`; `RULE-document-reference` exempts it and handoff rewrites it from
+`PROP-<slug>` to `SPEC-<slug>` through the generic ID rewrite. A bare `[planned]` is malformed, so no planned rule
+can be written before a work item exists. The `spec-planned-rules` hygiene extension reports
+`SPEC_PLANNED_WITHOUT_WORK` and `SPEC_PLANNED_WORK_ENDED`. Because Planning writes planned rules in the owner
+capability files on `plan-<slug>`, a `planning-worker` derives a `planned-rules` write scope and Planning runs on one
+capability serialize and conflict. `CAP-DLV-delivery-workflows` rule 13 raises any Living Spec change to `spec`
+depth, so Doc-first design without code needs a Unit, and `drift-reconciliation` has no signal for a stale marker or
+a `status: planned` document.
 
-Embedding `PROP`/`SPEC` work IDs into inline `[planned: <PROP|SPEC ID>]` markers inside shared `docs/capabilities/`
-files couples the shared contract to work items (`ADR-rule-markers`, `ADR-planned-direction-placement`). Facts at the
-Planning head (historical Git `4cd1d314181b9f6827f165cbe196ee51d827a100:docs/proposals/PROP-decouple-planned-rule-markers/envelopes/scout-01.yaml`, historical Git `4cd1d314181b9f6827f165cbe196ee51d827a100:docs/proposals/PROP-decouple-planned-rule-markers/envelopes/scout-02.yaml`):
-
-- The work ID is a body reference with a `marker` flag, stored as `Rule.work` and in the parse memo (format 3),
-  printed by `devkit docs evidence` and resolved to `work_status` by `devkit docs show`; `RULE-document-reference`
-  exempts it; handoff rewrites it from `PROP-<slug>` to `SPEC-<slug>` through the generic ID rewrite. A bare
-  `[planned]` is malformed today, so no planned rule can be written before a work item exists.
-- The `spec-planned-rules` hygiene extension reports `SPEC_PLANNED_WITHOUT_WORK` and `SPEC_PLANNED_WORK_ENDED`
-  (plus `SPEC_PARTIAL_MALFORMED` and `SPEC_REVIEW_MALFORMED`).
-- Because Planning writes planned rules in owner capability files on `plan-<slug>`, a `planning-worker` derives a
-  `planned-rules` write scope, Planning runs on one capability serialize and conflict, and a rejected Planning branch
-  must never be merged.
-- `devkit spec proposal settle-conflicts` (516 source and 427 test lines; the draft's 1,482 does not reproduce)
-  settles conflicts that any handoff ID rewrite causes, sibling drafts' `depends_on` and citations included; it is
-  not specific to planned markers and has no ADR (`SPEC-handoff-conflict-resolution`, `CAP-DLV-proposal-handoff`
-  rules 3-5).
-- The unmerged rejection procedure (`ADR-discard-rejected-planning`, `CAP-DLV-proposal-planning` rule 9) has six
-  base-commit steps plus closing the pull request, the remote branch and the worktree; only its legacy clause and
-  rule 17's "never merged" guarantee name capability files.
-- No capability rule carries a `[planned` or `[partial` marker and no Living Spec document has `status: planned` at
-  the Planning head.
-- `CAP-DLV-delivery-workflows` rule 13 raises any Living Spec change to `spec` depth, so Doc-first design without
-  code needs a Unit; `drift-reconciliation` reads `[planned: <ID>]` as accepted direction and has no signal for a
-  stale marker or a `status: planned` document.
-
-**Hypothesis**: Making bare `[planned]` the only planned form (work-ID-free `[partial]` and `Replaces **<old>**.`
-unchanged), keeping a proposal's rule drafts in its `target-docs.md` until Development, allowing Doc-first planned
-authoring at `sdd-session` depth and replacing the work-status hygiene with multi-signal non-blocking notices
-preserves Doc-first authoring while restoring parallel Proposal Planning on shared capabilities and removing the
-work-ID machinery (reference flag, `work`/`work_status`, handoff marker rewrite, `planned-rules` scope).
+The landed prerequisites hold on the base: `SPEC-active-work-cli-overlay` shows open work per document (the
+visibility the work ID gave), `SPEC-opt-in-contract-evidence` retired `[review]`, `SPEC_REVIEW_MALFORMED` and the
+`spec-sync` evidence check, and `SPEC-living-spec-status-unification` validates `status: planned` on every Living
+Spec kind.
 
 ## 2. User Stories
 
-- **US-1**: As a developer/agent, I want to implement Decouple planned rule markers from work IDs and simplify proposal conflict handling so that system capabilities are extended.
+- **US-1**: As an agent writing direction, I want to mark a capability rule `[planned]` without an existing proposal
+  or spec, so that Doc-first direction can be written by any task.
+- **US-2**: As a Planning worker, I want to keep my proposal's rule changes in its `target-docs.md`, so that
+  Planning runs on one capability never conflict and a closed proposal leaves nothing in capability files.
+- **US-3**: As a maintainer, I want non-blocking notices for malformed markers, planned rules with tests, live
+  planned documents and the planned inventory, so that stale direction surfaces without a work status.
+- **US-4**: As a session executor, I want to author planned direction at `sdd-session` depth when I change no code
+  and no current contract, so that Doc-first design needs no Unit.
+
+This changes the goal of `UC-plan-and-hand-off-a-proposal` (step 3: where Planning writes rule changes).
 
 ## 3. Non-Goals
 
-1. **Scope Excluded**: <what this change will not do>
+1. **Scope Excluded**: Implementing or changing the active-work overlay (`SPEC-active-work-cli-overlay`) or Living
+   Spec status enums (`SPEC-living-spec-status-unification`).
+2. **Scope Excluded**: Changing handoff's other ID rewrites (sibling `depends_on` and citations) or
+   `devkit spec proposal settle-conflicts` and `CAP-DLV-proposal-handoff` (decision q2).
+3. **Scope Excluded**: Changing the unmerged rejection procedure beyond superseding `ADR-discard-rejected-planning`
+   clause 6 (decision q3).
+4. **Scope Excluded**: Planned entries in interface sections or a `RULE-cli-contract` exemption (decision q4).
+5. **Scope Excluded**: Migrating legacy markers that name open work (`PROP-living-spec-guidance-cleanup`), adaptive
+   development (`ADR-planned-direction-placement` clause 9), deleting ADRs, rewriting historical `specs/`, the
+   roadmap and `MS-capability-contract-status`.
+6. **Scope Excluded**: Git-age signals for planned rules; they stay a navigation aid of the drift playbook.
 
 ## 4. Acceptance Criteria & Behavioral Contracts
 
-### [AC-01] <scenario>
-- **Given** <precondition>
-- **When** <action>
-- **Then** <expected result>
+### [AC-01] Bare planned marker is the only valid planned form
 
-## 5. Carried Proposal Notes
+- **Given** a capability rule `1. **Name**: [planned] text`, one `1. **Name** [planned: SPEC-x] text` and one
+  `1. **Name**: [planned:] text`
+- **When** the document is parsed
+- **Then** the first rule has `marker` `planned` and `malformed` false, the other two `marker` `planned` and
+  `malformed` true, every rule keeps the slug of its bold name, no `Rule` record has a `work` field, and no reference
+  is recorded for the work ID SPEC-x.
 
-Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+### [AC-02] References and rewrites ignore marker text
 
-### 2. Technical Spike Questions
+- **Given** a capability rule marked with the work ID PROP-a (a proposal that is missing or handed off to SPEC-a)
+- **When** `devkit docs refs` for that ID with `--direction in --format json`, `RULE-document-reference` and the handoff ID
+  rewrite run
+- **Then** the capability is not listed as a source, the rule reports no violation for the marker, the rewrite leaves
+  the marker text unchanged, and every reference object of `devkit docs refs --format json` has no `marker` key.
 
-- **Q1 (Bare `[planned]`, `[partial]`, `Replaces`, interfaces & drift/hygiene)**: settled by `ADR-bare-planned-markers`:
-  bare `[planned]` only, an argument (a legacy work ID included) is a malformed planned marker; no `work`, no marker
-  reference, memo format 4; `devkit docs evidence`/`show` drop `work`/`work_status` and add the notice
-  `RULE_PLANNED_LINKED`; `spec-planned-rules` reports `SPEC_PLANNED_MALFORMED`, `SPEC_PARTIAL_MALFORMED`,
-  `SPEC_PLANNED_DOCUMENT_LIVE` and one `SPEC_PLANNED_INVENTORY`. Planned `## 4` interface entries and a
-  `RULE-cli-contract` exemption are not added (q4 decided by the user, option a).
-- **Q2 (`settle-conflicts` disposition)**: its cause, handoff ID rewrites of sibling drafts, survives this proposal;
-  decided: keep it unchanged (q2, option a, by the user).
-- **Q3 (Rejection workflow disposition)**: its steps preserve branch-only records and dispose of edges, independent of
-  planned rules; decided: keep the unmerged discard and supersede only its planned-rule clause (q3, option a, by the
-  user).
-- **Q4 (Where Planning writes direction)**, added in Planning: settled by `ADR-blueprint-held-direction`: rule drafts
-  in `target-docs.md`, capability files untouched until Development or session-depth Doc-first authoring (q1, option
-  a, by the user).
+### [AC-03] Parse memo format 4
 
-### 3. Proposed Design & Impact
+- **Given** a workspace whose `.devkit/transient/docs/document-index.json` was written with format version `3`
+- **When** `DocumentIndex.load` walks the workspace
+- **Then** the memo is discarded without an advisory or exit change, rewritten with `"version": 4`, rule entries
+  hold `slug`, `name`, `line`, `end_line`, `marker`, `malformed` and reference entries no `marker`, and a memoized
+  load returns the same rules and markers as a fresh one.
 
-Exact Living Spec text: the planned rules listed in `target-docs.md` and its non-rule changes. Options compared:
-`docs/materials/2026-12/20261207-decouple-planned-rule-markers/options.md`.
+### [AC-04] Lookups without work
 
-- **Bare markers** (`ADR-bare-planned-markers`): `CAP-DOCS-document-model` grammar, lookalike and record rules and
-  the memo; `devkit_docs.features.documents` (`models/rules.py`, `models/model.py`, `models/parse.py`,
-  `repositories/memo.py`) and the `RULE-document-reference` exemption in `features/governance/`. Development
-  rewrites to `[planned]` each `[planned: <ID>]` on its base that names no open proposal or spec (`target-docs.md`
-  Migration).
-- **Lookups without work** (`CAP-DOCS-contract-evidence`): `devkit docs evidence` and `devkit docs show` drop
-  `work`/`work_status` in text and JSON and return `RULE_PLANNED_LINKED` for a planned rule with a counted test,
-  never changing the exit (`features/evidence/`). devkit-docs reads no work document.
-- **Planned inventory hygiene** (`CAP-GOV-spec-rules` 3.18): the `spec-planned-rules` extension keeps its name and
-  returns `SPEC_PLANNED_MALFORMED`, `SPEC_PARTIAL_MALFORMED`, `SPEC_PLANNED_DOCUMENT_LIVE` (a `status: planned`
-  document whose entrypoints all exist) and one `SPEC_PLANNED_INVENTORY` summary; the work-status codes retire
-  (`devkit_spec.base.errors`, `features/governance/usecases/hygiene.py`).
-- **Blueprint-held proposal direction** (`ADR-blueprint-held-direction`): Planning writes rule drafts in
-  `target-docs.md` and changes no file outside its proposal directory except a new follow-up draft
-  (`CAP-DLV-proposal-planning`); the `planned-rules` worker scope goes (`features/worker/`,
-  `CAP-DLV-delivery-roles`, `ARCH-04-1-ecosystem-boundaries`); the scaffolded `target-docs.md` text changes
-  (`features/proposals/usecases/scaffold.py`). Handoff then changes no capability file; its other ID rewrites stay.
-- **Doc-first lane at `sdd-session`** (`CAP-DLV-delivery-workflows` rules 18-19): a session may add, edit or delete
-  `[planned]` rules and create or edit `status: planned` documents when it changes no code and, in a document of
-  another status, nothing but `[planned]` rules; removing a marker or any other Living Spec change still raises the
-  depth. Planned direction is implemented only when a task scopes it in.
-- **Development settles planned direction** (rule 20): `spec-sync` inspects every `[planned]` rule and
-  `status: planned` frontmatter in its `reconcile.md` targets instead of `devkit docs refs <SPEC ID>`, and
-  `reconcile-reviewer` reports a delivered but still marked one (P2); rule 15's evidence check also selects the rules
-  written from blueprint drafts. `drift-reconciliation` reports a stale marker
-  or planned document as a finding, using entrypoints and Git age only to select candidates.
-- **Guidance**: docs bundle (`AGENTS.md`, `capability-writing`, `living-spec-writing`, capability template,
-  `RULE-document-reference` guide), spec bundle (constitution §2 and §4, `planning`, `planning-worker`, `spec-sync`,
-  `reconcile-reviewer`, `sdd-session-feature`, Backlog/close references), catalog `drift-reconciliation` playbook,
-  `UC-plan-and-hand-off-a-proposal` and the glossary (inventory in `target-docs.md`).
-- **Unchanged** (decisions q2 and q3): `devkit spec proposal settle-conflicts` and
-  `CAP-DLV-proposal-handoff`; the unmerged rejection procedure except `ADR-discard-rejected-planning` clause 6.
-  `RULE-cli-contract`, `devkit_agt` and feature edges are unchanged.
+- **Given** a capability with a planned rule
+- **When** `devkit docs evidence` and `devkit docs show <rule ID>` run in text and JSON
+- **Then** `[RULE_EVIDENCE: ...]` has no `work=`, `[RULE_STATUS: ...]` no `work=` and no `work_status=`, and no
+  JSON rule object has a `work` or `work_status` key; both commands exit `0`.
 
-#### Planning decisions
+### [AC-05] Planned rule with a counted test
 
-- Dependency assumptions: the document-level active-work overlay of `SPEC-active-work-cli-overlay` (reviewing and
-  accepted proposals and open specs shown on each document their `target-docs.md` `targets` name, across the base
-  and local `plan-*`/`dev-*` branches) lands first and supplies the visibility removed here; the `linked`/`unlinked`
-  tokens and the retirement of `[review]` and `SPEC_REVIEW_MALFORMED` of `SPEC-opt-in-contract-evidence` land first
-  too. Each planned rule names no token, so it holds either way; `target-docs.md` states the fallback.
-- `SPEC-living-spec-status-unification` is added to `depends_on`: it validates `status: planned` on every Living Spec
-  kind, exempts planned documents from the entrypoint and format checks that refuse them today, gives unmarked rules
-  of a planned capability the `planned` status and owns `ADR-planned-direction-placement` clause 7. The session
-  lane, rule 20, `SPEC_PLANNED_DOCUMENT_LIVE` and the drift item rely on that (assumption: it lands as its draft
-  states). It has no `depends_on`, so no cycle forms.
-- Legacy markers: Development rewrites only `[planned: <ID>]` markers that name no open work; markers of accepted
-  proposals and open specs stay until their own `spec-sync` or close, and open Planning branches move theirs into
-  their blueprint on their next turn (`target-docs.md` Migration).
-- `devkit docs refs` JSON loses `references[].marker` (`CAP-DOCS-document-lookup`, added to targets and
-  boundaries).
-- Adaptive development (`ADR-planned-direction-placement` clause 9, `CAP-DLV-adaptive-development`) is left to
-  `PROP-living-spec-guidance-cleanup`, which depends on this proposal and relies on it for the `spec-planned-rules`
-  hygiene code and the catalog `drift-reconciliation` playbook change (both in this proposal's boundaries).
-- Boundaries narrowed to the documents and code the design changes: `features/entrypoints/`, `features/delivery/`,
-  `packages/devkit-spec/pyproject.toml` and `README.md`, `devkit_agt` `cli_contract`, `packages/devkit/tests/`,
-  `UC-keep-the-living-spec-consistent` and `docs/development/reference/rules.md` dropped;
-  `ARCH-04-1-ecosystem-boundaries` added. The answers to q2-q4 kept `settle-conflicts`, the unmerged rejection and
-  `RULE-cli-contract` unchanged, so none of those paths returns.
-- Milestone exit: the user decided that the Host amends the `MS-living-spec-status-simplification` exit wording in a
-  Backlog change on the base, so that keeping `devkit spec proposal settle-conflicts` and the unmerged rejection
-  procedure (only its planned-rule clause changed) meets it. This proposal changes no roadmap document; the amendment
-  lands outside this Planning branch.
-- `dev_effort` raised to `high`: the change spans devkit-docs, devkit-spec and the catalog bundle, changes the
-  published JSON of `refs`, `evidence` and `show`, and carries a legacy-marker migration and guidance in three
-  bundles, so both Development reviewers in the bounded loop pay off.
-- The draft's "drift-reconciliation skips planned rules" was inaccurate: it reads them as accepted direction; the
-  change adds the stale-marker finding.
+- **Given** a rule marked `[planned]` (or a malformed `[planned: X]`) with one counted collected test, and a
+  `[planned]` rule without tests
+- **When** `devkit docs evidence` (with `--limit 1` paging the tested rule off the page) or
+  `devkit docs show <rule ID>` runs, also with `--strict`
+- **Then** exactly one `RULE_PLANNED_LINKED` notice is returned per tested planned rule of the selection after
+  filtering and before paging, naming the rule ID, with `[TARGET]` `<path>:<line>`, the rule keeps status
+  `planned`, and the exit is `0` with and without `--strict`.
 
-#### Non-Goals
+### [AC-06] Planned inventory hygiene
 
-- **Scope Excluded**: Implementing the dynamic active-work CLI overlay (prerequisite `SPEC-active-work-cli-overlay`) or
-  changing Living Spec frontmatter status enums (`SPEC-living-spec-status-unification`).
-- **Scope Excluded**: Changing the handoff's other ID rewrites (sibling `depends_on` and citations).
-- **Scope Excluded**: Deleting existing ADRs in `docs/decisions/` or rewriting historical `specs/`.
-- **Scope Excluded**: Modifying `MS-capability-contract-status` (archived milestone).
+- **Given** a spec-bundle project with a malformed `[planned: SPEC-x]`, a malformed `[partial: x]`, a bare
+  `[planned]` rule and a non-historical `status: planned` capability whose `entrypoints` all exist
+- **When** `devkit rules check -p hygiene` runs the `spec-planned-rules` extension
+- **Then** it returns one `SPEC_PLANNED_MALFORMED` for the first rule (its `[FIX]` naming the bare form and the
+  open-work exception), one `SPEC_PARTIAL_MALFORMED`, one `SPEC_PLANNED_DOCUMENT_LIVE` targeting the document's
+  path, and one `SPEC_PLANNED_INVENTORY` counting planned rules, partial rules and planned documents with the
+  sorted planned-rule capability IDs as targets; it never returns `SPEC_PLANNED_WITHOUT_WORK` or
+  `SPEC_PLANNED_WORK_ENDED`, reads no work status, changes no file and the exit is unaffected; a planned document
+  with a missing entrypoint or no entrypoints raises no `SPEC_PLANNED_DOCUMENT_LIVE`, and a workspace with no
+  planned or partial rule and no planned document gets no inventory notice.
 
-### 4. Lifecycle & Retirement Criteria
+### [AC-07] Planning writes only its proposal directory
 
-- Preliminary decisions: `ADR-bare-planned-markers` and `ADR-blueprint-held-direction` in `decisions/`.
-- On acceptance (`plan-accept`): `devkit spec proposal accept decouple-planned-rule-markers --by user` records
-  `gate:plan-accept` and `status: accepted`, then the Planning branch is merged. Development starts with
-  `devkit spec proposal handoff decouple-planned-rule-markers`.
-- On rejection: one base commit deletes this proposal and keeps lasting rejection ADRs, research, open feedback, and
-  prerequisite dispositions with the user's decision and reason in the commit message; then
-  `devkit worktree finish plan-decouple-planned-rule-markers --discard` deletes the Planning branch unmerged.
+- **Given** a Planning unit whose `target-docs.md` lists capability files in `targets`
+- **When** `devkit spec worker inspect` derives its write scope
+- **Then** the scope holds the proposal directory and no `planned-rules` source; and a scaffolded
+  `target-docs.md` (`devkit spec proposal new --with-target-docs`) asks for rule drafts in the blueprint, not
+  planned rules in owner documents.
 
+### [AC-08] Handoff changes no capability file
+
+- **Given** an accepted proposal PROP-a and a capability holding a legacy planned rule whose marker names PROP-a
+- **When** `devkit spec proposal handoff a` runs
+- **Then** the capability file is byte-identical afterwards.
+
+### [AC-09] Guidance states the new lifecycle
+
+- **Given** the docs, spec and catalog bundles
+- **When** an agent reads their guidance
+- **Then** it states bare `[planned]` with no work ID; Planning rule drafts in `target-docs.md` and a
+  proposal-directory write scope; the Doc-first lane at `sdd-session` depth; that planned direction is implemented
+  only when scoped; that `spec-sync` inspects planned rules and planned documents in its `reconcile.md` targets
+  instead of `devkit docs refs SPEC-<slug>` and `reconcile-reviewer` reports a delivered but marked one as P2; that
+  a close finds legacy rules by `rg`; and that drift review reads planned direction as direction and reports a stale
+  marker as a finding; guidance tests pin these statements.
+
+### [AC-10] Living Spec agrees
+
+- **Given** the delivered change
+- **When** the planned rules of this spec and the blueprint's non-rule changes are reflected
+- **Then** no capability rule carries a marker naming this spec, `rg '\[planned: ' docs/capabilities` lists only
+  rules whose marker names open work (`PROP-living-spec-guidance-cleanup`), each superseded ADR carries its
+  partial-supersession pointer, and `uv run devkit rules check --ci` passes.
+
+## 5. Assumptions
+
+1. `SPEC-opt-in-contract-evidence` landed: `[review]` is retired and rule 15 of `CAP-DLV-delivery-workflows` no
+   longer has a `spec-sync` evidence check, so the selection sentence of planned rule 20 has nothing to select and
+   is dropped when the rule lands; the reconcile names that.
+2. `SPEC_PLANNED_INVENTORY` with no capability holding a planned rule (only partial rules or planned documents)
+   carries no `[TARGET]`.
+3. An entrypoint "exists" when the workspace-relative path exists as a file or directory, the same test
+   `RULE-code-entrypoints` applies.
+4. `RULE_PLANNED_LINKED` reads the rule's marker only: a rule of a `status: planned` capability without a marker
+   raises none, since its counted test does not contradict a document-level status.
+5. No `[planned: <ID>]` marker on the base names closed work: the only legacy markers name the accepted
+   `PROP-living-spec-guidance-cleanup`, which stays out of scope, so the migration rewrites nothing.
+
+## 6. Source feedback
+
+None carried from Planning; `FB-backlog-draft-premises-unverified` in this bundle's `feedback/` was observed by the
+Planning run and stays open for Backlog.
