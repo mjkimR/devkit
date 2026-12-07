@@ -1,0 +1,35 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T01:12:08.026353Z'
+status: completed
+summary: 'reconcile-reviewer (nested subagent) checked all six targets against 64a257cf7..36f5e3ecb: contracts agree with the implementation, no planned marker remains, formal_docs reasons hold; one P2 (glossary) and two P3 open'
+findings:
+- issue: Glossary entry Rule status still lists exactly four computed states and omits the uncollected no-status state; reconcile.md neither updates it nor states why it is unaffected, and PROP-living-spec-guidance-cleanup A3 counts on this spec for it.
+  evidence: docs/steering/glossary.md:40; docs/proposals/PROP-living-spec-guidance-cleanup/proposal.md:148; docs/capabilities/documents/CAP-DOCS-contract-evidence.md:318
+  failure_condition: A glossary reader concludes every reported rule has one of four statuses while status=- / null is a contract state.
+  suggested_action: Extend the glossary entry with the uncollected case as a recorded scope extension and add it as a reconcile target.
+  resolution: open
+  severity: P2
+- issue: '3.7 rule 9 keeps a status only for a counted test or a planned or partial marker, while scoped_status also keeps planned for a markerless rule of a status: planned capability (3.4 rule 5).'
+  evidence: docs/capabilities/documents/CAP-DOCS-contract-evidence.md:318-322; packages/devkit-docs/src/devkit_docs/features/evidence/services/status.py
+  failure_condition: A literal reading gives status=- to rules of a planned capability under an unavailable source, unlike the shipped behavior.
+  suggested_action: Word the condition as a counted test or a planned or partial status that 3.4 rules 1 and 5 give.
+  resolution: open
+  severity: P3
+- issue: Landing renumbered the PROP-decouple-planned-rule-markers planned rules 3.3 rule 11 to 10 and 3.5 rule 16 to 15; its blueprint still lists the old numbers and reconcile.md does not state the renumbering.
+  evidence: docs/proposals/PROP-decouple-planned-rule-markers/target-docs.md:28; docs/capabilities/documents/CAP-DOCS-contract-evidence.md:158,247
+  failure_condition: That proposal's Development works from a stale rule-number inventory.
+  suggested_action: State the renumbering in reconcile.md and hand it on as feedback.
+  resolution: open
+  severity: P3
+assumptions:
+- 'Route: nested reconcile-reviewer subagent; HEAD and tree unchanged during the run'
+checks:
+  targets: PASS 6 changed docs, 6 modified targets
+  docs_vs_implementation: PASS rule-by-rule
+  targeted_tests: PASS 55 passed (reviewer)
+diff_scope:
+  base: 64a257cf73cbbcc7be57c46c56f5827223552e18
+  head: 36f5e3ecbbe31ef93080507ca36d86941daa5289

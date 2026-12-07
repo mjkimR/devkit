@@ -23,4 +23,11 @@ def test_uncommented_examples_are_valid(workspace: Path, write: Write) -> None:
     write(".devkit/config.toml", uncomment(render_tool_template("docs", template())))
     config = read_docs_config(workspace)
     assert config.namespaces == (Namespace("api", "services/api"),)
-    assert config.evidence_sources == ({"name": "web", "command": ["npm", "run", "contract-index"], "setup": "npm ci"},)
+    assert config.evidence_sources == (
+        {
+            "name": "web",
+            "command": ["npm", "run", "contract-index"],
+            "setup": "npm ci",
+            "capabilities": ["CAP-WEB-pages"],
+        },
+    )

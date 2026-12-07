@@ -1,0 +1,19 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T01:16:59.664769Z'
+status: completed
+summary: Evidence sources scoped by capabilities, unavailable sources degrade with EVIDENCE_SOURCE_UNAVAILABLE and uncollected statuses, invalid or out-of-scope source keys warn EVIDENCE_MARKER_INVALID, viewer.sh contract-index exits 69, the viewer source is scoped, worktree setup is just init and the CI viewer job runs a strict evidence report; Living Spec landed in CAP-DOCS-contract-evidence and CAP-VIEW-repository-viewer
+findings: []
+assumptions:
+- 'Not verified locally: the CI viewer job''s pytest collection after just init alone in a fresh checkout; just init runs uv sync --all-packages'
+- 'Recorded scope extension: docs/steering/glossary.md (Task 1.2) for the uncollected Rule status'
+- PROP-decouple-planned-rule-markers planned rules renumbered 3.3 rule 11 to 10 and 3.5 rule 16 to 15; its blueprint in docs/proposals still lists old numbers
+checks:
+  tests: PASS just test-affected mode=full 7545 passed 4 skipped
+  build: PASS just viewer install/lint/check/test/build exit 0 no diff (FRONTEND_CHECK); devkit sync --check OK
+  lint: PASS just lint-check; just check 0 errors; devkit rules check --ci --base 64a257cf7 no errors
+diff_scope:
+  base: 64a257cf73cbbcc7be57c46c56f5827223552e18
+  head: cc35cbdf2fdc5339b292eb3b49bd149b6ca7e933

@@ -41,7 +41,7 @@ Feature edges (`.devkit/architecture.toml`): `scope` already depends on `proposa
 | `SPEC-opt-in-contract-evidence` | 13 | 2 |
 | `PROP-decouple-planned-rule-markers` | 15 | 4 |
 | `SPEC-living-spec-status-unification` | 10 | 7 |
-| `PROP-external-evidence-source-scoping` | 6 | 3 |
+| `SPEC-external-evidence-source-scoping` | 6 | 3 |
 | `PROP-living-spec-guidance-cleanup` | 19 | 8 |
 
 Every referenced document of `PROP-decouple-planned-rule-markers`, `SPEC-opt-in-contract-evidence` and 18 of 19 of

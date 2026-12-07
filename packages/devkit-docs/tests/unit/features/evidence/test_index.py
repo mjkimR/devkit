@@ -37,7 +37,9 @@ def test_a_malformed_invalid_list_is_rejected(invalid: object) -> None:
         EvidenceIndex.from_dict({"version": 1, "collected": 0, "rules": {}, "invalid": invalid})
 
 
-def test_the_merged_index_keeps_only_the_pytest_runs_invalid_list() -> None:
+@pytest.mark.contract("CAP-DOCS-contract-evidence#source-validation")
+def test_the_merged_index_lists_the_pytest_runs_invalid_links_then_each_sources() -> None:
     pytest_index = EvidenceIndex(1, {}, (INVALID,))
     source = {"CAP-A-x#first": [EvidenceTest("web/a.test.ts::a", True, None, False, source="web")]}
-    assert merge(pytest_index, [(1, source)]).invalid == (INVALID,)
+    dropped = InvalidLink("web/b.test.ts::b", "CAP-A-x", "CONTRACT_MARKER_INVALID", "not a rule ID", "web")
+    assert merge(pytest_index, [(1, source, (dropped,))]).invalid == (INVALID, dropped)

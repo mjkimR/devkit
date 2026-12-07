@@ -1,0 +1,26 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T01:17:17.482509Z'
+status: completed
+summary: 'Ran specify through the final change report. Evidence sources may declare capabilities and run only for a selection holding one; an invalid, unresolved or out-of-scope source key warns EVIDENCE_MARKER_INVALID; a source exiting 69 or with its bare command missing from PATH is EVIDENCE_SOURCE_UNAVAILABLE with uncollected statuses and an uncollected summary count; show keeps the collected evidence. viewer.sh contract-index exits 69 without node or node_modules; the viewer source is scoped to CAP-VIEW-repository-viewer, worktree setup is just init, the CI viewer job runs just init and a strict evidence step. Planned rules landed in CAP-DOCS-contract-evidence and CAP-VIEW-repository-viewer. Review PASS after one P3 fix; reconcile-check-01 three findings fixed and closed by reconcile-check-02. Outcome against the Planning baseline: --area documents 2.5 s without running the viewer source (full report 10.9 s); without node, CAP-VIEW evidence reports EVIDENCE_SOURCE_UNAVAILABLE with uncollected=32, exit 1 under --strict, instead of EVIDENCE_SOURCE_FAILED exit 2. Base measurement not taken by this worker (no base checkout). Conditional consumer-guidance paths unused (none names EVIDENCE_SOURCE_FAILED); devkit sync wrote nothing. Not verified locally: the CI viewer job''s pytest collection after just init alone. Review-01 was committed together with the viewer-reference fix because a failed envelope commit left it staged.'
+findings: []
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected mode=full 7545 passed 4 skipped
+  lint: PASS just lint-check; just check; devkit rules check --ci --base 64a257cf7
+  frontend: PASS FRONTEND_CHECK exit 0
+diff_scope:
+  base: ''
+  head: 103844b2742534c77a2f0be2a953ace6847a4b55
+scope_extensions:
+- path: docs/steering/glossary.md
+  task: 2
+  reason: the Rule status entry restates CAP-DOCS-contract-evidence 3.7 rule 9, the uncollected no-status state
+  requirements:
+  - AC-05
+  - AC-06
+  - AC-07
+  - AC-08
+activity_effort: medium

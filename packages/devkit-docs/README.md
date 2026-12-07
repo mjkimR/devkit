@@ -5,10 +5,11 @@ The devkit document system for AI coding agents, built on [devkit](../../README.
 - the document model: kinds, IDs, frontmatter, references, aliases, namespaces and the document index;
 - the `devkit docs` command group (`devkit.commands`): `resolve`, `refs`, `list`, `search`, `evidence` and `show`;
   `resolve` and `refs` also take a capability rule ID `<CAP ID>#<slug>`, `evidence` reports per rule the collected
-  tests marked `@pytest.mark.contract("<CAP ID>#<slug>")`, merged with the tests of every declared evidence source,
-  and the rule's computed status (`linked`, `unlinked`, `planned` or `partial`; `--status` selects by it), counted
-  per area, and `show <ID>` prints one rule's status, cited decisions, entrypoints, tests and text, or a Living Spec
-  document's metadata, with the active work of each document and rule capability (`CAP-DOCS-contract-evidence`);
+  tests marked `@pytest.mark.contract("<CAP ID>#<slug>")`, merged with the tests of the declared evidence sources
+  its selection routes to, and the rule's computed status (`linked`, `unlinked`, `planned` or `partial`; `--status`
+  selects by it), counted per area, and `show <ID>` prints one rule's status, cited decisions, entrypoints, tests
+  and text, or a Living Spec document's metadata, with the active work of each document and rule capability
+  (`CAP-DOCS-contract-evidence`);
 - the pytest plugin `devkit-contract` (`pytest11` entry point, `adapters/pytest_plugin.py`), which validates
   `contract` markers at collection and warns about invalid ones;
 - the auto-selected `docs` bundle and its document rules (`document-reference`, `capability-rule-ids`,
@@ -58,11 +59,15 @@ no action. After upgrading, run `uv sync` before testing.
 
 A suite pytest does not collect (a frontend runner, for example) counts as rule evidence when the project declares
 it in `[[tool.docs.evidence.sources]]` of `.devkit/config.toml` with a `name`, a `command` argument list, and
-optionally `cwd` and `setup`. The command writes the `--contract-index` JSON format to `DEVKIT_CONTRACT_INDEX`;
-devkit validates and canonicalizes its rule IDs and merges its tests after the pytest collection. Sources are
-optional, but a declared one that cannot run fails `devkit docs evidence` with `EVIDENCE_SOURCE_FAILED` (exit `2`,
-the source's `setup` as the fix) and degrades `devkit docs show` to the lookup without statuses
-(`CAP-DOCS-contract-evidence` section 3.7).
+optionally `cwd`, `setup` and `capabilities`. The command writes the `--contract-index` JSON format to
+`DEVKIT_CONTRACT_INDEX`; devkit validates and canonicalizes its rule IDs and merges its tests after the pytest
+collection. A source with `capabilities` runs only when the selection holds one of them, and a key it writes for
+another capability never counts. A source that exits `69` or whose bare command is not on `PATH` is unavailable: the
+report continues with `EVIDENCE_SOURCE_UNAVAILABLE` (exit `1` only under `--strict`, the source's `setup` as the fix)
+and the rules of its scope without a counted test and not `planned` or `partial` have no status (`uncollected`).
+A key that is not a rule ID, does not resolve or lies outside the scope is dropped with `EVIDENCE_MARKER_INVALID`.
+Any other failure is `EVIDENCE_SOURCE_FAILED` (exit `2`) and degrades `devkit docs show` to the lookup without
+statuses (`CAP-DOCS-contract-evidence` section 3.7).
 
 ## Modules
 

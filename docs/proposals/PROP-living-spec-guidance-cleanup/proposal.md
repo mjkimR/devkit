@@ -10,7 +10,7 @@ size: S                               # S | M | L | XL (XL: would need two or mo
 planning_effort: low                  # low | medium | high (hint for Planning)
 dev_effort: medium                    # low | medium | high (hint for Development)
 milestone: MS-living-spec-status-simplification
-depends_on: [SPEC-living-spec-status-unification, PROP-external-evidence-source-scoping, PROP-decouple-planned-rule-markers]
+depends_on: [SPEC-living-spec-status-unification, SPEC-external-evidence-source-scoping, PROP-decouple-planned-rule-markers]
 boundaries:
   owns:
     - docs/capabilities/harness/CAP-HARN-agent-guidance.md
@@ -46,7 +46,7 @@ workflow: sdd-proposal
 ## 1. Background & Hypothesis
 
 After the Living Spec status unification (`SPEC-living-spec-status-unification`), opt-in contract evidence and external
-source scoping (`SPEC-opt-in-contract-evidence`, `PROP-external-evidence-source-scoping`), and active-work overlay plus
+source scoping (`SPEC-opt-in-contract-evidence`, `SPEC-external-evidence-source-scoping`), and active-work overlay plus
 planned-marker decoupling (`SPEC-active-work-cli-overlay`, `PROP-decouple-planned-rule-markers`) land, cross-cutting
 reference docs, seed templates, harness/adaptive-dev guidance, glossary definitions, and ADR supersession metadata must
 speak with one consistent **Doc-first design and contract** vocabulary (`docs/` allows `planned`/`partial` direction
@@ -145,7 +145,7 @@ order):
   Planning writes rule changes as drafts in `target-docs.md`: when a refresh brings it to this branch, the next turn
   moves rules 10-13 and 44-46 into `target-docs.md` drafts and restores both capability files to the merge base, as
   its legacy-branch clause requires. Planned commands stay in prose.
-- **A3**: The source-scoping decision of `PROP-external-evidence-source-scoping` is described in the `devkit-docs`
+- **A3**: The source-scoping decision of `SPEC-external-evidence-source-scoping` is described in the `devkit-docs`
   README and glossary by that proposal; this one only removes wording it left stale. Its worktree setup change to
   `just init` is fully covered there (`.devkit/config.toml`, `docs/development/reference/viewer.md`,
   `docs/development/ci-cd.md`); `guides/INSTALL_GUIDE.md` names no worktree setup, and the `just viewer install` in

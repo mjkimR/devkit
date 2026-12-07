@@ -10,6 +10,10 @@ created_at: 2026-12-04
 
 # [ADR-external-evidence-sources] External contract evidence sources
 
+Superseded in part by `ADR-scoped-evidence-sources`: decisions 1 and 2, so a source may declare the capabilities its tests name and runs only when the selection holds one of them.
+
+Superseded in part by `ADR-warning-source-keys`: decision 3, so an invalid, unresolved or out-of-scope source key is dropped and warned as `EVIDENCE_MARKER_INVALID` instead of failing inside `EVIDENCE_SOURCE_FAILED`.
+
 ## 1. Context & Problem Statement
 
 `devkit docs evidence` and `devkit docs show` build rule evidence only from one `pytest --collect-only` run with the

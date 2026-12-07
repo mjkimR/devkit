@@ -6,8 +6,10 @@ and document entrypoints, its collected tests and its text as written; each docu
 path and title. Every named document and the capability of every named rule carry their active-work items
 (``collect_active_work``), computed independently of any marker. Every argument is resolved before the collection
 runs, and every failing argument is returned, so a wrong ID costs no collection; a call naming only documents runs
-none. A collection that cannot run turns into the warning ``RULE_EVIDENCE_UNCOLLECTED``: the lookups are still
-produced, without tests and with only the status a marker gives.
+none. Only the evidence sources the rule arguments' capabilities route to run. A collection that cannot run turns
+into the warning ``RULE_EVIDENCE_UNCOLLECTED``: the lookups are still produced, without tests and with only the
+status a marker gives. An unavailable source keeps the rest of the collection: its ``EVIDENCE_SOURCE_UNAVAILABLE`` is
+returned and the untested rules of its scope have no status (``ADR-unavailable-evidence-source``).
 """
 
 from __future__ import annotations
@@ -33,7 +35,7 @@ from devkit_docs.features.evidence.models.errors import (
 from devkit_docs.features.evidence.models.evidence import EvidenceIndex, EvidenceTest
 from devkit_docs.features.evidence.repositories.collection import git_head
 from devkit_docs.features.evidence.services.entrypoints import rule_entrypoints
-from devkit_docs.features.evidence.services.status import planned_document, rule_status
+from devkit_docs.features.evidence.services.status import planned_document, scoped_status
 from devkit_docs.features.evidence.usecases.collect import CollectEvidenceUseCase
 
 DECISION_KINDS = (Kind.DECISION, Kind.PROPOSAL_DECISION)
@@ -61,7 +63,8 @@ _UNCOLLECTED = (
 @dataclass(frozen=True)
 class RuleLookup:
     """One shown rule. ``tests`` is ``None`` when no collection ran; ``entrypoints`` are ``(path, source)`` pairs, rule
-    paths first; ``text`` the rule's lines as written."""
+    paths first; ``text`` the rule's lines as written; ``uncollected_scope`` when an unavailable source's scope holds
+    its capability."""
 
     document: Document
     rule: Rule
@@ -71,6 +74,7 @@ class RuleLookup:
     decisions: tuple[Document, ...]
     entrypoints: tuple[tuple[str, str], ...]
     text: tuple[str, ...]
+    uncollected_scope: bool = False
 
     @property
     def id(self) -> str:
@@ -78,7 +82,9 @@ class RuleLookup:
 
     @property
     def status(self) -> str | None:
-        return rule_status(self.rule, self.tests, planned=planned_document(self.document))
+        return scoped_status(
+            self.rule, self.tests, planned=planned_document(self.document), uncollected=self.uncollected_scope
+        )
 
     def _count(self, kind: str) -> int | None:
         if self.tests is None:
@@ -246,13 +252,15 @@ class ShowRulesUseCase(BaseUseCase):
         evidence: EvidenceIndex | None = None
         if named:
             try:
-                evidence = self._collect.execute(index.root, index)
+                evidence = self._collect.execute(index.root, index, {document.id for document, _, _ in named})
             except _UNCOLLECTED as cause:
                 notices.append(
                     RuleEvidenceUncollectedWarning(
                         f"rule evidence was not collected ({cause.code}): {cause.message}", fix=cause.fix
                     )
                 )
+            else:
+                notices.extend(source.notice for source in evidence.unavailable)
         texts: dict[str, list[str]] = {}
         lookups: list[RuleLookup] = []
         for document, rule, alias in named:
@@ -275,6 +283,7 @@ class ShowRulesUseCase(BaseUseCase):
                     decisions=_decisions(index, document, rule),
                     entrypoints=tuple(entrypoints),
                     text=tuple(text[rule.line - 1 : rule.end_line]),
+                    uncollected_scope=evidence is not None and evidence.uncollected(document.id),
                 )
             )
         work = collect_active_work(index)

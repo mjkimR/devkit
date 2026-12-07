@@ -23,7 +23,7 @@ def test_pytest_tests_come_first_then_each_source_sorted_by_node() -> None:
     cli = source_tests(
         "cli", EvidenceIndex(1, {"CAP-B-y#only": (_test("c::a", False),)}), {"CAP-B-y#only": "CAP-B-y#only"}
     )
-    merged = merge(pytest_index, [(4, web), (1, cli)])
+    merged = merge(pytest_index, [(4, web, ()), (1, cli, ())])
     assert merged.collected == 7
     assert [(test.node, test.source) for test in merged.tests("CAP-A-x#first")] == [
         ("t.py::z", "pytest"),
