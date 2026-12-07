@@ -8,7 +8,7 @@ plan: PLAN-moonshot-designer
 
 ## Phase 1: Implementation
 
-- [ ] **Task 1.1**: The `moonshot` subagent contract in the `docs` bundle's `core` preset, with its projection and contract tests and sync outputs
+- [x] **Task 1.1**: The `moonshot` subagent contract in the `docs` bundle's `core` preset, with its projection and contract tests and sync outputs
   - **_Boundary**: packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/subagents/moonshot.md, packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/bundle.toml, packages/devkit-docs/tests/integration/bundles/docs/test_moonshot_subagent.py, packages/devkit-docs/tests/integration/bundles/docs/test_generic_subagents.py, .devkit/installation.json (sync output)
   - _Requirements: AC-01, AC-02, AC-05_
   - **Verification**: `uv run pytest packages/devkit-docs/tests/integration/bundles/docs/test_moonshot_subagent.py packages/devkit-docs/tests/integration/bundles/docs/test_generic_subagents.py && uv run devkit sync --check`
