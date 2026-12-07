@@ -43,6 +43,7 @@ from devkit_dist.features.distribution.services.installation.overrides import (
     copy_overrides,
     has_override,
     installed_asset,
+    orphaned_overrides,
     overridden_files,
     override_rel,
     primary_path,
@@ -432,16 +433,27 @@ def diff_override(root: Path, installed: list[InstalledBundle], selector: str) -
 
 
 def override_statuses(installed: list[InstalledBundle], receipt: Receipt | None) -> list[OverrideStatus]:
-    """Every tracked override with its current upstream digest (``None`` when the bundle or asset is gone)."""
+    """Every tracked override with its current upstream digest (``None`` when the bundle or asset is gone), marked
+    ``orphaned`` by the rule of the ``OVERRIDE_ORPHANED`` sync warning (a bundle that fails to load is left out)."""
     bundles = {item.bundle.name: item.bundle for item in installed}
+    overrides = receipt.overrides if receipt is not None else {}
+    orphans = {
+        (bundle, asset) for bundle, asset, _ in orphaned_overrides(bundles, overrides, skip=unusable_bundles(installed))
+    }
     results: list[OverrideStatus] = []
-    for bundle_name, records in sorted((receipt.overrides if receipt is not None else {}).items()):
+    for bundle_name, records in sorted(overrides.items()):
         for asset_id, record in sorted(records.items()):
             found = installed_asset(bundles, bundle_name, asset_id)
             current = upstream_digest(*found) if found is not None else None
             results.append(
                 OverrideStatus(
-                    bundle_name, asset_id, record.kind, record.relative_path, record.baseline_upstream_sha256, current
+                    bundle_name,
+                    asset_id,
+                    record.kind,
+                    record.relative_path,
+                    record.baseline_upstream_sha256,
+                    current,
+                    orphaned=(bundle_name, asset_id) in orphans,
                 )
             )
     return results
