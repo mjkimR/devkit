@@ -8,7 +8,7 @@ target: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/ref
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-07
 ---
 
@@ -37,3 +37,4 @@ created_at: 2026-12-07
 planning.md step 3: "Cite another rule by its rule ID (`<CAP ID>#<slug>`, a draft's slug from its bold name), never by its number"
 [VIOLATION: RULE-document-reference severity=error file=docs/proposals/PROP-unified-docs-root-archive/target-docs.md line=64 message="CAP-DOCS-document-model declares no rule archive-placement"]
 ```
+- **Disposition**: session dev-feedback-archive-followups (`spec` skill `references/planning.md` step 3), option (a): a rule drafted in the same `target-docs.md` is cited by its bold name and owner document, since its slug is no ID until Development writes it; verified by `devkit sync` projection, `devkit rules check --phase hygiene` on the reference and `just test-affected` (2053 passed).
