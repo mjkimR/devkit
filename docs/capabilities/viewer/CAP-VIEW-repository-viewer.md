@@ -356,13 +356,14 @@ tools (`CAP-COLL-shared-artifacts`).
 ### 6.1 Frontend contract evidence
 
 The frontend suite is the evidence source `viewer` of `CAP-DOCS-contract-evidence` section 3.7, so a rule that only
-frontend tests verify gets a computed status (`ADR-vitest-rule-tags`); `devkit docs show <rule ID>` lists the tagged
-tests of each rule of sections 4.4 and 4.5. Collecting it needs Node and the frontend dependencies, which the
-repository's worktree setup installs.
+frontend tests verify gets a computed status (`ADR-vitest-rule-tags`, `ADR-opt-in-vitest-contract-tags`);
+`devkit docs show <rule ID>` lists the tagged tests of each rule of sections 4.4 and 4.5. Collecting it needs Node and
+the frontend dependencies (`just viewer install`); without them the source reports unavailable (rule 5), and its scope
+is this capability.
 
-1. **Frontend contract tags**: A frontend test MUST name the capability
-   rules it verifies as rule-ID tags written as string literals in the `tags` option of the test or of an enclosing
-   `describe`; a tag containing `#` is a rule ID.
+1. **Frontend contract tags**: A frontend test MAY name capability rules it verifies, and no rule requires one to;
+   WHEN it names one, it MUST write it as a rule-ID tag, a string literal in the `tags` option of the test or of an
+   enclosing `describe`; a tag containing `#` is a rule ID.
 2. **Declared contract tags**: `frontend/vite.config.ts` MUST declare
    every rule-ID tag the tests use in `test.tags` and leave `strictTags` on, so a test carrying an undeclared tag
    fails its file in every `vitest run`.
@@ -377,18 +378,14 @@ repository's worktree setup installs.
    Vitest's `only` mode, THEN `scripts/viewer.sh contract-index` MUST exit non-zero naming the test and write no
    index, so a focused test never turns its siblings into excluded evidence.
    Entrypoints: `scripts/viewer.sh`
-5. **Opt-in frontend contract tags**: [planned: SPEC-external-evidence-source-scoping] Replaces **Frontend contract
-   tags**. A frontend test MAY name capability rules it verifies, and no rule requires one to; WHEN it names one, it
-   MUST write it as a rule-ID tag, a string literal in the `tags` option of the test or of an enclosing `describe`; a
-   tag containing `#` is a rule ID.
-6. **Unavailable frontend source**: [planned: SPEC-external-evidence-source-scoping] IF
-   `scripts/viewer.sh contract-index` runs where `node` is not on `PATH` or `frontend/node_modules` is missing, THEN
-   it MUST exit `69` with an error naming the missing piece and `just viewer install`, and write no index, so
-   `devkit docs evidence` reports the source `viewer` unavailable instead of failed (`CAP-DOCS-contract-evidence`
-   section 3.7); every other failure of the action keeps a non-zero exit other than `69`.
+5. **Unavailable frontend source**: IF `scripts/viewer.sh contract-index` runs where `node` is not on `PATH` or
+   `frontend/node_modules` is missing, THEN it MUST exit `69` with an error naming the missing piece and
+   `just viewer install`, and write no index, so `devkit docs evidence` reports the source `viewer` unavailable
+   instead of failed (`CAP-DOCS-contract-evidence` section 3.7); every other failure of the action keeps a non-zero
+   exit other than `69`.
    Entrypoints: `scripts/viewer.sh`
-7. **Contract tags in CI**: [planned: SPEC-external-evidence-source-scoping] WHEN the CI `viewer` job runs, it MUST
-   sync the full workspace environment, install the frontend dependencies and run `devkit docs evidence` over its
-   default selection under `--strict`, so a declared tag that does not resolve or names a rule outside the source's
-   `capabilities`, a failing source and an unavailable one each fail the job.
+6. **Contract tags in CI**: WHEN the CI `viewer` job runs, it MUST sync the full workspace environment, install the
+   frontend dependencies and run `devkit docs evidence` over its default selection under `--strict`, so a declared
+   tag that does not resolve or names a rule outside the source's `capabilities`, a failing source and an unavailable
+   one each fail the job.
    Entrypoints: `.github/workflows/ci.yml`
