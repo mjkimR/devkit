@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-active-work-cli-overlay
-status: pending
+status: resolved
 targets:
   - file: docs/architecture/ARCH-04-1-ecosystem-boundaries.md
     resolution: modified
@@ -21,7 +21,7 @@ targets:
 formal_docs:
   design: "none: the three DESIGN documents (DESIGN-distribution-file-directory-replacement, DESIGN-proposal-handoff, DESIGN-workflow-stage-evaluation) cover distribution file replacement, proposal handoff and stage evaluation; the provider reuses the scope readers without changing them"
   domain: "none: DOMAIN-delivery-relationships relates proposals, specs and their branches; the overlay reads those relations and adds no entity, state or transition"
-  operations: "none: OPS-assignment-attention-routing, the only operations document, routes assignment attention, not document lookup; the new notice and widened warning carry their own fix"
+  operations: "none: no OPS document routes document lookup or active-work discovery (the five cover assignment attention, distribution sync, host hook dispatch, MCP runtime refusals and search mode routing); the new notice and widened warning carry their own fix"
 ---
 
 # Reconciliation: `SPEC-active-work-cli-overlay`
@@ -79,6 +79,9 @@ change.
   not one of its steps or extensions, and its `list` scenarios are unchanged (default `list` output and cost are
   unchanged).
 - `docs/steering/glossary.md`: "active work" is used in its plain sense in the capabilities; no glossary term changes.
+- `ARCH-05-1-containers` (container view of devkit-docs) still names `devkit.docs.status_overlay` as the way a delivery
+  package changes `list`'s shown status; that sentence stays true, the component-level inversion points are listed in
+  `ARCH-05-2-components`, and the file is outside this spec's declared scope. The Host may add the second group there.
 - Evidence source collection (`CAP-DOCS-contract-evidence` 3.3 and 3.7) is untouched.
 
 ## Entrypoints

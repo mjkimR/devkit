@@ -7,8 +7,8 @@ The devkit document system for AI coding agents, built on [devkit](../../README.
   `resolve` and `refs` also take a capability rule ID `<CAP ID>#<slug>`, `evidence` reports per rule the collected
   tests marked `@pytest.mark.contract("<CAP ID>#<slug>")`, merged with the tests of every declared evidence source,
   and the rule's computed status (`linked`, `unlinked`, `planned` or `partial`; `--status` selects by it), counted
-  per area, and `show <CAP ID>#<slug>`
-  prints one rule's status, cited decisions, entrypoints, tests and text (`CAP-DOCS-contract-evidence`);
+  per area, and `show <ID>` prints one rule's status, cited decisions, entrypoints, tests and text, or a Living Spec
+  document's metadata, with the active work of each document and rule capability (`CAP-DOCS-contract-evidence`);
 - the pytest plugin `devkit-contract` (`pytest11` entry point, `adapters/pytest_plugin.py`), which validates
   `contract` markers at collection and warns about invalid ones;
 - the auto-selected `docs` bundle and its document rules (`document-reference`, `capability-rule-ids`,

@@ -2,7 +2,7 @@
 id: SPEC-active-work-cli-overlay
 title: Compute active proposal and spec overlays in devkit docs lookup
 summary: Compute and display a 1:N overlay of active proposal and spec work targeting capability and Living Spec document IDs on demand in devkit docs show and browse commands without editing shared capability files.
-status: in-progress
+status: completed
 created: 2026-12-07
 depends_on:
   - SPEC-opt-in-contract-evidence
