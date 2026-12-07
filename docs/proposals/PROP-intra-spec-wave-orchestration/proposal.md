@@ -2,7 +2,8 @@
 id: PROP-intra-spec-wave-orchestration
 title: Wave orchestration within one spec worktree
 summary: "Delegate independent implementation bundles in verified waves within one spec worktree. Estimate proposal size from those bundles and their dependencies, and decide whether to split XL work by its delivery boundaries."
-status: reviewing
+status: draft
+needs_decompose: true
 created_at: 2026-12-07
 target_area: capabilities/delivery/
 priority: high

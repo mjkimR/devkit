@@ -1,0 +1,58 @@
+kind: reverify
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-07T03:43:52.937635Z'
+status: completed
+review: challenger-01.yaml
+summary: 'Resolved Decision-needed findings 1 (q1=a: emulated-host parallel disjoint writes) and 2 (q2=a: return to Backlog for two-proposal decomposition); remaining technical findings 3-8 transfer to the decomposed children.'
+findings:
+- issue: 'Decision needed: Per-writer confinement/event-stream requirement unconditionally serializes writes on Claude Code, Codex, and Antigravity, defeating the proposal''s core parallel-wave goal without asking the user'
+  evidence: docs/proposals/PROP-intra-spec-wave-orchestration/proposal.md:62
+  failure_condition: None of the three supported hosts' projection keys (packages/devkit-dist/src/devkit_dist/features/distribution/services/bundles/subagents.py:28-45) provide per-writer path confinement or an independent subprocess write-event stream (docs/proposals/PROP-intra-spec-wave-orchestration/materials/20261207-wave-execution-spike.md:45-51). Enforcing CAP-DLV-delivery-roles rule 4 (target-docs.md:78; PADR-spec-worktree-orchestrator.md:25,38) forces serial execution on every real host while retaining full parallel-dispatch complexity.
+  suggested_action: 'Decision needed: Present the trade-off to the user before plan-accept: (A) permit concurrent disjoint leaves in one spec worktree on emulated hosts verified by union-boundary comparison plus combined wave checks (aligned with AGENTS.md Guardrails), (B) keep strict per-writer attribution and drop parallel-write machinery since all current hosts serialize, or (C) use per-writer worktrees per ADR-worktree-isolated-parallel-workers.'
+  resolution: resolved
+  severity: P1
+- issue: 'Decision needed: Proposal bundles two independently deliverable features across 19 target documents and 3 packages, violating its own delivery-boundary screening rule'
+  evidence: docs/proposals/PROP-intra-spec-wave-orchestration/target-docs.md:7-26
+  failure_condition: Intra-spec wave orchestration (task graph, implementer role, wave handoffs, recovery) operates on S/M/L specs with zero dependency on XL screening, while execution-size screening and cohesive XL (frontmatter-if in devkit-agt, decomposition_screen, Unified XL validation across accept/accept-plan/handoff/attach) is independently verifiable and reversible.
+  suggested_action: 'Decision needed: Split into two proposals (1: intra-spec wave orchestration + pilot on S/M/L; 2: execution-size screening + cohesive XL) or explicitly confirm keeping both unified.'
+  resolution: resolved
+  severity: P1
+- issue: Task-graph validation, canonical disjoint-path checks, and checked content digests have no declared CLI/rule entrypoint and no canonical digest specification
+  evidence: docs/proposals/PROP-intra-spec-wave-orchestration/proposal.md:84
+  failure_condition: target-docs.md:66,68,86,95 mandates deterministic graph validation, symlink-ancestor disjointness checks, and pre-dispatch rejection, and proposal.md:86,96 requires computing and comparing a checked content digest on resume without naming a CLI/rule entrypoint or canonical digest algorithm.
+  suggested_action: Name the exact deterministic entrypoint for graph and disjoint-path checks and replace the custom prose content digest with Git commit/tree inspection anchored to the wave handoff commit.
+  resolution: open
+  severity: P1
+- issue: 'Freezing task scanner ordinals for retained scope_extensions contradicts contiguous ## Wave N and earlier-wave _Depends-On: rules when replanning an earlier wave'
+  evidence: docs/proposals/PROP-intra-spec-wave-orchestration/proposal.md:84
+  failure_condition: Inserting a repair task in an earlier wave shifts ordinals of later tasks with retained scope_extensions (extensions.py:73-79), while appending after them violates earlier-wave _Depends-On:.
+  suggested_action: Extend scope_extensions in graph mode to match stable [T-NN] task IDs, or forbid inserting prerequisite tasks ahead of a frozen ordinal and keep earlier-wave repairs inside existing task boundaries.
+  resolution: open
+  severity: P1
+- issue: Unified XL packet and XL contingency lack a parseable schema, refusal codes, and contract-preserving handoff placement
+  evidence: docs/proposals/PROP-intra-spec-wave-orchestration/proposal.md:104
+  failure_condition: target-docs.md:47,49,53 requires deterministic field-presence validation of a Unified XL subsection across accept and handoff without defining heading, field keys, refusal codes, or a preserved section in spec.md (body.py:125-154 demotes section 3 into Carried Proposal Notes).
+  suggested_action: Define exact heading, required keys, refusal codes, and a dedicated preserved section in spec.md, and drop speculative XL contingency in favor of the late-XL worker-problem hold.
+  resolution: open
+  severity: P1
+- issue: 'Appending ## Wave handoffs to tasks.md leaks into parse_boundaries, and dirty-tree preservation on unexplained leaf writes conflicts with one-shot worker commit/inspect contracts'
+  evidence: docs/proposals/PROP-intra-spec-wave-orchestration/proposal.md:86
+  failure_condition: parse_boundaries (bundle.py:104-136) never resets current=None on H2 headings, attaching handoff metadata lines to the last task; leaving dirty out-of-scope files at turn end triggers SPEC_WORKER_WORKTREE_DIRTY while committing them triggers SPEC_WORKER_SCOPE_OUTSIDE.
+  suggested_action: 'Stop task-metadata parsing at ## Wave handoffs and specify exact turn-boundary disposition for unauthorized outside-scope leaf writes.'
+  resolution: open
+  severity: P2
+- issue: Generic frontmatter-if engine primitive in devkit-agt duplicates the XL screening truth table across packages and interacts poorly with needs_decompose Planning returns
+  evidence: docs/proposals/PROP-intra-spec-wave-orchestration/target-docs.md:60
+  failure_condition: A 5-argument primitive in devkit-agt serves one SDD check while devkit-spec still duplicates the matrix; adding needs_decompose to intent-proposal forces workflow next back before collect-feedback on Planning decomposition returns.
+  suggested_action: 'Justify or replace frontmatter-if with a single-source predicate and keep needs_decompose out of intent-proposal (or sweep feedback before setting needs_decompose: true).'
+  resolution: open
+  severity: P2
+- issue: Rule replacement drafts in target-docs.md leave ambiguous/dropped clauses in replaced rules, omit CAP-DLV-delivery-workflows §4.7, and PADR-execution-size-screening partial supersession is narrower than direct-acceptance refusal
+  evidence: docs/proposals/PROP-intra-spec-wave-orchestration/target-docs.md:35
+  failure_condition: Replaces drafts for CAP-DLV-proposal-planning rule 13 and CAP-DLV-delivery-workflows rule 16 collapse multi-contract rules into single sentences; §4.7 attach size wording is omitted; PADR-execution-size-screening supersedes ADR-proposal-acceptance only for cohesive XL rather than all XL drafts.
+  suggested_action: Make each Replaces draft self-contained, include CAP-DLV-delivery-workflows §4.7, and broaden PADR-execution-size-screening supersession to all XL drafts on direct acceptance and repair.
+  resolution: open
+  severity: P2
+checks: {}
