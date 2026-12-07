@@ -1,0 +1,18 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T06:34:40.502230Z'
+status: completed
+summary: 'Size is an advisory bundle/wave estimate: size gates removed from the sdd-proposal intent exit, plan- attach and direct acceptance; needs_decompose refusals kept; Backlog/Planning/spec-next/decomposer guidance and six Living Spec targets updated; review PASS after one P3 fix, reconcile verified independently.'
+findings: []
+assumptions:
+- The composed plan-accept needs_decompose refusal is verified by an unchanged native_plan_accept.py, not a new test (its integration coverage is the e2e suite, outside scope)
+- 'Baseline: the spec names only the base; head behavior is measured by tests, base behavior is the refusal recorded in MAT-size-restriction-inventory rows 1-3, not re-measured'
+checks:
+  tests: PASS just test-affected --base f0d466f16 (partial, 2061 passed)
+  build: PASS just check (pyright 0 errors); devkit sync --check clean
+  lint: PASS just lint-check; devkit rules check --ci --base f0d466f16 (0 errors)
+diff_scope:
+  base: f0d466f160e1cd5655d2c6c091499bc96c577c4d
+  head: 3892b772affe5867fecc995e35376a1bf3b8b2f5

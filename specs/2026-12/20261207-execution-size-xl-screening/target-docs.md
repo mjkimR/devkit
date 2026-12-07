@@ -1,7 +1,7 @@
 ---
 id: PROP-execution-size-xl-screening-target
 title: Living Spec targets for advisory execution-size estimates
-proposal: PROP-execution-size-xl-screening
+proposal: SPEC-execution-size-xl-screening
 status: draft
 created_at: 2026-12-07
 targets:
@@ -13,7 +13,7 @@ targets:
   - file: docs/usecases/delivery/UC-route-development-intent.md
 ---
 
-# Living Spec targets for `PROP-execution-size-xl-screening`
+# Living Spec targets for `SPEC-execution-size-xl-screening`
 
 These rule drafts remove size-driven gates and make `size` an advisory estimate. `MAT-size-restriction-inventory` lists every current size restriction with its keep, loosen or remove decision.
 
@@ -47,4 +47,4 @@ In `CAP-HARN-agent-guidance` update the Backlog decomposition and classification
 
 ## Decision, design and maintenance
 
-Promote `PADR-execution-size-screening` at authorized handoff; it supersedes no ADR, because `ADR-proposal-acceptance` already rejects a size limit. No design document changes: `DESIGN-proposal-handoff` and the workflow engine are untouched. The proposal and Unit relationships keep their identity, and no domain relationship changes. No operations procedure changes; the existing exception route covers a changed goal or scope.
+Promote `ADR-execution-size-screening` at authorized handoff; it supersedes no ADR, because `ADR-proposal-acceptance` already rejects a size limit. No design document changes: `DESIGN-proposal-handoff` and the workflow engine are untouched. The proposal and Unit relationships keep their identity, and no domain relationship changes. No operations procedure changes; the existing exception route covers a changed goal or scope.

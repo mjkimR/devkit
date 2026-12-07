@@ -57,7 +57,7 @@ The main scenario follows a `spec`-depth `feature` request in `direct` mode.
 - **1a.** The user asks for orientation instead of stating an intent, and no Unit is in progress: the agent filters
   the queued drafts by their direct prerequisites on one local base snapshot, ranks the eligible ones by milestone,
   priority and size, recommends one with Planning, a direct acceptance or a session reclassification, and reports
-  decomposition (a `needs_decompose` or `XL` draft, through the `decomposer`) and milestone cleanup as Backlog actions (`CAP-HARN-agent-guidance`); explicit task instructions and milestone
+  decomposition (a `needs_decompose` draft, through the `decomposer`) and milestone cleanup as Backlog actions (`CAP-HARN-agent-guidance`); explicit task instructions and milestone
   transitions stay with the user; the use case ends.
 - **1b.** The message is not a new task intake (a continuation, a same-task follow-up, an explicit ID or rule
   remediation, a step inside a running playbook, an information-only question, a message from another agent, or the
@@ -82,10 +82,13 @@ The main scenario follows a `spec`-depth `feature` request in `direct` mode.
 - **3b.** The direction must be decided first (`proposal` depth): the agent creates a draft proposal bound to
   `sdd-proposal` and states the explicitly requested scope and Planning effort in Backlog
   (`CAP-DLV-delivery-workflows`); the use case ends and `UC-plan-and-hand-off-a-proposal` continues.
-- **3c.** The request will not start now, or must be decomposed (it would need two or more specs or a different
-  `task_kind`, `size: XL`): the agent keeps it as one or more draft proposals in
-  Backlog, a rough `XL` draft only until it is decomposed before Planning, optionally assigns an existing milestone at the global or a namespace roadmap root, and preserves the origin in `decomposed_from` or
-  `supersedes` through handoff, without an external tracker (`CAP-HARN-agent-guidance`); the use case ends.
+- **3c.** The request will not start now, or the Host's screen finds mixed task kinds or goals that can be verified,
+  shipped and rolled back separately: the agent keeps it as one or more draft proposals in Backlog, splitting only on
+  the user's decision, optionally assigns an existing milestone at the global or a namespace roadmap root, and
+  preserves the origin in `decomposed_from` or `supersedes` through handoff, without an external tracker
+  (`CAP-HARN-agent-guidance`); the use case ends. A parser bugfix plus an independent search feature becomes two
+  drafts; a four-stage migration with one end state and one rollback boundary stays one proposal estimated `size: XL`
+  and goes through ordinary Planning, because `size` is an advisory estimate (`CAP-DLV-proposal-planning`).
 - **3d.** The change adds no behavior and restructures several areas at once (`overall-refactor`): the agent runs
   `sdd-overall-refactor` in `direct` mode with the user, without a Unit, proposal or spec bundle
   (`CAP-DLV-delivery-workflows`); the use case ends.

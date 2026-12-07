@@ -82,16 +82,10 @@ capabilities:
 
 ## 3. Extensions
 
-- **1a.** The draft's `size` is not absent or exactly `S`, `M` or `L` (an `XL` draft, whose work would need two or
-  more specs or a different `task_kind`): the workflow shows the `intent-proposal` size check unmet
-  (`detail="size=XL"`) and opens no intent approval request
-  (`CAP-DLV-proposal-planning`); the agent decomposes the draft in Backlog, splitting it with `--decomposed-from` or
-  promoting it to a milestone on the user's decision, optionally through the read-only `decomposer` role
-  (`CAP-DLV-delivery-workflows`), and never edits the size to pass; the use case ends for the parent.
 - **2a.** The draft's direction is settled and nothing needs Planning: on the user's explicit acceptance the agent
   checks eligibility read-only on the base checkout, sweeps the acceptance session and records a direct acceptance,
   with no Planning branch, run, effort or `worker` envelope (`CAP-DLV-proposal-planning`); resumes at step 7.
-- **2b.** A direct acceptance fails a condition (`needs_decompose`, a `size` such as `XL`, `supersedes`, a
+- **2b.** A direct acceptance fails a condition (`needs_decompose`, `supersedes`, a
   Planning branch, an envelope hold, a checkout other than the base): the system refuses with `SPEC_PROPOSAL_NOT_ELIGIBLE`,
   listing every failed condition, and writes nothing (`CAP-DLV-proposal-planning`); resumes at step 2 or the use
   case ends.
@@ -220,7 +214,7 @@ capabilities:
 
 ### Scenario 6: An ineligible draft is not accepted directly
 - **Covers**: 2b
-- **Given**: a draft that carries `needs_decompose: true` or `size: XL`
+- **Given**: a draft that carries `needs_decompose: true` or `supersedes`
 - **When**: the agent runs `devkit spec proposal accept <slug> --by user --direct --note "<reason>"`
 - **Then**: the command exits `2` with `SPEC_PROPOSAL_NOT_ELIGIBLE` listing each failed condition as a `blocking:` or
   `pending:` detail, and writes nothing
@@ -366,6 +360,16 @@ capabilities:
 - **Given**: accepted mode accept_and_handoff with authorized scope and selected effort
 - **When**: the Planning merge lands
 - **Then**: verification is pending and handoff is not_started; after synchronization and passing final checks, the Host invokes the fresh handoff command with retained authority and effort
+
+### Scenario 27: An XL draft is planned like any other
+- **Covers**: main success scenario, steps 1–2; 2d
+- **Given**: a draft estimated `size: XL` (four dependent waves of one serial migration) without `needs_decompose`,
+  and another draft that a Planning return marked `needs_decompose: true`
+- **When**: the agent runs `devkit workflow next` for each and starts Planning on the first
+- **Then**: the XL draft passes `intent-proposal`, attaches on `plan-<slug>` and may be accepted directly, because
+  `size` is an advisory estimate that gates nothing; the returned draft reaches `collect-feedback` for its sweep and
+  stays refused at attach, plan-accept, handoff and direct acceptance until Backlog splits it
+  (`CAP-DLV-proposal-planning`)
 
 ### Change-specific formal impact
 

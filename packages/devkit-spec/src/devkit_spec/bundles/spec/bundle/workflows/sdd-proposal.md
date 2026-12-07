@@ -19,8 +19,7 @@ stages:
     name: Task scope
     human_gate: false
     entry: []
-    # The size gate: `size` absent or exactly S, M or L; an XL draft is decomposed before Planning.
-    exit: [anchor-exists, frontmatter(proposal.md size S|M|L|)]
+    exit: [anchor-exists]
     artifacts: [docs/proposals/PROP-<slug>/proposal.md]
     skills: [spec]
     role: developer
@@ -101,7 +100,7 @@ The frontmatter is the only stage definition (`devkit workflow show --unit <dir>
 | `accepted` | `plan-accept` passed | `devkit spec proposal accept` after the user's acceptance (Host locally, autohub in `cloud-pr`); from `draft` at a direct acceptance in Backlog |
 | `rejected` | legacy, never written | a proposal merged as rejected before the rejection procedure below, or by mistake |
 
-- **Planning starts** from an explicitly requested draft without `needs_decompose: true`, on `plan-<slug>`. An `XL` draft keeps the `intent-proposal` size exit unmet (`detail="size=XL"`); read this as "decompose first" (the `spec` skill's `references/backlog.md`, The XL size gate). A draft found to need splitting during Planning returns to Backlog (the `spec` skill's `references/planning.md` step 1).
+- **Planning starts** from an explicitly requested draft without `needs_decompose: true`, on `plan-<slug>`, at any `size`: the size is an advisory estimate no stage reads (the `spec` skill's `references/backlog.md`, Size estimates and the split screen). A draft found to need splitting during Planning returns to Backlog (the `spec` skill's `references/planning.md` step 1).
 - **Spike** never becomes the current stage on its own: run it whenever the Planning `activity-effort` requires a `challenger` or `scout` (the `spec` skill's `references/effort.md`; `high` rounds follow its `references/review-loop.md`). The Planning effort (`planning_effort` hint in `proposal.md`) is stated at intake. Its materials go under the proposal's `materials/` and move to `docs/materials/` at handoff. Zero findings is a valid spike result.
 - **Handoff** has no exit check: once `plan-accept` holds, `next` reports the unit complete (`[STAGE: - complete=yes]`). Merge the Planning branch (a direct acceptance has none), then run `devkit spec proposal handoff <slug>` as Development's first step on `dev-<slug>` (the `spec` skill's `references/worktree.md` §1).
 

@@ -1,13 +1,13 @@
 ---
-id: PADR-execution-size-screening
+id: ADR-execution-size-screening
 title: Treat execution size as an advisory estimate that gates nothing
 summary: "For proposal routing, we treat size as an advisory bundle/wave estimate and remove every size-driven gate, keeping recorded split decisions, to let cohesive large work and parallel execution through, accepting that splits rest on screening and the user's decision."
-proposal: PROP-execution-size-xl-screening
-status: draft
+proposal: SPEC-execution-size-xl-screening
+status: accepted
 created_at: 2026-12-07
 ---
 
-# [PADR-execution-size-screening] Treat execution size as an advisory estimate that gates nothing
+# [ADR-execution-size-screening] Treat execution size as an advisory estimate that gates nothing
 
 ## 1. Context & Problem Statement
 

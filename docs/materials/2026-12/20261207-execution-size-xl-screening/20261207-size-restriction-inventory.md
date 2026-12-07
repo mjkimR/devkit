@@ -5,7 +5,7 @@ created_at: 2026-12-07
 
 # [MAT-size-restriction-inventory] Size- and estimate-driven restrictions across the lifecycle
 
-Inventory taken at worktree HEAD `f0d0bc6ff` (main `3c28196ba`) for the user's trust-based direction: `size` is a rough estimate that internal workers and orchestrators may adjust, and size- or estimate-driven restrictions should be loosened broadly. The test applied is the repository guardrail principle (`AGENTS.md` Guardrails): keep a check only at a boundary where it prevents a concrete failure with a meaningful consequence, such as secrets, destructive operations or a published compatibility contract. Source: `envelopes/scout-03.yaml`. Paths are repository-relative; `B/` stands for `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/`.
+Inventory taken at worktree HEAD `f0d0bc6ff` (main `3c28196ba`) for the user's trust-based direction: `size` is a rough estimate that internal workers and orchestrators may adjust, and size- or estimate-driven restrictions should be loosened broadly. The test applied is the repository guardrail principle (`AGENTS.md` Guardrails): keep a check only at a boundary where it prevents a concrete failure with a meaningful consequence, such as secrets, destructive operations or a published compatibility contract. Source: historical Git `08651da91f692ebac55de76a6bdd7a6b5ed2c2ff:docs/proposals/PROP-execution-size-xl-screening/envelopes/scout-03.yaml`. Paths are repository-relative; `B/` stands for `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/`.
 
 ## Findings
 

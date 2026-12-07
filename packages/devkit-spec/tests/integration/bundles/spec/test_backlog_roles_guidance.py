@@ -1,5 +1,5 @@
-"""Backlog roles, the XL size gate and the support-role snapshot as the bundle text states them
-(``SPEC-backlog-subagent-roles``)."""
+"""Backlog roles, the advisory size estimate and the support-role snapshot as the bundle text states them
+(``SPEC-backlog-subagent-roles``, ``SPEC-execution-size-xl-screening``)."""
 
 from __future__ import annotations
 
@@ -16,7 +16,8 @@ from devkit_spec.features.proposals import CreateProposalUseCase
 
 DELEGATE = "skills/spec-delegate/SKILL.md"
 BACKLOG = "skills/spec/references/backlog.md"
-XL_DEFINITION = "would need two or more specs or task kinds"
+XL_BAND = "four or more dependent waves, including a single serial migration"
+SIZE_PHRASES = ("decompose first", "decompose before planning", "decompose it before planning", "the-xl-size-gate")
 
 
 def test_triage_is_delegated_above_five_open_items_on_a_native_host() -> None:
@@ -38,7 +39,7 @@ def test_the_decomposer_runs_from_backlog_only_and_the_host_verifies_and_applies
             "`needs_decompose` draft",
             "planning return is merged",
             "user's request to split",
-            "`xl` draft",
+            "screen found separate goals",
         ),
         ("`triage`", "`decomposer`", "read-only", "no envelope", "applies only what the user decides"),
         ("before", "checkout is clean", "`git status --porcelain` empty"),
@@ -50,14 +51,7 @@ def test_the_decomposer_runs_from_backlog_only_and_the_host_verifies_and_applies
         ("backlog commit body", "names the role used"),
     ):
         assert_rule(backlog, *rule)
-    assert_rule(
-        raw("skills/spec-next/references/next-work.md"),
-        "`needs_decompose`",
-        "`xl` drafts",
-        "decompose first",
-        "`decomposer`",
-        "backlog.md#the-xl-size-gate",
-    )
+    assert_rule(raw("skills/spec-next/references/next-work.md"), "`needs_decompose` drafts", "`decomposer`")
 
 
 def test_the_backlog_commit_rule_stays_in_requests_and_decomposition() -> None:
@@ -119,49 +113,95 @@ def test_the_snapshot_replaces_the_status_comparison() -> None:
     assert_rule(raw(DELEGATE), "`git diff --name-only <before> <after>`", "snapshots", "before and after the run")
 
 
-@pytest.mark.contract("CAP-DLV-proposal-planning#backlog-changes-only-a-draft-not-in-planning")
-def test_the_size_gate_reads_as_decompose_first_everywhere() -> None:
-    assert_rule(raw(BACKLOG), "decompose first", "never edit the size to pass")
-    # The workflow and the pickup reference point at the backlog's gate instead of restating it.
-    assert_rule(raw("workflows/sdd-proposal.md"), "decompose first", "`references/backlog.md`", "the xl size gate")
-    assert "../../spec/references/backlog.md#the-xl-size-gate" in raw("skills/spec-next/references/next-work.md")
-    assert_rule(
-        raw("skills/spec/SKILL.md"),
-        "judge `size` against the `XL` definition ([backlog](references/backlog.md))",
-        "`planning_effort`",
-        "at intake",
-    )
-    assert "exit: [anchor-exists, frontmatter(proposal.md size S|M|L|)]" in raw("workflows/sdd-proposal.md")
-    planning = raw("skills/spec/references/planning.md")
-    assert_rule(
-        planning,
-        "must be split",
-        "`needs_decompose: true`",
-        "`size` other than absent or exactly `s`, `m` or `l`",
-        "return it",
-        "`status: draft`",
-    )
-    assert_rule(raw(BACKLOG), "no `needs_decompose`, `size: xl`, `supersedes` or depth escalation")
-
-
-def test_xl_has_a_judgeable_definition_with_an_example_of_each_side(tmp_path: Path) -> None:
-    template = raw("templates/proposal.md")
-    assert XL_DEFINITION in template
-    assert "a new CLI command with a viewer redesign it does not need (two specs)" in template
-    assert "a parser bugfix with a new search" in template
-    assert "Not XL: two agent contracts and the command checks that route work to them" in template
-    assert_rule(raw(BACKLOG), "`size: xl`", "two or more specs", "different `task_kind`")
-    assert_rule(raw("skills/spec/references/proposals-catalog.md"), "`size: xl`", "backlog.md#the-xl-size-gate")
+@pytest.mark.contract("CAP-DLV-proposal-planning#advisory-execution-estimate")
+def test_no_guidance_routes_or_refuses_by_size(tmp_path: Path) -> None:
     (tmp_path / ".devkit").mkdir()
     scaffolded = (tmp_path / CreateProposalUseCase().execute(tmp_path, "x", today=TODAY).path).read_text(
         encoding="utf-8"
     )
-    assert XL_DEFINITION in scaffolded
+    sources = {
+        name: raw(name)
+        for name in (
+            "workflows/sdd-proposal.md",
+            BACKLOG,
+            "skills/spec/references/planning.md",
+            "skills/spec/references/proposals-catalog.md",
+            "skills/spec/SKILL.md",
+            "skills/spec-next/references/next-work.md",
+            "skills/spec-delegate/references/payload.md",
+            "templates/proposal.md",
+            "subagents/decomposer.md",
+        )
+    }
+    for name, document in {**sources, "scaffolded proposal.md": scaffolded}.items():
+        for phrase in SIZE_PHRASES:
+            assert phrase not in document.lower(), (name, phrase)
+    assert "exit: [anchor-exists]\n" in sources["workflows/sdd-proposal.md"]
+    assert "frontmatter(proposal.md size" not in sources["workflows/sdd-proposal.md"]
+    assert_rule(sources["workflows/sdd-proposal.md"], "planning starts", "at any `size`", "advisory estimate")
+
+
+def test_spec_next_eligibility_reads_no_size_but_keeps_its_order() -> None:
+    work = raw("skills/spec-next/references/next-work.md")
+    assert_rule(work, "eligible", "no true `needs_decompose`", "at any `size`")
+    assert "`size` absent or" not in work
+    assert_rule(work, "priority critical/high/medium/low", "size s/m/l/xl (default m)")
+    assert_rule(work, "`xl` label", "predates the bundle/wave bands", "backlog.md#size-estimates-and-the-split-screen",
+                "once before planning", "never")  # fmt: skip
+
+
+def test_a_planning_return_is_triggered_by_a_split_never_by_a_size() -> None:
+    planning = raw("skills/spec/references/planning.md")
+    assert_rule(planning, "must be split", "`needs_decompose: true`", "return it", "`status: draft`",
+                "a `size` value never triggers a return")  # fmt: skip
+    assert "`size` other than absent" not in planning
+    assert_rule(planning, "existing `needs_decompose` checks still apply")
+
+
+@pytest.mark.contract("CAP-DLV-proposal-planning#backlog-changes-only-a-draft-not-in-planning")
+def test_backlog_screens_by_goals_and_reclassifies_at_any_size() -> None:
+    backlog = raw(BACKLOG)
+    assert_rule(backlog, "`size` is an advisory estimate", "independent implementation bundles", "dependent waves",
+                "no stage reads it", "may revise it")  # fmt: skip
+    for band in ("one bundle in one wave", "two or three independent bundles in one wave",
+                 "two to three dependent waves", XL_BAND):  # fmt: skip
+        assert_rule(backlog, band)
+    assert_rule(backlog, "before planning, a direct acceptance or a session reclassification", "`xl` label",
+                "mixed task kinds", "verified, shipped and rolled back separately", "propose a split to the user",
+                "revise the label")  # fmt: skip
+    assert_rule(backlog, "no `needs_decompose`, `supersedes` or depth escalation", "the `size` never prevents it")
+    assert "`size: XL`" not in backlog
+
+
+@pytest.mark.contract("CAP-DLV-proposal-planning#backlog-changes-only-a-draft-not-in-planning")
+def test_backlog_claims_cite_their_source() -> None:
+    assert_rule(raw(BACKLOG), "milestone exit item", "decomposer child", "count or a claim about existing code",
+                "cite its source", "`path:line` or the count method", "mark it unverified",
+                "parent's evidence pointer", "first-turn recheck remains the verification")  # fmt: skip
+
+
+def test_the_size_bands_reach_the_template_catalog_and_scaffold(tmp_path: Path) -> None:
+    template = raw("templates/proposal.md")
+    assert "advisory estimate, gates nothing" in template
+    assert XL_BAND in template.lower().replace("\n#    ", " ")
+    assert_rule(raw("skills/spec/references/proposals-catalog.md"), "`size`", "advisory estimate", "gates nothing",
+                "backlog.md#size-estimates-and-the-split-screen")  # fmt: skip
+    assert_rule(raw("skills/spec/SKILL.md"), "estimate `size` as advisory bundles and waves",
+                "([backlog](references/backlog.md))", "`planning_effort`", "at intake")  # fmt: skip
+    assert_rule(
+        raw("skills/spec-delegate/references/payload.md"), "| `decomposer` |", "a screen that found separate goals"
+    )
+    (tmp_path / ".devkit").mkdir()
+    scaffolded = (tmp_path / CreateProposalUseCase().execute(tmp_path, "x", today=TODAY).path).read_text(
+        encoding="utf-8"
+    )
+    assert "advisory estimate, gates nothing" in scaffolded
     for document in (template, text("skills/spec/references/proposals-catalog.md"), scaffolded, text(BACKLOG)):
         assert "major overhaul" not in document
 
 
 @pytest.mark.parametrize("environment", ["local", "cloud"])
-def test_the_backlog_reference_renders_the_gate_in_every_environment(environment: str) -> None:
-    assert "## The XL size gate" in raw(BACKLOG, environment)
+def test_the_backlog_reference_renders_the_screen_in_every_environment(environment: str) -> None:
+    assert "## Size estimates and the split screen" in raw(BACKLOG, environment)
+    assert "## The XL size gate" not in raw(BACKLOG, environment)
     assert "## Backlog roles" in raw(BACKLOG, environment)

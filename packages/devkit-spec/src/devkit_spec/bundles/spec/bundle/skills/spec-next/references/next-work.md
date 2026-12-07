@@ -6,8 +6,7 @@ because its branch exists. Recommend; do not start, accept or activate anything.
 1. Run `devkit docs list proposal --all-namespaces -n 0` and `devkit docs list milestone --all-namespaces -n 0`; read
    frontmatter for ordering fields the output omits. Keep each draft's namespace in the recommendation.
 2. Apply the [direct unit prerequisite procedure](#direct-unit-prerequisite-procedure) to every candidate, including
-   critical drafts. Eligible: unit-ready, displayed status `draft`, no true `needs_decompose`, and `size` absent or
-   exactly `S`, `M` or `L`. A milestone is ready when every `depends_on` ID is done or dropped; resolve hidden ones
+   critical drafts. Eligible: unit-ready, displayed status `draft` and no true `needs_decompose`, at any `size`. A milestone is ready when every `depends_on` ID is done or dropped; resolve hidden ones
    with `--history` from the root or the reserved `_archive/` location, never assume them. Resolve the complete
    milestone set before filtering history.
 3. Rank eligible drafts by enum, not text:
@@ -19,8 +18,11 @@ because its branch exists. Recommend; do not start, accept or activate anything.
 4. Recommend Planning for the first eligible draft; start only on an explicit task instruction. Offer a direct acceptance
    (`devkit spec proposal accept <slug> --by user --direct --check --note "<reason>"`) when its direction is settled,
    or a session reclassification for `session`-depth work (the `spec` skill's `references/backlog.md`). Report as
-   Backlog actions: other drafts in unready/done/dropped milestones, `needs_decompose` and `XL` drafts (decompose
-   first with the `decomposer`: [XL size gate](../../spec/references/backlog.md#the-xl-size-gate)) and invalid dependencies.
+   Backlog actions: other drafts in unready/done/dropped milestones, `needs_decompose` drafts (split with the
+   `decomposer`: the `spec` skill's `references/backlog.md`) and invalid dependencies. For a draft whose `XL` label
+   predates the bundle/wave bands, recommend the
+   [split screen](../../spec/references/backlog.md#size-estimates-and-the-split-screen) once before Planning; never
+   for a draft estimated `XL` under them.
 5. When a milestone's known work has finished, offer the
    [milestone completion review](../../spec/references/milestone-completion.md); never close one silently.
 

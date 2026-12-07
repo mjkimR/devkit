@@ -306,6 +306,11 @@ sequence.
       pinned range, or runs one whole-scope reviewer, sequentially when concurrency is unavailable. Where
       independent review is required and none can run, the existing hold applies.
     Evidence: `packages/devkit-spec/tests/integration/bundles/spec/test_review_fanout_guidance.py`.
+26. **An estimate never gates Development**: WHEN a spec's verified task graph differs from the proposal's `size`
+    estimate, including growth to four or more dependent waves, the orchestrator MUST continue without a hold
+    (`CAP-DLV-proposal-planning#advisory-execution-estimate`) and MAY note the grown estimate in the plan-deviations
+    item of the wave handoff. A changed goal or scope or a newly required direction still stops the work as a
+    problem (rule 7).
 
 ## 4. Interfaces & Data Contracts
 
@@ -337,8 +342,7 @@ expects them and `devkit workflow list` finds both. `schema_version` is `1` in e
   `collect-feedback`, `final-change-report`, `integration-approval` (`dev-integration`), `integrate`, `merge`.
 - **`sdd-spec-bugfix`**: `intent`, `characterize`, `plan-tasks`, `reproduce`, `fix-verify`, then the
   stages of `sdd-spec-feature` from `review-refine` on.
-- **`sdd-proposal`**: `intent-proposal` (its exit requires `size` absent or exactly `S`, `M` or
-  `L`, `frontmatter(proposal.md size S|M|L|)`, so an `XL` draft shows it unmet and opens no request), `spike` (optional in the schema and never current on
+- **`sdd-proposal`**: `intent-proposal` (its exit is `anchor-exists` only), `spike` (optional in the schema and never current on
   its own, but run whenever the Planning effort requires a `challenger`, rule 15, or the direction needs evidence;
   having no exit check, it may show under `[DONE]` before any review ran, which is not Planning evidence: the
   support-role envelopes recorded at `spike` are),
@@ -498,7 +502,7 @@ workers (§4.1.2) and worker-result inspection (§4.2). Stage assignments and re
 | `devkit workflow list` | List units of every layout. |
 | `devkit workflow envelope worker\|answer\|resolution --unit <dir> ...` | A run's record (`--stage` and `--effort` always; `--questions-file`, `--problem`, `--tried`, `--recovery`), its answers (`--answers-to`, `--answers-file`, `--settle`) or a fix (`--resolves`). |
 | `devkit workflow envelope check --unit <dir> [--format json]` | Malformed envelopes and the hold: `[BLOCKED]`, `[PENDING_QUESTION]`; `blocked`, `problems`, `pending_questions` in JSON. |
-| `devkit worktree start <branch> [--no-worktree \| --existing-branch <branch> --unit <dir>]` | Start `plan-<slug>` or `dev-<slug>` in a worktree or the current checkout, or continue an existing branch after devkit-spec's attach check (a `plan-` attach refuses a rejected or `needs_decompose` proposal and one not `accepted` whose `size` is not absent or `S`, `M` or `L`). |
+| `devkit worktree start <branch> [--no-worktree \| --existing-branch <branch> --unit <dir>]` | Start `plan-<slug>` or `dev-<slug>` in a worktree or the current checkout, or continue an existing branch after devkit-spec's attach check (a `plan-` attach refuses a rejected or `needs_decompose` proposal). |
 | `devkit worktree finish <branch>` | Clean up a branch the base already contains: remove the worktree, delete the branch when `delete_branch=yes`, and run the post-finish extension; no fetch or push. `devkit integration integrate <branch> --route local` lands a branch; `--merge` refuses with `WORKTREE_MERGE_RETIRED`. |
 | `devkit worktree status --stale` | Activity branches idle beyond `[worktree] stale_after`; also warned by `devkit rules check -p hygiene`. |
 

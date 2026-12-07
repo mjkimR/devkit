@@ -8,9 +8,7 @@ spec-driven knowledge, so it is checked here (``CAP-DLV-delivery-workflows``):
 
 - ``plan-<slug>``: the proposal bundle ``docs/proposals/PROP-<slug>`` bound to ``sdd-proposal``, neither
   ``rejected`` (a legacy rejected proposal is never resumed; the rejection procedure removes it) nor marked
-  ``needs_decompose`` (Backlog splits it first),
-  and, unless already accepted, with a ``size`` that is absent or ``S``, ``M`` or ``L`` (an ``XL`` draft is decomposed
-  first; the readiness of an accepted proposal's ``plan-`` branch never sees it);
+  ``needs_decompose`` (Backlog splits it first); its advisory ``size`` is never read;
 - ``dev-<slug>``: the spec bundle ``specs/<YYYY-MM>/<YYYYMMDD>-<slug>`` bound to an ``sdd-spec-*`` workflow, or,
   before Development's first step handed it off, the accepted proposal bundle ``docs/proposals/PROP-<slug>``.
 
@@ -28,13 +26,7 @@ from devkit_core.core import FrontmatterError, GitError, run_git
 from devkit_core.core.frontmatter import parse
 from devkit_dist.features.project import read_development_approach
 
-from devkit_spec.base.axes import (
-    ALLOWED_SIZES,
-    DECOMPOSE_EXITS,
-    PROPOSAL_WORKFLOW,
-    SPEC_WORKFLOW_PREFIX,
-    size_blocker,
-)
+from devkit_spec.base.axes import PROPOSAL_WORKFLOW, SPEC_WORKFLOW_PREFIX
 from devkit_spec.base.units import PROPOSAL_UNIT, SPEC_UNIT
 
 
@@ -110,10 +102,6 @@ def attach_check(root: Path, branch: str, unit: str, tip: str) -> list[str]:
             )
         if meta.get("needs_decompose") is True:
             reasons.append(f"{unit} is marked needs_decompose: Backlog splits it before Planning")
-        if meta.get("status") != "accepted" and (size := size_blocker(meta)) is not None:
-            reasons.append(
-                f"{unit} has {size}: Backlog decomposes it before Planning ({DECOMPOSE_EXITS}; {ALLOWED_SIZES})"
-            )
     if not fits:
         reasons.append(f"{unit}/{anchor} at {tip[:7]} is not {expected} (workflow: {workflow or '-'})")
     return reasons
