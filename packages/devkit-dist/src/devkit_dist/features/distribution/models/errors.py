@@ -346,6 +346,21 @@ class OverrideRetainedNotice(SyncNotice):
     what_to_report = "Overrides of the removed bundles stay in place; delete the directories to drop them"
 
 
+class OverrideOrphanedNotice(SyncNotice):
+    """Recorded overrides of assets no installed bundle ships any longer (removed or moved upstream, or the bundle
+    uninstalled): their files and records stay, and they no longer apply. ``devkit override list`` lists them. An
+    override of an asset that is only not deployed (bundle deselected, preset narrowed) is not orphaned."""
+
+    code = "OVERRIDE_ORPHANED"
+    level = Level.WARNING
+    fix = devkit_command("override list")
+    what_to_report = (
+        "These overrides no longer apply; whether to re-create each one under the asset's current bundle with"
+        " `override create` and copy the edits over, or to drop it (`override remove` while its bundle is installed,"
+        " else delete its files)"
+    )
+
+
 class OverrideSyncDeferredNotice(SyncNotice):
     """``devkit override accept`` under ``override_drift = "block"`` recorded the new baseline only: other deployed
     overrides still drift, and a sync now would deploy their upstream changes beside stale override files. The last

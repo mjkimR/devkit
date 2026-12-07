@@ -11,17 +11,18 @@ commands that create, review, accept and remove overrides are in
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping
+from collections.abc import Collection, Iterable, Mapping, Sequence
 from pathlib import Path, PurePosixPath
 
 from devkit.advisory import ExitCode
 
 from devkit_dist.features.distribution.models.content import sha256
 from devkit_dist.features.distribution.models.drift import Drift
-from devkit_dist.features.distribution.models.errors import OverrideDriftError, override_drift
+from devkit_dist.features.distribution.models.errors import OverrideDriftError, OverrideOrphanedNotice, override_drift
 from devkit_dist.features.distribution.services.bundles.manifest import Asset, Bundle, source_files
 from devkit_dist.features.distribution.services.bundles.templates import output_path
 from devkit_dist.features.distribution.services.installation.workspace import BASELINE, checked_path
+from devkit_dist.features.project.models.invocation import devkit_command
 from devkit_dist.features.project.repositories.receipt import MANAGED_PATH, OVERRIDES_PATH, OverrideRecord
 
 
@@ -129,6 +130,46 @@ def record_overridden(root: Path, bundle: str, record: OverrideRecord) -> bool:
         return False
     path = root / override_rel(bundle, source)
     return path.is_file() or (path.is_dir() and any(p.is_file() for p in path.rglob("*")))
+
+
+def installed_asset(bundles: Mapping[str, Bundle], bundle: str, asset: str) -> tuple[Bundle, Asset] | None:
+    """The installed bundle named ``bundle`` and its asset ``asset``; ``None`` when either is gone."""
+    item = bundles.get(bundle)
+    found = item.asset(asset) if item is not None else None
+    return (item, found) if item is not None and found is not None else None
+
+
+def orphaned_overrides(
+    bundles: Mapping[str, Bundle],
+    overrides: Mapping[str, Mapping[str, OverrideRecord]],
+    *,
+    skip: Collection[str] = (),
+) -> list[tuple[str, str, OverrideRecord]]:
+    """The override records, sorted by bundle and asset, of assets no installed bundle ships (``installed_asset`` is
+    ``None``): the ones ``devkit override list`` lists without a current upstream digest. ``skip`` names bundles to
+    leave out (installed but unusable, so their assets are unknown)."""
+    return [
+        (bundle, asset, record)
+        for bundle, records in sorted(overrides.items())
+        if bundle not in skip
+        for asset, record in sorted(records.items())
+        if installed_asset(bundles, bundle, asset) is None
+    ]
+
+
+def orphaned_advisory(
+    orphans: Sequence[tuple[str, str, OverrideRecord]], installed: Collection[str]
+) -> OverrideOrphanedNotice:
+    """One ``OVERRIDE_ORPHANED`` warning for ``orphans`` (see ``orphaned_overrides``): each override path as a target
+    and, for each one whose bundle is still ``installed``, its ``override remove`` command as a detail."""
+    return OverrideOrphanedNotice(
+        "overrides no longer apply, no installed bundle ships their assets: "
+        + ", ".join(f"{bundle}:{asset}" for bundle, asset, _ in orphans),
+        *(devkit_command(f"override remove {bundle}:{asset}") for bundle, asset, _ in orphans if bundle in installed),
+        target_files=[
+            override_rel(bundle, record_source(record) or record.relative_path) for bundle, _, record in orphans
+        ],
+    )
 
 
 def overridden_files(root: Path | None, bundle: Bundle, asset: Asset) -> list[str]:

@@ -73,7 +73,7 @@ def test_a_subagent_moves_between_bundles_in_one_sync(tmp_path: Path) -> None:
     (tmp_path / "b/subagents/helper.md").write_text(HELPER)
     (tmp_path / "b/bundle.toml").write_text(_manifest("b", GUIDE, HELPER_ASSET))
     moved = [reload(old), reload(new)]
-    sync_project(target, moved)
+    result = sync_project(target, moved)
 
     assert not (target / f"{MANAGED_PATH}/a/subagents/helper.md").exists()
     assert (target / f"{MANAGED_PATH}/b/subagents/helper.md").is_file()
@@ -82,6 +82,10 @@ def test_a_subagent_moves_between_bundles_in_one_sync(tmp_path: Path) -> None:
     receipt = read_receipt(target)
     assert receipt is not None
     assert [(asset.bundle, asset.id) for asset in receipt.assets("subagent")] == [("b", "helper")]
-    # The override of the removed asset stays recorded and listed, so the project can move or drop it.
+    # The override of the removed asset stays recorded and listed, and the sync warns that it no longer applies, so
+    # the project can move or drop it.
     listed = {(entry.bundle, entry.asset) for entry in list_overrides(target, moved)}
     assert ("a", "helper") in listed
+    (orphaned,) = [notice for notice in result.notices if notice.code == "OVERRIDE_ORPHANED"]
+    assert orphaned.target_files == (f"{OVERRIDES_PATH}/a/subagents/helper.md",)
+    assert orphaned.fix == "uv run devkit override list"

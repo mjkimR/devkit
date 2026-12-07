@@ -61,6 +61,8 @@ from devkit_dist.features.distribution.services.installation.overrides import (
     Drift,
     copy_overrides,
     drift_advisory,
+    orphaned_advisory,
+    orphaned_overrides,
     overridden_files,
     record_overridden,
 )
@@ -623,6 +625,16 @@ def _carried_overrides(
     return overrides
 
 
+def _orphaned_notices(
+    installed: list[InstalledBundle], overrides: dict[str, dict[str, OverrideRecord]]
+) -> list[AdvisoryError]:
+    """``OVERRIDE_ORPHANED`` for the carried records of assets no installed bundle ships, when there are any; a bundle
+    that cannot be loaded is left out (its assets are unknown, and its own warning names it)."""
+    bundles = {item.bundle.name: item.bundle for item in installed}
+    orphans = orphaned_overrides(bundles, overrides, skip=unusable_bundles(installed).keys())
+    return [orphaned_advisory(orphans, bundles.keys())] if orphans else []
+
+
 def _build_receipt(
     selection: Selection,
     inventory: Inventory,
@@ -1152,6 +1164,7 @@ def commit_locked(
     require_writable(root, changes)
     notices.extend(block_notices)
     overrides = _carried_overrides(root, installed, previous, inventory.overrides)
+    notices.extend(_orphaned_notices(installed, overrides))
     receipt = _build_receipt(selection, inventory, overrides, seeded, block_hash, selected_environment)
     notices.extend(engine_notices(receipt.asset_records))
     if config_update is not None and config_update.text is not None:

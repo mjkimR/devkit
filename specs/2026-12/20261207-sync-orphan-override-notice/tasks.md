@@ -8,7 +8,7 @@ plan: PLAN-sync-orphan-override-notice
 
 ## Phase 1: Implementation
 
-- [ ] **Task 1**: `OVERRIDE_ORPHANED` notice from every sync, with integration and CLI tests
+- [x] **Task 1**: `OVERRIDE_ORPHANED` notice from every sync, with integration and CLI tests
   - **_Boundary**: `packages/devkit-dist/src/devkit_dist/features/distribution/`, `packages/devkit-dist/tests/`
   - _Requirements: AC-01, AC-02, AC-03, AC-04, AC-05, AC-06_
   - **Verification**: `uv run pytest packages/devkit-dist/tests/integration/features/distribution/test_override_orphaned.py packages/devkit-dist/tests/integration/features/distribution/test_subagent_move.py`
