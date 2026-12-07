@@ -1,0 +1,14 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T12:35:07.827423Z'
+status: completed
+summary: 'Self-review at low effort, no findings. AC-01: decision-writing example cites CAP-<AREA>-<slug>#<rule-slug> and rg ''rule [0-9]'' finds nothing in the instruction. AC-02: template trace line and comment use the rule ID form, never its number, keeping ARCH-<id> with its section. AC-03: sync --check exits 0 and test_writing_guidance.py pins the new forms with number-citation guards. Scope extension test_writing_guidance.py (devkit-spec test tree) is the only test pinning the changed docs bundle text and the payload goal directs updating the pinning test; annotated on Task 1.1 in the first source commit. No non-goal implemented; existing ADRs untouched.'
+findings: []
+checks:
+  tests: PASS just test-affected --base f35befc09 (3479 passed); pytest test_writing_guidance.py + devkit-docs bundles/docs (61 passed)
+  lint: PASS just lint-check; just check (pyright 0 errors); devkit rules check --ci --base f35befc09 errors=0; rules check --phase hygiene on both bundle files errors=0 warnings=0
+diff_scope:
+  base: f35befc092e0e8df472391dd36ba30d2c6cc01d7
+  head: 850478968ea4566dfb592d408a76ee9f4d4e725f
