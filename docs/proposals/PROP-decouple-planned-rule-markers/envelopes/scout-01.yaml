@@ -1,0 +1,67 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-06T23:10:02.070347Z'
+status: completed
+summary: 'Code inventory: work-ID coupling sits in the devkit-docs rule/reference records, memo v3, evidence show work_status, the spec-planned-rules hygiene extension and the planned-rules worker scope; settle-conflicts is not marker-specific; bare [planned] is malformed today'
+findings:
+- issue: Marker grammar captures the work ID and flags a bare [planned] as malformed (marker=planned, work=None, malformed=True); Development must change the grammar, not only drop the field
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/models/rules.py:38-44, :106-123
+  suggested_action: Make bare [planned] the valid form and a bracket with an argument the malformed lookalike
+  resolution: open
+- issue: Rule.work (model.py:96) and Reference.marker (model.py:61, emitted at :73) are the record fields; the marker reference is created in parse.py:105-111, not document_reference.py
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/models/model.py:36-97; models/parse.py:97-111
+  suggested_action: Name model.py and parse.py as the owners in target-docs
+  resolution: open
+- issue: The parse memo encodes reference marker and rule work/marker at FORMAT_VERSION 3
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/repositories/memo.py:54-57, :211-214, :260-273, :356-389
+  suggested_action: Bump the memo format version when the reference marker and rule work fields go
+  resolution: open
+- issue: work_status is computed by devkit-docs through index.canonical(rule.work) and exposed in show text/JSON; evidence exposes work
+  evidence: packages/devkit-docs/src/devkit_docs/features/evidence/usecases/show.py:101-103, :166-168, :220; evidence/cli/show.py:43-47; usecases/report.py:42-67; evidence/cli/commands.py:105-109
+  suggested_action: Remove work and work_status from show/evidence output
+  resolution: open
+- issue: RULE-document-reference skips any reference with a marker; its guide and a test cover it
+  evidence: packages/devkit-docs/src/devkit_docs/features/governance/usecases/document_reference.py:289-290; bundles/docs/bundle/rules/document_reference/guide.md:55; tests/test_rule.py:858-876
+  suggested_action: Drop the exemption with the marker reference
+  resolution: open
+- issue: spec-planned-rules emits four NOTICE codes, including SPEC_REVIEW_MALFORMED that the proposal does not name
+  evidence: packages/devkit-spec/pyproject.toml:37; features/governance/usecases/hygiene.py:10-15, :122-185; base/errors.py:107-140; tests/integration/features/governance/test_hygiene.py:96-205
+  suggested_action: Replace the extension; coordinate SPEC_REVIEW_MALFORMED with PROP-opt-in-contract-evidence, which retires it
+  resolution: open
+- issue: Handoff has no marker-specific rewrite; marker IDs are ordinary references rewritten by rewrite_ids; one test asserts the marker rewrite
+  evidence: packages/devkit-spec/src/devkit_spec/features/proposals/services/rewrite.py:205-252; usecases/handoff.py:574-581; tests/integration/features/proposals/test_proposal_handoff.py:389-406
+  suggested_action: Removing the marker reference removes the rewrite; delete or invert that test
+  resolution: open
+- issue: planned-rules scope is one branch of derive_scope; parse_targets stays used for reconcile
+  evidence: packages/devkit-spec/src/devkit_spec/features/worker/usecases/inputs.py:26, :141-147, :167; tests/integration/features/worker/test_worker_inspect.py:552-553; bundles/spec/bundle/subagents/planning-worker.md.jinja:27, :46
+  suggested_action: Remove the branch and its test; update the planning-worker contract
+  resolution: open
+- issue: settle-conflicts settles every handoff PROP-to-SPEC ID-only conflict in docs/ and specs/ (fields, prose, provenance), not planned markers; 516 source + 427 test lines = 943, not the proposal's 1,482
+  evidence: packages/devkit-spec/src/devkit_spec/features/proposals/services/conflicts.py:36-131; usecases/conflicts.py (262); models/conflicts.py (94); delivery/cli/proposals.py:550-578; tests 344+83
+  suggested_action: Correct the count; decide Q2 knowing the conflict class survives the marker change
+  resolution: open
+- issue: devkit_agt integration service.py settles generated-file conflicts, unrelated to settle-conflicts
+  evidence: packages/devkit/src/devkit_agt/features/integration/usecases/service.py:94-601
+  suggested_action: No change there
+  resolution: open
+- issue: RULE-cli-contract scans all Markdown code spans for devkit invocations with no planned handling; its guide already says a planned command is written as prose; devkit_agt cannot import the devkit-docs rule extent
+  evidence: packages/devkit/src/devkit_agt/features/rules/services/builtins/cli_contract/rule.py:36-90; guide.md:43-46, :64-68
+  suggested_action: An exemption needs its own extent logic on the devkit_agt markdown scanner and reverses the guide
+  resolution: open
+- issue: 'drift-reconciliation does not skip planned rules: it reads [planned: <ID>] as accepted direction and records rules without tests as coverage gaps; no status: planned handling'
+  evidence: packages/devkit-catalog/src/devkit_catalog/maintenance/bundle/playbooks/drift-reconciliation.md:25-31; docs/capabilities/delivery/CAP-DLV-drift-reconciliation.md:42-50
+  suggested_action: Correct the proposal's 'rather than skipping them'
+  resolution: open
+- issue: 'No existing check reports a status: planned document with live entrypoints; spec-entrypoints defaults to completed,in-progress'
+  evidence: packages/devkit-spec/src/devkit_spec/features/entrypoints/usecases/derive.py:40; scope/services/declarations.py:117-127
+  suggested_action: New notice needed
+  resolution: open
+- issue: devkit_spec.features.governance -> devkit_docs.features.documents edge is declared and stays
+  evidence: .devkit/architecture.toml:127-133
+  suggested_action: No edge change
+  resolution: open
+unverified_areas:
+- No tests or lint run; cli_contract test body, worker summary.py source-name keying and devkit-catalog tests not inspected
+checks: {}
