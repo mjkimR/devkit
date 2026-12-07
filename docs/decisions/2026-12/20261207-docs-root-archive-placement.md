@@ -1,14 +1,14 @@
 ---
-id: PADR-docs-root-archive-placement
+id: ADR-docs-root-archive-placement
 title: Archive terminal documents under each docs root
 summary: For retired Living Spec documents and done or dropped milestones, we place them under <docs-root>/_archive/<kind>/ with the original remainder and judge layout on the logical path, to keep kind directories current while IDs resolve, accepting a moved roadmap archive.
-proposal: PROP-unified-docs-root-archive
+proposal: SPEC-unified-docs-root-archive
 supersedes: [ADR-roadmap-and-milestones-ledger, ADR-namespace-milestone-roots, ADR-viewer-namespace-roadmap-discovery]
-status: draft
+status: accepted
 created_at: 2026-12-07
 ---
 
-# [PADR-docs-root-archive-placement] Archive terminal documents under each docs root
+# [ADR-docs-root-archive-placement] Archive terminal documents under each docs root
 
 ## 1. Context & Problem Statement
 
@@ -59,7 +59,7 @@ Supersedes in part `ADR-viewer-namespace-roadmap-discovery`: the clause limiting
 - Positive: the index walk needs no change, and only the milestone history marker changes. Every reader with a fixed prefix moves to one shared logical-path helper.
 - Negative: every reader with a fixed prefix changes together: governance rules, entrypoint eligibility, derivation, two roadmap readers, the viewer classifiers and the built viewer asset. The ten done milestones move.
 - Risk: a project that upgrades devkit keeps its milestones at the legacy path until it moves them. Readers still discover them there, and `RULE-id-convention` reports each one whenever the file is among the run's targets (every file in a whole-workspace run).
-- In this repository, the migration commit carries the renames, the milestone-specific rules and every file that states the milestone archive path. A revert restores today's milestone layout. The general archive rules stay in force and require no milestone to move. This decision's milestone clauses, and the milestone bullet of `PADR-archive-moves-by-author`, describe the docs-root layout. A revert that is kept therefore needs a superseding decision for both.
+- In this repository, the migration commit carries the renames, the milestone-specific rules and every file that states the milestone archive path. A revert restores today's milestone layout. The general archive rules stay in force and require no milestone to move. This decision's milestone clauses, and the milestone bullet of `ADR-archive-moves-by-author`, describe the docs-root layout. A revert that is kept therefore needs a superseding decision for both.
 - Follow-up: when this decision is promoted, the earlier ADRs gain their "Superseded in part" pointers.
 
 ## 6. Confirmation

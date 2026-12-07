@@ -5,7 +5,7 @@ created_at: 2026-12-07
 
 # [MAT-archive-planning-evidence] Planning evidence for docs-root archives
 
-Evidence gathered in the first Planning turn of `PROP-unified-docs-root-archive`. Every location below was read at HEAD `c603a6ee9` of `plan-unified-docs-root-archive`. The scout envelopes `scout-01` to `scout-03` hold the findings. This file keeps the inventories and option tables Development needs.
+Evidence gathered in the first Planning turn of `SPEC-unified-docs-root-archive`. Every location below was read at HEAD `c603a6ee9` of `plan-unified-docs-root-archive`. The scout envelopes `scout-01` to `scout-03` hold the findings. This file keeps the inventories and option tables Development needs.
 
 ## Inventory at HEAD
 

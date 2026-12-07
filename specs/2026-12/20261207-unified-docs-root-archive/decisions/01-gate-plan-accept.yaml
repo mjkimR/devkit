@@ -1,0 +1,8 @@
+request: gate:plan-accept
+kind: approve
+action: accept
+workflow: sdd-spec-feature
+stage: direction-handoff
+note: PROP-unified-docs-root-archive
+by: user
+at: '2026-12-07T07:58:27.604447Z'

@@ -17,6 +17,8 @@ aliases:
 
 # [ADR-roadmap-and-milestones-ledger] Repository-owned roadmap, milestone documents, merging and archive
 
+Superseded in part by `ADR-docs-root-archive-placement`: the flat-archive clause placing done and dropped milestones in `docs/roadmap/_archive/`, and the relocation batch clause landing readers before a content-preserving move.
+
 Superseded in part by `ADR-remove-plan-intent-gate`: Next work no longer selects confirm-the-intent from an absent gate record.
 It recommends starting the eligible requested draft's Planning; ordering and explicit task instruction remain.
 

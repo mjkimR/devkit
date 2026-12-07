@@ -1,7 +1,7 @@
 ---
 id: PROP-unified-docs-root-archive-target
 title: Living Spec targets for docs-root archives
-proposal: PROP-unified-docs-root-archive
+proposal: SPEC-unified-docs-root-archive
 status: draft
 created_at: 2026-12-07
 targets:
@@ -29,9 +29,9 @@ targets:
   - file: docs/roadmap/_archive/MS-ux-documentation.md
 ---
 
-# Living Spec targets for `PROP-unified-docs-root-archive`
+# Living Spec targets for `SPEC-unified-docs-root-archive`
 
-Two PADRs govern these drafts: `PADR-docs-root-archive-placement` decides the layout, and `PADR-archive-moves-by-author` decides who moves a file. The user decided that placement holds in both directions for every archivable kind, as it already does for milestones.
+Two PADRs govern these drafts: `ADR-docs-root-archive-placement` decides the layout, and `ADR-archive-moves-by-author` decides who moves a file. The user decided that placement holds in both directions for every archivable kind, as it already does for milestones.
 
 Drafts cite a rule that does not exist yet as `<CAP ID>` followed by its slug in a separate code span, for example CAP-DOCS-document-model `#archive-placement`. `RULE-document-reference` reports a whole `<CAP ID>#<slug>` code span whose rule is only drafted (`FB-draft-rule-citation-flagged-in-target-docs`). Development writes the delivered rules and then cites them in the whole-ID form.
 
@@ -144,7 +144,7 @@ In the migration commit, replace "in that root's flat _archive/" in the `milesto
 
 ## Decisions
 
-When `PADR-docs-root-archive-placement` is promoted, add a pointer to each of the three ADRs it supersedes in part. Each pointer repeats that PADR's statement:
+When `ADR-docs-root-archive-placement` is promoted, add a pointer to each of the three ADRs it supersedes in part. Each pointer repeats that PADR's statement:
 
 - `ADR-roadmap-and-milestones-ledger`: at the **Flat archive** clause and at the relocation batch ordering clause.
 - `ADR-namespace-milestone-roots`: at the namespace placement clause.
@@ -171,7 +171,7 @@ One migration commit holds the renames, the milestone-specific rules, and every 
 - `docs/roadmap/README.md` and `docs/development/reference/viewer.md`;
 - the milestone tests.
 
-Reverting that commit restores today's milestone layout, readers, rules and documentation. The general archive rules stay in force and agree with that layout: they move and place only Living Spec documents, and they mention `roadmap` only to permit it as an archive directory and to define its logical path. The milestone clauses of both promoted ADRs (from `PADR-docs-root-archive-placement` and `PADR-archive-moves-by-author`) are not reverted with the code. If a revert is kept, they need a superseding decision. Because the readers also discover the legacy path, a revert hides no milestone.
+Reverting that commit restores today's milestone layout, readers, rules and documentation. The general archive rules stay in force and agree with that layout: they move and place only Living Spec documents, and they mention `roadmap` only to permit it as an archive directory and to define its logical path. The milestone clauses of both promoted ADRs (from `ADR-docs-root-archive-placement` and `ADR-archive-moves-by-author`) are not reverted with the code. If a revert is kept, they need a superseding decision. Because the readers also discover the legacy path, a revert hides no milestone.
 
 ## Non-Living-Spec changes (for Development scope)
 

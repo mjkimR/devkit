@@ -1,31 +1,24 @@
 ---
-id: PROP-unified-docs-root-archive
+id: SPEC-unified-docs-root-archive
 title: Unify archives at each docs root
-summary: "Archive retired Living Spec documents and closed milestones under each docs root so current directories stay easy to browse while historical citations still resolve."
-status: accepted
-created_at: 2026-12-07
-target_area: capabilities/documents/
-priority: medium
-size: L
-planning_effort: high
-dev_effort: high
-boundaries:
-  owns:
-    - docs/
-    - docs/decisions/
-    - docs/roadmap/
-    - packages/devkit-docs/
-    - packages/devkit-spec/
-    - packages/devkit-viewer/
-  excludes:
-    - docs/materials/
-task_kind: feature
-workflow: sdd-proposal
+summary: Archive retired Living Spec documents and closed milestones under each docs root so current directories stay easy to browse while historical citations still resolve.
+status: planned
+created: 2026-12-07
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-unified-docs-root-archive] Unify archives at each docs root
+# [SPEC-unified-docs-root-archive] Unify archives at each docs root
 
-## 1. Background & Hypothesis
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-unified-docs-root-archive on 2026-12-07.
+- **Preserved Materials**: `docs/materials/2026-12/20261207-unified-docs-root-archive`
+- Target Docs Blueprint: `PROP-unified-docs-root-archive-target` (Living Spec targets for this plan and reconcile.md)
+
+### 1. Background & Hypothesis
 
 An agent browsing a kind directory or running a scoped text search should find the current documents. An agent following an old decision should still be able to open the cited contract in the checkout. The document model already hides retired capabilities, use cases, UX, architecture, design, domain and operations documents from default browsing, and keeps their IDs resolvable (`CAP-DOCS-document-model#terminal-statuses`). A default listing filter cannot remove these files from a directory listing or a raw text search.
 
@@ -35,18 +28,37 @@ Milestones already keep history apart, but under another convention: each roadma
 
 At Planning HEAD no Living Spec document is retired. The only content to migrate is the ten done milestones in `docs/roadmap/_archive/` (`MAT-archive-planning-evidence`).
 
-## 2. Technical Spike Questions
+## 2. User Stories
+
+- **US-1**: As a developer/agent, I want to implement Unify archives at each docs root so that system capabilities are extended.
+
+## 3. Non-Goals
+
+1. **Scope Excluded**: <what this change will not do>
+
+## 4. Acceptance Criteria & Behavioral Contracts
+
+### [AC-01] <scenario>
+- **Given** <precondition>
+- **When** <action>
+- **Then** <expected result>
+
+## 5. Carried Proposal Notes
+
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+
+### 2. Technical Spike Questions
 
 Planning settled every question; the Planning decisions section records the outcome.
 
 1. Should `RULE-id-convention` require both directions of the placement invariant for Living Specs (retired under the archive, planned or active outside it), or permit an explicitly retained in-place document? **Settled by the user: both directions, as for milestones.**
-2. Which operation owns a move and its inverse? Compare explicit `retire`, `archive` and `restore` commands with workflow-driven moves or fix tooling. Determine how a collision or interrupted move leaves a retryable state. **Settled: `PADR-archive-moves-by-author`.**
-3. Which evidence identifies the original document when a legacy reconcile path was reused or matches both an active and an archived candidate? Define the diagnostic when identity cannot be established. **Settled: `PADR-docs-root-archive-placement`, by a deterministic counterpart path.**
-4. How should the move discover and repair incoming links and links from a bundle to files elsewhere in the repository, such as `../../../../packages/...` (`DESIGN-proposal-handoff`)? Distinguish links tooling can repair from those that need review. **Settled: `PADR-archive-moves-by-author`.**
+2. Which operation owns a move and its inverse? Compare explicit `retire`, `archive` and `restore` commands with workflow-driven moves or fix tooling. Determine how a collision or interrupted move leaves a retryable state. **Settled: `ADR-archive-moves-by-author`.**
+3. Which evidence identifies the original document when a legacy reconcile path was reused or matches both an active and an archived candidate? Define the diagnostic when identity cannot be established. **Settled: `ADR-docs-root-archive-placement`, by a deterministic counterpart path.**
+4. How should the move discover and repair incoming links and links from a bundle to files elsewhere in the repository, such as `../../../../packages/...` (`DESIGN-proposal-handoff`)? Distinguish links tooling can repair from those that need review. **Settled: `ADR-archive-moves-by-author`.**
 5. Can the roadmap migration ship and roll back independently after the logical-path contract lands? Compare a final migration wave in this spec with a separately verifiable proposal. **Settled by the user: the final wave of this proposal, landing as one commit that can be reverted on its own.**
 6. What evidence permits an explicit purge of an unimplemented planned document, or a same-prefix replacement that absorbs an old ID as an alias? **Settled: out of scope. Deletion stays governed as today.**
 
-## 3. Proposed Design & Impact
+### 3. Proposed Design & Impact
 
 `target-docs.md` holds the rule drafts and their owner documents.
 
@@ -77,7 +89,7 @@ Today `RULE-id-convention` and `RULE-spec-format` select only fixed kind directo
 
 Only whole archived documents keep their rule slugs. A rule replaced inside an active capability is deleted when its `Replaces` draft is delivered (`ADR-planned-direction-placement`). Archive placement does not change that.
 
-**Moves and support.** The author moves the document with `git mv` in the commit that sets or clears its terminal status (`PADR-archive-moves-by-author`).
+**Moves and support.** The author moves the document with `git mv` in the commit that sets or clears its terminal status (`ADR-archive-moves-by-author`).
 
 - A `DESIGN-<slug>/` bundle moves whole. A DOMAIN or OPS document moves with its adjacent `<ROLE-ID>/artifacts/` subtree.
 - Relative links that cross the moved boundary are repaired in the same commit, and `RULE-markdown-link` reports any that remain broken.
@@ -132,7 +144,7 @@ High Development effort covers a distributed rule contract that consumer project
 - An `id` field in reconcile targets.
 - Lifecycle changes for ADRs, proposals, feedback or materials.
 
-## 4. Lifecycle & Retirement Criteria
+### 4. Lifecycle & Retirement Criteria
 
 Advance to acceptance after Planning settles the open decisions, records the placement change and demonstrates a safe migration order. Hand the accepted proposal to Development through the proposal workflow. If the proposal is rejected, retire the draft through Backlog. Keep the rejection rationale when it represents a lasting decision (`packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/workflows/sdd-proposal.md:109`).
 
@@ -152,14 +164,14 @@ Delivery is complete when each of the following passes:
   - formal-document tests classify an archived design and keep its support files attached;
   - milestone tests discover the new, namespace and legacy archive paths.
 
-## Planning decisions
+### Planning decisions
 
-- **Placement and identity**: `PADR-docs-root-archive-placement`.
+- **Placement and identity**: `ADR-docs-root-archive-placement`.
   - One `<docs-root>/_archive/<kind-directory>/` convention covers the seven Living Spec kinds and milestones.
   - Layout is judged on the logical path, and the index is unchanged.
   - The user decided (q1) that placement is required in both directions, as for milestones.
   - It supersedes in part three ADRs. The draft had missed `ADR-viewer-namespace-roadmap-discovery`.
-- **Moves**: `PADR-archive-moves-by-author`.
+- **Moves**: `ADR-archive-moves-by-author`.
   - The author runs `git mv` in the commit that changes the status, guarded by the `RULE-id-convention` placement check and `RULE-markdown-link`.
   - No command is added, and no fix moves a file.
   - Evidence: the Q2 table in `MAT-archive-planning-evidence`.
@@ -195,3 +207,4 @@ Delivery is complete when each of the following passes:
   - the PADR's statements about the history rule and the index qualified;
   - the revert claim narrowed: the promoted ADR's milestone clauses need a superseding decision if a revert is kept.
 - **Corrected citations**: the Backlog close guidance is at `milestone-completion.md:29`. The size rubric is cited from its source bundle, not from the projected `.agents/` copy.
+
