@@ -106,7 +106,9 @@ Every recipe but `install` and `contract-index` exits 2 with an error naming `ju
 each test are written to `DEVKIT_CONTRACT_INDEX`; a focused (`only`) test or a file that fails to collect exits `1`
 and writes nothing. Without `node` on `PATH` or without `node_modules` it exits `69` naming `just viewer install`,
 and `devkit docs evidence` reports the source unavailable (`EVIDENCE_SOURCE_UNAVAILABLE`) instead of failing; the
-source runs only for a selection holding `CAP-VIEW-repository-viewer`, its `capabilities`.
+source runs only for a selection holding `CAP-VIEW-repository-viewer`, its `capabilities`. A tag that does not resolve
+or names a rule outside that capability is dropped with the warning `EVIDENCE_MARKER_INVALID`; every other failure,
+the exit `1` above included, fails the report with `EVIDENCE_SOURCE_FAILED`.
 
 `just viewer probe` collects only the test files under the given absolute directory, for example a reviewer's
 `<worktree>/scratch/review-NN/`, with the package's Vite config and every dependency the package declares resolved from
