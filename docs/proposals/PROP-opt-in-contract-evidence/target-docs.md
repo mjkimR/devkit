@@ -185,9 +185,8 @@ Development runs `uv run devkit get-context authoring` before editing these.
 - `packages/devkit-spec/src/devkit_spec/base/errors.py` and
   `packages/devkit-spec/src/devkit_spec/features/governance/usecases/hygiene.py`: `ReviewMalformedNotice` and the
   `REVIEW` branch removed with the `devkit-docs` keyword, in one task.
-- No `pyproject.toml` changes. Only if the user's answer opts this repository into strict validation:
-  `.github/workflows/ci.yml` (the `just test` step sets `PYTEST_ADDOPTS=--contract-strict`) and the Test Suite row of
-  `docs/development/ci-cd.md`, both then added to `boundaries.owns`.
+- No `pyproject.toml`, `.github/workflows/ci.yml` or `docs/development/ci-cd.md` changes: this repository adds no
+  strict opt-in, so a broken marker warns here as everywhere (`PADR-warning-contract-validation` clause 8).
 
 ## Design, domain and operations
 

@@ -76,11 +76,11 @@ addressing and on-demand CLI inspection.
   `ADR-review-rule-status` entirely and `ADR-computed-rule-status` (clauses 1 and 4) and `ADR-rule-show` (clause 2) in
   part; `ADR-capability-rule-ids` clause 8 is superseded in part by `PADR-warning-contract-validation` (the stale-marker
   sentence), not by the token change.
-- **Q2 (`devkit-contract` pytest11 plugin default)** — settled except the repository's own opt-in
-  (`PADR-warning-contract-validation`, question `q1` of this turn): the entry point and the marker registration stay;
+- **Q2 (`devkit-contract` pytest11 plugin default)** — settled (`PADR-warning-contract-validation`; the user chose
+  no strict opt-in for this repository): the entry point and the marker registration stay;
   an invalid or unresolved argument is a pytest warning and its link is dropped; `--contract-strict` or the ini option
   `contract_strict` restores the collection error; the index lists invalid arguments and `devkit docs evidence`
-  reports each as `EVIDENCE_MARKER_INVALID` without failing. No package `pyproject.toml` changes.
+  reports each as `EVIDENCE_MARKER_INVALID` without failing. No `pyproject.toml` or CI workflow changes.
 - **Q3 (Review role & drift-reconciliation contract)** — settled (`PADR-opt-in-contract-links` clause 6): no rule-marker
   or coverage validation stays in `spec-sync`, `reconcile-reviewer` or `spec-review`; a marker the diff adds is
   reviewed as any other test change; `drift-reconciliation` reads a rule without a counted test as neither a mismatch
@@ -125,6 +125,9 @@ The planned rules are in `CAP-DOCS-contract-evidence`; every removal and non-rul
   collection, the kept argument definitions with name-based cross-references and a renumbering list, the
   `CAP-HARN-agent-guidance` table row, per-process warning counts under `pytest-xdist`, the empty area as `""` in
   JSON, and the consumer note on managed rule tests.
+- This repository adds no strict opt-in (the user's answer to `q1`, `envelopes/answer-01.yaml`): a broken marker
+  warns here as in any consumer project, and `.github/workflows/ci.yml` and `docs/development/ci-cd.md` stay
+  unchanged and outside `boundaries.owns`.
 - Retired `--status` values fail with `ARGUMENT_INVALID` rather than acting as aliases: one spelling per fact in an
   agent-facing interface; the `[FIX]` names the replacement.
 - `[review]` text becomes ordinary rule text rather than a retired-marker lookalike with a notice.
@@ -146,8 +149,9 @@ The planned rules are in `CAP-DOCS-contract-evidence`; every removal and non-rul
   the index format (optional for a source), and `EVIDENCE_MARKER_INVALID` as the warning for an invalid link.
 - `PROP-decouple-planned-rule-markers` rewrites `CAP-DOCS-document-model` section 3.6 rules 8-10 and the
   `SPEC_PLANNED_*` bullets of `CAP-GOV-spec-rules` **Planned rule notices**; this proposal removes only the `review`
-  parts of the same text. Assumption: its `[planned]` + `linked` notice uses the `linked` token defined here.
-- `PROP-living-spec-status-unification` makes unmarked rules of a `status: planned` capability compute `planned`;
+  parts of the same text. Assumption: its `RULE_PLANNED_LINKED` notice for a bare `[planned]` rule with a counted test
+  uses the `linked` token defined here.
+- `PROP-living-spec-status-unification` makes every rule of a `status: planned` capability compute `planned`;
   assumption: it extends the first branch of **Link-presence status** without changing the other three values.
 
 ### Non-Goals

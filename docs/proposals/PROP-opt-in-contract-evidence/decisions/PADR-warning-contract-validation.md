@@ -31,7 +31,7 @@ files are outside this change.
 
 ## 3. Considered Options
 
-- A. Warn by default, strict on request (selected, the repository's own opt-in pending the user): each invalid
+- A. Warn by default, strict on request (selected, with no strict opt-in in this repository): each invalid
   argument is a pytest warning and its link is dropped; `--contract-strict` or the ini option `contract_strict`
   restores the collection error.
 - B. No validation by default: registration only, validation under strict or `--contract-index`; a stale marker is
@@ -75,16 +75,13 @@ every run and report (second driver), and needs no configuration change (third d
    the warning `EVIDENCE_MARKER_INVALID` and still produces the report. A project that sets `contract_strict = true`
    in its own configuration gets `EVIDENCE_COLLECTION_FAILED` on an invalid marker, as today. → CAP-DOCS-contract-evidence
    (planned) rule "Invalid marker notice" (MUST).
-8. **Configuration**: no package `pyproject.toml` changes; `packages/devkit-dist/pyproject.toml` keeps declaring the
-   marker for runs without `devkit-docs`. This repository adds no strict opt-in unless the user's answer to the
-   proposal's question selects one; that opt-in would be the CI `just test` step setting
-   `PYTEST_ADDOPTS=--contract-strict` in `.github/workflows/ci.yml` (added to `boundaries.owns`), which reaches root
-   and package-directory runs alike; never the `just test-dist` step, whose environment has no plugin to know the
-   option. That CI runs only nightly, on manual dispatch and at release, never on push or pull request, so a stale
-   marker turns it red only after it lands; before landing the signal stays the warning and `EVIDENCE_MARKER_INVALID`.
-   Nested pytest runs of that step (the `devkit rules test` runner passes its environment) inherit the option. A
-   root ini `contract_strict = true` is not offered: `devkit docs evidence` runs under the root configuration and
-   would fail on one stale marker again (clause 7).
+8. **Configuration**: no package or root `pyproject.toml` and no CI workflow changes;
+   `packages/devkit-dist/pyproject.toml` keeps declaring the marker for runs without `devkit-docs`. This repository
+   adds no strict opt-in, by the user's decision: a broken marker warns in its local, `build-verify` and CI runs and
+   shows as `EVIDENCE_MARKER_INVALID`, as in any other project. A CI-only opt-in (`PYTEST_ADDOPTS=--contract-strict` on
+   the `just test` step) was declined: that CI runs only nightly, on manual dispatch and at release, so it would
+   report a stale marker only after it lands. A root ini `contract_strict = true` was not offered: `devkit docs
+   evidence` runs under the root configuration and would fail on one stale marker again (clause 7).
 9. **Consumer note**: the upgrade bullets of `guides/INSTALL_GUIDE.md` and the `devkit-docs` README say that an invalid
    marker now warns (a module collection error under `filterwarnings = error`), that `--contract-strict` restores the
    collection error, that a project-owned `contract` marker still needs the opt-out `-p no:devkit-contract`, and that
@@ -105,8 +102,8 @@ stale test marker; a stale marker now warns, and fails only under strict validat
 
 - Good: a rename or a typo in a marker never stops `build-verify`, a consumer suite or the evidence report.
 - Good: no package configuration changes; `--strict-markers` keeps catching a misspelled marker name.
-- Bad: a stale marker passes every run by default; its warning in the pytest summary and the evidence notice are the
-  only signals, unless a project opts into strict validation.
+- Bad: a stale marker passes every run by default, this repository's CI included; its warning in the pytest summary
+  and the evidence notice are the only signals, unless a project opts into strict validation.
 - Bad: a project that turns pytest warnings into errors (`-W error`) gets a collection error of the marked module, as
   today, by its own setting; its evidence report is unaffected because index collection issues no warning.
 - Neutral: under `pytest-xdist` each worker collects and relays its own warning, so a summary shows one copy per
