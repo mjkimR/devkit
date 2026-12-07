@@ -1,0 +1,18 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T09:45:27.410161Z'
+status: completed
+summary: 'OVERRIDE_ORPHANED delivered: every sync (--dry-run, --check, --locked, selection and override commands) reports kept override records of assets no installed bundle ships in one sorted WARNING under notices with [FIX] uv run devkit override list and override remove details for installed bundles; exit changes only under --strict; FB-sync-silent-on-override-of-removed-asset resolved'
+findings: []
+assumptions:
+- 'Decided in plan.md: code OVERRIDE_ORPHANED; sync --check reports it; deselected-bundle and preset-narrowed overrides do not count; unloadable bundles skipped; only receipt records are checked'
+- DOMAIN-override-lifecycle (outside write scope) handed off as FB-override-lifecycle-domain-omits-orphaned-warning; override list orphan marker suggested as FB-override-list-does-not-mark-orphaned-overrides
+checks:
+  tests: PASS just test-affected --base 6ca272282 mode=partial 3575 passed 1 skipped; just test-dist 1442 passed
+  build: PASS uv run devkit sync --check exit 0
+  lint: PASS just lint-check; just check (pyright) 0 errors; devkit rules check --ci --base 6ca272282 errors=0
+diff_scope:
+  base: 6ca272282494e8b1c90a02404baf0e39efee48a2
+  head: 002f03d35eb4b309bcf5c6aeac2f4ae5cda04194
