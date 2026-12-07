@@ -1,0 +1,24 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-07T04:02:28.824868Z'
+status: completed
+summary: 'Resolved Spikes 1-3 at 1814fba80: confirmed worker->entrypoints ownership for devkit spec wave check with no new architecture edge, confirmed existing subagents.py renders implementer for Claude Code/Codex/Antigravity without edits, and verified Git first-parent pickaxe lookup for green handoff resume.'
+findings:
+- issue: devkit spec wave check fits existing worker -> entrypoints feature dependency without modifying .devkit/architecture.toml.
+  evidence: docs/proposals/PROP-spec-wave-execution/materials/20261207-spec-wave-execution-spike.md:1
+  failure_condition: Creating a new top-level feature would require an unnecessary feature_dependencies edge.
+  suggested_action: Place wave graph checking under features/worker/ reusing features/entrypoints/ readers.
+  resolution: open
+  severity: P3
+- issue: Existing devkit-dist subagents.py renderer already supports implementer projection across Claude Code, Codex, and Antigravity; live host invocation and attribution signals require the Development pilot.
+  evidence: docs/proposals/PROP-spec-wave-execution/materials/20261207-spec-wave-execution-spike.md:1
+  failure_condition: Assuming native per-writer confinement on emulated hosts would silently break or serialize parallel writes.
+  suggested_action: Keep emulated-host concurrent disjoint writes verified by union-boundary checks, combined exits, and whole-spec code-reviewer; measure live host behavior in the Development pilot.
+  resolution: open
+  severity: P2
+checks: {}
+diff_scope:
+  base: ''
+  head: 1814fba80fd6ceacc9248653f44b7c104415b642

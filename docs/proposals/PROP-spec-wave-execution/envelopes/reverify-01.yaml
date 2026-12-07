@@ -1,0 +1,40 @@
+kind: reverify
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-07T04:14:26.167080Z'
+status: completed
+review: challenger-01.yaml
+summary: Host directly inspected full git diff of proposal.md, target-docs.md, PADR-spec-worktree-orchestrator.md, and MAT-spec-wave-execution-spike.md against CAP-DLV-delivery-workflows.md:156 and devkit rules check (0 errors, 0 warnings); all 5 challenger-01 findings (4 P1, 1 P2) resolved without expanding behavioral scope beyond challenger-01 suggested actions.
+findings:
+- issue: SPEC_WAVE_RESERVED_OUTPUT and 'known indirect outputs' lack a deterministic source and conflict with worker feature dependencies
+  evidence: docs/proposals/PROP-spec-wave-execution/proposal.md:59
+  failure_condition: devkit spec wave check takes only --unit <dir> and tasks.md has no indirect-output field, while devkit_spec.features.worker in .devkit/architecture.toml:130 cannot import devkit_agt.features.generated or devkit_dist.features.distribution.
+  suggested_action: Enumerate the exact static reserved-path set checked by devkit spec wave check without new architecture edges and scope tool-derived indirect outputs to orchestrator pre-dispatch checks.
+  resolution: resolved
+  severity: P1
+- issue: Resume recovery breaks on earlier-wave repair after a later green wave, leaves hold resolution undefined, and false-positives on fenced quotes under raw pickaxe -S
+  evidence: docs/proposals/PROP-spec-wave-execution/proposal.md:102
+  failure_condition: Selecting only the last green heading in append order fails to invalidate a later wave after an earlier-wave green repair, hold resolution by later green attempt is undefined, and raw git log -S matches fenced Markdown quotes.
+  suggested_action: Define per-wave handoff state (hold cleared only by a later green attempt for the same wave; later waves whose green entry precedes an earlier-wave green repair are invalidated) and confirm introducing commits with the shared Markdown scanner over first-parent commits touching tasks.md.
+  resolution: resolved
+  severity: P1
+- issue: Stopping wave check and parse_boundaries at '## Wave handoffs' without validating the tail silently desyncs count_tasks and RULE-task-coverage
+  evidence: docs/proposals/PROP-spec-wave-execution/proposal.md:102
+  failure_condition: 'An unfenced checklist item or trailing ## Wave heading after ## Wave handoffs is ignored by wave check/parse_boundaries while count_tasks and RULE-task-coverage still scan the full file.'
+  suggested_action: 'Require devkit spec wave check to scan the tail after ## Wave handoffs with the shared Markdown scanner and fail with SPEC_WAVE_GRAPH_INVALID on any active checklist item, active ## Wave heading, or duplicate/malformed attempt heading.'
+  resolution: resolved
+  severity: P1
+- issue: 'Mandatory independent whole-spec code-reviewer for concurrent emulated-host writes conflicts with CAP-DLV-delivery-workflows rule 15 at activity-effort: low'
+  evidence: docs/proposals/PROP-spec-wave-execution/proposal.md:128
+  failure_condition: 'At activity-effort: low, CAP-DLV-delivery-workflows rule 15 and effort.md.jinja:23 specify author self-review while proposed rule 7 mandates an independent whole-spec code review without stating precedence.'
+  suggested_action: 'State explicitly in proposal.md, target-docs.md, and effort.md.jinja that concurrent emulated-host leaf writes override activity-effort: low self-review for code-reviewer while keeping reconcile-reviewer under existing effort rules.'
+  resolution: resolved
+  severity: P1
+- issue: CAP-HARN-command-mount (and -w/--workspace-root and CAP-DLV-spec-bundles §4 CLI/codes updates) are missing from boundaries.owns and target-docs.md
+  evidence: docs/proposals/PROP-spec-wave-execution/proposal.md:16
+  failure_condition: Mounting devkit spec wave check leaves CAP-HARN-command-mount §4.2/§4.7 and ARCH-05-2-components §3 out of sync, and omitting -w/--workspace-root violates CAP-HARN-command-mount §4.3.
+  suggested_action: Add docs/capabilities/harness/CAP-HARN-command-mount.md and docs/architecture/ARCH-05-2-components.md to boundaries.owns and target-docs.md targets, add -w/--workspace-root DIR to the CLI signature, and document the command contract and SPEC_WAVE_* codes in CAP-DLV-spec-bundles §4.
+  resolution: resolved
+  severity: P2
+checks: {}
