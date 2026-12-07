@@ -6,7 +6,7 @@ status: reviewing
 created_at: 2026-12-07
 target_area: capabilities/delivery/
 priority: high
-size: M
+size: L
 planning_effort: medium
 dev_effort: medium
 task_kind: feature
@@ -25,11 +25,20 @@ boundaries:
     - docs/usecases/delivery/UC-route-development-intent.md
     - docs/designs/delivery/DESIGN-proposal-handoff/
     - docs/decisions/2026-10/20261022-proposal-acceptance.md
+    - docs/architecture/ARCH-04-1-ecosystem-boundaries.md
+    - packages/devkit-spec/pyproject.toml
     - packages/devkit-spec/src/devkit_spec/base/axes.py
+    - packages/devkit-spec/src/devkit_spec/base/errors.py
     - packages/devkit-spec/src/devkit_spec/features/proposals/
     - packages/devkit-spec/src/devkit_spec/features/delivery/
     - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/workflows/sdd-proposal.md
     - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/backlog.md.jinja
+    - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/planning.md
+    - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/proposals-catalog.md
+    - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/worker-records.md
+    - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/SKILL.md.jinja
+    - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-next/references/next-work.md
+    - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-delegate/references/payload.md
     - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/templates/proposal.md
     - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/decomposer.md
     - packages/devkit-spec/tests/integration/features/proposals/
@@ -70,8 +79,11 @@ After the third green wave and before the fourth, the orchestrator compares the 
 
 **Planning decisions.**
 
-- Screening hook: workflow evaluation gains one read-only check class resolved through a new entry-point group, following the `devkit.attach_check` precedent, so devkit-agt calls the single devkit-spec screening function without importing it. The `sdd-proposal` intent exit names that check instead of the size-only `frontmatter` condition. A generic conditional frontmatter primitive is not used: it would duplicate the screening truth table in the definition. Recorded in `envelopes/scout-01.yaml`.
-- Finalized estimate: with a valid wave graph, the dependency-stage count is the number of declared `## Wave N` sections; a sequential `tasks.md` counts the tasks whose predecessors must be verified first. `devkit spec wave check` output and `features/worker/` stay unchanged. Recorded in `envelopes/scout-02.yaml`.
+- Screening hook (open: user question q1). The `sdd-proposal` intent exit must pass `size` absent/S/M/L or `XL` with `decomposition_screen: cohesive`, which one `frontmatter` check cannot express. Recommended: one read-only, package-registered check resolved through a new entry-point group like `devkit.attach_check`, failing closed with its own load-failure code, so devkit-agt calls the single devkit-spec screening function without importing it. This reopens part of the workflow plugin checks removed in `cb2e33eb1`, so the user decides. The alternative keeps the engine closed: widen the exit to accept `XL` and enforce the screen only in devkit-spec (`proposal check`, attach, acceptance), at the cost that `workflow next` lists a plan-intent request for an unscreened XL. A generic conditional frontmatter primitive is rejected: it duplicates the screening truth table in the definition (`envelopes/scout-01.yaml`, `envelopes/challenger-01.yaml`).
+- Intent-exit predicate: it reads only `size` and `decomposition_screen`, never `needs_decompose`, and needs no evaluation phase. A Planning return sets `needs_decompose: true` and leaves the screen unchanged, so `workflow next` still reaches `collect-feedback`; Backlog, `proposal check`, attach and acceptance enforce the decomposition markers.
+- Finalized estimate: the dependency-stage count is the number of declared `## Wave N` sections in a graph `devkit spec wave check` reports valid; a sequential `tasks.md` counts as one stage and never establishes a late XL. A serial migration is estimated XL at Backlog from its stages. `devkit spec wave check` output and `features/worker/` stay unchanged (`envelopes/scout-02.yaml`).
+- Unified XL packet: kept as six required nonblank keys in one fenced mapping. The four call sites share one parser, and key presence is the only mechanical evidence that the reviewed packet survived to handoff; its substance stays the Host's plan-accept review.
+- Size: re-estimated from M to L under the proposal's own bands: one predicate stage, then four or more independent consumer bundles (workflow check, acceptance, handoff carry, attach, guidance).
 - Checkpoint record: the disposition goes into item 5 of the latest green Wave 3 attempt, because attempts repeat per wave and only that entry reflects the tree wave four would build on.
 
 **Ownership and Non-Goals.** This child owns size interpretation, Backlog and Planning eligibility, the accepted XL packet, its handoff, the late-XL hold and the fourth-wave admission condition. `SPEC-spec-wave-execution` owns task graph syntax, validation, host projections, leaf write scope, wave records and generic recovery, combined verification and the S/M/L pilot. Consume those outputs without changing their contracts. In the shared delivery-workflows document, this child owns XL-specific checkpoint/hold and §4.7 attachment eligibility.
