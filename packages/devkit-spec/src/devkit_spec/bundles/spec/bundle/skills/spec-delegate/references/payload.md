@@ -58,3 +58,6 @@ Read this when one pass runs as concurrent lens leaves (the `spec` skill's `refe
 - If an ADR the handoff promoted supersedes another ADR in part and announces a rewording of that ADR's body, add the superseded ADR as an exact rewording-only write path; its "Superseded in part" line must repeat the superseder's statement and cannot carry the rewording.
 - Name the official documentation the work needs as read authority, separate from any mutation authority; if the worker cannot read it, supply the verified content.
 - Planning: when the turn needs newer base IDs or CLI features, refresh the branch and installed instructions first (the worker never merges). Name an ignored probe path inside the assigned worktree, preparing one if none exists.
+- If a probe creates its own Python project or devkit installation under the probe path, use a plain venv
+  (`uv venv`, `uv pip install`), create its `.devkit/` first and set `GIT_CEILING_DIRECTORIES` to the probe directory:
+  `uv init` there joins the repository's uv workspace and edits the tracked `pyproject.toml` and `uv.lock`.

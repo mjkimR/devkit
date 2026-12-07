@@ -8,7 +8,7 @@ target: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-rev
 origin: agent
 severity: noise
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-07
 ---
 
@@ -35,3 +35,5 @@ $ uv run devkit spec proposal accept-plan parallel-review-fanout --by user --mod
 Same command form in spec-review-proposal SKILL.md.jinja step 4, spec-orchestrate SKILL.md.jinja step 4 and
 spec-next references/workflow-signals.md.
 ```
+
+- **Disposition**: session dev-feedback-guidance-fixes (spec-review-proposal and spec-orchestrate skills, git-operator operations, spec-next workflow signals): the composed acceptance command now shows `[--effort low|medium|high]` and states it is required with `accept_and_handoff`; verified by `devkit sync` projection and the bundle guidance tests.

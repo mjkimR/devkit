@@ -13,7 +13,8 @@ cleanup identity; a role prompt cannot relax them. The Host retains business aut
 | `inspect-recovery` | Read `uv run devkit worktree status`, current refs, CLI advisory codes and relevant PR state where authorized. Return completed/remaining effects and supported next operation; inspection alone grants no repair authority. |
 
 Planning acceptance is no operator job: the Host runs the composed `uv run devkit spec proposal accept-plan <slug>
---by user|policy --mode accept_only|accept_and_handoff` itself, which already includes integration and cleanup.
+--by user|policy --mode accept_only|accept_and_handoff [--effort low|medium|high]` (`--effort` is required with
+`accept_and_handoff`) itself, which already includes integration and cleanup.
 
 Under ask policy the Host first presents source, target, report and effects and obtains conversational approval.
 The digest is a concurrency guard, not an approval credential. Separate publication authority is required for a PR

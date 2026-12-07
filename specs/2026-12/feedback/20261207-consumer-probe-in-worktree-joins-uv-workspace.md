@@ -8,7 +8,7 @@ target: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-del
 origin: agent
 severity: noise
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-07
 ---
 
@@ -37,3 +37,5 @@ uv auto-registered the scratch project: "scratch/managed-rule-repro/consumer" ad
 then `git diff --stat pyproject.toml uv.lock` was empty. Before `.devkit/` existed in the probe, devkit's root
 lookup walked up to the worktree's `.devkit` (a dry run failed with SELECTION_INVALID).
 ```
+
+- **Disposition**: session dev-feedback-guidance-fixes (spec-delegate payload reference): a probe that creates its own Python project or devkit installation uses a plain venv, its own `.devkit/` and `GIT_CEILING_DIRECTORIES`; verified by `devkit sync` projection and the bundle guidance tests.
