@@ -166,6 +166,20 @@ def test_runs_are_isolated_from_the_project_pytest_setup(workspace: Path) -> Non
     assert out.splitlines()[0].startswith("[RULE_TEST: RULE-good tests=rules/good/tests result=passed exit=0")
 
 
+def test_contract_markers_in_rule_tests_resolve_nothing_in_the_running_project(workspace: Path) -> None:
+    # A shipped rule's tests name its source project's capability rules; a consumer has none of those IDs.
+    write(
+        workspace,
+        "rules/good/tests/test_marked.py",
+        "import pytest\n\n@pytest.mark.contract('CAP-absent-capability#rule')\ndef test_marked():\n    pass\n",
+    )
+    code, out, _ = _invoke(
+        workspace, "--rules-dir", str(workspace / "rules"), "RULE-good", "--", "-W", "error", "--strict-markers"
+    )
+    assert code == 0, out
+    assert out.splitlines()[0].startswith("[RULE_TEST: RULE-good tests=rules/good/tests result=passed exit=0")
+
+
 def test_an_override_of_the_module_alone_keeps_the_managed_guide_and_tests(tmp_path: Path) -> None:
     from devkit_agt.features.rules.services.builtins.base import guide_path
     from devkit_agt.features.rules.usecases.rule_tests import tests_directory

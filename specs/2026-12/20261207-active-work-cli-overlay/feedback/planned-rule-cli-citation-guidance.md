@@ -8,7 +8,7 @@ target: packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/ca
 origin: agent
 severity: noise
 recurring: false
-status: open
+status: dismissed
 created_at: 2026-12-07
 ---
 
@@ -36,3 +36,5 @@ created_at: 2026-12-07
 cli_contract guide: "A planned, rejected or removed command is not an invocation: describe it in prose ...
  rather than as inline code starting with `devkit`."
 ```
+
+- **Disposition**: feedback-hygiene session (dev-feedback-hygiene-fixes): obsolete; rule drafts now live in `target-docs.md` under `docs/proposals/**`, which `RULE-cli-contract` excludes here, and its guide already says to describe planned commands in prose. New evidence would be a Doc-first `[planned]` rule failing `RULE-cli-contract` on a future option.

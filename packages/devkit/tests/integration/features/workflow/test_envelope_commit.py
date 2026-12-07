@@ -133,6 +133,19 @@ def test_hook_failure_retains_staged_record_and_same_file_retry(repo: Path, name
     assert len(list((repo / UNIT / "envelopes").iterdir())) == 1
 
 
+@pytest.mark.contract("CAP-DLV-workflow-envelopes#ordinary-commit")
+def test_hooks_run_without_literal_pathspec_magic(repo: Path) -> None:
+    # A hook's `git check-ignore` (as `devkit sync --check` runs it) rejects inherited literal pathspec magic.
+    hook(
+        repo,
+        "pre-commit",
+        '[ -z "$GIT_LITERAL_PATHSPECS" ] || { echo literal-pathspecs-exported >&2; exit 1; }\n'
+        "printf 'x\\0' | git check-ignore --no-index --stdin -z\n"
+        '[ "$?" -le 1 ] || exit 1',
+    )
+    assert commit(repo)["outcome"] == "committed"
+
+
 def test_signing_failure_is_retained_and_retryable(repo: Path) -> None:
     git(repo, "config", "commit.gpgsign", "true")
     git(repo, "config", "gpg.program", str(repo / "absent-signer"))

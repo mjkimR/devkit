@@ -2149,7 +2149,7 @@
     },
     ".devkit/managed/docs/rules/decision_supersession/guide.md": {
       "mode": 420,
-      "sha256": "fdabf41e7278d06a962b222be009b3499bb1e57a660383543a2427c5b9b8c402"
+      "sha256": "7bc755e37be7b3ec11b9a333dd0e4c23f23fa00a243103d1c5870ee42afcac4f"
     },
     ".devkit/managed/docs/rules/decision_supersession/rule.py": {
       "mode": 420,

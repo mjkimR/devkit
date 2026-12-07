@@ -89,6 +89,7 @@ checkout.
 ```bash
 just viewer install   # npm ci in packages/devkit-viewer/frontend
 just viewer lint      # prettier --check
+just viewer format    # prettier --write; applies what lint reports
 just viewer check     # svelte-check
 just viewer test      # vitest
 DEVKIT_CONTRACT_INDEX=<file> just viewer contract-index   # the evidence source viewer: rule-ID tags to <file>

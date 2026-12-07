@@ -27,7 +27,7 @@ class ReplacementText:
 
 
 def replacement_texts(source: str) -> list[ReplacementText]:
-    """Read starts from masked prose and payloads from source, bounded by paragraph/item/heading ends."""
+    """Read starts from masked prose and payloads from source, bounded by paragraph/item/heading/next-start ends."""
     # Lines split on "\n" only, as the scanner does, so raw and visible line numbers agree.
     raw = [line.removesuffix("\r") for line in source.split("\n")]
     start, first_line = body_start(source)
@@ -48,11 +48,13 @@ def replacement_texts(source: str) -> list[ReplacementText]:
         for following in range(number + 1, len(raw) + 1):
             text = raw[following - 1]
             # A line wholly inside an HTML comment ends the statement: it is not part of its visible text.
+            # The next statement or pointer start ends it too, so adjacent statements stay separate.
             if (
                 not text.strip()
                 or following not in visible
                 or following in comments
                 or _BOUNDARY.match(visible[following])
+                or _START.match(visible[following])
             ):
                 break
             parts.append(text.strip())

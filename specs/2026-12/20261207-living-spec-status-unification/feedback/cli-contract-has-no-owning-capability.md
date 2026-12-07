@@ -8,7 +8,7 @@ target: packages/devkit/src/devkit_agt/features/rules/services/builtins/cli_cont
 origin: agent
 severity: noise
 recurring: false
-status: open
+status: dismissed
 created_at: 2026-12-07
 ---
 
@@ -45,3 +45,5 @@ created_at: 2026-12-07
 docs/development/reference/rules.md:223 | `RULE-cli-contract` | `rules.cli_contract` | linter, error | ... | guide.md |
 rg "unchecked_commands|builtins/cli_contract" docs/capabilities -> no capability defines the rule's checks
 ```
+
+- **Disposition**: feedback-hygiene session (dev-feedback-hygiene-fixes): improvement without a demonstrated defect; the rule guide serves as its contract and the `target-docs.md` workaround works. New evidence would be a defect or review gap caused by the missing rule IDs.

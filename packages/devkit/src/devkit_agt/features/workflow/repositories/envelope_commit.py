@@ -24,9 +24,10 @@ class EnvelopeCommitRepository:
 
     def git(self, *args: str, input: bytes | None = None) -> bytes:
         # `git commit` runs hooks and signing of unbounded duration; a timeout would report every slow attempt
-        # as uncertain, so only the bounded queries keep the default timeout.
+        # as uncertain, so only the bounded queries keep the default timeout. It passes no pathspec, and
+        # `--literal-pathspecs` would export GIT_LITERAL_PATHSPECS to its hooks, where `git check-ignore` rejects it.
         if args[:1] == ("commit",):
-            return run_git(self.root, "--literal-pathspecs", *args, input=input, timeout=None)
+            return run_git(self.root, *args, input=input, timeout=None)
         return run_git(self.root, "--literal-pathspecs", *args, input=input)
 
     def head(self) -> str:

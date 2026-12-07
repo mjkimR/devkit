@@ -8,7 +8,7 @@ target: RULE-decision-supersession
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: dismissed
 created_at: 2026-12-07
 ---
 
@@ -44,3 +44,5 @@ created_at: 2026-12-07
 ```text
 [VIOLATION: RULE-decision-supersession severity=error file=docs/proposals/PROP-opt-in-contract-evidence/decisions/PADR-opt-in-contract-links.md line=6 status=open message="supersedes target ADR-review-rule-status needs a partial statement"]
 ```
+
+- **Disposition**: feedback-hygiene session (dev-feedback-hygiene-fixes): normal, documented behavior; `decision-writing` (Supersession) already prescribes the whole-replacement statement naming every decision until Development sets the target superseded, and the `RULE-decision-supersession` guide now says the whole-target exemption applies to a target already `status: superseded`. New evidence would be a whole replacement that statement form cannot express.
