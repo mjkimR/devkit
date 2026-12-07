@@ -1,0 +1,18 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T09:15:27.030763Z'
+status: completed
+summary: 'Docs-root archives delivered: retired Living Spec documents and done or dropped milestones live under <docs-root>/_archive/<kind-directory>/, checked by logical path with two-way placement findings; derive binds archive counterparts; the viewer classifies archived documents; ten milestones moved in the single revertable migration commit 309d29c05'
+findings: []
+assumptions:
+- 4c799ec06 accidentally carried the ten renames and 0726b0849 reverted them; 309d29c05 is the single revertable migration commit; the Host decides whether to rewrite that history
+- Consumer projects with retired documents in place or done milestones at roadmap/ or the legacy roadmap/_archive/ get non-fixable placement errors on a whole run after upgrading, per the settled two-way placement decision
+checks:
+  tests: PASS just test-affected --base 25b696c7e 3617 passed; viewer test 281 passed
+  build: PASS just viewer build; devkit generated check stale=0; devkit sync --check OK
+  lint: PASS just lint; pyright devkit-docs devkit-spec devkit-viewer 0 errors; viewer lint and check clean; devkit rules check errors=0
+diff_scope:
+  base: 25b696c7e9791f63097fbc7f8310fc8f45ef76e2
+  head: 31d43d17373003c29b7d987cd8eef81e7c2e2b27
