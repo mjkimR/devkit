@@ -18,6 +18,7 @@ entrypoints:
   - packages/devkit-spec/src/devkit_spec/features/proposals/usecases/scaffold.py
   - packages/devkit-spec/src/devkit_spec/features/proposals/usecases/handoff.py
   - packages/devkit-spec/src/devkit_spec/features/proposals/usecases/roadmap.py
+  - packages/devkit-spec/src/devkit_spec/features/scope/services/active_work.py
 ---
 
 # [CAP-DLV-proposal-planning] Proposal Planning and Handoff

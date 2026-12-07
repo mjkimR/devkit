@@ -8,6 +8,7 @@ usecases:
   - UC-find-the-right-documents
 entrypoints:
   - packages/devkit-docs/src/devkit_docs/features/documents/cli/commands.py
+  - packages/devkit-docs/src/devkit_docs/features/documents/services/active_work.py
 created_at: 2026-10-13
 ---
 
