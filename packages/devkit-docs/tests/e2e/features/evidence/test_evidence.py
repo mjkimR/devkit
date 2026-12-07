@@ -89,9 +89,9 @@ def test_the_report_comes_from_one_real_collection(tmp_path: Path, temporary: Pa
     result = _evidence(root, temporary)
     assert result.returncode == 0, result.stderr
     assert result.stdout.splitlines() == [
-        "[RULE_EVIDENCE: CAP-A-x#first counted=1 excluded=1 conditional=0 status=linked marker=- work=-]",
-        "[RULE_EVIDENCE: CAP-A-x#second counted=0 excluded=0 conditional=0 status=unlinked marker=- work=-]",
-        "[RULE_EVIDENCE: CAP-B-y#only counted=0 excluded=0 conditional=0 status=unlinked marker=- work=-]",
+        "[RULE_EVIDENCE: CAP-A-x#first counted=1 excluded=1 conditional=0 status=linked marker=-]",
+        "[RULE_EVIDENCE: CAP-A-x#second counted=0 excluded=0 conditional=0 status=unlinked marker=-]",
+        "[RULE_EVIDENCE: CAP-B-y#only counted=0 excluded=0 conditional=0 status=unlinked marker=-]",
         "[EVIDENCE_AREA: alpha rules=2 linked=1 unlinked=1 planned=0 partial=0]",
         "[EVIDENCE_AREA: beta rules=1 linked=0 unlinked=1 planned=0 partial=0]",
         "[EVIDENCE_SUMMARY: rules=3 covered=1 uncovered=2 linked=1 unlinked=2 planned=0 partial=0 uncollected=0 collected=2 "
@@ -304,7 +304,7 @@ def test_a_declared_source_merges_into_a_real_collection(tmp_path: Path, tempora
     result = _evidence(root, temporary, "CAP-B-y#only")
     assert result.returncode == 0, result.stderr
     assert result.stdout.splitlines()[:4] == [
-        "[RULE_EVIDENCE: CAP-B-y#only counted=1 excluded=0 conditional=0 status=linked marker=- work=-]",
+        "[RULE_EVIDENCE: CAP-B-y#only counted=1 excluded=0 conditional=0 status=linked marker=-]",
         "[EVIDENCE_TEST: web/a.test.ts::a rule=CAP-B-y#only counted=yes reason=- conditional=no source=web]",
         "[EVIDENCE_AREA: beta rules=1 linked=1 unlinked=0 planned=0 partial=0]",
         f"[EVIDENCE_SUMMARY: rules=1 covered=1 uncovered=0 linked=1 unlinked=0 planned=0 partial=0 uncollected=0 collected=6 head={_head(root)}]",

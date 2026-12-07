@@ -92,9 +92,11 @@ def test_create_proposal_bundle(workspace: Path) -> None:
     assert "## 5. System Before & After Comparison (Before & After)" in target
     # ADR-ux-drafts-before-code: screens are drafted in the blueprint, in the ux template's shape.
     assert "### Screens (docs/ux/)" in target and "ux template's shape" in target
-    # ADR-planned-direction-placement: the blueprint keeps only what capability bodies cannot carry as planned rules.
-    assert "the Living Spec changes that capability bodies do not carry as planned rules" in target
-    assert "Write added and replacing rules as planned rules in the owner documents" in target
+    # ADR-blueprint-held-direction (SPEC-decouple-planned-rule-markers AC-07): the blueprint holds the rule drafts.
+    assert "its capability rule drafts included" in target
+    assert "Write each capability rule the proposal adds or changes as a rule draft here" in target
+    assert "capability files stay untouched until\nDevelopment" in target
+    assert "planned rules in the owner documents" not in target
 
 
 def test_create_proposal_writes_the_task_kind_effort_and_close_fields_when_given(workspace: Path) -> None:

@@ -51,7 +51,7 @@ def test_a_source_merges_after_pytest_sorted_and_named(tmp_path: Path, runs: lis
     result = _docs(project, "evidence", "CAP-A-x#first")
     assert result.exit_code == 0, result.output
     assert result.stdout.splitlines()[:6] == [
-        "[RULE_EVIDENCE: CAP-A-x#first counted=2 excluded=1 conditional=0 status=linked marker=- work=-]",
+        "[RULE_EVIDENCE: CAP-A-x#first counted=2 excluded=1 conditional=0 status=linked marker=-]",
         "[EVIDENCE_TEST: tests/test_a.py::test_one rule=CAP-A-x#first counted=yes reason=- conditional=no source=pytest]",
         "[EVIDENCE_TEST: web/a.test.ts::a rule=CAP-A-x#first counted=no reason=skip conditional=no source=web]",
         "[EVIDENCE_TEST: web/b.test.ts::b rule=CAP-A-x#first counted=yes reason=- conditional=no source=web]",
@@ -67,7 +67,7 @@ def test_a_source_merges_after_pytest_sorted_and_named(tmp_path: Path, runs: lis
 def test_a_source_test_alone_makes_a_rule_linked(tmp_path: Path, runs: list[Path]) -> None:
     project = _project(tmp_path, _source("ok"))
     result = _docs(project, "evidence", "CAP-B-y")
-    assert result.stdout.splitlines()[0].endswith("status=unlinked marker=- work=-]")
+    assert result.stdout.splitlines()[0].endswith("status=unlinked marker=-]")
     shown = json.loads(_docs(project, "show", "CAP-A-x#first", "--format", "json").stdout)
     assert shown["rules"][0]["status"] == "linked"
     assert shown["rules"][0]["tests"][1] == {

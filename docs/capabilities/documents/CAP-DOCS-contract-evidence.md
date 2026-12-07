@@ -138,11 +138,12 @@ fails the report (`ADR-unavailable-evidence-source`, `ADR-warning-source-keys`, 
    are reported in capability ID order, then in document order, each once.
 5. **Missing evidence is data**: WHEN the report is produced, the command MUST exit `0`, whatever the number of
    uncovered rules.
-6. **Status in the report**: each reported rule MUST carry its status (3.4), `marker` and `work`, and the summary
-   MUST count the whole selection per status, each rule that has one (3.7 rule 9). `covered`, `uncovered` and
-   `--uncovered` keep their counted-test meaning, independent of status (an uncollected rule aside, 3.7 rule 10): a
-   planned rule without tests is both `planned` and uncovered.
-   `devkit docs evidence --area <text> --limit 0 --format json` is the per-area status report; it is never stored.
+6. **Status in the report**: Each reported rule MUST
+   carry its status (3.4) and `marker`, and no work ID, and the summary MUST count the whole selection per status,
+   each rule that has one (3.7 rule 9). `covered`, `uncovered` and `--uncovered` keep their counted-test meaning,
+   independent of status (an uncollected rule aside, 3.7 rule 10): a planned rule without tests is both `planned`
+   and uncovered. `devkit docs evidence --area <text> --limit 0 --format json` is the per-area status report; it is
+   never stored (`ADR-bare-planned-markers`).
 7. **Area without a match**: IF `--area` is given and no capability of the selection before it (rule 4) has an
    `area` containing the text, THEN the command MUST return the notice `EVIDENCE_AREA_NO_MATCH`, whose message
    names the text and whose `[FIX]` names the distinct non-empty areas of that selection, sorted; it MUST still
@@ -157,12 +158,6 @@ fails the report (`ADR-unavailable-evidence-source`, `ADR-warning-source-keys`, 
    arguments in the index**), the command MUST return one warning `EVIDENCE_MARKER_INVALID` per item, in index order
    and whatever the selection, whose message names the argument and its code and whose `[TARGET]` is the node ID, and
    MUST still produce the report without those links.
-10. **Status in the report without work**: [planned: SPEC-decouple-planned-rule-markers] Replaces **Status in the report**. Each reported rule MUST
-    carry its status (3.4) and `marker`, and no work ID, and the summary MUST count the whole selection per status,
-    each rule that has one (3.7 rule 9). `covered`, `uncovered` and `--uncovered` keep their counted-test meaning,
-    independent of status (an uncollected rule aside, 3.7 rule 10): a planned rule without tests is both `planned`
-    and uncovered. `devkit docs evidence --area <text> --limit 0 --format json` is the per-area status report; it is
-    never stored (`ADR-bare-planned-markers`).
 
 ### 3.4 Rule status
 
@@ -186,7 +181,7 @@ fails the report (`ADR-unavailable-evidence-source`, `ADR-warning-source-keys`, 
    is `planned`, `devkit docs evidence` and `devkit docs show` MUST give each of its rules, whatever its marker and
    counted tests, the status a `planned` marker gives (rule 1), and MUST report its `marker` as written; its test
    counts stay beside the status (`CAP-DOCS-document-model` section 3.1).
-6. **Planned rule with a counted test**: [planned: SPEC-decouple-planned-rule-markers] WHEN `devkit docs evidence` or `devkit docs show` reports
+6. **Planned rule with a counted test**: WHEN `devkit docs evidence` or `devkit docs show` reports
    a rule whose marker is `planned` (a malformed one included) and at least one collected test of the rule counts
    (3.2 rule 3), it MUST return one notice `RULE_PLANNED_LINKED` per such rule of its selection after filtering and
    before paging, naming the rule ID, with `[TARGET]` the rule's `<path>:<line>` and a `[FIX]` that removes the
@@ -222,8 +217,9 @@ fails the report (`ADR-unavailable-evidence-source`, `ADR-warning-source-keys`, 
    blocks on it.
 6. **Rule tests**: the lookup MUST list every collected test of the rule with `counted`, `reason`, `conditional` and
    `source`, in the order of 3.7 rule 6, as 3.3 reports them, and no result.
-7. **Rule text as written**: the lookup MUST carry the rule's lines from its item line to the end of its extent as
-   written, marker included, and its `status`, `marker`, `work` and the status of the document `work` resolves to.
+7. **Rule text as written**: The lookup MUST carry the
+   rule's lines from its item line to the end of its extent as written, marker included, and its `status` and
+   `marker`, and no work ID or work status (`ADR-bare-planned-markers`).
 8. **Lookup is data**: WHEN the lookup is produced, a degraded one included, the command MUST exit `0`; warnings
    exit `1` only under `--strict`.
 9. **Document lookup**: WHEN an argument names a document, the lookup MUST carry the document's ID, kind, declared
@@ -238,9 +234,6 @@ fails the report (`ADR-unavailable-evidence-source`, `ADR-warning-source-keys`, 
     the collection succeeds, THEN the command MUST print the lookup of every rule with the tests of the pytest
     collection and of the other sources and the status 3.7 rule 9 gives, and return the source's
     `EVIDENCE_SOURCE_UNAVAILABLE` warning instead of `RULE_EVIDENCE_UNCOLLECTED`.
-13. **Rule text and status without work**: [planned: SPEC-decouple-planned-rule-markers] Replaces **Rule text as written**. The lookup MUST carry the
-    rule's lines from its item line to the end of its extent as written, marker included, and its `status` and
-    `marker`, and no work ID or work status (`ADR-bare-planned-markers`).
 
 ### 3.6 Workspace configuration
 
@@ -360,7 +353,7 @@ an option.
 ### 4.3 Text output of `evidence`
 
 ```text
-[RULE_EVIDENCE: <rule ID> counted=<n> excluded=<n> conditional=<n> status=<status|-> marker=planned|partial|- work=<ID|->]
+[RULE_EVIDENCE: <rule ID> counted=<n> excluded=<n> conditional=<n> status=<status|-> marker=planned|partial|-]
 [EVIDENCE_TEST: <node ID> rule=<rule ID> counted=yes|no reason=-|skip|xfail conditional=yes|no source=<name>]
 [EVIDENCE_AREA: <area|-> rules=<n> linked=<n> unlinked=<n> planned=<n> partial=<n>]
 [EVIDENCE_SUMMARY: rules=<n> covered=<n> uncovered=<n> linked=<n> unlinked=<n> planned=<n> partial=<n> uncollected=<n> collected=<n> head=<commit>]
@@ -382,7 +375,7 @@ summary with `rules=0` and `[PAGE: ...]` with `count=0`.
 ### 4.4 Text output of `show`
 
 ```text
-[RULE_STATUS: <rule ID> status=<status|-> marker=planned|partial|- work=<ID|-> work_status=<status|-> counted=<n|-> excluded=<n|-> conditional=<n|-> document=<CAP ID> document_status=<status> path=<path> line=<n> name="<name>"]
+[RULE_STATUS: <rule ID> status=<status|-> marker=planned|partial|- counted=<n|-> excluded=<n|-> conditional=<n|-> document=<CAP ID> document_status=<status> path=<path> line=<n> name="<name>"]
 [RULE_DECISION: <rule ID> decision=<ID> status=<status> path=<path>]
 [RULE_ENTRYPOINT: <rule ID> path=<path> source=rule|document]
 [EVIDENCE_TEST: <node ID> rule=<rule ID> counted=yes|no reason=-|skip|xfail conditional=yes|no source=<name>]
@@ -408,13 +401,12 @@ rule 12) the counts are printed and `status=-` marks a rule 3.7 rule 9 leaves wi
 `evidence --format json` prints one object:
 `{"head", "summary": {"rules", "covered", "uncovered", "uncollected", "collected", "statuses": {"linked", "unlinked",
 "planned", "partial"}, "areas": [{"area", "rules", "statuses"}]}, "rules": [{"id", "document", "status", "marker",
-"work", "tests": [{"node", "counted", "reason", "conditional", "source"}]}], "total", "offset", "limit", "next",
+"tests": [{"node", "counted", "reason", "conditional", "source"}]}], "total", "offset", "limit", "next",
 "notices"}`; `tests` and `uncollected` are always present, a rule's `status` is `null` when it is uncollected (3.7
 rule 9), and `areas` is sorted by area with an empty area first as `""`, each `statuses` holding the four keys.
 
 `show --format json` prints one object `{"head", "collected", "rules": [{"id", "document", "slug", "name", "path",
-"line", "document_status", "alias", "status", "marker", "work", "work_status", "counted", "excluded",
-"conditional", "decisions": [{"id", "status", "path"}], "entrypoints": [{"path", "source"}], "tests": [{"node",
+"line", "document_status", "alias", "status", "marker", "counted", "excluded", "conditional", "decisions": [{"id", "status", "path"}], "entrypoints": [{"path", "source"}], "tests": [{"node",
 "counted", "reason", "conditional", "source"}], "text"}], "documents": [{"id", "kind", "status", "path", "title",
 "alias"}], "active_work": {"<document ID>": [{"id", "kind", "status", "ref", "via"}]}, "notices"}`; list keys,
 `documents` and `active_work` are always present (`active_work` holds every named document and rule capability, an
@@ -444,7 +436,7 @@ capabilities = ["CAP-VIEW-repository-viewer"]
 and a lookup without collection (any failure 3.5 rule 3 names, `EVIDENCE_SOURCE_FAILED` included) included;
 `2` on any error code below. Warnings, `EVIDENCE_MARKER_INVALID` and `EVIDENCE_SOURCE_UNAVAILABLE` (a report or
 lookup with an unavailable source) included, exit `0` (`1` under `--strict`); the
-notice `EVIDENCE_AREA_NO_MATCH` never changes the exit. A pytest run with an invalid marker exits by its test results;
+notices `EVIDENCE_AREA_NO_MATCH` and `RULE_PLANNED_LINKED` never change the exit. A pytest run with an invalid marker exits by its test results;
 it exits non-zero (`2` serially, as any collection error) only under strict validation or when the project's warning
 filters escalate the warning (**Escalated warning**).
 
@@ -463,6 +455,7 @@ filters escalate the warning (**Escalated warning**).
 | `RULE_EVIDENCE_UNCOLLECTED` | `WARNING` | `devkit_docs.features.evidence.models.errors.RuleEvidenceUncollectedWarning` | `show`: the collection failed with the code the message names; the lookup was printed without tests (3.5 rule 3), for example after `EVIDENCE_SOURCE_FAILED`; `[ACTION]` is that code's. |
 | `RULE_ENTRYPOINT_INVALID` | `WARNING` | `devkit_docs.features.evidence.models.errors.RuleEntrypointInvalidWarning` | `show`: an `Entrypoints:` item left out (3.5 rule 5); `[TARGET]` is `<path>:<line>`. |
 | `EVIDENCE_AREA_NO_MATCH` | `NOTICE` | `devkit_docs.features.evidence.models.errors.EvidenceAreaNoMatchNotice` | `evidence`: `--area` keeps no capability of the selection (3.3 rule 7); `[TARGET]` is `--area` and `[FIX]` names the selection's areas. |
+| `RULE_PLANNED_LINKED` | `NOTICE` | `devkit_docs.features.evidence.models.errors.RulePlannedLinkedNotice` | `evidence` and `show`: a `planned`-marked rule, a malformed marker included, has at least one counted test (3.4 rule 6); `[TARGET]` is `<path>:<line>`; the status stays `planned` and the exit code is unchanged. |
 | `EVIDENCE_MARKER_INVALID` | `WARNING` | `devkit_docs.features.evidence.models.errors.EvidenceMarkerInvalidWarning` | `evidence`: an `invalid` item of the pytest index (3.3 rule 9), or a source key that is not a rule ID, does not resolve or lies outside the source's `capabilities`, or an `invalid` item of a source's index (3.7 rules 4 and 7), its link dropped; the message names the argument or key and its code (`CONTRACT_MARKER_INVALID`, a `DOCS_*` resolution code or `EVIDENCE_SOURCE_OUT_OF_SCOPE`), and the source for a source key; `[TARGET]` is the node ID. |
 | `DOCS_CONFIG_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.base.errors.DocsConfigError` | `evidence` and `show`: a malformed `[[tool.docs.evidence.sources]]` entry, a malformed or unresolved `capabilities` value or one naming a document that is not a capability included, before any collection (3.7 rule 1); the `[tool.docs]` shape itself: `CAP-DOCS-namespaces`. |
 | `DOCS_DOCUMENT_INVALID` | `WARNING` | `devkit_docs.base.errors.DocumentInvalidWarning` | `evidence` and `show`: a file the index left out. |
@@ -486,9 +479,9 @@ def test_two(): ...
 the argument, as in the source example below):
 
 ```text
-[RULE_EVIDENCE: CAP-A-x#first counted=1 excluded=1 conditional=0 status=linked marker=- work=-]
-[RULE_EVIDENCE: CAP-A-x#second counted=0 excluded=0 conditional=0 status=unlinked marker=- work=-]
-[RULE_EVIDENCE: CAP-A-x#third counted=0 excluded=0 conditional=0 status=unlinked marker=- work=-]
+[RULE_EVIDENCE: CAP-A-x#first counted=1 excluded=1 conditional=0 status=linked marker=-]
+[RULE_EVIDENCE: CAP-A-x#second counted=0 excluded=0 conditional=0 status=unlinked marker=-]
+[RULE_EVIDENCE: CAP-A-x#third counted=0 excluded=0 conditional=0 status=unlinked marker=-]
 [EVIDENCE_AREA: a rules=3 linked=1 unlinked=2 planned=0 partial=0]
 [EVIDENCE_SUMMARY: rules=3 covered=1 uncovered=2 linked=1 unlinked=2 planned=0 partial=0 uncollected=0 collected=2 head=0308f4ab4c2e...]
 [PAGE: total=3 offset=0 limit=20 count=3 next=-]
@@ -498,17 +491,17 @@ and `--format json` prints the same report as
 `{"head": "0308f4ab4c2e...", "summary": {"rules": 3, "covered": 1, "uncovered": 2, "uncollected": 0, "collected": 2, "statuses":
 {"linked": 1, "unlinked": 2, "planned": 0, "partial": 0}, "areas": [{"area": "a", "rules": 3, "statuses": {"linked": 1,
 "unlinked": 2, "planned": 0, "partial": 0}}]}, "rules": [{"id": "CAP-A-x#first", "document":
-"CAP-A-x", "status": "linked", "marker": null, "work": null, "tests": [{"node": "tests/test_a.py::test_one",
+"CAP-A-x", "status": "linked", "marker": null, "tests": [{"node": "tests/test_a.py::test_one",
 "counted": true, "reason": null, "conditional": false}, {"node": "tests/test_a.py::test_two", "counted": false,
 "reason": "xfail", "conditional": false}]}, {"id": "CAP-A-x#second", "document": "CAP-A-x", "status": "unlinked",
-"marker": null, "work": null, "tests": []}, {"id": "CAP-A-x#third", "document": "CAP-A-x", "status": "unlinked",
-"marker": null, "work": null, "tests": []}], "total": 3, "offset": 0, "limit": 20, "next": null, "notices": []}`.
+"marker": null, "tests": []}, {"id": "CAP-A-x#third", "document": "CAP-A-x", "status": "unlinked",
+"marker": null, "tests": []}], "total": 3, "offset": 0, "limit": 20, "next": null, "notices": []}`.
 
 `uv run devkit docs show CAP-A-x#first` prints, when rule First cites ADR-a and the capability declares the
 entrypoint `src/x.py`:
 
 ```text
-[RULE_STATUS: CAP-A-x#first status=linked marker=- work=- work_status=- counted=1 excluded=1 conditional=0 document=CAP-A-x document_status=active path=docs/capabilities/a/CAP-A-x.md line=12 name=First]
+[RULE_STATUS: CAP-A-x#first status=linked marker=- counted=1 excluded=1 conditional=0 document=CAP-A-x document_status=active path=docs/capabilities/a/CAP-A-x.md line=12 name=First]
 [RULE_DECISION: CAP-A-x#first decision=ADR-a status=accepted path=docs/decisions/ADR-a.md]
 [RULE_ENTRYPOINT: CAP-A-x#first path=src/x.py source=document]
 [EVIDENCE_TEST: tests/test_a.py::test_one rule=CAP-A-x#first counted=yes reason=- conditional=no source=pytest]
@@ -531,7 +524,7 @@ With a declared source `web` whose index lists `web/a.test.ts::renders` under th
 `uv run devkit docs evidence CAP-A-x#second` prints:
 
 ```text
-[RULE_EVIDENCE: CAP-A-x#second counted=1 excluded=0 conditional=0 status=linked marker=- work=-]
+[RULE_EVIDENCE: CAP-A-x#second counted=1 excluded=0 conditional=0 status=linked marker=-]
 [EVIDENCE_TEST: web/a.test.ts::renders rule=CAP-A-x#second counted=yes reason=- conditional=no source=web]
 [EVIDENCE_AREA: a rules=1 linked=1 unlinked=0 planned=0 partial=0]
 [EVIDENCE_SUMMARY: rules=1 covered=1 uncovered=0 linked=1 unlinked=0 planned=0 partial=0 uncollected=0 collected=3 head=0308f4ab4c2e...]
@@ -544,9 +537,9 @@ and rule Only of CAP-B-y, outside the scope, unlinked, followed on stderr by the
 (exit `0`, `1` under `--strict`):
 
 ```text
-[RULE_EVIDENCE: CAP-A-x#first counted=1 excluded=1 conditional=0 status=linked marker=- work=-]
-[RULE_EVIDENCE: CAP-A-x#second counted=0 excluded=0 conditional=0 status=- marker=- work=-]
-[RULE_EVIDENCE: CAP-B-y#only counted=0 excluded=0 conditional=0 status=unlinked marker=- work=-]
+[RULE_EVIDENCE: CAP-A-x#first counted=1 excluded=1 conditional=0 status=linked marker=-]
+[RULE_EVIDENCE: CAP-A-x#second counted=0 excluded=0 conditional=0 status=- marker=-]
+[RULE_EVIDENCE: CAP-B-y#only counted=0 excluded=0 conditional=0 status=unlinked marker=-]
 [EVIDENCE_AREA: a rules=2 linked=1 unlinked=0 planned=0 partial=0]
 [EVIDENCE_AREA: b rules=1 linked=0 unlinked=1 planned=0 partial=0]
 [EVIDENCE_SUMMARY: rules=3 covered=1 uncovered=1 linked=1 unlinked=1 planned=0 partial=0 uncollected=1 collected=2 head=0308f4ab4c2e...]

@@ -539,3 +539,17 @@ def test_scout_projection_selects_lightweight_family_and_omits_effort(host: str,
     )
     assert metadata["model"] == expected_model
     assert not {"effort", "model_reasoning_effort", "level"} & metadata.keys()
+
+
+def test_the_planning_worker_writes_its_proposal_directory_only() -> None:
+    """SPEC-decouple-planned-rule-markers AC-09: no planned-rules scope; capability rule changes are blueprint
+    drafts, and a merge-base restore is allowed only for files the payload names."""
+    _, body = _contract("planning-worker")
+    assert_rule(
+        body,
+        "allowed: the proposal directory inside the worktree and a new draft proposal for a follow-up",
+        "rule drafts in `target-docs.md`, never in capability documents",
+        "merge-base content",
+        "the payload names as explicit write scope",
+    )
+    assert "the planned rules of this proposal" not in body and "planned rules in the capability files" not in body

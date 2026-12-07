@@ -11,7 +11,7 @@ from devkit_agt.features.worktree import BASE_KEY, UNIT_KEY, branch_marker, loca
 from devkit_core.base.errors import ArgumentError
 from devkit_core.core import GitError, run_git, run_git_text
 from devkit_core.core.frontmatter import parse
-from devkit_docs.base.layout import PROPOSAL_FILE, TARGET_DOCS, unnamespaced
+from devkit_docs.base.layout import PROPOSAL_FILE
 
 from devkit_spec.base.axes import PROPOSAL_WORKFLOW, SPEC_WORKFLOW_PREFIX
 from devkit_spec.base.errors import (
@@ -138,13 +138,7 @@ def derive_scope(root: Path, tip: str, unit: str, base: str) -> list[dict[str, A
     workflow = (parse(text).data or {}).get("workflow", "")
     entries: list[dict[str, Any]] = [{"path": unit, "source": "unit"}]
     if workflow == PROPOSAL_WORKFLOW:
-        blueprint = f"{unit}/{TARGET_DOCS}"
-        if blueprint in paths:
-            # Planning writes its planned rules in the capability files its blueprint targets.
-            for target in parse_targets(read(root, tip, blueprint), blueprint):
-                file = target.file.strip()
-                if file and unnamespaced(file).startswith("docs/capabilities/"):
-                    entries.append({"path": prefix(file), "source": "planned-rules"})
+        # Planning writes its proposal directory only; rule drafts stay in target-docs.md (ADR-blueprint-held-direction).
         return entries
     if not isinstance(workflow, str) or not workflow.startswith(SPEC_WORKFLOW_PREFIX):
         raise WorkerScopeUnresolvedError(f"Unsupported workflow: {workflow}")

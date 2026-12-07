@@ -2,7 +2,7 @@
 
 Rule IDs here are fixture IDs: CAP-A-x (rules ``first`` and ``second``, alias CAP-A-old) and CAP-B-y (rule
 ``only``). ``write_status_project`` adds CAP-S-z (alias CAP-S-old) for rule status and ``devkit docs show``: rules
-``planned`` (``[planned: PROP-x]``, citing ADR-a, PADR-b, the unresolved ADR-gone, the superseded ADR-c and ADR-a again, with an
+``planned`` (``[planned]``, citing ADR-a, PADR-b, the unresolved ADR-gone, the superseded ADR-c and ADR-a again, with an
 ``Entrypoints:`` line), ``partial``, ``covered``, ``bare`` and ``wide`` (invalid entrypoints and a fenced
 lookalike), the documents ADR-a, ADR-c, PROP-x and PADR-b and the file ``src/z.py``.
 """
@@ -89,7 +89,7 @@ CAP_S = textwrap.dedent(
 
     ## 3. Rules
 
-    1. **Planned**: [planned: PROP-x] the planned rule follows `ADR-a`, `PADR-b`, `ADR-gone`, `ADR-c` and `ADR-a`.
+    1. **Planned**: [planned] the planned rule follows `ADR-a`, `PADR-b`, `ADR-gone`, `ADR-c` and `ADR-a`.
        Entrypoints: `src/z.py`
     2. **Partial**: [partial] the partial rule.
     3. **Covered**: the covered rule.

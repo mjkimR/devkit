@@ -15,7 +15,10 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
+from devkit.advisory import AdvisoryError
+
 from devkit_docs.features.documents import PARTIAL, PLANNED, Document, Rule, living_status
+from devkit_docs.features.evidence.models.errors import RulePlannedLinkedNotice
 from devkit_docs.features.evidence.models.evidence import EvidenceTest
 
 LINKED = "linked"
@@ -54,3 +57,16 @@ def scoped_status(
     scope holds its capability) and that status would be ``unlinked``."""
     status = rule_status(rule, tests, planned=planned)
     return None if uncollected and status == UNLINKED else status
+
+
+def planned_linked(rule_id: str, rule: Rule, tests: Sequence[EvidenceTest] | None, path: str) -> AdvisoryError | None:
+    """``RULE_PLANNED_LINKED`` when ``rule`` (``rule_id``, in the document at ``path``) is marked ``planned``, a
+    malformed marker included, and at least one of its collected ``tests`` counts; ``None`` otherwise or without a
+    collection (``ADR-bare-planned-markers``)."""
+    counted = sum(test.counted for test in tests or ())
+    if rule.marker != PLANNED or not counted:
+        return None
+    noun = "test" if counted == 1 else "tests"
+    return RulePlannedLinkedNotice(
+        f"{rule_id} is marked planned but has {counted} counted {noun}", target_files=[f"{path}:{rule.line}"]
+    )

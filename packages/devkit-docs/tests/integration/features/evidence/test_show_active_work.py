@@ -20,7 +20,7 @@ X = "docs/capabilities/a/CAP-A-x.md"
 Y = "docs/capabilities/a/CAP-A-y.md"
 CAP_X = (
     "---\nid: CAP-A-x\ntitle: X\nsummary: S.\nstatus: active\naliases: [CAP-A-old]\n---\n# [CAP-A-x] X\n\n"
-    "## 3. Rules\n\n1. **First**: the first rule.\n2. **Second**: [planned: SPEC-b] the second rule.\n"
+    "## 3. Rules\n\n1. **First**: the first rule.\n2. **Second**: [planned] the second rule.\n"
 )
 SPEC_B = item("SPEC-b", "spec", "in-progress", "dev-b", (X, "reconcile"))
 
@@ -94,7 +94,7 @@ def test_rules_carry_their_capability_s_active_work_once(
     ]
     assert "[RULE_SHOW: rules=2 documents=1 collected=0 head=-]" in lines
     second = next(line for line in lines if line.startswith("[RULE_STATUS: CAP-A-x#second"))
-    assert "marker=planned work=SPEC-b" in second
+    assert "marker=planned counted=" in second and " work=" not in second
     assert len(runs) == 1
     install(monkeypatch, spec=returning())
     quiet = _show(project, "CAP-A-x#second")

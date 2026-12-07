@@ -93,135 +93,105 @@ def test_milestone_membership_counts_a_member_written_with_an_alias(tmp_path: Pa
     assert len(warnings) == 1 and "PROP-member" in warnings[0].message
 
 
+PATH = "docs/capabilities/a/CAP-A-x.md"
+
+
 def _planned_workspace(root: Path) -> None:
     (root / ".devkit/managed/spec").mkdir(parents=True)
-    for slug, status in (("draft", "draft"), ("reviewing", "reviewing"), ("accepted", "accepted")):
-        _proposal(root, slug, status)
+    _proposal(root, "accepted", "accepted")
     _proposal(root, "rejected", "rejected")
-    for slug, status in (
-        ("draft-spec", "draft"),
-        ("planned-spec", "planned"),
-        ("running", "in-progress"),
-        ("done", "completed"),
-        ("handed", "completed"),
-    ):
-        write(root, f"specs/2026-12/20261201-{slug}/spec.md", f"---\nid: SPEC-{slug}\nstatus: {status}\n---\n# x\n")
+    write(root, "specs/2026-12/20261201-done/spec.md", "---\nid: SPEC-done\nstatus: completed\n---\n# x\n")
     write(
         root,
-        "docs/capabilities/a/CAP-A-x.md",
+        PATH,
         "---\nid: CAP-A-x\nstatus: active\n---\n"
-        "1. **No ID**: [planned] text\n"  # line 5
-        "2. **Wrong Kind**: [planned: ADR-x] text\n"
-        "3. **Rejected**: [planned: PROP-rejected] text\n"
-        "4. **Completed**: [planned: SPEC-done] text\n"
-        "5. **Missing**: [planned: PROP-missing] text\n"
-        "6. **Handed**: [planned: PROP-handed] text\n"
-        "7. **Partial Arg**: [partial: PROP-x] text\n"
-        "8. **Open Draft**: [planned: PROP-draft] text\n"
-        "9. **Open Reviewing**: [planned: PROP-reviewing] text\n"
-        "10. **Open Accepted**: [planned: PROP-accepted] text\n"
-        "11. **Open Spec**: [planned: SPEC-draft-spec] text\n"
-        "12. **Open Planned**: [planned: SPEC-planned-spec] text\n"
-        "13. **Open Running**: [planned: SPEC-running] text\n"
-        "14. **Partial**: [partial] holds on macOS only\n"
-        "15. **Current**: text\n"
-        "16. **Review Arg**: [review: guidance] text\n"
-        "17. **Review**: [review] judged by review\n",
+        "1. **Bare**: [planned] text\n"  # line 5
+        "2. **Legacy Open**: [planned: PROP-accepted] text\n"
+        "3. **Legacy Rejected**: [planned: PROP-rejected] text\n"
+        "4. **Legacy Done**: [planned: SPEC-done] text\n"
+        "5. **Empty**: [planned:] text\n"
+        "6. **Partial Arg**: [partial: PROP-x] text\n"
+        "7. **Partial**: [partial] holds on macOS only\n"
+        "8. **Current**: text\n"
+        "9. **Review**: [review] judged by review\n",
     )
+    write(root, "docs/capabilities/b/CAP-B-y.md", "---\nid: CAP-B-y\nstatus: active\n---\n1. **Later**: [planned] x\n")
+    write(root, "src/live.py", "")
+    planned = "---\nid: {id}\nstatus: {status}\n{extra}---\n# x\n"
+    for path, document_id, status, extra in (
+        ("docs/capabilities/c/CAP-C-live.md", "CAP-C-live", "planned", "entrypoints:\n  - src/live.py\n  - src/\n"),
+        ("docs/capabilities/c/CAP-C-half.md", "CAP-C-half", " Planned ", "entrypoints: [src/live.py, src/gone.py]\n"),
+        ("docs/capabilities/c/CAP-C-none.md", "CAP-C-none", "planned", ""),
+        ("docs/capabilities/c/CAP-C-old.md", "CAP-C-old", "retired", "entrypoints: [src/live.py]\n"),
+        ("docs/usecases/c/UC-later.md", "UC-later", "planned", ""),
+    ):
+        write(root, path, planned.format(id=document_id, status=status, extra=extra))
 
 
-@pytest.mark.contract("CAP-GOV-spec-rules#planned-rule-notices", "CAP-GOV-spec-rules#open-work-is-silent")
-def test_planned_rule_markers_raise_notices_for_missing_and_ended_work(tmp_path: Path) -> None:
+@pytest.mark.contract("CAP-GOV-spec-rules#planned-rule-notices")
+def test_planned_inventory_notices_read_no_work_status(tmp_path: Path) -> None:
+    """``SPEC-decouple-planned-rule-markers`` AC-06."""
     bare = tmp_path / "bare"
-    write(bare, "docs/capabilities/a/CAP-A-y.md", "---\nid: CAP-A-y\n---\n1. **A**: [planned] text\n")
+    write(bare, "docs/capabilities/a/CAP-A-y.md", "---\nid: CAP-A-y\n---\n1. **A**: [planned: X] text\n")
     assert planned_rules(bare) is None  # no spec bundle: left alone
     _planned_workspace(tmp_path)
     found = planned_rules(tmp_path)
     assert found is not None
-    path = "docs/capabilities/a/CAP-A-x.md"
     assert [(n.code, n.level, n.message, n.target_files) for n in found] == [
+        ("SPEC_PLANNED_MALFORMED", Level.NOTICE, "CAP-A-x#legacy-open has a malformed planned marker", (f"{PATH}:6",)),
         (
-            "SPEC_PLANNED_WITHOUT_WORK",
+            "SPEC_PLANNED_MALFORMED",
             Level.NOTICE,
-            "CAP-A-x#no-id is planned without a proposal or spec",
-            (f"{path}:5",),
+            "CAP-A-x#legacy-rejected has a malformed planned marker",
+            (f"{PATH}:7",),
+        ),
+        ("SPEC_PLANNED_MALFORMED", Level.NOTICE, "CAP-A-x#legacy-done has a malformed planned marker", (f"{PATH}:8",)),
+        ("SPEC_PLANNED_MALFORMED", Level.NOTICE, "CAP-A-x#empty has a malformed planned marker", (f"{PATH}:9",)),
+        ("SPEC_PARTIAL_MALFORMED", Level.NOTICE, "CAP-A-x#partial-arg has a malformed partial marker", (f"{PATH}:10",)),
+        (
+            "SPEC_PLANNED_DOCUMENT_LIVE",
+            Level.NOTICE,
+            "CAP-C-live is status: planned but all of its entrypoints exist",
+            ("docs/capabilities/c/CAP-C-live.md",),
         ),
         (
-            "SPEC_PLANNED_WITHOUT_WORK",
+            "SPEC_PLANNED_INVENTORY",
             Level.NOTICE,
-            "CAP-A-x#wrong-kind is planned without a proposal or spec",
-            (f"{path}:6",),
+            "planned inventory: 6 planned rules, 2 partial rules, 4 planned documents",
+            ("CAP-A-x", "CAP-B-y"),
         ),
-        (
-            "SPEC_PLANNED_WORK_ENDED",
-            Level.NOTICE,
-            "CAP-A-x#rejected is planned for PROP-rejected, which is rejected",
-            (f"{path}:7",),
-        ),
-        (
-            "SPEC_PLANNED_WORK_ENDED",
-            Level.NOTICE,
-            "CAP-A-x#completed is planned for SPEC-done, which is completed",
-            (f"{path}:8",),
-        ),
-        (
-            "SPEC_PLANNED_WORK_ENDED",
-            Level.NOTICE,
-            "CAP-A-x#missing is planned for PROP-missing, which does not exist",
-            (f"{path}:9",),
-        ),
-        (
-            "SPEC_PLANNED_WORK_ENDED",
-            Level.NOTICE,
-            "CAP-A-x#handed is planned for PROP-handed, which is completed",
-            (f"{path}:10",),
-        ),
-        ("SPEC_PARTIAL_MALFORMED", Level.NOTICE, "CAP-A-x#partial-arg has a malformed partial marker", (f"{path}:11",)),
     ]
-    assert not any("review" in n.message for n in found)  # [review] is rule text (ADR-opt-in-contract-links)
+    codes = {n.code for n in found}
+    assert not codes & {"SPEC_PLANNED_WITHOUT_WORK", "SPEC_PLANNED_WORK_ENDED", "SPEC_REVIEW_MALFORMED"}
+    assert "bare-planned" not in " ".join(n.message for n in found)
+    fix = found[0].fix or ""
+    assert "Write a bare [planned]" in fix and "open proposal or spec" in fix and "spec-sync or close" in fix
     assert all(n.fix for n in found)
+
+
+@pytest.mark.contract("CAP-GOV-spec-rules#planned-rule-notices")
+def test_the_inventory_needs_planned_direction_and_names_no_capability_without_a_planned_rule(tmp_path: Path) -> None:
+    (tmp_path / ".devkit/managed/spec").mkdir(parents=True)
+    write(tmp_path, "docs/capabilities/a/CAP-A-x.md", "---\nid: CAP-A-x\nstatus: active\n---\n1. **A**: text\n")
+    assert planned_rules(tmp_path) is None
+    write(tmp_path, "docs/capabilities/a/CAP-A-x.md", "---\nid: CAP-A-x\nstatus: active\n---\n1. **A**: [partial] x\n")
+    (inventory,) = planned_rules(tmp_path) or []
+    assert (inventory.code, inventory.target_files) == ("SPEC_PLANNED_INVENTORY", ())
+    assert inventory.message == "planned inventory: 0 planned rules, 1 partial rules, 0 planned documents"
 
 
 @pytest.mark.contract("CAP-GOV-spec-rules#never-blocking", "CAP-GOV-spec-rules#planned-rule-notices")
 def test_the_hygiene_run_shows_planned_rule_notices_and_exits_zero(tmp_path: Path) -> None:
     _planned_workspace(tmp_path)
-    before = (tmp_path / "docs/capabilities/a/CAP-A-x.md").read_text()
+    before = (tmp_path / PATH).read_text()
     result = CliRunner().invoke(devkit_cli, ["rules", "check", "-p", "hygiene", "-w", str(tmp_path)])
     assert result.exit_code == 0
-    assert "(SPEC_PLANNED_WITHOUT_WORK) CAP-A-x#no-id is planned without a proposal or spec" in result.stderr
-    assert "(SPEC_PLANNED_WORK_ENDED) CAP-A-x#rejected is planned for PROP-rejected" in result.stderr
+    assert "(SPEC_PLANNED_MALFORMED) CAP-A-x#legacy-open has a malformed planned marker" in result.stderr
     assert "(SPEC_PARTIAL_MALFORMED) CAP-A-x#partial-arg" in result.stderr
-    assert "SPEC_REVIEW_MALFORMED" not in result.stderr
-    assert "[TARGET] docs/capabilities/a/CAP-A-x.md:5" in result.stderr
-    assert "CAP-A-x#open-" not in result.stderr
-    assert (tmp_path / "docs/capabilities/a/CAP-A-x.md").read_text() == before
+    assert "(SPEC_PLANNED_DOCUMENT_LIVE) CAP-C-live" in result.stderr
+    assert "(SPEC_PLANNED_INVENTORY) planned inventory" in result.stderr
+    assert "SPEC_PLANNED_WORK_ENDED" not in result.stderr and "SPEC_PLANNED_WITHOUT_WORK" not in result.stderr
+    assert f"[TARGET] {PATH}:6" in result.stderr
+    assert (tmp_path / PATH).read_text() == before
     linter = CliRunner().invoke(devkit_cli, ["rules", "check", "-p", "linter", "-w", str(tmp_path)])
     assert "SPEC_PLANNED" not in linter.stderr
-
-
-@pytest.mark.contract("CAP-DLV-proposal-planning#planning-writes-planned-rules")
-def test_a_planned_rule_on_the_base_names_an_accepted_proposal_or_open_spec(tmp_path: Path) -> None:
-    (tmp_path / ".devkit/managed/spec").mkdir(parents=True)
-    _proposal(tmp_path, "accepted", "accepted")
-    _proposal(tmp_path, "rejected", "rejected")
-    for slug, status in (("open", "in-progress"), ("done", "completed")):
-        write(tmp_path, f"specs/2026-12/20261201-{slug}/spec.md", f"---\nid: SPEC-{slug}\nstatus: {status}\n---\n")
-    write(
-        tmp_path,
-        "docs/capabilities/a/CAP-A-p.md",
-        "---\nid: CAP-A-p\nstatus: active\n---\n"
-        "1. **Current**: text\n"
-        "2. **New**: [planned: PROP-accepted] text\n"
-        "3. **Changed**: [planned: SPEC-open] Replaces **Current**. text\n"
-        "4. **Bare**: [planned] text\n"
-        "5. **Rejected**: [planned: PROP-rejected] text\n"
-        "6. **Delivered**: [planned: SPEC-done] text\n"
-        "7. **Unknown**: [planned: PROP-unknown] text\n",
-    )
-    found = planned_rules(tmp_path) or []
-    assert [(n.code, n.message.split(" ")[0]) for n in found] == [
-        ("SPEC_PLANNED_WITHOUT_WORK", "CAP-A-p#bare"),
-        ("SPEC_PLANNED_WORK_ENDED", "CAP-A-p#rejected"),
-        ("SPEC_PLANNED_WORK_ENDED", "CAP-A-p#delivered"),
-        ("SPEC_PLANNED_WORK_ENDED", "CAP-A-p#unknown"),
-    ]

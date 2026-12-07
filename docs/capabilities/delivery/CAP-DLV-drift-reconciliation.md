@@ -42,7 +42,8 @@ semantic drift; they are navigation/scope aids.
    investigation gaps. In a devkit-spec repository the playbook MUST review each selected capability rule by rule
    and MUST cite each mismatch by its rule ID; the rule's collected `contract` tests from `devkit docs evidence`
    (`CAP-DOCS-contract-evidence`) are supporting evidence for it, not a requirement. It MUST read a rule marked
-   `[planned: <ID>]` as accepted direction, not drift.
+   `[planned]` or a document with `status: planned` as direction, not drift, and MUST report as a finding one whose
+   behavior the implementation already shows (a stale marker); entrypoints and Git age only select candidates.
 3. Missing tools, malformed documents, absent entrypoints, unavailable checks and insufficient evidence MUST be
    recorded as named coverage gaps with reasons, never as mismatches; a capability rule without a counted `contract`
    test is neither a mismatch nor a coverage gap. The playbook MUST NOT treat a deterministic failure as proof of more

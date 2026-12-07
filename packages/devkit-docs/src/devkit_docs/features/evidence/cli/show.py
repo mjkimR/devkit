@@ -4,8 +4,8 @@ document's metadata, and the active work of both (``ADR-rule-show``, ``ADR-activ
 Text output, first the result lines of every rule and document in argument order, then the active work, then the
 summary, then the rule texts:
 
-- ``[RULE_STATUS: <rule ID> status= marker= work= work_status= counted= excluded= conditional= document=
-  document_status= path= line= name=]``, with ``alias=<alias>`` when the argument used one;
+- ``[RULE_STATUS: <rule ID> status= marker= counted= excluded= conditional= document= document_status= path= line=
+  name=]``, with ``alias=<alias>`` when the argument used one;
 - ``[RULE_DECISION: <rule ID> decision= status= path=]`` per cited decision;
 - ``[RULE_ENTRYPOINT: <rule ID> path= source=rule|document]`` per entrypoint;
 - ``[EVIDENCE_TEST: <node ID> rule= counted= reason= conditional= source=]`` per collected test;
@@ -48,8 +48,6 @@ def _echo_rule(lookup: RuleLookup) -> None:
             rule_id,
             status=lookup.status,
             marker=lookup.rule.marker,
-            work=lookup.rule.work,
-            work_status=lookup.work_status,
             counted=lookup.counted,
             excluded=lookup.excluded,
             conditional=lookup.conditional,

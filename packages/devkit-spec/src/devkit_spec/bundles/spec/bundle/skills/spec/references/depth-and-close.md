@@ -20,8 +20,10 @@ Only a party that can talk to the user closes; a worker or Cloud Agent records a
 | Close | When | Steps | Who decides |
 | --- | --- | --- | --- |
 | Depth escalation | A `session` or `spec` task needs its direction decided first | Add a draft proposal under a new slug, with what the attempt learned in its `materials/` | You (`depth_escalation = ask`: the user confirms) |
-| Supersede | An accepted proposal's direction is wrong | Add a draft proposal under a new slug with `--supersedes PROP-<old>` and the attempt's material in `materials/`; delete the old accepted proposal and its planned rules (`devkit docs refs PROP-<old> --direction in`) in the same commit | The user |
-| Abandon | The accepted work is dropped | Write a rejection ADR and delete the accepted proposal and its planned rules (`devkit docs refs PROP-<slug> --direction in`) in the same commit | The user |
+| Supersede | An accepted proposal's direction is wrong | Add a draft proposal under a new slug with `--supersedes PROP-<old>` and the attempt's material in `materials/`; delete the old accepted proposal and its legacy planned rules in the same commit | The user |
+| Abandon | The accepted work is dropped | Write a rejection ADR and delete the accepted proposal and its legacy planned rules in the same commit | The user |
+
+A close changes no capability file except legacy planned rules: a `[planned]` marker names no work, so `devkit docs refs` does not find them. For a supersede or abandon of an accepted proposal, or an abandon of a spec whose rules still carry its ID, delete each rule whose marker names the closed work, found with `rg -n '\[planned: (PROP|SPEC)-<slug>\]' docs/`.
 
 1. After [feedback retirement](feedback-retirement.md) and the prerequisite disposition in [repository Backlog](backlog.md), commit the close directly to the base as Backlog work. A new draft returns to Backlog and starts only on an explicit task instruction.
 2. Close the dev PR and remote branch (`gh pr close`, `git push <remote> --delete dev-<slug>`).

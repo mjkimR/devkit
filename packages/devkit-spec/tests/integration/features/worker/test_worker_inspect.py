@@ -533,7 +533,8 @@ def test_planning_scope_is_only_proposal(repo: Path) -> None:
     assert result["scope"] == [{"path": proposal, "source": "unit"}]
 
 
-def test_planning_scope_adds_the_capability_files_its_blueprint_targets(repo: Path) -> None:
+def test_planning_scope_is_the_proposal_directory_whatever_its_blueprint_targets(repo: Path) -> None:
+    """``SPEC-decouple-planned-rule-markers`` AC-07: no ``planned-rules`` source."""
     git(repo, "checkout", "-qb", "plan-example")
     git(repo, "config", "branch.plan-example.devkitBase", "main")
     proposal = "docs/proposals/PROP-example"
@@ -547,11 +548,7 @@ def test_planning_scope_adds_the_capability_files_its_blueprint_targets(repo: Pa
     write(repo, f"{proposal}/envelopes/worker-01.yaml", "kind: worker\nstage: plan\nstatus: completed\n")
     returned = commit(repo)
     result = inspect(repo, base=returned, runner=passed)
-    assert result["scope"] == [
-        {"path": proposal, "source": "unit"},
-        {"path": "docs/capabilities/a/CAP-A-x.md", "source": "planned-rules"},
-        {"path": "docs/packages/p/capabilities/b/CAP-B-y.md", "source": "planned-rules"},
-    ]
+    assert result["scope"] == [{"path": proposal, "source": "unit"}]
 
 
 def test_scope_file_unknown_ref_and_notice_cli(repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:

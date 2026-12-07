@@ -2,7 +2,7 @@
 ``devkit docs show`` with a stubbed collection run (``SPEC-opt-in-contract-evidence`` AC-01 to AC-05 and AC-11).
 
 Fixture capabilities: CAP-A-x (area ``alpha``) with First (one counted test), Second (no test) and Third (``[partial]``);
-CAP-B-y (area ``beta``) with Only (no test) and Later (``[planned: SPEC-b]``); CAP-R-r (no area) with Review
+CAP-B-y (area ``beta``) with Only (no test) and Later (``[planned]``); CAP-R-r (no area) with Review
 (``[review]`` text, a skipped test), Tested (``[review]`` text, a counted test) and Odd (``[review: guidance]`` text).
 """
 
@@ -34,7 +34,7 @@ CAP_A = _capability(
     "alpha",
     "1. **First**: the first rule.\n2. **Second**: the second rule.\n3. **Third**: [partial] the third rule.\n",
 )
-CAP_B = _capability("CAP-B-y", "beta", "1. **Only**: the only rule.\n2. **Later**: [planned: SPEC-b] the later rule.\n")
+CAP_B = _capability("CAP-B-y", "beta", "1. **Only**: the only rule.\n2. **Later**: [planned] the later rule.\n")
 CAP_R = _capability(
     "CAP-R-r",
     None,
@@ -105,11 +105,11 @@ def test_evidence_reports_link_presence_statuses(project: Path, runs: list[Path]
     result = _run(project, "evidence", "-n", "0")
     assert result.exit_code == 0, result.output
     assert result.stdout.splitlines() == [
-        "[RULE_EVIDENCE: CAP-A-x#first counted=1 excluded=0 conditional=0 status=linked marker=- work=-]",
-        "[RULE_EVIDENCE: CAP-A-x#second counted=0 excluded=0 conditional=0 status=unlinked marker=- work=-]",
-        "[RULE_EVIDENCE: CAP-A-x#third counted=0 excluded=0 conditional=0 status=partial marker=partial work=-]",
-        "[RULE_EVIDENCE: CAP-B-y#only counted=0 excluded=0 conditional=0 status=unlinked marker=- work=-]",
-        "[RULE_EVIDENCE: CAP-B-y#later counted=0 excluded=0 conditional=0 status=planned marker=planned work=SPEC-b]",
+        "[RULE_EVIDENCE: CAP-A-x#first counted=1 excluded=0 conditional=0 status=linked marker=-]",
+        "[RULE_EVIDENCE: CAP-A-x#second counted=0 excluded=0 conditional=0 status=unlinked marker=-]",
+        "[RULE_EVIDENCE: CAP-A-x#third counted=0 excluded=0 conditional=0 status=partial marker=partial]",
+        "[RULE_EVIDENCE: CAP-B-y#only counted=0 excluded=0 conditional=0 status=unlinked marker=-]",
+        "[RULE_EVIDENCE: CAP-B-y#later counted=0 excluded=0 conditional=0 status=planned marker=planned]",
         "[EVIDENCE_AREA: alpha rules=3 linked=1 unlinked=1 planned=0 partial=1]",
         "[EVIDENCE_AREA: beta rules=2 linked=0 unlinked=1 planned=1 partial=0]",
         "[EVIDENCE_SUMMARY: rules=5 covered=1 uncovered=4 linked=1 unlinked=2 planned=1 partial=1 uncollected=0 collected=4 head=-]",
@@ -210,9 +210,9 @@ def test_a_review_bracket_is_rule_text_in_reports(tmp_path: Path, runs: list[Pat
     result = _run(project, "evidence", "CAP-R-r", "--strict")
     assert result.exit_code == 0, result.output
     assert result.stdout.splitlines()[:3] == [
-        "[RULE_EVIDENCE: CAP-R-r#review counted=0 excluded=1 conditional=0 status=unlinked marker=- work=-]",
-        "[RULE_EVIDENCE: CAP-R-r#tested counted=1 excluded=0 conditional=0 status=linked marker=- work=-]",
-        "[RULE_EVIDENCE: CAP-R-r#odd counted=0 excluded=0 conditional=0 status=unlinked marker=- work=-]",
+        "[RULE_EVIDENCE: CAP-R-r#review counted=0 excluded=1 conditional=0 status=unlinked marker=-]",
+        "[RULE_EVIDENCE: CAP-R-r#tested counted=1 excluded=0 conditional=0 status=linked marker=-]",
+        "[RULE_EVIDENCE: CAP-R-r#odd counted=0 excluded=0 conditional=0 status=unlinked marker=-]",
     ]
     assert "RULE_REVIEW_TESTED" not in result.stderr
     shown = json.loads(_run(project, "show", "CAP-R-r#tested", "--format", "json").stdout)

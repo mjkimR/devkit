@@ -73,10 +73,10 @@ def test_untested_rules_of_the_scope_are_uncollected(tmp_path: Path, runs: list[
     result = docs(project, "evidence", "-n", "0")
     assert result.exit_code == 0, result.output
     assert result.stdout.splitlines()[:6] == [
-        "[RULE_EVIDENCE: CAP-A-x#first counted=1 excluded=0 conditional=0 status=linked marker=- work=-]",
-        "[RULE_EVIDENCE: CAP-A-x#second counted=0 excluded=0 conditional=0 status=- marker=- work=-]",
-        "[RULE_EVIDENCE: CAP-A-x#third counted=0 excluded=0 conditional=0 status=partial marker=partial work=-]",
-        "[RULE_EVIDENCE: CAP-B-y#only counted=0 excluded=0 conditional=0 status=unlinked marker=- work=-]",
+        "[RULE_EVIDENCE: CAP-A-x#first counted=1 excluded=0 conditional=0 status=linked marker=-]",
+        "[RULE_EVIDENCE: CAP-A-x#second counted=0 excluded=0 conditional=0 status=- marker=-]",
+        "[RULE_EVIDENCE: CAP-A-x#third counted=0 excluded=0 conditional=0 status=partial marker=partial]",
+        "[RULE_EVIDENCE: CAP-B-y#only counted=0 excluded=0 conditional=0 status=unlinked marker=-]",
         "[EVIDENCE_AREA: alpha rules=3 linked=1 unlinked=0 planned=0 partial=1]",
         "[EVIDENCE_AREA: beta rules=1 linked=0 unlinked=1 planned=0 partial=0]",
     ]

@@ -10,14 +10,15 @@ A rule's extent runs from its item line to where its list item ends: before the 
 neither indented nor a list item, or at the end of the body. Its ``end_line`` is the last non-blank line of that
 extent. IDs are computed on every parse; no anchor stores them.
 
-A rule's marker (``ADR-rule-markers``) is read from its item line as the prose scanner masks it
+A rule's marker (``ADR-bare-planned-markers``) is read from its item line as the prose scanner masks it
 (``markdown.visible_lines``), right after the closing ``**`` of the bold span: one ``:`` or none, whitespace, then
-``[planned`` or ``[partial`` with the keyword followed by ``]``, ``:`` or whitespace. ``[planned: <ID>]`` with exactly
-one document ID and a bare ``[partial]`` are valid; any other bracket opening with a keyword there (no ID, several IDs,
-a wrong separator, an argument on ``partial``, no closing ``]``) is still a marker of that keyword, malformed and
-without work. A bracket opening with any other word, the retired ``[review]`` included
-(``ADR-opt-in-contract-links``), is rule text. A bracket followed by ``:`` is a link label the scanner masks, so it is never a marker. Only the first
-bracket counts; the slug comes from the bold span alone.
+``[planned`` or ``[partial`` with the keyword followed by ``]``, ``:`` or whitespace. Only a bare ``[planned]`` or
+``[partial]`` is valid; any other bracket opening with a keyword there (an argument, a legacy ``[planned: <ID>]``
+included, a wrong separator, no closing ``]``) is still a marker of that keyword, malformed. A marker names no work
+item, and the text inside its bracket yields no reference: ``marker_spans`` gives each marker's offsets so the parser
+drops what the prose scanner found there. A bracket opening with any other word, the retired ``[review]`` included
+(``ADR-opt-in-contract-links``), is rule text. A bracket followed by ``:`` is a link label the scanner masks, so it is
+never a marker. Only the first bracket counts; the slug comes from the bold span alone.
 """
 
 from __future__ import annotations
@@ -27,7 +28,7 @@ from dataclasses import dataclass, replace
 
 from devkit_agt.features.rules.models.markdown import LineKind, scan
 
-from devkit_docs.features.documents.models.ids import ID_SOURCE, rule_slug
+from devkit_docs.features.documents.models.ids import rule_slug
 from devkit_docs.features.documents.models.markdown import visible_lines
 from devkit_docs.features.documents.models.model import Rule
 
@@ -39,17 +40,13 @@ _ENDING_KINDS = (LineKind.PROSE, LineKind.FENCE, LineKind.COMMENT)
 PLANNED = "planned"
 PARTIAL = "partial"
 _MARKER = re.compile(r"(?::)?[ \t]+\[(planned|partial)(?=[\]: \t])")
-_PLANNED_WORK = re.compile(rf":[ \t]*({ID_SOURCE})[ \t]*")
 
 
 @dataclass(frozen=True, slots=True)
 class MarkerSpan:
-    """Where a valid ``planned`` marker's work ID is written: its 1-based ``line`` and ``column`` and its ``start`` and
-    ``end`` character offsets in the document text."""
+    """Where a marker's bracket is written: its ``start`` and ``end`` character offsets in the document text, from
+    the ``[`` to after the closing ``]`` (or to the end of the item line when it has none)."""
 
-    work: str
-    line: int
-    column: int
     start: int
     end: int
 
@@ -62,7 +59,7 @@ def capability_rules(text: str, *, start: int = 0, first_line: int = 1) -> tuple
 def rules_with_markers(
     text: str, *, start: int = 0, first_line: int = 1
 ) -> tuple[tuple[Rule, ...], tuple[MarkerSpan, ...]]:
-    """The rules of the body ``text[start:]`` with their markers, and the span of each valid ``planned`` work ID."""
+    """The rules of the body ``text[start:]`` with their markers, and the bracket span of each marker."""
     rules: list[Rule] = []
     spans: list[MarkerSpan] = []
     masked: dict[int, str] | None = None
@@ -92,30 +89,25 @@ def rules_with_markers(
                 name, last = match.group(1), scanned.number
                 if masked is None:
                     masked = {v.number: v.text for v in visible_lines(text, start=start, first_line=first_line)}
-                current, column = _marked(Rule(rule_slug(name), name, last, last), masked.get(last, ""), match.end())
-                if current.work is not None and column is not None:
-                    offset = scanned.offset + column
-                    spans.append(MarkerSpan(current.work, last, column + 1, offset, offset + len(current.work)))
+                current, bracket = _marked(Rule(rule_slug(name), name, last, last), masked.get(last, ""), match.end())
+                if bracket is not None:
+                    spans.append(MarkerSpan(scanned.offset + bracket[0], scanned.offset + bracket[1]))
     if current is not None:
         rules.append(replace(current, end_line=last))
     return tuple(rules), tuple(spans)
 
 
-def _marked(rule: Rule, masked: str, after: int) -> tuple[Rule, int | None]:
+def _marked(rule: Rule, masked: str, after: int) -> tuple[Rule, tuple[int, int] | None]:
     """``rule`` with the marker its masked item line ``masked`` holds right after offset ``after`` (the bold span),
-    and the 0-based column of a valid ``planned`` marker's work ID."""
+    and the 0-based columns of the marker's bracket (``[`` to after ``]``, or to the line end without one)."""
     found = _MARKER.match(masked, after)
     if found is None:
         return rule, None
     keyword, opened = found.group(1), found.end()
+    bracket = opened - len(keyword) - 1
     close = masked.find("]", opened)
     if close >= 0 and masked.startswith(":", close + 1):
         return rule, None  # a link label; the scanner masks it already
     if close < 0:
-        return replace(rule, marker=keyword, malformed=True), None
-    if keyword == PARTIAL:
-        return replace(rule, marker=keyword, malformed=bool(masked[opened:close].strip())), None
-    work = _PLANNED_WORK.fullmatch(masked, opened, close)
-    if work is None:
-        return replace(rule, marker=PLANNED, malformed=True), None
-    return replace(rule, marker=PLANNED, work=work.group(1)), work.start(1)
+        return replace(rule, marker=keyword, malformed=True), (bracket, len(masked))
+    return replace(rule, marker=keyword, malformed=bool(masked[opened:close].strip())), (bracket, close + 1)

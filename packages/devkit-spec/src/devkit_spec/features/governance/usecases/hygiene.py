@@ -7,11 +7,12 @@ hygiene`` calls ``rejected_proposals(root)``, which reports each one as a ``SPEC
 whose fix applies the same procedure and reverts what the merged Planning branch changed outside the proposal
 directory. A project without the ``spec`` bundle is left alone.
 
-``planned_rules(root)``, the ``spec-planned-rules`` extension, reports the markers of capability rules
-(``ADR-rule-markers``, ``CAP-GOV-spec-rules`` section 3.18) as notices: ``SPEC_PLANNED_WITHOUT_WORK`` for a
-``planned`` marker without a proposal or spec ID, ``SPEC_PLANNED_WORK_ENDED`` for one whose work is a rejected
-proposal, a completed spec or nothing, and ``SPEC_PARTIAL_MALFORMED`` for a malformed ``partial`` marker. Open work
-raises nothing, and nothing here fails the run.
+``planned_rules(root)``, the ``spec-planned-rules`` extension, reports planned direction (``ADR-bare-planned-markers``,
+``CAP-GOV-spec-rules`` section 3.18) as notices without reading any work document's status:
+``SPEC_PLANNED_MALFORMED`` and ``SPEC_PARTIAL_MALFORMED`` for a malformed marker of a capability rule (a legacy
+``[planned: <ID>]`` included), ``SPEC_PLANNED_DOCUMENT_LIVE`` for a current ``status: planned`` Living Spec document
+whose entrypoints all exist, and one ``SPEC_PLANNED_INVENTORY`` counting planned rules, partial rules and planned
+documents. Nothing here fails the run.
 """
 
 from __future__ import annotations
@@ -28,13 +29,14 @@ from devkit_docs.base.layout import PROPOSALS
 
 from devkit_spec.base.errors import (
     PartialMalformedNotice,
-    PlannedWithoutWorkNotice,
-    PlannedWorkEndedNotice,
+    PlannedDocumentLiveNotice,
+    PlannedInventoryNotice,
+    PlannedMalformedNotice,
     ProposalRejectedPendingWarning,
 )
 
 if TYPE_CHECKING:
-    from devkit_docs.features.documents import DocumentIndex
+    from devkit_docs.features.documents import Document
 
 
 def _anchors(root: Path) -> list[Path]:
@@ -118,64 +120,67 @@ def milestone_members(root: Path) -> list[AdvisoryError]:
 
 
 def planned_rules(root: Path) -> list[AdvisoryError] | None:
-    """One notice per capability rule whose marker needs attention; ``None`` without the bundle or without any."""
+    """The planned-direction notices of the workspace; ``None`` without the bundle or without any."""
     if not (root / ".devkit" / "managed" / "spec").is_dir():
         return None
-    from devkit_docs.features.documents import PARTIAL, PLANNED, Document, DocumentIndex, Rule
+    from devkit_docs.features.documents import (
+        PARTIAL,
+        PLANNED,
+        DocumentIndex,
+        Rule,
+        definition,
+        living_status,
+    )
     from devkit_docs.features.documents.models.ids import Kind, rule_id
 
     index = DocumentIndex.load(root)
     found: list[AdvisoryError] = []
+    planned_in: set[str] = set()
+    counts = {PLANNED: 0, PARTIAL: 0, "documents": 0}
 
     def notice(kind: type[AdvisoryError], document: Document, rule: Rule, message: str) -> None:
         name = rule_id(document.id, rule.slug) if rule.slug else document.id
         found.append(kind(f"{name} {message}", target_files=[f"{document.path}:{rule.line}"]))
 
     for document in sorted(index.documents, key=lambda d: d.path):
-        if document.kind is not Kind.CAPABILITY:
+        if document.kind is Kind.CAPABILITY:
+            for rule in document.rules:
+                if rule.marker not in (PLANNED, PARTIAL):
+                    continue
+                counts[rule.marker] += 1
+                if rule.marker == PLANNED:
+                    planned_in.add(document.id)
+                if rule.malformed:
+                    kind = PlannedMalformedNotice if rule.marker == PLANNED else PartialMalformedNotice
+                    notice(kind, document, rule, f"has a malformed {rule.marker} marker")
+        if not definition(document.kind).living_spec or index.is_browsing_historical(document):
             continue
-        for rule in document.rules:
-            if rule.marker == PARTIAL and rule.malformed:
-                notice(
-                    PartialMalformedNotice,
-                    document,
-                    rule,
-                    "has a malformed partial marker",
+        if living_status(document.frontmatter.get("status")) != PLANNED:
+            continue
+        counts["documents"] += 1
+        entrypoints = _entrypoints(document)
+        if entrypoints and all((root / path).exists() for path in entrypoints):
+            found.append(
+                PlannedDocumentLiveNotice(
+                    f"{document.id} is status: planned but all of its entrypoints exist", target_files=[document.path]
                 )
-            if rule.marker != PLANNED:
-                continue
-            work = rule.work
-            if work is None or not work.startswith(("PROP-", "SPEC-")):
-                notice(
-                    PlannedWithoutWorkNotice,
-                    document,
-                    rule,
-                    "is planned without a proposal or spec",
-                )
-                continue
-            ended = _ended(index, work)
-            if ended is not None:
-                notice(
-                    PlannedWorkEndedNotice,
-                    document,
-                    rule,
-                    f"is planned for {work}, which {ended}",
-                )
+            )
+    if any(counts.values()):
+        found.append(
+            PlannedInventoryNotice(
+                f"planned inventory: {counts[PLANNED]} planned rules, {counts[PARTIAL]} partial rules,"
+                f" {counts['documents']} planned documents",
+                target_files=sorted(planned_in),
+            )
+        )
     return found or None
 
 
-def _ended(index: DocumentIndex, work: str) -> str | None:
-    """Why the work item ``work`` has ended (rejected, completed or missing), or ``None`` while it is open."""
-    from devkit_docs.features.documents.models.ids import Kind
-
-    found = index.canonical(work)
-    if found is None and work.startswith("PROP-"):
-        found = index.canonical("SPEC-" + work.removeprefix("PROP-"))
-    if found is None:
-        return "does not exist"
-    status = found[0].status.lower()
-    if found[0].kind is Kind.PROPOSAL and status == "rejected":
-        return "is rejected"
-    if found[0].kind is Kind.SPEC and status == "completed":
-        return "is completed"
-    return None
+def _entrypoints(document: Document) -> list[str]:
+    """The workspace-relative paths the frontmatter ``entrypoints`` lists (a single string counts as one)."""
+    value = document.frontmatter.get("entrypoints")
+    if isinstance(value, str):
+        value = [value]
+    if not isinstance(value, list):
+        return []
+    return [item.strip() for item in value if isinstance(item, str) and item.strip()]

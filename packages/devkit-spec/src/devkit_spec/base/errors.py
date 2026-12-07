@@ -104,22 +104,17 @@ class MilestoneDroppedUnsettledWarning(SpecError):
     level = Level.WARNING
 
 
-class PlannedWithoutWorkNotice(SpecError):
-    """``rules check --phase hygiene``: a capability rule's ``planned`` marker names no proposal or spec (no valid ID,
-    or an ID of another kind; ``NOTICE``)."""
+class PlannedMalformedNotice(SpecError):
+    """``rules check --phase hygiene``: a capability rule's ``planned`` marker has an argument (a legacy work ID
+    included) or another malformed form (``NOTICE``, ``ADR-bare-planned-markers``)."""
 
-    code = "SPEC_PLANNED_WITHOUT_WORK"
+    code = "SPEC_PLANNED_MALFORMED"
     level = Level.NOTICE
-    fix = "Name the proposal or spec that delivers the rule in its planned marker in [TARGET] (one PROP- or SPEC- ID), or remove the rule"
-
-
-class PlannedWorkEndedNotice(SpecError):
-    """``rules check --phase hygiene``: a capability rule's ``planned`` marker names a rejected proposal, a completed
-    spec or nothing that resolves (``NOTICE``)."""
-
-    code = "SPEC_PLANNED_WORK_ENDED"
-    level = Level.NOTICE
-    fix = "Remove the marker in [TARGET] if the rule was delivered, re-point it to an open proposal or spec, or delete the rule"
+    fix = (
+        "Write a bare [planned] in [TARGET], except when the argument resolves to an open proposal or spec (uv run"
+        " devkit docs resolve the ID, or its SPEC- form once the proposal is handed off): that work's spec-sync or"
+        " close then settles the rule"
+    )
 
 
 class PartialMalformedNotice(SpecError):
@@ -129,6 +124,28 @@ class PartialMalformedNotice(SpecError):
     code = "SPEC_PARTIAL_MALFORMED"
     level = Level.NOTICE
     fix = "Write a bare [partial] in [TARGET] and state the limit in the rule text; write remaining work as a separate planned rule"
+
+
+class PlannedDocumentLiveNotice(SpecError):
+    """``rules check --phase hygiene``: a current ``status: planned`` document lists ``entrypoints`` that all exist, so
+    its behavior may already be built (``NOTICE``, ``ADR-bare-planned-markers``)."""
+
+    code = "SPEC_PLANNED_DOCUMENT_LIVE"
+    level = Level.NOTICE
+    fix = "Set the status in [TARGET] to active when the behavior is built; otherwise remove the entrypoints not built yet"
+
+
+class PlannedInventoryNotice(SpecError):
+    """``rules check --phase hygiene``: the planned inventory of the workspace, one per run while any ``planned`` or
+    ``partial`` rule or ``status: planned`` document exists (``NOTICE``, ``ADR-bare-planned-markers``); ``[TARGET]``
+    lists the capabilities holding planned rules."""
+
+    code = "SPEC_PLANNED_INVENTORY"
+    level = Level.NOTICE
+    fix = (
+        "No action needed; review planned direction when the work that delivers it runs (uv run devkit docs evidence"
+        " --status planned lists the planned rules)"
+    )
 
 
 class ProposalInPlanningError(SpecError):

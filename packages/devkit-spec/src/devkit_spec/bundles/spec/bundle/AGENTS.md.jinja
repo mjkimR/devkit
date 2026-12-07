@@ -20,12 +20,12 @@ instructions take precedence. Never end the user's session on your own.
 ## 2. Living Spec and Scope
 
 - `docs/` is the Living Spec: the current capabilities, use cases, architecture and decisions, and the accepted
-  direction on capability rules marked `[planned: <PROP or SPEC ID>]`. A feature spec is
+  direction on capability rules marked `[planned]` and documents with `status: planned`. A feature spec is
   `specs/<YYYY-MM>/<YYYYMMDD>-<slug>/` (`spec.md`, `plan.md`, `tasks.md`). A spec with `status: completed` stays in
   place as history; start a later behavior change in a new spec.
-- A planned rule on the base names an accepted proposal or an open spec. Design new work compatible with it;
-  implement it only when the current task is the proposal or spec it names. A `[partial]` rule is current behavior
-  within its stated limit.
+- A `[planned]` rule names no work item. Treat it, and a `status: planned` document, as direction new work stays
+  compatible with; implement it only when the current task's scope or acceptance criteria name it. A `[partial]` rule
+  is current behavior within its stated limit.
 - Before document work, run `uv run devkit get-context docs` once per agent context and apply it.
 - Read current contracts and active specs (`devkit docs list spec`) before drafting new work. In a package namespace
   (`docs/packages/<name>/`), `list` and `search` cover it plus global documents; `--all-namespaces` adds
@@ -68,7 +68,10 @@ instructions take precedence. Never end the user's session on your own.
 - Before reporting completion, compare the final diff, agreed requirements, check results and Living Spec impact
   (`spec-review`, `spec-sync`). Fix implementation defects; never rewrite documentation to endorse them.
 - A `session` task writes no Unit or records; its final response or PR body reports the change, effort, review result,
-  verification and remaining constraints. A needed Living Spec change raises it to `spec`.
+  verification and remaining constraints. A needed Living Spec change raises it to `spec`, except the Doc-first
+  lane: with no production code change, a `session` task MAY add, edit or delete `[planned]` capability rules
+  (`Replaces` replacements included) and create or edit `status: planned` documents, changing nothing but `[planned]`
+  rules in a document of another status. Removing a `[planned]` marker or any other Living Spec change raises it.
 - Completion, commit, integration and ending the session are separate events.
 
 ## 5. Managed Files

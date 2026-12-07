@@ -35,6 +35,7 @@ Verify the implementer's Living Spec reflection for a spec unit's Development: e
      - P2: a new persisted format, identity derivation or ordering with no statement in its owner (the fact-type table in `living-spec-writing`).
      - P2: a new code with no documented trigger condition.
      - P3: new capability text that restates mechanism instead of an observable contract.
+   - For what `diff_scope` adds or changes, report as P2 a `[planned]` rule (`Replaces` replacements included) or a `status: planned` document in a `reconcile.md` target that the diff delivers but leaves marked.
 3. At `high`, follow `.devkit/managed/spec/skills/spec/references/review-loop.md` for the round's scope and `recurs:` marking.
 
 ## Return

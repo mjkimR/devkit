@@ -217,19 +217,18 @@ removes it.
     reading order or whole-layer update is required. Identity and authoring policy are consumed from the docs core
     (`CAP-DOCS-document-model`, `CAP-DOCS-documentation-ownership`). Test: `packages/devkit-spec/tests/integration/features/proposals/test_proposal_scaffold.py`.
 
-17. **Planning writes planned rules**: for each capability rule the proposal adds, Planning MUST write the rule on its
-    `plan-<slug>` branch in the owner capability document, at the place it will live, marked
-    `[planned: PROP-<slug>]` (`CAP-DOCS-document-model` section 3.6); for each current rule whose behavior the
-    proposal changes, it writes a planned replacement under a different bold name whose first sentence is
-    `Replaces **<current name>**.`, leaving the current rule unchanged. A planned rule cites only IDs that exist on the Planning branch.
-    The proposal then has a `target-docs.md` whose `targets` list every Living Spec file it changes, those holding
-    its planned rules included; the planning worker's write scope is the proposal directory plus those capability
-    files (`CAP-DLV-delivery-roles`). On the base a planned rule names an accepted proposal or an open spec only. The
-    delivery flow guarantees this, not a check: acceptance merges the Planning branch together with the commit that
-    accepts the proposal, a supersede or abandon close of an accepted proposal deletes its planned rules in the close
-    commit, and a rejected Planning branch is never merged (rule 9) (`ADR-planned-direction-placement`). The hygiene
-    check reports only a planned rule without a work ID or whose work has ended (`CAP-GOV-spec-rules` section 3.18); it stays silent
-    for a draft or reviewing proposal, which is the normal state on its own Planning branch.
+17. **Planning drafts rule changes in the blueprint**: For each capability rule the proposal adds or changes,
+    Planning MUST write a rule draft in its `target-docs.md` (a change as a draft under a different bold name whose
+    first sentence is `Replaces **<current name>**.`), list every Living Spec file the proposal changes in `targets`,
+    and change no file outside its proposal directory except a new follow-up draft proposal; restoring a capability
+    file to its content at the branch's merge base (the return restore of rule 13 or the move of legacy planned rules
+    into the blueprint) is no such change. A draft cites only IDs that exist on the Planning branch and may cite an
+    existing `[planned]` rule by its rule ID. The planning worker's write scope is the proposal directory
+    (`CAP-DLV-delivery-roles`). Development writes each draft it delivers into the owner document as a current rule,
+    or as a `[planned]` rule for a part the spec defers, so a Planning return for decomposition, a rejection and a
+    supersede or abandon close of an accepted proposal change no capability file, except that the close deletes each
+    legacy rule whose malformed marker `[planned: PROP-<slug>]` names the closed proposal
+    (`ADR-blueprint-held-direction`).
 18. **Active-work sources**: devkit-spec's `devkit.docs.active_work` provider (`CAP-DOCS-document-lookup` section 3.7)
     MUST read every unit of the current checkout's working tree and the tip commit of every local `plan-*` and `dev-*`
     branch, and MUST NOT fetch, read a remote-tracking ref, check out or read another worktree's uncommitted files.
@@ -247,18 +246,6 @@ removes it.
     reported as skipped, and outside Git the provider MUST report the current checkout's work alone, without a skipped
     source. In the current checkout, a slug with several units of one kind gives its one active unit, and several
     active units of one kind are reported as a skipped source (`checkout`) instead of an item.
-22. **Planning drafts rule changes in the blueprint**: [planned: SPEC-decouple-planned-rule-markers] Replaces **Planning writes planned rules**. For
-    each capability rule the proposal adds or changes, Planning MUST write a rule draft in its `target-docs.md` (a
-    change as a draft under a different bold name whose first sentence is `Replaces **<current name>**.`), list every
-    Living Spec file the proposal changes in `targets`, and change no file outside its proposal directory except a
-    new follow-up draft proposal; restoring a capability file to its content at the branch's merge base (the return
-    restore of rule 13 or the move of legacy planned rules into the blueprint) is no such change. A draft cites only IDs that exist on the Planning branch and may cite an existing
-    `[planned]` rule by its rule ID. The planning worker's write scope is the proposal directory
-    (`CAP-DLV-delivery-roles`). Development writes each draft it delivers into the owner document as a current rule,
-    or as a `[planned]` rule for a part the spec defers, so a Planning return for decomposition, a rejection and a
-    supersede or abandon close of an accepted proposal change no capability file, except that the close deletes each
-    legacy rule whose malformed marker `[planned: PROP-<slug>]` names the closed proposal
-    (`ADR-blueprint-held-direction`).
 
 ### 3.1 Planning feedback retirement
 
@@ -298,7 +285,7 @@ Do not copy observations into every decomposed child or automatically settle the
 ```text
 docs/proposals/PROP-<slug>/
 ├── proposal.md       # required: background, hypothesis, spike questions, design; the workflow anchor
-├── target-docs.md    # optional (--with-target-docs): Living Spec changes capability bodies do not carry as planned rules
+├── target-docs.md    # optional (--with-target-docs): the rule drafts and the other Living Spec changes
 ├── decisions/        # preliminary decision records, PADR-<slug>.md; devkit's gate records <NN>-<request>.yaml
 ├── envelopes/        # devkit envelopes of the proposal unit (a delegated spike), when any
 ├── feedback/         # direct feedback files; open files follow the spec at handoff
@@ -312,8 +299,8 @@ first feedback file and `materials/` by its first file (`SPEC-proposal-scaffold-
 
 A single-file proposal `docs/proposals/PROP-<slug>.md` can be handed off too; it has no PADRs, materials or
 blueprint, and its body is not carried (the spec gets the plain skeleton). `target-docs.md` is recommended for
-`size: M` or `L` or when Living Spec structural changes are expected, and required when the proposal writes planned
-rules (rule 17): `proposal.md` says why, `target-docs.md` what changes beyond the planned rules.
+`size: M` or `L` or when Living Spec structural changes are expected, and required when the proposal adds or changes
+a capability rule (rule 17): `proposal.md` says why, `target-docs.md` what changes, its rule drafts included.
 
 Markdown under `materials/` follows the material convention (file `<YYYYMMDD>-<slug>.md`, `id: MAT-<slug>`,
 `created_at`, H1 `# [MAT-<slug>] <title>`); `RULE-spec-format` skips `materials/` directories, so the frontmatter is
@@ -369,10 +356,10 @@ The scaffolded body has sections `1. Background & Hypothesis`, `2. Technical Spi
   commit, and the proposal's Planning decisions name its ID and the reason. Handoff promotes every PADR left there.
 - `target-docs.md` declares `id: PROP-<slug>-target`, `proposal: PROP-<slug>`, `status: draft`, `created_at` and
   `targets: []` (one `- file: <workspace-relative path>` per Living Spec file the proposal changes, the capability
-  files holding its planned rules included; read by
+  files its rule drafts change included; read by
   `devkit spec scope collect` as `future` evidence once the proposal has a `plan-*` source, while a queued draft is
-  not observed). Its body covers the capability changes rules cannot carry (removed rules; new, renamed or retired
-  documents; scope, interface and code tables), use cases, architecture and decisions, conventions and governance,
+  not observed). Its body covers the capability rule drafts and the other capability changes (removed rules; new,
+  renamed or retired documents; scope, interface and code tables), use cases, architecture and decisions, conventions and governance,
   and a before/after comparison. Under use cases, a `Screens (docs/ux/)` subsection holds
   the drafted screens when the proposal changes what a person sees: one draft per screen, modal or panel in the `ux`
   template's shape, with the use case step citations and root `docs/steering/ux-objects.md` or namespace
