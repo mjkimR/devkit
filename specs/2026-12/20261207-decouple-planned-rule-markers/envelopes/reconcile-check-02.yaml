@@ -1,0 +1,18 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T02:05:26.182504Z'
+status: completed
+summary: 'round 1; closes reconcile-check-01; implementer rechecked the whole reflection after a text-only fix: clause 5''s arrow in ADR-blueprint-held-direction now states its evidence-check sentence has no carrier (SPEC-opt-in-contract-evidence retired it from rule 15) and reconcile.md Decisions says so; reconcile.md resolved; rules check --ci clean'
+findings:
+- issue: ADR-blueprint-held-direction clause 5 still ends with the spec-sync evidence check of rule 15 selecting blueprint-drafted rules, while its repaired arrow points to delivered rule 19, which deliberately dropped that sentence
+  evidence: docs/decisions/2026-12/20261207-blueprint-held-direction.md:71-78
+  failure_condition: A reader follows clause 5's arrow to rule 19 and expects a spec-sync evidence check that selects blueprint-drafted rules
+  suggested_action: Mark in clause 5's arrow that its evidence-check sentence has no carrier
+  resolution: resolved
+  severity: P3
+checks: {}
+diff_scope:
+  base: 1890d87ff2279b322a543f3f1a08e24461973393
+  head: 978187cc1d9a9f85e8eaf462dc1aa3c466590fa6
