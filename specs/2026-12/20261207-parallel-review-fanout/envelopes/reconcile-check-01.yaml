@@ -1,0 +1,17 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T06:06:27.667203Z'
+status: completed
+summary: 'Independent reconcile-reviewer (whole scope) at a3db00b21..3dce0809e: CAP-DLV-delivery-workflows rule 25 and CAP-DLV-delivery-roles rule 7 and 4.1 edits match the bundle guidance; formal_docs none-reasons and no-impacts hold; 0 findings'
+findings: []
+assumptions:
+- 'route: native nested reconcile-reviewer; snapshot pre 29c4451b2 = post, HEAD unchanged'
+- 'lenses: none; one whole-scope reviewer'
+- use cases UC-drive-development-to-integration and UC-plan-and-hand-off-a-proposal speak of a pass or rounds; a lens split stays one pass, so no use-case change
+checks: {}
+diff_scope:
+  base: a3db00b21d90a35223013bff44f7864ee734a053
+  head: 3dce0809eff8fc04e12cf7beebc7af7a7c2ff488
+activity_effort: medium

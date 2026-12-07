@@ -48,6 +48,16 @@ acceptance of worker results; `devkit spec worker inspect` supplies read-only ev
 6. **Use available attribution**: WHEN the host supplies independent writer attribution, the orchestrator MUST use
    it alongside verification of the combined changes. Otherwise it records that aggregate evidence cannot identify
    which leaf edited a sibling's admitted file.
+7. **Read-only lens batch**: WHEN dispatching concurrent read-only lens leaves for one pass
+   (`CAP-DLV-delivery-workflows`), the orchestrator MUST take the support-role working-tree snapshot once before
+   the first dispatch, write nothing in the activity worktree until every leaf has returned or its termination is
+   confirmed, then take one snapshot and require an unchanged HEAD and an empty comparison of the two. A leaf whose
+   termination cannot be confirmed fails the batch. A nonempty comparison fails the whole batch, since read-only
+   leaves admit no writes to attribute. A rerun of a missing lens takes its own snapshot pair, and its first
+   snapshot MUST equal the batch's first snapshot. Leaves keep `x-git-actions: [read]`, return to the orchestrator,
+   and a `code-reviewer` lens writes probes only in its own lens subdirectory of the round's probe path, which no
+   sibling reads. Lens leaves are siblings at leaf depth; the chain stays Host → activity worker → leaf.
+   Evidence: `packages/devkit-spec/tests/integration/bundles/spec/test_review_fanout_guidance.py`.
 
 ## 4. Interfaces & Data Contracts
 
@@ -73,7 +83,7 @@ supersedes only the scout-only source-level restriction for git-operator. No mod
 | --- | --- | --- | --- | --- |
 | `challenger` | none: the procedure is in the contract | inherit | nothing | `challenger` |
 | `reconcile-reviewer` | `spec-sync` | inherit | nothing: verifies the implementer's reconcile at `medium`/`high`, subject to `CAP-DLV-delivery-workflows` rule 15 | `reconcile-check` |
-| `code-reviewer` | `spec-review` | inherit | nothing but throwaway probe tests in its round's own subdirectory of the ignored probe path the payload names, read by no other round, left for worktree removal and never the unit's tests: verifies implementation against requirements and checks | `review`, `reverify`, or a message for a session |
+| `code-reviewer` | `spec-review` | inherit | nothing but throwaway probe tests in its round's own subdirectory, or its lens's subdirectory within it, of the ignored probe path the payload names, read by no other round, left for worktree removal and never the unit's tests: verifies implementation against requirements and checks | `review`, `reverify`, or a message for a session |
 | `scout` | none: the procedure is in the contract | compact / inherited | nothing, or the proposal's `materials/` on request | `scout` |
 | `ux-reviewer` | `spec-ux-review` | inherit | nothing: walks the use cases through the drafted screens and scores the rubric, before code, as an optional delegation | `ux-review` |
 | `triage` | none: the contract cites `feedback-hygiene` Steps 1 and 2 | inherit | nothing: groups open feedback and recommends a destination per group, in Backlog | none: a message |
@@ -97,7 +107,9 @@ These settings do not establish per-file confinement or writer attribution. The 
 canonically disjoint assignments concurrently on emulated hosts under `CAP-DLV-delivery-workflows`. It narrows
 overlaps or serializes them. Without nested leaf invocation, the Host can delegate directly, or the activity worker
 executes sequentially. Host → activity worker → leaf is the deepest chain. Planning can dispatch parallel read-only
-scouts, then commission the challenger and applicable UX review on the assembled design. Development assigns
+scouts, then commission the challenger and applicable UX review on the assembled design. A code-review,
+reconcile-check or challenger pass may run as concurrent lens leaves of one role under
+`CAP-DLV-delivery-workflows`. Development assigns
 editing leaves and commissions code and reconcile review independently under `CAP-DLV-delivery-workflows`.
 
 The contract body is the role's prompt and holds only what the role needs: purpose, input fields, return fields,

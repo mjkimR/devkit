@@ -35,9 +35,13 @@ not prohibit its expressly authorized guarded lifecycle effects.
    GIT_INDEX_FILE="$index" git read-tree HEAD && GIT_INDEX_FILE="$index" git add -A && GIT_INDEX_FILE="$index" git write-tree
    ```
 
-   The temporary index lives in the Git directory; the real index and `git status` stay unchanged.
+   The temporary index lives in the Git directory; the real index and `git status` stay unchanged. For concurrent
+   lens leaves of one pass, take this snapshot once before the first dispatch, then write nothing in the activity
+   worktree until every leaf has returned or its termination is confirmed.
 3. **Validate the return**: `status` is `completed | needs_input | failed`, and each finding has `evidence` and `failure_condition`. A `failed` result or a stale `diff_scope` is not evidence; re-invoke only after the input or cause changed.
 4. **Check the diff**: a support role leaves HEAD unchanged, and `git diff --name-only <before> <after>` between the snapshots taken before and after the run lists nothing, except a Scout's agreed `materials/` path. For a worker, validate the committed range per [worker](references/worker.md). On a path outside the admitted scope (including validated Development extensions), report and revert it (block a worker's range instead) and discard earlier check results.
+   - For a lens batch, take one snapshot after every leaf stops and require an unchanged HEAD and an empty comparison of the two; a nonempty one fails the whole batch, since read-only leaves admit no writes to attribute. A leaf whose termination cannot be confirmed fails the batch too.
+   - A rerun of a missing lens takes its own snapshot pair, and its first snapshot must equal the batch's first; otherwise rerun the whole pass ([review loop](../spec/references/review-loop.md) section 6).
 5. **Fold back**:
    - Record a read-only role's return with `devkit workflow envelope new --unit <dir> --kind scout|challenger|review|reconcile-check --stage <stage> ...` (`envelope review` for a review), then run `devkit workflow envelope check --unit <dir>`; flags and closing a round: the `spec` skill's `references/envelope.md`, Where envelopes live. A proposal spike's unit is `docs/proposals/PROP-<slug>`.
    - Scout or Challenger: put the comparison and recommendation into the proposal bundle; keep `unverified_areas` visible for `plan-accept`.

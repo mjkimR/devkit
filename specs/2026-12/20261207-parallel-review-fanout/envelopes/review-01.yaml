@@ -1,0 +1,28 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T06:02:32.367161Z'
+status: completed
+summary: 'Two code lenses (contract, edge) at a3db00b21..ba19d185f: AC-01..AC-11 traced and confirmed by test_review_fanout_guidance.py (18 passed), rules check and sync --check; one P3 on lens-rerun probe isolation'
+findings:
+- issue: A rerun of a missing code-reviewer lens reuses the failed leaf's probe subdirectory, where a leaf with unconfirmed termination may still write
+  evidence: 'packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/review-loop.md:113 (lens: edge); packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-delegate/references/payload.md:39 (lens: edge); packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/code-reviewer.md:34 (lens: edge)'
+  failure_condition: A code-reviewer lens times out after writing probes and the orchestrator reruns that lens; the rerun leaf finds, runs or cites probes it did not write, invisible to the snapshot pair because the path is ignored
+  suggested_action: Give a lens rerun a fresh subdirectory (e.g. <probe path>/review-NN/<lens>-rerun-1/) and forbid reading an earlier attempt's probes
+  resolution: open
+  severity: P3
+assumptions:
+- 'route: native nested code-reviewer leaves (Host -> development-worker -> leaf); lens batch bracketed by one spec-delegate snapshot pair: pre tree d4757b96f = post tree d4757b96f, HEAD unchanged ba19d185f, every leaf returned'
+- 'lenses: contract = spec-review Steps 1-2 (0 findings); edge = Step 3 and Step 4 (1 finding)'
+- evidence line numbers corrected to the reviewed head; the leaf cited non-existent lines in the same files
+- 'outcome measurement: baseline one whole-scope code-reviewer on the same pin ran concurrently in the same snapshot window: 33 s wall, 0 findings; two-lens fan-out: 77 s wall (contract 50 s, edge 77 s), 1 distinct P3, 0 duplicates merged'
+checks:
+  lint: PASS just lint-check; just check pyright 0 errors
+  tests: PASS just test-affected --base a3db00b21 partial 2041 passed
+  rules: PASS devkit rules check --ci --base a3db00b21
+  sync: PASS devkit sync --check OK
+diff_scope:
+  base: a3db00b21d90a35223013bff44f7864ee734a053
+  head: ba19d185ff9c37c147ea68bfb3fccdfdc13d9de1
+activity_effort: medium

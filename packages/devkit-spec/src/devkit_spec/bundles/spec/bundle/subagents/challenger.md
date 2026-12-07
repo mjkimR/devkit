@@ -40,6 +40,7 @@ Run `uv run devkit get-context spec` once. Find a referenced document ID with Gr
 - Give every finding `evidence` and a `failure_condition`. Zero findings is normal; say what you examined.
 - Recommend the smallest change that meets the agreed acceptance criteria; mark a nonessential suggestion optional in the summary, or omit it.
 - At `high`, follow `.devkit/managed/spec/skills/spec/references/review-loop.md` for the round's scope and `recurs:` marking.
+- If the payload names a lens, own the numbered items it lists, follow evidence across all of `relevant_files` and their contracts, and report a defect you see outside your lens.
 
 ## Return
 

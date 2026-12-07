@@ -1,7 +1,7 @@
 ---
 id: PROP-parallel-review-fanout-target
 title: Living Spec targets for parallel review and challenge rounds
-proposal: PROP-parallel-review-fanout
+proposal: SPEC-parallel-review-fanout
 status: draft
 created_at: 2026-12-07
 targets:
@@ -9,12 +9,12 @@ targets:
   - file: docs/capabilities/delivery/CAP-DLV-delivery-workflows.md
 ---
 
-# Living Spec targets for `PROP-parallel-review-fanout`
+# Living Spec targets for `SPEC-parallel-review-fanout`
 
 Two capability rule drafts and two non-rule edits carry the change. Rule 15 of `CAP-DLV-delivery-workflows`,
 `ADR-review-loop`, `CAP-DLV-proposal-planning` and `ARCH-04-delivery-strategy` stay unchanged; the reasons are under
-"Unaffected owners". Evidence: `materials/envelope-roundtrip-probe.md`, `materials/snapshot-and-host-evidence.md`
-and `materials/rule-clause-inventory.md`.
+"Unaffected owners". Evidence: `docs/materials/2026-12/20261207-parallel-review-fanout/envelope-roundtrip-probe.md`, `docs/materials/2026-12/20261207-parallel-review-fanout/snapshot-and-host-evidence.md`
+and `docs/materials/2026-12/20261207-parallel-review-fanout/rule-clause-inventory.md`.
 
 ## CAP-DLV-delivery-workflows
 
@@ -71,7 +71,7 @@ Non-rule edits in §4.1 of the same document:
 
 - **`CAP-DLV-delivery-workflows` rule 15.** It defines the pass counts, round contents, caps and markers that the
   new rule reuses unchanged. The new rule states how several leaves satisfy "one pass" and "a fresh reviewer"
-  together, so rule 15 needs no `Replaces` draft (`materials/rule-clause-inventory.md`).
+  together, so rule 15 needs no `Replaces` draft (`docs/materials/2026-12/20261207-parallel-review-fanout/rule-clause-inventory.md`).
 - **`ADR-review-loop`.** Its decision is a fresh, never continued reviewer per round over the whole change or the
   whole batch, with round numbers carried only in summary markers. Fresh lens leaves at the round's range meet each
   condition, and no envelope kind, field or count changes, so the decision stands and no successor is written.
@@ -97,7 +97,7 @@ labels and screening.
 - **Design.** No `DESIGN-*` document owns review dispatch; the procedure owners are bundle guidance. Statement
   owners for Development: the `spec` skill's `references/review-loop.md` (a lens section: recommended lens sets per
   role, each defined by the procedure items it owns as in the proposal's table, merge, completion and the
-  `materials/envelope-roundtrip-probe.md` example, applying to every effort, not only `high`), `references/effort.md.jinja` ("one pass"
+  `docs/materials/2026-12/20261207-parallel-review-fanout/envelope-roundtrip-probe.md` example, applying to every effort, not only `high`), `references/effort.md.jinja` ("one pass"
   may be lens leaves), `spec-delegate` `SKILL.md` (one snapshot pair per batch) and `references/payload.md` (a lens
   line and the lens probe subdirectory), the `code-reviewer`, `reconcile-reviewer` and `challenger` contracts
   (accept a lens, follow evidence across the whole range, report a defect seen outside the lens), the

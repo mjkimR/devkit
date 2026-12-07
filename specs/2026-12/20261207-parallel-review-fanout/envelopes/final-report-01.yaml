@@ -1,0 +1,19 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T06:08:16.624193Z'
+status: completed
+summary: Lens fan-out for code-reviewer, reconcile-reviewer and challenger passes delivered as guidance and two capability rules (CAP-DLV-delivery-workflows rule 25, CAP-DLV-delivery-roles rule 7); AC-01..AC-11 met; review-01 (two lenses) P3 fixed and closed by reverify-01; reconcile-check-01 0 findings
+findings: []
+assumptions:
+- No production Python, schema or CLI change; only tracked sync output is .devkit/installation.json
+- 'Outcome sample: whole-scope baseline 33 s, 0 findings; two-lens fan-out on the same pin 77 s wall, 1 distinct P3 (lens-rerun probe isolation) the baseline missed, 0 duplicates; one sample, not a statistical result'
+checks:
+  tests: PASS just test-affected --base a3db00b21 mode=partial 2041 passed; test_review_fanout_guidance.py 19 passed
+  build: PASS just check pyright 0 errors; devkit sync --check OK
+  lint: PASS just lint-check; devkit rules check 0 errors; devkit rules check --ci --base a3db00b21 0 errors
+diff_scope:
+  base: a3db00b21d90a35223013bff44f7864ee734a053
+  head: 379c13e5b5bc68acee6f3e72cc21aeeb6dc777c2
+activity_effort: medium

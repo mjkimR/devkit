@@ -1,0 +1,16 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T06:04:18.113179Z'
+status: completed
+review: review-01.yaml
+summary: 'Developer self-verified the P3 fix at 891e1f2faba53460612b7d45d72eaf001e799b05 under medium effort: lens rerun gets a fresh probe subdirectory (payload.md Lens leaves, code-reviewer step 5); guidance test extended, 246 bundle tests and test-affected 2041 passed, sync --check OK'
+findings:
+- issue: A rerun of a missing code-reviewer lens reuses the failed leaf's probe subdirectory, where a leaf with unconfirmed termination may still write
+  evidence: 'packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/review-loop.md:113 (lens: edge); packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-delegate/references/payload.md:39 (lens: edge); packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/code-reviewer.md:34 (lens: edge)'
+  failure_condition: A code-reviewer lens times out after writing probes and the orchestrator reruns that lens; the rerun leaf finds, runs or cites probes it did not write, invisible to the snapshot pair because the path is ignored
+  suggested_action: Give a lens rerun a fresh subdirectory (e.g. <probe path>/review-NN/<lens>-rerun-1/) and forbid reading an earlier attempt's probes
+  resolution: resolved
+  severity: P3
+checks: {}
