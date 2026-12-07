@@ -39,7 +39,7 @@ The ID is the file stem:
 | Capability | `docs/capabilities/{area}/CAP-{AREA}-{slug}.md` | `{AREA}` upper-case letters and digits; `area: {area}` |
 | Use case | `docs/usecases/{area}/UC-{slug}.md` | `area: {area}`; only `README.md` directly under `docs/usecases/` |
 | Architecture | `docs/architecture/ARCH-{slug}.md` or `ARCH-{NN}[-{n}]-{slug}.md` | `{NN}` an arc42 chapter, `{n}` a sub-document (1-9) |
-| Milestone | `MS-{slug}.md` under `docs/roadmap/` or `docs/packages/<name>/roadmap/` of a registered namespace for planned/active; under that root's `_archive/` for done/dropped | no other nesting; an unregistered `docs/packages/<name>/roadmap/` is misplaced |
+| Milestone | `MS-{slug}.md` under `docs/roadmap/` or `docs/packages/<name>/roadmap/` of a registered namespace for planned/active; under that docs root's `_archive/roadmap/` for done/dropped | no other nesting; an unregistered `docs/packages/<name>/roadmap/` is misplaced; a done/dropped milestone at the legacy `roadmap/_archive/` or left in `roadmap/` is reported whenever it is among the run's targets |
 
 The first segment of `{slug}` must contain a letter: `CAP-HARN-001-foo` and `UC-010-bar` are sequence numbers.
 `{NN}` is an arc42 chapter `01`-`11` in arc42's order (`05-1` containers, `05-2` components), except `09` (decisions

@@ -38,8 +38,14 @@ def milestone(root: Path, slug: str, status: str) -> Path:
 def test_archive_transition_instructions(environment: str) -> None:
     procedure = raw("skills/spec/references/milestone-completion.md", environment)
     for rule in (
-        ("`status: done`", "move the file", "`docs/roadmap/_archive/`", "same commit"),
-        ("drop", "move into `_archive/`", "one backlog commit", "does not create or confirm", "completion assertion"),
+        ("`status: done`", "move the file", "`git mv`", "`docs/_archive/roadmap/`", "same commit"),
+        (
+            "drop",
+            "move into `<docs-root>/_archive/roadmap/`",
+            "one backlog commit",
+            "does not create or confirm",
+            "completion assertion",
+        ),
         ("unchanged archived drop", "writes nothing"),
         ("file movement", "no extra archive-only gate", "destination collision", "without overwriting"),
         ("relocation batch", "exact unchanged batch", "only those files", "comparing bytes before/after"),
@@ -47,19 +53,26 @@ def test_archive_transition_instructions(environment: str) -> None:
         ("merge", "either supported location"),
     ):
         assert_rule(procedure, *rule)
-    assert_rule(procedure, "`status: done`", "`_archive/` of the milestone's roadmap root", "same commit")
+    assert_rule(procedure, "`status: done`", "archive of the milestone's docs root", "same commit")
     backlog = raw("skills/spec/references/backlog.md", environment)
-    assert "docs/roadmap/_archive/MS-<slug>.md" in backlog
+    assert "docs/_archive/roadmap/MS-<slug>.md" in backlog
     assert_rule(
         backlog,
         "`docs/roadmap/MS-<slug>.md`",
         "`docs/packages/<name>/roadmap/MS-<slug>.md`",
-        "`docs/roadmap/_archive/MS-<slug>.md`",
-        "`docs/packages/<name>/roadmap/_archive/MS-<slug>.md`",
-        "lifecycle move stays inside the milestone's roadmap root",
+        "`docs/_archive/roadmap/MS-<slug>.md`",
+        "`docs/packages/<name>/_archive/roadmap/MS-<slug>.md`",
+        "lifecycle move is one `git mv` inside the milestone's docs root",
     )
+    assert_rule(backlog, "legacy `roadmap/_archive/`", "move it to `_archive/roadmap/`")
     assert_rule(backlog, "namespace milestone belongs to its namespace by path", "repository-wide")
-    assert_rule(backlog, "reopen", "move back to the root", "reset both assertions to pending", "one approved commit")
+    assert_rule(
+        backlog,
+        "reopen",
+        "move back from `<docs-root>/_archive/roadmap/` to `<docs-root>/roadmap/`",
+        "reset both assertions to pending",
+        "one approved commit",
+    )
     catalog = raw("skills/spec/references/roadmap-catalog.md", environment)
     assert_rule(catalog, "`MS-<slug>.md`", "global roadmap root", "namespace's roadmap root")
     assert_rule(catalog, "`devkit docs list milestone`", "current directory", "`--all-namespaces`")
@@ -72,8 +85,8 @@ def test_simulated_close_reopen_drop_and_history_merge(tmp_path: Path) -> None:
     git(tmp_path, "init", "-q")
     root = milestone(tmp_path, "MS-example", "active")
     initial = commit(tmp_path, "initial active candidate")
-    archived = root.parent / "_archive" / root.name
-    archived.parent.mkdir()
+    archived = tmp_path / "docs/_archive/roadmap" / root.name
+    archived.parent.mkdir(parents=True)
     root.write_text(root.read_text().replace("status: active", "status: done").replace(": pending", ": confirmed"))
     root.rename(archived)
     closed = commit(tmp_path, "simulated approved close and move")
@@ -83,7 +96,7 @@ def test_simulated_close_reopen_drop_and_history_merge(tmp_path: Path) -> None:
     assert "Direct proposal work: confirmed" in archived.read_text()
     assert set(git(tmp_path, "diff", "--no-renames", "--name-only", initial, closed).splitlines()) == {
         "docs/roadmap/MS-example.md",
-        "docs/roadmap/_archive/MS-example.md",
+        "docs/_archive/roadmap/MS-example.md",
     }
     # Repeating the unchanged closed candidate performs no operation and creates no commit.
     assert not git(tmp_path, "status", "--porcelain")

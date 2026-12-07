@@ -11,7 +11,7 @@ const doc = (path: string, meta: Record<string, string | string[]>, title = path
 };
 const milestone = (id: string, status: string, dependsOn?: string[]) =>
 	doc(
-		`docs/roadmap/${['done', 'dropped'].includes(status) ? '_archive/' : ''}${id}.md`,
+		`docs/${['done', 'dropped'].includes(status) ? '_archive/' : ''}roadmap/${id}.md`,
 		dependsOn ? { id, status, depends_on: dependsOn } : { id, status }
 	);
 const proposal = (slug: string, status: string, milestone: string) =>
@@ -84,7 +84,10 @@ describe('loadRoadmapDocuments', () => {
 	const files: Record<string, string> = {
 		'docs/roadmap/MS-b.md': '---\nid: MS-b\nstatus: active\n---\n# B\n',
 		'docs/roadmap/README.md': '# Roadmap\n',
-		'docs/roadmap/_archive/MS-old.md': '---\nid: MS-old\nstatus: done\n---\n# Old\n',
+		'docs/_archive/roadmap/MS-old.md': '---\nid: MS-old\nstatus: done\n---\n# Old\n',
+		'docs/_archive/roadmap/year/MS-ignore.md': '# Ignore\n',
+		'docs/_archive/ux/MS-ignore.md': '# Ignore\n',
+		// The legacy roadmap archive stays discoverable for a project whose milestones have not moved.
 		'docs/roadmap/_archive/MS-dropped.md': '---\nid: MS-dropped\nstatus: dropped\n---\n# Dropped\n',
 		'docs/roadmap/_archive/year/MS-ignore.md': '# Ignore\n',
 		'docs/proposals/PROP-p/proposal.md': '---\nid: PROP-p\nmilestone: MS-b\n---\n# P\n',
@@ -120,9 +123,9 @@ describe('loadRoadmapDocuments', () => {
 			new AbortController().signal
 		);
 		expect(documents.map((d) => d.path)).toEqual([
+			'docs/_archive/roadmap/MS-old.md',
 			'docs/proposals/PROP-p/proposal.md',
 			'docs/roadmap/_archive/MS-dropped.md',
-			'docs/roadmap/_archive/MS-old.md',
 			'docs/roadmap/MS-b.md'
 		]);
 		expect(errors).toHaveLength(1);

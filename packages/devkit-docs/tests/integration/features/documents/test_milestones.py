@@ -41,21 +41,22 @@ def test_kind_scoped_fields_and_unresolved_provenance() -> None:
     ]
 
 
+@pytest.mark.parametrize("archive", ["docs/_archive/roadmap", "docs/roadmap/_archive"])
 @pytest.mark.parametrize("status", ["done", "dropped"])
 @pytest.mark.contract("CAP-DOCS-document-model#historical-documents")
-def test_archived_identity_refs_and_cli_history(workspace: Path, write, status: str) -> None:
-    path = f"docs/roadmap/_archive/MS-old-{status}.md"
+def test_archived_identity_refs_and_cli_history(workspace: Path, write, status: str, archive: str) -> None:
+    path = f"{archive}/MS-old-{status}.md"
     identifier = f"MS-old-{status}"
     write(
         path,
         f"---\nid: {identifier}\naliases: [MS-alias]\ntitle: Archived history\nsummary: Archived history searchable marker.\nstatus: {status}\n---\n# [{identifier}] History\n",
     )
     write("docs/roadmap/MS-live.md", f"---\nid: MS-live\nstatus: active\ndepends_on: [{identifier}]\n---\n")
-    write("docs/roadmap/_archive/MS-invalid.md", "---\nid: MS-invalid\nstatus: active\n---\n")
+    write(f"{archive}/MS-invalid.md", "---\nid: MS-invalid\nstatus: active\n---\n")
     index = DocumentIndex.load(workspace)
     assert index.resolve("MS-alias").path == path
     assert set(index.incoming(identifier)) == {"MS-live"}
-    assert index.resolve("MS-invalid").path.endswith("_archive/MS-invalid.md")
+    assert index.resolve("MS-invalid").path == f"{archive}/MS-invalid.md"
     assert not index.is_historical(index.resolve("MS-invalid"))
     runner = CliRunner()
 
@@ -71,3 +72,62 @@ def test_archived_identity_refs_and_cli_history(workspace: Path, write, status: 
     assert identifier in invoke("list", "milestone", "--history")
     assert f"[HIT: {identifier} " not in invoke("search", identifier, "--mode", "lexical")
     assert f"[HIT: {identifier} " in invoke("search", identifier, "--mode", "lexical", "--history")
+
+
+_SIX = {
+    "docs/roadmap/MS-root-live.md": "active",
+    "docs/_archive/roadmap/MS-root-done.md": "done",
+    "docs/roadmap/_archive/MS-root-legacy.md": "dropped",
+    "docs/packages/pkg/roadmap/MS-pkg-live.md": "planned",
+    "docs/packages/pkg/_archive/roadmap/MS-pkg-done.md": "done",
+    "docs/packages/pkg/roadmap/_archive/MS-pkg-legacy.md": "done",
+}
+
+
+def _six(write) -> None:
+    write(".devkit/config.toml", '[[tool.docs.namespaces]]\nname = "pkg"\npath = "packages/pkg"\n')
+    for path, status in _SIX.items():
+        identifier = path.rsplit("/", 1)[1].removesuffix(".md")
+        depends = "" if status != "active" else "depends_on: [MS-pkg-done, MS-root-legacy]\n"
+        write(path, f"---\nid: {identifier}\ntitle: {identifier}\nstatus: {status}\n{depends}---\n# [{identifier}] X\n")
+
+
+@pytest.mark.contract("CAP-DOCS-document-model#milestone-archive-placement")
+def test_milestones_at_every_location_are_indexed_listed_and_linked(workspace: Path, write) -> None:
+    _six(write)
+    index = DocumentIndex.load(workspace)
+    for path, status in _SIX.items():
+        document = index.resolve(path.rsplit("/", 1)[1].removesuffix(".md"))
+        assert document.path == path and document.kind is Kind.MILESTONE
+        assert index.is_historical(document) is (status in {"done", "dropped"})
+    assert set(index.incoming("MS-pkg-done")) == {"MS-root-live"}
+    assert set(index.incoming("MS-root-legacy")) == {"MS-root-live"}
+    runner = CliRunner()
+
+    def ids(*args: str) -> set[str]:
+        result = runner.invoke(cli, ["docs", "list", "milestone", "--all-namespaces", *args, "-w", str(workspace)])
+        assert result.exit_code == 0, result.output
+        return {line.split()[1] for line in result.stdout.splitlines() if line.startswith("[DOCUMENT: ")}
+
+    assert ids() == {"MS-root-live", "MS-pkg-live"}
+    assert ids("--history") == {path.rsplit("/", 1)[1].removesuffix(".md") for path in _SIX}
+
+
+@pytest.mark.contract("CAP-DOCS-document-model#milestone-archive-placement")
+def test_a_done_milestone_marks_only_its_own_file_as_history(workspace: Path, write) -> None:
+    _six(write)
+    neighbours = [
+        "docs/_archive/roadmap/MS-root-stray.md",
+        "docs/roadmap/_archive/MS-root-other.md",
+        "docs/packages/pkg/_archive/roadmap/MS-pkg-stray.md",
+        "docs/packages/pkg/roadmap/_archive/MS-pkg-other.md",
+    ]
+    for path in neighbours:
+        identifier = path.rsplit("/", 1)[1].removesuffix(".md")
+        write(path, f"---\nid: {identifier}\nstatus: active\n---\n")
+    write("docs/packages/pkg/capabilities/a/CAP-A-x.md", "---\nid: CAP-A-x\nstatus: active\narea: a\n---\n")
+    index = DocumentIndex.load(workspace)
+    historical = {path for path, status in _SIX.items() if status in {"done", "dropped"}}
+    assert {path for path in _SIX if index.is_historical_path(path)} == historical
+    current = [*neighbours, "docs/packages/pkg/capabilities/a/CAP-A-x.md", "docs/packages/pkg/notes.md", "docs/x.md"]
+    assert [path for path in current if index.is_historical_path(path)] == []

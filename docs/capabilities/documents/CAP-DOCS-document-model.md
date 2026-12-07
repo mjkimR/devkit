@@ -144,6 +144,8 @@ become graph edges.
     the author MUST first confirm that the destination path does not exist, and create its parent directory. IF the
     destination exists, THEN the move MUST stop without writing. A nested bundle or duplicate ID left by a missed
     check is reported by `RULE-id-convention`.
+18. **Milestone archive placement**: WHILE a milestone has `status: done` or `dropped`, the milestone MUST live at
+    `<docs-root>/_archive/roadmap/MS-<slug>.md`. `RULE-id-convention`
 
 No command moves a document across the archive boundary, and no rule fix moves a file: the author renames it with
 `git mv` (`ADR-archive-moves-by-author`). The index walks the archive like any other directory under `docs/`, so an
@@ -155,13 +157,17 @@ into the spec; Host deletion without handoff preserves it in the month-level bac
 
 ### Milestone placement
 
-A milestone belongs to one roadmap root: `docs/roadmap/` or, for a registered namespace,
-`docs/packages/<name>/roadmap/` (`ADR-namespace-milestone-roots`). Planned/active milestones MUST use that root;
-done/dropped MUST use its one flat `_archive/` directory with the same filename, ID and aliases
-(`ADR-roadmap-and-milestones-ledger`). Other nesting and the roadmap directory of an unregistered
-`docs/packages/<name>/` are invalid. Placement creates no new status or registry.
-The index MUST retain invalid archived live documents so governance can report their placement.
-Existing lookup, alias, reference and status-derived history semantics apply across both locations.
+A milestone belongs to one docs root: `docs/` or a registered namespace's `docs/packages/<name>/`
+(`ADR-namespace-milestone-roots`). Planned and active milestones use `<docs-root>/roadmap/MS-<slug>.md`. Done and
+dropped milestones use `<docs-root>/_archive/roadmap/MS-<slug>.md`, with the same filename, ID and aliases
+(`CAP-DOCS-document-model#milestone-archive-placement`, `ADR-docs-root-archive-placement`). A done or dropped
+milestone still at the legacy `<docs-root>/roadmap/_archive/MS-<slug>.md` stays indexed and discoverable, and is
+reported as misplaced (`CAP-GOV-spec-rules#milestone-placement-errors`). Close, drop and reopen move the milestone
+across the archive boundary in the commit that changes its status; a destination collision stops without writing
+(`CAP-HARN-agent-guidance`). A done or dropped milestone's history marker covers only its own file. Other nesting
+stays invalid, as does a roadmap directory under an unregistered `docs/packages/<name>/`. Placement creates no new
+status or registry. The index MUST retain misplaced milestones so governance can report their placement. Existing
+lookup, alias, reference and status-derived history semantics apply across every location.
 Checks: `RULE-id-convention`, `test_milestones.py`.
 
 ### Milestone completion assertions
@@ -258,7 +264,7 @@ live; the index itself does not check it.
 | `SPEC`, `PLAN`, `TASKS`, `REC` | `spec`, `plan`, `tasks`, `reconcile` | `specs/<YYYY-MM>/<YYYYMMDD>-<slug>/{spec,plan,tasks,reconcile}.md` |
 | `FB` | `feedback` | `specs/<YYYY-MM>/<YYYYMMDD>-<slug>/feedback/<slug>.md`, `specs/<YYYY-MM>/feedback/<YYYYMMDD>-<slug>.md`, `docs/proposals/PROP-<slug>/feedback/<slug>.md` |
 | `MAT` | `material` | `docs/materials/...` |
-| `MS` | `milestone` | `<root>/MS-<slug>.md` (planned/active) or `<root>/_archive/MS-<slug>.md` (done/dropped), where `<root>` is `docs/roadmap/` or a registered namespace's `docs/packages/<name>/roadmap/` |
+| `MS` | `milestone` | `<docs-root>/roadmap/MS-<slug>.md` (planned/active) or `<docs-root>/_archive/roadmap/MS-<slug>.md` (done/dropped) |
 | `DESIGN` | `design` | `<docs-root>/designs/<area>/DESIGN-<word-led-slug>/design.md` |
 | `DOMAIN` | `domain` | `<docs-root>/domain/<area>/DOMAIN-<word-led-slug>.md` |
 | `OPS` | `operations` | `<docs-root>/operations/OPS-<word-led-slug>.md` |

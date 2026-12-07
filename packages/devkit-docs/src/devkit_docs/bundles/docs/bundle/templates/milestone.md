@@ -27,6 +27,6 @@ State observable phase-level outcomes and capability boundaries. Keep implementa
 Decomposition: pending
 Direct proposal work: pending
 
-A milestone lives under one roadmap root: `docs/roadmap/` or `docs/packages/<name>/roadmap/` of a
-registered namespace. Keep planned/active milestones at `<root>/MS-<slug>.md` and done/dropped at
-`<root>/_archive/MS-<slug>.md`; a lifecycle move stays inside that root. Keep IDs, aliases and filenames unchanged.
+A milestone belongs to one docs root: `docs/` or `docs/packages/<name>/` of a registered namespace. Keep
+planned/active milestones at `<docs-root>/roadmap/MS-<slug>.md` and done/dropped at
+`<docs-root>/_archive/roadmap/MS-<slug>.md`; a lifecycle move stays inside that docs root. Keep IDs, aliases and filenames unchanged.

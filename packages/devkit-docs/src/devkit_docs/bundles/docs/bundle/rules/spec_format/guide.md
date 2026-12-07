@@ -14,7 +14,8 @@ Spec status is `planned`, `active` or `retired`; the ID is checked by `RULE-id-c
   registered in `[[tool.docs.namespaces]]`), and under those Living Spec and roadmap directories of every docs root's
   `_archive/`, checked as their logical directory, even when they declare no ID. Architecture documents get the
   frontmatter, `id`, `title` and status checks, not the formal role checks. Milestones
-  (`docs/roadmap/` and a registered `docs/packages/<name>/roadmap/`, each including its flat `_archive/`) also need
+  (`roadmap/` and `_archive/roadmap/` of `docs/` and of a registered `docs/packages/<name>/`, and the legacy
+  `roadmap/_archive/`) also need
   `created_at` and a lifecycle `status`; `done` and `dropped` milestones are history, checked only when named as
   explicit targets.
 - **What is not**: `README.md`, templates (`*-template.md`, `*_template.md`), directories starting with `.` and

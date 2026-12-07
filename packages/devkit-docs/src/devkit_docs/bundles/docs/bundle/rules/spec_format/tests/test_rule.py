@@ -305,7 +305,7 @@ def test_milestone_status_is_validated_and_created_at_fixed_independently(tmp_pa
 
 def test_archive_format_fix_preserves_status_and_placement(tmp_path: Path) -> None:
     for status in ("done", "dropped"):
-        path = f"docs/roadmap/_archive/MS-{status}.md"
+        path = f"docs/_archive/roadmap/MS-{status}.md"
         original = f"---\nid: MS-{status}\ntitle: History\nstatus: {status}\n---\n# Retained body\n"
         assert check(RULE, tmp_path, {path: original}) == []  # Existing default historical targeting.
         check(RULE, tmp_path, targets=[path], fix=True)
@@ -337,7 +337,7 @@ def test_namespace_milestones_are_checked_like_global_ones(tmp_path: Path) -> No
 
 
 def test_namespace_archive_format_fix_preserves_status_and_placement(tmp_path: Path) -> None:
-    path = "docs/packages/api/roadmap/_archive/MS-done.md"
+    path = "docs/packages/api/_archive/roadmap/MS-done.md"
     original = "---\nid: MS-done\ntitle: History\nstatus: done\n---\n# Retained body\n"
     assert check(RULE, tmp_path, {CONFIG: _namespaces("api"), path: original}) == []
     check(RULE, tmp_path, targets=[path], fix=True)
@@ -357,7 +357,7 @@ def test_monorepo_namespace_milestones_pass_at_both_locations(tmp_path: Path) ->
     files = {
         CONFIG: _namespaces("api"),
         "docs/packages/api/roadmap/MS-api-launch.md": _milestone("MS-api-launch", "planned"),
-        "docs/packages/api/roadmap/_archive/MS-api-done.md": _milestone("MS-api-done", "done"),
+        "docs/packages/api/_archive/roadmap/MS-api-done.md": _milestone("MS-api-done", "done"),
         "docs/roadmap/MS-foundation.md": _milestone("MS-foundation", "planned", "depends_on: [MS-api-launch]\n"),
     }
     assert check(RULE, tmp_path, files) == []

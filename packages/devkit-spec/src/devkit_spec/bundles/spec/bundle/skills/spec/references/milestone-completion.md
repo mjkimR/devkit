@@ -26,7 +26,7 @@ Direct proposal work: pending
 
 1. Present both assertions with the candidate. Missing or previously confirmed assertions authorize nothing.
 2. Immediately before writing, re-read scope and membership and recheck the evidence. If either changed, or the approved candidate cannot be re-established after a pause, present the candidate again; an interruption alone does not invalidate the user's confirmation.
-3. On the user's confirmation of both, write `Decomposition: confirmed`, `Direct proposal work: confirmed` and `status: done` in one Backlog commit, from `planned` or `active`, and move the file into the `_archive/` of the milestone's roadmap root (`docs/roadmap/` to `docs/roadmap/_archive/`, or `docs/packages/<name>/roadmap/` to its `_archive/`) in that same commit.
+3. On the user's confirmation of both, write `Decomposition: confirmed`, `Direct proposal work: confirmed` and `status: done` in one Backlog commit, from `planned` or `active`, and move the file with `git mv` into the archive of the milestone's docs root (`docs/roadmap/` to `docs/_archive/roadmap/`, or `docs/packages/<name>/roadmap/` to `docs/packages/<name>/_archive/roadmap/`) in that same commit.
 
 ## Later changes
 
@@ -36,7 +36,7 @@ Direct proposal work: pending
 
 ## Placement, drop and retained history
 
-- Drop: present unsettled members and dependent milestones with the concrete reassignment, clearing or rejection. On the user's decision, record that disposition, set dropped and move into `_archive/` in one Backlog commit. Drop does not create or confirm either completion assertion. An unchanged archived drop writes nothing.
+- Drop: present unsettled members and dependent milestones with the concrete reassignment, clearing or rejection. On the user's decision, record that disposition, set dropped and move into `<docs-root>/_archive/roadmap/` in one Backlog commit. Drop does not create or confirm either completion assertion. An unchanged archived drop writes nothing.
 - The close/drop/reopen candidate includes its file movement; reuse approval for those exact effects, with no extra archive-only gate. Recheck source and destination immediately before applying; a destination collision stops the operation without overwriting. A changed candidate needs a fresh decision.
 - For a reviewed existing-history relocation batch, present the exact source/destination files and their current contents. After reader verification, reuse the user's authority for that exact unchanged batch and move only those files, comparing bytes before/after. Keep absent historical assertions absent; invent no status or evidence.
 - A merge (Backlog Milestones) works from either supported location; merged IDs stay as theme aliases.

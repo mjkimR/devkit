@@ -137,7 +137,7 @@ def test_decomposition_rejects_planning_branch(workspace: Path) -> None:
 def test_milestone_membership_notices_preserve_milestone(workspace: Path, status: str, alias: bool) -> None:
     milestone(workspace)
     path = workspace / (
-        "docs/roadmap/_archive/MS-foundation.md" if status in {"done", "dropped"} else "docs/roadmap/MS-foundation.md"
+        "docs/_archive/roadmap/MS-foundation.md" if status in {"done", "dropped"} else "docs/roadmap/MS-foundation.md"
     )
     if status in {"done", "dropped"}:
         (workspace / "docs/roadmap/MS-foundation.md").unlink()
@@ -164,7 +164,7 @@ def test_milestone_membership_notices_preserve_milestone(workspace: Path, status
 def test_inactive_milestone_cli_notice_is_nonblocking_under_strict(workspace: Path, format: str, status: str) -> None:
     milestone(workspace)
     path = workspace / (
-        "docs/roadmap/_archive/MS-foundation.md" if status in {"done", "dropped"} else "docs/roadmap/MS-foundation.md"
+        "docs/_archive/roadmap/MS-foundation.md" if status in {"done", "dropped"} else "docs/roadmap/MS-foundation.md"
     )
     if status in {"done", "dropped"}:
         (workspace / "docs/roadmap/MS-foundation.md").unlink()
@@ -202,11 +202,15 @@ def test_inactive_milestone_cli_notice_is_nonblocking_under_strict(workspace: Pa
     [
         ("docs/roadmap", "done"),
         ("docs/roadmap/_archive", "active"),
+        ("docs/_archive/roadmap", "planned"),
         ("docs/roadmap/nested", "done"),
         ("docs/roadmap/_archive/year", "dropped"),
+        ("docs/_archive/roadmap/year", "dropped"),
         ("docs/packages/api/roadmap", "done"),
         ("docs/packages/api/roadmap/_archive", "active"),
+        ("docs/packages/api/_archive/roadmap", "active"),
         ("docs/packages/web/roadmap", "active"),
+        ("docs/packages/web/_archive/roadmap", "done"),
     ],
 )
 def test_invalid_milestone_placement_never_writes(workspace: Path, location: str, status: str) -> None:
@@ -243,10 +247,11 @@ def test_namespace_milestone_accepted_at_either_root(
     assert path.read_bytes() == before
 
 
+@pytest.mark.parametrize("archive", ["docs/packages/api/_archive/roadmap", "docs/packages/api/roadmap/_archive"])
 @pytest.mark.parametrize("status", ["done", "dropped"])
-def test_archived_namespace_milestone_notice_preserves_milestone(workspace: Path, status: str) -> None:
+def test_archived_namespace_milestone_notice_preserves_milestone(workspace: Path, status: str, archive: str) -> None:
     register_api(workspace)
-    path = namespace_milestone(workspace, "docs/packages/api/roadmap/_archive", status)
+    path = namespace_milestone(workspace, archive, status)
     before = path.read_bytes()
     result = CreateProposalUseCase().execute(workspace, "member", milestone="MS-api-launch")
     data = parse((workspace / result.path).read_text()).data
@@ -262,6 +267,7 @@ def test_archived_namespace_milestone_notice_preserves_milestone(workspace: Path
     [
         ("docs/packages/api/roadmap", "done"),
         ("docs/packages/api/roadmap/_archive", "active"),
+        ("docs/packages/api/_archive/roadmap", "planned"),
         ("docs/packages/web/roadmap", "active"),
     ],
 )
@@ -278,8 +284,8 @@ def test_invalid_namespace_placement_fails_cli_before_writes(workspace: Path, lo
 
 def test_duplicate_milestone_identity_never_writes(workspace: Path) -> None:
     milestone(workspace)
-    path = workspace / "docs/roadmap/_archive/MS-foundation.md"
-    path.parent.mkdir()
+    path = workspace / "docs/_archive/roadmap/MS-foundation.md"
+    path.parent.mkdir(parents=True)
     path.write_text("---\nid: MS-foundation\nstatus: done\n---\n")
     with pytest.raises(ArgumentError):
         CreateProposalUseCase().execute(workspace, "member", milestone="MS-foundation")
@@ -289,7 +295,7 @@ def test_duplicate_milestone_identity_never_writes(workspace: Path) -> None:
 @pytest.mark.parametrize("alias_owner", ["root", "archive"])
 @pytest.mark.parametrize("status", ["done", "dropped"])
 def test_alias_to_duplicate_canonical_milestone_never_writes(workspace: Path, alias_owner: str, status: str) -> None:
-    for owner, directory, state in [("root", "docs/roadmap", "active"), ("archive", "docs/roadmap/_archive", status)]:
+    for owner, directory, state in [("root", "docs/roadmap", "active"), ("archive", "docs/_archive/roadmap", status)]:
         path = workspace / directory / "MS-foundation.md"
         path.parent.mkdir(parents=True, exist_ok=True)
         alias = "aliases: [MS-unique]\n" if owner == alias_owner else ""
@@ -297,3 +303,29 @@ def test_alias_to_duplicate_canonical_milestone_never_writes(workspace: Path, al
     with pytest.raises(ArgumentError):
         CreateProposalUseCase().execute(workspace, "member", milestone="MS-unique")
     assert not (workspace / "docs/proposals").exists()
+
+
+_SIX = {
+    "docs/roadmap/MS-root-live.md": "active",
+    "docs/_archive/roadmap/MS-root-done.md": "done",
+    "docs/roadmap/_archive/MS-root-legacy.md": "dropped",
+    "docs/packages/pkg/roadmap/MS-pkg-live.md": "planned",
+    "docs/packages/pkg/_archive/roadmap/MS-pkg-done.md": "done",
+    "docs/packages/pkg/roadmap/_archive/MS-pkg-legacy.md": "done",
+}
+
+
+@pytest.mark.parametrize("path", list(_SIX))
+@pytest.mark.contract("CAP-DOCS-document-model#milestone-archive-placement")
+def test_milestone_option_accepts_every_location(workspace: Path, path: str) -> None:
+    (workspace / ".devkit/config.toml").write_text('[[tool.docs.namespaces]]\nname = "pkg"\npath = "packages/pkg"\n')
+    for location, status in _SIX.items():
+        target = workspace / location
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(f"---\nid: {target.stem}\nstatus: {status}\n---\n")
+    before = (workspace / path).read_bytes()
+    result = new_member(workspace, Path(path).stem)
+    assert result.exit_code == 0, result.output
+    data = parse((workspace / "docs/proposals/PROP-member/proposal.md").read_text()).data
+    assert data is not None and data["milestone"] == Path(path).stem
+    assert (workspace / path).read_bytes() == before

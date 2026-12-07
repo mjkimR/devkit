@@ -84,7 +84,8 @@ The rules treat `docs/packages/<name>/` like `docs/`: `RULE-id-convention`, `RUL
 `RULE-traceability-link`, `RULE-code-entrypoints` and `RULE-document-summary` check its `capabilities/`, `usecases/`,
 `ux/` and `architecture/` directories, and the archivable directories of its `_archive/`
 (`CAP-DOCS-document-model#archive-placement`), as they check those of `docs/`; `RULE-id-convention` and `RULE-spec-format`
-check its `roadmap/` (with its flat `_archive/`) as they check `docs/roadmap/`, so a registered namespace keeps its
+check its `roadmap/` and its `_archive/` (`CAP-DOCS-document-model#archive-placement`) as they check `docs/roadmap/`
+and `docs/_archive/`, so a registered namespace keeps its
 own milestones there (`ADR-namespace-milestone-roots`; `CAP-GOV-spec-rules` Milestone validation contract); `RULE-ux-links` and `RULE-ux-coverage` read its UX
 documents and use cases as the global ones. `RULE-steering-documents` checks a registered namespace's
 `steering/` as it checks `docs/steering/`, per directory and including optional `glossary.md` and `ux-objects.md`;

@@ -87,8 +87,9 @@ The docs context owns shared writing instructions, steering discovery and templa
 assets. `uv run devkit remove spec` removes selected assets, not installed Python command extensions.
 A clean document-only runtime installs devkit-docs without devkit-spec.
 
-A milestone lives at one roadmap root, global `docs/roadmap/` or a registered namespace's `docs/packages/<name>/roadmap/`: planned/active at the root and done/dropped in that root's flat `_archive/`.
-The same IDs and aliases resolve in either location; history visibility remains status-derived.
+A milestone lives at one docs root, global `docs/` or a registered namespace's `docs/packages/<name>/`: planned/active in its `roadmap/` and done/dropped in its `_archive/roadmap/`.
+A done or dropped milestone still at the legacy `roadmap/_archive/` stays indexed and is reported as misplaced.
+The same IDs and aliases resolve in every location; history visibility remains status-derived.
 Document rules report invalid placement without moving files or changing lifecycle status.
 
 ## Formal role documents

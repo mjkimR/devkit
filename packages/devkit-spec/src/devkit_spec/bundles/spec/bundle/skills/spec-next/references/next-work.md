@@ -7,7 +7,7 @@ because its branch exists. Recommend; do not start, accept or activate anything.
    frontmatter for ordering fields the output omits. Keep each draft's namespace in the recommendation.
 2. Apply the [direct unit prerequisite procedure](#direct-unit-prerequisite-procedure) to every candidate, including
    critical drafts. Eligible: unit-ready, displayed status `draft` and no true `needs_decompose`, at any `size`. A milestone is ready when every `depends_on` ID is done or dropped; resolve hidden ones
-   with `--history` from the root or the reserved `_archive/` location, never assume them. Resolve the complete
+   with `--history` from `roadmap/` or the docs root's `_archive/roadmap/`, never assume them. Resolve the complete
    milestone set before filtering history.
 3. Rank eligible drafts by enum, not text:
    1. Critical drafts first, whatever their milestone, by milestone state: active, ready planned, none, unready

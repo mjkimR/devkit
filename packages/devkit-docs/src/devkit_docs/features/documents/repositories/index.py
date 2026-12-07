@@ -257,12 +257,12 @@ class DocumentIndex:
 
     def is_historical_path(self, path: str) -> bool:
         """Whether the workspace-relative ``path`` is work history, whether or not it holds a document: a historical
-        document's path, or any file outside ``feedback/`` that shares the first three path segments of one (a
-        completed spec bundle's ``specs/<month>/<bundle>``, a done or dropped milestone's directory), so an ID-less
-        file of a completed bundle is history too."""
+        document's path, or any file outside ``feedback/`` that shares the first three path segments of a completed
+        spec bundle file (``specs/<month>/<bundle>``), so an ID-less file of a completed bundle is history too. A done
+        or dropped milestone marks only its own path, so its neighbours and its docs root stay current."""
         if path in self.historical:
             return True
-        prefixes = {_prefix(historical) for historical in self.historical}
+        prefixes = {_prefix(historical) for historical in self.historical if anchor_of(historical) is not None}
         return _prefix(path) in prefixes and not in_feedback(path)
 
     @contextmanager

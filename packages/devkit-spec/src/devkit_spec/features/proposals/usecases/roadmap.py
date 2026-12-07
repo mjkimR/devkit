@@ -23,7 +23,9 @@ def milestone_id(root: Path, value: str | None) -> str | None:
         or index.canonical(found[0].id) is None
         or found[0].kind is not Kind.MILESTONE
         or Path(found[0].path).stem != found[0].id
-        or not milestone_path_valid(living_path(found[0].path, namespaces=registered), found[0].status)
+        or not milestone_path_valid(
+            living_path(found[0].path, namespaces=registered, logical=False), found[0].status, legacy=True
+        )
     ):
         raise ArgumentError(
             f"--milestone {value!r} must name one existing milestone at the global or a namespace roadmap root",

@@ -40,8 +40,8 @@ tree and Planning overlay) and `ADR-release-handbook` (reading tab). Command ref
   app, not a library. `just viewer <lint|check|test|build>` runs its checks; only those changing the frontend need
   Node.
 
-Dashboard and roadmap discover global `docs/roadmap/` and direct `docs/packages/<name>/roadmap/` roots, including
-each flat `_archive/`. Discovery follows structural paths without a namespace registry, so unregistered directories
+Dashboard and roadmap discover global `docs/roadmap/` and `docs/_archive/roadmap/`, the same directories under each
+direct `docs/packages/<name>/`, and the legacy `roadmap/_archive/` of each root. Discovery follows structural paths without a namespace registry, so unregistered directories
 also appear; it does not certify document validity. Cross-root dependencies and direct proposals resolve over the
 combined set before history filtering. History, totals and detail paths remain available; open counts exclude
 done/dropped. Missing optional roots are empty and failed roots retain errors alongside successful results.

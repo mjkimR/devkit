@@ -297,9 +297,11 @@ Tree/blob APIs retain the existing byte, traversal and symlink guards for all fo
 
 ## 5. Roadmap
 
-- **Discovery**: The dashboard and roadmap MUST discover `docs/roadmap/MS-*.md`,
-  `docs/roadmap/_archive/MS-*.md`, `docs/packages/<name>/roadmap/MS-*.md` and
-  `docs/packages/<name>/roadmap/_archive/MS-*.md`, with one nonempty package-directory segment and a flat archive.
+- **Discovery**: The dashboard and roadmap MUST discover `docs/roadmap/MS-*.md`, `docs/_archive/roadmap/MS-*.md`,
+  `docs/packages/<name>/roadmap/MS-*.md` and `docs/packages/<name>/_archive/roadmap/MS-*.md`, with one nonempty
+  package-directory segment, and the legacy `docs/roadmap/_archive/MS-*.md` and
+  `docs/packages/<name>/roadmap/_archive/MS-*.md`, so that an upgraded project whose milestones have not moved loses
+  none (`ADR-docs-root-archive-placement`).
   Check: `tests/integration/features/browse/test_namespace_roadmap.py` and
   `frontend/src/api/milestones.test.ts`.
 - **Registration independence**: Discovery MUST use structural paths without reading namespace registration;
@@ -324,8 +326,8 @@ Tree/blob APIs retain the existing byte, traversal and symlink guards for all fo
 
 Archived milestone discovery MUST work through the dashboard header listing and the roadmap's `tree`/`blob` reads,
 including post-load classification: done/dropped increase totalCount but not openCount. The roadmap reader uses
-shallow structural discovery through docs, direct package directories, their roadmap and reserved flat archive
-directories; it does not scan unrelated package document bodies. History/detail/deep
+shallow structural discovery through docs, direct package directories, their roadmap directories, each docs root's
+`_archive/roadmap/` and the legacy roadmap archive; it does not scan unrelated package document bodies. History/detail/deep
 links retain archived paths; reopened active files return to root browsing. Checks: dashboard loading/extraction,
 roadmap and RoadmapView frontend tests; backend working-tree selective-header tests.
 
