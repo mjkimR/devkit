@@ -1,7 +1,7 @@
 ---
 id: PROP-moonshot-designer-target
 title: Living Spec targets for the moonshot subagent
-proposal: PROP-moonshot-designer
+proposal: SPEC-moonshot-designer
 status: draft
 created_at: 2026-12-07
 targets:
@@ -10,17 +10,17 @@ targets:
   - file: docs/capabilities/delivery/CAP-DLV-proposal-planning.md
 ---
 
-# Living Spec targets for `PROP-moonshot-designer`
+# Living Spec targets for `SPEC-moonshot-designer`
 
-The drafts apply the user's settled decisions and answers (`proposal.md` §2 and §3, `envelopes/answer-01.yaml`) in
+The drafts apply the user's settled decisions and answers (`proposal.md` §2 and §3, historical Git `c91edc6ed86fb5a17c2e9b53e4a4826822261764:docs/proposals/PROP-moonshot-designer/envelopes/answer-01.yaml`) in
 the slim form the user chose: four Planning rules and one projection rule. Placement and isolation:
-`PADR-brief-only-moonshot-subagent`. Evidence: `MAT-moonshot-isolation-evidence`, `MAT-moonshot-dogfood`.
+`ADR-brief-only-moonshot-subagent`. Evidence: `MAT-moonshot-isolation-evidence`, `MAT-moonshot-dogfood`.
 
 ## CAP-DIST-agent-projections
 
 A new subsection "Moonshot Subagent" follows "Generic Development Subagents" in section 2: the `docs` bundle's `core`
 preset also ships `moonshot`, a subagent with a fixed stance outside the generic role-file set, whose body is its
-whole contract because a child without file reads cannot read a role file (`PADR-brief-only-moonshot-subagent`). Its
+whole contract because a child without file reads cannot read a role file (`ADR-brief-only-moonshot-subagent`). Its
 host table:
 
 | Subagent | Agent | Status | Native settings |

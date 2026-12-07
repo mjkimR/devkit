@@ -1,32 +1,24 @@
 ---
-id: PROP-moonshot-designer
+id: SPEC-moonshot-designer
 title: Moonshot designer subagent for unanchored alternatives
-summary: "Add a brief-only moonshot subagent to the docs bundle that designs one alternative from the intent, success outcomes and hard invariants alone, so proposal Planning sees perspectives that existing rules would otherwise anchor away."
-status: accepted                     # draft | reviewing | accepted
-created_at: 2026-12-07
-target_area: delivery/
-priority: medium                      # critical | high | medium | low
-size: M                               # advisory estimate, gates nothing: S | M | L | XL (bundles and dependent waves)
-planning_effort: medium               # low | medium | high (hint for Planning)
-dev_effort: medium                    # low | medium | high (hint for Development)
-boundaries:
-  owns:
-    - delivery/
-    - distribution/
-    - documents/
-    - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/
-    - packages/devkit-docs/tests/integration/bundles/docs/
-    - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/
-  excludes:
-    - docs/decisions/
-    - packages/devkit-adaptive/
-task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>
-workflow: sdd-proposal
+summary: Add a brief-only moonshot subagent to the docs bundle that designs one alternative from the intent, success outcomes and hard invariants alone, so proposal Planning sees perspectives that existing rules would otherwise anchor away.
+status: planned
+created: 2026-12-07
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-moonshot-designer] Moonshot designer subagent for unanchored alternatives
+# [SPEC-moonshot-designer] Moonshot designer subagent for unanchored alternatives
 
-## 1. Background & Hypothesis
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-moonshot-designer on 2026-12-07.
+- **Preserved Materials**: `docs/materials/2026-12/20261207-moonshot-designer`
+- Target Docs Blueprint: `PROP-moonshot-designer-target` (Living Spec targets for this plan and reconcile.md)
+
+### 1. Background & Hypothesis
 
 During proposal Planning, agents sometimes shape a design around existing rules out of inertia: "the rules say so, so
 the structure is X". They rarely ask whether a rule is essentially needed for this work, and they rarely produce a
@@ -49,7 +41,7 @@ shaped the main design and which of those were inertia.
 Evidence so far is weak but real: during the brainstorm that produced this draft, a short moonshot trial (an agent
 given no repository rules) produced the reframing below, which the rule-reading thread had not reached.
 
-### Rejected alternative: a compliance dial
+#### Rejected alternative: a compliance dial
 
 A "compliance level" dial was considered: default (follow everything), level 1 (question rules held by inertia),
 level 2 (actively consider overturning ADRs) and level 3 (ignore every rule including steering, reconcile later). It
@@ -67,7 +59,26 @@ is rejected for these reasons:
 
 The approach below withholds rules from one isolated agent instead of loosening them for the Planning thread.
 
-## 2. Technical Spike Questions
+## 2. User Stories
+
+- **US-1**: As a developer/agent, I want to implement Moonshot designer subagent for unanchored alternatives so that system capabilities are extended.
+
+## 3. Non-Goals
+
+1. **Scope Excluded**: <what this change will not do>
+
+## 4. Acceptance Criteria & Behavioral Contracts
+
+### [AC-01] <scenario>
+- **Given** <precondition>
+- **When** <action>
+- **Then** <expected result>
+
+## 5. Carried Proposal Notes
+
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+
+### 2. Technical Spike Questions
 
 The first Planning turn settled these from evidence and the user's settled decisions; reasons are in the Planning
 decisions below.
@@ -81,16 +92,16 @@ decisions below.
 - **Q6** (settled): any workflow spawns `moonshot` by name with its own brief; no consumer contract beyond spec
   Planning is added.
 
-The user's answers to the first round (`envelopes/answer-01.yaml`) add a "no better" class, route an unblocked
+The user's answers to the first round (historical Git `c91edc6ed86fb5a17c2e9b53e4a4826822261764:docs/proposals/PROP-moonshot-designer/envelopes/answer-01.yaml`) add a "no better" class, route an unblocked
 genuinely better idea to a Planning decision, turn undocumented context into feedback and put the settled decisions
 and sizing in the brief. No question remains.
 
-## 3. Proposed Design & Impact
+### 3. Proposed Design & Impact
 
 Living Spec changes and rule drafts: `PROP-moonshot-designer-target`. Placement and isolation:
-`PADR-brief-only-moonshot-subagent`.
+`ADR-brief-only-moonshot-subagent`.
 
-### Placement
+#### Placement
 
 - A dedicated `moonshot` subagent owned by the `docs` bundle in devkit-docs, not by devkit-spec. Other workflows can
   then use it as well as spec Planning: adaptive-dev, docs work and any work that wants an unanchored alternative.
@@ -99,7 +110,7 @@ Living Spec changes and rule drafts: `PROP-moonshot-designer-target`. Placement 
   every generic subagent can read files and receives the injected `AGENTS.md`, and a child without file reads cannot
   read a role file. It is a fifth subagent with its own host permission set and a body that is its whole contract.
 
-### Role contract
+#### Role contract
 
 - **Input**, and nothing else:
   - the intent or goal;
@@ -119,7 +130,7 @@ Living Spec changes and rule drafts: `PROP-moonshot-designer-target`. Placement 
 - **Authority**: no delivery authority; it modifies nothing. Its output is a reference input to the caller, never a
   deliverable.
 
-### Spec consumer: Planning
+#### Spec consumer: Planning
 
 - Proposal-depth Planning runs the moonshot by default on its first turn at `medium` and `high` effort, in parallel
   with the main Planning. Skipping it takes a one-line reason in that turn's `worker` summary; a `low` turn runs
@@ -141,20 +152,20 @@ Living Spec changes and rule drafts: `PROP-moonshot-designer-target`. Placement 
   `divergences n, raised m, adopted k` (plus `isolation: brief only` on a non-`native` host). These counts are the
   data for later widening or narrowing the default. The counting details live in the `planning` reference.
 
-### Planning decisions
+#### Planning decisions
 
 - **Name** (Q1): `moonshot`. It is the working name, names the stance and collides with no glossary term.
 - **Brief only** (Q2): the hypothesis is that exposure anchors; code embodies the conventions it withholds, and the
   dogfood moonshot itself called "code embeds fewer rules" only partly true (`MAT-moonshot-dogfood` D1). Missing
   grounding shows up as lacked-context divergences, which cost one classification line.
 - **Dedicated subagent** (placement): a role file on an existing generic subagent keeps the rules in context; see
-  `PADR-brief-only-moonshot-subagent`.
+  `ADR-brief-only-moonshot-subagent`.
 - **No variants** (Q3): the owner expects an occasional idea; variants add contract surface no run has needed.
 - **Record in `materials/`** (Q4): envelopes are dropped at handoff
   (`CAP-DLV-proposal-planning#workflow-records-stay-behind-acceptance-carries-by-name`) while `materials/` is
   preserved, and the moonshot return needs a home for the user to read anyway. No new envelope kind or field.
 - **No review schedule** (Q5): a scheduled review would be a new procedure for a modest expectation; the
-  `PADR-brief-only-moonshot-subagent` follow-up names the narrowing path.
+  `ADR-brief-only-moonshot-subagent` follow-up names the narrowing path.
 - **Other consumers** (Q6): spawning by subagent name already works for any workflow
   (`CAP-DLV-delivery-roles#spawn-by-role-file`, `CAP-DLV-idea-discovery#local-delegation`); adaptive-dev stays out of
   scope (`boundaries.excludes`).
@@ -185,7 +196,7 @@ Living Spec changes and rule drafts: `PROP-moonshot-designer-target`. Placement 
   live isolation check, and spec Planning guidance), and the live check can change a host status; `low` is for
   direction with nothing left to criticize.
 
-### Non-goals
+#### Non-goals
 
 - No compliance dial.
 - No lowering of any gate, check or `required` policy.
@@ -193,7 +204,8 @@ Living Spec changes and rule drafts: `PROP-moonshot-designer-target`. Placement 
 - Moonshot output never lands as a deliverable.
 - The moonshot does not replace `challenger`.
 
-## 4. Lifecycle & Retirement Criteria
+### 4. Lifecycle & Retirement Criteria
+
 <!--
 - Preliminary decisions: devkit spec proposal padr moonshot-designer "<title>" --summary "<Y-statement: For <context>, we <decision>, to <quality>, accepting <downside>.>" records a PADR in decisions/.
 - Research: collect benchmarks and references in materials/ (created with its first file).
@@ -205,3 +217,4 @@ Living Spec changes and rule drafts: `PROP-moonshot-designer-target`. Placement 
   the prerequisite disposition), with the user's decision and reason as a decision sentence in its message (no quote);
   then devkit worktree finish plan-moonshot-designer --discard deletes the Planning branch unmerged.
 -->
+

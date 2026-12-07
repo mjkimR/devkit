@@ -1,13 +1,13 @@
 ---
-id: PADR-brief-only-moonshot-subagent
+id: ADR-brief-only-moonshot-subagent
 title: Brief-only moonshot subagent in the docs bundle
 summary: For unanchored design alternatives in Planning, we ship a dedicated brief-only moonshot subagent in the docs bundle that proposal Planning runs by default, to keep repository rules out of its context by tool settings, accepting a fifth subagent file and instruction-only isolation on Codex.
-proposal: PROP-moonshot-designer
-status: draft
+proposal: SPEC-moonshot-designer
+status: accepted
 created_at: 2026-12-07
 ---
 
-# [PADR-brief-only-moonshot-subagent] Brief-only moonshot subagent in the docs bundle
+# [ADR-brief-only-moonshot-subagent] Brief-only moonshot subagent in the docs bundle
 
 ## 1. Context & Problem Statement
 

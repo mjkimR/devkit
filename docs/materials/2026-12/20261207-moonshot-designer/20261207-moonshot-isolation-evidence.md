@@ -5,8 +5,8 @@ created_at: 2026-12-07
 
 # [MAT-moonshot-isolation-evidence] How far a host can withhold repository context from a subagent
 
-Evidence for Q2 and the placement of `PROP-moonshot-designer`, from the two first-turn scouts (`envelopes/scout-01.yaml`,
-`envelopes/scout-02.yaml`). Worktree HEAD `5d83917ff`; official documentation read on 2026-12-07, no live host run.
+Evidence for Q2 and the placement of `SPEC-moonshot-designer`, from the two first-turn scouts (historical Git `c91edc6ed86fb5a17c2e9b53e4a4826822261764:docs/proposals/PROP-moonshot-designer/envelopes/scout-01.yaml`,
+historical Git `c91edc6ed86fb5a17c2e9b53e4a4826822261764:docs/proposals/PROP-moonshot-designer/envelopes/scout-02.yaml`). Worktree HEAD `5d83917ff`; official documentation read on 2026-12-07, no live host run.
 
 ## Host behavior
 
