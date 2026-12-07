@@ -181,6 +181,9 @@ CAP-A-y, decision ADR-d and a spec bundle; a stub provider registered in `devkit
   directory at that source; docs-root-relative entries are not matched.
 - A proposal or spec whose declarations cannot be read is a skipped source (the branch, or the unit directory in the
   checkout) with the reason; the unit then falls back to the next source of its slug.
+- A reused slug in the checkout (several units of one kind) gives its one active unit; several active units are a
+  skipped source `checkout` with an ambiguous reason, as a branch with several units is (review finding, stated in
+  `CAP-DLV-proposal-planning` rule 21). A status overlay may not set `active_work`, a field `list` reserves.
 - The provider's module is `devkit_spec.features.scope.services.active_work`; its entry point is
   `spec = devkit_spec.features.scope.services.active_work:active_work`.
 

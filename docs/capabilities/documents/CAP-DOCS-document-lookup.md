@@ -182,8 +182,8 @@ changes an argument, output, code or exit status.
    record.
 4. **Precedence**: IF two overlays set the same field of one document, THEN the one loaded later MUST win.
 5. **Reserved fields**: an overlay MAY set `status` but MUST NOT set a field `list` already shows (`id`, `kind`,
-   `path`, `title`, `area`, `summary`, `namespace`, `historical`, `tasks`, the proposal fields and the feedback
-   fields).
+   `path`, `title`, `area`, `summary`, `namespace`, `historical`, `tasks`, `active_work` (3.7), the proposal fields
+   and the feedback fields), whether or not `--active-work` is given.
 6. **Failure isolation**: IF an overlay fails to load, raises, returns anything other than a mapping of document IDs to
    mappings of text fields (one that raises while it is read included), names a field other than a lower-case
    identifier (`[a-z][a-z0-9_]*`), or sets a reserved field, THEN `list` MUST leave that overlay's whole result out,

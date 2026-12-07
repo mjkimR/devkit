@@ -71,6 +71,7 @@ class _Holding:
     frontmatter: dict[str, Any]
     root: InputPath
     paths: tuple[tuple[str, str], ...] | None = None
+    ambiguous: str | None = None
 
 
 @dataclass
@@ -105,8 +106,10 @@ def active_work(root: Path, documents: Sequence[Document]) -> dict[str, list[dic
 
 
 def _checkout(root: Path, documents: Sequence[Document]) -> _Source:
-    """The units of the checkout's working tree, taken from its indexed proposal and spec documents."""
+    """The units of the checkout's working tree, taken from its indexed proposal and spec documents. Several units of
+    one kind and slug (a reused slug) give the one active unit; several active ones are ambiguous, a skipped source."""
     source = _Source("checkout", None)
+    found: dict[Key, list[_Holding]] = {}
     for document in documents:
         if document.kind is Kind.PROPOSAL and (match := CHECKOUT_PROPOSAL.fullmatch(document.path)):
             key: Key = (PROPOSAL, match["slug"])
@@ -116,10 +119,18 @@ def _checkout(root: Path, documents: Sequence[Document]) -> _Source:
             unit = document.path.rsplit("/", 1)[0]
         else:
             continue
-        if key not in source.holdings:
-            source.holdings[key] = _Holding(
-                document.id, document.status.strip().lower(), unit, dict(document.frontmatter), root
+        found.setdefault(key, []).append(
+            _Holding(document.id, document.status.strip().lower(), unit, dict(document.frontmatter), root)
+        )
+    for key, units in found.items():
+        active = [holding for holding in units if _active(key[0], holding.status)]
+        if len(active) > 1:
+            names = ", ".join(sorted(holding.unit for holding in active))
+            source.holdings[key] = replace(
+                active[0], ambiguous=f"ambiguous: the slug {key[1]} names {len(active)} active {key[0]} units ({names})"
             )
+        else:
+            source.holdings[key] = active[0] if active else units[0]
     return source
 
 
@@ -224,6 +235,9 @@ def _item(key: Key, sources: list[_Source], skipped: list[tuple[str, str]]) -> d
     for source in sources:
         holding = source.holdings.get(key)
         if holding is None:
+            continue
+        if holding.ambiguous is not None:
+            skipped.append((source.name, holding.ambiguous))
             continue
         if not _active(kind, holding.status):
             return None

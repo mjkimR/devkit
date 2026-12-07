@@ -60,6 +60,9 @@ change.
   unreadable trees and ambiguous slugs, nothing skipped outside Git or for a branch without a unit. Section 2
   In-Scope of both and the 4.11 Library entry point name the provider, registered in
   `packages/devkit-spec/pyproject.toml`.
+- Review fixes: `CAP-DOCS-document-lookup` section 3.6 rule 5 lists `active_work` among the reserved fields
+  (`RESERVED_FIELDS` in `usecases/browse.py`), and `CAP-DLV-proposal-planning` rule 21 states the checkout's reused
+  slug handling (`_checkout`, `_Holding.ambiguous`).
 - `ADR-active-work-overlay`: its two references to "section 3.5 rules 9 to 13" now read "rules 1, 2 and 9 to 11"
   after the in-place replacement (reference repair; the decision is unchanged).
 - `ARCH-04-1-ecosystem-boundaries`, `ARCH-05-2-components` (group list, diagram edge, the inversion paragraph) and

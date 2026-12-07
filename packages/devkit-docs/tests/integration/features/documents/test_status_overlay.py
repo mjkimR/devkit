@@ -88,6 +88,10 @@ def test_an_overlay_replaces_the_shown_status_and_adds_fields(
             lambda _root, _documents: {"CAP-CORE-x": {"title": "taken"}},
             marks=pytest.mark.contract("CAP-DOCS-document-lookup#reserved-fields"),
         ),
+        pytest.param(
+            lambda _root, _documents: {"CAP-CORE-x": {"active_work": "SPEC-x"}},
+            marks=pytest.mark.contract("CAP-DOCS-document-lookup#reserved-fields"),
+        ),
         lambda _root, _documents: {"CAP-CORE-x": {"status": 3}},
         lambda _root, _documents: _Unreadable(),
         lambda _root, _documents: {"CAP-CORE-x": {"a b": "c"}},
@@ -98,6 +102,7 @@ def test_an_overlay_replaces_the_shown_status_and_adds_fields(
         "raises",
         "not a mapping",
         "reserved field",
+        "reserved active_work",
         "non-text value",
         "unreadable",
         "spaced field",

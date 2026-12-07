@@ -137,6 +137,22 @@ def test_each_work_is_read_once_from_its_slug_s_first_source(repo: Path) -> None
     assert ids[("SPEC-c", None)]["paths"] == [{"path": Y, "via": "reconcile"}]
 
 
+@pytest.mark.contract("CAP-DLV-proposal-planning#active-work-sources")
+def test_a_reused_checkout_slug_reports_its_active_unit_or_is_skipped(repo: Path) -> None:
+    old, text_old = _spec("k", "completed", "20261001")
+    new, text_new = _spec("k", "in-progress", "20261207")
+    write(repo, old, text_old.replace("SPEC-k", "SPEC-k-old"))
+    write(repo, new, text_new)
+    write(repo, new.replace("spec.md", "reconcile.md"), _targets(X))
+    ids = {item["id"]: item for item in _run(repo)["items"]}
+    assert ids["SPEC-k"]["paths"] == [{"path": X, "via": "reconcile"}]
+    write(repo, old, text_old.replace("completed", "planned"))
+    result = _run(repo)
+    assert "SPEC-k" not in {item["id"] for item in result["items"]}
+    [(source, reason)] = [(entry["source"], entry["reason"]) for entry in result["skipped"]]
+    assert source == "checkout" and str(reason).startswith("ambiguous: the slug k names 2 active spec units")
+
+
 class _Spent(Deadline):
     """A budget that runs out once ``spent`` is set."""
 

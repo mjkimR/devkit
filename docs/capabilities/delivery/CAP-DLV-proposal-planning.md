@@ -245,7 +245,8 @@ removes it.
     reason, every branch it did not read, could not read or whose slug names more than one unit, while still reporting
     the work of every other source; a branch whose slug names no proposal or spec carries no work and MUST NOT be
     reported as skipped, and outside Git the provider MUST report the current checkout's work alone, without a skipped
-    source.
+    source. In the current checkout, a slug with several units of one kind gives its one active unit, and several
+    active units of one kind are reported as a skipped source (`checkout`) instead of an item.
 22. **Planning drafts rule changes in the blueprint**: [planned: PROP-decouple-planned-rule-markers] Replaces **Planning writes planned rules**. For
     each capability rule the proposal adds or changes, Planning MUST write a rule draft in its `target-docs.md` (a
     change as a draft under a different bold name whose first sentence is `Replaces **<current name>**.`), list every
