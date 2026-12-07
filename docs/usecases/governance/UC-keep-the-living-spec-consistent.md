@@ -62,6 +62,11 @@ created_at: 2026-10-13
 - **3a.** A violation is `open` (no deterministic repair: a reference to an ID no document declares, a dead
   entrypoint, missing reconcile evidence): the fix leaves it unchanged and never guesses; the agent repairs it by hand
   following its remediation; resumes at step 4.
+- **3b.** A document's location disagrees with its status (a retired Living Spec document or a done or dropped
+  milestone outside its docs root's `_archive/`, a planned or active one inside it): `RULE-id-convention` reports a
+  non-fixable placement error naming the expected physical path, and the fix moves nothing; the agent moves the file
+  with `git mv` and repairs the relative links that cross the moved boundary in the same change, or corrects the
+  status; resumes at step 4 (`CAP-GOV-spec-rules#placement-by-status`, `CAP-DOCS-document-model#archive-moves`).
 - **5a.** The commit deletes code that a capability, use case or canonical DESIGN declares in `entrypoints` without updating its document:
   `RULE-code-entrypoints` reports the declaring document although the commit does not touch it, and the gate refuses the
   commit; the agent restores the code, points the declaration at the moved code or removes it; resumes at step 5
