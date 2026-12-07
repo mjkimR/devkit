@@ -90,7 +90,7 @@ class EvidenceMarkerInvalidWarning(DocsError):
     code = "EVIDENCE_MARKER_INVALID"
     level = Level.WARNING
     fix = (
-        "Correct the argument in the test's contract marker to a rule ID <CAP ID>#<slug> that resolves "
+        "Correct the argument in the contract marker of the test in [TARGET] to a rule ID that resolves "
         f"({DEVKIT} docs resolve checks it), or remove it; if contract is the project's own marker, opt out with "
         f"{OPT_OUT}"
     )
