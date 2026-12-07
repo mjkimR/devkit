@@ -200,6 +200,20 @@ and current context, linking a research material by its ID, and the approach, bu
 43. **Validation and trial**: WHEN an asset is placed, the agent MUST repeat bundle validation, planning and sync
     until each exits `0`, then run one bounded trial assignment through the archetype and compare its return with the
     archetype's return fields; IF the host cannot run the trial, THEN the agent MUST report it as unverified.
+44. **Planned interface identity**: [planned: PROP-living-spec-guidance-cleanup] Replaces **Interface identity**.
+    WHEN an assignment depends on a shared interface, the coordinator MUST provide the agreed interface and its
+    source or artifact identity; a missing version requires explicit input or deferral, and a changed interface
+    requires reassessing dependent assignments before accepting their results. An interface that outlives its
+    assignment MUST first be recorded as a planned capability rule or in a `status: planned` document; that rule or
+    document ID plus source identity then identify it, while a short-lived interface stays in the assignment.
+45. **Planned direction documents**: [planned: PROP-living-spec-guidance-cleanup] WHERE the coordinator records
+    agreed direction before the code that delivers it is retained, it MAY write a `status: planned` document or a
+    planned capability rule without an SDD proposal or spec, and the documenter MUST NOT report that document or rule
+    as a defect; an unmarked statement of unimplemented behavior in an `active` document remains a defect.
+46. **Planned direction upkeep**: [planned: PROP-living-spec-guidance-cleanup] WHEN the Host integrates a retained
+    result that delivers a planned capability rule or a `status: planned` document, it MUST remove the rule's marker
+    or set the document `active` in that integration, and WHEN the direction is dropped, it MUST remove the planned
+    rule or delete or retire the planned document.
 
 Rules 33 to 41 and 43 bind the agent; `packages/devkit-adaptive/tests/integration/bundles/test_adaptive_import.py`
 asserts that the entry and the playbook state each directive.
