@@ -8,7 +8,7 @@ target: DOMAIN-override-lifecycle
 origin: agent
 severity: noise
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-07
 ---
 
@@ -42,3 +42,11 @@ created_at: 2026-12-07
 docs/domain/distribution/DOMAIN-override-lifecycle.md: row "Asset removed or renamed upstream, or bundle not
 installed" names no sync warning; "Update triggers": "CAP-DIST-workspace-ownership §3 adds ... an override ... code".
 ```
+
+## Disposition
+
+- **Disposition**: Resolved directly by `SPEC-override-list-orphaned`. The `DOMAIN-override-lifecycle` row "Asset
+  removed or renamed upstream, or bundle not installed" names the `OVERRIDE_ORPHANED` warning (`[FIX]`
+  `uv run devkit override list`) and the `orphaned: true` marker, and the closing paragraph names
+  `OVERRIDE_ORPHANED` beside `ORPHAN_LEFT` as a warning about records, never files.
+- **Verification**: code review of AC-04 (`envelopes/review-01.yaml` of that spec) and its reconcile check.
