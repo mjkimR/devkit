@@ -2,7 +2,7 @@
 id: PROP-opt-in-contract-evidence
 title: Make contract evidence opt-in and retire inline review rule markers
 summary: "Replace computed rule status tokens with linked/unlinked link-presence tokens, keep devkit-contract autoloaded while non-blocking by default, retire inline review rule markers and mandatory coverage audits, and fix drift-reconciliation guidance."
-status: draft                         # draft | reviewing | accepted
+status: reviewing                     # draft | reviewing | accepted
 created_at: 2026-12-05
 target_area: capabilities/documents/
 priority: high                        # critical | high | medium | low
