@@ -1,0 +1,14 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T12:35:46.026747Z'
+status: completed
+summary: 'Self-verified reconcile at low effort: no Living Spec target; CAP-HARN-agent-guidance trace summary stays true for a rule ID; no capability under docs/capabilities/documents restates the example; FB-decision-trace-example-cites-rule-number resolved with disposition citing the spec.'
+findings: []
+checks:
+  reconcile: PASS self-verification against diff f35befc09..HEAD
+  rules: PASS devkit rules check on unit and feedback errors=0
+diff_scope:
+  base: f35befc092e0e8df472391dd36ba30d2c6cc01d7
+  head: 77e894a91d78cd75e849f8b0f8ebdd6ac64d3be7
