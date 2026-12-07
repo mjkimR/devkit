@@ -2,7 +2,7 @@
 id: SPEC-rule-id-citations
 title: Cite capability rules by rule ID across the Living Spec
 summary: Replace capability rule citations by number in ADRs and other Living Spec documents with rule IDs, matched by the cited clause, so inserted rules no longer break citations.
-status: in-progress
+status: completed
 created: 2026-12-07
 related_capabilities: []
 related_usecases: []

@@ -1,0 +1,21 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T13:10:43.907287Z'
+status: completed
+summary: 'Reconcile reviewer verified REC-rule-id-citations: 81 modified targets equal the changed docs paths; related designs, domains and operations match the formal docs changed; rule identity, ADR frontmatter, planned markers and entrypoints unchanged; counts agree with inventory.md. No findings.'
+findings: []
+assumptions:
+- Reviewer subagent (native reviewer carrying reconcile-reviewer.md); snapshot before and after equal (tree 96a536dc3c99), HEAD unchanged
+unverified_areas:
+- Clause-to-rule matching of each converted row was spot-checked only; review-01 owns the mapping sample
+checks:
+  targets: PASS 81 targets equal 81 changed docs paths
+  rule_ids: PASS all 231 distinct added rule IDs resolve
+  rules: PASS devkit rules check --ci --base a825e6b28 errors=0
+  diff_check: PASS git diff --check a825e6b28 HEAD clean
+diff_scope:
+  base: a825e6b280c3e2b18a0fc20b3fa339defe9e7971
+  head: 2cf37fd354cb6d8c9a94d14202c8967be13d03f1
+activity_effort: medium

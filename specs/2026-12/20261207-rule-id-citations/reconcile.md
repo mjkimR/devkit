@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-rule-id-citations
-status: pending
+status: resolved
 targets:
   - file: docs/capabilities/cli/CAP-CLI-agent-cli-toolkit.md
     resolution: modified
