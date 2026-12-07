@@ -136,7 +136,7 @@ In the milestone storage paragraph, which holds no rule IDs:
 
 - Done and dropped milestones move to `<docs-root>/_archive/roadmap/` instead of "that root's flat `_archive/`".
 - Close, drop and reopen each keep one commit.
-- A destination collision stops without writing, per CAP-DOCS-document-model `#archive-move-destination`.
+- A destination collision stops without writing.
 
 ## CAP-DLV-proposal-planning
 
@@ -171,7 +171,7 @@ One migration commit holds the renames, the milestone-specific rules, and every 
 - `docs/roadmap/README.md` and `docs/development/reference/viewer.md`;
 - the milestone tests.
 
-Reverting that commit restores today's milestone layout, readers, rules and documentation. The general archive rules stay in force and agree with that layout: they move and place only Living Spec documents, and they mention `roadmap` only to permit it as an archive directory and to define its logical path. The promoted ADR's milestone clauses are not reverted with the code. If a revert is kept, they need a superseding decision. Because the readers also discover the legacy path, a revert hides no milestone.
+Reverting that commit restores today's milestone layout, readers, rules and documentation. The general archive rules stay in force and agree with that layout: they move and place only Living Spec documents, and they mention `roadmap` only to permit it as an archive directory and to define its logical path. The milestone clauses of both promoted ADRs (from `PADR-docs-root-archive-placement` and `PADR-archive-moves-by-author`) are not reverted with the code. If a revert is kept, they need a superseding decision. Because the readers also discover the legacy path, a revert hides no milestone.
 
 ## Non-Living-Spec changes (for Development scope)
 

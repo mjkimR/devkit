@@ -1,0 +1,34 @@
+kind: challenger
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-07T07:53:20.975438Z'
+status: completed
+summary: 'round 4; round-3 folds #1, #3, #4 and #5 close; #2 partly recurs (PADR and proposal still say ''on every run''); two P3 citation leftovers'
+findings:
+- issue: 'recurs: challenger-03.yaml #2; the PADR and the proposal body still say milestone errors are reported on every run, while the rule and AC limit them to the run''s targets'
+  evidence: decisions/PADR-docs-root-archive-placement.md:39,43,60; proposal.md:103; packages/devkit-docs/src/devkit_docs/features/governance/usecases/id_convention.py:581-588
+  failure_condition: The promoted ADR leads an implementer to report legacy milestones on staged runs that do not touch them, blocking unrelated commits
+  suggested_action: Replace 'on every run' with 'whenever the file is among the run's targets (every file in a whole-workspace run)' at those lines and drop the conflicting half of line 39
+  resolution: open
+  severity: P2
+- issue: The CAP-HARN target bullet cites Archive move destination for milestone collisions, though the rule now covers only Living Spec documents
+  evidence: target-docs.md CAP-HARN-agent-guidance bullet 3; target-docs.md CAP-DOCS-document-model Archive move destination
+  failure_condition: The delivered CAP-HARN paragraph cites a MUST that excludes milestones
+  suggested_action: Drop the citation and keep the bullet as plain guidance
+  resolution: open
+  severity: P3
+- issue: 'The PADR cites #milestone-placement-errors for the history-marker clause, which that rule does not state; the revert note omits the moves PADR''s milestone bullet'
+  evidence: decisions/PADR-docs-root-archive-placement.md:39,61; decisions/PADR-archive-moves-by-author.md:44
+  failure_condition: The history-marker clause points at a rule that does not hold it; a kept revert leaves the moves ADR citing a removed slug
+  suggested_action: Cite the Milestone placement section for the marker; extend the revert note to the moves PADR's milestone bullet
+  resolution: open
+  severity: P3
+assumptions:
+- q1 and q2 settled; one whole-scope reviewer over the fold diff; general archive rules agree with each layout before, after and after a revert
+unverified_areas:
+- static reading at 9f0d35711; no tests or rules run
+checks: {}
+diff_scope:
+  base: 98eebc6c8357d05dc8634c3e10e786a540518716
+  head: 9f0d35711ebd22eece0ce4a4250a1cd7e0dbb1df
