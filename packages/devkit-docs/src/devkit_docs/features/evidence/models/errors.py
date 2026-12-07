@@ -1,11 +1,12 @@
 """Errors of contract markers and the evidence report: ``AdvisoryError`` subclasses of ``DocsError``.
 
 ``CONTRACT_MARKER_INVALID`` is the code of a malformed marker at collection; the four ``EVIDENCE_`` errors are the
-ways ``devkit docs evidence`` cannot obtain the collected index, ``EVIDENCE_SOURCE_FAILED`` for a declared evidence
+ways ``devkit docs evidence`` cannot obtain the collected index, ``EVIDENCE_SOURCE_FAILED`` for a broken evidence
 source (``CAP-DOCS-contract-evidence``). ``devkit docs show`` turns those into the warning
 ``RULE_EVIDENCE_UNCOLLECTED`` and reports a bad ``Entrypoints:`` path as ``RULE_ENTRYPOINT_INVALID``.
-``EVIDENCE_AREA_NO_MATCH`` is the notice of an ``--area`` that keeps no capability, and ``EVIDENCE_MARKER_INVALID`` the
-warning of ``devkit docs evidence`` for each invalid marker argument the collected index lists.
+``EVIDENCE_SOURCE_UNAVAILABLE`` is the warning of a source that cannot run on this host, ``EVIDENCE_AREA_NO_MATCH`` the
+notice of an ``--area`` that keeps no capability, and ``EVIDENCE_MARKER_INVALID`` the warning of
+``devkit docs evidence`` for each invalid marker argument or evidence source key the collected index lists.
 """
 
 from __future__ import annotations
@@ -13,6 +14,10 @@ from __future__ import annotations
 from devkit.advisory import Actor, Level
 
 from devkit_docs.base.errors import DEVKIT, DocsError
+
+SOURCE_OUT_OF_SCOPE = "EVIDENCE_SOURCE_OUT_OF_SCOPE"
+"""The per-key code of a source key whose rule lies outside the source's ``capabilities``, carried in its
+``EVIDENCE_MARKER_INVALID`` warning (``ADR-scoped-evidence-sources``)."""
 
 OPT_OUT = "-p no:devkit-contract"
 """The pytest option that turns the contract plugin off in a project whose tests use ``contract`` as their own
@@ -62,15 +67,28 @@ class EvidenceCollectionUnavailableError(DocsError):
 
 
 class EvidenceSourceFailedError(DocsError):
-    """A declared evidence source could not start, exited other than ``0``, wrote no valid index, or wrote rule IDs
-    that are invalid or do not resolve (``INPUT_ERROR``); the message names the source and carries the end of its
-    output or the failing keys. The raiser passes the source's ``setup`` as the ``fix`` when it declares one."""
+    """A declared evidence source is broken: it could not start while not unavailable, exited other than ``0`` and
+    ``69``, or wrote no valid index (``INPUT_ERROR``); the message names the source and carries the end of its output
+    or the start error. The raiser passes the source's ``setup`` as the ``fix`` when it declares one."""
 
     code = "EVIDENCE_SOURCE_FAILED"
     input_error = True
     fix = (
-        "Make the source the message names runnable (its command and toolchain in [[tool.docs.evidence.sources]] of "
-        ".devkit/config.toml) or fix the rule IDs it lists, then rerun"
+        "Fix the source the message names (its command in [[tool.docs.evidence.sources]] of .devkit/config.toml and "
+        "the index it writes), then rerun"
+    )
+
+
+class EvidenceSourceUnavailableWarning(DocsError):
+    """A declared evidence source cannot run on this host: it exited ``69`` or its bare command is not on ``PATH``
+    (``WARNING``); the report continued without it. The message names the source and its scope and carries the end of
+    its output; the raiser passes the source's ``setup`` as the ``fix`` when it declares one."""
+
+    code = "EVIDENCE_SOURCE_UNAVAILABLE"
+    level = Level.WARNING
+    fix = (
+        "Install the toolchain of the source the message names (its command in [[tool.docs.evidence.sources]] of "
+        ".devkit/config.toml), then rerun to collect its tests"
     )
 
 
@@ -84,8 +102,10 @@ class EvidenceAreaNoMatchNotice(DocsError):
 
 
 class EvidenceMarkerInvalidWarning(DocsError):
-    """``devkit docs evidence``: the collected index lists an invalid or unresolved ``contract`` marker argument whose
-    link was dropped (``WARNING``); the message names the argument and its code and ``[TARGET]`` the test's node ID."""
+    """``devkit docs evidence``: the collected index lists an invalid or unresolved ``contract`` marker argument, or
+    an evidence source key that is invalid, unresolved or outside the source's scope, whose link was dropped
+    (``WARNING``); the message names the argument or key and its code (and the source) and ``[TARGET]`` the test's
+    node ID."""
 
     code = "EVIDENCE_MARKER_INVALID"
     level = Level.WARNING
@@ -93,6 +113,11 @@ class EvidenceMarkerInvalidWarning(DocsError):
         "Correct the argument in the contract marker of the test in [TARGET] to a rule ID that resolves "
         f"({DEVKIT} docs resolve checks it), or remove it; if contract is the project's own marker, opt out with "
         f"{OPT_OUT}"
+    )
+    source_fix = (
+        "Correct the rule ID the test in [TARGET] names for the source to one that resolves "
+        f"({DEVKIT} docs resolve checks it) and lies in the source's capabilities, extend its capabilities in "
+        "[[tool.docs.evidence.sources]] of .devkit/config.toml, or remove the link"
     )
 
 

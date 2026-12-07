@@ -1,7 +1,9 @@
-"""The viewer frontend recipes name the missing install instead of failing inside npm; removed actions are unknown."""
+"""The viewer frontend recipes name the missing install instead of failing inside npm; ``contract-index`` exits ``69``
+(unavailable) without ``node`` or ``node_modules``; removed actions are unknown."""
 
 from __future__ import annotations
 
+import os
 import shutil
 import subprocess
 from pathlib import Path
@@ -34,3 +36,45 @@ def test_pack_is_an_unknown_action(tmp_path: Path) -> None:
     assert result.returncode == 2
     assert "Unknown action: pack" in result.stderr
     assert result.stdout == ""
+
+
+@pytest.mark.contract("CAP-VIEW-repository-viewer#unavailable-frontend-source")
+def test_contract_index_without_dependencies_is_unavailable(tmp_path: Path) -> None:
+    script = _copy_script(tmp_path)
+    index = tmp_path / "index.json"
+    result = subprocess.run(
+        ["bash", str(script), "contract-index"],
+        capture_output=True,
+        text=True,
+        check=False,
+        env={**os.environ, "DEVKIT_CONTRACT_INDEX": str(index)},
+    )
+    assert result.returncode == 69
+    assert "node_modules" in result.stderr
+    assert "`just viewer install`" in result.stderr
+    assert result.stdout == ""
+    assert not index.exists()
+
+
+@pytest.mark.contract("CAP-VIEW-repository-viewer#unavailable-frontend-source")
+def test_contract_index_without_node_is_unavailable(tmp_path: Path) -> None:
+    script = _copy_script(tmp_path)
+    (tmp_path / "packages/devkit-viewer/frontend/node_modules").mkdir()
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    for tool in ("bash", "dirname"):
+        found = shutil.which(tool)
+        assert found is not None
+        (bin_dir / tool).symlink_to(found)
+    index = tmp_path / "index.json"
+    result = subprocess.run(
+        [str(bin_dir / "bash"), str(script), "contract-index"],
+        capture_output=True,
+        text=True,
+        check=False,
+        env={"PATH": str(bin_dir), "DEVKIT_CONTRACT_INDEX": str(index)},
+    )
+    assert result.returncode == 69
+    assert "node is not on PATH" in result.stderr
+    assert "`just viewer install`" in result.stderr
+    assert not index.exists()

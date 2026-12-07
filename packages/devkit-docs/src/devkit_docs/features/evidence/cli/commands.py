@@ -4,11 +4,12 @@ Text output: one ``[RULE_EVIDENCE: <rule ID> counted= excluded= conditional= sta
 capability ID, then rule order; after the line of a rule an ``ID`` argument named, one ``[EVIDENCE_TEST: <node ID>
 rule= counted= reason= conditional= source=]`` line per test; then one ``[EVIDENCE_AREA: <area|-> rules= linked=
 unlinked= planned= partial=]`` line per area and ``[EVIDENCE_SUMMARY: rules= covered= uncovered= linked= unlinked=
-planned= partial= collected= head=]`` over the whole selection, ``[PAGE: ...]`` and, when more rules follow,
-``[NEXT_CMD: ...]``. JSON: one object with ``head``, ``summary`` (with ``statuses`` and ``areas``), ``rules`` (each
-with ``status``, ``marker``, ``work`` and ``tests``), the paging keys and ``notices``. Uncovered rules and every status
-are data: the command exits ``0`` when the report is produced; the warning ``EVIDENCE_MARKER_INVALID`` exits ``1``
-only under ``--strict``.
+planned= partial= uncollected= collected= head=]`` over the whole selection, ``[PAGE: ...]`` and, when more rules
+follow, ``[NEXT_CMD: ...]``. JSON: one object with ``head``, ``summary`` (with ``uncollected``, ``statuses`` and
+``areas``), ``rules`` (each with ``status``, ``null`` for an uncollected rule, ``marker``, ``work`` and ``tests``), the
+paging keys and ``notices``. Uncovered rules and every status are data: the command exits ``0`` when the report is
+produced; the warnings ``EVIDENCE_MARKER_INVALID`` and ``EVIDENCE_SOURCE_UNAVAILABLE`` exit ``1`` only under
+``--strict``.
 """
 
 from __future__ import annotations
@@ -68,6 +69,8 @@ def evidence_cmd(
     conditional xfail count and are flagged conditional. The project's pytest configuration selects the tests.
     Each rule's status is planned or partial by its marker, else linked with a counted test, else unlinked; linked
     proves only that a test names the rule. One EVIDENCE_AREA line per capability area counts the statuses.
+    An evidence source scoped to capabilities runs only when the selection holds one; while a source is unavailable,
+    the untested rules of its scope show status - and count as uncollected.
     """
     try:
         report = EvidenceReportUseCase().execute(
@@ -85,6 +88,7 @@ def evidence_cmd(
                     "rules": len(report.selected),
                     "covered": report.covered,
                     "uncovered": report.uncovered,
+                    "uncollected": report.uncollected,
                     "collected": report.collected,
                     "statuses": report.statuses,
                     "areas": [
@@ -136,6 +140,7 @@ def evidence_cmd(
                 covered=report.covered,
                 uncovered=report.uncovered,
                 **report.statuses,
+                uncollected=report.uncollected,
                 collected=report.collected,
                 head=report.head,
             )

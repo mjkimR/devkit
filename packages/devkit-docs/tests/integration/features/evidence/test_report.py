@@ -62,7 +62,7 @@ def test_the_text_report_lists_each_rule_then_the_summary(project: Path, runs: l
         "[RULE_EVIDENCE: CAP-B-y#only counted=0 excluded=0 conditional=0 status=unlinked marker=- work=-]",
         "[EVIDENCE_AREA: alpha rules=2 linked=1 unlinked=1 planned=0 partial=0]",
         "[EVIDENCE_AREA: beta rules=1 linked=0 unlinked=1 planned=0 partial=0]",
-        "[EVIDENCE_SUMMARY: rules=3 covered=1 uncovered=2 linked=1 unlinked=2 planned=0 partial=0 collected=2 head=-]",
+        "[EVIDENCE_SUMMARY: rules=3 covered=1 uncovered=2 linked=1 unlinked=2 planned=0 partial=0 uncollected=0 collected=2 head=-]",
         "[PAGE: total=3 offset=0 limit=20 count=3 next=-]",
     ]
     assert runs == [project.resolve()]
@@ -108,7 +108,7 @@ def test_paging_prints_the_next_command(project: Path, runs: list[Path]) -> None
 
 def test_an_empty_selection_still_prints_the_summary_and_page(project: Path, runs: list[Path]) -> None:
     assert _evidence(project, "--area", "none").stdout.splitlines() == [
-        "[EVIDENCE_SUMMARY: rules=0 covered=0 uncovered=0 linked=0 unlinked=0 planned=0 partial=0 collected=2 head=-]",
+        "[EVIDENCE_SUMMARY: rules=0 covered=0 uncovered=0 linked=0 unlinked=0 planned=0 partial=0 uncollected=0 collected=2 head=-]",
         "[PAGE: total=0 offset=0 limit=20 count=0 next=-]",
     ]
 
@@ -119,7 +119,7 @@ def test_an_unmatched_area_reports_a_notice_naming_the_areas(project: Path, runs
     result = _evidence(project, "--area", "WT")
     assert result.exit_code == 0, result.output
     assert result.stdout.splitlines() == [
-        "[EVIDENCE_SUMMARY: rules=0 covered=0 uncovered=0 linked=0 unlinked=0 planned=0 partial=0 collected=2 head=-]",
+        "[EVIDENCE_SUMMARY: rules=0 covered=0 uncovered=0 linked=0 unlinked=0 planned=0 partial=0 uncollected=0 collected=2 head=-]",
         "[PAGE: total=0 offset=0 limit=20 count=0 next=-]",
     ]
     assert result.stderr.count("[NOTICE] (EVIDENCE_AREA_NO_MATCH) --area WT:") == 1
@@ -168,6 +168,7 @@ def test_the_json_report(project: Path, runs: list[Path]) -> None:
             "rules": 3,
             "covered": 1,
             "uncovered": 2,
+            "uncollected": 0,
             "collected": 2,
             "statuses": {"linked": 1, "unlinked": 2, "planned": 0, "partial": 0},
             "areas": [
@@ -348,7 +349,7 @@ def test_each_rule_carries_its_status_and_the_summary_counts_them(
         "[RULE_EVIDENCE: CAP-S-z#bare counted=0 excluded=1 conditional=0 status=unlinked marker=- work=-]",
         "[RULE_EVIDENCE: CAP-S-z#wide counted=0 excluded=0 conditional=0 status=unlinked marker=- work=-]",
         "[EVIDENCE_AREA: gamma rules=5 linked=1 unlinked=2 planned=1 partial=1]",
-        "[EVIDENCE_SUMMARY: rules=5 covered=2 uncovered=3 linked=1 unlinked=2 planned=1 partial=1 collected=3 head=-]",
+        "[EVIDENCE_SUMMARY: rules=5 covered=2 uncovered=3 linked=1 unlinked=2 planned=1 partial=1 uncollected=0 collected=3 head=-]",
     ]
     data = json.loads(_evidence(project, "--area", "gamma", "--limit", "0", "--format", "json").stdout)
     assert data["summary"]["statuses"] == {"linked": 1, "unlinked": 2, "planned": 1, "partial": 1}

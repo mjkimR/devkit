@@ -2,7 +2,7 @@
 id: SPEC-external-evidence-source-scoping
 title: Add scope-aware graceful external evidence sources and Vitest tag CI
 summary: Route external evidence sources by scope so irrelevant sources are skipped, degrade gracefully with structured advisories when a source is unavailable, and add CI verification for opt-in Vitest contract tags when present.
-status: planned
+status: in-progress
 created: 2026-12-07
 depends_on:
   - SPEC-opt-in-contract-evidence

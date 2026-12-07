@@ -27,6 +27,7 @@ consumer smoke and the viewer job run on Linux. The workflow executes:
 | **Governance Rules** | `just rules-check` | Runs devkit governance rules on the working tree. |
 | **Consumer Smoke** | `just smoke` | Builds wheels and verifies installation in a clean consumer environment. |
 | **Viewer Frontend** | `just viewer install`, `lint`, `check`, `test` | With Node 24: formatting, `svelte-check` and the frontend tests. |
+| **Viewer Contract Tags** | `uv run --no-active devkit docs evidence --strict --limit 1` | After `just init` (the full workspace environment) and `just viewer install`: fails when a declared frontend contract tag does not resolve or names a rule outside the `viewer` source's `capabilities`, or when the source is unavailable or broken (`CAP-VIEW-repository-viewer` section 6.1). A test without a tag never fails it. |
 | **Viewer Build** | `uv run --no-active devkit generated check viewer-assets` | Rebuilds the page from the lockfile in a clean checkout and fails when the committed build under `packages/devkit-viewer/src/devkit_viewer/static/` differs. The receipt, the other registered artifact, is checked by the Managed Copies step. |
 
 For cumulative branch verification before integration, also run `just rules-check --ci --base <base-ref>` locally.

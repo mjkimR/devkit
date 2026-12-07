@@ -1,6 +1,7 @@
 """``devkit docs evidence``: per capability rule, the collected tests that count as its evidence and its computed
-status, per area the status counts, and a warning per invalid marker argument (``ADR-computed-rule-status``,
-``ADR-opt-in-contract-links``, ``ADR-warning-contract-validation``)."""
+status, per area the status counts, and a warning per invalid marker argument or source key and per unavailable
+source (``ADR-computed-rule-status``, ``ADR-opt-in-contract-links``, ``ADR-warning-contract-validation``,
+``ADR-warning-source-keys``, ``ADR-unavailable-evidence-source``)."""
 
 from __future__ import annotations
 
@@ -16,8 +17,9 @@ from devkit_docs.features.documents import Document, DocumentIndex, Kind, Rule
 from devkit_docs.features.documents.models.ids import split_citation
 from devkit_docs.features.evidence.models.errors import EvidenceAreaNoMatchNotice, EvidenceMarkerInvalidWarning
 from devkit_docs.features.evidence.models.evidence import EvidenceTest, InvalidLink
+from devkit_docs.features.evidence.models.source import PYTEST
 from devkit_docs.features.evidence.repositories.collection import git_head
-from devkit_docs.features.evidence.services.status import RETIRED, STATUSES, planned_document, rule_status
+from devkit_docs.features.evidence.services.status import RETIRED, STATUSES, planned_document, scoped_status
 from devkit_docs.features.evidence.usecases.collect import CollectEvidenceUseCase
 from devkit_docs.utils.paging import page
 
@@ -25,7 +27,8 @@ from devkit_docs.utils.paging import page
 @dataclass(frozen=True)
 class RuleEvidence:
     """One selected rule with its record and collected tests; ``named`` when an ``ID`` argument named the rule
-    itself, ``path`` the workspace-relative path of its document and ``area`` its capability's ``area``."""
+    itself, ``path`` the workspace-relative path of its document and ``area`` its capability's ``area``;
+    ``uncollected_scope`` when an unavailable source's scope holds its capability."""
 
     id: str
     document: str
@@ -35,11 +38,17 @@ class RuleEvidence:
     path: str = ""
     area: str = ""
     planned: bool = False  # its capability is ``status: planned``, so the rule is planned
+    uncollected_scope: bool = False
 
     @property
-    def status(self) -> str:
-        """The computed status; a collection ran, so there always is one."""
-        return rule_status(self.rule, self.tests, planned=self.planned) or ""
+    def status(self) -> str | None:
+        """The computed status; ``None`` only for an uncollected rule (an unavailable source's scope, no counted test
+        and no ``planned`` or ``partial`` marker)."""
+        return scoped_status(self.rule, self.tests, planned=self.planned, uncollected=self.uncollected_scope)
+
+    @property
+    def uncollected(self) -> bool:
+        return self.status is None
 
     @property
     def marker(self) -> str | None:
@@ -88,8 +97,14 @@ class EvidenceReport:
         return sum(1 for rule in self.selected if rule.counted)
 
     @property
+    def uncollected(self) -> int:
+        """How many selected rules have no status because a source of their scope is unavailable."""
+        return sum(1 for rule in self.selected if rule.uncollected)
+
+    @property
     def uncovered(self) -> int:
-        return len(self.selected) - self.covered
+        """How many selected rules have no counted test, the uncollected ones left out."""
+        return len(self.selected) - self.covered - self.uncollected
 
     @property
     def statuses(self) -> dict[str, int]:
@@ -107,10 +122,12 @@ class EvidenceReport:
 
 
 def _counts(rules: Sequence[RuleEvidence]) -> dict[str, int]:
-    """How many of ``rules`` have each status, every status present in summary order."""
+    """How many of ``rules`` have each status, every status present in summary order; an uncollected rule counts for
+    none."""
     counts = dict.fromkeys(STATUSES, 0)
     for rule in rules:
-        counts[rule.status] += 1
+        if rule.status is not None:
+            counts[rule.status] += 1
     return counts
 
 
@@ -140,14 +157,22 @@ def _check_statuses(statuses: Sequence[str]) -> None:
 
 
 def _marker_notices(invalid: Sequence[InvalidLink]) -> list[AdvisoryError]:
-    """One ``EVIDENCE_MARKER_INVALID`` per invalid marker argument of the collected index, in index order."""
-    return [
-        EvidenceMarkerInvalidWarning(
+    """One ``EVIDENCE_MARKER_INVALID`` per dropped link of the collected index, in index order: an invalid marker
+    argument of the pytest run, or a key or ``invalid`` item of an evidence source, which the message names."""
+    return [_marker_notice(item) for item in invalid]
+
+
+def _marker_notice(item: InvalidLink) -> AdvisoryError:
+    if item.source == PYTEST:
+        return EvidenceMarkerInvalidWarning(
             f"contract marker argument {item.argument} is invalid ({item.code}): {item.message}; its link was dropped",
             target_files=[item.node],
         )
-        for item in invalid
-    ]
+    return EvidenceMarkerInvalidWarning(
+        f"source {item.source}: rule key {item.argument} is invalid ({item.code}): {item.message}; its link was dropped",
+        target_files=[item.node],
+        fix=EvidenceMarkerInvalidWarning.source_fix,
+    )
 
 
 def _rules(document: Document) -> list[Rule]:
@@ -220,7 +245,10 @@ class EvidenceReportUseCase(BaseUseCase):
     costs no collection; ``area`` keeps capabilities whose ``area`` contains the text (``EVIDENCE_AREA_NO_MATCH``
     when it keeps none), ``uncovered`` the rules with no counted test and ``statuses`` (when given) the rules whose
     computed status is one of them, before paging (an unknown or retired status fails before the index loads). Each
-    invalid marker argument the collected index lists adds ``EVIDENCE_MARKER_INVALID``, whatever the selection."""
+    invalid marker argument or source key the collected index lists adds ``EVIDENCE_MARKER_INVALID``, whatever the
+    selection. Only the evidence sources the capabilities of the selection after ``ID`` arguments and ``area`` route to
+    run (``uncovered`` and ``statuses`` never narrow them); each unavailable one adds its
+    ``EVIDENCE_SOURCE_UNAVAILABLE`` and leaves the untested rules of its scope uncollected."""
 
     STATUSES: tuple[str, ...] = STATUSES
     """The values ``statuses`` accepts, in summary order."""
@@ -243,7 +271,7 @@ class EvidenceReportUseCase(BaseUseCase):
         index = DocumentIndex.load(root)
         candidates = _ordered(_select(index, ids))
         selected = [item for item in candidates if not area or area.lower() in item[0].area.lower()]
-        evidence = self._collect.execute(index.root, index)
+        evidence = self._collect.execute(index.root, index, {document.id for document, _, _ in selected})
         rules = [
             RuleEvidence(
                 rule_id,
@@ -254,12 +282,13 @@ class EvidenceReportUseCase(BaseUseCase):
                 document.path,
                 document.area,
                 planned_document(document),
+                evidence.uncollected(document.id),
             )
             for document, rule, named in selected
             for rule_id in (DocumentIndex.rule_id(document, rule),)
         ]
         if uncovered:
-            rules = [rule for rule in rules if not rule.counted]
+            rules = [rule for rule in rules if not rule.counted and not rule.uncollected]
         if statuses:
             rules = [rule for rule in rules if rule.status in statuses]
         return EvidenceReport(
@@ -267,5 +296,10 @@ class EvidenceReportUseCase(BaseUseCase):
             rules,
             page(rules, offset, limit),
             evidence.collected,
-            [*index.problems, *_area_notices(area, candidates), *_marker_notices(evidence.invalid)],
+            [
+                *index.problems,
+                *_area_notices(area, candidates),
+                *_marker_notices(evidence.invalid),
+                *(source.notice for source in evidence.unavailable),
+            ],
         )
