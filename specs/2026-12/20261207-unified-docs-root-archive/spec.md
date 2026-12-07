@@ -2,7 +2,7 @@
 id: SPEC-unified-docs-root-archive
 title: Unify archives at each docs root
 summary: Archive retired Living Spec documents and closed milestones under each docs root so current directories stay easy to browse while historical citations still resolve.
-status: planned
+status: in-progress
 created: 2026-12-07
 related_capabilities: [CAP-DOCS-document-model, CAP-DOCS-namespaces, CAP-GOV-spec-rules, CAP-TRACE-code-entrypoints, CAP-VIEW-repository-viewer, CAP-HARN-agent-guidance, CAP-DLV-proposal-planning]
 related_usecases: []
