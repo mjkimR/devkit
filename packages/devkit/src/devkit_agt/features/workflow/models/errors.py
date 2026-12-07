@@ -149,6 +149,24 @@ class RolesUncheckedNotice(WorkflowError):
     brief = True
 
 
+class RoleFileConflictError(WorkflowError):
+    """Two selected bundles ship a role file for the same role (collected by ``validate``, never raised)."""
+
+    code = "ROLE_FILE_CONFLICT"
+    input_error = True
+    exit_code = ExitCode.FINDINGS
+    fix = "Deselect one of the bundles that ship the role files in [TARGET], so each role has one role file"
+
+
+class RoleSubagentUnknownError(WorkflowError):
+    """A role file's ``subagent`` names no subagent the project has (collected by ``validate``, never raised)."""
+
+    code = "ROLE_SUBAGENT_UNKNOWN"
+    input_error = True
+    exit_code = ExitCode.FINDINGS
+    fix = "Select the bundle that ships the named subagent, or correct the `subagent` field of [TARGET]"
+
+
 class SharedStageMismatchError(WorkflowError):
     """Two definitions give the same stage id different ``exit``, gate, role, isolation, skills or artifacts."""
 

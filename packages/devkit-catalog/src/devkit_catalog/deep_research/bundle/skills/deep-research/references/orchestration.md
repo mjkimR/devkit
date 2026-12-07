@@ -39,7 +39,7 @@ Research bound / stop condition:
 
 - Spawn a `role-worker` subagent for every selected role; instruct it to read the assigned role file before acting.
 - If `role-worker` is unavailable, stop that delegation and report the missing subagent and its cause, such as a
-  deselected `devkit` bundle or a host without its projection; never spawn another subagent type in its place.
+  deselected `docs` bundle or a host without its projection; never spawn another subagent type in its place.
 - Where the host supports it, use a fresh context without parent conversation inheritance and pass only the
   assignment and relevant sources; if inheritance cannot be disabled, report that context limitation.
 - Keep the role file readable within the assignment's read boundaries.

@@ -2,6 +2,7 @@
 role: role-worker
 title: Role Worker
 description: Carries out one delegated assignment, following the role file its prompt names when there is one.
+x-git-actions: [read]
 hosts:
   # The tool list covers reading, assigned scratch writes, authorized commands, web sources and independent
   # re-delegation; an assignment that needs another capability names a different subagent type.
@@ -33,6 +34,13 @@ Carry out one delegated assignment within the boundaries its prompt states.
 5. Delegate only work that is independent of your remaining steps, with its own bounded assignment. Prefer
    `role-worker` or a fitting dedicated subagent over `general-purpose`.
 6. Wait for every child you start and check its actual return before you rely on it.
+
+## Precedence
+
+- Your host tool block binds before any text: no role file or prompt widens it.
+- The role file and the payload may narrow your read and write boundaries and set your return fields; neither
+  widens them.
+- If the payload contradicts the role file, return `needs_input` naming the contradiction without acting.
 
 ## Return
 

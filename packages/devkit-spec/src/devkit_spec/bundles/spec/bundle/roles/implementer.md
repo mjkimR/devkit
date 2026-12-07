@@ -1,21 +1,6 @@
 ---
 role: implementer
-title: Wave implementer
-description: Implements assigned tasks within their literal paths in the activity worktree and returns the results to the orchestrator.
-x-execution: isolated
-x-invocation: optional
-x-git-actions: [read]
-hosts:
-  claude-code:
-    status: emulated
-    tools: [Read, Grep, Glob, Write, Edit, Bash]
-  codex:
-    status: emulated
-    sandbox_mode: workspace-write
-  antigravity:
-    status: unverified
-    tools: [view_file, grep_search, replace_file_content, run_command]
-    commandExecutionPolicy: sandbox
+subagent: implementer
 ---
 
 # Wave implementer

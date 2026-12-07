@@ -532,7 +532,8 @@ file selection.
 ## Document asset distribution
 
 The devkit-docs wheel MUST register the auto-selected `docs:core` bundle. It owns eleven writing instructions,
-eleven document rule assets, eight formal templates, the reference page template and the docs-pointer. The reference
+eleven document rule assets, eight formal templates, the reference page template, the docs-pointer, the generic development subagents `role-worker`, `scout`, `reviewer`
+and `implementer` (`CAP-DIST-agent-projections`) and the `doc-writer` role file. The reference
 page template has no frontmatter or ID and gives code tables the columns `Code | Level | Condition | Fix`; it applies
 to new reference pages and new code tables, and existing pages are not migrated. Only docs declares the `docs/steering`
 context directory and registers the `devkit.context_documents` provider that adds a registered namespace's steering
@@ -542,3 +543,12 @@ The bundle introduces no SDD entry, approval, immutable ADR history or completed
 The selected development approach owns those policies (`ADR-document-system`).
 A clean document-only installation omits devkit-spec; deselecting spec assets does not disable installed extensions.
 Tests: `packages/devkit-docs/tests/integration/bundles/docs/` and `packages/devkit-docs/tests/e2e/bundles/docs/`.
+
+1. **Doc-writer role**: The `docs` bundle MUST ship a `doc-writer` role file for `implementer` that directs the child
+   to load `devkit get-context docs`, read the writing instruction and template of the document kind it writes, and
+   work from a brief naming purpose, reader, settled decisions and non-goals; critique of the written document stays
+   the caller's choice.
+   `packages/devkit-docs/tests/integration/bundles/docs/test_generic_subagents.py`.
+2. **Doc-writer route**: The `document-writing` instruction MUST tell an agent that delegates a document draft to spawn
+   `implementer` with the `doc-writer` role file.
+   `packages/devkit-docs/tests/integration/bundles/docs/test_generic_subagents.py`.

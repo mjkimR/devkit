@@ -12,7 +12,13 @@ from devkit_docs.utils.text import foreign_letters
 from distsupport.guidance import assert_rule
 from spec_support.bundle_text import BUNDLE, DOCS, flat, raw, text
 
-ROLES = sorted(path.name.removesuffix(".jinja") for path in (BUNDLE / "subagents").glob("*.md*"))
+# Every spec subagent contract and spec role file (``CAP-HARN-agent-guidance#context-first``).
+ROLES = sorted(
+    [
+        *(f"subagents/{path.name.removesuffix('.jinja')}" for path in (BUNDLE / "subagents").glob("*.md*")),
+        *(f"roles/{path.name}" for path in (BUNDLE / "roles").glob("*.md")),
+    ]
+)
 OLD_PATHS = ("docs/glossary.md", "docs/glossary.yaml", "../glossary.md")
 
 
@@ -36,7 +42,7 @@ def test_the_constitution_names_the_list_and_its_trigger(environment: str) -> No
 @pytest.mark.parametrize("role", ROLES)
 @pytest.mark.contract("CAP-HARN-agent-guidance#context-first")
 def test_every_role_contract_loads_the_spec_context(role: str) -> None:
-    contract = text(f"subagents/{role}")
+    contract = text(role)
     assert "`uv run devkit get-context spec`" in contract
     assert ".devkit/managed/spec/AGENTS.md" not in contract
 

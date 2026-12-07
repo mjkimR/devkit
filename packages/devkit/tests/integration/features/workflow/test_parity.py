@@ -9,6 +9,7 @@ import pytest
 from click.testing import CliRunner, Result
 from devkit_agt.features.workflow import (
     Options,
+    RoleContract,
     compare_shared_stages,
     discover_roles,
     evaluate_definition,
@@ -56,18 +57,125 @@ def test_discover_roles_sources(tmp_path: Path) -> None:
     contract = tmp_path / ".devkit/managed/team/subagents/reviewer.md"
     contract.parent.mkdir(parents=True)
     contract.write_text("---\nrole: code-reviewer\ntitle: R\n---\nbody\n")
-    roles = discover_roles(tmp_path, ".devkit/roles", load_receipt(tmp_path))
-    assert roles == {
-        "reviewer": ".devkit/managed/team/subagents/reviewer.md",
-        "code-reviewer": ".devkit/managed/team/subagents/reviewer.md",
-        "scout": ".codex/agents/scout.toml",
+    vocabulary = discover_roles(tmp_path, ".devkit/roles", load_receipt(tmp_path))
+    assert vocabulary is not None and vocabulary.problems == ()
+    assert vocabulary.roles == {
+        "reviewer": RoleContract(".devkit/managed/team/subagents/reviewer.md"),
+        "code-reviewer": RoleContract(".devkit/managed/team/subagents/reviewer.md"),
+        "scout": RoleContract(".codex/agents/scout.toml"),
     }
     local = tmp_path / ".devkit/roles"
     local.mkdir()
     (local / "scout.md").write_text("# local scout\n")
     (local / "Bad Name.md").write_text("ignored\n")
-    roles = discover_roles(tmp_path, ".devkit/roles", load_receipt(tmp_path))
-    assert roles is not None and roles["scout"] == ".devkit/roles/scout.md" and "Bad Name" not in roles
+    vocabulary = discover_roles(tmp_path, ".devkit/roles", load_receipt(tmp_path))
+    assert vocabulary is not None
+    assert vocabulary.roles["scout"] == RoleContract(".devkit/roles/scout.md") and "Bad Name" not in vocabulary.roles
+
+
+def _role_file(root: Path, rel: str, role: str, subagent: str) -> str:
+    path = root / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(f"---\nrole: {role}\nsubagent: {subagent}\n---\n\n# {role}\n")
+    return rel
+
+
+def _generic_and_role_files(root: Path, *role_files: dict) -> None:
+    """A receipt with the docs bundle's generic ``scout`` and ``reviewer`` subagents and ``role_files`` documents."""
+    for name in ("scout", "reviewer"):
+        contract = root / f".devkit/managed/docs/subagents/{name}.md"
+        contract.parent.mkdir(parents=True, exist_ok=True)
+        contract.write_text(f"---\nrole: {name}\n---\nbody\n")
+    _receipt(
+        root,
+        [
+            *(
+                {
+                    "bundle": "docs",
+                    "kind": "subagent",
+                    "id": name,
+                    "paths": [f".claude/agents/{name}.md", f".devkit/managed/docs/subagents/{name}.md"],
+                }
+                for name in ("scout", "reviewer")
+            ),
+            *role_files,
+        ],
+    )
+
+
+def test_a_bundle_role_file_wins_over_a_subagent_and_names_its_carrier(tmp_path: Path) -> None:
+    scout = _role_file(tmp_path, ".devkit/managed/spec/roles/scout.md", "scout", "scout")
+    reviewer = _role_file(tmp_path, ".devkit/managed/spec/roles/code-reviewer.md", "code-reviewer", "reviewer")
+    template = tmp_path / ".devkit/managed/spec/templates/proposal.md"
+    template.parent.mkdir(parents=True)
+    template.write_text("---\nrole: proposal\nsubagent: scout\n---\n")  # outside roles/: not a role file
+    _generic_and_role_files(
+        tmp_path,
+        {"bundle": "spec", "kind": "document", "id": "roles", "paths": [reviewer, scout]},
+        {
+            "bundle": "spec",
+            "kind": "document",
+            "id": "templates",
+            "paths": [".devkit/managed/spec/templates/proposal.md"],
+        },
+    )
+    vocabulary = discover_roles(tmp_path, ".devkit/roles", load_receipt(tmp_path))
+    assert vocabulary is not None and vocabulary.problems == ()
+    assert vocabulary.roles == {
+        "scout": RoleContract(scout, "scout"),
+        "reviewer": RoleContract(".devkit/managed/docs/subagents/reviewer.md"),
+        "code-reviewer": RoleContract(reviewer, "reviewer"),
+    }
+
+
+def test_an_override_role_file_is_cited_instead_of_the_managed_copy(tmp_path: Path) -> None:
+    override = _role_file(tmp_path, ".devkit/overrides/spec/roles/scout.md", "scout", "scout")
+    _generic_and_role_files(tmp_path, {"bundle": "spec", "kind": "document", "id": "roles", "paths": [override]})
+    vocabulary = discover_roles(tmp_path, ".devkit/roles", load_receipt(tmp_path))
+    assert vocabulary is not None and vocabulary.roles["scout"] == RoleContract(override, "scout")
+
+
+def test_a_roles_dir_file_is_a_full_contract_unless_it_declares_a_subagent(tmp_path: Path) -> None:
+    _generic_and_role_files(tmp_path)
+    _role_file(tmp_path, ".devkit/roles/critic.md", "critic", "reviewer")
+    (tmp_path / ".devkit/roles/auditor.md").write_text("# auditor\n")
+    _role_file(tmp_path, ".devkit/roles/checker.md", "checker", "auditor")
+    vocabulary = discover_roles(tmp_path, ".devkit/roles", load_receipt(tmp_path))
+    assert vocabulary is not None and vocabulary.problems == ()
+    assert vocabulary.roles["critic"] == RoleContract(".devkit/roles/critic.md", "reviewer")
+    assert vocabulary.roles["auditor"] == RoleContract(".devkit/roles/auditor.md")
+    assert vocabulary.roles["checker"] == RoleContract(".devkit/roles/checker.md", "auditor")
+
+
+def test_conflicting_role_files_and_an_unknown_subagent_fail_validation(workspace: Path) -> None:
+    first = _role_file(workspace, ".devkit/managed/alpha/roles/critic.md", "critic", "reviewer")
+    second = _role_file(workspace, ".devkit/managed/beta/roles/critic.md", "critic", "reviewer")
+    orphan = _role_file(workspace, ".devkit/managed/alpha/roles/writer.md", "writer", "implementer")
+    _generic_and_role_files(
+        workspace,
+        {"bundle": "alpha", "kind": "document", "id": "roles", "paths": [first, orphan]},
+        {"bundle": "beta", "kind": "document", "id": "roles", "paths": [second]},
+    )
+    (workspace / ".devkit/roles").mkdir()
+    (workspace / ".devkit/roles/reviewer.md").write_text("# reviewer\n")
+    result = _run("validate", "-w", str(workspace), "--format", "json")
+    assert result.exit_code == 1, result.output
+    errors = json.loads(result.stdout)["errors"]
+    assert [e["code"] for e in errors] == ["ROLE_FILE_CONFLICT", "ROLE_SUBAGENT_UNKNOWN"]
+    assert first in errors[0]["message"] and second in errors[0]["message"]
+    assert orphan in errors[1]["message"] and "'implementer'" in errors[1]["message"]
+    vocabulary = discover_roles(workspace, ".devkit/roles", load_receipt(workspace))
+    assert vocabulary is not None and vocabulary.roles["critic"] == RoleContract(first, "reviewer")
+
+
+def test_valid_role_files_pass_validation(workspace: Path) -> None:
+    critic = _role_file(workspace, ".devkit/managed/alpha/roles/critic.md", "critic", "reviewer")
+    _generic_and_role_files(workspace, {"bundle": "alpha", "kind": "document", "id": "roles", "paths": [critic]})
+    (workspace / ".devkit/roles").mkdir()
+    (workspace / ".devkit/roles/reviewer.md").write_text("---\nsubagent: reviewer\n---\n# reviewer\n")
+    result = _run("validate", "-w", str(workspace), "--format", "json")
+    assert result.exit_code == 0, result.output
+    assert json.loads(result.stdout)["errors"] == []
 
 
 def test_validate_reports_unknown_role_only_when_vocabulary_is_known() -> None:
@@ -75,7 +183,7 @@ def test_validate_reports_unknown_role_only_when_vocabulary_is_known() -> None:
     assert validate_definition(doc, "task.md", roles=None) == []
     problems = validate_definition(doc, "task.md", roles={})
     assert [str(p) for p in problems] == ["review.role: unknown role 'reviewer' (no subagent contract found)"]
-    assert validate_definition(doc, "task.md", roles={"reviewer": ".devkit/roles/reviewer.md"}) == []
+    assert validate_definition(doc, "task.md", roles={"reviewer": RoleContract(".devkit/roles/reviewer.md")}) == []
 
 
 def test_validate_cli_skips_or_enforces_roles(workspace: Path) -> None:
@@ -103,7 +211,25 @@ def test_delegate_cites_the_contract(workspace: Path) -> None:
     assert result.exit_code == 0, result.output
     assert "[DELEGATE: role=reviewer isolation=preferred contract=.devkit/roles/reviewer.md]" in result.output
     data = json.loads(_run("next", "-w", str(workspace), "--unit", str(unit), "--no-lint", "--format", "json").stdout)
-    assert data["delegate"] == {"role": "reviewer", "isolation": "preferred", "contract": ".devkit/roles/reviewer.md"}
+    assert data["delegate"] == {
+        "role": "reviewer",
+        "isolation": "preferred",
+        "contract": ".devkit/roles/reviewer.md",
+        "subagent": None,
+    }
+
+
+def test_delegate_names_the_subagent_of_a_role_file(workspace: Path) -> None:
+    write_config(workspace, CONFIG)
+    contract = _role_file(workspace, ".devkit/managed/spec/roles/reviewer.md", "reviewer", "scout")
+    _generic_and_role_files(workspace, {"bundle": "spec", "kind": "document", "id": "roles", "paths": [contract]})
+    unit = write_unit(workspace, ".devkit/transient/work/login")
+    (unit / "tasks.md").write_text("- [x] done\n")
+    result = _run("next", "-w", str(workspace), "--unit", str(unit), "--no-lint")
+    assert result.exit_code == 0, result.output
+    assert f"[DELEGATE: role=reviewer isolation=preferred contract={contract} subagent=scout]" in result.output
+    data = json.loads(_run("next", "-w", str(workspace), "--unit", str(unit), "--no-lint", "--format", "json").stdout)
+    assert data["delegate"] == {"role": "reviewer", "isolation": "preferred", "contract": contract, "subagent": "scout"}
 
 
 def test_delegate_without_vocabulary_has_no_contract(tmp_path: Path) -> None:
@@ -114,7 +240,7 @@ def test_delegate_without_vocabulary_has_no_contract(tmp_path: Path) -> None:
     )
     res = evaluate_definition(parse_definition(WORKFLOW), opts)
     assert res.delegate is not None and res.delegate.contract is None
-    assert res.delegate.to_dict() == {"role": "reviewer", "isolation": "preferred", "contract": None}
+    assert res.delegate.to_dict() == {"role": "reviewer", "isolation": "preferred", "contract": None, "subagent": None}
 
 
 # --- show --unit ----------------------------------------------------------------

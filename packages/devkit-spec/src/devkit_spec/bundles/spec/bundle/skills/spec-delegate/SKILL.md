@@ -16,7 +16,8 @@ not prohibit its expressly authorized guarded lifecycle effects.
 
 ## Constraints
 
-- Read the contract frontmatter first: `x-git-actions` and `hosts.<host>.status` decide how you call the role. The contract is the `contract=` path of `[DELEGATE: ...]`, else `.devkit/managed/spec/subagents/<role>.md`.
+- Resolve the role first. `[DELEGATE: ... contract=<path> subagent=<name>]` names a role file and the subagent that carries it; without `subagent=`, `contract=` is the role's own subagent contract. Without a `[DELEGATE]` line, the role file is `.devkit/managed/spec/roles/<role>.md`, or its override under `.devkit/overrides/spec/roles/`, when one exists; otherwise the role is a spec subagent of that name.
+- Read the subagent's contract frontmatter first: `x-git-actions` and `hosts.<host>.status` decide how you call the role. For a role file, read them from the contract of the subagent it names (the `Role contract:` line of that subagent's projection), spawn that subagent and pass the role file's absolute path with the per-call payload.
 - Fill `allowed_boundaries` with the task's initial declared paths and explicit denies; validate Development Tier B evidence by [worker](references/worker.md). The post-run diff, not the prompt, checks admitted scope.
 - A support role never touches the index or HEAD; a worker commits only on its activity branch.
 - Zero findings is a valid result.
@@ -27,7 +28,7 @@ not prohibit its expressly authorized guarded lifecycle effects.
 1. **Choose the route** from the stage's `isolation` (`[DELEGATE: ... isolation=none|preferred|required ...]`) and the host status; record it in the envelope's `assumptions`:
    - `native`, `emulated` or `unverified`: spawn an isolated subagent per [hosts](references/hosts.md); if not `native`, say so in the call.
    - `unsupported` with isolation `required`: stop with `needs_input`.
-   - `unsupported`, or `preferred` without a fresh context: substitute in the main session and follow the contract body yourself.
+   - `unsupported`, or `preferred` without a fresh context: substitute in the main session and follow the role file or contract body yourself.
 2. **Build the payload** per [payload](references/payload.md); record the head SHA you passed. Give a projected role only the payload, with the actual change and intent, not the main session's narrative. For a support role, also record this snapshot (it covers tracked edits and untracked files, so a write to an already-modified file shows too):
 
    ```bash

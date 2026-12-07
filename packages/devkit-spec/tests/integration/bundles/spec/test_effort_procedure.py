@@ -98,7 +98,7 @@ def test_severity_is_p1_p2_or_p3_on_every_review_finding() -> None:
     assert 'severity: "P2"' in review
     assert_rule(review, "`severity` of `P1`, `P2` or `P3`", "at every effort")
     for role in ("code-reviewer", "reconcile-reviewer", "challenger"):
-        body = raw(BUNDLE / f"subagents/{role}.md")
+        body = raw(BUNDLE / f"roles/{role}.md")
         assert_rule(body, "at `high`", "review-loop.md`", "round's scope", "`recurs:` marking")
         if role == "code-reviewer":
             assert_rule(body, "fields of the `review` envelope", "Report section")
@@ -146,7 +146,7 @@ CITING = [
 # AC-07
 @pytest.mark.parametrize(
     "path",
-    sorted([*BUNDLE.glob("skills/**/*.md*"), *BUNDLE.glob("subagents/*.md*"), *WORKFLOWS]),
+    sorted([*BUNDLE.glob("skills/**/*.md*"), *BUNDLE.glob("subagents/*.md*"), *BUNDLE.glob("roles/*.md"), *WORKFLOWS]),
     ids=lambda path: str(path.relative_to(BUNDLE)),
 )
 def test_no_bundle_file_restates_an_unbounded_high_re_review(path: Path) -> None:

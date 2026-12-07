@@ -13,6 +13,8 @@ from pathlib import Path
 
 import pytest
 import yaml
+from devkit_agt.features.workflow import RoleContract, discover_roles
+from devkit_dist.features.project.repositories.receipt import load_receipt
 from distsupport.guidance import assert_rule
 from spec_support.bundle_text import BUNDLE, flat, raw
 
@@ -25,7 +27,9 @@ WORKFLOWS = (
     "sdd-proposal",
 )
 GATES = {"plan-accept", "dev-integration", False}
-ROLES = ("challenger", "reconcile-reviewer", "code-reviewer", "scout", "triage", "decomposer")
+ROLES = ("triage", "decomposer")
+# Spec role files and the docs bundle's generic subagent that carries each (ADR-generic-subagents-in-docs-bundle).
+ROLE_FILES = {"challenger": "reviewer", "reconcile-reviewer": "reviewer", "code-reviewer": "reviewer", "scout": "scout"}
 AGENT_FILES = (".claude/agents/{role}.md", ".codex/agents/{role}.toml", ".agents/agents/{role}.md")
 
 
@@ -69,6 +73,23 @@ def test_every_role_is_projected_for_every_agent(synced: Path) -> None:
         assert (synced / f".devkit/managed/spec/subagents/{role}.md").is_file()
         for pattern in AGENT_FILES:
             assert (synced / pattern.format(role=role)).is_file(), pattern.format(role=role)
+    for role, generic in ROLE_FILES.items():
+        assert (synced / f".devkit/managed/spec/roles/{role}.md").is_file()
+        assert (synced / f".devkit/managed/docs/subagents/{generic}.md").is_file()
+        for pattern in AGENT_FILES:
+            assert (synced / pattern.format(role=generic)).is_file(), pattern.format(role=generic)
+            if role != generic:
+                assert not (synced / pattern.format(role=role)).exists(), pattern.format(role=role)
+
+
+@pytest.mark.contract("CAP-DLV-delivery-roles#spawn-by-role-file")
+def test_stage_roles_resolve_to_spec_role_files_on_their_generic_subagent(synced: Path) -> None:
+    vocabulary = discover_roles(synced, ".devkit/roles", load_receipt(synced))
+    assert vocabulary is not None and vocabulary.problems == ()
+    for role, generic in ROLE_FILES.items():
+        assert vocabulary.roles[role] == RoleContract(f".devkit/managed/spec/roles/{role}.md", generic)
+    assert vocabulary.roles["reviewer"] == RoleContract(".devkit/managed/docs/subagents/reviewer.md")
+    assert vocabulary.roles["triage"] == RoleContract(".devkit/managed/spec/subagents/triage.md")
 
 
 @pytest.mark.parametrize("worker", ["development-worker", "planning-worker"])
@@ -509,9 +530,7 @@ def test_constitution_reads_planned_direction_as_intended_and_checks_live_behavi
     )
 
 
-@pytest.mark.parametrize(
-    "asset", ["skills/spec-plan/SKILL.md", "subagents/challenger.md", "subagents/code-reviewer.md"]
-)
+@pytest.mark.parametrize("asset", ["skills/spec-plan/SKILL.md", "roles/challenger.md", "roles/code-reviewer.md"])
 def test_roles_point_at_the_constitution_for_planned_direction(asset: str) -> None:
     """SPEC-living-spec-guidance-cleanup AC-02: roles point at the constitution instead of restating the reading."""
     text = raw(asset)

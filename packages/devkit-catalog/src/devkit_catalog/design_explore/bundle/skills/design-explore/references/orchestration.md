@@ -10,7 +10,7 @@
    interacts with a running UI, spawn the host's general subagent (`general-purpose` on Claude Code) instead,
    because those tools are outside `role-worker`'s list.
    If `role-worker` is unavailable, stop that delegation and report the missing subagent and its cause, such as a
-   deselected `devkit` bundle or a host without its projection; never spawn another subagent type in its place.
+   deselected `docs` bundle or a host without its projection; never spawn another subagent type in its place.
 3. Supply a self-contained assignment: role path to read first, problem and goal, premise, hard constraints versus
    preferences, relevant facts and source paths, permitted tools/actions, absolute read/write boundaries, stop
    condition and expected return. Put no product or retained-file writes in a role's write boundary.

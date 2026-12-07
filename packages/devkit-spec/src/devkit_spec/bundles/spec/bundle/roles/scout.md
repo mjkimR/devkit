@@ -1,25 +1,6 @@
 ---
 role: scout
-level: compact
-title: Scout (librarian and researcher)
-description: Answers one question with internal or official-source evidence.
-x-execution: isolated
-x-invocation: optional
-x-git-actions: [read]
-hosts:
-  # Bash runs the `devkit spec` queries; WebSearch finds the external sources step 4 admits. No Write or Edit, so
-  # path limits rest on the caller's diff comparison.
-  claude-code:
-    status: native
-    tools: [Read, Grep, Glob, WebSearch, WebFetch, Bash]
-  # The sandbox is not a path-level boundary; the caller compares the diff afterwards.
-  codex:
-    status: emulated
-    sandbox_mode: read-only
-  antigravity:
-    status: native
-    tools: [view_file, grep_search, run_command]
-    commandExecutionPolicy: sandbox
+subagent: scout
 ---
 
 # Scout

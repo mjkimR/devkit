@@ -12,7 +12,7 @@ subagent type below with a directive to read it before acting. Load only selecte
   host's general subagent (`general-purpose` on Claude Code), because those tools are outside `role-worker`'s list.
 - Spawn a `role-worker` subagent for every other assignment.
 - If `role-worker` is unavailable, stop that delegation and report the missing subagent and its cause, such as a
-  deselected `devkit` bundle or a host without its projection; never spawn another subagent type in its place.
+  deselected `docs` bundle or a host without its projection; never spawn another subagent type in its place.
 
 ### Select assignments
 

@@ -153,6 +153,33 @@ id = "operations-writing"
 kind = "instruction"
 source = "instructions/operations-writing.md"
 
+# Generic development subagents, one per host permission set; a bundle's role files specialize them.
+[[assets]]
+id = "role-worker"
+kind = "subagent"
+source = "subagents/role-worker.md"
+
+[[assets]]
+id = "scout"
+kind = "subagent"
+source = "subagents/scout.md"
+
+[[assets]]
+id = "reviewer"
+kind = "subagent"
+source = "subagents/reviewer.md"
+
+[[assets]]
+id = "implementer"
+kind = "subagent"
+source = "subagents/implementer.md"
+
+# Role files for the generic subagents, landing at .devkit/managed/docs/roles/<role>.md.
+[[assets]]
+id = "roles"
+kind = "document"
+source = "roles"
+
 [presets.core]
 assets = [
     "design-writing",
@@ -179,6 +206,11 @@ assets = [
     "code-entrypoints",
     "templates",
     "docs-pointer",
+    "role-worker",
+    "scout",
+    "reviewer",
+    "implementer",
+    "roles",
 ]
 
 [presets.docs-skeleton]

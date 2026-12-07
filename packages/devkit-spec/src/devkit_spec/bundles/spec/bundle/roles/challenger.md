@@ -1,24 +1,6 @@
 ---
 role: challenger
-title: Challenger (evidence-based critic)
-description: Attacks a proposal, spec or design before implementation.
-x-execution: isolated
-x-invocation: optional
-x-git-actions: [read]
-hosts:
-  # Shell access runs `git diff`; disallowedTools prevents file writes.
-  claude-code:
-    status: native
-    tools: [Read, Grep, Glob, Bash]
-    disallowedTools: [Write, Edit]
-  # Expected diff after the run: none.
-  codex:
-    status: emulated
-    sandbox_mode: read-only
-  antigravity:
-    status: native
-    tools: [view_file, grep_search, run_command]
-    commandExecutionPolicy: sandbox
+subagent: reviewer
 ---
 
 # Challenger

@@ -99,7 +99,8 @@ composition retains helpers such as `sync_project`, `load_bundle`, `plan_bundle`
 `get_project_listing`. CLI adapters expose these operations through use cases; internal services MUST NOT
 import transport code.
 
-Built-in data bundles live under `devkit_dist.bundles`: `devkit`, `advisory` and `git_commits`.
+Built-in data bundles live under `devkit_dist.bundles`: `devkit` (distribution guidance only), `advisory` and
+`git_commits`. devkit-docs registers the `docs` bundle, which ships the generic development subagents.
 The harness and authoring bundles belong to `devkit_agt.bundles`. Bundle names presented to consumers
 remain `devkit`, `advisory`, `git-commits`, `harness` and `authoring`. Output and exit codes follow
 `ARCH-08-1-agent-output` and the [reference conventions](../development/reference/distribution.md#1-quick-start).

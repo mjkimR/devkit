@@ -42,6 +42,7 @@ from devkit_agt.features.workflow.models.results import (
     UnitEvaluation,
     Waiting,
 )
+from devkit_agt.features.workflow.models.roles import RoleContract
 from devkit_agt.features.workflow.repositories.project.roles import is_builtin_role
 from devkit_agt.features.workflow.repositories.unit.binding import read_anchor
 from devkit_agt.features.workflow.repositories.unit.decisions import RETURN_PREFIX, load_decisions
@@ -75,7 +76,7 @@ class Options:
     lint: LintFunc | None = None
     skip_lint: bool = False
     ancestor: AncestorFunc | None = None
-    roles: dict[str, str] = field(default_factory=dict)  # role -> contract path, for [DELEGATE]
+    roles: dict[str, RoleContract] = field(default_factory=dict)  # role -> contract, for [DELEGATE]
 
 
 class _Evaluator:
@@ -400,7 +401,13 @@ def evaluate_definition(doc: WorkflowDocument, opts: Options) -> UnitEvaluation:
         res.unmet = unmet
         res.next_skill = stage.skills[0] if stage.skills else ""
         if stage.isolation != "none" and not is_builtin_role(stage.role):
-            res.delegate = Delegate(stage.role, stage.isolation, opts.roles.get(stage.role))
+            contract = opts.roles.get(stage.role)
+            res.delegate = Delegate(
+                stage.role,
+                stage.isolation,
+                contract.path if contract is not None else None,
+                contract.subagent if contract is not None else None,
+            )
         res.gate = gate
         res.waiting = _waiting_for(stage, unmet)
         res.requests = stage_requests(doc, stage, unmet, lambda rid, sid=stage.id: ev.declined(rid, sid))

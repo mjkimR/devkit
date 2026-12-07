@@ -163,32 +163,6 @@ source = "workflows/sdd-proposal.md"
 
 
 [[assets]]
-id = "challenger"
-kind = "subagent"
-source = "subagents/challenger.md"
-
-[[assets]]
-id = "reconcile-reviewer"
-kind = "subagent"
-source = "subagents/reconcile-reviewer.md"
-
-[[assets]]
-id = "code-reviewer"
-kind = "subagent"
-source = "subagents/code-reviewer.md"
-
-[[assets]]
-id = "scout"
-kind = "subagent"
-source = "subagents/scout.md"
-
-[[assets]]
-id = "ux-reviewer"
-kind = "subagent"
-source = "subagents/ux-reviewer.md"
-
-
-[[assets]]
 id = "triage"
 kind = "subagent"
 source = "subagents/triage.md"
@@ -202,11 +176,6 @@ source = "subagents/decomposer.md"
 id = "git-operator"
 kind = "subagent"
 source = "subagents/git-operator.md"
-
-[[assets]]
-id = "implementer"
-kind = "subagent"
-source = "subagents/implementer.md.jinja"
 
 [[assets]]
 id = "development-worker"
@@ -249,9 +218,17 @@ id = "templates"
 kind = "document"
 source = "templates"
 
+# Spec role files, landing at .devkit/managed/spec/roles/<role>.md; each names the docs bundle's generic subagent
+# that carries it.
+[[assets]]
+id = "roles"
+kind = "document"
+source = "roles"
+
 [presets.core]
 assets = [
     "templates",
+    "roles",
     "spec-pointer",
     "task-coverage",
     "spec-lifecycle",
@@ -279,15 +256,9 @@ assets = [
     "sdd-spec-feature",
     "sdd-spec-bugfix",
     "sdd-proposal",
-    "challenger",
-    "reconcile-reviewer",
-    "code-reviewer",
-    "scout",
-    "ux-reviewer",
     "triage",
     "decomposer",
     "git-operator",
-    "implementer",
     "development-worker",
     "planning-worker",
     "brownfield-adoption",

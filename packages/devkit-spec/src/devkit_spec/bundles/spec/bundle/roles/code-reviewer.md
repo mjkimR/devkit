@@ -1,24 +1,7 @@
 ---
 role: code-reviewer
-title: Code Reviewer (isolated spec-review executor)
-description: Reviews the diff against the acceptance criteria and check results.
+subagent: reviewer
 skill: spec-review
-x-execution: isolated
-x-invocation: optional
-x-git-actions: [read]
-hosts:
-  # Bash runs tests and `git diff`; shell access means the path boundary rests on the caller's diff comparison.
-  claude-code:
-    status: native
-    tools: [Read, Grep, Glob, Bash]
-    disallowedTools: [Write, Edit]
-  # No sandbox override: tests need a writable cache, so the parent's sandbox is inherited.
-  codex:
-    status: emulated
-  antigravity:
-    status: native
-    tools: [view_file, grep_search, run_command]
-    commandExecutionPolicy: sandbox
 ---
 
 # Code Reviewer

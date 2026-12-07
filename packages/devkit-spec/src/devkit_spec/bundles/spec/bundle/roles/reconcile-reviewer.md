@@ -1,25 +1,7 @@
 ---
 role: reconcile-reviewer
-title: Reconcile Reviewer (independent reconcile verifier)
-description: Checks that the Living Spec changes and reconcile record cover the change.
+subagent: reviewer
 skill: spec-sync
-x-execution: isolated
-x-invocation: optional
-x-git-actions: [read]
-hosts:
-  # Shell access runs `git diff` and confirms the head; disallowedTools prevents file writes.
-  claude-code:
-    status: native
-    tools: [Read, Grep, Glob, Bash]
-    disallowedTools: [Write, Edit]
-  # Expected diff after the run: none.
-  codex:
-    status: emulated
-    sandbox_mode: read-only
-  antigravity:
-    status: native
-    tools: [view_file, grep_search, run_command]
-    commandExecutionPolicy: sandbox
 ---
 
 # Reconcile Reviewer

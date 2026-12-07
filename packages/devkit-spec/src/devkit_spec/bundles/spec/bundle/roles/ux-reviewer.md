@@ -1,25 +1,7 @@
 ---
 role: ux-reviewer
-title: UX Reviewer (isolated walkthrough of drafted screens)
-description: Scores each drafted screen on a six-item rubric before code.
+subagent: reviewer
 skill: spec-ux-review
-x-execution: isolated
-x-invocation: optional
-x-git-actions: [read]
-hosts:
-  # Shell access runs `devkit docs resolve` and `devkit rules check`; disallowedTools prevents file writes.
-  claude-code:
-    status: native
-    tools: [Read, Grep, Glob, Bash]
-    disallowedTools: [Write, Edit]
-  # Expected diff after the run: none.
-  codex:
-    status: emulated
-    sandbox_mode: read-only
-  antigravity:
-    status: native
-    tools: [view_file, grep_search, run_command]
-    commandExecutionPolicy: sandbox
 ---
 
 # UX Reviewer

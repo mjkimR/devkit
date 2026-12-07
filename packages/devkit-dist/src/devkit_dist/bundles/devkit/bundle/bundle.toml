@@ -31,11 +31,5 @@ id = "content-snapshot"
 kind = "instruction"
 source = "instructions/content-snapshot.md"
 
-# A neutral, tool-limited general subagent that other bundles' skills delegate role files to.
-[[assets]]
-id = "role-worker"
-kind = "subagent"
-source = "subagents/role-worker.md"
-
 [presets.core]
-assets = ["consumption", "resource-kinds", "in-repo-bundle", "content-snapshot", "role-worker"]
+assets = ["consumption", "resource-kinds", "in-repo-bundle", "content-snapshot"]

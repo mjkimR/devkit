@@ -38,6 +38,7 @@ from devkit_agt.features.workflow.models.errors import (
 )
 from devkit_agt.features.workflow.models.layout import LayoutSpec, TemplateLayout
 from devkit_agt.features.workflow.models.results import UnitEvaluation
+from devkit_agt.features.workflow.models.roles import RoleContract, RoleVocabulary
 from devkit_agt.features.workflow.repositories.definitions import (
     definition_path,
     discover_definitions,
@@ -135,7 +136,7 @@ class Workspace:
         self._docs: list[WorkflowDocument] | None = None
         self._discovery_errors: list[WorkflowError] = []
         self._roles_loaded = False
-        self._roles: dict[str, str] | None = None
+        self._roles: RoleVocabulary | None = None
         self._layouts: dict[LayoutSpec, TemplateLayout] = {}
 
     # -- paths ---------------------------------------------------------------
@@ -180,12 +181,19 @@ class Workspace:
     def known_ids(self) -> set[str]:
         return {d.id for d in self.definitions()}
 
-    def roles(self) -> dict[str, str] | None:
-        """The project's subagent vocabulary; ``None`` when no receipt and no roles_dir exist."""
+    def role_vocabulary(self) -> RoleVocabulary | None:
+        """The project's role vocabulary with its role-file problems; ``None`` when no receipt and no roles_dir
+        exist."""
         if not self._roles_loaded:
             self._roles = discover_roles(self.root, self.config.roles_dir, self.receipt)
             self._roles_loaded = True
         return self._roles
+
+    def roles(self) -> dict[str, RoleContract] | None:
+        """The project's subagent vocabulary (``role -> contract``); ``None`` when no receipt and no roles_dir
+        exist."""
+        vocabulary = self.role_vocabulary()
+        return None if vocabulary is None else vocabulary.roles
 
     def registry(self, doc: WorkflowDocument) -> Registry:
         return Registry.build(self.anchor_for(doc), doc.declared_checks)
@@ -297,7 +305,9 @@ class Workspace:
             roles=self.roles(),
             compare_shared=not paths,
         )
-        return replace(report, roles_dir=self.config.roles_dir)
+        vocabulary = self.role_vocabulary()
+        role_problems = vocabulary.problems if vocabulary is not None else ()
+        return replace(report, roles_dir=self.config.roles_dir, role_problems=role_problems)
 
     def describe(self, doc: WorkflowDocument, binding: Binding | None = None) -> DefinitionDescription:
         """The definition with its problems, effective policies and anchor (what ``show`` reports)."""

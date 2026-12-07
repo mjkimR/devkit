@@ -77,7 +77,7 @@ work_dir = ".devkit/transient/work"   # root of work units
 unit_path = "{slug}"                  # str.format template; {slug} and {date:<strftime>} only
 anchor = "task.md"                    # file that identifies a unit and carries the binding
 definitions_dir = ".devkit/workflows" # workflow definition files
-roles_dir = ".devkit/roles"           # project-authored subagent contracts, <role>.md
+roles_dir = ".devkit/roles"           # project-authored <role>.md: a subagent contract, or an overlay declaring `subagent:`
 default = "direct-delivery"           # used by `new` and by unbound units
 
 [workflow.approvals]
