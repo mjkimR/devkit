@@ -265,7 +265,8 @@ sequence.
     replaced rule and renaming the replacement per `capability-writing`) or set the status to `active`, recording
     the outcome in the `reconcile.md` body; one the change does not deliver stays as it is. For what `diff_scope` adds
     or changes, `reconcile-reviewer` MUST report as P2 a target's planned rule or document that the diff delivers but
-    leaves marked (`PADR-blueprint-held-direction`).
+    leaves marked. The `spec-sync` evidence check of rule 15 MUST also select each rule the change adds or replaces
+    from its blueprint drafts (`PADR-blueprint-held-direction`).
 
 ## 4. Interfaces & Data Contracts
 

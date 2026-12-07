@@ -92,7 +92,8 @@ makes. Decisions: `PADR-bare-planned-markers`, `PADR-blueprint-held-direction`. 
 
 - When rule 18 lands: delete rule 13 **A session has no unit and no artifacts** and move the replacement to its
   position under the old name (ID `a-session-has-no-unit-and-no-artifacts` stays). Rules 19 and 20 stay new.
-- Rule 15 (**`activity-effort` sets the review, never the floor**): its `spec-sync` evidence sentence selects "each
+- Rule 15 (**`activity-effort` sets the review, never the floor**): planned rule 20 states the selection change;
+  when it lands, rule 15's `spec-sync` evidence sentence selects "each
   rule the change adds or replaces from its blueprint drafts and each rule whose `[planned]` marker it removes"
   instead of "each rule whose `[planned: <ID>]` marker the change removes", so blueprint-held direction keeps the
   check (`PADR-blueprint-held-direction` clause 5). `PROP-opt-in-contract-evidence` rewrites the same sentence;
@@ -104,8 +105,9 @@ makes. Decisions: `PADR-bare-planned-markers`, `PADR-blueprint-held-direction`. 
 - When rule 18 lands: delete rule 17 **Planning writes planned rules** and move the replacement to position 17 (ID
   `planning-writes-planned-rules` is replaced by `planning-drafts-rule-changes-in-the-blueprint`; update its
   citations, `rg 'planning-writes-planned-rules'`).
-- Rule 13: remove "before that commit it restores each capability file its `target-docs.md` `targets` list to its
-  content at the branch's merge base, so the return lands no planned rule (rule 17)".
+- Rule 13 is unchanged: its restore before a decomposition return still applies to a Planning branch that holds
+  legacy planned rules, and restores nothing otherwise; its citation "(rule 17)" names the replacement once it moves
+  to position 17.
 - Rule 9 is unchanged: its legacy clause ("what the merged Planning branch changed outside the proposal directory,
   planned rules included") still describes a branch merged before this change.
 - Section 4.1 layout comment and the paragraph after it: `target-docs.md` holds the proposal's rule drafts and the
@@ -193,9 +195,12 @@ makes. Decisions: `PADR-bare-planned-markers`, `PADR-blueprint-held-direction`. 
   an open spec stays as written: it still reads as `planned`, raises `SPEC_PLANNED_MALFORMED` whose `[FIX]` defers
   to that work, and that work's `spec-sync` (rule 20) or close settles it. Its handoff no longer rewrites it,
   because a marker yields no reference; `rg '\[planned: (PROP|SPEC)-<slug>\]'` finds it.
-- Guidance (`spec` skill `references/planning.md`): a Planning branch still open when this lands, on its first turn
-  after a refresh that brings this change, moves each of its `[planned: PROP-<slug>]` rules into a `target-docs.md`
-  draft and restores those capability files to the merge base (the existing step-1 restore mechanic).
+- Guidance (`spec` skill `references/planning.md` and the Planning payload of `spec-delegate`): a Planning branch
+  still open when this lands, on its first turn after a refresh that brings this change, moves each of its
+  `[planned: PROP-<slug>]` rules into a `target-docs.md` draft and restores those capability files to the merge base
+  (the existing step-1 restore mechanic). For that one turn the Host's payload names those capability files as an
+  explicit write scope beside the proposal directory, and the turn's `devkit spec worker inspect` runs with
+  `--scope` naming both, so the restore is in scope although the `planned-rules` source is gone.
 - Guidance (`references/depth-and-close.md`): a supersede or abandon close of an accepted proposal, or an abandon of
   a spec started before this change, deletes the legacy rules whose marker names it, found by `rg` instead of
   `devkit docs refs`. No blocking check changes.

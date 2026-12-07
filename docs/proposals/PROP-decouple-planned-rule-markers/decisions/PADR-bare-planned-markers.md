@@ -118,4 +118,5 @@ Supersedes in part `ADR-rule-show`: clause 3, `work` and `work_status`; clauses 
 Unit tests of the marker parser (bare `[planned]` valid, an argument malformed, no reference from a legacy ID, slug
 unchanged); a memo round trip at the new format version; `devkit docs evidence` and `devkit docs show` tests without
 `work`/`work_status` and with `RULE_PLANNED_LINKED`; hygiene extension tests for the four codes; a handoff test
-showing no capability file changes; `rg '\[planned: ' docs/capabilities` empty after delivery.
+showing no capability file changes; after delivery `rg '\[planned: ' docs/capabilities` lists only markers that
+name open work.

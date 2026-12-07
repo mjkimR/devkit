@@ -486,8 +486,9 @@ only as notices; nothing about a marker blocks a commit, CI or integration (`ADR
    return these `NOTICE` advisories (`PADR-bare-planned-markers`):
    - `SPEC_PLANNED_MALFORMED`: one per capability rule whose `planned` marker is malformed (an argument, a legacy
      work ID included), its message naming `<CAP ID>#<slug>`, its `[TARGET]` the path and line and its `[FIX]`
-     writing a bare `[planned]` unless the argument names an open proposal or spec, whose `spec-sync` or close then
-     settles the rule.
+     reading, as fixed text: write a bare `[planned]`, except when the argument resolves through the canonical
+     mapping (a missing `PROP-<slug>` whose `SPEC-<slug>` exists counting as that spec) to an open proposal or spec,
+     whose `spec-sync` or close then settles the rule (`devkit docs resolve <ID>`).
    - `SPEC_PARTIAL_MALFORMED`: one per capability rule whose `partial` marker has an argument or another malformed
      form, named and targeted the same way.
    - `SPEC_PLANNED_DOCUMENT_LIVE`: one per document that is neither historical nor of a terminal status, has

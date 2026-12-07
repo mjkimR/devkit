@@ -57,6 +57,6 @@ dispose of edges; only clause 6 and the legacy-revert clause mention planned rul
 
 | Option | Effect |
 | --- | --- |
-| G. (selected) Still a `planned` marker, flagged malformed; the hygiene extension reports `SPEC_PLANNED_MALFORMED` with a fix that drops the argument | Other repositories keep reading the rule as not built; nothing blocks |
+| G. (selected) Still a `planned` marker, flagged malformed; the hygiene extension reports `SPEC_PLANNED_MALFORMED` with a fix that drops the argument unless it names open work, whose `spec-sync` or close settles it | Other repositories keep reading the rule as not built; nothing blocks |
 | V. A second valid form | Two ways to write one thing; the work ID would keep looking meaningful |
 | X. Plain rule text (no marker) | A not-built rule silently reads as current behavior |

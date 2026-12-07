@@ -105,7 +105,8 @@ Exact Living Spec text: the planned rules listed in `target-docs.md` and its non
 - **Bare markers** (`PADR-bare-planned-markers`): `CAP-DOCS-document-model` grammar, lookalike and record rules and
   the memo; `devkit_docs.features.documents` (`models/rules.py`, `models/model.py`, `models/parse.py`,
   `repositories/memo.py`) and the `RULE-document-reference` exemption in `features/governance/`. Development
-  rewrites every `[planned: <ID>]` on its base to `[planned]`.
+  rewrites to `[planned]` each `[planned: <ID>]` on its base that names no open proposal or spec (`target-docs.md`
+  Migration).
 - **Lookups without work** (`CAP-DOCS-contract-evidence`): `devkit docs evidence` and `devkit docs show` drop
   `work`/`work_status` in text and JSON and return `RULE_PLANNED_LINKED` for a planned rule with a counted test,
   never changing the exit (`features/evidence/`). devkit-docs reads no work document.
