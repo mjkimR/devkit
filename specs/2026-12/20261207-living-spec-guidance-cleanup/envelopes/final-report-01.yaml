@@ -1,0 +1,17 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T02:31:30.782973Z'
+status: completed
+summary: 'CAP-HARN-agent-guidance rules 10-13 and CAP-DLV-adaptive-development interface-identity, planned-direction-documents and planned-direction-upkeep landed; spec and adaptive constitutions read planned direction as intended with a runtime check; spec-plan/challenger/code-reviewer point at the constitution; milestone completion runs a non-blocking hygiene planned-inventory review and offers drift-reconciliation on confirmation; adaptive documents/documenter use planned rules or status: planned documents instead of the agreed mark; UCs, ARCH-05-2-components, glossary (Doc-first authoring) and ADR rule references reconciled'
+findings: []
+assumptions:
+- Seeds, docs/README.md, docs/proposals/README.md, docs/development/, devkit-docs README, INSTALL_GUIDE and devkit_agt needed no change (rescan in plan.md)
+checks:
+  tests: 'PASS just test-affected --base 9f4bce3ea: mode=partial 2013 passed'
+  build: 'PASS just check spec and just check adaptive: pyright 0 errors'
+  lint: PASS just lint-check (26 passed); devkit rules check --ci and rules check docs/decisions/ errors=0; devkit sync --check clean
+diff_scope:
+  base: 9f4bce3eaf78f64ede695c324501e89eb605871e
+  head: 0311b511ab1ca92a29dc10a81335789cddd55884
