@@ -1,0 +1,12 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T13:11:56.069157Z'
+status: completed
+summary: Capability rule citations by number replaced with <CAP ID>#<slug> rule IDs across 81 Living Spec files (27 capabilities, 47 ADRs, use case, domain, operations, designs), 491 citations, mapped by content; 6 number/content mismatches cite the content match; 10 citations stay unresolved (unnamed items or a replaced rule) as a capability ID with a description. No rule identity, ADR decision or frontmatter changed.
+findings: []
+checks:
+  tests: 'PASS just test-affected --base a825e6b28: 33 passed at b7720c1e2'
+  build: PASS docs-only change; devkit sync --check matches the selection (no build output)
+  lint: PASS devkit rules check --ci --base a825e6b28 errors=0 warnings=0; git diff --check clean

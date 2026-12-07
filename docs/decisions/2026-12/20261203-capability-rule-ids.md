@@ -49,8 +49,8 @@ Chosen option: A.
 1. **Population**: in a capability document body, every list item that starts at column 0 with `<number>. ` and
    whose text begins with a bold span is a rule. Bullets, indented (nested) items and numbered items without a
    leading bold span are not rules and get no ID; a nested item belongs to the rule that contains it. The section
-   heading does not matter. Lines the document model masks for prose references (`CAP-DOCS-document-model` 3.3
-   rule 4: fenced and indented code, HTML comments) never yield rules.
+   heading does not matter. Lines the document model masks for prose references
+   (`CAP-DOCS-document-model#prose-exclusions`: fenced and indented code, HTML comments) never yield rules.
 2. **Name**: the content of the leading bold span only; text after the closing `**` (the rule body, a planned or
    partial marker, a parenthesis) never changes the slug.
 3. **Slug**: keep the text inside code spans and drop their backticks, drop apostrophes (`'` and `’`), decompose to

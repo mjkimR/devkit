@@ -31,7 +31,8 @@ adopter.
 
 - One evidence report and one status computation, whatever runner verifies a rule.
 - Deterministic and CLI-checkable: the same tree and configuration give the same evidence.
-- Rule IDs from any source pass the same resolution as a `contract` marker (`CAP-DOCS-contract-evidence` 3.1 rule 4).
+- Rule IDs from any source pass the same resolution as a `contract` marker
+  (`CAP-DOCS-contract-evidence#validation-at-collection`).
 - devkit owns no knowledge of a specific non-Python runner, so a runner upgrade never needs a devkit release.
 - Agent-first output: one code per failure, a deterministic `[FIX]` (`ARCH-08-1-agent-output`).
 
@@ -62,9 +63,9 @@ Supersedes in part `ADR-collected-rule-evidence`: decisions 1, 3 and 4, so confi
    → CAP-DOCS-contract-evidence (planned) rule "Source run" (MUST).
 3. A source writes the `--contract-index` format (`version` 1, `collected`, `rules` per rule ID with `node`,
    `counted`, `reason`, `conditional`); its rule IDs are as written, and devkit applies the marker validation and
-   canonical resolution of `CAP-DOCS-contract-evidence` 3.1 rules 4 and 5 to each, reporting a failing key inside
-   `EVIDENCE_SOURCE_FAILED` (`ADR-evidence-source-failure`) as the pytest path reports an invalid marker inside
-   `EVIDENCE_COLLECTION_FAILED`.
+   canonical resolution of `CAP-DOCS-contract-evidence#validation-at-collection` and
+   `CAP-DOCS-contract-evidence#canonical-ids` to each, reporting a failing key inside `EVIDENCE_SOURCE_FAILED`
+   (`ADR-evidence-source-failure`) as the pytest path reports an invalid marker inside `EVIDENCE_COLLECTION_FAILED`.
    → CAP-DOCS-contract-evidence (planned) rule "Source validation" (MUST).
 4. A source's counting fields are taken as written: devkit evaluates no runner mode; the source maps its own skip
    and expected-failure forms to `reason` `skip` and `xfail`.
@@ -78,7 +79,8 @@ Supersedes in part `ADR-collected-rule-evidence`: decisions 1, 3 and 4, so confi
   other runners get the same path.
 - Good: no Node dependency inside `devkit-docs`; a Vitest upgrade touches only the project's writer.
 - Bad: each adopter writes and maintains a writer; a writer bug can misreport counting fields, which devkit trusts.
-- Bad: the `[tool.docs]` table gains a key beside `namespaces` (`CAP-DOCS-namespaces` rule 1 changes).
+- Bad: the `[tool.docs]` table gains a key beside `namespaces` (the `CAP-DOCS-namespaces` registry rule on the
+  `[tool.docs]` keys changes).
 - Follow-up: if a second project adopts Vitest, a shared reporter package becomes worth weighing.
 
 ## 6. Confirmation

@@ -27,14 +27,21 @@ entrypoints:
 
 ## 2. Main Success Scenario
 
-1. The agent starts the explicitly requested baseline procedure without activating SDD (`CAP-DLV-sdd-baseline-adoption`, rules 1–2).
-2. The agent identifies current source, approach, retained product scope, exclusions and existing evidence (`CAP-DLV-sdd-baseline-adoption`, rules 2–3).
+1. The agent starts the explicitly requested baseline procedure without activating SDD
+   (`CAP-DLV-sdd-baseline-adoption#explicit-entry` and `CAP-DLV-sdd-baseline-adoption#preparation-state`).
+2. The agent identifies current source, approach, retained product scope, exclusions and existing evidence
+   (`CAP-DLV-sdd-baseline-adoption#preparation-state` and `CAP-DLV-sdd-baseline-adoption#retained-coverage`).
 3. The agent compares retained behavior, structure, choices and warranted formal domain/design/operations coverage
-   against implementation, source evidence and current documents (`CAP-DLV-sdd-baseline-adoption`, rules 3 and 6).
-4. The agent runs the relevant independent checks and representative user flows, correcting the authorized current documents (`CAP-DLV-sdd-baseline-adoption`, rules 4–5).
-5. The agent presents the evidenced ready baseline and exact activation effects (`CAP-DLV-sdd-baseline-adoption`, rules 5 and 8).
-6. The product owner authorizes those same source, scope and effects, or the agent reuses their existing explicit decision (`CAP-DLV-sdd-baseline-adoption`, rule 7).
-7. The agent applies the authorized policy effects and verifies observed consistency and subsequent SDD routing (`CAP-DLV-sdd-baseline-adoption`, rules 9–10).
+   against implementation, source evidence and current documents (`CAP-DLV-sdd-baseline-adoption#retained-coverage` and
+   `CAP-DLV-sdd-baseline-adoption#current-choices`).
+4. The agent runs the relevant independent checks and representative user flows, correcting the authorized current
+   documents (`CAP-DLV-sdd-baseline-adoption#actual-evidence` and `CAP-DLV-sdd-baseline-adoption#readiness-threshold`).
+5. The agent presents the evidenced ready baseline and exact activation effects
+   (`CAP-DLV-sdd-baseline-adoption#readiness-threshold` and `CAP-DLV-sdd-baseline-adoption#evidence-freshness`).
+6. The product owner authorizes those same source, scope and effects, or the agent reuses their existing explicit
+   decision (`CAP-DLV-sdd-baseline-adoption#exact-activation-effects`).
+7. The agent applies the authorized policy effects and verifies observed consistency and subsequent SDD routing
+   (`CAP-DLV-sdd-baseline-adoption#partial-failure` and `CAP-DLV-sdd-baseline-adoption#future-routing`).
 
 ## 3. Extensions
 

@@ -59,8 +59,9 @@ composition are distinct roles alongside architecture and behavioral contracts. 
    introduce duplicate recovery procedures or permissions.
 7. **Observable contract**: A capability SHOULD state what a consumer can observe or rely on, and SHOULD leave out
    implementation pseudocode, internal algorithm steps, formats only the implementation reads back and paragraphs
-   another document owns, routing them by rule 5. The docs bundle's `capability-writing` instruction ("What Stays
-   Out") and capability template carry this guidance; no check enforces it.
+   another document owns, routing them by `CAP-DOCS-documentation-ownership#fact-type-routing`. The docs bundle's
+   `capability-writing` instruction ("What Stays Out") and capability template carry this guidance; no check enforces
+   it.
 
 Domain meaning supplies a conceptual basis; it is not a prerequisite document layer. Design may include diagrams,
 examples and numerical datasheets as the question needs. Document length and numerical content do not route ownership.
@@ -85,13 +86,13 @@ examples and numerical datasheets as the question needs. Document length and num
    rules it explains and their owners by full ID, also when the body cites them inline, and `## Update triggers`. A
    domain or operations document SHOULD close with `## Update triggers`, preceded by `## Authority boundary` only for
    owners its table and body do not name and what the document or its evidence cannot conclude. A boundary SHOULD
-   NOT state that the document transfers no normative statement or owns no recovery, since §3.1 rule 6 and the
-   closing paragraph of this section already say so. `## Update triggers` names the source changes that make the
-   document stale, by public entry point, use case, field, code or capability section, and a command that rechecks a
-   worked example when there is one. A route to another document belongs in the body or `related_*`, not in a
-   closing; an operations fallback for evidence that matches no row belongs under `## Routing`
-   (`ADR-formal-document-closings`). An independent detail, worked example or datasheet has its own question/update
-   seam and formal peer ID.
+   NOT state that the document transfers no normative statement or owns no recovery, since
+   `CAP-DOCS-documentation-ownership#operational-authority` and the closing paragraph of this section already say so.
+   `## Update triggers` names the source changes that make the document stale, by public entry point, use case, field,
+   code or capability section, and a command that rechecks a worked example when there is one. A route to another
+   document belongs in the body or `related_*`, not in a closing; an operations fallback for evidence that matches no
+   row belongs under `## Routing` (`ADR-formal-document-closings`). An independent detail, worked example or datasheet
+   has its own question/update seam and formal peer ID.
 3. **Supporting artifacts**: A design's parent-owned support MUST live inside its bundle beside `design.md`, at any
    depth; domain and operations support MUST live under `<PARENT-ID>/artifacts/` beside the parent file, with one
    canonical same-kind parent in the same root. Supporting Markdown MUST be ID-free and name that parent;

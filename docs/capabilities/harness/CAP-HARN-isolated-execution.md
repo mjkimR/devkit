@@ -36,7 +36,7 @@ Scope Excluded: profiles, test selection, local/cloud policy selectors, remote d
 
 9. WHEN the native leader exits, the supervisor MUST establish group quiescence with fresh process enumeration before publishing a terminal result. Unresolved or reused established leader identities are rejected before discovery or signalling; unresolved ownership remains unknown without terminal evidence. Retained older terminal evidence without explicit positive proof remains inspectable but cannot authorize cleanup.
 
-Rules 1–9 are covered by `packages/devkit/tests/e2e/features/isolated_execution/test_lifecycle.py` and feature-owned process-identity, terminal-guard and publication-order unit tests. Linux runtime execution is not established by the macOS Development probes.
+The rules of section 3 are covered by `packages/devkit/tests/e2e/features/isolated_execution/test_lifecycle.py` and feature-owned process-identity, terminal-guard and publication-order unit tests. Linux runtime execution is not established by the macOS Development probes.
 
 ## 4. Interfaces & Data Contracts
 

@@ -1,0 +1,17 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T13:12:09.107340Z'
+status: completed
+summary: 'Development from specify through final-change-report. Six parallel implementer leaves (Wave 1) and an orchestrator repair (Wave 2, review-01) replaced 491 capability rule citations by number with rule IDs in 81 docs files; inventory.md lists 373 rows (334 converted, 6 mismatch, 10 unresolved, 23 excluded). Measurement against base a825e6b28: the rules|items search finds 324 lines at the base and 12 at the head, all excluded non-rule citations. No sync output; no scope extension. review-01 (3 P3) resolved in reverify-01; reconcile-check-01 passed with no findings.'
+findings: []
+checks:
+  sync_start: PASS exit=0
+  rules: PASS devkit rules check --ci --base a825e6b28 errors=0
+  tests: PASS just test-affected --base a825e6b28 33 passed
+  diff_check: PASS git diff --check a825e6b28 clean
+diff_scope:
+  base: ''
+  head: 70ff737c3f7a41939383c963140ae4432c825314
+activity_effort: medium

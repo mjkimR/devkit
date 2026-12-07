@@ -70,57 +70,63 @@ files, and the OOUX reference section keeps one source for the object model.
 
 - Without the user's selection of the Impeccable track, the coordinator neither starts an Impeccable session nor loads
   or invokes Impeccable in its own context. An installed Impeccable permits an offer. Output of a hook the user
-  installed is consumer check evidence, not an invocation. → `CAP-DLV-uiux-improvement` rule 15 (MUST).
+  installed is consumer check evidence, not an invocation.
+  → `CAP-DLV-uiux-improvement#user-selected-delegation` (MUST).
 - When Impeccable is absent, the coordinator names the upstream install routes and continues inline if the user wants.
-  → `CAP-DLV-uiux-improvement` rule 10 (MUST).
+  → `CAP-DLV-uiux-improvement#host-limits` (MUST).
 - On the user's request, and never on its own initiative, the coordinator may install Impeccable through an upstream
   route that needs no prompt answers, add upstream's recommended ignore entries confined to `.impeccable/` paths after
   showing the user the exact lines, remove Impeccable runtime or session output the user names, or add an OOUX
   reference section to `PRODUCT.md`. A user-directed action is the consumer's decision and goes through the consumer
   workflow and the host's approvals. An installer that asks questions goes to the user as an exact command, because no
-  actor answers on the user's behalf. → `CAP-DLV-uiux-improvement` rule 19 (MUST).
+  actor answers on the user's behalf. → `CAP-DLV-uiux-improvement#user-requested-setup-and-cleanup` (MUST).
 - `PRODUCT.md` and `DESIGN.md` stay out of any cleanup the user does not name them in, and any change to them, by the
-  coordinator or by a session the brief permits, needs the user's explicit direction. → `CAP-DLV-uiux-improvement`
-  rule 19 (MUST).
+  coordinator or by a session the brief permits, needs the user's explicit direction.
+  → `CAP-DLV-uiux-improvement#user-requested-setup-and-cleanup` (MUST).
 - The OOUX reference section in `PRODUCT.md` names the consumer's OOUX documents by path and copies none of their
-  content. → `CAP-DLV-uiux-improvement` rule 19 (MUST).
+  content. → `CAP-DLV-uiux-improvement#user-requested-setup-and-cleanup` (MUST).
 - Before delegating, the coordinator completes the consumer workflow's steps that precede implementation (for example
-  a branch, worktree or required record). → `CAP-DLV-uiux-improvement` rule 3 (MUST).
+  a branch, worktree or required record). → `CAP-DLV-uiux-improvement#session-brief-and-routing` (MUST).
 - The session receives a self-contained brief: goal, the framing result citing the consumer's OOUX documents by path
   read-only (or the conversation framing when none exist), consumer-supplied drafts or specifications by path
   read-only, the absolute working directory, the recorded base, the product files it may edit, the files and concerns
   it leaves unchanged (data schema, business logic, dependencies, the OOUX documents, files with uncommitted user
   edits unless the user includes them), whether it may write consumer context files, the commands to run, the stop
-  condition and the expected return. → `CAP-DLV-uiux-improvement` rule 16 (MUST).
+  condition and the expected return. → `CAP-DLV-uiux-improvement#session-brief-and-routing` (MUST).
 - The recorded base is HEAD, the working-tree status and the content hashes of the listed files where the project uses
-  Git, and the listed files' content hashes otherwise. → `CAP-DLV-uiux-improvement` rule 16 (MUST).
+  Git, and the listed files' content hashes otherwise.
+  → `CAP-DLV-uiux-improvement#session-brief-and-routing` (MUST).
 - A fresh child runs only commands that refine existing surfaces without user answers (`polish`, `audit` and narrow
   refinement commands), loading Impeccable through the host's skill mechanism. New work, `init`, `shape` and
   `critique` run in a session the user operates from the same brief. A child that meets an upstream question or cannot
   load Impeccable returns it as a blocker and never answers it; the coordinator moves the command to the user's
-  session. → `CAP-DLV-uiux-improvement` rule 16 (MUST).
+  session. → `CAP-DLV-uiux-improvement#session-brief-and-routing` (MUST).
 - The brief excludes Impeccable's `live` mode and any other route that turns off the host's sandbox or approvals,
-  because such a route bypasses the consumer's permissions. → `CAP-DLV-uiux-improvement` rule 16 (MUST).
+  because such a route bypasses the consumer's permissions.
+  → `CAP-DLV-uiux-improvement#session-brief-and-routing` (MUST).
 - The session leaves index, HEAD, commits and every file outside its permitted classes unchanged. It writes consumer
   context files (`PRODUCT.md`, `DESIGN.md`, `.impeccable/design.json`, `.impeccable/config.json`,
   `.impeccable/surfaces/`) only when the brief permits them. Impeccable's own session output (critique snapshots,
   mocks, hook and runtime state under `.impeccable/`) is permitted and reported as session output. →
-  `CAP-DLV-uiux-improvement` rule 16 (MUST).
-- The coordinator makes no product edits while the session runs. → `CAP-DLV-uiux-improvement` rule 16 (MUST).
+  `CAP-DLV-uiux-improvement#session-brief-and-routing` (MUST).
+- The coordinator makes no product edits while the session runs.
+  → `CAP-DLV-uiux-improvement#session-brief-and-routing` (MUST).
 - After the session, the coordinator compares the working directory with the recorded base, takes changes to listed
   product files into verification and reports any other change without reverting or deleting it on its own initiative.
   A moved HEAD, a missing base or a change to an ignored path it cannot observe is reported as unverifiable
-  attribution or limited coverage. → `CAP-DLV-uiux-improvement` rules 10 and 17 (MUST).
+  attribution or limited coverage. → `CAP-DLV-uiux-improvement#host-limits` and
+  `CAP-DLV-uiux-improvement#coordinator-acceptance` (MUST).
 - After accepting a change, the coordinator reports each consumer OOUX document (glossary, object register or UX
   document) the change made stale; the skill run edits none of them, and their update follows the consumer workflow's
-  own step. → `CAP-DLV-uiux-improvement` rule 17 (MUST).
+  own step. → `CAP-DLV-uiux-improvement#coordinator-acceptance` (MUST).
 - The coordinator owns synthesis, acceptance, verification and continuation of accepted changes through the consumer's
   existing workflow. Selection or delegation grants no commit, integration or publication authority. →
-  `CAP-DLV-uiux-improvement` rules 3 and 17 (MUST).
+  `CAP-DLV-uiux-improvement#consumer-authority` and `CAP-DLV-uiux-improvement#coordinator-acceptance` (MUST).
 - Consumer context files are consumer-owned project files. The coordinator reports which ones the session created or
-  changed, with upstream's commit-versus-ignore guidance. → `CAP-DLV-uiux-improvement` rule 18 (MUST).
+  changed, with upstream's commit-versus-ignore guidance.
+  → `CAP-DLV-uiux-improvement#consumer-context-files` (MUST).
 - Local roles keep returning suggestions and evidence only; the delegated session is not a local role. →
-  `CAP-DLV-uiux-improvement` rule 9 (MUST).
+  `CAP-DLV-uiux-improvement#role-authority` (MUST).
 
 This decision supersedes Decision Outcome clause 2 of `ADR-uiux-improvement-workflow-boundary` in
 part: its coordinator-only continuation of requested implementation now admits one user-selected, brief-bounded

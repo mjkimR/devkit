@@ -29,8 +29,9 @@ creates one without a proposal, writing the document IDs the spec rules expect (
 ## 2. Scope & Boundary
 
 - **In-Scope**: `devkit spec new` (`create_spec`), the bundle layout and directory naming, the `spec.md`, `plan.md`
-  and `tasks.md` skeletons and their skeleton marker, the workflow binding of `spec.md` and the `sdd-spec-bugfix` variant,
-  the open spec units devkit-spec's active-work provider reports (rule 10), and the task format and static wave check.
+  and `tasks.md` skeletons and their skeleton marker, the workflow binding of `spec.md` and the `sdd-spec-bugfix`
+  variant, the open spec units devkit-spec's active-work provider reports (`CAP-DLV-spec-bundles#active-spec-units`),
+  and the task format and static wave check.
 - **Out-of-Scope**:
   - Proposal Planning: `CAP-DLV-proposal-planning`; handoff operations: `CAP-DLV-proposal-handoff`.
   - The stages that fill the skeletons, wave dispatch, combined verification and recovery: `CAP-DLV-delivery-workflows`.
@@ -51,9 +52,9 @@ creates one without a proposal, writing the document IDs the spec rules expect (
    dashes trimmed, lower-cased). A slug with no letter or digit left, or longer than 59 characters (its activity
    branches `plan-<slug>` and `dev-<slug>` must fit devkit worktree's 64), is `SPEC_SLUG_INVALID`.
 3. **One slug, one unit**: the command MUST refuse (`SPEC_EXISTS`) a slug whose `SPEC-<slug>` or `PROP-<slug>` any
-   document declares as its ID or in its `aliases` (an alias declaration counts, `CAP-DOCS-document-model` section
-   3.5 rule 6), a proposal bundle `docs/proposals/PROP-<slug>/` or file `docs/proposals/PROP-<slug>.md`, and an
-   existing bundle directory; `[TARGET]` lists them.
+   document declares as its ID or in its `aliases` (an alias declaration counts,
+   `CAP-DOCS-document-model#declaration-across-contracts`), a proposal bundle `docs/proposals/PROP-<slug>/` or file
+   `docs/proposals/PROP-<slug>.md`, and an existing bundle directory; `[TARGET]` lists them.
 4. **Skeleton marker**: every file written carries `<!-- devkit:skeleton -->` as its first body line, right after
    the frontmatter. devkit's `not-skeleton(<file>)` check keeps `specify` (or `plan-tasks`) open until the file is
    written for real and the line removed. A skeleton-marked `spec.md` is exempt from `RULE-document-summary` until it
@@ -73,8 +74,11 @@ creates one without a proposal, writing the document IDs the spec rules expect (
    `ADR-delivery-classification`.
 7. **Optional fields**: `summary` is written to `spec.md` only when `--summary` is given; without it the agent adds
    the field when removing the marker. `namespace` is written when `--namespace` is given, else when the current
-   directory lies in a registered namespace (`CAP-DOCS-namespaces` section 3.3, rule 3, without the every-namespace
-   fallback); otherwise no field is written and the bundle is global. Direct specs have no milestone membership. The CLI has no `--milestone`/`-m` option and the creation API has no milestone parameter; unknown CLI options use the ordinary parser rejection. Optional unit `depends_on` is authored in frontmatter, without a creation flag.
+   directory lies in a registered namespace (the current-directory default selection of `CAP-DOCS-namespaces`, without
+   the every-namespace fallback); otherwise no field is written and the bundle is global. Direct specs have no milestone
+   membership. The CLI has no `--milestone`/`-m` option and the creation API has no milestone parameter; unknown CLI
+   options use the ordinary parser rejection. Optional unit `depends_on` is authored in frontmatter, without a creation
+   flag.
 8. **Roll back on failure**: any failure while writing removes what was written. An advisory error (such as
    `FRONTMATTER_INVALID` binding `spec.md`) is reported with its own code, any other failure as `SPEC_WRITE_FAILED`.
    A roll-back that could not remove something is always `SPEC_WRITE_FAILED`, whose message says the roll-back was
@@ -84,9 +88,9 @@ creates one without a proposal, writing the document IDs the spec rules expect (
    lives on its activity branch, which inline Planning starts first (`devkit worktree start dev-<slug>`, with
    `--no-worktree` to stay in the current checkout). A workspace outside Git is not checked.
 10. **Active spec units**: WHEN a spec unit's `spec.md` status read at a source of devkit-spec's active-work provider
-    (`CAP-DLV-proposal-planning` rule 18) is other than `completed`, the provider MUST report it with the files of its
-    `reconcile.md` `targets` as `via=reconcile`, or, while it has no `reconcile.md` with `targets`, those of its
-    `target-docs.md` as `via=targets`, a `waived` target excluded.
+    (`CAP-DLV-proposal-planning#active-work-sources`) is other than `completed`, the provider MUST report it with the
+    files of its `reconcile.md` `targets` as `via=reconcile`, or, while it has no `reconcile.md` with `targets`, those
+    of its `target-docs.md` as `via=targets`, a `waived` target excluded.
 
 11. **Validate opt-in wave graphs**: WHEN the task section contains an active wave heading, a task ID in a checkbox title or a graph-only field, `devkit spec wave check` MUST validate the entire graph before dispatch. See `packages/devkit-spec/tests/unit/features/worker/test_wave_graph.py`.
 12. **Preserve sequential tasks**: IF the task section has no graph marker, THEN the reader MUST preserve checklist order, scanner ordinals, boundaries, extensions and AC interpretation. See `packages/devkit-spec/tests/unit/features/entrypoints/test_boundary_extensions.py`.
@@ -115,7 +119,7 @@ devkit spec new <slug> [--title/-t TEXT] [--summary TEXT] [--task-kind feature|b
 | `--summary` | Write `summary: <text>` into `spec.md`: one or two English sentences saying what the spec defines. After stripping surrounding whitespace, empty, longer than 300 characters, or containing a letter outside the Latin script: `ARGUMENT_INVALID` (`[TARGET] --summary`), nothing written. |
 | `--task-kind` | Task kind of the work: `feature` (default) or `bugfix`; `spec.md` is bound to `sdd-spec-<task-kind>` (`bugfix` writes `spec.md` only). Excludes `--workflow`. |
 | `--workflow` | Explicit workflow ID `spec.md` is bound to (default `sdd-spec-feature`; `sdd-spec-bugfix` writes `spec.md` only). Excludes `--task-kind`. |
-| `--namespace` | Write `namespace: <name>`: `global` or a namespace registered in `[[tool.docs.namespaces]]`, else `ARGUMENT_INVALID` with the valid names in `[FIX]`. Omitted: the namespace of the current directory, if any (rule 7). |
+| `--namespace` | Write `namespace: <name>`: `global` or a namespace registered in `[[tool.docs.namespaces]]`, else `ARGUMENT_INVALID` with the valid names in `[FIX]`. Omitted: the namespace of the current directory, if any (`CAP-DLV-spec-bundles#optional-fields`). |
 | `--date` | Bundle date (default: today): the directory name and `created`. |
 
 ```bash
@@ -188,7 +192,7 @@ before anything is written; `DEFAULT_WORKFLOW` is `sdd-spec-feature`, `BUGFIX_WO
 | Code | Level | Class | Condition |
 | --- | --- | --- | --- |
 | `SPEC_SLUG_INVALID` | `ERROR` (`INPUT_ERROR`) | `SpecSlugError` | The slug keeps no letter or digit after normalization. |
-| `SPEC_WRONG_BRANCH` | `ERROR` (`INPUT_ERROR`) | `SpecWrongBranchError` | In Git, the checkout is not on `dev-<slug>` (rule 9); `[FIX]` starts or continues that branch. Nothing written. |
+| `SPEC_WRONG_BRANCH` | `ERROR` (`INPUT_ERROR`) | `SpecWrongBranchError` | In Git, the checkout is not on `dev-<slug>` (`CAP-DLV-spec-bundles#on-the-slugs-development-branch`); `[FIX]` starts or continues that branch. Nothing written. |
 | `SPEC_EXISTS` | `ERROR` (`INPUT_ERROR`) | `SpecExistsError` | A document declares `SPEC-<slug>` or `PROP-<slug>` as its ID or an alias, a proposal of the slug exists, or the bundle directory exists; `[TARGET]` lists them. |
 | `SPEC_WORKFLOW_INVALID` | `ERROR` (`INPUT_ERROR`) | `SpecWorkflowError` | `--workflow` names a workflow that does not resolve or validate, or a definition path other than the one discovered for its id; `[DETAIL]` carries devkit's code (`WORKFLOW_NOT_BINDABLE` for the latter). |
 | `SPEC_WRITE_FAILED` | `ERROR` (`MAINTENANCE`) | `SpecWriteError` | A write failed; what was written is removed. When the roll-back was incomplete, `[DETAIL]` lists what could not be removed. |

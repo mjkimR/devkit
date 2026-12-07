@@ -40,7 +40,9 @@ removes it.
 
 - **In-Scope**: proposal bundle layout and frontmatter, slug rules, Planning eligibility, acceptance authority,
   handoff preservation policy and retirement/feedback policy, and devkit-spec's active-work provider, which reports the
-  proposals and specs under way to `devkit docs show` and `devkit docs list --active-work` (rules 18 to 21).
+  proposals and specs under way to `devkit docs show` and `devkit docs list --active-work`
+  (`CAP-DLV-proposal-planning#active-work-sources`, `CAP-DLV-proposal-planning#active-proposals`,
+  `CAP-DLV-proposal-planning#one-item-per-work` and `CAP-DLV-proposal-planning#bounded-discovery`).
 - **Out-of-Scope**:
   - Detailed lifecycle command, write, output, library and recovery interfaces: `CAP-DLV-proposal-authoring`
     (`new`, `padr`, `check`), `CAP-DLV-proposal-acceptance` (`accept`, `accept-plan`, `report`) and
@@ -66,9 +68,11 @@ removes it.
 2. **Approval is explicit and recorded**: handoff MUST require `status: accepted`, which `accept` writes once the
    user gave `plan-accept` or owning policy delegated it. Anything else is `SPEC_PROPOSAL_NOT_APPROVED` (`INTERACTION`: stop and ask the user; its
    `[FIX]` names `devkit spec proposal accept`). A bundle bound to `sdd-proposal` MUST also have its effective accepted
-   `gate:plan-accept` record (the rule of rule 12 that carries it); without it the handoff refuses before writing
-   (`SPEC_PROPOSAL_ACCEPTANCE_UNRECORDED`, `INTERACTION`: never record an acceptance unasked; without a `worker`
-   envelope the user's acceptance is repaired with `accept --direct` on the base, with one the user decides on
+   `gate:plan-accept` record (the rule of
+   `CAP-DLV-proposal-planning#workflow-records-stay-behind-acceptance-carries-by-name` that carries it); without it the
+   handoff refuses before writing (`SPEC_PROPOSAL_ACCEPTANCE_UNRECORDED`, `INTERACTION`: never record an acceptance
+   unasked; without a `worker` envelope the user's acceptance is repaired with `accept --direct` on the base, with one
+   the user decides on
    reverting the Planning merge). A single-file or unbound proposal, which carries no gate record, and one bound to
    another workflow keep the status-only rule. A proposal marked `needs_decompose: true` is split in Backlog, never
    handed off (`SPEC_PROPOSAL_NEEDS_DECOMPOSE`), and one proposal hands off to exactly one spec.
@@ -78,9 +82,9 @@ removes it.
 4. **Validate everything before writing**: handoff checks the slug, the proposal file and its frontmatter, the
    approval, `namespace` (`global` or registered, else `SPEC_PROPOSAL_INVALID`), `summary` (a string, else
    `SPEC_PROPOSAL_INVALID`), `planning_effort` and `dev_effort` (`low` | `medium` | `high` when present, else `SPEC_PROPOSAL_INVALID`), the slug conflict, the workflow binding and every path it would create before its first
-   write. A path that already exists (except the dated materials directory, which is merged into: `CAP-DLV-proposal-handoff` §4.1, step 5), a
+   write. A path that already exists (except the dated materials directory, which is merged into: `CAP-DLV-proposal-handoff#feedback-and-materials`), a
    merge conflict with that directory, two PADRs that would become the same ADR, a graduating `ADR-<slug>` or
-   `SPEC-<slug>` or a translated alias (`CAP-DLV-proposal-handoff` §4.1, steps 1 and 4) that equals an existing document ID or alias or another
+   `SPEC-<slug>` or a translated alias (`CAP-DLV-proposal-handoff#spec-bundle` and `CAP-DLV-proposal-handoff#padr-promotion`) that equals an existing document ID or alias or another
    ID or translated alias graduating in the same handoff, a carried bundle file whose path under the materials directory a file or symbolic link of `materials/`
    takes too (or lies below; a `materials/` that is itself a symbolic link takes every such path), or a path it would
    create (the spec bundle, an ADR, the materials directory, a carried file) whose directory resolves outside the
@@ -89,7 +93,7 @@ removes it.
    `SPEC_PROPOSAL_SLUG_INVALID`.
 5. **Roll back a failed write**: any failure while writing the spec bundle, the blueprint, the ADRs or moving the
    materials and carried files removes what was written, restores the text of every ADR it gave a pointer
-   (`CAP-DLV-proposal-handoff` §4.1, step 4), moves them back and keeps the proposal, so the handoff can be rerun. The roll-back MUST NOT remove a directory that still holds something it could not move back, and MUST
+   (`CAP-DLV-proposal-handoff#padr-promotion`), moves them back and keeps the proposal, so the handoff can be rerun. The roll-back MUST NOT remove a directory that still holds something it could not move back, and MUST
    NOT move, remove or record a path that existed before the handoff: no pre-existing file or directory of a merged
    materials directory is recorded as written or moved, on one file system or across file systems. An advisory
    error (such as `FRONTMATTER_INVALID` binding `spec.md`) is reported with its own code after a complete roll-back,
@@ -104,8 +108,9 @@ removes it.
 8. **Removal last**: the proposal is removed after every write and rewrite; if it cannot be removed the handoff still
    succeeded and `SPEC_PROPOSAL_CLEANUP_FAILED` names what to delete. Nothing else in the bundle is lost with it:
    files outside `proposal.md`, `target-docs.md`, the promoted `PADR-*.md` and `materials/` are carried to the
-   materials directory first (`CAP-DLV-proposal-handoff` §4.1, step 5), except open feedback, which enters the spec's feedback directory.
-   Operating-system junk and the unit's workflow records (rule 12) are excluded.
+   materials directory first (`CAP-DLV-proposal-handoff#feedback-and-materials`), except open feedback, which enters the spec's feedback directory.
+   Operating-system junk and the unit's workflow records
+   (`CAP-DLV-proposal-planning#workflow-records-stay-behind-acceptance-carries-by-name`) are excluded.
 9. **Rejection discards the Planning branch**: a rejected proposal's `plan-<slug>` branch MUST never be merged into
    the base, and the procedure never writes `status: rejected` on the base (`ADR-discard-rejected-planning`). The party that
    received the user's rejection ends Planning without a worker. From the base checkout, while `plan-<slug>` still
@@ -162,19 +167,22 @@ removes it.
     each such change the agent MUST run `devkit spec proposal check <slug>`, which refuses
     (`SPEC_PROPOSAL_IN_PLANNING`) while `plan-<slug>` exists locally or as a fetched remote branch (Planning changes the
     proposal on that branch only), and for a proposal that is no longer `draft` (01 §5.1). Fetch first to see a
-    branch made elsewhere. The list display of rule 10 is not the check: Planning may start right after a listing.
+    branch made elsewhere. The list display of `CAP-DLV-proposal-planning#discovery-is-dynamic` is not the check:
+    Planning may start right after a listing.
     `padr` applies the branch half of the guard itself: while `plan-<slug>` exists it writes a PADR only from the
     checkout of that branch (`SPEC_PROPOSAL_IN_PLANNING` elsewhere). Beside its edits Backlog may accept an eligible
-    draft directly (rule 14), the one status change it makes, and, on the user's explicit decision at pickup, delete a
-    draft without PADRs to do it as a `session` task (`ADR-delivery-classification`), preserving
-    its open feedback (3.1); both commit only on the base checkout. The `size` of a draft never prevents either.
+    draft directly (`CAP-DLV-proposal-planning#one-writer-of-an-acceptance`), the one status change it makes, and, on
+    the user's explicit decision at pickup, delete a draft without PADRs to do it as a `session` task
+    (`ADR-delivery-classification`), preserving its open feedback (3.1); both commit only on the base checkout. The
+    `size` of a draft never prevents either.
     When estimating, and before Planning, a direct acceptance or a session reclassification of a draft carrying a
     pre-existing `XL` label, the Host SHOULD screen it for mixed task kinds and for goals that can be verified,
     shipped and rolled back separately, and propose a split to the user when it finds them; otherwise it revises the
     label. `size` decides no split and no eligibility: an `XL` draft starts Planning, attaches and is accepted like
-    any other (rule 22). The exits, applied on the user's decision: split (`new --decomposed-from`, keeping the
-    parent's `milestone`) or promote (a new milestone holding the children, for three or more children or a
-    long-running theme). Backlog MAY delegate a decomposition to the read-only `decomposer` role
+    any other (`CAP-DLV-proposal-planning#advisory-execution-estimate`). The exits, applied on the user's decision:
+    split (`new --decomposed-from`, keeping the parent's `milestone`) or promote (a new milestone holding the children,
+    for three or more children or a long-running theme). Backlog MAY delegate a decomposition to the read-only
+    `decomposer` role
     (`CAP-DLV-delivery-roles` §4.1), only for a merged `needs_decompose` return, the user's request or a screen that
     found separate goals; the Host verifies its return and applies the split with these commands, and the parent's
     open feedback still takes the retirement move (3.1), never a child.
@@ -184,12 +192,14 @@ removes it.
     For decomposition discovered in Planning, its executor commits `draft` plus `needs_decompose: true`, retained
     materials and answers closing pending questions; before that commit it restores each capability file its
     `target-docs.md` `targets` list to its content at the branch's merge base, so the return lands no planned rule
-    (rule 17). The Host integrates that return and removes local and fetched
-    Planning branch blockers under existing merge, cleanup and network authority, then reruns the Backlog check on
+    (`CAP-DLV-proposal-planning#planning-drafts-rule-changes-in-the-blueprint`). The Host integrates that return and
+    removes local and fetched Planning branch blockers under existing merge, cleanup and network authority, then reruns
+    the Backlog check on
     the base before creating children. Changing status alone is insufficient. The decomposition refusal retains
     `SPEC_PROPOSAL_IN_PLANNING` and directs the caller to this Host-managed return, never to retry on the plan branch.
-    The one exception to the Planning-branch refusal is a rejection: the procedure of rule 9 deletes the draft on the
-    base while `plan-<slug>` exists, because it discards that branch.
+    The one exception to the Planning-branch refusal is a rejection: the procedure of
+    `CAP-DLV-proposal-planning#rejection-discards-the-planning-branch` deletes the draft on the base while `plan-<slug>`
+    exists, because it discards that branch.
 14. **One writer of an acceptance**: `accept` records the user's acceptance in one step, after the user's explicit
     acceptance (`--by user`) or validated owning policy delegation (`--by policy`). Its form follows from the
     status: `planning` for a proposal in review on its `plan-<slug>` (another branch is
@@ -224,8 +234,9 @@ removes it.
     Planning MUST write a rule draft in its `target-docs.md` (a change as a draft under a different bold name whose
     first sentence is `Replaces **<current name>**.`), list every Living Spec file the proposal changes in `targets`,
     and change no file outside its proposal directory except a new follow-up draft proposal; restoring a capability
-    file to its content at the branch's merge base (the return restore of rule 13 or the move of legacy planned rules
-    into the blueprint) is no such change. A draft cites only IDs that exist on the Planning branch and may cite an
+    file to its content at the branch's merge base (the return restore of
+    `CAP-DLV-proposal-planning#backlog-changes-only-a-draft-not-in-planning` or the move of legacy planned rules into
+    the blueprint) is no such change. A draft cites only IDs that exist on the Planning branch and may cite an
     existing `[planned]` rule by its rule ID. The planning worker's write scope is the proposal directory
     (`CAP-DLV-delivery-roles`). Development writes each draft it delivers into the owner document as a current rule,
     or as a `[planned]` rule for a part the spec defers, so a Planning return for decomposition, a rejection and a
@@ -294,7 +305,8 @@ preservation. Unsafe/conflicting destinations use `SPEC_PROPOSAL_TARGET_EXISTS`.
 Only `open` feedback enters the new spec's `feedback/`; `promoted`, `resolved`, `dismissed` and
 `forwarded` files follow the materials path. IDs, statuses and observation dates stay unchanged. Feedback uses
 the existing preflight, move, cross-filesystem rollback and exact/source relocation maps, never generic carry a second
-time. Link/ID rewrites retain the best-effort notice contract of rule 7.
+time. Link/ID rewrites retain the best-effort notice contract of
+`CAP-DLV-proposal-planning#rewriting-never-fails-a-handoff`.
 
 A proposal receiving feedback records full source FB IDs and its received scope in a `Source feedback` body
 section. Handoff carries those references into the spec (feature and bugfix); drafting retains them. Promotion routes
@@ -302,9 +314,10 @@ work and closes the feedback without claiming implementation success. Promoted a
 no completion edits or re-verification; their references remain traceability. Handoff never resolves open feedback.
 Only direct fixes of explicit open sources are checked at completion under `ADR-feedback-lifecycle-ledger`.
 
-Without handoff, a decomposition return keeps feedback in place until authorized Host deletion; a rejection (rule 9)
-moves open feedback in its own base commit, and a draft deleted for a session reclassification (rule 13) preserves
-its open feedback the same way, in its deletion commit.
+Without handoff, a decomposition return keeps feedback in place until authorized Host deletion; a rejection
+(`CAP-DLV-proposal-planning#rejection-discards-the-planning-branch`) moves open feedback in its own base commit, and a
+draft deleted for a session reclassification (`CAP-DLV-proposal-planning#backlog-changes-only-a-draft-not-in-planning`)
+preserves its open feedback the same way, in its deletion commit.
 Before any such deletion, the Host moves open files once to `specs/<current-month>/feedback/<today>-<name>.md` in
 the same commit, preserving observation dates; settled records remain in Git. Inspect all source/destination paths
 and IDs.
@@ -335,8 +348,9 @@ first feedback file and `materials/` by its first file (`SPEC-proposal-scaffold-
 
 A single-file proposal `docs/proposals/PROP-<slug>.md` can be handed off too; it has no PADRs, materials or
 blueprint, and its body is not carried (the spec gets the plain skeleton). `target-docs.md` is recommended for
-`size: M` or `L` or when Living Spec structural changes are expected, and required when the proposal adds or changes
-a capability rule (rule 17): `proposal.md` says why, `target-docs.md` what changes, its rule drafts included.
+`size: M` or `L` or when Living Spec structural changes are expected, and required when the proposal adds or changes a
+capability rule (`CAP-DLV-proposal-planning#planning-drafts-rule-changes-in-the-blueprint`): `proposal.md` says why,
+`target-docs.md` what changes, its rule drafts included.
 
 Markdown under `materials/` follows the material convention (file `<YYYYMMDD>-<slug>.md`, `id: MAT-<slug>`,
 `created_at`, H1 `# [MAT-<slug>] <title>`); `RULE-spec-format` skips `materials/` directories, so the frontmatter is
@@ -358,12 +372,12 @@ legacy proposal or PADR whose slug starts that way, before writing anything, wit
 | `id` | `PROP-<slug>`. |
 | `title` | `--title` (default: the slug). |
 | `summary` | One or two English sentences (`--summary`); carried to `spec.md`. Without the option, `new` writes the commented placeholder `# summary: <one or two English sentences: what this proposal changes and why>`, which the agent replaces with the field before committing. |
-| `status` | `draft` (scaffolded), `reviewing`, `accepted`; `rejected` is a legacy terminal value that the rejection procedure (rule 9) never writes. |
+| `status` | `draft` (scaffolded), `reviewing`, `accepted`; `rejected` is a legacy terminal value that the rejection procedure (`CAP-DLV-proposal-planning#rejection-discards-the-planning-branch`) never writes. |
 | `created_at` | Scaffold date. |
 | `target_area` | `--target-area` (default `capabilities/<area>/`, a trailing `/` added): the capability area on graduation. It and every `boundaries.owns` entry name an existing repository path, docs-root path or capability area, a path the Development will create by its nearest existing parent directory, and a path a `depends_on` prerequisite will create or move by its current path until that prerequisite lands, the expected path then going into Development's `_Boundary:` entries; `RULE-proposal-boundaries` warns on the rest and on the placeholder, and the Planning executor clears its reports before the `plan-accept` request (`ADR-proposal-acceptance`). |
 | `namespace` | Optional (`--namespace`): `global` or a registered namespace (`CAP-DOCS-namespaces`); carried to `spec.md`. Every file of the bundle belongs to it. |
 | `priority` | `critical`, `high` (scaffolded), `medium`, `low`. |
-| `size` | An advisory execution estimate (rule 22) counted in independent implementation bundles (work delegable at baseline concurrency) and dependent waves (waves whose predecessors need verification), ignoring worker count, retries, review waits and capacity-driven serialization: `S` one bundle in one wave; `M` (scaffolded) two or three independent bundles in one wave; `L` four or more independent bundles in one wave, or two to three dependent waves; `XL` four or more dependent waves, including a single serial migration. No command reads it; spec-next orders by it. |
+| `size` | An advisory execution estimate (`CAP-DLV-proposal-planning#advisory-execution-estimate`) counted in independent implementation bundles (work delegable at baseline concurrency) and dependent waves (waves whose predecessors need verification), ignoring worker count, retries, review waits and capacity-driven serialization: `S` one bundle in one wave; `M` (scaffolded) two or three independent bundles in one wave; `L` four or more independent bundles in one wave, or two to three dependent waves; `XL` four or more dependent waves, including a single serial migration. No command reads it; spec-next orders by it. |
 | `milestone` | Optional (`--milestone`): one existing MS ID at the global roadmap root or a registered namespace's roadmap root (`CAP-GOV-spec-rules` Milestone validation contract) for planned/active or in that docs root's `_archive/roadmap/` (or the legacy `roadmap/_archive/`) for done/dropped, or one of its aliases (the canonical ID is written); canonical filename/identity and status/location are validated before writing and never carried to `spec.md`. A done or dropped milestone returns `SPEC_PROPOSAL_MILESTONE_INACTIVE` without blocking creation or changing the milestone. |
 | `boundaries` | `owns` (scaffolded: the target area) and `excludes` (scaffolded: `docs/decisions/`); carried to `plan.md` and `tasks.md`. |
 | `task_kind` | `feature` (scaffolded default) or `bugfix` (`--task-kind`): the provisional `task-kind`, confirmed at `plan-accept`; the spec follows `sdd-spec-<task_kind>`. |

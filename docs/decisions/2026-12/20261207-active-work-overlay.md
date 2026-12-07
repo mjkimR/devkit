@@ -51,33 +51,36 @@ because a stale fetched ref keeps reporting rejected or finished work until prun
 Chosen: A, without the fallback of C.
 
 1. devkit-docs defines the entry-point group `devkit.docs.active_work`; a provider returns work items (`id`, `kind`,
-   `status`, `ref`, and `paths` each with its `via`) and skipped sources. → `CAP-DOCS-document-lookup` section 3.7 rule 1 (MUST).
+   `status`, `ref`, and `paths` each with its `via`) and skipped sources. →
+   `CAP-DOCS-document-lookup#active-work-providers` (MUST).
 2. Items attach to documents by exact indexed path only, 1:N, so directories and rule fragments match nothing. →
-   `CAP-DOCS-document-lookup` section 3.7 rule 2 (MUST).
+   `CAP-DOCS-document-lookup#document-level-matching` (MUST).
 3. Without a provider the overlay is empty; devkit-docs reads no work status, branch or work layout. →
-   `CAP-DOCS-document-lookup` section 3.7 rule 3 (MUST).
+   `CAP-DOCS-document-lookup#no-overlay-without-a-provider` (MUST).
 4. A failing provider is left out with `DOCS_OVERLAY_FAILED`; skipped sources add one `DOCS_ACTIVE_WORK_PARTIAL`
-   notice; neither changes the exit code beyond a warning. → `CAP-DOCS-document-lookup` section 3.7 rules 4 and 5
-   (MUST).
-5. Active work is read-only and computed only by `show` and `list --active-work`. → `CAP-DOCS-document-lookup`
-   section 3.7 rules 6 and 7 (MUST).
+   notice; neither changes the exit code beyond a warning. → `CAP-DOCS-document-lookup#provider-failure-isolation` and
+   `CAP-DOCS-document-lookup#skipped-sources-reported` (MUST).
+5. Active work is read-only and computed only by `show` and `list --active-work`. →
+   `CAP-DOCS-document-lookup#active-work-is-read-only` and `CAP-DOCS-document-lookup#list-opt-in` (MUST).
 6. `devkit docs show` accepts Living Spec document IDs beside rule IDs, collects evidence only for rule arguments, and
    reports the active work of each named document and of each rule's capability, independent of the rule's marker. →
-   `CAP-DOCS-contract-evidence` section 3.5 rules 1, 2 and 9 to 11 (MUST).
+   `CAP-DOCS-contract-evidence#rule-arguments-only`, `CAP-DOCS-contract-evidence#one-collection-per-call`,
+   `CAP-DOCS-contract-evidence#document-lookup`, `CAP-DOCS-contract-evidence#active-work-of-a-rules-capability` and
+   `CAP-DOCS-contract-evidence#active-work-beside-markers` (MUST).
 7. devkit-spec's provider reads every unit of the current checkout and the committed tips of local `plan-*` and
-   `dev-*` branches, never fetching, reading remote-tracking refs or reading another worktree's uncommitted files. → `CAP-DLV-proposal-planning`
-   rule 18 (MUST).
+   `dev-*` branches, never fetching, reading remote-tracking refs or reading another worktree's uncommitted files. →
+   `CAP-DLV-proposal-planning#active-work-sources` (MUST).
 8. A `reviewing` or `accepted` proposal contributes its `target-docs.md` targets and the exact `docs/` files of its
    `boundaries.owns` (a file under both counts as a target); an open spec unit contributes its `reconcile.md`
    targets, else its `target-docs.md` targets. →
-   `CAP-DLV-proposal-planning` rule 19 and `CAP-DLV-spec-bundles` rule 10 (MUST).
+   `CAP-DLV-proposal-planning#active-proposals` and `CAP-DLV-spec-bundles#active-spec-units` (MUST).
 9. Each work ID is reported once, read from the slug's activity first (the current checkout on that activity
    branch, then the local `dev-<slug>`, then the local `plan-<slug>`) and from the current checkout last, because the
    base keeps a proposal under Planning as `draft`; a proposal gives way to any spec of its slug, so a leftover
-   branch never revives handed-off work. → `CAP-DLV-proposal-planning` rule 20 (MUST).
+   branch never revives handed-off work. → `CAP-DLV-proposal-planning#one-item-per-work` (MUST).
 10. Discovery stops after 5 seconds and reports only branches it did not or could not read, or whose slug names
-    several units; a branch without a unit and a workspace outside Git add no skipped source. → `CAP-DLV-proposal-planning` rule 21
-    (MUST).
+    several units; a branch without a unit and a workspace outside Git add no skipped source. →
+    `CAP-DLV-proposal-planning#bounded-discovery` (MUST).
 
 Supersedes in part `ADR-rule-show`: clause 1 (every argument a rule ID, a capability or other document ID refused with `ARGUMENT_INVALID`) and the one-collection-per-call sentence of clause 2.
 
@@ -97,6 +100,10 @@ Supersedes in part `ADR-rule-show`: clause 1 (every argument a rule ID, a capabi
 
 ## 6. Confirmation
 
-`CAP-DOCS-document-lookup` section 3.7, `CAP-DOCS-contract-evidence` section 3.5 rules 1, 2 and 9 to 11,
-`CAP-DLV-proposal-planning` rules 18 to 21 and `CAP-DLV-spec-bundles` rule 10, verified by their contract tests;
-`RULE-architecture` over `.devkit/architecture.toml` for the absence of a devkit-docs to devkit-spec import.
+`CAP-DOCS-document-lookup` section 3.7, `CAP-DOCS-contract-evidence#rule-arguments-only`,
+`CAP-DOCS-contract-evidence#one-collection-per-call`, `CAP-DOCS-contract-evidence#document-lookup`,
+`CAP-DOCS-contract-evidence#active-work-of-a-rules-capability`, `CAP-DOCS-contract-evidence#active-work-beside-markers`,
+`CAP-DLV-proposal-planning#active-work-sources`, `CAP-DLV-proposal-planning#active-proposals`,
+`CAP-DLV-proposal-planning#one-item-per-work`, `CAP-DLV-proposal-planning#bounded-discovery` and
+`CAP-DLV-spec-bundles#active-spec-units`, verified by their contract tests; `RULE-architecture` over
+`.devkit/architecture.toml` for the absence of a devkit-docs to devkit-spec import.

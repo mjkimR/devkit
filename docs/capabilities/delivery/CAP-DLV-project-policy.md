@@ -100,15 +100,16 @@ policy with one command, `devkit spec policy`, before routing, gate and Git deci
 9. **Feedback consumption**: agents read effective feedback settings through `devkit spec policy`. Capture,
    detail and reminder behavior is defined by `CAP-HARN-agent-guidance`; a workflow stage switch remains in
    devkit's `[workflow.stages]` rather than a second feedback enable flag.
-10. **Autonomy between boundaries** (rule 4): within agreed intent and existing authority, agents SHOULD choose
-    implementation details, run commands, inspect failures, correct defects, revalidate and retry without asking the
-    user; a routine negative result alone needs no user input. Helper commands and validation procedures MUST NOT add a human
-    approval or acknowledgment solely to process routine findings; they SHOULD report completed work, failures or
-    unknown outcomes with stable codes and deterministic next actions. A required check MAY still block an invalid
-    transition; the agent resolves its cause within scope. Agents MUST escalate when a defined human decision is
-    due, the agreed goal, scope or contract must change, necessary authority is missing, an explicit stop rule
-    applies, or the problem cannot be resolved within the agreement; they MUST preserve and report actual partial
-    state. In local orchestration a worker escalates to the Host, which brings only necessary decisions to the user.
+10. **Autonomy between boundaries** (`CAP-DLV-project-policy#decision-boundaries-and-task-intent`): within agreed intent
+    and existing authority, agents SHOULD choose implementation details, run commands, inspect failures, correct
+    defects, revalidate and retry without asking the user; a routine negative result alone needs no user input. Helper
+    commands and validation procedures MUST NOT add a human approval or acknowledgment solely to process routine
+    findings; they SHOULD report completed work, failures or unknown outcomes with stable codes and deterministic next
+    actions. A required check MAY still block an invalid transition; the agent resolves its cause within scope. Agents
+    MUST escalate when a defined human decision is due, the agreed goal, scope or contract must change, necessary
+    authority is missing, an explicit stop rule applies, or the problem cannot be resolved within the agreement; they
+    MUST preserve and report actual partial state. In local orchestration a worker escalates to the Host, which brings
+    only necessary decisions to the user.
 
 ## 4. Interfaces & Data Contracts
 
@@ -128,10 +129,9 @@ uv run devkit spec policy [-w/--workspace-root DIR] [--format text|json] [-q] [-
 [FEEDBACK_POLICY: capture=observed coverage=repo detail=standard reminder=contextual]
 ```
 
-- `GATE_POLICY`: one line per gate; `policy` is `ask` or `auto` for the three boundaries (rule 4),
-  and `ask`, `auto` or `off` for a configured custom gate (`CAP-DLV-workflow-orchestration`);
-  `source` is `config` when `.devkit/config.toml` sets it, else
-  `default`.
+- `GATE_POLICY`: one line per gate; `policy` is `ask` or `auto` for the three boundaries
+  (`CAP-DLV-project-policy#decision-boundaries-and-task-intent`), and `ask`, `auto` or `off` for a configured custom
+  gate (`CAP-DLV-workflow-orchestration`); `source` is `config` when `.devkit/config.toml` sets it, else `default`.
 - `STAGE_POLICY`: one line per stage the project switched off (`state=off`), sorted.
 - `GIT_POLICY`: `worktree` (`[tool.spec] worktree`, `auto` or `required`), then devkit's `[worktree]` settings
   `pull_request` (`auto` or `required`), `delete_branch` and `setup` (`-` when unset).

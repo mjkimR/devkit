@@ -30,12 +30,12 @@ child-budget handoff duplicate execution restrictions while the assignment recor
 ## 4. Decision Outcome
 
 - The coordinator actively delegates useful separable work and owns integration and final validation.
-  → `CAP-DLV-adaptive-development` rule 12 (SHOULD).
+  → `CAP-DLV-adaptive-development#coordinator-led-delegation` (SHOULD).
 - Fixed nesting depth and child-budget requirements are removed from entry guidance, role payloads and swarm contracts.
-  → `CAP-DLV-adaptive-development` rule 13 (MUST).
+  → `CAP-DLV-adaptive-development#role-boundaries` (MUST).
 - Assignment recording permits deeper parent chains and excludes their ancestors from overlap checks, preserving
   immediate-parent scope/commit narrowing and child completion checks.
-  → `CAP-DLV-adaptive-assignments` rules 4 and 5 (MUST).
+  → `CAP-DLV-adaptive-assignments#overlap` and `CAP-DLV-adaptive-assignments#narrowed-children` (MUST).
 
 Supersedes in part `ADR-skill-local-swarm-roles`: the fixed nesting-depth and Host-assigned child-budget clauses only.
 

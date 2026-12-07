@@ -164,9 +164,9 @@ evaluates it. No indexing or graph edges; plain-text IDs and feedback `target` f
 - MUST report, as identity checks over every targeted document (materials and completed specs included), each
   malformed `aliases` item and each alias another document declares as its ID or several documents declare (on every
   document involved). The `depends_on` cycle checks follow alias edges to their documents.
-- Text inside a capability rule's marker bracket is no reference (`CAP-DOCS-document-model` section 3.6 rule 9), so
+- Text inside a capability rule's marker bracket is no reference (`CAP-DOCS-document-model#marker-lookalikes`), so
   neither the check nor its fix reads or rewrites an ID a legacy `[planned: <ID>]` names; the planned-rule hygiene
-  reports the malformed marker (section 3.18 rule 1).
+  reports the malformed marker (`CAP-GOV-spec-rules#planned-rule-notices`).
 - Reference extraction follows `CAP-DOCS-document-model`: code, comments, escapes, link labels and
   `~~strikethrough~~` are not prose, so a historical mention of a removed document MAY stay in strikethrough.
 - **Rule citation fragments**: IF a rule citation (`CAP-DOCS-document-model` section 3.3) in a current document, a
@@ -247,7 +247,7 @@ with a YAML frontmatter block that sets `id`, `title` and `status` as non-blank 
 - **Scope**: Markdown files under `docs/capabilities/`, `docs/usecases/`, `docs/ux/`, `docs/architecture/`,
   `docs/designs/`, `docs/domain/`, `docs/operations/`, `docs/proposals/`, `docs/roadmap/`, the same Living Spec
   and roadmap directories of each namespace docs root, and those directories under the archive of every docs root
-  (rule 5), except `README.md`, templates, directories starting with `.` and
+  (`CAP-GOV-spec-rules#archive-in-scope`), except `README.md`, templates, directories starting with `.` and
   `materials/`. Unlike the index, a file is checked even when it declares no ID.
 - MUST report: no block (`---` on the first line, closed by `---`); a malformed block (unclosed, invalid YAML,
   duplicate keys, not a mapping; fixed by hand); a missing, blank or non-string `id`, `title` or `status`; a
@@ -278,7 +278,9 @@ with a YAML frontmatter block that sets `id`, `title` and `status` as non-blank 
 4. **Architecture in scope**: `RULE-spec-format` MUST check the
    Markdown files under `docs/architecture/` and under the `architecture/` directory of every namespace docs root,
    with the scope exclusions of the other directories, for the frontmatter block, `id`, `title` and `status` checks of
-   this section and rules 1-3; the formal role checks do not apply to them (`CAP-DOCS-namespaces` 3.4).
+   this section and `CAP-GOV-spec-rules#living-spec-status-values`, `CAP-GOV-spec-rules#legacy-status-fix` and
+   `CAP-GOV-spec-rules#living-spec-missing-status`; the formal role checks do not apply to them
+   (`CAP-DOCS-namespaces` 3.4).
 5. **Archive in scope**: `RULE-spec-format` MUST check the Markdown files under every archivable directory of each
    supported docs root's archive, with the scope exclusions and checks of their logical directory
    (`CAP-DOCS-document-model#logical-path`).
@@ -376,7 +378,8 @@ so this hint is a rule of its own (`SPEC-open-feedback-and-progress`).
 Every `entrypoints` item of a capability, use case or canonical DESIGN document (`docs/` and namespace docs roots) MUST be a string, a literal
 workspace-relative path, and an existing file or directory inside the workspace. In a snapshot run it also reports
 every current document that declares a path the diff deletes. Not fixable. The full contract is
-`CAP-TRACE-code-entrypoints`; a `planned` document's paths need not exist (its section 3.2 rule 5).
+`CAP-TRACE-code-entrypoints`; a `planned` document's paths need not exist
+(`CAP-TRACE-code-entrypoints#planned-entrypoints`).
 
 ### 3.12 `RULE-proposal-boundaries`
 
@@ -657,7 +660,8 @@ path, is reported with a move to its area path. In a snapshot, deleting a canoni
 too, while honoring explicit artifact exclusions. A fix repairs a stale `area` from the directory; these checks
 never move files.
 
-RULE-spec-format requires nonempty string metadata, the Living Spec status of section 3.5 rule 1, double-quoted summary and
+RULE-spec-format requires nonempty string metadata, the Living Spec status of
+`CAP-GOV-spec-rules#living-spec-status-values`, double-quoted summary and
 rejects reserved/inapplicable role fields, including `area` on an operations document; parent-owned support, valid
 or not, is outside its scope and fix, so it never receives an ID. DOMAIN/OPS entrypoints are rejected; DESIGN paths receive the existing
 liveness and snapshot deletion checks. RULE-document-reference checks the three typed related_* role lists,

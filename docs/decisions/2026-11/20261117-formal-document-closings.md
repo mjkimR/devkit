@@ -73,5 +73,6 @@ Supersedes in part `ADR-linked-domain-relationship-views`: the clause that an en
 ## 6. Confirmation
 
 The design, domain and operations templates and writing instructions state the two closings above and carry no stock
-disclaimer; `CAP-DOCS-documentation-ownership` §3.3 rule 2 states the same; the 13 documents, less the folded
-DESIGN-distribution-transactions, use `## Update triggers` and pass `devkit rules check`. Otherwise Review only.
+disclaimer; `CAP-DOCS-documentation-ownership#independent-usefulness` states the same; the 13 documents, less
+the folded DESIGN-distribution-transactions, use `## Update triggers` and pass `devkit rules check`. Otherwise
+Review only.

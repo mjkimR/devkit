@@ -50,7 +50,7 @@ This decision involves `CAP-HARN-agent-guidance`, `ARCH-05-1-containers`.
 - **Keep the bundle in the catalog and put the commands in `devkit-agt`**: no new wheel; guidance and the commands it
   names release from two wheels.
 - **Move the bundle into `devkit-spec`**: an existing application package; adaptive development then requires the
-  SDD package that `CAP-DLV-adaptive-development` rule 2 excludes.
+  SDD package that `CAP-DLV-adaptive-development#independent-installation` excludes.
 - **A dedicated `devkit-adaptive` distribution shaped like `devkit-spec`** (selected): one owner for the bundle and
   its later commands; one more wheel in the workspace, the release inventory and the installation commands.
 
@@ -88,9 +88,9 @@ discovery, materials and deep-research decisions stay in force, as do the names 
   `devkit_adaptive/bundles/adaptive_dev/bundle/`, registered as
   `adaptive-dev = "devkit_adaptive.bundles.adaptive_dev"`.
 - The bundle name `adaptive-dev`, the presets `core`, `agents` and `import` and every asset ID are unchanged. →
-  `CAP-DLV-adaptive-development` rule 1 (MUST)
+  `CAP-DLV-adaptive-development#explicit-selection` (MUST)
 - The bundle installs with devkit-docs and `devkit-adaptive` without a `devkit-spec` distribution. →
-  `CAP-DLV-adaptive-development` rule 2 (MUST)
+  `CAP-DLV-adaptive-development#independent-installation` (MUST)
 - At the move the wheel declares no runtime requirement and no entry point besides `devkit.bundles`, and holds no
   feature, command or runtime module.
 - The change that adds the first command (`SPEC-adaptive-assignment-cli`) adds the wheel's runtime requirement,

@@ -81,7 +81,7 @@ A project that tracks native projections (`.claude/skills/...`) adds them to the
 5. **Stage.** The owned conflicts and every file a command changed are staged (`git add`, or `git rm --cached` for a removed file). Paths are staged as they are in the work tree.
 6. **Report.** Conflicts that remain are not owned by any artifact. They are listed in a `GENERATED_CONFLICTS_REMAIN` warning, and no `[NEXT_CMD]` is printed. With none left, `[NEXT_CMD: git <operation> --continue]` names the command that continues the operation. During a rebase, each replayed commit may stop again, so run `resolve` at each stop.
 
-WHERE `--dry-run` is given, `resolve` MUST stop after step 2. It prints the plan (`GENERATED_PLANNED`), changes nothing and runs no command. WHEN no path is unmerged, `resolve` MUST do nothing and exit `0`, so a rerun after success is harmless.
+WHERE `--dry-run` is given, `resolve` MUST stop after `CAP-GEN-tracked-artifacts#refuse-on-conflicted-inputs`. It prints the plan (`GENERATED_PLANNED`), changes nothing and runs no command. WHEN no path is unmerged, `resolve` MUST do nothing and exit `0`, so a rerun after success is harmless.
 
 **Sides during a rebase.** Git's index stages are inverted during a rebase: `ours` (stage 2) is the branch being rebased onto, and `theirs` (stage 3) is the commit being replayed. The regenerated result is the same either way. Only the starting state of an incremental generator differs.
 
@@ -113,7 +113,7 @@ Git offers no hook that runs at the right moment to regenerate inside a merge, s
 | --- | --- | --- |
 | Detection | `devkit generated check` in CI | Built in |
 | Command | `devkit generated resolve` when an operation stops on conflicts | Built in |
-| Local integration | `devkit integration prepare` and `integrate` of a moved target settle a merge whose conflicts are all owned by artifacts at each artifact's `seed` side in the in-memory merge, without regenerating (the classification of `resolve` steps 1 and 2, read from the registry committed at the build target); the result discloses the artifacts with `devkit generated regen <ids>` to run on the target after landing (`CAP-INT-mcp-services`, `ADR-local-and-pull-request-integration`) | Built in |
+| Local integration | `devkit integration prepare` and `integrate` of a moved target settle a merge whose conflicts are all owned by artifacts at each artifact's `seed` side in the in-memory merge, without regenerating (the classification of `CAP-GEN-tracked-artifacts#classify` and `CAP-GEN-tracked-artifacts#refuse-on-conflicted-inputs`, read from the registry committed at the build target); the result discloses the artifacts with `devkit generated regen <ids>` to run on the target after landing (`CAP-INT-mcp-services`, `ADR-local-and-pull-request-integration`) | Built in |
 | Local merge driver | `.gitattributes` `merge=<driver>` that takes one side so Git does not stop, plus a commit gate that refuses stale generated files with `[FIX] devkit generated regen` | Not built: a merge driver runs per file before the tree is merged, so it cannot regenerate. It does not run for modify/delete or rename conflicts, and lives in Git configuration that is not versioned. |
 | CI bot | On a push to the base branch, merge the base into each conflicting pull request, run `resolve`, and push when no conflict remains | Left to each repository: it needs a token that triggers workflows, it cannot push to forks, and it must run the base branch's configuration, never the pull request's |
 

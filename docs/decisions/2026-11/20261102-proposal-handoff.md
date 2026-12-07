@@ -102,7 +102,7 @@ clean committed input with one commit step that mirrors the composed acceptance.
 - **Link rewriting**: the relocation plan registers a file origin per moved leaf and a directory origin only for a
   subtree the handoff created whole, so the rewriting step changes a pre-existing Markdown file only in links that
   pointed into the proposal; the handoff's one other edit to a pre-existing file is the partial-supersession pointer
-  of `CAP-DLV-proposal-handoff` (§4.1, step 4). (ADR-merge-proposal-materials-per-leaf-at-handoff)
+  of `CAP-DLV-proposal-handoff#padr-promotion`. (ADR-merge-proposal-materials-per-leaf-at-handoff)
 - **Concurrent changes**: no guarantee. A file written at a planned path between preflight and its move may be
   replaced, as for the ADR writes; the contract states this window. (ADR-merge-proposal-materials-per-leaf-at-handoff)
 - **Reporting**: the handoff result and its JSON output carry whether the materials merged into an existing directory

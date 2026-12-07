@@ -30,17 +30,17 @@ special handling in proposal acceptance, handoff and policy reporting without de
 ## 4. Decision Outcome
 
 - SDD workflows do not declare or request `plan-intent`, and new work creates no intent approval record.
-  → `CAP-DLV-delivery-workflows` rule 6 (MUST).
+  → `CAP-DLV-delivery-workflows#explicit-task-authorization` (MUST).
 - Explicit task instructions authorize only their stated scope; queued Backlog work is never implicitly started.
-  → `CAP-DLV-project-policy` rule 4 (MUST).
+  → `CAP-DLV-project-policy#decision-boundaries-and-task-intent` (MUST).
 - The three boundaries `plan-accept`, `proposal-handoff` and `dev-integration` retain their existing policies.
-  → `CAP-DLV-project-policy` rule 4 (MUST).
+  → `CAP-DLV-project-policy#decision-boundaries-and-task-intent` (MUST).
 - Intent stage IDs remain stable, and existing valid intent decisions remain inert history without migration.
-  → `CAP-DLV-delivery-workflows` rule 6 (MUST).
+  → `CAP-DLV-delivery-workflows#explicit-task-authorization` (MUST).
 - Proposal handoff carries `plan-accept` but does not require or carry `plan-intent`.
-  → `CAP-DLV-proposal-planning` rule 12 (MUST).
+  → `CAP-DLV-proposal-planning#workflow-records-stay-behind-acceptance-carries-by-name` (MUST).
 - Configured `plan-intent` is reported as an ignored retired SDD key, without changing generic custom gate semantics.
-  → `CAP-DLV-project-policy` rule 4 (MUST).
+  → `CAP-DLV-project-policy#decision-boundaries-and-task-intent` (MUST).
 ### Replaced clauses
 
 This decision replaces only the following gate-dependent clauses. Each earlier ADR remains accepted with a

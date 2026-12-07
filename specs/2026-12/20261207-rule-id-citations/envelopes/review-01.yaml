@@ -1,0 +1,39 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T13:07:23.919512Z'
+status: completed
+summary: 'Content mapping holds on all 6 mismatches, 9 unresolved and about 110 sampled converted citations; scope, frontmatter and rule identity unchanged. Three P3 findings: step-number citations outside the search, one misclassified row, a trailing blank line.'
+findings:
+- issue: 'Capability rules cited as ''step N'' remain number citations outside the AC-01 rules|items search: CAP-DLV-proposal-handoff 4.1 steps, CAP-WT-task-worktrees finish steps and CAP-GEN-tracked-artifacts resolve steps.'
+  evidence: docs/decisions/2026-11/20261117-frontmatter-only-decision-status.md:57; docs/decisions/2026-11/20261110-partial-supersession-statements.md:86; docs/decisions/2026-11/20261102-proposal-handoff.md:105; docs/capabilities/delivery/CAP-DLV-proposal-planning.md:85,87,96,111; docs/designs/delivery/DESIGN-proposal-handoff/design.md:66,73; docs/capabilities/delivery/CAP-DLV-proposal-handoff.md:96,107,161,167,326,334; docs/capabilities/worktree/CAP-WT-task-worktrees.md:113,119,120,124,137,138; docs/capabilities/generated/CAP-GEN-tracked-artifacts.md:84
+  failure_condition: Inserting a named item into those lists silently re-targets the citations, the failure US-1 removes.
+  suggested_action: Convert them and add them to inventory.md, or record them as residue for a follow-up.
+  resolution: open
+  severity: P3
+- issue: The CAP-HARN-isolated-execution 'Rules 1-9' row is classified converted although its items have no bold names, which AC-03 classes unresolved.
+  evidence: specs/2026-12/20261207-rule-id-citations/inventory.md:153; docs/capabilities/harness/CAP-HARN-isolated-execution.md:39
+  failure_condition: A reader trusting the converted/unresolved split as AC-03 evidence misses one unnamed-item citation.
+  suggested_action: Reclassify the row as unresolved and update the counts.
+  resolution: open
+  severity: P3
+- issue: tasks.md ends with a blank line, so git diff --check fails over the range while the handoff records it clean.
+  evidence: 'git diff --check a825e6b28 80c84aa26 -> specs/2026-12/20261207-rule-id-citations/tasks.md:129: new blank line at EOF'
+  failure_condition: Any whitespace gate over the branch range fails and the recorded check is inaccurate.
+  suggested_action: Remove the trailing blank line and rerun git diff --check.
+  resolution: open
+  severity: P3
+assumptions:
+- Reviewer subagent (native reviewer carrying code-reviewer.md) reviewed committed content at 80c84aa26; snapshot before and after the run equal (tree ca6c762e26bd), HEAD unchanged
+unverified_areas:
+- Not all 311 converted rows were read individually; the unsampled ones rest on rules check resolving them
+- Number citations using words other than rule, item or step were searched only lightly
+checks:
+  rules: PASS devkit rules check --ci --base a825e6b28 errors=0 (reviewer rerun at 80c84aa26)
+  diff_check: FAIL tasks.md:129 new blank line at EOF
+  tests: SKIP not rerun; implementer reports just test-affected --base a825e6b28 33 passed at 80c84aa26
+diff_scope:
+  base: a825e6b280c3e2b18a0fc20b3fa339defe9e7971
+  head: 80c84aa269ed4c1b9c0f8462b3c5c0d0ac26db49
+activity_effort: medium

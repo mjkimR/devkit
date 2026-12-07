@@ -131,9 +131,10 @@ were recorded at `final-change-report` instead, `integration-approval` would rep
 
 The loop stops at the first stage that is neither done, skipped nor passed over (`break` in `evaluate_definition`).
 No check, gate, request or waiting reason of a later stage is computed, so `[STAGE]`, `[UNMET]`, `[NEXT_SKILL]` and
-`[REQUEST]` all describe that one stage. This is the diagnosed stage of `CAP-DLV-workflow-orchestration` §1 item 2.
-Gates follow the same order inside a stage (`CAP-DLV-human-interaction` §5 Approve gate), so evaluating a later stage
-would ask approvals for work that the current stage has not produced yet.
+`[REQUEST]` all describe that one stage. This is the diagnosed stage of
+`CAP-DLV-workflow-orchestration#the-cli-decides-the-stage`. Gates follow the same order inside a stage
+(`CAP-DLV-human-interaction` §5 Approve gate), so evaluating a later stage would ask approvals for work that the
+current stage has not produced yet.
 
 The one fact `next` reads about later stages is `approvals_after`: accepted approvals of a later stage that no
 return voided. They appear as `[STALE_APPROVAL]` lines and keep counting until a `return` record voids them; `next`

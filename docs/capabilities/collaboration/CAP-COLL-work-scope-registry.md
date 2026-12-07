@@ -275,9 +275,9 @@ or permission escalation is performed.
 
 Workers have no scope registration, update or ACK duty, and nothing refreshes a record after creation. Explicit and
 internal `workflow next`, readiness and worker inspection do not collect or publish scope. The Host requests explicit
-observation with `collect` when evidence is needed for scheduling. Post-finish cleanup retains rule 7. Queued Backlog
-drafts and drafts accepted with `--direct` on the base have no observation until they have a `plan-*` or `dev-*`
-source.
+observation with `collect` when evidence is needed for scheduling. Post-finish cleanup retains
+`CAP-COLL-work-scope-registry#cleanup-after-finish`. Queued Backlog drafts and drafts accepted with `--direct` on the
+base have no observation until they have a `plan-*` or `dev-*` source.
 
 Rationale: `ADR-worktrees-and-scope`, `ADR-collect-only-scope-observation`.
 

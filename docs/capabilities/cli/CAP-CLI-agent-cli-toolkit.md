@@ -53,8 +53,8 @@ tool around it and checks the structure with five rules.
    under `notices` in JSON mode (`--format json` or `json_only`), with nothing on stderr.
 5. **Unexpected exceptions**: IF a wrapped command raises anything other than an `ERROR` advisory, `Reported` (its
    error is rendered on stderr in text mode only, since its result is already on stdout, and its `exit_code` used), a
-   click exit, abort or usage error, `SystemExit` or `BrokenPipeError` (rule 6), THEN the boundary MUST report it as
-   `UNEXPECTED_ERROR` with exit `2` and log its traceback at `DEBUG`.
+   click exit, abort or usage error, `SystemExit` or `BrokenPipeError` (`CAP-CLI-agent-cli-toolkit#closed-reader`),
+   THEN the boundary MUST report it as `UNEXPECTED_ERROR` with exit `2` and log its traceback at `DEBUG`.
 6. **Closed reader**: IF the reader of stdout closes before the command finishes, THEN the boundary MUST exit `2`
    without writing an advisory.
 7. **Locale independence**: the boundary MUST make stdout and stderr UTF-8 with `backslashreplace` before the command
@@ -93,9 +93,11 @@ tool around it and checks the structure with five rules.
 19. **Lazy root group**: WHERE `cli-tool` is selected, the package-level `cli` MUST NOT import a feature layer module
     at module level (`RULE-cli-tool-layers`).
 
-Rules 17 to 19 do not check imports under `if TYPE_CHECKING:`, imports of a feature package rather than one of its
-layers (`from pkg.features import scan`), and the direction of imports in `features/__init__.py`, a feature's
-`__init__.py` and modules without a layer; those files are still checked for `click` and `devkit_cli` (rule 17).
+`CAP-CLI-agent-cli-toolkit#command-line-confined`, `CAP-CLI-agent-cli-toolkit#layer-direction` and
+`CAP-CLI-agent-cli-toolkit#lazy-root-group` do not check imports under `if TYPE_CHECKING:`, imports of a feature
+package rather than one of its layers (`from pkg.features import scan`), and the direction of imports in
+`features/__init__.py`, a feature's `__init__.py` and modules without a layer; those files are still checked for
+`click` and `devkit_cli` (`CAP-CLI-agent-cli-toolkit#command-line-confined`).
 
 ## 4. Interfaces & Data Contracts
 
@@ -111,7 +113,7 @@ layers (`from pkg.features import scan`), and the direction of imports in `featu
   | `exit_on_problems(problems, *, report=False)`, `highest_exit_code`, `report_exit_code` | Render collected problems and exit with the highest `exit_code`, or `1` for a status or show command. |
   | `OutputSettings`, `output_settings()`, `Reported(error)` | The running command's `quiet`, `verbose`, `strict`, `json`; an error whose JSON result is already printed. |
   | `LazyGroup(..., lazy_commands={name: "module:attribute"})` | Lazy subcommands; `resolve_lazy(ctx, name)` is the extension point. |
-  | `utf8_output()` | Makes `sys.stdout` and `sys.stderr` UTF-8 with `backslashreplace` (rule 7); `Boundary` runs it before every command, and a command whose stdout bypasses the boundary (a host's native protocol) calls it itself. A closed or non-`io.TextIOWrapper` stream is left as it is. |
+  | `utf8_output()` | Makes `sys.stdout` and `sys.stderr` UTF-8 with `backslashreplace` (`CAP-CLI-agent-cli-toolkit#locale-independence`); `Boundary` runs it before every command, and a command whose stdout bypasses the boundary (a host's native protocol) calls it itself. A closed or non-`io.TextIOWrapper` stream is left as it is. |
 
 - **`devkit_cli.testing`** (tests only, not imported by the package root): `invoke(command, args=(), *, env=None)`
   returns `Outcome(exit_code, stdout, stderr, exception)`; `Outcome.json()` returns the one JSON object on stdout

@@ -41,17 +41,19 @@ Native plugin-load checks remain unverified; this decision certifies no live-sup
 
 - After the user selects Impeccable, relay is available only when native loading and same-child continuation are
   observed for the actual host and project; otherwise the command remains user-operated.
-  → `CAP-DLV-uiux-improvement` rule 16 (MUST).
+  → `CAP-DLV-uiux-improvement#session-brief-and-routing` (MUST).
 - The question phase writes no retained files, product files, index or HEAD. Every answer, including source-cited
   pre-fills, is confirmed by the user before the same child writes under the brief. Additional questions or changed
-  relevant source facts return to confirmation. → `CAP-DLV-uiux-improvement` rule 16 (MUST).
+  relevant source facts return to confirmation. → `CAP-DLV-uiux-improvement#session-brief-and-routing` (MUST).
 - Commands requiring nested roles additionally need those capabilities available in the child; unavailable or
-  unverified capabilities use the user-operated session. → `CAP-DLV-uiux-improvement` rule 16 (MUST).
+  unverified capabilities use the user-operated session.
+  → `CAP-DLV-uiux-improvement#session-brief-and-routing` (MUST).
 - Load failures disclose observed current-project enablement and native availability. Cache reads are not a
   sanctioned loading route; installation and enablement retain existing user-requested authority.
-  → `CAP-DLV-uiux-improvement` rules 10 and 19 (MUST).
+  → `CAP-DLV-uiux-improvement#host-limits` and `CAP-DLV-uiux-improvement#user-requested-setup-and-cleanup` (MUST).
 - Existing context-file permissions, exclusive product-writer interval and coordinator acceptance remain in force.
-  → `CAP-DLV-uiux-improvement` rules 16, 17 and 19 (MUST).
+  → `CAP-DLV-uiux-improvement#session-brief-and-routing`, `CAP-DLV-uiux-improvement#coordinator-acceptance` and
+  `CAP-DLV-uiux-improvement#user-requested-setup-and-cleanup` (MUST).
 
 Supersedes in part `ADR-impeccable-session-authority`: Decision Outcome clause restricting fresh children to answer-free refinement and routing every interactive command to a user-operated session.
 

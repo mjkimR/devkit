@@ -10,7 +10,7 @@ related_capabilities: [CAP-DLV-adaptive-assignments, CAP-WT-task-worktrees]
 
 On resume, a `devkit adaptive assignment list` row can carry `attention` values such as `head-moved` or
 `no-changes`. A value names an observed repository fact, not its cause: `list` makes no agent liveness claim and
-exits `0` whatever it lists (`CAP-DLV-adaptive-assignments` §3 rule 10, §4 `list`).
+exits `0` whatever it lists (`CAP-DLV-adaptive-assignments#resume-observations`, §4 `list`).
 
 ## Routing
 

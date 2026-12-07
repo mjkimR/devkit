@@ -41,7 +41,7 @@ describes, and `handbook/manifest.json` carries that `tag`, the `source_commit` 
 (`CAP-DLV-release-handbook` §4.3). A reader opening it in the viewer needs to see whether that release is the
 repository's current one. The viewer's ordinary reads start no Git process (`CAP-VIEW-repository-viewer` §2,
 `ADR-repository-viewer`). A refresh runs in release preparation before the `just version-sync` metadata commit and
-the tag (`CAP-DLV-release-handbook` §3.3 rule 1), so between the refresh commit and the release both the committed
+the tag (`CAP-DLV-release-handbook#on-request-only`), so between the refresh commit and the release both the committed
 `VERSION` and the latest Git tag trail the manifest. This repository at Planning time: manifest `v0.1.4`, `VERSION`
 `0.1.3`, latest tag `v0.1.3`. An equality test against either one reports a fresh snapshot as stale.
 
@@ -172,7 +172,7 @@ the tag (`CAP-DLV-release-handbook` §3.3 rule 1), so between the refresh commit
   and open in a new browsing context. (ADR-handbook-first-book-on-request)
 - **Language**: the switch lists the manifest's `langs`; the viewer remembers the choice in browser storage for all
   repositories and otherwise starts with the browser language if listed, else `en`. Switching keeps the page's
-  relative path, which `CAP-DLV-release-handbook` §3.1 rule 1 guarantees in every language.
+  relative path, which `CAP-DLV-release-handbook#layout` guarantees in every language.
   (ADR-handbook-first-book-on-request)
 - **No handbook**: the tab shows that the repository has no `handbook/manifest.json` and the book control; Proposals
   and Specs are separate rail tabs and unchanged. (ADR-handbook-first-book-on-request)

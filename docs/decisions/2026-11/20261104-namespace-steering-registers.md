@@ -40,13 +40,13 @@ local steering convention from applying to vocabulary.
   creation with the first UX document, and root-only writes of drafted register rows by `spec-sync`. Shared rows
   stay in the root register, namespace rows stay in its local register, and either file is created only when its rows
   are needed. Its screen format, register contents and caps, review rubric, timing and link/coverage rules remain.
-  → `CAP-HARN-agent-guidance` 4.3 (SHOULD), `CAP-DLV-delivery-workflows` rule 9 (MUST).
+  → `CAP-HARN-agent-guidance` 4.3 (SHOULD), `CAP-DLV-delivery-workflows#living-spec-before-dev-integration` (MUST).
 - Agents read the root glossary/register with the selected namespace files, keep shared rows global, and put local
   rows in the namespace; a local glossary definition applies only to that namespace. No empty register is seeded.
   → `CAP-HARN-agent-guidance` Shared writing instructions (SHOULD).
 - Search loads root synonyms followed by selected registered namespace files in name order and unions token
   clusters without leaking unselected namespaces; global mode uses only root.
-  → `CAP-DOCS-document-search` rule 4 (MUST).
+  → `CAP-DOCS-document-search#glossary-expansion` (MUST).
 - Registered canonical glossary Owner cells receive the root reference and alias-fix behavior.
   → `CAP-GOV-spec-rules` 3.3 (MUST).
 - A legacy package glossary receives a manual move/merge finding, without automatic data changes or a second

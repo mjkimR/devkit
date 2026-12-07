@@ -59,8 +59,9 @@ Alternatives, research and criticism are optional means, not a required final re
    serving the supplied goal, constraints and inspected artifacts rather than require an exhaustive audit. WHEN a
    request adds, merges or reorders views or flows, the coordinator SHOULD name the affected objects, relationships,
    CTAs and attributes before layout or styling; a local change proceeds without that pass. WHERE the consumer keeps a
-   glossary, object register or UX documents, the framing SHOULD read them, and otherwise it frames in conversation;
-   the skill names these paths as an optional convention and depends on no `devkit-docs` concept (rule 13).
+   glossary, object register or UX documents, the framing SHOULD read them, and otherwise it frames in conversation; the
+   skill names these paths as an optional convention and depends on no `devkit-docs` concept
+   (`CAP-DLV-uiux-improvement#independent-installation`).
    A task focus orders work; the coordinator MUST derive non-goals only from user-stated constraints or explicit
    deferrals. Tests: `test_framing_is_proportionate_and_reads_ooux_documents_only_where_present` and
    `test_brief_focus_precedence_and_acceptance_preserve_the_approved_goal`.
@@ -79,14 +80,17 @@ Alternatives, research and criticism are optional means, not a required final re
    parent conversation inheritance and withhold peer conclusions from independent first passes.
    Review: `test_entry_preserves_improvement_scope_and_consumer_authority`.
 9. **Role authority**: WHEN a local role runs, it MUST return suggestions or evidence while leaving product source,
-   retained files, index and HEAD unchanged; the delegated Impeccable session is not a local role and rules 15 to 18
-   govern it (`ADR-impeccable-session-authority`). Review: local role text and
+   retained files, index and HEAD unchanged; the delegated Impeccable session is not a local role and
+   `CAP-DLV-uiux-improvement#user-selected-delegation`, `CAP-DLV-uiux-improvement#session-brief-and-routing`,
+   `CAP-DLV-uiux-improvement#coordinator-acceptance` and `CAP-DLV-uiux-improvement#consumer-context-files` govern it
+   (`ADR-impeccable-session-authority`). Review: local role text and
    `test_entry_preserves_improvement_scope_and_consumer_authority`.
 10. **Host limits**: IF an interaction tool, fresh child or authorized operation is unavailable, THEN the coordinator
     MUST disclose actual coverage and the concrete blocker without claiming independent execution or native isolation.
     IF Impeccable is unavailable, THEN the coordinator MUST name the upstream install routes and continue inline when
-    the user wants; installation follows rule 19 (`ADR-impeccable-session-authority`). IF a child cannot load it,
-    THEN the coordinator MUST report observed current-project plugin enablement, native availability and the
+    the user wants; installation follows `CAP-DLV-uiux-improvement#user-requested-setup-and-cleanup`
+    (`ADR-impeccable-session-authority`). IF a child cannot load it, THEN the coordinator MUST report observed
+    current-project plugin enablement, native availability and the
     user-operated fallback without prescribing cache-file loading or an unauthorized enablement change
     (`ADR-impeccable-question-relay`). Tests: `test_impeccable_delegation_is_selected_briefed_routed_and_accepted`
     and `test_relay_failure_reporting_preserves_authority_and_honest_coverage`.
@@ -169,8 +173,8 @@ Alternatives, research and criticism are optional means, not a required final re
     exact lines, or add to `PRODUCT.md` a reference section naming the consumer's OOUX
     documents without copying them; it MUST NOT take any of these actions on its own initiative. `PRODUCT.md` and
     `DESIGN.md` MUST change, by the coordinator or a permitted session, only on the user's explicit direction. The
-    coordinator MAY run read-only helper checks while gathering context. The action follows rule 3
-    (`ADR-impeccable-session-authority`, `ADR-impeccable-context-links`).
+    coordinator MAY run read-only helper checks while gathering context. The action follows
+    `CAP-DLV-uiux-improvement#consumer-authority` (`ADR-impeccable-session-authority`, `ADR-impeccable-context-links`).
     Review: `test_project_files_setup_and_cleanup_follow_the_users_request`.
 20. **Task route choice**: WHEN implementation or requested setup/cleanup enters the skill, the coordinator MUST
     announce the outside-workflow procedure and obtain explicit task approval or follow the consumer workflow the
@@ -238,7 +242,10 @@ partial or failed), inspected identities, concrete work, assumptions and unverif
 provenance, and critique includes evidence, failure conditions and repairs. A failed or absent role supplies no
 findings. An Impeccable session return lists changed files, commands run, detector or audit results, session output,
 degraded coverage and blockers. The coordinator owns synthesis, acceptance and retained output; product changes follow
-rules 3, 16, 17 and 19–22.
+`CAP-DLV-uiux-improvement#consumer-authority`, `CAP-DLV-uiux-improvement#session-brief-and-routing`,
+`CAP-DLV-uiux-improvement#coordinator-acceptance`, `CAP-DLV-uiux-improvement#user-requested-setup-and-cleanup`,
+`CAP-DLV-uiux-improvement#task-route-choice`, `CAP-DLV-uiux-improvement#scope-growth` and
+`CAP-DLV-uiux-improvement#git-effects`.
 
 Without a requested destination, the result stays in conversation. Product artifacts follow consumer ownership;
 no retained document kind, mandatory design brief or persistent memory is introduced. The bundle's human usage guide

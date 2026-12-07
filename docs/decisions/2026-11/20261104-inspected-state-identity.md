@@ -99,4 +99,10 @@ Tests of `devkit maintenance history start` on a temporary repository: identical
 file, a global excludes file that hides an untracked path changes it, `diff_digest` is recomputed from the
 retained file alone, a changed file changes both, the run directory and the report path never count as drift
 inside or outside the worktree, and `git for-each-ref`, the index checksum and `git status --porcelain` outside the
-run directory are unchanged after the command. Restated by `CAP-DLV-maintenance-history` rules 1–12.
+run directory are unchanged after the command. Restated by `CAP-DLV-maintenance-history#inspected-identity`,
+`CAP-DLV-maintenance-history#local-git-preservation`, `CAP-DLV-maintenance-history#frozen-evidence`,
+`CAP-DLV-maintenance-history#authority`, `CAP-DLV-maintenance-history#dedicated-root`,
+`CAP-DLV-maintenance-history#atomic-publication`, `CAP-DLV-maintenance-history#inspected-retries`,
+`CAP-DLV-maintenance-history#concurrent-writers`, `CAP-DLV-maintenance-history#outcome-separation`,
+`CAP-DLV-maintenance-history#amendments`, `CAP-DLV-maintenance-history#empty-history` and
+`CAP-DLV-maintenance-history#agent-output`.

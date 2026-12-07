@@ -13,14 +13,15 @@ Superseded in part by `ADR-blueprint-held-direction`: clause 6, the planned rule
 
 ## 1. Context & Problem Statement
 
-A proposal is rejected today by setting `status: rejected` on its `plan-<slug>` branch and merging that branch
-(`CAP-DLV-proposal-planning` rule 9). A later hygiene pass, prompted by `SPEC_PROPOSAL_REJECTED_PENDING`, writes the
-rejection ADR, preserves open feedback and deletes the proposal. When Planning writes planned rules into capability
-documents (PROP-planned-rule-markers), that merge would land rejected direction in the Living Spec until the cleanup
-runs. The user decided that a rejected Planning branch is never merged, that the rejection is recorded as an ADR and
-that the branch is deleted; the Host refinements that the user accepted limit the ADR to lasting rejections, carry
-useful research out first, route incoming edges through the existing prerequisite disposition and feedback
-retirement, and keep the plain deletion path for a draft without a Planning branch.
+A proposal is rejected today by setting `status: rejected` on its `plan-<slug>` branch and merging that branch (the
+former rejection rule of `CAP-DLV-proposal-planning`). A later hygiene pass, prompted by
+`SPEC_PROPOSAL_REJECTED_PENDING`, writes the rejection ADR, preserves open feedback and deletes the proposal. When
+Planning writes planned rules into capability documents (PROP-planned-rule-markers), that merge would land rejected
+direction in the Living Spec until the cleanup runs. The user decided that a rejected Planning branch is never merged,
+that the rejection is recorded as an ADR and that the branch is deleted; the Host refinements that the user accepted
+limit the ADR to lasting rejections, carry useful research out first, route incoming edges through the existing
+prerequisite disposition and feedback retirement, and keep the plain deletion path for a draft without a Planning
+branch.
 
 This decision settles how branch-only content reaches the base, what happens to the `rejected` status and the tools
 that read it, where the rejection reason lives, whether a command is needed, and which event ends a planned rule of
@@ -75,9 +76,9 @@ Chosen option: **A**.
    reports it left), and runs `devkit worktree finish plan-<slug> --discard` from the base checkout when a local
    branch or worktree exists (a dirty Planning worktree is refused, never forced). The rejection report names the
    discarded branch tip as a recovery point until Git collects it. The rejection is the one draft deletion that
-   proceeds while `SPEC_PROPOSAL_IN_PLANNING` holds, because it discards that branch; `CAP-DLV-proposal-planning`
-   rule 13 states that exception. A draft rejected before any Planning branch exists takes the same base commit
-   without the branch steps.
+   proceeds while `SPEC_PROPOSAL_IN_PLANNING` holds, because it discards that branch;
+   `CAP-DLV-proposal-planning#backlog-changes-only-a-draft-not-in-planning` states that exception. A draft rejected
+   before any Planning branch exists takes the same base commit without the branch steps.
    - **Blocked rejection**: when a step cannot complete (a feedback collision, an unresolved live dependency, an edge
      the user has not disposed of), the base commit is not written. The executor commits `status: rejected` with the
      decision sentence on the unmerged `plan-<slug>` only, so the accept and attach refusals hold the proposal,
@@ -99,9 +100,10 @@ Chosen option: **A**.
    is written, and the rejection report names the commit, the ADR or why none was written, and the preservation
    paths. `worker-records` §2 keeps the `choice: null` closing only for a return to Backlog for decomposition, which
    is still merged.
-5. **No command**: the procedure is written in the `sdd-proposal` workflow's Gate rules and rule 9; the existing
-   discard and hygiene warning are the only tools. A mistaken merge of a rejected branch (including a blocked rejection
-   that committed the status on its branch) is caught by `SPEC_PROPOSAL_REJECTED_PENDING` on the status.
+5. **No command**: the procedure is written in the `sdd-proposal` workflow's Gate rules and
+   `CAP-DLV-proposal-planning#rejection-discards-the-planning-branch`; the existing discard and hygiene warning are
+   the only tools. A mistaken merge of a rejected branch (including a blocked rejection that committed the status on its
+   branch) is caught by `SPEC_PROPOSAL_REJECTED_PENDING` on the status.
 6. **Planned rules of a rejected proposal**: they never reach the base. A dropped proposal's planned rules end with
    the proposal's deletion, after which its marker ID resolves to nothing, which PROP-planned-rule-markers'
    `SPEC_PLANNED_WORK_ENDED` already reports. Its `status: rejected` clause stays valid for the legacy and

@@ -122,14 +122,16 @@ registers.
   `CONTEXT_DOCUMENTS_EXTENSION_FAILED` naming the entry point under `notices` (the command is JSON-only, so stderr
   carries no advisory, `ARCH-08-1-agent-output`); the exit code is `0`, `1` under `--strict`. `devkit-dist` reads no `[tool.docs]` and imports no application package for it. → `CAP-DIST-context-and-playbooks` 2 (MUST), `ARCH-05-2-components` entry-point groups
 - The `devkit-docs` provider, for a `docs/`-rooted declared directory, returns to list the namespace mirror of the
-  namespace the working directory selects (`CAP-DOCS-namespaces` 3.3, rule 3) and to mention the other registered
-  namespaces' mirrors; when the working directory selects none, nothing to list and every registered namespace's
-  mirror to mention; nothing without registered namespaces or for another directory. → `CAP-DOCS-namespaces` 3.3 and 4.5 (MUST)
+  namespace the working directory selects (`CAP-DOCS-namespaces`, the default-selection rule) and to mention the
+  other registered namespaces' mirrors; when the working directory selects none, nothing to list and every
+  registered namespace's mirror to mention; nothing without registered namespaces or for another directory.
+  → `CAP-DOCS-namespaces` 3.3 and 4.5 (MUST)
 - A declared context document directory and a provider directory alike may list seeded and project files.
-  → `CAP-DIST-workspace-ownership` 7 (MAY)
+  → `CAP-DIST-workspace-ownership#seeded-files-write-once-scaffolding` (MAY)
 - The `docs` bundle's constitution line names both directories with the same read-before-deciding trigger and tells
   the agent to request a package's context with `--for <dir>` when `documents_elsewhere` names it; the glossary row
-  **Steering document** and `CAP-DOCS-document-model` rule 9 name both directories. → `CAP-DOCS-document-model` 9
+  **Steering document** and `CAP-DOCS-document-model#steering-documents` name both directories.
+  → `CAP-DOCS-document-model#steering-documents`
 - A namespace steering file MAY hold the package's goals as prose; how a namespace milestone cites them is
   `SPEC-namespace-roadmap`'s decision. Package glossaries stay at `docs/packages/<name>/glossary.md`.
 - Replaces in `ADR-steering-documents`: the Directory clause "no subdirectories and no namespace copy" and its

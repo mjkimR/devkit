@@ -89,13 +89,15 @@ sequence.
    `task-kind` and `planning-depth` before work starts. SDD workflows MUST NOT declare an intent approval gate or
    create intent approval records. Intent stage IDs, non-gate checks and return targets remain stable. Existing
    valid intent decisions remain inert history without migration. A handed-off spec retains only plan-accept as
-   an acceptance audit record (`ADR-remove-plan-intent-gate`, `CAP-DLV-proposal-planning` rule 12).
+   an acceptance audit record (`ADR-remove-plan-intent-gate`,
+   `CAP-DLV-proposal-planning#workflow-records-stay-behind-acceptance-carries-by-name`).
 7. **No Development direction gate**: Development starts from the agreed intent. Implementation choices inside it
    are made with the recommended option and recorded; a non-blocking improvement is reported as feedback (a
    follow-up draft proposal is also allowed); only a problem that cannot be solved without changing the agreed goal,
-   scope or contract stops the work. At `high` the review loop also stops it (rule 15,
-   `ADR-review-loop`): a batch that is not minor at the cap round, a recurring P1, and a P1 the
-   implementer holds invalid that the reviewer asserts again after one more round given the counter-evidence are each
+   scope or contract stops the work. At `high` the review loop also stops it
+   (`CAP-DLV-delivery-workflows#activity-effort-sets-the-review-never-the-floor`, `ADR-review-loop`): a batch that is
+   not minor at the cap round, a recurring P1, and a P1 the implementer holds invalid that the reviewer asserts again
+   after one more round given the counter-evidence are each
    a `problem` in the run's `worker` envelope (the contested one with the disagreement and the evidence). The Host
    owns the recovery within the authorized goal, scope and constraints, and recovery adds no user approval gate; it
    closes a contested P1 only with evidence that its failure condition does not apply under the agreed contract, and
@@ -197,8 +199,9 @@ sequence.
     the segment written before that marker records `activity_effort: high`; the higher number holds when a marker
     disagrees with that count, a `reverify` is never a round, and a fold of the user's answers is a new batch of the same loop that gets at most one
     fresh round outside the cap (`ADR-review-loop`). A batch not minor at the cap round and a recurring P1
-    (`recurs:` at the start of the reviewer's `issue`) stop the work (rule 7). Recurrence means the same failure
-    condition remains after an attempted fix, including an incomplete fix, or returns; the reviewer names the earlier
+    (`recurs:` at the start of the reviewer's `issue`) stop the work
+    (`CAP-DLV-delivery-workflows#no-development-direction-gate`). Recurrence means the same failure condition remains
+    after an attempted fix, including an incomplete fix, or returns; the reviewer names the earlier
     finding and explains the shared failure condition. A distinct defect introduced by a fix is a new finding:
     sharing a file, topic or cause alone is insufficient, and a different remedy does not reclassify an unresolved
     earlier failure. Existing severity, minor-fix and round-cap conditions apply to both. A finding whose `evidence` path is not
@@ -292,8 +295,9 @@ sequence.
     returns into the single `review`, `reconcile-check` or `challenger` envelope of that pass and record in its
     `assumptions` every lens, a lens without findings included, with the items it owned.
     - The split is one pass and one round: it never advances the `round <N>;` marker, a cap, recurrence or recovery,
-      and rule 15's fresh-reviewer, whole-change and whole-batch conditions apply to the leaves together. No size or
-      scope threshold requires or forbids a split; one whole-scope reviewer remains a valid pass at every effort.
+      and `CAP-DLV-delivery-workflows#activity-effort-sets-the-review-never-the-floor`'s fresh-reviewer, whole-change
+      and whole-batch conditions apply to the leaves together. No size or scope threshold requires or forbids a split;
+      one whole-scope reviewer remains a valid pass at every effort.
     - Findings from several lenses are combined only when they describe the same violated contract, trigger and
       failure condition; the combined finding keeps the highest severity a leaf assigned and every leaf's evidence,
       each tagged with its lens. Distinct failure conditions stay separate findings, also at one location. A lens
@@ -309,8 +313,8 @@ sequence.
 26. **An estimate never gates Development**: WHEN a spec's verified task graph differs from the proposal's `size`
     estimate, including growth to four or more dependent waves, the orchestrator MUST continue without a hold
     (`CAP-DLV-proposal-planning#advisory-execution-estimate`) and MAY note the grown estimate in the plan-deviations
-    item of the wave handoff. A changed goal or scope or a newly required direction still stops the work as a
-    problem (rule 7).
+    item of the wave handoff. A changed goal or scope or a newly required direction still stops the work as a problem
+    (`CAP-DLV-delivery-workflows#no-development-direction-gate`).
 
 ## 4. Interfaces & Data Contracts
 
@@ -342,10 +346,11 @@ expects them and `devkit workflow list` finds both. `schema_version` is `1` in e
   `collect-feedback`, `final-change-report`, `integration-approval` (`dev-integration`), `integrate`, `merge`.
 - **`sdd-spec-bugfix`**: `intent`, `characterize`, `plan-tasks`, `reproduce`, `fix-verify`, then the
   stages of `sdd-spec-feature` from `review-refine` on.
-- **`sdd-proposal`**: `intent-proposal` (its exit is `anchor-exists` only), `spike` (optional in the schema and never current on
-  its own, but run whenever the Planning effort requires a `challenger`, rule 15, or the direction needs evidence;
-  having no exit check, it may show under `[DONE]` before any review ran, which is not Planning evidence: the
-  support-role envelopes recorded at `spike` are),
+- **`sdd-proposal`**: `intent-proposal` (its exit is `anchor-exists` only), `spike` (optional in the schema and never
+  current on its own, but run whenever the Planning effort requires a `challenger`,
+  `CAP-DLV-delivery-workflows#activity-effort-sets-the-review-never-the-floor`, or the direction needs evidence; having
+  no exit check, it may show under `[DONE]` before any review ran, which is not Planning evidence: the support-role
+  envelopes recorded at `spike` are),
   `collect-feedback`, `direction-handoff` (`plan-accept`), `handoff` (no exit check, no return:
   Development never returns to Planning).
 
@@ -374,10 +379,11 @@ skills and artifacts as the Development stage. Feedback files and sweep envelope
 requiring a spec or reconcile record. Before every Planning return (including questions), the executor writes fresh
 sweep evidence, then its single worker record. Latest-envelope checks do not enforce run freshness mechanically;
 the executor validates coverage. Stage-off writes no envelope, requested-only writes policy-skip PASS, zero
-observations passes, and incomplete coverage records FAIL with its gap. Rejection starts no new agent, uses the
-last recorded coverage/skip/gap and moves the open feedback in its own base commit (`CAP-DLV-proposal-planning`
-rule 9). A direct acceptance has no Planning run: the Host's sweep covers the acceptance
-session, under the same policy, before `devkit spec proposal accept --direct`; a draft deleted for a session
+observations passes, and incomplete coverage records FAIL with its gap. Rejection starts no new agent, uses the last
+recorded coverage/skip/gap and moves the open feedback in its own base commit
+(`CAP-DLV-proposal-planning#rejection-discards-the-planning-branch`). A direct acceptance has no Planning run: the
+Host's sweep covers the acceptance session, under the same policy, before `devkit spec proposal accept --direct`; a
+draft deleted for a session
 reclassification preserves its open feedback in its deletion commit. Handoff drops Planning envelopes; Development
 runs its own sweep.
 
@@ -458,7 +464,7 @@ Envelopes are devkit envelope files under a unit's `envelopes/`, written with
 | `final-report` | `envelopes/final-report-NN.yaml` (`checks.tests`, `build`, `lint`) | the implementer |
 | `challenger`, `scout` | role returns | the caller, from the role's fields; a `challenger` round is closed by a `reverify` |
 | `ux-review` | `envelopes/ux-review-NN.yaml`, the `ux-reviewer`'s round outside the review loop (no severity, at most two rounds), recorded at `spike`, `specify` or `characterize`; read by no check | the caller, from the role's fields; at `build-verify` the implementer closes the last round with a further `ux-review` marking each finding `resolved` or `waived`, including draft-fixed findings; closure is not an independent reviewer round |
-| `reconcile-check` | the reconcile verification at `living-spec-draft`, read by its exit (`envelope-completed(reconcile-check)`) | the implementer: self-check at `low`, reconcile-reviewer's returned fields at `medium`/`high`, medium self-verification of the initial check or `high` self-verification of a minor-fix batch under rule 15; identify verifier, evidence, any initial omission reason and, at `high`, the `round <N>;` marker |
+| `reconcile-check` | the reconcile verification at `living-spec-draft`, read by its exit (`envelope-completed(reconcile-check)`) | the implementer: self-check at `low`, reconcile-reviewer's returned fields at `medium`/`high`, medium self-verification of the initial check or `high` self-verification of a minor-fix batch under `CAP-DLV-delivery-workflows#activity-effort-sets-the-review-never-the-floor`; identify verifier, evidence, any initial omission reason and, at `high`, the `round <N>;` marker |
 | `worker` | one run's result, exactly one per run: the applied `activity-effort`, the run's `questions` (status `needs_input`) and its `problem` (`cause`, `attempts`, `recovery`; `failed` requires it) | the run itself: a worker, the Host in `direct`, or the Host for a range it blocks |
 | `answer` | the rewritten answers to a run's questions (`answers_to: worker-NN.yaml`), one decision per question, and the run's `assumptions` the user settled (`settles`, by 1-based position; an answer may hold settles alone) | the run that processes them, first, in a commit of its own |
 | `resolution` | the fix of a run's problem (`resolves: worker-NN.yaml`, `summary`) | whoever actually fixed it, with the fix |
@@ -471,8 +477,8 @@ A unit is held while a `worker` envelope's problem has no `resolution` naming it
 
 A role returns `status` (`completed`, `needs_input`, `failed`), `summary`, `findings` (`issue`, `evidence`,
 `failure_condition`, `suggested_action`, and `severity` `P1`, `P2` or `P3` on every `review`, `reconcile-check` and
-`challenger` finding, rule 15), `assumptions`, `unverified_areas`, `checks` and `diff_scope`. Docs impact
-has no envelope key: it lives in `reconcile.md`.
+`challenger` finding, `CAP-DLV-delivery-workflows#activity-effort-sets-the-review-never-the-floor`), `assumptions`,
+`unverified_areas`, `checks` and `diff_scope`. Docs impact has no envelope key: it lives in `reconcile.md`.
 
 ### 4.6 Role Contracts
 

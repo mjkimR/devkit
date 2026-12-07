@@ -64,7 +64,7 @@ Chosen: owner A, collection A, report (a).
 1. **Status values**: a rule's computed status is one of `planned`, `partial`, `implemented`, `unverified`, decided
    in that order: `planned` when the rule record's `marker` is `planned` (a lookalike marker included, as
    `ADR-rule-markers` rule 4 reads it); otherwise `partial` when `marker` is `partial`; otherwise `implemented` when
-   at least one collected test of the rule counts (`CAP-DOCS-contract-evidence` 3.2 rule 3); otherwise `unverified`.
+   at least one collected test of the rule counts (`CAP-DOCS-contract-evidence#counted-tests`); otherwise `unverified`.
    The counts stay beside the status, so a `planned` or `partial` rule with tests, and a `partial` rule without
    any, remain visible.
 2. **Owner**: `devkit_docs.features.evidence` computes status in a pure service over a rule record and its
