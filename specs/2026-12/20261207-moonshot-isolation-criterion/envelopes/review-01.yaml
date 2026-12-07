@@ -1,0 +1,17 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T12:04:35.823247Z'
+status: completed
+summary: 'Developer self-review at low effort (no wave leaves): diff 940b182d5..HEAD stays within the declared boundaries; AC-01 by reading the CAP-DIST moonshot paragraph and rg ''No live run'' exit 1; AC-02 by rules check on the materials directory and docs refs listing CAP-DIST-agent-projections; AC-03 by the feedback frontmatter and Disposition; AC-04 by rg on draft citations exit 1, docs show on the six rule IDs and a citation-only ADR diff, FB-promoted still open; AC-05 by rg moonshot in README and guide; AC-06 by rules check --ci and sync --check. No non-goal implemented; moonshot contract, host statuses and tests untouched; no design, domain or operations impact.'
+findings: []
+checks:
+  rules: PASS devkit rules check --ci --base 940b182d5
+  sync: PASS devkit sync --check exit=0
+  lint: PASS just lint-check
+  types: PASS just check
+  tests: PASS just test-affected --base 940b182d5 36 passed
+diff_scope:
+  base: 940b182d5d511f903ebd72fc5a1be4d7f49e956d
+  head: 302c5e7e75fd374a81de22085d83ffd6133afeb5

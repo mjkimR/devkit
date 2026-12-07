@@ -27,6 +27,8 @@ created_at: 2026-12-07
   written after the rules exist.
 - **Cost & Risk**: A small scope admission or a deterministic rewrite; the decision text itself stays unchanged.
 - **Attempted**: Not attempted here; `docs/decisions/` was denied except for handoff-notice link repair.
+  `SPEC-moonshot-isolation-criterion` later repaired this instance in `ADR-brief-only-moonshot-subagent` by hand; the
+  `spec-sync` gap remains.
 
 ## Diagnostic Details
 

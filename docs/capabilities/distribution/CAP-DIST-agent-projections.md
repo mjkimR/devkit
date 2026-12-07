@@ -187,10 +187,13 @@ its own brief; spec Planning's use is in `CAP-DLV-proposal-planning`.
 | `moonshot` | `codex` | `emulated` | no tool allowlist and no per-child instruction switch: isolation rests on the brief |
 | `moonshot` | `antigravity` | `unsupported` | no validated tool set without file reads |
 
-The `claude-code` row rests on the documented behavior of `omitClaudeMd` and the tool allowlist
-(`MAT-moonshot-isolation-evidence`). No live run of the projected child has confirmed which managed-policy, memory
-or git status sources still reach it; if one finds a repository-derived source in the child's context, the row
-becomes `emulated`.
+On Claude Code, `native` means the host withholds repository instruction files (`CLAUDE.md`, `AGENTS.md`), memory,
+repository documents, skills and MCP instructions, and file and shell tools. Claude Code's appended environment block
+(a git status snapshot with the branch and recent commit subjects, the working directory, the platform, the date and
+the model id) is accepted residue: no per-subagent setting removes it. A live probe of the projected child confirmed
+this criterion (`MAT-moonshot-live-isolation-probe`, beside the documented settings in
+`MAT-moonshot-isolation-evidence`). A later probe that finds repository instructions, documents, memory or file tools
+in the child's context turns the row `emulated`.
 
 7. **Moonshot subagent**: WHEN a project syncs the `docs` bundle's `core` preset, devkit MUST project `moonshot` for
    each selected agent with the status and native settings of the moonshot host table and `x-git-actions: [read]`,

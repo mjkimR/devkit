@@ -1,0 +1,18 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T12:06:18.542597Z'
+status: completed
+summary: 'Development turn 1, specify through the final change report, at low effort. CAP-DIST-agent-projections moonshot paragraph: native on Claude Code withholds repository instruction files, memory, repository documents, skills and MCP instructions, and file and shell tools; the appended environment block is accepted residue; a live probe confirmed it; a later probe finding instructions, documents, memory or file tools turns the row emulated. New MAT-moonshot-live-isolation-probe beside MAT-moonshot-isolation-evidence. FB-moonshot-live-isolation-check-not-run resolved with Disposition; FB-promoted-adr-keeps-draft-citations-after-landing kept open with a one-line note. ADR-brief-only-moonshot-subagent: seven draft citations repaired to landed rule IDs, decision unchanged; it never attributed memory absence to omitClaudeMd. moonshot listed in packages/devkit-docs/README.md and guides/install/bundle-recommendations.md. moonshot contract unchanged (its comment states settings, not the criterion), so no sync and no sync output. Self-review and self-checked reconcile, no findings. No before/after outcome measurement: the spec names none.'
+findings: []
+checks:
+  sync_start: PASS exit=0
+  rules: PASS devkit rules check --ci --base 940b182d5 errors=0
+  sync: PASS devkit sync --check exit=0
+  lint: PASS just lint-check; just check pyright 0 errors
+  tests: PASS just test-affected --base 940b182d5 mode=partial 36 passed
+diff_scope:
+  base: ''
+  head: 130d2d8254168ec324b1e4eaafbf3190fbdfaba6
+activity_effort: low

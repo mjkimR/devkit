@@ -1,0 +1,15 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T12:05:33.104668Z'
+status: completed
+summary: 'Self-checked reconcile at low effort: the three targets (CAP-DIST-agent-projections paragraph, ADR citation repair, new MAT-moonshot-live-isolation-probe) match the diff 940b182d5..HEAD; README and guide catch up to CAP-DOCS-document-model; formal_docs none-reasons bounded; FB-moonshot-live-isolation-check-not-run resolved, FB-promoted-adr-keeps-draft-citations-after-landing open; entrypoint candidates (README, guide) rejected as non-doorway hub files.'
+findings: []
+checks:
+  rules: PASS devkit rules check --ci --base 940b182d5
+  sync: PASS devkit sync --check exit=0
+diff_scope:
+  base: 940b182d5d511f903ebd72fc5a1be4d7f49e956d
+  head: f2640b9e06a6e7caabbdc4cf0ed7cf42614a9ed4
+activity_effort: low
