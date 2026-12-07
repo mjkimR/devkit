@@ -1110,7 +1110,7 @@
     },
     ".agents/agents/reconcile-reviewer.md": {
       "mode": 420,
-      "sha256": "8ff1015968b3738f967199a48eb7564e78984f75ddd01a097dfe51ca90732bd6"
+      "sha256": "496ebd465a5f589e59fa440665d741017f2ada4963c058b439f21b10410353ec"
     },
     ".agents/agents/role-worker.md": {
       "mode": 420,
@@ -1310,7 +1310,7 @@
     },
     ".agents/skills/spec-review/SKILL.md": {
       "mode": 420,
-      "sha256": "d6357e35da381f89cbfc46c833fd40d6b156d632356070c6f24cce4fc00a175f"
+      "sha256": "5ed085bcf547406415e5b4e6d436ee4d04ab053cac5147e64625481f189c3def"
     },
     ".agents/skills/spec-review/references/scope-extension.md": {
       "mode": 420,
@@ -1346,7 +1346,7 @@
     },
     ".agents/skills/spec-sync/SKILL.md": {
       "mode": 420,
-      "sha256": "2074a6459196863440f5a765fac4d26477d8786d20230692ad3e929e66461914"
+      "sha256": "ec4fcb0a6ac96014c133a5295a15badc9bc58da1a164a100a52cbeb21c072b75"
     },
     ".agents/skills/spec-sync/references/screens.md": {
       "mode": 420,
@@ -1462,7 +1462,7 @@
     },
     ".claude/agents/reconcile-reviewer.md": {
       "mode": 420,
-      "sha256": "f63471115814a3414f6699fd1a87978ac7125e00691f0790b51b795ba5194e5a"
+      "sha256": "99ef77beaa06b590c81885751550620a18613557bc4829b0829f6a6be1e98d3b"
     },
     ".claude/agents/role-worker.md": {
       "mode": 420,
@@ -1642,7 +1642,7 @@
     },
     ".claude/skills/spec-review/SKILL.md": {
       "mode": 420,
-      "sha256": "d6357e35da381f89cbfc46c833fd40d6b156d632356070c6f24cce4fc00a175f"
+      "sha256": "5ed085bcf547406415e5b4e6d436ee4d04ab053cac5147e64625481f189c3def"
     },
     ".claude/skills/spec-review/references/scope-extension.md": {
       "mode": 420,
@@ -1678,7 +1678,7 @@
     },
     ".claude/skills/spec-sync/SKILL.md": {
       "mode": 420,
-      "sha256": "2074a6459196863440f5a765fac4d26477d8786d20230692ad3e929e66461914"
+      "sha256": "ec4fcb0a6ac96014c133a5295a15badc9bc58da1a164a100a52cbeb21c072b75"
     },
     ".claude/skills/spec-sync/references/screens.md": {
       "mode": 420,
@@ -1794,7 +1794,7 @@
     },
     ".codex/agents/reconcile-reviewer.toml": {
       "mode": 420,
-      "sha256": "01d677934c26b5228fc2f5f77cf655139d3a31a194d755a5f798a60f2ad3a2ce"
+      "sha256": "5beb2d2d85c47c731e204d069cbb8c42f243aa19ca06d21ba1df3b83857c5eae"
     },
     ".codex/agents/role-worker.toml": {
       "mode": 420,
@@ -2062,7 +2062,7 @@
     },
     ".devkit/managed/docs/instructions/capability-writing.md": {
       "mode": 420,
-      "sha256": "1856f7ea4376b95ab0b7f6719e234a17b0d234ed3d4e2d483238e9d3e83bcf32"
+      "sha256": "e054a206e8dc83fb2526238f53cae3dc51ad51b4c0a093dc190dbf663042fb6c"
     },
     ".devkit/managed/docs/instructions/contract-authoring.md": {
       "mode": 420,
@@ -2234,7 +2234,7 @@
     },
     ".devkit/managed/docs/templates/capability.md": {
       "mode": 420,
-      "sha256": "569e0ccbe5a836c20539896c249abe2f63c51cc923bd27afcb0846943204697b"
+      "sha256": "bc27746a41351ff8473247e1ce0dd1d83bafdeeba4170179ef78e6be759a4fa0"
     },
     ".devkit/managed/docs/templates/decision.md": {
       "mode": 420,
@@ -2494,7 +2494,7 @@
     },
     ".devkit/managed/spec/skills/spec-review/SKILL.md": {
       "mode": 420,
-      "sha256": "d6357e35da381f89cbfc46c833fd40d6b156d632356070c6f24cce4fc00a175f"
+      "sha256": "5ed085bcf547406415e5b4e6d436ee4d04ab053cac5147e64625481f189c3def"
     },
     ".devkit/managed/spec/skills/spec-review/references/scope-extension.md": {
       "mode": 420,
@@ -2530,7 +2530,7 @@
     },
     ".devkit/managed/spec/skills/spec-sync/SKILL.md": {
       "mode": 420,
-      "sha256": "2074a6459196863440f5a765fac4d26477d8786d20230692ad3e929e66461914"
+      "sha256": "ec4fcb0a6ac96014c133a5295a15badc9bc58da1a164a100a52cbeb21c072b75"
     },
     ".devkit/managed/spec/skills/spec-sync/references/screens.md": {
       "mode": 420,
@@ -2646,7 +2646,7 @@
     },
     ".devkit/managed/spec/subagents/reconcile-reviewer.md": {
       "mode": 420,
-      "sha256": "7bea2987e101aa1e9416be33348f162925fe909da31b3649c6f117d1efc0e2a6"
+      "sha256": "634c442806b449249c817ebcefa5ba90676a958908e92b7d770d84537aaf1f63"
     },
     ".devkit/managed/spec/subagents/scout.md": {
       "mode": 420,

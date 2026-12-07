@@ -33,8 +33,8 @@ plan: PLAN-opt-in-contract-evidence
 
 ## Phase 4: Guidance
 
-- [ ] **Task 4.1**: Opt-in link guidance and removed obligations in the `docs`, `spec` and `maintenance` bundles, with guidance tests and sync outputs
-  - **_Boundary**: `packages/devkit-docs/src/devkit_docs/bundles/docs/`, `packages/devkit-spec/src/devkit_spec/bundles/spec/`, `packages/devkit-catalog/src/devkit_catalog/maintenance/`, `packages/devkit-docs/tests/`, `packages/devkit-spec/tests/integration/bundles/spec/`, `packages/devkit-catalog/tests/`
+- [x] **Task 4.1**: Opt-in link guidance and removed obligations in the `docs`, `spec` and `maintenance` bundles, with guidance tests and sync outputs
+  - **_Boundary**: `packages/devkit-docs/src/devkit_docs/bundles/docs/`, `packages/devkit-spec/src/devkit_spec/bundles/spec/`, `packages/devkit-catalog/src/devkit_catalog/maintenance/`, `packages/devkit-docs/tests/`, `packages/devkit-spec/tests/integration/bundles/spec/`, `packages/devkit-catalog/tests/`, `.devkit/installation.json` (sync output)
   - _Requirements: AC-13_
   - **Verification**: `uv run pytest packages/devkit-spec/tests/integration/bundles/spec packages/devkit-docs/tests/integration/bundles packages/devkit-catalog/tests/integration/bundles`; `uv run devkit sync --check`
 
