@@ -1,42 +1,38 @@
 ---
 id: PADR-execution-size-screening
-title: Screen delivery boundaries independently of execution size
-summary: "For proposal routing, we separate execution size from the split decision and confirm cohesive XL work at plan-accept, to preserve a single verifiable delivery boundary, accepting explicit legacy screening and a third-wave checkpoint."
+title: Treat execution size as an advisory estimate that gates nothing
+summary: "For proposal routing, we treat size as an advisory bundle/wave estimate and remove every size-driven gate, keeping recorded split decisions, to let cohesive large work and parallel execution through, accepting that splits rest on screening and the user's decision."
 proposal: PROP-execution-size-xl-screening
-supersedes: [ADR-proposal-acceptance]
 status: draft
 created_at: 2026-12-07
 ---
 
-# [PADR-execution-size-screening] Screen delivery boundaries independently of execution size
+# [PADR-execution-size-screening] Treat execution size as an advisory estimate that gates nothing
 
 ## 1. Context & Problem Statement
 
-An XL label currently describes work to split and blocks Planning. A four-stage migration can have one integration owner and one safe rollback. Reinterpreting an unscreened draft would erase its previous split signal.
+An XL label currently means "split before Planning" and blocks Planning entry, attach and direct acceptance. A four-stage migration can still have one integration owner and one safe rollback. `size` is a rough estimate, and none of its gates protects against a concrete failure with a meaningful consequence (`MAT-size-restriction-inventory`). The direct-path XL refusal already contradicts `ADR-proposal-acceptance`, which rejected a size limit.
 
 ## 2. Decision Drivers
 
-Preserve historical decisions, separate independently shippable outcomes and assess the verification and rollback cost of a long-lived spec before its fourth dependency stage.
+Trust workers and orchestrators to adjust estimates; encourage parallel execution; keep checks only where they prevent a concrete failure (repository guardrail principle); keep the split signal for genuinely independent goals.
 
 ## 3. Considered Options
 
-- Decompose every XL. This preserves the old signal but forces coordinated migrations into several acceptance and rollback decisions.
-- Screen in Backlog and confirm a cohesive XL in Planning (selected). This admits one rollback unit and makes its safeguards independently reviewable.
-- Admit every XL to Planning. This sends obvious mixtures to a Planning turn and silently changes the meaning of old drafts.
+- Decompose every XL (today). This forces coordinated migrations into several acceptance and rollback decisions on an estimate alone.
+- Screen XL in Backlog and confirm a cohesive XL with a Unified XL packet at plan-accept. This admits cohesive work but adds a screen field, a packet grammar, reason codes and a workflow extension point, all keyed to an estimate.
+- Treat size as advisory and remove every size gate, keeping `needs_decompose` (selected). This removes estimate-driven friction and keeps the recorded split decision.
 
 ## 4. Decision Outcome
 
-- Bundle count and verified dependency depth determine the estimate. A separate lightweight screen governs decomposition. An unscreened legacy XL remains held. → `CAP-DLV-proposal-planning` §3 (MUST).
-- Every XL is ineligible for direct acceptance and repair. The ordinary committed-source plan-accept decision confirms the unified invariant, split cost, integration owner, whole-spec verification, rollback and checkpoint. → `CAP-DLV-proposal-acceptance` §3 (MUST).
-- Handoff preserves the accepted packet in a dedicated spec section. → `CAP-DLV-proposal-handoff` §3 (MUST).
-- A first XL estimate after handoff raises a worker problem. For authorized XL work the orchestrator records drift, review and rollback disposition before wave four. → `CAP-DLV-delivery-workflows` §3 (MUST).
-
-Supersedes in part `ADR-proposal-acceptance`: the “No size limit applies” clause for every XL proposal in both direct acceptance and repair, regardless of its screening outcome.
+- `size` is an advisory bundle/wave estimate that the Host, a planning worker or an orchestrator may revise; no lifecycle step reads it. → `CAP-DLV-proposal-planning` §3 (MUST NOT gate).
+- Splitting rests on the Host's Backlog screen for mixed task kinds or independently shippable goals, the user's decision and the recorded `needs_decompose: true`, whose refusals stay. → `CAP-DLV-proposal-planning` §3 (MUST).
+- Development continues without a hold when the verified task graph outgrows the estimate. → `CAP-DLV-delivery-workflows` §3 (MUST).
 
 ## 5. Consequences
 
-Cohesive changes can share one verified integration boundary. Legacy drafts need an explicit screen. A revised estimate after handoff can pause implementation. The Host resolves that pause against the actual graph and existing scope authority.
+A cohesive large change goes through one ordinary Planning and one rollback boundary, and its design states the invariant, split cost and rollback in normal review. A mis-sized or mixed draft is caught by the screen and Planning review instead of a threshold. Legacy labels keep their old meaning until someone revises them; spec-next still orders by size.
 
 ## 6. Confirmation
 
-Replay the matrix in `MAT-xl-screening-spike` against workflow entry, attach, ordinary and composed acceptance and both handoffs. Compare the accepted packet with its dedicated spec section. Verify an active Planning split return, a missing historical gate on XL repair, and a fourth-wave restart with a changed base.
+An XL draft and a malformed size start Planning, attach and pass direct acceptance like any other draft. `needs_decompose: true` is still refused at attach, plain and composed plan-accept, both handoffs and direct acceptance. A Planning return marked `needs_decompose: true` reaches `collect-feedback`.

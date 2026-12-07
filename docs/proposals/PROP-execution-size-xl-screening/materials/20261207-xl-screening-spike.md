@@ -5,7 +5,7 @@ created_at: 2026-12-07
 
 # [MAT-xl-screening-spike] Proposal eligibility and the fourth dependent wave
 
-The Planning probe inspected commit `df6ff64fc6050edff7971bcdeec78f40d5a341bc`. The return and Round 1 findings are retained at `2c406ca639899f045c6610b6c37cd7c4bbe75456`. The matrix and checkpoint below are design cases. The first Planning turn rechecked every anchor at `b9fe78ac3` (main `3c28196ba`, which integrates the completed `SPEC-spec-wave-execution`); see [Head recheck](#head-recheck-at-b9fe78ac3). Line references below are current at that head.
+The Planning probe inspected commit `df6ff64fc6050edff7971bcdeec78f40d5a341bc`. The return and Round 1 findings are retained at `2c406ca639899f045c6610b6c37cd7c4bbe75456`. The matrix and checkpoint below are design cases. Planning turn 2 withdrew the screened-XL matrix (Q4) and the fourth-wave checkpoint (Q5) on the user's direction; this material is retained as evidence for the source anchors and pilot facts, and `MAT-size-restriction-inventory` holds the current design basis. The first Planning turn rechecked every anchor at `b9fe78ac3` (main `3c28196ba`, which integrates the completed `SPEC-spec-wave-execution`); see [Head recheck](#head-recheck-at-b9fe78ac3). Line references below are current at that head.
 
 ## Q4. Screen the same source at each lifecycle boundary
 
