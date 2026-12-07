@@ -87,7 +87,7 @@ supersedes only the scout-only source-level restriction for git-operator. No mod
 | `scout` | none: the procedure is in the contract | compact / inherited | nothing, or the proposal's `materials/` on request | `scout` |
 | `ux-reviewer` | `spec-ux-review` | inherit | nothing: walks the use cases through the drafted screens and scores the rubric, before code, as an optional delegation | `ux-review` |
 | `triage` | none: the contract cites `feedback-hygiene` Steps 1 and 2 | inherit | nothing: groups open feedback and recommends a destination per group, in Backlog | none: a message |
-| `decomposer` | none: the contract cites the `spec` skill's `references/backlog.md` | inherit | nothing: proposes a split of one draft into children with provenance, edges and an exit, in Backlog | none: a message |
+| `decomposer` | none: the contract cites the `spec` skill's `references/backlog.md` | inherit | nothing: proposes a split of one draft into children with provenance, edges and an exit, in Backlog, by independent goals or task kinds and never to reach a size; assigns each design item of the parent (a code change, a guidance change, an ADR revision) to exactly one child, any other child whose scope touches it naming it as a Non-Goal citing the owning child (shared `boundaries.owns` paths may remain); children carry the parent's evidence pointers and any advisory `size` | none: a message |
 | `implementer` | none: the procedure is in the contract | inherit | assigned literal paths in the activity checkout | none: a factual return to the orchestrator |
 | `planning-worker` | none: the procedure is in `spec/references/planning.md`, which the contract cites | inherit | the proposal directory and a new follow-up draft proposal, in its `plan-` worktree, committed | `worker` (its own) |
 | `git-operator` | none: operating reference in spec-orchestrate | lean / medium where supported; Flash effort omitted | exact guarded lifecycle effects in the current Host job; no production authoring | none: concise role message |
@@ -315,7 +315,7 @@ Stages delegate to `code-reviewer` (`review-refine`), `reconcile-reviewer` (`liv
 (at `medium` and `high`, `CAP-DLV-delivery-workflows` rule 15); `ux-reviewer` has no stage either and is delegated before code when screens are
 drafted (`CAP-DLV-delivery-workflows` rule 15). `triage` and `decomposer` have no stage: Backlog delegates them from a clean checkout, `triage`
 above 5 open feedback items on a host that runs it natively, `decomposer` for a merged `needs_decompose` return, the
-user's request to split or an `XL` draft; the Host verifies the return, applies only what the user decides and names
+user's request to split or a screen that found separate goals; the Host verifies the return, applies only what the user decides and names
 the role in the Backlog commit body, with no envelope. Implementation stages keep
 `role: developer`; the orchestration mode hands their turn to a worker. `[DELEGATE: role=<role> isolation=...]` in
 `next` names the role; `spec-delegate` decides between a host subagent and a main-session substitute and records the

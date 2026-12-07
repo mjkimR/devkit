@@ -37,13 +37,7 @@ from devkit_core.core import FrontmatterError
 from devkit_core.core.frontmatter import parse
 from devkit_dist.features.project.models.invocation import AGENT_INVOCATION as DEVKIT
 
-from devkit_spec.base.axes import (
-    ALLOWED_SIZES,
-    DECOMPOSE_EXITS,
-    DEFAULT_TASK_KIND,
-    TASK_KINDS,
-    size_blocker,
-)
+from devkit_spec.base.axes import DEFAULT_TASK_KIND, TASK_KINDS
 from devkit_spec.base.errors import (
     ProposalAcceptRefusedError,
     ProposalGateNotOpenError,
@@ -156,8 +150,6 @@ def _direct_conditions(
     failed: list[str] = []
     if meta.get(NEEDS_DECOMPOSE) is True:
         failed.append(f"{NEEDS_DECOMPOSE}: true (Backlog splits it first)")
-    if (size := size_blocker(meta)) is not None:
-        failed.append(f"{size} (decompose first: {DECOMPOSE_EXITS}; {ALLOWED_SIZES})")
     if meta.get(SUPERSEDES):
         failed.append(
             f"{SUPERSEDES}: {text_value(meta.get(SUPERSEDES))} (a supersede decides its direction in Planning)"

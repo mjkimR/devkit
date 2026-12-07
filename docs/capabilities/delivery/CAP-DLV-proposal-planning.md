@@ -166,19 +166,20 @@ removes it.
     checkout of that branch (`SPEC_PROPOSAL_IN_PLANNING` elsewhere). Beside its edits Backlog may accept an eligible
     draft directly (rule 14), the one status change it makes, and, on the user's explicit decision at pickup, delete a
     draft without PADRs to do it as a `session` task (`ADR-delivery-classification`), preserving
-    its open feedback (3.1); both commit only on the base checkout.
-    A rough `size: XL` draft stays valid in Backlog, but it is decomposed before Planning. One predicate decides:
-    `size` absent or exactly `S`, `M` or `L` passes; any other value (`XL`, `xl`, a typo) fails, and every refusal
-    names the allowed values. The `sdd-proposal` `intent-proposal` exit `frontmatter(proposal.md size S|M|L|)` stays
-    unmet (`detail="size=XL"`, exit `0`); no intent approval request exists; `accept --direct` blocks (rule 14); a
-    `plan-` attach of a proposal not `accepted` is refused (`WORKTREE_ATTACH_REFUSED`), never a `dev-` attach or the
-    readiness of an accepted proposal; a Planning run returns a failing proposal as for decomposition. Agents read
-    the unmet check as "decompose first" and never edit the size to pass it. The exits, applied on the user's
-    decision: split (`new --decomposed-from`, keeping the parent's `milestone`) or promote (a new milestone holding
-    the children, for three or more children or a long-running theme). Backlog MAY delegate a decomposition to the
-    read-only `decomposer` role (`CAP-DLV-delivery-roles` §4.1), only for a merged `needs_decompose` return, the
-    user's request or an `XL` draft; the Host verifies its return and applies the split with these commands, and
-    the parent's open feedback still takes the retirement move (3.1), never a child.
+    its open feedback (3.1); both commit only on the base checkout. The `size` of a draft never prevents either.
+    When estimating, and before Planning, a direct acceptance or a session reclassification of a draft carrying a
+    pre-existing `XL` label, the Host SHOULD screen it for mixed task kinds and for goals that can be verified,
+    shipped and rolled back separately, and propose a split to the user when it finds them; otherwise it revises the
+    label. `size` decides no split and no eligibility: an `XL` draft starts Planning, attaches and is accepted like
+    any other (rule 22). The exits, applied on the user's decision: split (`new --decomposed-from`, keeping the
+    parent's `milestone`) or promote (a new milestone holding the children, for three or more children or a
+    long-running theme). Backlog MAY delegate a decomposition to the read-only `decomposer` role
+    (`CAP-DLV-delivery-roles` §4.1), only for a merged `needs_decompose` return, the user's request or a screen that
+    found separate goals; the Host verifies its return and applies the split with these commands, and the parent's
+    open feedback still takes the retirement move (3.1), never a child.
+    A Backlog draft, milestone exit item or decomposer child that states a count or a claim about existing code or
+    guidance cites its source (`path:line` or the count method) or marks it unverified; a decomposition carries the
+    parent's evidence pointer to each child. Planning's first-turn recheck remains the verification.
     For decomposition discovered in Planning, its executor commits `draft` plus `needs_decompose: true`, retained
     materials and answers closing pending questions; before that commit it restores each capability file its
     `target-docs.md` `targets` list to its content at the branch's merge base, so the return lands no planned rule
@@ -196,9 +197,10 @@ removes it.
     unbound proposal included, is `SPEC_PROPOSAL_ACCEPT_REFUSED`. A direct acceptance and a repair MUST hold every
     condition of `ADR-proposal-acceptance` the tool checks, all reported at once
     (`SPEC_PROPOSAL_NOT_ELIGIBLE`, one `blocking:` detail each): no
-    `needs_decompose: true`, a `size` absent or `S`, `M` or `L` (else `size: <value> (decompose first: ...)`), no `supersedes`, no local or fetched `plan-<slug>`, `task_kind` `feature` or `bugfix`
+    `needs_decompose: true`, no `supersedes`, no local or fetched `plan-<slug>`, `task_kind` `feature` or `bugfix`
     (absent: `feature`), no envelope hold, and the base checkout: the main worktree on a branch that is not `plan-*`
-    or `dev-*` and, when `origin/HEAD` resolves, is its target (outside Git not checked). A repair also refuses a
+    or `dev-*` and, when `origin/HEAD` resolves, is its target (outside Git not checked). `size` is not a condition,
+    as `ADR-proposal-acceptance` states. A repair also refuses a
     proposal with a `worker` envelope (Planning ran). `--note` (required with `--direct`) is the eligibility reason;
     the record's note becomes `direct acceptance, Planning skipped: <reason>; task_kind <kind> confirmed`. The
     command writes `status: accepted` (not for a repair; only the value changes) and records `gate:plan-accept`
@@ -246,6 +248,12 @@ removes it.
     reported as skipped, and outside Git the provider MUST report the current checkout's work alone, without a skipped
     source. In the current checkout, a slug with several units of one kind gives its one active unit, and several
     active units of one kind are reported as a skipped source (`checkout`) instead of an item.
+22. **Advisory execution estimate**: WHEN authoring or revising `size`, the author SHOULD use the four bundle/wave
+    bands of §4.3. The estimate MUST NOT gate any lifecycle step: Planning entry, attach, every acceptance form,
+    handoff, Development, review and integration behave the same at every size, and a legacy label stays as written
+    until someone revises it. The Host or a planning worker MAY revise it on its own judgment; after handoff no size
+    is recorded, and Development follows `CAP-DLV-delivery-workflows#an-estimate-never-gates-development` for a grown
+    task graph (`ADR-execution-size-screening`).
 
 ### 3.1 Planning feedback retirement
 
@@ -327,7 +335,7 @@ legacy proposal or PADR whose slug starts that way, before writing anything, wit
 | `target_area` | `--target-area` (default `capabilities/<area>/`, a trailing `/` added): the capability area on graduation. It and every `boundaries.owns` entry name an existing repository path, docs-root path or capability area, a path the Development will create by its nearest existing parent directory, and a path a `depends_on` prerequisite will create or move by its current path until that prerequisite lands, the expected path then going into Development's `_Boundary:` entries; `RULE-proposal-boundaries` warns on the rest and on the placeholder, and the Planning executor clears its reports before the `plan-accept` request (`ADR-proposal-acceptance`). |
 | `namespace` | Optional (`--namespace`): `global` or a registered namespace (`CAP-DOCS-namespaces`); carried to `spec.md`. Every file of the bundle belongs to it. |
 | `priority` | `critical`, `high` (scaffolded), `medium`, `low`. |
-| `size` | `S` (single fix), `M` (scaffolded; 1-2 sessions), `L` (complex module), `XL`: the work would produce two or more specs, or bundles deliverables of a different nature (work that would need separate specs or a different `task_kind`). `XL`: a new CLI command with a viewer redesign it does not need (two specs), or a parser bugfix with a new search feature (`bugfix` and `feature`); not `XL`: two agent contracts and the command checks that route work to them, in one `feature` spec. An `XL` draft is decomposed before Planning (rule 13). |
+| `size` | An advisory execution estimate (rule 22) counted in independent implementation bundles (work delegable at baseline concurrency) and dependent waves (waves whose predecessors need verification), ignoring worker count, retries, review waits and capacity-driven serialization: `S` one bundle in one wave; `M` (scaffolded) two or three independent bundles in one wave; `L` four or more independent bundles in one wave, or two to three dependent waves; `XL` four or more dependent waves, including a single serial migration. No command reads it; spec-next orders by it. |
 | `milestone` | Optional (`--milestone`): one existing MS ID at the global roadmap root or a registered namespace's roadmap root (`CAP-GOV-spec-rules` Milestone validation contract) for planned/active or in that root's flat _archive/ for done/dropped, or one of its aliases (the canonical ID is written); canonical filename/identity and status/location are validated before writing and never carried to `spec.md`. A done or dropped milestone returns `SPEC_PROPOSAL_MILESTONE_INACTIVE` without blocking creation or changing the milestone. |
 | `boundaries` | `owns` (scaffolded: the target area) and `excludes` (scaffolded: `docs/decisions/`); carried to `plan.md` and `tasks.md`. |
 | `task_kind` | `feature` (scaffolded default) or `bugfix` (`--task-kind`): the provisional `task-kind`, confirmed at `plan-accept`; the spec follows `sdd-spec-<task_kind>`. |

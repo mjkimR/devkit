@@ -64,8 +64,8 @@ procedure routes by size, and the existing exception route covers a changed goal
 
 | AC | Test or check |
 | --- | --- |
-| AC-01, AC-05 | `packages/devkit-spec/tests/integration/features/proposals/test_size_gate.py` (rewritten: XL/xl/3 under ask/auto reach `[DONE: intent-proposal`; a Planning return with `needs_decompose: true` and `size: XL` reaches `collect-feedback`) |
-| AC-02, AC-04 | `test_size_gate.py` direct `--check` cases (XL eligible; XL plus `needs_decompose` refused only for `needs_decompose`); composed handoff `prepare` refuses `needs_decompose`; existing `test_proposal_accept.py` and `test_proposal_handoff.py` refusals |
+| AC-01, AC-05 | `packages/devkit-spec/tests/integration/features/proposals/test_advisory_size.py` (rewritten: XL/xl/3 under ask/auto reach `[DONE: intent-proposal`; a Planning return with `needs_decompose: true` and `size: XL` reaches `collect-feedback`) |
+| AC-02, AC-04 | `test_advisory_size.py` direct `--check` cases (XL eligible; XL plus `needs_decompose` refused only for `needs_decompose`); composed handoff `prepare` refuses `needs_decompose`; existing `test_proposal_accept.py` and `test_proposal_handoff.py` refusals |
 | AC-03, AC-04 | `packages/devkit-spec/tests/integration/features/delivery/test_attach.py` (XL/xl attach accepted; XL plus `needs_decompose` refused) |
 | AC-06 | `rg -n "size_blocker\|ALLOWED_SIZES\|DECOMPOSE_EXITS\|\bSIZES\b" packages/devkit-spec/src` reports nothing |
 | AC-07, AC-09 | `packages/devkit-spec/tests/integration/bundles/spec/test_backlog_roles_guidance.py` |

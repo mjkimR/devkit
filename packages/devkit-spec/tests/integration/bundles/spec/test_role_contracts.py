@@ -238,7 +238,10 @@ def test_the_decomposer_returns_children_edges_and_an_exit_without_feedback_assi
     assert "`incoming_edges`" in flat(body)
     for tokens in (
         ("does not divide", "`needs_input`", "reason"),
-        ("every child", "below `size: XL`"),
+        ("independent goals or task kinds", "never to reach a size"),
+        ("each design item of the parent", "exactly one child", "non-goal citing the owning child"),
+        ("parent's evidence pointers", "`path:line` or the count method", "mark it unverified"),
+        ("an advisory `size` (`s`, `m`, `l` or `xl`)",),
         ("`slug`", "`devkit docs resolve PROP-<slug>`", "does not find", "`title`", "English `summary`", "`scope`"),
         ("`planning_effort`", "`dev_effort`", "afresh", "`boundaries`", "nearest existing parent", "`depends_on`"),
         ("parent PADRs", "answers", "materials", "inherits"),
@@ -246,6 +249,7 @@ def test_the_decomposer_returns_children_edges_and_an_exit_without_feedback_assi
         ("`feedback`", "never", "assign", "copy", "child"),
     ):
         assert_rule(body, *tokens)
+    assert "below `size: XL`" not in body
 
 
 def test_support_roles_shell_access() -> None:

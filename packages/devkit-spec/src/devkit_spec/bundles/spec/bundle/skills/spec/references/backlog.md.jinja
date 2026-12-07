@@ -11,17 +11,25 @@ Backlog holds queued requests as draft proposals, follow-ups as feedback, and mi
   - If it is still `accepted` with no `dev-<slug>` branch, ask the user to sequence the two before committing, and state the decision in the draft's body.
 - Promote open feedback into drafts only through the `feedback-hygiene` playbook.
 - Decompose with `devkit spec proposal new <child> --decomposed-from PROP-<parent>`: keep the parent's `--milestone MS-<slug>`, choose each child's effort hints afresh, and delete the parent in the same commit after [feedback retirement](feedback-retirement.md).
-- Delegate the split to the `decomposer` only from Backlog, never on your own initiative: for a `needs_decompose` draft once its Planning return is merged, on the user's request to split a draft, and for an `XL` draft.
+- Delegate the split to the `decomposer` only from Backlog, never on your own initiative: for a `needs_decompose` draft once its Planning return is merged, on the user's request to split a draft, and for a draft whose screen found separate goals.
+- When a draft, milestone exit item or decomposer child states a count or a claim about existing code or guidance, cite its source (`path:line` or the count method) or mark it unverified; carry the parent's evidence pointer to each child of a decomposition. Planning's first-turn recheck remains the verification.
 - Commit Backlog edits in the current checkout with only their agreed files, outside the worktree and PR policies. Commit a direct acceptance or a reclassification deletion only on the base checkout, once you know you can push to the base. Undo a stranded commit with `git revert`.
 
-## The XL size gate
+## Size estimates and the split screen
 
-`size: XL` means the work would need two or more specs or a different `task_kind`. An `XL` draft stays valid in Backlog but cannot start Planning: the `intent-proposal` exit needs `size` absent or exactly `S`, `M` or `L`, so `devkit workflow next` shows `frontmatter(proposal.md size S|M|L|)` unmet. Read that as "decompose first"; never edit the size to pass it. Both exits go through the `decomposer` and apply on the user's decision:
+`size` is an advisory estimate of independent implementation bundles (work delegable at baseline concurrency) and dependent waves (waves whose predecessors need verification); ignore worker count, retries, review waits and capacity-driven serialization. No stage reads it: Planning, attach, every acceptance form, handoff and Development behave the same at every size, and the Host or a planning worker may revise it on its own judgment.
+
+| `size` | Execution shape |
+| --- | --- |
+| `S` | One bundle in one wave. |
+| `M` | Two or three independent bundles in one wave (the scaffolded default). |
+| `L` | Four or more independent bundles in one wave, or two to three dependent waves. |
+| `XL` | Four or more dependent waves, including a single serial migration. |
+
+When estimating, and before Planning, a direct acceptance or a session reclassification of a draft that still carries an `XL` label from before this definition, screen it for mixed task kinds and for goals that can be verified, shipped and rolled back separately. If the screen finds them, propose a split to the user; otherwise revise the label to the bands above. A large cohesive draft goes through ordinary Planning, where its design states the invariant, split cost, verification and rollback. Splits apply only on the user's decision:
 
 - Split: decompose as above, one child per `--decomposed-from`.
 - Promote: with three or more children or a long-running theme, create `MS-<slug>.md` at the theme's roadmap root (Milestones) and place the children in it; apply the relation to the parent's milestone that the return proposes, resetting that milestone's completion review as a scope change requires.
-
-If the decomposer returns `needs_input` on an `XL` draft, it was mis-sized: show the user a size correction with the role's reason; only the user's decision changes the size.
 
 ## Backlog roles
 
@@ -55,7 +63,7 @@ A draft skips Planning when its direction is settled, no comparison, spike quest
 
 When the user picks a queued draft whose work needs nothing settled first, the Host may run it as a `session` task within the authorized goal, scope and constraints, stating the reason. A worker or Cloud Agent only recommends it.
 
-- Require push access to the base, a passing `devkit spec proposal check <slug>`, no `PADR-*.md` in `decisions/`, and no `needs_decompose`, `size: XL`, `supersedes` or depth escalation. If the user asks to keep the proposal, keep it.
+- Require push access to the base, a passing `devkit spec proposal check <slug>`, no `PADR-*.md` in `decisions/`, and no `needs_decompose`, `supersedes` or depth escalation; the `size` never prevents it. If the user asks to keep the proposal, keep it.
 - After [feedback retirement](feedback-retirement.md) and the prerequisite disposition below, delete the draft in one base commit "depth proposal -> session on the user's decision: <reason>" and name the commit to the user.
 - The session takes a new slug and names the deletion commit in its final report; if it never integrates, `git revert` the deletion.
 
