@@ -40,7 +40,7 @@ These are restart and moving-base walkthroughs. No four-wave runtime measurement
 
 ## Head recheck at b9fe78ac3
 
-Recorded in `envelopes/scout-01.yaml` (source anchors) and `envelopes/scout-02.yaml` (pilot evidence).
+Recorded in historical Git `08651da91f692ebac55de76a6bdd7a6b5ed2c2ff:docs/proposals/PROP-execution-size-xl-screening/envelopes/scout-01.yaml` (source anchors) and historical Git `08651da91f692ebac55de76a6bdd7a6b5ed2c2ff:docs/proposals/PROP-execution-size-xl-screening/envelopes/scout-02.yaml` (pilot evidence).
 
 **Source anchors.** All Q4 anchors still resolve; the corrections are folded above. Additional facts:
 

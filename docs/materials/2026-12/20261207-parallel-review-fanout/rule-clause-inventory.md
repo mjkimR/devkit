@@ -13,4 +13,4 @@ Scout return, condensed; locations at the Planning worktree HEAD.
 | Bundle: `review-loop.md:9` "A fresh reviewer instance"; `effort.md.jinja:20-21,32` "one ... pass"; `spec-review` `SKILL.md:15-18,77-78`; `payload.md:7-18,28`; `code-reviewer.md:33` round probe subdirectory; `challenger.md:30-37` six questions; `reconcile-reviewer.md:32-38`; `planning-worker.md.jinja:33-34` "the independent challenger"; `development-worker.md.jinja:10,38` | `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/` | as quoted | Development guidance edits (see `target-docs.md` Design). |
 | `envelope.md:72-73` one per-kind sequence | same bundle | one file per round | Unchanged: the orchestrator writes one envelope per pass. |
 
-`PROP-execution-size-xl-screening` (`target-docs.md` on this branch) replaces `CAP-DLV-proposal-planning` rules 13-14 and appends two rules to `CAP-DLV-delivery-workflows` §3; no rule name or clause overlaps this proposal.
+`SPEC-execution-size-xl-screening` (`target-docs.md` on this branch) replaces `CAP-DLV-proposal-planning` rules 13-14 and appends two rules to `CAP-DLV-delivery-workflows` §3; no rule name or clause overlaps this proposal.

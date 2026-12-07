@@ -1,0 +1,8 @@
+request: gate:plan-accept
+kind: approve
+action: accept
+workflow: sdd-spec-feature
+stage: direction-handoff
+note: PROP-execution-size-xl-screening
+by: user
+at: '2026-12-07T06:10:26.883038Z'
