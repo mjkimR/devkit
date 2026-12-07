@@ -1,0 +1,33 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-07T10:39:31.247228Z'
+status: completed
+summary: 'Claude Code loads CLAUDE.md and AGENTS.md into custom and general-purpose subagents unless the subagent sets omitClaudeMd: true (v2.1.271+); a tools allowlist without Read, Grep, Glob and Bash makes brief-only enforceable there. Codex documents no per-child switch. devkit''s projection already accepts omitClaudeMd and tool lists.'
+findings:
+- issue: A Claude Code subagent starts with the CLAUDE.md hierarchy, AGENTS.md loaded as project instructions and a git status snapshot, so a prompt-only brief does not withhold repository rules
+  evidence: https://code.claude.com/docs/en/sub-agents#what-loads-at-startup; https://code.claude.com/docs/en/memory (AGENTS.md); repository has no root CLAUDE.md
+  suggested_action: Do not rely on prompt instructions alone for brief-only
+  resolution: open
+- issue: 'omitClaudeMd: true drops user, project and local CLAUDE.md and AGENTS.md for a custom subagent; tools is an allowlist'
+  evidence: 'https://code.claude.com/docs/en/sub-agents (Frontmatter reference: omitClaudeMd, tools, disallowedTools)'
+  suggested_action: 'Project the moonshot on Claude Code with omitClaudeMd: true and tools [WebSearch, WebFetch]'
+  resolution: open
+- issue: Codex subagents inherit the parent's permissions; no documented field disables AGENTS.md for a child
+  evidence: https://learn.chatgpt.com/docs/agent-configuration/subagents; https://learn.chatgpt.com/docs/agent-configuration/agents-md
+  suggested_action: Mark Codex emulated and have the caller disclose that isolation rests on the brief alone
+  resolution: open
+- issue: devkit's subagent projection accepts omitClaudeMd and explicit tool lists in hosts.claude-code
+  evidence: packages/devkit-dist/src/devkit_dist/features/distribution/services/bundles/subagents.py:28-45,78-83
+  suggested_action: No projection code change is needed for the Claude Code settings
+  resolution: open
+assumptions:
+- Official docs read on 2026-12-07; no live host run.
+- omitClaudeMd also drops AGENTS.md, per the memory page.
+unverified_areas:
+- 'Whether omitClaudeMd drops the git status snapshot; whether tools: [] means no tools; whether a WebSearch/WebFetch allowlist blocks the Skill tool; whether Codex children receive AGENTS.md.'
+checks: {}
+diff_scope:
+  base: 5d83917ffbdbc41a67297c260c7413f93f00c000
+  head: 5d83917ffbdbc41a67297c260c7413f93f00c000

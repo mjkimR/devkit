@@ -1,0 +1,77 @@
+---
+id: PADR-brief-only-moonshot-subagent
+title: Brief-only moonshot subagent in the docs bundle
+summary: For unanchored design alternatives in Planning, we ship a dedicated brief-only moonshot subagent in the docs bundle that proposal Planning runs by default, to keep repository rules out of its context by tool settings, accepting a fifth subagent file and instruction-only isolation on Codex.
+proposal: PROP-moonshot-designer
+status: draft
+created_at: 2026-12-07
+---
+
+# [PADR-brief-only-moonshot-subagent] Brief-only moonshot subagent in the docs bundle
+
+## 1. Context & Problem Statement
+
+Proposal Planning compares options with `scout` and `challenger`, and both read the repository's rules; no role
+designs from outside them, so a design shaped by rule inertia goes unchallenged. An agent that has read the rules stays
+anchored by them even when allowed to break them, so the alternative must come from an agent that never received them.
+
+Withholding by prompt does not hold: Claude Code loads `CLAUDE.md` and `AGENTS.md` into every custom and
+`general-purpose` subagent, and every generic subagent of `ADR-generic-subagents-in-docs-bundle` can Read, Grep and
+run Bash (`MAT-moonshot-isolation-evidence`). A child without file reads also cannot read a role file from disk.
+
+## 2. Decision Drivers
+
+- The alternative designer must not receive the repository's rules, conventions or decisions.
+- Any workflow, not only spec Planning, can spawn it.
+- Light: the owner expects an occasional idea, so no gate, dial or ledger.
+- No gate, check or `required` policy is lowered, and no new exception mechanism is introduced.
+
+## 3. Considered Options
+
+- **A dedicated `moonshot` subagent in the `docs` bundle, isolated by host settings (selected)**: tool-enforced on
+  Claude Code; costs a fifth subagent file whose body is its whole contract.
+- **A `moonshot` role file on an existing generic subagent**: follows the role-file overlay form, but the child keeps
+  Read, Bash and the injected `AGENTS.md`, so the rules stay in its context.
+- **A brief plus read access to the code the change touches**: grounded, but code embodies the conventions the
+  hypothesis withholds.
+- **An external fresh process (`claude --bare`, `codex exec` outside the repository)**: strongest isolation, but a spawn
+  outside the host's subagent tool is out of proportion to the expected benefit.
+- **A compliance dial for the Planning thread**: rejected in `proposal.md` §1; exposure, not permission, causes the
+  anchoring.
+
+## 4. Decision Outcome
+
+The choice is a dedicated brief-only `moonshot` subagent in the `docs` bundle, because only host settings keep the
+rules out of its context and the `docs` bundle is present in every development installation.
+
+- The `docs` bundle's `core` preset ships `moonshot`, a subagent outside the generic role-file set whose body is its
+  whole contract. → `CAP-DIST-agent-projections` the **Moonshot subagent** draft (MUST)
+- On Claude Code it is projected with `omitClaudeMd: true` and a tool allowlist without file reads or shell; a host
+  that cannot withhold repository context gets a status other than `native`. → `CAP-DIST-agent-projections` the
+  **Moonshot subagent** draft (MUST)
+- It designs from the goal, the success outcomes and the hard invariants alone, returns one alternative design and
+  its assumptions, and has no delivery authority. → `CAP-DIST-agent-projections` the **Moonshot brief** and
+  **Moonshot return** drafts (MUST)
+- Proposal Planning runs it by default on its first turn and records a one-line reason to skip it; `spec` and
+  `session` depth work run it only on the user's request. No gate or rule check enforces either. →
+  `CAP-DLV-proposal-planning` the **Moonshot in Planning** and **Moonshot on request** drafts (MUST)
+- The Planning runner classifies each divergence and raises only those that need the user, with choices on existing
+  paths: keep the rule, a one-off exception or an ADR revision candidate through supersession. →
+  `CAP-DLV-proposal-planning` the **Divergence classes** and **Raised divergences** drafts (MUST)
+- Each run leaves one material in the proposal's `materials/` ending with `divergences <n>, raised <m>, adopted <k>`,
+  which handoff preserves. → `CAP-DLV-proposal-planning` the **Moonshot record** draft (MUST)
+
+## 5. Consequences
+
+- The alternative arrives without the repository's conventions, so some divergences only show missing context; they
+  are counted and cost a classification line each.
+- On Codex and any host without a per-child instruction switch, isolation rests on the brief; the record says so.
+- The managed-policy instructions and the git status snapshot may still reach the Claude Code subagent; Development
+  confirms what the projected subagent receives.
+- Follow-up: if the records show no adopted divergence across many runs, the default can be narrowed to on-request by a
+  later decision; nothing triggers that review automatically.
+
+## 6. Confirmation
+
+The projection test of the **Moonshot subagent** draft checks the Claude Code settings and host statuses. The Planning
+default, classification and record are Review only: no mechanical check enforces them, by decision.

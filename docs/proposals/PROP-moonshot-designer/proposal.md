@@ -1,7 +1,7 @@
 ---
 id: PROP-moonshot-designer
 title: Moonshot designer subagent for unanchored alternatives
-summary: "Add a generic read-only moonshot subagent to the docs bundle that designs one alternative from the intent, success outcomes and hard invariants alone, so proposal Planning sees perspectives that existing rules would otherwise anchor away."
+summary: "Add a brief-only moonshot subagent to the docs bundle that designs one alternative from the intent, success outcomes and hard invariants alone, so proposal Planning sees perspectives that existing rules would otherwise anchor away."
 status: reviewing                     # draft | reviewing | accepted
 created_at: 2026-12-07
 target_area: delivery/
@@ -12,7 +12,11 @@ dev_effort: medium                    # low | medium | high (hint for Developmen
 boundaries:
   owns:
     - delivery/
+    - distribution/
+    - documents/
     - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/
+    - packages/devkit-docs/tests/integration/bundles/docs/
+    - packages/devkit-docs/README.md
     - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/
   excludes:
     - docs/decisions/
@@ -33,7 +37,7 @@ Effort-driven Planning already compares options with `scout` and `challenger`
 (`.devkit/managed/spec/skills/spec/references/effort.md:20`). No role generates options outside current constraints:
 
 - `challenger` attacks a proposal; it finds "what would make a proposal, spec or design fail or unnecessary"
-  (`.devkit/managed/spec/subagents/challenger.md:26`) and proposes no alternative design.
+  (`.devkit/managed/spec/roles/challenger.md:8`) and proposes no alternative design.
 - The proposal template has no alternatives section (`.devkit/managed/spec/templates/proposal.md`, sections 1 to 4).
 
 `CAP-DLV-idea-discovery` already allows "bounded independent exploration … without delivery authority". This draft
@@ -66,26 +70,34 @@ The approach below withholds rules from one isolated agent instead of loosening 
 
 ## 2. Technical Spike Questions
 
-- **Q1**: Final role name. `moonshot` is the working name.
-- **Q2**: May the moonshot read source code, or only the brief? Brief-only is more radical; code access is more
-  grounded but exposes it to the conventions the code embodies.
-- **Q3**: Should the role offer optional prompt variants, such as "frame transplant" (redesign as if the system were
-  X)?
-- **Q4**: Where does the one-line record per run live: the proposal's Planning decisions, the `worker` envelope
-  summary, or a field of its own?
-- **Q5**: When is the record reviewed to decide whether to widen or narrow the default, for example after N proposal
-  Plannings?
-- **Q6**: How do other bundles (adaptive-dev, docs work) invoke it, and what contract does each add?
+The first Planning turn settled these from evidence and the user's settled decisions; reasons are in the Planning
+decisions below.
+
+- **Q1** (settled): the role name is `moonshot`.
+- **Q2** (settled): brief only, enforced by host settings where the host allows it; no source code access.
+- **Q3** (settled): no prompt variants; a caller may phrase its brief as it likes.
+- **Q4** (settled): one material in the proposal's `materials/`, which handoff preserves.
+- **Q5** (settled): no scheduled review; the records stay searchable for whenever the owner wants to revisit the
+  default.
+- **Q6** (settled): any workflow spawns `moonshot` by name with its own brief; no consumer contract beyond spec
+  Planning is added.
+
+Open for the user (one round, `worker` envelope): how divergences are classified and raised (from the dogfood run),
+and whether lacked-context divergences that expose undocumented facts become feedback.
 
 ## 3. Proposed Design & Impact
 
+Living Spec changes and rule drafts: `PROP-moonshot-designer-target`. Placement and isolation:
+`PADR-brief-only-moonshot-subagent`.
+
 ### Placement
 
-- A generic `moonshot` subagent owned by the `docs` bundle in devkit-docs, not by devkit-spec. Other workflows can
+- A dedicated `moonshot` subagent owned by the `docs` bundle in devkit-docs, not by devkit-spec. Other workflows can
   then use it as well as spec Planning: adaptive-dev, docs work and any work that wants an unanchored alternative.
-- `SPEC-generic-subagents` is a sibling with the same placement direction: a generic body in the `docs` bundle, and
-  each consumer adds its contract at spawn time. This draft stays independent of it and is not blocked by it; if that
-  proposal lands first, the moonshot follows its overlay form.
+- `SPEC-generic-subagents` has landed: the `docs` bundle ships `role-worker`, `scout`, `reviewer` and `implementer`,
+  specialized by role files (`ADR-generic-subagents-in-docs-bundle`). The moonshot does not take that overlay form:
+  every generic subagent can read files and receives the injected `AGENTS.md`, and a child without file reads cannot
+  read a role file. It is a fifth subagent with its own host permission set and a body that is its whole contract.
 
 ### Role contract
 
@@ -94,20 +106,25 @@ The approach below withholds rules from one isolated agent instead of loosening 
   - the acceptance criteria or success outcomes;
   - the hard invariants: secrets, destructive operations and published compatibility contracts (the Guardrails in
     the repository's `AGENTS.md`).
-- **Withheld on purpose**: steering documents, ADRs and PADRs, capabilities, architecture documents and conventions.
+- **Withheld on purpose**: steering documents, ADRs and PADRs, capabilities, architecture documents, conventions and
+  source code.
+- **Isolation**: on Claude Code, `omitClaudeMd: true` and `tools: [WebSearch, WebFetch]` keep `CLAUDE.md`,
+  `AGENTS.md` and file reads out of its context; Codex has no per-child switch, so it is `emulated` and isolation
+  rests on the brief; Antigravity is `unsupported` (`MAT-moonshot-isolation-evidence`).
 - **Stance**: be unreasonably ambitious and try unorthodox hypotheses.
 - **Output**: one alternative design and the assumptions it relied on.
-- **Authority**: read-only, with no delivery authority. Its output is a reference input to the caller, never a
+- **Authority**: no delivery authority; it modifies nothing. Its output is a reference input to the caller, never a
   deliverable.
 
 ### Spec consumer: Planning
 
-- Proposal-depth Planning runs the moonshot by default, in parallel with the main Planning. Skipping it takes a
-  one-line reason.
+- Proposal-depth Planning runs the moonshot by default on its first turn, at every effort, in parallel with the main
+  Planning. Skipping it takes a one-line reason in that turn's `worker` summary.
 - `spec` and `session` depths run it only on the user's request, because work that goes straight to a spec already
   has a clear direction.
 - It is a default step, not a gate: no mechanical gate or rule check enforces it.
-- The Host compares the two designs and classifies each divergence:
+- The Planning runner (the Host in `direct` mode or the `planning-worker`) compares the two designs and classifies
+  each divergence:
   - (a) rule-forced: an existing rule produced the difference;
   - (b) the moonshot lacked context;
   - (c) the moonshot design is genuinely better.
@@ -115,8 +132,31 @@ The approach below withholds rules from one isolated agent instead of loosening 
   - keep the rule;
   - a one-off exception, stated in the review or final report (`.devkit/managed/spec/AGENTS.md:40`);
   - an ADR revision candidate, through supersession: a new ADR with `supersedes`.
-- Each run records one line in the Planning result: divergences n, raised m, adopted k. These counts are the data for
-  later widening or narrowing the default.
+- Each run saves the moonshot return and the classification as one material in `materials/`, ending with the line
+  `divergences n, raised m, adopted k` (plus `isolation: brief only` on a non-`native` host); the turn that folds the
+  answers sets k. These counts are the data for later widening or narrowing the default.
+- The classes and choices above are as settled; the open question may add a "no better" class and fold an unblocked
+  genuinely better idea as a Planning decision (`PROP-moonshot-designer-target`, drafts 3 and 4).
+
+### Planning decisions
+
+- **Name** (Q1): `moonshot`. It is the working name, names the stance and collides with no glossary term.
+- **Brief only** (Q2): the hypothesis is that exposure anchors; code embodies the conventions it withholds, and the
+  dogfood moonshot itself called "code embeds fewer rules" only partly true (`MAT-moonshot-dogfood` D1). Missing
+  grounding shows up as lacked-context divergences, which cost one classification line.
+- **Dedicated subagent** (placement): a role file on an existing generic subagent keeps the rules in context; see
+  `PADR-brief-only-moonshot-subagent`.
+- **No variants** (Q3): the owner expects an occasional idea; variants add contract surface no run has needed.
+- **Record in `materials/`** (Q4): envelopes are dropped at handoff
+  (`CAP-DLV-proposal-planning#workflow-records-stay-behind-acceptance-carries-by-name`) while `materials/` is
+  preserved, and the moonshot return needs a home for the user to read anyway. No new envelope kind or field.
+- **No review schedule** (Q5): a scheduled review would be a new procedure for a modest expectation; the
+  `PADR-brief-only-moonshot-subagent` follow-up names the narrowing path.
+- **Other consumers** (Q6): spawning by subagent name already works for any workflow
+  (`CAP-DLV-delivery-roles#spawn-by-role-file`, `CAP-DLV-idea-discovery#local-delegation`); adaptive-dev stays out of
+  scope (`boundaries.excludes`).
+- **Effort**: `dev_effort` stays `medium`: one new subagent asset with a projection test and Planning reference
+  edits in two packages, no persisted data or external contract.
 
 ### Non-goals
 
