@@ -2,6 +2,7 @@
 # Frontend commands of the devkit-viewer package (packages/devkit-viewer/frontend); they need Node and npm:
 #   viewer.sh install   npm ci
 #   viewer.sh lint      prettier --check
+#   viewer.sh format    prettier --write (applies what lint reports)
 #   viewer.sh check     svelte-check, warnings fail
 #   viewer.sh test      vitest
 #   viewer.sh contract-index
@@ -16,7 +17,7 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../packages/devkit-viewer/frontend"
 
-action=${1:?Expected an action: install, lint, check, test, contract-index, probe or build}
+action=${1:?Expected an action: install, lint, format, check, test, contract-index, probe or build}
 # EX_UNAVAILABLE of sysexits.h: devkit docs evidence reports the source viewer unavailable instead of failed.
 unavailable=69
 if [[ $action == contract-index ]]; then
@@ -35,7 +36,15 @@ if [[ $action != install && ! -d node_modules ]]; then
 fi
 case "$action" in
     install) npm ci --no-audit --no-fund ;;
-    lint) npm run --silent lint ;;
+    lint)
+        status=0
+        npm run --silent lint || status=$?
+        if ((status != 0)); then
+            echo "hint: run \`just viewer format\` to apply the formatting" >&2
+            exit $status
+        fi
+        ;;
+    format) npm run --silent format ;;
     check) npm run --silent check ;;
     test) npm run --silent test ;;
     contract-index)
@@ -73,5 +82,5 @@ CONFIG
         VIEWER_PROBE_ROOT=$PWD VIEWER_PROBE_DIR=$dir npx --no-install vitest run --config "$config" "${@:3}"
         ;;
     build) npm run --silent build:app ;;
-    *) echo "Unknown action: $action" >&2; exit 2 ;;
+    *) echo "Unknown action: $action (expected install, lint, format, check, test, contract-index, probe or build)" >&2; exit 2 ;;
 esac

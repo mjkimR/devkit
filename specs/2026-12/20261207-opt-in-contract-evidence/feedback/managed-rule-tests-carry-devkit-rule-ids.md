@@ -8,7 +8,7 @@ target: devkit rules test
 origin: agent
 severity: noise
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-07
 ---
 
@@ -49,3 +49,5 @@ folder is the root and the conftest boundary"
 .devkit/managed/docs/rules/document_summary/tests/test_rule.py:37: @pytest.mark.contract("CAP-DOCS-document-model#summary")
 rg -c 'pytest.mark.contract' over managed and bundled rule tests: 30 files
 ```
+
+- **Disposition**: session dev-feedback-hygiene-fixes (`packages/devkit/src/devkit_agt/features/rules/usecases/rule_tests.py`, rules reference): reproduced in a consumer project (139 `ContractMarkerWarning: DOCS_ID_UNRESOLVED` across 14 managed rules, exit 0); `devkit rules test` now runs with `-p no:devkit-contract` and declares the `contract` marker; verified by `test_contract_markers_in_rule_tests_resolve_nothing_in_the_running_project` under `-W error --strict-markers`, red before and green after.

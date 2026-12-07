@@ -55,3 +55,16 @@ def test_only_newlines_split_source_lines(separator: str) -> None:
 def test_a_code_span_line_continues_a_statement() -> None:
     source = "Supersedes in part `ADR-old`: retries use\n`backoff`\nnow.\n"
     assert [e.text for e in replacement_texts(source)] == ["retries use\n`backoff`\nnow."]
+
+
+def test_a_statement_line_ends_the_previous_statement_without_a_blank_line() -> None:
+    source = (
+        "Supersedes in part `ADR-a`: one\nwrapped.\nSupersedes in part `ADR-b`: two.\n"
+        "Superseded in part by `ADR-c`: three.\n"
+    )
+    entries = replacement_texts(source)
+    assert [(e.id, e.line, e.text, e.pointer) for e in entries] == [
+        ("ADR-a", 1, "one\nwrapped.", False),
+        ("ADR-b", 3, "two.", False),
+        ("ADR-c", 4, "three.", True),
+    ]

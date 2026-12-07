@@ -64,10 +64,11 @@ or without `-w`, rather than a check that loads no managed rules and passes.
   the module defining the rule class, or for a plugin package its root in the
   tree that module came from (a project override's copy when the class is
   defined there). Each tests directory runs once as
-  `python -m pytest <tests> --import-mode=importlib -p no:cacheprovider -c <null> --rootdir <rule folder> --confcutdir <rule folder> [PYTEST-ARGS]`
+  `python -m pytest <tests> --import-mode=importlib -p no:cacheprovider -p no:devkit-contract -o "markers=contract(...)" -c <null> --rootdir <rule folder> --confcutdir <rule folder> [PYTEST-ARGS]`
   in a subprocess of the interpreter running devkit, from the workspace root but
   isolated from the project: no pytest configuration file is read and no
-  `conftest.py` above the rule folder applies, so a rule's tests depend on its
+  `conftest.py` above the rule folder applies, and `contract` markers are declared
+  but not resolved against the project's documents, so a rule's tests depend on its
   folder alone (a project's `addopts` or `filterwarnings = error` cannot break
   them), with
   `PYTHONDONTWRITEBYTECODE=1`: nothing is written next to the tests, so a run

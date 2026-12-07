@@ -8,7 +8,7 @@ target: devkit spec proposal handoff
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-07
 ---
 
@@ -45,3 +45,5 @@ created_at: 2026-12-07
   `docs/decisions/2026-12/20261204-external-evidence-sources.md:16`.
 - Second check after removing the stray line: "partial pointer for ADR-external-evidence-sources and
   ADR-warning-source-keys must repeat the statement text", resolved by splitting the two statement lines.
+
+- **Disposition**: session dev-feedback-hygiene-fixes (`packages/devkit-docs/src/devkit_docs/features/documents/models/supersession.py`, `RULE-decision-supersession` guide): a statement or pointer line now ends the previous statement, so the rule check and handoff read adjacent statements separately; verified by `test_a_statement_line_ends_the_previous_statement_without_a_blank_line` and the handoff test `test_adjacent_statements_each_reach_only_their_own_adr`, both red before and green after.

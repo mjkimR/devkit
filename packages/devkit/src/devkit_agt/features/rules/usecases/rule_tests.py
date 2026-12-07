@@ -42,7 +42,17 @@ from devkit_agt.features.rules.services.registry import PLUGIN_NAMESPACE
 if TYPE_CHECKING:
     from devkit_agt.features.compact import CommandRun
 
-PYTEST_OPTIONS = ("--import-mode=importlib", "-p", "no:cacheprovider")
+# A shipped rule's `contract` markers name its source project's capability rules, which the running project
+# need not have: keep devkit-docs' contract plugin out of rule runs and declare the marker instead.
+PYTEST_OPTIONS = (
+    "--import-mode=importlib",
+    "-p",
+    "no:cacheprovider",
+    "-p",
+    "no:devkit-contract",
+    "-o",
+    "markers=contract(*rule_ids): capability rules this test verifies",
+)
 NO_TESTS_COLLECTED = 5  # pytest's exit code when it collected no test
 
 
@@ -139,8 +149,9 @@ class RunRuleTestsUseCase(BaseUseCase):
         ``root`` is the workspace root pytest runs from. Each run is isolated from the
         project: no configuration file is read (``-c os.devnull``) and the rule folder
         is the root and the conftest boundary, so the project's ``addopts``,
-        ``filterwarnings`` and ``conftest.py`` files never apply; a rule's tests depend
-        on its folder alone. ``pytest_args`` are appended to every run.
+        ``filterwarnings`` and ``conftest.py`` files never apply, and ``contract``
+        markers are declared but not resolved; a rule's tests depend on its folder
+        alone. ``pytest_args`` are appended to every run.
         A rule without a tests directory, or whose tests collect nothing (pytest
         exit code 5), is ``no-tests``; any other nonzero exit code is ``failed``.
         Raises ``RulesTestUnavailableError`` (``RULES_TEST_UNAVAILABLE``) when

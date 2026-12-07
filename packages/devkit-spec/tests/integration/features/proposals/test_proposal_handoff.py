@@ -715,6 +715,31 @@ def test_two_superseders_of_one_adr_write_two_pointers_in_decision_order(workspa
     assert [(p.by, p.line) for p in result.pointers] == [("ADR-pick-a", 9), ("ADR-pick-b", 11)]
 
 
+def test_adjacent_statements_each_reach_only_their_own_adr(workspace: Path, write: Write) -> None:
+    # FB-handoff-misplaces-adjacent-partial-statements: two statement lines without a blank line between them stay
+    # two statements, so neither pointer copies the other's line.
+    other_adr = "docs/decisions/2026-09/20260902-older.md"
+    older = OLD_TEXT.replace("ADR-old", "ADR-older").replace("2026-09-01", "2026-09-02")
+    write(OLD_ADR, OLD_TEXT)
+    write(other_adr, older)
+    proposal = _superseding(workspace, "adjacent", "Pick A", "[ADR-old, ADR-older]")
+    padr = proposal.parent / "decisions/PADR-pick-a.md"
+    text = padr.read_text(encoding="utf-8")
+    joined = "for Pick A.\nSupersedes in part `ADR-older`"
+    padr.write_text(text.replace("for Pick A.\n\nSupersedes in part `ADR-older`", joined, 1), encoding="utf-8")
+    assert joined in padr.read_text(encoding="utf-8")
+    accept(proposal)
+
+    handoff_proposal(workspace, "adjacent", today=TODAY)
+
+    for path, target, original in ((OLD_ADR, "ADR-old", OLD_TEXT), (other_adr, "ADR-older", older)):
+        assert (workspace / path).read_text(encoding="utf-8") == original.replace(
+            f"# [{target}] Old\n",
+            f"# [{target}] Old\n\nSuperseded in part by `ADR-pick-a`: the `parser` choice for Pick A.\n",
+            1,
+        )
+
+
 @pytest.mark.contract("CAP-DLV-proposal-planning#roll-back-a-failed-write")
 def test_a_failed_write_restores_the_pointed_adr(workspace: Path, write: Write) -> None:
     write(OLD_ADR, OLD_TEXT)

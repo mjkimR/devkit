@@ -8,7 +8,7 @@ target: .devkit/managed/spec/skills/spec/references/planning.md (step 3) and the
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: dismissed
 created_at: 2026-12-07
 ---
 
@@ -55,3 +55,5 @@ Replaces **<current name>**.; keep the current rule until the change lands."
 PROP-opt-in-contract-evidence proposal.md section 3: "Remove [review] parsing, status handling, RULE_REVIEW_TESTED,
 and --status review from ... CAP-DOCS-contract-evidence"
 ```
+
+- **Disposition**: feedback-hygiene session (dev-feedback-hygiene-fixes): obsolete; Planning now writes rule changes as drafts in `target-docs.md` and changes no capability file, so sibling `Replaces` drafts cannot conflict at merge, and citing a dependency still in Planning is covered by the Planning procedure (step 3). New evidence would be a Development spec-sync that cannot apply a sibling rule draft because its dependency already replaced the rule.

@@ -48,6 +48,7 @@ After changing `packages/devkit-viewer/frontend/` (see [viewer](reference/viewer
 ```bash
 just viewer install        # npm ci
 just viewer lint           # prettier --check
+just viewer format         # prettier --write; applies what lint reports
 just viewer check          # svelte-check, warnings fail
 just viewer test           # vitest
 just viewer build          # rebuild the committed page; commit it with the sources

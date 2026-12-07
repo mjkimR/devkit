@@ -8,7 +8,7 @@ target: devkit workflow envelope commit
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-07
 ---
 
@@ -44,3 +44,5 @@ created_at: 2026-12-07
 [ERROR]  (ENVELOPE_COMMIT_FAILED) git --literal-pathspecs failed ...: [ERROR]  (GATE_VERIFY_NOT_RUN) verification could not run: uv run devkit sync --check
   > [ERROR]  (GIT_FAILED) git check-ignore failed ...: fatal: .devkit/config.local.toml: pathspec magic not supported by this command: 'literal'
 ```
+
+- **Disposition**: session dev-feedback-hygiene-fixes (`packages/devkit/src/devkit_agt/features/workflow/repositories/envelope_commit.py`): the commit call no longer passes `--literal-pathspecs`, so hooks no longer inherit `GIT_LITERAL_PATHSPECS=1`; verified by `test_hooks_run_without_literal_pathspec_magic` (a pre-commit hook running `git check-ignore`), red before and green after.

@@ -8,7 +8,7 @@ target: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/decom
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: promoted
 created_at: 2026-12-07
 ---
 
@@ -50,3 +50,5 @@ created_at: 2026-12-07
 - UC-keep-the-living-spec-consistent: edited by PROP-decouple-planned-rule-markers and PROP-living-spec-guidance-cleanup.
 - ADR-planned-direction-placement: revised by three children (clause 7, the marker clauses, clause 9).
 ```
+
+- **Disposition**: PROP-execution-size-xl-screening (Source feedback): the decomposer assigns each parent design item to exactly one child, and other children touching it name it as a Non-Goal citing the owner.

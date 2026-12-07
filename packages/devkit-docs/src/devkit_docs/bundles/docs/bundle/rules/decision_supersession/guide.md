@@ -27,7 +27,8 @@ findings unresolved; repair the recorded decision relationship and rerun `devkit
 8. Copy the statement's source text into one earlier ADR pointer. Whitespace and wrapping may differ; inline code
    and links must match. A mismatch is reported once per pair at the first pointer if its file is targeted, else
    at the statement. Missing pointers retain the metadata finding. PADRs and wholly superseded targets are exempt
-   from pointer-text comparison. A whole target is exempt from missing-statement checks too.
+   from pointer-text comparison. A target already `status: superseded` is exempt from missing-statement checks
+   too; a target this decision wholly replaces still needs the statement `decision-writing` Supersession describes.
 
 ## Example
 
@@ -43,7 +44,8 @@ ADR-example-new records `supersedes: [ADR-example-old]` and this Decision Outcom
 Supersedes in part `ADR-example-old`: the retry policy.
 ```
 
-Each statement or pointer is a paragraph or list item; its text stops at a blank line, next item or heading.
+Each statement or pointer is a paragraph or list item; its text stops at a blank line, next item, heading or next
+statement or pointer line.
 Source text includes code spans.
 
 ## Configuration

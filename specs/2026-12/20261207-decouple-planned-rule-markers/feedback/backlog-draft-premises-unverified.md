@@ -8,7 +8,7 @@ target: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/ref
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: promoted
 created_at: 2026-12-07
 ---
 
@@ -49,3 +49,5 @@ Draft: "A 9-step unmerged rejection procedure ... introduced to keep shared-capa
 Draft: drift-reconciliation skips planned rules -> it reads [planned: <ID>] as accepted direction.
 Milestone exit lists retiring settle-conflicts and the rejection procedure on these premises.
 ```
+
+- **Disposition**: PROP-execution-size-xl-screening (Source feedback): Backlog drafts, milestone exit items and decomposer children cite the source of head-pinned counts or claims, or mark them unverified; Planning's first-turn recheck stays the proof.
