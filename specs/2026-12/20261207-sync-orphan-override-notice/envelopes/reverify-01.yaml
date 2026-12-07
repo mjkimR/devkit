@@ -1,0 +1,22 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T09:39:21.108638Z'
+status: completed
+review: review-01.yaml
+summary: 'Worker verified both P3 fixes: plan.md §3 now states the two-argument orphaned_advisory, the comma message and the per-installed-bundle [DETAIL] rule; test_override_orphaned.py adds dry-run and locked parametrized cases and an unloadable-bundle case (8 passed, ruff and pyright clean). Medium effort: no repeat reviewer call, scope unchanged.'
+findings:
+- issue: plan.md §3 orphaned_advisory signature and message no longer match the code (two arguments, comma wording, per-installed-bundle [DETAIL] override remove commands not mentioned)
+  evidence: specs/2026-12/20261207-sync-orphan-override-notice/plan.md:60; packages/devkit-dist/src/devkit_dist/features/distribution/services/installation/overrides.py:160
+  failure_condition: A reader taking plan.md §3 as the design record gets the wrong signature and message and misses the [DETAIL] contract
+  suggested_action: Update plan.md §3 to the actual signature, message and [DETAIL] rule
+  resolution: resolved
+  severity: P3
+- issue: No regression test for the unusable-bundle skip and for the warning under --locked and plain --dry-run, both stated in the new CAP-DIST-workspace-ownership §3 bullet
+  evidence: docs/capabilities/distribution/CAP-DIST-workspace-ownership.md:241; packages/devkit-dist/tests/integration/features/distribution/test_override_orphaned.py
+  failure_condition: Dropping skip= or moving the notice behind the locked/dry-run branch would pass the suite
+  suggested_action: Add integration tests for locked=True, dry_run=True and a Discovered input with an unusable bundle holding a recorded override
+  resolution: resolved
+  severity: P3
+checks: {}
