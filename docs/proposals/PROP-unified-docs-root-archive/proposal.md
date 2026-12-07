@@ -27,39 +27,134 @@ workflow: sdd-proposal
 
 ## 1. Background & Hypothesis
 
-An agent browsing a kind directory or running a scoped text search should find the current documents. An agent following an old decision should still be able to open the cited contract in the checkout. The document model already gives retired capabilities, use cases, UX, architecture, designs, domain and operations documents historical browsing behavior and resolvable IDs (`docs/capabilities/documents/CAP-DOCS-document-model.md:92`). A default listing filter cannot remove these files from a directory listing or a raw text search.
+An agent browsing a kind directory or running a scoped text search should find the current documents. An agent following an old decision should still be able to open the cited contract in the checkout. The document model already hides retired capabilities, use cases, UX, architecture, design, domain and operations documents from default browsing, and keeps their IDs resolvable (`CAP-DOCS-document-model#terminal-statuses`). A default listing filter cannot remove these files from a directory listing or a raw text search.
 
-Archive the original file under its own docs root. For example, moving a capability out of `docs/capabilities/` removes it from a search limited to that directory. Its declared ID, aliases and rule slugs should still lead to the same text. An unfiltered repository-wide search will still find its contents.
+Archive the original file under its own docs root. A capability moved out of `docs/capabilities/` then drops out of a search limited to that directory. Its declared ID, aliases and rule slugs still lead to the same text. An unfiltered repository-wide search still finds its contents.
+
+Milestones already keep history apart, but under another convention: each roadmap root has a flat `_archive/` (`ADR-roadmap-and-milestones-ledger`). This proposal moves both to one archive per docs root.
+
+At Planning HEAD no Living Spec document is retired. The only content to migrate is the ten done milestones in `docs/roadmap/_archive/` (`MAT-archive-planning-evidence`).
 
 ## 2. Technical Spike Questions
 
-1. Should `RULE-id-convention` require both directions of the placement invariant for Living Specs (retired under the archive, planned or active outside it), or permit an explicitly retained in-place document? Mandatory terminal placement for milestones is the comparison case (`docs/capabilities/governance/CAP-GOV-spec-rules.md:598`).
-2. Which operation owns a move and its inverse? Compare explicit `retire`, `archive` and `restore` commands with workflow-driven moves or fix tooling. The docs command registry exposes lookup and inspection operations (`packages/devkit-docs/src/devkit_docs/cli.py:17`). Determine how a collision or interrupted move leaves a retryable state.
-3. Which evidence can identify the original document when a legacy reconcile path has been reused or matches both active and archived candidates? Define the diagnostic when identity cannot be established. Test an explicit ID against a conflicting path.
-4. How should the move discover and repair incoming links and links from a bundle to files elsewhere in the repository, including `../../../../packages/...`? A concrete source link occurs at `docs/designs/delivery/DESIGN-proposal-handoff/design.md:27`. Distinguish links tooling can repair from those that require review.
-5. Can the roadmap migration ship and roll back independently after the logical-path contract lands? Compare a final migration wave in this spec with a separately verifiable proposal. Keep both outcomes within the agreed archive design.
-6. What evidence permits an explicit purge of an unimplemented planned document or a same-prefix replacement that absorbs an old ID as an alias? Check active dependencies, rule slugs and citations in both accepted and superseded ADRs. Define how to prove each still resolves to the intended clause, or how its historical source is preserved, before allowing deletion.
+Planning settled every question; the Planning decisions section records the outcome.
+
+1. Should `RULE-id-convention` require both directions of the placement invariant for Living Specs (retired under the archive, planned or active outside it), or permit an explicitly retained in-place document? **Settled by the user: both directions, as for milestones.**
+2. Which operation owns a move and its inverse? Compare explicit `retire`, `archive` and `restore` commands with workflow-driven moves or fix tooling. Determine how a collision or interrupted move leaves a retryable state. **Settled: `PADR-archive-moves-by-author`.**
+3. Which evidence identifies the original document when a legacy reconcile path was reused or matches both an active and an archived candidate? Define the diagnostic when identity cannot be established. **Settled: `PADR-docs-root-archive-placement`, by a deterministic counterpart path.**
+4. How should the move discover and repair incoming links and links from a bundle to files elsewhere in the repository, such as `../../../../packages/...` (`DESIGN-proposal-handoff`)? Distinguish links tooling can repair from those that need review. **Settled: `PADR-archive-moves-by-author`.**
+5. Can the roadmap migration ship and roll back independently after the logical-path contract lands? Compare a final migration wave in this spec with a separately verifiable proposal. **Settled by the user: the final wave of this proposal, landing as one commit that can be reverted on its own.**
+6. What evidence permits an explicit purge of an unimplemented planned document, or a same-prefix replacement that absorbs an old ID as an alias? **Settled: out of scope. Deletion stays governed as today.**
 
 ## 3. Proposed Design & Impact
 
-**Path and identity.** Put retired `CAP`, `UC`, `UX`, `ARCH`, `DESIGN`, `DOMAIN` and `OPS` documents under `<docs-root>/_archive/<kind>/<original remainder>` by default. Keep the seven original kind directories and every area, bundle and filename below them. Use `docs/_archive/` for global files and `docs/packages/<name>/_archive/` for a registered namespace. Determine namespace membership from the physical docs root (`docs/capabilities/documents/CAP-DOCS-namespaces.md:20`). For layout checks, strip only the `_archive/` immediately inside that root. Read files, return resolved paths and open viewer blobs at their physical locations.
+`target-docs.md` holds the rule drafts and their owner documents.
 
-**Index and governance.** Keep archived IDs and aliases in the same repository-wide index. Preserve incoming references and `#rule` resolution, including historical ADR citations. Apply existing status-based visibility in list and search. The index walks docs recursively (`packages/devkit-docs/src/devkit_docs/features/documents/repositories/index.py:137`), while the governance checks select category directories (`packages/devkit-docs/src/devkit_docs/features/governance/usecases/id_convention.py:397` and `packages/devkit-docs/src/devkit_docs/features/governance/usecases/spec_format.py:331`). Explicitly scan the archive at every supported docs root in both `RULE-id-convention` and `RULE-spec-format`. Use the logical path for kind, area, bundle and entrypoint eligibility. Exercise namespace mapping and entrypoint eligibility at `packages/devkit-docs/src/devkit_docs/features/documents/services/namespaces.py:109` and `packages/devkit-docs/src/devkit_docs/features/governance/services/entrypoint_paths.py:27`. A malformed archived document must produce the same applicable finding as its in-place counterpart under the same targeting and history policy.
+**Path and identity.**
 
-**Moves and support.** Move each `DESIGN-<slug>/` bundle intact. Move a DOMAIN or OPS document with its adjacent `<ROLE-ID>/artifacts/` subtree (`docs/capabilities/documents/CAP-DOCS-document-model.md:278`). Preserve support ownership, relative links within the bundle and the destinations of links crossing its boundary. Check repaired Markdown links with `RULE-markdown-link` (`packages/devkit/src/devkit_agt/features/rules/services/builtins/markdown_link/rule.py:122`). A destination collision must stop the move without overwriting files or leaving a partially moved bundle.
+- Placement:
+  - A retired `CAP`, `UC`, `UX`, `ARCH`, `DESIGN`, `DOMAIN` or `OPS` document MUST live at `<docs-root>/_archive/<kind-directory>/<original remainder>`.
+  - A planned or active document MUST NOT live under `_archive/`.
+  - Milestones follow the same rule.
+- Every area, bundle and filename below the kind directory is kept.
+- Global files use `docs/_archive/`, and a registered namespace uses `docs/packages/<name>/_archive/`. Namespace membership follows the physical docs root (`CAP-DOCS-namespaces` 3.2).
 
-**Spec compatibility.** Preserve `reconcile.md`'s `file` as the historical path used to verify a change (`packages/devkit-spec/src/devkit_spec/features/governance/usecases/reconcile_contract.py:141`). New entries may also record an `id` for an ID-bearing target. Teach `entrypoints derive` to resolve archived targets for both record forms. Its current lookup uses the normalized path (`packages/devkit-spec/src/devkit_spec/features/entrypoints/services/derive.py:85`). Verify a completed bundle with an unambiguous legacy path yields the same document and entrypoint after the move, without rewriting completed bundles.
+The *logical path* is the physical path with the one `_archive/` segment directly inside its docs root removed.
 
-**Viewer.** Apply the logical path in `localDocsPath`, `bookGroup`, `isArtifactPath`, `formalArea` and `supportRoot` when classifying a document. Use the physical path to open the anchor and its support files (`packages/devkit-viewer/frontend/src/api/identity.ts:13` and `packages/devkit-viewer/frontend/src/api/documents.ts:341`). Verify Book grouping, area, namespace, history filtering and ID navigation at global and package roots. A supporting Markdown file must remain attached to its parent.
+- Kind, area, bundle, layout grammar and entrypoint eligibility are judged on the logical path.
+- Reads, returned paths, reported locations and viewer blobs use the physical path.
+- A new helper computes the logical path. `unnamespaced` (`packages/devkit-docs/src/devkit_docs/base/layout.py:40`) stays unchanged because it also feeds the scope of planned rules.
 
-**Roadmap migration.** Place `done` and `dropped` milestones at `<docs-root>/_archive/roadmap/MS-<slug>.md`. Keep `planned` and `active` milestones at `<docs-root>/roadmap/MS-<slug>.md`. Migrate the ten tracked global files from `docs/roadmap/_archive/` (baseline `1b4b571e475ee34ddfd2ba67148607b65f206fb7`, count with `git ls-files 'docs/roadmap/_archive/MS-*.md' | wc -l`). Preserve each filename, ID, aliases, status, dependencies and completion assertions. Update both roadmap readers (`packages/devkit-viewer/src/devkit_viewer/features/browse/repositories/worktree.py:190` and `packages/devkit-viewer/frontend/src/api/milestones.ts:35`). Update placement checks and the Backlog close/drop/reopen instructions (`packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/backlog.md.jinja:80` and `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/milestone-completion.md:27`). Cover both roots in tests for history enumeration, dependency resolution, placement and reopening. Supersede only the archive-placement clauses of `ADR-roadmap-and-milestones-ledger` (`docs/decisions/2026-11/20261102-roadmap-and-milestones-ledger.md:208`) and `ADR-namespace-milestone-roots` (`docs/decisions/2026-11/20261104-namespace-milestone-roots.md:58`).
+**Index and governance.** The index needs no change: it already walks `docs/` recursively and derives kind from the ID prefix (`packages/devkit-docs/src/devkit_docs/features/documents/repositories/index.py:137`). Archived IDs, aliases, incoming references, `#rule` resolution and status-based history in list and search keep working.
 
-**Size and sequence.** Estimate `L` for three dependent waves under the Backlog rubric (`.agents/skills/spec/references/backlog.md:18`). First verify the shared path and identity cases at both roots. Then implement and verify governance and move handling, reconcile compatibility, and the Python and TypeScript viewer readers as independent implementation bundles against that contract. Finally run the content-preserving milestone migration with the updated procedures and verify the migrated checkout end to end. High Planning effort covers the identity and split decisions. High Development effort covers coordinated readers, migration safety and verification.
+Today `RULE-id-convention` and `RULE-spec-format` select only fixed kind directories (`packages/devkit-docs/src/devkit_docs/features/governance/usecases/id_convention.py:397`, `packages/devkit-docs/src/devkit_docs/features/governance/usecases/spec_format.py:331`). After the change:
 
-**Scope Excluded.** Automatic deletion during hygiene, bulk edits to completed spec bundles, and lifecycle changes for ADRs, proposals, feedback or materials are outside this feature. Permanent deletion remains an explicit exception subject to the evidence in question 6. This proposal does not authorize a repository-wide purge.
+- Both rules scan the archive at every supported docs root and check each file against its logical layout.
+- An archived document gets the same findings and fixes as its in-place counterpart.
+- A new non-fixable `RULE-id-convention` error reports placement that disagrees with status, in either direction. This rule ships to consumer projects: a consumer that keeps a retired document in place gets that error and moves the file.
+- Entrypoint eligibility (`packages/devkit-docs/src/devkit_docs/features/governance/services/entrypoint_paths.py:27`) uses the logical path, so a retired document keeps its entrypoint checks.
+
+Only whole archived documents keep their rule slugs. A rule replaced inside an active capability is deleted when its `Replaces` draft is delivered (`ADR-planned-direction-placement`). Archive placement does not change that.
+
+**Moves and support.** The author moves the document with `git mv` in the commit that sets or clears its terminal status (`PADR-archive-moves-by-author`).
+
+- A `DESIGN-<slug>/` bundle moves whole. A DOMAIN or OPS document moves with its adjacent `<ROLE-ID>/artifacts/` subtree.
+- Relative links that cross the moved boundary are repaired in the same commit, and `RULE-markdown-link` reports any that remain broken.
+- `--fix` repairs only Markdown targets with a unique basename. Links to source files, such as those in `DESIGN-proposal-handoff`, are repaired by hand.
+- `git mv` refuses an existing destination, so a collision overwrites nothing.
+- A partial move stays visible in `git status` and in the placement check.
+
+No archive or restore command is added, and no fix moves a file.
+
+**Spec compatibility.** `reconcile.md` keeps `file` as the historical path, and no entry gains an `id`. When a target file is missing, `devkit spec entrypoints derive` binds its counterpart across the archive boundary, in either direction (`packages/devkit-spec/src/devkit_spec/features/entrypoints/services/derive.py:89`).
+
+The counterpart is unambiguous: both paths would carry the same filename-derived ID, and `RULE-id-convention` already reports duplicates. Completed bundles are never rewritten. At Planning HEAD the only completed targets that move are four milestone paths. Derive already skips them because milestones are not entrypoint-bearing.
+
+**Viewer.** `localDocsPath`, `bookGroup`, `isArtifactPath` and `formalArea` classify a document by its logical path (`packages/devkit-viewer/frontend/src/api/identity.ts:13`, `packages/devkit-viewer/frontend/src/api/documents.ts:341`). `supportRoot` and every blob read keep the physical path.
+
+Verify Book grouping, area, namespace, history filtering, ID navigation and support attachment at the global and package roots. Regenerate the tracked built asset under `packages/devkit-viewer/src/devkit_viewer/static/assets/`.
+
+**Roadmap migration.** Done and dropped milestones live at `<docs-root>/_archive/roadmap/MS-<slug>.md`. Planned and active ones stay at `<docs-root>/roadmap/MS-<slug>.md`.
+
+Move the ten tracked files from `docs/roadmap/_archive/`. `git ls-files 'docs/roadmap/_archive/MS-*.md' | wc -l` counts 10 at Planning HEAD. Each file keeps its filename, ID, aliases, status, dependencies and completion assertions.
+
+The final wave lands as one migration commit. It holds the renames and these milestone-specific changes:
+
+- the placement predicate (`packages/devkit-docs/src/devkit_docs/features/documents/models/milestones.py:8`);
+- both viewer roadmap readers (`packages/devkit-viewer/src/devkit_viewer/features/browse/repositories/worktree.py:190`, `packages/devkit-viewer/frontend/src/api/milestones.ts:10`);
+- the proposal roadmap reader (`packages/devkit-spec/src/devkit_spec/features/proposals/usecases/roadmap.py:26`);
+- the Backlog close, drop and reopen guidance (`packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/backlog.md.jinja:80`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/milestone-completion.md:29`);
+- the milestone tests.
+
+Reverting that commit restores the current milestone layout without touching the Living Spec archive. A reader switched apart from the files would hide done milestones in the viewer without an error, so they land together.
+
+Tests cover history enumeration, dependency resolution, placement and reopening at both roots. Supersede in part only the archive-placement clauses of `ADR-roadmap-and-milestones-ledger`, `ADR-namespace-milestone-roots` and `ADR-viewer-namespace-roadmap-discovery`.
+
+**Size and sequence.** `L`: three dependent waves (`packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/backlog.md.jinja`, size estimates).
+
+1. The logical-path helper and its identity cases at both roots.
+2. Independent bundles against that helper: governance and placement, derive compatibility, the Python viewer reader, and the TypeScript viewer classifiers.
+3. The milestone migration commit and an end-to-end check of the migrated checkout.
+
+High Development effort covers a distributed rule contract that consumer projects run, coordinated readers and migration safety.
+
+**Scope Excluded.**
+
+- Archive, restore or purge commands, and any fix that moves a file.
+- Deletion rules: permanent deletion stays governed as today. The Doc-first lane deletes planned documents, and `RULE-document-reference` reports an unresolved ID even in historical documents.
+- Automatic deletion during hygiene.
+- Bulk edits to completed spec bundles.
+- An `id` field in reconcile targets.
+- Lifecycle changes for ADRs, proposals, feedback or materials.
 
 ## 4. Lifecycle & Retirement Criteria
 
-Advance to acceptance after Planning settles the open decisions, records the placement change and demonstrates a safe migration order. Hand the accepted proposal to Development through the proposal workflow. If rejected, retire the draft through Backlog and retain the rejection rationale when it represents a lasting decision (`packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/workflows/sdd-proposal.md:109`).
+Advance to acceptance after Planning settles the open decisions, records the placement change and demonstrates a safe migration order. Hand the accepted proposal to Development through the proposal workflow. If the proposal is rejected, retire the draft through Backlog. Keep the rejection rationale when it represents a lasting decision (`packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/workflows/sdd-proposal.md:109`).
 
-Delivery is complete when active kind directories exclude moved files, archived documents resolve to their physical paths, and governance fixtures expose errors under both archive roots. Verify a legacy reconcile target, an archived design with support, a citation to a capability rule, a destination collision, and the migrated milestone set on the same checkout.
+Delivery is complete when all of the following hold on the same checkout:
+
+- Kind directories exclude archived files.
+- Archived documents resolve to their physical paths.
+- Governance fixtures report the same findings under both archive roots, plus placement errors in both directions.
+- A completed bundle's legacy reconcile target derives the same document after a move.
+- An archived design keeps its support files attached in the viewer.
+- A citation to a rule of an archived capability resolves.
+- The ten milestones are migrated with unchanged content.
+
+## Planning decisions
+
+- **Placement and identity**: `PADR-docs-root-archive-placement`.
+  - One `<docs-root>/_archive/<kind-directory>/` convention covers the seven Living Spec kinds and milestones.
+  - Layout is judged on the logical path, and the index is unchanged.
+  - The user decided (q1) that placement is required in both directions, as for milestones.
+  - It supersedes in part three ADRs. The draft had missed `ADR-viewer-namespace-roadmap-discovery`.
+- **Moves**: `PADR-archive-moves-by-author`.
+  - The author runs `git mv` in the commit that changes the status, guarded by the `RULE-id-convention` placement check and `RULE-markdown-link`.
+  - No command is added, and no fix moves a file.
+  - Evidence: the Q2 table in `MAT-archive-planning-evidence`.
+- **Roadmap sequencing**: the user decided (q2) that the migration stays in this proposal as its final wave and lands as one commit that can be reverted on its own.
+- **Legacy reconcile identity (Q3)**: derive maps a missing target to its counterpart path. The draft's optional reconcile `id` is dropped. A reused legacy path cannot coexist with its archived counterpart without a duplicate-ID error, so no new diagnostic is needed.
+- **Links (Q4)**: the mover repairs links. `RULE-markdown-link` and `RULE-document-reference` are the checks, and no link-rewrite tooling is added.
+- **Purge (Q6)**: out of scope.
+- **Milestone path mapping**: for every kind, placement is the logical layout, and a file is archived exactly when its status is terminal. A plain strip fed into the current milestone predicate would reject every migrated file, so the predicate changes in the migration commit.
+- **Corrected citations**: the Backlog close guidance is at `milestone-completion.md:29`. The size rubric is cited from its source bundle, not from the projected `.agents/` copy.
