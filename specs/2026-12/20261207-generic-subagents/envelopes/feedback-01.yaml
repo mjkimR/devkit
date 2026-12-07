@@ -1,0 +1,10 @@
+kind: feedback
+stage: collect-feedback
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T08:30:44.857895Z'
+status: completed
+summary: 'Session swept: two observations recorded under feedback/ (config template help names spec:scout; sync silent on an override of a removed asset); no duplicates found by docs search.'
+findings: []
+checks:
+  swept: PASS recorded=2 duplicates=0
