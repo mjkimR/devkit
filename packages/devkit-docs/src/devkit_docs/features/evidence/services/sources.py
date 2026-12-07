@@ -113,11 +113,11 @@ def source_tests(name: str, written: EvidenceIndex, canonical: Mapping[str, str]
 
 def merge(pytest: EvidenceIndex, sources: Sequence[tuple[int, Mapping[str, Sequence[EvidenceTest]]]]) -> EvidenceIndex:
     """One index: the pytest tests of each rule first, then each source's in the order given; ``collected`` is the sum
-    of the pytest items and each source's ``collected``."""
+    of the pytest items and each source's ``collected``; ``invalid`` is the pytest run's (a source's is not read)."""
     rules: dict[str, list[EvidenceTest]] = {rule: list(tests) for rule, tests in pytest.rules.items()}
     collected = pytest.collected
     for count, tests_by_rule in sources:
         collected += count
         for rule, tests in tests_by_rule.items():
             rules.setdefault(rule, []).extend(tests)
-    return EvidenceIndex(collected, {rule: tuple(tests) for rule, tests in rules.items()})
+    return EvidenceIndex(collected, {rule: tuple(tests) for rule, tests in rules.items()}, pytest.invalid)

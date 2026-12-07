@@ -82,8 +82,8 @@ def _echo_rule(lookup: RuleLookup) -> None:
 def show_cmd(ids: tuple[str, ...], workspace_root: str | None, output_format: str) -> None:
     """Show each capability rule CAP-X#slug: its computed status, cited decisions, entrypoints, tests and text.
 
-    Status is planned or partial by the rule's marker, else implemented when a collected contract test counts, else
-    review by its marker, else unverified. One pytest --collect-only run serves every RULE_ID; when it cannot run, the lookup is printed without
+    Status is planned or partial by the rule's marker, else linked when a collected contract test counts, else
+    unlinked. One pytest --collect-only run serves every RULE_ID; when it cannot run, the lookup is printed without
     tests and with only the marker's status. Pass several RULE_IDs in one call.
     """
     shown = ShowRulesUseCase().execute(resolve_root(workspace_root), ids)

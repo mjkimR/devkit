@@ -8,21 +8,21 @@ plan: PLAN-opt-in-contract-evidence
 
 ## Phase 1: Plugin and index
 
-- [ ] **Task 1.1**: Warning validation, escalation, project lookup warning, strict option and the `invalid` index list in the plugin, with plugin tests
+- [x] **Task 1.1**: Warning validation, escalation, project lookup warning, strict option and the `invalid` index list in the plugin, with plugin tests
   - **_Boundary**: `packages/devkit-docs/src/devkit_docs/adapters/pytest_plugin.py`, `packages/devkit-docs/src/devkit_docs/features/evidence/usecases/validate.py`, `packages/devkit-docs/src/devkit_docs/features/evidence/usecases/index.py`, `packages/devkit-docs/src/devkit_docs/features/evidence/services/index.py`, `packages/devkit-docs/src/devkit_docs/features/evidence/models/evidence.py`, `packages/devkit-docs/tests/integration/adapters/test_pytest_plugin.py`, `packages/devkit-docs/tests/unit/features/evidence/`
   - _Requirements: AC-06, AC-07, AC-08, AC-09, AC-10_
   - **Verification**: `uv run pytest packages/devkit-docs/tests/integration/adapters/test_pytest_plugin.py packages/devkit-docs/tests/unit/features/evidence`
 
 ## Phase 2: Evidence report and lookup
 
-- [ ] **Task 2.1**: Link-presence status, retired `--status` values, area summary and `EVIDENCE_MARKER_INVALID` in `devkit docs evidence` and `devkit docs show`, with tests
+- [x] **Task 2.1**: Link-presence status, retired `--status` values, area summary and `EVIDENCE_MARKER_INVALID` in `devkit docs evidence` and `devkit docs show`, with tests
   - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/evidence/`, `packages/devkit-docs/tests/integration/features/evidence/`, `packages/devkit-docs/tests/unit/features/evidence/`, `packages/devkit-docs/tests/e2e/features/evidence/`
   - _Requirements: AC-01, AC-02, AC-03, AC-04, AC-11_
   - **Verification**: `uv run pytest packages/devkit-docs/tests/integration/features/evidence packages/devkit-docs/tests/unit/features/evidence`
 
 ## Phase 3: Retire the review marker
 
-- [ ] **Task 3.1**: Remove the `review` keyword from the rule parser and the `SPEC_REVIEW_MALFORMED` hygiene notice, with parser and hygiene tests
+- [x] **Task 3.1**: Remove the `review` keyword from the rule parser and the `SPEC_REVIEW_MALFORMED` hygiene notice, with parser and hygiene tests
   - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/documents/`, `packages/devkit-docs/tests/unit/features/documents/test_rule_markers.py`, `packages/devkit-spec/src/devkit_spec/base/errors.py`, `packages/devkit-spec/src/devkit_spec/features/governance/usecases/hygiene.py`, `packages/devkit-spec/tests/integration/features/governance/test_hygiene.py`
   - _Requirements: AC-05_
   - **Verification**: `uv run pytest packages/devkit-docs/tests/unit/features/documents/test_rule_markers.py packages/devkit-spec/tests/integration/features/governance/test_hygiene.py`

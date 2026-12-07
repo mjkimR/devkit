@@ -4,11 +4,14 @@ The index is the JSON object ``--contract-index PATH`` writes after a ``--collec
 (``CAP-DOCS-contract-evidence``)::
 
     {"version": 1, "collected": <items collected>,
-     "rules": {"<CAP ID>#<slug>": [{"node": ..., "counted": true, "reason": null, "conditional": false}, ...]}}
+     "rules": {"<CAP ID>#<slug>": [{"node": ..., "counted": true, "reason": null, "conditional": false}, ...]},
+     "invalid": [{"node": ..., "argument": ..., "code": ..., "message": ...}, ...]}
 
 Rule IDs are canonical (a marker written with a document alias is listed under the current document ID); each rule's
-tests keep collection order. Nothing stores the index: it exists only as the file the option names. An evidence
-source writes the same object with its rule IDs as its tests write them (``CAP-DOCS-contract-evidence`` section 3.7).
+tests keep collection order. ``invalid`` lists every invalid or unresolved marker argument in collection order
+(``ADR-warning-contract-validation``); the plugin always writes it and a reader accepts an index without it. Nothing
+stores the index: it exists only as the file the option names. An evidence source writes the same object with its
+rule IDs as its tests write them (``CAP-DOCS-contract-evidence`` section 3.7).
 """
 
 from __future__ import annotations
@@ -70,11 +73,38 @@ class EvidenceTest:
 
 
 @dataclass(frozen=True)
+class InvalidLink:
+    """One invalid or unresolved ``contract`` marker argument: the test's node ID, the argument as shown, and the
+    code and message of its error; its link was dropped."""
+
+    node: str
+    argument: str
+    code: str
+    message: str
+
+    def to_dict(self) -> dict[str, object]:
+        return {"node": self.node, "argument": self.argument, "code": self.code, "message": self.message}
+
+    @classmethod
+    def from_dict(cls, data: object) -> InvalidLink:
+        if not isinstance(data, dict):
+            raise ValueError("an invalid entry is not an object")
+        entry: dict[str, Any] = data
+        values = [entry.get(key) for key in ("node", "argument", "code", "message")]
+        if not all(isinstance(value, str) for value in values):
+            raise ValueError(f"malformed invalid entry {entry!r}")
+        node, argument, code, message = values
+        return cls(node, argument, code, message)  # type: ignore[arg-type]
+
+
+@dataclass(frozen=True)
 class EvidenceIndex:
-    """The collected index: how many items the collection gathered and the tests of each canonical rule ID."""
+    """The collected index: how many items the collection gathered, the tests of each canonical rule ID and the
+    invalid marker arguments whose links were dropped."""
 
     collected: int
     rules: Mapping[str, tuple[EvidenceTest, ...]]
+    invalid: tuple[InvalidLink, ...] = ()
 
     def tests(self, rule_id: str) -> tuple[EvidenceTest, ...]:
         return self.rules.get(rule_id, ())
@@ -84,11 +114,13 @@ class EvidenceIndex:
             "version": INDEX_VERSION,
             "collected": self.collected,
             "rules": {rule: [test.to_dict() for test in tests] for rule, tests in self.rules.items()},
+            "invalid": [item.to_dict() for item in self.invalid],
         }
 
     @classmethod
     def from_dict(cls, data: object) -> EvidenceIndex:
-        """The index ``to_dict`` wrote; ``ValueError`` for any other value or another ``version``."""
+        """The index ``to_dict`` wrote, ``invalid`` optional; ``ValueError`` for any other value or another
+        ``version``."""
         if not isinstance(data, dict):
             raise ValueError("the index is not a JSON object")
         index: dict[str, Any] = data
@@ -104,4 +136,7 @@ class EvidenceIndex:
             if not isinstance(tests, list):
                 raise ValueError(f"the tests of {rule} are not a list")
             parsed[rule] = tuple(EvidenceTest.from_dict(test) for test in tests)
-        return cls(collected, parsed)
+        invalid = index.get("invalid", [])
+        if not isinstance(invalid, list):
+            raise ValueError("the invalid entry is not a list")
+        return cls(collected, parsed, tuple(InvalidLink.from_dict(item) for item in invalid))
