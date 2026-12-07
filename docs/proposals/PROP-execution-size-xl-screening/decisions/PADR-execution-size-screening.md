@@ -26,7 +26,7 @@ Trust workers and orchestrators to adjust estimates; encourage parallel executio
 ## 4. Decision Outcome
 
 - `size` is an advisory bundle/wave estimate that the Host, a planning worker or an orchestrator may revise; no lifecycle step reads it. → `CAP-DLV-proposal-planning` §3 (MUST NOT gate).
-- Splitting rests on the Host's Backlog screen for mixed task kinds or independently shippable goals, the user's decision and the recorded `needs_decompose: true`, whose refusals stay. → `CAP-DLV-proposal-planning` §3 (MUST).
+- Splitting rests on the Host's Backlog screen for mixed task kinds or independently shippable goals, the user's decision and the recorded `needs_decompose: true`, whose refusals stay. → `CAP-DLV-proposal-planning` §3 (SHOULD screen; MUST keep the `needs_decompose` refusals).
 - Development continues without a hold when the verified task graph outgrows the estimate. → `CAP-DLV-delivery-workflows` §3 (MUST).
 
 ## 5. Consequences
@@ -35,4 +35,4 @@ A cohesive large change goes through one ordinary Planning and one rollback boun
 
 ## 6. Confirmation
 
-An XL draft and a malformed size start Planning, attach and pass direct acceptance like any other draft. `needs_decompose: true` is still refused at attach, plain and composed plan-accept, both handoffs and direct acceptance. A Planning return marked `needs_decompose: true` reaches `collect-feedback`.
+An XL draft and a malformed size start Planning, attach and pass direct acceptance like any other draft. `needs_decompose: true` is still refused at attach, plain and composed plan-accept, both handoffs and direct acceptance. A Planning return marked `needs_decompose: true` reaches `collect-feedback`. Bundle guidance tests assert that no eligibility rule reads size.
