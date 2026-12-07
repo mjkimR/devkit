@@ -14,10 +14,8 @@ boundaries:
     - delivery/
     - distribution/
     - documents/
-    - architecture/ARCH-04-1-ecosystem-boundaries.md
     - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/
     - packages/devkit-docs/tests/integration/bundles/docs/
-    - packages/devkit-docs/README.md
     - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/
   excludes:
     - docs/decisions/
@@ -83,9 +81,9 @@ decisions below.
 - **Q6** (settled): any workflow spawns `moonshot` by name with its own brief; no consumer contract beyond spec
   Planning is added.
 
-Open for the user (one round, `worker` envelope): how divergences are classified and raised (from the dogfood run),
-whether lacked-context divergences that expose undocumented facts become feedback, and whether the brief carries the
-user's settled decisions and sizing (`challenger-01` finding 4).
+The user's answers to the first round (`envelopes/answer-01.yaml`) add a "no better" class, route an unblocked
+genuinely better idea to a Planning decision, turn undocumented context into feedback and put the settled decisions
+and sizing in the brief. No question remains.
 
 ## 3. Proposed Design & Impact
 
@@ -107,7 +105,8 @@ Living Spec changes and rule drafts: `PROP-moonshot-designer-target`. Placement 
   - the intent or goal;
   - the acceptance criteria or success outcomes;
   - the hard invariants: secrets, destructive operations and published compatibility contracts (the Guardrails in
-    the repository's `AGENTS.md`).
+    the repository's `AGENTS.md`);
+  - in spec Planning, the user's settled decisions and sizing, as constraints without their rationale.
 - **Withheld on purpose**: steering documents, ADRs and PADRs, capabilities, architecture documents, conventions and
   source code.
 - **Isolation**: on Claude Code (v2.1.271 or later), `omitClaudeMd: true` and `tools: [WebSearch, WebFetch]` keep
@@ -123,33 +122,24 @@ Living Spec changes and rule drafts: `PROP-moonshot-designer-target`. Placement 
 ### Spec consumer: Planning
 
 - Proposal-depth Planning runs the moonshot by default on its first turn at `medium` and `high` effort, in parallel
-  with the main Planning, and finishes the classification before that turn's `challenger` pass. Skipping it takes a
-  one-line reason in that turn's `worker` summary; a `low` turn runs questions only and names the effort as its
-  reason. A missing or `unsupported` moonshot is a skip, never an alternative the runner writes itself.
-- The runner writes the brief: the goal and success outcomes in its own words, citing no repository document, and the
-  hard invariants (pending the user's answer: also the settled decisions and sizing, without rationale).
+  with the main Planning. Skipping it takes a one-line reason in that turn's `worker` summary; a `low` turn runs
+  questions only and names the effort as its reason. A missing or `unsupported` moonshot is a skip, never an
+  alternative the runner writes itself.
 - `spec` and `session` depths run it only on the user's request, because work that goes straight to a spec already
   has a clear direction.
 - It is a default step, not a gate: no mechanical gate or rule check enforces it.
-- The Planning runner (the Host in `direct` mode or the `planning-worker`) compares the two designs and classifies
-  each divergence:
-  - (a) rule-forced: an existing rule produced the difference;
-  - (b) the moonshot lacked context;
-  - (c) the moonshot design is genuinely better.
-- Only (a) and (c) go to the user, each with three choices, all on existing paths:
-  - keep the rule;
-  - a one-off exception, stated in the review or final report (`.devkit/managed/spec/AGENTS.md:40`);
-  - an ADR revision candidate, through supersession: a PADR with `supersedes` in this proposal when the rule governs
-    its design, otherwise a follow-up draft proposal.
-- Each run saves the moonshot return and the classification as the material
-  `<YYYYMMDD>-<proposal-slug>-moonshot.md` (`MAT-<proposal-slug>-moonshot`), ending with the line
-  `divergences n, raised m, adopted k` (plus `isolation: brief only` on a non-`native` host). m counts divergences
-  shown to the user; k reads `pending` until the answers fold, `0` when m is `0`, and counts the raised divergences
-  whose idea or exception entered the proposal or produced a superseding PADR or follow-up draft. These counts are
-  the data for later widening or narrowing the default.
-- The classes and choices above are as settled; the open question may add a "no better" class and fold an unblocked
-  genuinely better idea as a Planning decision (`PROP-moonshot-designer-target`, the **Divergence classes** and
-  **Unblocked better divergences** drafts).
+- The Planning runner (the Host in `direct` mode or the `planning-worker`) compares the two designs and routes each
+  divergence by its class:
+  - rule-forced (an existing rule produced the difference), or genuinely better but blocked by a rule: the user
+    question round, with three choices on existing paths: keep the rule, a one-off exception stated in the review or
+    final report (`.devkit/managed/spec/AGENTS.md:40`), or an ADR revision candidate through supersession;
+  - genuinely better and blocked by no rule: a Planning decision in `proposal.md`, shown at `plan-accept`;
+  - lacked context: counted; when the missing fact is one the Living Spec does not hold, it SHOULD become feedback in
+    the run's Planning feedback sweep;
+  - no better (the moonshot had the facts and no rule forced the choice, but its idea is not better): counted.
+- Each run saves the moonshot return and the classification as one material in `materials/`, ending with the line
+  `divergences n, raised m, adopted k` (plus `isolation: brief only` on a non-`native` host). These counts are the
+  data for later widening or narrowing the default. The counting details live in the `planning` reference.
 
 ### Planning decisions
 
@@ -168,8 +158,32 @@ Living Spec changes and rule drafts: `PROP-moonshot-designer-target`. Placement 
 - **Other consumers** (Q6): spawning by subagent name already works for any workflow
   (`CAP-DLV-delivery-roles#spawn-by-role-file`, `CAP-DLV-idea-discovery#local-delegation`); adaptive-dev stays out of
   scope (`boundaries.excludes`).
-- **Effort**: `dev_effort` stays `medium`: one new subagent asset with a projection test and Planning reference
-  edits in two packages, no persisted data or external contract.
+- **Divergence routing** (user, q1 and q2): four classes; only rule-forced and rule-blocked better divergences reach
+  the question round, an unblocked better idea becomes a Planning decision, and undocumented context becomes
+  feedback (SHOULD).
+- **Brief carries settled decisions** (user, q3): the user's direction is not a repository rule, and omitting it
+  produced a predictable lacked-context divergence in the dogfood run (D2).
+- **Slim contract** (user): capability rules state only when the moonshot runs, its brief, divergence routing and the
+  record; the subagent is one projection rule plus its host table. Operational detail moves to the `planning`
+  reference or is dropped:
+  - the adoption count semantics (`pending`, `0` when nothing is raised, set at fold, acceptance or decomposition
+    return): moved to the `planning` reference;
+  - classification before that turn's `challenger` pass: moved to the `planning` reference;
+  - the material name `<YYYYMMDD>-<proposal-slug>-moonshot.md` with `-NN` for a repeat: moved to the `planning`
+    reference;
+  - the ADR revision path (a PADR with `supersedes` in this proposal, or a follow-up draft): moved to the `planning`
+    reference;
+  - separate **Moonshot brief** and **Moonshot return** rules in `CAP-DIST-agent-projections`: folded into the single
+    projection rule and the subagent body;
+  - the **No inline moonshot** rule: folded into the run rule as its skip clause;
+  - the `CAP-DLV-proposal-planning` In-Scope addition: dropped, the rules' presence states the scope;
+  - the `CAP-DLV-delivery-roles` §4.1 note: dropped, its sentence covers the generic subagents only and stays true;
+  - the `ARCH-04-1-ecosystem-boundaries` row: dropped, it names the docs bundle's subagent class and the moonshot adds
+    no package boundary;
+  - the devkit-docs README list: dropped, an omitted line in a summary list breaks nothing.
+- **Effort**: `dev_effort` stays `medium`: the change spans two packages (a new subagent with a projection test and a
+  live isolation check, and spec Planning guidance), and the live check can change a host status; `low` is for
+  direction with nothing left to criticize.
 
 ### Non-goals
 

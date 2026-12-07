@@ -50,18 +50,20 @@ bundle is present in every development installation.
 - On Claude Code it is projected with `omitClaudeMd: true` and a tool allowlist without file reads or shell; a host
   that cannot withhold repository context gets a status other than `native`. → `CAP-DIST-agent-projections` the
   **Moonshot subagent** draft (MUST)
-- It designs from the goal, the success outcomes and the hard invariants alone, returns one alternative design and
-  its assumptions, and has no delivery authority. → `CAP-DIST-agent-projections` the **Moonshot brief** and
-  **Moonshot return** drafts (MUST)
+- It designs from its brief alone (in spec Planning: the goal, the success outcomes, the hard invariants and the
+  user's settled decisions and sizing), returns one alternative design and its assumptions, and has no delivery
+  authority. → `CAP-DIST-agent-projections` the **Moonshot subagent** draft (MUST), `CAP-DLV-proposal-planning` the
+  **Moonshot brief** draft (MUST)
 - Proposal Planning runs it by default on its first turn at `medium` and `high` effort and records a one-line reason
   to skip it, never writing the alternative itself; `spec` and `session` depth work run it only on the user's
-  request. No gate or rule check enforces either. → `CAP-DLV-proposal-planning` the **Moonshot in Planning**,
-  **No inline moonshot** and **Moonshot outside proposal Planning** drafts (MUST)
-- The Planning runner classifies each divergence and raises only those that need the user, with choices on existing
-  paths: keep the rule, a one-off exception or an ADR revision candidate through supersession. →
-  `CAP-DLV-proposal-planning` the **Divergence classes** and **Rule-forced divergences** drafts (MUST)
+  request. No gate or rule check enforces either. → `CAP-DLV-proposal-planning` the **Moonshot in Planning** and
+  **Moonshot on request** drafts (MUST)
+- The Planning runner routes each divergence by class (rule-forced, lacked context, no better, genuinely better):
+  only rule-forced and rule-blocked better ones reach the user, with choices on existing paths (keep the rule, a
+  one-off exception or an ADR revision candidate through supersession), and an unblocked better idea becomes a
+  Planning decision. → `CAP-DLV-proposal-planning` the **Divergence routing** draft (MUST)
 - Each run leaves one material in the proposal's `materials/` ending with `divergences <n>, raised <m>, adopted <k>`,
-  which handoff preserves. → `CAP-DLV-proposal-planning` the **Moonshot record** and **Adoption count** drafts (MUST)
+  which handoff preserves. → `CAP-DLV-proposal-planning` the **Moonshot record** draft (MUST)
 
 ## 5. Consequences
 

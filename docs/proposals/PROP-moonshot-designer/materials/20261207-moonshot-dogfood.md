@@ -126,4 +126,7 @@ sizing rather than by repository rules, so the run tested the classification mor
 
 ## 3. Run record
 
-divergences 8, raised 2, adopted pending, isolation: brief only
+The user adopted both raised divergences in the first answer round (`envelopes/answer-01.yaml`): D5 as q1 and D4 as
+q2.
+
+divergences 8, raised 2, adopted 2, isolation: brief only
