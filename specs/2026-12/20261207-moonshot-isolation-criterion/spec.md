@@ -2,7 +2,7 @@
 id: SPEC-moonshot-isolation-criterion
 title: Moonshot native isolation criterion and follow-ups
 summary: Define the Claude Code native isolation criterion for the moonshot subagent from the live probe, keep the row native, repair the promoted ADR's draft citations and list moonshot in the devkit-docs README and install guide.
-status: planned
+status: in-progress
 created: 2026-12-07
 related_capabilities: [CAP-DIST-agent-projections]
 related_usecases: []
@@ -66,7 +66,7 @@ live check, the promoted ADR's citations of rule drafts that have since landed a
 
 - **Given** the materials directory of `SPEC-moonshot-designer`
 - **When** `uv run devkit rules check docs/materials/2026-12/20261207-moonshot-designer` runs
-- **Then** it exits `0`, and a material MAT-moonshot-live-isolation-probe there records the tools, the absent and
+- **Then** it exits `0`, and a material `MAT-moonshot-live-isolation-probe` there records the tools, the absent and
   present sources the probe reported, and the official documentation pages on the git snapshot, `omitClaudeMd` and
   auto memory, and `CAP-DIST-agent-projections` cites it.
 

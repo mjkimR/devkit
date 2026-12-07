@@ -46,24 +46,24 @@ exposure to the rules anchors a designer, host settings are the only cheap way t
 bundle is present in every development installation.
 
 - The `docs` bundle's `core` preset ships `moonshot`, a subagent outside the generic role-file set whose body is its
-  whole contract. → `CAP-DIST-agent-projections` the **Moonshot subagent** draft (MUST)
+  whole contract. → `CAP-DIST-agent-projections#moonshot-subagent` (MUST)
 - On Claude Code it is projected with `omitClaudeMd: true` and a tool allowlist without file reads or shell; a host
-  that cannot withhold repository context gets a status other than `native`. → `CAP-DIST-agent-projections` the
-  **Moonshot subagent** draft (MUST)
+  that cannot withhold repository context gets a status other than `native`. →
+  `CAP-DIST-agent-projections#moonshot-subagent` (MUST)
 - It designs from its brief alone (in spec Planning: the goal, the success outcomes, the hard invariants and the
   user's settled decisions and sizing), returns one alternative design and its assumptions, and has no delivery
-  authority. → `CAP-DIST-agent-projections` the **Moonshot subagent** draft (MUST), `CAP-DLV-proposal-planning` the
-  **Moonshot brief** draft (MUST)
+  authority. → `CAP-DIST-agent-projections#moonshot-subagent` (MUST), `CAP-DLV-proposal-planning#moonshot-brief`
+  (MUST)
 - Proposal Planning runs it by default on its first turn at `medium` and `high` effort and records a one-line reason
   to skip it, never writing the alternative itself; `spec` and `session` depth work run it only on the user's
-  request. No gate or rule check enforces either. → `CAP-DLV-proposal-planning` the **Moonshot in Planning** and
-  **Moonshot on request** drafts (MUST)
+  request. No gate or rule check enforces either. → `CAP-DLV-proposal-planning#moonshot-in-planning`,
+  `CAP-DLV-proposal-planning#moonshot-on-request` (MUST)
 - The Planning runner routes each divergence by class (rule-forced, lacked context, no better, genuinely better):
   only rule-forced and rule-blocked better ones reach the user, with choices on existing paths (keep the rule, a
   one-off exception or an ADR revision candidate through supersession), and an unblocked better idea becomes a
-  Planning decision. → `CAP-DLV-proposal-planning` the **Divergence routing** draft (MUST)
+  Planning decision. → `CAP-DLV-proposal-planning#divergence-routing` (MUST)
 - Each run leaves one material in the proposal's `materials/` ending with `divergences <n>, raised <m>, adopted <k>`,
-  which handoff preserves. → `CAP-DLV-proposal-planning` the **Moonshot record** draft (MUST)
+  which handoff preserves. → `CAP-DLV-proposal-planning#moonshot-record` (MUST)
 
 ## 5. Consequences
 
@@ -80,6 +80,7 @@ bundle is present in every development installation.
 
 ## 6. Confirmation
 
-The projection test of the **Moonshot subagent** draft checks the Claude Code settings and host statuses, and one live
-run of the projected subagent on Claude Code reports which instruction, memory and git status sources it received.
-The Planning default, classification and record are Review only: no mechanical check enforces them, by decision.
+The projection test of `CAP-DIST-agent-projections#moonshot-subagent` checks the Claude Code settings and host
+statuses, and one live run of the projected subagent on Claude Code reports which instruction, memory and git status
+sources it received. The Planning default, classification and record are Review only: no mechanical check enforces
+them, by decision.

@@ -8,7 +8,7 @@ target: packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/subagents/moons
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-07
 ---
 
@@ -50,3 +50,4 @@ created_at: 2026-12-07
 Agent type 'moonshot' not found. Available agents: claude, claude-code-guide, decomposer, development-worker, ...
 .claude/agents/moonshot.md (worktree): tools: [WebSearch, WebFetch], omitClaudeMd: true, Host projection: native.
 ```
+- **Disposition**: `SPEC-moonshot-isolation-criterion` (`CAP-DIST-agent-projections` Moonshot Subagent, `MAT-moonshot-live-isolation-probe`): the Host's live probe of the landed subagent found no instruction file, memory, repository document, skill or MCP instruction and no file or shell tool, only Claude Code's appended environment block with the git snapshot; by the user's decision the `claude-code` row stays `native` under a criterion that names the withheld classes and accepts that block as residue, replacing the "no live run" sentence; verified by the probe record and `devkit rules check`.

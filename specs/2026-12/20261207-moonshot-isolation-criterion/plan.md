@@ -23,7 +23,7 @@ spec: SPEC-moonshot-isolation-criterion
 | Component | Change |
 | --- | --- |
 | `docs/capabilities/distribution/CAP-DIST-agent-projections.md` | The paragraph under the moonshot host table states the `native` criterion, the accepted residue, the live probe confirmation and the `emulated` trigger, citing the new material. |
-| `docs/materials/2026-12/20261207-moonshot-designer/20261207-moonshot-live-isolation-probe.md` | New MAT-moonshot-live-isolation-probe: the probe's reported context and the official documentation on what can be removed. |
+| `docs/materials/2026-12/20261207-moonshot-designer/20261207-moonshot-live-isolation-probe.md` | New `MAT-moonshot-live-isolation-probe`: the probe's reported context and the official documentation on what can be removed. |
 | `specs/2026-12/20261207-moonshot-designer/feedback/moonshot-live-isolation-check-not-run.md` | `status: resolved` with a Disposition naming this spec. |
 | `specs/2026-12/20261207-moonshot-designer/feedback/promoted-adr-keeps-draft-citations-after-landing.md` | One added note that this instance was repaired by hand; stays `open`. |
 | `docs/decisions/2026-12/20261207-brief-only-moonshot-subagent.md` | Draft citations in Decision Outcome and Confirmation become landed rule IDs. |
