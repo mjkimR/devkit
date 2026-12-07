@@ -8,7 +8,7 @@ target_area: capabilities/delivery/
 priority: high                        # critical | high | medium | low
 size: L                               # S | M | L | XL (XL: would need two or more specs or task kinds; decompose before Planning)
 planning_effort: high                 # low | medium | high (hint for Planning)
-dev_effort: medium                    # low | medium | high (hint for Development)
+dev_effort: high                      # low | medium | high (hint for Development)
 milestone: MS-living-spec-status-simplification
 depends_on: [PROP-active-work-cli-overlay, PROP-living-spec-status-unification]
 boundaries:
@@ -160,6 +160,9 @@ Exact Living Spec text: the planned rules listed in `target-docs.md` and its non
   `UC-keep-the-living-spec-consistent` and `docs/development/reference/rules.md` dropped;
   `ARCH-04-1-ecosystem-boundaries` added. An answer choosing to retire `settle-conflicts` or the unmerged rejection,
   or to add a `RULE-cli-contract` exemption, adds its paths back in the fold.
+- `dev_effort` raised to `high`: the change spans devkit-docs, devkit-spec and the catalog bundle, changes the
+  published JSON of `refs`, `evidence` and `show`, and carries a legacy-marker migration and guidance in three
+  bundles, so both Development reviewers in the bounded loop pay off.
 - The draft's "drift-reconciliation skips planned rules" was inaccurate: it reads them as accepted direction; the
   change adds the stale-marker finding.
 
