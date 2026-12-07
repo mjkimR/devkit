@@ -232,7 +232,8 @@ removes it.
     each capability rule the proposal adds or changes, Planning MUST write a rule draft in its `target-docs.md` (a
     change as a draft under a different bold name whose first sentence is `Replaces **<current name>**.`), list every
     Living Spec file the proposal changes in `targets`, and change no file outside its proposal directory except a
-    new follow-up draft proposal. A draft cites only IDs that exist on the Planning branch and may cite an existing
+    new follow-up draft proposal; restoring a capability file to its content at the branch's merge base (the return
+    restore of rule 13 or the move of legacy planned rules into the blueprint) is no such change. A draft cites only IDs that exist on the Planning branch and may cite an existing
     `[planned]` rule by its rule ID. The planning worker's write scope is the proposal directory
     (`CAP-DLV-delivery-roles`). Development writes each draft it delivers into the owner document as a current rule,
     or as a `[planned]` rule for a part the spec defers, so a Planning return for decomposition, a rejection and a

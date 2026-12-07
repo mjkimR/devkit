@@ -118,7 +118,8 @@ makes. Decisions: `PADR-bare-planned-markers`, `PADR-blueprint-held-direction`. 
 - Role table, `planning-worker` row, Writes: "the proposal directory and a new follow-up draft proposal, in its
   `plan-` worktree, committed".
 - Section 4.2 Scope: "a Planning proposal directory" with no `planned-rules` source; drop the sentence that cites
-  `ADR-planned-direction-placement`.
+  `ADR-planned-direction-placement`; add that a Planning turn restoring capability files to their merge-base content
+  is covered by an explicit `--scope` naming the proposal directory and those files.
 
 ## `CAP-DLV-drift-reconciliation`
 
@@ -134,7 +135,8 @@ makes. Decisions: `PADR-bare-planned-markers`, `PADR-blueprint-held-direction`. 
   rule draft in the blueprint and lists its file in `targets`; no `[planned: PROP-<slug>]`.
   Scenario 9 and step 5a are unchanged.
 - `ARCH-04-1-ecosystem-boundaries` Planning Worker row: writes the proposal Unit and a new follow-up draft; forbids
-  modifying files outside the proposal Unit.
+  modifying files outside the proposal Unit, except restoring a capability file to its merge-base content (a
+  decomposition return or the legacy migration turn).
 - `docs/steering/glossary.md`: add **Planned rule**: "A capability rule marked with a bare `[planned]`: direction not
   built yet, implemented only when a task scopes it in; it names no work item." Owner `CAP-DOCS-document-model`.
   **Rule status** keeps its list (token changes belong to `PROP-opt-in-contract-evidence`).

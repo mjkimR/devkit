@@ -488,7 +488,8 @@ only as notices; nothing about a marker blocks a commit, CI or integration (`ADR
      work ID included), its message naming `<CAP ID>#<slug>`, its `[TARGET]` the path and line and its `[FIX]`
      reading, as fixed text: write a bare `[planned]`, except when the argument resolves through the canonical
      mapping (a missing `PROP-<slug>` whose `SPEC-<slug>` exists counting as that spec) to an open proposal or spec,
-     whose `spec-sync` or close then settles the rule (`devkit docs resolve <ID>`).
+     whose `spec-sync` or close then settles the rule (`devkit docs resolve` the ID, or its `SPEC-<slug>` once the
+     proposal is handed off).
    - `SPEC_PARTIAL_MALFORMED`: one per capability rule whose `partial` marker has an argument or another malformed
      form, named and targeted the same way.
    - `SPEC_PLANNED_DOCUMENT_LIVE`: one per document that is neither historical nor of a terminal status, has
