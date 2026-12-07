@@ -69,6 +69,31 @@ def test_sequential_handoff_section_validates_through_eof() -> None:
             parse_wave_handoffs(prefix + active, set())
 
 
+@pytest.mark.parametrize(("prefix", "waves"), [("- [ ] legacy", set()), ("## Wave 1\n- [ ] [T-01] task", {1})])
+@pytest.mark.parametrize("heading", [" ## Wave 2", "  ## Wave handoffs", "   ## Wave 2"])
+def test_active_indented_wave_heading_after_handoffs_is_refused(prefix: str, waves: set[int], heading: str) -> None:
+    with pytest.raises(WaveGraphInvalidError) as error:
+        parse_wave_handoffs(f"{prefix}\n## Wave handoffs\n{heading}", waves)
+    assert error.value.code == "SPEC_WAVE_GRAPH_INVALID"
+
+
+def test_indented_handoff_delimiter_and_code_examples_do_not_open_sections() -> None:
+    text = """   ## Wave handoffs
+- [ ] legacy
+## Wave handoffs
+
+    ## Wave 2
+```md
+   ## Wave handoffs
+```
+<!--
+  ## Wave 3
+-->
+"""
+    assert [line.task.title for line in task_prose(text) if line.task] == ["legacy"]
+    assert parse_wave_handoffs(text, set()) == ()
+
+
 def test_attempt_order_is_per_wave() -> None:
     text = """## Wave handoffs
 ### Wave 1 / attempt 2 — green

@@ -1,10 +1,11 @@
 ---
 id: UC-drive-development-to-integration
 title: Drive Development to Integration
-summary: "An AI coding agent develops an explicitly instructed task, verifies and persists evidence, collects optional background verification and integrates locally or by pull request under Host authority and dev-integration policy."
+summary: "The Host guides a spec from implementation through review, reflection and integration. In a wave, independent consumers share one checkout and dependents wait for committed combined verification."
 area: delivery
 primary_actor: AI coding agent (Host)
 supporting_actors:
+  - implementer (assigned wave tasks)
   - code-reviewer
   - reconcile-reviewer
   - development-worker (local-orchestrated mode only)
@@ -18,11 +19,13 @@ entrypoints:
   - packages/devkit/src/devkit_agt/features/workflow/cli/envelope.py
   - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/git-operator.md
   - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-orchestrate/references/isolated-execution.md
+  - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-orchestrate/SKILL.md.jinja
 
 created_at: 2026-10-21
 capabilities:
   - CAP-DLV-delivery-roles
   - CAP-DLV-delivery-workflows
+  - CAP-DLV-spec-bundles
   - CAP-DLV-project-policy
   - CAP-DLV-workflow-envelopes
   - CAP-HARN-agent-guidance
@@ -55,7 +58,7 @@ The main scenario follows a spec Unit at the default `activity-effort` `medium`,
    (`CAP-DLV-delivery-workflows`).
 2. The agent writes the spec, plan and tasks, implements each task within its boundary, runs the affected tests and
    commits at every stage boundary (`CAP-DLV-delivery-workflows`).
-3. An initial `code-reviewer` pass verifies the change against the requirements and checks; the agent records its
+3. An initial independent `code-reviewer` pass verifies the whole change against the requirements and checks; the agent records its
    findings as a review envelope, fixes them, verifies the fixes and closes the round (`CAP-DLV-delivery-workflows`,
    `CAP-DLV-workflow-envelopes`).
 4. The agent writes the Living Spec reflection and `reconcile.md`, and an independent `reconcile-reviewer` verifies
@@ -98,8 +101,23 @@ The integration executor's coded refusals this section does not name, and their 
   artifact (`devkit generated regen <ids>`), then runs the repository's integrated-content tests once on that head
   from the batch start and reports the tested head, command and result; a failure keeps every landed unit pending until in-scope target repair and recheck pass
   (`CAP-HARN-agent-guidance`); resumes at step 6.
-- **3a.** The effort is `low`: the author reviews the change and self-checks the reconcile, still recorded as review
-  and reconcile-check envelopes (`CAP-DLV-delivery-workflows`); resumes at step 5.
+- **2a.** The task list declares waves: after the shared interface passes and its green handoff is committed, the
+  orchestrator dispatches two consumers with disjoint edits and tool outputs in the same checkout. It accounts for
+  both returns, checks the combined changes and commits a green handoff after the combined exits pass
+  (`CAP-DLV-spec-bundles`, `CAP-DLV-delivery-roles`, `CAP-DLV-delivery-workflows`). Resume at step 3 once all
+  waves are green.
+- **2b.** Both consumers pass their local checks but their combined exit fails: the orchestrator records a held
+  attempt and stops dependents. It repairs within the admitted boundary, repeats the combined exits and commits a
+  fresh green with the repair. After interruption it verifies the introducing commits and rechecks changed
+  prerequisites before resuming at step 2 (`CAP-DLV-delivery-workflows`).
+- **2c.** An unexplained edit remains outside the wave's union: the worker preserves the path and reports the last
+  committed HEAD, dirty paths and problem record status. The Host retains the checkout on
+  `SPEC_WORKER_WORKTREE_DIRTY` or rejects a committed outside path on `SPEC_WORKER_SCOPE_OUTSIDE`. The Unit
+  pauses for authorized recovery (`CAP-DLV-delivery-workflows`, `CAP-DLV-delivery-roles`).
+- **3a.** At `low` effort, if concurrent emulated-host leaf writes contributed, an independent `code-reviewer`
+  reviews the actual whole-spec range. Otherwise the author reviews the code. In both cases the author verifies
+  the reconciliation. Resume at step 5 with the review and reconcile-check envelopes
+  (`CAP-DLV-delivery-workflows`).
 - **3b.** The effort is `high`: fresh `code-reviewer` instances review in bounded rounds, and the reconcile
   verification of step 4 runs in the same kind of loop with `reconcile-reviewer`; a loop ends when a round finds
   nothing, or when every fix of the batch is minor by all four minor-fix conditions and is self-verified with its
@@ -165,7 +183,7 @@ The integration executor's coded refusals this section does not name, and their 
   `reconcile.md` and a completed spec (a session: its final report), the task worktree is removed, the local branch is
   deleted or kept as `delete_branch` selects, and the report names the authority: Host-carried conversational
   approval or retained-base `policy`, with publication authority for the pull-request route.
-- **Minimal guarantee**: Nothing reaches the base before `dev-integration`. Without required conversational
+- **Minimal guarantee**: A held wave preserves its evidence and blocks dependent dispatch. Nothing reaches the base before `dev-integration`. Without required conversational
   approval, the Host invokes no integration. A refusal before the merge leaves the target unchanged, and a partial
   result reports completed effects and the remaining scope for recovery from observed state.
 
@@ -208,7 +226,7 @@ The integration executor's coded refusals this section does not name, and their 
 
 ### Scenario 5: Low effort keeps the review records
 - **Covers**: 3a
-- **Given**: a spec Unit under `activity-effort = low`
+- **Given**: a spec Unit under `activity-effort = low` with no concurrent emulated-host leaf writes
 - **When**: the agent completes `review-refine` and `living-spec-draft`
 - **Then**: a `review` envelope states the self-review and a `reconcile-check` envelope records the self-check, and no
   reviewer subagent ran
@@ -409,6 +427,24 @@ The integration executor's coded refusals this section does not name, and their 
 - **Given**: confirmed landing and cleanup followed by a failing final check
 - **When**: the Host repairs the target within scope and reruns required checks
 - **Then**: only the passing resulting HEAD is reported complete, and the merge is neither replayed nor automatically rolled back
+
+### Scenario 34: Resume the two consumers after a combined failure
+
+- **Covers**: 2a, 2b, 3a
+- **Given**: a low-effort spec with a committed green interface and two disjoint consumers running concurrently
+  on an emulated host
+- **When**: their combined check fails and the orchestrator resumes after recording the hold
+- **Then**: dependents wait until a later attempt for the consumer wave passes the combined check and commits the
+  repaired sources and green handoff together. An independent code reviewer checks the full spec range, and the
+  author records a separate reconciliation self-check.
+
+### Scenario 35: Preserve a dirty worktree for recovery
+
+- **Covers**: 2c
+- **Given**: an interrupted writer and an untracked file outside both consumer assignments
+- **When**: the orchestrator inspects the checkout after all writers stop
+- **Then**: the file is preserved, dependents stay held and the Host can inspect the retained checkout and reported
+  dirty path before authorizing recovery.
 
 ## Local-orchestrated asynchronous verification
 

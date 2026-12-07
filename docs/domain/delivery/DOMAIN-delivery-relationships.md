@@ -3,7 +3,7 @@ id: DOMAIN-delivery-relationships
 title: "Delivery relationships"
 status: active
 area: delivery
-summary: "Distinguishes proposal and spec identity, milestone membership, prerequisites and provenance across delivery."
+summary: "Distinguishes proposal and spec identity, milestone membership, Unit prerequisites and provenance from task identity and dependencies within one spec."
 related_capabilities: [CAP-DOCS-document-model, CAP-DLV-proposal-handoff, CAP-DLV-spec-bundles]
 ---
 
@@ -18,13 +18,15 @@ A proposal and a spec are different Unit anchors: Planning settles a proposal's 
 bundle for Development. `CAP-DLV-proposal-handoff` §4.1 owns that transformation and its validation.
 A direct spec starts without a proposal or milestone membership (`CAP-DLV-spec-bundles` §3 rule 7).
 
-Three relationships answer different questions (`CAP-DOCS-document-model` §3.3):
+The anchor identifies the Unit. A checklist task ID identifies work within its enclosing spec.
 
 | Concept or relationship | Distinction | Authoritative owner |
 | --- | --- | --- |
 | Milestone membership | Answers which milestone groups this proposed work: a proposal's `milestone` names an MS anchor. SPEC milestone metadata supplies no membership reference. | `CAP-DOCS-document-model` §3.3 owns the grammar. |
 | Unit prerequisite | Answers which other Unit this Unit depends on: `depends_on` on a proposal/spec anchor names exact PROP/SPEC anchors. Milestone dependencies form a separate MS graph. | `CAP-DOCS-document-model` §3.3 owns both grammars. |
 | Provenance | Answers where this Unit originated: `proposal`, `decomposed_from` and Unit `supersedes` preserve origin outside the current reference graph; `refs` does not expose them as current references. | `CAP-DOCS-document-model` §3.3 owns their interpretation. |
+| Task identity | The enclosing spec and inline task ID together identify a task. The checklist ordinal identifies its position for retained scope-extension evidence. | `CAP-DLV-spec-bundles` §4 |
+| Task dependency | A task's `_Depends-On:` names prerequisite task IDs in earlier waves of the same spec. The containing Unit's prerequisites belong to its anchor. | `CAP-DLV-spec-bundles` §4 |
 
 At handoff, outgoing Unit prerequisites are carried to the spec and live incoming prerequisite targets are relocated.
 Milestone membership is not carried. The retained `proposal` field records origin, not a current prerequisite or
@@ -40,8 +42,16 @@ If A is then handed off, the resulting spec retains the prerequisite and the pro
 membership stays outside the spec. The projected dependency validation and reference relocation follow
 `CAP-DLV-proposal-handoff` §4.1.
 
+## Two specs with the same task ID
+
+Suppose an importer spec depends on a catalog Unit and an exporter spec depends on a storage Unit. Each spec calls
+its first-wave interface task `T-01`. When the importer's second-wave parser lists `_Depends-On: T-01_`, it
+requires the importer's interface. Completing the exporter's `T-01` satisfies neither that parser dependency nor
+either spec's Unit prerequisite.
+
 ## Update triggers
 
 - `CAP-DOCS-document-model` §3.3 changes a relationship field or its graph.
 - `CAP-DLV-proposal-handoff` §4.1 changes how handoff carries, relocates or drops a relationship.
 - `CAP-DLV-spec-bundles` §3 rule 7 changes how a spec starts without a proposal.
+- `CAP-DLV-spec-bundles` §4 changes the scope of a task ID, its dependency order or the use of its checklist ordinal.

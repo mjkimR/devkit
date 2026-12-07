@@ -1,7 +1,7 @@
 ---
 id: ARCH-04-2-delivery-policy
 title: Delivery Policy
-summary: "Governance policy principles, three approval delegations after explicit task authorization, branch and worktree decision trees, pull request rules and stale branch detection."
+summary: "Governance policy principles, three approval delegations after explicit task authorization, activity-level branch and worktree allocation, pull request rules and stale branch detection."
 status: active
 created_at: 2026-10-21
 ---
@@ -46,12 +46,17 @@ Policies are configured under `.devkit/config.toml` (`CAP-DLV-project-policy`):
 
 ## 3. Branch and Worktree Allocation
 
-Branches are structural workflow requirements; whether a branch executes in a dedicated worktree directory depends on mode and configuration:
+Worktree allocation applies to each independently scheduled activity. A supervised implementer MUST inherit the
+activity checkout, including when its wave runs concurrently. Independent SDD specs use separate worktrees when
+scheduled in parallel. Independent adaptive writers follow `ADR-worktree-isolated-parallel-workers`.
+The spec dispatch guidance is checked in `packages/devkit-spec/tests/integration/bundles/spec/test_wave_dispatch_guidance.py`.
+
+The activity's mode and configuration determine whether its branch needs a dedicated worktree.
 
 ```mermaid
 flowchart TD
     S([Activity branch required]) --> M{Execution Mode}
-    M -->|local-orchestrated| Y1[Always dedicated worktree<br/>one per worker]:::req
+    M -->|local-orchestrated| Y1[Always dedicated worktree<br/>one per activity]:::req
     M -->|cloud-pr| N1[Not applicable<br/>runner checkout]
     M -->|direct| P{"tool.spec.worktree"}
     P -->|required| Y2[Dedicated worktree]:::req

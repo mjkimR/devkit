@@ -1,7 +1,7 @@
 ---
 id: ARCH-04-delivery-strategy
 title: Delivery Strategy
-summary: "Macro delivery architecture, Backlog-Planning-Development lifecycle, three-axis classification and execution modes, with explicit task authorization and three later decision boundaries."
+summary: "The Backlog, Planning and Development lifecycle assigns decision authority, review effort and delegation depth across execution modes, including concurrent work within one spec."
 status: active
 created_at: 2026-10-21
 ---
@@ -123,9 +123,11 @@ Depth MAY escalate during Development (`session → spec`) when contract or docu
 
 ### 2.3 `activity-effort`
 Determines the thoroughness of inspection and review per activity (`low`, `medium`, `high`, default `medium`):
-- `low`: Self-review and self-verification by the working actor.
+- `low`: If concurrent leaf edits on an emulated host contribute to the spec, an independent `code-reviewer` MUST review the whole spec against the actual change range. Otherwise, the working actor self-reviews the code. In both cases the working actor verifies reconciliation.
 - `medium`: An initial `code-reviewer` subagent MUST run. Self-verification MAY replace `reconcile-reviewer` only when contracts and diff coverage are provably unambiguous.
 - `high`: Bounded re-review loop (`ADR-review-loop`) reviewing whole batches, stopping when rounds find no issues or only minor fixes. An independent `reconcile-reviewer` MUST run.
+
+`ADR-spec-worktree-orchestrator` assigns the independent whole-spec code review at every effort when concurrent emulated-host edits contribute. The effort contract is checked in `packages/devkit-spec/tests/integration/bundles/spec/test_effort_procedure.py`.
 
 ---
 
@@ -178,7 +180,7 @@ Unrecoverable failures (retry caps, tool crashes, semantic conflicts) transition
 ## 5. Core Architectural Principles
 
 1. **State lives in branches**: Workers are one-shot entities; incoming workers MUST resume execution only from committed branch state, Unit files, and envelopes.
-2. **The working actor records its own evidence**: Subagents MUST NOT modify tracked files or records; a reviewer MAY write throwaway probe tests under its ignored probe path. The invoking actor MUST record envelope findings and decision records.
+2. **The working actor records its own evidence.** An implementer MAY edit files within its assigned paths. Read-only roles return findings to the invoking actor, and a reviewer MAY write throwaway probe tests under its ignored probe path. The activity orchestrator owns shared Unit records, the index, combined checks and wave commits.
 3. **Autonomous progression within agreed boundaries**: Actors SHOULD proceed on recommended choices within agreed intent, and non-blocking improvements SHOULD become feedback. Agreement breaches MUST halt as structured problems.
-4. **Nested execution**: Host delegates to workers, and workers nest delegated review subagents (depth 2). Environments incapable of nesting MUST use `direct` mode.
+4. **Nested execution.** The deepest chain is Host → activity worker → leaf. A writing leaf MUST neither delegate nor write to Git. When nested leaf invocation is unavailable, the Host may delegate directly or the activity worker may implement the tasks serially. The Host retains lifecycle decisions. `CAP-DLV-delivery-roles` defines role authority; `packages/devkit-spec/tests/integration/bundles/spec/test_wave_dispatch_guidance.py` checks the dispatch guidance.
 

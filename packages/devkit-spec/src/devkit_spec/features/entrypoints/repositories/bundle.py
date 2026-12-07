@@ -124,7 +124,7 @@ def parse_wave_handoffs(text: str, waves: Collection[int]) -> tuple[WaveHandoff,
         if line.kind is not LineKind.PROSE:
             continue
         heading = line.text.rstrip()
-        if line.task is not None or _WAVE_HEADING.match(heading):
+        if line.task is not None or re.match(r"^ {0,3}##[ \t]+Wave\b", heading):
             raise WaveGraphInvalidError(f"line {line.number}: task or wave heading after Wave handoffs")
         if not _ATTEMPT_HEADING.match(heading.lstrip()):
             continue

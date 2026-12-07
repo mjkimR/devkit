@@ -2,7 +2,7 @@
 id: SPEC-spec-wave-execution
 title: Intra-spec wave execution within one spec worktree
 summary: One orchestrator delegates disjoint tasks in a spec worktree, validates their combined changes and records each verified wave for recovery and whole-spec review.
-status: planned
+status: completed
 created: 2026-12-07
 decomposed_from: PROP-intra-spec-wave-orchestration
 related_capabilities:

@@ -89,7 +89,7 @@ without a subcommand.
 | `devkit docs search` | `CAP-DOCS-document-search` |
 | `devkit docs evidence`, `show` | `CAP-DOCS-contract-evidence` |
 | `devkit spec entrypoints` | `CAP-TRACE-code-entrypoints` |
-| `devkit spec new` | `CAP-DLV-spec-bundles` |
+| `devkit spec new`, `devkit spec wave check` | `CAP-DLV-spec-bundles` |
 | `devkit spec proposal new\|padr\|check` | `CAP-DLV-proposal-authoring` |
 | `devkit spec proposal accept\|accept-plan\|report` | `CAP-DLV-proposal-acceptance` |
 | `devkit spec proposal handoff\|prune` | `CAP-DLV-proposal-handoff` |
@@ -108,6 +108,10 @@ Every subcommand (through `workspace_option`, `FORMAT_OPTION` and `boundary`):
 | `-q/--quiet` | Hide `[NOTICE]` blocks on stderr (or `DEVKIT_QUIET=1`). |
 | `-v/--verbose` | Also print `[INFO]` log lines on stderr (or `DEVKIT_VERBOSE=1`). |
 | `--strict` | Exit `1` when a warning was reported (or `DEVKIT_STRICT=1`). |
+
+From a subdirectory, `devkit spec wave check --unit specs/example -w /work/project --format json` reads
+`/work/project/specs/example/tasks.md`. Its success object contains only `status`; its failure object contains
+only `error`. `CAP-DLV-spec-bundles` owns the task grammar and the full output contract.
 
 ### 4.4 Sentinel Encoding
 
@@ -147,5 +151,5 @@ under `notices`. A command that reports a result and errors together (`resolve` 
 | Code | Meaning |
 | --- | --- |
 | `0` | Success, including results that carry warnings or notices. |
-| `1` | A warning under `--strict` (devkit's negative-result code; no `devkit spec` or `devkit docs` command reports a negative result otherwise). |
-| `2` | The command could not run or refused: every `SPEC_*` and `DOCS_*` error, devkit's `ARGUMENT_INVALID`, and any unexpected exception (`UNEXPECTED_ERROR`, traceback under `-v`). A closed stdout (`BrokenPipeError`) exits `2` without output. |
+| `1` | A warning under `--strict`, or a negative wave validation result: `SPEC_WAVE_GRAPH_INVALID`, `SPEC_WAVE_PATH_ESCAPE`, `SPEC_WAVE_RESERVED_OUTPUT`, `SPEC_WAVE_OVERLAP`. |
+| `2` | The command could not run or refused: other `SPEC_*` errors (including `SPEC_WAVE_UNIT_UNREADABLE`), `DOCS_*` errors, devkit's `ARGUMENT_INVALID`, and any unexpected exception (`UNEXPECTED_ERROR`, traceback under `-v`). A closed stdout (`BrokenPipeError`) exits `2` without output. |
