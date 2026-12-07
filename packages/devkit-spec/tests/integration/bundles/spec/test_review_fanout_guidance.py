@@ -107,6 +107,7 @@ def test_lens_briefs_carry_identical_inputs_and_a_lens_probe_path() -> None:
     assert_rule(payload, "whole `diff_scope` range", "outside its lens")
     assert_rule(payload, "`code-reviewer` lens", "round's probe path", "<probe path>/review-NN/", "no sibling")
     assert_rule(payload, "| `code-reviewer` |", "lens leaf", "lens's subdirectory")
+    assert_rule(payload, "lens rerun", "fresh subdirectory", "never the failed attempt's")
 
 
 # AC-09
@@ -123,7 +124,12 @@ def test_reviewer_contracts_accept_a_lens_without_narrowing_evidence(role: str, 
 @pytest.mark.contract(BATCH)
 def test_a_code_review_lens_keeps_its_probes_to_itself() -> None:
     body = raw("subagents/code-reviewer.md")
-    assert_rule(body, "payload names a lens", "lens's subdirectory", "never read a sibling lens's probes")
+    assert_rule(
+        body,
+        "payload names a lens",
+        "lens's subdirectory",
+        "never read a sibling lens's or an earlier attempt's probes",
+    )
 
 
 # AC-10

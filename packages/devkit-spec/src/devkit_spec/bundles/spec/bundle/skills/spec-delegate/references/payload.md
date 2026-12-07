@@ -37,7 +37,8 @@ Read this when one pass runs as concurrent lens leaves (the `spec` skill's `refe
 - Tell each leaf to follow evidence across the whole `diff_scope` range and its contracts, and to report a defect it
   sees outside its lens.
 - Give a `code-reviewer` lens its own subdirectory of the round's probe path (e.g. `<probe path>/review-NN/contract/`);
-  no sibling reads it.
+  no sibling reads it. Give a lens rerun a fresh subdirectory (e.g. `<probe path>/review-NN/contract-rerun-1/`), never
+  the failed attempt's.
 
 ## Workers
 

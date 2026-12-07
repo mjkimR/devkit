@@ -1101,7 +1101,7 @@
     },
     ".agents/agents/code-reviewer.md": {
       "mode": 420,
-      "sha256": "fbad3b17cac0b9d96e772a669c1babeb6200dfd9873fb37242437b3629f6c333"
+      "sha256": "4e5ce754f8b247d8fd8559119891d2440c7e672bee7b56e9270403379a687d3d"
     },
     ".agents/agents/decomposer.md": {
       "mode": 420,
@@ -1241,7 +1241,7 @@
     },
     ".agents/skills/spec-delegate/references/payload.md": {
       "mode": 420,
-      "sha256": "35134c253e8914692bf33833c08c324e6eae918a78f513c164e14383b807312e"
+      "sha256": "2bec2eb9b0cb12bd8918fe979ade1335f50462f6993279ef64e45c7d422ca81d"
     },
     ".agents/skills/spec-delegate/references/worker.md": {
       "mode": 420,
@@ -1457,7 +1457,7 @@
     },
     ".claude/agents/code-reviewer.md": {
       "mode": 420,
-      "sha256": "f8052e3fb06bd869ab5eed22c7d07bdd95c7067e35801aa8cd6f037c95139c77"
+      "sha256": "c1f1240ae2e7733b1132646249e5c6953efcb88df02854f0b2c69e4f3a9622a7"
     },
     ".claude/agents/decomposer.md": {
       "mode": 420,
@@ -1581,7 +1581,7 @@
     },
     ".claude/skills/spec-delegate/references/payload.md": {
       "mode": 420,
-      "sha256": "35134c253e8914692bf33833c08c324e6eae918a78f513c164e14383b807312e"
+      "sha256": "2bec2eb9b0cb12bd8918fe979ade1335f50462f6993279ef64e45c7d422ca81d"
     },
     ".claude/skills/spec-delegate/references/worker.md": {
       "mode": 420,
@@ -1793,7 +1793,7 @@
     },
     ".codex/agents/code-reviewer.toml": {
       "mode": 420,
-      "sha256": "39ff1b16e7b2393bcdc2862225105ae6a5b9c8d86afc160a1769ccc21fd061b2"
+      "sha256": "a372bcecffeaa3b61f5367606f3e1bbf2c68ee4de0070b255aa76ff1d2ce525a"
     },
     ".codex/agents/decomposer.toml": {
       "mode": 420,
@@ -2437,7 +2437,7 @@
     },
     ".devkit/managed/spec/skills/spec-delegate/references/payload.md": {
       "mode": 420,
-      "sha256": "35134c253e8914692bf33833c08c324e6eae918a78f513c164e14383b807312e"
+      "sha256": "2bec2eb9b0cb12bd8918fe979ade1335f50462f6993279ef64e45c7d422ca81d"
     },
     ".devkit/managed/spec/skills/spec-delegate/references/worker.md": {
       "mode": 420,
@@ -2649,7 +2649,7 @@
     },
     ".devkit/managed/spec/subagents/code-reviewer.md": {
       "mode": 420,
-      "sha256": "c5f39e5dcb665ad0cdaf776c4b099b3d71536a631b494138c51d1220e9943efe"
+      "sha256": "b022282949f5fc873308a8846db8095f25bab40c92333d13bd3f8e7d81c0bacc"
     },
     ".devkit/managed/spec/subagents/decomposer.md": {
       "mode": 420,
