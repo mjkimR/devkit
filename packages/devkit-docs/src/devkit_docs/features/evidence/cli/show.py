@@ -1,18 +1,23 @@
-"""``devkit docs show``: each rule's status, decisions, entrypoints, evidence tests and text (``ADR-rule-show``).
+"""``devkit docs show``: each rule's status, decisions, entrypoints, evidence tests and text, each Living Spec
+document's metadata, and the active work of both (``ADR-rule-show``, ``ADR-active-work-overlay``).
 
-Text output, first the result lines of every rule in argument order, then the summary, then the rule texts:
+Text output, first the result lines of every rule and document in argument order, then the active work, then the
+summary, then the rule texts:
 
 - ``[RULE_STATUS: <rule ID> status= marker= work= work_status= counted= excluded= conditional= document=
   document_status= path= line= name=]``, with ``alias=<alias>`` when the argument used one;
 - ``[RULE_DECISION: <rule ID> decision= status= path=]`` per cited decision;
 - ``[RULE_ENTRYPOINT: <rule ID> path= source=rule|document]`` per entrypoint;
 - ``[EVIDENCE_TEST: <node ID> rule= counted= reason= conditional= source=]`` per collected test;
-- ``[RULE_SHOW: rules= collected= head=]``;
+- ``[DOCUMENT_SHOW: <document ID> kind= status= path= title=]`` per document argument, with ``alias=<alias>``;
+- ``[ACTIVE_WORK: <document ID> work= kind= status= ref= via=]`` per active-work item of each named document and of
+  each rule's capability, once per document, documents in first-argument order (``ref=-``: the current checkout);
+- ``[RULE_SHOW: rules= documents= collected= head=]`` (``collected=-`` without a rule argument);
 - ``[RULE_TEXT: <rule ID> lines=<n>]`` followed by the ``n`` lines of the rule as written.
 
-JSON: one object ``{"head", "collected", "rules", "notices"}``; on argument errors ``{"errors", "notices"}``. Exit
-``0`` when the lookup is produced, a degraded one included; ``2`` on argument errors; warnings ``1`` under
-``--strict``.
+JSON: one object ``{"head", "collected", "rules", "documents", "active_work", "notices"}``; on argument errors
+``{"errors", "notices"}``. Exit ``0`` when the lookup is produced, a degraded one included; ``2`` on argument errors;
+warnings ``1`` under ``--strict``.
 """
 
 from __future__ import annotations
@@ -75,16 +80,17 @@ def _echo_rule(lookup: RuleLookup) -> None:
 
 
 @click.command(name="show")
-@click.argument("ids", nargs=-1, required=True, metavar="RULE_ID...")
+@click.argument("ids", nargs=-1, required=True, metavar="ID...")
 @workspace_option()
 @FORMAT_OPTION
 @boundary
 def show_cmd(ids: tuple[str, ...], workspace_root: str | None, output_format: str) -> None:
-    """Show each capability rule CAP-X#slug: its computed status, cited decisions, entrypoints, tests and text.
+    """Show each capability rule CAP-X#slug (status, cited decisions, entrypoints, tests, text) or Living Spec
+    document ID, with the active proposals and specs targeting each document or rule's capability.
 
     Status is planned or partial by the rule's marker, else linked when a collected contract test counts, else
-    unlinked. One pytest --collect-only run serves every RULE_ID; when it cannot run, the lookup is printed without
-    tests and with only the marker's status. Pass several RULE_IDs in one call.
+    unlinked. One pytest --collect-only run serves every rule ID and none runs for documents alone; when it cannot
+    run, the lookup is printed without tests and with only the marker's status. Pass several IDs in one call.
     """
     shown = ShowRulesUseCase().execute(resolve_root(workspace_root), ids)
     if shown.errors:
@@ -103,13 +109,51 @@ def show_cmd(ids: tuple[str, ...], workspace_root: str | None, output_format: st
                 "head": shown.head,
                 "collected": shown.collected,
                 "rules": [lookup.to_dict() for lookup in shown.rules],
+                "documents": [lookup.to_dict() for lookup in shown.documents],
+                "active_work": {
+                    document_id: [item.to_dict() for item in items] for document_id, items in shown.active_work.items()
+                },
                 "notices": [notice.to_dict() for notice in shown.notices],
             }
         )
     else:
         for lookup in shown.rules:
             _echo_rule(lookup)
-        click.echo(fields_line("RULE_SHOW", rules=len(shown.rules), collected=shown.collected, head=shown.head))
+        for found in shown.documents:
+            document = found.document
+            click.echo(
+                sentinel(
+                    "DOCUMENT_SHOW",
+                    document.id,
+                    kind=document.kind,
+                    status=document.status,
+                    path=document.path,
+                    title=document.title,
+                    **({"alias": found.alias} if found.alias else {}),
+                )
+            )
+        for document_id, items in shown.active_work.items():
+            for item in items:
+                click.echo(
+                    sentinel(
+                        "ACTIVE_WORK",
+                        document_id,
+                        work=item.id,
+                        kind=item.kind,
+                        status=item.status,
+                        ref=item.ref,
+                        via=item.via,
+                    )
+                )
+        click.echo(
+            fields_line(
+                "RULE_SHOW",
+                rules=len(shown.rules),
+                documents=len(shown.documents),
+                collected=shown.collected,
+                head=shown.head,
+            )
+        )
         for lookup in shown.rules:
             click.echo(sentinel("RULE_TEXT", lookup.id, lines=len(lookup.text)))
             for line in lookup.text:

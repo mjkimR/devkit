@@ -15,14 +15,16 @@ Text output (paths are relative to the workspace root):
   severity first); a spec line adds ``tasks=<checked>/<total>`` of its ``tasks.md`` (``-`` without one) after
   ``path=``. Proposal lines add ``task_kind=``, ``planning_effort=`` and ``dev_effort=``; feedback lines add
   ``severity=``, ``scope=`` and ``target=``. JSON document entries leave out keys without a value. ``--where FIELD=A,B`` keeps documents whose frontmatter ``FIELD``
-  is one of the values.
+  is one of the values. ``--active-work`` keeps the documents an active-work provider attaches work to and adds
+  ``active_work=<work IDs>`` after the overlay fields (JSON: ``active_work``, the items); without it no provider runs.
 
 ``refs`` and ``list`` end with ``[PAGE: total= offset= limit= count= next=]`` and, when more items follow,
 ``[NEXT_CMD: ...]`` for the next page. ``list`` hides historical documents (``DocumentIndex.is_browsing_historical``)
 unless ``--history`` or ``--status`` is given, adds ``hidden=`` (how many it hid) to its page line and, when that is
 above zero, ``[HISTORY_CMD: ...]`` repeating the command with ``--history``. Files that could not be indexed are
 ``DOCS_DOCUMENT_INVALID`` warnings; ``list --status`` adds a ``DOCS_LIST_STATUS_UNKNOWN`` notice naming the values no
-document of the selected kinds carries, and a status overlay left out is a ``DOCS_OVERLAY_FAILED`` warning.
+document of the selected kinds carries, and a status overlay or active-work provider left out is a
+``DOCS_OVERLAY_FAILED`` warning; a provider's skipped sources are a ``DOCS_ACTIVE_WORK_PARTIAL`` notice.
 """
 
 from __future__ import annotations
@@ -234,6 +236,12 @@ def _present(entry: dict[str, object]) -> dict[str, object]:
     default=None,
     help="Keep documents whose frontmatter entrypoints overlap this workspace-relative file or directory",
 )
+@click.option(
+    "--active-work",
+    "active_work",
+    is_flag=True,
+    help="Keep documents an active proposal or spec targets and add their work IDs (asks the active-work providers)",
+)
 @NAMESPACE
 @ALL_NAMESPACES
 @LIMIT
@@ -248,6 +256,7 @@ def list_cmd(
     history: bool,
     where_items: tuple[str, ...],
     file: str | None,
+    active_work: bool,
     namespace: str | None,
     all_namespaces: bool,
     limit: int,
@@ -275,7 +284,9 @@ def list_cmd(
         where_items,
         offset,
         limit,
+        active_work,
     )
+    work = result.active_work
     selected, shown, tasks, notices = result.selected, result.shown, result.tasks, result.notices
     scope, overlays, where, historical = result.scope, result.overlays, result.where, result.historical
     if is_json(output_format):
@@ -297,6 +308,11 @@ def list_cmd(
                         }
                         | _proposal_fields(document)
                         | _feedback_fields(document)
+                        | (
+                            {"active_work": [item.to_dict() for item in work.of(document.id)]}
+                            if work is not None
+                            else {}
+                        )
                     )
                     for document in shown
                 ],
@@ -313,6 +329,7 @@ def list_cmd(
                     status=_shown_status(document, overlays),
                     path=document.path,
                     **{key: value for key, value in _overlay_fields(document, overlays).items() if key != "status"},
+                    **({"active_work": ",".join(item.id for item in work.of(document.id))} if work is not None else {}),
                     **({"tasks": tasks[document.path]} if document.kind == "spec" else {}),
                     **_proposal_fields(document),
                     **_feedback_fields(document),
@@ -325,6 +342,7 @@ def list_cmd(
             if given is not None:
                 args += [flag, given]
         args += ["--history"] if history else []
+        args += ["--active-work"] if active_work else []
         for item in where:
             args += ["--where", item.given]
         args += scope.args(namespace, all_namespaces)

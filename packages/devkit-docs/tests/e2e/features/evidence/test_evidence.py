@@ -128,7 +128,7 @@ def test_show_computes_status_from_one_real_collection(tmp_path: Path, temporary
         "[EVIDENCE_TEST: tests/test_a.py::test_one rule=CAP-A-x#first counted=yes reason=- conditional=no source=pytest]",
         "[EVIDENCE_TEST: tests/test_a.py::test_two rule=CAP-A-x#first counted=no reason=xfail conditional=no source=pytest]",
     ]
-    assert f"[RULE_SHOW: rules=2 collected=2 head={_head(root)}]" in lines
+    assert f"[RULE_SHOW: rules=2 documents=0 collected=2 head={_head(root)}]" in lines
     assert lines[-2:] == ["[RULE_TEXT: CAP-A-x#second lines=1]", "2. **Second**: the second rule."]
     assert list(temporary.iterdir()) == []
 

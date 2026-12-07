@@ -1,0 +1,299 @@
+"""devkit-spec's ``devkit.docs.active_work`` provider: the proposals and specs under way and the documents they target.
+
+``devkit docs show`` and ``devkit docs list --active-work`` call ``active_work(root, documents)``
+(``CAP-DOCS-document-lookup`` section 3.7). Sources are the current checkout's working tree (its units come from the
+indexed ``documents``) and the committed tip of every local ``plan-*`` and ``dev-*`` branch, read through pinned
+trees; nothing is fetched, no remote-tracking ref or other worktree is read, and no file or ref is written
+(``CAP-DLV-proposal-planning`` rules 18 to 21, ``CAP-DLV-spec-bundles`` rule 10, ``ADR-active-work-overlay``).
+
+- A ``reviewing`` or ``accepted`` proposal contributes its ``target-docs.md`` targets (``via=targets``) and each file
+  entry under ``docs/`` of its ``boundaries.owns`` (``via=owns``); a directory entry contributes nothing.
+- A spec unit whose status is not ``completed`` contributes its ``reconcile.md`` targets (``via=reconcile``), else its
+  ``target-docs.md`` targets (``via=targets``).
+- Each work is read once, from the first source of its slug that holds it: the checkout when it is on that slug's
+  activity branch, then the local ``dev-<slug>``, then ``plan-<slug>``, then the checkout. A proposal is not reported
+  while any source holds a spec of its slug.
+- Branch reads stop after ``BUDGET_SECONDS``; every branch not read, unreadable or whose slug names several units is a
+  skipped source. Outside Git only the checkout is read.
+"""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Sequence
+from dataclasses import dataclass, field, replace
+from pathlib import Path, PurePosixPath
+from typing import Any
+
+from devkit_core.core import FrontmatterError, GitError
+from devkit_core.core.frontmatter import parse
+from devkit_docs.base.errors import EntrypointsPathError
+from devkit_docs.base.layout import TARGET_DOCS
+from devkit_docs.features.documents import Document, Kind
+from devkit_docs.utils.paths import normalize
+
+from devkit_spec.base.errors import ScopeInputInvalidError, ScopeTimeoutError
+from devkit_spec.base.units import is_spec_dir, proposal_anchor, proposal_unit
+from devkit_spec.features.scope.models.deadline import Deadline
+from devkit_spec.features.scope.models.source import InputPath
+from devkit_spec.features.scope.repositories.collection_git import InputLimitError, git, optional
+from devkit_spec.features.scope.repositories.source import ReadBudget, ReaderPath, TreeReader
+from devkit_spec.features.scope.services.declarations import RECONCILE, declared_targets
+from devkit_spec.features.scope.services.inventory import ACTIVITY
+
+BUDGET_SECONDS = 5.0
+ACTIVE_PROPOSAL = frozenset({"reviewing", "accepted"})
+COMPLETED = "completed"
+PROPOSAL, SPEC = "proposal", "spec"
+CHECKOUT_PROPOSAL = re.compile(r"docs/proposals/PROP-(?P<slug>[^/]+?)(?:/proposal)?\.md")
+CHECKOUT_SPEC = re.compile(r"specs/\d{4}-\d{2}/(?P<dir>\d{8}-(?P<slug>[^/]+))/spec\.md")
+_UNREADABLE = (
+    GitError,
+    InputLimitError,
+    OSError,
+    UnicodeDecodeError,
+    FrontmatterError,
+    ScopeInputInvalidError,
+    ValueError,
+)
+
+Key = tuple[str, str]  # (kind, slug)
+
+
+@dataclass(frozen=True)
+class _Holding:
+    """One unit a source holds: its work ID, status, unit directory, anchor frontmatter and the source's root, and
+    its declared paths once read (a branch reads them within the budget)."""
+
+    id: str
+    status: str
+    unit: str
+    frontmatter: dict[str, Any]
+    root: InputPath
+    paths: tuple[tuple[str, str], ...] | None = None
+
+
+@dataclass
+class _Source:
+    """The checkout (``ref`` ``None``) or one local activity branch, with the units it holds."""
+
+    name: str
+    ref: str | None
+    holdings: dict[Key, _Holding] = field(default_factory=dict)
+
+
+def active_work(root: Path, documents: Sequence[Document]) -> dict[str, list[dict[str, object]]]:
+    """The provider: ``{"items": [...], "skipped": [...]}`` for the workspace ``root`` (``documents`` its index)."""
+    skipped: list[tuple[str, str]] = []
+    checkout = _checkout(root, documents)
+    branches, current = _branches(root, skipped)
+    by_branch = {source.name: source for source in branches}
+    keys = {key for source in (checkout, *branches) for key in source.holdings}
+    spec_slugs = {slug for kind, slug in keys if kind == SPEC}
+    items: list[dict[str, object]] = []
+    for kind, slug in sorted(keys):
+        if kind == PROPOSAL and slug in spec_slugs:
+            continue
+        item = _item((kind, slug), _order(slug, checkout, by_branch, current), skipped)
+        if item is not None:
+            items.append(item)
+    items.sort(key=lambda item: (str(item["id"]), str(item["ref"] or "")))
+    return {
+        "items": items,
+        "skipped": [{"source": source, "reason": reason} for source, reason in dict.fromkeys(skipped)],
+    }
+
+
+def _checkout(root: Path, documents: Sequence[Document]) -> _Source:
+    """The units of the checkout's working tree, taken from its indexed proposal and spec documents."""
+    source = _Source("checkout", None)
+    for document in documents:
+        if document.kind is Kind.PROPOSAL and (match := CHECKOUT_PROPOSAL.fullmatch(document.path)):
+            key: Key = (PROPOSAL, match["slug"])
+            unit = proposal_unit(match["slug"])
+        elif document.kind is Kind.SPEC and (match := CHECKOUT_SPEC.fullmatch(document.path)):
+            key = (SPEC, match["slug"])
+            unit = document.path.rsplit("/", 1)[0]
+        else:
+            continue
+        if key not in source.holdings:
+            source.holdings[key] = _Holding(
+                document.id, document.status.strip().lower(), unit, dict(document.frontmatter), root
+            )
+    return source
+
+
+def _branches(root: Path, skipped: list[tuple[str, str]]) -> tuple[list[_Source], str]:
+    """The local ``plan-*``/``dev-*`` branches other than the checkout's, each with its slug's units read at its tip
+    within the budget, and the checkout's branch name; nothing outside Git."""
+    deadline = Deadline(BUDGET_SECONDS)
+    try:
+        git(root, "rev-parse", "--is-inside-work-tree", deadline=deadline)
+    except GitError:
+        return [], ""  # outside Git (or no Git): the checkout alone, no skipped source
+    except ScopeTimeoutError as error:
+        skipped.append(("local activity branches", f"not listed: {_reason(error)}"))
+        return [], ""
+    try:
+        current = optional(root, "symbolic-ref", "--quiet", "--short", "HEAD", deadline=deadline)
+        raw = git(
+            root,
+            "for-each-ref",
+            "--format=%(refname:short)%00%(objectname)",
+            "refs/heads/plan-*",
+            "refs/heads/dev-*",
+            deadline=deadline,
+        )
+    except (ScopeTimeoutError, GitError) as error:
+        skipped.append(("local activity branches", f"not listed: {_reason(error)}"))
+        return [], ""
+    refs = []
+    for line in raw.decode("utf-8", errors="surrogateescape").splitlines():
+        name, _, sha = line.partition("\0")
+        if name != current and ACTIVITY.fullmatch(name):
+            refs.append((name, sha))
+    sources: list[_Source] = []
+    for name, sha in sorted(refs):
+        if deadline.expired():
+            skipped.append((name, f"not read: discovery budget of {BUDGET_SECONDS:g}s exceeded"))
+            continue
+        try:
+            sources.append(_branch(root, name, sha, deadline))
+        except ScopeTimeoutError:
+            skipped.append((name, f"not read: discovery budget of {BUDGET_SECONDS:g}s exceeded"))
+        except _Ambiguous as error:
+            skipped.append((name, str(error)))
+        except _UNREADABLE as error:
+            skipped.append((name, f"unreadable: {_reason(error)}"))
+    return sources, current
+
+
+class _Ambiguous(Exception):
+    """The branch's slug names more than one unit of one kind."""
+
+
+def _branch(root: Path, name: str, sha: str, deadline: Deadline) -> _Source:
+    """The units of the branch's own slug at its tip: the proposal ``PROP-<slug>`` and the spec ``<date>-<slug>``."""
+    match = ACTIVITY.fullmatch(name)
+    assert match is not None
+    slug = match[1]
+    source = _Source(name, name)
+    reader = TreeReader(root, sha, deadline, ReadBudget())
+    tree = ReaderPath(reader)
+    anchor = proposal_anchor(tree, slug)
+    if anchor.is_file():
+        meta = _meta(anchor.read_text(encoding="utf-8"))
+        source.holdings[(PROPOSAL, slug)] = _Holding(
+            _id(meta, f"PROP-{slug}"), _status(meta), proposal_unit(slug), meta, tree
+        )
+    specs = sorted(
+        path.rsplit("/", 1)[0]
+        for path in reader.entries
+        if path.startswith("specs/")
+        and path.endswith("/spec.md")
+        and len(PurePosixPath(path).parts) == 4
+        and is_spec_dir(PurePosixPath(path).parent.name, slug)
+    )
+    if len(specs) > 1:
+        raise _Ambiguous(f"ambiguous: the slug {slug} names {len(specs)} spec bundles ({', '.join(specs)})")
+    if specs:
+        meta = _meta((tree / f"{specs[0]}/spec.md").read_text(encoding="utf-8"))
+        source.holdings[(SPEC, slug)] = _Holding(_id(meta, f"SPEC-{slug}"), _status(meta), specs[0], meta, tree)
+    for key, holding in source.holdings.items():
+        if _active(key[0], holding.status):
+            source.holdings[key] = replace(holding, paths=tuple(_paths(key[0], holding)))
+    return source
+
+
+def _order(slug: str, checkout: _Source, branches: dict[str, _Source], current: str) -> list[_Source]:
+    """The sources of ``slug`` in reading order (``CAP-DLV-proposal-planning`` rule 20)."""
+    ordered: list[_Source] = []
+    if current in (f"dev-{slug}", f"plan-{slug}"):
+        ordered.append(checkout)
+    for name in (f"dev-{slug}", f"plan-{slug}"):
+        if name in branches:
+            ordered.append(branches[name])
+    ordered.append(checkout)
+    return list({id(source): source for source in ordered}.values())
+
+
+def _item(key: Key, sources: list[_Source], skipped: list[tuple[str, str]]) -> dict[str, object] | None:
+    """The item of ``key`` from the first source holding it whose declarations can be read; ``None`` when that copy
+    is not active. An unreadable copy is a skipped source and the next source is tried."""
+    kind, _slug = key
+    for source in sources:
+        holding = source.holdings.get(key)
+        if holding is None:
+            continue
+        if not _active(kind, holding.status):
+            return None
+        try:
+            paths = holding.paths if holding.paths is not None else _paths(kind, holding)
+        except _UNREADABLE as error:
+            skipped.append((holding.unit, f"unreadable: {_reason(error)}"))
+            continue
+        return {
+            "id": holding.id,
+            "kind": kind,
+            "status": holding.status,
+            "ref": source.ref,
+            "paths": [{"path": path, "via": via} for path, via in paths],
+        }
+    return None
+
+
+def _paths(kind: str, holding: _Holding) -> list[tuple[str, str]]:
+    return _proposal_paths(holding) if kind == PROPOSAL else _spec_paths(holding)
+
+
+def _active(kind: str, status: str) -> bool:
+    return status in ACTIVE_PROPOSAL if kind == PROPOSAL else status != COMPLETED
+
+
+def _proposal_paths(holding: _Holding) -> list[tuple[str, str]]:
+    """``target-docs.md`` targets as ``targets``, then the exact ``docs/`` files of ``boundaries.owns`` as ``owns``."""
+    targets = declared_targets(holding.root / holding.unit / TARGET_DOCS, f"{holding.unit}/{TARGET_DOCS}") or []
+    paths = [(path, "targets") for path in targets]
+    boundaries = holding.frontmatter.get("boundaries")
+    owns = boundaries.get("owns") if isinstance(boundaries, dict) else None
+    for entry in owns if isinstance(owns, list) else []:
+        if not isinstance(entry, str) or entry.strip().endswith("/"):
+            continue
+        try:
+            path = normalize(entry)
+        except EntrypointsPathError:
+            continue
+        if not path.startswith("docs/") or path in targets or (holding.root / path).is_dir():
+            continue
+        if all(path != known for known, _ in paths):
+            paths.append((path, "owns"))
+    return paths
+
+
+def _spec_paths(holding: _Holding) -> list[tuple[str, str]]:
+    """``reconcile.md`` targets as ``reconcile``, else ``target-docs.md`` targets as ``targets``."""
+    reconcile = declared_targets(holding.root / holding.unit / RECONCILE, f"{holding.unit}/{RECONCILE}")
+    if reconcile is not None:
+        return [(path, "reconcile") for path in reconcile]
+    blueprint = declared_targets(holding.root / holding.unit / TARGET_DOCS, f"{holding.unit}/{TARGET_DOCS}") or []
+    return [(path, "targets") for path in blueprint]
+
+
+def _meta(text: str) -> dict[str, Any]:
+    data = parse(text).data
+    return dict(data) if isinstance(data, dict) else {}
+
+
+def _id(meta: dict[str, Any], default: str) -> str:
+    value = meta.get("id")
+    return value.strip() if isinstance(value, str) and value.strip() else default
+
+
+def _status(meta: dict[str, Any]) -> str:
+    value = meta.get("status")
+    return value.strip().lower() if isinstance(value, str) else ""
+
+
+def _reason(error: BaseException) -> str:
+    message = getattr(error, "message", None) or str(error) or type(error).__name__
+    return " ".join(str(message).split())

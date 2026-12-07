@@ -80,6 +80,26 @@ def _targets(path: InputPath, relative: str) -> list[tuple[str, str]] | None:
     return targets
 
 
+def declared_targets(path: InputPath, relative: str) -> list[str] | None:
+    """The normalized files of the ``targets`` of ``path`` (``target-docs.md`` or ``reconcile.md``) in declared order,
+    once each, a ``waived`` target, an empty entry and an invalid path left out; ``None`` when the file does not exist
+    or declares no ``targets``; ``ScopeInputInvalidError`` when it cannot be read."""
+    targets = _targets(path, relative)
+    if targets is None:
+        return None
+    files: list[str] = []
+    for raw, resolution in targets:
+        if not raw or resolution.lower() == WAIVED:
+            continue
+        try:
+            file = normalize(raw)
+        except EntrypointsPathError:
+            continue
+        if file not in files:
+            files.append(file)
+    return files
+
+
 def _entrypoints(root: InputPath, file: str) -> list[str]:
     try:
         data = parse((root / file).read_text(encoding="utf-8")).data or {}
