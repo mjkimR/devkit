@@ -8,7 +8,7 @@ target: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-syn
 origin: agent
 severity: noise
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-07
 ---
 
@@ -47,3 +47,4 @@ created_at: 2026-12-07
 docs/decisions/2026-12/20261207-brief-only-moonshot-subagent.md:49:  whole contract. → `CAP-DIST-agent-projections` the **Moonshot subagent** draft (MUST)
 docs/decisions/2026-12/20261207-brief-only-moonshot-subagent.md:64:  Planning decision. → `CAP-DLV-proposal-planning` the **Divergence routing** draft (MUST)
 ```
+- **Disposition**: `SPEC-promoted-adr-draft-citations`: the `spec-sync` skill's `Rule drafts` item now directs rewriting each citation of a draft it writes, in every ADR whose `proposal:` names the spec, to the written rule's `<CAP ID>#<slug>` ID as a reference repair listed as a `reconcile.md` target, and the `spec-delegate` payload reference's Workers section directs the Host to add each promoted ADR that cites a rule draft as an exact reference-repair-only write path; verified by `devkit rules check --phase hygiene` on both bundle files, `devkit rules check --ci` and the spec's independent code review.

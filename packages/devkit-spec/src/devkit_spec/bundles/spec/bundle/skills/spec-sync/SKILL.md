@@ -25,6 +25,10 @@ Run at `living-spec-draft`, after `spec-review` passes; write `docs/` by the `li
      [screens](references/screens.md).
    - Rule drafts: write each `target-docs.md` rule draft the change delivers into its owner capability document as a
      current rule, or as a `[planned]` rule for a part the spec defers.
+     - In each ADR whose `proposal:` names this spec (one its handoff promoted), rewrite every citation of a draft you
+       wrote ("the **Archive placement** draft for `CAP-<AREA>-<slug>`") to the written rule's ID
+       (`CAP-<AREA>-<slug>#archive-placement`) and list the ADR as a `reconcile.md` target. Change nothing else in
+       the ADR: this is a reference repair, not a decision change.
    - Planned direction: in each document the `reconcile.md` targets list, inspect every `[planned]` rule (`Replaces`
      replacements included) and every `status: planned` frontmatter; a marker names no work, so
      `devkit docs refs SPEC-<slug>` does not find them. For each one the change delivers, remove the marker, delete

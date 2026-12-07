@@ -70,8 +70,9 @@ bundle is present in every development installation.
 - The alternative arrives without the repository's conventions, so some divergences only show missing context; they
   are counted and cost a classification line each.
 - On Codex and any host without a per-child instruction switch, isolation rests on the brief; the record says so.
-- Managed-policy instructions, the user's auto memory and the git status snapshot may still reach the Claude Code
-  subagent; a Development live check decides whether that row stays `native`.
+- Managed-policy instructions still load under `omitClaudeMd` and the git status snapshot reaches the Claude Code
+  subagent, while the user's auto memory never reaches a subagent that is not a fork
+  (`MAT-moonshot-live-isolation-probe`); a Development live check decides whether that row stays `native`.
 - The one dogfood run had `AGENTS.md` in context and still showed no repository-specific concept
   (`MAT-moonshot-dogfood`), which weakens the exposure hypothesis; the `isolation: brief only` tag keeps isolated and
   non-isolated runs separable in the records.

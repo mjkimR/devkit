@@ -1227,7 +1227,7 @@
     },
     ".agents/skills/spec-delegate/references/payload.md": {
       "mode": 420,
-      "sha256": "415df6fcb5b2836c6a457d247fba9566818f1046c0d90fab25e56acf254a1796"
+      "sha256": "4a20e8ae52ab1c6004e7627e12007588f412f2add4a8f20592467e4ff4fe0be3"
     },
     ".agents/skills/spec-delegate/references/worker.md": {
       "mode": 420,
@@ -1347,7 +1347,7 @@
     },
     ".agents/skills/spec-sync/SKILL.md": {
       "mode": 420,
-      "sha256": "7ae6258381e44673df9370775c29910bb5f93e3e70a6889f6dc6cc82c3f37762"
+      "sha256": "5b9bf6ffbe15dd0402cf48aa6c16efaf7666fd646e929d97d1880afef2420fe5"
     },
     ".agents/skills/spec-sync/references/screens.md": {
       "mode": 420,
@@ -1559,7 +1559,7 @@
     },
     ".claude/skills/spec-delegate/references/payload.md": {
       "mode": 420,
-      "sha256": "415df6fcb5b2836c6a457d247fba9566818f1046c0d90fab25e56acf254a1796"
+      "sha256": "4a20e8ae52ab1c6004e7627e12007588f412f2add4a8f20592467e4ff4fe0be3"
     },
     ".claude/skills/spec-delegate/references/worker.md": {
       "mode": 420,
@@ -1675,7 +1675,7 @@
     },
     ".claude/skills/spec-sync/SKILL.md": {
       "mode": 420,
-      "sha256": "7ae6258381e44673df9370775c29910bb5f93e3e70a6889f6dc6cc82c3f37762"
+      "sha256": "5b9bf6ffbe15dd0402cf48aa6c16efaf7666fd646e929d97d1880afef2420fe5"
     },
     ".claude/skills/spec-sync/references/screens.md": {
       "mode": 420,
@@ -2451,7 +2451,7 @@
     },
     ".devkit/managed/spec/skills/spec-delegate/references/payload.md": {
       "mode": 420,
-      "sha256": "415df6fcb5b2836c6a457d247fba9566818f1046c0d90fab25e56acf254a1796"
+      "sha256": "4a20e8ae52ab1c6004e7627e12007588f412f2add4a8f20592467e4ff4fe0be3"
     },
     ".devkit/managed/spec/skills/spec-delegate/references/worker.md": {
       "mode": 420,
@@ -2567,7 +2567,7 @@
     },
     ".devkit/managed/spec/skills/spec-sync/SKILL.md": {
       "mode": 420,
-      "sha256": "7ae6258381e44673df9370775c29910bb5f93e3e70a6889f6dc6cc82c3f37762"
+      "sha256": "5b9bf6ffbe15dd0402cf48aa6c16efaf7666fd646e929d97d1880afef2420fe5"
     },
     ".devkit/managed/spec/skills/spec-sync/references/screens.md": {
       "mode": 420,
