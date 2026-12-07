@@ -180,7 +180,6 @@ they run in their own `notices` list.
 | `OVERRIDE_RETAINED` | `NOTICE` | `OverrideRetainedNotice` | `devkit remove` deselected a bundle whose `.devkit/overrides/<bundle>/` directory stays (applied again, with drift, when the bundle is selected again) | `target_files`: the directories; `fix`: `uv run devkit add <bundle>:<preset>...` with the presets the bundles deployed; `[DETAIL]`: delete the directories to drop the overrides |
 | `OVERRIDE_ORPHANED` | `WARNING` | `OverrideOrphanedNotice` | the receipt keeps override records of assets no installed bundle ships (removed or moved upstream, or the bundle uninstalled), so their files no longer apply; not for an asset that is only not deployed or a bundle that fails to load. Reported by every sync, `--check` included | message: each `<bundle>:<asset>`; `target_files`: each record's override path (both sorted by bundle, then asset); `fix`: `uv run devkit override list`; `[DETAIL]`: `uv run devkit override remove <bundle>:<asset>` for each override whose bundle is installed; `what_to_report`: re-create under the asset's current bundle or drop |
 | `OVERRIDE_SYNC_DEFERRED` | `NOTICE` | `OverrideSyncDeferredNotice` | `override accept` under `override_drift = "block"` recorded the baseline without synchronizing because other deployed overrides still drift; `sync --check` may report pending work until the last accept | message: the remaining overrides; `fix` and `[DETAIL]`: their `override diff` and `override accept` commands, as for `OVERRIDE_DRIFT` |
-| `MCP_REGISTRATION_PENDING` | `NOTICE` | `McpRegistrationPendingNotice` | `sync --locked` withheld a selected host's actual registration-plan state of `write`; omitted from general `devkit status` | message: the hosts; `fix`: `uv run devkit sync --registrations-only` |
 | `PROJECTION_NOT_IGNORED` | `WARNING` | `ProjectionNotIgnoredNotice` | desired native files are untracked and lack effective ignore coverage | total and up to ten paths; add exact-file ignore patterns and resolve negations |
 | `PROJECTION_TRACKED` | `WARNING` | `ProjectionTrackedNotice` | desired or previously owned native files are indexed | total and up to ten paths; review literal-path `git rm --cached` advice; no automatic index edit |
 | `PROJECTION_GIT_CHECK_FAILED` | `WARNING` | `ProjectionGitCheckFailedNotice` | Git inspection could not run | repair repository access, then rerun sync |
@@ -226,16 +225,10 @@ receipt or configuration). An installed package the project does not deploy that
 `BUNDLE_PACKAGE_INVALID` warning under `notices` (also in `devkit list`), and deployed rule, gate or workflow assets
 that no installed engine runs are a `HARNESS_ENGINE_MISSING` warning there, and override drift under the default
 `override_drift = "warn"` is the `OVERRIDE_DRIFT` warning `devkit sync` reports; none changes the exit code except
-under `--strict`. General `devkit status` omits speculative MCP registration notices, regardless of receipt or
-provider presence. It does not load the registration provider, probe runtime readiness or inspect the MCP ownership
-ledger and destinations for that check. Explicit `devkit mcp status`, `devkit mcp setup` and sync diagnose actual
-registration plans. Locked sync retains `MCP_REGISTRATION_PENDING` only for an actual registration-plan state of
-`write` it withheld; an absent provider, `None` or runtime-unavailable result does not invent that notice.
-Runtime-unavailable warnings remain on actual planning paths. Like every JSON-only command, status renders nothing on
+under `--strict`. Like every JSON-only command, status renders nothing on
 stderr: its `errors` and `notices` are in the result. `devkit status` is a diagnostic report, not the readiness gate:
 `uv run devkit sync --check` exiting `0` is, since it also detects the desired-state changes status misses (a preset,
-`guidance_block` or installed-package change without a sync, a removed guidance block, a missing receipt) and planned
-MCP registration writes (`CAP-DIST-sync-and-transactions`).
+`guidance_block` or installed-package change without a sync, a removed guidance block, a missing receipt) (`CAP-DIST-sync-and-transactions`).
 
 Optional installed packages contribute read-only checks through `devkit.status_checks`. Each callable accepts
 `root: Path` and returns a list or tuple of `AdvisoryError` values at `WARNING` or `NOTICE`. Checks run once in
@@ -345,7 +338,7 @@ The engine loads only during rendering. See `CAP-DIST-manifest-spec` for syntax 
 
 ## Checkout-local preferences
 
-Edit ignored `.devkit/config.local.toml` for `[execution].environment`, `[mcp].register`, `[playbooks]` search
+Edit ignored `.devkit/config.local.toml` for `[execution].environment`, `[playbooks]` search
 preferences and `[bundles.<bundle>.variables]` scalar inputs. `devkit config show --effective` shows
 values and source paths. Governance and bundle selection remain shared. `devkit sync --cloud` selects cloud;
 `devkit sync --local` explicitly returns to local. Neither grants approval authority.

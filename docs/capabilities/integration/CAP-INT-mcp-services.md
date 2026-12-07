@@ -149,11 +149,6 @@ approval or recovery journal survives the invocation.
   under `ask`. The local route needs no base merge unless that preparation reports a Git conflict; the
   pull-request route still requires the source to contain the target.
 
-The optional `devkit-mcp` runtime remains available for shared proposal-review artifacts (`CAP-COLL-shared-artifacts`),
-which acceptance does not require. The
-lifecycle tools `integration_prepare`, `integration_integrate`, `integration_status` and `integration_resume` are not
-registered.
-
 A final-check failure preserves landed history and completed cleanup. The Host repairs the target in scope and
 rechecks; it MUST NOT replay the merge or automatically roll back. A deliberate revert requires existing authority.
 

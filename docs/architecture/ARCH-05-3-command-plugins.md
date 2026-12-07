@@ -31,7 +31,6 @@ A name is looked up in this order:
 1. the built-in map of `devkit-dist` (`devkit_dist.cli.COMMANDS`, which names only `devkit-dist` modules);
 2. the `devkit.commands` entry points of the installed packages;
 3. the name-only harness list (`devkit_dist.cli.HARNESS_COMMANDS`: `rules`, `workflow`, `gate`, `worktree`, `generated`, `integration`, `run`, `maintenance`), consulted only when neither of the above has the name. A listed name answers with `HARNESS_COMMAND_UNAVAILABLE` (`INTERACTION`, exit `2`, nothing on stdout; `--format json` among the arguments returns `{"error": {...}}` on stdout instead), whose `[FIX]` adds `devkit-agt` to the installation: in a project, replace the `devkit-dist` requirement with the full Git requirement of `devkit-agt` in the same dependency group; for a tool installation, `uv tool install --reinstall '<devkit-dist requirement>' --with '<devkit-agt requirement>'`. The list MUST hold names only, never a module path or entry point target, and `devkit --help` never shows it.
-4. the name-only extra list (`devkit_dist.cli.EXTRA_COMMANDS`: `mcp`, from the `mcp` extra), consulted the same way. A listed name answers with `EXTRA_COMMAND_UNAVAILABLE` (`INTERACTION`, exit `2`), whose `[FIX]` for `mcp` is `MCP_INSTALL_FIX`: `devkit-agt[mcp]` when the project depends on devkit-agt, else `devkit-mcp` itself (devkit-dist declares no `mcp` extra).
 
 Any other unknown name keeps click's usage error (exit `2`). The harness list MUST equal the `devkit.commands` names `devkit-agt` declares (a `devkit-agt` test checks it).
 
@@ -48,7 +47,3 @@ A plugin command is a devkit command, so it keeps the output contract an agent r
 - A plugin MUST raise `AdvisoryError` subclasses with its own stable codes, prefixed by its domain (`DOCS_...`, `SPEC_...`), and document them in its own docs. It MUST NOT reuse a devkit code for a different condition.
 - `devkit --version` prints only the version of `devkit-dist` (which can differ from other package versions and the latest release number; `ARCH-07-deployment`). A plugin that reports its own version MUST do so under its group (`devkit docs --version`, `devkit spec --version`) with a `[VERSION: <package> <version>]` line.
 - A plugin MUST use devkit through each module's public surface (the owning independent namespace's documented exports and `devkit_dist.adapters.cli`), never its private helpers. Within `0.x` devkit can make breaking changes in any minor release, so a plugin SHOULD pin devkit to a minor range and move with it.
-
-`devkit-mcp` contributes the `mcp` command group. It supplies `setup`, `remove`, `status` (including `--descriptor`) and the hidden `serve` entry point;
-The former MCP subgroup under host and the dist MCP extra are absent. `serve` requires an explicit configuration workspace separate
-from the retained executor root. Its stdout MUST carry only native MCP protocol traffic.

@@ -1,4 +1,4 @@
-"""The ``[FIX]`` of a missing ``search`` or ``mcp`` extra names the devkit requirement the project already declares.
+"""The ``[FIX]`` of a missing ``search`` extra names the devkit requirement the project already declares.
 
 devkit-dist never detects whether the project depends on devkit-dist or devkit-agt, so every directive names both
 forms, each a full Git requirement, and never asks for a second requirement next to the first

@@ -88,7 +88,7 @@ For proposal/spec identity and the difference between membership, prerequisite a
 | **Compact output** | Bounded command execution for AI agents (`devkit run`), capturing full logs to disk while streaming bounded summaries to stdout. | `CAP-CMP-bounded-execution` |  |  |
 | **Agent advisory** | Structured error, warning, or notice adhering to the Agent Advisory Protocol (`[ERROR]`, `[WARN]`, `[NOTICE]`) with machine-actionable directives. | `CAP-ADV-agent-advisory-protocol` |  |  |
 | **Host hook** | Mechanized execution resource registering an installed service at a native host event (`kind = "hook"`). | `CAP-HOST-lifecycle-observation` |  | `kind = "hook"` |
-| **Scoped CLI integration** | The Host-authorized `devkit integration prepare` and `integrate` commands that land committed work through the local or pull-request route after revalidating policy, readiness, source identity and cleanup scope; no MCP tool performs integration. | `CAP-INT-mcp-services` | Integration MCP | `devkit integration` |
+| **Scoped CLI integration** | The Host-authorized `devkit integration prepare` and `integrate` commands that land committed work through the local or pull-request route after revalidating policy, readiness, source identity and cleanup scope. | `CAP-INT-mcp-services` |  | `devkit integration` |
 
 | **Playbook run** | One bounded maintenance playbook execution, independent of its report or publication. | `CAP-DLV-maintenance-history` | bare run | `run_id`, `playbook` |
 | **Run record** | Canonical maintenance evidence, outcome and local publication metadata; excludes report bytes. | `CAP-DLV-maintenance-history` | receipt, artifact | `record.json` |

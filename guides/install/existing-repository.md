@@ -155,7 +155,7 @@ Report the counts by rule and phase to the user; do not fix them in bulk as part
 fix the findings, park a rule in the `hygiene` phase or lower its severity in `[rules]`, or set `enabled = false` in
 `[gates.settings.rules-check]` until they are resolved.
 
-Then continue with [Bundle Recommendations](bundle-recommendations.md), optionally [MCP onboarding](mcp.md), and
+Then continue with [Bundle Recommendations](bundle-recommendations.md) and
 [Installation Guide, step 5](../INSTALL_GUIDE.md#step-5-verify-and-report).
 
 ## Monorepo or nested project
@@ -210,21 +210,16 @@ When `.devkit/` exists, do not reinstall. Diagnose and repair instead:
 ```bash
 uv sync                                   # install the locked packages
 uv run devkit sync --locked               # restore ignored managed copies without changing committed files
-uv run devkit sync --registrations-only   # only when the project uses MCP: register the selected hosts
 uv run devkit sync --check                # readiness: exit 0 means the checkout is synchronized
 uv run devkit status                      # report: lists every installed-state problem when the check fails
 uv run devkit list                        # bundles, their selection state and presets
 ```
 
-Without the registration step, a clone that uses MCP keeps `sync --check` at exit `1`
-([MCP onboarding](mcp.md#teammates-and-fresh-clones)).
-
 - When the user asked for an upgrade, follow the upgrade commands in
-  [Installation Guide, step 3](../INSTALL_GUIDE.md#step-3-package-sources).
+  [Installation Guide, step 3](../INSTALL_GUIDE.md#step-3-package-sources), including its note on a stale `devkit`
+  MCP server entry left by an earlier version.
 - Bundle recommendations still apply: compare `devkit list` against
   [Bundle Recommendations](bundle-recommendations.md) and offer the missing ones.
-- Optional: add or diagnose MCP registration with [MCP onboarding](mcp.md); until `devkit-mcp` is installed, sync
-  registers nothing.
 
 ## Cloud setup
 

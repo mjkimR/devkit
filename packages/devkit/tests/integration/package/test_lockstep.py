@@ -14,7 +14,6 @@ WHEELS = {
     "devkit-dist": "devkit-dist",
     "devkit-agt": "devkit",
     "devkit-advisory": "devkit-advisory",
-    "devkit-mcp": "devkit-mcp",
 }
 
 
@@ -54,7 +53,6 @@ def test_each_wheel_pins_actual_dependency_versions() -> None:
 def test_devkit_agt_extras_pass_through_to_devkit_dist() -> None:
     agt, dist = _project("devkit"), _project("devkit-dist")
     assert agt["optional-dependencies"] == {
-        "mcp": [f"devkit-mcp=={_project('devkit-mcp')['version']}"],
         "search": ["devkit-dist[search]"],
     }
     assert set(dist["optional-dependencies"]) == {"search"}
@@ -67,7 +65,6 @@ def test_application_wheels_own_independent_packages_and_no_path_has_two_owners(
         "devkit-dist": "devkit_dist",
         "devkit-agt": "devkit_agt",
         "devkit-advisory": "devkit",
-        "devkit-mcp": "devkit_mcp",
     }
     shipped: dict[str, str] = {}
     for name, directory in WHEELS.items():

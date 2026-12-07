@@ -17,7 +17,7 @@ created_at: 2026-10-17
 
 Each application wheel owns a regular Python package (`ARCH-05-1-containers`): `devkit_dist`
 holds distribution behavior and the root command line; `devkit_agt` holds the harness engines;
-`devkit_docs` holds the document system; `devkit_spec`, `devkit_adaptive`, `devkit_mcp` and `devkit_viewer` own their extensions.
+`devkit_docs` holds the document system; `devkit_spec`, `devkit_adaptive` and `devkit_viewer` own their extensions.
 The public advisory API remains `devkit.advisory`. `ADR-package-ownership-and-release-version` records the ownership and
 layout decision; `ADR-document-system` places the document layer in `devkit_docs` below `devkit_spec`.
 
@@ -28,7 +28,6 @@ graph TD
     Docs["devkit_docs.features: documents, document rules, contract evidence and rule status"]
     Spec["devkit_spec.features: SDD"]
     Viewer["devkit_viewer.features: local viewer"]
-    Mcp["devkit_mcp.features: MCP runtime"]
     Dist["devkit_dist.features: distribution, project, search, host, shared"]
     Core["devkit_core: base contracts and core primitives"]
     Advisory["devkit.advisory: protocol"]
@@ -39,19 +38,16 @@ graph TD
     CLI -.->|devkit.commands| Docs
     CLI -.->|devkit.commands| Spec
     CLI -.->|devkit.commands| Viewer
-    CLI -.->|devkit.commands| Mcp
     Spec --> Docs
     Spec --> Agt
     Docs --> Agt
     Docs -.->|devkit.docs.status_overlay, devkit.docs.active_work| Spec
     Agt --> Dist
     Viewer --> Dist
-    Mcp --> Dist
     Dist --> Core
     Agt --> Core
     Core --> Advisory
     Toolkit --> Advisory
-    Mcp -.->|devkit.host.services| Agt
 ```
 
 ### 1.1 Package Layout
@@ -65,7 +61,7 @@ Application behavior lives under `features/<feature>/`. A feature adds only the 
 ├── bundles/<name>/bundle/    # application-owned content, when present
 └── features/<feature>/
     ├── cli/                  # command adapters
-    ├── mcp/                  # SDK-free tool adapters
+    ├── http/                 # HTTP request adapters
     ├── usecases/             # operations exposed by adapters
     ├── services/             # domain policy and reusable operations
     ├── repositories/         # filesystem, Git and other external IO
@@ -75,7 +71,7 @@ Application behavior lives under `features/<feature>/`. A feature adds only the 
 A small layer may be a single module instead of a directory. Do not create empty layers,
 package-level `core/`, or a layer solely to forward a call. `base/` and
 `utils/` are optional. The foundation package is the explicit exception: `devkit_core.base` holds
-shared errors and SDK-free MCP contracts, and `devkit_core.core` holds generic implementations.
+shared contracts and errors, and `devkit_core.core` holds generic implementations.
 A package may explicitly declare shared transport adapters: dist owns `adapters/cli.py` for
 its common CLI boundary, and docs and spec each own `adapters/cli.py` for the sentinel output their commands share. docs also owns `adapters/pytest_plugin.py`, the pytest transport of its `evidence` feature, beside `adapters/cli.py`. These adapters remain above application layers and call use cases. Application-owned bundles live under
 `bundles/<name>/bundle/`, including a package with only one bundle. Content-only packages
@@ -102,7 +98,7 @@ dynamic discovery are allowed in `__init__.py`. Business operations, domain vali
 handlers belong in named modules. A CLI directory can split related command groups into separate
 modules and assemble its Click group in `app.py`; there is no one-command-per-file requirement.
 
-CLI/MCP/HTTP-exposed application operations implement `devkit_core.base.usecase.BaseUseCase` with a
+CLI- and HTTP-exposed application operations implement `devkit_core.base.usecase.BaseUseCase` with a
 fully typed `execute` method. Each operation keeps its existing arguments and result type; a request DTO
 is not mandatory. Constructors receive dependencies and retain shared engines without executing domain
 operations. Internal composition and helper functions remain functions. Synchronous and asynchronous
@@ -117,27 +113,25 @@ required `BaseRepository`, Command registry or Unit of Work. CLI commands remain
 
 ### 1.2 Layering Rules
 
-- CLI, MCP and HTTP adapters invoke use cases. They own transport parsing and output shaping.
+- CLI and HTTP adapters invoke use cases. They own transport parsing and output shaping.
 - Use cases coordinate feature operations through services, repositories and models.
 - Services and repositories may use models, base contracts and technical helpers; they never import
   use cases or transport adapters. Models do not import services, repositories or higher layers and do not read files,
   discover directories or launch Git. Repositories own these external operations.
 - Package `base` contracts do not import feature implementations or `utils`; technical helpers do not
   import features. `devkit_core.base` never imports `devkit_core.core` or an application package.
-- Feature dependencies follow the package's declared acyclic graph. Shared project configuration,
-  receipts and execution binding behavior belong to the distribution's project feature. Its models
-  hold receipt, template and presentation contracts; repositories read configuration, receipts and live
-  invocation state; services resolve configured presentation; use cases coordinate CLI/MCP invocation. Cross-package imports target the owner's independent namespace.
-- `devkit_dist` never imports `devkit_agt`, `devkit_mcp` or the MCP SDK, including dynamic module paths
+- Feature dependencies follow the package's declared acyclic graph. Shared project configuration
+  and receipts belong to the distribution's project feature. Its models hold receipt, template and
+  presentation contracts; repositories read configuration and receipts; services resolve configured
+  presentation; use cases coordinate CLI invocation. Cross-package imports target the owner's independent namespace.
+- `devkit_dist` never imports `devkit_agt`, including dynamic module paths
   and entry-point targets. Its tests run with `devkit-agt` absent (`just test-dist`).
 - Entry-point groups preserve dependency inversion: `devkit.commands`, `devkit.post_sync`, `devkit.post_sync_preview`,
-  `devkit.config_tables`, `devkit.config_template`, `devkit.context_documents`, `devkit.host.services`,
-  `devkit.mcp.registrations`, `devkit.hygiene`, `devkit.docs.status_overlay` and `devkit.docs.active_work` retain their public names; the
+  `devkit.config_tables`, `devkit.config_template`, `devkit.context_documents`,
+  `devkit.hygiene`, `devkit.docs.status_overlay` and `devkit.docs.active_work` retain their public names; the
   `devkit.finish_guard` group is retired (`ADR-single-local-landing-route`). Their targets use the owning package namespace.
   pytest's external `pytest11` group is registered by `devkit-docs` alone, for its `devkit-contract` plugin
   (`ADR-contract-marker-plugin`); `devkit-dist` configuration names no `devkit_docs` module.
-- Domain MCP adapters consume `devkit_core.base.mcp` contracts. The optional MCP runtime adapts them
-  to the SDK; dist discovers only the narrow registration launch provider.
 - Bundle rule code is content loaded by the rule engine. It uses public foundation and rule APIs;
   bundle modules do not become a shortcut around application layer boundaries.
 
@@ -183,7 +177,7 @@ tests/
 Unit tests isolate a behavior or contract; CLI parsing and output with a substituted use case can
 be unit tests. Integration tests connect real components or exercise filesystem, Git, provider
 discovery and other external boundaries. E2e tests exercise the installed product through public
-CLI/MCP entry points. These distinctions depend on the exercised boundary, not whether the
+CLI entry points. These distinctions depend on the exercised boundary, not whether the
 package is an application or a library. Foundation tests mirror `base/` and `core/` instead of
 features. Content-package tests use the same tiers around bundle loading and validation.
 
@@ -201,7 +195,7 @@ e2e combinations; individual packages need no duplicate installation suites.
 | Module | Core Purpose | Exported Commands / APIs |
 | :--- | :--- | :--- |
 | **`devkit_core.base` / `devkit_core.core`** | Shared contracts and generic filesystem, Git, parsing and plugin primitives. | Internal library |
-| **`devkit_dist.features.project`** | Project configuration, receipts and execution binding behavior. | Internal library |
+| **`devkit_dist.features.project`** | Project configuration and receipts. | Internal library |
 | **`devkit.advisory`** | Standard library advisory protocol and error base classes. | `AdvisoryError`, `ArgumentError`, `ExitCode` |
 | **`devkit_cli`** | The agent-first command boundary of `ARCH-08-1-agent-output` for any click command; `devkit_dist.adapters.cli` binds it to devkit (`CAP-CLI-agent-cli-toolkit`). | `Boundary`, `LazyGroup`, `echo_json`, `echo_notices` |
 | **`devkit_dist.features.distribution`** (dist) | Bundle manifest validation, source snapshot/refresh, transaction engine, skill/subagent projection, configuration and receipt writing. | `sync`, `add`, `remove`, `list`, `status`, `bundle snapshot`, `bundle refresh` |
@@ -215,15 +209,9 @@ e2e combinations; individual packages need no duplicate installation suites.
 | **`devkit_docs.features.evidence`** (docs) | Contract marker validation (warning by default), the collected rule evidence index merged with declared evidence sources, its report, the computed rule status (`linked`, `unlinked`, `planned`, `partial`) and the rule lookup (`CAP-DOCS-contract-evidence`). | `docs evidence`, `docs show`, the `devkit-contract` pytest plugin |
 | **`devkit_spec.features`** (spec) | Proposals, delivery, scope, worker inspection, wave validation, policy, entrypoints and lifecycle rules. | `spec new`, `spec proposal`, `spec policy`, `spec entrypoints`, `spec scope`, `spec worker`, `spec wave check` |
 | **`devkit_dist.features.search`** (dist) | Lexical (BM25), dense (embeddings), and hybrid document retrieval. | Library API |
-| **`devkit_dist.features.host`** (dist) | Host environment discovery, lifecycle event hook dispatch, exact project MCP registrations. | `host status` |
+| **`devkit_dist.features.host`** (dist) | Host environment discovery and lifecycle event hook dispatch. | `host status` |
 | **`devkit_agt.features.integration`** (agt) | Approval-bound integration through Host-authorized CLI operations. | `integration` |
 | **`devkit_agt.features.generated`** (agt) | Tracking and deterministic regeneration of machine-generated files. | `generated check`, `generated regen` |
-
-The optional `devkit_mcp` component mounts `mcp`, loads `devkit.host.services` and adapts them to the stdio transport.
-`devkit_core.base.mcp` owns SDK-free service contracts and explicit execution classification; the core execution binding
-keeps owning configuration workspace, retained executor and same-clone identity distinct. Domain mutation guards
-consume the process-local binding without importing the transport. Dist discovers only the narrow
-`devkit.mcp.registrations` launch provider; removing that package leaves dist able to retire exact owned entries.
 
 The document wheel owns `devkit_docs/bundles/docs/bundle/`. Its auto-selected docs bundle carries shared
 instructions, document rule wrappers, templates and steering context; `devkit_spec/bundles/spec/bundle/` owns SDD

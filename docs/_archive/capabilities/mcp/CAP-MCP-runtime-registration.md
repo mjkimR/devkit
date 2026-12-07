@@ -2,14 +2,10 @@
 id: CAP-MCP-runtime-registration
 title: "MCP Runtime and Project Registration"
 summary: "An optional retained MCP runtime binds workspace and presentation context and reconciles ignored registrations without changing host trust. Lifecycle mutation stays Host-authorized, shared artifact MCP remains available, and general status omits speculative registration advice."
-status: active
+status: retired
 area: mcp
 usecases:
   - UC-drive-development-to-integration
-entrypoints:
-  - packages/devkit-mcp/src/devkit_mcp/
-  - packages/devkit-dist/src/devkit_dist/features/host/usecases/registrations.py
-  - packages/devkit-core/src/devkit_core/base/mcp.py
 created: 2026-10-20
 updated: 2026-11-11
 ---

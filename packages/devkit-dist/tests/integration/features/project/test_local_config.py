@@ -20,12 +20,10 @@ def project(tmp_path: Path, local: str = "", shared: str = "") -> Path:
 
 
 def test_effective_provenance_and_explicit_execution_root(tmp_path: Path) -> None:
-    base = project(
-        tmp_path, '[execution]\nenvironment="cloud"\n[mcp]\nregister=false\n', '[execution]\nenvironment="local"\n'
-    )
+    base = project(tmp_path, '[execution]\nenvironment="cloud"\n', '[execution]\nenvironment="local"\n')
     config = read_effective_config(base)
     assert config.values["execution"]["environment"] == "cloud"
-    assert config.values["mcp"]["register"] is False
+    assert "mcp" not in config.values  # SPEC-remove-mcp AC-04: no runtime table of that name
     assert config.sources["execution.environment"] == LOCAL_CONFIG_PATH
     assert read_project_config(base)["execution"]["environment"] == "local"
     assert resolve_execution_environment(base).environment == "cloud"
@@ -46,7 +44,7 @@ def test_effective_provenance_and_explicit_execution_root(tmp_path: Path) -> Non
         ("schema=2", "CONFIG_INVALID"),
         ("schema=true", "CONFIG_INVALID"),
         ('[execution]\nenvironment="other"', "CONFIG_INVALID"),
-        ('[mcp]\nregister="false"', "CONFIG_INVALID"),
+        ("[mcp]\nregister=false", "CONFIG_LOCAL_KEY_FORBIDDEN"),  # SPEC-remove-mcp AC-04
         ("[playbooks]\nlimit=true", "CONFIG_INVALID"),
         ("[playbooks]\nmin_score=true", "CONFIG_INVALID"),
         ("[playbooks]\nmin_similarity=2", "CONFIG_INVALID"),

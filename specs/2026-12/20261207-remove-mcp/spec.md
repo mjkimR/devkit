@@ -2,7 +2,7 @@
 id: SPEC-remove-mcp
 title: Remove the MCP surface
 summary: Delete the unused devkit-mcp package, MCP registration and every MCP reference; shared artifacts stay on the devkit shared CLI.
-status: planned
+status: in-progress
 created: 2026-12-07
 related_capabilities:
   - CAP-MCP-runtime-registration
@@ -126,8 +126,8 @@ The MCP surface spans these parts, all removed:
 - **Given** the changed `docs/`
 - **When** `devkit rules check --ci` runs
 - **Then** it passes; CAP-MCP-runtime-registration and OPS-mcp-runtime-refusals are `status: retired` under
-  `docs/_archive/`; the scoped integration capability carries its CLI contract under a new ID with
-  CAP-INT-mcp-services kept as an alias; a new accepted ADR supersedes in part the MCP clauses of the earlier ADRs,
+  `docs/_archive/`; the scoped integration capability (ID CAP-INT-mcp-services, title "Scoped CLI Integration")
+  keeps its CLI contract with its MCP-only paragraph removed; a new accepted ADR supersedes in part the MCP clauses of the earlier ADRs,
   each of which carries the matching "Superseded in part by" line; and CAP-HOST-lifecycle-observation,
   CAP-DIST-sync-and-transactions, CAP-COLL-shared-artifacts, CAP-WT-task-worktrees and the architecture documents
   state no live MCP behavior
@@ -150,11 +150,11 @@ The MCP surface spans these parts, all removed:
    under `.devkit/transient/mcp/`) ever removed devkit's MCP server entries; sync's managed-asset ownership does not
    cover host MCP files. After this change nothing removes an entry an earlier sync wrote; per the Host default this
    is a follow-up note, not migration logic (Non-Goal 5).
-3. **Integration capability keeps a live contract**: CAP-INT-mcp-services is titled "Scoped CLI Integration" and
-   owns the current `devkit integration prepare|integrate` contract, which this change keeps. Retiring it would leave
-   a live CLI without its contract, so the document's MCP-only content is removed and the document is renamed to
-   CAP-INT-scoped-cli-integration with the old ID in `aliases` (the documented rename procedure); its ID stops
-   naming MCP and the old ID still resolves for history.
+3. **Integration capability keeps a live contract and its ID**: CAP-INT-mcp-services is titled "Scoped CLI
+   Integration" and owns the current `devkit integration prepare|integrate` contract, which this change keeps, so it
+   is not retired: its MCP-only paragraph is removed. Its ID is also kept: a rename was tried, but open feedback
+   records under `specs/` (outside this Unit's write scope) cite the old ID, and `RULE-document-reference` rejects an
+   alias citation in them. Renaming the ID is a follow-up for the Host.
 4. **Execution binding is MCP-only**: only the MCP server ever set the binding, and the child constraint variable is
    exported only from a bound context, so outside MCP every guard is a no-op; removing the binding and its calls
    changes no CLI behavior (AC-06).

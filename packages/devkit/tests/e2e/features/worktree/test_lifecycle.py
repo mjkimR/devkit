@@ -650,7 +650,7 @@ def test_start_restores_the_managed_files_a_fresh_checkout_lacks(repo: Path) -> 
     assert (repo / managed).is_file() and git(repo, "check-ignore", str(managed))
     result = start(locate(repo), "dev-demo", sync=True)
     assert result.synced is True
-    assert all(item.code in {"MCP_RUNTIME_UNAVAILABLE", "MCP_REGISTRATION_UNAVAILABLE"} for item in result.notices)
+    assert result.notices == []
     assert (result.path / managed).is_file()
     assert git(result.path, "status", "--porcelain") == ""  # sync wrote ignored files only
 
@@ -718,8 +718,6 @@ def test_start_trusted_guard_stops_after_setup_before_sync(tmp_path, monkeypatch
     import devkit_agt.features.worktree.usecases.lifecycle as lifecycle
     from devkit.advisory import AdvisoryError
     from devkit_agt.features.worktree import locate
-    from devkit_dist.features.project.repositories.invocation import ExecutionBinding, guard_execution
-    from devkit_dist.features.project.usecases.invocation import invocation
     from testsupport.rules import git, init_repo, write
 
     base = init_repo(tmp_path / "base")
@@ -731,24 +729,24 @@ def test_start_trusted_guard_stops_after_setup_before_sync(tmp_path, monkeypatch
 
     def setup(*args):
         called.append("setup")
-        write(base, ".devkit/config.local.toml", '[execution]\nenvironment="cloud"\n')
         return None
+
+    def guard(step):
+        if step == "sync":
+            raise AdvisoryError("guard refused", code="GUARD_REFUSED")
 
     monkeypatch.setattr(lifecycle, "_run", setup)
     monkeypatch.setattr(lifecycle, "_sync", lambda *args: called.append("sync"))
-    with invocation(ExecutionBinding(base, base)), pytest.raises(AdvisoryError) as exc:
-        lifecycle.start(
-            locate(base), "dev-guard", setup="fixture", sync=True, before_step=lambda step: guard_execution()
-        )
-    assert exc.value.code == "MCP_INTERACTIVE_UNAVAILABLE"
+    with pytest.raises(AdvisoryError) as exc:
+        lifecycle.start(locate(base), "dev-guard", setup="fixture", sync=True, before_step=guard)
+    assert exc.value.code == "GUARD_REFUSED"
     assert called == ["setup"]
     assert lifecycle.path_for(locate(base), "dev-guard").exists()
 
 
-def test_start_initializes_optional_registration_after_locked_assets(repo, monkeypatch):
+def test_start_restores_locked_assets_with_one_sync(repo, monkeypatch):
     from click.testing import CliRunner
     from devkit_dist.cli import cli
-    from devkit_dist.features.host.usecases import registrations
 
     synchronized(repo)
     original = lifecycle._execute
@@ -763,45 +761,8 @@ def test_start_initializes_optional_registration_after_locked_assets(repo, monke
         return original(argv, cwd, label, timeout)
 
     monkeypatch.setattr(lifecycle, "_execute", execute)
-    monkeypatch.setattr(registrations, "collisions", lambda *args: [])
-    monkeypatch.setattr(
-        registrations,
-        "provider",
-        lambda root, *args: registrations.LaunchDescriptor(
-            sys.executable,
-            ("-m", "devkit_dist", "mcp", "serve", "--configuration-workspace", str(root)),
-            str(repo),
-            str(root),
-            "local",
-        ),
-    )
-    result = start(locate(repo), "dev-registration", setup=":", sync=True, before_step=guards.append)
+    result = start(locate(repo), "dev-restore", setup=":", sync=True, before_step=guards.append)
     assert result.synced is True
-    assert modes == ["--locked", "--registrations-only"]
-    assert guards[-3:] == ["setup", "sync", "registrations"]
-    assert (result.path / ".mcp.json").is_file()
-    assert str(result.path) in (result.path / ".mcp.json").read_text()
-    assert registrations._ledger(result.path)["workspace"] == str(result.path)
+    assert modes == ["--locked"]
+    assert guards[-2:] == ["setup", "sync"]
     assert git(result.path, "status", "--porcelain") == ""
-
-
-def test_guard_stops_registration_after_sync_changes_environment(tmp_path, monkeypatch):
-    from devkit_dist.features.project.repositories.invocation import McpInteractiveError
-
-    write(tmp_path, ".devkit/installation.json", "{}")
-    calls = []
-    cloud = False
-
-    def sync(*args, **kwargs):
-        nonlocal cloud
-        calls.append("sync")
-        cloud = True
-
-    def guard(step):
-        if cloud:
-            raise McpInteractiveError("cloud transition")
-
-    monkeypatch.setattr(lifecycle, "_sync", sync)
-    with pytest.raises(McpInteractiveError):
-        lifecycle._prepare(tmp_path, None, True, [], before_step=guard)
-    assert calls == ["sync"]

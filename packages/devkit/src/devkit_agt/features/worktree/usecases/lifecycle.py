@@ -28,13 +28,12 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from devkit.advisory import AdvisoryError, Level
+from devkit.advisory import AdvisoryError
 from devkit_core.base.errors import ArgumentError, GitError
 from devkit_core.base.usecase import BaseUseCase
 from devkit_core.core.git import git_config, is_ancestor, run_git, run_git_text, worktree_records
 from devkit_core.core.logs import get_logger
 from devkit_dist.features.project.models.invocation import devkit_command
-from devkit_dist.features.project.repositories.invocation import constraint_environment, guard_execution
 from devkit_dist.features.project.repositories.local_config import LOCAL_CONFIG_PATH, read_local_config
 from devkit_dist.features.project.repositories.project import require_git_toplevel
 from devkit_dist.features.project.repositories.receipt import RECEIPT_PATH
@@ -343,12 +342,6 @@ def _prepare(
         synced = warning is None
         if warning is not None:
             notices.append(warning)
-        else:
-            if before_step is not None:
-                before_step("registrations")
-            warning = _sync(_interpreter(path), path, registrations_only=True, notices=notices)
-            if warning is not None:
-                notices.append(warning)
     return setup, synced
 
 
@@ -803,9 +796,7 @@ def _interpreter(checkout: Path) -> str:
     return sys.executable
 
 
-def _sync(
-    interpreter: str, target: Path, *, registrations_only: bool = False, notices: list[AdvisoryError] | None = None
-) -> SyncFailedWarning | None:
+def _sync(interpreter: str, target: Path) -> SyncFailedWarning | None:
     """Run ``devkit sync --locked`` in ``target``; ``None`` on success, else the warning that reports why.
 
     The sync runs with ``--format json``, so a refusal arrives as one error object: the warning carries its code,
@@ -813,7 +804,7 @@ def _sync(
     (``SELECTION_INVALID``), so rerunning is the fix only when the error names none, or the output is not an error
     object (a timeout, a crash, a devkit without ``--locked``).
     """
-    mode = "--registrations-only" if registrations_only else "--locked"
+    mode = "--locked"
     label = f"devkit sync {mode}"
     rerun = f"cd {shlex.quote(str(target))} && {shlex.quote(interpreter)} -m devkit_dist sync {mode}"
     argv = [interpreter, "-m", "devkit_dist", "sync", mode, "--format", "json", "-w", str(target)]
@@ -821,19 +812,6 @@ def _sync(
     if isinstance(completed, str):
         return SyncFailedWarning(completed, fix=rerun)
     if completed.returncode == 0:
-        if registrations_only and notices is not None:
-            document = json.loads(completed.stdout)
-            for item in document.get("notices", []):
-                advisory = item.get("advisory", {})
-                notices.append(
-                    AdvisoryError(
-                        item["message"],
-                        *advisory.get("details", []),
-                        code=item["code"],
-                        level=Level(item["level"]),
-                        fix=advisory.get("fix"),
-                    )
-                )
         return None
     error = _error_object(completed.stdout)
     if error is None:
@@ -898,12 +876,8 @@ def _execute(argv: list[str], cwd: Path, label: str, timeout: float) -> subproce
     """Run ``argv`` in ``cwd`` with its output captured, without the caller's ``VIRTUAL_ENV``, in a session of its
     own (``_session``); why it could not run when it timed out or did not start."""
     env = {key: value for key, value in os.environ.items() if key != "VIRTUAL_ENV"}
-    env.update(constraint_environment())
     try:
-        guard_execution()
-        completed = _session(argv, cwd, env, timeout)
-        guard_execution()
-        return completed
+        return _session(argv, cwd, env, timeout)
     except subprocess.TimeoutExpired:
         return f"{label} did not finish within {timeout:.0f}s"
     except OSError as exc:

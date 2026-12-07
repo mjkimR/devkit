@@ -20,20 +20,6 @@ OPERATIONAL = re.compile(
     r"\bMCP\b|\b(?:integration_(?:integrate|prepare|resume|status)|spec_(?:proposal_report(?:_template)?|plan_accept|handoff)|shared_(?:put|get|list|sweep|sweep_apply))\b|native (?:approval|confirmation|form)",
     re.I,
 )
-# These two lines document configuration keys; they do not instruct setup or routing.
-DESCRIPTIVE = {
-    ".devkit/managed/advisory/instructions/agent-advisory.md": {
-        "Every error, warning and notice an AI agent reads (CLI commands, rules, validation, MCP tools) follows this protocol, so agents act on explicit directives instead of guessing, improvising workarounds or retrying in loops.",
-        "- **MCP tools**: a failed call returns the rendered error block as the error result text; a successful call appends its rendered warning and notice blocks after the result text.",
-    },
-    ".devkit/managed/advisory/instructions/agent-advisory-python.md": {
-        "- `error.lines()` / `error.render()`: sentinel lines (`[ERROR]`, `[WARN]` or `[NOTICE]` headline by level) for stderr or an MCP tool result; multi-line values continue on lines indented under their sentinel.",
-    },
-    ".devkit/managed/devkit/instructions/consumption.md": {
-        "| `.devkit/config.local.toml` | no | Optional checkout-local execution, MCP registration, playbook and bundle-variable preferences |",
-        "`[mcp] register = true | false`, `[playbooks]` search preferences and scalar",
-    },
-}
 
 
 @pytest.mark.parametrize("agent", AGENT_NAMES)
@@ -73,8 +59,7 @@ def test_complete_maintained_cloud_inventory(agent: str, tmp_path: Path):
             continue  # Typed executable/configuration payloads, not operational prose.
         text = content.data.decode()
         for line in text.splitlines():
-            if OPERATIONAL.search(line):
-                assert line in DESCRIPTIVE.get(name, set()), (name, line)
+            assert not OPERATIONAL.search(line), (name, line)
         classified.add(name)
     assert classified == set(inventory.files)
     combined = flat("\n".join(v.data.decode() for k, v in inventory.files.items() if k.endswith(".md")))
@@ -94,4 +79,5 @@ def test_complete_maintained_cloud_inventory(agent: str, tmp_path: Path):
     cloud_review = flat(inventory.files[".devkit/managed/spec/skills/spec-review-proposal/SKILL.md"].data.decode())
     assert "--report-uri" not in cloud_review
     orchestrate = local.files[".devkit/managed/spec/skills/spec-orchestrate/SKILL.md"].data.decode()
-    assert_rule(orchestrate, "optional", "project MCP tools")
+    assert_rule(orchestrate, "shared artifacts", "`devkit shared put|get|list`")
+    assert not OPERATIONAL.search(orchestrate)

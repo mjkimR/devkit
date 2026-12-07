@@ -11,7 +11,7 @@ devkit viewer serve --scan repos/           # every devkit repository directly u
 
 `serve` prints `[VIEWER: url=http://127.0.0.1:<port>/ repos=<n>]` and serves until interrupted. It reads
 saved working-tree content and identifies each checkout's current branch, binds to `127.0.0.1` only, answers `GET` only and writes nothing. Approvals
-stay where they are: the viewer records no decision and talks to no MCP tool.
+stay where they are: the viewer records no decision.
 
 The dashboard lists candidate frontmatter per section, then reads the body of every eligible entry and shows all cards in sorted order; a failed body read shows its path and error beside the others. Dashboard sections are not cached; Dashboard Refresh reloads saved changes. Document-index and roadmap results retain their 30-second caches across tab switches. Recursive metadata requests avoid one request per directory.
 

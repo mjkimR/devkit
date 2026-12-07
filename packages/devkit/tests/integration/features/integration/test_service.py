@@ -433,22 +433,6 @@ def test_confirmation_lists_scoped_cleanup_effects_without_internal_revisions(re
     assert compact["request"]["digest"] == result.request.digest
 
 
-def test_cloud_execution_environment_blocks_the_cli_before_effects(repo):
-    from devkit_dist.features.project.repositories.invocation import ExecutionBinding, McpInteractiveError
-    from devkit_dist.features.project.usecases.invocation import invocation
-
-    base, worktree = repo
-    with (base / ".git/info/exclude").open("a") as stream:
-        stream.write("\n.devkit/config.local.toml\n")
-    local = worktree / ".devkit/config.local.toml"
-    local.write_text('[execution]\nenvironment="cloud"\n')
-    before = git(base, "show-ref")
-    service = IntegrationService(base)
-    with pytest.raises(McpInteractiveError), invocation(ExecutionBinding(worktree, base)):
-        service.execute_cli("dev-demo", expected_digest="0" * 64)
-    assert git(base, "show-ref") == before and worktree.exists()
-
-
 def test_unknown_merge_outcome_is_a_partial_effect(repo, monkeypatch):
     """CAP-INT: a possibly-applied mutation is a partial effect, never "nothing happened"."""
     base, _ = repo

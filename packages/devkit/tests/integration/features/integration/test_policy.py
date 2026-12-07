@@ -115,29 +115,6 @@ def test_source_only_auto_still_requires_ask(repo):
     assert worktree.exists()
 
 
-def test_cloud_transition_blocks_auto_retry(auto_repo, monkeypatch):
-    from devkit_dist.features.project.repositories.invocation import ExecutionBinding, McpInteractiveError
-    from devkit_dist.features.project.usecases.invocation import invocation
-
-    base, worktree = auto_repo()
-    binding = ExecutionBinding(base, base)
-    original = lifecycle._remove
-
-    def deny(*args, **kwargs):
-        raise RemoveFailedError("fixture denial")
-
-    monkeypatch.setattr(lifecycle, "_remove", deny)
-    service = IntegrationService(base)
-    with invocation(binding):
-        result = integrate(service)
-    assert result.status == "partial"
-    monkeypatch.setattr(lifecycle, "_remove", original)
-    (base / ".devkit/config.local.toml").write_text('[execution]\nenvironment="cloud"\n')
-    with pytest.raises(McpInteractiveError), invocation(binding):
-        integrate(service)
-    assert worktree.exists()
-
-
 @pytest.mark.parametrize("approvals", [{}, {"workflow": {"approvals": {"dev-integration": "auto"}}}])
 def test_empty_integration_table_keeps_the_absent_table_digest(approvals):
     """AC-03: an absent or empty [integration] table needs no setting and leaves the policy digest unchanged."""

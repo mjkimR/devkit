@@ -34,7 +34,6 @@ from devkit_dist.features.distribution.services.installation.workspace import (
 )
 from devkit_dist.features.project.models.invocation import AGENT_INVOCATION
 from devkit_dist.features.project.models.strict_json import DuplicateKeyError, strict_json_loads
-from devkit_dist.features.project.repositories.invocation import guard_execution
 
 logger = get_logger(__name__)
 
@@ -86,7 +85,6 @@ def prune_empty_parents(root: Path, name: str, *, stop: str | None = None) -> No
     parent = (root / name).parent
     while parent != boundary and parent.is_relative_to(boundary):
         try:
-            guard_execution()
             parent.rmdir()
         except OSError:
             return
@@ -189,7 +187,6 @@ def require_writable(root: Path, changes: dict[str, Content | None]) -> list[str
 def _remove_emptied(root: Path, name: str) -> None:
     """Remove the directory ``name`` that a file replaces, its deletions applied: only empty directories are left."""
     for current, _, _ in os.walk(root / name, topdown=False):
-        guard_execution()
         os.rmdir(current)
     _fsync_directory((root / name).parent)
 
@@ -201,7 +198,6 @@ def _prune_created(root: Path, directories: list[str]) -> None:
         if any(root.joinpath(*parts[:depth]).is_symlink() for depth in range(1, len(parts) + 1)):
             continue
         try:
-            guard_execution()
             root.joinpath(*parts).rmdir()
         except OSError:
             continue
@@ -212,7 +208,6 @@ def replace_file(path: Path, content: Content | None) -> None:
 
     Either way the directory entry is ``fsync``ed before this returns.
     """
-    guard_execution()
     if content is not None:
         atomic_write_bytes(path, content.data, mode=content.mode)
         return
@@ -314,7 +309,6 @@ def _legacy_journal_error() -> RecoveryError:
 
 
 def recover_locked(root: Path) -> int:
-    guard_execution()
     journal = read_json(root, JOURNAL)
     if journal is None:
         return 0
@@ -391,7 +385,6 @@ def apply_changes(root: Path, changes: dict[str, Content | None]) -> None:
     atomic_write(root, JOURNAL, Content(json_content(journal).data, 0o600))
     try:
         for name, content in ordered:
-            guard_execution()
             if name in replaced:
                 _remove_emptied(root, name)
             atomic_write(root, name, content)

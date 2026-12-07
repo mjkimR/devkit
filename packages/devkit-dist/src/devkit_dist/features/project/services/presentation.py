@@ -40,12 +40,5 @@ def language_notices(root: Path) -> list[AdvisoryError]:
 
 
 def approval_language(executor: Path) -> str:
-    """Snapshot owned form language; the runtime binding owns configuration identity.
-
-    The private context belongs to the project execution repository. This lookup neither creates a binding
-    nor replaces the independent environment and identity guards at domain boundaries.
-    """
-    from devkit_dist.features.project.repositories.invocation import _BINDING
-
-    binding = _BINDING.get()
-    return resolve_language(binding.workspace if binding is not None else executor).approval_language
+    """The approval form language the checkout at ``executor`` configures."""
+    return resolve_language(executor).approval_language

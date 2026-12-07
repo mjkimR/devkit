@@ -8,8 +8,8 @@ depends on `devkit-dist` and `devkit-advisory` at exact inventory-selected versi
 `devkit workflow`, `devkit maintenance history`, `devkit gate`, `devkit worktree`, `devkit generated`, `devkit integration` and `devkit run`. It
 ships no console script of its own: its commands are `devkit.commands` plugins (`ARCH-05-3-command-plugins`).
 Requires Python 3.12 or later; runtime dependencies are `devkit-core`, `click`, `pyyaml`, `tomlkit`, `devkit-dist` and
-`devkit-advisory` (`devkit-dist` brings `devkit-cli`). The `search` extra selects `devkit-dist[search]` for dense/hybrid search. The `mcp` extra selects the selected actual-version
-`devkit-mcp` wheel for the optional transport. Domain integration imports only dependency-free core contracts.
+`devkit-advisory` (`devkit-dist` brings `devkit-cli`). The `search` extra selects `devkit-dist[search]` for dense/hybrid search.
+Domain integration imports only dependency-free core contracts.
 
 ## Install
 
@@ -42,7 +42,7 @@ and agent guide size rules with their playbooks, and the `agent-asset-writing` i
 | `devkit_agt.features.workflow` | Data-driven delivery workflow engine | `devkit workflow` | [workflow reference](../../docs/development/reference/workflow.md) |
 | `devkit_agt.features.gate` | Pluggable Git commit gates and extensible hook dispatchers installed by sync | `devkit gate` | [gate reference](../../docs/development/reference/gate.md) |
 | `devkit_agt.features.worktree` | Activity branches (`plan-<slug>`, `dev-<slug>`) and one Git worktree per task: start (new, without a worktree, or attached to an existing branch), finish (integrate, remove, delete the branch), status, stale branches | `devkit worktree` | [worktree reference](../../docs/development/reference/worktree.md) |
-| `devkit_agt.features.integration` | Approval-bound local/GitHub PR integration, verified landing and resumable cleanup | `devkit integration` and host MCP tools | [integration reference](../../docs/development/reference/integration.md) |
+| `devkit_agt.features.integration` | Approval-bound local/GitHub PR integration, verified landing and resumable cleanup | `devkit integration` | [integration reference](../../docs/development/reference/integration.md) |
 | `devkit_agt.features.generated` | Tracked generated files: settle their merge conflicts by regenerating, check and regenerate them | `devkit generated` | [generated reference](../../docs/development/reference/generated.md) |
 | `devkit_agt.features.compact` | Verification commands with the full log on disk and a bounded view for agents | `devkit run` | [compact reference](../../docs/development/reference/compact.md) |
 | `devkit_agt.bundles.harness`, `devkit_agt.bundles.authoring` | Data-only areas of the built-in `harness` and `authoring` bundles | none | [distribution reference](../../docs/development/reference/distribution.md) |
@@ -51,7 +51,7 @@ Each wheel owns a regular package: `devkit_agt` for the harness, `devkit_dist` f
 
 ## Package structure
 
-`features/<feature>/` owns each harness capability. Its `cli` or `mcp` adapter exposes application operations in
+`features/<feature>/` owns each harness capability. Its `cli` adapter exposes application operations in
 `usecases/` through concrete `devkit_core.base.usecase.BaseUseCase` implementations with typed `execute` methods.
 Internal helpers remain functions. Constructors only wire dependencies; operations over a shared `Workspace` or
 `IntegrationService` retain that engine instance and its caches, authority records and locks. The base introduces
@@ -84,7 +84,7 @@ See `CAP-GOV-rules-engine` and `CAP-GOV-rule-authoring` for the public evidence 
 command wiring and bundle deployment. Both follow `features/<feature>/` for feature-owned tests; bundle tests
 live under `integration/bundles/`, and package metadata and repository tooling checks under
 `integration/package/`. Shared fixtures and helpers live in `tests/support/testsupport/`. Rules keep their
-shipped tests beside each rule. Installed-wheel CLI and MCP end-to-end scenarios run in the repository smoke suite.
+shipped tests beside each rule. Installed-wheel CLI end-to-end scenarios run in the repository smoke suite.
 
 
 Development approach is shared project policy: inspect `uv run devkit config show`. `[development] approach`

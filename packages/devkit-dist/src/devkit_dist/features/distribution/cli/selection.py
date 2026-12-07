@@ -13,7 +13,6 @@ from devkit_dist.adapters.cli import (
     echo_notices,
     exit_on_problems,
     exit_on_warnings,
-    is_json,
     resolve_root,
 )
 from devkit_dist.features.distribution.models.settings import (
@@ -28,7 +27,7 @@ from devkit_dist.features.distribution.usecases.commands import (
     RemoveSelection,
     SyncSelection,
 )
-from devkit_dist.features.distribution.usecases.sync import RecoverProject, SyncRegistrations
+from devkit_dist.features.distribution.usecases.sync import RecoverProject
 from devkit_dist.features.project.models.invocation import devkit_command
 
 from .output import WORKSPACE, _json_command, _report
@@ -71,9 +70,6 @@ def _parse_selections(values: tuple[str, ...], param_hint: str) -> dict[str, lis
 @click.option("--dry-run", is_flag=True, help="Report planned actions without writing files or configuration.")
 @click.option("--check", is_flag=True, help="Read-only check; exit 1 when synchronization is needed, 2 on error.")
 @click.option(
-    "--registrations-only", is_flag=True, help="Reconcile only optional local MCP registration after asset restoration."
-)
-@click.option(
     "--locked",
     is_flag=True,
     help="Only restore files the receipt records; write nothing and exit 1 when committed files would change.",
@@ -91,7 +87,6 @@ def sync(
     dry_run: bool,
     check: bool,
     locked: bool,
-    registrations_only: bool,
     output_format: str,
 ) -> None:
     """Synchronize the bundles selected in .devkit/config.toml into a project.
@@ -100,18 +95,6 @@ def sync(
     Git-ignored copies the committed receipt records and never changes the
     receipt, the root AGENTS.md block or seeded files.
     """
-    if registrations_only:
-        if any((agents, no_agents, presets, no_save, cloud, local, dry_run, check, locked)):
-            raise ArgumentError("--registrations-only cannot be combined with other sync modes or selections")
-        registration = SyncRegistrations().execute(resolve_root(workspace_root))
-        if is_json(output_format):
-            actions = [{"path": path, "action": kind} for path, kind in registration.actions]
-            echo_json({"actions": actions, "notices": [item.to_dict() for item in registration.notices]})
-        else:
-            click.echo(f"[MCP_REGISTRATION: changes={len(registration.changes)}]")
-        echo_notices(registration.notices)
-        exit_on_warnings(registration.notices)
-        return
     if cloud and local:
         raise ArgumentError("--cloud and --local cannot be combined", target_files=["--cloud", "--local"])
     if agents and no_agents:

@@ -367,11 +367,3 @@ class OverrideSyncDeferredNotice(SyncNotice):
     accept synchronizes; until then ``sync --check`` may report pending work."""
 
     code = "OVERRIDE_SYNC_DEFERRED"
-
-
-class McpRegistrationPendingNotice(SyncNotice):
-    """Selected hosts whose local MCP registration ``[mcp] register`` asks for but this checkout does not hold:
-    ``devkit sync --locked`` restores assets only, so a fresh clone or worktree registers in a separate step."""
-
-    code = "MCP_REGISTRATION_PENDING"
-    fix = devkit_command("sync --registrations-only")

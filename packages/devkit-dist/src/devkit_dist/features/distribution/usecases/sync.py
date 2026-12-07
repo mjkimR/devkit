@@ -21,7 +21,6 @@ from devkit_dist.features.distribution.models.errors import (
     BundleAutoSelectedNotice,
     BundleUnselectedNotice,
     ConflictError,
-    McpRegistrationPendingNotice,
     OrphanLeftNotice,
     ReceiptStaleError,
     StrayFilesNotice,
@@ -89,9 +88,7 @@ from devkit_dist.features.distribution.services.installation.workspace import (
     snapshot,
 )
 from devkit_dist.features.distribution.services.subagents import validate_role_overrides
-from devkit_dist.features.host.usecases import registrations
 from devkit_dist.features.project.models.invocation import devkit_command
-from devkit_dist.features.project.repositories.invocation import guard_execution
 from devkit_dist.features.project.repositories.local_config import LOCAL_CONFIG_PATH, read_effective_config
 from devkit_dist.features.project.repositories.project import git_toplevel, require_devkit_root
 from devkit_dist.features.project.repositories.receipt import (
@@ -1009,39 +1006,10 @@ def sync_project(
     if environment is not None and environment not in ("local", "cloud"):
         raise ArgumentError("environment must be local or cloud")
     root = require_project_dir(root)
-    if not dry_run:
-        guard_execution()
     # A dry run (``--dry-run``, ``--check``) writes nothing, so it reads under the shared lock like any reader.
-    with registrations.clone_lock(root, dry_run=dry_run), project_lock(root, shared=dry_run):
-        if not dry_run:
-            guard_execution()
-        if not dry_run and not locked:
-            registrations.recover(root)
+    with project_lock(root, shared=dry_run):
         captured = local_render.inputs(root)
         update = save() if save is not None else None
-        selected_config = (
-            parse_config(tomllib.loads(update.text))
-            if update is not None and update.text is not None
-            else read_config(root)
-        )
-        registration = registrations.plan(
-            root, agents if agents is not None else selected_config.agents, environment=environment
-        )
-        if locked and registration.changes:
-            if any(
-                registration.before.get(key) is not None
-                for key in (*registrations.DESTINATIONS.values(), registrations.LEDGER)
-            ):
-                raise registrations.RegistrationInterrupted(
-                    "locked sync requires ordinary sync to reconcile local MCP registration",
-                    code="MCP_REGISTRATION_UNRECONCILED",
-                )
-            # A fresh checkout has no registration to validate. Asset restoration stays
-            # locked; lifecycle initialization runs separately after this succeeds.
-            pending = sorted(host for host, state in registration.states.items() if state == "write")
-            registration.after.clear()
-            if pending:
-                registration.notices.append(_registration_pending(pending))
         finish = commit_locked(
             root,
             installed,
@@ -1056,10 +1024,6 @@ def sync_project(
             captured_inputs=captured,
         )
         result = finish()
-        result.notices.extend(registration.notices)
-        result.actions.extend(Action(path, kind) for path, kind in registration.actions)
-        if not dry_run:
-            registrations.apply(registration, locked=locked)
     if update is not None:
         result.notices.extend(update.notices)
     if dry_run:
@@ -1068,14 +1032,6 @@ def sync_project(
     else:
         result.notices.extend(run_post_sync(root, result.to_dict()))
     return result
-
-
-def _registration_pending(hosts: list[str]) -> McpRegistrationPendingNotice:
-    """The notice that the local MCP registration of ``hosts`` is desired but not in this checkout yet."""
-    return McpRegistrationPendingNotice(
-        f"local MCP registration is not set up in this checkout: {', '.join(hosts)}",
-        what_to_report="devkit's MCP server is not registered for these hosts until the fix runs",
-    )
 
 
 def commit_locked(
@@ -1244,18 +1200,3 @@ class RecoverProject(BaseUseCase):
         root = require_project_dir(root)
         with project_lock(root):
             return recover_locked(root)
-
-
-class SyncRegistrations(BaseUseCase):
-    """Execute the sync registrations application operation."""
-
-    def execute(self, root: Path) -> registrations.RegistrationPlan:
-        """Reconcile only optional local registrations after locked worktree asset restoration."""
-        root = require_project_dir(root)
-        guard_execution()
-        with registrations.clone_lock(root), project_lock(root):
-            guard_execution()
-            registrations.recover(root)
-            result = registrations.plan(root, read_config(root).agents)
-            registrations.apply(result)
-        return result

@@ -16,7 +16,6 @@ dependencies = [
 # The extras of devkit-dist under the names devkit-agt always had: a project that depends on devkit-agt adds the
 # extra here, never a second requirement on devkit-dist.
 [project.optional-dependencies]
-mcp = ["devkit-mcp==0.1.6"]
 search = ["devkit-dist[search]"]
 
 # devkit-agt ships no console script: devkit-dist owns `devkit`, and these commands mount under it.
@@ -61,7 +60,6 @@ dev = [
 
 [tool.uv.sources]
 devkit-core = { workspace = true }
-devkit-mcp = { workspace = true }
 devkit-advisory = { workspace = true }
 devkit-dist = { workspace = true }
 

@@ -1,4 +1,4 @@
-"""Read effective checkout settings for command and MCP invocations."""
+"""Read effective checkout settings for command invocations."""
 
 from pathlib import Path
 

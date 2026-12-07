@@ -114,7 +114,7 @@ run_check() {
     fi
 }
 
-# asyncio and the MCP SDK use local sockets to wake their event loops from threads.
+# asyncio uses local sockets to wake its event loop from threads.
 # Fail before pytest starts when a sandbox blocks those writes; the caller owns approval and retry.
 case "$action" in
     test|test-cov|test-e2e)

@@ -5,8 +5,7 @@ transactional sync and the installation receipt, context loading, playbooks and 
 name is `devkit-dist`; imports are under `devkit_dist`. It owns the sole `devkit` console script, the `.devkit/config.toml` schema and the receipt format.
 Requires Python 3.12 or later; runtime dependencies are `click`, `jinja2`, `pyyaml`, `tomlkit`, `devkit-core`, `devkit-cli` (the
 agent-first command-line boundary) and `devkit-advisory` (the `devkit.advisory` library), each at its exact inventory-selected version. The `search` extra (`devkit-dist[search]`) adds `numpy`, `tokenizers`
-and the embedding model package for dense and hybrid search. Optional `devkit-mcp` owns the native stdio transport;
-dist owns exact project registration and does not import the SDK.
+and the embedding model package for dense and hybrid search.
 
 `devkit-dist` alone deploys skills, subagents, instructions, playbooks, guidance, documents and host hooks; it runs
 no repository rules, commit gates or delivery workflows. The developer harness (`devkit rules`, `devkit workflow`,
@@ -43,17 +42,17 @@ in its own distribution. No application modules share that namespace.
 | `base/errors.py` | Error contracts shared by distribution features and command loading |
 | `adapters/` | Shared CLI output boundaries and command workspace bootstrap |
 | `features/project/models/` | Immutable receipt records and configuration template contracts |
-| `features/project/repositories/` | Project discovery, configuration/receipt readers and live execution-context guards |
+| `features/project/repositories/` | Project discovery and configuration/receipt readers |
 | `features/project/services/` | Configuration template rendering and presentation language |
-| `features/project/usecases/` | Workspace/configuration queries and invocation revalidation for transport adapters |
+| `features/project/usecases/` | Workspace and configuration queries |
 | `features/distribution/` | Bundle validation/packaging, installation synchronization, context, playbooks and overrides |
-| `features/host/` | Hook models, host adapters, configuration services, dispatch and MCP registration use cases |
-| `features/shared/` | Artifact models, local repository, execution use cases with adapter selection and CLI/MCP adapters |
+| `features/host/` | Hook models, host adapters, configuration services, dispatch and status use cases |
+| `features/shared/` | Artifact models, local repository, execution use cases with adapter selection and the CLI adapter |
 | `features/search/` | Search errors and lexical/dense/hybrid search services |
 | `bundles/{devkit,advisory,git_commits}/bundle/` | Built-in data bundles |
 | `cli.py` | Lazy root command composition and installed command discovery |
 
-Features contain only the layers their implementation uses. `cli` and `mcp` adapt invocations; `usecases`
+Features contain only the layers their implementation uses. `cli` adapts invocations; `usecases`
 coordinate operations through typed `BaseUseCase.execute` entrypoints; `services` implement feature behavior; `repositories` read or write external state;
 `models` carry contracts and results. Models never depend on implementations or transports. Services and
 repositories never depend on their feature's adapters or use cases. Shared project configuration and receipt
@@ -65,7 +64,7 @@ copy and may use the public rule API. The repository development bundle checks f
 checks lazy command loading. `just test-dist` runs the package tests without the harness installed.
 
 The independent [devkit-core](../devkit-core/README.md) package owns filesystem/Git/parsing/plugin primitives,
-logging, extension dispatch and SDK-free MCP contracts. Its tests prohibit dependencies on this wheel. The output
+logging and extension dispatch. Its tests prohibit dependencies on this wheel. The output
 contract of every command is implemented by [devkit-cli](../devkit-cli/README.md); `adapters/cli.py` binds it to the
 `devkit` logger and the `DEVKIT_` environment prefix and adds the workspace options, and the root group is a
 `devkit_cli.LazyGroup` extended with plugin lookup.
@@ -75,7 +74,7 @@ contract of every command is implemented by [devkit-cli](../devkit-cli/README.md
 `tests/unit/` covers isolated contracts, algorithms and static architecture checks. `tests/integration/`
 covers real filesystem/Git state, command composition, installed plugins and connected feature behavior,
 mirroring feature, adapter and bundle areas. Shared fixture helpers live in `tests/support/distsupport/`.
-Built-wheel installation and public CLI/MCP end-to-end combinations are verified by the repository smoke suite.
+Built-wheel installation and public CLI end-to-end combinations are verified by the repository smoke suite.
 
 Distribution CLI commands are grouped in `features/distribution/cli/`: bundle packaging, selection/sync,
 configuration, context, playbooks and overrides each have a named module. `app.py` composes their command set;

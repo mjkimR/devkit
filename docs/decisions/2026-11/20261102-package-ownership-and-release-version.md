@@ -24,6 +24,8 @@ Superseded in part by `ADR-selective-package-versions`: the Single release versi
 
 Superseded in part by `ADR-single-local-landing-route`: the clause that the `devkit.finish_guard` `workflow-envelopes` entry point stays with `devkit-agt`. All other decisions remain in force.
 
+Superseded in part by `ADR-remove-mcp-surface`: the MCP runtime clause, the SDK-free MCP contracts of `devkit_core.base` and the `devkit-mcp` pin in the foundation clauses, the `mcp` feature layer, the `devkit.host.services` `integration` entry point and the execution binding kept in the distribution's project feature. All other decisions remain in force.
+
 ## 1. Context & Problem Statement
 
 `devkit.distribution` depended on shared core services, playbook search and native host hook support housed in

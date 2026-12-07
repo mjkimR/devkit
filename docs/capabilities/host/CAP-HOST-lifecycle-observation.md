@@ -1,13 +1,12 @@
 ---
 id: CAP-HOST-lifecycle-observation
 title: "Host Lifecycle Observation"
-summary: "Host lifecycle hook dispatch, exact project MCP registration for Codex, Claude Code and Antigravity, and read-only installation diagnostics; optional MCP transport lives in devkit-mcp."
+summary: "Host lifecycle hook dispatch to installed handlers and read-only hook installation diagnostics in devkit-dist; host trust, permissions and global settings stay host-owned."
 area: host
 status: active
 entrypoints:
   - packages/devkit-dist/src/devkit_dist/features/host/cli.py
   - packages/devkit-dist/src/devkit_dist/features/host/models/errors.py
-  - packages/devkit-dist/src/devkit_dist/features/host/usecases/registrations.py
 created_at: 2026-10-17
 ---
 
@@ -27,10 +26,9 @@ execution, SDD models or approval policy inside an adapter. Quick reference: [re
 - `distribution`: manifest validation, selection, overrides, shared-file planning, receipt, transaction and removal.
 
 Among features, `host` MUST depend only on `devkit_dist.features.project` (`RULE-architecture`). `distribution` MAY depend on `host`. No service is required to import
-distribution internals. The separate `devkit_mcp` runtime supplies optional FastMCP stdio transport for installed
-service factories (`devkit_dist.features.host.services`). `CAP-INT-mcp-services` defines the CLI
-integration approval contract, while `host/registrations` reconciles exact local project entries. Host adapters MUST NOT grant filesystem/network permission
-or contain a Git executor, automatic policy dispatch or background recovery. Setup: [MCP services](../../development/reference/host.md#mcp-services).
+distribution internals. `CAP-INT-mcp-services` defines the CLI integration approval contract. Host
+adapters MUST NOT grant filesystem/network permission or contain a Git executor, automatic policy dispatch or
+background recovery.
 
 The initial adapter targets locally executed Codex CLI command hooks on POSIX. Other hosts are unsupported.
 Protocol definitions follow [Codex Hooks](https://learn.chatgpt.com/docs/hooks); deployment and subprocess tests
@@ -92,8 +90,7 @@ existing sync journal and rollback. Symlinked or nonregular host destinations MU
 lock serializes devkit writers; other editors do not take that lock, so users SHOULD NOT edit host configuration
 during sync.
 
-This is a narrow exception to distribution's host-settings boundary: credentials, project trust, hook trust, user settings and permission settings remain host-owned. Exact ignored
-project MCP entries are separately reconciled under `CAP-MCP-runtime-registration`. Existing inline hooks MUST be
+This is a narrow exception to distribution's host-settings boundary: credentials, project trust, hook trust, user settings and permission settings remain host-owned. Existing inline hooks MUST be
 preserved; Codex can load them alongside `hooks.json` and report its own configuration warning.
 
 ## 4. Runtime and service extension
@@ -156,15 +153,8 @@ never ran. A failure of such a handler is reported only on hook stderr and is no
 The observer handler remains available to hook definitions supplied by installed bundles. Business approvals, setup
 and trust prompts, and execution-permission prompts are separate observations.
 
-## 6. Project MCP registration
-
-Dist owns the narrow `devkit.mcp.registrations` provider boundary and project-file reconciler described by
-`CAP-MCP-runtime-registration`. It does not own MCP transport. Installing the optional runtime enables
-ordinary sync to reconcile exact local Codex, Claude Code and Antigravity entries; `[mcp] register = false` opts out. Uninstall,
-opt-out and selected-agent removal MUST retire only exact owned entries. Host trust, permissions and global settings
-remain host-owned. Registration facts do not prove connectivity.
-
+## 6. Presentation language
 
 Approval language is bounded supplied content under `CAP-INT-mcp-services` and
-`CAP-DLV-proposal-planning`. The owning workspace's presentation preference MUST NOT localize hooks, tool results,
-host chrome, trust or permission prompts, or change any registration or execution guard.
+`CAP-DLV-proposal-planning`. The owning workspace's presentation preference MUST NOT localize hooks, host chrome,
+trust or permission prompts, or change any hook registration.

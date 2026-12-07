@@ -20,7 +20,6 @@ LOCAL_CONFIG_PATH = ".devkit/config.local.toml"
 # The runtime tables both files may set: (table, its only key, the default, the value's type).
 RUNTIME_TABLES: tuple[tuple[str, str, object, type], ...] = (
     ("execution", "environment", "local", str),
-    ("mcp", "register", True, bool),
     ("presentation", "language", "auto", str),
     ("shared", "adapter", "local", str),
 )
@@ -66,7 +65,7 @@ def read_local_config(root: Path) -> dict[str, Any]:
     if file.is_symlink() or (file.exists() and not stat.S_ISREG(file.stat().st_mode)):
         raise _invalid(path, "config must be a regular file, not a symlink")
     data = read_toml(file, path) or {}
-    unknown = set(data) - {"schema", "execution", "mcp", "presentation", "playbooks", "bundles", "shared"}
+    unknown = set(data) - {"schema", "execution", "presentation", "playbooks", "bundles", "shared"}
     if unknown:
         raise LocalKeyForbiddenError(f"{path}: forbidden keys: {sorted(unknown)}", target_files=[str(path)])
     if "schema" in data and (type(data["schema"]) is not int or data["schema"] != 1):

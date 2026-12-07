@@ -53,7 +53,6 @@ advisory_wheel=$(wheel devkit_advisory)
 starter_wheel=$(wheel devkit_starter)
 adaptive_wheel=$(wheel devkit_adaptive)
 catalog_wheel=$(wheel devkit_catalog)
-mcp_wheel=$(wheel devkit_mcp)
 docs_wheel=$(wheel devkit_docs)
 spec_wheel=$(wheel devkit_spec)
 viewer_wheel=$(wheel devkit_viewer)
@@ -65,12 +64,10 @@ uv pip install --python "$foundation/bin/python" "$core_wheel" "$advisory_wheel"
 "$foundation/bin/python" -c '
 import importlib.util
 from devkit_core.core import Deadline, run_git
-from devkit_core.base.mcp import McpTool
 assert importlib.util.find_spec("devkit_dist") is None
 assert importlib.util.find_spec("devkit_agt") is None
 assert importlib.util.find_spec("devkit_dist") is None
 assert importlib.util.find_spec("click") is None
-assert importlib.util.find_spec("mcp") is None
 '
 "$foundation/bin/python" -m pytest -c packages/devkit-core/pyproject.toml --rootdir packages/devkit-core \
     -p no:cacheprovider packages/devkit-core/tests -q
@@ -359,11 +356,7 @@ TOML
     grep -q '^\[INTEGRATION: status=completed' <<<"$landed"
     test ! -e "$task" && test -f task.md
     test -z "$(git branch --list dev-smoke-task)"
-    echo "--- optional MCP runtime: absent command, installed transport integrates a Git fixture"
-    status=0
-    uv run devkit mcp --help >/dev/null 2>"$work/mcp-extra.err" || status=$?
-    test "$status" -eq 2
-    uv add --dev "$mcp_wheel" 'devkit-agt[mcp]' >/dev/null
+    echo "--- scoped integration: the installed CLI prepares and integrates a Git fixture"
     uv run python "$source_root/tests/e2e/smoke_integration.py" "$work"
     uv run devkit gate uninstall >/dev/null
     test ! -e .git/hooks/pre-commit

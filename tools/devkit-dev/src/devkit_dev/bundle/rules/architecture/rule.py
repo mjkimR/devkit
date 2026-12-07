@@ -25,7 +25,7 @@ from .facts import ArchitectureFacts, Import, descriptor
 
 FACTS = descriptor(__name__, __file__)
 
-LAYERS = {"cli", "mcp", "http", "usecases", "services", "repositories", "models"}
+LAYERS = {"cli", "http", "usecases", "services", "repositories", "models"}
 CONTRACTS = {"models", "errors"}
 ALLOWED = {
     "models": CONTRACTS,
@@ -35,7 +35,6 @@ ALLOWED = {
     "usecases": CONTRACTS | {"repositories", "services", "usecases"},
     "cli": CONTRACTS | {"usecases", "cli", "adapters"},
     "adapters": CONTRACTS | {"usecases", "adapters"},
-    "mcp": CONTRACTS | {"usecases", "mcp", "adapters"},
     "http": CONTRACTS | {"usecases", "http", "adapters"},
 }
 

@@ -17,15 +17,14 @@ Read `ARCH-05-2-components` before adding a package, feature, layer or test tier
   `<rule>/tests/`.
 - Each wheel owns its regular package (`devkit-agt` → `devkit_agt`, others by distribution name); `devkit-advisory`
   keeps the PEP 420 `devkit.advisory` namespace. No installed path belongs to two wheels.
-- Behavior lives under `features/<feature>/` with only the layers it needs (`cli`, `mcp`, `usecases`, `services`,
-  `repositories`, `models`); no package-level `core`, no logic in `__init__.py`. Feature edges are declared in
+- Behavior lives under `features/<feature>/` with only the layers it needs (`cli`, `http`, `usecases`,
+  `services`, `repositories`, `models`); no package-level `core`, no logic in `__init__.py`. Feature edges are declared in
   `.devkit/architecture.toml` `feature_dependencies`; a payload delegating a cross-feature choice names them in its
   write scope or rules a new edge out.
 - Exposed operations implement `devkit_core.base.usecase.BaseUseCase`; adapters call use cases, and services and
   repositories never import use cases or adapters.
-- Never import `devkit_core.core` from `devkit_core.base`, an application package from `devkit-core`, `devkit_agt` or
-  the MCP SDK from `devkit-dist` (`just test-dist` passes without `devkit-agt`), or `devkit_spec` from
-  `devkit-adaptive`.
+- Never import `devkit_core.core` from `devkit_core.base`, an application package from `devkit-core`, `devkit_agt`
+  from `devkit-dist` (`just test-dist` passes without `devkit-agt`), or `devkit_spec` from `devkit-adaptive`.
 - Keep `justfile` recipes thin; shared shell logic goes in `scripts/`.
 
 ## Documentation
@@ -54,10 +53,10 @@ The primary consumer is an AI coding agent. Before changing a command, library A
 ## Packages
 
 `devkit-core` shared foundation · `devkit-dist` asset distribution and the `devkit` executable · `devkit-agt`
-(`packages/devkit`) harness: rules, workflows, commit gates, worktrees, integration · `devkit-mcp` MCP transport ·
-`devkit-cli` CLI boundary · `devkit-advisory` advisory library · `devkit-docs` document system · `devkit-spec`
-spec-driven delivery · `devkit-adaptive` adaptive development · `devkit-catalog` opt-in bundles · `devkit-viewer`
-Living Spec viewer · `devkit-starter` example content package. Each package's README describes its modules.
+(`packages/devkit`) harness: rules, workflows, commit gates, worktrees, integration · `devkit-cli` CLI boundary ·
+`devkit-advisory` advisory library · `devkit-docs` document system · `devkit-spec` spec-driven delivery ·
+`devkit-adaptive` adaptive development · `devkit-catalog` opt-in bundles · `devkit-viewer` Living Spec viewer ·
+`devkit-starter` example content package. Each package's README describes its modules.
 
 ## Verification
 

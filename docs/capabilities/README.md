@@ -41,8 +41,6 @@ capabilities/
 │   └── CAP-DOCS-<slug>.md
 ├── harness/
 │   └── CAP-HARN-<slug>.md
-├── mcp/
-│   └── CAP-MCP-<slug>.md
 ├── traceability/
 │   └── CAP-TRACE-<slug>.md
 └── viewer/

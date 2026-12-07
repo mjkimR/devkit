@@ -1,5 +1,5 @@
-"""What sync, remove and status report to a consumer: configuration writes, fresh-clone notices, MCP registration
-left for a later step, overrides a removed bundle leaves behind, and the agent-facing command form."""
+"""What sync, remove and status report to a consumer: configuration writes, fresh-clone notices, the host files sync
+leaves alone, overrides a removed bundle leaves behind, and the agent-facing command form."""
 
 from __future__ import annotations
 
@@ -7,7 +7,6 @@ import json
 import subprocess
 from contextlib import contextmanager
 from pathlib import Path
-from types import SimpleNamespace
 
 import pytest
 from click.testing import CliRunner
@@ -17,9 +16,7 @@ from devkit_dist.features.distribution.services.installation.workspace import SE
 from devkit_dist.features.distribution.usecases import commands as operations
 from devkit_dist.features.distribution.usecases.commands import AddSelection, RemoveSelection, SyncSelection
 from devkit_dist.features.distribution.usecases.override_commands import create_override
-from devkit_dist.features.distribution.usecases.status import get_project_status
 from devkit_dist.features.distribution.usecases.sync import sync_project
-from devkit_dist.features.host.usecases import registrations
 from devkit_dist.features.project.repositories.receipt import CONFIG_PATH, OVERRIDES_PATH
 from distsupport.distribution import cli, instruction, write_bundle
 
@@ -123,7 +120,9 @@ def test_remove_names_the_overrides_it_leaves(discovered: list[InstalledBundle],
     assert "OVERRIDE_RETAINED" not in [notice.code for notice in plain.notices]
 
 
-# --- MCP registration a locked sync leaves to a later step ------------------------------------------------------------
+# --- host MCP files sync never touches ------------------------------------------------------------------------------
+
+HOST_MCP_FILES = (".mcp.json", ".codex/config.toml", ".agents/mcp_config.json")
 
 
 @pytest.fixture
@@ -133,57 +132,24 @@ def clone(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     _git(root, "init", "-b", "main")
     monkeypatch.setenv("HOME", str(tmp_path / "home"))
     monkeypatch.setenv("CODEX_HOME", str(tmp_path / "codex"))
-    monkeypatch.setattr(registrations, "collisions", lambda *args: [])
-    launch = registrations.LaunchDescriptor(
-        "/retained/python", ("-m", "devkit_dist", "mcp", "serve"), str(root), str(root), "local"
-    )
-    entry = SimpleNamespace(load=lambda: lambda *a, **k: launch)
-    others = registrations.metadata.entry_points
-    monkeypatch.setattr(
-        registrations.metadata,
-        "entry_points",
-        lambda group: [entry] if group == registrations.GROUP else others(group=group),
-    )
     return root
 
 
-def test_locked_sync_reports_a_registration_left_for_later(installed: list[InstalledBundle], clone: Path) -> None:
-    update_config(clone, presets={"team": ["all"]}, agents=["claude-code"])
-    sync_project(clone, installed[:1])
-    ledger = json.loads((clone / registrations.LEDGER).read_text())
-    assert sorted(ledger["entries"]) == ["claude"]
-    # A teammate's clone: committed files are present, the clone-local registration is not.
-    (clone / ".mcp.json").unlink()
-    (clone / registrations.LEDGER).unlink()
-    locked = sync_project(clone, installed[:1], locked=True)
-    (notice,) = [notice for notice in locked.notices if notice.code == "MCP_REGISTRATION_PENDING"]
-    assert notice.fix == "uv run devkit sync --registrations-only" and notice.level.name == "NOTICE"
-    assert not (clone / ".mcp.json").exists()
-    status = get_project_status(clone, installed[:1])
-    assert status.errors == []
-    assert status.notices == []
-    sync_project(clone, installed[:1])
-    assert "MCP_REGISTRATION_PENDING" not in [
-        notice.code for notice in get_project_status(clone, installed[:1]).notices
-    ]
-
-
-def test_sync_names_each_registration_change_with_its_kind(installed: list[InstalledBundle], clone: Path) -> None:
-    update_config(clone, presets={"team": ["all"]}, agents=["claude-code"])
-    actions = [(item.path, item.action) for item in sync_project(clone, installed[:1]).actions]
-    assert (".mcp.json", "create") in actions and (".git/info/exclude", "update") in actions
-
-
-def test_registrations_only_json_names_each_change_with_its_kind(installed: list[InstalledBundle], clone: Path) -> None:
-    update_config(clone, presets={"team": ["all"]}, agents=["claude-code"])
-    sync_project(clone, installed[:1])
-    (clone / ".mcp.json").unlink()
-    (clone / registrations.LEDGER).unlink()
-    result = CliRunner().invoke(cli, ["sync", "--registrations-only", "--format", "json", "-w", str(clone)])
-    assert result.exit_code == 0, result.output
-    actions = json.loads(result.stdout)["actions"]
-    assert {"path": ".mcp.json", "action": "create"} in actions
-    assert all(set(item) == {"path", "action"} for item in actions)
+def test_sync_writes_no_host_mcp_registration(discovered: list[InstalledBundle], clone: Path) -> None:
+    # SPEC-remove-mcp AC-03: every sync mode leaves the host MCP files alone and reports no MCP code.
+    update_config(clone, presets={"team": ["all"]}, agents=["claude-code", "codex", "antigravity"])
+    for mode in ([], ["--locked"], ["--check"]):
+        for output in (["--format", "json"], []):
+            result = CliRunner().invoke(cli, ["sync", *mode, *output, "-w", str(clone)])
+            assert result.exit_code == 0, result.output
+            assert "MCP_" not in result.output and "[MCP_REGISTRATION:" not in result.output
+            if output:
+                report = json.loads(result.stdout)
+                assert not [path for path in (item["path"] for item in report.get("actions", [])) if "mcp" in path]
+            assert [path for path in HOST_MCP_FILES if (clone / path).exists()] == []
+    assert not (clone / ".devkit/transient/mcp").exists()
+    retired = CliRunner().invoke(cli, ["sync", "--registrations-only", "-w", str(clone)])
+    assert retired.exit_code == 2 and "No such option '--registrations-only'" in retired.stderr
 
 
 def test_check_skips_the_post_sync_preview_that_dry_run_runs(
@@ -207,114 +173,3 @@ def test_check_skips_the_post_sync_preview_that_dry_run_runs(
     assert previews == [] and "gate hooks would change" not in check.stderr
     dry = CliRunner().invoke(cli, ["sync", "--dry-run", "-w", str(project)])
     assert dry.exit_code == 0 and len(previews) == 1 and "gate hooks would change" in dry.stderr
-
-
-@pytest.mark.parametrize("receipt", [False, True])
-@pytest.mark.parametrize("outcome", ["absent", "none", "unavailable", "write"])
-def test_general_status_never_inspects_registration(
-    installed: list[InstalledBundle], clone: Path, monkeypatch: pytest.MonkeyPatch, receipt: bool, outcome: str
-) -> None:
-    others = registrations.metadata.entry_points
-    monkeypatch.setattr(
-        registrations.metadata,
-        "entry_points",
-        lambda group: [] if group == registrations.GROUP else others(group=group),
-    )
-    update_config(clone, presets={"team": ["all"]}, agents=["claude-code"])
-    if receipt:
-        sync_project(clone, installed[:1])
-    calls = []
-
-    def provider(*args, **kwargs):
-        calls.append("probe")
-        if outcome == "unavailable":
-            raise registrations.RuntimeUnavailable("fixture runtime unavailable")
-        if outcome == "none":
-            return None
-        return registrations.LaunchDescriptor("/retained/python", ("-m", "x"), str(clone), str(clone), "local")
-
-    def load():
-        calls.append("load")
-        return provider
-
-    monkeypatch.setattr(
-        registrations.metadata,
-        "entry_points",
-        lambda group: (
-            ([] if outcome == "absent" else [SimpleNamespace(load=load)])
-            if group == registrations.GROUP
-            else others(group=group)
-        ),
-    )
-
-    def forbidden(*args, **kwargs):
-        pytest.fail("general status must not inspect, plan or write MCP registration")
-
-    for name in ("_ledger", "_snapshot", "plan", "apply"):
-        monkeypatch.setattr(registrations, name, forbidden)
-    status = get_project_status(clone, installed[:1])
-    assert "MCP_REGISTRATION_PENDING" not in [notice.code for notice in status.notices]
-    assert calls == []
-    assert not (clone / registrations.LEDGER).exists()
-    assert not (clone / ".mcp.json").exists()
-
-
-@pytest.mark.parametrize("mode", ["plan", "locked", "registrations-only"])
-@pytest.mark.parametrize("outcome", ["absent", "none", "unavailable", "write"])
-def test_actual_registration_outcomes_are_preserved(
-    installed: list[InstalledBundle],
-    clone: Path,
-    discovered: list[InstalledBundle],
-    monkeypatch: pytest.MonkeyPatch,
-    mode: str,
-    outcome: str,
-) -> None:
-    others = registrations.metadata.entry_points
-    monkeypatch.setattr(
-        registrations.metadata,
-        "entry_points",
-        lambda group: [] if group == registrations.GROUP else others(group=group),
-    )
-    update_config(clone, presets={"team": ["all"]}, agents=["claude-code"])
-    sync_project(clone, installed[:1])
-    calls = []
-
-    def provider(*args, **kwargs):
-        calls.append("plan")
-        if outcome == "unavailable":
-            raise registrations.RuntimeUnavailable("fixture runtime unavailable")
-        if outcome == "none":
-            return None
-        return registrations.LaunchDescriptor("/retained/python", ("-m", "x"), str(clone), str(clone), "local")
-
-    monkeypatch.setattr(
-        registrations.metadata,
-        "entry_points",
-        lambda group: (
-            ([] if outcome == "absent" else [SimpleNamespace(load=lambda: provider)])
-            if group == registrations.GROUP
-            else others(group=group)
-        ),
-    )
-    if mode == "plan":
-        planned = registrations.plan(clone, ["claude-code"])
-        notices = [notice.code for notice in planned.notices]
-        assert (
-            planned.states.get("claude")
-            == {"absent": None, "none": "absent", "unavailable": "runtime-unavailable", "write": "write"}[outcome]
-        )
-        assert bool(planned.changes) == (outcome == "write")
-    elif mode == "locked":
-        notices = [notice.code for notice in sync_project(clone, installed[:1], locked=True).notices]
-    else:
-        result = CliRunner().invoke(cli, ["sync", "--registrations-only", "--format", "json", "-w", str(clone)])
-        assert result.exit_code == 0, result.output
-        report = json.loads(result.stdout)
-        notices = [notice["code"] for notice in report["notices"]]
-        assert bool(report["actions"]) == (outcome == "write")
-    expected = ["MCP_RUNTIME_UNAVAILABLE"] if outcome == "unavailable" else []
-    if mode == "locked" and outcome == "write":
-        expected = ["MCP_REGISTRATION_PENDING"]
-    assert notices == expected
-    assert calls == ([] if outcome == "absent" else ["plan"])
-    assert (clone / ".mcp.json").exists() == (mode == "registrations-only" and outcome == "write")

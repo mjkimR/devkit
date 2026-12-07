@@ -6,9 +6,7 @@ import pytest
 from devkit_core.core.logs import get_logger
 
 
-@pytest.mark.parametrize(
-    "namespace", ["devkit_core", "devkit_dist", "devkit_agt", "devkit_spec", "devkit_mcp", "devkit_viewer"]
-)
+@pytest.mark.parametrize("namespace", ["devkit_core", "devkit_dist", "devkit_agt", "devkit_spec", "devkit_viewer"])
 def test_application_logs_propagate_through_shared_boundary(namespace: str) -> None:
     logger = get_logger(f"{namespace}.features.probe")
     parent = logger

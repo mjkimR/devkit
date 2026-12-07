@@ -30,8 +30,8 @@ def _pytest_sections() -> dict[str, dict[str, Any]]:
     return sections
 
 
-def test_the_scan_finds_the_ten_configurations() -> None:
-    assert len(_pytest_sections()) == 10
+def test_the_scan_finds_the_nine_configurations() -> None:
+    assert len(_pytest_sections()) == 9
     assert {"pyproject.toml", DIST, DOCS} <= set(_pytest_sections())
 
 

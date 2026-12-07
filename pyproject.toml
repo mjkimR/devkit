@@ -32,7 +32,6 @@ extraPaths = [
     "./packages/devkit-core/src",
     "./packages/devkit-cli/src",
     "./packages/devkit-dist/src",
-    "./packages/devkit-mcp/src",
     "./packages/devkit-dist/tests/support",
     "./packages/devkit/src",
     "./packages/devkit/tests/support",
@@ -51,7 +50,7 @@ extraPaths = [
 
 [dependency-groups]
 dev = [
-    "devkit-agt[search,mcp]",  # optional runtimes exercised by tests and consumer smoke
+    "devkit-agt[search]",  # optional runtimes exercised by tests and consumer smoke
     "devkit-docs[search]",
     "devkit-spec[search]",
     "devkit-viewer",
@@ -78,7 +77,6 @@ devkit-dev = { workspace = true }
 testpaths = [
     "packages/devkit-core/tests",
     "packages/devkit-cli/tests",
-    "packages/devkit-mcp/tests",
     "packages/devkit-dist/tests",
     "packages/devkit-dist/src",
     "packages/devkit/tests",

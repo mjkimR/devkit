@@ -27,7 +27,7 @@ Its primary mission is to provide an **agent-first developer harness** that unif
 7. **Compact Command Output (`devkit_agt.features.compact`)**: bounded command execution for agents with full logs saved to disk (`devkit run`).
 8. **Task Worktrees (`devkit_agt.features.worktree`)**: activity branches and isolated Git worktrees for safe parallel task execution.
 9. **Document Search (`devkit_dist.features.search`)**: lexical, dense, and hybrid ranking over project documents.
-10. **Host & Scoped Integration (`devkit_dist.features.host`, `devkit_agt.features.integration`)**: lifecycle observation, native hooks, and MCP service endpoints.
+10. **Host & Scoped Integration (`devkit_dist.features.host`, `devkit_agt.features.integration`)**: lifecycle observation, native hooks, and scoped CLI integration.
 
 ---
 

@@ -66,8 +66,8 @@ No new dependency is added. `devkit-dist` loses no dependency (it never depended
 ## 5. Living Spec, design, domain and operations
 
 - **Capabilities**: CAP-MCP-runtime-registration retired and moved to `docs/_archive/capabilities/mcp/`.
-  CAP-INT-mcp-services renamed to CAP-INT-scoped-cli-integration (alias kept, file moved, MCP-only clauses
-  removed, contract markers in tests updated). CAP-HOST-lifecycle-observation, CAP-DIST-sync-and-transactions,
+  CAP-INT-mcp-services (the live "Scoped CLI Integration" contract) keeps its ID and loses its MCP-only
+  paragraph (`SPEC-remove-mcp` Assumption 3). CAP-HOST-lifecycle-observation, CAP-DIST-sync-and-transactions,
   CAP-DIST-agent-projections, CAP-COLL-shared-artifacts, CAP-WT-task-worktrees and the other capabilities with MCP
   statements rewritten in place to current behavior.
 - **Operations**: OPS-mcp-runtime-refusals retired to `docs/_archive/operations/`; its routing applies to nothing

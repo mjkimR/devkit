@@ -273,7 +273,6 @@ Machine channels carry the same envelope as data:
 
   An absent key means "none". A result lists collected errors under `errors` and warnings and notices under `notices`; a command that fails outright prints `{"error": {...}}` (`ARCH-08-1-agent-output`). A JSON command renders no block on stderr: an agent host that merges the channels would read each advisory twice.
 - **HTTP (RFC 7807)**: errors only: `{"type", "title": <code>, "status": <HTTP status>, "detail": <message>, "code", "advisory"}`. `type` is `<documentation base URI>/<code>` or `about:blank`. The server decides whether to expose `advisory` (for example, only on authenticated or internal APIs); request headers never enable it. Warnings and notices travel inside the successful response body, in its `notices`.
-- **MCP tools**: a failed call returns the rendered error block as the error result text; a successful call appends its rendered warning and notice blocks after the result text.
 
 A consumer never executes `fix` automatically outside `AUTO` (and `INTERACTION` after approval, `CONTINUE`/`NOTE` when the user asks). A transport adapter never executes `fix` on the agent's behalf.
 

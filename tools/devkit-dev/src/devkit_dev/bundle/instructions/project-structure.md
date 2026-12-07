@@ -9,7 +9,7 @@ The root `AGENTS.md` defines package ownership, import limits and the use case c
 `RULE-usecase-boundaries` enforce them; `devkit rules explain <RULE-id>` gives each fix. This instruction adds:
 
 - Layer directions: `models` and `errors` are contracts; `repositories` use contracts; `services` use contracts and
-  repositories; `usecases` coordinate services and repositories; transports (`cli`, `mcp`, `http`) call usecases
+  repositories; `usecases` coordinate services and repositories; transports (`cli`, `http`) call usecases
   and contracts.
 - A package `base` imports no features, utils, adapters or core implementations; `utils` imports no features.
 - A declared root `adapters/` holds transport boundaries shared by features; lower layers never import it.

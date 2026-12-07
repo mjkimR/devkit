@@ -25,6 +25,8 @@ Superseded in part by `ADR-post-merge-verification`: the requirements for target
 
 Superseded in part by `ADR-single-local-landing-route`: the clauses that `[worktree] merge` applies to `devkit worktree finish --merge`, that the CLI `finish --merge` builds a merge commit only when the target did not advance and takes the integration lock, that `devkit worktree finish --merge` keeps refusing a moved target, and the mention of `finish --merge` among the callers that pass no conflict settler. All other decisions remain in force.
 
+Superseded in part by `ADR-remove-mcp-surface`: the statement that local text keeps MCP-first discovery and connection. Its other clauses remain in force.
+
 ## 1. Context & Problem Statement
 
 Integration ran `git merge --ff-only` in the base checkout (`worktree/lifecycle.py` `finish`), and the request fixed

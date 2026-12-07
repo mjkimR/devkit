@@ -45,7 +45,7 @@ def test_sync_installs_hooks_only_after_writing(target: Path, installed: list[In
     assert [item.message for item in hooks_line] == [
         "gate hooks: pre-commit: installed; commit-msg: installed; post-commit: installed"
     ]
-    assert all(item.code == "MCP_RUNTIME_UNAVAILABLE" for item in result.notices if item not in hooks_line)
+    assert list(result.notices) == hooks_line
     entry = target / ".git/hooks/pre-commit.d/20-devkit"
     assert entry.is_file()
     assert (target / ".git/hooks/post-commit.d").is_dir()

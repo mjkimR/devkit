@@ -41,7 +41,7 @@ This module implements the Agent Advisory Protocol and nothing else.
 
 Rendering and serialization:
 
-- `error.lines()` / `error.render()`: the sentinel block (`[ERROR]`, `[WARN]` or `[NOTICE]` headline by level) for stderr or an MCP tool result.
+- `error.lines()` / `error.render()`: the sentinel block (`[ERROR]`, `[WARN]` or `[NOTICE]` headline by level) for stderr.
 - `error.to_dict(include_advisory=True)`: `{code, level, message, exit_code, advisory}`; `advisory` holds what the block shows, the `[ACTION]` text as `action` included, and omits empty fields (`CAP-ADV-agent-advisory-protocol`).
 - `error.to_problem_details(status=..., type_base=...)`: RFC 7807 body, for errors. `status` is the HTTP status chosen by the caller; the library never maps codes or exit codes to statuses.
 

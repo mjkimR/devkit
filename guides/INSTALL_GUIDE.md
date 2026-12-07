@@ -122,6 +122,10 @@ uv run python -c "import yaml; assert hasattr(yaml, 'CSafeLoader'), 'PyYAML LibY
   pinned devkit requirement with the new ref instead, for example
   `uv add --no-build-package pyyaml --dev "devkit-agt @ git+https://github.com/mjkimR/devkit.git@<new-ref>#subdirectory=packages/devkit"`,
   then `uv sync` and `uv run devkit sync`.
+- devkit has no MCP server. If a clone registered devkit's MCP server with an earlier version, the `devkit` server
+  entry stays in `.mcp.json`, `.codex/config.toml` or `.agents/mcp_config.json` after upgrading, because no devkit
+  command removes it. Delete that entry by hand and keep every other server entry; use `devkit shared put|get|list`
+  for shared artifacts.
 - `devkit-docs` (installed with `devkit-spec` or `devkit-adaptive`) brings the pytest plugin `devkit-contract`, which
   every pytest run of that environment loads and which validates `@pytest.mark.contract` markers as capability rule
   IDs. An invalid marker now warns and its test still runs; `--contract-strict` (or the ini option
@@ -176,13 +180,6 @@ for research or idea discovery. Explain that it requires devkit-catalog and devk
 Its two entries require explicit user invocation; selection starts no research and adds no always-loaded guidance
 or registered research subagents. Declining it does not block installation.
 
-## Optional: MCP connection
-
-When Codex or Claude Code native service tools are wanted, now or on an existing installation, follow
-[MCP onboarding](install/mcp.md) after bundle selection, with its optional dependency and its project-scoped
-registration (ignored host files in this checkout) in the approved plan. Until `devkit-mcp` is installed, sync
-registers nothing.
-
 ## Step 5: Verify and report
 
 ```bash
@@ -201,9 +198,7 @@ Then report to the user:
 - every warning devkit printed (`[WARN]   (<CODE>) ...`) and what it means for them;
 - the files to commit: `pyproject.toml`, `uv.lock`, `.devkit/config.toml`, `.devkit/installation.json`,
   `.devkit/.gitignore`, `AGENTS.md`, `.gitignore` changes and any seeded files;
-- how a fresh clone restores the generated files: `uv sync`, then `uv run devkit sync --locked`; with MCP in use, then
-  `uv run devkit sync --registrations-only` to register the selected hosts in that clone
-  ([MCP onboarding](install/mcp.md#teammates-and-fresh-clones)).
+- how a fresh clone restores the generated files: `uv sync`, then `uv run devkit sync --locked`.
 
 Ask whether to commit. Do not commit on your own.
 
