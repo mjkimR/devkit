@@ -95,6 +95,20 @@ directories and writes the guidance pointer into the root `AGENTS.md` block.
    written once where absent and are project-owned afterwards.
 9. **Skill names**: every skill of the bundle is named `spec` or `spec-<procedure>`. Rationale:
    `ADR-document-system`.
+10. **Planned direction reading**: [planned: PROP-living-spec-guidance-cleanup] WHEN an agent reads a `status: planned`
+    document or a planned capability rule while planning, reviewing or implementing work, it MUST treat it as
+    intended direction to stay compatible with where practical and never as live runtime behavior; an `active`
+    non-`CAP` document body is read as current state.
+11. **Runtime behavior check**: [planned: PROP-living-spec-guidance-cleanup] WHEN a planning, review or
+    implementation decision depends on whether documented behavior is live, the agent MUST check the code, the
+    document's entrypoints or `devkit docs show` instead of relying on the document text alone.
+12. **Milestone anti-rot review**: [planned: PROP-living-spec-guidance-cleanup] WHEN an agent prepares a milestone
+    completion candidate, the `spec` skill's milestone completion reference MUST have it run
+    `devkit rules check -p hygiene` and review the planned inventory it reports, and run the `drift-reconciliation`
+    playbook WHERE the `maintenance` bundle is installed.
+13. **Non-blocking anti-rot findings**: [planned: PROP-living-spec-guidance-cleanup] IF the milestone anti-rot review
+    finds stale planned direction or drift, THEN the agent MUST report it as feedback or follow-up work, and the
+    finding alone MUST NOT hold the milestone open or add a gate to `devkit-docs`.
 
 ## 4. Interfaces & Data Contracts
 
