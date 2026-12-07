@@ -1,0 +1,19 @@
+kind: answer
+stage: direction-handoff
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-07T03:43:28.355837Z'
+status: completed
+summary: q1=a (emulated-host parallel disjoint writes), q2=a (split into two proposals)
+findings: []
+checks: {}
+answers_to: worker-01.yaml
+answers:
+- question: q1
+  choice: a
+  decision: Allow concurrent disjoint leaf implementers in one spec worktree on emulated hosts, verified by pre-dispatch disjointness, post-wave union-boundary checks, combined wave checks, and whole-spec code-reviewer; use per-writer attribution when a host provides it.
+  by: user
+- question: q2
+  choice: a
+  decision: 'Return PROP-intra-spec-wave-orchestration to Backlog for decomposition into two proposals: (1) intra-spec wave execution, leaf implementer, task graph, and S/M/L pilot; (2) execution-size S/M/L/XL redefinition and cohesive XL screening.'
+  by: user
