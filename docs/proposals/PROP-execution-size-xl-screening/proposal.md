@@ -2,7 +2,7 @@
 id: PROP-execution-size-xl-screening
 title: Advisory execution-size estimates without size gates
 summary: "Estimate execution size from independent implementation bundles and dependency waves as an advisory label anyone may revise. Remove every size-driven gate; keep recorded split decisions and Backlog screening for independent goals."
-status: reviewing
+status: accepted
 created_at: 2026-12-07
 target_area: capabilities/delivery/
 priority: high
