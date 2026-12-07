@@ -268,25 +268,31 @@ rule IDs in the index format of 4.5; devkit validates and merges what it writes 
    outside the workspace and `DEVKIT_WORKSPACE_ROOT` set to the absolute workspace root, and MUST delete that
    directory before exiting, whatever happened.
 9. **Source scope enforcement**: [planned: PROP-external-evidence-source-scoping] IF a source that declares
-   `capabilities` writes a `rules` key whose canonical rule belongs to a capability outside them, THEN the collection
-   MUST fail with `EVIDENCE_SOURCE_FAILED` whose message names the source and lists every such key with
-   `EVIDENCE_SOURCE_OUT_OF_SCOPE` and the first node carrying it, beside the keys rule 4 lists.
+   `capabilities` writes a `rules` key whose canonical rule belongs to a capability outside them, THEN that key MUST
+   NOT count for any rule, and the command MUST report it as rule 4 reports an invalid key, labelled
+   `EVIDENCE_SOURCE_OUT_OF_SCOPE` with the first node carrying it, so a source skipped by rule 8 can never have held
+   evidence of a selected rule.
 10. **Broken source failure**: [planned: PROP-external-evidence-source-scoping] Replaces **Source failure**. IF a
-    source's command exits other than `0` and `69`, or exits `0` and leaves at `DEVKIT_CONTRACT_INDEX` no file or one
-    that is not a valid object of the 4.5 format, THEN `devkit docs evidence` MUST fail with
-    `EVIDENCE_SOURCE_FAILED` (exit `2`) naming the source and carrying the last 40 lines of its output, with the
-    source's `setup` as `[FIX]` when it is declared, and MUST NOT report without the source.
-11. **Unavailable source**: [planned: PROP-external-evidence-source-scoping] IF a source's command cannot start or
-    exits `69`, THEN the source is unavailable: the command MUST ignore any index it wrote, continue the collection
-    without its tests and return one warning `EVIDENCE_SOURCE_UNAVAILABLE` per unavailable source, whose message names
-    the source and its `capabilities` (or every capability) and carries the last 40 lines of its output, with the
-    source's `setup` as `[FIX]` when it is declared; the report exits `0`, `1` under `--strict`.
+    source's command cannot start while it is not unavailable (rule 11), exits other than `0` and `69`, or exits `0`
+    and leaves at `DEVKIT_CONTRACT_INDEX` no file or one that is not a valid object of the 4.5 format, THEN
+    `devkit docs evidence` MUST fail with `EVIDENCE_SOURCE_FAILED` (exit `2`) naming the source and carrying the last
+    40 lines of its output (or the start error), with the source's `setup` as `[FIX]` when it is declared, and MUST
+    NOT report without the source.
+11. **Unavailable source**: [planned: PROP-external-evidence-source-scoping] IF a source's command exits `69`, or its
+    first element contains no `/` and names no executable found on `PATH`, THEN the source is unavailable: the command
+    MUST ignore any index it wrote, continue the collection without its tests and return one warning
+    `EVIDENCE_SOURCE_UNAVAILABLE` per unavailable source, whose message names the source and its `capabilities` (or
+    every capability) and carries the last 40 lines of its output, with the source's `setup` as `[FIX]` when it is
+    declared; the report exits `0`, `1` under `--strict`.
 12. **Status without a source**: [planned: PROP-external-evidence-source-scoping] WHEN a source is unavailable, a
     selected rule of a capability in its `capabilities` (any rule when it declares none) MUST keep its computed status
-    only when it has a counted test or a `planned` or `partial` marker, and MUST otherwise have no status:
-    `status=-` in text and `null` in JSON, matched by no `--status` value and counted as `uncollected=<n>` after the
-    status counts in `[EVIDENCE_SUMMARY: ...]` and as `"uncollected"` in the JSON `summary`, so the status counts and
-    `uncollected` add up to `rules`. `covered`, `uncovered` and `--uncovered` keep their counted-test meaning.
+    only when it has a counted test or a `planned` or `partial` marker, and MUST otherwise have no status instead of
+    the status 3.4 rule 1 gives: `status=-` in text and `null` in JSON, matched by no `--status` value. Such a rule is
+    uncollected; 3.3 rule 6's per-status count does not include it.
+13. **Uncollected in the summary**: [planned: PROP-external-evidence-source-scoping] `devkit docs evidence` MUST
+    always report `uncollected=<n>` after the status counts in `[EVIDENCE_SUMMARY: ...]` and `"uncollected"` in the
+    JSON `summary`, `0` when no source is unavailable, so the status counts and `uncollected` add up to `rules`; an
+    uncollected rule counts as neither `covered` nor `uncovered`, and `--uncovered` does not keep it.
 
 ## 4. Interfaces & Data Contracts
 

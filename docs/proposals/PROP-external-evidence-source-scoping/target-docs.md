@@ -13,7 +13,7 @@ targets:
 # [PROP-external-evidence-source-scoping-target] Scoped and degradable evidence sources target blueprint
 
 This is the future contract for `PROP-external-evidence-source-scoping`. The planned rules are written:
-`CAP-DOCS-contract-evidence` 3.3 rule 8, 3.5 rules 9 and 10 and 3.7 rules 7-12, and `CAP-VIEW-repository-viewer`
+`CAP-DOCS-contract-evidence` 3.3 rule 8, 3.5 rules 9 and 10 and 3.7 rules 7-13, and `CAP-VIEW-repository-viewer`
 section 6.1 rules 5-7. The rest below is the non-rule change Development makes. Facts are pinned to the Planning head
 (`MAT-external-evidence-source-scoping-planning-evidence`).
 
@@ -22,10 +22,10 @@ section 6.1 rules 5-7. The rest below is the non-rule change Development makes. 
 | Need | Before | After |
 | --- | --- | --- |
 | `devkit docs evidence --area documents` on a host without `node_modules` | `EVIDENCE_SOURCE_FAILED`, exit `2`, no report | Report; the `viewer` source is not run (scope `CAP-VIEW-repository-viewer`) |
-| `devkit docs evidence` (everything) on that host | `EVIDENCE_SOURCE_FAILED`, exit `2` | Report with `EVIDENCE_SOURCE_UNAVAILABLE` (exit `0`, `1` under `--strict`); viewer rules with no counted pytest test show `status=-` and count under `uncollected` |
+| `devkit docs evidence` (everything) on that host | `EVIDENCE_SOURCE_FAILED`, exit `2` | Report with `EVIDENCE_SOURCE_UNAVAILABLE` (exit `0`, `1` under `--strict`); viewer rules with no counted pytest test show `status=-`, count under `uncollected` and leave `uncovered` |
 | `devkit docs show <viewer rule>` on that host | Lookup without any tests or status (`RULE_EVIDENCE_UNCOLLECTED`) | Lookup with pytest tests; status absent only when no counted test or marker gives one |
-| A source that crashes, writes a malformed index or an unresolved key | `EVIDENCE_SOURCE_FAILED`, exit `2` | Unchanged; an out-of-scope key joins these failures |
-| A new worktree here | `just init && just viewer install` (needs Node, runs `npm ci`) | `just init` |
+| A source that crashes, writes a malformed index or an unresolved key | `EVIDENCE_SOURCE_FAILED`, exit `2` | Unchanged; a path-like command that cannot start is broken too; an out-of-scope key never counts and is reported like an invalid key |
+| A new worktree here | `just init && just viewer install` (needs Node, runs `npm ci`) | `just init` if the user confirms (question q2); otherwise unchanged |
 | A frontend test without a tag | Breaks rule "Frontend contract tags" (MUST) | Allowed |
 | A declared tag naming a renamed rule | Passes `vitest run` and CI; fails only a local `devkit docs evidence` | Fails the CI `viewer` job |
 
@@ -39,21 +39,26 @@ section 6.1 rules 5-7. The rest below is the non-rule change Development makes. 
   **Source run** and **Source failure**, give each replacement the replaced name (rule IDs `evidence-report`,
   `lookup-without-collection`, `evidence-sources`, `source-run` and `source-failure` stay) and move it to the
   replaced position; the new rules **Lookup with an unavailable source**, **Source scope enforcement**,
-  **Unavailable source** and **Status without a source** keep their names. Renumber the cross-references
-  (`3.3 rule 8` back to `3.3 rule 1`, `3.7 rule 8` to `3.7 rule 2`, `3.7 rule 11` and `12` to their final positions).
-- Section 3.4 rule 3 (or whatever replaces it when `PROP-opt-in-contract-evidence` lands first): its "the status counts
-  add up to `rules`" sentence reads "the status counts and `uncollected` add up to `rules`", restating rule
-  "Status without a source"; this is a wording alignment of an existing sentence, not a new behavior.
+  **Unavailable source**, **Status without a source** and **Uncollected in the summary** keep their names. Renumber
+  the cross-references (`3.3 rule 8` back to `3.3 rule 1`, `3.7 rule 8` to `3.7 rule 2`, `3.7 rule 11` to `13` to
+  their final positions).
+- Restatements at landing of the exceptions rules "Status without a source" and "Uncollected in the summary" already
+  state with precedence: 3.4 rule 1 (**Computed status**) ends "except a rule 3.7 rule 12 leaves without status";
+  3.3 rule 6 (**Status in the report**) counts per status only the rules that have one; 3.4 rule 3 (or its
+  replacement when `PROP-opt-in-contract-evidence` lands first) reads "the status counts and `uncollected` add up to
+  `rules`". These rules are not replaced here because the dependency is expected to replace some of them; the
+  behavior change is carried by the planned rules 3.7 rules 12 and 13, and the landing edit only points the kept text
+  at them.
 - Section 4.3: `[EVIDENCE_SUMMARY: ...]` gains `uncollected=<n>` after the last status count; `[RULE_EVIDENCE: ...]`
-  may carry `status=-`. Section 4.4: `[RULE_STATUS: ...]` `status=-` also for a rule without status under an
-  unavailable source. Section 4.5: the `evidence` JSON `summary` gains `"uncollected"`; a rule's `"status"` may be
+  may carry `status=-`; `uncollected` is always printed (`0` without an unavailable source). Section 4.4: `[RULE_STATUS: ...]` `status=-` also for a rule without status under an
+  unavailable source. Section 4.5: the `evidence` JSON `summary` always carries `"uncollected"`; a rule's `"status"` may be
   `null`; the repository example adds `capabilities = ["CAP-VIEW-repository-viewer"]`.
 - Section 4.6: a report or lookup with an unavailable source exits `0` (`1` under `--strict`).
 - Section 4.7: add `EVIDENCE_SOURCE_UNAVAILABLE` (`WARNING`,
   `devkit_docs.features.evidence.models.errors.EvidenceSourceUnavailableWarning`): `evidence` and `show`, a run source
-  could not start or exited `69`; the message names the source and its scope and carries the bounded output; `[FIX]`
+  exited `69` or its bare command is not on `PATH`; the message names the source and its scope and carries the bounded output; `[FIX]`
   is the source's `setup` when declared. Narrow the `EVIDENCE_SOURCE_FAILED` row to the broken cases and add the
-  per-key label `EVIDENCE_SOURCE_OUT_OF_SCOPE`; extend `DOCS_CONFIG_INVALID` with a malformed or unresolved
+  per-key label `EVIDENCE_SOURCE_OUT_OF_SCOPE` (reported like the other invalid keys); extend `DOCS_CONFIG_INVALID` with a malformed or unresolved
   `capabilities` value.
 - Section 5: add an example of an unavailable scoped source with one `uncollected` rule.
 
@@ -88,8 +93,10 @@ section 6.1 rules 5-7. The rest below is the non-rule change Development makes. 
 
 ## Repository files
 
-- `.devkit/config.toml`: `[worktree] setup = "just init"` with its comment updated; the `viewer` source gains
-  `capabilities = ["CAP-VIEW-repository-viewer"]`.
+- `.devkit/config.toml`: the `viewer` source gains `capabilities = ["CAP-VIEW-repository-viewer"]`; if the user
+  confirms question q2, `[worktree] setup = "just init"` with its comment updated.
+- `guides/INSTALL_GUIDE.md`: the evidence source paragraph names `capabilities`, the exit `69` convention for an
+  unavailable source and that every other failure still stops the report.
 - `packages/devkit-docs/src/devkit_docs/features/documents/repositories/config.py`: the commented config template's
   source example gains a `capabilities` key with its help.
 - `packages/devkit-docs/README.md`: the evidence source paragraph names `capabilities`, the unavailable case
@@ -99,18 +106,22 @@ section 6.1 rules 5-7. The rest below is the non-rule change Development makes. 
   `contract-index` case).
 - `.github/workflows/ci.yml`: the `viewer` job runs `just init` instead of `just init viewer` and adds the strict
   evidence step after `just viewer install`; the header comment says so. `docs/development/ci-cd.md` adds the step to
-  its table. `docs/development/reference/viewer.md` drops the worktree-setup sentence and names exit `69` for
-  `contract-index`.
+  its table. `docs/development/reference/viewer.md` names exit `69` for `contract-index` and, with q2 confirmed, drops the
+  worktree-setup sentence.
 
 ## Cross-proposal notes
 
 - `PROP-opt-in-contract-evidence` (dependency, in Planning) renames the test-dependent statuses (`implemented` and
   `unverified` to `linked` and `unlinked`) and retires `review`. The planned rules here never name those tokens: rule
   "Status without a source" keys on "a counted test or a `planned` or `partial` marker", which holds under either
-  vocabulary. Assumption: that proposal keeps `devkit docs evidence` failing on an invalid or unresolved collected
-  rule ID; if it makes that a warning, rule "Source validation" and "Source scope enforcement" follow it the same
-  way, and the CI step's `--strict` still fails on it.
+  vocabulary. Rule "Source scope enforcement" states the invariant (an out-of-scope key never counts) and reports
+  the key as rule "Source validation" reports an invalid one, so skipping stays sound whether that proposal keeps
+  invalid keys failing or makes them warnings; the CI step's `--strict` fails on either.
 - Consumer guidance that names `EVIDENCE_SOURCE_FAILED` as a skipped-check cause (`spec-sync`, `reconcile-reviewer`,
-  `CAP-DLV-delivery-workflows`) is owned by `PROP-opt-in-contract-evidence`, which retires the mandatory coverage
-  audits; if any evidence-based check survives, its owner adds `EVIDENCE_SOURCE_UNAVAILABLE` beside it. No file of
-  `devkit-spec` changes here (layer separation).
+  `CAP-DLV-delivery-workflows`, `packages/devkit-spec/tests/integration/bundles/spec/test_formal_doc_checkpoints_guidance.py`)
+  is owned by `PROP-opt-in-contract-evidence`, which is expected to retire the mandatory coverage audits and lands
+  first. Conditional ownership: only if one of these still names `EVIDENCE_SOURCE_FAILED` as a skip cause when this
+  Development starts, this Development adds `EVIDENCE_SOURCE_UNAVAILABLE` beside it (in `CAP-DLV-delivery-workflows`
+  through the rule's replacement at spec time, since a rule change there is not planned here) and runs
+  `uv run devkit sync` for the bundle receipt (`.devkit/installation.json`). Guidance text adds no import from
+  `devkit-docs` to `devkit-spec`, so layer separation holds.

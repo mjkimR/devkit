@@ -31,7 +31,7 @@ rules; today nothing states which rules a source may name.
 
 | Option | Soundness | Cost |
 | --- | --- | --- |
-| A. Optional `capabilities` (capability IDs) per source; run a scoped source only when the selection holds one of them; a key outside the scope fails the source (selected) | Enforced: an out-of-scope key is an error | One list per source, updated when its tests name a new capability |
+| A. Optional `capabilities` (capability IDs) per source; run a scoped source only when the selection holds one of them; a key outside the scope never counts and is reported (selected) | Enforced: an out-of-scope key never counts | One list per source, updated when its tests name a new capability |
 | B. Optional `areas` matched against capability `area` | Area is free text with no registry; a typo scopes to nothing silently | Coarser, less upkeep |
 | C. Optional `namespaces` | Only fits a package-per-suite monorepo; useless for this repository's global capabilities | Least upkeep where it fits |
 | D. A `--source NAME` option that names the sources to run | The report's statuses depend on the caller's choice | Every caller must know the sources |
@@ -40,7 +40,7 @@ rules; today nothing states which rules a source may name.
 ## 4. Decision Outcome
 
 Chosen option: A, because only it skips a source on the selection alone (toolchain driver) while an out-of-scope key
-makes the source fail, so a skip can never hide evidence (soundness driver), and its entries resolve like any
+never counts and is reported, so a skip can never hide evidence (soundness driver), and its entries resolve like any
 capability ID (validation driver). An entry without `capabilities` runs as today (compatibility driver).
 
 Supersedes in part `ADR-external-evidence-sources`: decisions 1 and 2, so a source may declare the capabilities its tests name and runs only when the selection holds one of them.
@@ -53,8 +53,10 @@ Supersedes in part `ADR-external-evidence-sources`: decisions 1 and 2, so a sour
    `capabilities` hold a capability of its selection after `--area`; `devkit docs show` uses the capabilities of its
    rule arguments. `--uncovered` and `--status` need statuses, so they never narrow the routing.
    → CAP-DOCS-contract-evidence (planned) rule "Scoped source run" (MUST).
-3. A scoped source that writes a key whose canonical rule belongs to a capability outside its `capabilities` fails
-   with `EVIDENCE_SOURCE_FAILED`, the key listed with `EVIDENCE_SOURCE_OUT_OF_SCOPE`.
+3. A key a scoped source writes whose canonical rule belongs to a capability outside its `capabilities` never counts
+   for any rule and is reported as an invalid key is (today inside `EVIDENCE_SOURCE_FAILED`), labelled
+   `EVIDENCE_SOURCE_OUT_OF_SCOPE`; the invariant that it never counts holds whatever level invalid keys get under the
+   opt-in contract evidence decision of `PROP-opt-in-contract-evidence`.
    → CAP-DOCS-contract-evidence (planned) rule "Source scope enforcement" (MUST).
 4. The pytest collection keeps no scope: it always runs, as `ADR-collected-rule-evidence` decides.
 5. This repository scopes the `viewer` source to `CAP-VIEW-repository-viewer`.
@@ -63,7 +65,8 @@ Supersedes in part `ADR-external-evidence-sources`: decisions 1 and 2, so a sour
 
 - Good: a report or lookup outside the viewer's capability runs no Node, in a host without the frontend dependencies
   included.
-- Good: the scope check turns a tag of another capability into a visible failure, so the list cannot drift silently.
+- Good: the scope check turns a tag of another capability into a visible report (a failure while invalid keys fail),
+  so the list cannot drift silently.
 - Bad: a source whose tests start naming another capability needs its `capabilities` extended in the same change.
 - Bad: `devkit docs evidence` without arguments still selects every capability and runs every source.
 - Follow-up: if a monorepo maintains long `capabilities` lists per package, weigh a namespace shorthand (option C).
@@ -71,4 +74,4 @@ Supersedes in part `ADR-external-evidence-sources`: decisions 1 and 2, so a sour
 ## 6. Confirmation
 
 The restating rules named in Decision Outcome; integration tests of the evidence feature with a fake scoped source
-skipped for an unrelated selection, run for a related one and failed for an out-of-scope key.
+skipped for an unrelated selection, run for a related one and an out-of-scope key that never counts.

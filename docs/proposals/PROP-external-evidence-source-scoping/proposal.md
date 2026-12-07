@@ -18,6 +18,11 @@ boundaries:
     - docs/decisions/
     - docs/development/ci-cd.md
     - docs/development/reference/viewer.md
+    - guides/INSTALL_GUIDE.md
+    - docs/capabilities/delivery/CAP-DLV-delivery-workflows.md
+    - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-sync/SKILL.md
+    - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/reconcile-reviewer.md
+    - packages/devkit-spec/tests/integration/bundles/spec/test_formal_doc_checkpoints_guidance.py
     - packages/devkit-docs/src/devkit_docs/features/documents/
     - packages/devkit-docs/src/devkit_docs/features/evidence/
     - packages/devkit-docs/tests/
@@ -26,6 +31,7 @@ boundaries:
     - packages/devkit/tests/integration/package/test_viewer_script.py
     - scripts/viewer.sh
     - .devkit/config.toml
+    - .devkit/installation.json
     - .github/workflows/ci.yml
   excludes:
     - specs/
@@ -89,16 +95,18 @@ The planned rules and `target-docs.md` hold the contract; the PADRs hold the rea
 - **Q1, scope routing** (`PADR-scoped-evidence-sources`): a source MAY declare `capabilities`, a list of capability
   IDs resolved through the shared resolution. `devkit docs evidence` runs a scoped source only when its selection
   after `ID` arguments and `--area` holds one of them (`--uncovered` and `--status` need statuses, so they never
-  narrow routing); `devkit docs show` uses its rule arguments' capabilities. A key outside the scope fails the source,
-  so a skip can never hide evidence. An unscoped source and the pytest collection always run. `areas`, `namespaces`
+  narrow routing); `devkit docs show` uses its rule arguments' capabilities. A key outside the scope never counts and
+  is reported like an invalid key, so a skip can never hide evidence whatever level invalid keys get. An unscoped source and the pytest collection always run. `areas`, `namespaces`
   and a `--source` option were weighed and rejected (no registry for areas, namespaces do not fit global
   capabilities, a caller-chosen source set makes statuses depend on the caller). `CAP-DOCS-namespaces` is unaffected
   (it checks only the `evidence` table shape) and left `boundaries.owns`.
-- **Q2, degradation** (`PADR-unavailable-evidence-source`): a source is unavailable when its command cannot start or
-  exits `69`; the report continues with warning `EVIDENCE_SOURCE_UNAVAILABLE` (exit `0`, `1` under `--strict`), and a
-  rule in that source's scope with no counted test and no `planned` or `partial` marker gets no status and counts
-  under `uncollected`. Any other source failure stays `EVIDENCE_SOURCE_FAILED` (exit `2`). The worktree setup becomes
-  `just init`. The alternative of computing statuses as if the source had no tests is question q1 of this turn.
+- **Q2, degradation** (`PADR-unavailable-evidence-source`): a source is unavailable when it exits `69` or its bare
+  command name is not on `PATH`; the report continues with warning `EVIDENCE_SOURCE_UNAVAILABLE` (exit `0`, `1` under
+  `--strict`), and a rule in that source's scope with no counted test and no `planned` or `partial` marker gets no
+  status, counts under the always-present `uncollected` and leaves `uncovered`. Any other source failure, a path-like
+  command that cannot start included, stays `EVIDENCE_SOURCE_FAILED` (exit `2`). Open for the user: q1 (no status
+  versus statuses computed as if the source had no tests) and q2 (drop `just viewer install` from the worktree setup,
+  reversing the user decision of `ADR-evidence-source-failure` clause 3).
 - **Q3, Vitest tags** (`PADR-opt-in-vitest-contract-tags`): tags become optional (`MAY`); the CI `viewer` job syncs
   the full workspace (`just init`) and runs `devkit docs evidence` under `--strict` after `just viewer install`, so a
   stale, unresolved or out-of-scope tag or an unavailable source fails CI, and no tag means an empty index that
@@ -109,8 +117,14 @@ The planned rules and `target-docs.md` hold the contract; the PADRs hold the rea
   land first or not; assumption: it keeps `devkit docs evidence` failing on an invalid collected rule ID (if it makes
   that a warning, the source key rules follow it and the CI step's `--strict` still catches it). Consumer guidance
   naming `EVIDENCE_SOURCE_FAILED` stays with that proposal (layer separation).
-- **Boundary**: added `docs/development/ci-cd.md`, `docs/development/reference/viewer.md` and
-  `packages/devkit/tests/integration/package/test_viewer_script.py`, which describe or test what changes.
+- **Boundary**: added `docs/development/ci-cd.md`, `docs/development/reference/viewer.md`,
+  `guides/INSTALL_GUIDE.md` and `packages/devkit/tests/integration/package/test_viewer_script.py`, which describe or
+  test what changes; added conditionally (only if they still name `EVIDENCE_SOURCE_FAILED` as a skip cause when
+  Development starts) `CAP-DLV-delivery-workflows`, the `spec-sync` skill, the `reconcile-reviewer` role, their
+  guidance test and the bundle receipt `.devkit/installation.json`.
+- **Challenger round 1** (`envelopes/challenger-01.yaml`): findings 1, 2, 4, 5, 6 and 7 folded; finding 3 is question
+  q2; finding 8 (a Node older than `engines`) waived: it fails today too, and checking `engines` in `viewer.sh` adds a
+  semver parser for a rare host.
 
 ### Non-Goals
 

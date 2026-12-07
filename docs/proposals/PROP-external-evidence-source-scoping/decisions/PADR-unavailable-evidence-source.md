@@ -35,7 +35,7 @@ when a source is unavailable.
 
 | Option | Determinism | Cost |
 | --- | --- | --- |
-| A. Unavailable (cannot start or exit `69`) is a warning; rules in its scope with no counted test and no `planned` or `partial` marker get no status and count as `uncollected`; anything else still fails (selected) | Statuses right or absent | A summary bucket and a nullable status |
+| A. Unavailable (bare command not on `PATH`, or exit `69`) is a warning; rules in its scope with no counted test and no `planned` or `partial` marker get no status and count as `uncollected`; anything else still fails (selected) | Statuses right or absent | A summary bucket and a nullable status |
 | B. Unavailable is a warning; statuses computed as if the source had no tests | A rule reads untested on one host and tested on another | No schema change |
 | C. Keep failing (`ADR-evidence-source-failure`) | Complete or no report | Node needed for every report and worktree |
 | D. Treat every source failure as a warning | Broken writers hide behind the warning | Least code |
@@ -47,28 +47,35 @@ still gets its report (availability driver), a broken source keeps `EVIDENCE_SOU
 source signals its own unavailability with a fixed exit code (runner-neutral driver), and the warning fails under
 `--strict` (strict driver).
 
-Supersedes in part `ADR-evidence-source-failure`: decisions 1 and 3, so a source that cannot start or exits 69 is reported unavailable with a warning instead of failing, and the repository's worktree setup no longer installs the viewer's frontend dependencies.
+Supersedes in part `ADR-evidence-source-failure`: decisions 1 and 3, so a source whose bare command is not on PATH or that exits 69 is reported unavailable with a warning instead of failing, and the repository's worktree setup no longer installs the viewer's frontend dependencies.
 
-1. A source is unavailable when its command cannot start or exits `69` (`EX_UNAVAILABLE` of `sysexits.h`); devkit then
+1. A source is unavailable when its command exits `69` (`EX_UNAVAILABLE` of `sysexits.h`) or its first element is a
+   bare name (no `/`) that names no executable on `PATH`; a path-like command that cannot start, a mistyped script
+   path or a missing executable bit, stays broken. devkit then
    ignores any index it wrote, continues without its tests and returns one `EVIDENCE_SOURCE_UNAVAILABLE` warning per
    such source, naming it and its scope, with the last 40 lines of its output and its `setup` as `[FIX]` when
    declared. The report exits `0`, `1` under `--strict`.
    → CAP-DOCS-contract-evidence (planned) rule "Unavailable source" (MUST).
-2. Any other non-zero exit, a missing or malformed index, or an invalid, unresolved or out-of-scope key still fails
-   with `EVIDENCE_SOURCE_FAILED` (exit `2`), and the first failing step still stops the collection.
+2. Any other start failure or non-zero exit and a missing or malformed index still fail with `EVIDENCE_SOURCE_FAILED`
+   (exit `2`), as invalid, unresolved and out-of-scope keys do while the key validation fails, and the first failing
+   step still stops the collection.
    → CAP-DOCS-contract-evidence (planned) rule "Broken source failure" (MUST).
 3. While a source is unavailable, a selected rule in its scope (every rule when it declares no `capabilities`) keeps
    its computed status only when a counted test or its `planned` or `partial` marker gives it; any other such rule has
-   no status, is matched by no `--status` value and counts under `uncollected`, so the status counts and
-   `uncollected` add up to `rules`.
+   no status instead of its computed one and is matched by no `--status` value.
    → CAP-DOCS-contract-evidence (planned) rule "Status without a source" (MUST).
-4. `devkit docs show` prints the lookup with the evidence that was collected and the statuses of clause 3, and returns
+4. The summary always carries `uncollected` (`0` without an unavailable source); the status counts and `uncollected`
+   add up to `rules`, and an uncollected rule is neither `covered` nor `uncovered`, so `--uncovered` never lists a rule
+   only because a toolchain is missing.
+   → CAP-DOCS-contract-evidence (planned) rule "Uncollected in the summary" (MUST).
+5. `devkit docs show` prints the lookup with the evidence that was collected and the statuses of clause 3, and returns
    the warning; `EVIDENCE_SOURCE_FAILED` keeps the lookup without collection of `ADR-evidence-source-failure` clause 4.
    → CAP-DOCS-contract-evidence (planned) rules "Lookup with an unavailable source" and "Lookup without a collection"
    (MUST).
-5. `scripts/viewer.sh contract-index` exits `69` naming the fix when `node` or `frontend/node_modules` is missing.
+6. `scripts/viewer.sh contract-index` exits `69` naming the fix when `node` or `frontend/node_modules` is missing.
    → CAP-VIEW-repository-viewer (planned) rule "Unavailable frontend source" (MUST).
-6. The repository's worktree setup becomes `just init`: a worktree that needs the viewer's evidence or frontend
+7. The repository's worktree setup becomes `just init` (proposed; the user decides it in this Planning, since it
+   reverses the user decision of `ADR-evidence-source-failure` clause 3): a worktree that needs the viewer's evidence or frontend
    checks runs `just viewer install`, which the source's `setup` and the `[FRONTEND_CHECK: ...]` line already name.
 
 ## 5. Consequences
@@ -77,11 +84,11 @@ Supersedes in part `ADR-evidence-source-failure`: decisions 1 and 3, so a source
   pytest test lose their status, visibly.
 - Good: creating a worktree no longer needs Node or the `npm ci` time.
 - Bad: a consumer reading the JSON status must handle `null` and the `uncollected` count.
-- Bad: `--uncovered` keeps its counted-test meaning, so it lists an uncollected rule; a reader separates the two by
-  the absent status.
+- Bad: `uncovered` and `--uncovered` now leave out uncollected rules, a narrowing of their counted-test meaning that
+  only applies while a source is unavailable.
 - Bad: a source that exits `69` for an unrelated reason degrades instead of failing; `--strict` still fails it.
-- Follow-up: if a consumer workflow keeps an evidence-based check, its owner names `EVIDENCE_SOURCE_UNAVAILABLE` as a
-  skipped-check cause beside `EVIDENCE_SOURCE_FAILED`.
+- Follow-up: if a consumer workflow still names `EVIDENCE_SOURCE_FAILED` as a skipped-check cause when this
+  Development starts, this proposal's Development adds `EVIDENCE_SOURCE_UNAVAILABLE` beside it.
 
 ## 6. Confirmation
 
