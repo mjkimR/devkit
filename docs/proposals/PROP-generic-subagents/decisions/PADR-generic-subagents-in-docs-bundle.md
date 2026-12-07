@@ -59,8 +59,13 @@ Supersedes in part `ADR-role-worker-subagent`: the clauses that the `devkit` bun
 
 - A project with devkit-dist alone, or with `docs = false`, has no `role-worker`; catalog skills there stop their
   delegation and report the cause.
-- Managed paths, overrides and per-role model identities move from `spec:<role>` and `devkit:role-worker` to
-  `docs:<role>`; release notes name the migration, and an edited managed copy is reported as an orphan.
+- Managed paths and per-role model identities move to the generic subagent that carries each role
+  (`devkit:role-worker` to `docs:role-worker`, `spec:scout` to `docs:scout`, `spec:implementer` to
+  `docs:implementer`, and the folded critique roles to the critique subagent); roles on one generic subagent share
+  its model level. An override splits: its procedure moves to `.devkit/overrides/<bundle>/roles/<role>.md` and its
+  host settings to `.devkit/overrides/docs/subagents/<generic>.md`. Release notes name both mappings, and an edited
+  managed copy is reported as an orphan.
+- On Codex, which has no tool allowlist, the `implementer` no-delegation limit rests on its contract text.
 - The docs additions and the spec and devkit removals land in one change: two selected bundles shipping one subagent
   name fail sync with `BUNDLE_CONFLICT`.
 - Envelope kinds (`scout`, `challenger`, `review`, `reconcile-check`, `ux-review`) do not change.

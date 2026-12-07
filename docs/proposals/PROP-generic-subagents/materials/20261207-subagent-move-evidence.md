@@ -63,6 +63,7 @@ Planning turn 1 evidence, read at worktree HEAD `113290f8d` (three read-only sco
 | `packages/devkit-spec/tests/integration/bundles/spec/test_effort_procedure.py` (100, 185) | Reviewer and challenger contract text | Read the spec role files |
 | `packages/devkit-spec/tests/integration/bundles/spec/test_steering_guidance.py` (15-16, 39) | Every spec subagent's contract text by glob | Glob shrinks; re-home moved checks |
 | `packages/devkit-spec/tests/integration/bundles/spec/test_bundle_budgets.py` | Budget lists (not read) | Verify in Development |
+| `packages/devkit-spec/tests/integration/bundles/spec/test_isolated_execution_guidance.py` (79-81) | `development-worker` Codex projection under `.devkit/managed/spec/subagents/` | None (the worker stays); recheck any moved-role path |
 | `packages/devkit-docs/tests/integration/bundles/docs/test_distribution.py` (49, 63-75, 99) | No `.devkit/managed/spec/` marker in docs assets; instruction count | Add subagent and role assertions; moved text cites no spec path |
 | `packages/devkit-docs/tests/e2e/bundles/docs/test_installed_consumer.py` (43-50) | Docs-only consumer has no spec assets | Add generic subagent projections |
 | `packages/devkit/tests/integration/bundles/authoring/test_bundle.py` (80-85) | Authoring names `role-worker` | Text unchanged |
@@ -74,6 +75,9 @@ Planning turn 1 evidence, read at worktree HEAD `113290f8d` (three read-only sco
 | --- | --- | --- |
 | `ADR-role-worker-subagent` | Decision Outcome, placement clauses | Superseded in part by `PADR-generic-subagents-in-docs-bundle` |
 | `ADR-package-ownership-and-release-version` | Supersession note (line 21) | Pointer only, by the supersession ledger |
+| `ADR-skill-local-research-roles` | Supersession note pointing to `ADR-role-worker-subagent` | No change expected |
+| `CAP-DLV-workflow-orchestration` | **Subagent roles** bullet (line 128) | Role vocabulary adds bundle role files |
+| `CAP-DLV-cli-and-output` | `[DELEGATE]` row (line 149) | Adds `subagent=` |
 | `CAP-DIST-agent-projections` | §Shared General Subagent, rules 1-2, entrypoint, devkit=false sentence | Owner becomes the docs bundle |
 | `CAP-DIST-content-packages` | §4 table, `devkit` row (line 140) | Drop `role-worker` |
 | `CAP-DOCS-document-model` | Document asset distribution (534-544) | `docs:core` adds subagents and role files |
