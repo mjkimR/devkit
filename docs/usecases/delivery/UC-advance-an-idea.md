@@ -46,7 +46,7 @@ entrypoints:
 - **4a.** Missing product decision: the agent asks only the missing next-action question with its supported recommendation; awaits the product owner's decision, then resumes at step 4.
 - **5a.** Goal or constraint change: the agent obtains the product owner's direction before dependent work; resumes at step 4 with the settled direction or ends while that decision is pending.
 - **5b.** Delegated work: the agent delegates a separable question or usage or implementation scope with source/base identity, absolute ownership, permitted actions/Git, checks, stop condition and return fields, records the assignment before dispatch and verifies the return with `CAP-DLV-adaptive-assignments`, checks actual paths and evidence and folds it into current choices; resumes at step 6.
-- **5b5.** Shared interface: if delegated deliverables depend on an unsettled interface, the coordinator assigns its owner and resolves it before concurrent dependent writes or sequences them. It supplies the agreed identity to dependent assignments and reassesses them if it changes. An interface that outlives its assignment is first recorded in its current-state document, marked as agreed until its implementation is integrated; that document's ID and source identity then identify it; resumes at step 5.
+- **5b5.** Shared interface: if delegated deliverables depend on an unsettled interface, the coordinator assigns its owner and resolves it before concurrent dependent writes or sequences them. It supplies the agreed identity to dependent assignments and reassesses them if it changes. An interface that outlives its assignment is first recorded as a planned capability rule or in a `status: planned` document; that rule or document ID and source identity then identify it; resumes at step 5.
 - **5b1.** Role lead: if useful, the lead delegates narrowed children and verifies its aggregate scope; a swarm-worker lead records children with its parent ID and closes them before returning; the Host records children of planner or verifier leads or leaves them unrecorded; resumes at step 6.
 - **5b3.** Concurrent writers: the Host creates each writer's separate worktree through `uv run devkit worktree start|status|finish`, or through the project's documented Git procedure where that lifecycle cannot be used, and assigns exclusive ownership; parents wait before writing in child-owned checkouts. If isolation is unavailable, writers run serially; resumes at step 6.
 - **5b4.** Incompatible overlay or unavailable registered invocation: the Host reports the gap, rejects expanded permissions and selects compatible direct execution or explicitly labelled emulation; resumes at step 5.
@@ -56,7 +56,7 @@ entrypoints:
 - **6a1.** Probe fails before valid product execution: the agent classifies a harness or environment cause only on evidence, otherwise keeps the cause unknown and product behavior unverified; resumes at step 6 after a valid probe is available.
 - **6a2.** Identical repair attempts produce no new diagnostic evidence: the agent changes strategy at the applicable bound, or reports an unresolved blocker when the needed next action is unavailable; resumes at step 6 or proceeds to step 7.
 - **6b.** Missing verification evidence: the agent reports the check as unverified and records the gap/next action without claiming successful retained behavior; proceeds to step 7 with that limitation.
-- **6c.** Retained result integrated: the Host updates the current-state documents the subject warrants, describing current state and writing nothing for a discarded experiment, and includes `uv run devkit rules check` on changed documents and any project-defined document checks in combined checks; an unavailable document check is reported as unverified; resumes at step 6.
+- **6c.** Retained result integrated: the Host updates the current-state documents the subject warrants, describing current state and writing nothing for a discarded experiment; where the result delivers a planned capability rule or a `status: planned` document, it removes the marker or sets the document `active` in that integration, and dropped direction is removed or retired; it includes `uv run devkit rules check` on changed documents and any project-defined document checks in combined checks; an unavailable document check is reported as unverified; resumes at step 6.
 - **7b.** Failure/interruption: the Host collects or stops children, preserves dirty/unmerged results and active ownership, and writes source identity, failed checks, outstanding ledger IDs and next recovery action to current context before cleanup; the use case pauses.
 - **7a.** Explicit SDD adoption request: the agent explains preparing SDD assets while adaptive development remains active and routes to the separately available baseline procedure; this use case ends without activating SDD.
 - **7c.** Retained behavior, structure or choice: the Host maps each one in current context to its document ID, or its path where the document has no ID, or marks it `undocumented`, linking rather than copying content; a project that has no document yet records that fact and gets no seeded tree; resumes at step 7.
@@ -70,7 +70,7 @@ entrypoints:
 
 Rules: approach-gated entry; adaptive next action; bounded evidence; goal-bound iteration; coordinator-led delegation and role boundaries;
 truthful verification; mutable coordinator-owned resume facts; useful alternatives; voluntary adoption;
-current-state project documents.
+current-state project documents; planned direction documents and upkeep.
 
 ### Scenario 1: Advance a representative flow
 
@@ -147,7 +147,7 @@ current-state project documents.
 - **Covers**: 5b5
 - **Given**: two disjoint writing assignments depend on an unsettled API.
 - **When**: the coordinator prepares their handoffs.
-- **Then**: it assigns the API owner, resolves the interface or sequences the work, and supplies its identity to dependents.
+- **Then**: it assigns the API owner, resolves the interface or sequences the work, and supplies its identity to dependents; an API that outlives the assignments is recorded as a planned capability rule or a `status: planned` document, never as agreed prose in an `active` document.
 
 ### Scenario 12: Link a multi-writer build to project documents
 

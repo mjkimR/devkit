@@ -351,3 +351,21 @@ def test_distribution_declares_runtime_and_command_entrypoint() -> None:
         "devkit.bundles": {"adaptive-dev": "devkit_adaptive.bundles.adaptive_dev"},
         "devkit.commands": {"adaptive": "devkit_adaptive.cli:cli"},
     }
+
+
+@pytest.mark.contract(
+    "CAP-HARN-agent-guidance#planned-direction-reading",
+    "CAP-HARN-agent-guidance#runtime-behavior-check",
+)
+def test_constitution_reads_planned_direction_as_intended() -> None:
+    """SPEC-living-spec-guidance-cleanup AC-01: adaptive agents never read planned direction as live behavior."""
+    assert_rule(
+        (BUNDLE / "AGENTS.md").read_text(),
+        "`[planned]` capability rule",
+        "`status: planned` document",
+        "intended direction",
+        "never as live behavior",
+        "check the code",
+        "entrypoints",
+        "`uv run devkit docs show <ID>`",
+    )

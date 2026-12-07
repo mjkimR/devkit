@@ -32,7 +32,7 @@ Run `uv run devkit get-context spec` once. Find a referenced document ID with Gr
 1. **Necessity (YAGNI)**: which requirement forces this; what breaks today without it.
 2. **Simpler alternative**: an existing capability, rule or skill that covers it; a smaller change with the same acceptance.
 3. **Failure conditions**: edge inputs, concurrency, partial writes, stale state, host differences, retry loops.
-4. **Contract conflicts**: MUST/MUST NOT in capabilities, accepted ADRs, declared non-goals, repository boundaries.
+4. **Contract conflicts**: MUST/MUST NOT in capabilities, accepted ADRs, declared non-goals, repository boundaries. Read planned rules and `status: planned` documents as the constitution's Living Spec and Scope section directs.
 5. **Unverifiable claims**: AC without a mechanical check, numbers without a measurement plan, vague qualifiers.
 6. **Hidden decisions**: choices presented as settled that the human has not made.
 

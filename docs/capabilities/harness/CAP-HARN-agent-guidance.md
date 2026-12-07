@@ -95,20 +95,25 @@ directories and writes the guidance pointer into the root `AGENTS.md` block.
    written once where absent and are project-owned afterwards.
 9. **Skill names**: every skill of the bundle is named `spec` or `spec-<procedure>`. Rationale:
    `ADR-document-system`.
-10. **Planned direction reading**: [planned: PROP-living-spec-guidance-cleanup] WHEN an agent reads a `status: planned`
-    document or a planned capability rule while planning, reviewing or implementing work, it MUST treat it as
-    intended direction to stay compatible with where practical and never as live runtime behavior; an `active`
-    non-`CAP` document body is read as current state.
-11. **Runtime behavior check**: [planned: PROP-living-spec-guidance-cleanup] WHEN a planning, review or
-    implementation decision depends on whether documented behavior is live, the agent MUST check the code, the
-    document's entrypoints or `devkit docs show` instead of relying on the document text alone.
-12. **Milestone anti-rot review**: [planned: PROP-living-spec-guidance-cleanup] WHEN an agent prepares a milestone
-    completion candidate, the `spec` skill's milestone completion reference MUST have it run
-    `devkit rules check -p hygiene` and review the planned inventory it reports, and run the `drift-reconciliation`
-    playbook WHERE the `maintenance` bundle is installed.
-13. **Non-blocking anti-rot findings**: [planned: PROP-living-spec-guidance-cleanup] IF the milestone anti-rot review
-    finds stale planned direction or drift, THEN the agent MUST report it as feedback or follow-up work, and the
-    finding alone MUST NOT hold the milestone open or add a gate to `devkit-docs`.
+10. **Planned direction reading**: WHEN an agent reads a `status: planned` document or a planned capability rule while
+    planning, reviewing or implementing work, it MUST treat it as intended direction to stay compatible with where
+    practical and never as live runtime behavior; an `active` non-`CAP` document body is read as current state. The
+    `spec` and `adaptive-dev` constitutions state it, and `spec-plan`, `challenger` and `code-reviewer` point at the
+    spec constitution. Test: `packages/devkit-spec/tests/integration/bundles/spec/test_workflows.py`,
+    `packages/devkit-adaptive/tests/integration/bundles/test_adaptive_dev.py`.
+11. **Runtime behavior check**: WHEN a planning, review or implementation decision depends on whether documented
+    behavior is live, the agent MUST check the code, the document's entrypoints or `devkit docs show` instead of
+    relying on the document text alone. Test: `packages/devkit-spec/tests/integration/bundles/spec/test_workflows.py`,
+    `packages/devkit-adaptive/tests/integration/bundles/test_adaptive_dev.py`.
+12. **Milestone anti-rot review**: WHEN an agent prepares a milestone completion candidate, the `spec` skill's
+    milestone completion reference MUST have it run `devkit rules check -p hygiene` and review the planned inventory
+    it reports, and offer the `drift-reconciliation` playbook, run on the user's confirmation, WHERE the `maintenance`
+    bundle is installed. Test:
+    `packages/devkit-spec/tests/integration/bundles/spec/test_milestone_completion_guidance.py`.
+13. **Non-blocking anti-rot findings**: IF the milestone anti-rot review finds stale planned direction or drift, THEN
+    the agent MUST report it as feedback or follow-up work, and the finding alone MUST NOT hold the milestone open or
+    add a gate to `devkit-docs`. Test:
+    `packages/devkit-spec/tests/integration/bundles/spec/test_milestone_completion_guidance.py`.
 
 ## 4. Interfaces & Data Contracts
 
@@ -147,7 +152,10 @@ The constitution's sections:
 
 1. **Context**: read it once per agent context and each relevant instruction before the action it governs; a
    mandatory check wins over an instruction.
-2. **Living Spec and Scope**: `docs/` holds the current contract; feature specs are `specs/<YYYY-MM>/<YYYYMMDD>-<slug>/`;
+2. **Living Spec and Scope**: `docs/` holds current behavior plus planned direction (`[planned]` capability rules and
+   `status: planned` documents), read as intended and never as live behavior, while an `active` non-capability body
+   is current state; a decision on whether behavior is live checks code, entrypoints or `devkit docs show`; feature
+   specs are `specs/<YYYY-MM>/<YYYYMMDD>-<slug>/`;
    shared document context loaded through docs; namespaces under
    `docs/packages/<name>/`; references by full ID; Non-Goals and `_Boundary:` are the expected scope.
 3. **Classification and Authority**: the three axes, the `sdd-<planning-depth>[-<task-kind>]` workflow names, raising
@@ -172,7 +180,7 @@ Planning-only UX timing belong to the spec constitution.
 | Asset | Read before |
 | --- | --- |
 | `contract-authoring` | Authoring or reviewing specifications, acceptance criteria, policies, instructions, rules or workflows: RFC 2119 wording, measurable contracts, Non-Goals, examples (policy exceptions are in the spec constitution). |
-| `living-spec-writing` | Authoring, editing or reviewing `docs/` or `specs/`: current-state writing (unbuilt behavior only as planned rules), approach-owned retention boundaries, traceability, summaries, ID references, and terminology and the global-plus-selected-namespace steering glossary: six domain-neutral naming rules in its Glossary section (`ADR-writing-and-terminology-guidance`) that inform naming, enforce nothing and do not authorize renaming code, APIs or schemas. |
+| `living-spec-writing` | Authoring, editing or reviewing `docs/` or `specs/`: current-state writing (unbuilt behavior only as planned rules or `status: planned` documents), approach-owned retention boundaries, traceability, summaries, ID references, and terminology and the global-plus-selected-namespace steering glossary: six domain-neutral naming rules in its Glossary section (`ADR-writing-and-terminology-guidance`) that inform naming, enforce nothing and do not authorize renaming code, APIs or schemas. |
 | `document-writing` | Writing or editing any document: the sentence-level baseline (one directive or claim per sentence, condition first, prohibitions with their alternative, one-clause reasons with background by ID, no hedges or emphatic capitals, one default, concrete examples); the per-kind instructions add to it. |
 | `decision-writing` | Writing an ADR or PADR: the admission criteria both share (costly to reverse, cross-area, weighed options, a changed contract; other choices stay in proposal or spec records), Y-statement `summary`, context, drivers, options, a Decision Outcome of declarative clauses where a restated clause ends with its trace (`→ <ID> <section or rule> (<keyword>)`; the restating document stays authoritative), consequences and the `Confirmation` section naming the check, test, review or restating IDs. |
 | `capability-writing` | Writing a capability: EARS business rules (`WHEN`, `WHILE`, `IF ... THEN`, `WHERE`) with RFC 2119 keywords and their enforcing rule or test, planned and partial rule markers, scope owners, exact interfaces. |

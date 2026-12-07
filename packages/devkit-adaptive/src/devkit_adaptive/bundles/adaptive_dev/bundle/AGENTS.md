@@ -6,6 +6,7 @@ Adaptive development can stay the project's approach; product size or elapsed ti
 - Read this context once per agent context; use `/adaptive-dev` for product work and resume.
 - Selecting this bundle changes assets only: never implicitly switch approach, remove SDD assets or reopen SDD history.
 - Before authoring a document, read `uv run devkit get-context docs` and the relevant writing instructions.
+- Read a `[planned]` capability rule or a `status: planned` document as intended direction, never as live behavior; when a decision depends on whether behavior is live, check the code, the document's entrypoints or `uv run devkit docs show <ID>`.
 - Keep independent build, lint, test and actual-usage checks; report skipped or unavailable evidence as unverified.
 - Keep the main agent focused on decomposition, delegation, integration and final validation; actively delegate useful separable work.
 - Decide implementation choices inside the agreed goal yourself; return changes to the goal or its constraints to the user.

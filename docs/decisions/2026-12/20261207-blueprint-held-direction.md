@@ -86,7 +86,7 @@ Chosen: B.
    `ADR-discard-rejected-planning` and `devkit spec proposal settle-conflicts` are not changed by this decision
    (their causes, branch-only records and sibling handoff rewrites, remain).
 7. **Adaptive development**: unchanged by this decision; `ADR-planned-direction-placement` clause 9 is left to
-   `PROP-living-spec-guidance-cleanup`.
+   `SPEC-living-spec-guidance-cleanup`.
 
 Supersedes in part `ADR-planned-direction-placement`: clause 1, Planning writes planned rules in capability bodies; clause 2, what target-docs keeps; clause 3, the Planning write scope; clause 4, the restore and close deletions of planned rules; clause 5, spec-sync finding planned rules by the spec ID and removing or re-pointing an undelivered one; and clause 6, implementing a planned rule when its marker names the task.
 

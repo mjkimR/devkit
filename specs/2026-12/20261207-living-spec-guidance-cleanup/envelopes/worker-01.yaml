@@ -1,0 +1,22 @@
+kind: worker
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T02:31:53.469264Z'
+status: completed
+summary: 'Development complete through the final change report: AC-01..AC-07 delivered and tested; review-01 (1 P2: drift-reconciliation now offered and run on user confirmation, recorded as spec inference) closed by reverify-01; reconcile-check-01 (2 P3) fixed and self-verified in reconcile-check-02; A1-A4 verified against base; seed item and reference docs were no-ops; sync output .devkit/installation.json under Task 1.1 (sync output); no scope extension; baseline measured at base 9f4bce3ea: legacy markers 7->0, agreed-interface marks 5->0; FB-decomposed-children-share-design-items stays open'
+findings: []
+assumptions:
+- Rule 12 offer-and-confirm wording keeps the accepted intent (non-blocking review) and aligns with the playbook precondition and CAP-HARN-agent-guidance rule 7
+checks:
+  sync_start: PASS exit=0
+  tests: 'PASS just test-affected --base 9f4bce3ea: mode=partial 2013 passed'
+  types: 'PASS just check spec/adaptive: 0 errors'
+  lint: PASS just lint-check 26 passed
+  rules: PASS devkit rules check --ci; rules check docs/decisions/ errors=0
+  sync: PASS devkit sync --check
+  outcome: 'PASS base 9f4bce3ea vs head: [planned: ...living-spec-guidance-cleanup] 7->0, marked agreed 5->0'
+diff_scope:
+  base: 9f4bce3eaf78f64ede695c324501e89eb605871e
+  head: 33102d02109d63525bd9790aa20aff73df3d2f59
+activity_effort: medium

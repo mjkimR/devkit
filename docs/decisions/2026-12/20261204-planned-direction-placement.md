@@ -9,6 +9,8 @@ created_at: 2026-12-03
 
 # [ADR-planned-direction-placement] Accepted direction lives in capability bodies, not target-docs
 
+Superseded in part by `ADR-adaptive-doc-first-direction`: clause 9, adaptive development without planned markers.
+
 Superseded in part by `ADR-blueprint-held-direction`: clause 1, Planning writes planned rules in capability bodies; clause 2, what target-docs keeps; clause 3, the Planning write scope; clause 4, the restore and close deletions of planned rules; clause 5, spec-sync finding planned rules by the spec ID and removing or re-pointing an undelivered one; and clause 6, implementing a planned rule when its marker names the task.
 
 Superseded in part by `ADR-living-spec-lifecycle-status`: clause 7, which admits marked rules as the only place unbuilt behavior is written in `docs/`; a `status: planned` Living Spec document is the other place.
