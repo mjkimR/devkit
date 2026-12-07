@@ -1,0 +1,18 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T12:26:28.829932Z'
+status: completed
+summary: spec-sync step 1 now directs repairing a promoted ADR's rule-draft citations into written rule IDs; the spec-delegate payload Workers section admits such an ADR as an exact reference-repair-only write path; ADR-brief-only-moonshot-subagent memory bullet reworded per MAT-moonshot-live-isolation-probe; FB-promoted-adr-keeps-draft-citations-after-landing resolved; no capability rule change.
+findings: []
+assumptions:
+- 'No capability rule changed: the guidance is operational detail under CAP-DLV-proposal-planning#planning-drafts-rule-changes-in-the-blueprint, confirmed by review-01'
+- 'No test added: no existing test pins the edited passages and the payload admitted tests only for that case'
+checks:
+  tests: PASS just test-affected --base 2bdfc30bc (partial, 2063 passed)
+  build: PASS just check (pyright 0 errors)
+  lint: PASS just lint-check; devkit rules check --ci --base 2bdfc30bc; devkit sync --check
+diff_scope:
+  base: 2bdfc30bc1407de4fcc689c1c35094a7573a53a8
+  head: 9bae6e571244ca8e482c44c18bbb110ed5b324a3
