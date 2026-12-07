@@ -37,7 +37,15 @@ from dataclasses import dataclass, field
 
 from devkit_core.core import FrontmatterError
 
-from devkit_docs.features.documents import Document, DocumentIndex, Kind, kind_of, visible_lines
+from devkit_docs.features.documents import (
+    RETIRED,
+    Document,
+    DocumentIndex,
+    Kind,
+    kind_of,
+    living_status,
+    visible_lines,
+)
 from devkit_docs.features.documents.models.markdown import body_start
 from devkit_docs.features.governance.services.documents import is_material
 
@@ -396,6 +404,13 @@ def ux_document(index: DocumentIndex, document: Document, text: str) -> UxDocume
         end = content[1] if section != "content" else last
         screen.content = set(_ux_targets(index, document, content[0], max(end, content[0])))
     return screen
+
+
+def agrees(screen: Document, usecase: Document) -> bool:
+    """Whether a UX document and a use case it lists are held to their cross-document agreement: both have the same
+    Living Spec status and neither is retired (``CAP-GOV-spec-rules`` 3.15 and 3.16 rule 1)."""
+    status = living_status(screen.frontmatter.get("status"))
+    return status != RETIRED and status == living_status(usecase.frontmatter.get("status"))
 
 
 def current(index: DocumentIndex, kind: Kind) -> list[Document]:

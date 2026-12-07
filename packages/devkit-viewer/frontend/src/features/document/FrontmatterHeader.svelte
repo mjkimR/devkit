@@ -2,6 +2,9 @@
 	import type { Frontmatter } from './document-parser';
 
 	let { frontmatter }: { frontmatter: Frontmatter } = $props();
+	const statusClass = $derived(
+		typeof frontmatter.status === 'string' ? frontmatter.status.trim().toLowerCase() : ''
+	);
 </script>
 
 <div class="frontmatter-panel">
@@ -10,7 +13,7 @@
 			<span class="fm-id-badge">{frontmatter.id}</span>
 		{/if}
 		{#if frontmatter.status}
-			<span class="fm-status-badge status-{frontmatter.status}">
+			<span class="fm-status-badge status-{statusClass}">
 				{frontmatter.status}
 			</span>
 		{/if}
@@ -81,6 +84,21 @@
 	:global(.status-reviewing) {
 		background-color: #78350f;
 		color: #fde68a;
+	}
+
+	.fm-status-badge.status-planned {
+		background-color: #1e3a8a;
+		color: #bfdbfe;
+	}
+
+	.fm-status-badge.status-active {
+		background-color: #14532d;
+		color: #bbf7d0;
+	}
+
+	.fm-status-badge.status-retired {
+		background-color: #374151;
+		color: #d1d5db;
 	}
 
 	.fm-badge {

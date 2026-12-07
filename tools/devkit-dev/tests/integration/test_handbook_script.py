@@ -214,13 +214,15 @@ def test_an_uncited_use_case_or_capability_is_a_gap(script, handbook):
         handbook,
         {
             "docs/usecases/delivery/UC-review-a-change.md": doc("UC-review-a-change", "Review", status="active"),
-            "docs/capabilities/gate/CAP-GATE-old.md": doc("CAP-GATE-old", "Old", status="deprecated"),
+            "docs/capabilities/gate/CAP-GATE-old.md": doc("CAP-GATE-old", "Old", status="Retired"),
+            "docs/capabilities/gate/CAP-GATE-next.md": doc("CAP-GATE-next", "Next", status="planned"),
+            "docs/usecases/delivery/UC-retired-flow.md": doc("UC-retired-flow", "Retired flow", status="retired"),
         },
     )
     commit(handbook)
     result = run(script, handbook, "status")
     assert "[HANDBOOK_GAP: id=UC-review-a-change kind=usecase]" in lines(result)
-    assert not any("CAP-GATE-old" in line for line in lines(result))
+    assert not any(gone in line for line in lines(result) for gone in ("CAP-GATE-old", "CAP-GATE-next", "UC-retired"))
 
 
 @pytest.mark.contract("CAP-DLV-release-handbook#layout")

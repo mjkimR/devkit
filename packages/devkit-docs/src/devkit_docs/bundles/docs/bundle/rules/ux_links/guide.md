@@ -13,6 +13,11 @@ contradict, so the screen contract and the task flow stay in step. Steps that ci
 - **Targeting**: a finding is reported on the UX document when the run targets it; a finding that concerns a use case
   too (step keys, `usecases` agreement, exits, reachability) is reported on the use case, at the step's line, when
   only the use case is targeted.
+- **Status**: when a UX document and a use case its `usecases` lists differ in status (trimmed, any case), or either
+  is `retired`, the cross-document agreement checks of that pair are lifted: `Step names <UC> <key>, which does not
+  cite <UX>`, `screen has no exit in <UC>` and `<UX> is not reachable from an entry of <UC>`. Every other report
+  applies whatever the statuses, so a Step pair naming a step the use case lacks and an active use case step citing a
+  UX document that does not list it stay reported.
 
 ## 2. Cause of Violation
 

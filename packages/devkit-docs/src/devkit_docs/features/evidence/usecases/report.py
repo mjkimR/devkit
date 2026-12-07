@@ -16,7 +16,7 @@ from devkit_docs.features.documents.models.ids import split_citation
 from devkit_docs.features.evidence.models.errors import EvidenceAreaNoMatchNotice
 from devkit_docs.features.evidence.models.evidence import EvidenceTest
 from devkit_docs.features.evidence.repositories.collection import git_head
-from devkit_docs.features.evidence.services.status import STATUSES, review_tested, rule_status
+from devkit_docs.features.evidence.services.status import STATUSES, planned_document, review_tested, rule_status
 from devkit_docs.features.evidence.usecases.collect import CollectEvidenceUseCase
 from devkit_docs.utils.paging import page
 
@@ -32,11 +32,12 @@ class RuleEvidence:
     tests: tuple[EvidenceTest, ...]
     named: bool
     path: str = ""
+    planned: bool = False  # its capability is ``status: planned``, so the rule is planned
 
     @property
     def status(self) -> str:
         """The computed status; a collection ran, so there always is one."""
-        return rule_status(self.rule, self.tests) or ""
+        return rule_status(self.rule, self.tests, planned=self.planned) or ""
 
     @property
     def marker(self) -> str | None:
@@ -214,7 +215,9 @@ class EvidenceReportUseCase(BaseUseCase):
         selected = [item for item in candidates if not area or area.lower() in item[0].area.lower()]
         evidence = self._collect.execute(index.root, index)
         rules = [
-            RuleEvidence(rule_id, document.id, rule, evidence.tests(rule_id), named, document.path)
+            RuleEvidence(
+                rule_id, document.id, rule, evidence.tests(rule_id), named, document.path, planned_document(document)
+            )
             for document, rule, named in selected
             for rule_id in (DocumentIndex.rule_id(document, rule),)
         ]
@@ -222,7 +225,7 @@ class EvidenceReportUseCase(BaseUseCase):
             rules = [rule for rule in rules if not rule.counted]
         if statuses:
             rules = [rule for rule in rules if rule.status in statuses]
-        tested = [review_tested(rule.id, rule.rule, rule.tests, rule.path) for rule in rules]
+        tested = [review_tested(rule.id, rule.rule, rule.tests, rule.path, planned=rule.planned) for rule in rules]
         return EvidenceReport(
             git_head(index.root),
             rules,

@@ -30,7 +30,7 @@ from devkit_docs.features.evidence.models.errors import (
 from devkit_docs.features.evidence.models.evidence import EvidenceIndex, EvidenceTest
 from devkit_docs.features.evidence.repositories.collection import git_head
 from devkit_docs.features.evidence.services.entrypoints import rule_entrypoints
-from devkit_docs.features.evidence.services.status import review_tested, rule_status
+from devkit_docs.features.evidence.services.status import planned_document, review_tested, rule_status
 from devkit_docs.features.evidence.usecases.collect import CollectEvidenceUseCase
 
 DECISION_KINDS = (Kind.DECISION, Kind.PROPOSAL_DECISION)
@@ -64,7 +64,7 @@ class RuleLookup:
 
     @property
     def status(self) -> str | None:
-        return rule_status(self.rule, self.tests)
+        return rule_status(self.rule, self.tests, planned=planned_document(self.document))
 
     def _count(self, kind: str) -> int | None:
         if self.tests is None:
@@ -209,7 +209,7 @@ class ShowRulesUseCase(BaseUseCase):
             entrypoints = [(path, RULE) for path in own.paths]
             entrypoints += [(path, DOCUMENT) for path in _document_entrypoints(document)]
             tests = evidence.tests(rule_id) if evidence is not None else None
-            tested = review_tested(rule_id, rule, tests, document.path)
+            tested = review_tested(rule_id, rule, tests, document.path, planned=planned_document(document))
             if tested is not None:
                 notices.append(tested)
             lookups.append(

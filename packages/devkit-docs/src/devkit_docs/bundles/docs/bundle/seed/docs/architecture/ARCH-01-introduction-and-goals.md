@@ -2,7 +2,7 @@
 id: ARCH-01-introduction-and-goals
 title: Introduction & Goals
 summary: The system's mission, its quality goals and its stakeholders.
-status: draft
+status: planned
 ---
 
 # [ARCH-01-introduction-and-goals] Introduction and Goals

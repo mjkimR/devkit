@@ -66,7 +66,6 @@ def test_only_document_files_in_scope_are_checked(tmp_path: Path) -> None:
         "docs/capabilities/CAP-template.md",
         "docs/capabilities/.drafts/CAP-x.md",
         "docs/proposals/x/materials/notes.md",
-        "docs/architecture/ARCH-x.md",
         "specs/2026-10/20261001-x/reconcile.md",
         "template/agents/skills/spec/SKILL.md",
     )
@@ -98,10 +97,10 @@ def test_fix_adds_frontmatter(tmp_path: Path) -> None:
     fixed = check(RULE, tmp_path, fix=True)
     assert _found(fixed) == [] and len(fixed) == 2 and all(v.fixed for v in fixed)
     assert beta.read_text() == (
-        f"---\nid: CAP-TEST-beta\ntitle: Test Cap\nstatus: draft\ncreated_at: {TODAY}\n---\n# Test\n"
+        f"---\nid: CAP-TEST-beta\ntitle: Test Cap\nstatus: planned\ncreated_at: {TODAY}\n---\n# Test\n"
     )
     assert gamma.read_text() == (
-        f"---\nid: CAP-TEST-gamma\ntitle: Extracted Title\nstatus: draft\ncreated_at: {TODAY}\n---\n\n"
+        f"---\nid: CAP-TEST-gamma\ntitle: Extracted Title\nstatus: planned\ncreated_at: {TODAY}\n---\n\n"
         "# [CAP-TEST-gamma] Extracted Title\n\nSome body text\n"
     )
 
@@ -114,7 +113,7 @@ def test_fix_fills_blank_fields_and_quotes_titles(tmp_path: Path) -> None:
     assert _found(check(RULE, tmp_path, files, fix=True)) == []
     assert (
         tmp_path / "docs/usecases/UC-x.md"
-    ).read_bytes().decode() == "---\r\nid: UC-x\r\ntitle: UC-x\r\nstatus: draft\r\ncreated: 2026-01-01\r\n---\r\n"
+    ).read_bytes().decode() == "---\r\nid: UC-x\r\ntitle: UC-x\r\nstatus: planned\r\ncreated: 2026-01-01\r\n---\r\n"
     assert (tmp_path / "docs/usecases/UC-y.md").read_text().startswith("---\nid: UC-y\ntitle: 'Use case: the title'\n")
 
 
@@ -138,11 +137,15 @@ def test_namespace_docs_roots_are_checked(tmp_path: Path) -> None:
         CONFIG: _namespaces("api"),
         capability: "# X\n",
         "docs/packages/api/usecases/auth/UC-x.md": "---\nid: UC-x\ntitle: X\n---\n",
-        "docs/packages/api/architecture/ARCH-x.md": "# out of scope\n",
+        "docs/packages/api/architecture/ARCH-x.md": "# In scope\n",
         "docs/packages/api/capabilities/auth/materials/notes.md": "# out of scope\n",
         "docs/packages/web/capabilities/CAP-WEB-x.md": "# out of scope\n",
     }
     assert sorted((file, message) for file, _, message in _found(check(RULE, tmp_path, files))) == [
+        (
+            "docs/packages/api/architecture/ARCH-x.md",
+            "document has no YAML frontmatter block (--- ... --- on the first line)",
+        ),
         (capability, "document has no YAML frontmatter block (--- ... --- on the first line)"),
         ("docs/packages/api/usecases/auth/UC-x.md", "frontmatter is missing the required field 'status'"),
     ]
@@ -150,7 +153,7 @@ def test_namespace_docs_roots_are_checked(tmp_path: Path) -> None:
         file for file, _, _ in _found(check(RULE, tmp_path, targets=["docs/packages/api/usecases/auth/UC-x.md"]))
     ] == ["docs/packages/api/usecases/auth/UC-x.md"]
     assert _found(check(RULE, tmp_path, fix=True)) == []
-    assert (tmp_path / capability).read_text().startswith("---\nid: CAP-AUTH-x\ntitle: X\nstatus: draft\n")
+    assert (tmp_path / capability).read_text().startswith("---\nid: CAP-AUTH-x\ntitle: X\nstatus: planned\n")
 
 
 def _anchor(document_id: str, header: str = "") -> str:
@@ -187,7 +190,7 @@ def test_namespace_fields_are_rechecked_when_the_config_changes(tmp_path: Path) 
         "docs/proposals/PROP-a/proposal.md": _anchor("PROP-a", "namespace: web\n"),
         "specs/2026-10/20261013-b/spec.md": _anchor("SPEC-b", "namespace: web\n"),
         "specs/2026-10/20261013-c/spec.md": "---\nid: SPEC-c\ntitle: T\nstatus: completed\nnamespace: web\n---\n",
-        "docs/usecases/UC-other.md": _anchor("UC-other"),
+        "docs/usecases/UC-other.md": "---\nid: UC-other\ntitle: T\nstatus: active\n---\n# T\n",
     }
     assert check(RULE, tmp_path, files, targets=[CONFIG]) == []
     write_files(tmp_path, {CONFIG: _namespaces("api")})
@@ -396,7 +399,7 @@ def test_a_bundle_anchor_derives_its_id_and_title_from_the_bundle_directory(tmp_
     assert (
         (tmp_path / raw)
         .read_text()
-        .startswith(f"---\nid: DESIGN-x\ntitle: DESIGN-x\nstatus: draft\ncreated_at: {TODAY}\n---\n")
+        .startswith(f"---\nid: DESIGN-x\ntitle: DESIGN-x\nstatus: planned\ncreated_at: {TODAY}\n---\n")
     )
     assert (tmp_path / blank).read_text().startswith("---\nid: DESIGN-y\ntitle: Y\n")
 
@@ -444,3 +447,110 @@ def test_role_support_stays_id_free_and_out_of_scope_whatever_its_state(tmp_path
             ),
         ]
     )
+
+
+LIVING_PATHS = {
+    "CAP-A-x": "docs/capabilities/a/CAP-A-x.md",
+    "UC-x": "docs/usecases/a/UC-x.md",
+    "UX-x": "docs/ux/a/UX-x.md",
+    "ARCH-01-x": "docs/architecture/ARCH-01-x.md",
+    "DESIGN-x": "docs/designs/a/DESIGN-x/design.md",
+    "DOMAIN-x": "docs/domain/a/DOMAIN-x.md",
+    "OPS-x": "docs/operations/OPS-x.md",
+}
+
+
+def _living(document_id: str, status: str | None) -> str:
+    """A Living Spec document that passes every other check of the rule, with ``status`` (omitted when ``None``)."""
+    area = "" if document_id.startswith(("ARCH-", "OPS-")) else "area: a\n"
+    line = "" if status is None else f"status: {status}\n"
+    return f'---\nid: {document_id}\ntitle: T\n{line}summary: "S."\n{area}created_at: 2026-01-01\n---\n# T\n'
+
+
+def _status_reports(violations: list[Violation]) -> list[tuple[str, str, bool]]:
+    return [(v.file, v.remediation, v.fixable) for v in violations if v.message.startswith("Living Spec status")]
+
+
+@pytest.mark.contract("CAP-GOV-spec-rules#living-spec-status-values", "CAP-DOCS-document-model#living-spec-status")
+def test_every_living_spec_kind_takes_planned_active_or_retired(tmp_path: Path) -> None:
+    files = {
+        path.replace(document_id, f"{document_id}{index}"): _living(f"{document_id}{index}", status)
+        for document_id, path in LIVING_PATHS.items()
+        for index, status in enumerate(("planned", "active", "retired"))
+    }
+    assert check(RULE, tmp_path, files) == []
+
+
+@pytest.mark.contract("CAP-GOV-spec-rules#living-spec-status-values")
+@pytest.mark.parametrize("document_id", sorted(LIVING_PATHS))
+def test_other_values_are_reported_with_a_remediation(tmp_path: Path, document_id: str) -> None:
+    path = LIVING_PATHS[document_id]
+    for status, fixable, hand in (
+        ("draft", False, True),
+        ("' Proposed'", False, True),
+        ("completed", False, False),
+        ("deprecated", True, False),
+        ("Active", True, False),
+    ):
+        reports = _status_reports(check(RULE, tmp_path, {path: _living(document_id, status)}))
+        assert len(reports) == 1, (document_id, status)
+        _, remediation, is_fixable = reports[0]
+        assert is_fixable is fixable and all(value in remediation for value in ("planned", "active", "retired"))
+        assert ("not built yet" in remediation and "when it is built" in remediation) is hand
+
+
+@pytest.mark.contract("CAP-GOV-spec-rules#legacy-status-fix")
+def test_the_fix_rewrites_only_safe_legacy_values(tmp_path: Path) -> None:
+    cases = {
+        "deprecated  # old": "retired  # old",
+        "Active": "active",
+        '" RETIRED"': "retired",
+        "draft": "draft",
+        "proposed": "proposed",
+        "completed": "completed",
+    }
+    files = {f"docs/capabilities/a/CAP-A-{n}.md": _living(f"CAP-A-{n}", status) for n, status in enumerate(cases)}
+    found = check(RULE, tmp_path, files, fix=True)
+    for n, (status, expected) in enumerate(cases.items()):
+        path = f"docs/capabilities/a/CAP-A-{n}.md"
+        assert (tmp_path / path).read_text() == _living(f"CAP-A-{n}", expected)
+        remaining = [v for v in _status_reports([v for v in found if not v.fixed]) if v[0] == path]
+        assert bool(remaining) is (status == expected)
+
+
+@pytest.mark.contract("CAP-GOV-spec-rules#living-spec-missing-status")
+def test_a_missing_living_spec_status_is_filled_with_planned(tmp_path: Path) -> None:
+    files = {path: _living(document_id, None) for document_id, path in LIVING_PATHS.items()}
+    files |= {
+        "docs/roadmap/MS-a.md": "---\nid: MS-a\ntitle: A\ncreated_at: 2026-01-01\n---\n# A\n",
+        "docs/proposals/PROP-p/proposal.md": "---\nid: PROP-p\ntitle: P\n---\n# P\n",
+        "docs/proposals/PROP-p/feedback/seen.md": "---\nid: FB-seen\ntitle: S\n---\n# S\n",
+    }
+    check(RULE, tmp_path, files, fix=True)
+    for document_id, path in LIVING_PATHS.items():
+        expected = _living(document_id, None).replace("\n---\n#", "\nstatus: planned\n---\n#")
+        assert (tmp_path / path).read_text() == expected, document_id
+    assert "status: planned" in (tmp_path / "docs/roadmap/MS-a.md").read_text()
+    assert "status: draft" in (tmp_path / "docs/proposals/PROP-p/proposal.md").read_text()
+    assert "status: open" in (tmp_path / "docs/proposals/PROP-p/feedback/seen.md").read_text()
+
+
+@pytest.mark.contract("CAP-GOV-spec-rules#architecture-in-scope")
+def test_architecture_documents_are_checked_without_role_checks(tmp_path: Path) -> None:
+    files = {
+        CONFIG: _namespaces("api"),
+        "docs/architecture/ARCH-01-bare.md": "# Bare\n",
+        "docs/architecture/ARCH-02-untitled.md": "---\nid: ARCH-02-untitled\nstatus: active\n---\n# U\n",
+        "docs/packages/api/architecture/ARCH-03-draft.md": "---\nid: ARCH-03-draft\ntitle: D\nstatus: draft\n---\n",
+        "docs/architecture/ARCH-04-plain.md": "---\nid: ARCH-04-plain\ntitle: P\nstatus: active\nsummary: S.\n---\n",
+        "docs/architecture/README.md": "# Architecture\n",
+    }
+    found = sorted((v.file, v.message) for v in check(RULE, tmp_path, files))
+    assert found == [
+        ("docs/architecture/ARCH-01-bare.md", "document has no YAML frontmatter block (--- ... --- on the first line)"),
+        ("docs/architecture/ARCH-02-untitled.md", "frontmatter is missing the required field 'title'"),
+        (
+            "docs/packages/api/architecture/ARCH-03-draft.md",
+            "Living Spec status 'draft' is not planned | active | retired",
+        ),
+    ]

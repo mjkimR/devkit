@@ -524,6 +524,10 @@ def langs_of(manifest: dict[str, Any] | None) -> list[str]:
     return list(manifest["langs"]) if manifest else list(DEFAULT_LANGS)
 
 
+# Capability and use case statuses that need no handbook page: not built yet, or kept only as history.
+UNCOVERED_STATUSES = frozenset({"planned", "retired"})
+
+
 def collect_status(root: Path, directory: Path, documents: Documents, langs: list[str]) -> Status:
     status = Status()
     english = page_names(directory, PIVOT)
@@ -543,7 +547,7 @@ def collect_status(root: Path, directory: Path, documents: Documents, langs: lis
         if changed:
             status.stale.append(Finding("HANDBOOK_STALE", (("page", page.rel), ("sources", ",".join(changed)))))
     for document in [*documents.of_kind("usecase"), *documents.of_kind("capability")]:
-        if document.id not in cited and document.status != "deprecated":
+        if document.id not in cited and document.status.strip().lower() not in UNCOVERED_STATUSES:
             status.gaps.append(Finding("HANDBOOK_GAP", (("id", document.id), ("kind", document.kind))))
     terms = glossary_terms(glossary_source(root, documents))
     for lang in langs:

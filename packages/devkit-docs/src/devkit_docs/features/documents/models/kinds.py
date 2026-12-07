@@ -108,6 +108,11 @@ class KindDefinition:
 
 
 _NONE: frozenset[str] = frozenset()
+PLANNED, ACTIVE, RETIRED = "planned", "active", "retired"
+LIVING_SPEC_STATUSES: tuple[str, ...] = (PLANNED, ACTIVE, RETIRED)
+"""The frontmatter statuses of every Living Spec kind (``ADR-living-spec-lifecycle-status``): ``planned`` (not built
+yet), ``active`` (current state) and ``retired`` (kept as history, terminal)."""
+_RETIRED: frozenset[str] = frozenset({RETIRED})
 _PREFIX = re.compile(r"^[A-Z]+$")
 
 
@@ -124,8 +129,8 @@ ROWS: tuple[KindDefinition, ...] = (
         summary=Summary.ALWAYS,
         anchor="",
         entrypoints=True,
-        terminal_statuses=_NONE,
-        default_status="draft",
+        terminal_statuses=_RETIRED,
+        default_status=PLANNED,
         relation_fields=("capabilities", "related_capabilities"),
     ),
     KindDefinition(
@@ -140,8 +145,8 @@ ROWS: tuple[KindDefinition, ...] = (
         summary=Summary.ALWAYS,
         anchor="",
         entrypoints=True,
-        terminal_statuses=_NONE,
-        default_status="draft",
+        terminal_statuses=_RETIRED,
+        default_status=PLANNED,
         relation_fields=("usecases", "related_usecases"),
     ),
     KindDefinition(
@@ -156,8 +161,8 @@ ROWS: tuple[KindDefinition, ...] = (
         summary=Summary.ALWAYS,
         anchor="",
         entrypoints=False,
-        terminal_statuses=_NONE,
-        default_status="draft",
+        terminal_statuses=_RETIRED,
+        default_status=PLANNED,
         relation_fields=(),
     ),
     KindDefinition(
@@ -167,13 +172,13 @@ ROWS: tuple[KindDefinition, ...] = (
         living_spec=True,
         layout=Layout.FLAT,
         layout_anchor="",
-        format_scope=FormatScope.NONE,
+        format_scope=FormatScope.EVERY_ROOT,
         heading_token=True,
         summary=Summary.ALWAYS,
         anchor="",
         entrypoints=False,
-        terminal_statuses=_NONE,
-        default_status="draft",
+        terminal_statuses=_RETIRED,
+        default_status=PLANNED,
         relation_fields=(),
     ),
     KindDefinition(
@@ -348,8 +353,8 @@ ROWS: tuple[KindDefinition, ...] = (
         summary=Summary.ALWAYS,
         anchor="",
         entrypoints=True,
-        terminal_statuses=frozenset({"retired"}),
-        default_status="draft",
+        terminal_statuses=_RETIRED,
+        default_status=PLANNED,
         relation_fields=("related_designs",),
     ),
     KindDefinition(
@@ -364,8 +369,8 @@ ROWS: tuple[KindDefinition, ...] = (
         summary=Summary.ALWAYS,
         anchor="",
         entrypoints=False,
-        terminal_statuses=frozenset({"retired"}),
-        default_status="draft",
+        terminal_statuses=_RETIRED,
+        default_status=PLANNED,
         relation_fields=("related_domains",),
     ),
     KindDefinition(
@@ -380,11 +385,17 @@ ROWS: tuple[KindDefinition, ...] = (
         summary=Summary.ALWAYS,
         anchor="",
         entrypoints=False,
-        terminal_statuses=frozenset({"retired"}),
-        default_status="draft",
+        terminal_statuses=_RETIRED,
+        default_status=PLANNED,
         relation_fields=("related_operations",),
     ),
 )
+
+
+def living_status(value: object) -> str | None:
+    """A Living Spec ``status`` as status-aware behavior compares it: trimmed and lower-cased when it is a string,
+    ``None`` otherwise (``CAP-DOCS-document-model`` section 3.1)."""
+    return value.strip().lower() if isinstance(value, str) else None
 
 
 def validate(rows: Sequence[KindDefinition]) -> tuple[KindDefinition, ...]:

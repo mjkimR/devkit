@@ -5,7 +5,7 @@
 	import FormalReferences from '../document/FormalReferences.svelte';
 	import { repositoryImages } from '../../api/artifacts';
 	import type { FileSource, TreeItem } from '../../api/repository';
-	import { isFormal, formalArea } from '../../api/identity';
+	import { isLivingSpec, formalArea } from '../../api/identity';
 	import SupersessionSummary from '../document/SupersessionSummary.svelte';
 	import { isDecision } from '../document/supersession';
 
@@ -78,7 +78,7 @@
 			>
 			<h2>{doc.title}</h2>
 			<small>{doc.meta.id ? doc.meta.id + ' · ' : ''}{doc.path}</small>
-			{#if isDecision(doc) || isFormal(doc)}<span class="decision-status"
+			{#if isDecision(doc) || isLivingSpec(doc)}<span class="decision-status"
 					>{typeof doc.meta.status === 'string' ? doc.meta.status : 'Unknown status'}</span
 				>{/if}
 		</div>

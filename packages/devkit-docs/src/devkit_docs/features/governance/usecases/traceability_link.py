@@ -10,7 +10,9 @@ a change that adds only one side is caught.
 The fix appends the missing ID to the reverse field (creating the field when absent, keeping a flow ``[...]`` or
 block list in its style), in current documents only and within the targets when the run names any. It never guesses:
 a link is fixed only when both IDs are declared by exactly one document and the field is absent or a list. Missing
-targets, duplicate IDs and wrong ID kinds are ``RULE-document-reference``'s.
+targets, duplicate IDs and wrong ID kinds are ``RULE-document-reference``'s. A link with a retired end
+(``status: retired``, trimmed and case-insensitive) needs no reverse link and is neither reported nor fixed
+(``ADR-living-spec-lifecycle-status``).
 
 Links resolve through ``DocumentIndex.canonical``: a link written with an alias of the other document counts as a
 link to it, in both directions, so the fix never adds the canonical ID beside an alias (``RULE-document-reference``
@@ -30,7 +32,16 @@ from devkit_agt.features.rules.services.builtins import BaseRule
 from devkit_core.core import FrontmatterError
 from devkit_core.core.frontmatter import load_header, locate
 
-from devkit_docs.features.documents import Document, DocumentIndex, Kind, Reference, definition, field_node
+from devkit_docs.features.documents import (
+    RETIRED,
+    Document,
+    DocumentIndex,
+    Kind,
+    Reference,
+    definition,
+    field_node,
+    living_status,
+)
 from devkit_docs.features.documents.models.namespace import Namespace
 from devkit_docs.features.documents.services.namespaces import living_path
 from devkit_docs.features.governance import FIX_COMMAND, document_index, is_material, namespaces, reportable
@@ -66,6 +77,10 @@ def _lists(index: DocumentIndex, document: Document, field: str, document_id: st
     return any(index.canonical_id(ref.target.strip()) == document_id for ref in _links(document, field))
 
 
+def _retired(document: Document) -> bool:
+    return living_status(document.frontmatter.get("status")) == RETIRED
+
+
 def _gaps(index: DocumentIndex, registered: tuple[Namespace, ...]) -> list[_Gap]:
     """Every one-sided link, use cases before capabilities, each reported once per target document."""
     current = [(d, living_path(d.path, namespaces=registered)) for d in index.documents if not is_material(d)]
@@ -86,6 +101,8 @@ def _gaps(index: DocumentIndex, registered: tuple[Namespace, ...]) -> list[_Gap]
             for ref in _links(source, field):
                 for target in by_id.get(index.canonical_id(ref.target.strip()), []):
                     key = (source.path, target.path)
+                    if _retired(source) or _retired(target):
+                        continue  # a link with a retired end needs no reverse link (CAP-GOV-spec-rules 3.6 rule 1)
                     if key not in seen and not _lists(index, target, back, source.id):
                         seen.add(key)
                         gaps.append(_Gap(source, target, ref, back, label))

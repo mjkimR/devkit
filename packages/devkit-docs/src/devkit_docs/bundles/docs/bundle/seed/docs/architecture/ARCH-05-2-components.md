@@ -2,7 +2,7 @@
 id: ARCH-05-2-components
 title: Components View
 summary: The components inside each container and their responsibilities (C4 level 3).
-status: draft
+status: planned
 ---
 
 # [ARCH-05-2-components] Components View

@@ -27,6 +27,19 @@ export function supportRoot(doc: RepositoryDocument): string | null {
 		return doc.path.slice(0, -'design.md'.length);
 	return doc.path.slice(0, -3) + '/artifacts/';
 }
+/** The seven Living Spec kinds share one status vocabulary: planned | active | retired. */
+export const isLivingSpec = (doc: RepositoryDocument | null | undefined) =>
+	Boolean(
+		doc &&
+		!isArtifactPath(doc.path) &&
+		/^(?:CAP|UC|UX|ARCH|DESIGN|DOMAIN|OPS)-/.test(documentId(doc))
+	);
+/** A frontmatter status trimmed and lower-cased; '' when it is not a string. */
+export const normalizedStatus = (value: unknown) =>
+	typeof value === 'string' ? value.trim().toLowerCase() : '';
+export const isRetiredLivingSpec = (doc: RepositoryDocument | null | undefined) =>
+	isLivingSpec(doc) && normalizedStatus(doc?.meta.status) === 'retired';
+
 export const isFormal = (doc: RepositoryDocument | null | undefined) =>
 	Boolean(doc && !isArtifactPath(doc.path) && /^(?:DESIGN|DOMAIN|OPS)-/.test(documentId(doc)));
 

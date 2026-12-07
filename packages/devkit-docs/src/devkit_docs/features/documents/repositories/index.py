@@ -277,8 +277,8 @@ class DocumentIndex:
 
     @staticmethod
     def is_terminal(document: Document) -> bool:
-        """Whether the document's own status settles it (``TERMINAL_STATUSES``, case-insensitive)."""
-        return document.status.lower() in definition(document.kind).terminal_statuses
+        """Whether the document's own status settles it (``TERMINAL_STATUSES``, trimmed and case-insensitive)."""
+        return document.status.strip().lower() in definition(document.kind).terminal_statuses
 
     def is_browsing_historical(self, document: Document) -> bool:
         """What browsing and search hide unless asked: historical or of a terminal status."""

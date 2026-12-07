@@ -37,6 +37,8 @@ Write each rule as one EARS sentence with an RFC 2119 keyword. Choose the templa
   work's own records.
 - Write a changed rule as a planned rule under a new name whose first sentence is `Replaces **<current name>**.`;
   keep the current rule until the change lands.
+- If the whole contract of a capability is not built yet, set the capability's `status: planned` instead of marking
+  every rule; each of its rules then reports as planned whatever its marker.
 - Mark a rule that holds only in part as a lasting state with `[partial]` and state the limit in one sentence.
   Write remaining work as a separate planned rule.
 - Mark a rule verified by review instead of a test with a bare `[review]`: `3. **Name**: [review] <rule text>`. Use
