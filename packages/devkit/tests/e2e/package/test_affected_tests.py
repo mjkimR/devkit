@@ -68,9 +68,10 @@ def test_a_devkit_dist_area_selects_the_devkit_agt_areas_that_import_it(affected
     )
     assert selection.mode == "partial"
     assert selection.reason == "devkit_dist.features.host"
+    # test_post_sync imports devkit_dist.features.distribution, which imports devkit_dist.features.host.
     assert {
         f"{DIST_TESTS}/integration/features/host/test_hooks.py",
-        "packages/devkit-spec/tests/e2e/features/delivery/test_integration.py",
+        f"{TESTS}/e2e/features/gate/test_post_sync.py",
     } <= set(selection.paths)
     assert set(affected.SOURCE_TREE_TESTS) <= set(selection.paths)
 

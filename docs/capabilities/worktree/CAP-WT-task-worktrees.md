@@ -87,8 +87,9 @@ service (`plan_finish` records the merge method and whether the target already c
 `advance=True`, which local integration alone sets, and under `merge = "no-ff"` does it plan a branch that does
 not contain the target, which `ff-only` and the pull-request route refuse with `WORKTREE_MERGE_NOT_FF`
 (`ADR-local-and-pull-request-integration`); after the merge `validate_finish` accepts a base that contains
-the result, so later commits on the base are allowed), and `before_step` validates each mutation boundary for the
-`CAP-INT-mcp-services`. These APIs do not supply business approval.
+the result, so later commits on the base are allowed), and the `before_step` callback of `finish` lets the integration
+service revalidate those identities immediately before each local cleanup mutation (worktree removal, branch deletion
+and marker clearing) and refuse it (`CAP-INT-mcp-services`). These APIs do not supply business approval.
 Installed callbacks and native Git hooks MUST obey the local-only contract; this API is not a process sandbox.
 
 `finish` runs in the base checkout (`WORKTREE_RUN_FROM_BASE` otherwise) and finds the worktree by its path, else its branch. It MUST remove only a linked worktree on the branch, because it judges the merge by that branch alone:
