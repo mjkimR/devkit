@@ -2,7 +2,7 @@
 id: SPEC-active-work-cli-overlay
 title: Compute active proposal and spec overlays in devkit docs lookup
 summary: Compute and display a 1:N overlay of active proposal and spec work targeting capability and Living Spec document IDs on demand in devkit docs show and browse commands without editing shared capability files.
-status: planned
+status: in-progress
 created: 2026-12-07
 depends_on:
   - SPEC-opt-in-contract-evidence
@@ -69,7 +69,7 @@ CAP-A-y, decision ADR-d and a spec bundle; a stub provider registered in `devkit
   `reconcile`)
 - **When** an agent runs `devkit docs show CAP-A-x` and the same with `--format json`
 - **Then** the exit code is `0`, no evidence collection runs, and stdout is exactly
-  `[DOCUMENT_SHOW: CAP-A-x kind=capability status=active path=<path> title="X"]`,
+  `[DOCUMENT_SHOW: CAP-A-x kind=capability status=active path=<path> title=X]`,
   `[ACTIVE_WORK: CAP-A-x work=SPEC-b kind=spec status=in-progress ref=dev-b via=reconcile]` and
   `[RULE_SHOW: rules=0 documents=1 collected=- head=<commit|->]`; the JSON object has the keys `head`, `collected`
   (`null`), `rules` (`[]`), `documents` (one `{id, kind, status, path, title, alias}`), `active_work`

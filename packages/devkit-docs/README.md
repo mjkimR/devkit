@@ -21,7 +21,9 @@ The devkit document system for AI coding agents, built on [devkit](../../README.
 
 It knows no delivery process. devkit-spec builds on it and adds proposals, spec bundles, workflows and the
 lifecycle rules; it registers how `devkit docs list` shows proposals under Planning through the
-`devkit.docs.status_overlay` entry point. Contracts start at `CAP-DOCS-document-model`; repository documentation
+`devkit.docs.status_overlay` entry point, and which proposals and specs are under way per document through the
+`devkit.docs.active_work` entry point, which `devkit docs show` (on rule and Living Spec document IDs) and
+`devkit docs list --active-work` read. Contracts start at `CAP-DOCS-document-model`; repository documentation
 starts at [docs/README.md](../../docs/README.md).
 
 ## Use in a project
@@ -65,12 +67,13 @@ the source's `setup` as the fix) and degrades `devkit docs show` to the lookup w
 ## Modules
 
 - `features/documents/`: the document model (`models/`), the index and its memo (`repositories/`), namespaces,
-  references and dependencies (`services/`), browsing and search (`usecases/`) and the commands (`cli/`).
+  references and dependencies (`services/`), the active-work overlay (`services/active_work.py`), browsing and search
+  (`usecases/`) and the commands (`cli/`).
 - `features/governance/`: the document rules' implementations and the services they share.
 - `features/evidence/`: contract marker validation, the collected evidence index and its evidence sources
   (`usecases/collect.py`, `services/sources.py`, `repositories/sources.py`), the
   computed rule status (`services/status.py`),
-  `devkit docs evidence` and `devkit docs show`;
+  `devkit docs evidence` and `devkit docs show` (rules and Living Spec documents, with their active work);
   `adapters/pytest_plugin.py` is its pytest transport.
 - `base/`: the `DOCS_` errors and the document layout vocabulary.
 

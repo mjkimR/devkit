@@ -63,7 +63,7 @@ Chosen: A, without the fallback of C.
    section 3.7 rules 6 and 7 (MUST).
 6. `devkit docs show` accepts Living Spec document IDs beside rule IDs, collects evidence only for rule arguments, and
    reports the active work of each named document and of each rule's capability, independent of the rule's marker. →
-   `CAP-DOCS-contract-evidence` section 3.5 rules 9 to 13 (MUST).
+   `CAP-DOCS-contract-evidence` section 3.5 rules 1, 2 and 9 to 11 (MUST).
 7. devkit-spec's provider reads every unit of the current checkout and the committed tips of local `plan-*` and
    `dev-*` branches, never fetching, reading remote-tracking refs or reading another worktree's uncommitted files. → `CAP-DLV-proposal-planning`
    rule 18 (MUST).
@@ -97,6 +97,6 @@ Supersedes in part `ADR-rule-show`: clause 1 (every argument a rule ID, a capabi
 
 ## 6. Confirmation
 
-`CAP-DOCS-document-lookup` section 3.7, `CAP-DOCS-contract-evidence` section 3.5 rules 9 to 13,
+`CAP-DOCS-document-lookup` section 3.7, `CAP-DOCS-contract-evidence` section 3.5 rules 1, 2 and 9 to 11,
 `CAP-DLV-proposal-planning` rules 18 to 21 and `CAP-DLV-spec-bundles` rule 10, verified by their contract tests;
 `RULE-architecture` over `.devkit/architecture.toml` for the absence of a devkit-docs to devkit-spec import.

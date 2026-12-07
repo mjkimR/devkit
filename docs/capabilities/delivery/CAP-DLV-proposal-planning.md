@@ -37,7 +37,8 @@ removes it.
 ## 2. Scope & Boundary
 
 - **In-Scope**: proposal bundle layout and frontmatter, slug rules, Planning eligibility, acceptance authority,
-  handoff preservation policy and retirement/feedback policy.
+  handoff preservation policy and retirement/feedback policy, and devkit-spec's active-work provider, which reports the
+  proposals and specs under way to `devkit docs show` and `devkit docs list --active-work` (rules 18 to 21).
 - **Out-of-Scope**:
   - Detailed lifecycle command, write, output, library and recovery interfaces: `CAP-DLV-proposal-authoring`
     (`new`, `padr`, `check`), `CAP-DLV-proposal-acceptance` (`accept`, `accept-plan`, `report`) and
@@ -228,23 +229,22 @@ removes it.
     commit, and a rejected Planning branch is never merged (rule 9) (`ADR-planned-direction-placement`). The hygiene
     check reports only a planned rule without a work ID or whose work has ended (`CAP-GOV-spec-rules` section 3.18); it stays silent
     for a draft or reviewing proposal, which is the normal state on its own Planning branch.
-18. **Active-work sources**: [planned: SPEC-active-work-cli-overlay] devkit-spec's `devkit.docs.active_work`
-    provider (`CAP-DOCS-document-lookup` section 3.7) MUST read every unit of the current checkout's working tree and
-    the tip commit of every local `plan-*` and `dev-*` branch, and MUST NOT fetch, read a remote-tracking ref, check
-    out or read another worktree's uncommitted files.
-19. **Active proposals**: [planned: SPEC-active-work-cli-overlay] WHEN a proposal's status read at a source is
-    `reviewing` or `accepted`, the provider MUST report it with each file of its `target-docs.md` `targets` (a
-    `waived` target excluded) as `via=targets` and each file entry under `docs/` of its `boundaries.owns` as
-    `via=owns`, a file under both as `via=targets`, and a directory entry of `boundaries.owns` MUST contribute no path.
-20. **One item per work**: [planned: SPEC-active-work-cli-overlay] the provider MUST report each work ID once, read
-    from the current checkout when it is on that slug's `dev-<slug>` or `plan-<slug>` branch, else from the local
-    `dev-<slug>` branch, else from the local `plan-<slug>` branch, else from the current checkout, and MUST NOT
-    report `PROP-<slug>` WHILE any source holds `SPEC-<slug>`, whatever its status.
-21. **Bounded discovery**: [planned: SPEC-active-work-cli-overlay] the provider MUST stop reading branches after 5
-    seconds and report as skipped, with its reason, every branch it did not read, could not read or whose slug names
-    more than one unit, while still reporting the work of every other source; a branch whose slug names no proposal
-    or spec carries no work and MUST NOT be reported as skipped, and outside Git the provider MUST report the current
-    checkout's work alone, without a skipped source.
+18. **Active-work sources**: devkit-spec's `devkit.docs.active_work` provider (`CAP-DOCS-document-lookup` section 3.7)
+    MUST read every unit of the current checkout's working tree and the tip commit of every local `plan-*` and `dev-*`
+    branch, and MUST NOT fetch, read a remote-tracking ref, check out or read another worktree's uncommitted files.
+19. **Active proposals**: WHEN a proposal's status read at a source is `reviewing` or `accepted`, the provider MUST
+    report it with each file of its `target-docs.md` `targets` (a `waived` target excluded) as `via=targets` and each
+    file entry under `docs/` of its `boundaries.owns` as `via=owns`, a file under both as `via=targets`, and a directory
+    entry of `boundaries.owns` MUST contribute no path.
+20. **One item per work**: the provider MUST report each work ID once, read from the current checkout when it is on that
+    slug's `dev-<slug>` or `plan-<slug>` branch, else from the local `dev-<slug>` branch, else from the local
+    `plan-<slug>` branch, else from the current checkout, and MUST NOT report `PROP-<slug>` WHILE any source holds
+    `SPEC-<slug>`, whatever its status.
+21. **Bounded discovery**: the provider MUST stop reading branches after 5 seconds and report as skipped, with its
+    reason, every branch it did not read, could not read or whose slug names more than one unit, while still reporting
+    the work of every other source; a branch whose slug names no proposal or spec carries no work and MUST NOT be
+    reported as skipped, and outside Git the provider MUST report the current checkout's work alone, without a skipped
+    source.
 22. **Planning drafts rule changes in the blueprint**: [planned: PROP-decouple-planned-rule-markers] Replaces **Planning writes planned rules**. For
     each capability rule the proposal adds or changes, Planning MUST write a rule draft in its `target-docs.md` (a
     change as a draft under a different bold name whose first sentence is `Replaces **<current name>**.`), list every
@@ -416,6 +416,11 @@ Detailed contract: `CAP-DLV-proposal-authoring` §4.2, `CAP-DLV-proposal-accepta
 
 Detailed contract: `CAP-DLV-proposal-authoring` §4.3, `CAP-DLV-proposal-acceptance` §4.3 and
 `CAP-DLV-proposal-handoff` §4.7.
+
+The active-work provider is registered in the entry-point group `devkit.docs.active_work` as
+`spec = devkit_spec.features.scope.services.active_work:active_work`; it returns
+`{"items": [{"id", "kind", "status", "ref", "paths": [{"path", "via"}]}], "skipped": [{"source", "reason"}]}`
+(`CAP-DOCS-document-lookup` section 3.7).
 
 ### 4.12 Codes
 
