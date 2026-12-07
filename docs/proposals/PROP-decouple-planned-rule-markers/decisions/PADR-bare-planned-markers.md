@@ -57,7 +57,7 @@ Drift signals once the work ID goes:
 
 Where the `status: planned` entrypoint signal is reported: the devkit-spec hygiene extension (selected; consumer
 layer, whole-workspace run), `devkit docs evidence` (evidence covers capability rules only) or
-`RULE-code-entrypoints` (its status-aware exemptions belong to `PROP-living-spec-status-unification`). Comparison:
+`RULE-code-entrypoints` (its status-aware exemptions belong to `SPEC-living-spec-status-unification`). Comparison:
 `materials/options.md` O4 and O5.
 
 ## 4. Decision Outcome
@@ -83,7 +83,7 @@ Chosen: A with signals a.
 6. **Hygiene**: the `spec-planned-rules` extension keeps its name and reports `SPEC_PLANNED_MALFORMED`,
    `SPEC_PARTIAL_MALFORMED`, `SPEC_PLANNED_DOCUMENT_LIVE` and one `SPEC_PLANNED_INVENTORY` summary;
    `SPEC_PLANNED_WITHOUT_WORK` and `SPEC_PLANNED_WORK_ENDED` are retired. `SPEC_PLANNED_DOCUMENT_LIVE` relies on
-   `PROP-living-spec-status-unification` letting a `status: planned` document list entrypoints not built yet. →
+   `SPEC-living-spec-status-unification` letting a `status: planned` document list entrypoints not built yet. →
    `CAP-GOV-spec-rules` section 3.18,
    planned rule **Planned inventory notices** (MUST).
 7. **No interface marker**: a planned rule states an unbuilt command or field in its prose; interface sections keep

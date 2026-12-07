@@ -43,7 +43,7 @@ def ux(
     listed = "".join(f"  - {item}\n" for item in usecases)
     body = "".join(f"| Press | {step} | populated | loading | {target} | | Spinner |\n" for step, target in rows)
     return (
-        f"---\nid: UX-{slug}\ntitle: {slug}\nsummary: The {slug} element.\narea: account\n{element_line}status: draft\n"
+        f"---\nid: UX-{slug}\ntitle: {slug}\nsummary: The {slug} element.\narea: account\n{element_line}status: active\n"
         f"usecases:\n{listed}---\n# [UX-{slug}] {slug}\n\n## 1. Purpose\n\nSign in.\n\n## 2. Content\n\n{content}\n\n"
         f"## 3. States\n\n- populated\n\n## 4. Interactions\n\n{table}{body}\n## 5. Evidence\n\nNone.\n"
     )
@@ -362,7 +362,7 @@ def test_a_surface_without_a_task_flow_passes(tmp_path: Path) -> None:
     """A screen and a panel with ``usecases: []`` and a header-only table, and a modal whose close row is a global
     control, are not reported (the ``ux-writing`` criteria for surfaces beyond pages and forms)."""
     arena = (
-        "---\nid: UX-arena\ntitle: Arena\nsummary: The arena viewport.\narea: play\nelement: screen\nstatus: draft\n"
+        "---\nid: UX-arena\ntitle: Arena\nsummary: The arena viewport.\narea: play\nelement: screen\nstatus: active\n"
         "usecases: []\ncapabilities: []\n---\n# [UX-arena] Arena\n\n## 2. Content\n\n- **Primary region**: the viewport;"
         " `UX-hud` shows the score\n\n## 3. States\n\n- exploration\n- combat\n\n## 4. Interactions\n\n" + HEADER
     )
@@ -373,3 +373,51 @@ def test_a_surface_without_a_task_flow_passes(tmp_path: Path) -> None:
     )
     files = {"docs/ux/play/UX-arena.md": arena, "docs/ux/play/UX-hud.md": hud, "docs/ux/play/UX-pause.md": pause}
     assert check(RULE, tmp_path, files) == []
+
+
+def _status(text: str, status: str) -> str:
+    return text.replace("status: active\n", f"status: {status}\n", 1)
+
+
+@pytest.mark.contract("CAP-GOV-spec-rules#agreement-by-status")
+@pytest.mark.parametrize(
+    ("screen_status", "usecase_status", "lifted"),
+    [
+        ("planned", "active", True),
+        ("retired", "retired", True),
+        ("active", "' Retired'", True),
+        ("active", "active", False),
+        ("planned", "Planned", False),
+    ],
+)
+def test_agreement_reports_follow_the_statuses(
+    tmp_path: Path, screen_status: str, usecase_status: str, lifted: bool
+) -> None:
+    other = _status(usecase(["The person opens `UX-login`."], slug="other"), usecase_status)
+    files = {
+        UC: _status(usecase(["The person opens the page.", "The person waits."]), usecase_status),
+        path("login"): _status(
+            ux("login", [("`UC-sign-in` 1", ""), ("`UC-sign-in` 7", "")], usecases=("UC-sign-in",)), screen_status
+        ),
+        "docs/usecases/account/UC-other.md": other,
+    }
+    messages = {message for _, message in found(check(RULE, tmp_path, files))}
+    agreement = {"Step names UC-sign-in 1, which does not cite UX-login"}
+    assert (not (agreement & messages)) is lifted
+    assert "Step names UC-sign-in 7, which is not a step of UC-sign-in" in messages
+    assert "UC-other step 1 cites UX-login, whose usecases does not list UC-other" in messages
+
+
+@pytest.mark.contract("CAP-GOV-spec-rules#agreement-by-status")
+def test_terminal_and_reachability_are_lifted_between_differing_statuses(tmp_path: Path) -> None:
+    files = {
+        UC: usecase(["The person opens `UX-login`.", "The person sees `UX-lost`.", "The person goes on."]),
+        path("login"): ux("login", [("`UC-sign-in` 1", "")]),
+        path("lost"): ux("lost", [("`UC-sign-in` 2", "")]),
+    }
+    reported = {message for _, message in found(check(RULE, tmp_path, files))}
+    assert "UX-lost is not reachable from an entry of UC-sign-in" in reported
+    assert "screen has no exit in UC-sign-in" in reported
+    files[path("lost")] = _status(files[path("lost")], "planned")
+    lifted = {(file, message) for file, message in found(check(RULE, tmp_path, files))}
+    assert not any(file == path("lost") for file, _ in lifted)

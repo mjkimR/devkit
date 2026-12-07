@@ -243,3 +243,26 @@ def test_missing_interface_guidance_names_running_cli_and_possible_causes(
         "A missing command or option can mean an invalid citation or an older runtime. "
         "Check the running CLI's help and compare it with the intended interface."
     )
+
+
+@pytest.mark.parametrize(
+    ("header", "checked"),
+    [
+        ("status: planned\n", False),
+        ("status: ' Retired '\n", False),
+        ("status: active\n", True),
+        ("status: planned\nprimary_actor: <!-- the actor: agent -->\n", True),  # malformed, as the usecase template
+        ("status: 3\n", True),
+        (None, True),
+    ],
+    ids=["planned", "retired", "active", "malformed", "non-string", "no-frontmatter"],
+)
+def test_planned_and_retired_documents_are_skipped(tmp_path: Path, header: str | None, checked: bool) -> None:
+    body = "`devkit nope`\n"
+    text = body if header is None else f"---\n{header}---\n{body}"
+    assert bool(_found(tmp_path, text)) is checked
+
+
+def test_the_rule_does_not_import_the_document_model() -> None:
+    source = (Path(__file__).parents[1] / "rule.py").read_text()
+    assert "devkit_docs" not in source

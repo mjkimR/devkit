@@ -9,7 +9,9 @@ run reports it, else on the first UX document listing the use case that the run 
 whose Step cell is empty. A step classified ``off screen: <reason>`` and a row classified ``global: <reason>`` are not
 reported; a classification without a reason, and an off-screen classification on a step that cites a UX ID, are
 reported with their own messages. The rule is a ``warning``, as ``RULE-spec-progress`` is; contradictions are
-``RULE-ux-links``'s. A use case no UX document lists is never reported. Nothing is fixable.
+``RULE-ux-links``'s. A use case no UX document lists is never reported, nor one whose listing UX documents all differ from it in
+Living Spec status or are retired, nor a retired one (``ADR-living-spec-lifecycle-status``); row reports apply to every
+UX document. Nothing is fixable.
 """
 
 from __future__ import annotations
@@ -19,7 +21,7 @@ from devkit_agt.features.rules.services.builtins import BaseRule
 
 from devkit_docs.features.documents import Document
 from devkit_docs.features.governance import document_index, reportable
-from devkit_docs.features.governance.services.ux import Step, model
+from devkit_docs.features.governance.services.ux import Step, agrees, model
 
 RULE_ID = "RULE-ux-coverage"
 
@@ -75,8 +77,8 @@ class UxCoverageRule(BaseRule):
                         )
         for usecase_id, places in sorted(listing.items()):
             usecase = flows.usecases.get(usecase_id)
-            if usecase is None:
-                continue
+            if usecase is None or not any(agrees(document, usecase.document) for _, _, document in places):
+                continue  # only UX documents of its own status, none retired, hold a use case to coverage
             on_usecase = reportable(ctx, index, usecase.document)
             reported = [
                 (path, line)

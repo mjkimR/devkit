@@ -17,7 +17,7 @@ from devkit_docs.features.documents.models.ids import split_citation
 from devkit_docs.features.evidence.models.errors import EvidenceAreaNoMatchNotice, EvidenceMarkerInvalidWarning
 from devkit_docs.features.evidence.models.evidence import EvidenceTest, InvalidLink
 from devkit_docs.features.evidence.repositories.collection import git_head
-from devkit_docs.features.evidence.services.status import RETIRED, STATUSES, rule_status
+from devkit_docs.features.evidence.services.status import RETIRED, STATUSES, planned_document, rule_status
 from devkit_docs.features.evidence.usecases.collect import CollectEvidenceUseCase
 from devkit_docs.utils.paging import page
 
@@ -34,11 +34,12 @@ class RuleEvidence:
     named: bool
     path: str = ""
     area: str = ""
+    planned: bool = False  # its capability is ``status: planned``, so the rule is planned
 
     @property
     def status(self) -> str:
         """The computed status; a collection ran, so there always is one."""
-        return rule_status(self.rule, self.tests) or ""
+        return rule_status(self.rule, self.tests, planned=self.planned) or ""
 
     @property
     def marker(self) -> str | None:
@@ -244,7 +245,16 @@ class EvidenceReportUseCase(BaseUseCase):
         selected = [item for item in candidates if not area or area.lower() in item[0].area.lower()]
         evidence = self._collect.execute(index.root, index)
         rules = [
-            RuleEvidence(rule_id, document.id, rule, evidence.tests(rule_id), named, document.path, document.area)
+            RuleEvidence(
+                rule_id,
+                document.id,
+                rule,
+                evidence.tests(rule_id),
+                named,
+                document.path,
+                document.area,
+                planned_document(document),
+            )
             for document, rule, named in selected
             for rule_id in (DocumentIndex.rule_id(document, rule),)
         ]

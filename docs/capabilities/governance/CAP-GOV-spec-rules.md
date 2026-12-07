@@ -54,18 +54,18 @@ commit.
 | `RULE-capability-rule-ids` | Every bold-named rule of a capability yields a non-empty slug, and no two rules of one capability share a slug. | none |
 | `RULE-decision-supersession` | ADR whole and partial replacement status, metadata resolution and reciprocal partial pointers and partial-supersession statements agree; historical ADRs checked, materials excluded, PADRs checked for statements only. | none |
 | `RULE-id-convention` | Dated partitions and path-derived IDs; Living Spec stems; `area` matching the directory; the first H1's ID token; duplicate path-derived IDs; no date- or number-based references. | `id`, `reconcile_id`, `area` and the H1 token aligned to the path. |
-| `RULE-spec-format` | Capabilities, use cases and proposals have a frontmatter block with string `id`, `title`, `status`; a proposal's `planning_effort` and `dev_effort` are `low`, `medium` or `high`; a proposal's or spec's `namespace` is `global` or registered. | Adds a missing block or missing fields. |
-| `RULE-traceability-link` | A use case's `capabilities` and a capability's `usecases` link both ways. | Appends the missing reverse ID. |
+| `RULE-spec-format` | Living Spec documents (architecture included), proposals and milestones have a frontmatter block with string `id`, `title`, `status`; a Living Spec status is `planned`, `active` or `retired`; a proposal's `planning_effort` and `dev_effort` are `low`, `medium` or `high`; a proposal's or spec's `namespace` is `global` or registered. | Adds a missing block or missing fields; rewrites `deprecated` to `retired` and case variants of a Living Spec status to lower case. |
+| `RULE-traceability-link` | A use case's `capabilities` and a capability's `usecases` link both ways, unless either end is retired. | Appends the missing reverse ID. |
 | `RULE-task-coverage` | Acceptance-criterion IDs of a spec and the task references of its `tasks.md` cover each other. | none |
 | `RULE-spec-lifecycle` | A spec's `status`, its task checklist and its `reconcile.md` status agree. | Sets `status: completed` on a stale `spec.md`. |
 | `RULE-spec-progress` | A `draft` or `planned` spec with a checked task is marked `in-progress`. | Sets `status: in-progress`. |
 | `RULE-reconcile-contract` | A `reconcile.md` is well formed; in a snapshot run its `modified` targets changed in the diff and a newly resolved record covers the design, domain and operations roles. | none |
-| `RULE-code-entrypoints` | Every `entrypoints` path of a capability, use case or canonical DESIGN document is a valid, existing workspace path. | none |
+| `RULE-code-entrypoints` | Every `entrypoints` path of a capability, use case or canonical DESIGN document is a valid, existing workspace path; a `planned` document's paths need not exist. | none |
 | `RULE-proposal-boundaries` | A current proposal's `target_area` and `boundaries.owns` entries name existing paths. | none |
 | `RULE-document-summary` | Searchable documents carry a short English `summary`. | none |
 | `RULE-steering-documents` | `docs/steering/` and each registered namespace's `docs/packages/<name>/steering/` are flat and hold ID-free files with a `title` and a short English `summary`, within the per-directory file-count and body-size caps; optional namespace glossary and UX registers follow the root contract, and legacy package glossaries receive manual migration findings. | none |
-| `RULE-ux-links` | A UX document has a valid `element` and Interactions table; its Step cells (pairs, empty or `global: <reason>`), `usecases`, targets, exits and reachability agree with the use case steps that cite it. | none |
-| `RULE-ux-coverage` | The steps of a use case a UX document lists cite a UX document, and every interaction names its step, unless classified `off screen: <reason>` or `global: <reason>`; a classification without a reason or contradicting a citation is reported. | none |
+| `RULE-ux-links` | A UX document has a valid `element` and Interactions table; its Step cells (pairs, empty or `global: <reason>`), `usecases`, targets, exits and reachability agree with the use case steps that cite it; step citation, terminal and reachability are lifted between documents of different statuses or with a retired end. | none |
+| `RULE-ux-coverage` | The steps of a use case a UX document lists cite a UX document, and every interaction names its step, unless classified `off screen: <reason>` or `global: <reason>`; a classification without a reason or contradicting a citation is reported; a use case is held to step coverage only by UX documents of its own status, none retired. | none |
 
 ### 3.2 Shared Behavior
 
@@ -223,11 +223,12 @@ sequence numbers are forbidden (they collide across parallel branches).
 
 ### 3.5 `RULE-spec-format`
 
-Every capability, use case, UX document, proposal and milestone starts with a YAML frontmatter block that sets `id`, `title` and `status` as
-non-blank strings.
+Every capability, use case, UX, architecture, design, domain and operations document, proposal and milestone starts
+with a YAML frontmatter block that sets `id`, `title` and `status` as non-blank strings.
 
-- **Scope**: Markdown files under `docs/capabilities/`, `docs/usecases/`, `docs/ux/`, `docs/proposals/`, `docs/roadmap/`,
-  and `capabilities/`, `usecases/`, `ux/`, `roadmap/` of each namespace docs root, except `README.md`, templates, directories starting with `.` and
+- **Scope**: Markdown files under `docs/capabilities/`, `docs/usecases/`, `docs/ux/`, `docs/architecture/`,
+  `docs/designs/`, `docs/domain/`, `docs/operations/`, `docs/proposals/`, `docs/roadmap/`, and the same Living Spec
+  and roadmap directories of each namespace docs root, except `README.md`, templates, directories starting with `.` and
   `materials/`. Unlike the index, a file is checked even when it declares no ID.
 - MUST report: no block (`---` on the first line, closed by `---`); a malformed block (unclosed, invalid YAML,
   duplicate keys, not a mapping; fixed by hand); a missing, blank or non-string `id`, `title` or `status`; a
@@ -238,24 +239,24 @@ non-blank strings.
   current proposals and specs, and in every one of them when the run targets `.devkit/config.toml`.
 - **Fix**: fills what is missing and leaves present values alone: `id` the ID the path derives, `title` the first
   `# ` heading (a leading ID token dropped), else the bundle directory name for a design bundle's `design.md` anchor
-  and the file stem otherwise, `status: draft` (`open` for proposal feedback, `planned` for milestones), and `created_at` today when none of
+  and the file stem otherwise, the kind's default status (`planned` for Living Spec kinds and milestones, `open` for proposal feedback, `draft` otherwise), and `created_at` today when none of
   `created_at`, `created`, `date` is set. The path derives the file stem for a capability, use case, single-file
   proposal or PADR, the bundle directory name for a design bundle's `design.md` anchor, `PROP-<slug>` for a bundle's `proposal.md` and `PROP-<slug>-target` for its `target-docs.md`, and
   `FB-<name>` for its direct `feedback/<name>.md`; any other file under `docs/proposals/` derives none, and its missing `id` is reported without a fix.
 
-1. **Living Spec status values**: [planned: PROP-living-spec-status-unification] IF the `status` of a capability, use
+1. **Living Spec status values**: IF the `status` of a capability, use
    case, UX, architecture, design, domain or operations document is a non-blank string other than `planned`,
    `active` or `retired` in lower case, THEN `RULE-spec-format` MUST report it with a remediation naming the three
    values, and for `draft` or `proposed` (trimmed, any case) naming `planned` for unbuilt and `active` for built
    behavior (`CAP-DOCS-document-model` section 3.1).
-2. **Legacy status fix**: [planned: PROP-living-spec-status-unification] WHEN `devkit rules fix` targets a Living
-   Spec document whose `status`, trimmed and compared case-insensitively, is `deprecated`, `planned`, `active` or
-   `retired` but not exactly one of the last three, the fix MUST rewrite only the value of its top-level `status:`
-   line, to `retired` for `deprecated` and to the lower-case value otherwise; every other reported value, `draft` and
-   `proposed` included, stays a report fixed by hand.
-3. **Living Spec missing status**: [planned: PROP-living-spec-status-unification] WHEN the fix fills a missing
+2. **Legacy status fix**: WHEN `devkit rules fix` targets a Living Spec document whose `status`, trimmed and compared
+   case-insensitively, is `deprecated`, `planned`, `active` or `retired` but not exactly one of the last three, the
+   fix MUST rewrite only the value of its top-level `status:` line, to `retired` for `deprecated` and to the
+   lower-case value otherwise; a value written as a block scalar, which that line cannot rewrite, is reported as not
+   fixable, and every other reported value, `draft` and `proposed` included, stays a report fixed by hand.
+3. **Living Spec missing status**: WHEN the fix fills a missing
    `status` of a Living Spec document, it MUST write the kind's default status, `planned`.
-4. **Architecture in scope**: [planned: PROP-living-spec-status-unification] `RULE-spec-format` MUST check the
+4. **Architecture in scope**: `RULE-spec-format` MUST check the
    Markdown files under `docs/architecture/` and under the `architecture/` directory of every namespace docs root,
    with the scope exclusions of the other directories, for the frontmatter block, `id`, `title` and `status` checks of
    this section and rules 1-3; the formal role checks do not apply to them (`CAP-DOCS-namespaces` 3.4).
@@ -275,7 +276,7 @@ capability's `usecases` (under `docs/` and every namespace docs root; links MAY 
   the canonical ID beside an alias; `RULE-document-reference` rewrites the alias.
 - Missing targets, duplicate IDs, wrong kinds and malformed fields are `RULE-document-reference`'s.
 
-1. **Retired links**: [planned: PROP-living-spec-status-unification] IF either document of a link has `status:
+1. **Retired links**: IF either document of a link has `status:
    retired`, THEN `RULE-traceability-link` MUST NOT report the link as one-sided, and its fix MUST NOT add the
    reverse link.
 
@@ -353,7 +354,7 @@ so this hint is a rule of its own (`SPEC-open-feedback-and-progress`).
 Every `entrypoints` item of a capability, use case or canonical DESIGN document (`docs/` and namespace docs roots) MUST be a string, a literal
 workspace-relative path, and an existing file or directory inside the workspace. In a snapshot run it also reports
 every current document that declares a path the diff deletes. Not fixable. The full contract is
-`CAP-TRACE-code-entrypoints`.
+`CAP-TRACE-code-entrypoints`; a `planned` document's paths need not exist (its section 3.2 rule 5).
 
 ### 3.12 `RULE-proposal-boundaries`
 
@@ -437,7 +438,7 @@ otherwise.
 - Unresolved IDs are `RULE-document-reference`'s and are skipped. Extension-to-state coverage is not checked. Not
   fixable.
 
-1. **Agreement by status**: [planned: PROP-living-spec-status-unification] IF a UX document and a use case its
+1. **Agreement by status**: IF a UX document and a use case its
    `usecases` lists differ in status, or either is `retired`, THEN `RULE-ux-links` MUST NOT report that a use case
    step its Step cells name does not cite the UX document, nor the terminal and reachability reports of that use case
    over that UX document; every other report applies whatever the statuses, so a Step pair naming a step the use
@@ -464,7 +465,7 @@ is classified with a reason, per item, so that it stops warning while every othe
   written in the use case (`ADR-ux-coverage-step-targeting`); `RULE-ux-links` keeps its UX-document-first placement
   for the same two documents. A row report is placed on its UX document.
 
-1. **Coverage by status**: [planned: PROP-living-spec-status-unification] IF every UX document listing a use case
+1. **Coverage by status**: IF every UX document listing a use case
    differs from it in status or is `retired`, or the use case is `retired`, THEN `RULE-ux-coverage` MUST NOT report
    that use case's steps; Interactions row reports apply to every UX document whatever its status.
 
@@ -648,7 +649,7 @@ path, is reported with a move to its area path. In a snapshot, deleting a canoni
 too, while honoring explicit artifact exclusions. A fix repairs a stale `area` from the directory; these checks
 never move files.
 
-RULE-spec-format requires nonempty string metadata, exact draft/active/retired status, double-quoted summary and
+RULE-spec-format requires nonempty string metadata, the Living Spec status of section 3.5 rule 1, double-quoted summary and
 rejects reserved/inapplicable role fields, including `area` on an operations document; parent-owned support, valid
 or not, is outside its scope and fix, so it never receives an ID. DOMAIN/OPS entrypoints are rejected; DESIGN paths receive the existing
 liveness and snapshot deletion checks. RULE-document-reference checks the three typed related_* role lists,

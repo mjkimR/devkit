@@ -5,7 +5,7 @@ summary: "One or two English sentences: which actor achieves what goal through t
 area: <area>              # Must match parent directory docs/usecases/<area>/
 primary_actor: <!-- the actor whose goal this is: AI coding agent | Operator | Reviewer, etc. -->
 supporting_actors: []     # actors the system calls on during the use case: subagents, a human approver, external systems
-status: proposed          # proposed | active | completed | deprecated
+status: planned  # planned | active | retired
 capabilities:
   - CAP-<AREA>-<slug>
 ---

@@ -3,7 +3,7 @@ id: PROP-living-spec-status-unification-target
 title: Living Spec status unification target blueprint
 summary: "Plans the Living Spec changes that give all seven Living Spec kinds one validated planned | active | retired status with retired terminal, per-check liveness exemptions, planned capability evidence, viewer labels and the legacy status migration."
 status: draft
-proposal: PROP-living-spec-status-unification
+proposal: SPEC-living-spec-status-unification
 created_at: 2026-12-07
 targets:
   - file: docs/capabilities/documents/CAP-DOCS-document-model.md
@@ -25,12 +25,12 @@ targets:
 
 # [PROP-living-spec-status-unification-target] Living Spec status unification target blueprint
 
-This is the future contract for `PROP-living-spec-status-unification`; the decision is
-`PADR-living-spec-lifecycle-status`. The planned rules are written: `CAP-DOCS-document-model` section 3.1 rules
+This is the future contract for `SPEC-living-spec-status-unification`; the decision is
+`ADR-living-spec-lifecycle-status`. The planned rules are written: `CAP-DOCS-document-model` section 3.1 rules
 10-11, `CAP-DOCS-contract-evidence` section 3.4 rule 8, `CAP-GOV-spec-rules` section 3.5 rules 1-4, section 3.6
 rule 1, section 3.15 rule 1 and section 3.16 rule 1, `CAP-TRACE-code-entrypoints` section 3.2 rule 5,
 `CAP-DLV-release-handbook` section 3.2 rule 6 and `CAP-VIEW-repository-viewer` section 4.5 rules 19-20. The rest
-below is the non-rule change Development makes. Facts behind it: `materials/status-handling-inventory.md`.
+below is the non-rule change Development makes. Facts behind it: `docs/materials/2026-12/20261207-living-spec-status-unification/status-handling-inventory.md`.
 
 ## Before and after
 
@@ -90,7 +90,7 @@ When the planned rules land, `spec-sync` removes the markers and:
 
 ## Decisions
 
-At handoff `PADR-living-spec-lifecycle-status` becomes an ADR. Development adds one partial-supersession pointer
+At handoff `ADR-living-spec-lifecycle-status` becomes an ADR. Development adds one partial-supersession pointer
 line, repeating the PADR's statement text, to each of `ADR-formal-role-document-identities`, `ADR-ux-screens`,
 `ADR-planned-direction-placement`, `ADR-review-rule-status` and `ADR-terminal-statuses-are-historical`
 (`decision-writing` Supersession); none becomes `superseded`.

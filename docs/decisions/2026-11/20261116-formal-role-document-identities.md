@@ -10,6 +10,8 @@ created_at: 2026-11-16
 
 # [ADR-formal-role-document-identities] Formal role documents with canonical identities
 
+Superseded in part by `ADR-living-spec-lifecycle-status`: the clause making draft/active/retired the strict role vocabulary.
+
 Superseded in part by `ADR-area-scoped-design-bundles`: the flat canonical path clause for design and
 domain documents and the `<ID>/artifacts/` support clause for design documents. Its identity, prefix, status, relation,
 ownership and entrypoint clauses stay in force.

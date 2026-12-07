@@ -40,7 +40,7 @@ Feature edges (`.devkit/architecture.toml`): `scope` already depends on `proposa
 | `PROP-active-work-cli-overlay` | 7 | 4 |
 | `SPEC-opt-in-contract-evidence` | 13 | 2 |
 | `PROP-decouple-planned-rule-markers` | 15 | 4 |
-| `PROP-living-spec-status-unification` | 10 | 7 |
+| `SPEC-living-spec-status-unification` | 10 | 7 |
 | `PROP-external-evidence-source-scoping` | 6 | 3 |
 | `PROP-living-spec-guidance-cleanup` | 19 | 8 |
 

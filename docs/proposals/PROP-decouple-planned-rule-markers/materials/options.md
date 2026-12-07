@@ -50,8 +50,8 @@ dispose of edges; only clause 6 and the legacy-revert clause mention planned rul
 | Option | Layer | Note |
 | --- | --- | --- |
 | H. (selected) The devkit-spec hygiene extension that replaces `spec-planned-rules` | consumer | Non-blocking, whole-workspace run; no devkit-docs change |
-| E. `devkit docs evidence` / `show` notice | devkit-docs | Planned documents other than capabilities are outside evidence; `status` vocabulary belongs to `PROP-living-spec-status-unification` |
-| T. `RULE-code-entrypoints` warning | devkit-docs governance | Status-aware exemptions are `PROP-living-spec-status-unification`'s; a second concern on one rule |
+| E. `devkit docs evidence` / `show` notice | devkit-docs | Planned documents other than capabilities are outside evidence; `status` vocabulary belongs to `SPEC-living-spec-status-unification` |
+| T. `RULE-code-entrypoints` warning | devkit-docs governance | Status-aware exemptions are `SPEC-living-spec-status-unification`'s; a second concern on one rule |
 
 ## O5. A legacy `[planned: <ID>]` after this proposal lands
 

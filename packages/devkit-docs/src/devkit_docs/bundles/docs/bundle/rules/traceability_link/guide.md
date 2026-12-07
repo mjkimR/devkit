@@ -14,6 +14,8 @@ Both sides are kept so an agent reading either document sees the whole relation 
 - **Targeting**: the document missing the reverse link is reported when the run targets it. When it does not (a commit
   that changes only the use case, say), the one-sided link is reported on the document that declares it instead, so a
   change that adds only one side is caught.
+- **Status**: a link whose use case or capability has `status: retired` (trimmed, any case) needs no reverse link: it
+  is not reported and the fix does not add one. Links between `planned` and `active` documents keep reciprocity.
 
 ## 2. Cause of Violation
 

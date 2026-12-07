@@ -1,7 +1,7 @@
 ---
 id: OPS-<slug>
 title: "<Title>"
-status: draft  # draft | active | retired
+status: planned  # planned | active | retired
 summary: "<English sentence stating the subject and boundary.>"
 # Optional; list only useful IDs and delete unused lines:
 # related_capabilities: [CAP-<AREA>-<slug>]

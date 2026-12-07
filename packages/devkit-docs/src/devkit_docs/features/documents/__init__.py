@@ -8,6 +8,8 @@ workspace index (``DocumentIndex``). Contract: ``CAP-DOCS-document-model`` (``do
 
 from devkit_docs.features.documents.models.ids import PREFIXES, Kind, is_id, kind_of
 from devkit_docs.features.documents.models.kinds import (
+    LIVING_SPEC_STATUSES,
+    RETIRED,
     FormatScope,
     KindDefinition,
     KindTableError,
@@ -16,6 +18,7 @@ from devkit_docs.features.documents.models.kinds import (
     by_prefix,
     definition,
     definitions,
+    living_status,
     relation_prefixes,
 )
 from devkit_docs.features.documents.models.markdown import VisibleLine, visible_lines
@@ -34,9 +37,11 @@ from devkit_docs.features.documents.repositories.index import (
 from devkit_docs.features.documents.services.rewrite import rewrite
 
 __all__ = [
+    "LIVING_SPEC_STATUSES",
     "PARTIAL",
     "PLANNED",
     "PREFIXES",
+    "RETIRED",
     "SOURCE_DIRECTORIES",
     "TERMINAL_STATUSES",
     "Document",
@@ -61,6 +66,7 @@ __all__ = [
     "is_document_file",
     "is_id",
     "kind_of",
+    "living_status",
     "milestone_path_valid",
     "parse_document",
     "relation_prefixes",

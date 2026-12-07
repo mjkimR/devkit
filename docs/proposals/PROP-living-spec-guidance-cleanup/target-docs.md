@@ -26,7 +26,7 @@ only what remains.
 
 Dependency decisions assumed (cited by proposal ID until they hand off):
 
-- The status decision of `PROP-living-spec-status-unification`: Living Spec kinds use `planned | active | retired`
+- The status decision of `SPEC-living-spec-status-unification`: Living Spec kinds use `planned | active | retired`
   (`draft` folded into `planned`), `active` non-`CAP` bodies stay current-state-only, and `status: planned` documents
   come only from Doc-first authoring outside proposals and specs (the adaptive lane of rule 45 is such authoring).
   It owns the docs bundle seed status comment.
@@ -85,7 +85,7 @@ a refresh brings it, rules 10-13 and 44-46 move here as drafts and both capabili
   the model.
 - `docs/README.md`, `docs/proposals/README.md`, `docs/development/` (the pages siblings do not own), `packages/devkit-docs/README.md` and `guides/INSTALL_GUIDE.md`: remove stale `[review]`,
   `[planned: <ID>]`, `implemented`/`unverified` rule-status and mandatory-coverage wording that remains.
-- Docs bundle seed (`bundles/docs/bundle/seed/docs/`): `PROP-living-spec-status-unification` changes the
+- Docs bundle seed (`bundles/docs/bundle/seed/docs/`): `SPEC-living-spec-status-unification` changes the
   `architecture/README.md` status comment; its records do not name the seven `ARCH-*.md` seeds, which carry
   `status: draft`. Each seed still carrying a status outside the landed vocabulary takes the landed default
   (`planned`) here.

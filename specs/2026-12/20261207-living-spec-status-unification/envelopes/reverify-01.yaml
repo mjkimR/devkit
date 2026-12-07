@@ -1,0 +1,34 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T00:20:41.420110Z'
+status: completed
+review: review-01.yaml
+summary: 'Implementer verified all four fixes at 80ef7eab7: per-status chapter label classes asserted in FormalReading.test.ts (viewer lint/check/test 260/build pass); seed README status planned; legacy status fixable only when _rewrite_status succeeds, with a block-scalar test; terminal-history test covers default evidence, named evidence, refs and search --history; just test-affected 5101 passed'
+findings:
+- issue: Chapter entries show the status with one shared style, not a distinct style per planned, active and retired (CAP-VIEW-repository-viewer 4.5 rule 20)
+  evidence: packages/devkit-viewer/frontend/src/features/knowledge/ChapterSection.svelte:81
+  failure_condition: A chapter list with planned, active and retired Living Spec documents shows identical labels
+  suggested_action: Add a normalized status class with per-status styles and assert it in FormalReading.test.ts
+  resolution: resolved
+  severity: P2
+- issue: AC-14 says the seed architecture README writes status planned; it keeps status active with the new comment
+  evidence: packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/seed/docs/architecture/README.md
+  failure_condition: Reading the seed README against AC-14 as written
+  suggested_action: Set the seed README example to status planned
+  resolution: resolved
+  severity: P3
+- issue: The terminal-history test does not cover default evidence, refs or search --history for retired Living Spec documents
+  evidence: packages/devkit-docs/tests/integration/features/documents/test_terminal_history.py
+  failure_condition: A regression counting retired capability rules in default evidence passes the suite
+  suggested_action: Extend the test with evidence, refs and search --history
+  resolution: resolved
+  severity: P3
+- issue: A legacy status written as a block scalar or quoted with an unspaced comment is reported fixable but the fix cannot rewrite it
+  evidence: packages/devkit-docs/src/devkit_docs/features/governance/usecases/spec_format.py _living_status vs _rewrite_status
+  failure_condition: 'status: >- Active, or status: "Active"#c: rules fix leaves a fixable violation'
+  suggested_action: Classify fixability with the rewrite's own safety test and add a test
+  resolution: resolved
+  severity: P3
+checks: {}

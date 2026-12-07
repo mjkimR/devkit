@@ -18,6 +18,9 @@ included, and reports the ones it does not have.
   a pipe, a list operator, a redirection or a `#` comment, option values, arguments and placeholders. A placeholder
   where a subcommand belongs (`devkit spec <command>`) ends the check of that citation, and a command that passes
   unknown options through (`devkit run`) accepts any option.
+- **Planned and retired documents**: a targeted Markdown file whose frontmatter `status`, trimmed and compared
+  case-insensitively, is `planned` or `retired` is skipped, since it describes commands not built yet or no longer
+  present. A file without frontmatter, with malformed frontmatter or with a `status` that is not a string is checked.
 - **Outside `devkit`**: the tree is the command line the check runs under. A library caller that evaluates rules
   outside a `devkit` invocation checks nothing.
 

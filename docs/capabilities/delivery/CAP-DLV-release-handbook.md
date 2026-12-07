@@ -67,11 +67,8 @@ it describes.
    generated-section change MUST NOT.
 4. **Stamping**: Only `stamp` MUST record a page as current; `generate` MUST NOT change `sources` or
    `translated_from`.
-5. **Coverage**: `status` MUST report every use case and every capability that is not `deprecated` and that no
-   English page lists in `sources` as a gap.
-6. **Coverage by status**: [planned: PROP-living-spec-status-unification] Replaces **Coverage**. `status` MUST
-   report as a gap every use case and every capability whose status is neither `planned` nor `retired` and that no
-   English page lists in `sources`.
+5. **Coverage**: `status` MUST report as a gap every use case and every capability whose status is neither `planned`
+   nor `retired` and that no English page lists in `sources`.
 
 Formal DESIGN, DOMAIN and OPS canonical IDs and same-prefix aliases are supported source citations and staleness
 inputs. Formal sources do not add required coverage or automatic generated pages; generated ADR/SPEC membership

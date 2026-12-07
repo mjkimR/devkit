@@ -4,7 +4,7 @@ title: Element Title (what the person sees, e.g., Sign-in Screen)
 summary: "One or two English sentences: which element this is and the task a person completes on it"   # required, English; quote it, it may contain ": "
 area: <area>              # Must match parent directory docs/ux/<area>/
 element: screen           # screen | modal | panel
-status: draft             # draft | active | deprecated
+status: planned  # planned | active | retired
 usecases:                 # the use cases whose steps cite this element; each is named by a Step cell below
   - UC-<slug>
 capabilities:             # the capabilities whose state or operations this element presents

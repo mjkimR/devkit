@@ -7,8 +7,21 @@ description: Read before authoring, editing or reviewing docs/ or specs/ documen
 
 ## Current State and History
 
-- Describe current behavior. Write behavior that is not built yet only as a planned capability rule
-  (`capability-writing`); never as future-tense prose, "not implemented" notes or open-item lists.
+- Give every capability, use case, UX, architecture, design, domain and operations document one `status`:
+  `planned` (it describes behavior or structure not built yet), `active` (it describes the current state) or
+  `retired` (it no longer applies and is kept as history), in lower case.
+- In an `active` document, describe current behavior. Write behavior that is not built yet only as a planned
+  capability rule (`capability-writing`) or as a separate `status: planned` document; never as future-tense prose,
+  "not implemented" notes or open-item lists.
+- Keep the body of an `active` use case, UX, architecture, design, domain or operations document to the current state
+  only; no check verifies this, so review it. Write a future design of such a document as a separate `planned`
+  document or in a proposal or spec.
+- In a `planned` document, describe the intended state. When the work that builds it lands, set it `active`.
+- Inside a work unit, keep drafts of new use cases, UX documents and other non-capability documents in its
+  `target-docs.md` or `spec.md`, not in `docs/`; write a `status: planned` document in `docs/` only when designing
+  ahead outside a work unit (Doc-first authoring).
+- To retire a document, set `status: retired` and keep the document: its ID stays resolvable, and default list,
+  search and evidence hide it.
 - When behavior or a decision changes, rewrite the affected statements in `docs/` in place, citing the source ID
   (ADR, MAT, SPEC) where the reason matters. Add no dated headings, correction notes ("changed from X to Y") or
   history sections.

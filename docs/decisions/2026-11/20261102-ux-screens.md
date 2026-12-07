@@ -13,6 +13,8 @@ aliases:
 
 # [ADR-ux-screens] UX screen documents, step links and pre-code review
 
+Superseded in part by `ADR-living-spec-lifecycle-status`: the UX statuses `draft`, `active` and `deprecated` with no terminal status.
+
 Superseded in part by `ADR-remove-plan-intent-gate`: the inline Planning boundary is before implementation rather than before `plan-intent`.
 Comparing screen candidates during Planning and retaining the recommended candidate during Development remain.
 

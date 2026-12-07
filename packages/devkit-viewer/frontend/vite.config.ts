@@ -22,6 +22,7 @@ export const CONTRACT_RULES = [
 	'CAP-VIEW-repository-viewer#independent-detail',
 	'CAP-VIEW-repository-viewer#search',
 	'CAP-VIEW-repository-viewer#retirement',
+	'CAP-VIEW-repository-viewer#living-spec-status-labels',
 	'CAP-VIEW-repository-viewer#direct-targets',
 	'CAP-VIEW-repository-viewer#current-context',
 	'CAP-VIEW-repository-viewer#uncertainty',

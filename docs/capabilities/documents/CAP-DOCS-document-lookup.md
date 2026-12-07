@@ -122,7 +122,8 @@ changes an argument, output, code or exit status.
      or value MUST fail with `ARGUMENT_INVALID` (exit `2`, nothing on stdout).
    - `--history`: include historical documents: files of completed spec bundles, their feedback aside, done or
      dropped milestones, and documents of a terminal status (feedback `resolved`, `promoted`, `dismissed`,
-     `forwarded`; decision `superseded`; proposal `rejected`; `CAP-DOCS-document-model` rules 7 and 8). Hidden by
+     `forwarded`; decision `superseded`; proposal `rejected`; `retired` Living Spec documents; `CAP-DOCS-document-model`
+     rules 7 and 8). Hidden by
      default whatever kinds are selected, so `list feedback` and `list feedback spec` select alike
      (`ADR-terminal-statuses-are-historical`). Historical IDs remain resolvable and their incoming membership
      remains queryable.
@@ -291,6 +292,6 @@ notices always exit `0`.
 | `DOCS_LIST_AREA_NO_MATCH` | `NOTICE` | `devkit_docs.base.errors.ListAreaNoMatchNotice` | `list --area`: no document the other filters select, historical included, has an area containing the text (3.4 rule 5); `[FIX]` lists the areas those documents carry. The filter still applies and the exit code is unchanged. |
 
 Formal DESIGN, DOMAIN and OPS IDs participate in resolve/refs and kind filtering exactly as the other indexed kinds.
-Their retired status is hidden by default and visible with --history or explicit --status retired; aliases still
-resolve repository-wide. DESIGN optional source entrypoints also participate in --file; DOMAIN/OPS do not declare
+A retired document of any Living Spec kind is hidden by default and visible with --history or explicit --status
+retired; aliases still resolve repository-wide. DESIGN optional source entrypoints also participate in --file; DOMAIN/OPS do not declare
 them. `docs supersession` remains ADR/PADR-only and refuses role IDs with ARGUMENT_INVALID.

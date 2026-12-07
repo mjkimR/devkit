@@ -61,7 +61,7 @@ Chosen: B.
 3. **Session-depth Doc-first authoring**: a session may add or edit `[planned]` rules (with `Replaces` replacements)
    and create or edit `status: planned` documents when it changes no production code and, in a document of another
    status, nothing but `[planned]` rules; removing a marker and any other Living Spec change still raise the depth
-   to `spec`. `status: planned` documents rely on `PROP-living-spec-status-unification` (a `depends_on`
+   to `spec`. `status: planned` documents rely on `SPEC-living-spec-status-unification` (a `depends_on`
    prerequisite added in this Planning), which validates that status and exempts such documents from the
    entrypoint and format checks that refuse them today. →
    `CAP-DLV-delivery-workflows` section 3, planned rule **A session may author planned direction** (MUST).

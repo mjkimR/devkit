@@ -1,7 +1,7 @@
 ---
 id: DOMAIN-<slug>
 title: "<Title>"
-status: draft  # draft | active | retired
+status: planned  # planned | active | retired
 summary: "<English sentence stating the subject and boundary.>"
 area: <area>   # the area directory of domain/<area>/DOMAIN-<slug>.md
 # Optional; list only useful IDs and delete unused lines:

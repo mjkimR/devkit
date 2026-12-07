@@ -2,17 +2,18 @@
 
 A rule's status is computed on every call from its record's ``marker`` and its collected tests, never stored:
 ``planned`` when the marker is ``planned`` (a malformed one included), otherwise ``partial`` when it is ``partial``,
-otherwise ``linked`` when at least one collected test counts, otherwise ``unlinked``. ``linked`` records only that a
-counted test names the rule, never that the test ran or verifies all of it. Without a collection only ``planned`` and
-``partial`` decide, and any other rule has no status: ``linked`` and ``unlinked`` are never shown without a
-collection of every source (``ADR-rule-show`` decision 2).
+otherwise ``linked`` when at least one collected test counts, otherwise ``unlinked``. Every rule of a capability whose
+own status is ``planned`` (trimmed, any case) is ``planned`` before its marker and tests are read
+(``ADR-living-spec-lifecycle-status``). ``linked`` records only that a counted test names the rule, never that the test
+ran or verifies all of it. Without a collection only ``planned`` and ``partial`` decide, and any other rule has no
+status: ``linked`` and ``unlinked`` are never shown without a collection of every source (``ADR-rule-show`` decision 2).
 """
 
 from __future__ import annotations
 
 from collections.abc import Sequence
 
-from devkit_docs.features.documents import PARTIAL, PLANNED, Rule
+from devkit_docs.features.documents import PARTIAL, PLANNED, Document, Rule, living_status
 from devkit_docs.features.evidence.models.evidence import EvidenceTest
 
 LINKED = "linked"
@@ -27,8 +28,16 @@ RETIRED: dict[str, str] = {
 """The status values earlier releases accepted, each with the ``[FIX]`` that names its replacement or retirement."""
 
 
-def rule_status(rule: Rule, tests: Sequence[EvidenceTest] | None) -> str | None:
-    """The status of ``rule`` whose collected tests are ``tests`` (``None`` when no collection ran)."""
+def planned_document(document: Document) -> bool:
+    """Whether the capability ``document`` is ``status: planned``, so that every rule of it is planned."""
+    return living_status(document.frontmatter.get("status")) == PLANNED
+
+
+def rule_status(rule: Rule, tests: Sequence[EvidenceTest] | None, *, planned: bool = False) -> str | None:
+    """The status of ``rule`` whose collected tests are ``tests`` (``None`` when no collection ran); ``planned`` when
+    its capability is ``status: planned``."""
+    if planned:
+        return PLANNED
     if rule.marker in (PLANNED, PARTIAL):
         return rule.marker
     if tests is None:

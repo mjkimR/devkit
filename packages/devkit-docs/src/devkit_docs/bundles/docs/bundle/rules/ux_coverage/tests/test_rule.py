@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
 from devkit_agt.features.rules import Severity, Violation
 from devkit_agt.features.rules.services.testing import check, load_rule
 
@@ -30,7 +31,7 @@ def _ux(slug: str, *steps: str, usecases: str = "  - UC-sign-in\n", element: str
     rows = "".join(f"| Press | {step} | a | b | end | | Done |\n" for step in steps)
     return (
         f"---\nid: UX-{slug}\ntitle: {slug}\nsummary: The {slug} screen.\narea: account\nelement: {element}\n"
-        f"status: draft\nusecases:\n{usecases}---\n# [UX-{slug}] {slug}\n\n## 4. Interactions\n\n{HEADER}{rows}"
+        f"status: active\nusecases:\n{usecases}---\n# [UX-{slug}] {slug}\n\n## 4. Interactions\n\n{HEADER}{rows}"
     )
 
 
@@ -172,7 +173,7 @@ def test_a_surface_without_a_task_flow_passes(tmp_path: Path) -> None:
     """A screen and a panel with ``usecases: []`` and a header-only table, and a modal whose close row is a global
     control, are not reported (the ``ux-writing`` criteria for surfaces beyond pages and forms)."""
     arena = (
-        "---\nid: UX-arena\ntitle: Arena\nsummary: The arena viewport.\narea: play\nelement: screen\nstatus: draft\n"
+        "---\nid: UX-arena\ntitle: Arena\nsummary: The arena viewport.\narea: play\nelement: screen\nstatus: active\n"
         "usecases: []\ncapabilities: []\n---\n# [UX-arena] Arena\n\n## 2. Content\n\n- **Primary region**: the viewport\n\n"
         "## 4. Interactions\n\n" + HEADER
     )
@@ -188,3 +189,29 @@ def test_a_surface_without_a_task_flow_passes(tmp_path: Path) -> None:
         "docs/ux/play/UX-pause.md": pause,
     }
     assert check(RULE, tmp_path, files) == []
+
+
+def _with_status(text: str, status: str) -> str:
+    return text.replace("status: active\n", f"status: {status}\n", 1)
+
+
+@pytest.mark.contract("CAP-GOV-spec-rules#coverage-by-status")
+@pytest.mark.parametrize(
+    ("usecase_status", "screen_status", "steps_reported"),
+    [
+        ("active", "planned", False),
+        ("active", "active", True),
+        ("retired", "active", False),
+        ("retired", "retired", False),
+    ],
+)
+def test_step_coverage_follows_the_statuses(
+    tmp_path: Path, usecase_status: str, screen_status: str, steps_reported: bool
+) -> None:
+    files = {
+        UC: _with_status(_usecase("Opens `UX-login`.", "The system sends a mail."), usecase_status),
+        LOGIN: _with_status(_ux("login", "`UC-sign-in` 1", "-"), screen_status),
+    }
+    messages = {message for _, _, message in _found(check(RULE, tmp_path, files))}
+    assert ("UC-sign-in step 2 cites no UX document" in messages) is steps_reported
+    assert "interaction has no Step" in messages

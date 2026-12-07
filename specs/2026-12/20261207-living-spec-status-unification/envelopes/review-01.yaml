@@ -1,0 +1,38 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T00:17:42.636914Z'
+status: completed
+summary: 'code-reviewer (nested, medium): AC-01..AC-12 and AC-14 confirmed by rule-local, kind, terminal-history, evidence, cli_contract and handbook tests; AC-13 chapter labels lack per-status styles; four findings'
+findings:
+- issue: Chapter entries show the status with one shared style, not a distinct style per planned, active and retired (CAP-VIEW-repository-viewer 4.5 rule 20)
+  evidence: packages/devkit-viewer/frontend/src/features/knowledge/ChapterSection.svelte:81
+  failure_condition: A chapter list with planned, active and retired Living Spec documents shows identical labels
+  suggested_action: Add a normalized status class with per-status styles and assert it in FormalReading.test.ts
+  resolution: open
+  severity: P2
+- issue: AC-14 says the seed architecture README writes status planned; it keeps status active with the new comment
+  evidence: packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/seed/docs/architecture/README.md
+  failure_condition: Reading the seed README against AC-14 as written
+  suggested_action: Set the seed README example to status planned
+  resolution: open
+  severity: P3
+- issue: The terminal-history test does not cover default evidence, refs or search --history for retired Living Spec documents
+  evidence: packages/devkit-docs/tests/integration/features/documents/test_terminal_history.py
+  failure_condition: A regression counting retired capability rules in default evidence passes the suite
+  suggested_action: Extend the test with evidence, refs and search --history
+  resolution: open
+  severity: P3
+- issue: A legacy status written as a block scalar or quoted with an unspaced comment is reported fixable but the fix cannot rewrite it
+  evidence: packages/devkit-docs/src/devkit_docs/features/governance/usecases/spec_format.py _living_status vs _rewrite_status
+  failure_condition: 'status: >- Active, or status: "Active"#c: rules fix leaves a fixable violation'
+  suggested_action: Classify fixability with the rewrite's own safety test and add a test
+  resolution: open
+  severity: P3
+checks:
+  tests: PASS just test-affected mode=partial 5099 passed; viewer 260 passed
+  lint: PASS devkit rules check --ci --base 730bf867d errors=0; just lint-check; pyright 0 errors
+diff_scope:
+  base: 730bf867db51b54dc4b79d76b3f0ce726abfc53f
+  head: d747200133c9885d679273dfb80fe453aefecde3

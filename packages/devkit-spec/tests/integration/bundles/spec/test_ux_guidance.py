@@ -14,9 +14,9 @@ COLUMNS = "| Trigger | Step | From | To | Target | Capability | Feedback |"
 
 def test_the_template_carries_the_element_links_and_sections() -> None:
     template = raw("templates/ux.md")
-    for line in ("id: UX-<slug>", "element: screen", "status: draft", "usecases:", "capabilities:"):
+    for line in ("id: UX-<slug>", "element: screen", "status: planned", "usecases:", "capabilities:"):
         assert line in template, line
-    assert "# screen | modal | panel" in template and "# draft | active | deprecated" in template
+    assert "# screen | modal | panel" in template and "# planned | active | retired" in template
     for heading in ("## 1. Purpose", "## 2. Content", "## 3. States", "## 4. Interactions", "## 5. Evidence"):
         assert f"\n{heading}\n" in template, heading
     assert COLUMNS in template and "ux-writing" in template

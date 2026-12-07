@@ -43,7 +43,7 @@ project declares that write the index format, which devkit validates and merges 
     exist only as the files one collection writes (the plugin's and each source's).
   - The writer of an evidence source and how its tests name rules: the project that declares it
     (`CAP-VIEW-repository-viewer` section 6.1 for the viewer).
-  - The capability's lifecycle `status` (`draft`, `active`, `deprecated`): `CAP-DOCS-document-model`; rule status
+  - The capability's lifecycle `status` (`planned`, `active`, `retired`): `CAP-DOCS-document-model`; rule status
     never changes it.
   - Code coverage: `just test-cov` (`docs/development/setup.md`).
 
@@ -182,7 +182,7 @@ project declares that write the index format, which devkit validates and merges 
 3. **Status is data**: WHEN a report or lookup is produced, the command MUST exit `0` whatever the statuses.
 4. **No stored status**: the status MUST be computed on every call from one collection run; no status field, report
    file or cache of the collection is kept after the command exits.
-5. **Planned capability**: [planned: PROP-living-spec-status-unification] WHILE a capability's frontmatter `status`
+5. **Planned capability**: WHILE a capability's frontmatter `status`
    is `planned`, `devkit docs evidence` and `devkit docs show` MUST give each of its rules, whatever its marker and
    counted tests, the status a `planned` marker gives (rule 1), and MUST report its `marker` as written; its test
    counts stay beside the status (`CAP-DOCS-document-model` section 3.1).
