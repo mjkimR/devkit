@@ -146,7 +146,8 @@ def test_spec_next_eligibility_reads_no_size_but_keeps_its_order() -> None:
     assert_rule(work, "eligible", "no true `needs_decompose`", "at any `size`")
     assert "`size` absent or" not in work
     assert_rule(work, "priority critical/high/medium/low", "size s/m/l/xl (default m)")
-    assert_rule(work, "still labelled `xl`", "backlog.md#size-estimates-and-the-split-screen", "before planning")
+    assert_rule(work, "`xl` label", "predates the bundle/wave bands", "backlog.md#size-estimates-and-the-split-screen",
+                "once before planning", "never")  # fmt: skip
 
 
 def test_a_planning_return_is_triggered_by_a_split_never_by_a_size() -> None:
