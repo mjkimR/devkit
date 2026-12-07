@@ -1,0 +1,14 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T02:29:38.687399Z'
+status: completed
+summary: 'Developer self-verified the two reconcile-check-01 P3 fixes at 9d4e85c75: ARCH-05-2-components attributes upkeep to adaptive-dev and reporting to the spec milestone review, hygiene inventory and drift-reconciliation; Scenario 12 spacing fixed. reconcile.md resolved.'
+findings: []
+checks:
+  rules: PASS devkit rules check --ci errors=0
+diff_scope:
+  base: 9f4bce3eaf78f64ede695c324501e89eb605871e
+  head: 9d4e85c750c7d3292e39988745ca1b39b2baeea1
+activity_effort: medium
