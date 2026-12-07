@@ -27,6 +27,15 @@ created_at: 2026-12-07
 - **Cost & Risk**: One table cell and one sentence; the existing text stays true meanwhile.
 - **Attempted**: Not edited; the payload denied `docs/domain/`.
 
+## Diagnostic Details
+
+- **Reproduction**: Read the named row of `DOMAIN-override-lifecycle` against `CAP-DIST-workspace-ownership` §3.
+- **Expected / Actual**: Expected the row to name `OVERRIDE_ORPHANED`; actual it names no sync warning.
+- **Versions**: worktree head of `SPEC-sync-orphan-override-notice`.
+- **Conditions**: not applicable.
+- **Workarounds Attempted**: Handed off instead of edited (write scope).
+- **Related Assets**: `DOMAIN-override-lifecycle`, `CAP-DIST-workspace-ownership`.
+
 ## Evidence
 
 ```text
