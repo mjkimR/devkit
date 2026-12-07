@@ -2,7 +2,7 @@
 id: SPEC-parallel-review-fanout
 title: Parallel lens fan-out for review and challenge roles
 summary: For broad review or challenge rounds, independent leaves examine the same change through complementary lenses. The orchestrator records one merged result at the existing stage.
-status: in-progress
+status: completed
 created: 2026-12-07
 related_capabilities: [CAP-DLV-delivery-workflows, CAP-DLV-delivery-roles]
 related_usecases: []
