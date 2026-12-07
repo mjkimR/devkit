@@ -2,6 +2,8 @@
 reconcile_id: REC-remove-mcp
 status: pending
 targets:
+  - file: docs/designs/delivery/DESIGN-proposal-handoff/design.md
+    resolution: modified
   - file: docs/_archive/capabilities/mcp/CAP-MCP-runtime-registration.md
     resolution: modified
   - file: docs/_archive/operations/OPS-mcp-runtime-refusals.md
@@ -70,9 +72,9 @@ targets:
     resolution: modified
   - file: docs/usecases/delivery/UC-drive-development-to-integration.md
     resolution: modified
+related_designs: [DESIGN-proposal-handoff]
 related_operations: [OPS-mcp-runtime-refusals]
 formal_docs:
-  design: "none: no docs/design document describes MCP registration, the execution binding or the host service group; rg -il mcp over docs/design finds nothing"
   domain: "none: no docs/domain document owns an MCP concept; the only glossary MCP mentions were in the Scoped CLI integration row, edited in place"
 ---
 
@@ -103,8 +105,14 @@ formal_docs:
   `MCP_*`, `HOST_MCP_*`, `EXTRA_COMMAND_UNAVAILABLE`) are dropped from `docs/development/reference/` tables.
 - **Planned direction**: no target holds a `[planned]` rule or `status: planned` frontmatter touching MCP; nothing to
   deliver or remove.
-- **Design, domain, operations**: see `formal_docs`; the only operations document, `OPS-mcp-runtime-refusals`, is
-  retired because every route it diagnosed is gone.
+- **Design**: `DESIGN-proposal-handoff` section 5 no longer says the composed handoff calls a `before_registration`
+  guard: `native_handoff.py` stopped passing `guard_execution`, so `HandoffProposalUseCase` goes straight to
+  `auto_register`. `rg -il 'mcp|guard_execution|registrations-only' docs/designs` finds no other design statement.
+- **Domain and operations**: see `formal_docs`; the only operations document, `OPS-mcp-runtime-refusals`, is retired
+  because every route it diagnosed is gone.
+- **Onboarding separation**: the optional local onboarding the guides kept apart from cloud setup was the MCP
+  onboarding; the `CAP-DIST-content-packages` clause, the `guides/INSTALL_GUIDE.md` sentence and the requiring clause
+  of `ADR-configuration-language-and-rendering` (now in the partial supersession) are removed.
 
 ## Entrypoints
 

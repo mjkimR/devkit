@@ -71,7 +71,7 @@ Supersedes in part `ADR-mcp-runtime-and-shared-artifacts`: the MCP runtime and p
 
 Supersedes in part `ADR-package-ownership-and-release-version`: the MCP runtime clause, the SDK-free MCP contracts of `devkit_core.base` and the `devkit-mcp` pin in the foundation clauses, the `mcp` feature layer, the `devkit.host.services` `integration` entry point and the execution binding kept in the distribution's project feature. All other decisions remain in force.
 
-Supersedes in part `ADR-configuration-language-and-rendering`: the retained MCP service workspace binding clause, the MCP mapping of `auto` to English, the runtime owning-workspace propagation sentence and the MCP-first discovery and connection of local text. Its other clauses remain in force.
+Supersedes in part `ADR-configuration-language-and-rendering`: the retained MCP service workspace binding clause, the MCP mapping of `auto` to English, the runtime owning-workspace propagation sentence and the MCP-first discovery and connection of local text and the clause that installation guides distinguish cloud setup from optional local onboarding. Its other clauses remain in force.
 
 Supersedes in part `ADR-local-and-pull-request-integration`: the statement that local text keeps MCP-first discovery and connection. Its other clauses remain in force.
 

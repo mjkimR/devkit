@@ -22,7 +22,7 @@ plan: PLAN-remove-mcp
   - _Exit-Check: uv run pytest packages/devkit-dist packages/devkit-core -q -p no:randomly_
   - _Exit-Check: uv run pytest tools/devkit-dev/tests packages/devkit/tests/integration/package/test_agent_output_contract.py -q -p no:randomly_
 - [x] [T-03] Remove MCP guard calls, registration sync and MCP text from devkit-agt and devkit-spec
-  - **_Boundary**: `packages/devkit/src/`, `packages/devkit/README.md`, `packages/devkit/tests/integration/features/`, `packages/devkit/tests/e2e/features/`, `packages/devkit-spec/`, `packages/devkit-viewer/README.md`
+  - **_Boundary**: `packages/devkit/src/`, `packages/devkit/README.md`, `packages/devkit/tests/integration/features/`, `packages/devkit/tests/e2e/features/`, `packages/devkit-spec/`, `packages/devkit-viewer/README.md`, `docs/designs/delivery/DESIGN-proposal-handoff/design.md` (scope extension: DESIGN-proposal-handoff section 5 restates the before_registration guard call that this task removes from native_handoff)
   - _Requirements: AC-05, AC-06, AC-07_
   - _Depends-On: T-01_
   - _Exit-Check: uv run pytest packages/devkit/tests/integration/features packages/devkit-spec/tests/integration -q_

@@ -69,8 +69,7 @@ allowed, and the repository-only `devkit-dev` bundle is exempt
 (`advisory`, `authoring`, `devkit`, `harness`, `response-style`, `spec`), including references and native
 projections, MUST give only supported CLI paths and an explicit Host boundary for an unavailable operation, with no
 native-approval routing (`packages/devkit-spec/tests/integration/bundles/spec/test_cloud_guidance.py`). The guarantee covers the
-maintained bundles, not custom overrides or other source files. Installation guides MUST keep cloud setup separate
-from optional local onboarding (`ADR-configuration-language-and-rendering`).
+maintained bundles, not custom overrides or other source files.
 
 ## 2. Installation and Lifecycle
 
