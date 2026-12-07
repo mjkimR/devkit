@@ -123,7 +123,7 @@ sequence.
    Per-feature `spec-sync` reflects the core contract delta. The separately invoked maintenance playbook in
    `CAP-DLV-drift-reconciliation` reviews accumulated drift in a bounded batch; it adds no delivery stage or
    scheduler. Each mismatch needs the user's explicit disposition before corrections enter this workflow.
-10. **Integration is a stage, not a persona**: [review] its code authority is limited to conflict resolution and the
+10. **Integration is a stage, not a persona**: its code authority is limited to conflict resolution and the
     verification that needs; its docs authority is the reflection the approved change requires. It re-verifies only
     what conflict resolution and docs reflection changed and does not restart code review.
 11. **Exception stage**: every workflow has the out-of-band `exception` stage, entered on `exception-raised` and left

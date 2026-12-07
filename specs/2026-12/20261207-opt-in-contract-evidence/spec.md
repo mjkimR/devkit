@@ -2,7 +2,7 @@
 id: SPEC-opt-in-contract-evidence
 title: Make contract evidence opt-in and retire inline review rule markers
 summary: Replace computed rule status tokens with linked/unlinked link-presence tokens, keep devkit-contract autoloaded while non-blocking by default, retire inline review rule markers and mandatory coverage audits, and fix drift-reconciliation guidance.
-status: planned
+status: in-progress
 created: 2026-12-07
 decomposed_from: PROP-living-spec-status-simplification
 related_capabilities: [CAP-DOCS-contract-evidence, CAP-DOCS-document-model, CAP-GOV-spec-rules, CAP-DLV-delivery-workflows, CAP-DLV-drift-reconciliation, CAP-HARN-agent-guidance]

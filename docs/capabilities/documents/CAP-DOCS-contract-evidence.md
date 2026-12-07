@@ -199,7 +199,7 @@ project declares that write the index format, which devkit validates and merges 
 5. **Status is data**: WHEN a report or lookup is produced, the command MUST exit `0` whatever the statuses.
 6. **No stored status**: the status MUST be computed on every call from one collection run; no status field, report
    file or cache of the collection is kept after the command exits.
-7. **Marker review**: [review] WHEN a change adds or moves a `contract` marker, its reviewer MUST compare the test's
+7. **Marker review**: WHEN a change adds or moves a `contract` marker, its reviewer MUST compare the test's
    assertions with the cited rule's text and report a finding when the test verifies only part of the rule without
    stating the uncovered part, or a different behavior; `implemented` records only that a counted test names the
    rule, not that the test verifies all of it.

@@ -26,7 +26,7 @@ plan: PLAN-opt-in-contract-evidence
   - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/documents/`, `packages/devkit-docs/tests/unit/features/documents/test_rule_markers.py`, `packages/devkit-spec/src/devkit_spec/base/errors.py`, `packages/devkit-spec/src/devkit_spec/features/governance/usecases/hygiene.py`, `packages/devkit-spec/tests/integration/features/governance/test_hygiene.py`
   - _Requirements: AC-05_
   - **Verification**: `uv run pytest packages/devkit-docs/tests/unit/features/documents/test_rule_markers.py packages/devkit-spec/tests/integration/features/governance/test_hygiene.py`
-- [ ] **Task 3.2**: Strip the `[review]` markers from the repository's capabilities
+- [x] **Task 3.2**: Strip the `[review]` markers from the repository's capabilities
   - **_Boundary**: `docs/capabilities/`
   - _Requirements: AC-12_
   - **Verification**: `rg -n '^[0-9]+\. \*\*[^*]+\*\*:? \[review\]' docs/capabilities` finds nothing; `uv run devkit docs evidence -n 0 --format json`
