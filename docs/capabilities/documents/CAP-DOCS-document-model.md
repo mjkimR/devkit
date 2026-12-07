@@ -578,7 +578,7 @@ file selection.
 
 The devkit-docs wheel MUST register the auto-selected `docs:core` bundle. It owns eleven writing instructions,
 eleven document rule assets, eight formal templates, the reference page template, the docs-pointer, the generic development subagents `role-worker`, `scout`, `reviewer`
-and `implementer` (`CAP-DIST-agent-projections`) and the `doc-writer` role file. The reference
+and `implementer`, the `moonshot` subagent (`CAP-DIST-agent-projections`) and the `doc-writer` role file. The reference
 page template has no frontmatter or ID and gives code tables the columns `Code | Level | Condition | Fix`; it applies
 to new reference pages and new code tables, and existing pages are not migrated. Only docs declares the `docs/steering`
 context directory and registers the `devkit.context_documents` provider that adds a registered namespace's steering

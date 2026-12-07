@@ -5,7 +5,7 @@ created_at: 2026-12-07
 
 # [MAT-moonshot-dogfood] Moonshot dogfood run on its own proposal
 
-The first Planning turn of `PROP-moonshot-designer` ran the proposed procedure on this proposal once: the moonshot
+The first Planning turn of `SPEC-moonshot-designer` ran the proposed procedure on this proposal once: the moonshot
 output (section 1), the divergence classification against the Planning design (section 2) and the run record
 (section 3).
 
@@ -126,7 +126,7 @@ sizing rather than by repository rules, so the run tested the classification mor
 
 ## 3. Run record
 
-The user adopted both raised divergences in the first answer round (`envelopes/answer-01.yaml`): D5 as q1 and D4 as
+The user adopted both raised divergences in the first answer round (historical Git `c91edc6ed86fb5a17c2e9b53e4a4826822261764:docs/proposals/PROP-moonshot-designer/envelopes/answer-01.yaml`): D5 as q1 and D4 as
 q2.
 
 divergences 8, raised 2, adopted 2, isolation: brief only

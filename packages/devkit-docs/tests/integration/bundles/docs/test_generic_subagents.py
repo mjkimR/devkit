@@ -100,7 +100,8 @@ def test_the_core_preset_projects_each_generic_subagent(synced: Path, name: str,
 def test_the_receipt_records_the_generic_subagents_under_docs(synced: Path) -> None:
     receipt = read_receipt(synced)
     assert receipt is not None
-    assert {a.id for a in receipt.assets("subagent") if a.bundle == "docs"} == set(GENERIC)
+    # The brief-only ``moonshot`` is the docs bundle's only subagent outside the generic set.
+    assert {a.id for a in receipt.assets("subagent") if a.bundle == "docs"} == {*GENERIC, "moonshot"}
     roles = next(a for a in receipt.assets("document") if a.bundle == "docs" and a.id == "roles")
     assert roles.paths == (".devkit/managed/docs/roles/doc-writer.md",)
     assert (synced / ".devkit/managed/docs/roles/doc-writer.md").is_file()

@@ -1,0 +1,18 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T11:28:01.894071Z'
+status: completed
+summary: 'Development turn 1, specify through the final change report. Added the docs:core moonshot subagent (subagents/moonshot.md, bundle.toml) with test_moonshot_subagent.py and the receipt set in test_generic_subagents.py; spec bundle planning.md step 3, planning-worker step 3 and spec-delegate Constraints/step 1 carry the run, brief, routing, record and no-inline rules; CAP-DIST-agent-projections Moonshot Subagent subsection and rule 7, CAP-DOCS-document-model inventory, CAP-DLV-proposal-planning rules 23-27 (numbered after 22 to keep numeric citations in accepted ADRs). Code review round 1: one P3 in spec-delegate fixed and self-verified; reconcile review: no findings. Live Claude Code isolation check NOT RUN: the Agent tool refused subagent type moonshot because the session registry was loaded at start from the base checkout; claude-code row stays native as accepted, open as FB-moonshot-live-isolation-check-not-run. Sync output (tracked): .devkit/installation.json (sync output). No before/after outcome measurement: the spec names none.'
+findings: []
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected --base 6ff3adedee19 mode=partial 3487 passed; spec bundle tests 774 passed
+  lint: PASS just lint-check; just check pyright 0 errors; devkit rules check --ci errors=0
+  sync: PASS devkit sync --check clean
+  isolation_live: SKIP not run; moonshot not spawnable in this session
+diff_scope:
+  base: ''
+  head: c607808859e273b7e9a64f29b20dfd6b54caf72e
+activity_effort: medium

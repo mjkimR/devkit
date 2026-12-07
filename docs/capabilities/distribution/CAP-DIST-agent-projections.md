@@ -11,6 +11,7 @@ entrypoints:
   - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/subagents/scout.md
   - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/subagents/reviewer.md
   - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/subagents/implementer.md
+  - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/subagents/moonshot.md
 created_at: 2026-10-17
 ---
 
@@ -172,6 +173,30 @@ A role file is overridable like any managed document (`.devkit/overrides/<bundle
 are overridden on the generic subagent (`.devkit/overrides/docs/subagents/<subagent>.md`). A project without the
 `docs` bundle receives no generic subagent; a skill that assigns one then stops that delegation and reports the cause
 (`CAP-DLV-deep-research`).
+
+### Moonshot Subagent
+
+The `docs` bundle's `core` preset also ships `moonshot`, a subagent with a fixed stance outside the generic role-file
+set: it designs one alternative from the brief in its prompt alone. Its body is its whole contract, because a child
+without file reads cannot read a role file (`ADR-brief-only-moonshot-subagent`). Any workflow spawns it by name with
+its own brief; spec Planning's use is in `CAP-DLV-proposal-planning`.
+
+| Subagent | Agent | Status | Native settings |
+| --- | --- | --- | --- |
+| `moonshot` | `claude-code` | `native` | `tools: [WebSearch, WebFetch]`, `omitClaudeMd: true`; Claude Code v2.1.271 or later |
+| `moonshot` | `codex` | `emulated` | no tool allowlist and no per-child instruction switch: isolation rests on the brief |
+| `moonshot` | `antigravity` | `unsupported` | no validated tool set without file reads |
+
+The `claude-code` row rests on the documented behavior of `omitClaudeMd` and the tool allowlist
+(`MAT-moonshot-isolation-evidence`). No live run of the projected child has confirmed which managed-policy, memory
+or git status sources still reach it; if one finds a repository-derived source in the child's context, the row
+becomes `emulated`.
+
+7. **Moonshot subagent**: WHEN a project syncs the `docs` bundle's `core` preset, devkit MUST project `moonshot` for
+   each selected agent with the status and native settings of the moonshot host table and `x-git-actions: [read]`,
+   its contract directing the child to design only from the brief in its prompt, read no repository content, and
+   return one ambitious alternative design with its assumptions while modifying nothing.
+   `packages/devkit-docs/tests/integration/bundles/docs/test_moonshot_subagent.py`.
 
 ## 3. Subagent Model Levels
 

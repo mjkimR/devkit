@@ -1,0 +1,16 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T11:21:43.838234Z'
+status: completed
+review: review-01.yaml
+summary: 'Worker verified the P3 fix itself at 56ee9b9218ce6bafe493ca586a33744c45ab0017: the spec-delegate moonshot constraint now briefs and records by the planning reference only in proposal Planning, elsewhere briefs with the user''s goal and returns a message, and keeps the no-substitution clause unconditional; text-only change at the named location, hygiene check clean, spec bundle tests 774 passed, sync output .devkit/installation.json committed'
+findings:
+- issue: The spec-delegate moonshot Constraint applies proposal-Planning-only brief and material instructions to every moonshot call, including user-requested runs at spec or session depth, where no proposal exists and a session task writes no records
+  evidence: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-delegate/SKILL.md:25
+  failure_condition: 'The user requests a moonshot at spec or session depth and the Host follows spec-delegate: it must build a proposal brief that does not exist or write a material into a nonexistent proposal materials/ directory'
+  suggested_action: Limit the brief and material clauses to proposal Planning; elsewhere brief it with the user's goal and constraints and return its design as a message; keep the no-substitution clause unconditional
+  resolution: resolved
+  severity: P3
+checks: {}
