@@ -100,7 +100,7 @@ Verify Book grouping, area, namespace, history filtering, ID navigation and supp
 
 Move the ten tracked files from `docs/roadmap/_archive/`. `git ls-files 'docs/roadmap/_archive/MS-*.md' | wc -l` counts 10 at Planning HEAD. Each file keeps its filename, ID, aliases, status, dependencies and completion assertions.
 
-Projects that consume devkit keep their milestones at the legacy `<docs-root>/roadmap/_archive/` until they move them. The viewer roadmap readers and the proposal roadmap reader therefore also discover that legacy path, and `RULE-id-convention` reports each such milestone as misplaced whenever the file is among the run's targets (every file in a whole-workspace run). A done milestone is otherwise history and checked only when targeted, so this rule needs that exemption. Placement stays required, and no milestone disappears from view after an upgrade.
+Projects that consume devkit keep their milestones at the legacy `<docs-root>/roadmap/_archive/` until they move them. The viewer roadmap readers and the proposal roadmap reader therefore also discover that legacy path, and `RULE-id-convention` reports each such milestone as misplaced whenever the file is among the run's targets (every file in a whole-workspace run). A done milestone is otherwise history and checked only when explicitly targeted, so this rule needs that exemption. Placement stays required, and no milestone disappears from view after an upgrade.
 
 The final wave lands as one migration commit. It holds the renames, the milestone-specific rules, and every file that states the milestone archive path (`target-docs.md`, Roadmap migration). Among them:
 

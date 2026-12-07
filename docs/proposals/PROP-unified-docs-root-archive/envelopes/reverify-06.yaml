@@ -1,0 +1,16 @@
+kind: reverify
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-07T07:56:15.687079Z'
+status: completed
+review: challenger-05.yaml
+summary: 'challenger-05 #1 folded: history-marker clause now names done or dropped milestones at the PADR and target-docs, with a dropped-unmoved fixture; proposal says explicitly targeted'
+findings:
+- issue: The milestone history-marker clause names only a done milestone, while the marker is set for done and dropped milestones
+  evidence: decisions/PADR-docs-root-archive-placement.md:40; target-docs.md:71,165; packages/devkit-docs/src/devkit_docs/features/documents/repositories/index.py:237,254-266
+  failure_condition: An implementer narrows the marker only for done milestones; an unmoved dropped milestone keeps marking roadmap/ historical and current milestones beside it go unchecked
+  suggested_action: Say "a done or dropped milestone" at PADR:40 and target-docs.md:71, and add a dropped-unmoved fixture beside the done-unmoved one at target-docs.md:165
+  resolution: resolved
+  severity: P3
+checks: {}

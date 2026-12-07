@@ -68,7 +68,7 @@ Rewrite the **Milestone placement** section as follows:
 - Planned and active milestones use `<docs-root>/roadmap/MS-<slug>.md`. Done and dropped milestones use `<docs-root>/_archive/roadmap/MS-<slug>.md`, with the same filename, ID and aliases (CAP-DOCS-document-model `#milestone-archive-placement`, `ADR-namespace-milestone-roots`).
 - A done or dropped milestone still at the legacy `<docs-root>/roadmap/_archive/MS-<slug>.md` stays indexed and discoverable, and is reported as misplaced (CAP-GOV-spec-rules `#milestone-placement-errors`).
 - Close, drop and reopen move the milestone across the archive boundary in the commit that changes its status. A destination collision stops without writing (`CAP-HARN-agent-guidance`).
-- A done milestone's history marker covers only its own file.
+- A done or dropped milestone's history marker covers only its own file.
 - Other nesting stays invalid, as does a roadmap directory under an unregistered `docs/packages/<name>/`.
 - The checks stay `RULE-id-convention` and `test_milestones.py`.
 
@@ -162,7 +162,7 @@ One migration commit holds the renames, the milestone-specific rules, and every 
 
 - the placement predicate in `packages/devkit-docs/src/devkit_docs/features/documents/models/milestones.py`;
 - the `RULE-id-convention` milestone remediation strings in `id_convention.py`;
-- the milestone history marker in `packages/devkit-docs/src/devkit_docs/features/documents/repositories/index.py` (`_prefix`): it covers only the milestone's own path. Completed spec bundles keep the three-segment prefix. Fixtures cover a namespace milestone and a done milestone that was not moved.
+- the milestone history marker in `packages/devkit-docs/src/devkit_docs/features/documents/repositories/index.py` (`_prefix`): it covers only the milestone's own path. Completed spec bundles keep the three-segment prefix. Fixtures cover a namespace milestone and a done and a dropped milestone that were not moved.
 - both viewer roadmap readers, the proposal roadmap reader `packages/devkit-spec/src/devkit_spec/features/proposals/usecases/roadmap.py`, and the regenerated built viewer asset;
 - the milestone template `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/templates/milestone.md`, and `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-next/references/next-work.md`;
 - the milestone sentences of the READMEs of `devkit-docs`, `devkit-spec` and `devkit-viewer`;
