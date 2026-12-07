@@ -1,14 +1,14 @@
 ---
-id: PADR-generic-subagents-in-docs-bundle
+id: ADR-generic-subagents-in-docs-bundle
 title: Generic development subagents in the docs bundle with role-file overlays
 summary: For subagents every development workflow needs, we ship generic tool variants in the docs bundle, specialized by bundle-owned role files, to reuse them without spec context, accepting role-worker loss in devkit-dist-only projects and an override migration.
-proposal: PROP-generic-subagents
+proposal: SPEC-generic-subagents
 supersedes: [ADR-role-worker-subagent]
-status: draft
+status: accepted
 created_at: 2026-12-07
 ---
 
-# [PADR-generic-subagents-in-docs-bundle] Generic development subagents in the docs bundle with role-file overlays
+# [ADR-generic-subagents-in-docs-bundle] Generic development subagents in the docs bundle with role-file overlays
 
 ## 1. Context & Problem Statement
 

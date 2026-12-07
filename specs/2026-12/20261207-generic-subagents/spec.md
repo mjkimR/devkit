@@ -1,43 +1,24 @@
 ---
-id: PROP-generic-subagents
+id: SPEC-generic-subagents
 title: Generic development subagents in the docs bundle
 summary: Move role-worker and generalized scout, critique and implement subagents into the docs bundle as the development-base layer, so any development work can spawn them, and turn the spec-specific roles into overlays passed at spawn time.
-status: accepted                     # draft | reviewing | accepted
-created_at: 2026-12-07
-target_area: distribution/
-priority: high                        # critical | high | medium | low
-size: L                               # advisory estimate, gates nothing: S | M | L | XL (bundles and dependent waves)
-planning_effort: medium               # low | medium | high (hint for Planning)
-dev_effort: medium                    # low | medium | high (hint for Development)
-boundaries:
-  owns:
-    - distribution/
-    - delivery/
-    - harness/
-    - docs/architecture/
-    - docs/decisions/
-    - docs/development/reference/
-    - .devkit/installation.json
-    - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/
-    - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/
-    - packages/devkit-dist/src/devkit_dist/bundles/devkit/bundle/
-    - packages/devkit/src/devkit_agt/bundles/authoring/bundle/
-    - packages/devkit-catalog/
-    - packages/devkit-docs/tests/
-    - packages/devkit-spec/tests/
-    - packages/devkit-dist/tests/
-    - packages/devkit/src/devkit_agt/features/workflow/
-    - packages/devkit/tests/
-    - documents/
-  excludes:
-    - packages/devkit-adaptive/
-task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>
-workflow: sdd-proposal
+status: planned
+created: 2026-12-07
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-generic-subagents] Generic development subagents in the docs bundle
+# [SPEC-generic-subagents] Generic development subagents in the docs bundle
 
-## 1. Background & Hypothesis
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-generic-subagents on 2026-12-07.
+- **Preserved Materials**: `docs/materials/2026-12/20261207-generic-subagents`
+- Target Docs Blueprint: `PROP-generic-subagents-target` (Living Spec targets for this plan and reconcile.md)
+
+### 1. Background & Hypothesis
 
 devkit ships 18 subagents: 11 in the `spec` bundle (devkit-spec), 6 in `adaptive_dev` (devkit-adaptive) and
 `role-worker` in the `devkit` bundle (devkit-dist); devkit-docs and devkit-catalog ship none. Research, critique and
@@ -52,10 +33,29 @@ workflow adds its own contract as instructions passed at spawn time.
 `ADR-role-worker-subagent` placed `role-worker` in the `devkit` bundle so that it arrives wherever devkit-dist syncs,
 without a bundle dependency mechanism. Moving it is a changed decision and needs a superseding ADR.
 
-## 2. Technical Spike Questions
+## 2. User Stories
 
-Planning evidence: `MAT-subagent-move-evidence`, `envelopes/scout-01.yaml` to `scout-03.yaml`,
-`envelopes/challenger-01.yaml` and the user's answers in `envelopes/answer-01.yaml`. Every question is settled.
+- **US-1**: As a developer/agent, I want to implement Generic development subagents in the docs bundle so that system capabilities are extended.
+
+## 3. Non-Goals
+
+1. **Scope Excluded**: <what this change will not do>
+
+## 4. Acceptance Criteria & Behavioral Contracts
+
+### [AC-01] <scenario>
+- **Given** <precondition>
+- **When** <action>
+- **Then** <expected result>
+
+## 5. Carried Proposal Notes
+
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+
+### 2. Technical Spike Questions
+
+Planning evidence: `MAT-subagent-move-evidence`, historical Git `e36a6175993f6d832fd06cfa42d3de65b97b406f:docs/proposals/PROP-generic-subagents/envelopes/scout-01.yaml` to `scout-03.yaml`,
+historical Git `e36a6175993f6d832fd06cfa42d3de65b97b406f:docs/proposals/PROP-generic-subagents/envelopes/challenger-01.yaml` and the user's answers in historical Git `e36a6175993f6d832fd06cfa42d3de65b97b406f:docs/proposals/PROP-generic-subagents/envelopes/answer-01.yaml`. Every question is settled.
 
 - **Q1** (settled by the user): the generic read-only critique subagent is `reviewer`, the existing vocabulary for
   read-only judgment. Envelope kinds are free identifiers decoupled from subagent names, and no committed record holds
@@ -84,9 +84,9 @@ Planning evidence: `MAT-subagent-move-evidence`, `envelopes/scout-01.yaml` to `s
 - **Q7** (settled by the user; `challenger-01` finding 10): the `document-writing` instruction gains one conditional
   sentence: when delegating a document draft, spawn `implementer` with the `doc-writer` role file.
 
-## 3. Proposed Design & Impact
+### 3. Proposed Design & Impact
 
-The Living Spec changes are in `target-docs.md`; the placement decision is `PADR-generic-subagents-in-docs-bundle`.
+The Living Spec changes are in `target-docs.md`; the placement decision is `ADR-generic-subagents-in-docs-bundle`.
 The design below applies the settled answers of §2.
 
 - **Layering**: the devkit-dist `devkit` bundle keeps only distribution guidance (consumption, resource-kinds,
@@ -148,7 +148,7 @@ The design below applies the settled answers of §2.
 - **Out of scope**: consolidating adaptive subagents (`product-researcher`, `swarm-verifier`, `swarm-worker`) and
   folding `triage` or `decomposer`; both are follow-ups.
 
-### Planning decisions
+#### Planning decisions
 
 - Envelope kinds stay unchanged whatever Q1 decides; the kind is a spec record vocabulary, not a subagent name.
 - Role files are managed `document` assets under `.devkit/managed/<bundle>/roles/`, not skill-local files, for spec
@@ -158,7 +158,8 @@ The design below applies the settled answers of §2.
 - `reviewer` carries no Codex `sandbox_mode`: one file per permission set holds because Codex enforces no
   per-subagent sandbox (Q5), so the read-only roles and `code-reviewer` share one permission set on every host.
 
-## 4. Lifecycle & Retirement Criteria
+### 4. Lifecycle & Retirement Criteria
+
 <!--
 - Preliminary decisions: devkit spec proposal padr generic-subagents "<title>" --summary "<Y-statement: For <context>, we <decision>, to <quality>, accepting <downside>.>" records a PADR in decisions/.
 - Research: collect benchmarks and references in materials/ (created with its first file).
@@ -170,3 +171,4 @@ The design below applies the settled answers of §2.
   the prerequisite disposition), with the user's decision and reason as a decision sentence in its message (no quote);
   then devkit worktree finish plan-generic-subagents --discard deletes the Planning branch unmerged.
 -->
+

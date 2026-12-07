@@ -10,6 +10,9 @@ created_at: 2026-11-10
 
 # [ADR-role-worker-subagent] Shared role-worker subagent for skill-local roles
 
+Superseded in part by `ADR-generic-subagents-in-docs-bundle`: the clauses that the `devkit` bundle's `core` preset ships
+`role-worker` and that the `devkit` bundle holds general subagents other bundles share.
+
 ## 1. Context & Problem Statement
 
 Skill-local roles (deep-research, app-uiux-improve, design-explore) pass a role file to a general subagent so that no

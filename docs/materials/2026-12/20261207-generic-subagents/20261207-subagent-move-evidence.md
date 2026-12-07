@@ -6,7 +6,7 @@ created_at: 2026-12-07
 # [MAT-subagent-move-evidence] Evidence for moving subagents into the docs bundle
 
 Planning turn 1 evidence, read at worktree HEAD `113290f8d` (three read-only scouts, recorded as
-`envelopes/scout-01.yaml` to `scout-03.yaml`). Paths are workspace-relative.
+historical Git `e36a6175993f6d832fd06cfa42d3de65b97b406f:docs/proposals/PROP-generic-subagents/envelopes/scout-01.yaml` to `scout-03.yaml`). Paths are workspace-relative.
 
 ## 1. Names, envelope kinds and role resolution
 
@@ -73,7 +73,7 @@ Planning turn 1 evidence, read at worktree HEAD `113290f8d` (three read-only sco
 
 | Document | Location | Change |
 | --- | --- | --- |
-| `ADR-role-worker-subagent` | Decision Outcome, placement clauses | Superseded in part by `PADR-generic-subagents-in-docs-bundle` |
+| `ADR-role-worker-subagent` | Decision Outcome, placement clauses | Superseded in part by `ADR-generic-subagents-in-docs-bundle` |
 | `ADR-package-ownership-and-release-version` | Supersession note (line 21) | Pointer only, by the supersession ledger |
 | `ADR-skill-local-research-roles` | Supersession note pointing to `ADR-role-worker-subagent` | No change expected |
 | `CAP-DLV-workflow-orchestration` | **Subagent roles** bullet (line 128) | Role vocabulary adds bundle role files |

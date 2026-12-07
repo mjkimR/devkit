@@ -1,7 +1,7 @@
 ---
 id: PROP-generic-subagents-target
 title: Living Spec targets for generic development subagents
-proposal: PROP-generic-subagents
+proposal: SPEC-generic-subagents
 status: draft
 created_at: 2026-12-07
 targets:
@@ -18,17 +18,17 @@ targets:
   - file: docs/development/reference/distribution.md
 ---
 
-# Living Spec targets for `PROP-generic-subagents`
+# Living Spec targets for `SPEC-generic-subagents`
 
 The drafts apply the user's answers in `proposal.md` §2: the critique subagent is `reviewer` (Q1), all four spec
 reviewers fold into it with the `code-reviewer` host settings (Q5), a `roles_dir` file is an overlay only when it
 declares `subagent:` (Q6), and `document-writing` cites the `doc-writer` role file (Q7). Evidence:
-`materials/20261207-subagent-move-evidence.md`. Placement decision: `PADR-generic-subagents-in-docs-bundle`.
+`MAT-subagent-move-evidence`. Placement decision: `ADR-generic-subagents-in-docs-bundle`.
 
 ## CAP-DIST-agent-projections
 
 The section "Shared General Subagent" becomes "Generic Development Subagents": the auto-selected `docs` bundle's
-`core` preset ships `role-worker`, `scout`, `reviewer` and `implementer` (`PADR-generic-subagents-in-docs-bundle`),
+`core` preset ships `role-worker`, `scout`, `reviewer` and `implementer` (`ADR-generic-subagents-in-docs-bundle`),
 neutral subagents that name no skill, bundle or role. The host table gains one row per subagent with the Claude Code,
 Codex and Antigravity statuses and settings of `proposal.md` §3. The entrypoint
 `packages/devkit-dist/src/devkit_dist/bundles/devkit/bundle/subagents/role-worker.md` becomes the four docs bundle
@@ -132,7 +132,7 @@ Non-rule edit, the `[DELEGATE: ...]` row: `[DELEGATE: role=R isolation=I contrac
 - The §4 `subagent` inventory row lists the spec subagents that stay (`planning-worker`, `development-worker`,
   `git-operator`, `triage`, `decomposer`); the `document` row adds the `roles` asset (the spec role
   files).
-- The skill-local delegation paragraph keeps `role-worker` by default and cites `PADR-generic-subagents-in-docs-bundle`
+- The skill-local delegation paragraph keeps `role-worker` by default and cites `ADR-generic-subagents-in-docs-bundle`
   (after handoff, its ADR) beside `ADR-role-worker-subagent` for the stop-on-missing rule.
 
 ## ARCH-04-1-ecosystem-boundaries
@@ -152,7 +152,7 @@ that devkit-docs registers the `docs` bundle with the generic development subage
 
 ## Decisions
 
-- New ADR from `PADR-generic-subagents-in-docs-bundle`, superseding in part `ADR-role-worker-subagent` (its placement
+- New ADR from `ADR-generic-subagents-in-docs-bundle`, superseding in part `ADR-role-worker-subagent` (its placement
   clauses). `ADR-role-worker-subagent` gains only the "Superseded in part" line the supersession rule requires.
 - `ADR-package-ownership-and-release-version` and `ADR-skill-local-research-roles`: their existing supersession
   pointers to `ADR-role-worker-subagent` stay; no edit unless `RULE-decision-supersession` reports one.
@@ -179,6 +179,6 @@ sentence naming it; the docs bundle reference, where one exists, lists the gener
 
 ## Affected tests
 
-Listed with their needed change in `materials/20261207-subagent-move-evidence.md` §3; Development adds a sync test
+Listed with their needed change in `MAT-subagent-move-evidence` §3; Development adds a sync test
 moving a subagent between bundles in one sync (old managed copy removed, receipt updated) and a role resolution test
 in `packages/devkit/tests/`.
