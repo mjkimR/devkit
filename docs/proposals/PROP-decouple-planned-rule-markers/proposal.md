@@ -88,14 +88,15 @@ work-ID machinery (reference flag, `work`/`work_status`, handoff marker rewrite,
   reference, memo format 4; `devkit docs evidence`/`show` drop `work`/`work_status` and add the notice
   `RULE_PLANNED_LINKED`; `spec-planned-rules` reports `SPEC_PLANNED_MALFORMED`, `SPEC_PARTIAL_MALFORMED`,
   `SPEC_PLANNED_DOCUMENT_LIVE` and one `SPEC_PLANNED_INVENTORY`. Planned `## 4` interface entries and a
-  `RULE-cli-contract` exemption are not added (decision q4 below).
+  `RULE-cli-contract` exemption are not added (q4 decided by the user, option a).
 - **Q2 (`settle-conflicts` disposition)**: its cause, handoff ID rewrites of sibling drafts, survives this proposal;
-  recommendation: keep it unchanged (decision q2 below).
+  decided: keep it unchanged (q2, option a, by the user).
 - **Q3 (Rejection workflow disposition)**: its steps preserve branch-only records and dispose of edges, independent of
-  planned rules; recommendation: keep the unmerged discard and supersede only its planned-rule clause (decision q3
-  below).
+  planned rules; decided: keep the unmerged discard and supersede only its planned-rule clause (q3, option a, by the
+  user).
 - **Q4 (Where Planning writes direction)**, added in Planning: settled by `PADR-blueprint-held-direction`: rule drafts
-  in `target-docs.md`, capability files untouched until Development (decision q1 below).
+  in `target-docs.md`, capability files untouched until Development or session-depth Doc-first authoring (q1, option
+  a, by the user).
 
 ## 3. Proposed Design & Impact
 
@@ -132,7 +133,7 @@ Exact Living Spec text: the planned rules listed in `target-docs.md` and its non
   `RULE-document-reference` guide), spec bundle (constitution §2 and §4, `planning`, `planning-worker`, `spec-sync`,
   `reconcile-reviewer`, `sdd-session-feature`, Backlog/close references), catalog `drift-reconciliation` playbook,
   `UC-plan-and-hand-off-a-proposal` and the glossary (inventory in `target-docs.md`).
-- **Unchanged** (recommended answers to q2 and q3): `devkit spec proposal settle-conflicts` and
+- **Unchanged** (decisions q2 and q3): `devkit spec proposal settle-conflicts` and
   `CAP-DLV-proposal-handoff`; the unmerged rejection procedure except `ADR-discard-rejected-planning` clause 6.
   `RULE-cli-contract`, `devkit_agt` and feature edges are unchanged.
 
@@ -154,12 +155,17 @@ Exact Living Spec text: the planned rules listed in `target-docs.md` and its non
 - `devkit docs refs` JSON loses `references[].marker` (`CAP-DOCS-document-lookup`, added to targets and
   boundaries).
 - Adaptive development (`ADR-planned-direction-placement` clause 9, `CAP-DLV-adaptive-development`) is left to
-  `PROP-living-spec-guidance-cleanup`, which depends on this proposal.
+  `PROP-living-spec-guidance-cleanup`, which depends on this proposal and relies on it for the `spec-planned-rules`
+  hygiene code and the catalog `drift-reconciliation` playbook change (both in this proposal's boundaries).
 - Boundaries narrowed to the documents and code the design changes: `features/entrypoints/`, `features/delivery/`,
   `packages/devkit-spec/pyproject.toml` and `README.md`, `devkit_agt` `cli_contract`, `packages/devkit/tests/`,
   `UC-keep-the-living-spec-consistent` and `docs/development/reference/rules.md` dropped;
-  `ARCH-04-1-ecosystem-boundaries` added. An answer choosing to retire `settle-conflicts` or the unmerged rejection,
-  or to add a `RULE-cli-contract` exemption, adds its paths back in the fold.
+  `ARCH-04-1-ecosystem-boundaries` added. The answers to q2-q4 kept `settle-conflicts`, the unmerged rejection and
+  `RULE-cli-contract` unchanged, so none of those paths returns.
+- Milestone exit: the user decided that the Host amends the `MS-living-spec-status-simplification` exit wording in a
+  Backlog change on the base, so that keeping `devkit spec proposal settle-conflicts` and the unmerged rejection
+  procedure (only its planned-rule clause changed) meets it. This proposal changes no roadmap document; the amendment
+  lands outside this Planning branch.
 - `dev_effort` raised to `high`: the change spans devkit-docs, devkit-spec and the catalog bundle, changes the
   published JSON of `refs`, `evidence` and `show`, and carries a legacy-marker migration and guidance in three
   bundles, so both Development reviewers in the bounded loop pay off.

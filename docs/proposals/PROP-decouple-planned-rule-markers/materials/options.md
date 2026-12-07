@@ -28,7 +28,7 @@ marker (planned markers did not exist yet).
 
 | Option | Effect | Cost |
 | --- | --- | --- |
-| K. (recommended) Keep the command; drop only planned-marker wording | Sibling `depends_on`/citation rewrite conflicts stay mechanical | None beyond text |
+| K. (decided, q2 a) Keep the command; drop only planned-marker wording | Sibling `depends_on`/citation rewrite conflicts stay mechanical | None beyond text |
 | R. Retire the command | The 4-in-15 manual merges return for every multi-proposal milestone (this milestone has a `depends_on` chain of four) | Regression; the milestone exit wording must change anyway or the regression is accepted |
 | S. Retire it by stopping handoff's sibling rewrite and resolving `PROP-<slug>` to `SPEC-<slug>` implicitly | Removes the conflict source | A new resolution rule in devkit-docs that knows the PROP/SPEC handoff mapping (workflow knowledge in the workflow-neutral layer) and a change to `RULE-document-reference`; outside this proposal's question |
 
@@ -41,7 +41,7 @@ dispose of edges; only clause 6 and the legacy-revert clause mention planned rul
 
 | Option | Effect | Cost |
 | --- | --- | --- |
-| D. (recommended) Keep the unmerged discard; drop the planned-rule clauses | One base commit, no pending state; nothing to implement | Branch-only records still need `git show` reads |
+| D. (decided, q3 a) Keep the unmerged discard; drop the planned-rule clauses | One base commit, no pending state; nothing to implement | Branch-only records still need `git show` reads |
 | M. Merge `plan-<slug>`, then delete the proposal on the base | Files are read from the working tree; the branch tip stays in history | Two commits; rejected records enter base history; a pending-cleanup window reappears if the second commit is skipped; implemented code and guidance change again |
 | L. Return to the pre-ADR rule (merge with `status: rejected`, later hygiene cleanup) | Simplest write | Reintroduces the pending-cleanup state the ADR removed |
 
