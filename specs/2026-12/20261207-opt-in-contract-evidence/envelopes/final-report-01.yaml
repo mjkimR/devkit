@@ -1,0 +1,17 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T00:33:06.170692Z'
+status: completed
+summary: Link-presence status (linked/unlinked) with area summary and retired --status values; devkit-contract warns on invalid markers unless --contract-strict/contract_strict, index carries invalid, evidence warns EVIDENCE_MARKER_INVALID; [review] marker, RULE_REVIEW_TESTED and SPEC_REVIEW_MALFORMED retired with 136 markers stripped; mandatory contract-link obligations removed from spec-sync, reconcile-reviewer, spec-review and drift-reconciliation
+findings: []
+assumptions:
+- Breaking CLI/JSON rename of status values; the release preparer chooses the minor bump (ADR-opt-in-contract-links)
+checks:
+  tests: PASS just test-affected --base 2caa9381c 3205 passed; e2e tier 119 passed at c8c05c462
+  build: PASS just check (pyright) 0 errors
+  lint: PASS just lint-check; devkit rules check --ci --base 2caa9381c
+diff_scope:
+  base: 2caa9381cf5dccdf10489849dd12b8e71442706f
+  head: c5bd5340f181b0130126a86da29dd79570d6ea5d
