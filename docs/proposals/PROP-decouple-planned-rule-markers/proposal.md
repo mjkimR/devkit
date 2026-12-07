@@ -2,7 +2,7 @@
 id: PROP-decouple-planned-rule-markers
 title: Decouple planned rule markers from work IDs and simplify proposal conflict handling
 summary: "Keep bare [planned], [partial], and work-ID-free Replaces **<old>**. markers while retiring work-ID coupling and handoff rewrites, permitting Doc-first planned authoring at sdd-session depth, adding multi-signal non-blocking drift/staleness notices, and simplifying conflict settling."
-status: draft                         # draft | reviewing | accepted
+status: reviewing                     # draft | reviewing | accepted
 created_at: 2026-12-05
 target_area: capabilities/delivery/
 priority: high                        # critical | high | medium | low
