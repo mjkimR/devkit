@@ -9,6 +9,9 @@ created_at: 2026-12-03
 
 # [ADR-computed-rule-status] Computed rule status in the evidence feature
 
+Superseded in part by `ADR-opt-in-contract-links`: Decision Outcome clause 1, the status values and their order, and the
+status tokens and counts of clause 4. Its owner, cache, per-area report and document-status clauses remain in force.
+
 Superseded in part by `ADR-review-rule-status`: Decision Outcome clause 1, the four status values and their order, and the four status counts of clause 4. Its owner, cache, per-area report and document-status clauses remain in force.
 
 ## 1. Context & Problem Statement

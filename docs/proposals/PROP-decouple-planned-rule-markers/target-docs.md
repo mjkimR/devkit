@@ -56,7 +56,7 @@ makes. Decisions: `PADR-bare-planned-markers`, `PADR-blueprint-held-direction`. 
 - Section 4.2: drop `marker` from the reference record. Section 4.4: `Rule` records list `slug`, `name`, `line`,
   `end_line`, `marker`, `malformed`; drop "`Reference.marker` flags a marker reference".
 - Frontmatter `summary` and section 2 In-Scope: "planned and partial markers" without a work reference.
-- Assumption: `PROP-opt-in-contract-evidence` retires `[review]` before this Development; if it has not, the
+- Assumption: `SPEC-opt-in-contract-evidence` retires `[review]` before this Development; if it has not, the
   delivered **Rule markers** and **Marker lookalikes** keep their `review` sentences and keyword unchanged.
 
 ## `CAP-DOCS-document-lookup`
@@ -76,7 +76,7 @@ makes. Decisions: `PADR-bare-planned-markers`, `PADR-blueprint-held-direction`. 
   never changes the exit. Section 4.7: add `RULE_PLANNED_LINKED` (`NOTICE`,
   `devkit_docs.features.evidence.models.errors.RulePlannedLinkedNotice`): a `planned`-marked rule with a counted test
   (3.4 rule 11); `[TARGET]` is `<path>:<line>`. Section 5 example: drop `work=-` and `"work": null`.
-- Token names follow `PROP-opt-in-contract-evidence` (its `linked`/`unlinked` replacement of `implemented` and
+- Token names follow `SPEC-opt-in-contract-evidence` (its `linked`/`unlinked` replacement of `implemented` and
   `unverified`); the planned rule names no token, so it holds under either name set.
 
 ## `CAP-GOV-spec-rules`
@@ -85,7 +85,7 @@ makes. Decisions: `PADR-bare-planned-markers`, `PADR-blueprint-held-direction`. 
   `planned-rule-notices` stays) and drop the `Replaces` sentence.
 - Remove section 3.18 rule 1 **Marker references never block** and rule 3 **Open work is silent**; renumber
   **Never blocking** after rule 2. The section lead names planned and partial markers and planned documents.
-- `SPEC_REVIEW_MALFORMED` follows `PROP-opt-in-contract-evidence` (it retires the code); if it is still emitted when
+- `SPEC_REVIEW_MALFORMED` follows `SPEC-opt-in-contract-evidence` (it retires the code); if it is still emitted when
   this Development starts, rule 2 keeps it.
 
 ## `CAP-DLV-delivery-workflows`
@@ -96,7 +96,7 @@ makes. Decisions: `PADR-bare-planned-markers`, `PADR-blueprint-held-direction`. 
   when it lands, rule 15's `spec-sync` evidence sentence selects "each
   rule the change adds or replaces from its blueprint drafts and each rule whose `[planned]` marker it removes"
   instead of "each rule whose `[planned: <ID>]` marker the change removes", so blueprint-held direction keeps the
-  check (`PADR-blueprint-held-direction` clause 5). `PROP-opt-in-contract-evidence` rewrites the same sentence;
+  check (`PADR-blueprint-held-direction` clause 5). `SPEC-opt-in-contract-evidence` rewrites the same sentence;
   whichever lands second keeps the other's wording and applies only this selection change. If that proposal has
   retired the check, nothing remains to change here; the next `spec-sync` reconcile names that.
 
@@ -127,7 +127,7 @@ makes. Decisions: `PADR-bare-planned-markers`, `PADR-blueprint-held-direction`. 
   MUST read a rule marked `[planned]` or a document with `status: planned` as direction, not drift, and MUST report as
   a finding one whose behavior the implementation already shows (a stale marker); entrypoints and Git age only
   select candidates. These items are unnamed, so they carry no planned marker.
-- Item 3's coverage-gap sentence follows `PROP-opt-in-contract-evidence`.
+- Item 3's coverage-gap sentence follows `SPEC-opt-in-contract-evidence`.
 
 ## Use case, architecture and glossary
 
@@ -139,7 +139,7 @@ makes. Decisions: `PADR-bare-planned-markers`, `PADR-blueprint-held-direction`. 
   decomposition return or the legacy migration turn).
 - `docs/steering/glossary.md`: add **Planned rule**: "A capability rule marked with a bare `[planned]`: direction not
   built yet, implemented only when a task scopes it in; it names no work item." Owner `CAP-DOCS-document-model`.
-  **Rule status** keeps its list (token changes belong to `PROP-opt-in-contract-evidence`).
+  **Rule status** keeps its list (token changes belong to `SPEC-opt-in-contract-evidence`).
 
 ## Decisions
 

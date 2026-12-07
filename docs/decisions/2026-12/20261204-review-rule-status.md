@@ -10,6 +10,9 @@ created_at: 2026-12-04
 
 # [ADR-review-rule-status] Review rule status from an in-text marker
 
+Superseded in part by `ADR-opt-in-contract-links`: Decision Outcome clauses 1 to 4, every decision it holds (marker,
+criterion, status and reports), replaced by clauses 1, 2, 4, 5 and 6; it becomes `status: superseded` when this lands.
+
 ## 1. Context & Problem Statement
 
 `ADR-computed-rule-status` computes a rule's status as `planned`, `partial`, `implemented` or `unverified`, and

@@ -10,7 +10,7 @@ size: M                               # S | M | L | XL (XL: would need two or mo
 planning_effort: medium               # low | medium | high (hint for Planning)
 dev_effort: medium                    # low | medium | high (hint for Development)
 milestone: MS-living-spec-status-simplification
-depends_on: [PROP-opt-in-contract-evidence]
+depends_on: [SPEC-opt-in-contract-evidence]
 boundaries:
   owns:
     - docs/capabilities/documents/CAP-DOCS-contract-evidence.md
@@ -107,7 +107,7 @@ The planned rules and `target-docs.md` hold the contract; the PADRs hold the rea
   computed as if the source had no tests). Any other process or index failure, a path-like command that cannot start
   included, stays `EVIDENCE_SOURCE_FAILED` (exit `2`). The repository's worktree setup becomes `just init` (user
   decision, q2), replacing the user decision of `ADR-evidence-source-failure` clause 3.
-- **Source keys** (`PADR-warning-source-keys`): `PROP-opt-in-contract-evidence` makes an invalid pytest marker
+- **Source keys** (`PADR-warning-source-keys`): `SPEC-opt-in-contract-evidence` makes an invalid pytest marker
   argument the warning `EVIDENCE_MARKER_INVALID` and leaves evidence-source keys to this proposal. Decided: source
   keys degrade too. A key that is not a rule ID, does not resolve or lies outside the source's `capabilities` never
   counts and gets one `EVIDENCE_MARKER_INVALID` per key; `devkit docs evidence` still reports, and no key fails
@@ -118,7 +118,7 @@ The planned rules and `target-docs.md` hold the contract; the PADRs hold the rea
   stale, unresolved or out-of-scope tag or an unavailable source fails CI, and no tag means an empty index that
   passes. A `--source` option for a slim environment, Node in the `workspace` job and a Node-side slug parser were
   rejected.
-- **Dependency** `PROP-opt-in-contract-evidence` (in Planning): the planned rules name no test-dependent status token,
+- **Dependency** `SPEC-opt-in-contract-evidence` (in Planning): the planned rules name no test-dependent status token,
   so they hold under its `linked`/`unlinked` tokens and its `review` retirement. Rule "Source key validation" reuses
   its `EVIDENCE_MARKER_INVALID` warning and the optional `invalid` list of its index format, which exist because it
   lands first. Consumer guidance naming `EVIDENCE_SOURCE_FAILED` stays with that proposal (layer separation).
@@ -136,7 +136,7 @@ The planned rules and `target-docs.md` hold the contract; the PADRs hold the rea
 - **Scope Excluded**: Executing test suites during `devkit docs evidence` collection or storing test-run results in the
   repository.
 - **Scope Excluded**: Redesigning the `devkit-viewer` UI or changing computed status token names (handled in
-  `PROP-opt-in-contract-evidence`).
+  `SPEC-opt-in-contract-evidence`).
 - **Scope Excluded**: Deleting existing ADRs in `docs/decisions/` or rewriting historical `specs/`.
 
 ## 4. Lifecycle & Retirement Criteria

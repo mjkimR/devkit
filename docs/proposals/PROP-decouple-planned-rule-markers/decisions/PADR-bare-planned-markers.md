@@ -24,7 +24,7 @@ The milestone `MS-living-spec-status-simplification` keeps bare `[planned]`, `[p
 `Replaces **<old>**.` and moves active-work visibility to an on-demand overlay computed from work documents
 (`PROP-active-work-cli-overlay`, a `depends_on` prerequisite still in Planning). Without a work ID, the hygiene
 signal "the work that owns this rule ended" disappears, so drift needs other non-blocking signals; contract evidence
-becomes opt-in (`PROP-opt-in-contract-evidence`), so a linked test is a useful but partial signal.
+becomes opt-in (`SPEC-opt-in-contract-evidence`), so a linked test is a useful but partial signal.
 
 At the Planning head no capability rule carries a `[planned` or `[partial` marker (`envelopes/scout-02.yaml`).
 
@@ -110,7 +110,7 @@ Supersedes in part `ADR-rule-show`: clause 3, `work` and `work_status`; clauses 
 - Bad: a stale planned rule is found by heuristics (a counted test, live entrypoints, inventory) rather than by a
   terminal work status.
 - Neutral: `[partial]` and the `Replaces` sentence are unchanged.
-- Follow-up: if `[review]` is still a marker when Development starts (`PROP-opt-in-contract-evidence` not landed),
+- Follow-up: if `[review]` is still a marker when Development starts (`SPEC-opt-in-contract-evidence` not landed),
   the delivered grammar keeps its `review` sentences unchanged.
 
 ## 6. Confirmation

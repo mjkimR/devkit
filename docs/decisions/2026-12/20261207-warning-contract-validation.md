@@ -1,14 +1,14 @@
 ---
-id: PADR-warning-contract-validation
+id: ADR-warning-contract-validation
 title: Contract marker validation warns unless strict
 summary: For contract markers that must never block a test run, we keep the devkit-contract plugin autoloaded and report invalid markers as pytest warnings and index entries unless strict validation is requested, accepting that a stale marker no longer fails a run by default.
-proposal: PROP-opt-in-contract-evidence
+proposal: SPEC-opt-in-contract-evidence
 supersedes: [ADR-contract-marker-plugin, ADR-collected-rule-evidence, ADR-capability-rule-ids]
-status: draft
+status: accepted
 created_at: 2026-12-07
 ---
 
-# [PADR-warning-contract-validation] Contract marker validation warns unless strict
+# [ADR-warning-contract-validation] Contract marker validation warns unless strict
 
 ## 1. Context & Problem Statement
 
@@ -16,7 +16,7 @@ created_at: 2026-12-07
 `contract` marker has an invalid or unresolved argument, in every run of an environment that installs `devkit-docs`,
 consumer projects included. A rule rename in a documentation change therefore stops unrelated test runs at collection,
 in `build-verify` worktrees and in consumer suites, and `devkit docs evidence`, which runs the same collection, fails
-entirely with `EVIDENCE_COLLECTION_FAILED` on one stale marker (`envelopes/scout-01.yaml`). The plugin must stay
+entirely with `EVIDENCE_COLLECTION_FAILED` on one stale marker (historical Git `6de14b893940520a3dfece9c3917b440b549f372:docs/proposals/PROP-opt-in-contract-evidence/envelopes/scout-01.yaml`). The plugin must stay
 autoloaded: twelve package pytest configurations add `--strict-markers` and only `packages/devkit-dist/pyproject.toml`
 declares the marker, so the plugin's registration is what lets every other package run accept it, and those package
 files are outside this change.
@@ -107,7 +107,7 @@ stale test marker; a stale marker now warns, and fails only under strict validat
 - Bad: a project that turns pytest warnings into errors (`-W error`) gets a collection error of the marked module, as
   today, by its own setting; its evidence report is unaffected because index collection issues no warning.
 - Neutral: under `pytest-xdist` each worker collects and relays its own warning, so a summary shows one copy per
-  worker (`materials/options.md`).
+  worker (`docs/materials/2026-12/20261207-opt-in-contract-evidence/options.md`).
 - Risk: `PYTEST_DISABLE_PLUGIN_AUTOLOAD` or the opt-out still drops registration, so a marked module then fails as an
   unregistered marker, as today.
 - Follow-up: `PROP-external-evidence-source-scoping` decides whether an evidence source's invalid keys also degrade to

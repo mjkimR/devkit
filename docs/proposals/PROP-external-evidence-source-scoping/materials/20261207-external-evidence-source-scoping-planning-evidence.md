@@ -48,4 +48,4 @@ Facts read in the worktree of `plan-external-evidence-source-scoping` at `57a8f7
   `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/reconcile-reviewer.md`,
   `docs/capabilities/delivery/CAP-DLV-delivery-workflows.md`,
   `packages/devkit-spec/tests/integration/bundles/spec/test_formal_doc_checkpoints_guidance.py`: owned by
-  `PROP-opt-in-contract-evidence`.
+  `SPEC-opt-in-contract-evidence`.

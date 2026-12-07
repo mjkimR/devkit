@@ -3,7 +3,7 @@ id: PROP-opt-in-contract-evidence-target
 title: Opt-in contract evidence target blueprint
 summary: "Plans the Living Spec changes that rename rule statuses to linked and unlinked, add a per-area status summary, make contract marker validation warn unless strict, retire the review marker, and remove mandatory contract-link obligations."
 status: draft
-proposal: PROP-opt-in-contract-evidence
+proposal: SPEC-opt-in-contract-evidence
 created_at: 2026-12-07
 targets:
   - file: docs/capabilities/documents/CAP-DOCS-contract-evidence.md
@@ -11,10 +11,10 @@ targets:
 
 # [PROP-opt-in-contract-evidence-target] Opt-in contract evidence target blueprint
 
-This is the future contract for `PROP-opt-in-contract-evidence`. The planned rules are written in
+This is the future contract for `SPEC-opt-in-contract-evidence`. The planned rules are written in
 `CAP-DOCS-contract-evidence`: section 3.1 rules 7-10, section 3.2 rule 4, section 3.3 rules 8-9 and section 3.4 rules
-8-9. They cite one another by bold name, so the renumbering below changes no reference inside them. Every other change below is a removal or a non-rule change; the decisions are `PADR-opt-in-contract-links` and
-`PADR-warning-contract-validation`.
+8-9. They cite one another by bold name, so the renumbering below changes no reference inside them. Every other change below is a removal or a non-rule change; the decisions are `ADR-opt-in-contract-links` and
+`ADR-warning-contract-validation`.
 
 ## Before and after
 
@@ -45,7 +45,7 @@ When the planned rules land:
 - Section 3.4: delete **Computed status** and rename **Link-presence status** to it (`computed-status` stays); delete
   **Status selection** and rename **Status selection by link** to it (`status-selection` stays). Remove **Tested review
   marker**, **Review in reports** and **Marker review**: the `review` status, `RULE_REVIEW_TESTED` and the
-  marker-assertion audit retire (`PADR-opt-in-contract-links` clauses 5 and 6). **Status is data** and **No stored
+  marker-assertion audit retire (`ADR-opt-in-contract-links` clauses 5 and 6). **Status is data** and **No stored
   status** stay. Section 3.4 then reads 1 **Computed status**, 2 **Status selection**, 3 **Status is data**, 4 **No
   stored status**; the 4.7 `ARGUMENT_INVALID` row's "(3.4 rule 4)" becomes "(3.4 rule 2)".
 - Section 3.5 **Lookup without collection**: its last clause reads "`linked` and `unlinked` are never shown without a
@@ -98,7 +98,7 @@ When the planned rules land:
 
 - Rule 15 **`activity-effort` sets the review, never the floor**: delete the two sentences from "At every effort the
   implementer's `spec-sync` MUST run `devkit docs evidence`" through "it never blocks reconcile and reads no test
-  results." No sentence replaces them (`PADR-opt-in-contract-links` clause 6). `PROP-decouple-planned-rule-markers`
+  results." No sentence replaces them (`ADR-opt-in-contract-links` clause 6). `PROP-decouple-planned-rule-markers`
   adds its target-document `[planned]` inspection to `spec-sync` and `reconcile-reviewer` separately.
 
 ## `CAP-DLV-drift-reconciliation` (non-rule items of section 3)
@@ -124,7 +124,7 @@ rule line of `docs/capabilities/` opens its text with `[review]`, and `devkit do
 
 ## Decisions
 
-- Handoff promotes `PADR-opt-in-contract-links` and `PADR-warning-contract-validation`.
+- Handoff promotes `ADR-opt-in-contract-links` and `ADR-warning-contract-validation`.
 - Development sets `ADR-review-rule-status` to `status: superseded` with `superseded_by`, and adds the reciprocal
   "Superseded in part by" lines `RULE-decision-supersession` requires to `ADR-computed-rule-status`, `ADR-rule-show`,
   `ADR-contract-marker-plugin`, `ADR-collected-rule-evidence` and `ADR-capability-rule-ids`. No ADR is deleted.
@@ -171,7 +171,7 @@ Development runs `uv run devkit get-context authoring` before editing these.
   (`packages/devkit-docs/tests/integration/features/evidence/test_review_status.py` and the review cases elsewhere);
   a kept test moves to the rule it checks. Markers naming `validation-at-collection`, `computed-status` and
   `status-selection` keep their IDs; their tests change to the new behavior. New planned rules get tests as
-  `PADR-warning-contract-validation` and `PADR-opt-in-contract-links` Confirmation list, links optional.
+  `ADR-warning-contract-validation` and `ADR-opt-in-contract-links` Confirmation list, links optional.
 
 ## Source (no rule IDs)
 
@@ -186,7 +186,7 @@ Development runs `uv run devkit get-context authoring` before editing these.
   `packages/devkit-spec/src/devkit_spec/features/governance/usecases/hygiene.py`: `ReviewMalformedNotice` and the
   `REVIEW` branch removed with the `devkit-docs` keyword, in one task.
 - No `pyproject.toml`, `.github/workflows/ci.yml` or `docs/development/ci-cd.md` changes: this repository adds no
-  strict opt-in, so a broken marker warns here as everywhere (`PADR-warning-contract-validation` clause 8).
+  strict opt-in, so a broken marker warns here as everywhere (`ADR-warning-contract-validation` clause 8).
 
 ## Design, domain and operations
 

@@ -16,7 +16,7 @@ created_at: 2026-12-07
 
 ## 1. Friction / Question (friction, question)
 
-- **Context**: Planning `PROP-opt-in-contract-evidence`, which makes the `devkit-contract` plugin warn instead of
+- **Context**: Planning `SPEC-opt-in-contract-evidence`, which makes the `devkit-contract` plugin warn instead of
   failing collection; a challenger round traced how `devkit rules test` runs shipped rule tests.
 - **Expectation**: a rule's tests "depend on its folder alone" (`RunRuleTestsUseCase` docstring), so they run the same
   in any project that installs the rule.
@@ -35,7 +35,7 @@ created_at: 2026-12-07
 - **Reproduction**: unknown; not run in a consumer project. Derived from source reading.
 - **Expected / Actual**: expected shipped rule tests to pass in a consumer / expected (unverified) collection errors
   today and warnings after the proposal.
-- **Versions**: plan branch of `PROP-opt-in-contract-evidence` at `209ff0796`.
+- **Versions**: plan branch of `SPEC-opt-in-contract-evidence` at `209ff0796`.
 - **Conditions**: a consumer project with installed managed rules running `devkit rules test`.
 - **Workarounds Attempted**: not attempted.
 - **Related Assets**: `packages/devkit/src/devkit_agt/features/rules/usecases/rule_tests.py`,

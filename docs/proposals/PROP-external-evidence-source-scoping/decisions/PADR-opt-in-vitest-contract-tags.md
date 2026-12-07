@@ -15,7 +15,7 @@ created_at: 2026-12-07
 `CAP-VIEW-repository-viewer` rule "Frontend contract tags" requires every frontend test to name the rules it verifies
 (`ADR-vitest-rule-tags` clause 1); the viewer's configuration declares 32 tags beside the tests. Under the opt-in
 direction of `MS-living-spec-status-simplification` (the opt-in contract evidence decision of
-`PROP-opt-in-contract-evidence`), a tag is a link worth keeping, not a duty. `strictTags` already fails a mistyped,
+`SPEC-opt-in-contract-evidence`), a tag is a link worth keeping, not a duty. `strictTags` already fails a mistyped,
 undeclared tag in every `vitest run`, but a declared tag naming a renamed or deleted rule passes Vitest and fails only
 `devkit docs evidence` (`ADR-vitest-rule-tags`, Consequences), which no CI job runs. The CI `viewer` job has Node but
 runs `just init viewer`, an environment without `devkit-docs` and without the test dependencies the pytest collection

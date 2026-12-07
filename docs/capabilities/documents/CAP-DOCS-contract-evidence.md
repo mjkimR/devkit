@@ -76,7 +76,7 @@ project declares that write the index format, which devkit validates and merges 
    `-p no:devkit-contract` in its pytest `addopts` (or by turning plugin autoloading off) and then declares the
    marker in its own `markers`. Every collection error of rule 4 MUST name this opt-out as the fix for a
    project-owned `contract` marker.
-7. **Validation with warnings**: [planned: PROP-opt-in-contract-evidence] Replaces **Validation at collection**. WHEN a
+7. **Validation with warnings**: [planned: SPEC-opt-in-contract-evidence] Replaces **Validation at collection**. WHEN a
    collected item carries a `contract` marker, the plugin MUST validate each argument: one that is missing, a keyword
    argument, not a string or not a rule ID (a document ID without a rule fragment included) is invalid with
    `CONTRACT_MARKER_INVALID`, and one that does not resolve carries the shared resolution's code (`DOCS_ID_UNRESOLVED`
@@ -88,16 +88,16 @@ project declares that write the index format, which devkit validates and merges 
    `pytest.PytestWarning`) per invalid or unresolved argument on its item, reading `<CODE> <node ID>
    argument=<argument>: <message>` with its fix and the opt-out sentence of **Opt-out**, and MUST drop only that
    argument's link: the item stays collected and runs and its other arguments keep their links.
-8. **Escalated warning**: [planned: PROP-opt-in-contract-evidence] IF the project's warning filters (for example
+8. **Escalated warning**: [planned: SPEC-opt-in-contract-evidence] IF the project's warning filters (for example
    `filterwarnings = error` or `-W error`) turn a `ContractMarkerWarning` into an error, THEN the plugin MUST catch it
    and report that argument as **Strict validation** does, as a collection error of the item's module, so the session
    never aborts with an internal error.
-9. **Project lookup warning**: [planned: PROP-opt-in-contract-evidence] WHILE strict validation is off and
+9. **Project lookup warning**: [planned: SPEC-opt-in-contract-evidence] WHILE strict validation is off and
    `--contract-index` is not given, IF the project lookup of **Validation with warnings** fails (for example
    `DEVKIT_ROOT_NESTED`, or no devkit project contains pytest's `rootpath`), THEN the plugin MUST issue one
    `ContractMarkerWarning` per collecting process naming that code, validate no argument and leave every item collected;
    an escalated one is handled as **Escalated warning** states, for each module that carries a marker.
-10. **Strict validation**: [planned: PROP-opt-in-contract-evidence] WHERE `--contract-strict` is given or the boolean
+10. **Strict validation**: [planned: SPEC-opt-in-contract-evidence] WHERE `--contract-strict` is given or the boolean
     ini option `contract_strict` is true, the plugin MUST fail collection on every invalid or unresolved argument and on
     a failing project lookup of **Validation with warnings**, as a collection error of the item's module naming the
     code, the node ID and the argument in the form of 4.1; the run exits non-zero and the module's tests do not run
@@ -116,7 +116,7 @@ project declares that write the index format, which devkit validates and merges 
    every conditional `xfail` counts and is reported `conditional`. Excluded tests stay in the index with `reason`
    `skip` or `xfail`. No test result is read. A skip called inside a test body is invisible to collection, and the
    test counts.
-4. **Invalid arguments in the index**: [planned: PROP-opt-in-contract-evidence] WHILE strict validation is off, WHEN the
+4. **Invalid arguments in the index**: [planned: SPEC-opt-in-contract-evidence] WHILE strict validation is off, WHEN the
    plugin writes the `--contract-index` object, it MUST issue no `ContractMarkerWarning` and MUST carry `invalid`: one
    item per invalid or unresolved argument of **Validation with warnings**, with `node`, `argument`, `code` and
    `message`, in collection order (an empty list when there is none), while `rules` lists every other argument's link, a
@@ -151,12 +151,12 @@ project declares that write the index format, which devkit validates and merges 
    names the text and whose `[FIX]` names the distinct non-empty areas of that selection, sorted; it MUST still
    produce the empty report and exit `0`, `--strict` included (`ARCH-08-1-agent-output` section 6). The match stays
    the one of rule 4: a capability ID area prefix such as `WT` is not matched.
-8. **Area summary**: [planned: PROP-opt-in-contract-evidence] WHEN the report is produced, `devkit docs evidence` MUST
+8. **Area summary**: [planned: SPEC-opt-in-contract-evidence] WHEN the report is produced, `devkit docs evidence` MUST
    count the computed statuses (3.4) of the whole selection after filtering and before paging per capability `area`,
    printing one `[EVIDENCE_AREA: ...]` line per distinct area right before `[EVIDENCE_SUMMARY: ...]` and the same counts
    as the JSON list `summary.areas`, both sorted by area with an empty area first, written `-` in text and `""` in JSON;
    an empty selection prints no area line and an empty list.
-9. **Invalid marker notice**: [planned: PROP-opt-in-contract-evidence] WHEN the pytest index of a `devkit docs evidence`
+9. **Invalid marker notice**: [planned: SPEC-opt-in-contract-evidence] WHEN the pytest index of a `devkit docs evidence`
    call lists `invalid` items (**Invalid arguments in the index**), the command MUST return one warning
    `EVIDENCE_MARKER_INVALID` per item, in index order and whatever the selection, whose message names the argument and
    its code and whose `[TARGET]` is the node ID, and MUST still produce the report without those links.
@@ -203,14 +203,14 @@ project declares that write the index format, which devkit validates and merges 
    assertions with the cited rule's text and report a finding when the test verifies only part of the rule without
    stating the uncovered part, or a different behavior; `implemented` records only that a counted test names the
    rule, not that the test verifies all of it.
-8. **Link-presence status**: [planned: PROP-opt-in-contract-evidence] Replaces **Computed status**. A rule's status MUST
+8. **Link-presence status**: [planned: SPEC-opt-in-contract-evidence] Replaces **Computed status**. A rule's status MUST
    be `planned` when its rule record's `marker` is `planned` (a malformed marker included, `CAP-DOCS-document-model`
    section 3.6), otherwise `partial` when the marker is `partial`, otherwise `linked` when at least one collected test
    of the rule counts (3.2 rule 3, 3.7 rule 3), otherwise `unlinked`. `linked` records only that a counted test names
    the rule, never that the test ran or verifies all of it; neither `linked` nor `unlinked` is shown without a
    collection of every source, and the counts stay beside the status, so a `planned` or `partial` rule with tests
    remains visible.
-9. **Status selection by link**: [planned: PROP-opt-in-contract-evidence] Replaces **Status selection**. `devkit docs
+9. **Status selection by link**: [planned: SPEC-opt-in-contract-evidence] Replaces **Status selection**. `devkit docs
    evidence` MUST accept a repeatable `--status STATUS` naming `linked`, `unlinked`, `planned` or `partial`, keep only
    the rules whose computed status is one of them, and apply it with `--area` and `--uncovered` before paging, so the
    summary, the area lines, `[PAGE: ...]` and `total` count what it keeps; any other value is `ARGUMENT_INVALID` before
@@ -386,7 +386,7 @@ rule IDs in the index format of 4.5; devkit validates and merges what it writes 
 14. **Source key validation**: [planned: PROP-external-evidence-source-scoping] Replaces **Source validation**. IF a
     `rules` key of a source's index is not a rule ID or does not resolve, THEN that key MUST NOT count for any rule,
     and `devkit docs evidence` MUST return one warning `EVIDENCE_MARKER_INVALID` (the invalid-link warning of
-    `PROP-opt-in-contract-evidence`) per such key, whose message names the source, the key and its code
+    `SPEC-opt-in-contract-evidence`) per such key, whose message names the source, the key and its code
     (`CONTRACT_MARKER_INVALID`, or the shared resolution's code of 3.1 rule 4) and whose `[TARGET]` is the first node
     carrying it, and MUST still produce the report; it MUST report an item of the `invalid` list a source's index may
     carry (that proposal's index format) the same way, and never fail with `EVIDENCE_SOURCE_FAILED` for a key.

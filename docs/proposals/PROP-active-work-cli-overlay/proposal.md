@@ -10,7 +10,7 @@ size: M                               # S | M | L | XL (XL: would need two or mo
 planning_effort: medium               # low | medium | high (hint for Planning)
 dev_effort: medium                    # low | medium | high (hint for Development)
 milestone: MS-living-spec-status-simplification
-depends_on: [PROP-opt-in-contract-evidence]
+depends_on: [SPEC-opt-in-contract-evidence]
 boundaries:
   owns:
     - docs/capabilities/documents/CAP-DOCS-document-lookup.md
@@ -133,7 +133,7 @@ The planned rules hold the contract (`target-docs.md` lists them); `PADR-active-
 - **Challenger round 1 folded**: source order per slug (activity branch before the base copy), `via` per path, no
   skipped notice for branches without a unit or outside Git, a proposal suppressed by any spec of its slug, and a
   fixed 5-second budget (`envelopes/challenger-01.yaml`).
-- **Dependency on `PROP-opt-in-contract-evidence`**: assumed that its link-presence token decision (renaming the
+- **Dependency on `SPEC-opt-in-contract-evidence`**: assumed that its link-presence token decision (renaming the
   computed rule statuses and the evidence summary) leaves `show`'s argument and collection rules (section 3.5
   rules 1 and 2) and the `[RULE_SHOW: ...]` summary in place. This proposal adds rules beside them and replaces
   only those two; if that proposal rewrites them first, Development rebases rules 9 and 10 onto its wording without

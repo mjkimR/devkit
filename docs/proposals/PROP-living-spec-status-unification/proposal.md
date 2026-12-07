@@ -121,7 +121,7 @@ aligns `devkit-viewer` status display.
 
 - **Scope Excluded**: Redesigning the `devkit-viewer` UI beyond keeping its status labels and filters consistent with
   the unified Living Spec status model.
-- **Scope Excluded**: Changing contract evidence link-presence tokens (`PROP-opt-in-contract-evidence`), retiring
+- **Scope Excluded**: Changing contract evidence link-presence tokens (`SPEC-opt-in-contract-evidence`), retiring
   `[review]` markers, decoupling `[planned]` markers from work IDs (`PROP-decouple-planned-rule-markers`), or deleting
   existing ADRs / rewriting historical `specs/`.
 
@@ -134,7 +134,7 @@ Decision: `PADR-living-spec-lifecycle-status`. Planned rules and the non-rule ch
   the default status of every Living Spec kind (`kinds.py` rows and the `RULE-spec-format` fix read the kind table's
   `default_status`; the module constant `DEFAULT_STATUS` stays for non-Living-Spec kinds). Every rule of a `planned`
   capability gets the planned status, whatever its marker, not only unmarked rules: a planned document states
-  nothing built, so a `[partial]` marker, or a `[review]` marker until `PROP-opt-in-contract-evidence` retires it,
+  nothing built, so a `[partial]` marker, or a `[review]` marker until `SPEC-opt-in-contract-evidence` retires it,
   inside it must not report a current status (`CAP-DOCS-contract-evidence` rule 8; partial supersession of
   `ADR-review-rule-status` clause 3). Status-aware behavior compares trimmed and case-insensitively.
 - **Q2**: no repository Living Spec document carries a legacy value (all 122 are `active`), so migration is a
@@ -171,7 +171,7 @@ Decision: `PADR-living-spec-lifecycle-status`. Planned rules and the non-rule ch
 - **Boundaries**: added `CAP-DOCS-document-lookup` (its formal-role retirement paragraph and `--history` bullet),
   `CAP-TRACE-code-entrypoints` (the owner of the entrypoint liveness rule), `UC-find-the-right-documents` (extension
   1f) and `packages/devkit-docs/README.md` (its role status sentence).
-- **Siblings**: no `depends_on`; compatibility with `PROP-opt-in-contract-evidence`,
+- **Siblings**: no `depends_on`; compatibility with `SPEC-opt-in-contract-evidence`,
   `PROP-decouple-planned-rule-markers`, `PROP-active-work-cli-overlay` and `PROP-external-evidence-source-scoping`
   is in `target-docs.md`.
 

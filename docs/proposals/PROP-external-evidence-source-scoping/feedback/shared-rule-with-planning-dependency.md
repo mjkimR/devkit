@@ -16,7 +16,7 @@ created_at: 2026-12-07
 
 ## 1. Friction / Question (friction, question)
 
-- **Context**: Planning `PROP-external-evidence-source-scoping`, which depends on `PROP-opt-in-contract-evidence`
+- **Context**: Planning `PROP-external-evidence-source-scoping`, which depends on `SPEC-opt-in-contract-evidence`
   (planned concurrently on its own branch). The new summary bucket `uncollected` needs the sentence "the five status
   counts add up to `rules`" of `CAP-DOCS-contract-evidence` rule "Review in reports" (3.4 rule 3) to include it; the
   dependency is expected to replace that same rule when it retires `review`.
@@ -42,7 +42,7 @@ created_at: 2026-12-07
 - **Conditions**: concurrent Planning of `MS-living-spec-status-simplification` children; `PROP-decouple-planned-rule-markers`
   may change the marker syntax later.
 - **Workarounds Attempted**: the alignment note above; not yet validated by an acceptance.
-- **Related Assets**: `CAP-DOCS-contract-evidence` 3.4 rule 3, `PROP-opt-in-contract-evidence`, planning.md step 3.
+- **Related Assets**: `CAP-DOCS-contract-evidence` 3.4 rule 3, `SPEC-opt-in-contract-evidence`, planning.md step 3.
 
 ## Evidence
 

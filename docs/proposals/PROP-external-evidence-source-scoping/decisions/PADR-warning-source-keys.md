@@ -15,7 +15,7 @@ created_at: 2026-12-07
 `devkit docs evidence` fails with `EVIDENCE_SOURCE_FAILED` (exit `2`) when a source's index holds a `rules` key that
 is not a rule ID or does not resolve (`ADR-external-evidence-sources` clause 3, `ADR-evidence-source-failure`
 clause 1). Clause 3 chose that for parity with the pytest path, where an invalid `contract` marker failed collection.
-The warning validation decision of `PROP-opt-in-contract-evidence` (a dependency, landing first) ends that parity on
+The warning validation decision of `SPEC-opt-in-contract-evidence` (a dependency, landing first) ends that parity on
 the pytest side: an invalid or unresolved marker argument drops its link, the index lists it under `invalid` (a list a
 source's index may omit), and `devkit docs evidence` warns `EVIDENCE_MARKER_INVALID` per item while still reporting.
 That proposal leaves the source keys failing until this one decides. This proposal also adds a third invalid key: a
@@ -55,7 +55,7 @@ Supersedes in part `ADR-evidence-source-failure`: decision 1, so a source key th
    `EVIDENCE_SOURCE_OUT_OF_SCOPE` (`PADR-scoped-evidence-sources` clause 3).
    → CAP-DOCS-contract-evidence (planned) rule "Source scope enforcement" (MUST).
 3. `devkit docs show` returns no `EVIDENCE_MARKER_INVALID` for a source key, as for a pytest argument (the warning
-   validation decision of `PROP-opt-in-contract-evidence`): a dropped key adds nothing to its lookup.
+   validation decision of `SPEC-opt-in-contract-evidence`): a dropped key adds nothing to its lookup.
 4. `EVIDENCE_SOURCE_FAILED` keeps only the broken process and index cases (`PADR-unavailable-evidence-source`
    clause 2).
 
@@ -65,7 +65,7 @@ Supersedes in part `ADR-evidence-source-failure`: decision 1, so a source key th
 - Good: `spec-sync`, `reconcile-reviewer` and other consumers meet one code for an invalid link.
 - Bad: a stale tag passes every non-strict report; the CI `viewer` job's `--strict` step
   (`PADR-opt-in-vitest-contract-tags`) is where it fails, nightly and on release.
-- Bad: if `PROP-opt-in-contract-evidence` is rejected or drops `EVIDENCE_MARKER_INVALID`, this decision has no code to
+- Bad: if `SPEC-opt-in-contract-evidence` is rejected or drops `EVIDENCE_MARKER_INVALID`, this decision has no code to
   reuse and returns to Planning.
 
 ## 6. Confirmation
