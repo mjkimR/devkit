@@ -1402,7 +1402,7 @@
     },
     ".agents/skills/spec/references/milestone-completion.md": {
       "mode": 420,
-      "sha256": "4b9cab432cdfc1225c122c0e596299ed4ffa585c862f4f685f674842dc949264"
+      "sha256": "e89d30dc1ffcc3ee5e406356ffec3566635200ff88863a1f559859b34cae1da2"
     },
     ".agents/skills/spec/references/planning.md": {
       "mode": 420,
@@ -1734,7 +1734,7 @@
     },
     ".claude/skills/spec/references/milestone-completion.md": {
       "mode": 420,
-      "sha256": "4b9cab432cdfc1225c122c0e596299ed4ffa585c862f4f685f674842dc949264"
+      "sha256": "e89d30dc1ffcc3ee5e406356ffec3566635200ff88863a1f559859b34cae1da2"
     },
     ".claude/skills/spec/references/planning.md": {
       "mode": 420,
@@ -2586,7 +2586,7 @@
     },
     ".devkit/managed/spec/skills/spec/references/milestone-completion.md": {
       "mode": 420,
-      "sha256": "4b9cab432cdfc1225c122c0e596299ed4ffa585c862f4f685f674842dc949264"
+      "sha256": "e89d30dc1ffcc3ee5e406356ffec3566635200ff88863a1f559859b34cae1da2"
     },
     ".devkit/managed/spec/skills/spec/references/planning.md": {
       "mode": 420,

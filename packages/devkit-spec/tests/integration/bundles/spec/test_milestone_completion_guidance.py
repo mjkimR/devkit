@@ -175,6 +175,7 @@ def test_close_review_runs_a_non_blocking_anti_rot_review(environment: str) -> N
         "`spec_planned_inventory`",
         "`status: planned` documents",
         "`devkit playbook get maintenance/drift-reconciliation`",
+        "run it once the user confirms",
     )
     assert_rule(
         procedure,

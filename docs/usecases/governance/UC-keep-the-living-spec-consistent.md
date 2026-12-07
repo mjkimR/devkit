@@ -52,8 +52,8 @@ created_at: 2026-10-13
 ## 3. Extensions
 
 - **1a.** The agent prepares a milestone completion candidate: it runs `devkit rules check -p hygiene`, reviews the
-  `SPEC_PLANNED_INVENTORY` notice for planned direction that delivered or dropped work left behind, and runs the
-  `drift-reconciliation` playbook where the `maintenance` bundle is installed; each stale planned item or drift
+  `SPEC_PLANNED_INVENTORY` notice for planned direction that delivered or dropped work left behind, and offers the
+  `drift-reconciliation` playbook where the `maintenance` bundle is installed, running it once the user confirms; each stale planned item or drift
   becomes feedback or follow-up work, and no finding alone holds the milestone open or fails a check
   (`CAP-HARN-agent-guidance`); resumes at step 1.
 - **2a.** The `[tool.docs]` table is malformed: the run fails with `DOCS_CONFIG_INVALID` attributed to the rule,

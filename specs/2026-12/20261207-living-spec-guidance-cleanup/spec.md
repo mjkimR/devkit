@@ -94,7 +94,8 @@ anti-rot extension).
 - **Given** the `spec` skill reference `references/milestone-completion.md`
 - **When** an agent prepares a milestone completion candidate
 - **Then** the reference has it run `devkit rules check -p hygiene` and review the `SPEC_PLANNED_INVENTORY` notice,
-  run the `drift-reconciliation` playbook only where `devkit playbook get maintenance/drift-reconciliation` finds it,
+  offer the `drift-reconciliation` playbook where `devkit playbook get maintenance/drift-reconciliation` finds it and
+  run it once the user confirms,
   report stale planned direction or drift as feedback or follow-up work, and states that such a finding alone keeps
   no milestone open; the milestone guidance test exits `0`.
 
@@ -156,5 +157,8 @@ Planning assumptions A1-A4, checked against the base `9f4bce3ea`:
 - **Inference**: the replacement interface rule takes the place of rule 16 so its ID and position stay; the two
   following adaptive rules renumber, so `ADR-adaptive-doc-first-direction` cites them by rule ID (a reference
   repair, no decision change).
+- **Inference (review-01)**: rule 12 offers `drift-reconciliation` and runs it on the user's confirmation, because
+  the playbook runs only when invoked or confirmed and `CAP-HARN-agent-guidance` rule 7 runs playbooks on
+  confirmation; the review stays non-blocking either way, so the rule's intent is unchanged.
 - **User decision q1** (carried): adaptive development folds the agreed shared-interface note into planned markers
   (`ADR-adaptive-doc-first-direction` option C).
