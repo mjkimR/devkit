@@ -74,7 +74,8 @@ Chosen: B.
    planned rule stays as it is instead of being removed or re-pointed. The `spec-sync` evidence check of
    `CAP-DLV-delivery-workflows` rule 15 selects each rule the change adds or replaces from its blueprint drafts as
    well as each rule whose `[planned]` marker it removes. →
-   `CAP-DLV-delivery-workflows` section 3, rule **Spec-sync settles planned direction in its targets** (MUST).
+   `CAP-DLV-delivery-workflows` section 3, rule **Spec-sync settles planned direction in its targets** (MUST); the
+   evidence-check sentence has no carrier, because `SPEC-opt-in-contract-evidence` retired that check from rule 15.
 6. **Nothing to restore or delete**: a Planning return for decomposition restores no capability file, and a
    supersede or abandon close of an accepted proposal deletes no planned rule, because none was written; a
    rejected Planning branch holds nothing outside the proposal directory. Work started before this decision is the

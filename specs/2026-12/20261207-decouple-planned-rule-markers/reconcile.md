@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-decouple-planned-rule-markers
-status: pending
+status: resolved
 targets:
   - file: docs/architecture/ARCH-04-1-ecosystem-boundaries.md
     resolution: modified
@@ -85,7 +85,8 @@ the replaced names and positions, so the rule IDs `parse-memo`, `rule-markers`, 
 - Decisions: the partial-supersession pointers on `ADR-rule-markers`, `ADR-computed-rule-status`, `ADR-rule-show`,
   `ADR-planned-direction-placement` and `ADR-discard-rejected-planning` were written at handoff and need no change.
   The clause arrows of `ADR-bare-planned-markers` and `ADR-blueprint-held-direction` now name the delivered rules
-  (reference repair; the decisions are unchanged).
+  (reference repair; the decisions are unchanged); clause 5's arrow notes that its evidence-check sentence has no
+  carrier, because `SPEC-opt-in-contract-evidence` retired that check from rule 15 (spec assumption 1).
 
 ## Planned direction in the targets
 

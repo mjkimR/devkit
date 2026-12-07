@@ -2,7 +2,7 @@
 id: SPEC-decouple-planned-rule-markers
 title: Decouple planned rule markers from work IDs and simplify proposal conflict handling
 summary: Make bare [planned] the only planned rule marker and drop work IDs from rule records, references, lookups and handoff, keep proposal rule drafts in target-docs.md until Development, allow Doc-first planned authoring at sdd-session depth, and add non-blocking planned-inventory and drift notices.
-status: in-progress
+status: completed
 created: 2026-12-07
 depends_on:
   - SPEC-active-work-cli-overlay
