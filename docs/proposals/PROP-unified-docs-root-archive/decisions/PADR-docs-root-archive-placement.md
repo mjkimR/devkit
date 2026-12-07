@@ -35,15 +35,17 @@ A retired capability, use case, UX, architecture, design, domain or operations d
 Chosen: one docs-root archive for every terminal document of the eight archivable kinds.
 
 - A retired capability, use case, UX, architecture, design, domain or operations document lives at `<docs-root>/_archive/<kind-directory>/<remainder>`. `<docs-root>` is `docs/` or a registered namespace's `docs/packages/<name>/`, and `<remainder>` is the document's path below the kind directory. → CAP-DOCS-document-model `#archive-placement` (planned, MUST).
-- A done or dropped milestone lives at `<docs-root>/_archive/roadmap/MS-<slug>.md`, and a planned or active one at `<docs-root>/roadmap/MS-<slug>.md`. → CAP-DOCS-document-model Milestone placement (planned, MUST).
+- A done or dropped milestone lives at `<docs-root>/_archive/roadmap/MS-<slug>.md`, and a planned or active one at `<docs-root>/roadmap/MS-<slug>.md`. → CAP-DOCS-document-model `#archive-placement` and `#current-placement` (planned, MUST).
+- An archive holds only the seven Living Spec kind directories and `roadmap/`. Any other indexed document under it is misplaced. → CAP-DOCS-document-model `#archive-directories` (planned, MUST).
 - The archive is two-way: a document lives under `_archive/` exactly when its status is terminal for its kind. No retired Living Spec document is retained in place. → CAP-DOCS-document-model `#archive-placement` and `#current-placement` (planned, MUST).
-- The logical path of a document is its physical path with the `_archive/` segment directly inside its docs root removed. Kind, area, bundle, layout and entrypoint eligibility are judged on the logical path. Reads, returned paths and viewer blobs use the physical path. → CAP-DOCS-document-model `#logical-path` (planned, MUST); CAP-TRACE-code-entrypoints `#entrypoint-bearing-paths` (planned, MUST).
+- The logical path of a document under `<docs-root>/_archive/<directory>/`, for one of those eight directories, is its physical path with that `_archive/` segment removed. Every other path is its own logical path. Kind, area, bundle, layout and entrypoint eligibility are judged on the logical path. Reads, returned paths and viewer blobs use the physical path. → CAP-DOCS-document-model `#logical-path` (planned, MUST); CAP-TRACE-code-entrypoints `#entrypoint-bearing-paths` (planned, MUST).
+- Readers keep discovering milestones at the legacy `<docs-root>/roadmap/_archive/`, and `RULE-id-convention` reports them as misplaced. A project that upgrades devkit before it moves its files loses no milestone from view. → `CAP-VIEW-repository-viewer` section 5 Discovery (planned); CAP-GOV-spec-rules `#placement-by-status` (planned, MUST).
 - The index, identity, aliases, references and history rules are unchanged: an archived document stays in the one repository-wide index, and its namespace follows its physical docs root.
-- `RULE-id-convention` and `RULE-spec-format` scan the archive at every supported docs root. An archived document gets the same finding as its in-place counterpart. → `CAP-GOV-spec-rules` Milestone validation contract and section 3.5 (planned).
+- `RULE-id-convention` and `RULE-spec-format` scan the archive at every supported docs root. An archived document gets the same finding as its in-place counterpart. Placement that disagrees with status is a separate non-fixable error. → CAP-GOV-spec-rules `#archive-scope`, `#placement-by-status` and `#archive-in-scope` (planned, MUST).
 - A completed reconcile target keeps its historical path. If that path is missing, derivation binds the counterpart path across the archive boundary. No reconcile entry gains an `id`. → CAP-TRACE-code-entrypoints `#reconcile-document-side` (planned, MUST).
 - Rule-level replacement stays outside the archive. Delivering a `Replaces` rule deletes the replaced rule, so only the rules of whole archived documents keep resolving by slug.
 
-Supersedes in part `ADR-roadmap-and-milestones-ledger`: the flat-archive clause placing done and dropped milestones in `docs/roadmap/_archive/`.
+Supersedes in part `ADR-roadmap-and-milestones-ledger`: the flat-archive clause placing done and dropped milestones in `docs/roadmap/_archive/`, and the relocation batch clause landing readers before a content-preserving move.
 
 Supersedes in part `ADR-namespace-milestone-roots`: the clause placing a namespace's done or dropped milestones in `docs/packages/<name>/roadmap/_archive/`.
 
@@ -54,7 +56,8 @@ Supersedes in part `ADR-viewer-namespace-roadmap-discovery`: the clause limiting
 - Positive: a directory listing or search scoped to a kind directory returns only current documents, and every archive follows one convention.
 - Positive: the index needs no change. Every reader with a fixed prefix moves to one shared logical-path helper.
 - Negative: every reader with a fixed prefix changes together: governance rules, entrypoint eligibility, derivation, two roadmap readers, the viewer classifiers and the built viewer asset. The ten done milestones move.
-- Risk: if a reader switches in a different commit than the milestone renames, the viewer hides done milestones without an error. The migration commit carries both changes.
+- Risk: a project that upgrades devkit keeps its milestones at the legacy path until it moves them. Readers still discover them there, and `RULE-id-convention` reports each one to move.
+- In this repository, the migration commit carries the renames together with every file that states the milestone archive path, so a revert of that commit is complete.
 - Follow-up: when this decision is promoted, the earlier ADRs gain their "Superseded in part" pointers.
 
 ## 6. Confirmation

@@ -55,11 +55,12 @@ Planning settled every question; the Planning decisions section records the outc
 - Placement:
   - A retired `CAP`, `UC`, `UX`, `ARCH`, `DESIGN`, `DOMAIN` or `OPS` document MUST live at `<docs-root>/_archive/<kind-directory>/<original remainder>`.
   - A planned or active document MUST NOT live under `_archive/`.
-  - Milestones follow the same rule.
+  - Milestones follow the same rule: done or dropped under `<docs-root>/_archive/roadmap/`.
+  - An archive holds only the seven kind directories and `roadmap/`. Any other indexed document under it is misplaced.
 - Every area, bundle and filename below the kind directory is kept.
 - Global files use `docs/_archive/`, and a registered namespace uses `docs/packages/<name>/_archive/`. Namespace membership follows the physical docs root (`CAP-DOCS-namespaces` 3.2).
 
-The *logical path* is the physical path with the one `_archive/` segment directly inside its docs root removed.
+The *logical path* of a file under `<docs-root>/_archive/<directory>/`, for one of those eight directories, is its physical path with that `_archive/` segment removed. Every other path is its own logical path. `docs/_archive/packages/...` therefore never maps into a namespace.
 
 - Kind, area, bundle, layout grammar and entrypoint eligibility are judged on the logical path.
 - Reads, returned paths, reported locations and viewer blobs use the physical path.
@@ -71,7 +72,7 @@ Today `RULE-id-convention` and `RULE-spec-format` select only fixed kind directo
 
 - Both rules scan the archive at every supported docs root and check each file against its logical layout.
 - An archived document gets the same findings and fixes as its in-place counterpart.
-- A new non-fixable `RULE-id-convention` error reports placement that disagrees with status, in either direction. This rule ships to consumer projects: a consumer that keeps a retired document in place gets that error and moves the file.
+- A new non-fixable `RULE-id-convention` error reports placement that disagrees with status in either direction, and any document under an archive outside the eight directories. This rule ships to consumer projects: a consumer that keeps a retired document in place gets that error and moves the file.
 - Entrypoint eligibility (`packages/devkit-docs/src/devkit_docs/features/governance/services/entrypoint_paths.py:27`) uses the logical path, so a retired document keeps its entrypoint checks.
 
 Only whole archived documents keep their rule slugs. A rule replaced inside an active capability is deleted when its `Replaces` draft is delivered (`ADR-planned-direction-placement`). Archive placement does not change that.
@@ -81,14 +82,15 @@ Only whole archived documents keep their rule slugs. A rule replaced inside an a
 - A `DESIGN-<slug>/` bundle moves whole. A DOMAIN or OPS document moves with its adjacent `<ROLE-ID>/artifacts/` subtree.
 - Relative links that cross the moved boundary are repaired in the same commit, and `RULE-markdown-link` reports any that remain broken.
 - `--fix` repairs only Markdown targets with a unique basename. Links to source files, such as those in `DESIGN-proposal-handoff`, are repaired by hand.
-- `git mv` refuses an existing destination, so a collision overwrites nothing.
+- `git mv` refuses an existing file destination. Given an existing directory, it moves the source into that directory, so the author first confirms the destination path does not exist and creates its parent. `RULE-id-convention` reports the nested bundle or duplicate ID a missed check leaves.
+- Links in historical files (completed spec bundles outside `feedback/`, done and dropped milestones) and materials stay as written, as for renames.
 - A partial move stays visible in `git status` and in the placement check.
 
 No archive or restore command is added, and no fix moves a file.
 
 **Spec compatibility.** `reconcile.md` keeps `file` as the historical path, and no entry gains an `id`. When a target file is missing, `devkit spec entrypoints derive` binds its counterpart across the archive boundary, in either direction (`packages/devkit-spec/src/devkit_spec/features/entrypoints/services/derive.py:89`).
 
-The counterpart is unambiguous: both paths would carry the same filename-derived ID, and `RULE-id-convention` already reports duplicates. Completed bundles are never rewritten. At Planning HEAD the only completed targets that move are four milestone paths. Derive already skips them because milestones are not entrypoint-bearing.
+The counterpart is unambiguous: both paths would carry the same filename-derived ID, and `RULE-id-convention` already reports duplicates. Derive counts a bound document once per bundle, even when the bundle lists both its legacy and archived paths. The replacement of `CAP-TRACE-code-entrypoints#document-side` restates every clause still in force. Completed bundles are never rewritten. At Planning HEAD the only completed targets that move are four milestone paths. Derive already skips them because milestones are not entrypoint-bearing.
 
 **Viewer.** `localDocsPath`, `bookGroup`, `isArtifactPath` and `formalArea` classify a document by its logical path (`packages/devkit-viewer/frontend/src/api/identity.ts:13`, `packages/devkit-viewer/frontend/src/api/documents.ts:341`). `supportRoot` and every blob read keep the physical path.
 
@@ -98,15 +100,18 @@ Verify Book grouping, area, namespace, history filtering, ID navigation and supp
 
 Move the ten tracked files from `docs/roadmap/_archive/`. `git ls-files 'docs/roadmap/_archive/MS-*.md' | wc -l` counts 10 at Planning HEAD. Each file keeps its filename, ID, aliases, status, dependencies and completion assertions.
 
-The final wave lands as one migration commit. It holds the renames and these milestone-specific changes:
+Projects that consume devkit keep their milestones at the legacy `<docs-root>/roadmap/_archive/` until they move them. The viewer roadmap readers and the proposal roadmap reader therefore also discover that legacy path, and `RULE-id-convention` reports each such milestone as misplaced. Placement stays required, and no milestone disappears from view after an upgrade.
 
-- the placement predicate (`packages/devkit-docs/src/devkit_docs/features/documents/models/milestones.py:8`);
+The final wave lands as one migration commit. It holds the renames and every file that states the milestone archive path (`target-docs.md`, Roadmap migration), among them:
+
+- the placement predicate (`packages/devkit-docs/src/devkit_docs/features/documents/models/milestones.py:8`), the `RULE-id-convention` milestone remediations, and the milestone history prefix in the index;
+- the milestone template, the two rule guides, the regenerated built viewer asset, and the milestone sections of the Living Spec documents;
 - both viewer roadmap readers (`packages/devkit-viewer/src/devkit_viewer/features/browse/repositories/worktree.py:190`, `packages/devkit-viewer/frontend/src/api/milestones.ts:10`);
 - the proposal roadmap reader (`packages/devkit-spec/src/devkit_spec/features/proposals/usecases/roadmap.py:26`);
 - the Backlog close, drop and reopen guidance (`packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/backlog.md.jinja:80`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/milestone-completion.md:29`);
 - the milestone tests.
 
-Reverting that commit restores the current milestone layout without touching the Living Spec archive. A reader switched apart from the files would hide done milestones in the viewer without an error, so they land together.
+Reverting that commit restores today's milestone layout and its documentation without touching the Living Spec archive. Since the readers also discover the legacy path, no milestone is hidden while files and readers disagree.
 
 Tests cover history enumeration, dependency resolution, placement and reopening at both roots. Supersede in part only the archive-placement clauses of `ADR-roadmap-and-milestones-ledger`, `ADR-namespace-milestone-roots` and `ADR-viewer-namespace-roadmap-discovery`.
 
@@ -131,15 +136,20 @@ High Development effort covers a distributed rule contract that consumer project
 
 Advance to acceptance after Planning settles the open decisions, records the placement change and demonstrates a safe migration order. Hand the accepted proposal to Development through the proposal workflow. If the proposal is rejected, retire the draft through Backlog. Keep the rejection rationale when it represents a lasting decision (`packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/workflows/sdd-proposal.md:109`).
 
-Delivery is complete when all of the following hold on the same checkout:
+Delivery is complete when each of the following passes:
 
-- Kind directories exclude archived files.
-- Archived documents resolve to their physical paths.
-- Governance fixtures report the same findings under both archive roots, plus placement errors in both directions.
-- A completed bundle's legacy reconcile target derives the same document after a move.
-- An archived design keeps its support files attached in the viewer.
-- A citation to a rule of an archived capability resolves.
-- The ten milestones are migrated with unchanged content.
+- **Placement in this repository**: `devkit rules check` reports no placement error on the migrated checkout.
+- **Milestone migration**: `git diff --find-renames=100% --name-status <parent> <migration commit> -- docs/roadmap docs/_archive` lists ten `R100` rows from `docs/roadmap/_archive/` to `docs/_archive/roadmap/`.
+- **Governance fixtures** (`id_convention` and `spec_format` rule tests) at the global root and at a namespace root:
+  - a malformed archived document reports the same finding as in place;
+  - placement errors are reported in both directions;
+  - a document outside the archivable directories is reported;
+  - a legacy-archived milestone is reported but still indexed.
+- **Identity**: a resolve test on an archived capability returns its physical path and resolves a `<CAP ID>#<slug>` citation to the archived rule.
+- **Derive**: a derive test where a completed bundle's legacy target moved to the archive binds the same document once.
+- **Viewer**:
+  - formal-document tests classify an archived design and keep its support files attached;
+  - milestone tests discover the new, namespace and legacy archive paths.
 
 ## Planning decisions
 
@@ -157,4 +167,17 @@ Delivery is complete when all of the following hold on the same checkout:
 - **Links (Q4)**: the mover repairs links. `RULE-markdown-link` and `RULE-document-reference` are the checks, and no link-rewrite tooling is added.
 - **Purge (Q6)**: out of scope.
 - **Milestone path mapping**: for every kind, placement is the logical layout, and a file is archived exactly when its status is terminal. A plain strip fed into the current milestone predicate would reject every migrated file, so the predicate changes in the migration commit.
+- **Challenger round 1 folds** (`challenger-01`):
+  - legacy milestone discovery for upgraded projects;
+  - the complete migration commit list;
+  - an honest destination check in place of the `git mv` collision claim;
+  - archive-directory and logical-path bounds;
+  - the full restatement of `CAP-TRACE-code-entrypoints#document-side`;
+  - the same-kind rename sentence kept;
+  - historical files exempt from link repair;
+  - rule IDs for every placement behavior;
+  - checkable delivery criteria;
+  - the namespace milestone history prefix;
+  - `RULE-traceability-link` added to the logical-path readers;
+  - the relocation batch clause added to the supersession.
 - **Corrected citations**: the Backlog close guidance is at `milestone-completion.md:29`. The size rubric is cited from its source bundle, not from the projected `.agents/` copy.

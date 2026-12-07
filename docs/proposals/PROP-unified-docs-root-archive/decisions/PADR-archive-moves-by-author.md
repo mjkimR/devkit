@@ -29,7 +29,7 @@ A design bundle that moves one directory deeper breaks its outgoing relative lin
 
 ## 3. Considered Options
 
-- **Authored `git mv` in the change that sets the status, guarded by checks (selected)**: reuses the milestone flow. `git mv` refuses an existing destination without `-f`, and a directory rename moves a bundle in one operation. `RULE-id-convention` reports misplacement and `RULE-markdown-link` reports broken relative links. A partial state stays visible in `git status` and in these checks.
+- **Authored `git mv` in the change that sets the status, guarded by checks (selected)**: reuses the milestone flow. `git mv` refuses an existing file destination without `-f`, and a directory rename moves a bundle in one operation. `RULE-id-convention` reports misplacement and `RULE-markdown-link` reports broken relative links. With a directory destination that already exists, `git mv` moves the source into it. The author therefore checks the destination first, and `RULE-id-convention` reports the nested bundle or duplicate ID a missed check leaves. A partial state stays visible in `git status` and in these checks.
 - **`devkit docs archive` and `restore` commands**: retry-safe moves, with link relocation through `relocate_links`. This needs a new write use case, CLI contract, error codes and tests for eight kinds, and it widens a read-only registry, for an operation with no recorded demand.
 - **`devkit rules fix` moves misplaced files**: automatic, but it reverses the no-move contract of rule fixes and could move files silently during hygiene.
 
@@ -38,10 +38,10 @@ A design bundle that moves one directory deeper breaks its outgoing relative lin
 Chosen: the author moves the document with a Git rename in the same commit that changes its status. Placement and link checks catch what the author misses.
 
 - The change that retires or restores a Living Spec document moves it across the archive boundary in the same commit. A design bundle moves whole, and a domain or operations document moves with its `<ROLE-ID>/artifacts/` subtree. Filename, ID and aliases stay the same. → CAP-DOCS-document-model `#archive-moves` (planned, MUST).
-- The move repairs, in the same commit, relative links that cross the moved boundary in either direction. → CAP-DOCS-document-model `#archive-link-repair` (planned, MUST); `RULE-markdown-link` enforces it.
-- A destination that already exists stops the move without overwriting. → CAP-DOCS-document-model `#archive-move-collision` (planned, MUST).
-- `RULE-id-convention` reports a document misplaced in either direction. No rule fix moves it.
-- Milestone close, drop and reopen keep their single Backlog commit, with the destination at the new archive path. → `CAP-HARN-agent-guidance` milestone storage paragraph (planned).
+- The move repairs, in the same commit, the relative links of current files that cross the moved boundary in either direction. Historical files and materials stay as written, as for renames. → CAP-DOCS-document-model `#archive-link-repair` (planned, MUST); `RULE-markdown-link` enforces it.
+- The author confirms the destination path does not exist and creates its parent before the rename. If the destination exists, the move stops without writing. → CAP-DOCS-document-model `#archive-move-destination` (planned, MUST).
+- `RULE-id-convention` reports a document misplaced in either direction. No rule fix moves it. → CAP-GOV-spec-rules `#placement-by-status` (planned, MUST).
+- Milestone close, drop and reopen keep their single Backlog commit, with the destination at the new archive path. → CAP-DOCS-document-model `#archive-moves` (planned, MUST); the `CAP-HARN-agent-guidance` milestone storage paragraph holds no rule ID.
 - No archive, restore or purge command is added. Deleting a document stays governed as it is today.
 
 ## 5. Consequences
