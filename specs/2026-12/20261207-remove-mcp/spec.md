@@ -2,7 +2,7 @@
 id: SPEC-remove-mcp
 title: Remove the MCP surface
 summary: Delete the unused devkit-mcp package, MCP registration and every MCP reference; shared artifacts stay on the devkit shared CLI.
-status: in-progress
+status: completed
 created: 2026-12-07
 related_capabilities:
   - CAP-MCP-runtime-registration

@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-remove-mcp
-status: pending
+status: resolved
 targets:
   - file: docs/designs/delivery/DESIGN-proposal-handoff/design.md
     resolution: modified
