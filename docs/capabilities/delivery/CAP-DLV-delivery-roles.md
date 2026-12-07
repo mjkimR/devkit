@@ -15,6 +15,7 @@ entrypoints:
   - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-delegate/SKILL.md
   - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/development-worker.md.jinja
   - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/implementer.md.jinja
+  - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/decomposer.md
 ---
 
 # [CAP-DLV-delivery-roles] Delivery roles and worker result validation
