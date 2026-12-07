@@ -54,9 +54,9 @@ Supersedes in part `ADR-external-evidence-sources`: decisions 1 and 2, so a sour
    rule arguments. `--uncovered` and `--status` need statuses, so they never narrow the routing.
    → CAP-DOCS-contract-evidence (planned) rule "Scoped source run" (MUST).
 3. A key a scoped source writes whose canonical rule belongs to a capability outside its `capabilities` never counts
-   for any rule and is reported as an invalid key is (today inside `EVIDENCE_SOURCE_FAILED`), labelled
-   `EVIDENCE_SOURCE_OUT_OF_SCOPE`; the invariant that it never counts holds whatever level invalid keys get under the
-   opt-in contract evidence decision of `PROP-opt-in-contract-evidence`.
+   for any rule and is reported as an invalid key is, a warning `EVIDENCE_MARKER_INVALID` with the code
+   `EVIDENCE_SOURCE_OUT_OF_SCOPE` (`PADR-warning-source-keys`); the invariant that it never counts is what keeps a
+   skip sound, whatever level that warning has.
    → CAP-DOCS-contract-evidence (planned) rule "Source scope enforcement" (MUST).
 4. The pytest collection keeps no scope: it always runs, as `ADR-collected-rule-evidence` decides.
 5. This repository scopes the `viewer` source to `CAP-VIEW-repository-viewer`.
@@ -65,8 +65,8 @@ Supersedes in part `ADR-external-evidence-sources`: decisions 1 and 2, so a sour
 
 - Good: a report or lookup outside the viewer's capability runs no Node, in a host without the frontend dependencies
   included.
-- Good: the scope check turns a tag of another capability into a visible report (a failure while invalid keys fail),
-  so the list cannot drift silently.
+- Good: the scope check turns a tag of another capability into a visible warning, and the CI `viewer` job's
+  `--strict` step fails on it, so the list cannot drift silently.
 - Bad: a source whose tests start naming another capability needs its `capabilities` extended in the same change.
 - Bad: `devkit docs evidence` without arguments still selects every capability and runs every source.
 - Follow-up: if a monorepo maintains long `capabilities` lists per package, weigh a namespace shorthand (option C).

@@ -18,7 +18,8 @@ user chose that to keep every status host-independent, accepting Node as a preco
 worktree here (clause 3: `.devkit/config.toml` `[worktree]` `setup = "just init && just viewer install"`). Two
 different situations share that one code: a source whose toolchain is missing on this host (no `node`, no
 `frontend/node_modules`), which says nothing about the tree, and a source that ran and is broken (a crash, a
-malformed index, an unresolved or out-of-scope key), which is a defect of the tree. The first blocks every report on
+malformed index), which is a defect of the tree. An invalid, unresolved or out-of-scope key is neither: it becomes a
+warning (`PADR-warning-source-keys`). The first blocks every report on
 a Python-only host; the second must stay loud. `MS-living-spec-status-simplification` asks for graceful degradation
 when a source is unavailable.
 
@@ -42,7 +43,7 @@ when a source is unavailable.
 
 ## 4. Decision Outcome
 
-Chosen option: A, because it keeps every shown status host-independent (determinism driver) while a Python-only host
+Chosen option: A (the user's choice in this Planning), because it keeps every shown status host-independent (determinism driver) while a Python-only host
 still gets its report (availability driver), a broken source keeps `EVIDENCE_SOURCE_FAILED` (one-code driver), the
 source signals its own unavailability with a fixed exit code (runner-neutral driver), and the warning fails under
 `--strict` (strict driver).
@@ -57,8 +58,8 @@ Supersedes in part `ADR-evidence-source-failure`: decisions 1 and 3, so a source
    declared. The report exits `0`, `1` under `--strict`.
    → CAP-DOCS-contract-evidence (planned) rule "Unavailable source" (MUST).
 2. Any other start failure or non-zero exit and a missing or malformed index still fail with `EVIDENCE_SOURCE_FAILED`
-   (exit `2`), as invalid, unresolved and out-of-scope keys do while the key validation fails, and the first failing
-   step still stops the collection.
+   (exit `2`), and the first failing step still stops the collection; an invalid, unresolved or out-of-scope key is a
+   warning instead (`PADR-warning-source-keys`).
    → CAP-DOCS-contract-evidence (planned) rule "Broken source failure" (MUST).
 3. While a source is unavailable, a selected rule in its scope (every rule when it declares no `capabilities`) keeps
    its computed status only when a counted test or its `planned` or `partial` marker gives it; any other such rule has
@@ -74,9 +75,10 @@ Supersedes in part `ADR-evidence-source-failure`: decisions 1 and 3, so a source
    (MUST).
 6. `scripts/viewer.sh contract-index` exits `69` naming the fix when `node` or `frontend/node_modules` is missing.
    → CAP-VIEW-repository-viewer (planned) rule "Unavailable frontend source" (MUST).
-7. The repository's worktree setup becomes `just init` (proposed; the user decides it in this Planning, since it
-   reverses the user decision of `ADR-evidence-source-failure` clause 3): a worktree that needs the viewer's evidence or frontend
-   checks runs `just viewer install`, which the source's `setup` and the `[FRONTEND_CHECK: ...]` line already name.
+7. The repository's worktree setup becomes `just init` (user decision, replacing the user decision of
+   `ADR-evidence-source-failure` clause 3): a worktree that needs the viewer's evidence or frontend checks runs
+   `just viewer install`, which the source's `setup` and the `[FRONTEND_CHECK: ...]` line already name; until then the
+   viewer rules without a pytest test are `uncollected` there, never `uncovered`.
 
 ## 5. Consequences
 

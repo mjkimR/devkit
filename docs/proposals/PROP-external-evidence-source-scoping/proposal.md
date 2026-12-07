@@ -96,34 +96,39 @@ The planned rules and `target-docs.md` hold the contract; the PADRs hold the rea
   IDs resolved through the shared resolution. `devkit docs evidence` runs a scoped source only when its selection
   after `ID` arguments and `--area` holds one of them (`--uncovered` and `--status` need statuses, so they never
   narrow routing); `devkit docs show` uses its rule arguments' capabilities. A key outside the scope never counts and
-  is reported like an invalid key, so a skip can never hide evidence whatever level invalid keys get. An unscoped source and the pytest collection always run. `areas`, `namespaces`
+  is reported like an invalid key (code `EVIDENCE_SOURCE_OUT_OF_SCOPE`), so a skip can never hide evidence. An unscoped source and the pytest collection always run. `areas`, `namespaces`
   and a `--source` option were weighed and rejected (no registry for areas, namespaces do not fit global
   capabilities, a caller-chosen source set makes statuses depend on the caller). `CAP-DOCS-namespaces` is unaffected
   (it checks only the `evidence` table shape) and left `boundaries.owns`.
 - **Q2, degradation** (`PADR-unavailable-evidence-source`): a source is unavailable when it exits `69` or its bare
   command name is not on `PATH`; the report continues with warning `EVIDENCE_SOURCE_UNAVAILABLE` (exit `0`, `1` under
   `--strict`), and a rule in that source's scope with no counted test and no `planned` or `partial` marker gets no
-  status, counts under the always-present `uncollected` and leaves `uncovered`. Any other source failure, a path-like
-  command that cannot start included, stays `EVIDENCE_SOURCE_FAILED` (exit `2`). Open for the user: q1 (no status
-  versus statuses computed as if the source had no tests) and q2 (drop `just viewer install` from the worktree setup,
-  reversing the user decision of `ADR-evidence-source-failure` clause 3).
+  status, counts under the always-present `uncollected` and leaves `uncovered` (user decision, q1, over statuses
+  computed as if the source had no tests). Any other process or index failure, a path-like command that cannot start
+  included, stays `EVIDENCE_SOURCE_FAILED` (exit `2`). The repository's worktree setup becomes `just init` (user
+  decision, q2), replacing the user decision of `ADR-evidence-source-failure` clause 3.
+- **Source keys** (`PADR-warning-source-keys`): `PROP-opt-in-contract-evidence` makes an invalid pytest marker
+  argument the warning `EVIDENCE_MARKER_INVALID` and leaves evidence-source keys to this proposal. Decided: source
+  keys degrade too. A key that is not a rule ID, does not resolve or lies outside the source's `capabilities` never
+  counts and gets one `EVIDENCE_MARKER_INVALID` per key; `devkit docs evidence` still reports, and no key fails
+  `EVIDENCE_SOURCE_FAILED`. Keeping the failure was rejected: a stale frontend tag would block every local report
+  while a stale pytest marker only warns. The CI step's `--strict` still fails on it.
 - **Q3, Vitest tags** (`PADR-opt-in-vitest-contract-tags`): tags become optional (`MAY`); the CI `viewer` job syncs
   the full workspace (`just init`) and runs `devkit docs evidence` under `--strict` after `just viewer install`, so a
   stale, unresolved or out-of-scope tag or an unavailable source fails CI, and no tag means an empty index that
   passes. A `--source` option for a slim environment, Node in the `workspace` job and a Node-side slug parser were
   rejected.
 - **Dependency** `PROP-opt-in-contract-evidence` (in Planning): the planned rules name no test-dependent status token,
-  so they hold whether that proposal's link-presence token decision (`linked`/`unlinked`) and its `review` retirement
-  land first or not; assumption: it keeps `devkit docs evidence` failing on an invalid collected rule ID (if it makes
-  that a warning, the source key rules follow it and the CI step's `--strict` still catches it). Consumer guidance
-  naming `EVIDENCE_SOURCE_FAILED` stays with that proposal (layer separation).
+  so they hold under its `linked`/`unlinked` tokens and its `review` retirement. Rule "Source key validation" reuses
+  its `EVIDENCE_MARKER_INVALID` warning and the optional `invalid` list of its index format, which exist because it
+  lands first. Consumer guidance naming `EVIDENCE_SOURCE_FAILED` stays with that proposal (layer separation).
 - **Boundary**: added `docs/development/ci-cd.md`, `docs/development/reference/viewer.md`,
   `guides/INSTALL_GUIDE.md` and `packages/devkit/tests/integration/package/test_viewer_script.py`, which describe or
   test what changes; added conditionally (only if they still name `EVIDENCE_SOURCE_FAILED` as a skip cause when
   Development starts) `CAP-DLV-delivery-workflows`, the `spec-sync` skill, the `reconcile-reviewer` role, their
   guidance test and the bundle receipt `.devkit/installation.json`.
-- **Challenger round 1** (`envelopes/challenger-01.yaml`): findings 1, 2, 4, 5, 6 and 7 folded; finding 3 is question
-  q2; finding 8 (a Node older than `engines`) waived: it fails today too, and checking `engines` in `viewer.sh` adds a
+- **Challenger round 1** (`envelopes/challenger-01.yaml`): findings 1, 2, 4, 5, 6 and 7 folded; finding 3 settled by
+  the answer to q2; finding 8 (a Node older than `engines`) waived: it fails today too, and checking `engines` in `viewer.sh` adds a
   semver parser for a rare host.
 
 ### Non-Goals

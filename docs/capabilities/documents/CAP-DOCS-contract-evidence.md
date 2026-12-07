@@ -269,9 +269,8 @@ rule IDs in the index format of 4.5; devkit validates and merges what it writes 
    directory before exiting, whatever happened.
 9. **Source scope enforcement**: [planned: PROP-external-evidence-source-scoping] IF a source that declares
    `capabilities` writes a `rules` key whose canonical rule belongs to a capability outside them, THEN that key MUST
-   NOT count for any rule, and the command MUST report it as rule 4 reports an invalid key, labelled
-   `EVIDENCE_SOURCE_OUT_OF_SCOPE` with the first node carrying it, so a source skipped by rule 8 can never have held
-   evidence of a selected rule.
+   NOT count for any rule, and the command MUST report it as rule 14 reports an invalid key, with the code
+   `EVIDENCE_SOURCE_OUT_OF_SCOPE`, so a source skipped by rule 8 can never have held evidence of a selected rule.
 10. **Broken source failure**: [planned: PROP-external-evidence-source-scoping] Replaces **Source failure**. IF a
     source's command cannot start while it is not unavailable (rule 11), exits other than `0` and `69`, or exits `0`
     and leaves at `DEVKIT_CONTRACT_INDEX` no file or one that is not a valid object of the 4.5 format, THEN
@@ -293,6 +292,15 @@ rule IDs in the index format of 4.5; devkit validates and merges what it writes 
     always report `uncollected=<n>` after the status counts in `[EVIDENCE_SUMMARY: ...]` and `"uncollected"` in the
     JSON `summary`, `0` when no source is unavailable, so the status counts and `uncollected` add up to `rules`; an
     uncollected rule counts as neither `covered` nor `uncovered`, and `--uncovered` does not keep it.
+14. **Source key validation**: [planned: PROP-external-evidence-source-scoping] Replaces **Source validation**. IF a
+    `rules` key of a source's index is not a rule ID or does not resolve, THEN that key MUST NOT count for any rule,
+    and `devkit docs evidence` MUST return one warning `EVIDENCE_MARKER_INVALID` (the invalid-link warning of
+    `PROP-opt-in-contract-evidence`) per such key, whose message names the source, the key and its code
+    (`CONTRACT_MARKER_INVALID`, or the shared resolution's code of 3.1 rule 4) and whose `[TARGET]` is the first node
+    carrying it, and MUST still produce the report; it MUST report an item of the `invalid` list a source's index may
+    carry (that proposal's index format) the same way, and never fail with `EVIDENCE_SOURCE_FAILED` for a key.
+    `devkit docs show` returns no such warning. A key written with a document alias MUST count under its canonical
+    rule ID (3.1 rule 5), and a test listed under two keys of one rule MUST count once.
 
 ## 4. Interfaces & Data Contracts
 
