@@ -1219,7 +1219,7 @@
     },
     ".agents/skills/spec-delegate/SKILL.md": {
       "mode": 420,
-      "sha256": "ef5e9c5f8099ba10c58931036ff0e760fae40be84973bcaa230585675140e810"
+      "sha256": "c7403514f6670e899dc1d8cd8777d4385f461f67c67e670d5fb95238ee8c0518"
     },
     ".agents/skills/spec-delegate/references/hosts.md": {
       "mode": 420,
@@ -1551,7 +1551,7 @@
     },
     ".claude/skills/spec-delegate/SKILL.md": {
       "mode": 420,
-      "sha256": "ef5e9c5f8099ba10c58931036ff0e760fae40be84973bcaa230585675140e810"
+      "sha256": "c7403514f6670e899dc1d8cd8777d4385f461f67c67e670d5fb95238ee8c0518"
     },
     ".claude/skills/spec-delegate/references/hosts.md": {
       "mode": 420,
@@ -2443,7 +2443,7 @@
     },
     ".devkit/managed/spec/skills/spec-delegate/SKILL.md": {
       "mode": 420,
-      "sha256": "ef5e9c5f8099ba10c58931036ff0e760fae40be84973bcaa230585675140e810"
+      "sha256": "c7403514f6670e899dc1d8cd8777d4385f461f67c67e670d5fb95238ee8c0518"
     },
     ".devkit/managed/spec/skills/spec-delegate/references/hosts.md": {
       "mode": 420,
