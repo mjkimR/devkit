@@ -55,7 +55,8 @@ When the planned rules land:
   Section 1 no longer says the plugin fails collection or that the evidence is exactly what collection validated.
 - Section 4.1 table: add `--contract-strict` (any run) and the ini option `contract_strict = true`; the text after the
   table gives the warning form `<CODE> <node ID> argument=<argument>: <message>` with its `fix:` line and the opt-out
-  sentence, and says the collection-error form applies under strict validation.
+  sentence, and says the collection-error form applies under strict validation or when the project's warning filters escalate
+  the warning (**Escalated warning**).
 - Section 4.3: `[RULE_EVIDENCE: ...]` reads `marker=planned|partial|-`; a new line
   `[EVIDENCE_AREA: <area|-> rules=<n> linked=<n> unlinked=<n> planned=<n> partial=<n>]` precedes the summary;
   `[EVIDENCE_SUMMARY: rules=<n> covered=<n> uncovered=<n> linked=<n> unlinked=<n> planned=<n> partial=<n>
@@ -69,7 +70,8 @@ When the planned rules land:
   pytest run with an invalid marker exits by its test results, non-zero only under strict validation or when the
   project's warning filters escalate the warning (**Escalated warning**).
 - Section 4.7: the `CONTRACT_MARKER_INVALID` row says the code is a `ContractMarkerWarning` by default and a
-  collection error under strict validation; add `EVIDENCE_MARKER_INVALID` (`WARNING`,
+  collection error under strict validation or when the project's warning filters escalate it (**Escalated warning**);
+  add `EVIDENCE_MARKER_INVALID` (`WARNING`,
   `devkit_docs.features.evidence.models.errors.EvidenceMarkerInvalidWarning`, `evidence`: an `invalid` index item,
   section 3.3 rule 9, `[TARGET]` the node ID); delete the `RULE_REVIEW_TESTED` row; the `ARGUMENT_INVALID` row names
   the retired `--status` values.
@@ -183,7 +185,9 @@ Development runs `uv run devkit get-context authoring` before editing these.
 - `packages/devkit-spec/src/devkit_spec/base/errors.py` and
   `packages/devkit-spec/src/devkit_spec/features/governance/usecases/hygiene.py`: `ReviewMalformedNotice` and the
   `REVIEW` branch removed with the `devkit-docs` keyword, in one task.
-- No `pyproject.toml` changes unless the user's answer selects a repository strict opt-in.
+- No `pyproject.toml` changes. Only if the user's answer opts this repository into strict validation:
+  `.github/workflows/ci.yml` (the `just test` step sets `PYTEST_ADDOPTS=--contract-strict`) and the Test Suite row of
+  `docs/development/ci-cd.md`, both then added to `boundaries.owns`.
 
 ## Design, domain and operations
 

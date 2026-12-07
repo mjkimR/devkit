@@ -31,7 +31,6 @@ boundaries:
     - packages/devkit-spec/tests/
     - packages/devkit-catalog/src/devkit_catalog/maintenance/
     - packages/devkit-catalog/tests/
-    - pyproject.toml
   excludes:
     - specs/
 task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>

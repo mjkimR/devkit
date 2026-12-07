@@ -80,7 +80,9 @@ every run and report (second driver), and needs no configuration change (third d
    proposal's question selects one; that opt-in would be the CI `just test` step setting
    `PYTEST_ADDOPTS=--contract-strict` in `.github/workflows/ci.yml` (added to `boundaries.owns`), which reaches root
    and package-directory runs alike; never the `just test-dist` step, whose environment has no plugin to know the
-   option. A
+   option. That CI runs only nightly, on manual dispatch and at release, never on push or pull request, so a stale
+   marker turns it red only after it lands; before landing the signal stays the warning and `EVIDENCE_MARKER_INVALID`.
+   Nested pytest runs of that step (the `devkit rules test` runner passes its environment) inherit the option. A
    root ini `contract_strict = true` is not offered: `devkit docs evidence` runs under the root configuration and
    would fail on one stale marker again (clause 7).
 9. **Consumer note**: the upgrade bullets of `guides/INSTALL_GUIDE.md` and the `devkit-docs` README say that an invalid
@@ -90,7 +92,7 @@ every run and report (second driver), and needs no configuration change (third d
    project.
 
 Supersedes in part `ADR-contract-marker-plugin`: Decision Outcome clause 4 and the failure parts of clause 5, which now
-hold only under strict validation, and clause 9, the consumer note. Its registration, activation, lazy loading, opt-out,
+hold only under strict validation or when the project's warning filters escalate the warning (Escalated warning), and clause 9, the consumer note. Its registration, activation, lazy loading, opt-out,
 configuration and plugin-disabled clauses remain in force.
 
 Supersedes in part `ADR-collected-rule-evidence`: Decision Outcome clause 1, the index contents, which gain `invalid`.
