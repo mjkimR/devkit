@@ -1,0 +1,32 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T08:30:09.411674Z'
+status: completed
+summary: 'Nested reconcile-reviewer pass (emulated on the host reconcile-reviewer type with the worktree role file and reviewer limit): all 12 targets agree with code and spec; removed-path table and formal_docs reasons hold; one stale P2 sentence and one P3 incomplete install-guide row.'
+findings:
+- issue: CAP-DLV-delivery-roles 4.1 still says a projected role receives only the per-call payload, contradicting rule 9 Spawn by role file, where the caller also passes the role file path.
+  evidence: docs/capabilities/delivery/CAP-DLV-delivery-roles.md:332-334; same file rule 9; spec-delegate references/hosts.md.jinja
+  failure_condition: A reader delegating a spec role-file role by that paragraph sends only the payload, so the generic subagent never loads the spec procedure.
+  suggested_action: State that a subagent contract receives only the payload and a role file's subagent also receives the role file's absolute path.
+  resolution: open
+  severity: P2
+- issue: The install guide SDD row and the devkit-spec README say docs:core supplies writing instructions and document rules but not that the spec role files run on its generic subagents.
+  evidence: guides/install/bundle-recommendations.md:33; packages/devkit-spec/README.md:122
+  failure_condition: An installer reading only that row cannot tell that deselecting docs leaves the spec reviewers, scout and implementer without a subagent (validate reports ROLE_SUBAGENT_UNKNOWN).
+  suggested_action: Add that docs:core also supplies the generic subagents the spec role files run on.
+  resolution: open
+  severity: P3
+assumptions:
+- 'Snapshot pair 3d7e09463 before and after: unchanged, HEAD unchanged'
+- Library API changes (Workspace.roles returning RoleContract) have no Living Spec owner documenting the old signature
+unverified_areas:
+- Text-mode rendering of ROLE_FILE_CONFLICT and ROLE_SUBAGENT_UNKNOWN by workflow validate
+- A receipt listing both the managed and the override role file of one bundle (first path kept)
+checks:
+  lint: PASS rules check --ci --base 3c28dc185
+diff_scope:
+  base: 3c28dc185a9faaeb10a2e44e708c6a54cd465485
+  head: d96f387e9e10b4ea251a2bdeba87e9c3bbe5480b
+activity_effort: medium

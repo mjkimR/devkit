@@ -14,7 +14,8 @@ entrypoints:
   - packages/devkit-spec/src/devkit_spec/features/worker/cli/commands.py
   - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-delegate/SKILL.md
   - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/development-worker.md.jinja
-  - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/implementer.md.jinja
+  - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/roles/implementer.md
+  - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/roles/code-reviewer.md
   - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/decomposer.md
 ---
 
@@ -59,19 +60,32 @@ acceptance of worker results; `devkit spec worker inspect` supplies read-only ev
    and a `code-reviewer` lens writes probes only in its own lens subdirectory of the round's probe path, which no
    sibling reads. Lens leaves are siblings at leaf depth; the chain stays Host → activity worker → leaf.
    Evidence: `packages/devkit-spec/tests/integration/bundles/spec/test_review_fanout_guidance.py`.
+8. **Spec role files**: The `spec` bundle MUST ship role files for `challenger`, `code-reviewer`, `scout`,
+   `implementer`, `reconcile-reviewer` and `ux-reviewer`, each directing the child to run `devkit get-context spec`
+   once and return the fields of its envelope kind; the envelope kinds stay `challenger`, `review`, `scout`,
+   `reconcile-check` and `ux-review`, the `code-reviewer` role file keeps its probe path, and the implementer keeps
+   its factual return.
+   `packages/devkit-spec/tests/integration/bundles/spec/test_role_contracts.py`.
+9. **Spawn by role file**: WHEN delegating a role that `[DELEGATE]` resolves to a role file, the caller MUST read host
+   status and `x-git-actions` from the contract of the subagent the line names, spawn that subagent and pass the
+   absolute role file path with the per-call payload.
+   `packages/devkit-spec/tests/integration/bundles/spec/test_role_contracts.py`.
 
 ## 4. Interfaces & Data Contracts
 
 ### 4.1 Role Contracts
 
-One Markdown contract per role in devkit's
-`CAP-DIST-agent-projections`:
-`role`, `title`, `description`, an optional `skill` and a `hosts` block for `claude-code`, `codex` and `antigravity`.
-Extension keys devkit does not interpret: `x-execution` (`isolated`), `x-invocation` (`optional`) and
-`x-git-actions` (`[read]` for support roles and the file-editing implementer, `[read, commit]` for the two workers and `[read, lifecycle]`
-for git-operator, whose lifecycle effects are bounded by the current job).
+One Markdown role file per spec support role (`CAP-DIST-agent-projections`), spawned on the generic subagent its
+frontmatter names; `planning-worker`, `development-worker`, `git-operator`, `triage` and `decomposer` stay spec
+subagent contracts. A role file declares `role`, `subagent` and an optional `skill`, and lands at
+`.devkit/managed/spec/roles/<role>.md`. A subagent contract declares `role`, `title`, `description`, an optional
+`skill` and a `hosts` block for `claude-code`, `codex` and `antigravity`. Extension keys devkit does not interpret:
+the spec subagent contracts declare `x-execution` (`isolated`), `x-invocation` (`optional`) and `x-git-actions`
+(`[read]` for the Backlog roles, `[read, commit]` for the two workers and `[read, lifecycle]` for git-operator, whose
+lifecycle effects are bounded by the current job); the generic subagents declare only `x-git-actions: [read]`.
 
-The source scout contract selects `level: compact`; it requests Haiku, Luna or Flash with effort omitted.
+The generic `scout` subagent selects `level: compact`; it requests Haiku, Luna or Flash with effort omitted. Roles
+on one generic subagent share its model level, so the four spec reviewers share `docs:reviewer`.
 The git-operator contract selects `level: lean`: Sonnet medium, gpt-6.1-terra medium and Flash with effort omitted.
 All other shipped roles omit neutral level, model, effort and `x-model-profile` settings and inherit through
 native host defaults. Projects can override or reset role levels in `.devkit/config.toml`.
@@ -80,31 +94,26 @@ exception, the original five presets and lean. `ADR-delivery-approval-and-lifecy
 supersedes only the scout-only source-level restriction for git-operator. No model level changes `activity-effort`, write scope or verification gates.
 `packages/devkit-spec/tests/integration/bundles/spec/test_role_contracts.py` checks every shipped role.
 
-| Role | Skill | Default model level / effort | Writes | Envelope kind |
-| --- | --- | --- | --- | --- |
-| `challenger` | none: the procedure is in the contract | inherit | nothing | `challenger` |
-| `reconcile-reviewer` | `spec-sync` | inherit | nothing: verifies the implementer's reconcile at `medium`/`high`, subject to `CAP-DLV-delivery-workflows` rule 15 | `reconcile-check` |
-| `code-reviewer` | `spec-review` | inherit | nothing but throwaway probe tests in its round's own subdirectory, or its lens's subdirectory within it, of the ignored probe path the payload names, read by no other round, left for worktree removal and never the unit's tests: verifies implementation against requirements and checks | `review`, `reverify`, or a message for a session |
-| `scout` | none: the procedure is in the contract | compact / inherited | nothing, or the proposal's `materials/` on request | `scout` |
-| `ux-reviewer` | `spec-ux-review` | inherit | nothing: walks the use cases through the drafted screens and scores the rubric, before code, as an optional delegation | `ux-review` |
-| `triage` | none: the contract cites `feedback-hygiene` Steps 1 and 2 | inherit | nothing: groups open feedback and recommends a destination per group, in Backlog | none: a message |
-| `decomposer` | none: the contract cites the `spec` skill's `references/backlog.md` | inherit | nothing: proposes a split of one draft into children with provenance, edges and an exit, in Backlog, by independent goals or task kinds and never to reach a size; assigns each design item of the parent (a code change, a guidance change, an ADR revision) to exactly one child, any other child whose scope touches it naming it as a Non-Goal citing the owning child (shared `boundaries.owns` paths may remain); children carry the parent's evidence pointers and any advisory `size` | none: a message |
-| `implementer` | none: the procedure is in the contract | inherit | assigned literal paths in the activity checkout | none: a factual return to the orchestrator |
-| `planning-worker` | none: the procedure is in `spec/references/planning.md`, which the contract cites | inherit | the proposal directory and a new follow-up draft proposal, in its `plan-` worktree, committed | `worker` (its own) |
-| `git-operator` | none: operating reference in spec-orchestrate | lean / medium where supported; Flash effort omitted | exact guarded lifecycle effects in the current Host job; no production authoring | none: concise role message |
-| `development-worker` | none: the procedure is in the contract | inherit | the unit's write scope in its `dev-` worktree, committed at every stage boundary | `worker` (its own) and the stage envelopes |
+The `Skill` column reads from the role file or contract.
 
-The core preset ships `implementer` as an optional isolated role with read-only Git authority. The leaf cannot
-delegate, stage, commit or write Unit records. Shared formatting, sync, builds and generation belong to the
-orchestrator. The host projections provide these settings:
+| Role | Subagent | Skill | Default model level / effort | Writes | Envelope kind |
+| --- | --- | --- | --- | --- | --- |
+| `challenger` | `reviewer` | none: the procedure is in the role file or contract | inherit | nothing | `challenger` |
+| `reconcile-reviewer` | `reviewer` | `spec-sync` | inherit | nothing: verifies the implementer's reconcile at `medium`/`high`, subject to `CAP-DLV-delivery-workflows` rule 15 | `reconcile-check` |
+| `code-reviewer` | `reviewer` | `spec-review` | inherit | nothing but throwaway probe tests in its round's own subdirectory, or its lens's subdirectory within it, of the ignored probe path the payload names, read by no other round, left for worktree removal and never the unit's tests: verifies implementation against requirements and checks | `review`, `reverify`, or a message for a session |
+| `scout` | `scout` | none: the procedure is in the role file or contract | compact / inherited | nothing, or the proposal's `materials/` on request | `scout` |
+| `ux-reviewer` | `reviewer` | `spec-ux-review` | inherit | nothing: walks the use cases through the drafted screens and scores the rubric, before code, as an optional delegation | `ux-review` |
+| `triage` | its own contract | none: the contract cites `feedback-hygiene` Steps 1 and 2 | inherit | nothing: groups open feedback and recommends a destination per group, in Backlog | none: a message |
+| `decomposer` | its own contract | none: the contract cites the `spec` skill's `references/backlog.md` | inherit | nothing: proposes a split of one draft into children with provenance, edges and an exit, in Backlog, by independent goals or task kinds and never to reach a size; assigns each design item of the parent (a code change, a guidance change, an ADR revision) to exactly one child, any other child whose scope touches it naming it as a Non-Goal citing the owning child (shared `boundaries.owns` paths may remain); children carry the parent's evidence pointers and any advisory `size` | none: a message |
+| `implementer` | `implementer` | none: the procedure is in the role file or contract | inherit | assigned literal paths in the activity checkout | none: a factual return to the orchestrator |
+| `planning-worker` | its own contract | none: the procedure is in `spec/references/planning.md`, which the contract cites | inherit | the proposal directory and a new follow-up draft proposal, in its `plan-` worktree, committed | `worker` (its own) |
+| `git-operator` | its own contract | none: operating reference in spec-orchestrate | lean / medium where supported; Flash effort omitted | exact guarded lifecycle effects in the current Host job; no production authoring | none: concise role message |
+| `development-worker` | its own contract | none: the procedure is in the role file or contract | inherit | the unit's write scope in its `dev-` worktree, committed at every stage boundary | `worker` (its own) and the stage envelopes |
 
-| Host | Contract status and projected file | Settings |
-| --- | --- | --- |
-| Claude Code | emulated, `.claude/agents/implementer.md` | `tools: [Read, Grep, Glob, Write, Edit, Bash]` |
-| Codex | emulated, `.codex/agents/implementer.toml` | `sandbox_mode = "workspace-write"`, no projected tools list |
-| Antigravity | unverified, `.agents/agents/implementer.md` | `tools: [view_file, grep_search, replace_file_content, run_command]`, `commandExecutionPolicy: sandbox`, `subagent: true`, `mainAgent: false` |
-
-These settings do not establish per-file confinement or writer attribution. The orchestrator may dispatch
+The core preset ships the `implementer` role file as an optional isolated role on the generic `implementer`
+subagent, with read-only Git authority. The leaf cannot delegate, stage, commit or write Unit records. Shared
+formatting, sync, builds and generation belong to the orchestrator. The host settings of the generic subagent are in
+`CAP-DIST-agent-projections`. These settings do not establish per-file confinement or writer attribution. The orchestrator may dispatch
 canonically disjoint assignments concurrently on emulated hosts under `CAP-DLV-delivery-workflows`. It narrows
 overlaps or serializes them. Without nested leaf invocation, the Host can delegate directly, or the activity worker
 executes sequentially. Host → activity worker → leaf is the deepest chain. Planning can dispatch parallel read-only
@@ -113,7 +122,7 @@ reconcile-check or challenger pass may run as concurrent lens leaves of one role
 `CAP-DLV-delivery-workflows`. Development assigns
 editing leaves and commissions code and reconcile review independently under `CAP-DLV-delivery-workflows`.
 
-The contract body is the role's prompt and holds only what the role needs: purpose, input fields, return fields,
+The role file or contract body is the role's assignment contract and holds only what the role needs: purpose, input fields, return fields,
 write boundaries, failure handling and, for a role whose procedure no main session runs (`challenger`, `scout`, the
 `development-worker`), the procedure itself; `triage` and `decomposer` cite by managed path the procedure a main
 session also runs (`feedback-hygiene`, the Backlog reference). Planning runs in a main session in `direct` mode, so its ordered steps
@@ -320,8 +329,9 @@ user's request to split or a screen that found separate goals; the Host verifies
 the role in the Backlog commit body, with no envelope. Implementation stages keep
 `role: developer`; the orchestration mode hands their turn to a worker. `[DELEGATE: role=<role> isolation=...]` in
 `next` names the role; `spec-delegate` decides between a host subagent and a main-session substitute and records the
-choice. A projected role receives only the per-call payload, since the host loads the contract body as its system
-prompt.
+choice. A projected subagent contract receives only the per-call payload, since the host loads its body as the system
+prompt; for a role file, the caller also passes the role file's absolute path to its subagent (**Spawn by role
+file**).
 
 ### 4.2 Worker result inspection
 

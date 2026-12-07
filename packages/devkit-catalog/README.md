@@ -22,6 +22,10 @@ uv run devkit add response-style                    # an opt-in catalog bundle
 
 Adaptive development ships in [devkit-adaptive](../devkit-adaptive/README.md).
 
+Catalog skills that delegate spawn the `role-worker` subagent that the `docs` bundle of devkit-docs ships. Without
+that bundle (`[presets] docs = false`, or devkit-docs not installed) they stop the delegation and report the
+deselected `docs` bundle as its cause.
+
 ## Deep research
 
 `uv run devkit add deep-research` explicitly selects the research bundle. It installs with devkit-docs and catalog,
@@ -55,8 +59,9 @@ exploration starts no delivery Unit or implementation. See `CAP-DLV-idea-discove
 
 ## UI/UX improvement
 
-`uv run devkit add app-uiux-improve` selects the content-only bundle with no required docs or spec package.
-Explicitly invoke `/app-uiux-improve <goal>` to improve a software interface or flow. Before restructuring views or
+`uv run devkit add app-uiux-improve` selects the content-only bundle with no required spec package; its delegation
+needs the `docs` bundle's `role-worker`. Explicitly invoke `/app-uiux-improve <goal>` to improve a software interface
+or flow. Before restructuring views or
 flows, the coordinator frames the affected objects, from the project's glossary, object register and UX documents
 when they exist. It implements inline, optionally with the skill-local designer, unconventional-designer,
 reference-researcher and critic roles, or, on the user's selection, briefs one separately installed Impeccable session

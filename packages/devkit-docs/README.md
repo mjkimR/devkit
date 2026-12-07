@@ -106,4 +106,5 @@ own formal ID (a peer bundle for a design); ID-free parent-owned support belongs
 PARENT-ID/artifacts/ beside a domain or operations document, and supporting Markdown names its parent. Rename, area
 and root moves carry support and repair ordinary links. Only DESIGN accepts optional safe existing
 workspace-relative entrypoints for source reading and reverse --file lookup; DOMAIN/OPS use body links instead.
-The docs core bundle ships eleven instructions, eight formal templates and the reference page template.
+The docs core bundle ships eleven instructions, eight formal templates, the reference page template, the generic
+development subagents `role-worker`, `scout`, `reviewer` and `implementer`, and the `doc-writer` role file.

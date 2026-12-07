@@ -83,7 +83,7 @@ The approach below withholds rules from one isolated agent instead of loosening 
 
 - A generic `moonshot` subagent owned by the `docs` bundle in devkit-docs, not by devkit-spec. Other workflows can
   then use it as well as spec Planning: adaptive-dev, docs work and any work that wants an unanchored alternative.
-- `PROP-generic-subagents` is a sibling with the same placement direction: a generic body in the `docs` bundle, and
+- `SPEC-generic-subagents` is a sibling with the same placement direction: a generic body in the `docs` bundle, and
   each consumer adds its contract at spawn time. This draft stays independent of it and is not blocked by it; if that
   proposal lands first, the moonshot follows its overlay form.
 

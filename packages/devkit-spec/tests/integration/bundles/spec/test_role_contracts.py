@@ -1,4 +1,8 @@
-"""The role contracts' bodies are the subagents' prompts; caller guidance lives in ``spec-delegate``."""
+"""The spec subagent contracts and role files; caller guidance lives in ``spec-delegate``.
+
+A spec subagent's contract body is its prompt. A spec role file is the assignment contract a generic ``docs``
+subagent reads first (``ADR-generic-subagents-in-docs-bundle``).
+"""
 
 from __future__ import annotations
 
@@ -8,12 +12,11 @@ from typing import Any
 import pytest
 import yaml
 from devkit_dist.features.distribution.services.bundles.subagents import (
-    projection_path,
     read_contract,
     render_projection,
 )
 from distsupport.guidance import assert_rule, states_rule
-from spec_support.bundle_text import BUNDLE, flat, raw, text
+from spec_support.bundle_text import BUNDLE, DOCS, flat, raw, text
 
 WORKERS = ("development-worker", "planning-worker")
 BACKLOG_ROLES = ("triage", "decomposer")
@@ -27,7 +30,16 @@ SUPPORT_AND_ACTIVITY_ROLES = (
     *WORKERS,
     "git-operator",
 )
-ROLES = (*SUPPORT_AND_ACTIVITY_ROLES, "implementer")
+# Spec role files and the generic docs subagent each one runs on.
+ROLE_FILES = {
+    "challenger": "reviewer",
+    "code-reviewer": "reviewer",
+    "reconcile-reviewer": "reviewer",
+    "ux-reviewer": "reviewer",
+    "scout": "scout",
+    "implementer": "implementer",
+}
+ROLES = (*BACKLOG_ROLES, *WORKERS, "git-operator")
 DELEGATE = BUNDLE / "skills/spec-delegate/SKILL.md"
 WORKER_RESULTS = BUNDLE / "skills/spec-delegate/references/worker.md"
 ORCHESTRATE = BUNDLE / "skills/spec-orchestrate/SKILL.md"
@@ -36,17 +48,22 @@ PLANNING = BUNDLE / "skills/spec/references/planning.md"
 
 
 def _contract(role: str) -> tuple[dict[str, Any], str]:
-    _, frontmatter, body = raw(f"subagents/{role}.md").split("---\n", 2)
+    """A spec subagent's contract, or a spec role file for a role in ``ROLE_FILES``."""
+    source = f"roles/{role}.md" if role in ROLE_FILES else f"subagents/{role}.md"
+    _, frontmatter, body = raw(source).split("---\n", 2)
     return yaml.safe_load(frontmatter), body
+
+
+def _generic(name: str) -> dict[str, Any]:
+    """The frontmatter of the docs bundle's generic subagent ``name``."""
+    return yaml.safe_load((DOCS / f"subagents/{name}.md").read_text().split("---\n", 2)[1])
 
 
 @pytest.mark.parametrize("role", ROLES)
 def test_explicit_role_levels_and_other_roles_inherit(role: str) -> None:
     metadata, _ = _contract(role)
     assert "x-model-profile" not in metadata
-    if role == "scout":
-        assert metadata["level"] == "compact"
-    elif role == "git-operator":
+    if role == "git-operator":
         assert metadata["level"] == "lean"
     else:
         assert "level" not in metadata
@@ -58,56 +75,31 @@ def test_every_shipped_role_is_checked_for_inheritance() -> None:
     assert {
         path.name.removesuffix(".jinja").removesuffix(".md") for path in (BUNDLE / "subagents").glob("*.md*")
     } == set(ROLES)
+    assert {path.name for path in (BUNDLE / "roles").iterdir()} == {f"{role}.md" for role in ROLE_FILES}
 
 
-@pytest.mark.parametrize(
-    ("host", "path", "status", "settings"),
-    [
-        (
-            "claude-code",
-            ".claude/agents/implementer.md",
-            "emulated",
-            {"tools": ["Read", "Grep", "Glob", "Write", "Edit", "Bash"]},
-        ),
-        ("codex", ".codex/agents/implementer.toml", "emulated", {"sandbox_mode": "workspace-write"}),
-        (
-            "antigravity",
-            ".agents/agents/implementer.md",
-            "unverified",
-            {
-                "tools": ["view_file", "grep_search", "replace_file_content", "run_command"],
-                "commandExecutionPolicy": "sandbox",
-                "subagent": True,
-                "mainAgent": False,
-            },
-        ),
-    ],
-)
-def test_core_implementer_projects_only_assigned_authority(
-    host: str, path: str, status: str, settings: dict[str, Any]
-) -> None:
+@pytest.mark.contract("CAP-DIST-agent-projections#bundle-role-files")
+@pytest.mark.contract("CAP-DLV-delivery-roles#spec-role-files")
+@pytest.mark.parametrize("role", ROLE_FILES)
+def test_a_spec_role_file_names_its_generic_subagent_and_loads_spec_context(role: str) -> None:
     manifest = tomllib.loads(raw("bundle.toml"))
-    assert "implementer" in manifest["presets"]["core"]["assets"]
-    asset = next(asset for asset in manifest["assets"] if asset["id"] == "implementer")
-    assert (asset["kind"], asset["source"]) == ("subagent", "subagents/implementer.md.jinja")
-    contract = read_contract(raw(asset["source"]).encode(), asset["source"], asset["id"])
-    assert dict(contract.extensions) == {
-        "x-execution": "isolated",
-        "x-invocation": "optional",
-        "x-git-actions": ["read"],
-    }
-    assert projection_path(host, contract.role) == path
-    projection = render_projection(host, contract, ".devkit/managed/spec/subagents/implementer.md")
-    assert projection is not None
-    if host == "codex":
-        metadata = tomllib.loads(projection.decode())
-        prompt = metadata.pop("developer_instructions")
-    else:
-        _, frontmatter, prompt = projection.decode().split("---\n", 2)
-        metadata = yaml.safe_load(frontmatter)
-    assert metadata == {"name": "implementer", "description": f"{contract.title}. {contract.description}", **settings}
-    assert f"Host projection: {status}." in prompt
-    assert "The host does not enforce the contract's boundaries itself" in prompt
+    assert {"id": "roles", "kind": "document", "source": "roles"} in manifest["assets"]
+    assert "roles" in manifest["presets"]["core"]["assets"]
+    assert role not in {asset["id"] for asset in manifest["assets"] if asset["kind"] == "subagent"}
+    metadata, body = _contract(role)
+    assert {key: metadata[key] for key in ("role", "subagent")} == {"role": role, "subagent": ROLE_FILES[role]}
+    assert set(metadata) <= {"role", "subagent", "skill"}
+    assert (DOCS / f"subagents/{ROLE_FILES[role]}.md").is_file()
+    assert _generic(ROLE_FILES[role])["x-git-actions"] == ["read"]
+    assert_rule(body, "`uv run devkit get-context spec`", "once")
+    if role != "implementer":
+        kind = {"code-reviewer": "review", "reconcile-reviewer": "reconcile-check", "ux-reviewer": "ux-review"}
+        assert f"`{kind.get(role, role)}` envelope" in flat(body)
+
+
+def test_the_implementer_role_file_keeps_the_wave_contract_and_factual_return() -> None:
+    metadata, body = _contract("implementer")
+    assert metadata == {"role": "implementer", "subagent": "implementer"}
     for tokens in (
         ("Edit only", "assigned literal paths"),
         ("Use the shell only", "permitted read-only checks"),
@@ -115,7 +107,7 @@ def test_core_implementer_projects_only_assigned_authority(
         ("Do not delegate",),
         ("Return", "actual changed paths", "checks run", "results", "deviations", "blockers"),
     ):
-        assert_rule(prompt, *tokens)
+        assert_rule(body, *tokens)
 
 
 @pytest.mark.parametrize("role", ("scout", "challenger"))
@@ -126,7 +118,7 @@ def test_a_subagent_only_procedure_lives_in_the_contract(role: str) -> None:
     assert not (BUNDLE / f"skills/spec-{role}").exists()
 
 
-@pytest.mark.parametrize("role", ROLES)
+@pytest.mark.parametrize("role", (*ROLES, *ROLE_FILES))
 def test_a_contract_body_holds_only_the_role_prompt(role: str) -> None:
     body = flat(_contract(role)[1])
     assert "## Host projection notes" not in body
@@ -142,15 +134,9 @@ def test_reviewer_and_reconciler_keep_the_skills_the_main_session_shares() -> No
 def test_the_ux_reviewer_is_an_isolated_read_only_role_bound_to_its_skill() -> None:
     # ADR-ux-review-before-code: a fresh, read-only context; optional, never a stage; no severity.
     metadata, body = _contract("ux-reviewer")
-    assert metadata["skill"] == "spec-ux-review"
-    assert (metadata["x-execution"], metadata["x-invocation"], metadata["x-git-actions"]) == (
-        "isolated",
-        "optional",
-        ["read"],
-    )
-    hosts = metadata["hosts"]
+    assert metadata == {"role": "ux-reviewer", "subagent": "reviewer", "skill": "spec-ux-review"}
+    hosts = _generic("reviewer")["hosts"]
     assert hosts["claude-code"]["disallowedTools"] == ["Write", "Edit"]
-    assert hosts["codex"]["sandbox_mode"] == "read-only"
     assert hosts["antigravity"]["commandExecutionPolicy"] == "sandbox"
     assert_rule(body, "modify", "stage", "commit nothing")
     assert_rule(body, "no finding", "severity")
@@ -253,24 +239,20 @@ def test_the_decomposer_returns_children_edges_and_an_exit_without_feedback_assi
 
 
 def test_support_roles_shell_access() -> None:
-    scout = _contract("scout")[0]["hosts"]
+    # The roles run on the generic docs subagents; their host blocks carry the shell and web access.
+    scout = _generic("scout")["hosts"]
     assert "Bash" in scout["claude-code"]["tools"]
-    # Procedure step 4 admits external sources: discovering them needs WebSearch, and the role stays read-only.
+    # The scout role file admits external sources: discovering them needs WebSearch, and the role stays read-only.
     assert {"WebSearch", "WebFetch"} <= set(scout["claude-code"]["tools"])
     assert not {"Write", "Edit"} & set(scout["claude-code"]["tools"])
     assert "run_command" in scout["antigravity"]["tools"]
     assert scout["antigravity"]["commandExecutionPolicy"] == "sandbox"
-    challenger = _contract("challenger")[0]["hosts"]
-    assert "Bash" in challenger["claude-code"]["tools"]
-    assert challenger["claude-code"]["disallowedTools"] == ["Write", "Edit"]
-    assert "run_command" in challenger["antigravity"]["tools"]
-    assert challenger["antigravity"]["commandExecutionPolicy"] == "sandbox"
-    reconciler = _contract("reconcile-reviewer")[0]["hosts"]
-    assert reconciler["claude-code"]["tools"] == ["Read", "Grep", "Glob", "Bash"]
-    assert reconciler["claude-code"]["disallowedTools"] == ["Write", "Edit"]
-    assert reconciler["codex"]["sandbox_mode"] == "read-only"
-    assert "run_command" in reconciler["antigravity"]["tools"]
-    assert reconciler["antigravity"]["commandExecutionPolicy"] == "sandbox"
+    reviewer = _generic("reviewer")["hosts"]
+    assert reviewer["claude-code"]["tools"] == ["Read", "Grep", "Glob", "Bash"]
+    assert reviewer["claude-code"]["disallowedTools"] == ["Write", "Edit"]
+    assert "sandbox_mode" not in reviewer["codex"]  # the parent's sandbox: tests need a writable cache
+    assert "run_command" in reviewer["antigravity"]["tools"]
+    assert reviewer["antigravity"]["commandExecutionPolicy"] == "sandbox"
 
 
 @pytest.mark.parametrize("role", WORKERS)
@@ -380,15 +362,16 @@ def test_the_planning_worker_keeps_its_worker_obligations() -> None:
         assert_rule(body, *tokens)
 
 
-@pytest.mark.parametrize("role", [r for r in ROLES if r not in (*WORKERS, "git-operator")])
+@pytest.mark.parametrize("role", [*BACKLOG_ROLES, *ROLE_FILES])
 @pytest.mark.contract("CAP-DLV-delivery-workflows#only-the-workers-write-to-git")
 def test_every_other_role_stays_read_only(role: str) -> None:
-    assert _contract(role)[0]["x-git-actions"] == ["read"]
+    metadata = _contract(role)[0]
+    assert (_generic(metadata["subagent"]) if role in ROLE_FILES else metadata)["x-git-actions"] == ["read"]
 
 
 def test_the_reconciler_verifies_and_never_drafts() -> None:
     metadata, body = _contract("reconcile-reviewer")
-    assert "Write" not in metadata["hosts"]["claude-code"]["tools"]
+    assert metadata["subagent"] == "reviewer" and "Write" not in _generic("reviewer")["hosts"]["claude-code"]["tools"]
     assert_rule(body, "fixing the reflection", "stay with the implementer")
     assert_rule(body, "fields", "`reconcile-check` envelope")  # recorded at living-spec-draft, whose exit reads it
 
@@ -410,6 +393,20 @@ def test_spec_delegate_passes_only_the_payload_to_a_projected_role() -> None:
     payload = raw(DELEGATE.parent / "references/payload.md")
     for role in SUPPORT_AND_ACTIVITY_ROLES:
         assert f"| `{role}` |" in payload, role
+
+
+@pytest.mark.contract("CAP-DLV-delivery-roles#spawn-by-role-file")
+def test_spec_delegate_spawns_the_subagent_a_role_file_names() -> None:
+    delegate = raw(DELEGATE)
+    assert_rule(delegate, "`[DELEGATE: ... contract=<path> subagent=<name>]`", "role file", "subagent that carries it")
+    assert_rule(delegate, "`.devkit/managed/spec/roles/<role>.md`", "override", "otherwise", "spec subagent")
+    assert_rule(delegate, "for a role file", "contract of the subagent it names", "spawn that subagent")
+    assert_rule(delegate, "role file's absolute path", "per-call payload")
+    hosts = raw(DELEGATE.parent / "references/hosts.md")
+    assert_rule(hosts, "`<subagent>`", "role's own name", "`subagent=`")
+    assert_rule(hosts, "for a role file", "start the prompt", "absolute role file", "first")
+    for document in (delegate, hosts, raw(DELEGATE.parent / "references/payload.md")):
+        assert ".devkit/managed/spec/subagents/<role>.md" not in document
 
 
 def test_tasks_name_the_docs_a_worker_must_write() -> None:
@@ -598,7 +595,7 @@ def test_a_condition_free_spike_completion_is_not_planning_evidence() -> None:
     "host,expected_model", [("claude-code", "haiku"), ("codex", "gpt-6-luna"), ("antigravity", "flash")]
 )
 def test_scout_projection_selects_lightweight_family_and_omits_effort(host: str, expected_model: str) -> None:
-    contract = read_contract(raw("subagents/scout.md").encode(), "scout", "scout")
+    contract = read_contract((DOCS / "subagents/scout.md").read_bytes(), "scout", "scout")
     rendered = render_projection(host, contract, "contract.md")
     assert rendered is not None
     metadata = (

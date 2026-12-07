@@ -12,7 +12,7 @@ created_at: 2026-12-07
   return design, nesting depth and fan-out size.
 - **Deliverable**: compared evidence, candidate delegation criteria, and the devkit rules that rest on judgment only.
 - **Intended use**: input to later, separate work that documents delegation criteria (architecture or
-  `spec-delegate` guidance). Context for `PROP-generic-subagents`, not a prerequisite for it.
+  `spec-delegate` guidance). Context for `SPEC-generic-subagents`, not a prerequisite for it.
 - **Constraints**: personal project; Claude Code is the primary host, Codex and Antigravity secondary; cost-aware.
 - **Bound**: one wave of four investigators (vendor guidance, critical and empirical studies, role granularity and
   handoff, internal evidence at `d05e3d38a`), public web read on 2026-12-07. No experiments ran.
@@ -123,7 +123,7 @@ These are recommendations, not current capability or a delivery commitment.
    file reference.
 8. Fan out to 3-5 children by default; add lenses or rounds only where a recorded miss justifies them.
 
-## Bearing on `PROP-generic-subagents`
+## Bearing on `SPEC-generic-subagents`
 
 - Supported: a few generic subagents split by tool permission with role files passed at spawn (findings 4 and 5).
 - Gap to address in Planning: a generic critique with Bash is not read-only on Claude Code. Either accept the
@@ -142,6 +142,6 @@ These are recommendations, not current capability or a delivery commitment.
 - **Learning**: tally existing `review-*.yaml` envelopes for findings per mandatory initial review, and record the
   pending `role-worker` first-call measurement. Either result can change criteria 4 and 8.
 - **Build (conditional on a separate request)**: document the criteria in the architecture or `spec-delegate`
-  guidance after `PROP-generic-subagents` lands, citing this material.
+  guidance after `SPEC-generic-subagents` lands, citing this material.
 
 Status: complete

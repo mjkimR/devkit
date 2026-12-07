@@ -71,7 +71,7 @@ def test_the_reconcile_record_indexes_the_formal_assessment() -> None:
 
 @pytest.mark.contract("CAP-DLV-delivery-workflows#activity-effort-sets-the-review-never-the-floor")
 def test_the_reconcile_reviewer_names_four_reimplementability_classes() -> None:
-    reviewer = raw("subagents/reconcile-reviewer.md")
+    reviewer = raw("roles/reconcile-reviewer.md")
     assert_rule(reviewer, "`diff_scope` adds or changes", "never for gaps older")
     classes = re.findall(r"^ {5}- (P[123]): (.+)$", reviewer, flags=re.MULTILINE)
     assert [severity for severity, _ in classes] == ["P1", "P2", "P2", "P3"]
@@ -85,7 +85,7 @@ def test_no_role_requires_a_contract_link_for_a_delivered_rule() -> None:
     for a rule without a counted test or a review marker, and spec-review keeps no marker-assertion audit."""
     sync = text("skills/spec-sync/SKILL.md")
     assert "docs evidence" not in sync and "[review]" not in sync
-    reviewer = raw("subagents/reconcile-reviewer.md")
+    reviewer = raw("roles/reconcile-reviewer.md")
     assert re.findall(r"^ {3}- (P[123]): ", reviewer, flags=re.MULTILINE) == []
     assert "docs evidence" not in reviewer and "[review]" not in reviewer
     review = text("skills/spec-review/SKILL.md")
@@ -129,7 +129,7 @@ def test_spec_sync_settles_planned_direction_in_its_reconcile_targets() -> None:
 def test_the_reconcile_reviewer_reports_delivered_but_marked_planned_direction_as_p2() -> None:
     """SPEC-decouple-planned-rule-markers AC-09: a target's planned rule or document the diff delivers but leaves
     marked is a P2 finding."""
-    reviewer = raw("subagents/reconcile-reviewer.md")
+    reviewer = raw("roles/reconcile-reviewer.md")
     assert_rule(
         reviewer,
         "`diff_scope` adds or changes",

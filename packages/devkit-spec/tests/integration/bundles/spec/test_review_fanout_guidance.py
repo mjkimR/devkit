@@ -116,14 +116,14 @@ def test_lens_briefs_carry_identical_inputs_and_a_lens_probe_path() -> None:
     [("code-reviewer", "`spec-review` Steps"), ("reconcile-reviewer", "procedure findings"), ("challenger", "items")],
 )
 def test_reviewer_contracts_accept_a_lens_without_narrowing_evidence(role: str, owns: str) -> None:
-    body = raw(f"subagents/{role}.md")
+    body = raw(f"roles/{role}.md")
     assert_rule(body, "payload names a lens", owns, "follow evidence across", "outside your lens")
 
 
 # AC-09
 @pytest.mark.contract(BATCH)
 def test_a_code_review_lens_keeps_its_probes_to_itself() -> None:
-    body = raw("subagents/code-reviewer.md")
+    body = raw("roles/code-reviewer.md")
     assert_rule(
         body,
         "payload names a lens",

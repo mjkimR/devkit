@@ -33,6 +33,7 @@ from devkit_agt.features.workflow.models.errors import (
     WorkflowError,
 )
 from devkit_agt.features.workflow.models.ids import IDENT_PATTERN, is_ident
+from devkit_agt.features.workflow.models.roles import RoleContract
 from devkit_agt.features.workflow.repositories.project.roles import is_builtin_role
 
 SHARED_STAGE_FIELDS = ("exit", "gate", "role", "isolation", "skills", "artifacts")
@@ -77,7 +78,7 @@ def validate_definition(
     doc: WorkflowDocument,
     anchor: str,
     known_ids: Iterable[str] | None = None,
-    roles: Mapping[str, str] | None = None,
+    roles: Mapping[str, RoleContract] | None = None,
 ) -> list[DefinitionProblem]:
     """Every problem in the document; an empty list means it is usable.
 
@@ -85,7 +86,7 @@ def validate_definition(
     anchor is validated against that one. ``known_ids`` are the workflow ids
     that exist in the workspace; when given, a ``next`` candidate naming
     another id is reported. ``roles`` is the project's subagent vocabulary
-    (``role -> contract path``); when given, a stage role outside it is
+    (``role -> contract``); when given, a stage role outside it is
     reported, and ``None`` skips that check.
     """
     problems: list[DefinitionProblem] = []
@@ -183,7 +184,7 @@ def _candidate_problems(
 
 
 def _stage_problems(
-    s: StageDefinition, ids: list[str], seen: set[str], registry: Registry, roles: Mapping[str, str] | None
+    s: StageDefinition, ids: list[str], seen: set[str], registry: Registry, roles: Mapping[str, RoleContract] | None
 ) -> list[DefinitionProblem]:
     problems: list[DefinitionProblem] = []
     if not is_ident(s.id):
@@ -278,11 +279,19 @@ class ValidationReport:
     shared: tuple[SharedStageMismatchError, ...] = ()
     roles_checked: bool = True
     roles_dir: str | None = None  # the project's ``[workflow] roles_dir``, named by the roles notice
+    # Role files of the vocabulary that conflict or name an unknown subagent (``ROLE_FILE_CONFLICT``,
+    # ``ROLE_SUBAGENT_UNKNOWN``).
+    role_problems: tuple[WorkflowError, ...] = ()
 
     @property
     def errors(self) -> tuple[WorkflowError, ...]:
-        """Every problem: load errors, shared-stage mismatches and each definition's problems."""
-        return (*self.load_errors, *self.shared, *(p for r in self.definitions for p in r.problems))
+        """Every problem: load errors, shared-stage mismatches, role-file problems and each definition's problems."""
+        return (
+            *self.load_errors,
+            *self.shared,
+            *self.role_problems,
+            *(p for r in self.definitions for p in r.problems),
+        )
 
     @property
     def ok(self) -> bool:
@@ -309,7 +318,7 @@ class ValidationReport:
             "ok": self.ok,
             "roles_checked": self.roles_checked,
             "definitions": [r.to_dict(root) for r in self.definitions],
-            "errors": [e.to_dict() for e in (*self.load_errors, *self.shared)],
+            "errors": [e.to_dict() for e in (*self.load_errors, *self.shared, *self.role_problems)],
             "notices": [n.to_dict() for n in self.notices],
         }
 
@@ -320,7 +329,7 @@ def validate_definitions(
     *,
     anchor: str,
     known_ids: Iterable[str],
-    roles: Mapping[str, str] | None,
+    roles: Mapping[str, RoleContract] | None,
     compare_shared: bool = True,
 ) -> ValidationReport:
     """Validate ``docs`` together: each one, and (with ``compare_shared``) their shared stages."""

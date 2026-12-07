@@ -7,7 +7,10 @@ status: active
 entrypoints:
   - packages/devkit-dist/src/devkit_dist/features/distribution/services/subagents.py
   - packages/devkit-dist/src/devkit_dist/features/distribution/services/installation/inventory.py
-  - packages/devkit-dist/src/devkit_dist/bundles/devkit/bundle/subagents/role-worker.md
+  - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/subagents/role-worker.md
+  - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/subagents/scout.md
+  - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/subagents/reviewer.md
+  - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/subagents/implementer.md
 created_at: 2026-10-17
 ---
 
@@ -113,30 +116,62 @@ Keys of the form `x-<name>` (`x-[a-z][a-z0-9-]*`, any YAML value) are extension 
 them; they stay readable in the managed copy and in `read_contract(...).extensions`. Any other unknown key is
 rejected.
 
-### Shared General Subagent
+### Generic Development Subagents
 
-The auto-selected `devkit` bundle's `core` preset ships the `role-worker` role contract
-(`ADR-role-worker-subagent`): a neutral, tool-limited general subagent that other bundles' skills delegate
-skill-local role files to. Its name and description name no skill, bundle or role, and it has no `level`.
+The auto-selected `docs` bundle's `core` preset ships the generic development subagents `role-worker`, `scout`,
+`reviewer` and `implementer` (`ADR-generic-subagents-in-docs-bundle`): neutral subagents whose names and descriptions
+name no skill, bundle or role, one per host permission set. Each workflow specializes them with role files the caller
+names at spawn time; no generic body runs `devkit get-context` for a bundle.
 
-| Agent | Status | Native settings |
-| --- | --- | --- |
-| `claude-code` | `native` | `tools: [Read, Grep, Glob, Bash, Edit, Write, WebSearch, WebFetch, Agent]` |
-| `codex` | `emulated` | `sandbox_mode: workspace-write`; Codex has no tool allowlist |
-| `antigravity` | `unverified` | `tools: [view_file, grep_search, replace_file_content, run_command]`, `commandExecutionPolicy: sandbox` |
+| Subagent | Agent | Status | Native settings |
+| --- | --- | --- | --- |
+| `role-worker` | `claude-code` | `native` | `tools: [Read, Grep, Glob, Bash, Edit, Write, WebSearch, WebFetch, Agent]` |
+| `role-worker` | `codex` | `emulated` | `sandbox_mode: workspace-write`; Codex has no tool allowlist |
+| `role-worker` | `antigravity` | `unverified` | `tools: [view_file, grep_search, replace_file_content, run_command]`, `commandExecutionPolicy: sandbox` |
+| `scout` | `claude-code` | `native` | `tools: [Read, Grep, Glob, WebSearch, WebFetch, Bash]` |
+| `scout` | `codex` | `emulated` | `sandbox_mode: read-only` |
+| `scout` | `antigravity` | `native` | `tools: [view_file, grep_search, run_command]`, `commandExecutionPolicy: sandbox` |
+| `reviewer` | `claude-code` | `native` | `tools: [Read, Grep, Glob, Bash]`, `disallowedTools: [Write, Edit]` |
+| `reviewer` | `codex` | `emulated` | no `sandbox_mode`: the parent session's sandbox applies |
+| `reviewer` | `antigravity` | `native` | `tools: [view_file, grep_search, run_command]`, `commandExecutionPolicy: sandbox` |
+| `implementer` | `claude-code` | `emulated` | `tools: [Read, Grep, Glob, Write, Edit, Bash]` |
+| `implementer` | `codex` | `emulated` | `sandbox_mode: workspace-write`; the no-delegation limit rests on the contract text |
+| `implementer` | `antigravity` | `unverified` | `tools: [view_file, grep_search, replace_file_content, run_command]`, `commandExecutionPolicy: sandbox` |
 
-1. **Shared role worker**: WHEN a project syncs the `devkit` bundle's `core` preset, devkit MUST project
-   `role-worker` for each selected agent with the status and native settings above. The contract authors no
-   `level`, model or effort field, so its model follows §3: inherited unless the project selects a level.
-   `packages/devkit-dist/tests/integration/features/distribution/test_guide_bundle.py`.
-2. **Role-file procedure**: The `role-worker` contract MUST direct the child to read the role file its prompt names
-   before acting and follow it as the assignment contract, to stop and return the cause without acting when that
-   file is missing or unreadable, to treat the prompt as the assignment when it names none, and to delegate only
-   independent work, preferring `role-worker` or a fitting dedicated subagent over `general-purpose`.
-   `packages/devkit-dist/tests/integration/features/distribution/test_guide_bundle.py`.
+Roles that run on one generic subagent share its model level (§3): the four spec reviewers share `docs:reviewer`.
 
-A project that sets `devkit = false` receives no `role-worker`; a skill that assigns it then stops that delegation
-and reports the cause instead of spawning another type (`CAP-DLV-deep-research`).
+1. **Generic subagents**: WHEN a project syncs the `docs` bundle's `core` preset, devkit MUST project `role-worker`,
+   `scout`, `reviewer` and `implementer` for each selected agent with the status and native settings of the table
+   above. `scout` keeps `level: compact`; the others author no `level`, model or effort field and follow §3.
+   `packages/devkit-docs/tests/integration/bundles/docs/test_generic_subagents.py`.
+2. **Role-file assignment**: Each generic subagent contract MUST direct the child to read the role file its prompt
+   names before acting and follow it as the assignment contract, to stop and return the cause without acting when
+   that file is missing or unreadable, and to treat the prompt as the assignment when it names none. The
+   `role-worker` contract MUST also direct it to delegate only independent work, preferring `role-worker` or a
+   fitting dedicated subagent over `general-purpose`.
+   `packages/devkit-docs/tests/integration/bundles/docs/test_generic_subagents.py`.
+3. **Overlay precedence**: A generic subagent contract MUST state that its host tool block and fixed limits bind
+   before any text, that a role file and the payload may narrow its read and write boundaries and set its return
+   fields but never widen them, and that the child returns `needs_input` when the payload contradicts the role file.
+   `packages/devkit-docs/tests/integration/bundles/docs/test_generic_subagents.py`.
+4. **Fixed variant limits**: A generic subagent contract MUST state its fixed limit: `reviewer` modifies, stages and
+   commits nothing except throwaway probes inside the probe path class its role file permits, at the instance the
+   payload names; `scout` writes only inside the artifact path class its role file permits, at the instance the
+   payload names; and `implementer` edits only its assigned paths and never delegates.
+   `packages/devkit-docs/tests/integration/bundles/docs/test_generic_subagents.py`.
+5. **Bundle role files**: WHERE a bundle specializes a generic subagent, it MUST ship each role file as a managed
+   document at `.devkit/managed/<bundle>/roles/<role>.md` whose frontmatter names `role`, `subagent` (a generic
+   subagent) and an optional `skill`; a skill-local role stays in its skill's `roles/` directory.
+   `packages/devkit-spec/tests/integration/bundles/spec/test_role_contracts.py`.
+6. **Reviewer host settings**: The `reviewer` contract MUST set no Codex `sandbox_mode`, so it runs in the parent
+   session's sandbox, and MUST state that its write boundary rests on the caller's before/after snapshot comparison
+   on every host.
+   `packages/devkit-docs/tests/integration/bundles/docs/test_generic_subagents.py`.
+
+A role file is overridable like any managed document (`.devkit/overrides/<bundle>/roles/<role>.md`); host settings
+are overridden on the generic subagent (`.devkit/overrides/docs/subagents/<subagent>.md`). A project without the
+`docs` bundle receives no generic subagent; a skill that assigns one then stops that delegation and reports the cause
+(`CAP-DLV-deep-research`).
 
 ## 3. Subagent Model Levels
 

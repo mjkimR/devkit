@@ -19,7 +19,7 @@ PLANNING = "skills/spec/references/planning.md"
 WORKTREE = "skills/spec/references/worktree.md"
 WORKER = "subagents/development-worker.md"
 WORKER_RESULTS = "skills/spec-delegate/references/worker.md"
-REVIEWER = "subagents/code-reviewer.md"
+REVIEWER = "roles/code-reviewer.md"
 ENVIRONMENTS = ["local", "cloud"]
 
 

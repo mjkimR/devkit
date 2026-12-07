@@ -59,10 +59,11 @@ class GateStatus:
 class Delegate:
     role: str
     isolation: str
-    contract: str | None = None  # workspace-relative path of the role's contract, when known
+    contract: str | None = None  # workspace-relative path of the role's contract or role file, when known
+    subagent: str | None = None  # the subagent that carries a role file; None for a role spawned under its name
 
     def to_dict(self) -> dict[str, str | None]:
-        return {"role": self.role, "isolation": self.isolation, "contract": self.contract}
+        return {"role": self.role, "isolation": self.isolation, "contract": self.contract, "subagent": self.subagent}
 
 
 @dataclass(frozen=True)

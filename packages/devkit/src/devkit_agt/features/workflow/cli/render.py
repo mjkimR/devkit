@@ -81,7 +81,8 @@ def render_evaluation(res: UnitEvaluation) -> str:
         lines.append(f"[NEXT_SKILL: {_dash(res.next_skill)}]")
         if res.delegate:
             contract = f" contract={res.delegate.contract}" if res.delegate.contract else ""
-            lines.append(f"[DELEGATE: role={res.delegate.role} isolation={res.delegate.isolation}{contract}]")
+            subagent = f" subagent={res.delegate.subagent}" if res.delegate.subagent else ""
+            lines.append(f"[DELEGATE: role={res.delegate.role} isolation={res.delegate.isolation}{contract}{subagent}]")
         if stage.returns:
             parts = "; ".join(f"{r.to} when={quote(r.when)}" for r in stage.returns)
             lines.append(f"[RETURNS: {parts}]")

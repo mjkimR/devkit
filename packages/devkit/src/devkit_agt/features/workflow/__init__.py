@@ -60,6 +60,8 @@ from devkit_agt.features.workflow.models.errors import (
     LayoutError,
     RequestUnknownError,
     ReturnInvalidError,
+    RoleFileConflictError,
+    RoleSubagentUnknownError,
     RoleUnknownProblem,
     SharedStageMismatchError,
     SlugError,
@@ -84,6 +86,7 @@ from devkit_agt.features.workflow.models.results import (
     UnitEvaluation,
     Waiting,
 )
+from devkit_agt.features.workflow.models.roles import RoleContract, RoleVocabulary
 from devkit_agt.features.workflow.repositories.definitions import (
     discover_definitions,
     load_definition,
@@ -193,7 +196,11 @@ __all__ = [
     "Return",
     "ReturnInvalidError",
     "ReturnToStageUseCase",
+    "RoleContract",
+    "RoleFileConflictError",
+    "RoleSubagentUnknownError",
     "RoleUnknownProblem",
+    "RoleVocabulary",
     "SharedStageMismatchError",
     "Skipped",
     "SlugError",

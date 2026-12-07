@@ -1,0 +1,16 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T08:30:34.152398Z'
+status: completed
+summary: 'Worker self-verification of reconcile-check-01 fixes: CAP-DLV-delivery-roles 4.1 now matches rule 9 and hosts.md.jinja; the P3 install-guide/README addition is outside every _Boundary and reported to the Host in reconcile.md Notes; reconcile resolved.'
+findings: []
+assumptions:
+- 'Medium effort: fixes verified by the worker without a second reviewer call (no expanded scope)'
+checks:
+  lint: PASS rules check --ci --base 3c28dc185
+diff_scope:
+  base: 3c28dc185a9faaeb10a2e44e708c6a54cd465485
+  head: cdf7be3f81fdc8742cd0543bba0e147895682c9b
+activity_effort: medium

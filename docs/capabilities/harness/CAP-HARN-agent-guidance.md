@@ -52,7 +52,7 @@ directories and writes the guidance pointer into the root `AGENTS.md` block.
 1. **Context first**: WHILE the shared development approach is SDD, an agent MUST read the constitution (`devkit get-context spec`) once per agent context before
    development work, including work started without a skill, and read each relevant instruction body before the
    action it governs. An instruction never overrides a mandatory check; a conflict is reported, not resolved by
-   picking one. Every role contract under `subagents/` runs `devkit get-context spec` itself, so nested roles load
+   picking one. Every spec role file and spec subagent contract runs `devkit get-context spec` itself, so nested roles load
    the same lifecycle context. Before document work, SDD also loads `devkit get-context docs`; docs owns shared
    writing instructions and the steering summaries. Read relevant steering bodies when their summaries concern
    the decision (`ADR-document-system`).
@@ -138,9 +138,9 @@ A project opts out of the bundle with `[presets] spec = false` in `.devkit/confi
 | `rule` | `task-coverage`, `spec-lifecycle`, `spec-progress`, `reconcile-contract`, `proposal-boundaries` (`CAP-GOV-spec-rules`) |
 | `skill` | the 15 skills of 4.4 |
 | `workflow` | `sdd-session-feature`, `sdd-session-bugfix`, `sdd-overall-refactor`, `sdd-spec-feature`, `sdd-spec-bugfix`, `sdd-proposal` |
-| `subagent` | `challenger`, `reconcile-reviewer`, `code-reviewer`, `ux-reviewer`, `scout`, `triage`, `decomposer`, `planning-worker`, `development-worker` |
+| `subagent` | `planning-worker`, `development-worker`, `git-operator`, `triage`, `decomposer` |
 | `playbook` | `brownfield-adoption`, `sdd-baseline`, `feedback-hygiene`, `adr-consolidation`, `feedback-consolidation` |
-| `document` | `templates` holds the proposal template. docs owns the shared templates and optional skeleton. |
+| `document` | `templates` holds the proposal template; `roles` holds the spec role files (`challenger`, `code-reviewer`, `reconcile-reviewer`, `ux-reviewer`, `scout`, `implementer`) that run on the docs bundle's generic subagents. docs owns the shared templates, the optional skeleton and the generic subagents. |
 
 ### 4.2 Constitution
 
@@ -212,7 +212,7 @@ Authors SHOULD name the subagent type per role or assignment: `role-worker` by d
 (`CAP-DIST-agent-projections`), the host's general subagent (`general-purpose` on Claude Code) for a role that needs
 a capability outside the `role-worker` tool list, and the skill's own delegation for a child that holds commit
 authority or worktree ownership, such as adaptive-dev's builder role. A missing `role-worker` stops that delegation
-with its cause reported, never a runtime fallback (`ADR-role-worker-subagent`). Test:
+with its cause reported, never a runtime fallback (`ADR-role-worker-subagent`, `ADR-generic-subagents-in-docs-bundle`). Test:
 `packages/devkit/tests/integration/bundles/authoring/test_bundle.py`.
 Authors SHOULD specify fresh context without parent conversation inheritance where supported and report the
 limitation otherwise. Unavailable delegation or permissions leave explicit missing coverage. Review checks these

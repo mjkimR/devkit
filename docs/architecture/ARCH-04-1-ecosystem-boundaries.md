@@ -54,6 +54,8 @@ flowchart BT
    exposes the `devkit` executable and MUST NOT import `devkit-agt` (`RULE-architecture`). `devkit-agt` mounts the
    developer harness; `devkit-mcp` exposes services over MCP. `devkit-docs` owns the document system and MUST NOT
    import `devkit-spec` (`RULE-architecture`). `devkit-spec` packages SDD assets and hooks (`ADR-document-system`).
+   The distribution layer (devkit-dist bundles) ships no development asset; the `docs` bundle of devkit-docs owns
+   the generic development subagents (`ADR-generic-subagents-in-docs-bundle`).
 2. **Runtime pinning**: Cloud platforms (`autohub`) consume fixed distribution wheel pins, verifying contract receipts rather than running ad-hoc repository checkouts.
 
 ---
@@ -66,8 +68,8 @@ flowchart BT
 | **`devkit-dist`** | Distribution engine (`devkit sync`), projection management, bundle packaging, `devkit` CLI executable. | SDD concepts, delivery stages, commit gate evaluation. |
 | **`devkit-agt`** | Workflow engine (`devkit workflow`), worktree lifecycle, commit gates, rules engine, integration services (`CAP-INT-mcp-services`). | Methodology semantics (spec vs proposal, task classification, roadmap authoring). |
 | **`devkit-mcp`** | Optional MCP transport, retained-runtime registration provider, host tool endpoint exposition. | Domain business logic, repository state mutations, direct CLI handlers. |
-| **`devkit-docs`** | Document model (kinds, IDs, references, namespaces), document index, `devkit docs` lookup and search, document rule implementations, the `devkit.docs.status_overlay` and `devkit.docs.active_work` extension points. | Delivery process: proposals, spec lifecycle, workflows, bundles. |
-| **`devkit-spec`** | SDD workflows (`sdd-*`), planning and development skills, subagent roles, proposal Planning, roadmap & backlog procedures, lifecycle rules, extension hooks (`attach_check`, `hygiene`, the `spec` status overlay), the `spec` bundle with every rule asset. | Agent host execution, slot management, remote runner dispatch. |
+| **`devkit-docs`** | Document model (kinds, IDs, references, namespaces), document index, `devkit docs` lookup and search, document rule implementations, the `devkit.docs.status_overlay` and `devkit.docs.active_work` extension points, the generic development subagents and the `doc-writer` role. | SDD delivery process: proposals, spec lifecycle, workflows. |
+| **`devkit-spec`** | SDD workflows (`sdd-*`), planning and development skills, spec role files and spec-only subagents, proposal Planning, roadmap & backlog procedures, lifecycle rules, extension hooks (`attach_check`, `hygiene`, the `spec` status overlay), the `spec` bundle with every rule asset. | Agent host execution, slot management, remote runner dispatch. |
 | **`autohub`** | Cloud PR runner dispatch, conversational UI for questions and approvals, quota and admission control, PR merging. | File modifications requiring subjective judgement, workflow stage re-derivation. |
 
 ---
@@ -93,7 +95,7 @@ flowchart BT
 | **Git Operator** | Reusable lifecycle executor per conversation/repository | Executes exact current Host-authorized guarded CLI jobs and returns actual effects/blockers. | Production authoring, semantic conflict resolution, approval/publication grants, repository-wide locking. |
 | **Planning Worker** | One-shot proposal planner | Drafts proposals, PADRs, records worker questions and answer envelopes; writes the proposal Unit, its rule drafts in `target-docs.md` included, and a new follow-up draft (`CAP-DLV-delivery-roles`). | Modifying files outside the proposal Unit, except restoring a capability file to its merge-base content (a decomposition return or the legacy migration turn), pushing/merging. |
 | **Development Worker**| One-shot unit developer | Authors specs, implements code, updates Living Spec and reconcile, runs review subagents. | Broadening scope outside the Unit, weakening tests. |
-| **Read-only support roles** | `scout`, `challenger`, `code-reviewer`, `reconcile-reviewer`, `ux-reviewer`, `triage`, `decomposer` | Read-only inspection, criticism, code and document verification, walkthrough review of drafted screens, Backlog feedback grouping and draft split proposals; returns structured messages. | Writing envelope files to disk, modifying production code. |
+| **Read-only support roles** | `scout`, `challenger`, `code-reviewer`, `reconcile-reviewer`, `ux-reviewer` as spec role files on the generic `scout` and `reviewer` subagents; `triage`, `decomposer` as spec subagents | Read-only inspection, criticism, code and document verification, walkthrough review of drafted screens, Backlog feedback grouping and draft split proposals; returns structured messages. | Writing envelope files to disk, modifying production code. |
 | **Implementer** | Writing leaf in the activity checkout | Edits its assigned literal paths, runs permitted scoped read-only checks and returns actual changes and results. | Delegation, Git writes, shared tooling and Unit records. |
 | **Cloud Agent** | Remote runner agent | Mirrors worker execution inside cloud PR runs. | Handling local conversation prompts. |
 
