@@ -256,7 +256,8 @@ class SearchResult:
 
 @dataclass(frozen=True)
 class OverrideStatus:
-    """A tracked override; ``current_upstream_sha256`` is ``None`` when its bundle or asset is gone."""
+    """A tracked override; ``current_upstream_sha256`` is ``None`` when its bundle or asset is gone, and ``orphaned``
+    marks a record the ``OVERRIDE_ORPHANED`` warning names (no installed bundle ships its asset)."""
 
     bundle: str
     asset: str
@@ -264,6 +265,7 @@ class OverrideStatus:
     relative_path: str
     baseline_upstream_sha256: str
     current_upstream_sha256: str | None
+    orphaned: bool = False
 
     @property
     def drift_detected(self) -> bool:
@@ -278,6 +280,7 @@ class OverrideStatus:
             "kind": self.kind,
             "relative_path": self.relative_path,
             "drift_detected": self.drift_detected,
+            "orphaned": self.orphaned,
         }
 
 

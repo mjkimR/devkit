@@ -1,0 +1,17 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T10:02:55.858611Z'
+status: completed
+summary: 'Development turn 1 completed through the final change report: orphaned field on override list (field orphaned, boolean on every entry; JSON-only command so no text form), CAP/DOMAIN/reference updated, both source feedback resolved; review-01 PASS with one P3 fixed (reverify-01), reconcile-check-01 no findings. No sync outputs; no scope extensions.'
+findings: []
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected --base d1aee369c mode=partial 3578 passed 1 skipped; just test-dist 1444 passed
+  build: PASS uv run devkit sync --check exit 0
+  lint: PASS just lint-check; just check 0 errors; devkit rules check --ci --base d1aee369c errors=0
+diff_scope:
+  base: ''
+  head: b2b8e56171fb3b90bfdb3ea4618cbe79d81dac02
+activity_effort: medium

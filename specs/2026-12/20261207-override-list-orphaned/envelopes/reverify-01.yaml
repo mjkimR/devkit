@@ -1,0 +1,16 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T09:58:36.531976Z'
+status: completed
+review: review-01.yaml
+summary: 'P3 fixed by the worker: task 1.2 no longer claims the disposition; both FBs are disposed in reconcile.md at living-spec-draft. Verified by the worker; text-only change, no code changed'
+findings:
+- issue: Task 1.2 is checked and says dispose of the source feedback, but both source feedback files are still open; the disposition belongs to reconcile.md at living-spec-draft
+  evidence: specs/2026-12/20261207-override-list-orphaned/tasks.md:15
+  failure_condition: If the checked task is taken as the disposition, both FB records stay open after completion
+  suggested_action: Narrow the task 1.2 wording or resolve both FBs at living-spec-draft with a Disposition
+  resolution: resolved
+  severity: P3
+checks: {}

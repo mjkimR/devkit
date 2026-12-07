@@ -1,5 +1,6 @@
 """``OVERRIDE_ORPHANED``: every sync warns about recorded overrides of assets no installed bundle ships any longer
-(SPEC-sync-orphan-override-notice)."""
+(SPEC-sync-orphan-override-notice), and ``override list`` marks the same records ``orphaned``
+(SPEC-override-list-orphaned)."""
 
 from __future__ import annotations
 
@@ -188,3 +189,66 @@ def test_check_reports_the_warning_and_fails_only_under_strict(
     (notice,) = [item for item in payload["notices"] if item["code"] == CODE]
     assert notice["level"] == "WARNING"
     assert notice["advisory"]["fix"] == "uv run devkit override list"
+
+
+def _list(monkeypatch: pytest.MonkeyPatch, project: Path, installed: list[InstalledBundle]) -> dict[str, dict]:
+    """``override list`` entries by ``<bundle>:<asset>``, with ``installed`` as the discovered bundles."""
+
+    @contextmanager
+    def found():
+        yield installed
+
+    monkeypatch.setattr(operations, "discover_bundles", found)
+    result = CliRunner().invoke(cli, ["override", "list", "-w", str(project)])
+    assert result.exit_code == 0, result.output
+    return {f"{item['bundle']}:{item['asset']}": item for item in json.loads(result.stdout)["overrides"]}
+
+
+def test_override_list_marks_an_override_of_an_asset_its_bundle_dropped(
+    orphaned_project: tuple[Path, list[InstalledBundle]], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    project, upgraded = orphaned_project
+
+    entries = _list(monkeypatch, project, upgraded)
+
+    assert entries == {
+        "a:helper": {
+            "bundle": "a",
+            "asset": "helper",
+            "kind": "instruction",
+            "relative_path": "subagents/helper.md",
+            "drift_detected": False,
+            "orphaned": True,
+        }
+    }
+
+
+def test_override_list_marks_exactly_the_overrides_the_warning_names(
+    tmp_path: Path, project: Path, a: InstalledBundle, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    gone = _bundle(tmp_path, "gone", GUIDE)
+    parked = _bundle(tmp_path, "parked", GUIDE)
+    broken = _bundle(tmp_path, "broken", GUIDE)
+    everything = [a, gone, parked, broken]
+    update_config(project, presets={name: ["core"] for name in ("a", "gone", "parked", "broken")}, agents=[])
+    sync_project(project, everything)
+    for selector in ("a:guide", "a:helper", "gone:guide", "parked:guide", "broken:guide"):
+        create_override(project, everything, selector)
+    update_config(project, deselect=["gone", "parked", "broken"])
+    sync_project(project, everything)
+
+    # ``a`` drops ``helper``, ``gone`` is uninstalled, ``parked`` is deselected and ``broken`` no longer loads.
+    installed = Discovered([_drop_helper(a), parked], {"broken": PackageError("broken: installed bundle is invalid")})
+    (notice,) = _orphaned(sync_project(project, installed).notices)
+    entries = _list(monkeypatch, project, installed)
+
+    assert {selector for selector, item in entries.items() if item["orphaned"]} == {"a:helper", "gone:guide"}
+    assert notice.message.endswith(": a:helper, gone:guide")
+    assert {selector: item["orphaned"] for selector, item in entries.items()} == {
+        "a:guide": False,
+        "a:helper": True,
+        "broken:guide": False,
+        "gone:guide": True,
+        "parked:guide": False,
+    }
+    assert all(item["drift_detected"] is False for item in entries.values())

@@ -8,7 +8,7 @@ target: devkit override list
 origin: agent
 severity: noise
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-07
 ---
 
@@ -41,3 +41,14 @@ created_at: 2026-12-07
 ```text
 models/results.py OverrideStatus.to_dict: bundle, asset, kind, relative_path, drift_detected (no current digest).
 ```
+
+## Disposition
+
+- **Disposition**: Resolved directly by `SPEC-override-list-orphaned`. Every `devkit override list` entry carries
+  `orphaned` (`true` exactly for the records the `OVERRIDE_ORPHANED` warning names), computed by the same
+  `orphaned_overrides` lookup with the unusable-bundle skip set; the existing fields are unchanged.
+  `CAP-DIST-workspace-ownership` §3 and the distribution reference state the field.
+- **Verification**: `packages/devkit-dist/tests/integration/features/distribution/test_override_orphaned.py`
+  (`test_override_list_marks_an_override_of_an_asset_its_bundle_dropped`,
+  `test_override_list_marks_exactly_the_overrides_the_warning_names`); medium code review
+  (`envelopes/review-01.yaml`, closed by `envelopes/reverify-01.yaml` of that spec).
