@@ -20,6 +20,8 @@ visibility, sweep, acceptance audit and handoff guard remain; effort hints are s
 
 Superseded in part by `ADR-post-merge-verification`: optional same-process acceptance, merge and handoff composition only; `accept_and_handoff` retains authorized effects but yields to Host final verification before a fresh handoff invocation. Other acceptance decisions remain.
 
+Superseded in part by `ADR-remove-mcp-surface`: the Consequences statements that local missing MCP tools pause dependent work and request connection and that MCP-invisible template work stays separate. Its other decisions remain in force.
+
 Superseded in part by `ADR-retire-native-approval-and-moved-ownership-clauses`: the native lifecycle approval clause, the consequence requiring separate live evidence for native form rendering, and the viewer exception clause. Conversational acceptance and the repository viewer protections remain in force.
 
 ## 1. Context & Problem Statement

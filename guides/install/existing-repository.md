@@ -216,8 +216,8 @@ uv run devkit list                        # bundles, their selection state and p
 ```
 
 - When the user asked for an upgrade, follow the upgrade commands in
-  [Installation Guide, step 3](../INSTALL_GUIDE.md#step-3-package-sources), including its note on a stale `devkit`
-  MCP server entry left by an earlier version.
+  [Installation Guide, step 3](../INSTALL_GUIDE.md#step-3-package-sources), including its note on removing the
+  MCP requirement, `[mcp]` table and `devkit` server entry an earlier version set up.
 - Bundle recommendations still apply: compare `devkit list` against
   [Bundle Recommendations](bundle-recommendations.md) and offer the missing ones.
 

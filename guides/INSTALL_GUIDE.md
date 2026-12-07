@@ -122,10 +122,16 @@ uv run python -c "import yaml; assert hasattr(yaml, 'CSafeLoader'), 'PyYAML LibY
   pinned devkit requirement with the new ref instead, for example
   `uv add --no-build-package pyyaml --dev "devkit-agt @ git+https://github.com/mjkimR/devkit.git@<new-ref>#subdirectory=packages/devkit"`,
   then `uv sync` and `uv run devkit sync`.
-- devkit has no MCP server. If a clone registered devkit's MCP server with an earlier version, the `devkit` server
-  entry stays in `.mcp.json`, `.codex/config.toml` or `.agents/mcp_config.json` after upgrading, because no devkit
-  command removes it. Delete that entry by hand and keep every other server entry; use `devkit shared put|get|list`
-  for shared artifacts.
+- devkit has no MCP server. A project that set up devkit's MCP server with an earlier version removes it by hand when
+  upgrading, because no devkit command does:
+  - before relocking, drop a `devkit-mcp` requirement and the `mcp` extra of `devkit-agt` (`devkit-agt[mcp]` becomes
+    `devkit-agt`) from `pyproject.toml`;
+  - delete an `[mcp]` table from `.devkit/config.toml` and `.devkit/config.local.toml`: devkit now rejects it as an
+    unknown key (`CONFIG_INVALID`, or `CONFIG_LOCAL_KEY_FORBIDDEN` in the local file);
+  - delete the `devkit` server entry from `.mcp.json`, `.codex/config.toml` or `.agents/mcp_config.json` and keep every
+    other entry.
+
+  Use `devkit shared put|get|list` for shared artifacts.
 - `devkit-docs` (installed with `devkit-spec` or `devkit-adaptive`) brings the pytest plugin `devkit-contract`, which
   every pytest run of that environment loads and which validates `@pytest.mark.contract` markers as capability rule
   IDs. An invalid marker now warns and its test still runs; `--contract-strict` (or the ini option

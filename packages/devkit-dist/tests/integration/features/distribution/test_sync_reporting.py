@@ -152,6 +152,30 @@ def test_sync_writes_no_host_mcp_registration(discovered: list[InstalledBundle],
     assert retired.exit_code == 2 and "No such option '--registrations-only'" in retired.stderr
 
 
+def test_sync_leaves_existing_host_mcp_entries_unchanged(discovered: list[InstalledBundle], clone: Path) -> None:
+    # SPEC-remove-mcp AC-03 and Assumption 2: an entry an earlier sync wrote stays byte-identical; the user deletes it.
+    seeded = {
+        ".mcp.json": '{"mcpServers": {"devkit": {"command": "python"}, "other": {"command": "x"}}}\n',
+        ".codex/config.toml": '[mcp_servers.devkit]\ncommand = "python"\n',
+        ".agents/mcp_config.json": '{"mcpServers": {"devkit": {"command": "python"}}}\n',
+    }
+    for path, text in seeded.items():
+        (clone / path).parent.mkdir(parents=True, exist_ok=True)
+        (clone / path).write_text(text)
+    update_config(clone, presets={"team": ["all"]}, agents=["claude-code", "codex", "antigravity"])
+    for mode in ([], ["--locked"], ["--check"]):
+        result = CliRunner().invoke(cli, ["sync", *mode, "-w", str(clone)])
+        assert result.exit_code == 0, result.output
+        assert {path: (clone / path).read_text() for path in seeded} == seeded
+
+
+def test_no_installed_package_declares_a_host_service_entry_point() -> None:
+    # SPEC-remove-mcp AC-05: the devkit.host.services group that fed the MCP runtime is gone from every package.
+    from importlib.metadata import entry_points
+
+    assert list(entry_points(group="devkit.host.services")) == []
+
+
 def test_check_skips_the_post_sync_preview_that_dry_run_runs(
     discovered: list[InstalledBundle], project: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

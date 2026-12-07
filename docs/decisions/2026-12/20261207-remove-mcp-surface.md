@@ -3,7 +3,7 @@ id: ADR-remove-mcp-surface
 title: Remove the MCP surface and keep the CLI as the only route
 summary: "For an MCP surface the owner no longer uses, we remove the devkit-mcp package, MCP registration, configuration and execution binding without deprecation and keep the CLI as the only route, to cut maintenance and give agents one route, accepting stale host entries users delete by hand."
 proposal: SPEC-remove-mcp
-supersedes: [ADR-mcp-runtime-and-shared-artifacts, ADR-package-ownership-and-release-version, ADR-configuration-language-and-rendering, ADR-local-and-pull-request-integration]
+supersedes: [ADR-mcp-runtime-and-shared-artifacts, ADR-package-ownership-and-release-version, ADR-configuration-language-and-rendering, ADR-local-and-pull-request-integration, ADR-proposal-acceptance]
 status: accepted
 created_at: 2026-12-07
 ---
@@ -74,6 +74,8 @@ Supersedes in part `ADR-package-ownership-and-release-version`: the MCP runtime 
 Supersedes in part `ADR-configuration-language-and-rendering`: the retained MCP service workspace binding clause, the MCP mapping of `auto` to English, the runtime owning-workspace propagation sentence and the MCP-first discovery and connection of local text. Its other clauses remain in force.
 
 Supersedes in part `ADR-local-and-pull-request-integration`: the statement that local text keeps MCP-first discovery and connection. Its other clauses remain in force.
+
+Supersedes in part `ADR-proposal-acceptance`: the Consequences statements that local missing MCP tools pause dependent work and request connection and that MCP-invisible template work stays separate. Its other decisions remain in force.
 
 ## 5. Consequences
 
