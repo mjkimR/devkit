@@ -1,0 +1,44 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-07T07:14:16.610125Z'
+status: completed
+summary: Reconcile targets carry only file/resolution and derive binds by exact path, skipping a missing file silently; no retired Living Spec target exists and the four milestone targets are not entrypoint-bearing. Viewer and roadmap readers hardcode roadmap/_archive; ADR-viewer-namespace-roadmap-discovery also holds an archive clause the draft omits.
+findings:
+- issue: Three accepted ADRs hold flat-archive placement clauses; the draft names two and omits ADR-viewer-namespace-roadmap-discovery
+  evidence: docs/decisions/2026-11/20261102-roadmap-and-milestones-ledger.md:162-164,208-209; docs/decisions/2026-11/20261104-namespace-milestone-roots.md:58-59; docs/decisions/2026-11/20261104-viewer-namespace-roadmap-discovery.md:45
+  suggested_action: Supersede in part all three
+  resolution: open
+- issue: Reconcile targets hold only file and resolution; derive binds documents by exact physical path and records a missing file as missing-doc
+  evidence: packages/devkit-spec/src/devkit_spec/features/governance/usecases/reconcile_contract.py:1-12,107-137; packages/devkit-spec/src/devkit_spec/features/entrypoints/services/derive.py:89-105
+  failure_condition: After a move, a completed bundle's legacy target silently drops out of derivation
+  suggested_action: Map a missing target to its archive counterpart (or back) by the preserved remainder
+  resolution: open
+- issue: 'Legacy targets affected today: only four milestone targets in one completed spec, which derive already skips as not entrypoint-bearing'
+  evidence: specs/2026-10/20261028-milestone-archive/reconcile.md:17-23; packages/devkit-docs/src/devkit_docs/features/documents/models/kinds.py:339
+  suggested_action: The roadmap move changes no derive output
+  resolution: open
+- issue: 'Viewer classifiers miss docs/_archive paths: localDocsPath, isArtifactPath, formalArea and bookGroup misclassify; supportRoot works on physical paths'
+  evidence: packages/devkit-viewer/frontend/src/api/identity.ts:13-29; packages/devkit-viewer/frontend/src/api/documents.ts:341-366
+  failure_condition: Archived design support files appear as documents and archived capabilities fall into Overview
+  suggested_action: Classify on the logical path, open on the physical path
+  resolution: open
+- issue: Both roadmap readers drop docs/_archive/roadmap silently
+  evidence: packages/devkit-viewer/src/devkit_viewer/features/browse/repositories/worktree.py:190-222; packages/devkit-viewer/frontend/src/api/milestones.ts:10-11
+  failure_condition: If readers and files change in different commits, done milestones vanish from the viewer without an error
+  suggested_action: Land renames and reader switch together
+  resolution: open
+- issue: Hardcoded roadmap/_archive sites span devkit-docs, devkit-spec bundle guidance, devkit-viewer (incl. the tracked built asset), rule guides, READMEs and tests
+  evidence: materials/20261207-archive-planning-evidence.md (inventory)
+  suggested_action: List them as migration-wave scope
+  resolution: open
+- issue: Roadmap and Living Spec archive share only the logical-path rule; the roadmap revert is symmetric (10 renames plus readers)
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/models/milestones.py:10; packages/devkit-viewer/frontend/src/api/milestones.ts:10
+  suggested_action: Sequencing question for the user (spike Q5)
+  resolution: open
+assumptions:
+- Viewer behavior from static reading; no tests run
+unverified_areas:
+- Built viewer asset regeneration path not inspected
+checks: {}

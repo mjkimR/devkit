@@ -1,0 +1,46 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-07T07:14:16.472919Z'
+status: completed
+summary: No command moves Living Spec documents; milestone close/drop/reopen moves are agent instructions with a collision stop, and governance contracts forbid fixes that move files. relocate_links exists only inside handoff. Historical rule-slug citations are not checked.
+findings:
+- issue: The docs CLI registry is read-only; the only file movers are handoff's move_path and relocate_links
+  evidence: packages/devkit-docs/src/devkit_docs/cli.py:25-40; packages/devkit-spec/src/devkit_spec/features/proposals/usecases/specs.py:242-262; packages/devkit/src/devkit_agt/features/rules/repositories/workspace/relocation.py:159-200
+  suggested_action: Weigh a write command against the existing instruction-plus-check pattern
+  resolution: open
+- issue: Rule fixes never move files by contract
+  evidence: docs/capabilities/governance/CAP-GOV-spec-rules.md:41,600; docs/capabilities/documents/CAP-DOCS-document-model.md:287-288
+  suggested_action: Exclude a --fix move (option c) unless that contract changes
+  resolution: open
+- issue: Milestone close/drop/reopen moves are agent-authored in one Backlog commit, and a destination collision stops without overwriting
+  evidence: docs/capabilities/harness/CAP-HARN-agent-guidance.md:452; packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/milestone-completion.md:29,40
+  suggested_action: Reuse this pattern for Living Spec retirement
+  resolution: open
+- issue: Command design forbids placeholder commands for unused hypothetical tasks
+  evidence: docs/capabilities/harness/CAP-HARN-command-design.md:24-34
+  suggested_action: A move command needs real repeated demand; zero retirements exist today
+  resolution: open
+- issue: RULE-markdown-link reports broken relative links but repairs only basename-unique Markdown targets, so moved bundles' ../../../../packages links are reported, not fixed
+  evidence: packages/devkit/src/devkit_agt/features/rules/services/builtins/markdown_link/rule.py:122-147,203-235; docs/designs/delivery/DESIGN-proposal-handoff/design.md:27
+  suggested_action: The mover repairs links in the same change; the rule is the check
+  resolution: open
+- issue: Links into kind directories are rare (10 lines in 5 files) and RULE-document-reference already reports relative links to ID-bearing documents
+  evidence: packages/devkit-docs/src/devkit_docs/features/governance/usecases/document_reference.py:8-30
+  suggested_action: No new incoming-link tooling
+  resolution: open
+- issue: In historical documents a stale rule citation is not reported, while an unresolved document ID is
+  evidence: packages/devkit-docs/src/devkit_docs/features/governance/usecases/document_reference.py:12,29,325-355
+  failure_condition: Deleting a rule or absorbing a document by alias leaves a silent dangling ID#slug in a superseded ADR
+  suggested_action: Pre-existing gap independent of archive placement; record as feedback
+  resolution: open
+- issue: Aliases are same-prefix identity and a merged milestone already resolves as an alias of its theme
+  evidence: docs/capabilities/documents/CAP-DOCS-document-model.md:91,372-385
+  suggested_action: No new purge mechanism needed for archive
+  resolution: open
+assumptions:
+- Link counts are rg line approximations
+unverified_areas:
+- Interrupted-move behavior beyond move_path rollback was not traced
+checks: {}

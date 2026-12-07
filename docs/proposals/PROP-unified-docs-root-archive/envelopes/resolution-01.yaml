@@ -1,0 +1,11 @@
+kind: resolution
+stage: direction-handoff
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-07T07:56:15.819570Z'
+status: completed
+summary: 'Host-directed recovery: fresh challenger-05 outside the cap confirmed challenger-04 #1; its one P3 folded and reverified; no open findings remain'
+findings: []
+checks: {}
+resolves: worker-01.yaml
+activity_effort: high
