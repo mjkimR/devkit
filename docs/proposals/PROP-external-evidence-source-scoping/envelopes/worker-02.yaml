@@ -1,0 +1,19 @@
+kind: worker
+stage: direction-handoff
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-06T23:49:06.950710Z'
+status: completed
+summary: 'Second Planning turn: recorded q1=a and q2=a (by user) in answer-01; folded them into PADR-unavailable-evidence-source (option A, worktree setup just init superseding ADR-evidence-source-failure clause 3), proposal and target-docs; decided the question PROP-opt-in-contract-evidence leaves here: evidence-source keys that are invalid, unresolved or out of scope degrade to one EVIDENCE_MARKER_INVALID per key and never fail EVIDENCE_SOURCE_FAILED (new PADR-warning-source-keys, planned CAP-DOCS-contract-evidence 3.7 rule 14 Source key validation replacing Source validation, rule 9 reports out-of-scope keys the same way); reverified challenger-01 finding 3 (no open finding); feedback swept, none new. Ready for plan-accept.'
+findings: []
+assumptions:
+- PROP-opt-in-contract-evidence lands first with EVIDENCE_MARKER_INVALID and the optional invalid list of the index format; if it does not, PADR-warning-source-keys returns to Planning
+unverified_areas:
+- CI viewer job pytest collection after just init alone in a fresh checkout; one workflow_dispatch after landing confirms it
+checks:
+  rules-check: PASS proposal bundle and both target capabilities, 0 findings
+  challenger: PASS round 1 reverified, 0 open
+diff_scope:
+  base: 5464cbc7d3c504f5892c0b1162a34977b3c02241
+  head: 0e6ea7646a7973125dd51e215d370ecd4c33c584
+activity_effort: medium
