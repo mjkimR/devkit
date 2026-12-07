@@ -109,12 +109,10 @@ become graph edges.
 10. **Living Spec status**: [planned: PROP-living-spec-status-unification] The frontmatter `status` of a capability,
     use case, UX, architecture, design, domain or operations document MUST be exactly `planned` (it describes
     behavior or structure that is not built yet), `active` (it describes the current state) or `retired` (it no
-    longer applies and is kept as history); execution-workflow statuses belong only to milestones, proposals and
-    spec bundles (`PADR-living-spec-lifecycle-status`, `RULE-spec-format`).
-11. **Living Spec default status**: [planned: PROP-living-spec-status-unification] The kind table's fix-time default
-    status of every Living Spec kind MUST be `planned`, so a document whose status is filled in claims no built
-    behavior.
-12. **Terminal statuses of every kind**: [planned: PROP-living-spec-status-unification] Replaces **Terminal
+    longer applies and is kept as history), written in lower case; execution-workflow statuses belong only to
+    milestones, proposals and spec bundles. Every behavior that depends on a Living Spec status MUST compare the value
+    trimmed and case-insensitively (`PADR-living-spec-lifecycle-status`, `RULE-spec-format`).
+11. **Terminal statuses of every kind**: [planned: PROP-living-spec-status-unification] Replaces **Terminal
     statuses**. A document whose own status is terminal for its kind, compared case-insensitively, is historical for
     browsing and search whatever bundle holds it: feedback `resolved`, `promoted`, `dismissed` and `forwarded`,
     decision `superseded`, proposal `rejected`, and `retired` for capability, use case, UX, architecture, design,
@@ -124,10 +122,6 @@ become graph edges.
     Eligible resolved feedback may be deleted during consolidation (`ADR-feedback-lifecycle-ledger`). Unlike rule 7,
     the rules keep checking it on every run, except where a rule names a status it does not check
     (`CAP-GOV-spec-rules`).
-13. **Current-state bodies**: [planned: PROP-living-spec-status-unification] The body of an `active` use case, UX,
-    architecture, design, domain or operations document MUST describe the current state only; behavior or structure
-    that is not built yet goes into a separate `status: planned` document or into a proposal or spec. A capability
-    states unbuilt behavior in planned rules (section 3.6) or, as a whole, with `status: planned`.
 
 Proposal-local feedback also stays current while a proposal returned for decomposition awaits deletion. Handoff carries open feedback
 into the spec; Host deletion without handoff preserves it in the month-level backlog

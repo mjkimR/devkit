@@ -27,6 +27,7 @@ boundaries:
     - packages/devkit-docs/src/devkit_docs/features/governance/
     - packages/devkit-docs/src/devkit_docs/features/evidence/
     - packages/devkit-docs/src/devkit_docs/bundles/docs/
+    - packages/devkit-docs/README.md
     - packages/devkit-docs/tests/
     - packages/devkit-spec/tests/
     - packages/devkit-viewer/
@@ -134,27 +135,42 @@ Decision: `PADR-living-spec-lifecycle-status`. Planned rules and the non-rule ch
   kind (`kinds.py` rows and the `RULE-spec-format` fix read the kind table's `default_status`; the module constant
   `DEFAULT_STATUS` stays for non-Living-Spec kinds). Every rule of a `planned` capability gets the planned status,
   whatever its marker, not only unmarked rules: a planned document states nothing built, so a `[partial]` or
-  `[review]` marker inside it must not report a current status (`CAP-DOCS-contract-evidence` rule 8).
-- **Q2**: no repository Living Spec document carries `deprecated` (all 122 are `active`), so migration is a
-  consumer concern; the legacy fix is pending the user's answer (worker question q2), written for the recommended
-  automatic rewrite. `retired` joins `terminal_statuses` of CAP, UC, UX and ARCH; list, search and default
-  evidence already read the table, so no further browsing code changes. Exemptions follow one principle: a status
-  lifts only a liveness check whose premise it makes false and whose correction would invent current behavior or
-  rewrite history.
-  - `RULE-code-entrypoints`: `planned` lifts existence and snapshot deletion; `retired` keeps them, as
-    `CAP-TRACE-code-entrypoints` already requires removing obsolete declarations of retired DESIGN documents.
+  `[review]` marker inside it must not report a current status (`CAP-DOCS-contract-evidence` rule 8; partial
+  supersession of `ADR-review-rule-status` clause 3). Status-aware behavior compares trimmed and case-insensitively.
+- **Q2**: no repository Living Spec document carries a legacy value (all 122 are `active`), so migration is a
+  consumer concern. Pending the user's answer (worker question q2), the rules are written for the recommended
+  option: the fix rewrites only `deprecated` to `retired` and case variants to lower case; `draft` and `proposed`
+  are reported with a remediation naming `planned` (unbuilt) or `active` (built), because those were unchecked
+  defaults that built documents may carry (challenger-01 finding 2). `retired` joins `terminal_statuses` of CAP, UC,
+  UX and ARCH; list, search and default evidence already read the table. Exemptions follow one principle: a status
+  lifts only a check whose correction would rewrite the narrative of a non-active document or state unbuilt behavior
+  as current; navigation metadata and reference checks stay (partial supersession of
+  `ADR-terminal-statuses-are-historical`'s "rules keep checking terminal documents").
+  - `RULE-code-entrypoints`: `planned` lifts existence and snapshot deletion; `retired` keeps them (entrypoints are
+    metadata `devkit docs list --file` reads; `CAP-TRACE-code-entrypoints` already requires removing obsolete ones).
   - `RULE-cli-contract`: `planned` and `retired` Markdown files are skipped, read from frontmatter through the rule
-    cache with no `devkit_docs` import and no kind knowledge (so planned milestones and specs are skipped too).
+    cache with no `devkit_docs` import and no kind knowledge; malformed frontmatter or a non-string status means the
+    file is checked.
   - `RULE-traceability-link`: a link with a retired end needs no reverse link; planned documents keep reciprocity.
-  - `RULE-ux-links` and `RULE-ux-coverage`: agreement and coverage only between a UX document and a use case of the
-    same status, `active` or `planned`; structural checks on every UX document.
+  - `RULE-ux-links` and `RULE-ux-coverage`: between a UX document and a use case of different statuses, or with a
+    retired end, only step citation, terminal, reachability and step coverage are lifted; reference and structural
+    checks stay.
   - `scripts/handbook.py`: `planned` and `retired` capabilities and use cases are no gaps.
+- **Placement of planned documents**: pending the user's answer (worker question q3), written for the recommended
+  option: a work unit keeps drafts of new non-capability documents in `target-docs.md` or `spec.md` as
+  `ADR-planned-direction-placement` and `ADR-ux-screens` decide; a `status: planned` document in `docs/` comes from
+  Doc-first authoring outside a work unit, whose permission is `PROP-decouple-planned-rule-markers`'s. The
+  current-state rule for `active` non-capability bodies is guidance in `living-spec-writing`, not a capability rule,
+  since no check can verify it.
 - **Q3**: ARCH takes `FormatScope.EVERY_ROOT`, which `CAP-DOCS-namespaces` section 3.4 already states and all 14
-  architecture documents already satisfy. One PADR supersedes in part `ADR-formal-role-document-identities`,
-  `ADR-ux-screens` and `ADR-planned-direction-placement` (clause 7); `ADR-terminal-statuses-are-historical` is
-  extended through its own follow-up, not superseded.
-- **Boundaries**: added `CAP-DOCS-document-lookup` (its formal-role retirement paragraph), `CAP-TRACE-code-entrypoints`
-  (the owner of the entrypoint liveness rule) and `UC-find-the-right-documents` (extension 1f).
+  architecture documents already satisfy; it gets the frontmatter and status checks, not the formal role checks
+  (`ARCH-08-2-resource-taxonomy` has an unquoted summary). One PADR supersedes in part
+  `ADR-formal-role-document-identities`, `ADR-ux-screens`, `ADR-planned-direction-placement` (clause 7),
+  `ADR-review-rule-status` (clause 3) and `ADR-terminal-statuses-are-historical` (rules keep checking terminal
+  documents); adding the four kinds to the terminal table is that ADR's own follow-up.
+- **Boundaries**: added `CAP-DOCS-document-lookup` (its formal-role retirement paragraph and `--history` bullet),
+  `CAP-TRACE-code-entrypoints` (the owner of the entrypoint liveness rule), `UC-find-the-right-documents` (extension
+  1f) and `packages/devkit-docs/README.md` (its role status sentence).
 - **Siblings**: no `depends_on`; compatibility with `PROP-opt-in-contract-evidence`,
   `PROP-decouple-planned-rule-markers`, `PROP-active-work-cli-overlay` and `PROP-external-evidence-source-scoping`
   is in `target-docs.md`.

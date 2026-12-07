@@ -3,7 +3,7 @@ id: PADR-living-spec-lifecycle-status
 title: Living Spec documents share one lifecycle status
 summary: For Living Spec kinds with diverging, partly unvalidated statuses, we give all seven one validated planned | active | retired vocabulary, retired terminal, liveness checks exempt for planned and retired, to support Doc-first design and retirement, accepting a one-time legacy migration.
 proposal: PROP-living-spec-status-unification
-supersedes: [ADR-formal-role-document-identities, ADR-ux-screens, ADR-planned-direction-placement]
+supersedes: [ADR-formal-role-document-identities, ADR-ux-screens, ADR-planned-direction-placement, ADR-review-rule-status, ADR-terminal-statuses-are-historical]
 status: draft
 created_at: 2026-12-07
 ---
@@ -45,35 +45,47 @@ whole documents that describe a planned state.
 
 Exemptions were weighed per check: lifting every check for `planned` and `retired` documents (rejected: a status
 would hide structural and reference defects), lifting none (rejected: unbuilt and historical documents fail
-liveness checks by nature), and lifting only liveness checks whose correction would rewrite history or invent
-current behavior (selected).
+liveness checks by nature), and lifting only checks whose correction would rewrite the narrative of a non-active
+document or state unbuilt behavior as current (selected). Entrypoints are navigation metadata that `devkit docs list
+--file` reads, not narrative, so a retired document keeps their checks.
+
+Legacy values were weighed: rewriting `draft` and `proposed` to `planned` automatically (rejected: these were
+unchecked template and fix defaults, so a built document may carry them, and `planned` would silently lift its
+checks), and rewriting only `deprecated` to `retired` while reporting `draft` and `proposed` for a hand choice
+between `planned` and `active` (selected, pending the user's answer).
 
 ## 4. Decision Outcome
 
-Chosen: one `planned | active | retired` vocabulary, `retired` terminal, and liveness exemptions per check.
+Chosen: one `planned | active | retired` vocabulary, `retired` terminal, and exemptions per check.
 
 - Every capability, use case, UX, architecture, design, domain and operations document has status `planned`,
-  `active` or `retired`; execution-workflow statuses belong to milestones, proposals and spec bundles only.
-  → `CAP-DOCS-document-model` section 3.1 rule 10 (MUST).
-- The fix-time and template default of every Living Spec kind is `planned`. → `CAP-DOCS-document-model` section 3.1
-  rule 11 (MUST).
-- `RULE-spec-format` validates the vocabulary on all seven kinds, checks architecture documents in every docs root,
-  and rewrites the legacy values `deprecated` to `retired` and `draft` and `proposed` to `planned`.
+  `active` or `retired`; status-aware behavior compares it trimmed and case-insensitively; execution-workflow
+  statuses belong to milestones, proposals and spec bundles only. → `CAP-DOCS-document-model` section 3.1 rule 10
+  (MUST).
+- The fix-time default of every Living Spec kind is `planned`, and so is each Living Spec template's status.
+  → `CAP-GOV-spec-rules` section 3.5 rule 3 (MUST).
+- `RULE-spec-format` validates the vocabulary on all seven kinds and checks architecture documents in every docs
+  root without the formal role checks. Its fix rewrites `deprecated` to `retired` and lower-cases case variants;
+  `draft` and `proposed` are reported for a hand choice between `planned` and `active`.
   → `CAP-GOV-spec-rules` section 3.5 rules 1-4 (MUST).
 - `retired` is terminal for every Living Spec kind: hidden from default list, search and evidence, resolvable, and
-  still checked by the rules. → `CAP-DOCS-document-model` section 3.1 rule 12 (MUST).
-- An `active` non-capability body describes current state only; unbuilt design is a separate `planned` document or
-  a proposal or spec. → `CAP-DOCS-document-model` section 3.1 rule 13 (MUST).
-- Every rule of a `planned` capability has the status a `planned` marker gives. → `CAP-DOCS-contract-evidence`
-  section 3.4 rule 8 (MUST).
-- `planned` lifts entrypoint existence and snapshot-deletion checks; `retired` keeps them, because removing an
-  obsolete declaration is the cheap correction. → `CAP-TRACE-code-entrypoints` section 3.2 rule 5 (MUST).
-- `planned` and `retired` documents are skipped by the command-existence check of `RULE-cli-contract`, read from
-  frontmatter by `devkit_agt` without importing `devkit_docs`.
+  still checked by the rules except where a rule names a status it does not check. → `CAP-DOCS-document-model`
+  section 3.1 rule 11 (MUST).
+- An `active` non-capability body describes current state only. A work unit keeps drafts of new use cases, UX
+  documents and other non-capability documents in its `target-docs.md` or `spec.md`, as
+  `ADR-planned-direction-placement` and `ADR-ux-screens` decide; a `status: planned` document in `docs/` is written by
+  Doc-first authoring outside a work unit.
+- Every rule of a `planned` capability has the status a `planned` marker gives, before its marker and tests are
+  read. → `CAP-DOCS-contract-evidence` section 3.4 rule 8 (MUST).
+- `planned` lifts entrypoint existence and snapshot-deletion checks; `retired` keeps them.
+  → `CAP-TRACE-code-entrypoints` section 3.2 rule 5 (MUST).
+- `planned` and `retired` Markdown files are skipped by the command-existence check of `RULE-cli-contract`, read from
+  frontmatter by `devkit_agt` without importing `devkit_docs`; a file whose frontmatter is malformed or whose status
+  is no string is checked.
 - A link with a retired end needs no reverse link. → `CAP-GOV-spec-rules` section 3.6 rule 1 (MUST).
-- UX and use case agreement and coverage are checked only between documents of the same status, `active` or
-  `planned`; retired documents keep only their structural checks. → `CAP-GOV-spec-rules` sections 3.15 rule 1 and
-  3.16 rule 1 (MUST).
+- Between a UX document and a use case of different statuses, or with a retired end, only the cross-document
+  agreement checks are lifted: step citation, terminal and reachability; reference and structural checks stay.
+  → `CAP-GOV-spec-rules` sections 3.15 rule 1 and 3.16 rule 1 (MUST).
 - Release handbook coverage omits `planned` and `retired` capabilities and use cases.
   → `CAP-DLV-release-handbook` section 3.2 rule 6 (MUST).
 - The viewer hides retired documents of every Living Spec kind until Include retired is selected and labels the
@@ -85,16 +97,20 @@ Supersedes in part `ADR-ux-screens`: the UX statuses `draft`, `active` and `depr
 
 Supersedes in part `ADR-planned-direction-placement`: clause 7, which admits marked rules as the only place unbuilt behavior is written in `docs/`; a `status: planned` Living Spec document is the other place.
 
-`ADR-terminal-statuses-are-historical` stays in force; its follow-up adds `retired` of the four remaining Living Spec
-kinds to the terminal table.
+Supersedes in part `ADR-review-rule-status`: clause 3, the inputs of a rule's status; a rule of a `planned` capability is `planned` before its marker and tests are read.
+
+Supersedes in part `ADR-terminal-statuses-are-historical`: the clause that the rules keep checking terminal-status documents on every run; a rule may name a status whose documents it does not check.
+
+Adding `retired` of the four remaining Living Spec kinds to the terminal table is the follow-up
+`ADR-terminal-statuses-are-historical` already names.
 
 ## 5. Consequences
 
 - Good: Doc-first design can write a whole planned document without a proposal ID, and lint does not fail it for
   code or commands that do not exist yet.
 - Good: retiring any Living Spec document works the same way and leaves default browsing.
-- Bad: consumer projects with `deprecated`, `draft` or `proposed` values get reports until `devkit rules fix`
-  rewrites them; `completed` and other values need a hand edit.
+- Bad: consumer projects with `draft`, `proposed` or other legacy values get reports they resolve by hand, choosing
+  `planned` or `active`; only `deprecated` and case variants are rewritten.
 - Bad: a planned document's entrypoints and command citations are unchecked until it becomes `active`; the
   non-blocking drift notices of `MS-living-spec-status-simplification` cover the opposite drift.
 - Follow-up: when a planned document's behavior is delivered, the delivering work sets it `active`, and its lifted
@@ -103,6 +119,9 @@ kinds to the terminal table.
 ## 6. Confirmation
 
 `RULE-spec-format`, `RULE-code-entrypoints`, `RULE-traceability-link`, `RULE-ux-links`, `RULE-ux-coverage` and
-`RULE-cli-contract` tests in `packages/devkit-docs/tests/` and `packages/devkit/tests/`; the kind table tests in
-`packages/devkit-docs/tests/unit/features/documents/`; `packages/devkit-spec/tests/integration/features/documents/test_terminal_history.py`;
-`tools/devkit-dev/tests/integration/test_handbook_script.py`; the viewer frontend tests.
+`RULE-cli-contract` tests in `packages/devkit-docs/tests/`, the rule-local tests under
+`packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/` and `packages/devkit/tests/`; the kind table tests in
+`packages/devkit-docs/tests/unit/features/documents/`;
+`packages/devkit-docs/tests/integration/features/documents/test_terminal_history.py`;
+`tools/devkit-dev/tests/integration/test_handbook_script.py`; the viewer frontend tests. The current-state body
+clause: review only.

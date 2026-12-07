@@ -245,17 +245,20 @@ non-blank strings.
 
 1. **Living Spec status values**: [planned: PROP-living-spec-status-unification] IF the `status` of a capability, use
    case, UX, architecture, design, domain or operations document is a non-blank string other than `planned`,
-   `active` or `retired`, THEN `RULE-spec-format` MUST report it with a remediation naming the three values
-   (`CAP-DOCS-document-model` section 3.1).
+   `active` or `retired` in lower case, THEN `RULE-spec-format` MUST report it with a remediation naming the three
+   values, and for `draft` or `proposed` (trimmed, any case) naming `planned` for unbuilt and `active` for built
+   behavior (`CAP-DOCS-document-model` section 3.1).
 2. **Legacy status fix**: [planned: PROP-living-spec-status-unification] WHEN `devkit rules fix` targets a Living
-   Spec document whose `status`, trimmed and compared case-insensitively, is `deprecated`, `draft` or `proposed`, the
-   fix MUST rewrite only the value of its top-level `status:` line, to `retired` for `deprecated` and to `planned`
-   otherwise; any other invalid value stays a report fixed by hand.
+   Spec document whose `status`, trimmed and compared case-insensitively, is `deprecated`, `planned`, `active` or
+   `retired` but not exactly one of the last three, the fix MUST rewrite only the value of its top-level `status:`
+   line, to `retired` for `deprecated` and to the lower-case value otherwise; every other reported value, `draft` and
+   `proposed` included, stays a report fixed by hand.
 3. **Living Spec missing status**: [planned: PROP-living-spec-status-unification] WHEN the fix fills a missing
    `status` of a Living Spec document, it MUST write the kind's default status, `planned`.
 4. **Architecture in scope**: [planned: PROP-living-spec-status-unification] `RULE-spec-format` MUST check the
-   Markdown files under `docs/architecture/` and under the `architecture/` directory of every namespace docs root
-   with the scope exclusions and checks of the other Living Spec directories (`CAP-DOCS-namespaces` 3.4).
+   Markdown files under `docs/architecture/` and under the `architecture/` directory of every namespace docs root,
+   with the scope exclusions of the other directories, for the frontmatter block, `id`, `title` and `status` checks of
+   this section and rules 1-3; the formal role checks do not apply to them (`CAP-DOCS-namespaces` 3.4).
 
 ### 3.6 `RULE-traceability-link`
 
@@ -434,11 +437,11 @@ otherwise.
 - Unresolved IDs are `RULE-document-reference`'s and are skipped. Extension-to-state coverage is not checked. Not
   fixable.
 
-1. **Agreement by status**: [planned: PROP-living-spec-status-unification] `RULE-ux-links` MUST check the agreement
-   of a UX document and a use case (Step pairs, `usecases` entries, step citations, and the terminal and
-   reachability reports) only when both have `status: active` or both have `status: planned`, so a retired document
-   takes part in no agreement check; the reports on a UX document's own `element`, Interactions table, Step and
-   Target cells and modal exit apply whatever its status.
+1. **Agreement by status**: [planned: PROP-living-spec-status-unification] IF a UX document and a use case its
+   `usecases` lists differ in status, or either is `retired`, THEN `RULE-ux-links` MUST NOT report that a use case
+   step its Step cells name does not cite the UX document, nor the terminal and reachability reports of that use case
+   over that UX document; every other report applies whatever the statuses, so a Step pair naming a step the use
+   case lacks and an active use case step citing a UX document that does not list it stay reported.
 
 ### 3.16 `RULE-ux-coverage`
 
@@ -461,9 +464,9 @@ is classified with a reason, per item, so that it stops warning while every othe
   written in the use case (`ADR-ux-coverage-step-targeting`); `RULE-ux-links` keeps its UX-document-first placement
   for the same two documents. A row report is placed on its UX document.
 
-1. **Coverage by status**: [planned: PROP-living-spec-status-unification] `RULE-ux-coverage` MUST report a use
-   case's steps only for listing UX documents whose status equals the use case's, `active` or `planned`, and MUST
-   NOT report a retired use case or anything of a retired UX document.
+1. **Coverage by status**: [planned: PROP-living-spec-status-unification] IF every UX document listing a use case
+   differs from it in status or is `retired`, or the use case is `retired`, THEN `RULE-ux-coverage` MUST NOT report
+   that use case's steps; Interactions row reports apply to every UX document whatever its status.
 
 ### 3.17 `RULE-decision-supersession`
 
