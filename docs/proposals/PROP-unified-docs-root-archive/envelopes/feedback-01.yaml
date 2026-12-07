@@ -1,0 +1,10 @@
+kind: feedback
+stage: collect-feedback
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-07T07:53:52.963672Z'
+status: completed
+summary: 'Swept this Planning run (both segments, scouts and four challenger rounds): recorded FB-draft-rule-citation-flagged-in-target-docs and FB-historical-rule-citations-unchecked; no duplicates. The safety-check outage was a host condition, not a repository asset.'
+findings: []
+checks:
+  swept: PASS recorded=2 duplicates=0
