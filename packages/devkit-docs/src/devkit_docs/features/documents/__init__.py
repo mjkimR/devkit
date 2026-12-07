@@ -1,6 +1,7 @@
 """devkit_docs.features.documents: the document model of spec-driven development.
 
-IDs and rule IDs (``ids``), the kind definition table (``kinds``), documents, references and capability rules
+IDs and rule IDs (``ids``), the kind definition table (``kinds``), the docs-root archive and logical path
+(``archive``), documents, references and capability rules
 (``model``), the parser
 (``parse_document``), the Markdown body scanner (``markdown``) and the
 workspace index (``DocumentIndex``) and the active-work overlay its providers feed (``collect_active_work``,
@@ -8,6 +9,13 @@ workspace index (``DocumentIndex``) and the active-work overlay its providers fe
 """
 
 from devkit_docs.features.documents.models.active_work import WorkItem
+from devkit_docs.features.documents.models.archive import (
+    ARCHIVE,
+    archivable_directories,
+    archive_counterpart,
+    archive_root,
+    logical_path,
+)
 from devkit_docs.features.documents.models.ids import PREFIXES, Kind, is_id, kind_of
 from devkit_docs.features.documents.models.kinds import (
     LIVING_SPEC_STATUSES,
@@ -41,6 +49,7 @@ from devkit_docs.features.documents.services.rewrite import rewrite
 
 __all__ = [
     "ACTIVE_WORK_GROUP",
+    "ARCHIVE",
     "LIVING_SPEC_STATUSES",
     "PARTIAL",
     "PLANNED",
@@ -62,6 +71,9 @@ __all__ = [
     "Summary",
     "VisibleLine",
     "WorkItem",
+    "archivable_directories",
+    "archive_counterpart",
+    "archive_root",
     "body_references",
     "by_prefix",
     "collect_active_work",
@@ -74,6 +86,7 @@ __all__ = [
     "is_id",
     "kind_of",
     "living_status",
+    "logical_path",
     "milestone_path_valid",
     "parse_document",
     "relation_prefixes",

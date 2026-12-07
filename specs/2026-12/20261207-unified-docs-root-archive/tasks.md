@@ -10,7 +10,7 @@ Leaves receive only the source and test paths of a task. The orchestrator keeps 
 
 ## Wave 1
 
-- [ ] [T-01] Add the archive layout helper (archivable directories, `logical_path`, `archive_root`, `archive_counterpart`) and make `living_path` map the logical path, with `logical=False` keeping the archive segment. Test both docs roots, non-archivable directories, `docs/_archive/packages/...` and the legacy roadmap archive, and test that an archived capability resolves at its physical path with its rule slugs.
+- [x] [T-01] Add the archive layout helper (archivable directories, `logical_path`, `archive_root`, `archive_counterpart`) and make `living_path` map the logical path, with `logical=False` keeping the archive segment. Test both docs roots, non-archivable directories, `docs/_archive/packages/...` and the legacy roadmap archive, and test that an archived capability resolves at its physical path with its rule slugs.
   - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/documents/models/archive.py`,
     `packages/devkit-docs/src/devkit_docs/features/documents/services/namespaces.py`,
     `packages/devkit-docs/src/devkit_docs/features/documents/__init__.py`,
@@ -135,3 +135,15 @@ Leaves receive only the source and test paths of a task. The orchestrator keeps 
   - _Exit-Check: .venv/bin/devkit rules check_
 
 ## Wave handoffs
+
+### Wave 1 / attempt 1 — green
+
+Starting HEAD: 9fe112f7c85168687f823fa5abbbdbb532b0ca10
+Observed base: 25b696c7e979
+Task IDs: T-01
+
+1. T-01 added `models/archive.py` (`ARCHIVE`, `archivable_directories`, `archive_root`, `logical_path`, `archive_counterpart`), exported it from `devkit_docs.features.documents`, made `living_path` map the logical path with a `logical=False` opt-out, and added `tests/unit/features/documents/test_archive.py` and `tests/integration/features/documents/test_archive_identity.py`.
+2. The orchestrator implemented this wave serially. The legacy `<root>/roadmap/_archive/` has no counterpart, so derive never maps it.
+3. The exit check passed (51 tests). The whole devkit-docs suite passed (1215 tests), so the logical `living_path` changes no existing rule result. Ruff and pyright on the documents feature passed.
+4. None.
+5. Wave 2 consumes `living_path` (logical by default), `archive_root`, `archive_counterpart` and `archivable_directories`.
