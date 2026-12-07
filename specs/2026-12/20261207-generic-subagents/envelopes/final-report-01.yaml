@@ -1,0 +1,18 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T08:33:05.977414Z'
+status: completed
+summary: 'AC-01..AC-11 delivered: docs bundle ships role-worker/scout/reviewer/implementer and the doc-writer role file; spec support roles are role files on them; devkit bundle ships no subagent; [DELEGATE] subagent= and ROLE_FILE_CONFLICT/ROLE_SUBAGENT_UNKNOWN; catalog names the docs bundle. Living Spec reconciled (12 targets); two feedback items for out-of-scope devkit-dist follow-ups.'
+findings: []
+unverified_areas:
+- Live host spawning of a role file through the generic projections; this session emulated reviewer on the registered spec-role types
+checks:
+  tests: PASS test-affected partial 4350 passed; test-dist 1434 passed; docs e2e 1 passed (at 16f14cc50, no code change since)
+  build: PASS devkit sync --check exit 0; workflow validate exit 0
+  lint: PASS lint-check exit 0; pyright 0 errors; rules check --ci exit 0
+diff_scope:
+  base: 3c28dc185a9faaeb10a2e44e708c6a54cd465485
+  head: 77e195f3a9c6add053f3850874347ab02d96fa2b
+activity_effort: medium
