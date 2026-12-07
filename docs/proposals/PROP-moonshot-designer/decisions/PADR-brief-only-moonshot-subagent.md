@@ -41,8 +41,9 @@ run Bash (`MAT-moonshot-isolation-evidence`). A child without file reads also ca
 
 ## 4. Decision Outcome
 
-The choice is a dedicated brief-only `moonshot` subagent in the `docs` bundle, because only host settings keep the
-rules out of its context and the `docs` bundle is present in every development installation.
+The choice is a dedicated brief-only `moonshot` subagent in the `docs` bundle, because the hypothesis holds that
+exposure to the rules anchors a designer, host settings are the only cheap way to withhold them, and the `docs`
+bundle is present in every development installation.
 
 - The `docs` bundle's `core` preset ships `moonshot`, a subagent outside the generic role-file set whose body is its
   whole contract. → `CAP-DIST-agent-projections` the **Moonshot subagent** draft (MUST)
@@ -52,26 +53,31 @@ rules out of its context and the `docs` bundle is present in every development i
 - It designs from the goal, the success outcomes and the hard invariants alone, returns one alternative design and
   its assumptions, and has no delivery authority. → `CAP-DIST-agent-projections` the **Moonshot brief** and
   **Moonshot return** drafts (MUST)
-- Proposal Planning runs it by default on its first turn and records a one-line reason to skip it; `spec` and
-  `session` depth work run it only on the user's request. No gate or rule check enforces either. →
-  `CAP-DLV-proposal-planning` the **Moonshot in Planning** and **Moonshot on request** drafts (MUST)
+- Proposal Planning runs it by default on its first turn at `medium` and `high` effort and records a one-line reason
+  to skip it, never writing the alternative itself; `spec` and `session` depth work run it only on the user's
+  request. No gate or rule check enforces either. → `CAP-DLV-proposal-planning` the **Moonshot in Planning**,
+  **No inline moonshot** and **Moonshot outside proposal Planning** drafts (MUST)
 - The Planning runner classifies each divergence and raises only those that need the user, with choices on existing
   paths: keep the rule, a one-off exception or an ADR revision candidate through supersession. →
-  `CAP-DLV-proposal-planning` the **Divergence classes** and **Raised divergences** drafts (MUST)
+  `CAP-DLV-proposal-planning` the **Divergence classes** and **Rule-forced divergences** drafts (MUST)
 - Each run leaves one material in the proposal's `materials/` ending with `divergences <n>, raised <m>, adopted <k>`,
-  which handoff preserves. → `CAP-DLV-proposal-planning` the **Moonshot record** draft (MUST)
+  which handoff preserves. → `CAP-DLV-proposal-planning` the **Moonshot record** and **Adoption count** drafts (MUST)
 
 ## 5. Consequences
 
 - The alternative arrives without the repository's conventions, so some divergences only show missing context; they
   are counted and cost a classification line each.
 - On Codex and any host without a per-child instruction switch, isolation rests on the brief; the record says so.
-- The managed-policy instructions and the git status snapshot may still reach the Claude Code subagent; Development
-  confirms what the projected subagent receives.
+- Managed-policy instructions, the user's auto memory and the git status snapshot may still reach the Claude Code
+  subagent; a Development live check decides whether that row stays `native`.
+- The one dogfood run had `AGENTS.md` in context and still showed no repository-specific concept
+  (`MAT-moonshot-dogfood`), which weakens the exposure hypothesis; the `isolation: brief only` tag keeps isolated and
+  non-isolated runs separable in the records.
 - Follow-up: if the records show no adopted divergence across many runs, the default can be narrowed to on-request by a
   later decision; nothing triggers that review automatically.
 
 ## 6. Confirmation
 
-The projection test of the **Moonshot subagent** draft checks the Claude Code settings and host statuses. The Planning
-default, classification and record are Review only: no mechanical check enforces them, by decision.
+The projection test of the **Moonshot subagent** draft checks the Claude Code settings and host statuses, and one live
+run of the projected subagent on Claude Code reports which instruction, memory and git status sources it received.
+The Planning default, classification and record are Review only: no mechanical check enforces them, by decision.

@@ -126,4 +126,4 @@ sizing rather than by repository rules, so the run tested the classification mor
 
 ## 3. Run record
 
-divergences 8, raised 2, adopted pending (set when the answers fold)
+divergences 8, raised 2, adopted pending, isolation: brief only

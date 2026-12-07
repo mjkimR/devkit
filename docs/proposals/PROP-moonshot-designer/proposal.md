@@ -14,6 +14,7 @@ boundaries:
     - delivery/
     - distribution/
     - documents/
+    - architecture/ARCH-04-1-ecosystem-boundaries.md
     - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/
     - packages/devkit-docs/tests/integration/bundles/docs/
     - packages/devkit-docs/README.md
@@ -83,7 +84,8 @@ decisions below.
   Planning is added.
 
 Open for the user (one round, `worker` envelope): how divergences are classified and raised (from the dogfood run),
-and whether lacked-context divergences that expose undocumented facts become feedback.
+whether lacked-context divergences that expose undocumented facts become feedback, and whether the brief carries the
+user's settled decisions and sizing (`challenger-01` finding 4).
 
 ## 3. Proposed Design & Impact
 
@@ -108,9 +110,11 @@ Living Spec changes and rule drafts: `PROP-moonshot-designer-target`. Placement 
     the repository's `AGENTS.md`).
 - **Withheld on purpose**: steering documents, ADRs and PADRs, capabilities, architecture documents, conventions and
   source code.
-- **Isolation**: on Claude Code, `omitClaudeMd: true` and `tools: [WebSearch, WebFetch]` keep `CLAUDE.md`,
-  `AGENTS.md` and file reads out of its context; Codex has no per-child switch, so it is `emulated` and isolation
-  rests on the brief; Antigravity is `unsupported` (`MAT-moonshot-isolation-evidence`).
+- **Isolation**: on Claude Code (v2.1.271 or later), `omitClaudeMd: true` and `tools: [WebSearch, WebFetch]` keep
+  `CLAUDE.md`, `AGENTS.md` and file reads out of its context; a Development live check confirms what the projected
+  child still receives, and the row becomes `emulated` if a repository-derived source remains. Codex has no per-child
+  switch, so it is `emulated` and isolation rests on the brief; Antigravity is `unsupported`
+  (`MAT-moonshot-isolation-evidence`).
 - **Stance**: be unreasonably ambitious and try unorthodox hypotheses.
 - **Output**: one alternative design and the assumptions it relied on.
 - **Authority**: no delivery authority; it modifies nothing. Its output is a reference input to the caller, never a
@@ -118,8 +122,12 @@ Living Spec changes and rule drafts: `PROP-moonshot-designer-target`. Placement 
 
 ### Spec consumer: Planning
 
-- Proposal-depth Planning runs the moonshot by default on its first turn, at every effort, in parallel with the main
-  Planning. Skipping it takes a one-line reason in that turn's `worker` summary.
+- Proposal-depth Planning runs the moonshot by default on its first turn at `medium` and `high` effort, in parallel
+  with the main Planning, and finishes the classification before that turn's `challenger` pass. Skipping it takes a
+  one-line reason in that turn's `worker` summary; a `low` turn runs questions only and names the effort as its
+  reason. A missing or `unsupported` moonshot is a skip, never an alternative the runner writes itself.
+- The runner writes the brief: the goal and success outcomes in its own words, citing no repository document, and the
+  hard invariants (pending the user's answer: also the settled decisions and sizing, without rationale).
 - `spec` and `session` depths run it only on the user's request, because work that goes straight to a spec already
   has a clear direction.
 - It is a default step, not a gate: no mechanical gate or rule check enforces it.
@@ -131,12 +139,17 @@ Living Spec changes and rule drafts: `PROP-moonshot-designer-target`. Placement 
 - Only (a) and (c) go to the user, each with three choices, all on existing paths:
   - keep the rule;
   - a one-off exception, stated in the review or final report (`.devkit/managed/spec/AGENTS.md:40`);
-  - an ADR revision candidate, through supersession: a new ADR with `supersedes`.
-- Each run saves the moonshot return and the classification as one material in `materials/`, ending with the line
-  `divergences n, raised m, adopted k` (plus `isolation: brief only` on a non-`native` host); the turn that folds the
-  answers sets k. These counts are the data for later widening or narrowing the default.
+  - an ADR revision candidate, through supersession: a PADR with `supersedes` in this proposal when the rule governs
+    its design, otherwise a follow-up draft proposal.
+- Each run saves the moonshot return and the classification as the material
+  `<YYYYMMDD>-<proposal-slug>-moonshot.md` (`MAT-<proposal-slug>-moonshot`), ending with the line
+  `divergences n, raised m, adopted k` (plus `isolation: brief only` on a non-`native` host). m counts divergences
+  shown to the user; k reads `pending` until the answers fold, `0` when m is `0`, and counts the raised divergences
+  whose idea or exception entered the proposal or produced a superseding PADR or follow-up draft. These counts are
+  the data for later widening or narrowing the default.
 - The classes and choices above are as settled; the open question may add a "no better" class and fold an unblocked
-  genuinely better idea as a Planning decision (`PROP-moonshot-designer-target`, drafts 3 and 4).
+  genuinely better idea as a Planning decision (`PROP-moonshot-designer-target`, the **Divergence classes** and
+  **Unblocked better divergences** drafts).
 
 ### Planning decisions
 
