@@ -5,179 +5,180 @@ summary: Unify Living Spec frontmatter lifecycle/readiness statuses (planned | a
 status: planned
 created: 2026-12-07
 decomposed_from: PROP-living-spec-status-simplification
-related_capabilities: []
-related_usecases: []
+related_capabilities:
+  - CAP-DOCS-document-model
+  - CAP-DOCS-contract-evidence
+  - CAP-DOCS-document-lookup
+  - CAP-GOV-spec-rules
+  - CAP-TRACE-code-entrypoints
+  - CAP-DLV-release-handbook
+  - CAP-VIEW-repository-viewer
+related_usecases:
+  - UC-find-the-right-documents
 workflow: sdd-spec-feature
 ---
-<!-- devkit:skeleton -->
 
 # [SPEC-living-spec-status-unification] Unify Living Spec frontmatter statuses and terminal handling
 
 ## 1. Problem Statement & Motivation
 
-Handed off from proposal PROP-living-spec-status-unification on 2026-12-07.
+Handed off to Development on 2026-12-07.
 - **Preserved Materials**: `docs/materials/2026-12/20261207-living-spec-status-unification`
 - Target Docs Blueprint: `PROP-living-spec-status-unification-target` (Living Spec targets for this plan and reconcile.md)
+- Decision: `ADR-living-spec-lifecycle-status`.
 
-### 1. Background & Hypothesis
+The seven Living Spec kinds (capability, use case, UX, architecture, design, domain, operations) declare three
+status vocabularies, and `RULE-spec-format` checks only the design, domain and operations one; architecture
+documents are not checked at all. Only design, domain and operations have a terminal status, so a retired capability
+or use case stays in default `devkit docs list`, search and `devkit docs evidence`. No governance rule reads a
+Living Spec status, so a document describing behavior not built yet fails the liveness checks of current behavior
+(entrypoint existence, cited `devkit` commands, use case and screen agreement), and a planned capability's rules are
+reported as `unverified` instead of `planned`.
 
-Under the current document model (`CAP-DOCS-document-model`), Living Spec frontmatter `status` values are inconsistent
-and partially unvalidated:
-
-- Capability frontmatter `status` is unvalidated by `RULE-spec-format`, and `deprecated` is absent from
-  `Kind.terminal_statuses` in `kinds.py`, so retired capabilities remain visible in default `devkit docs list`,
-  search, and `devkit docs evidence` reports while lacking status-aware exemptions in governance lint and release
-  handbook checks.
-- Living Spec kinds (`CAP`, `UC`, `ARCH`, `UX`, `DESIGN`, `DOMAIN`, `OPS`) do not share a single validated
-  lifecycle/readiness status enum (`planned | active | retired`), and `ARCH` has an inconsistent
-  `FormatScope` relative to other Living Spec kinds.
-- Status ownership is blurred across document layers: Living Spec documents own lifecycle/readiness statuses
-  (`planned | active | retired`), whereas work documents (`MS`, `PROP`, `SPEC`) exclusively own
-  execution-workflow statuses (`SPEC`: `draft | planned | in-progress | completed`; `PROP`: `draft | reviewing | accepted`;
-  `MS`: `planned | active | done | dropped`).
-
-**Hypothesis**: Standardizing all seven Living Spec kinds on one validated lifecycle/readiness frontmatter `status`
-vocabulary (`planned | active | retired`, `draft` folded into `planned`), populating `Kind.terminal_statuses` with `retired` to hide
-retired documents from default `devkit docs list`, search, and evidence while keeping terminal documents lint-checked
-with explicit `retired`/`planned` exemptions (`ADR-terminal-statuses-are-historical`), and keeping execution-workflow
-statuses strictly on work documents resolves lifecycle contradictions cleanly, supports Doc-first chained design, and
-aligns `devkit-viewer` status display.
+This spec gives all seven kinds one validated `planned | active | retired` vocabulary (`draft` folded into
+`planned`), makes `retired` terminal for every kind, lifts exactly the liveness checks whose premise a status makes
+false, gives every rule of a `planned` capability the planned status, and aligns the viewer, the release handbook
+coverage, the bundle templates and the guidance. `UC-find-the-right-documents` extension 1f covers every Living Spec
+kind afterwards.
 
 ## 2. User Stories
 
-- **US-1**: As a developer/agent, I want to implement Unify Living Spec frontmatter statuses and terminal handling so that system capabilities are extended.
+- **US-1**: As an agent reading any Living Spec document, I want one status vocabulary with one meaning per value, so
+  that I can tell built, unbuilt and historical documents apart without knowing the kind.
+- **US-2**: As an author doing Doc-first design, I want a whole `status: planned` document to pass the liveness
+  checks that only built behavior can satisfy, while structure and references stay checked.
+- **US-3**: As an agent browsing documents, I want retired documents of every Living Spec kind hidden from default
+  list, search, evidence and viewer navigation and still resolvable.
+- **US-4**: As a consumer project maintainer, I want legacy values reported with a deterministic remediation and the
+  safe ones rewritten by the fix.
 
 ## 3. Non-Goals
 
-1. **Scope Excluded**: <what this change will not do>
+1. **Scope Excluded**: Changing contract evidence link-presence tokens (`implemented`/`unverified`), retiring
+   `[review]` markers or turning contract-marker validation into warnings; those belong to a parallel change. The
+   evidence change here is only the planned capability inheritance, written against the current token names.
+2. **Scope Excluded**: Decoupling `[planned]` markers from work IDs, and any non-blocking drift notice for a planned
+   document with live entrypoints.
+3. **Scope Excluded**: Redesigning the viewer beyond its retired filter and status labels; deleting existing ADRs or
+   rewriting completed `specs/`.
+4. **Scope Excluded**: Cross-cutting guidance outside the `docs` bundle (spec constitution, harness, adaptive-dev,
+   glossary, other packages' READMEs).
+5. **Scope Excluded**: A capability section that owns `RULE-cli-contract` (recorded as
+   `FB-cli-contract-has-no-owning-capability`); its skip is stated in the rule's guide and the rules reference.
 
 ## 4. Acceptance Criteria & Behavioral Contracts
 
-### [AC-01] <scenario>
-- **Given** <precondition>
-- **When** <action>
-- **Then** <expected result>
+Fixture IDs below (CAP-A-x, UC-a, UX-a, ARCH-01-x) are plain text.
 
-## 5. Carried Proposal Notes
+### [AC-01] Living Spec status vocabulary
+- **Given** a capability, use case, UX, architecture, design, domain and operations document each with `status`
+  `planned`, `active` or `retired`, and others with `draft`, `proposed`, `completed`, `deprecated` or `Active`
+- **When** `devkit rules check` runs `RULE-spec-format` on them
+- **Then** the three exact lower-case values produce no `RULE-spec-format` violation, and each other value produces
+  exactly one violation whose remediation names `planned`, `active` and `retired`
+- **And** for `draft` and `proposed` (trimmed, any case) the remediation names `planned` for unbuilt and `active`
+  for built behavior and the violation is not fixable; `deprecated` and `Active` are fixable
 
-Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+### [AC-02] Legacy status fix
+- **Given** Living Spec documents whose `status` is `deprecated`, `Active`, ` RETIRED` (quoted with a space),
+  `draft`, `proposed` and `completed`
+- **When** `devkit rules fix` runs `RULE-spec-format`
+- **Then** only the value of the top-level `status:` line changes: `deprecated` becomes `retired`, `Active` becomes
+  `active`, ` RETIRED` becomes `retired`, and every other byte of the file is unchanged
+- **And** `draft`, `proposed` and `completed` are left as written and still reported
 
-### 2. Technical Spike Questions
+### [AC-03] Default status
+- **Given** a Living Spec document of each kind with no `status`, and a milestone, a proposal anchor and a proposal
+  feedback file with no `status`
+- **When** `devkit rules fix` runs `RULE-spec-format`
+- **Then** every Living Spec document gets `status: planned`; the milestone gets `planned`, the feedback `open` and
+  the proposal `draft`
+- **And** every row of the kind table with `living_spec=True` has `default_status == "planned"`
 
-- **Q1 (Living Spec status enum, defaults & evidence inheritance)**:
-  - Standardize all seven Living Spec kinds (`CAP`, `UC`, `ARCH`, `UX`, `DESIGN`, `DOMAIN`, `OPS`) on
-    `planned | active | retired`: should `draft` also be kept as a fourth value (`draft | planned | active | retired`)
-    or folded into `planned`, and how should `KindDefinition.default_status` in `kinds.py` and `DEFAULT_STATUS` in
-    `spec_format.py` align?
-  - Settle that unmarked rules inside a `status: planned` capability inherit effective status `planned` in
-    `devkit docs evidence` (`CAP-DOCS-contract-evidence`).
-- **Q2 (Terminal handling, status-aware lint & migration)**: How should existing `deprecated` Living Spec documents
-  migrate to `retired`, how does `retired` in `Kind.terminal_statuses` hide historical documents from default
-  `devkit docs list`, search, and `devkit docs evidence`, and what explicit `retired`/`planned` exemptions are needed
-  while keeping terminal documents lint-checked in `RULE-code-entrypoints`, `RULE-traceability-link`, `RULE-ux-links`,
-  `RULE-ux-coverage`, `RULE-cli-contract` (via `devkit_agt` frontmatter inspection without importing `devkit_docs`), and
-  `scripts/handbook.py` (`CAP-DLV-release-handbook`)?
-- **Q3 (`ARCH` `FormatScope` & ADR updates)**: What `FormatScope` should `ARCH` use in `RULE-spec-format`
-  (`CAP-GOV-spec-rules`), and what amendments or supersessions are needed for `ADR-terminal-statuses-are-historical`,
-  `ADR-formal-role-document-identities`, `ADR-ux-screens`, and `ADR-planned-direction-placement` (clause 7)?
+### [AC-04] Architecture documents in scope
+- **Given** `docs/architecture/` and a namespace docs root's `architecture/` holding a document without a
+  frontmatter block, one without `title`, one with `status: draft`, one with an unquoted `summary`, and a `README.md`
+- **When** `devkit rules check` runs `RULE-spec-format`
+- **Then** the first three are reported and the unquoted summary and `README.md` are not (no formal role check)
+- **And** `uv run devkit rules check docs/architecture` exits `0` on this repository's 14 architecture documents
 
-### 3. Proposed Design & Impact
+### [AC-05] Retired is terminal for every Living Spec kind
+- **Given** a capability, use case, UX and architecture document with `status: retired` (also ` Retired ` quoted)
+  beside active ones
+- **When** `devkit docs list`, `devkit docs search` and `devkit docs evidence` run without `--history`
+- **Then** the retired documents are not listed, searched or counted; with `--history` (or `list --status retired`)
+  they are, and `devkit docs resolve` and `devkit docs refs` still find them
+- **And** the CAP, UC, UX and ARCH rows of the kind table hold `terminal_statuses == {"retired"}`
 
-- **Unified Living Spec status enum, defaults & ownership boundary**: Standardize frontmatter `status` across all seven
-  Living Spec kinds (`CAP`, `UC`, `ARCH`, `UX`, `DESIGN`, `DOMAIN`, `OPS`) on `planned | active | retired` (`draft`
-  folded into `planned`, Planning decision Q1) and align `KindDefinition.default_status` in `kinds.py` and
-  `DEFAULT_STATUS` in `spec_format.py` (`CAP-DOCS-document-model`). Keep execution-workflow statuses strictly on work
-  documents (`SPEC`: `draft | planned | in-progress | completed`; `PROP`: `draft | reviewing | accepted`; `MS`:
-  `planned | active | done | dropped`).
-- **Consistent `retired` terminal handling & `planned` rule inheritance**: Populate `Kind.terminal_statuses` with
-  `retired` across Living Spec kinds so retired documents are hidden from default `devkit docs list`, search, and
-  evidence. In `packages/devkit-docs/src/devkit_docs/features/evidence/` (`CAP-DOCS-contract-evidence`), make unmarked
-  rules inside a `status: planned` capability inherit effective status `planned`.
-- **Format validation & status-aware lint / handbook exemptions**: Enforce the unified status enum and settled `ARCH`
-  `FormatScope` in `RULE-spec-format` (`CAP-GOV-spec-rules`, `packages/devkit-docs/src/devkit_docs/features/governance/`).
-  Keep terminal documents lint-checked while adding explicit `retired`/`planned` exemptions to `RULE-code-entrypoints`,
-  `RULE-traceability-link`, `RULE-ux-links`, `RULE-ux-coverage`, `RULE-cli-contract` (skipping `status: planned`
-  documents via `devkit_agt` frontmatter inspection only, with no `devkit_docs` import), and `scripts/handbook.py`
-  (exempting `retired` and `planned` `CAP`/`UC` documents per `CAP-DLV-release-handbook`), plus updating
-  `docs/development/reference/rules.md` and `tools/devkit-dev/`.
-- **Wave 1 `docs` bundle alignment, templates & ADRs**: Align `AGENTS.md` guidance, `living-spec-writing.md`, and
-  templates (including `ux.md` and `packages/devkit-spec/tests/`) under `packages/devkit-docs/src/devkit_docs/bundles/docs/`
-  to permit `status: planned` Living Spec documents while keeping `active` non-`CAP` document bodies (`UC`, `ARCH`,
-  `DESIGN`, `DOMAIN`, `OPS`, `UX`) strictly current-state-only (future non-`CAP` designs use new `status: planned` peer
-  documents or `PROP`/`SPEC` artifacts). Record superseding/amending ADRs under `docs/decisions/` for
-  `ADR-terminal-statuses-are-historical`, `ADR-formal-role-document-identities`, `ADR-ux-screens`, and
-  `ADR-planned-direction-placement` (clause 7).
-- **Viewer status display**: Align `devkit-viewer` (`CAP-VIEW-repository-viewer`, `UX-browse-formal-documents`,
-  `packages/devkit-viewer/`) status labels and filters across all seven Living Spec kinds (`KnowledgeViews.svelte`,
-  `ChapterSection.svelte`, `KnowledgeSidebar.svelte`, `FrontmatterHeader.svelte`, and rebuilt static assets).
+### [AC-06] Every rule of a planned capability is planned
+- **Given** a capability with `status: planned` whose rules are unmarked with a counted test, marked `[partial]`,
+  marked `[review]`, and unmarked without a test, beside an active capability with the same rules
+- **When** `devkit docs evidence` and `devkit docs show` report them
+- **Then** every rule of the planned capability has status `planned`, its `marker` is reported as written and its
+  test counts stay beside the status; the active capability's rules keep their computed statuses
+- **And** a capability status ` Planned ` (trimmed, any case) has the same effect; `devkit docs show` without a
+  collection also reports `planned`
 
-#### Non-Goals
+### [AC-07] Planned entrypoints
+- **Given** a capability with `status: planned` declaring an entrypoint that does not exist, one that a snapshot
+  diff deletes, a non-string item and a glob path, and a retired capability declaring a missing entrypoint
+- **When** `RULE-code-entrypoints` runs (workspace and `--staged` runs)
+- **Then** the planned document's missing and deleted paths are not reported, its non-string item and glob path are
+- **And** the retired document's missing path is reported as `Dead code entrypoint`
 
-- **Scope Excluded**: Redesigning the `devkit-viewer` UI beyond keeping its status labels and filters consistent with
-  the unified Living Spec status model.
-- **Scope Excluded**: Changing contract evidence link-presence tokens (`PROP-opt-in-contract-evidence`), retiring
-  `[review]` markers, decoupling `[planned]` markers from work IDs (`PROP-decouple-planned-rule-markers`), or deleting
-  existing ADRs / rewriting historical `specs/`.
+### [AC-08] CLI citations in planned and retired documents
+- **Given** targeted Markdown files citing an unknown `devkit` command: one with frontmatter `status: planned`, one
+  with ` Retired `, one with `status: active`, one with malformed frontmatter (the usecase template's placeholder
+  form), one with a non-string status and one without frontmatter
+- **When** `RULE-cli-contract` runs
+- **Then** the planned and retired files report nothing; every other file reports the unknown command
+- **And** the rule module imports no `devkit_docs`
 
-#### Planning decisions
+### [AC-09] Retired links need no reverse link
+- **Given** a use case listing a capability that does not list it back, once with the capability `retired`, once
+  with the use case `retired`, and once with both `planned`
+- **When** `RULE-traceability-link` checks and fixes them
+- **Then** the two pairs with a retired end are neither reported nor fixed; the planned pair is reported and fixed
 
-Decision: `ADR-living-spec-lifecycle-status`. Planned rules and the non-rule changes: `target-docs.md`. Evidence:
-`docs/materials/2026-12/20261207-living-spec-status-unification/status-handling-inventory.md`.
+### [AC-10] UX agreement by status
+- **Given** a UX document whose Step cell names a use case step that does not cite it and that is not reachable or
+  terminal, once with the UX document `planned` and the use case `active`, once with either `retired`, and once with
+  both `active`
+- **When** `RULE-ux-links` runs
+- **Then** with differing statuses or a retired end the step-citation, terminal and reachability reports are absent;
+  a Step pair naming a missing step and an `active` use case step citing a UX document that does not list it stay
+  reported; with both `active` every report appears as today
 
-- **Q1** (the user's answer to worker question q1): three statuses, `draft` folded into `planned`, with `planned` as
-  the default status of every Living Spec kind (`kinds.py` rows and the `RULE-spec-format` fix read the kind table's
-  `default_status`; the module constant `DEFAULT_STATUS` stays for non-Living-Spec kinds). Every rule of a `planned`
-  capability gets the planned status, whatever its marker, not only unmarked rules: a planned document states
-  nothing built, so a `[partial]` marker, or a `[review]` marker until `PROP-opt-in-contract-evidence` retires it,
-  inside it must not report a current status (`CAP-DOCS-contract-evidence` rule 8; partial supersession of
-  `ADR-review-rule-status` clause 3). Status-aware behavior compares trimmed and case-insensitively.
-- **Q2**: no repository Living Spec document carries a legacy value (all 122 are `active`), so migration is a
-  consumer concern. The user's answer to worker question q2: the fix rewrites only `deprecated` to `retired` and
-  case variants to lower case; `draft` and `proposed` are reported with a remediation naming `planned` (unbuilt) or
-  `active` (built), because those were unchecked defaults that built documents may carry (challenger-01 finding 2).
-  `retired` joins `terminal_statuses` of CAP, UC, UX and ARCH; list, search and default evidence already read the table. Exemptions follow one principle: a status
-  lifts only a check whose correction would rewrite the narrative of a non-active document or state unbuilt behavior
-  as current; navigation metadata and reference checks stay (partial supersession of
-  `ADR-terminal-statuses-are-historical`'s "rules keep checking terminal documents").
-  - `RULE-code-entrypoints`: `planned` lifts existence and snapshot deletion; `retired` keeps them (entrypoints are
-    metadata `devkit docs list --file` reads; `CAP-TRACE-code-entrypoints` already requires removing obsolete ones).
-  - `RULE-cli-contract`: `planned` and `retired` Markdown files are skipped, read from frontmatter through the rule
-    cache with no `devkit_docs` import and no kind knowledge; malformed frontmatter or a non-string status means the
-    file is checked.
-  - `RULE-traceability-link`: a link with a retired end needs no reverse link; planned documents keep reciprocity.
-  - `RULE-ux-links` and `RULE-ux-coverage`: between a UX document and a use case of different statuses, or with a
-    retired end, only step citation, terminal, reachability and step coverage are lifted; reference and structural
-    checks stay.
-  - `scripts/handbook.py`: `planned` and `retired` capabilities and use cases are no gaps.
-- **Placement of planned documents** (the user's answer to worker question q3): a work unit keeps drafts of new
-  non-capability documents in `target-docs.md` or `spec.md` as `ADR-planned-direction-placement` and
-  `ADR-ux-screens` decide, so no accepted decision on draft placement changes; a `status: planned` document in
-  `docs/` comes only from Doc-first authoring outside a work unit, whose permission is
-  `PROP-decouple-planned-rule-markers`'s. The
-  current-state rule for `active` non-capability bodies is guidance in `living-spec-writing`, not a capability rule,
-  since no check can verify it.
-- **Q3**: ARCH takes `FormatScope.EVERY_ROOT`, which `CAP-DOCS-namespaces` section 3.4 already states and all 14
-  architecture documents already satisfy; it gets the frontmatter and status checks, not the formal role checks
-  (`ARCH-08-2-resource-taxonomy` has an unquoted summary). One PADR supersedes in part
-  `ADR-formal-role-document-identities`, `ADR-ux-screens`, `ADR-planned-direction-placement` (clause 7),
-  `ADR-review-rule-status` (clause 3) and `ADR-terminal-statuses-are-historical` (rules keep checking terminal
-  documents); adding the four kinds to the terminal table is that ADR's own follow-up.
-- **Boundaries**: added `CAP-DOCS-document-lookup` (its formal-role retirement paragraph and `--history` bullet),
-  `CAP-TRACE-code-entrypoints` (the owner of the entrypoint liveness rule), `UC-find-the-right-documents` (extension
-  1f) and `packages/devkit-docs/README.md` (its role status sentence).
-- **Siblings**: no `depends_on`; compatibility with `PROP-opt-in-contract-evidence`,
-  `PROP-decouple-planned-rule-markers`, `PROP-active-work-cli-overlay` and `PROP-external-evidence-source-scoping`
-  is in `target-docs.md`.
+### [AC-11] UX coverage by status
+- **Given** an `active` use case with an uncited step listed only by a `planned` UX document, the same listed by an
+  `active` UX document, and a `retired` use case listed by an `active` UX document
+- **When** `RULE-ux-coverage` runs
+- **Then** step reports appear only for the use case listed by the `active` UX document; Interactions row reports of
+  every UX document appear whatever its status
 
-### 4. Lifecycle & Retirement Criteria
+### [AC-12] Release handbook coverage by status
+- **Given** a handbook with no English page citing a `planned` capability, a `retired` use case and an `active` use
+  case
+- **When** `scripts/handbook.py status` runs
+- **Then** only the `active` use case is a `HANDBOOK_GAP`
 
-- Preliminary decisions: `devkit spec proposal padr living-spec-status-unification "<title>" --summary "<Y-statement>"`
-  records a PADR in `decisions/`.
-- On acceptance (`plan-accept`): `devkit spec proposal accept living-spec-status-unification --by user` records
-  `gate:plan-accept` and `status: accepted`, then the Planning branch is merged; an eligible draft may instead be
-  accepted with `--direct` on the base. Development starts with
-  `devkit spec proposal handoff living-spec-status-unification`.
-- On rejection: one base commit deletes this proposal and keeps lasting rejection ADRs, research, open feedback, and
-  prerequisite dispositions with the user's decision and reason in the commit message; then
-  `devkit worktree finish plan-living-spec-status-unification --discard` deletes the Planning branch unmerged.
+### [AC-13] Viewer retired filter and status labels
+- **Given** the viewer's chapter list with retired and active documents of every Living Spec kind
+- **When** Include retired is off, then on
+- **Then** retired documents of every Living Spec kind are hidden while it is off and shown while it is on
+- **And** every Living Spec chapter entry and frontmatter header shows its status, with a distinct label style for
+  each of `planned`, `active` and `retired`
 
+### [AC-14] Templates and guidance
+- **Given** the `docs` bundle's capability, use case, UX, design, domain and operations templates and the
+  architecture seed README
+- **When** they are read
+- **Then** each writes `status: planned  # planned | active | retired`
+- **And** the bundle's constitution, `living-spec-writing`, `capability-writing` and the kind writing instructions
+  name the three statuses, admit `status: planned` documents and state that an `active` non-capability body
+  describes current state only
+
+## 5. Source feedback
+
+- `FB-cli-contract-has-no-owning-capability` (unit feedback, open): out of scope here; kept for a later capability
+  owner decision.
