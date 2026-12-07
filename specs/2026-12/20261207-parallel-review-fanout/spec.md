@@ -4,11 +4,10 @@ title: Parallel lens fan-out for review and challenge roles
 summary: For broad review or challenge rounds, independent leaves examine the same change through complementary lenses. The orchestrator records one merged result at the existing stage.
 status: planned
 created: 2026-12-07
-related_capabilities: []
+related_capabilities: [CAP-DLV-delivery-workflows, CAP-DLV-delivery-roles]
 related_usecases: []
 workflow: sdd-spec-feature
 ---
-<!-- devkit:skeleton -->
 
 # [SPEC-parallel-review-fanout] Parallel lens fan-out for review and challenge roles
 
@@ -18,76 +17,153 @@ Handed off from proposal PROP-parallel-review-fanout on 2026-12-07.
 - **Preserved Materials**: `docs/materials/2026-12/20261207-parallel-review-fanout`
 - Target Docs Blueprint: `PROP-parallel-review-fanout-target` (Living Spec targets for this plan and reconcile.md)
 
-### 1. Background & Hypothesis
+`SPEC-spec-wave-execution` lets Planning dispatch independent scouts and Development dispatch disjoint implementers.
+Each independent code review, reconciliation check or Planning challenge still gives one reviewer the full round. A
+contract change can span a producer, a caller, tests, generated agent guidance and a Living Spec target; one reviewer
+must hold those relationships in context or make several serial passes. Separate read-only leaves of the same role,
+each following one lens across the same pinned change, may find missed defects sooner.
 
-`SPEC-spec-wave-execution` lets Planning dispatch independent scouts and Development dispatch disjoint implementers. Each independent code review, reconciliation check or Planning challenge still gives one reviewer the full round. A CLI contract change can span a producer, a caller, tests, generated agent guidance and a Living Spec target. One reviewer must hold those relationships in context or make several serial passes. Separate reviewers following different questions across the same change may find missed defects sooner. Compare single and parallel rounds on the same pinned cases, measuring elapsed time, distinct confirmed defects and duplicate findings the orchestrator must resolve.
+The change is guidance and capability rules only. Planning showed with the existing CLI that one merged `review`,
+`reconcile-check` or `challenger` envelope round-trips lens provenance, disagreement and markers and closes by recorded
+position (`docs/materials/2026-12/20261207-parallel-review-fanout/envelope-roundtrip-probe.md`), and that the existing
+`spec-delegate` snapshot brackets a read-only batch
+(`docs/materials/2026-12/20261207-parallel-review-fanout/snapshot-and-host-evidence.md`).
+
+### Outcome measurement
+
+- **Baseline**: one fresh whole-scope `code-reviewer` on this unit's pinned review range.
+- **Head**: a two-lens `code-reviewer` fan-out under the new guidance on the same pinned range.
+- **Measured**: elapsed wall time per pass, distinct confirmed findings and duplicate findings the orchestrator merged.
+  One sample is evidence for the guidance, not a statistical result.
 
 ## 2. User Stories
 
-- **US-1**: As a developer/agent, I want to implement Parallel lens fan-out for review and challenge roles so that system capabilities are extended.
+- **US-1**: As an orchestrator (Host or activity worker), I want to split one broad review, reconcile check or
+  challenge pass into concurrent read-only lens leaves of the same role, so that a wide change is examined faster
+  without changing rounds, records or gates.
+- **US-2**: As a reviewer leaf, I want a brief naming my lens and the procedure items I own, with the same pinned range
+  and inputs as my siblings, so that my findings merge into one record of the pass.
+- **US-3**: As the Host accepting a range, I want an incomplete fan-out never recorded as a pass, so that review
+  evidence stays trustworthy.
 
 ## 3. Non-Goals
 
-1. **Scope Excluded**: <what this change will not do>
+1. **Scope Excluded**: a size or scope threshold that requires or forbids a split; one whole-scope reviewer stays a
+   valid pass at every effort.
+2. **Scope Excluded**: production Python, schema or CLI changes, and new envelope kinds or fields; lens provenance is a
+   recording convention on existing fields.
+3. **Scope Excluded**: delegation beyond Host → activity worker → leaf, and fan-out of `scout`, `ux-reviewer`,
+   `triage`, `decomposer` or `implementer` work.
+4. **Scope Excluded**: changes to wave-end deterministic checks, the final whole-spec code review after waves, or the
+   separation of code review (`review-refine`) and reconcile verification (`living-spec-draft`).
+5. **Scope Excluded**: adaptive development, and `PROP-execution-size-xl-screening` with its size predicates and
+   screening.
+6. **Scope Excluded**: editing `CAP-DLV-delivery-workflows` rule 15, `ADR-review-loop`, `CAP-DLV-proposal-planning` or
+   `ARCH-04-delivery-strategy` (`PROP-parallel-review-fanout-target` gives each reason).
 
 ## 4. Acceptance Criteria & Behavioral Contracts
 
-### [AC-01] <scenario>
-- **Given** <precondition>
-- **When** <action>
-- **Then** <expected result>
+Bundle guidance is verified by tests over the bundle sources in
+`packages/devkit-spec/tests/integration/bundles/spec/test_review_fanout_guidance.py`; capability text by
+`devkit rules check`.
 
-## 5. Carried Proposal Notes
+### [AC-01] The workflows capability states lens fan-out as a current rule
+- **Given** `CAP-DLV-delivery-workflows` §3 ending at rule 24 **Resume at a verified commit**
+- **When** the change lands
+- **Then** rule 25 **Lens fan-out within one review pass** carries the `PROP-parallel-review-fanout-target` draft
+  without a `[planned]` marker, rule 15 is byte-identical to the base, and `devkit rules check` exits `0`
 
-Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+### [AC-02] The roles capability states the read-only lens batch
+- **Given** `CAP-DLV-delivery-roles` §3 ending at rule 6 **Use available attribution**
+- **When** the change lands
+- **Then** rule 7 **Read-only lens batch** carries the blueprint draft, the §4.1 `code-reviewer` row admits "its lens's
+  subdirectory within it", and the paragraph after the implementer host table names lens leaves under
+  `CAP-DLV-delivery-workflows`
 
-### 2. Technical Spike Questions
+### [AC-03] The review loop reference defines lenses for every effort
+- **Given** `skills/spec/references/review-loop.md`
+- **When** an orchestrator reads its lens section
+- **Then** one block states that the section applies at every effort, that splitting is the orchestrator's choice with
+  no threshold and one whole-scope reviewer is always a valid pass, and one table gives the recommended lens sets for
+  `code-reviewer` (`spec-review` Steps 1-2, Step 3, Step 4), `reconcile-reviewer` (normative contracts; formal
+  documents, traceability and hygiene) and `challenger` (items 3-5; items 1, 2 and 6), with every lens owning named
+  procedure items and the lenses together owning all of them
 
-1. Which observable scope warrants fan-out for each role? Compare a localized fix, a cross-package contract change, a reconciliation with several kinds of target and a proposal affecting several architectural decisions. Specify a reproducible selection threshold, when to add the optional code lens and when the coordination cost favors one reviewer.
-   - **Answer.** No threshold. The user's direction for this Planning prefers orchestrator discretion where a restriction protects against no concrete failure, and no evidence shows a threshold prevents one: a single whole-scope reviewer is already valid for every pass, so choosing it never loses coverage. Guidance in `review-loop.md` names when a split helps (a range crossing packages or capability areas, many reconcile target kinds, a proposal spanning several architectural boundaries) and when one reviewer suffices (a localized change). Correctness rests on whole-assignment coverage, one stable input and no partial round.
-2. Can an existing envelope round-trip a merged result with stable finding order, lens provenance, disagreement and role-specific markers? Exercise two reports of the same failure, a P1 alongside a passing lens, and two failures at the same line. Reverify each finding by its recorded position.
-   - **Answer.** Yes, with no code change (`docs/materials/2026-12/20261207-parallel-review-fanout/envelope-roundtrip-probe.md`): a merged `review` and `challenger` round wrote, reread and closed by position, refusing a repeated closure. Lens tags go on `evidence`, since `recurs:` must start `issue`; covered lenses go in `assumptions`.
-3. After a multi-lens first round, when can fresh affected lenses collectively cover the entire fix batch and its effects? Compare with one fresh whole-batch reviewer on the same fixes, including a fix that changes another module. Check round numbering, recurrence and closing records.
-   - **Answer.** Rule 15 of `CAP-DLV-delivery-workflows` already requires each later round to cover every fix and what it affects. Fresh lens leaves that together cover that whole batch meet it exactly as one fresh reviewer does; the orchestrator may choose either. The round is the envelope, so numbering, caps, `recurs:` and the closing `reverify` or `reconcile-check` are unchanged (`docs/materials/2026-12/20261207-parallel-review-fanout/rule-clause-inventory.md`).
-4. How does one shared snapshot pair establish a stable review input across concurrent leaves? Exercise a timeout with a leaf still running, a changed HEAD, an edit to an already-dirty file and an untracked creation. Demonstrate quiescence, retry and independent serial fallback without certifying a partial round.
-   - **Answer.** The existing `spec-delegate` snapshot (tree from a temporary index, then `git diff --name-only`) sees tracked edits, an edit to an already-dirty file and untracked creations, and its test runs it in a temporary repository (`docs/materials/2026-12/20261207-parallel-review-fanout/snapshot-and-host-evidence.md`). One snapshot before the first dispatch and one after every leaf stops bracket a read-only batch when the orchestrator writes nothing between them; any nonempty diff fails the batch, so per-leaf attribution is unnecessary. A failed, timed-out, still-running or missing leaf leaves the pass incomplete; retry needs the identical verified input, otherwise the whole pass reruns on a new pin or as one reviewer.
+### [AC-04] Merged findings keep severity, provenance and markers
+- **Given** returns of several lenses of one pass
+- **When** the orchestrator merges them
+- **Then** the lens section requires combining only reports of the same violated contract, trigger and failure
+  condition, keeping the highest assigned severity and every leaf's evidence tagged `(lens: <name>)`, keeping distinct
+  failure conditions separate also at one location, never cancelling a finding by a lens that reported nothing,
+  keeping `recurs:` at the start of `issue` and `Decision needed:` at the start of `suggested_action`, and writing one
+  envelope whose `assumptions` list every lens with the items it owned, a lens without findings included
 
-### 3. Proposed Design & Impact
+### [AC-05] A lens split is one pass and one round
+- **Given** a fan-out pass at any effort
+- **When** its envelope is written and closed
+- **Then** the guidance states that lens count never advances the `round <N>;` marker, a cap, recurrence or recovery,
+  that a later `high` round's fresh lens leaves together cover the whole batch of fixes and their effects, and that
+  closure uses the existing `reverify --from` (code, Planning) or a new whole-reflection `reconcile-check` (reconcile)
 
-#### Dispatch within an existing round
+### [AC-06] An incomplete fan-out is never a pass
+- **Given** a leaf that fails, times out, returns nothing or cannot be confirmed terminated, a changed `diff_scope` or
+  a failed snapshot comparison
+- **When** the orchestrator handles the batch
+- **Then** the guidance records no subset of lenses as the pass and offers exactly three remedies: rerun the missing
+  lens on the identical verified input, rerun the whole pass on a newly pinned range, or run one whole-scope reviewer
+  (sequentially when concurrency is unavailable); where independent review is required and none can run, the existing
+  hold applies
 
-First apply the existing stage and effort policy. Whether to split a pass, into which lenses and how many run at once is the orchestrator's judgment; no threshold requires or forbids it, and one whole-scope reviewer stays valid for every pass. Guidance: a localized round keeps one reviewer; a multi-package diff, numerous reconcile targets or a proposal that spans architectural boundaries can justify parallel review. Select lenses from the work to examine, independently of proposal size labels. The table gives recommended lens sets; whatever lenses are chosen must collectively cover the role's full assignment. Every leaf can follow evidence throughout the round's range and relevant contracts.
+### [AC-07] One snapshot pair brackets a read-only lens batch
+- **Given** `skills/spec-delegate/SKILL.md`
+- **When** an orchestrator dispatches lens leaves
+- **Then** it takes the support-role snapshot once before the first dispatch, writes nothing in the activity worktree
+  until every leaf returned or its termination is confirmed, takes one snapshot after, requires unchanged HEAD and an
+  empty comparison, fails the whole batch on a nonempty one, and requires a missing lens's rerun to start from a
+  snapshot equal to the batch's first
 
-| Role and stage | Questions assigned to separate leaves |
-| --- | --- |
-| `code-reviewer` at `review-refine` (`spec-review` steps) | **Contract, acceptance criteria and cross-module integration** (Steps 1-2) traces producer-to-consumer behavior against the ACs. **Edge cases, safety, scope extensions and test integrity** (Step 3) examines failures, admitted paths and whether tests could pass incorrectly; it also owns Step 4 drift unless a third lens takes it. **Architecture, bundle, agent-output and responsibility-assessment drift** (Step 4) is split out when package boundaries, projected assets or machine-readable output change. |
-| `reconcile-reviewer` at `living-spec-draft` (contract procedure list) | **Normative contracts** compares changed behavior with capabilities, use cases, architecture and accepted ADRs. **Formal documents, traceability and hygiene** checks designs, domain models, operations, the glossary, entrypoints, links and every target or waiver in `reconcile.md`. |
-| `challenger` at Planning `spike` (contract items 1-6) | **Feasibility, failure modes and contract conflicts** (items 3-5: failure conditions, contract conflicts including the exact clauses a `Replaces` draft or ADR supersession would change, unverifiable claims) tests the design against actual entrypoints, supported hosts and recovery paths. **Necessity, proportionality and hidden decisions** (items 1, 2 and 6) checks necessity against the guardrails in `AGENTS.md`, simpler alternatives, independent deliverability and choices the user has not made. |
+### [AC-08] Lens briefs carry identical inputs and a lens probe path
+- **Given** `skills/spec-delegate/references/payload.md`
+- **When** a lens brief is built
+- **Then** every leaf receives the same role, stage, `activity-effort`, `diff_scope` base and head, shared contracts,
+  earlier-round evidence and check results plus its lens and owned items; the orchestrator reruns missing or stale
+  checks before dispatch; a `code-reviewer` lens gets its own lens subdirectory of the round's probe path (e.g.
+  `<probe path>/review-NN/<lens>/`)
 
-One activity worktree has one orchestrator. The Host orchestrates in direct mode. In local-orchestrated mode the activity worker invokes sibling leaves, with a maximum chain of Host → worker → leaf. Each brief names the same role, stage, effort, exact `diff_scope.base` and `diff_scope.head`, shared contracts and prior round evidence, plus the leaf's lens. Leaves have `x-git-actions: [read]`, make no Git writes and return evidence directly to the orchestrator. For this read-only batch, the orchestrator reruns missing or stale checks before dispatch and leaves consume those results. If a throwaway probe is necessary, use the existing separate, authorized code-review procedure before completing review.
+### [AC-09] Reviewer contracts accept a lens without narrowing evidence
+- **Given** the `code-reviewer`, `reconcile-reviewer` and `challenger` contracts
+- **When** a payload names a lens
+- **Then** each contract directs the leaf to own its lens's items, follow evidence across the whole `diff_scope` range
+  and its contracts, and report a defect seen outside its lens; the `code-reviewer` writes probes only in its lens
+  subdirectory and never reads a sibling's
 
-Quiesce writers and take the existing support-role working-tree snapshot once immediately before dispatch. Wait for every leaf to return or for its termination to be confirmed, then take one common post-run snapshot; an unconfirmed termination fails the batch. Verify unchanged HEAD and tree identity, including tracked edits and nonignored untracked files. A failure, timeout, stale pin, missing result, unresolved input or snapshot mismatch holds the round. No partial result counts as a completed round. Retry missing coverage only on a verified identical input: the rerun's own first snapshot equals the batch's. If the input changed, restart the entire round on a newly pinned range. For limited concurrency dispatch sequentially in direct mode or use one fresh independent whole-scope reviewer. Where independent execution is required and unavailable, retain the existing hold.
+### [AC-10] Worker contracts and stage skills route to the lens guidance
+- **Given** the `development-worker` and `planning-worker` contracts, `effort.md`, `spec-review` and `spec-sync`
+- **When** an activity worker or the Host runs a review, reconcile check or challenge pass
+- **Then** the worker contracts treat lens leaves as nested roles of one pass that it waits for, at leaf depth under
+  Host → activity worker → leaf; `effort.md` states that one pass may run as lens leaves; `spec-review` and
+  `spec-sync` point to the lens section of `review-loop.md`
 
-#### Merge and close
+### [AC-11] Projected assets match the bundle
+- **Given** the bundle edits
+- **When** `uv run devkit sync` has run and its tracked outputs are committed
+- **Then** `uv run devkit sync --check` exits `0` with `[OK: the workspace matches the selection]`
 
-Group reports only when they describe the same violated contract, trigger and failure. Keep the highest severity actually assigned by a reviewer, combine evidence and tag each evidence item with its contributing lens. Another lens reporting no issue cannot cancel a P1. Preserve separate findings for distinct failure conditions and retain conflicting evidence for the existing contested-finding procedure. Preserve `recurs:` and `Decision needed:` markers and keep recorded positions stable for closure.
+## 5. Assumptions
 
-The orchestrator writes one `review-NN.yaml`, `reconcile-check-NN.yaml` or `challenger-NN.yaml` for the completed round. Record every lens with the procedure items it owned in `assumptions`, including lenses returning zero findings. Keep the existing `round <N>;` prefix where required. The workflow envelope model already accepts a single range, findings with severity and evidence, free-text summary and assumptions. No production Python, schema or CLI change is expected. Planning verified this through the existing write/read and closure paths (`docs/materials/2026-12/20261207-parallel-review-fanout/envelope-roundtrip-probe.md`).
+- The proposal's premises hold at the handoff base `a3db00b21`: §3 of `CAP-DLV-delivery-workflows` ends at rule 24
+  and §3 of `CAP-DLV-delivery-roles` at rule 6, so the new rules are numbered 25 and 7.
+- `review-loop.md` keeps its file name and the `high` loop sections; the lens section is added as its own section that
+  states its every-effort scope, so existing links stay valid.
+- The `code-reviewer` lens probe path is `<probe path>/review-NN/<lens>/`, a subdirectory of the round's existing one.
 
-Code and Planning close through the existing `reverify --from` procedure. Reconcile closure checks the whole reflection and writes a new `reconcile-check` naming its predecessor. Each high-effort later round uses fresh reviewers and covers the whole batch of fixes and their effects. Lens count never advances round numbering, caps or recovery. See `ADR-review-loop`.
+## 6. Planning decisions carried
 
-**Non-goals.** Wave ends retain their deterministic checks. Final whole-spec code review follows the waves. Code review and reconcile verification remain at separate stages. New envelope kinds, delegation beyond depth two, adaptive development changes and changes to `PROP-execution-size-xl-screening` or its size predicates and screening are outside scope.
-
-### 4. Lifecycle & Retirement Criteria
-
-Planning resolved the selection, merge, re-review and failure cases (§2). At plan-accept present the merged-record probe and its closure (`docs/materials/2026-12/20261207-parallel-review-fanout/envelope-roundtrip-probe.md`) and the rule drafts in `target-docs.md`. Use ordinary handoff on acceptance. Verify each role, single-review fallback, late or failed returns, whole-batch coverage and unchanged wave cadence before retiring the implementation work. On rejection use the existing proposal retirement procedure.
-
-### 5. Planning decisions
-
-- **Orchestrator discretion, no selection threshold** (user direction for this Planning: trust-based orchestration; loosen restrictions that protect against no concrete failure). Integrity requirements that do protect correctness stay mandatory: whole-assignment coverage, one stable pinned input with a snapshot pair, and no partial round recorded as a pass.
-- **Living Spec scope narrowed** to two new rules (`CAP-DLV-delivery-workflows`, `CAP-DLV-delivery-roles`) and two §4.1 edits. Rule 15, `ADR-review-loop`, `CAP-DLV-proposal-planning` and `ARCH-04-delivery-strategy` stay unchanged; `target-docs.md` gives each reason. `CAP-DLV-proposal-planning` and `ARCH-04-delivery-strategy` left `boundaries.owns`.
-- **No PADR.** The change applies the existing review-loop decision to several leaves and adds no lasting policy beyond the two capability rules.
-- **Lens provenance** is tagged on `evidence`, not as an `issue` prefix, so `recurs:` keeps its position.
-- **Code-review probes** use a per-lens subdirectory of the round's probe path.
-- **Folded `challenger-01`** (all four findings): lenses name the procedure items they own and the envelope maps each lens to its items; the recommended sets now cover every item (challenger items 1-6, `spec-review` Step 4); the probe was rerun with the adopted convention; a leaf counts as stopped only on confirmed termination and a lens rerun matches the batch's first snapshot; the orchestrator reruns checks before dispatch; a combined finding is in scope when any evidence path is in the round's diff.
-
+- Orchestrator discretion, no selection threshold; integrity requirements stay mandatory: whole-assignment coverage,
+  one stable pinned input bracketed by a snapshot pair, and no partial round recorded as a pass.
+- No PADR: the change applies the existing review-loop decision to several leaves.
+- Lens provenance is tagged on `evidence`, not as an `issue` prefix, so `recurs:` keeps its position.
+- `challenger-01` was folded in Planning: lenses name owned items; the recommended sets cover challenger items 1-6
+  and `spec-review` Step 4; a leaf counts as stopped only on confirmed termination; a lens rerun matches the batch's
+  first snapshot; the orchestrator reruns checks before dispatch; a combined finding is in scope when any evidence
+  path is in the round's diff.
