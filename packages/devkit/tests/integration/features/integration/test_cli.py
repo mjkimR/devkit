@@ -16,7 +16,7 @@ from testsupport.rules import git
 from .test_pull_request import FakeGitHub
 
 
-def test_lifecycle_mcp_service_registration_is_removed():
+def test_integration_declares_no_host_service_entry_point():
     pyproject = Path(__file__).resolve().parents[4] / "pyproject.toml"
     entries = tomllib.loads(pyproject.read_text("utf-8"))["project"].get("entry-points", {})
     assert "devkit.host.services" not in entries

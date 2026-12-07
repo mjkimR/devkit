@@ -1279,7 +1279,7 @@
     },
     ".agents/skills/spec-orchestrate/SKILL.md": {
       "mode": 420,
-      "sha256": "72157c2670ac0e26f47ec8d029f4a8d7d766085cfc7d3effdd1678c4f1f32dcf"
+      "sha256": "7259911fc7f562927648634e110c97971c9f416400a12dbcfdd9e04f0b388f5c"
     },
     ".agents/skills/spec-orchestrate/agents/openai.yaml": {
       "mode": 420,
@@ -1611,7 +1611,7 @@
     },
     ".claude/skills/spec-orchestrate/SKILL.md": {
       "mode": 420,
-      "sha256": "7c360700b4f0291dd982ca5ca4f5cab89ad244d1bca0f2b0f700dbf28ea0a79c"
+      "sha256": "cfdb9549a283a04526e12a234f2a4db108eb890912995e8b5c5df98335878f63"
     },
     ".claude/skills/spec-orchestrate/references/git-operator-dispatch.md": {
       "mode": 420,
@@ -1967,11 +1967,11 @@
     },
     ".devkit/managed/devkit-dev/instructions/project-structure.md": {
       "mode": 420,
-      "sha256": "b991cbb634521ccaffd0fc4c4f076439ef0e49f98fda095c90ec71af7c30c25c"
+      "sha256": "6e0550c40abc485393ae6711182fdafa9703c2f96f98def57fd348ed57c5442d"
     },
     ".devkit/managed/devkit-dev/instructions/testing.md": {
       "mode": 420,
-      "sha256": "686689d320ee9ecf71598b35f983e704b7865043e654184955b894a5313f9847"
+      "sha256": "c6fd3d52ccc415f241fae3235c32f9db4a787e0016bb1a9ec0a4801044525b2a"
     },
     ".devkit/managed/devkit-dev/playbooks/handbook.md": {
       "mode": 420,
@@ -1987,7 +1987,7 @@
     },
     ".devkit/managed/devkit-dev/rules/architecture/rule.py": {
       "mode": 420,
-      "sha256": "ed52af74ffd31670bb32d97881f3a482621800540ca7c4c0f47b047389d3c316"
+      "sha256": "a2f4e333bba33ff19c856b218c828b7aa3440d143f1cf6f381c87820e2ec0299"
     },
     ".devkit/managed/devkit-dev/rules/architecture/tests/test_rule.py": {
       "mode": 420,
@@ -1999,15 +1999,15 @@
     },
     ".devkit/managed/devkit-dev/rules/usecase-boundaries/guide.md": {
       "mode": 420,
-      "sha256": "29cf6a42d7b85686e34ede1863d229e3ccbae2a732a53f173e3bcaf36c753d53"
+      "sha256": "b38fa9585bea79e71cea6c2bb71f5cd1826b5d3757a3855ffbd8bb9cd3493a20"
     },
     ".devkit/managed/devkit-dev/rules/usecase-boundaries/rule.py": {
       "mode": 420,
-      "sha256": "521d2535e0c1e41919dece0d35dfa1ac56b688f77a609417ee80ced942e92a27"
+      "sha256": "8b9fb1187e5fa138d7df6310a5fab967f9b8671c186597e28fe69af051377966"
     },
     ".devkit/managed/devkit-dev/rules/usecase-boundaries/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "2839e52498447626c06796f85d6b227c3bf5adec5d46e5ffc6d8c229776ec286"
+      "sha256": "89a500064f3cee589dff211721499cdc82f7697c2f9fa23890ddd249f112905c"
     },
     ".devkit/managed/devkit/AGENTS.md": {
       "mode": 420,
@@ -2503,7 +2503,7 @@
     },
     ".devkit/managed/spec/skills/spec-orchestrate/SKILL.md": {
       "mode": 420,
-      "sha256": "72157c2670ac0e26f47ec8d029f4a8d7d766085cfc7d3effdd1678c4f1f32dcf"
+      "sha256": "7259911fc7f562927648634e110c97971c9f416400a12dbcfdd9e04f0b388f5c"
     },
     ".devkit/managed/spec/skills/spec-orchestrate/references/git-operator-dispatch.md": {
       "mode": 420,

@@ -464,7 +464,10 @@ def test_read_config_reports_unknown_fields_before_runtime_tables(bare: Path) ->
 
 @pytest.mark.parametrize(
     ("content", "problem"),
-    [("schema = 2\n", "unsupported config schema"), ("[mcp]\nregister = 'yes'\n", "mcp.register: invalid value 'yes'")],
+    [
+        ("schema = 2\n", "unsupported config schema"),
+        ("[presentation]\nlanguage = 1\n", "presentation.language: invalid value 1"),
+    ],
 )
 def test_the_shared_file_checks_name_the_file(bare: Path, content: str, problem: str) -> None:
     write_config(bare, content)

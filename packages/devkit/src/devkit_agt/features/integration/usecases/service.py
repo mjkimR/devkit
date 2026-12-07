@@ -11,7 +11,6 @@ from devkit.advisory import Actor, AdvisoryError, Level
 from devkit_core.base.errors import GitError
 from devkit_core.core import LockHeldError
 from devkit_core.core.git import run_git_text, worktree_records
-from devkit_dist.features.project.repositories.invocation import capture_terminal_removal, guard_execution
 from devkit_dist.features.project.repositories.project import read_project_config
 
 import devkit_agt.features.integration.services.providers as providers
@@ -118,7 +117,6 @@ class IntegrationService:
         approval_gate: str = "dev-integration",
         settle_generated: bool = True,
     ) -> IntegrationResult:
-        guard_execution()
         approval_gate = lifecycle.approval_gate if lifecycle is not None else approval_gate
         base_config = read_project_config(self.root)
         approval_policy = providers.approval(base_config, approval_gate)
@@ -230,7 +228,6 @@ class IntegrationService:
         Under ask, expected_digest pins the presented scope across the separate
         prepare and execute calls; it is a concurrency precondition, not approval.
         """
-        guard_execution()
         result = self.prepare(branch, route)
         request = result.request
         if expected_digest is not None and expected_digest != request.digest:
@@ -368,7 +365,6 @@ class IntegrationService:
         context: IntegrationContext | None = None,
         target: str | None = None,
     ) -> None:
-        guard_execution(terminal=removed)
         plan = request.context.finish
         # The digest comparison comes first: a changed policy is a stale request whatever its new value is.
         expected = request.post_policy_digest if merged else request.policy_digest
@@ -398,7 +394,6 @@ class IntegrationService:
         )
 
     def _run(self, request_id: str) -> IntegrationResult:
-        guard_execution()
         record = self._record(request_id)
         if not record.approved:
             raise AuthorityError("this request has no execution authority")
@@ -469,8 +464,6 @@ class IntegrationService:
                     finalized=False,
                     context=context,
                 )
-                if step == "worktree_remove" and approving:
-                    capture_terminal_removal(Path(plan.path))
                 result.finish = progress
                 if progress.removed is True and plan.worktree_identity:
                     result.steps["worktree_remove"] = "completed"
@@ -534,7 +527,6 @@ class IntegrationService:
         for scope in request.cleanup:
             if result.cleanup_steps[scope.extension] == "completed":
                 continue
-            guard_execution(terminal=True)
             result.cleanup_steps[scope.extension] = "running"
             outcome = extensions[scope.extension][1].integration_run(context, result.finish, scope.targets)
             if (

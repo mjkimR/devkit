@@ -600,17 +600,6 @@ def test_new_packages_and_embedded_rule_tests_keep_owner_coverage(affected: Modu
     )
 
 
-def test_mcp_runtime_consumer_mapping_is_retained(affected: ModuleType) -> None:
-    selection = affected.select(
-        ROOT, ["packages/devkit-mcp/src/devkit_mcp/features/runtime/mcp/server.py"], include_e2e=True
-    )
-    assert {
-        "packages/devkit-mcp/tests",
-        f"{TESTS}/integration/features/integration",
-        f"{SPEC_TESTS}/e2e/features/delivery/test_integration.py",
-    } <= set(selection.paths)
-
-
 def test_default_selection_excludes_even_changed_e2e_tests_until_requested(affected: ModuleType) -> None:
     worktree = "packages/devkit/src/devkit_agt/features/worktree/usecases/lifecycle.py"
     default_sel = affected.select(ROOT, [worktree])

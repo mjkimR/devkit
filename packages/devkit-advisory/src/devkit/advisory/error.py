@@ -264,7 +264,7 @@ class AdvisoryError(Exception):
         return self.advisory.lines(self.message)
 
     def render(self) -> str:
-        """Render the advisory block as one text (CLI stderr or MCP tool result)."""
+        """Render the advisory block as one text (CLI stderr)."""
         return "\n".join(self.lines())
 
     def to_dict(self, *, include_advisory: bool = True) -> dict[str, Any]:

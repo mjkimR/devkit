@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import asyncio
 import json
 import os
 from concurrent.futures import ThreadPoolExecutor
@@ -15,7 +14,6 @@ from click.testing import CliRunner
 from devkit_core.core.git import run_git
 from devkit_dist.features.shared import PutRequest
 from devkit_dist.features.shared.cli import cli
-from devkit_dist.features.shared.mcp import tools
 from devkit_dist.features.shared.models.errors import (
     AdapterError,
     ExclusionError,
@@ -81,7 +79,7 @@ def test_live_retry_expiry_and_cleanup(repository, request_data):
         selected.get(first.metadata.artifact_uri)
 
 
-def test_linked_cli_mcp_and_clone_isolation(repository, request_data, tmp_path):
+def test_linked_cli_and_clone_isolation(repository, request_data, tmp_path):
     linked = tmp_path / "linked"
     run_git(repository, "worktree", "add", "-b", "worker", str(linked))
     result = CliRunner().invoke(
@@ -107,12 +105,11 @@ def test_linked_cli_mcp_and_clone_isolation(repository, request_data, tmp_path):
     value = json.loads(result.output)
     assert "content" not in value
 
-    tool = next(t for t in tools(repository) if t.name == "shared_get")
-
-    async def invoke():
-        return await tool.invoke({"artifact_uri": value["artifact_uri"]})
-
-    read = asyncio.run(invoke())
+    fetched = CliRunner().invoke(
+        cli, ["get", value["artifact_uri"], "--workspace-root", str(repository), "--format", "json"]
+    )
+    assert fetched.exit_code == 0, fetched.output
+    read = json.loads(fetched.output)
     assert read["metadata"] == value["metadata"]
     assert read["content"] == request_data.content
     assert run_git(repository, "status", "--porcelain", "--untracked-files=normal") == b""
@@ -141,7 +138,7 @@ def test_exclusion_refuses_without_writes(repository, request_data, case, tmp_pa
     with pytest.raises((ExclusionError, SharedError)):
         adapter(repository).put(request_data)
     assert exclude.read_bytes() == before
-    assert not (repository / ".git/devkit-mcp.lock").exists()
+    assert not (repository / ".git/devkit-shared.lock").exists()
 
 
 def test_foreign_linked_content_refused(repository, request_data, tmp_path):
@@ -433,7 +430,7 @@ def test_negative_ignore_refuses_before_any_write(repository, request_data, patt
     with pytest.raises(ExclusionError):
         adapter(repository).put(request_data)
     assert (repository / ".git/info/exclude").read_bytes() == before
-    assert not (repository / ".git/devkit-mcp.lock").exists()
+    assert not (repository / ".git/devkit-shared.lock").exists()
     assert not (repository / ".devkit/.shared").exists()
 
 
@@ -548,8 +545,6 @@ def test_adapter_preserves_backend_input_error(repository, monkeypatch):
 
 @pytest.mark.parametrize("output_format", ["text", "json"])
 def test_write_receipts_omit_large_body_but_exact_reads_retain_it(repository, output_format):
-    from dataclasses import asdict
-
     request = PutRequest("proposal-review", "large-report", "a" * 40, "en", "x" * (1024 * 1024))
     arguments = ["--workspace-root", str(repository), "--format", output_format]
     put = CliRunner().invoke(
@@ -577,19 +572,9 @@ def test_write_receipts_omit_large_body_but_exact_reads_retain_it(repository, ou
     assert receipt["metadata"]["byte_count"] == 1024 * 1024
     assert receipt["metadata"]["content_sha256"] == request.content_sha256
     assert len(put.output.encode()) < 4096
-
-    async def invoke():
-        declared = {tool.name: tool for tool in tools(repository)}
-        written = await declared["shared_put"].invoke(asdict(request))
-        read = await declared["shared_get"].invoke({"artifact_uri": written["artifact_uri"]})
-        return written, read
-
-    written, read = asyncio.run(invoke())
-    assert written == receipt
-    assert read == {**receipt, "content": request.content}
     fetched = CliRunner().invoke(cli, ["get", receipt["artifact_uri"], *arguments])
     assert fetched.exit_code == 0, fetched.output
-    assert json.loads(fetched.output) == read
+    assert json.loads(fetched.output) == {**receipt, "content": request.content}
     assert adapter(repository).get(receipt["artifact_uri"]).content == request.content
 
 

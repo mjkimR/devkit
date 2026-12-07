@@ -23,7 +23,6 @@ flowchart BT
     DKC["devkit-core<br/>generic primitives"]
     DKD["devkit-dist<br/>distribution & CLI"]
     DKA["devkit-agt<br/>harness & workflows"]
-    DKM["devkit-mcp<br/>MCP transport & registration"]
     DKO["devkit-docs<br/>document system"]
     DKS["devkit-spec<br/>SDD methodology bundle"]
     AH["autohub<br/>cloud execution & ops"]
@@ -31,7 +30,6 @@ flowchart BT
 
     DKD --> DKC
     DKA --> DKD
-    DKM -.->|transports| DKA
     DKO -->|rules engine| DKA
     DKS -->|document model & rules| DKO
     DKS -->|bundle & extension points| DKA
@@ -43,7 +41,6 @@ flowchart BT
     style DKC fill:none,stroke:#64748b,stroke-width:2px
     style DKD fill:none,stroke:#3b82f6,stroke-width:2px
     style DKA fill:none,stroke:#1d4ed8,stroke-width:2px
-    style DKM fill:none,stroke:#0284c7,stroke-width:2px
     style DKO fill:none,stroke:#16a34a,stroke-width:2px
     style DKS fill:none,stroke:#15803d,stroke-width:2px
     style AH fill:none,stroke:#9ca3af,stroke-dasharray:2 4
@@ -52,7 +49,7 @@ flowchart BT
 1. **Unidirectional flow**: Lower packages MUST NOT import higher orchestrators (`RULE-architecture`,
    `.devkit/architecture.toml`). `devkit-core` MUST NOT depend on the harness (`RULE-architecture`). `devkit-dist`
    exposes the `devkit` executable and MUST NOT import `devkit-agt` (`RULE-architecture`). `devkit-agt` mounts the
-   developer harness; `devkit-mcp` exposes services over MCP. `devkit-docs` owns the document system and MUST NOT
+   developer harness. `devkit-docs` owns the document system and MUST NOT
    import `devkit-spec` (`RULE-architecture`). `devkit-spec` packages SDD assets and hooks (`ADR-document-system`).
    The distribution layer (devkit-dist bundles) ships no development asset; the `docs` bundle of devkit-docs owns
    the generic development subagents (`ADR-generic-subagents-in-docs-bundle`).
@@ -64,10 +61,9 @@ flowchart BT
 
 | Package | Core Responsibilities | Explicit Non-Goals |
 | :--- | :--- | :--- |
-| **`devkit-core`** | Filesystem/Git primitives, plugin dispatch, shared errors. | Application CLI commands, workflow logic, MCP transports. |
+| **`devkit-core`** | Filesystem/Git primitives, plugin dispatch, shared errors. | Application CLI commands, workflow logic. |
 | **`devkit-dist`** | Distribution engine (`devkit sync`), projection management, bundle packaging, `devkit` CLI executable. | SDD concepts, delivery stages, commit gate evaluation. |
-| **`devkit-agt`** | Workflow engine (`devkit workflow`), worktree lifecycle, commit gates, rules engine, integration services (`CAP-INT-mcp-services`). | Methodology semantics (spec vs proposal, task classification, roadmap authoring). |
-| **`devkit-mcp`** | Optional MCP transport, retained-runtime registration provider, host tool endpoint exposition. | Domain business logic, repository state mutations, direct CLI handlers. |
+| **`devkit-agt`** | Workflow engine (`devkit workflow`), worktree lifecycle, commit gates, rules engine, scoped CLI integration (`CAP-INT-mcp-services`). | Methodology semantics (spec vs proposal, task classification, roadmap authoring). |
 | **`devkit-docs`** | Document model (kinds, IDs, references, namespaces), document index, `devkit docs` lookup and search, document rule implementations, the `devkit.docs.status_overlay` and `devkit.docs.active_work` extension points, the generic development subagents and the `doc-writer` role. | SDD delivery process: proposals, spec lifecycle, workflows. |
 | **`devkit-spec`** | SDD workflows (`sdd-*`), planning and development skills, spec role files and spec-only subagents, proposal Planning, roadmap & backlog procedures, lifecycle rules, extension hooks (`attach_check`, `hygiene`, the `spec` status overlay), the `spec` bundle with every rule asset. | Agent host execution, slot management, remote runner dispatch. |
 | **`autohub`** | Cloud PR runner dispatch, conversational UI for questions and approvals, quota and admission control, PR merging. | File modifications requiring subjective judgement, workflow stage re-derivation. |

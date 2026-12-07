@@ -1,0 +1,18 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T14:38:53.379100Z'
+status: completed
+summary: 'MCP surface removed: devkit-mcp package, devkit mcp command, host MCP registration and --registrations-only, [mcp] config key, devkit.host.services, devkit_core.base.mcp, MCP execution binding and MCP bundle/guide/doc text; shared artifacts via devkit shared put|get|list only; Living Spec retired CAP-MCP-runtime-registration and OPS-mcp-runtime-refusals and added ADR-remove-mcp-surface'
+findings: []
+assumptions:
+- CAP-INT-mcp-services keeps its ID; rename deferred to the Host (review-01 finding 1 waived)
+- Existing clones keep stale devkit MCP host entries; the upgrade note tells users to delete them
+checks:
+  tests: PASS just test-affected --base 89d5fe4d2 mode=full 7844 passed; just test-dist 1393 passed; e2e devkit+spec 275 passed
+  build: PASS uv lock --check; just check pyright 0 errors; devkit sync --check OK
+  lint: PASS just lint-check; devkit rules check --ci --base 89d5fe4d2 0 errors
+diff_scope:
+  base: 71bbd89406fcfb081873957e3be064de3c7525b6
+  head: 6037b18ce7ee47f8d4a8a309d872c7726dc553a3

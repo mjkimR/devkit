@@ -339,8 +339,8 @@ Cross-kind reclassification retains the old node retired; cross-prefix aliases r
 `ADR-formal-role-document-identities` owns this lasting schema decision, and `ADR-area-scoped-design-bundles` owns
 the design bundle and domain area path grammar. Existing public Kind values/order and
 Document/Reference JSON keys remain unchanged; design/domain/operations rows are appended. Templates include
-three formal role files, for eight total files. No docs MCP
-service, docs-to-spec import or implicit delivery lifecycle is introduced.
+three formal role files, for eight total files. No docs-to-spec import or implicit delivery lifecycle is
+introduced.
 
 ### 3.3 References
 

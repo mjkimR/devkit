@@ -14,6 +14,8 @@ aliases:
 
 Superseded in part by `ADR-local-and-pull-request-integration`: the confirmation-form rules requiring explanations when schema metadata is omitted, verbatim source and provider prose, and language sampled once per form; and native approval routes in the local-text clause. Its other clauses remain in force.
 
+Superseded in part by `ADR-remove-mcp-surface`: the retained MCP service workspace binding clause, the MCP mapping of `auto` to English, the runtime owning-workspace propagation sentence and the MCP-first discovery and connection of local text and the clause that installation guides distinguish cloud setup from optional local onboarding. Its other clauses remain in force.
+
 ## 1. Context & Problem Statement
 
 Template variables change committed receipt hashes and can change tracked guidance. Ignored files do not travel with

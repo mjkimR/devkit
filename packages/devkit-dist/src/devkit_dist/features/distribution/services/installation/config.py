@@ -82,7 +82,6 @@ FIELDS = frozenset(
         "execution",
         "development",
         "presentation",
-        "mcp",
         "shared",
         "agents",
         "presets",

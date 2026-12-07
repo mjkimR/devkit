@@ -9,7 +9,6 @@ from uuid import uuid4
 
 from devkit.advisory import AdvisoryError, Level
 from devkit_core.core.git import git_config, run_git_text
-from devkit_dist.features.project.repositories.invocation import capture_terminal_removal, guard_execution
 from devkit_dist.features.project.repositories.project import read_project_config
 
 import devkit_agt.features.integration.services.providers as providers
@@ -78,7 +77,6 @@ def _pr_identity(pr: dict[str, Any], branch: str, target: str) -> None:
 
 
 def prepare(service: IntegrationService, branch: str) -> IntegrationResult:
-    guard_execution()
     root, port = service.root, _port(service)
     port.begin_call()
     position = locate(root)
@@ -104,7 +102,6 @@ def prepare(service: IntegrationService, branch: str) -> IntegrationResult:
             "Configure the target upstream with the same branch name and prepare again",
         )
     repository = port.resolve(remote)
-    guard_execution()
     target_sha = port.fetch(repository, target)
     local_target = run_git_text(root, "rev-parse", "HEAD")
     if not is_ancestor(root, local_target, target_sha):
@@ -149,7 +146,6 @@ def prepare(service: IntegrationService, branch: str) -> IntegrationResult:
         assert pr is not None
         merge_oid = (pr.get("mergeCommit") or {}).get("oid")
         if merge_oid:
-            guard_execution()
             port.fetch_commit(repository, merge_oid)
         _confirmed(root, pr, source)
         if not is_ancestor(root, source, target_sha):
@@ -162,7 +158,6 @@ def prepare(service: IntegrationService, branch: str) -> IntegrationResult:
         )
     remote_source = port.ref(repository, f"refs/heads/{branch}")
     if remote_source and remote_source != source:
-        guard_execution()
         fetched_source = port.fetch(repository, branch)
         if fetched_source != remote_source or not is_ancestor(root, remote_source, source):
             raise _error(
@@ -287,7 +282,6 @@ def _validate(service: IntegrationService, result: IntegrationResult, *, merged:
 
 def execute(service: IntegrationService, record: _Record) -> IntegrationResult:
     result, request, root = record.result, record.result.request, service.root
-    guard_execution()
     plan, repository, port = request.context.finish, request.repository, _port(service)
     assert repository is not None
     port.begin_call()
@@ -307,7 +301,6 @@ def execute(service: IntegrationService, record: _Record) -> IntegrationResult:
                 _pr_identity(found[0], plan.branch, plan.target_branch)
             operation = "push"
             if port.ref(repository, f"refs/heads/{plan.branch}") != plan.source_sha:
-                guard_execution()
                 result.steps[operation] = "unknown"
                 port.push(repository, plan.source_sha, plan.branch)
             if port.ref(repository, f"refs/heads/{plan.branch}") != plan.source_sha:
@@ -318,7 +311,6 @@ def execute(service: IntegrationService, record: _Record) -> IntegrationResult:
             if request.pr_number:
                 pr = port.view(repository, request.pr_number)
             else:
-                guard_execution()
                 result.steps[operation] = "unknown"
                 port.create(repository, plan.branch, plan.target_branch)
                 candidates = [p for p in port.find(repository, plan.branch) if p["state"] == "OPEN"]
@@ -330,13 +322,11 @@ def execute(service: IntegrationService, record: _Record) -> IntegrationResult:
             result.steps[operation] = "completed"
         operation = "lock"
         with integration_lock(Path(plan.common_dir), timeout=service_module.LOCK_WAIT):
-            guard_execution()
             operation = "merge"
             pr = port.view(repository, result.pull_request["number"])
             _pr_identity(pr, plan.branch, plan.target_branch)
             if pr["headRefOid"] != plan.source_sha:
                 raise _error("INTEGRATION_REMOTE_BRANCH_DIVERGED", "PR head changed after approval")
-            guard_execution()
             target = port.fetch(repository, plan.target_branch)
             if pr["state"] != "MERGED":
                 _validate(service, result, merged=False)
@@ -346,7 +336,6 @@ def execute(service: IntegrationService, record: _Record) -> IntegrationResult:
                     raise StaleRequestError("Remote target effective policy changed")
                 result.build_checked = False
                 result.build_target = target
-                guard_execution()
                 result.result_sha = build_result(
                     root,
                     branch=plan.branch,
@@ -374,7 +363,6 @@ def execute(service: IntegrationService, record: _Record) -> IntegrationResult:
                     return result
                 if port.ref(repository, f"refs/heads/{plan.target_branch}") != target:
                     raise _error("INTEGRATION_TARGET_MOVED", "Target moved after the checked build")
-                guard_execution()
                 result.steps["merge"] = "unknown"
                 response = port.merge(repository, pr["number"], plan.source_sha, plan.branch, plan.target_branch)
                 pr = port.view(repository, pr["number"])
@@ -387,7 +375,6 @@ def execute(service: IntegrationService, record: _Record) -> IntegrationResult:
                     )
                 if pr["state"] != "MERGED":
                     raise _error("INTEGRATION_STEP_UNKNOWN", "Platform merge outcome is not confirmed")
-                guard_execution()
                 target = port.fetch(repository, plan.target_branch)
             result.pull_request = pr
             merge_oid = (pr.get("mergeCommit") or {}).get("oid")
@@ -395,7 +382,6 @@ def execute(service: IntegrationService, record: _Record) -> IntegrationResult:
                 try:
                     run_git_text(root, "cat-file", "-t", merge_oid)
                 except AdvisoryError:
-                    guard_execution()
                     port.fetch_commit(repository, merge_oid)
             merge, parent, tree = _confirmed(root, pr, plan.source_sha)
             result.landed_sha = merge
@@ -451,7 +437,6 @@ def execute(service: IntegrationService, record: _Record) -> IntegrationResult:
                 finalized=record.finalized,
                 check_upstream=False,
             )
-            guard_execution()
             fast_forward(root, target)
             result.steps[operation] = "completed"
             _validate(service, result, merged=True, finalized=record.finalized)
@@ -465,7 +450,6 @@ def execute(service: IntegrationService, record: _Record) -> IntegrationResult:
                             "Remote source moved or is the base of an open PR",
                             "Inspect the lease and dependent PRs; preserve the local and remote branches, resolve the blocker, then prepare and approve a fresh CLI cleanup request",
                         )
-                    guard_execution(terminal=record.finalized)
                     result.steps[operation] = "unknown"
                     port.delete(repository, plan.source_sha, plan.branch)
                     if port.ref(repository, f"refs/heads/{plan.branch}") is not None:
@@ -477,9 +461,6 @@ def execute(service: IntegrationService, record: _Record) -> IntegrationResult:
                 def before_step(step: str, progress: FinishResult) -> None:
                     nonlocal operation
                     operation = step
-                    guard_execution(terminal=bool(progress.removed))
-                    if step == "worktree_remove":
-                        capture_terminal_removal(Path(plan.path))
                     if progress.removed and plan.worktree_identity:
                         result.steps["worktree_remove"] = "completed"
                     _validate(service, result, merged=True)

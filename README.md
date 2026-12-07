@@ -69,7 +69,7 @@ just --list                # every recipe (rules-fix, rules-phases, rules-explai
 Module commands discover projects from `packages/*/pyproject.toml` and
 `tools/*/pyproject.toml`; pass a project name (`devkit-core`, `devkit-cli`, `devkit-dist`, `devkit-agt`, `devkit-advisory`,
 `devkit-docs`, `devkit-spec`, `devkit-adaptive`, `devkit-starter`, `devkit-catalog` or `devkit-viewer`) or `all`. Short names are accepted too:
-`agt` and `devkit` for `devkit-agt`, and `dev`, `core`, `cli`, `dist`, `mcp`, `starter`, `adaptive`, `catalog`, `docs`, `spec` and `viewer` for
+`agt` and `devkit` for `devkit-agt`, and `dev`, `core`, `cli`, `dist`, `starter`, `adaptive`, `catalog`, `docs`, `spec` and `viewer` for
 `devkit-<name>` (`scripts/_lib.sh` `module_short_names`; an unknown name prints both lists). Feature names select their tests across tiers and matching source subtrees; tier names (`unit`, `integration`, `e2e`) or explicit paths also narrow `test` and `test-cov`, and extra pytest arguments follow them: `just test devkit gate worktree -k cache`. `just test-affected [--base REF] [--list] [-- PYTEST-ARGS]` derives the paths from the changes since the merge base with `main`.
 
 This repository's lint, type-check and test recipes use `devkit run` for bounded output.
@@ -80,7 +80,7 @@ and separately runs the compact tests through `devkit run`.
 `uv run pytest` from the repository root runs every test.
 
 The CLI (`devkit`), bundle names and entry-point groups retain their names. Python imports expose
-wheel ownership: `devkit_dist`, `devkit_agt`, `devkit_core`, `devkit_cli`, `devkit_docs`, `devkit_spec`, `devkit_adaptive`, `devkit_mcp` and
+wheel ownership: `devkit_dist`, `devkit_agt`, `devkit_core`, `devkit_cli`, `devkit_docs`, `devkit_spec`, `devkit_adaptive` and
 `devkit_viewer`. The runtime advisory library preserves `devkit.advisory`. The distributions are
 `devkit-dist` and `devkit-agt` to avoid confusion with the unrelated `devkit` project on PyPI.
 They are not published to PyPI; install them from Git or an explicit wheel URL/path.

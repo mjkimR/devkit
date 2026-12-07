@@ -31,9 +31,6 @@ devkit = "devkit_dist.bundles.devkit"
 advisory = "devkit_dist.bundles.advisory"
 git-commits = "devkit_dist.bundles.git_commits"
 
-[project.entry-points."devkit.host.services"]
-shared = "devkit_dist.features.shared.mcp:tools"
-
 [project.entry-points."devkit.host.handlers"]
 observe = "devkit_dist.features.host.services.observation:observe"
 

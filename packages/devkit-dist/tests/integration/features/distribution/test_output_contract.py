@@ -299,17 +299,6 @@ def test_configuration_paths_are_workspace_relative(installed: list[InstalledBun
     assert _error(broken)["code"] == "CONFIG_INVALID" and str(root) not in broken.stdout
 
 
-def test_status_json_omits_registration_pending_with_and_without_receipt(
-    installed: list[InstalledBundle], root: Path
-) -> None:
-    update_config(root, presets={"team": ["all"]}, agents=["claude-code"])
-    status = json.loads(_invoke("status", "-w", str(root)).stdout)
-    assert "MCP_REGISTRATION_PENDING" not in {item["code"] for item in status["notices"]}
-    sync_project(root, installed)
-    status = json.loads(_invoke("status", "-w", str(root)).stdout)
-    assert "MCP_REGISTRATION_PENDING" not in {item["code"] for item in status["notices"]}
-
-
 # Finding 10: one wording per condition.
 
 

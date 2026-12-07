@@ -43,13 +43,13 @@ def test_package_owns_one_independent_root_and_no_entry_points() -> None:
     ]
 
 
-def test_public_foundation_import_does_not_load_application_or_transport_modules() -> None:
+def test_public_foundation_import_does_not_load_application_or_command_line_modules() -> None:
     script = """
 import sys
 from devkit_core.core import Deadline, Frontmatter, run_git, file_lock
-from devkit_core.base.mcp import McpTool
-assert not any(name.startswith(('devkit_dist', 'devkit_agt', 'devkit_spec', 'devkit_viewer', 'devkit_mcp')) for name in sys.modules)
-assert not any(name in sys.modules for name in ('click', 'mcp', 'jinja2'))
+from devkit_core.base.usecase import BaseUseCase
+assert not any(name.startswith(('devkit_dist', 'devkit_agt', 'devkit_spec', 'devkit_viewer')) for name in sys.modules)
+assert not any(name in sys.modules for name in ('click', 'jinja2'))
 """
     subprocess.run([sys.executable, "-c", script], check=True)
 
@@ -87,10 +87,10 @@ def test_base_imports_do_not_initialize_implementations_or_yaml() -> None:
     script = """
 import sys
 from devkit_core.base.errors import GitError, DeadlineExceededError
-from devkit_core.base.mcp import McpTool
+from devkit_core.base.usecase import BaseUseCase
 assert GitError.__module__ == 'devkit_core.base.errors'
-assert McpTool.__module__ == 'devkit_core.base.mcp'
+assert BaseUseCase.__module__ == 'devkit_core.base.usecase'
 assert not any(name == 'devkit_core.core' or name.startswith('devkit_core.core.') for name in sys.modules)
-assert not any(name in sys.modules for name in ('yaml', 'click', 'mcp', 'jinja2'))
+assert not any(name in sys.modules for name in ('yaml', 'click', 'jinja2'))
 """
     subprocess.run([sys.executable, "-c", script], check=True)

@@ -14,7 +14,6 @@ from devkit_core.base.usecase import BaseUseCase
 from devkit_core.core import GitError, dirty_paths, run_git, run_git_text
 from devkit_core.core.frontmatter import parse
 from devkit_dist.features.project.models.invocation import devkit_command
-from devkit_dist.features.project.usecases.invocation import guard_execution
 from devkit_docs.base.layout import DEV_EFFORT, EFFORTS, PLANNING_EFFORT, PROPOSAL_FILE
 
 from devkit_spec.base.axes import DEFAULT_EFFORT, DEFAULT_TASK_KIND, PROPOSAL_WORKFLOW, TASK_KINDS
@@ -79,7 +78,6 @@ def _commit_handoff(root: Path, slug: str, base: str) -> str:
     """
     dirty = dirty_paths(root, optional_locks=True)
     run_git_text(root, "add", "-A")
-    guard_execution()
     subject = HANDOFF_SUBJECT.format(slug=slug)
     try:
         run_git_text(root, "commit", "-q", "-m", subject, timeout=None)
@@ -226,7 +224,6 @@ class HandoffUseCase(BaseUseCase):
         self.root = self.root.resolve()
         if effort not in EFFORTS:
             raise HandoffReplyError("choose low, medium or high Development effort")
-        guard_execution()
         preview = prepare(self.root, slug, effort)
         authority = approval_policy(self.root, "proposal-handoff")
         if authority not in {"ask", "auto"}:
@@ -241,14 +238,12 @@ class HandoffUseCase(BaseUseCase):
         return {**result, "authority": "policy" if authority == "auto" else "host-conversation"}
 
     def _execute(self, preview: HandoffPreview, effort: str) -> dict:
-        guard_execution()
         if prepare(self.root, preview.slug) != preview:
             raise HandoffStaleError(
                 "the base, accepted plan or policy changed after review",
                 target_files=[f"{proposal_unit(preview.slug)}/{PROPOSAL_FILE}"],
             )
         position = locate(self.root)
-        guard_execution()
         try:
             if preview.existing:
                 notices = []
@@ -257,7 +252,6 @@ class HandoffUseCase(BaseUseCase):
                     preview.setup,
                     True,
                     notices,
-                    before_step=lambda _step: guard_execution(),
                 )
                 started = StartResult(
                     f"dev-{preview.slug}",
@@ -276,7 +270,6 @@ class HandoffUseCase(BaseUseCase):
                     setup=preview.setup,
                     sync=True,
                     revision=preview.head,
-                    before_step=lambda _step: guard_execution(),
                 )
         except AdvisoryError as exc:
             return {
@@ -305,8 +298,7 @@ class HandoffUseCase(BaseUseCase):
                 raise HandoffStaleError(
                     "setup changed tracked or untracked worktree files; inspect them before handoff"
                 )
-            guard_execution()
-            completed = HandoffProposalUseCase().execute(root, preview.slug, before_registration=guard_execution)
+            completed = HandoffProposalUseCase().execute(root, preview.slug)
             handed, registered = completed.handoff, completed.registered
             result["handoff"] = handed.to_dict()
             result["notices"] += [item.to_dict() for item in completed.notices]

@@ -14,7 +14,7 @@ import pytest
 from devkit_dist.cli import HARNESS_COMMANDS
 from testsupport.layering import DATA_AREAS, FEATURES, PYPROJECT, SRC
 
-LAYERS = {"cli", "mcp", "usecases", "services", "repositories", "models"}
+LAYERS = {"cli", "usecases", "services", "repositories", "models"}
 
 
 def _modules(area: str) -> list[Path]:

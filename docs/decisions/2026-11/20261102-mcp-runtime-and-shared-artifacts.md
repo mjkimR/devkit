@@ -17,6 +17,8 @@ Superseded in part by `ADR-retire-native-approval-and-moved-ownership-clauses`: 
 
 Superseded in part by `ADR-selective-package-versions`: the foundation-lockstep qualifier in the first MCP runtime outcome; ownership, dependency directions, runtime, registration and approval decisions remain.
 
+Superseded in part by `ADR-remove-mcp-surface`: the MCP runtime and project registration clauses apart from the Host approval clause, the general status and registration diagnosis clauses, and the MCP methods, MCP tools and MCP call limits of the shared artifacts clauses. The Host approval clause, the shared artifacts clauses for the CLI and the weekly report clauses remain in force.
+
 ## 1. Context & Problem Statement
 
 **MCP runtime.** The package split moved host whole into dist and made the MCP server version follow dist. The

@@ -26,8 +26,8 @@ The `handbook` preset ships the `handbook` playbook: the on-request refresh of t
 `scripts/handbook.py` (`just handbook ...`); `tests/integration/test_handbook_script.py` covers the script and the
 release-build check.
 
-`RULE-usecase-boundaries` enforces typed `BaseUseCase.execute` at CLI/MCP
-execution boundaries. Internal helper functions remain valid. The AST check follows
+`RULE-usecase-boundaries` enforces typed `BaseUseCase.execute` at CLI, HTTP and
+adapter execution boundaries. Internal helper functions remain valid. The AST check follows
 explicit aliases, facade exports and retained instances; constructors wire dependencies
 and defer operations to `execute`. Exact callable transport helper exceptions use
 `[[usecase_exceptions]]` with `source`, `target` and `reason` in the architecture

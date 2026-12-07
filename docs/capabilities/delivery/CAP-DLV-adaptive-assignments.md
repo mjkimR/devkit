@@ -21,7 +21,7 @@ The delegating agent records assignment authority before dispatch and verifies e
 
 In scope: recording, returning, verifying, closing, listing and showing assignments, and resolving governing documents.
 **Scope Excluded**: starting agents, running declared checks, creating worktrees, blocking sessions, pruning,
-MCP, glob scopes and migrations; the Host owns dispatch, integration and judgment of product correctness.
+glob scopes and migrations; the Host owns dispatch, integration and judgment of product correctness.
 
 ## 3. Business Rules
 

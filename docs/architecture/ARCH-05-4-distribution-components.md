@@ -126,15 +126,3 @@ output eligibility, captures configuration inputs and validates transient render
 configuration and ledger writes alongside output and shared selection edits. Runtime context/status receive a
 validated receipt view; that view MUST NOT become engine or snapshot authority. Worktree lifecycle captures and copies
 local preferences before setup on creation only. See `CAP-DIST-sync-and-transactions` and `CAP-WT-task-worktrees`.
-
-## Local MCP registration
-
-Ordinary sync asks the optional launch provider for a retained executable/executor and explicit owning workspace, then
-reconciles eligible project host entries separately from portable receipts. The host layer owns the exact-entry ledger,
-collision inspection and recoverable registration journal. It MUST NOT import `devkit_mcp` by module name. The lock
-order is fixed: the common Git exclusion lock MUST be taken before the checkout project lock. Dry-run/check compute the
-same plan without registration writes; locked sync validates only and directs changed local registrations to ordinary
-sync. Fresh absent registrations are initialized separately after locked asset restoration. Trusted native lifecycle
-children carry only an owning-workspace refusal constraint, checked after locks and before transaction writes; approval
-authority remains in the Host invocation. Registration MUST NOT touch tracked or visible foreign destinations. See
-`CAP-MCP-runtime-registration`.

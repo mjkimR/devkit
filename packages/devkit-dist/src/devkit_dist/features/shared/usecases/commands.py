@@ -1,4 +1,4 @@
-"""Shared artifact operations exposed consistently by CLI and MCP."""
+"""Shared artifact operations behind the ``devkit shared`` commands."""
 
 from __future__ import annotations
 

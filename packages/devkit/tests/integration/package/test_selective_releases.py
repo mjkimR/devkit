@@ -311,9 +311,8 @@ def test_command_variants_follow_original_urls_and_extras():
         "devkit-core": ["devkit-advisory==0.1.0"],
         "devkit-dist": ["devkit-cli==0.1.0", "devkit-core==0.1.0", 'devkit-embed>=0.1; extra == "search"'],
         "devkit-agt": ["devkit-dist==0.1.1", 'devkit-dist[search]; extra == "search"'],
-        "devkit-mcp": ["devkit-dist==0.1.1"],
         "devkit-docs": ["devkit-agt==0.1.1"],
-        "devkit-spec": ["devkit-docs==0.1.1", "devkit-mcp==0.1.1"],
+        "devkit-spec": ["devkit-docs==0.1.1"],
         "devkit-viewer": ["devkit-agt==0.1.1"],
     }
     for name, requires in deps.items():
@@ -328,7 +327,7 @@ def test_command_variants_follow_original_urls_and_extras():
     assert set(commands) == set(install.VARIANTS)
     assert "v0.1.0/devkit-advisory" in commands["harness"]
     assert "devkit-embed" in commands["search"] and "devkit-dist[search]" in commands["search"]
-    assert "devkit-mcp" not in commands["harness"] and "devkit-mcp" in commands["sdd"]
+    assert "devkit-docs" not in commands["harness"] and "devkit-docs" in commands["sdd"]
     assert commands["advisory"].count(" @ ") == 1
     assert commands["tool"].startswith('uv tool install "devkit-dist @ ')
 

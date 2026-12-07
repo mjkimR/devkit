@@ -26,7 +26,6 @@ from devkit_dist.features.project.usecases.configuration import (
     read_effective_config,
     resolve_execution_environment,
 )
-from devkit_dist.features.project.usecases.invocation import guard_execution
 from devkit_docs.base.layout import DEV_EFFORT, EFFORTS
 
 from devkit_spec.base.axes import DEFAULT_EFFORT, PROPOSAL_WORKFLOW
@@ -202,7 +201,6 @@ class _Acceptance:
 
     def _snapshot(self) -> tuple:
         assert self.source is not None
-        guard_execution()
         return (
             run_git_text(self.root, "rev-parse", "HEAD"),
             run_git_text(self.source, "rev-parse", "HEAD"),
@@ -278,7 +276,6 @@ class _Acceptance:
         changed = set(run_git_text(self.source, "diff", "--cached", "--name-only").splitlines())
         if changed != set(expected):
             raise ProposalApprovalStaleError("index contains changes outside the exact acceptance delta")
-        guard_execution()
         try:
             run_git_text(self.source, "commit", "-m", f"spec: accept proposal {self.slug}")
         except GitError as exc:
@@ -324,7 +321,6 @@ class PlanAcceptUseCase(BaseUseCase):
             raise ProposalApprovalReplyError("choose accept_only or accept_and_handoff")
         if mode == "accept_and_handoff" and effort not in EFFORTS:
             raise ProposalApprovalReplyError("choose low, medium or high Development effort", target_files=["--effort"])
-        guard_execution()
         _require_policy_authority(self.root, slug, by)
         _base_checkout(self.root, slug, _accept_command(slug, mode, effort, by))
         lifecycle = _Acceptance(self.root, slug, mode)

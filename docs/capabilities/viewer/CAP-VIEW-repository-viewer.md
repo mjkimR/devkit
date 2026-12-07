@@ -355,8 +355,8 @@ filesystem symlink exclusions of §2. Check: `frontend/src/api/milestones.test.t
 `tests/integration/features/browse/test_namespace_roadmap.py`.
 
 The viewer reads no shared artifacts: `/review/<repo>/<generation>` and any shared path answer `404 VIEWER_NOT_FOUND`
-like any other unknown endpoint, and a `proposal-review` artifact is read through `devkit shared` or the MCP shared
-tools (`CAP-COLL-shared-artifacts`).
+like any other unknown endpoint, and a `proposal-review` artifact is read through `devkit shared`
+(`CAP-COLL-shared-artifacts`).
 
 ### 6.1 Frontend contract evidence
 

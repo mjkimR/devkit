@@ -67,14 +67,6 @@ DATA: tuple[tuple[str, tuple[str, ...]], ...] = (
         ),
     ),
     (
-        "packages/devkit-mcp/",
-        (
-            "packages/devkit-mcp/tests",
-            f"{DEVKIT}/tests/integration/features/integration",
-            "packages/devkit-spec/tests/e2e/features/delivery/test_integration.py",
-        ),
-    ),
-    (
         # The scratch-cleanup guidance test reads the delivery roles capability by path.
         "docs/capabilities/delivery/",
         ("packages/devkit-spec/tests/integration/bundles/spec/test_scratch_cleanup_guidance.py",),
@@ -888,7 +880,6 @@ class Workspace:
             for imported in self.imports(files):
                 if imported != node:
                     imported_by.setdefault(imported, set()).add(node)
-        imported_by.setdefault("devkit_mcp", set()).update({"devkit_agt.features.integration", "@devkit_spec"})
         changed = changed | (set(self.fine) if "@devkit_spec" in changed else set())
         affected, pending = set(changed), list(changed)
         while pending:

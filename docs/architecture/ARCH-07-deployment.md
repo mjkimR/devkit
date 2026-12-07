@@ -94,7 +94,7 @@ infer a published baseline from current metadata or rebuild historical bytes. Hi
 first-use prerequisite; Development fixtures do not prove it. The tracked pending plan embeds the verified baseline
 so the tag workflow can use the first bootstrap without requiring a historical inventory asset.
 
-Release notes generate the complete URL closure for harness, dist-only, search, MCP, SDD, viewer, tool, advisory-only
+Release notes generate the complete URL closure for harness, dist-only, search, SDD, viewer, tool, advisory-only
 and CLI-only variants. Consumers MUST use each selected artifact's original URL; constructing every wheel URL from
 the newest tag is invalid. Git installs continue to resolve all workspace packages from one monorepo commit with
 consistent actual-version pins. A tool installation names the executable owner and adds its required closure:
@@ -189,14 +189,7 @@ When installed and synchronized, devkit establishes the following layout inside 
 Task worktrees are sibling checkouts at `<parent of base>/<base name>-wt-<branch>`, outside `.devkit/`.
 See `CAP-WT-task-worktrees` and `CAP-DIST-agent-projections` for the canonical path and projection contracts.
 
-## Optional MCP deployment
-
-Supported isolated installations are dist alone, dist plus runtime, agt without the SDK, agt with its `mcp` extra,
-and spec plus runtime. Runtime-only discovery may return no services. No wheel duplicates another installed path.
-`devkit mcp` uses a retained base or explicitly selected tool runtime with matching service packages and verified
-import locations; linked-worktree interpreters and editable sources are refused. Registration and its absolute
-paths remain ignored machine-local state. Removing a task checkout cannot remove its server runtime. Owning
-configuration loss blocks new approval/resume; only the same approved call's exact terminal cleanup may finish.
+## Bundle wheel deployment
 
 The devkit-docs wheel registers `docs = "devkit_docs.bundles.docs"` in `devkit.bundles`. Its default core is
 auto-selected by every installation carrying devkit-docs, including adaptive and SDD installations. Built-wheel isolation without devkit-spec is

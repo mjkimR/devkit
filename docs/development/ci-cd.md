@@ -51,7 +51,7 @@ Shared helper modules live in `tests/support/`, and fixtures live in the narrowe
   are unit tests.
 - **Integration** tests connect real components or exercise filesystem, Git, entry-point discovery
   and other external boundaries. A temporary filesystem still exercises that boundary.
-- **E2e** tests exercise an installed product through its public CLI or MCP interface. The
+- **E2e** tests exercise an installed product through its public CLI. The
   repository-owned `scripts/smoke*.py` and `scripts/smoke.sh` cover clean wheel installations and
   cross-package consumer combinations; packages do not duplicate that shared suite.
 
@@ -98,7 +98,7 @@ types and governance remain required:
     opaque/root imports and known CLI, bundle and source-tree consumers retain broad owner dependencies.
     A `devkit-dist` or `devkit-agt` source change also selects mandatory whole-source-tree checks (layering,
     documented codes, CLI wiring and stdout kinds), and any package or tool source change selects the `[FIX]`
-    literal scan over every package's sources. MCP changes retain their explicit integration consumers.
+    literal scan over every package's sources.
   - Dependency discovery includes absolute/relative imports, literal dynamic import/resource calls, re-exports,
     executed initializers, transitive local helpers (including function-local imports), and ancestor conftests.
     Ambiguous static dependencies widen conservatively. Unreadable or unparseable relevant files, ambiguous source

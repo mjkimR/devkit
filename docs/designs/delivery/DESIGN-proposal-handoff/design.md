@@ -136,7 +136,7 @@ one rewrite has kind `id`, naming the files to reread. The `spec-next` skill's p
 
 ### 5. Scope registration and commit
 
-`HandoffProposalUseCase` calls the `before_registration` guard, then `auto_register`
+`HandoffProposalUseCase` calls `auto_register`
 ([flow.py](../../../../packages/devkit-spec/src/devkit_spec/features/scope/usecases/flow.py)), which registers the
 new spec in the work-scope registry only in a linked worktree and turns every failure into a verbose diagnostic
 (`CAP-COLL-work-scope-registry`). The composed form then stages the whole worktree delta and commits it once as

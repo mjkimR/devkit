@@ -48,7 +48,7 @@ def test_aliased_function_through_facade_is_not_boundary(tmp_path: Path) -> None
         {
             "src/sample/features/one/usecases.py": "def run(): pass\n",
             "src/sample/features/one/__init__.py": "from .usecases import run as dispatch\n",
-            "src/sample/features/one/mcp.py": "import sample.features.one as api\noperation = api.dispatch\noperation()\n",
+            "src/sample/features/one/http.py": "import sample.features.one as api\noperation = api.dispatch\noperation()\n",
         },
     )
     assert any("execution function" in message for message in found)
@@ -83,7 +83,7 @@ def test_retained_instance_and_aliased_bound_method(tmp_path: Path) -> None:
         tmp_path,
         {
             "src/sample/features/one/usecases.py": VALID,
-            "src/sample/features/one/mcp.py": """from .usecases import Run
+            "src/sample/features/one/http.py": """from .usecases import Run
 class Handler:
  def __init__(self, operation: Run): self.operation = operation
  async def invoke(self):
@@ -202,7 +202,7 @@ def test_facade_base_and_annotated_non_execute_alias(tmp_path: Path) -> None:
         {
             "src/sample/features/one/__init__.py": BASE + "Exported = Contract\n",
             "src/sample/features/one/usecases.py": "from . import Exported\nclass Run(Exported):\n def execute(self) -> None: pass\n def bypass(self) -> None: pass\n",
-            "src/sample/features/one/mcp.py": "from .usecases import Run\ndef invoke(operation: Run):\n bypass = operation.bypass\n return bypass()\n",
+            "src/sample/features/one/http.py": "from .usecases import Run\ndef invoke(operation: Run):\n bypass = operation.bypass\n return bypass()\n",
         },
     )
     assert any("execution function" in message for message in found)
@@ -213,7 +213,7 @@ def test_nested_callback_escape_is_checked(tmp_path: Path) -> None:
         tmp_path,
         {
             "src/sample/features/one/usecases.py": VALID,
-            "src/sample/features/one/mcp.py": """import asyncio
+            "src/sample/features/one/http.py": """import asyncio
 from .usecases import Run, helper as raw
 
 def register():
@@ -266,7 +266,7 @@ def test_lambda_execution_and_registered_callback_are_checked(tmp_path: Path) ->
         tmp_path,
         {
             "src/sample/features/one/usecases.py": VALID,
-            "src/sample/features/one/mcp.py": """from .usecases import helper as raw, Run
+            "src/sample/features/one/http.py": """from .usecases import helper as raw, Run
 def register():
  operation = Run()
  handler = lambda: raw('a')

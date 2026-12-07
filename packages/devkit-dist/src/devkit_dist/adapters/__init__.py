@@ -1,1 +1,1 @@
-"""Shared CLI and MCP transport adapters."""
+"""Shared CLI transport adapters."""

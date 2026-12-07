@@ -16,9 +16,8 @@ start at `CAP-HARN-command-mount` and `CAP-HARN-agent-guidance`; repository docu
 ## Use in a project
 
 Install from this monorepo's package subdirectory. uv resolves devkit-docs (the document layer it builds on),
-devkit-agt (the harness), devkit-dist, devkit-core, devkit-cli and devkit-advisory from the same commit. devkit-spec does not depend on devkit-mcp and
-registers no MCP service: proposal acceptance and handoff run through the `devkit spec proposal` CLI (the optional
-shared artifact tools are in [MCP runtime](../../guides/install/mcp.md)):
+devkit-agt (the harness), devkit-dist, devkit-core, devkit-cli and devkit-advisory from the same commit. Proposal
+acceptance and handoff run through the `devkit spec proposal` CLI:
 
 ```bash
 uv add --dev "devkit-spec @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit-spec"
@@ -28,8 +27,7 @@ uv run devkit spec --version         # [VERSION: devkit-spec <version>]
 ```
 
 For release wheels, install the extension and its base dependencies explicitly because they are not hosted on a
-package index; add the matching `devkit-mcp` wheel only for the optional shared artifact MCP tools. See
-[Releasing](../../README.md#releasing).
+package index. See [Releasing](../../README.md#releasing).
 
 A project opts out of the bundle with `[presets] spec = false` in `.devkit/config.toml`. `uv run devkit config
 template` writes the supported keys as commented defaults, including this extension's `[tool.spec]` tables
@@ -98,11 +96,11 @@ The command writes and repairs nothing. See `CAP-DLV-delivery-workflows`.
 
 `bundles/spec/bundle/` contains distributable agent assets. Runtime behavior lives in `features/`, grouped by proposals,
 scope, entrypoints, worker inspection, delivery integration, policy and governance (the lifecycle rules). Each feature keeps
-its CLI and MCP adapters beside its use cases, services, repositories and models; only layers the feature needs
+its CLI adapter beside its use cases, services, repositories and models; only layers the feature needs
 are present. `cli.py` composes the command group. `base/errors.py` owns shared advisory contracts,
 and `adapters/cli.py` names the command prefix the shared `devkit_dist.adapters.cli` sentinels use.
 
-CLI and MCP execution entrypoints implement `devkit_core.base.usecase.BaseUseCase` with a typed
+CLI execution entrypoints implement `devkit_core.base.usecase.BaseUseCase` with a typed
 `execute` method. Internal parsing, rendering and composition helpers remain functions. Constructors wire
 dependencies and runtime state; approval and effect checks stay in the existing execution paths.
 Delivery owns cross-feature orchestration: its Host-authorized proposal CLI group (acceptance and handoff)
@@ -110,8 +108,8 @@ combines proposal operations, worktrees and scope registration. The shared
 handoff operation merges registration notices and permits a cancellation guard between the handoff and registry
 mutation. Proposal mutation remains in the proposals feature. Scope repositories own Git observations and token
 persistence; scope models retain the deadline and value contracts. Policy models hold storage-independent scope
-configuration. Shared contracts do not depend on feature code, and domain code does not import CLI or MCP
-adapters. Public command names, MCP tool names and bundle identifiers remain stable.
+configuration. Shared contracts do not depend on feature code, and domain code does not import CLI
+adapters. Public command names and bundle identifiers remain stable.
 
 Tests mirror runtime features under `tests/unit/features/` for pure parsing and transformation, and
 `tests/integration/features/` for filesystem, Git and component wiring. Bundle rendering and guidance contracts

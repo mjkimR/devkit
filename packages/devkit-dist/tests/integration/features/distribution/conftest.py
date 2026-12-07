@@ -15,19 +15,6 @@ def _no_embedding_model(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.fixture(autouse=True)
-def _without_optional_registration_runtime(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Asset unit tests model dist alone; registration/runtime combinations have separate lifecycle tests."""
-    from devkit_dist.features.host.usecases import registrations
-
-    entry_points = registrations.metadata.entry_points
-    monkeypatch.setattr(
-        registrations.metadata,
-        "entry_points",
-        lambda group: [] if group == registrations.GROUP else entry_points(group=group),
-    )
-
-
-@pytest.fixture(autouse=True)
 def _without_optional_status_checks(monkeypatch: pytest.MonkeyPatch) -> None:
     """Distribution fixtures model dist alone; gate status provider coverage belongs to the harness."""
     from devkit_dist.features.distribution.services.installation import status_checks

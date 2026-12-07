@@ -136,7 +136,7 @@ devkit = false                          # opt out of an auto-selected bundle
 ```
 
 - **Top-level keys**: `schema`, `agents`, `presets`, `playbooks`, `rules`, `workflow`, `gates`, `worktree`,
-  `integration`, `maintenance`, `guidance_block`, `override_drift`, `bundles`, `tool`, `execution`, `mcp`, `presentation`, `shared`, `subagents`, `development`; anything else is `CONFIG_INVALID`. The list is
+  `integration`, `maintenance`, `guidance_block`, `override_drift`, `bundles`, `tool`, `execution`, `presentation`, `shared`, `subagents`, `development`; anything else is `CONFIG_INVALID`. The list is
   the same whether or not `devkit-agt` is installed, so a configuration reads the same in both installations and
   typos are still caught.
 - **`schema`**: optional; `1` is the only version. `devkit add` writes it when it creates the file.
@@ -513,16 +513,7 @@ the selection runs a plain `devkit sync` and commits what it changes. In CI, `de
 environment is installed both restores the managed copies the later steps read and fails when a bundle source or
 an upgraded package no longer matches the committed receipt. `sync --check` stays the read-only check for a
 workspace that is already synchronized: when a sync is needed it exits `1` with a `NOT_SYNCHRONIZED` error (fix
-`uv run devkit sync`), the last stderr block in text and under `errors` in JSON. `devkit sync --registrations-only`, which reconciles only optional local MCP
-registrations after locked restoration, is specified by `CAP-MCP-runtime-registration`.
-
-**Withheld registration writes.** WHEN locked sync withholds a selected host's actual registration-plan state
-of `write`, it MUST return `MCP_REGISTRATION_PENDING` with fix `uv run devkit sync --registrations-only`.
-Absent-provider, `None` and runtime-unavailable plans produce no pending notice; the runtime-unavailable warning
-is retained. General `devkit status` omits this speculative registration check, including its MCP ownership-ledger
-and destination inspection, and never loads the registration provider or probes runtime readiness.
-Explicit MCP and sync commands retain actual registration diagnostics. See `ADR-mcp-runtime-and-shared-artifacts`
-and `packages/devkit-dist/tests/integration/features/distribution/test_sync_reporting.py`.
+`uv run devkit sync`), the last stderr block in text and under `errors` in JSON.
 
 ### Readiness Gate
 
@@ -539,10 +530,7 @@ installed-package content change without a sync, a removed guidance block and a 
 `status` also fails `sync --check`. A new problem class is therefore detected by the sync planner; reporting it in
 `status` is optional. `devkit.status_checks` warnings are not part of readiness.
 
-The gate counts this clone's optional MCP registration: `sync --check` adds planned registration writes to its
-actions, so in a clone that uses MCP it exits `1` after `sync --locked` until `uv run devkit sync --registrations-only`
-(or a plain sync) applies them. A clone is restored in this order: `uv sync`, `uv run devkit sync --locked`, the
-optional `uv run devkit sync --registrations-only`, then `uv run devkit sync --check`.
+A clone is restored in this order: `uv sync`, `uv run devkit sync --locked`, then `uv run devkit sync --check`.
 
 ### Bundle template inputs
 
@@ -570,10 +558,10 @@ aborts before transaction writes; override commands restore their preliminary wr
 ### Checkout-local configuration and execution
 
 `.devkit/config.local.toml` is an optional, ignored, regular TOML file. It accepts optional `schema = 1`,
-`[execution] environment = "local" | "cloud"`, `[mcp] register = true | false`, `[presentation] language`, `[shared] adapter`, the existing `[playbooks]`
-search settings, and scalar `[bundles.<bundle>.variables]` inputs. Shared configuration also accepts `execution`
-and `mcp`, plus `presentation` and `shared`; artifact adapter defaults to `local`, environment defaults to `local`, registration to `true`. Registration reconciliation belongs to the
-MCP service. The local file is not a secret store.
+`[execution] environment = "local" | "cloud"`, `[presentation] language`, `[shared] adapter`, the existing `[playbooks]`
+search settings, and scalar `[bundles.<bundle>.variables]` inputs. Shared configuration also accepts `execution`,
+`presentation` and `shared`; artifact adapter defaults to `local` and environment defaults to `local`. The local file
+is not a secret store.
 
 Core `read_effective_config(root)` returns values and leaf-key source paths. Tables merge recursively; scalars and
 arrays replace whole values without type coercion. Array replacement is a merge primitive, not permission to use

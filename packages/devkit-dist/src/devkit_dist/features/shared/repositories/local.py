@@ -21,7 +21,6 @@ from devkit_core.core.deadline import Deadline
 from devkit_core.core.git import ignored_paths, run_git_text, tracked_paths, worktree_records
 from devkit_core.core.locks import flock_fd
 
-from devkit_dist.features.project.repositories.invocation import guard_execution
 from devkit_dist.features.shared.models.api import (
     DIGEST,
     GENERATION,
@@ -150,7 +149,7 @@ def _eligible(context: RepositoryContext, budget: Deadline) -> None:
 
 def _initialize(context: RepositoryContext, budget: Deadline) -> Path:
     _eligible(context, budget)  # refuse unsafe input before even creating an exclusion lock
-    common_lock = context.common / "devkit-mcp.lock"
+    common_lock = context.common / "devkit-shared.lock"
     _safe(context.common / "info", directory=True)
     _safe(context.common / "info/exclude", directory=False)
     with _lock(common_lock, budget, write=True, create=True):
@@ -201,8 +200,6 @@ class LocalAdapter:
             if discover(self.context.workspace, budget) != self.context:
                 raise WorkspaceError("repository identity changed")
             _safe(self.root, directory=True)
-            if write:
-                guard_execution()
             if initialize:
                 _initialize(self.context, budget)
             if not self.root.exists():

@@ -49,7 +49,6 @@ PACKAGES = (
     "devkit_spec",
     "devkit_docs",
     "devkit_adaptive",
-    "devkit_mcp",
     "devkit_viewer",
 )
 INSTALLED = tuple(name for name in PACKAGES if importlib.util.find_spec(name) is not None)
@@ -62,7 +61,6 @@ SOURCES = tuple(
         REPO / "packages/devkit-dist/src/devkit_dist",
         REPO / "packages/devkit/src/devkit_agt",
         REPO / "packages/devkit-spec/src/devkit_spec",
-        REPO / "packages/devkit-mcp/src/devkit_mcp",
         REPO / "packages/devkit-viewer/src/devkit_viewer",
     )
     if path.is_dir()
@@ -342,7 +340,6 @@ READ_ONLY = (
     "worktree status",
     "generated list",
     "host status",
-    "mcp status",
 )
 SENTINEL = re.compile(r"^\[([A-Z][A-Z0-9_]*)(?:: (.*))?\]$")
 ADVISORY_NAMES = {"ERROR", "WARN", "WARNING", "NOTICE", "INFO", "ACTION", "WHEN", "TARGET", "FIX", "REPORT", "DETAIL"}

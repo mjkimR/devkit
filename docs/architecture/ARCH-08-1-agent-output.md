@@ -18,7 +18,7 @@ The primary consumer of every `devkit` command is an AI coding agent that runs i
 4. **Directives, not narration.** A condition the agent must act on MUST carry an `[ACTION]` directive that says what to do and what not to do. Nothing relies on the agent inferring intent from a description.
 5. **Context budget.** The default output SHOULD carry only what changes the agent's next step or must reach the user. Progress, timing, passed checks and diagnostics MUST be logs, shown only under `-v`. A lasting condition that asks for nothing is announced once, when it appears, and stays visible as data afterwards (`CAP-ADV-agent-advisory-protocol`).
 6. **Deterministic.** The same state MUST give the same bytes: no colour, no emoji, no box drawing, no progress bars, no alignment tables, no output that changes with the terminal (TTY detection, width, locale). stdout and stderr MUST always be UTF-8 (a character UTF-8 cannot encode, such as a lone surrogate from an undecodable path, is written as its `\uXXXX` escape, which keeps JSON valid). JSON text MUST be UTF-8 too, never `\uXXXX`-escaped: an escaped non-English path or message costs the agent context and has to be decoded back before it can be used.
-7. **Libraries never print.** Library functions return results and collected advisories, and raise `AdvisoryError`; they MUST NOT write to stdout or stderr, which only the CLI layer does. An embedding caller (another tool, an MCP server, a test) gets the same information as data.
+7. **Libraries never print.** Library functions return results and collected advisories, and raise `AdvisoryError`; they MUST NOT write to stdout or stderr, which only the CLI layer does. An embedding caller (another tool, a test) gets the same information as data.
 
 ## 2. Channels
 
@@ -36,10 +36,6 @@ The native `devkit host hook` transport is a scoped exception: it MUST emit only
 stdout, warnings on stderr and exit 0 for advisory dispatch failures. It has no `--format`, verbosity or strict
 options. It MUST NOT emit devkit result sentinels or ordinary error objects; see
 `CAP-HOST-lifecycle-observation`. Other host commands follow this contract.
-
-`devkit mcp serve` likewise MUST reserve stdout for native MCP JSON-RPC, without ordinary output options.
-Startup errors go to stderr and exit 2; per-tool results carry structured advisory data. The optional SDK owns
-protocol framing. See `CAP-MCP-runtime-registration`.
 
 ## 3. stdout: Text
 

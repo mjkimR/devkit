@@ -30,7 +30,6 @@ capabilities:
   - CAP-DLV-workflow-envelopes
   - CAP-HARN-agent-guidance
   - CAP-INT-mcp-services
-  - CAP-MCP-runtime-registration
   - CAP-WT-task-worktrees
 ---
 

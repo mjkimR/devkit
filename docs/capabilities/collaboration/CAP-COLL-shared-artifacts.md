@@ -1,7 +1,7 @@
 ---
 id: CAP-COLL-shared-artifacts
 title: Immutable Shared Artifacts
-summary: "Immutable seven-day Markdown artifacts share exact report references across linked worktrees through CLI and local MCP, with public adapter registration and conformance checks."
+summary: "Immutable seven-day Markdown artifacts share exact report references across linked worktrees through the devkit shared CLI, with public adapter registration and conformance checks."
 status: active
 area: collaboration
 entrypoints:
@@ -61,11 +61,7 @@ service MUST raise SHARED_ACCESS_DENIED without switching root or transport.
 
 ## Operations and configuration
 
-CLI commands are devkit shared put|get|list|sweep. Put reads stdin; --format json emits one object. Equivalent MCP
-tools are shared_put, shared_get, and shared_list (sweeping is managed internally and not exposed as an MCP tool).
-Fixed bounded-write classification applies only to put; the cloud mode MUST exclude and refuse write tools. Local
-writes MUST NOT elicit a business approval form. `CAP-MCP-runtime-registration` owns transport execution guards.
-Put responses MUST return the exact artifact URI, metadata and available local links without echoing the submitted
+CLI commands are devkit shared put|get|list|sweep. Put reads stdin; --format json emits one object. Put responses MUST return the exact artifact URI, metadata and available local links without echoing the submitted
 Markdown body. Get MUST return the full body for that exact URI. Adapter and use-case artifacts retain their content.
 
 List requires kind/slug with optional source_sha/language, limit 1..100 and an opaque continuation cursor. Sweep
@@ -76,12 +72,8 @@ unchanged. Logical
 expiry does not guarantee physical erasure after seven days.
 
 [shared] adapter defaults to local in effective configuration; checkout-local overlays MUST be validated and
-DEVKIT_SHARED_ADAPTER overrides only the adapter key. CLI uses its explicit workspace; MCP uses the owning
-configuration workspace. Adapter ID and namespace accompany results. Local-orchestrated callers MUST verify
-connected project tools before dependent operations. IF the tools are absent, THEN the caller MUST request a user
-connection repair and stop the operation without automatic CLI fallback. An explicit separately authorized CLI
-choice MAY override the preference, but a permission refusal MUST NOT authorize rerouting. Linked
-callers SHOULD compare adapter/namespace.
+DEVKIT_SHARED_ADAPTER overrides only the adapter key. The CLI uses its explicit workspace. Adapter ID and namespace
+accompany results. Linked callers SHOULD compare adapter/namespace.
 
 ## Public extensions
 

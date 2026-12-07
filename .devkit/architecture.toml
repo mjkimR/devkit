@@ -42,8 +42,6 @@ public_modules = [
     "devkit_dist.features.host.models.errors",
     "devkit_dist.features.distribution.services.installation.config",
     "devkit_dist.features.distribution.services.installation.transaction",
-    "devkit_dist.features.project.repositories.invocation",
-    "devkit_dist.features.project.usecases.invocation",
     "devkit_dist.features.project.services.presentation",
     "devkit_dist.features.project.usecases.workspace",
     "devkit_dist.features.project.usecases.configuration",
@@ -56,7 +54,6 @@ public_modules = [
     "devkit_dist.features.project.repositories.local_config",
     "devkit_dist.features.project.services.config_template",
     "devkit_dist.features.host.usecases",
-    "devkit_dist.features.host.usecases.registrations",
 ]
 
 [[packages]]
@@ -157,15 +154,6 @@ public_modules = [
 ]
 
 [[packages]]
-namespace = "devkit_mcp"
-root = "packages/devkit-mcp/src/devkit_mcp"
-kind = "features"
-features = ["runtime"]
-feature_dependencies.runtime = ["devkit_dist.features.distribution", "devkit_dist.features.host", "devkit_dist.features.project"]
-root_modules = ["bootstrap"]
-dependencies = ["devkit_dist", "devkit_core", "devkit.advisory"]
-
-[[packages]]
 namespace = "devkit_viewer"
 root = "packages/devkit-viewer/src/devkit_viewer"
 kind = "features"
@@ -211,11 +199,6 @@ target = "devkit_agt.features.rules.repositories.workspace.cache"
 reason = "RuleContext constructs its default WorkspaceCache; split the context/cache factory in a later contract change."
 
 [[import_exceptions]]
-source = "devkit_mcp.features.runtime.cli.serve"
-target = "devkit_mcp.features.runtime.mcp.server"
-reason = "Transport bootstrap starts the MCP server; it does not execute domain operations."
-
-[[import_exceptions]]
 source = "devkit_viewer.features.browse.cli.app"
 target = "devkit_viewer.features.browse.http.server"
 reason = "Transport bootstrap starts the HTTP server; domain queries remain in usecases."
@@ -256,36 +239,6 @@ reason = 'Validate the CLI asset selector before invoking the operation; no I/O 
 source = 'devkit_dist.features.host.cli'
 target = 'devkit_dist.features.project.usecases.workspace.find_project_root'
 reason = 'Select the workspace from an invocation path; this is transport bootstrap, not an application operation.'
-
-[[usecase_exceptions]]
-source = 'devkit_dist.features.shared.mcp'
-target = 'devkit_dist.features.project.usecases.invocation.configuration_workspace'
-reason = 'Select the owning configuration workspace from the invocation binding.'
-
-[[usecase_exceptions]]
-source = 'devkit_dist.features.shared.mcp'
-target = 'devkit_dist.features.project.usecases.invocation.guard_execution'
-reason = 'Revalidate host execution restrictions at the transport boundary; it does not grant approval authority.'
-
-[[usecase_exceptions]]
-source = 'devkit_mcp.features.runtime.mcp.server'
-target = 'devkit_dist.features.project.usecases.invocation.execution_binding'
-reason = 'Construct the MCP transport invocation binding for executor and owner workspaces.'
-
-[[usecase_exceptions]]
-source = 'devkit_mcp.features.runtime.mcp.server'
-target = 'devkit_dist.features.project.usecases.invocation.guard_execution'
-reason = 'Revalidate host execution restrictions at the transport boundary; it does not grant approval authority.'
-
-[[usecase_exceptions]]
-source = 'devkit_mcp.features.runtime.mcp.server'
-target = 'devkit_dist.features.project.usecases.invocation.invocation'
-reason = 'Bind and restore the MCP invocation context around transport dispatch.'
-
-[[usecase_exceptions]]
-source = 'devkit_mcp.features.runtime.mcp.server'
-target = 'devkit_mcp.features.runtime.usecases.discovery.load_tools'
-reason = 'Discover transport tool declarations during MCP server bootstrap; registered domain callbacks invoke BaseUseCase.'
 
 [[usecase_exceptions]]
 source = 'devkit_docs.features.documents.cli.commands'

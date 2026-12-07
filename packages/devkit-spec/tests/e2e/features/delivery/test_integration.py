@@ -5,7 +5,6 @@ from __future__ import annotations
 import json
 import shutil
 import subprocess
-import sys
 from pathlib import Path
 
 import pytest
@@ -619,9 +618,8 @@ def test_a_handoff_of_an_unaccepted_proposal_names_the_composed_acceptance(accep
     assert "accept idea" not in fix
 
 
-def test_handoff_initializes_fresh_registration(accepted_handoff_base, monkeypatch):
+def test_handoff_restores_locked_assets_with_one_sync(accepted_handoff_base, monkeypatch):
     from devkit_agt.features.worktree.usecases import lifecycle
-    from devkit_dist.features.host.usecases import registrations
 
     from devkit_spec.features.delivery.usecases.native_handoff import HandoffUseCase
 
@@ -637,24 +635,9 @@ def test_handoff_initializes_fresh_registration(accepted_handoff_base, monkeypat
         return original(argv, cwd, label, timeout)
 
     monkeypatch.setattr(lifecycle, "_execute", execute)
-    monkeypatch.setattr(registrations, "collisions", lambda *args: [])
-    monkeypatch.setattr(
-        registrations,
-        "provider",
-        lambda root, *args: registrations.LaunchDescriptor(
-            sys.executable,
-            ("-m", "devkit_dist", "mcp", "serve", "--configuration-workspace", str(root)),
-            str(repo),
-            str(root),
-            "local",
-        ),
-    )
     result = HandoffUseCase(repo).execute("idea", "medium")
     assert result["status"] == "handed_off", result
-    assert modes == ["--locked", "--registrations-only"]
-    worktree = Path(result["worktree"]["path"])
-    assert registrations._ledger(worktree)["entries"]
-    assert str(worktree) in (worktree / ".mcp.json").read_text()
+    assert modes == ["--locked"]
 
 
 def test_handoff_reuses_only_clean_pinned_devkit_worktree(accepted_handoff_base):

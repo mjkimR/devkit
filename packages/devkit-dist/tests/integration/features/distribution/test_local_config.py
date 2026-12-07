@@ -484,3 +484,31 @@ def test_presentation_inheritance_and_canonical_receipt(fixture, override: str |
     text = CliRunner().invoke(cli, ["sync", "--locked", "-w", str(root)])
     assert text.exit_code == 0, text.output
     assert "PRESENTATION_LANGUAGE_UNSUPPORTED" in text.stderr and "auto, en, ko" in text.stderr
+
+
+def _bare_project(root: Path, shared: str = "schema = 1\n", local: str | None = None) -> Path:
+    (root / ".devkit").mkdir(parents=True)
+    (root / ".devkit/config.toml").write_text(shared)
+    if local is not None:
+        (root / LOCAL_CONFIG_PATH).write_text(local)
+    return root
+
+
+def test_an_mcp_table_is_an_unknown_configuration_key(tmp_path: Path) -> None:
+    # SPEC-remove-mcp AC-04: no removed-key handling; the table gets the treatment of any unknown key.
+    shared = CliRunner().invoke(
+        cli, ["config", "show", "-w", str(_bare_project(tmp_path / "shared", "[mcp]\nregister = false\n"))]
+    )
+    assert shared.exit_code == 2, shared.output
+    error = json.loads(shared.stdout)["error"]
+    assert error["code"] == "CONFIG_INVALID" and error["message"] == "config: unknown fields: ['mcp']"
+    local = CliRunner().invoke(
+        cli, ["config", "show", "-w", str(_bare_project(tmp_path / "local", local="[mcp]\nregister = false\n"))]
+    )
+    assert local.exit_code == 2, local.output
+    error = json.loads(local.stdout)["error"]
+    assert error["code"] == "CONFIG_LOCAL_KEY_FORBIDDEN" and error["message"].endswith("forbidden keys: ['mcp']")
+    plain = CliRunner().invoke(cli, ["config", "show", "--effective", "-w", str(_bare_project(tmp_path / "plain"))])
+    assert plain.exit_code == 0, plain.output
+    shown = json.loads(plain.stdout)
+    assert "mcp" not in shown["configuration"] and not any(key.startswith("mcp.") for key in shown["sources"])

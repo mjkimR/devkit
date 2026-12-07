@@ -122,6 +122,16 @@ uv run python -c "import yaml; assert hasattr(yaml, 'CSafeLoader'), 'PyYAML LibY
   pinned devkit requirement with the new ref instead, for example
   `uv add --no-build-package pyyaml --dev "devkit-agt @ git+https://github.com/mjkimR/devkit.git@<new-ref>#subdirectory=packages/devkit"`,
   then `uv sync` and `uv run devkit sync`.
+- devkit has no MCP server. A project that set up devkit's MCP server with an earlier version removes it by hand when
+  upgrading, because no devkit command does:
+  - before relocking, drop a `devkit-mcp` requirement and the `mcp` extra of `devkit-agt` (`devkit-agt[mcp]` becomes
+    `devkit-agt`) from `pyproject.toml`;
+  - delete an `[mcp]` table from `.devkit/config.toml` and `.devkit/config.local.toml`: devkit now rejects it as an
+    unknown key (`CONFIG_INVALID`, or `CONFIG_LOCAL_KEY_FORBIDDEN` in the local file);
+  - delete the `devkit` server entry from `.mcp.json`, `.codex/config.toml` or `.agents/mcp_config.json` and keep every
+    other entry.
+
+  Use `devkit shared put|get|list` for shared artifacts.
 - `devkit-docs` (installed with `devkit-spec` or `devkit-adaptive`) brings the pytest plugin `devkit-contract`, which
   every pytest run of that environment loads and which validates `@pytest.mark.contract` markers as capability rule
   IDs. An invalid marker now warns and its test still runs; `--contract-strict` (or the ini option
@@ -176,13 +186,6 @@ for research or idea discovery. Explain that it requires devkit-catalog and devk
 Its two entries require explicit user invocation; selection starts no research and adds no always-loaded guidance
 or registered research subagents. Declining it does not block installation.
 
-## Optional: MCP connection
-
-When Codex or Claude Code native service tools are wanted, now or on an existing installation, follow
-[MCP onboarding](install/mcp.md) after bundle selection, with its optional dependency and its project-scoped
-registration (ignored host files in this checkout) in the approved plan. Until `devkit-mcp` is installed, sync
-registers nothing.
-
 ## Step 5: Verify and report
 
 ```bash
@@ -201,9 +204,7 @@ Then report to the user:
 - every warning devkit printed (`[WARN]   (<CODE>) ...`) and what it means for them;
 - the files to commit: `pyproject.toml`, `uv.lock`, `.devkit/config.toml`, `.devkit/installation.json`,
   `.devkit/.gitignore`, `AGENTS.md`, `.gitignore` changes and any seeded files;
-- how a fresh clone restores the generated files: `uv sync`, then `uv run devkit sync --locked`; with MCP in use, then
-  `uv run devkit sync --registrations-only` to register the selected hosts in that clone
-  ([MCP onboarding](install/mcp.md#teammates-and-fresh-clones)).
+- how a fresh clone restores the generated files: `uv sync`, then `uv run devkit sync --locked`.
 
 Ask whether to commit. Do not commit on your own.
 
@@ -240,7 +241,7 @@ explicit provisioning. Do not commit the local file or render ledger.
 
 ## Cloud setup
 
-For cloud execution, run `uv run devkit sync --cloud` and use CLI inspection and artifact commands. This saves the checkout-local execution setting and records the actual render environment in the receipt. Optional native-service onboarding is for local execution only; skip it in cloud setup. Cloud never grants approval: cloud mutation still requires a separately authorized CLI/PR route. `--dry-run` and `--check` preview without persistence.
+For cloud execution, run `uv run devkit sync --cloud` and use CLI inspection and artifact commands. This saves the checkout-local execution setting and records the actual render environment in the receipt. Cloud never grants approval: cloud mutation still requires a separately authorized CLI/PR route. `--dry-run` and `--check` preview without persistence.
 
 `sync --no-save --cloud` renders cloud guidance and records its provenance without changing persisted runtime authorization. The next ordinary sync uses the saved/default environment; status/check reports the pending difference. `sync --local` restores local guidance. Locked sync refuses canonical environment changes; use ordinary sync and commit the resulting tracked output.
 

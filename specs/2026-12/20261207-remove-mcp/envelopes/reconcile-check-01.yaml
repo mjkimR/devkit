@@ -1,0 +1,27 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T14:32:40.699571Z'
+status: completed
+summary: 'reconcile-reviewer (whole scope) at c3b174d59: 34 docs targets verified, removed codes absent, AC-09 classification accurate; 1 P1 (DESIGN-proposal-handoff) and 1 P2 (residual onboarding text)'
+findings:
+- issue: 'formal_docs.design ''none'' does not hold: DESIGN-proposal-handoff section 5 still says the composed handoff calls the before_registration guard, which native_handoff no longer passes; the reason also searched a nonexistent docs/design path'
+  evidence: docs/designs/delivery/DESIGN-proposal-handoff/design.md:25-27,139; specs/2026-12/20261207-remove-mcp/reconcile.md formal_docs.design
+  failure_condition: a reimplementer expects an execution guard before scope registration that no longer runs
+  suggested_action: rewrite the design statement, list DESIGN-proposal-handoff in related_designs and as a modified target
+  resolution: open
+  severity: P1
+- issue: 'Live text still describes the optional local MCP onboarding without the word MCP: CAP-DIST-content-packages cloud/local onboarding separation, INSTALL_GUIDE native-service onboarding sentence, and the requiring ADR clause not superseded'
+  evidence: docs/capabilities/distribution/CAP-DIST-content-packages.md:72-73; guides/INSTALL_GUIDE.md:244; docs/decisions/2026-10/20261022-configuration-language-and-rendering.md:172
+  failure_condition: an agent looks for an onboarding step that no longer exists
+  suggested_action: delete both sentences and add the clause to the partial supersession of ADR-configuration-language-and-rendering with the matching pointer
+  resolution: open
+  severity: P2
+checks:
+  targets: PASS 34/34
+  ac09_grep: PASS
+diff_scope:
+  base: 71bbd89406fcfb081873957e3be064de3c7525b6
+  head: c3b174d590dfbc67b743f061df2afec4f676586e
+activity_effort: medium

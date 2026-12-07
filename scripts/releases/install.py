@@ -13,7 +13,6 @@ VARIANTS = {
     "harness": {"devkit-agt": set()},
     "distribution": {"devkit-dist": set()},
     "search": {"devkit-agt": {"search"}},
-    "mcp": {"devkit-mcp": set()},
     "sdd": {"devkit-spec": set()},
     "viewer": {"devkit-viewer": set()},
     "tool": {"devkit-dist": set(), "devkit-agt": set()},

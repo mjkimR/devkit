@@ -1,0 +1,15 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T14:33:23.374308Z'
+status: completed
+summary: 'Worker self-verification of reconcile-check-01 fixes in 7db42e0f7: DESIGN-proposal-handoff section 5 matches native_handoff (no guard), listed in related_designs and targets; onboarding clause removed from CAP-DIST-content-packages, INSTALL_GUIDE and superseded in ADR-configuration-language-and-rendering with matching pointer; both findings resolved'
+findings: []
+checks:
+  rules: PASS devkit rules check --staged 0 errors
+  residual_grep: PASS rg native-service|local onboarding none; rg mcp|guard_execution docs/designs none
+diff_scope:
+  base: 71bbd89406fcfb081873957e3be064de3c7525b6
+  head: 7db42e0f702266309ecf168a581dc00ad31dda1d
+activity_effort: medium

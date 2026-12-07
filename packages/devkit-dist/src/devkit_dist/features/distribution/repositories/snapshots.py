@@ -18,7 +18,6 @@ from devkit_dist.features.distribution.models.snapshots import (
     SnapshotInvalidError,
     SnapshotWriteError,
 )
-from devkit_dist.features.project.repositories.invocation import guard_execution
 
 
 def read_content(path: Path) -> Content:
@@ -110,7 +109,6 @@ def replace_snapshot(
     previous_files: Mapping[str, Content] | None = None,
 ) -> None:
     """Stage and validate before replacing; restore the previous tree on a reported failure."""
-    guard_execution()
     stage: Path | None = None
     backup: Path | None = None
     installed = False

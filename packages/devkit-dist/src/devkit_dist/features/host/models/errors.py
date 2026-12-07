@@ -33,14 +33,3 @@ class HookDispatchError(HostError):
 class HookMissingError(HostError):
     code = "HOST_HOOK_MISSING"
     fix = "Run `uv run devkit sync` to restore the missing host hook configuration"
-
-
-class HostMcpError(HostError):
-    code = "HOST_MCP_FAILED"
-    fix = "Inspect the installed devkit.host.services entry points and server environment, correct the failure and reconnect"
-
-
-class HostMcpInputError(HostError):
-    code = "HOST_MCP_ARGUMENT_INVALID"
-    input_error = True
-    fix = "Read the MCP tool input schema and call it with the declared arguments"
