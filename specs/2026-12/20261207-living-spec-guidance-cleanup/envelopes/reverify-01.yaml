@@ -1,0 +1,16 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T02:26:43.869544Z'
+status: completed
+review: review-01.yaml
+summary: 'Developer verified at 1b5c247450ef849855acf01fae06768d0101e3bc: milestone-completion step 5, CAP-HARN rule 12, UC extension 1a and AC-03 now offer drift-reconciliation and run it on the user''s confirmation; test_milestone_completion_guidance.py 30 passed, rules check --ci errors=0, sync --check clean'
+findings:
+- issue: The milestone anti-rot step runs the drift-reconciliation playbook whenever it is found, but the playbook runs only after the user invokes or confirms it; CAP-HARN-agent-guidance rule 12 and UC-keep-the-living-spec-consistent extension 1a say run unconditionally.
+  evidence: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/milestone-completion.md:14; packages/devkit-catalog/src/devkit_catalog/maintenance/bundle/playbooks/drift-reconciliation.md:8
+  failure_condition: maintenance bundle installed and an agent prepares a milestone completion candidate without the user confirming the playbook
+  suggested_action: Offer the playbook and run it on the user's confirmation; align rule 12, extension 1a, scenario 12 and the test token.
+  resolution: resolved
+  severity: P2
+checks: {}
