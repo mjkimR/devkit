@@ -5,129 +5,157 @@ summary: One orchestrator delegates disjoint tasks in a spec worktree, validates
 status: planned
 created: 2026-12-07
 decomposed_from: PROP-intra-spec-wave-orchestration
-related_capabilities: []
-related_usecases: []
+related_capabilities:
+  - CAP-DLV-spec-bundles
+  - CAP-DLV-delivery-roles
+  - CAP-DLV-delivery-workflows
+  - CAP-HARN-command-mount
+related_usecases:
+  - UC-drive-development-to-integration
 workflow: sdd-spec-feature
 ---
-<!-- devkit:skeleton -->
 
 # [SPEC-spec-wave-execution] Intra-spec wave execution within one spec worktree
 
 ## 1. Problem Statement & Motivation
 
-Handed off from proposal PROP-spec-wave-execution on 2026-12-07.
-- **Preserved Materials**: `docs/materials/2026-12/20261207-spec-wave-execution`
-- Target Docs Blueprint: `PROP-spec-wave-execution-target` (Living Spec targets for this plan and reconcile.md)
-
-### 1. Background & Hypothesis
-
-A single Development worker implements independent tasks in sequence and carries their diffs through testing, review fixes and reconciliation. A seven-wave orchestration run suggested a smaller unit of delegation. Give each leaf a bounded edit, verify consumers together, and give the next wave only the inputs and decisions it needs. A matched S/M/L pilot will measure elapsed time, prior diffs reloaded and defects first found in whole-spec review.
+Independent consumers of a verified interface can proceed together, but their changes must pass checks on the same checkout. An interrupted worker also needs to distinguish verified prerequisites from stale results. `ADR-spec-worktree-orchestrator` assigns one activity owner to that checkout and its release evidence. `MAT-spec-wave-execution-spike` records the parser and host probes. The matched pilot measures the effect on elapsed time, context reloaded and review findings.
 
 ## 2. User Stories
 
-- **US-1**: As a developer/agent, I want to implement Intra-spec wave execution within one spec worktree so that system capabilities are extended.
+- As an activity worker, I want to dispatch disjoint consumers after their shared interface passes, then verify the combined tree before dependent tasks start.
+- As the Host resuming `UC-drive-development-to-integration`, I want to identify the commit supporting each prerequisite and retain a blocked checkout when its changes need disposition.
 
 ## 3. Non-Goals
 
-1. **Scope Excluded**: <what this change will not do>
+**Scope Excluded.** `PROP-execution-size-xl-screening` owns S/M/L/XL classification, `decomposition_screen`, Unified XL, attach and handoff eligibility, late-XL holds and the third-wave checkpoint. This feature excludes per-leaf worktrees, changes to independent adaptive writers, new envelope kinds and new human gates.
 
 ## 4. Acceptance Criteria & Behavioral Contracts
 
-### [AC-01] <scenario>
-- **Given** <precondition>
-- **When** <action>
-- **Then** <expected result>
+### [AC-01] Preserve sequential task metadata
 
-## 5. Carried Proposal Notes
+- **Given** a legacy checklist with no active graph marker in its task section,
+- **When** the graph reader and `parse_boundaries` read it with the shared Markdown scanner,
+- **Then** they MUST stop collecting task metadata at the first active column-zero `## Wave handoffs` or EOF. Order, scanner ordinals, boundaries, extensions and AC interpretation MUST match the legacy prefix. Frontmatter, fenced examples and comments MUST contribute no active syntax. A valid tail leaves the list sequential.
 
-Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+### [AC-02] Admit only complete, ordered graphs
 
-### 2. Technical Spike Questions
+- **Given** an active column-zero wave heading, a checklist task ID or a graph-only child field before the handoff section,
+- **When** the validator examines the entire task prefix,
+- **Then** it MUST require consecutive `## Wave N` sections from 1 and each implementation checkbox in a wave to have a unique spec-local `[T-NN]` ID (at least two decimal digits), literal boundary paths, direct-child AC requirements, exactly one `_Depends-On:` field and at least one `_Exit-Check:` command. Dependencies MUST be `none` or distinct existing IDs from strictly earlier waves. Partial graphs, duplicate IDs or edges, missing targets, self-edges, cycles and same-wave or forward edges MUST fail with `SPEC_WAVE_GRAPH_INVALID`. Consumers sharing a new interface MUST depend on its earlier skeleton or boundary test.
 
-`MAT-spec-wave-execution-spike` records the code and Git evidence for these Planning decisions.
+### [AC-03] Validate the entire handoff tail
 
-1. **Wave validation.** `devkit_spec.cli` mounts the proposed `wave` group. The worker feature owns its CLI, `CheckWaveUseCase` (a `BaseUseCase`) and validation services. The entrypoints feature shares the task reader in `repositories/bundle.py`. The existing worker → entrypoints dependency and public bundle module in `.devkit/architecture.toml` cover this use. The check reads the Unit’s `tasks.md` before reconciliation.
-2. **Leaf projection.** The existing distribution renderer accepts all three host contracts below. Register `implementer` as a `subagent` asset sourced from `subagents/implementer.md.jinja` and include it in `presets.core.assets` in the spec bundle manifest. The spec bundle owns the template, caller guidance and projection tests. File confinement and writer attribution require separate evidence from the running host.
-3. **Recovery.** Replay the committed attempts in append order to recover the state of each wave. The shared Markdown scanner identifies the first-parent commit that adds each applicable green handoff. A prerequisite repair can invalidate a later wave that previously passed.
+- **Given** a sequential or graph prefix followed by an active `## Wave handoffs`,
+- **When** the checker scans the remainder through EOF,
+- **Then** any active checklist (`scanned.task is not None`), active level-two wave heading (including a second handoff section), or malformed or repeated attempt heading MUST fail with `SPEC_WAVE_GRAPH_INVALID`. Active attempts MUST be column-zero `### Wave N / attempt K — green|held` with one literal status, positive decimal N and K, a declared wave, and unique pairs with increasing K per wave in append order. Checklist and heading quotations in fences or comments MUST be inert.
 
-### 3. Proposed Design & Impact
+### [AC-04] Publish one read-only command result
 
-#### Assignments in one activity worktree
+- **Given** `devkit spec wave check --unit <dir> [-w/--workspace-root <dir>] [--format text|json]`, invoked at the root or from a subdirectory,
+- **When** it selects the explicit workspace or defaults to the project containing the current directory,
+- **Then** it MUST resolve relative Unit and boundary paths against that workspace, report workspace-relative paths and require only a readable Unit and UTF-8 `tasks.md`, including before reconciliation. Exit 0 text stdout MUST be one line, `[WAVE_CHECK: valid]` or `[WAVE_CHECK: sequential]`. JSON stdout MUST be one object, `{"status":"valid"}` or `{"status":"sequential"}`. Missing, unreadable or undecodable input MUST exit 2 with `SPEC_WAVE_UNIT_UNREADABLE` and identify the input to supply. Each of the four validation errors MUST exit 1. On failure, default text mode MUST leave stdout empty and emit the coded advisory and corrective action on stderr. JSON stdout MUST contain only `{"error": <AdvisoryError.to_dict()>}`.
 
-One slug uses one activity worktree and one Spec Orchestrator. In `local-orchestrated`, the `planning-worker` or `development-worker` orchestrates its turn. In `direct`, the Host orchestrates. Different specs keep separate worktrees. Planning can dispatch read-only scouts in parallel, then commission a challenger on the assembled design and a UX reviewer for applicable screens. Development dispatches leaf implementers, then independent review roles. The deepest chain is Host → worker → leaf. `ADR-spec-worktree-orchestrator` records the authority boundary.
+### [AC-05] Resolve the destination through existing ancestors
 
-Each implementer receives its worktree, baseline HEAD, wave and task IDs, ACs, literal paths, reserved outputs, permitted read-only checks, current interface and prior handoff. A **Do not re-ask** block carries settled proposal and PADR decisions. Leaves edit assigned files and return actual paths, checks, deviations and blockers. They never delegate, stage, commit, edit Unit records, format shared files, run `devkit sync`, or run a repository-wide build or generator. The orchestrator owns the index, checkboxes, envelopes, shared outputs and wave commits.
+- **Given** a graph with literal declarations, including a new file below a symlinked directory,
+- **When** the checker admits paths,
+- **Then** it MUST validate graph structure and the tail first, resolve each destination through existing ancestors and symlinks, then check static reservations before same-wave overlap. Within each step it MUST report the first defect in declaration order. An escaping, ambiguous or unresolvable destination MUST yield `SPEC_WAVE_PATH_ESCAPE` identifying its task and path and directing replacement with an unambiguous workspace path. A structural defect MUST identify the affected tasks or checklist locations and field or edge to repair.
 
-The leaf contract declares `role: implementer`, `x-execution: isolated`, `x-invocation: optional` and `x-git-actions: [read]`. It inherits the session model and effort. Checks that use a shell are limited by the brief on each host.
+### [AC-06] Refuse reserved and intersecting declarations
 
-| Host | Effective projection | Leaf settings |
+- **Given** canonical paths relative to the selected workspace,
+- **When** the checker compares path components,
+- **Then** declaring the root itself (`.`), or equaling, enclosing or descending from the current Unit directory (including `tasks.md`, `reconcile.md`, `envelopes/`), `.devkit/`, `.claude/`, `.codex/`, `.agents/`, `AGENTS.md` or `CLAUDE.md` MUST yield `SPEC_WAVE_RESERVED_OUTPUT`. The advisory MUST identify task, declaration and reservation and assign the output back to the orchestrator. Same-wave equality or ancestor/descendant overlap, including aliases, MUST yield `SPEC_WAVE_OVERLAP` naming both tasks and destinations to narrow or order in separate waves with a dependency. Sibling components such as `src/api` and `src/api2` MUST pass this comparison.
+
+### [AC-07] Preserve retained ordinal evidence during repair
+
+- **Given** a task with integer ordinal evidence in `scope_extensions`,
+- **When** an earlier wave needs repair or a follow-up is proposed,
+- **Then** reordering, inserting or deleting tasks MUST preserve every retained scanner ordinal. Repair MUST stay within the existing task's admitted boundary. An impossible repair MUST hold for authorized Host replanning before edits. A later task may be appended only if its edges preserve wave order and frozen ordinals.
+
+### [AC-08] Assign one orchestrator per activity
+
+- **Given** one independently scheduled spec activity,
+- **When** it allocates work under `ADR-spec-worktree-orchestrator`,
+- **Then** the local Planning or Development worker, or the Host in direct mode, MUST own one activity worktree and its combined result. A leaf inherits that checkout. Planning may parallelize read-only scouts before independent challenge and applicable UX review. Development may dispatch writing leaves. Maximum depth is Host → activity worker → leaf. If nested invocation is unavailable, use direct Host delegation or serial work in the worker. Read-only roles and implementers MUST have Git read authority only. Both activity workers retain `[read, commit]` on their activity branch with no push, merge, rebase, reset or amend. The Host retains lifecycle and integration authority.
+
+### [AC-09] Project the editing leaf into all three hosts
+
+- **Given** the spec bundle core preset,
+- **When** role contract tests render its registered `implementer` subagent asset from `subagents/implementer.md.jinja` in `bundle.toml`,
+- **Then** `presets.core.assets` MUST include it. The template MUST declare role `implementer`, `x-execution: isolated`, `x-invocation: optional`, `x-git-actions: [read]` and inherit model and effort. Tests MUST compare each generated file and its prompt with the following settings and the edit, check, Git and delegation limits in AC-10.
+
+| Host and contract | Generated file | Required settings |
 | --- | --- | --- |
-| Claude Code | Emulated, `.claude/agents/implementer.md` | `tools: [Read, Grep, Glob, Write, Edit, Bash]`. No `Agent` tool. |
-| Codex | Emulated, `.codex/agents/implementer.toml` | `sandbox_mode = "workspace-write"`. The renderer emits no tool list. |
-| Antigravity | Unverified, `.agents/agents/implementer.md` | `tools: [view_file, grep_search, replace_file_content, run_command]`, `commandExecutionPolicy: sandbox`, `subagent: true`, `mainAgent: false`. |
+| Claude Code, emulated | `.claude/agents/implementer.md` | Exactly `[Read, Grep, Glob, Write, Edit, Bash]` |
+| Codex, emulated | `.codex/agents/implementer.toml` | `sandbox_mode = "workspace-write"`, no projected tool list |
+| Antigravity, unverified | `.agents/agents/implementer.md` | `[view_file, grep_search, replace_file_content, run_command]`, `commandExecutionPolicy: sandbox`, `subagent: true`, `mainAgent: false` |
 
-#### Graph and deterministic admission
+### [AC-10] Assign literal edits and collect a factual return
 
-A column-zero `## Wave N`, a checklist task ID or a graph-only child field opts the list into graph validation. Ignore fenced examples, comments and frontmatter. Use consecutive waves beginning at 1. Every implementation checkbox has a unique stable `[T-NN]` tag (at least two decimal digits), literal `_Boundary:`, direct-child `_Requirements:`, exactly one `_Depends-On:` and one or more `_Exit-Check:` lines. Dependencies are distinct earlier-wave IDs or `none`. For example:
+- **Given** a clean activity HEAD and index,
+- **When** the orchestrator dispatches an implementer,
+- **Then** it MUST record the baseline and assignments and supply worktree, HEAD, wave and task IDs, ACs, literal scopes, reserved outputs, allowed read-only checks, current interface, prior handoff and settled proposal/PADR decisions in a **Do not re-ask** block. The leaf MUST edit only assigned paths, use shell only for permitted checks, and return actual paths, check results, deviations and blockers. Delegation, Git writes, Unit records and shared formatting, sync, builds or generation belong outside leaf authority.
 
-```markdown
-## Wave 1
-- [ ] [T-01] Publish the reader contract
-  - **_Boundary**: `src/reader.py`, `tests/test_reader.py`
-  - _Requirements: AC-01_
-  - _Depends-On: none_
-  - _Exit-Check: python -m pytest tests/test_reader.py_
-```
+### [AC-11] Check indirect outputs before dispatch
 
-When consumers share an interface, put its skeleton or boundary test in the prerequisite wave. The read-only command is `devkit spec wave check --unit <dir> [-w/--workspace-root <dir>] [--format text|json]`. Resolve relative Unit and boundary paths against the selected workspace root under `CAP-HARN-command-mount` §4.3. Validate the graph and handoff tail first, then canonicalize declared paths, resolving symlinks through the existing ancestor of each new destination. Reject escapes and ambiguous destinations. Check static reservations before same-wave overlaps. Report the first failure in declaration order within each step.
+- **Given** two assignments whose literal scopes passed the static CLI,
+- **When** the orchestrator derives write destinations from their tools and configuration,
+- **Then** it MUST compare canonical scopes and indirect outputs across assignments and against reservations. Disjoint bounded assignments may run concurrently on emulated hosts. An escape, unbounded output or intersection MUST hold the proposed dispatch. Narrow or serialize assignments, or assign shared generation to the orchestrator. Two disjoint source edits that generate the same file MUST trigger this hold.
 
-The static reservations are the selected Unit directory (including `tasks.md`, `reconcile.md` and `envelopes/`), the workspace-root paths `.devkit/`, `.claude/`, `.codex/`, `.agents/`, `AGENTS.md` and `CLAUDE.md`, and the repository root `.`. A declaration of the root itself is reserved. For every other reservation reject canonical equality, ancestors and descendants by path component. The CLI checks only declared paths against this fixed set and each other. Before dispatch the orchestrator checks tool-derived indirect outputs against the reservations, leaf scopes and other outputs. It narrows or serializes colliding assignments and runs shared generators itself. This division uses the existing worker feature edges without importing generated-output or distribution services.
+### [AC-12] Inspect actual edits before running shared tools
 
-| Exit | Text (default) | JSON or recovery |
-| --- | --- | --- |
-| 0 | One stdout line, `[WAVE_CHECK: valid]` or `[WAVE_CHECK: sequential]` | One stdout object, `{"status":"valid"}` or `{"status":"sequential"}`. An unmarked checklist retains its order, ordinal, scope and AC interpretation. |
-| 1 | Empty stdout. The stderr advisory names the failure, implicated task IDs and offending edge or paths when available. | `SPEC_WAVE_GRAPH_INVALID` requires repairing the named graph defect. For `SPEC_WAVE_PATH_ESCAPE`, supply an unambiguous path inside the checkout. For `SPEC_WAVE_RESERVED_OUTPUT`, give the output to the orchestrator. For `SPEC_WAVE_OVERLAP`, narrow the scopes or move conflicting tasks into ordered waves with a dependency. |
-| 2 | Empty stdout. The stderr advisory names the input and action. | `SPEC_WAVE_UNIT_UNREADABLE` requires a readable Unit directory and UTF-8 `tasks.md`. |
+- **Given** that every writer has stopped,
+- **When** the orchestrator compares HEAD, index, tracked and untracked edits against the baseline and admitted union,
+- **Then** it MUST inspect deletions and both rename endpoints before shared tools run and MUST use independent writer attribution when available. Without it, the record MUST identify union verification and its inability to attribute an edit inside a sibling's admitted scope. An unexplained outside-union path MUST invalidate checks and hold the wave.
 
-For both failure exits, JSON mode emits one stdout object with the sole key `error` containing `AdvisoryError.to_dict()`. The CLI uses the standard command boundary and advisory rendering in `ARCH-08-1-agent-output` and `CAP-CLI-agent-cli-toolkit`.
+### [AC-13] Run every exit on the final combined tree
 
-The graph reader and `parse_boundaries` end task metadata at the first active column-zero `## Wave handoffs`. The wave check scans the remaining lines with the same Markdown scanner even on a sequential list. An active checklist item, active level-two wave heading (including a second handoff section), malformed attempt heading or repeated wave/attempt pair makes the tail invalid (`SPEC_WAVE_GRAPH_INVALID`). Fenced or commented examples are inert. This preserves the task count used by the whole-file checklist and coverage readers.
+- **Given** accounted-for leaf returns and verified edit scope,
+- **When** the orchestrator runs shared formatting, sync, builds, lint or tests,
+- **Then** it MUST inspect resulting changes and run every required exit against the final combined state, deduplicating identical commands in task order. A missing return, failed combined exit or skipped required check MUST hold dependents even if individual leaves passed. A repaired wave MUST repeat verification before release.
 
-Retain the integer task ordinal in `scope_extensions`. Forbid edits that shift an ordinal with retained evidence. Repair an earlier wave in its existing task's admitted boundary. If that cannot cover the repair, hold for Host disposition before editing. A later follow-up may be appended only where its edges preserve order and no frozen ordinal moves.
+### [AC-14] Commit verified source with an immutable handoff
 
-#### Verification, handoff and recovery
+- **Given** a wave attempt ready for disposition,
+- **When** the orchestrator appends its unique attempt heading under `## Wave handoffs`,
+- **Then** it MUST record starting HEAD, observed base and task IDs followed by five non-checklist items in order: (1) changes by file and task, (2) deviations from plan and reasons, (3) checks and results, including unrun checks and reasons, (4) remaining issues, (5) next-wave inputs, disposition and any user question. Fence quoted checklists. Only the orchestrator may update shared Unit records and checkboxes or commit a wave. It MUST commit a green entry with the verified source before releasing dependents. Held entries grant no release. A worker turn still has one run envelope across all attempts.
 
-At dispatch record the clean activity HEAD, index and literal assignments. Permit canonical disjoint leaves to run concurrently on emulated hosts. If nested invocation is unavailable, use direct Host delegation or sequential execution within the worker. At quiescence inspect both endpoints of renames, deletions and untracked creations, HEAD and index, and actual edits against the union of admitted paths before any shared tooling runs. Use independent writer attribution when the host provides it. Union checks cannot identify one leaf editing a sibling's admitted path. The combined exits and whole-spec independent code review cover the delivered result.
+### [AC-15] Replay holds and stale greens per wave
 
-The orchestrator runs shared lint, formatting, sync, builds, checks and tests. Inspect their outputs, then run every required exit on the final combined state, deduplicating identical commands in task order. A green wave requires every leaf return reconciled, accepted scope and passing combined checks. Record each attempt as a non-checklist `### Wave N / attempt K — green|held` entry under `## Wave handoffs` in `tasks.md`. Record its starting HEAD, observed base and task IDs, followed by five items:
+- **Given** the committed entries at HEAD in append order,
+- **When** an activity resumes,
+- **Then** a hold MUST block its wave until a later green for that same wave. A green repair to wave N MUST invalidate every higher-numbered wave's earlier green. Require fresh checks and a committed green in order against the repaired inputs. For example, repairing green wave 1 makes previously green wave 2 stale and leaves a held wave 3 held. An absent green, unresolved hold or stale prerequisite MUST prevent dependent dispatch.
 
-1. Changes by file and task.
-2. Plan deviations and reasons.
-3. Checks run, results and unrun checks with reasons.
-4. Remaining issues.
-5. Inputs for the next wave, disposition and any user question.
+### [AC-16] Locate the commit that introduced each active green
 
-Only the orchestrator marks tasks complete and commits the green handoff with its verified source. Handoffs are append-only with unique wave/attempt pairs. Fence any quoted checklist so existing whole-file task counters ignore it.
+- **Given** the Unit's repository-relative task path and its file from `git show "HEAD:$tasks"`,
+- **When** the orchestrator scans each changed version in chronological first-parent history and its first parent's version with the same Markdown scanner,
+- **Then** the parent's complete active entries and contents MUST remain an unchanged prefix. An absent parent file is empty only on first creation. For every active green at HEAD require exactly one commit G introducing the pair and matching the full entry at HEAD, with the recorded starting HEAD ancestral to G and G ancestral to HEAD. A fenced or commented quotation cannot introduce an attempt. Missing, unreadable, rewritten, repeated or ambiguous evidence MUST hold release. From each relied-on G, inspect every intervening first-parent change and the net range, index, unstaged edits and untracked files, including both rename endpoints. Recheck changed prerequisites before release.
 
-On resume, read `git show "HEAD:$tasks"`, where `tasks` is the repository-relative Unit task path. Replay the active entries in append order. A held attempt blocks its wave until a later green attempt for the same wave. A new green repair to wave N makes the prior green results of every higher-numbered wave stale. Each stale wave requires another green attempt against the repaired inputs before its dependents can use it. A wave with no green attempt has no release evidence.
+### [AC-17] Retain unexplained dirty or outside-scope evidence
 
-For each active green heading at HEAD, enumerate `git log --first-parent --format=%H HEAD -- "$tasks"`. Use the shared Markdown scanner on each candidate's committed task file and its first parent's version (an absent file is empty). Require exactly one commit `G` whose snapshot has that exact wave ID, attempt number and green status and whose first parent lacks the active pair. Verify immutable entry content through HEAD, the recorded start's ancestry to `G`, and `G`'s ancestry to HEAD. Fences and comments may contain identical heading text. Missing or ambiguous evidence holds the wave.
+- **Given** interrupted work or an unexplained outside-scope edit,
+- **When** writers quiesce,
+- **Then** the orchestrator MUST preserve and report affected paths, invalidate checks and hold dependents. It may retry an authorized in-scope repair after inspection. It MUST neither stage the foreign path, automatically revert it nor expand scope retroactively. If dirt remains at turn end, return blocked/failed to the Host with last committed HEAD, dirty paths and status of the sole problem envelope. Any emergency commit may include only admitted paths and the problem envelope. Report an absent or uncommitted envelope if safe staging is impossible. The Host MUST retain the worktree on `SPEC_WORKER_WORKTREE_DIRTY`, reject committed outside paths on `SPEC_WORKER_SCOPE_OUTSIDE`, and require a clean in-scope range and resolved recorded problems before acceptance.
 
-Inspect every intervening first-parent change, the net committed diff, index, unstaged changes and untracked paths using the commands in `MAT-spec-wave-execution-spike`. Recheck changed prerequisites on the combined tree. Release dependents only after all applicable holds are resolved. One worker envelope still describes the entire turn.
+### [AC-18] Review concurrent emulated-host work independently
 
-**Unexplained out-of-scope write.** Stop leaves, preserve actual files, name affected paths and invalidate the wave checks. Do not stage the foreign change, auto-revert it, widen scope retroactively or mark a green wave. If an authorized repair restores a clean, verified state, record the evidence and retry. If dirt remains at turn end, return a blocked/failed result to the Host with the last committed HEAD, dirty paths and status of the sole problem envelope. An emergency commit may contain only admitted paths and the problem envelope. If it cannot be made safely, report the absent/uncommitted record. The Host retains the worktree and holds acceptance on `SPEC_WORKER_WORKTREE_DIRTY`; an already committed outside path blocks range acceptance as `SPEC_WORKER_SCOPE_OUTSIDE`. Resume under existing recovery authority and require a clean, in-scope range and resolution of any recorded problem before acceptance.
+- **Given** concurrent emulated-host leaf writes contributing to a spec, including at low activity effort,
+- **When** Development closes the combined change,
+- **Then** the orchestrator MUST commission an independent whole-spec `code-reviewer` over the actual range, overriding low-effort author self-review for code. Reconciliation and its `reconcile-reviewer` retain the existing effort contract, including low-effort self-verification. The `spec-orchestrate`, `spec-delegate`, `spec-tasks`, `spec-review`, `effort.md.jinja`, worker-records and both worker role instructions MUST agree on their applicable graph, dispatch, recovery and review duties.
 
-#### Pilot and boundaries
+### [AC-19] Publish the contracts with their Living Spec owners
 
-**Living Spec ownership.** `CAP-DLV-spec-bundles` §4 owns the full wave CLI contract and `SPEC_WAVE_*` codes. Register the command and code owner in `CAP-HARN-command-mount` §§4.2 and 4.7, and update the module summary in `ARCH-05-2-components` §2 and document worker and entrypoints ownership in its prospective §3. During Development, create `docs/designs/delivery/DESIGN-spec-wave-execution/design.md` for the wave reader, path checks and handoff identity, verified by the CLI cases and a worked restart. Extend `DOMAIN-delivery-relationships` with spec-local task identity and earlier-wave dependencies, verified using the same task ID in two Units. Create `docs/operations/OPS-spec-wave-recovery.md` for interrupted writers, changed prerequisites and unexplained dirt, verified by the corresponding recovery drills.
+- **Given** verified implementation and the target inventory in `PROP-spec-wave-execution-target`,
+- **When** the spec is reconciled,
+- **Then** `CAP-DLV-spec-bundles` §4 MUST publish grammar, legacy and missing-edge examples, handoff fields and CLI contract. `CAP-HARN-command-mount` §§4.2, 4.3 and 4.7 MUST identify the command, workspace/format behavior and exit-class exceptions. `CAP-DLV-delivery-roles` and `CAP-DLV-delivery-workflows` MUST publish authority, path admission, recovery and the rule 15 exception. `ARCH-04-delivery-strategy` §§2.3 and 5, `ARCH-04-1-ecosystem-boundaries` and `ARCH-04-2-delivery-policy` MUST locate review, depth, actors and per-activity allocation. `ARCH-05-2-components` §2 and numbered §3 MUST identify the mounted worker use case, existing worker → entrypoints edge and isolated-execution supervisor's separate responsibility.
 
-Run the same S/M/L fixture serially and with waves. Record actual host capabilities, elapsed time, prior diffs reloaded and whole-spec review defects. Exercise overlapping/aliased paths, an interrupted writer, a combined failure and a context reset. Whenever concurrent emulated-host leaf writes contribute to the spec, require an independent whole-spec `code-reviewer` even at `activity-effort: low`. This overrides low-effort author self-review for code review in `CAP-DLV-delivery-workflows` rule 15 and the bundle's `effort.md.jinja`. Reconciliation follows its existing effort contract, including low-effort self-verification. The Host owns integration and approval.
+  The delivered use case MUST walk two consumers through a combined failure and repaired handoff. Create DESIGN-spec-wave-execution for the parser, admission, combined exit and committed restart mechanism. Extend `DOMAIN-delivery-relationships` with two specs that each use T-01, distinguishing earlier-wave task dependencies from Unit prerequisites. Create OPS-spec-wave-recovery routing interruptions, changed prerequisites and unexplained dirt to the orchestrator or retaining Host under the delivery workflow contract.
 
-**Non-goals.** `PROP-execution-size-xl-screening` owns execution-size classification, decomposition screening, acceptance and handoff eligibility, late-XL holds and the third-wave checkpoint. This pilot uses existing S/M/L eligibility. Per-leaf worktrees, adaptive writer changes, a new envelope kind and new human gates are outside scope.
+### [AC-20] Compare matched serial and wave executions
 
-### 4. Lifecycle & Retirement Criteria
-
-The proposal is in Planning review. At `planning_effort: medium`, the Host commissions one independent challenger pass on the committed refinement and resolves its findings before requesting `plan-accept`. Acceptance and handoff follow their existing authority. Handoff promotes the PADR and carries the blueprint, spike and pilot criteria into Development.
-
-Planning confirms `dev_effort: high` because external consumers rely on the published task grammar, CLI results and host role contracts. Before integration, demonstrate legacy compatibility, disjoint concurrent edits, deterministic recovery and independent whole-spec review on the matched pilot. Preserve the results for the dependent proposal. If the direction is rejected, retire the proposal under the existing procedure and settle that dependency.
-
+- **Given** matched existing S/M/L fixtures, each with the same starting inputs, shared interface and two independent consumers in both runs,
+- **When** the pilot runs each fixture serially and with waves,
+- **Then** it MUST record actual invocation support by host, attribution availability and limits, elapsed time, prior diffs reloaded and defects first found in whole-spec review. Demonstrate concurrent disjoint edits, canonical overlap and reserved-path refusal, active post-handoff checklist refusal with fenced control, shared generated-output refusal, outside-union detection, combined failure, interrupted writer, dirty-tree retention and restart. Exercise an earlier-wave repair, same-wave hold clearance and a fenced future green in first-parent history. Verify independent whole-spec code review on a low-effort concurrent emulated-host run and its effort-based reconciliation. Preserve observed results for the dependent proposal.
