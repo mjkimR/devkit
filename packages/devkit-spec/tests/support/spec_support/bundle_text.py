@@ -2,6 +2,9 @@
 
 Guidance tests pin wording, not line layout: phrase assertions run against ``text()``, which collapses every
 whitespace run, and ``raw()`` stays for structure (frontmatter, headings, table rows, links, byte budgets).
+
+A bundle-relative path names a ``spec`` bundle file. Tests of ``docs`` bundle text live in ``devkit-docs``; ``DOCS``
+serves only the tests of the spec bundle's relationship to docs bundle files.
 """
 
 from __future__ import annotations
@@ -17,13 +20,7 @@ BUNDLE = Path(__file__).resolve().parents[3] / "src/devkit_spec/bundles/spec/bun
 
 def raw(path: str | Path, environment: str = "local") -> str:
     """The document's rendered text; a bundle-relative path or a missing file falls back to its ``.jinja`` source."""
-    if isinstance(path, str):
-        shared = path.startswith(("instructions/", "seed/")) or (
-            path.startswith("templates/") and path != "templates/proposal.md"
-        )
-        source = (DOCS if shared else BUNDLE) / path
-    else:
-        source = path
+    source = BUNDLE / path if isinstance(path, str) else path
     if not source.exists():
         source = source.with_name(source.name + ".jinja")
     data = source.read_bytes()

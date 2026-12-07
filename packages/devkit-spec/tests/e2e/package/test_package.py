@@ -145,8 +145,7 @@ def test_the_docs_skeleton_is_opt_in_and_passes_the_rules(tmp_path: Path) -> Non
 
 
 def test_roadmap_template_and_guidance_are_packaged() -> None:
-    template = (bundle_text.DOCS / "templates/milestone.md").read_text()
-    assert "status: planned" in template and "depends_on: []" in template
+    # The docs bundle's milestone template is tested in devkit-docs; the roadmap catalog ships in the spec bundle only.
     backlog = bundle_text.text("skills/spec/references/backlog.md")
     selection = bundle_text.text("skills/spec-next/references/next-work.md")
     assert "--decomposed-from" in backlog and "[milestone completion](milestone-completion.md)" in backlog

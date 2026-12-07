@@ -15,7 +15,7 @@ from typing import Any
 import pytest
 import yaml
 from devkit_dist.features.distribution.services.bundles import load_bundle
-from devkit_dist.features.distribution.services.bundles.subagents import read_contract
+from devkit_dist.features.distribution.services.bundles.subagents import read_contract, render_projection
 from devkit_dist.features.distribution.services.installation import config
 from devkit_dist.features.distribution.services.installation.config import update_config
 from devkit_dist.features.distribution.services.installation.discovery import InstalledBundle
@@ -206,3 +206,39 @@ def test_config_help_role_override_example_names_a_shipped_generic_subagent() ->
         assert bundle_name == "docs", f"{bundle_name}:{asset_id} names a bundle other than the generic subagents' docs"
         assert asset_id in GENERIC
         assert assets[asset_id].kind == "subagent" and "common" in dict(assets[asset_id].sources)
+
+
+def _generic(name: str) -> dict[str, Any]:
+    """The frontmatter of the generic subagent ``name``."""
+    return yaml.safe_load((BUNDLE / f"subagents/{name}.md").read_text().split("---\n", 2)[1])
+
+
+def test_support_roles_shell_access() -> None:
+    # The spec support roles run on these generic subagents; their host blocks carry the shell and web access.
+    scout = _generic("scout")["hosts"]
+    assert "Bash" in scout["claude-code"]["tools"]
+    # The scout role file admits external sources: discovering them needs WebSearch, and the role stays read-only.
+    assert {"WebSearch", "WebFetch"} <= set(scout["claude-code"]["tools"])
+    assert not {"Write", "Edit"} & set(scout["claude-code"]["tools"])
+    assert "run_command" in scout["antigravity"]["tools"]
+    assert scout["antigravity"]["commandExecutionPolicy"] == "sandbox"
+    reviewer = _generic("reviewer")["hosts"]
+    assert reviewer["claude-code"]["tools"] == ["Read", "Grep", "Glob", "Bash"]
+    assert reviewer["claude-code"]["disallowedTools"] == ["Write", "Edit"]
+    assert "sandbox_mode" not in reviewer["codex"]  # the parent's sandbox: tests need a writable cache
+    assert "run_command" in reviewer["antigravity"]["tools"]
+    assert reviewer["antigravity"]["commandExecutionPolicy"] == "sandbox"
+
+
+@pytest.mark.parametrize(
+    "host,expected_model", [("claude-code", "haiku"), ("codex", "gpt-6-luna"), ("antigravity", "flash")]
+)
+def test_scout_projection_selects_lightweight_family_and_omits_effort(host: str, expected_model: str) -> None:
+    contract = read_contract((BUNDLE / "subagents/scout.md").read_bytes(), "scout", "scout")
+    rendered = render_projection(host, contract, "contract.md")
+    assert rendered is not None
+    metadata = (
+        tomllib.loads(rendered.decode()) if host == "codex" else yaml.safe_load(rendered.decode().split("---\n")[1])
+    )
+    assert metadata["model"] == expected_model
+    assert not {"effort", "model_reasoning_effort", "level"} & metadata.keys()

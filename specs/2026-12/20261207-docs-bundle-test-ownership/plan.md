@@ -92,7 +92,7 @@ Moved test bodies are copied verbatim; only their imports change (`docs_support.
   `rg -n "DOCS /|bundle_text\.DOCS" packages/devkit-spec/tests` (AC-02).
 - An `ast` count of `assert` statements and `assert_rule`/`states_rule` calls per moved function at `5836e3e02` and at
   the head; totals must be equal (AC-03).
-- `rg -n "devkit_spec|spec_support" packages/devkit-docs/tests` exits 1 (AC-04).
-- `uv run devkit docs show FB-docs-bundle-guidance-pinned-from-spec-tests` reports `resolved` (AC-05).
+- `rg -n "import devkit_spec|from devkit_spec|spec_support" packages/devkit-docs/tests` exits 1 (AC-04).
+- `uv run devkit docs list feedback --status resolved -n 0` lists `FB-docs-bundle-guidance-pinned-from-spec-tests` (AC-05).
 - `just lint-check`, `just check`, `just test-affected --base 5836e3e02`,
   `uv run devkit rules check --ci --base 5836e3e02`.

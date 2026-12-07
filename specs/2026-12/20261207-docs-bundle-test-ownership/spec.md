@@ -2,7 +2,7 @@
 id: SPEC-docs-bundle-test-ownership
 title: Move docs bundle guidance tests to devkit-docs
 summary: 'Close FB-docs-bundle-guidance-pinned-from-spec-tests: tests that pin docs bundle text move from the devkit-spec test tree to devkit-docs, matching source ownership.'
-status: planned
+status: in-progress
 created: 2026-12-07
 related_capabilities: []
 related_usecases: []
@@ -57,13 +57,16 @@ cross-package scope extension to update it.
 - **Given** the moved tests and the split remainders
 - **When** the `assert` statements and `assert_rule`/`states_rule` calls are counted per function at the diff_scope
   base and at the head
-- **Then** the totals are equal (147 at base: 86 `assert` statements and 61 rule calls) and no assertion's operand
-  changes
+- **Then** every base assertion appears with unchanged operands in exactly one function at the head, except that a
+  split parametrized test repeats its one `assert` statement in both parts: 147 at base (86 `assert` statements, 61
+  rule calls) and 148 at head (87 and 61)
+- **And** every base parametrized case runs at the head: 37 collected cases at base and 41 at head, the four added
+  cases being the split parts
 
 ### [AC-04] devkit-docs tests stay independent of devkit-spec
 - **Given** the new and extended devkit-docs tests and support
-- **When** `rg -n "devkit_spec|spec_support" packages/devkit-docs/tests` runs
-- **Then** it finds no match (exit 1)
+- **When** `rg -n "import devkit_spec|from devkit_spec|spec_support" packages/devkit-docs/tests` runs
+- **Then** it finds no match (exit 1): no devkit-docs test or helper imports a devkit-spec module or test helper
 
 ### [AC-05] The source feedback is resolved
 - **Given** `FB-docs-bundle-guidance-pinned-from-spec-tests` is `open`

@@ -1,9 +1,8 @@
 """Shipped close-review procedure covers concrete decisions without a semantic evaluator."""
 
 import pytest
-from devkit_core.core.frontmatter import parse
 from distsupport.guidance import assert_rule, states_rule
-from spec_support.bundle_text import flat, raw, text
+from spec_support.bundle_text import raw, text
 
 # Scenario input and expected decision are human-review fixtures. Assertions below check that the
 # deployed instruction states the decision's required evidence and action; they do not decide delivery.
@@ -94,14 +93,7 @@ def test_close_review_scenarios(
 
 @pytest.mark.parametrize("environment", ["local", "cloud"])
 def test_plain_assertions_and_entrypoints(environment: str) -> None:
-    template = raw("templates/milestone.md", environment)
-    body = flat(template.split("## Completion review\n", 1)[1])
-    assert body.count("Decomposition: pending") == 1
-    assert body.count("Direct proposal work: pending") == 1
-    assert "- [ ]" not in body
-    data = parse(template).data
-    assert data is not None
-    assert set(data) == {"id", "title", "summary", "status", "created_at", "depends_on"}
+    # The docs bundle's milestone template and its plain completion assertions are tested in devkit-docs.
     assert "milestone-completion.md" in text("skills/spec-next/references/next-work.md", environment)
     procedure = raw(PROCEDURE, environment)
     assert_rule(procedure, "existing `done` records stay as they are", "unless merged")

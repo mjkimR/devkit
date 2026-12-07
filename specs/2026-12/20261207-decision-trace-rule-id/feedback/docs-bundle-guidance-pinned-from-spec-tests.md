@@ -8,7 +8,7 @@ target: packages/devkit-spec/tests/support/spec_support/bundle_text.py
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-07
 ---
 
@@ -54,3 +54,14 @@ bundle_text.py:13: DOCS = ... / "devkit-docs/src/devkit_docs/bundles/docs/bundle
 bundle_text.py:21-24: shared = path.startswith(("instructions/", "seed/")) or (path.startswith("templates/") and path != "templates/proposal.md"); source = (DOCS if shared else BUNDLE) / path
 test_writing_guidance.py (before this spec): assert_rule(guide, "`cap-<area>-<slug>` rule 3 (must)")
 ```
+
+## Disposition
+
+Resolved by `SPEC-docs-bundle-test-ownership`. Every `devkit-spec` test that asserted only docs bundle text, and the
+docs part of each mixed test, moved under `packages/devkit-docs/tests/integration/bundles/docs/` on the new
+`docs_support.bundle_text` helper, among them the decision-writing assertions of `test_writing_guidance.py`.
+`spec_support.bundle_text.raw` now resolves bundle-relative paths in the spec bundle only; the tests that stay in
+`devkit-spec` and read docs bundle files check the spec bundle's relationship to them, each with its reason in the
+spec's plan. Verified by the full `devkit-docs` and `devkit-spec` suites, an audit-hook run of the touched suites that
+records no docs bundle read by a `devkit-spec` test outside the kept cross-bundle tests, and an assertion count of the
+moved tests at the base and the head.
