@@ -122,13 +122,14 @@ The planned rules hold the contract (`target-docs.md` lists them); `PADR-active-
   from base incoming references of non-terminal proposals and specs: proposals reference 6 to 19 Living Spec
   documents each, mostly context (ADRs, architecture), against 1 to 8 explicit document files, and every one of
   them lies under a broad `boundaries.owns` prefix; the fallback would also see no activity branch and make
-  devkit-docs read work statuses (`PADR-active-work-overlay` option C). Open for the user: q1 of this turn.
+  devkit-docs read work statuses (`PADR-active-work-overlay` option C). The user confirmed no fallback (q1):
+  without a provider the overlay is empty and silent (`CAP-DOCS-document-lookup` section 3.7 rule 3).
 - **Committed state only**: another worktree's uncommitted edits are not read; workers commit at the end of each
   turn, and reading worktree files would make the result depend on which checkouts exist.
 - **Local branches only**: remote-tracking `plan-*`/`dev-*` refs are not read, matching the milestone's "base and
   local" scope; a stale fetched ref would otherwise report rejected or finished work until pruned. The existing
   status overlay (`CAP-DLV-proposal-planning` rule 10) keeps reading fetched `plan-*` refs; the two differ on purpose.
-  Open for the user: q2 of this turn.
+  The user confirmed local branches only (q2; `CAP-DLV-proposal-planning` rule 18).
 - **Challenger round 1 folded**: source order per slug (activity branch before the base copy), `via` per path, no
   skipped notice for branches without a unit or outside Git, a proposal suppressed by any spec of its slug, and a
   fixed 5-second budget (`envelopes/challenger-01.yaml`).
@@ -138,7 +139,10 @@ The planned rules hold the contract (`target-docs.md` lists them); `PADR-active-
   only those two; if that proposal rewrites them first, Development rebases rules 9 and 10 onto its wording without
   changing their substance.
 - **Followed by `PROP-decouple-planned-rule-markers`**: that proposal can drop the marker's work ID because rule 13
-  keeps the overlay independent of it; no `dev-decouple-planned-rule-markers` branch exists at this head.
+  keeps the overlay independent of it; no `dev-decouple-planned-rule-markers` branch exists at this head. Its
+  Planning keeps a proposal's rule drafts in `target-docs.md` and leaves capability files untouched until
+  Development; the overlay matches the files `target-docs.md` `targets` lists, not markers in those files, so it
+  shows such a proposal on its target documents unchanged.
 
 ### Non-Goals
 

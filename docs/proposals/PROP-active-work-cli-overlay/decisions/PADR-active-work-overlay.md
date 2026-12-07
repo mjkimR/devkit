@@ -43,6 +43,8 @@ a rule that does not exist yet (`RULE-document-reference`), and broad `boundarie
 
 Matching inputs: declared targets (`target-docs.md`, `reconcile.md`) and exact document files in a proposal's
 `boundaries.owns` were selected; body references and directory prefixes were rejected for the false matches above.
+Sources: the current checkout and local `plan-*`/`dev-*` branches were selected; remote-tracking refs were rejected
+because a stale fetched ref keeps reporting rejected or finished work until pruned.
 
 ## 4. Decision Outcome
 
