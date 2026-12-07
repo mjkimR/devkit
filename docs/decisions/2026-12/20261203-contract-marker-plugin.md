@@ -9,6 +9,10 @@ created_at: 2026-12-03
 
 # [ADR-contract-marker-plugin] Contract marker plugin ships in devkit-docs through pytest11
 
+Superseded in part by `ADR-warning-contract-validation`: Decision Outcome clause 4 and the failure parts of clause 5, which now
+hold only under strict validation or when the project's warning filters escalate the warning (Escalated warning), and clause 9, the consumer note. Its registration, activation, lazy loading, opt-out,
+configuration and plugin-disabled clauses remain in force.
+
 ## 1. Context & Problem Statement
 
 A `contract` marker names the capability rule a test verifies, and an unknown rule ID must fail collection

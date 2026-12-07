@@ -123,7 +123,7 @@ sequence.
    Per-feature `spec-sync` reflects the core contract delta. The separately invoked maintenance playbook in
    `CAP-DLV-drift-reconciliation` reviews accumulated drift in a bounded batch; it adds no delivery stage or
    scheduler. Each mismatch needs the user's explicit disposition before corrections enter this workflow.
-10. **Integration is a stage, not a persona**: [review] its code authority is limited to conflict resolution and the
+10. **Integration is a stage, not a persona**: its code authority is limited to conflict resolution and the
     verification that needs; its docs authority is the reflection the approved change requires. It re-verifies only
     what conflict resolution and docs reflection changed and does not restart code review.
 11. **Exception stage**: every workflow has the out-of-band `exception` stage, entered on `exception-raised` and left
@@ -159,14 +159,6 @@ sequence.
     the diff contradicts (P1), a new persisted format, identity derivation or ordering without a statement in its
     owner (P2), a new code without a documented trigger condition (P2) and new capability text that restates
     mechanism (P3) (`ADR-recorded-formal-docs-assessment`).
-    At every effort the implementer's `spec-sync` MUST run `devkit docs evidence <rule ID>... --uncovered` over each
-    rule whose `[planned: <ID>]` marker the change removes (`CAP-DOCS-contract-evidence`), and for each listed rule
-    whose status is not `review` add a `contract` marker test, mark it `[review]` when it meets that marker's
-    criterion (`CAP-DOCS-document-model` section 3.6), or state in the `reconcile.md` body why it has neither. For what
-    `diff_scope` adds or changes, `reconcile-reviewer` reports as P2 a listed rule without one of these and a
-    `[review]` marker on a rule that criterion excludes. On `EVIDENCE_PLUGIN_DISABLED`,
-    `EVIDENCE_COLLECTION_UNAVAILABLE`, `EVIDENCE_COLLECTION_FAILED` or `EVIDENCE_SOURCE_FAILED` the check is skipped
-    and named in the `reconcile-check` summary; it never blocks reconcile and reads no test results.
     Only medium permits omitting the initial reconcile reviewer when all affected contracts and documents are
     identified, agreement with the actual diff is directly demonstrated, and no unresolved contract interpretation or
     cross-component impact remains (behavior or agent-facing text changed in more than one package, in more than one

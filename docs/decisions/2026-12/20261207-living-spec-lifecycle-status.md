@@ -77,7 +77,7 @@ Chosen: one `planned | active | retired` vocabulary, `retired` terminal, and exe
   `ADR-planned-direction-placement` and `ADR-ux-screens` decide; a `status: planned` document in `docs/` is written by
   Doc-first authoring outside a work unit.
 - Every rule of a `planned` capability has the status a `planned` marker gives, before its marker and tests are
-  read. → `CAP-DOCS-contract-evidence` section 3.4 rule 8 (MUST).
+  read. → `CAP-DOCS-contract-evidence` section 3.4 rule 5 (MUST).
 - `planned` lifts entrypoint existence and snapshot-deletion checks; `retired` keeps them.
   → `CAP-TRACE-code-entrypoints` section 3.2 rule 5 (MUST).
 - `planned` and `retired` Markdown files are skipped by the command-existence check of `RULE-cli-contract`, read from

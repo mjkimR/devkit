@@ -1,0 +1,15 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T00:30:26.636261Z'
+status: completed
+summary: 'reconcile-reviewer: all 24 reconcile targets agree with diff 2caa9381c..f45764b8a, AC-01..AC-14, the blueprint and both ADRs; no findings'
+findings: []
+checks:
+  rules: PASS devkit rules check --ci --base 2caa9381c
+  evidence: PASS landed rules all covered (--uncovered rules=0)
+diff_scope:
+  base: 2caa9381cf5dccdf10489849dd12b8e71442706f
+  head: f45764b8a225db817f7afd3ea64dc0958ab130a8
+activity_effort: medium

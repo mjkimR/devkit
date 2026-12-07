@@ -143,53 +143,21 @@ def test_markers_round_trip_through_the_memo() -> None:
     assert [ref.marker for ref in restored.references] == ["planned"]
 
 
-@pytest.mark.contract("CAP-DOCS-document-model#rule-markers")
-def test_a_bare_review_marker_in_each_position() -> None:
-    """``SPEC-review-verified-rules`` AC-01."""
-    body = (
-        "1. **A**: [review] text\n"
-        "2. **B.** [review] text\n"
-        "3. **C** [review] text\n"
-        "4. **D**: [review] [planned: PROP-x] text\n"
-        "5. **E**: text [review]\n"
-        "6. **F**: `[review]` in code\n"
-        "7. **G**: [reviewed] text\n"
-    )
-    assert _markers(body) == [
-        ("a", "review", None, False),
-        ("b", "review", None, False),
-        ("c", "review", None, False),
-        ("d", "review", None, False),
-        ("e", None, None, False),
-        ("f", None, None, False),
-        ("g", None, None, False),
-    ]
-
-
 @pytest.mark.parametrize(
     "line",
-    ["1. **G**: [review: guidance] text\n", "1. **G**: [review by humans] text\n", "1. **G**: [review text\n"],
+    [
+        "1. **G**: [review] text\n",
+        "1. **G.** [review] text\n",
+        "1. **G** [review] text\n",
+        "1. **G**: [review] [planned: PROP-x] text\n",
+        "1. **G**: [review: guidance] text\n",
+        "1. **G**: [review by humans] text\n",
+        "1. **G**: [review text\n",
+    ],
 )
-@pytest.mark.contract("CAP-DOCS-document-model#marker-lookalikes")
-def test_a_review_bracket_with_an_argument_or_no_closing_bracket_is_malformed(line: str) -> None:
-    """``SPEC-review-verified-rules`` AC-01."""
+@pytest.mark.contract("CAP-DOCS-document-model#rule-markers", "CAP-DOCS-document-model#marker-lookalikes")
+def test_a_retired_review_bracket_is_rule_text(line: str) -> None:
+    """``SPEC-opt-in-contract-evidence`` AC-05: ``[review]`` is neither a marker nor a lookalike."""
     document = _document(line)
-    assert _markers(line) == [("g", "review", None, True)]
+    assert _markers(line) == [("g", None, None, False)]
     assert not [ref for ref in document.references if ref.marker]
-
-
-@pytest.mark.contract("CAP-DOCS-document-model#parse-memo", "CAP-DOCS-document-model#marker-record")
-def test_review_markers_round_trip_through_the_memo() -> None:
-    """``SPEC-review-verified-rules`` AC-01."""
-    text = _capability("1. **A**: [review] text\n2. **B**: [review: x] text\n")
-    document = parse_document("docs/capabilities/a/CAP-A-x.md", text)
-    assert document is not None
-    restored = decode_entry(
-        "docs/capabilities/a/CAP-A-x.md", json.loads(json.dumps(encode_entry(digest(text), document)))
-    )
-    assert restored == document
-    assert isinstance(restored, Document)
-    assert [(r.marker, r.work, r.malformed) for r in restored.rules] == [
-        ("review", None, False),
-        ("review", None, True),
-    ]

@@ -27,11 +27,11 @@ composition are distinct roles alongside architecture and behavioral contracts. 
 
 ### 3.1 Ownership
 
-1. **Unique authority**: [review] Authors MUST assign each normative statement one primary owner.
-2. **Orientation**: [review] WHEN repeating a concise non-normative summary, authors SHOULD cite its authoritative owner.
-3. **Transfer**: [review] WHEN transferring a normative statement, authors MUST remove or replace the previous normative
+1. **Unique authority**: Authors MUST assign each normative statement one primary owner.
+2. **Orientation**: WHEN repeating a concise non-normative summary, authors SHOULD cite its authoritative owner.
+3. **Transfer**: WHEN transferring a normative statement, authors MUST remove or replace the previous normative
    restatement in the same change while naming the receiving owner.
-4. **Role separation**: [review] Authors MUST retain domain meaning, implementation design and operations composition as
+4. **Role separation**: Authors MUST retain domain meaning, implementation design and operations composition as
    distinct responsibilities without imposing a fixed authoring order.
 5. **Fact-type routing**: Authors SHOULD route each fact by its type to the owner in the table below; a fact with two
    parts splits between the owners named. An order or tie-break a consumer can observe is a capability rule; an
@@ -55,7 +55,7 @@ composition are distinct roles alongside architecture and behavioral contracts. 
 | Executable recovery steps and permissions | The existing instruction, playbook, advisory or executable owner |
 | Contributor development activity | Development guide |
 
-6. **Operational authority**: [review] Operations compositions MUST route actions to their existing owners rather than
+6. **Operational authority**: Operations compositions MUST route actions to their existing owners rather than
    introduce duplicate recovery procedures or permissions.
 7. **Observable contract**: A capability SHOULD state what a consumer can observe or rely on, and SHOULD leave out
    implementation pseudocode, internal algorithm steps, formats only the implementation reads back and paragraphs
@@ -67,9 +67,9 @@ examples and numerical datasheets as the question needs. Document length and num
 
 ### 3.2 ARCH boundary
 
-1. **System responsibility**: [review] Authors SHOULD keep system structure, system interactions, deployment, architectural
+1. **System responsibility**: Authors SHOULD keep system structure, system interactions, deployment, architectural
    constraints, cross-cutting technical concepts, quality scenarios and risk in architecture.
-2. **Local mechanism**: [review] Authors SHOULD place local implementation mechanisms in design unless the statement
+2. **Local mechanism**: Authors SHOULD place local implementation mechanisms in design unless the statement
    itself establishes a system responsibility or architectural constraint.
 
 ### 3.3 Formal roles and useful detail
@@ -101,7 +101,7 @@ examples and numerical datasheets as the question needs. Document length and num
    canonical support owner and repair ordinary links; an area move keeps the ID and updates `area`; a cross-kind
    predecessor remains retired with its replacement named. A document folded into another of the same kind is
    deleted, and the receiving document keeps the folded ID in `aliases`.
-5. **Navigation**: [review] Authors SHOULD use selected full-ID links or typed related_* lists for the reader's question;
+5. **Navigation**: Authors SHOULD use selected full-ID links or typed related_* lists for the reader's question;
    no reciprocal registry, all-pairs links, whole-layer prerequisite or fixed hop count is required.
 6. **Datasheets**: WHEN a mechanism writes data that a later run, another process or another tool reads back, its
    design SHOULD carry a datasheet stating the location pattern, encoding, fields or layout, identity derivation,

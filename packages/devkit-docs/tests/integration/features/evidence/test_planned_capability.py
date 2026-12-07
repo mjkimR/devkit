@@ -2,8 +2,8 @@
 (``SPEC-living-spec-status-unification`` AC-06), with a stubbed collection run.
 
 CAP-P-p (planned, status written `` Planned ``) and CAP-Q-q (active) are fixture capabilities with the same rules:
-``tested`` is unmarked with a counted test, ``part`` is ``[partial]``, ``review`` is ``[review]`` with a counted test
-and ``plain`` is unmarked without a test.
+``tested`` is unmarked with a counted test, ``part`` is ``[partial]`` with a counted test and ``plain`` is unmarked
+without a test.
 """
 
 from __future__ import annotations
@@ -25,8 +25,7 @@ RULES = """
 
 1. **Tested**: the tested rule.
 2. **Part**: [partial] the partial rule.
-3. **Review**: [review] the tested review rule.
-4. **Plain**: the plain rule.
+3. **Plain**: the plain rule.
 """
 
 
@@ -41,11 +40,11 @@ def _capability(document_id: str, status: str) -> str:
 def _counted(document_id: str) -> dict[str, tuple[EvidenceTest, ...]]:
     return {
         f"{document_id}#{slug}": (EvidenceTest(f"tests/test_{slug}.py::test_it", True, None, False),)
-        for slug in ("tested", "part", "review")
+        for slug in ("tested", "part")
     }
 
 
-INDEX = EvidenceIndex(6, {**_counted("CAP-P-p"), **_counted("CAP-Q-q")})
+INDEX = EvidenceIndex(4, {**_counted("CAP-P-p"), **_counted("CAP-Q-q")})
 
 
 @pytest.fixture
@@ -56,7 +55,7 @@ def project(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setattr(
         collect_module,
         "run_collection",
-        lambda root, python: CollectionRun(0, "6 tests collected", json.dumps(INDEX.to_dict())),
+        lambda root, python: CollectionRun(0, "4 tests collected", json.dumps(INDEX.to_dict())),
     )
     return root
 
@@ -72,19 +71,15 @@ def test_evidence_reports_every_rule_of_a_planned_capability_as_planned(project:
     assert rows == [
         ("CAP-P-p#tested", "planned", None, 1),
         ("CAP-P-p#part", "planned", "partial", 1),
-        ("CAP-P-p#review", "planned", "review", 1),
         ("CAP-P-p#plain", "planned", None, 0),
-        ("CAP-Q-q#tested", "implemented", None, 1),
+        ("CAP-Q-q#tested", "linked", None, 1),
         ("CAP-Q-q#part", "partial", "partial", 1),
-        ("CAP-Q-q#review", "implemented", "review", 1),
-        ("CAP-Q-q#plain", "unverified", None, 0),
+        ("CAP-Q-q#plain", "unlinked", None, 0),
     ]
     text = _run(project, "evidence", "CAP-P-p")
     assert text.stdout.splitlines()[0] == (
         "[RULE_EVIDENCE: CAP-P-p#tested counted=1 excluded=0 conditional=0 status=planned marker=- work=-]"
     )
-    # A planned capability's tested [review] rule is not implemented, so it raises no RULE_REVIEW_TESTED.
-    assert "CAP-P-p#review" not in text.stderr
 
 
 @pytest.mark.contract("CAP-DOCS-contract-evidence#planned-capability")

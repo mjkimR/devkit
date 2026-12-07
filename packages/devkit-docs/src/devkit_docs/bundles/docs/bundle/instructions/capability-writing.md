@@ -28,7 +28,7 @@ Write each rule as one EARS sentence with an RFC 2119 keyword. Choose the templa
 - If the capability's `entrypoints` are too broad for a rule, end the rule with one indented line `Entrypoints:`
   followed by comma-separated code spans of the workspace-relative files that build it; omit the line otherwise.
 
-## Planned, Partial and Review Rules
+## Planned and Partial Rules
 
 - Mark a rule that is not built yet with `[planned: <work ID>]` after its bold name and colon:
   `3. **Name**: [planned: PROP-<slug>] WHEN ...`. The work ID names the proposal or spec that delivers it. Never
@@ -41,12 +41,8 @@ Write each rule as one EARS sentence with an RFC 2119 keyword. Choose the templa
   every rule; each of its rules then reports as planned whatever its marker.
 - Mark a rule that holds only in part as a lasting state with `[partial]` and state the limit in one sentence.
   Write remaining work as a separate planned rule.
-- Mark a rule verified by review instead of a test with a bare `[review]`: `3. **Name**: [review] <rule text>`. Use
-  it only when checking the rule needs an agent or a human to act or judge (guidance or judgment no assertion can
-  check); never on a rule any part of which a deterministic test of code, a command's output, an exit code or the
-  structure of an index or shipped file can check, even when its text names review. Guidance wording in a bundle
-  asset is no such part, and an agent-written report or record is not a shipped file.
-- When `RULE_REVIEW_TESTED` names a rule, remove its `[review]` marker: a counted test now verifies it.
+- A test MAY name the rule it checks with `@pytest.mark.contract("<CAP ID>#<slug>")`; add one for a high-value
+  invariant. No rule needs a test link, and `planned` and `partial` are the only markers.
 - When the work lands, remove the marker, delete the rule it replaces, drop the `Replaces` sentence and give the
   replacement the replaced rule's name unless the change intends a new one, so the rule ID stays.
 - The marker is outside the bold name, so the rule ID does not change.

@@ -46,7 +46,7 @@ workflow: sdd-proposal
 ## 1. Background & Hypothesis
 
 After the Living Spec status unification (`SPEC-living-spec-status-unification`), opt-in contract evidence and external
-source scoping (`PROP-opt-in-contract-evidence`, `PROP-external-evidence-source-scoping`), and active-work overlay plus
+source scoping (`SPEC-opt-in-contract-evidence`, `PROP-external-evidence-source-scoping`), and active-work overlay plus
 planned-marker decoupling (`PROP-active-work-cli-overlay`, `PROP-decouple-planned-rule-markers`) land, cross-cutting
 reference docs, seed templates, harness/adaptive-dev guidance, glossary definitions, and ADR supersession metadata must
 speak with one consistent **Doc-first design and contract** vocabulary (`docs/` allows `planned`/`partial` direction
@@ -150,7 +150,7 @@ order):
   `just init` is fully covered there (`.devkit/config.toml`, `docs/development/reference/viewer.md`,
   `docs/development/ci-cd.md`); `guides/INSTALL_GUIDE.md` names no worktree setup, and the `just viewer install` in
   `docs/development/setup.md` is the frontend-change routine, which stays.
-- **A4**: The evidence decision of `PROP-opt-in-contract-evidence` uses `linked`/`unlinked`, retires `[review]` and
+- **A4**: The evidence decision of `SPEC-opt-in-contract-evidence` uses `linked`/`unlinked`, retires `[review]` and
   warns on invalid markers; the glossary item uses that vocabulary.
 - **User decision q1** (`envelopes/answer-01.yaml`): adaptive development folds the agreed shared-interface note into
   planned markers (`PADR-adaptive-doc-first-direction` option C, rule 44, `UC-advance-an-idea` step 5b5).

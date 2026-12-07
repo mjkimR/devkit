@@ -1,5 +1,6 @@
 """Real pytest, ``devkit docs evidence`` and ``devkit docs show`` runs against fixture projects
-(``SPEC-contract-test-marker`` AC-06, AC-07, AC-10 and AC-13; ``SPEC-rule-status-lookup`` AC-08). Fixture rule IDs:
+(``SPEC-contract-test-marker`` AC-06, AC-07, AC-10 and AC-13; ``SPEC-rule-status-lookup`` AC-08;
+``SPEC-opt-in-contract-evidence`` AC-09 and AC-11). Fixture rule IDs:
 CAP-A-x#first, CAP-A-x#second, CAP-B-y#only."""
 
 from __future__ import annotations
@@ -88,10 +89,12 @@ def test_the_report_comes_from_one_real_collection(tmp_path: Path, temporary: Pa
     result = _evidence(root, temporary)
     assert result.returncode == 0, result.stderr
     assert result.stdout.splitlines() == [
-        "[RULE_EVIDENCE: CAP-A-x#first counted=1 excluded=1 conditional=0 status=implemented marker=- work=-]",
-        "[RULE_EVIDENCE: CAP-A-x#second counted=0 excluded=0 conditional=0 status=unverified marker=- work=-]",
-        "[RULE_EVIDENCE: CAP-B-y#only counted=0 excluded=0 conditional=0 status=unverified marker=- work=-]",
-        "[EVIDENCE_SUMMARY: rules=3 covered=1 uncovered=2 implemented=1 unverified=2 planned=0 partial=0 review=0 collected=2 "
+        "[RULE_EVIDENCE: CAP-A-x#first counted=1 excluded=1 conditional=0 status=linked marker=- work=-]",
+        "[RULE_EVIDENCE: CAP-A-x#second counted=0 excluded=0 conditional=0 status=unlinked marker=- work=-]",
+        "[RULE_EVIDENCE: CAP-B-y#only counted=0 excluded=0 conditional=0 status=unlinked marker=- work=-]",
+        "[EVIDENCE_AREA: alpha rules=2 linked=1 unlinked=1 planned=0 partial=0]",
+        "[EVIDENCE_AREA: beta rules=1 linked=0 unlinked=1 planned=0 partial=0]",
+        "[EVIDENCE_SUMMARY: rules=3 covered=1 uncovered=2 linked=1 unlinked=2 planned=0 partial=0 collected=2 "
         f"head={_head(root)}]",
         "[PAGE: total=3 offset=0 limit=20 count=3 next=-]",
     ]
@@ -107,7 +110,7 @@ def test_a_named_rule_in_json_lists_its_real_node_ids(tmp_path: Path, temporary:
         "tests/test_a.py::test_one",
         "tests/test_a.py::test_two",
     ]
-    assert data["summary"]["statuses"] == {"implemented": 1, "unverified": 0, "planned": 0, "partial": 0, "review": 0}
+    assert data["summary"]["statuses"] == {"linked": 1, "unlinked": 0, "planned": 0, "partial": 0}
 
 
 @pytest.mark.contract(
@@ -120,7 +123,7 @@ def test_show_computes_status_from_one_real_collection(tmp_path: Path, temporary
     assert result.returncode == 0, result.stderr
     lines = result.stdout.splitlines()
     statuses = [line.split()[1:3] for line in lines if line.startswith("[RULE_STATUS:")]
-    assert statuses == [["CAP-A-x#first", "status=implemented"], ["CAP-A-x#second", "status=unverified"]]
+    assert statuses == [["CAP-A-x#first", "status=linked"], ["CAP-A-x#second", "status=unlinked"]]
     assert [line for line in lines if line.startswith("[EVIDENCE_TEST:")] == [
         "[EVIDENCE_TEST: tests/test_a.py::test_one rule=CAP-A-x#first counted=yes reason=- conditional=no source=pytest]",
         "[EVIDENCE_TEST: tests/test_a.py::test_two rule=CAP-A-x#first counted=no reason=xfail conditional=no source=pytest]",
@@ -136,16 +139,39 @@ def test_an_empty_test_tree_reports_nothing_collected(tmp_path: Path, temporary:
     result = _evidence(root, temporary, "--uncovered", "--limit", "0")
     assert result.returncode == 0, result.stderr
     assert (
-        "[EVIDENCE_SUMMARY: rules=3 covered=0 uncovered=3 implemented=0 unverified=3 planned=0 partial=0 review=0 collected=0 "
+        "[EVIDENCE_SUMMARY: rules=3 covered=0 uncovered=3 linked=0 unlinked=3 planned=0 partial=0 collected=0 "
         f"head={_head(root)}]"
     ) in result.stdout
 
 
-@pytest.mark.contract("CAP-DOCS-contract-evidence#evidence-report")
-def test_a_collection_error_is_evidence_collection_failed(tmp_path: Path, temporary: Path) -> None:
-    root = _project(
-        tmp_path / "project", tests='@__import__("pytest").mark.contract("CAP-A-x#none")\ndef test_a():\n    pass\n'
-    )
+STALE = """\
+    import pytest
+
+
+    @pytest.mark.contract("CAP-A-x#first", "CAP-A-x#none")
+    def test_a():
+        pass
+"""
+
+
+@pytest.mark.contract("CAP-DOCS-contract-evidence#invalid-marker-notice", "CAP-DOCS-contract-evidence#evidence-report")
+def test_a_stale_marker_is_a_warning_of_the_real_report(tmp_path: Path, temporary: Path) -> None:
+    """``SPEC-opt-in-contract-evidence`` AC-11."""
+    root = _project(tmp_path / "project", tests=STALE, extra=', "-W", "error"')
+    result = _evidence(root, temporary, "CAP-A-x#first")
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.splitlines()[0].startswith("[RULE_EVIDENCE: CAP-A-x#first counted=1 ")
+    assert "(EVIDENCE_MARKER_INVALID)" in result.stderr
+    assert "argument CAP-A-x#none is invalid (DOCS_RULE_UNRESOLVED)" in result.stderr
+    assert "[TARGET] tests/test_a.py::test_a" in result.stderr
+    assert _evidence(root, temporary, "CAP-A-x#first", "--strict").returncode == 1
+    assert list(temporary.iterdir()) == []
+
+
+@pytest.mark.contract("CAP-DOCS-contract-evidence#evidence-report", "CAP-DOCS-contract-evidence#strict-validation")
+def test_a_project_with_strict_validation_fails_the_collection(tmp_path: Path, temporary: Path) -> None:
+    root = _project(tmp_path / "project", tests=STALE)
+    write_file(root, "pyproject.toml", CONFIG.format(extra="") + "    contract_strict = true\n")
     result = _evidence(root, temporary)
     assert result.returncode == 2
     assert "EVIDENCE_COLLECTION_FAILED" in result.stderr
@@ -166,8 +192,13 @@ def test_an_opted_out_project_is_evidence_plugin_disabled(tmp_path: Path, tempor
     assert list(temporary.iterdir()) == []
 
 
-@pytest.mark.contract("CAP-DOCS-contract-evidence#validation-at-collection")
-def test_under_xdist_the_invalid_module_does_not_run(tmp_path: Path, temporary: Path) -> None:
+@pytest.mark.parametrize("strict", [False, True])
+@pytest.mark.contract(
+    "CAP-DOCS-contract-evidence#validation-at-collection", "CAP-DOCS-contract-evidence#strict-validation"
+)
+def test_under_xdist_an_invalid_marker_warns_or_strictly_stops_its_module(
+    tmp_path: Path, temporary: Path, strict: bool
+) -> None:
     root = write_project(tmp_path / "project")
     ran = tmp_path / "ran"
     write_file(root, "tests/test_good.py", "def test_good():\n    pass\n")
@@ -185,17 +216,34 @@ def test_under_xdist_the_invalid_module_does_not_run(tmp_path: Path, temporary: 
             pathlib.Path({str(ran)!r}).write_text("ran")
         """,
     )
+    strict_args = ["--contract-strict"] if strict else []
     result = subprocess.run(
-        [sys.executable, "-m", "pytest", "-n", "2", "-p", "no:cacheprovider", "--strict-markers", "tests"],
+        [
+            sys.executable,
+            "-m",
+            "pytest",
+            "-n",
+            "2",
+            "-p",
+            "no:cacheprovider",
+            "--strict-markers",
+            *strict_args,
+            "tests",
+        ],
         cwd=root,
         capture_output=True,
         text=True,
         env=_environment(temporary),
         check=False,
     )
-    assert result.returncode != 0
     assert "DOCS_RULE_UNRESOLVED" in result.stdout
-    assert not ran.exists()
+    if strict:
+        assert result.returncode != 0
+        assert not ran.exists()
+    else:
+        assert result.returncode == 0, result.stdout
+        assert "ContractMarkerWarning" in result.stdout
+        assert ran.exists()
 
 
 @pytest.mark.contract("CAP-DOCS-contract-evidence#workspace-configuration")
@@ -255,9 +303,10 @@ def test_a_declared_source_merges_into_a_real_collection(tmp_path: Path, tempora
     root = _project(root)
     result = _evidence(root, temporary, "CAP-B-y#only")
     assert result.returncode == 0, result.stderr
-    assert result.stdout.splitlines()[:3] == [
-        "[RULE_EVIDENCE: CAP-B-y#only counted=1 excluded=0 conditional=0 status=implemented marker=- work=-]",
+    assert result.stdout.splitlines()[:4] == [
+        "[RULE_EVIDENCE: CAP-B-y#only counted=1 excluded=0 conditional=0 status=linked marker=- work=-]",
         "[EVIDENCE_TEST: web/a.test.ts::a rule=CAP-B-y#only counted=yes reason=- conditional=no source=web]",
-        f"[EVIDENCE_SUMMARY: rules=1 covered=1 uncovered=0 implemented=1 unverified=0 planned=0 partial=0 review=0 collected=6 head={_head(root)}]",
+        "[EVIDENCE_AREA: beta rules=1 linked=1 unlinked=0 planned=0 partial=0]",
+        f"[EVIDENCE_SUMMARY: rules=1 covered=1 uncovered=0 linked=1 unlinked=0 planned=0 partial=0 collected=6 head={_head(root)}]",
     ]
     assert list(temporary.iterdir()) == []

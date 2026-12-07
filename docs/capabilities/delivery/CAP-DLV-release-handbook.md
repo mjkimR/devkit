@@ -76,7 +76,7 @@ retains §3.1 rule 3. Check: `tools/devkit-dev/tests/integration/test_handbook_s
 
 ### 3.3 Refresh and verification
 
-1. **On request only**: [review] The refresh MUST run only when the user requests it, during release preparation after
+1. **On request only**: The refresh MUST run only when the user requests it, during release preparation after
    `VERSION` names the upcoming release and before the `just version-sync` metadata commit and the tag.
 2. **Closed blocks**: IF a page opens a provenance or generated block without its end marker, THEN `generate` MUST
    exit `2` with `HANDBOOK_BLOCK_UNCLOSED` before writing any file.

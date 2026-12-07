@@ -1,8 +1,8 @@
 # Option comparison and head-pinned baseline
 
-Evidence gathered in the first Planning turn of `PROP-opt-in-contract-evidence` at the assigned worktree HEAD
+Evidence gathered in the first Planning turn of `SPEC-opt-in-contract-evidence` at the assigned worktree HEAD
 (`6862c59bb` plus the `status: reviewing` commit). Counts come from `uv run devkit docs evidence --format json -n 0`
-and `rg` over the worktree; the impact inventory is `envelopes/scout-01.yaml`.
+and `rg` over the worktree; the impact inventory is historical Git `6de14b893940520a3dfece9c3917b440b549f372:docs/proposals/PROP-opt-in-contract-evidence/envelopes/scout-01.yaml`.
 
 ## Baseline at the Planning head
 

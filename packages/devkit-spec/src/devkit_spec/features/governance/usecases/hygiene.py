@@ -10,9 +10,8 @@ directory. A project without the ``spec`` bundle is left alone.
 ``planned_rules(root)``, the ``spec-planned-rules`` extension, reports the markers of capability rules
 (``ADR-rule-markers``, ``CAP-GOV-spec-rules`` section 3.18) as notices: ``SPEC_PLANNED_WITHOUT_WORK`` for a
 ``planned`` marker without a proposal or spec ID, ``SPEC_PLANNED_WORK_ENDED`` for one whose work is a rejected
-proposal, a completed spec or nothing, ``SPEC_PARTIAL_MALFORMED`` for a malformed ``partial`` marker and
-``SPEC_REVIEW_MALFORMED`` for a malformed ``review`` marker (``ADR-review-rule-status``). Open work raises nothing, and
-nothing here fails the run.
+proposal, a completed spec or nothing, and ``SPEC_PARTIAL_MALFORMED`` for a malformed ``partial`` marker. Open work
+raises nothing, and nothing here fails the run.
 """
 
 from __future__ import annotations
@@ -32,7 +31,6 @@ from devkit_spec.base.errors import (
     PlannedWithoutWorkNotice,
     PlannedWorkEndedNotice,
     ProposalRejectedPendingWarning,
-    ReviewMalformedNotice,
 )
 
 if TYPE_CHECKING:
@@ -123,7 +121,7 @@ def planned_rules(root: Path) -> list[AdvisoryError] | None:
     """One notice per capability rule whose marker needs attention; ``None`` without the bundle or without any."""
     if not (root / ".devkit" / "managed" / "spec").is_dir():
         return None
-    from devkit_docs.features.documents import PARTIAL, PLANNED, REVIEW, Document, DocumentIndex, Rule
+    from devkit_docs.features.documents import PARTIAL, PLANNED, Document, DocumentIndex, Rule
     from devkit_docs.features.documents.models.ids import Kind, rule_id
 
     index = DocumentIndex.load(root)
@@ -144,8 +142,6 @@ def planned_rules(root: Path) -> list[AdvisoryError] | None:
                     rule,
                     "has a malformed partial marker",
                 )
-            if rule.marker == REVIEW and rule.malformed:
-                notice(ReviewMalformedNotice, document, rule, "has a malformed review marker")
             if rule.marker != PLANNED:
                 continue
             work = rule.work

@@ -47,7 +47,7 @@ section 6.1 rules 5-7. The rest below is the non-rule change Development makes. 
 - Restatements at landing of the exceptions rules "Status without a source" and "Uncollected in the summary" already
   state with precedence: 3.4 rule 1 (**Computed status**) ends "except a rule 3.7 rule 12 leaves without status";
   3.3 rule 6 (**Status in the report**) counts per status only the rules that have one; 3.4 rule 3 (or its
-  replacement when `PROP-opt-in-contract-evidence` lands first) reads "the status counts and `uncollected` add up to
+  replacement when `SPEC-opt-in-contract-evidence` lands first) reads "the status counts and `uncollected` add up to
   `rules`". These rules are not replaced here because the dependency is expected to replace some of them; the
   behavior change is carried by the planned rules 3.7 rules 12 and 13, and the landing edit only points the kept text
   at them.
@@ -60,7 +60,7 @@ section 6.1 rules 5-7. The rest below is the non-rule change Development makes. 
   `devkit_docs.features.evidence.models.errors.EvidenceSourceUnavailableWarning`): `evidence` and `show`, a run source
   exited `69` or its bare command is not on `PATH`; the message names the source and its scope and carries the bounded output; `[FIX]`
   is the source's `setup` when declared. Narrow the `EVIDENCE_SOURCE_FAILED` row to the broken process and index cases
-  (no key case); extend the `EVIDENCE_MARKER_INVALID` row (added by `PROP-opt-in-contract-evidence`) to source keys,
+  (no key case); extend the `EVIDENCE_MARKER_INVALID` row (added by `SPEC-opt-in-contract-evidence`) to source keys,
   with the per-key code `EVIDENCE_SOURCE_OUT_OF_SCOPE` beside `CONTRACT_MARKER_INVALID` and the resolution codes;
   extend `DOCS_CONFIG_INVALID` with a malformed or unresolved
   `capabilities` value.
@@ -117,7 +117,7 @@ section 6.1 rules 5-7. The rest below is the non-rule change Development makes. 
 
 ## Cross-proposal notes
 
-- `PROP-opt-in-contract-evidence` (dependency, in Planning) renames the test-dependent statuses (`implemented` and
+- `SPEC-opt-in-contract-evidence` (dependency, in Planning) renames the test-dependent statuses (`implemented` and
   `unverified` to `linked` and `unlinked`) and retires `review`. The planned rules here never name those tokens: rule
   "Status without a source" keys on "a counted test or a `planned` or `partial` marker", which holds under either
   vocabulary. That proposal makes an invalid pytest marker argument the warning `EVIDENCE_MARKER_INVALID` and leaves
@@ -129,7 +129,7 @@ section 6.1 rules 5-7. The rest below is the non-rule change Development makes. 
   which exist once it lands first (`depends_on`).
 - Consumer guidance that names `EVIDENCE_SOURCE_FAILED` as a skipped-check cause (`spec-sync`, `reconcile-reviewer`,
   `CAP-DLV-delivery-workflows`, `packages/devkit-spec/tests/integration/bundles/spec/test_formal_doc_checkpoints_guidance.py`)
-  is owned by `PROP-opt-in-contract-evidence`, which is expected to retire the mandatory coverage audits and lands
+  is owned by `SPEC-opt-in-contract-evidence`, which is expected to retire the mandatory coverage audits and lands
   first. Conditional ownership: only if one of these still names `EVIDENCE_SOURCE_FAILED` as a skip cause when this
   Development starts, this Development adds `EVIDENCE_SOURCE_UNAVAILABLE` beside it (in `CAP-DLV-delivery-workflows`
   through the rule's replacement at spec time, since a rule change there is not planned here) and runs

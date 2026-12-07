@@ -4,11 +4,15 @@ title: Review rule status from an in-text marker
 summary: For capability rules verified by review or judgment rather than a test, we add a bare [review] rule marker that yields a computed review status ranked below implemented, to make unverified mean only a missing test, accepting a third marker keyword and a judgment criterion applied per rule.
 proposal: SPEC-review-verified-rules
 supersedes: [ADR-computed-rule-status, ADR-rule-markers]
-status: accepted
+status: superseded
+superseded_by: ADR-opt-in-contract-links
 created_at: 2026-12-04
 ---
 
 # [ADR-review-rule-status] Review rule status from an in-text marker
+
+Superseded by `ADR-opt-in-contract-links`: Decision Outcome clauses 1 to 4, every decision it holds (marker,
+criterion, status and reports), replaced by its clauses 1, 2, 4, 5 and 6.
 
 Superseded in part by `ADR-living-spec-lifecycle-status`: clause 3, the inputs of a rule's status; a rule of a `planned` capability is `planned` before its marker and tests are read.
 

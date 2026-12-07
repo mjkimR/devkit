@@ -2,12 +2,13 @@
 
 Text output: one ``[RULE_EVIDENCE: <rule ID> counted= excluded= conditional= status= marker= work=]`` line per rule in
 capability ID, then rule order; after the line of a rule an ``ID`` argument named, one ``[EVIDENCE_TEST: <node ID>
-rule= counted= reason= conditional= source=]`` line per test; then ``[EVIDENCE_SUMMARY: rules= covered= uncovered=
-implemented= unverified= planned= partial= review= collected= head=]`` over the whole selection, ``[PAGE: ...]`` and, when
-more rules follow, ``[NEXT_CMD: ...]``. JSON: one object with ``head``, ``summary`` (with ``statuses``), ``rules``
-(each with ``status``, ``marker``, ``work`` and ``tests``), the paging keys and ``notices``. Uncovered rules and
-every status are data: the command exits ``0`` when the report is produced; the notice ``RULE_REVIEW_TESTED`` never
-changes it.
+rule= counted= reason= conditional= source=]`` line per test; then one ``[EVIDENCE_AREA: <area|-> rules= linked=
+unlinked= planned= partial=]`` line per area and ``[EVIDENCE_SUMMARY: rules= covered= uncovered= linked= unlinked=
+planned= partial= collected= head=]`` over the whole selection, ``[PAGE: ...]`` and, when more rules follow,
+``[NEXT_CMD: ...]``. JSON: one object with ``head``, ``summary`` (with ``statuses`` and ``areas``), ``rules`` (each
+with ``status``, ``marker``, ``work`` and ``tests``), the paging keys and ``notices``. Uncovered rules and every status
+are data: the command exits ``0`` when the report is produced; the warning ``EVIDENCE_MARKER_INVALID`` exits ``1``
+only under ``--strict``.
 """
 
 from __future__ import annotations
@@ -65,8 +66,8 @@ def evidence_cmd(
     ID is a capability ID (all its rules) or a rule ID CAP-X#slug (that rule, with its tests listed); without ID every
     current capability is reported. A test counts unless it carries skip or an xfail without condition; skipif and
     conditional xfail count and are flagged conditional. The project's pytest configuration selects the tests.
-    Each rule's status is planned or partial by its marker, else implemented with a counted test, else review by its
-    marker, else unverified; --status unverified lists the rules that lack a test they should have.
+    Each rule's status is planned or partial by its marker, else linked with a counted test, else unlinked; linked
+    proves only that a test names the rule. One EVIDENCE_AREA line per capability area counts the statuses.
     """
     try:
         report = EvidenceReportUseCase().execute(
@@ -86,6 +87,9 @@ def evidence_cmd(
                     "uncovered": report.uncovered,
                     "collected": report.collected,
                     "statuses": report.statuses,
+                    "areas": [
+                        {"area": name, "rules": count, "statuses": counts} for name, count, counts in report.areas
+                    ],
                 },
                 "rules": [rule.to_dict() for rule in report.shown],
                 "total": len(report.selected),
@@ -123,6 +127,8 @@ def evidence_cmd(
                         source=test.source,
                     )
                 )
+        for name, count, counts in report.areas:
+            click.echo(sentinel("EVIDENCE_AREA", name or "-", rules=count, **counts))
         click.echo(
             fields_line(
                 "EVIDENCE_SUMMARY",

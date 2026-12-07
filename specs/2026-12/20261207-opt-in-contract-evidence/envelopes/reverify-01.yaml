@@ -1,0 +1,22 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-07T00:28:23.513768Z'
+status: completed
+review: review-01.yaml
+summary: 'Implementer verified the P3 fix: validate.py sorts problems by test then argument position on both paths; new same-test ordering test and the reviewer''s probe pass'
+findings:
+- issue: 'Invalid marker arguments of one test are not kept in argument order: form problems precede resolution problems, so the index invalid list, the warnings and EVIDENCE_MARKER_INVALID can break collection order (3.2 rule 4, AC-10).'
+  evidence: 'packages/devkit-docs/src/devkit_docs/features/evidence/usecases/validate.py:57-82; probe tmp/dev-probe/review-01/test_probe_order.py fails: [''1'', ''CAP-A-x#nope''] != [''CAP-A-x#nope'', ''1'']'
+  failure_condition: One test whose contract marker has an unresolved rule ID before a malformed argument.
+  suggested_action: Sort problems by node position and argument position on both return paths; add a same-test ordering case to the AC-10 test.
+  resolution: resolved
+  severity: P3
+checks:
+  tests: PASS 167 evidence/plugin tests incl. tmp/dev-probe/review-01/test_probe_order.py
+  lint: PASS ruff check, pyright on evidence feature
+diff_scope:
+  base: 2caa9381cf5dccdf10489849dd12b8e71442706f
+  head: 69f43e4bbbd5151abf9e335a37e64d232d8b8a6b
+activity_effort: medium

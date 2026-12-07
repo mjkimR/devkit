@@ -80,47 +80,25 @@ def test_the_reconcile_reviewer_names_four_reimplementability_classes() -> None:
 
 
 @pytest.mark.contract("CAP-DLV-delivery-workflows#activity-effort-sets-the-review-never-the-floor")
-def test_a_delivered_planned_rule_without_collected_evidence_is_checked() -> None:
-    """SPEC-reconcile-rule-evidence AC-01, AC-02: spec-sync runs the uncovered evidence check on delivered rules and
-    the reconcile reviewer reports an unexplained listed rule as P2, skipping on the four collection codes
-    (SPEC-frontend-contract-evidence AC-12 adds EVIDENCE_SOURCE_FAILED and the runner-neutral coverage fix)."""
-    codes = (
-        "EVIDENCE_PLUGIN_DISABLED",
-        "EVIDENCE_COLLECTION_UNAVAILABLE",
-        "EVIDENCE_COLLECTION_FAILED",
-        "EVIDENCE_SOURCE_FAILED",
-    )
-    reviewer = raw("subagents/reconcile-reviewer.md")
-    items = re.findall(r"^ {3}- (P[123]): (.+)$", reviewer, flags=re.MULTILINE)
-    assert [severity for severity, _ in items] == ["P2", "P2"]
-    finding = items[0][1]
-    assert "`[planned: <ID>]` marker the diff removes" in finding
-    assert "`devkit docs evidence <rule ID>... --uncovered`" in finding and "`reconcile.md` body" in finding
-    assert "status other than `review`" in finding
-    assert all(code in finding for code in codes) and "skipped check in `summary`" in finding
+def test_no_role_requires_a_contract_link_for_a_delivered_rule() -> None:
+    """SPEC-opt-in-contract-evidence AC-13: spec-sync runs no evidence check, the reconcile reviewer raises no finding
+    for a rule without a counted test or a review marker, and spec-review keeps no marker-assertion audit."""
     sync = text("skills/spec-sync/SKILL.md")
-    assert_rule(
-        sync,
-        "devkit docs evidence <rule ID>... --uncovered",
-        "delivered rule",
-        "in its suite's form",
-        "`contract` marker",
-        "`[[tool.docs.evidence.sources]]`",
-    )
-    assert_rule(sync, *codes, "skipped check in the `reconcile-check` summary")
+    assert "docs evidence" not in sync and "[review]" not in sync
+    reviewer = raw("subagents/reconcile-reviewer.md")
+    assert re.findall(r"^ {3}- (P[123]): ", reviewer, flags=re.MULTILINE) == []
+    assert "docs evidence" not in reviewer and "[review]" not in reviewer
+    review = text("skills/spec-review/SKILL.md")
+    assert "compare the test's assertions" not in review and "contract` marker the diff adds" not in review
 
 
-@pytest.mark.contract("CAP-DLV-delivery-workflows#activity-effort-sets-the-review-never-the-floor")
-def test_a_delivered_rule_may_take_review_and_a_misplaced_review_marker_is_p2() -> None:
-    """SPEC-review-verified-rules AC-07: spec-sync names the three outcomes for a listed rule and the reconcile
-    reviewer reports a `[review]` marker on a deterministically testable rule as P2."""
-    sync = text("skills/spec-sync/SKILL.md")
-    assert_rule(sync, "status is not `review`", "add a test", "mark it `[review]`", "agent or a human", "neither")
-    reviewer = raw("subagents/reconcile-reviewer.md")
-    items = re.findall(r"^ {3}- (P[123]): (.+)$", reviewer, flags=re.MULTILINE)
-    misplaced = items[1][1]
-    assert "`[review]` marker `diff_scope` adds" in misplaced and "deterministic test" in misplaced
-    assert "guidance wording in a bundle asset never makes a rule testable" in misplaced
+def test_capability_guidance_makes_contract_links_optional() -> None:
+    """SPEC-opt-in-contract-evidence AC-13: capability-writing and the capability template teach no review marker."""
+    writing = text("instructions/capability-writing.md")
+    assert "## Planned and Partial Rules" in raw("instructions/capability-writing.md")
+    assert_rule(writing, "A test MAY name the rule it checks", "`@pytest.mark.contract(", "No rule needs a test link")
+    assert "[review]" not in writing and "RULE_REVIEW_TESTED" not in writing
+    assert "[review]" not in raw("templates/capability.md")
 
 
 def test_plan_and_review_route_new_formats_derivations_orderings_and_codes() -> None:

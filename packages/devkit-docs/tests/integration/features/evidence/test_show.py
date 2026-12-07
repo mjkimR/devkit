@@ -111,7 +111,7 @@ def test_the_json_lookup_keeps_first_argument_order_and_collects_once(project: P
         "line": 20,
         "document_status": "active",
         "alias": "CAP-S-old",
-        "status": "implemented",
+        "status": "linked",
         "marker": None,
         "work": None,
         "work_status": None,
@@ -131,7 +131,7 @@ def test_the_json_lookup_keeps_first_argument_order_and_collects_once(project: P
         ],
         "text": "3. **Covered**: the covered rule.",
     }
-    assert (bare["id"], bare["alias"], bare["status"], bare["tests"]) == ("CAP-S-z#bare", None, "unverified", [])
+    assert (bare["id"], bare["alias"], bare["status"], bare["tests"]) == ("CAP-S-z#bare", None, "unlinked", [])
     assert runs == [project.resolve()]
 
 

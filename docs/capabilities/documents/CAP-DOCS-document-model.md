@@ -37,8 +37,7 @@ become graph edges.
   - The reference forms (frontmatter relation fields, prose ID spans and brackets, rule citations) and what prose
     excludes.
   - Capability rules: which numbered items are rules, their computed IDs `<CAP ID>#<slug>` and extents
-    (`ADR-capability-rule-ids`), and the `planned`, `partial` and `review` markers on their titles (`ADR-rule-markers`,
-    `ADR-review-rule-status`).
+    (`ADR-capability-rule-ids`), and the `planned` and `partial` markers on their titles (`ADR-rule-markers`).
   - The `proposal`, `decomposed_from` and `supersedes` provenance fields.
   - Historical documents (completed spec bundle files except feedback, and done/dropped milestones).
   - The `summary` field as data of the model.
@@ -457,22 +456,18 @@ service, docs-to-spec import or implicit delivery lifecycle is introduced.
    rule 4 mask it, right after the closing `**` of the bold span and separated from it by whitespace or by one `:`
    and whitespace, with nothing else between and not followed by `:`. The canonical form is
    `N. **Name**: [planned: <ID>] <rule text>`; `N. **Name.** [planned: <ID>]` and `N. **Name** [planned: <ID>]` are
-   also read. The three lower-case keywords are `planned`, `partial` and `review`, each followed by `]`, `:` or
-   whitespace. `[planned: <ID>]` with exactly one document ID marks behavior not built yet, the ID naming the work that delivers
-   it; a bare `[partial]` marks a rule that holds only in part as a lasting state, its limit stated in the rule text;
-   a bare `[review]` marks a rule verified by review instead of a test: checking it needs an agent or a human to act
-   or judge. A rule any part of which a deterministic test of devkit code, a command's output, an exit code or the
-   structure of an index or shipped file can check without running an agent MUST NOT carry `[review]`, even when its
-   text names review; the presence or wording of guidance text in a bundle asset never makes a rule testable.
+   also read. The two lower-case keywords are `planned` and `partial`, each followed by `]`, `:` or whitespace.
+   `[planned: <ID>]` with exactly one document ID marks behavior not built yet, the ID naming the work that delivers
+   it; a bare `[partial]` marks a rule that holds only in part as a lasting state, its limit stated in the rule text.
    At most one marker per rule: a second bracket after it is rule text. The marker never changes the rule name, slug
-   or ID (`ADR-rule-markers`, `ADR-review-rule-status`).
+   or ID (`ADR-rule-markers`).
 9. **Marker lookalikes**: a bracket at the marker position that opens with a keyword but does not match rule 8 (no
-   ID, several IDs, an ID in a code span, a wrong separator, an argument on `partial` or `review`, no closing `]`) MUST
+   ID, several IDs, an ID in a code span, a wrong separator, an argument on `partial`, no closing `]`) MUST
    still be a marker of that keyword, malformed and without work, so it surfaces as a hygiene notice
    (`CAP-GOV-spec-rules`) instead of reading as current behavior. Marker text anywhere else (rule text, prose, bullets, nested and unnamed
    items, fenced or indented code, HTML comments, inline code, an escaped bracket, other document kinds) MUST NOT be
    a marker.
-10. **Marker record**: each rule record MUST carry `marker` (`planned`, `partial`, `review` or null), `work` (a valid
+10. **Marker record**: each rule record MUST carry `marker` (`planned`, `partial` or null), `work` (a valid
     `planned` marker's ID as written, else null) and `malformed` (true for a lookalike of rule 9); the parse memo
     stores all three (section 3.4).
 11. **Bare rule markers**: [planned: PROP-decouple-planned-rule-markers] Replaces **Rule markers**. A marker is a square-bracket span on a rule's

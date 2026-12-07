@@ -57,10 +57,12 @@ def test_the_text_report_lists_each_rule_then_the_summary(project: Path, runs: l
     result = _evidence(project)
     assert result.exit_code == 0, result.output
     assert result.stdout.splitlines() == [
-        "[RULE_EVIDENCE: CAP-A-x#first counted=1 excluded=1 conditional=0 status=implemented marker=- work=-]",
-        "[RULE_EVIDENCE: CAP-A-x#second counted=0 excluded=0 conditional=0 status=unverified marker=- work=-]",
-        "[RULE_EVIDENCE: CAP-B-y#only counted=0 excluded=0 conditional=0 status=unverified marker=- work=-]",
-        "[EVIDENCE_SUMMARY: rules=3 covered=1 uncovered=2 implemented=1 unverified=2 planned=0 partial=0 review=0 collected=2 head=-]",
+        "[RULE_EVIDENCE: CAP-A-x#first counted=1 excluded=1 conditional=0 status=linked marker=- work=-]",
+        "[RULE_EVIDENCE: CAP-A-x#second counted=0 excluded=0 conditional=0 status=unlinked marker=- work=-]",
+        "[RULE_EVIDENCE: CAP-B-y#only counted=0 excluded=0 conditional=0 status=unlinked marker=- work=-]",
+        "[EVIDENCE_AREA: alpha rules=2 linked=1 unlinked=1 planned=0 partial=0]",
+        "[EVIDENCE_AREA: beta rules=1 linked=0 unlinked=1 planned=0 partial=0]",
+        "[EVIDENCE_SUMMARY: rules=3 covered=1 uncovered=2 linked=1 unlinked=2 planned=0 partial=0 collected=2 head=-]",
         "[PAGE: total=3 offset=0 limit=20 count=3 next=-]",
     ]
     assert runs == [project.resolve()]
@@ -70,7 +72,7 @@ def test_a_named_rule_lists_its_tests(project: Path, runs: list[Path]) -> None:
     result = _evidence(project, "CAP-A-old#first")
     assert result.exit_code == 0, result.output
     assert result.stdout.splitlines()[:3] == [
-        "[RULE_EVIDENCE: CAP-A-x#first counted=1 excluded=1 conditional=0 status=implemented marker=- work=-]",
+        "[RULE_EVIDENCE: CAP-A-x#first counted=1 excluded=1 conditional=0 status=linked marker=- work=-]",
         "[EVIDENCE_TEST: tests/test_a.py::test_one rule=CAP-A-x#first counted=yes reason=- conditional=no source=pytest]",
         "[EVIDENCE_TEST: tests/test_a.py::test_two rule=CAP-A-x#first counted=no reason=xfail conditional=no source=pytest]",
     ]
@@ -80,32 +82,33 @@ def test_a_named_rule_lists_its_tests(project: Path, runs: list[Path]) -> None:
 def test_a_capability_selects_its_rules_without_test_lines(project: Path, runs: list[Path]) -> None:
     lines = _evidence(project, "CAP-A-x").stdout.splitlines()
     assert lines[:2] == [
-        "[RULE_EVIDENCE: CAP-A-x#first counted=1 excluded=1 conditional=0 status=implemented marker=- work=-]",
-        "[RULE_EVIDENCE: CAP-A-x#second counted=0 excluded=0 conditional=0 status=unverified marker=- work=-]",
+        "[RULE_EVIDENCE: CAP-A-x#first counted=1 excluded=1 conditional=0 status=linked marker=- work=-]",
+        "[RULE_EVIDENCE: CAP-A-x#second counted=0 excluded=0 conditional=0 status=unlinked marker=- work=-]",
     ]
-    assert lines[2].startswith("[EVIDENCE_SUMMARY: rules=2 covered=1 uncovered=1 ")
+    assert lines[2] == "[EVIDENCE_AREA: alpha rules=2 linked=1 unlinked=1 planned=0 partial=0]"
+    assert lines[3].startswith("[EVIDENCE_SUMMARY: rules=2 covered=1 uncovered=1 ")
 
 
 @pytest.mark.contract("CAP-DOCS-contract-evidence#selection")
 def test_area_and_uncovered_narrow_the_selection(project: Path, runs: list[Path]) -> None:
     assert _evidence(project, "--area", "bet").stdout.splitlines()[0] == (
-        "[RULE_EVIDENCE: CAP-B-y#only counted=0 excluded=0 conditional=0 status=unverified marker=- work=-]"
+        "[RULE_EVIDENCE: CAP-B-y#only counted=0 excluded=0 conditional=0 status=unlinked marker=- work=-]"
     )
     lines = _evidence(project, "--uncovered").stdout.splitlines()
     assert [line.split()[1] for line in lines[:2]] == ["CAP-A-x#second", "CAP-B-y#only"]
-    assert lines[2].startswith("[EVIDENCE_SUMMARY: rules=2 covered=0 uncovered=2 ")
+    assert lines[4].startswith("[EVIDENCE_SUMMARY: rules=2 covered=0 uncovered=2 ")
 
 
 def test_paging_prints_the_next_command(project: Path, runs: list[Path]) -> None:
     lines = _evidence(project, "--uncovered", "--limit", "1").stdout.splitlines()
     assert lines[0].startswith("[RULE_EVIDENCE: CAP-A-x#second ")
-    assert lines[2] == "[PAGE: total=2 offset=0 limit=1 count=1 next=1]"
-    assert lines[3] == f"[NEXT_CMD: uv run devkit docs evidence --uncovered -w {project} --limit 1 --offset 1]"
+    assert lines[4] == "[PAGE: total=2 offset=0 limit=1 count=1 next=1]"
+    assert lines[5] == f"[NEXT_CMD: uv run devkit docs evidence --uncovered -w {project} --limit 1 --offset 1]"
 
 
 def test_an_empty_selection_still_prints_the_summary_and_page(project: Path, runs: list[Path]) -> None:
     assert _evidence(project, "--area", "none").stdout.splitlines() == [
-        "[EVIDENCE_SUMMARY: rules=0 covered=0 uncovered=0 implemented=0 unverified=0 planned=0 partial=0 review=0 collected=2 head=-]",
+        "[EVIDENCE_SUMMARY: rules=0 covered=0 uncovered=0 linked=0 unlinked=0 planned=0 partial=0 collected=2 head=-]",
         "[PAGE: total=0 offset=0 limit=20 count=0 next=-]",
     ]
 
@@ -116,7 +119,7 @@ def test_an_unmatched_area_reports_a_notice_naming_the_areas(project: Path, runs
     result = _evidence(project, "--area", "WT")
     assert result.exit_code == 0, result.output
     assert result.stdout.splitlines() == [
-        "[EVIDENCE_SUMMARY: rules=0 covered=0 uncovered=0 implemented=0 unverified=0 planned=0 partial=0 review=0 collected=2 head=-]",
+        "[EVIDENCE_SUMMARY: rules=0 covered=0 uncovered=0 linked=0 unlinked=0 planned=0 partial=0 collected=2 head=-]",
         "[PAGE: total=0 offset=0 limit=20 count=0 next=-]",
     ]
     assert result.stderr.count("[NOTICE] (EVIDENCE_AREA_NO_MATCH) --area WT:") == 1
@@ -166,13 +169,17 @@ def test_the_json_report(project: Path, runs: list[Path]) -> None:
             "covered": 1,
             "uncovered": 2,
             "collected": 2,
-            "statuses": {"implemented": 1, "unverified": 2, "planned": 0, "partial": 0, "review": 0},
+            "statuses": {"linked": 1, "unlinked": 2, "planned": 0, "partial": 0},
+            "areas": [
+                {"area": "alpha", "rules": 2, "statuses": {"linked": 1, "unlinked": 1, "planned": 0, "partial": 0}},
+                {"area": "beta", "rules": 1, "statuses": {"linked": 0, "unlinked": 1, "planned": 0, "partial": 0}},
+            ],
         },
         "rules": [
             {
                 "id": "CAP-A-x#first",
                 "document": "CAP-A-x",
-                "status": "implemented",
+                "status": "linked",
                 "marker": None,
                 "work": None,
                 "tests": [
@@ -195,7 +202,7 @@ def test_the_json_report(project: Path, runs: list[Path]) -> None:
             {
                 "id": "CAP-A-x#second",
                 "document": "CAP-A-x",
-                "status": "unverified",
+                "status": "unlinked",
                 "marker": None,
                 "work": None,
                 "tests": [],
@@ -334,23 +341,24 @@ def test_each_rule_carries_its_status_and_the_summary_counts_them(
     monkeypatch.setattr(collect_module, "run_collection", lambda root, python: run)
     result = _evidence(project, "CAP-S-z")
     assert result.exit_code == 0, result.output
-    assert result.stdout.splitlines()[:6] == [
+    assert result.stdout.splitlines()[:7] == [
         "[RULE_EVIDENCE: CAP-S-z#planned counted=1 excluded=0 conditional=0 status=planned marker=planned work=PROP-x]",
         "[RULE_EVIDENCE: CAP-S-z#partial counted=0 excluded=0 conditional=0 status=partial marker=partial work=-]",
-        "[RULE_EVIDENCE: CAP-S-z#covered counted=1 excluded=0 conditional=1 status=implemented marker=- work=-]",
-        "[RULE_EVIDENCE: CAP-S-z#bare counted=0 excluded=1 conditional=0 status=unverified marker=- work=-]",
-        "[RULE_EVIDENCE: CAP-S-z#wide counted=0 excluded=0 conditional=0 status=unverified marker=- work=-]",
-        "[EVIDENCE_SUMMARY: rules=5 covered=2 uncovered=3 implemented=1 unverified=2 planned=1 partial=1 review=0 collected=3 head=-]",
+        "[RULE_EVIDENCE: CAP-S-z#covered counted=1 excluded=0 conditional=1 status=linked marker=- work=-]",
+        "[RULE_EVIDENCE: CAP-S-z#bare counted=0 excluded=1 conditional=0 status=unlinked marker=- work=-]",
+        "[RULE_EVIDENCE: CAP-S-z#wide counted=0 excluded=0 conditional=0 status=unlinked marker=- work=-]",
+        "[EVIDENCE_AREA: gamma rules=5 linked=1 unlinked=2 planned=1 partial=1]",
+        "[EVIDENCE_SUMMARY: rules=5 covered=2 uncovered=3 linked=1 unlinked=2 planned=1 partial=1 collected=3 head=-]",
     ]
     data = json.loads(_evidence(project, "--area", "gamma", "--limit", "0", "--format", "json").stdout)
-    assert data["summary"]["statuses"] == {"implemented": 1, "unverified": 2, "planned": 1, "partial": 1, "review": 0}
+    assert data["summary"]["statuses"] == {"linked": 1, "unlinked": 2, "planned": 1, "partial": 1}
     assert (data["summary"]["covered"], data["summary"]["uncovered"]) == (2, 3)
     assert [(rule["status"], rule["marker"], rule["work"]) for rule in data["rules"]] == [
         ("planned", "planned", "PROP-x"),
         ("partial", "partial", None),
-        ("implemented", None, None),
-        ("unverified", None, None),
-        ("unverified", None, None),
+        ("linked", None, None),
+        ("unlinked", None, None),
+        ("unlinked", None, None),
     ]
     uncovered = _evidence(project, "CAP-S-z", "--uncovered").stdout.splitlines()
     assert [line.split()[1] for line in uncovered[:3]] == ["CAP-S-z#partial", "CAP-S-z#bare", "CAP-S-z#wide"]

@@ -59,7 +59,7 @@ When the planned rules land, `spec-sync` removes the markers and:
 - `CAP-DOCS-contract-evidence`: section 2 Out-of-Scope "The capability's lifecycle `status` (`draft`, `active`,
   `deprecated`)" becomes "(`planned`, `active`, `retired`)"; section 3.3 rule 4 already excludes terminal
   capabilities and needs no change; section 5 Example is unchanged. Rule 8's wording "the status a `planned` marker
-  gives" names the status by reference, so it holds whichever of this proposal and `PROP-opt-in-contract-evidence`
+  gives" names the status by reference, so it holds whichever of this proposal and `SPEC-opt-in-contract-evidence`
   lands first; that proposal keeps the status token `planned`, and Development reconciles the wording only if a
   later change renames it.
 - `CAP-DOCS-document-lookup`: the formal-role paragraph after the error table ("Their retired status is hidden by
@@ -167,7 +167,7 @@ passing on this repository's 14 architecture documents. No before/after measurem
 
 ## Compatibility with sibling proposals
 
-- `PROP-opt-in-contract-evidence` also edits `CAP-DOCS-contract-evidence` section 3.4 and the evidence feature; rule 8
+- `SPEC-opt-in-contract-evidence` also edits `CAP-DOCS-contract-evidence` section 3.4 and the evidence feature; rule 8
   is a separate rule appended after rule 7 and names the planned status by reference, not by token, so either can
   land first; a textual merge conflict at the section end is possible.
 - `PROP-decouple-planned-rule-markers` retires the `[planned: <work ID>]` syntax; this proposal's markers use the

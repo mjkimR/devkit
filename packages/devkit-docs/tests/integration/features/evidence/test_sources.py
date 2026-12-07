@@ -95,12 +95,13 @@ def test_a_source_merges_after_pytest_sorted_and_named(tmp_path: Path, runs: lis
     project = _project(tmp_path, _source("ok"))
     result = _docs(project, "evidence", "CAP-A-x#first")
     assert result.exit_code == 0, result.output
-    assert result.stdout.splitlines()[:5] == [
-        "[RULE_EVIDENCE: CAP-A-x#first counted=2 excluded=1 conditional=0 status=implemented marker=- work=-]",
+    assert result.stdout.splitlines()[:6] == [
+        "[RULE_EVIDENCE: CAP-A-x#first counted=2 excluded=1 conditional=0 status=linked marker=- work=-]",
         "[EVIDENCE_TEST: tests/test_a.py::test_one rule=CAP-A-x#first counted=yes reason=- conditional=no source=pytest]",
         "[EVIDENCE_TEST: web/a.test.ts::a rule=CAP-A-x#first counted=no reason=skip conditional=no source=web]",
         "[EVIDENCE_TEST: web/b.test.ts::b rule=CAP-A-x#first counted=yes reason=- conditional=no source=web]",
-        "[EVIDENCE_SUMMARY: rules=1 covered=1 uncovered=0 implemented=1 unverified=0 planned=0 partial=0 review=0 collected=8 head=-]",
+        "[EVIDENCE_AREA: alpha rules=1 linked=1 unlinked=0 planned=0 partial=0]",
+        "[EVIDENCE_SUMMARY: rules=1 covered=1 uncovered=0 linked=1 unlinked=0 planned=0 partial=0 collected=8 head=-]",
     ]
     report = json.loads(_docs(project, "evidence", "CAP-A-x#first", "--format", "json").stdout)
     assert [test["source"] for test in report["rules"][0]["tests"]] == ["pytest", "web", "web"]
@@ -108,12 +109,12 @@ def test_a_source_merges_after_pytest_sorted_and_named(tmp_path: Path, runs: lis
 
 
 @pytest.mark.contract("CAP-DOCS-contract-evidence#source-index")
-def test_a_source_test_alone_makes_a_rule_implemented(tmp_path: Path, runs: list[Path]) -> None:
+def test_a_source_test_alone_makes_a_rule_linked(tmp_path: Path, runs: list[Path]) -> None:
     project = _project(tmp_path, _source("ok"))
     result = _docs(project, "evidence", "CAP-B-y")
-    assert result.stdout.splitlines()[0].endswith("status=unverified marker=- work=-]")
+    assert result.stdout.splitlines()[0].endswith("status=unlinked marker=- work=-]")
     shown = json.loads(_docs(project, "show", "CAP-A-x#first", "--format", "json").stdout)
-    assert shown["rules"][0]["status"] == "implemented"
+    assert shown["rules"][0]["status"] == "linked"
     assert shown["rules"][0]["tests"][1] == {
         "node": "web/a.test.ts::a",
         "counted": False,

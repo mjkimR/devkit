@@ -142,7 +142,7 @@ Exact Living Spec text: the planned rules listed in `target-docs.md` and its non
 - Dependency assumptions: the document-level active-work overlay of `PROP-active-work-cli-overlay` (reviewing and
   accepted proposals and open specs shown on each document their `target-docs.md` `targets` name, across the base
   and local `plan-*`/`dev-*` branches) lands first and supplies the visibility removed here; the `linked`/`unlinked`
-  tokens and the retirement of `[review]` and `SPEC_REVIEW_MALFORMED` of `PROP-opt-in-contract-evidence` land first
+  tokens and the retirement of `[review]` and `SPEC_REVIEW_MALFORMED` of `SPEC-opt-in-contract-evidence` land first
   too. Each planned rule names no token, so it holds either way; `target-docs.md` states the fallback.
 - `SPEC-living-spec-status-unification` is added to `depends_on`: it validates `status: planned` on every Living Spec
   kind, exempts planned documents from the entrypoint and format checks that refuse them today, gives unmarked rules

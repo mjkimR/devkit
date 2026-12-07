@@ -34,7 +34,7 @@ created_at: 2026-12-07
 - **Reproduction**: a PADR with `supersedes` naming an accepted ADR and only a sentence saying it supersedes that ADR entirely, then
   `uv run devkit rules check <proposal dir>/`.
 - **Expected / Actual**: expected no finding for a whole replacement / observed an error at the `supersedes` line.
-- **Versions**: worktree at `ed47bf0a0` (plan branch of `PROP-opt-in-contract-evidence`).
+- **Versions**: worktree at `ed47bf0a0` (plan branch of `SPEC-opt-in-contract-evidence`).
 - **Conditions**: Planning worktree; target ADR `status: accepted`.
 - **Workarounds Attempted**: the partial statement above; the check then passed.
 - **Related Assets**: `RULE-decision-supersession` guide items 3, 6 and 8; `decision-writing` Supersession.
