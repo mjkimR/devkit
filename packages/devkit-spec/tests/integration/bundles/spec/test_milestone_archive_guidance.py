@@ -60,8 +60,10 @@ def test_archive_transition_instructions(environment: str) -> None:
             "legacy `<docs-root>/roadmap/_archive/`",
             "`<docs-root>/_archive/roadmap/`",
             "exact unchanged batch",
-            "only those files",
-            "comparing bytes before/after",
+            "only those milestone files",
+            "parent directory",
+            "link repair",
+            "bytes before/after",
         ),
         ("keep absent historical assertions absent",),
         ("merge", "either supported location"),
@@ -78,7 +80,9 @@ def test_archive_transition_instructions(environment: str) -> None:
         "`docs/packages/<name>/_archive/roadmap/MS-<slug>.md`",
         "lifecycle move is one `git mv` inside the milestone's docs root",
     )
-    assert_rule(backlog, "legacy `roadmap/_archive/`", "move it to `_archive/roadmap/`")
+    assert_rule(
+        backlog, "legacy `roadmap/_archive/`", "move it to `_archive/roadmap/`", "parent directory", "link repair"
+    )
     assert_rule(backlog, "namespace milestone belongs to its namespace by path", "repository-wide")
     assert_rule(
         backlog,

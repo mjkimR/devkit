@@ -1381,7 +1381,7 @@
     },
     ".agents/skills/spec/references/backlog.md": {
       "mode": 420,
-      "sha256": "1018f94eb60c8d0f9154713a30bfc25dffe9339ceb78085faddcb1ca4b0a517e"
+      "sha256": "44ab0f671c38ba60de34c5b95a2fb97f9141bb2f3572edbc5845c360c0f3de0f"
     },
     ".agents/skills/spec/references/branches.md": {
       "mode": 420,
@@ -1417,7 +1417,7 @@
     },
     ".agents/skills/spec/references/milestone-completion.md": {
       "mode": 420,
-      "sha256": "5269752e29c27973c4589b642e19cdd54cf3db9ebb0b23658c1462f853818af6"
+      "sha256": "4baecd484b337aedbaef930323945c7e2b0bfd5dfb991a3d63c4488b698e6e8c"
     },
     ".agents/skills/spec/references/planning.md": {
       "mode": 420,
@@ -1717,7 +1717,7 @@
     },
     ".claude/skills/spec/references/backlog.md": {
       "mode": 420,
-      "sha256": "1018f94eb60c8d0f9154713a30bfc25dffe9339ceb78085faddcb1ca4b0a517e"
+      "sha256": "44ab0f671c38ba60de34c5b95a2fb97f9141bb2f3572edbc5845c360c0f3de0f"
     },
     ".claude/skills/spec/references/branches.md": {
       "mode": 420,
@@ -1753,7 +1753,7 @@
     },
     ".claude/skills/spec/references/milestone-completion.md": {
       "mode": 420,
-      "sha256": "5269752e29c27973c4589b642e19cdd54cf3db9ebb0b23658c1462f853818af6"
+      "sha256": "4baecd484b337aedbaef930323945c7e2b0bfd5dfb991a3d63c4488b698e6e8c"
     },
     ".claude/skills/spec/references/planning.md": {
       "mode": 420,
@@ -2573,7 +2573,7 @@
     },
     ".devkit/managed/spec/skills/spec/references/backlog.md": {
       "mode": 420,
-      "sha256": "1018f94eb60c8d0f9154713a30bfc25dffe9339ceb78085faddcb1ca4b0a517e"
+      "sha256": "44ab0f671c38ba60de34c5b95a2fb97f9141bb2f3572edbc5845c360c0f3de0f"
     },
     ".devkit/managed/spec/skills/spec/references/branches.md": {
       "mode": 420,
@@ -2609,7 +2609,7 @@
     },
     ".devkit/managed/spec/skills/spec/references/milestone-completion.md": {
       "mode": 420,
-      "sha256": "5269752e29c27973c4589b642e19cdd54cf3db9ebb0b23658c1462f853818af6"
+      "sha256": "4baecd484b337aedbaef930323945c7e2b0bfd5dfb991a3d63c4488b698e6e8c"
     },
     ".devkit/managed/spec/skills/spec/references/planning.md": {
       "mode": 420,

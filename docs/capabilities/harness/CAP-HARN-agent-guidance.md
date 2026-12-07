@@ -455,7 +455,7 @@ Drop commits the agreed member/dependency disposition, dropped and movement toge
 assertions. Reopen commits active, both assertions pending and movement to the root together. These effects belong
 to the existing concrete user decision; no extra archive-only gate applies. Repeating unchanged archived close/drop
 writes nothing. Destination collisions stop without overwriting. Exact existing-history batches move legacy
-`roadmap/_archive/` milestones to `_archive/roadmap/` under concrete authority, preserve source bytes and never retrofit missing assertions. Merges work from
+`roadmap/_archive/` milestones to `_archive/roadmap/` under concrete authority by the same move steps, preserve source bytes and never retrofit missing assertions. Merges work from
 either location and retain aliases; the theme status selects its location. Check: rendered milestone guidance and
 `test_milestone_archive_guidance.py` with labelled simulated decisions and actual Git states.
 
