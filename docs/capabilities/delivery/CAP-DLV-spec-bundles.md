@@ -210,14 +210,21 @@ An unmarked checklist runs in file order. This legacy task has ordinal 1 and cov
   - _Requirements: AC-01_
 ```
 
-An active column-zero `## Wave` heading, a checklist title containing `[T-NN]`, or a graph-only
-`_Depends-On:` or `_Exit-Check:` field opts in the whole task section. Frontmatter, fenced examples and HTML
-comments are inactive. Use consecutive, nonempty `## Wave N` sections starting at 1. Each checkbox belongs to a
-wave and has exactly one spec-local task ID with at least two decimal digits. Use direct child list items for
-literal boundaries, comma-separated AC IDs, exactly one dependency field and one or more nonempty exit commands.
-Backticks preserve commas or parentheses inside a literal path. A dependency field contains `none` or distinct
-task IDs from strictly earlier waves. A consumer of a shared interface depends on the task that publishes the
-interface or its boundary test.
+An active column-zero `## Wave` heading, a checklist title containing `[T-NN]`, or a graph-only `_Depends-On:`,
+`_Exit-Check:` or `_Expected-Red:` field opts in the whole task section. Frontmatter, fenced examples and HTML
+comments are inactive. Use consecutive, nonempty `## Wave N` sections starting at 1. Each checkbox belongs to a wave
+and has exactly one spec-local task ID with at least two decimal digits. Use direct child list items for literal
+boundaries, comma-separated AC IDs, exactly one dependency field and one or more nonempty exit commands, and at most
+one optional `_Expected-Red:` field: one or more test IDs in backticks followed by `until T-NN`, naming a task of a
+strictly later wave. Backticks preserve commas or parentheses inside a literal path. A dependency field contains
+`none` or distinct task IDs from strictly earlier waves. A consumer of a shared interface depends on the task that
+publishes the interface or its boundary test.
+
+A non-final wave's exit commands stay within the between-wave tier
+(`CAP-DLV-delivery-workflows#tiered-wave-release`); the project's complete verification goes on final-wave tasks.
+An acceptance criterion that only the final complete set proves belongs to a final-wave task, the owner of the
+output it covers when that task is in the final wave, whose exit command names that check; a verification-only task
+whose boundary is the Unit directory is reserved.
 
 ```markdown
 ## Wave 1
@@ -226,6 +233,7 @@ interface or its boundary test.
   - _Requirements: AC-01_
   - _Depends-On: none_
   - _Exit-Check: pytest tests/test_parser.py_
+  - _Expected-Red: `tests/test_reader.py::test_old_api` until T-02_
 
 ## Wave 2
 - [ ] [T-02] Update the reader
@@ -241,15 +249,19 @@ follow-up only if it preserves dependency order and every retained ordinal.
 
 The first active column-zero `## Wave handoffs` starts the append-only journal. An active checklist item or
 level-two wave heading anywhere in the tail (including a second handoff section) is invalid. Use a column-zero
-`### Wave N / attempt K — green` or `### Wave N / attempt K — held` heading. N names a declared wave. K is a
-positive decimal integer that increases for that wave in append order. Duplicate pairs and malformed attempt
+`### Wave N / attempt K — green`, `### Wave N / attempt K — red` or `### Wave N / attempt K — held` heading. N
+names a declared wave. A `red` heading on the final declared wave is invalid. K is a positive decimal integer that
+increases for that wave in append order. Duplicate pairs and malformed attempt
 headings are invalid. Fence quoted checklists or headings. Record the starting HEAD, observed base and task IDs,
 then five non-checklist items in this order:
 
 1. Changes by file and task, marking exact tracked orchestrator-produced sync paths with `(sync output)`.
 2. Plan deviations and their reasons.
 3. Checks run and their results, plus unrun checks and their reasons.
-4. Remaining issues.
+4. Remaining issues, and every admitted expected failure not yet cleared, by test ID with its case (declared or
+   recorded) and clearing task, carried forward from earlier handoffs
+   (`CAP-DLV-delivery-workflows#declared-red-handoff`). A `green` entry carries a nonempty list when earlier `red`
+   entries are not yet cleared and this wave added no failure; a `red` entry adds at least one.
 5. Inputs for the next wave, disposition and any user question.
 
 The CLI checks the tail's structure. The orchestrator verifies the recorded evidence on release and restart
@@ -266,10 +278,11 @@ relative Unit and literal boundaries against that workspace, which defaults to t
 the current directory. Report workspace paths relative to that root.
 
 The check validates graph structure and the handoff tail first, then path resolution, reservations and finally
-same-wave overlap. Within each step it reports the first defect in declaration order. For a new destination,
-resolve its existing ancestor through traversable symlinks before comparing components. Distinct siblings such
-as `src/api` and `src/api2` are disjoint. Absolute paths, parent traversal, glob patterns and ambiguous or
-escaping paths cannot be assigned.
+same-wave overlap. Within each step it reports the first defect in declaration order. An `_Expected-Red:` field whose
+clearing task is undeclared or not in a strictly later wave, and a `red` entry for the final declared wave, are graph
+defects. For a new destination, resolve its existing ancestor through traversable symlinks before comparing
+components. Distinct siblings such as `src/api` and `src/api2` are disjoint. Absolute paths, parent traversal, glob
+patterns and ambiguous or escaping paths cannot be assigned.
 
 Declaring the workspace root itself (`.`) is reserved. A leaf declaration must also be disjoint from the Unit
 tree and the workspace-root entries `.devkit/`, `.claude/`, `.codex/`, `.agents/`, `AGENTS.md` and `CLAUDE.md`.

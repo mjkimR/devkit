@@ -7,8 +7,8 @@ created_at: YYYY-MM-DD
 target_area: capabilities/<area>/      # Target capability area on graduation: an existing area, docs-root or repository path (e.g., governance/)
 priority: high                        # critical | high | medium | low (estimated priority)
 size: M                               # advisory estimate, gates nothing; anyone may revise it: S | M | L | XL
-# S: one bundle in one wave. M: two or three independent bundles in one wave. L: four or more independent bundles in
-#    one wave, or two to three dependent waves. XL: four or more dependent waves, including a single serial migration.
+# S: one wave with one leaf. M: one wave. L: two or three dependent waves. XL: four or more dependent waves,
+#    including a single serial migration. Count dependent waves only; the orchestrator chooses the leaf count.
 # milestone: MS-<slug>                # direct PROP membership only; never carried to spec.md
 # depends_on: [PROP-foundation, SPEC-parser] # exact prerequisite anchors; omit when empty
 boundaries:                           # declared scope impact (owns) and excluded scope (excludes), carried to the spec

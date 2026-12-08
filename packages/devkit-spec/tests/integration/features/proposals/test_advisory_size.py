@@ -68,6 +68,17 @@ def test_any_size_passes_the_planning_entry(tmp_path: Path, policy: str, size: s
     assert "[REQUEST: id=gate:plan-intent" not in result.stdout
 
 
+@pytest.mark.contract("CAP-DLV-proposal-planning#advisory-execution-estimate")
+def test_the_scaffolded_size_counts_dependent_waves_only(tmp_path: Path) -> None:
+    (tmp_path / ".devkit").mkdir()
+    proposal = (tmp_path / CreateProposalUseCase().execute(tmp_path, "wide", today=TODAY).path).read_text(
+        encoding="utf-8"
+    )
+    line = next(line for line in proposal.splitlines() if line.startswith(SCAFFOLDED))
+    assert line.endswith("# advisory estimate, gates nothing: S | M | L | XL (dependent waves)"), line
+    assert "bundle" not in line
+
+
 @pytest.mark.contract("CAP-DLV-proposal-planning#backlog-changes-only-a-draft-not-in-planning")
 def test_a_planning_return_marked_for_decomposition_reaches_collect_feedback(tmp_path: Path) -> None:
     root = _repo(tmp_path)

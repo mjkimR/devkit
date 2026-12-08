@@ -99,3 +99,41 @@ def test_unmarked_lists_remain_sequential(text: str) -> None:
 def test_partial_or_invalid_graph_is_refused(text: str) -> None:
     with pytest.raises(WaveGraphInvalidError):
         wave_declarations(text)
+
+
+RED = "  - _Expected-Red: `tests/test_reader.py::test_old_api` until T-02_\n"
+CLEARS_LATER = GRAPH.replace("  - _Depends-On: none_\n", "  - _Depends-On: none_\n" + RED)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        CLEARS_LATER,
+        CLEARS_LATER.replace("`tests/test_reader.py::test_old_api`", "`tests/a.py::test_a`, `tests/b.py::test_b`"),
+    ],
+)
+def test_expected_red_cleared_by_a_later_wave_task_is_admitted(text: str) -> None:
+    assert wave_declarations(text) == wave_declarations(GRAPH)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        CLEARS_LATER.replace("until T-02_", "until T-99_"),  # undeclared clearing task
+        CLEARS_LATER.replace("until T-02_", "until T-01_"),  # same wave
+        CLEARS_LATER.replace("## Wave 2\n", "").replace("T-01_\n", "none_\n"),  # clearing task in the same wave
+        GRAPH + RED.replace("T-02", "T-01"),  # clearing task in an earlier wave
+        CLEARS_LATER.replace(RED, RED + RED),  # duplicate
+        CLEARS_LATER.replace("`tests/test_reader.py::test_old_api`", "tests/test_reader.py::test_old_api"),
+        CLEARS_LATER.replace("`tests/test_reader.py::test_old_api` until", "until"),
+        CLEARS_LATER.replace(" until T-02_", "_"),
+        CLEARS_LATER.replace("`tests/test_reader.py::test_old_api` until T-02", ""),
+        CLEARS_LATER.replace("until T-02_", "until T-02"),
+        CLEARS_LATER.replace(RED, "  " + RED),  # not a direct child
+        "- [ ] legacy\n" + RED,  # the field opts a checklist into wave validation
+    ],
+)
+def test_invalid_expected_red_is_refused(text: str) -> None:
+    with pytest.raises(WaveGraphInvalidError) as error:
+        wave_declarations(text)
+    assert error.value.code == "SPEC_WAVE_GRAPH_INVALID"

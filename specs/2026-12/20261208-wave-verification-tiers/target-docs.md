@@ -22,7 +22,7 @@ Evidence: historical Git `a5ea83657ba4ff535334341c327dfef066601a84:docs/proposal
 
 ## CAP-DLV-delivery-workflows
 
-Replacement of rule `CAP-DLV-delivery-workflows#green-wave-release`:
+Replacement of rule CAP-DLV-delivery-workflows#green-wave-release (renamed; plain text since the old ID no longer resolves):
 
 1. **Tiered wave release**: Replaces **Green wave release**. BEFORE releasing dependents, the orchestrator MUST
    inspect shared-tool outputs, run the wave's check tier on the final combined tree and commit the handoff with

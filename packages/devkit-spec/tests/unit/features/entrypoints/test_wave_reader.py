@@ -101,3 +101,17 @@ def test_attempt_order_is_per_wave() -> None:
 ### Wave 1 / attempt 3 — green
 """
     assert [entry.wave for entry in parse_wave_handoffs(text, {1, 2})] == [1, 2, 1]
+
+
+def test_red_attempt_before_the_final_wave_is_read() -> None:
+    text = "## Wave handoffs\n### Wave 1 / attempt 1 — red\n4. `tests/test_reader.py::test_old_api` until T-02.\n"
+    assert [(entry.wave, entry.attempt, entry.status) for entry in parse_wave_handoffs(text, {1, 2})] == [(1, 1, "red")]
+
+
+@pytest.mark.parametrize(("waves", "final"), [({1, 2}, 2), ({1}, 1)])
+def test_red_attempt_on_the_final_declared_wave_is_refused(waves: set[int], final: int) -> None:
+    text = f"## Wave handoffs\n### Wave {final} / attempt 1 — red\n"
+    with pytest.raises(WaveGraphInvalidError) as error:
+        parse_wave_handoffs(text, waves)
+    assert error.value.code == "SPEC_WAVE_GRAPH_INVALID"
+    assert "line 2: red attempt on the final declared wave" in error.value.message

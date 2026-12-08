@@ -38,9 +38,9 @@ _LIST_ITEM = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s")
 _BOLD = re.compile(r"^\*\*(.+)\*\*$")
 _WAVE_HEADING = re.compile(r"^##[ \t]+Wave\b")
 _ATTEMPT_HEADING = re.compile(r"^###\s+Wave\b")
-_ATTEMPT = re.compile(r"### Wave ([0-9]+) / attempt ([0-9]+) — (green|held)")
+_ATTEMPT = re.compile(r"### Wave ([0-9]+) / attempt ([0-9]+) — (green|red|held)")
 TASK_ID = re.compile(r"\[(T-[0-9]{2,})\]")
-_GRAPH_FIELD = re.compile(r"^(?:[-*+]\s+)?\**_(?:Depends-On|Exit-Check)\b")
+_GRAPH_FIELD = re.compile(r"^(?:[-*+]\s+)?\**_(?:Depends-On|Exit-Check|Expected-Red)\b")
 NOT_APPLICABLE = ("n/a", "none")  # a _Boundary entry that names no path, compared case-insensitively
 
 
@@ -114,7 +114,10 @@ class WaveHandoff:
 
 
 def parse_wave_handoffs(text: str, waves: Collection[int]) -> tuple[WaveHandoff, ...]:
-    """Validate the active tail and retain raw entry text for first-parent comparisons."""
+    """Validate the active tail and retain raw entry text for first-parent comparisons.
+
+    An attempt's status is ``green``, ``red`` or ``held``; a ``red`` attempt on the highest declared wave is refused.
+    """
     lines = scan(text, frontmatter=True)
     for line in lines:
         if not _before_handoffs(line):
@@ -135,6 +138,8 @@ def parse_wave_handoffs(text: str, waves: Collection[int]) -> tuple[WaveHandoff,
         wave, attempt = int(match[1]), int(match[2])
         if wave <= 0 or wave not in waves or attempt <= latest.get(wave, 0):
             raise WaveGraphInvalidError(f"line {line.number}: undeclared wave or non-increasing attempt: {heading}")
+        if match[3] == "red" and wave == max(waves):
+            raise WaveGraphInvalidError(f"line {line.number}: red attempt on the final declared wave: {heading}")
         latest[wave] = attempt
         starts.append((wave, attempt, match[3], line.offset))
     entries = []

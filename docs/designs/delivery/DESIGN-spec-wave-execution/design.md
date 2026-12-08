@@ -41,11 +41,19 @@ editing its sibling's assigned path. A diff of the union alone cannot identify t
 inspects shared-tool changes and runs the required exits in task order, deduplicating identical commands on the
 final combined tree.
 
+Those exits form the wave's check tier (`CAP-DLV-delivery-workflows#tiered-wave-release`). Between waves the tier
+adds the fast checks and only the e2e tests the wave added, changed or renamed. In devkit the orchestrator selects
+them as the e2e test paths among `git diff --name-only --no-renames --diff-filter=AMR <wave start>` and
+`git ls-files --others --exclude-standard`. `just test-affected --tier e2e`, the dependency-graph superset, stays in
+the final tier. A non-final tier that fails only on admitted tests can release as `red` with its expected-failure
+list (`CAP-DLV-delivery-workflows#declared-red-handoff`).
+
 ## Handoff datasheet
 
 The orchestrator appends attempts to the handoff section of the same UTF-8 `<unit>/tasks.md`. The identity within
 the spec is the pair of positive decimal wave and attempt numbers. The wave must be declared. Attempts increase
-within each wave and may interleave across waves. The reader retains each entry's heading and body, excluding
+within each wave and may interleave across waves. The heading ends with the status `green`, `red` or `held`, which
+is not part of the identity. The reader retains each entry's heading and body, excluding
 separating line endings. The worker procedure supplies and checks the metadata and five ordered items.
 
 ```markdown
@@ -60,40 +68,48 @@ Task IDs: T-02, T-03
 5. Hold dependents. Repair T-03 in its admitted boundary and repeat the combined checks.
 ```
 
-Item 1 identifies changed files by task, including orchestrator-owned tracked sync paths annotated
-`(sync output)` when applicable. Items 2–5 record deviations and reasons, checks and results (including omissions
-and reasons), outstanding issues, and next inputs, disposition and questions. A green handoff travels with the
-verified source in its commit. The starting HEAD identifies the input. First-parent history identifies the
-introducing commit containing the result.
+Item 1 identifies changed files by task, including orchestrator-owned tracked sync paths annotated `(sync output)` when
+applicable. Items 2–5 record deviations and reasons, checks and results (including omissions and reasons), outstanding
+issues, and next inputs, disposition and questions. In a `red` entry item 4 also carries every admitted expected failure
+not yet cleared, by test ID with its case and clearing task. A `green` or `red` handoff travels with the verified source
+in its commit. The starting HEAD identifies the input. First-parent history identifies the introducing commit containing
+the result.
 
 ## Two consumers, a retry and a restart
 
 Wave 1 establishes an interface at commit G1. Its two consumers produce the held entry above at H2. A successful
 retry of both consumers' required exits produces wave 2 attempt 2 at G2. A copy of its heading quoted inside a
 fence in H2 has no effect on its identity. Suppose wave 3 subsequently holds and wave 1 receives a green repair
-at G1b. On restart at G1b, wave 1 is green, wave 2 is stale and wave 3 is held.
+at G1b. On restart at G1b, wave 1 is green, wave 2 is stale and wave 3 is held. Had G2 recorded wave 2 as `red`
+instead, it would have released wave 3 with its expected-failure list and gone stale at G1b the same way.
 
 The [recovery procedure](../../../../packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-orchestrate/references/recovery.md)
-reads the committed task file at HEAD. It scans each changed snapshot and its first parent with the same reader.
-The parent entries and their contents must remain an unchanged prefix. For every active green it identifies the
-unique transition that introduced it, checks that the recorded start is ancestral to that commit and that the
-commit is ancestral to HEAD. Rewritten, removed or ambiguous evidence holds dispatch. From each relied-on commit
-the orchestrator inspects intervening commits and the net range as well as the index, working tree and untracked
-files. A transient outside-scope rename can appear in the individual commits even when the net diff is empty.
+reads the committed task file at HEAD. It scans each changed snapshot and its first parent with the same reader. The
+parent entries and their contents must remain an unchanged prefix. For every active `green` or `red` entry it identifies
+the unique transition that introduced it, checks that the recorded start is ancestral to that commit and that the commit
+is ancestral to HEAD. Rewritten, removed or ambiguous evidence holds dispatch. From each relied-on commit the
+orchestrator inspects intervening commits and the net range as well as the index, working tree and untracked files. A
+transient outside-scope rename can appear in the individual commits even when the net diff is empty.
 
 Replaying entries in append order distinguishes the stale result from the held one. Fresh combined checks against
-G1b and a committed wave 2 attempt 3 restore wave 2. Only a green attempt for wave 3 clears its own hold.
+G1b and a committed wave 2 attempt 3, `green` or `red`, restore wave 2. Only a later `green` or `red` attempt for
+wave 3 clears its own hold. A `red` entry releases dependents like a `green` one, carrying its expected-failure
+list, but the final declared wave completes only on `green`: the reader refuses a `red` entry for it.
 
 ## Authority boundary
 
-`CAP-DLV-spec-bundles` owns the task grammar and public validator results. `CAP-DLV-delivery-roles` owns
-assignment authority. `CAP-DLV-delivery-workflows` owns release, recovery, sync-output inspection and review.
-`ADR-spec-worktree-orchestrator` records the shared-worktree decision.
+`CAP-DLV-spec-bundles` owns the task grammar and public validator results. `CAP-DLV-delivery-roles` owns assignment
+authority. `CAP-DLV-delivery-workflows` owns release, recovery, sync-output inspection and review, including the check
+tiers (`CAP-DLV-delivery-workflows#tiered-wave-release`) and the expected-failure list
+(`CAP-DLV-delivery-workflows#declared-red-handoff`). `ADR-spec-worktree-orchestrator` records the shared-worktree
+decision.
 
 ## Update triggers
 
-Recheck this design when `devkit spec wave check`, the task reader, handoff layout, combined exits or first-parent
-replay changes. Run `uv run pytest packages/devkit-spec/tests/integration/features/worker/test_wave_check.py
+Recheck this design when `devkit spec wave check`, the task reader, handoff layout, attempt statuses, check tiers,
+combined exits or first-parent replay changes, including the `red` cases of `test_wave_reader.py`. Run `uv run pytest
+packages/devkit-spec/tests/unit/features/entrypoints/test_wave_reader.py
+packages/devkit-spec/tests/integration/features/worker/test_wave_check.py
 packages/devkit-spec/tests/integration/features/worker/test_wave_pilot.py
-packages/devkit-spec/tests/integration/features/worker/test_wave_recovery.py` to verify admission, the consumers
-and the worked restart.
+packages/devkit-spec/tests/integration/features/worker/test_wave_recovery.py` to verify the attempt statuses with the
+final-wave `red` refusal, admission, the consumers and the worked restart.

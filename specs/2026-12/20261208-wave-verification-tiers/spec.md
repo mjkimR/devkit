@@ -2,7 +2,7 @@
 id: SPEC-wave-verification-tiers
 title: Finer wave splits and tiered verification between waves
 summary: Split waves as finely as disjoint write scopes allow, size proposals by waves only, and between waves run fast checks and only the e2e tests the wave added or changed, and allow a handoff to carry pre-declared or recorded failing tests to the next wave, with the final wave fully green.
-status: planned
+status: in-progress
 created: 2026-12-08
 related_capabilities: [CAP-DLV-delivery-workflows, CAP-DLV-spec-bundles, CAP-DLV-proposal-planning, CAP-DLV-delivery-roles]
 related_usecases: [UC-drive-development-to-integration]
@@ -85,8 +85,8 @@ This changes the goal of `UC-drive-development-to-integration` extension 2a (wav
 - **Given** `CAP-DLV-delivery-workflows`
 - **When** `uv run devkit docs show CAP-DLV-delivery-workflows#tiered-wave-release`,
   `#declared-red-handoff` and `#resume-at-a-verified-commit` run
-- **Then** each resolves with the rule text of `PROP-wave-verification-tiers-target`, no rule ID
-  `CAP-DLV-delivery-workflows#green-wave-release` remains cited anywhere, and `uv run devkit rules check` reports no
+- **Then** each resolves with the rule text of `PROP-wave-verification-tiers-target`, no citation of the
+  old rule ID (CAP-DLV-delivery-workflows#green-wave-release) remains, and `uv run devkit rules check` reports no
   violation for the targets of this spec
 
 ### [AC-06] Task graph and journal format document the new field and status

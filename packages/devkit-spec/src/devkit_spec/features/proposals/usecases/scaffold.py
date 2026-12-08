@@ -333,7 +333,7 @@ status: draft                         # draft | reviewing | accepted
 created_at: {created}
 target_area: {scalar(area)}
 {namespace_line}priority: high                        # critical | high | medium | low
-size: M                               # advisory estimate, gates nothing: S | M | L | XL (bundles and dependent waves)
+size: M                               # advisory estimate, gates nothing: S | M | L | XL (dependent waves)
 {planning_effort_line}
 {dev_effort_line}
 {milestone_line}boundaries:
