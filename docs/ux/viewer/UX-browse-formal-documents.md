@@ -44,7 +44,7 @@ Existing viewer component/styles own visual treatment; this element adds no sepa
 | Trigger | Step | From | To | Target | Capability | Feedback |
 | --- | --- | --- | --- | --- | --- | --- |
 | Browse tree or select bundle | `UC-read-formal-document` 1 | populated | populated |  | `CAP-VIEW-repository-viewer` | Directory listing or bundle files |
-| Clear empty filters | `UC-read-formal-document` 1a | empty | populated |  | `CAP-VIEW-repository-viewer` | Changed list entries |
+| Clear empty filters | `UC-read-formal-document` 2a | empty | populated |  | `CAP-VIEW-repository-viewer` | Changed list entries |
 | Open document | `UC-read-formal-document` 2 | populated | loading |  | `CAP-VIEW-repository-viewer` | Document read progress |
 | Document rendered | `UC-read-formal-document` 3 | loading | populated |  | `CAP-VIEW-repository-viewer` | Canonical identity and status |
 | Read retired document | `UC-read-formal-document` 3a | populated | populated |  | `CAP-VIEW-repository-viewer` | Retired status label |

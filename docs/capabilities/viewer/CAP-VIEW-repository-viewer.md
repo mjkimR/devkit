@@ -120,11 +120,6 @@ path, symlink and `.git` guards; no endpoint serves it separately. Check:
   `handbook/manifest.json`. Check: `frontend/src/features/knowledge/HandbookMode.test.ts`.
 - **Manifest failure**: IF the manifest read fails otherwise, is not JSON, or lacks a string `tag` or an `en` entry in
   `langs`, THEN the tab MUST show that error. Check: `frontend/src/features/knowledge/HandbookMode.test.ts`.
-- **ID links**: A `[ID]` prose reference or an inline code span holding exactly one ID of a document in the index,
-  UX, DESIGN, DOMAIN and OPS IDs and unambiguous same-prefix aliases included, MUST link to that document. Check: `frontend/src/api/documents.test.ts`.
-- **One index**: For a data source and branch, the document index MUST start only with a Proposals or Specs view or
-  a rendered Files node with formal context; a view change MUST reuse an unexpired completed index. Check:
-  `frontend/src/SddViewer.test.ts`.
 - **Pages**: A handbook page MUST render through the Markdown and DOMPurify path without the document index. Check:
   `frontend/src/api/handbook.test.ts`.
 - **Links**: After sanitizing, a relative `.md` link inside the page's `handbook/<lang>/` MUST open that page in the
@@ -143,13 +138,21 @@ path, symlink and `.git` guards; no endpoint serves it separately. Check:
   absent or unparsable `VERSION` shows the tag and date only. Check:
   `frontend/src/features/knowledge/HandbookMode.test.ts`.
 
-The local source answers recursive metadata requests (§2), so a scan makes no HTTP call per directory.
-
 ### 4.5 Formal documents and supporting files
 
 `UC-read-formal-document`, `UX-browse-formal-documents`, `UX-formal-document-relations` and
 `UX-read-supporting-artifact` describe the reading flow. Core identity and ownership remain with
 `CAP-DOCS-document-model` and `CAP-DOCS-documentation-ownership`.
+
+The document index serves Files, the Proposals and Specs tabs and the references panel:
+
+- **ID links**: A `[ID]` prose reference or an inline code span holding exactly one ID of a document in the index,
+  UX, DESIGN, DOMAIN and OPS IDs and unambiguous same-prefix aliases included, MUST link to that document. Check: `frontend/src/api/documents.test.ts`.
+- **One index**: For a data source and branch, the document index MUST start only with a Proposals or Specs view or
+  a rendered Files node with formal context; a view change MUST reuse an unexpired completed index. Check:
+  `frontend/src/SddViewer.test.ts`.
+- **Recursive scan**: The local source answers recursive metadata requests (§2), so a scan makes no HTTP call per
+  directory.
 
 1. **Identity**: WHEN a formal document is read, the viewer MUST resolve canonical identities before same-prefix
    aliases and leave missing or ambiguous written IDs unavailable. The permissive ID recognizers include

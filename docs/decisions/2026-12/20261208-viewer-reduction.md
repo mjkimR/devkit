@@ -4,7 +4,7 @@ title: Remove the viewer's Living Spec book, supersession panel and Planning ove
 summary: "For a viewer frontend that outgrows its use, we remove the Living Spec book with its search, the decision-supersession panel and the Planning overlay, to keep only the used views at less cost, accepting no in-viewer chapter list, supersession summary or Planning copy."
 status: accepted
 created_at: 2026-12-08
-supersedes: [ADR-viewer-indexed-decision-supersession, ADR-internal-repository-viewer, ADR-release-handbook]
+supersedes: [ADR-viewer-indexed-decision-supersession, ADR-internal-repository-viewer, ADR-release-handbook, ADR-living-spec-lifecycle-status]
 ---
 
 # [ADR-viewer-reduction] Remove the viewer's Living Spec book, supersession panel and Planning overlay
@@ -51,7 +51,7 @@ and keep every other view.
   filter or book request. → `CAP-VIEW-repository-viewer` §4.3 (MUST)
 - The Read tab lists and reads nothing under `docs/` or `specs/`. → `CAP-VIEW-repository-viewer` §4.3 No index (MUST)
 - The document index starts only with a Proposals or Specs view or a rendered Files node with formal context.
-  → `CAP-VIEW-repository-viewer` §4.3 One index (MUST)
+  → `CAP-VIEW-repository-viewer` §4.5 One index (MUST)
 - A rendered ADR or PADR shows no supersession groups; the formal-references panel keeps current and historical
   context. → `CAP-VIEW-repository-viewer#current-context` (MUST)
 - The server has no Planning endpoint, and `source`, like `ref`, is ignored, so no content request starts Git.
@@ -68,6 +68,8 @@ Supersedes in part `ADR-viewer-indexed-decision-supersession`: every decision (b
 Supersedes in part `ADR-internal-repository-viewer`: the Planning proposal overlay clauses (Planning sources from another worktree or the local branch on `plan-<slug>`; checkout cards first with the overlay updating them in place; source-named overlaid entries read only from their own proposal directory), the Planning exception to checkout-only reads, the Planning members of the one data source, and `book` as the internal view id of the Read tab.
 
 Supersedes in part `ADR-release-handbook`: the book-on-request clauses (the `book` rail id and the "Handbook and Living Spec book" title; the Living Spec book control on a manifest failure, in the handbook sidebar and without a handbook; the two gates that render the book only on request; the book request state; the staleness note's pointer to the Living Spec book).
+
+Supersedes in part `ADR-living-spec-lifecycle-status`: the viewer's hiding of retired documents until Include retired is selected.
 
 ## 5. Consequences
 

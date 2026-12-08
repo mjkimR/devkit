@@ -32,7 +32,7 @@ entrypoints:
 
 ## 3. Extensions
 
-- **1a.** The Proposals or Specs list shows no entry for its filters: the viewer keeps the filters visible; the reader clears or changes them and resumes at step 1 (`UX-browse-formal-documents`).
+- **2a.** The Proposals or Specs list shows no entry for its filters, so no document can be opened: the viewer keeps the filters visible; the reader clears or changes them and resumes at step 1 (`UX-browse-formal-documents`).
 - **3a.** The document is retired: the viewer shows it with its retired status label; reading continues at step 4 (`UX-browse-formal-documents`).
 - **3b.** The document cannot be read: the viewer shows the read error; the reader returns to the tree or list at step 1 (`UX-browse-formal-documents`).
 - **4a.** Index reads or known metadata are incomplete: the body and successful rows remain readable; reload resumes at step 4 (`UX-formal-document-relations`).
@@ -56,7 +56,7 @@ entrypoints:
 
 ### Scenario 2: Filtered list and retired document
 
-- **Covers**: 1a, 3a
+- **Covers**: 2a, 3a
 - **Given**: A Proposals list filter that matches no entry, and a retired DOMAIN document.
 - **When**: The reader changes the filter, then opens the retired document in Files.
 - **Then**: The empty list retains its filters; the retired document renders with its retired status label.

@@ -10,6 +10,8 @@ created_at: 2026-12-07
 
 # [ADR-living-spec-lifecycle-status] Living Spec documents share one lifecycle status
 
+Superseded in part by `ADR-viewer-reduction`: the viewer's hiding of retired documents until Include retired is selected.
+
 ## 1. Context & Problem Statement
 
 The seven Living Spec kinds declare three different status vocabularies: capabilities and UX documents

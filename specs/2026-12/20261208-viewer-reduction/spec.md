@@ -177,7 +177,9 @@ Proposals or Specs) instead of the book. `UC-read-decision-supersession` is reti
    rewritten or deleted with their sections.
 6. **Decisions recorded**: one new ADR supersedes `ADR-viewer-indexed-decision-supersession` wholly and, in part,
    the Planning-overlay clauses of `ADR-internal-repository-viewer` and the book-on-request clauses of
-   `ADR-release-handbook`; the handbook-first clauses of `ADR-release-handbook` stay in force.
+   `ADR-release-handbook`, and the Include retired hiding clause of `ADR-living-spec-lifecycle-status`; the
+   handbook-first clauses of `ADR-release-handbook` and the status-label clause of
+   `ADR-living-spec-lifecycle-status` stay in force.
 7. **Retired documents**: `UC-read-decision-supersession`, `UX-decision-supersession` and `UX-view-decision` (wholly
    about supersession) are retired and moved under `docs/_archive/`. `UX-browse-formal-documents` is rewritten to the
    Files reading flow rather than retired, because formal documents are still read there with references.

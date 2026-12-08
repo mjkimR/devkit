@@ -91,4 +91,21 @@ describe('KnowledgeViews checkout proposals', () => {
 			expect(document.querySelector('.bundle-header h1')?.textContent).toBe('Checkout B')
 		);
 	});
+
+	it('names the unavailable reason of a requested ID that matches no document', async () => {
+		render(KnowledgeViews, props(repository(), 'PROP-missing'));
+		expect(await screen.findByText('PROP-missing — unavailable (missing)')).toBeTruthy();
+	});
+
+	it('names an ambiguous requested ID unavailable without opening either bundle', async () => {
+		checkout['docs/proposals/PROP-c/proposal.md'] =
+			'---\nid: PROP-b\ntitle: Duplicate B\nstatus: draft\n---\n# Duplicate\n';
+		try {
+			render(KnowledgeViews, props(repository(), 'PROP-b'));
+			expect(await screen.findByText('PROP-b — unavailable (ambiguous)')).toBeTruthy();
+			expect(document.querySelector('.bundle-header h1')).toBeNull();
+		} finally {
+			delete checkout['docs/proposals/PROP-c/proposal.md'];
+		}
+	});
 });
