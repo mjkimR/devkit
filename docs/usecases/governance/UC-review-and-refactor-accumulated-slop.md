@@ -7,7 +7,7 @@ primary_actor: Developer
 supporting_actors:
   - AI coding agent running the review-refactor playbook
   - Subagents for parallel review, where the host supports them
-  - Fresh reviewer of the work item's diff
+  - Reviewer of the work item's diff
 status: active
 capabilities:
   - CAP-DIST-context-and-playbooks
@@ -47,7 +47,7 @@ created_at: 2026-10-26
 7. Each change is verified and committed separately through the repository's commit checks with its preservation
    evidence, including a side-by-side comparison of the old and new code where the inputs can be enumerated
    (`CAP-DLV-review-refactor`).
-8. Before integration, a fresh reviewer, briefed with each change's preservation claim, reviews the final diff for
+8. Before integration, a reviewer, briefed with each change's preservation claim, reviews the final diff for
    inputs that break it; the agent fixes its findings and reports the work item, which integrates after its own
    approval (`CAP-DLV-review-refactor`).
 9. The agent completes the run report with coverage, findings, changes, behavior changes, decisions, follow-ups,
@@ -83,9 +83,7 @@ created_at: 2026-10-26
   behavior change recorded in the report; resumes at step 7.
 - **7b.** A removal leaves branches, parameters, types, errors or helpers that only the removed path reached: the
   agent removes those within the agreed change and records each one it keeps or defers; resumes at step 7.
-- **8a.** The host has no subagents: the agent reviews the work item's diff itself and records the review as a
-  self-review; resumes at step 8 with the fixes.
-- **8b.** The reviewer reproduces an input under which behavior differs: the agent fixes the change, or the developer
+- **8a.** The reviewer reproduces an input under which behavior differs: the agent fixes the change, or the developer
   approves the difference as a behavior change; resumes at step 8.
 - **9a.** The report was written before the work item integrated: the agent updates its outcome with the integration
   state when the work item integrates or stops; the use case ends.
@@ -180,7 +178,7 @@ created_at: 2026-10-26
   difference is fixed or recorded as an approved behavior change
 
 ### Scenario 12: Fixes a breaking input the reviewer reproduces
-- **Covers**: 8b
+- **Covers**: 8a
 - **Given**: a reviewer brief carrying each change's preservation claim
 - **When**: the reviewer reproduces an input under which the new code behaves differently
 - **Then**: the change is fixed or the difference is approved as a behavior change before the work item is reported

@@ -21,7 +21,7 @@ changes, recorded in the wave handoff. The orchestrator runs the final check set
   - _Depends-On: none_
   - _Exit-Check: uv run --frozen pytest packages/devkit-spec/tests/integration/bundles/spec -q_
 - [x] [T-03] Widen the `moonshot` contract to at least one complete design plus unlimited further alternatives, variants or ideas, with its test, and classify Planning divergences per design and per idea
-  - **_Boundary**: `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/subagents/moonshot.md`, `packages/devkit-docs/tests/integration/bundles/docs/test_moonshot_subagent.py`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/planning.md`
+  - **_Boundary**: `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/subagents/moonshot.md`, `packages/devkit-docs/tests/integration/bundles/docs/test_moonshot_subagent.py`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/planning.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-delegate/SKILL.md` (scope extension: its moonshot constraint restates the single-design return of CAP-DIST-agent-projections#moonshot-subagent, which this task widens), `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/planning-worker.md.jinja` (scope extension: its moonshot step restates the single-design return of CAP-DIST-agent-projections#moonshot-subagent, which this task widens)
   - _Requirements: AC-08, AC-09_
   - _Depends-On: none_
   - _Exit-Check: uv run --frozen pytest packages/devkit-docs/tests/integration/bundles/docs/test_moonshot_subagent.py packages/devkit-docs/tests/integration/bundles/docs/test_generic_subagents.py -q_

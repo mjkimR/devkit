@@ -282,16 +282,16 @@ removes it.
     capabilities, architecture, conventions and source code. Review only.
     Entrypoints: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/planning.md`
 26. **Divergence routing**: WHEN `moonshot` returns, the Planning runner MUST route each divergence of each returned
-    design and each returned idea from the Planning design by its class: a rule-forced one, or a genuinely better one a rule blocks, to the user question round with
-    the choices keep the rule, a one-off exception or an ADR revision candidate; a genuinely better one no rule blocks
-    to a Planning decision in `proposal.md`; a lacked-context or no-better one to the count only. A lacked-context
-    divergence resting on a fact the Living Spec does not hold SHOULD also become feedback in the run's feedback
-    sweep. Review only.
+    design and each returned idea from the Planning design by its class: a rule-forced one, or a genuinely better one a
+    rule blocks, to the user question round with the choices keep the rule, a one-off exception or an ADR revision
+    candidate; a genuinely better one no rule blocks to a Planning decision in `proposal.md`; a lacked-context or
+    no-better one to the count only. A lacked-context divergence resting on a fact the Living Spec does not hold SHOULD
+    also become feedback in the run's feedback sweep. Review only.
     Entrypoints: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/planning.md`
 27. **Moonshot record**: WHEN a Planning turn runs `moonshot`, the Planning runner MUST save its return and the
     classification as one material in the proposal's `materials/` ending with the line
-    `divergences <n>, raised <m>, adopted <k>` counted across every returned design and idea, followed by `, isolation: brief only` when the host status is not
-    `native`. Review only.
+    `divergences <n>, raised <m>, adopted <k>` counted across every returned design and idea, followed by
+    `, isolation: brief only` when the host status is not `native`. Review only.
     Entrypoints: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/planning.md`
 
 ### 3.1 Planning feedback retirement

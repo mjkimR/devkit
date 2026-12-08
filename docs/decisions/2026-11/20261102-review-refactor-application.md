@@ -14,7 +14,10 @@ aliases:
 
 # [ADR-review-refactor-application] Review-refactor scope, evidence and application
 
-Superseded in part by `ADR-remove-overall-refactor`: the Route, Single-module test, Direct mode and Parallel application clauses, and the task kind named in the Verification, review, report, integration clause.
+Superseded in part by `ADR-remove-overall-refactor`: the Route, Single-module test, Direct mode and Parallel application
+clauses, and in the Verification, review, report, integration clause the full verification at the final head, the fresh
+reviewer subagent with its self-review fallback and the task kind named; its review before integration, report and
+integration approval remain.
 
 ## 1. Context & Problem Statement
 

@@ -40,7 +40,8 @@ raising while one complete design still anchors the comparison.
   classes. → `CAP-DLV-proposal-planning#divergence-routing` (MUST)
 - Brief-only isolation, the host table and the fixed limit are unchanged.
 
-Supersedes in part `ADR-brief-only-moonshot-subagent`: the statement that `moonshot` returns one alternative design and its assumptions.
+Supersedes in part `ADR-brief-only-moonshot-subagent`: the statement that `moonshot` returns one alternative design and
+its assumptions.
 
 ## 5. Consequences
 

@@ -41,20 +41,27 @@ one Unit already carry multi-area refactors, so one route serves all refactors a
   shim or alias replaces them. → `CAP-DLV-delivery-workflows#one-definition-per-classification` (MUST)
 - A behavior-preserving change across several areas takes the ordinary task kind and depth criteria; a multi-area
   refactor is normally `spec` depth with waves.
+  → `CAP-DLV-delivery-workflows#one-definition-per-classification` (MUST)
 - `review-refactor` routes each agreed work item through the repository's development workflow, classified by that
   workflow's own criteria, with no single-module test and no two-way route. → `CAP-DLV-review-refactor#route` (MUST)
 - `review-refactor`'s application procedure reduces to the repository's workflow plus the safety points it does not
   state: never discard uncommitted user changes, add no suppression or check bypass to make a change pass, and
-  recheck what an agreed removal left unreachable.
+  recheck what an agreed removal left unreachable. → `CAP-DLV-review-refactor#branch-and-edits` (MUST),
+  `CAP-DLV-review-refactor#commits-and-verification` (MUST)
 - A `performance-pass` work item takes the branch and integration path of the workflow its decision round routed
   it to. → `CAP-DLV-performance-pass#application` (MUST)
 - Completed specs, materials, envelopes and ADR bodies keep their text.
 
-Supersedes in part `ADR-delivery-classification`: the `overall-refactor` task kind and its Overall refactor kind, workflow, mode, records and integration clauses, formerly the separate overall-refactor workflow decision.
+Supersedes in part `ADR-delivery-classification`: the Overall refactor kind, workflow, mode, records and integration
+clauses, formerly the separate overall-refactor workflow decision.
 
-Supersedes in part `ADR-review-refactor-application`: the Route, Single-module test, Direct mode and Parallel application clauses, and the task kind named in the Verification, review, report, integration clause.
+Supersedes in part `ADR-review-refactor-application`: the Route, Single-module test, Direct mode and Parallel
+application clauses, and in the Verification, review, report, integration clause the full verification at the final
+head, the fresh reviewer subagent with its self-review fallback and the task kind named; its review before integration,
+report and integration approval remain.
 
-Supersedes in part `ADR-performance-pass`: the reason in the Not followed clause under Reuse of review-refactor application, that the direct-mode overall-refactor route is granted to `review-refactor` runs only.
+Supersedes in part `ADR-performance-pass`: the reason in the Not followed clause under Reuse of review-refactor
+application, that the direct-mode overall-refactor route is granted to `review-refactor` runs only.
 
 ## 5. Consequences
 

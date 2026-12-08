@@ -1,0 +1,48 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-08T05:15:41.615970Z'
+status: completed
+summary: 'Independent whole-spec code-reviewer over 8fd0c0155..a9b700f5c: Decisions 1-6 implemented faithfully, no non-goal implemented, history untouched; five P3 findings (moonshot wording in two spec bundle texts, ADR pointer and use-case alignment with the compressed review rule, missing ADR traces, wrapping).'
+findings:
+- issue: spec-delegate SKILL.md and planning-worker.md.jinja still describe the moonshot return as a single design
+  evidence: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-delegate/SKILL.md:25; packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/planning-worker.md.jinja:35
+  failure_condition: A Host following spec-delegate literally relays only 'its design' and drops the further ideas Decision 6 keeps
+  suggested_action: Make both lines plural-neutral (designs and ideas) as a recorded scope extension of T-03
+  resolution: open
+  severity: P3
+- issue: The Superseded-in-part pointer for ADR-review-refactor-application omits the final-head full verification and fresh-reviewer parts its Verification, review, report, integration clause still states
+  evidence: docs/decisions/2026-11/20261102-review-refactor-application.md:17 and :212-218; docs/decisions/2026-12/20261208-remove-overall-refactor.md:55; CAP-DLV-review-refactor rules 7 and 8
+  failure_condition: The clause reads as still in force and contradicts the restating capability rules
+  suggested_action: Widen the superseded-clause list in the pointer and in the new ADR
+  resolution: open
+  severity: P3
+- issue: UC-review-and-refactor-accumulated-slop still requires a fresh reviewer with self-review fallback
+  evidence: docs/usecases/governance/UC-review-and-refactor-accumulated-slop.md:10, :50, :86-87 against CAP-DLV-review-refactor rule 8 and applying.md section 5
+  failure_condition: The use case promises more than the capability and the playbook require
+  suggested_action: Align the use case with the compressed rule
+  resolution: open
+  severity: P3
+- issue: Two Decision Outcome clauses of ADR-remove-overall-refactor lack restatement traces
+  evidence: docs/decisions/2026-12/20261208-remove-overall-refactor.md:42-43 and :46-48; decision-writing.md:48-51
+  failure_condition: Neither rules check nor a reader can trace these clauses to their enforcing rules
+  suggested_action: 'Append traces to CAP-DLV-delivery-workflows#one-definition-per-classification and CAP-DLV-review-refactor#branch-and-edits, #commits-and-verification'
+  resolution: open
+  severity: P3
+- issue: New lines are not wrapped like their surrounding text, and the delivery-classification pointer reads oddly
+  evidence: CAP-DLV-proposal-planning rules 26 and 27; the four new pointer lines and the Supersedes-in-part paragraphs of the new ADRs; 20261102-delivery-classification.md:20
+  failure_condition: Cosmetic; diffs harder to read
+  suggested_action: Rewrap to 120 columns and reword the pointer
+  resolution: open
+  severity: P3
+assumptions:
+- Native reviewer subagent carrying the code-reviewer role file; required because eight concurrent emulated implementer leaves wrote the range; snapshot before and after unchanged at ccc4f734
+- Relied on orchestrator checks at a9b700f5c
+unverified_areas:
+- Contents of generated agent projections
+checks: {}
+diff_scope:
+  base: 8fd0c0155548a60ffbbac2667f9b028eda3df84c
+  head: a9b700f5c547ffe6f606291f2c579c44d9fe18a0
+activity_effort: medium

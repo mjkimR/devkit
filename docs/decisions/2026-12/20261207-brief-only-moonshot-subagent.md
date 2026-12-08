@@ -9,7 +9,8 @@ created_at: 2026-12-07
 
 # [ADR-brief-only-moonshot-subagent] Brief-only moonshot subagent in the docs bundle
 
-Superseded in part by `ADR-moonshot-design-plus-ideas`: the statement that `moonshot` returns one alternative design and its assumptions.
+Superseded in part by `ADR-moonshot-design-plus-ideas`: the statement that `moonshot` returns one alternative design and
+its assumptions.
 
 ## 1. Context & Problem Statement
 
