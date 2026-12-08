@@ -24,7 +24,7 @@ pytestmark = pytest.mark.contract("CAP-HARN-agent-guidance#orchestration-skill-a
 def test_each_spec_layer_asset_cites_the_base_and_binds_over_it(path: str, owner: str, environment: str) -> None:
     assert_rule(
         raw(path, environment),
-        f"Base stance: {BASE}",
+        f"Before you delegate, read {BASE} as your base stance.",
         f"This {owner}'s sequencing, scope and delegation rules bind over it where they differ.",
     )
 
@@ -51,4 +51,12 @@ def test_spec_layer_additions_stay(environment: str) -> None:
         assert_rule(body, "Wait for every nested role before you end the turn.")
         assert_rule(body, "Host → worker → leaf")
     planning = raw("subagents/planning-worker.md", environment)
-    assert_rule(planning, "scouts' evidence", "before", "independent challenger", "UX review", "under your control")
+    assert_rule(
+        planning,
+        "Launch independent scouts together",
+        "scouts' evidence",
+        "before",
+        "independent challenger",
+        "UX review",
+        "under your control",
+    )

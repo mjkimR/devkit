@@ -51,6 +51,11 @@ formal_docs:
 - `CAP-DOCS-document-model` rules land as 3-5 after the existing rules 1-2, and `CAP-HARN-agent-guidance` as rule 14.
 - Rule test lines name the exact test files (`test_orchestration_skill.py`, `test_orchestration_base.py`) instead of
   the blueprint's directories.
+- `MAT-orchestration-layer-map` section 3 items 3 and 4 stay in narrowed form as spec-layer additions
+  (plan.md section 2): `spec-orchestrate` keeps its per-unit field list (slug, activity, stage, worker state) and
+  `spec-delegate` keeps "only the payload, with the actual change and intent" as role isolation; their generic parts
+  ("conflicting files" in the split rule, "not the main session's narrative") are gone.
+  `CAP-HARN-agent-guidance#orchestration-skill-as-base` forbids only the generic points, so both rules hold.
 
 ## Planned direction
 

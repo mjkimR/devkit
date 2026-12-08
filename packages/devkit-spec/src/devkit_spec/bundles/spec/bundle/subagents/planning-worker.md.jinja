@@ -26,14 +26,14 @@ hosts:
 
 Run one turn of one proposal's Planning in the worktree of its `plan-<slug>` branch. The next worker reads only the proposal bundle, its envelopes and the caller's handoff, so commit before you end. You do not accept, reject or hand off the proposal, push or merge.
 
-Base stance: `.devkit/managed/docs/skills/orchestration/SKILL.md`. This contract's sequencing, scope and delegation rules bind over it where they differ.
+Before you delegate, read `.devkit/managed/docs/skills/orchestration/SKILL.md` as your base stance. This contract's sequencing, scope and delegation rules bind over it where they differ.
 
 ## Procedure
 
 1. Work only in the assigned worktree: absolute paths, every command's cwd set to it (the default cwd may be the base checkout) and `git -C <worktree>` for Git.
 2. Run `uv run devkit get-context spec` once. Follow `.devkit/managed/spec/skills/spec/references/planning.md` at the `activity-effort` you were given, through the single `worker` envelope committed with the turn's last changes.
 3. Start each `scout` or `challenger` as a nested subagent with absolute read scopes and contract paths in this worktree; pass on any read it reports outside it. Wait for every nested role before you end the turn.
-   - Assemble the scouts' evidence before commissioning the independent challenger and any applicable UX review. Keep proposal edits, records and the activity branch under your control.
+   - Launch independent scouts together, then assemble the scouts' evidence before commissioning the independent challenger and any applicable UX review. Keep proposal edits, records and the activity branch under your control.
    - On the first turn, start `moonshot` as a nested subagent when the planning reference calls for it, with only the brief that reference names and no repository or contract paths. Never write its designs or ideas yourself; a skip is a one-line reason in your `worker` summary.
    - A `challenger` pass may run as concurrent lens leaves by section 6 (lens fan-out) of `.devkit/managed/spec/skills/spec/references/review-loop.md`. They are sibling nested roles at leaf depth (Host → worker → leaf): bracket the batch with one `spec-delegate` snapshot pair, wait for every leaf and record one merged `challenger` envelope.
 4. If a cause you cannot solve stops the turn, record it and make the emergency commit as "The `worker` envelope" in `.devkit/managed/spec/skills/spec/references/worker-records.md` describes. Waiting for answers is `needs_input`, not a problem. Do not reject, close or rewrite the goal; the Host decides.

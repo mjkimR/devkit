@@ -19,6 +19,7 @@ from distsupport.guidance import assert_rule
 BUNDLE = Path(__file__).resolve().parents[4] / "src/devkit_docs/bundles/docs/bundle"
 PACKAGES = BUNDLE.parents[5]
 SPEC_BUNDLE = PACKAGES / "devkit-spec/src/devkit_spec/bundles/spec/bundle"
+ADAPTIVE_BUNDLE = PACKAGES / "devkit-adaptive/src/devkit_adaptive/bundles/adaptive_dev/bundle"
 SOURCE = BUNDLE / "skills/orchestration/SKILL.md"
 HOSTS = ("claude-code", "codex", "antigravity")
 DOC_ID = re.compile(r"\b(ADR|PADR|CAP|UC|UX|ARCH|SPEC|PROP|MS|MAT|FB)-[A-Za-z0-9]")
@@ -32,18 +33,28 @@ COPIES = (
 )
 
 
-def _sync(target: Path, with_spec: bool) -> Path:
+# The projection holds with or without the `spec` or `adaptive-dev` bundle beside `docs`.
+COMPANIONS: dict[str, tuple[str, str, Path] | None] = {
+    "docs-only": None,
+    "with-spec": ("spec", "devkit-spec", SPEC_BUNDLE),
+    "with-adaptive-dev": ("adaptive-dev", "devkit-adaptive", ADAPTIVE_BUNDLE),
+}
+
+
+def _sync(target: Path, companion: str) -> Path:
     presets = {"docs": ["core"]}
     installed = [InstalledBundle("devkit-docs", "0.1.0", load_bundle(BUNDLE))]
-    if with_spec:
-        presets["spec"] = ["core"]
-        installed.append(InstalledBundle("devkit-spec", "0.1.0", load_bundle(SPEC_BUNDLE)))
+    if (extra := COMPANIONS[companion]) is not None:
+        name, distribution, root = extra
+        bundle = load_bundle(root)
+        presets[name] = [bundle.default_preset or "core"]
+        installed.append(InstalledBundle(distribution, "0.1.0", bundle))
     update_config(target, presets=presets, agents=list(HOSTS))
     sync_project(target, installed)
     return target
 
 
-@pytest.fixture(scope="module", params=[False, True], ids=["docs-only", "with-spec"])
+@pytest.fixture(scope="module", params=list(COMPANIONS))
 def synced(request: pytest.FixtureRequest, tmp_path_factory: pytest.TempPathFactory) -> Path:
     return _sync(tmp_path_factory.mktemp("consumer"), request.param)
 
@@ -101,7 +112,8 @@ def test_the_description_names_its_triggers() -> None:
 
 @pytest.mark.contract(WORDING)
 def test_the_stance_keeps_every_anchor_phrase() -> None:
-    body = _body().lower()
+    body = _body()
+    stance = body[body.index("## Stance") :].lower()
     for phrase in [
         "keep the plan and decisions",
         "delegate exploration, edits, tests, research and review to subagents",
@@ -111,7 +123,7 @@ def test_the_stance_keeps_every_anchor_phrase() -> None:
         "never share a file to modify",
         "wait for its result",
     ]:
-        assert phrase in body, phrase
+        assert phrase in stance, phrase
 
 
 def _workspace_skill_ids() -> set[str]:

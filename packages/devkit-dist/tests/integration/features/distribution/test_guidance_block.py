@@ -426,6 +426,34 @@ def test_opted_out_skill_deploys_without_the_prerequisite(tmp_path: Path) -> Non
     assert sync_project(root, [item]).to_dict()["actions"] == []
 
 
+@pytest.mark.contract("CAP-DIST-agent-projections#skill-context-opt-out")
+@pytest.mark.contract("CAP-DIST-manifest-spec#skill-context-switch")
+def test_a_project_override_keeps_the_manifest_context_switch(tmp_path: Path) -> None:
+    from devkit_dist.features.distribution.services.installation.overrides import override_rel
+    from distsupport.distribution import instruction
+
+    item = _opt_out_bundle(tmp_path)
+    root = tmp_path / "consumer"
+    root.mkdir()
+    update_config(root, presets={"team": ["all"]}, agents=["claude-code", "codex"])
+    sync_project(root, [item])
+    overrides = {}
+    for skill in ["stance", "release"]:
+        path = root / override_rel("team", f"skills/{skill}/SKILL.md")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(instruction(skill, "Overridden by the project.\n"))
+        overrides[skill] = path.read_bytes()
+    sync_project(root, [item])
+    for host in [".claude/skills", ".agents/skills"]:
+        stance = (root / host / "stance/SKILL.md").read_bytes()
+        assert stance == overrides["stance"], host
+        assert b"<!-- DEVKIT:CONTEXT -->" not in stance, host
+        release = (root / host / "release/SKILL.md").read_bytes()
+        assert b"Overridden by the project." in release, host
+        assert b"<!-- DEVKIT:CONTEXT -->" in release, host
+    assert sync_project(root, [item]).to_dict()["actions"] == []
+
+
 @pytest.mark.contract("CAP-DIST-workspace-ownership#host-guidance-block-root-agents-md")
 @pytest.mark.parametrize(
     ("context", "exempt", "preset", "sentence", "context_line"),

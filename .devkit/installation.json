@@ -1098,7 +1098,7 @@
     },
     ".agents/agents/development-worker.md": {
       "mode": 420,
-      "sha256": "623c62df72123ca85b05c14cd058597499f315c9b03c3f236851526534769947"
+      "sha256": "8f6e5781b208cbc4815062fb76d9042980b7f2b77888553835e5f922c8aa90c3"
     },
     ".agents/agents/git-operator.md": {
       "mode": 420,
@@ -1110,7 +1110,7 @@
     },
     ".agents/agents/planning-worker.md": {
       "mode": 420,
-      "sha256": "47c7706f636ff2bb72d4def1a5c9337bdfc1dc540d6fbcee1d24c9eddad5e104"
+      "sha256": "7767eb6d61196897eb386e234143db137e8d5bc95aa91fcc47d22e613483adf6"
     },
     ".agents/agents/reviewer.md": {
       "mode": 420,
@@ -1222,7 +1222,7 @@
     },
     ".agents/skills/spec-delegate/SKILL.md": {
       "mode": 420,
-      "sha256": "6e7dbbb91f5be7d8a0b68c0a888f328d994f9feeb9cf996b2f0e0bfbc9e07632"
+      "sha256": "56200b10dac6e9772bd6352b4c87aaab9f110c203bbe4dee748e572360ffcc75"
     },
     ".agents/skills/spec-delegate/references/hosts.md": {
       "mode": 420,
@@ -1282,7 +1282,7 @@
     },
     ".agents/skills/spec-orchestrate/SKILL.md": {
       "mode": 420,
-      "sha256": "b9e6889c3a58653758831503c51b961f3d9d4df2b4d56f2ef7d7da54b49c37c0"
+      "sha256": "bf9805c6e1289e7cf8349738580d797d4d0954c54f639d1f2ed88f68449d3fc1"
     },
     ".agents/skills/spec-orchestrate/agents/openai.yaml": {
       "mode": 420,
@@ -1446,7 +1446,7 @@
     },
     ".claude/agents/development-worker.md": {
       "mode": 420,
-      "sha256": "69081f776789a9307719f629018ed85d288f1180822bc4aee298968a340424ed"
+      "sha256": "06c115ca8688d5cee25e3d507d20f5ecef66bb87150360fbf0967c2c595c12c0"
     },
     ".claude/agents/git-operator.md": {
       "mode": 420,
@@ -1462,7 +1462,7 @@
     },
     ".claude/agents/planning-worker.md": {
       "mode": 420,
-      "sha256": "9ff7d1621e6cd4901d9746a723f5299748d5e8d496b9550407d84982e73bc9b9"
+      "sha256": "5207bdf83f6d51b039fc55ef311a74150d1004444c9981bbf1a531ca0f55518f"
     },
     ".claude/agents/reviewer.md": {
       "mode": 420,
@@ -1558,7 +1558,7 @@
     },
     ".claude/skills/spec-delegate/SKILL.md": {
       "mode": 420,
-      "sha256": "6e7dbbb91f5be7d8a0b68c0a888f328d994f9feeb9cf996b2f0e0bfbc9e07632"
+      "sha256": "56200b10dac6e9772bd6352b4c87aaab9f110c203bbe4dee748e572360ffcc75"
     },
     ".claude/skills/spec-delegate/references/hosts.md": {
       "mode": 420,
@@ -1618,7 +1618,7 @@
     },
     ".claude/skills/spec-orchestrate/SKILL.md": {
       "mode": 420,
-      "sha256": "a451185c4c4232382fa41cdb36309ecf9836f12e228634d09faf8f9a1f0719ac"
+      "sha256": "a7bf2925cb9438b5fb60f94f0ae141611c37a9cb1f8889a1e7228b974790d9ab"
     },
     ".claude/skills/spec-orchestrate/references/git-operator-dispatch.md": {
       "mode": 420,
@@ -1778,7 +1778,7 @@
     },
     ".codex/agents/development-worker.toml": {
       "mode": 420,
-      "sha256": "57121f53ccb6ae0bcd81ca15424ebb5548b20604ddd65023c74980b1195c72fd"
+      "sha256": "bbf5b590b7d1f3a8462984054f0123689b1108bde4072838c1b72f174e2a4f7f"
     },
     ".codex/agents/git-operator.toml": {
       "mode": 420,
@@ -1794,7 +1794,7 @@
     },
     ".codex/agents/planning-worker.toml": {
       "mode": 420,
-      "sha256": "5685842afc222aa520ba20d7a61a0790ef550915d26bd2ca5df8339378420353"
+      "sha256": "951229bd4a2fce3d25f116c9008d743b16ebeda572e066e0143efbd48e648f26"
     },
     ".codex/agents/reviewer.toml": {
       "mode": 420,
@@ -2454,7 +2454,7 @@
     },
     ".devkit/managed/spec/skills/spec-delegate/SKILL.md": {
       "mode": 420,
-      "sha256": "6e7dbbb91f5be7d8a0b68c0a888f328d994f9feeb9cf996b2f0e0bfbc9e07632"
+      "sha256": "56200b10dac6e9772bd6352b4c87aaab9f110c203bbe4dee748e572360ffcc75"
     },
     ".devkit/managed/spec/skills/spec-delegate/references/hosts.md": {
       "mode": 420,
@@ -2514,7 +2514,7 @@
     },
     ".devkit/managed/spec/skills/spec-orchestrate/SKILL.md": {
       "mode": 420,
-      "sha256": "b9e6889c3a58653758831503c51b961f3d9d4df2b4d56f2ef7d7da54b49c37c0"
+      "sha256": "bf9805c6e1289e7cf8349738580d797d4d0954c54f639d1f2ed88f68449d3fc1"
     },
     ".devkit/managed/spec/skills/spec-orchestrate/references/git-operator-dispatch.md": {
       "mode": 420,
@@ -2674,7 +2674,7 @@
     },
     ".devkit/managed/spec/subagents/development-worker.md": {
       "mode": 420,
-      "sha256": "2f547a21b826f2edd34fa322491c649105275cd417f76fc90a1f5d9587945660"
+      "sha256": "af273d9b107b19cf46ec4fbd96f2aaa481d0f7382a53b99c31ef5c21c531aa26"
     },
     ".devkit/managed/spec/subagents/git-operator.md": {
       "mode": 420,
@@ -2682,7 +2682,7 @@
     },
     ".devkit/managed/spec/subagents/planning-worker.md": {
       "mode": 420,
-      "sha256": "de97ed67bb4ef5f67e0eac485558ac239df5232ee47af634bb59c47ba65291d1"
+      "sha256": "cc8b4fa1adad8f38cfd9bca0df1ba072ca184f9f42d3158367e8c30808d723f1"
     },
     ".devkit/managed/spec/subagents/triage.md": {
       "mode": 420,

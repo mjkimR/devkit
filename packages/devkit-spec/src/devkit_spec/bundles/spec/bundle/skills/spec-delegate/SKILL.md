@@ -7,7 +7,7 @@ description: Delegate to Scout, Challenger, Code Reviewer, Reconcile Reviewer, U
 
 Hand one isolated task to a support role (`scout`, `challenger`, `code-reviewer`, `reconcile-reviewer`, `ux-reviewer`, `triage`, `decomposer`) or, in `local-orchestrated` mode, a worker (`planning-worker`, `development-worker`). A role's result is an opinion with evidence; completion rests on the agreed AC, checks, final diff and reconciliation.
 
-Base stance: `.devkit/managed/docs/skills/orchestration/SKILL.md`. This skill's sequencing, scope and delegation rules bind over it where they differ.
+Before you delegate, read `.devkit/managed/docs/skills/orchestration/SKILL.md` as your base stance. This skill's sequencing, scope and delegation rules bind over it where they differ.
 
 For a writing leaf, follow [waves within one activity](../spec-orchestrate/SKILL.md#waves-within-one-activity) and send an `implementer` brief from [payload](references/payload.md). Collect its factual return and verify actual edits after all writers stop. The support-role snapshot and worker envelope procedures below apply to their respective roles.
 
