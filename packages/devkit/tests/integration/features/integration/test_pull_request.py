@@ -4,7 +4,7 @@ import pytest
 from devkit.advisory import AdvisoryError
 from devkit_agt.features.integration import IntegrationService
 from devkit_agt.features.integration.models.contracts import Repository
-from devkit_agt.features.integration.repositories.github import GitHub
+from devkit_agt.features.integration.repositories.github import NETWORK_TIMEOUT, GitHub
 from devkit_agt.features.worktree import MergeNotFastForwardError
 from devkit_agt.features.worktree.repositories.gh import CommandResult
 from testsupport.rules import git, write
@@ -21,6 +21,10 @@ class FakeGitHub(GitHub):
         self.merge_calls = 0
         self.block_delete = False
         self.after_merge = None
+
+    def _remaining(self) -> float:
+        """A clock-free budget: the real one races the monotonic clock and flakes under load."""
+        return NETWORK_TIMEOUT
 
     def resolve(self, remote):
         return Repository(remote, str(self.remote), str(self.remote), "github.example", "owner/repo", False)

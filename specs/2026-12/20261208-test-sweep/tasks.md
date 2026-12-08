@@ -181,3 +181,19 @@ plan: PLAN-test-sweep
   - _Exit-Check: just test-e2e_
 
 ## Wave handoffs
+### Wave 1 / attempt 1 — held
+
+Starting HEAD `ccfa66ac7`; observed base `144d24b6a`; tasks T-01 to T-21.
+
+1. Changes by file and task: T-01 to T-04 and T-06 to T-21 committed in `a839ba408`; T-05
+   (`packages/devkit/tests/support/testsupport/integration.py`, both `features/integration/conftest.py`,
+   `test_pull_request.py`; `test_cli.py` unchanged) committed with this entry. Leaf returns are in
+   `scratch/briefs/returns.md`. Orchestrator additions: root `[tool.pyright] extraPaths` gains
+   `./packages/devkit-core/tests/support` so pyright resolves `coresupport`, and the `devkit sync` output
+   `.devkit/installation.json`.
+2. Plan deviations: T-13's F4b.9 assertion pins each corruption case's contracted failure (Hold line, invalid-entry
+   error, failed `git show`) per the replay procedure's "any failed Git command ... hold" contract; no product change.
+3. Checks: each leaf's exit check passed (T-13 after repair). The wave check tier (lint, type, affected tests) was
+   not run: the harness ended the turn before it could run.
+4. Remaining issues: F1.1 select-equivalence recheck on a quiet tree pending; no expected failures.
+5. Next-wave inputs: hold. Resume by running the wave 1 tier and recording a new attempt.
