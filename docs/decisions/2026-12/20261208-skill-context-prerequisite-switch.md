@@ -41,14 +41,14 @@ Chosen option: a per-skill manifest switch, because it removes the cost only whe
 skill free of the bundle's context and keeps the safe default everywhere else.
 
 - A `skill` asset may declare `context_prerequisite = false` in `bundle.toml` (boolean, default `true`); any other
-  asset kind declaring it, or a non-boolean value, is `BUNDLE_INVALID`. → the **Skill context switch** draft for
-  `CAP-DIST-manifest-spec` (planned) (MUST)
+  asset kind declaring it, or a non-boolean value, is `BUNDLE_INVALID`. →
+  `CAP-DIST-manifest-spec#skill-context-switch` (MUST)
 - Sync omits the prerequisite from the managed copy and every projection of such a skill, and changes no other
-  byte; the bundle's context requirement for its other assets is unchanged. → the **Skill
-  context opt-out** draft for `CAP-DIST-agent-projections` (planned) (MUST)
+  byte; the bundle's context requirement for its other assets is unchanged. →
+  `CAP-DIST-agent-projections#skill-context-opt-out` (MUST)
 - When a selected skill of a bundle named in the root `AGENTS.md` block's context line sets the switch, that line
-  ends with a sentence saying such a skill needs no load; otherwise the block is unchanged. → the **Host guidance
-  block with skill opt-out** draft for `CAP-DIST-workspace-ownership` (planned) (MUST)
+  ends with a sentence saying such a skill needs no load; otherwise the block is unchanged. →
+  `CAP-DIST-workspace-ownership#host-guidance-block-root-agents-md` (MUST)
 - The `docs` bundle's `orchestration` skill sets the switch; no other skill does now.
 
 ## 5. Consequences

@@ -38,7 +38,8 @@ standards are in the `ARCH-08-2-resource-taxonomy`.
   (`0755`) preserved. One `source` serves every agent; `variants` ship a directory per agent. `invocation` (optional,
   `auto` or `user`, default `auto`) says who starts the skill: under `user` only an explicit user invocation does,
   and each projection carries the agent's native setting
-  (`CAP-DIST-agent-projections`).
+  (`CAP-DIST-agent-projections`). `context_prerequisite` (optional boolean, default `true`) set to `false` omits the
+  context-loading prerequisite sync would otherwise insert (`CAP-DIST-agent-projections`).
 - `subagent`: a delegated agent persona: native files per agent (`variants`, copied verbatim) or one host-neutral
   role contract (`source`) rendered per selected agent. See `CAP-DIST-agent-projections`.
 - `instruction`: Markdown whose YAML frontmatter declares a nonempty `name` and `description`, the header
@@ -91,6 +92,7 @@ context_documents = "docs/steering"       # optional: get-context lists this dir
 id = "review"
 kind = "skill"
 source = "skills/review"
+context_prerequisite = false           # this skill needs none of the bundle's context
 
 [[assets]]
 id = "release"
@@ -220,6 +222,12 @@ assets = ["development", "review-flow", "review", "direct-delivery"]
   `/`, backslash or `.` segment) whose first segment is not `.devkit`, `.agents`, `.claude` or `.codex`, which has
   no `.git` segment at any depth, and which is not `AGENTS.md`, all compared case-insensitively (macOS file systems
   usually are). Two selected bundles may not seed the same path.
+
+1. **Skill context switch**: Only `skill` assets MAY declare `context_prerequisite`, and only as a boolean (default
+   `true`). `bundle.toml` MUST be the one place a bundle sets it: another asset kind declaring the field, or a
+   non-boolean value, MUST be `BUNDLE_INVALID` from `devkit bundle validate`, discovery and sync before any write. A
+   project override of the skill's files keeps the manifest's value.
+   `packages/devkit-dist/tests/integration/features/distribution/test_skill_invocation.py`.
 
 ## Markdown templates and bundle variables
 
