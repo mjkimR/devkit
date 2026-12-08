@@ -70,10 +70,10 @@ Task IDs: T-02, T-03
 
 Item 1 identifies changed files by task, including orchestrator-owned tracked sync paths annotated `(sync output)` when
 applicable. Items 2–5 record deviations and reasons, checks and results (including omissions and reasons), outstanding
-issues, and next inputs, disposition and questions. In a `red` entry item 4 also carries every admitted expected failure
-not yet cleared, by test ID with its case and clearing task. A `green` or `red` handoff travels with the verified source
-in its commit. The starting HEAD identifies the input. First-parent history identifies the introducing commit containing
-the result.
+issues, and next inputs, disposition and questions. In a `red` entry, and in a `green` entry while earlier reds are
+uncleared, item 4 also carries every admitted expected failure not yet cleared, by test ID with its case and clearing
+task. A `green` or `red` handoff travels with the verified source in its commit. The starting HEAD identifies the
+input. First-parent history identifies the introducing commit containing the result.
 
 ## Two consumers, a retry and a restart
 

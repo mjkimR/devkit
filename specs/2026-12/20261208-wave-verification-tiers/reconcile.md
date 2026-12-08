@@ -32,7 +32,8 @@ formal_docs:
 
 - `CAP-DLV-delivery-workflows`: the rule "Green wave release" became `CAP-DLV-delivery-workflows#tiered-wave-release`
   (renamed because the rule no longer requires green at every wave); `CAP-DLV-delivery-workflows#declared-red-handoff`
-  is new; `CAP-DLV-delivery-workflows#resume-at-a-verified-commit` has the replacement body under its unchanged ID.
+  is new (case (b) is named "recorded", and a `red` entry requires the wave to add an admitted failing test, so
+  carried failures alone record `green`); `CAP-DLV-delivery-workflows#resume-at-a-verified-commit` has the replacement body under its unchanged ID.
   Later rules were renumbered. No citation of the old rule ID remains outside this Unit's plain-text mentions.
   Source: `bundle.py` (`_ATTEMPT`, final-wave refusal), `recovery.md` script, `spec-orchestrate` waves steps 5, 6, 8.
 - `CAP-DLV-spec-bundles` §4.6 and §4.7: the `_Expected-Red:` field, the between-wave and final exit placement, the

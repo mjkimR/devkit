@@ -283,15 +283,16 @@ sequence.
 23. **Declared red handoff**: WHEN a non-final wave's tier fails only on tests, the orchestrator MAY release
     dependents with a `red` handoff when each failing test is either (a) declared, in `tasks.md` at the wave's
     recorded starting HEAD, in the `_Expected-Red:` field of the task that breaks it, naming a task of a later wave
-    that clears it, or (b) outside every later wave: neither the test file nor the source it exercises lies in a
-    later task's `_Boundary:`. When (b) is uncertain the test does not qualify; a wave appended later re-evaluates
+    that clears it, or (b) recorded: outside every later wave, neither the test file nor the source it exercises
+    lying in a later task's `_Boundary:`. When (b) is uncertain the test does not qualify; a wave appended later re-evaluates
     every case (b) admission against its boundaries. Each handoff MUST carry forward every admitted failure not yet
     cleared, by test ID with its case and clearing task, and the orchestrator MUST pass that list to the next wave's
     leaves, which MUST NOT fix a listed test unless their task clears it. A listed test that still fails at its
     clearing task's wave holds that wave. For each case (b) failure the orchestrator appends a repair task to the
     final wave whose boundary is the affected paths of the causing task and whose exit runs that test. A listed test
     that passes early leaves the list without a hold. Lint, type, rule, sync and generated-output failures always
-    hold. A `red` entry is never recorded for the final declared wave.
+    hold. A `red` entry requires the wave to add at least one admitted failing test; a wave whose only failures are
+    carried tests records `green` with the list. A `red` entry is never recorded for the final declared wave.
 24. **Block unsafe turns**: IF an unexplained outside-scope change survives quiescence, THEN the orchestrator MUST
     preserve it, invalidate the wave checks and hold dependents. A blocked return reports the last committed HEAD,
     dirty paths and status of the sole problem envelope. Any emergency commit is limited to admitted paths and that
