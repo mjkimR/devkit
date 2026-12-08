@@ -24,7 +24,7 @@ plan: PLAN-orchestration-guidance
   - _Exit-Check: uv run --frozen pytest packages/devkit-adaptive/tests/integration/bundles -q_
 
 ## Wave 2
-- [ ] [T-02] The `docs:core` `orchestration` skill, its tests and companion documents
+- [x] [T-02] The `docs:core` `orchestration` skill, its tests and companion documents
   - **_Boundary**: `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/bundle.toml`, `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/skills/orchestration/`, `packages/devkit-docs/tests/integration/bundles/docs/`, `packages/devkit-docs/README.md`, `guides/install/bundle-recommendations.md`, `packages/devkit-dist/src/devkit_dist/bundles/devkit/bundle/instructions/resource-kinds.md`
   - _Requirements: AC-04, AC-05, AC-08_
   - _Depends-On: T-01_
@@ -53,4 +53,26 @@ Starting HEAD `9559045ab`; observed base `f5a816c0e`; tasks T-01, T-03, T-04.
 4. Remaining issues: contract markers for the new rules warn `DOCS_RULE_UNRESOLVED` until the Living Spec rules are
    written at `living-spec-draft`.
 5. Next-wave inputs, disposition and any user question: T-02 may register `context_prerequisite = false`; no user
+   question.
+
+### Wave 2 / attempt 1 — green
+
+Starting HEAD `d3aac00db`; observed base `f5a816c0e`; task T-02.
+
+1. Changes by file and task: T-02 `bundle.toml` and new `skills/orchestration/SKILL.md` of the `docs` bundle, new
+   `test_orchestration_skill.py` and `test_distribution.py` (marker scan covers `skills`), `packages/devkit-docs/README.md`,
+   `guides/install/bundle-recommendations.md` and the `devkit` bundle's `instructions/resource-kinds.md`. Orchestrator
+   sync: `AGENTS.md` (sync output) and `.devkit/installation.json` (sync output); the projections under `.claude/` and
+   `.agents/` are ignored.
+2. Plan deviations and reasons: the other-skill-id check rejects hyphenated ids anywhere and every id in reference
+   forms (code span, `/id`, `$id`, `skills/id`), because the anchor "research and review to subagents" holds the word
+   `review`, which is also `devkit-starter`'s skill id, and the word names no skill there; the guide's `docs` row also
+   lists the skill, as it lists `docs:core` contents.
+3. Checks run and results: `uv run --frozen pytest packages/devkit-docs/tests/integration/bundles/docs -q` 97 passed;
+   leaf ran `devkit bundle validate` on the docs bundle (exit 0), `test_guide_bundle.py` 10 passed, hygiene rules check
+   on the skill, instruction, README and guide (0 warnings), ruff and pyright on the tests (clean);
+   `uv run --frozen devkit sync --check` exit 0 after the orchestrator sync. Union inspection: every changed path is in
+   the admitted union or the orchestrator's own `docs/` and `reconcile.md` edits; HEAD was unchanged.
+4. Remaining issues: none.
+5. Next-wave inputs, disposition and any user question: no later wave; review and Living Spec follow. No user
    question.

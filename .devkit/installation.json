@@ -516,6 +516,16 @@
     },
     {
       "bundle": "docs",
+      "id": "orchestration",
+      "kind": "skill",
+      "paths": [
+        ".agents/skills/orchestration/SKILL.md",
+        ".claude/skills/orchestration/SKILL.md",
+        ".devkit/managed/docs/skills/orchestration/SKILL.md"
+      ]
+    },
+    {
+      "bundle": "docs",
       "id": "roles",
       "kind": "document",
       "paths": [
@@ -1202,6 +1212,10 @@
       "mode": 420,
       "sha256": "2d715d738432d92c3ac287291d57a63958ebdfd0b5e996aaaa647d5eff686406"
     },
+    ".agents/skills/orchestration/SKILL.md": {
+      "mode": 420,
+      "sha256": "27456f191f2af3a692b813371f389453d4893aef20896f1d192a5001cf2d0cf0"
+    },
     ".agents/skills/response-style/SKILL.md": {
       "mode": 420,
       "sha256": "4591bb18c3e22a83514c483728ef5aaeca881f65a4a8d96495e1940117b5bc24"
@@ -1533,6 +1547,10 @@
     ".claude/skills/discovery/roles/idea-explorer.md": {
       "mode": 420,
       "sha256": "2d715d738432d92c3ac287291d57a63958ebdfd0b5e996aaaa647d5eff686406"
+    },
+    ".claude/skills/orchestration/SKILL.md": {
+      "mode": 420,
+      "sha256": "27456f191f2af3a692b813371f389453d4893aef20896f1d192a5001cf2d0cf0"
     },
     ".claude/skills/response-style/SKILL.md": {
       "mode": 420,
@@ -2020,7 +2038,7 @@
     },
     ".devkit/managed/devkit/instructions/resource-kinds.md": {
       "mode": 420,
-      "sha256": "dc4f2df707e983d1653b97339e5dfc1a3039d61b3dd87b8d29563b4a5d9f4a44"
+      "sha256": "bf878208e669c34012edb5fdc955c858e94829331458ea259bdfa7f6831f14c9"
     },
     ".devkit/managed/docs/AGENTS.md": {
       "mode": 420,
@@ -2028,7 +2046,7 @@
     },
     ".devkit/managed/docs/bundle.toml": {
       "mode": 420,
-      "sha256": "ff840fedbcd0a630255b664bea24724514ea5b40607a2328eb21b505399a0722"
+      "sha256": "115fadd1b11974084226aeb637909f6d8b5776a25b63023f3eeab9e72abe3a6a"
     },
     ".devkit/managed/docs/guidance/docs-pointer.md": {
       "mode": 420,
@@ -2213,6 +2231,10 @@
     ".devkit/managed/docs/rules/ux_links/tests/test_rule.py": {
       "mode": 420,
       "sha256": "f186dd9f9799a2be45387ae193916e17ecdd9c08894b593c9cb4a17a18f1ba61"
+    },
+    ".devkit/managed/docs/skills/orchestration/SKILL.md": {
+      "mode": 420,
+      "sha256": "27456f191f2af3a692b813371f389453d4893aef20896f1d192a5001cf2d0cf0"
     },
     ".devkit/managed/docs/subagents/implementer.md": {
       "mode": 420,
@@ -2691,7 +2713,7 @@
       "sha256": "918ff775e776b5fb5def06456a6235f3cf740b987592c4fbd59ce4bf3e37d242"
     }
   },
-  "guidance_block": "6cfd879e00229b4d2328c18526cb92cc5323a8701f98a6171f2581c3ac4f9d59",
+  "guidance_block": "f115bd63d2112d2e2bfa1dc66a0308067cb31d9b69fe0b22b87bc911b13544ea",
   "packages": [
     {
       "bundle": "advisory",
