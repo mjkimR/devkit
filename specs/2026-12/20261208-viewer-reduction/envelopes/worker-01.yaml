@@ -1,0 +1,17 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-08T04:47:15.333112Z'
+status: completed
+summary: 'Development turn complete to final-report-01 (local-orchestrated, waves: T-01 backend, T-02 frontend removals, T-03 Living Spec concurrently; T-04 code sweep). Removed the Living Spec book with its search, the decision-supersession panel and the Planning overlay; retired 13 CAP-VIEW rule IDs and UC-read-decision-supersession, UX-decision-supersession, UX-view-decision under docs/_archive/; ADR-viewer-reduction supersedes ADR-viewer-indexed-decision-supersession wholly and ADR-internal-repository-viewer, ADR-release-handbook, ADR-living-spec-lifecycle-status in part; applied V1-V7, V9, V11-V13, V10/X6. Orchestrator outputs: uv.lock, packages/devkit-viewer/src/devkit_viewer/static/. docs/steering/ux-objects.md added to T-03 boundary (payload docs scope). Independent whole-spec code review (4 findings fixed) and reconcile review (2 fixed, 1 waived). Feedback: FB-leaf-uv-run-relocks-reserved-lockfile, FB-viewer-request-by-id-selects-no-bundle, FB-docs-test-pins-viewer-use-case-keys.'
+findings: []
+checks:
+  sync_start: PASS exit=0
+  tests: PASS test-affected mode=full 7824 passed; viewer 229 passed
+  build: PASS generated check stale=0; uv lock --check 0
+  lint: PASS lint-check, check, viewer lint/check, rules check --ci 0
+diff_scope:
+  base: ''
+  head: 6eb007a5bb4e3464fc94967fc6008ba502a29c69
+activity_effort: medium
