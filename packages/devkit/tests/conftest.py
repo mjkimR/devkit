@@ -2,6 +2,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 import pytest
+from coresupport.git import isolated_git as isolated_git
 from testsupport.rules import git
 
 Write = Callable[[str, str], Path]

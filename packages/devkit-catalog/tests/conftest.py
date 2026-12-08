@@ -1,0 +1,5 @@
+"""Root fixtures for the devkit-catalog tests: ``isolated_git`` strips inherited ``GIT_*`` variables."""
+
+from __future__ import annotations
+
+from coresupport.git import isolated_git as isolated_git

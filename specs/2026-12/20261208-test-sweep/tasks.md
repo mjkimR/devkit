@@ -169,7 +169,7 @@ plan: PLAN-test-sweep
 
 ## Wave 3
 
-- [ ] [T-31] X1 rollout: package root conftests activate `coresupport.git` isolation for their local git helpers
+- [x] [T-31] X1 rollout: package root conftests activate `coresupport.git` isolation for their local git helpers
   - **_Boundary**: `packages/devkit/tests/conftest.py`, `packages/devkit-spec/tests/conftest.py`, `packages/devkit-docs/tests/conftest.py`, `packages/devkit-viewer/tests/conftest.py`, `packages/devkit-adaptive/tests/conftest.py`, `packages/devkit-catalog/tests/conftest.py`, `tools/devkit-dev/tests/conftest.py`
   - _Requirements: AC-05, AC-08_
   - _Depends-On: T-04, T-05, T-06, T-07, T-08, T-09, T-12, T-13, T-14, T-15, T-16, T-17, T-18, T-19, T-20, T-21, T-22, T-23, T-24, T-25, T-26, T-27, T-28, T-29, T-30, T-32_
@@ -250,3 +250,27 @@ Starting HEAD `5e76b3c38`; observed base `144d24b6a`; tasks T-22 to T-30 and T-3
    `spec_format` date nodes 20/20 each.
 4. Remaining issues: none; no expected failures carried.
 5. Next-wave inputs: release wave 3 (T-31).
+
+### Wave 3 / attempt 1 — green
+
+Starting HEAD `95dca4e08`; observed base `144d24b6a`; tasks T-31.
+
+1. Changes by file and task: T-31 `packages/devkit/tests/conftest.py`, `packages/devkit-spec/tests/conftest.py`,
+   `packages/devkit-docs/tests/conftest.py` and `packages/devkit-viewer/tests/conftest.py` import
+   `coresupport.git.isolated_git`; new `packages/devkit-adaptive/tests/conftest.py`,
+   `packages/devkit-catalog/tests/conftest.py` and `tools/devkit-dev/tests/conftest.py` do the same. Unit records:
+   `materials/measurements.md` gains the after run and the per-test delta; feedback
+   `feedback/isolated-cleanup-retry-load-flake.md`. No sync output changed.
+2. Plan deviations: T-31 ran as two leaves with disjoint conftests. Rule tests under `src/` stay outside the conftest
+   trees, since they ship to consumers.
+3. Checks on the final tree: `just lint-check`, `just check`, `uv run --frozen devkit sync --check`,
+   `uv run --frozen devkit generated check`, `uv run --frozen devkit rules check` and
+   `uv run --frozen devkit rules check --ci --base 144d24b6a` each exit 0; `just viewer test` 229 passed;
+   `just test all --durations=15` 8307 passed, 17 skipped, 160.6 s wall (baseline 8324 passed, 17 skipped, 207.5 s);
+   `just test-dist` 1406 passed; `just rules-test` 26 of 26 rules passed; `just test-e2e` 416 passed, 13 skipped.
+   The -17 is accounted test by test in `materials/measurements.md`. Flake loops, 20 runs each, all 20 of 20: the
+   isolated execution lifecycle file, the base-advance lock test, the integration pull-request and CLI files, the gate
+   interrupted run, the workflow handoff ask flow, the three proposal handoff merge tests, the kind table file, the
+   `spec_format` rule tests and the two viewer frontend files.
+4. Remaining issues: none; no expected failures.
+5. Next-wave inputs: none; final declared wave complete.
