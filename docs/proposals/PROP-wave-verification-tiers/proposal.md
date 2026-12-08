@@ -122,25 +122,40 @@ Evidence: `envelopes/scout-01.yaml` (journal, scanner, recovery), `scout-02.yaml
 `scout-03.yaml` (size text, per-leaf cost), `materials/20261208-wave-verification-tiers-moonshot.md`. Rule drafts
 and the full change list: `target-docs.md`. Decision record: `PADR-wave-check-tiers`.
 
-- **Q1 (journal)**: open to the user (question q1). Recommended: a third attempt status `— red`, because the wave
-  reader then refuses a red final wave mechanically and the recovery replay can tell a release with known failures
-  from a clean one. Cost: the attempt regex, a final-wave refusal, the recovery script and their tests.
+- **Q1 (journal)**: open to the user (question q1). Recommended: a third attempt status `— red`. The journal is read
+  by `devkit spec wave check` before dispatch and by the recovery replay; with `red`, both tell a release with known
+  failures from a clean one, and the new closing step of the wave procedure (`devkit spec wave check` plus the
+  replay before the final change report) refuses a final wave whose latest entry is not a current `green`. The
+  alternative keeps `green` with the carried list in item 4: no code change, but the replay cannot distinguish the
+  two, and the closing step must parse free text. Either way the expected-failure list is carried forward in item 4
+  of every handoff until each test clears.
 - **Declared reds**: an optional task field `_Expected-Red: <test IDs> until T-NN`, validated by `devkit spec wave
-  check` (the clearing task exists in a strictly later wave). Today unknown fields are silently ignored, so an
-  unvalidated prose note could misname its task without notice.
-- **Red scope**: open to the user (question q2). Recommended: failing tests only, with expand-migrate-contract
-  ordering as the spec-tasks default for removals and moves. The commit gate runs rules and the sync check, never
-  tests, so a red-test wave commits normally; red rule diagnostics would hit the gate as in
-  `FB-wave-commit-refused-by-repo-wide-gate`. The ordering default also answers that feedback: order waves so each
-  leaves repository-wide rules passing, and merge the waves when no order does.
-- **Q2 (changed e2e)**: bundle wording is project-neutral, "the e2e tests whose files the wave added or changed";
-  the devkit example is the wave's `git diff --name-only --diff-filter=AM <wave start>` filtered to e2e test files,
-  run through the project's test command. `just test-affected --tier e2e` is a dependency-graph superset (the slow
-  set observed) and stays in the final tier. The full tier's commands, including `just test-dist`, are named by the
-  final-wave tasks' `_Exit-Check:`, not by the bundle.
+  check` (the clearing task exists in a strictly later wave). It counts only when present at the breaking wave's
+  recorded starting HEAD, so appending a wave after a failure cannot admit a failure retroactively. Today unknown
+  fields are silently ignored, so an unvalidated prose note could misname its task without notice.
+- **Red scope**: open to the user (question q2). Agreed item 2 says failing tests; recommended: keep it, with
+  expand-migrate-contract ordering as the spec-tasks default for removals and moves, so lint, type and rule checks
+  stay green at every boundary. The commit gate runs the rules check and `devkit sync --check`, never tests, lint or
+  type checks: a red-test or red-lint/type wave commits, a red-rule wave is refused
+  (`FB-wave-commit-refused-by-repo-wide-gate`). The ordering default answers that feedback too: order waves so each
+  leaves repository-wide rules passing, and merge the waves when no order does. With tests only, the background's
+  API-removal and constant-move examples are served by ordering, not by a red handoff.
+- **Check tiers (Q2)**: both tiers are defined by what the project declares, keeping the bundle project-neutral.
+  Between waves: the wave's declared exits, the carried expected-failure tests, and the project's fast checks (lint,
+  type checks, unit and integration tests affected by changes since the wave's starting HEAD, all of them without an
+  affected selector, and the e2e test files the wave added, changed or renamed, tracked or untracked). Final: every
+  declared exit; the final-wave tasks' `_Exit-Check:` lines must together name the project's complete verification
+  (in devkit, `just test-affected --base <unit base>` with every tier and `just test-dist`). Devkit commands appear
+  only as examples. The devkit example for changed e2e files is `git diff --name-only --no-renames --diff-filter=AMR
+  <wave start>` plus `git ls-files --others --exclude-standard`, filtered to e2e test paths; `just test-affected
+  --tier e2e` is a dependency-graph superset (the slow set observed) and stays in the final tier.
+- **Carrying the list**: each handoff carries forward every admitted failure not yet cleared; the listed tests run
+  in every tier; a listed test still failing at its clearing task's wave holds that wave.
 - **Q3 (case b)**: the failing test file and the source it exercises are compared with every later `_Boundary:`;
-  uncertain means not case (b) and holds. A case (b) failure is repaired inside the causing task's boundary before
-  the final wave's report; that repair is disjoint from later waves by construction, so it may run beside them.
+  uncertain means not case (b) and holds, and an appended wave re-evaluates each admission. The repair is a task
+  appended to the final wave whose boundary is the causing task's affected paths and whose exit runs the test; it is
+  disjoint from later waves by construction, so the final wave's overlap check admits it, and the recovery replay
+  sees no out-of-order repair.
 - **Q4 (one wave)**: a one-wave graph is its own final wave; nothing new.
 - **Q5 (lighter per-leaf procedure)**: indirect-output analysis (waves step 2) is done once per tool pattern, not per
   leaf; leaves keep every write inside their literals through `uv run --frozen` (`FB-leaf-uv-run-relocks-reserved-lockfile`)
@@ -153,8 +168,11 @@ and the full change list: `target-docs.md`. Decision record: `PADR-wave-check-ti
   proposals keep their labels (this one stays `L` under the current bands; under the new bands its one-wave plan
   would read `M`, which anyone may revise later). `ADR-execution-size-screening` stands unchanged.
 - **Final-check acceptance criterion** (`FB-wave-graph-has-no-home-for-final-check-ac`): spec-tasks states that an
-  acceptance criterion proven only by the final complete set belongs to the final-wave task owning the output it
-  covers, whose `_Exit-Check:` names that check.
+  acceptance criterion proven only by the final complete set belongs to a final-wave task (the owner of the output
+  it covers when that task is in the final wave), whose `_Exit-Check:` names that check.
+- **Check leaves**: concurrent check leaves run only frozen or locked commands with their own output and cache
+  paths; the orchestrator inspects the tree again after they return and before the handoff commit.
+- **Use case**: `UC-drive-development-to-integration` extension 2a and Scenario 34 join the targets.
 - **Sequencing with `PROP-orchestration-guidance`**: no hard dependency. Its branch so far changes only its own
   status; it will add a shared orchestrator stance cited by the spec procedures. This proposal's spec-orchestrate
   step 3 cites it as the shared stance when it has landed and otherwise states the split-finer sentence on its own;

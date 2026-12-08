@@ -28,24 +28,26 @@ orchestrator's judgment suffices.
 
 - Keep the full check set at every boundary (today). Safe but serial, and it keeps the shim-or-merge pressure.
 - Tier the checks and admit only declared or recorded red tests (selected).
-- Tier the checks and also admit red lint, type and rule diagnostics. This covers more broken-by-design plans but
-  meets the commit gate's rules check (`FB-wave-commit-refused-by-repo-wide-gate`) and weakens the committed-handoff
-  recovery model.
+- Tier the checks and also admit red lint and type diagnostics. The commit gate allows them, but they mask the
+  signals the between-wave tier exists to give, and they amend the user's agreed red-handoff scope.
+- Also admit red rule and sync diagnostics. The commit gate's rules check refuses such a wave commit
+  (`FB-wave-commit-refused-by-repo-wide-gate`), which breaks the committed-handoff recovery model.
 - Fingerprinted red ledger (the failure reason must match a recorded fingerprint). More precise, but a new
   artifact and gate for a risk the final full run already catches.
 
 ## 4. Decision Outcome
 
-- Between waves the orchestrator runs the wave's declared exits, lint, type checks, affected unit and integration
-  tests and the e2e tests whose files the wave added or changed; the complete set (every declared exit, the full
-  affected e2e tier and any standalone distribution suite the repository declares) runs once at the final wave,
-  which must be fully green before the final change report. → `CAP-DLV-delivery-workflows` §3 (MUST).
+- Between waves the orchestrator runs the wave's declared exits, the carried expected-failure tests and the
+  project's fast checks (lint, type checks, affected unit and integration tests, and the e2e test files the wave
+  added, changed or renamed); the final wave runs every declared exit, whose final-wave part names the project's
+  complete verification, and must be fully green, confirmed from the journal, before the final change report. → `CAP-DLV-delivery-workflows` §3 (MUST).
 - A non-final wave MAY hand off with failing tests only when `tasks.md` declared them before dispatch by test ID
   with the later task that clears them, or when the test and the source it exercises lie outside every later
   wave's boundaries and the handoff records their IDs; any other failure, and any lint, type, rule or sync failure,
-  holds the wave. Recorded failures are repaired inside the causing task's boundary before the final wave's report.
+  holds the wave. A recorded failure is repaired by a task appended to the final wave on the causing task's paths.
   → `CAP-DLV-delivery-workflows` §3 (MUST) and `CAP-DLV-spec-bundles` §4.6.
-- The next wave's leaves receive the expected-failure list and do not fix it unless they own the clearing task.
+- Every handoff carries the uncleared expected-failure list forward; leaves receive it and do not fix a listed test
+  unless they own the clearing task.
   → `CAP-DLV-delivery-workflows` §3 (MUST).
 
 This refines, and does not reverse, the combined-exit clause of `ADR-spec-worktree-orchestrator`.
