@@ -55,14 +55,8 @@ describe('DashboardView', () => {
 		expect(screen.getByText('Test Proposal')).toBeTruthy();
 		await waitFor(() => expect(screen.getByText('CLI Issue')).toBeTruthy());
 		expect(screen.getByText('Active Worktree Session')).toBeTruthy();
-
-		// Check AI invisible guide section
-		const aiSection = document.querySelector(
-			'section[aria-label="AI Assistant Instructions and SDD Dashboard Guide"]'
-		);
-		expect(aiSection).not.toBeNull();
-		expect(aiSection?.textContent).toContain('Project SDD Dashboard');
-		expect(aiSection?.textContent).toContain('uv run devkit docs list');
+		expect(document.querySelector('[aria-label*="AI Assistant"]')).toBeNull();
+		expect(document.body.textContent).not.toContain('AI Context and Operating Guidelines');
 	});
 
 	it('calls onNavigate callback when clicking a card or action button', async () => {

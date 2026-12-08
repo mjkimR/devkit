@@ -66,6 +66,19 @@ describe('App', () => {
 		);
 		expect(reads('/api/repos/alpha/')).toEqual([]);
 	});
+
+	it('restores a stored light theme after a reload', async () => {
+		localStorage.setItem('sdd-theme', 'light');
+		try {
+			render(App);
+			await waitFor(() => expect(document.querySelector('.sdd-viewer-root')).not.toBeNull());
+			const root = document.querySelector('.sdd-viewer-root')!;
+			await waitFor(() => expect(root.getAttribute('data-theme')).toBe('light'));
+			expect(root.classList.contains('theme-light')).toBe(true);
+		} finally {
+			localStorage.removeItem('sdd-theme');
+		}
+	});
 });
 
 describe('location', () => {

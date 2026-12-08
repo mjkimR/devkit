@@ -1,8 +1,8 @@
 import { cachedResult, cacheGeneration, cacheResult } from './cache';
 import { isMilestonePath, loadMilestoneDocuments } from './milestones';
-export { isMilestonePath } from './milestones';
 import { parseBlob, type RepositoryDocument } from './documents';
-import { normalizeTree, type RepositoryDataSource } from './repository';
+import { isProposalPath } from './identity';
+import { normalizeTree, readBlobs, type RepositoryDataSource } from './repository';
 
 export interface Member {
 	id: string;
@@ -29,7 +29,7 @@ export interface Milestone {
 }
 const FINISHED = new Set(['done', 'dropped']);
 const ORDER = ['active', 'planned', 'done', 'dropped'];
-const PROPOSAL = /^docs\/proposals\/PROP-[^/]+\/proposal\.md$/;
+const MISSING = /^HTTP 404(?:\b|:)/;
 
 const text = (value: unknown) => (typeof value === 'string' ? value : '');
 const rank = (status: string) => {
@@ -38,7 +38,7 @@ const rank = (status: string) => {
 };
 
 function memberOf(doc: RepositoryDocument) {
-	if (!PROPOSAL.test(doc.path)) return null;
+	if (!isProposalPath(doc.path)) return null;
 	const id = text(doc.meta.id);
 	if (!id.startsWith('PROP-')) return null;
 	const status = text(doc.meta.status) || 'unknown';
@@ -116,7 +116,7 @@ export async function loadRoadmapDocuments(
 	) {
 		try {
 			for (const item of normalizeTree(await source.tree('docs/proposals', signal)))
-				if (item.type === 'tree' && /^docs\/proposals\/PROP-[^/]+$/.test(item.path))
+				if (item.type === 'tree' && isProposalPath(`${item.path}/proposal.md`))
 					paths.push(`${item.path}/proposal.md`);
 		} catch (error) {
 			const message = error instanceof Error ? error.message : String(error);
@@ -124,26 +124,17 @@ export async function loadRoadmapDocuments(
 		}
 	}
 	const documents: RepositoryDocument[] = [...milestones.documents];
-	for (let i = 0; i < paths.length && !signal.aborted; i += 6)
-		await Promise.all(
-			paths.slice(i, i + 6).map(async (path) => {
-				const report = (error: unknown) =>
-					errors.push(`${path}: ${error instanceof Error ? error.message : error}`);
-				let blob;
-				try {
-					blob = await source.blob(path, signal);
-				} catch (error) {
-					// A proposal directory without proposal.md is not a proposal bundle.
-					if (!signal.aborted && !/\/proposal\.md$/.test(path)) report(error);
-					return;
-				}
-				try {
-					documents.push(parseBlob(path, blob.content, blob.encoding));
-				} catch (error) {
-					report(error);
-				}
-			})
-		);
+	await readBlobs(
+		source,
+		paths,
+		signal,
+		(path, blob) => documents.push(parseBlob(path, blob.content, blob.encoding)),
+		(path, error) => {
+			const message = error instanceof Error ? error.message : String(error);
+			// A proposal directory without proposal.md is not a proposal bundle; any other failure is listed.
+			if (!MISSING.test(message)) errors.push(`${path}: ${message}`);
+		}
+	);
 	const result = { documents: documents.sort((a, b) => a.path.localeCompare(b.path)), errors };
 	if (!signal.aborted && !errors.length) cacheResult(source, branch, 'roadmap', result, generation);
 	return result;

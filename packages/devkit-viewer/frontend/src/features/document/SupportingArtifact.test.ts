@@ -4,7 +4,7 @@ import SupportingArtifact from './SupportingArtifact.svelte';
 import type { FileSource } from '../../api/repository';
 import { testSource } from '../../testing/source';
 const repository = (content: string, encoding = 'utf-8') =>
-	testSource({ blob: vi.fn(async () => ({ content, encoding })) });
+	testSource({ blob: vi.fn(async (path: string) => ({ path, content, encoding })) });
 beforeEach(() => {
 	URL.createObjectURL = vi.fn(() => `blob:test-${Math.random()}`);
 	URL.revokeObjectURL = vi.fn();
@@ -20,7 +20,11 @@ it(
 			treeRecursive: async () => ({ items: [] }),
 			blob
 		});
-		const read = vi.fn(async () => ({ content: 'SELECTED DATA', encoding: 'utf-8' }));
+		const read = vi.fn(async (path: string) => ({
+			path,
+			content: 'SELECTED DATA',
+			encoding: 'utf-8'
+		}));
 		const view = render(SupportingArtifact, {
 			source: selected(read),
 			branch: 'feature',
@@ -121,9 +125,9 @@ it(
 		let missing = true;
 		const source = {
 			...repository(''),
-			blob: vi.fn(async () => {
+			blob: vi.fn(async (path: string) => {
 				if (missing) throw new Error('HTTP 404');
-				return { content: 'Restored', encoding: 'utf-8' };
+				return { path, content: 'Restored', encoding: 'utf-8' };
 			})
 		};
 		render(SupportingArtifact, {

@@ -52,6 +52,18 @@ afterEach(() => {
 });
 
 describe('SddViewer', () => {
+	it('lets an explicit theme prop win over the stored theme', async () => {
+		localStorage.setItem('sdd-theme', 'light');
+		try {
+			render(SddViewer, { dataSource: repository(), theme: 'dark' });
+			const root = document.querySelector('.sdd-viewer-root')!;
+			await waitFor(() => expect(root.getAttribute('data-theme')).toBe('dark'));
+			expect(root.classList.contains('theme-light')).toBe(false);
+		} finally {
+			localStorage.removeItem('sdd-theme');
+		}
+	});
+
 	it('keeps a Dashboard card request in the Proposals tab', async () => {
 		const source = repository();
 		render(SddViewer, {

@@ -9,7 +9,6 @@
 		relations = [],
 		ids,
 		rendered,
-		view = '',
 		onOpen,
 		onJump,
 		onSelectDetail
@@ -21,7 +20,6 @@
 		relations: string[];
 		ids: Map<string, RepositoryDocument>;
 		rendered: Map<string, RenderedDocument>;
-		view?: string;
 		onOpen: (path: string) => void;
 		onJump: (path: string, headingId: string) => void;
 		onSelectDetail: (path: string) => void;

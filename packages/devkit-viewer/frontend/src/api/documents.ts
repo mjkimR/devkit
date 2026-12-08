@@ -4,6 +4,7 @@ import { ID_SOURCE, ID_PATTERN, documentId, identityResolver, isArtifactPath } f
 import { visibleLines } from './markdown';
 import { parseFrontmatter } from './frontmatter';
 import {
+	decodeBlobText,
 	normalizeTree,
 	type FileSource,
 	type RepositoryDataSource,
@@ -36,16 +37,7 @@ export const headingSlug = (title: string) =>
 		.replace(/\s+/g, '-');
 
 export function parseBlob(path: string, content: string, encoding: string): RepositoryDocument {
-	const raw =
-		encoding === 'utf-8'
-			? content
-			: encoding === 'base64'
-				? new TextDecoder('utf-8', { fatal: true }).decode(
-						Uint8Array.from(atob(content.replace(/\s/g, '')), (c) => c.charCodeAt(0))
-					)
-				: (() => {
-						throw new Error(`Unsupported encoding: ${encoding}`);
-					})();
+	const raw = decodeBlobText(content, encoding);
 	const parsed = parseFrontmatter(raw);
 	const meta = parsed.meta ?? {};
 	const body = parsed.body;
@@ -217,7 +209,6 @@ export function renderDocument(
 			element.removeAttribute?.(name);
 		if (node.nodeName !== 'IMG') return;
 		const image = node as Element;
-		image.removeAttribute('srcset');
 		const src = image.getAttribute('src');
 		if (!src || /^https?:/i.test(src)) return;
 		image.removeAttribute('src');
@@ -282,18 +273,6 @@ export function renderDocument(
 		} else if (!/^(?:https?:|mailto:)/i.test(href)) {
 			a.removeAttribute('href');
 			a.title = `Unavailable repository path: ${href}`;
-		}
-	}
-	for (const image of wrapper.querySelectorAll<HTMLImageElement>('img[src]')) {
-		const href = image.getAttribute('src')!;
-		const resolved = resolvePath(doc.path, href);
-		if (resolved) {
-			image.removeAttribute('src');
-			image.dataset.repoImage = resolved.path;
-			image.dataset.repoImageFragment = href.includes('#') ? href.slice(href.indexOf('#') + 1) : '';
-		} else if (!/^https?:/i.test(href)) {
-			image.removeAttribute('src');
-			image.alt = `Unavailable image: ${href}`;
 		}
 	}
 	// ID references occur both as [ID] prose and exact inline code; fenced code is untouched.

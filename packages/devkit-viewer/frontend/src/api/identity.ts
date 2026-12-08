@@ -95,3 +95,13 @@ export function identityResolver(documents: RepositoryDocument[]) {
 	};
 	return { resolve, candidates, keys: new Set([...declared.keys(), ...aliases.keys()]) };
 }
+
+/** A direct proposal anchor: `docs/proposals/PROP-<slug>/proposal.md`. */
+export const isProposalPath = (path: string) =>
+	/^docs\/proposals\/PROP-[^/]+\/proposal\.md$/.test(path);
+/** A feedback record under `docs/` or `specs/`: a Markdown file in a `feedback/` directory, not its README. */
+export const isFeedbackPath = (path: string) =>
+	/^(docs|specs)\//.test(path) &&
+	path.includes('/feedback/') &&
+	path.endsWith('.md') &&
+	!path.endsWith('/README.md');

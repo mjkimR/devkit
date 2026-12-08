@@ -25,7 +25,7 @@ function repository(files: Record<string, string>) {
 	const listing = (path: string) => ({
 		items: Object.keys(files)
 			.filter((file) => file.startsWith(path + '/'))
-			.map((file) => ({ name: file.split('/').at(-1), path: file, type: 'blob' }))
+			.map((file) => ({ name: file.split('/').at(-1)!, path: file, type: 'blob' }))
 	});
 	return testSource({
 		tree: vi.fn(async (path: string, _signal: AbortSignal) => listing(path)),

@@ -12,7 +12,7 @@ function repository(files: Record<string, string>) {
 	const list = (root: string) => ({
 		items: Object.keys(files)
 			.filter((path) => path.startsWith(root + '/'))
-			.map((path) => ({ path, name: path.split('/').at(-1), type: 'blob' }))
+			.map((path) => ({ path, name: path.split('/').at(-1)!, type: 'blob' }))
 	});
 	return testSource({
 		tree: vi.fn(async (root: string) => list(root)),

@@ -27,7 +27,7 @@ plan: PLAN-viewer-reduction
   - _Exit-Check: uv run devkit rules check --ci --base 640cebe0e_
 
 ## Wave 2
-- [ ] [T-04] Apply the surviving viewer code-sweep findings to the frontend, with tests
+- [x] [T-04] Apply the surviving viewer code-sweep findings to the frontend, with tests
   - **_Boundary**: `packages/devkit-viewer/frontend/src/`
   - _Requirements: AC-06, AC-07, AC-10_
   - _Depends-On: T-02_
@@ -70,4 +70,28 @@ Starting HEAD `90dde9ea6`; observed base `640cebe0e`; tasks T-01, T-02, T-03.
    path; every changed path lies in exactly one task boundary or is an orchestrator output.
 5. Next-wave inputs: T-04 applies V1-V7, V9, V11-V13 on the wave 1 tree (`BundleHeader` `view` prop and the
    `SddViewer` `content` local remain for V13/V3; the Dashboard sr-only block remains for V9). Release T-04.
+
+### Wave 2 / attempt 1 — green
+
+Starting HEAD `c5107144f`; observed base `640cebe0e`; task T-04.
+
+1. Changes by file and task (T-04, all under `packages/devkit-viewer/frontend/src/`): V1 `SddViewer.svelte` theme
+   prop without default, tests in `App.test.ts` and `SddViewer.test.ts`; V2 `api/documents.ts`; V3 `SddViewer.svelte`,
+   `features/document/DocumentViewer.svelte`; V4 `decodeBlobBytes`/`decodeBlobText` in `api/repository.ts` used by
+   `api/documents.ts`, `api/artifacts.ts`, `SddViewer.svelte`; V5 `api/roadmap.ts` with a test in `api/roadmap.test.ts`;
+   V6 `isProposalPath`/`isFeedbackPath` in `api/identity.ts` used by `api/roadmap.ts`, `features/dashboard/loading.ts`,
+   `features/dashboard/dashboard.ts`, `features/knowledge/KnowledgeViews.svelte`; V7 `readBlobs` in `api/repository.ts`
+   used by `api/milestones.ts`, `features/dashboard/loading.ts`, `api/roadmap.ts`; V9
+   `features/dashboard/DashboardView.svelte` and its test; V11 typed `api/repository.ts` and fixture shapes in seven
+   test files; V12 `api/roadmap.ts`, `features/dashboard/dashboard.ts`; V13 `features/knowledge/BundleHeader.svelte`.
+   Orchestrator output: `packages/devkit-viewer/src/devkit_viewer/static/` (`index.html`, page JS and CSS chunks)
+   by `uv run devkit generated regen viewer-assets`.
+2. Plan deviations and reasons: `scanDocuments` and `repositoryImages` keep their own queues (mixed tree/blob jobs;
+   per-image byte budget), and `textBytes` keeps its BOM-preserving decode; `references.ts` keeps its bundle-anchor
+   regex (not a proposal predicate); the roadmap loader uses continuous workers of six instead of fixed batches.
+3. Checks on the combined tree: `just viewer lint` exit 0; `just viewer check` 0 errors 0 warnings; `just viewer test`
+   23 files, 227 tests passed; `uv run devkit generated regen viewer-assets` regenerated 1; `uv run devkit generated
+   check` reads the committed tree and runs after this commit.
+4. Remaining issues: none.
+5. Next-wave inputs: none; whole-spec review follows.
 

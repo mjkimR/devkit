@@ -13,7 +13,7 @@
 		currentBlob = null,
 		source = null,
 		branch = 'main',
-		renderedHtml = undefined,
+		renderedHtml = '',
 		onSupportingOpen = () => {},
 		loading = false,
 		error = null,
@@ -36,7 +36,6 @@
 			path: string;
 			content: string;
 			frontmatter: Frontmatter | null;
-			html: string;
 		} | null;
 		loading?: boolean;
 		error?: string | null;
@@ -117,8 +116,8 @@
 						onOpen={onRelationOpen}
 						onReload={onReloadRelations}
 					/>{/if}
-				{#key `${currentBlob.path}-${theme}-${renderedHtml ?? currentBlob.html}`}
-					<MarkdownArticle html={renderedHtml ?? currentBlob.html} diagramAction={assets} />
+				{#key `${currentBlob.path}-${theme}-${renderedHtml}`}
+					<MarkdownArticle html={renderedHtml} diagramAction={assets} />
 				{/key}
 			{/if}
 		</div>

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { ID_PATTERN, identityResolver, isArtifactPath } from '../../api/identity';
+	import { ID_PATTERN, identityResolver, isArtifactPath, isProposalPath } from '../../api/identity';
 	import SupportingArtifact from '../document/SupportingArtifact.svelte';
 	import { tick, untrack } from 'svelte';
 	import { clearRepositoryCache } from '../../api/cache';
@@ -167,7 +167,7 @@
 	const candidates = $derived(
 		scoped.filter((d) =>
 			view === 'proposals'
-				? /^docs\/proposals\/PROP-[^/]+\/proposal\.md$/.test(d.path)
+				? isProposalPath(d.path)
 				: /^specs\/\d{4}-\d{2}\/[^/]+\/spec\.md$/.test(d.path)
 		)
 	);
@@ -478,7 +478,6 @@
 							{relations}
 							{ids}
 							{rendered}
-							{view}
 							{onOpen}
 							onJump={(path, headingId) => jump(path, headingId)}
 							onSelectDetail={(path) => {

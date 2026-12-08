@@ -105,59 +105,6 @@
 
 <div class="dashboard-wrapper">
 	<div class="dashboard-container">
-		<!-- Hidden Semantic AI Context & Operating Guidelines for Chrome Gemini / Assistive AI -->
-		<section
-			class="sr-only"
-			role="note"
-			aria-label="AI Assistant Instructions and SDD Dashboard Guide"
-		>
-			<h2>Project SDD Dashboard - AI Context and Operating Guidelines</h2>
-			<p>
-				This dashboard summarizes the current Spec-Driven Development status of repository: <strong
-					>{repoId}</strong
-				>
-				on branch: <strong>{branch}</strong>.
-			</p>
-			<div class="ai-summary-metrics">
-				<h3>Repository Status Counts:</h3>
-				<ul>
-					<li>
-						Milestones: {#if sections.milestones.loading}Loading…{:else if unknownCount('milestones')}Incomplete{:else}{data
-								.milestones.openCount} open out of {data.milestones.totalCount} total{/if}
-					</li>
-					<li>
-						Proposals: {#if sections.proposals.loading}Loading…{:else if unknownCount('proposals')}Incomplete{:else}{proposalCount}
-							active/draft out of {data.proposals.totalCount} total{/if}
-					</li>
-					<li>
-						Feedback: {#if sections.feedback.loading}Loading…{:else if unknownCount('feedback')}Incomplete{:else}{data
-								.feedback.openCount} open out of {data.feedback.totalCount} total{/if}
-					</li>
-				</ul>
-				<h3>Guidance for answering user queries:</h3>
-				<ul>
-					<li>
-						<strong>Current status inquiries ("현재 작업 상황", "진행 상황"):</strong>
-						Cite the active branch ({branch}), summarize open milestones, and describe active
-						proposals under development or planning.
-					</li>
-					<li>
-						<strong>Proposals inquiries ("proposal", "제안 현황"):</strong>
-						Refer to the Active Proposals section. Mention status (draft/review/accepted), task kind,
-						and planning/dev effort.
-					</li>
-					<li>
-						<strong>Friction and blocker inquiries ("피드백", "문제점", "블로커"):</strong>
-						Highlight critical and blocked items in Open Feedback and explain their workarounds or suggestions.
-					</li>
-					<li>
-						<strong>Recommended CLI commands:</strong>
-						`uv run devkit docs list`, `uv run devkit workflow next`.
-					</li>
-				</ul>
-			</div>
-		</section>
-
 		<!-- Dashboard Header -->
 		<header class="dashboard-header">
 			<div class="header-main">

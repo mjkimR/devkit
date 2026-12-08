@@ -1,4 +1,4 @@
-import { normalizeTree, type RepositoryDataSource, type TreeItem } from './repository';
+import { normalizeTree, readBlobs, type RepositoryDataSource, type TreeItem } from './repository';
 import { parseBlob, type DocumentIndex } from './documents';
 
 const safePath = (path: string) =>
@@ -74,20 +74,13 @@ export async function loadMilestoneDocuments(
 ): Promise<DocumentIndex & { docsEntries: TreeItem[] }> {
 	const { paths, errors, docsEntries } = await discoverMilestonePaths(source, signal);
 	const documents: DocumentIndex['documents'] = [];
-	let cursor = 0;
-	await Promise.all(
-		Array.from({ length: Math.min(6, paths.length) }, async () => {
-			while (!signal.aborted && cursor < paths.length) {
-				const path = paths[cursor++];
-				try {
-					const blob = await source.blob(path, signal);
-					documents.push(parseBlob(path, blob.content, blob.encoding));
-				} catch (error) {
-					if (!signal.aborted)
-						errors.push(`${path}: ${error instanceof Error ? error.message : String(error)}`);
-				}
-			}
-		})
+	await readBlobs(
+		source,
+		paths,
+		signal,
+		(path, blob) => documents.push(parseBlob(path, blob.content, blob.encoding)),
+		(path, error) =>
+			errors.push(`${path}: ${error instanceof Error ? error.message : String(error)}`)
 	);
 	return { documents: documents.sort((a, b) => a.path.localeCompare(b.path)), errors, docsEntries };
 }

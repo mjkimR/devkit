@@ -11,9 +11,9 @@ import { parseBlob, renderDocument, resolvePath } from './documents';
 import type { FileSource } from './repository';
 const source = (content: string, encoding = 'utf-8') =>
 	({
-		tree: async () => [],
-		treeRecursive: async () => [],
-		blob: vi.fn(async () => ({ content, encoding }))
+		tree: async () => ({ items: [] }),
+		treeRecursive: async () => ({ items: [] }),
+		blob: vi.fn(async (path: string) => ({ path, content, encoding }))
 	}) satisfies FileSource;
 beforeEach(() => {
 	URL.createObjectURL = vi.fn(() => `blob:test-${Math.random()}`);
