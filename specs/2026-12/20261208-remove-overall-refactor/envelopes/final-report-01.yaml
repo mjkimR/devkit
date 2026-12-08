@@ -1,0 +1,16 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-08T05:26:42.256838Z'
+status: completed
+summary: Removed the overall-refactor task kind and sdd-overall-refactor (no shim); classification, spec skill, spec-next, review-refactor (repository-workflow route, compressed sections 2-5 under kept headings), performance-pass override 3, moonshot contract and Planning divergence routing updated; Living Spec and two superseding ADRs written; review and reconcile findings folded.
+findings: []
+checks:
+  tests: PASS just test-affected --base 7336943f8 mode=partial 3623 passed
+  build: PASS just check; devkit generated check stale=0; devkit sync --check OK
+  lint: PASS just lint-check; devkit rules check --ci --base 7336943f8 0 errors
+diff_scope:
+  base: 8fd0c0155548a60ffbbac2667f9b028eda3df84c
+  head: 3f11074e87ef2fab3a824009c9944d42dde16b65
+activity_effort: medium
