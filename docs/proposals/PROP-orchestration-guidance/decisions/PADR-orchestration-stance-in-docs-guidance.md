@@ -48,8 +48,10 @@ extra read.
   **Orchestrator stance** draft for `CAP-DOCS-document-model` (planned) (MUST)
 - The fragments state the stance in devkit's words, name no skill and use no spec concept (Unit, wave, envelope).
   → the **Orchestrator stance wording** draft for `CAP-DOCS-document-model` (planned) (MUST)
-- Spec and adaptive-dev cite the stance as their base and keep only what their layer adds. Spec keeps literal write
-  scopes, attribution, snapshot pairs, the wave journal and envelopes. → the **Orchestrator stance as base** draft for
+- The stance applies to the agent that received the user's task, and a subagent follows its own assignment instead.
+  → the **Orchestrator stance scope** draft for `CAP-DOCS-document-model` (planned) (MUST)
+- Spec and adaptive-dev cite the stance as their base and keep only what their layer adds. Every spec-layer addition, such as
+  literal write scopes, snapshot pairs, the wave journal and the delegation depth limit, stays. → the **Orchestrator stance as base** draft for
   `CAP-HARN-agent-guidance` (planned) (MUST)
 - The owner's personal `/orchestrate` skill outside the repository stays unchanged. Overlapping text in a session that
   has both is harmless.
@@ -58,7 +60,8 @@ extra read.
 
 - Positive: every devkit-docs installation delegates and parallelizes by default, and the spec and adaptive-dev
   layers lose generic restatements.
-- Negative: every root `AGENTS.md` grows by about 450 bytes, and the stance has to fit two 300-byte fragments.
+- Negative: every root `AGENTS.md` grows by about 520 bytes, and the stance has to fit two 300-byte fragments.
+- Risk: subagents read the root `AGENTS.md` too. The scope sentence keeps leaves from fanning out again.
 - Risk: an always-on stance can push trivial lookups into subagents. `q2` settles whether the fragments state a limit.
 - Follow-up: when `PROP-wave-verification-tiers` changes `spec-orchestrate` verification, it cites the base stance
   rather than restating it.
@@ -66,5 +69,6 @@ extra read.
 ## 6. Confirmation
 
 The docs bundle integration tests under `packages/devkit-docs/tests/integration/bundles/docs/` check the fragments'
-presence, their 300-byte limit and the absence of skill names and spec terms. A review checks that spec and
+presence, their 300-byte limit, their anchor phrases (the scope sentence included) and the absence of skill names and
+spec terms. The spec bundle tests check that the cited skills and contracts carry the phrase "orchestrator stance". A review checks that spec and
 adaptive-dev cite the base instead of restating it.

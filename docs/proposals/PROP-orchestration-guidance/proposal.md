@@ -94,7 +94,8 @@ Spike results (first Planning turn, worktree HEAD `48489abd8`; evidence `envelop
 Design:
 
 - Two `docs:core` guidance fragments state the stance in devkit's words, without spec terms. Reference wording is
-  measured at 233 and 217 bytes (`target-docs.md`). They are registered as `kind = "guidance"` assets in the docs
+  measured at 233 and 285 bytes (`target-docs.md`). The second fragment ends with a scope sentence: a subagent
+  follows its own assignment instead of orchestrating, so that the always-on stance never makes a leaf fan out again. They are registered as `kind = "guidance"` assets in the docs
   bundle manifest and the `core` preset.
 - `spec-orchestrate`, `spec-delegate`, the `planning-worker` and `development-worker` contracts, the adaptive-dev
   constitution and the `adaptive-dev` skill cite the stance as their base instead of restating it
@@ -107,8 +108,8 @@ Design:
 ### Sequencing with PROP-wave-verification-tiers
 
 This proposal lands first so that the sibling's `spec-orchestrate` edits can cite the base stance. Neither proposal
-rewrites the other's lines (`MAT-orchestration-layer-map` §4). If the sibling lands first, the citations here still
-apply unchanged.
+rewrites the other's lines (`MAT-orchestration-layer-map` §4). If the sibling lands first, Development re-runs the restatement
+scan on that base, so that the sibling's new lines also cite the base stance.
 
 ### Planning decisions
 
@@ -122,7 +123,11 @@ apply unchanged.
    `AGENTS.md`.
 4. **Verification and split granularity stay with the sibling**: this proposal leaves `spec-orchestrate`'s
    between-wave verification paragraph and `CAP-DLV-delivery-workflows` rules 22 and 24 untouched.
-5. **Moonshot pass**: `MAT-orchestration-guidance-moonshot` classifies 17 divergences. Two are raised (`q2`, `q3`)
+5. **Challenger round 1 folded**: the stance is scoped to the agent that received the user's task; the spec citation
+   rule forbids restating generic points while every spec addition stays; the docs rule applies only where the root
+   guidance block is enabled; anchor phrases and the phrase "orchestrator stance" make wording and citations
+   testable; Development re-runs the restatement scan on its own base.
+6. **Moonshot pass**: `MAT-orchestration-guidance-moonshot` classifies 17 divergences. Two are raised (`q2`, `q3`)
    and one is adopted (decision 2).
 
 ## 4. Lifecycle & Retirement Criteria

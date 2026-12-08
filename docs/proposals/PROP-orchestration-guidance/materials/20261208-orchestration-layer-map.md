@@ -55,4 +55,5 @@ implementer's "Do not delegate" (`S/roles/implementer.md:14`) is a leaf boundary
 - Split granularity (P3's coarse splits) also belongs to `PROP-wave-verification-tiers`. The base stance states only
   "as finely as disjoint write scopes allow", which matches the user's settled sizing rule.
 - If this proposal lands first, the sibling's edits to `spec-orchestrate` can cite the base stance for steps 3-4. If
-  it lands second, the citations here still apply, because neither proposal rewrites the other's lines.
+  it lands second, Development re-runs the restatement scan on that base. The §3 list is pinned to HEAD `48489abd8`
+  and misses split lines the sibling adds (challenger round 1, finding 5).
