@@ -18,19 +18,6 @@ export interface RepositoryBlob {
 	encoding: string;
 	[key: string]: any;
 }
-/** A Planning source: a `plan-<slug>` worktree or local branch. */
-export interface PlanningSource {
-	id: string;
-	kind: 'worktree' | 'branch';
-	label: string;
-	slug: string;
-}
-/** Each source's `docs/proposals/PROP-<slug>/proposal.md`, read after the checkout. */
-export interface PlanningProposals {
-	sources: PlanningSource[];
-	items: (RepositoryBlob & { source: string })[];
-	errors: string[];
-}
 
 /** The local server's read-only API for one registered repository (`devkit viewer serve`). */
 export interface RepositoryDataSource {
@@ -47,15 +34,9 @@ export interface RepositoryDataSource {
 		items: RepositoryBlob[];
 		errors: string[];
 	}>;
-	/** The Planning overlay of proposals. */
-	planningProposals(signal: AbortSignal): Promise<PlanningProposals>;
-	/** Recursive metadata listing inside a Planning source's proposal directory. */
-	planningTree(source: string, path: string, signal: AbortSignal): Promise<any>;
-	/** One file of a Planning source's proposal directory. */
-	planningBlob(source: string, path: string, signal: AbortSignal): Promise<any>;
 }
 
-/** The reads the document scanner and the supporting reader use: the checkout or one Planning source. */
+/** The reads the document scanner and the supporting reader use: the checkout's tree and blob reads. */
 export type FileSource = Pick<RepositoryDataSource, 'tree' | 'treeRecursive' | 'blob'>;
 
 export function httpDataSource(base: string): RepositoryDataSource {
@@ -70,12 +51,7 @@ export function httpDataSource(base: string): RepositoryDataSource {
 		dashboardList: (section, signal) => get(`dashboard-list?${query(section)}`, signal),
 		tree: (path, signal) => get(`tree?${query(path)}`, signal),
 		treeRecursive: (path, signal) => get(`tree?${query(path)}&recursive=true`, signal),
-		blob: (path, signal) => get(`blob?${query(path)}`, signal),
-		planningProposals: (signal) => get('planning-proposals', signal),
-		planningTree: (source, path, signal) =>
-			get(`tree?${new URLSearchParams({ path, recursive: 'true', source })}`, signal),
-		planningBlob: (source, path, signal) =>
-			get(`blob?${new URLSearchParams({ path, source })}`, signal)
+		blob: (path, signal) => get(`blob?${query(path)}`, signal)
 	};
 }
 

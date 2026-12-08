@@ -1,7 +1,7 @@
 ---
 id: SPEC-viewer-reduction
 title: Trim the viewer's book, supersession panel and planning overlay
-status: planned
+status: in-progress
 created: 2026-12-08
 summary: "Remove the viewer's Living Spec book with its search, the decision-supersession panel and the Planning overlay, retire their Living Spec contracts and apply the surviving viewer code-sweep findings."
 related_capabilities: [CAP-VIEW-repository-viewer]

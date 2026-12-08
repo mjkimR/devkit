@@ -151,8 +151,8 @@ their selected actual versions (`ADR-selective-package-versions`, `ARCH-07-deplo
 - **Contents**: the server (`devkit_viewer`) and, under `frontend/`, one Svelte Vite application whose build is
   committed under `src/devkit_viewer/static/`. It is an internal tool with no published or vendored library. Node is
   needed only to change the frontend.
-- **Dependencies**: `devkit-agt`, `devkit-core` and `click`. It consumes foundation primitives,
-  distribution project support and `devkit.advisory`; it has no dependency on `devkit-docs` or `devkit-spec` code,
+- **Dependencies**: `devkit-agt`, `devkit-core`, `devkit-dist`, `devkit-advisory` and `click`, each direct. It
+  consumes foundation primitives, distribution project support and `devkit.advisory`; it has no dependency on `devkit-docs` or `devkit-spec` code,
   since the page parses the documents itself.
 - **Contracts**: `CAP-VIEW-repository-viewer`, `ADR-internal-repository-viewer`.
 

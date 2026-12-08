@@ -1,37 +1,21 @@
 <script lang="ts">
-	import {
-		ID_PATTERN,
-		identityResolver,
-		isArtifactPath,
-		isRetiredLivingSpec,
-		formalArea
-	} from '../../api/identity';
+	import { ID_PATTERN, identityResolver, isArtifactPath } from '../../api/identity';
 	import SupportingArtifact from '../document/SupportingArtifact.svelte';
-	import { planningDataSource } from '../../api/planning';
 	import { tick, untrack } from 'svelte';
 	import { clearRepositoryCache } from '../../api/cache';
 	import type { FileSource, RepositoryDataSource, TreeItem } from '../../api/repository';
 	import {
 		indexDocuments,
-		byBookArea,
 		taskProgress,
 		renderDocument,
 		documentAnchor,
-		bookGroup,
-		bookGroups,
 		namespaceOf,
 		idIndex,
 		type RepositoryDocument
 	} from '../../api/documents';
-	import {
-		loadPlanningBundle,
-		loadPlanningOverlay,
-		type PlanningOverlay
-	} from '../../api/planning';
 	import KnowledgeSidebar from './KnowledgeSidebar.svelte';
 	import BundleHeader from './BundleHeader.svelte';
 	import ChapterSection from './ChapterSection.svelte';
-	import HandbookView from './HandbookView.svelte';
 
 	let {
 		view,
@@ -41,11 +25,9 @@
 		requestedPath,
 		requestedAnchor,
 		onOpen,
-		diagrams,
-		bookRequested = false,
-		onBookRequest = undefined
+		diagrams
 	}: {
-		view: 'book' | 'proposals' | 'specs';
+		view: 'proposals' | 'specs';
 		theme: string;
 		requestedPath: string;
 		requestedAnchor: string;
@@ -53,9 +35,6 @@
 		branch: string;
 		onOpen: (path: string) => void;
 		diagrams: (node: HTMLElement) => { destroy: () => void };
-		/** Whether the Living Spec book is requested; `SddViewer` keeps the request across rail switches. */
-		bookRequested?: boolean;
-		onBookRequest?: (requested: boolean) => void;
 	} = $props();
 
 	let documents = $state<RepositoryDocument[]>([]);
@@ -73,8 +52,6 @@
 	let area = $state('');
 	let namespace = $state('all');
 	let includeCompleted = $state(false);
-	let includeRetired = $state(false);
-	let pinnedPath = $state('');
 	let requestError = $state('');
 	let activePath = $state('');
 	let history = $state<
@@ -83,7 +60,6 @@
 			anchor: string;
 			namespace: string;
 			query: string;
-			includeRetired: boolean;
 			scroll: number;
 		}[]
 	>([]);
@@ -100,7 +76,6 @@
 		branch;
 		artifact = null;
 		history = [];
-		pinnedPath = '';
 		requestError = '';
 		activePath = '';
 	});
@@ -110,21 +85,9 @@
 	let root: HTMLElement;
 	let resolvedRequest = '';
 
-	// The reading tab shows the handbook until the book is requested; Proposals and Specs always index.
-	const handbookMode = $derived(view === 'book' && !bookRequested);
-	// Index latch: set by the first indexing view or the book request for this source and branch, never reset by a
-	// view change, so Book, Proposals and Book again start one scan.
-	let latched = $state.raw<{ source: RepositoryDataSource; branch: string } | null>(null);
+	// Proposals and Specs index the checkout; a switch between them keeps the loaded index.
 	$effect(() => {
-		if (!handbookMode && source && (latched?.source !== source || latched.branch !== branch))
-			latched = { source, branch };
-	});
-	const indexed = $derived(
-		Boolean(source) && latched?.source === source && latched?.branch === branch
-	);
-
-	$effect(() => {
-		const repository = indexed ? source : null,
+		const repository = source,
 			currentBranch = branch;
 		relationReload;
 		const keep = untrack(
@@ -182,46 +145,6 @@
 		relationReload++;
 	}
 
-	// The Proposals tab overlays Planning proposals; the checkout index above never waits for them.
-	let overlay = $state.raw<PlanningOverlay | undefined>();
-	let overlayErrors = $state.raw<string[]>([]);
-	$effect(() => {
-		const repository = source,
-			wanted = view === 'proposals';
-		branch;
-		overlay = undefined;
-		overlayErrors = [];
-		if (!repository || !wanted) return;
-		const controller = new AbortController();
-		void loadPlanningOverlay(repository, controller.signal)
-			.then((result) => {
-				if (controller.signal.aborted) return;
-				overlay = result;
-				overlayErrors = result.errors;
-			})
-			.catch((error: unknown) => {
-				if (!controller.signal.aborted)
-					overlayErrors = [
-						`Planning overlay: ${error instanceof Error ? error.message : String(error)}`
-					];
-			});
-		return () => controller.abort();
-	});
-	const overlayEntries = $derived(overlay?.entries ?? {});
-	// Overlaid proposals replace their checkout copies in place; Planning-only ones join in path order.
-	const merged = $derived.by(() => {
-		const entries = Object.values(overlayEntries);
-		if (!entries.length) return documents;
-		const known = new Set(documents.map((d) => d.path));
-		return [
-			...documents.map((d) => overlayEntries[d.path]?.document ?? d),
-			...entries.filter((e) => !known.has(e.document.path)).map((e) => e.document)
-		].sort((a, b) => a.path.localeCompare(b.path, undefined, { numeric: true }));
-	});
-	const sourceLabels = $derived(
-		Object.fromEntries(Object.entries(overlayEntries).map(([path, e]) => [path, e.source.label]))
-	);
-
 	$effect(() => {
 		view;
 		query = '';
@@ -236,26 +159,11 @@
 
 	const namespaces = $derived([...new Set(documents.map(namespaceOf))].sort());
 	const scoped = $derived(
-		merged.filter(
+		documents.filter(
 			(d) => namespace === 'all' || namespaceOf(d) === namespace || namespaceOf(d) === 'global'
 		)
 	);
-	const ids = $derived(idIndex(merged));
-	const book = $derived.by(() => {
-		const matches = scoped.filter(
-			(doc) =>
-				(includeRetired || !isRetiredLivingSpec(doc)) &&
-				(!query ||
-					`${doc.title} ${doc.meta.id ?? ''} ${Array.isArray(doc.meta.aliases) ? doc.meta.aliases.filter((value: unknown) => typeof value === 'string').join(' ') : ''} ${doc.meta.summary ?? ''} ${doc.body}`
-						.toLowerCase()
-						.includes(query.toLowerCase()))
-		);
-		const pinned = merged.find((doc) => doc.path === pinnedPath);
-		if (pinned && !matches.some((doc) => doc.path === pinned.path)) matches.push(pinned);
-		return bookGroups.flatMap((group) =>
-			byBookArea(matches.filter((doc) => bookGroup(doc) === group))
-		);
-	});
+	const ids = $derived(idIndex(documents));
 	const candidates = $derived(
 		scoped.filter((d) =>
 			view === 'proposals'
@@ -284,36 +192,9 @@
 		)
 	);
 	const selected = $derived(entries.find((d) => d.path === selectedPath));
-	const selectedEntry = $derived(selected ? overlayEntries[selected.path] : undefined);
-	// An overlaid proposal's bundle is read from its own Planning source, never from the checkout.
-	let planningBundle = $state.raw<{
-		key: string;
-		documents: RepositoryDocument[];
-		errors: string[];
-	}>();
-	const bundleKey = $derived(selectedEntry ? `${selectedEntry.source.id}\n${selected!.path}` : '');
-	$effect(() => {
-		const key = bundleKey,
-			repository = source;
-		planningBundle = undefined;
-		const entry = untrack(() => selectedEntry);
-		if (!key || !repository || !entry) return;
-		const controller = new AbortController();
-		void loadPlanningBundle(repository, entry, controller.signal).then((result) => {
-			if (!controller.signal.aborted) planningBundle = { key, ...result };
-		});
-		return () => controller.abort();
-	});
-	const bundleSource = $derived(
-		selectedEntry
-			? planningBundle?.key === bundleKey && planningBundle.documents.length
-				? planningBundle.documents
-				: [selectedEntry.document]
-			: documents
-	);
 	const bundle = $derived(
 		selected
-			? bundleSource
+			? documents
 					.filter((d) =>
 						d.path.startsWith(selected.path.slice(0, selected.path.lastIndexOf('/') + 1))
 					)
@@ -335,11 +216,9 @@
 			: []
 	);
 	const detail = $derived(bundle.find((d) => d.path === detailPath) ?? selected);
-	const visibleDocs = $derived(
-		view === 'book' ? (bookRequested ? book : []) : detail ? [detail] : []
-	);
+	const visibleDocs = $derived(detail ? [detail] : []);
 	const rendered = $derived(
-		new Map(visibleDocs.map((doc) => [doc.path, renderDocument(doc, merged)]))
+		new Map(visibleDocs.map((doc) => [doc.path, renderDocument(doc, documents)]))
 	);
 	const taskDoc = $derived(bundle.find((d) => d.path.endsWith('/tasks.md')));
 	const taskChecks = $derived(taskProgress(taskDoc?.body ?? ''));
@@ -351,13 +230,13 @@
 			: []
 	);
 
-	// A request resolves once; a later overlay retries only a request no document matched yet.
+	// A request resolves once; a reloaded index retries only a request no document matched yet.
 	$effect(() => {
 		const path = requestedPath,
 			anchor = requestedAnchor,
 			currentView = view,
-			available = merged;
-		if (loading || relationLoading || !loadedContext || handbookMode) return;
+			available = documents;
+		if (loading || relationLoading || !loadedContext) return;
 		untrack(() => {
 			const key = `${currentView}\n${path}\n${anchor}`;
 			if (resolvedRequest === key) return;
@@ -367,28 +246,24 @@
 				if (path) {
 					const reason = ID_PATTERN.test(path) ? result.unavailable : 'missing';
 					requestError = `${path} — unavailable (${reason === 'missing' && errors.length ? 'index incomplete' : reason})`;
-					if (currentView === 'book') resolvedRequest = key;
 				}
 				return;
 			}
 			requestError = '';
-			if (currentView === 'book') pinnedPath = doc.path;
 			resolvedRequest = key;
-			if (currentView !== 'book') {
-				const entry = candidates.find((d) =>
-					path.startsWith(d.path.slice(0, d.path.lastIndexOf('/') + 1))
-				);
-				if (!entry) return;
-				if (entry.meta.status === 'completed') includeCompleted = true;
-				namespace = 'all';
-				status = '';
-				query = '';
-				priority = '';
-				size = '';
-				area = '';
-				selectedPath = entry.path;
-				detailPath = path;
-			}
+			const entry = candidates.find((d) =>
+				path.startsWith(d.path.slice(0, d.path.lastIndexOf('/') + 1))
+			);
+			if (!entry) return;
+			if (entry.meta.status === 'completed') includeCompleted = true;
+			namespace = 'all';
+			status = '';
+			query = '';
+			priority = '';
+			size = '';
+			area = '';
+			selectedPath = entry.path;
+			detailPath = path;
 			// A tab switch before the next tick cancels the jump, so it never resolves in another view.
 			void tick().then(() => {
 				if (view === currentView) void jump(doc.path, anchor || documentAnchor(doc.path), false);
@@ -432,13 +307,8 @@
 		};
 	}
 
-	const shownErrors = $derived([
-		...errors,
-		...overlayErrors,
-		...(planningBundle && planningBundle.key === bundleKey ? planningBundle.errors : [])
-	]);
 	const findDocument = (path: string) =>
-		bundle.find((d) => d.path === path) ?? merged.find((d) => d.path === path);
+		bundle.find((d) => d.path === path) ?? documents.find((d) => d.path === path);
 
 	async function jump(
 		path: string,
@@ -454,20 +324,14 @@
 					: documentAnchor(originPath),
 				namespace,
 				query,
-				includeRetired,
 				scroll: root?.querySelector('.reading-content')?.scrollTop ?? 0
 			});
-		if (view === 'book') pinnedPath = path;
 		requestError = '';
 		activePath = path;
 		if (!visibleDocs.some((d) => d.path === path)) {
 			const target = findDocument(path);
 			if (!target) return;
-			if (view === 'book' && bookGroup(target)) pinnedPath = path;
-			else if (
-				selected &&
-				path.startsWith(selected.path.slice(0, selected.path.lastIndexOf('/') + 1))
-			)
+			if (selected && path.startsWith(selected.path.slice(0, selected.path.lastIndexOf('/') + 1)))
 				detailPath = path;
 			else {
 				onOpen(path);
@@ -480,21 +344,6 @@
 		if (!destination) return;
 		destination.scrollIntoView({ block: 'start', behavior: 'instant' });
 		currentAnchor = anchor;
-	}
-
-	async function openRelation(path: string, originPath = activePath) {
-		if (view !== 'book') {
-			onOpen(path);
-			return;
-		}
-		const fresh = relationDocuments.find((doc) => doc.path === path);
-		if (fresh) {
-			documents = documents.some((doc) => doc.path === path)
-				? documents.map((doc) => (doc.path === path ? fresh : doc))
-				: [...documents, fresh];
-			await tick();
-		}
-		await jump(path, documentAnchor(path), true, originPath);
 	}
 
 	function linkNavigation(node: HTMLElement) {
@@ -511,7 +360,6 @@
 		if (!prior) return;
 		namespace = prior.namespace;
 		query = prior.query;
-		includeRetired = prior.includeRetired;
 		await jump(prior.path, prior.anchor || documentAnchor(prior.path), false);
 		await tick();
 		const content = root.querySelector('.reading-content');
@@ -519,13 +367,12 @@
 	}
 	function openArtifact(path: string, origin: string, fragment = '') {
 		if (!source) return;
-		const entry = view === 'book' ? undefined : selectedEntry;
 		artifactFragment = fragment;
 		artifact = {
 			path,
-			parent: String(merged.find((doc) => doc.path === origin)?.meta.id ?? origin),
-			source: entry ? planningDataSource(source, entry.source.id) : source,
-			label: entry?.source.label ?? branch,
+			parent: String(documents.find((doc) => doc.path === origin)?.meta.id ?? origin),
+			source,
+			label: branch,
 			scroll: root.querySelector('.reading-content')?.scrollTop ?? 0
 		};
 	}
@@ -559,140 +406,111 @@
 </script>
 
 <div class="knowledge" bind:this={root}>
-	{#if source && handbookMode}
-		<HandbookView
-			{source}
-			{branch}
-			{theme}
-			{diagrams}
-			onRequestBook={() => onBookRequest?.(true)}
-		/>
+	{#if errors.length}
+		<details class="index-errors">
+			<summary>{errors.length} documents failed to load</summary>
+			{#each errors as error}
+				<p>{error}</p>
+			{/each}
+		</details>
+	{/if}
+	{#if loading}
+		<p role="status">Loading documents…</p>
+	{:else if !source}
+		<p>Connect a repository to browse documents.</p>
 	{:else}
-		{#if shownErrors.length}
-			<details class="index-errors">
-				<summary>{shownErrors.length} documents failed to load</summary>
-				{#each shownErrors as error}
-					<p>{error}</p>
-				{/each}
-			</details>
-		{/if}
-		{#if loading}
-			<p role="status">Loading documents…</p>
-		{:else if !source}
-			<p>Connect a repository to browse documents.</p>
-		{:else}
-			<div class="reading-layout">
-				<KnowledgeSidebar
-					{view}
-					bind:namespace
-					{namespaces}
-					bind:query
-					bind:status
-					{statuses}
-					bind:priority
-					bind:size
-					bind:area
-					{areas}
-					bind:includeRetired
-					bind:includeCompleted
-					{book}
-					{entries}
-					sources={sourceLabels}
-					{selected}
-					{currentAnchor}
-					{rendered}
-					onJump={(path, anchor) => jump(path, anchor)}
-					onSelect={select}
-					onFiltersChanged={() => (pinnedPath = '')}
-					onHandbook={() => onBookRequest?.(false)}
-				/>
-				<main class="reading-content" use:linkNavigation>
-					{#if artifact}<SupportingArtifact
-							source={artifact.source}
-							{branch}
-							path={artifact.path}
-							parent={artifact.parent}
-							sourceLabel={artifact.label}
-							fragment={artifactFragment}
-							documents={merged}
-							{diagrams}
-							onBack={async () => {
-								const scroll = artifact?.scroll ?? 0;
+		<div class="reading-layout">
+			<KnowledgeSidebar
+				{view}
+				bind:namespace
+				{namespaces}
+				bind:query
+				bind:status
+				{statuses}
+				bind:priority
+				bind:size
+				bind:area
+				{areas}
+				bind:includeCompleted
+				{entries}
+				{selected}
+				onSelect={select}
+			/>
+			<main class="reading-content" use:linkNavigation>
+				{#if artifact}<SupportingArtifact
+						source={artifact.source}
+						{branch}
+						path={artifact.path}
+						parent={artifact.parent}
+						sourceLabel={artifact.label}
+						fragment={artifactFragment}
+						{documents}
+						{diagrams}
+						onBack={async () => {
+							const scroll = artifact?.scroll ?? 0;
+							artifact = null;
+							await tick();
+							const node = root.querySelector('.reading-content');
+							if (node) node.scrollTop = scroll;
+						}}
+						onOpen={(path, fragment) => {
+							if (documents.some((doc) => doc.path === path && !isArtifactPath(path))) {
 								artifact = null;
-								await tick();
-								const node = root.querySelector('.reading-content');
-								if (node) node.scrollTop = scroll;
+								void jump(path, documentAnchor(path) + (fragment ? '--' + fragment : ''));
+							} else if (artifact) {
+								artifactFragment = fragment ?? '';
+								if (path !== artifact.path) artifact = { ...artifact, path };
+							}
+						}}
+					/>{/if}
+				<div class:artifact-hidden={Boolean(artifact)}>
+					{#if requestError}<p role="status">{requestError}</p>
+						<button onclick={() => (requestError = '')}>Back to documents</button><button
+							onclick={reloadRelations}>Reload documents</button
+						>{/if}
+					{#if history.length}<button onclick={back}>Back to previous document</button>{/if}
+					{#if selected}
+						<BundleHeader
+							{selected}
+							{bundle}
+							{detail}
+							{taskChecks}
+							{relations}
+							{ids}
+							{rendered}
+							{view}
+							{onOpen}
+							onJump={(path, headingId) => jump(path, headingId)}
+							onSelectDetail={(path) => {
+								detailPath = path;
+								currentAnchor = '';
 							}}
-							onOpen={(path, fragment) => {
-								if (merged.some((doc) => doc.path === path && !isArtifactPath(path))) {
-									artifact = null;
-									void jump(path, documentAnchor(path) + (fragment ? '--' + fragment : ''));
-								} else if (artifact) {
-									artifactFragment = fragment ?? '';
-									if (path !== artifact.path) artifact = { ...artifact, path };
-								}
-							}}
-						/>{/if}
-					<div class:artifact-hidden={Boolean(artifact)}>
-						{#if requestError}<p role="status">{requestError}</p>
-							<button onclick={() => (requestError = '')}>Back to documents</button><button
-								onclick={reloadRelations}>Reload documents</button
-							>{/if}
-						{#if history.length}<button onclick={back}>Back to previous document</button>{/if}
-						{#if view !== 'book' && selected}
-							<BundleHeader
-								{selected}
-								{bundle}
-								{detail}
-								{taskChecks}
-								{relations}
-								{ids}
-								{rendered}
-								{view}
-								sourceLabel={selectedEntry?.source.label}
-								{onOpen}
-								onJump={(path, headingId) => jump(path, headingId)}
-								onSelectDetail={(path) => {
-									detailPath = path;
-									currentAnchor = '';
-								}}
-							/>
-						{/if}
-						{#each visibleDocs as doc, i (doc.path)}
-							{#if formalArea(doc) && (i === 0 || bookGroup(visibleDocs[i - 1]) !== bookGroup(doc) || formalArea(visibleDocs[i - 1]) !== formalArea(doc))}<h3
-								>
-									{formalArea(doc)}
-								</h3>{/if}
-							<ChapterSection
-								{doc}
-								source={view !== 'book' && selectedEntry && source
-									? planningDataSource(source, selectedEntry.source.id)
-									: source}
-								html={rendered.get(doc.path)?.html ?? ''}
-								{branch}
-								{theme}
-								{lazyDiagrams}
-								{trackHeading}
-								sourceLabel={view === 'book' ? undefined : selectedEntry?.source.label}
-								{onOpen}
-								documents={relationDocuments}
-								files={inventory}
-								onSupportingOpen={(path) => openArtifact(path, doc.path)}
-								{relationLoading}
-								relationErrors={errors}
-								onReloadRelations={reloadRelations}
-								onRelationOpen={(path) => openRelation(path, doc.path)}
-							/>
-						{/each}
-						{#if !visibleDocs.length}
-							<p class="empty">
-								{view === 'book' ? 'No documents to display.' : 'Select an item from the list.'}
-							</p>
-						{/if}
-					</div>
-				</main>
-			</div>
-		{/if}
+						/>
+					{/if}
+					{#each visibleDocs as doc (doc.path)}
+						<ChapterSection
+							{doc}
+							{source}
+							html={rendered.get(doc.path)?.html ?? ''}
+							{branch}
+							{theme}
+							{lazyDiagrams}
+							{trackHeading}
+							{onOpen}
+							documents={relationDocuments}
+							files={inventory}
+							onSupportingOpen={(path) => openArtifact(path, doc.path)}
+							{relationLoading}
+							relationErrors={errors}
+							onReloadRelations={reloadRelations}
+						/>
+					{/each}
+					{#if !visibleDocs.length}
+						<p class="empty">Select an item from the list.</p>
+					{/if}
+				</div>
+			</main>
+		</div>
 	{/if}
 </div>
 

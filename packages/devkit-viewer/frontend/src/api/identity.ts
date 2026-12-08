@@ -49,8 +49,9 @@ export const isLivingSpec = (doc: RepositoryDocument | null | undefined) =>
 /** A frontmatter status trimmed and lower-cased; '' when it is not a string. */
 export const normalizedStatus = (value: unknown) =>
 	typeof value === 'string' ? value.trim().toLowerCase() : '';
-export const isRetiredLivingSpec = (doc: RepositoryDocument | null | undefined) =>
-	isLivingSpec(doc) && normalizedStatus(doc?.meta.status) === 'retired';
+/** A decision record (`ADR-` or proposal `PADR-`); its status label shows beside the title. */
+export const isDecision = (doc: RepositoryDocument | null | undefined) =>
+	typeof doc?.meta.id === 'string' && !isArtifactPath(doc.path) && /^(ADR|PADR)-/.test(doc.meta.id);
 
 export const isFormal = (doc: RepositoryDocument | null | undefined) =>
 	Boolean(doc && !isArtifactPath(doc.path) && /^(?:DESIGN|DOMAIN|OPS)-/.test(documentId(doc)));

@@ -11,8 +11,6 @@ const checkout: Record<string, string> = {
 	'docs/proposals/PROP-b/proposal.md':
 		'---\nid: PROP-b\ntitle: Checkout B\nstatus: draft\n---\n# B\n'
 };
-const planned = '---\nid: PROP-a\ntitle: Planned A\nstatus: review\n---\n# Planned A\n';
-
 function repository(): RepositoryDataSource {
 	const listing = (path: string) => ({
 		items: Object.keys(checkout)
@@ -34,28 +32,6 @@ function repository(): RepositoryDataSource {
 						}))
 					: [],
 			errors: []
-		})),
-		planningProposals: vi.fn(async () => ({
-			sources: [
-				{ id: 'worktree:plan-a', kind: 'worktree' as const, label: 'worktree plan-a', slug: 'a' }
-			],
-			items: [
-				{
-					source: 'worktree:plan-a',
-					path: 'docs/proposals/PROP-a/proposal.md',
-					content: planned,
-					encoding: 'utf-8'
-				}
-			],
-			errors: []
-		})),
-		planningTree: vi.fn(async () => ({
-			items: [{ name: 'proposal.md', path: 'docs/proposals/PROP-a/proposal.md', type: 'blob' }]
-		})),
-		planningBlob: vi.fn(async (_source: string, path: string) => ({
-			path,
-			content: planned,
-			encoding: 'utf-8'
 		}))
 	};
 }
@@ -76,27 +52,6 @@ afterEach(() => {
 });
 
 describe('SddViewer', () => {
-	it('opens a Dashboard proposal card in the Proposals tab from the same source', async () => {
-		const source = repository();
-		render(SddViewer, {
-			dataSource: source,
-			repoId: 'repo',
-			branch: 'main'
-		});
-		await waitFor(() => expect(screen.getByText('worktree plan-a')).toBeTruthy());
-		await fireEvent.click(screen.getByText('Planned A'));
-		await waitFor(() =>
-			expect(document.querySelector('.bundle-header h1')?.textContent).toBe('Planned A')
-		);
-		expect(source.planningTree).toHaveBeenCalledWith(
-			'worktree:plan-a',
-			'docs/proposals/PROP-a',
-			expect.anything()
-		);
-		// The overlay is never cached: the Dashboard and the Proposals tab each ask for it.
-		expect(source.planningProposals).toHaveBeenCalledTimes(2);
-	});
-
 	it('keeps a Dashboard card request in the Proposals tab', async () => {
 		const source = repository();
 		render(SddViewer, {
@@ -129,10 +84,10 @@ describe('SddViewer', () => {
 		).toEqual(['Dashboard', 'Read', 'Proposals', 'Specs', 'Roadmap', 'Files']);
 	});
 
-	it('labels the reading tab Read and keeps its book id', async () => {
+	it('labels the reading tab Read with the release handbook title', async () => {
 		render(SddViewer, { dataSource: repository(), repoId: 'repo' });
 		const tab = screen.getByRole('button', { name: 'Read' });
-		expect(tab.getAttribute('title')).toBe('Handbook and Living Spec book');
+		expect(tab.getAttribute('title')).toBe('Release handbook');
 		expect(screen.queryByRole('button', { name: 'Book' })).toBeNull();
 	});
 });
@@ -171,56 +126,18 @@ describe('SddViewer reading tab', () => {
 	beforeEach(() => vi.stubGlobal('navigator', { languages: ['en'], language: 'en' }));
 	afterEach(() => localStorage.clear());
 
-	it('keeps the book request across a Dashboard visit and resets it with the branch', async () => {
-		const source = reading(false);
-		const view = render(SddViewer, { dataSource: source, repoId: 'repo' });
-		await openRead();
-		await fireEvent.click(await screen.findByRole('button', { name: 'Living Spec book' }));
-		await waitFor(() => expect(chapters()).toBe(2));
-		await fireEvent.click(screen.getByRole('button', { name: 'Dashboard' }));
-		await waitFor(() => expect(chapters()).toBe(0));
-		await fireEvent.click(screen.getByRole('button', { name: 'Read' }));
-		await waitFor(() => expect(chapters()).toBe(2));
-		expect(screen.queryByRole('button', { name: 'Living Spec book' })).toBeNull();
-
-		const scanned = source.treeRecursive.mock.calls.length + source.tree.mock.calls.length;
-		await view.rerender({ dataSource: source, repoId: 'repo', branch: 'dev' });
-		await screen.findByText(/This repository has no/);
-		await new Promise((resolve) => setTimeout(resolve, 20));
-		expect(chapters()).toBe(0);
-		expect(source.treeRecursive.mock.calls.length + source.tree.mock.calls.length).toBe(scanned);
-	});
-
-	it('drops the book request without scanning when the data source changes', async () => {
-		const first = reading(false);
-		const view = render(SddViewer, { dataSource: first, repoId: 'repo' });
-		await openRead();
-		await fireEvent.click(await screen.findByRole('button', { name: 'Living Spec book' }));
-		await waitFor(() => expect(chapters()).toBe(2));
-		const second = reading(false);
-		await view.rerender({ dataSource: second, repoId: 'repo' });
-		await screen.findByText(/This repository has no/);
-		await new Promise((resolve) => setTimeout(resolve, 20));
-		expect(chapters()).toBe(0);
-		expect(second.tree).not.toHaveBeenCalled();
-		expect(second.treeRecursive).not.toHaveBeenCalled();
-		expect(second.blob.mock.calls.map(([path]) => path)).toEqual(['handbook/manifest.json']);
-	});
-
-	it('keeps the book request across a Proposals visit', async () => {
+	it('says the repository has no handbook without a control or a document scan', async () => {
 		const source = reading(false);
 		render(SddViewer, { dataSource: source, repoId: 'repo' });
 		await openRead();
-		await fireEvent.click(await screen.findByRole('button', { name: 'Living Spec book' }));
-		await waitFor(() => expect(chapters()).toBe(2));
-		await fireEvent.click(screen.getByRole('button', { name: 'Proposals' }));
-		await waitFor(() =>
-			expect(screen.getByRole('button', { name: 'Proposals' }).getAttribute('aria-pressed')).toBe(
-				'true'
-			)
-		);
-		await openRead();
-		await waitFor(() => expect(chapters()).toBe(2));
+		await screen.findByText(/This repository has no/);
+		await new Promise((resolve) => setTimeout(resolve, 20));
+		expect(screen.queryByRole('button', { name: 'Living Spec book' })).toBeNull();
+		expect(screen.queryByRole('button', { name: 'Handbook' })).toBeNull();
+		expect(chapters()).toBe(0);
+		expect(source.tree).not.toHaveBeenCalled();
+		expect(source.treeRecursive).not.toHaveBeenCalled();
+		expect(source.blob.mock.calls.map(([path]) => path)).toEqual(['handbook/manifest.json']);
 	});
 
 	it('opens the handbook for the default path', async () => {
@@ -232,15 +149,17 @@ describe('SddViewer reading tab', () => {
 	});
 });
 
-describe('Files decision supersession', () => {
-	const initial = () => ({
+describe('Files index trigger', () => {
+	const files: Record<string, string> = {
 		'docs/decisions/old.md':
 			'---\nid: ADR-old\ntitle: Old decision\nstatus: accepted\n---\n# Old body',
 		'docs/decisions/new.md':
-			'---\nid: ADR-new\ntitle: New decision\nstatus: accepted\nsupersedes: ADR-old\n---\n# New body\n\nSupersedes in part `ADR-old`: displayed scope.',
+			'---\nid: ADR-new\ntitle: New decision\nstatus: accepted\nsupersedes: ADR-old\n---\n# New body\n\nSee [ADR-old].',
+		'docs/designs/DESIGN-x.md':
+			'---\nid: DESIGN-x\ntitle: Design X\nstatus: active\n---\n# Design body\n\nSee [ADR-old].',
 		'docs/plain.md': '# Ordinary body'
-	});
-	function fixture(files: Record<string, string>): RepositoryDataSource {
+	};
+	function fixture() {
 		const listing = (root: string) => ({
 			items: Object.keys(files)
 				.filter((path) => path.startsWith(`${root}/`))
@@ -253,113 +172,27 @@ describe('Files decision supersession', () => {
 		});
 	}
 	it(
-		'loads relations lazily, follows same-view links and does not scan ordinary/raw views',
-		{
-			tags: [
-				'CAP-VIEW-repository-viewer#surfaces',
-				'CAP-VIEW-repository-viewer#read-budget',
-				'CAP-VIEW-repository-viewer#navigation-and-safety',
-				'CAP-VIEW-repository-viewer#index-budget'
-			]
-		},
+		'requests the index only for a rendered document with formal context',
+		{ tags: ['CAP-VIEW-repository-viewer#index-budget'] },
 		async () => {
-			const files = initial(),
-				source = fixture(files);
-			const view = render(SddViewer, { dataSource: source });
+			const source = fixture();
+			render(SddViewer, { dataSource: source });
 			await openFile('docs/plain.md');
 			await screen.findByText('Ordinary body');
 			expect(source.treeRecursive).not.toHaveBeenCalled();
 			await openFile('docs/decisions/new.md');
-			await screen.findByRole('link', { name: /ADR-old — Old decision/ });
+			await screen.findByRole('heading', { name: 'New body' });
+			await new Promise((resolve) => setTimeout(resolve, 20));
+			expect(source.treeRecursive).not.toHaveBeenCalled();
+			expect(screen.queryByText(/Supersedes|Superseded by|Proposed supersession/)).toBeNull();
+			expect(screen.queryByRole('link', { name: /ADR-old/ })).toBeNull();
+			await openFile('docs/designs/DESIGN-x.md');
+			await screen.findByRole('link', { name: '[ADR-old]' });
 			expect(source.treeRecursive).toHaveBeenCalledTimes(2);
-			await fireEvent.click(screen.getByRole('link', { name: /ADR-old — Old decision/ }));
-			await screen.findByRole('heading', { name: 'Old body' });
 			await fireEvent.click(screen.getByRole('button', { name: /Raw/ }));
 			await openFile('docs/decisions/new.md');
 			await screen.findByRole('button', { name: /Preview/ });
-			expect(document.querySelector('.supersession-summary')).toBeNull();
 			expect(source.treeRecursive).toHaveBeenCalledTimes(2);
-		}
-	);
-	it(
-		'keeps the displayed subject aligned within cache TTL and on relation-only reload',
-		{ tags: ['CAP-VIEW-repository-viewer#freshness'] },
-		async () => {
-			const files: Record<string, string> = initial(),
-				source = fixture(files);
-			const view = render(SddViewer, { dataSource: source });
-			await openFile('docs/decisions/new.md');
-			await screen.findByRole('link', { name: /ADR-old — Old decision/ });
-			await openFile('docs/plain.md');
-			await screen.findByText('Ordinary body');
-			files['docs/decisions/new.md'] = files['docs/decisions/new.md'].replace(
-				'displayed scope.',
-				'saved scope.'
-			);
-			await openFile('docs/decisions/new.md');
-			await waitFor(() =>
-				expect(document.querySelector('.replacement-text')?.textContent).toBe('saved scope.')
-			);
-			files['docs/decisions/new.md'] = files['docs/decisions/new.md'].replace(
-				'saved scope.',
-				'newer unseen scope.'
-			);
-			await fireEvent.click(screen.getByRole('button', { name: 'Reload relations' }));
-			await waitFor(() => expect(screen.queryByText('Loading supersession relations…')).toBeNull());
-			expect(document.querySelector('.replacement-text')?.textContent).toBe('saved scope.');
-			expect(document.querySelector('.markdown-body')?.textContent).toContain('saved scope.');
-		}
-	);
-	it(
-		'keeps the body usable on partial reads and retries failed paths',
-		{ tags: ['CAP-VIEW-repository-viewer#loading-and-uncertainty'] },
-		async () => {
-			const files = initial(),
-				source = fixture(files),
-				blob = source.blob;
-			let denied = true;
-			source.blob = vi.fn(async (...args) => {
-				if (args[0] === 'docs/decisions/old.md' && denied) throw new Error('denied');
-				return blob(args[0], args[1]);
-			});
-			render(SddViewer, { dataSource: source });
-			await openFile('docs/decisions/new.md');
-			await screen.findByRole('heading', { name: 'New body' });
-			await screen.findByText(/Incomplete/);
-			expect(screen.getByText('docs/decisions/old.md: denied')).toBeTruthy();
-			denied = false;
-			await fireEvent.click(screen.getByRole('button', { name: 'Reload relations' }));
-			await screen.findByRole('link', { name: /ADR-old — Old decision/ });
-			expect(screen.queryByText(/Incomplete/)).toBeNull();
-		}
-	);
-	it(
-		'does not publish an old source scan after switching repositories',
-		{ tags: ['CAP-VIEW-repository-viewer#freshness'] },
-		async () => {
-			const files = initial(),
-				first = fixture(files),
-				original = first.treeRecursive!;
-			let release!: () => void;
-			const pending = new Promise<void>((resolve) => (release = resolve));
-			first.treeRecursive = vi.fn(async (...args) => {
-				await pending;
-				return original(args[0], args[1]);
-			});
-			const view = render(SddViewer, { dataSource: first });
-			await openFile('docs/decisions/new.md');
-			await screen.findByText('Loading supersession relations…');
-			const secondFiles = initial();
-			secondFiles['docs/decisions/new.md'] = secondFiles['docs/decisions/new.md']
-				.replaceAll('ADR-old', 'ADR-other')
-				.replace('displayed scope.', 'second source.');
-			const second = fixture(secondFiles);
-			await view.rerender({ dataSource: second });
-			await screen.findByText('ADR-other (missing target)');
-			release();
-			await new Promise((resolve) => setTimeout(resolve, 20));
-			expect(document.querySelector('.replacement-text')?.textContent).toBe('second source.');
-			expect(screen.queryByRole('link', { name: /ADR-old — Old decision/ })).toBeNull();
 		}
 	);
 });

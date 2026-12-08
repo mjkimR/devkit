@@ -9,10 +9,10 @@
 		type DocumentIndex
 	} from './api/documents';
 	import { clearRepositoryCache } from './api/cache';
-	import { isDecision } from './features/document/supersession';
 	import { tick, untrack, type Snippet } from 'svelte';
 
 	import KnowledgeViews from './features/knowledge/KnowledgeViews.svelte';
+	import HandbookView from './features/knowledge/HandbookView.svelte';
 	import RoadmapView from './features/roadmap/RoadmapView.svelte';
 	import DashboardView from './features/dashboard/DashboardView.svelte';
 	import ViewerHeader from './components/shared/ViewerHeader.svelte';
@@ -59,8 +59,8 @@
 		}
 	});
 
-	// The page opens on the Dashboard; `book` is the Read tab.
-	type ViewerView = 'dashboard' | 'files' | 'book' | 'proposals' | 'specs' | 'roadmap';
+	// The page opens on the Dashboard; `read` is the Read tab (the release handbook).
+	type ViewerView = 'dashboard' | 'files' | 'read' | 'proposals' | 'specs' | 'roadmap';
 	let view = $state<ViewerView>('dashboard');
 	let currentPath = $state('docs/');
 
@@ -100,7 +100,7 @@
 			view === 'files' &&
 			!rawMode &&
 			!currentBlob?.path.startsWith('handbook/') &&
-			(isDecision(subject) || hasFormalContext(subject));
+			hasFormalContext(subject);
 		relationReload;
 		const controller = new AbortController();
 		relationIndex = { documents: [], errors: [] };
@@ -159,14 +159,6 @@
 		path: '',
 		anchor: ''
 	});
-	// The Living Spec book is computed only on request; the request lives as long as this viewer, survives rail
-	// switches and holds only for the source and branch it was made for, so a switch drops it in the same update,
-	// before any view could index the new branch.
-	let bookRequest = $state.raw<{ source: RepositoryDataSource; branch: string } | null>(null);
-	const bookRequested = $derived(bookRequest?.source === source && bookRequest?.branch === branch);
-	const setBookRequested = (requested: boolean) => {
-		bookRequest = requested ? { source, branch } : null;
-	};
 	const requestFor = (current: string) =>
 		!knowledgeRequest.view || knowledgeRequest.view === current
 			? knowledgeRequest
@@ -381,12 +373,18 @@
 						}}
 					/>
 				</div>
+			{:else if view === 'read'}
+				<div class="knowledge-host read-host">
+					{#if source}
+						<HandbookView {source} {branch} theme={themeState.current} diagrams={diagramRenderer} />
+					{:else}
+						<p>Connect a repository to browse documents.</p>
+					{/if}
+				</div>
 			{:else if view !== 'files'}
 				<div class="knowledge-host">
 					<KnowledgeViews
 						{view}
-						{bookRequested}
-						onBookRequest={setBookRequested}
 						{source}
 						{branch}
 						theme={themeState.current}
@@ -605,6 +603,10 @@
 		display: flex;
 		flex-direction: column;
 		overflow: hidden;
+	}
+
+	.read-host {
+		color: var(--text-primary);
 	}
 
 	.viewer-layout {

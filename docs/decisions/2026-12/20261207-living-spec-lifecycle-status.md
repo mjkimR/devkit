@@ -91,7 +91,7 @@ Chosen: one `planned | active | retired` vocabulary, `retired` terminal, and exe
 - Release handbook coverage omits `planned` and `retired` capabilities and use cases.
   → `CAP-DLV-release-handbook#coverage` (MUST).
 - The viewer hides retired documents of every Living Spec kind until Include retired is selected and labels the
-  three statuses. → `CAP-VIEW-repository-viewer#retirement` and `CAP-VIEW-repository-viewer#living-spec-status-labels`
+  three statuses. → `CAP-VIEW-repository-viewer#living-spec-status-labels`
   (MUST).
 
 Supersedes in part `ADR-formal-role-document-identities`: the clause making draft/active/retired the strict role vocabulary.

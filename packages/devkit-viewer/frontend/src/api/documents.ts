@@ -1,14 +1,6 @@
 import { marked } from 'marked';
 import DOMPurify from 'dompurify';
-import {
-	ID_SOURCE,
-	ID_PATTERN,
-	documentId,
-	identityResolver,
-	isArtifactPath,
-	formalArea,
-	localDocsPath
-} from './identity';
+import { ID_SOURCE, ID_PATTERN, documentId, identityResolver, isArtifactPath } from './identity';
 import { visibleLines } from './markdown';
 import { parseFrontmatter } from './frontmatter';
 import {
@@ -335,54 +327,6 @@ export function renderDocument(
 	return { html: wrapper.innerHTML, headings };
 }
 
-// Steering documents are ID-free project background, not a document kind, so the group is a viewer literal: every
-// file under docs/steering/ and a package glossary (docs/packages/<name>/glossary.md).
-const STEERING = 'Steering';
-
-export function bookGroup(doc: RepositoryDocument) {
-	const path = localDocsPath(doc.path);
-	if (
-		!path.startsWith('docs/') ||
-		/\/(proposals|materials)\//.test(path) ||
-		/\/README\.md$/i.test(path) ||
-		isArtifactPath(path)
-	)
-		return null;
-	if (path.startsWith('docs/steering/') || /^docs\/packages\/[^/]+\/glossary\.md$/.test(doc.path))
-		return STEERING;
-	for (const [directory, title] of [
-		['architecture', 'Architecture'],
-		['domain', 'Domain'],
-		['designs', 'Designs'],
-		['operations', 'Operations'],
-		['capabilities', 'Capabilities'],
-		['usecases', 'Use Cases'],
-		['ux', 'UX'],
-		['decisions', 'Decisions'],
-		['development', 'Development']
-	]) {
-		if (path.startsWith(`docs/${directory}/`)) return title;
-	}
-	return 'Overview';
-}
-export const bookGroups = [
-	'Overview',
-	'Architecture',
-	'Domain',
-	'Capabilities',
-	'Use Cases',
-	'UX',
-	'Designs',
-	'Operations',
-	STEERING,
-	'Decisions',
-	'Development'
-];
-export function byBookArea(documents: RepositoryDocument[]) {
-	return [...documents].sort(
-		(a, b) => formalArea(a).localeCompare(formalArea(b)) || a.path.localeCompare(b.path)
-	);
-}
 export const namespaceOf = (doc: RepositoryDocument) =>
 	doc.path.match(/^docs\/packages\/([^/]+)\//)?.[1] ?? String(doc.meta.namespace ?? 'global');
 

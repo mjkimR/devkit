@@ -1,9 +1,9 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import KnowledgeViews from './KnowledgeViews.svelte';
+import HandbookView from './HandbookView.svelte';
+import SddViewer from '../../SddViewer.svelte';
 import type { RepositoryDataSource } from '../../api/repository';
 import { testSource } from '../../testing/source';
-import { bookGroup, bookGroups, documentAnchor, parseBlob } from '../../api/documents';
 
 const doc = (id: string, title: string) =>
 	`---\nid: ${id}\ntitle: ${title}\nstatus: active\n---\n# ${title}\n`;
@@ -66,25 +66,22 @@ const blobs = (source: Source) => source.blob.mock.calls.map(([path]) => path);
 const scans = (source: Source) =>
 	[...source.tree.mock.calls, ...source.treeRecursive.mock.calls].map(([path]) => path);
 
-const props = (source: RepositoryDataSource, extra: Record<string, unknown> = {}) => ({
-	view: 'book' as const,
-	source,
-	branch: 'main',
-	theme: 'dark',
-	requestedPath: '',
-	requestedAnchor: '',
-	onOpen: vi.fn(),
-	diagrams: () => ({ destroy() {} }),
-	...extra
-});
-/** Renders the reading tab with the book request held by its parent, as `SddViewer` holds it. */
-function renderViews(source: RepositoryDataSource, extra: Record<string, unknown> = {}) {
-	const view = render(KnowledgeViews, {
-		...props(source, extra),
-		onBookRequest: (bookRequested: boolean) => void view.rerender({ bookRequested })
+/** Renders the Read tab's view on its own. */
+function renderViews(source: RepositoryDataSource) {
+	return render(HandbookView, {
+		source,
+		branch: 'main',
+		theme: 'dark',
+		diagrams: () => ({ destroy() {} })
 	});
-	return view;
 }
+/** Opens the Read tab of the whole viewer, as a reader does. */
+async function openReadTab(source: RepositoryDataSource) {
+	render(SddViewer, { dataSource: source, repoId: 'repo' });
+	await fireEvent.click(screen.getByRole('button', { name: 'Read' }));
+}
+const documentReads = (source: Source) =>
+	blobs(source).filter((path) => /^(docs|specs)\//.test(path));
 const pageTitle = () => document.querySelector('.handbook-page h1')?.textContent;
 
 beforeEach(() => {
@@ -107,10 +104,10 @@ afterEach(() => {
 describe('reading tab: handbook first', () => {
 	it(
 		'opens the handbook within the read budget and renders no chapter',
-		{ tags: ['CAP-VIEW-repository-viewer#read-budget', 'CAP-VIEW-repository-viewer#index-budget'] },
+		{ tags: ['CAP-VIEW-repository-viewer#index-budget'] },
 		async () => {
 			const source = repository({ ...living, ...handbook });
-			renderViews(source);
+			await openReadTab(source);
 			await waitFor(() => expect(pageTitle()).toBe('devkit handbook'));
 			await waitFor(() =>
 				expect(document.querySelector('.handbook-header')?.getAttribute('data-staleness')).toBe(
@@ -125,20 +122,25 @@ describe('reading tab: handbook first', () => {
 				'handbook/manifest.json'
 			]);
 			expect(scans(source)).toEqual([]);
+			expect(documentReads(source)).toEqual([]);
 			expect(document.querySelector('section.chapter')).toBeNull();
+			expect(screen.queryByRole('button', { name: 'Living Spec book' })).toBeNull();
+			expect(screen.queryByRole('button', { name: 'Handbook' })).toBeNull();
 			expect(screen.getByRole('button', { name: 'Handbook home' })).toBeTruthy();
 			expect(screen.getByRole('button', { name: 'Journeys' })).toBeTruthy();
 		}
 	);
 
-	it('shows the absence and the book control after one read', async () => {
+	it('shows the absence without a book control after one read', async () => {
 		const source = repository(living);
-		renderViews(source);
+		await openReadTab(source);
 		await screen.findByText(/This repository has no/);
 		expect(document.querySelector('.handbook-absent code')?.textContent).toBe(
 			'handbook/manifest.json'
 		);
-		expect(screen.getByRole('button', { name: 'Living Spec book' })).toBeTruthy();
+		await new Promise((resolve) => setTimeout(resolve, 20));
+		expect(screen.queryByRole('button', { name: 'Living Spec book' })).toBeNull();
+		expect(screen.queryByRole('button', { name: 'Handbook' })).toBeNull();
 		expect(blobs(source)).toEqual(['handbook/manifest.json']);
 		expect(scans(source)).toEqual([]);
 	});
@@ -147,15 +149,16 @@ describe('reading tab: handbook first', () => {
 		['HTTP 500: Server Error', undefined, 'HTTP 500'],
 		[undefined, '{', 'not valid JSON'],
 		[undefined, '{"tag": "v1.0.0", "langs": ["ko"]}', '"langs" including "en"']
-	])('shows a manifest failure with the control (%s %s)', async (failure, content, shown) => {
+	])('shows a manifest failure without a book control (%s %s)', async (failure, content, shown) => {
 		const files = content ? { ...living, 'handbook/manifest.json': content } : living;
 		const source = repository(files, failure);
 		renderViews(source);
 		await waitFor(() =>
 			expect(document.querySelector('.handbook-error')?.textContent).toContain(shown)
 		);
-		expect(screen.getByRole('button', { name: 'Living Spec book' })).toBeTruthy();
+		expect(screen.queryByRole('button', { name: 'Living Spec book' })).toBeNull();
 		expect(scans(source)).toEqual([]);
+		expect(documentReads(source)).toEqual([]);
 	});
 
 	it.each([
@@ -178,76 +181,9 @@ describe('reading tab: handbook first', () => {
 		expect(Boolean(shown)).toBe(note);
 		if (note) {
 			expect(shown!.textContent).toContain('0.1.5');
-			expect(shown!.textContent).toContain('Living Spec book shows the current contracts');
+			expect(shown!.textContent).toContain('Files shows the current contracts under docs/');
 			expect(shown!.getAttribute('role')).toBe('note');
 		}
-	});
-});
-
-describe('reading tab: the book on request', () => {
-	const expectedChapters = () => {
-		const documents = Object.entries(living).map(([path, raw]) => parseBlob(path, raw, 'utf-8'));
-		return bookGroups.flatMap((group) =>
-			documents
-				.filter((d) => bookGroup(d) === group)
-				.sort((a, b) => a.path.localeCompare(b.path, undefined, { numeric: true }))
-				.map((d) => documentAnchor(d.path))
-		);
-	};
-
-	it('computes nothing before the control, also after Proposals indexed, and scans once', async () => {
-		const source = repository({ ...living, ...handbook });
-		const view = renderViews(source);
-		await waitFor(() => expect(pageTitle()).toBe('devkit handbook'));
-		expect(blobs(source).filter((p) => /^(docs|specs)\//.test(p))).toEqual([]);
-
-		await view.rerender(props(source, { view: 'proposals' }));
-		await screen.findByText('Proposal A');
-		const indexed = source.blob.mock.calls.length;
-
-		await view.rerender(props(source, { view: 'book' }));
-		await waitFor(() => expect(pageTitle()).toBe('devkit handbook'));
-		expect(document.querySelector('section.chapter')).toBeNull();
-		expect(
-			blobs(source)
-				.slice(indexed)
-				.filter((p) => /^(docs|specs)\//.test(p))
-		).toEqual([]);
-
-		await fireEvent.click(screen.getByRole('button', { name: 'Living Spec book' }));
-		await waitFor(() =>
-			expect(document.querySelectorAll('section.chapter').length).toBeGreaterThan(0)
-		);
-		expect(scans(source).filter((p) => p === 'docs')).toEqual(['docs']);
-		expect(scans(source).filter((p) => p === 'specs')).toEqual(['specs']);
-	});
-
-	it('renders the same chapters in the same order once computed', async () => {
-		const source = repository({ ...living, ...handbook });
-		renderViews(source, { bookRequested: true });
-		await waitFor(() =>
-			expect(document.querySelectorAll('section.chapter').length).toBeGreaterThan(0)
-		);
-		expect([...document.querySelectorAll('section.chapter')].map((s) => s.id)).toEqual(
-			expectedChapters()
-		);
-		expect(blobs(source)).not.toContain('handbook/manifest.json');
-	});
-
-	it('returns to the handbook from the book without dropping the index', async () => {
-		const source = repository({ ...living, ...handbook });
-		renderViews(source, { bookRequested: true });
-		await waitFor(() =>
-			expect(document.querySelectorAll('section.chapter').length).toBeGreaterThan(0)
-		);
-		await fireEvent.click(screen.getByRole('button', { name: 'Handbook' }));
-		await waitFor(() => expect(pageTitle()).toBe('devkit handbook'));
-		expect(document.querySelector('section.chapter')).toBeNull();
-		await fireEvent.click(screen.getByRole('button', { name: 'Living Spec book' }));
-		await waitFor(() =>
-			expect(document.querySelectorAll('section.chapter').length).toBeGreaterThan(0)
-		);
-		expect(scans(source).filter((p) => p === 'docs')).toEqual(['docs']);
 	});
 });
 
@@ -323,27 +259,5 @@ describe('reading tab: handbook navigation', () => {
 		vi.stubGlobal('navigator', { languages: ['ko-KR'], language: 'ko-KR' });
 		renderViews(repository(handbook));
 		await waitFor(() => expect(pageTitle()).toBe('devkit 핸드북'));
-	});
-});
-
-describe('book groups: steering documents', () => {
-	const group = (path: string) => bookGroup(parseBlob(path, '# Page\n', 'utf-8'));
-
-	it('groups every steering file and a package glossary under Steering', () => {
-		expect(group('docs/steering/glossary.md')).toBe('Steering');
-		expect(group('docs/steering/product.md')).toBe('Steering');
-		expect(group('docs/packages/example/glossary.md')).toBe('Steering');
-		expect(bookGroups).toContain('Steering');
-		expect(bookGroups).not.toContain('Glossary');
-	});
-
-	it('groups UX documents after use cases', () => {
-		expect(group('docs/ux/account/UX-login.md')).toBe('UX');
-		expect(group('docs/packages/example/ux/account/UX-pick.md')).toBe('UX');
-		expect(bookGroups.indexOf('UX')).toBe(bookGroups.indexOf('Use Cases') + 1);
-	});
-
-	it('no longer treats docs/glossary.md specially', () => {
-		expect(group('docs/glossary.md')).toBe('Overview');
 	});
 });

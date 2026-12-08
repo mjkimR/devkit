@@ -5,11 +5,10 @@ summary: "A developer inspects applied ADR replacement scope or proposed PADR re
 area: viewer
 primary_actor: Developer reading repository
 supporting_actors: []
-status: active
+status: retired
 capabilities: [CAP-VIEW-repository-viewer]
 entrypoints:
   - packages/devkit-viewer/frontend/src/SddViewer.svelte
-  - packages/devkit-viewer/frontend/src/features/document/SupersessionSummary.svelte
   - packages/devkit-viewer/frontend/src/features/knowledge/KnowledgeViews.svelte
 ---
 

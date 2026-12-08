@@ -1,15 +1,15 @@
 <script lang="ts">
 	let {
-		view = $bindable<'dashboard' | 'files' | 'book' | 'proposals' | 'specs' | 'roadmap'>(
+		view = $bindable<'dashboard' | 'files' | 'read' | 'proposals' | 'specs' | 'roadmap'>(
 			'dashboard'
 		)
 	}: {
-		view?: 'dashboard' | 'files' | 'book' | 'proposals' | 'specs' | 'roadmap';
+		view?: 'dashboard' | 'files' | 'read' | 'proposals' | 'specs' | 'roadmap';
 	} = $props();
 
 	const tabs = [
 		{ id: 'dashboard', label: 'Dashboard', icon: '📊', title: 'Status Dashboard' },
-		{ id: 'book', label: 'Read', icon: '📖', title: 'Handbook and Living Spec book' },
+		{ id: 'read', label: 'Read', icon: '📖', title: 'Release handbook' },
 		{ id: 'proposals', label: 'Proposals', icon: '💡', title: 'Proposals' },
 		{ id: 'specs', label: 'Specs', icon: '📋', title: 'Feature Specs' },
 		{ id: 'roadmap', label: 'Roadmap', icon: '🗺️', title: 'Roadmap' },

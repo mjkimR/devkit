@@ -3,7 +3,6 @@
 	import { repositoryImages } from '../../api/artifacts';
 	import type { RepositoryDataSource, TreeItem } from '../../api/repository';
 	import FrontmatterHeader from './FrontmatterHeader.svelte';
-	import SupersessionSummary from './SupersessionSummary.svelte';
 	import type { RepositoryDocument } from '../../api/documents';
 	import MarkdownArticle from './MarkdownArticle.svelte';
 	import RawViewer from './RawViewer.svelte';
@@ -113,13 +112,6 @@
 						documents={relationDocuments}
 						files={relationFiles}
 						onSupportingOpen={(path) => onSupportingOpen(path, '')}
-						loading={relationLoading}
-						errors={relationErrors}
-						onOpen={onRelationOpen}
-						onReload={onReloadRelations}
-					/><SupersessionSummary
-						subject={relationSubject}
-						documents={relationDocuments}
 						loading={relationLoading}
 						errors={relationErrors}
 						onOpen={onRelationOpen}
