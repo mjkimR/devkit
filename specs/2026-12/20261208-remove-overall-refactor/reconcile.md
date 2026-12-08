@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-remove-overall-refactor
-status: pending
+status: resolved
 targets:
   - file: docs/capabilities/delivery/CAP-DLV-delivery-workflows.md
     resolution: modified

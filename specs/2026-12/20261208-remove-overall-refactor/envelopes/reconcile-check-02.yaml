@@ -1,0 +1,15 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-08T05:22:48.819937Z'
+status: completed
+summary: 'Developer verified the reconcile-check-01 fixes: UC-speed-up-selected-slow-operations and CAP-DLV-performance-pass#reviewer-brief now name a reviewer without the fresh-reviewer or self-review alternative, both are targets, the domain path is docs/domain; rules check clean; no live capability or use case of review-refactor or performance-pass still names a fresh reviewer or self-review.'
+findings: []
+assumptions:
+- Self-verification of fixes after the initial reconcile-reviewer pass, as the medium policy allows; the fix scope did not expand beyond the two findings
+checks: {}
+diff_scope:
+  base: 37dc1a849d9c9dddb09b4830f492222cb9ca0e78
+  head: 0af0a2bbdedd7abe884144a64488aa6b67279be8
+activity_effort: medium
