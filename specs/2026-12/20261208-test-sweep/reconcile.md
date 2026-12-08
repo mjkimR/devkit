@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-test-sweep
-status: pending
+status: resolved
 targets: []
 formal_docs:
   design: "none: the diff changes test code, test support, pytest and pyright paths and one call-time default in scripts/releases/prepare.py; no DESIGN document describes a test module, test support or the release preparation script"
@@ -42,8 +42,11 @@ resolves its default builder when called instead of at definition time, with unc
   F7.1 asserts the target file and message; the wave 1 leaves ran each mutation (fails under mutation, passes on the
   product).
 - AC-02: each listed finding asserts one exact outcome (review-01 contract lens); F1.3 times only the lock wait.
-- AC-03: the touched timing and date tests passed 20 of 20 loops on the final tree; no budget, timeout or retry was
-  raised and the X6 guard is unchanged.
+- AC-03: after the review-01 fixes (`a5afab898`, whose test tree is the final one), every touched timing and date
+  target passed 20 of 20 runs: the isolated execution lifecycle file, the base-advance lock test, the integration
+  pull-request and CLI files, the gate interrupted run, the workflow handoff ask flow, the three proposal handoff merge
+  tests, the kind table file, the `spec_format` rule tests and the two viewer frontend files. No budget, timeout or
+  retry was raised and the X6 guard is unchanged.
 - AC-04: F1.1 memoizes only the root `Workspace`; templates are copied before any write; the wheel cache keys on
   content, mode bits and the build environment; one uncached rebuild-equality test remains; `prepare.py` resolves
   its builder at call time.

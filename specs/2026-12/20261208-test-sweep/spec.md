@@ -2,7 +2,7 @@
 id: SPEC-test-sweep
 title: Test suite cleanup from the code-sweep tests audit
 summary: 'Applies the verified test-suite findings of the code-sweep tests audit: tests that prove nothing are fixed or removed, flaky timing is made deterministic, repeated expensive setup is cached, duplicated test helpers are shared and misplaced tests move to their tier.'
-status: in-progress
+status: completed
 created: 2026-12-08
 related_capabilities: []
 related_usecases: []
