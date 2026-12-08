@@ -1,0 +1,44 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-08T05:56:56.133503Z'
+status: completed
+summary: 'The spec layer covers all five stance points at write-scope and recovery level; it is weaker on feel: sequential defaults, coarse splits and verification kept with the orchestrator, which PROP-wave-verification-tiers targets. Six places restate a generic stance and can cite a shared base.'
+findings:
+- issue: 'P1 delegate: covered by spec-orchestrate (split, keep decisions) and writing leaves that do not delegate; weakened where the orchestrator runs shared formatting, builds and every required exit and the Host fixes review findings'
+  evidence: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-orchestrate/SKILL.md.jinja:13,19,34; packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-delegate/SKILL.md:50; packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/roles/implementer.md:14
+  suggested_action: Cite the base for the delegation stance; leave verification ownership to PROP-wave-verification-tiers
+  resolution: open
+- issue: 'P2 lean context: covered by one line per unit and payload-not-narrative; the Host reads committed diffs and range evidence by design'
+  evidence: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-orchestrate/SKILL.md.jinja:24; packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-delegate/SKILL.md:33,44
+  suggested_action: Keep diff inspection as a spec addition; cite the base for the lean-context line
+  resolution: open
+- issue: 'P3 parallelize: the main gap; unmarked tasks checklists are sequential, future evidence serializes before handoff, localized changes keep one reviewer'
+  evidence: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-tasks/SKILL.md:33; packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-orchestrate/SKILL.md.jinja:14; packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/review-loop.md:93
+  suggested_action: Leave split granularity to PROP-wave-verification-tiers; the base states the stance only
+  resolution: open
+- issue: 'P4 conflicts: covered strongly (canonical-path overlap check, literal scopes, union check, snapshot pairs); the stance has no equivalent'
+  evidence: docs/capabilities/delivery/CAP-DLV-delivery-workflows.md:262-268; docs/capabilities/delivery/CAP-DLV-delivery-roles.md:50-61
+  suggested_action: Keep all of it as the spec layer
+  resolution: open
+- issue: 'P5 no duplication: covered by wait-for-every-nested-role; the orchestrator rerunning exits on the combined tree reads as duplication but is an independence check'
+  evidence: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/development-worker.md.jinja:38-39; packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-orchestrate/SKILL.md.jinja:34
+  suggested_action: Distinguish independence checks from redone work in the spec citation
+  resolution: open
+- issue: Six generic restatements can cite the base (worker wait lines, concurrent scouts, implementer do-not-delegate, spec-orchestrate split and one-line rules, spec-delegate payload line, spec-review rerun-only-missing)
+  evidence: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/planning-worker.md.jinja:33-34; packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/development-worker.md.jinja:38-39; packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-orchestrate/SKILL.md.jinja:14,24; packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-delegate/SKILL.md:33; packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-review/SKILL.md:42
+  suggested_action: Replace each with a citation of the base stance and keep only the spec addition
+  resolution: open
+- issue: Both proposals would edit the spec-orchestrate verification paragraph (SKILL.md.jinja:34) and rule 22 wording
+  evidence: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-orchestrate/SKILL.md.jinja:34; docs/capabilities/delivery/CAP-DLV-delivery-workflows.md:269-272; docs/proposals/PROP-wave-verification-tiers/proposal.md
+  suggested_action: This proposal leaves that paragraph and rule 22 untouched; only PROP-wave-verification-tiers edits them
+  resolution: open
+assumptions:
+- 'Route: native scout subagent with the spec scout role file, read-only; worktree HEAD 48489abd8.'
+unverified_areas:
+- devkit commands and the cited guidance tests were not run
+checks: {}
+diff_scope:
+  base: 15770c706eae347fdf72e966bcb92e2c8aebb5cb
+  head: ''

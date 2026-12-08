@@ -1,0 +1,29 @@
+kind: worker
+stage: direction-handoff
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-08T06:26:30.753511Z'
+status: needs_input
+summary: 'Second Planning turn at medium: recorded answers q1-q3 (answer-01); folded q1 into a model-invocable orchestration skill in docs:core (no AGENTS.md fragment), withdrew PADR-orchestration-stance-in-docs-guidance for PADR-orchestration-stance-as-docs-skill, rewrote target-docs drafts (CAP-DOCS skill, wording and scope; CAP-HARN base citation by managed path with precedence; CAP-DLV adaptive) and host projection table; q2 and q3 folded as recommended; moonshot adopted count set to 1. Challenger round 2: 7 findings, 1-6 folded and reverified, finding 7 (docs-context prerequisite cost) raised as q4. Feedback swept. No moonshot this turn: not the first turn.'
+findings: []
+checks: {}
+diff_scope:
+  base: ''
+  head: 39fbdd5730661ef4c9907daf01ad0937e7bbb0af
+questions:
+- id: q4
+  title: Docs context loaded with the skill
+  prompt: The orchestration skill lives in the docs bundle, so devkit prefixes it with "run uv run devkit get-context docs first", which loads about 7 KB of document-system context when the skill first loads in an agent context. Accept that, or add a way for this skill to skip the prefix?
+  context: devkit adds a context-loading prerequisite to every skill of a bundle that has a constitution or instructions, and docs has both. The orchestrator then reads the document-system guide even on a pure code task, once per agent context. You chose the skill design to keep context lean, so this decides whether that cost stays. Skipping it needs a new per-skill manifest switch in the distribution package, which widens this proposal beyond docs, spec and adaptive-dev text.
+  options:
+  - id: a
+    description: Accept the prefix. No distribution change; the orchestrating agent loads the docs context once per agent context (in SDD sessions it usually has it already).
+    recommended: true
+  - id: b
+    description: Add a per-skill manifest switch that omits the context prerequisite, and set it on the orchestration skill. The skill loads without the docs context, at the cost of a CAP-DIST manifest and projection rule change and its tests in this proposal.
+    recommended: false
+  - id: c
+    description: Keep option a in this proposal and record the switch as a follow-up draft proposal to decide later.
+    recommended: false
+  allow_note: true
+activity_effort: medium
