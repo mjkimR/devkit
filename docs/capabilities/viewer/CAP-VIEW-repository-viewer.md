@@ -150,7 +150,8 @@ The document index serves Files, the Proposals and Specs tabs and the references
   UX, DESIGN, DOMAIN and OPS IDs and unambiguous same-prefix aliases included, MUST link to that document. Check: `frontend/src/api/documents.test.ts`.
 - **One index**: For a data source and branch, the document index MUST start only with a Proposals or Specs view or
   a rendered Files node with formal context; a view change MUST reuse an unexpired completed index. Check:
-  `frontend/src/SddViewer.test.ts`.
+  `frontend/src/SddViewer.test.ts`, `frontend/src/features/knowledge/FormalReading.test.ts` and
+  `frontend/src/features/dashboard/loading.test.ts`.
 - **Recursive scan**: The local source answers recursive metadata requests (§2), so a scan makes no HTTP call per
   directory.
 

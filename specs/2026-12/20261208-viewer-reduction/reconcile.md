@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-viewer-reduction
-status: pending
+status: resolved
 targets:
   - file: docs/capabilities/viewer/CAP-VIEW-repository-viewer.md
     resolution: modified
@@ -67,7 +67,8 @@ No `[planned]` rule or `status: planned` document in the targets is delivered or
 - `UC-read-decision-supersession`, `UX-decision-supersession` and `UX-view-decision` are `status: retired` and moved
   to `docs/_archive/` by `git mv` (old paths `docs/usecases/viewer/` and `docs/ux/viewer/`; no relative link crossed
   the move); the retired use case's obsolete `SupersessionSummary.svelte` entrypoint is removed.
-- `docs/steering/ux-objects.md` drops the Supersession relation row and the book-only representations.
+- `docs/steering/ux-objects.md` drops the Supersession relation row, the book-only representations and the
+  related-decision link of the Decision row (an ADR without formal context starts no index in Files).
 
 ## Decisions
 
