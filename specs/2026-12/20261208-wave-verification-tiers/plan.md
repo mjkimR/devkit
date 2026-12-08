@@ -35,10 +35,12 @@ spec: SPEC-wave-verification-tiers
   `CAP-DLV-proposal-planning` the `size` bands; `CAP-DLV-delivery-roles` the implementer write scope;
   `DESIGN-spec-wave-execution` the journal identity and two consumers; `OPS-spec-wave-recovery` the routing;
   `UC-drive-development-to-integration` extension 2a and scenario 34. `CAP-HARN-agent-guidance` restates the size
-  estimate and follows (scope extension). Domain: no domain document covers waves; unaffected.
+  estimate and follows (scope extension). Domain: `DOMAIN-delivery-relationships` owns task dependency edges (`_Depends-On:`); `_Expected-Red:` names the
+  later task that clears a declared failing test, orders nothing and is no dependency edge, and its sole statement
+  owner is `CAP-DLV-spec-bundles` §4.6, so the domain document is unaffected.
 - **Bundle guidance**: `spec-orchestrate` waves steps 2, 3, 5, 6 and a closing step; `spec-tasks` "Opt-in waves";
   `spec-delegate` payload `implementer` row; `roles/implementer.md`; `development-worker.md.jinja` step 3;
-  `worker-records.md` "Recording a wave attempt"; `backlog.md.jinja` size table; `templates/proposal.md` and
+  `worker-records.md` "Recording a wave attempt"; `backlog.md.jinja` size table and the size phrase of the `spec` skill's intake row (`skills/spec/SKILL.md.jinja`, backlog size text in the declared bundle scope); `templates/proposal.md` and
   `scaffold.py` size comments.
 - **ADR reference repair**: `ADR-wave-check-tiers` cites the new rule IDs instead of section numbers and the old rule
   ID.

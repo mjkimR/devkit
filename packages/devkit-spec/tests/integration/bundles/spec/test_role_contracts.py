@@ -126,7 +126,8 @@ def test_wave_briefs_and_records_carry_tiers_and_expected_failures() -> None:
     assert_rule(
         development,
         "between-wave tier",
-        "wave's exits",
+        "step 5",
+        "wave's declared exits",
         "carried expected failures",
         "lint",
         "type checks",
@@ -135,7 +136,9 @@ def test_wave_briefs_and_records_carry_tiers_and_expected_failures() -> None:
     )
     assert_rule(development, "final wave runs the complete set", "final change report", "current final `green`")
     records = raw("skills/spec/references/worker-records.md")
-    assert_rule(records, "`### Wave N / attempt K — red`", "never record `red` on the final declared wave")
+    assert_rule(
+        records, "`### Wave N / attempt K — red`", "never on the final declared wave", "adds an admitted failing test"
+    )
     assert_rule(
         records,
         "Remaining issues",

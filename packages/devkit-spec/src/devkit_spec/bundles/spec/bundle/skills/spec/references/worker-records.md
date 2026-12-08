@@ -31,7 +31,7 @@ devkit workflow envelope worker --unit <dir> --stage <stage> --summary "<what th
 ### Recording a wave attempt
 
 1. After all leaves stop, reconcile every return with its admitted files, including both rename endpoints and untracked files. Use independent writer attribution when available. Record the limits of union-only inspection when a sibling could have edited an admitted file.
-2. Under the first active column-zero `## Wave handoffs` in `tasks.md`, append `### Wave N / attempt K — green`, `### Wave N / attempt K — red` or `### Wave N / attempt K — held`; never record `red` on the final declared wave. Use an increasing, unique positive attempt number for the declared wave. Record starting HEAD, observed base and task IDs, followed by five numbered non-checklist items in order:
+2. Under the first active column-zero `## Wave handoffs` in `tasks.md`, append `### Wave N / attempt K — green`, `### Wave N / attempt K — red` or `### Wave N / attempt K — held`; record `red` only when the wave adds an admitted failing test (carried failures alone record `green` with the list in item 4), and never on the final declared wave. Use an increasing, unique positive attempt number for the declared wave. Record starting HEAD, observed base and task IDs, followed by five numbered non-checklist items in order:
    1. Changes by file and task.
    2. Plan deviations and reasons.
    3. Checks run and results, plus unrun checks and reasons.

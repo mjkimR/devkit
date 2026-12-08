@@ -280,7 +280,7 @@ the current directory. Report workspace paths relative to that root.
 The check validates graph structure and the handoff tail first, then path resolution, reservations and finally
 same-wave overlap. Within each step it reports the first defect in declaration order. An `_Expected-Red:` field whose
 clearing task is undeclared or not in a strictly later wave, and a `red` entry for the final declared wave, are graph
-defects. For a new destination, resolve its existing ancestor through traversable symlinks before comparing
+defects; because a clearing task may be declared later, clearing tasks are checked after the rest of the task graph. For a new destination, resolve its existing ancestor through traversable symlinks before comparing
 components. Distinct siblings such as `src/api` and `src/api2` are disjoint. Absolute paths, parent traversal, glob
 patterns and ambiguous or escaping paths cannot be assigned.
 
