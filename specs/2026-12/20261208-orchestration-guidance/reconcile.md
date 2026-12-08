@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-orchestration-guidance
-status: pending
+status: resolved
 targets:
   - file: docs/capabilities/documents/CAP-DOCS-document-model.md
     resolution: modified
@@ -19,6 +19,8 @@ targets:
   - file: docs/decisions/2026-12/20261208-orchestration-stance-as-docs-skill.md
     resolution: modified
   - file: docs/decisions/2026-12/20261208-skill-context-prerequisite-switch.md
+    resolution: modified
+  - file: docs/architecture/ARCH-08-2-resource-taxonomy.md
     resolution: modified
 formal_docs:
   design: "none: DESIGN-spec-wave-execution covers wave verification and recovery, which this spec leaves to PROP-wave-verification-tiers, and mentions neither delegation stance nor parallel launch; no design document describes skill prerequisite insertion or guidance-block rendering"
@@ -69,16 +71,15 @@ was removed.
 `context_prerequisite = false`; `packages/devkit-dist/README.md` states the opt-out exception to the skill
 prerequisite (reconcile-check-01 P3, a recorded scope extension of T-01).
 
-## Open: `ARCH-08-2-resource-taxonomy`
+## `ARCH-08-2-resource-taxonomy`
 
-reconcile-check-01 (P2): the `package-constitution` consumption line of `ARCH-08-2-resource-taxonomy` says, without
-exception, that the agent MUST run `uv run devkit get-context <bundle>` before the first skill of the bundle; after
-this change a skill whose manifest entry sets `context_prerequisite = false` needs no load
-(`CAP-DIST-context-and-playbooks`, `CAP-DIST-workspace-ownership#host-guidance-block-root-agents-md`). The needed
-edit gives that line the opt-out exception or defers it to `CAP-DIST-context-and-playbooks` section 2.
-`docs/architecture/` is outside this Development's write scope (protected), so the edit is recorded as a problem in
-the worker envelope for the Host; this record stays `pending` until it lands. Its other lines (scope deferred to
-`CAP-DIST-context-and-playbooks`, "Bundle source files MUST NOT receive the prerequisite") still hold.
+reconcile-check-01 (P2): the `package-constitution` consumption sentence said, without exception, that the agent
+MUST run `uv run devkit get-context <bundle>` before the first skill of the bundle. Under a Host-granted Tier A path
+for the recovery turn, that sentence alone gains "unless the skill's manifest entry sets
+`context_prerequisite = false` (`CAP-DIST-manifest-spec#skill-context-switch`)", matching
+`CAP-DIST-context-and-playbooks` and `CAP-DIST-workspace-ownership#host-guidance-block-root-agents-md`. Its other
+lines (scope deferred to `CAP-DIST-context-and-playbooks`, "Bundle source files MUST NOT receive the prerequisite")
+are unchanged and still hold.
 
 ## Unaffected documents
 
