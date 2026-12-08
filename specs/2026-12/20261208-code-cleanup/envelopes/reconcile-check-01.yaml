@@ -1,0 +1,29 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-08T04:47:15.205637Z'
+status: completed
+summary: 'REVISE: targets and edits agree with the diff except a missing ARCH-05-1-containers target for decision 7 (P1) and uneven DI1 fix values in CAP-GATE-commit-gates and rules.md (P3).'
+findings:
+- issue: 'Missing target: ARCH-05-1-containers still lists the runtime dependencies of devkit-docs, devkit-spec and devkit-adaptive without devkit-dist and devkit-advisory, which decision 7 adds.'
+  evidence: docs/architecture/ARCH-05-1-containers.md:126,139,160; packages/devkit-{docs,spec,adaptive}/pyproject.toml in the diff
+  failure_condition: A reader of the containers view gets a dependency set the published metadata contradicts.
+  suggested_action: Add devkit-dist and devkit-advisory to the three Dependencies lines and the graph; list ARCH-05-1-containers.md as a modified target.
+  resolution: open
+  severity: P1
+- issue: 'DI1 is reflected unevenly: the drifted-asset fix value in CAP-GATE-commit-gates and the drifted clause of rules.md still quote bare devkit sync / devkit override create.'
+  evidence: docs/capabilities/gate/CAP-GATE-commit-gates.md:259; docs/development/reference/rules.md:286
+  failure_condition: The documented fix differs from the emitted [FIX] line for a drifted gate or rule file.
+  suggested_action: Quote the rendered uv run values and add CAP-GATE-commit-gates as a target.
+  resolution: open
+  severity: P3
+assumptions:
+- 'Route: native isolated reconcile-reviewer subagent (reviewer); required at medium because the change is cross-component; snapshot pair equal, HEAD unchanged'
+unverified_areas:
+- Checks not rerun; no probes
+checks: {}
+diff_scope:
+  base: 779d650f26bc9df4347f3e03d08247d6383ad31f
+  head: ff1667e08d52ac6c806195d1a3c62590d5e99ad8
+activity_effort: medium

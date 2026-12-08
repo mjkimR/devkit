@@ -18,6 +18,10 @@ targets:
     resolution: modified
   - file: docs/development/reference/rules.md
     resolution: modified
+  - file: docs/architecture/ARCH-05-1-containers.md
+    resolution: modified
+  - file: docs/capabilities/gate/CAP-GATE-commit-gates.md
+    resolution: modified
 formal_docs:
   design: "none: no DESIGN document names a removed flag, alias, class, parameter or moved module (searched docs/designs for each name the diff removes or renames)"
   domain: "none: the change introduces, renames or retires no domain term; it removes dead code and consolidates duplicates"
@@ -33,6 +37,11 @@ formal_docs:
 - Development reference: `distribution.md` and `host.md` drop `--effective` (DI5); `exec.md` drops the `--e2e`
   compatibility alias of `just test-affected` (S6); `adaptive.md` drops the legacy `NestingDepth` sentence (S4);
   `gate.md`, `core.md` and `rules.md` state the missing-asset fix as `uv run devkit sync`, the value DI1 now renders.
+- `CAP-GATE-commit-gates`: the receipt-asset row quotes the drifted-asset fix as DI1 renders it (`uv run devkit sync`,
+  `uv run devkit override create <bundle>:<asset>`); `rules.md` does the same for a drifted rule. No rule changes meaning.
+- `ARCH-05-1-containers`: the Dependencies lines of devkit-docs and devkit-spec and the devkit-adaptive entry add
+  `devkit-dist` and `devkit-advisory` (decision 7). The container graph, which does not list every runtime edge,
+  is unchanged.
 - Outside `docs/`: `guides/INSTALL_GUIDE.md`, the devkit bundle's `consumption.md` instruction and the devkit-dev
   bundle's `testing.md` instruction drop the removed flag and alias; the justfile recipe text drops `[--e2e]`.
 
