@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import subprocess
 from pathlib import Path
 
@@ -107,8 +108,19 @@ def test_only_targets_are_reported(tmp_path: Path) -> None:
 # Diff evidence in snapshot runs (``check --staged``/``--ci``): the rule reads ``ctx.snapshot``.
 
 
-def _git(root: Path, *args: str) -> None:
-    subprocess.run(["git", "-C", str(root), *args], check=True, capture_output=True)
+@pytest.fixture(autouse=True)
+def _isolated_git(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """Strip inherited ``GIT_*`` (hook runs export them) and stop discovery above ``tmp_path``.
+
+    The filter applies to the process environment, so ``git_snapshot`` runs isolated as well as ``_git``.
+    """
+    for key in [key for key in os.environ if key.startswith("GIT_")]:
+        monkeypatch.delenv(key)
+    monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path.resolve().parent))
+
+
+def _git(root: Path, *args: str, succeed: bool = True) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(["git", "-C", str(root), *args], check=succeed, capture_output=True, text=True)
 
 
 def _repo(root: Path) -> None:
@@ -309,7 +321,7 @@ def test_a_record_resolved_in_a_merge_head_needs_no_coverage(tmp_path: Path) -> 
     _git(tmp_path, "add", "-A")
     _git(tmp_path, "commit", "-q", "-m", "an older record resolved on main")
     _git(tmp_path, "switch", "-q", "dev-x")
-    subprocess.run(["git", "-C", str(tmp_path), "merge", "-q", "main"], capture_output=True, check=False)
+    _git(tmp_path, "merge", "-q", "main", succeed=False)
     assert (tmp_path / ".git/MERGE_HEAD").exists()  # docs/a.md conflicts, so the merge waits to be concluded
     write_files(tmp_path, {"docs/a.md": "a resolved\n"})
     assert _staged(tmp_path) == []
@@ -328,7 +340,7 @@ def test_a_record_resolved_by_a_picked_commit_needs_no_coverage(tmp_path: Path) 
     _git(tmp_path, "add", "-A")
     _git(tmp_path, "commit", "-q", "-m", "an older record resolved on main")
     _git(tmp_path, "switch", "-q", "dev-x")
-    subprocess.run(["git", "-C", str(tmp_path), "cherry-pick", "main"], capture_output=True, check=False)
+    _git(tmp_path, "cherry-pick", "main", succeed=False)
     assert (tmp_path / ".git/CHERRY_PICK_HEAD").exists()  # docs/a.md conflicts, so the pick waits to be concluded
     write_files(tmp_path, {"docs/a.md": "a resolved\n"})
     assert _staged(tmp_path) == []
@@ -341,9 +353,7 @@ def test_a_newly_resolved_record_needs_coverage_in_a_ci_run(tmp_path: Path) -> N
     write_files(tmp_path, {"docs/a.md": "a\n"})
     _git(tmp_path, "add", "-A")
     _git(tmp_path, "commit", "-q", "-m", "base")
-    base = subprocess.run(
-        ["git", "-C", str(tmp_path), "rev-parse", "HEAD"], check=True, capture_output=True, text=True
-    ).stdout.strip()
+    base = _git(tmp_path, "rev-parse", "HEAD").stdout.strip()
     write_files(tmp_path, {SPEC: _spec(), RECORD: _targets_record("", coverage="")})
     _git(tmp_path, "add", "-A")
     _git(tmp_path, "commit", "-q", "-m", "resolve")

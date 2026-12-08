@@ -11,6 +11,7 @@ import json
 import re
 import shutil
 from pathlib import Path
+from typing import Any
 
 import pytest
 from click.testing import CliRunner
@@ -93,18 +94,6 @@ def test_a_completed_handoff_is_one_clean_child_of_the_reviewed_base(base: Path,
     assert any(path.startswith("specs/") and path.endswith("/spec.md") for path in changed)
 
 
-# AC-01
-def test_the_result_commit_equals_head_and_the_base_is_untouched(base: Path) -> None:
-    reviewed = git(base, "rev-parse", "HEAD")
-
-    result = HandoffUseCase(base).execute("idea", "low")
-
-    assert result["status"] == "handed_off", json.dumps(result, indent=2)
-    assert result["commit"] == git(_worktree(base), "rev-parse", "HEAD")
-    assert result["errors"] == [] and result["next_command"].startswith("uv run devkit workflow next --unit specs/")
-    assert git(base, "rev-parse", "HEAD") == reviewed and git(base, "status", "--porcelain") == ""
-
-
 def test_a_dirty_base_names_real_paths_and_both_rename_names(base: Path) -> None:
     (base / "old.txt").write_text("content\n" * 20)
     git(base, "add", "old.txt")
@@ -119,20 +108,33 @@ def test_a_dirty_base_names_real_paths_and_both_rename_names(base: Path) -> None
     assert list(caught.value.target_files) == ["new.txt", "old.txt", 'quo"te.txt']
 
 
-def test_dirty_paths_read_a_worktree_column_rename(base: Path) -> None:
-    (base / "old.txt").write_text("content\n" * 20)
-    git(base, "add", "old.txt")
-    git(base, "commit", "-q", "-m", "old")
-    (base / "old.txt").rename(base / "new.txt")
-    git(base, "add", "-N", "new.txt")
-    assert status_records(base, untracked="no") == [StatusRecord(" R", "new.txt", "old.txt")]  # worktree column only
-    assert dirty_paths(base, optional_locks=True) == ["new.txt", "old.txt"]
+def test_dirty_paths_read_a_worktree_column_rename(tmp_path: Path) -> None:
+    repo = tmp_path / "small"
+    repo.mkdir()
+    git(repo, "init", "-q", "-b", "main")
+    (repo / "old.txt").write_text("content\n" * 20)
+    git(repo, "add", "old.txt")
+    git(repo, "commit", "-q", "-m", "old")
+    (repo / "old.txt").rename(repo / "new.txt")
+    git(repo, "add", "-N", "new.txt")
+    assert status_records(repo, untracked="no") == [StatusRecord(" R", "new.txt", "old.txt")]  # worktree column only
+    assert dirty_paths(repo, optional_locks=True) == ["new.txt", "old.txt"]
 
 
-# AC-02
-def test_a_refused_commit_stops_with_the_dirty_paths_and_keeps_the_writes(base: Path, tmp_path: Path) -> None:
+# AC-02; SPEC-git-operator-result-readiness AC-02
+def test_a_refused_commit_stops_with_the_dirty_paths_and_keeps_the_writes(
+    base: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     reviewed = git(base, "rev-parse", "HEAD")
     _hook(base, tmp_path, "pre-commit", REFUSE)
+    returned: list[dict[str, Any]] = []
+    execute = HandoffUseCase.execute
+
+    def spy(self: HandoffUseCase, slug: str, effort: str) -> dict[str, Any]:
+        returned.append(execute(self, slug, effort))  # the real handoff; only its result is kept for the checks
+        return returned[-1]
+
+    monkeypatch.setattr(HandoffUseCase, "execute", spy)
 
     result = CliRunner().invoke(proposal_group, ["handoff", "idea", "--effort", "low", "-w", str(base)])
 
@@ -151,21 +153,21 @@ def test_a_refused_commit_stops_with_the_dirty_paths_and_keeps_the_writes(base: 
     status = git(worktree, "status", "--porcelain", "--untracked-files=all").splitlines()
     assert status and all(line[0] != " " for line in status)  # every write kept, staged and uncommitted
     assert list((worktree / "specs").glob("*/*-idea/spec.md"))
-
-
-# AC-02
-def test_a_refused_commit_result_has_no_next_command(base: Path, tmp_path: Path) -> None:
-    _hook(base, tmp_path, "pre-commit", REFUSE)
-
-    result = HandoffUseCase(base).execute("idea", "low")
-
-    assert result["status"] == "needs_recovery" and result["commit"] is None
-    assert "next_command" not in result and result["handoff"]["next_command"] is None
-    assert result["next_action"] == result["errors"][0]["advisory"]["fix"]
-    error = result["errors"][0]
-    assert error["code"] == "SPEC_HANDOFF_COMMIT_REFUSED"
-    staged = git(_worktree(base), "diff", "--cached", "--name-only", "--no-renames").splitlines()
-    assert set(error["advisory"]["target_files"]) == set(staged)
+    # The result the use case returned: no next command anywhere, and the next action is the error's own fix.
+    [payload] = returned
+    assert payload["status"] == "needs_recovery" and payload["commit"] is None
+    assert "next_command" not in payload and payload["handoff"]["next_command"] is None
+    assert payload["next_action"] == payload["errors"][0]["advisory"]["fix"]
+    error = payload["errors"][0]
+    advisory = error["advisory"]
+    assert error["code"] == advisory["code"] == "SPEC_HANDOFF_COMMIT_REFUSED" and advisory["mode"] == "INPUT_ERROR"
+    assert advisory["details"] == ["RULE-example refused the staged tree"]  # the commit output, nothing else
+    staged = git(worktree, "diff", "--cached", "--name-only", "--no-renames").splitlines()
+    assert set(advisory["target_files"]) == set(staged)
+    # The fix commits in the Development worktree and never reruns the handoff, which refuses that worktree.
+    fix = advisory["fix"]
+    assert f"git -C {worktree.resolve()} commit" in fix and "do not rerun" in fix
+    assert "<" not in fix and "report" not in fix
 
 
 # AC-01 (spec.md assumption 1): a landed commit that is not clean input is repaired in place, never rerun
@@ -200,8 +202,11 @@ def test_the_plain_handoff_stays_write_only(base: Path) -> None:
     assert git(worktree, "status", "--porcelain", "--untracked-files=all") != ""
 
 
+# AC-01
 @pytest.mark.contract("CAP-DLV-proposal-handoff#verification-boundary")
 def test_a_handoff_reports_its_git_effects_and_leaves_landed_verification_pending(base: Path) -> None:
+    reviewed = git(base, "rev-parse", "HEAD")
+
     result = CliRunner().invoke(
         proposal_group, ["handoff", "idea", "--effort", "low", "-w", str(base), "--format", "json"]
     )
@@ -212,6 +217,8 @@ def test_a_handoff_reports_its_git_effects_and_leaves_landed_verification_pendin
     # The confirmed Git effects: the created worktree and the handoff commit HEAD names.
     assert payload["status"] == "handed_off" and payload["errors"] == []
     assert payload["worktree"]["created"] is True and payload["commit"] == git(worktree, "rev-parse", "HEAD")
+    # The reviewed base stays where it was, clean: the handoff commits only in the Development worktree.
+    assert git(base, "rev-parse", "HEAD") == reviewed and git(base, "status", "--porcelain") == ""
     # No landed-head verification is claimed: the exit 0 is the Git effects, never a final-test pass.
     assert not {"verification", "landed_sha", "target_sha"} & set(payload)
     # That verification stays ahead in the handed-off unit, which starts Development.

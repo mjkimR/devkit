@@ -100,7 +100,7 @@ extraPaths = ["tests", "tests/support", "../devkit-dist/tests/support"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "src/devkit_spec/bundles/spec/bundle/rules"]  # a rule's tests live in its folder (`<rule>/tests/`)
-pythonpath = ["tests", "tests/support", "../devkit-dist/tests/support", "../devkit-core/tests/support"]
+pythonpath = ["tests", "tests/support", "../devkit-dist/tests/support", "../devkit-core/tests/support", "../devkit-docs/tests/support"]
 addopts = ["--import-mode=importlib", "--strict-markers"]
 log_level = "INFO"
 

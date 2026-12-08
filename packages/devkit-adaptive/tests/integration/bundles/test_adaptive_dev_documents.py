@@ -5,11 +5,14 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+from distsupport.bundle_text import bundle_reader
 from distsupport.guidance import assert_rule
 
 PACKAGE = Path(__file__).parents[3]
 BUNDLE = PACKAGE / "src/devkit_adaptive/bundles/adaptive_dev/bundle"
-SKILL = BUNDLE / "skills/adaptive-dev"
+READER = bundle_reader(BUNDLE)
+SKILL_PATH = "skills/adaptive-dev"
+SKILL = BUNDLE / SKILL_PATH
 DOCUMENTS = SKILL / "references/documents.md"
 
 
@@ -139,30 +142,28 @@ def test_assignment_guidance_records_verifies_and_resumes_without_install_condit
         assert "devkit adaptive assignment" not in (BUNDLE / f"subagents/{name}.md").read_text()
 
 
+def _section(markdown: str, heading: str) -> str:
+    """The body of the ``## heading`` section, up to the next level-2 heading; fails when the heading is gone."""
+    lines = markdown.splitlines()
+    start = lines.index(f"## {heading}") + 1
+    end = next((index for index in range(start, len(lines)) if lines[index].startswith("## ")), len(lines))
+    return "\n".join(lines[start:end])
+
+
 def test_formal_roles_have_source_bound_composed_maintenance_without_sdd() -> None:
-    text = DOCUMENTS.read_text()
-    for term in (
-        "design, domain and operations",
-        "source identity",
-        "bounded reason",
-        "Rename, area and root moves",
-        "whole bundle directory",
-        "`<ID>/artifacts/` directory",
-        "Split",
-        "Reclassify",
-        "Retire",
-        "cross-prefix aliases",
-        "source-deleting change",
-        "one canonical owner",
-        "ordinary link destinations",
-        "existing SDD history bytes",
-    ):
-        assert term.lower() in text.lower()
-    documenter = (SKILL / "roles/documenter.md").read_text()
-    assert "../references/documents.md" in documenter and "sole owner" in documenter
-    assert "source changes" in documenter and "implicit SDD Unit" in documenter
-    context = (BUNDLE / "templates/current-context.md").read_text()
-    assert "DOMAIN, DESIGN and OPS" in context and "source changes invalidate" in context
+    formal = _section(READER.raw(f"{SKILL_PATH}/references/documents.md"), "Formal responsibility and maintenance")
+    assert_rule(formal, "design, domain and operations", "source identity", "one owner", "bounded reason")
+    assert_rule(formal, "rename, area and root moves", "whole bundle directory", "`<ID>/artifacts/`", "old-ID aliases")
+    assert_rule(formal, "for split", "every statement", "exactly one canonical owner")
+    assert_rule(formal, "reclassify", "retiring the old identity", "reject cross-prefix aliases")
+    assert_rule(formal, "retire while retaining history", "obsolete DESIGN entrypoints", "source-deleting change")
+    assert_rule(formal, "verify", "ordinary link destinations", "after composed operations")
+    assert_rule(formal, "no implicit unit", "preserve existing SDD history bytes")
+    documenter = READER.raw(f"{SKILL_PATH}/roles/documenter.md")
+    assert_rule(documenter, "`../references/documents.md`", "composed maintenance", "sole owner")
+    assert_rule(documenter, "after source changes", "invalidate", "no implicit SDD Unit")
+    context = _section(READER.raw("templates/current-context.md"), "Documents")
+    assert_rule(context, "DOMAIN, DESIGN and OPS", "bounded unaffected reason", "source changes invalidate")
 
 
 @pytest.mark.contract("CAP-DLV-adaptive-development#planned-direction-documents")

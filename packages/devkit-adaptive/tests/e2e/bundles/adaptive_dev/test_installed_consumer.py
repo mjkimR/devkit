@@ -9,8 +9,36 @@ import tomllib
 from pathlib import Path
 
 import pytest
+from distsupport import wheels as wheel_support
 
+# No conftest here provides the shared session cache fixture; expose it to this module by name.
+wheel_cache = wheel_support.wheel_cache
 ROOT = Path(__file__).resolve().parents[6]
+WHEEL_PROJECTS = (
+    "packages/devkit-advisory",
+    "packages/devkit-cli",
+    "packages/devkit-core",
+    "packages/devkit-dist",
+    "packages/devkit",  # devkit-agt
+    "packages/devkit-docs",
+    "packages/devkit-adaptive",
+)
+# Docs instructions the adaptive-dev guidance routes an adaptive consumer to without SDD: `references/documents.md`
+# and `roles/documenter.md` send document work through `get-context docs` and the relevant writing instruction.
+REQUIRED_DOCS_INSTRUCTIONS = {
+    # Base conventions for any project document the adaptive Host or documenter writes.
+    "document-writing",
+    # Retained behavior is recorded in a capability (planned rules included) or a use case.
+    "capability-writing",
+    "usecase-writing",
+    # Retained structure and boundaries go to architecture; a retained choice with a reopening condition to a decision.
+    "architecture-writing",
+    "decision-writing",
+    # Formal responsibility assessment of design, domain and operations reads the core role instructions.
+    "design-writing",
+    "domain-writing",
+    "operations-writing",
+}
 
 
 @pytest.mark.contract(
@@ -19,7 +47,7 @@ ROOT = Path(__file__).resolve().parents[6]
     "CAP-DLV-adaptive-development#independent-installation",
     "CAP-DLV-adaptive-development#context-preservation",
 )
-def test_installed_adaptive_dev_without_spec(tmp_path: Path) -> None:
+def test_installed_adaptive_dev_without_spec(tmp_path: Path, wheel_cache: Path) -> None:
     env = {
         key: value for key, value in os.environ.items() if not key.startswith(("DEVKIT_", "PYTHONPATH", "VIRTUAL_ENV"))
     }
@@ -30,16 +58,8 @@ def test_installed_adaptive_dev_without_spec(tmp_path: Path) -> None:
         return result.stdout
 
     wheels = tmp_path / "wheels"
-    for package in [
-        "devkit-advisory",
-        "devkit-cli",
-        "devkit-core",
-        "devkit-dist",
-        "devkit-agt",
-        "devkit-docs",
-        "devkit-adaptive",
-    ]:
-        run("uv", "build", "--package", package, "--wheel", "--out-dir", str(wheels), cwd=ROOT)
+    built = wheel_support.workspace_wheels(ROOT, WHEEL_PROJECTS, wheels, cache=wheel_cache, env=env)
+    assert sorted(built) == sorted(wheels.glob("*.whl"))
     venv = tmp_path / "venv"
     run("uv", "venv", str(venv))
     python = str(venv / "bin/python")
@@ -107,7 +127,8 @@ def test_installed_adaptive_dev_without_spec(tmp_path: Path) -> None:
     inspected = json.loads(cli("config", "show"))
     assert inspected["configuration"]["development"]["approach"] == "adaptive-dev"
     assert inspected["sources"]["development.approach"] == ".devkit/config.toml"
-    assert len(json.loads(cli("get-context", "docs"))["instructions"]) == 11
+    instructions = {Path(item["path"]).stem for item in json.loads(cli("get-context", "docs"))["instructions"]}
+    assert instructions >= REQUIRED_DOCS_INSTRUCTIONS, REQUIRED_DOCS_INSTRUCTIONS - instructions
     assert not (consumer / ".devkit/managed/spec").exists()
     assert not (consumer / ".agents/skills/spec").exists()
     assert (consumer / ".agents/skills/adaptive-dev/SKILL.md").is_file()

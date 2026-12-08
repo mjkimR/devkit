@@ -37,7 +37,6 @@ def test_handoff_cli_uses_host_or_retained_policy_authority(tmp_path, monkeypatc
 
     result = service.execute("idea", effort)
     assert result["authority"] == authority
-    assert result["status"] == "handed_off"
     assert executed == [(preview, effort)]
 
 

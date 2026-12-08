@@ -101,6 +101,7 @@ def test_milestone_summary_required_and_history_targeting(tmp_path: Path) -> Non
         "docs/roadmap/MS-a.md": "---\nid: MS-a\nstatus: active\n---\n",
         "docs/roadmap/MS-old.md": "---\nid: MS-old\nstatus: done\n---\n",
     }
-    found = check(RULE, tmp_path, files)
-    assert [v.file for v in found] == ["docs/roadmap/MS-a.md"]
-    assert check(RULE, tmp_path, targets=["docs/roadmap/MS-old.md"])
+    assert _found(check(RULE, tmp_path, files)) == [("docs/roadmap/MS-a.md", 1, "MS-a has no summary")]
+    assert _found(check(RULE, tmp_path, targets=["docs/roadmap/MS-old.md"])) == [
+        ("docs/roadmap/MS-old.md", 1, "MS-old has no summary")
+    ]

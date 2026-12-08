@@ -8,12 +8,11 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
-import subprocess
 import sys
 from pathlib import Path
 
 import pytest
+from docs_support.formal_lifecycle import ADAPTIVE, Exercise, build_template, clone
 
 APP = """import json, sys
 from pathlib import Path
@@ -71,40 +70,12 @@ Run `python checks/check_notes.py`; exercise add and list against the same store
 """
 
 
-class Exercise:
+class Baseline(Exercise):
+    """The retained note product on the shared formal lifecycle harness, before any SDD activation."""
+
     def __init__(self, root: Path) -> None:
-        self.root = root
-        self.env = {k: v for k, v in os.environ.items() if not k.startswith(("DEVKIT_", "PYTHONPATH"))}
+        super().__init__(root, ADAPTIVE)
         self.stores = 0
-        self.run("git", "init", "-q", "-b", "dev-next-change", str(root), cwd=root.parent)
-        self.run("git", "config", "user.name", "Synthetic baseline exercise")
-        self.run("git", "config", "user.email", "synthetic@example.invalid")
-        (root / ".devkit").mkdir()
-        self.configure("adaptive-dev")
-        (root / "app.py").write_text(APP)
-        (root / "checks").mkdir()
-        (root / "checks/check_notes.py").write_text(CHECK)
-        doc = root / "docs/capabilities/app/CAP-APP-notes.md"
-        doc.parent.mkdir(parents=True)
-        doc.write_text(DOC)
-        (root / ".devkit/adaptive-dev.md").write_text(
-            "# Current product\nGoal: local notes. Retained choice: JSON file.\n"
-            "Run: python app.py <store> add <text>; list. Next: verify baseline.\n"
-        )
-        self.cli("sync")
-        self.cli("add", "adaptive-dev")
-        self.cli("playbook", "get", "spec/sdd-baseline")
-        self.cli("get-context", "adaptive-dev")
-        self.run("git", "add", "app.py", "checks", "docs", ".devkit/config.toml", ".devkit/adaptive-dev.md")
-        self.run("git", "commit", "-qm", "retain synthetic note product")
-
-    def run(self, *args: str, expected: int = 0, cwd: Path | None = None) -> subprocess.CompletedProcess[str]:
-        result = subprocess.run(args, cwd=cwd or self.root, env=self.env, text=True, capture_output=True, check=False)
-        assert result.returncode == expected, result.stdout + result.stderr
-        return result
-
-    def cli(self, *args: str, expected: int = 0) -> subprocess.CompletedProcess[str]:
-        return self.run(sys.executable, "-m", "devkit_dist", *args, "-w", str(self.root), expected=expected)
 
     def configure(self, approach: str, preset: str = "core") -> None:
         config = f'[development]\napproach="{approach}"\n'
@@ -127,13 +98,47 @@ class Exercise:
         self.cli("rules", "check")
 
 
+def _retain_product(root: Path) -> None:
+    """Commit the verified note product under adaptive-dev with the baseline playbook and context fetched."""
+    exercise = Baseline(root)
+    exercise.init_git("dev-next-change", "Synthetic baseline exercise")
+    (root / ".devkit").mkdir()
+    exercise.configure("adaptive-dev")
+    exercise.write("app.py", APP)
+    exercise.write("checks/check_notes.py", CHECK)
+    exercise.write("docs/capabilities/app/CAP-APP-notes.md", DOC)
+    exercise.write(
+        ".devkit/adaptive-dev.md",
+        "# Current product\nGoal: local notes. Retained choice: JSON file.\n"
+        "Run: python app.py <store> add <text>; list. Next: verify baseline.\n",
+    )
+    exercise.cli("sync")
+    exercise.cli("add", "adaptive-dev")
+    exercise.cli("playbook", "get", "spec/sdd-baseline")
+    exercise.cli("get-context", "adaptive-dev")
+    exercise.run("git", "add", "app.py", "checks", "docs", ".devkit/config.toml", ".devkit/adaptive-dev.md")
+    exercise.run("git", "commit", "-qm", "retain synthetic note product")
+
+
+@pytest.fixture(scope="session")
+def baseline_template(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """The retained product workspace, built once; each test works on its own copy."""
+    return build_template(tmp_path_factory, "sdd-baseline", _retain_product)
+
+
+def _exercise(template: Path, root: Path) -> Baseline:
+    return Baseline(clone(template, root))
+
+
 @pytest.mark.contract(
     "CAP-DLV-sdd-baseline-adoption#preparation-state",
     "CAP-DLV-sdd-baseline-adoption#future-routing",
     "CAP-DLV-delivery-workflows#explicit-task-authorization",
 )
-def test_ready_product_activates_exact_effects_and_next_change_uses_sdd(tmp_path: Path) -> None:
-    exercise = Exercise(tmp_path / "consumer")
+def test_ready_product_activates_exact_effects_and_next_change_uses_sdd(
+    tmp_path: Path, baseline_template: Path
+) -> None:
+    exercise = _exercise(baseline_template, tmp_path / "consumer")
     inactive = exercise.cli("spec", "new", "next-change", expected=2)
     assert "SPEC_LIFECYCLE_INACTIVE" in inactive.stderr
     exercise.verify_product()
@@ -162,8 +167,10 @@ def test_ready_product_activates_exact_effects_and_next_change_uses_sdd(tmp_path
 
 
 @pytest.mark.contract("CAP-DLV-sdd-baseline-adoption#partial-failure")
-def test_actual_sync_failure_reports_partial_state_and_supported_recovery(tmp_path: Path) -> None:
-    exercise = Exercise(tmp_path / "consumer")
+def test_actual_sync_failure_reports_partial_state_and_supported_recovery(
+    tmp_path: Path, baseline_template: Path
+) -> None:
+    exercise = _exercise(baseline_template, tmp_path / "consumer")
     exercise.verify_product()
     # Deliberately invalid selection is labelled test failure injection; no runtime is stubbed.
     exercise.configure("sdd", preset="missing-synthetic-preset")
@@ -177,8 +184,8 @@ def test_actual_sync_failure_reports_partial_state_and_supported_recovery(tmp_pa
 
 
 @pytest.mark.contract("CAP-DLV-sdd-baseline-adoption#retained-coverage")
-def test_formal_baseline_coverage_gaps_and_source_invalidation(tmp_path: Path) -> None:
-    exercise = Exercise(tmp_path / "formal-baseline")
+def test_formal_baseline_coverage_gaps_and_source_invalidation(tmp_path: Path, baseline_template: Path) -> None:
+    exercise = _exercise(baseline_template, tmp_path / "formal-baseline")
     guide = (exercise.root / ".devkit/managed/spec/playbooks/sdd-baseline/SKILL.md").read_text()
     assert "DOMAIN, DESIGN and OPS" in guide and "missing required documents" in guide
     source = exercise.source_identity()

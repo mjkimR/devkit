@@ -9,8 +9,18 @@ from pathlib import Path
 
 import pytest
 import yaml
+from distsupport.wheels import session_cache_dir, workspace_wheels
 
 ROOT = Path(__file__).resolve().parents[6]
+PACKAGES = (
+    "packages/devkit-advisory",
+    "packages/devkit-cli",
+    "packages/devkit-core",
+    "packages/devkit-dist",
+    "packages/devkit",
+    "packages/devkit-docs",
+    "packages/devkit-catalog",
+)
 ROLES = ("direction-explorer", "discovery-critic", "discovery-planner", "research-investigator")
 MATERIAL = """---
 id: MAT-reading-tools
@@ -45,7 +55,7 @@ Status: partial
     "CAP-DLV-idea-discovery#explicit-entry",
     "CAP-DLV-idea-discovery#upgrade-compatibility",
 )
-def test_installed_deep_research_without_spec(tmp_path: Path) -> None:
+def test_installed_deep_research_without_spec(tmp_path: Path, tmp_path_factory: pytest.TempPathFactory) -> None:
     env = {
         key: value for key, value in os.environ.items() if not key.startswith(("DEVKIT_", "PYTHONPATH", "VIRTUAL_ENV"))
     }
@@ -55,21 +65,11 @@ def test_installed_deep_research_without_spec(tmp_path: Path) -> None:
         assert result.returncode == expected, result.stdout + result.stderr
         return result.stdout
 
-    wheels = tmp_path / "wheels"
-    for package in [
-        "devkit-advisory",
-        "devkit-cli",
-        "devkit-core",
-        "devkit-dist",
-        "devkit-agt",
-        "devkit-docs",
-        "devkit-catalog",
-    ]:
-        run("uv", "build", "--package", package, "--wheel", "--out-dir", str(wheels), cwd=ROOT)
+    wheels = workspace_wheels(ROOT, PACKAGES, tmp_path / "wheels", cache=session_cache_dir(tmp_path_factory), env=env)
     venv = tmp_path / "venv"
     run("uv", "venv", str(venv))
     python = str(venv / "bin/python")
-    run("uv", "pip", "install", "--python", python, *map(str, wheels.glob("*.whl")))
+    run("uv", "pip", "install", "--python", python, *map(str, wheels))
     run(
         python,
         "-c",

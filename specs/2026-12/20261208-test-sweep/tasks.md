@@ -116,52 +116,52 @@ plan: PLAN-test-sweep
 
 ## Wave 2
 
-- [ ] [T-22] F5.9 before F5.12, F5.10 one outcome, F5.11 and F5.12 module templates in the delivery integration e2e
+- [x] [T-22] F5.9 before F5.12, F5.10 one outcome, F5.11 and F5.12 module templates in the delivery integration e2e
   - **_Boundary**: `packages/devkit-spec/tests/e2e/features/delivery/test_integration.py`
   - _Requirements: AC-02, AC-04_
   - _Depends-On: T-03_
   - _Exit-Check: uv run --frozen pytest -q packages/devkit-spec/tests/e2e/features/delivery/test_integration.py_
-- [ ] [T-23] X11a: F4b.2 fold, F4b.3 `make_repo`, F4b.4 onto the merged test with F4b.15's handoff error modes
+- [x] [T-23] X11a: F4b.2 fold, F4b.3 `make_repo`, F4b.4 onto the merged test with F4b.15's handoff error modes
   - **_Boundary**: `packages/devkit-spec/tests/integration/features/delivery/test_handoff_commit.py`, `packages/devkit-spec/tests/integration/features/delivery/test_handoff_error_modes.py`, `packages/devkit-spec/tests/unit/features/delivery/test_handoff_error_modes.py`
   - _Requirements: AC-04, AC-06, AC-07_
   - _Depends-On: T-03_
   - _Exit-Check: uv run --frozen pytest -q packages/devkit-spec/tests/integration/features/delivery/test_handoff_commit.py packages/devkit-spec/tests/integration/features/delivery/test_handoff_error_modes.py packages/devkit-spec/tests/unit/features/delivery/test_handoff_error_modes.py_
-- [ ] [T-24] X3 `docs_support.formal_lifecycle` harness for the spec, adaptive and SDD baseline scenarios (F5.4, F5.5a, F5.6, F9.1)
+- [x] [T-24] X3 `docs_support.formal_lifecycle` harness for the spec, adaptive and SDD baseline scenarios (F5.4, F5.5a, F5.6, F9.1)
   - **_Boundary**: `packages/devkit-docs/tests/support/docs_support/formal_lifecycle.py`, `packages/devkit-spec/tests/e2e/bundles/spec/test_formal_document_lifecycle_scenarios.py`, `packages/devkit-spec/tests/e2e/bundles/spec/test_sdd_baseline_scenarios.py`, `packages/devkit-adaptive/tests/e2e/bundles/adaptive_dev/test_formal_document_lifecycle_scenarios.py`
   - _Requirements: AC-04, AC-05_
   - _Depends-On: T-01, T-10, T-11_
   - _Exit-Check: uv run --frozen pytest -q packages/devkit-spec/tests/e2e/bundles/spec/test_formal_document_lifecycle_scenarios.py packages/devkit-spec/tests/e2e/bundles/spec/test_sdd_baseline_scenarios.py packages/devkit-adaptive/tests/e2e/bundles/adaptive_dev/test_formal_document_lifecycle_scenarios.py_
-- [ ] [T-25] F4.7 drops only the status echo, reading through the shared bundle text reader
+- [x] [T-25] F4.7 drops only the status echo, reading through the shared bundle text reader
   - **_Boundary**: `packages/devkit-spec/tests/integration/bundles/spec/test_handoff_language.py`
   - _Requirements: AC-02_
   - _Depends-On: T-02_
   - _Exit-Check: uv run --frozen pytest -q packages/devkit-spec/tests/integration/bundles/spec/test_handoff_language.py_
-- [ ] [T-26] F7.4 docs guidance through `text()`/`assert_rule`; docs installed consumer on the wheel cache
+- [x] [T-26] F7.4 docs guidance through `text()`/`assert_rule`; docs installed consumer on the wheel cache
   - **_Boundary**: `packages/devkit-docs/tests/integration/bundles/docs/test_style_source_guidance.py`, `packages/devkit-docs/tests/integration/bundles/docs/test_supersession_guidance.py`, `packages/devkit-docs/tests/e2e/bundles/docs/test_installed_consumer.py`
   - _Requirements: AC-02, AC-04_
   - _Depends-On: T-02, T-04_
   - _Exit-Check: uv run --frozen pytest -q packages/devkit-docs/tests/integration/bundles/docs packages/devkit-docs/tests/e2e/bundles/docs/test_installed_consumer.py_
-- [ ] [T-27] F9.4 catalog rule assertions; catalog installed consumers on the wheel cache
+- [x] [T-27] F9.4 catalog rule assertions; catalog installed consumers on the wheel cache
   - **_Boundary**: `packages/devkit-catalog/tests/integration/bundles/test_verification_ownership.py`, `packages/devkit-catalog/tests/integration/bundles/test_maintenance_history.py`, `packages/devkit-catalog/tests/integration/bundles/test_bundles.py`, `packages/devkit-catalog/tests/e2e/bundles/design_explore/test_installed_consumer.py`, `packages/devkit-catalog/tests/e2e/bundles/app_uiux_improve/test_installed_consumer.py`, `packages/devkit-catalog/tests/e2e/bundles/deep_research/test_installed_consumer.py`
   - _Requirements: AC-02, AC-04_
   - _Depends-On: T-02, T-04_
   - _Exit-Check: uv run --frozen pytest -q packages/devkit-catalog/tests/integration/bundles packages/devkit-catalog/tests/e2e/bundles_
-- [ ] [T-28] F9.4 adaptive term checks, F9.7 required instruction subset; adaptive installed consumer on the wheel cache
+- [x] [T-28] F9.4 adaptive term checks, F9.7 required instruction subset; adaptive installed consumer on the wheel cache
   - **_Boundary**: `packages/devkit-adaptive/tests/integration/bundles/test_adaptive_dev_documents.py`, `packages/devkit-adaptive/tests/e2e/bundles/adaptive_dev/test_installed_consumer.py`
   - _Requirements: AC-02, AC-04_
   - _Depends-On: T-02, T-04_
   - _Exit-Check: uv run --frozen pytest -q packages/devkit-adaptive/tests/integration/bundles/test_adaptive_dev_documents.py packages/devkit-adaptive/tests/e2e/bundles/adaptive_dev/test_installed_consumer.py_
-- [ ] [T-29] F8.2 exact findings, F8.5 git env and X7 date in the docs rule tests
+- [x] [T-29] F8.2 exact findings, F8.5 git env and X7 date in the docs rule tests
   - **_Boundary**: `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/decision_supersession/tests/test_rule.py`, `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/document_reference/tests/test_rule.py`, `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/id_convention/tests/test_rule.py`, `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/document_summary/tests/test_rule.py`, `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/spec_format/tests/test_rule.py`, `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/code_entrypoints/tests/test_rule.py`, `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/steering_documents/tests/test_rule.py`
   - _Requirements: AC-02, AC-03, AC-05_
   - _Depends-On: T-01_
   - _Exit-Check: uv run --frozen pytest -q packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules_
-- [ ] [T-30] F8.2 exact findings and F8.5 git env in the spec rule tests
+- [x] [T-30] F8.2 exact findings and F8.5 git env in the spec rule tests
   - **_Boundary**: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/rules/task_coverage/tests/test_rule.py`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/rules/reconcile_contract/tests/test_rule.py`
   - _Requirements: AC-02, AC-05_
   - _Depends-On: T-01_
   - _Exit-Check: uv run --frozen pytest -q packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/rules/task_coverage/tests packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/rules/reconcile_contract/tests_
-- [ ] [T-32] F1.3 time only the lock wait in the base-advance lock test
+- [x] [T-32] F1.3 time only the lock wait in the base-advance lock test
   - **_Boundary**: `packages/devkit/tests/e2e/features/integration/test_base_advance.py`
   - _Requirements: AC-02, AC-03_
   - _Depends-On: T-05_
@@ -222,3 +222,31 @@ Starting HEAD `5190d7613`; observed base `144d24b6a`; tasks T-01 to T-21.
    `scratch/T-07/compare.py` on the quiet tree: identical selections fresh and memoized (fresh 23.8 s, memo 2x 3.6 s).
 4. Remaining issues: none; no expected failures carried.
 5. Next-wave inputs: release wave 2 (T-22 to T-30, T-32).
+
+### Wave 2 / attempt 1 — green
+
+Starting HEAD `5e76b3c38`; observed base `144d24b6a`; tasks T-22 to T-30 and T-32.
+
+1. Changes by file and task: T-22 `packages/devkit-spec/tests/e2e/features/delivery/test_integration.py`; T-23
+   `test_handoff_commit.py`, deleted integration `test_handoff_error_modes.py`, added unit
+   `tests/unit/features/delivery/test_handoff_error_modes.py`; T-24 added `docs_support/formal_lifecycle.py`, the spec
+   formal lifecycle and SDD baseline scenarios and the adaptive formal lifecycle scenarios; T-25
+   `test_handoff_language.py`; T-26 the two docs guidance tests and the docs installed consumer; T-27 the three catalog
+   integration bundle tests and the three catalog installed consumers; T-28 `test_adaptive_dev_documents.py` and the
+   adaptive installed consumer; T-29 the seven docs rule tests; T-30 the two spec rule tests; T-32
+   `test_base_advance.py`. Orchestrator: `packages/devkit-spec/pyproject.toml` pytest `pythonpath` gains
+   `../devkit-docs/tests/support` (T-01's declared pyproject scope, plan section 2's X3 support path) so a spec-only
+   run imports `docs_support`; `devkit sync` output `.devkit/installation.json` (sync output).
+2. Plan deviations: T-24 drops the adaptive copy's two F5.8-class tautologies (a hash echo of text the test just
+   wrote, an `exec` of the test's own source) and its unread observation log while merging into the shared harness,
+   the same items decision 3's F5.8 removed from the spec copy; adaptive keeps one parameter
+   (`designs-DESIGN-design-docs`). Rule tests that ship in bundles use a local `GIT_*` filter instead of
+   `coresupport.git`, because consumer projects do not have repository test support. T-27 and T-28 split into
+   integration and e2e leaves with disjoint files. T-30 pins only the rule's own prefix of a PyYAML error message.
+3. Checks on the combined tree: every leaf's exit passed (T-22 23, T-23 18, T-24 13, T-25 3, T-26 100, T-27 112 and 3,
+   T-28 11 and 1, T-29 72, 155 and 106, T-30 87, T-32 40); `just lint-check` exit 0; `just check` exit 0;
+   `just test-affected --base 5e76b3c38 --tier unit-integration` exit 0 (mode=full, 7891 passed, 4 skipped); the 10
+   e2e files the wave changed 81 passed; `devkit sync --check` exit 0. Flake loops: T-32 lock test 20/20, T-29
+   `spec_format` date nodes 20/20 each.
+4. Remaining issues: none; no expected failures carried.
+5. Next-wave inputs: release wave 3 (T-31).

@@ -4,6 +4,7 @@ and preparation checks the prospective merge of a target that moved before it (`
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
 import subprocess
@@ -339,14 +340,29 @@ def test_lock_released_within_the_wait_lets_the_build_run(repo, monkeypatch):
 def test_lock_held_past_the_wait_changes_nothing_and_names_the_rerun(repo, monkeypatch):
     base, worktree = repo
     monkeypatch.setattr(service_module, "LOCK_WAIT", 0.2)
+    original, waits = service_module.integration_lock, []
+
+    @contextlib.contextmanager
+    def timed_lock(common_dir: Path, *, timeout: float = 0):
+        """Delegate to the service's lock and record the timeout it received and how long acquiring it took."""
+        with contextlib.ExitStack() as stack:
+            started = time.monotonic()
+            try:
+                stack.enter_context(original(common_dir, timeout=timeout))
+            finally:
+                waits.append((timeout, time.monotonic() - started))
+            yield
+
+    monkeypatch.setattr(service_module, "integration_lock", timed_lock)
     before = git(base, "show-ref")
     service = IntegrationService(base)
     with file_lock(base / LOCK):
-        started = time.monotonic()
         result = integrate(service)
         assert result.status == "blocked" and result.errors[0].code == "LOCK_HELD"
         assert "devkit integration integrate" in (result.errors[0].fix or "") and git(base, "show-ref") == before
-        assert time.monotonic() - started < 5
+    assert len(waits) == 1, waits
+    timeout, waited = waits[0]
+    assert timeout == 0.2 and 0.2 <= waited < 5, waits
     assert integrate(IntegrationService(base)).status == "completed" and not worktree.exists()
 
 

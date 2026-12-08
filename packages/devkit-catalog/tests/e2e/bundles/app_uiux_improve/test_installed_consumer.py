@@ -9,15 +9,22 @@ from pathlib import Path
 
 import pytest
 import yaml
+from distsupport.guidance import assert_rule
+from distsupport.wheels import session_cache_dir, workspace_wheels
 
 ROOT = Path(__file__).resolve().parents[6]
+PACKAGES = tuple(
+    f"packages/{name}" for name in ("devkit-advisory", "devkit-cli", "devkit-core", "devkit-dist", "devkit-catalog")
+)
 ROLES = ("designer", "unconventional-designer", "reference-researcher", "critic")
 
 
 @pytest.mark.contract(
     "CAP-DLV-uiux-improvement#independent-installation", "CAP-DLV-uiux-improvement#artifact-preservation"
 )
-def test_installed_app_uiux_improve_without_delivery_packages(tmp_path: Path) -> None:
+def test_installed_app_uiux_improve_without_delivery_packages(
+    tmp_path: Path, tmp_path_factory: pytest.TempPathFactory
+) -> None:
     env = {
         key: value for key, value in os.environ.items() if not key.startswith(("DEVKIT_", "PYTHONPATH", "VIRTUAL_ENV"))
     }
@@ -27,13 +34,11 @@ def test_installed_app_uiux_improve_without_delivery_packages(tmp_path: Path) ->
         assert result.returncode == 0, result.stdout + result.stderr
         return result.stdout
 
-    wheels = tmp_path / "wheels"
-    for package in ("devkit-advisory", "devkit-cli", "devkit-core", "devkit-dist", "devkit-catalog"):
-        run("uv", "build", "--package", package, "--wheel", "--out-dir", str(wheels), cwd=ROOT)
+    wheels = workspace_wheels(ROOT, PACKAGES, tmp_path / "wheels", cache=session_cache_dir(tmp_path_factory), env=env)
     venv = tmp_path / "venv"
     run("uv", "venv", str(venv))
     python = str(venv / "bin/python")
-    run("uv", "pip", "install", "--python", python, *map(str, wheels.glob("*.whl")))
+    run("uv", "pip", "install", "--python", python, *map(str, wheels))
     run(
         python,
         "-c",
@@ -56,13 +61,14 @@ def test_installed_app_uiux_improve_without_delivery_packages(tmp_path: Path) ->
     assert yaml.safe_load((skill / "agents/openai.yaml").read_text())["policy"]["allow_implicit_invocation"] is False
     # The isolated wheel ships the task route without requiring a delivery package or record.
     entry = (skill / "SKILL.md").read_text()
-    for statement in (
-        "runs outside the",
+    assert_rule(
+        entry,
+        "runs outside the repository's development workflow",
         "explicit approval for this task",
-        "Silence selects no route",
-        "route approval alone grants none",
-    ):
-        assert statement in entry
+        "before product edits or write-capable delegation",
+        "silence selects no route",
+    )
+    assert_rule(entry, "before git effects", "ask once", "route approval alone grants none")
     for role in ROLES:
         assert (skill / f"roles/{role}.md").is_file()
         assert not (consumer / f".codex/agents/{role}.toml").exists()
@@ -75,9 +81,10 @@ def test_installed_app_uiux_improve_without_delivery_packages(tmp_path: Path) ->
     ):
         assert (skill / relative).is_file()
     limits = (skill / "references/impeccable-limits.md").read_text()
-    for statement in ("hasVisualImplementation=false", "AUTONOMY_DIRECTIVE_CHECK", "audit-storage write"):
-        assert statement in limits
-    assert "Read `references/impeccable-limits.md` when" in entry
+    assert_rule(limits, "hasVisualImplementation=false", "detector result as advisory")
+    assert_rule(limits, "AUTONOMY_DIRECTIVE_CHECK", "report that unavailable probe", "stop")
+    assert_rule(limits, "audit-storage write", "unsupported", "do not invent or retry")
+    assert_rule(entry, "read `references/impeccable-limits.md` when", "impeccable brief")
     # The human usage guide ships in the wheel but never reaches managed or projected files.
     assert not list((consumer / ".devkit/managed/app-uiux-improve").rglob("README.md"))
     assert not list(skill.rglob("README.md"))
