@@ -8,107 +8,107 @@ plan: PLAN-test-sweep
 
 ## Wave 1
 
-- [ ] [T-01] X1 shared git isolation (`coresupport.git`), core and dist conftests on it, F8.7 ceiling, pytest `pythonpath` entries
+- [x] [T-01] X1 shared git isolation (`coresupport.git`), core and dist conftests on it, F8.7 ceiling, pytest `pythonpath` entries
   - **_Boundary**: `packages/devkit-core/tests/support/coresupport/`, `packages/devkit-core/tests/conftest.py`, `packages/devkit-core/tests/integration/core/test_git.py`, `packages/devkit-core/tests/integration/core/test_git_helpers.py`, `packages/devkit-dist/tests/integration/adapters/conftest.py`, `packages/devkit-dist/tests/integration/features/project/conftest.py`, `pyproject.toml`, `packages/devkit-core/pyproject.toml`, `packages/devkit-dist/pyproject.toml`, `packages/devkit/pyproject.toml`, `packages/devkit-spec/pyproject.toml`, `packages/devkit-docs/pyproject.toml`, `packages/devkit-adaptive/pyproject.toml`, `packages/devkit-catalog/pyproject.toml`, `packages/devkit-viewer/pyproject.toml`
   - _Requirements: AC-05_
   - _Depends-On: none_
   - _Exit-Check: uv run --frozen pytest -q packages/devkit-core/tests packages/devkit-dist/tests/integration/adapters packages/devkit-dist/tests/integration/features/project_
-- [ ] [T-02] X8 `distsupport.bundle_text` reader factory; the docs and spec copies bind to it
+- [x] [T-02] X8 `distsupport.bundle_text` reader factory; the docs and spec copies bind to it
   - **_Boundary**: `packages/devkit-dist/tests/support/distsupport/bundle_text.py`, `packages/devkit-docs/tests/support/docs_support/bundle_text.py`, `packages/devkit-spec/tests/support/spec_support/bundle_text.py`
   - _Requirements: AC-05_
   - _Depends-On: none_
   - _Exit-Check: uv run --frozen pytest -q packages/devkit-docs/tests/integration/bundles packages/devkit-spec/tests/integration/bundles_
-- [ ] [T-03] X4 session `synced_template` and `committed_synced_template` (F4.2, F5.13, F4b.1) after F4.1's copy-before-write
+- [x] [T-03] X4 session `synced_template` and `committed_synced_template` (F4.2, F5.13, F4b.1) after F4.1's copy-before-write
   - **_Boundary**: `packages/devkit-spec/tests/support/spec_support/delivery.py`, `packages/devkit-spec/tests/conftest.py`, `packages/devkit-spec/tests/integration/bundles/spec/test_workflows.py`
   - _Requirements: AC-04, AC-05_
   - _Depends-On: none_
   - _Exit-Check: uv run --frozen pytest -q packages/devkit-spec/tests/integration/bundles/spec/test_workflows.py packages/devkit-spec/tests/integration/features/delivery_
-- [ ] [T-04] X5 content-addressed wheel cache with F2.1 session release template, F2.2 call-time builder and F2.3 release helpers
+- [x] [T-04] X5 content-addressed wheel cache with F2.1 session release template, F2.2 call-time builder and F2.3 release helpers
   - **_Boundary**: `packages/devkit-dist/tests/support/distsupport/wheels.py`, `scripts/releases/prepare.py`, `packages/devkit/tests/support/testsupport/releases.py`, `packages/devkit/tests/integration/package/test_selective_releases.py`, `packages/devkit/tests/integration/package/test_release_cycles.py`
   - _Requirements: AC-04, AC-05_
   - _Depends-On: none_
   - _Exit-Check: uv run --frozen pytest -q packages/devkit/tests/integration/package/test_selective_releases.py packages/devkit/tests/integration/package/test_release_cycles.py_
-- [ ] [T-05] X2 `testsupport.integration` shared conftest body with F3.1's clock-free fake budget
+- [x] [T-05] X2 `testsupport.integration` shared conftest body with F3.1's clock-free fake budget
   - **_Boundary**: `packages/devkit/tests/support/testsupport/integration.py`, `packages/devkit/tests/e2e/features/integration/conftest.py`, `packages/devkit/tests/integration/features/integration/conftest.py`, `packages/devkit/tests/integration/features/integration/test_pull_request.py`, `packages/devkit/tests/integration/features/integration/test_cli.py`
   - _Requirements: AC-03, AC-05_
   - _Depends-On: none_
   - _Exit-Check: uv run --frozen pytest -q packages/devkit/tests/integration/features/integration packages/devkit/tests/e2e/features/integration_
-- [ ] [T-06] F1.2, F1.5 and F1.6 (:160, :321) through one poll helper in the isolated execution lifecycle tests
+- [x] [T-06] F1.2, F1.5 and F1.6 (:160, :321) through one poll helper in the isolated execution lifecycle tests
   - **_Boundary**: `packages/devkit/tests/e2e/features/isolated_execution/test_lifecycle.py`
   - _Requirements: AC-02, AC-03_
   - _Depends-On: none_
   - _Exit-Check: uv run --frozen pytest -q packages/devkit/tests/e2e/features/isolated_execution/test_lifecycle.py_
-- [ ] [T-07] F1.1 root `Workspace` memo, F1.4 non-autouse worktree template, F1.8 exit 2
+- [x] [T-07] F1.1 root `Workspace` memo, F1.4 non-autouse worktree template, F1.8 exit 2
   - **_Boundary**: `packages/devkit/tests/e2e/package/test_affected_tests.py`, `packages/devkit/tests/e2e/features/worktree/test_lifecycle.py`, `packages/devkit/tests/e2e/features/gate/test_hooks.py`
   - _Requirements: AC-02, AC-04_
   - _Depends-On: none_
   - _Exit-Check: uv run --frozen pytest -q packages/devkit/tests/e2e/package/test_affected_tests.py packages/devkit/tests/e2e/features/worktree/test_lifecycle.py packages/devkit/tests/e2e/features/gate/test_hooks.py_
-- [ ] [T-08] F2.4 frozen `uv run`, F3.2 `STOP_GRACE`, X7 date in the agt workflow handoff test
+- [x] [T-08] F2.4 frozen `uv run`, F3.2 `STOP_GRACE`, X7 date in the agt workflow handoff test
   - **_Boundary**: `packages/devkit/tests/integration/package/test_version_script.py`, `packages/devkit/tests/integration/features/gate/test_registry_and_runner.py`, `packages/devkit/tests/integration/features/workflow/test_handoff.py`
   - _Requirements: AC-03, AC-05_
   - _Depends-On: none_
   - _Exit-Check: uv run --frozen pytest -q packages/devkit/tests/integration/package/test_version_script.py packages/devkit/tests/integration/features/gate/test_registry_and_runner.py packages/devkit/tests/integration/features/workflow/test_handoff.py_
-- [ ] [T-09] F6.1 patch the commands module, F6.2 one real put plus direct envelopes
+- [x] [T-09] F6.1 patch the commands module, F6.2 one real put plus direct envelopes
   - **_Boundary**: `packages/devkit-dist/tests/integration/features/distribution/test_cli_contract.py`, `packages/devkit-dist/tests/integration/features/shared/test_shared.py`
   - _Requirements: AC-01, AC-04_
   - _Depends-On: none_
   - _Exit-Check: uv run --frozen pytest -q packages/devkit-dist/tests/integration/features/distribution/test_cli_contract.py packages/devkit-dist/tests/integration/features/shared/test_shared.py_
-- [ ] [T-10] F5.7 and F5.8 removals in the spec formal lifecycle scenarios
+- [x] [T-10] F5.7 and F5.8 removals in the spec formal lifecycle scenarios
   - **_Boundary**: `packages/devkit-spec/tests/e2e/bundles/spec/test_formal_document_lifecycle_scenarios.py`
   - _Requirements: AC-06_
   - _Depends-On: none_
   - _Exit-Check: uv run --frozen pytest -q packages/devkit-spec/tests/e2e/bundles/spec/test_formal_document_lifecycle_scenarios.py_
-- [ ] [T-11] F5.1, F5.2 and F5.3 removals in the SDD baseline scenarios
+- [x] [T-11] F5.1, F5.2 and F5.3 removals in the SDD baseline scenarios
   - **_Boundary**: `packages/devkit-spec/tests/e2e/bundles/spec/test_sdd_baseline_scenarios.py`
   - _Requirements: AC-06_
   - _Depends-On: none_
   - _Exit-Check: uv run --frozen pytest -q packages/devkit-spec/tests/e2e/bundles/spec/test_sdd_baseline_scenarios.py_
-- [ ] [T-12] F4.4 in-process read-access cases, F4a.1 and F4a.2 collection assertions
+- [x] [T-12] F4.4 in-process read-access cases, F4a.1 and F4a.2 collection assertions
   - **_Boundary**: `packages/devkit-spec/tests/integration/features/scope/test_read_access.py`, `packages/devkit-spec/tests/integration/features/scope/test_collection.py`, `packages/devkit-spec/tests/support/spec_support/scope_read_access.py`
   - _Requirements: AC-01, AC-02, AC-04_
   - _Depends-On: none_
   - _Exit-Check: uv run --frozen pytest -q packages/devkit-spec/tests/integration/features/scope_
-- [ ] [T-13] F4.5 with F4.6 wave pilot, F4b.9, F4b.10 and F4b.11 worker helper
+- [x] [T-13] F4.5 with F4.6 wave pilot, F4b.9, F4b.10 and F4b.11 worker helper
   - **_Boundary**: `packages/devkit-spec/tests/integration/features/worker/test_wave_pilot.py`, `packages/devkit-spec/tests/integration/features/worker/test_wave_recovery.py`, `packages/devkit-spec/tests/integration/features/worker/test_scope_extensions.py`, `packages/devkit-spec/tests/integration/features/worker/test_worker_inspect.py`, `packages/devkit-spec/tests/support/spec_support/worker.py`
   - _Requirements: AC-02, AC-05, AC-06_
   - _Depends-On: none_
   - _Exit-Check: uv run --frozen pytest -q packages/devkit-spec/tests/integration/features/worker_
-- [ ] [T-14] F4a.4 and F4a.5 tier moves, F5.16 boundary extension assertions
+- [x] [T-14] F4a.4 and F4a.5 tier moves, F5.16 boundary extension assertions
   - **_Boundary**: `packages/devkit-spec/tests/integration/features/entrypoints/test_derive.py`, `packages/devkit-spec/tests/integration/features/entrypoints/test_apply.py`, `packages/devkit-spec/tests/integration/features/entrypoints/test_cli.py`, `packages/devkit-spec/tests/unit/features/entrypoints/`, `packages/devkit-docs/tests/unit/utils/test_paths.py`
   - _Requirements: AC-02, AC-07_
   - _Depends-On: none_
   - _Exit-Check: uv run --frozen pytest -q packages/devkit-spec/tests/integration/features/entrypoints packages/devkit-spec/tests/unit/features/entrypoints packages/devkit-docs/tests/unit/utils/test_paths.py_
-- [ ] [T-15] F4b.6, F4b.7, F4b.8, F4b.12, F4b.13 and F4b.15's proposals tests
+- [x] [T-15] F4b.6, F4b.7, F4b.8, F4b.12, F4b.13 and F4b.15's proposals tests
   - **_Boundary**: `packages/devkit-spec/tests/integration/features/proposals/test_decomposition_fixture.py`, `packages/devkit-spec/tests/integration/features/proposals/test_proposal_accept.py`, `packages/devkit-spec/tests/integration/features/proposals/test_settle_conflicts.py`, `packages/devkit-spec/tests/integration/features/proposals/test_proposal_cli.py`, `packages/devkit-spec/tests/integration/features/proposals/test_binding_guidance.py`, `packages/devkit-spec/tests/integration/features/proposals/test_proposal_report.py`, `packages/devkit-spec/tests/unit/features/proposals/test_binding_guidance.py`, `packages/devkit-spec/tests/unit/features/proposals/test_proposal_report.py`
   - _Requirements: AC-02, AC-03, AC-06, AC-07_
   - _Depends-On: none_
   - _Exit-Check: uv run --frozen pytest -q packages/devkit-spec/tests/integration/features/proposals packages/devkit-spec/tests/unit/features/proposals_
-- [ ] [T-16] F5.14 plan-accept table row, F5.15 in-process spec-new tests out of e2e
+- [x] [T-16] F5.14 plan-accept table row, F5.15 in-process spec-new tests out of e2e
   - **_Boundary**: `packages/devkit-spec/tests/e2e/features/delivery/test_plan_accept_cli.py`, `packages/devkit-spec/tests/e2e/features/proposals/test_spec_new.py`, `packages/devkit-spec/tests/integration/features/proposals/test_spec_new.py`, `packages/devkit-spec/tests/unit/features/proposals/test_spec_new.py`
   - _Requirements: AC-06, AC-07_
   - _Depends-On: none_
   - _Exit-Check: uv run --frozen pytest -q packages/devkit-spec/tests/e2e/features/delivery/test_plan_accept_cli.py packages/devkit-spec/tests/e2e/features/proposals/test_spec_new.py packages/devkit-spec/tests/integration/features/proposals/test_spec_new.py_
-- [ ] [T-17] F4.8, F4b.5, F4b.14 and F4b.15's approval error modes
+- [x] [T-17] F4.8, F4b.5, F4b.14 and F4b.15's approval error modes
   - **_Boundary**: `packages/devkit-spec/tests/integration/features/policy/test_cli_policy.py`, `packages/devkit-spec/tests/integration/features/delivery/test_handoff.py`, `packages/devkit-spec/tests/integration/features/delivery/test_spec_initialization.py`, `packages/devkit-spec/tests/integration/features/delivery/test_session_units.py`, `packages/devkit-spec/tests/integration/features/delivery/test_approval_error_modes.py`, `packages/devkit-spec/tests/unit/features/delivery/test_approval_error_modes.py`
   - _Requirements: AC-02, AC-06, AC-07_
   - _Depends-On: none_
   - _Exit-Check: uv run --frozen pytest -q packages/devkit-spec/tests/integration/features/policy packages/devkit-spec/tests/integration/features/delivery/test_handoff.py packages/devkit-spec/tests/integration/features/delivery/test_spec_initialization.py packages/devkit-spec/tests/unit/features/delivery_
-- [ ] [T-18] F7.1, F7.2, F7.3 and the X7 kind table date
+- [x] [T-18] F7.1, F7.2, F7.3 and the X7 kind table date
   - **_Boundary**: `packages/devkit-docs/tests/integration/features/documents/test_formal_kinds.py`, `packages/devkit-docs/tests/unit/features/documents/test_memo.py`, `packages/devkit-docs/tests/integration/features/evidence/`, `packages/devkit-docs/tests/integration/features/documents/test_status_overlay.py`, `packages/devkit-docs/tests/integration/features/governance/test_kind_table.py`, `packages/devkit-docs/tests/support/docs_support/sources.py`, `packages/devkit-docs/tests/support/docs_support/active_work.py`
   - _Requirements: AC-01, AC-02, AC-03, AC-05_
   - _Depends-On: none_
   - _Exit-Check: uv run --frozen pytest -q packages/devkit-docs/tests/integration/features/documents packages/devkit-docs/tests/integration/features/evidence packages/devkit-docs/tests/integration/features/governance packages/devkit-docs/tests/unit/features/documents_
-- [ ] [T-19] F8.1 exact findings in the devkit-dev rule tests
+- [x] [T-19] F8.1 exact findings in the devkit-dev rule tests
   - **_Boundary**: `tools/devkit-dev/src/devkit_dev/bundle/rules/architecture/tests/test_rule.py`, `tools/devkit-dev/src/devkit_dev/bundle/rules/usecase-boundaries/tests/test_rule.py`
   - _Requirements: AC-02_
   - _Depends-On: none_
   - _Exit-Check: uv run --frozen pytest -q tools/devkit-dev/src/devkit_dev/bundle/rules/architecture/tests tools/devkit-dev/src/devkit_dev/bundle/rules/usecase-boundaries/tests_
-- [ ] [T-20] F9.2, F9.3 and F9.8 viewer tests
+- [x] [T-20] F9.2, F9.3 and F9.8 viewer tests
   - **_Boundary**: `packages/devkit-viewer/tests/integration/features/browse/test_server.py`, `packages/devkit-viewer/tests/integration/features/browse/test_worktree.py`, `packages/devkit-viewer/tests/integration/features/browse/test_namespace_roadmap.py`, `packages/devkit-viewer/tests/integration/features/browse/test_cli.py`
   - _Requirements: AC-02, AC-06_
   - _Depends-On: none_
   - _Exit-Check: uv run --frozen pytest -q packages/devkit-viewer/tests/integration/features/browse_
-- [ ] [T-21] F9.5 promise flushing and F9.6 frozen formal reading fixtures
+- [x] [T-21] F9.5 promise flushing and F9.6 frozen formal reading fixtures
   - **_Boundary**: `packages/devkit-viewer/frontend/src/SddViewer.test.ts`, `packages/devkit-viewer/frontend/src/features/knowledge/FormalReading.test.ts`
   - _Requirements: AC-03_
   - _Depends-On: none_
@@ -161,13 +161,18 @@ plan: PLAN-test-sweep
   - _Requirements: AC-02, AC-05_
   - _Depends-On: T-01_
   - _Exit-Check: uv run --frozen pytest -q packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/rules/task_coverage/tests packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/rules/reconcile_contract/tests_
+- [ ] [T-32] F1.3 time only the lock wait in the base-advance lock test
+  - **_Boundary**: `packages/devkit/tests/e2e/features/integration/test_base_advance.py`
+  - _Requirements: AC-02, AC-03_
+  - _Depends-On: T-05_
+  - _Exit-Check: uv run --frozen pytest -q packages/devkit/tests/e2e/features/integration/test_base_advance.py_
 
 ## Wave 3
 
 - [ ] [T-31] X1 rollout: package root conftests activate `coresupport.git` isolation for their local git helpers
   - **_Boundary**: `packages/devkit/tests/conftest.py`, `packages/devkit-spec/tests/conftest.py`, `packages/devkit-docs/tests/conftest.py`, `packages/devkit-viewer/tests/conftest.py`, `packages/devkit-adaptive/tests/conftest.py`, `packages/devkit-catalog/tests/conftest.py`, `tools/devkit-dev/tests/conftest.py`
   - _Requirements: AC-05, AC-08_
-  - _Depends-On: T-04, T-05, T-06, T-07, T-08, T-09, T-12, T-13, T-14, T-15, T-16, T-17, T-18, T-19, T-20, T-21, T-22, T-23, T-24, T-25, T-26, T-27, T-28, T-29, T-30_
+  - _Depends-On: T-04, T-05, T-06, T-07, T-08, T-09, T-12, T-13, T-14, T-15, T-16, T-17, T-18, T-19, T-20, T-21, T-22, T-23, T-24, T-25, T-26, T-27, T-28, T-29, T-30, T-32_
   - _Exit-Check: just lint-check_
   - _Exit-Check: just check_
   - _Exit-Check: uv run --frozen devkit sync --check_
@@ -197,3 +202,23 @@ Starting HEAD `ccfa66ac7`; observed base `144d24b6a`; tasks T-01 to T-21.
    not run: the harness ended the turn before it could run.
 4. Remaining issues: F1.1 select-equivalence recheck on a quiet tree pending; no expected failures.
 5. Next-wave inputs: hold. Resume by running the wave 1 tier and recording a new attempt.
+
+### Wave 1 / attempt 2 — green
+
+Starting HEAD `5190d7613`; observed base `144d24b6a`; tasks T-01 to T-21.
+
+1. Changes by file and task: unchanged from attempt 1 (`a839ba408`, `98ceeac3c`); this entry adds no source change.
+   The `devkit sync` output `.devkit/installation.json` (sync output) and the root `[tool.pyright] extraPaths`
+   entry stay as recorded there. Unit records: `spec.md` and `plan.md` record the Host decisions below; T-32 (F1.3)
+   joins wave 2 and T-31 depends on it.
+2. Plan deviations: the root pyright `extraPaths` entry is inside T-01's declared `pyproject.toml` scope by Host
+   authority (declared-scope note in `plan.md`). T-13's F4b.9 assertions pin each corruption case's current failure
+   by Host decision; the replay script's traceback instead of `Hold:` is recorded as feedback
+   (`feedback/wave-replay-traceback-on-corrupt-history.md`). F1.3 joins decision 2 by Host ruling.
+3. Checks on the combined tree at `5190d7613`: `just lint-check` exit 0; `just check` exit 0 (0 errors);
+   `just test-affected --base ccfa66ac7 --tier unit-integration` exit 0 (mode=full, 7894 passed, 4 skipped);
+   the 8 e2e files the wave changed (`uv run --frozen pytest -n auto`) 299 passed; T-19's exit 73 passed;
+   `just viewer test` 229 passed; the declared exits of T-01 to T-18 and T-20 lie inside the full affected run.
+   `scratch/T-07/compare.py` on the quiet tree: identical selections fresh and memoized (fresh 23.8 s, memo 2x 3.6 s).
+4. Remaining issues: none; no expected failures carried.
+5. Next-wave inputs: release wave 2 (T-22 to T-30, T-32).

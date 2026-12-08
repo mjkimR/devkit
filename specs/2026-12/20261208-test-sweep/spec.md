@@ -2,7 +2,7 @@
 id: SPEC-test-sweep
 title: Test suite cleanup from the code-sweep tests audit
 summary: 'Applies the verified test-suite findings of the code-sweep tests audit: tests that prove nothing are fixed or removed, flaky timing is made deterministic, repeated expensive setup is cached, duplicated test helpers are shared and misplaced tests move to their tier.'
-status: planned
+status: in-progress
 created: 2026-12-08
 related_capabilities: []
 related_usecases: []
@@ -34,7 +34,7 @@ otherwise record it as feedback and report it (never relax the assertion).
    F7.3, X2 with F3.1, X7 (merges F8.6, F4b.12 and the two new sites), X8 before F7.4/F9.4, F8.7 within X1.
 2. **Strengthen assertions** (all, including P1 F6.1, F4a.1, F7.1): F1.5, F1.8 (sites per the verifier, not :113),
    F4.8, F4a.2, F4b.5, F4b.6, F4b.7, F4b.8, F4b.9, F4b.10, F5.10, F5.16, F7.2, F8.1, F8.2 (without `ux_links`), F9.7,
-   F9.8, F4.7 (drop only the status echo).
+   F9.8, F4.7 (drop only the status echo) and F1.3 (time only the lock wait; the 5 s budget stays).
 3. **Delete or merge** (unique checks move to the survivor): F4.5 with F4.6, F5.1, F5.2, F5.3, F5.7, F5.8, F4b.2,
    F4b.4 (retargeted to the merged :133 test, with F4b.15 per X11a), F4b.13 (shared setup helper and two tests),
    F4b.14 (delete), F5.14, F9.2, F9.3. F4a.3 stays (refuted).
@@ -62,8 +62,9 @@ otherwise record it as feedback and report it (never relax the assertion).
 
 ### Assumptions
 
-1. F1.3 (the `< 5 s` wall-clock bound over a whole integrate in `test_base_advance.py`) is named in neither a decision
-   nor a non-goal; it stays unchanged and is reported to the Host as an open item.
+1. F1.3 (the `< 5 s` wall-clock bound over a whole integrate in `test_base_advance.py`) falls under decision 2 by Host
+   ruling: the test times only the lock wait, asserting the timeout the wait received and that it returned close to
+   it, without raising the 5 s budget.
 2. X1's shared git isolation fixture reaches a package tree only through that tree's root `conftest.py` importing the
    shared fixture; no other autouse fixture is widened.
 3. The X3 harness lives in `docs_support` (decision 4); the adaptive and spec suites reach it through their pytest
@@ -105,12 +106,13 @@ verifier correction applied.
   product within scope or reported as an exposed defect
 
 ### [AC-03] Timing-dependent tests are deterministic
-- **Given** F1.2, F1.5 and F1.6 (lines 160 and 321) in `isolated_execution/test_lifecycle.py`, F3.1 with X2, F3.2,
+- **Given** F1.2, F1.5 and F1.6 (lines 160 and 321) in `isolated_execution/test_lifecycle.py`, F1.3, F3.1 with X2, F3.2,
   the X7 sites (F8.6, F4b.12, `test_kind_table.py:74`, agt `workflow/test_handoff.py:241`) and F9.5
 - **When** each touched test runs 20 times in a loop over its node ID
 - **Then** it passes 20 of 20; the lifecycle tests share one poll helper waiting on a gate file or leader exit
   instead of fixed sleeps, F3.1's fake `_remaining` never reads the real clock, F3.2 monkeypatches `STOP_GRACE`,
-  the date sites freeze or inject the date, and F9.5 flushes pending promises or uses `waitFor`
+  the date sites freeze or inject the date, F9.5 flushes pending promises or uses `waitFor`, and F1.3 times only the
+  lock wait, asserting it received `LOCK_WAIT` and returned close to it
 - **And** no budget, timeout or retry count is raised and no skip or suppression is added; the X6 `< 0.5` guard is
   unchanged
 

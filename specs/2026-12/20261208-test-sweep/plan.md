@@ -35,6 +35,9 @@ whose evidence citation names the moved file is updated as a recorded scope exte
   (F2.2), so a test can supply the cached builder; behavior is otherwise unchanged.
 - Pytest configuration: `pythonpath` gains `packages/devkit-core/tests/support` (root and every package section that
   runs X1 consumers) and the support paths X3 needs for devkit-adaptive. No dependency or `uv.lock` change.
+- Declared-scope note (Host authority): the root `[tool.pyright] extraPaths` gains
+  `./packages/devkit-core/tests/support` inside T-01's declared `pyproject.toml` scope, so `just check` resolves
+  `coresupport` the same way the pytest `pythonpath` does.
 
 ## 3. Component & Interface Design
 
