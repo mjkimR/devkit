@@ -1,7 +1,7 @@
 ---
 id: PROP-orchestration-guidance-target
 title: Living Spec targets for the orchestrator guidance
-proposal: PROP-orchestration-guidance
+proposal: SPEC-orchestration-guidance
 status: draft
 created_at: 2026-12-08
 targets:
@@ -14,10 +14,10 @@ targets:
   - file: docs/capabilities/distribution/CAP-DIST-workspace-ownership.md
 ---
 
-# Living Spec targets for `PROP-orchestration-guidance`
+# Living Spec targets for `SPEC-orchestration-guidance`
 
-These drafts apply the user's settled decisions (`proposal.md` Planning decisions, `envelopes/answer-01.yaml` and
-`envelopes/answer-02.yaml`): `PADR-orchestration-stance-as-docs-skill`, `PADR-skill-context-prerequisite-switch`,
+These drafts apply the user's settled decisions (`proposal.md` Planning decisions, historical Git `27cba0dfb31a492034ec737da261b4579496e36b:docs/proposals/PROP-orchestration-guidance/envelopes/answer-01.yaml` and
+historical Git `27cba0dfb31a492034ec737da261b4579496e36b:docs/proposals/PROP-orchestration-guidance/envelopes/answer-02.yaml`): `ADR-orchestration-stance-as-docs-skill`, `ADR-skill-context-prerequisite-switch`,
 `MAT-orchestration-layer-map` and `MAT-orchestration-guidance-moonshot`.
 
 ## CAP-DOCS-document-model

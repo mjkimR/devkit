@@ -1,14 +1,13 @@
 ---
-id: PADR-orchestration-stance-as-docs-skill
+id: ADR-orchestration-stance-as-docs-skill
 title: Orchestrator stance as a model-invocable docs skill
 summary: For every devkit-docs installation, we ship the orchestrator stance as a model-invocable docs:core skill that spec and adaptive-dev cite as their base, to keep it out of the root AGENTS.md and subagent context, accepting that it applies only once loaded.
-proposal: PROP-orchestration-guidance
-# supersedes: [ADR-<slug>]   # write Supersedes in part `ADR-<slug>`: <the replaced clauses>. in Decision Outcome
-status: draft
+proposal: SPEC-orchestration-guidance
+status: accepted
 created_at: 2026-12-08
 ---
 
-# [PADR-orchestration-stance-as-docs-skill] Orchestrator stance as a model-invocable docs skill
+# [ADR-orchestration-stance-as-docs-skill] Orchestrator stance as a model-invocable docs skill
 
 ## 1. Context & Problem Statement
 
@@ -71,7 +70,7 @@ text.
 - Negative: the stance applies only after the agent or the user loads the skill. On a small task the agent may not
   load it, which is intended.
 - Neutral: the docs bundle has context sources, so sync would prefix the skill with the `devkit get-context docs`
-  prerequisite; the skill sets the per-skill switch of `PADR-skill-context-prerequisite-switch` and loads without the
+  prerequisite; the skill sets the per-skill switch of `ADR-skill-context-prerequisite-switch` and loads without the
   docs context.
 - Risk: a subagent loads the skill and fans out again. The scope section comes first and keys on an observable fact
   (another agent started you), and leaf contracts such as `implementer` keep their own no-delegation lines.

@@ -1,28 +1,24 @@
 ---
-id: PROP-orchestration-guidance
+id: SPEC-orchestration-guidance
 title: Orchestrator guidance for every installation
 summary: Absorb the owner's /orchestrate stance (plan, delegate execution to parallel subagents with disjoint write scopes, keep conclusions) into a model-invocable docs:core skill that every devkit-docs installation gets and that spec and adaptive-dev cite as their base.
-status: accepted                     # draft | reviewing | accepted
-created_at: 2026-12-08
-target_area: documents/
-priority: high                        # critical | high | medium | low
-size: L                               # advisory estimate, gates nothing: S | M | L | XL (bundles and dependent waves)
-planning_effort: medium               # low | medium | high (hint for Planning)
-dev_effort: medium                    # low | medium | high (hint for Development)
-boundaries:
-  owns:
-    - documents/
-    - harness/
-    - distribution/
-  excludes:
-    - docs/decisions/
-task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>
-workflow: sdd-proposal
+status: planned
+created: 2026-12-08
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-orchestration-guidance] Orchestrator guidance for every installation
+# [SPEC-orchestration-guidance] Orchestrator guidance for every installation
 
-## 1. Background & Hypothesis
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-orchestration-guidance on 2026-12-08.
+- **Preserved Materials**: `docs/materials/2026-12/20261208-orchestration-guidance`
+- Target Docs Blueprint: `PROP-orchestration-guidance-target` (Living Spec targets for this plan and reconcile.md)
+
+### 1. Background & Hypothesis
 
 The owner uses a personal, explicitly invoked `/orchestrate` skill and rates it highly. Its source lives in the
 sibling `setup-scripts` repository of the same workbench, at `../setup-scripts/modules/agents/skills/orchestrate/`
@@ -53,7 +49,26 @@ procedures, which stay as the stricter layer for writing leaves inside a Unit.
 Agreed direction (user): absorb `/orchestrate` into devkit carefully, so its feel (aggressive parallel
 delegation, lean Host context, conclusions not dumps) survives; the owner expects a large satisfaction gain.
 
-## 2. Technical Spike Questions
+## 2. User Stories
+
+- **US-1**: As a developer/agent, I want to implement Orchestrator guidance for every installation so that system capabilities are extended.
+
+## 3. Non-Goals
+
+1. **Scope Excluded**: <what this change will not do>
+
+## 4. Acceptance Criteria & Behavioral Contracts
+
+### [AC-01] <scenario>
+- **Given** <precondition>
+- **When** <action>
+- **Then** <expected result>
+
+## 5. Carried Proposal Notes
+
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+
+### 2. Technical Spike Questions
 
 - **Q1 (activation)**: always-on Host guidance (a guidance fragment in the managed `AGENTS.md` block or a core
   instruction), an explicitly invoked skill as today, or always-on for large work with a threshold? `/orchestrate`
@@ -71,11 +86,11 @@ delegation, lean Host context, conclusions not dumps) survives; the owner expect
 - **Q5 (hosts)**: Codex and Antigravity projections: how the stance maps to hosts without native subagents
   (`hosts` statuses in `CAP-DIST-agent-projections`).
 
-## 3. Proposed Design & Impact
+### 3. Proposed Design & Impact
 
-Spike results (first Planning turn, worktree HEAD `48489abd8`; evidence `envelopes/scout-01.yaml`,
-`envelopes/scout-02.yaml`, `MAT-orchestration-layer-map`), folded with the user's answers in the second turn
-(`envelopes/answer-01.yaml`), and the third turn's answer (`envelopes/answer-02.yaml`):
+Spike results (first Planning turn, worktree HEAD `48489abd8`; evidence historical Git `27cba0dfb31a492034ec737da261b4579496e36b:docs/proposals/PROP-orchestration-guidance/envelopes/scout-01.yaml`,
+historical Git `27cba0dfb31a492034ec737da261b4579496e36b:docs/proposals/PROP-orchestration-guidance/envelopes/scout-02.yaml`, `MAT-orchestration-layer-map`), folded with the user's answers in the second turn
+(historical Git `27cba0dfb31a492034ec737da261b4579496e36b:docs/proposals/PROP-orchestration-guidance/envelopes/answer-01.yaml`), and the third turn's answer (historical Git `27cba0dfb31a492034ec737da261b4579496e36b:docs/proposals/PROP-orchestration-guidance/envelopes/answer-02.yaml`):
 
 - **Q1 (activation)**: a model-invocable skill (`q1`, decided by the user). The root `AGENTS.md` gets no fragment:
   every subagent reads it too, so any stance text there multiplies context cost across all agents while only the
@@ -116,18 +131,18 @@ Design:
   on a `skill` asset, makes sync omit the context-loading prerequisite from that skill's managed and projected copies.
   Only the `orchestration` skill sets it now. When a selected skill of a bundle named in the root `AGENTS.md` block's
   context line sets the switch, that line ends with one generic sentence, `A skill without a context prerequisite needs no load.`, so the root rule to load
-  `docs` before using its assets does not undo the switch. `PADR-skill-context-prerequisite-switch` records it.
+  `docs` before using its assets does not undo the switch. `ADR-skill-context-prerequisite-switch` records it.
 - The skill is named `orchestration`, not `orchestrate`, so it does not collide with the owner's personal
   `/orchestrate` skill in user scope.
 - Living Spec: rule drafts in `target-docs.md` for `CAP-DOCS-document-model`, `CAP-HARN-agent-guidance`,
   `CAP-DLV-adaptive-development`, `CAP-DIST-manifest-spec`, `CAP-DIST-agent-projections` and
-  `CAP-DIST-workspace-ownership`, and a non-rule change to `CAP-DIST-context-and-playbooks`. `PADR-orchestration-stance-as-docs-skill`
-  records the home and activation, `PADR-skill-context-prerequisite-switch` the switch.
+  `CAP-DIST-workspace-ownership`, and a non-rule change to `CAP-DIST-context-and-playbooks`. `ADR-orchestration-stance-as-docs-skill`
+  records the home and activation, `ADR-skill-context-prerequisite-switch` the switch.
 - Unchanged: the root `AGENTS.md` block apart from the generic opt-out sentence, the owner's personal `/orchestrate`
   skill outside the repository, gates, authority, integration, the projection matrix, invocation handling and host
   statuses, and the spec wave verification rules (owned by `PROP-wave-verification-tiers`).
 
-### Development change list
+#### Development change list
 
 - `devkit-docs`: `skills/orchestration/SKILL.md` and its `bundle.toml` entry (`[presets.core]`,
   `context_prerequisite = false`) under `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/`; tests under
@@ -154,13 +169,13 @@ Feature edges: no new cross-feature edge. The switch is parsed, applied and rend
 because the switch lives in the managed `bundle.toml` copy and the deployed bytes. The `docs`, `spec` and `adaptive`
 changes are bundle data and tests.
 
-### Sequencing with PROP-wave-verification-tiers
+#### Sequencing with PROP-wave-verification-tiers
 
 This proposal lands first so that the sibling's `spec-orchestrate` edits can cite the skill. Neither proposal
 rewrites the other's lines (`MAT-orchestration-layer-map` §4). If the sibling lands first, Development re-runs the
 restatement scan on that base, so that the sibling's new lines also cite the skill.
 
-### Planning decisions
+#### Planning decisions
 
 1. **Home reaches docs-only installations** (by: user): the guidance must help every installation that uses
    devkit-docs, not only devkit-spec. Its home reaches docs-only installations, spec and adaptive-dev cite it as their
@@ -179,7 +194,7 @@ restatement scan on that base, so that the sibling's new lines also cite the ski
    the user adopted neither. One was adopted directly (decision 2).
 7. **Skill, not guidance fragment** (`q1`, by: user): the stance ships as the model-invocable `orchestration` skill in
    `docs:core`. The guidance-fragment design, its 300-byte budget and the first turn's guidance-fragment PADR are
-   withdrawn; `PADR-orchestration-stance-as-docs-skill` replaces that PADR.
+   withdrawn; `ADR-orchestration-stance-as-docs-skill` replaces that PADR.
 8. **No limit line** (`q2`, by: user): proportionality is left to the host's agent-tool guidance.
 9. **No parallelism floor** (`q3`, by: user): current spec rules stay; split granularity stays with
    `PROP-wave-verification-tiers`.
@@ -194,7 +209,7 @@ restatement scan on that base, so that the sibling's new lines also cite the ski
     contract or assignment that makes an agent split and dispatch work makes it an orchestrator, and its limits bind
     over the stance; spec cites the skill by managed path with a precedence sentence; the turn-end wait and
     sequential checklists stay as spec additions; tests cover the citation, the absence of restatements and the
-    skill body. Finding 7 is question `q4`, settled by `envelopes/answer-02.yaml` (decision 12).
+    skill body. Finding 7 is question `q4`, settled by historical Git `27cba0dfb31a492034ec737da261b4579496e36b:docs/proposals/PROP-orchestration-guidance/envelopes/answer-02.yaml` (decision 12).
 14. **Opt-out sentence in the root block** (consequence of `q4`): the root rule to load each context bundle before
     using its assets would make an agent load `docs` for the opted-out skill anyway, so the block adds one generic
     sentence only when a selected skill of a bundle named in its context line opts out, and never to the
@@ -204,7 +219,8 @@ restatement scan on that base, so that the sibling's new lines also cite the ski
 15. **Challenger round 3 folded**: one trigger for the root-block sentence everywhere, the change to
     `CAP-DIST-workspace-ownership` rule 6 written as a Replaces draft, and one test file for the manifest switch.
 
-## 4. Lifecycle & Retirement Criteria
+### 4. Lifecycle & Retirement Criteria
+
 <!--
 - Preliminary decisions: devkit spec proposal padr orchestration-guidance "<title>" --summary "<Y-statement: For <context>, we <decision>, to <quality>, accepting <downside>.>" records a PADR in decisions/.
 - Research: collect benchmarks and references in materials/ (created with its first file).
@@ -216,3 +232,4 @@ restatement scan on that base, so that the sibling's new lines also cite the ski
   the prerequisite disposition), with the user's decision and reason as a decision sentence in its message (no quote);
   then devkit worktree finish plan-orchestration-guidance --discard deletes the Planning branch unmerged.
 -->
+

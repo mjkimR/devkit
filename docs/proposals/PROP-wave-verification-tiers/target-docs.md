@@ -149,7 +149,7 @@ brief content, so they live in the bundle's payload row and role file only (fold
 - `spec-orchestrate` `SKILL.md.jinja` "Waves within one activity": step 2 compares indirect outputs once per tool
   pattern; step 3 adds "split as finely as disjoint write scopes allow; delegate exploration to read-only scouts
   before dispatch and pass their findings in the briefs", citing the orchestrator stance of
-  `PROP-orchestration-guidance` as its base when that stance has landed and adding only the spec-specific parts;
+  `SPEC-orchestration-guidance` as its base when that stance has landed and adding only the spec-specific parts;
   step 5 names the two tiers, the carried expected-failure list and concurrent check leaves (frozen or locked runs,
   own output and cache paths, tree re-inspected after they return); step 6 records `green`, `red` or `held`; a new closing step confirms a current final `green` (`devkit spec wave check` plus the
   replay) before the change report. Devkit example for the changed e2e files, in devkit docs only:

@@ -6,7 +6,7 @@ created_at: 2026-12-08
 # [MAT-orchestration-layer-map] Orchestrator stance against devkit's delivery layers
 
 This is the Q3 point-by-point map, taken at worktree HEAD `48489abd8` from the two scout returns of the first Planning
-turn (`envelopes/scout-01.yaml`, `envelopes/scout-02.yaml`). The reference input is the owner's `/orchestrate` skill
+turn (historical Git `27cba0dfb31a492034ec737da261b4579496e36b:docs/proposals/PROP-orchestration-guidance/envelopes/scout-01.yaml`, historical Git `27cba0dfb31a492034ec737da261b4579496e36b:docs/proposals/PROP-orchestration-guidance/envelopes/scout-02.yaml`). The reference input is the owner's `/orchestrate` skill
 (`../setup-scripts/modules/agents/skills/orchestrate/SKILL.md`). It has five stance points and no procedure. Its
 `meta.yaml` and `agents/openai.yaml` disable implicit invocation on all three hosts.
 
@@ -24,7 +24,7 @@ Path keys: `S` = `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle`, `D`
   "Document asset distribution"). `adaptive-dev` is opt-in.
 - Fragments project only to the root `AGENTS.md`, which every supported host reads. devkit writes no `CLAUDE.md`.
 
-Second Planning turn: the user rejected a root `AGENTS.md` fragment (`envelopes/answer-01.yaml`, `q1`). The stance
+Second Planning turn: the user rejected a root `AGENTS.md` fragment (historical Git `27cba0dfb31a492034ec737da261b4579496e36b:docs/proposals/PROP-orchestration-guidance/envelopes/answer-01.yaml`, `q1`). The stance
 ships as the model-invocable `orchestration` skill in `docs:core`, which projects to all three hosts as a skill.
 
 ## 2. Point-by-point map

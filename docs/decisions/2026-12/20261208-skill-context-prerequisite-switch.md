@@ -1,14 +1,13 @@
 ---
-id: PADR-skill-context-prerequisite-switch
+id: ADR-skill-context-prerequisite-switch
 title: Per-skill switch for the context prerequisite
 summary: For skills that need no bundle context, we add a per-skill manifest switch that omits the context-loading prerequisite, to keep such skills lean, accepting that the bundle author must judge the skill free of the bundle's context.
-proposal: PROP-orchestration-guidance
-# supersedes: [ADR-<slug>]   # write Supersedes in part `ADR-<slug>`: <the replaced clauses>. in Decision Outcome
-status: draft
+proposal: SPEC-orchestration-guidance
+status: accepted
 created_at: 2026-12-08
 ---
 
-# [PADR-skill-context-prerequisite-switch] Per-skill switch for the context prerequisite
+# [ADR-skill-context-prerequisite-switch] Per-skill switch for the context prerequisite
 
 ## 1. Context & Problem Statement
 
@@ -19,7 +18,7 @@ Skill Prerequisite; the **Skill context prerequisite** bullet of `CAP-DIST-agent
 (`CAP-DIST-workspace-ownership`, **Host guidance block**). There is no exception.
 
 The `docs` bundle has both a constitution and instructions. Its new `orchestration` skill
-(`PADR-orchestration-stance-as-docs-skill`) needs none of the document-system context, so the rule would load about
+(`ADR-orchestration-stance-as-docs-skill`) needs none of the document-system context, so the rule would load about
 7 KB of it into the orchestrating agent on a pure code task, against the lean-context reason the skill exists for.
 
 ## 2. Decision Drivers
