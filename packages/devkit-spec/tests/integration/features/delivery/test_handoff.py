@@ -97,7 +97,7 @@ def test_native_handoff_suppresses_registration_diagnostics(
         existing=True,
     )
     monkeypatch.setattr(native_handoff, "prepare", lambda *args: preview)
-    monkeypatch.setattr(native_handoff, "_prepare", lambda *args, **kwargs: (None, None))
+    monkeypatch.setattr(native_handoff, "prepare_worktree", lambda *args, **kwargs: (None, None))
     captured = []
 
     class Complete(HandoffProposalUseCase):

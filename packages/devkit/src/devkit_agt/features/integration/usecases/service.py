@@ -88,7 +88,7 @@ class AcceptanceLifecycle(Protocol):
 
 
 @dataclass
-class _Record:
+class Record:
     result: IntegrationResult
     approved: bool = False
     finalized: bool = False
@@ -105,12 +105,12 @@ class IntegrationService:
 
         self.root = root.resolve()
         self.github = GitHub(self.root)
-        self._records: dict[str, _Record] = {}
+        self._records: dict[str, Record] = {}
 
     def prepare(self, branch: str, route: str = "local") -> IntegrationResult:
-        return self._prepare(branch, route)
+        return self.prepare_request(branch, route)
 
-    def _prepare(
+    def prepare_request(
         self,
         branch: str,
         route: str = "local",
@@ -133,7 +133,7 @@ class IntegrationService:
             from devkit_agt.features.integration.usecases.pull_request import prepare
 
             result = prepare(self, branch)
-            self._records[result.request.id] = _Record(result)
+            self._records[result.request.id] = Record(result)
             return result
         if route != "local":
             raise IntegrationConfigError("route must be local or pull-request")
@@ -208,10 +208,10 @@ class IntegrationService:
         if seeding is not None and seeding.seeded:
             result.seeded = seeding.seeded
             result.notices.append(seeded_warning(seeding.seeded))
-        self._records[request.id] = _Record(result, seeds=seeds)
+        self._records[request.id] = Record(result, seeds=seeds)
         return result
 
-    def _record(self, request_id: str) -> _Record:
+    def _record(self, request_id: str) -> Record:
         record = self._records.get(request_id)
         if record is None:
             raise AuthorityError("request is not retained in this process; inspect Git before preparing new scope")
@@ -261,7 +261,7 @@ class IntegrationService:
         record.approved = True
         return self._run(request.id)
 
-    def _compose_execute(
+    def compose_execute(
         self, request: IntegrationRequest, lifecycle: AcceptanceLifecycle, authority: str
     ) -> IntegrationResult:
         """Hold the operation lock across acceptance and exact-target execution."""
@@ -276,7 +276,7 @@ class IntegrationService:
                 and run_git_text(self.root, "show", "-s", "--format=%P", accepted) != before.source_sha
             ):
                 raise StaleRequestError("acceptance must produce the exact direct child of the displayed source")
-            fresh = self._prepare(before.branch, approval_gate=request.approval_gate, settle_generated=False)
+            fresh = self.prepare_request(before.branch, approval_gate=request.approval_gate, settle_generated=False)
             after = fresh.request.context.finish
             if after.source_sha != accepted:
                 raise StaleRequestError("the source differs from the service-created acceptance commit")
@@ -346,7 +346,7 @@ class IntegrationService:
         return observed
 
     @staticmethod
-    def _context(result: IntegrationResult) -> IntegrationContext:
+    def context(result: IntegrationResult) -> IntegrationContext:
         """The execution context: the approved context, plus the build target and result once a build exists."""
         context = result.request.context
         plan = context.finish
@@ -420,7 +420,7 @@ class IntegrationService:
             result.status = "blocked"
             return result
 
-    def _execute(self, record: _Record, approving: bool) -> IntegrationResult:
+    def _execute(self, record: Record, approving: bool) -> IntegrationResult:
         result, request = record.result, record.result.request
         plan = request.context.finish
         result.errors.clear()
@@ -450,11 +450,11 @@ class IntegrationService:
                     removed=removed,
                     finalized=record.finalized,
                     cleanup_done=cleanup_done,
-                    context=self._context(result),
+                    context=self.context(result),
                 )
                 if result.steps["merge"] != "skipped":
                     result.steps["merge"] = "completed"
-            context = self._context(result)
+            context = self.context(result)
 
             def before_step(step: str, progress: FinishResult) -> None:
                 nonlocal operation
@@ -480,12 +480,12 @@ class IntegrationService:
                     before_step=before_step,
                 )
                 result.finish.merged = result.steps["merge"] == "completed"
-                self._finalized(record)
+                self.finalized(record)
             operation = "post_finish"
             self._validate(
                 request, merged=True, removed=True, finalized=True, cleanup_done=cleanup_done, context=context
             )
-            self._run_cleanup(result, context)
+            self.run_cleanup(result, context)
         except Exception as exc:
             error = (
                 exc
@@ -507,7 +507,7 @@ class IntegrationService:
         return result
 
     @staticmethod
-    def _finalized(record: _Record) -> None:
+    def finalized(record: Record) -> None:
         """Record a completed ``finish`` on both routes: the worktree removed when there was one, then the branch
         deleted or its marker cleared."""
         result = record.result
@@ -518,7 +518,7 @@ class IntegrationService:
         result.steps["branch_delete" if plan.delete_branch else "marker_clear"] = "completed"
 
     @staticmethod
-    def _run_cleanup(result: IntegrationResult, context: IntegrationContext) -> None:
+    def run_cleanup(result: IntegrationResult, context: IntegrationContext) -> None:
         """Run the approved scoped post-finish cleanup after Git finished; both routes share it.
 
         An incomplete scope is a warning and the later scopes still run; a malformed result is a contract error.

@@ -31,7 +31,7 @@ from devkit_core.core import FrontmatterError
 from devkit_core.core.frontmatter import parse, scalar
 from devkit_dist.features.project.models.invocation import AGENT_INVOCATION as DEVKIT
 from devkit_docs.base.layout import EFFORTS, PROPOSAL_FILE, PROPOSALS, TARGET_DOCS
-from devkit_docs.features.documents import DocumentIndex
+from devkit_docs.features.documents import MILESTONE_ARCHIVED_STATUSES, DocumentIndex
 from devkit_docs.features.documents.models.namespace import GLOBAL
 from devkit_docs.features.documents.repositories.config import read_docs_config
 from devkit_docs.features.documents.services.namespaces import detect, require
@@ -622,7 +622,7 @@ class CreateProposalUseCase(BaseUseCase):
             dev_effort=dev,
         )
         milestone_document = index.canonical(milestone) if milestone is not None else None
-        if milestone_document is not None and milestone_document[0].status in {"done", "dropped"}:
+        if milestone_document is not None and milestone_document[0].status in MILESTONE_ARCHIVED_STATUSES:
             document = milestone_document[0]
             result.notices.append(
                 ProposalMilestoneInactiveNotice(

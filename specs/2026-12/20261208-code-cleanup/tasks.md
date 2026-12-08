@@ -40,15 +40,15 @@ entries; see `PLAN-code-cleanup` section 1).
   - _Exit-Check: uv run pytest packages/devkit/tests/e2e/package/test_affected_tests.py -q_
 
 ## Wave 2
-- [ ] [T-06] Cross-package names: A2 = SP19 and A9 (public worktree lifecycle and integration service helpers, all callers), D7 (devkit-spec copies), X4 (devkit-spec paging check through the devkit-docs helper)
+- [x] [T-06] Cross-package names: A2 = SP19 and A9 (public worktree lifecycle and integration service helpers, all callers), D7 (devkit-spec copies), X4 (devkit-spec paging check through the devkit-docs helper)
   - **_Boundary**: `packages/devkit/src/devkit_agt/features/worktree/`, `packages/devkit/src/devkit_agt/features/integration/`, `packages/devkit/tests/`, `packages/devkit-spec/src/`, `packages/devkit-spec/tests/`
   - _Requirements: AC-01, AC-08, AC-09_
   - _Depends-On: T-01, T-02, T-04_
   - _Exit-Check: just test devkit-spec_
   - _Exit-Check: just test devkit worktree_
   - _Exit-Check: just test devkit integration_
-- [ ] [T-07] Declare direct dependencies (X6 / S3) and refresh the lock
-  - **_Boundary**: `packages/devkit-docs/pyproject.toml`, `packages/devkit-spec/pyproject.toml`, `packages/devkit-adaptive/pyproject.toml`, `uv.lock`
+- [x] [T-07] Declare direct dependencies (X6 / S3) and refresh the lock
+  - **_Boundary**: `packages/devkit-docs/pyproject.toml`, `packages/devkit-spec/pyproject.toml`, `packages/devkit-adaptive/pyproject.toml`, `uv.lock`, `packages/devkit-adaptive/tests/integration/bundles/test_adaptive_dev.py` (scope extension: the test pins the exact devkit-adaptive dependency set that decision 7 extends)
   - _Requirements: AC-10_
   - _Depends-On: none_
   - _Exit-Check: uv lock --check_
@@ -79,3 +79,13 @@ Starting HEAD a4d139547; observed base 640cebe0e; tasks T-01, T-02, T-03, T-04, 
 3. Checks run and results: union inspection found 100 changed paths, all inside the admitted boundaries (union-only inspection cannot attribute a sibling edit within an admitted file); `just lint-check` exit 0; `just check` exit 0; `uv run devkit sync` (3 changes, one tracked); `just test-affected --base 640cebe0e` mode=full 7844 passed, 4 skipped; `just test-affected --base 640cebe0e --tier e2e` 438 passed, 13 skipped; `just test-dist` 1394 passed. The per-task exit checks are covered by those full runs.
 4. Remaining issues: the devkit-spec e2e fake `capture_setup(..., before_step=None)` in `tests/e2e/features/delivery/test_integration.py` keeps a dead keyword (T-06 removes it). X4's message unification is decided in wave 2.
 5. Next-wave inputs, disposition and any user question: release T-06 and T-07. T-06 uses `devkit_docs.utils.paging.check_page` (X4) and the facade's `MILESTONE_*` names (D7 copies in `proposals/usecases/scaffold.py`, `governance/usecases/hygiene.py`). No user question.
+
+### Wave 2 / attempt 1 — green
+
+Starting HEAD 12124b0dd; observed base 640cebe0e; tasks T-06, T-07.
+
+1. Changes by file and task: T-06 (leaf) A2 = SP19: worktree `lifecycle` helpers become public (`check_deletable`, `clean`, `created`, `marked_path`, `query`, `find_entry`, `is_merged`, `prepare_worktree`) and `IntegrationService` helpers become public (`prepare_request`, `compose_execute`, `context`, `finalized`, `run_cleanup`, class `Record`); callers in `planning.py`, `pull_request.py`, devkit-spec `native_plan_accept.py` and `native_handoff.py` and their tests follow. A9 explicit tuple in `planning.py`. D7 devkit-spec copies in `scaffold.py` and `hygiene.py` use `MILESTONE_ARCHIVED_STATUSES`. X4 `entrypoints/cli/commands.py` calls `check_page(limit, offset, item="document")`. H1 leftover keyword removed from the devkit-spec e2e fake. T-07 (orchestrator) `devkit-docs`, `devkit-spec` and `devkit-adaptive` declare `devkit-advisory==0.1.6` and `devkit-dist==0.1.6` with workspace sources; devkit-adaptive's `dev` group (only `devkit-dist`) is folded into the runtime dependencies; `uv.lock` refreshed; the exact-dependency test of devkit-adaptive extended (recorded scope extension).
+2. Plan deviations and reasons: `IntegrationService.prepare(branch, route)` keeps its exact public signature (a contract test pins it), so the former `_prepare` became `prepare_request` instead of merging. `_find`, `_merged` and `_prepare` got `find_entry`, `is_merged` and `prepare_worktree` to avoid clashing with existing public names. X4's message and fix now read as the shared helper's (`--limit N --offset M: must not be negative`); class, code, targets and exit are unchanged.
+3. Checks run and results: union inspection found only T-06 and T-07 paths; `just lint-check` exit 0; `just check` exit 0; `uv lock --check` exit 0; `just test-affected --base 12124b0dd --tier all` 8281 passed, 17 skipped, 1 failed (`test_distribution_declares_runtime_and_command_entrypoint`, the pinned dependency set), fixed and rerun: 15 passed.
+4. Remaining issues: none.
+5. Next-wave inputs, disposition and any user question: release T-08 (decision 6), then T-09. The orchestrator edits the Host-authorized `.devkit/architecture.toml` entries. No user question.

@@ -96,7 +96,7 @@ class _Entry:
     locked: bool = False
 
 
-def _query(cwd: Path, *args: str) -> str | None:
+def query(cwd: Path, *args: str) -> str | None:
     """The output of a Git query, or ``None`` when it answers no (exit 1); any other failure raises."""
     try:
         return run_git_text(cwd, *args)
@@ -107,15 +107,15 @@ def _query(cwd: Path, *args: str) -> str | None:
 
 
 def _succeeds(cwd: Path, *args: str) -> bool:
-    return _query(cwd, *args) is not None
+    return query(cwd, *args) is not None
 
 
 def _head(base: Path) -> str | None:
     """The base HEAD's commit id; ``None`` before its first commit."""
-    return _query(base, "rev-parse", "--verify", "--quiet", "HEAD")
+    return query(base, "rev-parse", "--verify", "--quiet", "HEAD")
 
 
-def _merged(base: Path, rev: str | None, head: str | None) -> bool:
+def is_merged(base: Path, rev: str | None, head: str | None) -> bool:
     """Whether the commit ``head`` (the base HEAD) contains ``rev``; ``status`` and ``finish`` share this test.
 
     A ``rev`` that names no commit (an unborn branch, made by ``git switch --orphan``) is not merged.
@@ -125,7 +125,7 @@ def _merged(base: Path, rev: str | None, head: str | None) -> bool:
     try:
         return is_ancestor(base, rev, head)
     except GitError:
-        if _query(base, "rev-parse", "--verify", "--quiet", f"{rev}^{{commit}}") is None:
+        if query(base, "rev-parse", "--verify", "--quiet", f"{rev}^{{commit}}") is None:
             return False
         raise
 
@@ -154,7 +154,7 @@ def locate(start: Path) -> Position:
     root = require_git_toplevel(start)
     git_dir = _resolve(run_git_text(root, "rev-parse", "--path-format=absolute", "--git-dir"))
     common = _resolve(run_git_text(root, "rev-parse", "--path-format=absolute", "--git-common-dir"))
-    branch = _short(_query(root, "symbolic-ref", "--quiet", "HEAD") or "")
+    branch = _short(query(root, "symbolic-ref", "--quiet", "HEAD") or "")
     # The base checkout is the one whose Git directory is the common directory.
     if common.name != ".git" or not (common.parent / ".git").is_dir():
         raise UnsupportedLayoutError(f"{root}: the common Git directory {common} is not the .git of a work tree")
@@ -180,7 +180,7 @@ def _entries(base: Path) -> list[_Entry]:
     ]
 
 
-def _created(base: Path, branch: str) -> bool:
+def created(base: Path, branch: str) -> bool:
     """Whether ``start`` created ``branch`` (it carries the marker in the common configuration)."""
     return git_config(base, marker_key(branch), local=True) is not None
 
@@ -194,7 +194,7 @@ def _unmark(base: Path, branch: str) -> None:
             raise
 
 
-def _clean(checkout: Path) -> bool:
+def clean(checkout: Path) -> bool:
     return not run_git_text(checkout, "status", "--porcelain", "--untracked-files=normal")
 
 
@@ -294,11 +294,11 @@ def start(
     _add(position.base, path, branch, revision=revision)
     _log.info("created worktree %s on %s", path, branch)
     _copy_local_snapshot(path, captured_local)
-    setup_ran, synced = _prepare(path, setup, sync, notices)
+    setup_ran, synced = prepare_worktree(path, setup, sync, notices)
     return StartResult(branch, path, position.base, True, setup_ran, synced, notices)
 
 
-def _prepare(
+def prepare_worktree(
     path: Path,
     setup: str | None,
     sync: bool,
@@ -475,7 +475,7 @@ def attach(
     remotes = run_git_text(base, "remote").splitlines()
     remote = _source_remote(source, branch, remotes)
     unit_path = _unit_path(unit)
-    local = _query(base, "rev-parse", "--verify", "--quiet", f"refs/heads/{branch}^{{commit}}")
+    local = query(base, "rev-parse", "--verify", "--quiet", f"refs/heads/{branch}^{{commit}}")
     remote_ref, remote_tip = _remote_tracking(base, branch, remote, remotes, local is not None)
     if local is None and remote_tip is None:
         raise NotFoundError(
@@ -504,7 +504,7 @@ def attach(
                 )
             if entry.branch != branch:
                 raise ConflictError(f"{path} is a worktree on {entry.branch or 'a detached HEAD'}, not {branch}")
-            if not _clean(path):
+            if not clean(path):
                 raise ConflictError(f"{path} has uncommitted changes")
             reuse = True
         elif entry.branch == branch and entry.path == base:
@@ -530,7 +530,7 @@ def attach(
         _add(base, path, branch, existing=True)
         _log.info("attached worktree %s to the existing branch %s", path, branch)
         _copy_local_snapshot(path, captured_local)
-        setup_ran, synced = _prepare(path, setup, sync, notices)
+        setup_ran, synced = prepare_worktree(path, setup, sync, notices)
     run_git(base, "config", "--local", marker_key(branch), str(path))
     run_git(base, "config", "--local", marker_key(branch, UNIT_KEY), unit)
     return StartResult(branch, path, base, not reuse, setup_ran, synced, notices, existing=True, unit=unit)
@@ -576,7 +576,7 @@ def _remote_tracking(
     if remote is None and local:
         upstream = run_git_text(base, "for-each-ref", "--format=%(upstream)", f"refs/heads/{branch}")
         if upstream.startswith("refs/remotes/"):
-            tip = _query(base, "rev-parse", "--verify", "--quiet", f"{upstream}^{{commit}}")
+            tip = query(base, "rev-parse", "--verify", "--quiet", f"{upstream}^{{commit}}")
             if tip:
                 return upstream, tip
     candidates = [remote] if remote is not None else remotes
@@ -584,7 +584,7 @@ def _remote_tracking(
         (ref, tip)
         for name in candidates
         if (
-            tip := _query(
+            tip := query(
                 base, "rev-parse", "--verify", "--quiet", f"{(ref := f'refs/remotes/{name}/{branch}')}^{{commit}}"
             )
         )
@@ -648,7 +648,7 @@ def _object_type(base: Path, spec: str) -> str | None:
 def _return_branch(base: Path, branch: str) -> str:
     """The recorded ``devkitBase`` the base checkout, which is on ``branch``, switches back to; refuse when it has
     uncommitted changes or no branch is recorded."""
-    if not _clean(base):
+    if not clean(base):
         raise ConflictError(
             f"the base checkout {base} is on {branch} with uncommitted changes; nothing was changed",
             fix=f"Commit the changes on {branch} (or stash them) in {base}, then rerun",
@@ -757,7 +757,7 @@ def _undo_add(
         return left
     remains, moved = True, False
     try:
-        tip = _query(base, "rev-parse", "--verify", "--quiet", f"refs/heads/{branch}")
+        tip = query(base, "rev-parse", "--verify", "--quiet", f"refs/heads/{branch}")
         remains, moved = tip is not None, tip is not None and tip != origin
         if remains and not moved and not left:
             run_git(base, "branch", "-d", branch)
@@ -894,7 +894,7 @@ def _run(argv: list[str], cwd: Path, label: str, timeout: float) -> str | None:
     return None if completed.returncode == 0 else _failure(label, completed)
 
 
-def _find(position: Position, branch: str) -> _Entry | None:
+def find_entry(position: Position, branch: str) -> _Entry | None:
     """The branch's worktree (by its path, else its branch), checked for ``finish``; ``None`` when there is none.
 
     Only a linked worktree on ``branch`` qualifies: ``finish`` judges the merge by that branch, so removing a worktree
@@ -941,7 +941,7 @@ def find(position: Position, branch: str) -> Path:
     ``WORKTREE_NOT_FOUND`` when there is none; ``WORKTREE_CONFLICT`` or ``WORKTREE_LOCKED`` when ``finish`` would
     refuse to remove it.
     """
-    entry = _find(position, branch)
+    entry = find_entry(position, branch)
     if entry is None:
         what = f"no worktree at {path_for(position, branch)} or on branch {branch}"
         if not _succeeds(position.base, "rev-parse", "--verify", "--quiet", f"refs/heads/{branch}"):
@@ -994,15 +994,15 @@ def finish(
         f"{position.root} is the worktree finish would remove",
     )
     base, ref = position.base, f"refs/heads/{branch}"
-    entry = _find(position, branch)
+    entry = find_entry(position, branch)
     if entry is None:
         exists = _succeeds(base, "rev-parse", "--verify", "--quiet", ref)
-        if not exists or not _created(base, branch):
+        if not exists or not created(base, branch):
             if not exists:
                 raise _no_such_branch(
                     position, branch, f"no worktree at {path_for(position, branch)} or on branch {branch}"
                 )
-            if not _merged(base, ref, _head(base)):
+            if not is_merged(base, ref, _head(base)):
                 raise NotFoundError(
                     f"no worktree at {path_for(position, branch)} or on branch {branch}, and branch {branch} is not"
                     " merged into the base HEAD; devkit worktree start did not create it, so finish does not touch it",
@@ -1023,14 +1023,14 @@ def finish(
                 " its branch",
             )
         _log.info("%s has no worktree; finishing the marked branch alone", branch)
-        result = FinishResult(branch, _marked_path(position, branch), removed=_gone(position, branch))
+        result = FinishResult(branch, marked_path(position, branch), removed=_gone(position, branch))
     else:
         result = FinishResult(branch, entry.path)
         _require_clean(entry.path)  # before any change: a dirty worktree is never removed, so nothing would finish
-    if not _merged(base, ref, _head(base)):
+    if not is_merged(base, ref, _head(base)):
         raise UnmergedError(f"{branch} is not merged into the base HEAD; nothing was changed", fix=unmerged_fix(branch))
     if delete_branch:
-        _check_deletable(base, branch, position.branch)
+        check_deletable(base, branch, position.branch)
     # Every refusal from here on carries the partial result, an advisory ``before_step`` raises included.
     with _carrying(result):
         if result.removed is False:
@@ -1074,7 +1074,7 @@ def _gone(position: Position, branch: str) -> bool | None:
     return True if value and Path(value) == path_for(position, branch) else None
 
 
-def _marked_path(position: Position, branch: str) -> Path:
+def marked_path(position: Position, branch: str) -> Path:
     """The checkout a marked branch without a worktree belongs to: the path its marker records (``start_branch``
     records the checkout it switched), else the branch's worktree path."""
     value = branch_marker(position.base, branch)
@@ -1096,7 +1096,7 @@ def discard(position: Position, branch: str) -> FinishResult:
         f"{position.root} is the worktree discard would remove",
     )
     base, ref = position.base, f"refs/heads/{branch}"
-    entry = _find(position, branch)
+    entry = find_entry(position, branch)
     exists = _succeeds(base, "rev-parse", "--verify", "--quiet", ref)
     if entry is None:
         if not exists:
@@ -1105,7 +1105,7 @@ def discard(position: Position, branch: str) -> FinishResult:
             )
         # An activity branch is dropped whether or not devkit started it (another checkout, made by hand): its name
         # says it is a task's, and the close that drops it is the caller's decision.
-        result = FinishResult(branch, _marked_path(position, branch), removed=_gone(position, branch))
+        result = FinishResult(branch, marked_path(position, branch), removed=_gone(position, branch))
     else:
         result = FinishResult(branch, entry.path)
         _require_clean(entry.path)
@@ -1134,7 +1134,7 @@ def _dirty(path: Path, stderr: str = "") -> DirtyError:
 
 def _require_clean(path: Path) -> None:
     """Refuse a worktree with uncommitted or untracked changes before any step changes something."""
-    if path.is_dir() and not _clean(path):
+    if path.is_dir() and not clean(path):
         raise _dirty(path)
 
 
@@ -1154,7 +1154,7 @@ def _remove(base: Path, path: Path) -> None:
         raise RemoveFailedError(f"git worktree remove {path} failed: {exc.stderr or exc.message}") from exc
 
 
-def _check_deletable(base: Path, branch: str, into: str | None) -> None:
+def check_deletable(base: Path, branch: str, into: str | None) -> None:
     """Refuse before any change when ``git branch -d`` would refuse ``branch`` once it is merged into ``into``.
 
     A branch whose upstream exists is deleted only when that upstream contains it (Git checks HEAD otherwise, which
@@ -1196,11 +1196,11 @@ class WorktreeStatusQuery(BaseUseCase):
         """Every worktree with its merge and dirty state, and the unmerged branches no worktree checks out."""
         base = position.base
         entries = _entries(base)
-        base_branch = _short(_query(base, "symbolic-ref", "--quiet", "HEAD") or "") or None
+        base_branch = _short(query(base, "symbolic-ref", "--quiet", "HEAD") or "") or None
         base_head = _head(base)
 
         def merged(rev: str | None) -> bool:
-            return _merged(base, rev, base_head)
+            return is_merged(base, rev, base_head)
 
         worktrees: list[WorktreeStatus] = []
         for entry in entries:
@@ -1208,7 +1208,7 @@ class WorktreeStatusQuery(BaseUseCase):
             dirty: bool | None = None
             if not entry.prunable and entry.path.is_dir():
                 try:
-                    dirty = not _clean(entry.path)
+                    dirty = not clean(entry.path)
                 except GitError:
                     dirty = None
             worktrees.append(

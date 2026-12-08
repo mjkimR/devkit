@@ -9,7 +9,7 @@ from typing import Any
 from devkit.advisory import AdvisoryError
 from devkit_agt.features.workflow import Workspace
 from devkit_agt.features.worktree import StartResult, branch_marker, locate, path_for, read_worktree_config, start
-from devkit_agt.features.worktree.usecases.lifecycle import _prepare
+from devkit_agt.features.worktree.usecases.lifecycle import prepare_worktree
 from devkit_core.base.usecase import BaseUseCase
 from devkit_core.core import GitError, dirty_paths, run_git, run_git_text
 from devkit_core.core.frontmatter import parse
@@ -248,7 +248,7 @@ class HandoffUseCase(BaseUseCase):
         try:
             if preview.existing:
                 notices = []
-                setup, synced = _prepare(
+                setup, synced = prepare_worktree(
                     Path(preview.worktree),
                     preview.setup,
                     True,

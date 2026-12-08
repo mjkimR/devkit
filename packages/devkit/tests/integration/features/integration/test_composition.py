@@ -1,4 +1,4 @@
-"""The composed acceptance-and-integration engine that ``spec proposal accept`` drives (``_compose_execute``)."""
+"""The composed acceptance-and-integration engine that ``spec proposal accept`` drives (``compose_execute``)."""
 
 from __future__ import annotations
 
@@ -54,12 +54,12 @@ def compose(service, lifecycle, between=None):
     ``between`` runs after preparation, before the composition takes the operation lock. A refusal before execution
     raises its advisory, which the CLI reports as blocked.
     """
-    request = service._prepare("dev-demo", lifecycle=lifecycle).request
+    request = service.prepare_request("dev-demo", lifecycle=lifecycle).request
     lifecycle.validate(request)
     lifecycle.select({})
     if between is not None:
         between()
-    return service._compose_execute(request, lifecycle, "host-conversation")
+    return service.compose_execute(request, lifecycle, "host-conversation")
 
 
 def retained_authority(service, result):
@@ -124,7 +124,7 @@ def test_composition_refuses_target_move_after_reprepare(repo, ready_provider, m
     base, worktree = repo
     service = IntegrationService(base)
     lifecycle = Lifecycle(worktree, ready_provider)
-    original = service._prepare
+    original = service.prepare_request
 
     def moved(*args, **kwargs):
         result = original(*args, **kwargs)
@@ -135,7 +135,7 @@ def test_composition_refuses_target_move_after_reprepare(repo, ready_provider, m
         git(base, "commit", "-qm", "advance base after preparation")
         return result
 
-    monkeypatch.setattr(service, "_prepare", moved)
+    monkeypatch.setattr(service, "prepare_request", moved)
     result = compose(service, lifecycle)
     assert result.status == "blocked" and lifecycle.accepted
     assert result.steps["merge"] == "not_run" and worktree.exists()

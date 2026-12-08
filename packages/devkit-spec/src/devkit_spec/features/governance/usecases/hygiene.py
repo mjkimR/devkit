@@ -85,13 +85,13 @@ def rejected_proposals(root: Path) -> list[AdvisoryError] | None:
 
 def milestone_members(root: Path) -> list[AdvisoryError]:
     """Warn from base documents only; branch checks belong to Backlog decisions."""
-    from devkit_docs.features.documents import DocumentIndex
+    from devkit_docs.features.documents import MILESTONE_ARCHIVED_STATUSES, DocumentIndex
     from devkit_docs.features.documents.models.ids import Kind
     from devkit_docs.features.documents.models.model import is_unit_anchor
 
     index = DocumentIndex.load(root)
     found: list[AdvisoryError] = []
-    closed = [d for d in index.documents if d.kind is Kind.MILESTONE and d.status in {"done", "dropped"}]
+    closed = [d for d in index.documents if d.kind is Kind.MILESTONE and d.status in MILESTONE_ARCHIVED_STATUSES]
     if not closed:
         return found
     adaptive = read_development_approach(root).approach == "adaptive-dev"

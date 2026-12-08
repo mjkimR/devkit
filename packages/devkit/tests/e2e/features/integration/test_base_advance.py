@@ -567,9 +567,9 @@ def test_composed_acceptance_preparation_settles_no_conflict(repo, composed):
     service = IntegrationService(base)
     with pytest.raises(MergeConflictError):
         if composed == "lifecycle":
-            service._prepare("dev-demo", lifecycle=_Lifecycle())  # type: ignore[arg-type]
+            service.prepare_request("dev-demo", lifecycle=_Lifecycle())  # type: ignore[arg-type]
         else:
-            service._prepare("dev-demo", settle_generated=False)
+            service.prepare_request("dev-demo", settle_generated=False)
     assert git(base, "show-ref") == before and git(base, "rev-parse", "HEAD") == moved
     assert git(base, "rev-parse", "dev-demo") == tip and git(base, "status", "--porcelain") == ""
 

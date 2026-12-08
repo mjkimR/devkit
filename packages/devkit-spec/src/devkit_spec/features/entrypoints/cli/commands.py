@@ -28,7 +28,6 @@ from __future__ import annotations
 from collections.abc import Sequence
 
 import click
-from devkit_core.base.errors import ArgumentError
 from devkit_dist.adapters.cli import (
     FORMAT_OPTION,
     boundary,
@@ -43,7 +42,7 @@ from devkit_dist.adapters.cli import (
     sentinel,
     workspace_option,
 )
-from devkit_docs.utils.paging import page
+from devkit_docs.utils.paging import check_page, page
 
 from devkit_spec.adapters.cli import COMMAND
 from devkit_spec.features.entrypoints import Applied
@@ -102,10 +101,7 @@ def derive_cmd(
     appends to the documents' entrypoints frontmatter, keeps every other byte and is idempotent.
     """
     _check_options(spec_dir, every, status, min_count, write, targets)
-    if limit < 0 or offset < 0:
-        raise ArgumentError(
-            "--limit and --offset must not be negative", target_files=["--limit", "--offset"], fix="Pass 0 or more"
-        )
+    check_page(limit, offset, item="document")
     root = resolve_root(workspace_root)
     pairs, skipped, applied, summary, errors, notices = DeriveEntrypointsUseCase().execute(
         root, spec_dir, status, min_count, write, targets, codes, excludes

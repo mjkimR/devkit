@@ -326,7 +326,7 @@ class PlanAcceptUseCase(BaseUseCase):
         lifecycle = _Acceptance(self.root, slug, mode)
         integration = IntegrationService(self.root)
         try:
-            request = integration._prepare(
+            request = integration.prepare_request(
                 f"plan-{slug}",
                 lifecycle=lifecycle,
                 approval_gate=lifecycle.approval_gate,
@@ -347,7 +347,7 @@ class PlanAcceptUseCase(BaseUseCase):
             lifecycle.select({"mode": mode, "activity_effort": effort or lifecycle.effort})
             authority = "host-conversation"
         try:
-            result = integration._compose_execute(request, lifecycle, authority)
+            result = integration.compose_execute(request, lifecycle, authority)
         except AdvisoryError as exc:
             return {
                 "status": "needs_recovery" if lifecycle.completed else "blocked",

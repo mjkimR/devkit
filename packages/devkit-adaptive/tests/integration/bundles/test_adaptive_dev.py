@@ -344,8 +344,16 @@ def test_distribution_declares_runtime_and_command_entrypoint() -> None:
     project = metadata["project"]
     sibling = tomllib.loads((PACKAGE.parent / "devkit-docs/pyproject.toml").read_text())["project"]["version"]
     core = tomllib.loads((PACKAGE.parent / "devkit-core/pyproject.toml").read_text())["project"]["version"]
+    dist = tomllib.loads((PACKAGE.parent / "devkit-dist/pyproject.toml").read_text())["project"]["version"]
+    advisory = tomllib.loads((PACKAGE.parent / "devkit-advisory/pyproject.toml").read_text())["project"]["version"]
     assert project["name"] == "devkit-adaptive"
-    assert set(project["dependencies"]) == {f"devkit-docs=={sibling}", f"devkit-core=={core}", "click>=8.1.7"}
+    assert set(project["dependencies"]) == {
+        f"devkit-docs=={sibling}",
+        f"devkit-core=={core}",
+        f"devkit-dist=={dist}",
+        f"devkit-advisory=={advisory}",
+        "click>=8.1.7",
+    }
     assert not any("devkit-spec" in requirement for requirement in project["dependencies"])
     assert project["entry-points"] == {
         "devkit.bundles": {"adaptive-dev": "devkit_adaptive.bundles.adaptive_dev"},
