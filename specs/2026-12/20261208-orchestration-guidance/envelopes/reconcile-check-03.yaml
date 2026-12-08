@@ -1,0 +1,27 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-08T07:07:30.529155Z'
+status: completed
+summary: 'closes reconcile-check-02; the development-worker rechecked the whole reflection: the ARCH-08-2-resource-taxonomy P2 is resolved in ae80d6e13 under the Host-granted path, the README P3 stays resolved; reconcile.md resolved.'
+findings:
+- issue: reconcile.md lists ARCH-08-2-resource-taxonomy as unaffected, but its package-constitution consumption line states without exception that the agent MUST run get-context before the first skill of the bundle; an opted-out skill now needs no load.
+  evidence: docs/architecture/ARCH-08-2-resource-taxonomy.md:79; docs/capabilities/distribution/CAP-DIST-context-and-playbooks.md:108-109; docs/capabilities/distribution/CAP-DIST-workspace-ownership.md:99-102; reconcile.md Unaffected documents
+  failure_condition: A reader applying the architecture rule loads the docs context before the orchestration skill, contradicting the opt-out contract.
+  suggested_action: Give line 79 the opt-out exception or defer it to CAP-DIST-context-and-playbooks section 2, and list the ARCH document as a target.
+  resolution: resolved
+  severity: P2
+- issue: packages/devkit-dist/README.md says deployed skills of a context bundle carry the same prerequisite, without the opt-out.
+  evidence: packages/devkit-dist/README.md:95-96
+  failure_condition: A README reader expects every deployed skill of a context bundle to carry the prerequisite; orchestration does not.
+  suggested_action: Append the opt-out exception and list the README as a companion.
+  resolution: resolved
+  severity: P3
+assumptions:
+- 'self-verification after the initial reconcile-reviewer call (medium): the fix adds the exception the finding named to one sentence; no other docs/architecture change'
+checks: {}
+diff_scope:
+  base: f5a816c0ebccb6fd70ac53d1aa9375c764c722f2
+  head: ae80d6e13ea7d82990f86f7742e181aa7514454c
+activity_effort: medium
