@@ -1,0 +1,29 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-08T07:02:31.974269Z'
+status: completed
+summary: 'reconcile-reviewer: nine targets match drafts, code and tests; ARCH-08-2-resource-taxonomy line 79 is stale (P2) and the devkit-dist README misses the opt-out (P3).'
+findings:
+- issue: reconcile.md lists ARCH-08-2-resource-taxonomy as unaffected, but its package-constitution consumption line states without exception that the agent MUST run get-context before the first skill of the bundle; an opted-out skill now needs no load.
+  evidence: docs/architecture/ARCH-08-2-resource-taxonomy.md:79; docs/capabilities/distribution/CAP-DIST-context-and-playbooks.md:108-109; docs/capabilities/distribution/CAP-DIST-workspace-ownership.md:99-102; reconcile.md Unaffected documents
+  failure_condition: A reader applying the architecture rule loads the docs context before the orchestration skill, contradicting the opt-out contract.
+  suggested_action: Give line 79 the opt-out exception or defer it to CAP-DIST-context-and-playbooks section 2, and list the ARCH document as a target.
+  resolution: open
+  severity: P2
+- issue: packages/devkit-dist/README.md says deployed skills of a context bundle carry the same prerequisite, without the opt-out.
+  evidence: packages/devkit-dist/README.md:95-96
+  failure_condition: A README reader expects every deployed skill of a context bundle to carry the prerequisite; orchestration does not.
+  suggested_action: Append the opt-out exception and list the README as a companion.
+  resolution: open
+  severity: P3
+assumptions:
+- 'route: native reviewer subagent (emulated read-only), Host -> worker -> leaf; snapshot pair 078ec86046d6 equal, HEAD unchanged'
+unverified_areas:
+- multi-bundle case with an opted-out skill in a no-context bundle beside a context bundle (code reading only)
+checks: {}
+diff_scope:
+  base: f5a816c0ebccb6fd70ac53d1aa9375c764c722f2
+  head: 8d80cef419cda3c2dcd28e7b366e401755d85952
+activity_effort: medium

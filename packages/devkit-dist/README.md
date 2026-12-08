@@ -93,7 +93,8 @@ devkit-dist; the `project` readiness provider belongs to devkit-agt, and SDD mut
 devkit-spec.
 
 Context loading is required only for synchronized bundles with a constitution, selected instructions or a declared
-`context_documents` directory. Root guidance lists those bundles and deployed skills carry the same prerequisite.
+`context_documents` directory. Root guidance lists those bundles and deployed skills carry the same prerequisite,
+unless a skill's manifest entry sets `context_prerequisite = false`.
 `playbook get` adds `context.required`; execute `context.argv` only when it is true and context is not already
 loaded. The existing argv and reuse policy remain available for explicit inspection. A declared document directory
 counts even when absent or empty; its files and provider results are discovered at execution time.

@@ -66,13 +66,23 @@ was removed.
 
 `packages/devkit-docs/README.md` and `guides/install/bundle-recommendations.md` list the `orchestration` skill in
 `docs:core`; the `devkit` bundle's `resource-kinds` instruction gains the bundle-author line on
-`context_prerequisite = false`.
+`context_prerequisite = false`; `packages/devkit-dist/README.md` states the opt-out exception to the skill
+prerequisite (reconcile-check-01 P3, a recorded scope extension of T-01).
+
+## Open: `ARCH-08-2-resource-taxonomy`
+
+reconcile-check-01 (P2): the `package-constitution` consumption line of `ARCH-08-2-resource-taxonomy` says, without
+exception, that the agent MUST run `uv run devkit get-context <bundle>` before the first skill of the bundle; after
+this change a skill whose manifest entry sets `context_prerequisite = false` needs no load
+(`CAP-DIST-context-and-playbooks`, `CAP-DIST-workspace-ownership#host-guidance-block-root-agents-md`). The needed
+edit gives that line the opt-out exception or defers it to `CAP-DIST-context-and-playbooks` section 2.
+`docs/architecture/` is outside this Development's write scope (protected), so the edit is recorded as a problem in
+the worker envelope for the Host; this record stays `pending` until it lands. Its other lines (scope deferred to
+`CAP-DIST-context-and-playbooks`, "Bundle source files MUST NOT receive the prerequisite") still hold.
 
 ## Unaffected documents
 
-- `ARCH-08-2-resource-taxonomy` names the injected skill prerequisite and defers its scope to
-  `CAP-DIST-context-and-playbooks`, which this change updates; its "Bundle source files MUST NOT receive the
-  prerequisite" line still holds. `ARCH-05-4-distribution-components` mentions invocation settings only in the
+- `ARCH-05-4-distribution-components` mentions invocation settings only in the
   template rendering order, which the switch does not change.
 - `CAP-DLV-delivery-workflows` and `CAP-DLV-spec-bundles`: the wave rules are unchanged.
 - `CAP-HARN-agent-guidance#one-pointer-in-agents-md`: the skill adds no root guidance line.

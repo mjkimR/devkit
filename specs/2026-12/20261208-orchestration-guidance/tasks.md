@@ -8,7 +8,7 @@ plan: PLAN-orchestration-guidance
 
 ## Wave 1
 - [x] [T-01] Per-skill `context_prerequisite` switch in the distribution feature, with tests
-  - **_Boundary**: `packages/devkit-dist/src/devkit_dist/features/distribution/services/bundles/manifest.py`, `packages/devkit-dist/src/devkit_dist/features/distribution/services/installation/inventory.py`, `packages/devkit-dist/src/devkit_dist/features/distribution/services/installation/guidance_block.py`, `packages/devkit-dist/src/devkit_dist/features/distribution/usecases/sync.py`, `packages/devkit-dist/tests/integration/features/distribution/test_skill_invocation.py`, `packages/devkit-dist/tests/integration/features/distribution/test_guidance_block.py`
+  - **_Boundary**: `packages/devkit-dist/src/devkit_dist/features/distribution/services/bundles/manifest.py`, `packages/devkit-dist/src/devkit_dist/features/distribution/services/installation/inventory.py`, `packages/devkit-dist/src/devkit_dist/features/distribution/services/installation/guidance_block.py`, `packages/devkit-dist/src/devkit_dist/features/distribution/usecases/sync.py`, `packages/devkit-dist/tests/integration/features/distribution/test_skill_invocation.py`, `packages/devkit-dist/tests/integration/features/distribution/test_guidance_block.py`, `packages/devkit-dist/README.md` (scope extension: derived reference README of the devkit-dist package restating the skill context prerequisite that CAP-DIST-agent-projections#skill-context-opt-out changes)
   - _Requirements: AC-01, AC-02, AC-03_
   - _Depends-On: none_
   - _Exit-Check: uv run --frozen pytest packages/devkit-dist/tests/integration/features/distribution -q_
