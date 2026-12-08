@@ -1,0 +1,10 @@
+kind: feedback
+stage: collect-feedback
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-08T05:23:46.011378Z'
+status: completed
+summary: 'Swept this Development turn and its diff: recorded FB-wave-graph-has-no-home-for-final-check-ac; entrypoint cross-product candidates match the dismissed traceability record and were not re-recorded.'
+findings: []
+checks:
+  swept: PASS recorded=1 duplicates=1
