@@ -59,4 +59,4 @@ only at the end even for added e2e (conflicts with decision 1).
 | 14 | Boundary timing in the handoff | no better: item 3 already records checks; timing adds procedure with no consumer | counted |
 | 15 | Pre-warm the final suite | no better: no build step precedes the suites here | counted |
 
-divergences 15, raised 1, adopted pending
+divergences 15, raised 1, adopted 3

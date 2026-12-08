@@ -122,24 +122,22 @@ Evidence: `envelopes/scout-01.yaml` (journal, scanner, recovery), `scout-02.yaml
 `scout-03.yaml` (size text, per-leaf cost), `materials/20261208-wave-verification-tiers-moonshot.md`. Rule drafts
 and the full change list: `target-docs.md`. Decision record: `PADR-wave-check-tiers`.
 
-- **Q1 (journal)**: open to the user (question q1). Recommended: a third attempt status `— red`. The journal is read
-  by `devkit spec wave check` before dispatch and by the recovery replay; with `red`, both tell a release with known
-  failures from a clean one, and the new closing step of the wave procedure (`devkit spec wave check` plus the
-  replay before the final change report) refuses a final wave whose latest entry is not a current `green`. The
-  alternative keeps `green` with the carried list in item 4: no code change, but the replay cannot distinguish the
-  two, and the closing step must parse free text. Either way the expected-failure list is carried forward in item 4
-  of every handoff until each test clears.
+- **Q1 (journal)** (by: user, `answer-01.yaml` q1): a third attempt status `— red`
+  (`### Wave N / attempt K — red`). `devkit spec wave check` accepts it and refuses it on the final declared wave;
+  the recovery replay releases on it and stale-marks it like `green`; the new closing step of the wave procedure
+  (`devkit spec wave check` plus the replay before the final change report) refuses a final wave whose latest entry
+  is not a current `green`. The expected-failure list is carried forward in item 4 of every handoff until each test
+  clears. Development changes the attempt regex, the recovery script and their tests; committed entries stay valid.
 - **Declared reds**: an optional task field `_Expected-Red: <test IDs> until T-NN`, validated by `devkit spec wave
   check` (the clearing task exists in a strictly later wave). It counts only when present at the breaking wave's
   recorded starting HEAD, so appending a wave after a failure cannot admit a failure retroactively. Today unknown
   fields are silently ignored, so an unvalidated prose note could misname its task without notice.
-- **Red scope**: open to the user (question q2). Agreed item 2 says failing tests; recommended: keep it, with
-  expand-migrate-contract ordering as the spec-tasks default for removals and moves, so lint, type and rule checks
-  stay green at every boundary. The commit gate runs the rules check and `devkit sync --check`, never tests, lint or
-  type checks: a red-test or red-lint/type wave commits, a red-rule wave is refused
-  (`FB-wave-commit-refused-by-repo-wide-gate`). The ordering default answers that feedback too: order waves so each
-  leaves repository-wide rules passing, and merge the waves when no order does. With tests only, the background's
-  API-removal and constant-move examples are served by ordering, not by a red handoff.
+- **Red scope** (by: user, `answer-01.yaml` q2): failing tests only, as agreed in item 2. Expand-migrate-contract
+  (add, migrate, remove) ordering is the spec-tasks default for removals and moves, so lint, type and rule checks
+  stay green at every boundary; when no order keeps repository rules passing, the waves merge. The commit gate runs
+  the rules check and `devkit sync --check`, never tests, lint or type checks, so this ordering also answers
+  `FB-wave-commit-refused-by-repo-wide-gate`. The background's API-removal and constant-move examples are served by
+  ordering, not by a red handoff; lint, type, rule, sync and generated-output failures always hold.
 - **Check tiers (Q2)**: both tiers are defined by what the project declares, keeping the bundle project-neutral.
   Between waves: the wave's declared exits, the carried expected-failure tests, and the project's fast checks (lint,
   type checks, unit and integration tests affected by changes since the wave's starting HEAD, all of them without an
@@ -173,9 +171,15 @@ and the full change list: `target-docs.md`. Decision record: `PADR-wave-check-ti
 - **Check leaves**: concurrent check leaves run only frozen or locked commands with their own output and cache
   paths; the orchestrator inspects the tree again after they return and before the handoff commit.
 - **Use case**: `UC-drive-development-to-integration` extension 2a and Scenario 34 join the targets.
-- **Sequencing with `PROP-orchestration-guidance`**: no hard dependency. Its branch so far changes only its own
-  status; it will add a shared orchestrator stance cited by the spec procedures. This proposal's spec-orchestrate
-  step 3 cites it as the shared stance when it has landed and otherwise states the split-finer sentence on its own;
-  the expected overlap is one line in `spec-orchestrate`, resolved at merge. Default order: orchestration-guidance
-  first; no user decision needed.
+- **Sequencing with `PROP-orchestration-guidance`**: no hard dependency; default order: it lands first. It ships
+  the general orchestrator stance in the docs bundle, and `spec-orchestrate` and `spec-delegate` cite that stance as
+  their base; it keeps the current spec serialization rules and leaves split granularity and between-wave
+  verification to this proposal. This proposal's `spec-orchestrate` step 3 cites that stance and adds only the
+  spec-specific parts (a module or a few files per leaf under literal `_Boundary:` paths; read-only scouts before
+  dispatch with their findings in the briefs). If this proposal lands first, step 3 states the split-finer sentence
+  on its own and the sibling's restatement scan turns it into a citation. The expected overlap is a few lines in
+  `spec-orchestrate`, resolved at merge.
+- **Moonshot**: of 15 divergences, one was raised (divergence 6, red diagnostics beyond tests, as q2) and not adopted
+  by the answer; three were adopted as Planning decisions (sharded check leaves, expand-migrate-contract ordering,
+  shared exploration before dispatch).
 - **Unchanged**: integration gates, Host acceptance, the batch test run, CI, final verification at `final-report`.

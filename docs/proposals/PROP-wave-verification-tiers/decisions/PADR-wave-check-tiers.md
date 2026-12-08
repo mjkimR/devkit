@@ -60,6 +60,6 @@ expand, migrate, contract ordering so lint, type and rule checks stay green at e
 
 ## 6. Confirmation
 
-The wave reader accepts the red attempt status (or the agreed equivalent) and refuses it on the final declared
+The wave reader accepts the `red` attempt status and refuses it on the final declared
 wave; the recovery replay releases on red like green; bundle guidance tests pin the tier wording, the
 expected-failure list in the implementer brief and the final-wave green requirement.

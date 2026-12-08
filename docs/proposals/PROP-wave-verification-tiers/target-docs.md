@@ -16,10 +16,9 @@ targets:
 
 # Living Spec targets for `PROP-wave-verification-tiers`
 
-Three rule replacements, two new rules and non-rule edits carry the change. The drafts below assume the
-recommended answers to the open questions in the turn's `worker` envelope (a `red` attempt status; red covers
-tests only); a different answer changes the marked sentences. Evidence: `envelopes/scout-01.yaml` to
-`scout-03.yaml`, `materials/20261208-wave-verification-tiers-moonshot.md`.
+Three rule replacements, one new rule and non-rule edits carry the change. The drafts follow the user's answers
+in `envelopes/answer-01.yaml`: a `red` attempt status, and a red handoff that admits failing tests only.
+Evidence: `envelopes/scout-01.yaml` to `scout-03.yaml`, `materials/20261208-wave-verification-tiers-moonshot.md`.
 
 ## CAP-DLV-delivery-workflows
 
@@ -149,17 +148,17 @@ brief content, so they live in the bundle's payload row and role file only (fold
 
 - `spec-orchestrate` `SKILL.md.jinja` "Waves within one activity": step 2 compares indirect outputs once per tool
   pattern; step 3 adds "split as finely as disjoint write scopes allow; delegate exploration to read-only scouts
-  before dispatch and pass their findings in the briefs" and cites `PROP-orchestration-guidance` as the shared
-  stance when it has landed; step 5 names the two tiers, the carried expected-failure list and concurrent check
-  leaves (frozen or locked runs, own output and cache paths, tree re-inspected after they return); step 6 records
-  `green`, `red` or `held`; a new closing step confirms a current final `green` (`devkit spec wave check` plus the
+  before dispatch and pass their findings in the briefs", citing the orchestrator stance of
+  `PROP-orchestration-guidance` as its base when that stance has landed and adding only the spec-specific parts;
+  step 5 names the two tiers, the carried expected-failure list and concurrent check leaves (frozen or locked runs,
+  own output and cache paths, tree re-inspected after they return); step 6 records `green`, `red` or `held`; a new closing step confirms a current final `green` (`devkit spec wave check` plus the
   replay) before the change report. Devkit example for the changed e2e files, in devkit docs only:
   `git diff --name-only --no-renames --diff-filter=AMR <wave start>` plus `git ls-files --others --exclude-standard`,
   filtered to e2e test paths. `references/recovery.md` script: `red` releases and is stale-marked like
   `green`; step 5 hold list unchanged otherwise.
 - `spec-tasks` "Opt-in waves": the `_Expected-Red:` field, expand-migrate-contract ordering as the default for
-  removals and moves (so lint, type and rule checks stay green), the final-check acceptance criterion placement, and
-  "split as finely as disjoint scopes allow".
+  removals and moves (so lint, type and rule checks stay green; merge the waves when no order keeps repository rules
+  passing), the final-check acceptance criterion placement, and "split as finely as disjoint scopes allow".
 - `spec-delegate` `references/payload.md` `implementer` row and `roles/implementer.md`: expected-failure list
   (do not fix), `<probe path>/<task ID>/` scratch, `uv run --frozen` where `uv` is used.
 - `development-worker.md.jinja` step 3: between-wave tier versus final complete set.
