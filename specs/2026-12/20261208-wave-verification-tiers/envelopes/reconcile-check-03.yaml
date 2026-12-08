@@ -1,0 +1,32 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-08T07:39:07.501680Z'
+status: completed
+summary: closes reconcile-check-01; worker rechecked the whole reflection after the wording fixes (supersedes the finding-less reconcile-check-02); all three P3 findings resolved
+findings:
+- issue: The declared-red-handoff rule allows red for a wave whose only failures are carried, while CAP-DLV-spec-bundles section 4.6 and the guidance require green.
+  evidence: docs/capabilities/delivery/CAP-DLV-delivery-workflows.md:283; docs/capabilities/delivery/CAP-DLV-spec-bundles.md:263-264
+  failure_condition: Orchestrators reading different owners record different statuses for the same state.
+  suggested_action: State in the rule that red requires the wave to add an admitted failing test.
+  resolution: resolved
+  severity: P3
+- issue: Section 4.6 names case (b) recorded, a name the rule never defines.
+  evidence: docs/capabilities/delivery/CAP-DLV-spec-bundles.md:261-262; docs/capabilities/delivery/CAP-DLV-delivery-workflows.md:283-287
+  failure_condition: An author has three undefined names for case (b).
+  suggested_action: Define recorded in the rule or rename it in section 4.6.
+  resolution: resolved
+  severity: P3
+- issue: The design says only a red entry carries the list in item 4, and two CAP-DLV-spec-bundles paragraphs are not wrapped.
+  evidence: docs/designs/delivery/DESIGN-spec-wave-execution/design.md:73-74; docs/capabilities/delivery/CAP-DLV-spec-bundles.md:262,283
+  failure_condition: A design reader drops the carried list from a green entry after an uncleared red.
+  suggested_action: Name the green carry case and rewrap the paragraphs.
+  resolution: resolved
+  severity: P3
+checks:
+  rules: PASS devkit rules check --ci --base 5808bdec9
+diff_scope:
+  base: 5808bdec983802896e06fa077e0268c893784416
+  head: f1bfb30383b4aeccd0c6163af01c1f7efa6b9370
+activity_effort: medium
