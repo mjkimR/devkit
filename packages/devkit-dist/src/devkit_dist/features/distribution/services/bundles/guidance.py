@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from devkit_core.core import frontmatter
 
+from devkit_dist.base.invocation import devkit_command
 from devkit_dist.features.distribution.services.bundles.common import locate_frontmatter
-from devkit_dist.features.project.models.invocation import devkit_command
 
 CONTEXT_START = "<!-- DEVKIT:CONTEXT -->"
 CONTEXT_END = "<!-- /DEVKIT:CONTEXT -->"

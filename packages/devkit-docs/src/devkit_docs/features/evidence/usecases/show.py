@@ -22,8 +22,8 @@ from pathlib import Path
 from devkit.advisory import AdvisoryError
 from devkit_core.base.errors import ArgumentError
 from devkit_core.base.usecase import BaseUseCase
+from devkit_dist.base.invocation import AGENT_INVOCATION as DEVKIT
 
-from devkit_docs.base.errors import DEVKIT
 from devkit_docs.features.documents import Document, DocumentIndex, Kind, Rule, WorkItem, collect_active_work
 from devkit_docs.features.documents.models.ids import split_citation
 from devkit_docs.features.evidence.models.errors import (

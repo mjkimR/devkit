@@ -6,6 +6,6 @@ The sentinel lines themselves are devkit's (``devkit_dist.adapters.cli``: ``sent
 
 from __future__ import annotations
 
-from devkit_docs.base.errors import DEVKIT
+from devkit_dist.base.invocation import AGENT_INVOCATION as DEVKIT
 
 COMMAND = f"{DEVKIT} docs"

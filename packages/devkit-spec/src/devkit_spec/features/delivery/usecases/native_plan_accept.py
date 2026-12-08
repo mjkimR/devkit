@@ -20,7 +20,7 @@ from devkit_agt.features.worktree import locate
 from devkit_core.base.usecase import BaseUseCase
 from devkit_core.core import GitError, dirty_paths, run_git, run_git_text
 from devkit_core.core.frontmatter import parse
-from devkit_dist.features.project.models.invocation import devkit_command
+from devkit_dist.base.invocation import devkit_command
 from devkit_dist.features.project.usecases.configuration import (
     approval_language,
     read_effective_config,

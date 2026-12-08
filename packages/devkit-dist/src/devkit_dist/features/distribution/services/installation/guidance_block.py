@@ -14,10 +14,10 @@ from __future__ import annotations
 
 import re
 
+from devkit_dist.base.invocation import devkit_command
 from devkit_dist.features.distribution.models.content import sha256
 from devkit_dist.features.distribution.models.errors import GuidanceBlockError
 from devkit_dist.features.distribution.services.installation.workspace import AGENTS_FILE
-from devkit_dist.features.project.models.invocation import devkit_command
 from devkit_dist.features.project.repositories.receipt import GUIDANCE_END, GUIDANCE_START
 
 START = GUIDANCE_START

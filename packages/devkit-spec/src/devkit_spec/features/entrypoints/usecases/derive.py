@@ -9,12 +9,12 @@ from pathlib import Path
 from devkit.advisory import AdvisoryError
 from devkit_core.base.errors import ArgumentError
 from devkit_core.base.usecase import BaseUseCase
+from devkit_dist.base.invocation import AGENT_INVOCATION as DEVKIT
 from devkit_docs.base.errors import UnresolvedIdError
 from devkit_docs.features.documents import Document, DocumentIndex, Kind, is_id
 from devkit_docs.utils.paths import normalize
 
 from devkit_spec.base.errors import (
-    DEVKIT,
     EntrypointsApplyError,
     EntrypointsCodeUnmatchedError,
     EntrypointsInputInvalidError,

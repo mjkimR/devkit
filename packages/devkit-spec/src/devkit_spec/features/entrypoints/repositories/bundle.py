@@ -25,9 +25,9 @@ from pathlib import Path
 from devkit_agt.features.rules import LineKind, ScannedLine, scan
 from devkit_core.core import FrontmatterError
 from devkit_core.core.frontmatter import parse
+from devkit_dist.base.invocation import AGENT_INVOCATION as DEVKIT
 
 from devkit_spec.base.errors import (
-    DEVKIT,
     EntrypointsInputInvalidError,
     EntrypointsInputMissingError,
     WaveGraphInvalidError,

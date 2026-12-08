@@ -14,8 +14,9 @@ with a counted test.
 from __future__ import annotations
 
 from devkit.advisory import Actor, Level
+from devkit_dist.base.invocation import AGENT_INVOCATION as DEVKIT
 
-from devkit_docs.base.errors import DEVKIT, DocsError
+from devkit_docs.base.errors import DocsError
 
 SOURCE_OUT_OF_SCOPE = "EVIDENCE_SOURCE_OUT_OF_SCOPE"
 """The per-key code of a source key whose rule lies outside the source's ``capabilities``, carried in its

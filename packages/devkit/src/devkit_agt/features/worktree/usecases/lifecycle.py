@@ -33,7 +33,7 @@ from devkit_core.base.errors import ArgumentError, GitError
 from devkit_core.base.usecase import BaseUseCase
 from devkit_core.core.git import git_config, is_ancestor, run_git, run_git_text, worktree_records
 from devkit_core.core.logs import get_logger
-from devkit_dist.features.project.models.invocation import devkit_command
+from devkit_dist.base.invocation import devkit_command
 from devkit_dist.features.project.repositories.local_config import LOCAL_CONFIG_PATH, read_local_config
 from devkit_dist.features.project.repositories.project import require_git_toplevel
 from devkit_dist.features.project.repositories.receipt import RECEIPT_PATH

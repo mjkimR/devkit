@@ -54,7 +54,7 @@ from devkit_core.base.usecase import BaseUseCase
 from devkit_core.core import UnsafePathError, atomic_write_text
 from devkit_core.core.logs import get_logger
 from devkit_dist.base.errors import ConfigError
-from devkit_dist.features.project.models.invocation import devkit_command
+from devkit_dist.base.invocation import devkit_command
 from devkit_dist.features.project.repositories.project import require_git_toplevel
 from devkit_dist.features.project.repositories.receipt import CONFIG_PATH
 from devkit_dist.features.project.services.config_template import TemplateKey, TemplateTable, prose, render_key

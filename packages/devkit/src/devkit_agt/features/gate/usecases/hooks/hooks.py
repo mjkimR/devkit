@@ -15,7 +15,7 @@ from devkit.advisory import AdvisoryError, Level
 from devkit_core.base.usecase import BaseUseCase
 from devkit_core.core import atomic_write_bytes, file_lock
 from devkit_core.core.git import git_config
-from devkit_dist.features.project.models.invocation import devkit_command
+from devkit_dist.base.invocation import devkit_command
 from devkit_dist.features.project.repositories.project import require_git_toplevel
 
 import devkit_agt.features.gate.repositories.git as git

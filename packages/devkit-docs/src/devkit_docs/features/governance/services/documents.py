@@ -35,7 +35,7 @@ from pathlib import Path
 from devkit_agt.features.rules import RuleContext
 from devkit_core.core import FrontmatterError
 from devkit_core.core.frontmatter import locate
-from devkit_dist.features.project.models.invocation import AGENT_INVOCATION as DEVKIT
+from devkit_dist.base.invocation import AGENT_INVOCATION as DEVKIT
 
 from devkit_docs.features.documents import SOURCE_DIRECTORIES, Document, DocumentIndex
 from devkit_docs.features.documents.models.namespace import Namespace

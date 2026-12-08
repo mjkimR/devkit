@@ -16,6 +16,7 @@ from types import MappingProxyType
 from devkit.advisory import AdvisoryError
 from devkit_core.base.errors import ArgumentError
 
+from devkit_dist.base.invocation import devkit_command
 from devkit_dist.features.distribution.models.content import Content, normal_mode
 from devkit_dist.features.distribution.models.errors import (
     ConflictError,
@@ -61,7 +62,6 @@ from devkit_dist.features.distribution.services.installation.transaction import 
 )
 from devkit_dist.features.distribution.services.installation.workspace import checked_path
 from devkit_dist.features.distribution.usecases.sync import commit_locked, require_project_dir
-from devkit_dist.features.project.models.invocation import devkit_command
 from devkit_dist.features.project.repositories.receipt import OVERRIDES_PATH, RECEIPT_PATH, OverrideRecord, Receipt
 
 # Emptied directories are pruned up to here, ``.devkit/overrides/`` itself included.

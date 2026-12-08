@@ -35,7 +35,7 @@ from devkit_core.base.errors import ArgumentError
 from devkit_core.base.usecase import BaseUseCase
 from devkit_core.core import FrontmatterError
 from devkit_core.core.frontmatter import parse
-from devkit_dist.features.project.models.invocation import AGENT_INVOCATION as DEVKIT
+from devkit_dist.base.invocation import AGENT_INVOCATION as DEVKIT
 
 from devkit_spec.base.axes import DEFAULT_TASK_KIND, TASK_KINDS
 from devkit_spec.base.branches import PLANNING_PREFIX

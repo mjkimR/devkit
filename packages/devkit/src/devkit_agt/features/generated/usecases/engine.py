@@ -29,7 +29,7 @@ from devkit.advisory import AdvisoryError
 from devkit_core.base.usecase import BaseUseCase
 from devkit_core.core import ArgumentError, GitError, run_git, status_records
 from devkit_dist.base.errors import ConfigError
-from devkit_dist.features.project.models.invocation import devkit_command
+from devkit_dist.base.invocation import devkit_command
 from devkit_dist.features.project.repositories.project import require_git_toplevel
 
 from devkit_agt.features.compact import run_command

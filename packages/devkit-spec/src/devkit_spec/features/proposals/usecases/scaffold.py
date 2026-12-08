@@ -29,7 +29,7 @@ from devkit_core.base.errors import ArgumentError
 from devkit_core.base.usecase import BaseUseCase
 from devkit_core.core import FrontmatterError
 from devkit_core.core.frontmatter import parse, scalar
-from devkit_dist.features.project.models.invocation import AGENT_INVOCATION as DEVKIT
+from devkit_dist.base.invocation import AGENT_INVOCATION as DEVKIT
 from devkit_docs.base.layout import EFFORTS, PROPOSAL_FILE, PROPOSALS, TARGET_DOCS
 from devkit_docs.features.documents import MILESTONE_ARCHIVED_STATUSES, DocumentIndex
 from devkit_docs.features.documents.models.namespace import GLOBAL

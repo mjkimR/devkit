@@ -16,6 +16,7 @@ from devkit_core.base.errors import ArgumentError
 from devkit_core.base.usecase import BaseUseCase
 from devkit_core.core.git import repository_facts, tracked_paths
 
+from devkit_dist.base.invocation import devkit_command
 from devkit_dist.features.distribution.models.content import Content, json_content, same_content, signature
 from devkit_dist.features.distribution.models.errors import (
     BundleAutoSelectedNotice,
@@ -89,7 +90,6 @@ from devkit_dist.features.distribution.services.installation.workspace import (
 )
 from devkit_dist.features.distribution.services.subagents import validate_role_overrides
 from devkit_dist.features.host import CodexAdapter
-from devkit_dist.features.project.models.invocation import devkit_command
 from devkit_dist.features.project.repositories.local_config import LOCAL_CONFIG_PATH, read_effective_config
 from devkit_dist.features.project.repositories.project import git_toplevel, require_devkit_root
 from devkit_dist.features.project.repositories.receipt import (

@@ -14,7 +14,7 @@ from devkit_core.base.usecase import BaseUseCase
 from devkit_core.core import dirty_paths, run_git
 from devkit_core.core.frontmatter import parse
 from devkit_core.core.yaml import safe_load
-from devkit_dist.features.project.models.invocation import devkit_command
+from devkit_dist.base.invocation import devkit_command
 from devkit_dist.features.project.usecases.configuration import approval_language
 from devkit_docs.base.layout import DEV_EFFORT, EFFORTS, PLANNING_EFFORT
 

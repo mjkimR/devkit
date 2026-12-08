@@ -43,7 +43,7 @@ from devkit_agt.features.integration import (
 from devkit_agt.features.worktree import FinishResult, slug_of
 from devkit_core.base.errors import GitError
 from devkit_core.core.git import run_git
-from devkit_dist.features.project.models.invocation import AGENT_INVOCATION as DEVKIT
+from devkit_dist.base.invocation import AGENT_INVOCATION as DEVKIT
 
 from devkit_spec.base.axes import is_sdd_owned
 from devkit_spec.base.errors import PostFinishCleanupNotice, ProposalCleanupWarning, SpecError

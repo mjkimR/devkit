@@ -67,7 +67,7 @@ from devkit_agt.features.workflow import (
 )
 from devkit_core.core import FrontmatterError
 from devkit_core.core.frontmatter import locate, parse
-from devkit_dist.features.project.models.invocation import AGENT_INVOCATION as DEVKIT
+from devkit_dist.base.invocation import AGENT_INVOCATION as DEVKIT
 from devkit_docs.base.layout import DEV_EFFORT, EFFORTS, PLANNING_EFFORT
 from devkit_docs.features.documents import DocumentIndex, parse_document
 from devkit_docs.features.documents.models.ids import is_legacy_id

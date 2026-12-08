@@ -15,7 +15,7 @@ from pathlib import Path
 from devkit.advisory import AdvisoryError
 from devkit_agt.features.worktree import BASE_KEY, UNIT_KEY, branch_marker, marker_key
 from devkit_core.core import GitError, run_git, run_git_text
-from devkit_dist.features.project.models.invocation import AGENT_INVOCATION as DEVKIT
+from devkit_dist.base.invocation import AGENT_INVOCATION as DEVKIT
 
 from devkit_spec.base.branches import DEVELOPMENT_PREFIX, PLANNING_PREFIX, is_activity_branch
 from devkit_spec.base.units import is_spec_dir

@@ -6,6 +6,6 @@ devkit's one field renderer; ``ARCH-08-1-agent-output`` section 3).
 
 from __future__ import annotations
 
-from devkit_spec.base.errors import DEVKIT
+from devkit_dist.base.invocation import AGENT_INVOCATION as DEVKIT
 
 COMMAND = f"{DEVKIT} spec"

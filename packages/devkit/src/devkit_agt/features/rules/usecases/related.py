@@ -12,7 +12,7 @@ from pathlib import Path
 
 from devkit_core.base.usecase import BaseUseCase
 from devkit_dist.base.errors import ReceiptError
-from devkit_dist.features.project.models.invocation import devkit_command
+from devkit_dist.base.invocation import devkit_command
 from devkit_dist.features.project.repositories.receipt import load_receipt
 
 from devkit_agt.features.rules.models.contracts import Rule

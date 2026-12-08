@@ -54,7 +54,7 @@ entries; see `PLAN-code-cleanup` section 1).
   - _Exit-Check: uv lock --check_
 
 ## Wave 3
-- [ ] [T-08] One invocation constant (decision 6: X1 with DI9): `devkit_dist.base.invocation`, every importer, the `DEVKIT` copies and their equality tests removed; the orchestrator removes the obsolete `public_modules` entry of `.devkit/architecture.toml` (Host-authorized, decision 6)
+- [x] [T-08] One invocation constant (decision 6: X1 with DI9): `devkit_dist.base.invocation`, every importer, the `DEVKIT` copies and their equality tests removed; the orchestrator removes the obsolete `public_modules` entry of `.devkit/architecture.toml` (Host-authorized, decision 6)
   - **_Boundary**: `packages/devkit-dist/src/`, `packages/devkit-dist/tests/`, `packages/devkit/src/`, `packages/devkit/tests/`, `packages/devkit-docs/src/`, `packages/devkit-docs/tests/`, `packages/devkit-spec/src/`, `packages/devkit-spec/tests/`
   - _Requirements: AC-06_
   - _Depends-On: T-06_
@@ -89,3 +89,13 @@ Starting HEAD 12124b0dd; observed base 640cebe0e; tasks T-06, T-07.
 3. Checks run and results: union inspection found only T-06 and T-07 paths; `just lint-check` exit 0; `just check` exit 0; `uv lock --check` exit 0; `just test-affected --base 12124b0dd --tier all` 8281 passed, 17 skipped, 1 failed (`test_distribution_declares_runtime_and_command_entrypoint`, the pinned dependency set), fixed and rerun: 15 passed.
 4. Remaining issues: none.
 5. Next-wave inputs, disposition and any user question: release T-08 (decision 6), then T-09. The orchestrator edits the Host-authorized `.devkit/architecture.toml` entries. No user question.
+
+### Wave 3 / attempt 1 — green
+
+Starting HEAD 6ce02447c; observed base 640cebe0e; task T-08.
+
+1. Changes by file and task: T-08 (executed serially by the orchestrator, no leaf) moved `devkit_dist/features/project/models/invocation.py` to `devkit_dist/base/invocation.py` unchanged; rewrote the 51 importers across devkit-dist, devkit-agt, devkit-docs and devkit-spec (src and tests); removed `DEVKIT = "uv run devkit"` from `devkit_docs.base.errors` and `devkit_spec.base.errors`, whose users import `AGENT_INVOCATION as DEVKIT` from `devkit_dist.base.invocation`; deleted the two `test_the_agent_invocation_matches_devkit_dist` equality tests. Orchestrator, Host-authorized: removed the `devkit_dist.features.project.models.invocation` entry from `public_modules` in `.devkit/architecture.toml`; a `base` module needs no public entry, so none was added.
+2. Plan deviations and reasons: none; the `as DEVKIT` alias keeps the existing name in f-strings as the plan allows.
+3. Checks run and results: `just lint-check` exit 0; `just check` exit 0; `just test-affected --base 6ce02447c --tier all` mode=full 8280 passed, 17 skipped. Only one `AGENT_INVOCATION =` definition remains, and no reference to the old module outside history.
+4. Remaining issues: none.
+5. Next-wave inputs, disposition and any user question: release T-09. No user question.

@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from devkit.advisory import Actor, AdvisoryError, ExitCode, Level, Retry
 from devkit_dist.base.errors import ConfigError
-from devkit_dist.features.project.models.invocation import devkit_command
+from devkit_dist.base.invocation import devkit_command
 
 PYTHON_FIX = "Pass `--python` the path of an interpreter whose environment has devkit installed"
 

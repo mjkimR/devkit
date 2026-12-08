@@ -2,7 +2,7 @@
 
 from devkit.advisory import Actor, AdvisoryError, Retry
 
-from devkit_dist.features.project.models.invocation import devkit_command
+from devkit_dist.base.invocation import devkit_command
 from devkit_dist.features.project.models.receipt import SYNC_COMMAND
 
 

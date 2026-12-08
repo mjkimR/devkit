@@ -24,7 +24,7 @@ from devkit_core.base.errors import GitError
 from devkit_core.base.usecase import BaseUseCase
 from devkit_core.core.git import run_git
 from devkit_core.core.logs import get_logger
-from devkit_dist.features.project.models.invocation import devkit_command
+from devkit_dist.base.invocation import devkit_command
 
 from devkit_agt.features.worktree.models.config import parse_period
 from devkit_agt.features.worktree.models.errors import (

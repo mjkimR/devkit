@@ -14,9 +14,9 @@ from typing import Any
 
 from devkit.advisory import AdvisoryError
 
+from devkit_dist.base.invocation import AGENT_INVOCATION
 from devkit_dist.features.distribution.models.drift import Drift
 from devkit_dist.features.distribution.models.unprojected import Unprojected
-from devkit_dist.features.project.models.invocation import AGENT_INVOCATION
 from devkit_dist.features.project.models.receipt import (
     AssetRecord,
     OverrideRecord,

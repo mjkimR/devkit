@@ -14,7 +14,7 @@ from devkit.advisory import ExitCode
 from devkit_core.base.usecase import BaseUseCase
 from devkit_core.core import FrontmatterError
 from devkit_core.core.frontmatter import parse
-from devkit_dist.features.project.models.invocation import AGENT_INVOCATION as DEVKIT
+from devkit_dist.base.invocation import AGENT_INVOCATION as DEVKIT
 
 from devkit_spec.base.errors import ProposalInPlanningError, ProposalNotFoundError
 from devkit_spec.base.units import proposal_anchor, proposal_unit

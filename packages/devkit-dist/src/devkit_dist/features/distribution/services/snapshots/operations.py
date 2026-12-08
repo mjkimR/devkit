@@ -9,6 +9,7 @@ from typing import Any
 from devkit_core.base.errors import UnsafePathError
 from devkit_core.core.paths import normalize_relpath
 
+from devkit_dist.base.invocation import devkit_command
 from devkit_dist.features.distribution.models.settings import PROTECTED_ROOTS
 from devkit_dist.features.distribution.models.snapshots import (
     SnapshotCandidate,
@@ -19,7 +20,6 @@ from devkit_dist.features.distribution.models.snapshots import (
 from devkit_dist.features.distribution.repositories.snapshots import read_tree, symlinked_ancestor
 from devkit_dist.features.distribution.services.bundles import load_bundle
 from devkit_dist.features.distribution.services.snapshots.provenance import file_changes, load_provenance
-from devkit_dist.features.project.models.invocation import devkit_command
 
 
 def destination_path(root: Path, destination: Path, source: Path) -> Path:
