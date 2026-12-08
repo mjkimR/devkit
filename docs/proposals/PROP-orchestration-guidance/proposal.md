@@ -2,7 +2,7 @@
 id: PROP-orchestration-guidance
 title: Orchestrator guidance for every installation
 summary: Absorb the owner's /orchestrate practice (plan, delegate execution to parallel subagents with disjoint write scopes, keep conclusions) into devkit as shared orchestrator guidance that spec, adaptive-dev and plain sessions all use.
-status: draft                         # draft | reviewing | accepted
+status: reviewing                       # draft | reviewing | accepted
 created_at: 2026-12-08
 target_area: harness/
 priority: high                        # critical | high | medium | low
