@@ -1998,7 +1998,7 @@
     },
     ".devkit/managed/devkit-dev/rules/architecture/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "cd53c84dbf0117a4b90dbd0b21b4fafed8b314a5031dc572cba9135da6caa57b"
+      "sha256": "0568799be5cfff400edc94380f06237dd08169ed2c2d95a93b0ffa40bb63e67e"
     },
     ".devkit/managed/devkit-dev/rules/usecase-boundaries/facts.py": {
       "mode": 420,
@@ -2014,7 +2014,7 @@
     },
     ".devkit/managed/devkit-dev/rules/usecase-boundaries/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "89a500064f3cee589dff211721499cdc82f7697c2f9fa23890ddd249f112905c"
+      "sha256": "63d89dfc5be1e91d1a9ba4c9ed68815942b5b4f6994db17a4a114946c7a09c16"
     },
     ".devkit/managed/devkit/AGENTS.md": {
       "mode": 420,

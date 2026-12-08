@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/svelte';
+import { tick } from 'svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import SddViewer from './SddViewer.svelte';
 import type { RepositoryDataSource } from './api/repository';
@@ -34,6 +35,24 @@ function repository(): RepositoryDataSource {
 			errors: []
 		}))
 	};
+}
+
+/**
+ * Settles the viewer: awaits every request the source's mocked members have answered so far, drains the microtask
+ * queue and Svelte's pending updates, and repeats while settling issued new requests. Absence assertions made after
+ * it hold for the settled state instead of for whatever a fixed sleep happened to cover.
+ */
+async function settle(source: object) {
+	const mocks = Object.values(source).filter((member) => vi.isMockFunction(member));
+	const calls = () => mocks.reduce((total, mock) => total + mock.mock.calls.length, 0);
+	for (let seen = -1; seen !== calls();) {
+		seen = calls();
+		await Promise.allSettled(
+			mocks.flatMap((mock) => mock.mock.results.map((result) => result.value))
+		);
+		await new Promise((resolve) => setTimeout(resolve, 0));
+		await tick();
+	}
 }
 
 beforeEach(() => {
@@ -76,9 +95,12 @@ describe('SddViewer', () => {
 		await waitFor(() =>
 			expect(document.querySelector('.bundle-header h1')?.textContent).toBe('Checkout B')
 		);
-		await new Promise((resolve) => setTimeout(resolve, 20));
+		await settle(source);
 		await fireEvent.click(screen.getByRole('button', { name: 'Read' }));
-		await new Promise((resolve) => setTimeout(resolve, 50));
+		await waitFor(() =>
+			expect(screen.getByRole('button', { name: 'Read' }).getAttribute('aria-pressed')).toBe('true')
+		);
+		await settle(source);
 		expect(screen.getByRole('button', { name: 'Read' }).getAttribute('aria-pressed')).toBe('true');
 		expect(document.querySelector('.viewer-layout.hidden')).not.toBeNull();
 	});
@@ -143,7 +165,7 @@ describe('SddViewer reading tab', () => {
 		render(SddViewer, { dataSource: source, repoId: 'repo' });
 		await openRead();
 		await screen.findByText(/This repository has no/);
-		await new Promise((resolve) => setTimeout(resolve, 20));
+		await settle(source);
 		expect(screen.queryByRole('button', { name: 'Living Spec book' })).toBeNull();
 		expect(screen.queryByRole('button', { name: 'Handbook' })).toBeNull();
 		expect(chapters()).toBe(0);
@@ -194,7 +216,7 @@ describe('Files index trigger', () => {
 			expect(source.treeRecursive).not.toHaveBeenCalled();
 			await openFile('docs/decisions/new.md');
 			await screen.findByRole('heading', { name: 'New body' });
-			await new Promise((resolve) => setTimeout(resolve, 20));
+			await settle(source);
 			expect(source.treeRecursive).not.toHaveBeenCalled();
 			expect(screen.queryByText(/Supersedes|Superseded by|Proposed supersession/)).toBeNull();
 			expect(screen.queryByRole('link', { name: /ADR-old/ })).toBeNull();

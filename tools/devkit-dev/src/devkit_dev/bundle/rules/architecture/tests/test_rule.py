@@ -12,7 +12,10 @@ RULE = load_rule(__file__)
 inspect_architecture = RULE.__module__  # load_rule isolates dynamically loaded rule names
 
 
-def _inspect(root: Path, files: dict[str, str], extra: str = "") -> list[str]:
+Finding = tuple[str, int, str]
+
+
+def _inspect(root: Path, files: dict[str, str], extra: str = "") -> list[Finding]:
     import sys
 
     config = """schema = 1
@@ -28,7 +31,7 @@ dependencies = []
         path = root / rel
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content)
-    return [message for _, _, message in sys.modules[inspect_architecture].inspect_architecture(root)]
+    return list(sys.modules[inspect_architecture].inspect_architecture(root))
 
 
 def test_allowed_layer_directions_and_single_file_layers(tmp_path: Path) -> None:
@@ -52,7 +55,13 @@ def test_relative_nested_imports_cannot_reverse_layers(tmp_path: Path) -> None:
             "src/sample/features/one/usecases.py": "def execute(): pass\n",
         },
     )
-    assert any("models cannot import usecases" in message for message in found)
+    assert found == [
+        (
+            "src/sample/features/one/models/contracts.py",
+            2,
+            "models cannot import usecases: sample.features.one.usecases",
+        )
+    ]
 
 
 def test_from_package_import_submodule_is_checked(tmp_path: Path) -> None:
@@ -63,7 +72,13 @@ def test_from_package_import_submodule_is_checked(tmp_path: Path) -> None:
             "src/sample/features/one/services.py": "pass\n",
         },
     )
-    assert any("repositories cannot import services" in message for message in found)
+    assert found == [
+        (
+            "src/sample/features/one/repositories/__init__.py",
+            1,
+            "repositories cannot import services: sample.features.one.services",
+        )
+    ]
 
 
 def test_layout_base_feature_public_and_legacy_namespace(tmp_path: Path) -> None:
@@ -76,10 +91,14 @@ def test_layout_base_feature_public_and_legacy_namespace(tmp_path: Path) -> None
             "src/sample/features/two/usecases.py": "from sample.features.one.models import Model\nimport devkit.core\n",
         },
     )
-    assert any("not core" in message for message in found)
-    assert any("base depends on implementation" in message for message in found)
-    assert any("cross-feature import bypasses public API" in message for message in found)
-    assert any("legacy shared namespace" in message for message in found)
+    two = "src/sample/features/two/usecases.py"
+    assert found == [
+        ("src/sample/core/git.py", 1, "module belongs in a declared feature/layer, not core"),
+        ("src/sample/base/model.py", 1, "base depends on implementation sample.features.one.models"),
+        (two, 1, "undeclared feature dependency sample.features.two -> sample.features.one"),
+        (two, 1, "cross-feature import bypasses public API: sample.features.one.models"),
+        (two, 2, "legacy shared namespace import devkit.core"),
+    ]
 
 
 def test_constant_dynamic_imports_and_entrypoint_strings(tmp_path: Path) -> None:
@@ -90,8 +109,10 @@ def test_constant_dynamic_imports_and_entrypoint_strings(tmp_path: Path) -> None
             "src/sample/features/one/usecases.py": "pass\n",
         },
     )
-    assert any("models cannot import usecases" in message for message in found)
-    assert any("legacy shared namespace" in message for message in found)
+    assert found == [
+        ("src/sample/features/one/models.py", 2, "models cannot import usecases: sample.features.one.usecases"),
+        ("src/sample/features/one/models.py", 3, "legacy shared namespace import devkit.core.cli"),
+    ]
 
 
 @pytest.mark.parametrize(
@@ -126,18 +147,26 @@ reason = "Existing combined parsing contract pending responsibility split."
 """
     assert not _inspect(tmp_path, files, exception)
     files["src/sample/features/one/models.py"] = "pass\n"
-    assert any("unused import exception" in message for message in _inspect(tmp_path, files, exception))
+    assert _inspect(tmp_path, files, exception) == [
+        (
+            ".devkit/architecture.toml",
+            1,
+            "unused import exception: sample.features.one.models -> sample.features.one.services",
+        )
+    ]
 
 
 def test_missing_and_invalid_declaration_fail(tmp_path: Path) -> None:
     import sys
 
     inspect = sys.modules[inspect_architecture].inspect_architecture
-    assert "missing" in inspect(tmp_path)[0][2]
+    assert inspect(tmp_path) == [(".devkit/architecture.toml", 1, "architecture declaration is missing")]
     found = _inspect(
         tmp_path, {"src/sample/__init__.py": ""}, '\n[[import_exceptions]]\nsource="*"\ntarget="*"\nreason="all"\n'
     )
-    assert any("cannot use wildcards" in message for message in found)
+    assert found == [
+        (".devkit/architecture.toml", 1, "invalid architecture declaration: import exceptions cannot use wildcards")
+    ]
 
 
 def test_facade_does_not_hide_layer_direction(tmp_path: Path) -> None:
@@ -149,7 +178,7 @@ def test_facade_does_not_hide_layer_direction(tmp_path: Path) -> None:
             "src/sample/features/two/usecases.py": "def execute(): pass\n",
         },
     )
-    assert any("models cannot import usecases" in message for message in found)
+    assert found == [("src/sample/features/one/models.py", 1, "models cannot import usecases: sample.features.two")]
 
 
 def test_declared_public_module_is_available_across_features(tmp_path: Path) -> None:
@@ -171,7 +200,9 @@ def test_aliased_dynamic_relative_import(tmp_path: Path) -> None:
             "src/sample/features/one/usecases.py": "pass\n",
         },
     )
-    assert any("models cannot import usecases" in message for message in found)
+    assert found == [
+        ("src/sample/features/one/models.py", 2, "models cannot import usecases: sample.features.one.usecases")
+    ]
 
 
 def test_configuration_reports_package_cycles_and_entrypoint_targets(tmp_path: Path) -> None:
@@ -184,9 +215,15 @@ def test_configuration_reports_package_cycles_and_entrypoint_targets(tmp_path: P
         'dependencies = ["sample"]\n',
     )
     # Duplicate TOML keys fail rather than silently overriding architecture policy.
-    assert any("invalid architecture declaration" in message for message in found)
+    assert found == [
+        (
+            ".devkit/architecture.toml",
+            1,
+            "invalid architecture declaration: Cannot overwrite a value (at line 9, column 26)",
+        )
+    ]
     found = _inspect(tmp_path, {"src/sample/__init__.py": ""})
-    assert any("entry-point module is missing" in message for message in found)
+    assert found == [("pyproject.toml", 1, "entry-point module is missing: sample.missing")]
 
 
 def test_package_dependencies_are_declared_and_cycles_fail(tmp_path: Path) -> None:
@@ -205,9 +242,14 @@ dependencies = ["sample"]
 """
     )
     inspect = sys.modules[inspect_architecture].inspect_architecture
-    assert any("undeclared package dependency" in message for _, _, message in inspect(tmp_path))
+    assert inspect(tmp_path) == [
+        ("src/sample/features/one/models.py", 1, "undeclared package dependency sample -> other")
+    ]
     config.write_text(config.read_text().replace("dependencies = []", 'dependencies = ["other"]'))
-    assert any("package dependency cycle" in message for _, _, message in inspect(tmp_path))
+    assert inspect(tmp_path) == [
+        (".devkit/architecture.toml", 1, "package dependency cycle: sample -> other -> sample"),
+        (".devkit/architecture.toml", 1, "package dependency cycle: other -> sample -> other"),
+    ]
 
 
 def test_resource_rule_tests_and_static_assets_are_not_product_modules(tmp_path: Path) -> None:
@@ -250,14 +292,22 @@ public_modules = ["other.features.two.usecases"]
 """
     )
     inspect = sys.modules[inspect_architecture].inspect_architecture
-    assert any("models cannot import usecases" in message for _, _, message in inspect(tmp_path))
+    assert inspect(tmp_path) == [
+        ("src/sample/features/one/models.py", 1, "models cannot import usecases: other.features.two.usecases")
+    ]
     model = tmp_path / "src/sample/features/one/models.py"
     model.rename(model.with_name("usecases.py"))
     assert not inspect(tmp_path)
     config.write_text(
         config.read_text().replace('public_modules = ["other.features.two.usecases"]', "public_modules = []")
     )
-    assert any("bypasses public API" in message for _, _, message in inspect(tmp_path))
+    assert inspect(tmp_path) == [
+        (
+            "src/sample/features/one/usecases.py",
+            1,
+            "cross-feature import bypasses public API: other.features.two.usecases",
+        )
+    ]
 
 
 def test_package_management_functions_and_dynamic_loading_in_init_are_allowed(tmp_path: Path) -> None:
@@ -290,7 +340,10 @@ def test_package_tests_require_a_boundary_category_but_keep_root_fixtures(tmp_pa
             "tests/__init__.py": "",
         },
     )
-    assert found == ["tests belong under unit, integration, e2e or support"] * 2
+    assert found == [
+        ("tests/features/test_misplaced.py", 1, "tests belong under unit, integration, e2e or support"),
+        ("tests/test_misplaced.py", 1, "tests belong under unit, integration, e2e or support"),
+    ]
 
 
 def test_executable_bundle_manifests_use_the_named_resource_directory(tmp_path: Path) -> None:
@@ -302,7 +355,7 @@ def test_executable_bundle_manifests_use_the_named_resource_directory(tmp_path: 
         },
         'data_roots = ["bundles"]\n',
     )
-    assert found == ["executable bundle belongs at bundles/<name>/bundle"]
+    assert found == [("src/sample/bundle/bundle.toml", 1, "executable bundle belongs at bundles/<name>/bundle")]
 
 
 def test_feature_dependencies_have_explicit_direction(tmp_path: Path) -> None:
@@ -314,9 +367,13 @@ def test_feature_dependencies_have_explicit_direction(tmp_path: Path) -> None:
             "src/sample/features/one/usecases.py": "def run(): pass\n",
         },
     )
-    assert any(
-        "undeclared feature dependency sample.features.two -> sample.features.one" in message for message in found
-    )
+    assert found == [
+        (
+            "src/sample/features/two/usecases.py",
+            1,
+            "undeclared feature dependency sample.features.two -> sample.features.one",
+        )
+    ]
 
 
 def test_actual_feature_cycle_is_reported_even_with_public_facades(tmp_path: Path) -> None:
@@ -334,7 +391,11 @@ def test_actual_feature_cycle_is_reported_even_with_public_facades(tmp_path: Pat
     config = tmp_path / ".devkit/architecture.toml"
     config.write_text(config.read_text().replace("two = []", 'two = ["sample.features.one"]'))
     found = sys.modules[inspect_architecture].inspect_architecture(tmp_path)
-    assert any("feature dependency cycle:" in message for _, _, message in found)
+    cycle = "sample.features.one -> sample.features.two -> sample.features.one"
+    assert found == [
+        (".devkit/architecture.toml", 1, f"declared feature dependency cycle: {cycle}"),
+        ("src/sample/features/two/usecases.py", 1, f"feature dependency cycle: {cycle}"),
+    ]
 
 
 def test_module_alias_attribute_cannot_hide_facade_layer(tmp_path: Path) -> None:
@@ -346,7 +407,7 @@ def test_module_alias_attribute_cannot_hide_facade_layer(tmp_path: Path) -> None
             "src/sample/features/one/services.py": "def run(): pass\n",
         },
     )
-    assert any("cli cannot import services" in message for message in found)
+    assert found == [("src/sample/features/one/cli.py", 2, "cli cannot import services: sample.features.one.usecases")]
 
 
 def test_invalid_feature_dependency_is_rejected(tmp_path: Path) -> None:
@@ -355,10 +416,13 @@ def test_invalid_feature_dependency_is_rejected(tmp_path: Path) -> None:
     _inspect(tmp_path, {"src/sample/__init__.py": ""})
     config = tmp_path / ".devkit/architecture.toml"
     config.write_text(config.read_text().replace("sample.features.two", "sample.features.missing"))
-    assert any(
-        "unknown feature dependency" in message
-        for _, _, message in sys.modules[inspect_architecture].inspect_architecture(tmp_path)
-    )
+    assert sys.modules[inspect_architecture].inspect_architecture(tmp_path) == [
+        (
+            ".devkit/architecture.toml",
+            1,
+            "invalid architecture declaration: duplicate or unknown feature dependency for sample.one",
+        )
+    ]
 
 
 def test_facade_module_reexport_cannot_hide_attribute_layer(tmp_path: Path) -> None:
@@ -371,7 +435,7 @@ def test_facade_module_reexport_cannot_hide_attribute_layer(tmp_path: Path) -> N
             "src/sample/features/two/services.py": "def run(): pass\n",
         },
     )
-    assert any("cli cannot import services" in message for message in found)
+    assert found == [("src/sample/features/one/cli.py", 2, "cli cannot import services: sample.features.two")]
 
 
 # --- declared inputs: targeted runs skip the rule when no target can change its findings ---------------------------
@@ -405,11 +469,11 @@ SEEDED = {
     "src/sample/features/one/notes.txt": "notes\n",
     "data.json": "{}\n",
 }
-SEEDED_MESSAGES = {
-    "unused import exception: sample.features.one.cli -> sample.features.two.unused",
-    "models cannot import usecases: sample.features.one.usecases",
-    "entry-point module is missing: sample.missing",
-    "executable bundle belongs at bundles/<name>/bundle",
+SEEDED_FINDINGS = {
+    (".devkit/architecture.toml", 1, "unused import exception: sample.features.one.cli -> sample.features.two.unused"),
+    ("src/sample/features/one/models.py", 1, "models cannot import usecases: sample.features.one.usecases"),
+    ("pyproject.toml", 1, "entry-point module is missing: sample.missing"),
+    ("src/sample/misplaced/bundle.toml", 1, "executable bundle belongs at bundles/<name>/bundle"),
 }
 
 # One target per declared pattern, each holding (or being) a seeded violation.
@@ -434,7 +498,7 @@ def test_documentation_targets_skip_the_rule(tmp_path: Path) -> None:
 @pytest.mark.parametrize("target", MATCHING_TARGETS)
 def test_a_target_matching_each_declared_input_reports_the_seeded_violations(tmp_path: Path, target: str) -> None:
     found = check(RULE, tmp_path, SEEDED, targets=["docs/a.md", target])
-    assert {v.message for v in found} == SEEDED_MESSAGES
+    assert {(v.file, v.line, v.message) for v in found} == SEEDED_FINDINGS
 
 
 def test_a_violation_outside_the_targets_is_reported_only_when_a_python_file_is_targeted(tmp_path: Path) -> None:
@@ -548,7 +612,15 @@ def test_caught_parse_failure_does_not_prune_unseen_entries(tmp_path: Path) -> N
     bad = tmp_path / "src/sample/features/one/bad.py"
     bad.write_text("def broken(")
     cache = WorkspaceCache(tmp_path, facts_writer=True, facts_prune=True)
-    assert any("cannot parse source" in m for _, _, m in inspect(tmp_path, cache=cache))
+    found = inspect(tmp_path, cache=cache)
+    bad_name = "src/sample/features/one/bad.py"
+    parse = [(file, line, message) for file, line, message in found if message.startswith("cannot parse source: ")]
+    assert [(file, line) for file, line, _ in parse] == [(bad_name, 1)]
+    assert parse[0][2].endswith("(bad.py, line 1)")
+    assert [finding for finding in found if finding not in parse] == [
+        (bad_name, 1, "undeclared feature layer bad"),
+        ("src/sample/features/one/good.py", 1, "undeclared feature layer good"),
+    ]
     cache.flush_file_facts()
     memo = tmp_path / ".devkit/transient/rules/facts/RULE-architecture.json"
     assert gone in json.loads(memo.read_text())["entries"]

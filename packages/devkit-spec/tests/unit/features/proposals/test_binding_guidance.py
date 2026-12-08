@@ -10,7 +10,7 @@ import pytest
 from devkit_spec.features.proposals.usecases import binding
 
 
-def test_several_workflows_give_one_exact_bind_command_each(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+def test_several_workflows_give_one_exact_bind_command_each(monkeypatch: pytest.MonkeyPatch) -> None:
     class _Workspace:
         def __init__(self, *args: object, **kwargs: object) -> None:
             pass
@@ -19,7 +19,8 @@ def test_several_workflows_give_one_exact_bind_command_each(monkeypatch: pytest.
             return [SimpleNamespace(id=name) for name in ("sdd-spec-feature", "sdd-spec-bugfix", "other")]
 
     monkeypatch.setattr(binding, "Workspace", _Workspace)
-    fix, details = binding.unbound_guidance(tmp_path, "specs/2026-10/20261027-x", "sdd-spec-feature")
+    # The stubbed workspace never reads the root, so no directory is needed.
+    fix, details = binding.unbound_guidance(Path("workspace"), "specs/2026-10/20261027-x", "sdd-spec-feature")
     assert "<" not in fix and "[DETAIL]" in fix
     assert details == (
         "uv run devkit workflow bind --unit specs/2026-10/20261027-x --workflow other",

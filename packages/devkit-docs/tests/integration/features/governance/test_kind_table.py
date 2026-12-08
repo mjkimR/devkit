@@ -69,11 +69,14 @@ def test_the_relation_field_prefixes_follow_the_table(tmp_path: Path, monkeypatc
 
 def test_the_default_status_follows_the_table(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     _inject(monkeypatch, MILESTONE={"default_status": "active"})
+    # The fix stamps today's date; a run across midnight may stamp either side of it.
+    before = date.today()
     check(SpecFormatRule(), tmp_path, {"docs/roadmap/MS-next.md": "# [MS-next] Next\n"}, fix=True)
-    assert (tmp_path / "docs/roadmap/MS-next.md").read_text(encoding="utf-8") == (
-        f"---\nid: MS-next\ntitle: Next\nstatus: active\ncreated_at: {date.today().isoformat()}\n---\n\n"
-        "# [MS-next] Next\n"
-    )
+    after = date.today()
+    assert (tmp_path / "docs/roadmap/MS-next.md").read_text(encoding="utf-8") in {
+        f"---\nid: MS-next\ntitle: Next\nstatus: active\ncreated_at: {day.isoformat()}\n---\n\n# [MS-next] Next\n"
+        for day in (before, after)
+    }
 
 
 def test_the_terminal_statuses_follow_the_table(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

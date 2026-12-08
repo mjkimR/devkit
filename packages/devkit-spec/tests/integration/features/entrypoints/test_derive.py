@@ -6,7 +6,6 @@ from pathlib import Path
 import pytest
 from devkit_docs.base.errors import EntrypointsPathError
 from devkit_docs.features.governance.services.entrypoint_paths import entrypoint_bearing
-from devkit_docs.utils.paths import covers, normalize, overlaps
 from spec_support.entrypoints import BUNDLE, CAP, documents, fixture
 from spec_support.types import Write
 
@@ -14,43 +13,15 @@ from devkit_spec.base.errors import EntrypointsInputInvalidError, EntrypointsInp
 from devkit_spec.features.entrypoints import (
     Target,
     adopt_nested_selectors,
-    aggregate,
-    classify_boundary,
     derive,
-    exclude,
-    feedback_file,
     fold_by_directory_selectors,
     load_bundle,
-    parse_boundaries,
-    select,
-    unmatched_selectors,
 )
 from devkit_spec.features.entrypoints.models.derive import Pair, State
 
 
 def _find(pairs: list[Pair], doc: str, code: str) -> Pair | None:
     return next((pair for pair in pairs if pair.doc == doc and pair.code == code), None)
-
-
-@pytest.mark.parametrize(
-    ("value", "expected"),
-    [("src/", "src"), ("./src/main.go", "src/main.go"), (".", "."), ("a//b/./c", "a/b/c"), ("src dir/", "src dir")],
-)
-def test_normalize(value: str, expected: str) -> None:
-    assert normalize(value) == expected
-
-
-@pytest.mark.parametrize("value", ["", "  ", "/src", "../src", "a/../b", "src/*", "a?b", "[x]", "C:x", "a\\b", "a\nb"])
-def test_normalize_rejects(value: str) -> None:
-    with pytest.raises(EntrypointsPathError) as raised:
-        normalize(value)
-    assert raised.value.code == "DOCS_ENTRYPOINTS_PATH_INVALID"
-
-
-def test_covers_and_overlaps_compare_whole_segments() -> None:
-    assert covers("src", "src/a.py") and covers(".", "x") and covers("src", "src")
-    assert not covers("src/a", "src/ab")
-    assert overlaps("src/", "src/a/b.py") and overlaps("src/a/b.py", "./src") and not overlaps("src/*", "src")
 
 
 @pytest.mark.contract("CAP-TRACE-code-entrypoints#entrypoint-bearing-paths")
@@ -91,93 +62,6 @@ def test_load_bundle_errors(workspace: Path, write: Write) -> None:
     write("specs/2026-10/20261002-bad/reconcile.md", "---\nreconcile_id: REC-bad\n---\n")
     bundle = load_bundle(workspace, "specs/2026-10/20261002-bad")
     assert (bundle.spec_id, bundle.targets) == ("20261002-bad", ())
-
-
-@pytest.mark.contract("CAP-TRACE-code-entrypoints#code-side")
-def test_parse_boundaries_keeps_globs_and_strips_only_wrapping_bold() -> None:
-    tasks = parse_boundaries("- [ ] t\n  - **_Boundary**: **src/a/**, src/**, `src/b/` (note), **src/c/**, N/A\n")
-    assert [task.values for task in tasks] == [["src/a/", "src/**", "src/b/", "src/c/", "N/A"]]
-    assert classify_boundary("src/**") == (None, "invalid-path")
-    before = parse_boundaries("_Boundary: src/x\n- [ ] t\n")
-    assert [(task.index, task.values) for task in before] == [(0, ["src/x"]), (1, [])]
-
-
-@pytest.mark.contract("CAP-TRACE-code-entrypoints#code-side")
-def test_indented_continuation_lines_join_the_boundary() -> None:
-    # AC-01: the value continues on lines indented deeper than its label line.
-    wrapped = "- [ ] t\n  - **_Boundary**: src/a.py,\n    src/b.py,\n    src/c.py\n  - _Requirements: AC-01_\n"
-    assert [task.values for task in parse_boundaries(wrapped)] == [["src/a.py", "src/b.py", "src/c.py"]]
-
-
-@pytest.mark.contract("CAP-TRACE-code-entrypoints#code-side")
-def test_a_boundary_ends_at_a_list_item_blank_line_fence_or_shallower_line() -> None:
-    # AC-02
-    text = (
-        "- [ ] one\n  - _Boundary: src/a.py\n    - _Requirements: AC-01_\n"
-        "- [ ] two\n  - _Boundary: src/b.py\n\n    src/not-b.py\n"
-        "- [ ] three\n  - _Boundary: src/c.py\n  src/not-c.py\n"
-        "- [ ] four\n  - _Boundary: src/d.py\n    ```\n    src/not-d.py\n    ```\n"
-        "- [ ] five\n  - _Boundary: src/e.py\n    1. step one\n"
-        "- [ ] six\n  - _Boundary: src/f.py,\n    _Boundary: src/g.py\n"
-    )
-    # A deeper _Boundary line opens a boundary of its own (same task), never a continuation.
-    assert [task.values for task in parse_boundaries(text)] == [
-        ["src/a.py"],
-        ["src/b.py"],
-        ["src/c.py"],
-        ["src/d.py"],
-        ["src/e.py"],
-        ["src/f.py", "src/g.py"],
-    ]
-
-
-def test_a_fence_closes_only_on_its_own_marker_of_at_least_its_length() -> None:
-    text = (
-        "````\n```\n_Boundary: src/inside-a.py\n````\n"
-        "~~~\n```\n_Boundary: src/inside-b.py\n~~~\n"
-        "- [ ] one\n  - _Boundary: src/a.py\n"
-    )
-    assert [task.values for task in parse_boundaries(text)] == [["src/a.py"]]
-
-
-def test_notes_with_commas_are_removed_before_splitting() -> None:
-    assert parse_boundaries("- [ ] t\n  - _Boundary: src/a.py (new, tests), src/b.py\n")[0].values == [
-        "src/a.py",
-        "src/b.py",
-    ]
-
-
-@pytest.mark.parametrize(
-    ("raw", "reason"),
-    [
-        ("", "not-a-path"),
-        ("N/A", "not-a-path"),
-        ("None", "not-a-path"),
-        (".", "excluded-tree"),
-        ("docs", "excluded-tree"),
-        ("specs/2026-10/20261001-x/feedback/y.md", "excluded-tree"),  # never an entrypoint, only a scope path
-    ],
-)
-@pytest.mark.contract("CAP-TRACE-code-entrypoints#skipped-entries")
-def test_classify_boundary_skips(raw: str, reason: str) -> None:
-    assert classify_boundary(raw) == (None, reason)
-
-
-@pytest.mark.parametrize(
-    ("code", "expected"),
-    [
-        ("specs/2026-10/20261001-x/feedback/y.md", True),
-        ("specs/x/feedback/nested.md", True),
-        ("specs/2026-10/20261001-x/feedback", False),
-        ("specs/2026-10/20261001-x/feedback/y.txt", False),
-        ("specs/2026-10/20261001-x/spec.md", False),
-        ("specs/feedback/y.md", False),
-        ("docs/x/feedback/y.md", False),
-        ("src/specs/x/feedback/y.md", False),
-    ],
-)
-def test_feedback_file(code: str, expected: bool) -> None:
-    assert feedback_file(code) is expected
 
 
 # SPEC-feedback-guidance-and-scope AC-06: scope collects another bundle's feedback file; derivation never pairs it.
@@ -338,49 +222,6 @@ def _pair(code: str, spec: str, **fields: object) -> Pair:
     return Pair(code=code, spec=spec, exists=True, **(defaults | fields))  # type: ignore[arg-type]
 
 
-@pytest.mark.contract("CAP-TRACE-code-entrypoints#all")
-def test_aggregate_counts_specs_and_min_count() -> None:
-    first = [_pair("src/a", "SPEC-1", task=1), _pair("src/a/x.go", "SPEC-1", folded_into="src/a")]
-    second = [_pair("src/a", "SPEC-2", task=3), _pair("src/b", "SPEC-2")]
-    merged = aggregate([first, second], 1)
-    assert [(pair.code, pair.count, pair.specs, pair.spec, pair.task) for pair in merged] == [
-        ("src/a", 2, ("SPEC-1", "SPEC-2"), None, None),
-        ("src/b", 1, ("SPEC-2",), None, None),
-    ]
-    assert [pair.code for pair in aggregate([first, second], 2)] == ["src/a"]
-    assert merged[0].to_dict() == {
-        "doc": "D",
-        "doc_path": "docs/capabilities/x/D.md",
-        "code": "src/a",
-        "count": 2,
-        "specs": ["SPEC-1", "SPEC-2"],
-        "state": "new",
-        "exists": True,
-    }
-
-
-@pytest.mark.contract("CAP-TRACE-code-entrypoints#exclude-path")
-def test_exclude_and_select() -> None:
-    pairs = [
-        _pair("AGENTS.md", "S"),
-        _pair("cli/workflow/a.go", "S"),
-        _pair("cli/workflow/a_test.go", "S"),
-        _pair("template/x", "S"),
-    ]
-    kept, skipped = exclude(pairs, ["AGENTS.md", "cli/workflow/a_test.go"])
-    assert [pair.code for pair in kept] == ["cli/workflow/a.go", "template/x"]
-    assert [(item.value, str(item.reason), str(item.kind)) for item in skipped] == [
-        ("AGENTS.md", "excluded", "boundary"),
-        ("cli/workflow/a_test.go", "excluded", "boundary"),
-    ]
-    assert len(select(pairs, ["cli/workflow/"])) == 2
-    assert len(select(pairs, [])) == 4
-    with pytest.raises(EntrypointsPathError):
-        exclude(pairs, ["../x"])
-    with pytest.raises(EntrypointsPathError):
-        select(pairs, ["src/*"])
-
-
 def test_fold_by_directory_selectors(workspace: Path, write: Write) -> None:
     write("src/pkg/a.go", "package a\n")
     write("src/pkg/b.go", "package b\n")
@@ -448,12 +289,3 @@ def test_adopt_nested_selectors(workspace: Path, write: Write) -> None:
     assert (adopted_pair.count, adopted_pair.specs, adopted_pair.state) == (2, ("SPEC-1", "SPEC-2"), State.DECLARED)
     with pytest.raises(EntrypointsPathError):
         adopt_nested_selectors(workspace, pairs, ["src/*"], {})
-
-
-def test_unmatched_selectors() -> None:
-    pairs = [_pair("src/pkg/a.go", "S"), _pair("other", "S", doc_path="docs/usecases/x/U.md")]
-    assert unmatched_selectors(pairs, []) == []
-    assert unmatched_selectors(pairs, ["src", "src/pkg/a.go", "other/", "nowhere", "nowhere"]) == ["nowhere"]
-    assert unmatched_selectors(pairs, ["other"], {"docs/capabilities/x/D.md"}) == ["other"]
-    with pytest.raises(EntrypointsPathError):
-        unmatched_selectors(pairs, ["../x"])

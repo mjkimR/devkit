@@ -230,7 +230,9 @@ def test_cli_handoff_ask_flow(tmp_path: Path) -> None:
     )
     assert dated.exit_code == 2 and "No such option '--date'" in dated.stderr
     assert "workflow: triage" in (root / unit / "task.md").read_text()
+    before = date.today().isoformat()
     done = _run("handoff", "-w", str(root), "--unit", unit, "--no-lint", "--workflow", "spec-driven")
+    after = date.today().isoformat()
     assert done.exit_code == 0, done.output
     assert done.output.startswith("[HANDED_OFF: from=triage to=spec-driven policy=")
     # An explicit choice is recorded as the handoff decision.
@@ -238,7 +240,8 @@ def test_cli_handoff_ask_flow(tmp_path: Path) -> None:
     assert "[HISTORY: triage]" in done.output
     anchor = (root / unit / "task.md").read_text()
     assert "workflow: spec-driven" in anchor and "workflow_history: [{workflow: triage, completed:" in anchor
-    assert f"completed: '{date.today().isoformat()}'" in anchor and anchor.endswith("---\n# login\n")
+    # The run may cross midnight: the recorded day is the one before or after it.
+    assert any(f"completed: '{day}'" in anchor for day in {before, after}) and anchor.endswith("---\n# login\n")
 
     # The unit now follows spec-driven from its first stage; triage is history, not re-evaluated.
     nxt = _run("next", "-w", str(root), "--unit", unit, "--no-lint")

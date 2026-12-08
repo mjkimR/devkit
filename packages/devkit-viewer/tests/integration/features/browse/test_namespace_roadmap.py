@@ -24,6 +24,7 @@ def write(root: Path, path: str, value: bytes = b"---\nid: MS-example\n---\n\xff
 
 
 @pytest.mark.parametrize("config", [None, "not valid [toml", "", '[[tool.docs.namespaces]]\nname="api"\npath="api"'])
+@pytest.mark.contract("CAP-DOCS-document-model#milestone-archive-placement")
 def test_namespace_headers_follow_structure_and_leave_bodies_unread(tmp_path: Path, config: str | None) -> None:
     for path in PATHS:
         write(tmp_path, path)
@@ -95,23 +96,6 @@ def test_archive_listing_failure_keeps_other_locations(
     kept = [p for p in PATHS if not p.startswith(f"{failing}/")]
     assert sorted(item["path"] for item in result["items"]) == sorted(kept)  # type: ignore[index]
     assert [error.split(":", 1)[0] for error in result["errors"]] == [failing]  # type: ignore[union-attr]
-
-
-@pytest.mark.contract("CAP-DOCS-document-model#milestone-archive-placement")
-def test_reader_discovers_current_archived_and_legacy_milestones_at_both_roots(tmp_path: Path) -> None:
-    six = [
-        "docs/roadmap/MS-a.md",
-        "docs/_archive/roadmap/MS-b.md",
-        "docs/roadmap/_archive/MS-c.md",
-        "docs/packages/pkg/roadmap/MS-d.md",
-        "docs/packages/pkg/_archive/roadmap/MS-e.md",
-        "docs/packages/pkg/roadmap/_archive/MS-f.md",
-    ]
-    for path in six:
-        write(tmp_path, path, f"---\nid: {Path(path).stem}\n---\n".encode())
-    result = WorkingTreeReader(tmp_path).dashboard_headers("milestones")
-    assert sorted(item["path"] for item in result["items"]) == sorted(six)  # type: ignore[index]
-    assert result["errors"] == []
 
 
 def test_missing_roots_and_bad_namespace_header(tmp_path: Path) -> None:

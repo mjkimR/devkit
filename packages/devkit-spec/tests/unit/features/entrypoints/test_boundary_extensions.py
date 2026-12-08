@@ -31,11 +31,18 @@ example: '- [ ] skipped'
 
 
 @pytest.mark.parametrize(
-    "note", ["(scope extension: )", "(scope extension: nested (why))", "(scope extension: unclosed"]
+    ("note", "error"),
+    [
+        ("(scope extension: )", "Expected an exact path and one nonempty reason without parentheses"),
+        ("(scope extension: nested (why))", "Expected an exact path and one nonempty reason without parentheses"),
+        ("(scope extension: unclosed", "Unclosed scope extension annotation"),
+    ],
 )
-def test_invalid_note_is_exposed_for_inspection(note: str) -> None:
+def test_invalid_note_is_exposed_for_inspection(note: str, error: str) -> None:
     task = parse_boundaries(f"- [ ] task\n  - **_Boundary**: `src/x.py` {note}\n")[0]
-    assert task.annotation_errors
+    assert task.values == ["src/x.py"]
+    assert not task.extensions
+    assert task.annotation_errors == [error]
 
 
 @pytest.mark.contract("CAP-TRACE-code-entrypoints#code-side")

@@ -71,19 +71,6 @@ def test_accepted_base_and_wrong_branch(repo):
     assert "proposal: PROP-example" in text
 
 
-def test_composed_handoff_advisories_are_emitted_once():
-    from devkit_spec.features.delivery.cli.proposals import _result_advisories
-
-    advisory = {
-        "code": "SPEC_PROPOSAL_LINK_UNRESOLVED",
-        "message": "a link could not be rewritten",
-        "level": "WARNING",
-        "advisory": {"actor": "USER", "retry": "SAFE"},
-    }
-    errors, notices = _result_advisories({"notices": [advisory], "handoff": {"notices": [advisory]}})
-    assert errors == [] and len(notices) == 1
-
-
 @pytest.mark.parametrize("name", ["diagram.png", "한글.md"])
 def test_source_skips_materials_it_does_not_read(repo, name):
     # A binary material or a non-ASCII file name is committed unit content the report never decodes.

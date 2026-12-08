@@ -83,13 +83,13 @@ def test_wrappers_are_lf_only_and_record_an_absolute_interpreter(
 
 def test_install_refuses_an_interpreter_without_devkit(repo: Path, tmp_path: Path) -> None:
     code, output = _invoke("install", "-w", str(repo), "--python", str(tmp_path / "gone/python"))
-    assert code != 0 and "GATE_PYTHON_INVALID" in output and "not an executable file" in output
+    assert code == 2 and "GATE_PYTHON_INVALID" in output and "not an executable file" in output
 
     fake = tmp_path / "fake-python"
     fake.write_text("#!/bin/sh\necho 'No module named devkit' >&2\nexit 1\n")
     fake.chmod(0o755)
     code, output = _invoke("install", "-w", str(repo), "--python", str(fake))
-    assert code != 0 and "cannot import devkit_agt.features.gate" in output and "No module named devkit" in output
+    assert code == 2 and "cannot import devkit_agt.features.gate" in output and "No module named devkit" in output
     assert not (repo / ".git/hooks/pre-commit").exists()
 
 
@@ -135,7 +135,7 @@ def test_symlinked_hooks_are_foreign_and_never_written_through(repo: Path, targe
     link.symlink_to(target)
     assert hooks.status(repo)[0].state is hooks.HookState.FOREIGN
     code, output = _invoke("install", "-w", str(repo), "--python", sys.executable)
-    assert code != 0 and "GATE_FOREIGN_HOOK" in output
+    assert code == 2 and "GATE_FOREIGN_HOOK" in output
 
     _install(repo, "--force")
     assert not link.is_symlink() and hooks.MARKER in link.read_text()
@@ -147,7 +147,7 @@ def test_symlinked_hooks_are_foreign_and_never_written_through(repo: Path, targe
 def test_core_hooks_path_is_refused_and_reported(repo: Path) -> None:
     git(repo, "config", "core.hooksPath", ".husky")
     code, output = _invoke("install", "-w", str(repo), "--python", sys.executable)
-    assert code != 0 and "GATE_HOOKS_PATH_SET" in output
+    assert code == 2 and "GATE_HOOKS_PATH_SET" in output
 
     git(repo, "config", "--unset", "core.hooksPath")
     _install(repo)
@@ -181,7 +181,7 @@ def test_hooks_path_fix_names_the_scope_that_sets_it(
 ) -> None:
     git(repo, "config", "core.hooksPath", ".husky")
     code, output = _invoke("install", "-w", str(repo), "--python", sys.executable)
-    assert code != 0 and "(local config)" in output
+    assert code == 2 and "(local config)" in output
     assert _fix_command(output) == ["git", "config", "--unset", "core.hooksPath"]
     git(repo, "config", "--unset", "core.hooksPath")
 
@@ -190,7 +190,7 @@ def test_hooks_path_fix_names_the_scope_that_sets_it(
     global_config.write_text("[core]\n\thooksPath = /shared/hooks\n")
     monkeypatch.setenv("GIT_CONFIG_GLOBAL", str(global_config))
     code, output = _invoke("install", "-w", str(repo), "--python", sys.executable)
-    assert code != 0 and "GATE_HOOKS_PATH_SET" in output and "(global config)" in output
+    assert code == 2 and "GATE_HOOKS_PATH_SET" in output and "(global config)" in output
     command = _fix_command(output)
     assert command == ["git", "config", "core.hooksPath", (repo / ".git/hooks").as_posix()]
     git(repo, *command[1:])
@@ -201,7 +201,7 @@ def test_hooks_path_fix_names_the_scope_that_sets_it(
     monkeypatch.setenv("GIT_CONFIG_KEY_0", "core.hooksPath")
     monkeypatch.setenv("GIT_CONFIG_VALUE_0", ".husky")
     code, output = _invoke("install", "-w", str(repo), "--python", sys.executable)
-    assert code != 0 and "(command config)" in output and "GIT_CONFIG_* environment variables" in output
+    assert code == 2 and "(command config)" in output and "GIT_CONFIG_* environment variables" in output
 
 
 def test_a_directory_moved_aside_does_not_break_commits(repo: Path) -> None:

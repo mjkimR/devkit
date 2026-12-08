@@ -30,6 +30,7 @@ pythonVersion = "3.12"
 typeCheckingMode = "basic"
 extraPaths = [
     "./packages/devkit-core/src",
+    "./packages/devkit-core/tests/support",
     "./packages/devkit-cli/src",
     "./packages/devkit-dist/src",
     "./packages/devkit-dist/tests/support",
@@ -95,6 +96,7 @@ testpaths = [
     "tools/devkit-dev/src",
 ]
 pythonpath = [
+    "packages/devkit-core/tests/support",
     "packages/devkit-dist/tests/support",
     "packages/devkit/tests/support",
     "packages/devkit-docs/tests/support",

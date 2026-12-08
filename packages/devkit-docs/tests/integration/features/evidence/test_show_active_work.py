@@ -10,11 +10,10 @@ import pytest
 from click.testing import CliRunner, Result
 from devkit_dist.cli import cli as devkit_cli
 from docs_support.active_work import install, item, returning
+from docs_support.sources import record_runs
 from docs_support.types import Write
 
 from devkit_docs.features.evidence.models.evidence import EvidenceIndex
-from devkit_docs.features.evidence.repositories.collection import CollectionRun
-from devkit_docs.features.evidence.usecases import collect as collect_module
 
 X = "docs/capabilities/a/CAP-A-x.md"
 Y = "docs/capabilities/a/CAP-A-y.md"
@@ -36,14 +35,7 @@ def project(workspace: Path, write: Write) -> Path:
 
 @pytest.fixture
 def runs(monkeypatch: pytest.MonkeyPatch) -> list[Path]:
-    seen: list[Path] = []
-
-    def run(root: Path, python: str) -> CollectionRun:
-        seen.append(root)
-        return CollectionRun(0, "0 tests collected", json.dumps(EvidenceIndex(0, {}).to_dict()))
-
-    monkeypatch.setattr(collect_module, "run_collection", run)
-    return seen
+    return record_runs(monkeypatch, EvidenceIndex(0, {}), output="0 tests collected")
 
 
 def _show(project: Path, *args: str) -> Result:

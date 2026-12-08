@@ -112,4 +112,7 @@ def test_version_and_mount() -> None:
 
 @pytest.mark.parametrize("args", [["--port", "-1"], ["--port", "70000"]])
 def test_port_range(args: list[str]) -> None:
-    assert CliRunner().invoke(devkit_cli, ["viewer", "serve", *args]).exit_code == 2
+    result = CliRunner().invoke(devkit_cli, ["viewer", "serve", *args])
+    assert result.exit_code == 2
+    assert result.stdout == ""
+    assert f"Invalid value for '--port': {args[1]} is not in the range 0<=x<=65535." in result.stderr

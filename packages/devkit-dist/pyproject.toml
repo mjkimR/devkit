@@ -58,7 +58,7 @@ packages = ["src/devkit_dist"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["tests/support"]
+pythonpath = ["tests/support", "../devkit-core/tests/support"]
 addopts = ["--import-mode=importlib", "--strict-markers"]
 # Declared here only: `just test-dist` runs without devkit-docs, whose devkit-contract plugin registers and validates
 # the marker in every workspace run (CAP-DOCS-contract-evidence).

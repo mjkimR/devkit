@@ -16,6 +16,9 @@ import pytest
 from click.testing import CliRunner, Result
 from devkit_dist.cli import cli as devkit_cli
 
+from devkit_docs.features.evidence.models.evidence import EvidenceIndex
+from devkit_docs.features.evidence.repositories.collection import CollectionRun
+from devkit_docs.features.evidence.usecases import collect as collect_module
 from docs_support.contract import write_file, write_project
 
 PYTEST_INDEX_TESTS = {
@@ -65,17 +68,20 @@ pathlib.Path(index).write_text(json.dumps(written))
 """
 
 
-def record_runs(monkeypatch: pytest.MonkeyPatch) -> list[Path]:
-    """Record each pytest collection run and answer with ``PYTEST_INDEX_TESTS``."""
-    from devkit_docs.features.evidence.repositories.collection import CollectionRun
-    from devkit_docs.features.evidence.usecases import collect as collect_module
-
+def record_runs(
+    monkeypatch: pytest.MonkeyPatch, index: EvidenceIndex | None = None, *, output: str = "3 tests collected"
+) -> list[Path]:
+    """Replace the pytest collection subprocess: record each run's workspace root and answer with ``index`` (by
+    default ``PYTEST_INDEX_TESTS`` with 3 tests collected) and ``output``; return the recorded roots in run order."""
+    if index is None:
+        text = json.dumps({"version": 1, "collected": 3, "rules": PYTEST_INDEX_TESTS, "invalid": []})
+    else:
+        text = json.dumps(index.to_dict())
     seen: list[Path] = []
-    index = json.dumps({"version": 1, "collected": 3, "rules": PYTEST_INDEX_TESTS, "invalid": []})
 
     def run(root: Path, python: str) -> CollectionRun:
         seen.append(root)
-        return CollectionRun(0, "3 tests collected", index)
+        return CollectionRun(0, output, text)
 
     monkeypatch.setattr(collect_module, "run_collection", run)
     return seen

@@ -8,6 +8,7 @@ import signal
 import subprocess
 import sys
 import time
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
@@ -16,6 +17,20 @@ import pytest
 from devkit_agt.features.isolated_execution.repositories import runtime
 
 PYTHON = str(Path(getattr(sys, "_base_executable", sys.executable)).resolve())
+# Runs the real `exec` CLI in-process and touches argv[1] once `wait` has read the run's state, so a
+# signal sent afterwards reaches the observer loop rather than interpreter startup. SIGINT is restored
+# because a parent started without job control (a background shell) passes it on ignored.
+OBSERVED_WAIT = (
+    "import signal, sys; from pathlib import Path\n"
+    "signal.signal(signal.SIGINT, signal.default_int_handler)\n"
+    "from devkit_agt.features.isolated_execution.repositories.runs import Runs\n"
+    "from devkit_dist.cli import cli\n"
+    "read = Runs.read\n"
+    "def observed(self, run_id):\n"
+    "    record = read(self, run_id); Path(sys.argv[1]).touch(); return record\n"
+    "Runs.read = observed\n"
+    "cli(sys.argv[2:])\n"
+)
 
 
 def git(root: Path, *args: str) -> str:
@@ -61,11 +76,32 @@ def launch(repo: Path, code: str, *, setup: str | None = None) -> dict[str, Any]
     return cli(repo, *args, "--", PYTHON, "-c", code, expected=0)
 
 
-def wait_file(path: Path) -> None:
+def poll[T](observe: Callable[[], T | None], what: str) -> T:
+    """Return the first truthy observation; the deadline only bounds a hung test."""
     deadline = time.monotonic() + 10
-    while not path.exists():
-        assert time.monotonic() < deadline, str(path)
+    while not (found := observe()):
+        assert time.monotonic() < deadline, what
         time.sleep(0.02)
+    return found
+
+
+def wait_file(path: Path) -> None:
+    poll(path.exists, str(path))
+
+
+def published_pid(path: Path) -> int:
+    """Wait for a child to publish a PID; the file appears atomically through rename."""
+    return int(poll(lambda: path.is_file() and path.read_text(), str(path)))
+
+
+def publish(path: Path, value: str) -> str:
+    """Child-side code writing VALUE to PATH atomically."""
+    return f"Path({str(path) + '.tmp'!r}).write_text(str({value})); Path({str(path) + '.tmp'!r}).replace({str(path)!r})"
+
+
+def wait_exited(pid: int) -> None:
+    """Wait until PID leaves the live process table (zombies are excluded)."""
+    poll(lambda: pid not in runtime.processes(), f"pid {pid} still alive")
 
 
 @pytest.mark.contract("CAP-DLV-test-management#observation")
@@ -126,15 +162,30 @@ def test_wait_timeout_and_interruption_never_cancel(repo: Path) -> None:
     record = launch(repo, "import time; time.sleep(30)")
     observed = cli(repo, "wait", record["run_id"], "--timeout", "0.05", "--clean", expected=2)
     assert observed["observer"] == "timeout" and "cleanup" not in observed
+    observing = repo.parent / "waiter-observing"
     waiter = subprocess.Popen(
-        [sys.executable, "-m", "devkit_dist", "exec", "wait", record["run_id"], "--clean", "--format", "json"],
+        [
+            sys.executable,
+            "-c",
+            OBSERVED_WAIT,
+            str(observing),
+            "exec",
+            "wait",
+            record["run_id"],
+            "--clean",
+            "--format",
+            "json",
+        ],
         cwd=repo,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
     )
-    time.sleep(0.2)
+    wait_file(observing)
     waiter.send_signal(signal.SIGINT)
-    waiter.communicate(timeout=5)
+    out, err = waiter.communicate(timeout=5)
+    # Click turns the interruption into an abort: no result, no cleanup request, exit 1.
+    assert (waiter.returncode, out) == (1, b""), (waiter.returncode, out, err)
+    assert err.decode().strip() == "Aborted!", err
     assert cli(repo, "status", record["run_id"], expected=0)["phase"] in {"preparing", "running"}
     refused = cli(repo, "clean", record["run_id"], expected=2)
     assert refused["cleanup"]["outcome"] == "refused" and Path(record["checkout"]).exists()
@@ -147,17 +198,29 @@ def test_wait_timeout_and_interruption_never_cancel(repo: Path) -> None:
 @pytest.mark.parametrize("setup", [False, True])
 def test_cancel_managed_nested_sessions_and_surviving_child(repo: Path, setup: bool) -> None:
     ready = repo.parent / "child-ready"
-    child = f"import time; from pathlib import Path; Path({str(ready)!r}).touch(); time.sleep(30)"
-    # A nested session represents compact's independent process group. The outer leader exits.
-    code = f"import subprocess,sys,time; subprocess.Popen([sys.executable,'-c',{child!r}],start_new_session=True); time.sleep(.5)"
+    leader = repo.parent / "leader-pid"
+    release = repo.parent / "leader-release"
+    child = f"import os,time; from pathlib import Path; {publish(ready, 'os.getpid()')}; time.sleep(30)"
+    # A nested session represents compact's independent process group. The outer leader exits once
+    # the supervisor has discovered the nested session; the session ID names the managed leader.
+    code = (
+        f"import os,subprocess,sys,time; from pathlib import Path; {publish(leader, 'os.getsid(0)')}; "
+        f"subprocess.Popen([sys.executable,'-c',{child!r}],start_new_session=True)\n"
+        f"while not Path({str(release)!r}).exists(): time.sleep(.02)"
+    )
     if setup:
         import shlex
 
         record = launch(repo, "raise RuntimeError('native must not execute')", setup=shlex.join([PYTHON, "-c", code]))
     else:
         record = launch(repo, code)
-    wait_file(ready)
-    time.sleep(0.7)
+    nested = published_pid(ready)
+    poll(
+        lambda: nested in {p["pid"] for p in cli(repo, "status", record["run_id"], expected=0)["managed"]},
+        "nested session discovered",
+    )
+    release.touch()
+    wait_exited(published_pid(leader))
     done = cli(repo, "cancel", record["run_id"], expected=1)
     assert done["outcome"] == "cancelled"
     assert len(done["managed"]) >= 2 and not runtime.live_owned(done)
@@ -257,16 +320,23 @@ def test_supervisor_interruption_confirms_managed_shutdown(repo: Path) -> None:
 
 def test_lost_supervisor_without_terminal_evidence_is_unknown(repo: Path) -> None:
     ready = repo.parent / "lost-ready"
-    record = launch(repo, f"from pathlib import Path; import time; Path({str(ready)!r}).touch(); time.sleep(1)")
-    wait_file(ready)
+    gate = repo.parent / "lost-gate"
+    record = launch(
+        repo,
+        f"from pathlib import Path; import os,time; {publish(ready, 'os.getpid()')}\n"
+        f"while not Path({str(gate)!r}).exists(): time.sleep(.02)",
+    )
+    native = published_pid(ready)
     state = cli(repo, "status", record["run_id"], expected=0)
+    # The gate holds the native command, so the supervisor cannot have finished before the kill.
     os.kill(state["supervisor"]["pid"], signal.SIGKILL)
-    time.sleep(0.1)
+    wait_exited(state["supervisor"]["pid"])
     unknown = cli(repo, "wait", record["run_id"], "--clean", expected=2)
     assert unknown["outcome"] == "unknown" and Path(record["checkout"]).is_dir()
     assert cli(repo, "clean", record["run_id"], expected=2)["cleanup"]["outcome"] == "refused"
-    # The fixture's short-lived unmanaged remainder exits itself; no unsafe recovery signalling.
-    time.sleep(1)
+    # The unmanaged remainder exits itself once released; no unsafe recovery signalling.
+    gate.touch()
+    wait_exited(native)
 
 
 def test_actual_compact_wrapper_cancellation(repo: Path) -> None:
@@ -314,11 +384,11 @@ def test_huge_log_and_single_huge_line_have_bounded_tail(repo: Path) -> None:
 
 def test_immediate_leader_exit_cannot_hide_same_group_writer(repo: Path) -> None:
     ready = repo.parent / "same-group-ready"
-    child = f"from pathlib import Path; import time; Path({str(ready)!r}).touch(); time.sleep(30)"
+    # The managed leader leads the child's process group; the child publishes that group ID.
+    child = f"from pathlib import Path; import os,time; {publish(ready, 'os.getpgid(0)')}; time.sleep(30)"
     code = f"import subprocess,sys; subprocess.Popen([sys.executable,'-c',{child!r}])"
     record = launch(repo, code)
-    wait_file(ready)
-    time.sleep(0.1)
+    wait_exited(published_pid(ready))
     active = cli(repo, "wait", record["run_id"], "--clean", "--timeout", "0.05", expected=2)
     assert active["observer"] == "timeout" and Path(record["checkout"]).is_dir()
     cancelled = cli(repo, "cancel", record["run_id"], expected=1)

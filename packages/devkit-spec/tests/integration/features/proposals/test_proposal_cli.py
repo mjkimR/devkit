@@ -10,6 +10,24 @@ from devkit_dist.cli import cli as devkit_cli
 from spec_support.proposals import GATED, PROPOSAL_WORKFLOW, accept, write_workflow
 from spec_support.types import Write
 
+from devkit_spec.features.proposals.usecases import handoff as handoff_module
+
+# The handoff dates its materials directory by the calendar; a fixed day keeps a run across midnight deterministic.
+HANDOFF_DAY = date(2026, 3, 9)
+
+
+class _HandoffDate(date):
+    @classmethod
+    def today(cls) -> _HandoffDate:
+        return cls(HANDOFF_DAY.year, HANDOFF_DAY.month, HANDOFF_DAY.day)
+
+
+@pytest.fixture
+def handoff_day(monkeypatch: pytest.MonkeyPatch) -> date:
+    """Freeze the day the handoff reads; returns it."""
+    monkeypatch.setattr(handoff_module, "date", _HandoffDate)
+    return HANDOFF_DAY
+
 
 def _proposal(workspace: Path, *args: str) -> Result:
     return CliRunner().invoke(devkit_cli, ["spec", "proposal", *args, "-w", str(workspace)])
@@ -167,12 +185,11 @@ def test_handoff_json(workspace: Path) -> None:
     assert payload["materials_merged"] is False and payload["dropped_duplicates"] == []
 
 
-def _merge_into_existing(workspace: Path, write: Write, slug: str) -> str:
-    """An accepted proposal whose dated materials directory already holds a file and a duplicate; returns it."""
+def _merge_into_existing(workspace: Path, write: Write, slug: str, day: date) -> str:
+    """An accepted proposal whose materials directory dated ``day`` already holds a file and a duplicate; returns it."""
     _proposal(workspace, "new", slug)
     _accept(workspace, slug)
-    today = date.today()
-    dest = f"docs/materials/{today:%Y-%m}/{today:%Y%m%d}-{slug}"
+    dest = f"docs/materials/{day:%Y-%m}/{day:%Y%m%d}-{slug}"
     write(f"{dest}/bench.json", "{}\n")
     write(f"{dest}/same.md", "# Same\n")
     write(f"docs/proposals/PROP-{slug}/materials/design.md", "# Design\n")
@@ -180,8 +197,8 @@ def _merge_into_existing(workspace: Path, write: Write, slug: str) -> str:
     return dest
 
 
-def test_handoff_text_reports_a_merge(workspace: Path, write: Write) -> None:
-    dest = _merge_into_existing(workspace, write, "merged")
+def test_handoff_text_reports_a_merge(workspace: Path, write: Write, handoff_day: date) -> None:
+    dest = _merge_into_existing(workspace, write, "merged", handoff_day)
     result = _proposal(workspace, "handoff", "merged")
     assert result.exit_code == 0, result.output
     lines = result.stdout.splitlines()
@@ -189,8 +206,8 @@ def test_handoff_text_reports_a_merge(workspace: Path, write: Write) -> None:
     assert "(SPEC_PROPOSAL_UNBOUND)" in result.stderr and result.stderr.count("(SPEC_") == 1  # no merge notice
 
 
-def test_handoff_json_reports_a_merge(workspace: Path, write: Write) -> None:
-    dest = _merge_into_existing(workspace, write, "merged-json")
+def test_handoff_json_reports_a_merge(workspace: Path, write: Write, handoff_day: date) -> None:
+    dest = _merge_into_existing(workspace, write, "merged-json", handoff_day)
     result = _proposal(workspace, "handoff", "merged-json", "--format", "json")
     assert result.exit_code == 0, result.output
     payload = json.loads(result.stdout)
@@ -199,8 +216,8 @@ def test_handoff_json_reports_a_merge(workspace: Path, write: Write) -> None:
     assert [notice["code"] for notice in payload["notices"]] == ["SPEC_PROPOSAL_UNBOUND"]
 
 
-def test_handoff_refuses_a_merge_conflict(workspace: Path, write: Write) -> None:
-    dest = _merge_into_existing(workspace, write, "conflict")
+def test_handoff_refuses_a_merge_conflict(workspace: Path, write: Write, handoff_day: date) -> None:
+    dest = _merge_into_existing(workspace, write, "conflict", handoff_day)
     write("docs/proposals/PROP-conflict/materials/bench.json", "[]\n")
     result = _proposal(workspace, "handoff", "conflict", "--format", "json")
     assert result.exit_code == 2
@@ -239,44 +256,48 @@ def test_handoff_reports_dropped_records_and_carried_gates(workspace: Path) -> N
     assert result.stderr == ""
 
 
-def test_handoff_reports_the_supersession_pointers_it_wrote(workspace: Path, write: Write) -> None:
-    # SPEC-proposal-scaffold-and-handoff-pointers: one line per "Superseded in part by" line written into an ADR.
-    old = "docs/decisions/2026-09/20260901-old.md"
-    write(old, "---\nid: ADR-old\nstatus: accepted\n---\n\n# [ADR-old] Old\n")
-    _proposal(workspace, "new", "pointed")
-    _proposal(workspace, "padr", "pointed", "Pick", "--summary", "For X, we pick, to win, accepting Y.")
-    padr = workspace / "docs/proposals/PROP-pointed/decisions/PADR-pick.md"
-    text = padr.read_text(encoding="utf-8")
+POINTED_ADR = "docs/decisions/2026-09/20260901-old.md"
+
+
+def _pointed(workspace: Path, write: Write, slug: str, *padr: str) -> None:
+    """An accepted proposal whose one PADR supersedes ``ADR-old`` in part; ``padr`` is the PADR title and options."""
+    write(POINTED_ADR, "---\nid: ADR-old\nstatus: accepted\n---\n\n# [ADR-old] Old\n")
+    _proposal(workspace, "new", slug)
+    result = _proposal(workspace, "padr", slug, *padr)
+    assert result.exit_code == 0, result.output
+    padr_path = workspace / result.stdout.split(" path=")[1].split(" ")[0]
+    text = padr_path.read_text(encoding="utf-8")
     placeholder = next(line for line in text.splitlines() if line.startswith("# supersedes:"))
-    padr.write_text(
+    padr_path.write_text(
         text.replace(placeholder, "supersedes: [ADR-old]") + "\nSupersedes in part `ADR-old`: the parser choice.\n",
         encoding="utf-8",
     )
-    _accept(workspace, "pointed")
+    _accept(workspace, slug)
+
+
+def test_handoff_reports_the_supersession_pointers_it_wrote(workspace: Path, write: Write) -> None:
+    # SPEC-proposal-scaffold-and-handoff-pointers: one line per "Superseded in part by" line written into an ADR.
+    _pointed(workspace, write, "pointed", "Pick", "--summary", "For X, we pick, to win, accepting Y.")
 
     result = _proposal(workspace, "handoff", "pointed")
 
     assert result.exit_code == 0, result.output
     lines = result.stdout.splitlines()
     promoted = next(i for i, line in enumerate(lines) if line.startswith("[PROMOTED_ADR: ADR-pick "))
-    assert lines[promoted + 1] == f"[SUPERSEDED_IN_PART: ADR-old path={old} line=8 by=ADR-pick]"
+    assert lines[promoted + 1] == f"[SUPERSEDED_IN_PART: ADR-old path={POINTED_ADR} line=8 by=ADR-pick]"
     assert (
-        (workspace / old)
+        (workspace / POINTED_ADR)
         .read_text(encoding="utf-8")
         .endswith("# [ADR-old] Old\n\nSuperseded in part by `ADR-pick`: the parser choice.\n")
     )
 
-    write(old, "---\nid: ADR-old\nstatus: accepted\n---\n\n# [ADR-old] Old\n")
-    _proposal(workspace, "new", "pointed-json")
-    _proposal(workspace, "padr", "pointed-json", "Pick Again")
-    padr = workspace / "docs/proposals/PROP-pointed-json/decisions/PADR-pick-again.md"
-    text = padr.read_text(encoding="utf-8")
-    placeholder = next(line for line in text.splitlines() if line.startswith("# supersedes:"))
-    padr.write_text(
-        text.replace(placeholder, "supersedes: [ADR-old]") + "\nSupersedes in part `ADR-old`: the parser choice.\n",
-        encoding="utf-8",
-    )
-    _accept(workspace, "pointed-json")
+
+def test_handoff_json_reports_the_supersession_pointers_it_wrote(workspace: Path, write: Write) -> None:
+    _pointed(workspace, write, "pointed-json", "Pick Again")
+
     result = _proposal(workspace, "handoff", "pointed-json", "--format", "json")
+
     assert result.exit_code == 0, result.output
-    assert json.loads(result.stdout)["pointers"] == [{"adr": "ADR-old", "path": old, "line": 8, "by": "ADR-pick-again"}]
+    assert json.loads(result.stdout)["pointers"] == [
+        {"adr": "ADR-old", "path": POINTED_ADR, "line": 8, "by": "ADR-pick-again"}
+    ]

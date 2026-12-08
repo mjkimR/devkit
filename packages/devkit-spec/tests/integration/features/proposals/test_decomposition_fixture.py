@@ -97,11 +97,24 @@ def test_a_split_keeps_provenance_rewires_the_edge_and_retires_the_feedback(tmp_
     git(root, "rm", "-q", "-r", "docs/proposals/PROP-wide")
     shutil.rmtree(root / "docs/proposals/PROP-wide", ignore_errors=True)  # a directory git rm left, if any
 
-    assert _meta(later)["depends_on"] == ["PROP-wide-core"]
-    assert _docs(root, "resolve", "PROP-wide-core").exit_code == 0
-    moved = _meta(target)
-    assert (moved["id"], moved["status"]) == ("FB-wide-observation", "open")
-    assert not list((root / "docs/proposals").glob("PROP-wide-*/feedback/*.md"))
+    # The document index, not the edited files, shows the result: the edge resolves to the child alone.
+    outgoing = json.loads(_docs(root, "refs", "PROP-later", "-n", "0", "--format", "json").stdout)
+    assert [(item["id"], [reference["field"] for reference in item["references"]]) for item in outgoing["items"]] == [
+        ("PROP-wide-core", ["depends_on"])
+    ]
+    # The Backlog holds the two children and no parent.
+    proposals = json.loads(_docs(root, "list", "proposal", "--format", "json").stdout)
+    assert [document["id"] for document in proposals["documents"]] == [
+        "PROP-later",
+        "PROP-taken",
+        "PROP-wide-core",
+        "PROP-wide-viewer",
+    ]
+    # The feedback is indexed once, at its new path, with its ID and open status.
+    feedback = json.loads(_docs(root, "list", "feedback", "--format", "json").stdout)
+    assert [(document["id"], document["path"], document["status"]) for document in feedback["documents"]] == [
+        ("FB-wide-observation", "specs/2026-10/feedback/20261026-wide-observation.md", "open")
+    ]
     resolved = _docs(root, "resolve", "FB-wide-observation")
     assert resolved.exit_code == 0 and "specs/2026-10/feedback/20261026-wide-observation.md" in resolved.stdout
     assert not (root / "docs/proposals/PROP-wide").exists()

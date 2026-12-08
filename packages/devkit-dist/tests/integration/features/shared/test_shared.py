@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import json
 import os
+import uuid
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import asdict, replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from unittest.mock import patch
@@ -261,12 +263,28 @@ def test_adapter_config_and_registration(repository, monkeypatch):
 def test_pagination_and_sweep_bound(repository, request_data):
     now = datetime(2026, 1, 1, tzinfo=UTC)
     selected = LocalAdapter(discover(repository), clock=lambda: now)
-    for i in range(103):
-        selected.put(PutRequest("proposal-review", "example", "a" * 40, "en", str(i)))
+    # One real put initializes the store; the other 102 envelopes are written in its on-disk format.
+    real = selected.put(PutRequest("proposal-review", "example", "a" * 40, "en", "0")).metadata
+    generations = {real.generation_id}
+    for i in range(1, 103):
+        request = PutRequest("proposal-review", "example", "a" * 40, "en", str(i))
+        meta = replace(
+            real,
+            content_sha256=request.content_sha256,
+            revision=request.content_sha256,
+            byte_count=len(request.content.encode()),
+            generation_id=uuid.uuid4().hex,
+        )
+        header = json.dumps(asdict(meta), sort_keys=True, separators=(",", ":")).encode()
+        (selected.root / f"{meta.generation_id}.md").write_bytes(
+            b"---\n" + header + b"\n---\n" + request.content.encode()
+        )
+        generations.add(meta.generation_id)
     first = selected.list("proposal-review", "example")
     second = selected.list("proposal-review", "example", cursor=first.cursor)
     assert len(first.entries) == 100 and len(second.entries) == 3
     assert not set(first.entries) & set(second.entries)
+    assert {meta.generation_id for meta in (*first.entries, *second.entries)} == generations
     now += timedelta(days=7)
     sweep = selected.sweep(apply=True)
     assert len(sweep.entries) == 100 and sweep.cursor

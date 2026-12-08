@@ -46,6 +46,7 @@ def test_nonzero_exit_without_stderr_reports_the_status(repo: Path) -> None:
 
 
 def test_not_a_repository(tmp_path: Path) -> None:
+    # isolated_git's GIT_CEILING_DIRECTORIES keeps an enclosing repository out of tmp_path's discovery.
     with pytest.raises(GitError) as info:
         run_git(tmp_path, "rev-parse", "--show-toplevel")
     assert info.value.returncode is not None and info.value.returncode != 0
@@ -111,7 +112,7 @@ def test_without_input_git_reads_nothing(repo: Path) -> None:
 def test_git_messages_are_not_localized(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("LANG", "ko_KR.UTF-8")
     monkeypatch.setenv("LC_ALL", "ko_KR.UTF-8")
-    with pytest.raises(GitError) as info:
+    with pytest.raises(GitError) as info:  # tmp_path is no repository under isolated_git's ceiling
         run_git(tmp_path, "rev-parse", "--show-toplevel")
     assert "not a git repository" in info.value.stderr
 
@@ -135,7 +136,7 @@ def test_is_ancestor_answers_and_raises_when_git_cannot(repo: Path, tmp_path: Pa
     with pytest.raises(GitError) as info:
         is_ancestor(repo, "0" * 40, first)
     assert info.value.returncode not in (None, 1)
-    with pytest.raises(GitError):
+    with pytest.raises(GitError):  # tmp_path holds repo but is none itself under isolated_git's ceiling
         is_ancestor(tmp_path, first, second)
 
 

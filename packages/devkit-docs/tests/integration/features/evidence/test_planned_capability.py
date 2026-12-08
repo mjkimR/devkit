@@ -15,6 +15,7 @@ import pytest
 from click.testing import CliRunner, Result
 from devkit_dist.cli import cli as devkit_cli
 from docs_support.contract import write_file, write_project
+from docs_support.sources import record_runs
 
 from devkit_docs.features.evidence.models.evidence import EvidenceIndex, EvidenceTest
 from devkit_docs.features.evidence.repositories.collection import CollectionRun
@@ -52,11 +53,7 @@ def project(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     root = write_project(tmp_path / "project")
     write_file(root, "docs/capabilities/a/CAP-P-p.md", _capability("CAP-P-p", "' Planned '"))
     write_file(root, "docs/capabilities/a/CAP-Q-q.md", _capability("CAP-Q-q", "active"))
-    monkeypatch.setattr(
-        collect_module,
-        "run_collection",
-        lambda root, python: CollectionRun(0, "4 tests collected", json.dumps(INDEX.to_dict())),
-    )
+    record_runs(monkeypatch, INDEX, output="4 tests collected")
     return root
 
 

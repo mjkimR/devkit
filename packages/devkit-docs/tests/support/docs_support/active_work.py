@@ -1,4 +1,5 @@
-"""Stub ``devkit.docs.active_work`` providers: register callables as the group's only entry points.
+"""Stub extension providers: register callables as one entry point group's only entries (``devkit.docs.active_work``
+unless a test names another group, such as the status overlay group).
 
 Fixture work IDs (SPEC-b, PROP-c, ...) are plain test data, not documents.
 """
@@ -29,9 +30,11 @@ class Entry:
         return self.provider
 
 
-def install(monkeypatch: pytest.MonkeyPatch, **providers: Callable[..., object] | None) -> list[str]:
-    """Register ``providers`` as the active-work group only (devkit's other groups still load); return the list of
-    provider names in call order, appended on each call."""
+def install(
+    monkeypatch: pytest.MonkeyPatch, *, group: str = ACTIVE_WORK_GROUP, **providers: Callable[..., object] | None
+) -> list[str]:
+    """Register ``providers`` as the entries of ``group`` only (devkit's other groups still load); return the list of
+    provider names in call order, appended on each call. A ``None`` provider is an entry that fails to load."""
     calls: list[str] = []
 
     def wrap(name: str, provider: Callable[..., object] | None) -> Callable[..., object] | None:
@@ -46,9 +49,10 @@ def install(monkeypatch: pytest.MonkeyPatch, **providers: Callable[..., object] 
 
     entries = [Entry(name, wrap(name, provider)) for name, provider in providers.items()]
     real = extensions.metadata.entry_points
+    stubbed = group
 
     def entry_points(*, group: str) -> object:
-        return entries if group == ACTIVE_WORK_GROUP else real(group=group)
+        return entries if group == stubbed else real(group=group)
 
     monkeypatch.setattr(extensions.metadata, "entry_points", entry_points)
     return calls

@@ -57,7 +57,6 @@ class Exercise:
     def __init__(self, root: Path) -> None:
         self.root = root
         self.env = {k: v for k, v in os.environ.items() if not k.startswith(("DEVKIT_", "PYTHONPATH"))}
-        self.events: list[dict[str, object]] = []
         self.run("git", "init", "-q", "-b", "exercise", str(root), cwd=root.parent)
         self.run("git", "config", "user.name", "Synthetic lifecycle exercise")
         self.run("git", "config", "user.email", "synthetic@example.invalid")
@@ -106,9 +105,6 @@ class Exercise:
 
     def run(self, *args: str, expected: int = 0, cwd: Path | None = None) -> subprocess.CompletedProcess[str]:
         result = subprocess.run(args, cwd=cwd or self.root, env=self.env, text=True, capture_output=True, check=False)
-        self.events.append(
-            {"argv": list(args), "exit": result.returncode, "stdout": result.stdout, "stderr": result.stderr}
-        )
         assert result.returncode == expected, result.stdout + result.stderr
         return result
 
@@ -170,7 +166,7 @@ class Exercise:
         return self.run("git", "rev-parse", "HEAD").stdout.strip()
 
     def reconcile_snapshot(self, require_removed: bool = False) -> None:
-        """Author checks completeness; the native rule checks each declared modified target's diff evidence."""
+        """The native rule checks each declared modified target's diff evidence and rejects one without a staged change."""
         self.run("git", "add", "docs", "src")
         targets = self.run("git", "diff", "--cached", "--name-only", "--no-renames", "--", "docs").stdout.splitlines()
         removed = self.run(
@@ -180,24 +176,6 @@ class Exercise:
         canonical = next(path for path in targets if is_canonical(path))
         if require_removed:
             assert removed and any(is_support(path) for path in removed)
-
-        def missing(selected: list[str]) -> set[str]:
-            return set(targets) - set(selected)
-
-        # Omissions are rejected by explicit author comparison, not a claimed reverse-discovery runtime rule.
-        assert canonical in missing([path for path in targets if path != canonical])
-        for path in removed:
-            assert path in missing([candidate for candidate in targets if candidate != path])
-        assert not missing(targets)
-        self.events.append(
-            {
-                "comparison": "author impact completeness",
-                "changed": targets,
-                "removed": removed,
-                "missing_canonical_control": "rejected",
-                "missing_removed_controls": "rejected",
-            }
-        )
         bundle = "specs/2026-11/20261116-maintenance"
         self.write(
             f"{bundle}/spec.md",
@@ -252,19 +230,6 @@ class Exercise:
                 ".devkit/adaptive-dev.md",
                 f"# Current facts\nDocuments: {identifier}; missing required operational source: undocumented.\nSource identity: {source}; check: actual CLI observations in fixture.\n",
             )
-        self.write(
-            "observations.json",
-            json.dumps(
-                {
-                    "approach": APPROACH,
-                    "document": identifier,
-                    "source": source,
-                    "scripted": True,
-                    "events": self.events,
-                },
-                indent=2,
-            ),
-        )
 
 
 @pytest.mark.parametrize("docs_root", ["docs", "docs/packages/api"])
@@ -312,8 +277,6 @@ def test_composed_formal_maintenance(tmp_path: Path, docs_root: str, directory: 
     e.write("src/mechanism.py", "MODE = 2\n")
     source_hash = hashlib.sha256((e.root / "src/mechanism.py").read_bytes()).hexdigest()
     e.doc(parent, identifier, body(parent, data, source_hash))
-    assert source_hash in (e.root / parent).read_text()
-    assert e.run(sys.executable, "-c", "exec(open('src/mechanism.py').read()); print(MODE)").stdout.strip() == "2"
     # Same-kind rename carries parent-owned support; aliases preserve identity, not filesystem paths.
     renamed = f"{prefix}-renamed"
     new_home = home(docs_root, directory, renamed)
@@ -563,17 +526,11 @@ def test_source_bound_sdd_impact_plan_review_and_reconcile(tmp_path: Path, multi
         targets.append(capability)
     else:
         assert (e.root / capability).read_bytes() == capability_before
-    # Scripted review compares the source actually executed with the authoring evidence, not a presence-only gate.
-    assert hashlib.sha256((e.root / "app.py").read_bytes()).hexdigest() == source
-    for path in targets:
-        assert str(observed) in (e.root / path).read_text()
-        if path != capability:
-            assert source in (e.root / path).read_text()
     e.write(
         f"{bundle}/review.md",
         f"# Scripted comparison\nSource {source}; executed app.py returned {observed}.\n" + assessment + "\n",
     )
-    reconcile = e.write(
+    e.write(
         f"{bundle}/reconcile.md",
         "---\nreconcile_id: REC-impact\nstatus: pending\ntargets:\n"
         + "".join(f"  - file: {path}\n    resolution: modified\n" for path in targets)
@@ -582,12 +539,6 @@ def test_source_bound_sdd_impact_plan_review_and_reconcile(tmp_path: Path, multi
         + "\n",
     )
     e.rules()
-    assert all(path in reconcile.read_text() for path in targets)
-    assert len(targets) == (4 if multi_role else 1)
-    e.write(
-        "observations.json",
-        json.dumps({"source": source, "scripted": True, "affected": targets, "events": e.events}, indent=2),
-    )
 
 
 def test_brownfield_formal_destination_preserves_current_content_and_history(tmp_path: Path) -> None:

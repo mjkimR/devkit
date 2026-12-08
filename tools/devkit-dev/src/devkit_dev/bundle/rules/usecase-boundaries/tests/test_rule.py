@@ -17,7 +17,16 @@ VALID = (
 )
 
 
-def inspect(root: Path, files: dict[str, str], extra: str = "") -> list[str]:
+CLI = "src/sample/features/one/cli.py"
+HTTP = "src/sample/features/one/http.py"
+USECASES = "src/sample/features/one/usecases.py"
+CONFIG = ".devkit/architecture.toml"
+EXECUTION_FUNCTION = "transport calls execution function instead of BaseUseCase.execute: "
+MUST_INVOKE = "transport must invoke BaseUseCase.execute: "
+RAW_CALLBACK = "transport passes raw execution callback: "
+
+
+def inspect(root: Path, files: dict[str, str], extra: str = "") -> list[tuple[str, int, str]]:
     config = """schema = 1
 [[packages]]
 namespace = "sample"
@@ -29,7 +38,7 @@ features = ["one"]
         path = root / relative
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content)
-    return [message for _, _, message in inspect_usecases(root)]
+    return list(inspect_usecases(root))
 
 
 def test_typed_boundary_and_internal_helpers(tmp_path: Path) -> None:
@@ -51,7 +60,7 @@ def test_aliased_function_through_facade_is_not_boundary(tmp_path: Path) -> None
             "src/sample/features/one/http.py": "import sample.features.one as api\noperation = api.dispatch\noperation()\n",
         },
     )
-    assert any("execution function" in message for message in found)
+    assert found == [(HTTP, 3, EXECUTION_FUNCTION + "sample.features.one.usecases.run")]
 
 
 def test_http_transport_is_a_checked_boundary(tmp_path: Path) -> None:
@@ -63,7 +72,7 @@ def test_http_transport_is_a_checked_boundary(tmp_path: Path) -> None:
         },
     )
     assert found == [
-        "transport calls execution function instead of BaseUseCase.execute: sample.features.one.usecases.run"
+        ("src/sample/features/one/http/server.py", 3, EXECUTION_FUNCTION + "sample.features.one.usecases.run")
     ]
 
 
@@ -75,7 +84,10 @@ def test_class_name_is_not_proof_of_contract(tmp_path: Path) -> None:
             "src/sample/features/one/cli.py": "from .usecases import RunUseCase\nRunUseCase().execute()\n",
         },
     )
-    assert any("without BaseUseCase" in message for message in found)
+    assert found == [
+        (CLI, 2, "transport constructs a usecase without BaseUseCase: sample.features.one.usecases.RunUseCase"),
+        (CLI, 2, MUST_INVOKE + "sample.features.one.usecases.RunUseCase.execute"),
+    ]
 
 
 def test_retained_instance_and_aliased_bound_method(tmp_path: Path) -> None:
@@ -112,7 +124,10 @@ class Handler:
 """,
         },
     )
-    assert sum("must invoke" in message for message in found) == 2
+    assert found == [
+        (CLI, 8, MUST_INVOKE + "sample.features.one.usecases.Run.other"),
+        (CLI, 9, MUST_INVOKE + "sample.features.one.services.Service.run"),
+    ]
 
 
 def test_async_contract_annotations_and_constructor_work(tmp_path: Path) -> None:
@@ -135,8 +150,14 @@ def test_async_contract_annotations_and_constructor_work(tmp_path: Path) -> None
 """
         },
     )
-    assert any("annotations" in message for message in found)
-    assert any("constructor" in message for message in found)
+    assert found == [
+        (USECASES, 3, "usecase constructor must only wire dependencies; move root.write_text to execute"),
+        (
+            USECASES,
+            4,
+            "usecase execute requires explicit input and result annotations: sample.features.one.usecases.Run",
+        ),
+    ]
 
 
 def test_exact_helper_exception_and_stale_detection(tmp_path: Path) -> None:
@@ -152,11 +173,16 @@ reason = "Select transport context before executing the boundary."
 """
     assert not inspect(tmp_path, files, extra)
     files["src/sample/features/one/cli.py"] = "pass\n"
-    assert any("unused usecase exception" in message for message in inspect(tmp_path, files, extra))
-    assert any(
-        "exact source" in message
-        for message in inspect(tmp_path, files, extra.replace('usecases.root"', 'usecases.*"'))
-    )
+    assert inspect(tmp_path, files, extra) == [
+        (CONFIG, 1, "unused usecase exception: sample.features.one.cli -> sample.features.one.usecases.root")
+    ]
+    assert inspect(tmp_path, files, extra.replace('usecases.root"', 'usecases.*"')) == [
+        (
+            CONFIG,
+            1,
+            "cannot inspect usecase boundaries: usecase exceptions require exact source, callable target and reason",
+        )
+    ]
 
 
 def test_instances_do_not_leak_between_transport_functions(tmp_path: Path) -> None:
@@ -192,8 +218,7 @@ class Run(Contract):
 """
         },
     )
-    assert len(found) == 1
-    assert "subprocess.run" in found[0]
+    assert found == [(USECASES, 9, "usecase constructor must only wire dependencies; move subprocess.run to execute")]
 
 
 def test_facade_base_and_annotated_non_execute_alias(tmp_path: Path) -> None:
@@ -205,7 +230,7 @@ def test_facade_base_and_annotated_non_execute_alias(tmp_path: Path) -> None:
             "src/sample/features/one/http.py": "from .usecases import Run\ndef invoke(operation: Run):\n bypass = operation.bypass\n return bypass()\n",
         },
     )
-    assert any("execution function" in message for message in found)
+    assert found == [(HTTP, 4, EXECUTION_FUNCTION + "sample.features.one.usecases.Run.bypass")]
 
 
 def test_nested_callback_escape_is_checked(tmp_path: Path) -> None:
@@ -224,8 +249,7 @@ def register():
 """,
         },
     )
-    assert len(found) == 1
-    assert "raw execution callback" in found[0]
+    assert found == [(HTTP, 7, RAW_CALLBACK + "sample.features.one.usecases.helper")]
 
 
 def test_result_properties_are_values_not_callbacks(tmp_path: Path) -> None:
@@ -247,7 +271,9 @@ print(result.notices)
 
 def test_adapter_cannot_hide_execution_in_local_base_subclass(tmp_path: Path) -> None:
     found = inspect(tmp_path, {"src/sample/features/one/cli.py": VALID + "Run().execute('a')\n"})
-    assert any("belongs in features" in message for message in found)
+    assert found == [
+        (CLI, 2, "BaseUseCase implementation belongs in features/<feature>/usecases: sample.features.one.cli.Run")
+    ]
 
 
 def test_imported_bound_execute_alias_does_not_hide_entrypoint(tmp_path: Path) -> None:
@@ -258,7 +284,7 @@ def test_imported_bound_execute_alias_does_not_hide_entrypoint(tmp_path: Path) -
             "src/sample/features/one/cli.py": "from .usecases import run\nrun('a')\n",
         },
     )
-    assert any("execution function" in message for message in found)
+    assert found == [(CLI, 2, EXECUTION_FUNCTION + "sample.features.one.usecases.Run.execute")]
 
 
 def test_lambda_execution_and_registered_callback_are_checked(tmp_path: Path) -> None:
@@ -276,8 +302,10 @@ def register():
 """,
         },
     )
-    assert len(found) == 2
-    assert all("execution function" in message for message in found)
+    assert found == [
+        (HTTP, 4, EXECUTION_FUNCTION + "sample.features.one.usecases.helper"),
+        (HTTP, 6, EXECUTION_FUNCTION + "sample.features.one.usecases.helper"),
+    ]
 
 
 def test_inline_instance_receiver_requires_execute(tmp_path: Path) -> None:
@@ -295,8 +323,7 @@ Another().other_method()
 """,
         },
     )
-    assert len(found) == 1
-    assert "must invoke BaseUseCase.execute" in found[0]
+    assert found == [(CLI, 3, MUST_INVOKE + "sample.features.one.usecases.Another.other_method")]
 
 
 # --- declared inputs: targeted runs skip the rule when no target can change its findings ---------------------------
@@ -322,9 +349,9 @@ reason = "seeded"
     "docs/a.md": "# A\n",
     "src/sample/features/one/notes.txt": "notes\n",
 }
-SEEDED_MESSAGES = {
-    "transport calls execution function instead of BaseUseCase.execute: sample.features.one.usecases.run",
-    "unused usecase exception: sample.features.one.cli -> sample.features.one.usecases.unused",
+SEEDED_FINDINGS = {
+    (CLI, 2, EXECUTION_FUNCTION + "sample.features.one.usecases.run"),
+    (CONFIG, 1, "unused usecase exception: sample.features.one.cli -> sample.features.one.usecases.unused"),
 }
 
 # One target per declared pattern, each holding (or being) a seeded violation.
@@ -344,7 +371,7 @@ def test_documentation_targets_skip_the_rule(tmp_path: Path) -> None:
 @pytest.mark.parametrize("target", MATCHING_TARGETS)
 def test_a_target_matching_each_declared_input_reports_the_seeded_violations(tmp_path: Path, target: str) -> None:
     found = check(RULE, tmp_path, SEEDED, targets=["docs/a.md", target])
-    assert {v.message for v in found} == SEEDED_MESSAGES
+    assert {(v.file, v.line, v.message) for v in found} == SEEDED_FINDINGS
 
 
 def test_every_file_the_rule_opens_matches_its_inputs(tmp_path: Path) -> None:
@@ -383,10 +410,10 @@ def test_sources_are_parsed_once_through_the_shared_cache(tmp_path: Path, monkey
 
 def test_a_source_that_does_not_parse_aborts_with_one_finding_naming_it(tmp_path: Path) -> None:
     write_files(tmp_path, {**SEEDED, "src/sample/features/one/broken.py": "def broken(:\n"})
-    found = [(v.file, v.message) for v in check(RULE, tmp_path)]
+    found = [(v.file, v.line, v.message) for v in check(RULE, tmp_path)]
     assert len(found) == 1
-    file, message = found[0]
-    assert file == ".devkit/architecture.toml"
+    file, line, message = found[0]
+    assert (file, line) == (CONFIG, 1)
     assert message.startswith("cannot inspect usecase boundaries: ")
     assert message.endswith("(broken.py, line 1)")  # the file name, no longer <unknown>
 
@@ -416,7 +443,7 @@ class Handler:
     )
     (tmp_path / ".devkit/transient").mkdir()
     disabled = inspect_usecases(tmp_path, cache=WorkspaceCache(tmp_path, facts_enabled=False))
-    assert any("raw execution callback" in message for _, _, message in disabled)
+    assert disabled == [(CLI, 9, RAW_CALLBACK + "sample.features.one.services.helper")]
     cache = WorkspaceCache(tmp_path, facts_writer=True)
     assert inspect_usecases(tmp_path, cache=cache) == disabled
     cache.flush_file_facts()
@@ -426,9 +453,12 @@ class Handler:
     assert inspect_usecases(tmp_path, cache=warm) == disabled
     target = tmp_path / "src/sample/features/one/usecases.py"
     target.write_text("class Run:\n def execute(self): pass\n")
-    assert inspect_usecases(tmp_path, cache=WorkspaceCache(tmp_path)) == inspect_usecases(
-        tmp_path, cache=WorkspaceCache(tmp_path, facts_enabled=False)
-    )
+    edited = inspect_usecases(tmp_path, cache=WorkspaceCache(tmp_path, facts_enabled=False))
+    assert edited == [
+        (CLI, 9, RAW_CALLBACK + "sample.features.one.services.helper"),
+        (CLI, 9, RAW_CALLBACK + "sample.features.one.usecases.Run.execute"),
+    ]
+    assert inspect_usecases(tmp_path, cache=WorkspaceCache(tmp_path)) == edited
     descriptor = sys.modules[RULE.__module__].FACTS
     assert {d.name for d in descriptor.source_dependencies} == {
         "RULE-usecase-boundaries.rule",
@@ -452,7 +482,7 @@ def test_malformed_warm_execution_records_reextract(tmp_path: Path, corruption: 
     )
     (tmp_path / ".devkit/transient").mkdir()
     expected = inspect_usecases(tmp_path, cache=WorkspaceCache(tmp_path, facts_enabled=False))
-    assert any("execution function" in message for _, _, message in expected)
+    assert expected == [(CLI, 2, EXECUTION_FUNCTION + "sample.features.one.usecases.run")]
     cache = WorkspaceCache(tmp_path, facts_writer=True)
     assert inspect_usecases(tmp_path, cache=cache) == expected
     cache.flush_file_facts()

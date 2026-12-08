@@ -467,15 +467,15 @@ def test_application_discovery_stays_open_until_result_is_collected(
             active = False
             calls.append("closed")
 
-    from devkit_dist.features.distribution.usecases import status as status_operations
-
-    collect = status_operations.get_project_listing
+    collect = operations.get_project_listing
+    collected = []
 
     def collect_while_open(root, installed):
         assert active
+        collected.append(root)
         return collect(root, installed)
 
-    monkeypatch.setattr(status_operations, "get_project_listing", collect_while_open)
+    monkeypatch.setattr(operations, "get_project_listing", collect_while_open)
     monkeypatch.setattr(operations, "discover_bundles", found)
     operations.SyncSelection().execute(target, agents=[], presets={"team": ["all"]})
     assert not active
@@ -486,3 +486,4 @@ def test_application_discovery_stays_open_until_result_is_collected(
     assert not operations.ListProjectOverrides().execute(target)
     assert not active
     assert len(calls) == 4
+    assert collected == [target]

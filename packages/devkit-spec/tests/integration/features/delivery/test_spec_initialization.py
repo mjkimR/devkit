@@ -1,6 +1,7 @@
 """Spec creation owns binding and scope registration, including partial-success recovery."""
 
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -58,6 +59,16 @@ def test_spec_creation_registration_failure_preserves_primary_output(tmp_path: P
     result = CliRunner().invoke(cli, args)
     assert result.exit_code == 0, result.output
     assert "SPEC_SCOPE_" not in result.output and "SCOPE_ACK" not in result.output
+    if output == "json":
+        data = json.loads(result.stdout)
+        assert (data["id"], data["workflow"], data["scope"]) == ("SPEC-fresh", "sdd-spec-feature", None)
+        created_dir = data["dir"]
+    else:
+        line = re.match(r"\[SPEC: SPEC-fresh path=(\S+) workflow=sdd-spec-feature\]\n", result.stdout)
+        assert line is not None, result.stdout
+        created_dir = line.group(1)
+    assert (task / created_dir / "spec.md").is_file()
+    assert load_token(session.location.token_path) == "already-owned"
 
 
 @pytest.mark.contract("CAP-DLV-spec-bundles#binding", "CAP-DLV-spec-bundles#bugfix-bundles-start-with-spec-md-only")

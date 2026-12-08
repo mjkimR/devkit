@@ -7,11 +7,11 @@ import json
 import subprocess
 from collections.abc import Sequence
 from pathlib import Path
-from types import SimpleNamespace
 
 import pytest
 from click.testing import CliRunner
 from devkit_agt.features.rules import RuleContext, evaluate_rules, git_snapshot
+from spec_support.worker import patch_inspect_runner
 
 from devkit_spec.base.errors import WorkerBaseUnresolvedError, WorkerHeadUnresolvedError, WorkerUnitUnresolvedError
 from devkit_spec.cli import cli
@@ -404,12 +404,7 @@ def test_rename_reports_old_and_new_names(repo: Path) -> None:
 def test_cli_json_and_mutually_exclusive_scope(repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     worker(repo, 1)
     monkeypatch.chdir(repo)
-    module = importlib.import_module("devkit_spec.features.worker.cli.commands")
-    monkeypatch.setattr(
-        module,
-        "InspectWorkerUseCase",
-        lambda: SimpleNamespace(execute=lambda root, **kw: inspect(root, **kw, runner=passed)),
-    )
+    patch_inspect_runner(monkeypatch, passed)
     runner = CliRunner()
     result = runner.invoke(cli, ["worker", "inspect", "--format", "json"])
     assert result.exit_code == 0, result.output
@@ -437,12 +432,7 @@ def test_cli_summary_keeps_current_findings_and_failures_details_restore_history
     )
     worker(repo, 1, problem_base=git(repo, "rev-parse", "main"))
     monkeypatch.chdir(repo)
-    module = importlib.import_module("devkit_spec.features.worker.cli.commands")
-    monkeypatch.setattr(
-        module,
-        "InspectWorkerUseCase",
-        lambda: SimpleNamespace(execute=lambda root, **kw: inspect(root, **kw, runner=passed)),
-    )
+    patch_inspect_runner(monkeypatch, passed)
     runner = CliRunner()
     compact = runner.invoke(cli, ["worker", "inspect", "--format", "json"])
     detailed = runner.invoke(cli, ["worker", "inspect", "--format", "json", "--details"])
@@ -554,12 +544,7 @@ def test_planning_scope_is_the_proposal_directory_whatever_its_blueprint_targets
 def test_scope_file_unknown_ref_and_notice_cli(repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     worker(repo, 1)
     monkeypatch.chdir(repo)
-    module = importlib.import_module("devkit_spec.features.worker.cli.commands")
-    monkeypatch.setattr(
-        module,
-        "InspectWorkerUseCase",
-        lambda: SimpleNamespace(execute=lambda root, **kw: inspect(root, **kw, runner=passed)),
-    )
+    patch_inspect_runner(monkeypatch, passed)
     runner = CliRunner()
     write(repo, "scope.txt", "src\n")
     result = runner.invoke(cli, ["worker", "inspect", "--scope-file", "scope.txt", "--format", "json"])
@@ -635,12 +620,7 @@ def test_text_scope_unknown_omits_outside_and_history(repo: Path, monkeypatch: p
     write(repo, f"{UNIT}/reconcile.md", "---\ntargets: invalid\n---\n")
     worker(repo, 1)
     monkeypatch.chdir(repo)
-    module = importlib.import_module("devkit_spec.features.worker.cli.commands")
-    monkeypatch.setattr(
-        module,
-        "InspectWorkerUseCase",
-        lambda: SimpleNamespace(execute=lambda root, **kw: inspect(root, **kw, runner=passed)),
-    )
+    patch_inspect_runner(monkeypatch, passed)
     result = CliRunner().invoke(cli, ["worker", "inspect"])
     assert result.exit_code == 0, result.output
     assert "[CHANGED:" in result.stdout
@@ -655,17 +635,12 @@ def test_structured_advisories_use_stderr_once(repo: Path, monkeypatch: pytest.M
 
     worker(repo, 1)
     monkeypatch.chdir(repo)
-    module = importlib.import_module("devkit_spec.features.worker.cli.commands")
     error = ArgumentError("wrapped input invalid", fix="Pass the valid input").to_dict()
 
     def runner(_root: Path, _args: object) -> dict:
         return {"status": "not-run", "result": {"errors": [error]}, "stderr": ""}
 
-    monkeypatch.setattr(
-        module,
-        "InspectWorkerUseCase",
-        lambda: SimpleNamespace(execute=lambda root, **kw: inspect(root, **kw, runner=runner)),
-    )
+    patch_inspect_runner(monkeypatch, runner)
     result = CliRunner().invoke(cli, ["worker", "inspect"])
     assert result.exit_code == 0, result.output
     assert "ARGUMENT_INVALID" not in result.stdout
@@ -681,12 +656,7 @@ def test_cli_failed_checks_carry_advisories_workspace_and_compact_success(
     write(repo, "outside.py", "x = 1\n")
     git(repo, "add", "outside.py")
     worker(repo, 2)
-    module = importlib.import_module("devkit_spec.features.worker.cli.commands")
-    monkeypatch.setattr(
-        module,
-        "InspectWorkerUseCase",
-        lambda: SimpleNamespace(execute=lambda root, **kw: inspect(root, **kw, runner=passed)),
-    )
+    patch_inspect_runner(monkeypatch, passed)
     elsewhere = tmp_path / "elsewhere"
     elsewhere.mkdir()
     monkeypatch.chdir(elsewhere)  # -w names the worktree; the cwd is not used
@@ -710,12 +680,7 @@ def test_rules_base_cli_evidence_and_invalid_ref(repo: Path, monkeypatch: pytest
     previous = worker(repo, 1)
     worker(repo, 2)
     monkeypatch.chdir(repo)
-    module = importlib.import_module("devkit_spec.features.worker.cli.commands")
-    monkeypatch.setattr(
-        module,
-        "InspectWorkerUseCase",
-        lambda: SimpleNamespace(execute=lambda root, **kw: inspect(root, **kw, runner=passed)),
-    )
+    patch_inspect_runner(monkeypatch, passed)
     runner = CliRunner()
     args = ["worker", "inspect", "--rules-base", previous]
     compact = runner.invoke(cli, [*args, "--format", "json"])

@@ -12,6 +12,7 @@ import pytest
 from click.testing import CliRunner, Result
 from devkit_dist.cli import cli as devkit_cli
 from docs_support.contract import CAP_S, write_status_project
+from docs_support.sources import record_runs
 
 from devkit_docs.features.evidence.models.evidence import EvidenceIndex, EvidenceTest
 from devkit_docs.features.evidence.repositories.collection import CollectionRun
@@ -38,14 +39,7 @@ def project(tmp_path: Path) -> Path:
 @pytest.fixture
 def runs(monkeypatch: pytest.MonkeyPatch) -> list[Path]:
     """Record each collection run and answer with ``INDEX``."""
-    seen: list[Path] = []
-
-    def run(root: Path, python: str) -> CollectionRun:
-        seen.append(root)
-        return CollectionRun(0, "4 tests collected", json.dumps(INDEX.to_dict()))
-
-    monkeypatch.setattr(collect_module, "run_collection", run)
-    return seen
+    return record_runs(monkeypatch, INDEX, output="4 tests collected")
 
 
 def _show(project: Path, *args: str) -> Result:

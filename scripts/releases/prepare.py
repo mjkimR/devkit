@@ -87,8 +87,9 @@ def build(root: Path, paths: dict, texts: dict) -> dict:
     return result
 
 
-def describe(root: Path, paths: dict, texts: dict, builder=build) -> tuple[dict, dict]:
-    built = builder(root, paths, texts)
+def describe(root: Path, paths: dict, texts: dict, builder=None) -> tuple[dict, dict]:
+    # Resolve the module builder per call so a replacement of `build` applies to every caller.
+    built = (build if builder is None else builder)(root, paths, texts)
     result = {}
     for name, path in sorted(paths.items()):
         relative = path.relative_to(root).as_posix()
@@ -192,7 +193,7 @@ def model_extras(root: Path, baseline: dict, release: str) -> dict:
     return extras
 
 
-def compute(root: Path, baseline_path: Path, *, builder=build) -> tuple[dict, dict, dict]:
+def compute(root: Path, baseline_path: Path, *, builder=None) -> tuple[dict, dict, dict]:
     baseline = inventory(baseline_path)
     release = (root / "VERSION").read_text().strip()
     require(VERSION.fullmatch(release), "VERSION must contain X.Y.Z without leading zeroes")
@@ -306,7 +307,7 @@ def verify_preparation_inputs(captured: dict[Path, bytes | None]) -> None:
             raise PreparationConflictError("metadata changed during preparation: " + str(path))
 
 
-def prepare(root: Path, baseline_path: Path, *, check: bool = False, builder=build) -> dict:
+def prepare(root: Path, baseline_path: Path, *, check: bool = False, builder=None) -> dict:
     captured = preparation_inputs(root, baseline_path)
     try:
         plan, texts, _ = compute(root, baseline_path, builder=builder)

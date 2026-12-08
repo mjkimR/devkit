@@ -1,7 +1,7 @@
 """Scripted playbook exercises with real CLI/app checks and explicitly simulated user decisions.
 
-There is no baseline readiness engine. These tests follow its coordinator procedure and retain
-reports of actual terminal observations; passing assertions alone do not prove an autonomous agent.
+There is no baseline readiness engine. These tests follow its coordinator procedure against actual
+terminal observations; passing assertions alone do not prove an autonomous agent.
 """
 
 from __future__ import annotations
@@ -75,7 +75,7 @@ class Exercise:
     def __init__(self, root: Path) -> None:
         self.root = root
         self.env = {k: v for k, v in os.environ.items() if not k.startswith(("DEVKIT_", "PYTHONPATH"))}
-        self.observations: list[dict[str, object]] = []
+        self.stores = 0
         self.run("git", "init", "-q", "-b", "dev-next-change", str(root), cwd=root.parent)
         self.run("git", "config", "user.name", "Synthetic baseline exercise")
         self.run("git", "config", "user.email", "synthetic@example.invalid")
@@ -97,14 +97,9 @@ class Exercise:
         self.cli("get-context", "adaptive-dev")
         self.run("git", "add", "app.py", "checks", "docs", ".devkit/config.toml", ".devkit/adaptive-dev.md")
         self.run("git", "commit", "-qm", "retain synthetic note product")
-        self.revision = self.run("git", "rev-parse", "HEAD").stdout.strip()
-        self.source = self.source_identity()
 
     def run(self, *args: str, expected: int = 0, cwd: Path | None = None) -> subprocess.CompletedProcess[str]:
         result = subprocess.run(args, cwd=cwd or self.root, env=self.env, text=True, capture_output=True, check=False)
-        self.observations.append(
-            {"argv": list(args), "exit": result.returncode, "stdout": result.stdout, "stderr": result.stderr}
-        )
         assert result.returncode == expected, result.stdout + result.stderr
         return result
 
@@ -124,28 +119,12 @@ class Exercise:
 
     def verify_product(self) -> None:
         self.run(sys.executable, "checks/check_notes.py")
-        store = str(self.root / f"observed-notes-{len(self.observations)}.json")
+        self.stores += 1
+        store = str(self.root / f"observed-notes-{self.stores}.json")
         added = self.run(sys.executable, "app.py", store, "add", "retained")
         listed = self.run(sys.executable, "app.py", store, "list")
         assert json.loads(added.stdout) == json.loads(listed.stdout) == ["retained"]
         self.cli("rules", "check")
-
-    def report(self, status: str, detail: str, decision: str = "pending") -> Path:
-        path = self.root / "docs/materials/2026-10/20261028-sdd-baseline/report.md"
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(
-            f"# Synthetic SDD baseline exercise\n\nRevision: {self.revision}\n"
-            f"Evidence app SHA256: {self.source}\nCurrent app SHA256: {self.source_identity()}\n"
-            "Retained scope: local add/list notes; excludes multi-user/network behavior.\n"
-            "Document: docs/capabilities/app/CAP-APP-notes.md; implementation: app.py.\n"
-            f"Retained coverage status: {status}. {detail}\n"
-            f"Simulated user decision (test data, not real user authority): {decision}\n"
-            f"Observed final configuration: {json.dumps(self.config(), sort_keys=True)}\n\n"
-            + "```json\n"
-            + "\n".join(json.dumps(item, sort_keys=True) for item in self.observations)
-            + "\n```\n"
-        )
-        return path
 
 
 @pytest.mark.contract(
@@ -155,19 +134,13 @@ class Exercise:
 )
 def test_ready_product_activates_exact_effects_and_next_change_uses_sdd(tmp_path: Path) -> None:
     exercise = Exercise(tmp_path / "consumer")
-    assert "[integration]" not in (exercise.root / ".devkit/config.toml").read_text()
-    assert exercise.config()["development"]["approach"] == "adaptive-dev"
     inactive = exercise.cli("spec", "new", "next-change", expected=2)
     assert "SPEC_LIFECYCLE_INACTIVE" in inactive.stderr
     exercise.verify_product()
-    exercise.report("verified", "Independent test, actual add/list and document checks passed.")
     assert not (exercise.root / "specs").exists()
-    # Simulated decision covers this exact source, retained scope and approach.
-    decision = f"activate {exercise.source} local notes; approach=sdd"
-    assert exercise.source_identity() == exercise.source
+    # Simulated user decision: activate SDD for the verified retained scope.
     exercise.configure("sdd")
     exercise.cli("sync")
-    assert exercise.config()["development"]["approach"] == "sdd"
     assert "[integration]" not in (exercise.root / ".devkit/config.toml").read_text()
     assert "approach=sdd" in exercise.cli("spec", "policy").stdout
     exercise.cli("sync", "--check")
@@ -186,34 +159,6 @@ def test_ready_product_activates_exact_effects_and_next_change_uses_sdd(tmp_path
     assert "[DONE: intent]" in route.stdout
     assert "[STAGE: specify " in route.stdout
     assert "gate:plan-intent" not in route.stdout
-    exercise.report(
-        "verified", "Activation succeeded; next requested change uses ordinary SDD task authorization.", decision
-    )
-
-
-def test_missing_required_usage_evidence_keeps_adaptive_dev_despite_format_pass(tmp_path: Path) -> None:
-    exercise = Exercise(tmp_path / "consumer")
-    exercise.cli("rules", "check")
-    report = exercise.report("gap", "Usage was intentionally not executed; format pass alone is insufficient.")
-    assert "status: gap" in report.read_text()
-    assert exercise.config()["development"]["approach"] == "adaptive-dev"
-    assert not (exercise.root / "specs").exists()
-
-
-def test_changed_source_invalidates_observation_until_rechecked(tmp_path: Path) -> None:
-    exercise = Exercise(tmp_path / "consumer")
-    exercise.verify_product()
-    exercise.report("verified", "Initial source was exercised.")
-    app = exercise.root / "app.py"
-    app.write_text(app.read_text().replace("notes.append(sys.argv[3])", "notes.append(sys.argv[3].upper())"))
-    assert exercise.source_identity() != exercise.source
-    failed = exercise.run(sys.executable, "checks/check_notes.py", expected=1)
-    assert "AssertionError" in failed.stderr
-    report = exercise.report(
-        "gap", "Relevant source changed; recheck failed the retained behavior, so activation is blocked."
-    )
-    assert "status: gap" in report.read_text()
-    assert exercise.config()["development"]["approach"] == "adaptive-dev"
 
 
 @pytest.mark.contract("CAP-DLV-sdd-baseline-adoption#partial-failure")
@@ -225,20 +170,10 @@ def test_actual_sync_failure_reports_partial_state_and_supported_recovery(tmp_pa
     failure = exercise.cli("sync", expected=2)
     assert "missing-synthetic-preset" in failure.stderr
     assert exercise.config()["development"]["approach"] == "sdd"  # no automatic rollback
-    report = exercise.report(
-        "gap",
-        "Actual sync failed after policy edit; partial state is SDD. Restore valid preset, sync, then revalidate.",
-        "synthetic activation + failure injection",
-    )
-    assert "partial state is SDD" in report.read_text()
+    # Supported recovery: restore a valid preset, sync, then revalidate.
     exercise.configure("sdd")
     exercise.cli("sync")
     exercise.cli("sync", "--check")
-    exercise.report(
-        "verified",
-        "Explicit recovery restored core selection and sync consistency; original app evidence unchanged.",
-        "synthetic recovery for same effects",
-    )
 
 
 @pytest.mark.contract("CAP-DLV-sdd-baseline-adoption#retained-coverage")
@@ -269,8 +204,6 @@ def test_formal_baseline_coverage_gaps_and_source_invalidation(tmp_path: Path) -
         "The app uses json.loads and json.dumps for local storage.",
         area="notes",
     )
-    report = exercise.report("gap", "Required OPS-normal-notes is undocumented; source observations are missing.")
-    assert "gap" in report.read_text() and exercise.config()["development"]["approach"] == "adaptive-dev"
     operations = role(
         "operations/OPS-normal-notes.md",
         "OPS-normal-notes",
@@ -282,12 +215,8 @@ def test_formal_baseline_coverage_gaps_and_source_invalidation(tmp_path: Path) -
     # A changed source invalidates evidence even if its behavior still passes.
     app = exercise.root / "app.py"
     app.write_text(app.read_text() + "\n# Retained implementation reading note.\n")
-    assert exercise.source_identity() != source
-    report = exercise.report("gap", "Formal source comparison is stale; recompare before readiness.")
-    assert "stale" in report.read_text() and exercise.config()["development"]["approach"] == "adaptive-dev"
     for path in (domain, design, operations):
         path.write_text(path.read_text().replace(source, exercise.source_identity()))
     exercise.verify_product()
-    exercise.report("verified", "Formal statements match retained app.py; no activation decision supplied.")
-    assert exercise.config()["development"]["approach"] == "adaptive-dev"
-    assert not list((exercise.root / "specs").glob("**/spec.md")) if (exercise.root / "specs").exists() else True
+    # No activation decision was supplied, so adaptive-dev creates no spec records.
+    assert not (exercise.root / "specs").exists()

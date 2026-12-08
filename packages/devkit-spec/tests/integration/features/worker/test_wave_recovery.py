@@ -7,6 +7,7 @@ import os
 import re
 import subprocess
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
@@ -90,8 +91,38 @@ def test_context_reset_replays_each_wave_and_verifies_its_introduction(repo: Pat
     assert json.loads(replay(repo).stdout.splitlines()[-1])["waves"] == {"1": "green", "2": "green", "3": "green"}
 
 
-@pytest.mark.parametrize("corruption", ["rewrite", "repeated", "delete_and_recreate"])
-def test_broken_historical_evidence_holds_even_after_restoration(repo: Path, corruption: str) -> None:
+def journal_hold(commit: str, _corrupted_text: str) -> tuple[str, str]:
+    """The replay's own comparison rejects the rewritten entry and names the corrupting commit."""
+    reason = f"Hold: journal changed at {commit}"
+    return reason, reason
+
+
+def invalid_entry_hold(_commit: str, corrupted_text: str) -> tuple[str, str]:
+    """Parsing the corrupted snapshot rejects the repeated entry heading on its line."""
+    lines = corrupted_text.splitlines()
+    return (
+        "Traceback (most recent call last):",
+        "devkit_spec.base.errors.WaveGraphInvalidError: "
+        f"line {len(lines)}: undeclared wave or non-increasing attempt: {lines[-1]}",
+    )
+
+
+def failed_git_hold(commit: str, _corrupted_text: str) -> tuple[str, str]:
+    """Reading the task file at the deletion commit fails in `git show`."""
+    return (
+        f"fatal: path '{TASKS}' exists on disk, but not in '{commit}'",
+        f"subprocess.CalledProcessError: Command '['git', 'show', '{commit}:{TASKS}']' "
+        "returned non-zero exit status 128.",
+    )
+
+
+@pytest.mark.parametrize(
+    ("corruption", "expected_stderr"),
+    [("rewrite", journal_hold), ("repeated", invalid_entry_hold), ("delete_and_recreate", failed_git_hold)],
+)
+def test_broken_historical_evidence_holds_even_after_restoration(
+    repo: Path, corruption: str, expected_stderr: Callable[[str, str], tuple[str, str]]
+) -> None:
     attempt(repo, 1, 1, "green")
     task_file = repo / TASKS
     original = task_file.read_text()
@@ -101,10 +132,15 @@ def test_broken_historical_evidence_holds_even_after_restoration(repo: Path, cor
         task_file.write_text(original + "\n### Wave 1 / attempt 1 — green\n")
     else:
         task_file.unlink()
-    commit(repo)
+    corrupted_text = task_file.read_text() if task_file.exists() else ""
+    corrupted = commit(repo)
     task_file.write_text(original)
     commit(repo)
-    assert replay(repo).returncode != 0
+    result = replay(repo)
+    # The procedure holds on a failed comparison, an invalid entry or a failed Git command; each names the corruption.
+    first, last = expected_stderr(corrupted, corrupted_text)
+    lines = result.stderr.strip().splitlines()
+    assert (result.returncode, result.stdout, lines[0], lines[-1]) == (1, "", first, last), result.stderr
 
 
 def test_inspection_exposes_intermediate_renames_index_dirt_and_untracked_files(repo: Path) -> None:
