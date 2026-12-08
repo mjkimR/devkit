@@ -1,17 +1,10 @@
 import { marked } from 'marked';
 import DOMPurify from 'dompurify';
-import {
-	ID_SOURCE,
-	ID_PATTERN,
-	documentId,
-	identityResolver,
-	isArtifactPath,
-	formalArea,
-	localDocsPath
-} from './identity';
+import { ID_SOURCE, ID_PATTERN, documentId, identityResolver, isArtifactPath } from './identity';
 import { visibleLines } from './markdown';
 import { parseFrontmatter } from './frontmatter';
 import {
+	decodeBlobText,
 	normalizeTree,
 	type FileSource,
 	type RepositoryDataSource,
@@ -44,16 +37,7 @@ export const headingSlug = (title: string) =>
 		.replace(/\s+/g, '-');
 
 export function parseBlob(path: string, content: string, encoding: string): RepositoryDocument {
-	const raw =
-		encoding === 'utf-8'
-			? content
-			: encoding === 'base64'
-				? new TextDecoder('utf-8', { fatal: true }).decode(
-						Uint8Array.from(atob(content.replace(/\s/g, '')), (c) => c.charCodeAt(0))
-					)
-				: (() => {
-						throw new Error(`Unsupported encoding: ${encoding}`);
-					})();
+	const raw = decodeBlobText(content, encoding);
 	const parsed = parseFrontmatter(raw);
 	const meta = parsed.meta ?? {};
 	const body = parsed.body;
@@ -225,7 +209,6 @@ export function renderDocument(
 			element.removeAttribute?.(name);
 		if (node.nodeName !== 'IMG') return;
 		const image = node as Element;
-		image.removeAttribute('srcset');
 		const src = image.getAttribute('src');
 		if (!src || /^https?:/i.test(src)) return;
 		image.removeAttribute('src');
@@ -292,18 +275,6 @@ export function renderDocument(
 			a.title = `Unavailable repository path: ${href}`;
 		}
 	}
-	for (const image of wrapper.querySelectorAll<HTMLImageElement>('img[src]')) {
-		const href = image.getAttribute('src')!;
-		const resolved = resolvePath(doc.path, href);
-		if (resolved) {
-			image.removeAttribute('src');
-			image.dataset.repoImage = resolved.path;
-			image.dataset.repoImageFragment = href.includes('#') ? href.slice(href.indexOf('#') + 1) : '';
-		} else if (!/^https?:/i.test(href)) {
-			image.removeAttribute('src');
-			image.alt = `Unavailable image: ${href}`;
-		}
-	}
 	// ID references occur both as [ID] prose and exact inline code; fenced code is untouched.
 	const walker = document.createTreeWalker(wrapper, NodeFilter.SHOW_TEXT);
 	const nodes: Text[] = [];
@@ -335,54 +306,6 @@ export function renderDocument(
 	return { html: wrapper.innerHTML, headings };
 }
 
-// Steering documents are ID-free project background, not a document kind, so the group is a viewer literal: every
-// file under docs/steering/ and a package glossary (docs/packages/<name>/glossary.md).
-const STEERING = 'Steering';
-
-export function bookGroup(doc: RepositoryDocument) {
-	const path = localDocsPath(doc.path);
-	if (
-		!path.startsWith('docs/') ||
-		/\/(proposals|materials)\//.test(path) ||
-		/\/README\.md$/i.test(path) ||
-		isArtifactPath(path)
-	)
-		return null;
-	if (path.startsWith('docs/steering/') || /^docs\/packages\/[^/]+\/glossary\.md$/.test(doc.path))
-		return STEERING;
-	for (const [directory, title] of [
-		['architecture', 'Architecture'],
-		['domain', 'Domain'],
-		['designs', 'Designs'],
-		['operations', 'Operations'],
-		['capabilities', 'Capabilities'],
-		['usecases', 'Use Cases'],
-		['ux', 'UX'],
-		['decisions', 'Decisions'],
-		['development', 'Development']
-	]) {
-		if (path.startsWith(`docs/${directory}/`)) return title;
-	}
-	return 'Overview';
-}
-export const bookGroups = [
-	'Overview',
-	'Architecture',
-	'Domain',
-	'Capabilities',
-	'Use Cases',
-	'UX',
-	'Designs',
-	'Operations',
-	STEERING,
-	'Decisions',
-	'Development'
-];
-export function byBookArea(documents: RepositoryDocument[]) {
-	return [...documents].sort(
-		(a, b) => formalArea(a).localeCompare(formalArea(b)) || a.path.localeCompare(b.path)
-	);
-}
 export const namespaceOf = (doc: RepositoryDocument) =>
 	doc.path.match(/^docs\/packages\/([^/]+)\//)?.[1] ?? String(doc.meta.namespace ?? 'global');
 

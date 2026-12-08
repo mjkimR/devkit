@@ -11,9 +11,9 @@ import { parseBlob, renderDocument, resolvePath } from './documents';
 import type { FileSource } from './repository';
 const source = (content: string, encoding = 'utf-8') =>
 	({
-		tree: async () => [],
-		treeRecursive: async () => [],
-		blob: vi.fn(async () => ({ content, encoding }))
+		tree: async () => ({ items: [] }),
+		treeRecursive: async () => ({ items: [] }),
+		blob: vi.fn(async (path: string) => ({ path, content, encoding }))
 	}) satisfies FileSource;
 beforeEach(() => {
 	URL.createObjectURL = vi.fn(() => `blob:test-${Math.random()}`);
@@ -198,7 +198,7 @@ it(
 		const repository = source(
 			'<svg xmlns="http://www.w3.org/2000/svg"><view id="named view" viewBox="0 0 10 10"/></svg>'
 		);
-		const action = repositoryImages(root, { source: repository, branch: 'planning-ref' });
+		const action = repositoryImages(root, { source: repository, branch: 'feature-ref' });
 		await vi.waitFor(() =>
 			expect(root.querySelector('img')?.src).toBe('blob:svg-view#named%20view')
 		);

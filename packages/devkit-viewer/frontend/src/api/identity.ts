@@ -49,8 +49,9 @@ export const isLivingSpec = (doc: RepositoryDocument | null | undefined) =>
 /** A frontmatter status trimmed and lower-cased; '' when it is not a string. */
 export const normalizedStatus = (value: unknown) =>
 	typeof value === 'string' ? value.trim().toLowerCase() : '';
-export const isRetiredLivingSpec = (doc: RepositoryDocument | null | undefined) =>
-	isLivingSpec(doc) && normalizedStatus(doc?.meta.status) === 'retired';
+/** A decision record (`ADR-` or proposal `PADR-`); its status label shows beside the title. */
+export const isDecision = (doc: RepositoryDocument | null | undefined) =>
+	typeof doc?.meta.id === 'string' && !isArtifactPath(doc.path) && /^(ADR|PADR)-/.test(doc.meta.id);
 
 export const isFormal = (doc: RepositoryDocument | null | undefined) =>
 	Boolean(doc && !isArtifactPath(doc.path) && /^(?:DESIGN|DOMAIN|OPS)-/.test(documentId(doc)));
@@ -94,3 +95,13 @@ export function identityResolver(documents: RepositoryDocument[]) {
 	};
 	return { resolve, candidates, keys: new Set([...declared.keys(), ...aliases.keys()]) };
 }
+
+/** A direct proposal anchor: `docs/proposals/PROP-<slug>/proposal.md`. */
+export const isProposalPath = (path: string) =>
+	/^docs\/proposals\/PROP-[^/]+\/proposal\.md$/.test(path);
+/** A feedback record under `docs/` or `specs/`: a Markdown file in a `feedback/` directory, not its README. */
+export const isFeedbackPath = (path: string) =>
+	/^(docs|specs)\//.test(path) &&
+	path.includes('/feedback/') &&
+	path.endsWith('.md') &&
+	!path.endsWith('/README.md');

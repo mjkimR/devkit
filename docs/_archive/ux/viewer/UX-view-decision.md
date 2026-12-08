@@ -4,7 +4,7 @@ title: Decision reading view
 summary: "Decision reading view for inspecting ADR replacement scope and proposed PADR changes while retaining the decision body and source context."
 area: viewer
 element: screen
-status: active
+status: retired
 usecases: [UC-read-decision-supersession]
 capabilities: [CAP-VIEW-repository-viewer]
 ---

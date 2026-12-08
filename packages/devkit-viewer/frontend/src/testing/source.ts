@@ -12,9 +12,6 @@ export function testSource<T extends Partial<RepositoryDataSource>>(
 		treeRecursive: async () => ({ items: [] }),
 		blob: (path: string) => absent(path),
 		dashboardList: async () => ({ items: [], errors: [] }),
-		planningProposals: async () => ({ sources: [], items: [], errors: [] }),
-		planningTree: async () => ({ items: [] }),
-		planningBlob: (_source: string, path: string) => absent(path),
 		...members
 	};
 }

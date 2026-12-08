@@ -1,10 +1,10 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import SupportingArtifact from './SupportingArtifact.svelte';
-import { planningDataSource } from '../../api/planning';
+import type { FileSource } from '../../api/repository';
 import { testSource } from '../../testing/source';
 const repository = (content: string, encoding = 'utf-8') =>
-	testSource({ blob: vi.fn(async () => ({ content, encoding })) });
+	testSource({ blob: vi.fn(async (path: string) => ({ path, content, encoding })) });
 beforeEach(() => {
 	URL.createObjectURL = vi.fn(() => `blob:test-${Math.random()}`);
 	URL.revokeObjectURL = vi.fn();
@@ -12,34 +12,38 @@ beforeEach(() => {
 });
 afterEach(() => cleanup());
 it(
-	'keeps Planning reads in the selected source and never falls back to checkout',
+	'reads through the selected source and reports its failure',
 	{ tags: ['CAP-VIEW-repository-viewer#supporting-reads'] },
 	async () => {
-		const source = repository('CHECKOUT SECRET');
-		source.planningBlob = vi.fn(async () => ({ content: 'PLANNING DATA', encoding: 'utf-8' }));
+		const selected = (blob: FileSource['blob']): FileSource => ({
+			tree: async () => ({ items: [] }),
+			treeRecursive: async () => ({ items: [] }),
+			blob
+		});
+		const read = vi.fn(async (path: string) => ({
+			path,
+			content: 'SELECTED DATA',
+			encoding: 'utf-8'
+		}));
 		const view = render(SupportingArtifact, {
-			source: planningDataSource(source, 'planning:one'),
+			source: selected(read),
 			branch: 'feature',
 			path: 'docs/proposals/PROP-one/materials/data.csv',
-			sourceLabel: 'Planning one'
+			sourceLabel: 'feature one'
 		});
-		await screen.findByText('PLANNING DATA');
-		expect(source.blob).not.toHaveBeenCalled();
-		expect(source.planningBlob).toHaveBeenCalledWith(
-			'planning:one',
+		await screen.findByText('SELECTED DATA');
+		expect(read).toHaveBeenCalledWith(
 			'docs/proposals/PROP-one/materials/data.csv',
 			expect.anything()
 		);
-		source.planningBlob = vi.fn(async () => {
-			throw new Error('Planning source unavailable');
-		});
 		await view.rerender({
-			source: planningDataSource(source, 'planning:missing'),
+			source: selected(async () => {
+				throw new Error('Selected source unavailable');
+			}),
 			branch: 'feature',
 			path: 'docs/proposals/PROP-one/materials/data.csv'
 		});
-		await screen.findByText(/File unavailable:.*Planning source unavailable/);
-		expect(source.blob).not.toHaveBeenCalled();
+		await screen.findByText(/File unavailable:.*Selected source unavailable/);
 	}
 );
 it(
@@ -121,9 +125,9 @@ it(
 		let missing = true;
 		const source = {
 			...repository(''),
-			blob: vi.fn(async () => {
+			blob: vi.fn(async (path: string) => {
 				if (missing) throw new Error('HTTP 404');
-				return { content: 'Restored', encoding: 'utf-8' };
+				return { path, content: 'Restored', encoding: 'utf-8' };
 			})
 		};
 		render(SupportingArtifact, {

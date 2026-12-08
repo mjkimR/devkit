@@ -9,10 +9,10 @@
 		type DocumentIndex
 	} from './api/documents';
 	import { clearRepositoryCache } from './api/cache';
-	import { isDecision } from './features/document/supersession';
 	import { tick, untrack, type Snippet } from 'svelte';
 
 	import KnowledgeViews from './features/knowledge/KnowledgeViews.svelte';
+	import HandbookView from './features/knowledge/HandbookView.svelte';
 	import RoadmapView from './features/roadmap/RoadmapView.svelte';
 	import DashboardView from './features/dashboard/DashboardView.svelte';
 	import ViewerHeader from './components/shared/ViewerHeader.svelte';
@@ -27,6 +27,7 @@
 	} from './features/document/document-parser';
 	import { ThemeState } from './state/theme.svelte';
 	import {
+		decodeBlobText,
 		normalizeTree,
 		type TreeItem,
 		type RepositoryDataSource,
@@ -36,12 +37,13 @@
 	let {
 		repoId = '',
 		branch = 'main',
-		theme = 'dark',
+		theme,
 		dataSource,
 		picker = undefined
 	}: {
 		repoId?: string;
 		branch?: string;
+		/** An explicit theme wins; without it the stored `sdd-theme`, else dark. */
 		theme?: string;
 		dataSource: RepositoryDataSource;
 		picker?: Snippet;
@@ -59,8 +61,8 @@
 		}
 	});
 
-	// The page opens on the Dashboard; `book` is the Read tab.
-	type ViewerView = 'dashboard' | 'files' | 'book' | 'proposals' | 'specs' | 'roadmap';
+	// The page opens on the Dashboard; `read` is the Read tab (the release handbook).
+	type ViewerView = 'dashboard' | 'files' | 'read' | 'proposals' | 'specs' | 'roadmap';
 	let view = $state<ViewerView>('dashboard');
 	let currentPath = $state('docs/');
 
@@ -69,7 +71,6 @@
 		path: string;
 		content: string;
 		frontmatter: Frontmatter | null;
-		html: string;
 	} | null>(null);
 	let loading = $state(false);
 	let error = $state<string | null>(null);
@@ -100,7 +101,7 @@
 			view === 'files' &&
 			!rawMode &&
 			!currentBlob?.path.startsWith('handbook/') &&
-			(isDecision(subject) || hasFormalContext(subject));
+			hasFormalContext(subject);
 		relationReload;
 		const controller = new AbortController();
 		relationIndex = { documents: [], errors: [] };
@@ -143,12 +144,12 @@
 		if (repository) {
 			void repository
 				.info(controller.signal)
-				.then((info: any) => {
+				.then((info) => {
 					if (!controller.signal.aborted) repoInfo = info;
 				})
-				.catch((err: any) => {
+				.catch((err: unknown) => {
 					if (!controller.signal.aborted)
-						error = `Failed to load repository info: ${err?.message ?? err}`;
+						error = `Failed to load repository info: ${err instanceof Error ? err.message : err}`;
 				});
 		}
 		return () => controller.abort();
@@ -159,14 +160,6 @@
 		path: '',
 		anchor: ''
 	});
-	// The Living Spec book is computed only on request; the request lives as long as this viewer, survives rail
-	// switches and holds only for the source and branch it was made for, so a switch drops it in the same update,
-	// before any view could index the new branch.
-	let bookRequest = $state.raw<{ source: RepositoryDataSource; branch: string } | null>(null);
-	const bookRequested = $derived(bookRequest?.source === source && bookRequest?.branch === branch);
-	const setBookRequested = (requested: boolean) => {
-		bookRequest = requested ? { source, branch } : null;
-	};
 	const requestFor = (current: string) =>
 		!knowledgeRequest.view || knowledgeRequest.view === current
 			? knowledgeRequest
@@ -215,9 +208,9 @@
 			const data = await repository.tree(cleanPath, signal);
 			if (id !== generation || signal.aborted) return;
 			treeItems = normalizeTree(data);
-		} catch (err: any) {
+		} catch (err: unknown) {
 			if (id !== generation || signal.aborted) return;
-			error = `Failed to load tree (${path}): ${err.message}`;
+			error = `Failed to load tree (${path}): ${err instanceof Error ? err.message : err}`;
 		} finally {
 			if (id === generation) loading = false;
 		}
@@ -238,27 +231,12 @@
 			const siblings = await repository.tree(parent, signal);
 			if (id !== generation || signal.aborted) return;
 			treeItems = normalizeTree(siblings);
-			let rawContent: string;
-			if (data.encoding === 'base64') {
-				rawContent = new TextDecoder('utf-8', { fatal: true }).decode(
-					Uint8Array.from(atob(data.content.replace(/\s/g, '')), (c) => c.charCodeAt(0))
-				);
-			} else if (data.encoding === 'utf-8') {
-				rawContent = data.content;
-			} else {
-				throw new Error(`Unsupported encoding: ${data.encoding}`);
-			}
-			const { frontmatter, content } = parseFrontmatterAndMarkdown(rawContent);
-			const parsedHtml = renderDocument(parseBlob(path, rawContent, 'utf-8'), []).html;
-			currentBlob = {
-				path,
-				content: rawContent,
-				frontmatter,
-				html: parsedHtml
-			};
-		} catch (err: any) {
+			const rawContent = decodeBlobText(data.content, data.encoding);
+			const { frontmatter } = parseFrontmatterAndMarkdown(rawContent);
+			currentBlob = { path, content: rawContent, frontmatter };
+		} catch (err: unknown) {
 			if (id !== generation || signal.aborted) return;
-			error = `Failed to load file (${path}): ${err.message}`;
+			error = `Failed to load file (${path}): ${err instanceof Error ? err.message : err}`;
 		} finally {
 			if (id === generation) loading = false;
 		}
@@ -296,7 +274,7 @@
 					relationSubject,
 					...relationIndex.documents.filter((doc) => doc.path !== relationSubject.path)
 				]).html
-			: (currentBlob?.html ?? '')
+			: ''
 	);
 	async function scrollFileFragment(fragment: string) {
 		if (!fragment) return;
@@ -381,12 +359,18 @@
 						}}
 					/>
 				</div>
+			{:else if view === 'read'}
+				<div class="knowledge-host read-host">
+					{#if source}
+						<HandbookView {source} {branch} theme={themeState.current} diagrams={diagramRenderer} />
+					{:else}
+						<p>Connect a repository to browse documents.</p>
+					{/if}
+				</div>
 			{:else if view !== 'files'}
 				<div class="knowledge-host">
 					<KnowledgeViews
 						{view}
-						{bookRequested}
-						onBookRequest={setBookRequested}
 						{source}
 						{branch}
 						theme={themeState.current}
@@ -605,6 +589,10 @@
 		display: flex;
 		flex-direction: column;
 		overflow: hidden;
+	}
+
+	.read-host {
+		color: var(--text-primary);
 	}
 
 	.viewer-layout {

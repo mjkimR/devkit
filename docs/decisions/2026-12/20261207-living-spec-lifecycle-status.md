@@ -10,6 +10,8 @@ created_at: 2026-12-07
 
 # [ADR-living-spec-lifecycle-status] Living Spec documents share one lifecycle status
 
+Superseded in part by `ADR-viewer-reduction`: the viewer's hiding of retired documents until Include retired is selected.
+
 ## 1. Context & Problem Statement
 
 The seven Living Spec kinds declare three different status vocabularies: capabilities and UX documents
@@ -91,7 +93,7 @@ Chosen: one `planned | active | retired` vocabulary, `retired` terminal, and exe
 - Release handbook coverage omits `planned` and `retired` capabilities and use cases.
   → `CAP-DLV-release-handbook#coverage` (MUST).
 - The viewer hides retired documents of every Living Spec kind until Include retired is selected and labels the
-  three statuses. → `CAP-VIEW-repository-viewer#retirement` and `CAP-VIEW-repository-viewer#living-spec-status-labels`
+  three statuses. → `CAP-VIEW-repository-viewer#living-spec-status-labels`
   (MUST).
 
 Supersedes in part `ADR-formal-role-document-identities`: the clause making draft/active/retired the strict role vocabulary.

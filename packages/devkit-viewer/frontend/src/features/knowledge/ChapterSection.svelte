@@ -1,13 +1,11 @@
 <script lang="ts">
 	import type { RepositoryDocument } from '../../api/documents';
-	import { documentAnchor, bookGroup } from '../../api/documents';
+	import { documentAnchor } from '../../api/documents';
 	import RawViewer from '../document/RawViewer.svelte';
 	import FormalReferences from '../document/FormalReferences.svelte';
 	import { repositoryImages } from '../../api/artifacts';
 	import type { FileSource, TreeItem } from '../../api/repository';
-	import { isLivingSpec, formalArea, normalizedStatus } from '../../api/identity';
-	import SupersessionSummary from '../document/SupersessionSummary.svelte';
-	import { isDecision } from '../document/supersession';
+	import { isDecision, isLivingSpec, formalArea, normalizedStatus } from '../../api/identity';
 
 	let {
 		doc,
@@ -17,7 +15,6 @@
 		theme,
 		lazyDiagrams,
 		trackHeading,
-		sourceLabel = undefined,
 		onOpen,
 		documents = [],
 		files = [],
@@ -34,8 +31,6 @@
 		theme: string;
 		lazyDiagrams: (node: HTMLElement) => { destroy: () => void };
 		trackHeading: (node: HTMLElement) => { destroy: () => void };
-		/** The Planning source a document was read from; the Files tab would show the checkout copy instead. */
-		sourceLabel?: string;
 		onOpen: (path: string) => void;
 		documents?: RepositoryDocument[];
 		files?: TreeItem[];
@@ -72,9 +67,7 @@
 	<header>
 		<div>
 			<span class="chapter-group"
-				>{bookGroup(doc) ?? fileLabel(doc.path)}{formalArea(doc)
-					? ' · ' + formalArea(doc)
-					: ''}</span
+				>{fileLabel(doc.path)}{formalArea(doc) ? ' · ' + formalArea(doc) : ''}</span
 			>
 			<h2>{doc.title}</h2>
 			<small>{doc.meta.id ? doc.meta.id + ' · ' : ''}{doc.path}</small>
@@ -88,23 +81,12 @@
 					>{typeof doc.meta.status === 'string' ? doc.meta.status : 'Unknown status'}</span
 				>{/if}
 		</div>
-		{#if sourceLabel}
-			<span class="source-badge" title="Planning source">{sourceLabel}</span>
-		{:else}
-			<button onclick={() => (raw = !raw)}>{raw ? 'Rendered' : 'View raw'}</button>
-		{/if}
+		<button onclick={() => (raw = !raw)}>{raw ? 'Rendered' : 'View raw'}</button>
 	</header>
 	{#if !raw}<FormalReferences
 			subject={doc}
 			{files}
 			{onSupportingOpen}
-			{documents}
-			loading={relationLoading}
-			errors={relationErrors}
-			onOpen={onRelationOpen}
-			onReload={onReloadRelations}
-		/><SupersessionSummary
-			subject={doc}
 			{documents}
 			loading={relationLoading}
 			errors={relationErrors}
@@ -170,16 +152,6 @@
 
 	.chapter-group {
 		font-size: 12px;
-	}
-
-	.source-badge {
-		flex-shrink: 0;
-		font-size: 12px;
-		font-family: ui-monospace, SFMono-Regular, monospace;
-		padding: 4px 8px;
-		border-radius: 6px;
-		border: 1px solid var(--border-panel);
-		color: var(--text-secondary);
 	}
 
 	button {

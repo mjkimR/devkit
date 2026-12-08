@@ -3,59 +3,42 @@ export interface TreeItem {
 	path: string;
 	type: string;
 	size?: number;
-	sha?: string;
 }
 
-export type TreeResponse = TreeItem[] | { items?: TreeItem[] } | { items?: any[] } | any;
+/** `/tree`: `{"items": [...]}`, the only shape the server sends. */
+export interface TreeResponse {
+	items: TreeItem[];
+}
+/** `/info`: the registered repository and its checked-out branch. */
 export interface RepositoryInfo {
 	default_branch: string;
 	repo_id?: string;
-	[key: string]: any;
 }
+/** `/blob` and one `/dashboard-list` entry. */
 export interface RepositoryBlob {
 	path: string;
 	content: string;
 	encoding: string;
-	[key: string]: any;
+	size?: number;
 }
-/** A Planning source: a `plan-<slug>` worktree or local branch. */
-export interface PlanningSource {
-	id: string;
-	kind: 'worktree' | 'branch';
-	label: string;
-	slug: string;
-}
-/** Each source's `docs/proposals/PROP-<slug>/proposal.md`, read after the checkout. */
-export interface PlanningProposals {
-	sources: PlanningSource[];
-	items: (RepositoryBlob & { source: string })[];
+/** `/dashboard-list`: frontmatter-only entries of one section and the listing failures. */
+export interface DashboardListing {
+	items: RepositoryBlob[];
 	errors: string[];
 }
 
 /** The local server's read-only API for one registered repository (`devkit viewer serve`). */
 export interface RepositoryDataSource {
-	info(signal: AbortSignal): Promise<any>;
-	tree(path: string, signal: AbortSignal): Promise<any>;
+	info(signal: AbortSignal): Promise<RepositoryInfo>;
+	tree(path: string, signal: AbortSignal): Promise<TreeResponse>;
 	/** Metadata of every descendant in one response. */
-	treeRecursive(path: string, signal: AbortSignal): Promise<any>;
-	blob(path: string, signal: AbortSignal): Promise<any>;
+	treeRecursive(path: string, signal: AbortSignal): Promise<TreeResponse>;
+	blob(path: string, signal: AbortSignal): Promise<RepositoryBlob>;
 	/** Frontmatter-only listing of one dashboard section. */
-	dashboardList(
-		section: string,
-		signal: AbortSignal
-	): Promise<{
-		items: RepositoryBlob[];
-		errors: string[];
-	}>;
-	/** The Planning overlay of proposals. */
-	planningProposals(signal: AbortSignal): Promise<PlanningProposals>;
-	/** Recursive metadata listing inside a Planning source's proposal directory. */
-	planningTree(source: string, path: string, signal: AbortSignal): Promise<any>;
-	/** One file of a Planning source's proposal directory. */
-	planningBlob(source: string, path: string, signal: AbortSignal): Promise<any>;
+	dashboardList(section: string, signal: AbortSignal): Promise<DashboardListing>;
 }
 
-/** The reads the document scanner and the supporting reader use: the checkout or one Planning source. */
+/** The reads the document scanner and the supporting reader use: the checkout's tree and blob reads. */
 export type FileSource = Pick<RepositoryDataSource, 'tree' | 'treeRecursive' | 'blob'>;
 
 export function httpDataSource(base: string): RepositoryDataSource {
@@ -70,18 +53,54 @@ export function httpDataSource(base: string): RepositoryDataSource {
 		dashboardList: (section, signal) => get(`dashboard-list?${query(section)}`, signal),
 		tree: (path, signal) => get(`tree?${query(path)}`, signal),
 		treeRecursive: (path, signal) => get(`tree?${query(path)}&recursive=true`, signal),
-		blob: (path, signal) => get(`blob?${query(path)}`, signal),
-		planningProposals: (signal) => get('planning-proposals', signal),
-		planningTree: (source, path, signal) =>
-			get(`tree?${new URLSearchParams({ path, recursive: 'true', source })}`, signal),
-		planningBlob: (source, path, signal) =>
-			get(`blob?${new URLSearchParams({ path, source })}`, signal)
+		blob: (path, signal) => get(`blob?${query(path)}`, signal)
 	};
 }
 
-export function normalizeTree(response: TreeResponse): TreeItem[] {
-	const items = Array.isArray(response) ? response : (response?.items ?? []);
-	return [...items].sort((a: any, b: any) =>
+/** The tree's items, directories first, each group by name; a response without items lists nothing. */
+export function normalizeTree(response: Partial<TreeResponse>): TreeItem[] {
+	return [...(response?.items ?? [])].sort((a, b) =>
 		a.type !== b.type ? (a.type === 'tree' ? -1 : 1) : a.name.localeCompare(b.name)
+	);
+}
+
+/** A blob's bytes: `utf-8` content is encoded, `base64` content decoded; any other encoding throws. */
+export function decodeBlobBytes(content: string, encoding: string): Uint8Array {
+	if (encoding === 'utf-8') return new TextEncoder().encode(content);
+	if (encoding === 'base64')
+		return Uint8Array.from(atob(content.replace(/\s/g, '')), (c) => c.charCodeAt(0));
+	throw new Error(`Unsupported encoding: ${encoding}`);
+}
+
+/** A blob's text: `utf-8` content as sent, `base64` content decoded as strict UTF-8. */
+export function decodeBlobText(content: string, encoding: string): string {
+	if (encoding === 'utf-8') return content;
+	return new TextDecoder('utf-8', { fatal: true }).decode(decodeBlobBytes(content, encoding));
+}
+
+/**
+ * Reads `paths` through at most `limit` continuous workers; no read starts once `signal` aborts. `onBlob` runs per
+ * read in completion order; a rejected read or a throwing `onBlob` goes to `onError` unless the signal aborted.
+ */
+export async function readBlobs(
+	source: Pick<RepositoryDataSource, 'blob'>,
+	paths: string[],
+	signal: AbortSignal,
+	onBlob: (path: string, blob: RepositoryBlob) => void,
+	onError: (path: string, error: unknown) => void,
+	limit = 6
+): Promise<void> {
+	let cursor = 0;
+	await Promise.all(
+		Array.from({ length: Math.min(limit, paths.length) }, async () => {
+			while (!signal.aborted && cursor < paths.length) {
+				const path = paths[cursor++];
+				try {
+					onBlob(path, await source.blob(path, signal));
+				} catch (error) {
+					if (!signal.aborted) onError(path, error);
+				}
+			}
+		})
 	);
 }

@@ -1,16 +1,17 @@
 import { cleanup, render, screen } from '@testing-library/svelte';
 import { afterEach, describe, expect, it } from 'vitest';
+import { parseBlob, renderDocument, visibleReferences } from '../../api/documents';
 import {
-	parseBlob,
-	renderDocument,
-	bookGroup,
-	bookGroups,
-	visibleReferences
-} from '../../api/documents';
-import { identityResolver, supportRoot } from '../../api/identity';
+	ID_PATTERN,
+	formalArea,
+	identityResolver,
+	isArtifactPath,
+	isFormal,
+	localDocsPath,
+	supportRoot
+} from '../../api/identity';
 import FormalReferences from './FormalReferences.svelte';
 import { deriveReferences } from './references';
-import { replacementStatements, deriveSupersession } from './supersession';
 const doc = (path: string, id: string, body = '', meta = '') =>
 	parseBlob(
 		path,
@@ -18,20 +19,24 @@ const doc = (path: string, id: string, body = '', meta = '') =>
 		'utf-8'
 	);
 describe.each([
-	['DESIGN', 'designs', 'Designs'],
-	['DOMAIN', 'domain', 'Domain'],
-	['OPS', 'operations', 'Operations']
-])('%s complete browser identity', (prefix, dir, group) => {
+	['DESIGN', 'designs'],
+	['DOMAIN', 'domain'],
+	['OPS', 'operations']
+])('%s complete browser identity', (prefix, dir) => {
 	it(
-		'groups global, registered and structural namespaces while excluding artifacts',
+		'classifies global, registered and structural namespaces while excluding artifacts',
 		{ tags: ['CAP-VIEW-repository-viewer#independent-detail'] },
 		() => {
-			for (const root of ['docs', 'docs/packages/registered', 'docs/packages/structural'])
-				expect(bookGroup(doc(`${root}/${dir}/${prefix}-x.md`, `${prefix}-x`))).toBe(group);
-			expect(
-				bookGroup(doc(`docs/${dir}/${prefix}-x/artifacts/example.md`, `${prefix}-forbidden`))
-			).toBeNull();
-			expect(bookGroup(doc(`docs/${dir}/README.md`, `${prefix}-readme`))).toBeNull();
+			for (const root of ['docs', 'docs/packages/registered', 'docs/packages/structural']) {
+				const node = doc(`${root}/${dir}/${prefix}-x.md`, `${prefix}-x`);
+				expect(localDocsPath(node.path)).toBe(`docs/${dir}/${prefix}-x.md`);
+				expect(isFormal(node)).toBe(true);
+				expect(identityResolver([node]).resolve(`${prefix}-x`).document).toBe(node);
+			}
+			const artifact = doc(`docs/${dir}/${prefix}-x/artifacts/example.md`, `${prefix}-forbidden`);
+			expect(isArtifactPath(artifact.path)).toBe(true);
+			expect(isFormal(artifact)).toBe(false);
+			expect(identityResolver([artifact]).resolve(`${prefix}-forbidden`).document).toBeNull();
 		}
 	);
 	it(
@@ -99,36 +104,19 @@ describe.each([
 		}
 	);
 	it(
-		'recognizes statement targets with underscores but keeps decision supersession UI interpretation separate',
+		'recognizes written targets with underscores outside fenced code',
 		{ tags: ['CAP-VIEW-repository-viewer#identity'] },
 		() => {
-			const adr = doc(
-				'docs/decisions/ADR-later.md',
-				'ADR-later',
-				`Supersedes in part \`${prefix}-under_score\`: Replacement.\n\n\`\`\`md\nSupersedes in part \`${prefix}-hidden\`: hidden\n\`\`\``,
-				'supersedes: [ADR-earlier]\n'
+			const page = doc(
+				'docs/a.md',
+				'CAP-A-a',
+				`See [${prefix}-under_score].\n\n\`\`\`md\n[${prefix}-hidden]\n\`\`\``
 			);
-			expect(replacementStatements(adr)).toEqual([
-				{ id: `${prefix}-under_score`, text: 'Replacement.' }
-			]);
-			expect(deriveSupersession(adr, [adr]).outgoing[0].id).toBe('ADR-earlier');
+			expect(ID_PATTERN.test(`${prefix}-under_score`)).toBe(true);
+			expect(visibleReferences(page)).toEqual([`${prefix}-under_score`]);
 		}
 	);
 });
-it('uses the selected full group order', () =>
-	expect(bookGroups).toEqual([
-		'Overview',
-		'Architecture',
-		'Domain',
-		'Capabilities',
-		'Use Cases',
-		'UX',
-		'Designs',
-		'Operations',
-		'Steering',
-		'Decisions',
-		'Development'
-	]));
 it.each([
 	['DESIGN', 'designs'],
 	['DOMAIN', 'domain'],
@@ -209,7 +197,7 @@ describe.each(['docs', 'docs/packages/pkg'])('%s archived design', (root) => {
 			subject.meta.status = 'retired';
 			const support = doc(`${bundle}notes.md`, 'CAP-X-fake');
 			expect(supportRoot(subject)).toBe(bundle);
-			expect(bookGroup(subject)).toBe('Designs');
+			expect(formalArea(subject)).toBe('a');
 			expect(identityResolver([subject, support]).resolve('CAP-X-fake').document).toBeNull();
 			const files = [
 				`${bundle}design.md`,

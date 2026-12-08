@@ -8,22 +8,9 @@ const outDir = fileURLToPath(new URL('../src/devkit_viewer/static', import.meta.
 // Every rule-ID tag a frontend test may carry (CAP-VIEW-repository-viewer section 6.1). strictTags stays on, so a test
 // with an undeclared or mistyped tag fails its file in every vitest run; `devkit docs evidence` resolves the IDs.
 export const CONTRACT_RULES = [
-	'CAP-VIEW-repository-viewer#surfaces',
-	'CAP-VIEW-repository-viewer#derivation',
-	'CAP-VIEW-repository-viewer#supersession-identity',
-	'CAP-VIEW-repository-viewer#replacement-scope',
-	'CAP-VIEW-repository-viewer#statement-text',
-	'CAP-VIEW-repository-viewer#proposed-changes',
-	'CAP-VIEW-repository-viewer#loading-and-uncertainty',
-	'CAP-VIEW-repository-viewer#freshness',
-	'CAP-VIEW-repository-viewer#read-budget',
-	'CAP-VIEW-repository-viewer#navigation-and-safety',
 	'CAP-VIEW-repository-viewer#identity',
 	'CAP-VIEW-repository-viewer#independent-detail',
-	'CAP-VIEW-repository-viewer#search',
-	'CAP-VIEW-repository-viewer#retirement',
 	'CAP-VIEW-repository-viewer#living-spec-status-labels',
-	'CAP-VIEW-repository-viewer#direct-targets',
 	'CAP-VIEW-repository-viewer#current-context',
 	'CAP-VIEW-repository-viewer#uncertainty',
 	'CAP-VIEW-repository-viewer#provenance',

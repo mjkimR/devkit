@@ -118,10 +118,11 @@ describe('indexDocuments', () => {
 			'specs/2026-10/x/spec.md': '---\nid: SPEC-x\n---\n# X\n'
 		};
 		const source = testSource({
-			treeRecursive: async (path: string) =>
-				Object.keys(files)
+			treeRecursive: async (path: string) => ({
+				items: Object.keys(files)
 					.filter((file) => file.startsWith(`${path}/`))
-					.map((file) => ({ name: file.split('/').at(-1)!, path: file, type: 'blob' })),
+					.map((file) => ({ name: file.split('/').at(-1)!, path: file, type: 'blob' }))
+			}),
 			blob: async (path: string) => ({ path, content: base64(files[path]), encoding: 'base64' })
 		});
 		const { documents, errors } = await indexDocuments(

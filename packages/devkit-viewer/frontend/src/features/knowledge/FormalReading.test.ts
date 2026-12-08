@@ -2,7 +2,8 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-li
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import KnowledgeViews from './KnowledgeViews.svelte';
 import SddViewer from '../../SddViewer.svelte';
-import { documentAnchor, parseBlob, bookGroup } from '../../api/documents';
+import { parseBlob } from '../../api/documents';
+import { formalArea, isFormal } from '../../api/identity';
 import { readFileSync } from 'node:fs';
 import type { RepositoryDataSource } from '../../api/repository';
 import { openFile } from '../../testing/files';
@@ -24,7 +25,7 @@ function repository(files: Record<string, string>) {
 	const listing = (path: string) => ({
 		items: Object.keys(files)
 			.filter((file) => file.startsWith(path + '/'))
-			.map((file) => ({ name: file.split('/').at(-1), path: file, type: 'blob' }))
+			.map((file) => ({ name: file.split('/').at(-1)!, path: file, type: 'blob' }))
 	});
 	return testSource({
 		tree: vi.fn(async (path: string, _signal: AbortSignal) => listing(path)),
@@ -41,8 +42,7 @@ function repository(files: Record<string, string>) {
 }
 const props = (source: RepositoryDataSource, requestedPath = '') => ({
 	source,
-	view: 'book' as const,
-	bookRequested: true,
+	view: 'specs' as const,
 	branch: 'main',
 	theme: 'dark',
 	requestedPath,
@@ -50,9 +50,6 @@ const props = (source: RepositoryDataSource, requestedPath = '') => ({
 	onOpen: vi.fn(),
 	diagrams: () => ({ destroy() {} })
 });
-/** The element the reader last scrolled to: the document the book shows. */
-const scrolledTo = () =>
-	(vi.mocked(Element.prototype.scrollIntoView).mock.contexts.at(-1) as Element | undefined)?.id;
 beforeEach(() => {
 	Element.prototype.scrollIntoView = vi.fn();
 	vi.stubGlobal(
@@ -77,13 +74,8 @@ const livingSpec = [
 ] as const;
 describe.each(livingSpec)('%s Living Spec status', (_kind, dir, idPrefix) => {
 	it(
-		'hides retired until Include retired is selected and labels each chapter status',
-		{
-			tags: [
-				'CAP-VIEW-repository-viewer#retirement',
-				'CAP-VIEW-repository-viewer#living-spec-status-labels'
-			]
-		},
+		'labels each document status in its Files header',
+		{ tags: ['CAP-VIEW-repository-viewer#living-spec-status-labels'] },
 		async () => {
 			const files = {
 				[`docs/${dir}/${idPrefix}current.md`]: page(`${idPrefix}current`),
@@ -96,82 +88,25 @@ describe.each(livingSpec)('%s Living Spec status', (_kind, dir, idPrefix) => {
 					'status: " Retired "'
 				)
 			};
-			render(KnowledgeViews, props(repository(files)));
-			await waitFor(() => expect(document.querySelectorAll('.chapter')).toHaveLength(2));
-			const labels = () =>
-				[...document.querySelectorAll('.chapter .decision-status')].map((el) => el.textContent);
-			expect(labels()).toEqual(expect.arrayContaining(['active', 'planned']));
-			const styled = (name: string) =>
-				document.querySelectorAll(`.chapter .decision-status.status-${name}`);
-			expect([styled('active').length, styled('planned').length, styled('retired').length]).toEqual(
-				[1, 1, 0]
-			);
-			await fireEvent.click(screen.getByRole('checkbox', { name: 'Include retired' }));
-			await waitFor(() => expect(document.querySelectorAll('.chapter')).toHaveLength(3));
-			expect(labels()).toHaveLength(3);
-			expect(styled('retired')).toHaveLength(1);
-			await fireEvent.click(screen.getByRole('checkbox', { name: 'Include retired' }));
-			await waitFor(() => expect(document.querySelectorAll('.chapter')).toHaveLength(2));
+			render(SddViewer, { dataSource: repository(files) });
+			for (const [name, style, label] of [
+				['current', 'active', 'active'],
+				['next', 'planned', 'planned'],
+				['old', 'retired', 'Retired']
+			] as const) {
+				await openFile(`docs/${dir}/${idPrefix}${name}.md`);
+				await waitFor(() =>
+					expect(document.querySelector('.fm-id-badge')?.textContent).toBe(`${idPrefix}${name}`)
+				);
+				const badge = document.querySelector('.fm-status-badge')!;
+				expect(badge.textContent?.trim()).toBe(label);
+				expect(badge.classList.contains(`status-${style}`)).toBe(true);
+				expect(document.querySelectorAll('.fm-status-badge')).toHaveLength(1);
+			}
 		}
 	);
 });
 describe.each(roles)('%s real reading surfaces', (prefix, dir) => {
-	it(
-		'searches aliases/body and exposes retired only explicitly or as a direct target',
-		{
-			tags: [
-				'CAP-VIEW-repository-viewer#search',
-				'CAP-VIEW-repository-viewer#retirement',
-				'CAP-VIEW-repository-viewer#direct-targets'
-			]
-		},
-		async () => {
-			const files = {
-				[`docs/${dir}/${prefix}-active.md`]: page(
-					`${prefix}-active`,
-					'unique needle',
-					`aliases: [${prefix}-old_name]\n`
-				),
-				[`docs/packages/registered/${dir}/${prefix}-retired.md`]: page(
-					`${prefix}-retired`,
-					'historical evidence',
-					''
-				).replace('status: active', 'status: retired'),
-				[`docs/${dir}/${prefix}-other-retired.md`]: page(`${prefix}-other-retired`).replace(
-					'status: active',
-					'status: retired'
-				)
-			};
-			const view = render(KnowledgeViews, props(repository(files)));
-			await waitFor(() => expect(document.querySelectorAll('.chapter')).toHaveLength(1));
-			await fireEvent.input(screen.getByRole('textbox', { name: 'Search documents' }), {
-				target: { value: `${prefix}-old_name` }
-			});
-			expect(document.querySelectorAll('.chapter')).toHaveLength(1);
-			await fireEvent.input(screen.getByRole('textbox', { name: 'Search documents' }), {
-				target: { value: 'unique needle' }
-			});
-			expect(document.querySelectorAll('.chapter')).toHaveLength(1);
-			await fireEvent.input(screen.getByRole('textbox', { name: 'Search documents' }), {
-				target: { value: '' }
-			});
-			await fireEvent.click(screen.getByRole('checkbox', { name: 'Include retired' }));
-			await waitFor(() => expect(document.querySelectorAll('.chapter')).toHaveLength(3));
-			await fireEvent.click(screen.getByRole('checkbox', { name: 'Include retired' }));
-			await view.rerender({ ...props(repository(files)), requestedPath: `${prefix}-retired` });
-			await waitFor(() =>
-				expect(
-					document.getElementById(
-						documentAnchor(`docs/packages/registered/${dir}/${prefix}-retired.md`)
-					)
-				).not.toBeNull()
-			);
-			expect(document.querySelectorAll('.chapter')).toHaveLength(2);
-			expect(
-				(screen.getByRole('checkbox', { name: 'Include retired' }) as HTMLInputElement).checked
-			).toBe(false);
-		}
-	);
 	it(
 		'reads a moved parent by alias, independent detail, supporting formats, missing old artifact and raw/Back',
 		{
@@ -183,6 +118,7 @@ describe.each(roles)('%s real reading surfaces', (prefix, dir) => {
 		},
 		async () => {
 			const path = `docs/packages/registered/${dir}/${prefix}-new.md`,
+				detail = `docs/packages/registered/${dir}/${prefix}-detail.md`,
 				artifact = `docs/packages/registered/${dir}/${prefix}-new/artifacts/data sheet.csv`;
 			const files = {
 				[path]: page(
@@ -190,10 +126,7 @@ describe.each(roles)('%s real reading surfaces', (prefix, dir) => {
 					`![Chart](${prefix}-new/artifacts/chart.png)\n\n[Example](${prefix}-new/artifacts/example.md)\n\n[Binary](${prefix}-new/artifacts/data.bin)\n\n[Data sheet](${prefix}-new/artifacts/data%20sheet.csv#row%202)\n\n[Gone](${prefix}-old/artifacts/data%20sheet.csv)\n\n[${prefix}-detail]`,
 					`aliases: [${prefix}-old]\n`
 				),
-				[`docs/packages/registered/${dir}/${prefix}-detail.md`]: page(
-					`${prefix}-detail`,
-					'Independent detail.'
-				),
+				[detail]: page(`${prefix}-detail`, `Independent detail of [${prefix}-old].`),
 				[artifact]: 'name,value\nalpha,42',
 				[`docs/packages/registered/${dir}/${prefix}-new/artifacts/example.md`]: `# Parent-owned example\n\nSupport owned by ${prefix}-new.\n\n\`\`\`mermaid\ngraph TD\nA-->B\n\`\`\``,
 				[`docs/packages/registered/${dir}/${prefix}-new/artifacts/chart.png`]:
@@ -203,42 +136,49 @@ describe.each(roles)('%s real reading surfaces', (prefix, dir) => {
 				)
 			};
 			const source = repository(files);
-			render(KnowledgeViews, props(source, `${prefix}-old`));
-			await waitFor(() => expect(document.querySelectorAll('.chapter')).toHaveLength(2));
-			const chapter = document.getElementById(documentAnchor(path))!;
+			render(SddViewer, { dataSource: source });
+			// The independent detail names its parent by the parent's old alias.
+			await openFile(detail);
+			const byAlias = await screen.findByRole('link', { name: `[${prefix}-old]` });
+			expect(byAlias.getAttribute('data-doc-path')).toBe(path);
+			await fireEvent.click(byAlias);
+			const article = () => document.querySelector<HTMLElement>('.content-viewport article')!;
 			await waitFor(() =>
-				expect(within(chapter).getByRole('img', { name: 'Chart' }).getAttribute('src')).toMatch(
+				expect(within(article()).getByRole('img', { name: 'Chart' }).getAttribute('src')).toMatch(
 					/^blob:/
 				)
 			);
-			await fireEvent.click(within(chapter).getByRole('button', { name: 'View raw' }));
-			expect(chapter.textContent).toContain('aliases:');
-			await fireEvent.click(within(chapter).getByRole('button', { name: 'Rendered' }));
-			await fireEvent.click(within(chapter).getByRole('link', { name: 'Data sheet' }));
+			await fireEvent.click(screen.getByRole('button', { name: '📝 Raw' }));
+			await waitFor(() =>
+				expect(document.querySelector('.content-viewport')?.textContent).toContain('aliases:')
+			);
+			await fireEvent.click(screen.getByRole('button', { name: '👁️ Preview' }));
+			await fireEvent.click(await within(article()).findByRole('link', { name: 'Data sheet' }));
 			await screen.findByText(/name,value\s+alpha,42/);
 			expect(source.blob).toHaveBeenCalledWith(artifact, expect.anything());
 			await fireEvent.click(screen.getByRole('button', { name: `Back to ${prefix}-new` }));
-			await fireEvent.click(within(chapter).getByRole('link', { name: 'Example' }));
+			await fireEvent.click(await within(article()).findByRole('link', { name: 'Example' }));
 			await screen.findByRole('heading', { name: 'Parent-owned example' });
 			expect(
 				document.querySelector('.supporting-artifact .language-mermaid')?.textContent
 			).toContain('A-->B');
 			await fireEvent.click(screen.getByRole('button', { name: `Back to ${prefix}-new` }));
-			await fireEvent.click(within(chapter).getByRole('link', { name: 'Binary' }));
+			await fireEvent.click(await within(article()).findByRole('link', { name: 'Binary' }));
 			await screen.findByText(/Unsupported preview format/);
 			expect(screen.getByRole('link', { name: 'Download file' })).toBeTruthy();
 			await fireEvent.click(screen.getByRole('button', { name: `Back to ${prefix}-new` }));
-			await fireEvent.click(within(chapter).getByRole('link', { name: 'Gone' }));
+			await fireEvent.click(await within(article()).findByRole('link', { name: 'Gone' }));
 			await screen.findByText(/File unavailable:.*old\/artifacts/);
 			await fireEvent.click(screen.getByRole('button', { name: `Back to ${prefix}-new` }));
-			await fireEvent.click(within(chapter).getByRole('link', { name: `[${prefix}-detail]` }));
-			await screen.findByRole('button', { name: 'Back to previous document' });
-			await fireEvent.click(screen.getByRole('button', { name: 'Back to previous document' }));
+			await fireEvent.click(
+				await within(article()).findByRole('link', { name: `[${prefix}-detail]` })
+			);
+			await screen.findByRole('complementary', { name: `References for ${prefix}-detail` });
 			expect(source.treeRecursive).toHaveBeenCalledTimes(2);
 		}
 	);
 	it(
-		'cold Files shares canonical/alias links and current incoming/outgoing context before book',
+		'cold Files shares canonical/alias links and current incoming/outgoing context',
 		{ tags: ['CAP-VIEW-repository-viewer#current-context'] },
 		async () => {
 			const path = `docs/${dir}/${prefix}-node.md`;
@@ -425,7 +365,7 @@ it(
 	}
 );
 
-it('reads the four retained formal documents and their real capability ingress through shared book routes', async () => {
+it('reads the four retained formal documents and their real capability ingress through Files', async () => {
 	const capability = 'docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md';
 	const detail =
 		'docs/designs/distribution/DESIGN-distribution-file-directory-replacement/design.md';
@@ -440,39 +380,48 @@ it('reads the four retained formal documents and their real capability ingress t
 		])
 	);
 	const documents = paths.map((path) => parseBlob(path, files[path], 'utf-8'));
-	expect(documents.slice(1).map((doc) => [doc.meta.id, bookGroup(doc)])).toEqual([
-		['DESIGN-distribution-file-directory-replacement', 'Designs'],
-		['DOMAIN-bundle-selection-and-installation', 'Domain'],
-		['DOMAIN-delivery-relationships', 'Domain'],
-		['OPS-distribution-sync', 'Operations']
+	expect(documents.slice(1).map((doc) => [doc.meta.id, isFormal(doc), formalArea(doc)])).toEqual([
+		['DESIGN-distribution-file-directory-replacement', true, 'distribution'],
+		['DOMAIN-bundle-selection-and-installation', true, 'distribution'],
+		['DOMAIN-delivery-relationships', true, 'delivery'],
+		['OPS-distribution-sync', true, '']
 	]);
-	render(KnowledgeViews, props(repository(files), 'CAP-DIST-sync-and-transactions'));
-	await waitFor(() => expect(document.querySelectorAll('.chapter')).toHaveLength(5));
-	await waitFor(() => expect(scrolledTo()).toBe(documentAnchor(capability)));
-	const chapter = (path: string) => document.getElementById(documentAnchor(path))!;
-	const follow = async (origin: string, destination: string) => {
-		const link = chapter(origin).querySelector<HTMLAnchorElement>(
-			`article a[data-doc-path="${destination}"]`
-		);
-		expect(link).toBeTruthy();
-		await fireEvent.click(link!);
-		await waitFor(() => expect(scrolledTo()).toBe(documentAnchor(destination)));
+	render(SddViewer, { dataSource: repository(files) });
+	const shown = () => document.querySelector('.content-viewport')?.textContent ?? '';
+	const follow = async (destination: string, text: string) => {
+		const link = await waitFor(() => {
+			const found = document.querySelector<HTMLAnchorElement>(
+				`.content-viewport article a[data-doc-path="${destination}"]`
+			);
+			if (!found) throw new Error(`no link to ${destination}`);
+			return found;
+		});
+		await fireEvent.click(link);
+		await waitFor(() => expect(shown()).toContain(text));
 	};
-	await follow(capability, detail);
-	expect(chapter(detail).textContent).toContain('apply_changes');
-	await follow(detail, capability);
-	await follow(capability, bundleDomain);
-	expect(chapter(bundleDomain).textContent).toContain('Installation receipt');
-	const outline = screen.getByRole('complementary', { name: 'Table of contents' });
+	await openFile(detail);
+	await waitFor(() => expect(shown()).toContain('apply_changes'));
+	await follow(capability, 'Asset Selection Model');
+	await openFile(bundleDomain);
+	await waitFor(() => expect(shown()).toContain('Installation receipt'));
+	const panel = await screen.findByRole('complementary', {
+		name: 'References for DOMAIN-bundle-selection-and-installation'
+	});
 	await fireEvent.click(
-		within(outline).getByRole('button', { name: /DOMAIN-delivery-relationships/ })
+		(
+			await within(panel).findAllByRole('button', {
+				name: /DESIGN-distribution-file-directory-replacement/
+			})
+		)[0]
 	);
-	await waitFor(() => expect(scrolledTo()).toBe(documentAnchor(deliveryDomain)));
-	expect(chapter(deliveryDomain).textContent).toContain('Milestone membership');
-	await fireEvent.click(within(outline).getByRole('button', { name: /OPS-distribution-sync/ }));
-	await waitFor(() => expect(scrolledTo()).toBe(documentAnchor(operations)));
-	expect(chapter(operations).textContent).toContain('TRANSACTION_PENDING');
-	await follow(operations, capability);
+	await waitFor(() => expect(shown()).toContain('apply_changes'));
+	await openFile(bundleDomain);
+	await follow(capability, 'Asset Selection Model');
+	await openFile(deliveryDomain);
+	await waitFor(() => expect(shown()).toContain('Milestone membership'));
+	await openFile(operations);
+	await waitFor(() => expect(shown()).toContain('TRANSACTION_PENDING'));
+	await follow(capability, 'Asset Selection Model');
 });
 
 it(
@@ -502,19 +451,37 @@ it(
 			'docs/operations/OPS-real.md': page('OPS-real'),
 			'docs/operations/OPS-real/artifacts/example.csv': 'x,y'
 		});
-		render(KnowledgeViews, props(source, 'DESIGN-parent'));
-		await waitFor(() => expect(document.querySelectorAll('.chapter')).toHaveLength(4));
-		const chapter = document.getElementById(documentAnchor(parent))!;
-		const panel = within(chapter).getByRole('complementary', {
+		// Files lists `docs` flat; name only the parent among the bundle anchors.
+		const listing = source.tree;
+		source.tree = vi.fn(async (path: string, signal: AbortSignal) => {
+			const result = await listing(path, signal);
+			return path === 'docs'
+				? {
+						items: result.items.filter(
+							(item: { name?: string; path: string }) =>
+								item.name !== 'design.md' || item.path === parent
+						)
+					}
+				: result;
+		});
+		render(SddViewer, { dataSource: source });
+		await openFile(parent);
+		const panel = await screen.findByRole('complementary', {
 			name: 'References for DESIGN-parent'
 		});
+		await within(panel).findByRole('button', { name: 'examples/stray.md' });
 		expect(within(panel).getByRole('button', { name: 'examples/stray.md' })).toBeTruthy();
 		expect(within(panel).getByRole('button', { name: 'README.md' })).toBeTruthy();
 		expect(
 			within(panel).getByRole('button', { name: 'nested/DESIGN-child/design.md' })
 		).toBeTruthy();
-		expect(screen.getAllByRole('heading', { name: 'alpha' }).length).toBeGreaterThan(0);
-		expect(screen.getAllByRole('heading', { name: 'beta' }).length).toBeGreaterThan(0);
+		expect(formalArea(parseBlob(parent, '# Parent', 'utf-8'))).toBe('alpha');
+		expect(
+			formalArea(parseBlob('docs/designs/beta/DESIGN-peer/design.md', '# Peer', 'utf-8'))
+		).toBe('beta');
+		expect(formalArea(parseBlob('docs/domain/alpha/DOMAIN-real.md', '# Real', 'utf-8'))).toBe(
+			'alpha'
+		);
 		expect(source.blob).not.toHaveBeenCalledWith(stray, expect.anything());
 		const reads = vi.mocked(source.treeRecursive).mock.calls.length;
 		await fireEvent.click(within(panel).getByRole('button', { name: 'examples/deep/table.csv' }));
@@ -577,10 +544,13 @@ it.each(
 		await screen.findByRole('complementary', { name: `References for ${id}` });
 		expect(vi.mocked(source.treeRecursive).mock.calls.length).toBe(reads);
 		view.unmount();
-		const bookProps = props(source, prefix + '-previous');
-		bookProps.branch = 'release';
-		render(KnowledgeViews, bookProps);
-		await waitFor(() => expect(scrolledTo()).toBe(documentAnchor(path)));
+		// Specs on the same source and branch reuse the index and resolve the alias request.
+		const specsProps = props(source, prefix + '-previous');
+		specsProps.branch = 'release';
+		render(KnowledgeViews, specsProps);
+		await screen.findByText('0 specs');
+		await new Promise((resolve) => setTimeout(resolve, 20));
+		expect(screen.queryByText(/unavailable/)).toBeNull();
 		expect(vi.mocked(source.treeRecursive).mock.calls.length).toBe(reads);
 	}
 );
@@ -604,19 +574,37 @@ it.each(['DESIGN', 'DOMAIN'])(
 			[support]: 'moved,data',
 			'docs/capabilities/a/CAP-A-owner.md': page(
 				'CAP-A-owner',
-				`[${prefix}-before] [${prefix}-stable]`
+				`[${prefix}-before] [${prefix}-stable]`,
+				`${prefix === 'DESIGN' ? 'related_designs' : 'related_domains'}: [${prefix}-stable]\n`
 			)
 		});
-		const view = render(KnowledgeViews, props(source, prefix + '-before'));
-		await waitFor(() => expect(document.getElementById(documentAnchor(moved))).toBeTruthy());
-		expect(document.getElementById(documentAnchor(areaMoved))).toBeTruthy();
-		expect(screen.getByRole('option', { name: 'registered + Global' })).toBeTruthy();
-		const panel = screen.getByRole('complementary', { name: `References for ${prefix}-after` });
-		await fireEvent.click(within(panel).getByRole('button', { name: 'table.csv' }));
+		// Files lists `docs` flat; name only the owner and the moved anchor.
+		const listing = source.tree;
+		source.tree = vi.fn(async (path: string, signal: AbortSignal) => {
+			const result = await listing(path, signal);
+			return path === 'docs'
+				? { items: result.items.filter((item: { path: string }) => item.path !== areaMoved) }
+				: result;
+		});
+		const files = render(SddViewer, { dataSource: source });
+		await openFile('docs/capabilities/a/CAP-A-owner.md');
+		const byAlias = await screen.findByRole('link', { name: `[${prefix}-before]` });
+		expect(byAlias.getAttribute('data-doc-path')).toBe(moved);
+		expect(
+			screen.getByRole('link', { name: `[${prefix}-stable]` }).getAttribute('data-doc-path')
+		).toBe(areaMoved);
+		await fireEvent.click(byAlias);
+		const panel = await screen.findByRole('complementary', {
+			name: `References for ${prefix}-after`
+		});
+		await fireEvent.click(await within(panel).findByRole('button', { name: 'table.csv' }));
 		await screen.findByText('moved,data');
 		await fireEvent.click(screen.getByRole('button', { name: `Back to ${prefix}-after` }));
-		await view.rerender({ ...props(source, oldPath) });
+		files.unmount();
+		// The old physical path is no redirect: a request for it stays unavailable.
+		render(KnowledgeViews, props(source, oldPath));
 		await screen.findByText(`${oldPath} — unavailable (missing)`);
+		expect(screen.getByRole('option', { name: 'registered + Global' })).toBeTruthy();
 	}
 );
 

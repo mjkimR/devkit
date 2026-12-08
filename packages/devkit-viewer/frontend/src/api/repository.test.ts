@@ -19,8 +19,8 @@ describe('normalizeTree', () => {
 		]);
 	});
 
-	it('accepts a bare item array and an empty response', () => {
-		expect(normalizeTree([{ name: 'x', path: 'x', type: 'blob' }])).toHaveLength(1);
+	it('accepts a single item and an empty response', () => {
+		expect(normalizeTree({ items: [{ name: 'x', path: 'x', type: 'blob' }] })).toHaveLength(1);
 		expect(normalizeTree({})).toEqual([]);
 	});
 });

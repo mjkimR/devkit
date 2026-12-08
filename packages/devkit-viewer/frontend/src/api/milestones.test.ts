@@ -40,7 +40,7 @@ function fixture(values = files): RepositoryDataSource {
 					children.set(name, rest.length ? 'tree' : 'blob');
 				}
 			if (!children.size && path) throw new Error('HTTP 404: Not Found');
-			return [...children].map(([name, type]) => ({ name, path: prefix + name, type }));
+			return { items: [...children].map(([name, type]) => ({ name, path: prefix + name, type })) };
 		}),
 		blob: vi.fn(async (path: string) => {
 			if (!(path in values)) throw new Error('HTTP 404: Not Found');
@@ -146,12 +146,14 @@ describe('namespace milestone discovery', () => {
 	it('ignores hostile non-child entries without reading their bodies', async () => {
 		const source = fixture();
 		const tree = source.tree;
-		source.tree = vi.fn(async (...args: Parameters<RepositoryDataSource['tree']>) => [
-			...(await tree(...args)),
-			{ path: `${args[0]}/../secret`, name: 'secret', type: 'tree' },
-			{ path: `${args[0]}/deep/roadmap`, name: 'roadmap', type: 'tree' },
-			{ path: 'docs/roadmap/MS-secret.md', name: 'secret', type: 'symlink' }
-		]);
+		source.tree = vi.fn(async (...args: Parameters<RepositoryDataSource['tree']>) => ({
+			items: [
+				...((await tree(...args)).items ?? []),
+				{ path: `${args[0]}/../secret`, name: 'secret', type: 'tree' },
+				{ path: `${args[0]}/deep/roadmap`, name: 'roadmap', type: 'tree' },
+				{ path: 'docs/roadmap/MS-secret.md', name: 'secret', type: 'symlink' }
+			]
+		}));
 		expect((await discoverMilestonePaths(source, signal())).paths).toEqual(expected);
 	});
 	it('keeps successful roots and retries errors instead of caching them', async () => {
@@ -340,7 +342,7 @@ describe('namespace milestone discovery', () => {
 	it('discovers an absent docs root from parent metadata without requiring tree error text', async () => {
 		const source = fixture({});
 		source.tree = vi.fn(async (path: string) => {
-			if (path === '') return [];
+			if (path === '') return { items: [] };
 			throw new Error('ENOENT');
 		});
 		expect((await discoverMilestonePaths(source, signal())).errors).toEqual([]);
@@ -349,7 +351,7 @@ describe('namespace milestone discovery', () => {
 	it('preserves a read failure of docs advertised by root metadata', async () => {
 		const source = fixture({});
 		source.tree = vi.fn(async (path: string) => {
-			if (path === '') return [{ name: 'docs', path: 'docs', type: 'tree' }];
+			if (path === '') return { items: [{ name: 'docs', path: 'docs', type: 'tree' }] };
 			throw new Error('HTTP 404: removed');
 		});
 		expect((await discoverMilestonePaths(source, signal())).errors).toEqual([

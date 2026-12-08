@@ -237,6 +237,28 @@ def test_port_is_reusable_right_after_serving_a_request() -> None:
     ViewerServer([], port).server_close()
 
 
+def test_planning_endpoint_is_removed_and_source_is_ignored(server: ViewerServer, tmp_path: Path) -> None:
+    root = server.repositories["alpha"].root
+    worktree = tmp_path / "alpha-plan-x"
+    git(root, "worktree", "add", "-q", str(worktree), "plan-x")
+    (worktree / "docs/proposals/PROP-x").mkdir(parents=True)
+    (worktree / "docs/proposals/PROP-x/proposal.md").write_text("---\nid: PROP-x\n---\n# x\n")
+
+    response = request(server, "/api/repos/alpha/planning-proposals")
+    assert response.status == 404
+    assert response.json()["error"]["code"] == "VIEWER_NOT_FOUND"
+
+    blob = request(server, "/api/repos/alpha/blob?path=docs/a.md&source=worktree:plan-x")
+    assert blob.status == 200
+    assert base64.b64decode(blob.json()["content"]) == b"main a\n"
+    tree = request(server, "/api/repos/alpha/tree?path=docs&source=worktree:plan-x")
+    assert tree.status == 200
+    assert {item["path"] for item in tree.json()["items"]} == {"docs/a.md", "docs/sub"}
+    proposal = request(server, "/api/repos/alpha/blob?path=docs/proposals/PROP-x/proposal.md&source=worktree:plan-x")
+    assert proposal.status == 404
+    assert proposal.json()["error"]["code"] == "VIEWER_PATH_NOT_FOUND"
+
+
 @pytest.mark.parametrize(
     "path",
     ["/review/alpha/" + "a" * 32, "/api/repos/alpha/shared", "/api/repos/alpha/shared?generation=" + "a" * 32],

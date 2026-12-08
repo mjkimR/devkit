@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { parseBlob, indexDocuments, namespaceOf, bookGroup } from './documents';
+import { parseBlob, indexDocuments, namespaceOf } from './documents';
 import {
 	isArtifactPath,
 	identityResolver,
@@ -118,9 +118,6 @@ describe('archived formal documents classify by logical path and read at physica
 		expect(isArtifactPath(domain)).toBe(true);
 		const design = archived(anchor, 'DESIGN-x');
 		expect(formalArea(design)).toBe('a');
-		expect(bookGroup(design)).toBe('Designs');
-		expect(bookGroup(archived(support, 'CAP-X-fake'))).toBeNull();
-		expect(bookGroup(archived(domain, 'DOMAIN-forbidden'))).toBeNull();
 		expect(formalArea(archived(`${root}/_archive/domain/b/DOMAIN-y.md`, 'DOMAIN-y'))).toBe('b');
 		expect(supportRoot(design)).toBe(`${root}/_archive/designs/a/DESIGN-x/`);
 		expect(namespaceOf(design)).toBe(namespace);
