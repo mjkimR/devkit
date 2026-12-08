@@ -1,6 +1,6 @@
 ---
 id: SPEC-viewer-reduction
-title: Reduce the viewer to single-file reading
+title: Trim the viewer's book, supersession panel and planning overlay
 status: planned
 created: 2026-12-08
 related_capabilities: []
@@ -13,47 +13,41 @@ workflow: sdd-spec-feature
 
 ## 1. Problem Statement & Motivation
 
-The Living Spec viewer (`devkit-viewer`) grew from a repository file reader into a document-aggregation layer: a
-client-side index of every Markdown body under `docs/` and `specs/`, a Dashboard of milestones, proposals and
-feedback, a Roadmap, a Living Spec book with search, Proposals and Specs lists, decision-supersession and
-formal-reference panels built from that index, and a Planning overlay that reads `proposal.md` from other
-`plan-<slug>` worktrees and branches through git. The owner does not use the aggregation layer; it is most of the
-viewer's code (about 4.5k lines of frontend source and 3.6k of tests, plus about 420 lines of backend source) and
-most of its capability rules, and agents already read the same documents through `devkit docs`.
+The Living Spec viewer (`devkit-viewer`) carries more frontend than the owner uses. Two features see little use for
+their cost: the Living Spec book on the Read tab (chapter grouping of all of `docs/` with search) and the
+decision-supersession panel; and the Planning overlay reads `proposal.md` from other `plan-<slug>` worktrees and
+branches through git for a rarely needed view. The owner wants the frontend trimmed while the views they use stay.
 
-Agreed intent (user, option "B. medium"): keep the viewer as a reader of one file at a time, and remove every
-feature that collects documents across the repository.
+Agreed intent (user, after reviewing a per-feature usefulness rating): remove the Living Spec book with its search,
+the decision-supersession panel and the Planning overlay; keep everything else.
 
 ### Decisions (Do not re-ask; decided by: user)
 
-1. **Kept**: `devkit viewer serve` (registration, `--repo`/`--scan`, loopback binding, the `[VIEWER: ...]` line);
-   the HTTP server and its security checks; `/api/repos`, `/info`, `/tree`, `/blob` on the working tree; the Files
-   tab (file tree, single-document render with frontmatter header, raw view, breadcrumbs, Mermaid with fullscreen,
-   theme toggle); the Read tab showing the pre-generated `handbook/<lang>/` snapshot as it does today; the
-   supporting-file reader for relative-linked files (Markdown, Mermaid, CSV, images) and its rules
-   (`#supporting-reads`, `#bytes-and-formats`, `#image-bounds`, `#unavailable-files`, and the others of that group
-   that need no index).
-2. **Removed**: the document index (`scanDocuments`/`indexDocuments` and what only it uses; keep `parseBlob`,
-   `renderDocument`, `resolvePath` and anything the kept features use); the Dashboard tab and `/dashboard-list`;
-   the Roadmap tab; the Planning overlay (`planning.py`, `/planning-proposals`, the `source=` parameter, its errors,
-   `api/planning.ts`); the Living Spec book, its chapter grouping and search; the Proposals and Specs tabs; the
-   decision-supersession panel; the formal-references panel; `recursive=true` on `/tree` if nothing kept uses it;
-   the 30-second cache where nothing kept needs it. The page opens on the Files tab (or Read when a handbook
-   exists — the developer picks the simpler and documents it).
+1. **Kept**: `devkit viewer serve` and the HTTP server; `/api/repos`, `/info`, `/tree`, `/blob`, `/dashboard-list`;
+   the Files tab (tree, single-document render, raw view, Mermaid, theme); the Dashboard tab; the Roadmap tab; the
+   Proposals and Specs tabs; the Read tab's handbook view; the formal-references panel; the supporting-file reader;
+   the document index those features use.
+2. **Removed**: the Living Spec book on the Read tab (chapter grouping, ID-link book navigation, retired filter and
+   its search; `KnowledgeSidebar` search and whatever only the book uses); the decision-supersession panel
+   (`SupersessionSummary`, `supersession.ts`, its trigger in `SddViewer.svelte`); the Planning overlay (backend
+   `repositories/planning.py`, `/planning-proposals`, the `source=` parameter and its errors, frontend
+   `api/planning.ts`, the overlay in Dashboard/Proposals and the Planning badge). Code shared with kept features
+   stays. If the Read tab keeps only the handbook, it shows the handbook alone; when no handbook exists, the tab is
+   hidden or says so, whichever is simpler, documented.
 3. **Living Spec follows the code, retired without shims**: rewrite `CAP-VIEW-repository-viewer` to the kept
-   behavior, retiring the rule IDs of removed features per the document model's retirement rules; remove or retire
-   the use cases and UX documents that only describe removed features (`UC-read-decision-supersession`,
-   `UC-read-formal-document`, `UX-decision-supersession`, `UX-view-decision`, `UX-formal-document-relations`,
-   `UX-browse-formal-documents`; `UX-read-supporting-artifact` stays); record the reversal in a new ADR that
-   supersedes `ADR-viewer-indexed-decision-supersession`, `ADR-viewer-namespace-roadmap-discovery` and, in part,
-   the overlay decision of `ADR-internal-repository-viewer`; repair every citation of retired IDs.
-4. **Viewer contract evidence stays**: the `viewer` evidence source, Vitest rule tags and `§6.1` remain; only tags
-   of removed rules go.
+   behavior, retiring the rule IDs of removed features (all of §4.4 decision supersession; the §4.5 rules that only
+   describe the book or its search, e.g. `#search`; `#proposed-changes`) per the document model's retirement rules;
+   rewrite §2.1/§4.2 overlay text; retire `UC-read-decision-supersession`, `UX-decision-supersession` and the
+   supersession part of `UX-view-decision` (retire it if nothing else remains); record the reversal in a new ADR
+   superseding `ADR-viewer-indexed-decision-supersession` and, in part, the Planning-overlay decision of
+   `ADR-internal-repository-viewer`; repair every citation of retired IDs (e.g. `ADR-living-spec-lifecycle-status`).
+4. **Viewer contract evidence stays**: the `viewer` evidence source and Vitest rule tags remain; only tags of retired
+   rules go.
 5. **Remaining viewer code-sweep findings** (materials/findings.md) are applied to what survives: V1 (fix theme
-   persistence so a saved theme is restored), V2, V3, V4, V6 (only for remaining sites), V11, V12/V13 if their code
-   survives; V10/X6: declare the viewer's direct `devkit-dist` and `devkit-advisory` dependencies and keep its
-   `devkit-agt` dependency. V5, V7, V8, V9 disappear with their features.
-
+   persistence so a saved theme is restored), V2, V3, V4, V5 (roadmap: suppress only 404 blob errors), V6, V7,
+   V11, V12, V13 if its code survives, V9 (remove the hidden sr-only "AI Assistant Instructions" block from the
+   Dashboard and its pinning test); V10/X6: declare the viewer's direct `devkit-dist` and `devkit-advisory`
+   dependencies, keep `devkit-agt`. V8 and X7 stay report-only.
 
 ## 2. User Stories
 
@@ -61,11 +55,13 @@ feature that collects documents across the repository.
 
 ## 3. Non-Goals
 
-1. **No replacement**: no server-side index, search or dashboard replaces what is removed.
-2. **No change outside the viewer's behavior**: `devkit docs`, roadmap and milestone commands, and the handbook
+1. **No replacement**: no server-side search or other view replaces what is removed.
+2. **Kept features unchanged**: Dashboard, Roadmap, Proposals/Specs, Files, references panel and handbook keep
+   their behavior apart from the code-sweep fixes of Decision 5.
+3. **No change outside the viewer's behavior**: `devkit docs`, roadmap and milestone commands, and the handbook
    generator are unchanged.
-3. **History stays**: completed specs, `docs/materials/` and superseded ADR bodies keep their text.
-4. **No general cleanup** outside `packages/devkit-viewer/` and the documents that describe it; the code-cleanup
+4. **History stays**: completed specs, `docs/materials/` and superseded ADR bodies keep their text.
+5. **No general cleanup** outside `packages/devkit-viewer/` and the documents that describe it; the code-cleanup
    unit owns the rest.
 
 ## 4. Acceptance Criteria & Behavioral Contracts
