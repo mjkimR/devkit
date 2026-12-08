@@ -16,7 +16,7 @@ targets:
 
 # Living Spec targets for `SPEC-orchestration-guidance`
 
-These drafts apply the user's settled decisions (`proposal.md` Planning decisions, historical Git `27cba0dfb31a492034ec737da261b4579496e36b:docs/proposals/PROP-orchestration-guidance/envelopes/answer-01.yaml` and
+These drafts apply the user's settled decisions (the Planning decisions of historical Git `27cba0dfb31a492034ec737da261b4579496e36b:docs/proposals/PROP-orchestration-guidance/proposal.md`, historical Git `27cba0dfb31a492034ec737da261b4579496e36b:docs/proposals/PROP-orchestration-guidance/envelopes/answer-01.yaml` and
 historical Git `27cba0dfb31a492034ec737da261b4579496e36b:docs/proposals/PROP-orchestration-guidance/envelopes/answer-02.yaml`): `ADR-orchestration-stance-as-docs-skill`, `ADR-skill-context-prerequisite-switch`,
 `MAT-orchestration-layer-map` and `MAT-orchestration-guidance-moonshot`.
 
@@ -115,7 +115,7 @@ The managed path is the citation form because the worker contracts load skills b
 Claude Code. The worker contracts' citation keeps their delegation inside the existing Host → worker → leaf depth
 limit. A worker
 that decomposes a large activity into leaves stays allowed where its contract already allows delegation. This
-proposal leaves the between-wave verification paragraph of `spec-orchestrate` and `CAP-DLV-delivery-workflows`
+spec leaves the between-wave verification paragraph of `spec-orchestrate` and `CAP-DLV-delivery-workflows`
 rules 22 and 24 to `PROP-wave-verification-tiers`.
 
 `MAT-orchestration-layer-map` §3, items 1-4, lists the restatements found at HEAD `48489abd8`. In item 1, only the
@@ -216,9 +216,9 @@ none of its bundle's context (an authoring asset: Development applies `agent-ass
   `CAP-DIST-context-and-playbooks` section 2, which the drafts above change; its "Bundle source files MUST NOT receive
   the prerequisite" line still holds. `ARCH-05-4-distribution-components` mentions invocation settings only in the
   template rendering order, which the switch does not change.
-- `CAP-DLV-delivery-workflows` and `CAP-DLV-spec-bundles`: the wave rules are unchanged by this proposal.
+- `CAP-DLV-delivery-workflows` and `CAP-DLV-spec-bundles`: the wave rules are unchanged by this spec.
 - Design, domain and operations: `DESIGN-spec-wave-execution` and `OPS-spec-wave-recovery` describe wave verification
-  and recovery, which this proposal leaves to `PROP-wave-verification-tiers`. Neither mentions delegation or
+  and recovery, which this spec leaves to `PROP-wave-verification-tiers`. Neither mentions delegation or
   parallel launch, as a search of both bodies confirms. `DOMAIN-bundle-selection-and-installation` names no individual
   skill, and one more skill in `docs:core` changes no selection or installation concept. No other design, domain or
   operations document covers agent guidance assets.
