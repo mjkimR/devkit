@@ -1,0 +1,40 @@
+kind: reverify
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-08T06:04:14.398279Z'
+status: completed
+review: challenger-01.yaml
+summary: 'All five round-1 findings folded: stance scoped to the task''s receiving agent with a scope draft and anchor test; spec citation forbids restatement while every spec addition stays; guidance-block condition; anchor phrases and citation phrase testable; Development re-runs the restatement scan on its base.'
+findings:
+- issue: The always-on stance reaches subagents and tells leaves to delegate; docs-only installations have no nesting depth limit
+  evidence: docs/proposals/PROP-orchestration-guidance/target-docs.md:41; packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/subagents/implementer.md:42; packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/subagents/role-worker.md:10,34; packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-orchestrate/SKILL.md.jinja:28
+  failure_condition: A scout, reviewer or role-worker in a docs-only installation or on a Codex emulated route reads the stance and fans out again, giving recursive spawning and conflicting instructions for implementer
+  suggested_action: Scope the stance to the agent that received the user's task (a subagent follows its own assignment) with a draft clause and a test
+  resolution: resolved
+  severity: P2
+- issue: The CAP-HARN draft's closed "keep only" list omits spec additions the layer map keeps (Tier A/B/C, sync-output admission, emergency commit, git-operator split, implementer no-delegation, delegation depth limit)
+  evidence: docs/proposals/PROP-orchestration-guidance/target-docs.md:58-60; docs/proposals/PROP-orchestration-guidance/materials/20261208-orchestration-layer-map.md:46-48; packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-orchestrate/SKILL.md.jinja:28
+  failure_condition: A literal reading deletes the depth limit or the git-operator split, weakening spec safety
+  suggested_action: Reword to forbid restating the base's generic points while every spec-layer addition stays, with examples
+  resolution: resolved
+  severity: P2
+- issue: The CAP-DOCS draft says every installation, but guidance_block = false writes fragments nowhere
+  evidence: docs/proposals/PROP-orchestration-guidance/target-docs.md:25-27; docs/capabilities/distribution/CAP-DIST-manifest-spec.md:73-79
+  failure_condition: The rule is false for opted-out projects and a test written to it fails
+  suggested_action: Add WHERE the guidance block is enabled
+  resolution: resolved
+  severity: P3
+- issue: The wording and citation drafts have no mechanical check
+  evidence: docs/proposals/PROP-orchestration-guidance/target-docs.md:29-37,55-60; docs/proposals/PROP-orchestration-guidance/decisions/PADR-orchestration-stance-in-docs-guidance.md:68-70
+  failure_condition: Rewording that drops a clause, or a missing citation, passes every test
+  suggested_action: Fix required anchor phrases and a citation token, and test for them
+  resolution: resolved
+  severity: P3
+- issue: The restatement sweep is pinned to HEAD 48489abd8, while the sibling adds new split restatements to files this proposal edits
+  evidence: docs/proposals/PROP-wave-verification-tiers/proposal.md:96-98; docs/proposals/PROP-orchestration-guidance/materials/20261208-orchestration-layer-map.md:39-44; docs/proposals/PROP-orchestration-guidance/proposal.md:109-111
+  failure_condition: If the sibling lands first, its new restatements violate the CAP-HARN draft unnoticed
+  suggested_action: Development re-runs the restatement scan on its landed base instead of using the fixed list
+  resolution: resolved
+  severity: P3
+checks: {}

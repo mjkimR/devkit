@@ -1,0 +1,10 @@
+kind: feedback
+stage: collect-feedback
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-08T06:04:57.803423Z'
+status: completed
+summary: 'Swept the first Planning turn (scouts, moonshot, challenger, records, git diff): recorded FB-moonshot-adopted-count-timing; no duplicates.'
+findings: []
+checks:
+  swept: PASS recorded=1 duplicates=0
