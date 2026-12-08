@@ -14,9 +14,9 @@ from typing import Any
 
 from devkit.advisory import AdvisoryError
 
+from devkit_dist.base.invocation import AGENT_INVOCATION
 from devkit_dist.features.distribution.models.drift import Drift
 from devkit_dist.features.distribution.models.unprojected import Unprojected
-from devkit_dist.features.project.models.invocation import AGENT_INVOCATION
 from devkit_dist.features.project.models.receipt import (
     AssetRecord,
     OverrideRecord,
@@ -351,7 +351,7 @@ class OverrideChange:
 
 @dataclass(frozen=True)
 class ConfigurationReport:
-    """``devkit config show --effective``: effective checkout preferences and their sources.
+    """``devkit config show``: effective checkout preferences and their sources.
 
     ``notices``: warnings that change no exit code (an unsupported ``[presentation] language`` resolved to ``en``).
     """

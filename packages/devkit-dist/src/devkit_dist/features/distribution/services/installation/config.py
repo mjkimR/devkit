@@ -29,6 +29,7 @@ from devkit.advisory import AdvisoryError
 from tomlkit.exceptions import TOMLKitError
 
 from devkit_dist.base.errors import ConfigError
+from devkit_dist.base.invocation import devkit_command
 from devkit_dist.features.distribution.models.content import Content
 from devkit_dist.features.distribution.models.errors import SelectionError
 from devkit_dist.features.distribution.models.settings import AGENT_NAMES, DEFAULT_PRESET, SLUG
@@ -57,7 +58,6 @@ from devkit_dist.features.project import (
     development_approach,
     playbook_value,
 )
-from devkit_dist.features.project.models.invocation import devkit_command
 from devkit_dist.features.project.repositories.local_config import (
     EffectiveConfig,
     effective_config,

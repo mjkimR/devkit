@@ -28,7 +28,7 @@ from devkit_docs.features.evidence.services.status import (
     scoped_status,
 )
 from devkit_docs.features.evidence.usecases.collect import CollectEvidenceUseCase
-from devkit_docs.utils.paging import page
+from devkit_docs.utils.paging import check_page, page
 
 
 @dataclass(frozen=True)
@@ -134,15 +134,6 @@ def _counts(rules: Sequence[RuleEvidence]) -> dict[str, int]:
 
 
 Selected = tuple[Document, Rule, bool]
-
-
-def _check_page(limit: int, offset: int) -> None:
-    if limit < 0 or offset < 0:
-        raise ArgumentError(
-            f"--limit {limit} --offset {offset}: must not be negative",
-            target_files=["--limit", "--offset"],
-            fix="Pass --limit 0 or more (0 returns every rule) and --offset 0 or more",
-        )
 
 
 def _check_statuses(statuses: Sequence[str]) -> None:
@@ -276,7 +267,7 @@ class EvidenceReportUseCase(BaseUseCase):
         limit: int,
         statuses: Sequence[str] = (),
     ) -> EvidenceReport:
-        _check_page(limit, offset)
+        check_page(limit, offset, item="rule")
         _check_statuses(statuses)
         index = DocumentIndex.load(root)
         candidates = _ordered(_select(index, ids))

@@ -37,7 +37,7 @@ from devkit_agt.features.worktree import (
 )
 
 if TYPE_CHECKING:
-    from devkit_agt.features.integration.usecases.service import IntegrationService, _Record
+    from devkit_agt.features.integration.usecases.service import IntegrationService, Record
 
 
 PULL_REQUEST_NOT_FF_FIX = (
@@ -276,11 +276,11 @@ def _validate(service: IntegrationService, result: IntegrationResult, *, merged:
     )
     done = {name for name, state in result.cleanup_steps.items() if state == "completed"}
     providers.revalidate_cleanup(
-        request, service._context(result), done, changed="Cleanup extension installation changed"
+        request, service.context(result), done, changed="Cleanup extension installation changed"
     )
 
 
-def execute(service: IntegrationService, record: _Record) -> IntegrationResult:
+def execute(service: IntegrationService, record: Record) -> IntegrationResult:
     result, request, root = record.result, record.result.request, service.root
     plan, repository, port = request.context.finish, request.repository, _port(service)
     assert repository is not None
@@ -472,11 +472,11 @@ def execute(service: IntegrationService, record: _Record) -> IntegrationResult:
                     delete_branch=plan.delete_branch,
                     before_step=before_step,
                 )
-                service._finalized(record)
+                service.finalized(record)
             _validate(service, result, merged=True, finalized=True)
             operation = "post_finish"
             # The local route's loop: an incomplete scope is a warning, later scopes still run.
-            service._run_cleanup(result, service._context(result))
+            service.run_cleanup(result, service.context(result))
     except (AdvisoryError, OSError, ValueError, KeyError) as exc:
         error = exc if isinstance(exc, AdvisoryError) else _error("INTEGRATION_STEP_UNKNOWN", str(exc))
         result.errors.append(error)

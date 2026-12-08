@@ -14,15 +14,6 @@ model_wheel_path() {
     }
 }
 
-# The [project] version of one pyproject.toml.
-project_version() {
-    awk -F'"' '
-        /^\[/ { in_project = ($0 == "[project]") }
-        in_project && /^version[[:space:]]*=/ { print $2; found = 1; exit }
-        END { if (!found) exit 1 }
-    ' "$1"
-}
-
 # The [project] name of one pyproject.toml.
 project_name() {
     awk -F'"' '

@@ -256,7 +256,7 @@ assets = ["staged-file-limit"]
 | --- | --- |
 | Wheel installed, bundle not selected | Gate absent |
 | Bundle selected, synchronized | Gate loaded; runs if enabled |
-| Receipt lists a gate file the disk lacks, or the file differs from its recorded hash | Blocking stages fail with `ASSET_FILE_INVALID` (the core error, passed through); fix `devkit sync`, or `devkit override create <bundle>:<asset>` to keep a deliberate edit |
+| Receipt lists a gate file the disk lacks, or the file differs from its recorded hash | Blocking stages fail with `ASSET_FILE_INVALID` (the core error, passed through); fix `uv run devkit sync`, or `uv run devkit override create <bundle>:<asset>` to keep a deliberate edit |
 | Receipt is malformed or lists a path outside the project | Blocking stages fail with `RECEIPT_INVALID` (restore the receipt from version control, then `devkit sync`) |
 | Gate package fails to import, or two gates share an id | Blocking stages fail with `GATE_LOAD_FAILED` |
 

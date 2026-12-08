@@ -13,7 +13,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from devkit.advisory import AdvisoryError
 
 from ..models.errors import EvidenceChanged, InputError, ReportMismatch, RunDrifted, SecretFound
-from ..models.records import PLAYBOOKS, HistoryResult, canonical, digest, published_record
+from ..models.records import OUTCOMES, PLAYBOOKS, HistoryResult, canonical, digest, published_record
 from ..repositories.local import read_record, write_record
 from ..repositories.snapshot import capture
 
@@ -141,7 +141,7 @@ def finish(
     report_path = Path(record["report"]["path"])
     if report is not None and report.resolve() != report_path:
         raise ReportMismatch("finish --report differs from the intake report")
-    if outcome not in ("completed", "failed", "interrupted"):
+    if outcome not in OUTCOMES:
         raise InputError("Invalid run outcome")
     try:
         snapshot, _ = capture(Path(record["comparison"]["root"]), record["comparison"]["excluded"])

@@ -3,7 +3,7 @@
 from pathlib import Path
 
 from devkit_core.core import ArgumentError
-from devkit_dist.features.project.models.invocation import AGENT_INVOCATION as DEVKIT
+from devkit_dist.base.invocation import AGENT_INVOCATION as DEVKIT
 from devkit_docs.features.documents import DocumentIndex, living_status, milestone_path_valid
 from devkit_docs.features.documents.models.ids import Kind
 from devkit_docs.features.documents.repositories.config import read_docs_config

@@ -563,16 +563,14 @@ def test_handoff_pins_reviewed_commit_before_setup_when_base_moves(accepted_hand
         git(base, "commit", "--allow-empty", "-q", "-m", "advance while checking remote branches")
         return notices
 
-    def capture_setup(path, setup, project, notices, *, before_step=None):
-        if before_step is not None:
-            before_step("sync")
+    def capture_setup(path, setup, project, notices):
         setup_heads.append(git(path, "rev-parse", "HEAD"))
         # The fixture has no setup command; copy its locked managed assets without invoking unrelated CLI work.
         shutil.copytree(repo / ".devkit/managed", path / ".devkit/managed")
         return None, True
 
     monkeypatch.setattr(lifecycle, "_refuse_existing", move_during_remote_check)
-    monkeypatch.setattr(lifecycle, "_prepare", capture_setup)
+    monkeypatch.setattr(lifecycle, "prepare_worktree", capture_setup)
     result = HandoffUseCase(repo).execute("idea", "medium")
     assert result["status"] == "handed_off", result
     assert setup_heads == [reviewed]

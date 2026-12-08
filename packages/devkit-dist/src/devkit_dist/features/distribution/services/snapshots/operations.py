@@ -9,6 +9,7 @@ from typing import Any
 from devkit_core.base.errors import UnsafePathError
 from devkit_core.core.paths import normalize_relpath
 
+from devkit_dist.base.invocation import devkit_command
 from devkit_dist.features.distribution.models.settings import PROTECTED_ROOTS
 from devkit_dist.features.distribution.models.snapshots import (
     SnapshotCandidate,
@@ -99,10 +100,10 @@ def result(
             {"code": "SNAPSHOT_REINSTALL_PACKAGE", "command": f"uv sync --reinstall-package {shlex.quote(package)}"}
         )
     actions.extend(
-        {"code": "SNAPSHOT_DESELECT_REMOVED", "command": f"uv run devkit remove {shlex.quote(name)}"}
+        {"code": "SNAPSHOT_DESELECT_REMOVED", "command": devkit_command(f"remove {shlex.quote(name)}")}
         for name in removed
     )
-    actions.append({"code": "SNAPSHOT_SYNC", "command": "uv run devkit sync"})
+    actions.append({"code": "SNAPSHOT_SYNC", "command": devkit_command("sync")})
     return SnapshotResult(
         status=status,
         code=f"BUNDLE_SNAPSHOT_{status.upper()}",

@@ -12,6 +12,7 @@ from devkit_core.base.errors import UnsafePathError
 from devkit_core.core.paths import normalize_relpath
 from devkit_core.core.plugins import PluginPackage, check_plugin_modules
 
+from devkit_dist.base.invocation import devkit_command
 from devkit_dist.features.distribution.models.content import is_by_product, normal_mode
 from devkit_dist.features.distribution.models.errors import BundleError, SelectionError
 from devkit_dist.features.distribution.models.settings import AGENT_NAMES, PROTECTED_ROOTS, SLUG
@@ -34,7 +35,6 @@ from devkit_dist.features.distribution.services.bundles.templates import (
 )
 from devkit_dist.features.distribution.services.bundles.workflows import read_workflow_header, workflow_entry
 from devkit_dist.features.host import HookDefinitionError, read_hook
-from devkit_dist.features.project.models.invocation import devkit_command
 from devkit_dist.features.project.repositories.receipt import CONFIG_PATH
 
 KINDS = frozenset(

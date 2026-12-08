@@ -16,6 +16,7 @@ from devkit_core.base.errors import ArgumentError
 from devkit_core.base.usecase import BaseUseCase
 from devkit_core.core.git import repository_facts, tracked_paths
 
+from devkit_dist.base.invocation import devkit_command
 from devkit_dist.features.distribution.models.content import Content, json_content, same_content, signature
 from devkit_dist.features.distribution.models.errors import (
     BundleAutoSelectedNotice,
@@ -88,13 +89,14 @@ from devkit_dist.features.distribution.services.installation.workspace import (
     snapshot,
 )
 from devkit_dist.features.distribution.services.subagents import validate_role_overrides
-from devkit_dist.features.project.models.invocation import devkit_command
+from devkit_dist.features.host import CodexAdapter
 from devkit_dist.features.project.repositories.local_config import LOCAL_CONFIG_PATH, read_effective_config
 from devkit_dist.features.project.repositories.project import git_toplevel, require_devkit_root
 from devkit_dist.features.project.repositories.receipt import (
     CONFIG_PATH,
     MANAGED_PATH,
     RECEIPT_PATH,
+    SYNC_COMMAND,
     AssetRecord,
     FileRecord,
     OverrideRecord,
@@ -106,7 +108,6 @@ from devkit_dist.features.project.repositories.receipt import (
 from devkit_dist.features.project.services.presentation import language_notices, resolve_language
 
 TOOL_PACKAGE = "devkit-dist"
-SYNC_COMMAND = devkit_command("sync")
 EDITED_FILES = "managed files were edited"
 UNOWNED_FILE_FIX = f"Move each unowned file out of the way (or delete it), then run `{SYNC_COMMAND}`"
 
@@ -726,7 +727,8 @@ def _restores_only(
             _restores(item, previous.file_records, deployed)
             or (
                 item.action == "create"
-                and item.path in {".codex/hooks.json" for record in previous.host_hooks if record.host == "codex"}
+                and item.path == CodexAdapter.config_path
+                and any(record.host == CodexAdapter.name for record in previous.host_hooks)
             )
             for item in actions
         )

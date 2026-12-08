@@ -16,6 +16,7 @@ from devkit_core.core import LockHeldError as CoreLockHeldError
 from devkit_core.core import UnsafePathError, atomic_write_bytes, file_lock
 from devkit_core.core.logs import get_logger
 
+from devkit_dist.base.invocation import AGENT_INVOCATION
 from devkit_dist.features.distribution.models.content import Content, json_content
 from devkit_dist.features.distribution.models.errors import (
     LockHeldError,
@@ -32,7 +33,6 @@ from devkit_dist.features.distribution.services.installation.workspace import (
     project_path,
     snapshot,
 )
-from devkit_dist.features.project.models.invocation import AGENT_INVOCATION
 from devkit_dist.features.project.models.strict_json import DuplicateKeyError, strict_json_loads
 
 logger = get_logger(__name__)

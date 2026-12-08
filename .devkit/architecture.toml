@@ -47,7 +47,6 @@ public_modules = [
     "devkit_dist.features.project.usecases.configuration",
     "devkit_dist.features.project.models.receipt",
     "devkit_dist.features.project.models.strict_json",
-    "devkit_dist.features.project.models.invocation",
     "devkit_dist.features.project.models.templates",
     "devkit_dist.features.project.repositories.project",
     "devkit_dist.features.project.repositories.receipt",
@@ -242,28 +241,23 @@ reason = 'Select the workspace from an invocation path; this is transport bootst
 
 [[usecase_exceptions]]
 source = 'devkit_docs.features.documents.cli.commands'
-target = 'devkit_docs.features.documents.usecases.browse._feedback_fields'
+target = 'devkit_docs.features.documents.usecases.browse.feedback_fields'
 reason = 'Project already-loaded feedback fields for CLI output without I/O.'
 
 [[usecase_exceptions]]
 source = 'devkit_docs.features.documents.cli.commands'
-target = 'devkit_docs.features.documents.usecases.browse._overlay_fields'
+target = 'devkit_docs.features.documents.usecases.browse.overlay_fields'
 reason = 'Project the status overlay fields of an already-loaded document for CLI output without I/O.'
 
 [[usecase_exceptions]]
 source = 'devkit_docs.features.documents.cli.commands'
-target = 'devkit_docs.features.documents.usecases.browse._proposal_fields'
+target = 'devkit_docs.features.documents.usecases.browse.proposal_fields'
 reason = 'Project already-loaded proposal fields for CLI output without I/O.'
 
 [[usecase_exceptions]]
 source = 'devkit_docs.features.documents.cli.commands'
-target = 'devkit_docs.features.documents.usecases.browse._shown_status'
+target = 'devkit_docs.features.documents.usecases.browse.shown_status'
 reason = 'Choose the display status of an already-loaded document without I/O.'
-
-[[usecase_exceptions]]
-source = 'devkit_spec.features.entrypoints.cli.commands'
-target = 'devkit_spec.features.entrypoints.usecases.derive._check_options'
-reason = 'Validate mutually exclusive CLI option combinations without I/O.'
 
 [[usecase_exceptions]]
 source = 'devkit_spec.features.scope.cli.commands'

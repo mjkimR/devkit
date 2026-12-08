@@ -34,7 +34,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from devkit.advisory import Actor, AdvisoryError
-from devkit_dist.features.project.models.invocation import devkit_command
+from devkit_dist.base.invocation import devkit_command
 
 from devkit_agt.features.gate.models.base import BaseGate
 from devkit_agt.features.gate.models.contracts import GateContext, GateResult, Stage, more_line

@@ -46,6 +46,7 @@ from devkit_docs.base.errors import (
 from devkit_docs.base.layout import anchor_of, is_spec_anchor
 from devkit_docs.features.documents.models.ids import is_rule_slug, rule_id, split_citation
 from devkit_docs.features.documents.models.kinds import Kind, definition, definitions
+from devkit_docs.features.documents.models.milestones import MILESTONE_ARCHIVED_STATUSES
 from devkit_docs.features.documents.models.model import BODY, Document, Reference, Rule
 from devkit_docs.features.documents.models.parse import parse_document
 from devkit_docs.features.documents.repositories.memo import (
@@ -234,7 +235,7 @@ class DocumentIndex:
         index.documents.sort(key=lambda document: document.path)
         specs = {d.path: d for d in index.documents if is_spec_anchor(d.path)}
         for document in index.documents:
-            if document.kind is Kind.MILESTONE and document.status.lower() in {"done", "dropped"}:
+            if document.kind is Kind.MILESTONE and document.status.lower() in MILESTONE_ARCHIVED_STATUSES:
                 index.historical.add(document.path)
             anchor = anchor_of(document.path)
             spec = specs.get(anchor) if anchor else None

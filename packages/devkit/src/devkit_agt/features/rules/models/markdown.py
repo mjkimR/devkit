@@ -34,9 +34,9 @@ carries its ``task``. ``count_tasks`` counts exactly those, so a rule that
 reasons about task completion and a workflow check that gates on it agree on
 what a task is.
 
-``prose_lines`` and ``fenced_lines`` are the fence-only views (comment and
-indented lines count as prose) that link extraction and citations use, and
-``code_spans`` the inline code of a prose line. ``closing_run`` and
+``prose_lines`` is the fence-only view (comment and indented lines count as
+prose) that link extraction uses, and ``code_spans`` the inline code of a prose
+line. ``closing_run`` and
 ``closes_later`` are the inline-span continuation test ``scan`` applies, for a
 reader that masks spans of its own (devkit-docs' reference masker).
 
@@ -135,17 +135,9 @@ def _code_span_end(line: str, start: int) -> int:
     end = start
     while end < len(line) and line[end] == "`":
         end += 1
-    width, index = end - start, end
-    while index < len(line):
-        if line[index] != "`":
-            index += 1
-            continue
-        run = index
-        while index < len(line) and line[index] == "`":
-            index += 1
-        if index - run == width:
-            return index
-    return -1
+    width = end - start
+    close = closing_run(line, end, "`", width)
+    return -1 if close < 0 else close + width
 
 
 _HEADING_START = re.compile(r"^ {0,3}#{1,6}(?:[ \t]|$)")
@@ -359,16 +351,6 @@ def prose_lines(text: str, *, first_line: int = 1) -> Iterator[tuple[int, str]]:
     )
 
 
-def fenced_lines(text: str, *, first_line: int = 1) -> Iterator[tuple[int, str]]:
-    """``(line_number, line)`` for every line of ``text`` inside fenced code blocks, delimiter lines excluded.
-
-    An unclosed fence runs to the end of ``text``, as in CommonMark.
-    """
-    return (
-        (scanned.number, scanned.line) for scanned in scan(text, first_line=first_line) if scanned.kind is LineKind.CODE
-    )
-
-
 def count_tasks(text: str) -> tuple[int, int]:
     """Return ``(checked, total)`` Markdown checklist items: the ``task`` lines ``scan`` finds.
 
@@ -415,18 +397,15 @@ def _escaped(line: str, index: int) -> bool:
 
 def _code_spans(line: str) -> list[tuple[int, int]]:
     """``(start, end)`` of inline code spans: a backtick run closed by the next run of the same length."""
-    runs = [(m.start(), m.end()) for m in re.finditer(r"`+", line)]
     spans: list[tuple[int, int]] = []
-    index = 0
-    while index < len(runs):
-        start, end = runs[index]
-        width = end - start
-        closer = next((k for k in range(index + 1, len(runs)) if runs[k][1] - runs[k][0] == width), None)
-        if closer is None:
-            index += 1
-            continue
-        spans.append((start, runs[closer][1]))
-        index = closer + 1
+    index = line.find("`")
+    while index >= 0:
+        end = _code_span_end(line, index)
+        if end < 0:
+            end = index + len(line[index:]) - len(line[index:].lstrip("`"))
+        else:
+            spans.append((index, end))
+        index = line.find("`", end)
     return spans
 
 

@@ -9,7 +9,7 @@ from dataclasses import asdict, dataclass, field
 from typing import Any, Protocol
 
 from devkit.advisory import AdvisoryError
-from devkit_dist.features.project.models.invocation import devkit_command
+from devkit_dist.base.invocation import devkit_command
 
 from devkit_agt.features.worktree.models.lifecycle import FinishResult
 from devkit_agt.features.worktree.models.planning import FinishPlan

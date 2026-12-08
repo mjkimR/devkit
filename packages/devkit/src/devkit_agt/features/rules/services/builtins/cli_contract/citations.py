@@ -34,7 +34,7 @@ def extract_citations(text: str) -> list[Citation]:
     """
     found: list[Citation] = []
     fenced: list[tuple[int, str]] = []
-    # One scan serves both views: prose lines (``prose_lines``) and fenced code lines (``fenced_lines``).
+    # One scan serves both views: prose lines (as ``prose_lines``) and fenced code lines (``LineKind.CODE``).
     for scanned in scan(text):
         if scanned.kind is LineKind.CODE:
             fenced.append((scanned.number, scanned.line))

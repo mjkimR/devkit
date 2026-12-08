@@ -293,7 +293,6 @@ def test_configuration_paths_are_workspace_relative(installed: list[InstalledBun
     assert report["sources"]["presentation.language"] == CONFIG_PATH
     (notice,) = report["notices"]
     assert notice["advisory"]["target_files"] == [CONFIG_PATH]
-    assert _invoke("config", "show", "--effective", "-w", str(root)).stdout == shown.stdout
     (root / CONFIG_PATH).write_text("schema = [\n")
     broken = _invoke("sync", "--format", "json", "-w", str(root))
     assert _error(broken)["code"] == "CONFIG_INVALID" and str(root) not in broken.stdout

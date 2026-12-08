@@ -9,6 +9,8 @@ dependencies = [
     "click>=8.1.7",
     "devkit-agt==0.1.7",
     "devkit-docs==0.1.7",
+    "devkit-advisory==0.1.6",
+    "devkit-dist==0.1.6",
 ]
 
 [project.optional-dependencies]
@@ -62,6 +64,8 @@ dev = [
 devkit-core = { workspace = true }
 devkit-agt = { workspace = true }
 devkit-docs = { workspace = true }
+devkit-advisory = { workspace = true }
+devkit-dist = { workspace = true }
 
 [build-system]
 requires = ["hatchling==1.27.0"]

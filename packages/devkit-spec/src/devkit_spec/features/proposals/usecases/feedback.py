@@ -6,12 +6,12 @@ import re
 from pathlib import Path
 
 from devkit_core.core import FrontmatterError
+from devkit_docs.base.layout import FEEDBACK
 from devkit_docs.features.documents import parse_document
 
 from devkit_spec.base.errors import ProposalInvalidError
 from devkit_spec.features.proposals.usecases.scaffold import first_segment_has_letter
 
-FEEDBACK = "feedback"
 STATUSES = frozenset({"open", "promoted", "resolved", "dismissed", "forwarded"})
 _NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*", re.ASCII)
 

@@ -14,7 +14,7 @@ from pathlib import Path
 from devkit.advisory import Actor, AdvisoryError, Level, Retry
 from devkit_core.base.usecase import BaseUseCase
 from devkit_core.core.logs import get_logger
-from devkit_dist.features.project.models.invocation import AGENT_INVOCATION as DEVKIT
+from devkit_dist.base.invocation import AGENT_INVOCATION as DEVKIT
 
 from devkit_spec.base.errors import (
     ScopeRecordInvalidWarning,

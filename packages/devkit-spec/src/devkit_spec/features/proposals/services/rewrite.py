@@ -23,6 +23,7 @@ from pathlib import Path
 from devkit_agt.features.rules import LineKind, LinkRelocation, relocate_links, scan
 from devkit_core.core import FrontmatterError, atomic_write_text
 from devkit_core.core.frontmatter import locate
+from devkit_docs.base.layout import FEEDBACK
 from devkit_docs.features.documents import (
     Document,
     DocumentIndex,
@@ -118,9 +119,6 @@ class RewriteReport:
     unresolved: list[Unresolved] = field(default_factory=list)
 
 
-FEEDBACK_DIRECTORY = "feedback"
-
-
 def completed_bundles(index: DocumentIndex) -> set[str]:
     """Absolute directories of the spec bundles whose ``spec.md`` has ``status: completed``."""
     found = set()
@@ -149,7 +147,7 @@ def markdown_files(root: Path, plan: RelocationPlan, skip: set[str]) -> list[str
                 if not d.startswith(".")
                 and not os.path.islink(os.path.join(current, d))
                 and not plan.contains(os.path.join(current, d))
-                and (current not in skip or d == FEEDBACK_DIRECTORY)
+                and (current not in skip or d == FEEDBACK)
             ]
             if current in skip:
                 continue

@@ -43,8 +43,9 @@ from devkit_agt.features.integration import (
 from devkit_agt.features.worktree import FinishResult, slug_of
 from devkit_core.base.errors import GitError
 from devkit_core.core.git import run_git
-from devkit_dist.features.project.models.invocation import AGENT_INVOCATION as DEVKIT
+from devkit_dist.base.invocation import AGENT_INVOCATION as DEVKIT
 
+from devkit_spec.base.axes import is_sdd_owned
 from devkit_spec.base.errors import PostFinishCleanupNotice, ProposalCleanupWarning, SpecError
 from devkit_spec.base.units import proposal_unit
 from devkit_spec.features.proposals.usecases.prune import PruneProposalsUseCase
@@ -66,7 +67,7 @@ def _has_spec_bundle(base: Path) -> bool:
 
     if read_development_approach(base).approach != "adaptive-dev":
         return False
-    return any(w.startswith("sdd-") for ids in committed_anchors(base, "HEAD").values() for w in ids)
+    return any(is_sdd_owned(ids) for ids in committed_anchors(base, "HEAD").values())
 
 
 def _prune_slug(slug: str) -> str:
@@ -118,12 +119,10 @@ def _sweep(base: Path, worktree: Path) -> list[str | AdvisoryError]:
         released = ReleaseScopeUseCase().execute(session)
         done = [f"released the scope record of {released.task}"] if released.task and not released.already else []
         return [*done, *released.notices]
-    namespace = session.location.namespace
-    records, _ = session.registry.query(namespace, session.deadline)
-    finished = worktree.resolve()
-    expected = {r.task_id: r.revision for r in records if Path(r.worktree).resolve() == finished}
+    expected = _worktree_records(session, base, worktree)
     if not expected:
         return []
+    namespace = session.location.namespace
     results = session.registry.sweep(namespace, True, expected, session.deadline, only=set(expected))
     removed = [result.task_id for result in results if result.verdict is Verdict.REMOVED]
     return [f"removed the scope record of {task}" for task in removed]

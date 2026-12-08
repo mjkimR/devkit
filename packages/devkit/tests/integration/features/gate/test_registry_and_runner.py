@@ -57,7 +57,7 @@ def test_deployed_gate_packages_reads_gate_assets_only(tmp_path: Path) -> None:
     ]
     assert [(e.code, e.message) for e in deployed.errors] == [("ASSET_FILE_INVALID", "gone.py is missing")]
     # A missing file is restored by a sync (a fresh clone or worktree lacks the ignored managed copies): AUTO.
-    assert deployed.errors[0].target_files == ("gone.py",) and deployed.errors[0].fix == "devkit sync"
+    assert deployed.errors[0].target_files == ("gone.py",) and deployed.errors[0].fix == "uv run devkit sync"
     assert deployed.errors[0].mode is ActionMode.AUTO
 
 

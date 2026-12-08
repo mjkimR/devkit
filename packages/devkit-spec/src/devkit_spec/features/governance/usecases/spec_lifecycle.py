@@ -33,7 +33,6 @@ from devkit_spec.features.governance.services.applicability import applies, bind
 RULE_ID = "RULE-spec-lifecycle"
 COMPLETED = "completed"
 RESOLVED = "resolved"
-# A quoted YAML scalar on one line: "..." with backslash escapes, '...' with '' for a quote.
 
 
 @dataclass(frozen=True, slots=True)

@@ -25,15 +25,15 @@ from devkit_agt.features.worktree.models.planning import FinishPlan
 from devkit_agt.features.worktree.repositories.markers import BASE_KEY, MARKER, UNIT_KEY, branch_marker
 from devkit_agt.features.worktree.services.merging import check_identity
 from devkit_agt.features.worktree.usecases.lifecycle import (
-    _check_deletable,
-    _clean,
-    _created,
-    _find,
-    _marked_path,
-    _merged,
-    _query,
     check_branch,
+    check_deletable,
+    clean,
+    created,
+    find_entry,
+    is_merged,
     locate,
+    marked_path,
+    query,
 )
 
 
@@ -48,12 +48,16 @@ def _identity(path: Path) -> tuple[int, int]:
 
 
 def _markers(base: Path, branch: str) -> tuple[str, str, str]:
-    return tuple(branch_marker(base, branch, key) for key in (MARKER, BASE_KEY, UNIT_KEY))  # type: ignore[return-value]
+    return (
+        branch_marker(base, branch, MARKER),
+        branch_marker(base, branch, BASE_KEY),
+        branch_marker(base, branch, UNIT_KEY),
+    )
 
 
 def _deletable(base: Path, branch: str, into: str | None) -> None:
     try:
-        _check_deletable(base, branch, into)
+        check_deletable(base, branch, into)
     except BranchUnpushedError as exc:
         exc.fix = "Keep the branch by setting worktree.delete_branch = false and prepare a new request; resolve upstream synchronization separately under its own authority"
         raise
@@ -90,10 +94,10 @@ def plan_finish(
         )
     if position.branch is None:
         raise BaseDetachedError("local integration requires the base checkout on its target branch")
-    if not _clean(position.base):
+    if not clean(position.base):
         raise BaseDirtyError("the base checkout has uncommitted changes", target_files=[str(position.base)])
-    entry = _find(position, branch)
-    if entry is None and not _created(position.base, branch):
+    entry = find_entry(position, branch)
+    if entry is None and not created(position.base, branch):
         raise NotFoundError("local integration requires a linked worktree or a devkit-marked task branch")
     markers = _markers(position.base, branch)
     if entry is None and markers[1] and markers[1] != position.branch:
@@ -101,13 +105,13 @@ def plan_finish(
             f"the base branch differs from the task's recorded base {markers[1]}; nothing was changed",
             fix=f"git -C {shlex.quote(str(position.base))} switch {markers[1]}, then rerun",
         )
-    path = entry.path if entry else _marked_path(position, branch)
-    if entry and not _clean(path):
+    path = entry.path if entry else marked_path(position, branch)
+    if entry and not clean(path):
         raise DirtyError("the task worktree has uncommitted or untracked changes", target_files=[str(path)])
     source = run_git_text(position.base, "rev-parse", "--verify", f"refs/heads/{branch}^{{commit}}")
     target = target_sha or run_git_text(position.base, "rev-parse", "--verify", "HEAD^{commit}")
-    already = _merged(position.base, source, target)
-    if not already and not (advance and merge_method == "no-ff") and not _merged(position.base, target, source):
+    already = is_merged(position.base, source, target)
+    if not already and not (advance and merge_method == "no-ff") and not is_merged(position.base, target, source):
         raise MergeNotFastForwardError(
             f"{branch} neither contains the target {position.branch} at {target[:12]} nor is contained in it"
         )
@@ -157,7 +161,7 @@ def validate_finish(
         raise ConflictError("Git common directory or target branch changed; prepare a new request")
     head = run_git_text(base, "rev-parse", "--verify", "HEAD^{commit}")
     if merged:
-        if not _merged(base, result or plan.source_sha, head):
+        if not is_merged(base, result or plan.source_sha, head):
             raise ConflictError(
                 "the target no longer contains the integrated result; inspect Git state and prepare a new request"
             )
@@ -165,16 +169,16 @@ def validate_finish(
         raise ConflictError(
             "target SHA changed outside the approved transition; inspect Git state and prepare a new request"
         )
-    if not _clean(base):
+    if not clean(base):
         raise BaseDirtyError("the base checkout changed during integration", target_files=[plan.base])
     if finalized:
-        source = _query(base, "rev-parse", "--verify", "--quiet", f"refs/heads/{plan.branch}^{{commit}}")
+        source = query(base, "rev-parse", "--verify", "--quiet", f"refs/heads/{plan.branch}^{{commit}}")
         if (plan.delete_branch and source is not None) or (not plan.delete_branch and source != plan.source_sha):
             raise ConflictError(
                 "finalized source branch changed or was recreated; preserve it and prepare a new request"
             )
         if plan.worktree_identity is not None and (
-            _find(position, plan.branch) is not None or Path(plan.path).exists()
+            find_entry(position, plan.branch) is not None or Path(plan.path).exists()
         ):
             raise ConflictError("a finalized worktree target reappeared; preserve it and prepare a new request")
         return
@@ -184,14 +188,14 @@ def validate_finish(
         raise ConflictError("task branch markers changed; prepare a new request")
     if run_git_text(base, "for-each-ref", "--format=%(upstream)", f"refs/heads/{plan.branch}") != plan.source_upstream:
         raise ConflictError("source upstream changed; prepare a new request")
-    entry = _find(position, plan.branch)
+    entry = find_entry(position, plan.branch)
     if plan.worktree_identity is not None:
         if removed:
             if entry is not None or Path(plan.path).exists() or Path(plan.path).is_symlink():
                 raise ConflictError("a removed worktree target was recreated; preserve it and prepare a new request")
         elif entry is None or str(entry.path) != plan.path or _identity(entry.path) != plan.worktree_identity:
             raise ConflictError("worktree identity changed; prepare a new request")
-        elif not _clean(entry.path):
+        elif not clean(entry.path):
             raise DirtyError(
                 "the approved worktree is dirty; preserve it and inspect its changes", target_files=[plan.path]
             )

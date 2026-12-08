@@ -1,0 +1,30 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-08T04:43:05.071658Z'
+status: completed
+review: review-01.yaml
+summary: 'PASS: the implementer verified both fixes; the drifted-asset fix is built with devkit_command and its exact text is asserted, and the three reference rows state uv run devkit sync.'
+findings:
+- issue: 'DI1 is incomplete: `_asset_file_fix` in project/repositories/receipt.py still builds bare `devkit sync` and `devkit override create ...` fix text.'
+  evidence: packages/devkit-dist/src/devkit_dist/features/project/repositories/receipt.py:326-332; raised as the ASSET_FILE_INVALID fix at receipt.py:392
+  failure_condition: A receipt-listed rule or gate file that differs from its recorded hash gets a fix naming bare `devkit sync`, against AC-07 and ADR-keep-uv-run-as-the-agent-facing-devkit-invocation, while the missing-file branch says `uv run devkit sync`.
+  suggested_action: Build both strings with devkit_command and add a test asserting the drifted-file fix text.
+  resolution: resolved
+  severity: P2
+- issue: Reference rows that state the literal fix of a missing managed file still say `devkit sync` after DI1.
+  evidence: docs/development/reference/gate.md:73; docs/development/reference/core.md:17; docs/development/reference/rules.md:286
+  failure_condition: An agent expects the [FIX] line `devkit sync` while the code emits `uv run devkit sync`.
+  suggested_action: Write the fix value in those three rows as `uv run devkit sync`.
+  resolution: resolved
+  severity: P3
+assumptions:
+- 'Verified by the implementer (development worker) at medium effort; no repeat reviewer call: the fix is narrow and its correctness is asserted by a strengthened test'
+checks:
+  tests: PASS test_receipt.py 70 passed; just test-affected --base cae471b00 mode=full 7842 passed, 4 skipped
+  lint: PASS just lint-check exit 0; pyright receipt.py 0 errors
+diff_scope:
+  base: cae471b00cb03bf96a35794151de9827e2ada002
+  head: 3a2cd583d08b299e7ae7f8f2fdd91b983bbcbaba
+activity_effort: medium

@@ -27,7 +27,7 @@ from devkit_dist.adapters.cli import (
     resolve_root,
     workspace_option,
 )
-from devkit_dist.features.project.models.invocation import devkit_command
+from devkit_dist.base.invocation import devkit_command
 
 from devkit_agt.features.generated.models.errors import StaleError
 from devkit_agt.features.generated.models.listing import LISTED, unlisted

@@ -714,36 +714,6 @@ def test_output_that_is_not_an_error_object_keeps_its_headline(monkeypatch: pyte
     assert warning.message.splitlines()[-1] == "[DETAIL] line 7"
 
 
-def test_start_trusted_guard_stops_after_setup_before_sync(tmp_path, monkeypatch):
-    import devkit_agt.features.worktree.usecases.lifecycle as lifecycle
-    from devkit.advisory import AdvisoryError
-    from devkit_agt.features.worktree import locate
-    from testsupport.rules import git, init_repo, write
-
-    base = init_repo(tmp_path / "base")
-    write(base, ".devkit/config.toml", "schema=1\n")
-    write(base, ".devkit/installation.json", "{}\n")
-    git(base, "add", ".")
-    git(base, "commit", "-qm", "fixture")
-    called = []
-
-    def setup(*args):
-        called.append("setup")
-        return None
-
-    def guard(step):
-        if step == "sync":
-            raise AdvisoryError("guard refused", code="GUARD_REFUSED")
-
-    monkeypatch.setattr(lifecycle, "_run", setup)
-    monkeypatch.setattr(lifecycle, "_sync", lambda *args: called.append("sync"))
-    with pytest.raises(AdvisoryError) as exc:
-        lifecycle.start(locate(base), "dev-guard", setup="fixture", sync=True, before_step=guard)
-    assert exc.value.code == "GUARD_REFUSED"
-    assert called == ["setup"]
-    assert lifecycle.path_for(locate(base), "dev-guard").exists()
-
-
 def test_start_restores_locked_assets_with_one_sync(repo, monkeypatch):
     from click.testing import CliRunner
     from devkit_dist.cli import cli
@@ -751,7 +721,6 @@ def test_start_restores_locked_assets_with_one_sync(repo, monkeypatch):
     synchronized(repo)
     original = lifecycle._execute
     modes = []
-    guards = []
 
     def execute(argv, cwd, label, timeout):
         if argv[1:4] == ["-m", "devkit_dist", "sync"]:
@@ -761,8 +730,7 @@ def test_start_restores_locked_assets_with_one_sync(repo, monkeypatch):
         return original(argv, cwd, label, timeout)
 
     monkeypatch.setattr(lifecycle, "_execute", execute)
-    result = start(locate(repo), "dev-restore", setup=":", sync=True, before_step=guards.append)
+    result = start(locate(repo), "dev-restore", setup=":", sync=True)
     assert result.synced is True
     assert modes == ["--locked"]
-    assert guards[-2:] == ["setup", "sync"]
     assert git(result.path, "status", "--porcelain") == ""

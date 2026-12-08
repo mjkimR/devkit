@@ -57,7 +57,6 @@ from typing import Any
 
 import click
 from devkit.advisory import Actor, AdvisoryError, ExitCode, Retry
-from devkit_core.core import run_git
 from devkit_dist.adapters.cli import (
     FORMAT_OPTION,
     boundary,
@@ -605,11 +604,8 @@ def report_cmd(slug: str, source_sha: str | None, workspace_root: str | None, ou
     """Print the proposal review report template for SLUG."""
     from devkit_spec.features.proposals.usecases.report import ReportTemplateUseCase
 
-    root = resolve_root(workspace_root)
-    if source_sha is None:
-        source_sha = run_git(root, "rev-parse", "HEAD").decode().strip()
-    text = ReportTemplateUseCase().execute(root, slug, source_sha)
+    report = ReportTemplateUseCase().execute(resolve_root(workspace_root), slug, source_sha)
     if is_json(output_format):
-        echo_json({"proposal": f"PROP-{slug}", "source_sha": source_sha, "report": text})
+        echo_json({"proposal": f"PROP-{slug}", "source_sha": report.source_sha, "report": report.text})
     else:
-        click.echo(text, nl=False)
+        click.echo(report.text, nl=False)

@@ -24,13 +24,13 @@ def test_copy_before_setup_and_independent_snapshot(repo: Path, monkeypatch: pyt
     source.chmod(0o600)
     expected = source.read_bytes()
 
-    def prepare(path, setup, project, notices, *, before_step=None):
+    def prepare(path, setup, project, notices):
         copied = path / LOCAL_CONFIG_PATH
         assert copied.read_bytes() == expected
         assert copied.stat().st_mode & 0o777 == 0o600
         return setup, True
 
-    monkeypatch.setattr(lifecycle, "_prepare", prepare)
+    monkeypatch.setattr(lifecycle, "prepare_worktree", prepare)
     created = start(locate(repo), "dev-copy", sync=True, setup="example")
     destination = created.path / LOCAL_CONFIG_PATH
     source.write_text('[execution]\nenvironment="local"\n')
@@ -74,7 +74,7 @@ def test_copy_failure_retains_checkout_without_setup(repo: Path, monkeypatch: py
         return original(path, mode, *args, **kwargs)
 
     monkeypatch.setattr(Path, "chmod", fail)
-    monkeypatch.setattr(lifecycle, "_prepare", lambda *args: pytest.fail("setup must not run"))
+    monkeypatch.setattr(lifecycle, "prepare_worktree", lambda *args: pytest.fail("setup must not run"))
     with pytest.raises(LocalCopyError) as caught:
         start(locate(repo), "dev-failure")
     assert (repo.parent / "repo-wt-dev-failure").is_dir()
@@ -95,7 +95,7 @@ def test_copy_rejects_symlinked_destination_parent_before_setup(
         (path / ".devkit").symlink_to(outside, target_is_directory=True)
 
     monkeypatch.setattr(lifecycle, "_add", add)
-    monkeypatch.setattr(lifecycle, "_prepare", lambda *args: pytest.fail("setup must not run"))
+    monkeypatch.setattr(lifecycle, "prepare_worktree", lambda *args: pytest.fail("setup must not run"))
     with pytest.raises(LocalCopyError, match="parent is a symlink"):
         start(locate(repo), "dev-symlink")
     assert not (outside / "config.local.toml").exists()

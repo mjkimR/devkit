@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from devkit_docs.features.documents.models.rules import capability_rules
+from devkit_docs.features.documents.models.rules import rules_with_markers
 from devkit_docs.features.evidence.services.entrypoints import RuleEntrypoints, rule_entrypoints
 
 TEXT = textwrap.dedent(
@@ -44,7 +44,7 @@ def root(tmp_path: Path) -> Path:
 
 
 def _of(root: Path, slug: str) -> RuleEntrypoints:
-    (rule,) = (rule for rule in capability_rules(TEXT) if rule.slug == slug)
+    (rule,) = (rule for rule in rules_with_markers(TEXT)[0] if rule.slug == slug)
     return rule_entrypoints(root, TEXT, rule, f"CAP-A-x#{slug}", "docs/capabilities/a/CAP-A-x.md")
 
 

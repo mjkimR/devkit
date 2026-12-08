@@ -197,7 +197,7 @@ def test_shared_writer_inspection_and_mutually_exclusive_flags(fixture) -> None:
     before = (root / LOCAL_CONFIG_PATH).read_bytes()
     update_config(root, agents=[])
     assert (root / LOCAL_CONFIG_PATH).read_bytes() == before
-    result = CliRunner().invoke(cli, ["config", "show", "--effective", "-w", str(root)])
+    result = CliRunner().invoke(cli, ["config", "show", "-w", str(root)])
     assert result.exit_code == 0, result.output
     assert json.loads(result.stdout)["sources"]["execution.environment"] == LOCAL_CONFIG_PATH
     assert CliRunner().invoke(cli, ["sync", "--cloud", "--local", "-w", str(root)]).exit_code == 2
@@ -467,7 +467,7 @@ def test_presentation_inheritance_and_canonical_receipt(fixture, override: str |
     warned = [notice for notice in synced.notices if notice.code == "PRESENTATION_LANGUAGE_UNSUPPORTED"]
     assert [(notice.level, notice.target_files) for notice in warned] == [(Level.WARNING, (LOCAL_CONFIG_PATH,))]
     assert warned[0].fix is not None and "auto, en, ko" in warned[0].fix and LOCAL_CONFIG_PATH in warned[0].fix
-    result = CliRunner().invoke(cli, ["config", "show", "--effective", "-w", str(root)])
+    result = CliRunner().invoke(cli, ["config", "show", "-w", str(root)])
     assert result.exit_code == 0, result.output
     shown = json.loads(result.stdout)
     assert shown["presentation_language"] == {
@@ -477,7 +477,7 @@ def test_presentation_inheritance_and_canonical_receipt(fixture, override: str |
         "source": LOCAL_CONFIG_PATH,
     }
     assert [notice["code"] for notice in shown["notices"]] == ["PRESENTATION_LANGUAGE_UNSUPPORTED"]
-    strict = CliRunner().invoke(cli, ["config", "show", "--effective", "--strict", "-w", str(root)])
+    strict = CliRunner().invoke(cli, ["config", "show", "--strict", "-w", str(root)])
     assert strict.exit_code == 1, strict.output
     status = CliRunner().invoke(cli, ["status", "-w", str(root)])
     assert "PRESENTATION_LANGUAGE_UNSUPPORTED" in [notice["code"] for notice in json.loads(status.stdout)["notices"]]
@@ -508,7 +508,7 @@ def test_an_mcp_table_is_an_unknown_configuration_key(tmp_path: Path) -> None:
     assert local.exit_code == 2, local.output
     error = json.loads(local.stdout)["error"]
     assert error["code"] == "CONFIG_LOCAL_KEY_FORBIDDEN" and error["message"].endswith("forbidden keys: ['mcp']")
-    plain = CliRunner().invoke(cli, ["config", "show", "--effective", "-w", str(_bare_project(tmp_path / "plain"))])
+    plain = CliRunner().invoke(cli, ["config", "show", "-w", str(_bare_project(tmp_path / "plain"))])
     assert plain.exit_code == 0, plain.output
     shown = json.loads(plain.stdout)
     assert "mcp" not in shown["configuration"] and not any(key.startswith("mcp.") for key in shown["sources"])

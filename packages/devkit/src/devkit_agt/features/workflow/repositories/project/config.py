@@ -12,6 +12,7 @@ from devkit_dist.features.project.repositories.project import config_table, read
 from devkit_dist.features.project.repositories.receipt import CONFIG_PATH
 from devkit_dist.features.project.services.config_template import TemplateKey, TemplateTable
 
+from devkit_agt.features.workflow.models.definition import GATE_POLICIES
 from devkit_agt.features.workflow.models.errors import LayoutError, WorkflowConfigError
 from devkit_agt.features.workflow.models.ids import IDENT_PATTERN, is_ident
 from devkit_agt.features.workflow.models.layout import (
@@ -33,7 +34,6 @@ DEFAULT_ANCHOR = "task.md"
 DEFAULT_DEFINITIONS_DIR = ".devkit/workflows"
 DEFAULT_ROLES_DIR = ".devkit/roles"
 
-POLICIES = ("ask", "auto", "off")
 STAGE_POLICIES = ("on", "off")
 DIRECTORY_KEYS = ("definitions_dir", "roles_dir")
 ALLOWED_KEYS = frozenset({*LAYOUT_KEYS, *DIRECTORY_KEYS, "default", APPROVALS_KEY, STAGES_KEY})
@@ -147,7 +147,7 @@ def parse_workflow_config(data: object, source: Path | None = None) -> WorkflowC
         definitions_dir=_path_value(section, "definitions_dir"),
         roles_dir=_path_value(section, "roles_dir"),
         default=default,
-        approvals=_policy_table(section, APPROVALS_KEY, POLICIES, "gate names"),
+        approvals=_policy_table(section, APPROVALS_KEY, GATE_POLICIES, "gate names"),
         stages=_policy_table(section, STAGES_KEY, STAGE_POLICIES, "stage ids"),
         source=source,
     )

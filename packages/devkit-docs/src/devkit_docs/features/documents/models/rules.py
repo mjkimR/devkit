@@ -51,11 +51,6 @@ class MarkerSpan:
     end: int
 
 
-def capability_rules(text: str, *, start: int = 0, first_line: int = 1) -> tuple[Rule, ...]:
-    """The rules of the body ``text[start:]`` (its first line numbered ``first_line``), in document order."""
-    return rules_with_markers(text, start=start, first_line=first_line)[0]
-
-
 def rules_with_markers(
     text: str, *, start: int = 0, first_line: int = 1
 ) -> tuple[tuple[Rule, ...], tuple[MarkerSpan, ...]]:

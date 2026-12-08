@@ -80,6 +80,8 @@ from devkit_core.core.frontmatter import FrontmatterBlock, locate, set_field, tr
 
 from devkit_docs.features.documents import (
     ARCHIVE,
+    MILESTONE_ARCHIVED_STATUSES,
+    MILESTONE_CURRENT_STATUSES,
     RETIRED,
     Kind,
     KindTableError,
@@ -156,7 +158,6 @@ _BUNDLE_REMEDIATION = (
     f" then run `{FIX_COMMAND}`"
 )
 _CURRENT_STATUSES = frozenset({"planned", "active"})
-_TERMINAL_MILESTONE = frozenset({"done", "dropped"})
 _PLACEMENT_ARCHIVED = 'Status "{status}" requires the archive: expected {expected}'
 _PLACEMENT_CURRENT = 'Status "{status}" requires a location outside the archive: expected {expected}'
 _PLACEMENT_REMEDIATION = (
@@ -444,9 +445,9 @@ def _milestone(path: str, docs_root: str, status: str | None, registered: tuple[
     if not milestone_path_valid(physical, legacy=True):
         return _Target(path, Kind.MILESTONE, slug=slug, path_issue=_MILESTONE_PATH_ISSUE)
     expected = path
-    if status in _TERMINAL_MILESTONE:
+    if status in MILESTONE_ARCHIVED_STATUSES:
         expected = f"{docs_root}/{ARCHIVE}/roadmap/{stem}.md"
-    elif status in _CURRENT_STATUSES:
+    elif status in MILESTONE_CURRENT_STATUSES:
         expected = f"{docs_root}/roadmap/{stem}.md"
     placement = "" if expected == path else expected
     return _Target(
@@ -821,7 +822,7 @@ class IdConventionRule(BaseRule):
     def _placement(target: _Target, add: Add) -> None:
         """The non-fixable placement finding of ``target``, naming its expected physical path."""
         expected, row = target.placement, definition(target.kind)
-        archived = target.status == RETIRED or target.status in _TERMINAL_MILESTONE
+        archived = target.status == RETIRED or target.status in MILESTONE_ARCHIVED_STATUSES
         template = _PLACEMENT_ARCHIVED if archived else _PLACEMENT_CURRENT
         if row.bundled and expected.endswith(f"/{row.layout_anchor}"):
             moved, destination = "bundle directory", f"{expected.rsplit('/', 1)[0]}/"

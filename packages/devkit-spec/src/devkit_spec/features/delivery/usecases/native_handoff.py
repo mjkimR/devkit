@@ -9,14 +9,15 @@ from typing import Any
 from devkit.advisory import AdvisoryError
 from devkit_agt.features.workflow import Workspace
 from devkit_agt.features.worktree import StartResult, branch_marker, locate, path_for, read_worktree_config, start
-from devkit_agt.features.worktree.usecases.lifecycle import _prepare
+from devkit_agt.features.worktree.usecases.lifecycle import prepare_worktree
 from devkit_core.base.usecase import BaseUseCase
 from devkit_core.core import GitError, dirty_paths, run_git, run_git_text
 from devkit_core.core.frontmatter import parse
-from devkit_dist.features.project.models.invocation import devkit_command
+from devkit_dist.base.invocation import devkit_command
 from devkit_docs.base.layout import DEV_EFFORT, EFFORTS, PLANNING_EFFORT, PROPOSAL_FILE
 
 from devkit_spec.base.axes import DEFAULT_EFFORT, DEFAULT_TASK_KIND, PROPOSAL_WORKFLOW, TASK_KINDS
+from devkit_spec.base.branches import is_retained_base
 from devkit_spec.base.errors import (
     HandoffBaseDirtyError,
     HandoffCommitRefusedError,
@@ -127,7 +128,7 @@ def prepare(root: Path, slug: str, effort: str | None = None) -> HandoffPreview:
     require_sdd(root)
     position = locate(root)
     command = _handoff_command(slug, effort)
-    if position.linked or not position.branch or position.branch.startswith(("dev-", "plan-")):
+    if not is_retained_base(position.branch, position.linked):
         raise ProposalWrongWorktreeError(
             f"the composed handoff of PROP-{slug} runs in the retained base checkout, not on "
             f"{position.branch or '- (detached HEAD)'}",
@@ -247,7 +248,7 @@ class HandoffUseCase(BaseUseCase):
         try:
             if preview.existing:
                 notices = []
-                setup, synced = _prepare(
+                setup, synced = prepare_worktree(
                     Path(preview.worktree),
                     preview.setup,
                     True,

@@ -29,7 +29,7 @@ from devkit.advisory import AdvisoryError
 from devkit_core.base.usecase import BaseUseCase
 from devkit_core.core import ArgumentError, GitError, run_git, status_records
 from devkit_dist.base.errors import ConfigError
-from devkit_dist.features.project.models.invocation import devkit_command
+from devkit_dist.base.invocation import devkit_command
 from devkit_dist.features.project.repositories.project import require_git_toplevel
 
 from devkit_agt.features.compact import run_command
@@ -223,7 +223,7 @@ def _regenerate(checkout: Path, artifact: Artifact) -> tuple[str, ...]:
     return tuple(changed)
 
 
-def _skipped(checkout: Path, artifact: Artifact, files: set[str]) -> bool:
+def _skipped(artifact: Artifact, files: set[str]) -> bool:
     """An optional artifact none of whose paths is among ``files`` (the tracked paths) is skipped."""
     if not artifact.optional:
         return False
@@ -296,7 +296,7 @@ class ResolveArtifacts(BaseUseCase):
                 item.id,
                 item.command,
                 conflicts=tuple(owned.get(item.id, ())),
-                skipped=item.id not in owned and _skipped(checkout, item, files),
+                skipped=item.id not in owned and _skipped(item, files),
             )
             for item in plan
         ]
@@ -374,7 +374,7 @@ def _run_all(checkout: Path, plan: Sequence[Artifact]) -> list[ArtifactRun]:
     files = tracked(checkout)
     runs: list[ArtifactRun] = []
     for artifact in plan:
-        if _skipped(checkout, artifact, files):
+        if _skipped(artifact, files):
             runs.append(ArtifactRun(artifact.id, artifact.command, skipped=True))
         else:
             changed = _regenerate(checkout, artifact)

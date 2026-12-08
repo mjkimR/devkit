@@ -1,9 +1,10 @@
 from __future__ import annotations
 
 from devkit_dist.features.distribution.services.bundles.invocation import CODEX_FILE, codex_policy
+from devkit_dist.features.project.repositories.receipt import MANAGED_PATH
 
 NAME = "devkit-workflow"
-MANAGED_ROOT = f".devkit/managed/_devkit/skills/{NAME}"
+MANAGED_ROOT = f"{MANAGED_PATH}/_devkit/skills/{NAME}"
 
 BODY = """# Delivery workflow: find the current stage and follow it
 

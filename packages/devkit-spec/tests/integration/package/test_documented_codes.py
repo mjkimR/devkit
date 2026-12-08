@@ -21,15 +21,6 @@ def test_every_code_is_documented() -> None:
     assert sorted(code for code in codes if f"`{code}`" not in documented) == []
 
 
-def test_the_agent_invocation_matches_devkit_dist() -> None:
-    """The package base repeats devkit_dist's agent-facing invocation (a base may not import a feature module)."""
-    from devkit_dist.features.project.models.invocation import AGENT_INVOCATION
-
-    from devkit_spec.base.errors import DEVKIT
-
-    assert DEVKIT == AGENT_INVOCATION
-
-
 # SPEC-consolidate-spec-scope-commands AC-06: the scope codes table and the scope fixes name only what exists.
 SCOPE_SOURCES = [
     *sorted((SRC / "devkit_spec/features/scope").rglob("*.py")),

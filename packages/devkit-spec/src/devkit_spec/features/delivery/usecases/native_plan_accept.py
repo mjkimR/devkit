@@ -16,11 +16,11 @@ from devkit_agt.features.integration.models.contracts import (
 )
 from devkit_agt.features.integration.usecases.service import IntegrationService
 from devkit_agt.features.workflow import Workspace
-from devkit_agt.features.worktree import locate, read_worktree_config
+from devkit_agt.features.worktree import locate
 from devkit_core.base.usecase import BaseUseCase
 from devkit_core.core import GitError, dirty_paths, run_git, run_git_text
 from devkit_core.core.frontmatter import parse
-from devkit_dist.features.project.models.invocation import devkit_command
+from devkit_dist.base.invocation import devkit_command
 from devkit_dist.features.project.usecases.configuration import (
     approval_language,
     read_effective_config,
@@ -29,6 +29,7 @@ from devkit_dist.features.project.usecases.configuration import (
 from devkit_docs.base.layout import DEV_EFFORT, EFFORTS
 
 from devkit_spec.base.axes import DEFAULT_EFFORT, PROPOSAL_WORKFLOW
+from devkit_spec.base.branches import is_retained_base
 from devkit_spec.base.errors import (
     ProposalAcceptanceUnrecordedError,
     ProposalAcceptCommitRefusedError,
@@ -65,7 +66,7 @@ def _base_checkout(root: Path, slug: str, command: str) -> None:
     """Refuse a composed acceptance off the retained base checkout (``ProposalWrongWorktreeError``); ``command`` is the
     caller's own CLI command."""
     position = locate(root)
-    if position.linked or not position.branch or position.branch.startswith(("dev-", "plan-")):
+    if not is_retained_base(position.branch, position.linked):
         raise ProposalWrongWorktreeError(
             f"the composed acceptance of PROP-{slug} runs in the retained base checkout, not on "
             f"{position.branch or '- (detached HEAD)'}",
@@ -231,7 +232,6 @@ class _Acceptance:
         if policies["plan-accept"] != "auto" or request.approval_policy != "auto":
             return None
         self.actor = "policy"
-        self.setup = read_worktree_config(self.source).setup
         return {
             "mode": self.requested_mode if policies.get("proposal-handoff") == "auto" else "accept_only",
             "activity_effort": self.effort,
@@ -326,7 +326,7 @@ class PlanAcceptUseCase(BaseUseCase):
         lifecycle = _Acceptance(self.root, slug, mode)
         integration = IntegrationService(self.root)
         try:
-            request = integration._prepare(
+            request = integration.prepare_request(
                 f"plan-{slug}",
                 lifecycle=lifecycle,
                 approval_gate=lifecycle.approval_gate,
@@ -347,7 +347,7 @@ class PlanAcceptUseCase(BaseUseCase):
             lifecycle.select({"mode": mode, "activity_effort": effort or lifecycle.effort})
             authority = "host-conversation"
         try:
-            result = integration._compose_execute(request, lifecycle, authority)
+            result = integration.compose_execute(request, lifecycle, authority)
         except AdvisoryError as exc:
             return {
                 "status": "needs_recovery" if lifecycle.completed else "blocked",

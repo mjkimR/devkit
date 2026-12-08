@@ -123,8 +123,8 @@ their selected actual versions (`ADR-selective-package-versions`, `ARCH-07-deplo
   It registers the auto-selected `docs` bundle with its default `core` preset, document instructions and document
   rule assets. It knows no delivery process: the `devkit.docs.status_overlay` entry-point group lets a delivery
   package change how `devkit docs list` shows a document's status.
-- **Dependencies**: `devkit-agt`, `devkit-core` and `click` (internal wheels pinned to selected actual versions); its `search` extra requires
-  `devkit-agt[search]`. It never imports `devkit_spec` (`ADR-document-system`).
+- **Dependencies**: `devkit-agt`, `devkit-dist`, `devkit-advisory`, `devkit-core` and `click` (internal wheels pinned to selected actual
+  versions); its `search` extra requires `devkit-agt[search]`. It never imports `devkit_spec` (`ADR-document-system`).
 - **Contracts**: `CAP-DOCS-document-model`.
 
 ### 2.5 `devkit-spec` (`packages/devkit-spec`)
@@ -136,8 +136,8 @@ their selected actual versions (`ADR-selective-package-versions`, `ARCH-07-deplo
   rules, templates and opt-in docs skeleton. The `spec` bundle ships lifecycle rule assets; the `docs` bundle
   ships document rule assets whose wrappers import `devkit_docs`. `devkit-spec` registers the `spec` status overlay
   that shows a draft proposal under Planning as `reviewing`.
-- **Dependencies**: `devkit-docs`, `devkit-agt`, `devkit-core` and `click` (internal wheels pinned to selected actual versions); its `search` extra
-  requires `devkit-docs[search]`. Its proposal acceptance and handoff run through the `devkit spec proposal` CLI,
+- **Dependencies**: `devkit-docs`, `devkit-agt`, `devkit-dist`, `devkit-advisory`, `devkit-core` and `click` (internal wheels pinned to selected
+  actual versions); its `search` extra requires `devkit-docs[search]`. Its proposal acceptance and handoff run through the `devkit spec proposal` CLI,
   and the base harness remains SDD-agnostic (`ADR-document-system`).
 - **Generic first**: a generic capability that devkit-spec needs MUST be added to the base packages
   (`devkit-core`, `devkit-dist`, `devkit-agt` or `devkit-docs`) first; devkit-spec keeps only spec-driven behavior.
@@ -157,7 +157,7 @@ their selected actual versions (`ADR-selective-package-versions`, `ARCH-07-deplo
 - **Contracts**: `CAP-VIEW-repository-viewer`, `ADR-internal-repository-viewer`.
 
 ### 2.7 Opt-in and Example Content Packages
-- **`devkit-adaptive` (`packages/devkit-adaptive`)**: Owns the opt-in `adaptive-dev` bundle and `devkit adaptive assignment` commands. It requires `devkit-docs`, `devkit-core` and `click` (internal wheels pinned to selected actual versions), and never imports `devkit_spec`.
+- **`devkit-adaptive` (`packages/devkit-adaptive`)**: Owns the opt-in `adaptive-dev` bundle and `devkit adaptive assignment` commands. It requires `devkit-docs`, `devkit-dist`, `devkit-advisory`, `devkit-core` and `click` (internal wheels pinned to selected actual versions), and never imports `devkit_spec`.
 - **`devkit-catalog` (`packages/devkit-catalog`)**: Ships opt-in bundle assets that are installed in the environment but only deployed when explicitly selected (`devkit add <bundle>`).
 - **`devkit-starter` (`packages/devkit-starter`)**: Example external content package demonstrating bundle authoring.
 - Both test their bundles against the manifest reader of `devkit-dist`, their only development dependency.

@@ -61,6 +61,8 @@ _CITED = re.compile(rf"(?<!`)`({ID_SOURCE})`(?!`)")
 _CITED_RULE = re.compile(rf"(?<!`)`{CITATION_SOURCE}`(?!`)")
 # The repository's ID-free quick references: developer references, installation guides and package READMEs.
 QUICK_REFERENCES = ("docs/development/**/*.md", "guides/**/*.md", "packages/*/README.md", "tools/*/README.md")
+# The relation fields a spec material (``is_material``) may carry and that are checked in it.
+_ROLE_FIELDS = frozenset({"related_designs", "related_domains", "related_operations"})
 type Add = Callable[..., None]
 
 
@@ -190,16 +192,15 @@ class DocumentReferenceRule(BaseRule):
                 continue
             historical = index.is_historical(document)
             material = is_material(document)
-            role_fields = {"related_designs", "related_domains", "related_operations"}
             for issue in document.issues:
-                if material and issue.message.split(" ", 1)[0] not in role_fields:
+                if material and issue.message.split(" ", 1)[0] not in _ROLE_FIELDS:
                     continue
                 add(document, issue.line, issue.message, "Use the documented relation field type")
             seen_role_relations: set[tuple[str, str]] = set()
             for ref in document.references:
-                if material and ref.field not in role_fields:
+                if material and ref.field not in _ROLE_FIELDS:
                     continue
-                if ref.field in role_fields:
+                if ref.field in _ROLE_FIELDS:
                     key = (ref.field, index.canonical_id(ref.target))
                     if key in seen_role_relations:
                         add(
@@ -547,12 +548,7 @@ class DocumentReferenceRule(BaseRule):
         for document in index.documents:
             if index.is_historical(document) or not ctx.is_file_targeted(document.path):
                 continue
-            references = [
-                ref
-                for ref in document.references
-                if not is_material(document)
-                or ref.field in {"related_designs", "related_domains", "related_operations"}
-            ]
+            references = [ref for ref in document.references if not is_material(document) or ref.field in _ROLE_FIELDS]
             mapping: dict[str, str] = {}
             for ref in references:
                 spec = _handed_off(index, ref.target)

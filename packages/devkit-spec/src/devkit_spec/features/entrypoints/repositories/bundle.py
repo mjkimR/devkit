@@ -25,9 +25,9 @@ from pathlib import Path
 from devkit_agt.features.rules import LineKind, ScannedLine, scan
 from devkit_core.core import FrontmatterError
 from devkit_core.core.frontmatter import parse
+from devkit_dist.base.invocation import AGENT_INVOCATION as DEVKIT
 
 from devkit_spec.base.errors import (
-    DEVKIT,
     EntrypointsInputInvalidError,
     EntrypointsInputMissingError,
     WaveGraphInvalidError,
@@ -41,6 +41,7 @@ _ATTEMPT_HEADING = re.compile(r"^###\s+Wave\b")
 _ATTEMPT = re.compile(r"### Wave ([0-9]+) / attempt ([0-9]+) — (green|held)")
 TASK_ID = re.compile(r"\[(T-[0-9]{2,})\]")
 _GRAPH_FIELD = re.compile(r"^(?:[-*+]\s+)?\**_(?:Depends-On|Exit-Check)\b")
+NOT_APPLICABLE = ("n/a", "none")  # a _Boundary entry that names no path, compared case-insensitively
 
 
 @dataclass(frozen=True)
@@ -131,10 +132,7 @@ def parse_wave_handoffs(text: str, waves: Collection[int]) -> tuple[WaveHandoff,
         match = _ATTEMPT.fullmatch(heading)
         if not match:
             raise WaveGraphInvalidError(f"line {line.number}: malformed attempt heading: {heading}")
-        try:
-            wave, attempt = int(match[1]), int(match[2])
-        except ValueError as exc:
-            raise WaveGraphInvalidError(f"line {line.number}: invalid wave or attempt number") from exc
+        wave, attempt = int(match[1]), int(match[2])
         if wave <= 0 or wave not in waves or attempt <= latest.get(wave, 0):
             raise WaveGraphInvalidError(f"line {line.number}: undeclared wave or non-increasing attempt: {heading}")
         latest[wave] = attempt

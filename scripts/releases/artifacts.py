@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import fnmatch
 import hashlib
 import json
 import subprocess
 import tomllib
 import urllib.request
+import zipfile
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -16,7 +18,7 @@ from packaging.utils import canonicalize_name, parse_wheel_filename
 from packaging.version import Version
 
 from .errors import ArtifactError
-from .identity import RECIPE, VERSION, consistent, inventory, require, save, seal, sha, wheel
+from .identity import RECIPE, VERSION, bundles, consistent, inventory, require, save, seal, sha, wheel
 
 
 def obtain(artifact: dict, directory: Path) -> Path:
@@ -58,8 +60,6 @@ def bootstrap(root: Path, tag: str, source: str, artifacts: Path, output: Path, 
         }
 
     workspace = tomllib.loads(git(root, "show", f"{source}:pyproject.toml"))["tool"]["uv"]["workspace"]
-    import fnmatch
-
     files = git(root, "ls-tree", "-r", "--name-only", source).splitlines()
     packages = {}
     for relative in files:
@@ -90,10 +90,6 @@ def bootstrap(root: Path, tag: str, source: str, artifacts: Path, output: Path, 
             manifest_paths[bundle_name] = manifest
         fingerprint, requires = wheel(artifacts / filename, name, release, set(manifest_paths.values()))
         # Extract only the verified original wheel to read its registered bundle enumeration.
-        import zipfile
-
-        from .identity import bundles
-
         snapshot = root / "dist/selective-probes" / ("bootstrap-" + source_sha) / name
         snapshot.mkdir(parents=True, exist_ok=True)
         with zipfile.ZipFile(artifacts / filename) as archive:

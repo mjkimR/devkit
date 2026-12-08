@@ -32,7 +32,12 @@ from devkit_docs.features.documents.models.kinds import (
     relation_prefixes,
 )
 from devkit_docs.features.documents.models.markdown import VisibleLine, visible_lines
-from devkit_docs.features.documents.models.milestones import milestone_path_valid
+from devkit_docs.features.documents.models.milestones import (
+    MILESTONE_ARCHIVED_STATUSES,
+    MILESTONE_CURRENT_STATUSES,
+    MILESTONE_STATUSES,
+    milestone_path_valid,
+)
 from devkit_docs.features.documents.models.model import Document, Issue, Reference, Rule
 from devkit_docs.features.documents.models.parse import body_references, field_node, parse_document
 from devkit_docs.features.documents.models.rules import PARTIAL, PLANNED
@@ -51,6 +56,9 @@ __all__ = [
     "ACTIVE_WORK_GROUP",
     "ARCHIVE",
     "LIVING_SPEC_STATUSES",
+    "MILESTONE_ARCHIVED_STATUSES",
+    "MILESTONE_CURRENT_STATUSES",
+    "MILESTONE_STATUSES",
     "PARTIAL",
     "PLANNED",
     "PREFIXES",

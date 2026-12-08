@@ -12,9 +12,10 @@ from pathlib import Path
 from devkit.advisory import AdvisoryError
 from devkit_agt.features.workflow import Binding, Workspace
 from devkit_core.core.logs import get_logger
+from devkit_dist.base.invocation import AGENT_INVOCATION as DEVKIT
 
 from devkit_spec.base.axes import DEFAULT_WORKFLOW
-from devkit_spec.base.errors import DEVKIT, ProposalWorkflowError, SpecError
+from devkit_spec.base.errors import ProposalWorkflowError, SpecError
 
 _log = get_logger(__name__)
 

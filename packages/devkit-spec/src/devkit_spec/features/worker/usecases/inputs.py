@@ -14,6 +14,7 @@ from devkit_core.core.frontmatter import parse
 from devkit_docs.base.layout import PROPOSAL_FILE
 
 from devkit_spec.base.axes import PROPOSAL_WORKFLOW, SPEC_WORKFLOW_PREFIX
+from devkit_spec.base.branches import is_activity_branch
 from devkit_spec.base.errors import (
     SpecError,
     WorkerBaseUnresolvedError,
@@ -23,7 +24,7 @@ from devkit_spec.base.errors import (
 )
 from devkit_spec.base.units import PROPOSAL_UNIT, SPEC_UNIT
 from devkit_spec.features.delivery.usecases.attach import attach_check
-from devkit_spec.features.entrypoints.repositories.bundle import parse_boundaries, parse_targets
+from devkit_spec.features.entrypoints.repositories.bundle import NOT_APPLICABLE, parse_boundaries, parse_targets
 
 
 def files(root: Path, revision: str, prefix: str = "") -> list[str]:
@@ -63,9 +64,6 @@ def prefix(value: str) -> str:
     return path.as_posix().rstrip("/")
 
 
-NOT_APPLICABLE = ("n/a", "none")
-
-
 def unit_path(root: Path, value: str) -> str:
     path = Path(value)
     if path.is_absolute():
@@ -87,7 +85,7 @@ def derive_unit(root: Path, tip: str, branch: str | None) -> tuple[str, str]:
         if not files(root, tip, unit):
             raise WorkerUnitUnresolvedError(f"Marked unit {unit} is absent at HEAD")
         return unit, "branch.devkitUnit"
-    if not branch.startswith(("dev-", "plan-")):
+    if not is_activity_branch(branch):
         raise WorkerUnitUnresolvedError(f"{branch} is not an activity branch")
     candidates = []
     for path in files(root, tip):

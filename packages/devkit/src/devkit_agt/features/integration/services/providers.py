@@ -28,10 +28,9 @@ from devkit_agt.features.integration.models.errors import (
     IntegrationConfigError,
     StaleRequestError,
 )
-from devkit_agt.features.worktree import POLICY_DEFAULTS, worktree_policy
+from devkit_agt.features.worktree import POLICY_DEFAULTS, POST_FINISH_GROUP, worktree_policy
 
 CONFIG_PATH = ".devkit/config.toml"
-POST_FINISH_GROUP = "devkit.post_finish"
 
 
 def effective(config: dict[str, Any]) -> dict[str, Any]:

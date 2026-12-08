@@ -15,7 +15,7 @@ from devkit_dist.features.host.services.configuration import adapter_for, parse_
 from devkit_dist.features.host.services.observation import last_observation, safe_path
 from devkit_dist.features.host.services.project import require_project
 from devkit_dist.features.host.usecases.runner import load_definition, load_handler
-from devkit_dist.features.project.repositories.receipt import load_receipt
+from devkit_dist.features.project.repositories.receipt import SYNC_COMMAND, load_receipt
 
 
 @dataclass
@@ -65,7 +65,7 @@ class InspectHost(BaseUseCase):
                     )
                 hook = load_definition(root, receipt, record.asset)
                 if hook.host != host or adapter.record(record.asset, hook) != record:
-                    raise HookDispatchError("hook definition and receipt registration differ; run devkit sync")
+                    raise HookDispatchError(f"hook definition and receipt registration differ; run `{SYNC_COMMAND}`")
                 if check_handlers:
                     load_handler(hook.handler)
                 item["last_received"] = last_observation(root, host, record.asset)

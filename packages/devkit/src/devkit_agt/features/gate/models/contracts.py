@@ -11,7 +11,7 @@ from typing import Any
 
 from devkit.advisory import AdvisoryError
 from devkit_core.base.errors import ArgumentError
-from devkit_dist.features.project.models.invocation import devkit_command
+from devkit_dist.base.invocation import devkit_command
 
 from devkit_agt.features.gate.models.errors import GateDefinitionError, GateResultError
 

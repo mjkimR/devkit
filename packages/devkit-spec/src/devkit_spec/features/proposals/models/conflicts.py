@@ -9,8 +9,9 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from devkit.advisory import AdvisoryError, Level
+from devkit_dist.base.invocation import AGENT_INVOCATION as DEVKIT
 
-from devkit_spec.base.errors import DEVKIT, SpecError
+from devkit_spec.base.errors import SpecError
 
 TASK = "task"
 BASE = "base"

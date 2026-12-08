@@ -17,7 +17,7 @@ from devkit_dist.adapters.cli import (
     workspace_option,
 )
 
-from .models.records import PLAYBOOKS, HistoryResult
+from .models.records import OUTCOMES, PLAYBOOKS, HistoryResult
 from .usecases.operations import FinishRun, GetRunFile, InitHistory, ListRuns, PublishRun, StartRun, UpdateRun
 
 WORKSPACE = workspace_option()
@@ -134,7 +134,7 @@ def start_cmd(
 
 @history.command(name="finish")
 @RUN
-@click.option("--outcome", required=True, type=click.Choice(("completed", "failed", "interrupted")), help="Run outcome")
+@click.option("--outcome", required=True, type=click.Choice(OUTCOMES), help="Run outcome")
 @click.option("--result", help="One-line result summary recorded with the outcome")
 @click.option(
     "--report", type=click.Path(path_type=Path, dir_okay=False), help="Report path; must match the one start recorded"
@@ -231,9 +231,7 @@ def update_cmd(
 @history.command(name="list")
 @click.option("--playbook", required=True, type=click.Choice(PLAYBOOKS), help="Playbook whose runs to list")
 @click.option("--source-sha", help="Only runs of this source commit SHA")
-@click.option(
-    "--outcome", type=click.Choice(("completed", "failed", "interrupted")), help="Only runs with this outcome"
-)
+@click.option("--outcome", type=click.Choice(OUTCOMES), help="Only runs with this outcome")
 @click.option("--include-superseded", is_flag=True, help="Include runs a later run supersedes")
 @click.option(
     "--limit", default=20, type=click.IntRange(min=1), show_default=True, help="Maximum runs, newest first; positive"

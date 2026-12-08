@@ -10,6 +10,7 @@ from typing import Any
 from devkit_core.base.errors import ArgumentError
 from devkit_core.base.usecase import BaseUseCase
 
+from devkit_dist.base.invocation import devkit_command
 from devkit_dist.features.distribution.models.errors import OverrideRetainedNotice, SelectionError
 from devkit_dist.features.distribution.models.results import (
     ConfigurationReport,
@@ -51,7 +52,6 @@ from devkit_dist.features.distribution.usecases.status import (
     get_project_status,
 )
 from devkit_dist.features.distribution.usecases.sync import sync_project
-from devkit_dist.features.project.models.invocation import devkit_command
 from devkit_dist.features.project.repositories.local_config import read_effective_config
 from devkit_dist.features.project.repositories.receipt import OVERRIDES_PATH
 from devkit_dist.features.project.services.presentation import language_notices, resolve_language

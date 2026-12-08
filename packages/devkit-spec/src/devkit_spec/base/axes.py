@@ -3,11 +3,19 @@
 The effort field names and values of proposal frontmatter are the document layer's (``devkit_docs.base.layout``).
 """
 
+from collections.abc import Iterable
+
 TASK_KINDS = ("feature", "bugfix")
 DEFAULT_TASK_KIND = "feature"
 DEFAULT_EFFORT = "medium"
+SDD_WORKFLOW_PREFIX = "sdd-"
 PROPOSAL_WORKFLOW = "sdd-proposal"
 SPEC_WORKFLOW_PREFIX = "sdd-spec-"
+
+
+def is_sdd_owned(workflows: Iterable[str]) -> bool:
+    """Whether any of ``workflows`` (a document's current and historical workflow ids) is an SDD workflow."""
+    return any(workflow.startswith(SDD_WORKFLOW_PREFIX) for workflow in workflows)
 
 
 def spec_workflow(task_kind: str) -> str:

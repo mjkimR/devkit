@@ -7,13 +7,11 @@ from pathlib import Path
 from typing import Protocol, Self
 
 from devkit_core.base.errors import ArgumentError
+from devkit_dist.base.invocation import AGENT_INVOCATION as DEVKIT
 from devkit_docs.base.layout import PROPOSAL_FILE, PROPOSALS
-
-from devkit_spec.base.errors import DEVKIT
 
 PROPOSAL_UNIT = re.compile(r"(?:.+/)?docs/proposals/PROP-(?P<slug>[^/]+)")
 SPEC_UNIT = re.compile(r"(?:.+/)?specs/\d{4}-\d{2}/\d{8}-(?P<slug>[^/]+)")
-SPEC_DIR = re.compile(r"\d{8}-(?P<slug>.+)")
 
 
 def proposal_unit(slug: str) -> str:

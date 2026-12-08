@@ -32,7 +32,7 @@ it. Host-authorized integration preparation and execution are described in `CAP-
 ## Presentation language
 
 For shared or personal approval/response defaults, set `[presentation] language = "ko"` (`auto`, `en`, `ko`)
-in shared config or ignored `.devkit/config.local.toml`. `devkit config show --effective` reports the requested and
+in shared config or ignored `.devkit/config.local.toml`. `devkit config show` reports the requested and
 resolved language, source and fallback; another value falls back to `en`, which `devkit sync`, `devkit status`
 and `devkit config show` report as a `PRESENTATION_LANGUAGE_UNSUPPORTED` warning. Run sync for response-style
 assets; approval copy reads it per request.

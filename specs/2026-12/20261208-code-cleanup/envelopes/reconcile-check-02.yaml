@@ -1,0 +1,16 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-08T04:47:46.396717Z'
+status: completed
+summary: 'PASS: both reconcile-check-01 findings fixed; ARCH-05-1-containers and CAP-GATE-commit-gates are modified targets and agree with the pyproject and _asset_file_fix diff.'
+findings: []
+assumptions:
+- 'Self-verification by the development worker after the required initial reconcile-reviewer call (medium effort): the fixes are literal text edits to the cited lines, checked against packages/devkit-{docs,spec,adaptive}/pyproject.toml and receipt.py _asset_file_fix'
+checks:
+  lint: PASS devkit rules check on the unit and both documents 0 errors
+diff_scope:
+  base: ff1667e08d52ac6c806195d1a3c62590d5e99ad8
+  head: f3684d6b5cc862cf20da20dfbf1e61ed0e1dd0c2
+activity_effort: medium

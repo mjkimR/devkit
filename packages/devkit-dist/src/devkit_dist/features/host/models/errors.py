@@ -2,6 +2,9 @@
 
 from devkit.advisory import Actor, AdvisoryError, Retry
 
+from devkit_dist.base.invocation import devkit_command
+from devkit_dist.features.project.models.receipt import SYNC_COMMAND
+
 
 class HostError(AdvisoryError):
     actor = Actor.DEVELOPER
@@ -11,25 +14,28 @@ class HostError(AdvisoryError):
 class HookDefinitionError(HostError):
     code = "HOST_HOOK_INVALID"
     input_error = True
-    fix = "Correct the hook definition in [TARGET], then run `uv run devkit sync`"
+    fix = f"Correct the hook definition in [TARGET], then run `{SYNC_COMMAND}`"
 
 
 class HostConfigError(HostError):
     code = "HOST_CONFIG_INVALID"
-    fix = "Correct the host configuration in [TARGET], then run `uv run devkit sync`"
+    fix = f"Correct the host configuration in [TARGET], then run `{SYNC_COMMAND}`"
 
 
 class HookConflictError(HostError):
     code = "HOST_HOOK_CONFLICT"
     guardrail = True
-    fix = "Restore the receipt-recorded hook entries in [TARGET], preserve other entries, then run `uv run devkit sync`"
+    fix = f"Restore the receipt-recorded hook entries in [TARGET], preserve other entries, then run `{SYNC_COMMAND}`"
 
 
 class HookDispatchError(HostError):
     code = "HOST_HOOK_DISPATCH_FAILED"
-    fix = "Run `uv run devkit host status --format json` and correct the installation or handler problem it reports"
+    fix = (
+        f"Run `{devkit_command('host status --format json')}`"
+        " and correct the installation or handler problem it reports"
+    )
 
 
 class HookMissingError(HostError):
     code = "HOST_HOOK_MISSING"
-    fix = "Run `uv run devkit sync` to restore the missing host hook configuration"
+    fix = f"Run `{SYNC_COMMAND}` to restore the missing host hook configuration"

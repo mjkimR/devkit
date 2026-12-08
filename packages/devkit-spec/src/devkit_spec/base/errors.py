@@ -10,11 +10,7 @@ from __future__ import annotations
 
 from devkit.advisory import Actor, AdvisoryError, ExitCode, Level, Retry
 from devkit_dist.base.errors import ConfigError
-
-DEVKIT = "uv run devkit"
-"""How every command an advisory or sentinel of devkit-spec names is run: devkit_dist's ``AGENT_INVOCATION``
-(``ADR-keep-uv-run-as-the-agent-facing-devkit-invocation``). The package base may not import a feature module of
-devkit_dist, so it is repeated here; a test keeps both equal."""
+from devkit_dist.base.invocation import AGENT_INVOCATION as DEVKIT
 
 
 class SpecError(AdvisoryError):

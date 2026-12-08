@@ -16,13 +16,13 @@ from pathlib import Path, PurePosixPath
 
 from devkit.advisory import ExitCode
 
+from devkit_dist.base.invocation import devkit_command
 from devkit_dist.features.distribution.models.content import sha256
 from devkit_dist.features.distribution.models.drift import Drift
 from devkit_dist.features.distribution.models.errors import OverrideDriftError, OverrideOrphanedNotice, override_drift
 from devkit_dist.features.distribution.services.bundles.manifest import Asset, Bundle, source_files
 from devkit_dist.features.distribution.services.bundles.templates import output_path
 from devkit_dist.features.distribution.services.installation.workspace import BASELINE, checked_path
-from devkit_dist.features.project.models.invocation import devkit_command
 from devkit_dist.features.project.repositories.receipt import MANAGED_PATH, OVERRIDES_PATH, OverrideRecord
 
 

@@ -33,7 +33,7 @@ from devkit_dist.adapters.cli import (
     is_json,
     workspace_option,
 )
-from devkit_dist.features.project.models.invocation import devkit_command
+from devkit_dist.base.invocation import devkit_command
 
 from devkit_agt.features.worktree.models.config import WorktreeConfig
 from devkit_agt.features.worktree.models.errors import (

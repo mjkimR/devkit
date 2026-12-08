@@ -67,7 +67,9 @@ def unwind(root: Path, pending: dict | None) -> dict[str, str]:
     return texts
 
 
-def selected(projects: dict, changed: set[str], release: str, baseline: dict) -> tuple[dict, dict]:
+def selected(projects: dict, payload: set[str], release: str, baseline: dict) -> tuple[dict, dict, set[str]]:
+    """Versions, reasons and the changed packages: the payload changes plus their exact-pin dependents."""
+    changed = set(payload)
     reasons = {name: ["payload"] for name in changed}
     while True:
         versions = {name: release if name in changed else baseline[name]["version"] for name in projects}
@@ -95,7 +97,7 @@ def selected(projects: dict, changed: set[str], release: str, baseline: dict) ->
                     reasons.setdefault(name, []).append(dep)
         added -= changed
         if not added:
-            return versions, {name: sorted(set(rs)) for name, rs in sorted(reasons.items())}
+            return versions, {name: sorted(set(rs)) for name, rs in sorted(reasons.items())}, changed
         changed |= added
 
 

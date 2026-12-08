@@ -13,6 +13,7 @@ from devkit_docs.base.errors import EntrypointsPathError
 from devkit_docs.base.layout import PROPOSAL_FILE, PROPOSALS
 from devkit_docs.utils.paths import normalize
 
+from devkit_spec.base.branches import PLANNING_PREFIX
 from devkit_spec.base.units import is_spec_dir, proposal_unit
 from devkit_spec.features.policy.repositories.branches import base_marker_key, unit_marker_key
 from devkit_spec.features.scope.models.deadline import Deadline
@@ -91,7 +92,7 @@ def identify(
         exact = is_spec_dir(PurePosixPath(unit).name, match[1])
         if identity != expected or (not proposal and not exact):
             raise ValueError("identity-ambiguous")
-        if candidate.branch.startswith("plan-") and not proposal:
+        if candidate.branch.startswith(PLANNING_PREFIX) and not proposal:
             raise ValueError("identity-ambiguous")
     if candidate.record is not None and candidate.record.spec != unit:
         raise ValueError("identity-ambiguous")
@@ -147,7 +148,7 @@ def planning(observation: Observation) -> bool:
     return (
         provenance.get("source") in {"ref", "worktree"}
         and unit.startswith(f"{PROPOSALS}/")
-        and ref.rsplit("/", 1)[-1].startswith("plan-")
+        and ref.rsplit("/", 1)[-1].startswith(PLANNING_PREFIX)
     )
 
 
