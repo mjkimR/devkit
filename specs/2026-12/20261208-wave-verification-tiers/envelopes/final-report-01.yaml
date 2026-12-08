@@ -1,0 +1,18 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-08T07:39:18.331424Z'
+status: completed
+summary: 'One final wave of seven leaves delivered AC-01..AC-12: red attempt status with final-wave refusal, _Expected-Red validation, recovery replay releasing on red, tiered wave release and declared red handoff rules, wave-only size bands, leaf brief inputs; review and reconcile closed'
+findings: []
+assumptions:
+- spec/SKILL.md.jinja intake row is treated as declared backlog size text in T-04; Host to confirm
+- The four source feedback files are in other spec bundles; dispositions are recommended in reconcile.md for the Host
+checks:
+  tests: PASS just test-affected --base 5808bdec9 (2099 passed, partial selection)
+  build: PASS just check; devkit sync --check; devkit generated check
+  lint: PASS just lint-check; devkit rules check --ci --base 5808bdec9
+diff_scope:
+  base: 5808bdec983802896e06fa077e0268c893784416
+  head: a9999bca9394f16433c0ab7f2794472f0bce723a
