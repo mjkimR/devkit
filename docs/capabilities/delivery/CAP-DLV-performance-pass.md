@@ -154,7 +154,7 @@ states the procedure.
 9. **Differential inputs**: the differential inputs MUST include the input domain's error cases and unusual states
    (unreadable entries, symbolic link loops, differently spelled paths, a vanished working directory) besides the
    repository's corpus.
-10. **Reviewer brief**: the fresh reviewer's brief MUST add each change's classification and claim of equal behavior,
+10. **Reviewer brief**: the reviewer's brief MUST add each change's classification and claim of equal behavior,
     the error paths of replaced APIs, and cache invalidation and memo keys.
 11. **Final measurement**: at the work item's final head, every target MUST be measured interleaved against the
     intake revision in one session.

@@ -7,7 +7,7 @@ primary_actor: Developer
 supporting_actors:
   - AI coding agent running the performance-pass playbook
   - Subagents for agreed edits in isolated checkouts, where the host supports them
-  - Fresh reviewer of the work item's diff
+  - Reviewer of the work item's diff
 status: active
 capabilities:
   - CAP-DIST-context-and-playbooks
@@ -49,7 +49,7 @@ created_at: 2026-10-28
 7. The agent applies the agreed behavior-preserving changes as one work item through the repository's feature
    workflow, following `review-refactor`'s application procedure, and commits each change with its measured before
    and after and its differential evidence (`CAP-DLV-performance-pass`).
-8. A fresh reviewer, briefed with each change's classification and claim of equal behavior, looks for inputs that
+8. A reviewer, briefed with each change's classification and claim of equal behavior, looks for inputs that
    break it; the agent then measures every target interleaved against the intake revision in one session
    (`CAP-DLV-performance-pass`).
 9. The agent completes the run report with baselines, coverage, candidates, changes, decisions, follow-ups, the final
@@ -83,8 +83,6 @@ created_at: 2026-10-28
   round as its own contract-change work item; resumes at step 7.
 - **8a.** The reviewer reproduces an input under which behavior differs: the agent fixes the change, or returns it to
   the decision round as its own contract-change work item; resumes at step 8.
-- **8b.** The host has no subagents: the agent reviews the work item's diff itself and records the review as a
-  self-review; resumes at step 8.
 
 ---
 
