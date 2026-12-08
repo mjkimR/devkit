@@ -1,0 +1,51 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-08T05:27:11.741701Z'
+status: completed
+summary: 'Development turn to the final change report, local-orchestrated: specify committed; Wave 1 of eight concurrent implementer leaves (T-01..T-08) green; independent whole-spec code-reviewer (5 P3 folded, reverified); reconcile-reviewer (1 P2, 1 P3 folded, self-verified); reconcile resolved, spec completed; feedback FB-wave-graph-has-no-home-for-final-check-ac. Sync outputs: .devkit/installation.json (sync output). Before/after: no timing or count outcome is named; the measurable outcome is WORKFLOW_NOT_FOUND for sdd-overall-refactor at head (base discovered it). Integration not started.'
+findings: []
+checks:
+  sync_start: PASS exit=0
+  lint: PASS just lint-check
+  check: PASS just check
+  generated: PASS stale=0
+  sync: PASS sync --check
+  rules: PASS rules check --ci --base 7336943f8
+  tests: PASS test-affected partial 3623 passed
+diff_scope:
+  base: ''
+  head: a2a4fb0da40524eb0f2872ee6cbe0558fc0b676c
+scope_extensions:
+- path: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-delegate/SKILL.md
+  task: 3
+  reason: its moonshot constraint restates the single-design return of CAP-DIST-agent-projections#moonshot-subagent, which this task widens
+  requirements:
+  - AC-08
+- path: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/planning-worker.md.jinja
+  task: 3
+  reason: its moonshot step restates the single-design return of CAP-DIST-agent-projections#moonshot-subagent, which this task widens
+  requirements:
+  - AC-08
+- path: docs/architecture/ARCH-04-delivery-strategy.md
+  task: 7
+  reason: its constitution section restates the overall-refactor task kind of CAP-DLV-delivery-workflows#one-definition-per-classification, which this task removes
+  requirements:
+  - AC-06
+- path: docs/usecases/governance/UC-review-and-refactor-accumulated-slop.md
+  task: 7
+  reason: its main flow and scenarios restate the direct-mode parallel application of CAP-DLV-review-refactor#direct-mode, which this spec retires
+  requirements:
+  - AC-06
+- path: docs/capabilities/distribution/CAP-DIST-content-packages.md
+  task: 7
+  reason: its maintenance bundle paragraph restates the direct-mode application of CAP-DLV-review-refactor#direct-mode, which this spec retires
+  requirements:
+  - AC-06
+- path: docs/usecases/governance/UC-speed-up-selected-slow-operations.md
+  task: 7
+  reason: its supporting actor, step 8 and extension 8b restate the fresh reviewer and self-review fallback of CAP-DLV-review-refactor#review-report-and-integration, which this spec drops
+  requirements:
+  - AC-06
+activity_effort: medium
