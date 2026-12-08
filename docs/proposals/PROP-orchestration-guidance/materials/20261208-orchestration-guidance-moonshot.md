@@ -99,4 +99,8 @@ as a divergence.
 No lacked-context divergence rests on a fact missing from the Living Spec. Every fact cited above is in
 `CAP-DIST-agent-projections`, `CAP-DIST-manifest-spec`, `CAP-DOCS-document-model` or `CAP-DLV-delivery-workflows`.
 
-divergences 17, raised 2, adopted pending
+Fold (second Planning turn): the user kept divergence 4 out (`q3` a: no parallelism floor) and divergence 12 out
+(`q2` a: no limit line). Divergence 8 stays adopted; the stance moved from guidance fragments into the `orchestration`
+skill (`q1`), so the fragment-budget reasons in rows 2 and 7 no longer bind, and their classification is unchanged.
+
+divergences 17, raised 2, adopted 1

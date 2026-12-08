@@ -1,7 +1,7 @@
 ---
 id: PROP-orchestration-guidance
 title: Orchestrator guidance for every installation
-summary: Absorb the owner's /orchestrate stance (plan, delegate execution to parallel subagents with disjoint write scopes, keep conclusions) into always-on docs:core guidance that every devkit-docs installation gets and that spec and adaptive-dev cite as their base.
+summary: Absorb the owner's /orchestrate stance (plan, delegate execution to parallel subagents with disjoint write scopes, keep conclusions) into a model-invocable docs:core skill that every devkit-docs installation gets and that spec and adaptive-dev cite as their base.
 status: reviewing                     # draft | reviewing | accepted
 created_at: 2026-12-08
 target_area: documents/
@@ -73,62 +73,84 @@ delegation, lean Host context, conclusions not dumps) survives; the owner expect
 ## 3. Proposed Design & Impact
 
 Spike results (first Planning turn, worktree HEAD `48489abd8`; evidence `envelopes/scout-01.yaml`,
-`envelopes/scout-02.yaml`, `MAT-orchestration-layer-map`):
+`envelopes/scout-02.yaml`, `MAT-orchestration-layer-map`), folded with the user's answers in the second turn
+(`envelopes/answer-01.yaml`):
 
-- **Q1 (activation)**: always-on. The only channel in context on every turn and on every host is a guidance fragment
-  in the root `AGENTS.md` block, capped at 300 bytes of list items per fragment. Constitutions and instructions load
-  on demand. The fragments carry the stance itself and name no skill. Open sub-question `q1`: fragments that carry
-  the stance (recommended) or a one-line fragment pointing to a docs instruction.
-- **Q2 (home)**: `docs:core`, settled by the user (Planning decision 1). `docs` is auto-selected, and its `core`
-  preset already owns the generic subagents.
+- **Q1 (activation)**: a model-invocable skill (`q1`, decided by the user). The root `AGENTS.md` gets no fragment:
+  every subagent reads it too, so any stance text there multiplies context cost across all agents while only the
+  orchestrating agent needs it. The skill's one-line description lets the main agent load it for large or multi-part
+  work, and the user may invoke it directly.
+- **Q2 (home)**: the `docs` bundle's `core` preset, settled by the user (Planning decision 1 and `q1`). `docs` is
+  auto-selected, and `core` already owns the generic subagents. The skill is the bundle's first skill asset.
 - **Q3 (layering)**: mapped point by point in `MAT-orchestration-layer-map`. The spec layer covers all five points at
   write-scope and recovery level. It is weaker on feel: sequential defaults, coarse splits and verification kept with
-  the orchestrator. Splitting granularity and between-wave verification belong to `PROP-wave-verification-tiers`.
-  This proposal replaces only the generic restatements with a citation of the base stance, and keeps every spec
-  addition.
-- **Q4 (cost and limits)**: open as `q2`. Recommendation: state no limit and defer to the host's own agent-tool
-  guidance, as `/orchestrate` does.
-- **Q5 (hosts)**: no host branch. Every supported host reads the root `AGENTS.md` and has at least an emulated
-  subagent route (`CAP-DIST-agent-projections`), so the stance needs no degradation clause.
+  the orchestrator. Split granularity and between-wave verification belong to `PROP-wave-verification-tiers`, and
+  this proposal adds no parallelism floor (`q3`). It replaces only the generic restatements with a citation of the
+  skill, and keeps every spec addition.
+- **Q4 (cost and limits)**: no when-not-to-delegate line (`q2`). Proportionality is left to the host's own
+  agent-tool guidance, as in `/orchestrate`.
+- **Q5 (hosts)**: no host branch. The skill uses the existing skill projection on all three hosts
+  (`CAP-DIST-agent-projections`): `.claude/skills/orchestration/` for Claude Code and the shared
+  `.agents/skills/orchestration/` for Codex and Antigravity. `auto` invocation writes no native explicit-only setting,
+  so Claude Code and Codex may invoke it implicitly, and Antigravity follows its description and body. Every host has
+  at least an emulated subagent route, so the stance needs no degradation clause.
 
 Design:
 
-- Two `docs:core` guidance fragments state the stance in devkit's words, without spec terms. Reference wording is
-  measured at 233 and 285 bytes (`target-docs.md`). The second fragment ends with a scope sentence: a subagent
-  follows its own assignment instead of orchestrating, so that the always-on stance never makes a leaf fan out again. They are registered as `kind = "guidance"` assets in the docs
-  bundle manifest and the `core` preset.
+- The `docs:core` preset ships the `orchestration` skill (`auto` invocation). Its body states the five-point stance in
+  devkit's words with no spec concepts and no other skill name, using the anchor phrases of the
+  **Orchestration skill wording** draft (`target-docs.md`, with reference wording).
+- A "Who orchestrates" section guards against a subagent turning into an orchestrator by mistake: the agent that
+  received the user's task orchestrates; a subagent whose own contract or assignment lets it delegate (for example
+  spec's `development-worker` running waves) uses the skill as its base within that contract's limits, the existing
+  Host → worker → leaf depth limit included; every other subagent does its assignment itself. Self-decomposition of a
+  large task by such a worker stays allowed.
 - `spec-orchestrate`, `spec-delegate`, the `planning-worker` and `development-worker` contracts, the adaptive-dev
-  constitution and the `adaptive-dev` skill cite the stance as their base instead of restating it
-  (`MAT-orchestration-layer-map` §3). The implementer's "Do not delegate" stays as a leaf boundary.
+  constitution and the `adaptive-dev` skill name the `orchestration` skill as their base stance instead of restating
+  it (`MAT-orchestration-layer-map` §3). Citing a model-invocable skill is allowed; the rule against suggesting
+  explicit-only skills does not apply. The implementer's "Do not delegate" stays as a leaf boundary.
+- The skill is named `orchestration`, not `orchestrate`, so it does not collide with the owner's personal
+  `/orchestrate` skill in user scope.
 - Living Spec: rule drafts in `target-docs.md` for `CAP-DOCS-document-model`, `CAP-HARN-agent-guidance` and
-  `CAP-DLV-adaptive-development`. `PADR-orchestration-stance-in-docs-guidance` records the home and activation.
-- Unchanged: the owner's personal `/orchestrate` skill outside the repository, gates, authority, integration,
-  projections and host statuses, and the spec wave verification rules (owned by `PROP-wave-verification-tiers`).
+  `CAP-DLV-adaptive-development`. `PADR-orchestration-stance-as-docs-skill` records the home and activation.
+- Unchanged: the root `AGENTS.md` block, the owner's personal `/orchestrate` skill outside the repository, gates,
+  authority, integration, projection rules and host statuses, and the spec wave verification rules (owned by
+  `PROP-wave-verification-tiers`).
 
 ### Sequencing with PROP-wave-verification-tiers
 
-This proposal lands first so that the sibling's `spec-orchestrate` edits can cite the base stance. Neither proposal
-rewrites the other's lines (`MAT-orchestration-layer-map` §4). If the sibling lands first, Development re-runs the restatement
-scan on that base, so that the sibling's new lines also cite the base stance.
+This proposal lands first so that the sibling's `spec-orchestrate` edits can cite the skill. Neither proposal
+rewrites the other's lines (`MAT-orchestration-layer-map` §4). If the sibling lands first, Development re-runs the
+restatement scan on that base, so that the sibling's new lines also cite the skill.
 
 ### Planning decisions
 
 1. **Home reaches docs-only installations** (by: user): the guidance must help every installation that uses
-   devkit-docs, not only devkit-spec. Its home and activation reach docs-only installations, spec and adaptive-dev
-   cite it as their base, and the guidance itself uses no spec concept (Units, waves, envelopes). Q2 is narrowed to a
-   home that ships with the docs bundle. This decision answers no recorded question, so it has no `answer` envelope.
-2. **Finest-split wording** (moonshot divergence 8, adopted): the second fragment says "as finely as disjoint write
-   scopes allow". This states the user's settled sizing rule in the stance itself.
-3. **No host branch or degradation clause** (Q5): every supported host has a subagent route and reads the root
-   `AGENTS.md`.
+   devkit-docs, not only devkit-spec. Its home reaches docs-only installations, spec and adaptive-dev cite it as their
+   base, and the guidance itself uses no spec concept (Units, waves, envelopes). This decision answers no recorded
+   question, so it has no `answer` envelope.
+2. **Finest-split wording** (moonshot divergence 8, adopted): the skill says "as finely as disjoint write scopes
+   allow". This states the user's settled sizing rule in the stance itself.
+3. **No host branch or degradation clause** (Q5): every supported host projects skills and has a subagent route.
 4. **Verification and split granularity stay with the sibling**: this proposal leaves `spec-orchestrate`'s
    between-wave verification paragraph and `CAP-DLV-delivery-workflows` rules 22 and 24 untouched.
 5. **Challenger round 1 folded**: the stance is scoped to the agent that received the user's task; the spec citation
-   rule forbids restating generic points while every spec addition stays; the docs rule applies only where the root
-   guidance block is enabled; anchor phrases and the phrase "orchestrator stance" make wording and citations
-   testable; Development re-runs the restatement scan on its own base.
-6. **Moonshot pass**: `MAT-orchestration-guidance-moonshot` classifies 17 divergences. Two are raised (`q2`, `q3`)
-   and one is adopted (decision 2).
+   rule forbids restating generic points while every spec addition stays; anchor phrases and a named citation make
+   wording and citations testable; Development re-runs the restatement scan on its own base. The guidance-block
+   condition of finding 3 no longer applies, because no fragment ships.
+6. **Moonshot pass**: `MAT-orchestration-guidance-moonshot` classifies 17 divergences. Two were raised (`q2`, `q3`);
+   the user adopted neither. One was adopted directly (decision 2).
+7. **Skill, not guidance fragment** (`q1`, by: user): the stance ships as the model-invocable `orchestration` skill in
+   `docs:core`. The guidance-fragment design, its 300-byte budget and the first turn's guidance-fragment PADR are
+   withdrawn; `PADR-orchestration-stance-as-docs-skill` replaces that PADR.
+8. **No limit line** (`q2`, by: user): proportionality is left to the host's agent-tool guidance.
+9. **No parallelism floor** (`q3`, by: user): current spec rules stay; split granularity stays with
+   `PROP-wave-verification-tiers`.
+10. **Subagent guard without a ban on worker decomposition** (`q1` constraint): the skill's scope section lets a
+    subagent orchestrate only where its contract or assignment already allows delegation, and keeps that allowance.
+11. **Skill name `orchestration`**: distinct from the personal `/orchestrate`, so both coexist without shadowing.
+12. **Docs context prerequisite accepted**: the projected skill carries the `devkit get-context docs` prerequisite
+    every docs skill gets. A skill-level opt-out would change `CAP-DIST-agent-projections` for one asset.
 
 ## 4. Lifecycle & Retirement Criteria
 <!--

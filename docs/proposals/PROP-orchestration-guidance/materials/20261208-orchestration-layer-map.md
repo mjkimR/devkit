@@ -24,6 +24,9 @@ Path keys: `S` = `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle`, `D`
   "Document asset distribution"). `adaptive-dev` is opt-in.
 - Fragments project only to the root `AGENTS.md`, which every supported host reads. devkit writes no `CLAUDE.md`.
 
+Second Planning turn: the user rejected a root `AGENTS.md` fragment (`envelopes/answer-01.yaml`, `q1`). The stance
+ships as the model-invocable `orchestration` skill in `docs:core`, which projects to all three hosts as a skill.
+
 ## 2. Point-by-point map
 
 | Stance point | Covered today | Contradicted or weakened in practice | Spec or adaptive layer adds |
