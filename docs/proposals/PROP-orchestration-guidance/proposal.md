@@ -24,8 +24,8 @@ workflow: sdd-proposal
 
 The owner uses a personal, explicitly invoked `/orchestrate` skill and rates it highly. Its source lives in the
 sibling `setup-scripts` repository of the same workbench, at `../setup-scripts/modules/agents/skills/orchestrate/`
-relative to this repository's root (`SKILL.md`, `meta.yaml`, `agents/openai.yaml`); read it from there in Planning: in repositories without devkit it carried most work end to end. Its whole contract
-is five lines of stance, quoted here as the reference input:
+relative to this repository's root (`SKILL.md`, `meta.yaml`, `agents/openai.yaml`); read it from there in Planning. In repositories without devkit it carried most work end to end. Its whole
+contract is five lines of stance, quoted here as the reference input:
 
 - **Delegate the execution.** Hand the hands-on work to subagents: for example, exploring the codebase,
   implementing changes, running tests, researching, or reviewing. Keep the plan and the decisions yourself.
