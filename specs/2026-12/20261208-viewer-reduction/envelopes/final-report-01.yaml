@@ -1,0 +1,18 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-08T04:46:59.754243Z'
+status: completed
+summary: 'Book with its search, supersession panel and Planning overlay removed; Living Spec retired without shims (ADR-viewer-reduction); code-sweep V1-V7, V9, V11-V13 and V10/X6 applied. Outcome vs base 640cebe0e: frontend src 75->69 files, 13472->11544 lines (non-test 8246->7363); backend features 990->699 lines; page index chunk 115893->97737 bytes, static total 5432701->5412559 bytes.'
+findings: []
+assumptions:
+- Baseline measured read-only from base 640cebe0e via git ls-tree/git show, no checkout
+- uv.lock was relocked by a leaf's uv run during wave 1 and kept after uv lock --check passed
+checks:
+  tests: PASS just test-affected --base 640cebe0e mode=full 7824 passed 4 skipped at 457c82814; viewer test 23 files 229 tests; docs-only delta since then test-affected --base 457c82814 18 passed
+  build: PASS just viewer build; uv run devkit generated check stale=0 at 457c82814; uv lock --check exit 0
+  lint: PASS just lint-check, just check, just viewer lint, just viewer check 0/0; uv run devkit rules check --ci --base 640cebe0e 0 errors at aebc31785
+diff_scope:
+  base: 640cebe0ee7e480f7411b365dbc002a54c7edbd3
+  head: aebc317853b6f47594ba1a471e8a36213ad3d806
