@@ -12,7 +12,7 @@ from devkit_dist.features.project.repositories.project import find_project_root
 
 from devkit_docs.features.documents import DocumentIndex
 from devkit_docs.features.evidence.models.evidence import MarkUse
-from devkit_docs.features.evidence.services.marks import rule_arguments
+from devkit_docs.features.evidence.services.marks import rule_arguments, shown_parts
 
 MarkedTest = tuple[str, Sequence[MarkUse]]
 """A collected test's node ID and its ``contract`` marks."""
@@ -83,19 +83,10 @@ class ValidateContractMarkersUseCase(BaseUseCase):
         return validation
 
 
-def _shown(mark: MarkUse) -> list[str]:
-    """Every part of ``mark`` as a problem shows it, in written order: ``-`` for no argument, each keyword, each
-    positional argument."""
-    parts = [] if mark.args or mark.keywords else ["-"]
-    parts += [f"{key}={value!r}" for key, value in mark.keywords.items()]
-    parts += [argument if isinstance(argument, str) else repr(argument) for argument in mark.args]
-    return parts
-
-
 def _order(validation: Validation, tests: Sequence[MarkedTest]) -> None:
     """Sort ``validation.problems`` into collection order: by test, then by the argument's place in its marks."""
     position: dict[tuple[str, str], tuple[int, int]] = {}
     for test, (node, marks) in enumerate(tests):
-        for place, part in enumerate(part for mark in marks for part in _shown(mark)):
+        for place, part in enumerate(part for mark in marks for part in shown_parts(mark)):
             position.setdefault((node, part), (test, place))
     validation.problems.sort(key=lambda problem: position.get((problem.node, problem.argument), (len(tests), 0)))

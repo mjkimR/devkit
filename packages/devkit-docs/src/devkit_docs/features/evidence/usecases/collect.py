@@ -36,7 +36,8 @@ from devkit_docs.features.evidence.repositories.collection import (
     pytest_importable,
     run_collection,
 )
-from devkit_docs.features.evidence.repositories.sources import INDEX_VARIABLE, SourceRun, run_source
+from devkit_docs.features.evidence.repositories.sources import INDEX_VARIABLE, SourceRun
+from devkit_docs.features.evidence.repositories.sources import run_source as _run_source
 from devkit_docs.features.evidence.services.sources import (
     SourceTests,
     merge,
@@ -51,10 +52,6 @@ OK, NO_TESTS, USAGE_ERROR = 0, 5, 4
 UNAVAILABLE = 69
 # How many trailing lines of the collection output a failure carries.
 OUTPUT_LINES = 40
-
-
-def _run_source(root: Path, source: EvidenceSource) -> SourceRun:
-    return run_source(root, source)
 
 
 def _tail(output: str) -> str:

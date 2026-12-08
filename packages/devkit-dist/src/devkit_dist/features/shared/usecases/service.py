@@ -16,6 +16,9 @@ from devkit_dist.features.shared.models.api import (
     PutRequest,
     SharedArtifactAdapter,
     SweepResult,
+    generation,
+    validate_filter,
+    validate_page,
 )
 from devkit_dist.features.shared.models.errors import AdapterError, InputError
 from devkit_dist.features.shared.repositories.local import LocalAdapter, discover
@@ -104,8 +107,6 @@ class CheckedAdapter:
         return self._call("put", Artifact, request)
 
     def get(self, artifact_uri: str) -> Artifact:
-        from devkit_dist.features.shared.models.api import generation
-
         generation(artifact_uri, self.repository_namespace)
         return self._call("get", Artifact, artifact_uri)
 
@@ -119,8 +120,6 @@ class CheckedAdapter:
         cursor: str | None = None,
         limit: int = 100,
     ) -> Page:
-        from devkit_dist.features.shared.models.api import validate_filter, validate_page
-
         validate_filter(kind, slug, source_sha, language)
         validate_page(cursor, limit)
         return self._call(
@@ -128,7 +127,5 @@ class CheckedAdapter:
         )
 
     def sweep(self, *, apply: bool = False, cursor: str | None = None) -> SweepResult:
-        from devkit_dist.features.shared.models.api import validate_page
-
         validate_page(cursor, 100)
         return self._call("sweep", SweepResult, apply=apply, cursor=cursor)

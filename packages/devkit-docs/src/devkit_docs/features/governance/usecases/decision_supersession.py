@@ -64,7 +64,7 @@ class DecisionSupersessionRule(BaseRule):
                     )
                 )
 
-            self._statements(ctx, index, document, text, add)
+            self._statements(index, document, text, add)
             if document.id.startswith("ADR-"):
                 self._whole(index, document, text, add)
                 self._replacements(ctx, index, document, text, add)
@@ -114,7 +114,7 @@ class DecisionSupersessionRule(BaseRule):
             elif document.id not in {index.canonical_id(item) for item in _supersedes(successor)}:
                 add(f"partial superseder {written} does not list {document.id} in supersedes", number)
 
-    def _statements(self, ctx: RuleContext, index: DocumentIndex, document: Document, text: str, add: Add) -> None:
+    def _statements(self, index: DocumentIndex, document: Document, text: str, add: Add) -> None:
         entries = [item for item in replacement_texts(text) if not item.pointer]
         targets = {index.canonical_id(item) for item in _supersedes(document)}
         seen: set[str] = set()

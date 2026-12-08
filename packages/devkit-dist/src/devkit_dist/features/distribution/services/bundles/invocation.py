@@ -13,7 +13,7 @@ from typing import Any
 
 import yaml
 from devkit_core.base.errors import FrontmatterError
-from devkit_core.core.frontmatter import load_header
+from devkit_core.core.frontmatter import BOM, load_header
 from devkit_core.core.yaml import safe_load
 
 from devkit_dist.features.distribution.models.errors import BundleError
@@ -86,7 +86,7 @@ def user_only(relative: str, data: bytes, agent: str, context: str) -> bytes:
         text, block = locate_frontmatter(data, context, "skill")
         line = f"{CLAUDE_KEY}: true"
         if block is None:
-            offset = 1 if text.startswith("﻿") else 0
+            offset = len(BOM) if text.startswith(BOM) else 0
             return (text[:offset] + f"---\n{line}\n---\n" + text[offset:]).encode("utf-8")
         newline = block.newline or "\n"
         return (text[: block.header_end] + line + newline + text[block.header_end :]).encode("utf-8")

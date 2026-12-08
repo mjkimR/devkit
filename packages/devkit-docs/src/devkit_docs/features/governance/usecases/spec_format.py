@@ -69,6 +69,7 @@ from devkit_docs.base.layout import (
 from devkit_docs.features.documents import (
     ARCHIVE,
     LIVING_SPEC_STATUSES,
+    MILESTONE_STATUSES,
     RETIRED,
     Document,
     DocumentIndex,
@@ -255,10 +256,10 @@ def _problems(ctx: RuleContext, path: str, registered: tuple[Namespace, ...]) ->
             )
     if living_path(path, namespaces=registered).startswith("docs/roadmap/"):
         status = data.get("status")
-        if isinstance(status, str) and status.strip() and status not in {"planned", "active", "done", "dropped"}:
+        if isinstance(status, str) and status.strip() and status not in MILESTONE_STATUSES:
             problems.append(
                 _Problem(
-                    "milestone status must be planned | active | done | dropped", "Set the milestone lifecycle status"
+                    f"milestone status must be {' | '.join(MILESTONE_STATUSES)}", "Set the milestone lifecycle status"
                 )
             )
         if _blank(data.get("created_at")):

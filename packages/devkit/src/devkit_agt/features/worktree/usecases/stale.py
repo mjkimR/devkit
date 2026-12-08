@@ -45,11 +45,9 @@ GH_TIMEOUT = 60.0  # seconds for one gh call
 PR_LIMIT = 1000  # pull requests read in one `gh pr list`
 PR_FIELDS = "headRefName,state,isDraft,mergeStateStatus,updatedAt,url"
 
-# ``gh`` run in a directory with arguments: the repositories ``Runner``, exit code ``127`` when gh is missing and
-# ``None`` on timeout. The default is the hardened ``run_gh`` bounded by ``GH_TIMEOUT``.
-GhRunner = Runner
 
-
+# ``gh`` runs through a repositories ``Runner`` (exit code ``127`` when gh is missing, ``None`` on timeout). The default
+# is the hardened ``run_gh`` bounded by ``GH_TIMEOUT``.
 def _default_gh(cwd: Path, args: list[str]) -> CommandResult:
     return run_gh(cwd, args, timeout=GH_TIMEOUT)
 
@@ -80,7 +78,9 @@ class StaleBranch:
     def warning(self, base: Path, stale_after: str) -> StaleBranchWarning:
         quoted = shlex.quote(str(base))
         remotes = [ref for ref in self.refs if ref != "local"]
-        discard = [f"uv run devkit worktree finish {self.branch} --discard -w {quoted}"] if "local" in self.refs else []
+        discard = (
+            [devkit_command(f"worktree finish {self.branch} --discard -w {quoted}")] if "local" in self.refs else []
+        )
         discard += [f"git -C {quoted} push {shlex.quote(remote)} --delete {self.branch}" for remote in remotes]
         pr = " close its pull request," if self.pr in {"draft", "open", "blocked"} else ""
         resume = devkit_command(f"worktree start {self.branch} --existing-branch {self.source()} --unit")
@@ -153,7 +153,7 @@ def _github_remote(base: Path) -> bool:
     return "github" in remotes.lower()
 
 
-def _pull_requests(base: Path, gh: GhRunner) -> dict[str, dict[str, Any]] | None:
+def _pull_requests(base: Path, gh: Runner) -> dict[str, dict[str, Any]] | None:
     """The latest pull request per head branch, ``None`` when ``gh pr list`` fails."""
     result = gh(base, ["pr", "list", "--state", "all", "--limit", str(PR_LIMIT), "--json", PR_FIELDS])
     if result.returncode != 0:
@@ -201,7 +201,7 @@ class StaleBranches(BaseUseCase):
     """The activity branches idle longer than ``stale_after`` (``<N>d`` or ``<N>w``), most idle first."""
 
     def execute(
-        self, position: Position, stale_after: str = "14d", *, gh: GhRunner | None = None, now: datetime | None = None
+        self, position: Position, stale_after: str = "14d", *, gh: Runner | None = None, now: datetime | None = None
     ) -> StaleResult:
         """The activity branches idle longer than ``stale_after`` (``<N>d`` or ``<N>w``), most idle first.
 

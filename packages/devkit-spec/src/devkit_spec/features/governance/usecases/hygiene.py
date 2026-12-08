@@ -27,7 +27,10 @@ from devkit_core.core.frontmatter import parse
 from devkit_dist.features.project import read_development_approach
 from devkit_docs.base.layout import PROPOSALS
 
+from devkit_spec.base.axes import is_sdd_owned
 from devkit_spec.base.errors import (
+    MilestoneDoneUnsettledWarning,
+    MilestoneDroppedUnsettledWarning,
     PartialMalformedNotice,
     PlannedDocumentLiveNotice,
     PlannedInventoryNotice,
@@ -57,7 +60,7 @@ def rejected_proposals(root: Path) -> list[AdvisoryError] | None:
     for anchor in _anchors(root):
         try:
             data = parse(anchor.read_text("utf-8")).data or {}
-            if adaptive and not any(w.startswith("sdd-") for w in workflow_ids(data)):
+            if adaptive and not is_sdd_owned(workflow_ids(data)):
                 continue
             status = data.get("status")
         except (FrontmatterError, OSError, UnicodeError):
@@ -86,25 +89,22 @@ def milestone_members(root: Path) -> list[AdvisoryError]:
     from devkit_docs.features.documents.models.ids import Kind
     from devkit_docs.features.documents.models.model import is_unit_anchor
 
-    from devkit_spec.base.errors import MilestoneDoneUnsettledWarning, MilestoneDroppedUnsettledWarning
-
     index = DocumentIndex.load(root)
     found: list[AdvisoryError] = []
-    for milestone in index.documents:
-        if milestone.kind is not Kind.MILESTONE or milestone.status not in {"done", "dropped"}:
-            continue
+    closed = [d for d in index.documents if d.kind is Kind.MILESTONE and d.status in {"done", "dropped"}]
+    if not closed:
+        return found
+    adaptive = read_development_approach(root).approach == "adaptive-dev"
+    for milestone in closed:
         members = [
             d
             for d in index.documents
-            if (
-                read_development_approach(root).approach != "adaptive-dev"
-                or any(w.startswith("sdd-") for w in workflow_ids(d.frontmatter))
-            )
+            if (not adaptive or is_sdd_owned(workflow_ids(d.frontmatter)))
             and is_unit_anchor(d)
             and d.kind is Kind.PROPOSAL
             and isinstance(d.frontmatter.get("milestone"), str)
             and index.canonical_id(d.frontmatter["milestone"].strip()) == milestone.id
-            and not (d.kind is Kind.PROPOSAL and d.status.lower() == "rejected")
+            and d.status.lower() != "rejected"
         ]
         if not members:
             continue

@@ -202,7 +202,7 @@ class ProjectRun:
         notices: list[AdvisoryError] = [
             ChangeEvidenceNotice(o.reason, target_files=[o.rule_id])
             for o in self.result.omissions
-            if o.code == "RULE_CHANGE_EVIDENCE_UNAVAILABLE"
+            if o.code == ChangeEvidenceNotice.code
         ]
         if not self.errors and not self.active_rules:
             notices.append(

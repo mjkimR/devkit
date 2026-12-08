@@ -28,6 +28,7 @@ from devkit_agt.features.integration.models.errors import (
     AuthorityError,
     CleanupContractError,
     CleanupIncompleteWarning,
+    GeneratedSeededWarning,
     IntegrationConfigError,
     ProviderError,
     RuntimeLocationError,
@@ -36,6 +37,7 @@ from devkit_agt.features.integration.models.errors import (
 )
 from devkit_agt.features.integration.services.seeding import GeneratedSeeding, seeded_warning
 from devkit_agt.features.worktree import (
+    ConflictError,
     FinishResult,
     MergeFailedError,
     PullRequestPolicyError,
@@ -386,7 +388,7 @@ class IntegrationService:
                 plan, merged=merged, removed=removed, finalized=finalized, result=context.result_sha, target=target
             )
         except (GitError, AdvisoryError) as exc:
-            if getattr(exc, "code", "") == "WORKTREE_CONFLICT":
+            if getattr(exc, "code", "") == ConflictError.code:
                 raise StaleRequestError(exc.message) from exc
             raise
         providers.revalidate_cleanup(
@@ -422,7 +424,7 @@ class IntegrationService:
         result, request = record.result, record.result.request
         plan = request.context.finish
         result.errors.clear()
-        result.notices[:] = [notice for notice in result.notices if notice.code != "INTEGRATION_CLEANUP_INCOMPLETE"]
+        result.notices[:] = [notice for notice in result.notices if notice.code != CleanupIncompleteWarning.code]
         result.failing_operation = None
         operation = "preflight"
         merged = result.steps["merge"] in {"completed", "skipped"}
@@ -430,7 +432,7 @@ class IntegrationService:
         if result.steps["merge"] not in {"completed", "skipped", "unknown"}:
             # Seeded artifacts are disclosed only for a build that may have landed; a refusal reports none.
             result.seeded = ()
-            result.notices[:] = [notice for notice in result.notices if notice.code != "INTEGRATION_GENERATED_SEEDED"]
+            result.notices[:] = [notice for notice in result.notices if notice.code != GeneratedSeededWarning.code]
         try:
             observed = self._observe(request)
             if observed.get("inspection_incomplete"):
@@ -605,7 +607,7 @@ class IntegrationService:
             # Seeded artifacts are disclosed once the build may have landed; a refusal before that discloses none.
             if seeding is not None and seeding.seeded:
                 result.seeded = seeding.seeded
-                result.notices[:] = [n for n in result.notices if n.code != "INTEGRATION_GENERATED_SEEDED"]
+                result.notices[:] = [n for n in result.notices if n.code != GeneratedSeededWarning.code]
                 result.notices.append(seeded_warning(seeding.seeded))
 
         try:

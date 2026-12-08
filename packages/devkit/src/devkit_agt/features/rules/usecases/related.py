@@ -12,6 +12,7 @@ from pathlib import Path
 
 from devkit_core.base.usecase import BaseUseCase
 from devkit_dist.base.errors import ReceiptError
+from devkit_dist.features.project.models.invocation import devkit_command
 from devkit_dist.features.project.repositories.receipt import load_receipt
 
 from devkit_agt.features.rules.models.contracts import Rule
@@ -73,7 +74,7 @@ class ResolveRelatedUseCase(BaseUseCase):
             if asset is None:
                 notices.append(
                     RelatedUnresolvedNotice(
-                        f"{rule.id}: related {ref} is not deployed", fix=f"uv run devkit add {bundle}"
+                        f"{rule.id}: related {ref} is not deployed", fix=devkit_command(f"add {bundle}")
                     )
                 )
                 resolved.append(RelatedAsset(ref, None, None))
@@ -88,7 +89,7 @@ class ResolveRelatedUseCase(BaseUseCase):
                 notices.append(
                     RelatedUnresolvedNotice(
                         f"{rule.id}: related {ref} is {_article(asset.kind)} {asset.kind} asset without a Markdown file",
-                        fix=f"Add the {asset.kind}'s Markdown file to {ref} in bundle {bundle}, then run `uv run devkit sync`",
+                        fix=f"Add the {asset.kind}'s Markdown file to {ref} in bundle {bundle}, then run `{devkit_command('sync')}`",
                     )
                 )
                 resolved.append(RelatedAsset(ref, asset.kind, None))

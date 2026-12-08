@@ -13,7 +13,6 @@ from devkit_spec.base.errors import DEVKIT
 
 PROPOSAL_UNIT = re.compile(r"(?:.+/)?docs/proposals/PROP-(?P<slug>[^/]+)")
 SPEC_UNIT = re.compile(r"(?:.+/)?specs/\d{4}-\d{2}/\d{8}-(?P<slug>[^/]+)")
-SPEC_DIR = re.compile(r"\d{8}-(?P<slug>.+)")
 
 
 def proposal_unit(slug: str) -> str:

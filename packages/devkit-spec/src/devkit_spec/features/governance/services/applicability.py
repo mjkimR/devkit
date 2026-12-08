@@ -7,6 +7,8 @@ from devkit_agt.features.rules.services.builtins import BaseRule
 from devkit_core.core import FrontmatterError
 from devkit_dist.features.project import read_development_approach
 
+from devkit_spec.base.axes import is_sdd_owned
+
 
 def sdd_anchors(ctx: RuleContext) -> set[str]:
     return ctx.cache.get_or_compute("spec.sdd-ownership", lambda: _sdd_anchors(ctx))
@@ -22,13 +24,11 @@ def _sdd_anchors(ctx: RuleContext) -> set[str]:
             data = ctx.cache.get_frontmatter(path)
         except FrontmatterError:
             continue
-        if any(w.startswith("sdd-") for w in workflow_ids(data or {})):
+        if is_sdd_owned(workflow_ids(data or {})):
             found.add(ctx.cache.relative_name(path))
     if ctx.snapshot is not None:
         found.update(
-            p
-            for p, ids in committed_anchors(ctx.snapshot.root, ctx.snapshot.base).items()
-            if any(w.startswith("sdd-") for w in ids)
+            p for p, ids in committed_anchors(ctx.snapshot.root, ctx.snapshot.base).items() if is_sdd_owned(ids)
         )
     return found
 
@@ -36,12 +36,13 @@ def _sdd_anchors(ctx: RuleContext) -> set[str]:
 def applies(ctx: RuleContext, path: str) -> bool:
     if read_development_approach(ctx.workspace_root).approach == "sdd":
         return True
-    return any(
-        str(PurePosixPath(anchor).parent) == "."
-        or path == anchor
-        or path.startswith(str(PurePosixPath(anchor).parent) + "/")
-        for anchor in sdd_anchors(ctx)
-    )
+    return any(_in_unit(anchor, path) for anchor in sdd_anchors(ctx))
+
+
+def _in_unit(anchor: str, path: str) -> bool:
+    """Whether ``path`` belongs to the unit of ``anchor``: a root-level anchor owns every path."""
+    directory = str(PurePosixPath(anchor).parent)
+    return directory == "." or path == anchor or path.startswith(directory + "/")
 
 
 class LifecycleRule(BaseRule):
@@ -49,16 +50,7 @@ class LifecycleRule(BaseRule):
         if read_development_approach(ctx.workspace_root).approach == "sdd":
             return None
         candidates = tuple(ctx.targets) + (ctx.snapshot.deleted if ctx.snapshot else ())
-        if any(
-            not candidates
-            or any(
-                str(PurePosixPath(anchor).parent) == "."
-                or path == anchor
-                or path.startswith(str(PurePosixPath(anchor).parent) + "/")
-                for path in candidates
-            )
-            for anchor in sdd_anchors(ctx)
-        ):
+        if any(not candidates or any(_in_unit(anchor, path) for path in candidates) for anchor in sdd_anchors(ctx)):
             return None
         return RuleOmission(self.id, "SDD_LIFECYCLE_INACTIVE", "adaptive-dev: no targeted retained SDD unit")
 
@@ -70,16 +62,13 @@ def binding_violations(ctx: RuleContext, rule_id: str) -> list[Violation]:
     changed = ctx.snapshot.changed + ctx.snapshot.deleted
     found = []
     for anchor, ids in prior.items():
-        directory = str(PurePosixPath(anchor).parent)
-        if not any(w.startswith("sdd-") for w in ids) or not any(
-            directory == "." or p == anchor or p.startswith(directory + "/") for p in changed
-        ):
+        if not is_sdd_owned(ids) or not any(_in_unit(anchor, p) for p in changed):
             continue
         try:
             data = ctx.cache.get_frontmatter(anchor) or {}
         except (OSError, FrontmatterError):
             data = {}
-        if not any(w.startswith("sdd-") for w in workflow_ids(data)):
+        if not is_sdd_owned(workflow_ids(data)):
             found.append(
                 Violation(
                     rule_id,

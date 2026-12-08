@@ -138,19 +138,25 @@ def test_argument_errors_are_one_json_document_and_exit_2(
 
 def test_config_show_is_json_only(item: InstalledBundle, target: Path) -> None:
     (target / CONFIG_PATH).write_text("schema = [\n")
-    result = _invoke("config", "show", "--effective", "-w", str(target))
+    result = _invoke("config", "show", "-w", str(target))
     assert result.exit_code == int(ExitCode.ERROR), result.output
     assert "code" in json.loads(result.stdout)["error"]  # exactly one JSON document on stdout
     assert result.stderr == ""
     # --format json is accepted as a no-op on a JSON-only command; any other format is a usage error
-    with_json = _invoke("config", "show", "--effective", "--format", "json", "-w", str(target))
+    with_json = _invoke("config", "show", "--format", "json", "-w", str(target))
     assert with_json.exit_code == int(ExitCode.ERROR) and "code" in json.loads(with_json.stdout)["error"]
-    assert _invoke("config", "show", "--effective", "--format", "text", "-w", str(target)).stdout == ""
+    assert _invoke("config", "show", "--format", "text", "-w", str(target)).stdout == ""
 
 
 def test_syntax_errors_stay_click_usage_errors(item: InstalledBundle) -> None:
     result = _invoke("sync", "--no-such-flag")
     assert result.exit_code == 2 and result.stdout == ""
+
+
+def test_config_show_has_no_effective_option(item: InstalledBundle, target: Path) -> None:
+    result = _invoke("config", "show", "--effective", "-w", str(target))
+    assert result.exit_code == 2 and result.stdout == ""
+    assert "No such option '--effective'" in result.stderr
 
 
 @pytest.mark.contract("CAP-HARN-command-mount#stdout-is-the-result")
@@ -163,7 +169,7 @@ def test_every_json_command_prints_one_object(item: InstalledBundle, target: Pat
         ("override", "list"),
         ("get-context", "team"),
         ("recover",),
-        ("config", "show", "--effective"),
+        ("config", "show"),
     ):
         result = _invoke(*args, "-w", str(target))
         assert result.exit_code == 0, (args, result.output)

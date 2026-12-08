@@ -19,6 +19,7 @@ from devkit_dist.features.project.usecases.configuration import approval_languag
 from devkit_docs.base.layout import DEV_EFFORT, EFFORTS, PLANNING_EFFORT
 
 from devkit_spec.base.axes import DEFAULT_EFFORT
+from devkit_spec.base.branches import PLANNING_PREFIX, is_retained_base
 from devkit_spec.base.errors import (
     ProposalNotFoundError,
     ReportArgumentError,
@@ -28,6 +29,7 @@ from devkit_spec.base.errors import (
     ReportWrongCheckoutError,
 )
 from devkit_spec.base.units import proposal_unit
+from devkit_spec.features.policy.repositories.branches import SLUG_LIMIT
 
 SLUG = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*\Z")
 SHA = re.compile(r"^[0-9a-f]{40}(?:[0-9a-f]{24})?\Z")
@@ -56,12 +58,12 @@ def _command(slug: str) -> str:
 
 def check_arguments(slug: str, sha: str | None) -> None:
     """Refuse a malformed slug or source SHA before any checkout is read (``ReportArgumentError``)."""
-    if not SLUG.fullmatch(slug) or len(slug) > 59:
+    if not SLUG.fullmatch(slug) or len(slug) > SLUG_LIMIT:
         raise ReportArgumentError(
             f"{slug!r} is not a proposal slug",
             target_files=["SLUG"],
-            fix="Pass the slug of an existing proposal: lowercase letters, digits and single hyphens, at most 59 "
-            f"characters ({devkit_command('docs list proposal')} shows them)",
+            fix="Pass the slug of an existing proposal: lowercase letters, digits and single hyphens, at most "
+            f"{SLUG_LIMIT} characters ({devkit_command('docs list proposal')} shows them)",
         )
     if sha is not None and not SHA.fullmatch(sha):
         raise ReportArgumentError(
@@ -129,13 +131,8 @@ def source(root: Path, slug: str, sha: str) -> Source:
         if meta.get("id") != f"PROP-{slug}":
             raise _invalid(slug, anchor, f"does not declare id: PROP-{slug}")
         position = locate(root)
-        planning = position.branch == f"plan-{slug}" and meta.get("status") in {"reviewing", "accepted"}
-        accepted = (
-            not position.linked
-            and bool(position.branch)
-            and not position.branch.startswith(("dev-", "plan-"))
-            and meta.get("status") == "accepted"
-        )
+        planning = position.branch == f"{PLANNING_PREFIX}{slug}" and meta.get("status") in {"reviewing", "accepted"}
+        accepted = is_retained_base(position.branch, position.linked) and meta.get("status") == "accepted"
         if not (planning or accepted):
             raise ReportWrongCheckoutError(
                 f"PROP-{slug} (status {meta.get('status') or '-'}) is reported from plan-{slug} or, once accepted, "
@@ -225,7 +222,7 @@ def _workspace_source(root: Path, slug: str, source_sha: str) -> Path:
     position = locate(root)
     if not position.linked and run_git(root, "rev-parse", "HEAD").decode().strip() != source_sha:
         try:
-            return find(position, f"plan-{slug}")
+            return find(position, f"{PLANNING_PREFIX}{slug}")
         except AdvisoryError as exc:
             if exc.code != "WORKTREE_NOT_FOUND":
                 raise
@@ -238,12 +235,20 @@ def _workspace_source(root: Path, slug: str, source_sha: str) -> Path:
     return root
 
 
+@dataclass(frozen=True)
+class ReportTemplate:
+    """The report template to complete and the source SHA it was read at."""
+
+    source_sha: str
+    text: str
+
+
 class ReportTemplateUseCase(BaseUseCase):
     """Application entrypoint for the report template/briefing; read-only."""
 
-    def execute(self, root: Path, slug: str, source_sha: str | None = None) -> str:
-        """The template to complete for ``source_sha``, read from the matching Planning source."""
+    def execute(self, root: Path, slug: str, source_sha: str | None = None) -> ReportTemplate:
+        """The template to complete for ``source_sha`` (default: ``HEAD``), read from the matching Planning source."""
         check_arguments(slug, source_sha)
         if source_sha is None:
             source_sha = run_git(root, "rev-parse", "HEAD").decode().strip()
-        return template(_workspace_source(root, slug, source_sha), slug, source_sha)
+        return ReportTemplate(source_sha, template(_workspace_source(root, slug, source_sha), slug, source_sha))

@@ -15,6 +15,7 @@ from enum import StrEnum
 
 from devkit_core.core import FrontmatterError
 from devkit_core.core.frontmatter import locate
+from devkit_docs.base.layout import FEEDBACK, PROPOSAL_PREFIX
 from devkit_docs.features.documents import Reference, body_references, parse_document
 from devkit_docs.features.documents.repositories.index import SOURCE_DIRECTORIES
 from devkit_docs.features.documents.services.rewrite import rewrite
@@ -28,9 +29,7 @@ from devkit_spec.features.proposals.models.conflicts import (
     UNREADABLE,
 )
 
-PROPOSAL_PREFIX = "PROP-"
 SPEC_PREFIX = "SPEC-"
-FEEDBACK_DIRECTORY = "feedback"
 
 
 class SideState(StrEnum):
@@ -60,7 +59,7 @@ def scan_reason(path: str, completed: Collection[str]) -> str | None:
     if len(parts) < 2 or parts[0] not in SOURCE_DIRECTORIES or any(part.startswith(".") for part in parts[:-1]):
         return OUTSIDE_SCAN
     for bundle in completed:
-        if path.startswith(bundle + "/") and not path.startswith(f"{bundle}/{FEEDBACK_DIRECTORY}/"):
+        if path.startswith(bundle + "/") and not path.startswith(f"{bundle}/{FEEDBACK}/"):
             return OUTSIDE_SCAN
     return None
 

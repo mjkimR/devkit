@@ -5,6 +5,7 @@ from __future__ import annotations
 from devkit_core.core import frontmatter
 
 from devkit_dist.features.distribution.services.bundles.common import locate_frontmatter
+from devkit_dist.features.project.models.invocation import devkit_command
 
 CONTEXT_START = "<!-- DEVKIT:CONTEXT -->"
 CONTEXT_END = "<!-- /DEVKIT:CONTEXT -->"
@@ -18,7 +19,7 @@ def requires_context(*, constitution: bool, instructions: bool, documents: str |
 def context_prerequisite(bundle: str) -> str:
     return (
         f"{CONTEXT_START}\n"
-        f"Required first, once per agent context and again after compaction: `uv run devkit get-context {bundle}`."
+        f"Required first, once per agent context and again after compaction: `{devkit_command(f'get-context {bundle}')}`."
         " Apply its constitution; read instruction bodies only when relevant.\n"
         f"{CONTEXT_END}\n\n"
     )

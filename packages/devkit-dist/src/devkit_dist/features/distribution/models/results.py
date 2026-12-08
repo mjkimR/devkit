@@ -351,7 +351,7 @@ class OverrideChange:
 
 @dataclass(frozen=True)
 class ConfigurationReport:
-    """``devkit config show --effective``: effective checkout preferences and their sources.
+    """``devkit config show``: effective checkout preferences and their sources.
 
     ``notices``: warnings that change no exit code (an unsupported ``[presentation] language`` resolved to ``en``).
     """

@@ -19,17 +19,16 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 from devkit_docs.base.errors import EntrypointsPathError
+from devkit_docs.base.layout import FEEDBACK
 from devkit_docs.features.documents import Document, archive_counterpart
 from devkit_docs.features.governance.services.entrypoint_paths import ROOT, entrypoint_bearing, exists
 from devkit_docs.utils.paths import covers, normalize
 
 from devkit_spec.features.entrypoints.models.derive import Pair, Reason, SkipKind, Skipped, State
-from devkit_spec.features.entrypoints.repositories.bundle import Bundle
+from devkit_spec.features.entrypoints.repositories.bundle import NOT_APPLICABLE, Bundle
 from devkit_spec.features.entrypoints.repositories.managed import load_managed_outputs
 
-NOT_APPLICABLE = ("n/a", "none")
 EXCLUDED_TREES = ("docs", "specs")
-FEEDBACK = "feedback"
 
 
 @dataclass(frozen=True)

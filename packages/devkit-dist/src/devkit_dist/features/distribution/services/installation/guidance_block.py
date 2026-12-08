@@ -17,6 +17,7 @@ import re
 from devkit_dist.features.distribution.models.content import sha256
 from devkit_dist.features.distribution.models.errors import GuidanceBlockError
 from devkit_dist.features.distribution.services.installation.workspace import AGENTS_FILE
+from devkit_dist.features.project.models.invocation import devkit_command
 from devkit_dist.features.project.repositories.receipt import GUIDANCE_END, GUIDANCE_START
 
 START = GUIDANCE_START
@@ -42,7 +43,7 @@ def render(
         context = "- Installed: " + ", ".join(f"`{b}`" for b in bundles) + "."
         if context_bundles:
             context += (
-                " Before using assets from the following bundles, run `uv run devkit get-context <bundle>`"
+                f" Before using assets from the following bundles, run `{devkit_command('get-context <bundle>')}`"
                 " once per agent context and again after context loss: "
                 + ", ".join(f"`{b}`" for b in context_bundles)
                 + "."
@@ -50,7 +51,10 @@ def render(
         else:
             context += " No automatic bundle context load is required."
     else:
-        context = "- No bundle is selected. `uv run devkit list` shows installed bundles; `uv run devkit add <bundle>` selects one."
+        context = (
+            f"- No bundle is selected. `{devkit_command('list')}` shows installed bundles;"
+            f" `{devkit_command('add <bundle>')}` selects one."
+        )
     lines = [
         START,
         "## devkit",

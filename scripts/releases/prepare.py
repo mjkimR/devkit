@@ -14,7 +14,20 @@ from packaging.requirements import Requirement
 from packaging.utils import canonicalize_name, parse_wheel_filename
 
 from .errors import PreparationConflictError, StalePlanError
-from .identity import RECIPE, VERSION, bundles, consistent, inventory, require, save, seal, sha, wheel, workspace
+from .identity import (
+    RECIPE,
+    VERSION,
+    bundles,
+    consistent,
+    inventory,
+    require,
+    requirements,
+    save,
+    seal,
+    sha,
+    wheel,
+    workspace,
+)
 from .metadata import generated, selected, unwind
 
 
@@ -210,15 +223,13 @@ def compute(root: Path, baseline_path: Path, *, builder=build) -> tuple[dict, di
         or build_recipe != baseline["recipe"]
     }
     for project in projects.values():
-        from .identity import requirements
-
         for raw in requirements(project):
             dep = canonicalize_name(Requirement(raw).name)
             require(
                 dep not in baseline["packages"] or dep in projects,
                 "removed internal dependency is still required: " + dep,
             )
-    versions, reasons = selected(projects, changed, release, baseline["packages"])
+    versions, reasons, changed = selected(projects, changed, release, baseline["packages"])
     bundle_versions = {}
     for name, entry in candidate.items():
         for bundle_name, bundle in entry["bundles"].items():

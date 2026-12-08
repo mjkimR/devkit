@@ -2,7 +2,7 @@
 id: SPEC-code-cleanup
 title: Code cleanup from the code-sweep audit
 summary: Apply the verified code-sweep findings outside the viewer, removing dead code, duplicates and compatibility surfaces without other behavior change.
-status: planned
+status: in-progress
 created: 2026-12-08
 related_capabilities: [CAP-DIST-sync-and-transactions]
 related_usecases: []
@@ -87,7 +87,7 @@ behavior pass unchanged; it never covers decision 3's removed surfaces.
 ### [AC-03] `config show --effective` is removed
 - **Given** decision 3's DI5
 - **When** an agent runs `uv run devkit config show --effective`
-- **Then** it exits 2 with `No such option: --effective`, `uv run devkit config show` prints the same JSON object as
+- **Then** it exits 2 with Click's `No such option '--effective'` usage error, `uv run devkit config show` prints the same JSON object as
   before, and no document, guide or bundle text names the flag
 
 ### [AC-04] The `--e2e` alias of `test-affected` is removed

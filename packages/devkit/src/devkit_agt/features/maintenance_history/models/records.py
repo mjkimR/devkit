@@ -14,6 +14,7 @@ from devkit.advisory import AdvisoryError
 from .errors import InputError
 
 PLAYBOOKS = ("weekly-report", "drift-reconciliation", "review-refactor", "performance-pass")
+OUTCOMES = ("completed", "failed", "interrupted")
 RUN_ID = re.compile(rf"({'|'.join(map(re.escape, PLAYBOOKS))})-(\d{{8}}T\d{{6}}Z)-[0-9a-f]{{8}}")
 IDENTITY = {"name": "devkit maintenance history", "email": "maintenance-history@devkit.invalid"}
 ROOT_DATE = "2000-01-01T00:00:00Z"

@@ -369,9 +369,8 @@ class Collector:
                 if not self.retain(observation.public()):
                     candidate.reason = "result-limit"
                     continue
-                if candidate.activity != "inactive":
-                    keys[key] = observation
-                    self.observations.append(observation)
+                keys[key] = observation
+                self.observations.append(observation)
             except (AdvisoryError, OSError, ValueError, InputLimitError) as exc:
                 candidate.reason = self.reason(exc)
                 self.problem(candidate.source_id, candidate.reason)

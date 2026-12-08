@@ -14,6 +14,7 @@ from devkit_dist.features.project.repositories.receipt import CONFIG_PATH, RECEI
 
 from devkit_agt.features.rules.models.contracts import (
     Autofixable,
+    Phase,
     Rule,
     RuleContext,
     RuleOmission,
@@ -21,7 +22,12 @@ from devkit_agt.features.rules.models.contracts import (
     Violation,
     rule_file,
 )
-from devkit_agt.features.rules.models.errors import RuleExecutionError, RuleProblem, SettingsError
+from devkit_agt.features.rules.models.errors import (
+    ChangeEvidenceNotice,
+    RuleExecutionError,
+    RuleProblem,
+    SettingsError,
+)
 from devkit_agt.features.rules.models.phases import effective_phase, runs_in_phase
 from devkit_agt.features.rules.models.policy import effective_severity, validate_policy
 from devkit_agt.features.rules.models.settings import match_path
@@ -121,7 +127,7 @@ def evaluate_rules(ctx: RuleContext, rules: Sequence[Rule]) -> EvaluationResult:
         r
         for r in rules
         if runs_in_phase(effective_phase(r, ctx.phase_overrides), ctx.phase)
-        and not (ctx.phase.value == "hygiene" and getattr(r, "change_scope", False))
+        and not (ctx.phase == Phase.HYGIENE and getattr(r, "change_scope", False))
     ]
     selected, skipped = scope_rules(ctx, active)
     result = EvaluationResult(skipped=skipped)
@@ -162,7 +168,7 @@ def _applicable(ctx: RuleContext, rules: Sequence[Rule], result: EvaluationResul
                 result.omissions.append(
                     RuleOmission(
                         rule.id,
-                        "RULE_CHANGE_EVIDENCE_UNAVAILABLE",
+                        ChangeEvidenceNotice.code,
                         "exact textual change evidence is unavailable for one or more selected paths",
                     )
                 )

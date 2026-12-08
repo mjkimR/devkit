@@ -16,7 +16,7 @@ from devkit_dist.features.host.models.errors import HookDispatchError
 from devkit_dist.features.host.models.hooks import HookDefinition, HookEvent, HookResponse
 from devkit_dist.features.host.services.configuration import adapter_for, parse_config, read_hook
 from devkit_dist.features.host.services.observation import safe_path
-from devkit_dist.features.project.repositories.receipt import Receipt, load_receipt, verified_asset_file
+from devkit_dist.features.project.repositories.receipt import SYNC_COMMAND, Receipt, load_receipt, verified_asset_file
 
 HANDLER_GROUP = "devkit.host.handlers"
 Handler = Callable[[HookEvent], HookResponse]
@@ -69,7 +69,7 @@ class DispatchHostHook(BaseUseCase):
         hook = load_definition(root, receipt, asset)
         record = adapter.record(asset, hook)
         if hook.host != host or record not in receipt.host_hooks or host not in receipt.selection.agents:
-            raise HookDispatchError("hook definition and receipt registration differ; run devkit sync")
+            raise HookDispatchError(f"hook definition and receipt registration differ; run `{SYNC_COMMAND}`")
         if payload.get("hook_event_name") != hook.event:
             raise HookDispatchError("native event does not match the installed hook event")
         config_path = safe_path(root, adapter.config_path)

@@ -7,32 +7,32 @@ plan: PLAN-code-cleanup
 # Task Breakdown: `SPEC-code-cleanup` code-cleanup
 
 Finding IDs refer to `materials/findings.md`. Wave 1 runs one package per task, wave 2 the cross-package items,
-waves 3 and 4 the items that also need `.devkit/architecture.toml` entries (held until the Host authorizes them; see
-`PLAN-code-cleanup` section 1).
+waves 3 and 4 the items that also edit `.devkit/architecture.toml` entries (Host-authorized, limited to those
+entries; see `PLAN-code-cleanup` section 1).
 
 ## Wave 1
-- [ ] [T-01] devkit-spec in-package findings: SP1, SP2, SP3, SP4, SP5, SP6, SP7, SP8, SP9, SP10, SP11, SP12, SP13, SP14, SP15, SP17, H2, X3 (constants), with their tests
+- [x] [T-01] devkit-spec in-package findings: SP1, SP2, SP3, SP4, SP5, SP6, SP7, SP8, SP9, SP10, SP11, SP12, SP13, SP14, SP15, SP17, H2, X3 (constants), with their tests
   - **_Boundary**: `packages/devkit-spec/src/`, `packages/devkit-spec/tests/`, `packages/devkit-spec/README.md`
   - _Requirements: AC-01, AC-02, AC-08, AC-09, AC-11_
   - _Depends-On: none_
   - _Exit-Check: just test devkit-spec_
-- [ ] [T-02] devkit-docs findings: D1, D2, D4, D6, D7 (devkit-docs copies), D8, D9, D10, D11, D12, with their tests
+- [x] [T-02] devkit-docs findings: D1, D2, D4, D6, D7 (devkit-docs copies), D8, D9, D10, D11, D12, with their tests
   - **_Boundary**: `packages/devkit-docs/src/`, `packages/devkit-docs/tests/`, `packages/devkit-docs/README.md`
   - _Requirements: AC-01, AC-02, AC-08, AC-11_
   - _Depends-On: none_
   - _Exit-Check: just test devkit-docs_
-- [ ] [T-03] devkit-dist findings: DI1, DI2, DI3, DI5 (flag, docs, guide and bundle text), DI6, DI7, DI8, DI9, DI10, with their tests
+- [x] [T-03] devkit-dist findings: DI1, DI2, DI3, DI5 (flag, docs, guide and bundle text), DI6, DI7, DI8, DI9, DI10, with their tests
   - **_Boundary**: `packages/devkit-dist/src/`, `packages/devkit-dist/tests/`, `packages/devkit-dist/README.md`, `docs/development/reference/distribution.md`, `docs/development/reference/host.md`, `docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md`, `guides/INSTALL_GUIDE.md`
   - _Requirements: AC-01, AC-02, AC-03, AC-07, AC-08, AC-11_
   - _Depends-On: none_
   - _Exit-Check: just test devkit-dist_
   - _Exit-Check: just test-dist_
-- [ ] [T-04] devkit-agt findings: R1, R2, R5, R7, R8, R9 (in-package), R10, A4, A5, A6, A7, A10, A11, H1, X2, with their tests
+- [x] [T-04] devkit-agt findings: R1, R2, R5, R7, R8, R9 (in-package), R10, A4, A5, A6, A7, A10, A11, H1, X2, with their tests
   - **_Boundary**: `packages/devkit/src/devkit_agt/features/`, `packages/devkit/tests/unit/`, `packages/devkit/tests/integration/`, `packages/devkit/tests/e2e/features/`, `packages/devkit/README.md`, `docs/development/reference/worktree.md`
   - _Requirements: AC-01, AC-02, AC-07, AC-08, AC-11_
   - _Depends-On: none_
   - _Exit-Check: just test devkit_
-- [ ] [T-05] scripts and devkit-adaptive findings: S1, S2, S4, S5, S6 (alias, recipe text, references), S7, S8, with their tests
+- [x] [T-05] scripts and devkit-adaptive findings: S1, S2, S4, S5, S6 (alias, recipe text, references), S7, S8, with their tests
   - **_Boundary**: `scripts/`, `justfile`, `packages/devkit/tests/e2e/package/test_affected_tests.py`, `packages/devkit-adaptive/src/`, `packages/devkit-adaptive/tests/`, `packages/devkit-adaptive/README.md`, `docs/development/reference/exec.md`, `docs/development/reference/adaptive.md`, `tools/devkit-dev/src/devkit_dev/bundle/instructions/testing.md`
   - _Requirements: AC-01, AC-02, AC-04, AC-05, AC-08, AC-11_
   - _Depends-On: none_
@@ -54,14 +54,14 @@ waves 3 and 4 the items that also need `.devkit/architecture.toml` entries (held
   - _Exit-Check: uv lock --check_
 
 ## Wave 3
-- [ ] [T-08] One invocation constant (decision 6: X1 with DI9): `devkit_dist.base.invocation`, every importer, the `DEVKIT` copies and their equality tests removed; needs the `public_modules` entry of `.devkit/architecture.toml` removed (Host authority)
+- [ ] [T-08] One invocation constant (decision 6: X1 with DI9): `devkit_dist.base.invocation`, every importer, the `DEVKIT` copies and their equality tests removed; the orchestrator removes the obsolete `public_modules` entry of `.devkit/architecture.toml` (Host-authorized, decision 6)
   - **_Boundary**: `packages/devkit-dist/src/`, `packages/devkit-dist/tests/`, `packages/devkit/src/`, `packages/devkit/tests/`, `packages/devkit-docs/src/`, `packages/devkit-docs/tests/`, `packages/devkit-spec/src/`, `packages/devkit-spec/tests/`
   - _Requirements: AC-06_
   - _Depends-On: T-06_
   - _Exit-Check: just test-affected --base 640cebe0e_
 
 ## Wave 4
-- [ ] [T-09] Public names for D5 (browse helpers) and SP16 (entrypoints option validation in the use case); needs the matching `usecase_exceptions` entries of `.devkit/architecture.toml` edited (Host authority)
+- [ ] [T-09] Public names for D5 (browse helpers) and SP16 (entrypoints option validation in the use case); the orchestrator edits the matching `usecase_exceptions` entries of `.devkit/architecture.toml` (Host-authorized, decision 5)
   - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/documents/`, `packages/devkit-docs/tests/integration/features/documents/`, `packages/devkit-docs/tests/unit/features/documents/`, `packages/devkit-spec/src/devkit_spec/features/entrypoints/`, `packages/devkit-spec/tests/integration/features/entrypoints/`, `packages/devkit-spec/tests/unit/features/entrypoints/`
   - _Requirements: AC-09_
   - _Depends-On: T-08_
@@ -69,3 +69,13 @@ waves 3 and 4 the items that also need `.devkit/architecture.toml` entries (held
   - _Exit-Check: just test devkit-spec_
 
 ## Wave handoffs
+
+### Wave 1 / attempt 1 — green
+
+Starting HEAD a4d139547; observed base 640cebe0e; tasks T-01, T-02, T-03, T-04, T-05.
+
+1. Changes by file and task: T-01 devkit-spec (SP1-SP15, SP17, H2, X3; new `devkit_spec/base/branches.py`, `is_sdd_owned` in `base/axes.py`, `NOT_APPLICABLE` in `entrypoints/repositories/bundle.py`, `ReportTemplate` result for SP17). T-02 devkit-docs (D1, D2, D4, D6 `devkit_docs.utils.paging.check_page`, D7 `MILESTONE_*_STATUSES` exported by `devkit_docs.features.documents`, D8-D12). T-03 devkit-dist (DI1-DI3, DI5-DI10; `--effective` removed from the CLI, the distribution and host references, `CAP-DIST-sync-and-transactions`, `guides/INSTALL_GUIDE.md` and the devkit bundle's `consumption.md`). T-04 devkit-agt (R1, R2, R5, R7, R8, R9 in-package, R10, A4-A7, A10, A11, H1, X2). T-05 scripts and devkit-adaptive (S1, S2, S4-S8; `--e2e` removed from `affected_tests.py`, the justfile recipe text, the exec reference and the devkit-dev `testing.md` instruction). Orchestrator: two devkit-agt test expectations in T-04's boundary (`tests/integration/features/rules/cli/test_commands.py`, `tests/integration/features/gate/test_registry_and_runner.py`) now expect DI1's `uv run devkit sync`; AC-03 wording matches Click's message. (sync output) `.devkit/installation.json`.
+2. Plan deviations and reasons: R9's cross-feature copies (`compact/cli.py`, `workflow/cli/render.py`) stay: devkit-agt has no shared non-feature module and a new edge is out of scope. D2 kept its only test, which covers kept behavior, through `rules_with_markers`. R8 kept two tests that also cover `prose_lines`, asserting fences through `scan`. SP3 drops the unused `read_worktree_config` call, so the automatic plan-accept path no longer validates `[worktree]` early (decision 2). SP17 validates the slug before resolving `HEAD`. DI1 adds backticks around the command in two host hook messages, like their neighbours.
+3. Checks run and results: union inspection found 100 changed paths, all inside the admitted boundaries (union-only inspection cannot attribute a sibling edit within an admitted file); `just lint-check` exit 0; `just check` exit 0; `uv run devkit sync` (3 changes, one tracked); `just test-affected --base 640cebe0e` mode=full 7844 passed, 4 skipped; `just test-affected --base 640cebe0e --tier e2e` 438 passed, 13 skipped; `just test-dist` 1394 passed. The per-task exit checks are covered by those full runs.
+4. Remaining issues: the devkit-spec e2e fake `capture_setup(..., before_step=None)` in `tests/e2e/features/delivery/test_integration.py` keeps a dead keyword (T-06 removes it). X4's message unification is decided in wave 2.
+5. Next-wave inputs, disposition and any user question: release T-06 and T-07. T-06 uses `devkit_docs.utils.paging.check_page` (X4) and the facade's `MILESTONE_*` names (D7 copies in `proposals/usecases/scaffold.py`, `governance/usecases/hygiene.py`). No user question.

@@ -17,6 +17,7 @@ from devkit_dist.features.project.models.invocation import devkit_command
 from devkit_docs.base.layout import DEV_EFFORT, EFFORTS, PLANNING_EFFORT, PROPOSAL_FILE
 
 from devkit_spec.base.axes import DEFAULT_EFFORT, DEFAULT_TASK_KIND, PROPOSAL_WORKFLOW, TASK_KINDS
+from devkit_spec.base.branches import is_retained_base
 from devkit_spec.base.errors import (
     HandoffBaseDirtyError,
     HandoffCommitRefusedError,
@@ -127,7 +128,7 @@ def prepare(root: Path, slug: str, effort: str | None = None) -> HandoffPreview:
     require_sdd(root)
     position = locate(root)
     command = _handoff_command(slug, effort)
-    if position.linked or not position.branch or position.branch.startswith(("dev-", "plan-")):
+    if not is_retained_base(position.branch, position.linked):
         raise ProposalWrongWorktreeError(
             f"the composed handoff of PROP-{slug} runs in the retained base checkout, not on "
             f"{position.branch or '- (detached HEAD)'}",

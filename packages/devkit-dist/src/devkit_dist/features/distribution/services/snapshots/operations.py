@@ -19,6 +19,7 @@ from devkit_dist.features.distribution.models.snapshots import (
 from devkit_dist.features.distribution.repositories.snapshots import read_tree, symlinked_ancestor
 from devkit_dist.features.distribution.services.bundles import load_bundle
 from devkit_dist.features.distribution.services.snapshots.provenance import file_changes, load_provenance
+from devkit_dist.features.project.models.invocation import devkit_command
 
 
 def destination_path(root: Path, destination: Path, source: Path) -> Path:
@@ -99,10 +100,10 @@ def result(
             {"code": "SNAPSHOT_REINSTALL_PACKAGE", "command": f"uv sync --reinstall-package {shlex.quote(package)}"}
         )
     actions.extend(
-        {"code": "SNAPSHOT_DESELECT_REMOVED", "command": f"uv run devkit remove {shlex.quote(name)}"}
+        {"code": "SNAPSHOT_DESELECT_REMOVED", "command": devkit_command(f"remove {shlex.quote(name)}")}
         for name in removed
     )
-    actions.append({"code": "SNAPSHOT_SYNC", "command": "uv run devkit sync"})
+    actions.append({"code": "SNAPSHOT_SYNC", "command": devkit_command("sync")})
     return SnapshotResult(
         status=status,
         code=f"BUNDLE_SNAPSHOT_{status.upper()}",

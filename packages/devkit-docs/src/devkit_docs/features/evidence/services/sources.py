@@ -20,10 +20,10 @@ from devkit_core.core import is_safe_relpath
 
 from devkit_docs.base.errors import DocsConfigError
 from devkit_docs.features.documents import DocumentIndex, Kind
-from devkit_docs.features.documents.models.ids import split_citation
 from devkit_docs.features.evidence.models.errors import SOURCE_OUT_OF_SCOPE, ContractMarkerInvalidError
 from devkit_docs.features.evidence.models.evidence import EvidenceIndex, EvidenceTest, InvalidLink
 from devkit_docs.features.evidence.models.source import PYTEST, EvidenceSource
+from devkit_docs.features.evidence.services.marks import rule_id_problem
 
 SOURCE_NAME = re.compile(r"^[a-z0-9-]+$")
 REQUIRED = {"name", "command"}
@@ -106,9 +106,8 @@ def source_keys(
     dropped: list[InvalidLink] = []
     for key, tests in rules.items():
         node = tests[0].node if tests else "-"
-        if split_citation(key) is None:
-            reason = "names a document without a rule fragment" if "#" not in key else "is not a rule ID"
-            error = ContractMarkerInvalidError(f"{key} {reason}; expected <CAP ID>#<slug>")
+        if (problem := rule_id_problem(key)) is not None:
+            error = ContractMarkerInvalidError(problem)
             dropped.append(InvalidLink(node, key, error.code, error.message, source.name))
             continue
         try:

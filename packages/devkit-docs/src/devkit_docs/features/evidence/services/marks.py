@@ -15,8 +15,6 @@ from devkit_docs.features.documents.models.ids import split_citation
 from devkit_docs.features.evidence.models.errors import ContractMarkerInvalidError
 from devkit_docs.features.evidence.models.evidence import SKIP, XFAIL, MarkUse
 
-CONTRACT = "contract"
-
 
 @dataclass(frozen=True)
 class FormProblem:
@@ -26,25 +24,52 @@ class FormProblem:
     error: ContractMarkerInvalidError
 
 
+_NO_ARGUMENT = "-"
+
+
+def _keyword_shown(key: str, value: object) -> str:
+    return f"{key}={value!r}"
+
+
+def _argument_shown(argument: object) -> str:
+    return argument if isinstance(argument, str) else repr(argument)
+
+
+def shown_parts(mark: MarkUse) -> list[str]:
+    """Every part of ``mark`` as a problem shows it, in written order: ``-`` for no argument, each keyword, each
+    positional argument."""
+    parts = [] if mark.args or mark.keywords else [_NO_ARGUMENT]
+    parts += [_keyword_shown(key, value) for key, value in mark.keywords.items()]
+    parts += [_argument_shown(argument) for argument in mark.args]
+    return parts
+
+
 def rule_arguments(mark: MarkUse) -> tuple[tuple[str, ...], tuple[FormProblem, ...]]:
     """The arguments of ``mark`` written as rule IDs, in order, and a problem for every other part."""
     problems: list[FormProblem] = []
     if not mark.args and not mark.keywords:
-        problems.append(_problem("-", "contract() names no rule ID"))
+        problems.append(_problem(_NO_ARGUMENT, "contract() names no rule ID"))
     for key, value in mark.keywords.items():
         problems.append(
-            _problem(f"{key}={value!r}", f"keyword argument {key} is not accepted; pass rule IDs positionally")
+            _problem(_keyword_shown(key, value), f"keyword argument {key} is not accepted; pass rule IDs positionally")
         )
     rules: list[str] = []
     for argument in mark.args:
         if not isinstance(argument, str):
-            problems.append(_problem(repr(argument), f"{argument!r} is not a string"))
-        elif split_citation(argument) is None:
-            reason = "names a document without a rule fragment" if "#" not in argument else "is not a rule ID"
-            problems.append(_problem(argument, f"{argument} {reason}; expected <CAP ID>#<slug>"))
+            problems.append(_problem(_argument_shown(argument), f"{argument!r} is not a string"))
+        elif (problem := rule_id_problem(argument)) is not None:
+            problems.append(_problem(argument, problem))
         else:
             rules.append(argument)
     return tuple(rules), tuple(problems)
+
+
+def rule_id_problem(written: str) -> str | None:
+    """Why ``written`` is not a rule ID ``<CAP ID>#<slug>`` by the citation grammar, or ``None`` when it is one."""
+    if split_citation(written) is not None:
+        return None
+    reason = "names a document without a rule fragment" if "#" not in written else "is not a rule ID"
+    return f"{written} {reason}; expected <CAP ID>#<slug>"
 
 
 def _problem(argument: str, message: str) -> FormProblem:

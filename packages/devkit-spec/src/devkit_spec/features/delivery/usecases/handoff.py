@@ -1,6 +1,5 @@
 """Complete a proposal handoff and its optional worktree scope registration."""
 
-from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -24,22 +23,11 @@ class CompletedHandoff:
 class HandoffProposalUseCase(BaseUseCase):
     """Application entrypoint for handoff and register."""
 
-    def execute(
-        self,
-        root: Path,
-        slug: str,
-        *,
-        today: date | None = None,
-        before_registration: Callable[[], None] | None = None,
-    ) -> CompletedHandoff:
+    def execute(self, root: Path, slug: str, *, today: date | None = None) -> CompletedHandoff:
         """Hand off first, then register the new spec and merge its notices exactly once.
 
-        The caller may guard the second mutation after handoff has completed. A refused
-        guard leaves the completed handoff intact and does not touch the registry.
         A failed registration leaves a successful handoff without a scope record and only a verbose diagnostic.
         """
         handed = handoff_proposal(root, slug, today=today)
-        if before_registration is not None:
-            before_registration()
         registered = auto_register(root, handed.dir)
         return CompletedHandoff(handed, registered, handed.notices)

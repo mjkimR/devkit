@@ -6,7 +6,6 @@ import pytest
 from spec_support.proposals import TODAY, accept
 from spec_support.scope import git, make_repo
 
-from devkit_spec.base.errors import HandoffStaleError
 from devkit_spec.features.delivery.usecases.handoff import HandoffProposalUseCase
 from devkit_spec.features.proposals import CreateProposalUseCase
 from devkit_spec.features.scope import load_token, open_session
@@ -34,17 +33,9 @@ def test_handoff_registers_after_writing_spec_and_preserves_notices(accepted_wor
     journal = session.location.shared_path / session.location.namespace / "journal.jsonl"
     journal.parent.mkdir(parents=True)
     journal.write_bytes(b'{"event": "register"}\n')  # an earlier version's journal stays untouched
-    observed = []
 
-    def before_registration() -> None:
-        assert not (root / "docs/proposals/PROP-handoff/proposal.md").exists()
-        assert (root / "specs/2026-10/20261013-handoff/spec.md").is_file()
-        assert load_token(open_session(root).location.token_path) is None
-        observed.append("handoff-complete")
-
-    completed = HandoffProposalUseCase().execute(root, "handoff", today=TODAY, before_registration=before_registration)
+    completed = HandoffProposalUseCase().execute(root, "handoff", today=TODAY)
     handed, registered = completed.handoff, completed.registered
-    assert observed == ["handoff-complete"]
     assert registered is not None
     assert registered.record.spec == handed.dir
     assert load_token(registered.location.token_path) == registered.token
@@ -77,23 +68,6 @@ def test_registration_failure_is_silent_after_a_successful_handoff(accepted_work
     codes = [notice.code for notice in completed.notices]
     assert "SPEC_PROPOSAL_UNBOUND" in codes
     assert all(not code.startswith("SPEC_SCOPE_") for code in codes)
-
-
-def test_guard_refusal_keeps_handoff_without_starting_registration(accepted_worktree: Path) -> None:
-    root = accepted_worktree
-
-    def cancelled() -> None:
-        assert (root / "specs/2026-10/20261013-handoff/spec.md").is_file()
-        raise HandoffStaleError("the invocation was cancelled after handoff")
-
-    with pytest.raises(HandoffStaleError):
-        HandoffProposalUseCase().execute(root, "handoff", today=TODAY, before_registration=cancelled)
-
-    session = open_session(root)
-    assert load_token(session.location.token_path) is None
-    assert session.registry.query(session.location.namespace, session.deadline) == ([], [])
-    assert (root / "specs/2026-10/20261013-handoff/spec.md").is_file()
-    assert not (root / "docs/proposals/PROP-handoff/proposal.md").exists()
 
 
 def test_native_handoff_suppresses_registration_diagnostics(

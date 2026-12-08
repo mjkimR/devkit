@@ -499,9 +499,7 @@ def handoff_proposal(root: Path, slug: str, *, today: date | None = None) -> Han
         # characterized criteria for the characterize stage's lint-clean exit.
         files = {SPEC_FILE: files[SPEC_FILE]}
 
-    _check_dependency_projection(
-        index, proposal_rel, target_dir.relative_to(root).as_posix() + "/spec.md", files[SPEC_FILE]
-    )
+    _check_dependency_projection(index, source, target_dir.relative_to(root).as_posix() + "/spec.md", files[SPEC_FILE])
 
     written: list[Path] = []
     moved: list[tuple[Path, Path]] = []
@@ -858,13 +856,7 @@ def _drop_supersedes_placeholder(text: str) -> str:
     if block is None:
         return text
     end = block.end
-    placeholders = (
-        SUPERSEDES_PLACEHOLDER,
-        "# supersedes: [ADR-<slug>]   # an ADR this decision replaces, wholly or in part; name the replaced clauses in Decision Outcome",
-    )
-    head = text[:end]
-    for placeholder in placeholders:
-        head = re.sub(rf"^{re.escape(placeholder)}[ \t]*\r?\n", "", head, count=1, flags=re.MULTILINE)
+    head = re.sub(rf"^{re.escape(SUPERSEDES_PLACEHOLDER)}[ \t]*\r?\n", "", text[:end], count=1, flags=re.MULTILINE)
     return head + text[end:]
 
 
@@ -1365,16 +1357,13 @@ def _result(
     return result
 
 
-def _check_dependency_projection(index: DocumentIndex, source_path: str, target_path: str, text: str) -> None:
-    """Validate the resulting live unit graph before handoff's first write."""
-    source = next((d for d in index.documents if d.path == source_path), None)
+def _check_dependency_projection(index: DocumentIndex, source: Document, target_path: str, text: str) -> None:
+    """Validate the resulting live unit graph before handoff's first write; ``source`` is the indexed proposal anchor,
+    already checked for a valid ID and ``depends_on``."""
+    source_path = source.path
     target = parse_document(target_path, text)
-    if source is None or target is None:
+    if target is None:
         raise ProposalInvalidError("handoff dependency anchor cannot be indexed", target_files=[source_path])
-    if any("depends_on" in issue.message for issue in source.issues):
-        raise ProposalInvalidError(
-            "proposal depends_on must be a list of string anchor IDs", target_files=[source_path]
-        )
     if len(index.by_id.get(source.id, [])) != 1:
         raise ProposalInvalidError(
             f"handoff source {source.id} is ambiguous",

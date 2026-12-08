@@ -10,6 +10,13 @@ import re
 
 from devkit_docs.features.documents.models.ids import word_led
 
+MILESTONE_CURRENT_STATUSES: tuple[str, ...] = ("planned", "active")
+"""The statuses of a milestone that lives at ``docs/roadmap/``."""
+MILESTONE_ARCHIVED_STATUSES: tuple[str, ...] = ("done", "dropped")
+"""The statuses of a milestone that lives at ``docs/_archive/roadmap/``: its work is history."""
+MILESTONE_STATUSES: tuple[str, ...] = MILESTONE_CURRENT_STATUSES + MILESTONE_ARCHIVED_STATUSES
+"""Every milestone lifecycle status, in lifecycle order. Each reader keeps its own case handling."""
+
 _CURRENT = "roadmap"
 _LEGACY = "roadmap/_archive"
 _LAYOUT = re.compile(r"docs/(roadmap|_archive/roadmap|roadmap/_archive)/MS-([a-z0-9]+(?:-[a-z0-9]+)*)\.md")
@@ -23,4 +30,4 @@ def milestone_path_valid(path: str, status: str | None = None, *, legacy: bool =
         return False
     if status is None:
         return True
-    return status in ({"planned", "active"} if match[1] == _CURRENT else {"done", "dropped"})
+    return status in (MILESTONE_CURRENT_STATUSES if match[1] == _CURRENT else MILESTONE_ARCHIVED_STATUSES)

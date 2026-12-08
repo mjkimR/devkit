@@ -211,12 +211,6 @@ class Record:
             "last_removed": self.last_removed,
         }
 
-    def public_dict(self) -> dict[str, object]:
-        """``to_dict`` without the token hash: what ``--format json`` prints."""
-        data = self.to_dict()
-        del data["token_hash"]
-        return data
-
     @classmethod
     def from_dict(cls, data: Any) -> Record:
         mapping = _mapping(data, "record")

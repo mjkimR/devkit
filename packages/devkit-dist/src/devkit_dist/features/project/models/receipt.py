@@ -7,8 +7,10 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from types import MappingProxyType
 
+from devkit_dist.features.project.models.invocation import devkit_command
+
 RECEIPT_PATH = ".devkit/installation.json"
-SYNC_COMMAND = "devkit sync"  # restores missing managed copies (the fix of a missing asset file)
+SYNC_COMMAND = devkit_command("sync")  # restores missing managed copies (the fix of a missing asset file)
 CONFIG_PATH = ".devkit/config.toml"
 MANAGED_PATH = ".devkit/managed"
 OVERRIDES_PATH = ".devkit/overrides"

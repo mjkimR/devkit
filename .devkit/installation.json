@@ -1971,7 +1971,7 @@
     },
     ".devkit/managed/devkit-dev/instructions/testing.md": {
       "mode": 420,
-      "sha256": "c6fd3d52ccc415f241fae3235c32f9db4a787e0016bb1a9ec0a4801044525b2a"
+      "sha256": "dc85fd9b4e057ffdc9f033a45f139a17b893eb67a5739b94a65103b330230666"
     },
     ".devkit/managed/devkit-dev/playbooks/handbook.md": {
       "mode": 420,
@@ -2019,7 +2019,7 @@
     },
     ".devkit/managed/devkit/instructions/consumption.md": {
       "mode": 420,
-      "sha256": "d63d63ab2efa46db076d413a2129de5e5d52fb0d2e551019cccd085ae2a390d5"
+      "sha256": "5dd07518448209316456e3caa64787b2ab6b96fb198104dbb42fa951cce9546e"
     },
     ".devkit/managed/devkit/instructions/content-snapshot.md": {
       "mode": 420,

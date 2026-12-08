@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 from devkit_agt.features.rules import ChecklistItem, count_tasks, extract_links, scan
-from devkit_agt.features.rules.models.markdown import closes_later, closing_run, fenced_lines, prose_lines
+from devkit_agt.features.rules.models.markdown import LineKind, closes_later, closing_run, prose_lines
 
 
 def test_count_tasks_skips_frontmatter_and_fences() -> None:
@@ -44,6 +44,10 @@ def test_count_tasks_uses_the_core_frontmatter_grammar() -> None:
     assert count_tasks(" ---\n- [ ] a\n") == (0, 1)
 
 
+def _fenced(text: str) -> list[int]:
+    return [line.number for line in scan(text) if line.kind is LineKind.CODE]
+
+
 @pytest.mark.parametrize(
     ("text", "fenced", "prose"),
     [
@@ -59,7 +63,7 @@ def test_count_tasks_uses_the_core_frontmatter_grammar() -> None:
     ],
 )
 def test_fence_detection(text: str, fenced: list[int], prose: list[int]) -> None:
-    assert [number for number, _ in fenced_lines(text)] == fenced
+    assert _fenced(text) == fenced
     assert [number for number, _ in prose_lines(text)] == prose
 
 
@@ -109,7 +113,7 @@ def test_an_inline_comment_opener_without_a_closer_in_its_paragraph_is_literal()
     marker = "- [x] 1. Remove the marker (it starts with <!-- and is one line).\n- [ ] 2. Not done\n"
     assert count_tasks(marker) == (1, 2)
     text = "Prose with <!-- an opener.\n\n```\n[x](missing.md)\n```\nLater\n"
-    assert [number for number, _ in fenced_lines(text)] == [4]
+    assert _fenced(text) == [4]
     assert [number for number, _ in prose_lines(text)] == [1, 2, 6, 7]
     assert extract_links(text) == []
     # A closer on a later line of the same paragraph keeps the comment open; a list item ends the paragraph.

@@ -31,7 +31,7 @@ def affected() -> ModuleType:
 
 def test_a_change_selects_its_area_and_the_areas_that_import_it(affected: ModuleType) -> None:
     selection = affected.select(
-        ROOT, ["packages/devkit/src/devkit_agt/features/worktree/usecases/lifecycle.py"], include_e2e=True
+        ROOT, ["packages/devkit/src/devkit_agt/features/worktree/usecases/lifecycle.py"], tier="all"
     )
     assert selection.mode == "partial"
     assert selection.reason == "devkit_agt.features.worktree"
@@ -64,7 +64,7 @@ def test_a_leaf_area_selects_no_unrelated_area(affected: ModuleType) -> None:
 
 def test_a_devkit_dist_area_selects_the_devkit_agt_areas_that_import_it(affected: ModuleType) -> None:
     selection = affected.select(
-        ROOT, ["packages/devkit-dist/src/devkit_dist/features/host/services/configuration.py"], include_e2e=True
+        ROOT, ["packages/devkit-dist/src/devkit_dist/features/host/services/configuration.py"], tier="all"
     )
     assert selection.mode == "partial"
     assert selection.reason == "devkit_dist.features.host"
@@ -119,7 +119,7 @@ def test_an_unmapped_path_selects_the_full_suite(affected: ModuleType) -> None:
     assert (selection.mode, selection.reason) == ("full", "new-directory/tool.py")
 
 
-@pytest.mark.parametrize("path", [".claude/skills/x/SKILL.md", ".agents/skills/x.md"])
+@pytest.mark.parametrize("path", [".claude/skills/x/SKILL.md", ".agents/skills/x.md", "tests/e2e/smoke_integration.py"])
 def test_files_no_test_reads_select_nothing(affected: ModuleType, path: str) -> None:
     selection = affected.select(ROOT, [path, "README.md", "packages/devkit-spec/README.md"])
     assert (selection.mode, selection.paths, selection.reason) == ("none", (), "untested")
@@ -607,7 +607,7 @@ def test_default_selection_excludes_even_changed_e2e_tests_until_requested(affec
     assert not any("/tests/e2e/" in path for path in default_sel.paths)
     assert any("/tests/integration/" in path for path in default_sel.paths)
 
-    e2e_sel = affected.select(ROOT, [worktree], include_e2e=True)
+    e2e_sel = affected.select(ROOT, [worktree], tier="all")
     assert any("/tests/e2e/" in path for path in e2e_sel.paths)
 
     direct_e2e = affected.select(ROOT, [f"{TESTS}/e2e/features/worktree/test_lifecycle.py"])
@@ -749,24 +749,25 @@ def test_empty_e2e_tier_never_hands_unscoped_pytest_to_runner(
     assert "mode=none" in lines[0] and command == []
 
 
-def test_e2e_compatibility_flag_selects_all_tiers(
+def test_all_tier_option_selects_all_tiers_without_a_compatibility_alias(
     affected: ModuleType, monkeypatch: pytest.MonkeyPatch, command: list[list[str]]
 ) -> None:
-    invoke(affected, monkeypatch, ["uv.lock"], "--e2e")
+    invoke(affected, monkeypatch, ["uv.lock"], "--tier", "all")
     assert command[0][4:] == list(affected.select(ROOT, ["uv.lock"], tier="all").paths)
+    assert "--e2e" not in CliRunner().invoke(affected.main, ["--help"]).output
 
 
 def test_any_package_source_selects_the_all_sources_scan(affected: ModuleType) -> None:
     # test_agent_output_contract scans every package's [FIX] literals, so a devkit-spec change alone must select it.
     selection = affected.select(
-        ROOT, ["packages/devkit-spec/src/devkit_spec/features/delivery/usecases/specs.py"], include_e2e=True
+        ROOT, ["packages/devkit-spec/src/devkit_spec/features/delivery/usecases/specs.py"], tier="all"
     )
     assert selection.mode == "partial"
     assert set(affected.ALL_SOURCES_TESTS) <= set(selection.paths)
 
 
 def test_a_delivery_capability_selects_the_guidance_test_that_reads_it(affected: ModuleType) -> None:
-    selection = affected.select(ROOT, ["docs/capabilities/delivery/CAP-DLV-delivery-roles.md"], include_e2e=True)
+    selection = affected.select(ROOT, ["docs/capabilities/delivery/CAP-DLV-delivery-roles.md"], tier="all")
     assert "packages/devkit-spec/tests/integration/bundles/spec/test_scratch_cleanup_guidance.py" in selection.paths
 
 

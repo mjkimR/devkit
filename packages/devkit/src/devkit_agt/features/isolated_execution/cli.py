@@ -6,6 +6,7 @@ from pathlib import Path
 
 import click
 from devkit_dist.adapters.cli import FORMAT_OPTION, boundary, echo_json, echo_page, field_value, is_json, yes_no
+from devkit_dist.features.project.models.invocation import devkit_command
 
 from devkit_agt.features.isolated_execution.models.record import RunRecord, exit_code, public_record
 from devkit_agt.features.isolated_execution.usecases.operations import (
@@ -97,7 +98,7 @@ def list_runs(output_format: str, limit: int, offset: int) -> None:
             )
         limit = page["limit"]
         echo_page(
-            "uv run devkit exec",
+            devkit_command("exec"),
             page["total"],
             page["offset"],
             limit,

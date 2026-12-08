@@ -28,7 +28,7 @@ from devkit_docs.features.documents.models.ids import split_citation
 from devkit_docs.features.documents.models.namespace import Namespace
 from devkit_docs.features.documents.repositories.config import read_docs_config
 from devkit_docs.features.documents.services.namespaces import Selection, namespace_resolver, select
-from devkit_docs.utils.paging import page
+from devkit_docs.utils.paging import check_page, page
 from devkit_docs.utils.paths import normalize, overlaps
 
 _KIND_ORDER = {kind: position for position, kind in enumerate(Kind)}
@@ -301,15 +301,6 @@ def parse_filter_options(where_items: tuple[str, ...], file: str | None) -> Wher
     return where
 
 
-def _check_page(limit: int, offset: int) -> None:
-    if limit < 0 or offset < 0:
-        raise ArgumentError(
-            f"--limit {limit} --offset {offset}: must not be negative",
-            target_files=["--limit", "--offset"],
-            fix="Pass --limit 0 or more (0 returns every item) and --offset 0 or more",
-        )
-
-
 @dataclass(frozen=True)
 class _RefGroup:
     """The references between the requested document and the document ``id`` (``None`` when no single document
@@ -389,7 +380,7 @@ class ReferenceDocumentsUseCase(BaseUseCase):
     def execute(
         self, root: Path, written: str, direction: str, limit: int, offset: int
     ) -> tuple[str, list[str], list[_RefGroup], Sequence[AdvisoryError]]:
-        _check_page(limit, offset)
+        check_page(limit, offset)
         index = DocumentIndex.load(root)
         if split_citation(written) is not None:
             with index.problems_on_refusal():
@@ -449,7 +440,7 @@ class ListDocumentsUseCase(BaseUseCase):
         limit: int,
         active_work: bool = False,
     ) -> ListResult:
-        _check_page(limit, offset)
+        check_page(limit, offset)
         where = parse_filter_options(where_items, file)
         index = DocumentIndex.load(root)
         scope = NamespaceScope.of(index, namespace, all_namespaces)

@@ -129,7 +129,7 @@ UNTESTED_PREFIXES = (
     ".devkit/",
     ".github/",
     "scripts/smoke.sh",
-    "scripts/smoke_integration.py",
+    "tests/e2e/smoke_integration.py",
     "handbook/",
 )
 UNTESTED_FILES = frozenset({".gitignore", ".python-version"})
@@ -1061,8 +1061,8 @@ def _tier_paths(root: Path, paths: Iterable[str], tier: Tier) -> tuple[str, ...]
     return tuple(sorted(p for p in kept if not any(p.startswith(f"{other}/") for other in kept)))
 
 
-def select(root: Path, changed: Iterable[str], *, include_e2e: bool = False, tier: Tier | None = None) -> Selection:
-    chosen: Tier = tier or ("all" if include_e2e else "unit-integration")
+def select(root: Path, changed: Iterable[str], *, tier: Tier | None = None) -> Selection:
+    chosen: Tier = tier or "unit-integration"
     changed = sorted(set(changed))
     try:
         selection = _select(root, changed)
@@ -1182,7 +1182,6 @@ def _replace_process(argv: list[str]) -> None:
 @click.command(context_settings={"ignore_unknown_options": True})
 @click.option("--base", default="main", show_default=True, help="Ref whose merge base with HEAD starts the changes.")
 @click.option("--list", "list_only", is_flag=True, help="Print the selection and its paths without running pytest.")
-@click.option("--e2e", "include_e2e", is_flag=True, help="Compatibility alias for --tier all.")
 @click.option(
     "--tier",
     type=click.Choice(["unit-integration", "e2e", "all"]),
@@ -1191,10 +1190,10 @@ def _replace_process(argv: list[str]) -> None:
 )
 @click.argument("pytest_args", nargs=-1, type=click.UNPROCESSED)
 @boundary
-def main(base: str, list_only: bool, include_e2e: bool, tier: Tier | None, pytest_args: tuple[str, ...]) -> None:
+def main(base: str, list_only: bool, tier: Tier | None, pytest_args: tuple[str, ...]) -> None:
     """Run the tests the changes since BASE can affect; arguments after `--` go to pytest."""
     changed = changed_paths(ROOT, base)
-    selection = select(ROOT, changed, include_e2e=include_e2e, tier=tier)
+    selection = select(ROOT, changed, tier=tier)
     click.echo(
         f"[TEST_SELECTION: mode={selection.mode} base={base} changed={len(changed)} "
         f"paths={len(selection.paths)} reason={selection.reason}]"

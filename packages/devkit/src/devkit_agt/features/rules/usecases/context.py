@@ -14,6 +14,7 @@ from devkit_core.base.usecase import BaseUseCase
 from devkit_agt.features.rules.models.contracts import RuleContext, Severity, Violation, rule_file
 from devkit_agt.features.rules.models.errors import ChangeEvidenceNotice, RulesRunError, TargetError
 from devkit_agt.features.rules.repositories.read_sessions import source_fingerprint, suppress
+from devkit_agt.features.rules.repositories.workspace.cache import is_pinned
 from devkit_agt.features.rules.services.changes import excerpts, refresh_context_changes
 from devkit_agt.features.rules.services.evaluator import evaluate_rules
 from devkit_agt.features.rules.services.targets import normalized_change_targets
@@ -53,7 +54,7 @@ class ReadRuleContextUseCase(BaseUseCase):
         if not resolved.is_relative_to(root) or resolved == root:
             raise TargetError("read context target must be a file inside the workspace", target_files=[file])
         relative = normalized_change_targets(root, [resolved])[0]
-        if relative.startswith((".devkit/managed/", ".devkit/overrides/")) or resolved.is_dir():
+        if is_pinned(root / relative, root) or resolved.is_dir():
             raise TargetError("read context target is not a project-owned file", target_files=[file])
         project = load_project_rules(root, rules_dir)
         if project.errors:

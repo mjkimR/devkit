@@ -38,13 +38,8 @@ OK_TEXT = "no error-severity violation remains"
 NOTHING_TO_CHECK = "no changed files in the snapshot; nothing to check"
 
 
-def _quote(value: str) -> str:
-    """``value`` as a one-line JSON string literal."""
-    return json.dumps(value, ensure_ascii=False)
-
-
-def _value(value: object) -> str:
-    """A setting value as one-line JSON (``null`` for ``None``)."""
+def _quote(value: object) -> str:
+    """``value`` as one-line JSON: a string literal for free text, ``null`` for ``None``."""
     return json.dumps(value, ensure_ascii=False)
 
 
@@ -164,9 +159,9 @@ def print_explain(rule: Rule, entry: dict[str, Any], resolver: SettingsResolver 
     else:
         for key, value in resolver.base.items():
             default = getattr(resolver.default, key)
-            click.echo(f"[SETTING: {key}={_value(value)} default={_value(default)}]")
+            click.echo(f"[SETTING: {key}={_quote(value)} default={_quote(default)}]")
         for override in resolver.overrides:
-            values = " ".join(f"{k}={_value(v)}" for k, v in override.values.items())
+            values = " ".join(f"{k}={_quote(v)}" for k, v in override.values.items())
             click.echo(f"[SETTING_OVERRIDE: path={field_value(override.path)} {values}]")
     guide = ReadRuleGuideUseCase().execute(rule)
     if guide is not None:
@@ -250,9 +245,9 @@ def summary_counts(violations: Sequence[Violation], *, rules: int) -> dict[str, 
 def print_read_context(result: RuleReadContext) -> None:
     click.echo(f"[RULE_CONTEXT: file={field_value(result.file)} status={result.change['status']}]")
     for hunk in result.hunks:
-        click.echo(f"[CHANGE_HUNK: {_value(hunk)}]")
+        click.echo(f"[CHANGE_HUNK: {_quote(hunk)}]")
     for finding in result.findings:
         click.echo(_violation_line(finding, {}, Path(".")))
     click.echo(
-        f"[SUMMARY: notices={len(result.findings)} suppressed={result.suppressed} omitted={_value(result.omitted)}]"
+        f"[SUMMARY: notices={len(result.findings)} suppressed={result.suppressed} omitted={_quote(result.omitted)}]"
     )

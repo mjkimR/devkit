@@ -6,7 +6,7 @@ from collections.abc import Mapping, Sequence
 
 from devkit_docs.features.documents.models.ids import Kind, is_id
 from devkit_docs.features.documents.models.model import Document, is_unit_anchor
-from devkit_docs.features.documents.repositories.index import DocumentIndex
+from devkit_docs.features.documents.repositories.index import COMPLETED, DocumentIndex
 
 
 def target_problem(index: DocumentIndex, target: str) -> str | None:
@@ -23,7 +23,7 @@ def target_problem(index: DocumentIndex, target: str) -> str | None:
 
 
 def live_unit(document: Document) -> bool:
-    return is_unit_anchor(document) and not (document.kind is Kind.SPEC and document.status.lower() == "completed")
+    return is_unit_anchor(document) and not (document.kind is Kind.SPEC and document.status.lower() == COMPLETED)
 
 
 def cycle_members(index: DocumentIndex) -> set[str]:

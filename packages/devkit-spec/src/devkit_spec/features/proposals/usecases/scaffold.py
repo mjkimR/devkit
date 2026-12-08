@@ -238,7 +238,7 @@ def require_summary(summary: str | None) -> str | None:
 
 
 def bundle_dir(root: Path, slug: str) -> Path:
-    return root / PROPOSALS / f"PROP-{slug}"
+    return root / proposal_unit(slug)
 
 
 def single_file(root: Path, slug: str) -> Path:

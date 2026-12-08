@@ -69,6 +69,7 @@ from devkit_agt.features.worktree.repositories.config import (
     worktree_policy,
 )
 from devkit_agt.features.worktree.repositories.markers import BASE_KEY, MARKER, UNIT_KEY, branch_marker, marker_key
+from devkit_agt.features.worktree.services.extensions import GROUP as POST_FINISH_GROUP
 from devkit_agt.features.worktree.services.extensions import run_post_finish
 from devkit_agt.features.worktree.services.merging import (
     build_result,
@@ -97,6 +98,7 @@ __all__ = [
     "BASE_KEY",
     "MARKER",
     "POLICY_DEFAULTS",
+    "POST_FINISH_GROUP",
     "UNIT_KEY",
     "AddFailedError",
     "AttachCheckFailedError",

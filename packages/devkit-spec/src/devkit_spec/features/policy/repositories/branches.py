@@ -17,10 +17,9 @@ from devkit_agt.features.worktree import BASE_KEY, UNIT_KEY, branch_marker, mark
 from devkit_core.core import GitError, run_git, run_git_text
 from devkit_dist.features.project.models.invocation import AGENT_INVOCATION as DEVKIT
 
+from devkit_spec.base.branches import DEVELOPMENT_PREFIX, PLANNING_PREFIX, is_activity_branch
 from devkit_spec.base.units import is_spec_dir
 
-PLANNING_PREFIX = "plan-"
-DEVELOPMENT_PREFIX = "dev-"
 BRANCH_LIMIT = 64  # devkit worktree's limit on an activity branch name
 SLUG_LIMIT = BRANCH_LIMIT - len(PLANNING_PREFIX)  # so plan-<slug> and dev-<slug> both fit
 
@@ -122,7 +121,7 @@ def base_checkout_problem(root: Path) -> str | None:
         return "the checkout is a linked worktree, not the base checkout"
     if not branch:
         return "the base checkout is on a detached HEAD, not on its base branch"
-    if branch.startswith((PLANNING_PREFIX, DEVELOPMENT_PREFIX)):
+    if is_activity_branch(branch):
         return f"the base checkout is on activity branch {branch}, not on its base branch"
     try:
         remote = run_git(root, "symbolic-ref", "--quiet", "refs/remotes/origin/HEAD").decode().strip()

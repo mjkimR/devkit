@@ -19,8 +19,9 @@ spec: SPEC-code-cleanup
   (`devkit_docs.features.documents.usecases.browse._feedback_fields`, `_overlay_fields`, `_proposal_fields`,
   `_shown_status`; `devkit_spec.features.entrypoints.usecases.derive._check_options`). The architecture check refuses
   a missing public module and an unused exception, so these three items need exactly those entries edited; no new
-  feature edge is needed. The declaration is outside this turn's write scope, so the tasks that need it are held until
-  the Host authorizes those entries.
+  feature edge is needed. The Host authorized exactly those entry edits (removing the obsolete `public_modules` entry,
+  adding one for the new module only if the check requires it, and the `usecase_exceptions` entries), with no new
+  `feature_dependencies` edge.
 - No accepted ADR or capability `MUST` changes; no new ADR is needed.
 
 ## 2. Architecture Overview & Impact
