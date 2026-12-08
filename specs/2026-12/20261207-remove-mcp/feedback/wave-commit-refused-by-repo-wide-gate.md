@@ -8,7 +8,7 @@ target: spec-orchestrate skill, Waves within one activity, step 6
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-07
 ---
 
@@ -43,3 +43,11 @@ created_at: 2026-12-07
 ```text
 [DETAIL] RULE-architecture packages/devkit-dist/src/devkit_dist/features/shared/mcp.py:9: cross-feature import bypasses public API: devkit_dist.features.project.usecases.invocation
 ```
+
+## Disposition
+
+Resolved by `SPEC-wave-verification-tiers`. `spec-tasks` now orders a breaking change as add, migrate callers, remove,
+so every wave boundary stays rule-clean, and merges the waves when no order does; a red handoff admits failing tests
+only, so lint, type, rule, sync and generated failures always hold the wave. Verified by
+`packages/devkit-spec/tests/integration/bundles/spec/test_wave_dispatch_guidance.py`, the unit's review and `just
+test-affected`.

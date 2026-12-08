@@ -8,7 +8,7 @@ target: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-tas
 origin: agent
 severity: noise
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-08
 ---
 
@@ -46,3 +46,10 @@ created_at: 2026-12-08
 [ERROR]  (SPEC_WAVE_RESERVED_OUTPUT) T-09 boundary '<unit dir>/' intersects reserved '<unit dir>'
 [FIX]    Remove the reserved output from the assignment and give its production to the orchestrator
 ```
+
+## Disposition
+
+Resolved by `SPEC-wave-verification-tiers`. `spec-tasks` and `CAP-DLV-spec-bundles` §4.6 place a final-check acceptance
+criterion on a task of the final wave. Verified by
+`packages/devkit-spec/tests/integration/bundles/spec/test_wave_dispatch_guidance.py`, the unit's review and `just
+test-affected`.

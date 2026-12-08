@@ -8,7 +8,7 @@ target: spec-delegate references/payload.md (implementer brief) and the implemen
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-08
 ---
 
@@ -41,3 +41,10 @@ created_at: 2026-12-08
 Leaf report: "the first permitted uv run pytest saw the changed pyproject.toml and relocked automatically".
 git status after the wave: M uv.lock (devkit-viewer entry only); uv lock --check exit 0.
 ```
+
+## Disposition
+
+Resolved by `SPEC-wave-verification-tiers`. The `implementer` brief (`spec-delegate` `references/payload.md`) and the
+`implementer` role require Python checks to run with `uv run --frozen`. Verified by
+`packages/devkit-spec/tests/integration/bundles/spec/test_role_contracts.py`, the unit's review and `just
+test-affected`.

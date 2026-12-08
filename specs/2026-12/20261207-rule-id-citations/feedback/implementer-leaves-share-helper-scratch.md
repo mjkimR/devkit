@@ -8,7 +8,7 @@ target: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-del
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-07
 ---
 
@@ -52,3 +52,10 @@ Leaf T-04: "my scratchpad file list was overwritten mid-run ... I rebuilt it as 
 Leaf T-06: "Once, I ran another leaf's script by mistake: it targets docs/decisions/2026-11 ... reported COUNT 0 and FAILED"
 Orchestrator: compare_rules.py a825e6b28 -> structural problems: 0; every word-level change a citation replacement
 ```
+
+## Disposition
+
+Resolved by `SPEC-wave-verification-tiers`. Each leaf gets its own `<probe path>/<task ID>/` scratch directory as an
+assigned path (the `implementer` payload and role, `spec-orchestrate` step 3, `CAP-DLV-delivery-roles`). Verified by
+`packages/devkit-spec/tests/integration/bundles/spec/test_role_contracts.py`, the unit's review and `just
+test-affected`.
