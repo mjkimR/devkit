@@ -52,11 +52,13 @@ devkit-docs installation and loads only into the agent that orchestrates, while 
   `CAP-DOCS-document-model` (planned) (MUST)
 - The skill states the stance in devkit's words, names no other skill and uses no spec concept. → the **Orchestration
   skill wording** draft for `CAP-DOCS-document-model` (planned) (MUST)
-- The agent that received the user's task orchestrates. A subagent orchestrates only when its own contract or
-  assignment lets it delegate, and then within that contract's limits. Any other subagent does its assignment itself.
+- An agent another agent started follows its assignment and contract: it delegates only where they allow it,
+  orchestrates only when they make it split and dispatch work, and keeps their sequencing, scope, delegation and depth
+  limits over the stance. An agent working with the user directly orchestrates.
   → the **Orchestration skill scope** draft for `CAP-DOCS-document-model` (planned) (MUST)
-- Spec and adaptive-dev cite the skill as their base and keep only what their layer adds. Every spec-layer addition,
-  such as literal write scopes, snapshot pairs, the wave journal and the delegation depth limit, stays. → the
+- Spec and adaptive-dev cite the skill as their base and keep only what their layer adds; spec cites it by its managed
+  path, and its own sequencing, scope and delegation rules bind over the base. Every spec-layer addition, such as
+  literal write scopes, snapshot pairs, the wave journal, the turn-end wait and the delegation depth limit, stays. → the
   **Orchestration skill as base** draft for `CAP-HARN-agent-guidance` (planned) (MUST)
 - The skill is not named `orchestrate`, so it does not collide with the owner's personal `/orchestrate` skill, which
   stays unchanged outside the repository.
@@ -69,8 +71,8 @@ devkit-docs installation and loads only into the agent that orchestrates, while 
   load it, which is intended.
 - Negative: the docs bundle has a constitution, so sync prefixes the skill with the `devkit get-context docs`
   prerequisite (`CAP-DIST-agent-projections`). Loading the skill also loads the docs context once per agent context.
-- Risk: a subagent loads the skill and fans out again. The scope section of the skill body guards this, and leaf
-  contracts such as `implementer` keep their own no-delegation lines.
+- Risk: a subagent loads the skill and fans out again. The scope section comes first and keys on an observable fact
+  (another agent started you), and leaf contracts such as `implementer` keep their own no-delegation lines.
 - Follow-up: when `PROP-wave-verification-tiers` changes `spec-orchestrate` verification, it cites the skill rather
   than restating the stance.
 
@@ -79,5 +81,5 @@ devkit-docs installation and loads only into the agent that orchestrates, while 
 The docs bundle integration tests under `packages/devkit-docs/tests/integration/bundles/docs/` check that `docs:core`
 registers the skill with `auto` invocation, that its projections carry no native explicit-only setting, and that its
 body holds the anchor phrases (the scope phrases included) and no other skill name or spec term. The spec bundle tests
-check that the cited skills and contracts name the `orchestration` skill. A review checks that spec and adaptive-dev
-cite the base instead of restating it.
+check that the cited skills and contracts carry the managed-path citation and the precedence sentence, and that the
+generic restatements of `MAT-orchestration-layer-map` §3 are absent. A review checks adaptive-dev's citation.

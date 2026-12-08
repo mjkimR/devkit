@@ -30,14 +30,18 @@ Non-rule change in "Document asset distribution": the list of what `docs:core` o
    not file dumps", "as finely as disjoint write scopes allow", "never share a file to modify" and "wait for its
    result". Its description MUST name large or multi-part work and the user's request to orchestrate as its triggers.
    `packages/devkit-docs/tests/integration/bundles/docs/`.
-3. **Orchestration skill scope**: [planned] The `orchestration` skill MUST direct the agent that received the user's
-   task to orchestrate, a subagent whose own contract or assignment lets it delegate to orchestrate within that
-   contract's limits, and every other subagent to do its assignment itself without starting subagents. It MUST
-   contain the anchor phrases "If you received the user's task" and "do your assignment yourself".
+3. **Orchestration skill scope**: [planned] The `orchestration` skill MUST state, before its stance, that an agent
+   another agent started follows its assignment and contract: it delegates only where they allow it, orchestrates only
+   when they make it split and dispatch work, and keeps every sequencing, scope, delegation and depth limit they state
+   over the stance. Only an agent working with the user directly orchestrates by default. It MUST contain the anchor
+   phrases "If another agent started you", "follow your assignment and contract", "make you split and dispatch work"
+   and "their limits bind over this stance".
    `packages/devkit-docs/tests/integration/bundles/docs/`.
 
 Reference wording for Development (Development may tune other words but keeps the anchor phrases of the
-**Orchestration skill wording** and **Orchestration skill scope** drafts):
+**Orchestration skill wording** and **Orchestration skill scope** drafts). A contract that only allows delegating
+independent work, such as `role-worker`'s, keeps that allowance and does not make its agent an orchestrator; a
+contract that has its agent decompose and dispatch work, such as `development-worker` running waves, does:
 
 ```markdown
 ---
@@ -47,13 +51,10 @@ description: Run large or multi-part work as an orchestrator that plans, delegat
 
 # Orchestration
 
-Orchestrate the current task. Text after an explicit invocation is the task.
-
 ## Who orchestrates
 
-- If you received the user's task, orchestrate it.
-- If you are a subagent whose contract or assignment lets you delegate, orchestrate within that contract's limits on depth, scope and records.
-- Otherwise, do your assignment yourself and report back instead of starting subagents.
+- If another agent started you, follow your assignment and contract: delegate only where they allow it, and orchestrate only when they make you split and dispatch work. Where they set sequencing, scope, delegation or depth limits, their limits bind over this stance.
+- If you work with the user directly, orchestrate the current task. Text after an explicit invocation is the task.
 
 ## Stance
 
@@ -88,23 +89,33 @@ New rule appended to section 3 ("Business Rules & Policies"). The **One pointer 
 the skill adds no root guidance line.
 
 1. **Orchestration skill as base**: [planned] The `spec-orchestrate` and `spec-delegate` skills and the
-   `planning-worker` and `development-worker` contracts MUST name the `docs` bundle's `orchestration` skill (the
-   **Orchestration skill** draft for `CAP-DOCS-document-model`) as their base stance for delegation, parallel launch,
-   conclusion returns, disjoint write scopes and waiting for delegated results, and MUST NOT restate those generic
-   points. Every spec-layer addition stays, for example literal write scopes, overlap and union checks, snapshot
-   pairs, writer attribution, the wave journal, envelopes, the Tier A/B/C boundaries, sync-output admission, the
-   emergency commit, the git-operator split, the delegation depth limit, leaf no-delegation lines and independence
+   `planning-worker` and `development-worker` contracts MUST cite the `docs` bundle's `orchestration` skill (the
+   **Orchestration skill** draft for `CAP-DOCS-document-model`) by its managed path
+   `.devkit/managed/docs/skills/orchestration/SKILL.md` as their base stance for delegation, parallel launch,
+   conclusion returns, disjoint write scopes and waiting for delegated results, MUST state that their own sequencing,
+   scope and delegation rules bind over the base where they differ, and MUST NOT restate those generic points. Every
+   spec-layer addition stays, for example literal write scopes, overlap and union checks, snapshot pairs, writer
+   attribution, the wave journal, envelopes, the Tier A/B/C boundaries, sync-output admission, the emergency commit,
+   the git-operator split, the delegation depth limit, waiting for every nested role before ending the turn, the
+   sequential order of an unmarked or `[WAVE_CHECK: sequential]` checklist, leaf no-delegation lines and independence
    checks on actual ranges.
    `packages/devkit-spec/tests/integration/bundles/spec/`.
 
-The worker contracts' citation keeps their delegation inside the existing Host → worker → leaf depth limit. A worker
+The managed path is the citation form because the worker contracts load skills by path and have no skill tool on
+Claude Code. The worker contracts' citation keeps their delegation inside the existing Host → worker → leaf depth
+limit. A worker
 that decomposes a large activity into leaves stays allowed where its contract already allows delegation. This
 proposal leaves the between-wave verification paragraph of `spec-orchestrate` and `CAP-DLV-delivery-workflows`
 rules 22 and 24 to `PROP-wave-verification-tiers`.
 
-`MAT-orchestration-layer-map` §3, items 1-4, lists the restatements found at HEAD `48489abd8`. Development re-runs the
-scan for generic restatements on its own base, so that lines a landed `PROP-wave-verification-tiers` added are
-covered too.
+`MAT-orchestration-layer-map` §3, items 1-4, lists the restatements found at HEAD `48489abd8`. In item 1, only the
+generic "before you rely on its result" part goes; the turn-end wait stays. Development re-runs the scan for generic
+restatements on its own base, so that lines a landed `PROP-wave-verification-tiers` added are covered too.
+
+Tests: the spec bundle tests assert the managed-path citation and the precedence sentence in each cited file, and the
+absence of the §3 generic phrases there. The docs bundle tests add `skills` to the docs marker scan
+(`packages/devkit-docs/tests/integration/bundles/docs/test_distribution.py`) and check the skill body against the
+skill ids of every workspace bundle.
 
 ## CAP-DLV-adaptive-development
 

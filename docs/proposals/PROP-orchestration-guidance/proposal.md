@@ -100,14 +100,16 @@ Design:
 - The `docs:core` preset ships the `orchestration` skill (`auto` invocation). Its body states the five-point stance in
   devkit's words with no spec concepts and no other skill name, using the anchor phrases of the
   **Orchestration skill wording** draft (`target-docs.md`, with reference wording).
-- A "Who orchestrates" section guards against a subagent turning into an orchestrator by mistake: the agent that
-  received the user's task orchestrates; a subagent whose own contract or assignment lets it delegate (for example
-  spec's `development-worker` running waves) uses the skill as its base within that contract's limits, the existing
-  Host → worker → leaf depth limit included; every other subagent does its assignment itself. Self-decomposition of a
-  large task by such a worker stays allowed.
+- A "Who orchestrates" section, before the stance, guards against a subagent turning into an orchestrator by
+  mistake: an agent another agent started follows its assignment and contract, delegates only where they allow it,
+  orchestrates only when they make it split and dispatch work (for example spec's `development-worker` running waves,
+  within the existing Host → worker → leaf depth limit), and keeps their limits over the stance. `role-worker`'s
+  allowance to delegate independent work stays and does not make it an orchestrator. An agent working with the user
+  directly orchestrates. Self-decomposition of a large task by a worker whose contract allows it stays allowed.
 - `spec-orchestrate`, `spec-delegate`, the `planning-worker` and `development-worker` contracts, the adaptive-dev
   constitution and the `adaptive-dev` skill name the `orchestration` skill as their base stance instead of restating
-  it (`MAT-orchestration-layer-map` §3). Citing a model-invocable skill is allowed; the rule against suggesting
+  it (`MAT-orchestration-layer-map` §3). The spec files cite its managed path, because the worker contracts load
+  skills by path, and state that their own sequencing, scope and delegation rules bind over it. Citing a model-invocable skill is allowed; the rule against suggesting
   explicit-only skills does not apply. The implementer's "Do not delegate" stays as a leaf boundary.
 - The skill is named `orchestration`, not `orchestrate`, so it does not collide with the owner's personal
   `/orchestrate` skill in user scope.
@@ -149,8 +151,13 @@ restatement scan on that base, so that the sibling's new lines also cite the ski
 10. **Subagent guard without a ban on worker decomposition** (`q1` constraint): the skill's scope section lets a
     subagent orchestrate only where its contract or assignment already allows delegation, and keeps that allowance.
 11. **Skill name `orchestration`**: distinct from the personal `/orchestrate`, so both coexist without shadowing.
-12. **Docs context prerequisite accepted**: the projected skill carries the `devkit get-context docs` prerequisite
-    every docs skill gets. A skill-level opt-out would change `CAP-DIST-agent-projections` for one asset.
+12. **Docs context prerequisite** (pending `q4`): the projected skill carries the `devkit get-context docs`
+    prerequisite every docs skill gets, about 7 KB of context the first time the skill loads in an agent context.
+13. **Challenger round 2 folded**: the scope section comes first and keys on "If another agent started you"; only a
+    contract or assignment that makes an agent split and dispatch work makes it an orchestrator, and its limits bind
+    over the stance; spec cites the skill by managed path with a precedence sentence; the turn-end wait and
+    sequential checklists stay as spec additions; tests cover the citation, the absence of restatements and the
+    skill body. Finding 7 is question `q4`.
 
 ## 4. Lifecycle & Retirement Criteria
 <!--
