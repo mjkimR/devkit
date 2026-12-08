@@ -105,7 +105,8 @@ Context reads the actual recorded render mode when validating personal evidence,
 ### Skill Prerequisite
 
 WHEN a synchronized bundle has a constitution, selected instructions or a declared `context_documents` directory,
-devkit MUST require context loading through root guidance, deployed skill prerequisites and playbook metadata.
+devkit MUST require context loading through root guidance, deployed skill prerequisites and playbook metadata; a
+skill that opts out needs no load.
 Literal and rendered template constitutions and selected instructions count as sources. A declared document
 directory counts when absent or empty, because its files and providers are resolved at execution time. A bundle
 without these sources requires no automatic load. Source presence comes from the synchronized selection, so preset
@@ -116,7 +117,8 @@ Explicit `devkit get-context <bundle>` remains available for every synchronized 
 returns a successful empty context with the existing JSON fields and errors for unsynchronized bundles unchanged.
 
 For a bundle with any of those sources, `devkit sync` inserts a context-loading prerequisite
-right after the frontmatter of every deployed skill: call `devkit get-context <bundle>` **once per bundle in the
+right after the frontmatter of every deployed skill whose manifest entry does not set
+`context_prerequisite = false` (`CAP-DIST-manifest-spec`): call `devkit get-context <bundle>` **once per bundle in the
 current agent context**, shared by all skills, and again only when that context is gone (compaction, a new
 conversation). The CLI keeps no loading state; avoiding duplicate reads is the agent's job. Source skills in the
 content package stay untouched; only the managed and projected copies carry the prerequisite.

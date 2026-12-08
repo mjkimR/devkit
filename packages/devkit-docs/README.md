@@ -110,5 +110,5 @@ PARENT-ID/artifacts/ beside a domain or operations document, and supporting Mark
 and root moves carry support and repair ordinary links. Only DESIGN accepts optional safe existing
 workspace-relative entrypoints for source reading and reverse --file lookup; DOMAIN/OPS use body links instead.
 The docs core bundle ships eleven instructions, eight formal templates, the reference page template, the generic
-development subagents `role-worker`, `scout`, `reviewer` and `implementer`, the brief-only `moonshot` subagent and the
-`doc-writer` role file.
+development subagents `role-worker`, `scout`, `reviewer` and `implementer`, the brief-only `moonshot` subagent, the
+model-invocable `orchestration` skill and the `doc-writer` role file.

@@ -1,0 +1,47 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-08T06:59:51.493871Z'
+status: completed
+review: review-01.yaml
+summary: 'All four P3 findings fixed in 00bc91142 and verified by the development-worker: read directives on every citation with the planning-worker scout permission restored, stance anchors checked in the Stance section with an adaptive-dev fixture, an override case for the switch, and the section 3 items 3-4 narrowing recorded in reconcile.md.'
+findings:
+- issue: 'The spec and adaptive citations are a bare ''Base stance: <path>'' label with no read directive or read condition, while the same change removed generic text (planning-worker''s concurrent scouts) that now lives only in the base; a worker contract loads skills by path.'
+  evidence: '(lens: text) packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/planning-worker.md.jinja:29,35-36; development-worker.md.jinja:29,40; skills/spec-orchestrate/SKILL.md.jinja:10; skills/spec-delegate/SKILL.md:10; agent-asset-writing ''Say whether the agent runs a script or reads it'''
+  failure_condition: A planning-worker that never opens the cited path, or reads the 'Who orchestrates' gate as excluding a worker that only commissions scouts, runs independent scouts one after another.
+  suggested_action: Make each citation a directive with its read condition ('Before you delegate, read ... as your base stance') and keep an explicit permission to launch independent scouts together in planning-worker.
+  resolution: resolved
+  severity: P3
+- issue: MAT-orchestration-layer-map section 3 items 3-4 (one conversation line per unit; only the payload) stay in narrowed form as layer additions; only plan.md records this, while AC-06 reads as if every section 3 restatement is gone.
+  evidence: '(lens: text) specs/2026-12/20261208-orchestration-guidance/spec.md AC-06; plan.md section 2 restatement scan; packages/devkit-spec/tests/integration/bundles/spec/test_orchestration_base.py:47,49'
+  failure_condition: A reader checking AC-06 literally against section 3 finds two listed restatements kept and asserted by the tests.
+  suggested_action: Record in the final report that items 3-4 are kept in narrowed form as spec-layer additions per plan.md section 2; no code change.
+  resolution: resolved
+  severity: P3
+- issue: 'Tests check less than AC-05 and CAP-DOCS-document-model#orchestration-skill state: the stance anchors are searched in the whole body, not the Stance section, and the ''with or without spec or adaptive-dev'' claim has no adaptive-dev fixture.'
+  evidence: '(lens: text) packages/devkit-docs/tests/integration/bundles/docs/test_orchestration_skill.py:46-48,103-114; docs/capabilities/documents/CAP-DOCS-document-model.md rule 3'
+  failure_condition: An anchor moved out of '## Stance' still passes; an adaptive-dev sync interaction would go undetected.
+  suggested_action: Slice the body from '## Stance' before checking the stance anchors and add an adaptive-dev parameter to the sync fixture.
+  resolution: resolved
+  severity: P3
+- issue: CAP-DIST-manifest-spec#skill-context-switch states that a project override of the skill's files keeps the manifest's value, but no test overrides an opted-out skill (behavior verified correct by probe).
+  evidence: '(lens: dist) docs/capabilities/distribution/CAP-DIST-manifest-spec.md:226-230; packages/devkit-dist/tests/integration/features/distribution/test_skill_invocation.py:64-87; probe scratch/review-01/dist/test_probe_optout.py::test_override_keeps_switch passed'
+  failure_condition: A later change keying the prerequisite on the resolved override path would re-add or drop the prerequisite for an overridden opted-out skill with no failing test.
+  suggested_action: Add an override case to the opt-out tests.
+  resolution: resolved
+  severity: P3
+assumptions:
+- 'verified by the development-worker itself (medium effort): fixes are wording and test additions within the reviewed scope, no expanded scope'
+checks:
+  lint: PASS just lint-check exit 0
+  typecheck: PASS just check 0 errors
+  sync_check: PASS exit 0
+  generated: PASS exit 0 at 00bc91142
+  rules: PASS 0 errors 0 warnings
+  test_affected: PASS partial 4795 passed 1 skipped
+  test_dist: PASS 1406 passed
+diff_scope:
+  base: 47c2845876c87b16978ef9ed35c4830d74c3df7e
+  head: 00bc911420fcfd66c8e4a1b75abff18bd8a76be4
+activity_effort: medium

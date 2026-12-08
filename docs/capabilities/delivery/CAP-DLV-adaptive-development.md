@@ -98,8 +98,9 @@ import entry with its playbook (`CAP-DLV-adaptive-development#explicit-import-en
 11. **Changed direction**: IF the goal or constraints change, THEN the coordinator MUST obtain user direction before
     dependent work.
 12. **Coordinator-led delegation**: WHERE useful work is separable, the coordinator SHOULD delegate research,
-    implementation and verification while retaining decomposition, coordination, integration and final validation;
-    no action requires all roles or a fixed team count.
+    implementation and verification under the `docs` bundle's `orchestration` skill
+    (`CAP-DOCS-document-model#orchestration-skill`), while retaining decomposition, coordination, integration and final
+    validation; no action requires all roles or a fixed team count.
 13. **Role boundaries**: WHEN a role is invoked, the coordinator MUST supply one goal, absolute boundaries,
     source/base identity, governing documents by ID or absolute path or `none`, permitted actions and Git operations,
     checks, stop condition and expected output before verifying the actual return. Child authority MUST narrow the

@@ -1,0 +1,10 @@
+kind: resolution
+stage: '-'
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-08T07:07:30.662564Z'
+status: completed
+summary: Host granted docs/architecture/ARCH-08-2-resource-taxonomy.md as an exact Tier A path; the package-constitution consumption sentence gained the context_prerequisite = false exception in ae80d6e13, reconcile.md lists it and is resolved, and reconcile-check-03 closes the P2.
+findings: []
+checks: {}
+resolves: worker-01.yaml

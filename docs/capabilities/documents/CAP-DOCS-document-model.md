@@ -12,6 +12,7 @@ entrypoints:
   - packages/devkit-core/src/devkit_core/core/frontmatter.py
   - packages/devkit-core/src/devkit_core/core/yaml.py
   - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/bundle.toml
+  - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/skills/orchestration/
   - packages/devkit-docs/src/devkit_docs/features/governance/usecases/decision_supersession.py
 created_at: 2026-10-13
 ---
@@ -580,7 +581,7 @@ file selection.
 ## Document asset distribution
 
 The devkit-docs wheel MUST register the auto-selected `docs:core` bundle. It owns eleven writing instructions,
-eleven document rule assets, eight formal templates, the reference page template, the docs-pointer, the generic development subagents `role-worker`, `scout`, `reviewer`
+eleven document rule assets, eight formal templates, the reference page template, the docs-pointer, the model-invocable `orchestration` skill, the generic development subagents `role-worker`, `scout`, `reviewer`
 and `implementer`, the `moonshot` subagent (`CAP-DIST-agent-projections`) and the `doc-writer` role file. The reference
 page template has no frontmatter or ID and gives code tables the columns `Code | Level | Condition | Fix`; it applies
 to new reference pages and new code tables, and existing pages are not migrated. Only docs declares the `docs/steering`
@@ -600,3 +601,22 @@ Tests: `packages/devkit-docs/tests/integration/bundles/docs/` and `packages/devk
 2. **Doc-writer route**: The `document-writing` instruction MUST tell an agent that delegates a document draft to spawn
    `implementer` with the `doc-writer` role file.
    `packages/devkit-docs/tests/integration/bundles/docs/test_generic_subagents.py`.
+3. **Orchestration skill**: WHEN a project syncs the `docs` bundle's `core` preset, devkit MUST project the
+   `orchestration` skill with `auto` invocation and `context_prerequisite = false`
+   (`CAP-DIST-manifest-spec#skill-context-switch`) for each selected agent, with or without the `spec` or
+   `adaptive-dev` bundle, so its managed and projected copies carry no context prerequisite, and MUST add no line
+   naming it to the root `AGENTS.md` guidance block.
+   `packages/devkit-docs/tests/integration/bundles/docs/test_orchestration_skill.py`.
+4. **Orchestration skill wording**: The `orchestration` skill MUST name no other skill and use no spec term (Unit,
+   wave, envelope). Its body MUST contain these anchor phrases: "keep the plan and decisions", "delegate exploration,
+   edits, tests, research and review to subagents", "launch independent tasks together", "conclusions, not file
+   dumps", "as finely as disjoint write scopes allow", "never share a file to modify" and "wait for its result". Its
+   description MUST name large or multi-part work and the user's request to orchestrate as its triggers.
+   `packages/devkit-docs/tests/integration/bundles/docs/test_orchestration_skill.py`.
+5. **Orchestration skill scope**: The `orchestration` skill MUST state, before its stance, that an agent another agent
+   started follows its assignment and contract: it delegates only where they allow it, orchestrates only when they
+   make it split and dispatch work, and keeps every sequencing, scope, delegation and depth limit they state over the
+   stance. Only an agent working with the user directly orchestrates by default. It MUST contain the anchor phrases
+   "If another agent started you", "follow your assignment and contract", "make you split and dispatch work" and
+   "their limits bind over this stance".
+   `packages/devkit-docs/tests/integration/bundles/docs/test_orchestration_skill.py`.

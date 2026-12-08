@@ -8,7 +8,7 @@ Adaptive development can stay the project's approach; product size or elapsed ti
 - Before authoring a document, read `uv run devkit get-context docs` and the relevant writing instructions.
 - Read a `[planned]` capability rule or a `status: planned` document as intended direction, never as live behavior; when a decision depends on whether behavior is live, check the code, the document's entrypoints or `uv run devkit docs show <ID>`.
 - Keep independent build, lint, test and actual-usage checks; report skipped or unavailable evidence as unverified.
-- Keep the main agent focused on decomposition, delegation, integration and final validation; actively delegate useful separable work.
+- Keep decomposition, coordination, integration and final validation with the main agent; before you delegate separable work, read the base stance `.devkit/managed/docs/skills/orchestration/SKILL.md`, and where it differs, follow this bundle's ownership and delegation rules.
 - Decide implementation choices inside the agreed goal yourself; return changes to the goal or its constraints to the user.
 - Only the Host writes current facts to project-owned `.devkit/adaptive-dev.md`, when useful and before pausing or handing off.
 - Product-support roles return evidence, never commit and keep index and HEAD unchanged; swarm workers commit only under an explicit assignment grant.

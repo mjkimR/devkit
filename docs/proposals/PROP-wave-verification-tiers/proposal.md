@@ -171,7 +171,7 @@ and the full change list: `target-docs.md`. Decision record: `PADR-wave-check-ti
 - **Check leaves**: concurrent check leaves run only frozen or locked commands with their own output and cache
   paths; the orchestrator inspects the tree again after they return and before the handoff commit.
 - **Use case**: `UC-drive-development-to-integration` extension 2a and Scenario 34 join the targets.
-- **Sequencing with `PROP-orchestration-guidance`**: no hard dependency; default order: it lands first. It ships
+- **Sequencing with `SPEC-orchestration-guidance`**: no hard dependency; default order: it lands first. It ships
   the general orchestrator stance in the docs bundle, and `spec-orchestrate` and `spec-delegate` cite that stance as
   their base; it keeps the current spec serialization rules and leaves split granularity and between-wave
   verification to this proposal. This proposal's `spec-orchestrate` step 3 cites that stance and adds only the

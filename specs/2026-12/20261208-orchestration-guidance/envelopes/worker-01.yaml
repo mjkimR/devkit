@@ -1,0 +1,32 @@
+kind: worker
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-08T07:05:49.980946Z'
+status: failed
+summary: 'Specify, build-verify (2 waves, T-01..T-04 green), review-refine (review-01 4 P3 fixed, reverify-01) and living-spec-draft done; reconcile.md pending on one ARCH-08-2-resource-taxonomy line outside the write scope. Sync outputs: .devkit/installation.json (sync output), AGENTS.md (sync output). Scope extension: packages/devkit-dist/README.md (T-01). Outcome vs Planning baseline: loading the orchestration skill no longer needs get-context docs (6950 bytes avoided; skill 1181 bytes, no DEVKIT:CONTEXT).'
+findings: []
+checks:
+  sync_start: PASS exit=0
+  lint: PASS just lint-check exit 0
+  typecheck: PASS just check 0 errors
+  sync_check: PASS exit 0
+  generated: PASS exit 0
+  rules: PASS rules check and --ci --base f5a816c0e 0 errors 0 warnings
+  test_affected: PASS partial 4795 passed 1 skipped
+  test_dist: PASS 1406 passed
+diff_scope:
+  base: ''
+  head: 4d76b0b172b1cbf91b9176a0c3ca3dc7d183bcfd
+scope_extensions:
+- path: packages/devkit-dist/README.md
+  task: 1
+  reason: derived reference README of the devkit-dist package restating the skill context prerequisite that CAP-DIST-agent-projections#skill-context-opt-out changes
+  requirements:
+  - AC-02
+problem:
+  cause: 'reconcile-check-02 keeps one P2 open: docs/architecture/ARCH-08-2-resource-taxonomy.md line 79 (package-constitution consumption) says without exception that the agent MUST run get-context before the first skill of a bundle, but a skill with context_prerequisite = false now needs no load; docs/architecture/ is denied (protected) to this Development, and a required contract mismatch cannot be waived.'
+  attempts:
+  - 'Wrote every other reflection, recorded the needed edit in reconcile.md ''Open: ARCH-08-2-resource-taxonomy'', kept reconcile.md pending; did not write the denied path.'
+  recovery: Host edits ARCH-08-2-resource-taxonomy line 79 (add 'unless the skill's manifest entry sets context_prerequisite = false (CAP-DIST-manifest-spec#skill-context-switch)' or defer to CAP-DIST-context-and-playbooks section 2), or authorizes that exact path for a recovery turn; then add it as a reconcile.md target, record a closing reconcile-check, set reconcile.md resolved, write the resolution envelope and finish the final change report.
+activity_effort: medium

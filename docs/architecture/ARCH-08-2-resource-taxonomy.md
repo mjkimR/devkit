@@ -76,7 +76,7 @@ Each label maps to one manifest `kind` (see the `CAP-DIST-manifest-spec`): `inst
 
 #### 2. `package-constitution`
 - **Role**: The foundational architecture guide of a bundle or domain (repository rules, backend conventions, testing architecture).
-- **Consumption**: Before the first skill from the bundle is performed, the agent MUST run `uv run devkit get-context <bundle>` (review only), whose response always includes the complete constitution. The agent SHOULD load the bundle context once per bundle per agent context, shared across all its skills; reload only when the guidance is no longer available (after compaction, in a new agent context).
+- **Consumption**: Before the first skill from the bundle is performed, the agent MUST run `uv run devkit get-context <bundle>` (review only), unless the skill's manifest entry sets `context_prerequisite = false` (`CAP-DIST-manifest-spec#skill-context-switch`), whose response always includes the complete constitution. The agent SHOULD load the bundle context once per bundle per agent context, shared across all its skills; reload only when the guidance is no longer available (after compaction, in a new agent context).
 - **Token Budget**: A constitution SHOULD stay within ~50–100 lines: core contracts and pointers to granular `package-instruction` documents.
 - **Target Location**: `.devkit/managed/<bundle>/AGENTS.md`.
 

@@ -1,0 +1,18 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-08T07:08:26.789973Z'
+status: completed
+summary: docs:core ships the model-invocable orchestration skill with context_prerequisite = false; devkit-dist gains the per-skill context switch and the root-block opt-out sentence; spec and adaptive-dev cite the skill as base stance; Living Spec, ARCH-08-2-resource-taxonomy (Host-granted) and companions reconciled.
+findings: []
+assumptions:
+- MAT-orchestration-layer-map section 3 items 3-4 are kept in narrowed form as spec-layer additions (reconcile.md)
+- the resolution envelope landed in the commit after the ARCH-08-2 fix, not in the same commit
+checks:
+  tests: PASS just test-affected --base f5a816c0e partial 4795 passed 1 skipped and just test-dist 1406 passed at 4d76b0b17; later commits change only docs and unit records
+  build: PASS just check pyright 0 errors; devkit sync --check exit 0; devkit generated check exit 0 at 4d76b0b17
+  lint: PASS just lint-check exit 0; devkit rules check and --ci --base f5a816c0e 0 errors 0 warnings at 972ab6f89
+diff_scope:
+  base: f5a816c0ebccb6fd70ac53d1aa9375c764c722f2
+  head: 972ab6f8912656e8ebe7510208b982a29a0c800e

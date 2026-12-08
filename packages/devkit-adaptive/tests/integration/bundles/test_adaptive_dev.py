@@ -91,19 +91,20 @@ def test_adaptive_dev_projects_roles_and_entry_without_seeding_product_state(tmp
 @pytest.mark.contract("CAP-DLV-adaptive-development#coordinator-led-delegation")
 def test_coordinator_delegates_without_fixed_child_depth_or_budget() -> None:
     skill = BUNDLE / "skills/adaptive-dev"
+    base_stance = "`.devkit/managed/docs/skills/orchestration/SKILL.md`"
     assert_rule(
         (BUNDLE / "AGENTS.md").read_text(),
+        base_stance,
         "main agent",
         "decomposition",
-        "delegation",
+        "coordination",
         "integration",
         "final validation",
-        "actively delegate",
-        "useful separable work",
+        "delegate separable work",
     )
     assert_rule(
         (skill / "SKILL.md").read_text(),
-        "actively delegate",
+        base_stance,
         "planning",
         "research",
         "implementation",

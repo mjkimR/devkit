@@ -114,6 +114,18 @@ directories and writes the guidance pointer into the root `AGENTS.md` block.
     the agent MUST report it as feedback or follow-up work, and the finding alone MUST NOT hold the milestone open or
     add a gate to `devkit-docs`. Test:
     `packages/devkit-spec/tests/integration/bundles/spec/test_milestone_completion_guidance.py`.
+14. **Orchestration skill as base**: The `spec-orchestrate` and `spec-delegate` skills and the `planning-worker` and
+    `development-worker` contracts MUST cite the `docs` bundle's `orchestration` skill
+    (`CAP-DOCS-document-model#orchestration-skill`) by its managed path
+    `.devkit/managed/docs/skills/orchestration/SKILL.md` as their base stance for delegation, parallel launch,
+    conclusion returns, disjoint write scopes and waiting for delegated results, MUST state that their own sequencing,
+    scope and delegation rules bind over the base where they differ, and MUST NOT restate those generic points. Every
+    spec-layer addition stays, for example literal write scopes, overlap and union checks, snapshot pairs, writer
+    attribution, the wave journal, envelopes, the Tier A/B/C boundaries, sync-output admission, the emergency commit,
+    the git-operator split, the delegation depth limit, waiting for every nested role before ending the turn, the
+    sequential order of an unmarked or `[WAVE_CHECK: sequential]` checklist, leaf no-delegation lines and
+    independence checks on actual ranges. Test:
+    `packages/devkit-spec/tests/integration/bundles/spec/test_orchestration_base.py`.
 
 ## 4. Interfaces & Data Contracts
 

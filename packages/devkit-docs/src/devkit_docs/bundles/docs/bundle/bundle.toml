@@ -180,6 +180,13 @@ id = "moonshot"
 kind = "subagent"
 source = "subagents/moonshot.md"
 
+# Delegation stance for the agent that leads a task; it needs none of the bundle's document context.
+[[assets]]
+id = "orchestration"
+kind = "skill"
+source = "skills/orchestration"
+context_prerequisite = false
+
 # Role files for the generic subagents, landing at .devkit/managed/docs/roles/<role>.md.
 [[assets]]
 id = "roles"
@@ -217,6 +224,7 @@ assets = [
     "reviewer",
     "implementer",
     "moonshot",
+    "orchestration",
     "roles",
 ]
 

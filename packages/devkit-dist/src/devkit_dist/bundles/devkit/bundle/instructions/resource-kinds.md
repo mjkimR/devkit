@@ -32,6 +32,8 @@ the agent host calls at a native event).
 - Do not write the bundle-context prerequisite in a skill; sync adds it.
 - For a skill only the user should start, declare `invocation = "user"` in
   `bundle.toml`.
+- For a skill that needs none of its bundle's context, declare
+  `context_prerequisite = false` in `bundle.toml`; sync then omits the prerequisite.
 - Keep rule ids unique across the installed bundles; a later rule with the same
   id replaces an earlier one.
 

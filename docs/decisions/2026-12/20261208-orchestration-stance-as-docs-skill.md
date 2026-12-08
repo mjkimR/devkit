@@ -1,14 +1,13 @@
 ---
-id: PADR-orchestration-stance-as-docs-skill
+id: ADR-orchestration-stance-as-docs-skill
 title: Orchestrator stance as a model-invocable docs skill
 summary: For every devkit-docs installation, we ship the orchestrator stance as a model-invocable docs:core skill that spec and adaptive-dev cite as their base, to keep it out of the root AGENTS.md and subagent context, accepting that it applies only once loaded.
-proposal: PROP-orchestration-guidance
-# supersedes: [ADR-<slug>]   # write Supersedes in part `ADR-<slug>`: <the replaced clauses>. in Decision Outcome
-status: draft
+proposal: SPEC-orchestration-guidance
+status: accepted
 created_at: 2026-12-08
 ---
 
-# [PADR-orchestration-stance-as-docs-skill] Orchestrator stance as a model-invocable docs skill
+# [ADR-orchestration-stance-as-docs-skill] Orchestrator stance as a model-invocable docs skill
 
 ## 1. Context & Problem Statement
 
@@ -49,18 +48,18 @@ devkit-docs installation and loads only into the agent that orchestrates, while 
 text.
 
 - The `docs:core` preset ships the `orchestration` skill with `auto` invocation: the agent loads it for large or
-  multi-part work by its description, and the user may invoke it directly. → the **Orchestration skill** draft for
-  `CAP-DOCS-document-model` (planned) (MUST)
-- The skill states the stance in devkit's words, names no other skill and uses no spec concept. → the **Orchestration
-  skill wording** draft for `CAP-DOCS-document-model` (planned) (MUST)
+  multi-part work by its description, and the user may invoke it directly. →
+  `CAP-DOCS-document-model#orchestration-skill` (MUST)
+- The skill states the stance in devkit's words, names no other skill and uses no spec concept. →
+  `CAP-DOCS-document-model#orchestration-skill-wording` (MUST)
 - An agent another agent started follows its assignment and contract: it delegates only where they allow it,
   orchestrates only when they make it split and dispatch work, and keeps their sequencing, scope, delegation and depth
   limits over the stance. An agent working with the user directly orchestrates.
-  → the **Orchestration skill scope** draft for `CAP-DOCS-document-model` (planned) (MUST)
+  → `CAP-DOCS-document-model#orchestration-skill-scope` (MUST)
 - Spec and adaptive-dev cite the skill as their base and keep only what their layer adds; spec cites it by its managed
   path, and its own sequencing, scope and delegation rules bind over the base. Every spec-layer addition, such as
-  literal write scopes, snapshot pairs, the wave journal, the turn-end wait and the delegation depth limit, stays. → the
-  **Orchestration skill as base** draft for `CAP-HARN-agent-guidance` (planned) (MUST)
+  literal write scopes, snapshot pairs, the wave journal, the turn-end wait and the delegation depth limit, stays. →
+  `CAP-HARN-agent-guidance#orchestration-skill-as-base` (MUST)
 - The skill is not named `orchestrate`, so it does not collide with the owner's personal `/orchestrate` skill, which
   stays unchanged outside the repository.
 
@@ -71,7 +70,7 @@ text.
 - Negative: the stance applies only after the agent or the user loads the skill. On a small task the agent may not
   load it, which is intended.
 - Neutral: the docs bundle has context sources, so sync would prefix the skill with the `devkit get-context docs`
-  prerequisite; the skill sets the per-skill switch of `PADR-skill-context-prerequisite-switch` and loads without the
+  prerequisite; the skill sets the per-skill switch of `ADR-skill-context-prerequisite-switch` and loads without the
   docs context.
 - Risk: a subagent loads the skill and fans out again. The scope section comes first and keys on an observable fact
   (another agent started you), and leaf contracts such as `implementer` keep their own no-delegation lines.

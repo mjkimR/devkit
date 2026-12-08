@@ -96,7 +96,10 @@ See `CAP-HOST-lifecycle-observation`.
      by their rendered managed `.md` paths, including when their raw `.md.jinja` source is overridden.
    - Context requirement: WHEN selected bundles have no context sources, the block MUST state that no automatic
      bundle context load is required. Mixed selections name only required bundles for loading, once per agent
-     context and again after context loss. An empty selection retains selection guidance
+     context and again after context loss. WHEN a selected skill of a bundle named in that context line sets
+     `context_prerequisite = false`, the line MUST end with the sentence
+     `A skill without a context prerequisite needs no load.`; the sentence MUST NOT appear otherwise, and never in
+     the no-load-required form. An empty selection retains selection guidance
      (`packages/devkit-dist/tests/integration/features/distribution/test_guidance_block.py`).
    - Placement: the file is created when absent, the block appended when it has no markers, and replaced in place
      otherwise. Bytes outside the markers are project-owned. Each marker stands on a line of its own; a marker

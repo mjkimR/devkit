@@ -367,3 +367,125 @@ def test_mixed_context_sources_and_manifest_validation(tmp_path: Path) -> None:
     manifest.write_text(manifest.read_text() + "# modified\n")
     with pytest.raises(NotSynchronizedError):
         GetPlaybook().execute(root, "empty/run")
+
+
+OPT_OUT = "A skill without a context prerequisite needs no load."
+
+
+def _opt_out_bundle(tmp_path: Path, *, context: bool = True, exempt: bool = True) -> InstalledBundle:
+    from distsupport.distribution import instruction, write_bundle
+
+    files = {
+        "skills/stance/SKILL.md": instruction("stance"),
+        "skills/release/SKILL.md": instruction("release"),
+    }
+    switch = "context_prerequisite = false\n" if exempt else ""
+    manifest = 'schema = 1\nname = "team"\nversion = "0.1.0"\n'
+    manifest += f'[[assets]]\nid = "stance"\nkind = "skill"\nsource = "skills/stance"\n{switch}'
+    manifest += '[[assets]]\nid = "release"\nkind = "skill"\nsource = "skills/release"\ninvocation = "user"\n'
+    release = ["release"]
+    if context:
+        files["guide.md"] = instruction("guide")
+        manifest += '[[assets]]\nid = "guide"\nkind = "instruction"\nsource = "guide.md"\n'
+        release.append("guide")
+    manifest += f"[presets.release]\nassets = {json.dumps(release)}\n"
+    return write_bundle(tmp_path / "source", manifest, files)
+
+
+def _context_line(root: Path) -> str:
+    return next(line for line in (block_of(root) or "").splitlines() if line.startswith("- Installed:"))
+
+
+@pytest.mark.contract("CAP-DIST-agent-projections#skill-context-opt-out")
+def test_opted_out_skill_deploys_without_the_prerequisite(tmp_path: Path) -> None:
+    item = _opt_out_bundle(tmp_path)
+    root = tmp_path / "consumer"
+    root.mkdir()
+    update_config(root, presets={"team": ["all"]}, agents=["claude-code", "codex"])
+    sync_project(root, [item])
+    source = item.bundle.root
+    stance = (source / "skills/stance/SKILL.md").read_bytes()
+    for rel in [
+        ".devkit/managed/team/skills/stance/SKILL.md",
+        ".claude/skills/stance/SKILL.md",
+        ".agents/skills/stance/SKILL.md",
+    ]:
+        data = (root / rel).read_bytes()
+        assert b"<!-- DEVKIT:CONTEXT -->" not in data, rel
+        assert data == stance, rel
+    for rel in [
+        ".devkit/managed/team/skills/release/SKILL.md",
+        ".claude/skills/release/SKILL.md",
+        ".agents/skills/release/SKILL.md",
+    ]:
+        assert b"<!-- DEVKIT:CONTEXT -->" in (root / rel).read_bytes(), rel
+    assert b"disable-model-invocation: true" in (root / ".claude/skills/release/SKILL.md").read_bytes()
+    assert "allow_implicit_invocation: false" in (root / ".agents/skills/release/agents/openai.yaml").read_text()
+    assert "<!-- DEVKIT:CONTEXT -->" in (root / ".agents/skills/release/SKILL.md").read_text()
+    # sync, sync --check and status plan from the same inventory: a second sync changes nothing.
+    assert sync_project(root, [item]).to_dict()["actions"] == []
+
+
+@pytest.mark.contract("CAP-DIST-agent-projections#skill-context-opt-out")
+@pytest.mark.contract("CAP-DIST-manifest-spec#skill-context-switch")
+def test_a_project_override_keeps_the_manifest_context_switch(tmp_path: Path) -> None:
+    from devkit_dist.features.distribution.services.installation.overrides import override_rel
+    from distsupport.distribution import instruction
+
+    item = _opt_out_bundle(tmp_path)
+    root = tmp_path / "consumer"
+    root.mkdir()
+    update_config(root, presets={"team": ["all"]}, agents=["claude-code", "codex"])
+    sync_project(root, [item])
+    overrides = {}
+    for skill in ["stance", "release"]:
+        path = root / override_rel("team", f"skills/{skill}/SKILL.md")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(instruction(skill, "Overridden by the project.\n"))
+        overrides[skill] = path.read_bytes()
+    sync_project(root, [item])
+    for host in [".claude/skills", ".agents/skills"]:
+        stance = (root / host / "stance/SKILL.md").read_bytes()
+        assert stance == overrides["stance"], host
+        assert b"<!-- DEVKIT:CONTEXT -->" not in stance, host
+        release = (root / host / "release/SKILL.md").read_bytes()
+        assert b"Overridden by the project." in release, host
+        assert b"<!-- DEVKIT:CONTEXT -->" in release, host
+    assert sync_project(root, [item]).to_dict()["actions"] == []
+
+
+@pytest.mark.contract("CAP-DIST-workspace-ownership#host-guidance-block-root-agents-md")
+@pytest.mark.parametrize(
+    ("context", "exempt", "preset", "sentence", "context_line"),
+    [
+        (True, True, "all", True, True),
+        (True, False, "all", False, True),
+        (True, True, "release", False, True),  # the opted-out skill is not selected
+        (False, True, "all", False, False),  # no context source: the no-load-required form
+    ],
+)
+def test_root_block_names_the_opt_out_only_for_a_selected_exempt_skill(
+    tmp_path: Path, context: bool, exempt: bool, preset: str, sentence: bool, context_line: bool
+) -> None:
+    item = _opt_out_bundle(tmp_path, context=context, exempt=exempt)
+    root = tmp_path / "consumer"
+    root.mkdir()
+    update_config(root, presets={"team": [preset]}, agents=["codex"])
+    sync_project(root, [item])
+    line = _context_line(root)
+    assert ("get-context <bundle>" in line) is context_line
+    assert line.endswith("after context loss: `team`. " + OPT_OUT) is sentence
+    assert (OPT_OUT in (root / AGENTS_FILE).read_text()) is sentence
+    if not context_line:
+        assert line.endswith("No automatic bundle context load is required.")
+    assert sync_project(root, [item]).to_dict()["actions"] == []
+    sync_project(root, [], deselect=["team"])
+    text = (root / AGENTS_FILE).read_text()
+    assert "No bundle is selected" in text and OPT_OUT not in text
+
+
+def test_render_places_the_opt_out_in_the_context_form_only() -> None:
+    assert OPT_OUT in guidance_block.render(["team"], context_bundles=["team"], context_exempt=True)
+    assert OPT_OUT not in guidance_block.render(["team"], context_bundles=["team"])
+    assert OPT_OUT not in guidance_block.render(["team"], context_bundles=[], context_exempt=True)
+    assert OPT_OUT not in guidance_block.render([], context_bundles=[], context_exempt=True)

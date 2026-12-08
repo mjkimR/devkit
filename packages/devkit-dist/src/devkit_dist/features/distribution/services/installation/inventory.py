@@ -88,6 +88,8 @@ class Inventory:
     seeds: dict[str, Seed] = field(default_factory=dict)
     guidance: list[Fragment] = field(default_factory=list)
     context_bundles: set[str] = field(default_factory=set)
+    # Context bundles with a selected skill that omits the context prerequisite (``context_prerequisite = false``).
+    context_exempt: set[str] = field(default_factory=set)
     # Projected skill directory or subagent file -> its owner (``bundle:asset``, or a generated entry skill).
     projections: dict[str, str] = field(default_factory=dict)
     host_hooks: list[HostHookRecord] = field(default_factory=list)
@@ -180,10 +182,13 @@ class _BundleInventory:
             documents=bundle.context_documents,
         ):
             self.inventory.context_bundles.add(bundle.name)
+            skills = [asset for asset in chosen if asset.kind == "skill"]
+            if any(not asset.context_prerequisite for asset in skills):
+                self.inventory.context_exempt.add(bundle.name)
             self.context_files = {
                 skill_entry(bundle.root / source, f"{asset.id}/{source}")
-                for asset in chosen
-                if asset.kind == "skill"
+                for asset in skills
+                if asset.context_prerequisite
                 for _, source in asset.sources
             }
         for asset in chosen:
