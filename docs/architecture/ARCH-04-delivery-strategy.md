@@ -104,10 +104,8 @@ flowchart LR
 | **`spec`** | `sdd-spec-feature` | `sdd-spec-bugfix` |
 | **`proposal`** | `sdd-proposal` → `sdd-spec-feature` | `sdd-proposal` → `sdd-spec-bugfix` |
 
-`overall-refactor`, a structural change across the project that adds no behavior, has no depth: it runs
-`sdd-overall-refactor` in `direct` mode, without a Unit (`ADR-delivery-classification`).
-A `review-refactor` maintenance run applies its multi-module behavior-preserving work items the same way, its direction
-settling batch by batch with the user (`ADR-review-refactor-application`).
+A behavior-preserving change across several areas, including a `review-refactor` work item, is classified like any
+other change, normally at `spec` depth with waves (`ADR-remove-overall-refactor`).
 
 ```mermaid
 flowchart LR

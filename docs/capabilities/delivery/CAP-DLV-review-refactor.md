@@ -1,7 +1,7 @@
 ---
 id: CAP-DLV-review-refactor
 title: Review and Refactoring Pass
-summary: "An invoked or confirmed maintenance playbook reviews user-selected code, guidance or CLI surfaces one batch per surface and applies only agreed consolidations and reductions as evidenced direct-mode refactors in parallel isolated checkouts, routing contract removals as separate work items."
+summary: "An invoked or confirmed maintenance playbook reviews user-selected code, guidance or CLI surfaces one batch per surface and applies only agreed consolidations and reductions as evidenced work items through the repository's development workflow, routing contract removals as separate work items."
 area: delivery
 status: active
 usecases:
@@ -30,8 +30,8 @@ matching edit of `performance-pass`, which a `devkit-catalog` bundle test enforc
 
 - **In scope**: review of code, agent guidance and CLI commands in user-selected roots; consolidation of duplicated
   behavior, folding of repeated technical helpers and removal of unneeded code, guidance, options and commands with
-  recorded evidence; application of agreed behavior-preserving changes as direct-mode refactors, in parallel
-  isolated checkouts where their write scopes are disjoint.
+  recorded evidence; application of agreed behavior-preserving changes as work items routed through the repository's
+  development workflow.
 - **Out of scope**: a scheduler or trigger (external runners, `ADR-playbook-retrieval`), a history store
   (`CAP-DLV-maintenance-history`), contract drift (`CAP-DLV-drift-reconciliation`), rule adoption
   (`CAP-GOV-rule-authoring`), detector tools as dependencies, cosmetic churn and behavior-changing feature work.
@@ -88,37 +88,24 @@ matching edit of `performance-pass`, which a `devkit-catalog` bundle test enforc
 4. **Helper placement**: a consolidated helper MUST live at the lowest common owner under the declared layering; a
    new cross-package or foundation module, or a repository without declared layering, MUST be a decision in the
    round.
-5. **Route**: a batch's behavior-preserving work item MUST follow the repository's cross-area refactor workflow
-   (`sdd-overall-refactor` with `spec`) unless every edited source file lies in one feature or module, which follows
-   the feature workflow at its own depth; the route and edited paths MUST be stated in the decision round
-   (`ADR-review-refactor-application`, refining `ADR-delivery-classification`).
-6. **Direct mode**: WHERE the work item follows the cross-area refactor route, the playbook's agent MUST apply it on
-   its own branch, without a Unit or workers, within the batch's write scope
-   (`ADR-review-refactor-application`).
-   - **Parallel application**: WHERE the host supports subagents, agreed changes with disjoint write scopes SHOULD run
-     as concurrent edit tasks, each in its own isolated checkout created at the work item branch's current commit and
-     prepared with the repository's documented setup (for example dependency installation and managed-asset
-     synchronization) before its subagent starts.
-   - **Sequential fallback**: IF two changes' write scopes overlap or one change builds on another, THEN the playbook's
-     agent MUST run them one after another on the previous checkpoint.
-   - **Editing subagents**: an editing subagent MUST edit only its assigned scope and MUST leave its result
-     uncommitted; each diff MUST be checked against the agreed change and its scope, and a rejected edit MUST be
-     reverted hunk by hunk.
+5. **Route**: each work item of a batch MUST follow the repository's development workflow, classified by that
+   workflow's own criteria, and its route and edited paths MUST be stated in the decision round
+   (`ADR-remove-overall-refactor`).
+6. **Branch and edits**: the playbook's agent MUST apply a work item on the branch its routed workflow gives it, or on
+   its own branch where the repository has no development workflow, and an editing subagent MUST receive the agreed
+   edits and a write scope inside the batch's (`ADR-remove-overall-refactor`).
    - **No governance relaxation**: the playbook's agent MUST NOT and an editing subagent MUST NOT add an exception, an
      ignore entry, a rule setting or a bypass of the repository's checks to make a change pass; IF a subagent's change
      fails a layering, rule or configuration check, THEN it MUST report the failure, and the playbook's agent MUST
      resolve the placement or return the change to the decision round.
    - **Unrelated changes**: IF the working tree holds changes that do not belong to the run, THEN the playbook's agent
      MUST stop for the user to commit, stash or exclude them and MUST NOT discard them.
-7. **Commits and verification**: the playbook's agent MUST move each edit task's result onto the work item branch one
-   at a time, verify it there and commit it alone through the repository's commit checks, so each commit holds one
-   change with its own evidence; each change MUST be verified before and after on the previous checkpoint, and the
-   final head MUST pass the repository's full verification on a clean tree.
-8. **Review, report and integration**: the work item's diff MUST be reviewed by a fresh reviewer or a recorded
-   self-review. The fresh reviewer's brief MUST give each change's preservation claim and ask for the inputs or states
-   under which behavior differs, each with a reproduction, plus the list of what the reviewer checked and found sound.
-   The work item's report MUST name every breaking change, and the work item MUST integrate only after the report
-   through the repository's integration path and its own approval.
+7. **Commits and verification**: the playbook's agent MUST verify and commit each change separately through the
+   repository's commit checks, so each commit holds one change with its own preservation evidence.
+8. **Review, report and integration**: the work item's final diff MUST be reviewed before integration against each
+   change's preservation claim, and each confirmed difference MUST be fixed or returned to the decision round. The
+   work item's report MUST name every breaking change, and the work item MUST integrate only after the report through
+   the repository's integration path and its own approval.
 9. **Contract removals**: an approved removal of a command, option, public interface or compatibility path MUST be its
    own work item through the normal development workflow with the contract and documentation updated, unless the
    declared compatibility policy states no external consumer exists, in which case it MUST name the inputs no longer

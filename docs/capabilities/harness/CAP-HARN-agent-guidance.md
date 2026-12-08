@@ -137,7 +137,7 @@ A project opts out of the bundle with `[presets] spec = false` in `.devkit/confi
 | `guidance` | `spec-pointer` |
 | `rule` | `task-coverage`, `spec-lifecycle`, `spec-progress`, `reconcile-contract`, `proposal-boundaries` (`CAP-GOV-spec-rules`) |
 | `skill` | the 15 skills of 4.4 |
-| `workflow` | `sdd-session-feature`, `sdd-session-bugfix`, `sdd-overall-refactor`, `sdd-spec-feature`, `sdd-spec-bugfix`, `sdd-proposal` |
+| `workflow` | `sdd-session-feature`, `sdd-session-bugfix`, `sdd-spec-feature`, `sdd-spec-bugfix`, `sdd-proposal` |
 | `subagent` | `planning-worker`, `development-worker`, `git-operator`, `triage`, `decomposer` |
 | `playbook` | `brownfield-adoption`, `sdd-baseline`, `feedback-hygiene`, `adr-consolidation`, `feedback-consolidation` |
 | `document` | `templates` holds the proposal template; `roles` holds the spec role files (`challenger`, `code-reviewer`, `reconcile-reviewer`, `ux-reviewer`, `scout`, `implementer`) that run on the docs bundle's generic subagents. docs owns the shared templates, the optional skeleton and the generic subagents. |

@@ -21,7 +21,6 @@ from spec_support.bundle_text import BUNDLE, flat, raw
 WORKFLOWS = (
     "sdd-session-feature",
     "sdd-session-bugfix",
-    "sdd-overall-refactor",
     "sdd-spec-feature",
     "sdd-spec-bugfix",
     "sdd-proposal",
@@ -206,7 +205,7 @@ def test_only_the_three_named_gates_are_used_and_development_has_no_direction_ga
         assert all(ret["to"] != "direction" for ret in stage.get("returns", [])), stage["id"]
 
 
-@pytest.mark.parametrize("workflow", ["sdd-session-feature", "sdd-session-bugfix", "sdd-overall-refactor"])
+@pytest.mark.parametrize("workflow", ["sdd-session-feature", "sdd-session-bugfix"])
 @pytest.mark.contract("CAP-DLV-delivery-workflows#a-session-has-no-unit-and-no-artifacts")
 def test_a_session_requires_no_unit_envelope_spec_or_reconcile_artifact(workflow: str) -> None:
     data = _definition(workflow)
@@ -216,6 +215,15 @@ def test_a_session_requires_no_unit_envelope_spec_or_reconcile_artifact(workflow
         words = ("envelope", "spec.md", "reconcile", "anchor", "tasks")
         assert not any(word in check for check in checks for word in words), stage
         assert not any("envelopes/" in str(item) or "reconcile" in str(item) for item in stage["artifacts"]), stage
+
+
+@pytest.mark.contract("CAP-DLV-delivery-workflows#one-definition-per-classification")
+def test_no_bundle_file_names_the_removed_overall_refactor_kind() -> None:
+    removed = re.compile(r"overall[-\s]+refactor", re.IGNORECASE)
+    for path in sorted(BUNDLE.rglob("*")):
+        if path.is_file() and "__pycache__" not in path.parts:
+            document = path.read_bytes().decode("utf-8", errors="replace")
+            assert not removed.search(document), path.relative_to(BUNDLE)
 
 
 @pytest.mark.contract("CAP-DLV-delivery-workflows#bugfix-evidence-order")

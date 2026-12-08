@@ -210,6 +210,17 @@ def test_review_refactor_is_self_contained_and_within_budget() -> None:  # SPEC-
     _assert_self_contained_within_budget(_review_refactor_root(), REVIEW_REFACTOR)
 
 
+@pytest.mark.contract("CAP-DLV-review-refactor#route")
+def test_review_refactor_routes_work_items_through_repository_workflow() -> None:
+    applying = (_review_refactor_root() / "references" / "applying.md").read_text()
+    assert_rule(applying, "route each work item", "repository's development workflow", "own criteria")
+    assert "single-module" not in _collapsed(applying)
+    assert "overall-refactor" not in _collapsed(applying)
+    assert_rule(applying, "never discard", "commit, stash or exclude")
+    assert_rule(applying, "exception", "check bypass", "to make a change pass")
+    assert_rule(applying, "agreed removal", "recheck", "unreachable")
+
+
 def _maintenance_preset_assets() -> dict[str, set[str]]:
     bundle = load_bundle(_bundle_root(ENTRY_POINTS["maintenance"]))
     presets = {name: set(assets) for name, assets in bundle.presets.items()}

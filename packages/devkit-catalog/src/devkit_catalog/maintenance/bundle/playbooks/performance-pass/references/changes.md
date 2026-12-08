@@ -27,9 +27,8 @@ The work item's route is the entry file's decision round route, not
    approved behavior change inside the behavior-preserving work item does not apply.
 2. Edit tasks may run in parallel in isolated checkouts, but every timing run waits until no edit task or
    verification runs; schedule measurements between edit tasks.
-3. The work item's branch and integration path are those of the feature workflow the decision round routed it to,
-   whatever the number of modules it edits. Text of the cited sections naming the overall-refactor workflow's branch
-   policy or integration path (with the `spec` bundle, task kind `overall-refactor`) does not apply.
+3. The work item's branch and integration path are those of the workflow the decision round routed it to, whatever
+   the number of modules it edits.
 
 ## 3. Per-change measurement
 

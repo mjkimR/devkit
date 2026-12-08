@@ -5,8 +5,7 @@ The axes and workflows are in the spec constitution (`devkit get-context spec`);
 ## 1. Classify (Backlog)
 
 - `bugfix` only for a defect against an agreed contract.
-- `overall-refactor` only for a change that adds no behavior and restructures several areas at once (package boundaries, conventions, document systems, ledgers), with its direction settling during the work; follow `.devkit/managed/spec/workflows/sdd-overall-refactor.md`. A refactor inside one feature or module is `feature`.
-- A behavior-preserving work item agreed in a maintenance playbook's decision round (review-refactor) is `overall-refactor` when its changes edit source files in more than one feature or module, else `feature` at its own depth; the playbook states the route.
+- Classify a behavior-preserving change across several areas, including a work item agreed in a maintenance playbook's decision round (review-refactor), by the ordinary `task-kind` (`feature`, or `bugfix` for a defect) and depth criteria; a multi-area refactor is normally `spec` depth with waves (`spec-orchestrate`).
 - `task-kind` stays provisional until `plan-accept` or the spec Unit's creation.
 - Large but clear work is `spec`; small work with an open direction is `proposal`.
 - Backlog and inline Planning have no `activity-effort`; choose it per later activity ([effort](effort.md)), preserving explicit user choices and required review.

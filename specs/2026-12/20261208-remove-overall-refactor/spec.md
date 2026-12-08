@@ -2,7 +2,7 @@
 id: SPEC-remove-overall-refactor
 title: Remove the overall-refactor task kind and widen moonshot returns
 summary: Remove the overall-refactor task kind and its direct-only workflow so multi-area behavior-preserving changes take the ordinary spec path with waves, compress review-refactor's application procedure to the repository workflow, and let moonshot return open ideas beside at least one complete design.
-status: planned
+status: in-progress
 created: 2026-12-08
 related_capabilities:
   - CAP-DLV-delivery-workflows
