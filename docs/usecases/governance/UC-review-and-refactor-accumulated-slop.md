@@ -1,13 +1,13 @@
 ---
 id: UC-review-and-refactor-accumulated-slop
 title: Review and Refactor Accumulated Slop
-summary: "A developer has an AI coding agent review selected code, guidance or CLI surfaces for accumulated maintenance cost, decide the evidenced findings one surface batch at a time, and apply only the agreed consolidations and reductions with preservation evidence in parallel isolated checkouts."
+summary: "A developer has an AI coding agent review selected code, guidance or CLI surfaces for accumulated maintenance cost, decide the evidenced findings one surface batch at a time, and apply only the agreed consolidations and reductions through the repository's development workflow."
 area: governance
 primary_actor: Developer
 supporting_actors:
   - AI coding agent running the review-refactor playbook
-  - Subagents for parallel review and for agreed edits in isolated checkouts, where the host supports them
-  - Fresh reviewer of the work item's diff
+  - Subagents for parallel review, where the host supports them
+  - Reviewer of the work item's diff
 status: active
 capabilities:
   - CAP-DIST-context-and-playbooks
@@ -23,7 +23,7 @@ created_at: 2026-10-26
   and removing what is unneeded, with every change evidenced and agreed, so that accumulated agent-added slop stops
   raising maintenance cost
 - **Scope**: the `review-refactor` playbook of the opt-in `maintenance` catalog bundle, run by an AI coding agent
-  with the repository's tools, its refactor and development workflows and its integration path
+  with the repository's tools, its development workflow and its integration path
 - **Trigger**: before a release, after substantial feature growth or on request, the developer invokes the playbook
   or confirms it when `spec` intake offers it
 - **Preconditions**: the `maintenance` bundle is installed with `all`, `upkeep` or `refactoring`
@@ -42,14 +42,14 @@ created_at: 2026-10-26
    disposition, and drops candidates without a named cost (`CAP-DLV-review-refactor`).
 5. The agent presents the batch's findings in one decision round with each change's route and edited paths; the
    developer decides each one (`CAP-DLV-review-refactor`).
-6. The agent applies the agreed behavior-preserving changes as one direct-mode work item on its own branch:
-   subagents edit the changes with disjoint write scopes in parallel, each in its own isolated checkout prepared like
-   a fresh checkout, and leave their results uncommitted (`CAP-DLV-review-refactor`).
-7. The agent moves each result onto the branch one at a time and commits it alone through the repository's commit
-   checks with its preservation evidence, including a side-by-side comparison of the old and new code where the
-   inputs can be enumerated, and runs the full verification at the final head (`CAP-DLV-review-refactor`).
-8. A fresh reviewer, briefed with each change's preservation claim, looks for inputs that break it; the agent fixes
-   its findings and reports the work item, which integrates after its own approval (`CAP-DLV-review-refactor`).
+6. The agent applies each agreed work item through the repository's development workflow, classified by that
+   workflow's own criteria (`CAP-DLV-review-refactor`).
+7. Each change is verified and committed separately through the repository's commit checks with its preservation
+   evidence, including a side-by-side comparison of the old and new code where the inputs can be enumerated
+   (`CAP-DLV-review-refactor`).
+8. Before integration, a reviewer, briefed with each change's preservation claim, reviews the final diff for
+   inputs that break it; the agent fixes its findings and reports the work item, which integrates after its own
+   approval (`CAP-DLV-review-refactor`).
 9. The agent completes the run report with coverage, findings, changes, behavior changes, decisions, follow-ups,
    counts and the integration state; with no decision pending, the batch is complete (`CAP-DLV-review-refactor`).
 
@@ -73,25 +73,17 @@ created_at: 2026-10-26
   its reason; resumes at step 6.
 - **5d.** A proposed consolidation joins implementations that do not behave identically: the finding lists each
   difference with the behavior the consolidation keeps, and the developer's decision covers each; resumes at step 6.
-- **6a.** Every edited source file lies in one feature or module: the work item follows the feature workflow at its
-  own depth; resumes at step 8.
-- **6b.** A subagent's edit leaves its assigned scope or departs from the agreed change: the agent reverts the hunks
-  and redoes the change or returns it to the decision round; resumes at step 6.
-- **6c.** The run is a seeded exercise: decisions are labeled simulated and change only the fixture; resumes at
+- **6a.** The repository has no development workflow: the agent applies the work item on its own branch; resumes at
+  step 7.
+- **6b.** The run is a seeded exercise: decisions are labeled simulated and change only the fixture; resumes at
   step 9.
-- **6d.** Two changes' write scopes overlap or one change builds on another: the agent applies them one after another
-  on the previous checkpoint; resumes at step 7.
-- **6e.** The host has no subagents: the agent applies the changes itself one after another; resumes at step 7.
-- **6f.** A subagent's change fails a layering, rule or configuration check: the subagent reports the failure without
-  adding an exception, ignore entry, rule setting or check bypass, and the agent resolves the placement or returns
-  the change to the decision round; resumes at step 6.
+- **6c.** A change fails a layering, rule or configuration check: the agent adds no exception, ignore entry, rule
+  setting or check bypass, and resolves the placement or returns the change to the decision round; resumes at step 6.
 - **7a.** The side-by-side comparison shows a difference: the agent fixes it, or the developer approves it as a
   behavior change recorded in the report; resumes at step 7.
 - **7b.** A removal leaves branches, parameters, types, errors or helpers that only the removed path reached: the
   agent removes those within the agreed change and records each one it keeps or defers; resumes at step 7.
-- **8a.** The host has no subagents: the agent reviews the work item's diff itself and records the review as a
-  self-review; resumes at step 8 with the fixes.
-- **8b.** The reviewer reproduces an input under which behavior differs: the agent fixes the change, or the developer
+- **8a.** The reviewer reproduces an input under which behavior differs: the agent fixes the change, or the developer
   approves the difference as a behavior change; resumes at step 8.
 - **9a.** The report was written before the work item integrated: the agent updates its outcome with the integration
   state when the work item integrates or stops; the use case ends.
@@ -150,48 +142,43 @@ created_at: 2026-10-26
 - **Then**: the removal is its own development work item with contract and documentation updates, and the batch's
   refactor work item does not contain it
 
-### Scenario 7: Reverts an out-of-scope subagent edit
+### Scenario 7: Changes only the fixture in an exercise
 - **Covers**: 6b
-- **Given**: a subagent edit that touches a path outside its assigned scope
-- **When**: the agent checks the diff
-- **Then**: the hunks are reverted without resetting other scopes' paths, and the change is redone or returned to the
-  decision round
-
-### Scenario 8: Changes only the fixture in an exercise
-- **Covers**: 6c
 - **Given**: a seeded fixture repository and simulated decisions
 - **When**: the agent applies the changes
 - **Then**: the decisions are labeled simulated and only the fixture changes
 
-### Scenario 9: Applies disjoint changes in parallel checkouts
+### Scenario 8: Routes an agreed work item through the development workflow
 - **Covers**: main success scenario
-- **Given**: three agreed changes with disjoint write scopes and a host with subagents
+- **Given**: three agreed behavior-preserving changes across several areas and a repository with a development
+  workflow
 - **When**: the agent applies the work item
-- **Then**: each change is edited in its own isolated checkout prepared like a fresh checkout, and the branch receives
-  three commits, each holding one change with its own evidence
+- **Then**: the work item follows the workflow at the depth its own criteria give, and its branch receives three
+  commits, each holding one change with its own evidence
 
-### Scenario 10: Applies overlapping changes one after another
-- **Covers**: 6d
-- **Given**: two agreed changes that edit the same file
-- **When**: the agent plans the edit tasks
-- **Then**: the second change starts from the checkpoint the first one committed
+### Scenario 9: Applies a work item on its own branch without a workflow
+- **Covers**: 6a
+- **Given**: an agreed consolidation in a repository with no development workflow
+- **When**: the agent applies the work item
+- **Then**: the change is committed alone on the work item's own branch with its preservation evidence, and the final
+  diff is reviewed before integration
 
-### Scenario 11: Refuses a governance exception from an editing subagent
-- **Covers**: 6f
-- **Given**: a subagent change that fails a layering check
-- **When**: the subagent returns its result
-- **Then**: the result reports the failure, the diff adds no exception, ignore entry, rule setting or check bypass,
-  and the change is re-placed or returned to the decision round
+### Scenario 10: Refuses a governance exception to make a change pass
+- **Covers**: 6c
+- **Given**: an agreed change that fails a layering check
+- **When**: the agent verifies the change
+- **Then**: the diff adds no exception, ignore entry, rule setting or check bypass, and the change is re-placed or
+  returned to the decision round
 
-### Scenario 12: Records a differential comparison for a replaced parser
+### Scenario 11: Records a differential comparison for a replaced parser
 - **Covers**: 7a
 - **Given**: a change that replaces a parser and the old parser run from an extracted copy
 - **When**: the agent records the change's preservation evidence
 - **Then**: the record names the input count and the result over the repository's corpus plus edge cases, and each
   difference is fixed or recorded as an approved behavior change
 
-### Scenario 13: Fixes a breaking input the reviewer reproduces
-- **Covers**: 8b
+### Scenario 12: Fixes a breaking input the reviewer reproduces
+- **Covers**: 8a
 - **Given**: a reviewer brief carrying each change's preservation claim
 - **When**: the reviewer reproduces an input under which the new code behaves differently
 - **Then**: the change is fixed or the difference is approved as a behavior change before the work item is reported

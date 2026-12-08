@@ -44,8 +44,7 @@ instructions take precedence. Never end the user's session on your own.
 ## 3. Classification and Authority
 
 - Classify on three axes; the `spec` skill's `references/classification.md` adds the criteria:
-  - `task-kind`: `feature` (default), `bugfix` (a defect against an agreed contract: reproduce, Red then Green) or
-    `overall-refactor` (a project-wide structural change with no new behavior: `sdd-overall-refactor`, no depth).
+  - `task-kind`: `feature` (default) or `bugfix` (a defect against an agreed contract: reproduce, Red then Green).
   - `planning-depth`, by what must be settled first, not size: `session` (nothing, no Unit), `spec` (the contract,
     with a clear direction) or `proposal` (the direction: Planning, then handoff).
   - `activity-effort`: `low`, `medium` (default) or `high` per activity; it never lowers gates, exit checks or

@@ -222,7 +222,8 @@ evidence report, human dispositions and correction verification. Available repos
 reused; missing tools become reported coverage gaps rather than a new package dependency.
 `CAP-DLV-weekly-report` defines revision-bound report generation, evidence limitations, immutable reruns and
 separately authorized publication. `CAP-DLV-review-refactor` defines surface-batched review, evidenced
-consolidation and reduction, and direct-mode application of agreed changes; `review-refactor` is a directory-form
+consolidation and reduction, and application of agreed changes through the repository's development workflow;
+`review-refactor` is a directory-form
 playbook (`SKILL.md` with `references/`). `CAP-DLV-performance-pass` defines measured, unprofiled and interleaved
 performance passes over user-selected operations and the application of agreed behavior-preserving speedups;
 `performance-pass` is also a directory-form playbook and reads `review-refactor`'s application and evidence

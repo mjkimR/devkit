@@ -37,7 +37,6 @@ latency, subprocess count or peak memory of operations the user selects; mainten
     (`ADR-performance-pass`);
   - a scheduler or trigger (external runners, `ADR-playbook-retrieval`) and a history store
     (`CAP-DLV-maintenance-history`);
-  - the direct-mode overall-refactor route, which stays granted to `CAP-DLV-review-refactor` runs only;
   - a contract-changing speedup inside the behavior-preserving work item; it is its own work item through the
     repository's normal development workflow (`ADR-performance-pass`).
 
@@ -139,9 +138,8 @@ states the procedure.
    "Branch and edit tasks", "Subagent edits", "Commits and verification", "Review", "Report", "Integration" and
    "Contract removals"; from `references/criteria.md`, "Preservation evidence" with its differential comparison
    (`ADR-performance-pass`).
-   - **Branch and integration**: the work item's branch and integration path MUST be those of the feature workflow it
-     was routed to, whatever the number of modules it edits; text of the cited sections naming the overall-refactor
-     workflow's branch policy or integration path MUST NOT apply.
+   - **Branch and integration**: the work item's branch and integration path MUST be those of the workflow it was
+     routed to, whatever the number of modules it edits.
    - **Removals**: an approved removal of an option MUST be its own contract-change work item;
      `review-refactor`'s compatibility-policy exception MUST NOT apply.
 6. **Found differences**: IF the differential comparison or the review finds any difference, THEN the agent MUST fix
@@ -156,7 +154,7 @@ states the procedure.
 9. **Differential inputs**: the differential inputs MUST include the input domain's error cases and unusual states
    (unreadable entries, symbolic link loops, differently spelled paths, a vanished working directory) besides the
    repository's corpus.
-10. **Reviewer brief**: the fresh reviewer's brief MUST add each change's classification and claim of equal behavior,
+10. **Reviewer brief**: the reviewer's brief MUST add each change's classification and claim of equal behavior,
     the error paths of replaced APIs, and cache invalidation and memo keys.
 11. **Final measurement**: at the work item's final head, every target MUST be measured interleaved against the
     intake revision in one session.

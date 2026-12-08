@@ -40,8 +40,8 @@ The main scenario follows a `spec`-depth `feature` request in `direct` mode.
    operation, so it continues without a question (`CAP-HARN-agent-guidance`, `ADR-decision-ledger`).
 2. The agent reads the effective project policy (`CAP-DLV-project-policy`).
 3. The agent classifies the request on `task-kind`, then `planning-depth` by what must be settled before
-   implementation, then the mode and `activity-effort`, and states the classification to the user
-   (`CAP-HARN-agent-guidance`).
+   implementation, then the mode and `activity-effort`, and states the classification to the user; a
+   behavior-preserving change across several areas takes the same criteria (`CAP-HARN-agent-guidance`).
 4. The agent starts the activity branch `dev-<slug>` in the current checkout, as the Git policy allows
    (`CAP-DLV-project-policy`).
 5. The agent creates the spec bundle, bound to the workflow of the task kind, with skeleton documents
@@ -89,9 +89,6 @@ The main scenario follows a `spec`-depth `feature` request in `direct` mode.
   (`CAP-HARN-agent-guidance`); the use case ends. A parser bugfix plus an independent search feature becomes two
   drafts; a four-stage migration with one end state and one rollback boundary stays one proposal estimated `size: XL`
   and goes through ordinary Planning, because `size` is an advisory estimate (`CAP-DLV-proposal-planning`).
-- **3d.** The change adds no behavior and restructures several areas at once (`overall-refactor`): the agent runs
-  `sdd-overall-refactor` in `direct` mode with the user, without a Unit, proposal or spec bundle
-  (`CAP-DLV-delivery-workflows`); the use case ends.
 - **4a.** The Git policy requires a worktree (`worktree=required`), or under `auto` the checkout holds unrelated
   changes, another task is in flight there, or the user asks: the agent starts `dev-<slug>` in its own task worktree
   and continues there (`CAP-DLV-project-policy`); resumes at step 5.
@@ -120,10 +117,10 @@ The main scenario follows a `spec`-depth `feature` request in `direct` mode.
 
 ## 4. Postconditions
 
-- **Success guarantee**: The task follows exactly one workflow `sdd-<planning-depth>[-<task-kind>]` (or
-  `sdd-overall-refactor`), named by the bound Unit or, for a session, by the agreement in the conversation. The task is
-  authorized only by the explicit instruction; no task-intent approval record is created. A queued
-  request exists as a draft proposal with its provenance.
+- **Success guarantee**: The task follows exactly one workflow `sdd-<planning-depth>[-<task-kind>]`, named by the
+  bound Unit or, for a session, by the agreement in the conversation. The task is authorized only by the explicit
+  instruction; no task-intent approval record is created. A queued request exists as a draft proposal with its
+  provenance.
 - **Minimal guarantee**: No approval is inferred. A refused `devkit spec new` leaves the workspace unchanged. A policy
   error stops policy-dependent work. A depth is never lowered except through a proposal's handoff or the user's
   decision at pickup.
@@ -197,32 +194,26 @@ The main scenario follows a `spec`-depth `feature` request in `direct` mode.
 - **Then**: it creates draft proposals, optionally assigns existing milestone IDs at the global or a namespace roadmap root, and preserves
   `decomposed_from` and `supersedes` through handoff without requiring an external tracker
 
-### Scenario 7: A cross-area restructuring runs without a Unit
-- **Covers**: 3d
-- **Given**: a change that adds no behavior and restructures package boundaries across several areas
-- **When**: the agent classifies it as `overall-refactor`
-- **Then**: it runs `sdd-overall-refactor` in `direct` mode, and no proposal, spec bundle or Unit is created
-
-### Scenario 8: A required worktree hosts the task
+### Scenario 7: A required worktree hosts the task
 - **Covers**: 4a
 - **Given**: the policy reports `[GIT_POLICY: worktree=required ...]` for a `spec`-depth task
 - **When**: the agent starts the activity branch with `devkit worktree start dev-<slug>`
 - **Then**: the branch runs in its own task worktree, and the spec bundle is created there
 
-### Scenario 9: Spec creation refuses another branch
+### Scenario 8: Spec creation refuses another branch
 - **Covers**: 5a
 - **Given**: a Git checkout on a branch other than `dev-<slug>`
 - **When**: the agent runs `devkit spec new <slug>`
 - **Then**: the command exits `2` with `SPEC_WRONG_BRANCH`, whose `[FIX]` starts or continues `dev-<slug>`, and
   nothing is written
 
-### Scenario 10: Spec creation refuses a taken slug
+### Scenario 9: Spec creation refuses a taken slug
 - **Covers**: 5b
 - **Given**: a document declares `PROP-<slug>`
 - **When**: the agent runs `devkit spec new <slug>`
 - **Then**: the command exits `2` with `SPEC_EXISTS`, `[TARGET]` lists the document, and nothing is written
 
-### Scenario 11: A defect with a spec takes the spec bugfix workflow
+### Scenario 10: A defect with a spec takes the spec bugfix workflow
 - **Covers**: 5c
 - **Given**: an observed behavior contradicts an existing contract and its current, expected and preserved behavior
   must be written down
@@ -230,25 +221,25 @@ The main scenario follows a `spec`-depth `feature` request in `direct` mode.
 - **Then**: the bundle holds only `spec.md`, bound to `sdd-spec-bugfix`, and the `reproduce` stage stays open until a
   `red` envelope records `checks.reproduced`
 
-### Scenario 12: An unresolved task scope waits for clarification
+### Scenario 11: An unresolved task scope waits for clarification
 - **Covers**: 6a
 - **Given**: a task instruction leaves verification unresolved
 - **When**: the agent prepares work
 - **Then**: it clarifies verification before dependent work, without creating an intent approval record
 
-### Scenario 13: A retired intent setting is ignored visibly
+### Scenario 12: A retired intent setting is ignored visibly
 - **Covers**: 6b
 - **Given**: configured plan-intent is ask, auto or off
 - **When**: the agent runs `devkit spec policy`
 - **Then**: output omits the retired gate and returns SPEC_APPROVAL_KEY_IGNORED with removal advice
 
-### Scenario 14: A withdrawn instruction stops further work
+### Scenario 13: A withdrawn instruction stops further work
 - **Covers**: 6c
 - **Given**: an instructed task has not begun implementation
 - **When**: the user withdraws the instruction
 - **Then**: the agent starts no Development stage and creates no intent-decline record
 
-### Scenario 15: A session that needs a contract change is raised to `spec`
+### Scenario 14: A session that needs a contract change is raised to `spec`
 - **Covers**: \*a
 - **Given**: a `session` task turns out to need a contract change or a Living Spec change during Development, and the
   policy reports `[ROUTING_POLICY: depth_escalation=auto]`

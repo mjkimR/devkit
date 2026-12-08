@@ -177,7 +177,8 @@ are overridden on the generic subagent (`.devkit/overrides/docs/subagents/<subag
 ### Moonshot Subagent
 
 The `docs` bundle's `core` preset also ships `moonshot`, a subagent with a fixed stance outside the generic role-file
-set: it designs one alternative from the brief in its prompt alone. Its body is its whole contract, because a child
+set: from the brief in its prompt alone it designs at least one complete alternative and raises any further
+alternatives, variants or ideas (`ADR-moonshot-design-plus-ideas`). Its body is its whole contract, because a child
 without file reads cannot read a role file (`ADR-brief-only-moonshot-subagent`). Any workflow spawns it by name with
 its own brief; spec Planning's use is in `CAP-DLV-proposal-planning`.
 
@@ -198,7 +199,8 @@ in the child's context turns the row `emulated`.
 7. **Moonshot subagent**: WHEN a project syncs the `docs` bundle's `core` preset, devkit MUST project `moonshot` for
    each selected agent with the status and native settings of the moonshot host table and `x-git-actions: [read]`,
    its contract directing the child to design only from the brief in its prompt, read no repository content, and
-   return one ambitious alternative design with its assumptions while modifying nothing.
+   return at least one ambitious alternative design and any further alternatives, variants or ideas, each with its
+   assumptions, while modifying nothing.
    `packages/devkit-docs/tests/integration/bundles/docs/test_moonshot_subagent.py`.
 
 ## 3. Subagent Model Levels

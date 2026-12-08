@@ -94,7 +94,13 @@ def test_the_body_designs_from_the_brief_alone_and_modifies_nothing() -> None:
     assert_rule(body, "design only from the brief in your prompt")
     assert_rule(body, "read no repository content")
     assert_rule(body, "unreasonably ambitious", "unorthodox hypotheses")
-    assert_rule(body, "one alternative design", "its assumptions")
+    assert_rule(
+        body,
+        "at least one complete alternative design",
+        "further alternatives, variants or ideas",
+        "no upper limit",
+        "assumptions of each",
+    )
     assert_rule(body, "modify, create and run nothing", "no delivery authority", "never")
 
 

@@ -13,6 +13,9 @@ aliases:
 
 # [ADR-performance-pass] Performance pass playbook, classification, measurement and reuse
 
+Superseded in part by `ADR-remove-overall-refactor`: the reason in the Not followed clause under Reuse of
+review-refactor application, that the direct-mode overall-refactor route is granted to `review-refactor` runs only.
+
 ## 1. Context & Problem Statement
 
 A performance pass has its own goal (latency of user-selected operations) and its own evidence (a measured baseline,

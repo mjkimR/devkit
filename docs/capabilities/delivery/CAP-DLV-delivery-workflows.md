@@ -35,7 +35,7 @@ sequence.
 
 ## 2. Scope & Boundary
 
-- **In-Scope**: the six definitions (layout, anchor, stages, gates, entry and exit checks, returns, declared checks),
+- **In-Scope**: the five definitions (layout, anchor, stages, gates, entry and exit checks, returns, declared checks),
   the approval semantics of `plan-accept`, `proposal-handoff`, `dev-integration` and the `exception` stage, the envelope kinds
   the stages require, the `activity-effort` rules of review and reconcile, wave dispatch, handoffs and recovery, the optional UX review, and Host-led branch and final verification.
 - **Out-of-Scope**:
@@ -64,11 +64,9 @@ sequence.
 1. **One definition per classification**: the workflow id is `sdd-<planning-depth>[-<task-kind>]`. `session` uses
    `sdd-session-feature` or `sdd-session-bugfix`, `spec` uses `sdd-spec-feature` or `sdd-spec-bugfix`, `proposal` uses
    `sdd-proposal` until handoff and then `sdd-spec-<task_kind>`. A team review is `proposal` depth plus PR policy, not
-   a workflow. The task kind `overall-refactor` has no depth and one workflow, `sdd-overall-refactor`, run in `direct`
-   mode only, without a Unit, proposal or spec bundle (`ADR-delivery-classification`). A behavior-preserving work
-   item agreed in a review-refactor decision round whose edited source files span more than one feature or module is
-   `overall-refactor` work, and a single-module one follows the feature workflows
-   (`ADR-review-refactor-application`, `CAP-DLV-review-refactor`). The axes are not stored as
+   a workflow. A behavior-preserving change across several areas, including a work item agreed in a review-refactor
+   decision round (`CAP-DLV-review-refactor`), takes the ordinary task kind and depth criteria and is normally `spec`
+   depth with waves (`ADR-remove-overall-refactor`). The axes are not stored as
    fields: the Unit's kind and the bound workflow show them.
 2. **Definitions are authoritative**: an executor MUST take stage order, checks, gates and returns from
    `devkit workflow show <id>` / `devkit workflow show --unit <dir>` and `devkit workflow next --unit <dir>`. The
@@ -324,7 +322,6 @@ sequence.
 | --- | --- | --- | --- | --- |
 | `sdd-session-feature` | `session` × `feature` | none | none | `dev-integration` |
 | `sdd-session-bugfix` | `session` × `bugfix` | none | none | `dev-integration` |
-| `sdd-overall-refactor` | `overall-refactor` (no depth) | none | none | `dev-integration` |
 | `sdd-spec-feature` | `spec` × `feature` | `specs` / `{date:%Y-%m}/{date:%Y%m%d}-{slug}` | `spec.md` | `dev-integration` |
 | `sdd-spec-bugfix` | `spec` × `bugfix` | `specs` / `{date:%Y-%m}/{date:%Y%m%d}-{slug}` | `spec.md` | `dev-integration` |
 | `sdd-proposal` | `proposal` (either kind) | `docs/proposals` / `PROP-{slug}` | `proposal.md` | `plan-accept` |
@@ -340,8 +337,6 @@ expects them and `devkit workflow list` finds both. `schema_version` is `1` in e
   (`dev-integration`), `commit-session` (exit `lint-ci-clean`), `merge` (exit `merged`).
 - **`sdd-session-bugfix`**: `intent-session`, `reproduce-session`, then the stages of `sdd-session-feature` from
   `execute-verify` on.
-- **`sdd-overall-refactor`**: `intent-refactor`, `restructure`, `report-refactor`, `commit-refactor`
-  (exit `lint-ci-clean`), `approval-refactor` (`dev-integration`), `merge` (exit `merged`).
 - **`sdd-spec-feature`**: `intent`, `specify`, `build-verify`, `review-refine`, `living-spec-draft`,
   `collect-feedback`, `final-change-report`, `integration-approval` (`dev-integration`), `integrate`, `merge`.
 - **`sdd-spec-bugfix`**: `intent`, `characterize`, `plan-tasks`, `reproduce`, `fix-verify`, then the

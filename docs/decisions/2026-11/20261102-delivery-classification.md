@@ -17,6 +17,9 @@ aliases:
 Superseded in part by `ADR-remove-plan-intent-gate`: Gates, Overall refactor workflow and Handoff target lose `plan-intent` and its
 carry. Classification axes, workflow/stage IDs, `plan-accept`, `dev-integration` and target workflow remain.
 
+Superseded in part by `ADR-remove-overall-refactor`: the Overall refactor kind, workflow, mode, records and integration
+clauses, formerly the separate overall-refactor workflow decision.
+
 ## 1. Context & Problem Statement
 
 Routes 1 to 4 mixed two questions in one name: what the work does (only `bugfix` said that) and what must be settled
