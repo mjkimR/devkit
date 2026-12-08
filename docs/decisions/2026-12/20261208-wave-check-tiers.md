@@ -1,14 +1,13 @@
 ---
-id: PADR-wave-check-tiers
+id: ADR-wave-check-tiers
 title: Tier wave checks and admit declared red handoffs
 summary: For multi-wave spec activities, we run a fast check tier between waves and the complete set only at the final wave, and admit red handoffs only for declared or recorded failing tests, to keep fan-in short without shims, accepting later e2e detection.
-proposal: PROP-wave-verification-tiers
-# supersedes: [ADR-<slug>]   # write Supersedes in part `ADR-<slug>`: <the replaced clauses>. in Decision Outcome
-status: draft
+proposal: SPEC-wave-verification-tiers
+status: accepted
 created_at: 2026-12-08
 ---
 
-# [PADR-wave-check-tiers] Tier wave checks and admit declared red handoffs
+# [ADR-wave-check-tiers] Tier wave checks and admit declared red handoffs
 
 ## 1. Context & Problem Statement
 

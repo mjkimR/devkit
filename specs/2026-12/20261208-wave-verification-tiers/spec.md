@@ -1,26 +1,24 @@
 ---
-id: PROP-wave-verification-tiers
+id: SPEC-wave-verification-tiers
 title: Finer wave splits and tiered verification between waves
 summary: Split waves as finely as disjoint write scopes allow, size proposals by waves only, and between waves run fast checks and only the e2e tests the wave added or changed, and allow a handoff to carry pre-declared or recorded failing tests to the next wave, with the final wave fully green.
-status: accepted                     # draft | reviewing | accepted
-created_at: 2026-12-08
-target_area: delivery/
-priority: high                        # critical | high | medium | low
-size: L                               # advisory estimate, gates nothing: S | M | L | XL (bundles and dependent waves)
-planning_effort: low                  # low | medium | high (hint for Planning)
-dev_effort: medium                    # low | medium | high (hint for Development)
-boundaries:
-  owns:
-    - delivery/
-  excludes:
-    - docs/decisions/
-task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>
-workflow: sdd-proposal
+status: planned
+created: 2026-12-08
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-wave-verification-tiers] Finer wave splits and tiered verification between waves
+# [SPEC-wave-verification-tiers] Finer wave splits and tiered verification between waves
 
-## 1. Background & Hypothesis
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-wave-verification-tiers on 2026-12-08.
+- **Preserved Materials**: `docs/materials/2026-12/20261208-wave-verification-tiers`
+- Target Docs Blueprint: `PROP-wave-verification-tiers-target` (Living Spec targets for this plan and reconcile.md)
+
+### 1. Background & Hypothesis
 
 `CAP-DLV-delivery-workflows#green-wave-release` (rule 22) requires the activity orchestrator to run every required
 exit on the combined tree, and to hold dependents on any failing check, before it releases the next wave. In
@@ -64,7 +62,26 @@ Agreed direction (user, 2026-12-08):
    waves, `XL` four or more dependent waves (including a single serial migration). Leaf count is left to the
    orchestrator.
 
-## 2. Technical Spike Questions
+## 2. User Stories
+
+- **US-1**: As a developer/agent, I want to implement Finer wave splits and tiered verification between waves so that system capabilities are extended.
+
+## 3. Non-Goals
+
+1. **Scope Excluded**: <what this change will not do>
+
+## 4. Acceptance Criteria & Behavioral Contracts
+
+### [AC-01] <scenario>
+- **Given** <precondition>
+- **When** <action>
+- **Then** <expected result>
+
+## 5. Carried Proposal Notes
+
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+
+### 2. Technical Spike Questions
 
 - **Q1**: Where does a red handoff live in the journal? Options: a third attempt status (`### Wave N / attempt K —
   red`), or a `green` entry whose item 3/4 lists expected failures. The choice decides what `devkit spec wave check`
@@ -84,7 +101,7 @@ Agreed direction (user, 2026-12-08):
 - **Q4**: Does the final-wave full check need anything new when the plan has one wave? (Expected: no; a one-wave
   activity is its own final wave.)
 
-## 3. Proposed Design & Impact
+### 3. Proposed Design & Impact
 
 - **Living Spec**: amend `CAP-DLV-delivery-workflows#green-wave-release` (rule 22) to name the between-wave check
   tier and the final-wave full tier, and add the red-handoff conditions; adjust rule 24 (resume) for red entries;
@@ -103,7 +120,8 @@ Agreed direction (user, 2026-12-08):
 - **Unchanged**: integration gates, Host acceptance, the batch test run, CI, and final verification at
   `final-report`.
 
-## 4. Lifecycle & Retirement Criteria
+### 4. Lifecycle & Retirement Criteria
+
 <!--
 - Preliminary decisions: devkit spec proposal padr wave-verification-tiers "<title>" --summary "<Y-statement: For <context>, we <decision>, to <quality>, accepting <downside>.>" records a PADR in decisions/.
 - Research: collect benchmarks and references in materials/ (created with its first file).
@@ -116,11 +134,11 @@ Agreed direction (user, 2026-12-08):
   then devkit worktree finish plan-wave-verification-tiers --discard deletes the Planning branch unmerged.
 -->
 
-## 5. Planning decisions
+### 5. Planning decisions
 
-Evidence: `envelopes/scout-01.yaml` (journal, scanner, recovery), `scout-02.yaml` (check tiers, gate, leaf briefs),
-`scout-03.yaml` (size text, per-leaf cost), `materials/20261208-wave-verification-tiers-moonshot.md`. Rule drafts
-and the full change list: `target-docs.md`. Decision record: `PADR-wave-check-tiers`.
+Evidence: historical Git `a5ea83657ba4ff535334341c327dfef066601a84:docs/proposals/PROP-wave-verification-tiers/envelopes/scout-01.yaml` (journal, scanner, recovery), `scout-02.yaml` (check tiers, gate, leaf briefs),
+`scout-03.yaml` (size text, per-leaf cost), `MAT-wave-verification-tiers-moonshot`. Rule drafts
+and the full change list: `target-docs.md`. Decision record: `ADR-wave-check-tiers`.
 
 - **Q1 (journal)** (by: user, `answer-01.yaml` q1): a third attempt status `— red`
   (`### Wave N / attempt K — red`). `devkit spec wave check` accepts it and refuses it on the final declared wave;
@@ -183,3 +201,4 @@ and the full change list: `target-docs.md`. Decision record: `PADR-wave-check-ti
   by the answer; three were adopted as Planning decisions (sharded check leaves, expand-migrate-contract ordering,
   shared exploration before dispatch).
 - **Unchanged**: integration gates, Host acceptance, the batch test run, CI, final verification at `final-report`.
+

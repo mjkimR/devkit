@@ -80,7 +80,7 @@ as a divergence.
 | --- | --- | --- | --- |
 | 1 | A(2): delegate the check rather than reading a worker's files yourself | no better | "Take back conclusions, not file dumps" covers the generic case. The spec Host's diff inspection is a deliberate independence check (`MAT-orchestration-layer-map` P2). |
 | 2 | A(6): an authority and secrets clause in the kernel | lacked context | Authority and secret limits already bind every role through the constitutions and role contracts, and the 300-byte fragment budget has no room for a restatement. |
-| 3 | A: verification split (reviewers gather evidence, orchestrator decides) | lacked context | Independent reviewer roles exist already. Between-wave verification belongs to `PROP-wave-verification-tiers`. |
+| 3 | A: verification split (reviewers gather evidence, orchestrator decides) | lacked context | Independent reviewer roles exist already. Between-wave verification belongs to `SPEC-wave-verification-tiers`. |
 | 4 | A: layering rule "deltas never lower parallelism below the disjoint-scope maximum" | rule-forced | `spec-orchestrate` serializes on future evidence before handoff, and keeps tools with unbounded outputs with the orchestrator (`CAP-DLV-delivery-workflows` rule 21). Raised as question `q3`. |
 | 5 | A: return contract added to every subagent definition | lacked context | The docs subagents already define conclusion-first returns (`scout`, `reviewer`, `role-worker`). |
 | 6 | A: degradation clause for hosts without subagents | lacked context | Every supported host has at least an emulated subagent route (`CAP-DIST-agent-projections`). |

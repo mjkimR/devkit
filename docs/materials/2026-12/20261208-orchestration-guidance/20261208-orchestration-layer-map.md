@@ -54,8 +54,8 @@ implementer's "Do not delegate" (`S/roles/implementer.md:14`) is a leaf boundary
 
 - This proposal does not edit `SKILL.md.jinja:34` (between-wave verification), `CAP-DLV-delivery-workflows` rules 22
   and 24, the wave-journal statuses, `recovery.md` or the implementer payload's expected-failure list. They belong to
-  `PROP-wave-verification-tiers`.
-- Split granularity (P3's coarse splits) also belongs to `PROP-wave-verification-tiers`. The base stance states only
+  `SPEC-wave-verification-tiers`.
+- Split granularity (P3's coarse splits) also belongs to `SPEC-wave-verification-tiers`. The base stance states only
   "as finely as disjoint write scopes allow", which matches the user's settled sizing rule.
 - If this proposal lands first, the sibling's edits to `spec-orchestrate` can cite the base stance for steps 3-4. If
   it lands second, Development re-runs the restatement scan on that base. The §3 list is pinned to HEAD `48489abd8`
