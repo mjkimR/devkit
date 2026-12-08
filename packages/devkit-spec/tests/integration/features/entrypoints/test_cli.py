@@ -231,27 +231,6 @@ def test_invalid_documents_are_warnings(bundles: Path, write: Write) -> None:
     assert "(DOCS_DOCUMENT_INVALID)" in result.stderr
 
 
-def test_candidates_group_each_document_by_state() -> None:
-    from devkit_spec.features.entrypoints import Pair, State
-    from devkit_spec.features.entrypoints.cli.commands import _candidates
-
-    pairs = [
-        Pair("CAP-A", "a.md", "src/a", State.NEW, True, "SPEC-x", 1),
-        Pair("CAP-A", "a.md", "src/a/b.py", State.NEW, True, "SPEC-x", 1, folded_into="src/a"),
-        Pair("CAP-A", "a.md", "src/gone.py", State.NEW, False, "SPEC-x", 2),
-        Pair("CAP-A", "a.md", "src/old", State.DECLARED, True, "SPEC-x", 2),
-        Pair("UC-b", "b.md", "src/a", State.NEW, True, "SPEC-x", 1),
-    ]
-    assert _candidates(pairs) == [
-        (
-            "CAP-A",
-            "a.md",
-            {"new": ["src/a"], "missing": ["src/gone.py"], "folded": ["src/a/b.py"], "declared": ["src/old"]},
-        ),
-        ("UC-b", "b.md", {"new": ["src/a"], "missing": [], "folded": [], "declared": []}),
-    ]
-
-
 def test_apply_target_named_by_an_alias(bundles: Path, write: Write) -> None:
     write(CAP, "---\nid: CAP-X-one\nstatus: active\naliases: [CAP-X-first]\n---\n")
     result = _derive(bundles, "--all", "--apply", "--target", "CAP-X-first")

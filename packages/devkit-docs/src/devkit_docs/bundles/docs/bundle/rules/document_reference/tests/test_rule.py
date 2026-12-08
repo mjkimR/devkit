@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import pytest
@@ -46,10 +47,16 @@ def test_duplicates_and_shared_proposal_slugs(tmp_path: Path) -> None:
         "docs/proposals/x/proposal.md": _doc("PROP-x"),
         "specs/2026-10/20261001-x/spec.md": _doc("SPEC-x"),
     }
-    messages = _found(check(RULE, tmp_path, files))
-    assert ("docs/a.md", 1, "UC-dup is declared by 2 documents: docs/a.md, docs/b.md") in messages
-    assert ("docs/b.md", 1, "UC-dup is declared by 2 documents: docs/a.md, docs/b.md") in messages
-    assert any(path == "docs/proposals/x/proposal.md" and "shares its slug" in m for path, _, m in messages)
+    assert _found(check(RULE, tmp_path, files)) == [
+        (
+            "docs/proposals/x/proposal.md",
+            1,
+            "PROP-x shares its slug with SPEC-x (specs/2026-10/20261001-x/spec.md); a proposal and a spec cannot share"
+            " a slug",
+        ),
+        ("docs/a.md", 1, "UC-dup is declared by 2 documents: docs/a.md, docs/b.md"),
+        ("docs/b.md", 1, "UC-dup is declared by 2 documents: docs/a.md, docs/b.md"),
+    ]
 
 
 @pytest.mark.contract("CAP-DOCS-document-model#prose-references")
@@ -118,10 +125,11 @@ def test_milestone_wrong_kind_and_historical_origins(tmp_path: Path) -> None:
             "PROP-x", header="milestone: PROP-x\ndecomposed_from: PROP-deleted\n"
         ),
     }
-    messages = [v.message for v in check(RULE, tmp_path, files)]
-    assert any("depends_on takes MS- IDs" in message for message in messages)
-    assert any("milestone takes MS- IDs" in message for message in messages)
-    assert not any("PROP-deleted" in message for message in messages)
+    # The deleted decomposed_from origin is historical provenance: it yields no finding.
+    assert _found(check(RULE, tmp_path, files)) == [
+        ("docs/proposals/PROP-x/proposal.md", 4, "milestone takes MS- IDs, got PROP-x"),
+        ("docs/roadmap/MS-a.md", 4, "depends_on takes MS- IDs, got PROP-x"),
+    ]
 
 
 @pytest.mark.contract("CAP-DOCS-document-model#provenance")
@@ -130,9 +138,10 @@ def test_self_cycle_and_wrong_provenance_shape(tmp_path: Path) -> None:
         "docs/roadmap/MS-a.md": _doc("MS-a", header="depends_on: [MS-a]\n"),
         "docs/proposals/PROP-x/proposal.md": _doc("PROP-x", header="supersedes: MS-a\n"),
     }
-    messages = [v.message for v in check(RULE, tmp_path, files)]
-    assert any("dependency cycle" in message for message in messages)
-    assert any("supersedes takes PROP- IDs" in message for message in messages)
+    assert _found(check(RULE, tmp_path, files)) == [
+        ("docs/proposals/PROP-x/proposal.md", 4, "supersedes takes PROP- IDs, got 'MS-a'"),
+        ("docs/roadmap/MS-a.md", 1, "milestone dependency cycle includes MS-a"),
+    ]
 
 
 def test_decision_supersedes_names_an_accepted_adr_without_a_violation(tmp_path: Path) -> None:
@@ -243,8 +252,13 @@ def test_glossary_uses_staged_snapshot_contents(tmp_path: Path) -> None:
     root = tmp_path / "repo"
     root.mkdir()
 
+    # Inherited GIT_* (a hook's GIT_DIR or GIT_INDEX_FILE) would redirect git away from this repository; the ceiling
+    # stops repository discovery from climbing out of tmp_path.
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    env["GIT_CEILING_DIRECTORIES"] = str(tmp_path.resolve())
+
     def git(*args: str) -> None:
-        subprocess.run(["git", "-C", str(root), *args], check=True, capture_output=True)
+        subprocess.run(["git", "-C", str(root), *args], check=True, capture_output=True, env=env)
 
     git("init", "-q")
     git("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "--allow-empty", "-qm", "init")
@@ -493,8 +507,14 @@ def test_proposal_beside_a_spec_alias_shares_its_slug(tmp_path: Path) -> None:
         "specs/2026-10/20261001-new/spec.md": _aliased("SPEC-new", "SPEC-old"),
         "docs/proposals/PROP-old/proposal.md": _doc("PROP-old", status="draft"),
     }
-    messages = [m for _, _, m in _found(check(RULE, tmp_path, files))]
-    assert any(m.startswith("PROP-old shares its slug with SPEC-old") for m in messages)
+    assert _found(check(RULE, tmp_path, files)) == [
+        (
+            "docs/proposals/PROP-old/proposal.md",
+            1,
+            "PROP-old shares its slug with SPEC-old (specs/2026-10/20261001-new/spec.md); a proposal and a spec cannot"
+            " share a slug",
+        )
+    ]
 
 
 def test_the_old_glossary_path_is_no_longer_read(tmp_path: Path) -> None:
@@ -674,8 +694,14 @@ def test_ambiguous_feedback_in_targeted_history_remains_an_error(tmp_path: Path)
         "specs/2026-10/feedback/20261001-a.md": _aliased("FB-a", "FB-retired", status="resolved"),
         "specs/2026-10/feedback/20261001-b.md": _aliased("FB-b", "FB-retired", status="resolved"),
     }
-    violations = check(RULE, tmp_path, files, targets=[done])
-    assert any("FB-retired is an alias declared by 2 documents" in v.message for v in violations)
+    assert _found(check(RULE, tmp_path, files, targets=[done])) == [
+        (
+            done,
+            5,
+            "FB-retired is an alias declared by 2 documents: specs/2026-10/feedback/20261001-a.md,"
+            " specs/2026-10/feedback/20261001-b.md",
+        )
+    ]
 
 
 @pytest.mark.parametrize("leading", ["|", "", "  |"])
@@ -765,8 +791,11 @@ def test_namespace_glossary_owners_are_checked_and_fixed(tmp_path: Path) -> None
         "docs/a.md": _doc("CAP-A-new", header="aliases: [CAP-A-old]\n"),
     }
     found = check(RULE, tmp_path, files)
-    assert any(v.file == path and "Owner CAP-A-old" in v.message for v in found)
-    assert sum("CAP-A-missing" in v.message for v in found) == 2
+    assert [(v.file, v.line, v.message, v.fixable) for v in found] == [
+        ("docs/steering/glossary.md", 3, "no document has the ID CAP-A-missing", False),
+        (path, 3, "Owner CAP-A-old is an alias of CAP-A-new; name `CAP-A-new`", True),
+        ("docs/packages/api/steering/product.md", 3, "no document has the ID CAP-A-missing", False),
+    ]
     fixed = check(RULE, tmp_path, targets=[path], fix=True)
     assert not _found(fixed)
     assert "[CAP-A-new]" in (tmp_path / path).read_text()

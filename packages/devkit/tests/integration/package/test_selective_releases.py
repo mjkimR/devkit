@@ -16,117 +16,44 @@ import pytest
 ROOT = Path(__file__).resolve().parents[5]
 sys.path.insert(0, str(ROOT))
 from devkit.advisory import AdvisoryError
+from distsupport import wheels
+from testsupport import releases
+from testsupport.releases import change_policy, changed, finish, run
 
 from scripts.releases import artifacts, identity, install, prepare
 from scripts.releases.cli import main
 
 
-def run(root: Path, *args: str) -> str:
-    result = subprocess.run(args, cwd=root, capture_output=True, text=True)
-    assert result.returncode == 0, result.stdout + result.stderr
-    return result.stdout
+@pytest.fixture(scope="session")
+def release_template(tmp_path_factory):
+    return releases.template(tmp_path_factory)
 
 
 @pytest.fixture
-def repo(tmp_path):
-    root = tmp_path / "source"
-    root.mkdir()
-    (root / "VERSION").write_text("0.1.1\n")
-    (root / ".gitignore").write_text("dist/\n.venv/\nuv.lock\n")
-    (root / "pyproject.toml").write_text('[tool.uv.workspace]\nmembers = ["packages/*"]\n')
-    recipe = root / "scripts/releases"
-    recipe.mkdir(parents=True)
-    for name in ("recipe.json", "build-constraints.txt"):
-        shutil.copyfile(ROOT / "scripts/releases" / name, recipe / name)
-    dependencies = {
-        "devkit-advisory": [],
-        "devkit-core": ["devkit-advisory==0.1.0"],
-        "devkit-cli": ["devkit-advisory==0.1.0"],
-        "devkit-dist": ["devkit-core==0.1.0", "devkit-cli==0.1.0"],
-        "devkit-agt": ["devkit-dist==0.1.0"],
-    }
-    for name, reqs in dependencies.items():
-        directory = root / "packages" / name
-        module = directory / "src" / name.replace("-", "_")
-        module.mkdir(parents=True)
-        (module / "__init__.py").write_text('VALUE = "0.1.0 literal"\n')
-        optional = ""
-        if name == "devkit-agt":
-            optional = '\n[project.optional-dependencies]\nsearch = ["devkit-dist[search]"]\ninactive = ["devkit-advisory==0.1.0; python_version > \'99\'"]\n'
-        entry = ""
-        if name == "devkit-dist":
-            entry = '\n[project.scripts]\ndevkit = "devkit_dist:cli"\n[project.entry-points."devkit.bundles"]\ndemo = "devkit_dist"\n'
-            (module / "__init__.py").write_text(
-                'VALUE = "0.1.0 literal"\ndef cli():\n from importlib.metadata import version\n print(version("devkit-dist"))\n'
-            )
-            bundle = module / "bundle"
-            bundle.mkdir()
-            (bundle / "bundle.toml").write_text(
-                'schema = 1\nname = "demo"\nversion = "0.1.0"\n[[assets]]\nid = "policy"\nkind = "document"\nsource = "policy.md"\n'
-            )
-            (bundle / "policy.md").write_text("Fixture policy.\n")
-        (directory / "README.md").write_text("Fixture " + name + "\n")
-        (directory / "pyproject.toml").write_text(
-            '[project]\nname = "'
-            + name
-            + '"\nversion = "0.1.0"\nrequires-python = ">=3.12"\nreadme = "README.md"\n'
-            + "dependencies = "
-            + json.dumps(reqs)
-            + "\n"
-            + optional
-            + entry
-            + "\n[tool.uv.sources]\n"
-            + "".join(f"{dep} = {{ workspace = true }}\n" for dep in dependencies if dep != name)
-            + '\n[build-system]\nrequires = ["hatchling==1.27.0"]\nbuild-backend = "hatchling.build"\n'
-            + '\n[tool.hatch.build.targets.wheel]\npackages = ["src/'
-            + name.replace("-", "_")
-            + '"]\n'
-        )
+def cached_builds(monkeypatch, tmp_path_factory):
+    monkeypatch.setattr(prepare, "build", releases.cached_build(wheels.session_cache_dir(tmp_path_factory)))
+
+
+@pytest.fixture
+def repo(release_template, tmp_path, cached_builds):
+    return releases.copy(release_template, tmp_path)
+
+
+def test_cached_build_equals_uncached_rebuild(release_template, tmp_path, tmp_path_factory):
+    root, _, _ = releases.copy(release_template, tmp_path)
     paths = identity.workspace(root)
-    described, built = prepare.describe(root, paths, {})
-    originals = tmp_path / "originals"
-    originals.mkdir()
-    for name, entry in described.items():
-        path = originals / built[name].name
-        shutil.copyfile(built[name], path)
-        entry["artifact"] = {"filename": path.name, "url": path.as_uri(), "sha256": identity.sha(path)}
-    baseline = root / "scripts/releases/baseline.json"
-    identity.save(
-        baseline,
-        {
-            "schema": 1,
-            "kind": "completed",
-            "release": "0.1.0",
-            "source_sha": "a" * 40,
-            "recipe": identity.RECIPE,
-            "packages": described,
-            "extras": {},
-        },
-    )
-    return root, baseline, originals
-
-
-def changed(plan):
-    return {n for n, e in plan["packages"].items() if e["disposition"] == "changed"}
-
-
-def change_policy(root):
-    policy = root / "packages/devkit-dist/src/devkit_dist/bundle/policy.md"
-    policy.write_text("Changed policy.\n")
-    return policy
-
-
-def finish(root, baseline, monkeypatch):
-    # Fixture does not have the devkit sync command; exercise its failure/success boundary separately.
-    actual = prepare.subprocess.run
-
-    def invoke(args, **kwargs):
-        if args in (["uv", "lock"], ["uv", "run", "--no-active", "devkit", "sync"]):
-            return subprocess.CompletedProcess(args, 0)
-        return actual(args, **kwargs)
-
-    monkeypatch.setattr(prepare.subprocess, "run", invoke)
-    return prepare.prepare(root, baseline)
+    cached = releases.cached_build(wheels.session_cache_dir(tmp_path_factory))
+    texts = {"packages/devkit-advisory/README.md": "Rebuilt advisory.\n"}
+    for overlay in ({}, texts):
+        fresh_plan, fresh = prepare.describe(root, paths, overlay, prepare.build)
+        cached_plan, reused = prepare.describe(root, paths, overlay, cached)
+        assert cached_plan == fresh_plan
+        assert {n: (p.name, identity.sha(p)) for n, p in reused.items()} == {
+            n: (p.name, identity.sha(p)) for n, p in fresh.items()
+        }
+        for name, path in fresh.items():
+            snapshot = path.parent.parent / name / "pyproject.toml"
+            assert (reused[name].parent.parent / name / "pyproject.toml").read_bytes() == snapshot.read_bytes()
 
 
 def test_payload_change_closure_reprepare_and_count(repo, monkeypatch):

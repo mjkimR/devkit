@@ -1,13 +1,14 @@
 """Committed adjacent extension evidence across turns and explicit scope replacement."""
 
+import json
 import subprocess
 from pathlib import Path
-from types import SimpleNamespace
 from typing import Any
 
 import pytest
 import yaml
 from click.testing import CliRunner
+from spec_support.worker import patch_inspect_runner
 
 from devkit_spec.cli import cli
 from devkit_spec.features.worker.usecases.inspect import InspectWorkerUseCase
@@ -168,23 +169,24 @@ def test_derived_reference_extension_passes(repo: Path, path: str) -> None:
     assert result["exit_code"] == 0
 
 
-def test_explicit_scope_and_scope_file_do_not_union_extensions(repo: Path, monkeypatch) -> None:
+def test_explicit_scope_and_scope_file_do_not_union_extensions(repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     worker(repo, 1, [EXTENSION])
     result = inspect(repo, scope=[UNIT, "src/feature/code.py"])
     assert result["checks"]["scope_extensions"]["status"] == "pass"
     assert result["outside_scope"] == [PATH]
     assert result["errors"][0]["code"] == "SPEC_WORKER_SCOPE_OUTSIDE"
     # The CLI injects the module runner through its adapter.
-    import importlib
-
-    module = importlib.import_module("devkit_spec.features.worker.cli.commands")
-    monkeypatch.setattr(module, "InspectWorkerUseCase", lambda: SimpleNamespace(execute=inspect))
+    patch_inspect_runner(monkeypatch, passed)
     source = repo.parent / "scope.txt"
     source.write_text(f"{UNIT}\nsrc/feature/code.py\n")
     result = CliRunner().invoke(
         cli, ["worker", "inspect", "-w", str(repo), "--scope-file", str(source), "--format", "json"]
     )
     assert result.exit_code == 1, result.output
+    data = json.loads(result.stdout)
+    assert data["checks"]["scope_extensions"]["status"] == "pass"
+    assert data["outside_scope"] == [PATH]
+    assert data["errors"][0]["code"] == "SPEC_WORKER_SCOPE_OUTSIDE"
 
 
 @pytest.mark.parametrize("reason", ["", "nested (why)"])

@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 from click.testing import CliRunner
+from devkit_agt.features.rules.models.contracts import Rule
 from devkit_agt.features.rules.services.testing import check, write_files
 from devkit_dist.cli import cli
 from devkit_dist.features.search import SearchMode
@@ -49,6 +50,20 @@ def support_dir(directory: str, identifier: str, root: str = "docs", area: str =
     if directory == "designs":
         return f"{root}/designs/{area}/{identifier}"
     return role_path(directory, identifier, root, area).removesuffix(".md") + "/artifacts"
+
+
+def misplaced(directory: str, prefix: str) -> str:
+    """The ID convention message for a formal role document outside its canonical partition path."""
+    label = {"designs": "Design", "domain": "Domain", "operations": "Operations"}[directory]
+    area = "" if directory == "operations" else "{area}/"
+    leaf = "/design.md" if directory == "designs" else ".md"
+    return f"Invalid partition path: {label} must be stored at docs/{directory}/{area}{prefix}-{{word-led-slug}}{leaf}"
+
+
+def messages_for(rule: Rule, root: Path, path: str, content: str) -> list[str]:
+    """Write ``content`` at ``path`` and return the messages ``rule`` reports for that file alone, so a negative
+    control cannot pass on a violation another file left behind."""
+    return [v.message for v in check(rule, root, {path: content}) if v.file == path]
 
 
 def invoke(root: Path, *args: str) -> dict:
@@ -156,9 +171,21 @@ def test_global_and_namespace_schema_and_negative_controls(
         if prefix == "OPS"
         else role_path(directory, f"{prefix}-nested", area="core/deeper")
     )
-    assert check(IdConventionRule(), tmp_path, {nested: doc(f"{prefix}-nested")})
-    assert check(IdConventionRule(), tmp_path, {role_path(directory, f"{prefix}-123"): doc(f"{prefix}-123")})
-    assert check(IdConventionRule(), tmp_path, {f"docs/elsewhere/{prefix}-outside.md": doc(f"{prefix}-outside")})
+    assert messages_for(IdConventionRule(), tmp_path, nested, doc(f"{prefix}-nested")) == [
+        "Invalid partition path: identified Markdown inside a DESIGN bundle is a stray; only its design.md anchor"
+        " carries an ID"
+        if prefix == "DESIGN"
+        else misplaced(directory, prefix)
+    ]
+    numeric = role_path(directory, f"{prefix}-123")
+    assert set(messages_for(IdConventionRule(), tmp_path, numeric, doc(f"{prefix}-123"))) == {
+        misplaced(directory, prefix),
+        f'Date- or number-based identifier reference "{prefix}-123"',
+    }
+    outside = f"docs/elsewhere/{prefix}-outside.md"
+    assert messages_for(IdConventionRule(), tmp_path, outside, doc(f"{prefix}-outside")) == [
+        "Invalid partition path: formal role ID is outside its canonical docs root"
+    ]
 
 
 @pytest.mark.parametrize(
@@ -195,10 +222,16 @@ def test_parent_owned_artifact_exception_is_narrow(tmp_path: Path, directory: st
     assert not check(SpecFormatRule(), tmp_path)
     assert check(IdConventionRule(), tmp_path, {artifact: doc(f"{prefix}-intruder")})
     assert check(IdConventionRule(), tmp_path, {artifact: "# Data\nNo owner here.\n"})
-    assert check(
-        IdConventionRule(), tmp_path, {f"{support_dir(directory, f'{prefix}-orphan')}/data.md": f"{prefix}-orphan\n"}
-    )
-    assert check(IdConventionRule(), tmp_path, {f"docs/{directory}/nested/detail.md": "# Independent question\n"})
+    orphan = f"{support_dir(directory, f'{prefix}-orphan')}/data.md"
+    assert messages_for(IdConventionRule(), tmp_path, orphan, f"{prefix}-orphan\n") == [
+        "Invalid partition path: bundle has no eligible design.md anchor whose ID is the bundle directory name"
+        if prefix == "DESIGN"
+        else "Invalid partition path: role artifact has no eligible canonical parent document in the same docs root"
+    ]
+    independent = f"docs/{directory}/nested/detail.md"
+    assert messages_for(IdConventionRule(), tmp_path, independent, "# Independent question\n") == [
+        misplaced(directory, prefix)
+    ]
 
 
 @pytest.mark.contract("CAP-TRACE-code-entrypoints#entrypoint-bearing-paths")
@@ -229,11 +262,10 @@ def test_design_entrypoints_are_optional_safe_and_canonical(tmp_path: Path) -> N
             {path: doc("DESIGN-source", f"entrypoints: [{declaration}]\n", status="retired")},
         )
     for directory, prefix in [("domain", "DOMAIN"), ("operations", "OPS")]:
-        assert check(
-            SpecFormatRule(),
-            tmp_path,
-            {role_path(directory, f"{prefix}-source"): doc(f"{prefix}-source", "entrypoints: []\n")},
-        )
+        source = role_path(directory, f"{prefix}-source")
+        assert messages_for(SpecFormatRule(), tmp_path, source, doc(f"{prefix}-source", "entrypoints: []\n")) == [
+            "frontmatter field 'entrypoints' is inapplicable to this role"
+        ]
 
 
 @pytest.mark.parametrize("root", ["docs", "docs/packages/api"])

@@ -3,8 +3,10 @@
 from pathlib import Path
 
 import pytest
+from distsupport.bundle_text import bundle_reader
+from distsupport.guidance import assert_rule
 
-ROOT = Path(__file__).parents[3] / "src/devkit_catalog/maintenance/bundle/playbooks/test-management"
+MAINTENANCE = bundle_reader(Path(__file__).parents[3] / "src/devkit_catalog/maintenance/bundle")
 
 
 @pytest.mark.contract(
@@ -12,10 +14,10 @@ ROOT = Path(__file__).parents[3] / "src/devkit_catalog/maintenance/bundle/playbo
     "CAP-DLV-test-management#worker-ownership",
 )
 def test_execution_recommendation_preserves_native_worker_and_combined_coverage() -> None:
-    text = " ".join((ROOT / "references/execution.md").read_text().split())
-    assert "workers run required native checks synchronously in their assigned worktree" in text
-    assert "Keep the Host's asynchronous launch, wait and cleanup out of worker payloads" in text
-    assert "For the active Host's post-integration asynchronous verification" in text
-    assert "devkit, a harness, a spec workflow and a verifier subagent are optional" in text
-    assert "combined synchronous/CI commands and suites without E2E" in text
-    assert "Keep existing required commands synchronous when the split is unclear" in text
+    execution = MAINTENANCE.raw("playbooks/test-management/references/execution.md")
+    assert_rule(execution, "workers run required native checks synchronously", "in their assigned worktree")
+    assert_rule(execution, "keep the host's asynchronous launch, wait and cleanup", "out of worker payloads")
+    assert_rule(execution, "active host's post-integration asynchronous verification", "`devkit exec`")
+    assert_rule(execution, "devkit, a harness, a spec workflow and a verifier subagent are optional")
+    assert_rule(execution, "still apply to combined synchronous/ci commands", "suites without e2e")
+    assert_rule(execution, "keep existing required commands synchronous", "when the split is unclear")

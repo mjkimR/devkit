@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import shutil
 import subprocess
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
@@ -13,7 +14,7 @@ from devkit_agt.features.integration import IntegrationService
 from devkit_agt.features.worktree import PullRequestPolicyError, locate
 from devkit_core.core import git as core_git
 from devkit_dist.cli import cli as devkit_cli
-from spec_support.delivery import _cli, _complete_proposal, _make_synced_repo, _start_worktree
+from spec_support.delivery import _cli, _complete_proposal, _copy_repo, _make_synced_repo, _start_worktree
 from spec_support.scope import git, write
 
 from devkit_spec.features.scope import Deadline, RegisterScopeUseCase, open_session
@@ -135,145 +136,6 @@ def _complete_feature_spec(
     return unit
 
 
-def _complete_bugfix_spec(wt: Path, slug: str = "fix", *, date: str = "2026-10-17") -> str:
-    month = date[:7]
-    compact = date.replace("-", "")
-    unit = f"specs/{month}/{compact}-{slug}"
-    _cli(wt, "workflow", "new", slug, "--workflow", "sdd-spec-bugfix", "--date", date)
-    write(
-        wt,
-        f"{unit}/spec.md",
-        f"---\nid: SPEC-{slug}\ntitle: Bugfix {slug}\nsummary: Fix bug {slug}.\nstatus: completed\ncreated: {date}\nworkflow: sdd-spec-bugfix\n---\n\n# [SPEC-{slug}] Bugfix {slug}\n\n## 1. Defect Characterization\nBug details.\n\n## 2. Acceptance Criteria\n\n### Scenario 1: [AC-01] Bug fixed\n- **Given** x\n- **When** y\n- **Then** z\n",
-    )
-    _cli(wt, "workflow", "bind", "--unit", unit, "--workflow", "sdd-spec-bugfix")
-    write(
-        wt,
-        f"{unit}/plan.md",
-        f"---\nid: PLAN-{slug}\nspec: SPEC-{slug}\n---\n\n# Fix Plan\n\n## 1. Design\nFix src/app.py.\n",
-    )
-    write(
-        wt,
-        f"{unit}/tasks.md",
-        f"---\nid: TASKS-{slug}\nplan: PLAN-{slug}\n---\n\n# Tasks\n\n- [x] **Task 1: Fix bug**\n  - _Boundary: `src/app.py`\n  - _Requirements: AC-01_\n",
-    )
-    write(wt, "src/app.py", "VALUE = 3\n")
-    write(
-        wt,
-        f"{unit}/reconcile.md",
-        f"---\nreconcile_id: REC-{slug}\nspec: SPEC-{slug}\nstatus: resolved\ntargets:\n  - file: docs/capabilities/delivery/CAP-DLV-sample.md\n    resolution: waived\n    rationale: Behavior already matches documented contract.\n---\n\n# Reconcile\n\nNo doc change needed.\n",
-    )
-    git(wt, "add", "-A")
-    git(wt, "commit", "-q", "-m", "fix: resolve defect")
-    head = git(wt, "rev-parse", "HEAD")
-    _cli(
-        wt,
-        "workflow",
-        "envelope",
-        "new",
-        "--unit",
-        unit,
-        "--kind",
-        "red",
-        "--stage",
-        "reproduce",
-        "--summary",
-        "Reproduced failure.",
-        "--check",
-        "reproduced=PASS pytest failed before fix",
-        "--head",
-        head,
-    )
-    _cli(
-        wt,
-        "workflow",
-        "envelope",
-        "new",
-        "--unit",
-        unit,
-        "--kind",
-        "green",
-        "--stage",
-        "fix-verify",
-        "--summary",
-        "Verified fix.",
-        "--check",
-        "resolved=PASS pytest passed",
-        "--check",
-        "preserved=PASS regression suite passed",
-        "--head",
-        head,
-    )
-    _cli(
-        wt,
-        "workflow",
-        "envelope",
-        "review",
-        "--unit",
-        unit,
-        "--stage",
-        "review-refine",
-        "--summary",
-        "Review passed.",
-        "--head",
-        head,
-    )
-    _cli(
-        wt,
-        "workflow",
-        "envelope",
-        "new",
-        "--unit",
-        unit,
-        "--kind",
-        "reconcile-check",
-        "--stage",
-        "living-spec-draft",
-        "--summary",
-        "Reconcile verified.",
-        "--head",
-        head,
-    )
-    _cli(
-        wt,
-        "workflow",
-        "envelope",
-        "new",
-        "--unit",
-        unit,
-        "--kind",
-        "feedback",
-        "--stage",
-        "collect-feedback",
-        "--summary",
-        "Sweep complete.",
-        "--check",
-        "swept=PASS 0 items",
-    )
-    _cli(
-        wt,
-        "workflow",
-        "envelope",
-        "new",
-        "--unit",
-        unit,
-        "--kind",
-        "final-report",
-        "--stage",
-        "final-change-report",
-        "--summary",
-        "All checks pass.",
-        "--check",
-        "tests=PASS pytest",
-        "--check",
-        "build=PASS build",
-        "--check",
-        "lint=PASS lint",
-    )
-    git(wt, "add", "-A")
-    git(wt, "commit", "-q", "-m", "chore: record bugfix envelopes")
-    return unit
-
-
 def _proposal_to_handoff(repo: Path) -> None:
     """Seed committed proposal files that the development branch will remove in its handoff commit."""
     write(repo, "docs/proposals/PROP-feat/decisions/note.txt", "planning material\n")
@@ -281,17 +143,79 @@ def _proposal_to_handoff(repo: Path) -> None:
     git(repo, "commit", "-q", "-m", "record proposal material")
 
 
+FEATURE_UNIT = "specs/2026-10/20261017-feat"
+CITED = "docs/capabilities/delivery/CAP-DLV-cited.md"
+CITED_TEXT = (
+    "---\nid: CAP-DLV-cited\ntitle: Cited\nsummary: Cited capability.\nstatus: active\narea: delivery\n"
+    "created: 2026-10-01\nupdated: 2026-10-01\n---\n\n# [CAP-DLV-cited] Cited\n\n## 1. Overview\nCited.\n"
+)
+CITING_SAMPLE = (
+    "---\nid: CAP-DLV-sample\ntitle: Sample\nsummary: Sample capability.\nstatus: active\narea: delivery\n"
+    "created: 2026-10-01\nupdated: 2026-10-17\n---\n\n# [CAP-DLV-sample] Sample\n\n## 1. Overview\n"
+    "Builds on `CAP-DLV-cited`.\n"
+)
+# Base configuration each feature seed variant commits in its initial commit.
+FEATURE_SEED_CONFIG = {
+    "plain": "",
+    "proposal": "",
+    "proposal-auto": '[workflow.approvals]\ndev-integration="auto"',
+    "keep-branch": "[worktree]\ndelete_branch = false\n",
+    "pr-required": '[worktree]\npull_request = "required"\n',
+    "cited": "",
+}
+
+
+def _restore_worktree(repo: Path, branch: str, path: Path) -> Path:
+    """Re-add a seed's removed linked worktree; Git stores worktree paths absolutely, so they are never copied."""
+    git(repo, "worktree", "add", "-q", str(path), branch)
+    shutil.copytree(repo / ".devkit/managed", path / ".devkit/managed", dirs_exist_ok=True)
+    return path
+
+
+def _build_feature_seed(base: Path, synced_template: Path, variant: str) -> Path:
+    """A repository whose ``dev-feat`` branch holds a completed feature unit; its worktree is removed afterwards."""
+    repo = _make_synced_repo(base, synced_template, extra_config=FEATURE_SEED_CONFIG[variant])
+    proposal = variant in {"proposal", "proposal-auto"}
+    if proposal:
+        _proposal_to_handoff(repo)
+    if variant == "cited":
+        _commit_base(repo, CITED, CITED_TEXT)
+    wt = _start_worktree(repo, "dev-feat", base / "wt-feat")
+    if proposal:
+        git(wt, "rm", "-q", "-r", "docs/proposals/PROP-feat")
+    extra = {"docs/capabilities/delivery/CAP-DLV-sample.md": CITING_SAMPLE} if variant == "cited" else None
+    assert _complete_feature_spec(wt, "feat", extra=extra) == FEATURE_UNIT
+    git(repo, "worktree", "remove", "--force", str(wt))
+    return repo
+
+
+@pytest.fixture(scope="module")
+def feature_seed(tmp_path_factory: pytest.TempPathFactory, synced_template: Path) -> Callable[[str], Path]:
+    """Build each feature seed variant once per module on first use; cases copy it, never write into it."""
+    seeds: dict[str, Path] = {}
+
+    def seed(variant: str) -> Path:
+        if variant not in seeds:
+            seeds[variant] = _build_feature_seed(
+                tmp_path_factory.mktemp(f"feature-{variant}"), synced_template, variant
+            )
+        return seeds[variant]
+
+    return seed
+
+
+def _feature_case(seed: Path, parent: Path, wt: Path) -> tuple[Path, Path]:
+    """Copy a feature seed to ``parent / "repo"`` and re-add its ``dev-feat`` worktree at ``wt``."""
+    repo = _copy_repo(seed, parent)
+    return repo, _restore_worktree(repo, "dev-feat", wt)
+
+
 @pytest.mark.parametrize("auto", [False, True])
 def test_integration_service_end_to_end_approval_cleanup_and_no_network(
-    tmp_path: Path, synced_template: Path, monkeypatch: pytest.MonkeyPatch, auto: bool
+    tmp_path: Path, feature_seed: Callable[[str], Path], monkeypatch: pytest.MonkeyPatch, auto: bool
 ) -> None:
-    repo = _make_synced_repo(
-        tmp_path, synced_template, extra_config='[workflow.approvals]\ndev-integration="auto"' if auto else ""
-    )
-    _proposal_to_handoff(repo)
-    wt = _start_worktree(repo, "dev-feat", tmp_path / "wt-feat")
-    git(wt, "rm", "-q", "-r", "docs/proposals/PROP-feat")
-    unit = _complete_feature_spec(wt, "feat")
+    repo, wt = _feature_case(feature_seed("proposal-auto" if auto else "proposal"), tmp_path, tmp_path / "wt-feat")
+    unit = FEATURE_UNIT
     assert RegisterScopeUseCase().execute(open_session(wt), unit).record.task_id == "SPEC-feat"
 
     # Forbid any git network subcommand (fetch, push, ls-remote) during prepare and integrate.
@@ -331,10 +255,11 @@ def test_integration_service_end_to_end_approval_cleanup_and_no_network(
     assert "SPEC-feat" not in _scope_tasks(repo)
 
 
-def test_spec_only_integration_scope_omits_proposal_cleanup(tmp_path: Path, synced_template: Path) -> None:
-    repo = _make_synced_repo(tmp_path, synced_template)
-    wt = _start_worktree(repo, "dev-feat", tmp_path / "wt-feat")
-    unit = _complete_feature_spec(wt, "feat")
+def test_spec_only_integration_scope_omits_proposal_cleanup(
+    tmp_path: Path, feature_seed: Callable[[str], Path]
+) -> None:
+    repo, wt = _feature_case(feature_seed("plain"), tmp_path, tmp_path / "wt-feat")
+    unit = FEATURE_UNIT
     assert RegisterScopeUseCase().execute(open_session(wt), unit).record.task_id == "SPEC-feat"
     service = IntegrationService(repo)
     request = service.prepare("dev-feat").request
@@ -350,15 +275,9 @@ def test_spec_only_integration_scope_omits_proposal_cleanup(tmp_path: Path, sync
 
 @pytest.mark.contract("CAP-DLV-project-policy#git-policy-levels")
 def test_integration_service_respects_delete_branch_false_and_pull_request_required(
-    tmp_path: Path, synced_template: Path
+    tmp_path: Path, feature_seed: Callable[[str], Path]
 ) -> None:
-    repo = _make_synced_repo(
-        tmp_path / "keep",
-        synced_template,
-        extra_config="[worktree]\ndelete_branch = false\n",
-    )
-    wt = _start_worktree(repo, "dev-feat", tmp_path / "wt-keep")
-    _complete_feature_spec(wt, "feat")
+    repo, _wt = _feature_case(feature_seed("keep-branch"), tmp_path / "keep", tmp_path / "wt-keep")
     service = IntegrationService(repo)
 
     res = service.execute_cli("dev-feat", expected_digest=service.prepare("dev-feat").request.digest)
@@ -368,26 +287,17 @@ def test_integration_service_respects_delete_branch_false_and_pull_request_requi
     assert git(repo, "rev-parse", "--verify", "refs/heads/dev-feat") == res.request.context.finish.source_sha
 
     # pull_request = "required" fails closed during prepare.
-    pr_repo = _make_synced_repo(
-        tmp_path / "pr",
-        synced_template,
-        extra_config='[worktree]\npull_request = "required"\n',
-    )
-    wt_pr = _start_worktree(pr_repo, "dev-feat", tmp_path / "wt-pr")
-    _complete_feature_spec(wt_pr, "feat")
+    pr_repo, _wt_pr = _feature_case(feature_seed("pr-required"), tmp_path / "pr", tmp_path / "wt-pr")
     with pytest.raises(PullRequestPolicyError):
         IntegrationService(pr_repo).prepare("dev-feat")
 
 
 @pytest.mark.contract("CAP-INT-mcp-services#confirmed-landing")
-def test_integration_service_reports_partial_post_finish(tmp_path: Path, synced_template: Path) -> None:
-    repo = _make_synced_repo(tmp_path, synced_template)
-    _proposal_to_handoff(repo)
+def test_integration_service_reports_partial_post_finish(tmp_path: Path, feature_seed: Callable[[str], Path]) -> None:
+    repo, wt = _feature_case(feature_seed("proposal"), tmp_path, tmp_path / "wt-feat")
     locked = repo / "docs/proposals/PROP-feat/decisions/locked"
     locked.mkdir(parents=True)
-    wt = _start_worktree(repo, "dev-feat", tmp_path / "wt-feat")
-    git(wt, "rm", "-q", "-r", "docs/proposals/PROP-feat")
-    unit = _complete_feature_spec(wt, "feat")
+    unit = FEATURE_UNIT
     assert RegisterScopeUseCase().execute(open_session(wt), unit).record.task_id == "SPEC-feat"
 
     service = IntegrationService(repo)
@@ -410,33 +320,29 @@ def test_integration_service_reports_partial_post_finish(tmp_path: Path, synced_
 
 
 @pytest.fixture(scope="module")
-def handoff_repository_template(tmp_path_factory: pytest.TempPathFactory, synced_template: Path) -> Path:
-    """Worker-local standalone seed; every case creates its own real Planning worktree."""
-    repo = _make_synced_repo(tmp_path_factory.mktemp("handoff-template"), synced_template)
-    _cli(repo, "sync")
-    git(repo, "add", "-A")
-    git(repo, "commit", "-q", "-m", "track complete synchronized projections")
-    return repo
-
-
-@pytest.fixture
-def accepted_handoff_base(tmp_path: Path, handoff_repository_template: Path) -> Path:
-    repo = tmp_path / "repo"
-    # The seed has no linked worktrees, so its Git metadata needs no path repair.
-    shutil.copytree(handoff_repository_template, repo, symlinks=True)
-    wt = _start_worktree(repo, "plan-idea", tmp_path / "wt-idea")
+def accepted_handoff_template(tmp_path_factory: pytest.TempPathFactory, committed_synced_template: Path) -> Path:
+    """An accepted, refined ``PROP-idea`` merged into ``main``, built once per module; its Planning worktree is removed."""
+    repo = _copy_repo(committed_synced_template, tmp_path_factory.mktemp("accepted-handoff"))
+    wt = _start_worktree(repo, "plan-idea", repo.parent / "wt-idea")
     unit = _complete_proposal(wt)
     file = wt / unit / "proposal.md"
     file.write_text(file.read_text().replace("dev_effort: medium", "dev_effort: high"))
     git(wt, "add", "-A")
     git(wt, "commit", "-q", "-m", "refine effort")
     git(repo, "merge", "--ff-only", "plan-idea")
+    git(repo, "worktree", "remove", "--force", str(wt))
+    return repo
+
+
+@pytest.fixture
+def accepted_handoff_base(tmp_path: Path, accepted_handoff_template: Path) -> Path:
+    """A private copy of the accepted template with its real Planning worktree re-added under ``tmp_path``."""
+    repo = _copy_repo(accepted_handoff_template, tmp_path)
+    _restore_worktree(repo, "plan-idea", tmp_path / "wt-idea")
     return repo
 
 
 def test_handoff_cli_creates_or_preserves_the_development_worktree(accepted_handoff_base):
-    from click.testing import CliRunner
-
     from devkit_spec.features.delivery.cli.proposals import proposal_group
 
     repo = accepted_handoff_base
@@ -453,17 +359,15 @@ def test_handoff_cli_creates_or_preserves_the_development_worktree(accepted_hand
             "json",
         ],
     )
-    assert result.exit_code in {0, 1}, result.output
+    assert result.exit_code == 0, result.output
     payload = json.loads(result.output)
     assert payload["authority"] == "host-conversation"
-    assert payload["status"] in {"handed_off", "needs_recovery"}
-    assert result.exit_code == (0 if payload["status"] == "handed_off" else 1)
+    assert payload["status"] == "handed_off", payload
+    assert payload["worktree"]["created"] is True
     worktree = Path(payload["worktree"]["path"])
     assert worktree.exists()
-    if payload["status"] == "handed_off":
-        assert payload["handoff"]["proposal"] == "PROP-idea"
-    else:
-        assert payload["worktree"]["created"] is True
+    assert git(worktree, "branch", "--show-current") == "dev-idea"
+    assert payload["handoff"]["proposal"] == "PROP-idea"
 
 
 # SPEC-handoff-modes-and-template-report AC-04
@@ -482,9 +386,9 @@ def test_handoff_cli_refuses_an_unmet_prerequisite_as_blocked(accepted_handoff_b
 
 
 def test_handoff_initialization_keeps_template_isolated(
-    accepted_handoff_base: Path, handoff_repository_template: Path
+    accepted_handoff_base: Path, accepted_handoff_template: Path
 ) -> None:
-    repo, template = accepted_handoff_base, handoff_repository_template
+    repo, template = accepted_handoff_base, accepted_handoff_template
     relative_asset = Path(".devkit/managed/spec/workflows/sdd-proposal.md")
     refs = git(template, "show-ref")
     config = (template / ".git/config").read_bytes()
@@ -732,12 +636,10 @@ def _commit_base(repo: Path, rel: str, text: str | None) -> str:
 
 
 def test_moved_target_that_changed_tool_spec_integrates_through_the_spec_provider(
-    tmp_path: Path, synced_template: Path
+    tmp_path: Path, feature_seed: Callable[[str], Path]
 ) -> None:
     """``SPEC-integration-merge-moved-target``: ``SPEC_POLICY`` binds the prospective result at prepare."""
-    repo = _make_synced_repo(tmp_path, synced_template)
-    wt = _start_worktree(repo, "dev-feat", tmp_path / "wt-feat")
-    _complete_feature_spec(wt, "feat")
+    repo, wt = _feature_case(feature_seed("plain"), tmp_path, tmp_path / "wt-feat")
     tip = git(wt, "rev-parse", "HEAD")
     text = (repo / ".devkit/config.toml").read_text(encoding="utf-8")
     text = (
@@ -755,24 +657,10 @@ def test_moved_target_that_changed_tool_spec_integrates_through_the_spec_provide
 
 
 @pytest.mark.contract("CAP-INT-mcp-services#confirmed-landing", "CAP-INT-mcp-services#content-boundary")
-def test_reference_drift_is_left_to_final_landed_rules(tmp_path: Path, synced_template: Path) -> None:
-    repo = _make_synced_repo(tmp_path, synced_template)
-    cited = "docs/capabilities/delivery/CAP-DLV-cited.md"
-    _commit_base(
-        repo,
-        cited,
-        "---\nid: CAP-DLV-cited\ntitle: Cited\nsummary: Cited capability.\nstatus: active\narea: delivery\n"
-        "created: 2026-10-01\nupdated: 2026-10-01\n---\n\n# [CAP-DLV-cited] Cited\n\n## 1. Overview\nCited.\n",
-    )
-    wt = _start_worktree(repo, "dev-feat", tmp_path / "wt-feat")
-    sample = (
-        "---\nid: CAP-DLV-sample\ntitle: Sample\nsummary: Sample capability.\nstatus: active\narea: delivery\n"
-        "created: 2026-10-01\nupdated: 2026-10-17\n---\n\n# [CAP-DLV-sample] Sample\n\n## 1. Overview\n"
-        "Builds on `CAP-DLV-cited`.\n"
-    )
-    _complete_feature_spec(wt, "feat", extra={"docs/capabilities/delivery/CAP-DLV-sample.md": sample})
+def test_reference_drift_is_left_to_final_landed_rules(tmp_path: Path, feature_seed: Callable[[str], Path]) -> None:
+    repo, wt = _feature_case(feature_seed("cited"), tmp_path, tmp_path / "wt-feat")
     IntegrationService(repo).prepare("dev-feat")  # ready while the target still has the cited document
-    moved = _commit_base(repo, cited, None)
+    moved = _commit_base(repo, CITED, None)
     service = IntegrationService(repo)
     prepared = service.prepare("dev-feat")
     assert prepared.verification == "not_started"

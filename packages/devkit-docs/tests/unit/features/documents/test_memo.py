@@ -243,7 +243,26 @@ def test_the_fingerprint_covers_versions_and_sources() -> None:
     assert "devkit_agt.features.rules.models.markdown" in modules
     assert {"devkit_core.core.frontmatter", "devkit_core.core.yaml", "devkit_core.base.errors"} <= set(modules)
     assert memo.fingerprint() == memo.fingerprint() and memo.fingerprint() is not None
-    assert yaml.__version__  # part of the fingerprint
+
+
+@pytest.mark.parametrize(
+    ("owner", "name", "value"),
+    [
+        (memo, "FORMAT_VERSION", -1),
+        (yaml, "__version__", "0.0.0-other"),
+        (yaml, "__with_libyaml__", not getattr(yaml, "__with_libyaml__", False)),
+        (sys, "version", "0.0.0 (other interpreter)"),
+    ],
+    ids=["format", "pyyaml", "libyaml", "python"],
+)
+def test_the_fingerprint_changes_with_each_version_input(
+    monkeypatch: pytest.MonkeyPatch, owner: object, name: str, value: object
+) -> None:
+    computed = memo._compute_fingerprint()
+    assert computed is not None and computed == memo.fingerprint()
+    monkeypatch.setattr(owner, name, value, raising=name != "__with_libyaml__")
+    changed = memo._compute_fingerprint()
+    assert changed is not None and changed != computed
 
 
 def test_the_codec_stores_every_field_of_documents_references_and_issues() -> None:

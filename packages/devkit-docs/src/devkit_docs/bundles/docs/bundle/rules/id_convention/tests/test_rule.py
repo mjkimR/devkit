@@ -583,6 +583,17 @@ def test_proposal_feedback_paths_identity_and_heading(tmp_path: Path) -> None:
     assert "id: FB-wrong" in fixed and "# [FB-wrong]" in fixed
 
 
+_MILESTONE_PATH = (
+    "Invalid partition path: Milestone needs a word-led slug at MS-{slug}.md under docs/roadmap/ or"
+    " docs/packages/<name>/roadmap/ of a registered namespace (planned/active), or under docs/_archive/roadmap/ or"
+    " docs/packages/<name>/_archive/roadmap/ (done/dropped)"
+)
+
+
+def _duplicated(document_id: str, *paths: str) -> str:
+    return f"Identifier {document_id} is duplicated across {', '.join(paths)}"
+
+
 def test_global_milestone_path_and_word_led_slug(tmp_path: Path) -> None:
     from devkit_agt.features.rules.services.testing import check
 
@@ -591,9 +602,10 @@ def test_global_milestone_path_and_word_led_slug(tmp_path: Path) -> None:
         "docs/roadmap/MS-2026-q4.md": "---\nid: MS-2026-q4\n---\n# [MS-2026-q4] Invalid\n",
         "docs/misplaced.md": "---\nid: MS-misplaced\n---\n# [MS-misplaced] Invalid\n",
     }
-    violations = check(RULE, tmp_path, files)
-    assert not [v for v in violations if v.file.endswith("MS-release-1-0.md")]
-    assert any(v.file.endswith("MS-2026-q4.md") and "Milestone" in v.message for v in violations)
+    assert _found(check(RULE, tmp_path, files)) == [
+        ("docs/misplaced.md", 1, _MILESTONE_PATH),
+        ("docs/roadmap/MS-2026-q4.md", 1, _MILESTONE_PATH),
+    ]
 
 
 def test_misplaced_path_remediation_names_each_kinds_location(tmp_path: Path) -> None:
@@ -628,7 +640,10 @@ def test_misplaced_path_remediation_names_each_kinds_location(tmp_path: Path) ->
 def test_historical_milestone_ids_require_explicit_target(tmp_path: Path) -> None:
     path = "docs/_archive/roadmap/MS-old.md"
     assert check(RULE, tmp_path, {path: "---\nid: MS-wrong\nstatus: done\n---\n# [MS-wrong] Old\n"}) == []
-    assert check(RULE, tmp_path, targets=[path])
+    assert _found(check(RULE, tmp_path, targets=[path])) == [
+        (path, 1, 'Frontmatter id is "MS-wrong" but the path requires "MS-old"'),
+        (path, 5, "Heading token [MS-wrong] does not match identifier MS-old"),
+    ]
 
 
 def test_fix_preserves_historical_milestones_when_current_ids_need_repair(tmp_path: Path) -> None:
@@ -762,7 +777,8 @@ def test_archived_metadata_repair_and_cross_location_identity_collision(tmp_path
         {root: "---\nid: MS-example\nstatus: active\n---\n# [MS-example] Example\n"},
         targets=[root, archive],
     )
-    assert any("duplicated" in v.message for v in violations)
+    message = _duplicated("MS-example", root, archive)
+    assert _found(violations) == [(archive, 1, message), (root, 1, message)]
 
 
 @pytest.mark.parametrize(
@@ -816,7 +832,8 @@ def test_namespace_archived_metadata_repair_and_cross_location_identity_collisio
         {root: "---\nid: MS-example\nstatus: active\n---\n# [MS-example] Example\n"},
         targets=[root, archive],
     )
-    assert any("duplicated" in v.message for v in violations)
+    message = _duplicated("MS-example", root, archive)
+    assert _found(violations) == [(archive, 1, message), (root, 1, message)]
 
 
 def _milestone(document_id: str, status: str, header: str = "") -> str:

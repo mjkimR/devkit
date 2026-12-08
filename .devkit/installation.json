@@ -1998,7 +1998,7 @@
     },
     ".devkit/managed/devkit-dev/rules/architecture/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "cd53c84dbf0117a4b90dbd0b21b4fafed8b314a5031dc572cba9135da6caa57b"
+      "sha256": "0568799be5cfff400edc94380f06237dd08169ed2c2d95a93b0ffa40bb63e67e"
     },
     ".devkit/managed/devkit-dev/rules/usecase-boundaries/facts.py": {
       "mode": 420,
@@ -2014,7 +2014,7 @@
     },
     ".devkit/managed/devkit-dev/rules/usecase-boundaries/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "89a500064f3cee589dff211721499cdc82f7697c2f9fa23890ddd249f112905c"
+      "sha256": "63d89dfc5be1e91d1a9ba4c9ed68815942b5b4f6994db17a4a114946c7a09c16"
     },
     ".devkit/managed/devkit/AGENTS.md": {
       "mode": 420,
@@ -2122,7 +2122,7 @@
     },
     ".devkit/managed/docs/rules/code_entrypoints/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "e493fc08ee7c22772f8f8928109f051bf5b4995d3a608dbdad7bdb1bbc9f6146"
+      "sha256": "b1e102d1bb7bdfdbc048b8140edbd82970898b91181b15d4014d4f549290bfde"
     },
     ".devkit/managed/docs/rules/decision_supersession/guide.md": {
       "mode": 420,
@@ -2134,7 +2134,7 @@
     },
     ".devkit/managed/docs/rules/decision_supersession/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "6d9b529a6546fd1158a7ba685f49775afd3223f7d525a771da2dc5154bd417b7"
+      "sha256": "f714f5b05b3440172aec70b07169e634435e30c83f2a2f3d29c769e7570f3b42"
     },
     ".devkit/managed/docs/rules/document_reference/guide.md": {
       "mode": 420,
@@ -2146,7 +2146,7 @@
     },
     ".devkit/managed/docs/rules/document_reference/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "8630118ca92d2fbbe2fc46cdd0600a03579782f5443aa71749843b3fde3200f0"
+      "sha256": "a02bacb6596571ca1a6a54554dd3104cc64ef7b87d5a5e10b7822bc9aef34157"
     },
     ".devkit/managed/docs/rules/document_summary/guide.md": {
       "mode": 420,
@@ -2158,7 +2158,7 @@
     },
     ".devkit/managed/docs/rules/document_summary/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "de122f4505675d981fb35209b5bf220e875c8e7127e365c37da3cc655dab38cb"
+      "sha256": "a01ba2a01b9a5e253a27ea534458226b77689771520b49d844265a32d71ff8a7"
     },
     ".devkit/managed/docs/rules/id_convention/guide.md": {
       "mode": 420,
@@ -2170,7 +2170,7 @@
     },
     ".devkit/managed/docs/rules/id_convention/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "b63f3b9f93df3e20ec020324685dd4fd2f8c8cfd66742b96743c20345bd97f38"
+      "sha256": "8fa3665403b623fc2819aa2152ab71a61f16b1b8740dae1e9135d9a2a0455b60"
     },
     ".devkit/managed/docs/rules/spec_format/guide.md": {
       "mode": 420,
@@ -2182,7 +2182,7 @@
     },
     ".devkit/managed/docs/rules/spec_format/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "80de8bb374185355fa59ab2949b718da8fcf91647f00f024ea5f2d5e61be02fe"
+      "sha256": "ab86c42f0901b5d9e115f91366690c770e500e2f397849513738bca32fadf3c6"
     },
     ".devkit/managed/docs/rules/steering_documents/guide.md": {
       "mode": 420,
@@ -2194,7 +2194,7 @@
     },
     ".devkit/managed/docs/rules/steering_documents/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "01553e268210b3d5f7af4c56f7f4b4da97d17e69e868f12dcc333090be1dbd83"
+      "sha256": "71058d3d2557aaa23d7e3926a763071cd10357fc633969e1b9fc980d51f30056"
     },
     ".devkit/managed/docs/rules/traceability_link/guide.md": {
       "mode": 420,
@@ -2414,7 +2414,7 @@
     },
     ".devkit/managed/spec/rules/reconcile_contract/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "6f1060682022b568f87871c63fcb5076efc4d838efbd21d9c15d2c17f17109bb"
+      "sha256": "dab63408146b786f70c51f7dfbe70420f67ba486e999cfa48f065142b3251147"
     },
     ".devkit/managed/spec/rules/spec_lifecycle/guide.md": {
       "mode": 420,
@@ -2450,7 +2450,7 @@
     },
     ".devkit/managed/spec/rules/task_coverage/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "abf250431be11b11a1e30e4af4f71dfb72788f36d157519e8e47267139383597"
+      "sha256": "72769944d38ae4b2d24472be378b88487ab817ee290bd76bbe1dbaab04b4fb86"
     },
     ".devkit/managed/spec/skills/spec-delegate/SKILL.md": {
       "mode": 420,

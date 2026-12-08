@@ -1,0 +1,59 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-08T11:18:42.397024Z'
+status: completed
+review: review-01.yaml
+summary: All seven review-01 P3 findings fixed in admitted scope and verified by the implementer on the final tree; no reviewer recall at medium since the fixes stay within the findings' scope
+findings:
+- issue: 'A test module still imports another test module: test_cli.py imports FakeGitHub from the sibling test_pull_request.py, so AC-05''s no test-module import clause fails on the final tree'
+  evidence: '(lens: contract) packages/devkit/tests/integration/features/integration/test_cli.py:16; FakeGitHub defined in test_pull_request.py; testsupport/integration.py lacks it'
+  failure_condition: AC-05 checked on the final tree; an import-mode change breaks test_cli.py through its sibling dependency
+  suggested_action: Move FakeGitHub to testsupport/integration.py and import it in both modules (T-05 boundary)
+  resolution: resolved
+  severity: P3
+- issue: The wheel cache key covers builder options and the uv version but not the builder's env or cwd
+  evidence: '(lens: contract) (lens: edge) packages/devkit-dist/tests/support/distsupport/wheels.py:62-84 UvBuilder.identity; workspace_wheels passes env without identity'
+  failure_condition: Two callers in one run build the same project with environments that change the wheel; the second receives the first's wheel
+  suggested_action: Fold the build environment into the identity, or document that a non-default env needs an explicit identity
+  resolution: resolved
+  severity: P3
+- issue: isolated_git is function-scoped, so session and module template fixtures that run git are built before it and inherit GIT_* without a ceiling
+  evidence: '(lens: edge) coresupport/git.py:25-37; spec_support/delivery.py committed_synced_template; test_integration.py feature_seed and accepted_handoff_template; docs_support/formal_lifecycle.py formal_template; test_sdd_baseline_scenarios.py baseline_template; probe scratch/review-01/edge/fixture_order shows a session fixture capturing GIT_DIR'
+  failure_condition: The suite runs with GIT_DIR or GIT_INDEX_FILE exported, for example from a hook; template builders then write to the inherited repository or index
+  suggested_action: Strip GIT_* and set the ceiling for template builders, for example a session-scoped companion fixture they depend on; keep the function-scoped fixture
+  resolution: resolved
+  severity: P3
+- issue: The F4b.9 pinned failures include git and CPython wording, and the comment says each case holds while two pin a traceback
+  evidence: '(lens: edge) packages/devkit-spec/tests/integration/features/worker/test_wave_recovery.py:94-143; FB-wave-replay-traceback-on-corrupt-history'
+  failure_condition: A git or Python release rewords the pinned messages
+  suggested_action: Keep as the Host-accepted deviation until the feedback is fixed; correct the comment
+  resolution: resolved
+  severity: P3
+- issue: Package-level pyright extraPaths lag the pytest pythonpath this change extended
+  evidence: '(lens: drift) packages/devkit-spec/pyproject.toml:99, packages/devkit-viewer/pyproject.toml:60; pyright -p packages/devkit-spec reports coresupport.git and docs_support.formal_lifecycle unresolved'
+  failure_condition: A pyright or editor session rooted at the package flags the shared-support imports
+  suggested_action: Add the core and docs support paths to devkit-spec extraPaths and core support to devkit-viewer extraPaths
+  resolution: resolved
+  severity: P3
+- issue: Three tests moved down a tier keep their former directory instead of mirroring the source they exercise
+  evidence: '(lens: drift) packages/devkit-spec/tests/unit/features/delivery/test_approval_error_modes.py and test_handoff_error_modes.py test devkit_spec.base.errors; unit/features/proposals/test_proposal_report.py tests features/delivery/cli/proposals; ARCH-05-2-components section 1.3'
+  failure_condition: A reader looking for these tests by the mirroring convention does not find them
+  suggested_action: Move the two error-mode modules under tests/unit/base/ and test_proposal_report.py under tests/unit/features/delivery/
+  resolution: resolved
+  severity: P3
+- issue: The plan's impact assessment does not state that the adaptive evidence of CAP-DLV-adaptive-development now covers one role at the docs root
+  evidence: '(lens: drift) packages/devkit-adaptive/tests/e2e/bundles/adaptive_dev/test_formal_document_lifecycle_scenarios.py:20-21; docs/capabilities/delivery/CAP-DLV-adaptive-development.md:170-175; plan.md section 1'
+  failure_condition: A later reviewer reads the DOMAIN, OPS and namespace-root clauses as directly evidenced for adaptive-dev
+  suggested_action: Add a bounded statement to plan.md section 1
+  resolution: resolved
+  severity: P3
+assumptions:
+- 'Verified by the development worker: lint, type, sync, generated, rules, viewer, full suite 8307/17, dist, rules-test, e2e on a5afab898; R1 probe shows session fixtures no longer inherit GIT_DIR; R3 probe shows env-sensitive identities with preserved cache hits; no test module imports another test module'
+checks:
+  tests: PASS 8307 passed 17 skipped
+diff_scope:
+  base: d891d59b8d9f3223f67db891156b85a17e656df8
+  head: a5afab89845b3fae30fdb8ed18c3f8832697af57
+activity_effort: medium

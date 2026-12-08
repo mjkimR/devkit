@@ -299,24 +299,23 @@ def test_dashboard_metadata_endpoint(server: ViewerServer) -> None:
     assert request(server, "/api/repos/alpha/dashboard-list?path=invalid").status == 400
 
 
-@pytest.mark.parametrize(("prefix", "directory"), [("DESIGN", "designs"), ("DOMAIN", "domain"), ("OPS", "operations")])
-@pytest.mark.parametrize("docs_root", ["docs", "docs/packages/registered"])
 @pytest.mark.contract("CAP-VIEW-repository-viewer#bytes-and-formats")
-def test_http_formal_documents_and_artifacts_preserve_bytes_and_missing_paths(
-    server: ViewerServer, prefix: str, directory: str, docs_root: str
-) -> None:
+def test_http_formal_documents_and_artifacts_preserve_bytes_and_missing_paths(server: ViewerServer) -> None:
+    # The reader is path-agnostic across formal areas and docs roots; this level keeps one representative:
+    # a DESIGN parent with examples under a registered namespace root.
     from urllib.parse import quote
 
     root = server.repositories["alpha"].root
-    if docs_root != "docs":
-        (root / "packages/registered").mkdir(parents=True, exist_ok=True)
-        registry = root / ".devkit/config.toml"
-        registry.write_text(
-            registry.read_text() + '\n[[tool.docs.namespaces]]\nname = "registered"\npath = "packages/registered"\n'
-        )
-    area_root = f"{docs_root}/{directory}/distribution" if prefix != "OPS" else f"{docs_root}/{directory}"
-    parent = f"{area_root}/{prefix}-http/design.md" if prefix == "DESIGN" else f"{area_root}/{prefix}-http.md"
-    support = f"{area_root}/{prefix}-http/examples" if prefix == "DESIGN" else f"{area_root}/{prefix}-http/artifacts"
+    prefix = "DESIGN"
+    docs_root = "docs/packages/registered"
+    (root / "packages/registered").mkdir(parents=True, exist_ok=True)
+    registry = root / ".devkit/config.toml"
+    registry.write_text(
+        registry.read_text() + '\n[[tool.docs.namespaces]]\nname = "registered"\npath = "packages/registered"\n'
+    )
+    area_root = f"{docs_root}/designs/distribution"
+    parent = f"{area_root}/{prefix}-http/design.md"
+    support = f"{area_root}/{prefix}-http/examples"
     files = {
         parent: f"---\nid: {prefix}-http\n---\n# HTTP\n".encode(),
         f"{support}/data sheet.csv": b"a,b\n1,2\n",

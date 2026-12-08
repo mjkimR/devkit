@@ -94,11 +94,11 @@ def test_a_key_for_no_gate_warns_and_is_not_listed(workspace: Path, write: Write
 def test_malformed_tool_spec(workspace: Path, write: Write, table: str) -> None:
     body = f"[tool.spec]\n{table}\n" if not table.startswith("spec") else f"[tool]\n{table}\n"
     write(".devkit/config.toml", body)
-    with pytest.raises(Exception) as caught:
+    with pytest.raises(SpecConfigError) as caught:
         read_spec_config(workspace)
-    assert getattr(caught.value, "code", "") in ("SPEC_CONFIG_INVALID", "CONFIG_INVALID")
+    assert caught.value.code == "SPEC_CONFIG_INVALID"
     result = _policy(workspace)
-    assert result.exit_code == 2 and "CONFIG_INVALID" in result.stderr
+    assert result.exit_code == 2 and "(SPEC_CONFIG_INVALID)" in result.stderr
 
 
 @pytest.mark.contract("CAP-DLV-project-policy#defaults")

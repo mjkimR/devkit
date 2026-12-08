@@ -25,17 +25,10 @@ def test_absence_and_missing_lock(tmp_path: Path) -> None:
     assert list((fs.shared / "ns").iterdir()) == []
 
 
-@pytest.mark.parametrize("kind", ["fifo", "directory", "symlink"])
-def test_unsafe_lock_rejected_without_blocking(tmp_path: Path, kind: str) -> None:
+def test_unsafe_fifo_lock_rejected_without_blocking(tmp_path: Path) -> None:
     directory = tmp_path / "ns"
     directory.mkdir()
-    lock = directory / ".lock"
-    if kind == "fifo":
-        os.mkfifo(lock)
-    elif kind == "directory":
-        lock.mkdir()
-    else:
-        lock.symlink_to(tmp_path / "target")
+    os.mkfifo(directory / ".lock")
     # A separate process with a timeout catches a blocking FIFO open without hanging pytest.
     code = (
         "from pathlib import Path; from devkit_spec.features.scope import LocalRegistry, Deadline; "
@@ -44,6 +37,19 @@ def test_unsafe_lock_rejected_without_blocking(tmp_path: Path, kind: str) -> Non
     result = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=3)
     assert result.returncode != 0
     assert "ScopeSharedPathError" in result.stderr
+
+
+@pytest.mark.parametrize("kind", ["directory", "symlink"])
+def test_unsafe_lock_rejected(tmp_path: Path, kind: str) -> None:
+    directory = tmp_path / "ns"
+    directory.mkdir()
+    lock = directory / ".lock"
+    if kind == "directory":
+        lock.mkdir()
+    else:
+        lock.symlink_to(tmp_path / "target")
+    with pytest.raises(ScopeSharedPathError):
+        registry(tmp_path).query("ns", Deadline(0.2))
 
 
 def test_permission_failure_is_not_empty(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

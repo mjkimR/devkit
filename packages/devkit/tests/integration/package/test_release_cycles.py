@@ -11,17 +11,23 @@ from devkit.advisory import AdvisoryError
 
 ROOT = Path(__file__).resolve().parents[5]
 sys.path.insert(0, str(ROOT))
-from packages.devkit.tests.integration.package.test_selective_releases import change_policy, finish, run
-from packages.devkit.tests.integration.package.test_selective_releases import repo as _repo_fixture
+from distsupport import wheels
+from testsupport import releases
+from testsupport.releases import change_policy, finish, run
+
 from scripts.releases import identity, prepare
 from scripts.releases.release import release
 
 
+@pytest.fixture(scope="session")
+def release_template(tmp_path_factory):
+    return releases.template(tmp_path_factory)
+
+
 @pytest.fixture
-def release_repo(tmp_path):
-    wrapped = getattr(_repo_fixture, "__wrapped__", None)
-    assert callable(wrapped)
-    return wrapped(tmp_path)
+def release_repo(release_template, tmp_path, monkeypatch, tmp_path_factory):
+    monkeypatch.setattr(prepare, "build", releases.cached_build(wheels.session_cache_dir(tmp_path_factory)))
+    return releases.copy(release_template, tmp_path)
 
 
 def test_older_baseline_refuses_before_overwriting_current_versions(release_repo):

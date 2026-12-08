@@ -26,7 +26,32 @@ def affected() -> ModuleType:
     module = importlib.util.module_from_spec(spec)
     sys.modules["affected_tests"] = module  # dataclasses resolve their module while the class is created
     spec.loader.exec_module(module)
+    vars(module)["Workspace"] = _root_memo(module.Workspace)  # _select builds it by its global name
     return module
+
+
+def _root_memo(workspace: type) -> type:
+    """``workspace`` with one shared instance for the repository ROOT; any other root builds afresh.
+
+    ROOT is never written by these tests, so its inventory and per-file caches stay valid for the module.
+    """
+
+    class RootMemoWorkspace(workspace):
+        _shared: RootMemoWorkspace | None = None
+
+        def __new__(cls, root: Path) -> RootMemoWorkspace:
+            if root == ROOT and cls._shared is not None:
+                return cls._shared
+            return super().__new__(cls)
+
+        def __init__(self, root: Path) -> None:
+            if self is type(self)._shared:
+                return
+            super().__init__(root)
+            if root == ROOT:
+                type(self)._shared = self
+
+    return RootMemoWorkspace
 
 
 def test_a_change_selects_its_area_and_the_areas_that_import_it(affected: ModuleType) -> None:

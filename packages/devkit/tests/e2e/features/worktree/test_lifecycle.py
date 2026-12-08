@@ -612,12 +612,9 @@ def test_status_reports_worktrees_and_unmerged_branches_without_changing_anythin
     assert merged.path.is_dir() and open_.path.is_dir()
 
 
-_SYNCHRONIZED_TEMPLATE: Path | None = None
-
-
-@pytest.fixture(scope="module", autouse=True)
-def _init_synchronized_template(tmp_path_factory: pytest.TempPathFactory) -> None:
-    global _SYNCHRONIZED_TEMPLATE
+@pytest.fixture(scope="module")
+def synchronized_template(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """A committed devkit project with the ``authoring`` bundle, built once per module; users copy it."""
     root = tmp_path_factory.mktemp("synchronized-authoring") / "repo"
     init_repo(root)
     subprocess.run(
@@ -627,25 +624,18 @@ def _init_synchronized_template(tmp_path_factory: pytest.TempPathFactory) -> Non
     )
     git(root, "add", "-A")
     git(root, "commit", "-q", "-m", "devkit_dist")
-    _SYNCHRONIZED_TEMPLATE = root
+    return root
 
 
-def synchronized(repo: Path) -> Path:
-    """``repo`` as a committed devkit project with the ``authoring`` bundle (its rules live under managed/)."""
-    if _SYNCHRONIZED_TEMPLATE is not None and _SYNCHRONIZED_TEMPLATE.exists():
-        shutil.rmtree(repo)
-        shutil.copytree(_SYNCHRONIZED_TEMPLATE, repo, symlinks=True)
-        return repo
-    subprocess.run(
-        [sys.executable, "-m", "devkit_dist", "add", "authoring", "-w", str(repo)], check=True, capture_output=True
-    )
-    git(repo, "add", "-A")
-    git(repo, "commit", "-q", "-m", "devkit_dist")
+def synchronized(repo: Path, template: Path) -> Path:
+    """``repo`` replaced by a copy of the synchronized ``template`` (its rules live under managed/)."""
+    shutil.rmtree(repo)
+    shutil.copytree(template, repo, symlinks=True)
     return repo
 
 
-def test_start_restores_the_managed_files_a_fresh_checkout_lacks(repo: Path) -> None:
-    synchronized(repo)
+def test_start_restores_the_managed_files_a_fresh_checkout_lacks(repo: Path, synchronized_template: Path) -> None:
+    synchronized(repo, synchronized_template)
     managed = Path(".devkit/managed/authoring/rules/skill_document_size/rule.py")
     assert (repo / managed).is_file() and git(repo, "check-ignore", str(managed))
     result = start(locate(repo), "dev-demo", sync=True)
@@ -655,10 +645,12 @@ def test_start_restores_the_managed_files_a_fresh_checkout_lacks(repo: Path) -> 
     assert git(result.path, "status", "--porcelain") == ""  # sync wrote ignored files only
 
 
-def test_sync_uses_the_worktree_environment_with_devkit_and_skips_without_a_receipt(repo: Path, tmp_path: Path) -> None:
+def test_sync_uses_the_worktree_environment_with_devkit_and_skips_without_a_receipt(
+    repo: Path, tmp_path: Path, synchronized_template: Path
+) -> None:
     assert start(locate(repo), "dev-plain", sync=True).synced is None
     write(repo, ".gitignore", ".venv/\n")  # as in any Python project
-    synchronized(repo)
+    synchronized(repo, synchronized_template)
     marker = tmp_path / "used"
     script = tmp_path / "python"  # stands in for the worktree's .venv interpreter and records that it ran
     script.write_text(f'#!/bin/sh\necho used > {marker}\nexec {sys.executable} "$@"\n')
@@ -684,8 +676,8 @@ def test_a_failed_sync_is_a_warning_and_keeps_the_worktree(repo: Path) -> None:
     assert warning.fix is not None and warning.fix.startswith(f"In {result.path}: Restore .devkit/installation.json")
 
 
-def test_a_stale_receipt_names_the_committed_file_and_its_fix(repo: Path) -> None:
-    synchronized(repo)
+def test_a_stale_receipt_names_the_committed_file_and_its_fix(repo: Path, synchronized_template: Path) -> None:
+    synchronized(repo, synchronized_template)
     (repo / "AGENTS.md").unlink()  # committed state the receipt no longer matches
     git(repo, "add", "-A")
     git(repo, "commit", "-q", "-m", "drop the guidance block")
@@ -714,11 +706,11 @@ def test_output_that_is_not_an_error_object_keeps_its_headline(monkeypatch: pyte
     assert warning.message.splitlines()[-1] == "[DETAIL] line 7"
 
 
-def test_start_restores_locked_assets_with_one_sync(repo, monkeypatch):
+def test_start_restores_locked_assets_with_one_sync(repo, monkeypatch, synchronized_template):
     from click.testing import CliRunner
     from devkit_dist.cli import cli
 
-    synchronized(repo)
+    synchronized(repo, synchronized_template)
     original = lifecycle._execute
     modes = []
 

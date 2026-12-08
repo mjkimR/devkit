@@ -107,9 +107,12 @@ def test_token_and_registry_bytes_unchanged(repo: Path, tmp_path: Path, monkeypa
     directory = session.location.shared_path
     before = {p: p.read_bytes() for p in directory.rglob("*") if p.is_file()}
     token = session.location.token_path.read_bytes()
-    monkeypatch.setattr(
-        "devkit_spec.features.scope.repositories.location.load_token", lambda *a, **kw: pytest.fail("token read")
-    )
+    from devkit_spec.features.scope.repositories import location
+    from devkit_spec.features.scope.usecases import flow
+
+    # Patch every name a caller reads: flow imports load_token by name, location calls its own.
+    for owner in (flow, location):
+        monkeypatch.setattr(owner, "load_token", lambda *a, **kw: pytest.fail("token read"))
     result = collect(repo, base="main")
     assert len(result["observations"]) >= 2
     assert before == {p: p.read_bytes() for p in directory.rglob("*") if p.is_file()}
@@ -253,16 +256,34 @@ def test_comparison_limit_retains_complete_pairs_and_explicit_gap(
     assert any(p["reason"] == "result-limit" for p in data["coverage"]["problems"])
 
 
-def test_total_deadline_cannot_be_spent_inside_comparison(repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_total_deadline_cannot_be_spent_inside_comparison(
+    repo: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    linked = tmp_path / "b"
+    git(repo, "worktree", "add", "-qb", "dev-b", str(linked), "main")
+    task(linked, "b")
     original = Collector.read_sources
+    compared: list[object] = []
 
     def expired(self):
         original(self)
         self.compute._end = 0
 
+    def spy(self, first, second):
+        compared.append((first, second))
+        return original_compare(self, first, second)
+
+    original_compare = Collector.compare
     monkeypatch.setattr(Collector, "read_sources", expired)
+    monkeypatch.setattr(Collector, "compare", spy)
     data = collect(repo, base="main")
-    assert data["coverage"]["comparisons_complete"] is False or data["coverage"]["pairs_total"] == 0
+    coverage = data["coverage"]
+    assert coverage["pairs_total"] >= 1
+    assert coverage["comparisons_complete"] is False
+    assert coverage["pairs_completed"] == 0
+    assert data["pairs"] == []
+    assert compared == []
+    assert any(p["source_id"] == "comparisons" and p["reason"] == "source-timeout" for p in coverage["problems"])
 
 
 def test_creation_failure_and_logging_failure_are_silent(

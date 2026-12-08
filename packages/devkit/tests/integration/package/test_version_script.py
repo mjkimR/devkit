@@ -2,14 +2,19 @@
 
 from __future__ import annotations
 
+import os
 import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[5]
+# Subprocesses run `uv` against the live checkout: never relock or sync it.
+UV_ENV = {**os.environ, "UV_FROZEN": "1", "UV_NO_SYNC": "1"}
 
 
 def test_release_rejects_wrong_tag_before_building():
-    result = subprocess.run(["bash", "scripts/release.sh", "v99.0.0"], cwd=ROOT, capture_output=True, text=True)
+    result = subprocess.run(
+        ["bash", "scripts/release.sh", "v99.0.0"], cwd=ROOT, env=UV_ENV, capture_output=True, text=True
+    )
     assert result.returncode == 2
     assert "RELEASE_TAG_MISMATCH" in result.stderr
     assert "does not match VERSION" in result.stderr
@@ -18,7 +23,7 @@ def test_release_rejects_wrong_tag_before_building():
 
 def test_version_check_requires_completed_baseline():
     result = subprocess.run(
-        ["uv", "run", "python", "scripts/version.py", "--check"], cwd=ROOT, capture_output=True, text=True
+        ["uv", "run", "python", "scripts/version.py", "--check"], cwd=ROOT, env=UV_ENV, capture_output=True, text=True
     )
     assert result.returncode == 2
     assert "RELEASE_BASELINE_REQUIRED" in result.stderr
@@ -60,7 +65,11 @@ def test_invalid_cli_options_never_reach_release_effects(tmp_path, monkeypatch, 
 
 def test_just_release_build_passes_tag_once():
     result = subprocess.run(
-        ["just", "release-build", "v99.0.0", "--baseline", "fixture.json"], cwd=ROOT, capture_output=True, text=True
+        ["just", "release-build", "v99.0.0", "--baseline", "fixture.json"],
+        cwd=ROOT,
+        env=UV_ENV,
+        capture_output=True,
+        text=True,
     )
     assert result.returncode == 2
     assert "RELEASE_TAG_MISMATCH" in result.stderr

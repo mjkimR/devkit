@@ -9,13 +9,9 @@ import time
 from pathlib import Path
 
 import pytest
+from coresupport.git import git
 from devkit_core.core import GitError, changed_paths, dirty_paths, git_config, run_git, run_git_text
 from devkit_core.core.git import ignored_paths, run_git_result, tracked_paths
-
-
-def git(repo: Path, *args: str) -> str:
-    env = {key: value for key, value in os.environ.items() if not key.startswith("GIT_")}
-    return subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True, check=True, env=env).stdout
 
 
 def _commit(repo: Path, message: str) -> str:
@@ -112,7 +108,7 @@ def test_git_config(repo: Path, tmp_path: Path) -> None:
     assert git_config(repo, "devkit.empty") == ""
     assert git_config(repo, "devkit.unset") is None
     assert git_config(repo, "devkit.unset", local=True) is None
-    outside = tmp_path / "outside"
+    outside = tmp_path / "outside"  # no repository under isolated_git's ceiling
     outside.mkdir()
     with pytest.raises(GitError) as raised:  # --local outside a repository: exit 128, not "unset"
         git_config(outside, "devkit.test", local=True)
@@ -154,8 +150,7 @@ def test_probes_without_paths_run_no_git(tmp_path: Path) -> None:
     assert ignored_paths(missing, [], no_index=True) == set()
 
 
-def test_probes_outside_a_repository_raise(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path))
+def test_probes_outside_a_repository_raise(tmp_path: Path) -> None:  # isolated_git's ceiling keeps tmp_path outside
     for probe in (tracked_paths, ignored_paths):
         with pytest.raises(GitError) as raised:
             probe(tmp_path, ["x"])

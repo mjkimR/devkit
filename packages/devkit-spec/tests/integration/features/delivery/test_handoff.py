@@ -1,5 +1,7 @@
 """The shared handoff operation preserves successful writes and registration recovery."""
 
+import json
+import re
 from pathlib import Path
 
 import pytest
@@ -125,8 +127,6 @@ def test_native_handoff_suppresses_registration_diagnostics(
 
 
 def test_cli_handoff_json_suppresses_registration_diagnostics(accepted_worktree: Path) -> None:
-    import json
-
     from click.testing import CliRunner
     from devkit_dist.cli import cli
 
@@ -159,3 +159,15 @@ def test_cli_handoff_registration_failure_preserves_primary_exit(
     result = CliRunner().invoke(cli, args)
     assert result.exit_code == 0, result.output
     assert "SPEC_SCOPE_" not in result.output and "SCOPE_ACK" not in result.output
+    if output == "json":
+        payload = json.loads(result.stdout)
+        assert (payload["proposal"], payload["spec"], payload["scope"]) == ("PROP-handoff", "SPEC-handoff", None)
+        handed_dir = payload["dir"]
+    else:
+        line = re.fullmatch(
+            r"\[HANDOFF: PROP-handoff spec=SPEC-handoff dir=(\S+) workflow=\S+ dev_effort=medium\]\n", result.stdout
+        )
+        assert line is not None, result.stdout
+        handed_dir = line.group(1)
+    assert (accepted_worktree / handed_dir / "spec.md").is_file()
+    assert load_token(session.location.token_path) == "already-owned"

@@ -24,6 +24,9 @@ TEMPLATE_TASKS = (
     "  - **Verification**: `just build && ./bin/cli run --help`\n"
 )
 MISSING_01 = "acceptance criteria without a task: AC-01"
+UNDEFINED_01 = "tasks reference undefined acceptance criteria: AC-01"
+NO_CRITERIA = "no acceptance criteria defined"
+HEADING_IDS = "acceptance criterion heading must carry exactly one [AC-NN] ID, found {}"
 
 
 def _found(violations: list[Violation]) -> list[tuple[str, int, str]]:
@@ -31,10 +34,14 @@ def _found(violations: list[Violation]) -> list[tuple[str, int, str]]:
     return [(v.file, v.line, v.message) for v in violations if not v.fixed]
 
 
-def _messages(root: Path, spec: str, tasks: str) -> list[str]:
+def _findings(root: Path, spec: str, tasks: str) -> list[tuple[str, int, str]]:
     violations = check(RULE, root, {SPEC: spec, TASKS: tasks})
     assert all(v.rule_id == "RULE-task-coverage" and v.remediation and v.line >= 1 for v in violations)
-    return [message for _, _, message in _found(violations)]
+    return _found(violations)
+
+
+def _messages(root: Path, spec: str, tasks: str) -> list[str]:
+    return [message for _, _, message in _findings(root, spec, tasks)]
 
 
 @pytest.mark.parametrize(
@@ -68,55 +75,85 @@ def test_covered_pairs_pass(tmp_path: Path, spec: str, tasks: str) -> None:
     assert _messages(tmp_path, spec, tasks) == []
 
 
+MISSING_AT_TASKS = [(TASKS, 1, MISSING_01)]
+NO_CRITERIA_WITH_TASK = [(SPEC, 1, NO_CRITERIA), (TASKS, 1, UNDEFINED_01)]
+
+
 @pytest.mark.parametrize(
     ("spec", "tasks", "expected"),
     [
-        pytest.param(SPEC_TWO, "- [ ] First [AC-01]", "acceptance criteria without a task: AC-02", id="missing"),
-        pytest.param(SPEC_ONE, "- [ ] First [AC-01] [AC-99]", "undefined acceptance criteria: AC-99", id="phantom"),
+        pytest.param(
+            SPEC_TWO,
+            "- [ ] First [AC-01]",
+            [(TASKS, 1, "acceptance criteria without a task: AC-02")],
+            id="missing",
+        ),
+        pytest.param(
+            SPEC_ONE,
+            "- [ ] First [AC-01] [AC-99]",
+            [(TASKS, 1, "tasks reference undefined acceptance criteria: AC-99")],
+            id="phantom",
+        ),
         pytest.param(
             SPEC_ONE + "### Other [AC-01]: Again",
             "- [ ] First [AC-01]",
-            "duplicate acceptance criterion ID AC-01",
+            [(SPEC, 3, "duplicate acceptance criterion ID AC-01")],
             id="duplicate",
         ),
         pytest.param(
-            SPEC_ONE + "### Other: No ID", "- [ ] First [AC-01]", "exactly one [AC-NN] ID, found 0", id="no-id"
+            SPEC_ONE + "### Other: No ID", "- [ ] First [AC-01]", [(SPEC, 3, HEADING_IDS.format(0))], id="no-id"
         ),
         pytest.param(
-            "## Acceptance Criteria\n### Other [AC-1]: Bad", "", "exactly one [AC-NN] ID, found 0", id="short"
+            "## Acceptance Criteria\n### Other [AC-1]: Bad",
+            "",
+            [(SPEC, 2, HEADING_IDS.format(0)), (SPEC, 1, NO_CRITERIA)],
+            id="short",
         ),
-        pytest.param(SPEC_ONE + "### Other [AC-02] [AC-03]", "", "exactly one [AC-NN] ID, found 2", id="two-ids"),
-        pytest.param("## Acceptance Criteria\n", "", "no acceptance criteria defined", id="empty"),
-        pytest.param("## Introduction\n### X [AC-01]", "- [ ] First [AC-01]", "no acceptance criteria", id="outside"),
-        pytest.param("# Spec [AC-01]\n### X [AC-01]", "- [ ] First [AC-01]", "no acceptance criteria", id="no-section"),
-        pytest.param("```\n" + SPEC_ONE + "```", "- [ ] Task [AC-01]", "no acceptance criteria", id="fenced-spec"),
-        pytest.param("<!--\n" + SPEC_ONE + "-->", "- [ ] Task [AC-01]", "no acceptance criteria", id="commented-spec"),
         pytest.param(
-            SPEC_ONE, "- [ ] Task [AC-01]\n  - _Requirements: AC-1_", "invalid requirement ID 'AC-1'", id="bad"
+            SPEC_ONE + "### Other [AC-02] [AC-03]",
+            "",
+            [(SPEC, 3, HEADING_IDS.format(2)), (TASKS, 1, MISSING_01)],
+            id="two-ids",
         ),
-        pytest.param(SPEC_ONE, "- [ ] Task [AC-01]\n  - _Requirements: _", "invalid requirement ID ''", id="blank"),
+        pytest.param("## Acceptance Criteria\n", "", [(SPEC, 1, NO_CRITERIA)], id="empty"),
+        pytest.param("## Introduction\n### X [AC-01]", "- [ ] First [AC-01]", NO_CRITERIA_WITH_TASK, id="outside"),
+        pytest.param("# Spec [AC-01]\n### X [AC-01]", "- [ ] First [AC-01]", NO_CRITERIA_WITH_TASK, id="no-section"),
+        pytest.param("```\n" + SPEC_ONE + "```", "- [ ] Task [AC-01]", NO_CRITERIA_WITH_TASK, id="fenced-spec"),
+        pytest.param("<!--\n" + SPEC_ONE + "-->", "- [ ] Task [AC-01]", NO_CRITERIA_WITH_TASK, id="commented-spec"),
+        pytest.param(
+            SPEC_ONE,
+            "- [ ] Task [AC-01]\n  - _Requirements: AC-1_",
+            [(TASKS, 2, "invalid requirement ID 'AC-1'")],
+            id="bad",
+        ),
+        pytest.param(
+            SPEC_ONE,
+            "- [ ] Task [AC-01]\n  - _Requirements: _",
+            [(TASKS, 2, "invalid requirement ID ''")],
+            id="blank",
+        ),
         pytest.param(
             SPEC_ONE,
             "- [ ] Task\n\nOutside the list\n\n    - [ ] Code [AC-01]",
-            MISSING_01,
+            MISSING_AT_TASKS,
             id="indented-code-after-list",
         ),
-        pytest.param(SPEC_ONE, "| Task | [AC-01] |", MISSING_01, id="table"),
-        pytest.param(SPEC_ONE, "Mention [AC-01]\n_Requirements: AC-01_", MISSING_01, id="prose"),
-        pytest.param(SPEC_ONE, "> - [ ] Example [AC-01]", MISSING_01, id="quote"),
-        pytest.param(SPEC_ONE, "```md\n- [ ] Example [AC-01]\n```", MISSING_01, id="fence"),
-        pytest.param(SPEC_ONE, "~~~~md\n- [ ] Example [AC-01]\n~~~\n~~~~", MISSING_01, id="tilde-fence"),
-        pytest.param(SPEC_ONE, "<!--\n- [ ] Example [AC-01]\n-->", MISSING_01, id="comment"),
-        pytest.param(SPEC_ONE, "<!-- - [ ] Example [AC-01] -->", MISSING_01, id="inline-comment"),
-        pytest.param(SPEC_ONE, "---\nexample: '[AC-01]'\n---", MISSING_01, id="frontmatter"),
-        pytest.param(SPEC_ONE, "    - [ ] Example [AC-01]", MISSING_01, id="indented-code"),
-        pytest.param(SPEC_ONE, "- [ ] Task\n  - Details\n    - _Requirements: AC-01_", MISSING_01, id="indirect"),
-        pytest.param(SPEC_ONE, "- [ ] Task\n## Next\n  - _Requirements: AC-01_", MISSING_01, id="detached"),
-        pytest.param(SPEC_ONE, "- [ ] Task\n- _Requirements: AC-01_", MISSING_01, id="unindented"),
+        pytest.param(SPEC_ONE, "| Task | [AC-01] |", MISSING_AT_TASKS, id="table"),
+        pytest.param(SPEC_ONE, "Mention [AC-01]\n_Requirements: AC-01_", MISSING_AT_TASKS, id="prose"),
+        pytest.param(SPEC_ONE, "> - [ ] Example [AC-01]", MISSING_AT_TASKS, id="quote"),
+        pytest.param(SPEC_ONE, "```md\n- [ ] Example [AC-01]\n```", MISSING_AT_TASKS, id="fence"),
+        pytest.param(SPEC_ONE, "~~~~md\n- [ ] Example [AC-01]\n~~~\n~~~~", MISSING_AT_TASKS, id="tilde-fence"),
+        pytest.param(SPEC_ONE, "<!--\n- [ ] Example [AC-01]\n-->", MISSING_AT_TASKS, id="comment"),
+        pytest.param(SPEC_ONE, "<!-- - [ ] Example [AC-01] -->", MISSING_AT_TASKS, id="inline-comment"),
+        pytest.param(SPEC_ONE, "---\nexample: '[AC-01]'\n---", MISSING_AT_TASKS, id="frontmatter"),
+        pytest.param(SPEC_ONE, "    - [ ] Example [AC-01]", MISSING_AT_TASKS, id="indented-code"),
+        pytest.param(SPEC_ONE, "- [ ] Task\n  - Details\n    - _Requirements: AC-01_", MISSING_AT_TASKS, id="indirect"),
+        pytest.param(SPEC_ONE, "- [ ] Task\n## Next\n  - _Requirements: AC-01_", MISSING_AT_TASKS, id="detached"),
+        pytest.param(SPEC_ONE, "- [ ] Task\n- _Requirements: AC-01_", MISSING_AT_TASKS, id="unindented"),
     ],
 )
-def test_coverage_problems(tmp_path: Path, spec: str, tasks: str, expected: str) -> None:
-    assert any(expected in message for message in _messages(tmp_path, spec, tasks))
+def test_coverage_problems(tmp_path: Path, spec: str, tasks: str, expected: list[tuple[str, int, str]]) -> None:
+    assert _findings(tmp_path, spec, tasks) == expected
 
 
 def test_violation_locations(tmp_path: Path) -> None:
@@ -135,21 +172,33 @@ def test_violation_locations(tmp_path: Path) -> None:
 @pytest.mark.parametrize(
     ("spec", "expected"),
     [
-        pytest.param("---\nstatus: planned\n---\n" + SPEC_ONE, "without a task: AC-01", id="active"),
-        pytest.param("---\nstatus: completed\n---\n", None, id="completed"),
-        pytest.param("---\nstatus: 'completed'\n---\n", None, id="quoted-status"),
-        pytest.param("---\nstatus: Completed\n---\n", None, id="status-case"),
-        pytest.param(SPEC_ONE + "status: completed\n", "without a task: AC-01", id="body-status"),
-        pytest.param("---\nstatus: [\n---\n", "invalid spec frontmatter", id="invalid-yaml"),
-        pytest.param("---\nstatus: planned\n", "invalid spec frontmatter", id="unclosed-yaml"),
+        pytest.param("---\nstatus: planned\n---\n" + SPEC_ONE, MISSING_AT_TASKS, id="active"),
+        pytest.param("---\nstatus: completed\n---\n", [], id="completed"),
+        pytest.param("---\nstatus: 'completed'\n---\n", [], id="quoted-status"),
+        pytest.param("---\nstatus: Completed\n---\n", [], id="status-case"),
+        pytest.param(SPEC_ONE + "status: completed\n", MISSING_AT_TASKS, id="body-status"),
+        pytest.param(
+            "---\nstatus: planned\n",
+            [
+                (
+                    SPEC,
+                    1,
+                    "invalid spec frontmatter: frontmatter opened with '---' is never closed by a '---' or '...' line",
+                )
+            ],
+            id="unclosed-yaml",
+        ),
     ],
 )
-def test_spec_status(tmp_path: Path, spec: str, expected: str | None) -> None:
-    messages = _messages(tmp_path, spec, "")
-    if expected is None:
-        assert messages == []
-    else:
-        assert any(expected in message for message in messages)
+def test_spec_status(tmp_path: Path, spec: str, expected: list[tuple[str, int, str]]) -> None:
+    assert _findings(tmp_path, spec, "") == expected
+
+
+def test_invalid_yaml_status_is_one_spec_finding(tmp_path: Path) -> None:
+    # The YAML parser's own wording follows the consumer's PyYAML, so only the rule-owned prefix is pinned.
+    [(file, line, message)] = _findings(tmp_path, "---\nstatus: [\n---\n", "")
+    assert (file, line) == (SPEC, 1)
+    assert message.startswith("invalid spec frontmatter: invalid YAML frontmatter at document line 3, column 1: ")
 
 
 def test_missing_spec_and_specs_before_tasks(tmp_path: Path) -> None:

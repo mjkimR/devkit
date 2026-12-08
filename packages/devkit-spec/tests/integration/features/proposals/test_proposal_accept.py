@@ -86,6 +86,15 @@ def _snapshot(root: Path, slug: str) -> dict[str, bytes]:
     return {path.relative_to(unit).as_posix(): path.read_bytes() for path in sorted(unit.rglob("*")) if path.is_file()}
 
 
+def _proposals(root: Path) -> dict[str, bytes | None]:
+    """Every entry under ``docs/proposals``: file bytes, ``None`` for a directory, so a created unit shows too."""
+    tree = root / "docs/proposals"
+    return {
+        path.relative_to(tree).as_posix(): path.read_bytes() if path.is_file() else None
+        for path in sorted(tree.rglob("*"))
+    }
+
+
 def _plan_accepts(root: Path, slug: str) -> list[dict[str, object]]:
     decisions = load_decisions(root / UNIT.format(slug=slug)).records
     return [
@@ -368,12 +377,15 @@ def test_forms_the_command_does_not_accept(tmp_path: Path, case: str) -> None:
         write(root, "docs/proposals/PROP-solo.md", "---\nid: PROP-solo\nstatus: draft\n---\n\n# Solo\n")
     else:
         _edit(proposal, "workflow: sdd-proposal\n", "")
-    before = _snapshot(root, "small")
+    # The whole Backlog, so the single-file case guards PROP-solo itself and no unit is created beside it.
+    before = _proposals(root)
+    target = f"PROP-{slug}.md" if case == "single-file" else f"PROP-{slug}/proposal.md"
+    assert before[target] is not None
 
     error = _error(_accept(root, slug, *args, "--format", "json"))
 
     assert error["code"] == "SPEC_PROPOSAL_ACCEPT_REFUSED"
-    assert _snapshot(root, "small") == before
+    assert _proposals(root) == before
     if case == "rejected":
         assert "remove it with the rejection procedure" in json.dumps(error)
 

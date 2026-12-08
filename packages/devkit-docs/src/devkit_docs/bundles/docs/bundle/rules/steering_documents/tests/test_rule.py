@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import subprocess
 from pathlib import Path
 
@@ -118,11 +119,16 @@ def test_nothing_is_reported_when_no_steering_file_is_targeted(tmp_path: Path) -
     assert check(RULE, tmp_path, files, targets=["docs/other.md"]) == []
 
 
-def test_a_staged_commit_adding_the_eleventh_file_is_reported(tmp_path: Path) -> None:
+def test_a_staged_commit_adding_the_eleventh_file_is_reported(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     from devkit_agt.features.rules.repositories.workspace.snapshot import git_snapshot, materialize_snapshot
 
     root = tmp_path / "repo"
     (root / "docs/steering").mkdir(parents=True)
+
+    # Neither these git calls nor those of `git_snapshot` follow an inherited GIT_* or find a repository above.
+    for name in [k for k in os.environ if k.startswith("GIT_")]:
+        monkeypatch.delenv(name)
+    monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path.resolve()))
 
     def git(*args: str) -> None:
         subprocess.run(["git", "-C", str(root), *args], check=True, capture_output=True)

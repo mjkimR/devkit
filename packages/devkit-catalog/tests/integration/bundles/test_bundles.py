@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 from devkit_dist.features.distribution.services.bundles import load_bundle
+from distsupport.bundle_text import bundle_reader
 from distsupport.guidance import assert_rule
 
 PACKAGE = Path(__file__).parents[3]
@@ -15,6 +16,9 @@ DEVKIT_PROJECT = tomllib.loads((PACKAGE.parent / "devkit/pyproject.toml").read_t
 
 def _bundle_root(module: str) -> Path:
     return SOURCE.joinpath(*module.split(".")) / "bundle"
+
+
+MAINTENANCE = bundle_reader(_bundle_root(ENTRY_POINTS["maintenance"]))
 
 
 @pytest.mark.parametrize("name", sorted(ENTRY_POINTS))
@@ -278,11 +282,14 @@ def test_performance_pass_resolves_cited_review_refactor_files_from_playbook_sou
     from devkit_dist.features.distribution.usecases.playbook_get import GetPlaybook
     from devkit_dist.features.distribution.usecases.sync import sync_project
 
-    raw = _description_and_body(_playbook_root("performance-pass"))[1]
-    body = _collapsed(raw)
-    assert "Run `devkit playbook get maintenance/review-refactor`." in body
-    assert "next to the returned `source.path`" in body
-    assert "`.devkit/managed/maintenance/playbooks/review-refactor/references/<file>`" in body
+    raw = MAINTENANCE.raw("playbooks/performance-pass/SKILL.md")
+    assert_rule(raw, "run `devkit playbook get maintenance/review-refactor`")
+    assert_rule(raw, "read each cited file", "`references/<file>` next to the returned `source.path`")
+    assert_rule(
+        raw,
+        "override directory without the file",
+        "read `.devkit/managed/maintenance/playbooks/review-refactor/references/<file>`",
+    )
     assert_rule(raw, "reference reading, not an invocation", "intake", "batches", "decision round")
     assert_rule(raw, "cited heading is missing", "stop the run", "report the missing section")
 
@@ -412,11 +419,11 @@ def test_test_management_references_are_bounded_and_conditional() -> None:
     root = _playbook_root("test-management")
     files = _assert_self_contained_within_budget(root, TEST_MANAGEMENT)
     assert {path.relative_to(root).as_posix() for path in root.rglob("*") if path.is_file()} == set(TEST_MANAGEMENT)
-    body = files["SKILL.md"].read_text()
-    assert "Read `references/assessment.md` before" in body
-    assert "Read `references/pytest.md` when" in body
-    assert (
-        "Read `references/execution.md` when asynchronous execution or scheduling recommendations are in scope." in body
+    body = MAINTENANCE.raw("playbooks/test-management/SKILL.md")
+    assert_rule(body, "read `references/assessment.md` before", "suite coverage", "completion gates")
+    assert_rule(body, "read `references/pytest.md` when", "consumer uses pytest")
+    assert_rule(
+        body, "read `references/execution.md` when", "asynchronous execution or scheduling recommendations are in scope"
     )
     # Structural checks complement the procedural walkthrough; they do not execute the instructions.
     for name in TEST_MANAGEMENT[1:]:

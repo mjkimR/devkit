@@ -5,33 +5,17 @@ from __future__ import annotations
 
 import json
 from collections.abc import Callable, Iterator, Mapping, Sequence
-from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
 from click.testing import CliRunner, Result
-from devkit_core.core import extensions
 from devkit_dist.cli import cli as devkit_cli
+from docs_support.active_work import install
 from docs_support.types import Write
 
 from devkit_docs.features.documents.usecases import browse
 
 CAPABILITY = "---\nid: CAP-CORE-x\ntitle: X\nsummary: The x capability.\nstatus: active\n---\n# X\n"
-
-
-@dataclass(frozen=True)
-class _Entry:
-    name: str
-    overlay: Callable[..., object] | None
-
-    @property
-    def value(self) -> str:
-        return f"tests:{self.name}"
-
-    def load(self) -> Callable[..., object]:
-        if self.overlay is None:
-            raise ImportError("no module named broken")
-        return self.overlay
 
 
 class _Unreadable(Mapping[str, Mapping[str, str]]):
@@ -49,13 +33,7 @@ class _Unreadable(Mapping[str, Mapping[str, str]]):
 
 def _install(monkeypatch: pytest.MonkeyPatch, **overlays: Callable[..., object] | None) -> None:
     """Register ``overlays`` as the status overlay group only, so devkit's own command entry points still load."""
-    entries = [_Entry(name, overlay) for name, overlay in overlays.items()]
-    real = extensions.metadata.entry_points
-
-    def entry_points(*, group: str) -> object:
-        return entries if group == browse.OVERLAY_GROUP else real(group=group)
-
-    monkeypatch.setattr(extensions.metadata, "entry_points", entry_points)
+    install(monkeypatch, group=browse.OVERLAY_GROUP, **overlays)
 
 
 def _list(workspace: Path, *args: str) -> Result:

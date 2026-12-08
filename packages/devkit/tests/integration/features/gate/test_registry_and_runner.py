@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 from devkit.advisory import ActionMode, AdvisoryError, ExitCode, Level
 from devkit_agt.features.compact import CommandInterrupted, run_command
+from devkit_agt.features.compact.usecases import execute
 from devkit_agt.features.gate import (
     BaseGate,
     GateConfigError,
@@ -302,7 +303,8 @@ class RunsCommand(BaseGate):
         return GateResult.passed()
 
 
-def test_an_interrupted_run_command_aborts_the_stage(tmp_path: Path) -> None:
+def test_an_interrupted_run_command_aborts_the_stage(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(execute, "STOP_GRACE", 0.5)  # a lingering `sleep 30` is killed without the full grace
     # CommandInterrupted is a SystemExit, which a gate calling sys.exit() turns into a failure: not this one.
     calls: list[str] = []
     registry = GateRegistry()

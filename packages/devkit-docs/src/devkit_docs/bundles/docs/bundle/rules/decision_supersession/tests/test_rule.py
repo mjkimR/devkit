@@ -3,12 +3,17 @@
 from pathlib import Path
 
 import pytest
-from devkit_agt.features.rules import match_path
+from devkit_agt.features.rules import Violation, match_path
 from devkit_agt.features.rules.services.testing import check, evaluate, load_rule, opened_files
 
 RULE = load_rule(__file__)
 OLD = "docs/decisions/old.md"
 NEW = "docs/decisions/new.md"
+
+
+def _found(violations: list[Violation]) -> list[tuple[str, int, str]]:
+    """``(file, line, message)`` of every violation, in reported order."""
+    return [(v.file, v.line, v.message) for v in violations]
 
 
 def _doc(name: str, header: str = "", body: str = "", status: str = "accepted") -> str:
@@ -35,19 +40,37 @@ def test_a_comment_after_a_partial_statement_is_not_its_text(tmp_path: Path) -> 
 
 
 @pytest.mark.parametrize(
-    "header,status",
+    "header,status,expected",
     [
-        ("superseded_by: ADR-new\n", "accepted"),
-        ("", "superseded"),
-        ("superseded_by: [ADR-new]\n", "superseded"),
-        ("superseded_by: ADR-missing\n", "superseded"),
-        ("superseded_by: null\n", "superseded"),
+        (
+            "superseded_by: ADR-new\n",
+            "accepted",
+            [
+                (4, "superseded_by is valid only with status superseded"),
+                (4, "superseded_by target ADR-new does not list ADR-old in supersedes"),
+            ],
+        ),
+        ("", "superseded", [(1, "superseded_by must name one ADR when status is superseded")]),
+        (
+            "superseded_by: [ADR-new]\n",
+            "superseded",
+            [(4, "superseded_by must name one ADR when status is superseded")],
+        ),
+        (
+            "superseded_by: ADR-missing\n",
+            "superseded",
+            [(4, "superseded_by target ADR-missing must resolve to one ADR")],
+        ),
+        ("superseded_by: null\n", "superseded", [(4, "superseded_by must name one ADR when status is superseded")]),
     ],
 )
 @pytest.mark.contract("CAP-GOV-spec-rules#whole-replacement")
-def test_invalid_whole_replacements_report_source(tmp_path: Path, header: str, status: str) -> None:
+def test_invalid_whole_replacements_report_source(
+    tmp_path: Path, header: str, status: str, expected: list[tuple[int, str]]
+) -> None:
     found = check(RULE, tmp_path, {OLD: _doc("ADR-old", header, status=status), NEW: _doc("ADR-new")})
-    assert found and all(v.rule_id == RULE.id and v.file == OLD and not v.fixable for v in found)
+    assert _found(found) == [(OLD, line, message) for line, message in expected]
+    assert all(v.rule_id == RULE.id and not v.fixable for v in found)
     assert all(v.remediation and v.line >= 1 for v in found)
 
 
@@ -64,12 +87,23 @@ def test_whole_successor_requires_reciprocal_supersedes(tmp_path: Path) -> None:
     assert [(v.file, v.line) for v in found] == [(OLD, 4)]
 
 
-@pytest.mark.parametrize("value", ["ADR-missing", "CAP-A-x", "[ADR-old, 3]", "{x: ADR-old}", "null"])
+_SHAPE = "supersedes must be one ADR ID or a list of ADR IDs"
+
+
+@pytest.mark.parametrize(
+    "value,messages",
+    [
+        ("ADR-missing", ["supersedes target 'ADR-missing' must resolve to one ADR"]),
+        ("CAP-A-x", ["supersedes target 'CAP-A-x' must resolve to one ADR"]),
+        ("[ADR-old, 3]", [_SHAPE, "supersedes target 'ADR-old' must resolve to one ADR"]),
+        ("{x: ADR-old}", [_SHAPE]),
+        ("null", [_SHAPE]),
+    ],
+)
 @pytest.mark.contract("CAP-GOV-spec-rules#replacement-targets")
-def test_invalid_supersedes_metadata(tmp_path: Path, value: str) -> None:
+def test_invalid_supersedes_metadata(tmp_path: Path, value: str, messages: list[str]) -> None:
     files = {NEW: _doc("ADR-new", f"supersedes: {value}\n"), "docs/cap.md": _doc("CAP-A-x")}
-    found = check(RULE, tmp_path, files)
-    assert found and all(v.file == NEW and v.line == 4 for v in found)
+    assert _found(check(RULE, tmp_path, files)) == [(NEW, 4, message) for message in messages]
 
 
 @pytest.mark.contract("CAP-GOV-spec-rules#reciprocity", "CAP-GOV-spec-rules#replacement-targets")
@@ -84,8 +118,10 @@ def test_missing_partial_counterparts_are_reported_on_both_sides(tmp_path: Path)
 @pytest.mark.contract("CAP-GOV-spec-rules#partial-history")
 def test_partial_pointer_must_resolve_and_target_stays_accepted(tmp_path: Path) -> None:
     files = {OLD: _doc("ADR-old", body="Superseded in part by `ADR-missing`: retries.\n", status="deprecated")}
-    found = check(RULE, tmp_path, files)
-    assert len(found) == 2 and {v.file for v in found} == {OLD}
+    assert _found(check(RULE, tmp_path, files)) == [
+        (OLD, 7, "an ADR with a partial replacement pointer must be accepted or wholly superseded"),
+        (OLD, 7, "partial superseder ADR-missing must resolve to one ADR"),
+    ]
 
 
 @pytest.mark.contract("CAP-GOV-spec-rules#canonical-identity")

@@ -44,21 +44,12 @@ def _devkit(*args: str) -> subprocess.CompletedProcess[str]:
     )
 
 
-@pytest.fixture(scope="module")
-def synced(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    root = tmp_path_factory.mktemp("synced")
-    subprocess.run(["git", "init", "-q", str(root)], check=True)
-    result = _devkit("sync", "-w", str(root))
-    assert result.returncode == 0, result.stderr
-    return root
-
-
 @pytest.mark.contract(
     "CAP-DLV-delivery-workflows#one-definition-per-classification",
     "CAP-DLV-delivery-workflows#shared-stages-are-identical",
 )
-def test_the_workflows_validate_with_roles_checked_and_shared_stages_equal(synced: Path) -> None:
-    result = _devkit("workflow", "validate", "-w", str(synced), "--format", "json")
+def test_the_workflows_validate_with_roles_checked_and_shared_stages_equal(synced_template: Path) -> None:
+    result = _devkit("workflow", "validate", "-w", str(synced_template), "--format", "json")
     assert result.returncode == 0, result.stdout + result.stderr
     report = json.loads(result.stdout)
     assert report["ok"] and report["roles_checked"], report
@@ -67,23 +58,23 @@ def test_the_workflows_validate_with_roles_checked_and_shared_stages_equal(synce
     assert "SHARED_STAGE_MISMATCH" not in result.stdout and "WORKFLOW_ROLES_UNCHECKED" not in result.stdout
 
 
-def test_every_role_is_projected_for_every_agent(synced: Path) -> None:
+def test_every_role_is_projected_for_every_agent(synced_template: Path) -> None:
     for role in ROLES:
-        assert (synced / f".devkit/managed/spec/subagents/{role}.md").is_file()
+        assert (synced_template / f".devkit/managed/spec/subagents/{role}.md").is_file()
         for pattern in AGENT_FILES:
-            assert (synced / pattern.format(role=role)).is_file(), pattern.format(role=role)
+            assert (synced_template / pattern.format(role=role)).is_file(), pattern.format(role=role)
     for role, generic in ROLE_FILES.items():
-        assert (synced / f".devkit/managed/spec/roles/{role}.md").is_file()
-        assert (synced / f".devkit/managed/docs/subagents/{generic}.md").is_file()
+        assert (synced_template / f".devkit/managed/spec/roles/{role}.md").is_file()
+        assert (synced_template / f".devkit/managed/docs/subagents/{generic}.md").is_file()
         for pattern in AGENT_FILES:
-            assert (synced / pattern.format(role=generic)).is_file(), pattern.format(role=generic)
+            assert (synced_template / pattern.format(role=generic)).is_file(), pattern.format(role=generic)
             if role != generic:
-                assert not (synced / pattern.format(role=role)).exists(), pattern.format(role=role)
+                assert not (synced_template / pattern.format(role=role)).exists(), pattern.format(role=role)
 
 
 @pytest.mark.contract("CAP-DLV-delivery-roles#spawn-by-role-file")
-def test_stage_roles_resolve_to_spec_role_files_on_their_generic_subagent(synced: Path) -> None:
-    vocabulary = discover_roles(synced, ".devkit/roles", load_receipt(synced))
+def test_stage_roles_resolve_to_spec_role_files_on_their_generic_subagent(synced_template: Path) -> None:
+    vocabulary = discover_roles(synced_template, ".devkit/roles", load_receipt(synced_template))
     assert vocabulary is not None and vocabulary.problems == ()
     for role, generic in ROLE_FILES.items():
         assert vocabulary.roles[role] == RoleContract(f".devkit/managed/spec/roles/{role}.md", generic)
@@ -92,12 +83,12 @@ def test_stage_roles_resolve_to_spec_role_files_on_their_generic_subagent(synced
 
 
 @pytest.mark.parametrize("worker", ["development-worker", "planning-worker"])
-def test_a_worker_is_projected_with_its_host_execution_contract(synced: Path, worker: str) -> None:
-    source = synced / f".devkit/managed/spec/subagents/{worker}.md"
+def test_a_worker_is_projected_with_its_host_execution_contract(synced_template: Path, worker: str) -> None:
+    source = synced_template / f".devkit/managed/spec/subagents/{worker}.md"
     assert source.is_file()
-    assert (synced / f".claude/agents/{worker}.md").is_file()
-    assert (synced / f".agents/agents/{worker}.md").is_file()
-    projection = tomllib.loads((synced / f".codex/agents/{worker}.toml").read_text(encoding="utf-8"))
+    assert (synced_template / f".claude/agents/{worker}.md").is_file()
+    assert (synced_template / f".agents/agents/{worker}.md").is_file()
+    projection = tomllib.loads((synced_template / f".codex/agents/{worker}.toml").read_text(encoding="utf-8"))
     assert set(projection) == {"name", "description", "sandbox_mode", "developer_instructions"}
     assert projection["name"] == worker
     assert projection["sandbox_mode"] == "workspace-write"
@@ -111,24 +102,26 @@ def test_a_worker_is_projected_with_its_host_execution_contract(synced: Path, wo
     assert_rule(prompt, "Codex", "`workspace-write`", "confines no path")
 
 
-def test_no_skill_is_projected_for_a_procedure_only_a_role_runs(synced: Path) -> None:
+def test_no_skill_is_projected_for_a_procedure_only_a_role_runs(synced_template: Path) -> None:
     for skill in ("spec-scout", "spec-challenge"):
-        assert not (synced / f".claude/skills/{skill}").exists(), skill
-        assert not (synced / f".agents/skills/{skill}").exists(), skill
-    assert (synced / ".claude/agents/scout.md").read_text(encoding="utf-8").count("\n## Procedure\n") == 1
+        assert not (synced_template / f".claude/skills/{skill}").exists(), skill
+        assert not (synced_template / f".agents/skills/{skill}").exists(), skill
+    assert (synced_template / ".claude/agents/scout.md").read_text(encoding="utf-8").count("\n## Procedure\n") == 1
 
 
 @pytest.mark.parametrize("workflow", WORKFLOWS)
-def test_show_renders_each_workflow(synced: Path, workflow: str) -> None:
-    result = _devkit("workflow", "show", workflow, "-w", str(synced))
+def test_show_renders_each_workflow(synced_template: Path, workflow: str) -> None:
+    result = _devkit("workflow", "show", workflow, "-w", str(synced_template))
     assert result.returncode == 0, result.stdout + result.stderr
     assert result.stdout.startswith(f"[WORKFLOW: {workflow} ")
 
 
 @pytest.mark.parametrize("workflow", WORKFLOWS)
 @pytest.mark.contract("CAP-DLV-delivery-workflows#definitions-are-authoritative")
-def test_show_reports_stage_order_checks_gates_and_returns_from_the_definition(synced: Path, workflow: str) -> None:
-    result = _devkit("workflow", "show", workflow, "-w", str(synced), "--format", "json")
+def test_show_reports_stage_order_checks_gates_and_returns_from_the_definition(
+    synced_template: Path, workflow: str
+) -> None:
+    result = _devkit("workflow", "show", workflow, "-w", str(synced_template), "--format", "json")
     assert result.returncode == 0, result.stdout + result.stderr
     shown = json.loads(result.stdout)
     data = _definition(workflow)
@@ -146,7 +139,9 @@ def test_show_reports_stage_order_checks_gates_and_returns_from_the_definition(s
 
 @pytest.mark.parametrize("workflow", ["sdd-spec-feature", "sdd-spec-bugfix"])
 @pytest.mark.contract("CAP-DLV-delivery-workflows#explicit-task-authorization")
-def test_a_spec_unit_passes_intent_without_a_gate(synced: Path, workflow: str) -> None:
+def test_a_spec_unit_passes_intent_without_a_gate(synced_template: Path, tmp_path: Path, workflow: str) -> None:
+    synced = tmp_path / "synced"
+    shutil.copytree(synced_template, synced)
     slug = workflow.removeprefix("sdd-spec-")
     created = _devkit("workflow", "new", slug, "--workflow", workflow, "--date", "2026-01-15", "-w", str(synced))
     assert created.returncode == 0, created.stderr
@@ -160,7 +155,9 @@ def test_a_spec_unit_passes_intent_without_a_gate(synced: Path, workflow: str) -
     assert "gate:plan-intent" not in step.stdout
 
 
-def test_a_proposal_unit_is_a_proposal_bundle(synced: Path) -> None:
+def test_a_proposal_unit_is_a_proposal_bundle(synced_template: Path, tmp_path: Path) -> None:
+    synced = tmp_path / "synced"
+    shutil.copytree(synced_template, synced)
     created = _devkit("workflow", "new", "idea", "--workflow", "sdd-proposal", "-w", str(synced))
     assert created.returncode == 0, created.stderr
     unit = synced / "docs/proposals/PROP-idea"
@@ -252,9 +249,9 @@ def test_the_living_spec_stage_requires_the_reconcile_check(workflow: str) -> No
 
 
 @pytest.mark.parametrize("case", ["missing", "failed", "zero", "requested-only", "off"])
-def test_proposal_sweep_controls_plan_accept(synced: Path, tmp_path: Path, case: str) -> None:
+def test_proposal_sweep_controls_plan_accept(synced_template: Path, tmp_path: Path, case: str) -> None:
     root = tmp_path / "project"
-    shutil.copytree(synced, root)
+    shutil.copytree(synced_template, root)
     unit = "docs/proposals/PROP-sweep"
 
     def run(*args: str) -> subprocess.CompletedProcess[str]:
@@ -358,9 +355,11 @@ def test_a_rejection_discards_the_planning_branch_and_never_writes_the_status() 
 
 @pytest.mark.parametrize("status", ["planned", "completed"])
 @pytest.mark.contract("CAP-DLV-delivery-workflows#explicit-task-authorization")
-def test_legacy_intent_records_remain_readable_without_migration(synced: Path, tmp_path: Path, status: str) -> None:
+def test_legacy_intent_records_remain_readable_without_migration(
+    synced_template: Path, tmp_path: Path, status: str
+) -> None:
     root = tmp_path / "legacy"
-    shutil.copytree(synced, root)
+    shutil.copytree(synced_template, root)
     created = _devkit(
         "workflow", "new", "legacy", "--workflow", "sdd-spec-feature", "--date", "2026-01-15", "-w", str(root)
     )
@@ -406,9 +405,9 @@ def test_legacy_intent_records_remain_readable_without_migration(synced: Path, t
 
 
 @pytest.mark.contract("CAP-DLV-workflow-orchestration#gates-are-enforced-by-policy-not-prose")
-def test_custom_workflow_gate_is_still_requested(synced: Path, tmp_path: Path) -> None:
+def test_custom_workflow_gate_is_still_requested(synced_template: Path, tmp_path: Path) -> None:
     root = tmp_path / "custom"
-    shutil.copytree(synced, root)
+    shutil.copytree(synced_template, root)
     definition = root / ".devkit/workflows/custom.md"
     definition.parent.mkdir(exist_ok=True)
     definition.write_text(
@@ -474,15 +473,15 @@ def test_every_spec_bundle_skill_is_named_spec_or_spec_procedure() -> None:
 
 
 @pytest.mark.contract("CAP-DLV-workflow-orchestration#agent-neutral")
-def test_the_entry_skills_are_the_same_bytes_for_every_host(synced: Path) -> None:
+def test_the_entry_skills_are_the_same_bytes_for_every_host(synced_template: Path) -> None:
     names = ("devkit-workflow", *(path.name for path in (BUNDLE / "skills").iterdir() if path.is_dir()))
-    projected = [name for name in names if (synced / f".claude/skills/{name}/SKILL.md").is_file()]
+    projected = [name for name in names if (synced_template / f".claude/skills/{name}/SKILL.md").is_file()]
     assert {"devkit-workflow", "spec"} <= set(projected)
     for name in projected:
         # Claude's native invocation setting is the one per-host difference; distribution owns it.
-        claude = (synced / f".claude/skills/{name}/SKILL.md").read_bytes()
+        claude = (synced_template / f".claude/skills/{name}/SKILL.md").read_bytes()
         neutral = claude.replace(b"\ndisable-model-invocation: true\n", b"\n", 1)
-        assert (synced / f".agents/skills/{name}/SKILL.md").read_bytes() == neutral, name
+        assert (synced_template / f".agents/skills/{name}/SKILL.md").read_bytes() == neutral, name
 
 
 def test_a_session_may_author_planned_direction_in_the_doc_first_lane() -> None:

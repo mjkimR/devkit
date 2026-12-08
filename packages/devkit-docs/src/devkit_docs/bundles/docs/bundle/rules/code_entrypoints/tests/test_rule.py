@@ -80,10 +80,25 @@ def test_only_targets_and_bearing_documents(tmp_path: Path) -> None:
     assert len(_found(check(RULE, tmp_path, targets=[USECASE]))) == 1
 
 
+def _git_env(root: Path) -> dict[str, str]:
+    """The environment without inherited ``GIT_*`` variables, with discovery stopped above ``root``."""
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    return env | {"GIT_CEILING_DIRECTORIES": str(root.resolve().parent)}
+
+
+@pytest.fixture
+def isolated_git(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Keep the git calls of ``git_snapshot`` on ``tmp_path`` whatever ``GIT_*`` the test run inherits."""
+    for name in [k for k in os.environ if k.startswith("GIT_")]:
+        monkeypatch.delenv(name)
+    monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path.resolve().parent))
+
+
 def _git(root: Path, *args: str) -> None:
-    subprocess.run(["git", "-C", str(root), *args], check=True, capture_output=True)
+    subprocess.run(["git", "-C", str(root), *args], check=True, capture_output=True, env=_git_env(root))
 
 
+@pytest.mark.usefixtures("isolated_git")
 def test_deleting_declared_code_is_caught_without_touching_the_document(tmp_path: Path) -> None:
     """A snapshot run (``check --staged``/``--ci``) reads the deletion from ``ctx.snapshot``."""
     _git(tmp_path, "init", "-q", "-b", "main")
@@ -148,6 +163,7 @@ def test_a_planned_document_keeps_only_the_declaration_checks(tmp_path: Path) ->
 
 
 @pytest.mark.contract("CAP-TRACE-code-entrypoints#planned-entrypoints")
+@pytest.mark.usefixtures("isolated_git")
 def test_a_snapshot_deletion_is_not_reported_on_a_planned_document(tmp_path: Path) -> None:
     _git(tmp_path, "init", "-q", "-b", "main")
     _git(tmp_path, "config", "user.email", "t@example.com")

@@ -1,0 +1,24 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-08T11:21:48.635621Z'
+status: completed
+summary: 'Reconcile-reviewer: targets [] holds; formal none-reasons true and bounded; marker evidence preserved; one P3 record-accuracy finding on the AC-03 loop wording'
+findings:
+- issue: The AC-03 line says the touched timing and date tests passed 20 of 20 loops on the final tree, but only the pull-request and CLI loops ran after the review-01 fixes
+  evidence: specs/2026-12/20261208-test-sweep/tasks.md Wave 3 / attempt 2 item 3; commit a5afab898 changed ten conftests, coresupport/git.py and distsupport/wheels.py after the attempt-1 loops
+  failure_condition: The record states attempt-1 tree evidence as final-tree evidence for every looped file except the pull-request and CLI files
+  suggested_action: Rerun those loops on the final tree or reword the AC-03 line to what was run
+  resolution: open
+  severity: P3
+assumptions:
+- Host projection emulated through the generic reviewer subagent; snapshot pair equal (e0d38e57d) and HEAD unchanged
+- Decision 4 narrowing of the adaptive evidence accepted as long as rule text and markers are unchanged
+unverified_areas:
+- Per-ID accounting of the 17 removed IDs checked by totals and categories only
+checks: {}
+diff_scope:
+  base: 144d24b6a2943b044adac830a317c5b91727c7eb
+  head: bd9b3adc69a4f9d0329efe16a434b43aa1b07bea
+activity_effort: medium

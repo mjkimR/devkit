@@ -15,6 +15,7 @@ import pytest
 from click.testing import CliRunner, Result
 from devkit_dist.cli import cli as devkit_cli
 from docs_support.contract import write_file, write_project
+from docs_support.sources import record_runs
 
 from devkit_docs.features.evidence.models.evidence import EvidenceIndex, EvidenceTest, InvalidLink
 from devkit_docs.features.evidence.repositories.collection import CollectionRun
@@ -77,14 +78,7 @@ def project(tmp_path: Path) -> Path:
 
 
 def _stub(monkeypatch: pytest.MonkeyPatch, index: EvidenceIndex) -> list[Path]:
-    seen: list[Path] = []
-
-    def run(root: Path, python: str) -> CollectionRun:
-        seen.append(root)
-        return CollectionRun(0, "4 tests collected", json.dumps(index.to_dict()))
-
-    monkeypatch.setattr(collect_module, "run_collection", run)
-    return seen
+    return record_runs(monkeypatch, index, output="4 tests collected")
 
 
 @pytest.fixture

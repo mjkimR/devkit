@@ -7,11 +7,23 @@ import os
 import subprocess
 from pathlib import Path
 
+from distsupport.wheels import wheel_cache, workspace_wheels
+
 ROOT = Path(__file__).resolve().parents[6]
 DOCS_RULES = ROOT / "packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules"
+PACKAGES = (
+    "packages/devkit-advisory",
+    "packages/devkit-cli",
+    "packages/devkit-core",
+    "packages/devkit-dist",
+    "packages/devkit",  # devkit-agt
+    "packages/devkit-docs",
+)
+
+__all__ = ["wheel_cache"]  # The session wheel cache fixture, shared by every xdist worker of the run.
 
 
-def test_document_only_built_wheels(tmp_path: Path) -> None:
+def test_document_only_built_wheels(tmp_path: Path, wheel_cache: Path) -> None:
     env = {k: v for k, v in os.environ.items() if not k.startswith(("DEVKIT_", "PYTHONPATH", "VIRTUAL_ENV"))}
 
     def run(*args: str, cwd: Path = tmp_path) -> str:
@@ -19,13 +31,11 @@ def test_document_only_built_wheels(tmp_path: Path) -> None:
         assert result.returncode == 0, result.stdout + result.stderr
         return result.stdout
 
-    wheels = tmp_path / "wheels"
-    for package in ["devkit-advisory", "devkit-cli", "devkit-core", "devkit-dist", "devkit-agt", "devkit-docs"]:
-        run("uv", "build", "--package", package, "--wheel", "--out-dir", str(wheels), cwd=ROOT)
+    wheels = workspace_wheels(ROOT, PACKAGES, tmp_path / "wheels", cache=wheel_cache, env=env)
     venv = tmp_path / "venv"
     run("uv", "venv", str(venv))
     python = str(venv / "bin/python")
-    run("uv", "pip", "install", "--python", python, *map(str, wheels.glob("*.whl")))
+    run("uv", "pip", "install", "--python", python, *map(str, wheels))
     run(
         python,
         "-c",

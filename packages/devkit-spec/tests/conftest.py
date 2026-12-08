@@ -3,6 +3,9 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+from coresupport.git import isolated_git as isolated_git
+from coresupport.git import isolated_git_session as isolated_git_session
+from spec_support.delivery import committed_synced_template as committed_synced_template
 from spec_support.delivery import synced_template as synced_template
 from spec_support.types import Write
 

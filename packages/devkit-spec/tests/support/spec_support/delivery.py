@@ -33,13 +33,31 @@ def _cli(root: Path, *args: str) -> str:
     return res.stdout
 
 
-@pytest.fixture(scope="module")
+@pytest.fixture(scope="session")
 def synced_template(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    """A Git repository after ``devkit sync``, built once per session; read it or copy it, never write into it."""
     root = tmp_path_factory.mktemp("synced-integration")
     subprocess.run(["git", "init", "-q", "-b", "main", str(root)], check=True)
     res = _devkit("sync", "-w", str(root))
     assert res.returncode == 0, res.stderr
     return root
+
+
+@pytest.fixture(scope="session")
+def committed_synced_template(tmp_path_factory: pytest.TempPathFactory, synced_template: Path) -> Path:
+    """A synced repository whose ``main`` commits its complete synchronized state; copy it with ``_copy_repo``."""
+    repo = _make_synced_repo(tmp_path_factory.mktemp("committed-synced"), synced_template)
+    _cli(repo, "sync")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "track complete synchronized projections")
+    return repo
+
+
+def _copy_repo(template: Path, tmp_path: Path) -> Path:
+    """Copy a template repository without linked worktrees to ``tmp_path / "repo"``; its Git metadata needs no repair."""
+    repo = tmp_path / "repo"
+    shutil.copytree(template, repo, symlinks=True)
+    return repo
 
 
 def _make_synced_repo(tmp_path: Path, template: Path, *, extra_config: str = "") -> Path:

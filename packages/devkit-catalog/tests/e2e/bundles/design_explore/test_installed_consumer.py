@@ -9,13 +9,20 @@ from pathlib import Path
 
 import pytest
 import yaml
+from distsupport.guidance import assert_rule
+from distsupport.wheels import session_cache_dir, workspace_wheels
 
 ROOT = Path(__file__).resolve().parents[6]
+PACKAGES = tuple(
+    f"packages/{name}" for name in ("devkit-advisory", "devkit-cli", "devkit-core", "devkit-dist", "devkit-catalog")
+)
 ROLES = ("solution-explorer", "reference-researcher", "design-critic")
 
 
 @pytest.mark.contract("CAP-DLV-design-exploration#opt-in-entry", "CAP-DLV-design-exploration#independent-lifecycle")
-def test_installed_design_exploration_without_delivery_packages(tmp_path: Path) -> None:
+def test_installed_design_exploration_without_delivery_packages(
+    tmp_path: Path, tmp_path_factory: pytest.TempPathFactory
+) -> None:
     env = {
         key: value for key, value in os.environ.items() if not key.startswith(("DEVKIT_", "PYTHONPATH", "VIRTUAL_ENV"))
     }
@@ -25,13 +32,11 @@ def test_installed_design_exploration_without_delivery_packages(tmp_path: Path) 
         assert result.returncode == 0, result.stdout + result.stderr
         return result.stdout
 
-    wheels = tmp_path / "wheels"
-    for package in ("devkit-advisory", "devkit-cli", "devkit-core", "devkit-dist", "devkit-catalog"):
-        run("uv", "build", "--package", package, "--wheel", "--out-dir", str(wheels), cwd=ROOT)
+    wheels = workspace_wheels(ROOT, PACKAGES, tmp_path / "wheels", cache=session_cache_dir(tmp_path_factory), env=env)
     venv = tmp_path / "venv"
     run("uv", "venv", str(venv))
     python = str(venv / "bin/python")
-    run("uv", "pip", "install", "--python", python, *map(str, wheels.glob("*.whl")))
+    run("uv", "pip", "install", "--python", python, *map(str, wheels))
     run(
         python,
         "-c",
@@ -61,12 +66,15 @@ def test_installed_design_exploration_without_delivery_packages(tmp_path: Path) 
         assert (skill / relative).is_file()
     # The response procedure and local author assignment ship in the built wheel without a new role.
     orchestration = (skill / "references/orchestration.md").read_text()
-    assert "Optional critique response" in orchestration
-    assert "at most one author response per affected candidate" in orchestration
-    assert "missing author coverage" in orchestration
-    assert "reasoned disposition" in orchestration
-    assert "Response assignment" in (skill / "roles/solution-explorer.md").read_text()
-    assert "no automatic further critic reply" in (skill / "roles/design-critic.md").read_text()
+    assert_rule(orchestration, "## optional critique response")
+    assert_rule(orchestration, "one critic pass", "at most one author response", "per affected candidate")
+    assert_rule(orchestration, "cannot return", "missing author coverage", "invent no author reply")
+    assert_rule(orchestration, "selected objection", "reasoned disposition", "preserved constraints")
+    explorer = (skill / "roles/solution-explorer.md").read_text()
+    assert_rule(explorer, "## response assignment")
+    assert_rule(explorer, "assigned a response", "follow response assignment")
+    critic = (skill / "roles/design-critic.md").read_text()
+    assert_rule(critic, "author response", "no automatic further critic reply", "decision-changing question")
     cli("add", "command-design")
     other = consumer / ".devkit/managed/command-design"
     assert other.is_dir()

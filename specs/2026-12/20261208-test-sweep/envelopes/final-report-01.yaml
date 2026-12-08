@@ -1,0 +1,19 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-08T11:28:00.101459Z'
+status: completed
+summary: Three green waves (T-01..T-32) apply the code-sweep test findings; review-01 seven P3 fixed and reverified; reconcile resolved with no Living Spec change; full suite 8307 passed 17 skipped, 150.1 s wall (baseline 8324/17, 207.5 s), -17 accounted test by test
+findings: []
+assumptions:
+- F1.3 is in scope under decision 2 by Host ruling (T-32); the root pyright extraPaths entry is a Host-accepted declared-scope note
+- Three relocated unit tests are recorded scope extensions on T-15, T-17 and T-23
+- The replay script traceback, a possible duplicate RULE-id-convention message, one load-flake candidate and a wave leaf interference are open feedback in this unit; the second load-flake candidate the Host named is not identifiable from the committed records
+checks:
+  tests: PASS just test all 8307 passed 17 skipped; just test-dist 1406; just rules-test 26/26; just test-e2e 416 passed 13 skipped; just viewer test 229; 20-run loops 10 groups 20/20
+  build: PASS just check; devkit sync --check; devkit generated check
+  lint: PASS just lint-check; devkit rules check; devkit rules check --ci --base 144d24b6a
+diff_scope:
+  base: 144d24b6a2943b044adac830a317c5b91727c7eb
+  head: b973e4692f6929930394fbde9b52257c4e9f6445

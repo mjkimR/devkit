@@ -10,7 +10,7 @@ from devkit_agt.features.rules import RuleContext, Violation, evaluate_rules
 from devkit_agt.features.rules.services.testing import check, load_rule, write_files
 
 RULE = load_rule(__file__)
-TODAY = date.today().isoformat()
+TODAY = "2026-03-14"  # the date the fix reads as today in every test here, never the real one
 CONFIG = ".devkit/config.toml"
 PATH_ISSUE = "Invalid partition path: "
 
@@ -23,6 +23,18 @@ def _found(violations: list[Violation]) -> list[tuple[str, int, str]]:
 def _namespaces(*names: str) -> str:
     """``.devkit/config.toml`` registering a namespace per name, with source path ``packages/<name>``."""
     return "".join(f'[[tool.docs.namespaces]]\nname = "{name}"\npath = "packages/{name}"\n\n' for name in names)
+
+
+class _FrozenDate(date):
+    @classmethod
+    def today(cls) -> _FrozenDate:
+        return cls.fromisoformat(TODAY)
+
+
+@pytest.fixture(autouse=True)
+def _frozen_today(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Pin the ``created_at`` the fix writes, so a run across midnight cannot see two dates."""
+    monkeypatch.setattr("devkit_docs.features.governance.usecases.spec_format.date", _FrozenDate)
 
 
 def test_required_frontmatter(tmp_path: Path) -> None:

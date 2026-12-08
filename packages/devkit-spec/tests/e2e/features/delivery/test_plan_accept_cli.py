@@ -100,18 +100,6 @@ def test_accept_cli_commits_and_merges_exact_reviewed_plan(pending, mode, newlin
     assert payload["continuation"]["handoff_authorized"] is (mode == "accept_and_handoff")
 
 
-def test_accept_cli_refuses_invalid_mode(pending):
-    repo, planning = pending
-    before = git(repo, "show-ref")
-    result = CliRunner().invoke(
-        proposal_group,
-        ["accept-plan", "idea", "--by", "user", "--mode", "invalid_mode", "-w", str(repo)],
-    )
-    assert result.exit_code == 2
-    assert "Invalid value for '--mode'" in result.output
-    assert git(repo, "show-ref") == before and planning.exists()
-
-
 @pytest.mark.parametrize("output_format", ["json", "text"])
 @pytest.mark.contract("CAP-DLV-delivery-workflows#decision-boundaries-and-authority")
 def test_accept_cli_uses_plan_accept_auto_when_development_remains_ask(pending, output_format):
@@ -433,6 +421,7 @@ def test_a_question_recorded_at_direction_handoff_holds_the_composed_acceptance(
         (["accept-plan", "idea", "--by", "user"], "Missing option '--mode'"),
         (["accept-plan", "idea", "--mode", "accept_only"], "Missing option '--by'"),
         (["accept-plan", "idea", "--by", "other", "--mode", "accept_only"], "Invalid value for '--by'"),
+        (["accept-plan", "idea", "--by", "user", "--mode", "invalid_mode"], "Invalid value for '--mode'"),
         (
             ["accept-plan", "idea", "--by", "user", "--mode", "accept_and_handoff", "--effort", "extreme"],
             "Invalid value for '--effort'",

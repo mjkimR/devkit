@@ -1,0 +1,22 @@
+kind: worker
+stage: build-verify
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-08T09:47:57.985512Z'
+status: failed
+summary: 'Specify done (spec ACs, plan, 3-wave graph). Wave 1 (T-01..T-21) implemented by 21 leaves plus a T-13 repair; all leaf exit checks passed; committed in a839ba408 and 98ceeac3c with a held handoff entry. Sync outputs: .devkit/installation.json (sync output). Orchestrator added root pyright extraPaths for coresupport. Wave 1 check tier, waves 2-3 (T-22..T-31), review, reconcile and final verification not done.'
+findings: []
+checks:
+  sync_start: PASS exit=0
+  baseline_full: PASS 8324 passed 17 skipped 206.21s
+  wave1_leaf_exits: PASS all 21
+  wave1_tier: SKIP turn ended before it ran
+diff_scope:
+  base: ''
+  head: 98ceeac3c6d9dab7144dbe09a8878dbb6a164071
+problem:
+  cause: Harness required the run to end (handback enforced) after wave 1 returned, before the wave 1 check tier and waves 2-3
+  attempts:
+  - Committed all wave 1 leaf work in admitted paths and recorded Wave 1 attempt 1 as held
+  recovery: 'Start a new development-worker turn: run the wave 1 tier (lint, check, affected tests, changed e2e, rerun scratch/T-07/compare.py), record a green attempt, then dispatch wave 2 per tasks.md'
+activity_effort: medium

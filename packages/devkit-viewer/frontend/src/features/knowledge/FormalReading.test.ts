@@ -4,7 +4,6 @@ import KnowledgeViews from './KnowledgeViews.svelte';
 import SddViewer from '../../SddViewer.svelte';
 import { parseBlob } from '../../api/documents';
 import { formalArea, isFormal } from '../../api/identity';
-import { readFileSync } from 'node:fs';
 import type { RepositoryDataSource } from '../../api/repository';
 import { openFile } from '../../testing/files';
 import { testSource } from '../../testing/source';
@@ -365,20 +364,176 @@ it(
 	}
 );
 
+/**
+ * Frozen excerpts of five repository documents (2026-12-08): their frontmatter as written, and the body structure the
+ * reading test follows (headings, tables, code-span and bracket identities, relative links). The test proves how the
+ * viewer reads formal documents of these shapes, so it does not depend on the live prose.
+ */
+const retained = {
+	capability: [
+		'docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md',
+		[
+			'---',
+			'id: CAP-DIST-sync-and-transactions',
+			'title: "Synchronization & Transactions"',
+			'summary: "Transactional deployment, canonical receipts and effective shared/local configuration."',
+			'area: distribution',
+			'status: active',
+			'entrypoints:',
+			'  - packages/devkit-dist/src/devkit_dist/features/distribution/usecases/sync.py',
+			'  - packages/devkit-dist/src/devkit_dist/features/distribution/services/installation/',
+			'created_at: 2026-10-17',
+			'usecases:',
+			'  - UC-snapshot-bundle-sources',
+			'---',
+			'',
+			'# [CAP-DIST-sync-and-transactions] Synchronization and Transactions',
+			'',
+			'## 1. The Installation Receipt (`.devkit/installation.json`)',
+			'',
+			'The receipt is the single record of the installed state, committed to Git, `schema = 1`.',
+			'An override of an asset is owned by `CAP-DIST-workspace-ownership`.',
+			'',
+			'## 2. Asset Selection Model',
+			'',
+			'For how availability, requested selection, conceptual assets, projected paths and receipt evidence relate, read',
+			'`DOMAIN-bundle-selection-and-installation`. Selection and receipt',
+			'contracts remain in this capability.',
+			'',
+			'A bundle that declares `auto_select` (`CAP-DIST-manifest-spec`) is also **selected**',
+			'([below](#unselected-and-auto-selected-bundles)).',
+			'',
+			'### Unselected and auto-selected bundles',
+			'',
+			'An unselected bundle is no longer installed.',
+			'',
+			'## 3. Transaction Safety Guarantees',
+			'',
+			'For how a managed file becomes a directory or the reverse, read',
+			'`DESIGN-distribution-file-directory-replacement`; it explains implementation while this section',
+			'retains eligibility, safety and recovery authority.',
+			'',
+			'6. **Recovery**: a later `sync` that finds the journal stops with `TRANSACTION_PENDING` (fix: `devkit recover`).',
+			'',
+			'See the [reference](../../development/reference/distribution.md#sync-output-and-notices).',
+			''
+		].join('\n')
+	],
+	detail: [
+		'docs/designs/distribution/DESIGN-distribution-file-directory-replacement/design.md',
+		[
+			'---',
+			'id: DESIGN-distribution-file-directory-replacement',
+			'title: "File/directory replacement: the transaction mechanism"',
+			'status: active',
+			'area: distribution',
+			'summary: "Explains preflight, journal evidence, forward ordering and rollback for distribution file and directory replacement."',
+			'aliases: [DESIGN-distribution-transactions]',
+			'related_capabilities: [CAP-DIST-sync-and-transactions]',
+			'entrypoints:',
+			'  - packages/devkit-dist/src/devkit_dist/features/distribution/services/installation/transaction.py',
+			'---',
+			'',
+			'# [DESIGN-distribution-file-directory-replacement] File/directory replacement: the transaction mechanism',
+			'',
+			'## Preflight and the change set',
+			'',
+			'In [transaction.py](../../../../packages/devkit-dist/src/devkit_dist/features/distribution/services/installation/transaction.py),',
+			'`require_writable` checks each planned write against the owned paths this change set removes.',
+			'The exact refusal conditions belong to `CAP-DIST-sync-and-transactions` §3.',
+			'',
+			'## Forward application',
+			'',
+			'`apply_changes` first calls `require_writable`, then orders the changes so that deletions come before writes.',
+			'',
+			'## Authority boundary',
+			'',
+			'`CAP-DIST-sync-and-transactions` §3 owns eligibility, admissible replacements, safety and recovery guarantees.',
+			'`ARCH-05-4-distribution-components` §3 locates the installation service that implements them.',
+			''
+		].join('\n')
+	],
+	bundleDomain: [
+		'docs/domain/distribution/DOMAIN-bundle-selection-and-installation.md',
+		[
+			'---',
+			'id: DOMAIN-bundle-selection-and-installation',
+			'title: "Bundle selection and installation"',
+			'status: active',
+			'area: distribution',
+			'summary: "Relates available bundles, requested selection, conceptual assets, projected paths and receipt evidence."',
+			'related_capabilities: [CAP-DIST-content-packages, CAP-DIST-sync-and-transactions, CAP-DIST-manifest-spec, CAP-DIST-agent-projections]',
+			'related_designs: [DESIGN-distribution-file-directory-replacement]',
+			'---',
+			'',
+			'# [DOMAIN-bundle-selection-and-installation] Bundle selection and installation',
+			'',
+			'## Relationship overview',
+			'',
+			'| Concept | Relationship | Owner |',
+			'| --- | --- | --- |',
+			'| Available bundle | Supplies assets and presets that selection can request | `CAP-DIST-content-packages` and `CAP-DIST-manifest-spec` |',
+			'| Requested selection | Determines the selected assets and agent targets applied by sync | `CAP-DIST-sync-and-transactions` §2 |',
+			'| Installation receipt | Records the applied selection, asset paths and installed file evidence | `CAP-DIST-sync-and-transactions` §1 |',
+			'',
+			'## Update triggers',
+			'',
+			'- `CAP-DIST-sync-and-transactions` §2 changes the selection inputs.',
+			''
+		].join('\n')
+	],
+	deliveryDomain: [
+		'docs/domain/delivery/DOMAIN-delivery-relationships.md',
+		[
+			'---',
+			'id: DOMAIN-delivery-relationships',
+			'title: "Delivery relationships"',
+			'status: active',
+			'area: delivery',
+			'summary: "Distinguishes proposal and spec identity, milestone membership, Unit prerequisites and provenance."',
+			'related_capabilities: [CAP-DOCS-document-model, CAP-DLV-proposal-handoff, CAP-DLV-spec-bundles]',
+			'---',
+			'',
+			'# [DOMAIN-delivery-relationships] Delivery relationships',
+			'',
+			'## Relationship overview',
+			'',
+			'| Relationship | Question it answers | Owner |',
+			'| --- | --- | --- |',
+			'| Milestone membership | Which milestone groups this proposed work | `CAP-DOCS-document-model` §3.3 owns the grammar. |',
+			''
+		].join('\n')
+	],
+	operations: [
+		'docs/operations/OPS-distribution-sync.md',
+		[
+			'---',
+			'id: OPS-distribution-sync',
+			'title: "Distribution sync diagnosis and routing"',
+			'status: active',
+			'summary: "Classifies distribution sync symptoms and evidence and routes to existing action owners."',
+			'---',
+			'',
+			'# [OPS-distribution-sync] Distribution sync diagnosis and routing',
+			'',
+			'## Routing',
+			'',
+			'| Symptom or state | Discriminating evidence | Next useful owner |',
+			'| --- | --- | --- |',
+			'| Interrupted sync reports `TRANSACTION_PENDING` | A pending synchronization journal is reported | `CAP-DIST-sync-and-transactions` §3 Recovery owns eligibility. The [error reference](../development/reference/distribution.md#error-codes) maps the code. |',
+			'',
+			'## Update triggers',
+			'',
+			'- `CAP-DIST-sync-and-transactions` Recovery or Readiness Gate changes.',
+			''
+		].join('\n')
+	]
+} as const;
+
 it('reads the four retained formal documents and their real capability ingress through Files', async () => {
-	const capability = 'docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md';
-	const detail =
-		'docs/designs/distribution/DESIGN-distribution-file-directory-replacement/design.md';
-	const bundleDomain = 'docs/domain/distribution/DOMAIN-bundle-selection-and-installation.md';
-	const deliveryDomain = 'docs/domain/delivery/DOMAIN-delivery-relationships.md';
-	const operations = 'docs/operations/OPS-distribution-sync.md';
-	const paths = [capability, detail, bundleDomain, deliveryDomain, operations];
-	const files = Object.fromEntries(
-		paths.map((path) => [
-			path,
-			readFileSync(new URL('../../../../../../' + path, import.meta.url), 'utf-8')
-		])
-	);
+	const paths = Object.values(retained).map(([path]) => path);
+	const [capability, detail, bundleDomain, deliveryDomain, operations] = paths;
+	const files: Record<string, string> = Object.fromEntries(Object.values(retained));
 	const documents = paths.map((path) => parseBlob(path, files[path], 'utf-8'));
 	expect(documents.slice(1).map((doc) => [doc.meta.id, isFormal(doc), formalArea(doc)])).toEqual([
 		['DESIGN-distribution-file-directory-replacement', true, 'distribution'],

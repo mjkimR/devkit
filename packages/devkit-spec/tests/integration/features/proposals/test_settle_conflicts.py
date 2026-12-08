@@ -289,8 +289,9 @@ def test_a_rename_is_left_as_a_conflict_type(merge: Merge) -> None:
     )
     settled = SettleConflictsUseCase().execute(root)
     assert settled.settled == []
-    assert all(item.reason == "conflict-type" for item in settled.unsettled), settled.unsettled
-    assert settled.remaining
+    # Git's rename detection carries the conflict to the new name; the command leaves it there for the Host.
+    assert settled.unsettled == [UnsettledPath(path=new, reason="conflict-type")]
+    assert settled.remaining is True
 
 
 @pytest.mark.contract("CAP-DLV-proposal-handoff#settlement-report")

@@ -13,10 +13,9 @@ import pytest
 from click.testing import CliRunner, Result
 from devkit_dist.cli import cli as devkit_cli
 from docs_support.contract import write_file, write_project
+from docs_support.sources import record_runs
 
 from devkit_docs.features.evidence.models.evidence import EvidenceIndex, EvidenceTest
-from devkit_docs.features.evidence.repositories.collection import CollectionRun
-from devkit_docs.features.evidence.usecases import collect as collect_module
 
 PATH = "docs/capabilities/p/CAP-P-p.md"
 CAP_P = """\
@@ -51,9 +50,7 @@ INDEX = EvidenceIndex(
 def project(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     root = write_project(tmp_path / "project", capabilities=False)
     write_file(root, PATH, CAP_P)
-    monkeypatch.setattr(
-        collect_module, "run_collection", lambda root, python: CollectionRun(0, "3", json.dumps(INDEX.to_dict()))
-    )
+    record_runs(monkeypatch, INDEX, output="3")
     return root
 
 

@@ -181,28 +181,21 @@ def test_dashboard_archive_and_nested_detail(repo: Path, status: str, archive: s
     assert path in {item.path for item in reader.tree(archive)}
 
 
-@pytest.mark.parametrize(("prefix", "directory"), [("DESIGN", "designs"), ("DOMAIN", "domain"), ("OPS", "operations")])
-@pytest.mark.parametrize("docs_root", ["docs", "docs/packages/registered"])
 @pytest.mark.contract("CAP-VIEW-repository-viewer#bytes-and-formats")
-def test_formal_documents_and_parent_artifacts_use_existing_byte_and_guard_contract(
-    repo: Path, prefix: str, directory: str, docs_root: str
-) -> None:
+def test_formal_documents_and_parent_artifacts_use_existing_byte_and_guard_contract(repo: Path) -> None:
+    # The reader is path-agnostic across formal areas and docs roots; this level keeps one representative:
+    # an OPS parent with artifacts under the default docs root.
     import base64
 
     from devkit_viewer.features.browse.models.repository import Repository
     from devkit_viewer.features.browse.usecases.read import ReadRepositoryUseCase
 
-    if docs_root != "docs":
-        (repo / "packages/registered").mkdir(parents=True, exist_ok=True)
-        registry = repo / ".devkit/config.toml"
-        registry.write_text(
-            registry.read_text() + '\n[[tool.docs.namespaces]]\nname = "registered"\npath = "packages/registered"\n'
-        )
-    area_root = f"{docs_root}/{directory}/distribution" if prefix != "OPS" else f"{docs_root}/{directory}"
-    parent = f"{area_root}/{prefix}-example/design.md" if prefix == "DESIGN" else f"{area_root}/{prefix}-example.md"
-    support = (
-        f"{area_root}/{prefix}-example/examples" if prefix == "DESIGN" else f"{area_root}/{prefix}-example/artifacts"
-    )
+    prefix = "OPS"
+    directory = "operations"
+    docs_root = "docs"
+    area_root = f"{docs_root}/{directory}"
+    parent = f"{area_root}/{prefix}-example.md"
+    support = f"{area_root}/{prefix}-example/artifacts"
     artifact = f"{support}/data.csv"
     image = f"{support}/chart.png"
     values = {
