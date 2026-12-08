@@ -1,12 +1,12 @@
 ---
 id: PROP-wave-verification-tiers
-title: Tiered verification between waves
-summary: Between waves, run fast checks and only the e2e tests the wave added or changed, and allow a handoff to carry pre-declared or recorded failing tests to the next wave, with the final wave fully green.
+title: Finer wave splits and tiered verification between waves
+summary: Split waves as finely as disjoint write scopes allow, size proposals by waves only, and between waves run fast checks and only the e2e tests the wave added or changed, and allow a handoff to carry pre-declared or recorded failing tests to the next wave, with the final wave fully green.
 status: draft                         # draft | reviewing | accepted
 created_at: 2026-12-08
 target_area: delivery/
 priority: high                        # critical | high | medium | low
-size: M                               # advisory estimate, gates nothing: S | M | L | XL (bundles and dependent waves)
+size: L                               # advisory estimate, gates nothing: S | M | L | XL (bundles and dependent waves)
 planning_effort: low                  # low | medium | high (hint for Planning)
 dev_effort: medium                    # low | medium | high (hint for Development)
 boundaries:
@@ -18,7 +18,7 @@ task_kind: feature                    # feature | bugfix: the spec follows sdd-s
 workflow: sdd-proposal
 ---
 
-# [PROP-wave-verification-tiers] Tiered verification between waves
+# [PROP-wave-verification-tiers] Finer wave splits and tiered verification between waves
 
 ## 1. Background & Hypothesis
 
@@ -51,6 +51,18 @@ Agreed direction (user, 2026-12-08):
    their IDs. The handoff passes the list of expected failures to the next wave's leaves, which do not fix them.
 3. **Final wave**: fully green on the complete check set before the final change report and integration; nothing
    else about integration, Host acceptance or the batch test run changes.
+4. **Split finer** (user, 2026-12-08): the activity orchestrator splits a wave as finely as disjoint write scopes
+   allow (a module or a few files per leaf is fine) and also delegates exploration and check runs to leaves, instead
+   of stopping at natural coarse boundaries (package, backend/frontend/docs). Observed in SPEC-code-cleanup and
+   SPEC-viewer-reduction: five and three leaves, one per package or layer; no guidance caps the count, but none asks
+   for finer splits, and each leaf carries a fixed procedure cost (literal paths, output-collision comparison,
+   post-run attribution) that rewards fewer leaves. The owner's lightweight `/orchestrate` skill (parallelize
+   independent tasks, keep write scopes disjoint, delegate execution, keep conclusions) split more aggressively in
+   practice; see PROP-orchestration-guidance for absorbing it.
+5. **Size by waves only**: `size` stops counting independent bundles, which anchors planners to the `M` default of
+   "two or three bundles". Proposed bands: `S` one wave with one leaf, `M` one wave, `L` two or three dependent
+   waves, `XL` four or more dependent waves (including a single serial migration). Leaf count is left to the
+   orchestrator.
 
 ## 2. Technical Spike Questions
 
@@ -64,6 +76,11 @@ Agreed direction (user, 2026-12-08):
 - **Q3**: How does case (2b) prove "outside every later wave's assigned paths" for a failing test whose subject
   code is shared? Proposed: compare the failing test file and the source files it exercises against later
   `_Boundary:` paths; when unsure, it is not (2b) and holds.
+- **Q5**: Which parts of the per-leaf procedure (waves steps 2 and 4: canonical path comparison, reserved outputs,
+  union attribution) can be lighter for many small leaves without losing the outside-scope detection, so finer
+  splits do not cost the orchestrator more context than they save?
+- **Q6**: Does `CAP-DLV-proposal-planning#advisory-execution-estimate` keep any bundle notion after the size change,
+  and do existing drafts' labels need relabeling?
 - **Q4**: Does the final-wave full check need anything new when the plan has one wave? (Expected: no; a one-wave
   activity is its own final wave.)
 
@@ -77,6 +94,10 @@ Agreed direction (user, 2026-12-08):
 - **Bundle (`devkit-spec`, `spec` bundle)**: `spec-orchestrate` "Waves within one activity" steps 5 and 6,
   `references/recovery.md`, `spec-delegate` payload for `implementer` (pass the expected-failure list), and the
   `development-worker` contract where it lists the checks between waves.
+- **Splitting and size**: `spec-orchestrate` "Waves within one activity" step 3 and the `development-worker` and
+  `spec-tasks` guidance (split as finely as disjoint scopes allow; delegate exploration and checks);
+  `CAP-DLV-proposal-planning#advisory-execution-estimate` and the size table in the `spec` skill's Backlog reference
+  and the proposal template comment.
 - **Code**: `devkit spec wave check` and the shared Markdown scanner only if Q1 adds a journal status; the recovery
   script in `recovery.md` likewise.
 - **Unchanged**: integration gates, Host acceptance, the batch test run, CI, and final verification at
