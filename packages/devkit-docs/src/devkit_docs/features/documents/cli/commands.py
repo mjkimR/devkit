@@ -56,10 +56,10 @@ from devkit_docs.features.documents.usecases.browse import (
     ReferenceDocumentsUseCase,
     ResolveDocumentsUseCase,
     ResolvedRule,
-    _feedback_fields,
-    _overlay_fields,
-    _proposal_fields,
-    _shown_status,
+    feedback_fields,
+    overlay_fields,
+    proposal_fields,
+    shown_status,
 )
 
 WORKSPACE = workspace_option()
@@ -300,14 +300,14 @@ def list_cmd(
                 "documents": [
                     _present(
                         document.to_dict()
-                        | _overlay_fields(document, overlays)
+                        | overlay_fields(document, overlays)
                         | {
                             "namespace": scope.namespace_of(document),
                             "historical": historical[document.path],
                             "tasks": tasks[document.path],
                         }
-                        | _proposal_fields(document)
-                        | _feedback_fields(document)
+                        | proposal_fields(document)
+                        | feedback_fields(document)
                         | (
                             {"active_work": [item.to_dict() for item in work.of(document.id)]}
                             if work is not None
@@ -326,13 +326,13 @@ def list_cmd(
                     "DOCUMENT",
                     document.id,
                     kind=document.kind,
-                    status=_shown_status(document, overlays),
+                    status=shown_status(document, overlays),
                     path=document.path,
-                    **{key: value for key, value in _overlay_fields(document, overlays).items() if key != "status"},
+                    **{key: value for key, value in overlay_fields(document, overlays).items() if key != "status"},
                     **({"active_work": ",".join(item.id for item in work.of(document.id))} if work is not None else {}),
                     **({"tasks": tasks[document.path]} if document.kind == "spec" else {}),
-                    **_proposal_fields(document),
-                    **_feedback_fields(document),
+                    **proposal_fields(document),
+                    **feedback_fields(document),
                     **scope.fields(document),
                     title=document.title,
                 )

@@ -61,7 +61,7 @@ entries; see `PLAN-code-cleanup` section 1).
   - _Exit-Check: just test-affected --base 640cebe0e_
 
 ## Wave 4
-- [ ] [T-09] Public names for D5 (browse helpers) and SP16 (entrypoints option validation in the use case); the orchestrator edits the matching `usecase_exceptions` entries of `.devkit/architecture.toml` (Host-authorized, decision 5)
+- [x] [T-09] Public names for D5 (browse helpers) and SP16 (entrypoints option validation in the use case); the orchestrator edits the matching `usecase_exceptions` entries of `.devkit/architecture.toml` (Host-authorized, decision 5)
   - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/documents/`, `packages/devkit-docs/tests/integration/features/documents/`, `packages/devkit-docs/tests/unit/features/documents/`, `packages/devkit-spec/src/devkit_spec/features/entrypoints/`, `packages/devkit-spec/tests/integration/features/entrypoints/`, `packages/devkit-spec/tests/unit/features/entrypoints/`
   - _Requirements: AC-09_
   - _Depends-On: T-08_
@@ -99,3 +99,13 @@ Starting HEAD 6ce02447c; observed base 640cebe0e; task T-08.
 3. Checks run and results: `just lint-check` exit 0; `just check` exit 0; `just test-affected --base 6ce02447c --tier all` mode=full 8280 passed, 17 skipped. Only one `AGENT_INVOCATION =` definition remains, and no reference to the old module outside history.
 4. Remaining issues: none.
 5. Next-wave inputs, disposition and any user question: release T-09. No user question.
+
+### Wave 4 / attempt 1 — green
+
+Starting HEAD b3ffd0c89; observed base 640cebe0e; task T-09.
+
+1. Changes by file and task: T-09 (executed serially by the orchestrator) D5: `browse.py` helpers `proposal_fields`, `feedback_fields`, `shown_status` and `overlay_fields` lose their underscore and `documents/cli/commands.py` imports the public names. SP16: `DeriveEntrypointsUseCase.execute` takes `every` and validates the option combination itself; `entrypoints/cli/commands.py` no longer imports `_check_options`. Orchestrator, Host-authorized: the four browse `usecase_exceptions` targets in `.devkit/architecture.toml` name the public helpers, and the `_check_options` exception is removed.
+2. Plan deviations and reasons: the option check now runs inside the use case, after the CLI's paging check and workspace resolution, so an input that is wrong in several ways reports the paging or workspace error first; each single error is unchanged.
+3. Checks run and results: `uv run devkit rules check` 0 errors; `just lint-check` exit 0; `just check` exit 0; `just test-affected --base b3ffd0c89 --tier all` 3770 passed.
+4. Remaining issues: none.
+5. Next-wave inputs, disposition and any user question: all waves released; next is review. No user question.

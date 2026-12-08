@@ -121,7 +121,7 @@ def _severity_rank(document: Document) -> int:
     return SEVERITY_ORDER.index(severity) if severity in SEVERITY_ORDER else len(SEVERITY_ORDER)
 
 
-def _proposal_fields(document: Document) -> dict[str, str | None]:
+def proposal_fields(document: Document) -> dict[str, str | None]:
     """``task_kind``, ``planning_effort`` and ``dev_effort`` of a proposal document (``None`` when absent); empty for
     other kinds."""
     if document.kind is not Kind.PROPOSAL:
@@ -129,7 +129,7 @@ def _proposal_fields(document: Document) -> dict[str, str | None]:
     return {name: _text(document.frontmatter.get(name)) or None for name in PROPOSAL_FIELDS}
 
 
-def _feedback_fields(document: Document) -> dict[str, str | None]:
+def feedback_fields(document: Document) -> dict[str, str | None]:
     """``severity``, ``scope`` and ``target`` of a feedback document (``None`` when absent); empty for other kinds."""
     if document.kind is not Kind.FEEDBACK:
         return {}
@@ -205,12 +205,12 @@ def _overlay_failed(name: str, problem: str) -> AdvisoryError:
     return OverlayFailedWarning(f"status overlay {name} left out: {problem}", f"extension: {name}")
 
 
-def _shown_status(document: Document, overlays: Mapping[str, Mapping[str, str]]) -> str:
+def shown_status(document: Document, overlays: Mapping[str, Mapping[str, str]]) -> str:
     """The status ``list`` shows: an overlay's ``status`` for the document, else its own."""
     return overlays.get(document.id, {}).get("status", document.status)
 
 
-def _overlay_fields(document: Document, overlays: Mapping[str, Mapping[str, str]]) -> dict[str, object]:
+def overlay_fields(document: Document, overlays: Mapping[str, Mapping[str, str]]) -> dict[str, object]:
     """The overlay fields of the document (``status`` included); nothing without an overlay."""
     return dict(overlays.get(document.id, {}))
 
@@ -219,12 +219,12 @@ def _unknown_statuses(
     index: DocumentIndex, wanted: set[Kind], requested: list[str], overlays: dict[str, dict[str, str]]
 ) -> list[AdvisoryError]:
     """``DOCS_LIST_STATUS_UNKNOWN`` for the requested statuses that no indexed document of the wanted kinds (every
-    kind when none is wanted) shows (``_shown_status``), whatever its history or namespace; empty when each one
+    kind when none is wanted) shows (``shown_status``), whatever its history or namespace; empty when each one
     occurs."""
     if not requested:
         return []
     known = {
-        _shown_status(document, overlays).lower()
+        shown_status(document, overlays).lower()
         for document in index.documents
         if not wanted or document.kind in wanted
     }
@@ -454,7 +454,7 @@ class ListDocumentsUseCase(BaseUseCase):
             document
             for document in index.documents
             if (not wanted or document.kind in wanted)
-            and (not statuses or _shown_status(document, overlays).lower() in statuses)
+            and (not statuses or shown_status(document, overlays).lower() in statuses)
             and _matches(document, where)
             and scope.accepts(document)
             and (file is None or _overlaps(document, file))

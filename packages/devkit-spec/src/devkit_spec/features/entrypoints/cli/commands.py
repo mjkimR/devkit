@@ -47,7 +47,7 @@ from devkit_docs.utils.paging import check_page, page
 from devkit_spec.adapters.cli import COMMAND
 from devkit_spec.features.entrypoints import Applied
 from devkit_spec.features.entrypoints.models.derive import Pair, Skipped, State
-from devkit_spec.features.entrypoints.usecases.derive import DEFAULT_STATUS, DeriveEntrypointsUseCase, _check_options
+from devkit_spec.features.entrypoints.usecases.derive import DEFAULT_STATUS, DeriveEntrypointsUseCase
 
 DEFAULT_LIMIT = 20
 
@@ -100,11 +100,10 @@ def derive_cmd(
     implements the document: review them, then --apply with --target and --code for the chosen ones. --apply
     appends to the documents' entrypoints frontmatter, keeps every other byte and is idempotent.
     """
-    _check_options(spec_dir, every, status, min_count, write, targets)
     check_page(limit, offset, item="document")
     root = resolve_root(workspace_root)
     pairs, skipped, applied, summary, errors, notices = DeriveEntrypointsUseCase().execute(
-        root, spec_dir, status, min_count, write, targets, codes, excludes
+        root, spec_dir, every, status, min_count, write, targets, codes, excludes
     )
     documents = list(dict.fromkeys(pair.doc for pair in pairs))
     shown = set(page(documents, offset, limit))

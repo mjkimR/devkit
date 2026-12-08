@@ -114,6 +114,7 @@ class DeriveEntrypointsUseCase(BaseUseCase):
         self,
         root: Path,
         spec_dir: str | None,
+        every: bool,
         status: str | None,
         min_count: int | None,
         write: bool,
@@ -121,6 +122,7 @@ class DeriveEntrypointsUseCase(BaseUseCase):
         codes: tuple[str, ...],
         excludes: tuple[str, ...],
     ) -> tuple[list[Pair], list[Skipped], list[Applied], dict[str, int], list[AdvisoryError], Sequence[AdvisoryError]]:
+        _check_options(spec_dir, every, status, min_count, write, targets)
         index = DocumentIndex.load(root)
         documents = {document.path: document for document in index.documents}
         skipped: list[Skipped] = []
