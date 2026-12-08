@@ -196,7 +196,7 @@ describe('tab caches', () => {
 						const [name, ...rest] = file.slice(prefix.length).split('/');
 						names.set(name, rest.length ? 'tree' : 'blob');
 					}
-				return [...names].map(([name, type]) => ({ name, path: prefix + name, type }));
+				return { items: [...names].map(([name, type]) => ({ name, path: prefix + name, type })) };
 			}),
 			treeRecursive: vi.fn(async (root: string, _signal: AbortSignal) => ({
 				items: Object.keys(files)

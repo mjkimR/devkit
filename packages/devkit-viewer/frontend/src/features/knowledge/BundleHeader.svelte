@@ -9,8 +9,6 @@
 		relations = [],
 		ids,
 		rendered,
-		view = '',
-		sourceLabel = undefined,
 		onOpen,
 		onJump,
 		onSelectDetail
@@ -22,9 +20,6 @@
 		relations: string[];
 		ids: Map<string, RepositoryDocument>;
 		rendered: Map<string, RenderedDocument>;
-		view?: string;
-		/** The Planning source of an overlaid proposal's bundle. */
-		sourceLabel?: string;
 		onOpen: (path: string) => void;
 		onJump: (path: string, headingId: string) => void;
 		onSelectDetail: (path: string) => void;
@@ -44,8 +39,7 @@
 <div class="bundle-header">
 	<h1>{selected.title}</h1>
 	<p>
-		{selected.meta.id} · {selected.meta.status ?? 'unknown'}{#if sourceLabel}
-			· <span class="source-badge" title="Planning source">{sourceLabel}</span>{/if}
+		{selected.meta.id} · {selected.meta.status ?? 'unknown'}
 	</p>
 	{#if taskChecks.total}
 		<p>
@@ -120,10 +114,6 @@
 	button:focus-visible {
 		outline: 2px solid var(--tree-selected-text);
 		outline-offset: 2px;
-	}
-
-	.source-badge {
-		font-family: ui-monospace, SFMono-Regular, monospace;
 	}
 
 	.detail-toc button {

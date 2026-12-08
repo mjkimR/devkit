@@ -21,14 +21,12 @@
 		source,
 		branch,
 		theme,
-		diagrams,
-		onRequestBook
+		diagrams
 	}: {
 		source: RepositoryDataSource;
 		branch: string;
 		theme: string;
 		diagrams: (node: HTMLElement) => { destroy: () => void };
-		onRequestBook: () => void;
 	} = $props();
 
 	type State =
@@ -150,15 +148,12 @@
 		{:else}
 			<p class="handbook-error">Failed to read the handbook: {manifestState.message}</p>
 		{/if}
-		<p>The Living Spec book shows the current contracts under <code>docs/</code>.</p>
-		<button class="book-control" onclick={onRequestBook}>Living Spec book</button>
 	</div>
 {:else}
 	<div class="reading-layout">
 		<aside class="outline" aria-label="Handbook contents">
-			<div class="filters">
-				<button class="book-control" onclick={onRequestBook}>Living Spec book</button>
-				{#if manifestState.manifest.langs.length > 1}
+			{#if manifestState.manifest.langs.length > 1}
+				<div class="filters">
 					<label>
 						Language
 						<select
@@ -171,8 +166,8 @@
 							{/each}
 						</select>
 					</label>
-				{/if}
-			</div>
+				</div>
+			{/if}
 			<button class:active={page === HOME_PAGE} onclick={() => open(HOME_PAGE)}>
 				Handbook home
 			</button>
@@ -201,7 +196,7 @@
 				{#if noteState === 'behind'}
 					<p class="handbook-note" role="note">
 						This handbook describes <code>{manifestState.manifest.tag}</code>; this repository is at
-						<code>{version}</code>. The Living Spec book shows the current contracts.
+						<code>{version}</code>. Files shows the current contracts under <code>docs/</code>.
 					</p>
 				{/if}
 			</header>

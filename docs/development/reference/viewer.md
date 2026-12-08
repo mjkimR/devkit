@@ -36,7 +36,7 @@ uv run devkit viewer --version
 
 `GET` only; another method is `405`, a `Host` other than `127.0.0.1:<port>` or `localhost:<port>` is `403`. The
 checked-out branch (or `HEAD` when detached) is displayed. Tree and blob reads use saved files from the working
-directory; a legacy `ref` parameter is ignored.
+directory; legacy `ref` and `source` parameters are ignored.
 
 ```text
 GET /api/repos                              {"repos": [{"id", "default_branch"}]}
@@ -45,17 +45,13 @@ GET /api/repos/<id>/tree?path=<dir>         {"items": [{"name", "path", "type": 
 GET /api/repos/<id>/tree?path=<dir>&recursive=true  {"items": [...descendant metadata...] }
 GET /api/repos/<id>/dashboard-list?path=<section>  {"items": [{"path", "content", "encoding": "utf-8"}], "errors": []}
 GET /api/repos/<id>/blob?path=<file>        {"path", "encoding": "base64", "content", "size"}
-GET /api/repos/<id>/planning-proposals      {"sources": [{"id", "kind", "label", "slug"}], "items": [{"source", "path", "content", "encoding"}], "errors": []}
-GET /api/repos/<id>/tree?path=<dir>&recursive=true&source=<source id>   the source's proposal directory
-GET /api/repos/<id>/blob?path=<file>&source=<source id>                 one file of it
 error                                       {"error": {"code", "message"}}
 ```
 
 | Code | Status |
 | --- | --- |
 | `VIEWER_REPO_UNKNOWN`, `VIEWER_PATH_NOT_FOUND`, `VIEWER_NOT_FOUND` | 404 |
-| `VIEWER_PATH_INVALID`, `VIEWER_SOURCE_PATH_REFUSED` | 400 |
-| `VIEWER_SOURCE_UNKNOWN` | 404 |
+| `VIEWER_PATH_INVALID` | 400 |
 | `VIEWER_HOST_REFUSED` | 403 |
 | `VIEWER_METHOD_NOT_ALLOWED` | 405 |
 
@@ -67,22 +63,11 @@ reading namespace registration, so unregistered directories can appear and names
 visibility. Cross-root archived prerequisites and direct proposal membership resolve over the complete set before
 history is filtered. The local filesystem reader applies the symlink exclusions. Missing optional roots are empty; listed-root failures remain visible without erasing successful roots.
 
-The **Read** tab (view id `book`) opens `handbook/<lang>/README.md` where `handbook/manifest.json` exists, through the
-ordinary `blob` read: the manifest, `VERSION` and one page, nothing under `docs/` or `specs/`. Without a manifest it
-says so after that one read. The header orders the manifest tag against `v<VERSION>` and notes a snapshot behind the
-repository. The Living Spec book is computed only after `Living Spec book` is selected, and the request lasts until
-the repository or branch changes. The page always opens on the Dashboard, and its address keeps only the repository.
-Contract: `CAP-VIEW-repository-viewer` §4.3.
-
-Proposals under Planning overlay the checkout's: a separate `planning-proposals` request reads
-`docs/proposals/PROP-<slug>/proposal.md` from each `plan-<slug>` worktree (saved files), else the local branch
-(local branches merged into the checkout are skipped; remote-tracking refs are not read), through one
-`git worktree list`, one `git for-each-ref` and one `git cat-file --batch`. Cards update in place with a source badge
-(`worktree plan-x`, `plan-x`) and Planning-only proposals are appended; the overlay is requested again on every
-dashboard or Proposals load and never cached or used for ordering. Source IDs are `worktree:plan-<slug>` and
-`branch:plan-<slug>`; `source` is accepted only by `tree` and `blob` for paths in
-that source's proposal directory. Nothing fetches, calls `gh` or writes; the roadmap and every other tab read the
-checkout.
+The **Read** tab (view id `read`, titled "Release handbook") shows the release handbook alone: it opens
+`handbook/<lang>/README.md` where `handbook/manifest.json` exists, through the ordinary `blob` read: the manifest,
+`VERSION` and one page, nothing under `docs/` or `specs/`. Without a manifest it says so after that one read. The
+header orders the manifest tag against `v<VERSION>` and notes a snapshot behind the repository. The page always opens
+on the Dashboard, and its address keeps only the repository. Contract: `CAP-VIEW-repository-viewer` §4.3.
 
 ## Frontend
 
@@ -119,13 +104,12 @@ probe exits `1`; a relative or missing directory exits `2`.
 
 ## Formal document reading
 
-Read groups include Domain, Designs and Operations in the order owned by `CAP-VIEW-repository-viewer` §4.3.
-Book search matches canonical/alias IDs and text; Include retired exposes historical formal entries. Explicit
-ID/alias/path links can open one hidden target without exposing other retired entries. The shared Document context
-panel shows current incoming/outgoing references and separately labelled provenance in Read and rendered Files.
-View raw switches source in place; Back retains the parent reading context.
+Formal documents are read in Files and in Proposals or Specs bundles. The shared Document context panel shows current
+incoming/outgoing references and separately labelled provenance for a rendered document with formal context; only
+such a document, or a Proposals or Specs view, starts the document index. View raw switches source in place; Back
+retains the parent reading context. Contract: `CAP-VIEW-repository-viewer` §4.5.
 
-Relative supporting files use the same RepositoryDataSource.blob callback and selected branch/Planning source.
+Relative supporting files use the same RepositoryDataSource.blob callback and selected branch.
 Markdown/Mermaid, text/CSV and safe images have previews; unsupported bytes retain an explicit download state.
 No extra data-source member is required. The per-file preview limit is 8 MiB; an article permits 32 repository images
 and 16 MiB total image bytes. Source/path guards, abort signals and disposable URLs apply to these reads.
@@ -134,8 +118,7 @@ The browser displays declared metadata and entrypoints without certifying core g
 Handbook citations recognize DESIGN, DOMAIN and OPS sources/aliases. Handbook coverage remains CAP/UC and generated
 membership remains accepted ADRs/completed specs; this support performs no handbook refresh.
 
-
-Designs and Domain are grouped by area. Design anchors are area-scoped `<ID>/design.md` bundles, labelled by
-canonical ID. The shared context lists every other bundle file at any depth as supporting content; Domain/OPS
-list adjacent ID/artifacts support. The source tree inventory is reused without prefetching support blobs.
-Invalid identified support, nested design anchors and orphan files never become canonical nodes or graph identities.
+Design anchors are area-scoped `<ID>/design.md` bundles, labelled by canonical ID. The shared context lists every
+other bundle file at any depth as supporting content; Domain/OPS list adjacent ID/artifacts support. The source tree
+inventory is reused without prefetching support blobs. Invalid identified support, nested design anchors and orphan
+files never become canonical nodes or graph identities.

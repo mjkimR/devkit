@@ -131,6 +131,44 @@ describe('loadRoadmapDocuments', () => {
 		expect(errors).toHaveLength(1);
 		expect(errors[0]).toMatch(/^docs\/proposals\/PROP-broken\/proposal\.md: /);
 	});
+
+	it('skips only a missing proposal anchor and lists every other read failure', async () => {
+		const failures: Record<string, Error> = {
+			'docs/proposals/PROP-missing/proposal.md': new Error('HTTP 404: Not Found'),
+			'docs/proposals/PROP-down/proposal.md': new Error('HTTP 500: Internal Server Error'),
+			'docs/proposals/PROP-offline/proposal.md': new TypeError('Failed to fetch')
+		};
+		const failing = testSource({
+			tree: async (path: string) => {
+				if (path === '') return { items: [{ name: 'docs', path: 'docs', type: 'tree' }] };
+				if (path === 'docs')
+					return { items: [{ name: 'proposals', path: 'docs/proposals', type: 'tree' }] };
+				if (path === 'docs/proposals')
+					return {
+						items: ['PROP-missing', 'PROP-down', 'PROP-offline', 'PROP-ok'].map((name) => ({
+							name,
+							path: `docs/proposals/${name}`,
+							type: 'tree'
+						}))
+					};
+				throw new Error(`HTTP 404: ${path}`);
+			},
+			blob: async (path: string) => {
+				if (path in failures) throw failures[path];
+				return { path, content: '---\nid: PROP-ok\n---\n# Ok\n', encoding: 'utf-8' };
+			}
+		});
+		const { documents, errors } = await loadRoadmapDocuments(
+			failing,
+			'main',
+			new AbortController().signal
+		);
+		expect(documents.map((d) => d.path)).toEqual(['docs/proposals/PROP-ok/proposal.md']);
+		expect([...errors].sort()).toEqual([
+			'docs/proposals/PROP-down/proposal.md: HTTP 500: Internal Server Error',
+			'docs/proposals/PROP-offline/proposal.md: Failed to fetch'
+		]);
+	});
 });
 
 it('keeps done and dropped archived prerequisites satisfied before history filtering', () => {

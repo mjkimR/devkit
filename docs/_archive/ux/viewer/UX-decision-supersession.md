@@ -4,7 +4,7 @@ title: Decision supersession summary
 summary: "Decision supersession summary for inspecting ADR replacement scope and proposed PADR changes while retaining the decision body and source context."
 area: viewer
 element: panel
-status: active
+status: retired
 usecases: [UC-read-decision-supersession]
 capabilities: [CAP-VIEW-repository-viewer]
 ---

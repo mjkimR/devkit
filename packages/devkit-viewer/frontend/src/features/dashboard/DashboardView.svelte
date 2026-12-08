@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { type RepositoryDocument } from '../../api/documents';
 	import { clearRepositoryCache } from '../../api/cache';
 	import {
 		dashboardSections,
@@ -7,9 +6,8 @@
 		type SectionResult,
 		type DashboardSection
 	} from './loading';
-	import type { PlanningSource, RepositoryDataSource } from '../../api/repository';
-	import { loadPlanningOverlay, type PlanningOverlay } from '../../api/planning';
-	import { extractDashboardData, type DashboardData, type ProposalItemData } from './dashboard';
+	import type { RepositoryDataSource } from '../../api/repository';
+	import { extractDashboardData, type DashboardData } from './dashboard';
 
 	let {
 		source = null,
@@ -21,7 +19,7 @@
 		repoId?: string;
 		branch?: string;
 		onNavigate?: (
-			view: 'files' | 'book' | 'proposals' | 'specs' | 'roadmap',
+			view: 'files' | 'read' | 'proposals' | 'specs' | 'roadmap',
 			path?: string
 		) => void;
 	} = $props();
@@ -40,10 +38,6 @@
 		feedback: emptySection()
 	});
 	let refreshGeneration = $state(0);
-	// The Planning overlay loads beside the sections and never delays or fails them.
-	let overlay = $state.raw<PlanningOverlay | undefined>();
-	let overlayLoading = $state(false);
-	let overlayError = $state('');
 	// The count is unknown while a section loads or when its listing failed; failed body reads still count.
 	const loading = $derived(dashboardSections.some((section) => sections[section].loading));
 	const unknownCount = (section: DashboardSection) =>
@@ -67,21 +61,6 @@
 		branch;
 		refreshGeneration;
 		const active = new AbortController();
-		overlay = undefined;
-		overlayError = '';
-		overlayLoading = Boolean(repository);
-		if (repository)
-			void loadPlanningOverlay(repository, active.signal)
-				.then((result) => {
-					if (active.signal.aborted) return;
-					overlay = result;
-					overlayLoading = false;
-				})
-				.catch((error: unknown) => {
-					if (active.signal.aborted) return;
-					overlayError = error instanceof Error ? error.message : String(error);
-					overlayLoading = false;
-				});
 		for (const section of dashboardSections) {
 			sections[section] = { ...emptySection(), loading: Boolean(repository) };
 			if (!repository) continue;
@@ -108,42 +87,14 @@
 	const displayedMilestones = $derived(
 		extractDashboardData(sectionData('milestones')).milestones.open
 	);
-	type ProposalCard = ProposalItemData & { source?: PlanningSource };
-	const proposalData = (entry: { document: RepositoryDocument; source: PlanningSource }) => ({
-		...extractDashboardData([entry.document]).proposals.all[0],
-		source: entry.source
-	});
-	// Cards keep the checkout's order; the overlay replaces their content in place.
-	const listedProposals = $derived.by((): ProposalCard[] => {
-		const live = overlay?.entries ?? {};
-		return extractDashboardData(sectionData('proposals')).proposals.active.map((item) => {
-			const entry = live[item.path];
-			return entry ? proposalData(entry) : item;
-		});
-	});
-	// Planning-only active proposals join after the checkout's cards.
-	const planningOnly = $derived.by((): ProposalCard[] => {
-		if (!overlay || sections.proposals.loading) return [];
-		const listed = new Set(sections.proposals.metadata.map((doc) => doc.path));
-		const entries = Object.values(overlay.entries).filter(
-			(entry) => !listed.has(entry.document.path)
-		);
-		const active = new Set(
-			extractDashboardData(entries.map((entry) => entry.document)).proposals.active.map(
-				(item) => item.path
-			)
-		);
-		return entries
-			.filter((entry) => active.has(entry.document.path))
-			.map(proposalData)
-			.sort((a, b) => a.id.localeCompare(b.id) || a.path.localeCompare(b.path));
-	});
-	const displayedProposals = $derived([...listedProposals, ...planningOnly]);
-	const proposalCount = $derived(data.proposals.activeCount + planningOnly.length);
+	const displayedProposals = $derived(
+		extractDashboardData(sectionData('proposals')).proposals.active
+	);
+	const proposalCount = $derived(data.proposals.activeCount);
 	const displayedFeedback = $derived(extractDashboardData(sectionData('feedback')).feedback.open);
 
 	function handleItemClick(
-		targetView: 'files' | 'book' | 'proposals' | 'specs' | 'roadmap',
+		targetView: 'files' | 'read' | 'proposals' | 'specs' | 'roadmap',
 		path?: string
 	) {
 		if (onNavigate) {
@@ -154,59 +105,6 @@
 
 <div class="dashboard-wrapper">
 	<div class="dashboard-container">
-		<!-- Hidden Semantic AI Context & Operating Guidelines for Chrome Gemini / Assistive AI -->
-		<section
-			class="sr-only"
-			role="note"
-			aria-label="AI Assistant Instructions and SDD Dashboard Guide"
-		>
-			<h2>Project SDD Dashboard - AI Context and Operating Guidelines</h2>
-			<p>
-				This dashboard summarizes the current Spec-Driven Development status of repository: <strong
-					>{repoId}</strong
-				>
-				on branch: <strong>{branch}</strong>.
-			</p>
-			<div class="ai-summary-metrics">
-				<h3>Repository Status Counts:</h3>
-				<ul>
-					<li>
-						Milestones: {#if sections.milestones.loading}Loading…{:else if unknownCount('milestones')}Incomplete{:else}{data
-								.milestones.openCount} open out of {data.milestones.totalCount} total{/if}
-					</li>
-					<li>
-						Proposals: {#if sections.proposals.loading}Loading…{:else if unknownCount('proposals')}Incomplete{:else}{proposalCount}
-							active/draft out of {data.proposals.totalCount + planningOnly.length} total{/if}
-					</li>
-					<li>
-						Feedback: {#if sections.feedback.loading}Loading…{:else if unknownCount('feedback')}Incomplete{:else}{data
-								.feedback.openCount} open out of {data.feedback.totalCount} total{/if}
-					</li>
-				</ul>
-				<h3>Guidance for answering user queries:</h3>
-				<ul>
-					<li>
-						<strong>Current status inquiries ("현재 작업 상황", "진행 상황"):</strong>
-						Cite the active branch ({branch}), summarize open milestones, and describe active
-						proposals under development or planning.
-					</li>
-					<li>
-						<strong>Proposals inquiries ("proposal", "제안 현황"):</strong>
-						Refer to the Active Proposals section. Mention status (draft/review/accepted), task kind,
-						and planning/dev effort.
-					</li>
-					<li>
-						<strong>Friction and blocker inquiries ("피드백", "문제점", "블로커"):</strong>
-						Highlight critical and blocked items in Open Feedback and explain their workarounds or suggestions.
-					</li>
-					<li>
-						<strong>Recommended CLI commands:</strong>
-						`uv run devkit docs list`, `uv run devkit workflow next`.
-					</li>
-				</ul>
-			</div>
-		</section>
-
 		<!-- Dashboard Header -->
 		<header class="dashboard-header">
 			<div class="header-main">
@@ -365,14 +263,6 @@
 					<span class="count-badge">{unknownCount('proposals') ? '—' : proposalCount}</span>
 				</div>
 				<div class="section-actions">
-					{#if overlayLoading}
-						<span class="section-meta">Checking Planning sources…</span>
-					{:else if overlayError || overlay?.errors.length}
-						<span class="section-meta overlay-note"
-							>Planning overlay {overlayError ? 'unavailable' : 'incomplete'}: {overlayError ||
-								overlay?.errors.join('; ')}</span
-						>
-					{/if}
 					<button class="nav-btn" onclick={() => handleItemClick('proposals')}
 						>Proposals View →</button
 					>
@@ -398,14 +288,7 @@
 					>
 						<div class="card-top">
 							<span class="card-id">{proposal.id}</span>
-							<span class="badge-group">
-								{#if proposal.source}
-									<span class="badge badge-source" title="Planning source"
-										>{proposal.source.label}</span
-									>
-								{/if}
-								<span class="badge badge-status-{proposal.status}">{proposal.status}</span>
-							</span>
+							<span class="badge badge-status-{proposal.status}">{proposal.status}</span>
 						</div>
 						<h3 class="card-heading">{proposal.title}</h3>
 						<p class="card-desc line-clamp-2">{proposal.summary || 'No summary provided.'}</p>
@@ -418,8 +301,7 @@
 						<div class="sr-only">
 							Full Proposal Details: ID {proposal.id}, Title: {proposal.title}, Status: {proposal.status},
 							Slug: {proposal.slug}, Task kind: {proposal.taskKind}, Planning effort: {proposal.planningEffort},
-							Dev effort: {proposal.devEffort}, Path: {proposal.path}, Source: {proposal.source
-								?.label ?? 'checkout'}. Full summary: {proposal.summary}.
+							Dev effort: {proposal.devEffort}, Path: {proposal.path}. Full summary: {proposal.summary}.
 						</div>
 					</div>
 				{:else}
@@ -851,12 +733,6 @@
 		font-family: ui-monospace, SFMono-Regular, monospace;
 	}
 
-	.badge-group {
-		display: flex;
-		align-items: center;
-		gap: 6px;
-	}
-
 	.badge {
 		font-size: 11px;
 		font-weight: 600;
@@ -874,20 +750,6 @@
 	.badge-review {
 		background: #7c3aed;
 		color: #ffffff;
-	}
-
-	.badge-source {
-		background: var(--bg-btn);
-		color: var(--text-primary);
-		text-transform: none;
-		font-family: ui-monospace, SFMono-Regular, monospace;
-	}
-
-	.overlay-note {
-		max-width: 360px;
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
 	}
 
 	.badge-highlight {

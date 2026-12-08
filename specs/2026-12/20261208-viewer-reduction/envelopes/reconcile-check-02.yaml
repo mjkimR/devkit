@@ -1,0 +1,35 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-08T04:45:08.478139Z'
+status: completed
+summary: 'round 1; closes reconcile-check-01; worker rechecked the whole reflection after fixes: ux-objects Decision row and One index Check citation fixed, lifecycle trace waived.'
+findings:
+- issue: The ux-objects Decision (ADR) row still lists a related decision link and follow related decision; a plain ADR in Files starts no index and has no such link.
+  evidence: docs/steering/ux-objects.md:10; packages/devkit-viewer/frontend/src/SddViewer.svelte:99-104
+  failure_condition: A reader expects a related-decision link on an ADR without formal context in Files.
+  suggested_action: Rewrite the row to Header, Markdown body, raw source / Open decision, view raw.
+  resolution: resolved
+  severity: P2
+- issue: CAP-VIEW 4.5 One index cites only SddViewer.test.ts, which does not test Proposals/Specs index start or reuse.
+  evidence: docs/capabilities/viewer/CAP-VIEW-repository-viewer.md:151-153
+  failure_condition: Someone follows the Check citation for the reuse clause and finds no test.
+  suggested_action: Add FormalReading.test.ts and loading.test.ts to the Check citation.
+  resolution: resolved
+  severity: P3
+- issue: ADR-living-spec-lifecycle-status clause keeps the superseded hiding text traced only to living-spec-status-labels.
+  evidence: docs/decisions/2026-12/20261207-living-spec-lifecycle-status.md:13, 95-97
+  failure_condition: A reader following the trace looks for the hiding behavior in that rule.
+  suggested_action: 'Optional: leave as is (pointer line covers it) or split the trace.'
+  resolution: waived
+  waiver: The ADR body is partly superseded history; its Superseded in part by ADR-viewer-reduction pointer already marks the hiding clause replaced, and the remaining label part is traced correctly.
+  severity: P3
+assumptions:
+- Self-verification of fixes after the initial reconcile-reviewer pass, as medium effort permits; no expanded scope
+checks:
+  rules: PASS rules check (working tree) 0 errors
+diff_scope:
+  base: 640cebe0ee7e480f7411b365dbc002a54c7edbd3
+  head: 9ddd8433154c2e957a95066972887b960ef696ba
+activity_effort: medium

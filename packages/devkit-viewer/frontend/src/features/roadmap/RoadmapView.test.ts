@@ -38,20 +38,18 @@ function source(files: Record<string, string>, reads: string[]) {
 			const content = files[path];
 			if (content === undefined) throw new Error('HTTP 404');
 			return { path, content, encoding: 'utf-8' };
-		},
-		planningProposals: vi.fn(async () => ({ sources: [], items: [], errors: [] }))
+		}
 	});
 }
 
 afterEach(cleanup);
 
 describe('RoadmapView', () => {
-	it('reads the checked out branch without the Planning overlay', async () => {
+	it('reads the checked out branch only', async () => {
 		const onOpen = vi.fn();
 		const repository = source(planX, []);
 		render(RoadmapView, { source: repository, branch: 'plan-x', onOpen });
 		await screen.findByText('Stale copy');
-		expect(repository.planningProposals).not.toHaveBeenCalled();
 		expect(screen.getByText('In planning')).toBeTruthy();
 		expect(screen.getAllByRole('button', { name: 'View raw' })).toHaveLength(1);
 		expect(screen.queryByText(/🌿/)).toBeNull();

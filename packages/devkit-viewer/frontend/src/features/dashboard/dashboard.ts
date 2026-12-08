@@ -1,4 +1,5 @@
-import { isMilestonePath } from '../../api/roadmap';
+import { isMilestonePath } from '../../api/milestones';
+import { isFeedbackPath, isProposalPath } from '../../api/identity';
 import type { RepositoryDocument } from '../../api/documents';
 
 export interface MilestoneItemData {
@@ -133,7 +134,7 @@ export function extractDashboardData(documents: RepositoryDocument[]): Dashboard
 		}
 
 		// 2. Proposals
-		if (path.startsWith('docs/proposals/PROP-') && path.endsWith('/proposal.md')) {
+		if (isProposalPath(path)) {
 			const folderName = path.split('/')[2] || '';
 			const id = String(meta.id || folderName);
 			const slug = id.replace(/^PROP-/, '') || folderName.replace(/^PROP-/, '');
@@ -162,7 +163,7 @@ export function extractDashboardData(documents: RepositoryDocument[]): Dashboard
 		}
 
 		// 3. Feedback
-		if (path.includes('/feedback/') && path.endsWith('.md') && !path.endsWith('/README.md')) {
+		if (isFeedbackPath(path)) {
 			const id = String(meta.id || path.split('/').at(-1)?.replace(/\.md$/, ''));
 			const title = doc.title || id;
 			const status = String(meta.status || 'open').toLowerCase();

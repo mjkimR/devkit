@@ -15,6 +15,8 @@ aliases:
 
 Superseded in part by `ADR-internal-repository-viewer`: the library-host clauses (library hosts keep their `RepositoryDataSource`; the host guarantee of the `book` view id, `initialView` and the `sdd:path-change` event; the standalone `KnowledgeViews` binding of the book request; the library-host deep links).
 
+Superseded in part by `ADR-viewer-reduction`: the book-on-request clauses (the `book` rail id and the "Handbook and Living Spec book" title; the Living Spec book control on a manifest failure, in the handbook sidebar and without a handbook; the two gates that render the book only on request; the book request state; the staleness note's pointer to the Living Spec book).
+
 ## 1. Context & Problem Statement
 
 `docs/` is written for agents and split by contract and ID; a person has no single entry point to what devkit is and

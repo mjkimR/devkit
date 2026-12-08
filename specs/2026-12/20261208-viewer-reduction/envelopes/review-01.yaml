@@ -1,0 +1,43 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-08T04:38:15.781117Z'
+status: completed
+summary: 'Independent whole-spec code review (nested reviewer, concurrent leaf writes): AC-01..AC-10 met; one P2 and three P3 findings, no P1.'
+findings:
+- issue: ADR-living-spec-lifecycle-status still states the viewer hides retired documents until Include retired is selected; ADR-viewer-reduction records no partial supersession of it.
+  evidence: docs/decisions/2026-12/20261207-living-spec-lifecycle-status.md:93-95; docs/decisions/2026-12/20261208-viewer-reduction.md:7
+  failure_condition: A reader treats the accepted clause as in force and expects or reintroduces the removed Include retired filter.
+  suggested_action: Supersede that clause in part from ADR-viewer-reduction and add the pointer line to the old ADR.
+  resolution: open
+  severity: P2
+- issue: CAP-VIEW section 4.3 (Read tab) holds the ID links and One index rules and the recursive-scan sentence, which govern Files and bundles, not the handbook tab.
+  evidence: docs/capabilities/viewer/CAP-VIEW-repository-viewer.md:105-109, 123-127, 146
+  failure_condition: A reader looking for the document-index rules does not find them under section 4.5, or takes the Read tab to start an index.
+  suggested_action: Move them into section 4.5 and update ADR traces citing them by section.
+  resolution: open
+  severity: P3
+- issue: Moving tests off the book left no test of an ID-form request in Proposals/Specs; the ID_PATTERN unavailable branch of KnowledgeViews is unexercised.
+  evidence: packages/devkit-viewer/frontend/src/features/knowledge/NavigationRegression.test.ts:105-128; KnowledgeViews.svelte:247
+  failure_condition: A regression in the unavailable reason of an ID-form request passes the suite.
+  suggested_action: Add a KnowledgeViews test with an ID-form requestedPath asserting the unavailable reason, or remove the branch.
+  resolution: open
+  severity: P3
+- issue: Uncommitted rename of UC-read-formal-document extension 1a to 2a left UX-browse-formal-documents citing 1a.
+  evidence: docs/ux/viewer/UX-browse-formal-documents.md:47
+  failure_condition: Committed as is, the UX interaction row cites a missing extension step.
+  suggested_action: Change the UX citation to 2a in the same edit.
+  resolution: open
+  severity: P3
+assumptions:
+- 'Route: native nested reviewer subagent (Host -> worker -> code-reviewer); read-only snapshot pair showed only the worker''s own concurrent UC/UX edit'
+unverified_areas:
+- Committed static build not inspected (generated check stale=0)
+- Read tab visual layout not rendered in a browser
+checks:
+  rules: PASS rules check --ci --base 640cebe0e at 9e1fbadc1
+diff_scope:
+  base: 640cebe0ee7e480f7411b365dbc002a54c7edbd3
+  head: 9e1fbadc1accb4b8f2020c1400483cb4190a3bd2
+activity_effort: medium

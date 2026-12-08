@@ -12,7 +12,7 @@ function repository(files: Record<string, string>) {
 	const list = (root: string) => ({
 		items: Object.keys(files)
 			.filter((path) => path.startsWith(root + '/'))
-			.map((path) => ({ path, name: path.split('/').at(-1), type: 'blob' }))
+			.map((path) => ({ path, name: path.split('/').at(-1)!, type: 'blob' }))
 	});
 	return testSource({
 		tree: vi.fn(async (root: string) => list(root)),
@@ -25,8 +25,7 @@ function repository(files: Record<string, string>) {
 }
 const props = (source: RepositoryDataSource, requestedPath = '') => ({
 	source,
-	view: 'book' as const,
-	bookRequested: true,
+	view: 'specs' as const,
 	branch: 'main',
 	theme: 'dark',
 	requestedPath,
@@ -78,68 +77,33 @@ it('Files preserves same/peer encoded fragments and raw anchors without reloadin
 	await fireEvent.click(screen.getByRole('link', { name: 'Raw anchor' }));
 	await waitFor(() => expect(scrolled).toContain(documentAnchor(b) + '--raw anchor'));
 });
-it.each(['body', 'panel'])(
-	'first Read %s reference restores actual origin, filters and position through Back',
-	async (route) => {
-		const a = 'docs/designs/DESIGN-a.md',
-			b = 'docs/designs/DESIGN-b.md';
-		const view = props(
+it('a first bundle reference restores the actual origin and position through Back', async () => {
+	const bundle = 'specs/2026-12/20261208-a/';
+	const spec = bundle + 'spec.md',
+		plan = bundle + 'plan.md';
+	render(
+		KnowledgeViews,
+		props(
 			repository({
-				[a]: page('DESIGN-a', '[DESIGN-b]', 'related_designs: [DESIGN-b]\n'),
-				[b]: page('DESIGN-b')
-			})
-		);
-		render(KnowledgeViews, view);
-		await waitFor(() => expect(document.querySelectorAll('.chapter')).toHaveLength(2));
-		const content = document.querySelector('.reading-content')!;
-		content.scrollTop = 123;
-		const chapter = document.getElementById(documentAnchor(a))!;
-		await fireEvent.click(
-			route === 'body'
-				? within(chapter).getByRole('link', { name: '[DESIGN-b]' })
-				: within(
-						[...chapter.querySelectorAll('.formal-references li')].find((row) =>
-							row.textContent?.includes('related_designs')
-						)! as HTMLElement
-					).getByRole('button')
-		);
-		await fireEvent.click(await screen.findByRole('button', { name: 'Back to previous document' }));
-		await waitFor(() => expect(scrolled.at(-1)).toBe(documentAnchor(a)));
-		expect(screen.queryByRole('button', { name: 'Back to previous document' })).toBeNull();
-		expect(content.scrollTop).toBe(123);
-	}
-);
-it('explicit search and namespace changes expire the prior pin, while a new hidden request still materializes', async () => {
-	const a = 'docs/packages/first/designs/DESIGN-a.md',
-		b = 'docs/packages/second/designs/DESIGN-b.md';
-	const source = repository({ [a]: page('DESIGN-a'), [b]: page('DESIGN-b') });
-	const view = render(KnowledgeViews, props(source));
-	await waitFor(() => expect(document.querySelectorAll('.chapter')).toHaveLength(2));
-	await fireEvent.change(screen.getByRole('combobox', { name: 'Scope' }), {
-		target: { value: 'first' }
-	});
-	await fireEvent.click(screen.getByRole('button', { name: 'DESIGN-a DESIGN-a' }));
-	await fireEvent.input(screen.getByRole('textbox', { name: 'Search documents' }), {
-		target: { value: 'absent-query' }
-	});
-	await waitFor(() => expect(document.querySelectorAll('.chapter')).toHaveLength(0));
-	await fireEvent.input(screen.getByRole('textbox', { name: 'Search documents' }), {
-		target: { value: '' }
-	});
-	await fireEvent.click(screen.getByRole('button', { name: 'DESIGN-a DESIGN-a' }));
-	await fireEvent.change(screen.getByRole('combobox', { name: 'Scope' }), {
-		target: { value: 'second' }
-	});
-	await waitFor(() =>
-		expect([...document.querySelectorAll('.chapter')].map((node) => node.id)).toEqual([
-			documentAnchor(b)
-		])
+				[spec]: page('SPEC-a', '[Plan](plan.md)'),
+				[plan]: page('PLAN-a', 'Plan body.')
+			}),
+			spec
+		)
 	);
-	await view.rerender({ ...props(source), requestedPath: 'DESIGN-a' });
-	await waitFor(() => expect(document.getElementById(documentAnchor(a))).not.toBeNull());
+	await waitFor(() => expect(scrolled).toContain(documentAnchor(spec)));
+	const content = document.querySelector('.reading-content')!;
+	content.scrollTop = 123;
+	const chapter = document.getElementById(documentAnchor(spec))!;
+	await fireEvent.click(within(chapter).getByRole('link', { name: 'Plan' }));
+	await waitFor(() => expect(document.getElementById(documentAnchor(plan))).not.toBeNull());
+	await fireEvent.click(await screen.findByRole('button', { name: 'Back to previous document' }));
+	await waitFor(() => expect(scrolled.at(-1)).toBe(documentAnchor(spec)));
+	expect(screen.queryByRole('button', { name: 'Back to previous document' })).toBeNull();
+	expect(content.scrollTop).toBe(123);
 });
 it.each([false, true])(
-	'an empty completed index retains written identity and retry after errors=%s',
+	'an empty completed index retains the written request and retries after errors=%s',
 	async (failed) => {
 		const files: Record<string, string> = {};
 		const source = repository(files),
@@ -149,16 +113,17 @@ it.each([false, true])(
 			if (bad) throw new Error('HTTP 403');
 			return listing(path);
 		});
-		render(KnowledgeViews, props(source, 'DESIGN-missing'));
+		const missing = 'specs/2026-12/20261208-missing/spec.md';
+		render(KnowledgeViews, props(source, missing));
 		await screen.findByText(
-			`DESIGN-missing — unavailable (${failed ? 'index incomplete' : 'missing'})`
+			`${missing} — unavailable (${failed ? 'index incomplete' : 'missing'})`
 		);
 		expect(screen.getByRole('button', { name: 'Back to documents' })).toBeTruthy();
 		bad = false;
-		files['docs/designs/DESIGN-missing.md'] = page('DESIGN-missing');
+		files[missing] = page('SPEC-missing');
 		await fireEvent.click(screen.getByRole('button', { name: 'Reload documents' }));
 		await waitFor(() => expect(document.querySelectorAll('.chapter')).toHaveLength(1));
-		expect(screen.queryByText(/DESIGN-missing — unavailable/)).toBeNull();
+		expect(screen.queryByText(/— unavailable/)).toBeNull();
 	}
 );
 it('same-artifact fragments scroll without a second blob read or new document history', async () => {

@@ -8,13 +8,11 @@ content through the browser by DNS rebinding; no response carries a CORS header.
 - ``/api/repos/<id>/info``: ``{"repo_id", "default_branch"}``;
 - ``/api/repos/<id>/tree?path=``: ``{"items": [{"name", "path", "type", "size"?}]}`` from the working tree;
 - ``/api/repos/<id>/blob?path=``: ``{"path", "encoding": "base64", "content", "size}`` from the working tree;
-- ``/api/repos/<id>/dashboard-list?path=<section>``: ``{"items": [{"path", "content", "encoding"}], "errors"}``;
-- ``/api/repos/<id>/planning-proposals``: ``{"sources", "items": [{"source", "path", "content", "encoding"}], "errors"}``;
+- ``/api/repos/<id>/dashboard-list?path=<section>``: ``{"items": [{"path", "content", "encoding"}], "errors"}``.
 
-``default_branch`` reports the checked-out branch or ``HEAD`` when detached. A legacy ``ref`` parameter is ignored.
-``tree`` and ``blob`` accept ``source=<Planning source ID>`` for paths in that source's proposal directory; every other
-endpoint ignores it. Errors are
-``{"error": {"code", "message"}}`` with the status of the ``ReadError``. Any other path serves a file the bundled
+Any other ``/api/...`` path is ``404 VIEWER_NOT_FOUND``. ``default_branch`` reports the checked-out branch or ``HEAD``
+when detached. The ``ref`` and ``source`` query parameters are ignored. Errors are
+``{"error": {"code", "message"}}`` with the status of the ``ReadError``. A path outside ``/api`` serves a file the bundled
 ``static/`` directory lists, looked up by its decoded path (``/`` is ``index.html``).
 """
 
@@ -180,7 +178,6 @@ class Handler(BaseHTTPRequestHandler):
             parts[2],
             query.get("path", [""])[0],
             recursive=query.get("recursive", [""])[0] == "true",
-            source=query.get("source", [""])[0],
         )
 
     def _static(self, path: str) -> None:

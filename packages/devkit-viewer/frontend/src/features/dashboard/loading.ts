@@ -1,7 +1,8 @@
 import { isMilestonePath } from '../../api/milestones';
+import { isFeedbackPath, isProposalPath } from '../../api/identity';
 import { extractDashboardData } from './dashboard';
 import { parseBlob, type RepositoryDocument } from '../../api/documents';
-import type { RepositoryDataSource } from '../../api/repository';
+import { readBlobs, type RepositoryDataSource } from '../../api/repository';
 
 export const dashboardSections = ['milestones', 'proposals', 'feedback'] as const;
 export type DashboardSection = (typeof dashboardSections)[number];
@@ -31,13 +32,8 @@ function eligiblePaths(metadata: RepositoryDocument[], section: DashboardSection
 function matchesSection(path: string, section: DashboardSection) {
 	if (path.split('/').some((part) => part === '..' || part === '.' || !part)) return false;
 	if (section === 'milestones') return isMilestonePath(path);
-	if (section === 'proposals') return /^docs\/proposals\/PROP-[^/]+\/proposal\.md$/.test(path);
-	return (
-		/^(docs|specs)\//.test(path) &&
-		path.includes('/feedback/') &&
-		path.endsWith('.md') &&
-		!path.endsWith('/README.md')
-	);
+	if (section === 'proposals') return isProposalPath(path);
+	return isFeedbackPath(path);
 }
 
 /** Lists the section's headers once, then reads every eligible body with six continuous workers. */
@@ -62,23 +58,13 @@ export async function loadDashboardSection(
 	const paths = eligiblePaths(metadata, section);
 	const loaded = new Map<string, RepositoryDocument>();
 	const readErrors = new Map<string, string>();
-	let cursor = 0;
-	await Promise.all(
-		Array.from({ length: Math.min(6, paths.length) }, async () => {
-			while (!signal.aborted && cursor < paths.length) {
-				const path = paths[cursor++];
-				try {
-					const blob = await source.blob(path, signal);
-					loaded.set(path, parseBlob(path, blob.content, blob.encoding));
-				} catch (error) {
-					if (!signal.aborted)
-						readErrors.set(
-							path,
-							`${path}: ${error instanceof Error ? error.message : String(error)}`
-						);
-				}
-			}
-		})
+	await readBlobs(
+		source,
+		paths,
+		signal,
+		(path, blob) => loaded.set(path, parseBlob(path, blob.content, blob.encoding)),
+		(path, error) =>
+			readErrors.set(path, `${path}: ${error instanceof Error ? error.message : String(error)}`)
 	);
 	return {
 		metadata,

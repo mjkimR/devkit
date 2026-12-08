@@ -1,5 +1,5 @@
 import DOMPurify from 'dompurify';
-import type { FileSource } from './repository';
+import { decodeBlobBytes, type FileSource } from './repository';
 
 export const ARTIFACT_MAX_BYTES = 8 * 1024 * 1024;
 export const IMAGE_LIMIT = 32;
@@ -14,14 +14,7 @@ export function blobBytes(content: string, encoding: string): Uint8Array {
 	if (typeof content !== 'string') throw new Error('Blob content is not a string');
 	if (content.length > ARTIFACT_MAX_BYTES * 2)
 		throw new Error('Supporting file exceeds the 8 MiB preview limit');
-	const bytes =
-		encoding === 'utf-8'
-			? new TextEncoder().encode(content)
-			: encoding === 'base64'
-				? Uint8Array.from(atob(content.replace(/\s/g, '')), (c) => c.charCodeAt(0))
-				: (() => {
-						throw new Error(`Unsupported encoding: ${encoding}`);
-					})();
+	const bytes = decodeBlobBytes(content, encoding);
 	if (bytes.length > ARTIFACT_MAX_BYTES)
 		throw new Error('Supporting file exceeds the 8 MiB preview limit');
 	return bytes;

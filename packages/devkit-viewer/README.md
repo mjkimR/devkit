@@ -15,24 +15,21 @@ stay where they are: the viewer records no decision.
 
 The dashboard lists candidate frontmatter per section, then reads the body of every eligible entry and shows all cards in sorted order; a failed body read shows its path and error beside the others. Dashboard sections are not cached; Dashboard Refresh reloads saved changes. Document-index and roadmap results retain their 30-second caches across tab switches. Recursive metadata requests avoid one request per directory.
 
-The **Read** tab opens the repository's release handbook (`handbook/`, where `handbook/manifest.json` exists) in
-the remembered or browser language, with a note when the snapshot trails `VERSION`; the Living Spec book is computed
-only after `Living Spec book` is selected, so the tab's cold load reads three small files instead of indexing `docs/`
-and `specs/`.
+The tabs are Dashboard, Read, Proposals, Specs, Roadmap and Files. The **Read** tab shows the repository's release
+handbook alone (`handbook/`, where `handbook/manifest.json` exists) in the remembered or browser language, with a
+note when the snapshot trails `VERSION`; its cold load reads three small files and nothing under `docs/` or `specs/`.
+Without a manifest it says so. Proposals and dashboard cards come from the registered checkout only.
 
-Proposals under Planning come from their `plan-<slug>` worktree, else their local branch, read locally after the
-checkout's cards render on every dashboard or Proposals load, and show a source badge; the Proposals tab reads their
-bundle files from the same source. Remote-tracking refs are not read and nothing is fetched.
-
-Contract: `CAP-VIEW-repository-viewer`. Decisions: `ADR-internal-repository-viewer` (single host, server, working
-tree and Planning overlay) and `ADR-release-handbook` (reading tab). Command reference:
+Contract: `CAP-VIEW-repository-viewer`. Decisions: `ADR-internal-repository-viewer` (single host, server and working
+tree), `ADR-release-handbook` (reading tab) and `ADR-viewer-reduction` (the removed book, supersession panel and
+Planning overlay). Command reference:
 [viewer](../../docs/development/reference/viewer.md).
 
 ## Layout
 
 - `src/devkit_viewer/features/browse/`: `cli/` exposes the command, `http/` serves read-only routes,
   `usecases/` selects repositories and reads documents; `repositories/` reads saved
-  working-tree files and Planning sources, and `models/` holds repository identity and errors. Models never import repository implementations.
+  working-tree files, and `models/` holds repository identity and errors. Models never import repository implementations.
 - `src/devkit_viewer/static/`: the committed app build, a tracked generated artifact (`viewer-assets` in
   `.devkit/generated.toml`). Rebuild it with `just viewer build`; `devkit generated check viewer-assets` refuses a
   stale one.
@@ -47,18 +44,16 @@ combined set before history filtering. History, totals and detail paths remain a
 done/dropped. Missing optional roots are empty and failed roots retain errors alongside successful results.
 
 
-Formal DESIGN, DOMAIN and OPS entries have explicit book chapters and canonical/alias search. Documents under a docs
+Formal DESIGN, DOMAIN and OPS documents are read in Files and in Proposals or Specs bundles. Documents under a docs
 root's `_archive/` are classified by their logical path (the path without `_archive/`) and read at their physical
-path. Retired documents of
-every Living Spec kind (CAP, UC, UX, ARCH, DESIGN, DOMAIN, OPS) stay hidden until Include retired is selected, and each
-Living Spec chapter entry and frontmatter header shows its `planned`, `active` or `retired` status. Direct references retain selected historical targets. Read and rendered Files share current incoming/
-outgoing reference context and separately labelled provenance. View raw retains the reading context.
+path. Each frontmatter header shows a Living Spec document's `planned`, `active` or `retired` status. Rendered Files
+and bundle documents with formal context share current incoming/outgoing reference context and separately labelled
+provenance. View raw retains the reading context.
 Parent-linked Markdown/Mermaid, CSV/source text and safe image previews use the existing `blob` reads; unsupported
-bytes keep an explicit download state. Source/branch cancellation and object-URL cleanup apply, and Planning
-supporting reads never use checkout fallback. No additional data-source member or document-engine dependency is required.
+bytes keep an explicit download state. Source/branch cancellation and object-URL cleanup apply. No additional
+data-source member or document-engine dependency is required.
 
-
-Designs and Domain are grouped by area. Design anchors are area-scoped `<ID>/design.md` bundles, labelled by
-canonical ID. The shared context lists every other bundle file at any depth as supporting content; Domain/OPS
-list adjacent ID/artifacts support. The source tree inventory is reused without prefetching support blobs.
-Invalid identified support, nested design anchors and orphan files never become canonical nodes or graph identities.
+Design anchors are area-scoped `<ID>/design.md` bundles, labelled by canonical ID. The shared context lists every
+other bundle file at any depth as supporting content; Domain/OPS list adjacent ID/artifacts support. The source tree
+inventory is reused without prefetching support blobs. Invalid identified support, nested design anchors and orphan
+files never become canonical nodes or graph identities.
