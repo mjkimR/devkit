@@ -1,0 +1,32 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-08T05:58:39.892599Z'
+status: completed
+summary: test-affected selects e2e by path and a --tier e2e run is a dependency-graph superset of the changed e2e files; the exact added-or-changed set is a git diff filter. test-dist is outside test-affected and named nowhere in the bundle, which stays project-neutral. The commit gate runs rules and sync check, never tests, so a red-test wave commits; FB-wave-commit-refused-by-repo-wide-gate is a rules refusal. The implementer brief has no expected-failure, scratch or uv --frozen guidance.
+findings:
+- issue: test-affected --tier e2e adds graph-reached e2e tests beyond changed files; changed test files select themselves
+  evidence: scripts/affected_tests.py:108-128,1043,1145-1169,1193-1209; justfile:32-34
+  suggested_action: Name the exact set in bundle wording as the e2e test files the wave added or changed; give the devkit command only as an example
+  resolution: open
+- issue: The final-tier standalone distribution suite is not part of test-affected and appears in no bundle text
+  evidence: justfile:32-38; docs/development/ci-cd.md:26,66-78
+  suggested_action: Keep bundle wording neutral (the repository's full verification tier) and let the Unit's final-wave Exit-Check name the command
+  resolution: open
+- issue: The commit gate runs rules-check and configured verify-commands (sync check) only; tests never block a wave commit
+  evidence: .devkit/config.toml:22-26; packages/devkit/src/devkit_agt/features/gate/usecases/gates/__init__.py:3-7
+  suggested_action: Red test handoffs need no gate change; rule or type red would hit the gate (FB-wave-commit-refused-by-repo-wide-gate)
+  resolution: open
+- issue: The implementer payload row and role lack an expected-failure list, a private scratch path and uv --frozen guidance
+  evidence: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-delegate/references/payload.md:23,39-40,55; packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/roles/implementer.md:8-18
+  suggested_action: Add the three fields to the implementer row (FB-leaf-uv-run-relocks-reserved-lockfile, FB-implementer-leaves-share-helper-scratch)
+  resolution: open
+assumptions:
+- 'Route: native scout subagent, read-only, worktree HEAD d054685fe554ff60ac331302b5356f39de4d0f47'
+unverified_areas:
+- No test-affected --list, pytest or gate run; uv relock mechanism taken from the feedback evidence
+checks: {}
+diff_scope:
+  base: 15770c706eae347fdf72e966bcb92e2c8aebb5cb
+  head: d054685fe554ff60ac331302b5356f39de4d0f47

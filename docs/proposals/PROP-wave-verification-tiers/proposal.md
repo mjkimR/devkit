@@ -115,3 +115,49 @@ Agreed direction (user, 2026-12-08):
   the prerequisite disposition), with the user's decision and reason as a decision sentence in its message (no quote);
   then devkit worktree finish plan-wave-verification-tiers --discard deletes the Planning branch unmerged.
 -->
+
+## 5. Planning decisions
+
+Evidence: `envelopes/scout-01.yaml` (journal, scanner, recovery), `scout-02.yaml` (check tiers, gate, leaf briefs),
+`scout-03.yaml` (size text, per-leaf cost), `materials/20261208-wave-verification-tiers-moonshot.md`. Rule drafts
+and the full change list: `target-docs.md`. Decision record: `PADR-wave-check-tiers`.
+
+- **Q1 (journal)**: open to the user (question q1). Recommended: a third attempt status `— red`, because the wave
+  reader then refuses a red final wave mechanically and the recovery replay can tell a release with known failures
+  from a clean one. Cost: the attempt regex, a final-wave refusal, the recovery script and their tests.
+- **Declared reds**: an optional task field `_Expected-Red: <test IDs> until T-NN`, validated by `devkit spec wave
+  check` (the clearing task exists in a strictly later wave). Today unknown fields are silently ignored, so an
+  unvalidated prose note could misname its task without notice.
+- **Red scope**: open to the user (question q2). Recommended: failing tests only, with expand-migrate-contract
+  ordering as the spec-tasks default for removals and moves. The commit gate runs rules and the sync check, never
+  tests, so a red-test wave commits normally; red rule diagnostics would hit the gate as in
+  `FB-wave-commit-refused-by-repo-wide-gate`. The ordering default also answers that feedback: order waves so each
+  leaves repository-wide rules passing, and merge the waves when no order does.
+- **Q2 (changed e2e)**: bundle wording is project-neutral, "the e2e tests whose files the wave added or changed";
+  the devkit example is the wave's `git diff --name-only --diff-filter=AM <wave start>` filtered to e2e test files,
+  run through the project's test command. `just test-affected --tier e2e` is a dependency-graph superset (the slow
+  set observed) and stays in the final tier. The full tier's commands, including `just test-dist`, are named by the
+  final-wave tasks' `_Exit-Check:`, not by the bundle.
+- **Q3 (case b)**: the failing test file and the source it exercises are compared with every later `_Boundary:`;
+  uncertain means not case (b) and holds. A case (b) failure is repaired inside the causing task's boundary before
+  the final wave's report; that repair is disjoint from later waves by construction, so it may run beside them.
+- **Q4 (one wave)**: a one-wave graph is its own final wave; nothing new.
+- **Q5 (lighter per-leaf procedure)**: indirect-output analysis (waves step 2) is done once per tool pattern, not per
+  leaf; leaves keep every write inside their literals through `uv run --frozen` (`FB-leaf-uv-run-relocks-reserved-lockfile`)
+  and a private `<probe path>/<task ID>/` scratch (`FB-implementer-leaves-share-helper-scratch`), so step 4 union
+  attribution stays one comparison per wave. Concurrent leaf writes already trigger one whole-spec `code-reviewer`
+  regardless of leaf count, so finer splits add no review cost. Exploration goes to read-only scouts before dispatch
+  and their findings into the briefs; check runs may go to concurrent read-only check leaves after writers stop.
+- **Q6 (size)**: the bundle notion goes; wave bands replace it in `CAP-DLV-proposal-planning`, the Backlog
+  reference, the proposal template and the scaffold comment, with their test pins. No relabel sweep: the two current
+  proposals keep their labels (this one stays `L` under the current bands; under the new bands its one-wave plan
+  would read `M`, which anyone may revise later). `ADR-execution-size-screening` stands unchanged.
+- **Final-check acceptance criterion** (`FB-wave-graph-has-no-home-for-final-check-ac`): spec-tasks states that an
+  acceptance criterion proven only by the final complete set belongs to the final-wave task owning the output it
+  covers, whose `_Exit-Check:` names that check.
+- **Sequencing with `PROP-orchestration-guidance`**: no hard dependency. Its branch so far changes only its own
+  status; it will add a shared orchestrator stance cited by the spec procedures. This proposal's spec-orchestrate
+  step 3 cites it as the shared stance when it has landed and otherwise states the split-finer sentence on its own;
+  the expected overlap is one line in `spec-orchestrate`, resolved at merge. Default order: orchestration-guidance
+  first; no user decision needed.
+- **Unchanged**: integration gates, Host acceptance, the batch test run, CI, final verification at `final-report`.
