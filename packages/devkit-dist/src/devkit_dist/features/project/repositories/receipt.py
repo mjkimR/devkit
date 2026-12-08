@@ -44,6 +44,7 @@ from devkit_core.core.paths import normalize_relpath, resolve_within
 from devkit_core.core.plugins import PluginPackage, plugin_module_name, plugin_modules
 
 from devkit_dist.base.errors import AssetFileError, ReceiptError
+from devkit_dist.base.invocation import devkit_command
 from devkit_dist.features.project.models.receipt import AGENTS_FILE as AGENTS_FILE
 from devkit_dist.features.project.models.receipt import CONFIG_PATH as CONFIG_PATH
 from devkit_dist.features.project.models.receipt import FILE_MODES as FILE_MODES
@@ -325,9 +326,9 @@ def load_receipt(root: Path) -> Receipt | None:
 
 def _asset_file_fix(item: str, asset: AssetRecord) -> str:
     if item.startswith(f"{OVERRIDES_PATH}/"):
-        return f"Run `devkit sync` to record the edited override {item}, then commit the receipt"
+        return f"Run `{SYNC_COMMAND}` to record the edited override {item}, then commit the receipt"
     return (
-        f"Run `devkit sync` to restore {item}, or `devkit override create {asset.bundle}:{asset.id}` "
+        f"Run `{SYNC_COMMAND}` to restore {item}, or `{devkit_command(f'override create {asset.bundle}:{asset.id}')}` "
         "to keep the edit as a project override"
     )
 

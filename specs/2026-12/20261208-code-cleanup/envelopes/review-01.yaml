@@ -1,0 +1,33 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-08T04:39:50.663639Z'
+status: completed
+summary: 'REVISE: AC-01..AC-11 confirmed on inspection; one P2 (DI1 drifted-file fix still bare devkit sync) and one P3 (three reference rows state the old fix value).'
+findings:
+- issue: 'DI1 is incomplete: `_asset_file_fix` in project/repositories/receipt.py still builds bare `devkit sync` and `devkit override create ...` fix text.'
+  evidence: packages/devkit-dist/src/devkit_dist/features/project/repositories/receipt.py:326-332; raised as the ASSET_FILE_INVALID fix at receipt.py:392
+  failure_condition: A receipt-listed rule or gate file that differs from its recorded hash gets a fix naming bare `devkit sync`, against AC-07 and ADR-keep-uv-run-as-the-agent-facing-devkit-invocation, while the missing-file branch says `uv run devkit sync`.
+  suggested_action: Build both strings with devkit_command and add a test asserting the drifted-file fix text.
+  resolution: open
+  severity: P2
+- issue: Reference rows that state the literal fix of a missing managed file still say `devkit sync` after DI1.
+  evidence: docs/development/reference/gate.md:73; docs/development/reference/core.md:17; docs/development/reference/rules.md:286
+  failure_condition: An agent expects the [FIX] line `devkit sync` while the code emits `uv run devkit sync`.
+  suggested_action: Write the fix value in those three rows as `uv run devkit sync`.
+  resolution: open
+  severity: P3
+assumptions:
+- 'Route: native isolated code-reviewer subagent (reviewer), whole-spec independent review over the range concurrent leaves wrote; snapshot pair equal, HEAD unchanged'
+- Implementer check results accepted as current for cae471b00, not rerun
+unverified_areas:
+- No probes; P2 rests on source reading
+- devkit-viewer and history documents out of scope
+checks:
+  lint: PASS just lint-check exit 0; just check exit 0
+  tests: PASS per-wave test-affected all tiers green; test-dist 1394 passed
+diff_scope:
+  base: 779d650f26bc9df4347f3e03d08247d6383ad31f
+  head: cae471b00cb03bf96a35794151de9827e2ada002
+activity_effort: medium

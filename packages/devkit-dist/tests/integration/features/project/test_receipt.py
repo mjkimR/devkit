@@ -283,7 +283,10 @@ def test_verified_asset_file_checks_recorded_hashes_and_snapshot_fallback(tmp_pa
     with pytest.raises(AssetFileError, match="differs from the hash") as info:
         verified_asset_file(tmp_path, managed, receipt, asset)
     assert info.value.code == "ASSET_FILE_INVALID" and info.value.target_files == (managed,)
-    assert info.value.fix is not None and "devkit override create team:rules" in info.value.fix
+    assert info.value.fix == (
+        f"Run `uv run devkit sync` to restore {managed}, or `uv run devkit override create team:rules` "
+        "to keep the edit as a project override"
+    )
 
     with pytest.raises(AssetFileError, match=r"is missing$"):
         verified_asset_file(tmp_path, ".devkit/managed/team/gone.py", receipt, asset)

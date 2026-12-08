@@ -22,7 +22,7 @@ entries; see `PLAN-code-cleanup` section 1).
   - _Depends-On: none_
   - _Exit-Check: just test devkit-docs_
 - [x] [T-03] devkit-dist findings: DI1, DI2, DI3, DI5 (flag, docs, guide and bundle text), DI6, DI7, DI8, DI9, DI10, with their tests
-  - **_Boundary**: `packages/devkit-dist/src/`, `packages/devkit-dist/tests/`, `packages/devkit-dist/README.md`, `docs/development/reference/distribution.md`, `docs/development/reference/host.md`, `docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md`, `guides/INSTALL_GUIDE.md`
+  - **_Boundary**: `packages/devkit-dist/src/`, `packages/devkit-dist/tests/`, `packages/devkit-dist/README.md`, `docs/development/reference/distribution.md`, `docs/development/reference/host.md`, `docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md`, `guides/INSTALL_GUIDE.md`, `docs/development/reference/gate.md` (scope extension: the reference row restates the ASSET_FILE_INVALID fix value that DI1 changes to uv run devkit sync), `docs/development/reference/core.md` (scope extension: the reference row restates the ASSET_FILE_INVALID fix value that DI1 changes to uv run devkit sync), `docs/development/reference/rules.md` (scope extension: the reference row restates the ASSET_FILE_INVALID fix value that DI1 changes to uv run devkit sync)
   - _Requirements: AC-01, AC-02, AC-03, AC-07, AC-08, AC-11_
   - _Depends-On: none_
   - _Exit-Check: just test devkit-dist_
