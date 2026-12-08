@@ -1,0 +1,38 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-08T04:54:17.930168Z'
+status: completed
+summary: 'Development turn 1 from specify to final change report, local-orchestrated waves: W1 five concurrent implementer leaves (T-01..T-05), W2 leaf T-06 plus orchestrator T-07, W3 T-08 and W4 T-09 by the orchestrator under Host authority for the .devkit/architecture.toml public_modules and usecase_exceptions entries (no new feature edge). Sync output (wave 1, orchestrator-owned): .devkit/installation.json. Measurement: the spec names only the base; base 640cebe0e passes just test (8282, Host); head ac3ce6a31 passes test-affected full fallback 7842 + e2e 438; code diff in packages/scripts/tools 603 insertions, 767 deletions. Review: review-01 P2+P3 fixed, reverify-01 closed; whole-spec independent review covered the concurrent-leaf range. Reconcile: reconcile-check-01 P1+P3 fixed (ARCH-05-1-containers, CAP-GATE-commit-gates), reconcile-check-02 pass. Deviations: R9 cross-feature copies kept; X4 message unified; IntegrationService.prepare signature kept with prepare_request public; validation-order shifts for multiply-invalid input (SP16, SP17).'
+findings: []
+checks:
+  sync_start: PASS exit=0
+  tests: PASS test-affected --base 640cebe0e 7842 passed; e2e 438 passed; test-dist 1394 passed
+  lint: PASS just lint-check; just check; generated check; uv lock --check; rules check --ci --base 640cebe0e; git diff --check
+  sync_end: PASS devkit sync --check
+diff_scope:
+  base: ''
+  head: 05b4ac67fb66b45c8d6620a648696ade24908669
+scope_extensions:
+- path: packages/devkit-adaptive/tests/integration/bundles/test_adaptive_dev.py
+  task: 7
+  reason: the test pins the exact devkit-adaptive dependency set that decision 7 extends
+  requirements:
+  - AC-10
+- path: docs/development/reference/gate.md
+  task: 3
+  reason: the reference row restates the ASSET_FILE_INVALID fix value that DI1 changes to uv run devkit sync
+  requirements:
+  - AC-07
+- path: docs/development/reference/core.md
+  task: 3
+  reason: the reference row restates the ASSET_FILE_INVALID fix value that DI1 changes to uv run devkit sync
+  requirements:
+  - AC-07
+- path: docs/development/reference/rules.md
+  task: 3
+  reason: the reference row restates the ASSET_FILE_INVALID fix value that DI1 changes to uv run devkit sync
+  requirements:
+  - AC-07
+activity_effort: medium
