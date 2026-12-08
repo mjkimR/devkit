@@ -1,0 +1,78 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-08T07:31:44.544978Z'
+status: completed
+review: review-01.yaml
+summary: 'Worker verified fixes at 1bc53c6ce: bundle guidance tests 1061 passed, lint, type, sync, rules ci, generated check and test-affected (2099 passed) PASS; finding 1 moved spec/SKILL.md.jinja from a self-admitted extension to T-04 declared scope as backlog size text, for Host confirmation'
+findings:
+- issue: The scope extension of spec/SKILL.md.jinja on T-04 is a bundle asset, which the scope-extension class never admits; plan.md Bundle guidance does not list it.
+  evidence: specs/2026-12/20261208-wave-verification-tiers/tasks.md:32; plan.md:39-42; packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/SKILL.md.jinja:50
+  failure_condition: Host/inspect compares the annotation and treats the bundle asset as a denied extension, blocking the range.
+  suggested_action: Record the file as initial declared scope (backlog size text) in plan.md and the T-04 boundary instead of a self-admitted extension; keep the content.
+  resolution: resolved
+  severity: P1
+- issue: The implementer probe subdirectory is listed apart from the literal edit paths, so the core implementer contract (edit only assigned paths) does not admit it.
+  evidence: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/roles/implementer.md:16; skills/spec-delegate/references/payload.md:23; docs/capabilities/delivery/CAP-DLV-delivery-roles.md:108
+  failure_condition: A leaf refuses or questions writing scratch outside its assigned paths.
+  suggested_action: Name <probe path>/<task ID>/ as one of the leaf's assigned paths in payload, orchestrate step 3 and role step 7.
+  resolution: resolved
+  severity: P2
+- issue: Recovery step 6 reruns every required exit instead of the wave's check tier before release.
+  evidence: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-orchestrate/references/recovery.md:89; docs/capabilities/delivery/CAP-DLV-delivery-workflows.md:269-276
+  failure_condition: A restart releases without fast checks or the carried expected-failure tests.
+  suggested_action: Rerun the wave's check tier (wave procedure step 5) on the combined tree.
+  resolution: resolved
+  severity: P2
+- issue: plan.md says no domain document covers waves, but DOMAIN-delivery-relationships owns task dependency edges; _Expected-Red adds a forward task reference.
+  evidence: specs/2026-12/20261208-wave-verification-tiers/plan.md:38; docs/domain/delivery/DOMAIN-delivery-relationships.md:29,48,59
+  failure_condition: Step 4 needs a true bounded reason; readers may mistake the clearing reference for a dependency.
+  suggested_action: Give an accurate bounded reason or add a relationship row.
+  resolution: resolved
+  severity: P2
+- issue: 'Status for a wave failing only on carried tests is ambiguous: spec-bundles says green with a nonempty list, other texts allow red.'
+  evidence: docs/capabilities/delivery/CAP-DLV-spec-bundles.md:263-264; skills/spec-orchestrate/SKILL.md.jinja:41; skills/spec/references/worker-records.md:42
+  failure_condition: Two orchestrators record different statuses for the same state.
+  suggested_action: State in orchestrate step 6 and worker-records that red is recorded only when the wave adds an admitted failure.
+  resolution: resolved
+  severity: P3
+- issue: development-worker restates the between-wave tier loosely (omits renamed/untracked e2e, says exits not declared exits).
+  evidence: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/development-worker.md.jinja:38
+  failure_condition: A worker reading only its contract omits renamed or untracked e2e files.
+  suggested_action: Point to the wave procedure step 5 tier.
+  resolution: resolved
+  severity: P3
+- issue: implementer role line 8 names uv run devkit get-context spec while step 5 requires --frozen including the context load.
+  evidence: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/roles/implementer.md:8,14
+  failure_condition: A leaf copies the literal command and relocks.
+  suggested_action: Use the frozen form consistently where the steering test allows.
+  resolution: waived
+  waiver: The context-first contract pins the literal load command in every role file; step 5 already requires the frozen form for it
+  severity: P3
+- issue: Orchestrate step 3 granularity (a module or a few files per leaf) implies several leaves per task sharing one <task ID> scratch.
+  evidence: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-orchestrate/SKILL.md.jinja:34
+  failure_condition: Sub-leaves of one task share a scratch directory.
+  suggested_action: State one leaf per task and re-split wide tasks under spec-tasks before the wave.
+  resolution: resolved
+  severity: P3
+- issue: backlog.md 'XL label from before this definition' now refers to the wave-only bands; next-work and CAP-HARN say before the bundle/wave bands.
+  evidence: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/backlog.md.jinja:29
+  failure_condition: Backlog re-screens XL drafts that spec-next does not.
+  suggested_action: Pin the referent to the bundle/wave bands.
+  resolution: resolved
+  severity: P3
+- issue: The _Expected-Red clearing check runs after the loop, so defects are not reported in declaration order as CAP-DLV-spec-bundles states.
+  evidence: packages/devkit-spec/src/devkit_spec/features/worker/services/wave_graph.py:130-136; docs/capabilities/delivery/CAP-DLV-spec-bundles.md:280-283
+  failure_condition: An invalid clearing target on an earlier task plus a later graph defect reports the later one first.
+  suggested_action: Report the lowest-line defect or narrow the capability wording; add a test.
+  resolution: resolved
+  severity: P3
+- issue: The design records a devkit contributor procedure (e2e selection commands) that the fact-type table assigns to the development guide.
+  evidence: docs/designs/delivery/DESIGN-spec-wave-execution/design.md:44-48
+  failure_condition: Contributors find no statement in docs/development.
+  suggested_action: Keep with a bounded reconcile reason, or move to docs/development/ci-cd.md.
+  resolution: waived
+  waiver: The Host payload placed the devkit e2e selection example in devkit docs only; the design states the wave tier mechanism and keeps it as the devkit instance
+  severity: P3
+checks: {}

@@ -31,13 +31,13 @@ devkit workflow envelope worker --unit <dir> --stage <stage> --summary "<what th
 ### Recording a wave attempt
 
 1. After all leaves stop, reconcile every return with its admitted files, including both rename endpoints and untracked files. Use independent writer attribution when available. Record the limits of union-only inspection when a sibling could have edited an admitted file.
-2. Under the first active column-zero `## Wave handoffs` in `tasks.md`, append `### Wave N / attempt K — green` or `### Wave N / attempt K — held`. Use an increasing, unique positive attempt number for the declared wave. Record starting HEAD, observed base and task IDs, followed by five numbered non-checklist items in order:
+2. Under the first active column-zero `## Wave handoffs` in `tasks.md`, append `### Wave N / attempt K — green`, `### Wave N / attempt K — red` or `### Wave N / attempt K — held`; record `red` only when the wave adds an admitted failing test (carried failures alone record `green` with the list in item 4), and never on the final declared wave. Use an increasing, unique positive attempt number for the declared wave. Record starting HEAD, observed base and task IDs, followed by five numbered non-checklist items in order:
    1. Changes by file and task.
    2. Plan deviations and reasons.
    3. Checks run and results, plus unrun checks and reasons.
-   4. Remaining issues.
+   4. Remaining issues, and every admitted expected failure not yet cleared, by test ID with its case (declared or recorded) and clearing task, carried forward from earlier handoffs.
    5. Next-wave inputs, disposition and any user question.
-3. Fence quoted checklists. Keep committed entries intact. Only the orchestrator checks off verified tasks and commits the green entry with its source after every required exit passes on the final combined tree. A held entry grants no release. Use one worker envelope for the whole turn.
+3. Fence quoted checklists. Keep committed entries intact. Only the orchestrator checks off verified tasks and commits the `green` or `red` entry with its source, after the wave's check tier passes on the final combined tree or fails only on admitted tests. A `red` entry releases dependents with its list of expected failures. A held entry grants no release. Use one worker envelope for the whole turn.
 4. On unexplained outside-scope changes, stop writers, preserve actual files and report the paths. Invalidate wave checks and hold dependent dispatch. Never stage the foreign path, automatically revert it or widen scope retroactively. Retry only after authorized repair and verification.
 5. If dirt remains at turn end, report blocked/failed with last committed HEAD, dirty paths and status of the sole problem envelope. Limit any emergency commit to admitted paths and that envelope. If safe staging is impossible, preserve the worktree and report the absent or uncommitted record.
 6. As Host, retain the checkout on `SPEC_WORKER_WORKTREE_DIRTY` and reject a committed outside path on `SPEC_WORKER_SCOPE_OUTSIDE`. Require a clean, in-scope range and resolution of recorded problems before acceptance. On restart use the [wave recovery procedure](../../spec-orchestrate/references/recovery.md).

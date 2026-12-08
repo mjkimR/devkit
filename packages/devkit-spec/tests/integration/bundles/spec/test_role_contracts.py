@@ -106,8 +106,51 @@ def test_the_implementer_role_file_keeps_the_wave_contract_and_factual_return() 
         ("Leave Git writes", "Unit records", "orchestrator"),
         ("Do not delegate",),
         ("Return", "actual changed paths", "checks run", "results", "deviations", "blockers"),
+        ("every `uv` command", "`uv run --frozen`", "never relock"),
+        ("expected-failure list", "alone unless your task clears it", "passes or still fails"),
+        ("scratch", "only", "own probe subdirectory", "`<probe path>/<task ID>/`"),
     ):
         assert_rule(body, *tokens)
+
+
+def test_wave_briefs_and_records_carry_tiers_and_expected_failures() -> None:
+    """SPEC-wave-verification-tiers AC-11: leaf briefs, the worker contract and the attempt record."""
+    payload = raw(DELEGATE.parent / "references/payload.md")
+    for tokens in (
+        ("| `implementer` |", "expected-failure list", "not to be fixed unless", "task clears it"),
+        ("| `implementer` |", "`<probe path>/<task ID>/`"),
+        ("| `implementer` |", "`uv run --frozen`"),
+    ):
+        assert_rule(payload, *tokens)
+    development = _contract("development-worker")[1]
+    assert_rule(
+        development,
+        "between-wave tier",
+        "step 5",
+        "wave's declared exits",
+        "carried expected failures",
+        "lint",
+        "type checks",
+        "affected unit and integration tests",
+        "e2e tests the wave added or changed",
+    )
+    assert_rule(development, "final wave runs the complete set", "final change report", "current final `green`")
+    records = raw("skills/spec/references/worker-records.md")
+    assert_rule(
+        records, "`### Wave N / attempt K — red`", "never on the final declared wave", "adds an admitted failing test"
+    )
+    assert_rule(
+        records,
+        "Remaining issues",
+        "admitted expected failure not yet cleared",
+        "test ID",
+        "case (declared or recorded)",
+        "clearing task",
+        "carried forward",
+    )
+    assert_rule(records, "`green` or `red` entry", "check tier passes", "fails only on admitted tests")
+    assert_rule(records, "`red` entry releases", "list of expected failures")
+    assert_rule(records, "held entry grants no release")
 
 
 @pytest.mark.parametrize("role", ("scout", "challenger"))

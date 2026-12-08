@@ -266,24 +266,48 @@ sequence.
 21. **Inspect aggregate changes**: WHEN all writers stop, the orchestrator MUST account for each leaf return and
     compare HEAD, index, tracked changes, deletions, both rename endpoints and untracked paths against the starting
     state and the admitted union before running shared tools (`CAP-DLV-delivery-roles`).
-22. **Green wave release**: BEFORE releasing dependents, the orchestrator MUST inspect shared-tool outputs, run
-    every required exit on the final combined tree and commit the green handoff with its verified source. Identical
-    commands run once in task order. A missing return, skipped exit or failing check holds the wave until repair
-    and verification. The worker writes one envelope for the entire turn.
-23. **Block unsafe turns**: IF an unexplained outside-scope change survives quiescence, THEN the orchestrator MUST
+22. **Tiered wave release**: BEFORE releasing dependents, the orchestrator MUST inspect shared-tool outputs, run the
+    wave's check tier on the final combined tree and commit the handoff with its verified source. For a non-final
+    wave the tier is the wave's declared exits, every test on the carried expected-failure list, and the project's
+    fast checks: lint, type checks, the unit and integration tests that the changes since the wave's starting HEAD
+    affect (all of them where the project has no affected-test selection), and the e2e tests whose files the wave
+    added, changed or renamed, tracked or untracked. For the final declared wave, which a one-wave graph also is, the
+    tier is every declared exit of every wave, and the final-wave tasks' exits MUST together include the project's
+    complete verification. Every final-tier check MUST pass. Identical commands run once in task order. A missing
+    return, a skipped exit or a failing check that `CAP-DLV-delivery-workflows#declared-red-handoff` does not admit
+    holds the wave until repair and verification. BEFORE the final change report the orchestrator MUST confirm that
+    the final wave's latest journal entry is a current `green` entry. The orchestrator MAY run check leaves
+    concurrently after every writer stops; each runs only frozen or locked commands with its own output and cache
+    paths, the orchestrator inspects the tree again after they return and before the handoff commit, records their
+    results and decides the release. The worker writes one envelope for the entire turn.
+23. **Declared red handoff**: WHEN a non-final wave's tier fails only on tests, the orchestrator MAY release
+    dependents with a `red` handoff when each failing test is either (a) declared, in `tasks.md` at the wave's
+    recorded starting HEAD, in the `_Expected-Red:` field of the task that breaks it, naming a task of a later wave
+    that clears it, or (b) recorded: outside every later wave, neither the test file nor the source it exercises
+    lying in a later task's `_Boundary:`. When (b) is uncertain the test does not qualify; a wave appended later re-evaluates
+    every case (b) admission against its boundaries. Each handoff MUST carry forward every admitted failure not yet
+    cleared, by test ID with its case and clearing task, and the orchestrator MUST pass that list to the next wave's
+    leaves, which MUST NOT fix a listed test unless their task clears it. A listed test that still fails at its
+    clearing task's wave holds that wave. For each case (b) failure the orchestrator appends a repair task to the
+    final wave whose boundary is the affected paths of the causing task and whose exit runs that test. A listed test
+    that passes early leaves the list without a hold. Lint, type, rule, sync and generated-output failures always
+    hold. A `red` entry requires the wave to add at least one admitted failing test; a wave whose only failures are
+    carried tests records `green` with the list. A `red` entry is never recorded for the final declared wave.
+24. **Block unsafe turns**: IF an unexplained outside-scope change survives quiescence, THEN the orchestrator MUST
     preserve it, invalidate the wave checks and hold dependents. A blocked return reports the last committed HEAD,
     dirty paths and status of the sole problem envelope. Any emergency commit is limited to admitted paths and that
     envelope. The Host retains the worktree on `SPEC_WORKER_WORKTREE_DIRTY` and rejects committed outside paths on
     `SPEC_WORKER_SCOPE_OUTSIDE`. See `OPS-spec-wave-recovery`.
-24. **Resume at a verified commit**: WHEN resuming from committed handoffs, the orchestrator MUST replay attempts
-    in append order per wave. Only a later green for the same wave clears its hold. A green repair invalidates
-    earlier greens of higher-numbered waves. Each stale prerequisite requires fresh checks and a committed green
-    in order. For every active green entry at HEAD, the shared Markdown scanner must establish a unique first-parent
-    commit introducing the intact entry. Missing, ambiguous or rewritten evidence holds dispatch. Inspect each
-    subsequent commit and the net range, then index, worktree and untracked paths, and recheck changed prerequisites
-    before release. `DESIGN-spec-wave-execution` owns the journal identity and recovery mechanism.
+25. **Resume at a verified commit**: WHEN resuming from committed handoffs, the orchestrator MUST replay attempts
+    in append order per wave. Only a later `green` or `red` entry for the same wave clears its hold, and a `red`
+    entry releases with its listed expected failures. A repair entry invalidates earlier `green` and `red` entries of
+    higher-numbered waves. Each stale prerequisite requires fresh checks and a committed `green` or `red` entry in
+    order. For every active `green` or `red` entry at HEAD, the shared Markdown scanner must establish a unique
+    first-parent commit introducing the intact entry. Missing, ambiguous or rewritten evidence holds dispatch.
+    Inspect each subsequent commit and the net range, then index, worktree and untracked paths, and recheck changed
+    prerequisites before release. `DESIGN-spec-wave-execution` owns the journal identity and recovery mechanism.
     Evidence: `packages/devkit-spec/tests/integration/features/worker/test_wave_recovery.py`.
-25. **Lens fan-out within one review pass**: WHEN an orchestrator commissions a `code-reviewer` pass at
+26. **Lens fan-out within one review pass**: WHEN an orchestrator commissions a `code-reviewer` pass at
     `review-refine`, a `reconcile-reviewer` check at `living-spec-draft` or a `challenger` pass at Planning `spike`,
     it MAY run that pass as concurrent read-only leaves of the same role, each assigned one named lens, choosing the
     split and its parallelism on its own judgment. Each lens MUST name the items of the role's procedure it owns,
@@ -308,7 +332,7 @@ sequence.
       pinned range, or runs one whole-scope reviewer, sequentially when concurrency is unavailable. Where
       independent review is required and none can run, the existing hold applies.
     Evidence: `packages/devkit-spec/tests/integration/bundles/spec/test_review_fanout_guidance.py`.
-26. **An estimate never gates Development**: WHEN a spec's verified task graph differs from the proposal's `size`
+27. **An estimate never gates Development**: WHEN a spec's verified task graph differs from the proposal's `size`
     estimate, including growth to four or more dependent waves, the orchestrator MUST continue without a hold
     (`CAP-DLV-proposal-planning#advisory-execution-estimate`) and MAY note the grown estimate in the plan-deviations
     item of the wave handoff. A changed goal or scope or a newly required direction still stops the work as a problem

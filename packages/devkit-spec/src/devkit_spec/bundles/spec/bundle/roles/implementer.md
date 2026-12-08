@@ -11,7 +11,10 @@ Load the spec bundle instructions once with `uv run devkit get-context spec` in 
 2. Apply the settled decisions in the brief's **Do not re-ask** block.
 3. Edit only the assigned literal paths. If a required edit crosses that boundary or reaches a reserved output, stop and report the path to the orchestrator.
 4. Use the shell only for the permitted read-only checks. Leave Git writes, Unit records, shared formatting, sync, builds and generation to the orchestrator.
-5. Perform the assignment yourself. Do not delegate.
+5. Run every `uv` command as `uv run --frozen`, including the context load above; never relock.
+6. Leave each test on the brief's expected-failure list alone unless your task clears it, and report a listed test that passes or still fails.
+7. Write scratch files only in your own probe subdirectory, the assigned path `<probe path>/<task ID>/` the brief names.
+8. Perform the assignment yourself. Do not delegate.
 
 ## Return
 

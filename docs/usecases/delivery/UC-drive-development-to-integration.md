@@ -102,13 +102,13 @@ The integration executor's coded refusals this section does not name, and their 
   (`CAP-HARN-agent-guidance`); resumes at step 6.
 - **2a.** The task list declares waves: after the shared interface passes and its green handoff is committed, the
   orchestrator dispatches two consumers with disjoint edits and tool outputs in the same checkout. It accounts for
-  both returns, checks the combined changes and commits a green handoff after the combined exits pass
-  (`CAP-DLV-spec-bundles`, `CAP-DLV-delivery-roles`, `CAP-DLV-delivery-workflows`). Resume at step 3 once all
-  waves are green.
+  both returns, checks the combined changes and commits a `green` or `red` handoff after the wave's check tier
+  passes or fails only on admitted tests (`CAP-DLV-spec-bundles`, `CAP-DLV-delivery-roles`,
+  `CAP-DLV-delivery-workflows`). Resume at step 3 once the final wave is green.
 - **2b.** Both consumers pass their local checks but their combined exit fails: the orchestrator records a held
   attempt and stops dependents. It repairs within the admitted boundary, repeats the combined exits and commits a
-  fresh green with the repair. After interruption it verifies the introducing commits and rechecks changed
-  prerequisites before resuming at step 2 (`CAP-DLV-delivery-workflows`).
+  fresh `green` or `red` handoff with the repair. After interruption it verifies the introducing commits and
+  rechecks changed prerequisites before resuming at step 2 (`CAP-DLV-delivery-workflows`).
 - **2c.** An unexplained edit remains outside the wave's union: the worker preserves the path and reports the last
   committed HEAD, dirty paths and problem record status. The Host retains the checkout on
   `SPEC_WORKER_WORKTREE_DIRTY` or rejects a committed outside path on `SPEC_WORKER_SCOPE_OUTSIDE`. The Unit
@@ -433,8 +433,9 @@ The integration executor's coded refusals this section does not name, and their 
 - **Given**: a low-effort spec with a committed green interface and two disjoint consumers running concurrently
   on an emulated host
 - **When**: their combined check fails and the orchestrator resumes after recording the hold
-- **Then**: dependents wait until a later attempt for the consumer wave passes the combined check and commits the
-  repaired sources and green handoff together. An independent code reviewer checks the full spec range, and the
+- **Then**: dependents wait until a later attempt for the consumer wave passes its check tier or fails it only on
+  admitted tests, and commits the repaired sources and `green` or `red` handoff together. The Unit resumes at
+  step 3 once the final wave is green. An independent code reviewer checks the full spec range, and the
   author records a separate reconciliation self-check.
 
 ### Scenario 35: Preserve a dirty worktree for recovery

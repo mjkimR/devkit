@@ -16,7 +16,8 @@ from devkit_spec.features.entrypoints.repositories.bundle import (
 )
 
 _WAVE = re.compile(r"^##[ \t]+Wave\b")
-_FIELD = re.compile(r"^(?:[-*+]\s+)?\**_(Boundary|Requirements|Depends-On|Exit-Check)\b")
+_FIELD = re.compile(r"^(?:[-*+]\s+)?\**_(Boundary|Requirements|Depends-On|Exit-Check|Expected-Red)\b")
+_EXPECTED_RED = re.compile(r"`[^`\s][^`]*`(?:\s*,\s*`[^`\s][^`]*`)*\s+until\s+(T-[0-9]{2,})")
 
 
 @dataclass
@@ -26,6 +27,7 @@ class _Task:
     indent: int
     boundary: TaskBoundary
     fields: set[str] = field(default_factory=set)
+    expected_red: tuple[int, str] | None = None
 
     def add_field(self, name: str, line: str, number: int, earlier: dict[str, int]) -> None:
         child = line.removeprefix(" " * (self.indent + 2) + "- ")
@@ -55,6 +57,12 @@ class _Task:
                         if target in dependencies or earlier.get(target, self.wave) >= self.wave:
                             raise WaveGraphInvalidError(f"line {number}: invalid dependency {self.id} -> {target}")
                         dependencies.add(target)
+            if name == "Expected-Red":
+                if name in self.fields:
+                    raise WaveGraphInvalidError(f"line {number}: duplicate Expected-Red on {self.id}")
+                if not (expected := _EXPECTED_RED.fullmatch(value)):
+                    raise WaveGraphInvalidError(f"line {number}: invalid Expected-Red on {self.id}: {value}")
+                self.expected_red = (number, expected[1])
         self.fields.add(name)
 
     def finish(self) -> None:
@@ -78,6 +86,7 @@ def wave_declarations(text: str) -> list[tuple[int, str, str]] | None:
     wave = 0
     ordinal = 0
     current: _Task | None = None
+    tasks: list[_Task] = []
     for line in lines:
         content = line.text.rstrip()
         if not content:
@@ -106,6 +115,7 @@ def wave_declarations(text: str) -> list[tuple[int, str, str]] | None:
             task_id = ids[0]
             boundary = boundaries[ordinal]
             current = _Task(task_id, wave, indent, boundary)
+            tasks.append(current)
             last_task_wave = wave
             task_waves[task_id] = wave
             declarations.extend((wave, task_id, path) for path in boundary.values)
@@ -117,5 +127,12 @@ def wave_declarations(text: str) -> list[tuple[int, str, str]] | None:
         current.finish()
     if wave_count != last_task_wave:
         raise WaveGraphInvalidError(f"Wave {wave_count} declares no tasks")
+    for task in tasks:
+        if task.expected_red is not None:
+            number, target = task.expected_red
+            if task_waves.get(target, task.wave) <= task.wave:
+                raise WaveGraphInvalidError(
+                    f"line {number}: Expected-Red on {task.id} is not cleared by a later-wave task: {target}"
+                )
     parse_wave_handoffs(text, range(1, wave_count + 1))
     return declarations

@@ -1,22 +1,21 @@
 ---
-id: PADR-wave-check-tiers
+id: ADR-wave-check-tiers
 title: Tier wave checks and admit declared red handoffs
 summary: For multi-wave spec activities, we run a fast check tier between waves and the complete set only at the final wave, and admit red handoffs only for declared or recorded failing tests, to keep fan-in short without shims, accepting later e2e detection.
-proposal: PROP-wave-verification-tiers
-# supersedes: [ADR-<slug>]   # write Supersedes in part `ADR-<slug>`: <the replaced clauses>. in Decision Outcome
-status: draft
+proposal: SPEC-wave-verification-tiers
+status: accepted
 created_at: 2026-12-08
 ---
 
-# [PADR-wave-check-tiers] Tier wave checks and admit declared red handoffs
+# [ADR-wave-check-tiers] Tier wave checks and admit declared red handoffs
 
 ## 1. Context & Problem Statement
 
 `ADR-spec-worktree-orchestrator` makes the orchestrator run combined exits before it releases a wave, and
-`CAP-DLV-delivery-workflows#green-wave-release` requires every required exit to pass on the combined tree at every
-boundary. In practice the orchestrator ran the Unit's whole check set between waves, including the affected e2e
-tier and the standalone distribution suite, so fan-in dominated wall time. Green-at-every-boundary also forces a
-plan that is broken by design between steps to merge waves or add a shim, which the no-shims decision forbids.
+`CAP-DLV-delivery-workflows` required every required exit to pass on the combined tree at every boundary. In
+practice the orchestrator ran the Unit's whole check set between waves, including the affected e2e tier and the
+standalone distribution suite, so fan-in dominated wall time. Green-at-every-boundary also forces a plan that
+is broken by design between steps to merge waves or add a shim, which the no-shims decision forbids.
 
 ## 2. Decision Drivers
 
@@ -40,15 +39,15 @@ orchestrator's judgment suffices.
 - Between waves the orchestrator runs the wave's declared exits, the carried expected-failure tests and the
   project's fast checks (lint, type checks, affected unit and integration tests, and the e2e test files the wave
   added, changed or renamed); the final wave runs every declared exit, whose final-wave part names the project's
-  complete verification, and must be fully green, confirmed from the journal, before the final change report. → `CAP-DLV-delivery-workflows` §3 (MUST).
+  complete verification, and must be fully green, confirmed from the journal, before the final change report. → `CAP-DLV-delivery-workflows#tiered-wave-release` (MUST).
 - A non-final wave MAY hand off with failing tests only when `tasks.md` declared them before dispatch by test ID
   with the later task that clears them, or when the test and the source it exercises lie outside every later
   wave's boundaries and the handoff records their IDs; any other failure, and any lint, type, rule or sync failure,
   holds the wave. A recorded failure is repaired by a task appended to the final wave on the causing task's paths.
-  → `CAP-DLV-delivery-workflows` §3 (MUST) and `CAP-DLV-spec-bundles` §4.6.
+  → `CAP-DLV-delivery-workflows#declared-red-handoff` (MUST) and `CAP-DLV-spec-bundles` §4.6.
 - Every handoff carries the uncleared expected-failure list forward; leaves receive it and do not fix a listed test
   unless they own the clearing task.
-  → `CAP-DLV-delivery-workflows` §3 (MUST).
+  → `CAP-DLV-delivery-workflows#declared-red-handoff` (MUST).
 
 This refines, and does not reverse, the combined-exit clause of `ADR-spec-worktree-orchestrator`.
 

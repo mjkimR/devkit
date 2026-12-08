@@ -155,3 +155,25 @@ def test_merged_green_is_introduced_at_first_parent_merge(repo: Path) -> None:
     introduction, summary = map(json.loads, result.stdout.splitlines())
     assert introduction["commit"] == merge
     assert summary["waves"] == {"1": "green", "2": "absent", "3": "absent"}
+
+
+def test_red_entries_release_like_green_and_go_stale_after_a_lower_wave_repair(repo: Path) -> None:
+    first = attempt(repo, 1, 1, "red")
+    second = attempt(repo, 2, 1, "red")
+    result = replay(repo)
+    assert result.returncode == 0, result.stderr
+    *entries, summary = map(json.loads, result.stdout.splitlines())
+    assert [(entry["commit"], entry["wave"]) for entry in entries] == [(first, 1), (second, 2)]
+    assert entries[0]["entry"].startswith("### Wave 1 / attempt 1 — red\n")
+    assert summary["waves"] == {"1": "red", "2": "red", "3": "absent"}
+    repair = attempt(repo, 1, 2, "red")
+    *entries, summary = map(json.loads, replay(repo).stdout.splitlines())
+    assert [entry["commit"] for entry in entries] == [first, second, repair]
+    assert summary == {"head": repair, "waves": {"1": "red", "2": "stale", "3": "absent"}}
+
+
+def test_red_entry_on_the_final_wave_holds_the_replay(repo: Path) -> None:
+    attempt(repo, 3, 1, "red")
+    result = replay(repo)
+    assert result.returncode != 0
+    assert "red attempt on the final declared wave" in result.stderr

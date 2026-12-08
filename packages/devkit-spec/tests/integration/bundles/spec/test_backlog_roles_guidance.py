@@ -161,11 +161,13 @@ def test_a_planning_return_is_triggered_by_a_split_never_by_a_size() -> None:
 @pytest.mark.contract("CAP-DLV-proposal-planning#backlog-changes-only-a-draft-not-in-planning")
 def test_backlog_screens_by_goals_and_reclassifies_at_any_size() -> None:
     backlog = raw(BACKLOG)
-    assert_rule(backlog, "`size` is an advisory estimate", "independent implementation bundles", "dependent waves",
-                "no stage reads it", "may revise it")  # fmt: skip
-    for band in ("one bundle in one wave", "two or three independent bundles in one wave",
-                 "two to three dependent waves", XL_BAND):  # fmt: skip
-        assert_rule(backlog, band)
+    assert_rule(backlog, "`size` is an advisory estimate", "counted in dependent waves", "beyond `s`, leaf count",
+                "the orchestrator chooses the leaf count", "no stage reads it", "may revise it")  # fmt: skip
+    for band in ("| `S` | One wave with one leaf. |", "| `M` | One wave (the scaffolded default). |",
+                 "| `L` | Two or three dependent waves. |"):  # fmt: skip
+        assert band in raw(BACKLOG)
+    assert_rule(backlog, XL_BAND)
+    assert "independent implementation bundles" not in backlog and "independent bundles" not in backlog
     assert_rule(backlog, "before planning, a direct acceptance or a session reclassification", "`xl` label",
                 "mixed task kinds", "verified, shipped and rolled back separately", "propose a split to the user",
                 "revise the label")  # fmt: skip
@@ -183,10 +185,13 @@ def test_backlog_claims_cite_their_source() -> None:
 def test_the_size_bands_reach_the_template_catalog_and_scaffold(tmp_path: Path) -> None:
     template = raw("templates/proposal.md")
     assert "advisory estimate, gates nothing" in template
-    assert XL_BAND in template.lower().replace("\n#    ", " ")
+    bands = template.lower().replace("\n#    ", " ")
+    for band in ("s: one wave with one leaf.", "m: one wave.", "l: two or three dependent waves.", XL_BAND):
+        assert band in bands
+    assert "independent bundles" not in bands and "one bundle" not in bands
     assert_rule(raw("skills/spec/references/proposals-catalog.md"), "`size`", "advisory estimate", "gates nothing",
                 "backlog.md#size-estimates-and-the-split-screen")  # fmt: skip
-    assert_rule(raw("skills/spec/SKILL.md"), "estimate `size` as advisory bundles and waves",
+    assert_rule(raw("skills/spec/SKILL.md"), "estimate `size` as advisory dependent waves",
                 "([backlog](references/backlog.md))", "`planning_effort`", "at intake")  # fmt: skip
     assert_rule(
         raw("skills/spec-delegate/references/payload.md"), "| `decomposer` |", "a screen that found separate goals"
@@ -195,7 +200,7 @@ def test_the_size_bands_reach_the_template_catalog_and_scaffold(tmp_path: Path) 
     scaffolded = (tmp_path / CreateProposalUseCase().execute(tmp_path, "x", today=TODAY).path).read_text(
         encoding="utf-8"
     )
-    assert "advisory estimate, gates nothing" in scaffolded
+    assert "advisory estimate, gates nothing: S | M | L | XL (dependent waves)" in scaffolded
     for document in (template, text("skills/spec/references/proposals-catalog.md"), scaffolded, text(BACKLOG)):
         assert "major overhaul" not in document
 

@@ -74,7 +74,7 @@ text.
   docs context.
 - Risk: a subagent loads the skill and fans out again. The scope section comes first and keys on an observable fact
   (another agent started you), and leaf contracts such as `implementer` keep their own no-delegation lines.
-- Follow-up: when `PROP-wave-verification-tiers` changes `spec-orchestrate` verification, it cites the skill rather
+- Follow-up: when `SPEC-wave-verification-tiers` changes `spec-orchestrate` verification, it cites the skill rather
   than restating the stance.
 
 ## 6. Confirmation

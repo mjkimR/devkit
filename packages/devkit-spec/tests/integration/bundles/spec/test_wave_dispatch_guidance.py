@@ -24,7 +24,7 @@ def test_activity_and_leaf_authorities_reach_both_modes(environment: str) -> Non
     )
     assert_rule(orchestrate, "Host → activity worker → leaf")
     assert_rule(orchestrate, "nested leaf invocation is unavailable", "direct Host delegation", "serially")
-    assert_rule(orchestrate, "sole owner of Unit records and checkboxes", "green handoff", "verified source")
+    assert_rule(orchestrate, "sole owner of Unit records and checkboxes", "`green` or `red` handoff", "verified source")
     development = raw("subagents/development-worker.md", environment)
     assert_rule(development, "spec wave check", "spec-orchestrate/SKILL.md", "shared tools", "wave commits")
     planning = raw("subagents/planning-worker.md", environment)
@@ -52,18 +52,69 @@ def test_wave_authoring_preserves_existing_ordinals() -> None:
     assert_rule(tasks, "scanner ordinal", "existing task boundary", "Host replanning", "frozen ordinals")
 
 
+# AC-10
+@pytest.mark.parametrize("environment", ["local", "cloud"])
+def test_wave_authoring_declares_reds_and_orders_migrations(environment: str) -> None:
+    tasks = raw("skills/spec-tasks/SKILL.md", environment)
+    assert_rule(tasks, "at most one optional `_Expected-Red:`", "backticked test IDs", "`until T-NN`", "strictly later")
+    assert_rule(tasks, "_Expected-Red:", "recorded starting HEAD")
+    assert_rule(tasks, "add-migrate-remove", "expand, migrate, contract", "lint, type and rule checks stay green")
+    assert_rule(tasks, "no order keeps repository rules passing", "merge those waves")
+    assert_rule(tasks, "non-final wave", "_Exit-Check:", "between-wave tier", "complete verification", "final-wave")
+    assert_rule(tasks, "only the final complete set proves", "final-wave task", "names that check")
+    assert_rule(tasks, "as finely as disjoint literal boundaries allow")
+
+
 def test_wave_release_uses_the_final_combined_state() -> None:
     orchestrate = raw("skills/spec-orchestrate/SKILL.md")
     assert_rule(orchestrate, "spec wave check", "[WAVE_CHECK: sequential]", "[WAVE_CHECK: valid]", "prerequisites")
     assert_rule(orchestrate, "indirect outputs", "existing ancestors and symlinks", "reserved outputs")
+    assert_rule(orchestrate, "indirect outputs", "once per tool invocation pattern", "not per leaf")
     assert_rule(orchestrate, "generate the same file", "withhold concurrent dispatch", "cannot be bounded")
     assert_rule(orchestrate, "Stop all writers", "HEAD, index", "both rename endpoints", "untracked", "admitted union")
     assert_rule(orchestrate, "independent writer attribution", "cannot attribute", "outside-union", "hold")
     assert_rule(orchestrate, "inspect their outputs", "final combined tree", "deduplicating", "in task order")
     assert_rule(orchestrate, "missing return", "failed or skipped exit", "Repeat verification after repair")
     assert_rule(orchestrate, "independent whole-spec", "actual range", "including at low effort")
+    assert_rule(orchestrate, "failing check that step 6 does not admit")
     worker = raw("skills/spec-delegate/references/worker.md")
     assert_rule(worker, "actual range", "held wave", "independent whole-spec", "one worker envelope")
+
+
+# AC-09
+@pytest.mark.parametrize("environment", ["local", "cloud"])
+def test_wave_procedure_names_the_tiers_and_the_closing_confirmation(environment: str) -> None:
+    orchestrate = raw("skills/spec-orchestrate/SKILL.md", environment)
+    assert_rule(
+        orchestrate, "module or a few files", "literal `_Boundary:` paths", "read-only scouts", "before dispatch"
+    )
+    assert_rule(orchestrate, "findings in the briefs")
+    assert_rule(orchestrate, "`implementer` briefs", "expected-failure list", "`<probe path>/<task ID>/`")
+    assert_rule(orchestrate, "`uv run --frozen`", "fixes a listed test only when its task clears it")
+    assert_rule(
+        orchestrate, "Non-final wave tier", "declared exits", "carried expected-failure list", "lint, type checks"
+    )
+    assert_rule(
+        orchestrate, "Non-final wave tier", "since the wave's starting HEAD", "without an affected-test selector"
+    )
+    assert_rule(orchestrate, "Non-final wave tier", "e2e tests", "added, changed or renamed", "tracked or untracked")
+    assert_rule(orchestrate, "Final declared wave tier", "one-wave graph", "every declared exit of every wave")
+    assert_rule(orchestrate, "Final declared wave tier", "complete verification", "every check must pass")
+    assert_rule(orchestrate, "check leaves concurrently", "frozen or locked", "own output and cache paths")
+    assert_rule(orchestrate, "check leaves", "after they return and before the handoff commit", "decide the release")
+    assert_rule(orchestrate, "`green`, `red` or `held`")
+    assert_rule(orchestrate, "Record `red` only", "non-final wave", "fails only on tests", "`_Expected-Red:`")
+    assert_rule(orchestrate, "Record `red` only", "recorded starting HEAD", "later-wave clearing task")
+    assert_rule(orchestrate, "Record `red` only", "outside every later wave", "later task's `_Boundary:`", "uncertain")
+    assert_rule(orchestrate, "When a wave is appended", "re-evaluate every outside-later-wave admission")
+    assert_rule(orchestrate, "final-wave repair task", "causing task's affected paths", "exit runs that test")
+    assert_rule(orchestrate, "Carry every admitted failure not yet cleared", "item 4", "test ID", "clearing task")
+    assert_rule(orchestrate, "still failing at its clearing task's wave holds that wave")
+    assert_rule(orchestrate, "Lint, type, rule, sync and generated-output failures always hold")
+    assert_rule(orchestrate, "Never record `red` on the final declared wave")
+    assert_rule(orchestrate, "final change report", "`devkit spec wave check", "recovery replay", "current `green`")
+    body = " ".join(orchestrate.split())
+    assert "--diff-filter=AMR" not in body
 
 
 def test_sync_receipt_is_admitted_only_to_the_returned_worker_scope(tmp_path: Path) -> None:

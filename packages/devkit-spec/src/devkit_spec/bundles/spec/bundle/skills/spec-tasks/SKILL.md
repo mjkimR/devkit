@@ -42,6 +42,10 @@ Keep an unmarked checklist for sequential work. To opt in, start consecutive col
 ```
 
 - Declare literal boundaries and direct-child requirements on every task. Give it exactly one `_Depends-On:` field with `none` or distinct IDs from earlier waves and one or more `_Exit-Check:` commands.
+- Split tasks as finely as disjoint literal boundaries allow.
+- If a task knowingly breaks a test that a later task repairs, give it at most one optional `_Expected-Red:` field: one or more backticked test IDs, then `until T-NN` naming the clearing task in a strictly later wave (``_Expected-Red: `tests/test_reader.py::test_old_api` until T-02_``). The field counts only when present in `tasks.md` at the breaking wave's recorded starting HEAD, so add it before that wave starts.
+- Order removals and moves add-migrate-remove by default (expand, migrate, contract) so lint, type and rule checks stay green at every wave boundary. If no order keeps repository rules passing, merge those waves.
+- Keep a non-final wave's `_Exit-Check:` commands within the between-wave tier of the wave procedure (step 5). Put the project's complete verification on final-wave tasks. Give an acceptance criterion that only the final complete set proves to a final-wave task, the owner of the output it covers when that task is in the final wave, whose `_Exit-Check:` names that check.
 - Put the shared interface or its boundary test in an earlier wave and name its task ID as a dependency of each consumer.
 - Keep each retained `scope_extensions` scanner ordinal fixed during edits. Repair an earlier wave in its existing task boundary. If that cannot cover the repair, hold for Host replanning before editing. Append a later task only where its dependencies preserve order and frozen ordinals.
 - Reserve the first column-zero `## Wave handoffs` for append-only attempts. Fence quoted checklists and headings there. Follow [the wave procedure](../spec-orchestrate/SKILL.md#waves-within-one-activity) to dispatch and release.

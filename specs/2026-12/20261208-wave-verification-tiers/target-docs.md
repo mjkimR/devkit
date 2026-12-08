@@ -1,7 +1,7 @@
 ---
 id: PROP-wave-verification-tiers-target
 title: Living Spec targets for tiered wave verification and finer splits
-proposal: PROP-wave-verification-tiers
+proposal: SPEC-wave-verification-tiers
 status: draft
 created_at: 2026-12-08
 targets:
@@ -14,15 +14,15 @@ targets:
   - file: docs/usecases/delivery/UC-drive-development-to-integration.md
 ---
 
-# Living Spec targets for `PROP-wave-verification-tiers`
+# Living Spec targets for `SPEC-wave-verification-tiers`
 
 Three rule replacements, one new rule and non-rule edits carry the change. The drafts follow the user's answers
-in `envelopes/answer-01.yaml`: a `red` attempt status, and a red handoff that admits failing tests only.
-Evidence: `envelopes/scout-01.yaml` to `scout-03.yaml`, `materials/20261208-wave-verification-tiers-moonshot.md`.
+in historical Git `a5ea83657ba4ff535334341c327dfef066601a84:docs/proposals/PROP-wave-verification-tiers/envelopes/answer-01.yaml`: a `red` attempt status, and a red handoff that admits failing tests only.
+Evidence: historical Git `a5ea83657ba4ff535334341c327dfef066601a84:docs/proposals/PROP-wave-verification-tiers/envelopes/scout-01.yaml` to `scout-03.yaml`, `MAT-wave-verification-tiers-moonshot`.
 
 ## CAP-DLV-delivery-workflows
 
-Replacement of rule `CAP-DLV-delivery-workflows#green-wave-release`:
+Replacement of rule CAP-DLV-delivery-workflows#green-wave-release (renamed; plain text since the old ID no longer resolves):
 
 1. **Tiered wave release**: Replaces **Green wave release**. BEFORE releasing dependents, the orchestrator MUST
    inspect shared-tool outputs, run the wave's check tier on the final combined tree and commit the handoff with
@@ -148,8 +148,8 @@ brief content, so they live in the bundle's payload row and role file only (fold
 
 - `spec-orchestrate` `SKILL.md.jinja` "Waves within one activity": step 2 compares indirect outputs once per tool
   pattern; step 3 adds "split as finely as disjoint write scopes allow; delegate exploration to read-only scouts
-  before dispatch and pass their findings in the briefs", citing the orchestrator stance of
-  `SPEC-orchestration-guidance` as its base when that stance has landed and adding only the spec-specific parts;
+  before dispatch and pass their findings in the briefs", citing the docs `orchestration` skill
+  (landed through `SPEC-orchestration-guidance`) as its base and adding only the spec-specific parts;
   step 5 names the two tiers, the carried expected-failure list and concurrent check leaves (frozen or locked runs,
   own output and cache paths, tree re-inspected after they return); step 6 records `green`, `red` or `held`; a new closing step confirms a current final `green` (`devkit spec wave check` plus the
   replay) before the change report. Devkit example for the changed e2e files, in devkit docs only:
@@ -174,7 +174,7 @@ brief content, so they live in the bundle's payload row and role file only (fold
 
 - `ADR-execution-size-screening`: its decision (size is advisory and gates nothing) stands; "bundle/wave estimate"
   in its outcome reads correctly for wave bands. `docs/decisions/` is excluded.
-- `ADR-spec-worktree-orchestrator`: refined by `PADR-wave-check-tiers`, not superseded; the combined-exit clause
+- `ADR-spec-worktree-orchestrator`: refined by `ADR-wave-check-tiers`, not superseded; the combined-exit clause
   still holds per tier.
 - Integration, Host acceptance, the batch test run (`docs/development/ci-cd.md` post-landing `--tier e2e` and final
   verification) and CI are unchanged.
