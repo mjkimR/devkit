@@ -1,0 +1,16 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-08T07:36:43.093998Z'
+status: completed
+summary: 'Worker self-verified the three reconcile-check-01 fixes: the declared-red-handoff rule names case (b) recorded and requires an added failure for red, the design names the green carry case, CAP-DLV-spec-bundles paragraphs rewrapped; reconcile resolved'
+findings: []
+assumptions:
+- Fixes are wording within the reviewed targets and change no code; the reviewer's agreement on the other targets stands
+checks:
+  rules: PASS devkit rules check and rules check --ci --base 5808bdec9
+diff_scope:
+  base: 5808bdec983802896e06fa077e0268c893784416
+  head: b0beb2e4556c14f8345dfbb40d2e9d5fabaa6db0
+activity_effort: medium
