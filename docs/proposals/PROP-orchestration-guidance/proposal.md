@@ -1,16 +1,17 @@
 ---
 id: PROP-orchestration-guidance
 title: Orchestrator guidance for every installation
-summary: Absorb the owner's /orchestrate practice (plan, delegate execution to parallel subagents with disjoint write scopes, keep conclusions) into devkit as shared orchestrator guidance that spec, adaptive-dev and plain sessions all use.
-status: reviewing                       # draft | reviewing | accepted
+summary: Absorb the owner's /orchestrate stance (plan, delegate execution to parallel subagents with disjoint write scopes, keep conclusions) into always-on docs:core guidance that every devkit-docs installation gets and that spec and adaptive-dev cite as their base.
+status: reviewing                     # draft | reviewing | accepted
 created_at: 2026-12-08
-target_area: harness/
+target_area: documents/
 priority: high                        # critical | high | medium | low
 size: M                               # advisory estimate, gates nothing: S | M | L | XL (bundles and dependent waves)
 planning_effort: medium               # low | medium | high (hint for Planning)
 dev_effort: medium                    # low | medium | high (hint for Development)
 boundaries:
   owns:
+    - documents/
     - harness/
   excludes:
     - docs/decisions/
@@ -48,7 +49,7 @@ Hypothesis: one shared, lightweight orchestrator guidance, shipped where every i
 the spec procedures as their base, raises delegation and parallelism everywhere without weakening the spec safety
 procedures, which stay as the stricter layer for writing leaves inside a Unit.
 
-Agreed direction (user, 2026-12-08): absorb `/orchestrate` into devkit carefully, so its feel (aggressive parallel
+Agreed direction (user): absorb `/orchestrate` into devkit carefully, so its feel (aggressive parallel
 delegation, lean Host context, conclusions not dumps) survives; the owner expects a large satisfaction gain.
 
 ## 2. Technical Spike Questions
@@ -71,15 +72,58 @@ delegation, lean Host context, conclusions not dumps) survives; the owner expect
 
 ## 3. Proposed Design & Impact
 
-- A short orchestrator guidance asset (five to ten lines, `/orchestrate`'s stance in devkit's words) in the bundle
-  Q2 picks, with the activation Q1 picks; registered and projected like the bundle's other assets.
-- `spec-orchestrate` and `spec-delegate` (and the `development-worker` contract) cite it as the base stance and keep
-  only what the spec layer adds.
-- Living Spec: `CAP-HARN-agent-guidance` (or the capability Q2's home owns) gains the guidance; `CAP-DIST-agent-
-  projections` if a projection or host status changes; a new ADR records the absorption and activation choice.
-- Planning runs a `moonshot` pass (medium effort) and should compare with PROP-wave-verification-tiers so the two
-  land in a coherent order (this one first if the spec procedures are to cite it).
-- Unchanged: the owner's personal `/orchestrate` skill outside the repository; gates, authority and integration.
+Spike results (first Planning turn, worktree HEAD `48489abd8`; evidence `envelopes/scout-01.yaml`,
+`envelopes/scout-02.yaml`, `MAT-orchestration-layer-map`):
+
+- **Q1 (activation)**: always-on. The only channel in context on every turn and on every host is a guidance fragment
+  in the root `AGENTS.md` block, capped at 300 bytes of list items per fragment. Constitutions and instructions load
+  on demand. The fragments carry the stance itself and name no skill. Open sub-question `q1`: fragments that carry
+  the stance (recommended) or a one-line fragment pointing to a docs instruction.
+- **Q2 (home)**: `docs:core`, settled by the user (Planning decision 1). `docs` is auto-selected, and its `core`
+  preset already owns the generic subagents.
+- **Q3 (layering)**: mapped point by point in `MAT-orchestration-layer-map`. The spec layer covers all five points at
+  write-scope and recovery level. It is weaker on feel: sequential defaults, coarse splits and verification kept with
+  the orchestrator. Splitting granularity and between-wave verification belong to `PROP-wave-verification-tiers`.
+  This proposal replaces only the generic restatements with a citation of the base stance, and keeps every spec
+  addition.
+- **Q4 (cost and limits)**: open as `q2`. Recommendation: state no limit and defer to the host's own agent-tool
+  guidance, as `/orchestrate` does.
+- **Q5 (hosts)**: no host branch. Every supported host reads the root `AGENTS.md` and has at least an emulated
+  subagent route (`CAP-DIST-agent-projections`), so the stance needs no degradation clause.
+
+Design:
+
+- Two `docs:core` guidance fragments state the stance in devkit's words, without spec terms. Reference wording is
+  measured at 233 and 217 bytes (`target-docs.md`). They are registered as `kind = "guidance"` assets in the docs
+  bundle manifest and the `core` preset.
+- `spec-orchestrate`, `spec-delegate`, the `planning-worker` and `development-worker` contracts, the adaptive-dev
+  constitution and the `adaptive-dev` skill cite the stance as their base instead of restating it
+  (`MAT-orchestration-layer-map` §3). The implementer's "Do not delegate" stays as a leaf boundary.
+- Living Spec: rule drafts in `target-docs.md` for `CAP-DOCS-document-model`, `CAP-HARN-agent-guidance` and
+  `CAP-DLV-adaptive-development`. `PADR-orchestration-stance-in-docs-guidance` records the home and activation.
+- Unchanged: the owner's personal `/orchestrate` skill outside the repository, gates, authority, integration,
+  projections and host statuses, and the spec wave verification rules (owned by `PROP-wave-verification-tiers`).
+
+### Sequencing with PROP-wave-verification-tiers
+
+This proposal lands first so that the sibling's `spec-orchestrate` edits can cite the base stance. Neither proposal
+rewrites the other's lines (`MAT-orchestration-layer-map` §4). If the sibling lands first, the citations here still
+apply unchanged.
+
+### Planning decisions
+
+1. **Home reaches docs-only installations** (by: user): the guidance must help every installation that uses
+   devkit-docs, not only devkit-spec. Its home and activation reach docs-only installations, spec and adaptive-dev
+   cite it as their base, and the guidance itself uses no spec concept (Units, waves, envelopes). Q2 is narrowed to a
+   home that ships with the docs bundle. This decision answers no recorded question, so it has no `answer` envelope.
+2. **Finest-split wording** (moonshot divergence 8, adopted): the second fragment says "as finely as disjoint write
+   scopes allow". This states the user's settled sizing rule in the stance itself.
+3. **No host branch or degradation clause** (Q5): every supported host has a subagent route and reads the root
+   `AGENTS.md`.
+4. **Verification and split granularity stay with the sibling**: this proposal leaves `spec-orchestrate`'s
+   between-wave verification paragraph and `CAP-DLV-delivery-workflows` rules 22 and 24 untouched.
+5. **Moonshot pass**: `MAT-orchestration-guidance-moonshot` classifies 17 divergences. Two are raised (`q2`, `q3`)
+   and one is adopted (decision 2).
 
 ## 4. Lifecycle & Retirement Criteria
 <!--
