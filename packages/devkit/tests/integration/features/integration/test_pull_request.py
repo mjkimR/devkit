@@ -3,97 +3,9 @@ from __future__ import annotations
 import pytest
 from devkit.advisory import AdvisoryError
 from devkit_agt.features.integration import IntegrationService
-from devkit_agt.features.integration.models.contracts import Repository
-from devkit_agt.features.integration.repositories.github import NETWORK_TIMEOUT, GitHub
 from devkit_agt.features.worktree import MergeNotFastForwardError
-from devkit_agt.features.worktree.repositories.gh import CommandResult
+from testsupport.integration import FakeGitHub
 from testsupport.rules import git, write
-
-
-class FakeGitHub(GitHub):
-    def __init__(self, root, remote):
-        super().__init__(root)
-        self.remote = remote
-        self.pr = None
-        self.pending = False
-        self.failed = False
-        self.mode = "checked"
-        self.merge_calls = 0
-        self.block_delete = False
-        self.after_merge = None
-
-    def _remaining(self) -> float:
-        """A clock-free budget: the real one races the monotonic clock and flakes under load."""
-        return NETWORK_TIMEOUT
-
-    def resolve(self, remote):
-        return Repository(remote, str(self.remote), str(self.remote), "github.example", "owner/repo", False)
-
-    def rules(self, repository, branch):
-        return []
-
-    def find(self, repository, branch):
-        return [dict(self.pr)] if self.pr else []
-
-    def view(self, repository, number):
-        assert self.pr is not None
-        return dict(self.pr)
-
-    def checks(self, repository, number):
-        return [{"name": "ci", "bucket": "fail" if self.failed else "pending" if self.pending else "pass"}]
-
-    def create(self, repository, branch, target):
-        self.pr = {
-            "number": 12,
-            "url": "https://github.example/owner/repo/pull/12",
-            "state": "OPEN",
-            "isDraft": False,
-            "isCrossRepository": False,
-            "headRefName": branch,
-            "baseRefName": target,
-            "headRefOid": self.ref(repository, f"refs/heads/{branch}"),
-            "mergeCommit": None,
-            "mergeable": "MERGEABLE",
-            "mergeStateStatus": "CLEAN",
-            "reviewDecision": "",
-        }
-        return CommandResult(0)
-
-    def merge(self, repository, number, source, branch, target):
-        self.merge_calls += 1
-        if self.mode == "queue-added":
-            return CommandResult(1, http_status=405)
-        if self.mode == "unknown":
-            return CommandResult(None)
-        parent = self.ref(repository, f"refs/heads/{target}")
-        assert parent is not None and self.pr is not None
-        tree = git(self.root, "rev-parse", f"{source}^{{tree}}")
-        if self.mode == "advanced":
-            parent = git(
-                self.root,
-                "commit-tree",
-                git(self.root, "rev-parse", f"{parent}^{{tree}}"),
-                "-p",
-                parent,
-                "-m",
-                "foreign advance",
-            )
-        if self.mode == "rewritten-base":
-            parent = git(self.root, "commit-tree", tree, "-m", "unrelated target")
-        if self.mode == "tree-mismatch":
-            tree = git(self.root, "rev-parse", f"{parent}^{{tree}}")
-        parents = ["-p", parent] + ([] if self.mode == "squash" else ["-p", source])
-        merge = git(self.root, "commit-tree", tree, *parents, "-m", "platform merge")
-        landing = source if self.mode == "merge-not-contained" else parent if self.mode == "source-lost" else merge
-        git(self.root, "push", "--force", str(self.remote), f"{landing}:refs/heads/{target}")
-        self.pr["state"] = "MERGED"
-        self.pr["mergeCommit"] = {"oid": merge}
-        if self.after_merge:
-            self.after_merge()
-        return CommandResult(0)
-
-    def dependents(self, repository, branch):
-        return [{"number": 13}] if self.block_delete else []
 
 
 @pytest.fixture

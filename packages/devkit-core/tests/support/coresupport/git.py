@@ -1,7 +1,10 @@
-"""Git isolation for tests: a ``git`` runner, the ``isolated_git`` environment and ``repo``/``lock`` fixtures.
+"""Git isolation for tests: a ``git`` runner, the ``isolated_git`` environments and ``repo``/``lock`` fixtures.
 
-A conftest activates them by importing the fixtures (``from coresupport.git import isolated_git as isolated_git``);
-``isolated_git`` is autouse, so it applies to that conftest's tree only.
+A conftest activates them by importing the fixtures (``from coresupport.git import isolated_git as isolated_git`` and
+``from coresupport.git import isolated_git_session as isolated_git_session``); both are autouse, so they apply to that
+conftest's tree only. ``isolated_git_session`` covers session- and module-scoped fixtures (template repositories),
+which are built before the function-scoped ``isolated_git`` runs; ``isolated_git`` re-applies the same environment per
+test so a test's own ``monkeypatch`` changes stay undone at teardown.
 """
 
 from __future__ import annotations
@@ -21,6 +24,25 @@ def git(repo: Path, *args: str) -> str:
     return completed.stdout
 
 
+def _isolate(monkeypatch: pytest.MonkeyPatch, tmp_path_factory: pytest.TempPathFactory) -> None:
+    for key in list(os.environ):
+        if key.startswith("GIT_"):
+            monkeypatch.delenv(key)
+    monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path_factory.getbasetemp().resolve()))
+
+
+@pytest.fixture(scope="session", autouse=True)
+def isolated_git_session(tmp_path_factory: pytest.TempPathFactory) -> Iterator[None]:
+    """``isolated_git`` for the whole session, so session/module fixtures that run git never inherit ``GIT_*``.
+
+    Session fixtures cannot use the function ``monkeypatch``; a ``MonkeyPatch.context()`` restores the environment at
+    session end. The ceiling is the same per-process pytest temp root as ``isolated_git``.
+    """
+    with pytest.MonkeyPatch.context() as monkeypatch:
+        _isolate(monkeypatch, tmp_path_factory)
+        yield
+
+
 @pytest.fixture(autouse=True)
 def isolated_git(monkeypatch: pytest.MonkeyPatch, tmp_path_factory: pytest.TempPathFactory) -> None:
     """Hooks export GIT_DIR / GIT_INDEX_FILE; tests must not inherit them.
@@ -28,10 +50,7 @@ def isolated_git(monkeypatch: pytest.MonkeyPatch, tmp_path_factory: pytest.TempP
     After the strip, ``GIT_CEILING_DIRECTORIES`` is the pytest temp root, so a repository discovery that starts in a
     temporary directory never reaches an enclosing repository (a ``TMPDIR`` inside a checkout's ``.git``).
     """
-    for key in list(os.environ):
-        if key.startswith("GIT_"):
-            monkeypatch.delenv(key)
-    monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(tmp_path_factory.getbasetemp().resolve()))
+    _isolate(monkeypatch, tmp_path_factory)
 
 
 @pytest.fixture

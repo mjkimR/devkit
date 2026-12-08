@@ -137,7 +137,8 @@ def test_broken_historical_evidence_holds_even_after_restoration(
     task_file.write_text(original)
     commit(repo)
     result = replay(repo)
-    # The procedure holds on a failed comparison, an invalid entry or a failed Git command; each names the corruption.
+    # Only the rewrite case prints a Hold naming the corrupting commit. The repeated and delete_and_recreate cases pin
+    # the replay script's current traceback until FB-wave-replay-traceback-on-corrupt-history is fixed.
     first, last = expected_stderr(corrupted, corrupted_text)
     lines = result.stderr.strip().splitlines()
     assert (result.returncode, result.stdout, lines[0], lines[-1]) == (1, "", first, last), result.stderr

@@ -2,7 +2,9 @@
 
 A test that needs a built wheel calls ``build_wheel(project, out_dir, cache=...)`` instead of running ``uv build``
 itself. The cache key covers every relative path, file byte and mode bit of ``project`` (generated caches excluded),
-the bytes of any extra ``inputs`` the build reads and the builder identity. A miss builds into a private temporary
+the bytes of any extra ``inputs`` the build reads and the builder identity; for ``UvBuilder`` that identity covers
+the uv version, the options, the working directory relative to the project and the build-relevant environment
+variables (``BUILD_ENV_PREFIXES``). A miss builds into a private temporary
 directory inside the cache and renames it into place, so concurrent workers never observe a partial entry; the
 loser of a race discards its own build. Callers receive a private copy in ``out_dir`` and may mutate it freely.
 
@@ -32,7 +34,11 @@ Builder = Callable[[Path, Path], object]
 # Generated caches and environments never ship in a wheel and churn while tests run.
 SKIPPED_NAMES = frozenset({"__pycache__", ".DS_Store", ".venv", ".git", "dist", ".pytest_cache", ".ruff_cache"})
 SKIPPED_SUFFIXES = (".pyc",)
-_KEY_VERSION = "1"
+_KEY_VERSION = "2"
+# Environment variables that can change what `uv build` produces: uv settings, reproducible-build timestamps, the
+# interpreter lookup and the active environment. Only these join the key; per-process noise such as
+# PYTEST_CURRENT_TEST or PYTEST_XDIST_WORKER differs between tests and workers that build identical wheels.
+BUILD_ENV_PREFIXES = ("UV_", "SOURCE_DATE_EPOCH", "PYTHON", "VIRTUAL_ENV", "PATH")
 
 
 def session_cache_dir(tmp_path_factory: pytest.TempPathFactory) -> Path:
@@ -61,16 +67,21 @@ class UvBuilder:
     """Run ``uv build <project> --wheel *options --out-dir <out>`` from ``cwd`` (default: the project).
 
     Keep options free of per-test absolute paths so the identity stays stable: give a constraints file relative to
-    ``cwd`` and pass it as ``build_wheel(inputs=...)`` so its bytes join the key.
+    ``cwd`` and pass it as ``build_wheel(inputs=...)`` so its bytes join the key. ``cwd`` joins the identity as its
+    path relative to the project, so per-test roots with the same layout still share entries; files under ``cwd``
+    that the build reads (configuration, constraints) belong in ``inputs``.
     """
 
     options: tuple[str, ...] = ()
     cwd: Path | None = None
     env: Mapping[str, str] | None = None
 
-    @property
-    def identity(self) -> str:
-        return "\0".join(("uv-build", _uv_version(), *self.options))
+    def identity_for(self, project: Path) -> str:
+        """Name this build of ``project``: uv version, options, relative ``cwd`` and build-relevant environment."""
+        cwd = os.path.relpath(self.cwd or project, project)
+        source = os.environ if self.env is None else self.env  # `env=None` inherits the process environment.
+        env = sorted((k, v) for k, v in source.items() if k.startswith(BUILD_ENV_PREFIXES))
+        return "\0".join(("uv-build", _uv_version(), *self.options, "cwd", cwd, "env", *(f"{k}={v}" for k, v in env)))
 
     def __call__(self, project: Path, out_dir: Path) -> None:
         result = subprocess.run(
@@ -85,8 +96,13 @@ class UvBuilder:
             raise RuntimeError(f"uv build failed for {project}:\n{result.stdout}{result.stderr}")
 
 
-def builder_identity(builder: Builder) -> str:
-    """Name a builder for the key: its declared ``identity`` or its qualified name."""
+def builder_identity(builder: Builder, project: Path) -> str:
+    """Name a builder for the key: its ``identity_for(project)``, its declared ``identity`` or its qualified name."""
+    identity_for = getattr(builder, "identity_for", None)
+    if callable(identity_for):
+        named = identity_for(project)
+        if isinstance(named, str):
+            return named
     declared = getattr(builder, "identity", None)
     if isinstance(declared, str):
         return declared
@@ -141,7 +157,7 @@ def build_wheel(
     the build reads.
     """
     builder = builder or UvBuilder()
-    key = content_key(project, identity=identity or builder_identity(builder), inputs=inputs)
+    key = content_key(project, identity=identity or builder_identity(builder, project), inputs=inputs)
     entry = cache / key
     if not entry.is_dir():
         cache.mkdir(parents=True, exist_ok=True)

@@ -11,9 +11,8 @@ from click.testing import CliRunner
 from devkit_agt.features.integration import IntegrationService
 from devkit_agt.features.integration.cli import cli
 from devkit_agt.features.worktree import RemoveFailedError
+from testsupport.integration import FakeGitHub
 from testsupport.rules import git
-
-from .test_pull_request import FakeGitHub
 
 
 def test_integration_declares_no_host_service_entry_point():

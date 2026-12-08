@@ -13,6 +13,11 @@ support locations follow `ARCH-05-2-components` (tests mirror source ownership, 
 tests in `<rule>/tests/`). Moving a test that carries a `pytest.mark.contract` marker keeps the marker; a capability
 whose evidence citation names the moved file is updated as a recorded scope extension.
 
+Evidence narrowing, bounded: decision 4 keeps one adaptive formal lifecycle parameter, so the adaptive-dev evidence of
+`CAP-DLV-adaptive-development` now runs the DESIGN role at the `docs` root only. The DOMAIN and OPS roles and the
+namespace root keep their evidence through the same `docs_support.formal_lifecycle` harness in the spec suite, whose
+role and root handling does not depend on the approach; the capability's rules and markers are unchanged.
+
 ## 2. Architecture Overview & Impact
 
 - Target area: the test trees of every package, `tools/devkit-dev`, the rule test folders, the viewer frontend

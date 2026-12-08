@@ -79,7 +79,7 @@ plan: PLAN-test-sweep
   - _Depends-On: none_
   - _Exit-Check: uv run --frozen pytest -q packages/devkit-spec/tests/integration/features/entrypoints packages/devkit-spec/tests/unit/features/entrypoints packages/devkit-docs/tests/unit/utils/test_paths.py_
 - [x] [T-15] F4b.6, F4b.7, F4b.8, F4b.12, F4b.13 and F4b.15's proposals tests
-  - **_Boundary**: `packages/devkit-spec/tests/integration/features/proposals/test_decomposition_fixture.py`, `packages/devkit-spec/tests/integration/features/proposals/test_proposal_accept.py`, `packages/devkit-spec/tests/integration/features/proposals/test_settle_conflicts.py`, `packages/devkit-spec/tests/integration/features/proposals/test_proposal_cli.py`, `packages/devkit-spec/tests/integration/features/proposals/test_binding_guidance.py`, `packages/devkit-spec/tests/integration/features/proposals/test_proposal_report.py`, `packages/devkit-spec/tests/unit/features/proposals/test_binding_guidance.py`, `packages/devkit-spec/tests/unit/features/proposals/test_proposal_report.py`
+  - **_Boundary**: `packages/devkit-spec/tests/integration/features/proposals/test_decomposition_fixture.py`, `packages/devkit-spec/tests/integration/features/proposals/test_proposal_accept.py`, `packages/devkit-spec/tests/integration/features/proposals/test_settle_conflicts.py`, `packages/devkit-spec/tests/integration/features/proposals/test_proposal_cli.py`, `packages/devkit-spec/tests/integration/features/proposals/test_binding_guidance.py`, `packages/devkit-spec/tests/integration/features/proposals/test_proposal_report.py`, `packages/devkit-spec/tests/unit/features/proposals/test_binding_guidance.py`, `packages/devkit-spec/tests/unit/features/proposals/test_proposal_report.py`, `packages/devkit-spec/tests/unit/features/delivery/test_proposal_report.py` (scope extension: the moved advisory test mirrors its source in the delivery feature cli per ARCH-05-2-components)
   - _Requirements: AC-02, AC-03, AC-06, AC-07_
   - _Depends-On: none_
   - _Exit-Check: uv run --frozen pytest -q packages/devkit-spec/tests/integration/features/proposals packages/devkit-spec/tests/unit/features/proposals_
@@ -89,7 +89,7 @@ plan: PLAN-test-sweep
   - _Depends-On: none_
   - _Exit-Check: uv run --frozen pytest -q packages/devkit-spec/tests/e2e/features/delivery/test_plan_accept_cli.py packages/devkit-spec/tests/e2e/features/proposals/test_spec_new.py packages/devkit-spec/tests/integration/features/proposals/test_spec_new.py_
 - [x] [T-17] F4.8, F4b.5, F4b.14 and F4b.15's approval error modes
-  - **_Boundary**: `packages/devkit-spec/tests/integration/features/policy/test_cli_policy.py`, `packages/devkit-spec/tests/integration/features/delivery/test_handoff.py`, `packages/devkit-spec/tests/integration/features/delivery/test_spec_initialization.py`, `packages/devkit-spec/tests/integration/features/delivery/test_session_units.py`, `packages/devkit-spec/tests/integration/features/delivery/test_approval_error_modes.py`, `packages/devkit-spec/tests/unit/features/delivery/test_approval_error_modes.py`
+  - **_Boundary**: `packages/devkit-spec/tests/integration/features/policy/test_cli_policy.py`, `packages/devkit-spec/tests/integration/features/delivery/test_handoff.py`, `packages/devkit-spec/tests/integration/features/delivery/test_spec_initialization.py`, `packages/devkit-spec/tests/integration/features/delivery/test_session_units.py`, `packages/devkit-spec/tests/integration/features/delivery/test_approval_error_modes.py`, `packages/devkit-spec/tests/unit/features/delivery/test_approval_error_modes.py`, `packages/devkit-spec/tests/unit/base/test_approval_error_modes.py` (scope extension: the moved error-mode tests exercise only devkit_spec base errors, whose unit tests mirror base per ARCH-05-2-components)
   - _Requirements: AC-02, AC-06, AC-07_
   - _Depends-On: none_
   - _Exit-Check: uv run --frozen pytest -q packages/devkit-spec/tests/integration/features/policy packages/devkit-spec/tests/integration/features/delivery/test_handoff.py packages/devkit-spec/tests/integration/features/delivery/test_spec_initialization.py packages/devkit-spec/tests/unit/features/delivery_
@@ -122,7 +122,7 @@ plan: PLAN-test-sweep
   - _Depends-On: T-03_
   - _Exit-Check: uv run --frozen pytest -q packages/devkit-spec/tests/e2e/features/delivery/test_integration.py_
 - [x] [T-23] X11a: F4b.2 fold, F4b.3 `make_repo`, F4b.4 onto the merged test with F4b.15's handoff error modes
-  - **_Boundary**: `packages/devkit-spec/tests/integration/features/delivery/test_handoff_commit.py`, `packages/devkit-spec/tests/integration/features/delivery/test_handoff_error_modes.py`, `packages/devkit-spec/tests/unit/features/delivery/test_handoff_error_modes.py`
+  - **_Boundary**: `packages/devkit-spec/tests/integration/features/delivery/test_handoff_commit.py`, `packages/devkit-spec/tests/integration/features/delivery/test_handoff_error_modes.py`, `packages/devkit-spec/tests/unit/features/delivery/test_handoff_error_modes.py`, `packages/devkit-spec/tests/unit/base/test_handoff_error_modes.py` (scope extension: the moved error-mode tests exercise only devkit_spec base errors, whose unit tests mirror base per ARCH-05-2-components)
   - _Requirements: AC-04, AC-06, AC-07_
   - _Depends-On: T-03_
   - _Exit-Check: uv run --frozen pytest -q packages/devkit-spec/tests/integration/features/delivery/test_handoff_commit.py packages/devkit-spec/tests/integration/features/delivery/test_handoff_error_modes.py packages/devkit-spec/tests/unit/features/delivery/test_handoff_error_modes.py_
@@ -272,5 +272,28 @@ Starting HEAD `95dca4e08`; observed base `144d24b6a`; tasks T-31.
    isolated execution lifecycle file, the base-advance lock test, the integration pull-request and CLI files, the gate
    interrupted run, the workflow handoff ask flow, the three proposal handoff merge tests, the kind table file, the
    `spec_format` rule tests and the two viewer frontend files.
+4. Remaining issues: none; no expected failures.
+5. Next-wave inputs: none; final declared wave complete.
+
+### Wave 3 / attempt 2 — green
+
+Starting HEAD `b5384e4f1`; observed base `144d24b6a`; tasks T-31 with the review-01 fixes.
+
+1. Changes by file and task: review-01 fixes in admitted scopes. `coresupport/git.py` adds the session-scoped
+   `isolated_git_session`, imported beside `isolated_git` in the ten conftests that import it (T-01, T-31);
+   `FakeGitHub` moves from `test_pull_request.py` to `testsupport/integration.py`, and `test_cli.py` imports it from
+   there (T-05); the `test_wave_recovery.py` comment states what the corruption cases pin (T-13); the wheel cache
+   identity covers the build environment and relative working directory (T-04); the devkit-spec and devkit-viewer
+   pyright `extraPaths` match their pytest `pythonpath` (T-01); three moved unit tests mirror their sources under
+   `tests/unit/base/` and `tests/unit/features/delivery/` (T-15, T-17, T-23 scope extensions); `plan.md` states the
+   bounded adaptive evidence narrowing; `materials/measurements.md` records this run.
+2. Plan deviations: the three relocations are recorded scope extensions on their owning boundaries.
+3. Checks on the final tree: `just lint-check`, `just check`, `uv run --frozen devkit sync --check`,
+   `uv run --frozen devkit generated check`, `uv run --frozen devkit rules check` and
+   `uv run --frozen devkit rules check --ci --base 144d24b6a` each exit 0; `just viewer test` 229 passed;
+   `just test all --durations=15` 8307 passed, 17 skipped, 150.1 s wall; `just test-dist` 1406 passed;
+   `just rules-test` 26 of 26; `just test-e2e` 416 passed, 13 skipped; collected 8324 IDs. Flake loops after the
+   fixes: the integration pull-request and CLI files 20 of 20 each; the other loops of attempt 1 cover files the fixes
+   did not change.
 4. Remaining issues: none; no expected failures.
 5. Next-wave inputs: none; final declared wave complete.

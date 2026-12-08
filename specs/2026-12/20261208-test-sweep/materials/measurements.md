@@ -28,33 +28,34 @@ Slowest 15 (call phase):
 
 ## After
 
-- Source: the final tree of the unit (T-01 to T-32), measured on a quiet checkout after every writer stopped.
+- Source: the final tree of the unit (T-01 to T-32 and the review-01 fixes), measured on a quiet checkout after every
+  writer stopped.
 - Command: `just test all --durations=15` (same options as the baseline).
-- Result: 8307 passed, 17 skipped in 160.02 s (pytest); 160.6 s wall (`time -p`); user CPU 434 s (baseline 732 s).
+- Result: 8307 passed, 17 skipped in 149.51 s (pytest); 150.1 s wall (`time -p`); user CPU 435 s (baseline 732 s).
 
 Slowest 15 (call phase):
 
 ```text
-42.38s call     packages/devkit/tests/integration/bundles/authoring/test_bundle.py::test_rules_test_runs_the_deployed_copy_without_writing_into_it
-10.75s call     packages/devkit-adaptive/tests/e2e/bundles/adaptive_dev/test_installed_consumer.py::test_installed_adaptive_dev_without_spec
-9.21s call     packages/devkit-spec/tests/e2e/bundles/spec/test_formal_document_lifecycle_scenarios.py::test_composed_formal_maintenance[designs-DESIGN-design-docs/packages/api]
-8.85s call     packages/devkit-spec/tests/e2e/bundles/spec/test_formal_document_lifecycle_scenarios.py::test_composed_formal_maintenance[designs-DESIGN-design-docs]
-8.14s call     packages/devkit-spec/tests/e2e/bundles/spec/test_formal_document_lifecycle_scenarios.py::test_composed_formal_maintenance[domain-DOMAIN-domain-docs/packages/api]
-8.07s call     packages/devkit-spec/tests/e2e/bundles/spec/test_formal_document_lifecycle_scenarios.py::test_composed_formal_maintenance[domain-DOMAIN-domain-docs]
-7.47s call     packages/devkit-spec/tests/e2e/bundles/spec/test_formal_document_lifecycle_scenarios.py::test_composed_formal_maintenance[operations-OPS-operations-docs]
-7.39s call     packages/devkit-dist/tests/e2e/cli/test_snapshots.py::test_built_wrapper_fresh_clone_refresh_reinstall_and_rule_execution
-7.30s call     packages/devkit-docs/tests/e2e/bundles/docs/test_installed_consumer.py::test_document_only_built_wheels
-6.37s call     packages/devkit-spec/tests/e2e/bundles/spec/test_formal_document_lifecycle_scenarios.py::test_composed_formal_maintenance[operations-OPS-operations-docs/packages/api]
-5.83s call     packages/devkit-adaptive/tests/e2e/bundles/adaptive_dev/test_formal_document_lifecycle_scenarios.py::test_composed_formal_maintenance[designs-DESIGN-design-docs]
-5.57s call     packages/devkit-catalog/tests/e2e/bundles/deep_research/test_installed_consumer.py::test_installed_deep_research_without_spec
-5.30s call     packages/devkit-docs/tests/integration/bundles/docs/test_distribution.py::test_selection_round_trip_and_project_owned_seed_bytes
-5.21s call     packages/devkit-spec/tests/e2e/features/delivery/test_plan_accept_cli.py::test_accept_cli_refuses_reference_drift_on_the_prospective_result
-5.15s call     packages/devkit-spec/tests/e2e/features/delivery/test_plan_accept_cli.py::test_cleanup_only_acceptance_retry_keeps_actual_no_ff_landing
+9.45s call     packages/devkit-adaptive/tests/e2e/bundles/adaptive_dev/test_installed_consumer.py::test_installed_adaptive_dev_without_spec
+7.86s call     packages/devkit-spec/tests/e2e/bundles/spec/test_formal_document_lifecycle_scenarios.py::test_composed_formal_maintenance[operations-OPS-operations-docs/packages/api]
+7.63s call     packages/devkit-spec/tests/e2e/bundles/spec/test_formal_document_lifecycle_scenarios.py::test_composed_formal_maintenance[designs-DESIGN-design-docs]
+7.55s call     packages/devkit-docs/tests/e2e/bundles/docs/test_installed_consumer.py::test_document_only_built_wheels
+7.20s call     packages/devkit-dist/tests/e2e/cli/test_snapshots.py::test_built_wrapper_fresh_clone_refresh_reinstall_and_rule_execution
+7.04s call     packages/devkit-spec/tests/e2e/bundles/spec/test_formal_document_lifecycle_scenarios.py::test_composed_formal_maintenance[designs-DESIGN-design-docs/packages/api]
+6.58s call     packages/devkit-spec/tests/e2e/bundles/spec/test_formal_document_lifecycle_scenarios.py::test_composed_formal_maintenance[domain-DOMAIN-domain-docs/packages/api]
+6.50s call     packages/devkit-spec/tests/e2e/bundles/spec/test_formal_document_lifecycle_scenarios.py::test_composed_formal_maintenance[operations-OPS-operations-docs]
+6.48s call     packages/devkit-spec/tests/e2e/bundles/spec/test_formal_document_lifecycle_scenarios.py::test_composed_formal_maintenance[domain-DOMAIN-domain-docs]
+6.38s call     packages/devkit/tests/integration/bundles/authoring/test_bundle.py::test_rules_test_runs_the_deployed_copy_without_writing_into_it
+5.75s call     packages/devkit-adaptive/tests/e2e/bundles/adaptive_dev/test_formal_document_lifecycle_scenarios.py::test_composed_formal_maintenance[designs-DESIGN-design-docs]
+5.62s call     packages/devkit-spec/tests/e2e/features/delivery/test_plan_accept_cli.py::test_accept_cli_refuses_reference_drift_on_the_prospective_result
+5.23s call     packages/devkit-docs/tests/integration/bundles/docs/test_distribution.py::test_selection_round_trip_and_project_owned_seed_bytes
+5.06s call     packages/devkit-spec/tests/e2e/features/delivery/test_plan_accept_cli.py::test_accept_cli_uses_plan_accept_auto_when_development_remains_ask[text]
+4.90s call     packages/devkit-spec/tests/e2e/features/delivery/test_plan_accept_cli.py::test_cleanup_only_acceptance_retry_keeps_actual_no_ff_landing
 ```
 
-The first entry is an outlier of the run, not of the change: alone it takes 1.4 s on three reruns with the shared git
-isolation fixture active (1.6 s without it). Its nested `pytest` cleans pytest's older temporary run directories, and
-the first run after large earlier runs spends that time deleting them.
+An earlier final-tree run (before the review fixes, same counts, 160.6 s wall) showed
+`test_rules_test_runs_the_deployed_copy_without_writing_into_it` at 42 s; alone it takes 1.4 s and here 6.4 s. Its
+nested `pytest` cleans pytest's older temporary run directories, so its time depends on what earlier runs left.
 
 ## Per-test delta
 
@@ -77,8 +78,8 @@ passed 8324 to 8307. Each removed ID is a decided removal, merge, move or rename
 | Total | | -17 |
 
 Moves and renames with the same count: entrypoints integration to the spec and docs unit trees (53: F4a.4, F4a.5),
-`test_spec_new` e2e to integration and unit (15: F5.15), approval and handoff error modes to unit (4 and 11: F4b.15),
-binding guidance and proposal report to unit (1 and 1: F4b.15), plan-accept `test_accept_cli_refuses_invalid_mode`
+`test_spec_new` e2e to integration and unit (15: F5.15), approval and handoff error modes to the spec `tests/unit/base` tree (4 and 11:
+F4b.15), binding guidance to unit and proposal report to `tests/unit/features/delivery` (1 and 1: F4b.15), plan-accept `test_accept_cli_refuses_invalid_mode`
 folded into its table as a row, renumbering three rows (4 out, 4 in: F5.14), wave pilot snapshots (3 renamed: F4.6), read access cases (3 renamed: F4.4), wave recovery cases (3
 renamed: F4b.9), boundary extension cases (3 renamed: F5.16), decision supersession cases (10 renamed: F8.2) and the
 task coverage invalid-YAML case (1 renamed: F8.2). F4a.3 and F8.3 are unchanged.

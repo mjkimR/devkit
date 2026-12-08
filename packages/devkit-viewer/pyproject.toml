@@ -57,7 +57,7 @@ venv = ".venv"
 pythonVersion = "3.12"
 typeCheckingMode = "basic"
 include = ["src", "tests"]
-extraPaths = ["tests/support"]
+extraPaths = ["tests/support", "../devkit-core/tests/support"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
