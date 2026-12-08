@@ -6,13 +6,14 @@ status: reviewing                     # draft | reviewing | accepted
 created_at: 2026-12-08
 target_area: documents/
 priority: high                        # critical | high | medium | low
-size: M                               # advisory estimate, gates nothing: S | M | L | XL (bundles and dependent waves)
+size: L                               # advisory estimate, gates nothing: S | M | L | XL (bundles and dependent waves)
 planning_effort: medium               # low | medium | high (hint for Planning)
 dev_effort: medium                    # low | medium | high (hint for Development)
 boundaries:
   owns:
     - documents/
     - harness/
+    - distribution/
   excludes:
     - docs/decisions/
 task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>
@@ -74,7 +75,7 @@ delegation, lean Host context, conclusions not dumps) survives; the owner expect
 
 Spike results (first Planning turn, worktree HEAD `48489abd8`; evidence `envelopes/scout-01.yaml`,
 `envelopes/scout-02.yaml`, `MAT-orchestration-layer-map`), folded with the user's answers in the second turn
-(`envelopes/answer-01.yaml`):
+(`envelopes/answer-01.yaml`), and the third turn's answer (`envelopes/answer-02.yaml`):
 
 - **Q1 (activation)**: a model-invocable skill (`q1`, decided by the user). The root `AGENTS.md` gets no fragment:
   every subagent reads it too, so any stance text there multiplies context cost across all agents while only the
@@ -111,13 +112,47 @@ Design:
   it (`MAT-orchestration-layer-map` §3). The spec files cite its managed path, because the worker contracts load
   skills by path, and state that their own sequencing, scope and delegation rules bind over it. Citing a model-invocable skill is allowed; the rule against suggesting
   explicit-only skills does not apply. The implementer's "Do not delegate" stays as a leaf boundary.
+- The skill loads without the docs context (`q4`): a generic per-skill manifest switch, `context_prerequisite = false`
+  on a `skill` asset, makes sync omit the context-loading prerequisite from that skill's managed and projected copies.
+  Only the `orchestration` skill sets it now. When a deployed skill opts out, the root `AGENTS.md` block's context
+  line adds one generic sentence, `A skill without a context prerequisite needs no load.`, so the root rule to load
+  `docs` before using its assets does not undo the switch. `PADR-skill-context-prerequisite-switch` records it.
 - The skill is named `orchestration`, not `orchestrate`, so it does not collide with the owner's personal
   `/orchestrate` skill in user scope.
-- Living Spec: rule drafts in `target-docs.md` for `CAP-DOCS-document-model`, `CAP-HARN-agent-guidance` and
-  `CAP-DLV-adaptive-development`. `PADR-orchestration-stance-as-docs-skill` records the home and activation.
-- Unchanged: the root `AGENTS.md` block, the owner's personal `/orchestrate` skill outside the repository, gates,
-  authority, integration, projection rules and host statuses, and the spec wave verification rules (owned by
-  `PROP-wave-verification-tiers`).
+- Living Spec: rule drafts in `target-docs.md` for `CAP-DOCS-document-model`, `CAP-HARN-agent-guidance`,
+  `CAP-DLV-adaptive-development`, `CAP-DIST-manifest-spec` and `CAP-DIST-agent-projections`, and non-rule changes to
+  `CAP-DIST-context-and-playbooks` and `CAP-DIST-workspace-ownership`. `PADR-orchestration-stance-as-docs-skill`
+  records the home and activation, `PADR-skill-context-prerequisite-switch` the switch.
+- Unchanged: the root `AGENTS.md` block apart from the generic opt-out sentence, the owner's personal `/orchestrate`
+  skill outside the repository, gates, authority, integration, the projection matrix, invocation handling and host
+  statuses, and the spec wave verification rules (owned by `PROP-wave-verification-tiers`).
+
+### Development change list
+
+- `devkit-docs`: `skills/orchestration/SKILL.md` and its `bundle.toml` entry (`[presets.core]`,
+  `context_prerequisite = false`) under `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/`; tests under
+  `packages/devkit-docs/tests/integration/bundles/docs/` (registration, no `DEVKIT:CONTEXT` block in the managed and
+  projected copies, anchor phrases, no other skill id or spec term, `skills` in the marker scan).
+- `devkit-dist`, all inside the `distribution` feature:
+  `features/distribution/services/bundles/manifest.py` (`Asset` gains `context_prerequisite: bool = True`; the asset
+  parser accepts the key on skills only and as a boolean, else `BundleError`);
+  `features/distribution/services/installation/inventory.py` (the context file set skips a skill whose asset sets it
+  to `false`, and the inventory records that a skill opted out);
+  `features/distribution/services/installation/guidance_block.py` and its caller in
+  `features/distribution/usecases/sync.py` (the opt-out sentence). Tests in
+  `packages/devkit-dist/tests/integration/features/distribution/` (`test_skill_invocation.py` or a sibling for the
+  manifest validation; `test_guidance_block.py` for the managed and projected copies, a same-bundle sibling skill
+  keeping the prerequisite, and the block sentence with and without an opted-out skill). The `devkit` bundle's
+  `resource-kinds` instruction gains the bundle-author line.
+- `devkit-spec` and `devkit-adaptive`: the citations of the **Orchestration skill as base** and
+  **Coordinator-led delegation** drafts, with their tests.
+- Companion documents and the Living Spec drafts of `target-docs.md`.
+
+Feature edges: no new cross-feature edge. The switch is parsed, applied and rendered inside
+`devkit_dist.features.distribution` (manifest, inventory, guidance block and sync), whose existing edges to `host`,
+`project` and `search` are not needed for it; the receipt model in `devkit_dist.features.project` is not changed,
+because the switch lives in the managed `bundle.toml` copy and the deployed bytes. The `docs`, `spec` and `adaptive`
+changes are bundle data and tests.
 
 ### Sequencing with PROP-wave-verification-tiers
 
@@ -151,13 +186,20 @@ restatement scan on that base, so that the sibling's new lines also cite the ski
 10. **Subagent guard without a ban on worker decomposition** (`q1` constraint): the skill's scope section lets a
     subagent orchestrate only where its contract or assignment already allows delegation, and keeps that allowance.
 11. **Skill name `orchestration`**: distinct from the personal `/orchestrate`, so both coexist without shadowing.
-12. **Docs context prerequisite** (pending `q4`): the projected skill carries the `devkit get-context docs`
-    prerequisite every docs skill gets, about 7 KB of context the first time the skill loads in an agent context.
+12. **Skill context switch** (`q4`, by: user): a generic per-skill manifest switch omits the context prerequisite,
+    and only the `orchestration` skill sets it now, so loading the skill no longer loads about 7 KB of docs context.
+    The scope grows to the distribution package (`owns` gains `distribution/`, `size` M to L); `dev_effort` stays
+    `medium`, because the code change is local to one feature and follows the existing `invocation` field.
 13. **Challenger round 2 folded**: the scope section comes first and keys on "If another agent started you"; only a
     contract or assignment that makes an agent split and dispatch work makes it an orchestrator, and its limits bind
     over the stance; spec cites the skill by managed path with a precedence sentence; the turn-end wait and
     sequential checklists stay as spec additions; tests cover the citation, the absence of restatements and the
-    skill body. Finding 7 is question `q4`.
+    skill body. Finding 7 is question `q4`, settled by `envelopes/answer-02.yaml` (decision 12).
+14. **Opt-out sentence in the root block** (consequence of `q4`): the root rule to load each context bundle before
+    using its assets would make an agent load `docs` for the opted-out skill anyway, so the block adds one generic
+    sentence only when a deployed skill opts out. It names no skill and carries no stance text, so it does not
+    reopen `q1`. The field is named `context_prerequisite`, after the prerequisite it switches off, to stay distinct
+    from the manifest's `context_documents`.
 
 ## 4. Lifecycle & Retirement Criteria
 <!--

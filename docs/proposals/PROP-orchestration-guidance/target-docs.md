@@ -8,12 +8,17 @@ targets:
   - file: docs/capabilities/documents/CAP-DOCS-document-model.md
   - file: docs/capabilities/harness/CAP-HARN-agent-guidance.md
   - file: docs/capabilities/delivery/CAP-DLV-adaptive-development.md
+  - file: docs/capabilities/distribution/CAP-DIST-manifest-spec.md
+  - file: docs/capabilities/distribution/CAP-DIST-agent-projections.md
+  - file: docs/capabilities/distribution/CAP-DIST-context-and-playbooks.md
+  - file: docs/capabilities/distribution/CAP-DIST-workspace-ownership.md
 ---
 
 # Living Spec targets for `PROP-orchestration-guidance`
 
-These drafts apply the user's settled decisions (`proposal.md` Planning decisions and `envelopes/answer-01.yaml`):
-`PADR-orchestration-stance-as-docs-skill`, `MAT-orchestration-layer-map` and `MAT-orchestration-guidance-moonshot`.
+These drafts apply the user's settled decisions (`proposal.md` Planning decisions, `envelopes/answer-01.yaml` and
+`envelopes/answer-02.yaml`): `PADR-orchestration-stance-as-docs-skill`, `PADR-skill-context-prerequisite-switch`,
+`MAT-orchestration-layer-map` and `MAT-orchestration-guidance-moonshot`.
 
 ## CAP-DOCS-document-model
 
@@ -21,8 +26,10 @@ Non-rule change in "Document asset distribution": the list of what `docs:core` o
 `orchestration` skill" after "the docs-pointer". The rules follow the existing **Doc-writer route** rule.
 
 1. **Orchestration skill**: [planned] WHEN a project syncs the `docs` bundle's `core` preset, devkit MUST project the
-   `orchestration` skill with `auto` invocation for each selected agent, with or without the `spec` or `adaptive-dev`
-   bundle, and MUST add no line for it to the root `AGENTS.md` guidance block.
+   `orchestration` skill with `auto` invocation and `context_prerequisite = false` (the **Skill context switch** draft
+   for `CAP-DIST-manifest-spec`) for each selected agent, with or without the `spec` or `adaptive-dev` bundle, so its
+   managed and projected copies carry no context prerequisite, and MUST add no line naming it to the root `AGENTS.md`
+   guidance block.
    `packages/devkit-docs/tests/integration/bundles/docs/`.
 2. **Orchestration skill wording**: [planned] The `orchestration` skill MUST name no other skill and use no spec term
    (Unit, wave, envelope). Its body MUST contain these anchor phrases: "keep the plan and decisions", "delegate
@@ -67,7 +74,7 @@ description: Run large or multi-part work as an orchestrator that plans, delegat
 
 Registration: one `[[assets]]` entry `id = "orchestration"`, `kind = "skill"`, `source = "skills/orchestration"` in
 `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/bundle.toml`, added to `[presets.core]`, with no
-`invocation` key or `invocation = "auto"`. The source ships no `agents/openai.yaml` and no native invocation key
+`invocation` key or `invocation = "auto"`, and `context_prerequisite = false`. The source ships no `agents/openai.yaml` and no native invocation key
 (`CAP-DIST-manifest-spec` refuses one).
 
 Host projection, with no rule change (`CAP-DIST-agent-projections` projection matrix and **Skill invocation**):
@@ -78,8 +85,11 @@ Host projection, with no rule change (`CAP-DIST-agent-projections` projection ma
 | `codex` | `.agents/skills/orchestration/` (shared) | implicit invocation allowed (no `agents/openai.yaml` policy); the user runs `$orchestration` |
 | `antigravity` | `.agents/skills/orchestration/` (shared, one copy) | no native setting; follows the description and body |
 
-Because the `docs` bundle has a constitution, sync prefixes the projected skill with the `devkit get-context docs`
-prerequisite (`CAP-DIST-agent-projections`, **Skill context prerequisite**). The source stays without it.
+The `docs` bundle has a constitution and instructions, so sync would prefix the skill with the
+`devkit get-context docs` prerequisite. `context_prerequisite = false` omits it from the managed copy
+(`.devkit/managed/docs/skills/orchestration/SKILL.md`) and from every projection (the **Skill context opt-out** draft
+for `CAP-DIST-agent-projections`); the bytes equal the source's. The docs bundle's other assets keep their
+prerequisite, and `docs` stays in the root block's context line.
 
 The entrypoints gain `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/skills/orchestration/`.
 
@@ -130,18 +140,74 @@ integration and final validation; actively delegate useful separable work" and `
 `orchestration` skill as the base stance and keep their adaptive-specific parts (assignment recording, role
 boundaries).
 
+## CAP-DIST-manifest-spec
+
+Non-rule changes:
+
+- "Asset Kinds", `skill` bullet: after the `invocation` sentence, add "`context_prerequisite` (optional boolean,
+  default `true`) set to `false` omits the context-loading prerequisite sync would otherwise insert
+  (`CAP-DIST-agent-projections`)."
+- "Manifest Syntax" example: the `review` skill entry gains
+  `context_prerequisite = false           # this skill needs none of the bundle's context`.
+
+New rule; the document has no numbered rules yet, so it starts a numbered list at the end of "4. Validation" (the
+validation bullets stay as they are):
+
+1. **Skill context switch**: [planned] Only `skill` assets MAY declare `context_prerequisite`, and only as a boolean
+   (default `true`). `bundle.toml` MUST be the one place a bundle sets it: another asset kind declaring the field, or
+   a non-boolean value, MUST be `BUNDLE_INVALID` from `devkit bundle validate`, discovery and sync before any write.
+   A project override of the skill's files keeps the manifest's value.
+   `packages/devkit-dist/tests/integration/features/distribution/test_skill_invocation.py` or a sibling
+   `test_skill_context_switch.py`.
+
+## CAP-DIST-agent-projections
+
+Non-rule change to the **Skill context prerequisite** bullet of "2. Projection Rules": its first sentence becomes
+"WHEN the synchronized bundle has a constitution, selected instructions or a declared `context_documents` directory,
+sync MUST prefix every deployed skill with its context-loading prerequisite, except a skill whose manifest entry sets
+`context_prerequisite = false`."
+
+New rule at the end of "2. Projection Rules", in a new `### Skill Context Opt-out` subsection after "Moonshot
+Subagent", numbered after the **Moonshot subagent** rule:
+
+8. **Skill context opt-out**: [planned] WHEN a synchronized skill's manifest entry sets `context_prerequisite = false`,
+   sync MUST write its managed copy and each agent's projection without the context-loading prerequisite and with
+   every other byte as rendered (native invocation settings included), and MUST keep the prerequisite on the other
+   skills of the same bundle and the bundle in the root block's context line.
+   `packages/devkit-dist/tests/integration/features/distribution/test_guidance_block.py`.
+
+## CAP-DIST-context-and-playbooks
+
+Non-rule change to "Skill Prerequisite": "inserts a context-loading prerequisite right after the frontmatter of every
+deployed skill" becomes "of every deployed skill whose manifest entry does not set `context_prerequisite = false`
+(`CAP-DIST-manifest-spec`)", and "devkit MUST require context loading through root guidance, deployed skill
+prerequisites and playbook metadata" gains "; a skill that opts out needs no load".
+
+## CAP-DIST-workspace-ownership
+
+Non-rule change to the "Context requirement" sub-bullet of **Host guidance block (root `AGENTS.md`)**: add "WHEN a
+deployed skill omits the context prerequisite, the context line MUST add the sentence `A skill without a context
+prerequisite needs no load.`; otherwise the line is unchanged." The block stays deterministic for a given selection.
+Test: `packages/devkit-dist/tests/integration/features/distribution/test_guidance_block.py`.
+
 ## Companion documents
 
 Not Living Spec, kept in step by Development: `packages/devkit-docs/README.md` (the `docs:core` asset list) and
 `guides/install/bundle-recommendations.md` (the `spec` row's list of what `docs:core` supplies) gain the
-`orchestration` skill.
+`orchestration` skill. The `devkit` bundle's `resource-kinds` instruction
+(`packages/devkit-dist/src/devkit_dist/bundles/devkit/bundle/instructions/resource-kinds.md`), which tells bundle
+authors to declare `invocation = "user"`, gains one line on `context_prerequisite = false` for a skill that needs
+none of its bundle's context (an authoring asset: Development applies `agent-asset-writing`).
 
 ## Unaffected
 
-- `CAP-DIST-agent-projections`: no projection rule, subagent or host status changes. The skill uses the existing skill
-  projection matrix, `auto` invocation and the context prerequisite as they are.
-- `CAP-DIST-manifest-spec`: the `skill` asset kind and the `invocation` field are used as they are. No guidance
-  fragment is added.
+- `CAP-DIST-agent-projections` beyond the drafts above: the projection matrix, `auto` invocation, subagents and host
+  statuses are unchanged. `CAP-DIST-manifest-spec` beyond the drafts above: no guidance fragment is added and
+  `invocation` is used as it is.
+- `ARCH-08-2-resource-taxonomy`: it names the injected skill prerequisite and defers its scope to
+  `CAP-DIST-context-and-playbooks` section 2, which the drafts above change; its "Bundle source files MUST NOT receive
+  the prerequisite" line still holds. `ARCH-05-4-distribution-components` mentions invocation settings only in the
+  template rendering order, which the switch does not change.
 - `CAP-DLV-delivery-workflows` and `CAP-DLV-spec-bundles`: the wave rules are unchanged by this proposal.
 - Design, domain and operations: `DESIGN-spec-wave-execution` and `OPS-spec-wave-recovery` describe wave verification
   and recovery, which this proposal leaves to `PROP-wave-verification-tiers`. Neither mentions delegation or

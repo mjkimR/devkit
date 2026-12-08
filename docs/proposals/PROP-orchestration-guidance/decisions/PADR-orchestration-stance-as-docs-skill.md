@@ -45,7 +45,8 @@ it.
 ## 4. Decision Outcome
 
 Chosen option: a model-invocable `orchestration` skill in the `docs` bundle's `core` preset, because it reaches every
-devkit-docs installation and loads only into the agent that orchestrates, while the root `AGENTS.md` stays unchanged.
+devkit-docs installation and loads only into the agent that orchestrates, while the root `AGENTS.md` gains no stance
+text.
 
 - The `docs:core` preset ships the `orchestration` skill with `auto` invocation: the agent loads it for large or
   multi-part work by its description, and the user may invoke it directly. → the **Orchestration skill** draft for
@@ -69,8 +70,9 @@ devkit-docs installation and loads only into the agent that orchestrates, while 
   none of it, and the spec and adaptive-dev layers lose generic restatements.
 - Negative: the stance applies only after the agent or the user loads the skill. On a small task the agent may not
   load it, which is intended.
-- Negative: the docs bundle has a constitution, so sync prefixes the skill with the `devkit get-context docs`
-  prerequisite (`CAP-DIST-agent-projections`). Loading the skill also loads the docs context once per agent context.
+- Neutral: the docs bundle has context sources, so sync would prefix the skill with the `devkit get-context docs`
+  prerequisite; the skill sets the per-skill switch of `PADR-skill-context-prerequisite-switch` and loads without the
+  docs context.
 - Risk: a subagent loads the skill and fans out again. The scope section comes first and keys on an observable fact
   (another agent started you), and leaf contracts such as `implementer` keep their own no-delegation lines.
 - Follow-up: when `PROP-wave-verification-tiers` changes `spec-orchestrate` verification, it cites the skill rather
@@ -79,7 +81,8 @@ devkit-docs installation and loads only into the agent that orchestrates, while 
 ## 6. Confirmation
 
 The docs bundle integration tests under `packages/devkit-docs/tests/integration/bundles/docs/` check that `docs:core`
-registers the skill with `auto` invocation, that its projections carry no native explicit-only setting, and that its
+registers the skill with `auto` invocation and `context_prerequisite = false`, that its managed and projected copies
+carry no context prerequisite, that its projections carry no native explicit-only setting, and that its
 body holds the anchor phrases (the scope phrases included) and no other skill name or spec term. The spec bundle tests
 check that the cited skills and contracts carry the managed-path citation and the precedence sentence, and that the
 generic restatements of `MAT-orchestration-layer-map` §3 are absent. A review checks adaptive-dev's citation.
