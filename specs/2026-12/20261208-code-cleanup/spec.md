@@ -2,7 +2,7 @@
 id: SPEC-code-cleanup
 title: Code cleanup from the code-sweep audit
 summary: Apply the verified code-sweep findings outside the viewer, removing dead code, duplicates and compatibility surfaces without other behavior change.
-status: in-progress
+status: completed
 created: 2026-12-08
 related_capabilities: [CAP-DIST-sync-and-transactions]
 related_usecases: []
