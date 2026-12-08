@@ -1,0 +1,16 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-08T04:53:58.579592Z'
+status: completed
+summary: 'Code-sweep findings applied outside the viewer in four waves: dead and test-only code removed (decision 2, incl. H1/H2), config show --effective, test-affected --e2e and NestingDepth removed with their docs (decision 3), duplicates consolidated (decision 4), cross-module privates made public (decision 5), one AGENT_INVOCATION in devkit_dist.base (decision 6), direct dependencies declared (decision 7). Limits: R9 cross-feature copies kept (no shared module without a new edge); X4 message text unified; SP3/SP16/SP17 shift validation order only for already-invalid input.'
+findings: []
+checks:
+  tests: PASS just test-affected --base 640cebe0e mode=full 7842 passed, 4 skipped; --tier e2e 438 passed, 13 skipped; just test-dist 1394 passed at ac3ce6a31
+  build: PASS just check (pyright) 0 errors; devkit generated check stale=0; uv lock --check; devkit sync --check matches
+  lint: PASS just lint-check; devkit rules check --ci --base 640cebe0e 0 errors; git diff --check clean
+diff_scope:
+  base: 640cebe0ee7e480f7411b365dbc002a54c7edbd3
+  head: ac3ce6a31410d20658809caebc9b4bc5b2c2f1a5
+activity_effort: medium
