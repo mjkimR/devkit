@@ -7,17 +7,17 @@ plan: PLAN-orchestration-guidance
 # Task Breakdown: `SPEC-orchestration-guidance` Orchestrator guidance for every installation
 
 ## Wave 1
-- [ ] [T-01] Per-skill `context_prerequisite` switch in the distribution feature, with tests
+- [x] [T-01] Per-skill `context_prerequisite` switch in the distribution feature, with tests
   - **_Boundary**: `packages/devkit-dist/src/devkit_dist/features/distribution/services/bundles/manifest.py`, `packages/devkit-dist/src/devkit_dist/features/distribution/services/installation/inventory.py`, `packages/devkit-dist/src/devkit_dist/features/distribution/services/installation/guidance_block.py`, `packages/devkit-dist/src/devkit_dist/features/distribution/usecases/sync.py`, `packages/devkit-dist/tests/integration/features/distribution/test_skill_invocation.py`, `packages/devkit-dist/tests/integration/features/distribution/test_guidance_block.py`
   - _Requirements: AC-01, AC-02, AC-03_
   - _Depends-On: none_
   - _Exit-Check: uv run --frozen pytest packages/devkit-dist/tests/integration/features/distribution -q_
-- [ ] [T-03] Spec layer cites the `orchestration` skill as its base stance, with tests
+- [x] [T-03] Spec layer cites the `orchestration` skill as its base stance, with tests
   - **_Boundary**: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-orchestrate/SKILL.md.jinja`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-delegate/SKILL.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/planning-worker.md.jinja`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/development-worker.md.jinja`, `packages/devkit-spec/tests/integration/bundles/spec/`
   - _Requirements: AC-06_
   - _Depends-On: none_
   - _Exit-Check: uv run --frozen pytest packages/devkit-spec/tests/integration/bundles/spec -q_
-- [ ] [T-04] Adaptive-dev cites the `orchestration` skill as its base stance, with tests
+- [x] [T-04] Adaptive-dev cites the `orchestration` skill as its base stance, with tests
   - **_Boundary**: `packages/devkit-adaptive/src/devkit_adaptive/bundles/adaptive_dev/bundle/AGENTS.md`, `packages/devkit-adaptive/src/devkit_adaptive/bundles/adaptive_dev/bundle/skills/adaptive-dev/SKILL.md`, `packages/devkit-adaptive/tests/integration/bundles/test_adaptive_dev.py`
   - _Requirements: AC-07_
   - _Depends-On: none_
@@ -31,3 +31,26 @@ plan: PLAN-orchestration-guidance
   - _Exit-Check: uv run --frozen pytest packages/devkit-docs/tests/integration/bundles/docs -q_
 
 ## Wave handoffs
+
+### Wave 1 / attempt 1 — green
+
+Starting HEAD `9559045ab`; observed base `f5a816c0e`; tasks T-01, T-03, T-04.
+
+1. Changes by file and task: T-01 `manifest.py`, `inventory.py`, `guidance_block.py`, `sync.py` under
+   `packages/devkit-dist/src/devkit_dist/features/distribution/`, and `test_skill_invocation.py`,
+   `test_guidance_block.py` under `packages/devkit-dist/tests/integration/features/distribution/`. T-03
+   `spec-orchestrate/SKILL.md.jinja`, `spec-delegate/SKILL.md`, `planning-worker.md.jinja`,
+   `development-worker.md.jinja` under the spec bundle, `test_wave_dispatch_guidance.py` and new
+   `test_orchestration_base.py`. T-04 the adaptive-dev `AGENTS.md`, `skills/adaptive-dev/SKILL.md` and
+   `test_adaptive_dev.py`. Orchestrator sync: `.devkit/installation.json` (sync output).
+2. Plan deviations and reasons: `test_wave_dispatch_guidance.py` pins the planning-worker ordering line by its new
+   wording; the adaptive test checks "coordination" instead of "delegation" because the line now says it.
+3. Checks run and results: `uv run --frozen pytest packages/devkit-dist/tests/integration/features/distribution
+   packages/devkit-spec/tests/integration/bundles/spec packages/devkit-adaptive/tests/integration/bundles -q` 1636
+   passed, 1 skipped; leaves ran ruff format/check, pyright on the four dist sources (0 errors) and
+   `devkit rules check --phase hygiene` on each edited asset (0 warnings). Union inspection: every changed path is in
+   the admitted union and HEAD was unchanged; attribution is union-only (emulated host).
+4. Remaining issues: contract markers for the new rules warn `DOCS_RULE_UNRESOLVED` until the Living Spec rules are
+   written at `living-spec-draft`.
+5. Next-wave inputs, disposition and any user question: T-02 may register `context_prerequisite = false`; no user
+   question.

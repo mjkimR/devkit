@@ -61,6 +61,32 @@ def test_invalid_invocation_is_rejected(tmp_path: Path, manifest: str, message: 
         load_bundle(write(tmp_path / "b", manifest, files))
 
 
+@pytest.mark.contract("CAP-DIST-manifest-spec#skill-context-switch")
+@pytest.mark.parametrize(("line", "expected"), [("", True), ("context_prerequisite = false\n", False)])
+def test_context_prerequisite_loads_as_a_boolean(tmp_path: Path, line: str, expected: bool) -> None:
+    bundle = load_bundle(write(tmp_path / "b", skill_manifest(None) + line, {"skills/release/SKILL.md": SKILL}))
+    assert bundle.assets[0].context_prerequisite is expected
+
+
+@pytest.mark.contract("CAP-DIST-manifest-spec#skill-context-switch")
+@pytest.mark.parametrize(
+    ("manifest", "message"),
+    [
+        (skill_manifest(None) + 'context_prerequisite = "no"\n', "release: context_prerequisite must be a boolean"),
+        (skill_manifest(None) + "context_prerequisite = 0\n", "release: context_prerequisite must be a boolean"),
+        (
+            '[[assets]]\nid = "guide"\nkind = "instruction"\nsource = "guide.md"\ncontext_prerequisite = false\n',
+            "guide: only skill assets declare context_prerequisite",
+        ),
+    ],
+)
+def test_invalid_context_prerequisite_is_rejected(tmp_path: Path, manifest: str, message: str) -> None:
+    files = {"skills/release/SKILL.md": SKILL, "guide.md": "---\nname: guide\ndescription: Guide.\n---\nx\n"}
+    with pytest.raises(BundleError, match=message) as info:
+        load_bundle(write(tmp_path / "b", manifest, files))
+    assert info.value.code == "BUNDLE_INVALID"
+
+
 @pytest.mark.parametrize("invocation", [None, "user"])
 @pytest.mark.parametrize(
     ("files", "message"),

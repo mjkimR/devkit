@@ -2,7 +2,7 @@
 id: SPEC-orchestration-guidance
 title: Orchestrator guidance for every installation
 summary: Absorb the owner's /orchestrate stance (plan, delegate execution to parallel subagents with disjoint write scopes, keep conclusions) into a model-invocable docs:core skill that every devkit-docs installation gets and that spec and adaptive-dev cite as their base.
-status: planned
+status: in-progress
 created: 2026-12-08
 related_capabilities:
   - CAP-DOCS-document-model

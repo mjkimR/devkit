@@ -28,7 +28,7 @@ def test_activity_and_leaf_authorities_reach_both_modes(environment: str) -> Non
     development = raw("subagents/development-worker.md", environment)
     assert_rule(development, "spec wave check", "spec-orchestrate/SKILL.md", "shared tools", "wave commits")
     planning = raw("subagents/planning-worker.md", environment)
-    assert_rule(planning, "read-only scouts concurrently", "independent challenger", "UX review")
+    assert_rule(planning, "scouts' evidence", "before", "independent challenger", "UX review")
     hosts = raw("skills/spec-delegate/references/hosts.md", environment)
     assert_rule(hosts, "concurrent writes on emulated hosts", "disjoint canonical paths and outputs")
 

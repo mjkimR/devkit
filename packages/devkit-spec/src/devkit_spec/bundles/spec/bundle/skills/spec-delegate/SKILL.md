@@ -7,6 +7,8 @@ description: Delegate to Scout, Challenger, Code Reviewer, Reconcile Reviewer, U
 
 Hand one isolated task to a support role (`scout`, `challenger`, `code-reviewer`, `reconcile-reviewer`, `ux-reviewer`, `triage`, `decomposer`) or, in `local-orchestrated` mode, a worker (`planning-worker`, `development-worker`). A role's result is an opinion with evidence; completion rests on the agreed AC, checks, final diff and reconciliation.
 
+Base stance: `.devkit/managed/docs/skills/orchestration/SKILL.md`. This skill's sequencing, scope and delegation rules bind over it where they differ.
+
 For a writing leaf, follow [waves within one activity](../spec-orchestrate/SKILL.md#waves-within-one-activity) and send an `implementer` brief from [payload](references/payload.md). Collect its factual return and verify actual edits after all writers stop. The support-role snapshot and worker envelope procedures below apply to their respective roles.
 
 For recurring lifecycle execution in `local-orchestrated`, use `git-operator` through
@@ -30,7 +32,7 @@ not prohibit its expressly authorized guarded lifecycle effects.
    - `native`, `emulated` or `unverified`: spawn an isolated subagent per [hosts](references/hosts.md); if not `native`, say so in the call.
    - `unsupported` with isolation `required`: stop with `needs_input`.
    - `unsupported`, or `preferred` without a fresh context: substitute in the main session and follow the role file or contract body yourself, except `moonshot` (Constraints).
-2. **Build the payload** per [payload](references/payload.md); record the head SHA you passed. Give a projected role only the payload, with the actual change and intent, not the main session's narrative. For a support role, also record this snapshot (it covers tracked edits and untracked files, so a write to an already-modified file shows too):
+2. **Build the payload** per [payload](references/payload.md); record the head SHA you passed. Give a projected role only the payload, with the actual change and intent. For a support role, also record this snapshot (it covers tracked edits and untracked files, so a write to an already-modified file shows too):
 
    ```bash
    index="$(git rev-parse --git-path devkit-delegate.index)"

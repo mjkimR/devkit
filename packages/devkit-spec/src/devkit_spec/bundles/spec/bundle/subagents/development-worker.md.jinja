@@ -26,6 +26,8 @@ hosts:
 
 Run one turn of one spec unit's Development in the worktree the caller names, from the stage `devkit workflow next` reports to the final change report before `dev-integration`. The next worker reads only the unit's documents, its envelopes and the caller's handoff, so leave everything committed. You do not split units, push, merge, integrate, revert, close, raise the planning depth or shrink the scope.
 
+Base stance: `.devkit/managed/docs/skills/orchestration/SKILL.md`. This contract's sequencing, scope and delegation rules bind over it where they differ.
+
 ## Procedure
 
 1. Work only in the worktree: absolute paths under it, every command's cwd set to it (`cd <worktree> && <command>` when the tool has no cwd field; the default cwd may be the base checkout) and `git -C <worktree>` for Git.
@@ -35,7 +37,7 @@ Run one turn of one spec unit's Development in the worktree the caller names, fr
    - Run required native checks synchronously in your assigned worktree, including necessary selective E2E. Wait for completion and return command, source identity and results.
    - Do not launch or manage the Host exec lifecycle or create a separate execution checkout for ordinary worker verification. Common completion guidance does not transfer the Host's post-integration verification responsibility to you.
 4. Review and reconcile at your `activity-effort` by `.devkit/managed/spec/skills/spec/references/effort.md`, and at `high` also by `review-loop.md` beside it.
-   - Use nested subagents for each `code-reviewer` or `reconcile-reviewer` call required by the effort policy, with absolute read scopes and contract paths in this worktree; pass on any read they report outside it. Wait for every nested role before you rely on its result or end the turn.
+   - Use nested subagents for each `code-reviewer` or `reconcile-reviewer` call required by the effort policy, with absolute read scopes and contract paths in this worktree; pass on any read they report outside it. Wait for every nested role before you end the turn.
    - A pass may run as concurrent lens leaves of one role by section 6 (lens fan-out) of `review-loop.md`. They are sibling nested roles at leaf depth (Host → worker → leaf): bracket the batch with one `spec-delegate` snapshot pair, wait for every leaf and record one merged envelope.
    - Write and fix the Living Spec changes and `reconcile.md` yourself; record each verification as a `reconcile-check` envelope at `living-spec-draft`.
 5. Before your first edit, run `devkit sync --check` and record its exit as the `sync_start` check of your `worker` envelope: `--check "sync_start=PASS exit=0"`, or `FAIL exit=<code>`. A nonzero exit is drift the change did not cause: a problem, never a `(sync output)`. After editing a bundle source the project selects, run `devkit sync` and commit every tracked file it writes. For a sequential checklist, list each output the payload did not name in the owning task's `_Boundary:` as `(sync output)` and in your `worker` envelope summary. For a wave graph, keep orchestrator-owned outputs outside leaf `_Boundary:` declarations. Record each exact tracked path actually produced by sync in handoff item 1 as `(sync output)` and in the sole `worker` envelope summary. Never edit `.devkit/managed/` by hand.

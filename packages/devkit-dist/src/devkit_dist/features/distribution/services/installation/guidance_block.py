@@ -32,12 +32,15 @@ def render(
     fragments: list[str] | tuple[str, ...] = (),
     *,
     context_bundles: list[str],
+    context_exempt: bool = False,
 ) -> str:
     """Return the block text (markers included, no trailing newline) for a selection.
 
     Every agent and subagent session loads the block, so devkit's own lines carry only what no skill description,
     constitution or command output already tells the agent. ``fragments`` are the selection's rendered ``guidance``
     assets, placed after devkit's own lines in the order the caller fixes (bundle, then asset ID).
+    ``context_exempt`` marks a selection where a context bundle's selected skill omits the context prerequisite; the
+    context line then says such a skill needs no load.
     """
     if bundles:
         context = "- Installed: " + ", ".join(f"`{b}`" for b in bundles) + "."
@@ -48,6 +51,8 @@ def render(
                 + ", ".join(f"`{b}`" for b in context_bundles)
                 + "."
             )
+            if context_exempt:
+                context += " A skill without a context prerequisite needs no load."
         else:
             context += " No automatic bundle context load is required."
     else:

@@ -71,6 +71,8 @@ class Asset:
     target: str | None = None
     # Who starts a skill: ``auto`` (the agent on its own) or ``user`` (explicit invocation only); see ``invocation``.
     invocation: str = "auto"
+    # ``False`` omits the context-loading prerequisite from a skill whose guidance needs no bundle context.
+    context_prerequisite: bool = True
 
 
 @dataclass(frozen=True)
@@ -310,7 +312,11 @@ def _tree(root: Path, source: str) -> list[tuple[str, bytes, int]]:
 
 
 def _asset(root: Path, raw: Any) -> Asset:
-    item = _mapping(raw, {"id", "kind", "source", "variants", "seeded", "target", "invocation"}, "asset")
+    item = _mapping(
+        raw,
+        {"id", "kind", "source", "variants", "seeded", "target", "invocation", "context_prerequisite"},
+        "asset",
+    )
     asset_id = _slug(item.get("id"), "asset.id")
     kind = item.get("kind")
     if not isinstance(kind, str) or kind not in KINDS:
@@ -336,6 +342,11 @@ def _asset(root: Path, raw: Any) -> Asset:
         raise BundleError(f"{asset_id}: only skill assets declare invocation")
     if invocation not in INVOCATIONS:
         raise BundleError(f"{asset_id}: invocation must be one of {list(INVOCATIONS)}")
+    context_prerequisite = item.get("context_prerequisite", True)
+    if "context_prerequisite" in item and kind != "skill":
+        raise BundleError(f"{asset_id}: only skill assets declare context_prerequisite")
+    if type(context_prerequisite) is not bool:
+        raise BundleError(f"{asset_id}: context_prerequisite must be a boolean")
     if "source" in item:
         pairs = {"common": item["source"]}
     else:
@@ -357,7 +368,15 @@ def _asset(root: Path, raw: Any) -> Asset:
             f"{asset_id}: codex and antigravity skill variants project to the same .agents/skills directory"
             " and must be identical"
         )
-    return Asset(asset_id, kind, tuple(sources), seeded, target_path, invocation)
+    return Asset(
+        asset_id,
+        kind,
+        tuple(sources),
+        seeded,
+        target_path,
+        invocation,
+        context_prerequisite=context_prerequisite,
+    )
 
 
 def _check_fragment_references(bundle: Bundle) -> None:
