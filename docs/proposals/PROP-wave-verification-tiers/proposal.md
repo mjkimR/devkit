@@ -2,7 +2,7 @@
 id: PROP-wave-verification-tiers
 title: Finer wave splits and tiered verification between waves
 summary: Split waves as finely as disjoint write scopes allow, size proposals by waves only, and between waves run fast checks and only the e2e tests the wave added or changed, and allow a handoff to carry pre-declared or recorded failing tests to the next wave, with the final wave fully green.
-status: reviewing                     # draft | reviewing | accepted
+status: accepted                     # draft | reviewing | accepted
 created_at: 2026-12-08
 target_area: delivery/
 priority: high                        # critical | high | medium | low
