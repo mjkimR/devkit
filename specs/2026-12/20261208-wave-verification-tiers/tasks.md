@@ -3,12 +3,50 @@ id: TASKS-wave-verification-tiers
 spec: SPEC-wave-verification-tiers
 plan: PLAN-wave-verification-tiers
 ---
-<!-- devkit:skeleton -->
 
 # Task Breakdown: `SPEC-wave-verification-tiers` Finer wave splits and tiered verification between waves
 
-## Phase 1: Implementation
-- [ ] **Task 1.1**: Core Implementation
-  - **_Boundary**: delivery/
-  - _Requirements: AC-01_
-  - **Verification**: <command that verifies the task>
+One wave of disjoint leaves; it is the final wave, so its exits include the complete verification (AC-12 on T-01,
+the owner of the code output).
+
+## Wave 1
+- [ ] [T-01] Journal reader, graph validator and recovery script admit `red` and `_Expected-Red:`
+  - **_Boundary**: `packages/devkit-spec/src/devkit_spec/features/entrypoints/repositories/bundle.py`, `packages/devkit-spec/src/devkit_spec/features/worker/services/wave_graph.py`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-orchestrate/references/recovery.md`, `packages/devkit-spec/tests/unit/features/entrypoints/test_wave_reader.py`, `packages/devkit-spec/tests/unit/features/worker/test_wave_graph.py`, `packages/devkit-spec/tests/integration/features/worker/test_wave_recovery.py`, `packages/devkit-spec/tests/integration/features/worker/test_wave_check.py`
+  - _Requirements: AC-01, AC-02, AC-03, AC-04, AC-12_
+  - _Depends-On: none_
+  - _Exit-Check: uv run --frozen pytest packages/devkit-spec/tests/unit/features/entrypoints/test_wave_reader.py packages/devkit-spec/tests/unit/features/worker/test_wave_graph.py packages/devkit-spec/tests/integration/features/worker/test_wave_recovery.py packages/devkit-spec/tests/integration/features/worker/test_wave_check.py_
+  - _Exit-Check: just lint-check_
+  - _Exit-Check: just check_
+  - _Exit-Check: just test-affected --base 5808bdec9_
+- [ ] [T-02] Delivery workflow rules and the ADR's rule citations
+  - **_Boundary**: `docs/capabilities/delivery/CAP-DLV-delivery-workflows.md`, `docs/decisions/2026-12/20261208-wave-check-tiers.md`
+  - _Requirements: AC-05_
+  - _Depends-On: none_
+  - _Exit-Check: uv run --frozen devkit rules check --ci --base 5808bdec9_
+- [ ] [T-03] Task graph, journal format and implementer write scope
+  - **_Boundary**: `docs/capabilities/delivery/CAP-DLV-spec-bundles.md`, `docs/capabilities/delivery/CAP-DLV-delivery-roles.md`
+  - _Requirements: AC-06_
+  - _Depends-On: none_
+  - _Exit-Check: uv run --frozen devkit rules check docs/capabilities/delivery_
+- [ ] [T-04] Size counted in dependent waves
+  - **_Boundary**: `docs/capabilities/delivery/CAP-DLV-proposal-planning.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/backlog.md.jinja`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/templates/proposal.md`, `packages/devkit-spec/src/devkit_spec/features/proposals/usecases/scaffold.py`, `packages/devkit-spec/tests/integration/bundles/spec/test_backlog_roles_guidance.py`, `packages/devkit-spec/tests/integration/features/proposals/test_advisory_size.py`, `docs/capabilities/harness/CAP-HARN-agent-guidance.md` (scope extension: restates CAP-DLV-proposal-planning#advisory-execution-estimate as a bundle/wave estimate, which becomes a wave estimate)
+  - _Requirements: AC-07_
+  - _Depends-On: none_
+  - _Exit-Check: uv run --frozen pytest packages/devkit-spec/tests/integration/bundles/spec/test_backlog_roles_guidance.py packages/devkit-spec/tests/integration/features/proposals/test_advisory_size.py_
+- [ ] [T-05] Design, operations and use case follow the `red` status
+  - **_Boundary**: `docs/designs/delivery/DESIGN-spec-wave-execution/design.md`, `docs/operations/OPS-spec-wave-recovery.md`, `docs/usecases/delivery/UC-drive-development-to-integration.md`
+  - _Requirements: AC-08_
+  - _Depends-On: none_
+  - _Exit-Check: uv run --frozen devkit rules check docs/designs/delivery docs/operations docs/usecases/delivery_
+- [ ] [T-06] Wave procedure and task authoring guidance
+  - **_Boundary**: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-orchestrate/SKILL.md.jinja`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-tasks/SKILL.md`, `packages/devkit-spec/tests/integration/bundles/spec/test_wave_dispatch_guidance.py`
+  - _Requirements: AC-09, AC-10_
+  - _Depends-On: none_
+  - _Exit-Check: uv run --frozen pytest packages/devkit-spec/tests/integration/bundles/spec/test_wave_dispatch_guidance.py packages/devkit-spec/tests/integration/bundles/spec/test_orchestration_base.py_
+- [ ] [T-07] Leaf briefs, implementer role, worker contract and attempt records
+  - **_Boundary**: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-delegate/references/payload.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/roles/implementer.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/development-worker.md.jinja`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/worker-records.md`, `packages/devkit-spec/tests/integration/bundles/spec/test_role_contracts.py`
+  - _Requirements: AC-11_
+  - _Depends-On: none_
+  - _Exit-Check: uv run --frozen pytest packages/devkit-spec/tests/integration/bundles/spec/test_role_contracts.py packages/devkit-spec/tests/integration/bundles/spec/test_wave_dispatch_guidance.py packages/devkit-spec/tests/integration/bundles/spec/test_backlog_roles_guidance.py_
+
+## Wave handoffs
