@@ -2,7 +2,7 @@
 id: PROP-wave-verification-tiers
 title: Finer wave splits and tiered verification between waves
 summary: Split waves as finely as disjoint write scopes allow, size proposals by waves only, and between waves run fast checks and only the e2e tests the wave added or changed, and allow a handoff to carry pre-declared or recorded failing tests to the next wave, with the final wave fully green.
-status: draft                         # draft | reviewing | accepted
+status: accepted                     # draft | reviewing | accepted
 created_at: 2026-12-08
 target_area: delivery/
 priority: high                        # critical | high | medium | low
@@ -115,3 +115,71 @@ Agreed direction (user, 2026-12-08):
   the prerequisite disposition), with the user's decision and reason as a decision sentence in its message (no quote);
   then devkit worktree finish plan-wave-verification-tiers --discard deletes the Planning branch unmerged.
 -->
+
+## 5. Planning decisions
+
+Evidence: `envelopes/scout-01.yaml` (journal, scanner, recovery), `scout-02.yaml` (check tiers, gate, leaf briefs),
+`scout-03.yaml` (size text, per-leaf cost), `materials/20261208-wave-verification-tiers-moonshot.md`. Rule drafts
+and the full change list: `target-docs.md`. Decision record: `PADR-wave-check-tiers`.
+
+- **Q1 (journal)** (by: user, `answer-01.yaml` q1): a third attempt status `— red`
+  (`### Wave N / attempt K — red`). `devkit spec wave check` accepts it and refuses it on the final declared wave;
+  the recovery replay releases on it and stale-marks it like `green`; the new closing step of the wave procedure
+  (`devkit spec wave check` plus the replay before the final change report) refuses a final wave whose latest entry
+  is not a current `green`. The expected-failure list is carried forward in item 4 of every handoff until each test
+  clears. Development changes the attempt regex, the recovery script and their tests; committed entries stay valid.
+- **Declared reds**: an optional task field `_Expected-Red: <test IDs> until T-NN`, validated by `devkit spec wave
+  check` (the clearing task exists in a strictly later wave). It counts only when present at the breaking wave's
+  recorded starting HEAD, so appending a wave after a failure cannot admit a failure retroactively. Today unknown
+  fields are silently ignored, so an unvalidated prose note could misname its task without notice.
+- **Red scope** (by: user, `answer-01.yaml` q2): failing tests only, as agreed in item 2. Expand-migrate-contract
+  (add, migrate, remove) ordering is the spec-tasks default for removals and moves, so lint, type and rule checks
+  stay green at every boundary; when no order keeps repository rules passing, the waves merge. The commit gate runs
+  the rules check and `devkit sync --check`, never tests, lint or type checks, so this ordering also answers
+  `FB-wave-commit-refused-by-repo-wide-gate`. The background's API-removal and constant-move examples are served by
+  ordering, not by a red handoff; lint, type, rule, sync and generated-output failures always hold.
+- **Check tiers (Q2)**: both tiers are defined by what the project declares, keeping the bundle project-neutral.
+  Between waves: the wave's declared exits, the carried expected-failure tests, and the project's fast checks (lint,
+  type checks, unit and integration tests affected by changes since the wave's starting HEAD, all of them without an
+  affected selector, and the e2e test files the wave added, changed or renamed, tracked or untracked). Final: every
+  declared exit; the final-wave tasks' `_Exit-Check:` lines must together name the project's complete verification
+  (in devkit, `just test-affected --base <unit base>` with every tier and `just test-dist`). Devkit commands appear
+  only as examples. The devkit example for changed e2e files is `git diff --name-only --no-renames --diff-filter=AMR
+  <wave start>` plus `git ls-files --others --exclude-standard`, filtered to e2e test paths; `just test-affected
+  --tier e2e` is a dependency-graph superset (the slow set observed) and stays in the final tier.
+- **Carrying the list**: each handoff carries forward every admitted failure not yet cleared; the listed tests run
+  in every tier; a listed test still failing at its clearing task's wave holds that wave.
+- **Q3 (case b)**: the failing test file and the source it exercises are compared with every later `_Boundary:`;
+  uncertain means not case (b) and holds, and an appended wave re-evaluates each admission. The repair is a task
+  appended to the final wave whose boundary is the causing task's affected paths and whose exit runs the test; it is
+  disjoint from later waves by construction, so the final wave's overlap check admits it, and the recovery replay
+  sees no out-of-order repair.
+- **Q4 (one wave)**: a one-wave graph is its own final wave; nothing new.
+- **Q5 (lighter per-leaf procedure)**: indirect-output analysis (waves step 2) is done once per tool pattern, not per
+  leaf; leaves keep every write inside their literals through `uv run --frozen` (`FB-leaf-uv-run-relocks-reserved-lockfile`)
+  and a private `<probe path>/<task ID>/` scratch (`FB-implementer-leaves-share-helper-scratch`), so step 4 union
+  attribution stays one comparison per wave. Concurrent leaf writes already trigger one whole-spec `code-reviewer`
+  regardless of leaf count, so finer splits add no review cost. Exploration goes to read-only scouts before dispatch
+  and their findings into the briefs; check runs may go to concurrent read-only check leaves after writers stop.
+- **Q6 (size)**: the bundle notion goes; wave bands replace it in `CAP-DLV-proposal-planning`, the Backlog
+  reference, the proposal template and the scaffold comment, with their test pins. No relabel sweep: the two current
+  proposals keep their labels (this one stays `L` under the current bands; under the new bands its one-wave plan
+  would read `M`, which anyone may revise later). `ADR-execution-size-screening` stands unchanged.
+- **Final-check acceptance criterion** (`FB-wave-graph-has-no-home-for-final-check-ac`): spec-tasks states that an
+  acceptance criterion proven only by the final complete set belongs to a final-wave task (the owner of the output
+  it covers when that task is in the final wave), whose `_Exit-Check:` names that check.
+- **Check leaves**: concurrent check leaves run only frozen or locked commands with their own output and cache
+  paths; the orchestrator inspects the tree again after they return and before the handoff commit.
+- **Use case**: `UC-drive-development-to-integration` extension 2a and Scenario 34 join the targets.
+- **Sequencing with `PROP-orchestration-guidance`**: no hard dependency; default order: it lands first. It ships
+  the general orchestrator stance in the docs bundle, and `spec-orchestrate` and `spec-delegate` cite that stance as
+  their base; it keeps the current spec serialization rules and leaves split granularity and between-wave
+  verification to this proposal. This proposal's `spec-orchestrate` step 3 cites that stance and adds only the
+  spec-specific parts (a module or a few files per leaf under literal `_Boundary:` paths; read-only scouts before
+  dispatch with their findings in the briefs). If this proposal lands first, step 3 states the split-finer sentence
+  on its own and the sibling's restatement scan turns it into a citation. The expected overlap is a few lines in
+  `spec-orchestrate`, resolved at merge.
+- **Moonshot**: of 15 divergences, one was raised (divergence 6, red diagnostics beyond tests, as q2) and not adopted
+  by the answer; three were adopted as Planning decisions (sharded check leaves, expand-migrate-contract ordering,
+  shared exploration before dispatch).
+- **Unchanged**: integration gates, Host acceptance, the batch test run, CI, final verification at `final-report`.
