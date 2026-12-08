@@ -157,8 +157,7 @@ validation bullets stay as they are):
    (default `true`). `bundle.toml` MUST be the one place a bundle sets it: another asset kind declaring the field, or
    a non-boolean value, MUST be `BUNDLE_INVALID` from `devkit bundle validate`, discovery and sync before any write.
    A project override of the skill's files keeps the manifest's value.
-   `packages/devkit-dist/tests/integration/features/distribution/test_skill_invocation.py` or a sibling
-   `test_skill_context_switch.py`.
+   `packages/devkit-dist/tests/integration/features/distribution/test_skill_invocation.py`.
 
 ## CAP-DIST-agent-projections
 
@@ -173,7 +172,8 @@ Subagent", numbered after the **Moonshot subagent** rule:
 8. **Skill context opt-out**: [planned] WHEN a synchronized skill's manifest entry sets `context_prerequisite = false`,
    sync MUST write its managed copy and each agent's projection without the context-loading prerequisite and with
    every other byte as rendered (native invocation settings included), and MUST keep the prerequisite on the other
-   skills of the same bundle and the bundle in the root block's context line.
+   skills of the same bundle and the bundle in the root block's context line (the **Host guidance block with skill
+   opt-out** draft for `CAP-DIST-workspace-ownership`).
    `packages/devkit-dist/tests/integration/features/distribution/test_guidance_block.py`.
 
 ## CAP-DIST-context-and-playbooks
@@ -185,10 +185,18 @@ prerequisites and playbook metadata" gains "; a skill that opts out needs no loa
 
 ## CAP-DIST-workspace-ownership
 
-Non-rule change to the "Context requirement" sub-bullet of **Host guidance block (root `AGENTS.md`)**: add "WHEN a
-deployed skill omits the context prerequisite, the context line MUST add the sentence `A skill without a context
-prerequisite needs no load.`; otherwise the line is unchanged." The block stays deterministic for a given selection.
-Test: `packages/devkit-dist/tests/integration/features/distribution/test_guidance_block.py`.
+Rule 6, **Host guidance block (root `AGENTS.md`)**, changes in its "Context requirement" sub-bullet only. The draft
+below carries the whole rule with that sub-bullet extended; every other sub-bullet (Content, Placement, Ownership and
+the regular-file requirement) is copied unchanged from the current rule when Development writes it:
+
+6. **Host guidance block with skill opt-out**: [planned] Replaces **Host guidance block (root `AGENTS.md`)**. The
+   rule keeps every sub-bullet of the current rule; its "Context requirement" sub-bullet becomes: WHEN selected
+   bundles have no context sources, the block MUST state that no automatic bundle context load is required. Mixed
+   selections name only required bundles for loading, once per agent context and again after context loss. WHEN a
+   selected skill of a bundle named in that context line sets `context_prerequisite = false`, the line MUST end with
+   the sentence `A skill without a context prerequisite needs no load.`; the sentence MUST NOT appear otherwise, and
+   never in the no-load-required form. An empty selection retains selection guidance.
+   `packages/devkit-dist/tests/integration/features/distribution/test_guidance_block.py`.
 
 ## Companion documents
 

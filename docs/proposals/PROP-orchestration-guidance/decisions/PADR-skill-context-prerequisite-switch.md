@@ -47,9 +47,9 @@ skill free of the bundle's context and keeps the safe default everywhere else.
 - Sync omits the prerequisite from the managed copy and every projection of such a skill, and changes no other
   byte; the bundle's context requirement for its other assets is unchanged. → the **Skill
   context opt-out** draft for `CAP-DIST-agent-projections` (planned) (MUST)
-- When a deployed skill omits the prerequisite, the root `AGENTS.md` block's context line adds that such a skill
-  needs no load; otherwise the block is unchanged. → the **Host guidance block** change for
-  `CAP-DIST-workspace-ownership` in `target-docs.md`
+- When a selected skill of a bundle named in the root `AGENTS.md` block's context line sets the switch, that line
+  ends with a sentence saying such a skill needs no load; otherwise the block is unchanged. → the **Host guidance
+  block with skill opt-out** draft for `CAP-DIST-workspace-ownership` (planned) (MUST)
 - The `docs` bundle's `orchestration` skill sets the switch; no other skill does now.
 
 ## 5. Consequences
@@ -62,7 +62,8 @@ skill free of the bundle's context and keeps the safe default everywhere else.
 
 ## 6. Confirmation
 
-`packages/devkit-dist/tests/integration/features/distribution/` tests check the manifest validation, the absence of
+`packages/devkit-dist/tests/integration/features/distribution/test_skill_invocation.py` checks the manifest
+validation, and `test_guidance_block.py` in the same directory checks the absence of
 the prerequisite in the managed and projected copies of a switched-off skill and its presence in a sibling skill of
 the same bundle, and the guidance-block sentence with and without such a skill. The docs bundle tests check that the
 `orchestration` skill's managed and projected copies carry no `DEVKIT:CONTEXT` block.

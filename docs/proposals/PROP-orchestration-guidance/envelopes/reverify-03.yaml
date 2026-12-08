@@ -1,0 +1,52 @@
+kind: reverify
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-08T06:31:57.655419Z'
+status: completed
+review: challenger-02.yaml
+summary: 'Finding 7 settled by answer-02 (q4, by: user): a generic per-skill context_prerequisite switch, set only on the orchestration skill, omits the docs context prerequisite; folded as Planning decisions 12 and 14 and PADR-skill-context-prerequisite-switch.'
+findings:
+- issue: The scope bullet "a subagent whose contract or assignment lets it delegate" covers role-worker, whose contract allows independent delegation, and invokes a depth limit that exists only in spec
+  evidence: packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/subagents/role-worker.md:34; docs/proposals/PROP-orchestration-guidance/target-docs.md (Orchestration skill scope, reference wording); docs/proposals/PROP-orchestration-guidance/envelopes/answer-01.yaml q1
+  failure_condition: A Codex role-worker in a catalog or adaptive-dev run loads the auto skill and fans out nested role-workers with no depth bound
+  suggested_action: Narrow to a contract or assignment that makes the agent split and dispatch work, keep a contract's own delegation allowance as it is, and refer only to limits the contract states
+  resolution: resolved
+  severity: P2
+- issue: '"If you received the user''s task" is ambiguous for subagents whose payload carries the user''s task, and "Orchestrate the current task" precedes the guard'
+  evidence: docs/proposals/PROP-orchestration-guidance/target-docs.md reference wording; docs/capabilities/distribution/CAP-DIST-agent-projections.md generic subagent table (Codex emulated)
+  failure_condition: A Codex scout or reviewer whose brief quotes the user's request takes the orchestrator branch and nests subagents outside the caller's snapshot comparison
+  suggested_action: Put the guard first and key it to an observable fact (another agent started you)
+  resolution: resolved
+  severity: P2
+- issue: Worker contracts cannot load a skill by name on Claude Code; the citation must give the managed path
+  evidence: .devkit/managed/spec/subagents/development-worker.md:33; .claude/agents/planning-worker.md tools list; docs/proposals/PROP-orchestration-guidance/target-docs.md CAP-HARN draft
+  failure_condition: After the restatements are removed, a worker without a Skill tool acts without the base stance
+  suggested_action: Cite `.devkit/managed/docs/skills/orchestration/SKILL.md` in the worker contracts and test that path
+  resolution: resolved
+  severity: P2
+- issue: The restatement "Wait for every nested role before you rely on its result or end the turn" carries a spec-only turn-end clause the skill and keep-list do not cover
+  evidence: .devkit/managed/spec/subagents/planning-worker.md:33; .devkit/managed/spec/subagents/development-worker.md:38; docs/proposals/PROP-orchestration-guidance/target-docs.md CAP-HARN keep-list
+  failure_condition: A worker ends its turn while a nested child runs; the child's writes land after the final commit and cannot be attributed
+  suggested_action: Add waiting for every nested role before ending the turn to the keep-list
+  resolution: resolved
+  severity: P2
+- issue: No text says spec sequencing, scope and delegation limits bind over the base stance
+  evidence: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-orchestrate/SKILL.md.jinja:35; packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-tasks/SKILL.md:38; docs/proposals/PROP-orchestration-guidance/target-docs.md
+  failure_condition: A development-worker with a sequential checklist dispatches parallel implementers outside the wave protocol
+  suggested_action: State the precedence in the skill scope and in the CAP-HARN rule with a testable anchor
+  resolution: resolved
+  severity: P2
+- issue: 'Some MUSTs lack a mechanical check: no-restatement, "name no other skill", and the docs marker scan does not cover skills/'
+  evidence: packages/devkit-docs/tests/integration/bundles/docs/test_distribution.py:62; docs/proposals/PROP-orchestration-guidance/decisions/PADR-orchestration-stance-as-docs-skill.md section 6
+  failure_condition: A restatement or a skill name survives and no test fails
+  suggested_action: Assert the absence of the layer-map restatement phrases, add skills to the marker scan, check the body against workspace skill ids
+  resolution: resolved
+  severity: P3
+- issue: Planning decision 12 accepts about 7 KB of docs context loaded with the skill without the user's decision, against the lean-context driver
+  evidence: uv run devkit get-context docs at b47ff4af4 printed 6963 bytes; docs/capabilities/distribution/CAP-DIST-context-and-playbooks.md Skill Prerequisite; docs/proposals/PROP-orchestration-guidance/proposal.md decision 12
+  failure_condition: A session or adaptive-dev code task with no document work pays about 7 KB of main context each time the skill auto-loads
+  suggested_action: 'Decision needed: confirm the docs-context prerequisite cost, or choose a skill-level opt-out or a home without context sources'
+  resolution: resolved
+  severity: P3
+checks: {}

@@ -114,14 +114,14 @@ Design:
   explicit-only skills does not apply. The implementer's "Do not delegate" stays as a leaf boundary.
 - The skill loads without the docs context (`q4`): a generic per-skill manifest switch, `context_prerequisite = false`
   on a `skill` asset, makes sync omit the context-loading prerequisite from that skill's managed and projected copies.
-  Only the `orchestration` skill sets it now. When a deployed skill opts out, the root `AGENTS.md` block's context
-  line adds one generic sentence, `A skill without a context prerequisite needs no load.`, so the root rule to load
+  Only the `orchestration` skill sets it now. When a selected skill of a bundle named in the root `AGENTS.md` block's
+  context line sets the switch, that line ends with one generic sentence, `A skill without a context prerequisite needs no load.`, so the root rule to load
   `docs` before using its assets does not undo the switch. `PADR-skill-context-prerequisite-switch` records it.
 - The skill is named `orchestration`, not `orchestrate`, so it does not collide with the owner's personal
   `/orchestrate` skill in user scope.
 - Living Spec: rule drafts in `target-docs.md` for `CAP-DOCS-document-model`, `CAP-HARN-agent-guidance`,
-  `CAP-DLV-adaptive-development`, `CAP-DIST-manifest-spec` and `CAP-DIST-agent-projections`, and non-rule changes to
-  `CAP-DIST-context-and-playbooks` and `CAP-DIST-workspace-ownership`. `PADR-orchestration-stance-as-docs-skill`
+  `CAP-DLV-adaptive-development`, `CAP-DIST-manifest-spec`, `CAP-DIST-agent-projections` and
+  `CAP-DIST-workspace-ownership`, and a non-rule change to `CAP-DIST-context-and-playbooks`. `PADR-orchestration-stance-as-docs-skill`
   records the home and activation, `PADR-skill-context-prerequisite-switch` the switch.
 - Unchanged: the root `AGENTS.md` block apart from the generic opt-out sentence, the owner's personal `/orchestrate`
   skill outside the repository, gates, authority, integration, the projection matrix, invocation handling and host
@@ -140,8 +140,8 @@ Design:
   to `false`, and the inventory records that a skill opted out);
   `features/distribution/services/installation/guidance_block.py` and its caller in
   `features/distribution/usecases/sync.py` (the opt-out sentence). Tests in
-  `packages/devkit-dist/tests/integration/features/distribution/` (`test_skill_invocation.py` or a sibling for the
-  manifest validation; `test_guidance_block.py` for the managed and projected copies, a same-bundle sibling skill
+  `packages/devkit-dist/tests/integration/features/distribution/` (`test_skill_invocation.py` for the manifest
+  validation; `test_guidance_block.py` for the managed and projected copies, a same-bundle sibling skill
   keeping the prerequisite, and the block sentence with and without an opted-out skill). The `devkit` bundle's
   `resource-kinds` instruction gains the bundle-author line.
 - `devkit-spec` and `devkit-adaptive`: the citations of the **Orchestration skill as base** and
@@ -197,9 +197,12 @@ restatement scan on that base, so that the sibling's new lines also cite the ski
     skill body. Finding 7 is question `q4`, settled by `envelopes/answer-02.yaml` (decision 12).
 14. **Opt-out sentence in the root block** (consequence of `q4`): the root rule to load each context bundle before
     using its assets would make an agent load `docs` for the opted-out skill anyway, so the block adds one generic
-    sentence only when a deployed skill opts out. It names no skill and carries no stance text, so it does not
+    sentence only when a selected skill of a bundle named in its context line opts out, and never to the
+    no-load-required form. It names no skill and carries no stance text, so it does not
     reopen `q1`. The field is named `context_prerequisite`, after the prerequisite it switches off, to stay distinct
     from the manifest's `context_documents`.
+15. **Challenger round 3 folded**: one trigger for the root-block sentence everywhere, the change to
+    `CAP-DIST-workspace-ownership` rule 6 written as a Replaces draft, and one test file for the manifest switch.
 
 ## 4. Lifecycle & Retirement Criteria
 <!--
