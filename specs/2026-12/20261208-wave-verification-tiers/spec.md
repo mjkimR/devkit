@@ -2,7 +2,7 @@
 id: SPEC-wave-verification-tiers
 title: Finer wave splits and tiered verification between waves
 summary: Split waves as finely as disjoint write scopes allow, size proposals by waves only, and between waves run fast checks and only the e2e tests the wave added or changed, and allow a handoff to carry pre-declared or recorded failing tests to the next wave, with the final wave fully green.
-status: in-progress
+status: completed
 created: 2026-12-08
 related_capabilities: [CAP-DLV-delivery-workflows, CAP-DLV-spec-bundles, CAP-DLV-proposal-planning, CAP-DLV-delivery-roles]
 related_usecases: [UC-drive-development-to-integration]
