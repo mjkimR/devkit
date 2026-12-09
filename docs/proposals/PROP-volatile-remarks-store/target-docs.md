@@ -24,10 +24,9 @@ it is accepted, its capability rule drafts included. It represents a hypothesis 
 implementation. Upon handoff, it is copied into specs/ to serve as a baseline for plan.md boundaries and reconcile.md
 targets.
 
-The CAP-DOCS-volatile-remarks drafts are written for the recommended q1 option (c): `add`, `list`, `renew` and the
-signals, with remarks resolved by authored deletion. The list "Changes under q1 option (a)" after them states every
-replacement and addition the exported sheet would bring; q2 applies only there (open questions in the proposal,
-section 3.7).
+The CAP-DOCS-volatile-remarks drafts carry the user's q1 choice, option (c): `add`, `list`, `renew` and the signals,
+with remarks edited or resolved by authored changes of their files. Scrub and apply are deferred and drafted nowhere
+here (the proposal's Planning decisions 5 and 6).
 
 ---
 
@@ -35,7 +34,7 @@ section 3.7).
 
 ### New CAP-DOCS-volatile-remarks (area `documents`, status `active` on landing)
 
-Summary: defines the volatile remark store and `devkit docs remarks add|list|renew` (plus `scrub|apply` under q1 option (a)): one id-less Markdown file
+Summary: defines the volatile remark store and `devkit docs remarks add|list|renew`: one id-less Markdown file
 per transient situational fact under a docs root's `remarks/<area>/`, outside the document index, with non-blocking
 signals. `entrypoints`: the remarks feature CLI module and its hygiene extension
 (`packages/devkit-docs/src/devkit_docs/features/remarks/`, created by Development). `usecases`:
@@ -44,7 +43,7 @@ signals. `entrypoints`: the remarks feature CLI module and its hygiene extension
 Scope (section 2): in scope the store, the commands, the signals and the `docs-remarks` hygiene extension; out of
 scope Living Spec document writes, Git reads, viewer rendering and automatic resolution.
 
-Section 3 rule drafts (base: q1 option (c), recommended):
+Section 3 rule drafts:
 
 1. **Remark admission**: a volatile remark MUST record a non-actionable situational fact about current behaviour: a
    caveat, an unverified host or environment, a diagnostic hint or a boundary warning. A fact with a next action
@@ -118,61 +117,36 @@ Section 3 rule drafts (base: q1 option (c), recommended):
     (`CAP-GOV-evaluation-lifecycle`); `REMARK_SIGNAL` is a `NOTICE` and never changes the exit code, also under
     `--strict`.
 
-Section 4 (base): the sentinels above; JSON keys for `add` (`id`, `area`, `path`), `renew` (`remarks`: `id`,
+Section 4: the sentinels above; JSON keys for `add` (`id`, `area`, `path`), `renew` (`remarks`: `id`,
 `renewals`, `path`, `dry_run`) and `list` (`remarks`: `id`, `area`, `kind`, `targets`, `anchors`, `signals`,
 `renewals`, `valid_while`, `tracked_by`, `path`); exit codes `0`, `1` for warnings under `--strict`, `2` for
 `DOCS_AREA_UNKNOWN`, `REMARK_INPUT_INVALID` and argument errors; error codes `REMARK_INPUT_INVALID` (`ERROR`),
 `REMARK_INVALID` (`WARNING`), `REMARK_SIGNAL` (`NOTICE`).
 
-Changes under q1 option (a), the exported sheet (pending q1; q2 applies only here):
-
-- Draft 8 reads: only `add`, `renew` and `apply` MUST write remark files, under the same atomic replace and workspace
-  lock, and `scrub` MUST write only its sheet; remark commands other than an `apply` `resolve` operation MUST NOT
-  delete a remark, and remark commands MUST NOT write, move or delete a document, read Git or create a Git ref.
-- Draft 17 reads: a remark MUST be resolved by an `apply` `resolve` operation or an authored deletion of its file.
-- New **Scrub sheet**: WHEN `devkit docs remarks scrub AREA [--signal SIGNAL] [--output PATH]` runs, it MUST write one
-  Markdown review sheet holding each matching remark with its ID, fields, signals, the digest of its file, an action
-  line `keep`, `renew`, `resolve: <reason>` or `update`, and its body, to `PATH` or
-  `.devkit/transient/docs/remarks/<area>.md`, print `[REMARK_SHEET: <area> remarks= path=]`, and change no remark.
-- New **Apply**: WHEN `devkit docs remarks apply --file PATH [--dry-run]` runs on a review sheet or a JSON list of
-  operations (`add` with a required `slug` and an optional `namespace`; `update`, `renew` and `resolve`, each carrying
-  the remark file's expected digest), it MUST validate the whole input as the **Write validation** draft requires
-  before writing any file and then apply each operation, printing one `[REMARK_ADDED: ...]`, `[REMARK_UPDATED: ...]`,
-  `[REMARK_RENEWED: ...]`, `[REMARK_RESOLVED: <remark-id> reason=]` or `[REMARK_KEPT: ...]` per remark; under
-  `--dry-run` it MUST print the same lines with `dry_run=yes` and write nothing. An `update` or `renew` MUST write a
-  handed-off `PROP-<slug>` reference as its `SPEC-<slug>`.
-- New **Stale input**: IF an entry's expected digest differs from the remark file's current digest, its remark no
-  longer exists, or an `add` names a slug its area already holds, THEN `apply` MUST write nothing and exit `2` with
-  `REMARK_INPUT_STALE` naming every stale entry.
-- In `apply`, an `add` whose slug its area already holds and an operation on a remark that no longer exists are
-  `REMARK_INPUT_STALE` (the **Stale input** clause); the slug and renew-ID clauses of draft 11 cover only the `add` and
-  `renew` commands.
-- New **Partial apply**: IF a write fails after an earlier write of the same run succeeded, THEN `apply` MUST stop,
-  print the sentinels of the operations already applied, and exit `1` with `REMARK_APPLY_FAILED` naming the failed
-  operation; a rerun of the same input then reports every applied entry, `add` included, as stale and changes
-  nothing.
-- New **Resolve** (pending q2): a `resolve` operation MUST require a non-empty reason, delete the remark file and print
-  the reason in `REMARK_RESOLVED` for the commit message.
-- Section 4 adds JSON keys for `apply` (`operations`: `op`, `id`, `path`, `reason`, `dry_run`) and `scrub` (`area`,
-  `remarks`, `path`); exit `1` for `REMARK_APPLY_FAILED` and `2` for `REMARK_INPUT_STALE`; error codes
-  `REMARK_INPUT_STALE` and `REMARK_APPLY_FAILED` (`ERROR`); the review sheet grammar (one entry per remark, opened by an
-  HTML comment naming the remark ID and file digest, followed by the action line and the body).
+Deferred, not drafted: a review-sheet `scrub` and an `apply` of the edited sheet or JSON operations wait until a
+scrub over many remarks is reported; a later proposal drafts them (the proposal's Planning decisions 5 and 6).
 
 ### `CAP-DOCS-document-lookup`
 
-Summary (section 1): add the remark layer of `area`. Section 3.8 rule draft:
+Summary (section 1): add the remark layer of `area`. Section 3.8 rule draft, appended after the section's last rule
+at landing (unnumbered here: `PROP-area-blockers-overlay`'s **Area blockers** rule may land first and renumber the
+section; rules are cited by slug):
 
-10. **Area remarks**: WHERE `--with-remarks` is given, the rollup MUST read the area's remarks of the selected
-    namespaces (CAP-DOCS-volatile-remarks, the **Remark location** draft) and report each with its kind, signals (the
-    **Remark signals** draft) and renewals, and count them and the drifted ones in the summary, skipping an invalid
-    remark with its `REMARK_INVALID` warning; without it, the rollup MUST read no remark file and report those counts
-    as `-`.
+- **Area remarks**: WHERE `--with-remarks` is given, the rollup MUST read the area's remarks of the selected
+  namespaces (CAP-DOCS-volatile-remarks, the **Remark location** draft) and report each with its kind, signals (the
+  **Remark signals** draft) and renewals, and count them and the drifted ones in the summary, skipping an invalid
+  remark with its `REMARK_INVALID` warning; without it, the rollup MUST read no remark file and report those counts
+  as `-`.
 
-Section 4.2: `AREA_SUMMARY` gains `remarks=` and `drifted=` after `ops=`; `[AREA_REMARK: <remark-id> kind= signals=
-renewals= path=]` lines follow the `AREA_OPS` lines, in remark ID order. Section 4.3: `area` `summary` gains `remarks`
-and `drifted` (`null` without `--with-remarks`), and a `remarks` key (`null` without it, else records `id`, `kind`,
-`signals`, `renewals`, `path`). Section 4.1 usage gains `--with-remarks`. Section 4.5 lists `REMARK_INVALID` for `area`.
-`CAP-DOCS-document-lookup#area-rollup` stays unchanged: reading remark files writes nothing.
+Section 4.2: `AREA_SUMMARY` appends `remarks=` and `drifted=` as its last fields at landing (after `blockers=` when
+`PROP-area-blockers-overlay` landed first); `[AREA_REMARK: <remark-id> kind= signals= renewals= path=]` lines follow
+the last line kind already landed (`AREA_OPS`, or `AREA_BLOCKER` when it landed first), in remark ID order. Section 4.3:
+`area` `summary` gains `remarks` and `drifted` (`null` without `--with-remarks`), and a top-level `remarks` key (`null`
+without it, else records `id`, `kind`, `signals`, `renewals`, `path`) placed before `notices`, assembled where the area
+JSON is assembled (`AreaRollup.to_dict` once `PROP-viewer-area-status-view` lands it), so the viewer's endpoint
+returns `null` for it and ignores it as an unknown key. Section 4.1 usage gains `--with-remarks`. Section 4.5 lists
+`REMARK_INVALID` for `area`. `CAP-DOCS-document-lookup#area-rollup` stays unchanged: reading remark files writes
+nothing.
 
 ### `CAP-DOCS-document-model`
 
@@ -221,8 +195,8 @@ document and not adaptive-dev current context.
 ## 5. Decisions
 
 - `PADR-volatile-remark-store` becomes ADR-volatile-remark-store (accepted) at handoff. It supersedes in part
-  `ADR-area-rollup`. `ADR-area-rollup` stays `accepted` and gains, after its title as `ADR-active-work-overlay` carries
-  its pointer, this line, its only edit (the statement text of the PADR verbatim):
+  `ADR-area-rollup`. `ADR-area-rollup` stays `accepted` and gains this line directly after its title (where
+  `ADR-active-work-overlay` carries its pointer line), its only edit (the statement text of the PADR verbatim):
 
   ```text
   Superseded in part by `ADR-volatile-remark-store`: the clause placing the rollup in `devkit_docs.features.evidence` with no new feature edge; `area --with-remarks` adds the edge from `evidence` to `remarks`.

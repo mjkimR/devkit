@@ -40,12 +40,12 @@ divergence from the Planning design of `PROP-volatile-remarks-store` per the Pla
 | 5 | Closed `until` predicate vocabulary | no better: `valid_while` is read by humans; a predicate engine is unbacked | counted |
 | 6 | `ISSUE_CLOSED` from an online tracker | lacked context: tracked work is repository documents whose terminal status the index already computes | counted |
 | 7 | `AGED` TTL signal | no better: no evidence that age alone predicts staleness better than drift and renewals | counted |
-| 8 | Review sheet exported and applied instead of an interactive `$EDITOR` buffer | rule-forced: `CAP-CLI-agent-cli-toolkit` provides no prompts and `ARCH-08-1-agent-output` requires terminal-independent output, which the draft's editor launch breaks | question q1 |
-| 9 | Stale-sheet refusal through a fingerprint | better, blocked by no rule: prevents an old sheet from overwriting newer remark edits | Planning decision 6 |
+| 8 | Review sheet exported and applied instead of an interactive `$EDITOR` buffer | rule-forced: `CAP-CLI-agent-cli-toolkit` provides no prompts and `ARCH-08-1-agent-output` requires terminal-independent output, which the draft's editor launch breaks | question q1: not adopted, the user chose option (c), no scrub now |
+| 9 | Stale-sheet refusal through a fingerprint | better, blocked by no rule: prevents an old sheet from overwriting newer remark edits | Planning decision 6, now a deferred design recorded only (q1 option (c)) |
 | 10 | Idempotency keys and hash-derived IDs for agent ops | no better: no evidence of retried agent writes | counted |
 | 11 | Dry run by default with `--write` | no better: devkit write commands run by default and offer `--dry-run` (`CAP-DIST-sync-and-transactions`) | counted |
 | 12 | Promote emits a durable-document draft fragment | no better: the author writes the durable rule; the remark is then resolved citing its ID | counted |
-| 13 | Retired notes kept on disk, explicit `compact` to an archive | divergence on resolve semantics the draft left open (its Q4) | question q2 |
+| 13 | Retired notes kept on disk, explicit `compact` to an archive | divergence on resolve semantics the draft left open (its Q4) | question q2: not adopted, the user chose deletion |
 | 14 | Secret scan on every write | no better: no evidence of secrets in caveats; the repository-wide rule against committing secrets applies | counted |
 | 15 | Design B, JSONL with a union merge driver | no better: forge-side merges ignore custom drivers | counted |
 | 16 | Design C, notes on a Git ref | no better: notes would not travel with the code change | counted |
@@ -61,4 +61,4 @@ divergence from the Planning design of `PROP-volatile-remarks-store` per the Pla
 | 26 | Docs-site callouts | no better: viewer and site rendering are out of scope | counted |
 | 27 | Tamper evidence through parent hashes | no better: Git history already records every remark edit | counted |
 
-divergences 27, raised 2, adopted pending
+divergences 27, raised 2, adopted 0

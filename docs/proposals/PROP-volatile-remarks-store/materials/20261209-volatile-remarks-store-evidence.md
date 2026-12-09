@@ -70,8 +70,10 @@ Selected: one file per remark.
 | --- | --- | --- |
 | Interactive `$EDITOR` buffer (draft) | no editor use anywhere in the repository | conflicts with `CAP-CLI-agent-cli-toolkit` (no prompts, line 38) and `ARCH-08-1-agent-output` item 6 |
 | Exported review sheet applied by a separate command (moonshot A, mine) | `--file PATH` input precedent in `devkit workflow envelope commit` (`CAP-DLV-cli-and-output` line 47) | complies |
+| No scrub command; authored edits and deletions of remark files (challenger-01 #10) | no remark exists yet; each remark is one small file | complies |
 
-Recommended: the sheet (question q1).
+First recommended: the sheet; question q1 later recommended no scrub, and the user chose it (option (c)): scrub and
+apply are deferred until a scrub over many remarks is reported.
 
 ### 3.4 Write surface
 

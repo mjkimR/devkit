@@ -46,7 +46,7 @@ Living Spec document read-only.
 
 - Each remark is one id-less Markdown file at `<docs-root>/remarks/<area>/<remark-id>.md`. → CAP-DOCS-volatile-remarks (new) the **Remark location** draft and the **Remark identity** draft (MUST)
 - Remark files are never documents. → `CAP-DOCS-document-model` the **Index exclusions** draft (MUST)
-- Only `devkit docs remarks add` and `renew` write remark files, and a remark is resolved by an authored deletion (pending q1: under its option (a), `apply` writes and resolves too and `scrub` writes only its sheet). → CAP-DOCS-volatile-remarks (new) the **Remark writes** draft and the **Authored resolution** draft (MUST)
+- Only `devkit docs remarks add` and `renew` write remark files, and a remark is resolved by an authored deletion of its file. → CAP-DOCS-volatile-remarks (new) the **Remark writes** draft and the **Authored resolution** draft (MUST)
 - Drift compares recorded anchor digests (CRLF normalized for text) with current file content; no Git read. → CAP-DOCS-volatile-remarks (new) the **Remark signals** draft (MUST)
 - Signals never block and never change a remark. → CAP-DOCS-volatile-remarks (new) the **Signals never block** draft (MUST)
 - The area rollup reads remarks only under `--with-remarks`. → `CAP-DOCS-document-lookup` the **Area remarks** draft (MUST)
@@ -64,9 +64,9 @@ part of it.
   `devkit docs area`.
 - Negative: an uncommitted edit of an anchor file reports drift; `evidence` gains a feature edge; renaming an anchor file reports it missing until the
   remark is updated; `devkit docs` gains its first write commands.
-- Follow-up: none required.
+- Follow-up: a review-sheet scrub and an `apply` command are deferred until a scrub over many remarks is reported.
 
 ## 6. Confirmation
 
-Contract tests on the remark sentinels and JSON keys (and the review sheet round trip under q1 option (a)); a test that the index ignores files under
+Contract tests on the remark sentinels and JSON keys; a test that the index ignores files under
 `remarks/`; a digest test with CRLF and LF copies of one text file; `RULE-architecture` for the `remarks` feature and its edges; the restating rules of Decision Outcome.
