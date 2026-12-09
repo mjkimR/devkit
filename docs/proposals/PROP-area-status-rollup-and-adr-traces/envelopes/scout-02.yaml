@@ -1,0 +1,23 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-09T04:23:40.847917Z'
+status: completed
+summary: 'ADR traces: 437 arrow clauses in 5 forms, the instruction''s own form a minority; 56 (planned) clauses all name an active capability, so only a rule-level check (slug or quoted title resolves to a non-planned rule) separates restated from unrestated: 45 fire, 11 do not. devkit.hygiene is the established non-blocking hook.'
+findings:
+- issue: 'Trace forms: backticked ID#slug 143, unbackticked ID plus backticked #slug 14, ID plus rule "title" 39, backticked ID without slug 235, plain ID 6; RULE-* targets resolve to no document.'
+  evidence: scratch census over docs/decisions/*/*.md; docs/proposals/PROP-area-status-rollup-and-adr-traces/materials/20261209-area-status-rollup-and-adr-traces-evidence.md section 2
+  suggested_action: Parse all five forms; treat RULE-* as a non-document target
+  resolution: open
+- issue: A document-level staleness check fires on all 56 planned clauses; a rule-level check fires on 45 (14 slug, 31 title) and spares 10 unknown titles and 1 section-only clause.
+  evidence: docs/decisions/2026-12/20261207-docs-root-archive-placement.md:37-47; docs/decisions/2026-12/20261207-warning-contract-validation.md:59-77; docs/proposals/PROP-area-status-rollup-and-adr-traces/materials/20261209-area-status-rollup-and-adr-traces-evidence.md section 2
+  suggested_action: Fire the notice only when every named rule resolves and is not planned
+  resolution: open
+- issue: devkit.hygiene runs only under a whole-workspace rules check -p hygiene and never fails a run; devkit-docs registers no provider yet.
+  evidence: packages/devkit/src/devkit_agt/features/rules/usecases/hygiene.py:23; docs/capabilities/governance/CAP-GOV-evaluation-lifecycle.md:46
+  suggested_action: Register a devkit-docs hygiene provider with a DOCS_-prefixed NOTICE code
+  resolution: open
+assumptions:
+- Counts come from a regex census over raw Markdown
+checks: {}

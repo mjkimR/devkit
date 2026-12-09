@@ -1,0 +1,42 @@
+kind: challenger
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-09T04:59:42.515706Z'
+status: completed
+summary: The fold matches q1-q4; no blocker or markdown residue beyond deferral notes and background; sentinels, JSON keys, error rows and owns/targets agree; the 46-of-56 count reconciles with the evidence material (14 + 31 + 1 fire, 10 spared). Four P3 findings.
+findings:
+- issue: target-docs.md calls ARCH-04-1-ecosystem-boundaries unaffected on entry-point grounds only, while the proposal adds a devkit.hygiene provider (docs-adr-traces) and ARCH-04-1's Extension Hooks row names devkit-spec as the only hygiene provider (it already omits devkit-agt's worktree-stale).
+  evidence: target-docs.md:114-115; proposal.md:146; docs/architecture/ARCH-04-1-ecosystem-boundaries.md:81; packages/devkit/pyproject.toml:53-54
+  failure_condition: Reconcile reads ARCH-04-1 as unaffected while its hook-provider row no longer matches the installed hygiene providers.
+  suggested_action: Reword the unaffected reason to name the existing hygiene-provider drift as out of scope, or own ARCH-04-1 for that row.
+  resolution: open
+  severity: P3
+- issue: ARCH-05-2-components' workflow-neutral paragraph lists devkit_docs responsibilities and the reporters of stale planned direction, both without a devkit_docs hygiene extension reporting stale (planned) ADR traces; target-docs edits only the active-work line.
+  evidence: docs/architecture/ARCH-05-2-components.md:148-154; target-docs.md:119-120
+  failure_condition: After landing, ARCH-05-2 says stale planned direction is reported only outside devkit_docs.
+  suggested_action: Add a target-docs item naming devkit-docs' non-blocking stale-trace hygiene notice in that paragraph.
+  resolution: open
+  severity: P3
+- issue: Draft rule 1 accepts only the singular drafted-rule form; PADR-area-rollup uses 'the **A** and **B** drafts' twice, which rule 3 would class restated.
+  evidence: target-docs.md:76-86; decisions/PADR-area-rollup.md:44,46
+  failure_condition: A plural-cited drafted rule never written is counted restated; planned_traces undercounts and the notice cannot fire.
+  suggested_action: Extend rule 1 to the plural drafted-rule form, or split the PADR clauses.
+  resolution: open
+  severity: P3
+- issue: 'PROP-viewer-area-status-view: the ADR-viewer-reduction condition concerns removed views, not a new one; ''kept views show single documents'' is wrong (Dashboard, Roadmap, Proposals, Specs list many); --active-work reads branch tips against CAP-VIEW-repository-viewer''s no-Git MUST; devkit-viewer does not depend on devkit-docs today.'
+  evidence: docs/proposals/PROP-viewer-area-status-view/proposal.md:33-49; docs/decisions/2026-12/20261208-viewer-reduction.md:85-87; docs/capabilities/viewer/CAP-VIEW-repository-viewer.md:45; packages/devkit-viewer/pyproject.toml:7-12
+  failure_condition: That draft's Planning carries a misquoted trigger into its PADR or adopts --active-work against the no-Git MUST.
+  suggested_action: 'Draft wording only: state the user treats the condition as met for a new view, fix the kept-views sentence, add the no-Git MUST and the missing dependency to Q1/Q2.'
+  resolution: open
+  severity: P3
+assumptions:
+- q1-q4 settled; checked reflection only
+- Single whole-scope pass over the fold diff; no lens split
+unverified_areas:
+- 31/10 rule-title split taken from scout-02
+- Earlier-round content outside this fold not re-attacked
+checks: {}
+diff_scope:
+  base: d07058afc6c72bcf0c057427bc045972d50e9ba1
+  head: af59f989023399b643c46557356d54c6a9d55c07
