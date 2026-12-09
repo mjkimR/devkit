@@ -2,7 +2,7 @@
 id: PROP-area-blockers-overlay
 title: Area Blockers Overlay for devkit docs area
 summary: Adds a workflow-neutral devkit.docs.blockers entry-point group and a devkit-spec provider so devkit docs area can report open blockers of an area's documents.
-status: draft                         # draft | reviewing | accepted
+status: reviewing                     # draft | reviewing | accepted
 created_at: 2026-12-09
 target_area: capabilities/documents/
 priority: medium                      # critical | high | medium | low
