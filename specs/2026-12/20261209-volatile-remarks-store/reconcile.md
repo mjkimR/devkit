@@ -12,6 +12,10 @@ targets:
     resolution: modified
   - file: docs/capabilities/governance/CAP-GOV-evaluation-lifecycle.md
     resolution: modified
+  - file: docs/capabilities/governance/CAP-GOV-spec-rules.md
+    resolution: modified
+  - file: packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/id_convention/guide.md
+    resolution: modified
   - file: docs/architecture/ARCH-05-2-components.md
     resolution: modified
   - file: docs/decisions/2026-12/20261209-volatile-remark-store.md
@@ -49,6 +53,8 @@ formal_docs:
   markers of `test_index.py` moved to the new ID; no other citation of the old ID remained.
 - `CAP-DOCS-namespaces`: scope names the per-docs-root remark stores, owned by `CAP-DOCS-volatile-remarks`.
 - `CAP-GOV-evaluation-lifecycle`: the hygiene-extension examples name `docs-remarks` and `REMARK_SIGNAL`.
+- `CAP-GOV-spec-rules` and the `RULE-id-convention` guide: the date- and number-based reference check excepts the
+  remark stores beside materials, as `id_convention.py` skips them (reconcile-check-02).
 - `ARCH-05-2-components`: the `devkit_docs.features.remarks` row with its edges and the `evidence` edge; the docs
   container label. `.devkit/architecture.toml` declares the same (feature, two edges, `evidence` edge, public modules
   `documents.services.handoff` and `remarks.usecases.area`).

@@ -1,0 +1,37 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-09T08:25:52.734807Z'
+status: completed
+summary: 'round 2; closes reconcile-check-01; reconcile-reviewer (native subagent, HEAD 59824ab74 fresh, nothing modified) rechecked the whole reflection and the round-1 fix diff efecac418..59824ab74; #1 waived, #2 and #3 resolved; 1 new P1: the RULE-id-convention remark-store skip has no target in CAP-GOV-spec-rules or the rule guide'
+findings:
+- issue: The devkit docs subcommand catalog of CAP-HARN-command-mount section 4.2 does not list devkit docs remarks
+  evidence: docs/capabilities/harness/CAP-HARN-command-mount.md:86-98; reconcile.md targets (waived with rationale); tasks.md pending follow-up item 4
+  failure_condition: A reader uses the subcommand catalog to find the owner of a devkit docs command
+  suggested_action: The Host follow-up turn applies tasks.md item 4
+  resolution: waived
+  waiver: Catalog incompleteness, not a contradiction; CAP-DOCS-volatile-remarks owns the commands; docs/capabilities/harness/ is outside the unit write scope and the exact row is a pending follow-up
+  severity: P2
+- issue: 'Write validation omits add refusals the code makes: an empty or conflict-marked body, a remarks or area path that is no directory, an area directory differing in case'
+  evidence: docs/capabilities/documents/CAP-DOCS-volatile-remarks.md:98-107; usecases/add.py:201-205; repositories/store.py directory_problem
+  failure_condition: A reimplementer follows the rule and accepts those inputs
+  suggested_action: none
+  resolution: resolved
+  severity: P2
+- issue: The add usage line omits [--format text|json]
+  evidence: docs/capabilities/documents/CAP-DOCS-volatile-remarks.md:149
+  failure_condition: A reader takes the usage line as the complete option set
+  suggested_action: none
+  resolution: resolved
+  severity: P3
+- issue: RULE-id-convention's date- or number-based reference check now skips the remark stores, but CAP-GOV-spec-rules and the rule guide still say every docs/ Markdown file except materials is checked, and neither is a reconcile.md target
+  evidence: packages/devkit-docs/src/devkit_docs/features/governance/usecases/id_convention.py:564; docs/capabilities/governance/CAP-GOV-spec-rules.md:220-222; packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/rules/id_convention/guide.md:9-12
+  failure_condition: A reader or reimplementer of RULE-id-convention checks remark files for date- or number-based references, contradicting the implementation
+  suggested_action: Add the remark stores to the exception in CAP-GOV-spec-rules and the guide's What is not, and list both as modified reconcile.md targets
+  resolution: open
+  severity: P1
+checks: {}
+diff_scope:
+  base: 9bdef034ded6c91ff7279804aba07fe91ac9e282
+  head: 59824ab745d22da26c139bdb2a3073073cef032d

@@ -219,7 +219,8 @@ sequence numbers are forbidden (they collide across parallel branches).
   reported, not fixable: the heading should read `# [<ID>] <title>`); an ID another file's path also derives (slugs are unique per document type across partitions and
   areas, feedback slugs within their bundle; detected across the whole workspace); a date- or number-based reference
   (such as ``ADR-0006``, ``UC-010``, ``CAP-HARN-007``, ``SPEC-20261006`` or an `ARCH-<NN>` without slug) in the
-  frontmatter or prose of any Markdown file under `docs/` (materials excepted) or `specs/`. Code blocks, indented
+  frontmatter or prose of any Markdown file under `docs/` (materials and the remark stores of
+  `CAP-DOCS-volatile-remarks` excepted) or `specs/`. Code blocks, indented
   code, inline code, HTML comments and escapes are not checked; Markdown link labels and targets are.
 - Fields are read from their top-level frontmatter lines as written.
 

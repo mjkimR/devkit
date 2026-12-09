@@ -2217,7 +2217,7 @@
     },
     ".devkit/managed/docs/rules/id_convention/guide.md": {
       "mode": 420,
-      "sha256": "c0390eaf0804e933c6854209787045945cdba1b38016d74f70c124052aa96cd6"
+      "sha256": "bcef3664208350f627aea37b5916cf96f8964ca1a86abdaa45722b6a7c1141e5"
     },
     ".devkit/managed/docs/rules/id_convention/rule.py": {
       "mode": 420,
