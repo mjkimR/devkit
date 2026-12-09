@@ -1,0 +1,27 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-09T06:28:10.334875Z'
+status: completed
+summary: 'Whole-range code review (reviewer subagent, native): AC-01 to AC-04 confirmed by test_area_blockers.py, test_blockers.py (docs unit) and the devkit-spec Git fixture test; AC-05 by caller checks; active_work output unchanged; Living Spec matches code. Two P3 findings.'
+findings:
+- issue: An open critical/blocked feedback document with an empty title makes the devkit-spec provider return summary '', so devkit-docs rejects the provider's whole result and every blocker disappears
+  evidence: packages/devkit-spec/src/devkit_spec/features/scope/services/blockers.py:157 against packages/devkit-docs/src/devkit_docs/features/documents/models/blockers.py:81
+  failure_condition: An indexed open blocking feedback document with a missing or blank title targeting an indexed document
+  suggested_action: Fall back to the feedback ID when the title is blank and add a test
+  resolution: open
+  severity: P3
+- issue: The five new CAP-DLV-proposal-planning provider rules have no contract-marked test and report unlinked
+  evidence: packages/devkit-spec/tests/integration/features/scope/test_blockers.py has no pytest.mark.contract; devkit docs evidence CAP-DLV-proposal-planning reports blocker-sources counted=0
+  failure_condition: Any evidence reading of CAP-DLV-proposal-planning
+  suggested_action: Add pytest.mark.contract markers to the matching tests
+  resolution: open
+  severity: P3
+checks:
+  tests: PASS just test-affected mode=full 7984 passed 4 skipped
+  lint: PASS just lint-check, just check, devkit rules check
+diff_scope:
+  base: 25105d3505fcfe058a43235ebc20fc6f272498d5
+  head: 0a48431483afb25cab4f8fa8db6683deaa8d2903
+activity_effort: medium

@@ -154,7 +154,7 @@ def _feedback_items(documents: Sequence[Document]) -> list[Item]:
             {
                 "id": document.id,
                 "kind": "feedback",
-                "summary": document.title,
+                "summary": document.title.strip() or document.id,
                 "source": document.path,
                 "paths": [path],
             }
@@ -163,10 +163,11 @@ def _feedback_items(documents: Sequence[Document]) -> list[Item]:
 
 
 def _item(identifier: str, kind: str, summary: str, work: Work, name: str, paths: list[str]) -> Item:
+    """One envelope item; a blank summary falls back to its ID, so one item never voids the provider's result."""
     return {
         "id": identifier,
         "kind": kind,
-        "summary": summary,
+        "summary": summary.strip() or identifier,
         "source": _ref(work, f"{work.holding.unit}/{ENVELOPES_DIR}/{name}"),
         "paths": list(paths),
     }

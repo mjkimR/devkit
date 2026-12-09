@@ -110,6 +110,14 @@ def _state(root: Path) -> tuple[str, str, list[Path]]:
     )
 
 
+@pytest.mark.contract(
+    "CAP-DLV-proposal-planning#blocker-sources",
+    "CAP-DLV-proposal-planning#pending-questions-as-blockers",
+    "CAP-DLV-proposal-planning#held-units-as-blockers",
+    "CAP-DLV-proposal-planning#unfinished-dependencies",
+    "CAP-DLV-proposal-planning#blocking-feedback",
+    "CAP-DOCS-document-lookup#blockers-are-read-only",
+)
 def test_the_provider_reports_branch_envelopes_dependencies_and_blocking_feedback(repo: Path) -> None:
     before = _state(repo)
     result = _run(repo)
@@ -149,6 +157,7 @@ def test_the_provider_reports_branch_envelopes_dependencies_and_blocking_feedbac
     assert _state(repo) == before
 
 
+@pytest.mark.contract("CAP-DLV-proposal-planning#held-units-as-blockers")
 def test_a_malformed_worker_envelope_is_a_problem(repo: Path) -> None:
     _branch(repo, "plan-q", {f"{UNIT}/envelopes/worker-03.yaml": "kind: worker\nstatus: [\n"}, new=False)
     items = {item["id"]: item for item in _run(repo)["items"]}
@@ -158,6 +167,7 @@ def test_a_malformed_worker_envelope_is_a_problem(repo: Path) -> None:
     assert malformed["source"] == f"plan-q:{UNIT}/envelopes/worker-03.yaml" and malformed["paths"] == [X]
 
 
+@pytest.mark.contract("CAP-DLV-proposal-planning#held-units-as-blockers")
 def test_unreadable_unit_envelopes_are_a_skipped_source(repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     read = TreeReader.read
 
@@ -172,6 +182,7 @@ def test_unreadable_unit_envelopes_are_a_skipped_source(repo: Path, monkeypatch:
     assert result["skipped"] == [{"source": f"plan-q:{UNIT}", "reason": "unreadable: git show failed"}]
 
 
+@pytest.mark.contract("CAP-DLV-proposal-planning#unfinished-dependencies")
 def test_a_completed_spec_of_the_checkout_resolves_a_dependency(repo: Path) -> None:
     write(repo, "specs/2026-12/20261201-unlanded/spec.md", "---\nid: SPEC-unlanded\ntitle: S\nstatus: completed\n---\n")
     ids = [item["id"] for item in _run(repo)["items"]]
@@ -181,6 +192,7 @@ def test_a_completed_spec_of_the_checkout_resolves_a_dependency(repo: Path) -> N
     assert items["PROP-q:depends_on:SPEC-unlanded"]["summary"] == "depends on SPEC-unlanded (planned)"
 
 
+@pytest.mark.contract("CAP-DLV-proposal-planning#blocker-sources")
 def test_checkout_held_unit_envelopes_are_read_from_the_working_tree(repo: Path) -> None:
     git(repo, "checkout", "-q", "plan-q")
     write(repo, f"{UNIT}/envelopes/worker-02.yaml", PROBLEM.replace("fails on the fixture", "fails in the tree"))
@@ -207,3 +219,16 @@ def test_drafts_report_no_unit_blocker(repo: Path) -> None:
 def test_the_entry_point_loads_the_provider() -> None:
     [entry] = [entry for entry in entry_points(group="devkit.docs.blockers") if entry.name == "spec"]
     assert entry.load() is module.blockers
+
+
+@pytest.mark.contract("CAP-DLV-proposal-planning#blocking-feedback")
+def test_untitled_blocking_feedback_falls_back_to_its_id(repo: Path) -> None:
+    text = _feedback("FB-y-untitled", "critical", "CAP-A-y")
+    write(
+        repo,
+        "docs/feedback/y-untitled.md",
+        "\n".join(line for line in text.split("\n") if not line.startswith("title:")),
+    )
+    items = {item["id"]: item for item in _run(repo)["items"]}
+    assert items["FB-y-untitled"]["summary"] == "FB-y-untitled"
+    assert "PROP-q:worker-01.yaml#q1" in items
