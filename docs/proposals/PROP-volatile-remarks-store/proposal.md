@@ -208,7 +208,8 @@ devkit docs area AREA [--with-remarks]
    signal; remark files do not join the
    `quick_references` of `RULE-document-reference`, so no stale remark fails CI and `rules fix` never writes a remark
    (challenger-01 #2). A handed-off `PROP-<slug>` resolves to its only `SPEC-<slug>` as `RULE-document-reference`
-   maps it, and `renew` writes the `SPEC-<slug>` form (challenger-01 #3). That mapping moves from the
+   maps it, and `renew` writes the `SPEC-<slug>` form in `targets` and `tracked_by` only, the body staying authored
+   (challenger-01 #3, challenger-05 #1). That mapping moves from the
    private `_handed_off` of the governance use case into a public module of `devkit_docs.features.documents`, which both
    features call, so no edge is added (challenger-02 #3). `CAP-GOV-spec-rules` is no longer a target.
 9. **Razor line**: the **Remark admission** draft for CAP-DOCS-volatile-remarks (new), the glossary term "Volatile
@@ -227,8 +228,8 @@ devkit docs area AREA [--with-remarks]
     remark keys are added there once it lands, and its viewer requests no opt-in layer and ignores unknown keys. Its
     endpoint could request `--with-remarks` later because the layer starts no Git (`MAT-volatile-remarks-store-evidence`
     section 4). Neither edits `ADR-area-rollup`, so its pointer line stays this proposal's only edit there.
-13. **Wave order**: store, `add`, `list` and `renew` first; signals, `area --with-remarks` and the hygiene extension
-    second (two waves, size M; q1, option (c)).
+13. **Wave order**: store, `add`, `renew`, the signals and `list` first; `area --with-remarks` and the hygiene
+    extension second (two waves, size M; q1, option (c); challenger-05 #2).
 14. **Docs root and area moves** (challenger-01 #6, #7; challenger-02 #6, #7; challenger-03 #2, #4): `add` writes
     under `--namespace`, else the one namespace holding every document that carries the area, historical included,
     else `docs/`; commands taking an `AREA` read the remarks of all selected namespaces, and commands naming remark IDs
@@ -261,7 +262,7 @@ devkit docs area AREA [--with-remarks]
 ## 4. Lifecycle & Retirement Criteria
 
 - **On Acceptance (`plan-accept`)**: recorded with `devkit spec proposal accept-plan volatile-remarks-store --by user --mode accept_only`
-  (or `accept_and_handoff`),
+  (or `--mode accept_and_handoff --effort high`, matching `dev_effort`),
   handed off to a spec bundle on `dev-volatile-remarks-store`. The proposal is deleted on handoff and its PADR becomes
   an accepted ADR in `docs/decisions/`.
 - **On Rejection**: no worker runs and `status: rejected` is never written on the base. One base commit deletes this

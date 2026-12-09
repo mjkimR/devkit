@@ -78,8 +78,8 @@ Section 3 rule drafts:
    [--tracked-by ID] [--valid-while TEXT] [--namespace NAME]` runs, it MUST validate every input as the **Write
    validation** rule requires, record each anchor's digest and print `[REMARK_ADDED: <remark-id> area= path=]`.
 10. **Renew**: WHEN `devkit docs remarks renew REMARK-ID... [--dry-run]` runs, it MUST replace each named remark's
-    anchor digests with their current digests, add `1` to `renewals`, write a handed-off `PROP-<slug>` reference as its
-    `SPEC-<slug>` (the **Handed-off proposal IDs** draft) and print `[REMARK_RENEWED: <remark-id> renewals= path=]`
+    anchor digests with their current digests, add `1` to `renewals`, write a handed-off `PROP-<slug>` in `targets` or
+    `tracked_by` as its `SPEC-<slug>` (the **Handed-off proposal IDs** draft), leave the body unchanged and print `[REMARK_RENEWED: <remark-id> renewals= path=]`
     per remark (`dry_run=yes` and no write under `--dry-run`); `renewals` counts re-verifications. `renew` MUST
     re-validate each named remark's stored anchors and targets by the **Write validation** draft: a missing or invalid
     anchor or an unresolved target is `REMARK_INPUT_INVALID` naming it, fixed by a hand edit of the remark before
@@ -105,12 +105,12 @@ Section 3 rule drafts:
     body ID resolves to no document or rule; `area-unknown` when no indexed document carries the remark directory's
     area, its `[FIX]` naming a move of the remark file into the new area's directory; and `promotion-candidate` when
     the remark was renewed `3` or more times (a provisional threshold).
-15. **Handed-off proposal IDs**: a remark ID reference `PROP-<slug>` whose proposal was handed off MUST resolve to the
-    only `SPEC-<slug>` by the same mapping `RULE-document-reference` applies.
+15. **Handed-off proposal IDs**: a `PROP-<slug>` in a remark's `targets`, `tracked_by` or body whose proposal was
+    handed off MUST resolve, when read, to the only `SPEC-<slug>` by the same mapping `RULE-document-reference` applies.
 16. **Signals never block**: signals MUST NOT change any exit code, also under `--strict`, and MUST NOT modify, move or
     delete a remark.
-17. **Authored resolution**: a remark's body, its fields other than anchor digests and `renewals`, its location and
-    its deletion (which resolves it) MUST change only by an authored change of its file committed by its author; among
+17. **Authored resolution**: a remark's body, its fields other than anchor digests, `renewals` and the `SPEC-<slug>`
+    form `renew` writes for a handed-off `PROP-<slug>` in `targets` or `tracked_by`, its location and its deletion (which resolves it) MUST change only by an authored change of its file committed by its author; among
     devkit commands only `devkit docs remarks` writes remark files.
 18. **Remark hygiene**: devkit-docs MUST register the `devkit.hygiene` extension `docs-remarks`, which reports one
     `REMARK_SIGNAL` notice per signal of every remark and one `REMARK_INVALID` warning per invalid remark file
