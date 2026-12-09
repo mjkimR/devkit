@@ -40,7 +40,13 @@ def test_the_lens_section_applies_at_every_effort_and_leaves_the_split_to_the_or
         ("`reconcile-reviewer`", ("`contracts`", "`formal`", "every target or waiver in `reconcile.md`")),
         (
             "`challenger`",
-            ("items 3-5", "items 1, 2 and 6", "`Replaces` draft", "proportionality in both directions", "reversibility"),
+            (
+                "items 3-5",
+                "items 1, 2 and 6",
+                "`Replaces` draft",
+                "proportionality in both directions",
+                "reversibility",
+            ),
         ),
     ],
 )

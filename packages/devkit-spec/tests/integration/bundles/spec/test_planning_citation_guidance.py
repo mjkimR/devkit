@@ -98,7 +98,9 @@ def test_one_reference_owns_the_axes_the_evidence_rule_and_better() -> None:
         assert_rule(axes, item)
     assert_rule(axes, "touching a document contract or an accepted decision alone", "no evidence")
     assert_rule(axes, "arguments for more scope and against a minimal change alike", "unbacked complexity")
-    assert_rule(axes, "better when", "meets the goal, a success outcome or a settled decision better", "wins on an axis")
+    assert_rule(
+        axes, "better when", "meets the goal, a success outcome or a settled decision better", "wins on an axis"
+    )
     assert_rule(axes, "fails no agreed acceptance criterion", "neither the smaller nor the larger change")
     assert_rule(raw("skills/spec/SKILL.md"), "[direction axes](references/direction-axes.md)")
 
@@ -156,5 +158,5 @@ def test_only_the_user_answers_a_direction_tradeoff_question() -> None:
         "`by: user`",
         "except the `choice: null` closure of a return to backlog for decomposition",
         "holds `plan-accept`",
-        "also under `plan-accept = \"auto\"`",
+        'also under `plan-accept = "auto"`',
     )
