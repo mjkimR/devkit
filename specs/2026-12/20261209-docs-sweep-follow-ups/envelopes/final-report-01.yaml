@@ -1,0 +1,18 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-09T02:59:28.202788Z'
+status: completed
+summary: 'Four docs-compress-sweep feedback items resolved: citations retargeted to canonical owners (incl. Host Tier A ARCH-05-1/ARCH-08-2 edits), rejection and rule-slug advisories name their owning assets, and scripts/viewer.sh links a task worktree''s missing frontend node_modules to the primary checkout''s so docs evidence --strict passes with a clean status'
+findings: []
+assumptions:
+- The lookup runs for every viewer action but install; install removes a link before npm ci (spec assumptions 2 and 3)
+- The rule CAP-VIEW-repository-viewer#unavailable-frontend-source keeps its text; only section 6.1 prose and the development reference describe the lookup
+checks:
+  tests: PASS just test-affected --base e6f0cac36 (3579 passed, mode=partial); devkit docs evidence --strict exit 0 uncollected=0, git status clean
+  build: PASS devkit sync --check; devkit generated check (stale=0); bash -n scripts/viewer.sh
+  lint: PASS just lint-check; just check; devkit rules check; devkit rules check --ci --base e6f0cac36; git diff --check
+diff_scope:
+  base: e6f0cac36409ee0d8bb5b0da04a20c1731470fe5
+  head: 82cdcc624f5702d15f233f503c155e39c94b68e2
