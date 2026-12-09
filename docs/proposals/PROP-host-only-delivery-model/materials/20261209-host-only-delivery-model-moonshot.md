@@ -38,4 +38,11 @@ it read no repository content.
 | Idea 5, golden-output sync tests | Snapshot render output | lacked context: the byte-identical sync rule of `CAP-DIST-sync-and-transactions` already holds | counted |
 | Idea 6, do nothing now | Opportunistic wording only | genuinely an option the draft did not offer | raised: option in the proceed question |
 
-divergences 11, raised 2, adopted pending
+## Turn 2 settlement
+
+The two raised divergences went to turn 1's q1 and q3, which were closed unanswered as superseded by the turn 2
+re-plan (`envelopes/answer-01.yaml`). Turn 2 decided both in Planning: "do nothing now" is not offered (the user wants
+the `ARCH-04-1-ecosystem-boundaries` repair inside a real scope and scope is ranked by the stated driver), and the
+deprecated no-op switch is rejected as the no-op contract the render removal retires (`proposal.md` section 7).
+
+divergences 11, raised 2, adopted 0
