@@ -69,6 +69,48 @@ A key that is not a rule ID, does not resolve or lies outside the scope is dropp
 Any other failure is `EVIDENCE_SOURCE_FAILED` (exit `2`) and degrades `devkit docs show` to the lookup without
 statuses (`CAP-DOCS-contract-evidence` section 3.7).
 
+### Generic subagents and orchestration
+
+Running `uv run devkit sync` with `docs:core` deploys five subagents, the model-invocable `orchestration` skill
+(`context_prerequisite = false`), and the `doc-writer` role file (`.devkit/managed/docs/roles/doc-writer.md`) for
+every selected agent (`claude-code`, `codex`, `antigravity`).
+
+| Subagent | Purpose | Default level | Host notes |
+| --- | --- | --- | --- |
+| `scout` | Read-only research with internal (`path:line`) or web citations | `compact` | `claude-code` `native` (read-only queries via `Bash` and web tools), `codex` `emulated` (`read-only`), `antigravity` `native` |
+| `reviewer` | Read-only critique and verification against stated criteria | `inherit` | `claude-code` `native` (`Write`/`Edit` disallowed, `Bash` enabled), `codex` `emulated` (inherits parent sandbox), `antigravity` `native` |
+| `implementer` | Bounded edits within assigned paths without re-delegation | `inherit` | `claude-code` `emulated`, `codex` `emulated` (`workspace-write`), `antigravity` `unverified` |
+| `role-worker` | General delegated work with web access and independent re-delegation | `inherit` | `claude-code` `native` (restricted tool list without MCP tools), `codex` `emulated` (`workspace-write`), `antigravity` `unverified` |
+| `moonshot` | Brief-only alternative designer isolated from repository rules | `inherit` | `claude-code` `native` (`omitClaudeMd: true`, web tools only), `codex` `emulated` (brief-only isolation), `antigravity` `unsupported` (not projected) |
+
+To narrow target agents or adjust subagent model levels in `.devkit/config.toml`, set `agents` and `[subagents]`
+(valid levels: `inherit`, `minimal`, `compact`, `lean`, `standard`, `deep`, `maximal`; `[subagents.levels]` sets
+partial per-host mappings), then re-run `uv run devkit sync`:
+
+```toml
+agents = ["claude-code", "codex"]
+
+[subagents]
+default_level = "inherit"
+roles = { "docs:scout" = { level = "compact" }, "docs:reviewer" = { level = "standard" } }
+```
+
+To customize host settings or base prompts, run `uv run devkit override create docs:<subagent>` (writes
+`.devkit/overrides/docs/subagents/<subagent>.md`); to customize `doc-writer`, run
+`uv run devkit override create docs:roles` (writes `.devkit/overrides/docs/roles/doc-writer.md`).
+
+- **Role-file specialization**: pass the absolute path of a role file (such as `.devkit/managed/docs/roles/doc-writer.md`
+  on `implementer`, or a project-owned role file) in the prompt; a role file and payload can narrow boundaries and set
+  return fields, never widen the host tool block or fixed limits.
+- **Caller boundary checks**: on `emulated` or `unverified` hosts (and whenever `Bash` is enabled on `scout` or
+  `reviewer`), verify write boundaries with a before/after worktree diff check.
+- **`moonshot` briefs**: pass only the goal, success outcomes, hard invariants and settled constraints; omit repository
+  paths, rules and conventions so the alternatives stay unanchored.
+
+See `CAP-DIST-agent-projections`, `CAP-DOCS-docs-bundle`, and
+[distribution.md](../../docs/development/reference/distribution.md) for full projection rules and built-in model-level
+mappings.
+
 ## Modules
 
 - `features/documents/`: the document model (`models/`), the index and its memo (`repositories/`), namespaces,
