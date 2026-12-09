@@ -137,7 +137,7 @@ file that does not parse, lacks a field, declares `id` or holds conflict markers
 ```text
 devkit docs remarks add AREA --kind KIND --target ID... [--anchor PATH]... [--tracked-by ID] [--valid-while TEXT] --body TEXT [--slug SLUG] [--namespace NAME]
 devkit docs remarks list [AREA] [--kind KIND] [--signal SIGNAL] [--namespace NAME | --all-namespaces] [--format text|json]
-devkit docs remarks scrub AREA [--signal SIGNAL] [--output PATH] [--namespace NAME]
+devkit docs remarks scrub AREA [--signal SIGNAL] [--output PATH] [--namespace NAME | --all-namespaces]
 devkit docs remarks apply --file PATH [--dry-run] [--format text|json]
 devkit docs area AREA [--with-remarks]
 ```
@@ -145,10 +145,11 @@ devkit docs area AREA [--with-remarks]
 - `scrub` writes one review sheet for the area (default `.devkit/transient/docs/remarks/<area>.md`) with each remark's
   fields, signals, file digest, an action line (`keep`, `renew`, `resolve: <reason>`, `update`) and its body. The
   human edits it in any editor and runs `apply --file <sheet>`.
-- `apply` takes the sheet or a JSON list of operations (`add`, `update`, `renew`, `resolve`, each but `add` carrying
-  the remark file's expected digest), validates everything under the area directory's lock before writing, refuses a
-  stale entry with `REMARK_INPUT_STALE`, and prints one sentinel per remark; a write failure partway stops with
-  `REMARK_APPLY_FAILED` (exit 1) after the sentinels of the operations already applied.
+- `apply` takes the sheet or a JSON list of operations (`add` with a required `slug`; `update`, `renew` and
+  `resolve`, each carrying the remark file's expected digest), validates everything under one workspace lock before
+  writing, refuses a stale entry (including an `add` whose slug its area already holds) with `REMARK_INPUT_STALE`, and
+  prints one sentinel per remark; a write failure partway stops with `REMARK_APPLY_FAILED` (exit 1) after the sentinels
+  of the operations already applied, and a rerun changes nothing.
 - `area --with-remarks` adds `remarks=` and `drifted=` to `AREA_SUMMARY`, `[AREA_REMARK: ...]` lines after the
   `AREA_OPS` lines, and `remarks` JSON keys (`null` without the flag); without it no remark file is read.
 
@@ -162,7 +163,8 @@ devkit docs area AREA [--with-remarks]
   reading task.
 - **No reverse dependency from `devkit-docs` on `devkit-spec`**: every signal reads generic index state.
 - **No interactive editor launch** (pending q1).
-- **No `rules fix` of remarks**: remark files are not quick references; no rule reads or rewrites them.
+- **No `rules fix` of remarks**: remark files are not quick references, so no rule rewrites them or checks their IDs;
+  `RULE-id-convention` still checks their prose as it checks every Markdown file under `docs/`.
 
 ### 3.5 Architecture & Package Impact
 
@@ -186,8 +188,9 @@ devkit docs area AREA [--with-remarks]
 3. **Digest drift** (moonshot design A's content-addressed anchors, adopted): anchors record `sha256` of file content,
    CRLF normalized to LF for UTF-8 text so line-ending conversion is no drift (challenger-01 #4). No Git, no time
    budget, works in shallow clones, and drops the draft's `verified_at` SHA. An uncommitted anchor edit counts as
-   drift. Anchors resolve symbolic links and must stay inside the workspace, outside dot-directories and `.env*`
-   files (challenger-01 #12).
+   drift. Anchors resolve symbolic links and must stay inside the workspace, outside `.git/` and `.devkit/transient/`,
+   and not be `.env*` files; other dot-directories such as `.github/` stay anchorable (challenger-01 #12,
+   challenger-02 #10).
 4. **Write surface**: `devkit docs remarks` in a new `devkit_docs.features.remarks` feature. The Living Spec registry
    stays read-only, so `ADR-archive-moves-by-author` keeps its decision. The `evidence` to `remarks` edge supersedes in
    part the no-new-edge clause of `ADR-area-rollup`, which gains a pointer line (`PADR-volatile-remark-store`,
@@ -195,19 +198,22 @@ devkit docs area AREA [--with-remarks]
 5. **One input compiler**: the draft's `batch` command became `apply --file`, which reads the review sheet or JSON
    operations; `--file PATH` follows the `devkit workflow envelope commit --file` precedent.
 6. **Stale-input refusal and partial failure** (moonshot, adopted; challenger-01 #5): each sheet entry and each JSON
-   operation but `add` carries the remark file's digest; `apply` holds the area directory's `file_lock` from
-   validation to the last write, refuses the whole input when any entry is stale, and on a write failure partway
-   reports the applied operations and exits 1 with `REMARK_APPLY_FAILED`. A rerun then reports applied entries as stale
-   and changes nothing; JSON `add` is not retry-safe.
+   operation but `add` carries the remark file's digest, and a JSON `add` names a slug unique in its area; `apply` holds
+   the workspace lock `.devkit/transient/docs/remarks.lock` from validation to the last write, refuses the whole input
+   when any entry is stale, and on a write failure partway reports the applied operations and exits 1 with
+   `REMARK_APPLY_FAILED`. A rerun then reports every applied entry, adds included, as stale and changes nothing
+   (challenger-02 #4, #11).
 7. **No promote directive**: a lasting caveat is written into its durable home by the author, and the remark is then
    resolved with a reason citing that ID; `promotion-candidate` flags the case. `renewals` counts re-verifications;
    the threshold 3 is provisional and has no configuration key (challenger-01 #11).
-8. **IDs checked by the remarks feature only**: target, `tracked_by` and backticked body IDs are validated by `add`
-   and `apply` and reported later as the non-blocking `unresolved` signal; remark files do not join the
+8. **IDs checked by the remarks feature only**: target and `tracked_by` IDs are validated at write; backticked body
+   IDs are never validated at write (challenger-02 #5); all three are reported later as the non-blocking `unresolved`
+   signal; remark files do not join the
    `quick_references` of `RULE-document-reference`, so no stale remark fails CI and `rules fix` never writes a remark
    (challenger-01 #2). A handed-off `PROP-<slug>` resolves to its only `SPEC-<slug>` as `RULE-document-reference`
-   maps it, and `update` or `renew` writes the `SPEC-<slug>` form (challenger-01 #3). `CAP-GOV-spec-rules` is no
-   longer a target.
+   maps it, and `update` or `renew` writes the `SPEC-<slug>` form (challenger-01 #3). That mapping moves from the
+   private `_handed_off` of the governance use case into a public module of `devkit_docs.features.documents`, which both
+   features call, so no edge is added (challenger-02 #3). `CAP-GOV-spec-rules` is no longer a target.
 9. **Razor line**: the **Remark admission** draft for CAP-DOCS-volatile-remarks (new), the glossary term "Volatile
    remark", and one routing line in the spec bundle's feedback sweep.
 10. **Generic signals**: `target-settled` and `issue-closed` use the index's historical and superseded states
@@ -221,12 +227,21 @@ devkit docs area AREA [--with-remarks]
     request `--with-remarks` later because the layer starts no Git (`MAT-volatile-remarks-store-evidence` section 4).
 13. **Wave order**: store, `add` and `list` first; signals, `area --with-remarks` and the hygiene extension second;
     `scrub` and `apply` third.
-14. **Docs root and area moves** (challenger-01 #6, #7): `add` and `scrub` take `--namespace` and otherwise use the
-    current directory's namespace, else `docs/`; a remark whose directory area no indexed document carries reports
-    `area-unknown`, so an area move never hides remarks silently.
+14. **Docs root and area moves** (challenger-01 #6, #7; challenger-02 #6, #7): `add` writes under `--namespace`, else
+    the namespace holding every current document of the area, else `docs/`; every reader reads the remarks of all
+    selected namespaces. A remark whose directory area no indexed document carries reports `area-unknown` with a
+    `[FIX]` naming the move of its file into the new area's directory; `DOCS_AREA_UNKNOWN` applies only to `add`, and
+    `list`, `scrub`, `renew` and `apply` keep working on such remarks.
 15. **Invalid remark files** (challenger-01 #8): every reader skips an invalid remark with a `REMARK_INVALID` warning
     and the exit code of any other warning; `apply` refuses operations on it.
 16. **Signal level** (challenger-01 #9): `REMARK_SIGNAL` is a `NOTICE`, like `DOCS_ADR_TRACE_PLANNED_STALE`.
+17. **Supersession of the no-edge clause** (challenger-02 #1, #2): the PADR answers `ADR-area-rollup`'s no-new-edge
+    driver (one owner of the remark format), and `target-docs.md` gives the `ADR-area-rollup` pointer line as the PADR's
+    statement verbatim.
+18. **Renamed exclusions rule** (challenger-02 #9): **Index exclusions** replaces **Exclusions**; the two contract
+    markers citing `CAP-DOCS-document-model#exclusions` in the devkit-docs index tests move to the new ID.
+19. **q1-dependent drafts** (challenger-02 #8): every draft that depends on q1 is marked, and `target-docs.md` writes
+    the option (c) variant beside them, in which remarks are resolved by authored deletion and q2 is moot.
 
 ### 3.7 Open questions (asked in this Planning round)
 
@@ -235,8 +250,8 @@ devkit docs area AREA [--with-remarks]
   no scrub or apply now: ship `add`, `list`, a `renew REMARK-ID...` command and the signals, with remarks edited or
   deleted by hand, deferring scrub and apply until a scrub over many remarks is reported (recommended: no remark
   exists yet, so the sheet grammar and compiler have no observed need; challenger-01 #10).
-- **q2, resolve semantics**: delete the remark file with the reason printed for the commit message (recommended), or
-  move it to `remarks/_resolved/<area>/`.
+- **q2, resolve semantics** (moot under q1 option (c), where an authored deletion resolves a remark): delete the
+  remark file with the reason printed for the commit message (recommended), or move it to `remarks/_resolved/<area>/`.
 
 ## 4. Lifecycle & Retirement Criteria
 

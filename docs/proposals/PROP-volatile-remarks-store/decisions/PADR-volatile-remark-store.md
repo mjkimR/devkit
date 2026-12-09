@@ -46,12 +46,12 @@ Living Spec document read-only.
 
 - Each remark is one id-less Markdown file at `<docs-root>/remarks/<area>/<remark-id>.md`. → CAP-DOCS-volatile-remarks (new) the **Remark location** draft and the **Remark identity** draft (MUST)
 - Remark files are never documents. → `CAP-DOCS-document-model` the **Index exclusions** draft (MUST)
-- Only `devkit docs remarks add` and `apply` write remark files; `scrub` writes only its sheet. → CAP-DOCS-volatile-remarks (new) the **Remark writes** draft (MUST)
+- Only `devkit docs remarks add` and `apply` write remark files; `scrub` writes only its sheet (pending q1: under its option (c), `add` and `renew` write, and remarks are resolved by authored deletion). → CAP-DOCS-volatile-remarks (new) the **Remark writes** draft (MUST)
 - Drift compares recorded anchor digests (CRLF normalized for text) with current file content; no Git read. → CAP-DOCS-volatile-remarks (new) the **Remark signals** draft (MUST)
 - Signals never block and never change a remark. → CAP-DOCS-volatile-remarks (new) the **Signals never block** draft (MUST)
 - The area rollup reads remarks only under `--with-remarks`. → `CAP-DOCS-document-lookup` the **Area remarks** draft (MUST)
 
-- `area --with-remarks` reads the store through `devkit_docs.features.remarks`, a new edge from `devkit_docs.features.evidence`.
+- `area --with-remarks` reads the store through `devkit_docs.features.remarks`, a new edge from `devkit_docs.features.evidence`. The no-new-edge driver of `ADR-area-rollup` no longer holds for this layer: remark parsing, validation and signals have one owner, and reading remark files inside `evidence` would make a second reader of the remark format, so the edge replaces a duplicated reader.
 
 Supersedes in part `ADR-area-rollup`: the clause placing the rollup in `devkit_docs.features.evidence` with no new feature edge; `area --with-remarks` adds the edge from `evidence` to `remarks`.
 
