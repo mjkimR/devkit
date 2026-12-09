@@ -50,3 +50,19 @@ Starting HEAD `a6aee5b5e`; observed base `25105d350`; tasks T-01, T-02.
    no path outside T-01, T-02 and the orchestrator's Living Spec edits.
 4. Remaining issues. None; no expected failure carried.
 5. Next-wave inputs, disposition and any user question. Final wave; release to review. No user question.
+
+### Wave 1 / attempt 2 — green
+
+Starting HEAD `0a4843148`; observed base `25105d350`; tasks T-01, T-02 (post-review repair inside T-02's boundary).
+
+1. Changes by file and task. T-02: `packages/devkit-spec/src/devkit_spec/features/scope/services/blockers.py` (a blank
+   summary falls back to the item ID), `packages/devkit-spec/tests/integration/features/scope/test_blockers.py`
+   (contract markers, untitled-feedback test), commit `484470395`. Orchestrator Living Spec and reconcile edits
+   outside the leaf boundaries. No sync output.
+2. Plan deviations and reasons. None beyond attempt 1.
+3. Checks run and results. On `c52c5ccb0`: `just lint-check` exit 0; `just check` exit 0; `just test-affected` (fell back
+   to `mode=full`) 7985 passed, 4 skipped; `devkit rules check` 0 errors; `devkit sync --check` clean;
+   `devkit generated check` 0 stale.
+4. Remaining issues. None; no expected failure carried.
+5. Next-wave inputs, disposition and any user question. Final wave; release to the final change report. No user
+   question.
