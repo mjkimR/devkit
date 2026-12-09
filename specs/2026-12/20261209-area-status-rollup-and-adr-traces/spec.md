@@ -1,33 +1,23 @@
 ---
-id: PROP-area-status-rollup-and-adr-traces
+id: SPEC-area-status-rollup-and-adr-traces
 title: Computed Area Status Rollup and ADR Outcome Traces
-summary: "Adds a read-only computed `devkit docs area` rollup and an ADR Decision Outcome trace parser with a non-blocking stale-planned-trace hygiene notice."
-status: accepted                     # draft | reviewing | accepted
-created_at: 2026-12-09
-target_area: capabilities/documents/
-priority: medium                      # critical | high | medium | low
-size: M                               # advisory estimate, gates nothing: S | M | L | XL (dependent waves)
-planning_effort: medium               # low | medium | high (hint for Planning)
-dev_effort: medium                    # low | medium | high (hint for Development)
-boundaries:
-  owns:
-    - capabilities/documents/
-    - capabilities/governance/
-    - architecture/ARCH-05-2-components.md
-    - decisions/2026-12/20261207-active-work-overlay.md   # the partial-supersession pointer line only
-    - packages/devkit-docs/src/devkit_docs/
-    - packages/devkit-docs/tests/
-    - packages/devkit-docs/README.md
-    - packages/devkit-docs/pyproject.toml
-    - .devkit/architecture.toml
-  excludes:
-    - packages/devkit-viewer/         # the viewer area-status view is PROP-viewer-area-status-view
-task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>
+summary: Adds a read-only computed `devkit docs area` rollup and an ADR Decision Outcome trace parser with a non-blocking stale-planned-trace hygiene notice.
+status: planned
+created: 2026-12-09
 decomposed_from: PROP-area-status-and-volatile-remarks
-workflow: sdd-proposal
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-area-status-rollup-and-adr-traces] Computed Area Status Rollup and ADR Outcome Traces
+# [SPEC-area-status-rollup-and-adr-traces] Computed Area Status Rollup and ADR Outcome Traces
+
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-area-status-rollup-and-adr-traces on 2026-12-09.
+- **Preserved Materials**: `docs/materials/2026-12/20261209-area-status-rollup-and-adr-traces`
+- Target Docs Blueprint: `PROP-area-status-rollup-and-adr-traces-target` (Living Spec targets for this plan and reconcile.md)
 
 This proposal carries Stages 1 (computed area rollup) and 2 (ADR outcome-trace parsing) of the three-stage design
 proposal of 2026-12-09. The user decided in Backlog to split Stage 3 (decoupled volatile remarks) into its own
@@ -37,9 +27,9 @@ drafts that depend on this one. The Living Spec changes are
 drafted in `target-docs.md`; the evidence behind every count below is
 `MAT-area-status-rollup-and-adr-traces-evidence` in `materials/`.
 
-## 1. Background & Hypothesis
+### 1. Background & Hypothesis
 
-### 1.1 Fragmented area visibility across `devkit docs`
+#### 1.1 Fragmented area visibility across `devkit docs`
 
 Answering "what is the live status of capability area X?" today needs several `devkit docs` queries joined by hand:
 
@@ -56,7 +46,7 @@ Answering "what is the live status of capability area X?" today needs several `d
   `packages/devkit-docs/src/devkit_docs/features/evidence/cli/commands.py:133-134`) and runs collection only for a
   selection with a scoped source, but reports no non-capability document, decision, active work or blocker.
 
-### 1.2 Unchecked ADR `Decision Outcome` restatement traces
+#### 1.2 Unchecked ADR `Decision Outcome` restatement traces
 
 `decision-writing` (source `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/decision-writing.md:48-50`)
 ends each restated clause with a trace such as ``→ `CAP-<AREA>-<slug>#<rule-slug>` (MUST)`` and names a restating
@@ -67,14 +57,33 @@ and every one names a capability that is already `active`; in 45 of them every n
 `ADR-docs-root-archive-placement` and ``CAP-DOCS-contract-evidence (planned) rule "Strict validation" (MUST)`` in
 `ADR-warning-contract-validation`.
 
-### 1.3 Core Hypothesis
+#### 1.3 Core Hypothesis
 
 1. **Derived area rollups**: area status can be computed on demand from the document index, rule status, reference
    edges and parsed outcome traces, with optional evidence and active-work layers, and no committed snapshot.
 2. **Parsed outcome traces**: existing ADR traces can be parsed tolerantly and their stale `(planned)` markers
    reported as a non-blocking notice.
 
-## 2. Technical Spike Questions
+## 2. User Stories
+
+- **US-1**: As a developer/agent, I want to implement Computed Area Status Rollup and ADR Outcome Traces so that system capabilities are extended.
+
+## 3. Non-Goals
+
+1. **Scope Excluded**: <what this change will not do>
+
+## 4. Acceptance Criteria & Behavioral Contracts
+
+### [AC-01] <scenario>
+- **Given** <precondition>
+- **When** <action>
+- **Then** <expected result>
+
+## 5. Carried Proposal Notes
+
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+
+### 2. Technical Spike Questions
 
 - **Q1 (trace grammar and false positives)**, answered: ADR arrows take five shapes (fully backticked `ID#slug` 143,
   unbackticked ID with a backticked `#slug` 14, ID with `rule "<title>"` 39, backticked ID with a section or no
@@ -85,9 +94,9 @@ and every one names a capability that is already `active`; in 45 of them every n
   document when that document exists and is not planned (1 of 56); it fires on 46 and spares the 10 clauses whose rule
   title names no existing rule. A purely document-level check would fire on all 56.
 
-## 3. Proposed Design & Impact
+### 3. Proposed Design & Impact
 
-### 3.1 Stage 1: Computed Area Rollup CLI
+#### 3.1 Stage 1: Computed Area Rollup CLI
 
 A read-only `devkit docs area <AREA>` computes one view of a capability area from the document index on each call and
 writes nothing. Options: `--with-evidence` (linked and unlinked rule counts from the evidence sources; no source runs
@@ -107,7 +116,7 @@ Text output (`ARCH-08-1-agent-output`), one sentinel per line:
 `--format json` prints one object with the same sections and `notices`. The exact field set is drafted in
 `target-docs.md`.
 
-### 3.2 Stage 2: ADR Outcome Trace Parser
+#### 3.2 Stage 2: ADR Outcome Trace Parser
 
 A pure parser in `devkit_docs.features.documents` reads the Decision Outcome list items of each decision and returns,
 per clause, its targets (document ID, optional rule slug, section text or quoted rule titles), its RFC 2119 keyword
@@ -121,7 +130,7 @@ A `devkit.hygiene` extension registered by devkit-docs reports one `DOCS_ADR_TRA
 clause of an accepted ADR in a whole-workspace `devkit rules check -p hygiene`, its `[FIX]` naming the backticked trace
 that replaces the marker. It never changes the exit code beyond what the hygiene phase already allows.
 
-### 3.3 Explicit Non-Goals
+#### 3.3 Explicit Non-Goals
 
 - **No committed status snapshots** and **no hand-counted rollups**: area status is always computed on demand.
 - **No stored `impl_status` on ADRs** and **no rewrite of existing ADR traces**: stale traces are reported, not
@@ -137,7 +146,7 @@ that replaces the marker. It never changes the exit code beyond what the hygiene
 - **No blocking gate**: the rollup and the trace notice fail no commit or check; `area` exits non-zero only
   for an input error, and a failed provider is a warning under the existing `--strict` convention.
 
-### 3.4 Architecture & Package Impact
+#### 3.4 Architecture & Package Impact
 
 - **devkit-docs**: the trace parser in `features/documents`; the rollup use case and CLI in
   `features/evidence`, which already depends on `documents` and `governance` and owns rule status, so no
@@ -147,7 +156,7 @@ that replaces the marker. It never changes the exit code beyond what the hygiene
 - **Architecture**: `ARCH-05-2-components` names `devkit docs area --active-work` among the commands active work
   reaches; no new entry-point group.
 
-### 3.5 Planning decisions
+#### 3.5 Planning decisions
 
 1. **Rollup in the evidence feature**: rule status lives in `devkit_docs.features.evidence`, which depends on
    `documents`; placing the rollup there avoids a new feature and edge (`.devkit/architecture.toml:97-116`).
@@ -172,7 +181,7 @@ that replaces the marker. It never changes the exit code beyond what the hygiene
    blanket `docs/capabilities/` exclude was dropped; with blockers deferred, `ARCH-04-1-ecosystem-boundaries`,
    `CAP-DLV-proposal-planning` and the devkit-spec trees are not owned.
 10. **Active work in the rollup supersedes in part**: `area --active-work` changes clause 5 of `ADR-active-work-overlay`
-   (active work computed only by `show` and `list --active-work`), so `PADR-area-rollup` supersedes that clause in
+   (active work computed only by `show` and `list --active-work`), so `ADR-area-rollup` supersedes that clause in
    part. The earlier ADR stays `accepted` and gains the pointer line `decision-writing` requires, the only edit to an
    existing ADR, so the blanket `docs/decisions/` exclude was replaced by owning that file.
 11. **No `retired=` count**: the rollup reads current documents only, so a retired count would always be `0`.
@@ -190,7 +199,7 @@ that replaces the marker. It never changes the exit code beyond what the hygiene
    that consumes `devkit docs area --format json` is the follow-up draft `PROP-viewer-area-status-view`, which cites
    the owner's request as meeting the `ADR-viewer-reduction` follow-up condition.
 
-## 4. Lifecycle & Retirement Criteria
+### 4. Lifecycle & Retirement Criteria
 
 - **On Acceptance (`plan-accept`)**: recorded with `devkit spec proposal accept area-status-rollup-and-adr-traces --by
   user`, handed off to a spec bundle on `dev-area-status-rollup-and-adr-traces`. The proposal is deleted on handoff and
@@ -201,3 +210,4 @@ that replaces the marker. It never changes the exit code beyond what the hygiene
   branch is discarded unmerged via `devkit worktree finish plan-area-status-rollup-and-adr-traces --discard`. A
   rejection leaves `PROP-volatile-remarks-store`, `PROP-area-blockers-overlay` and `PROP-viewer-area-status-view` with
   an unresolved prerequisite to dispose of in the same commit.
+

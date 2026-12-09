@@ -1,14 +1,14 @@
 ---
-id: PADR-area-rollup
+id: ADR-area-rollup
 title: Computed area rollup command
 summary: For agents asking an area's live status, we add a read-only devkit docs area command computed from the document index, reference edges and parsed ADR traces in the evidence feature, to answer in one call without stored snapshots, accepting one more lookup command.
-proposal: PROP-area-status-rollup-and-adr-traces
+proposal: SPEC-area-status-rollup-and-adr-traces
 supersedes: [ADR-active-work-overlay]
-status: draft
+status: accepted
 created_at: 2026-12-09
 ---
 
-# [PADR-area-rollup] Computed area rollup command
+# [ADR-area-rollup] Computed area rollup command
 
 ## 1. Context & Problem Statement
 

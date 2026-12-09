@@ -10,6 +10,8 @@ created_at: 2026-12-07
 
 # [ADR-active-work-overlay] Computed active-work overlay through a devkit.docs.active_work extension point
 
+Superseded in part by `ADR-area-rollup`: clause 5, which computes active work only in `show` and `list --active-work`; `area --active-work` computes it too.
+
 ## 1. Context & Problem Statement
 
 The only record of which proposal or spec is changing a capability rule is the work ID inside its
