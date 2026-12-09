@@ -2,7 +2,7 @@
 id: SPEC-docs-compress-sweep
 title: Documentation compression and split from the code-sweep docs audit
 summary: Removes duplicated, stale and filler text from agent-read documents, fixes lists that drifted from the code, and moves situational sections of skills and mixed-subject capabilities into their own documents.
-status: in-progress
+status: completed
 created: 2026-12-09
 related_capabilities:
   - CAP-HARN-agent-guidance

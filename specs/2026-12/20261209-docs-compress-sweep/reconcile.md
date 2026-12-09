@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-docs-compress-sweep
-status: pending
+status: resolved
 targets:
   - file: docs/architecture/ARCH-08-2-resource-taxonomy.md
     resolution: modified
@@ -140,9 +140,13 @@ targets:
     resolution: modified
   - file: docs/usecases/harness/UC-adopt-in-an-existing-repository.md
     resolution: modified
+  - file: docs/development/reference/README.md
+    resolution: modified
+  - file: docs/development/reference/gate.md
+    resolution: modified
+related_domains: [DOMAIN-feedback-lifecycle]
 formal_docs:
   design: "none: the change edits no docs/designs/ file and no design statement; capability and bundle text only"
-  domain: "none: no domain statement changes; DOMAIN-feedback-lifecycle cites the CAP-HARN-agent-guidance feedback capture policy, which SP3 moved to CAP-DLV-project-policy behind a pointer, so the citation resolves and its retargeting is deferred"
   operations: "none: the change edits no docs/operations/ file and no operational procedure"
 ---
 
@@ -189,8 +193,10 @@ is. No `status: planned` document is a target.
 
 ## Design, domain and operations
 
-No designs, domain or operations statement changes (frontmatter `formal_docs`). Deferred: `DOMAIN-feedback-lifecycle`
-owner citations of the `CAP-HARN-agent-guidance` feedback capture policy, which resolve through its pointer.
+No design or operations statement changes (frontmatter `formal_docs`). `DOMAIN-feedback-lifecycle` is affected: its
+statements stand, but its owner citations name the `CAP-HARN-agent-guidance` feedback capture policy, which SP3
+moved to `CAP-DLV-project-policy`. They resolve through the pointer; retargeting them is deferred because
+`docs/domain/` is outside the write scope.
 
 ## Deferred work
 
@@ -202,7 +208,8 @@ Outside the granted write scope, each still resolving through a pointer, reporte
   `UC-snapshot-bundle-sources` (snapshot provider replacement and override preservation, now
   `CAP-DIST-in-repo-bundles` §7).
 - `packages/devkit-docs/README.md` instruction and template counts; the `auto_select` list copy in
-  `ARCH-08-2-resource-taxonomy` (DG6, not in the Tier A grant); the slug summary in the
+  `ARCH-08-2-resource-taxonomy` (DG6, not in the Tier A grant); the devkit-docs container contracts in
+  `ARCH-05-1-containers`, which should add `CAP-DOCS-docs-bundle`; the slug summary in the
   `document_reference.py` remediation text; runtime texts naming "sdd-proposal Gate rules" in
   `proposals/usecases/accept.py` and `backlog.py` (they lead to the Gate rule pointer).
 
@@ -211,7 +218,8 @@ Outside the granted write scope, each still resolving through a pointer, reporte
 `devkit spec entrypoints derive` proposed every task boundary path for many capabilities; all are rejected because
 the change edits documentation text, not the sources those capabilities own. The two new capabilities carry the
 entrypoints of the rules and sections they received (`CAP-DOCS-document-model` lost `bundle.toml` and the
-orchestration skill entrypoints to `CAP-DOCS-docs-bundle`); no other entrypoint changed.
+orchestration skill entrypoints to `CAP-DOCS-docs-bundle`), and `CAP-DLV-project-policy` gained the `spec-feedback`
+skill entrypoint with the feedback capture policy; no other entrypoint changed.
 
 ## Source feedback
 
