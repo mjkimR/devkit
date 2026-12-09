@@ -1,7 +1,7 @@
 ---
 id: CAP-DOCS-document-model
 title: Document Model
-summary: "Markdown identity, the shared Living Spec status, references, capability rule IDs and their markers, indexing and parsing, including ADR supersession validation and docs-root archive placement."
+summary: "Markdown identity, the shared Living Spec status, references, capability rule IDs and their markers, indexing and parsing, including ADR supersession validation, ADR outcome traces and docs-root archive placement."
 area: documents
 status: active
 usecases:
@@ -12,6 +12,7 @@ entrypoints:
   - packages/devkit-core/src/devkit_core/core/frontmatter.py
   - packages/devkit-core/src/devkit_core/core/yaml.py
   - packages/devkit-docs/src/devkit_docs/features/governance/usecases/decision_supersession.py
+  - packages/devkit-docs/src/devkit_docs/features/governance/usecases/adr_traces.py
 created_at: 2026-10-13
 ---
 
@@ -243,6 +244,35 @@ ADRs follow `ADR-decision-ledger`; review of the diff, not a rule, checks both r
   template's current sections, stale paths and command, code and file names, references rewritten to canonical IDs,
   and metadata (`status`, `superseded_by`, `aliases`). An edit that changes what a statement decides is a decision
   change.
+
+### Decision outcome traces
+
+A Decision Outcome item ends each restated clause with a trace after `→` that names the restating document or rule
+(the `decision-writing` instruction). devkit-docs parses these traces and computes their state on every read; no
+decision stores it (`ADR-area-rollup`).
+
+1. **Outcome traces**: the document model MUST read, from each list item of a decision's Decision Outcome section,
+   every trace that follows `→`: one or more target document IDs, each with an optional rule fragment, section text,
+   quoted rule titles (`rule "<title>"`, `rules "<a>" and "<b>"`) or drafted rule names (`the **<name>** draft`,
+   `the **<a>** and **<b>** drafts`), the RFC 2119 keyword when present and whether the item marks it `(planned)` or
+   `(planned, <KEYWORD>)`, whether the ID is backticked or plain.
+2. **Prose arrows ignored**: an arrow that no ID-shaped token follows MUST yield no trace, and an arrow outside
+   Decision Outcome MUST yield none.
+3. **Trace state**: a trace that is marked planned or names a drafted rule (`the **<name>** draft`) MUST be `stale`
+   when every rule it names resolves, by fragment or by bold rule name, to a rule of a current document that is not
+   planned, or, when it names no rule, when every document it names is a current document whose status is not
+   `planned`; otherwise it MUST be `planned`. Any other trace is `restated`. `RULE-*` targets are no documents and
+   never make a trace stale.
+4. **Stale trace notice**: WHEN a whole-workspace `devkit rules check -p hygiene` runs, devkit-docs'
+   `devkit.hygiene` extension MUST report one `DOCS_ADR_TRACE_PLANNED_STALE` notice per Decision Outcome item of an
+   accepted decision that holds a `stale` trace, its `[FIX]` naming the backticked trace that replaces the marker.
+
+A trace runs from its `→` to the next `→` in the item or the item's end, and stops after its last parenthesized
+keyword or `planned` group, so prose after `(MUST).` is not read as a target. An item continued over several lines is
+one item; fenced code, indented code and HTML comments yield no trace. A rule title or drafted name resolves through
+its slug (section 3.6). The extension is registered as `docs-adr-traces` (`CAP-GOV-evaluation-lifecycle`); it reports
+existing traces and never rewrites them, and it never changes the exit code. `devkit docs area` counts the traces of
+the decisions it relates to an area (`CAP-DOCS-document-lookup#related-decisions`).
 
 ### 3.2 IDs and Kinds
 
@@ -534,6 +564,7 @@ otherwise); a rule marker yields no reference (`CAP-DOCS-document-model#marker-l
 | `DOCS_ID_DUPLICATE` | `ERROR` (`MAINTENANCE`) | `DuplicateIdError` | More than one document declares the ID, or (no document declaring it as its ID) the alias; `[TARGET]` lists them. |
 | `DOCS_RULE_UNRESOLVED` | `ERROR` (`INPUT_ERROR`) | `UnresolvedRuleError` | A rule ID's capability resolves but its fragment is not a valid slug or no rule of the capability has it. |
 | `DOCS_RULE_DUPLICATE` | `ERROR` (`MAINTENANCE`) | `DuplicateRuleError` | Several rules of the capability share the slug; `[TARGET]` lists their lines. |
+| `DOCS_ADR_TRACE_PLANNED_STALE` | `NOTICE` | `devkit_docs.base.errors.AdrTracePlannedStaleNotice` | `devkit rules check -p hygiene` (whole workspace): a Decision Outcome item of an accepted decision holds a `stale` trace (`CAP-DOCS-document-model#stale-trace-notice`); `[TARGET]` is `<path>:<item line>` and `[FIX]` the backticked replacement trace. The exit code is unchanged, also under `--strict`. |
 
 ### 4.4 Library
 
@@ -568,6 +599,16 @@ prefix opens `value` as `<PREFIX>-...`, and `KindTableError` reports an inconsis
 `summary` is a `Summary` (`always`, `anchor`, `never`) and its `format_scope` a `FormatScope` (`none`, `global`,
 `every-root`). `PREFIXES` and `TERMINAL_STATUSES` are copies of the rows taken at import: `PREFIXES` belongs to the
 ID grammar, and `TERMINAL_STATUSES` is for library callers only, since `is_terminal` reads the table when it runs.
+
+```python
+from devkit_docs.features.documents import decision_traces, outcome_traces, replacement, trace_state
+
+traces = outcome_traces(text)  # [OutcomeTrace(item_line, line, text, targets, keyword, planned), ...]
+traces[0].targets  # (TraceTarget(document, backticked, slugs, titles, drafts, section), ...)
+decision_traces(index, decisions)  # {decision ID: (OutcomeTrace, ...)}, read from each file
+trace_state(index, traces[0])  # "restated", "planned" or "stale" (RESTATED, PLANNED, STALE; TRACE_STATES)
+replacement(index, traces[0])  # the backticked trace for a stale one: "→ `CAP-X-y#slug` (MUST)"
+```
 
 `parse_document(path, text)` reads one document (`None` without a well-formed ID); `visible_lines` is the prose
 scanner behind reference extraction; `SOURCE_DIRECTORIES`, `is_document_file` and `in_source_directory` expose the

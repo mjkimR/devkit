@@ -26,13 +26,7 @@ from devkit_dist.base.invocation import AGENT_INVOCATION as DEVKIT
 
 from devkit_docs.features.documents import Document, DocumentIndex, Kind, Rule, WorkItem, collect_active_work
 from devkit_docs.features.documents.models.ids import split_citation
-from devkit_docs.features.evidence.models.errors import (
-    EvidenceCollectionFailedError,
-    EvidenceCollectionUnavailableError,
-    EvidencePluginDisabledError,
-    EvidenceSourceFailedError,
-    RuleEvidenceUncollectedWarning,
-)
+from devkit_docs.features.evidence.models.errors import UNCOLLECTED_CAUSES, RuleEvidenceUncollectedWarning
 from devkit_docs.features.evidence.models.evidence import EvidenceIndex, EvidenceTest
 from devkit_docs.features.evidence.repositories.collection import git_head
 from devkit_docs.features.evidence.services.entrypoints import rule_entrypoints
@@ -53,12 +47,6 @@ DOCUMENT_KINDS = (
 """The kinds of Living Spec document ``show`` takes beside rule IDs."""
 RULE, DOCUMENT = "rule", "document"
 """The sources of an entrypoint: the rule's own ``Entrypoints:`` line, or the capability's frontmatter."""
-_UNCOLLECTED = (
-    EvidenceCollectionFailedError,
-    EvidencePluginDisabledError,
-    EvidenceCollectionUnavailableError,
-    EvidenceSourceFailedError,
-)
 
 
 @dataclass(frozen=True)
@@ -246,7 +234,7 @@ class ShowRulesUseCase(BaseUseCase):
         if named:
             try:
                 evidence = self._collect.execute(index.root, index, {document.id for document, _, _ in named})
-            except _UNCOLLECTED as cause:
+            except UNCOLLECTED_CAUSES as cause:
                 notices.append(
                     RuleEvidenceUncollectedWarning(
                         f"rule evidence was not collected ({cause.code}): {cause.message}", fix=cause.fix

@@ -96,11 +96,29 @@ class ListAreaNoMatchNotice(DocsError):
     fix = f"Pass a text a document's frontmatter area contains ({DEVKIT} docs list shows them)"
 
 
+class AreaUnknownError(DocsError):
+    """``devkit docs area``: no indexed document of the selected namespaces, historical ones included, has the
+    frontmatter ``area`` given (``INPUT_ERROR``); the raiser lists the areas those documents carry in the fix."""
+
+    code = "DOCS_AREA_UNKNOWN"
+    input_error = True
+    fix = f"Pass an area a document's frontmatter area equals ({DEVKIT} docs list shows them)"
+
+
+class AdrTracePlannedStaleNotice(DocsError):
+    """A Decision Outcome item of an accepted decision marks a trace ``(planned)`` or cites a drafted rule although
+    what it names has landed (``NOTICE``); the raiser's fix names the backticked trace that replaces the marker. Reported
+    by devkit-docs' ``devkit.hygiene`` extension ``docs-adr-traces``; it never changes the exit code."""
+
+    code = "DOCS_ADR_TRACE_PLANNED_STALE"
+    level = Level.NOTICE
+
+
 class OverlayFailedWarning(DocsError):
     """A ``devkit.docs.status_overlay`` extension failed to load, raised, returned something other than
     ``{document ID: {field: text}}``, named a field that is no lower-case identifier or set a field ``list`` already
     shows, or a ``devkit.docs.active_work`` provider failed to load, raised or returned a malformed result
-    (``WARNING``); its whole result is left out."""
+    (``WARNING``; ``list --active-work``, ``show`` and ``area --active-work``); its whole result is left out."""
 
     code = "DOCS_OVERLAY_FAILED"
     level = Level.WARNING

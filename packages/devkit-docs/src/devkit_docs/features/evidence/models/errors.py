@@ -137,11 +137,20 @@ class EvidenceMarkerInvalidWarning(DocsError):
 
 
 class RuleEvidenceUncollectedWarning(DocsError):
-    """``devkit docs show`` could not collect the evidence and printed its lookup without tests (``WARNING``); the
-    message names the collection's code and the ``fix`` is that code's own."""
+    """``devkit docs show`` or ``devkit docs area --with-evidence`` could not collect the evidence and printed its
+    lookup without tests (``WARNING``); the message names the collection's code and the ``fix`` is that code's own."""
 
     code = "RULE_EVIDENCE_UNCOLLECTED"
     level = Level.WARNING
+
+
+UNCOLLECTED_CAUSES: tuple[type[DocsError], ...] = (
+    EvidenceCollectionFailedError,
+    EvidencePluginDisabledError,
+    EvidenceCollectionUnavailableError,
+    EvidenceSourceFailedError,
+)
+"""The collection failures a lookup (``show``, ``area --with-evidence``) turns into ``RULE_EVIDENCE_UNCOLLECTED``."""
 
 
 class RuleEntrypointInvalidWarning(DocsError):

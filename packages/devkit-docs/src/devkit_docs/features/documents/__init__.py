@@ -4,8 +4,9 @@ IDs and rule IDs (``ids``), the kind definition table (``kinds``), the docs-root
 (``archive``), documents, references and capability rules
 (``model``), the parser
 (``parse_document``), the Markdown body scanner (``markdown``) and the
-workspace index (``DocumentIndex``) and the active-work overlay its providers feed (``collect_active_work``,
-``CAP-DOCS-document-lookup`` section 3.7). Contract: ``CAP-DOCS-document-model`` (``docs/capabilities/documents/``).
+workspace index (``DocumentIndex``), the active-work overlay its providers feed (``collect_active_work``,
+``CAP-DOCS-document-lookup`` section 3.7) and the decision outcome traces with their computed state
+(``outcome_traces``, ``decision_traces``, ``trace_state``). Contract: ``CAP-DOCS-document-model`` (``docs/capabilities/documents/``).
 """
 
 from devkit_docs.features.documents.models.active_work import WorkItem
@@ -41,6 +42,7 @@ from devkit_docs.features.documents.models.milestones import (
 from devkit_docs.features.documents.models.model import Document, Issue, Reference, Rule
 from devkit_docs.features.documents.models.parse import body_references, field_node, parse_document
 from devkit_docs.features.documents.models.rules import PARTIAL, PLANNED
+from devkit_docs.features.documents.models.traces import OutcomeTrace, TraceTarget, outcome_traces
 from devkit_docs.features.documents.repositories.index import (
     SOURCE_DIRECTORIES,
     TERMINAL_STATUSES,
@@ -49,8 +51,17 @@ from devkit_docs.features.documents.repositories.index import (
     in_source_directory,
     is_document_file,
 )
+from devkit_docs.features.documents.repositories.traces import decision_traces
 from devkit_docs.features.documents.services.active_work import ACTIVE_WORK_GROUP, ActiveWork, collect_active_work
 from devkit_docs.features.documents.services.rewrite import rewrite
+from devkit_docs.features.documents.services.traces import (
+    RESTATED,
+    STALE,
+    TRACE_STATES,
+    replacement,
+    targets_into,
+    trace_state,
+)
 
 __all__ = [
     "ACTIVE_WORK_GROUP",
@@ -62,9 +73,12 @@ __all__ = [
     "PARTIAL",
     "PLANNED",
     "PREFIXES",
+    "RESTATED",
     "RETIRED",
     "SOURCE_DIRECTORIES",
+    "STALE",
     "TERMINAL_STATUSES",
+    "TRACE_STATES",
     "ActiveWork",
     "Document",
     "DocumentIndex",
@@ -74,9 +88,11 @@ __all__ = [
     "KindDefinition",
     "KindTableError",
     "Layout",
+    "OutcomeTrace",
     "Reference",
     "Rule",
     "Summary",
+    "TraceTarget",
     "VisibleLine",
     "WorkItem",
     "archivable_directories",
@@ -85,6 +101,7 @@ __all__ = [
     "body_references",
     "by_prefix",
     "collect_active_work",
+    "decision_traces",
     "definition",
     "definitions",
     "field_node",
@@ -96,8 +113,12 @@ __all__ = [
     "living_status",
     "logical_path",
     "milestone_path_valid",
+    "outcome_traces",
     "parse_document",
     "relation_prefixes",
+    "replacement",
     "rewrite",
+    "targets_into",
+    "trace_state",
     "visible_lines",
 ]
