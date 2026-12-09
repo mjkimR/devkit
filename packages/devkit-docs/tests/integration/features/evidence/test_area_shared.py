@@ -24,7 +24,7 @@ from devkit_docs.features.evidence.usecases.area import AreaListUseCase, AreaRol
 
 X = "docs/capabilities/a/CAP-A-x.md"
 MEMO = ".devkit/transient/docs/document-index.json"
-KEYS = {"area", "summary", "capabilities", "documents", "decisions", "operations", "blockers", "notices"}
+KEYS = {"area", "summary", "capabilities", "documents", "decisions", "operations", "blockers", "remarks", "notices"}
 SUMMARY_KEYS = {
     "caps",
     "active",
@@ -36,6 +36,8 @@ SUMMARY_KEYS = {
     "adrs",
     "ops",
     "blockers",
+    "remarks",
+    "drifted",
 }
 NAMESPACES = '[[tool.docs.namespaces]]\nname = "pkg"\npath = "packages/pkg"\n'
 

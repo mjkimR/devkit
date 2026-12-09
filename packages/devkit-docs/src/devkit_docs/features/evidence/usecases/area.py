@@ -8,8 +8,10 @@ whose reference or parsed outcome trace (``devkit_docs.features.documents.outcom
 or one of its rules, with the count of those traces and how many are planned and stale, and every current operations
 document an area document lists in ``related_operations`` or that references an area document. Evidence (one
 collection over the area's capabilities), active work (the ``devkit.docs.active_work`` providers) and blockers (the
-``devkit.docs.blockers`` providers, ``CAP-DOCS-document-lookup`` section 3.9) are opt-in layers; without them no
-evidence source and no provider runs, and nothing starts a subprocess or Git. Everything is computed on the call.
+``devkit.docs.blockers`` providers, ``CAP-DOCS-document-lookup`` section 3.9) and remarks (the area's volatile remarks
+with their signals, read through ``devkit_docs.features.remarks.usecases.area``) are opt-in layers; without them no
+evidence source and no provider runs, no remark file is read, and nothing starts a subprocess or Git. Everything is
+computed on the call.
 
 ``AreaRollup.to_dict`` is the one area object (the ``devkit docs area --format json`` output and any other caller's);
 ``area_names`` is the one area list (the ``DOCS_AREA_UNKNOWN`` fix and ``AreaListUseCase``). ``read_only`` on both use
@@ -50,10 +52,13 @@ from devkit_docs.features.evidence.models.errors import UNCOLLECTED_CAUSES, Rule
 from devkit_docs.features.evidence.models.evidence import EvidenceIndex
 from devkit_docs.features.evidence.services.status import LINKED, UNLINKED, planned_document, scoped_status
 from devkit_docs.features.evidence.usecases.collect import CollectEvidenceUseCase
+from devkit_docs.features.remarks.usecases.area import AreaRemarksUseCase, RemarkView
 
 ACTIVE = "active"
 ACCEPTED = "accepted"
 RELATED_OPERATIONS = "related_operations"
+DRIFTED = "drifted"
+"""The remark signal ``summary.drifted`` counts."""
 
 
 @dataclass(frozen=True)
@@ -138,12 +143,16 @@ class AreaRollup:
     blockers: list[Blocker] | None = None
     """The blockers attached to at least one area document, by ID, each with only its area document IDs (``None``
     without ``--blockers``)."""
+    remarks: list[RemarkView] | None = None
+    """The area's remarks of the selected namespaces with their signals, by remark ID (``None`` without
+    ``--with-remarks``)."""
 
     @property
     def summary(self) -> dict[str, int | None]:
         """``caps``, ``active`` and ``planned`` (capabilities by status), ``rules``, ``planned_rules``,
-        ``partial_rules``, ``docs``, ``adrs``, ``ops`` and ``blockers`` (``None`` without ``--blockers``), in that
-        order."""
+        ``partial_rules``, ``docs``, ``adrs``, ``ops``, ``blockers`` (``None`` without ``--blockers``), ``remarks``
+        and ``drifted`` (the remarks and those with the ``drifted`` signal, each ``None`` without ``--with-remarks``),
+        in that order."""
         statuses = [living_status(row.document.frontmatter.get("status")) for row in self.capabilities]
         return {
             "caps": len(self.capabilities),
@@ -156,11 +165,17 @@ class AreaRollup:
             "adrs": len(self.decisions),
             "ops": len(self.operations),
             "blockers": None if self.blockers is None else len(self.blockers),
+            "remarks": None if self.remarks is None else len(self.remarks),
+            "drifted": None
+            if self.remarks is None
+            else sum(1 for view in self.remarks if DRIFTED in view.signal_names),
         }
 
     def to_dict(self) -> dict[str, object]:
         """The area object: ``area``, ``summary``, ``capabilities``, ``documents``, ``decisions``, ``operations``,
-        ``blockers`` (``None`` without ``--blockers``) and ``notices``, in that order. A later layer adds its key
+        ``blockers`` (``None`` without ``--blockers``), ``remarks`` (``None`` without ``--with-remarks``, else
+        ``{"id", "kind", "signals", "renewals", "path"}`` per remark by ID, ``signals`` the signal names) and
+        ``notices``, in that order. A later layer adds its key
         here, so the CLI and every other caller keep printing the same object."""
         return {
             "area": self.area,
@@ -172,8 +187,20 @@ class AreaRollup:
                 {"id": document.id, "status": document.status, "path": document.path} for document in self.operations
             ],
             "blockers": None if self.blockers is None else [blocker.to_dict() for blocker in self.blockers],
+            "remarks": None if self.remarks is None else [_remark(view) for view in self.remarks],
             "notices": [notice.to_dict() for notice in self.notices],
         }
+
+
+def _remark(view: RemarkView) -> dict[str, object]:
+    remark = view.remark
+    return {
+        "id": remark.id,
+        "kind": remark.kind,
+        "signals": view.signal_names,
+        "renewals": remark.renewals,
+        "path": remark.path,
+    }
 
 
 def _read_only(path: Path) -> str:
@@ -221,11 +248,14 @@ def _unknown(area: str, selected: Sequence[Document]) -> AreaUnknownError:
 class AreaRollupUseCase(BaseUseCase):
     """AreaRollup execution boundary: the rollup of ``area`` over the selected namespaces (``namespace`` /
     ``all_namespaces``, else the current directory's), with evidence counts when ``with_evidence``, active work
-    when ``active_work`` and blockers when ``blockers``. ``DOCS_AREA_UNKNOWN`` when no selected document, historical
+    when ``active_work``, blockers when ``blockers`` and remarks when ``with_remarks``. ``DOCS_AREA_UNKNOWN`` when no selected document, historical
     ones included, has the area; ``read_only`` never writes the parse memo."""
 
-    def __init__(self, collect: CollectEvidenceUseCase | None = None) -> None:
+    def __init__(
+        self, collect: CollectEvidenceUseCase | None = None, remarks: AreaRemarksUseCase | None = None
+    ) -> None:
         self._collect = collect or CollectEvidenceUseCase()
+        self._remarks = remarks
 
     def execute(
         self,
@@ -235,6 +265,7 @@ class AreaRollupUseCase(BaseUseCase):
         with_evidence: bool = False,
         active_work: bool = False,
         blockers: bool = False,
+        with_remarks: bool = False,
         namespace: str | None = None,
         all_namespaces: bool = False,
         read_only: bool = False,
@@ -259,6 +290,7 @@ class AreaRollupUseCase(BaseUseCase):
         if work is not None:
             notices.extend(work.notices)
         held = _blockers(index, member_ids, notices) if blockers else None
+        remarks = self._area_remarks(index, area, namespace, all_namespaces, notices) if with_remarks else None
         current = [d for d in selected if not index.is_browsing_historical(d)]
         return AreaRollup(
             carrying[0].area,
@@ -268,7 +300,23 @@ class AreaRollupUseCase(BaseUseCase):
             _operations(index, current, members, member_ids),
             notices,
             held,
+            remarks,
         )
+
+    def _area_remarks(
+        self,
+        index: DocumentIndex,
+        area: str,
+        namespace: str | None,
+        all_namespaces: bool,
+        notices: list[AdvisoryError],
+    ) -> list[RemarkView]:
+        """The remarks of ``area`` in the selected namespaces, by remark ID; their ``REMARK_INVALID`` warnings join
+        ``notices``."""
+        reader = self._remarks or AreaRemarksUseCase()
+        report = reader.execute(index, area, namespace=namespace, all_namespaces=all_namespaces)
+        notices.extend(report.notices)
+        return sorted(report.remarks, key=lambda view: (view.remark.id, view.remark.path))
 
     def _evidence(
         self, index: DocumentIndex, capabilities: Sequence[Document], notices: list[AdvisoryError]

@@ -43,14 +43,14 @@ Pending follow-up (Host second turn after SPEC-host-only-delivery-model lands; d
 
 ## Wave 2
 
-- [ ] [T-04] Area rollup remark layer (`devkit docs area --with-remarks`), with tests
+- [x] [T-04] Area rollup remark layer (`devkit docs area --with-remarks`), with tests
   - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/evidence/usecases/area.py`, `packages/devkit-docs/src/devkit_docs/features/evidence/cli/area.py`, `packages/devkit-docs/tests/integration/features/evidence/test_area_remarks.py`, `packages/devkit-docs/tests/integration/features/evidence/test_area.py`, `packages/devkit-docs/tests/integration/features/evidence/test_area_blockers.py`, `packages/devkit-docs/tests/integration/features/evidence/test_area_shared.py`
   - _Requirements: AC-11, AC-12, AC-14_
   - _Depends-On: T-02_
   - _Exit-Check: just test devkit-docs tests/integration/features/evidence_
   - _Exit-Check: just check_
   - _Exit-Check: just test-affected_
-- [ ] [T-05] Hygiene extension `docs-remarks`, its entry point and the package README, with tests
+- [x] [T-05] Hygiene extension `docs-remarks`, its entry point and the package README, with tests
   - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/remarks/usecases/hygiene.py`, `packages/devkit-docs/pyproject.toml`, `packages/devkit-docs/README.md`, `packages/devkit-docs/tests/integration/features/remarks/test_hygiene.py`
   - _Requirements: AC-11, AC-13_
   - _Depends-On: T-02_
@@ -70,3 +70,13 @@ Starting HEAD `0736d4a5a`; observed base `9bdef034ded6c91ff7279804aba07fe91ac9e2
 3. Checks: `just test devkit-docs` 1495 passed; `just test-affected --base 0736d4a5a` 8060 passed, 2 failed in `test_agent_output_contract.py` (placeholder fix, brief notice), fixed and rerun 44 passed; `just lint-check` passed; `just check docs` 0 errors; `uv run devkit rules check` 0 errors. Unrun: none.
 4. Remaining issues: none; no expected failures carried.
 5. Next-wave inputs: T-04 consumes `AreaRemarksUseCase`, `RemarkReport` and `RemarkView` of `devkit_docs.features.remarks.usecases.area` and `models.remark`; T-05 uses `RemarkSignalNotice`, `RemarkInvalidWarning` and `AreaRemarksUseCase(every_root=True)`. Disposition: release wave 2. No user question.
+
+### Wave 2 / attempt 1 — green
+
+Starting HEAD `93372956f`; observed base `9bdef034ded6c91ff7279804aba07fe91ac9e282`; tasks T-04, T-05.
+
+1. Changes: T-04 `features/evidence/usecases/area.py` (`with_remarks`, `AreaRollup.remarks`, summary `remarks`/`drifted` after `blockers`, `remarks` JSON key before `notices`), `features/evidence/cli/area.py` (`--with-remarks`, `AREA_REMARK` lines after `AREA_BLOCKER`), `tests/integration/features/evidence/test_area_remarks.py` (new) and the summary strings and key lists of `test_area.py`, `test_area_blockers.py`, `test_area_shared.py`. T-05 `features/remarks/usecases/hygiene.py` (new), `pyproject.toml` (`devkit.hygiene` entry `docs-remarks`), `README.md`, `tests/integration/features/remarks/test_hygiene.py` (new). Orchestrator: `uv sync --frozen` reinstalled the editable package; no tracked sync output; `uv.lock` unchanged.
+2. Deviations: `AreaRollupUseCase` accepts an injected `AreaRemarksUseCase`; the evidence use case keeps a local `drifted` constant since `remarks.models.remark` is not a public module.
+3. Checks: `just lint-check` passed; `just check` 0 errors in every module; `just test-affected --base 9bdef034d` ran `mode=full` (pyproject change), 8070 passed, 4 skipped; `just test devkit-viewer` 137 passed (leaf); `uv run devkit rules check` 0 errors; `uv run devkit sync --check` exit 0; `uv run devkit generated check` stale=0. No e2e test was added or changed.
+4. Remaining issues: none; no expected failures.
+5. Next-wave inputs: none (final wave). Disposition: complete. No user question.

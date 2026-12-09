@@ -3,8 +3,9 @@
 
 Text output, one sentinel per line:
 
-- ``[AREA_SUMMARY: <area> caps= active= planned= rules= planned_rules= partial_rules= docs= adrs= ops= blockers=]``
-  (``blockers`` ``-`` without ``--blockers``);
+- ``[AREA_SUMMARY: <area> caps= active= planned= rules= planned_rules= partial_rules= docs= adrs= ops= blockers=
+  remarks= drifted=]`` (``blockers`` ``-`` without ``--blockers``, ``remarks`` and ``drifted`` ``-`` without
+  ``--with-remarks``);
 - ``[AREA_CAP: <CAP ID> status= rules= planned= partial= linked= unlinked= entrypoints= active_work=]`` per area
   capability, by ID (``linked``/``unlinked`` ``-`` without ``--with-evidence``, ``active_work`` ``-`` without
   ``--active-work`` or without work);
@@ -12,14 +13,19 @@ Text output, one sentinel per line:
 - ``[AREA_DECISION: <ADR ID> status= traces= planned_traces= stale_traces= path=]`` per related accepted decision;
 - ``[AREA_OPS: <OPS ID> status= path=]`` per related operations document;
 - with ``--blockers``, ``[AREA_BLOCKER: <blocker ID> kind= doc=<document ID> source= summary=]`` per blocker and area
-  document it attaches to, by document ID, then blocker ID.
+  document it attaches to, by document ID, then blocker ID;
+- with ``--with-remarks``, ``[AREA_REMARK: <remark-id> kind= signals= renewals= path=]`` per area remark of the
+  selected namespaces, by remark ID (``signals`` comma-joined, ``-`` without signals).
 
 JSON: ``AreaRollup.to_dict()``, one object ``{"area", "summary", "capabilities", "documents", "decisions",
-"operations", "blockers", "notices"}``; ``summary.blockers`` and ``blockers`` are ``null`` without ``--blockers``,
-else the count and a list of ``{"id", "kind", "summary", "source", "documents"}`` ordered by ID. The use case module
+"operations", "blockers", "remarks", "notices"}``; ``summary.blockers`` and ``blockers`` are ``null`` without
+``--blockers``, else the count and a list of ``{"id", "kind", "summary", "source", "documents"}`` ordered by ID;
+``summary.remarks``, ``summary.drifted`` and ``remarks`` are ``null`` without ``--with-remarks``, else the counts and a
+list of ``{"id", "kind", "signals", "renewals", "path"}`` ordered by remark ID. The use case module
 also owns ``area_names`` (the areas the ``DOCS_AREA_UNKNOWN`` fix lists), ``AreaListUseCase`` and the ``read_only``
-load; this command uses the default load. Exit ``0`` when the rollup is produced; ``2`` for ``DOCS_AREA_UNKNOWN`` or an argument error; warnings ``1`` under ``--strict``,
-notices never.
+load; this command uses the default load. Exit ``0`` when the rollup is produced; ``2`` for ``DOCS_AREA_UNKNOWN`` or
+an argument error; warnings (``REMARK_INVALID`` among them) ``1`` under ``--strict``, notices never. Remark signals
+never change the exit code.
 """
 
 from __future__ import annotations
@@ -66,6 +72,12 @@ def _work(items: tuple[WorkItem, ...] | None) -> str | None:
     is_flag=True,
     help="Add the blockers holding each area document (asks the blocker providers)",
 )
+@click.option(
+    "--with-remarks",
+    "with_remarks",
+    is_flag=True,
+    help="Add the area's volatile remarks with their signals (reads the remark files of the selected namespaces)",
+)
 @click.option("--namespace", default=None, help="Read this namespace and the global documents; global reads only those")
 @click.option("--all-namespaces", is_flag=True, help="Read every namespace")
 @workspace_option()
@@ -76,6 +88,7 @@ def area_cmd(
     with_evidence: bool,
     active_work: bool,
     blockers: bool,
+    with_remarks: bool,
     namespace: str | None,
     all_namespaces: bool,
     workspace_root: str | None,
@@ -86,7 +99,7 @@ def area_cmd(
 
     AREA matches the frontmatter area exactly (case-insensitive). Computed from the document index on each call;
     nothing is written. --with-evidence runs the area's evidence sources; --active-work asks the active-work providers;
-    --blockers asks the blocker providers.
+    --blockers asks the blocker providers; --with-remarks reads the area's remark files.
     """
     try:
         rollup = AreaRollupUseCase().execute(
@@ -95,6 +108,7 @@ def area_cmd(
             with_evidence=with_evidence,
             active_work=active_work,
             blockers=blockers,
+            with_remarks=with_remarks,
             namespace=namespace,
             all_namespaces=all_namespaces,
         )
@@ -156,6 +170,17 @@ def area_cmd(
                     doc=document,
                     source=blocker.source,
                     summary=blocker.summary,
+                )
+            )
+        for view in rollup.remarks or ():
+            click.echo(
+                sentinel(
+                    "AREA_REMARK",
+                    view.remark.id,
+                    kind=view.remark.kind,
+                    signals=",".join(view.signal_names) or None,
+                    renewals=view.remark.renewals,
+                    path=view.remark.path,
                 )
             )
     echo_notices(rollup.notices)
