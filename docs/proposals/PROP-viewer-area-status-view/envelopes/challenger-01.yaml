@@ -1,0 +1,77 @@
+kind: challenger
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-09T06:02:24.627745Z'
+status: completed
+summary: Four P1 (harness closure via devkit-docs, parse-memo write on GET, five-member data source clause of ADR-viewer-reduction, no valid scope source), five P2 (area-list owner, version semantics, error mapping, q1 framing, boundaries/targets), one P3 (process-wide parse cache).
+findings:
+- issue: In-process devkit-docs pulls devkit-agt (harness) into the viewer wheel, against ADR-viewer-without-harness-dependency; undeclared
+  evidence: packages/devkit-docs/pyproject.toml (devkit-agt==0.1.7); docs/decisions/2026-12/20261209-viewer-without-harness-dependency.md section 4; ARCH-05-1-containers section 2.6
+  failure_condition: q1 option a adds devkit-docs as a required dependency and the viewer release variant carries the harness again
+  suggested_action: State the cost in q1; offer devkit-docs as an optional extra imported lazily
+  resolution: open
+  severity: P1
+- issue: A GET area request can write .devkit/transient/docs/document-index.json through the devkit-docs parse memo
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/repositories/index.py:201-215; CAP-DOCS-document-model section 3.4; CAP-VIEW-repository-viewer section 3 'No endpoint writes'
+  failure_condition: Any area request after a document edit, or against a repository whose parse fingerprint differs, writes the memo; concurrent requests race
+  suggested_action: Load read-only (a non-default read argument); add a rule that area endpoints write no file and a test
+  resolution: open
+  severity: P1
+- issue: ADR-viewer-reduction fixes the data source at five members and rejects a new endpoint and backend dependency; the PADR plan does not supersede it; ADR-internal-repository-viewer also says no other new runtime dependency
+  evidence: docs/decisions/2026-12/20261208-viewer-reduction.md section 4; target-docs.md sections 1 and 4
+  failure_condition: After landing an accepted ADR contradicts CAP-VIEW section 6
+  suggested_action: Supersede in part ADR-viewer-reduction's five-member clause and the relevant ADR-internal-repository-viewer clauses; add the file to targets
+  resolution: open
+  severity: P1
+- issue: 'The Areas tab scope selector has no valid source: browser namespaces are structural, devkit-docs select() accepts only registered names; empty scope default differs from the page default'
+  evidence: frontend/src/features/knowledge/KnowledgeViews.svelte:53,160; frontend/src/api/documents.ts:309-310; devkit_docs services/namespaces.py select; CAP-VIEW section 4.5 One index
+  failure_condition: Filling the selector breaks One index, needs an undrafted member, or yields ArgumentError on an unregistered name
+  suggested_action: Answer registered namespaces from /areas, or drop scope from v1 (all namespaces)
+  resolution: open
+  severity: P1
+- issue: No owner for the area list; a second statement of the areas the documents carry, differing from DOCS_AREA_UNKNOWN in case and history
+  evidence: packages/devkit-docs/src/devkit_docs/features/evidence/usecases/area.py _unknown; target-docs rule draft 4
+  failure_condition: List and unknown-area fix disagree; an undeclared documents feature edge
+  suggested_action: One area-list function in the evidence feature used by _unknown and the endpoint
+  resolution: open
+  severity: P2
+- issue: The version-pinning driver of the superseded clause is unanswered for the Areas tab
+  evidence: ADR-internal-repository-viewer section 4; proposal 1.2 and 3.1
+  failure_condition: A --scan repository pinned to another devkit-docs shows different counts than its own CLI, or a refusal
+  suggested_action: State that the area status follows the viewer's devkit-docs, in the PADR and a rule
+  resolution: open
+  severity: P2
+- issue: 'Error mapping incomplete: invalid scope, refusal advisories, YAML_BINDING_UNAVAILABLE'
+  evidence: target-docs rule drafts 5-6; devkit_docs namespaces select; DocumentIndex refusals
+  failure_condition: A client input error surfaces as 500 or an unspecified code
+  suggested_action: A 400 rule for invalid input; every other advisory as VIEWER_AREA_UNAVAILABLE with its code
+  resolution: open
+  severity: P2
+- issue: 'Decision needed: q1 framing omits option a''s costs (harness closure, memo, version semantics), understates evidence against c (ADR-viewer-reduction removed a TypeScript duplicate of query semantics), and misses an optional-extra option'
+  evidence: docs/decisions/2026-12/20261208-viewer-reduction.md section 1; devkit_dist.adapters.cli resolve_root runs git rev-parse with -w
+  failure_condition: The user chooses without the costs and the missing option
+  suggested_action: Re-ask q1 with the costs and option d (optional extra, lazy import)
+  resolution: open
+  severity: P2
+- issue: Boundaries and targets omit paths the design changes
+  evidence: proposal.md boundaries; target-docs targets
+  failure_condition: Handoff write scope misses architecture.toml, uv.lock, architecture/, decisions/, steering/, development/reference/ and the superseded-in-part ADR files
+  suggested_action: Extend owns and targets; rerun devkit rules check
+  resolution: open
+  severity: P2
+- issue: Process-wide parse cache keeps up to 20,000 document texts in a long-running viewer
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/repositories/index.py:66-104
+  failure_condition: A long-running viewer across many edits holds many texts until the periodic clear
+  suggested_action: 'Optional: note the bound or measure before acting'
+  resolution: open
+  severity: P3
+assumptions:
+- Probe outputs reflect HEAD 4960be527
+unverified_areas:
+- Mutation of shared parsed objects under concurrent area requests
+- Viewer release closure size with devkit-agt
+checks: {}
+diff_scope:
+  base: 9909a08a799a7310057c89745a3b98d863b2645e
+  head: 4960be5272bf3a0ccafbec7295b01ddc18b76fa9

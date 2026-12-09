@@ -1,0 +1,10 @@
+kind: feedback
+stage: collect-feedback
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-09T06:03:49.562586Z'
+status: completed
+summary: 'Swept this Planning turn (scouts, moonshot, challenger, probes, fold): no unrecorded defect or reusable practice; the CLI''s Git call at start and the parse-memo write are documented behavior, handled inside this proposal.'
+findings: []
+checks:
+  swept: PASS recorded=0 duplicates=0
