@@ -1,0 +1,28 @@
+kind: reverify
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-09T04:31:29.631745Z'
+status: completed
+review: challenger-02.yaml
+summary: 'Folded round 2: the supersession statement names both halves of the routing clause; the evidence list admits a second statement of one fact or rule the cheaper option creates; the PADR driver paragraph matches PD-5 and the tradeoff draft splits into Direction tradeoff question and Ranked tradeoff decision. #1 recurs, so round 3 runs.'
+findings:
+- issue: 'recurs: envelopes/challenger-01.yaml #1; the PADR''s supersession statement names only that an unblocked better idea becomes a Planning decision, leaving undeclared the same clause''s ''only rule-forced and rule-blocked better ones reach the user'', which the Direction tradeoff question changes'
+  evidence: docs/decisions/2026-12/20261207-brief-only-moonshot-subagent.md:64-67; docs/proposals/PROP-challenger-and-planning-direction-balance/decisions/PADR-bidirectional-planning-criticism.md:78,80-83; docs/proposals/PROP-challenger-and-planning-direction-balance/target-docs.md:132-134
+  failure_condition: After handoff the accepted ADR still says only rule-forced and rule-blocked better divergences reach the user, contradicting the promoted ADR for an unranked tradeoff divergence
+  suggested_action: Name both halves in the PADR statement, the target-docs paraphrase and the planned pointer
+  resolution: resolved
+  severity: P1
+- issue: The closed evidence list has no item for a duplicated statement of one fact or rule, although the Bidirectional challenger names 'duplicates truth' and structural coherence is an axis
+  evidence: docs/proposals/PROP-challenger-and-planning-direction-balance/target-docs.md:25-31,88-93; docs/proposals/PROP-challenger-and-planning-direction-balance/decisions/PADR-bidirectional-planning-criticism.md:50-57
+  failure_condition: A minimal option copying a rule into a second owner draws no finding or an inconsistent one, and the coherence axis never triggers the tradeoff question
+  suggested_action: Add 'a second statement of one fact or rule that the cheaper option itself creates' to the list in target-docs section 1, PD-3 and the PADR clause
+  resolution: resolved
+  severity: P2
+- issue: 'Optional: the PADR''s driver paragraph implies only a divergence costing no more now stays a Planning decision, while PD-5 keeps a goal-better, axis-neutral, costlier divergence as one; and the Direction tradeoff question draft carries two MUST responses'
+  evidence: docs/proposals/PROP-challenger-and-planning-direction-balance/decisions/PADR-bidirectional-planning-criticism.md:80-83; docs/proposals/PROP-challenger-and-planning-direction-balance/target-docs.md:38-53; .devkit/managed/docs/instructions/capability-writing.md:25
+  failure_condition: A reader of the promoted ADR expects such a divergence to reach the user; reconcile reports the two-response rule
+  suggested_action: Reword the PADR sentence to match PD-5 and split the draft into Direction tradeoff question and Ranked tradeoff decision
+  resolution: resolved
+  severity: P3
+checks: {}
