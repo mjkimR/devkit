@@ -4,11 +4,14 @@ title: Documentation compression and split from the code-sweep docs audit
 summary: Removes duplicated, stale and filler text from agent-read documents, fixes lists that drifted from the code, and moves situational sections of skills and mixed-subject capabilities into their own documents.
 status: planned
 created: 2026-12-09
-related_capabilities: []
+related_capabilities:
+  - CAP-HARN-agent-guidance
+  - CAP-DOCS-document-model
+  - CAP-DLV-project-policy
+  - CAP-DLV-delivery-workflows
 related_usecases: []
 workflow: sdd-spec-feature
 ---
-<!-- devkit:skeleton -->
 
 # [SPEC-docs-compress-sweep] Documentation compression and split from the code-sweep docs audit
 
@@ -51,7 +54,10 @@ report", the stated intent and the verifier guards govern; write the replacement
 
 ## 2. User Stories
 
-- **US-1**: As a developer/agent, I want to implement Documentation compression and split from the code-sweep docs audit so that system capabilities are extended.
+- **US-1**: As an agent loading bundle assets, constitutions and the root `AGENTS.md`, I want each rule stated once
+  and accurately, so that I spend fewer tokens and act on no drifted list.
+- **US-2**: As an agent reading a capability or skill, I want situational sections in their own documents with a
+  read condition, so that every run loads only what it needs.
 
 ## 3. Non-Goals
 
@@ -63,7 +69,55 @@ report", the stated intent and the verifier guards govern; write the replacement
 
 ## 4. Acceptance Criteria & Behavioral Contracts
 
-### [AC-01] <scenario>
-- **Given** <precondition>
-- **When** <action>
-- **Then** <expected result>
+The findings IDs below refer to `materials/findings.md`; "applied" means applied with every verifier guard of its
+verdict section.
+
+### [AC-01] Accuracy fixes are applied
+- **Given** the drifted or wrong statements of Decision 1 (RC1, RC2, RC3, C1 with `role-overlay.md`, P1a, P1b, DB1,
+  DB2, DB3 option B, DB4, DG1, DG2, DG6, DG11, DG12, RC17, DA1, DA16, DP1 and the extra lost link labels)
+- **When** the sweep lands
+- **Then** each is applied with its guard, and `git grep -n "01 §"` over the bundle sources and the source files
+  named by P1a prints no line
+- **And** the lost link labels the verifiers listed read as a named reference again, each still linking its ID
+
+### [AC-02] Duplicates have one canonical place
+- **Given** the passed and adjusted deduplication findings (C, K, P, S, DB, DA, DP, RC, DG; Decision 2)
+- **When** a copy is reduced to a pointer or deleted
+- **Then** every fact, rule anchor, MUST/SHOULD, ADR citation and warning that existed only in the copy exists in
+  the canonical place, and RC20 and DA12 read as the same one-line pointer
+- **And** a contract test whose pinned phrase moved asserts the same or a stronger condition, recorded as a scope
+  extension
+
+### [AC-03] Bundle asset splits
+- **Given** BS1, BS3, BS4, BS5 and BS6
+- **When** each section moves to its new reference
+- **Then** the source keeps a one-line pointer with the read condition, each inbound link and anchor names the new
+  reference, and the moved text keeps every fact
+- **And** the `SPEC_PROPOSAL_REJECTED_PENDING` advisory of `governance/usecases/hygiene.py` names the `spec` skill's
+  `references/proposal-rejection.md`, with its test asserting that text
+
+### [AC-04] Capability splits
+- **Given** SP1, SP3, SP4 and SP5 (after RC2 and RC12)
+- **When** the sections move
+- **Then** the new capabilities CAP-DOCS-docs-bundle and CAP-DLV-backlog-and-milestones exist with frontmatter, entrypoints and use
+  case links, the feedback capture policy is part of `CAP-DLV-project-policy`, and the `CAP-HARN-agent-guidance`
+  unique verification facts are in `CAP-DLV-delivery-workflows` §4.8
+- **And** every inbound `ID#anchor` citation, test contract marker and ADR trace names the new canonical ID or
+  section, and `uv run --frozen devkit rules check` and `uv run --frozen devkit docs evidence --strict` exit `0`
+
+### [AC-05] Always-loaded text shrinks
+- **Given** Decision 4
+- **When** the sweep lands
+- **Then** the root `AGENTS.md` Packages section is one line pointing to the root README, its Agent-First Design
+  section names the three documents without the "in short" bullets, the P5 and C3 constitution duplicates are gone,
+  and the docs-pointer guidance fragment is unchanged
+- **And** the final report states the net line change of each always-loaded file
+
+### [AC-06] No behavior change and refuted findings untouched
+- **Given** the Non-Goals
+- **When** the full verification runs on the final tree
+- **Then** `just lint-check`, `just check`, `just test-affected --base 6901563f6` (with its full-mode fallback),
+  `just test-dist` and `just rules-test` exit `0`, and `uv run --frozen devkit sync --check`, `generated check`,
+  `rules check` and `rules check --ci --base 6901563f6` exit `0`
+- **And** the lines of P4, DB5, DB6, DB10, DB14, BS2, BS7, DA18, C5, SP2 and DB16 are unchanged, and every ADR line
+  changed only retargets a citation
