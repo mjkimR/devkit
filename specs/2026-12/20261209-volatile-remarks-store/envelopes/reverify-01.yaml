@@ -1,0 +1,83 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-09T08:14:07.002524Z'
+status: completed
+review: review-01.yaml
+summary: 'round 1 closed by d789706c1: findings 2-12 fixed with tests (finding 6: wording tightened and duplicate-ID refusal named; the remarks edge to devkit_dist.features.project kept as the settled Planning declaration); finding 1 waived as out of scope; fixes change behaviour, so round 2 reviews a1abd7aeb..d789706c1'
+findings:
+- issue: devkit spec handoff scans every Markdown file under docs/, remark stores included, and rewrites ID references in place, so a remark naming a handed-off PROP-<slug> is written by a command other than devkit docs remarks
+  evidence: 'packages/devkit-spec/src/devkit_spec/features/proposals/services/rewrite.py:132-155 (lens: drift); docs/capabilities/documents/CAP-DOCS-volatile-remarks.md:75-77,124-128'
+  failure_condition: A remark names PROP-<slug> and devkit spec handoff relocates that proposal
+  suggested_action: Skip in_remark_store paths in devkit-spec markdown_files with a handoff test, or narrow the remark-writes contract
+  resolution: waived
+  waiver: The fix lies in packages/devkit-spec, denied in this unit; CAP-DOCS-volatile-remarks#authored-resolution is marked [partial] with the limit stated, and the one-line skip with a handoff test is a recorded Host follow-up in tasks.md
+  severity: P2
+- issue: RULE-id-convention checks remark files for date- or number-based references, so a remark body add accepts fails devkit rules check
+  evidence: 'packages/devkit-docs/src/devkit_docs/features/governance/usecases/id_convention.py:557-564 (lens: contract)'
+  failure_condition: A remark body contains an ID-shaped legacy token such as UC-010
+  suggested_action: Skip in_remark_store paths in id_convention._reference_files and add a test
+  resolution: resolved
+  severity: P2
+- issue: A NUL character in a stored anchor path crashes every reader with ValueError instead of REMARK_INVALID
+  evidence: 'packages/devkit-docs/src/devkit_docs/features/remarks/repositories/store.py:148-151; models/remark.py:222 (lens: edge)'
+  failure_condition: A hand-edited remark holds an anchor path with an embedded NUL; list and area --with-remarks exit 2 UNEXPECTED_ERROR
+  suggested_action: Reject NUL in anchors at parse and catch ValueError in check_anchor; add a test
+  resolution: resolved
+  severity: P2
+- issue: Readers accept a remark in an area directory that is not a lower-cased safe segment
+  evidence: 'packages/devkit-docs/src/devkit_docs/features/remarks/repositories/store.py:95-107 (lens: drift)'
+  failure_condition: A remark sits under docs/remarks/Alpha/ or docs/remarks/my area/
+  suggested_action: Report such a file REMARK_INVALID and add a test
+  resolution: resolved
+  severity: P3
+- issue: The written body layout and trailing-newline normalization are not stated and the capability example shows a blank line after the frontmatter
+  evidence: 'packages/devkit-docs/src/devkit_docs/features/remarks/models/remark.py:316-317; usecases/add.py:192,219; CAP-DOCS-volatile-remarks.md:149-163 (lens: drift)'
+  failure_condition: An author follows the example or expects --body stored with its trailing line breaks
+  suggested_action: State the normalization in the capability and make the example match the write
+  resolution: resolved
+  severity: P3
+- issue: 'Contract wording is looser than behaviour: unknown keys are re-serialized, not kept as written; renew refuses an ID held by two files without the contract naming it; the remarks edge to devkit_dist.features.project is unused'
+  evidence: 'models/remark.py:292-295,315; usecases/renew.py:95-98; .devkit/architecture.toml:101 (lens: drift)'
+  failure_condition: A reader relies on the stated wording or the declared dependency
+  suggested_action: Tighten the wording, name the duplicate-ID refusal, drop or justify the edge
+  resolution: resolved
+  severity: P3
+- issue: add writes through a symlinked remarks or area directory to a location outside the workspace
+  evidence: 'packages/devkit-docs/src/devkit_docs/features/remarks/repositories/store.py:84,186-188; usecases/add.py:225-230 (lens: edge)'
+  failure_condition: docs/remarks/alpha is a symlink to an outside directory and add runs
+  suggested_action: Refuse with REMARK_INPUT_INVALID when an existing component of the target directory is a symlink; add a test
+  resolution: resolved
+  severity: P3
+- issue: Anchor refusals for .git, .devkit/transient and .env compare case-sensitively
+  evidence: 'packages/devkit-docs/src/devkit_docs/features/remarks/repositories/store.py:124-131 (lens: edge)'
+  failure_condition: On a case-insensitive file system --anchor .GIT/config or .ENV is accepted
+  suggested_action: Compare the segments case-folded
+  resolution: resolved
+  severity: P3
+- issue: An absolute anchor given through a symlinked workspace root is refused as outside the workspace
+  evidence: 'packages/devkit-docs/src/devkit_docs/features/remarks/repositories/store.py:140-144 (lens: edge)'
+  failure_condition: -w <symlink-to-ws> --anchor <symlink-to-ws>/src/a.py
+  suggested_action: Compare against the unresolved root as well
+  resolution: resolved
+  severity: P3
+- issue: A line of exactly ======= counts as a conflict marker, refusing a Markdown setext heading
+  evidence: 'packages/devkit-docs/src/devkit_docs/features/remarks/models/remark.py:58-59,182-189 (lens: contract); same location (lens: edge)'
+  failure_condition: A body holds a setext H1 underline of seven = and no conflict opener
+  suggested_action: Count ======= only together with an opener or closer
+  resolution: resolved
+  severity: P3
+- issue: Tests do not exercise the symlink-into-.git/.env refusal or that validation runs under the lock
+  evidence: 'packages/devkit-docs/tests/integration/features/remarks/test_add.py:117-171,53 (lens: edge)'
+  failure_condition: A regression removes the symlink-target refusal or narrows the lock to the write
+  suggested_action: Add the symlink anchors and a lock-span test
+  resolution: resolved
+  severity: P3
+- issue: The anchor base directory is the workspace root but neither the capability nor the --anchor help says so
+  evidence: 'packages/devkit-docs/src/devkit_docs/features/remarks/repositories/store.py:141; cli/commands.py:56 (lens: contract)'
+  failure_condition: An agent passes a path relative to a subdirectory
+  suggested_action: State workspace-relative or absolute in the capability and help
+  resolution: resolved
+  severity: P3
+checks: {}
