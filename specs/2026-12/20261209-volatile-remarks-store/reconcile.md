@@ -23,11 +23,11 @@ targets:
   - file: packages/devkit-docs/README.md
     resolution: modified
   - file: docs/steering/glossary.md
-    resolution: waived
-    rationale: "The term Volatile remark is deferred to a Host follow-up turn because a concurrent unit (SPEC-host-only-delivery-model) edits the glossary; the exact wording is item 1 of the pending follow-up in tasks.md, and no rule or check of this unit reads the term."
+    resolution: modified
   - file: docs/capabilities/harness/CAP-HARN-command-mount.md
-    resolution: waived
-    rationale: "Its section 4.2 subcommand catalog lacks the row for devkit docs remarks add, list and renew owned by CAP-DOCS-volatile-remarks; docs/capabilities/harness/ is outside this unit's write scope, so the exact row is item 4 of the pending follow-up in tasks.md for the Host's follow-up turn. The catalog restates ownership only; no contract of the new commands depends on it."
+    resolution: modified
+  - file: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-feedback/references/sweep.md
+    resolution: modified
 formal_docs:
   design: "none: no design document covers the document system's file stores; the remark file format is an authored and parsed interface, so CAP-DOCS-volatile-remarks owns it (plan.md section 4)"
   domain: "none: no domain model covers documents or remarks; the meaning of a remark is the Remark admission rule and the glossary term of the follow-up"
@@ -62,6 +62,11 @@ formal_docs:
   the written rule ID. `ADR-area-rollup` already carries the partial-supersession pointer line verbatim from the
   handoff; this unit did not edit it.
 - `packages/devkit-docs/README.md`: the remarks feature, its commands, the area layer and the hygiene extension.
+- Glossary (`docs/steering/glossary.md`): the term **Volatile remark** in section 2, owned by
+  `CAP-DOCS-volatile-remarks` (Host follow-up turn).
+- `CAP-HARN-command-mount`: the section 4.2 catalog row for `devkit docs remarks add|list|renew` (Host follow-up turn).
+- `spec-feedback` sweep reference: step 1 routes a non-actionable unverified or situational fact to a volatile remark
+  (`devkit docs remarks add`) instead of feedback (Host follow-up turn).
 
 ## Planned direction
 
@@ -74,9 +79,8 @@ The targeted documents hold no `[planned]` rule or `status: planned` document th
   `ADR-volatile-remark-store` records the follow-up. No feedback item is opened for an untriggered deferral
   (`ADR-dismiss-untriggered-feedback`).
 - `FB-handoff-rewrites-remark-files`: the devkit-spec handoff skip of remark stores (denied path in this unit).
-- Host follow-up turn (tasks.md pending items 1, 2 and 4): the glossary term **Volatile remark** and the
-  feedback-sweep routing line, deferred while SPEC-host-only-delivery-model edits those files, and the
-  `CAP-HARN-command-mount` catalog row, outside this unit's write scope.
+- Host follow-up turn: tasks.md follow-up items 1, 2 and 4 are reflected above; item 3 stays
+  `FB-handoff-rewrites-remark-files`.
 
 ## Source feedback
 

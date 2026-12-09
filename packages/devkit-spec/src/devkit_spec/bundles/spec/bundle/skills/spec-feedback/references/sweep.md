@@ -14,6 +14,8 @@ Read this for a workflow stage sweep, a Planning run's return or a user-requeste
 ## Procedure
 
 1. **Collect** unrecorded observations from this session and `git diff`.
+   If a candidate is a non-actionable unverified or situational fact, record it as a volatile remark
+   (`devkit docs remarks add`), not as feedback.
 2. **Look up** each candidate by step 2 of the skill's recording procedure, adding `--all-namespaces` to the search:
    `devkit docs search "<symptom and asset words>" --kind feedback --history --all-namespaces -n 5`. A candidate the
    matched status says not to record is a duplicate; keep the existing ID for the report.

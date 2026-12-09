@@ -14,19 +14,20 @@ reference repair) is stage evidence at `living-spec-draft`, not a task. The orch
 `evidence` edge and the public modules in the wave 1 combined commit, since `RULE-architecture` requires each public
 module to exist.
 
-Pending follow-up (Host second turn after SPEC-host-only-delivery-model lands; deferred paths, not edited here):
+Follow-up (Host second turn after SPEC-host-only-delivery-model landed): items 1, 2 and 4 are done in that turn;
+item 3 stays open as `FB-handoff-rewrites-remark-files`.
 
-1. `docs/steering/glossary.md`: add the term **Volatile remark**: a non-actionable situational fact about current
+1. (done) `docs/steering/glossary.md`: add the term **Volatile remark**: a non-actionable situational fact about current
    behaviour kept as one id-less file under a docs root's `remarks/<area>/` (CAP-DOCS-volatile-remarks); not
    feedback, not a `[partial]` rule, not an operations document and not adaptive-dev current context.
-2. `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-feedback/references/sweep.md`: add one
+2. (done) `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-feedback/references/sweep.md`: add one
    routing line: a non-actionable unverified or situational fact is a volatile remark (`devkit docs remarks add`),
    not feedback.
-3. `packages/devkit-spec/src/devkit_spec/features/proposals/services/rewrite.py` (denied in this unit; needs Host
+3. (open, `FB-handoff-rewrites-remark-files`) `packages/devkit-spec/src/devkit_spec/features/proposals/services/rewrite.py` (denied in this unit; needs Host
    authority): `markdown_files` skips paths for which `devkit_docs.features.documents.in_remark_store` holds, with a
    handoff test keeping a remark file byte-identical; then drop the `[partial]` marker and its limit sentence from
    `CAP-DOCS-volatile-remarks#authored-resolution` (review-01 finding 1).
-4. `docs/capabilities/harness/CAP-HARN-command-mount.md` (outside this unit's write scope): add to the section 4.2
+4. (done) `docs/capabilities/harness/CAP-HARN-command-mount.md` (outside this unit's write scope): add to the section 4.2
    subcommand catalog the row "| `devkit docs remarks add\|list\|renew` | `CAP-DOCS-volatile-remarks` |" after the
    `devkit docs evidence`, `show` row, and list the file as a `modified` target in this unit's `reconcile.md` in place
    of its waiver (reconcile-check-01 finding 1).
