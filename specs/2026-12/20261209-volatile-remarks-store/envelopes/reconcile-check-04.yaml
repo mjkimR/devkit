@@ -1,0 +1,12 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-09T08:34:38.959120Z'
+status: completed
+summary: 'round 4; worker self-check of the Host follow-up diff 6204f2360af5e69c549f7a528cdb07ce65c30d13..e69d910695c384d173540fc29ea4b477dfdb4d35: glossary term Volatile remark (section 2, owner CAP-DOCS-volatile-remarks), CAP-HARN-command-mount 4.2 row for devkit docs remarks add|list|renew, spec-feedback sweep.md step 1 routing line and its sync output .devkit/installation.json; the three files are modified reconcile.md targets replacing the two waivers; no stale local-orchestrated or plain accept wording in the unit''s files; rules check (also hygiene on the three files) 0 errors; no finding'
+findings: []
+checks: {}
+diff_scope:
+  base: 6204f2360af5e69c549f7a528cdb07ce65c30d13
+  head: e69d910695c384d173540fc29ea4b477dfdb4d35
