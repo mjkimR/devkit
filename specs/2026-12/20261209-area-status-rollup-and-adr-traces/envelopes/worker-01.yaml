@@ -1,0 +1,20 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-09T05:36:11.894712Z'
+status: completed
+summary: 'Development turn to the final change report. Specified spec/plan/tasks; implemented devkit docs area (evidence feature), the Decision Outcome trace parser, reader and state (documents feature) and the docs-adr-traces devkit.hygiene extension (DOCS_ADR_TRACE_PLANNED_STALE); wrote CAP-DOCS-document-lookup 3.8 and CAP-DOCS-document-model trace rules, updated CAP-DOCS-contract-evidence, CAP-DOCS-namespaces, CAP-GOV-evaluation-lifecycle, ARCH-05-2-components and the README; repaired ADR-area-rollup draft citations. code-reviewer PASS with 2 P3 (fixed, reverify-01); reconcile-reviewer 2 P2 + 1 P3 (fixed, reconcile-check-02). Outcome: hygiene run reports 46 stale traces (Planning count 46); no base measurement (command absent on base). No sync output, no scope extension. Feedback: FB-repo-wide-ruff-fails-on-base; ID-last draft trace form unparsed is evidence for open FB-decision-trace-for-drafted-rule-unspecified.'
+findings: []
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected 7929 passed 4 skipped
+  types: PASS just check exit 0
+  rules: PASS devkit rules check 0 errors
+  sync: PASS devkit sync --check exit 0
+  generated: PASS stale=0
+  lint: PASS ruff check/format on packages/devkit-docs
+diff_scope:
+  base: ''
+  head: b261cc233ecc7abcffacde8b284dde6ac24891ec
+activity_effort: medium
