@@ -84,8 +84,10 @@ uv run devkit generated check viewer-assets   # the committed build matches the 
 ```
 
 Every recipe but `install` and `contract-index` exits 2 with an error naming `just viewer install` when
-`node_modules` is missing. A new task worktree does not share the base checkout's dependencies and its setup
-(`just init`) does not install them: run `just viewer install` there before frontend work.
+`node_modules` is missing. A task worktree's setup (`just init`) does not install them; instead, every recipe but
+`install` links the worktree's missing `node_modules` to the primary checkout's when that checkout has it (the
+ignore rule covers the link), so no network is needed. Run `just viewer install` there for dependencies of its own:
+it removes such a link before `npm ci`, leaving the primary checkout's untouched.
 
 `just viewer contract-index` is the command of the evidence source `viewer` that `devkit docs evidence` runs
 (`CAP-VIEW-repository-viewer` section 6.1): Vitest collects the tests without running them and the rule-ID tags of

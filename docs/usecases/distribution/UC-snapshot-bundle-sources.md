@@ -66,7 +66,7 @@ entrypoints:
 
 Rules: snapshot source/packaging/provenance, verified identity, preview, reviewed adoption, authored drift,
 replacement recovery, idempotence, destination and explicit continuation (`CAP-DIST-in-repo-bundles`);
-provider replacement/reinstall (`CAP-DIST-content-packages`); override preservation (`CAP-DIST-workspace-ownership`).
+provider replacement/reinstall and override preservation (`CAP-DIST-in-repo-bundles` §7).
 
 ### Scenario 1: Adopt complete supported sources
 - **Covers**: main success scenario

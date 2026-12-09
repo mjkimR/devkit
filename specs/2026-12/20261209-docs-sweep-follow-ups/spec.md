@@ -2,7 +2,7 @@
 id: SPEC-docs-sweep-follow-ups
 title: Follow-ups from the docs compress sweep
 summary: Retargets citations left on pointer lines after the docs compress sweep, aligns runtime advisory texts with the moved rejection procedure and the full rule slug steps, and lets the viewer evidence source run in a fresh worktree.
-status: planned
+status: in-progress
 created: 2026-12-09
 related_capabilities: [CAP-VIEW-repository-viewer]
 related_usecases: []

@@ -271,7 +271,8 @@ like any other unknown endpoint, and a `proposal-review` artifact is read throug
 The frontend suite is the evidence source `viewer` of `CAP-DOCS-contract-evidence` section 3.7, so a rule that only
 frontend tests verify gets a computed status (`ADR-vitest-rule-tags`, `ADR-opt-in-vitest-contract-tags`);
 `devkit docs show <rule ID>` lists the tagged tests of each rule of section 4.5. Collecting it needs Node and
-the frontend dependencies (`just viewer install`); without them the source reports unavailable
+the frontend dependencies (`just viewer install`; a task worktree without its own links the primary checkout's when
+that checkout has them); without them the source reports unavailable
 (`CAP-VIEW-repository-viewer#unavailable-frontend-source`), and its scope is this capability.
 
 1. **Frontend contract tags**: A frontend test MAY name capability rules it verifies, and no rule requires one to;

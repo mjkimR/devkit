@@ -125,7 +125,7 @@ their selected actual versions (`ADR-selective-package-versions`, `ARCH-07-deplo
   package change how `devkit docs list` shows a document's status.
 - **Dependencies**: `devkit-agt`, `devkit-dist`, `devkit-advisory`, `devkit-core` and `click` (internal wheels pinned to selected actual
   versions); its `search` extra requires `devkit-agt[search]`. It never imports `devkit_spec` (`ADR-document-system`).
-- **Contracts**: `CAP-DOCS-document-model`.
+- **Contracts**: `CAP-DOCS-document-model`, `CAP-DOCS-docs-bundle`.
 
 ### 2.5 `devkit-spec` (`packages/devkit-spec`)
 - **Distribution Wheel**: `devkit_spec-<version>-py3-none-any.whl`

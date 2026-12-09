@@ -86,7 +86,10 @@ def test_backlog_changes_only_a_draft_without_a_planning_branch(tmp_path: Path) 
         # The check's negative answer: exit 1, a workflow guardrail (BLOCKED).
         assert refused.exit_code == 1 and error["code"] == "SPEC_PROPOSAL_IN_PLANNING" and reason in error["message"]
         assert error["advisory"]["mode"] == "BLOCKED"
-        assert "a rejection" in error["advisory"]["fix"] and "(sdd-proposal Gate rules)" in error["advisory"]["fix"]
+        assert (
+            "a rejection" in error["advisory"]["fix"]
+            and "(the spec skill's references/proposal-rejection.md)" in error["advisory"]["fix"]
+        )
     missing = CliRunner().invoke(devkit_cli, ["spec", "proposal", "check", "nothing", "-w", str(root)])
     assert missing.exit_code == 2 and "SPEC_PROPOSAL_NOT_FOUND" in missing.stderr
     assert "[TARGET] docs/proposals/PROP-nothing/proposal.md" in missing.stderr

@@ -128,7 +128,8 @@ def _form(slug: str, status: str, direct: bool, recorded: bool, rel: str) -> str
     elif status == REJECTED:
         reason, fix = (
             "is rejected",
-            "A rejected proposal is never accepted; remove it with the rejection procedure (sdd-proposal Gate rules)",
+            "A rejected proposal is never accepted; remove it with the rejection procedure (the spec skill's"
+            " references/proposal-rejection.md)",
         )
     else:
         reason, fix = f"has status {status or '-'}", "Correct the proposal's status (draft, reviewing, accepted)"
