@@ -34,7 +34,7 @@ def test_rejected_proposals_are_reported_until_they_are_cleaned_up(tmp_path: Pat
     fix = found[0].fix or ""
     for part in (
         "-S'status: rejected' -- docs/proposals/PROP-gone/proposal.md",
-        "rejection procedure (sdd-proposal Gate rules)",
+        "rejection procedure (the spec skill's references/proposal-rejection.md)",
         "rejection ADR when the rejection is lasting",
         "revert of what the merged Planning branch changed outside docs/proposals/PROP-gone",
         "deletion of docs/proposals/PROP-gone",

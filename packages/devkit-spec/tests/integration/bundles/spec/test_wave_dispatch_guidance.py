@@ -18,7 +18,8 @@ from devkit_spec.features.worker.usecases.inspect import InspectWorkerUseCase
 
 @pytest.mark.parametrize("environment", ["local", "cloud"])
 def test_activity_and_leaf_authorities_reach_both_modes(environment: str) -> None:
-    orchestrate = raw("skills/spec-orchestrate/SKILL.md", environment)
+    assert_rule(raw("skills/spec-orchestrate/SKILL.md", environment), "[waves](references/waves.md)")
+    orchestrate = raw("skills/spec-orchestrate/references/waves.md", environment)
     assert_rule(
         orchestrate, "activity worker", "`local-orchestrated`", "`direct`", "Host", "share the activity checkout"
     )
@@ -26,7 +27,7 @@ def test_activity_and_leaf_authorities_reach_both_modes(environment: str) -> Non
     assert_rule(orchestrate, "nested leaf invocation is unavailable", "direct Host delegation", "serially")
     assert_rule(orchestrate, "sole owner of Unit records and checkboxes", "`green` or `red` handoff", "verified source")
     development = raw("subagents/development-worker.md", environment)
-    assert_rule(development, "spec wave check", "spec-orchestrate/SKILL.md", "shared tools", "wave commits")
+    assert_rule(development, "spec wave check", "spec-orchestrate/references/waves.md", "shared tools", "wave commits")
     planning = raw("subagents/planning-worker.md", environment)
     assert_rule(planning, "scouts' evidence", "before", "independent challenger", "UX review")
     hosts = raw("skills/spec-delegate/references/hosts.md", environment)
@@ -66,7 +67,7 @@ def test_wave_authoring_declares_reds_and_orders_migrations(environment: str) ->
 
 
 def test_wave_release_uses_the_final_combined_state() -> None:
-    orchestrate = raw("skills/spec-orchestrate/SKILL.md")
+    orchestrate = raw("skills/spec-orchestrate/references/waves.md")
     assert_rule(orchestrate, "spec wave check", "[WAVE_CHECK: sequential]", "[WAVE_CHECK: valid]", "prerequisites")
     assert_rule(orchestrate, "indirect outputs", "existing ancestors and symlinks", "reserved outputs")
     assert_rule(orchestrate, "indirect outputs", "once per tool invocation pattern", "not per leaf")
@@ -84,7 +85,7 @@ def test_wave_release_uses_the_final_combined_state() -> None:
 # AC-09
 @pytest.mark.parametrize("environment", ["local", "cloud"])
 def test_wave_procedure_names_the_tiers_and_the_closing_confirmation(environment: str) -> None:
-    orchestrate = raw("skills/spec-orchestrate/SKILL.md", environment)
+    orchestrate = raw("skills/spec-orchestrate/references/waves.md", environment)
     assert_rule(
         orchestrate, "module or a few files", "literal `_Boundary:` paths", "read-only scouts", "before dispatch"
     )

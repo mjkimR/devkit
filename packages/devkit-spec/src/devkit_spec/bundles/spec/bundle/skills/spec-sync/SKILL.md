@@ -69,42 +69,18 @@ Run at `living-spec-draft`, after `spec-review` passes; write `docs/` by the `li
 5. **Verify**: run the reconcile check for the effort; record it with
    `devkit workflow envelope new --unit <dir> --kind reconcile-check --stage living-spec-draft` (other flags: the
    `spec` skill's [envelope reference](../spec/references/envelope.md)). A `reconcile-reviewer` check may run as lens
-   leaves merged into one `reconcile-check` by section 6 (lens fan-out) of the `spec` skill's
-   `references/review-loop.md`. Return an implementation-versus-contract
-   mismatch to `build-verify` (`fix-verify` for a bugfix); never document it away. Run `devkit rules check --staged`
-   or `--ci --base <ref>`, plus the project lint where it covers Markdown.
+   leaves merged into one `reconcile-check` by the `spec` skill's `references/lens-fan-out.md`. Return an
+   implementation-versus-contract mismatch to `build-verify` (`fix-verify` for a bugfix); never document it away.
+   Run `devkit rules check --staged` or `--ci --base <ref>`, plus the project lint where it covers Markdown.
 6. **Complete**: once every target is reflected or waived, set `reconcile.md` `status: resolved`, then
    `devkit rules fix <dir>/spec.md` sets the spec `completed`. Commit the documentation with the feature code or
    right after it.
+
+Read [formal documents](references/formal-documents.md) when you create, update, move, split, reclassify or retire a
+formal document or its support files.
 
 ## Completion
 
 - [ ] `devkit workflow next --unit <dir>` shows `frontmatter(reconcile.md status resolved)` and
   `anchor-status-completed` met.
 - [ ] `devkit rules check` (`--staged` or `--ci --base <ref>`) and the project lint pass.
-
-## Formal document maintenance
-
-- Create/update: compare the retained source identity and statements, sole owner and useful current routes. Give
-  independent details their own formal IDs; regenerate a supporting artifact only when its actual source changed.
-- Support location: a DESIGN keeps support files beside `design.md` in its bundle
-  `designs/<area>/DESIGN-<slug>/`; a DOMAIN or OPS keeps them in the sibling `<ID>/artifacts/` directory.
-- Rename/root move: move a DESIGN's whole bundle directory, or a DOMAIN/OPS file together with its
-  `<ID>/artifacts/` directory. For same-kind rename keep the old-ID alias; unchanged-ID area and root moves need
-  none. Repair current prose/typed references with `devkit rules fix`, ordinary incoming/support links and relative
-  source links inside and outside the moved bundle or support directory. Check global and registered namespace
-  destinations, collisions and absence of old folders; an alias never legalizes an orphan.
-- Split: allocate every statement, independent detail and retained artifact to exactly one canonical owner. Move
-  each support file to its owner's support location and repair links; leave no stale duplicate. Keep an old active
-  ID only if it still owns a maintained subject; otherwise retire it and link useful successors. Never alias one ID
-  to two nodes.
-- Reclassify: retire the old identity and create the receiving kind's canonical node. Transfer sole statement and
-  artifact ownership, repair current routes/ordinary links and reject cross-prefix aliases.
-- Retire: retain resolvable history/provenance and useful successors without ADR supersession fields. In the same
-  change as source deletion, remove/replace obsolete DESIGN entrypoints while retaining useful live anchors; put
-  removed source coordinates only in explicitly historical prose with the source commit. DOMAIN/OPS use body
-  source/action-owner links. Retired nodes remain rule-checked. Verify shared support users before moving/removing
-  files; keep every retained artifact under one live or retired canonical parent, or historical materials with provenance.
-
-Verify canonical/alias resolution, incoming/outgoing refs, namespace selection, actual ordinary link destinations,
-source agreement and support bytes after composed operations. Formal reference checks do not prove ordinary links.

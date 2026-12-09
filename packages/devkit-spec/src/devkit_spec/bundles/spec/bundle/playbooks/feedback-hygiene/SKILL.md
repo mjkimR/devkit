@@ -86,8 +86,8 @@ Append a disposition line to each item, linking every destination for a cross-to
 - `WORKTREE_STALE_BRANCH`: offer resume or discard per the `spec` skill's
   [stale branches](../../skills/spec/references/branches.md#4-leftovers-and-stale-branches); do neither unasked.
 - `SPEC_PROPOSAL_REJECTED_PENDING`: a legacy or mistakenly merged rejected proposal. Once the user agrees, apply the
-  rejection procedure of the `sdd-proposal` workflow's Gate rules in one base commit: write the rejection ADR when the
-  rejection is lasting, stating the decision and reason recorded in the commit that set the status
+  [rejection procedure](../../skills/spec/references/proposal-rejection.md) in one base commit: write the rejection
+  ADR when the rejection is lasting, stating the decision and reason recorded in the commit that set the status
   (`git log -1 --format='%H %B' -S'status: rejected' -- <proposal.md>`) as a decision sentence, never as a quote;
   preserve feedback by the [feedback retirement procedure](../../skills/spec/references/feedback-retirement.md); apply
   the prerequisite disposition; revert what the merged Planning branch changed outside the proposal directory; and

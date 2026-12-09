@@ -74,9 +74,9 @@ def rejected_proposals(root: Path) -> list[AdvisoryError] | None:
                 f"{target} is rejected and still in the base",
                 target_files=[rel],
                 fix=f"Find the commit that set the status and its reason (git log -1 --format='%H %B' -S'status:"
-                f" rejected' -- {rel}), then apply the rejection procedure (sdd-proposal Gate rules) in one"
-                f" base commit: a rejection ADR when the rejection is lasting, feedback retirement, the prerequisite"
-                f" disposition, the revert of what the merged Planning branch changed outside {target} and the"
+                f" rejected' -- {rel}), then apply the rejection procedure (the spec skill's"
+                f" references/proposal-rejection.md) in one base commit: a rejection ADR when the rejection is"
+                f" lasting, feedback retirement, the prerequisite disposition, the revert of what the merged Planning branch changed outside {target} and the"
                 f" deletion of {target}",
             )
         )

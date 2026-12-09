@@ -17,7 +17,7 @@ so the envelope's `--head` names it; state any included uncommitted changes in `
   whole-spec `code-reviewer` over the actual range. Keep reconciliation under its own effort policy. Each finding carries `evidence`, a `failure_condition` and a `severity` of `P1`, `P2` or `P3` at every
   effort. Rounds and re-verification: the `spec` skill's `references/effort.md` and `references/review-loop.md`.
 - A pass may run as concurrent lens leaves, each owning named Steps below; the orchestrator merges their returns into one
-  envelope by section 6 (lens fan-out) of the `spec` skill's `references/review-loop.md`.
+  envelope by the `spec` skill's `references/lens-fan-out.md`.
 - Zero findings is a valid PASS.
 
 ## Steps

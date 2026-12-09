@@ -48,7 +48,7 @@ Keep an unmarked checklist for sequential work. To opt in, start consecutive col
 - Keep a non-final wave's `_Exit-Check:` commands within the between-wave tier of the wave procedure (step 5). Put the project's complete verification on final-wave tasks. Give an acceptance criterion that only the final complete set proves to a final-wave task, the owner of the output it covers when that task is in the final wave, whose `_Exit-Check:` names that check.
 - Put the shared interface or its boundary test in an earlier wave and name its task ID as a dependency of each consumer.
 - Keep each retained `scope_extensions` scanner ordinal fixed during edits. Repair an earlier wave in its existing task boundary. If that cannot cover the repair, hold for Host replanning before editing. Append a later task only where its dependencies preserve order and frozen ordinals.
-- Reserve the first column-zero `## Wave handoffs` for append-only attempts. Fence quoted checklists and headings there. Follow [the wave procedure](../spec-orchestrate/SKILL.md#waves-within-one-activity) to dispatch and release.
+- Reserve the first column-zero `## Wave handoffs` for append-only attempts. Fence quoted checklists and headings there. Follow [the wave procedure](../spec-orchestrate/references/waves.md) to dispatch and release.
 - Run `devkit spec wave check --unit <dir>`; repair any reported edge, scope or handoff error before dispatch.
 
 ## Completion

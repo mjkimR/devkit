@@ -53,7 +53,7 @@ request. A review-only request ends with findings and no product edits.
    - Frame the objects the request touches, not the whole product.
 4. Choose the track from the step 1 answer. Inline is the default: you implement, optionally with local roles; the
    Impeccable track runs after the user selects it. Read `references/orchestration.md` before delegating to a local
-   role or to Impeccable.
+   role, and `references/impeccable-session.md` before delegating to Impeccable.
    Assign designer, unconventional-designer, reference-researcher or critic work on either track where useful, and
    preserve independent first passes until their returns arrive.
    Read `references/impeccable-limits.md` when preparing an Impeccable brief or handling detector, autonomy-probe
@@ -68,7 +68,7 @@ request. A review-only request ends with findings and no product edits.
 7. Apply requested changes through the selected route.
    - Inline: implement the changes yourself.
    - Impeccable: write the brief, route the command and make no product edits until the session returns; then accept
-     its changes against the recorded base as `references/orchestration.md` directs. For interactive work, relay
+     its changes against the recorded base as `references/impeccable-session.md` directs. For interactive work, relay
      every user-confirmed answer through the same child only after native loading, continuation and required nested
      capabilities are observed; otherwise use the user-operated session.
    - Keep product constraints and host permissions on both routes. If a host denies an operation, stop it without
@@ -89,15 +89,15 @@ request. A review-only request ends with findings and no product edits.
    checks. Name each stale consumer OOUX or UX document, its affected statement and a concrete separate follow-up
    through the documentation process where present, or a separate documentation task otherwise; edit none and
    create no follow-up record without a separate request.
-   On the Impeccable track, also make the reports that `references/orchestration.md` "Accept the return" and
+   On the Impeccable track, also make the reports that `references/impeccable-session.md` "Accept the return" and
    "Project files and user requests" require.
    Before Git effects, reuse current authority for the exact task effects. If authority is missing, present the
    verified result and ask once for the named remaining commit, integration or publication effects before acting;
    route approval alone grants none. Honor a requested output destination; otherwise report in conversation.
    Product artifacts follow project ownership.
 10. If the user asks you to install Impeccable, add ignore entries, remove Impeccable output or add the `PRODUCT.md`
-    reference section, read `references/orchestration.md` before acting and follow its project-file rules; carry the
-    change through the selected route and host approvals like any product change.
+    reference section, read `references/impeccable-session.md` before acting and follow its project-file rules; carry
+    the change through the selected route and host approvals like any product change.
 
 Read `references/context-links.md` before requested tracked-context linking or when inspecting context links.
 

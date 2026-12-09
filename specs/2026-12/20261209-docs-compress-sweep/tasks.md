@@ -103,17 +103,17 @@ Finding IDs refer to `materials/findings.md`; each finding is applied with its v
 
 ## Wave 2
 
-- [ ] [T-21] Spec bundle splits: BS1 (`spec-orchestrate` waves), BS3 (`spec-sync` formal documents), BS4 (review-loop lens fan-out)
-  - **_Boundary**: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-orchestrate/`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-sync/`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/review-loop.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/lens-fan-out.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/effort.md.jinja`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-delegate/SKILL.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-tasks/SKILL.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-review/SKILL.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/roles/`, `packages/devkit-spec/tests/integration/bundles/spec/test_review_fanout_guidance.py`, `packages/devkit-spec/tests/integration/bundles/spec/test_wave_dispatch_guidance.py`
+- [x] [T-21] Spec bundle splits: BS1 (`spec-orchestrate` waves), BS3 (`spec-sync` formal documents), BS4 (review-loop lens fan-out)
+  - **_Boundary**: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-orchestrate/`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-sync/`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/review-loop.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/lens-fan-out.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/effort.md.jinja`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-delegate/SKILL.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-tasks/SKILL.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-review/SKILL.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/roles/`, `packages/devkit-spec/tests/integration/bundles/spec/test_review_fanout_guidance.py`, `packages/devkit-spec/tests/integration/bundles/spec/test_wave_dispatch_guidance.py`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-delegate/references/payload.md` (scope extension: its lens-leaves read condition cites the moved lens fan-out section), `packages/devkit-spec/tests/integration/bundles/spec/test_orchestration_base.py` (scope extension: it pins the moved waves section, now read from the waves reference), `packages/devkit-spec/tests/integration/bundles/spec/test_formal_document_lifecycle_guidance.py` (scope extension: it pins the moved formal document maintenance section), `packages/devkit-docs/tests/support/docs_support/formal_lifecycle.py` (scope extension: its SDD guide path names the moved spec-sync section)
   - _Requirements: AC-03_
   - _Depends-On: T-06, T-07_
   - _Exit-Check: uv run --frozen pytest packages/devkit-spec/tests/integration/bundles/spec -q_
-- [ ] [T-22] Proposal rejection reference: BS6 with the hygiene advisory text
-  - **_Boundary**: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/workflows/sdd-proposal.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/proposal-rejection.md`, `packages/devkit-spec/src/devkit_spec/features/governance/usecases/hygiene.py`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/playbooks/feedback-hygiene/SKILL.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-next/SKILL.md`, `packages/devkit-spec/tests/integration/features/governance/test_hygiene.py`, `packages/devkit-spec/tests/integration/bundles/spec/test_workflows.py`
+- [x] [T-22] Proposal rejection reference: BS6 with the hygiene advisory text
+  - **_Boundary**: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/workflows/sdd-proposal.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/proposal-rejection.md`, `packages/devkit-spec/src/devkit_spec/features/governance/usecases/hygiene.py`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/playbooks/feedback-hygiene/SKILL.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-next/SKILL.md`, `packages/devkit-spec/tests/integration/features/governance/test_hygiene.py`, `packages/devkit-spec/tests/integration/bundles/spec/test_workflows.py`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/SKILL.md.jinja` (scope extension: the spec skill must link its new proposal rejection reference, which the skill link check requires)
   - _Requirements: AC-03_
   - _Depends-On: T-05_
   - _Exit-Check: uv run --frozen pytest packages/devkit-spec/tests/integration/features/governance/test_hygiene.py packages/devkit-spec/tests/integration/bundles/spec/test_workflows.py -q_
-- [ ] [T-23] App UI/UX Impeccable session reference: BS5 with K4 and K5 inside the move
+- [x] [T-23] App UI/UX Impeccable session reference: BS5 with K4 and K5 inside the move
   - **_Boundary**: `packages/devkit-catalog/src/devkit_catalog/app_uiux_improve/bundle/skills/app-uiux-improve/`, `packages/devkit-catalog/tests/integration/bundles/test_app_uiux_improve.py`, `packages/devkit-catalog/tests/integration/bundles/test_impeccable_context_links.py`
   - _Requirements: AC-02, AC-03_
   - _Depends-On: T-03_
@@ -167,3 +167,26 @@ Starting HEAD `ca4a4926c`; observed base `6901563f6`; tasks T-01 to T-18.
    citations to `CAP-DIST-in-repo-bundles` §7. Reported out of scope: the `auto_select` list copy at
    `ARCH-08-2-resource-taxonomy` (not in the Tier A grant) and the incomplete slug summary in the
    `document_reference.py` remediation text.
+
+### Wave 2 / attempt 1 — green
+
+Starting HEAD `bc370c8ad`; observed base `6901563f6`; tasks T-21, T-22, T-23.
+
+1. Changes by file and task: T-21 moved the waves section to `spec-orchestrate/references/waves.md`, the formal
+   document maintenance section to `spec-sync/references/formal-documents.md` and review-loop section 6 to
+   `spec/references/lens-fan-out.md`, leaving one pointer line each, and rewrote the inbound citations in
+   `spec-delegate`, `spec-tasks`, `spec-review`, `effort.md.jinja`, both worker subagents, `payload.md` and four tests
+   plus `formal_lifecycle.py`; T-22 moved the rejection procedure to `spec/references/proposal-rejection.md` (the
+   Gate rule keeps its bold name as a pointer), retargeted `sdd-proposal.md`, `feedback-hygiene`, `spec-next`, the
+   `SPEC_PROPOSAL_REJECTED_PENDING` fix text in `hygiene.py`, `test_workflows.py` and `test_hygiene.py`; T-23 moved
+   the Impeccable session to `app-uiux-improve/references/impeccable-session.md` with K4 and K5 inside the move and
+   retargeted `SKILL.md` and `test_app_uiux_improve.py`. Orchestrator: the `spec` skill link to the rejection
+   reference; tracked sync output `.devkit/installation.json`.
+2. Plan deviations: the T-22 move replaced the hedge "likely" with "expected" to satisfy `RULE-agent-asset-wording`;
+   the review-loop and spec-sync pointers sit beside the old section position.
+3. Checks: `just lint-check` exit 0; `just check` exit 0; `uv run --frozen devkit sync --check` exit 0;
+   `uv run --frozen devkit rules check` exit 0; `just test-affected --base bc370c8ad` full mode, 7907 passed, 4 skipped;
+   leaf exit checks passed, including the app UI/UX e2e consumer test. No e2e test file was added or changed.
+4. Remaining issues: none; no expected failure is carried.
+5. Next-wave inputs: wave 3 updates `CAP-DLV-uiux-improvement` (its `references/orchestration.md` description now
+   splits with `references/impeccable-session.md`) besides the capability splits.

@@ -29,7 +29,7 @@ For a later reviewer round at `high`, also pass the earlier rounds' envelope fil
 
 ## Lens leaves
 
-Read this when one pass runs as concurrent lens leaves (the `spec` skill's `references/review-loop.md` section 6).
+Read this when one pass runs as concurrent lens leaves (the `spec` skill's `references/lens-fan-out.md`).
 
 - Give every leaf the same role, stage, `activity-effort`, `diff_scope` base and head, shared contracts, earlier-round
   evidence and check results; add only its lens name and the procedure items it owns.
