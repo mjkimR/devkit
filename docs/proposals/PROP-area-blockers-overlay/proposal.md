@@ -90,7 +90,7 @@ devkit-spec or reading branches, and without changing `show`, `list` or the defa
   indexed document; a dependency is unresolved unless its target is a completed SPEC in the current checkout
   (Planning decisions 2 to 4).
 - **Q3 (consumers)**: `devkit docs area --blockers` only. `show` and `list` stay unchanged, and
-  `PROP-viewer-area-status-view` excludes Git-reading layers under `CAP-VIEW-repository-viewer`.
+  `SPEC-viewer-area-status-view` excludes Git-reading layers under `CAP-VIEW-repository-viewer`.
 
 ## 3. Proposed Design & Impact
 
@@ -155,7 +155,7 @@ devkit-spec or reading branches, and without changing `show`, `list` or the defa
    sources; each layer appends its fields after those already landed and keeps its JSON key `null` without its flag,
    and the one landing second rebases its field order. New line kinds (`AREA_BLOCKER`, `AREA_REMARK`) follow the
    lines already landed, in landing order, and the `blockers` JSON value is built wherever the area JSON is assembled
-   at landing time (`AreaRollup.to_dict` once `PROP-viewer-area-status-view` lands it). No sequencing is required.
+   at landing time (`AreaRollup.to_dict` once `SPEC-viewer-area-status-view` lands it). No sequencing is required.
 
 ## 4. Acceptance Outcomes
 

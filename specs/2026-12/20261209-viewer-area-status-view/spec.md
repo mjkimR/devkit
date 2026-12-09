@@ -1,44 +1,32 @@
 ---
-id: PROP-viewer-area-status-view
+id: SPEC-viewer-area-status-view
 title: Viewer Area Status View
 summary: Adds a devkit-viewer view that renders a capability area's computed status from devkit docs area --format json, for the owner's recurring area-status reading task.
-status: accepted                      # draft | reviewing | accepted
-created_at: 2026-12-09
-target_area: capabilities/viewer/
-priority: medium                      # critical | high | medium | low
-size: M                               # advisory estimate, gates nothing: S | M | L | XL (dependent waves)
-depends_on: [SPEC-area-status-rollup-and-adr-traces]
-planning_effort: medium               # low | medium | high (hint for Planning)
-dev_effort: medium                    # low | medium | high (hint for Development)
-boundaries:
-  owns:
-    - capabilities/viewer/
-    - usecases/viewer/
-    - ux/viewer/
-    - architecture/                   # ARCH-05-1-containers section 2.6 and the ARCH-05-2-components edge
-    - decisions/                      # the data-path PADR and the superseded-in-part lines
-    - steering/                       # the ux-objects register row
-    - development/                    # reference/viewer.md endpoint lines
-    - packages/devkit-viewer/
-    - scripts/releases/               # the viewer-docs release variant
-    - packages/devkit-docs/src/devkit_docs/features/evidence/   # shared serializer, area list, read-only load; no CLI behavior change
-    - .devkit/                        # architecture.toml dependency and feature edge
-    - uv.lock
-  excludes:
-    - capabilities/documents/         # the rollup rules and JSON keys stay SPEC-area-status-rollup-and-adr-traces' contract
-task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>
-workflow: sdd-proposal
+status: planned
+created: 2026-12-09
+depends_on:
+  - SPEC-area-status-rollup-and-adr-traces
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-viewer-area-status-view] Viewer Area Status View
+# [SPEC-viewer-area-status-view] Viewer Area Status View
+
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-viewer-area-status-view on 2026-12-09.
+- **Preserved Materials**: `docs/materials/2026-12/20261209-viewer-area-status-view`
+- Target Docs Blueprint: `PROP-viewer-area-status-view-target` (Living Spec targets for this plan and reconcile.md)
 
 The owner wants a capability area's status shown in the repository viewer. The user decided during the Planning of
 `SPEC-area-status-rollup-and-adr-traces` to keep the viewer out of that proposal and to carry the view here. That spec
 has landed: `devkit docs area <AREA> --format json` exists on this branch.
 
-## 1. Background & Hypothesis
+### 1. Background & Hypothesis
 
-### 1.1 Reconsideration trigger met
+#### 1.1 Reconsideration trigger met
 
 `ADR-viewer-reduction` removed several viewer views and set one follow-up condition: reconsider a removed view only
 when the owner reports a recurring reading task that Files, `devkit docs` and the kept views do not serve. The area
@@ -47,12 +35,12 @@ reports reading an area's live status (its capabilities and rule status, related
 guides) as a recurring task. The kept views list documents by kind or lifecycle, not by area, and no view shows the
 frontmatter `area` at all; `devkit docs area` serves agents in a terminal, not a reader in the viewer.
 
-### 1.2 Hypothesis
+#### 1.2 Hypothesis
 
 A viewer view can render the object `devkit docs area <AREA> --format json` prints without computing any status itself,
 so the viewer and the CLI never disagree and the viewer gains no Git read.
 
-### 1.3 Head-pinned facts (worktree HEAD; evidence in `materials/20261209-viewer-area-status-view-evidence.md`)
+#### 1.3 Head-pinned facts (worktree HEAD; evidence in `docs/materials/2026-12/20261209-viewer-area-status-view/20261209-viewer-area-status-view-evidence.md`)
 
 - The rollup is `AreaRollupUseCase` in the `devkit_docs` `evidence` feature; the default layer reads the document
   index only (0.16 s in process, no Git or process). `--with-evidence` runs pytest collection (11.4 s); `--active-work`
@@ -73,12 +61,31 @@ so the viewer and the CLI never disagree and the viewer gains no Git read.
 - The page's scope selector derives namespaces from paths in the browser; devkit-docs accepts only registered
   namespace names, so the two do not map one to one.
 
-## 2. Technical Spike Questions (answered)
+## 2. User Stories
+
+- **US-1**: As a developer/agent, I want to implement Viewer Area Status View so that system capabilities are extended.
+
+## 3. Non-Goals
+
+1. **Scope Excluded**: <what this change will not do>
+
+## 4. Acceptance Criteria & Behavioral Contracts
+
+### [AC-01] <scenario>
+- **Given** <precondition>
+- **When** <action>
+- **Then** <expected result>
+
+## 5. Carried Proposal Notes
+
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+
+### 2. Technical Spike Questions (answered)
 
 - **Q1 (data path)**: every option was blocked by a current rule or decision, so the user chose (q1, `answer-01`):
   option d, `devkit-docs` as the optional extra `devkit-viewer[docs]`, imported lazily by the area endpoints. The base
   wheel stays harness-free; without the extra the Areas tab says the area status is unavailable and how to install it.
-  `PADR-viewer-area-status-data-path` records the choice, the rejected options (a required dependency, a CLI
+  `ADR-viewer-area-status-data-path` records the choice, the rejected options (a required dependency, a CLI
   subprocess, a browser recomputation) and its supersessions in part of `ADR-internal-repository-viewer` and
   `ADR-viewer-reduction`. Drift between CLI and viewer is pinned by one shared serializer of the area object plus a
   parity test.
@@ -87,11 +94,11 @@ so the viewer and the CLI never disagree and the viewer gains no Git read.
 - **Q3 (screens)**: two contrasting candidates were drafted; the user chose candidate a, a new Areas tab (q2,
   `answer-01`). `target-docs.md` §5 keeps it as UX-area-status.
 
-## 3. Proposed Design & Impact
+### 3. Proposed Design & Impact
 
 Settled by the first turn's review and the answers to q1 and q2.
 
-### 3.1 Server
+#### 3.1 Server
 
 - Two GET endpoints in the `browse` feature, reading every namespace (as `--all-namespaces`):
   - `/api/repos/<id>/areas` answers `{"areas": [...]}`: the list the `DOCS_AREA_UNKNOWN` fix shows, from one function
@@ -118,13 +125,13 @@ Settled by the first turn's review and the answers to q1 and q2.
   `devkit-docs` exactly, so `devkit-viewer` is re-versioned with `devkit-docs` and `devkit-agt`.
 - `.devkit/architecture.toml`: `devkit_viewer` `dependencies` adds `devkit_docs`; the area use case is reached through
   the `evidence` feature's public API; the feature edge `browse -> devkit_docs.features.evidence` and the matching
-  allowed import prefix. `PADR-viewer-area-status-data-path` records the decision.
+  allowed import prefix. `ADR-viewer-area-status-data-path` records the decision.
 - Shared serializer: the dict assembly now in `devkit_docs/features/evidence/cli/area.py` moves to one `to_dict` on
   `AreaRollup`; the CLI prints it unchanged and the endpoint answers it. Every key the CLI prints stays in `to_dict`,
   an opt-in layer's key `null` when its flag is off, so a later layer adds its key there. A parity test compares the
   CLI JSON with the endpoint answer on a fixture repository.
 
-### 3.2 Page
+#### 3.2 Page
 
 - Areas tab (q2 a): a new **Areas** tab with the area list as secondary navigation and the selected area's
   rollup as the primary region. No scope selector in this change: the tab reads every namespace, because the page's
@@ -144,7 +151,7 @@ Settled by the first turn's review and the answers to q1 and q2.
 - Sections follow a fixed order with labelled counts, empty sections read "None", and an unselected state prompts a
   selection (`ux-review-01`).
 
-### 3.3 Future rollup fields
+#### 3.3 Future rollup fields
 
 `PROP-volatile-remarks-store` (`--with-remarks`, a Git drift check; its summary may gain index-only keys) and
 `PROP-area-blockers-overlay` (`--blockers`) extend the area object. `PROP-area-blockers-overlay` is accepted on main
@@ -157,21 +164,21 @@ the blockers layer lands first, the serializer move carries every key `cli/area.
 `to_dict`, and a test pins the CLI's key set before and after the move. Showing a later field is its own
 change, checked against the no-Git and no-write rules; an index-only field can be shown without changing them.
 
-### 3.4 Impact
+#### 3.4 Impact
 
 - Capability: `CAP-VIEW-repository-viewer` §2 endpoints and errors, §4 tab list and parsing note, new §4.6 Area
   status, §6 data source members (drafts in `target-docs.md`).
 - Use case and screen: new UC-read-area-status, new UX-area-status, one row in `docs/steering/ux-objects.md`.
 - Architecture: `ARCH-05-1-containers` §2.6 dependencies and diagram edge, `ARCH-05-2-components` diagram edge,
   `ARCH-07-deployment` §1.1 release variants and Git example.
-- Decisions: `PADR-viewer-area-status-data-path`, with "Superseded in part" lines on
+- Decisions: `ADR-viewer-area-status-data-path`, with "Superseded in part" lines on
   `ADR-internal-repository-viewer` and `ADR-viewer-reduction`; it records the `ADR-viewer-reduction` follow-up
   condition as met. `ADR-viewer-without-harness-dependency` stays whole: the base wheel requires no harness package.
 - Reference and guide: `docs/development/reference/viewer.md` endpoint list; `packages/devkit-viewer/README.md`.
 - Unaffected: `CAP-DOCS-document-lookup` (the CLI output and rules stay; the serializer move and the shared area list
   change no observable byte), domain documents (no new domain term), operations guides (no new procedure).
 
-### 3.5 Planning decisions
+#### 3.5 Planning decisions
 
 - Opt-in layers stay out of the viewer (Q2): the no-Git rule and the 11 s evidence cost decide it.
 - One shared serializer plus a parity test pins drift (from the `moonshot` design; blocked by no rule).
@@ -184,9 +191,9 @@ change, checked against the no-Git and no-write rules; an index-only field can b
   the extra needs a command that works for a released install (challenger-02 finding 1).
 - The PADR adds a clause limiting server runtime dependencies to the `docs` extra and records the exact-pin
   re-versioning cost (challenger-02 findings 2 and 5).
-- No titles, generic renderer, cache or snapshot: no evidence of need (`materials/20261209-viewer-area-status-view-moonshot.md`).
+- No titles, generic renderer, cache or snapshot: no evidence of need (`docs/materials/2026-12/20261209-viewer-area-status-view/20261209-viewer-area-status-view-moonshot.md`).
 
-### 3.6 Verification for Development
+#### 3.6 Verification for Development
 
 Backend unit and integration tests: endpoints and every error code, the parity test, a test that an area request
 starts no Git or other process and leaves `.devkit/transient/` unchanged, and two concurrent area requests answering
@@ -196,9 +203,10 @@ tests tagged with the new rule IDs, and the frontend check
 `just viewer install && just viewer lint && just viewer check && just viewer test && just viewer build`, with the
 committed `viewer-assets` regenerated.
 
-## 4. Lifecycle & Retirement Criteria
+### 4. Lifecycle & Retirement Criteria
 
 - **On Acceptance (`plan-accept`)**: recorded with `devkit spec proposal accept viewer-area-status-view --by user`;
   Development starts with `devkit spec proposal handoff viewer-area-status-view`.
 - **On Rejection**: one base commit deletes this proposal, recording the user's decision and reason as a decision
   sentence; `devkit worktree finish plan-viewer-area-status-view --discard` deletes any Planning branch unmerged.
+

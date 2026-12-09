@@ -1,14 +1,14 @@
 ---
-id: PADR-viewer-area-status-data-path
+id: ADR-viewer-area-status-data-path
 title: The viewer computes area status with devkit-docs as an optional extra
 summary: For the viewer's area status, we compute the devkit docs area object in process with devkit-docs as an optional extra imported lazily by two read-only endpoints, to match the CLI without a harness in the base wheel, accepting counts that follow the viewer's devkit-docs version.
-proposal: PROP-viewer-area-status-view
+proposal: SPEC-viewer-area-status-view
 supersedes: [ADR-internal-repository-viewer, ADR-viewer-reduction]
-status: draft
+status: accepted
 created_at: 2026-12-09
 ---
 
-# [PADR-viewer-area-status-data-path] The viewer computes area status with devkit-docs as an optional extra
+# [ADR-viewer-area-status-data-path] The viewer computes area status with devkit-docs as an optional extra
 
 ## 1. Context & Problem Statement
 

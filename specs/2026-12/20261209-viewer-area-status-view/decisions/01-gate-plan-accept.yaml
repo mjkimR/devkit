@@ -1,0 +1,8 @@
+request: gate:plan-accept
+kind: approve
+action: accept
+workflow: sdd-spec-feature
+stage: direction-handoff
+note: PROP-viewer-area-status-view
+by: user
+at: '2026-12-09T06:21:06.473752Z'
