@@ -3,12 +3,57 @@ id: TASKS-volatile-remarks-store
 spec: SPEC-volatile-remarks-store
 plan: PLAN-volatile-remarks-store
 ---
-<!-- devkit:skeleton -->
 
 # Task Breakdown: `SPEC-volatile-remarks-store` Decoupled Volatile Remarks with Drift Signals
 
-## Phase 1: Implementation
-- [ ] **Task 1.1**: Core Implementation
-  - **_Boundary**: capabilities/documents/, capabilities/governance/, architecture/ARCH-05-2-components.md, decisions/2026-12/20261209-area-rollup.md, steering/glossary.md, packages/devkit-docs/src/devkit_docs/, packages/devkit-docs/tests/, packages/devkit-docs/README.md, packages/devkit-docs/pyproject.toml, packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-feedback/references/sweep.md, .devkit/architecture.toml
-  - _Requirements: AC-01_
-  - **Verification**: <command that verifies the task>
+Wave 1 delivers the store, `add`, `list`, `renew` and the signals; wave 2 the `area --with-remarks` layer and the
+hygiene extension (Planning decision 13). The Living Spec reflection beyond the new capability (`CAP-DOCS-document-lookup`,
+`CAP-DOCS-namespaces`, `CAP-GOV-evaluation-lifecycle`, `ARCH-05-2-components`, the `ADR-volatile-remark-store`
+reference repair) is stage evidence at `living-spec-draft`, not a task. The orchestrator owns
+`.devkit/architecture.toml` (a reserved `.devkit` output): it declares the `remarks` feature, its edges, the
+`evidence` edge and the public modules before wave 1 dispatch.
+
+Pending follow-up (Host second turn after SPEC-host-only-delivery-model lands; deferred paths, not edited here):
+
+1. `docs/steering/glossary.md`: add the term **Volatile remark**: a non-actionable situational fact about current
+   behaviour kept as one id-less file under a docs root's `remarks/<area>/` (CAP-DOCS-volatile-remarks); not
+   feedback, not a `[partial]` rule, not an operations document and not adaptive-dev current context.
+2. `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-feedback/references/sweep.md`: add one
+   routing line: a non-actionable unverified or situational fact is a volatile remark (`devkit docs remarks add`),
+   not feedback.
+
+## Wave 1
+
+- [ ] [T-01] Index exclusion of remark stores, with the renamed **Index exclusions** rule and its tests
+  - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/documents/repositories/index.py`, `packages/devkit-docs/src/devkit_docs/features/documents/__init__.py`, `packages/devkit-docs/tests/integration/features/documents/test_index.py`, `docs/capabilities/documents/CAP-DOCS-document-model.md`
+  - _Requirements: AC-10_
+  - _Depends-On: none_
+  - _Exit-Check: just test devkit-docs tests/integration/features/documents/test_index.py_
+- [ ] [T-02] Remarks feature: store, digests, signals, add, list, renew and the public handed-off mapping, with tests
+  - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/remarks/`, `packages/devkit-docs/src/devkit_docs/features/documents/services/handoff.py`, `packages/devkit-docs/src/devkit_docs/features/governance/usecases/document_reference.py`, `packages/devkit-docs/src/devkit_docs/cli.py`, `packages/devkit-docs/tests/unit/features/remarks/`, `packages/devkit-docs/tests/integration/features/remarks/`
+  - _Requirements: AC-01, AC-02, AC-03, AC-04, AC-05, AC-06, AC-07, AC-08, AC-09, AC-11, AC-14_
+  - _Depends-On: none_
+  - _Exit-Check: just test devkit-docs tests/unit/features/remarks tests/integration/features/remarks src/devkit_docs/bundles/docs/bundle/rules/document_reference_
+- [ ] [T-03] New capability CAP-DOCS-volatile-remarks with its interfaces and codes
+  - **_Boundary**: `docs/capabilities/documents/CAP-DOCS-volatile-remarks.md`
+  - _Requirements: AC-01, AC-09_
+  - _Depends-On: none_
+  - _Exit-Check: uv run --frozen devkit rules check docs/capabilities/documents/CAP-DOCS-volatile-remarks.md_
+
+## Wave 2
+
+- [ ] [T-04] Area rollup remark layer (`devkit docs area --with-remarks`), with tests
+  - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/evidence/usecases/area.py`, `packages/devkit-docs/src/devkit_docs/features/evidence/cli/area.py`, `packages/devkit-docs/tests/integration/features/evidence/test_area_remarks.py`, `packages/devkit-docs/tests/integration/features/evidence/test_area.py`, `packages/devkit-docs/tests/integration/features/evidence/test_area_blockers.py`, `packages/devkit-docs/tests/integration/features/evidence/test_area_shared.py`
+  - _Requirements: AC-11, AC-12, AC-14_
+  - _Depends-On: T-02_
+  - _Exit-Check: just test devkit-docs tests/integration/features/evidence_
+  - _Exit-Check: just check_
+  - _Exit-Check: just test-affected_
+- [ ] [T-05] Hygiene extension `docs-remarks`, its entry point and the package README, with tests
+  - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/remarks/usecases/hygiene.py`, `packages/devkit-docs/pyproject.toml`, `packages/devkit-docs/README.md`, `packages/devkit-docs/tests/integration/features/remarks/test_hygiene.py`
+  - _Requirements: AC-11, AC-13_
+  - _Depends-On: T-02_
+  - _Exit-Check: just test devkit-docs tests/integration/features/remarks/test_hygiene.py_
+  - _Exit-Check: uv run --frozen devkit rules check_
+  - _Exit-Check: uv run --frozen devkit sync --check_
+  - _Exit-Check: uv run --frozen devkit generated check_
