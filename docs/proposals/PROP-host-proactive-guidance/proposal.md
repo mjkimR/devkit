@@ -1,7 +1,7 @@
 ---
 id: PROP-host-proactive-guidance
 title: Host-proactive delivery guidance
-summary: 'Make Host guidance proactive: settle the direct-mode Host''s own records, Host-answered worker questions, inline Planning in orchestrated mode and one owner for the accept, land and handoff sequence.'
+summary: 'Make Host guidance proactive: settle the direct-mode Host''s own records, Host-answered worker questions, proposal Planning by the Host in orchestrated mode and one owner for the accept, land and handoff sequence.'
 status: draft                         # draft | reviewing | accepted
 created_at: 2026-12-09
 target_area: delivery/

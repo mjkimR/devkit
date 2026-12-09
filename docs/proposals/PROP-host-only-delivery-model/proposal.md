@@ -53,8 +53,8 @@ The real axis is not cloud versus local but **Host present versus Host absent**:
   approvals and explicit user requests.
 
 Hypothesis: devkit can assume a Host in every delivery. Removing the Host-less topology makes the delivery model
-clearer, saves about 80 to 100 words per spec workflow read and 40 to 60 per session workflow read net of the text
-kept (about 60 to 150 tokens per task, estimated; the discussion estimated 400 to 800 by counting exception, merge and
+clearer, saves about 45 to 60 words per spec workflow read and 40 to 60 per session workflow read net of the text
+kept (about 50 to 90 tokens per task, estimated; the discussion estimated 400 to 800 by counting exception, merge and
 lint text local work needs), and removes one render dimension that no consumer uses. The intent is that a future pipeline stays possible by starting a Host inside the cloud task
 (section 3.6); the invariants listed there are a stated intent, not a property any check guarantees (Q7).
 
@@ -71,8 +71,8 @@ them.
   (section 3.5)?
 - **Q2 (autohub)**: does autohub's Codex dispatch continue? Turn 1: it continues; it renders `local`, its prompt says
   "Follow the repository instructions" and its `AGENTS.md` devkit block says start with `/spec`. Still open: whether
-  devkit keeps supporting those headless runs, which decides plain `accept`'s purpose and a topology-neutral
-  "missing approval is never approval to act" sentence (section 7).
+  devkit keeps supporting those headless runs, which decides plain `accept`'s purpose (section 7). The
+  topology-neutral boundary already exists: `consumption.md:89-90` says "unavailable approval UI is not approval".
 - **Q3 (compatibility, full Phase 1b only)**: for `config.local.toml` `[execution]` keys and the `--cloud/--local`
   flags: deprecated no-op with a notice, rejection with an advisory code, or plain removal? The receipt path is settled
   in turn 1 (section 4): the reader tolerates and ignores `execution_environment`; rejecting it is infeasible.
@@ -192,8 +192,8 @@ Spec bundle root: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/`.
 - `devkit get-context` output carries no cloud text; rendered skills carry about 200 words. Workflow files are the
   main load: 10 to 35 percent of their text is runner, exception, merge or cloud text. Turn 1: only part of it is
   Host-less-only (`sdd-spec-feature.md` 133 of 1405 words in "Optional review feedback breakpoint" and "Runner
-  notes", about 80 to 100 net of the sentences section 4 keeps; `sdd-session-feature.md` about 40 to 60 of 1156),
-  about 60 to 150 tokens per task (estimated). The local render
+  notes", about 45 to 60 net of the sentences section 4 keeps; `sdd-session-feature.md` about 40 to 60 of 1156),
+  about 50 to 90 tokens per task (estimated). The local render
   already omits every Jinja cloud branch, so collapsing them saves no local tokens.
 - Turn 1: 62 test functions (about 1,054 body lines in 24 files; 39 spec guidance tests parametrized over `local`
   and `cloud`) cover the two-mode split, for example
@@ -253,6 +253,9 @@ corrections below.
   parallel workers, enforces retry caps, executes the merge and declares `lint-ci-clean` and `merged` with `--given`;
   `class: runner` means declared, never evaluated. Keep the breakpoint's Living Spec ordering sentence. Remove Cloud
   Agent, autohub and Work Plan Item wording and the "no Hub invocation" disclaimers.
+- `packages/devkit-dist/src/devkit_dist/bundles/devkit/bundle/instructions/consumption.md:42` ("Cloud execution
+  means interactive approval is unavailable") describes the `execution` table that still ships; it stays under O3a and
+  O3b and goes only with full Phase 1b.
 - Catalog playbooks: keep the "an unattended run stops at the decision round with nothing applied" boundary, which
   also protects scheduled local runs; drop only external-runner wording.
 - Out of scope and unchanged: `CAP-DLV-test-management` rule 14 ("Cloud example", consumer CI without a Host, a MUST
@@ -362,11 +365,12 @@ findings are reflected here and in section 4.
 
 ### Recommendation on Q1: minimal partial go (O2)
 
-The measured gain is small: about 80 to 100 words per spec workflow read and 40 to 60 per session workflow read net
-of the text kept (about 60 to 150 tokens per task, estimated), and the status quo has no runtime defect. The one
+The measured gain is small: about 45 to 60 words per spec workflow read and 40 to 60 per session workflow read net
+of the text kept (about 50 to 90 tokens per task, estimated), and the status quo has no runtime defect. The one
 defect is the false autohub rows in `ARCH-04-1-ecosystem-boundaries`, drafted in `target-docs.md`; O2 fixes it in one
 document without an ADR. Choose O3a instead if a single actor model in the architecture, capabilities and guidance is
-worth a medium Development of about 45 to 60 files and one new ADR to you; it is the largest contract-neutral option.
+worth a medium Development of about 45 to 60 files and one new ADR to you; it leaves the `CAP-DIST-content-packages`
+§1 cloud-render MUST intact but still supersedes parts of two ADRs and edits the `ARCH-04-2-delivery-policy` mode MUST.
 O3b adds a spec bundle without Jinja branches and about 39 de-parametrized tests, at the price of amending a
 capability MUST. O1 leaves the false rows in place.
 
@@ -374,7 +378,7 @@ capability MUST. O1 leaves the false rows in place.
 | --- | --- | --- | --- | --- |
 | O1 no-go | Reject | No churn | None | The false `ARCH-04-1-ecosystem-boundaries` rows stay unless fixed separately |
 | O2 correctness only (recommended) | The `ARCH-04-1-ecosystem-boundaries` rows in `target-docs.md` | The Living Spec stops asserting false autohub behavior | 1 document, no ADR; dev effort low | None material |
-| O3a Phase 1 | O2 plus retiring `cloud-pr`, the Cloud Agent and runner text in docs, guidance, workflows and catalog; the 15 Jinja cloud branches stay, so the cloud render still meets `CAP-DIST-content-packages` §1 | About 80-100 words fewer per `sdd-spec-feature.md` read and 40-60 per `sdd-session-feature.md` read (about 60-150 tokens per task, estimated); one actor model | About 45-60 files, one new ADR, in-place repairs to four ADRs; dev effort medium | Live autohub runs read the changed text (Q2); concurrent-proposal overlap |
+| O3a Phase 1 | O2 plus retiring `cloud-pr`, the Cloud Agent and runner text in docs, guidance, workflows and catalog; the 15 Jinja cloud branches stay, so the cloud render still meets `CAP-DIST-content-packages` §1 | About 45-60 words fewer per `sdd-spec-feature.md` read and 40-60 per `sdd-session-feature.md` read (about 50-90 tokens per task, estimated); one actor model | About 45-60 files; one new ADR superseding `ADR-orchestration-workers` (100, 105) and `ADR-proposal-acceptance` (35, 163, 206) in part; the `ARCH-04-2-delivery-policy:22` mode MUST edited; plain `accept` relabelled in `CAP-DLV-proposal-acceptance`; in-place repairs to four ADRs; dev effort medium | Live autohub runs read the changed text (Q2); concurrent-proposal overlap |
 | O3b Phase 1 with 1b-lite | O3a plus collapsing the 15 Jinja branches and de-parametrizing the cloud guidance tests | O3a plus 9 plain Markdown files and about 39 tests de-parametrized; no consumer compatibility change | O3a plus about 30 bundle and test files, an amendment of the `CAP-DIST-content-packages` §1 cloud-render MUST and `test_cloud_guidance.py`, partial supersession of `ADR-configuration-language-and-rendering` 166-172 | A `--cloud` render loses its Host boundary |
 | O3 Phase 1 with full 1b | O3a plus removing the selector, flags, keys and receipt field | O3b plus about 93 code lines and about 23 dist tests removed | O3b plus about 15 code files, broader supersession of `ADR-configuration-language-and-rendering`, one receipt change per consumer at its next pin bump, Q3 | Strict readers; consumer CI `sync --locked` until the pin-bump sync is committed |
 | O4 as drafted | O3 plus Phase 2 | One Planning acceptance command fewer | O3 plus about 30 files and a superseding ADR | Rewrites a working, tested acceptance path that autohub runs may use (Q2) |
