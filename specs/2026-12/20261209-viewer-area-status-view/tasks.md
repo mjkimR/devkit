@@ -91,3 +91,21 @@ Starting HEAD `08dcb9f9f`; observed base `9295951c8`; tasks T-02, T-03.
    found no path outside T-02, T-03 and the orchestrator edits above.
 4. Remaining issues. None; no expected failure carried.
 5. Next-wave inputs, disposition and any user question. Final wave; release to review. No user question.
+
+### Wave 2 / attempt 2 — green
+
+Starting HEAD `4bb35707b`; observed base `9295951c8`; tasks T-02, T-03 (post-review repair inside T-03's boundary).
+
+1. Changes by file and task. T-03: `packages/devkit-viewer/frontend/src/features/areas/AreasView.svelte` (section
+   counts from `summary.caps`, `docs`, `adrs`, `ops`) and `AreasView.test.ts` (summary and rows disagree), commit
+   `59a77ed8e`. Orchestrator: regenerated `packages/devkit-viewer/src/devkit_viewer/static/`; Living Spec and
+   reconcile wording outside the leaf boundaries (`CAP-VIEW-repository-viewer` summary and §4.6 rule 8,
+   `UX-area-status` §2, `ARCH-05-2-components` §1.1, spec.md AC-13). No sync output.
+2. Plan deviations and reasons. The Summary heading carries no count; list sections take the summary's count where it
+   carries one (review-01).
+3. Checks run and results. On `5789c5a75`: `just lint-check` exit 0; `just check` exit 0; `just viewer lint`, `check`,
+   `test` (255 passed) and `build` exit 0; `devkit generated check` stale=0; `devkit rules check --ci --base 9295951c8`
+   0 errors; `devkit sync --check` exit 0; `just test-affected` (fell back to `mode=full`) 8008 passed, 4 skipped.
+4. Remaining issues. None; no expected failure carried.
+5. Next-wave inputs, disposition and any user question. Final wave; release to the final change report. No user
+   question.
