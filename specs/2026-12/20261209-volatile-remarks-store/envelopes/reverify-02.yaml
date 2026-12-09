@@ -1,0 +1,22 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-09T08:17:30.598582Z'
+status: completed
+review: review-02.yaml
+summary: 'round 2 closed by a3045ff04 under review-loop section 2 self-verification (implementer verified): finding 1 applied as written (suggested_action option a) only at the named capability locations, text-only, no code contract touched; finding 2 changed only directory_problem at the named location, reusing REMARK_INPUT_INVALID with no new code or output kind, and test_add_refuses_an_area_directory_differing_in_case reproduces the failure condition and runs on this case-insensitive file system (2 passed); remarks tests 35 passed, ruff and pyright clean, devkit rules check 0 errors'
+findings:
+- issue: The capability says devkit rules fix never writes remark files, but RULE-markdown-link checks and fixes broken relative links in remark bodies, contradicting the stated scope and the authored-resolution limit
+  evidence: docs/capabilities/documents/CAP-DOCS-volatile-remarks.md:37-39,132-137; packages/devkit/src/devkit_agt/features/rules/services/builtins/markdown_link/rule.py:94-120,203-229
+  failure_condition: A remark body holds a broken relative link and devkit rules fix rewrites it
+  suggested_action: 'Narrow the capability: drop the rules-fix clause and name RULE-markdown-link in the authored-resolution limit, or record a Host follow-up'
+  resolution: resolved
+  severity: P2
+- issue: On a case-insensitive file system an existing docs/remarks/Alpha/ receives add alpha, and every reader then reports the new remark REMARK_INVALID
+  evidence: packages/devkit-docs/src/devkit_docs/features/remarks/usecases/add.py:139-140; repositories/store.py:102,205-219
+  failure_condition: Case-insensitive file system and an area directory whose on-disk name differs from the lower-cased area only in case
+  suggested_action: Compare the on-disk entry name with the lower-cased area in directory_problem and refuse; add a test skipped on case-sensitive file systems
+  resolution: resolved
+  severity: P3
+checks: {}
