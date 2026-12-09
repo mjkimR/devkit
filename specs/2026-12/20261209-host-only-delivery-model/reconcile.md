@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-host-only-delivery-model
-status: pending
+status: resolved
 targets:
   - file: docs/architecture/ARCH-04-1-ecosystem-boundaries.md
     resolution: modified

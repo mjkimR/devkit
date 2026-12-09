@@ -2,7 +2,7 @@
 id: SPEC-host-only-delivery-model
 title: Retire the Host-less pipeline topology
 summary: Retire the Host-less pipeline (cloud-pr) topology from devkit guidance, architecture and code so every delivery assumes a Host, keeping the invariants that let a Host-in-the-cloud setup resume a run from committed records.
-status: in-progress
+status: completed
 created: 2026-12-09
 related_capabilities: [CAP-DIST-sync-and-transactions, CAP-DIST-manifest-spec, CAP-DLV-proposal-acceptance, CAP-DLV-proposal-planning, CAP-DLV-delivery-workflows]
 related_usecases: [UC-plan-and-hand-off-a-proposal, UC-drive-development-to-integration]

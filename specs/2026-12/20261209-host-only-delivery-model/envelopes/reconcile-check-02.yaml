@@ -1,0 +1,17 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-09T07:42:20.671695Z'
+status: completed
+summary: 'Self-verified after reconcile-check-01: the CAP-DIST-manifest-spec summary now reads Markdown templates; a rescan of capabilities, architecture, use cases, steering, development and guides finds no execution-aware or render-mode wording; all 41 targets reflected'
+findings: []
+assumptions:
+- Implementer self-verification at medium of a one-phrase fix; the whole reflection was reviewed in reconcile-check-01
+checks:
+  targets: PASS 41/41
+  rules: PASS devkit rules check
+diff_scope:
+  base: 720b782d319c3512ef82a5d28947beb7aa992f4b
+  head: b2388347c97eb0bbb9ed7df25684c21e3142cc63
+activity_effort: medium
