@@ -11,7 +11,8 @@ hygiene extension (Planning decision 13). The Living Spec reflection beyond the 
 `CAP-DOCS-namespaces`, `CAP-GOV-evaluation-lifecycle`, `ARCH-05-2-components`, the `ADR-volatile-remark-store`
 reference repair) is stage evidence at `living-spec-draft`, not a task. The orchestrator owns
 `.devkit/architecture.toml` (a reserved `.devkit` output): it declares the `remarks` feature, its edges, the
-`evidence` edge and the public modules before wave 1 dispatch.
+`evidence` edge and the public modules in the wave 1 combined commit, since `RULE-architecture` requires each public
+module to exist.
 
 Pending follow-up (Host second turn after SPEC-host-only-delivery-model lands; deferred paths, not edited here):
 
