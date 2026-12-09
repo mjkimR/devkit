@@ -2,7 +2,7 @@
 id: PROP-viewer-area-status-view
 title: Viewer Area Status View
 summary: Adds a devkit-viewer view that renders a capability area's computed status from devkit docs area --format json, for the owner's recurring area-status reading task.
-status: draft                         # draft | reviewing | accepted
+status: reviewing                      # draft | reviewing | accepted
 created_at: 2026-12-09
 target_area: capabilities/viewer/
 priority: medium                      # critical | high | medium | low
