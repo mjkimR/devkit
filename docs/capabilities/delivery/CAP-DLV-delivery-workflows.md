@@ -25,10 +25,10 @@ entrypoints:
 ## 1. Summary
 
 The `spec` bundle ships one devkit workflow definition per combination of `planning-depth` and `task-kind`
-(`kind = "workflow"` assets in `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/workflows/`), eleven host-neutral role contracts
-(`kind = "subagent"` assets in `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/`), all in the `core` preset. devkit's workflow engine
+(`kind = "workflow"` assets in `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/workflows/`), five host-neutral subagent contracts
+(`kind = "subagent"` assets in `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/`) and the `roles` document asset (role files in `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/roles/`), all in the `core` preset. devkit's workflow engine
 evaluates the definitions (`CAP-DLV-workflow-orchestration`);
-`devkit sync` projects the roles into each agent host's subagent directory
+`devkit sync` projects the subagent contracts into each agent host's subagent directory
 (`CAP-DIST-agent-projections`). The
 definitions are the only source of stage order, checks, gates and returns: an executor reads them, never an ad-hoc
 sequence.
@@ -357,8 +357,8 @@ expects them and `devkit workflow list` finds both. `schema_version` is `1` in e
 
 `devkit workflow show <id>` is the authoritative list; in order (gate in parentheses):
 
-- **`sdd-session-feature`**: `intent-session`, `execute-verify`, `report-session`, `approval-session`
-  (`dev-integration`), `commit-session` (exit `lint-ci-clean`), `merge` (exit `merged`).
+- **`sdd-session-feature`**: `intent-session`, `execute-verify`, `report-session`, `commit-session` (exit
+  `lint-ci-clean`), `approval-session` (`dev-integration`), `merge` (exit `merged`).
 - **`sdd-session-bugfix`**: `intent-session`, `reproduce-session`, then the stages of `sdd-session-feature` from
   `execute-verify` on.
 - **`sdd-spec-feature`**: `intent`, `specify`, `build-verify`, `review-refine`, `living-spec-draft`,
@@ -501,7 +501,7 @@ A role returns `status` (`completed`, `needs_input`, `failed`), `summary`, `find
 
 ### 4.6 Role Contracts
 
-`CAP-DLV-delivery-roles` owns the eleven role contracts (§4.1), reusable lifecycle executor (§4.1.1), one-shot activity
+`CAP-DLV-delivery-roles` owns the five subagent contracts and the `roles` role files (§4.1), reusable lifecycle executor (§4.1.1), one-shot activity
 workers (§4.1.2) and worker-result inspection (§4.2). Stage assignments and review effort remain defined here.
 
 ### 4.6.1 Reusable lifecycle execution
@@ -525,7 +525,7 @@ workers (§4.1.2) and worker-result inspection (§4.2). Stage assignments and re
 | `devkit workflow bind --unit <dir> --workflow <id>` | Bind an unbound unit, or change its workflow. |
 | `devkit workflow validate` | Validate definitions; `SHARED_STAGE_MISMATCH` across definitions. |
 | `devkit workflow list` | List units of every layout. |
-| `devkit workflow envelope worker\|answer\|resolution --unit <dir> ...` | A run's record (`--stage` and `--effort` always; `--questions-file`, `--problem`, `--tried`, `--recovery`), its answers (`--answers-to`, `--answers-file`, `--settle`) or a fix (`--resolves`). |
+| `devkit workflow envelope worker\|answer\|resolution --unit <dir> ...` | A run's record (`--stage` and `--effort` always; `--scope-extensions-file`, `--questions-file`, `--problem`, `--tried`, `--recovery`), its answers (`--answers-to`, `--answers-file`, `--settle`) or a fix (`--resolves`). |
 | `devkit workflow envelope check --unit <dir> [--format json]` | Malformed envelopes and the hold: `[BLOCKED]`, `[PENDING_QUESTION]`; `blocked`, `problems`, `pending_questions` in JSON. |
 | `devkit worktree start <branch> [--no-worktree \| --existing-branch <branch> --unit <dir>]` | Start `plan-<slug>` or `dev-<slug>` in a worktree or the current checkout, or continue an existing branch after devkit-spec's attach check (a `plan-` attach refuses a rejected or `needs_decompose` proposal). |
 | `devkit worktree finish <branch>` | Clean up a branch the base already contains: remove the worktree, delete the branch when `delete_branch=yes`, and run the post-finish extension; no fetch or push. `devkit integration integrate <branch> --route local` lands a branch; `--merge` refuses with `WORKTREE_MERGE_RETIRED`. |

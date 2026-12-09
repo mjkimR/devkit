@@ -219,8 +219,8 @@ After editing shared policy, run `uv run devkit sync`; use `uv run devkit sync -
 ### Commented Template
 
 A selection command that creates `config.toml`, and `devkit config template` for an existing one, write commented managed-scope and update-policy keys, the
-tables installed engines register for the reserved names (with `devkit-agt`: workflow and worktree settings), and
-the registered tables of installed tools. Values show defaults; settings unset by default show marked examples:
+tables installed engines register for the reserved names (with `devkit-agt`: gate, maintenance-history, workflow
+and worktree settings), and the registered tables of installed tools. Values show defaults; settings unset by default show marked examples:
 
 ```toml
 schema = 1
@@ -238,6 +238,24 @@ schema = 1
 [presets]
 spec = "core"
 
+## pre-commit gate, on by default: Check the staged tree against the project's rules (devkit rules check --staged).
+# [gates.settings.rules-check]
+#   enabled = true  # boolean; false turns the gate off
+
+## pre-commit gate, on by default: Run the project's verification commands (format, lint, type check, tests) ...
+# [gates.settings.verify-commands]
+#   enabled = true  # boolean; false turns the gate off
+#   commands = []  # array of strings; Shell commands run in order from the repository root; empty skips the gate
+
+## commit-msg gate, on by default: Refuse a commit message that is blank (whitespace only above any scissors line).
+# [gates.settings.message-nonempty]
+#   enabled = true  # boolean; false turns the gate off
+
+## Maintenance history destination inputs only.
+# [maintenance.history]
+#   repository = "owner/repo"  # example; string; credential-free owner/repo; defaults to origin
+#   branch = "maintenance-history"  # string; dedicated history branch; grants no publication authority
+
 ## Workflow approval gates: names come from workflow definitions; the gate below is an example.
 # [workflow.approvals]
 #   integration = "ask"  # ask | auto | off; approve integrating the change into the base
@@ -250,6 +268,7 @@ spec = "core"
 # [worktree]
 #   pull_request = "auto"  # "auto" | "required"; required refuses local integration
 #   delete_branch = true   # boolean; delete the merged branch with git branch -d
+#   merge = "no-ff"        # "no-ff" | "ff-only"; no-ff: a merge commit per task
 #   setup = "uv sync"      # example; string; unset: no setup command
 #   stale_after = "14d"    # "<N>d" | "<N>w"; idle plan-*/dev-* branches are reported
 
@@ -275,10 +294,12 @@ spec = "core"
 - **Reserved tables**: a package registers a callable under the `devkit.config_tables` entry-point group, named
   after a reserved top-level table, returning `list[devkit_dist.features.project.services.config_template.TemplateTable]` with paths below that table. devkit
   renders them after the project's tables and before tool tables, in entry-point name order and without an intro
-  line. `devkit-agt` registers `workflow` (`[workflow.approvals]` with the gate name `integration` at `ask`,
+  line. `devkit-agt` registers `gates` (one `[gates.settings.<id>]` table per built-in gate at its defaults),
+  `maintenance` (`[maintenance.history]` with `branch = "maintenance-history"`; `repository` is marked as an example),
+  `workflow` (`[workflow.approvals]` with the gate name `integration` at `ask`,
   `[workflow.stages]` with `collect-feedback` at `on`: representative names, not a fixed schema) and `worktree`
-  (`pull_request = "auto"`, `delete_branch = true`, `stale_after = "14d"`, no setup command; `setup = "uv sync"` is
-  marked as an example), so each template lives with the engine that applies it and a standalone `devkit-dist`
+  (`pull_request = "auto"`, `delete_branch = true`, `merge = "no-ff"`, `stale_after = "14d"`, no setup command;
+  `setup = "uv sync"` is marked as an example), so each template lives with the engine that applies it and a standalone `devkit-dist`
   template shows no harness table. With `devkit-agt` installed these tables render right after the project's tables
   and before any `[tool.*]` table, in the order and text shown above (`ADR-package-ownership-and-release-version`). See `CAP-DLV-workflow-orchestration` and `CAP-WT-task-worktrees` for their
   behavior.

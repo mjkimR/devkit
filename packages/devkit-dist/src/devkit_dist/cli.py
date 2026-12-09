@@ -13,9 +13,9 @@ on the root group lists every command and therefore imports all of them.
 Installed packages mount further commands through the ``devkit.commands``
 entry-point group: the entry point name is the command name and its value the
 ``module:attribute`` of a click command (``spec = "devkit_spec.cli:cli"`` makes
-``devkit spec``). ``devkit-agt`` mounts the harness this way: ``rules``,
-``workflow``, ``gate``, ``worktree``, ``generated``, ``integration`` and
-``run``. Built-in names are reserved and always win. Entry points are read only
+``devkit spec``). ``devkit-agt`` mounts the harness this way: ``exec``, ``rules``,
+``workflow``, ``gate``, ``worktree``, ``generated``, ``integration``, ``run`` and
+``maintenance``. Built-in names are reserved and always win. Entry points are read only
 for a name that is not built in, or for the root ``--help``, so the built-in
 commands never pay for the scan. A plugin that cannot be used (its module fails
 to import, its target is not a click command, or two packages declare its

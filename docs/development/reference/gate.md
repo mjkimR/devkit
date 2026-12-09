@@ -24,7 +24,7 @@ Writing syncs install dispatchers automatically. Existing regular hooks are pres
 | `devkit gate install [--force] [--python PATH] [--format text\|json]` | Prepare dispatchers and active `20-devkit` entries, and append the commented table of every gate `<common-git-dir>/devkit.config` does not mention yet (`CAP-GATE-commit-gates`). |
 | `devkit gate uninstall [--format text\|json]` | Remove owned devkit entries; keep dispatchers for user scripts, otherwise restore preserved hooks and pre-commit's own layout, also after `pre-commit install` moved the dispatcher to `<hook>.legacy`. |
 | `devkit gate status [--format text\|json] [--strict]` | Hooks directory and `core.hooksPath`, hook states and script filenames, every gate with stage, order, effective enablement and source, configuration layers, and every problem that fails a commit (`load_gate_project`, the same `validate_gates` the stages run). Warns once with `GATE_HOOK_ENTRY_MISSING`, naming every stage that has enabled gates but no installed `20-devkit` entry, so they would not run; when `core.hooksPath` sends Git to another directory, no managed hook runs and `install` refuses, so one `GATE_HOOKS_PATH_SET` warning names every enabled gate instead, with the fix that clears the setting. Warnings leave the exit code `0`, except under `--strict`, which exits `1` on them. |
-| `devkit gate run [-q\|-v] [--strict] <stage> [hook args]` | Run one stage (`run_hook`); what the wrappers call, and how to test a stage by hand. Options go before `<stage>`; hooks set `DEVKIT_QUIET`, `DEVKIT_VERBOSE` or `DEVKIT_STRICT` instead, since Git passes no flags (`ARCH-08-1-agent-output`). |
+| `devkit gate run [-q\|-v] [--strict] <stage> [hook args]` | Run one stage (`RunHookUseCase`); what the wrappers call, and how to test a stage by hand. Options go before `<stage>`; hooks set `DEVKIT_QUIET`, `DEVKIT_VERBOSE` or `DEVKIT_STRICT` instead, since Git passes no flags (`ARCH-08-1-agent-output`). |
 
 `-w/--workspace-root` (default: the current directory) may name any existing directory inside the repository; every command, `install` and `uninstall` included, works on the work tree's top level (`devkit_dist.features.project.repositories.project.require_git_toplevel`), as a hook does. A `-w` that is not an existing directory is `ARGUMENT_INVALID`; one outside a work tree is `GIT_FAILED` (`INPUT_ERROR`).
 
@@ -124,7 +124,7 @@ packages/devkit/src/devkit_agt/features/gate/
 
 The opt-in `git-commits` bundle is not part of this module: it lives in the data-only `devkit_dist.bundles.git_commits` ([Built-in git-commits bundle](#built-in-git-commits-bundle)).
 
-`devkit gate` is a thin command line over `load_gate_project(root)` (gates, layered configuration, every problem `gate status` reports) and `run_hook(root, stage, args)` (one stage, as the hook wrapper runs it; `report.ok`, `report.problems`, `report.exit_code`). See `CAP-GATE-commit-gates`.
+`devkit gate` is a thin command line over `load_gate_project(root)` (gates, layered configuration, every problem `gate status` reports) and `RunHookUseCase().execute(root, stage, args=())` (one stage, as the hook wrapper runs it; `report.ok`, `report.problems`, `report.exit_code`). See `CAP-GATE-commit-gates`.
 
 ## Writing a gate
 

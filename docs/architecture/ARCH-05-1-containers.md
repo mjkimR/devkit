@@ -56,7 +56,7 @@ graph TD
     PkgSpec -->|Document dependency| PkgDocs
     PkgSpec -->|Harness dependency| PkgDevkit
     PkgSpec -.->|SDD commands and agent assets| DevTools
-    PkgViewer -->|Harness dependency| PkgDevkit
+    PkgViewer -->|Exact actual-version dependency| PkgDist
     PkgViewer -.->|Local read-only viewer| DevTools
 ```
 
@@ -89,8 +89,8 @@ their selected actual versions (`ADR-selective-package-versions`, `ARCH-07-deplo
 
 ### 2.2 `devkit-agt` (`packages/devkit`)
 - **Distribution Wheel**: `devkit_agt-<version>-py3-none-any.whl`
-- **CLI**: no console script; `devkit rules`, `devkit workflow`, `devkit gate`, `devkit worktree`, `devkit generated`,
-  `devkit integration` and `devkit run` mount under the `devkit` executable through `devkit.commands`
+- **CLI**: no console script; `devkit exec`, `devkit rules`, `devkit workflow`, `devkit gate`, `devkit worktree`,
+  `devkit generated`, `devkit integration`, `devkit run` and `devkit maintenance` mount under the `devkit` executable through `devkit.commands`
   (`ADR-package-ownership-and-release-version`).
 - **Contents**: The developer harness: rules engine, delivery workflows, commit gates, task worktrees, tracked
   generated files, approval-bound integration and the compact runner, with the built-in bundles `authoring` and
@@ -129,7 +129,7 @@ their selected actual versions (`ADR-selective-package-versions`, `ARCH-07-deplo
 
 ### 2.5 `devkit-spec` (`packages/devkit-spec`)
 - **Distribution Wheel**: `devkit_spec-<version>-py3-none-any.whl`
-- **CLI**: `devkit spec` (`new`, `proposal`, `policy`, `entrypoints`, `scope`, `worker`), mounted through
+- **CLI**: `devkit spec` (`new`, `proposal`, `policy`, `entrypoints`, `scope`, `worker`, `wave`), mounted through
   `devkit.commands`.
 - **Contents**: Proposals, spec bundles, delivery integration, code entrypoints (derive and apply), scope registry,
   delivery policy, worker inspection, the lifecycle rules, and the `spec` guidance bundle with its workflows,
@@ -151,7 +151,7 @@ their selected actual versions (`ADR-selective-package-versions`, `ARCH-07-deplo
 - **Contents**: the server (`devkit_viewer`) and, under `frontend/`, one Svelte Vite application whose build is
   committed under `src/devkit_viewer/static/`. It is an internal tool with no published or vendored library. Node is
   needed only to change the frontend.
-- **Dependencies**: `devkit-agt`, `devkit-core`, `devkit-dist`, `devkit-advisory` and `click`, each direct. It
+- **Dependencies**: `devkit-core`, `devkit-dist`, `devkit-advisory` and `click`, each direct. It
   consumes foundation primitives, distribution project support and `devkit.advisory`; it has no dependency on `devkit-docs` or `devkit-spec` code,
   since the page parses the documents itself.
 - **Contracts**: `CAP-VIEW-repository-viewer`, `ADR-internal-repository-viewer`.

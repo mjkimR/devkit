@@ -71,8 +71,9 @@ SCHEMA = 1
 _BARE_LF = re.compile(r"(?<!\r)\n")
 # Reserved for the engines of devkit-agt and passed through unread, so a configuration reads the same with or
 # without them: ``rules`` (``devkit_agt.features.rules``: phase overrides), ``workflow`` (``devkit_agt.features.workflow``: layout, approvals),
-# ``gates`` (``devkit_agt.features.gate``: gate settings), ``worktree`` (``devkit_agt.features.worktree``) and ``integration``
-# (``devkit_agt.features.integration``). Their commented templates come from the ``devkit.config_tables`` entry points.
+# ``gates`` (``devkit_agt.features.gate``: gate settings), ``worktree`` (``devkit_agt.features.worktree``), ``integration``
+# (``devkit_agt.features.integration``) and ``maintenance`` (``devkit_agt.features.maintenance_history``). Their
+# commented templates come from the ``devkit.config_tables`` entry points.
 RESERVED_TABLES = ("rules", "workflow", "gates", "worktree", "integration", "maintenance")
 # ``[tool.<name>]`` tables belong to whichever tool ``<name>`` is and are passed through unread, like ``[tool.*]`` in
 # ``pyproject.toml``; every other top-level key is rejected so typos are caught.

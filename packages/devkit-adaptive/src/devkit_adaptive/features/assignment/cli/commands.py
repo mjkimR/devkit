@@ -178,7 +178,7 @@ def assignment() -> None:
     help="Constraining document ID or path, repeatable; the single value none records no document",
 )
 @click.option("--depends-on", multiple=True, help="ID of an assignment this one is sequenced after, repeatable")
-@click.option("--parent", help="ID of an unclosed top-level assignment whose authority this one narrows")
+@click.option("--parent", help="ID of an unclosed assignment whose authority this one narrows")
 @click.option("--evidence", help="Recorded evidence note for resume; not verified")
 @click.option("--handoff", help="Recorded handoff note for resume; not verified")
 @click.option("--stop", help="Recorded stop condition for resume; not verified")

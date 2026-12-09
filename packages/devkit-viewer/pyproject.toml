@@ -9,7 +9,6 @@ dependencies = [
     "devkit-dist==0.1.6",
     "devkit-advisory==0.1.6",
     "click>=8.1.7",
-    "devkit-agt==0.1.7",
 ]
 
 # The command group mounted under devkit: `devkit viewer ...`.
@@ -28,7 +27,6 @@ dev = [
 devkit-core = { workspace = true }
 devkit-dist = { workspace = true }
 devkit-advisory = { workspace = true }
-devkit-agt = { workspace = true }
 
 [build-system]
 requires = ["hatchling==1.27.0"]

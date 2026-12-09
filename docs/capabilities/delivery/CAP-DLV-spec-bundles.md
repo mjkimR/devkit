@@ -177,7 +177,7 @@ Only `spec.md` has a status. Without a proposal, the problem statement is a plac
 ```python
 from devkit_spec.features.proposals import SKELETON_MARKER, CreatedSpec, create_spec, mark_skeleton, spec_files
 
-create_spec(root, "login-flow", workflow="bugfix")  # CreatedSpec: id, dir, workflow, namespace, next_command, notices
+create_spec(root, "login-flow", workflow="sdd-spec-bugfix")  # CreatedSpec: id, dir, workflow, namespace, next_command, notices
 create_spec(root, "rate-limits", namespace="api", summary="Defines request rate limits.", day=date(2026, 10, 13))
 create_spec(root, "quotas", cwd=Path.cwd())  # the namespace of cwd when --namespace is omitted
 ```

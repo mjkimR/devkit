@@ -2,7 +2,7 @@
 id: SPEC-docs-drift-sweep
 title: Documentation drift cleanup from the code-sweep docs audit
 summary: Corrects documentation, agent assets and help text that disagree with the code, aligns the viewer dashboard with the producer status vocabularies and drops the viewer's unused devkit-agt dependency.
-status: planned
+status: in-progress
 created: 2026-12-09
 related_capabilities: [CAP-VIEW-repository-viewer]
 related_usecases: []

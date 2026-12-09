@@ -212,6 +212,8 @@ e2e combinations; individual packages need no duplicate installation suites.
 | **`devkit_dist.features.host`** (dist) | Host environment discovery and lifecycle event hook dispatch. | `host status` |
 | **`devkit_agt.features.integration`** (agt) | Approval-bound integration through Host-authorized CLI operations. | `integration` |
 | **`devkit_agt.features.generated`** (agt) | Tracking and deterministic regeneration of machine-generated files. | `generated check`, `generated regen` |
+| **`devkit_agt.features.maintenance_history`** (agt) | Maintenance run records captured locally and durable history published only with explicit authority. | `maintenance history init`, `maintenance history start`, `maintenance history finish`, `maintenance history publish`, `maintenance history update`, `maintenance history list`, `maintenance history get` |
+| **`devkit_agt.features.isolated_execution`** (agt) | Native commands at fixed commits in isolated background checkouts, with persistent inspection and explicit recovery. | `exec start`, `exec list`, `exec status`, `exec logs`, `exec wait`, `exec cancel`, `exec clean` |
 
 The document wheel owns `devkit_docs/bundles/docs/bundle/`. Its auto-selected docs bundle carries shared
 instructions, document rule wrappers, templates and steering context; `devkit_spec/bundles/spec/bundle/` owns SDD

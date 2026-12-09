@@ -71,7 +71,7 @@ validation and trial.
 - **Covers**: main success scenario
 - **Given**: an SDD project that selects `adaptive-dev:agents` and `adaptive-dev:import`, its own bundle, and a pack with a database reviewer persona that fits a stated role gap.
 - **When**: the developer invokes the entry with the pack's URL and selects the recommended reviewer.
-- **Then**: the bundle gains one `document` overlay naming `swarm-verifier` with a provenance line, `uv run devkit bundle validate` and `uv run devkit sync` exit `0`, the overlay exists under `.devkit/managed/<bundle>/roles/`, no host directory holds an agent of that ID, and the effective approach is still `sdd`.
+- **Then**: the bundle gains one `document` overlay naming `swarm-verifier` with a provenance line, `uv run devkit bundle validate <bundle source>` and `uv run devkit sync` exit `0`, the overlay exists under `.devkit/managed/<bundle>/roles/`, no host directory holds an agent of that ID, and the effective approach is still `sdd`.
 
 ### Scenario 2: End without changes when nothing fits or nothing is selected
 

@@ -30,7 +30,7 @@ command = "uv lock"
 | Key | Default | Meaning |
 | --- | --- | --- |
 | `paths` | required | Patterns of the files the command owns. Conflicts in them are settled by regenerating, and `check` compares them. |
-| `command` | required | Shell command run with `sh -c` from the project root. `{devkit}` stands for the running devkit (`<python> -P -m devkit`). |
+| `command` | required | Shell command run with `sh -c` from the project root. `{devkit}` stands for the running devkit (`<python> -P -m devkit_dist`). |
 | `inputs` | `[]` | Patterns of the files the command reads. `[]` means any file, so every conflict the artifact does not own blocks `resolve` (section 3). |
 | `updates` | `[]` | Patterns of files the command also rewrites without owning them, such as a managed block inside a project-owned file. They are never seeded, but changed ones are staged. |
 | `after` | `[]` | Artifacts regenerated before this one. When one of them is regenerated, this one is regenerated after it. |

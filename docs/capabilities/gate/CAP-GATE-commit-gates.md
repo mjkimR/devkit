@@ -49,17 +49,17 @@ reproduction when pre-commit is installed. Dedicated gate status retains its tex
 ## 2. Library
 
 ```python
-from devkit_agt.features.gate import Stage, load_gate_project, run_hook
+from devkit_agt.features.gate import RunHookUseCase, Stage, load_gate_project
 
 project = load_gate_project(root)  # any directory inside the work tree; project.root is its top level
 project.validation.errors          # every registry, configuration and settings problem (what `gate status` reports)
 
-report = run_hook(root, Stage.PRE_COMMIT)            # what `devkit gate run pre-commit` runs
-report = run_hook(root, Stage.COMMIT_MSG, ["MSG"])   # args are the hook arguments Git passes
+report = RunHookUseCase().execute(root, Stage.PRE_COMMIT)            # what `devkit gate run pre-commit` runs
+report = RunHookUseCase().execute(root, Stage.COMMIT_MSG, ["MSG"])   # args are the hook arguments Git passes
 report.ok, report.problems, report.exit_code         # exit_code: the highest exit code among the problems
 ```
 
-`load_gate_project` collects problems instead of raising them; only a failed Git query raises (`GitError`, `GIT_FAILED`). `run_hook` loads the project and runs the stage with `run_stage`, so the CLI (a thin layer over these two) and a library caller cannot diverge. The steps underneath are public too: `project_registry`, `load_gates_config`, `validate_gates` and `run_stage`. `python -m devkit_agt.features.gate` is the gate CLI alone, which the wrappers exec.
+`load_gate_project` collects problems instead of raising them; only a failed Git query raises (`GitError`, `GIT_FAILED`). `RunHookUseCase().execute` loads the project and runs the stage with `run_stage`, so the CLI (a thin layer over these two) and a library caller cannot diverge. The steps underneath are public too: `project_registry`, `load_gates_config`, `validate_gates` and `run_stage`. `python -m devkit_agt.features.gate` is the gate CLI alone, which the wrappers exec.
 
 ## 2a. Built-in Gates
 

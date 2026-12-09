@@ -4,8 +4,8 @@ The devkit developer harness: repository rules, delivery workflows, commit gates
 files, approval-bound integration and compact command output, mounted under the `devkit` command line of
 [`devkit-dist`](../devkit-dist/README.md). The distribution name is `devkit-agt`; imports use the regular `devkit_agt` package. It
 depends on `devkit-dist` and `devkit-advisory` at exact inventory-selected versions (see `ARCH-07-deployment`), so installing
-`devkit-agt` installs the whole CLI: every distribution command of `devkit-dist` plus `devkit rules`,
-`devkit workflow`, `devkit maintenance history`, `devkit gate`, `devkit worktree`, `devkit generated`, `devkit integration` and `devkit run`. It
+`devkit-agt` installs the whole CLI: every distribution command of `devkit-dist` plus `devkit exec`, `devkit rules`,
+`devkit workflow`, `devkit gate`, `devkit worktree`, `devkit generated`, `devkit integration`, `devkit run` and `devkit maintenance`. It
 ships no console script of its own: its commands are `devkit.commands` plugins (`ARCH-05-3-command-plugins`).
 Requires Python 3.12 or later; runtime dependencies are `devkit-core`, `click`, `pyyaml`, `tomlkit`, `devkit-dist` and
 `devkit-advisory` (`devkit-dist` brings `devkit-cli`). The `search` extra selects `devkit-dist[search]` for dense/hybrid search.
@@ -45,6 +45,8 @@ and agent guide size rules with their playbooks, and the `agent-asset-writing` i
 | `devkit_agt.features.integration` | Approval-bound local/GitHub PR integration, verified landing and resumable cleanup | `devkit integration` | [integration reference](../../docs/development/reference/integration.md) |
 | `devkit_agt.features.generated` | Tracked generated files: settle their merge conflicts by regenerating, check and regenerate them | `devkit generated` | [generated reference](../../docs/development/reference/generated.md) |
 | `devkit_agt.features.compact` | Verification commands with the full log on disk and a bounded view for agents | `devkit run` | [compact reference](../../docs/development/reference/compact.md) |
+| `devkit_agt.features.isolated_execution` | Native commands run in the background at a fixed commit in an isolated detached checkout, with persistent evidence, waiting, cancellation and cleanup | `devkit exec` | [exec reference](../../docs/development/reference/exec.md) |
+| `devkit_agt.features.maintenance_history` | Opt-in maintenance run records captured locally and published only with explicit authority to a dedicated history branch | `devkit maintenance history` | [maintenance history reference](../../docs/development/reference/maintenance-history.md) |
 | `devkit_agt.bundles.harness`, `devkit_agt.bundles.authoring` | Data-only areas of the built-in `harness` and `authoring` bundles | none | [distribution reference](../../docs/development/reference/distribution.md) |
 
 Each wheel owns a regular package: `devkit_agt` for the harness, `devkit_dist` for distribution and `devkit_core` for shared primitives. `devkit.advisory` remains the advisory library's public namespace.
@@ -68,7 +70,7 @@ importing feature implementations; authoring rule files use the public harness r
 The repository `devkit-dev` architecture rule checks layering; package tests verify namespace, entry points and bundle isolation. Transports depend on use cases, services depend on repositories
 and models, and feature dependencies remain explicit. `compact` and `worktree` are independent harness features;
 `rules` and `generated` use `compact`; `workflow` uses `rules`; `gate` uses `rules` and `compact`; `integration` uses
-`worktree` and distribution host contracts. The rule context currently constructs its default workspace cache; that exact repository edge is documented in the repository architecture rule.
+`worktree`, `generated` and the distribution `project` feature; `isolated_execution` uses `worktree`; `maintenance_history` uses `rules` and `worktree`. The rule context currently constructs its default workspace cache; that exact repository edge is documented in the repository architecture rule.
 
 The shared CLI conventions (`-w/--workspace-root`, `--format`, exit codes) and the documentation index are in
 `ARCH-01-introduction-and-goals`.

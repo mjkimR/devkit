@@ -34,7 +34,7 @@ language before consuming the exact URI. Cloud CLI's local store cannot share ac
 
 ## Adapter authoring
 
-Declare `[project.entry-points."devkit_dist.features.shared.adapters"]` with `my-adapter = "my_package:factory"`.
+Declare `[project.entry-points."devkit.shared.adapters"]` with `my-adapter = "my_package:factory"`.
 The factory accepts the service-owned RepositoryContext and returns a SharedArtifactAdapter whose adapter_id
 matches its entry-point name. Expose a nonempty authorized repository_namespace. Never use a caller's repository
 name as credentials. Implement put/get/list/sweep with the domain's immutable, bounded, expiry and error semantics;

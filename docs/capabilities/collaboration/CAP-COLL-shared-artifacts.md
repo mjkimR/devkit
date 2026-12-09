@@ -77,7 +77,7 @@ accompany results. Linked callers SHOULD compare adapter/namespace.
 
 ## Public extensions
 
-Installed devkit_dist.features.shared.adapters entry points name factories accepting RepositoryContext and returning
+Installed devkit.shared.adapters entry points name factories accepting RepositoryContext and returning
 SharedArtifactAdapter. Built-in local is reserved. IF an adapter is duplicate, unknown, unloadable or malformed,
 THEN resolution MUST fail with SHARED_ADAPTER_UNAVAILABLE, without fallback. Backend advisory codes MUST be
 preserved, and continuation tokens are opaque to the adapter boundary. Public input/result types and the reusable

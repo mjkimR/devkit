@@ -81,8 +81,8 @@ The page is one application with a repository picker and a label for the checked
   repository has none (§4.3).
 - **Proposals** and **Specs**: `docs/proposals/PROP-*/proposal.md` and `specs/<YYYY-MM>/<bundle>/spec.md`, with their
   bundle files, filters and task progress.
-- **로드맵**: global and namespace milestones in the registered working tree (§5).
-- **파일 탐색**: the repository working tree, with Markdown, frontmatter and Mermaid rendering.
+- **Roadmap**: global and namespace milestones in the registered working tree (§5).
+- **Files**: the repository working tree, with Markdown, frontmatter and Mermaid rendering.
 
 Documents are parsed in the browser, so the server never runs a repository's own devkit and repositories pinning
 different `devkit-docs` versions are all readable. A document with unknown kinds or fields renders like any other; one
@@ -93,7 +93,7 @@ shown. Rendered Markdown and SVG pass through DOMPurify.
 
 - **Selective reads**: WHEN a local dashboard section opens, it MUST list frontmatter only for global and namespace milestone files matching §5, `docs/proposals/PROP-*/proposal.md` anchors, or non-README Markdown below any `feedback/` directory within `docs/` or `specs/`. Check: `tests/integration/features/browse/test_worktree.py` and `tests/integration/features/browse/test_namespace_roadmap.py`.
 - **All eligible cards**: WHEN a section opens, it MUST list frontmatter once through `dashboardList`, read the body of every eligible entry and display all of them; there is no body paging, Load more or per-page Retry. Check: `frontend/src/features/dashboard/loading.test.ts` and `frontend/src/features/dashboard/DashboardView.test.ts`.
-- **Ordering**: A section MUST display its cards in this order: milestones by active then planned; proposals by review, draft then accepted; open feedback by critical, blocked, workaround then friction, followed by unknown severities. Each group sorts by ID, then path to resolve ties. Check: `frontend/src/features/dashboard/loading.test.ts`.
+- **Ordering**: A section MUST display its cards in this order: milestones by active then planned; proposals by reviewing, draft then accepted; open feedback by critical, blocked, workaround then noise, followed by unknown severities. Each group sorts by ID, then path to resolve ties. Check: `frontend/src/features/dashboard/loading.test.ts`.
 - **Partial failure**: IF some body reads of a section fail, THEN the section MUST show the cards that read successfully and each failed path with its error, and its count MUST include the failed entries; Refresh is the retry. Check: `frontend/src/features/dashboard/loading.test.ts` and `frontend/src/features/dashboard/DashboardView.test.ts`.
 - **Independent sections**: WHEN a section finishes, the dashboard MUST display its cards without waiting for other sections. Pending and failed sections MUST show loading or error state with an unknown count instead of a successful empty state. Check: `frontend/src/features/dashboard/DashboardView.test.ts`.
 - **No dashboard cache**: Each dashboard load MUST list and read its sections again; the viewer keeps no dashboard list or page cache. Full document indexes and roadmap results remain reusable for 30 seconds after their successful completion for the same source identity and branch, and each source retains at most eight purpose entries. Aborted scans MUST NOT be cached. Check: `frontend/src/features/dashboard/DashboardView.test.ts` and `frontend/src/features/roadmap/RoadmapView.test.ts`.

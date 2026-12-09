@@ -20,9 +20,9 @@ execution, SDD models or approval policy inside an adapter. Quick reference: [re
 
 ## 1. Boundaries
 
-- `host/hooks`: host-neutral `HookDefinition`, `HookEvent` and `HookResponse` contracts.
-- `host/adapters/codex`: Codex CLI event capabilities, command registration and native response rendering.
-- `host/runner`: receipt-bound dispatch to the `devkit_dist.features.host.handlers` entry-point group.
+- `host/models/hooks`: host-neutral `HookDefinition`, `HookEvent` and `HookResponse` contracts.
+- `host/repositories/adapters/codex.py`: Codex CLI event capabilities, command registration and native response rendering.
+- `host/usecases/runner.py`: receipt-bound dispatch to the `devkit.host.handlers` entry-point group.
 - `distribution`: manifest validation, selection, overrides, shared-file planning, receipt, transaction and removal.
 
 Among features, `host` MUST depend only on `devkit_dist.features.project` (`RULE-architecture`). `distribution` MAY depend on `host`. No service is required to import

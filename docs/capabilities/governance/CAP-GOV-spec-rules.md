@@ -19,7 +19,7 @@ created_at: 2026-10-13
 
 ## 1. Summary
 
-Fifteen deterministic rules keep the Living Spec and the feature specs consistent: the `docs` bundle ships the ten
+Sixteen deterministic rules keep the Living Spec and the feature specs consistent: the `docs` bundle ships the eleven
 document rules and the `spec` bundle the five spec lifecycle rules. `devkit sync` deploys them with each bundle's `core`
 preset, and devkit's rule engine runs them beside its own rules:
 `devkit rules check` (whole workspace or named targets), `check --staged` (the commit gate), `check --ci --base <ref>`
@@ -96,8 +96,8 @@ commit.
    relation-field prefixes from the kind definition table (`CAP-DOCS-document-model` section 3.2) when they run; rule
    codes, messages and remediations do not depend on where a fact is kept. A Living Spec kind without a path grammar
    in `RULE-id-convention`, an area-scoped kind whose grammar sets no area, or an identifier target without a path
-   remediation MUST fail the run as a rule execution error (`RULES_RUN_FAILED`, raised from `KindTableError`) instead
-   of being checked under another kind's rule.
+   remediation MUST fail the run as a rule execution error (`RULES_EXECUTION_FAILED`, raised from `KindTableError`;
+   `RULES_RUN_FAILED` from callers that wrap the run) instead of being checked under another kind's rule.
 9. **Tuning**: a project tunes phases, severities, exclusions and settings in `[rules]` of `.devkit/config.toml`
    (devkit's), for example `[rules.phase_overrides]` to move `RULE-document-summary` to `hygiene` while summaries are
    written, and `[rules.settings.RULE-document-summary] max_length`.
@@ -564,7 +564,7 @@ integration (`ADR-rule-markers`, `ADR-bare-planned-markers`).
 | `devkit rules explain <RULE-id>` | Prints the rule's phase, severity, effective settings and its guide. |
 
 Violations use devkit's `[VIOLATION: <RULE-id> severity= file= line= status= message= remediation= guide=]` sentinel, where `status` is
-`open` or `fixable` and `guide` is the deployed guide path.
+`open`, `fixable`, `fixed` (after a fix) or `consider` (a notice-severity finding) and `guide` is the deployed guide path.
 
 ### 4.2 Configuration
 
@@ -628,7 +628,7 @@ Milestone membership is a scalar existing MS ID on proposal anchors only; legacy
 
 ## Lifecycle applicability during adaptive development
 
-The ten docs rules keep their existing judgments under both approaches. In adaptive development, the five spec lifecycle
+The eleven docs rules keep their existing judgments under both approaches. In adaptive development, the five spec lifecycle
 rules (`task-coverage`, `spec-lifecycle`, `spec-progress`, `reconcile-contract`, `proposal-boundaries`) apply to explicitly
 SDD workflow-bound ownership, including prior snapshot anchors for changed/deleted bindings and companions.
 Unbound current adaptive-development documents acquire no SDD lifecycle obligation. A rule with no applicable retained Unit

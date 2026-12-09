@@ -104,9 +104,9 @@ on `exc.code` or the class, never on the message. Problems the library
 collects rather than raises are instances of the same classes:
 `EnvelopeFormatError` and `DecisionRecordError` (with the unit-relative
 `file`), validation's `DefinitionProblem`s (with `where`), and the
-`DefinitionError`, `WorkflowAssetMissingError`, `PluginError` and
-`SharedStageMismatchError` entries of `Workspace.discovery_errors`,
-`load_plugin_checks` and `ValidationReport`. Their `to_dict()` is the JSON
+`DefinitionError`, `WorkflowAssetMissingError` and
+`SharedStageMismatchError` entries of `Workspace.discovery_errors`
+and `ValidationReport`. Their `to_dict()` is the JSON
 form the CLI prints under `errors`.
 
 ```python
@@ -126,7 +126,7 @@ The main calls:
 
 | Call | Purpose |
 | --- | --- |
-| `Workspace(root=None, *, lint=lint_with_rules, ancestor=is_ancestor, invocation=None)` | Load `[workflow]` configuration; the receipt, definitions, roles and plugins load lazily, once. `invocation` (the CLI passes the arguments after `devkit workflow`) lets `ANCHOR_AMBIGUOUS` list the exact command to rerun per candidate anchor. |
+| `Workspace(root=None, *, lint=lint_with_rules, ancestor=is_ancestor, invocation=None)` | Load `[workflow]` configuration; the receipt, definitions and roles load lazily, once. `invocation` (the CLI passes the arguments after `devkit workflow`) lets `ANCHOR_AMBIGUOUS` list the exact command to rerun per candidate anchor. |
 | `ws.resolve_unit(unit, workflow=None, *, anchor=None) -> UnitRef` | Unit directory, anchor, binding and the workflow to evaluate against; `anchor` resolves `ANCHOR_AMBIGUOUS`. |
 | `ws.unit_scope(unit, *, anchor=None) -> UnitScope` | Unit directory, anchor, binding and the bound (else default) workflow id, without loading the definition, except to read the id of a default given as a `.md` path (what the envelope authoring commands use). |
 | `ws.bind_unit(unit, workflow=None, *, anchor=None) -> UnitRef` | `bind`: record the workflow ID in the anchor, keeping the history. A `workflow` path that is not the discovered definition of its id raises `WorkflowNotBindableError` (also from `create_unit`). |

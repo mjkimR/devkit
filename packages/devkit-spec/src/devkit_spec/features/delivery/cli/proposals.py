@@ -22,8 +22,8 @@ Text output (paths are relative to the workspace root):
 - ``accept-plan`` (the composed acceptance) and ``handoff --effort`` print through ``_echo_composed``: the success
   kind, ``<KIND>_STOPPED`` after partial effects (exit ``1``), or the refusal itself (exit ``2``). A composed
   acceptance that integrated adds ``target_sha=`` (the merged target), ``landed_sha=`` and the delivery provider's
-  ``disclosure=``. ``handoff --effort`` and ``accept-plan --mode accept_and_handoff`` add ``commit=``: the handoff's
-  own commit, ``-`` when none landed (``SPEC_HANDOFF_COMMIT_REFUSED``).
+  ``verification=``; ``accept-plan --mode accept_and_handoff`` adds ``handoff=not_started``. ``handoff --effort``
+  adds ``commit=``: the handoff's own commit, ``-`` when none landed (``SPEC_HANDOFF_COMMIT_REFUSED``).
 - ``check``: ``[PROPOSAL: <id> path= status=draft editable=yes]`` when Backlog may edit, split or delete the proposal;
   ``SPEC_PROPOSAL_IN_PLANNING`` (exit ``1``) while its ``plan-<slug>`` exists or once it left ``draft``.
 - ``handoff``: ``[HANDOFF: <proposal id> spec= dir= workflow=]`` (with ``dev_effort=`` when the proposal declared it),

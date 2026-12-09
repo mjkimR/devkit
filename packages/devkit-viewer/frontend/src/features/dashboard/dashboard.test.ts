@@ -68,7 +68,7 @@ describe('extractDashboardData', () => {
 				path: 'docs/proposals/PROP-feature-a/proposal.md',
 				meta: {
 					id: 'PROP-feature-a',
-					status: 'review',
+					status: 'reviewing',
 					task_kind: 'refactor',
 					summary: 'Feature A under review'
 				},
@@ -88,57 +88,42 @@ describe('extractDashboardData', () => {
 		const result = extractDashboardData(docs);
 		expect(result.proposals.totalCount).toBe(3);
 		expect(result.proposals.activeCount).toBe(2);
-		// Review before draft
+		// Reviewing before draft
 		expect(result.proposals.active[0].id).toBe('PROP-feature-a');
-		expect(result.proposals.active[0].status).toBe('review');
+		expect(result.proposals.active[0].status).toBe('reviewing');
 		expect(result.proposals.active[0].slug).toBe('feature-a');
 		expect(result.proposals.active[1].id).toBe('PROP-feature-b');
 		expect(result.proposals.active[1].status).toBe('draft');
 	});
 
 	it('extracts and sorts feedback by severity', () => {
+		const feedback = (id: string, severity?: string, status = 'open'): RepositoryDocument => ({
+			path: `specs/2026-10/unit-1/feedback/${id}.md`,
+			meta: severity ? { id, status, severity } : { id, status },
+			body: `${id} details`,
+			raw: '',
+			title: id
+		});
 		const docs: RepositoryDocument[] = [
-			{
-				path: 'specs/2026-10/unit-1/feedback/fb-low.md',
-				meta: {
-					id: 'FB-low',
-					status: 'open',
-					severity: 'friction',
-					target: 'skill.md'
-				},
-				body: 'Friction details',
-				raw: '',
-				title: 'Friction item'
-			},
-			{
-				path: 'specs/2026-10/unit-1/feedback/fb-crit.md',
-				meta: {
-					id: 'FB-crit',
-					status: 'open',
-					severity: 'critical',
-					target: 'core.py'
-				},
-				body: 'Critical blocker details',
-				raw: '',
-				title: 'Critical issue'
-			},
-			{
-				path: 'specs/2026-10/unit-1/feedback/fb-resolved.md',
-				meta: { id: 'FB-resolved', status: 'resolved', severity: 'critical' },
-				body: '',
-				raw: '',
-				title: 'Resolved issue'
-			}
+			feedback('FB-missing'),
+			feedback('FB-noise', 'noise'),
+			feedback('FB-workaround', 'workaround'),
+			feedback('FB-blocked', 'blocked'),
+			feedback('FB-crit', 'critical'),
+			feedback('FB-resolved', 'critical', 'resolved')
 		];
 
 		const result = extractDashboardData(docs);
-		expect(result.feedback.totalCount).toBe(3);
-		expect(result.feedback.openCount).toBe(2);
-		// Critical before friction
-		expect(result.feedback.open[0].id).toBe('FB-crit');
-		expect(result.feedback.open[0].severity).toBe('critical');
-		expect(result.feedback.open[1].id).toBe('FB-low');
-		expect(result.feedback.open[1].severity).toBe('friction');
+		expect(result.feedback.totalCount).toBe(6);
+		expect(result.feedback.openCount).toBe(5);
+		// critical, blocked, workaround, noise, then a missing severity as unknown
+		expect(result.feedback.open.map((f) => [f.id, f.severity])).toEqual([
+			['FB-crit', 'critical'],
+			['FB-blocked', 'blocked'],
+			['FB-workaround', 'workaround'],
+			['FB-noise', 'noise'],
+			['FB-missing', 'unknown']
+		]);
 	});
 });
 

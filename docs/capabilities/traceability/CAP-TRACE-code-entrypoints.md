@@ -305,7 +305,7 @@ The path contract lives in devkit-docs: `normalize`, `covers`, `overlaps` in `de
 `entrypoint_bearing` in `devkit_docs.features.governance.services.entrypoint_paths` (which
 maps every `docs/packages/<name>/` through `devkit_docs.features.documents.services.namespaces.living_path`, registered or not, so it needs no
 configuration). `devkit_spec.features.entrypoints`: `load_bundle`, `parse_boundaries` (inputs); `derive`, `aggregate`, `select`, `exclude`,
-`classify_boundary`, `declared_entrypoints`, `fold_by_directory_selectors`, `adopt_nested_selectors`,
+`classify_boundary`, `fold_by_directory_selectors`, `adopt_nested_selectors`,
 `unmatched_selectors` (pairs); `feedback_file` (whether a path
 names a spec bundle's feedback file, `specs/**/feedback/<name>.md`: derivation skips it as `excluded-tree`, and only
 scope collection takes one of another bundle, `CAP-COLL-work-scope-registry`); `apply`, `collapse`, `set_entrypoints` (writing). Libraries never
