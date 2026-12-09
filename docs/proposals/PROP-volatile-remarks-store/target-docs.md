@@ -61,8 +61,9 @@ Section 3 rule drafts (base: q1 option (c), recommended):
    `CAP-DOCS-document-lookup#area-rollup` selects); a command naming remark IDs and the hygiene extension MUST read
    the remarks of every docs root of the workspace.
 5. **Remark identity**: a remark ID MUST be `<UTC timestamp YYYYMMDDTHHMMSSZ>-<8 lower-case hex>-<slug>`, its file
-   stem; its slug MUST be unique among the remarks of its area across every docs root; its frontmatter MUST NOT
-   declare `id` or `reconcile_id`.
+   stem, unique through its timestamp and hex part; its frontmatter MUST NOT declare `id` or `reconcile_id`. Slug
+   uniqueness is only the add-time refusal of the **Write validation** draft: readers MUST accept two remarks of one
+   area that share a slug (as after merging parallel worktrees).
 6. **Remark fields**: the frontmatter MUST hold `kind` (`caveat`, `unverified`, `diagnostic` or `boundary`),
    `targets` (one or more document or rule IDs), `anchors` (zero or more `{path, digest}`), `renewals` (an integer,
    starting at `0`) and `created_at`, and MAY hold `valid_while` (one line) and `tracked_by` (one document ID); the
@@ -80,7 +81,10 @@ Section 3 rule drafts (base: q1 option (c), recommended):
 10. **Renew**: WHEN `devkit docs remarks renew REMARK-ID... [--dry-run]` runs, it MUST replace each named remark's
     anchor digests with their current digests, add `1` to `renewals`, write a handed-off `PROP-<slug>` reference as its
     `SPEC-<slug>` (the **Handed-off proposal IDs** draft) and print `[REMARK_RENEWED: <remark-id> renewals= path=]`
-    per remark (`dry_run=yes` and no write under `--dry-run`); `renewals` counts re-verifications.
+    per remark (`dry_run=yes` and no write under `--dry-run`); `renewals` counts re-verifications. `renew` MUST
+    re-validate each named remark's stored anchors and targets by the **Write validation** draft: a missing or invalid
+    anchor or an unresolved target is `REMARK_INPUT_INVALID` naming it, fixed by a hand edit of the remark before
+    renew.
 11. **Write validation**: IF the area of an `add` is carried by no indexed document
     (`CAP-DOCS-document-lookup#unknown-area`), THEN it MUST write nothing and exit `2` with `DOCS_AREA_UNKNOWN`; IF a
     target or `tracked_by` ID resolves to no document or rule, an anchor fails the **Anchor digests** rule, a kind or
@@ -106,8 +110,9 @@ Section 3 rule drafts (base: q1 option (c), recommended):
     only `SPEC-<slug>` by the same mapping `RULE-document-reference` applies.
 16. **Signals never block**: signals MUST NOT change any exit code, also under `--strict`, and MUST NOT modify, move or
     delete a remark.
-17. **Authored resolution**: a remark MUST be edited, moved or resolved only by an authored change of its file, a
-    deletion resolving it, committed by its author.
+17. **Authored resolution**: a remark's body, its fields other than anchor digests and `renewals`, its location and
+    its deletion (which resolves it) MUST change only by an authored change of its file committed by its author; among
+    devkit commands only `devkit docs remarks` writes remark files.
 18. **Remark hygiene**: devkit-docs MUST register the `devkit.hygiene` extension `docs-remarks`, which reports one
     `REMARK_SIGNAL` notice per signal of every remark and one `REMARK_INVALID` warning per invalid remark file
     (`CAP-GOV-evaluation-lifecycle`); `REMARK_SIGNAL` is a `NOTICE` and never changes the exit code, also under
@@ -139,6 +144,9 @@ Changes under q1 option (a), the exported sheet (pending q1; q2 applies only her
 - New **Stale input**: IF an entry's expected digest differs from the remark file's current digest, its remark no
   longer exists, or an `add` names a slug its area already holds, THEN `apply` MUST write nothing and exit `2` with
   `REMARK_INPUT_STALE` naming every stale entry.
+- In `apply`, an `add` whose slug its area already holds and an operation on a remark that no longer exists are
+  `REMARK_INPUT_STALE` (the **Stale input** clause); the slug and renew-ID clauses of draft 11 cover only the `add` and
+  `renew` commands.
 - New **Partial apply**: IF a write fails after an earlier write of the same run succeeded, THEN `apply` MUST stop,
   print the sentinels of the operations already applied, and exit `1` with `REMARK_APPLY_FAILED` naming the failed
   operation; a rerun of the same input then reports every applied entry, `add` included, as stale and changes

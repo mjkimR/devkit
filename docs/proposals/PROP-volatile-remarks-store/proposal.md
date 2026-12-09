@@ -1,12 +1,12 @@
 ---
 id: PROP-volatile-remarks-store
-title: Decoupled Volatile Remarks with Drift Signals and Scrub/Apply Editing
-summary: "Stores volatile remarks as id-less per-item files outside the document index with digest-based drift and other non-blocking signals, adds devkit docs remarks add/list/scrub/apply, and adds the opt-in remark layer of devkit docs area."
+title: Decoupled Volatile Remarks with Drift Signals
+summary: "Stores volatile remarks as id-less per-item files outside the document index with digest-based drift and other non-blocking signals, adds devkit docs remarks add/list/renew (scrub/apply pending a Planning question), and adds the opt-in remark layer of devkit docs area."
 status: reviewing                     # draft | reviewing | accepted
 created_at: 2026-12-09
 target_area: capabilities/documents/
 priority: medium                      # critical | high | medium | low
-size: L                               # advisory estimate, gates nothing: S | M | L | XL (dependent waves)
+size: M                               # L under q1 option (a); advisory estimate, gates nothing: S | M | L | XL (dependent waves)
 depends_on: [SPEC-area-status-rollup-and-adr-traces]
 planning_effort: high                 # low | medium | high (hint for Planning)
 dev_effort: high                      # low | medium | high (hint for Development)
@@ -30,7 +30,7 @@ decomposed_from: PROP-area-status-and-volatile-remarks
 workflow: sdd-proposal
 ---
 
-# [PROP-volatile-remarks-store] Decoupled Volatile Remarks with Drift Signals and Scrub/Apply Editing
+# [PROP-volatile-remarks-store] Decoupled Volatile Remarks with Drift Signals
 
 This proposal carries Stage 3 (decoupled atomic volatile remarks) of the three-stage design proposal of 2026-12-09.
 The user decided in Backlog to split Stage 3 into its own proposal; Stages 1 and 2 landed as
@@ -70,10 +70,10 @@ hints and short-lived cross-cutting warnings. Both naive storage models fail und
 
 Area status visibility and transient operational memory are separate concerns with different update frequencies and
 conflict profiles. `devkit docs area` derives area status; this proposal adds the transient memory as one small id-less
-file per remark outside the document index, anchored to files by content digest, reviewable one area at a time through
-an exported sheet and updatable by agents through structured operations.
+file per remark outside the document index, anchored to files by content digest, listed and renewed one area at a time
+(and, under q1 option (a), reviewed through an exported sheet and updated by agents through structured operations).
 
-## 2. Technical Spike Questions (settled in Planning)
+## 2. Technical Spike Questions (settled in Planning except Q4, which waits on q1 and q2)
 
 - **Q1 (storage, schema, index boundary)**: `<docs-root>/remarks/<area>/<remark-id>.md`, id-less, excluded from the
   index; every ID a remark names is checked by the remarks feature (Planning decisions 1, 2 and 8).
@@ -81,8 +81,8 @@ an exported sheet and updatable by agents through structured operations.
   `PADR-volatile-remark-store`).
 - **Q3 (razor line)**: the **Remark admission** draft for CAP-DOCS-volatile-remarks (new), a glossary term and one
   feedback-sweep routing line (Planning decision 9).
-- **Q4 (scrub grammar and resolve)**: an exported review sheet applied by `apply` (open question q1); `resolve`
-  semantics (open question q2).
+- **Q4 (scrub grammar and resolve)**: open, conditional on q1: no scrub under the recommended option (c), an exported
+  review sheet applied by `apply` under option (a); `resolve` semantics under (a) are open question q2.
 - **Q5 (drift cost)**: content digests, no Git, no time budget (Planning decision 3).
 
 ## 3. Proposed Design & Impact
@@ -211,7 +211,7 @@ devkit docs remarks apply --file PATH [--dry-run] [--format text|json]
    `REMARK_APPLY_FAILED`. A rerun then reports every applied entry, adds included, as stale and changes nothing
    (challenger-02 #4, #11).
 7. **No promote directive**: a lasting caveat is written into its durable home by the author, and the remark is then
-   resolved with a reason citing that ID; `promotion-candidate` flags the case. `renewals` counts re-verifications;
+   resolved (an authored deletion, or under q1 option (a) a `resolve` with a reason citing that ID); `promotion-candidate` flags the case. `renewals` counts re-verifications;
    the threshold 3 is provisional and has no configuration key (challenger-01 #11).
 8. **IDs checked by the remarks feature only**: target and `tracked_by` IDs are validated at write; backticked body
    IDs are never validated at write (challenger-02 #5); all three are reported later as the non-blocking `unresolved`

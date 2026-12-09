@@ -1,7 +1,7 @@
 ---
 id: PADR-volatile-remark-store
 title: Volatile remark store outside the document index
-summary: Keeps each volatile remark as one id-less file under <docs-root>/remarks/<area>/, outside the document index, written only by devkit docs remarks, with drift computed from recorded anchor content digests.
+summary: Keeps each volatile remark as one id-less file under <docs-root>/remarks/<area>/, outside the document index, edited by its author and, among devkit commands, written only by devkit docs remarks, with drift from recorded anchor content digests.
 proposal: PROP-volatile-remarks-store
 supersedes: [ADR-area-rollup]
 status: draft
@@ -29,8 +29,8 @@ a file today, and `ADR-archive-moves-by-author` rests on the Living Spec registr
 
 ## 3. Considered Options
 
-- **A. One id-less file per remark under `<docs-root>/remarks/<area>/`, excluded from the index, written by
-  `devkit docs remarks`, drift from recorded anchor digests** (selected).
+- **A. One id-less file per remark under `<docs-root>/remarks/<area>/`, excluded from the index, edited by its author
+  and, among devkit commands, written only by `devkit docs remarks`, drift from recorded anchor digests** (selected).
 - **B. As A, with drift from `git diff <verified_at>..HEAD -- <anchors>`**: needs Git reads, a time budget, a partial
   result and a shallow-clone fallback, and stores a commit SHA per remark.
 - **C. As A, under a separate top-level `devkit remarks` command group**: a second command root for one document
@@ -46,7 +46,7 @@ Living Spec document read-only.
 
 - Each remark is one id-less Markdown file at `<docs-root>/remarks/<area>/<remark-id>.md`. → CAP-DOCS-volatile-remarks (new) the **Remark location** draft and the **Remark identity** draft (MUST)
 - Remark files are never documents. → `CAP-DOCS-document-model` the **Index exclusions** draft (MUST)
-- Only `devkit docs remarks add` and `renew` write remark files, and a remark is resolved by an authored deletion (pending q1: under its option (a), `apply` writes and resolves too and `scrub` writes only its sheet). → CAP-DOCS-volatile-remarks (new) the **Remark writes** draft (MUST)
+- Only `devkit docs remarks add` and `renew` write remark files, and a remark is resolved by an authored deletion (pending q1: under its option (a), `apply` writes and resolves too and `scrub` writes only its sheet). → CAP-DOCS-volatile-remarks (new) the **Remark writes** draft and the **Authored resolution** draft (MUST)
 - Drift compares recorded anchor digests (CRLF normalized for text) with current file content; no Git read. → CAP-DOCS-volatile-remarks (new) the **Remark signals** draft (MUST)
 - Signals never block and never change a remark. → CAP-DOCS-volatile-remarks (new) the **Signals never block** draft (MUST)
 - The area rollup reads remarks only under `--with-remarks`. → `CAP-DOCS-document-lookup` the **Area remarks** draft (MUST)
