@@ -1,0 +1,29 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-08T23:24:29.845510Z'
+status: completed
+summary: reconcile-reviewer (generic reviewer subagent carrying the role, emulated) confirmed the 43 targets equal the changed docs, README and guide files, the dashboard and viewer-dependency reflections agree with code, formal_docs reasons hold and no delivered planned marker remains; two P3
+findings:
+- issue: The new decision has no incoming ref from the architecture document that restates it; ARCH-05-1-containers §2.6 Contracts names only CAP-VIEW and ADR-internal-repository-viewer
+  evidence: docs/architecture/ARCH-05-1-containers.md:157; docs/decisions/2026-12/20261209-viewer-without-harness-dependency.md:36-37
+  failure_condition: A reader of the container view cannot find the decision behind the shorter dependency list
+  suggested_action: Add ADR-viewer-without-harness-dependency to the §2.6 Contracts line
+  resolution: open
+  severity: P3
+- issue: formal_docs.operations names only OPS-assignment-attention-routing, not the OPS documents whose subjects the change touched
+  evidence: specs/2026-12/20261209-docs-drift-sweep/reconcile.md:94; docs/operations/OPS-host-hook-dispatch-routing.md:32,62
+  failure_condition: A later reader cannot confirm the likely-affected OPS documents were checked
+  suggested_action: Widen the reason to name OPS-host-hook-dispatch-routing and OPS-distribution-sync
+  resolution: open
+  severity: P3
+assumptions:
+- snapshot pair equal (tree 1945c5206c05) and HEAD unchanged
+unverified_areas:
+- non-viewer wording edits rely on review-01 and reverify-01
+checks: {}
+diff_scope:
+  base: 09c091a3351c4603be8c10a35f9bf21eed2213e3
+  head: 2e7159c1e933e0789c10d11e1cacf91ce7074ca6
+activity_effort: medium
