@@ -1,0 +1,18 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-09T07:26:13.188159Z'
+status: completed
+summary: Areas tab in devkit-viewer over two read-only endpoints (devkit-viewer[docs] optional extra, lazy import); AreaRollup.to_dict shared by CLI and endpoint with a key-set pin; area_names/AreaListUseCase; read_only index load; viewer-docs release variant; Living Spec reflected (CAP-VIEW §4.6, UC-read-area-status, UX-area-status, ARCH-05-1/05-2/07, reference).
+findings: []
+assumptions:
+- Two Tier B scope extensions recorded on T-02 and T-03 boundaries (test_selective_releases.py, test_ux_repository_usecases.py)
+- 'Before/after outcome: base had no area endpoints or Areas tab; head answers the CLI object (parity test) — no runtime measurement beyond tests'
+checks:
+  tests: PASS just test-affected mode=full 8008 passed 4 skipped; viewer vitest 255 passed
+  build: PASS just viewer build; devkit generated check stale=0
+  lint: PASS just lint-check, just check, just viewer lint/check, devkit rules check --ci --base 9295951c8 0 errors, devkit sync --check exit 0
+diff_scope:
+  base: 9295951c8fa9dceae4670e6660709863aea99297
+  head: 874c5a86007045d029e568aee12708b5b425b040
