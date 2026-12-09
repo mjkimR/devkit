@@ -33,6 +33,18 @@ boundaries:
     - docs/decisions/2026-11/20261102-delivery-classification.md
     - docs/decisions/2026-11/20261110-verification-execution-ownership.md
     - docs/decisions/2026-11/20261102-mcp-runtime-and-shared-artifacts.md
+    - docs/decisions/2026-11/20261102-retire-native-approval-and-moved-ownership-clauses.md
+    - docs/decisions/2026-11/20261102-local-and-pull-request-integration.md
+    - docs/decisions/2026-11/20261102-test-selection-and-ci.md
+    - docs/decisions/2026-12/20261207-spec-worktree-orchestrator.md
+    - docs/decisions/2026-11/20261102-delivery-approval-and-lifecycle-authority.md
+    - docs/capabilities/worktree/CAP-WT-task-worktrees.md
+    - docs/capabilities/integration/CAP-INT-mcp-services.md
+    - docs/usecases/delivery/UC-drive-development-to-integration.md
+    - packages/devkit-spec/src/devkit_spec/base/errors.py
+    - packages/devkit-spec/README.md
+    - packages/devkit-spec/tests/
+    - packages/devkit-dist/tests/
   excludes:
     - specs/
 task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>
@@ -46,14 +58,16 @@ This proposal parks a design discussion (2026-12-08). Planning turn 1 rechecked 
 settled decision that devkit no longer supports autohub's headless runs (`envelopes/answer-01.yaml`); it rechecked the
 evidence at HEAD `ec554604f` after main was merged (`envelopes/scout-05.yaml` to `scout-07.yaml`, marked "(turn 2)").
 Section 7 holds the turn 2 assessment and recommendation; turn 1's recommendation (correctness repair only) is
-superseded.
+superseded. Planning turn 3 folds the user's answers in `envelopes/answer-02.yaml` (q1 a: fold plain `accept` into
+`accept-plan`; q2 b: rename `local-orchestrated` to `orchestrated`) with the inventories in `envelopes/scout-08.yaml`
+and `scout-09.yaml`, marked "(turn 3)".
 
 ## 1. Background & Hypothesis
 
 devkit was partly shaped for a cloud pipeline: autohub dispatching Codex cloud agents on draft PRs, headless. Today
 the owner works locally, through remote access to their own PC, or in provider-hosted cloud sessions that behave like
 local ones (Claude Code web, Codex cloud, a headless SDK session). devkit no longer supports the headless pipeline
-(answer q2).
+(`answer-01.yaml` q2).
 
 The real axis is not cloud versus local but **Host present versus Host absent**:
 
@@ -69,15 +83,15 @@ a property any check guarantees.
 
 Overall assessment (turn 2): the status quo causes no runtime defect, but it carries a documented recurring cost and
 `ARCH-04-1-ecosystem-boundaries` asserts autohub behavior that is false. Scope (section 7, Planning decisions): Phase 1
-with the full render removal (Phase 1b), ranked by the hypothesis's own driver; the plain `accept` fold is a Direction
-tradeoff the user decides; Phase 4 and the shared-adapter trim are excluded.
+with the full render removal (Phase 1b), ranked by the hypothesis's own driver, plus the plain `accept` fold (Phase 2)
+and the mode rename the user chose (turn 3); Phase 4 and the shared-adapter trim are excluded.
 
 ## 2. Technical Spike Questions
 
 Turn 1 asked Q1 to Q5 in `envelopes/worker-01.yaml`. q2 is answered (b); q1, q3, q4 and q5 were closed unanswered as
 superseded by this re-plan. Turn 2 settles scope, the flag and key compatibility and the reversibility guard as
-Planning decisions with their deciding driver or rule (section 7) and asks the rest in `envelopes/worker-02.yaml`
-(section 5).
+Planning decisions with their deciding driver or rule (section 7) and asked the rest in `envelopes/worker-02.yaml`;
+the user answered both in `envelopes/answer-02.yaml` (section 5).
 
 ## 3. Findings
 
@@ -182,7 +196,10 @@ Spec bundle root: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/`.
 - Code: non-direct `devkit spec proposal accept` in
   `packages/devkit-spec/src/devkit_spec/features/delivery/cli/proposals.py` (about lines 315-383) and
   `packages/devkit-spec/src/devkit_spec/features/proposals/usecases/accept.py` (350 lines, shared with `--direct`
-  and with `accept-plan`, which calls the same use case at `native_plan_accept.py:266`; turn 2).
+  and with `accept-plan`, which calls the same use case at `native_plan_accept.py:266`; turn 2). (turn 3,
+  `scout-09`) Only the CLI path without `--direct` is plain-only; tests exercising only it are 2 functions (3 cases) in
+  `test_proposal_accept.py` and 2 e2e cases, plus text assertions in 4 test files; the turn 2 figure of 22 counted the
+  shared `--direct` tests of that file. No sibling repository or CI calls plain `accept`.
 
 ### 3.5 Cost of keeping it
 
@@ -243,9 +260,9 @@ its dispatch prompt to "act as Host, start with /spec" (autohub-side follow-up, 
 
 ## 4. Proposed Design & Impact
 
-Section 7 holds the turn 2 verdict per phase. The settled scope is Phase 1 and Phase 1b; the
+Section 7 holds the verdict per phase. The settled scope is Phase 1, Phase 1b, Phase 2 and the mode rename; the
 `ARCH-04-1-ecosystem-boundaries` correction is part of Phase 1, not a separate change. `target-docs.md` holds their
-targets and rule drafts and lists the targets only the plain `accept` fold adds.
+targets and rule drafts (sections 5 and 6 for Phase 2 and the rename).
 
 ### Phase 1: documents and guidance
 
@@ -257,7 +274,8 @@ targets and rule drafts and lists the targets only the plain `accept` fold adds.
   Cloud Agent actors at lines 163 and 206). In-place wording repair only: `ADR-proposal-acceptance:35` (context),
   `ADR-delivery-classification:186`, a pointer note in `ADR-mcp-runtime-and-shared-artifacts` (cloud context at
   144-145, 170, 215). Turn 2: `ADR-orchestration-workers:247` and `ADR-verification-execution-ownership:40` carry no
-  cloud wording and stay unless q2 renames the mode.
+  cloud wording; the mode rename touches `ADR-verification-execution-ownership` lines 14, 27
+  and 40 as a name repair (turn 3).
 - Workflows: remove "Runner notes" and the feedback breakpoint's runner text, keeping one sentence that mirrors the
   new `CAP-DLV-delivery-workflows` Non-Goal: the executor declares `lint-ci-clean` and `merged` with `--given` and
   integrates each unit through the integration procedure; `class: runner` means declared, never evaluated. No new
@@ -267,11 +285,7 @@ targets and rule drafts and lists the targets only the plain `accept` fold adds.
   Plan Item wording and the "no Hub invocation" disclaimers. Do not remove by the pattern "runner": the "Planning
   runner" of `CAP-DLV-proposal-planning` and `ADR-bidirectional-planning-criticism` means the Planning executor and
   stays (turn 2).
-- Plain `accept` labels: the "`cloud-pr` route (autohub)" wording goes in every option. Local guidance that names
-  plain `accept` as the Planning gate (`sdd-proposal.md:111`, `proposals-catalog.md:10`, the proposal scaffold at
-  `scaffold.py:364` and `templates/proposal.md:46`, `packages/devkit-spec/README.md:69-70`) is restated to name
-  `accept-plan` in every option, because the capability already names `accept-plan` the single Planning route
-  (`CAP-DLV-proposal-acceptance:156`) and the other text is a second statement (turn 2, `scout-07`).
+- Plain `accept` labels: the "`cloud-pr` route (autohub)" wording goes with the plain form (Phase 2).
 - Catalog playbooks and `CAP-DLV-performance-pass`, `CAP-DLV-review-refactor`: keep "an unattended run stops at the
   decision round with nothing applied"; drop only external-runner wording. `CAP-DLV-workflow-definitions` names the
   executor, not an external runner, as the declarer of `runner` checks.
@@ -298,14 +312,29 @@ targets and rule drafts and lists the targets only the plain `accept` fold adds.
 - Install guides: `guides/INSTALL_GUIDE.md` "Cloud setup" and its two links from `guides/install/` go; a cloud Host
   session follows the ordinary setup.
 
-### Phase 2: fold non-direct `proposal accept` (Direction tradeoff)
+### Phase 2: fold non-direct `proposal accept` (answer q1 a, turn 3)
 
-- Fold: remove the plain non-direct CLI form; `accept-plan` stays the single Planning route and `--direct` stays for
-  Backlog and for the repair of an accepted proposal without a gate record (that repair is local Host recovery,
-  `ADR-proposal-acceptance:202-206`, so it is not collapsed). The shared `AcceptProposalUseCase` stays: `accept-plan`
-  calls it. About 25 files and a partial supersession of `ADR-proposal-acceptance`.
-- Keep: plain `accept` stays as the primitive that records acceptance on the current proposal checkout without
-  integration, with neutral wording and no caller in devkit's own flows.
+- `accept-plan` is the single Planning acceptance route. `devkit spec proposal accept` keeps only its `--direct` forms:
+  Backlog direct acceptance and the repair of an accepted proposal without a gate record (local Host recovery,
+  `ADR-proposal-acceptance:202-206`). The shared `AcceptProposalUseCase` keeps its planning form: `accept-plan` calls it.
+- `--direct` stays a required flag rather than becoming implicit, so every existing `accept ... --direct` command and
+  `[FIX]` text stays valid; a call without it is refused with the existing `SPEC_PROPOSAL_ACCEPT_REFUSED`, whose `[FIX]`
+  names `accept-plan` for a proposal in review (no new error code).
+- Local guidance and scaffold text naming plain `accept` as the Planning gate (`sdd-proposal.md:100,111`,
+  `proposals-catalog.md:10`, `worker-records.md:17`, `scaffold.py:364-366`, `templates/proposal.md:46`,
+  `packages/devkit-spec/README.md:69-71`) names `accept-plan`.
+- `PADR-retire-host-less-topology` supersedes the plain-route clauses of `ADR-proposal-acceptance` in part;
+  `ADR-retire-native-approval-and-moved-ownership-clauses:66` gets a reference repair. Targets and rule drafts:
+  `target-docs.md` section 5. About 23 files: 4 code, 6 guidance and package text, about 6 tests, 7 docs.
+
+### Mode rename (answer q2 b, turn 3)
+
+`local-orchestrated` becomes `orchestrated`, and the prose "local orchestration" for the mode becomes "orchestrated
+mode", in 34 files with the literal and 2 with the prose (`scout-08`: 17 docs, 1 guide, 11 spec bundle files, 1 code
+help string, 4 tests). The name is text only: no enum, config key, CLI choice or fixture value. Historical `specs/`,
+`docs/_archive/`, `docs/materials/` and generated copies stay; "Host-orchestrated adaptive runs" is a different
+meaning and stays. Three numbered rules need new rule drafts beside the two already drafted. Targets: `target-docs.md`
+section 6.
 
 ### Phase 3: Host-proactive guidance (moved out in turn 1)
 
@@ -340,24 +369,21 @@ is unrelated to the Host topology; the only cross-host sentence is in a cloud br
 
 - Under Phase 1b, a script or personal config passing a removed flag or `[execution]` key fails with an error naming
   it; no sibling uses either (turn 1, `scout-01`).
-- autohub's Codex dispatch loses its cloud-specific guidance until autohub changes its prompt (accepted by q2).
+- autohub's Codex dispatch loses its cloud-specific guidance until autohub changes its prompt (accepted in `answer-01.yaml` q2).
 - Dropping the section 3.6 invariants would make a later pipeline costly to restore.
-- Concurrent proposals edit some of the same files (section 7).
+- Concurrent proposals edit some of the same files, more with the rename (section 7).
+- A personal script calling `accept` without `--direct` is refused with a fix naming `accept-plan`.
 
 ## 5. Open Decisions
 
-Asked in the turn 2 question round (`envelopes/worker-02.yaml`), options and recommendations in section 7:
-
-- q1 `Direction tradeoff: plain accept`: fold it into `accept-plan` or keep it with neutral wording.
-- q2 Whether to rename `local-orchestrated`.
-
-Scope, flag and key compatibility and the reversibility guard are Planning decisions (section 7); the user can still
-overrule them at `plan-accept`.
+None. The turn 2 questions are answered (`envelopes/answer-02.yaml`): q1 `Direction tradeoff: plain accept` a (fold)
+and q2 b (rename to `orchestrated`). Scope, flag and key compatibility and the reversibility guard stay Planning
+decisions (section 7) the user saw in the turn 2 question round and did not overrule; they can still be overruled at
+`plan-accept`.
 
 ## 6. Lifecycle & Retirement Criteria
 
-- On Acceptance: recorded with `devkit spec proposal accept` after Planning, or `--direct` for an eligible draft in
-  Backlog; handed off to a spec bundle on `dev-host-only-delivery-model`; the proposal is deleted there and its
+- On Acceptance: recorded with `devkit spec proposal accept-plan` after Planning; handed off to a spec bundle on `dev-host-only-delivery-model`; the proposal is deleted there and its
   decisions become ADRs.
 - On Rejection: one base commit deletes the proposal and keeps what is still useful, with the user's decision and
   reason in its message; `plan-host-only-delivery-model`, if created, is discarded unmerged.
@@ -378,7 +404,8 @@ target-structure options below are Planning's own.
 | 1 documents and guidance | In scope | About 50-65 files, one new ADR; code only in the proposal scaffold text (`scaffold.py:364`) | Restated Host-less facts (3-8 copies each) keep being rewritten by unrelated changes; an actor model with an actor no supported consumer runs | Local: text and an ADR | `scout-07`, `challenger-05` |
 | 1b render removal (full) | In scope (Planning decision) | About 15 code files (60-93 switch lines), about 66 test lines re-fixtured or removed, 9 guidance files, about 12 docs and guides, one new ADR | Kept: 13 dual-side commits in about 7 weeks and a five-times-patched cloud test | One tolerated receipt key, permanent until a later cleanup; otherwise local | `scout-06` |
 | 1b-lite | Rejected (Planning decision) | 9 guidance files, tests, 4 doc amendments | Leaves a no-op contract: selector, flags, keys, receipt field, `config show` and a status notice describing a dimension nothing renders | Local | `scout-06` finding 5 |
-| 2 fold plain `accept` | Direction tradeoff (q1) | About 25 files, partial supersession of `ADR-proposal-acceptance` | Kept: a CLI route with no caller in devkit flows, its 22 tests and the plain-route repair branch | Local: re-adding a CLI form; no sibling calls it | `scout-07`, `scout-01` |
+| 2 fold plain `accept` | In scope (user, q1 a) | About 23 files, partial supersession of `ADR-proposal-acceptance` | Kept: a CLI route with no caller in devkit flows and its tests (turn 3: 2 functions, 2 e2e cases) | Local: re-adding a CLI form; no sibling calls it | `scout-07`, `scout-09` |
+| Mode rename | In scope (user, q2 b) | 36 files, 3 new rule drafts | - | Local: text only | `scout-08` |
 | 3 Host-proactive guidance | Moved | - | - | - | `PROP-host-proactive-guidance` |
 | 4 workflow engine | Excluded (Planning decision) | A rewrite of 1,382 lines | None: the logic serves the local Host | - | `scout-07` |
 | Optional shared adapter | Excluded (Planning decision) | 1,074 lines | None from topology; a deferred conditional requirement | - | `scout-07` |
@@ -400,9 +427,11 @@ target-structure options below are Planning's own.
   and records the result in its final change report.
 - Phase 4 and the shared-adapter trim are excluded: neither retires Host-less complexity (the engine logic and the
   shared CLI serve the local Host), so no direction axis favors them here.
-- The "`cloud-pr` route (autohub)" labels go and local guidance names `accept-plan` as the Planning route under both
-  answers to q1 (section 4), because the label's subject is gone and the guidance text is a second statement of the
-  capability's single route.
+- Phase 2 keeps `--direct` as a required flag and reuses `SPEC_PROPOSAL_ACCEPT_REFUSED` for a call without it
+  (turn 3): making `--direct` implicit would rewrite every direct command and fix text (Backlog guidance, errors,
+  use cases) for no stated driver, and a new code would add a second refusal for one condition.
+- The rename covers the prose "local orchestration" for the mode as well (turn 3): leaving it would keep a second,
+  stale name for the same mode, the restated-fact cost this proposal retires.
 - No new Host obligation: the runner Non-Goal keeps only what the executor does today (`challenger-05` finding 3).
 - Development acceptance items: an integration test reads a receipt carrying `execution_environment` (`local` and
   `cloud`) through sync, status and context with no error; `rg -n 'execution\.environment|execution_environment'
@@ -412,31 +441,28 @@ target-structure options below are Planning's own.
 - `dev_effort` is `high`: the scope changes a strict published reader and spans devkit-dist, devkit-spec, the catalog
   and about 60 documents.
 
-### Recommendation on plain `accept` (q1): fold
+### User decisions (turn 3)
 
-With autohub out, plain non-direct `accept` has no caller in devkit's own flows; `accept-plan` reuses the shared
-writer, and `--direct` stays for Backlog and for the local repair of an accepted proposal without a gate record.
-
-| Option | Immediate cost | Later cost | Reversibility | Affected rules and documents |
-| --- | --- | --- | --- | --- |
-| a fold (recommended) | About 25 files: the CLI form, its 22 tests, about 4 guidance and 8 docs; partial supersession of `ADR-proposal-acceptance` | None from this route | Local: re-add a CLI form; no sibling calls it | `CAP-DLV-proposal-acceptance`, `CAP-DLV-delivery-workflows` command row, `CAP-DLV-proposal-handoff` error row, `CAP-DLV-proposal-planning` repair text, `UC-plan-and-hand-off-a-proposal`, `ADR-proposal-acceptance` plain-route clauses |
-| b keep with neutral wording | About 5 wording edits | A documented route, its 22 tests and the plain-route repair branch stay for no caller; acceptance changes keep covering three forms | Nothing to undo | `CAP-DLV-proposal-acceptance` wording only |
-
-The `--direct` repair text stays in its copies under both options; the dead class-level fix text in
-`packages/devkit-spec/src/devkit_spec/base/errors.py:250-257` is removed under both. No stated driver ranks the two,
-so this is your tradeoff.
-
-### Recommendation on the mode name (q2): keep `local-orchestrated`
-
-With `cloud-pr` gone the "local" contrasts with nothing, but no evidence shows a cost from the name, and a rename adds
-about 34 file edits and conflict surface.
+- q1 `Direction tradeoff: plain accept`: a, fold (`envelopes/answer-02.yaml`). `moonshot` turn 1 divergences stay at
+  adopted 0 (no divergence was raised).
+- q2: b, rename `local-orchestrated` to `orchestrated`; historical `specs/` untouched; `accept-plan --mode` values are
+  unrelated.
 
 ### Overlap with concurrent proposals
 
 - `SPEC-challenger-and-planning-direction-balance` has landed (completed); it edited none of this proposal's Jinja
   files, workflows or `CAP-DLV-proposal-acceptance`. Its "Planning runner" wording stays (section 4).
 - `PROP-area-blockers-overlay` (draft) owns `ARCH-04-1-ecosystem-boundaries`, `CAP-DLV-proposal-planning` and
-  `packages/devkit-spec/src/devkit_spec/`; `PROP-volatile-remarks-store` (draft) owns
-  `packages/devkit-spec/src/devkit_spec/`. Overlap is path-level and unverified at file level (turn 2, `scout-05`).
-- `PROP-host-proactive-guidance` (draft) shares the spec bundle and sequences after this proposal.
-- Renaming `local-orchestrated` (q2) touches about 18 docs and 16 bundle and test files, widening the conflict surface.
+  `packages/devkit-spec/src/devkit_spec/` and tests; `PROP-volatile-remarks-store` (draft) owns
+  `packages/devkit-spec/src/devkit_spec/` and `docs/steering/glossary.md`. Turn 3 (`scout-08`): of the rename targets,
+  `PROP-volatile-remarks-store` owns the glossary, the 11 spec bundle files and `config.py`, and its own text says
+  `local-orchestrated` (`PROP-volatile-remarks-store/proposal.md:62`; whichever lands later renames it);
+  `PROP-area-blockers-overlay` owns `ARCH-04-1-ecosystem-boundaries`, the same 12 package files and the 4 tests.
+  Neither has `target-docs.md`, so line-level overlap is unknown until their Planning.
+- `PROP-host-proactive-guidance` (draft) owns `delivery/` and the spec bundle, so it shares the rename's capability and
+  bundle files; it sequences after this proposal and already says "orchestrated mode". Its lifecycle line ("recorded
+  with `devkit spec proposal accept` after Planning", from the template this proposal changes) is left to its own
+  Planning.
+- `PROP-viewer-area-status-view` (draft) shares no file with this proposal (`scout-08`).
+- The area-status rollup Development landed on the base after this branch's last refresh; the branch does not contain
+  it, so this proposal makes no claim about its files (Development rechecks the rename inventory after the refresh).

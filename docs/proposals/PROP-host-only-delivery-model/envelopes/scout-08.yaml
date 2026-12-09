@@ -1,0 +1,29 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-09T05:55:59.326081Z'
+status: completed
+summary: '(turn 3) Mode rename inventory: local-orchestrated in 34 files at HEAD outside specs/, proposals, archive, materials and managed copies; text only (no enum, key, CLI choice or fixture value); three numbered rules need Replaces drafts beyond the two already drafted; overlap with PROP-volatile-remarks-store, PROP-area-blockers-overlay and PROP-host-proactive-guidance, none with PROP-viewer-area-status-view.'
+findings:
+- issue: 'Numbered rules carrying the mode name beyond the two drafted ones: CAP-DLV-delivery-roles rule 3 One orchestrator per activity (local-orchestrated), CAP-DLV-delivery-workflows section 4.8 item 5 Batching (local-orchestrated batch), CAP-DLV-project-policy rule 10 Autonomy between boundaries (phrase local orchestration).'
+  evidence: docs/capabilities/delivery/CAP-DLV-delivery-roles.md:42-43; docs/capabilities/delivery/CAP-DLV-delivery-workflows.md:545-547; docs/capabilities/delivery/CAP-DLV-project-policy.md:105-114
+  failure_condition: Development edits rule text in place without a rule draft.
+  resolution: open
+- issue: 'Non-rule capability occurrences: CAP-DLV-delivery-roles:207, CAP-DLV-delivery-workflows:558 and 569, CAP-HARN-agent-guidance:228 and 265, CAP-INT-mcp-services:112 and 163; prose local orchestration also at CAP-WT-task-worktrees:57, ADR-delivery-approval-and-lifecycle-authority:243, ADR-mcp-runtime-and-shared-artifacts:215 and UC scenario titles (UC-plan-and-hand-off-a-proposal:308, UC-drive-development-to-integration:349).'
+  evidence: docs/capabilities/worktree/CAP-WT-task-worktrees.md:57; docs/decisions/2026-11/20261102-delivery-approval-and-lifecycle-authority.md:243; docs/decisions/2026-11/20261102-mcp-runtime-and-shared-artifacts.md:215
+  failure_condition: A literal-only rename leaves the old local wording in prose.
+  resolution: open
+- issue: The mode name is text only; machine-checked text sits in config.py:89 help text and test assertions (test_role_contracts.py:491-492, test_wave_dispatch_guidance.py:24, test_isolated_execution_guidance.py:95,99; docstring test_moved_target_guidance.py:1). accept.py PLANNING/DIRECT/REPAIR are unrelated accept forms.
+  evidence: packages/devkit-spec/src/devkit_spec/features/policy/services/config.py:89; packages/devkit-spec/tests/integration/bundles/spec/test_role_contracts.py:491-492
+  failure_condition: Bundle text renamed without the asserting tests fails the guidance tests.
+  resolution: open
+- issue: Bare orchestrated has no conflicting mode meaning; Host-orchestrated adaptive runs (ADR-reject-adaptive-lifecycle-hooks summary) is a different referent; post-merge-verification:53 already says orchestrated batch.
+  evidence: docs/decisions/2026-11/20261110-reject-adaptive-lifecycle-hooks.md:4; docs/decisions/2026-11/20261104-post-merge-verification.md:53; packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-delegate/references/worker.md:53
+  failure_condition: A blanket replace touches the adaptive Host-orchestrated wording.
+  resolution: open
+- issue: 'Overlap: PROP-volatile-remarks-store owns glossary and packages/devkit-spec/src (11 bundle files and config.py) and uses local-orchestrated at proposal.md:62; PROP-area-blockers-overlay owns ARCH-04-1-ecosystem-boundaries, packages/devkit-spec/src and tests; PROP-host-proactive-guidance owns delivery/ and the spec bundle and already says orchestrated mode; PROP-viewer-area-status-view none. No draft has target-docs.md.'
+  evidence: docs/proposals/PROP-volatile-remarks-store/proposal.md:14-26,62; docs/proposals/PROP-area-blockers-overlay/proposal.md:14-26; docs/proposals/PROP-host-proactive-guidance/proposal.md:4,13-18
+  failure_condition: Concurrent Development edits the same lines.
+  resolution: open
+checks: {}
