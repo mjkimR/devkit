@@ -52,4 +52,7 @@ constraints (remarks layer owned elsewhere, no viewer, size L). It read no repos
 
 Divergence 7 and 18 rest on facts the Living Spec holds; no feedback is needed for them.
 
-divergences 20, raised 2, adopted pending
+The user kept both rules for divergences 8 and 12 (q2), so neither raised divergence was adopted; the three
+adopted divergences are 2, 3 and 6.
+
+divergences 20, raised 2, adopted 3

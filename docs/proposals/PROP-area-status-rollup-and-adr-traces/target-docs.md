@@ -11,8 +11,6 @@ targets:
   - file: docs/capabilities/documents/CAP-DOCS-document-model.md
   - file: docs/capabilities/documents/CAP-DOCS-namespaces.md
   - file: docs/capabilities/governance/CAP-GOV-evaluation-lifecycle.md
-  - file: docs/capabilities/delivery/CAP-DLV-proposal-planning.md
-  - file: docs/architecture/ARCH-04-1-ecosystem-boundaries.md
   - file: docs/architecture/ARCH-05-2-components.md
   - file: docs/decisions/2026-12/20261207-active-work-overlay.md
 ---
@@ -24,8 +22,7 @@ makes if it is accepted, its capability rule drafts included. It represents a hy
 during implementation. Upon handoff, it is copied into specs/ to serve as a baseline for plan.md boundaries and
 reconcile.md targets.
 
-The blocker drafts (`CAP-DOCS-document-lookup` section 3.9, `CAP-DLV-proposal-planning`, both ARCH files) follow the
-recommended answer of q1; option c of q1 drops them, option b adds the drafted envelope source.
+The blockers layer is deferred to the follow-up draft `PROP-area-blockers-overlay`; nothing below drafts it.
 
 ---
 
@@ -34,9 +31,8 @@ recommended answer of q1; option c of q1 drops them, option b adds the drafted e
 ### `CAP-DOCS-document-lookup`
 
 Summary (section 1): five commands instead of four, naming `devkit docs area`; the active-work overlay is computed for
-`show`, `list --active-work` and `area --active-work`. `entrypoints`: add the evidence-feature `area` CLI module and the
-blockers loader. Scope (section 2): add the `devkit docs area` rollup and the `devkit.docs.blockers` extension point as
-In-Scope items.
+`show`, `list --active-work` and `area --active-work`. `entrypoints`: add the evidence-feature `area` CLI module. Scope
+(section 2): add the `devkit docs area` rollup as an In-Scope item.
 
 New section **3.8 Area Rollup (`devkit docs area AREA`)**:
 
@@ -62,39 +58,16 @@ New section **3.8 Area Rollup (`devkit docs area AREA`)**:
    and other area document as `CAP-DOCS-document-lookup#active-work-providers` and
    `CAP-DOCS-document-lookup#document-level-matching` define and report each document's work IDs; without it, the
    rollup MUST NOT call an active-work provider and MUST show `active_work=-`.
-9. **Area blockers opt-in**: WHERE `--blockers` is given, the rollup MUST report the blockers section 3.9 attaches to
-   the area's documents and the summary MUST count them; without it, the rollup MUST NOT call a blocker provider and the
-   summary MUST show `blockers=-`.
-10. **Area notices never fail**: notices the rollup adds MUST NOT change the exit code, also under `--strict`; a
+9. **Area notices never fail**: notices the rollup adds MUST NOT change the exit code, also under `--strict`; a
     warning keeps the exit code of any other warning (section 4.4).
 
-New section **3.9 Blocker Overlay (`area --blockers`)**:
-
-1. **Blocker providers**: WHEN `area` is given `--blockers`, devkit-docs MUST call every callable registered in the
-   entry-point group `devkit.docs.blockers`, in entry-point name order (then value), as `provider(root, documents)`,
-   and read its result as blocker items, each with an `id`, a `kind`, a `severity`, a one-line `summary`, a `source`
-   reference and the workspace-relative document `paths` it blocks, plus the sources it skipped, each with a reason.
-2. **Blocker matching**: devkit-docs MUST attach a blocker to a document only when one of its `paths` equals the
-   document's indexed workspace-relative path, and MUST keep a blocker ID that several providers report once, from the
-   provider loaded first.
-3. **No blockers without a provider**: WHILE no blocker provider is registered, the blocker overlay MUST be empty and
-   add no notice: devkit-docs reads no work status, feedback state or branch for blockers itself.
-4. **Blocker provider failure isolation**: IF a blocker provider fails to load, raises or returns a malformed result,
-   THEN devkit-docs MUST leave its whole result out, add one `DOCS_OVERLAY_FAILED` warning naming it
-   (`extension: <name>`) and still apply the other providers.
-5. **Blocker skipped sources**: WHEN a blocker provider reports skipped sources, devkit-docs MUST add one
-   `DOCS_BLOCKERS_PARTIAL` notice listing each source with its reason.
-6. **Blockers are read-only**: computing blockers MUST NOT write a file, fetch, or create, move or delete a Git ref, and
-   no command other than `area --blockers` MUST compute them.
-
-Interfaces (section 4): usage line for `devkit docs area AREA [--with-evidence] [--active-work] [--blockers]
+Interfaces (section 4): usage line for `devkit docs area AREA [--with-evidence] [--active-work]
 [--namespace NAME | --all-namespaces] [--format text|json]`; text sentinels `AREA_SUMMARY`, `AREA_CAP`, `AREA_DOC`,
-`AREA_DECISION`, `AREA_OPS`, `AREA_BLOCKER` (one line per blocker and area document) with the fields of `proposal.md`
-section 3.1 (no `remarks=` or `drifted=`
-field, `PROP-volatile-remarks-store`); JSON keys `area`, `summary`, `capabilities`, `documents`, `decisions`,
-`operations`, `blockers` (present only under `--blockers`), `notices`; error rows `DOCS_AREA_UNKNOWN` (`ERROR`,
-`INPUT_ERROR`), `DOCS_BLOCKERS_PARTIAL` (`NOTICE`), and the `DOCS_OVERLAY_FAILED` row extended to name
-`devkit.docs.blockers` providers under `area --blockers`.
+`AREA_DECISION` and `AREA_OPS` with the fields of `proposal.md` section 3.1 (no `remarks=` or `drifted=` field,
+`PROP-volatile-remarks-store`; no `blockers=` field, `PROP-area-blockers-overlay`); JSON keys `area`, `summary`,
+`capabilities`, `documents`, `decisions`, `operations`, `notices`; error row `DOCS_AREA_UNKNOWN` (`ERROR`,
+`INPUT_ERROR`), and the `DOCS_OVERLAY_FAILED` and `DOCS_ACTIVE_WORK_PARTIAL` rows extended to name
+`area --active-work` beside `list --active-work` and `show`.
 
 ### `CAP-DOCS-document-model`
 
@@ -108,8 +81,9 @@ New subsection **Decision outcome traces** under section 3.1, beside Decision su
    outside Decision Outcome MUST yield none.
 3. **Trace state**: a trace that is marked planned or names a drafted rule (`the **<name>** draft`) MUST be `stale`
    when every rule it names resolves, by fragment or by bold rule name, to a rule of a current document that is not
-   planned, and `planned` otherwise; any other trace is `restated`. The open question q4 settles a marked trace that
-   names no rule. `RULE-*` targets are no documents and never make a trace stale.
+   planned, or, when it names no rule, when every document it names is a current document whose status is not
+   `planned`; otherwise it MUST be `planned`. Any other trace is `restated`. `RULE-*` targets are no documents and
+   never make a trace stale.
 4. **Stale trace notice**: WHEN a whole-workspace `devkit rules check -p hygiene` runs, devkit-docs'
    `devkit.hygiene` extension MUST report one `DOCS_ADR_TRACE_PLANNED_STALE` notice per Decision Outcome item of an
    accepted decision that holds a `stale` trace, its `[FIX]` naming the backticked trace that replaces the marker.
@@ -126,21 +100,6 @@ Section 4.2 Options: add `devkit docs area` to the `--namespace NAME` and `--all
 Section 3, Hygiene extensions: name devkit-docs' stale-trace extension (`CAP-DOCS-document-model`, the **Stale trace
 notice** draft) beside the worktree example. No rule changes.
 
-### `CAP-DLV-proposal-planning`
-
-New rules after `CAP-DLV-proposal-planning#bounded-discovery` (q1 option a; option b adds rule 3):
-
-1. **Blocker sources**: devkit-spec's `devkit.docs.blockers` provider (`CAP-DOCS-document-lookup` section 3.9)
-   MUST read only the current checkout's document index and report, for each open feedback of severity `critical` or
-   `blocked` in a proposal or spec bundle, a blocker of kind `feedback` on that bundle's target paths as
-   `CAP-DLV-proposal-planning#active-proposals` defines them, and for each `reviewing` or `accepted` proposal whose
-   `depends_on` names a proposal or spec that is not `completed`, a blocker of kind `dependency` on its target paths.
-2. **Blocker severity**: the provider MUST report a feedback blocker with the feedback's severity and a
-   dependency blocker with severity `blocked`.
-3. **Held-unit blockers** (q1 option b only): the provider MUST also report each unit read by
-   `CAP-DLV-proposal-planning#active-work-sources` that holds an unresolved problem or a pending question as a blocker of
-   kind `held`, within the bound of `CAP-DLV-proposal-planning#bounded-discovery`, reporting unread branches as skipped.
-
 ---
 
 ## 2. Use Cases Plan (docs/usecases/)
@@ -152,13 +111,9 @@ outcome.
 
 ## 3. Architecture & Decision Impact (docs/architecture/ & docs/decisions/)
 
-- `ARCH-04-1-ecosystem-boundaries`, package table, devkit-docs row: name `devkit.docs.blockers` beside the two existing
-  `devkit.docs.*` extension points; devkit-spec row: add the blockers provider to its extension hooks.
-- `ARCH-05-2-components`: add `devkit.docs.blockers` to the entry-point groups that keep their public names, state that
-  blockers reach `devkit docs area --blockers` only through it with the provider in `devkit_spec.features.scope`, and
-  change "those two entry-point groups" to the three groups; the diagram edge gains the third group.
-- PADRs: `PADR-area-rollup` (computed rollup command and its placement) and `PADR-blockers-extension-point` (a typed
-  third group rather than an active-work extension).
+- `ARCH-04-1-ecosystem-boundaries`: unaffected; no entry-point group is added (the blockers group is deferred to
+  `PROP-area-blockers-overlay`).
+- PADRs: `PADR-area-rollup` (computed rollup command and its placement).
 - `ADR-active-work-overlay`: superseded in part by `PADR-area-rollup` (clause 5); it stays `accepted` and gains the
   pointer line `Superseded in part by` that `decision-writing` requires. No other existing ADR changes.
 - `ARCH-05-2-components` line "delivery work reaches `devkit docs show` and `devkit docs list --active-work` only
@@ -171,7 +126,7 @@ outcome.
 - No new `RULE-*`; the trace notice is a hygiene extension, as `ADR-rule-markers` chose for planned-rule notices.
 - `.devkit/architecture.toml`: no new feature or edge; add the `documents` trace-parser module to `public_modules`
   when the governance hygiene extension imports it.
-- `packages/devkit-docs/README.md`: list the `area` command and the blockers extension point.
+- `packages/devkit-docs/README.md`: list the `area` command.
 
 ---
 
@@ -182,7 +137,6 @@ outcome.
 | Area status | `list --area`, `evidence --area`, `refs` per capability, joined by hand | `devkit docs area AREA` |
 | Decisions of an area | `refs <CAP> --direction in` per capability; unbackticked traces missed | `AREA_DECISION` from edges and parsed traces |
 | Stale `(planned)` traces | found by reading ADRs | `DOCS_ADR_TRACE_PLANNED_STALE` in `rules check -p hygiene` |
-| Blockers of an area | none | `area --blockers` through `devkit.docs.blockers` |
 
 ---
 
@@ -190,10 +144,10 @@ outcome.
 
 | Responsibility | IDs / destination or unaffected reason | Source identity and statement owner | Action / evidence |
 | --- | --- | --- | --- |
-| Capability (lookup) | `CAP-DOCS-document-lookup` 3.8, 3.9, section 4 | owner `CAP-DOCS-document-lookup` | write drafts; contract tests on `area` sentinels |
-| Capability (model) | `CAP-DOCS-document-model` Decision outcome traces | owner `CAP-DOCS-document-model` | write drafts; parser unit tests over the five trace shapes |
-| Capability (delivery) | `CAP-DLV-proposal-planning` blocker rules | owner `CAP-DLV-proposal-planning` | write drafts per q1; provider tests |
-| Architecture | `ARCH-04-1-ecosystem-boundaries`, `ARCH-05-2-components` | owners as named | text edits; `RULE-architecture` |
+| Capability (lookup) | `CAP-DOCS-document-lookup` 3.8, section 4 | owner `CAP-DOCS-document-lookup` | write drafts; contract tests on `area` sentinels |
+| Capability (model) | `CAP-DOCS-document-model` Decision outcome traces | owner `CAP-DOCS-document-model` | write drafts; parser unit tests over the five trace shapes and the rule-level and document-only stale cases |
+| Capability (delivery) | unaffected: the blocker rules are deferred to `PROP-area-blockers-overlay` | - | none |
+| Architecture | `ARCH-05-2-components` (active-work line) | owner `ARCH-05-2-components` | text edit; `RULE-architecture` |
 | Design | unaffected: no design document covers `devkit docs` lookup (`devkit docs list design --area documents` returns none) | - | none |
-| Domain | unaffected: no new domain term; "area", "trace" and "blocker" are used in their existing senses | - | none |
+| Domain | unaffected: no new domain term; "area" and "trace" are used in their existing senses | - | none |
 | Operations | unaffected: read-only command, no deployment or runbook change | - | none |

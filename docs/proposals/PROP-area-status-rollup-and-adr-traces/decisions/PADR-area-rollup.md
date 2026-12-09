@@ -32,7 +32,7 @@ yields no reference edge (`CAP-DOCS-document-model` section 3.3). `devkit docs l
 - **B. Extend `list --area` with rollup lines**: no new command, but changes a paged per-document listing into a
   mixed summary and breaks its one-record-per-document contract.
 - **C. Extend `evidence --area`**: already counts rule status per area, but its contract is test evidence; decisions,
-  documents and blockers would stretch it.
+  documents and active work would stretch it.
 - **D. Committed generated status pages**: readable without the CLI, but stale between regenerations.
 
 ## 4. Decision Outcome
@@ -43,7 +43,7 @@ Chosen option: A, because it meets the one-call and no-snapshot drivers without 
 - `devkit docs area AREA` computes the rollup from the index on each call and writes nothing. → `CAP-DOCS-document-lookup` the **Area rollup** draft (MUST)
 - Membership is the exact frontmatter `area`; an unknown area fails and lists the known ones. → `CAP-DOCS-document-lookup` the **Area membership** and **Unknown area** drafts (MUST)
 - Decisions relate to the area through reference edges and parsed outcome traces; superseded decisions are left out. → `CAP-DOCS-document-lookup` the **Related decisions** draft (MUST)
-- Evidence, active work and blockers are opt-in layers. → `CAP-DOCS-document-lookup` the **Evidence opt-in**, **Area active work** and **Area blockers opt-in** drafts (MUST)
+- Evidence and active work are opt-in layers. → `CAP-DOCS-document-lookup` the **Evidence opt-in** and **Area active work** drafts (MUST)
 - The rollup lives in `devkit_docs.features.evidence` with no new feature edge.
 
 Supersedes in part `ADR-active-work-overlay`: clause 5, which computes active work only in `show` and `list --active-work`; `area --active-work` computes it too.
@@ -52,8 +52,8 @@ Supersedes in part `ADR-active-work-overlay`: clause 5, which computes active wo
 
 - Positive: agents get area status in one call; decisions traced without backticks still count.
 - Negative: one more lookup surface whose sentinels must stay stable.
-- Follow-up: `PROP-volatile-remarks-store` adds its remark layer to this command; a viewer view is reconsidered only on
-  the trigger `ADR-viewer-reduction` names.
+- Follow-up: `PROP-volatile-remarks-store` adds its remark layer to this command, `PROP-area-blockers-overlay` may add
+  a blockers layer, and `PROP-viewer-area-status-view` renders the command's JSON in the viewer.
 
 ## 6. Confirmation
 
