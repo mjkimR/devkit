@@ -1,7 +1,7 @@
 ---
 id: CAP-DIST-manifest-spec
 title: "Manifest Specification"
-summary: "Bundle schema, asset kinds, execution-aware Markdown templates with bounded presentation-language inheritance, and validation."
+summary: "Bundle schema, asset kinds, Markdown templates with bounded presentation-language inheritance, and validation."
 area: distribution
 status: active
 entrypoints:
