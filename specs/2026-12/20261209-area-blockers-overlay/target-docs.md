@@ -2,7 +2,7 @@
 id: PROP-area-blockers-overlay-target
 title: Target Living Spec Structure for PROP-area-blockers-overlay
 status: draft
-proposal: PROP-area-blockers-overlay
+proposal: SPEC-area-blockers-overlay
 created_at: 2026-12-09
 # The Living Spec files this proposal changes, one "- file: <workspace-relative path>" each;
 # devkit spec scope collect reads them as future evidence once the proposal has a plan-* source.
@@ -124,7 +124,7 @@ agent reading the capability contract.
 - `ARCH-04-1-ecosystem-boundaries`: the devkit-docs row names the three `devkit.docs.*` extension points.
 - `ARCH-05-1-containers`: the devkit-docs/devkit-spec relation names all three groups (it names only
   `devkit.docs.status_overlay` today).
-- Decision: `PADR-blockers-overlay` (promoted at handoff). No accepted ADR is superseded: `ADR-active-work-overlay`
+- Decision: `ADR-blockers-overlay` (promoted at handoff). No accepted ADR is superseded: `ADR-active-work-overlay`
   and `ADR-area-rollup` govern active work and the rollup's existing layers, and their follow-up names this layer.
 
 ---
@@ -159,4 +159,4 @@ agent reading the capability contract.
 | Design (architecture) | `ARCH-04-1-ecosystem-boundaries`, `ARCH-05-1-containers`, `ARCH-05-2-components` | `.devkit/architecture.toml` and pyproject entry points; owner `ARCH-05-2-components` | edit the group lists; architecture checks |
 | Domain | unaffected: "blocker" is a derived view over existing envelope, feedback and `depends_on` facts; no new persisted entity, and the sibling "active work" has no glossary term either | — | — |
 | Operations | unaffected: read-only, no new configuration, deployment or runbook; the provider keeps the existing 5-second bound | — | — |
-| Decisions | `PADR-blockers-overlay` | this proposal | promoted at handoff; traces become rule IDs when Development lands the drafts |
+| Decisions | `ADR-blockers-overlay` | this proposal | promoted at handoff; traces become rule IDs when Development lands the drafts |

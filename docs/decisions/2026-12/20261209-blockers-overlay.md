@@ -1,13 +1,13 @@
 ---
-id: PADR-blockers-overlay
+id: ADR-blockers-overlay
 title: Typed blockers overlay for the area rollup
 summary: For an area's blockers, we add a typed devkit.docs.blockers group called only by devkit docs area --blockers, with a devkit-spec provider on the active-work branch pass, to keep devkit-docs workflow-neutral and show/list unchanged, accepting a third group.
-proposal: PROP-area-blockers-overlay
-status: draft
+proposal: SPEC-area-blockers-overlay
+status: accepted
 created_at: 2026-12-09
 ---
 
-# [PADR-blockers-overlay] Typed blockers overlay for the area rollup
+# [ADR-blockers-overlay] Typed blockers overlay for the area rollup
 
 ## 1. Context & Problem Statement
 

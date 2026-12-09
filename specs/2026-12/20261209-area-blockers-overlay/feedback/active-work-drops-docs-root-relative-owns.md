@@ -16,7 +16,7 @@ created_at: 2026-12-09
 
 ## 1. Friction / Question (friction, question)
 
-- **Context**: Planning `PROP-area-blockers-overlay`, whose blockers reuse the active-work path mapping.
+- **Context**: Planning `SPEC-area-blockers-overlay`, whose blockers reuse the active-work path mapping.
 - **Expectation**: `CAP-DLV-proposal-planning#active-proposals` reports each file entry of `boundaries.owns` under
   `docs/` as `via=owns`, so a reviewing proposal's owned documents carry its active work.
 - **Actual**: proposals write `owns` entries docs-root-relative (`capabilities/documents/`,
@@ -24,7 +24,7 @@ created_at: 2026-12-09
   do; the provider keeps only entries starting with `docs/`, so `owns` contributes no path for current proposals and
   only `target-docs.md` targets map.
 - **Workaround (or Interpretation Chosen)**: the blockers design inherits the mapping unchanged and states the limit as
-  a risk in `PADR-blockers-overlay`.
+  a risk in `ADR-blockers-overlay`.
 - **Suggestion**: settle one form: map docs-root-relative file entries as documents under the docs root, or have
   `RULE-proposal-boundaries` require the `docs/` prefix.
 
