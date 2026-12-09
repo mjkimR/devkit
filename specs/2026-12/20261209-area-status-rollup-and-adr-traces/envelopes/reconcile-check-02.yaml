@@ -1,0 +1,14 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-09T05:32:20.467767Z'
+status: completed
+summary: 'Developer self-verified the reconcile-check-01 fixes at 72715d627: area --with-evidence failure path stated in CAP-DOCS-document-lookup#evidence-opt-in and the two CAP-DOCS-contract-evidence rows, matching area.py _evidence; README and CAP-DOCS-contract-evidence added as targets; prose-arrows rule states the arrow-adjacent first target, matching traces.py.'
+findings: []
+checks:
+  rules: PASS devkit rules check 0 errors
+diff_scope:
+  base: 7fe6a5b807a9d6793d2f6f88ac0bab1150ea0416
+  head: 72715d627baac77b70c166c9f32c7fc41af5fa61
+activity_effort: medium
