@@ -1,7 +1,7 @@
 ---
 id: PROP-volatile-remarks-store
-title: Decoupled Volatile Remarks with Drift Signals and Scrub/Batch Editing
-summary: "Stores volatile remarks as atomic non-indexed files with code anchors, raises non-blocking drift, settled-target, promotion and closed-issue notices, and adds devkit docs remarks add/list/scrub/batch plus the area rollup's remark layer."
+title: Decoupled Volatile Remarks with Drift Signals and Scrub/Apply Editing
+summary: "Stores volatile remarks as id-less per-item files outside the document index with digest-based drift and other non-blocking signals, adds devkit docs remarks add/list/scrub/apply, and adds the opt-in remark layer of devkit docs area."
 status: reviewing                     # draft | reviewing | accepted
 created_at: 2026-12-09
 target_area: capabilities/documents/
@@ -14,29 +14,29 @@ boundaries:
   owns:
     - capabilities/documents/
     - capabilities/governance/
+    - architecture/ARCH-05-2-components.md
+    - steering/glossary.md
     - packages/devkit-docs/src/devkit_docs/
+    - packages/devkit-docs/tests/
+    - packages/devkit-docs/README.md
     - packages/devkit-docs/pyproject.toml
-    - packages/devkit-spec/src/devkit_spec/
-    - packages/devkit-spec/pyproject.toml
+    - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-feedback/references/sweep.md   # one routing line only
     - .devkit/architecture.toml
-    - docs/steering/glossary.md
   excludes:
-    - packages/devkit-viewer/         # deferred per ADR-viewer-reduction until CLI --format markdown|json demand is validated
-    - docs/decisions/                 # no retroactive edits to existing ADRs; only new ADRs on acceptance
-    - docs/capabilities/              # non-document/governance capability areas are out of scope (only documents/ and governance/ are owned)
+    - packages/devkit-viewer/         # no viewer rendering of remarks (ADR-viewer-reduction)
+    - docs/decisions/                 # no edits to existing ADRs; the PADR becomes a new ADR at handoff
 task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>
 decomposed_from: PROP-area-status-and-volatile-remarks
 workflow: sdd-proposal
 ---
 
-# [PROP-volatile-remarks-store] Decoupled Volatile Remarks with Drift Signals and Scrub/Batch Editing
+# [PROP-volatile-remarks-store] Decoupled Volatile Remarks with Drift Signals and Scrub/Apply Editing
 
-This draft carries Stage 3 (decoupled atomic volatile remarks with virtual scrub editing) of the three-stage design
-proposal of 2026-12-09, for owner review before Planning. The user decided in Backlog to split Stage 3 into its own
-proposal; Stages 1 and 2 (computed area rollup, ADR outcome traces and blockers) are
-`SPEC-area-status-rollup-and-adr-traces`, a prerequisite of this proposal because its `devkit docs area` command hosts
-the remark layer. Every command flag, storage path, schema field, notice code and extension boundary below is open
-until Planning settles requirements and records PADRs.
+This proposal carries Stage 3 (decoupled atomic volatile remarks) of the three-stage design proposal of 2026-12-09.
+The user decided in Backlog to split Stage 3 into its own proposal; Stages 1 and 2 landed as
+`SPEC-area-status-rollup-and-adr-traces`, whose `devkit docs area` command hosts the remark layer. The Living Spec
+changes are drafted in `target-docs.md`, the lasting decision in `PADR-volatile-remark-store`, and the evidence in
+`MAT-volatile-remarks-store-evidence` and `MAT-volatile-remarks-store-moonshot` in `materials/`.
 
 ## 1. Background & Hypothesis
 
@@ -51,198 +51,163 @@ hints and short-lived cross-cutting warnings. Both naive storage models fail und
     dismisses deferred or unreproduced `FB` items so open feedback stays strictly actionable.
   - `ADR-rule-markers` (`docs/decisions/2026-12/20261204-rule-markers.md:85-87`) restricts `[partial]` to lasting
     limitations stated inside a capability rule, not transient verification blind spots.
-  - Because SDD has no home for mutable situational notes, `devkit-adaptive` introduced `.devkit/adaptive-dev.md`
-    (`docs/capabilities/delivery/CAP-DLV-adaptive-development.md:127,367`; `docs/steering/glossary.md:60`) to carry
-    mutable current context, run/check evidence and uncertainty—an escape hatch unavailable in SDD workspaces.
+  - `devkit-adaptive` keeps mutable current context, run/check evidence and uncertainty in `.devkit/adaptive-dev.md`
+    (`docs/capabilities/delivery/CAP-DLV-adaptive-development.md:121,242,336`; `docs/steering/glossary.md:60`), a home
+    the SDD approach does not use.
+  - Caveat-like facts already land in feedback, materials and `reconcile.md` text: four examples, one dismissed as
+    unreproduced (`MAT-volatile-remarks-store-evidence` section 2). The evidence is observable but small.
   - Distributing caveats inside individual `CAP` or `OPS` files pollutes durable contract diffs and forces a human
-    doing a periodic status scrub to open and edit dozens of files across an area.
-- **Pure centralized storage** (such as one committed `docs/status/<area>.md` file per area) fails under parallel SDD
+    doing a periodic status scrub to open and edit many files across an area.
+- **Pure centralized storage** (one committed `docs/status/<area>.md` file per area) fails under parallel SDD
   delivery:
-  - `.devkit/config.toml:52` sets `[tool.spec] worktree = "required"` (and `CAP-DLV-project-policy` line 76 requires
-    isolated task worktrees in `local-orchestrated` mode). Hot capability areas such as `docs/capabilities/delivery/`
-    already hold 28 capabilities (`ls -1 docs/capabilities/delivery/CAP-*.md | wc -l`). Parallel `dev-*` branches
-    editing one shared area status file cause recurring Git merge conflicts and `devkit spec scope collect`
-    (`CAP-COLL-work-scope-registry`) overlap friction.
-  - Restricting status-file edits to the base branch breaks atomic code-plus-caveat commits inside a PR or `dev-*`
-    branch.
-  - A hand-maintained area summary file inevitably duplicates durable status facts that drift out of sync with
-    `CAP`/`ADR`/`PROP`/`SPEC` records and collides semantically with `FB` items carrying `severity: workaround`.
+  - `.devkit/config.toml:52` sets `[tool.spec] worktree = "required"`, and `CAP-DLV-project-policy` rule 6 (lines
+    78-80) runs each `local-orchestrated` worker in its own worktree. Hot areas such as `docs/capabilities/delivery/`
+    hold 28 capabilities. Parallel `dev-*` branches editing one shared area status file cause recurring merge
+    conflicts and `devkit spec scope collect` (`CAP-COLL-work-scope-registry`) overlap.
+  - A hand-maintained area summary duplicates durable status facts that `devkit docs area` now computes.
 
 ### 1.2 Core Hypothesis
 
 Area status visibility and transient operational memory are separate concerns with different update frequencies and
-conflict profiles. `SPEC-area-status-rollup-and-adr-traces` derives area status; this proposal adds the transient
-memory:
+conflict profiles. `devkit docs area` derives area status; this proposal adds the transient memory as one small id-less
+file per remark outside the document index, anchored to files by content digest, reviewable one area at a time through
+an exported sheet and updatable by agents through structured operations.
 
-- **Decoupled storage vs. edit topology for volatile remarks**: store each volatile remark as one small atomic file
-  outside durable Living Spec documents (eliminating branch merge conflicts and keeping `CAP` diffs clean), anchor it
-  to code/doc paths with a `verified_at` commit SHA for `git diff` blast-radius drift detection, and project an entire
-  area's remarks into a **virtual single-file `scrub` edit buffer** for humans alongside a deterministic `batch` CLI
-  for agents.
+## 2. Technical Spike Questions (settled in Planning)
 
-## 2. Technical Spike Questions
-
-- **Q1 (Remark storage path, schema and index boundary; parent Q2)**: Where do atomic volatile remark files live (e.g.,
-  `<docs-root>/remarks/<area>/<ulid>-<slug>.md` vs. `<docs-root>/_remarks/<area>/...`)? How do they stay outside
-  `DocumentIndex` and Living Spec `Kind` (mirroring `docs/steering/` and `quick_references` in
-  `packages/devkit-docs/src/devkit_docs/features/governance/usecases/document_reference.py:437-501`) while still
-  receiving `RULE-document-reference` backtick-ID validation and alias autofix, and how do registered namespaces
-  (`CAP-DOCS-namespaces`) scope them?
-- **Q2 (Write-surface boundary in `devkit-docs`; parent Q3)**: `ADR-archive-moves-by-author`
-  (`docs/decisions/2026-12/20261207-archive-moves-by-author.md:16,33,45`) keeps the Living Spec document registry
-  (`CAP-DOCS-document-lookup`) read-only. Should remark write commands (`add`, `scrub`, `batch`) live in a separate
-  feature inside `devkit-docs` (e.g., `devkit_docs.features.remarks`, strictly scoped to volatile remarks and never
-  mutating Living Spec files) or in a sibling command group/package?
-- **Q3 (Razor line vs. `FB`, `OPS`, `[partial]` and `.devkit/adaptive-dev.md`; parent Q4)**: What exact authoring rule
-  keeps AI agents from misrouting items across volatile remark kinds (`caveat`, `unverified`, `diagnostic`,
-  `boundary`) versus actionable `FB` (`severity: workaround`), formal `OPS`, lasting `CAP` `[partial]` rules and
-  `adaptive-dev`'s `.devkit/adaptive-dev.md`? Specifically, should `FB` remain strictly for actionable defects and
-  change requests (`ADR-dismiss-untriggered-feedback`), while volatile remarks hold non-actionable situational caveats
-  and unverified blind spots—with an optional `tracked_by` link to an `FB` ID so closing the `FB` raises a remark
-  hygiene notice?
-- **Q4 (Virtual scrub buffer grammar and safe round-trip compilation; parent Q5)**: What delimiter and directive syntax
-  (`[keep]`, `[resolve: <reason>]`, `[renew]`, `[promote]`, plus inline body edits) guarantees lossless round-trip
-  compilation back to atomic remark files without corrupting files on partial, malformed or aborted edits? Under
-  no-silent-data-loss rules, what should `[resolve: <reason>]` perform—file deletion with rationale emitted for the
-  commit message, move to a local archive folder, or configurable retention?
-- **Q5 (Blast-radius drift detection cost and shallow-clone fallback; parent Q6)**: How does
-  `git diff <verified_at>..HEAD -- <anchors>` (or a content digest comparison fallback) scale across workspaces with
-  50–300+ capabilities? What bounded timeout and partial-result sentinel should apply (mirroring
-  `ADR-active-work-overlay`'s 5-second budget and `DOCS_ACTIVE_WORK_PARTIAL` at
-  `docs/decisions/2026-12/20261207-active-work-overlay.md:60-62,81-83`), and how should drift checks degrade in shallow
-  clones, missing commits or dirty working trees?
+- **Q1 (storage, schema, index boundary)**: `<docs-root>/remarks/<area>/<remark-id>.md`, id-less, excluded from the
+  index; body IDs checked as quick references (Planning decisions 1, 2 and 8).
+- **Q2 (write surface)**: a `devkit_docs.features.remarks` feature under `devkit docs remarks` (Planning decision 4,
+  `PADR-volatile-remark-store`).
+- **Q3 (razor line)**: the **Remark admission** draft for CAP-DOCS-volatile-remarks (new), a glossary term and one
+  feedback-sweep routing line (Planning decision 9).
+- **Q4 (scrub grammar and resolve)**: an exported review sheet applied by `apply` (open question q1); `resolve`
+  semantics (open question q2).
+- **Q5 (drift cost)**: content digests, no Git, no time budget (Planning decision 3).
 
 ## 3. Proposed Design & Impact
 
-### 3.1 Area rollup remark layer
+### 3.1 Remark store
 
-Extend the `devkit docs area <AREA>` command that `SPEC-area-status-rollup-and-adr-traces` adds with the remark layer:
-
-```text
-devkit docs area <AREA>
-  [--with-remarks]           # opt-in volatile remarks + drift state (Stage 3)
-```
-
-- `[AREA_SUMMARY: ...]` gains `remarks=<n|-> drifted=<n|->`.
-- Optional `[AREA_REMARK: ...]` (Stage 3) lines when requested.
-- A default invocation runs no Git drift check unless `--with-remarks` drift checks are requested.
-
-### 3.2 Decoupled Volatile Remarks Store, Blast-Radius Drift & Virtual Scrub / Batch CLI
-
-#### Atomic 1-item-1-file storage
-
-Store each volatile remark as one small Markdown file outside the indexed Living Spec directories (candidate layout
-under spike Q1: `<docs-root>/remarks/<area>/<ulid>-<slug>.md`), carrying no document `id:` so it never enters
-`DocumentIndex` or Living Spec `Kind`:
+Each remark is one Markdown file at `<docs-root>/remarks/<area>/<remark-id>.md` (`docs/remarks/...` or a namespace's
+`docs/packages/<name>/remarks/...`). The directory states the area; the file stem is the remark ID
+`<YYYYMMDDTHHMMSSZ>-<8 hex>-<slug>`. The frontmatter declares no `id`:
 
 ```yaml
 ---
+kind: unverified                      # caveat | unverified | diagnostic | boundary
 targets:
   - CAP-DOCS-contract-evidence#validation-at-collection
-kind: unverified                      # caveat | unverified | diagnostic | boundary
 anchors:
-  - packages/devkit-docs/src/devkit_docs/adapters/pytest_plugin.py
-verified_at: 4a1b2c3d4e5f             # commit SHA when remark was last verified against anchors
-valid_while: "pytest-xdist worker warning deduplication is not implemented"  # optional condition
-tracked_by: null                      # optional FB-<slug> or PROP-<slug> ID (validated by RULE-document-reference)
-renewals: 0                           # incremented on explicit [renew]; surfaces promotion candidates
+  - path: packages/devkit-docs/src/devkit_docs/adapters/pytest_plugin.py
+    digest: sha256:9f2c...            # bytes of the file when the remark was written or renewed
+valid_while: "pytest-xdist worker warning deduplication is not implemented"   # optional
+tracked_by: null                      # optional document ID
+renewals: 0
+created_at: 2026-12-09
 ---
-Under pytest-xdist, each worker emits its own `ContractMarkerWarning` copy; behavior on Windows runners has not been
+Under pytest-xdist, each worker emits its own `ContractMarkerWarning` copy; behaviour on Windows runners has not been
 verified yet.
 ```
 
-Because each remark is its own ULID-prefixed file, parallel `dev-*` worktrees adding or updating remarks in hot areas
-such as `docs/capabilities/delivery/` touch disjoint files, preventing Git merge conflicts and keeping durable `CAP`
-and `OPS` diffs free of transient notes.
+Parallel worktrees add remarks as disjoint new files, so merges are additions. A remark is not a test-run result or a
+per-rule verification SHA (`MS-living-spec-status-simplification` non-goals, lines 69-70): it stores file digests on an
+ephemeral note outside Living Spec documents.
 
-**Distinction from `MS-living-spec-status-simplification` Non-goals:**
-`MS-living-spec-status-simplification` (`docs/roadmap/MS-living-spec-status-simplification.md:69-70`) excludes
-"storing test-run results or per-rule verification SHAs in the repository." A volatile remark's `verified_at` SHA is
-neither a test-run artifact nor a verification badge on a capability rule; it is solely a code-change drift baseline
-on an ephemeral remark outside durable Living Spec files so tooling can ask whether anchored files changed since the
-remark was written.
+### 3.2 Signals
 
-#### Blast-radius drift detection & non-blocking hygiene notices
+Computed from the index and the anchor files only, never blocking and never changing a remark:
 
-When evaluating remarks (`devkit docs remarks list`, `devkit docs area --with-remarks`, or `devkit rules check -p hygiene`),
-compute deterministic, non-blocking signals without ever silently mutating or deleting files:
+| Signal | When |
+| --- | --- |
+| `drifted` | an anchor file's digest differs from the recorded one, or the file is missing |
+| `target-settled` | a target document, or a target rule's document, is historical or superseded |
+| `issue-closed` | the `tracked_by` document is historical |
+| `unresolved` | a target or `tracked_by` ID no longer resolves |
+| `promotion-candidate` | `renewals` is 3 or more |
 
-- `REMARK_DRIFTED`: `git diff --quiet <verified_at>..HEAD -- <anchors>` detects changes to at least one anchored path
-  (bounded by a time budget with graceful fallback in shallow clones or missing commits, per Q5).
-- `REMARK_TARGET_SETTLED`: a remark's target capability/rule changed status (e.g., `planned` → `active` or `retired`),
-  prompting human/agent review instead of blind deletion.
-- `REMARK_PROMOTION_CANDIDATE`: `renewals` exceeds a configured threshold (e.g., `>= 3`), suggesting the caveat is
-  lasting and should be promoted into a capability rule (`[partial]`), `OPS` document or `FB`.
-- `REMARK_ISSUE_CLOSED`: optional `tracked_by` references a terminal `FB` (`resolved`, `promoted`, `dismissed`,
-  `forwarded`) or completed `SPEC`, signaling the remark likely needs confirmation or resolution.
+`list`, `scrub` and `area --with-remarks` show them per remark; the `docs-remarks` hygiene extension reports them as
+`REMARK_SIGNAL` notices in `devkit rules check --phase hygiene`.
 
-#### Decoupled edit topology: human `scrub` buffer & agent `batch` CLI
+### 3.3 Commands
 
 ```text
-devkit docs remarks add --area <AREA> --kind <kind> --target <ID>... --anchor <path>... [--tracked-by <ID>] [--body <text>]
-devkit docs remarks list [--area <AREA>] [--drifted] [--kind <kind>] [--format text|json]
-devkit docs remarks scrub <AREA> [--drifted] [--editor <cmd>] [--dry-run]
-devkit docs remarks batch --input <file|-> [--dry-run] [--format text|json]
+devkit docs remarks add AREA --kind KIND --target ID... [--anchor PATH]... [--tracked-by ID] [--valid-while TEXT] --body TEXT [--slug SLUG]
+devkit docs remarks list [AREA] [--kind KIND] [--signal SIGNAL] [--namespace NAME | --all-namespaces] [--format text|json]
+devkit docs remarks scrub AREA [--signal SIGNAL] [--output PATH]
+devkit docs remarks apply --file PATH [--dry-run] [--format text|json]
+devkit docs area AREA [--with-remarks]
 ```
 
-- **Human bulk review (`scrub`)**: compiles all matching atomic files for `<AREA>` into one temporary virtual Markdown
-  buffer opened in `$VISUAL` / `$EDITOR`, showing each remark's metadata, drift diff summary and action directive. On
-  editor close, the compiler validates the buffer strictly before touching any file and compiles edits back atomically
-  to the underlying per-item files:
+- `scrub` writes one review sheet for the area (default `.devkit/transient/docs/remarks/<area>.md`) with each remark's
+  fields, signals, file digest, an action line (`keep`, `renew`, `resolve: <reason>`, `update`) and its body. The
+  human edits it in any editor and runs `apply --file <sheet>`.
+- `apply` takes the sheet or a JSON list of operations (`add`, `update`, `renew`, `resolve`), validates everything
+  before writing, refuses a stale sheet entry with `REMARK_SHEET_STALE`, and prints one sentinel per remark.
+- `area --with-remarks` adds `remarks=` and `drifted=` to `AREA_SUMMARY`, `[AREA_REMARK: ...]` lines after the
+  `AREA_OPS` lines, and `remarks` JSON keys (`null` without the flag); without it no remark file is read.
 
-```markdown
-<!-- REMARK 01JFA8X2K9M0-xdist-windows-unverified (DRIFTED: 1 anchor changed since 4a1b2c3d) -->
-<!-- targets: CAP-DOCS-contract-evidence#validation-at-collection | kind: unverified | renewals: 1 -->
-<!-- action: [keep] | [renew] | [resolve: <reason>] | [promote: CAP|OPS|FB] -->
-[renew]
-Under pytest-xdist, each worker emits its own `ContractMarkerWarning` copy; behavior on Windows runners has not been
-verified yet.
-```
+### 3.4 Explicit Non-Goals
 
-- **Agent deterministic updates (`batch`)**: accepts structured JSON operations (`add`, `renew`, `update`, `resolve`)
-  so AI agents never depend on interactive editors and receive structured per-item sentinels (`[REMARK_UPDATED: ...]`,
-  `[REMARK_RESOLVED: ...]`) plus advisory errors on invalid targets or anchors.
+- **No automatic resolution**: signals never modify, move or delete a remark; only an explicit `resolve` does.
+- **No Living Spec writes**: `devkit docs remarks` writes remark files only.
+- **No Git reads** in any remark command or the remark layer.
+- **No viewer rendering**: `packages/devkit-viewer/` stays excluded; `ADR-viewer-reduction`
+  (`docs/decisions/2026-12/20261208-viewer-reduction.md:86-87`) reopens a view only on an owner-reported recurring
+  reading task.
+- **No reverse dependency from `devkit-docs` on `devkit-spec`**: every signal reads generic index state.
+- **No interactive editor launch** (pending q1).
 
-### 3.3 Explicit Non-Goals
+### 3.5 Architecture & Package Impact
 
-- **No blind auto-deletion of remarks**: a target capability flipping status or an anchor file changing raises a
-  non-blocking drift notice; remarks are resolved only by explicit human or agent action.
-- **No `devkit-viewer` tab in this proposal**: viewer integration is deferred under `ADR-viewer-reduction`
-  (`docs/decisions/2026-12/20261208-viewer-reduction.md:86-87`) until recurring demand exceeds CLI
-  `--format markdown|json` output.
-- **No reverse dependency from `devkit-docs` on `devkit-spec`**: `devkit-docs` stays workflow-neutral
-  (`ARCH-04-1-ecosystem-boundaries`, `ARCH-05-2-components`); SDD-specific hygiene providers plug in via entry points.
-- **No area rollup, trace parser or blockers**: the `devkit docs area` command, the ADR trace parser and
-  `devkit.docs.blockers` are owned by `SPEC-area-status-rollup-and-adr-traces`; this proposal adds only the remark
-  layer of `devkit docs area`.
+- `.devkit/architecture.toml` (`devkit_docs`, lines 92-102): new feature `remarks` depending on
+  `devkit_dist.features.project` and `devkit_docs.features.documents`; `evidence` gains the edge to `remarks`.
+- `packages/devkit-docs/pyproject.toml` (entry points 19-43): the `devkit.hygiene` entry `docs-remarks`.
+- Living Spec: new CAP-DOCS-volatile-remarks (new); `CAP-DOCS-document-lookup` (area remark layer),
+  `CAP-DOCS-document-model` (index exclusion), `CAP-DOCS-namespaces`, `CAP-GOV-spec-rules` (quick-reference default),
+  `CAP-GOV-evaluation-lifecycle`, `ARCH-05-2-components` and the glossary, as `target-docs.md` drafts.
 
-### 3.4 Architecture & Package Impact
+### 3.6 Planning decisions
 
-- **`.devkit/architecture.toml` (`lines 92-133`)**:
-  - `devkit_docs`: add `features/remarks` (depending on `devkit_dist.features.project` and
-    `devkit_docs.features.documents`) if Q2 places remarks inside `devkit-docs`, plus the edge from the area rollup
-    feature to it.
-  - `devkit_spec`: any SDD-side remark hygiene checks (such as `REMARK_ISSUE_CLOSED` against `FB` and `SPEC` status)
-    in `features/governance`, keeping `devkit_docs` independent of `devkit_spec`.
-- **Entry points (`packages/devkit-docs/pyproject.toml:19-39`, `packages/devkit-spec/pyproject.toml:21-54`)**:
-  - Register `devkit.hygiene` extension(s) for the `REMARK_DRIFTED`, `REMARK_TARGET_SETTLED`,
-    `REMARK_PROMOTION_CANDIDATE` and `REMARK_ISSUE_CLOSED` notices.
-- **Living Spec & ADR impact**:
-  - Update `CAP-DOCS-document-model` (non-indexed remark boundary), `CAP-DOCS-namespaces` (namespace scoping for
-    remarks) and `CAP-GOV-spec-rules` (`RULE-document-reference` coverage of remark files and remark hygiene notice
-    contracts).
-  - Place the remark write surface in `CAP-DOCS-document-lookup` or a new capability, per Q2.
-  - Evaluate partial supersession or refinement of `ADR-archive-moves-by-author` if Q2 adds the remark-only write
-    surface under `devkit docs remarks` while preserving read-only Living Spec lookup.
-  - Update `docs/steering/glossary.md` if Planning adopts "Volatile remark" as a formal ubiquitous term.
-  - Keep the §3.2 distinction from `MS-living-spec-status-simplification` Non-goals explicit in the capability text.
+1. **Store path and identity**: `<docs-root>/remarks/<area>/<remark-id>.md`, the directory being the only area
+   statement; IDs reuse the repository's timestamp-plus-`token_hex(4)` pattern instead of a ULID dependency
+   (`MAT-volatile-remarks-store-evidence` section 3.2).
+2. **Index exclusion**: files under a docs root's `remarks/` are not indexed, so a malformed remark never raises
+   `DOCS_DOCUMENT_INVALID` on every command; remark validation has one owner, the remarks feature.
+3. **Digest drift** (moonshot design A's content-addressed anchors, adopted): anchors record `sha256` of file bytes.
+   No Git, no time budget, works in shallow clones, and drops the draft's `verified_at` SHA. An uncommitted anchor
+   edit counts as drift.
+4. **Write surface**: `devkit docs remarks` in a new `devkit_docs.features.remarks` feature. The Living Spec registry
+   stays read-only, so `ADR-archive-moves-by-author` keeps its decision and no supersession is declared
+   (`PADR-volatile-remark-store`).
+5. **One input compiler**: the draft's `batch` command became `apply --file`, which reads the review sheet or JSON
+   operations; `--file PATH` follows the `devkit workflow envelope commit --file` precedent.
+6. **Stale-sheet refusal** (moonshot, adopted): each sheet entry records the remark file's digest; `apply` refuses the
+   whole input when any entry is stale.
+7. **No promote directive**: a lasting caveat is written into its durable home by the author, and the remark is then
+   resolved with a reason citing that ID; `promotion-candidate` flags the case. Promotion threshold fixed at 3, no
+   configuration key.
+8. **Body IDs as quick references**: `docs/remarks/**/*.md` and `docs/packages/*/remarks/**/*.md` join the
+   `quick_references` default of `RULE-document-reference`, giving backtick-ID validation and alias autofix; frontmatter
+   IDs are validated by `add` and `apply` and reported later as `unresolved`.
+9. **Razor line**: the **Remark admission** draft for CAP-DOCS-volatile-remarks (new), the glossary term "Volatile
+   remark", and one routing line in the spec bundle's feedback sweep.
+10. **Generic signals**: `target-settled` and `issue-closed` use the index's historical and superseded states
+    (`CAP-DOCS-document-model#historical-documents`, `CAP-DOCS-document-model#terminal-statuses`), so no devkit-spec
+    hygiene provider is needed; `packages/devkit-spec/pyproject.toml` left the owned paths.
+11. **Boundaries**: the blanket `docs/capabilities/` exclude was dropped (it contradicted the owned areas); the
+    devkit-docs tests and README, `ARCH-05-2-components` and the sweep file were added.
+12. **Interaction with concurrent Planning**: `PROP-area-blockers-overlay` also appends a summary key, lines and a JSON
+    key to `devkit docs area`; whichever lands second appends after the first. `PROP-viewer-area-status-view` can
+    request `--with-remarks` later because the layer starts no Git (`MAT-volatile-remarks-store-evidence` section 4).
+13. **Wave order**: store, `add` and `list` first; signals, `area --with-remarks` and the hygiene extension second;
+    `scrub` and `apply` third.
 
 ## 4. Lifecycle & Retirement Criteria
 
-- **On Acceptance (`plan-accept`)**: recorded with `devkit spec proposal accept volatile-remarks-store --by user` (after
-  Planning, or `--direct` on the base if eligible), handed off to a spec bundle on `dev-volatile-remarks-store` once
-  `SPEC-area-status-rollup-and-adr-traces` is resolved. The proposal is deleted on handoff and its PADRs become accepted
-  ADRs in `docs/decisions/`.
+- **On Acceptance (`plan-accept`)**: recorded with `devkit spec proposal accept volatile-remarks-store --by user`,
+  handed off to a spec bundle on `dev-volatile-remarks-store`. The proposal is deleted on handoff and its PADR becomes
+  an accepted ADR in `docs/decisions/`.
 - **On Rejection**: no worker runs and `status: rejected` is never written on the base. One base commit deletes this
   proposal while keeping any lasting rejection ADR, research materials and prerequisite dispositions, recording the
   user's decision and reason as a decision sentence in the commit message; any `plan-volatile-remarks-store` branch is
