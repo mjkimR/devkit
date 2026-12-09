@@ -2,7 +2,7 @@
 id: PROP-volatile-remarks-store
 title: Decoupled Volatile Remarks with Drift Signals and Scrub/Batch Editing
 summary: "Stores volatile remarks as atomic non-indexed files with code anchors, raises non-blocking drift, settled-target, promotion and closed-issue notices, and adds devkit docs remarks add/list/scrub/batch plus the area rollup's remark layer."
-status: draft                         # draft | reviewing | accepted
+status: reviewing                     # draft | reviewing | accepted
 created_at: 2026-12-09
 target_area: capabilities/documents/
 priority: medium                      # critical | high | medium | low
