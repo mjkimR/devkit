@@ -13,10 +13,10 @@ plan: PLAN-host-only-delivery-model
   - _Depends-On: none_
   - _Exit-Check: uv run --frozen pytest packages/devkit-spec/tests/integration/bundles/spec -q_
 - [ ] [T-02] Plan acceptance drops the environment digest and `accept` keeps only its `--direct` forms, with tests
-  - **_Boundary**: `packages/devkit-spec/src/devkit_spec/features/delivery/`, `packages/devkit-spec/src/devkit_spec/features/proposals/`, `packages/devkit-spec/src/devkit_spec/features/policy/services/config.py`, `packages/devkit-spec/src/devkit_spec/base/errors.py`, `packages/devkit-spec/README.md`, `packages/devkit-spec/tests/integration/features/`, `packages/devkit-spec/tests/unit/`, `packages/devkit-spec/tests/e2e/`
+  - **_Boundary**: `packages/devkit-spec/src/devkit_spec/features/delivery/`, `packages/devkit-spec/src/devkit_spec/features/proposals/`, `packages/devkit-spec/src/devkit_spec/features/policy/services/config.py`, `packages/devkit-spec/src/devkit_spec/base/errors.py`, `packages/devkit-spec/README.md`, `packages/devkit-spec/tests/integration/features/`, `packages/devkit-spec/tests/integration/package/test_help_and_notices.py`, `packages/devkit-spec/tests/unit/`, `packages/devkit-spec/tests/e2e/`
   - _Requirements: AC-06, AC-07_
   - _Depends-On: none_
-  - _Exit-Check: uv run --frozen pytest packages/devkit-spec/tests/integration/features packages/devkit-spec/tests/unit packages/devkit-spec/tests/e2e/features/delivery -q_
+  - _Exit-Check: uv run --frozen pytest packages/devkit-spec/tests/integration/features packages/devkit-spec/tests/integration/package/test_help_and_notices.py packages/devkit-spec/tests/unit packages/devkit-spec/tests/e2e/features/delivery -q_
 - [ ] [T-03] Catalog playbooks drop external-runner wording and keep the unattended boundary
   - **_Boundary**: `packages/devkit-catalog/src/devkit_catalog/maintenance/bundle/playbooks/review-refactor/SKILL.md`, `packages/devkit-catalog/src/devkit_catalog/maintenance/bundle/playbooks/performance-pass/SKILL.md`, `packages/devkit-catalog/src/devkit_catalog/maintenance/bundle/playbooks/test-management/SKILL.md`, `packages/devkit-catalog/README.md`, `packages/devkit-catalog/tests/integration/bundles/test_bundles.py` (scope extension: the playbook guidance test pins the external-runner phrase this task rewords)
   - _Requirements: AC-08_
