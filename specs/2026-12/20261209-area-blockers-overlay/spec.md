@@ -6,11 +6,12 @@ status: planned
 created: 2026-12-09
 depends_on:
   - SPEC-area-status-rollup-and-adr-traces
-related_capabilities: []
+related_capabilities:
+  - CAP-DOCS-document-lookup
+  - CAP-DLV-proposal-planning
 related_usecases: []
 workflow: sdd-spec-feature
 ---
-<!-- devkit:skeleton -->
 
 # [SPEC-area-blockers-overlay] Area Blockers Overlay for devkit docs area
 
@@ -19,170 +20,130 @@ workflow: sdd-spec-feature
 Handed off from proposal PROP-area-blockers-overlay on 2026-12-09.
 - **Preserved Materials**: `docs/materials/2026-12/20261209-area-blockers-overlay`
 - Target Docs Blueprint: `PROP-area-blockers-overlay-target` (Living Spec targets for this plan and reconcile.md)
+- Decision: `ADR-blockers-overlay`.
 
-The user deferred the blockers layer of `SPEC-area-status-rollup-and-adr-traces` to this proposal during that SPEC's
-Planning; the SPEC landed `devkit docs area` with `--with-evidence` and `--active-work` and no blockers. Planning turn
-1 rechecked the evidence at HEAD `269ee7dae` (historical Git `dc394f293eff5181eee2dde8270cb7d6afe11837:docs/proposals/PROP-area-blockers-overlay/envelopes/scout-01.yaml` to `scout-03.yaml`,
-`docs/materials/2026-12/20261209-area-blockers-overlay/20261209-area-blockers-overlay-evidence.md`) and settled the open source choice. The blueprint is
-`target-docs.md`; the decision is `ADR-blockers-overlay`.
+The user deferred the blockers layer of `SPEC-area-status-rollup-and-adr-traces` to this work; that SPEC landed
+`devkit docs area` with `--with-evidence` and `--active-work` and no blockers. Planning rechecked the evidence at HEAD
+`269ee7dae` (historical Git `dc394f293eff5181eee2dde8270cb7d6afe11837:docs/proposals/PROP-area-blockers-overlay/envelopes/scout-01.yaml` to `scout-03.yaml`,
+`docs/materials/2026-12/20261209-area-blockers-overlay/20261209-area-blockers-overlay-evidence.md`) and settled the
+source choice.
 
-### 1. Background & Hypothesis
-
-#### 1.1 Blockers are delivery state outside devkit-docs
+### 1.1 Blockers are delivery state outside devkit-docs
 
 An area rollup that shows what holds its documents up (a question waiting for the user, a recorded problem nobody
 resolved, a prerequisite that has not landed, feedback filed as blocking) saves an agent from reading envelopes and
 dependency lists unit by unit. That state belongs to devkit-spec and devkit-agt. devkit-docs must not import
 devkit-spec (`ARCH-05-2-components`) and reads no work status or branch itself
 (`CAP-DOCS-document-lookup#no-overlay-without-a-provider`); delivery state reaches `devkit docs` only through
-entry-point groups (`ADR-active-work-overlay`, `ADR-area-rollup`). The user settled that both rules stay and that no
-markdown output is offered.
+entry-point groups (`ADR-active-work-overlay`, `ADR-area-rollup`). Both rules stay, and no markdown output is offered.
 
-#### 1.2 Evidence at the Planning head
+### 1.2 Evidence at the Planning head
 
-- **Only the branch pass sees anything today.** At HEAD no feedback has ever used severity `critical` or `blocked` (0
-  of 122), and every `depends_on` of the 35 units declaring one names a completed SPEC; an index-only source reports
-  nothing for every area. The branch pass found two pending questions on `plan-host-only-delivery-model` at the scout
-  snapshot (answered on that branch since), which map to the 28 documents that proposal's `target-docs.md` targets;
-  the design does not depend on the count.
+- **Only the branch pass sees anything today.** No feedback has ever used severity `critical` or `blocked`, and every
+  `depends_on` at HEAD names a completed SPEC; an index-only source reports nothing. The active-work branch pass
+  reaches units whose envelopes hold pending questions.
 - **The pieces exist.** The active-work provider already discovers active units on the checkout and local `plan-*` and
   `dev-*` tips within 5 seconds and maps each to document paths (`CAP-DLV-proposal-planning#active-work-sources`,
-  `CAP-DLV-proposal-planning#bounded-discovery`, `CAP-DLV-spec-bundles#active-spec-units`). Envelope hold state
-  (unresolved problems, pending questions) is computed by `collect_envelopes` in the public module
-  `devkit_agt.features.workflow.services.envelope`, which accepts lazy file loaders, so `git show` reads of a branch
-  tip need no checkout. An unresolved `depends_on` is computed nowhere today; handoff checks only shape, existence
-  and cycles.
-- **Extending active work changes existing output.** A blocker kind on active-work items would change `devkit docs
-  show` and `devkit docs list --active-work` (`CAP-DOCS-document-lookup#list-opt-in`); a text field through
-  `devkit.docs.status_overlay` is untyped and paid on every `list` call, the option `ADR-active-work-overlay`
-  rejected for work.
-- **The architecture text names the groups.** `ARCH-04-1-ecosystem-boundaries`, `ARCH-05-2-components` and the
-  `DOCS_OVERLAY_FAILED` fix text name the two existing `devkit.docs.*` groups; `ARCH-05-1-containers` names only
-  `devkit.docs.status_overlay` and is already stale.
+  `CAP-DLV-proposal-planning#bounded-discovery`, `CAP-DLV-spec-bundles#active-spec-units`). Envelope hold state is
+  computed by `collect_envelopes(...).hold()` in the public module `devkit_agt.features.workflow.services.envelope`,
+  which accepts lazy file loaders, so `git show` reads of a branch tip need no checkout. An unresolved `depends_on`
+  is computed nowhere today.
+- **Extending active work would change existing output.** A blocker kind on active-work items would change
+  `devkit docs show` and `devkit docs list --active-work`; a text field through `devkit.docs.status_overlay` is
+  untyped and paid on every `list` call.
 
-#### 1.3 Hypothesis
+### 1.3 Hypothesis
 
 A typed `devkit.docs.blockers` entry-point group, called only by `devkit docs area --blockers`, with a devkit-spec
 provider that reuses the active-work unit discovery, surfaces an area's blockers without devkit-docs importing
 devkit-spec or reading branches, and without changing `show`, `list` or the default `area` lines other than one
-`blockers=-` summary field.
+trailing `blockers=-` summary field.
 
 ## 2. User Stories
 
-- **US-1**: As a developer/agent, I want to implement Area Blockers Overlay for devkit docs area so that system capabilities are extended.
+- **US-1**: As an agent reviewing a capability area, I want `devkit docs area AREA --blockers` to list the pending
+  questions, unresolved problems, unfinished dependencies and blocking feedback on the area's documents, so that I
+  see what holds the area up without reading envelopes and frontmatter unit by unit.
+- **US-2**: As a maintainer of devkit-docs, I want blockers to arrive only through a typed provider group, so that
+  devkit-docs stays workflow-neutral and `show` and `list` stay unchanged.
 
 ## 3. Non-Goals
 
-1. **Scope Excluded**: <what this change will not do>
+1. **Scope Excluded**: `devkit docs show`, `list`, `resolve`, `refs`, `search` and the rules never compute blockers;
+   no markdown output; no `severity` field and no per-row blocker counts on `AREA_CAP` or `AREA_DOC`.
+2. **Scope Excluded**: feedback is never read from a branch; the docs-root-relative `boundaries.owns` mapping limit
+   (`FB-active-work-drops-docs-root-relative-owns`) is inherited unchanged.
+3. **Scope Excluded**: no viewer change (`PROP-viewer-area-status-view` excludes Git-reading layers) and no shared
+   discovery result between the active-work and blockers providers (`ADR-blockers-overlay` follow-up).
 
 ## 4. Acceptance Criteria & Behavioral Contracts
 
-### Scenario 1 [AC-01]: Carried from proposal
-- With one fake provider registered, `devkit docs area AREA --blockers` prints one `AREA_BLOCKER` line per (blocker,
-  area document) pair, ordered by document then blocker ID, a matching `blockers=<n>` and a JSON `blockers` list;
-  without the flag the fake provider is never called and the summary shows `blockers=-`.
+### Scenario 1 [AC-01]: Blockers layer with one provider
 
-### Scenario 2 [AC-02]: Carried from proposal
-- A raising provider and a malformed result produce `DOCS_OVERLAY_FAILED`, exiting `1` under `--strict` like any
-  other warning; a provider with skipped sources produces `DOCS_BLOCKERS_PARTIAL` with the exit code unchanged under
-  `--strict`; with no provider the layer is empty with no notice.
+- **Given** an index whose area `a` holds documents CAP-A-x and CAP-A-y and one fake provider registered in
+  `devkit.docs.blockers` that reports blocker B1 on CAP-A-x's path, blocker B2 on both paths and blocker B3 on a path
+  no indexed document has.
+- **When** `devkit docs area a --blockers` runs, in text and with `--format json`.
+- **Then** it exits `0`, prints exactly three `AREA_BLOCKER` lines after the `AREA_OPS` lines, ordered by document ID
+  then blocker ID (CAP-A-x B1, CAP-A-x B2, CAP-A-y B2), each with `kind=`, `doc=`, `source=` and `summary=`;
+  `AREA_SUMMARY` ends with `blockers=2`; JSON `summary.blockers` is `2` and the top-level `blockers` is a list of two
+  `{"id", "kind", "summary", "source", "documents"}` records ordered by ID, B2 with both document IDs.
+- **And** a blocker ID that a second provider also reports is kept once, from the provider loaded first.
+- **And** without `--blockers` the fake provider is never called, `AREA_SUMMARY` ends with `blockers=-`, no
+  `AREA_BLOCKER` line is printed and JSON `summary.blockers` and `blockers` are `null`.
 
-### Scenario 3 [AC-03]: Carried from proposal
-- `devkit docs show` and `devkit docs list` output is byte-identical with and without the group registered (existing
-  tests stay green).
+### Scenario 2 [AC-02]: Provider failure, skipped sources and no provider
 
-### Scenario 4 [AC-04]: Carried from proposal
-- The devkit-spec provider, on a fixture repository with a `plan-*` branch whose unit holds a pending question, an
-  unresolved problem and a `depends_on` on a non-completed SPEC, and a checkout holding open `blocked` feedback
-  targeting a capability ID, reports exactly those four items on the expected paths, writes no file and moves no ref.
+- **Given** the area of AC-01.
+- **When** `devkit docs area a --blockers` runs with a provider that fails to load, one that raises and one that
+  returns a malformed result (a non-mapping, an unknown `kind`, a non-list `paths`).
+- **Then** each such provider's whole result is left out with one `DOCS_OVERLAY_FAILED` warning naming it
+  (`extension: <name>`), the other providers still apply, and the exit code is `0`, or `1` under `--strict`.
+- **And** a provider that reports skipped sources adds one `DOCS_BLOCKERS_PARTIAL` notice whose detail lists each
+  `<source>: <reason>`, and the exit code stays `0` also under `--strict`.
+- **And** with no provider registered the layer is empty: `blockers=0`, an empty JSON `blockers` list and no notice.
 
-### Scenario 5 [AC-05]: Carried from proposal
-- `devkit rules check` passes on the changed documents, and the architecture checks pass with the new feature edge.
+### Scenario 3 [AC-03]: show and list unchanged
 
-## 5. Carried Proposal Notes
+- **Given** a blocker provider registered in `devkit.docs.blockers` that records its calls.
+- **When** `devkit docs show <ID>`, `devkit docs list` and `devkit docs list --active-work` run.
+- **Then** the provider is never called and their output is byte-identical to the output without the group
+  registered; the existing `show` and `list` tests stay green.
 
-Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+### Scenario 4 [AC-04]: devkit-spec provider on a fixture repository
 
-### 2. Technical Spike Questions (settled in Planning turn 1)
+- **Given** a Git fixture repository whose checkout indexes CAP-A-x and CAP-A-y, an open feedback document with
+  severity `blocked` whose `target` is CAP-A-y#rule and another open one with severity `workaround`, and a local
+  `plan-q` branch whose reviewing proposal PROP-q targets CAP-A-x and holds a `worker` envelope with one pending
+  question, a `worker` envelope with an unresolved problem and `depends_on` naming SPEC-unlanded (not a completed SPEC
+  in the checkout).
+- **When** the registered provider `devkit_spec.features.scope.services.blockers:blockers` is called with the
+  workspace root and its indexed documents.
+- **Then** it returns exactly four items: a `question`, a `problem` and a `dependency` on CAP-A-x's path with IDs
+  `PROP-q:<envelope file>#<question id>`, `PROP-q:<envelope file>` and `PROP-q:depends_on:SPEC-unlanded`, and a
+  `feedback` item with the feedback ID on CAP-A-y's path; and `skipped` is empty.
+- **And** the repository's working tree status, its refs and their targets are unchanged after the call.
+- **And** a malformed `worker` envelope is reported as a `problem`, a unit whose envelopes cannot be read at its
+  source is a skipped source, and a `depends_on` naming a completed SPEC of the checkout yields no item.
 
-- **Q1 (sources)**: the branch pass (option b). It alone meets the goal's "units holding a problem or pending
-  question"; option c reports nothing at HEAD and cannot see either. Feedback is read from the checkout's document
-  index only (Planning decision 3).
-- **Q2 (targets)**: unit blockers take the unit's active-work paths; feedback attaches through its `target` naming an
-  indexed document; a dependency is unresolved unless its target is a completed SPEC in the current checkout
-  (Planning decisions 2 to 4).
-- **Q3 (consumers)**: `devkit docs area --blockers` only. `show` and `list` stay unchanged, and
-  `PROP-viewer-area-status-view` excludes Git-reading layers under `CAP-VIEW-repository-viewer`.
+### Scenario 5 [AC-05]: Documents and architecture checks
 
-### 3. Proposed Design & Impact
+- **Given** the Living Spec edits of `PROP-area-blockers-overlay-target` and the new feature edge
+  `devkit_spec.features.scope` to `devkit_agt.features.workflow` in `.devkit/architecture.toml`.
+- **When** `uv run devkit rules check`, `just check` and the architecture tests run.
+- **Then** each exits `0` with no violation on the changed documents or the new import.
 
-#### 3.1 devkit-docs: the group and the area layer
+## 5. Assumptions
 
-- devkit-docs defines `devkit.docs.blockers`. Each provider is called as `provider(root, documents)` in entry-point
-  name order (then value) and returns `{"items": [...], "skipped": [{"source", "reason"}]}`; an item has `id`,
-  `kind` (`problem`, `question`, `dependency` or `feedback`), a one-line `summary`, a `source` reference and the
-  workspace-relative document `paths` it targets.
-- `devkit docs area AREA --blockers` alone calls the group: one `AREA_BLOCKER` line per blocker and area document it
-  targets, a `blockers=<n>` field appended last to `AREA_SUMMARY` (the count of distinct blockers attached to at least
-  one area document) and a top-level `blockers` JSON list. Without the flag no provider runs, the summary shows
-  `blockers=-` and the JSON `blockers` key and summary `blockers` value are `null`.
-- A blocker attaches to a document only on an exact indexed path; a blocker ID several providers report is kept once,
-  from the provider loaded first. With no provider registered the layer is empty and adds no notice.
-- A failing provider is left out with a `DOCS_OVERLAY_FAILED` warning naming it, whose fix text becomes
-  group-neutral, and keeps the exit code of any other warning (1 under `--strict`); skipped sources add one
-  `DOCS_BLOCKERS_PARTIAL` notice, which leaves the exit code unchanged also under `--strict`
-  (`CAP-DOCS-document-lookup#area-notices-never-fail`). Computing blockers writes nothing, fetches nothing and moves
-  no Git ref.
-- The layer lives in `devkit_docs.features.evidence` beside `--active-work`; the group contract (models, loader,
-  error codes) sits in `devkit_docs.features.documents` beside the active-work contract, so no new feature edge is
-  needed.
-
-#### 3.2 devkit-spec: the provider
-
-- Registered as `spec = devkit_spec.features.scope.services.blockers:blockers` in `devkit.docs.blockers`, sharing the
-  active-work provider's unit discovery, source selection (`CAP-DLV-proposal-planning#one-item-per-work`), path
-  mapping and 5-second bound; it reports the same skipped sources.
-- For each active unit at its selected source it reports what holds the unit by `CAP-DLV-workflow-envelopes` section
-  4, computed by `collect_envelopes(...).hold()`: a `question` per pending question, a `problem` per unresolved
-  problem and per malformed `worker` envelope; a unit whose envelopes cannot be read is a skipped source. It also
-  reports a `dependency` per `depends_on` target that is not a completed SPEC in the current checkout, each on the unit's
-  paths. From the checkout's document index it reports a `feedback` item per open feedback with severity `critical`
-  or `blocked` whose `target` is an indexed document ID (a `#` fragment dropped) or an indexed document's
-  workspace-relative path.
-- `devkit_spec.features.scope` gains the feature edge `devkit_agt.features.workflow` in `.devkit/architecture.toml`.
-
-#### 3.3 Documents
-
-`CAP-DOCS-document-lookup` (a new section 3.9, the area flag, interfaces and codes), `CAP-DLV-proposal-planning`
-(provider source rules after `#bounded-discovery` and the registration paragraph), `ARCH-04-1-ecosystem-boundaries`,
-`ARCH-05-1-containers`, `ARCH-05-2-components` and the devkit-docs README, as `target-docs.md` lists.
-
-#### 3.4 Planning decisions
-
-1. **Branch-pass sources** (Q1): option b, by the goal's named units with problems or questions; option c is rejected
-   on the HEAD counts.
-2. **Unit blockers take active-work paths**: one mapping, owned by `CAP-DLV-proposal-planning#active-proposals` and
-   `CAP-DLV-spec-bundles#active-spec-units`, so a blocker and the work it holds up land on the same documents.
-3. **Feedback from the checkout index only**: no feedback has ever used `critical` or `blocked`; reading unit
-   feedback directories on branch tips adds tree reads for an empty source. A blocking item filed on an unlanded
-   branch appears once that branch lands.
-4. **Dependency resolution against the checkout**: a target resolves only as a completed SPEC indexed in the current
-   checkout; a PROP target, a SPEC not completed and an ID that resolves to nothing are unresolved. Drafts are not
-   active units and report no dependency.
-5. **No `severity` field and no per-row blocker counts**: only feedback carries a severity, which its `kind` and
-   summary already imply; `AREA_CAP` and `AREA_DOC` stay unchanged and `AREA_BLOCKER` lines carry the document ID.
-6. **Area-only consumer** (Q3): a separate subcommand, a generic facet group, a docs-side deadline and an
-   out-of-process provider were weighed (`docs/materials/2026-12/20261209-area-blockers-overlay/20261209-area-blockers-overlay-moonshot.md`) and none adopted.
-7. **Concurrent area layers**: `PROP-volatile-remarks-store` also appends `AREA_SUMMARY` fields and owns the same
-   sources; each layer appends its fields after those already landed and keeps its JSON key `null` without its flag,
-   and the one landing second rebases its field order. New line kinds (`AREA_BLOCKER`, `AREA_REMARK`) follow the
-   lines already landed, in landing order, and the `blockers` JSON value is built wherever the area JSON is assembled
-   at landing time (`AreaRollup.to_dict` once `PROP-viewer-area-status-view` lands it). No sequencing is required.
-
-### 5. Lifecycle & Retirement Criteria
-
-- **On Acceptance (`plan-accept`)**: recorded with `devkit spec proposal accept area-blockers-overlay --by user`;
-  Development starts with `devkit spec proposal handoff area-blockers-overlay`.
-- **On Rejection**: one base commit deletes this proposal, recording the user's decision and reason as a decision
-  sentence; `devkit worktree finish plan-area-blockers-overlay --discard` deletes any Planning branch unmerged.
-
+1. **Envelope file in item IDs**: `<envelope file>` in a question or problem ID is the envelope's file name
+   (`worker-02.yaml`), not its `envelopes/` path; the `source` field carries the full path.
+2. **Sources**: a unit blocker's `source` is `<ref>:<unit>/envelopes/<file>` for a branch read and the
+   workspace-relative envelope path for the checkout; a dependency's source is the unit's anchor (`spec.md` or
+   `proposal.md`) in the same form; a feedback item's source is the feedback document's path.
+3. **Summaries**: a question's summary is its title, a problem's its cause, a malformed worker envelope's
+   `malformed worker envelope: <reason>`, a dependency's `depends on <ID> (<status>)` with `not indexed` for an ID the
+   checkout does not index, and feedback's its title.
+4. **Dependencies of proposals**: an active proposal's anchor `depends_on` is read like a spec's; a target matches an
+   indexed document's declared ID exactly.
+5. **JSON placement**: the top-level `blockers` key follows `operations` and precedes `notices`; `summary.blockers`
+   follows `ops`.
