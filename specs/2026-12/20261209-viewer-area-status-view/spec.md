@@ -171,12 +171,13 @@ rechecked on this branch after the merges of `SPEC-area-status-rollup-and-adr-tr
 ### [AC-13] Area status sections
 - **Given** an area is selected and its rollup answered
 - **When** the primary region renders
-- **Then** it shows, in this order and each headed by its label and count: Summary (Capabilities, Active capabilities,
-  Planned capabilities, Rules, Planned rules, Partial rules, Documents, Decisions, Operations guides), Notices,
+- **Then** it shows, in this order: Summary headed by its label with each value (Capabilities, Active capabilities,
+  Planned capabilities, Rules, Planned rules, Partial rules, Documents, Decisions, Operations guides), then, each
+  headed by its label and count (`caps`, `docs`, `adrs` and `ops` from the summary, else the number of rows), Notices,
   Capabilities (full ID, Status, Rules, Planned rules, Partial rules, Entrypoints), Other documents (full ID, Kind,
   Status), Decisions (full ID, Traces, Planned traces, Stale traces), Operations guides (full ID, Status); every value
-  comes from the answer and the page computes no count; an empty section reads "None"; an area whose every count is
-  zero says only historical documents carry it.
+  comes from the answer and the page computes no rule or status count; an empty section reads "None"; an area whose
+  every count is zero says only historical documents carry it.
 
 ### [AC-14] Unrequested layers and unknown keys
 - **Given** a rollup answer with `linked`, `unlinked`, `active_work`, `blockers` and extra unknown keys at the top
@@ -221,7 +222,9 @@ alternative is dropped.
 - **Content**: the primary region is the selected area's status; secondary navigation is the area list, as in
   Proposals and Specs. A tab-level Refresh sits above the primary region in every state but loading.
   - Area list: each area name; the selected one marked.
-  - Primary region, in this order, each section headed by its label and count; an empty section reads "None":
+  - Primary region, in this order; Summary is headed by its label and lists each value, every other section is
+    headed by its label and count (the summary's count where it carries one, else the number of rows); an empty
+    section reads "None":
     - Summary: Capabilities (`caps`), Active capabilities (`active`), Planned capabilities (`planned`), Rules
       (`rules`), Planned rules (`planned_rules`), Partial rules (`partial_rules`), Documents (`docs`), Decisions
       (`adrs`), Operations guides (`ops`).

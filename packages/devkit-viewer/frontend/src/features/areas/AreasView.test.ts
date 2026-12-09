@@ -224,16 +224,23 @@ describe('AreasView area status', { tags: ['CAP-VIEW-repository-viewer#area-view
 		expect(screen.queryByText(/only historical ones/)).toBeNull();
 	});
 
-	it('shows the summary values the answer gives without counting rows itself', async () => {
+	it('takes the summary values and section counts from the answer without counting rows itself', async () => {
 		const repository = source();
 		const answer = rollup();
 		answer.summary.rules = 99;
 		answer.summary.caps = 7;
+		answer.summary.docs = 5;
+		answer.summary.adrs = 4;
+		answer.summary.ops = 3;
 		repository.area.mockResolvedValue(answer);
 		render(AreasView, { source: repository, selected: 'viewer' });
 		await waitFor(() => expect(sectionNames()).toHaveLength(6));
 		const values = [...section('Summary').querySelectorAll('dd')].map((item) => item.textContent);
 		expect(values.slice(0, 4)).toEqual(['7', '1', '1', '99']);
+		expect(heading('Capabilities')).toBe('Capabilities 7');
+		expect(heading('Other documents')).toBe('Other documents 5');
+		expect(heading('Decisions')).toBe('Decisions 4');
+		expect(heading('Operations guides')).toBe('Operations guides 3');
 	});
 
 	it('shows one line per notice', async () => {

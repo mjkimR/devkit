@@ -21,7 +21,9 @@ The primary region is the selected area's status; secondary navigation is the ar
 A tab-level Refresh sits above the primary region in every state but loading.
 
 - Area list: each area name; the selected one marked.
-- Primary region, in this order, each section headed by its label and count; an empty section reads "None":
+- Primary region, in this order; Summary is headed by its label and lists each value, every other section is headed
+  by its label and count (the summary's count where it carries one, else the number of rows); an empty section reads
+  "None":
   - Summary: Capabilities (`caps`), Active capabilities (`active`), Planned capabilities (`planned`), Rules (`rules`),
     Planned rules (`planned_rules`), Partial rules (`partial_rules`), Documents (`docs`), Decisions (`adrs`),
     Operations guides (`ops`).

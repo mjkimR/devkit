@@ -245,7 +245,8 @@ never load `devkit-docs`.
    endpoint MUST answer as before. Check: `tests/integration/features/browse/test_area.py`.
 8. **Area view**: WHEN an area is selected in the Areas tab, the page MUST show the endpoint's summary, notices,
    capability rows, other documents, related decisions with their trace counts and operations guides, in that order,
-   each headed by its label and count, and MUST NOT compute a count itself. Check:
+   each list headed by its label and count, taking the count from the summary where it carries one (`caps`, `docs`,
+   `adrs`, `ops`), and MUST NOT compute a rule or status count itself. Check:
    `frontend/src/features/areas/AreasView.test.ts`.
 9. **Unrequested layers hidden**: The Areas tab MUST show no column or value for `linked`, `unlinked`, `active_work`
    or `blockers` and MUST ignore a key it does not know at any level of the area object, the summary included. Check:

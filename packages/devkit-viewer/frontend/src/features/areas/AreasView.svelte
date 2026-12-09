@@ -234,7 +234,7 @@
 					</section>
 
 					<section aria-label="Capabilities">
-						<h2>Capabilities <span class="count-badge">{rollup.capabilities.length}</span></h2>
+						<h2>Capabilities <span class="count-badge">{rollup.summary.caps}</span></h2>
 						{#if rollup.capabilities.length}
 							<table>
 								<thead>
@@ -266,7 +266,7 @@
 					</section>
 
 					<section aria-label="Other documents">
-						<h2>Other documents <span class="count-badge">{rollup.documents.length}</span></h2>
+						<h2>Other documents <span class="count-badge">{rollup.summary.docs}</span></h2>
 						{#if rollup.documents.length}
 							<table>
 								<thead>
@@ -292,7 +292,7 @@
 					</section>
 
 					<section aria-label="Decisions">
-						<h2>Decisions <span class="count-badge">{rollup.decisions.length}</span></h2>
+						<h2>Decisions <span class="count-badge">{rollup.summary.adrs}</span></h2>
 						{#if rollup.decisions.length}
 							<table>
 								<thead>
@@ -321,7 +321,7 @@
 
 					<section aria-label="Operations guides">
 						<h2>
-							Operations guides <span class="count-badge">{rollup.operations.length}</span>
+							Operations guides <span class="count-badge">{rollup.summary.ops}</span>
 						</h2>
 						{#if rollup.operations.length}
 							<table>
