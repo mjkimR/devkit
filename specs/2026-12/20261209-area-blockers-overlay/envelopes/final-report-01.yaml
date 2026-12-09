@@ -1,0 +1,18 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-09T06:36:20.304617Z'
+status: completed
+summary: 'devkit docs area --blockers delivered: devkit.docs.blockers group contract and area layer in devkit-docs, devkit-spec provider on the shared active-work discovery, Living Spec written (CAP-DOCS-document-lookup 3.8/3.9/4, CAP-DLV-proposal-planning blocker rules, three ARCH docs, README, ADR reference repair). Wave 1 green (attempt 2); review and reconcile P3 findings resolved.'
+findings: []
+assumptions:
+- 'No performance baseline is named by the spec; probe: devkit docs area documents --blockers completes in under 1 s on this repository'
+checks:
+  tests: PASS just test-affected mode=full 7985 passed 4 skipped on c52c5ccb0
+  build: PASS just check pyright 0 errors; devkit sync --check clean; devkit generated check 0 stale
+  lint: PASS just lint-check exit 0; devkit rules check 0 errors
+diff_scope:
+  base: 25105d3505fcfe058a43235ebc20fc6f272498d5
+  head: 86c924fd95c168d717bc415da479a41b0cad597b
+activity_effort: medium
