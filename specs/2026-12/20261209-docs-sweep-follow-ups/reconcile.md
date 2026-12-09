@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-docs-sweep-follow-ups
-status: pending
+status: resolved
 targets:
   - file: docs/architecture/ARCH-05-1-containers.md
     resolution: modified

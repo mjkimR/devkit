@@ -1,0 +1,14 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-09T02:57:14.132682Z'
+status: completed
+summary: 'Self-verified at activity-effort low: every changed Living Spec file is a modified target and matches the diff; the advisory texts are stated verbatim by no capability; the CAP-VIEW unavailable-frontend-source rule still holds after the lookup; four source feedback items resolved with dispositions'
+findings: []
+checks:
+  rules: PASS devkit rules check --ci --base e6f0cac36
+diff_scope:
+  base: e6f0cac36409ee0d8bb5b0da04a20c1731470fe5
+  head: 7a7ffa99c5ae76c61912d638092b0e9da8c65dc9
+activity_effort: low
