@@ -29,45 +29,45 @@ plan: PLAN-host-only-delivery-model
   - _Exit-Check: uv run --frozen devkit rules check guides docs/development packages/devkit-dist/src/devkit_dist/bundles/devkit/bundle/instructions/consumption.md_
 
 ## Wave 2
-- [ ] [T-05] Spec bundle guidance assumes a Host: runner, Cloud Agent and Hub-invocation text removed, the mode renamed `orchestrated`, Planning acceptance named `accept-plan`, with guidance tests
+- [x] [T-05] Spec bundle guidance assumes a Host: runner, Cloud Agent and Hub-invocation text removed, the mode renamed `orchestrated`, Planning acceptance named `accept-plan`, with guidance tests
   - **_Boundary**: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/`, `packages/devkit-spec/tests/integration/bundles/spec/`
   - _Requirements: AC-08, AC-10_
   - _Depends-On: T-01, T-02_
   - _Exit-Check: uv run --frozen pytest packages/devkit-spec/tests/integration/bundles/spec -q_
   - _Exit-Check: uv run --frozen devkit sync --check_
-- [ ] [T-06] devkit-dist removes the execution render dimension: flags, config keys, resolver, `config show` field and receipt writing, with a tolerant receipt reader, and tests
+- [x] [T-06] devkit-dist removes the execution render dimension: flags, config keys, resolver, `config show` field and receipt writing, with a tolerant receipt reader, and tests
   - **_Boundary**: `packages/devkit-dist/src/devkit_dist/features/`, `packages/devkit-dist/tests/`, `packages/devkit/tests/integration/features/worktree/test_local_config.py` (scope extension: Host-granted fixture-only repair, the local config fixtures wrote the removed [execution] table), `packages/devkit/src/devkit_agt/features/rules/services/builtins/markdown_link/tests/test_rule.py` (scope extension: Host-granted fixture-only repair, the template fixture named the removed execution.environment variable)
   - _Requirements: AC-01, AC-02, AC-03, AC-04, AC-05_
   - _Depends-On: T-01, T-02, T-04_
   - _Exit-Check: uv run --frozen pytest packages/devkit-dist/tests -q_
   - _Exit-Check: just check_
   - _Exit-Check: just test-affected_
-- [ ] [T-07] Architecture names two modes and autohub only as a toolchain consumer
+- [x] [T-07] Architecture names two modes and autohub only as a toolchain consumer
   - **_Boundary**: `docs/architecture/ARCH-04-delivery-strategy.md`, `docs/architecture/ARCH-04-1-ecosystem-boundaries.md`, `docs/architecture/ARCH-04-2-delivery-policy.md`
   - _Requirements: AC-09_
   - _Depends-On: T-01_
   - _Exit-Check: uv run --frozen devkit rules check docs/architecture_
-- [ ] [T-08] Superseded and affected decisions get pointer lines, wording and name repairs
+- [x] [T-08] Superseded and affected decisions get pointer lines, wording and name repairs
   - **_Boundary**: `docs/decisions/2026-11/20261102-orchestration-workers.md`, `docs/decisions/2026-10/20261022-proposal-acceptance.md`, `docs/decisions/2026-10/20261022-configuration-language-and-rendering.md`, `docs/decisions/2026-11/20261102-delivery-classification.md`, `docs/decisions/2026-11/20261110-verification-execution-ownership.md`, `docs/decisions/2026-11/20261102-mcp-runtime-and-shared-artifacts.md`, `docs/decisions/2026-11/20261102-retire-native-approval-and-moved-ownership-clauses.md`, `docs/decisions/2026-11/20261102-local-and-pull-request-integration.md`, `docs/decisions/2026-11/20261102-test-selection-and-ci.md`, `docs/decisions/2026-12/20261207-spec-worktree-orchestrator.md`, `docs/decisions/2026-11/20261102-delivery-approval-and-lifecycle-authority.md`, `docs/decisions/2026-12/20261209-retire-host-less-topology.md`, `docs/decisions/2026-12/20261209-remove-execution-render-dimension.md`
   - _Requirements: AC-09_
   - _Depends-On: T-01_
   - _Exit-Check: uv run --frozen devkit rules check docs/decisions_
-- [ ] [T-09] Acceptance capabilities name `accept-plan` as the Planning route and drop the `cloud-pr` route and runner clauses
+- [x] [T-09] Acceptance capabilities name `accept-plan` as the Planning route and drop the `cloud-pr` route and runner clauses
   - **_Boundary**: `docs/capabilities/delivery/CAP-DLV-proposal-acceptance.md`, `docs/capabilities/delivery/CAP-DLV-proposal-planning.md`, `docs/capabilities/delivery/CAP-DLV-proposal-handoff.md`, `docs/capabilities/delivery/CAP-DLV-delivery-workflows.md`
   - _Requirements: AC-07, AC-09_
   - _Depends-On: T-02_
   - _Exit-Check: uv run --frozen devkit rules check docs/capabilities/delivery_
-- [ ] [T-10] Other delivery capabilities drop `cloud-pr`, Cloud Agent and external-runner wording and rename the mode
+- [x] [T-10] Other delivery capabilities drop `cloud-pr`, Cloud Agent and external-runner wording and rename the mode
   - **_Boundary**: `docs/capabilities/delivery/CAP-DLV-project-policy.md`, `docs/capabilities/delivery/CAP-DLV-delivery-roles.md`, `docs/capabilities/delivery/CAP-DLV-performance-pass.md`, `docs/capabilities/delivery/CAP-DLV-backlog-and-milestones.md`, `docs/capabilities/delivery/CAP-DLV-review-refactor.md`, `docs/capabilities/delivery/CAP-DLV-workflow-definitions.md`
   - _Requirements: AC-08, AC-09_
   - _Depends-On: T-03_
   - _Exit-Check: uv run --frozen devkit rules check docs/capabilities/delivery_
-- [ ] [T-11] Distribution, harness, worktree and integration capabilities drop the render dimension and rename the mode
+- [x] [T-11] Distribution, harness, worktree and integration capabilities drop the render dimension and rename the mode
   - **_Boundary**: `docs/capabilities/distribution/CAP-DIST-agent-projections.md`, `docs/capabilities/distribution/CAP-DIST-content-packages.md`, `docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md`, `docs/capabilities/distribution/CAP-DIST-manifest-spec.md`, `docs/capabilities/distribution/CAP-DIST-context-and-playbooks.md`, `docs/capabilities/distribution/CAP-DIST-workspace-ownership.md`, `docs/capabilities/harness/CAP-HARN-agent-guidance.md`, `docs/capabilities/worktree/CAP-WT-task-worktrees.md`, `docs/capabilities/integration/CAP-INT-mcp-services.md`
   - _Requirements: AC-01, AC-04, AC-09_
   - _Depends-On: T-01_
   - _Exit-Check: uv run --frozen devkit rules check docs/capabilities_
-- [ ] [T-12] Use cases and the glossary follow the acceptance fold, the mode rename and the render removal
+- [x] [T-12] Use cases and the glossary follow the acceptance fold, the mode rename and the render removal
   - **_Boundary**: `docs/usecases/governance/UC-review-and-refactor-accumulated-slop.md`, `docs/usecases/governance/UC-speed-up-selected-slow-operations.md`, `docs/usecases/delivery/UC-plan-and-hand-off-a-proposal.md`, `docs/usecases/delivery/UC-drive-development-to-integration.md`, `docs/steering/glossary.md`
   - _Requirements: AC-07, AC-09_
   - _Depends-On: T-02_
@@ -95,3 +95,13 @@ Starting HEAD `2fdf66ee8`; observed base `main` at `e22a3fed7` (merged at `720b7
 3. Checks: ruff check and format check passed; `just check` passed (pyright 0 errors); `devkit rules check` 0 errors; `devkit docs list --strict` exit 0; `devkit sync --check` OK; `just test-affected` mode=full: 3 failed, 7858 passed, 4 skipped. Leaf exits: spec bundle tests 653 passed, devkit-dist tests 1399 passed, `just test-dist` 1413 passed. Managed workflows `wc -w`: `sdd-spec-feature.md` 1405 to 1350, `sdd-session-feature.md` 1156 to 1115, `sdd-proposal.md` 1288 to 1281, `sdd-session-bugfix.md` 626 to 621, `sdd-spec-bugfix.md` 1039 unchanged.
 4. Remaining issues: `packages/devkit/tests/integration/features/worktree/test_local_config.py::test_copy_before_setup_and_independent_snapshot`, `::test_copy_failure_retains_checkout_without_setup` and `::test_copy_rejects_symlinked_destination_parent_before_setup` fail with `CONFIG_LOCAL_KEY_FORBIDDEN` because their fixtures write `[execution]` into `config.local.toml`; that path is outside this unit's write scope. `packages/devkit/src/devkit_agt/features/rules/services/builtins/markdown_link/tests/test_rule.py:198` still uses `{{ execution.environment }}` as a fixture string (passes; outside scope). Expected failures: none admitted.
 5. Next-wave inputs: held for Host authority over the two paths above; after re-fixturing them (for example `[presentation]` with `language = "ko"`), rerun the final tier and record attempt 2.
+
+### Wave 2 / attempt 2 — green
+
+Starting HEAD `5417e9fa5`; observed base `main` at `e22a3fed7` (merged at `720b782d3`); tasks T-05, T-06, T-07, T-08, T-09, T-10, T-11, T-12.
+
+1. Changes by file and task: T-06 (recovery, Host-granted fixture-only scope recorded as scope extensions on its `_Boundary:`): `packages/devkit/tests/integration/features/worktree/test_local_config.py` writes `[presentation]` `language` instead of the removed `[execution]` table, keeping each test's intent; `packages/devkit/src/devkit_agt/features/rules/services/builtins/markdown_link/tests/test_rule.py` uses `{{ vars.example }}` as its template fixture. The wave 2 attempt 1 changes stand unchanged. Sync output: none new (`.devkit/installation.json` unchanged).
+2. Plan deviations and reasons: none beyond attempt 1; the two fixture paths are a Host recovery grant for worker-01's problem, resolved by `resolution-01.yaml`.
+3. Checks: ruff check and format check on `packages` passed; `just check` passed (pyright 0 errors); `just test-affected` mode=full 7861 passed, 4 skipped; `just test-dist` 1413 passed; `devkit sync --check` OK; `devkit rules check` 0 errors; `devkit generated check` stale=0 at `988b0156c`; `devkit docs list --strict` exit 0; every declared exit of waves 1 and 2 is covered by these runs. AC-05 search: only `receipt.py` matches.
+4. Remaining issues: none. Expected failures: none.
+5. Next-wave inputs: final declared wave; review-refine follows.
