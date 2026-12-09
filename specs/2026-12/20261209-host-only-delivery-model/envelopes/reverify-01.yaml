@@ -1,0 +1,72 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-09T07:39:44.372825Z'
+status: completed
+review: review-01.yaml
+summary: 'All 9 round-1 findings resolved at 3fea366aa, verified by the implementer at medium: ARCH-04 labels, CAP-HARN row, Host wording, ADR supersession enumerations and historical note, CAP-DIST upgrade statements; test_plan_accept_snapshot.py covers AC-06 and test_maintained_inventory.py restores the environment-free audit'
+findings:
+- issue: ARCH-04-delivery-strategy flowchart still labels Proposal Planning and the Development subgraph with three modes while its table and Execution Mode node name only direct and orchestrated
+  evidence: 'docs/architecture/ARCH-04-delivery-strategy.md:30, docs/architecture/ARCH-04-delivery-strategy.md:32 (lens: contract)'
+  failure_condition: 'AC-09: a reader of the ARCH-04 diagram sees a third mode that no longer exists'
+  suggested_action: Relabel both as direct and orchestrated
+  resolution: resolved
+  severity: P2
+- issue: 'AC-06 has no behavioral test: no test exercises the accept-plan snapshot digest without an environment term or its stale report after a configuration change'
+  evidence: 'packages/devkit-spec/src/devkit_spec/features/delivery/usecases/native_plan_accept.py:110-112,199-220; packages/devkit-spec/tests/unit/base/test_approval_error_modes.py:39-42 (lens: contract)'
+  failure_condition: A later change adding a non-configuration input to the digest, or dropping the configuration term, passes every test while AC-06 regresses
+  suggested_action: Add a test that a configuration change makes the accept-plan approval stale with the source, base or configuration message
+  resolution: resolved
+  severity: P3
+- issue: 'CAP-HARN-agent-guidance still splits the spec-review-proposal acceptance by environment: accept-plan (local) and plain accept (other environments)'
+  evidence: 'docs/capabilities/harness/CAP-HARN-agent-guidance.md:227; packages/devkit-spec/src/devkit_spec/features/proposals/usecases/accept.py:389-396 (lens: edge)'
+  failure_condition: A reader of the capability runs plain accept after Planning and gets SPEC_PROPOSAL_ACCEPT_REFUSED; contradicts AC-07
+  suggested_action: Name report, accept-plan and handoff without environment qualifiers
+  resolution: resolved
+  severity: P2
+- issue: A personal local-render ledger written by the old tool digests execution_environment, so status and get-context report CONFIG_LOCAL_RENDER_STALE after the upgrade, and the stated fix sync --locked raises RECEIPT_STALE while the receipt still carries the legacy key; only a plain sync recovers, and no owner text states it
+  evidence: 'packages/devkit-dist/src/devkit_dist/features/distribution/services/installation/local_render.py:81-84,176-177; docs/capabilities/distribution/CAP-DIST-context-and-playbooks.md:273; probe scratch/dev-host-only/review-01/edge/test_probe_legacy_ledger.py (lens: edge)'
+  failure_condition: Consumer checkout with personal renders and a legacy receipt and ledger before its first plain sync on the new tool
+  suggested_action: State the one-time repair (plain devkit sync) in the owner capability
+  resolution: resolved
+  severity: P3
+- issue: 'Deleting test_cloud_guidance.py also dropped its environment-independent audit of the maintained bundles: synced bytes equal the desired inventory, no .jinja output, the context constitution equals the inventory, and the required CLI phrases'
+  evidence: 'git show 720b782d3:packages/devkit-spec/tests/integration/bundles/spec/test_cloud_guidance.py:25-83; packages/devkit-spec/tests/integration/bundles/spec/test_entrypoints_shared_guidance.py:13-18 (lens: edge)'
+  failure_condition: A maintained bundle ships a .jinja output or an inventory/sync mismatch and no test fails
+  suggested_action: Restore the environment-independent checks without parametrization; keep dropping the cloud-only operational-text audit
+  resolution: resolved
+  severity: P3
+- issue: An old devkit sync --cloud/--local wrote [execution] into the ignored config.local.toml; after the upgrade every configuration read fails with CONFIG_LOCAL_KEY_FORBIDDEN until the owner removes the table, and no owner text names that repair
+  evidence: 'packages/devkit-dist/src/devkit_dist/features/project/repositories/local_config.py:27-29,61-63; docs/decisions/2026-12/20261209-remove-execution-render-dimension.md:60-68 (lens: edge)'
+  failure_condition: Any checkout whose owner once ran devkit sync --local or --cloud
+  suggested_action: Keep the AC-03 refusal; state the one-time manual repair in the owner capability
+  resolution: resolved
+  severity: P3
+- issue: ADR-configuration-language-and-rendering keeps the active Execution-aware rendering clause 'Installation guides distinguish cloud setup from optional local onboarding' pointing at the removed CAP-DIST-content-packages paragraph, and ADR-remove-execution-render-dimension does not list it as superseded
+  evidence: 'docs/decisions/2026-10/20261022-configuration-language-and-rendering.md:15,174; docs/decisions/2026-12/20261209-remove-execution-render-dimension.md:58; guides/INSTALL_GUIDE.md:242 (lens: drift)'
+  failure_condition: A reader resolving the ADR sees a binding MUST to keep a cloud setup in install guides with a dangling owner pointer
+  suggested_action: Add the clause to both supersession enumerations
+  resolution: resolved
+  severity: P2
+- issue: CAP-DIST-sync-and-transactions does not state that a receipt carrying the tolerated key is rewritten by the next writing sync, that sync --check and sync --locked report it until then, or that status reports nothing for it
+  evidence: 'docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md:97-98,545-548; packages/devkit-dist/src/devkit_dist/features/distribution/usecases/sync.py _plan_receipt/_restores_only; probe scratch/dev-host-only/review-01/drift/test_probe_legacy_check.py (lens: drift)'
+  failure_condition: A consumer with an old receipt sees status clean while sync --check and --locked fail, with no capability text naming plain sync as the repair
+  suggested_action: Extend the execution_environment bullet and the status misses sentence
+  resolution: resolved
+  severity: P3
+- issue: The glossary and ARCH-04-1 still define the Host as the main agent of the local session, ARCH-04-1 lists remote runner dispatch among devkit-spec restricted actions, and ADR-delivery-approval-and-lifecycle-authority states cloud remains read-only without the historical note other ADRs got
+  evidence: 'docs/steering/glossary.md:84; docs/architecture/ARCH-04-1-ecosystem-boundaries.md:70,92; docs/decisions/2026-11/20261102-delivery-approval-and-lifecycle-authority.md:212 (lens: drift)'
+  failure_condition: A provider-hosted Host session, the ADR's reversibility path, reads as outside the Host definition
+  suggested_action: Reword the Host definition to any user session, drop remote runner dispatch, add a one-line historical note
+  resolution: resolved
+  severity: P3
+assumptions:
+- The upgrade friction of findings 4 and 6 is stated in its owner CAP-DIST-sync-and-transactions; the promoted ADR-remove-execution-render-dimension Consequences were not extended because its write scope is reference repair only
+checks:
+  tests: PASS just test-affected mode=full 7867 passed 4 skipped; new tests 6 passed
+  lint: PASS ruff, just check, devkit rules check, docs list --strict, sync --check, generated check
+diff_scope:
+  base: c5d7a1bcb35bda25fdc936155a3b4173d74b140d
+  head: 3fea366aa6b8c4387447e2adb6f4cc89aee9399b
+activity_effort: medium
