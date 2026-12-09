@@ -80,7 +80,8 @@ with bundle self-containment.
 Supersedes in part `ADR-brief-only-moonshot-subagent`: the statements that only rule-forced and rule-blocked better divergences reach the user and that an unblocked better idea becomes a Planning decision.
 
 The replacement keeps that ADR's drivers: the tradeoff question is one more question of the existing round, with no
-gate, dial or ledger, and its options are the two compared options rather than the keep-the-rule, exception or ADR
+gate, dial or ledger (under `plan-accept = "auto"` an open one stops for the user through the existing question
+hold), and its options are the two compared options rather than the keep-the-rule, exception or ADR
 revision choices that its option D5 found empty for an unblocked idea. An unblocked better divergence the tradeoff
 question does not catch still becomes a Planning decision.
 `ADR-moonshot-design-plus-ideas` keeps its decisions: the divergence classes stay.
@@ -88,7 +89,8 @@ question does not catch still becomes a Planning decision.
 ## 5. Consequences
 
 - Positive: a declared revision no longer meets an automatic `P1`; the user sees cost-now versus cost-later forks.
-- Negative: Planning may ask more questions; a challenger judges evidence quality, which stays review-only.
+- Negative: Planning may ask more questions, and under `plan-accept = "auto"` an open `Direction tradeoff:` question
+  stops for the user; a challenger judges evidence quality, which stays review-only.
 - Risk: an agent may stretch "evidence observable now" to justify scope; the evidence list is closed and the
   challenger attacks unbacked complexity in the same item.
 - Follow-up: if most Planning question rounds carry a question titled `Direction tradeoff:`, narrow the trigger.

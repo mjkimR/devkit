@@ -50,8 +50,9 @@ Replaces the rule `CAP-DLV-proposal-planning#divergence-routing`; on landing the
   proposal's stated drivers and the user's settled decisions do not rank them, the Planning runner MUST put the
   choice to the user in the question round as a question titled `Direction tradeoff: <subject>`, stating each
   option's immediate cost, later cost, reversibility and affected rules with one recommended option. Only the user
-  answers it: the Host MUST NOT record its answer with `by: host` or `by: policy`, and while it is open it holds
-  `plan-accept`, also under `plan-accept = "auto"`.
+  answers it: its `answer` record MUST carry `by: user`, except the `choice: null` closure that ends Planning on a
+  return to Backlog for decomposition, and while it is open it holds `plan-accept`, also under
+  `plan-accept = "auto"`.
   `packages/devkit-spec/tests/integration/bundles/spec/test_planning_citation_guidance.py`
   Entrypoints: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/planning.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/direction-axes.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/worker-records.md`
 - **Ranked tradeoff decision**: WHEN two viable options of a Planning turn, neither of which a rule forces or blocks,

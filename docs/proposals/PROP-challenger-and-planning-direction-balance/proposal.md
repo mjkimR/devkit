@@ -163,8 +163,9 @@ deliberate revisions and surfaces direction tradeoffs instead of settling them s
   This supersedes in part `ADR-brief-only-moonshot-subagent`: both its statement that only rule-forced and
   rule-blocked better divergences reach the user and its statement that an unblocked better idea becomes a Planning
   decision (`challenger-01` #1, `challenger-02` #1). Only the user answers a `Direction tradeoff:` question
-  (`answer-01` q2): the Host never records its answer as `by: host` or `by: policy`, and an open one holds
-  `plan-accept` even when `plan-accept` is `auto`; `worker-records.md` section 2, which owns the `by` values, states
+  (`answer-01` q2): its `answer` record carries `by: user`, except the `choice: null` closure that ends Planning on a
+  return to Backlog for decomposition (`challenger-04` #1), and an open one holds `plan-accept` even when
+  `plan-accept` is `auto`; `worker-records.md` section 2, which owns the `by` values, states
   it.
 - **PD-6 Minimal and target options**: when Planning compares options at `high`, or skips `moonshot` at `medium` or
   `high`, and an axis is at stake with evidence, the runner's own compared options include the minimal change and the
