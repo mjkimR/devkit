@@ -26,6 +26,10 @@ Pending follow-up (Host second turn after SPEC-host-only-delivery-model lands; d
    authority): `markdown_files` skips paths for which `devkit_docs.features.documents.in_remark_store` holds, with a
    handoff test keeping a remark file byte-identical; then drop the `[partial]` marker and its limit sentence from
    `CAP-DOCS-volatile-remarks#authored-resolution` (review-01 finding 1).
+4. `docs/capabilities/harness/CAP-HARN-command-mount.md` (outside this unit's write scope): add to the section 4.2
+   subcommand catalog the row "| `devkit docs remarks add\|list\|renew` | `CAP-DOCS-volatile-remarks` |" after the
+   `devkit docs evidence`, `show` row, and list the file as a `modified` target in this unit's `reconcile.md` in place
+   of its waiver (reconcile-check-01 finding 1).
 
 ## Wave 1
 

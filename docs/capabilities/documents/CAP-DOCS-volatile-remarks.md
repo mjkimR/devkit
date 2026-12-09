@@ -99,11 +99,12 @@ The `devkit docs area --with-remarks` layer reads the same store (`CAP-DOCS-docu
    (`CAP-DOCS-document-lookup#unknown-area`), THEN it MUST write nothing and exit `2` with `DOCS_AREA_UNKNOWN`; IF an
    area is no safe path segment, a target or `tracked_by` ID resolves to no document or rule, an anchor fails
    `CAP-DOCS-volatile-remarks#anchor-digests`, a kind, slug or field is invalid, an `add` slug is already held by a
-   remark of its area, the target directory of an `add` is a symbolic link, or a `renew` ID names no valid remark,
-   one held by more than one remark file, or one whose stored anchors or targets fail these
-   checks, THEN the command MUST write nothing, for every named remark, and exit `2` with `REMARK_INPUT_INVALID`
-   naming every failing input. Backticked IDs in the body are never validated at write; they surface only as the
-   `unresolved` signal, and `renew` never requires the remark's area to be known.
+   remark of its area, an `add` body is empty or holds merge-conflict markers (as `CAP-DOCS-volatile-remarks#remark-reads`
+   defines them), the `remarks/` or area directory an `add` writes into exists as a symbolic link, as a non-directory
+   or under a name differing in case, or a `renew` ID names no valid remark, one held by more than one remark file, or
+   one whose stored anchors or targets fail these checks, THEN the command MUST write nothing, for every named remark,
+   and exit `2` with `REMARK_INPUT_INVALID` naming every failing input. Backticked IDs in the body are never validated
+   at write; they surface only as the `unresolved` signal, and `renew` never requires the remark's area to be known.
 4. **Remark reads**: IF a `*.md` file under `<docs-root>/remarks/` is no remark file by
    `CAP-DOCS-volatile-remarks#remark-location` (a `README.md` aside), has a stem off the remark ID grammar, does not
    parse, lacks a required field, declares `id` or `reconcile_id`, or holds merge-conflict markers (a line starting
@@ -145,7 +146,7 @@ The `devkit docs area --with-remarks` layer reads the same store (`CAP-DOCS-docu
 ### 4.1 Usage
 
 ```text
-devkit docs remarks add AREA --kind KIND --target ID... --slug SLUG --body TEXT [--anchor PATH]... [--tracked-by ID] [--valid-while TEXT] [--namespace NAME]
+devkit docs remarks add AREA --kind KIND --target ID... --slug SLUG --body TEXT [--anchor PATH]... [--tracked-by ID] [--valid-while TEXT] [--namespace NAME] [--format text|json]
 devkit docs remarks list [AREA] [--kind KIND] [--signal SIGNAL] [--namespace NAME | --all-namespaces] [--format text|json]
 devkit docs remarks renew REMARK-ID... [--dry-run] [--format text|json]
 ```

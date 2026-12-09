@@ -1,0 +1,30 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-09T08:22:30.378573Z'
+status: completed
+summary: round 1; reconcile-reviewer (native subagent, snapshot 177e0787 unchanged) verified CAP-DOCS-volatile-remarks, CAP-DOCS-document-lookup, CAP-DOCS-document-model, CAP-DOCS-namespaces, CAP-GOV-evaluation-lifecycle, ARCH-05-2-components with .devkit/architecture.toml, the ADR-volatile-remark-store reference repair, the ADR-area-rollup pointer line and the devkit-docs README against the code; 3 findings
+findings:
+- issue: The devkit docs subcommand catalog of CAP-HARN-command-mount section 4.2 does not list devkit docs remarks, and the file is no reconcile.md target
+  evidence: docs/capabilities/harness/CAP-HARN-command-mount.md:84-98; docs/architecture/ARCH-05-1-containers.md:118-119
+  failure_condition: A reader uses the subcommand catalog to find the owner of a devkit docs command
+  suggested_action: Add the row for devkit docs remarks add|list|renew to CAP-DOCS-volatile-remarks and list the file as a target
+  resolution: open
+  severity: P2
+- issue: 'Write validation omits add refusals the code makes: an empty or conflict-marked body, a remarks or area path that is no directory, an area directory differing in case'
+  evidence: docs/capabilities/documents/CAP-DOCS-volatile-remarks.md:98-106; packages/devkit-docs/src/devkit_docs/features/remarks/usecases/add.py:201-205; repositories/store.py:205-229
+  failure_condition: A reimplementer follows the rule and accepts those inputs
+  suggested_action: Extend the write-validation rule with those conditions
+  resolution: open
+  severity: P2
+- issue: The add usage line omits [--format text|json]
+  evidence: docs/capabilities/documents/CAP-DOCS-volatile-remarks.md:148-150
+  failure_condition: A reader takes the usage line as the complete option set
+  suggested_action: Append [--format text|json] to the add usage line
+  resolution: open
+  severity: P3
+checks: {}
+diff_scope:
+  base: 9bdef034ded6c91ff7279804aba07fe91ac9e282
+  head: efecac41821d1698a68ff90fa0a055531b14a6a7

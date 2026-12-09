@@ -21,6 +21,9 @@ targets:
   - file: docs/steering/glossary.md
     resolution: waived
     rationale: "The term Volatile remark is deferred to a Host follow-up turn because a concurrent unit (SPEC-host-only-delivery-model) edits the glossary; the exact wording is item 1 of the pending follow-up in tasks.md, and no rule or check of this unit reads the term."
+  - file: docs/capabilities/harness/CAP-HARN-command-mount.md
+    resolution: waived
+    rationale: "Its section 4.2 subcommand catalog lacks the row for devkit docs remarks add, list and renew owned by CAP-DOCS-volatile-remarks; docs/capabilities/harness/ is outside this unit's write scope, so the exact row is item 4 of the pending follow-up in tasks.md for the Host's follow-up turn. The catalog restates ownership only; no contract of the new commands depends on it."
 formal_docs:
   design: "none: no design document covers the document system's file stores; the remark file format is an authored and parsed interface, so CAP-DOCS-volatile-remarks owns it (plan.md section 4)"
   domain: "none: no domain model covers documents or remarks; the meaning of a remark is the Remark admission rule and the glossary term of the follow-up"
@@ -65,8 +68,9 @@ The targeted documents hold no `[planned]` rule or `status: planned` document th
   `ADR-volatile-remark-store` records the follow-up. No feedback item is opened for an untriggered deferral
   (`ADR-dismiss-untriggered-feedback`).
 - `FB-handoff-rewrites-remark-files`: the devkit-spec handoff skip of remark stores (denied path in this unit).
-- Host follow-up turn (tasks.md pending items 1 and 2): the glossary term **Volatile remark** and the feedback-sweep
-  routing line, deferred while SPEC-host-only-delivery-model edits those files.
+- Host follow-up turn (tasks.md pending items 1, 2 and 4): the glossary term **Volatile remark** and the
+  feedback-sweep routing line, deferred while SPEC-host-only-delivery-model edits those files, and the
+  `CAP-HARN-command-mount` catalog row, outside this unit's write scope.
 
 ## Source feedback
 
