@@ -1,4 +1,4 @@
-"""The base merge is conditional and a local-orchestrated batch ends with one test run (``ADR-moved-target-merge``,
+"""The base merge is conditional and an orchestrated-mode batch ends with one test run (``ADR-moved-target-merge``,
 ``ADR-post-batch-test-run``)."""
 
 import pytest
@@ -6,9 +6,8 @@ from distsupport.guidance import assert_rule
 from spec_support.bundle_text import raw, text
 
 
-@pytest.mark.parametrize("environment", ["local", "cloud"])
-def test_integrate_step_one_merges_the_base_only_after_a_reported_refusal(environment: str) -> None:
-    integrate = raw("skills/spec-integrate/SKILL.md", environment)
+def test_integrate_step_one_merges_the_base_only_after_a_reported_refusal() -> None:
+    integrate = raw("skills/spec-integrate/SKILL.md")
     assert_rule(
         integrate,
         "1. Merge the base into the task branch only to resolve what the CLI reports",
@@ -18,7 +17,7 @@ def test_integrate_step_one_merges_the_base_only_after_a_reported_refusal(enviro
     )
     assert_rule(integrate, "2. After such a merge", "affected checks")
     assert "repeat after an integration refused on a later target" not in integrate
-    recovery = raw("skills/spec-integrate/references/recovery.md", environment)
+    recovery = raw("skills/spec-integrate/references/recovery.md")
     assert_rule(recovery, "only after the CLI reports `WORKTREE_MERGE_CONFLICT`", "`WORKTREE_MERGE_NOT_FF`")
     assert_rule(recovery, "never rebase", "`git merge")
     assert_rule(recovery, "`devkit generated resolve` first", "remaining by hand")
@@ -79,10 +78,9 @@ def test_completion_reference_makes_the_base_merge_conditional() -> None:
     assert "prepare the task branch against the base" not in completion
 
 
-@pytest.mark.parametrize("environment", ["local", "cloud"])
-def test_seeded_generated_artifacts_are_presented_and_regenerated_on_the_base(environment: str) -> None:
+def test_seeded_generated_artifacts_are_presented_and_regenerated_on_the_base() -> None:
     """``ADR-generated-conflicts-in-prepared-merge``: the disclosure is acted on after landing or at batch end."""
-    integrate = raw("skills/spec-integrate/SKILL.md", environment)
+    integrate = raw("skills/spec-integrate/SKILL.md")
     assert_rule(integrate, "A conflict confined to registered generated files does not refuse", "`generated`")
     assert_rule(
         integrate,
@@ -91,8 +89,7 @@ def test_seeded_generated_artifacts_are_presented_and_regenerated_on_the_base(en
         "commit the regenerated files",
         "batch completion step",
     )
-    if environment == "local":
-        assert_rule(integrate, "5. Run `devkit integration prepare", "generated artifacts it keeps from one side")
+    assert_rule(integrate, "5. Run `devkit integration prepare", "generated artifacts it keeps from one side")
 
 
 @pytest.mark.contract("CAP-DLV-delivery-workflows#final-verification")
@@ -112,15 +109,14 @@ def test_batch_test_run_regenerates_stale_generated_artifacts_first() -> None:
     assert_rule(operations, "`execute-integration`", "the `generated` disclosure when present", "verification=pending")
 
 
-@pytest.mark.parametrize("environment", ["local", "cloud"])
 @pytest.mark.contract(
     "CAP-DLV-delivery-workflows#final-verification",
     "CAP-DLV-delivery-workflows#completion-evidence",
     "CAP-DLV-delivery-workflows#recovery",
     "CAP-DLV-delivery-workflows#batching",
 )
-def test_final_verification_follows_landing_setup_and_regeneration(environment):
-    integrate = raw("skills/spec-integrate/SKILL.md", environment)
+def test_final_verification_follows_landing_setup_and_regeneration():
+    integrate = raw("skills/spec-integrate/SKILL.md")
     markers = [
         "6. After landing",
         "7. After bundle changes land",

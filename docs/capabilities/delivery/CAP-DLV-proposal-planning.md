@@ -13,7 +13,7 @@ entrypoints:
   - packages/devkit-spec/src/devkit_spec/features/delivery/cli/proposals.py
   - packages/devkit-spec/src/devkit_spec/features/delivery/usecases/native_plan_accept.py
   - packages/devkit-spec/src/devkit_spec/features/delivery/usecases/native_handoff.py
-  - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-review-proposal/SKILL.md.jinja
+  - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-review-proposal/SKILL.md
   - packages/devkit-spec/src/devkit_spec/features/policy/cli/commands.py
   - packages/devkit-spec/src/devkit_spec/features/proposals/usecases/scaffold.py
   - packages/devkit-spec/src/devkit_spec/features/proposals/usecases/handoff.py
@@ -30,9 +30,9 @@ entrypoints:
 Proposal Planning settles an idea (a feature, a technical spike, an architectural change) before it becomes a feature
 spec: `proposal`-depth work, whose direction must be decided first, shapes it in a proposal bundle bound to workflow
 `sdd-proposal`. `devkit_spec.features.proposals`
-implements the lifecycle and `devkit spec proposal new|padr|accept|handoff|prune|check` exposes it. `accept` is the
-one writer of an acceptance, after Planning or directly for an eligible draft in Backlog
-(`ADR-proposal-acceptance`). The handoff is a cross-layout
+implements the lifecycle and `devkit spec proposal new|padr|accept|accept-plan|handoff|prune|check` exposes it. One
+acceptance writer records every acceptance: `accept-plan` reaches it after Planning, and `accept --direct` for an
+eligible draft in Backlog (`ADR-proposal-acceptance`). The handoff is a cross-layout
 move devkit's own `devkit workflow handoff` cannot make: it creates the spec bundle (`CAP-DLV-spec-bundles`), carries
 the proposal body, promotes preliminary decisions, moves materials, rewrites what pointed into the proposal and
 removes it.
@@ -68,9 +68,10 @@ removes it.
 1. **A proposal and a spec never share a slug**: a handed-off `PROP-<slug>` maps to exactly one `SPEC-<slug>`.
    `new` and `handoff` MUST refuse a slug whose `SPEC-<slug>` exists, declared or as an alias
    (`SPEC_PROPOSAL_SLUG_CONFLICT`); a document that cannot be indexed never blocks them.
-2. **Approval is explicit and recorded**: handoff MUST require `status: accepted`, which `accept` writes once the
-   user gave `plan-accept` or owning policy delegated it. Anything else is `SPEC_PROPOSAL_NOT_APPROVED` (`INTERACTION`: stop and ask the user; its
-   `[FIX]` names `devkit spec proposal accept`). A bundle bound to `sdd-proposal` MUST also have its effective accepted
+2. **Approval is explicit and recorded**: Handoff MUST require `status: accepted`, which `accept-plan` (after
+   Planning) or `accept --direct` (an eligible draft) writes once the user gave `plan-accept` or owning policy
+   delegated it. Anything else is `SPEC_PROPOSAL_NOT_APPROVED` (`INTERACTION`: stop and ask the user; its `[FIX]` names
+   `devkit spec proposal accept-plan` after Planning and `accept --direct` for an eligible draft). A bundle bound to `sdd-proposal` MUST also have its effective accepted
    `gate:plan-accept` record (the rule of
    `CAP-DLV-proposal-planning#workflow-records-stay-behind-acceptance-carries-by-name` that carries it); without it the
    handoff refuses before writing (`SPEC_PROPOSAL_ACCEPTANCE_UNRECORDED`, `INTERACTION`: never record an acceptance
@@ -203,12 +204,14 @@ removes it.
     The one exception to the Planning-branch refusal is a rejection: the procedure of
     `CAP-DLV-proposal-planning#rejection-discards-the-planning-branch` deletes the draft on the base while `plan-<slug>`
     exists, because it discards that branch.
-14. **One writer of an acceptance**: `accept` records the user's acceptance in one step, after the user's explicit
-    acceptance (`--by user`) or validated owning policy delegation (`--by policy`). Its form follows from the
-    status: `planning` for a proposal in review on its `plan-<slug>` (another branch is
-    `SPEC_PROPOSAL_WRONG_WORKTREE`), `direct` with `--direct` for an eligible draft, `repair` with `--direct` for an
-    `accepted` proposal without an effective `gate:plan-accept`; every other combination, a `rejected`, single-file or
-    unbound proposal included, is `SPEC_PROPOSAL_ACCEPT_REFUSED`. A direct acceptance and a repair MUST hold every
+14. **One writer of an acceptance**: One acceptance writer records the user's acceptance in one step, after the
+    user's explicit acceptance (`--by user`) or validated owning policy delegation (`--by policy`). Its form follows
+    from the route and the status: `planning` for a proposal in review on its `plan-<slug>`, on the CLI reached only
+    through `devkit spec proposal accept-plan` (the writer itself refuses another branch with
+    `SPEC_PROPOSAL_WRONG_WORKTREE`); `direct` with `accept --direct` for an eligible draft; `repair` with
+    `accept --direct` for an `accepted` proposal without an effective `gate:plan-accept`. `accept` without `--direct`,
+    and every other combination, a `rejected`, single-file or unbound proposal included, is
+    `SPEC_PROPOSAL_ACCEPT_REFUSED`; for a proposal in review its `[FIX]` names `accept-plan`. A direct acceptance and a repair MUST hold every
     condition of `ADR-proposal-acceptance` the tool checks, all reported at once
     (`SPEC_PROPOSAL_NOT_ELIGIBLE`, one `blocking:` detail each): no
     `needs_decompose: true`, no `supersedes`, no local or fetched `plan-<slug>`, `task_kind` `feature` or `bugfix`
@@ -217,12 +220,12 @@ removes it.
     as `ADR-proposal-acceptance` states. A repair also refuses a
     proposal with a `worker` envelope (Planning ran). `--note` (required with `--direct`) is the eligibility reason;
     the record's note becomes `direct acceptance, Planning skipped: <reason>; task_kind <kind> confirmed`. The
-    command writes `status: accepted` (not for a repair; only the value changes) and records `gate:plan-accept`
+    writer writes `status: accepted` (not for a repair; only the value changes) and records `gate:plan-accept`
     through devkit's `record_answer`, so the workflow decides whether `collect-feedback` passed, is switched off or is
     skipped by policy; when the gate does not open it restores `proposal.md` byte-for-byte and reports the unmet
-    checks and hold reasons (`SPEC_PROPOSAL_GATE_NOT_OPEN`). `--check` runs every eligibility check and writes
+    checks and hold reasons (`SPEC_PROPOSAL_GATE_NOT_OPEN`). `accept --check` runs every eligibility check and writes
     nothing; no intent prerequisite or pending-intent condition exists. `accept` never commits, merges or hands off,
-    and Backlog commits a direct acceptance on the base; `devkit spec proposal accept-plan` composes the commit, the
+    and Backlog commits a direct acceptance on the base; `accept-plan` composes the acceptance, its commit, the
     Planning merge and an optional handoff (`CAP-DLV-proposal-acceptance` §4.5).
 
 15. **Planning review before acceptance**: when a bound proposal in Planning reaches `plan-accept`, the agent reviews
@@ -296,7 +299,7 @@ removes it.
     a missing or `unsupported` moonshot is a skip, never an alternative the runner writes itself. A `low` turn runs
     questions only (`CAP-DLV-delivery-workflows#activity-effort-sets-the-review-never-the-floor`) and names the effort
     as its reason. Review only.
-    Entrypoints: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/planning.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/planning-worker.md.jinja`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-delegate/SKILL.md`
+    Entrypoints: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/planning.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/planning-worker.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-delegate/SKILL.md`
 29. **Moonshot on request**: WHILE work runs at `spec` or `session` depth, the Host MUST NOT spawn `moonshot` unless the
     user requests it. Review only.
     Entrypoints: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-delegate/SKILL.md`

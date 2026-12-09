@@ -149,14 +149,12 @@ class _BundleInventory:
         root: Path | None,
         variables: dict[str, Scalar],
         language: str | None,
-        environment: str,
         subagents: SubagentPolicy,
     ) -> None:
         self.inventory = inventory
         self.bundle = bundle
         self.agents = agents
         self.root = root
-        self.environment = environment
         self.subagents = subagents
         self.variables = resolve_variables(bundle.variables, variables, bundle.name, language=language)
         self.prefix = f"{MANAGED_PATH}/{bundle.name}/"
@@ -171,7 +169,7 @@ class _BundleInventory:
         if constitution is not None:
             data = constitution.read_bytes()
             if constitution.name.endswith(".md.jinja"):
-                data = render_template(data, self.variables, str(constitution), environment=self.environment)
+                data = render_template(data, self.variables, str(constitution))
             self.inventory.put(self.prefix + "AGENTS.md", Content(data, normal_mode(constitution.stat().st_mode)))
         self.selected = selected
         chosen = [asset for asset in bundle.assets if asset.id in selected]
@@ -244,7 +242,7 @@ class _BundleInventory:
                     [seeds[dest].bundle, self.bundle.name],
                 )
             data = (
-                render_template(path.read_bytes(), self.variables, source, environment=self.environment)
+                render_template(path.read_bytes(), self.variables, source)
                 if path.name.endswith(".md.jinja")
                 else path.read_bytes()
             )
@@ -262,7 +260,7 @@ class _BundleInventory:
                 rel = path.relative_to(self.bundle.root).as_posix()
                 if rel.endswith(".md.jinja"):
                     read_from, cited = resolve_source(self.root, self.bundle, rel)
-                    data = render_template(read_from.read_bytes(), self.variables, cited, environment=self.environment)
+                    data = render_template(read_from.read_bytes(), self.variables, cited)
                     if asset.kind == "instruction":
                         read_instruction_header(data, cited)
                     elif asset.kind == "subagent":
@@ -337,7 +335,7 @@ class _BundleInventory:
                 dest = f"{skill_dir}/{asset.id}/{relative}"
                 data = read_from.read_bytes()
                 if path.name.endswith(".md.jinja"):
-                    data = render_template(data, self.variables, cited, environment=self.environment)
+                    data = render_template(data, self.variables, cited)
                 check_skill_file(relative, data, cited)
                 if asset.invocation == "user":
                     data = user_only(relative, data, agent, cited)
@@ -364,7 +362,7 @@ class _BundleInventory:
         read_from, cited = resolve_source(self.root, self.bundle, rel)
         data = read_from.read_bytes()
         if rel.endswith(".md.jinja"):
-            data = render_template(data, self.variables, cited, environment=self.environment)
+            data = render_template(data, self.variables, cited)
             cited = self.prefix + output_path(rel)
         contract = read_contract(data, f"{self.bundle.name}/{asset.id}", asset.id)
         settings = resolve_settings(self.subagents, f"{self.bundle.name}:{asset.id}", contract.level, agent)
@@ -403,7 +401,6 @@ def desired_inventory(
     previous_overrides: dict[str, dict[str, OverrideRecord]] | None = None,
     variables: dict[str, dict[str, Scalar]] | None = None,
     language: str | None = None,
-    environment: str = "local",
     subagents: SubagentPolicy | None = None,
 ) -> Inventory:
     """Everything ``installed`` deploys for ``presets`` and ``agents``.
@@ -417,8 +414,6 @@ def desired_inventory(
         raise SelectionError("inventory requires exactly one preset selection per bundle")
     if set(agents) - NATIVE_DIRS.keys():
         raise SelectionError(f"unsupported agent selection: {sorted(set(agents) - NATIVE_DIRS.keys())}")
-    if environment not in {"local", "cloud"}:
-        raise SelectionError("execution environment must be local or cloud")
     inventory = Inventory()
     for item in installed:
         bundle = item.bundle
@@ -430,7 +425,6 @@ def desired_inventory(
             root,
             (variables or {}).get(bundle.name, {}),
             language,
-            environment,
             subagents or SubagentPolicy(),
         ).add(presets[bundle.name], dict((previous_overrides or {}).get(bundle.name, {})))
     for kind, module in GENERATED_SKILLS.items():

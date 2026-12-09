@@ -1,0 +1,11 @@
+kind: resolution
+stage: build-verify
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-09T07:25:43.700082Z'
+status: completed
+summary: Under the Host-granted fixture-only scope, test_local_config.py writes [presentation] language instead of the removed [execution] table and the markdown_link template fixture uses a vars reference; the three worktree tests pass and the final tier is rerun.
+findings: []
+checks: {}
+resolves: worker-01.yaml
+activity_effort: medium

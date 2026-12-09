@@ -75,15 +75,15 @@ policy with one command, `devkit spec policy`, before routing, gate and Git deci
    `feedback`; anything else is `SPEC_CONFIG_INVALID`, raised by every command that reads the table.
    `worktree` is `"auto"` or `"required"`, `depth_escalation` `"auto"` or `"ask"`; a boolean is `SPEC_CONFIG_INVALID`, with no mapping (devkit rejects a boolean `pull_request` the
    same way, `WORKTREE_CONFIG_INVALID`).
-6. **Git policy levels**: `[tool.spec] worktree` applies to `direct` mode only (`local-orchestrated` always runs each
-   worker in a worktree, `cloud-pr` uses the runner's checkout): `"required"` runs every `spec` and `proposal`
+6. **Git policy levels**: `[tool.spec] worktree` applies to `direct` mode only (`orchestrated` always runs each
+   worker in a worktree): `"required"` runs every `spec` and `proposal`
    activity on its activity branch in a separate worktree; `session` depth is never required to. `"auto"` leaves the choice to the agent: a worktree when the
    checkout holds changes unrelated to the task (the user's uncommitted work must stay put), another task is in flight
    in the checkout, or the user asks; otherwise the current checkout, on the activity branch started with
    `devkit worktree start <branch> --no-worktree`.
    Switching branches in that checkout changes the branch seen by every session using its directory; another
    session can commit to the checked-out task branch. The direct user coordinates shared sessions and may choose
-   a separate worktree for a session task. The local orchestration Host coordinates workers, which still run
+   a separate worktree for a session task. The orchestrated-mode Host coordinates workers, which still run
    in their own worktrees.
    `pull_request = "required"` integrates every task, `session` depth included, through a pull request (local
    integration, `IntegrationService.prepare`, is refused with `WORKTREE_PR_POLICY`); `"auto"` uses one when the task needs platform review or CI, the base branch refuses
@@ -110,7 +110,7 @@ policy with one command, `devkit spec policy`, before routing, gate and Git deci
     actions. A required check MAY still block an invalid transition; the agent resolves its cause within scope. Agents
     MUST escalate when a defined human decision is due, the agreed goal, scope or contract must change, necessary
     authority is missing, an explicit stop rule applies, or the problem cannot be resolved within the agreement; they
-    MUST preserve and report actual partial state. In local orchestration a worker escalates to the Host, which brings
+    MUST preserve and report actual partial state. In orchestrated mode a worker escalates to the Host, which brings
     only necessary decisions to the user.
 
 ## 4. Interfaces & Data Contracts
@@ -259,7 +259,7 @@ looks up every candidate in the feedback of every status and writes fresh feedba
 record. A prior PASS
 does not cover later work. Requested-only writes policy-skip PASS, zero observations passes, stage-off writes no sweep
 envelope and incomplete coverage records FAIL with its gap. Explicit user sweeps write no envelope. Rejection uses
-recorded coverage/skip/gap and starts no new worker/Cloud Agent; it claims no sweep of a later conversation.
+recorded coverage/skip/gap and starts no new worker; it claims no sweep of a later conversation.
 
 Handoff carries only `status: open` files into the spec and settled files into materials
 (`CAP-DLV-proposal-planning`). Decomposition-return feedback stays with the proposal until deletion; a rejection

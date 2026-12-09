@@ -1,7 +1,7 @@
 ---
 id: CAP-DIST-manifest-spec
 title: "Manifest Specification"
-summary: "Bundle schema, asset kinds, execution-aware Markdown templates with bounded presentation-language inheritance, and validation."
+summary: "Bundle schema, asset kinds, Markdown templates with bounded presentation-language inheritance, and validation."
 area: distribution
 status: active
 entrypoints:
@@ -262,7 +262,7 @@ Variable declarations validate without rendering; template content validation oc
 `bundle plan` uses defaults and fails with `CONFIG_INVALID` for a required input it cannot resolve.
 
 Project configuration supplies inputs as defined by `CAP-DIST-sync-and-transactions`. Templates receive only the
-resolved `vars` mapping and reserved `execution.environment`, exactly `local` or `cloud`. Sync resolves the invocation flag, effective workspace setting, then the local default once before canonical and effective inventory planning. Projectless planning uses `local`. The reserved input is independent of configurable bundle variables. No project-wide configuration, process environment, paths, clock, loader or global functions are exposed. Jinja uses a sandbox,
+resolved `vars` mapping. No project-wide configuration, process environment, paths, clock, loader or global functions are exposed. Jinja uses a sandbox,
 StrictUndefined, UTF-8, LF output, no HTML escaping, preserved trailing newlines and no Python attribute access or
 calls. Available filters are `lower`, `upper`, `trim`, `default`, `replace`, `length`; built-in Jinja tests remain
 available. The sandbox limits access, not resource consumption; bundles remain installed, trusted content.

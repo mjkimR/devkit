@@ -32,14 +32,14 @@ matching edit of `performance-pass`, which a `devkit-catalog` bundle test enforc
   behavior, folding of repeated technical helpers and removal of unneeded code, guidance, options and commands with
   recorded evidence; application of agreed behavior-preserving changes as work items routed through the repository's
   development workflow.
-- **Out of scope**: a scheduler or trigger (external runners, `ADR-playbook-retrieval`), a history store
+- **Out of scope**: a scheduler or trigger (`ADR-playbook-retrieval`), a history store
   (`CAP-DLV-maintenance-history`), contract drift (`CAP-DLV-drift-reconciliation`), rule adoption
   (`CAP-GOV-rule-authoring`), detector tools as dependencies, cosmetic churn and behavior-changing feature work.
 
 ## 3. Run Contract
 
-1. **Entry**: the playbook MUST run only when the user invoked or confirmed it; IF an invocation or an external
-   runner names it without a decision round, THEN the run MUST stop at the decision round with nothing applied.
+1. **Entry**: the playbook MUST run only when the user invoked or confirmed it; IF an invocation or a scheduled
+   trigger names it without a decision round, THEN the run MUST stop at the decision round with nothing applied.
 2. **Intake**: the playbook MUST record the run ID, repository identity, HEAD, dirty paths, prior reports and the
    report destination, and MUST clarify missing surfaces or roots before inspecting.
 3. **Surface batches**: the playbook MUST split the run into one batch per selected surface, each with one decision

@@ -7,7 +7,6 @@ Semantic approval remains a review judgment; token checks alone are not transiti
 import subprocess
 from pathlib import Path
 
-import pytest
 from devkit_core.core.frontmatter import parse
 from devkit_docs.features.documents import DocumentIndex
 from devkit_docs.features.documents.models.milestones import milestone_path_valid
@@ -34,9 +33,8 @@ def milestone(root: Path, slug: str, status: str) -> Path:
     return path
 
 
-@pytest.mark.parametrize("environment", ["local", "cloud"])
-def test_archive_transition_instructions(environment: str) -> None:
-    procedure = raw("skills/spec/references/milestone-completion.md", environment)
+def test_archive_transition_instructions() -> None:
+    procedure = raw("skills/spec/references/milestone-completion.md")
     for rule in (
         ("`status: done`", "move the file", "`git mv`", "`docs/_archive/roadmap/`", "same commit"),
         (
@@ -70,7 +68,7 @@ def test_archive_transition_instructions(environment: str) -> None:
     ):
         assert_rule(procedure, *rule)
     assert_rule(procedure, "`status: done`", "archive of the milestone's docs root", "same commit")
-    backlog = raw("skills/spec/references/backlog.md", environment)
+    backlog = raw("skills/spec/references/backlog.md")
     assert "docs/_archive/roadmap/MS-<slug>.md" in backlog
     assert_rule(
         backlog,
@@ -93,7 +91,7 @@ def test_archive_transition_instructions(environment: str) -> None:
     )
     assert_rule(backlog, "reopen", "parent directory", "`git mv`", "link repair")
     assert "reader verification" not in procedure.lower()
-    catalog = raw("skills/spec/references/roadmap-catalog.md", environment)
+    catalog = raw("skills/spec/references/roadmap-catalog.md")
     assert_rule(catalog, "`MS-<slug>.md`", "global roadmap root", "namespace's roadmap root")
     assert_rule(catalog, "`devkit docs list milestone`", "current directory", "`--all-namespaces`")
     for text in (procedure, backlog, catalog):

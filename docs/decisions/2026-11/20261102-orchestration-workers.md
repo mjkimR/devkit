@@ -19,6 +19,8 @@ aliases:
 
 # [ADR-orchestration-workers] Orchestration workers deliver committed, recorded and inspectable runs
 
+Superseded in part by `ADR-retire-host-less-topology`: the decision drivers "One contract for local worktrees and pull-request-based (cloud) workers" and "so `cloud-pr`, where the run's container disappears, keeps the same trail".
+
 Superseded in part by `ADR-recorded-adjacent-path-extensions-for-development-workers`: rejection of unlisted paths that satisfy recorded Tier B admission only. Remaining range, sync-output, worktree, Git and host-permission decisions remain in force.
 
 Superseded in part by `ADR-single-local-landing-route`: the clause that devkit refuses `devkit worktree finish --merge` while a unit is held. All other decisions remain in force.

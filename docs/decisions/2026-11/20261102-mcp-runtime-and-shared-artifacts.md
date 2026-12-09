@@ -19,6 +19,8 @@ Superseded in part by `ADR-selective-package-versions`: the foundation-lockstep 
 
 Superseded in part by `ADR-remove-mcp-surface`: the MCP runtime and project registration clauses apart from the Host approval clause, the general status and registration diagnosis clauses, and the MCP methods, MCP tools and MCP call limits of the shared artifacts clauses. The Host approval clause, the shared artifacts clauses for the CLI and the weekly report clauses remain in force.
 
+Note: `ADR-retire-host-less-topology` retires the Host-less cloud topology, so the cloud wording of the read-only cloud registration, cloud-mode bounded-write and cloud-agent rendering statements is historical context; no clause here is superseded by it.
+
 ## 1. Context & Problem Statement
 
 **MCP runtime.** The package split moved host whole into dist and made the MCP server version follow dist. The
@@ -144,7 +146,7 @@ collection.
 - Cloud auto-registration exposes the read-only service subset. Both runtime and domain mutation boundaries refuse
   cloud interactive approval and resumed mutation; no missing UI grants authority.
   (ADR-independent-mcp-runtime-with-project-registration-and-environment-guards)
-- Direct/local-orchestrated approvals belong to the Host, and no host permission prompt is suppressed.
+- Direct/orchestrated approvals belong to the Host, and no host permission prompt is suppressed.
   (ADR-independent-mcp-runtime-with-project-registration-and-environment-guards)
 - This replaces only the package split's whole-host MCP placement and its MCP server-version owner, not their other
   contracts, and authorizes the narrow project-registration exception reflected in `CAP-HOST-lifecycle-observation`.
@@ -212,7 +214,7 @@ collection.
   sharing trusts the same OS user and the retained MCP process, not forged caller identity. First delivery publishes
   the remote-adapter protocol and registration contract but cannot claim production cross-host support; a concrete
   backend restarts in a separate proposal once its consumer, provider/authentication, namespace owner and integration
-  environment are known. `SPEC-cloud-agent-rendering` owns cloud-specific asset rendering; local orchestration still
+  environment are known. `SPEC-cloud-agent-rendering` owns cloud-specific asset rendering; orchestrated mode still
   checks MCP connection before dependent operations. Scope-registry ownership and revision behavior require no
   migration.
 - **Weekly reports** (ADR-weekly-report-evidence-and-publication): reports can be inspected without external setup and

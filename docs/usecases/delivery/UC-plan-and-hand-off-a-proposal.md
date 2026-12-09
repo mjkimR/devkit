@@ -10,14 +10,14 @@ supporting_actors:
   - User (instructs Planning, answers Planning questions, gives plan-accept)
   - scout
   - challenger
-  - planning-worker (local-orchestrated mode only)
-  - git-operator (reusable lifecycle executor in local-orchestrated mode)
+  - planning-worker (orchestrated mode only)
+  - git-operator (reusable lifecycle executor in orchestrated mode)
 status: active
 entrypoints:
   - packages/devkit-spec/src/devkit_spec/features/delivery/usecases/native_plan_accept.py
   - packages/devkit-spec/src/devkit_spec/features/delivery/cli/proposals.py
   - packages/devkit-spec/src/devkit_spec/features/delivery/usecases/native_handoff.py
-  - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-review-proposal/SKILL.md.jinja
+  - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-review-proposal/SKILL.md
   - packages/devkit-spec/src/devkit_spec/features/policy/cli/commands.py
   - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/git-operator.md
 created_at: 2026-10-13
@@ -38,8 +38,8 @@ capabilities:
 - **Goal**: The agent turns a request whose direction is open into a direction the user accepted on evidence and a
   spec bundle that carries it, so that the delivery that follows starts from a consistent Living Spec instead of
   dangling links to a deleted proposal.
-- **Scope**: the `sdd-proposal` workflow, `devkit spec proposal new|padr|check|accept|accept-plan|handoff` and the `spec`
-  skill's Planning and Backlog procedures.
+- **Scope**: the `sdd-proposal` workflow, `devkit spec proposal new|padr|check|accept|accept-plan|handoff` (`accept`
+  with `--direct` only) and the `spec` skill's Planning and Backlog procedures.
 - **Trigger**: The agent classifies a request as `proposal` depth (`UC-route-development-intent`, extension 3b), or
   the user picks a queued draft.
 - **Preconditions**: The repository has `devkit-spec` installed with the `sdd-proposal` and `sdd-spec-<task_kind>`
@@ -103,8 +103,8 @@ capabilities:
   in its message; it then discards the Planning branch unmerged with `devkit worktree finish plan-<slug> --discard`
   (`CAP-DLV-proposal-planning`); the use case ends.
 - **5b.** The workflow does not open `plan-accept` (a missing feedback sweep, an envelope hold): the system refuses
-  with `SPEC_PROPOSAL_GATE_NOT_OPEN`, restores the status and lists the unmet checks (`CAP-DLV-proposal-planning`);
-  resumes at step 4.
+  with `SPEC_PROPOSAL_APPROVAL_NOT_READY`, lists the unmet checks and holds, and writes nothing
+  (`CAP-DLV-proposal-planning`); resumes at step 4.
 - **5c.** The owning base and the prospective source both set `plan-accept` to `auto`: the agent records the
   acceptance by policy, reported as policy, never as the user's consent (`CAP-DLV-proposal-planning`); resumes at
   step 6.
@@ -112,7 +112,7 @@ capabilities:
 - **7a.** The Host starts Development from the retained base checkout: under `proposal-handoff=ask` it presents the
   accepted plan, the setup and worktree effects and the Development effort defaulting to the `dev_effort` hint, and
   only after the user's conversational approval invokes or delegates `devkit spec proposal handoff <slug> --effort <level>`; under
-  `auto` it uses the same command with `--effort` equal to `dev_effort`. In local-orchestrated mode it reuses
+  `auto` it uses the same command with `--effort` equal to `dev_effort`. In orchestrated mode it reuses
   git-operator with exact job identity/current authority, retains handoff acceptance and returns source link repairs
   to the implementer (`CAP-DLV-delivery-workflows`). A prerequisite that does not hold refuses
   with its own code before any effect (exit `2`): `SPEC_HANDOFF_NOT_READY` (not accepted, needs decomposition or
@@ -240,17 +240,18 @@ capabilities:
 - **Then**: one base commit deletes the draft and carries what is kept, `plan-<slug>` is discarded with
   `devkit worktree finish plan-<slug> --discard` without being merged, and no `status: rejected` appears on the base
 
-### Scenario 10: An unopened acceptance gate restores the proposal
+### Scenario 10: An unopened acceptance gate refuses the acceptance
 - **Covers**: 5b
 - **Given**: a proposal in review on `plan-<slug>` whose `collect-feedback` sweep is missing
-- **When**: the agent runs `devkit spec proposal accept <slug> --by user`
-- **Then**: the command exits `2` with `SPEC_PROPOSAL_GATE_NOT_OPEN`, `proposal.md` is restored byte for byte, and
-  `[DETAIL]` lists the unmet checks
+- **When**: the agent runs `devkit spec proposal accept-plan <slug> --by user --mode accept_only` from the base checkout
+- **Then**: the command exits `2` with `SPEC_PROPOSAL_APPROVAL_NOT_READY`, `[DETAIL]` lists the unmet checks and
+  holds, and nothing is written: `proposal.md` stays `reviewing` and no `gate:plan-accept` record exists
 
 ### Scenario 11: Policy accepts the direction
 - **Covers**: 5c
 - **Given**: the owning base and the proposal's branch both set `[workflow.approvals] plan-accept = "auto"`
-- **When**: the agent runs `devkit spec proposal accept <slug> --by policy`
+- **When**: the agent runs `devkit spec proposal accept-plan <slug> --by policy --mode accept_only` from the base
+  checkout
 - **Then**: the proposal is `accepted` with `gate:plan-accept` recorded by `policy`, and the report names the policy,
   never a user approval
 
@@ -268,7 +269,7 @@ capabilities:
 - **Given**: a proposal with `status: draft` or `reviewing`: `plan-accept` was not given
 - **When**: the agent runs `devkit spec proposal handoff <slug>`
 - **Then**: the command exits `2` with `SPEC_PROPOSAL_NOT_APPROVED`, whose `[FIX]` names `devkit spec proposal
-  accept`, and writes nothing
+  accept-plan` after Planning or `devkit spec proposal accept --direct` for an eligible draft, and writes nothing
 
 ### Scenario 14: An unrecorded acceptance is refused
 - **Covers**: 7c
@@ -305,7 +306,7 @@ capabilities:
 - **When**: the agent or user runs `devkit spec proposal report <slug>`
 - **Then**: the briefing template is rendered for that source SHA without requiring shared artifact publication
 
-### Scenario 19: Local orchestration reuses git-operator for handoff
+### Scenario 19: Orchestrated mode reuses git-operator for handoff
 - **Covers**: 7a
 - **Given**: an accepted proposal and a git-operator already used for preparation in this conversation/repository
 - **When**: the Host supplies exact current handoff authority, refs and effects

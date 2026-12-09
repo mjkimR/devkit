@@ -69,8 +69,6 @@ def _sync_and_save(
     deselect: tuple[str, ...] = (),
     dry_run: bool = False,
     locked: bool = False,
-    environment: str | None = None,
-    save_environment: bool = True,
     preview: bool = True,
     selector: tuple[str, str] = ("add", "SELECTIONS"),
 ) -> SyncResult:
@@ -95,8 +93,6 @@ def _sync_and_save(
                 installed,
                 deselect=deselect,
                 dry_run=dry_run,
-                environment=environment,
-                save_environment=save_environment,
                 preview=preview,
                 save=lambda: prepare_config_update(root, **save(installed, selected())),
             )
@@ -108,8 +104,6 @@ def _sync_and_save(
             deselect=deselect,
             dry_run=dry_run,
             locked=locked,
-            environment=environment,
-            save_environment=save_environment,
             preview=preview,
         )
 
@@ -126,7 +120,6 @@ class SyncSelection(BaseUseCase):
         save: bool = True,
         dry_run: bool = False,
         locked: bool = False,
-        environment: str | None = None,
         check: bool = False,
     ) -> SyncResult:
         """Replace requested selections and synchronize, persisting them unless ``save`` is false.
@@ -147,8 +140,6 @@ class SyncSelection(BaseUseCase):
             presets=presets,
             dry_run=dry_run,
             locked=locked,
-            environment=environment,
-            save_environment=save,
             preview=not check,
             selector=("sync --preset", "--preset"),
         )
@@ -258,7 +249,6 @@ class ShowConfiguration(BaseUseCase):
         return ConfigurationReport(
             configuration=result.values,
             sources=result.sources,
-            execution_environment=result.values["execution"]["environment"],
             presentation_language=asdict(language),
             notices=notices,
         )

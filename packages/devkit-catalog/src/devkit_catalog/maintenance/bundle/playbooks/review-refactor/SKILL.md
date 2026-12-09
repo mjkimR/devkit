@@ -7,7 +7,7 @@ description: Manually run a review and refactoring pass over user-selected code,
 
 Run only when the user invoked or confirmed this playbook (`devkit-playbook`, `devkit playbook get
 maintenance/review-refactor` or a confirmed intake offer); selection never executes it. Consolidation and reduction
-come first, detection and repair second. Invocation, an external runner naming this playbook and a clean check
+come first, detection and repair second. Invocation, a scheduled trigger naming this playbook and a clean check
 authorize no change; only the user's decision round does, so an unattended run stops at the decision round with
 nothing applied.
 

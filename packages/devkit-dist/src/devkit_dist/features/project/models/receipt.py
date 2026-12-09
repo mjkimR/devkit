@@ -113,7 +113,8 @@ class Receipt:
     seeded: tuple[SeededRecord, ...] = ()
     guidance_block: str | None = None
     host_hooks: tuple[HostHookRecord, ...] = ()
-    execution_environment: str | None = None
+    # Retired keys the reader tolerated and discarded; the writer never emits them, so a sync rewrites the receipt.
+    legacy_keys: frozenset[str] = field(default=frozenset(), compare=False)
 
     def assets(self, kind: str | None = None) -> tuple[AssetRecord, ...]:
         """Asset records in receipt order, optionally only those of one ``kind``."""

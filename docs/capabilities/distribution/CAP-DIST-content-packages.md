@@ -65,12 +65,6 @@ unless a shipped bundle seeds a document with that ID; placeholders and examples
 allowed, and the repository-only `devkit-dev` bundle is exempt
 (`tools/devkit-dev/tests/integration/test_bundle_citations.py`).
 
-**Execution-aware bundle text**: WHERE sync renders for `cloud`, every reachable output of the maintained bundles
-(`advisory`, `authoring`, `devkit`, `harness`, `response-style`, `spec`), including references and native
-projections, MUST give only supported CLI paths and an explicit Host boundary for an unavailable operation, with no
-native-approval routing (`packages/devkit-spec/tests/integration/bundles/spec/test_cloud_guidance.py`). The guarantee covers the
-maintained bundles, not custom overrides or other source files.
-
 ## 2. Installation and Lifecycle
 
 ```bash

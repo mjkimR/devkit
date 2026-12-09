@@ -1,0 +1,22 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-09T07:42:10.612104Z'
+status: completed
+summary: 'reconcile-reviewer: 41 targets match the 41 changed docs files and agree with receipt.py, local_config.py, accept and errors; one P2 on the CAP-DIST-manifest-spec summary'
+findings:
+- issue: The CAP-DIST-manifest-spec frontmatter summary still says execution-aware Markdown templates while the body gives templates only the resolved vars mapping
+  evidence: docs/capabilities/distribution/CAP-DIST-manifest-spec.md:4 (body at :265 is correct)
+  failure_condition: A reader finding the capability through its summary believes templates still receive an execution input, contradicting AC-04
+  suggested_action: Replace execution-aware Markdown templates with Markdown templates in the summary
+  resolution: open
+  severity: P2
+assumptions:
+- 'route: native reviewer subagent, whole scope; snapshot pair 803d180c unchanged, HEAD unchanged'
+checks:
+  targets: PASS 41/41
+diff_scope:
+  base: 720b782d319c3512ef82a5d28947beb7aa992f4b
+  head: e2083250aab4404fe035896ac361ca5838c0a1e5
+activity_effort: medium

@@ -20,7 +20,7 @@ stages:
     human_gate: false
     entry: []
     exit: []
-    artifacts: [agreed intent in the conversation or the Work Plan Item]
+    artifacts: [agreed intent in the conversation]
     skills: [spec]
     role: developer
     isolation: none

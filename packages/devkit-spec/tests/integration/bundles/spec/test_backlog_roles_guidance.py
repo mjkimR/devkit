@@ -205,8 +205,7 @@ def test_the_size_bands_reach_the_template_catalog_and_scaffold(tmp_path: Path) 
         assert "major overhaul" not in document
 
 
-@pytest.mark.parametrize("environment", ["local", "cloud"])
-def test_the_backlog_reference_renders_the_screen_in_every_environment(environment: str) -> None:
-    assert "## Size estimates and the split screen" in raw(BACKLOG, environment)
-    assert "## The XL size gate" not in raw(BACKLOG, environment)
-    assert "## Backlog roles" in raw(BACKLOG, environment)
+def test_the_backlog_reference_renders_the_screen() -> None:
+    assert "## Size estimates and the split screen" in raw(BACKLOG)
+    assert "## The XL size gate" not in raw(BACKLOG)
+    assert "## Backlog roles" in raw(BACKLOG)

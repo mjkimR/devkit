@@ -20,7 +20,7 @@ stages:
     human_gate: false
     entry: []
     exit: []
-    artifacts: [agreed intent in the conversation or the Work Plan Item]
+    artifacts: [agreed intent in the conversation]
     skills: [spec]
     role: developer
     isolation: none
@@ -102,16 +102,16 @@ Nothing to decide before implementation: no design choice, no contract impact, a
 
 A session completes without document artifacts: no spec Unit, planning file, envelope (review, worker, problem or resolution), gate record file or reconcile document, at every `activity-effort`.
 
-- The Host (`direct`) or the Cloud Agent (`cloud-pr` general PR path) implements the agreed intent and runs the tests and checks it needs.
-- The review follows the `activity-effort` of the activity as the `spec` skill's `references/effort.md` defines it for `session`, at `high` in the bounded rounds of its `references/review-loop.md`, whose hand-over is reported in the conversation and the change not integrated. The Host or Cloud Agent starts the `code-reviewer` subagent itself and receives its result as a message; the reviewer writes no envelope. Raising the review effort never raises the depth.
+- The Host implements the agreed intent in `direct` mode and runs the tests and checks it needs.
+- The review follows the `activity-effort` of the activity as the `spec` skill's `references/effort.md` defines it for `session`, at `high` in the bounded rounds of its `references/review-loop.md`, whose hand-over is reported in the conversation and the change not integrated. The Host starts the `code-reviewer` subagent itself and receives its result as a message; the reviewer writes no envelope. Raising the review effort never raises the depth.
 - Explicit task instructions supply goal and scope. The `dev-integration` approval policy and worktree/PR policies still apply; under `ask`, integration needs the user's OK, and under `auto` it passes by policy only after required verification.
 - At `report-session`, follow "At completion" in the `spec` skill's `references/source-feedback.md` for the FB IDs in the agreed scope. Capture-only observations stay open; no new session artifact is created.
 - The final response or the PR body reports the change, the applied effort and review result, the verification result and the remaining constraints. No final report file is written.
-- A problem the session cannot solve is reported in the conversation (or as the problem report of the autohub general run) and the change is not integrated. A lasting design record, a contract change or a Living Spec change raises the depth to `spec`, except the Doc-first lane: with no production code change, a session MAY add, edit or delete `[planned]` capability rules (`Replaces` replacements included) and create or edit `status: planned` documents, changing nothing but `[planned]` rules in a document of another status; removing a `[planned]` marker still raises it. To raise the depth, add a spec Unit in the current work environment (`devkit spec new`), record the agreed intent and the work so far, and continue with that workflow's next stage; no close, no new slug, and the agreement is not asked again unless the goal or scope changes. A direction that must be decided first is a close by depth escalation to a new draft proposal.
+- A problem the session cannot solve is reported in the conversation and the change is not integrated. A lasting design record, a contract change or a Living Spec change raises the depth to `spec`, except the Doc-first lane: with no production code change, a session MAY add, edit or delete `[planned]` capability rules (`Replaces` replacements included) and create or edit `status: planned` documents, changing nothing but `[planned]` rules in a document of another status; removing a `[planned]` marker still raises it. To raise the depth, add a spec Unit in the current work environment (`devkit spec new`), record the agreed intent and the work so far, and continue with that workflow's next stage; no close, no new slug, and the agreement is not asked again unless the goal or scope changes. A direction that must be decided first is a close by depth escalation to a new draft proposal.
 
 ## Mode and branch
 
-A session runs in `direct` or through the `cloud-pr` general PR path (a Work Plan Item a Cloud Agent turns into a PR), never in `local-orchestrated`: a Host in that mode handles a session-depth task itself in `direct`. With a PR the work runs on `dev-<slug>`; without one on the current branch, except that on the base branch under `dev-integration = "ask"` the work runs on `dev-<slug>` (`devkit worktree start dev-<slug> --no-worktree`) or the user's OK is obtained before the commit (then the order is approval, commit, push), so nothing reaches the base before the approval. Under `auto` the completion conditions are the authority and the commit may follow them.
+A session runs in `direct`, never in `orchestrated` mode: a Host in that mode handles a session-depth task itself in `direct`. With a PR the work runs on `dev-<slug>`; without one on the current branch, except that on the base branch under `dev-integration = "ask"` the work runs on `dev-<slug>` (`devkit worktree start dev-<slug> --no-worktree`) or the user's OK is obtained before the commit (then the order is approval, commit, push), so nothing reaches the base before the approval. Under `auto` the completion conditions are the authority and the commit may follow them.
 
 ## Stage rules
 

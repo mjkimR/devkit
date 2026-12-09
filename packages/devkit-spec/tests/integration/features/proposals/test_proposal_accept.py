@@ -1,5 +1,7 @@
-"""``devkit spec proposal accept``: the one writer of an acceptance, also the direct acceptance of an eligible draft
-(``ADR-direct-acceptance-command-and-handoff-guard``, ``ADR-eligibility-for-direct-acceptance``)."""
+"""The one writer of an acceptance (``AcceptProposalUseCase``) and ``devkit spec proposal accept``, which keeps only
+its ``--direct`` forms: the direct acceptance of an eligible draft and the repair
+(``ADR-direct-acceptance-command-and-handoff-guard``, ``ADR-eligibility-for-direct-acceptance``,
+``ADR-retire-host-less-topology``)."""
 
 from __future__ import annotations
 
@@ -16,6 +18,7 @@ from spec_support.proposals import TODAY, write_workflow
 from spec_support.scope import git, write
 
 import devkit_spec
+from devkit_spec.base.errors import ProposalWrongWorktreeError
 from devkit_spec.features.proposals import AcceptProposalUseCase, CreateProposalUseCase
 from devkit_spec.features.proposals.usecases import accept as accept_module
 
@@ -341,31 +344,62 @@ def test_the_status_line_keeps_its_comment(tmp_path: Path) -> None:
 
 
 def test_the_planning_form_on_its_branch(tmp_path: Path) -> None:
+    """The writer's planning form, which only ``accept-plan`` reaches on the CLI, runs on ``plan-<slug>`` alone."""
     root = _repo(tmp_path)
     proposal = _draft(root)
     _edit(proposal, "status: draft", "status: reviewing")
     git(root, "add", "-A")
     git(root, "commit", "-q", "-m", "review")
     git(root, "checkout", "-q", "-b", "elsewhere")
-    error = _error(_accept(root, "small", "--note", "after review", "--format", "json"))
-    assert error["code"] == "SPEC_PROPOSAL_WRONG_WORKTREE" and "status: reviewing" in proposal.read_text()
+    with pytest.raises(ProposalWrongWorktreeError) as raised:
+        AcceptProposalUseCase().execute(root, "small", by="user", note="after review", direct=False)
+    assert raised.value.code == "SPEC_PROPOSAL_WRONG_WORKTREE" and "status: reviewing" in proposal.read_text()
+    assert raised.value.fix is not None and "spec proposal accept-plan small --by user" in raised.value.fix
 
     git(root, "checkout", "-q", "-b", "plan-small")
-    result = _accept(root, "small", "--note", "after review")
+    accepted = AcceptProposalUseCase().execute(root, "small", by="user", note="after review", direct=False)
 
-    assert result.exit_code == 0, result.output
-    assert "form=planning" in result.stdout and "status: accepted" in proposal.read_text(encoding="utf-8")
+    assert (accepted.form, accepted.status, accepted.checked) == ("planning", "accepted", False)
+    assert "status: accepted" in proposal.read_text(encoding="utf-8")
     assert [record["note"] for record in _plan_accepts(root, "small")] == ["after review"]
 
 
 @pytest.mark.contract("CAP-DLV-proposal-planning#one-writer-of-an-acceptance")
-@pytest.mark.parametrize("case", ["draft", "reviewing-direct", "rejected", "recorded", "single-file", "unbound"])
+@pytest.mark.parametrize("status", ["reviewing", "draft"])
+def test_accept_without_direct_is_refused_before_writing(tmp_path: Path, status: str) -> None:
+    root = _repo(tmp_path)
+    proposal = _draft(root)
+    _edit(proposal, "status: draft", f"status: {status}")
+    git(root, "add", "-A")
+    git(root, "commit", "-q", "-m", status)
+    if status == "reviewing":
+        git(root, "checkout", "-q", "-b", "plan-small")  # even on its own Planning branch
+    before = _proposals(root)
+
+    error = _error(_accept(root, "small", "--note", "after review", "--format", "json"))
+
+    assert (error["code"], error["mode"]) == ("SPEC_PROPOSAL_ACCEPT_REFUSED", "INPUT_ERROR")
+    expected = {
+        "reviewing": "`uv run devkit spec proposal accept-plan small --by user --mode accept_only`",
+        "draft": "`uv run devkit spec proposal accept small --by user --direct --note`",
+    }[status]
+    assert expected in error["fix"]
+    assert _proposals(root) == before and _plan_accepts(root, "small") == []
+
+
+@pytest.mark.contract("CAP-DLV-proposal-planning#one-writer-of-an-acceptance")
+@pytest.mark.parametrize(
+    "case", ["draft", "reviewing", "reviewing-direct", "rejected", "recorded", "single-file", "unbound"]
+)
 def test_forms_the_command_does_not_accept(tmp_path: Path, case: str) -> None:
     root = _repo(tmp_path)
     proposal = _draft(root)
     slug, args = "small", ["--direct", "--note", "settled"]
     if case == "draft":
         args = []
+    elif case == "reviewing":
+        args = ["--note", "after review"]
+        _edit(proposal, "status: draft", "status: reviewing")
     elif case == "reviewing-direct":
         _edit(proposal, "status: draft", "status: reviewing")
     elif case == "rejected":
@@ -388,6 +422,8 @@ def test_forms_the_command_does_not_accept(tmp_path: Path, case: str) -> None:
     assert _proposals(root) == before
     if case == "rejected":
         assert "remove it with the rejection procedure" in json.dumps(error)
+    if case == "reviewing":
+        assert "spec proposal accept-plan small" in error["fix"]
 
 
 def test_a_direct_acceptance_without_its_record_is_repaired(tmp_path: Path) -> None:

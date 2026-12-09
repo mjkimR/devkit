@@ -27,9 +27,9 @@ flowchart LR
     subgraph PL["Planning"]
         direction TB
         PI[Inline Planning<br/>intent agreement<br/>direct mode]:::host
-        PP[Proposal Planning<br/>draft → reviewing → accepted<br/>three modes]:::host
+        PP[Proposal Planning<br/>draft → reviewing → accepted<br/>direct · orchestrated]:::host
     end
-    subgraph DV["Development — three modes"]
+    subgraph DV["Development — direct · orchestrated"]
         direction TB
         D1[(Agreed Intent Unit)]:::store --> D2[Workflow progression<br/>develop, review, verify<br/>spec Unit includes reconcile]:::host
         D2 --> D3([dev-integration]):::human
@@ -51,8 +51,8 @@ flowchart LR
 | Activity | Input | Output | Applicable Modes | Key Decisions |
 | :--- | :--- | :--- | :--- | :--- |
 | **Backlog** | User requests, open feedback | Tentative classification, draft proposals, milestone anchors | `direct` | Classification confirmation, draft intake |
-| **Planning** | Classified request | Agreed intent in conversation (`session`), spec Unit (`spec`), or accepted proposal (`proposal`) | Inline: `direct`<br/>Proposal: `direct`, `local-orchestrated`, `cloud-pr` | `plan-accept` (proposal) |
-| **Development** | Agreed intent (Unit or session agreement) | Verified changes, reports, Living Spec & reconcile updates | `direct`, `local-orchestrated`, `cloud-pr` | `proposal-handoff`, `dev-integration` |
+| **Planning** | Classified request | Agreed intent in conversation (`session`), spec Unit (`spec`), or accepted proposal (`proposal`) | Inline: `direct`<br/>Proposal: `direct`, `orchestrated` | `plan-accept` (proposal) |
+| **Development** | Agreed intent (Unit or session agreement) | Verified changes, reports, Living Spec & reconcile updates | `direct`, `orchestrated` | `proposal-handoff`, `dev-integration` |
 
 Development MUST start from agreed intent. Unit-bearing paths MUST evaluate stage exit conditions with `devkit workflow next`; `session` tasks complete within conversation context without durable envelopes or reconcile files.
 
@@ -72,7 +72,7 @@ flowchart LR
     end
     subgraph RUN["Activity Execution — chosen per activity"]
         direction TB
-        M[Execution Mode<br/>direct · local-orchestrated · cloud-pr]:::host
+        M[Execution Mode<br/>direct · orchestrated]:::host
         E[activity-effort<br/>low · medium · high]:::host
     end
     subgraph POL["Policy — .devkit/config.toml"]

@@ -61,7 +61,7 @@ hints and short-lived cross-cutting warnings. Both naive storage models fail und
 - **Pure centralized storage** (one committed `docs/status/<area>.md` file per area) fails under parallel SDD
   delivery:
   - `.devkit/config.toml:52` sets `[tool.spec] worktree = "required"`, and `CAP-DLV-project-policy` rule 6 (lines
-    78-80) runs each `orchestrated` worker in its own worktree (the mode `PROP-host-only-delivery-model` renamed from
+    78-80) runs each `orchestrated` worker in its own worktree (the mode `SPEC-host-only-delivery-model` renamed from
     `local-orchestrated`). Hot areas such as `docs/capabilities/delivery/`
     hold 28 capabilities. Parallel `dev-*` branches editing one shared area status file cause recurring merge
     conflicts and `devkit spec scope collect` (`CAP-COLL-work-scope-registry`) overlap.

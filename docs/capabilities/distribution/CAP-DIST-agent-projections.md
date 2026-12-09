@@ -48,7 +48,7 @@ and are reached through `get-context`, playbook search or their paths.
   even when absent or empty. Without sources, skills receive no generated prerequisite; source bytes remain
   unchanged. The shared source-presence criterion is defined by `CAP-DIST-context-and-playbooks`
   (`packages/devkit-dist/tests/integration/features/distribution/test_guidance_block.py`).
-- **Skill templates**: `.md.jinja` files, including `SKILL.md.jinja`, render with resolved bundle variables and the canonical execution environment to
+- **Skill templates**: `.md.jinja` files, including `SKILL.md.jinja`, render with resolved bundle variables to
   `.md` before context prerequisites and native invocation settings are inserted. Projections contain rendered
   files only; plain Markdown stays literal. Rendered entry frontmatter and project overrides follow
   `CAP-DIST-manifest-spec`.

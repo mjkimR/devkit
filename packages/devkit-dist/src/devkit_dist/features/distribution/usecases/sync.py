@@ -90,7 +90,7 @@ from devkit_dist.features.distribution.services.installation.workspace import (
 )
 from devkit_dist.features.distribution.services.subagents import validate_role_overrides
 from devkit_dist.features.host import CodexAdapter
-from devkit_dist.features.project.repositories.local_config import LOCAL_CONFIG_PATH, read_effective_config
+from devkit_dist.features.project.repositories.local_config import LOCAL_CONFIG_PATH
 from devkit_dist.features.project.repositories.project import git_toplevel, require_devkit_root
 from devkit_dist.features.project.repositories.receipt import (
     CONFIG_PATH,
@@ -371,7 +371,6 @@ class _InventoryInputs:
     variables: dict[str, dict[str, Scalar]]
     subagents: SubagentPolicy
     language: str | None
-    environment: str
 
 
 def _inventory_inputs(
@@ -380,13 +379,11 @@ def _inventory_inputs(
     selection: Selection,
     *,
     effective: bool = False,
-    environment: str | None = None,
 ) -> _InventoryInputs:
     return _InventoryInputs(
         read_config(root, effective=effective).variables,
         _subagent_policy(root, installed, selection, effective=effective),
         resolve_language(root, effective=effective).resolved,
-        environment or read_effective_config(root).values["execution"]["environment"],
     )
 
 
@@ -406,7 +403,6 @@ def _desired(
         variables=inputs.variables,
         subagents=inputs.subagents,
         language=inputs.language,
-        environment=inputs.environment,
     )
 
 
@@ -417,10 +413,9 @@ def _plan_inventory(
     previous_overrides: dict[str, dict[str, OverrideRecord]],
     *,
     effective: bool = False,
-    environment: str | None = None,
 ) -> Inventory:
     """What the selection deploys: the inventory of the selected bundles' assets."""
-    inputs = _inventory_inputs(root, installed, selection, effective=effective, environment=environment)
+    inputs = _inventory_inputs(root, installed, selection, effective=effective)
     return _desired(root, installed, selection, previous_overrides, inputs)
 
 
@@ -642,7 +637,6 @@ def _build_receipt(
     overrides: dict[str, dict[str, OverrideRecord]],
     seeded: tuple[SeededRecord, ...],
     block_hash: str | None,
-    environment: str,
 ) -> Receipt:
     def record(content: Content) -> FileRecord:
         return FileRecord(*signature(content))
@@ -660,16 +654,16 @@ def _build_receipt(
         seeded=seeded,
         guidance_block=block_hash,
         host_hooks=tuple(inventory.host_hooks),
-        execution_environment=environment,
     )
 
 
 def _plan_receipt(
     previous: Receipt | None, receipt: Receipt, changes: Changes, actions: list[Action]
 ) -> list[AdvisoryError]:
-    """Add the receipt write when anything else changes; notice a tool version change it records."""
+    """Add the receipt write when anything else changes or the receipt carries a retired key; notice a tool change."""
     if (
         previous is not None
+        and not previous.legacy_keys
         and _without_tool(receipt) == _without_tool(previous)
         and (not changes or receipt.tool == previous.tool)
     ):
@@ -721,10 +715,11 @@ def _restores_only(
     The receipt must be unchanged (the writing tool's version aside), so each
     written file gets the recorded signature, and every action must be a
     restore (``_restores``); anything else (a seed, the guidance block,
-    ``.devkit/.gitignore``, a new receipt) changes committed state.
+    ``.devkit/.gitignore``, a new receipt, dropping a retired receipt key) changes committed state.
     """
     return (
         previous is not None
+        and not previous.legacy_keys
         and _without_tool(receipt) == _without_tool(previous)
         and all(
             _restores(item, previous.file_records, deployed)
@@ -989,8 +984,6 @@ def sync_project(
     dry_run: bool = False,
     locked: bool = False,
     save: Callable[[], ConfigUpdate] | None = None,
-    environment: str | None = None,
-    save_environment: bool = True,
     preview: bool = True,
 ) -> SyncResult:
     """Deploy the bundles selected in ``config.toml`` and the built-in bundles it does not opt out of.
@@ -1008,8 +1001,6 @@ def sync_project(
     extensions instead unless ``preview`` is off (``sync --check``, a read-only
     gate whose answer must not depend on this checkout's hooks).
     """
-    if environment is not None and environment not in ("local", "cloud"):
-        raise ArgumentError("environment must be local or cloud")
     root = require_project_dir(root)
     # A dry run (``--dry-run``, ``--check``) writes nothing, so it reads under the shared lock like any reader.
     with project_lock(root, shared=dry_run):
@@ -1023,8 +1014,6 @@ def sync_project(
             deselect=deselect,
             dry_run=dry_run,
             locked=locked,
-            environment=environment,
-            save_environment=save_environment,
             config_update=update,
             captured_inputs=captured,
         )
@@ -1049,8 +1038,6 @@ def commit_locked(
     dry_run: bool = False,
     locked: bool = False,
     rebaseline: tuple[str, str] | None = None,
-    environment: str | None = None,
-    save_environment: bool = True,
     config_update: ConfigUpdate | None = None,
     captured_inputs: dict[str, bytes | None] | None = None,
 ) -> Callable[[], SyncResult]:
@@ -1079,10 +1066,9 @@ def commit_locked(
     previous_overrides = copy_overrides(previous.overrides) if previous else {}
     if rebaseline is not None:
         previous_overrides.get(rebaseline[0], {}).pop(rebaseline[1], None)
-    selected_environment = environment or read_effective_config(root).values["execution"]["environment"]
-    canonical_inputs = _inventory_inputs(root, installed, selection, environment=selected_environment)
+    canonical_inputs = _inventory_inputs(root, installed, selection)
     inventory = _desired(root, installed, selection, previous_overrides, canonical_inputs)
-    effective_inputs = _inventory_inputs(root, installed, selection, effective=True, environment=selected_environment)
+    effective_inputs = _inventory_inputs(root, installed, selection, effective=True)
     # Planning is deterministic, so without local values that change an input the effective plan is the canonical one
     # (both are only read from here on). ``repr`` also tells ``True`` from ``1``, which render differently.
     effective = (
@@ -1126,7 +1112,7 @@ def commit_locked(
     notices.extend(block_notices)
     overrides = _carried_overrides(root, installed, previous, inventory.overrides)
     notices.extend(_orphaned_notices(installed, overrides))
-    receipt = _build_receipt(selection, inventory, overrides, seeded, block_hash, selected_environment)
+    receipt = _build_receipt(selection, inventory, overrides, seeded, block_hash)
     notices.extend(engine_notices(receipt.asset_records))
     if config_update is not None and config_update.text is not None:
         before = config_update.before
@@ -1134,14 +1120,10 @@ def commit_locked(
         changes[CONFIG_PATH] = written
         if before is None or before.data != written.data:
             actions.append(Action(CONFIG_PATH, "update" if before else "create"))
-    if save_environment:
-        local_render.plan_environment(root, environment, changes, actions)
     if not locked:
         # A personal-only update never rewrites the canonical receipt for the running tool version.
         personalized = set(personal) | prior_personal
-        canonical_changes = {
-            name: value for name, value in changes.items() if name != LOCAL_CONFIG_PATH and name not in personalized
-        }
+        canonical_changes = {name: value for name, value in changes.items() if name not in personalized}
         receipt_changes: Changes = dict(canonical_changes)
         notices.extend(_plan_receipt(previous, receipt, receipt_changes, actions))
         if RECEIPT_PATH in receipt_changes:
@@ -1152,11 +1134,11 @@ def commit_locked(
         if pending_receipt
         else ((root / RECEIPT_PATH).read_bytes() if previous is not None else receipt_content(receipt).data)
     )
-    local_render.plan_ledger(root, personal, receipt_bytes, changes, actions, environment=selected_environment)
+    local_render.plan_ledger(root, personal, receipt_bytes, changes, actions)
     if local_render.LOCAL_RENDER in changes or (root / local_render.LOCAL_RENDER).exists():
         local_render.require_ignored(root, local_render.LOCAL_RENDER, planned_ignore=fresh_ignore)
     if locked:
-        locked_actions = [a for a in actions if a.path not in (LOCAL_CONFIG_PATH, local_render.LOCAL_RENDER)]
+        locked_actions = [a for a in actions if a.path != local_render.LOCAL_RENDER]
         tracked_changes = bool(changes) and git_toplevel(root) is not None and bool(tracked_paths(root, list(changes)))
         if tracked_changes or not _restores_only(previous, receipt, locked_actions, deployed):
             raise _receipt_stale(previous, receipt, actions, deployed)
@@ -1190,8 +1172,6 @@ def commit_locked(
             dry_run=dry_run,
             locked=locked,
         )
-
-        result.execution_environment = selected_environment
         return result
 
     return finish

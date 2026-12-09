@@ -88,10 +88,6 @@ playbooks do (playbooks bring the generated `devkit-playbook` skill), so do this
 3. Verify and report as in [Installation Guide, step 5](../INSTALL_GUIDE.md#step-5-verify-and-report). Suggest adding
    the fresh-clone setup (`uv sync`, then `uv run devkit sync --locked`) to the project's README or setup recipe.
 
-## Cloud setup
-
-Follow [Cloud setup](../INSTALL_GUIDE.md#cloud-setup) for cloud execution.
-
 ### Adaptive development entry
 
 For an approved adaptive development installation, follow

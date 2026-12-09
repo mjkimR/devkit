@@ -22,12 +22,12 @@ HEADROOM = {"spec": BUDGET - 512, "spec-delegate": BUDGET - 512}
 LINK = re.compile(r"\]\(([^)\s#]+)(?:#[^)]*)?\)")
 
 
-def _relative_links(path: Path, environment: str) -> list[str]:
-    return [target for target in LINK.findall(raw(path, environment)) if "://" not in target]
+def _relative_links(path: Path) -> list[str]:
+    return [target for target in LINK.findall(raw(path)) if "://" not in target]
 
 
-def _size(path: Path, environment: str) -> int:
-    return len(raw(path, environment).encode())
+def _size(path: Path) -> int:
+    return len(raw(path).encode())
 
 
 def _over(size: int, limit: int) -> str:
@@ -35,24 +35,22 @@ def _over(size: int, limit: int) -> str:
 
 
 @pytest.mark.parametrize("path", DOCUMENTS, ids=lambda path: str(path.relative_to(BUNDLE)))
-@pytest.mark.parametrize("environment", ["local", "cloud"])
-def test_within_budget(path: Path, environment: str) -> None:
-    size = _size(path, environment)
+def test_within_budget(path: Path) -> None:
+    size = _size(path)
     assert size <= BUDGET, _over(size, BUDGET)
 
 
 @pytest.mark.parametrize("skill", sorted(HEADROOM))
 def test_restructured_skills_keep_headroom(skill: str) -> None:
-    size = _size(BUNDLE / f"skills/{skill}/SKILL.md", "local")
+    size = _size(BUNDLE / f"skills/{skill}/SKILL.md")
     assert size <= HEADROOM[skill], _over(size, HEADROOM[skill])
 
 
 @pytest.mark.parametrize("skill", SKILLS, ids=lambda path: path.name)
-@pytest.mark.parametrize("environment", ["local", "cloud"])
-def test_skill_links_resolve_and_every_reference_is_linked(skill: Path, environment: str) -> None:
+def test_skill_links_resolve_and_every_reference_is_linked(skill: Path) -> None:
     linked: set[Path] = set()
     for document in skill.rglob("*.md*"):
-        for target in _relative_links(document, environment):
+        for target in _relative_links(document):
             resolved = (document.parent / target).resolve()
             assert resolved.exists() or resolved.with_name(resolved.name + ".jinja").exists(), (
                 f"{document.relative_to(BUNDLE)} -> {target}"

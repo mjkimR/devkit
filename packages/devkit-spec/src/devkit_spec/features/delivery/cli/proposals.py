@@ -15,8 +15,10 @@ Text output (paths are relative to the workspace root):
   ``2`` with ``SPEC_MERGE_NOT_IN_PROGRESS`` outside a merge.
 - ``report``: the report template Markdown of the source itself, read-only and nothing published (JSON: ``proposal``,
   ``source_sha``, ``report``); ``source_sha`` defaults to the workspace ``HEAD``.
-- ``accept``: ``[ACCEPTED: ...]`` with basic Backlog acceptance, and ``[ACCEPT_CHECK: ... eligible=yes|no]`` with
-  ``--check`` and nothing written (exit ``1`` when not eligible). Refusals: ``SPEC_PROPOSAL_ACCEPT_REFUSED``,
+- ``accept`` (``--direct`` only): ``[ACCEPTED: ... form=direct|repair]`` for a direct acceptance or a repair on the
+  base checkout, and ``[ACCEPT_CHECK: ... eligible=yes|no]`` with ``--check`` and nothing written (exit ``1`` when not
+  eligible). Without ``--direct`` it writes nothing and exits ``2`` with ``SPEC_PROPOSAL_ACCEPT_REFUSED``, whose fix
+  names ``accept-plan`` for a proposal in review. Refusals: ``SPEC_PROPOSAL_ACCEPT_REFUSED``,
   ``SPEC_PROPOSAL_NOT_ELIGIBLE``, ``SPEC_PROPOSAL_WRONG_WORKTREE``, ``SPEC_PROPOSAL_GATE_NOT_OPEN``,
   ``SPEC_PROPOSAL_POLICY_NOT_AUTO``.
 - ``accept-plan`` (the composed acceptance) and ``handoff --effort`` print through ``_echo_composed``: the success
@@ -77,7 +79,7 @@ from devkit_spec.features.delivery.usecases.handoff import HandoffProposalUseCas
 from devkit_spec.features.delivery.usecases.native_handoff import HandoffUseCase
 from devkit_spec.features.delivery.usecases.native_plan_accept import PlanAcceptUseCase
 from devkit_spec.features.proposals import SettleConflictsUseCase
-from devkit_spec.features.proposals.usecases.accept import ACTOR, AcceptProposalUseCase
+from devkit_spec.features.proposals.usecases.accept import ACTOR, DirectAcceptProposalUseCase
 from devkit_spec.features.proposals.usecases.backlog import CheckBacklogUseCase
 from devkit_spec.features.proposals.usecases.prune import PruneProposalsUseCase
 from devkit_spec.features.proposals.usecases.scaffold import CreateProposalDecisionUseCase, CreateProposalUseCase
@@ -329,8 +331,8 @@ def padr_cmd(
 @click.option(
     "--direct",
     is_flag=True,
-    help="Accept an eligible draft on the base checkout without Planning, or repair an accepted proposal that has "
-    "no gate:plan-accept record and no worker envelope",
+    help="Required: accept an eligible draft on the base checkout without Planning, or repair an accepted proposal "
+    "that has no gate:plan-accept record and no worker envelope (after Planning use accept-plan)",
 )
 @click.option("--check", "check_only", is_flag=True, help="Run every check and write nothing")
 @WORKSPACE
@@ -345,12 +347,12 @@ def accept_cmd(
     workspace_root: str | None,
     output_format: str,
 ) -> None:
-    """Record the plan-accept acceptance of proposal SLUG with status: accepted.
+    """Accept an eligible draft SLUG directly (--direct), or repair an accepted proposal without its record.
 
-    Integrating and cleaning up the Planning branch is `accept-plan`. Policy authority is available only when the
-    owning plan-accept policy is auto.
+    Requires --direct: a proposal in review is accepted after Planning with `accept-plan`, which also merges the
+    Planning branch. Policy authority is available only when the owning plan-accept policy is auto.
     """
-    result = AcceptProposalUseCase().execute(
+    result = DirectAcceptProposalUseCase().execute(
         resolve_root(workspace_root), slug, by=actor, note=note, direct=direct, check=check_only
     )
     if is_json(output_format):

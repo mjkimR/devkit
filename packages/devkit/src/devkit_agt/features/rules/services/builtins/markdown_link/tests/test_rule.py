@@ -195,7 +195,7 @@ def test_final_markdown_links_resolve_only_declared_bundle_templates(tmp_path: P
         {
             "bundle/bundle.toml": 'schema=1\nname="example"\nversion="1.0.0"\n[[assets]]\nid="skill"\nkind="skill"\nsource="skills/example"\n',
             "bundle/skills/example/SKILL.md": "[Guide](references/guide.md#topic)\n[Root](../../AGENTS.md)",
-            "bundle/skills/example/references/guide.md.jinja": "{{ execution.environment }}",
+            "bundle/skills/example/references/guide.md.jinja": "{{ vars.example }}",
             "bundle/AGENTS.md.jinja": "Constitution",
             "outside.md": "[Outside](bundle/skills/example/references/guide.md)",
             "bundle/other.md": "[Undeclared](missing.md)\n[Wrong suffix](missing.txt)",

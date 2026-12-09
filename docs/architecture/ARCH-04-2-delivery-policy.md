@@ -19,7 +19,7 @@ created_at: 2026-10-21
 1. **Minimize unnecessary interruptions**: Agents SHOULD resolve ambiguities using recommended options within agreed scope. Non-blocking
    improvements become feedback records. Execution MUST halt when agreed constraints cannot be met (`problem`
    envelope), and SHOULD NOT halt otherwise.
-2. **Configuration models governance only**: Operational modes (`direct`, `local-orchestrated`, `cloud-pr`) are transient session choices and MUST NOT be stored in `.devkit/config.toml`.
+2. **Configuration models governance only**: Operational modes (`direct`, `orchestrated`) are transient session choices and MUST NOT be stored in `.devkit/config.toml`.
 3. **Modes and effort levels do not lower policy**: High effort MUST NOT add human approvals to delegated workflows; low effort MUST NOT waive exit checks or reconcile verification.
 4. **`session` depth creates no durable artifacts**: Verification relies on test execution and conversational reporting; a `session` task MUST NOT generate envelope or reconcile files, regardless of effort.
 5. **Isolation policy values are `auto` or `required`**: Switches governing worktrees and pull requests (`[tool.spec] worktree` and `[worktree] pull_request`) MUST use `auto` or `required` levels; booleans are rejected (`SPEC_CONFIG_INVALID`, `WORKTREE_CONFIG_INVALID`). Approval gates use `ask` or `auto` (`[workflow.approvals]`), stage toggles use `on` or `off` (`[workflow.stages]`), and boolean flags are explicit (e.g. `[worktree] delete_branch = true`).
@@ -56,8 +56,7 @@ The activity's mode and configuration determine whether its branch needs a dedic
 ```mermaid
 flowchart TD
     S([Activity branch required]) --> M{Execution Mode}
-    M -->|local-orchestrated| Y1[Always dedicated worktree<br/>one per activity]:::req
-    M -->|cloud-pr| N1[Not applicable<br/>runner checkout]
+    M -->|orchestrated| Y1[Always dedicated worktree<br/>one per activity]:::req
     M -->|direct| P{"tool.spec.worktree"}
     P -->|required| Y2[Dedicated worktree]:::req
     P -->|auto| E{"Isolation needed?<br/>dirty checkout · parallel work · user request"}
@@ -82,9 +81,7 @@ The choice between local merge and remote pull request depends on deployment pol
 
 ```mermaid
 flowchart TD
-    S([Integration step]) --> A{"Mode is cloud-pr?"}
-    A -->|yes| P1[Pull Request<br/>mode requirement]:::need
-    A -->|no| B{"pull_request = required?"}
+    S([Integration step]) --> B{"pull_request = required?"}
     B -->|yes| P2[Pull Request only<br/>local integration refused]:::req
     B -->|no · auto| C{"PR needed?<br/>branch protection · CI · external review"}
     C -->|yes| P3[Pull Request]:::need

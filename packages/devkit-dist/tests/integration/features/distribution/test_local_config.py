@@ -21,7 +21,7 @@ from devkit_dist.features.distribution.services.installation.local_render import
 from devkit_dist.features.distribution.usecases import sync
 from devkit_dist.features.distribution.usecases.context import GetContext
 from devkit_dist.features.distribution.usecases.status import get_project_status
-from devkit_dist.features.project.repositories.local_config import LOCAL_CONFIG_PATH, resolve_execution_environment
+from devkit_dist.features.project.repositories.local_config import LOCAL_CONFIG_PATH
 from devkit_dist.features.project.repositories.receipt import load_receipt
 from distsupport.distribution import cli, instruction, write_bundle
 
@@ -124,7 +124,7 @@ def test_effective_inventory_is_planned_again_only_for_changed_local_inputs(
     )
     sync.sync_project(root, [item], dry_run=True)
     assert len(calls) == 1  # without local values the effective plan is the canonical one
-    local(root, '[execution]\nenvironment="local"\n')
+    local(root, '[shared]\nadapter="local"\n')
     sync.sync_project(root, [item], dry_run=True)
     assert len(calls) == 2
     local(root)
@@ -153,67 +153,41 @@ def test_ignore_and_index_refusal_preserve_state(fixture, case: str) -> None:
     assert not (root / LOCAL_RENDER).exists()
 
 
-@pytest.mark.parametrize(
-    "flags,persist,exit_code",
-    [
-        (["--cloud"], True, 0),
-        (["--cloud", "--dry-run"], False, 0),
-        (["--cloud", "--check"], False, 1),
-        (["--cloud", "--no-save"], False, 0),
-        (["--cloud", "--locked"], False, 1),
-    ],
-)
-def test_environment_cli_matrix(fixture, flags: list[str], persist: bool, exit_code: int) -> None:
+@pytest.mark.parametrize("flag", ["--cloud", "--local"])
+@pytest.mark.parametrize("extra", [[], ["--dry-run"], ["--locked"]])
+def test_removed_render_flags_are_unknown_options(fixture, flag: str, extra: list[str]) -> None:
+    # SPEC-host-only-delivery-model AC-02: Click's own unknown-option error, nothing written.
     root, _ = fixture
     before = tracked_state(root)
-    result = CliRunner().invoke(cli, ["sync", "-w", str(root), "--format", "json", *flags])
-    assert result.exit_code == exit_code, result.output
-    payload = json.loads(result.stdout)
-    if "--locked" in flags:
-        assert payload["error"]["code"] == "RECEIPT_STALE"
-    else:
-        assert payload["execution_environment"] == "cloud"
-    assert resolve_execution_environment(root).environment == ("cloud" if persist else "local")
-    if "--dry-run" in flags or "--check" in flags or "--locked" in flags:
-        assert tracked_state(root) == before
-    else:
-        after = tracked_state(root)
-        receipt = json.loads(after.pop(".devkit/installation.json"))
-        previous = json.loads(before.pop(".devkit/installation.json"))
-        assert receipt.pop("execution_environment") == "cloud"
-        assert previous.pop("execution_environment") == "local"
-        assert receipt == previous
-        assert after == before
-    if persist:
-        assert CliRunner().invoke(cli, ["sync", "-w", str(root)]).exit_code == 0
-        assert resolve_execution_environment(root).environment == "cloud"
-        assert CliRunner().invoke(cli, ["sync", "--local", "-w", str(root)]).exit_code == 0
-        assert resolve_execution_environment(root).environment == "local"
+    result = CliRunner().invoke(cli, ["sync", "-w", str(root), *extra, flag])
+    assert result.exit_code == 2, result.output
+    assert "No such option" in result.output and flag in result.output
+    assert tracked_state(root) == before
+    assert not (root / LOCAL_CONFIG_PATH).exists() and not (root / LOCAL_RENDER).exists()
 
 
-def test_shared_writer_inspection_and_mutually_exclusive_flags(fixture) -> None:
+def test_shared_writer_keeps_local_bytes_and_inspection_names_sources(fixture) -> None:
     root, _ = fixture
-    local(root, '# personal\n[execution]\nenvironment="cloud"\n')
+    local(root, '# personal\n[presentation]\nlanguage="en"\n')
     before = (root / LOCAL_CONFIG_PATH).read_bytes()
     update_config(root, agents=[])
     assert (root / LOCAL_CONFIG_PATH).read_bytes() == before
     result = CliRunner().invoke(cli, ["config", "show", "-w", str(root)])
     assert result.exit_code == 0, result.output
-    assert json.loads(result.stdout)["sources"]["execution.environment"] == LOCAL_CONFIG_PATH
-    assert CliRunner().invoke(cli, ["sync", "--cloud", "--local", "-w", str(root)]).exit_code == 2
+    assert json.loads(result.stdout)["sources"]["presentation.language"] == LOCAL_CONFIG_PATH
 
 
 def test_ignore_append_and_locked_refusal(fixture) -> None:
     root, item = fixture
     text = "# custom\n/managed/\n/transient/\n/custom/\n"
     (root / ".devkit/.gitignore").write_text(text)
-    preview = sync.sync_project(root, [item], environment="cloud", dry_run=True)
-    assert any(a.path == LOCAL_CONFIG_PATH for a in preview.actions)
+    preview = sync.sync_project(root, [item], dry_run=True)
+    assert any(a.path == ".devkit/.gitignore" for a in preview.actions)
     assert (root / ".devkit/.gitignore").read_text() == text
     with pytest.raises(ReceiptStaleError):
-        sync.sync_project(root, [item], environment="cloud", locked=True)
-    assert not (root / LOCAL_CONFIG_PATH).exists()
-    sync.sync_project(root, [item], environment="cloud")
+        sync.sync_project(root, [item], locked=True)
+    assert (root / ".devkit/.gitignore").read_text() == text
+    sync.sync_project(root, [item])
     assert (root / ".devkit/.gitignore").read_text() == text + "/config.local.toml\n"
 
 
@@ -224,31 +198,34 @@ def test_input_race_aborts_before_writes(fixture, monkeypatch: pytest.MonkeyPatc
 
     def race(*args, **kwargs):
         result = original(*args, **kwargs)
-        local(root, '[execution]\nenvironment="cloud"\n')
+        local(root)
         return result
 
     monkeypatch.setattr(sync, "_build_receipt", race)
     with pytest.raises(LocalChangedError) as changed:
-        sync.sync_project(root, [item], environment="local")
+        sync.sync_project(root, [item])
     assert changed.value.mode is ActionMode.AUTO
     assert tracked_state(root) == before
-    assert resolve_execution_environment(root).environment == "cloud"
+    assert not (root / LOCAL_RENDER).exists()
 
 
-def test_transaction_failure_rolls_back_local_and_shared(fixture, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_transaction_failure_rolls_back_personal_and_shared(fixture, monkeypatch: pytest.MonkeyPatch) -> None:
     root, _ = fixture
+    local(root)
     before = tracked_state(root)
+    output = (root / ".devkit/managed/style/style.md").read_bytes()
     original = transaction.atomic_write
 
     def fail(root, name, content):
-        if name == LOCAL_CONFIG_PATH and content is not None:
+        if name == LOCAL_RENDER and content is not None:
             raise OSError("injected transaction failure")
         return original(root, name, content)
 
     monkeypatch.setattr(transaction, "atomic_write", fail)
-    result = CliRunner().invoke(cli, ["sync", "--cloud", "--no-agents", "-w", str(root)])
+    result = CliRunner().invoke(cli, ["sync", "--agent", "codex", "-w", str(root)])
     assert result.exit_code != 0
-    assert not (root / LOCAL_CONFIG_PATH).exists()
+    assert not (root / LOCAL_RENDER).exists()
+    assert (root / ".devkit/managed/style/style.md").read_bytes() == output
     assert tracked_state(root) == before
 
 
@@ -281,9 +258,9 @@ def test_missing_ledger_and_post_sync_warning(fixture, monkeypatch: pytest.Monke
     from devkit_dist.features.distribution.models.errors import OrphanLeftNotice
 
     monkeypatch.setattr(sync, "run_post_sync", lambda *args: [OrphanLeftNotice("post-sync warning")])
-    result = sync.sync_project(root, [item], environment="cloud")
+    result = sync.sync_project(root, [item])
     assert result.notices
-    assert resolve_execution_environment(root).environment == "cloud"
+    assert (root / LOCAL_RENDER).exists()
 
 
 def test_executable_asset_personalization_refused(fixture) -> None:
@@ -383,7 +360,7 @@ def test_input_snapshot_precedes_selection_save(fixture) -> None:
 
     root, item = fixture
     before = (root / ".devkit/installation.json").read_bytes()
-    changed = (root / ".devkit/config.toml").read_text() + '\n[execution]\nenvironment="cloud"\n'
+    changed = (root / ".devkit/config.toml").read_text() + '\n[presentation]\nlanguage="ko"\n'
 
     def save():
         update = prepare_config_update(root, agents=[])
@@ -391,7 +368,7 @@ def test_input_snapshot_precedes_selection_save(fixture) -> None:
         return update
 
     with pytest.raises(LocalChangedError):
-        sync.sync_project(root, [item], save=save, environment="local")
+        sync.sync_project(root, [item], save=save)
     assert (root / ".devkit/config.toml").read_text() == changed
     assert (root / ".devkit/installation.json").read_bytes() == before
     assert not (root / LOCAL_CONFIG_PATH).exists()
@@ -512,3 +489,27 @@ def test_an_mcp_table_is_an_unknown_configuration_key(tmp_path: Path) -> None:
     assert plain.exit_code == 0, plain.output
     shown = json.loads(plain.stdout)
     assert "mcp" not in shown["configuration"] and not any(key.startswith("mcp.") for key in shown["sources"])
+
+
+def test_an_execution_table_is_an_unknown_configuration_key(tmp_path: Path) -> None:
+    # SPEC-host-only-delivery-model AC-03: the removed render keys get the treatment of any unknown key.
+    table = '[execution]\nenvironment = "local"\n'
+    local = CliRunner().invoke(cli, ["config", "show", "-w", str(_bare_project(tmp_path / "local", local=table))])
+    assert local.exit_code == 2, local.output
+    error = json.loads(local.stdout)["error"]
+    assert error["code"] == "CONFIG_LOCAL_KEY_FORBIDDEN" and error["message"].endswith("forbidden keys: ['execution']")
+    shared = CliRunner().invoke(cli, ["config", "show", "-w", str(_bare_project(tmp_path / "shared", table))])
+    assert shared.exit_code == 2, shared.output
+    error = json.loads(shared.stdout)["error"]
+    assert error["code"] == "CONFIG_INVALID" and error["message"] == "config: unknown fields: ['execution']"
+
+
+def test_config_show_has_no_execution_field(tmp_path: Path) -> None:
+    # SPEC-host-only-delivery-model AC-04: no render dimension in the configuration report.
+    root = _bare_project(tmp_path, local='[presentation]\nlanguage = "en"\n')
+    result = CliRunner().invoke(cli, ["config", "show", "--format", "json", "-w", str(root)])
+    assert result.exit_code == 0, result.output
+    shown = json.loads(result.stdout)
+    assert "execution_environment" not in shown
+    assert "execution" not in shown["configuration"]
+    assert not any(key.startswith("execution.") for key in shown["sources"])

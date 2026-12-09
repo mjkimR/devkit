@@ -36,11 +36,10 @@ uv run devkit sync --locked           # fresh clone, CI: restore ignored copies 
 
 ## Checkout-local preferences
 
-Put only the `execution`, `presentation`, `shared`, `playbooks` and
+Put only the `presentation`, `shared`, `playbooks` and
 `bundles.<bundle>.variables` tables in the ignored `.devkit/config.local.toml`;
 it is not a secret store. `uv run devkit config show` shows the
-values and their sources. Cloud execution means interactive approval is
-unavailable, never approval to act.
+values and their sources.
 
 ## Customizing an upstream asset
 
