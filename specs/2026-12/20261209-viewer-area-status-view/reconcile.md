@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-viewer-area-status-view
-status: pending
+status: resolved
 targets:
   - file: docs/capabilities/viewer/CAP-VIEW-repository-viewer.md
     resolution: modified

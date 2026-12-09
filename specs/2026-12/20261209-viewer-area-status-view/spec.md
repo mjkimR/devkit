@@ -2,7 +2,7 @@
 id: SPEC-viewer-area-status-view
 title: Viewer Area Status View
 summary: Adds a devkit-viewer Areas tab that renders a capability area's computed status from the devkit docs area JSON object, served by two read-only endpoints through the optional devkit-viewer[docs] extra.
-status: in-progress
+status: completed
 created: 2026-12-09
 depends_on:
   - SPEC-area-status-rollup-and-adr-traces
