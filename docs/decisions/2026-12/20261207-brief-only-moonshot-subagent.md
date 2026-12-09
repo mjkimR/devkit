@@ -9,6 +9,8 @@ created_at: 2026-12-07
 
 # [ADR-brief-only-moonshot-subagent] Brief-only moonshot subagent in the docs bundle
 
+Superseded in part by `ADR-bidirectional-planning-criticism`: the statements that only rule-forced and rule-blocked better divergences reach the user and that an unblocked better idea becomes a Planning decision.
+
 Superseded in part by `ADR-moonshot-design-plus-ideas`: the statement that `moonshot` returns one alternative design and
 its assumptions.
 

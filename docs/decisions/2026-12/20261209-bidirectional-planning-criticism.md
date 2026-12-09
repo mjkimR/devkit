@@ -1,14 +1,14 @@
 ---
-id: PADR-bidirectional-planning-criticism
+id: ADR-bidirectional-planning-criticism
 title: Weigh direction both ways in Planning criticism
 summary: For Planning criticism and option routing, we judge smaller and larger changes on the same evidence-backed direction axes, grade declared supersessions on their transition and escalate cost-now versus cost-later forks, to stop silent status-quo bias, accepting more user questions.
-proposal: PROP-challenger-and-planning-direction-balance
+proposal: SPEC-challenger-and-planning-direction-balance
 supersedes: [ADR-brief-only-moonshot-subagent]
-status: draft
+status: accepted
 created_at: 2026-12-09
 ---
 
-# [PADR-bidirectional-planning-criticism] Weigh direction both ways in Planning criticism
+# [ADR-bidirectional-planning-criticism] Weigh direction both ways in Planning criticism
 
 ## 1. Context & Problem Statement
 

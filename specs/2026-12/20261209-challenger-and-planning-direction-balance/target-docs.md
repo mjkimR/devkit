@@ -2,7 +2,7 @@
 id: PROP-challenger-and-planning-direction-balance-target
 title: Target Living Spec Structure for PROP-challenger-and-planning-direction-balance
 status: draft
-proposal: PROP-challenger-and-planning-direction-balance
+proposal: SPEC-challenger-and-planning-direction-balance
 created_at: 2026-12-09
 # The Living Spec files this proposal changes, one "- file: <workspace-relative path>" each;
 # devkit spec scope collect reads them as future evidence once the proposal has a plan-* source.
@@ -136,7 +136,7 @@ asks the questions in one round; the tradeoff question is one more question of t
 
 ## 3. Architecture & Decision Impact (docs/architecture/ & docs/decisions/)
 
-- **PADR**: `PADR-bidirectional-planning-criticism` records the direction axes, the evidence rule, the bidirectional
+- **PADR**: `ADR-bidirectional-planning-criticism` records the direction axes, the evidence rule, the bidirectional
   challenger, the declared-supersession severity, the direction-weighed routing, the tradeoff question and the
   minimal and target options. It supersedes in part `ADR-brief-only-moonshot-subagent` (the statements that only
   rule-forced and rule-blocked better divergences reach the user and that an unblocked better idea becomes a Planning
