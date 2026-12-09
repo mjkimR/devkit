@@ -1,0 +1,21 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-09T05:08:23.916754Z'
+status: completed
+summary: 'Self-verification by the development worker of the reconcile-check-01 fold: reconcile.md now assesses UC-discover-and-refine-an-idea (unchanged: steps, extensions and postconditions hold); the edit is record text only, no contract or target change; reconcile.md resolved'
+findings:
+- issue: reconcile.md Unchanged documents does not assess UC-discover-and-refine-an-idea, the main referrer of CAP-DLV-idea-discovery, which gains a rule.
+  evidence: specs/2026-12/20261209-challenger-and-planning-direction-balance/reconcile.md (Unchanged documents); docs/usecases/delivery/UC-discover-and-refine-an-idea.md:31-33
+  failure_condition: A later reader cannot tell whether the use case was checked against the new rule or missed.
+  suggested_action: Add one Unchanged documents line for the use case.
+  resolution: resolved
+  severity: P3
+assumptions:
+- fold verified by the implementer per the medium effort policy; the whole reflection was checked by reconcile-check-01 and the fold touched only reconcile.md
+checks:
+  rules: PASS devkit rules check errors=0
+diff_scope:
+  base: 49b17236fd9ab11e92b2e614c429ea7691d45e3b
+  head: 057562cff2dbd3224b9fb5e903e4366e0f51828f

@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-challenger-and-planning-direction-balance
-status: pending
+status: resolved
 targets:
   - file: docs/capabilities/delivery/CAP-DLV-proposal-planning.md
     resolution: modified
@@ -61,6 +61,9 @@ they are.
   contract changes; `Direction tradeoff:` is question text, not a field.
 - `UC-plan-and-hand-off-a-proposal`: step 3 already gathers criticism as the Planning effort requires and asks the
   questions in one round; the tradeoff question is one more question of that round.
+- `UC-discover-and-refine-an-idea`: step 3 already develops concrete proposals from distinct premises and step 4
+  pressure-tests them; `CAP-DLV-idea-discovery#minimal-and-target-premises` changes how premises are chosen, not the
+  steps, extensions or postconditions.
 - Architecture: `ARCH-04-1-ecosystem-boundaries` names `challenger` only as a read-only support role.
 - Glossary: no domain term introduced or renamed.
 
