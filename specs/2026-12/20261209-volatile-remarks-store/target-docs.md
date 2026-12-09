@@ -156,7 +156,7 @@ Section 3.1, a changed rule:
    under a directory whose name starts with `.`, files under `docs/remarks/` and `docs/packages/*/remarks/`
    (CAP-DOCS-volatile-remarks), and symbolic links (files or directories) MUST NOT be indexed.
 
-The rename changes the rule ID `CAP-DOCS-document-model#exclusions` to `#index-exclusions`; the two contract markers
+The rename changes the rule ID CAP-DOCS-document-model#exclusions to `#index-exclusions`; the two contract markers
 citing it in `packages/devkit-docs/tests/integration/features/documents/test_index.py` (lines 17 and 99) move to the new
 ID in the same change.
 

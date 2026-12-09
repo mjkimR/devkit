@@ -25,17 +25,17 @@ Pending follow-up (Host second turn after SPEC-host-only-delivery-model lands; d
 
 ## Wave 1
 
-- [ ] [T-01] Index exclusion of remark stores, with the renamed **Index exclusions** rule and its tests
+- [x] [T-01] Index exclusion of remark stores, with the renamed **Index exclusions** rule and its tests
   - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/documents/repositories/index.py`, `packages/devkit-docs/src/devkit_docs/features/documents/__init__.py`, `packages/devkit-docs/tests/integration/features/documents/test_index.py`, `docs/capabilities/documents/CAP-DOCS-document-model.md`
   - _Requirements: AC-10_
   - _Depends-On: none_
   - _Exit-Check: just test devkit-docs tests/integration/features/documents/test_index.py_
-- [ ] [T-02] Remarks feature: store, digests, signals, add, list, renew and the public handed-off mapping, with tests
+- [x] [T-02] Remarks feature: store, digests, signals, add, list, renew and the public handed-off mapping, with tests
   - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/remarks/`, `packages/devkit-docs/src/devkit_docs/features/documents/services/handoff.py`, `packages/devkit-docs/src/devkit_docs/features/governance/usecases/document_reference.py`, `packages/devkit-docs/src/devkit_docs/cli.py`, `packages/devkit-docs/tests/unit/features/remarks/`, `packages/devkit-docs/tests/integration/features/remarks/`
   - _Requirements: AC-01, AC-02, AC-03, AC-04, AC-05, AC-06, AC-07, AC-08, AC-09, AC-11, AC-14_
   - _Depends-On: none_
   - _Exit-Check: just test devkit-docs tests/unit/features/remarks tests/integration/features/remarks src/devkit_docs/bundles/docs/bundle/rules/document_reference_
-- [ ] [T-03] New capability CAP-DOCS-volatile-remarks with its interfaces and codes
+- [x] [T-03] New capability CAP-DOCS-volatile-remarks with its interfaces and codes
   - **_Boundary**: `docs/capabilities/documents/CAP-DOCS-volatile-remarks.md`
   - _Requirements: AC-01, AC-09_
   - _Depends-On: none_
@@ -58,3 +58,15 @@ Pending follow-up (Host second turn after SPEC-host-only-delivery-model lands; d
   - _Exit-Check: uv run --frozen devkit rules check_
   - _Exit-Check: uv run --frozen devkit sync --check_
   - _Exit-Check: uv run --frozen devkit generated check_
+
+## Wave handoffs
+
+### Wave 1 / attempt 1 — green
+
+Starting HEAD `0736d4a5a`; observed base `9bdef034ded6c91ff7279804aba07fe91ac9e282`; tasks T-01, T-02, T-03.
+
+1. Changes: T-01 `features/documents/repositories/index.py` (`in_remark_store`, walk and `files=` skip), `features/documents/__init__.py` (export), `tests/integration/features/documents/test_index.py` (markers moved to `#index-exclusions`, remark-store tests), `docs/capabilities/documents/CAP-DOCS-document-model.md` (**Index exclusions**). T-02 the new `features/remarks/` feature (models, repositories, services, usecases `add`, `listing`, `renew`, `area`, CLI group), `features/documents/services/handoff.py`, `features/governance/usecases/document_reference.py` (calls `handed_off`), `cli.py` (mounts `remarks`), unit and integration tests under `tests/{unit,integration}/features/remarks/`. T-03 `docs/capabilities/documents/CAP-DOCS-volatile-remarks.md`. Orchestrator: `.devkit/architecture.toml` (the `remarks` feature, its edges, the `evidence` edge, public modules `documents.services.handoff` and `remarks.usecases.area`); in T-02's boundary `features/remarks/models/errors.py` (`REMARK_INVALID` fix without placeholders, `REMARK_SIGNAL` `brief`); in T-03's boundary two `devkit docs area --with-remarks` mentions reworded until wave 2 lands the option; the unit's `target-docs.md` old rule citation unquoted. No sync output.
+2. Deviations: `Remark` keeps unknown frontmatter keys in an `extra` field; `add` also refuses an empty body or one holding conflict-marker lines; an unknown `--namespace` is `ARGUMENT_INVALID`; the drifted fix names the command through the project's agent invocation prefix; an anchor that fails validity at read time counts as missing (`drifted`).
+3. Checks: `just test devkit-docs` 1495 passed; `just test-affected --base 0736d4a5a` 8060 passed, 2 failed in `test_agent_output_contract.py` (placeholder fix, brief notice), fixed and rerun 44 passed; `just lint-check` passed; `just check docs` 0 errors; `uv run devkit rules check` 0 errors. Unrun: none.
+4. Remaining issues: none; no expected failures carried.
+5. Next-wave inputs: T-04 consumes `AreaRemarksUseCase`, `RemarkReport` and `RemarkView` of `devkit_docs.features.remarks.usecases.area` and `models.remark`; T-05 uses `RemarkSignalNotice`, `RemarkInvalidWarning` and `AreaRemarksUseCase(every_root=True)`. Disposition: release wave 2. No user question.

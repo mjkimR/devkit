@@ -62,8 +62,9 @@ become graph edges.
 ### 3.1 Documents
 
 1. **Location**: A document MUST be a Markdown file (`*.md`) under `docs/` or `specs/` of the workspace root.
-2. **Exclusions**: `README.md`, templates (`*-template.md`, `*_template.md`), files under a directory whose name
-   starts with `.`, and symbolic links (files or directories) MUST NOT be indexed.
+2. **Index exclusions**: `README.md`, templates (`*-template.md`, `*_template.md`), files under a directory whose
+   name starts with `.`, files under `docs/remarks/` and `docs/packages/*/remarks/` (remark stores,
+   `CAP-DOCS-volatile-remarks`), and symbolic links (files or directories) MUST NOT be indexed.
 3. **Identity**: A file is a document only when its frontmatter declares a well-formed ID (section 3.2) in `id`, or
    in `reconcile_id` for a reconcile record. A file without frontmatter, without an ID, or with an ID outside the
    grammar is not a document (a README, a glossary, a guide) and is silently left out.

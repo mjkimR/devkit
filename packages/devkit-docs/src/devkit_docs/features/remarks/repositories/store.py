@@ -1,0 +1,188 @@
+"""The remark store: docs roots, the scan of their ``remarks/`` directories, anchor files and locked writes.
+
+The docs roots are ``docs/`` (namespace ``global``) and the docs root of each registered namespace
+(``docs/packages/<name>/``). Every ``*.md`` file under ``<docs-root>/remarks/`` other than ``README.md`` is read: one
+directly in an area directory is parsed as a remark, any other is invalid. Writes go through
+``devkit_core.core.files.atomic_write_text`` while ``remarks_lock`` holds ``.devkit/transient/docs/remarks.lock``.
+Nothing here deletes a file, writes outside a remark path or reads Git.
+"""
+
+from __future__ import annotations
+
+import os
+import posixpath
+import stat
+from collections.abc import Iterator
+from contextlib import contextmanager
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from devkit_core.core.files import atomic_write_text
+from devkit_core.core.locks import file_lock
+
+from devkit_docs.features.documents.models.namespace import GLOBAL
+from devkit_docs.features.documents.repositories.config import read_docs_config
+from devkit_docs.features.remarks.models.remark import (
+    README,
+    REMARKS_DIR,
+    SUFFIX,
+    Remark,
+    RemarkFormatError,
+    parse_remark,
+)
+
+LOCK = ".devkit/transient/docs/remarks.lock"
+LOCK_TIMEOUT = 10.0
+_GIT = ".git"
+_TRANSIENT = (".devkit", "transient")
+_ENV = ".env"
+
+
+@dataclass(frozen=True)
+class DocsRoot:
+    """A remark docs root: its workspace-relative ``path`` and the ``namespace`` its remarks belong to."""
+
+    path: str
+    namespace: str
+
+    @property
+    def remarks(self) -> str:
+        return f"{self.path}/{REMARKS_DIR}"
+
+
+@dataclass(frozen=True)
+class InvalidFile:
+    """A file under a ``remarks/`` directory that is no valid remark: its path, namespace, reason, its area directory
+    (``None`` when it is not directly in one) and its stem."""
+
+    path: str
+    namespace: str
+    reason: str
+    area: str | None
+
+    @property
+    def stem(self) -> str:
+        return self.path.rsplit("/", 1)[-1].removesuffix(SUFFIX)
+
+
+@dataclass
+class Scan:
+    """The valid remarks and the invalid files of the scanned docs roots, each in path order."""
+
+    remarks: list[Remark] = field(default_factory=list)
+    invalid: list[InvalidFile] = field(default_factory=list)
+
+
+def docs_roots(root: Path) -> list[DocsRoot]:
+    """``docs`` and every registered namespace's docs root, in configuration order."""
+    namespaces = read_docs_config(root).namespaces
+    return [DocsRoot("docs", GLOBAL), *(DocsRoot(namespace.docs, namespace.name) for namespace in namespaces)]
+
+
+def _candidates(root: Path, docs_root: DocsRoot) -> Iterator[str]:
+    base = root / docs_root.remarks
+    if base.is_symlink() or not base.is_dir():
+        return
+    for directory, subdirectories, names in os.walk(base):
+        subdirectories.sort()
+        relative = Path(directory).relative_to(root).as_posix()
+        for name in sorted(names):
+            if name.endswith(SUFFIX) and name != README:
+                yield f"{relative}/{name}"
+
+
+def _read(root: Path, relative: str, docs_root: DocsRoot) -> Remark | InvalidFile:
+    depth = relative.removeprefix(f"{docs_root.remarks}/").count("/")
+    area = relative.split("/")[-2] if depth == 1 else None
+    if area is None:
+        return InvalidFile(relative, docs_root.namespace, "not directly in an area directory remarks/<area>/", None)
+    path = root / relative
+    try:
+        if not stat.S_ISREG(path.lstat().st_mode):
+            return InvalidFile(relative, docs_root.namespace, "not a regular file", area)
+        text = path.read_bytes().decode("utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        return InvalidFile(relative, docs_root.namespace, f"unreadable: {exc}", area)
+    try:
+        return parse_remark(relative, text, docs_root.namespace)
+    except RemarkFormatError as exc:
+        return InvalidFile(relative, docs_root.namespace, str(exc), area)
+
+
+def scan(root: Path, roots: list[DocsRoot]) -> Scan:
+    """Read every remark candidate under the ``remarks/`` directory of each of ``roots``."""
+    found = Scan()
+    for docs_root in roots:
+        for relative in _candidates(root, docs_root):
+            item = _read(root, relative, docs_root)
+            (found.invalid if isinstance(item, InvalidFile) else found.remarks).append(item)  # type: ignore[arg-type]
+    found.remarks.sort(key=lambda remark: remark.path)
+    found.invalid.sort(key=lambda invalid: invalid.path)
+    return found
+
+
+def _refused(parts: tuple[str, ...]) -> str | None:
+    if _GIT in parts:
+        return "is under .git/"
+    if parts[:2] == _TRANSIENT:
+        return "is under .devkit/transient/"
+    if parts and (parts[-1] == _ENV or parts[-1].startswith(f"{_ENV}.")):
+        return "is named .env or .env.*"
+    return None
+
+
+def check_anchor(root: Path, given: str) -> tuple[str, str | None]:
+    """The stored form of the anchor ``given`` (its normalized workspace-relative POSIX path) and the reason it is no
+    valid anchor (``None`` when it is one): it must exist, resolve (links followed) to a regular file inside the
+    workspace, lie under neither ``.git/`` nor ``.devkit/transient/`` and not be named ``.env`` or ``.env.*``."""
+    if not given.strip():
+        return given, "is empty"
+    workspace = root.resolve()
+    candidate = Path(given) if os.path.isabs(given) else workspace / given
+    normalized = posixpath.normpath(Path(os.path.relpath(candidate, workspace)).as_posix())
+    if normalized == ".." or normalized.startswith("../") or normalized == ".":
+        return normalized, "is outside the workspace"
+    refused = _refused(tuple(normalized.split("/")))
+    if refused:
+        return normalized, refused
+    try:
+        resolved = (workspace / normalized).resolve(strict=True)
+    except (OSError, RuntimeError):
+        return normalized, "does not exist"
+    try:
+        inside = resolved.relative_to(workspace)
+    except ValueError:
+        return normalized, "resolves outside the workspace"
+    refused = _refused(inside.parts)
+    if refused:
+        return normalized, f"resolves to {inside.as_posix()}, which {refused}"
+    try:
+        regular = stat.S_ISREG(resolved.stat().st_mode)
+    except OSError:
+        return normalized, "does not exist"
+    return normalized, None if regular else "is not a regular file"
+
+
+def anchor_bytes(root: Path, path: str) -> bytes | None:
+    """The content of the valid anchor ``path`` (``check_anchor``), else ``None`` (missing, invalid or unreadable)."""
+    normalized, problem = check_anchor(root, path)
+    if problem is not None:
+        return None
+    try:
+        return (root.resolve() / normalized).read_bytes()
+    except OSError:
+        return None
+
+
+@contextmanager
+def remarks_lock(root: Path) -> Iterator[None]:
+    """Hold the remark write lock ``LOCK`` (its directory created), waiting at most ``LOCK_TIMEOUT`` seconds."""
+    lock = root / LOCK
+    lock.parent.mkdir(parents=True, exist_ok=True)
+    with file_lock(lock, timeout=LOCK_TIMEOUT, what="waiting for the remark write lock"):
+        yield
+
+
+def write_remark(root: Path, path: str, text: str) -> None:
+    """Write ``text`` to the workspace-relative remark ``path`` atomically (its directories created)."""
+    atomic_write_text(root / path, text)

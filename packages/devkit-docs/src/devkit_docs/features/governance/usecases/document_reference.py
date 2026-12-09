@@ -52,6 +52,7 @@ from devkit_docs.features.documents.models.ids import CITATION_SOURCE, ID_SOURCE
 from devkit_docs.features.documents.models.markdown import visible_lines
 from devkit_docs.features.documents.models.model import is_unit_anchor
 from devkit_docs.features.documents.services.dependencies import cycle_members, on_cycles, target_problem
+from devkit_docs.features.documents.services.handoff import handed_off
 from devkit_docs.features.documents.services.namespaces import docs_roots
 from devkit_docs.features.documents.services.rewrite import rewrite
 from devkit_docs.features.governance import FIX_COMMAND, document_index, is_material, namespaces, reportable
@@ -69,16 +70,6 @@ type Add = Callable[..., None]
 @dataclass(frozen=True)
 class DocumentReferenceSettings:
     quick_references: list[str] = field(default_factory=lambda: list(QUICK_REFERENCES))
-
-
-def _handed_off(index: DocumentIndex, target: str) -> str | None:
-    """The canonical ID of the one ``SPEC-<slug>`` (declared or an alias) for a ``PROP-<slug>`` no document declares,
-    so one fix pass converges."""
-    slug = target.removeprefix("PROP-")
-    if slug == target or index.declares(target):
-        return None
-    spec = index.canonical(f"SPEC-{slug}")
-    return spec[0].id if spec is not None else None
 
 
 def _resolve_problem(index: DocumentIndex, target: str) -> str | None:
@@ -300,7 +291,7 @@ class DocumentReferenceRule(BaseRule):
         if ref.field == "depends_on" and is_unit_anchor(document):
             problem = target_problem(index, ref.target)
             if problem is not None:
-                replacement = _handed_off(index, ref.target)
+                replacement = handed_off(index, ref.target)
                 if replacement and target_problem(index, replacement) is None:
                     if historical:
                         return
@@ -350,7 +341,7 @@ class DocumentReferenceRule(BaseRule):
             and not index.by_alias.get(ref.target)
         ):
             return
-        spec = _handed_off(index, ref.target)
+        spec = handed_off(index, ref.target)
         if spec is not None:
             if historical:
                 return
@@ -552,7 +543,7 @@ class DocumentReferenceRule(BaseRule):
             references = [ref for ref in document.references if not is_material(document) or ref.field in _ROLE_FIELDS]
             mapping: dict[str, str] = {}
             for ref in references:
-                spec = _handed_off(index, ref.target)
+                spec = handed_off(index, ref.target)
                 if spec is None:
                     spec = _alias_target(index, document, ref.target)
                 if spec is not None:
