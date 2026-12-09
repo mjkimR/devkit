@@ -3,6 +3,7 @@ id: PADR-volatile-remark-store
 title: Volatile remark store outside the document index
 summary: Keeps each volatile remark as one id-less file under <docs-root>/remarks/<area>/, outside the document index, written only by devkit docs remarks, with drift computed from recorded anchor content digests.
 proposal: PROP-volatile-remarks-store
+supersedes: [ADR-area-rollup]
 status: draft
 created_at: 2026-12-09
 ---
@@ -45,10 +46,14 @@ Living Spec document read-only.
 
 - Each remark is one id-less Markdown file at `<docs-root>/remarks/<area>/<remark-id>.md`. → CAP-DOCS-volatile-remarks (new) the **Remark location** draft and the **Remark identity** draft (MUST)
 - Remark files are never documents. → `CAP-DOCS-document-model` the **Index exclusions** draft (MUST)
-- Only `devkit docs remarks add` and `apply` write, and only remark files. → CAP-DOCS-volatile-remarks (new) the **Remark writes** draft (MUST)
-- Drift compares recorded anchor digests with current file content; no Git read. → CAP-DOCS-volatile-remarks (new) the **Remark signals** draft (MUST)
+- Only `devkit docs remarks add` and `apply` write remark files; `scrub` writes only its sheet. → CAP-DOCS-volatile-remarks (new) the **Remark writes** draft (MUST)
+- Drift compares recorded anchor digests (CRLF normalized for text) with current file content; no Git read. → CAP-DOCS-volatile-remarks (new) the **Remark signals** draft (MUST)
 - Signals never block and never change a remark. → CAP-DOCS-volatile-remarks (new) the **Signals never block** draft (MUST)
 - The area rollup reads remarks only under `--with-remarks`. → `CAP-DOCS-document-lookup` the **Area remarks** draft (MUST)
+
+- `area --with-remarks` reads the store through `devkit_docs.features.remarks`, a new edge from `devkit_docs.features.evidence`.
+
+Supersedes in part `ADR-area-rollup`: the clause placing the rollup in `devkit_docs.features.evidence` with no new feature edge; `area --with-remarks` adds the edge from `evidence` to `remarks`.
 
 `ADR-archive-moves-by-author` keeps its decision: the Living Spec registry stays read-only, and the remark store is not
 part of it.
@@ -57,11 +62,11 @@ part of it.
 
 - Positive: remarks travel with code changes on any branch; drift works in shallow clones; no Git cost on
   `devkit docs area`.
-- Negative: an uncommitted edit of an anchor file reports drift; renaming an anchor file reports it missing until the
+- Negative: an uncommitted edit of an anchor file reports drift; `evidence` gains a feature edge; renaming an anchor file reports it missing until the
   remark is updated; `devkit docs` gains its first write commands.
 - Follow-up: none required.
 
 ## 6. Confirmation
 
 Contract tests on the remark sentinels, JSON keys and review sheet round trip; a test that the index ignores files under
-`remarks/`; `RULE-architecture` for the `remarks` feature and its edges; the restating rules of Decision Outcome.
+`remarks/`; a digest test with CRLF and LF copies of one text file; `RULE-architecture` for the `remarks` feature and its edges; the restating rules of Decision Outcome.
