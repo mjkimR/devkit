@@ -36,7 +36,7 @@ plan: PLAN-host-only-delivery-model
   - _Exit-Check: uv run --frozen pytest packages/devkit-spec/tests/integration/bundles/spec -q_
   - _Exit-Check: uv run --frozen devkit sync --check_
 - [ ] [T-06] devkit-dist removes the execution render dimension: flags, config keys, resolver, `config show` field and receipt writing, with a tolerant receipt reader, and tests
-  - **_Boundary**: `packages/devkit-dist/src/devkit_dist/features/`, `packages/devkit-dist/tests/`
+  - **_Boundary**: `packages/devkit-dist/src/devkit_dist/features/`, `packages/devkit-dist/tests/`, `packages/devkit/tests/integration/features/worktree/test_local_config.py` (scope extension: Host-granted fixture-only repair, the local config fixtures wrote the removed [execution] table), `packages/devkit/src/devkit_agt/features/rules/services/builtins/markdown_link/tests/test_rule.py` (scope extension: Host-granted fixture-only repair, the template fixture named the removed execution.environment variable)
   - _Requirements: AC-01, AC-02, AC-03, AC-04, AC-05_
   - _Depends-On: T-01, T-02, T-04_
   - _Exit-Check: uv run --frozen pytest packages/devkit-dist/tests -q_
