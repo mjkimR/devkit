@@ -22,6 +22,8 @@ targets:
   - file: docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md
   - file: docs/capabilities/distribution/CAP-DIST-manifest-spec.md
   - file: docs/capabilities/distribution/CAP-DIST-context-and-playbooks.md
+  - file: docs/capabilities/distribution/CAP-DIST-workspace-ownership.md
+  - file: docs/steering/glossary.md
   - file: docs/decisions/2026-10/20261022-configuration-language-and-rendering.md
   - file: docs/development/reference/distribution.md
   - file: docs/decisions/2026-11/20261102-orchestration-workers.md
@@ -126,9 +128,19 @@ runners".
     unavailable ..."; drop the `sync --cloud`/`--local` paragraph, `--no-save --cloud` and the local-cloud-local round
     trip; keep `--no-save` for shared selection; retitle the section "Checkout-local configuration";
   - "Personal rendering and evidence": drop "Both use the same selected execution environment, so this dimension
-    cannot bypass personal-output restrictions."
+    cannot bypass personal-output restrictions."; the `local-render.json` paragraph (line 617) binds the digest to
+    the canonical receipt digest, effective bundle variables and presentation preferences only, and drops "Context
+    validates this digest using the canonical receipt mode ..." and "personal evidence requiring that mode is stale
+    until sync".
 - `CAP-DIST-manifest-spec` (line 265): templates receive only the resolved `vars` mapping; drop the reserved
   `execution.environment` sentences and "Projectless planning uses `local`".
+- `CAP-DIST-workspace-ownership`: the `local-render.json` tree comment (line 37) drops "render mode"; line 263 drops
+  "Canonical execution mode is not a personal preference: ordinary sync may rewrite tracked managed/projection files
+  when switching local/cloud." and "The receipt records actual render mode; no-save rendering MUST leave persisted
+  runtime settings unchanged."
+- `CAP-DLV-proposal-acceptance` (line 177): "environment" leaves the list of what the invocation binds.
+- `docs/steering/glossary.md` (line 58): "excludes clone-local execution environment and publication authority"
+  becomes "excludes publication authority".
 - `CAP-DIST-agent-projections` (line 51): "render with resolved bundle variables and the canonical execution
   environment" becomes "render with resolved bundle variables".
 - `CAP-DIST-context-and-playbooks` (line 103): drop the recorded render mode paragraph; context validates rendered

@@ -44,17 +44,18 @@ rule describing a dimension that does not exist, and the one lasting artifact (o
 local and invisible to consumers.
 
 - Bundle templates receive only the resolved `vars` mapping; `execution.environment` is no longer a reserved input. →
-  `CAP-DIST-manifest-spec` (MUST)
-- Sync renders one variant; `--cloud`, `--local`, the `[execution]` configuration keys and the `config show`
-  `execution_environment` field are removed. → `CAP-DIST-sync-and-transactions` (MUST)
+  `CAP-DIST-manifest-spec` "Markdown templates and bundle variables"
+- Sync renders one variant; `--cloud`, `--local`, the `[execution]` configuration keys, the execution resolver and
+  the `config show` `execution_environment` field are removed. → `CAP-DIST-sync-and-transactions` "Checkout-local
+  configuration"
 - The receipt writer no longer emits `execution_environment`, and the field leaves the local-render digest and the
-  runtime-receipt guard. → `CAP-DIST-sync-and-transactions` (MUST)
+  runtime-receipt guard. → `CAP-DIST-sync-and-transactions` receipt field list and "Personal rendering and evidence"
 - The strict receipt reader accepts `execution_environment` with either old value and ignores it; it is the one
-  tolerated legacy key. → `CAP-DIST-sync-and-transactions` (MUST)
+  tolerated legacy key. → `CAP-DIST-sync-and-transactions` receipt field list
 - The generic template path (sandboxed Jinja, StrictUndefined, declared `vars`, variables digest and runtime-receipt
   guard) stays for bundle variables.
 
-Supersedes in part `ADR-configuration-language-and-rendering`: the Execution-aware rendering clauses "Expose only `execution.environment` alongside `vars`", "The receipt stores the actual render environment" (including "There is no legacy reader, version dispatch or migration" for this field), "Personal evidence includes that render environment", the `--no-save` render-mode clause, "Cloud operational text provides only supported CLI paths" and "Installation guides distinguish cloud setup from optional local onboarding".
+Supersedes in part `ADR-configuration-language-and-rendering`: "the independent explicit-root execution resolver in core"; the Execution-aware rendering clauses "Expose only `execution.environment` alongside `vars`", "The receipt stores the actual render environment" (including "There is no legacy reader, version dispatch or migration" for this field), the context clause "Context may read hash-validated canonical bytes without claiming a render mode" with "Personal evidence includes that render environment", the `--no-save` render-mode clause and "Cloud operational text provides only supported CLI paths"; and the Confirmation item "tests cover both dimensions (execution environment and personal rendering)".
 
 ## 5. Consequences
 
@@ -64,11 +65,12 @@ Supersedes in part `ADR-configuration-language-and-rendering`: the Execution-awa
   `RECEIPT_STALE` until the plain sync that a pin bump already needs is committed.
 - Risk: a later strictness cleanup could drop the tolerated key and break consumers whose receipts still carry it;
   a test guards it.
-- Follow-up: dropping the tolerance is a separate change once every consumer receipt has been rewritten; no trigger
-  is tracked.
+- Follow-up: dropping the tolerance is a separate change, triggered when every consumer receipt has been rewritten;
+  devkit tracks no consumer receipts, so the trigger is checked by hand.
 
 ## 6. Confirmation
 
 An integration test reads a receipt carrying `execution_environment` (`local` and `cloud`) through sync, status and
-context with no error; `rg -n 'execution.environment|execution_environment' packages/*/src` matches only the
-tolerant reader.
+context with no error; `rg -n 'execution\.environment|execution_environment' packages/*/src` matches only the
+tolerant reader in `packages/devkit-dist/src/devkit_dist/features/project/repositories/receipt.py` and its tests
+(rule tests under `src/` that use the field as a fixture are re-fixtured).

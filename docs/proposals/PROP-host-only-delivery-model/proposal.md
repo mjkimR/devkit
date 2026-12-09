@@ -283,6 +283,9 @@ targets and rule drafts and lists the targets only the plain `accept` fold adds.
   field; collapse the 15 Jinja branches to the local text and turn the 9 files back into plain Markdown; delete the
   cloud-parametrized guidance tests and re-fixture the generic template tests that use `{{ execution.environment }}`
   (`test_execution_rendering.py:37-38,131,153,168,191`) with `vars`.
+- Local-render evidence and plan acceptance: the local-render digest drops the environment, and `accept-plan` stops
+  hashing `resolve_execution_environment` and drops its "execution environment changed" message
+  (`native_plan_accept.py:111-115,217`).
 - Keep the generic render path: sandboxed Jinja, `StrictUndefined`, declared `vars`, `variables_digest` and the
   runtime-receipt guard serve `vars.language` of the `response-style` bundle (turn 2, `scout-06`).
 - Receipt: the reader accepts and ignores `execution_environment`, the writer stops emitting it, and the field
@@ -384,8 +387,6 @@ target-structure options below are Planning's own.
 
 - Scope is Phase 1 with the full render removal. Deciding driver: the hypothesis (section 1) names removing "one
   render dimension that no consumer uses", and keeping the dimension keeps a measured recurring cost (`scout-06`).
-  Phase 1 alone would also contradict `PADR-retire-host-less-topology`, which rejects a switched Host-less guidance
-  variant while the cloud render would still serve one (`challenger-05` finding 1).
 - 1b-lite is dropped: the same driver ranks the full removal, and 1b-lite itself creates a second statement (a
   documented input with no render effect, `scout-06` finding 5).
 - Receipt: tolerate and ignore the field. Rejected alternatives: rejecting it (the repairing sync would fail) and a
@@ -404,8 +405,8 @@ target-structure options below are Planning's own.
   capability's single route.
 - No new Host obligation: the runner Non-Goal keeps only what the executor does today (`challenger-05` finding 3).
 - Development acceptance items: an integration test reads a receipt carrying `execution_environment` (`local` and
-  `cloud`) through sync, status and context with no error; `rg -n 'execution.environment|execution_environment'
-  packages/*/src` matches only the tolerant reader; the managed workflows' word counts are reproduced with `wc -w`
+  `cloud`) through sync, status and context with no error; `rg -n 'execution\.environment|execution_environment'
+  packages/*/src` matches only the tolerant reader in `features/project/repositories/receipt.py` and its tests; the managed workflows' word counts are reproduced with `wc -w`
   against the baseline in `materials/20261209-host-only-delivery-model-evidence.md` section 7 (rechecked unchanged at
   `ec554604f`, `scout-05`).
 - `dev_effort` is `high`: the scope changes a strict published reader and spans devkit-dist, devkit-spec, the catalog
