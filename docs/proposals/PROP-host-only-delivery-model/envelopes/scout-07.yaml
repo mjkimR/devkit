@@ -1,0 +1,56 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-09T05:23:04.038420Z'
+status: completed
+summary: 'Plain non-direct accept has no caller once autohub is out: accept-plan reuses the shared writer, and local guidance already names the plain form as the Planning gate (a second statement); the repair matrix is copied in five places and its middle branch is local recovery. Phase 4 engine logic serves the local Host; the shared-adapter remote layer is a conditional deferred requirement unrelated to Host topology. Host-less wording is 92 lines in about 47 files with facts restated 3-8 times and repeatedly patched by unrelated commits; no [planned] rule depends on it.'
+findings:
+- issue: 'Folding plain accept removes a CLI route, not the writer: accept-plan calls AcceptProposalUseCase in planning form; no non-test local caller of the plain CLI exists; its only documentable purpose is a primitive writing status and gate without integration.'
+  evidence: packages/devkit-spec/src/devkit_spec/features/delivery/usecases/native_plan_accept.py:266; packages/devkit-spec/src/devkit_spec/features/delivery/cli/proposals.py:315-383; packages/devkit-spec/src/devkit_spec/features/proposals/usecases/accept.py:109-121; docs/capabilities/delivery/CAP-DLV-proposal-acceptance.md:156
+  failure_condition: A fold that deletes the shared use case breaks accept-plan and --direct.
+  resolution: open
+- issue: 'Second statement independent of autohub: unconditional local guidance names plain accept as the Planning gate while the capability names accept-plan.'
+  evidence: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/workflows/sdd-proposal.md:100,111; packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/proposals-catalog.md:10; packages/devkit-spec/src/devkit_spec/features/proposals/usecases/scaffold.py:364; packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/templates/proposal.md:46; packages/devkit-spec/README.md:69-70
+  failure_condition: A Host following sdd-proposal.md records acceptance with plain accept and skips accept-plan's integration.
+  resolution: open
+- issue: Guidance test cannot distinguish plain accept from accept-plan (substring match).
+  evidence: packages/devkit-spec/tests/integration/bundles/spec/test_cloud_guidance.py:76; packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-review-proposal/SKILL.md.jinja:16
+  failure_condition: Guidance drifts to the plain form unnoticed.
+  resolution: open
+- issue: 'Correction: both SPEC_PROPOSAL_ACCEPTANCE_UNRECORDED raises now share acceptance_unrecorded_fix; a class-level fix text no raise uses is a dead second statement; the repair rule is also copied in ADR-proposal-acceptance, CAP-DLV-proposal-planning, CAP-DLV-proposal-handoff and CAP-DLV-proposal-acceptance.'
+  evidence: packages/devkit-spec/src/devkit_spec/features/proposals/usecases/handoff.py:393-398; packages/devkit-spec/src/devkit_spec/base/errors.py:250-270; docs/decisions/2026-10/20261022-proposal-acceptance.md:202-206; docs/capabilities/delivery/CAP-DLV-proposal-planning.md:73-74
+  failure_condition: A repair wording change edits five copies.
+  resolution: open
+- issue: 'Recurring cost on the plain route and repair: git -S ''cloud-pr route'' 5, ''route (autohub)'' 6, ACCEPTANCE_UNRECORDED tokens 6 commits since 2026-10; accept.py 17 commits.'
+  evidence: commits 222284b1f, f577af368, c80a313ea, d49eb59b2, cf3aad894, 46d85c372, 58399ddca, ba3bcce44, 5a64c8e3c, f31ea4889, 72957befc
+  failure_condition: Token counts overstate route-only edits; not classified per diff.
+  resolution: open
+- issue: 'Plain accept options sized: fold about 25 files (4 code, 4 guidance, about 8 docs, about 7 tests) plus a superseding ADR for ADR-proposal-acceptance; keep with neutral wording about 5 label edits plus the second-statement fixes.'
+  evidence: packages/devkit-spec/tests/integration/features/proposals/test_proposal_accept.py (22 tests); docs/usecases/delivery/UC-plan-and-hand-off-a-proposal.md; docs/capabilities/delivery/CAP-DLV-delivery-workflows.md:519
+  failure_condition: Phase 2 sized from the label edits only.
+  resolution: open
+- issue: 'The three-way repair is not autohub-only: the --direct repair form is local Host recovery and stays under a fold.'
+  evidence: packages/devkit-spec/src/devkit_spec/features/proposals/usecases/accept.py:66,115-126; docs/decisions/2026-10/20261022-proposal-acceptance.md:202-206
+  failure_condition: A fold collapsing the repair to 'ask and rerun' removes the local repair path.
+  resolution: open
+- issue: 'Phase 4 targets logic the local Host uses: lint-ci-clean and merged declared with --given, the exception stage and retry caps in every workflow; only ''Runner notes'' and Cloud Agent sentences are Host-less, and they are text.'
+  evidence: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/workflows/sdd-spec-feature.md:16-19,116,164,170-172; docs/capabilities/delivery/CAP-DLV-delivery-workflows.md:55-57; packages/devkit/src/devkit_agt/features/workflow/usecases/evaluate.py:171-172; commit 42e7bc4fe
+  failure_condition: Phase 4 rewrites working local gates for no Host-less gain.
+  resolution: open
+- issue: 'Shared adapter: the shared CLI is a local Host consumer; the remote adapter layer has no consumer and is a deferred conditional requirement (ADR-mcp-runtime-and-shared-artifacts) restarting in its own proposal; only cross-host text is in the cloud branch.'
+  evidence: packages/devkit-dist/src/devkit_dist/features/shared/usecases/service.py:26-31; docs/capabilities/collaboration/CAP-COLL-shared-artifacts.md:74-86; docs/decisions/2026-11/20261102-mcp-runtime-and-shared-artifacts.md:105-106,213-214; packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-orchestrate/SKILL.md.jinja:32-34
+  failure_condition: Trimming it here mixes an unrelated deferred decision into the Host topology change.
+  resolution: open
+- issue: 'Host-less statements: 92 lines in about 47 files; facts restated 3-8 times (cloud approval 5, no-Hub 3, worker cannot close 4, Cloud Agent actor 8 files, mode names 9 places, unattended run 5); no [planned] rule depends on them; unrelated commits repeatedly rewrote them (f77f927b2, e7f44f063, 8debf9371, f409f3dcb, 16c91e7b4, 3b4a3a986, 435d36896, 1acaac7ff, 222284b1f, f4d3d6260).'
+  evidence: packages/devkit-dist/src/devkit_dist/bundles/devkit/bundle/instructions/consumption.md:42,90; docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md:592; docs/capabilities/delivery/CAP-DLV-delivery-roles.md:246; docs/capabilities/delivery/CAP-DLV-project-policy.md:79,262; docs/capabilities/delivery/CAP-DLV-performance-pass.md:45; docs/usecases/governance/UC-review-and-refactor-accumulated-slop.md:132
+  failure_condition: 'Keeping the Host-less text: unrelated edits keep rewriting restated topology sentences.'
+  resolution: open
+assumptions:
+- 'route: native nested scout subagent; read scope the worktree and its Git history'
+- Scratch files written in the session scratchpad; one stray empty file outside it was created and removed
+unverified_areas:
+- Whether any Host session ran the plain CLI route outside tests
+- Turn 1's 18 runner-class test files (3 found with a narrow pattern)
+- Whether the repair no-envelope branch is reached by real local state
+checks: {}
