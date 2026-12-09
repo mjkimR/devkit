@@ -55,7 +55,7 @@ local and invisible to consumers.
 - The generic template path (sandboxed Jinja, StrictUndefined, declared `vars`, variables digest and runtime-receipt
   guard) stays for bundle variables.
 
-Supersedes in part `ADR-configuration-language-and-rendering`: "the independent explicit-root execution resolver in core"; the Execution-aware rendering clauses "Expose only `execution.environment` alongside `vars`", "The receipt stores the actual render environment" (including "There is no legacy reader, version dispatch or migration" for this field), the context clause "Context may read hash-validated canonical bytes without claiming a render mode" with "Personal evidence includes that render environment", the `--no-save` render-mode clause and "Cloud operational text provides only supported CLI paths"; and the Confirmation item "tests cover both dimensions (execution environment and personal rendering)".
+Supersedes in part `ADR-configuration-language-and-rendering`: "the independent explicit-root execution resolver in core"; the Execution-aware rendering clauses "Expose only `execution.environment` alongside `vars`", "The receipt stores the actual render environment" (including "There is no legacy reader, version dispatch or migration" for this field), the context clause "Context may read hash-validated canonical bytes without claiming a render mode" with "Personal evidence includes that render environment", the `--no-save` render-mode clause, "Cloud operational text provides only supported CLI paths" and "Installation guides distinguish cloud setup from optional local onboarding"; and the Confirmation item "tests cover both dimensions (execution environment and personal rendering)".
 
 ## 5. Consequences
 

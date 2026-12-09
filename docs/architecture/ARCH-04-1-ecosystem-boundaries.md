@@ -67,7 +67,7 @@ flowchart BT
 | **`devkit-dist`** | Distribution engine (`devkit sync`), projection management, bundle packaging, `devkit` CLI executable. | SDD concepts, delivery stages, commit gate evaluation. |
 | **`devkit-agt`** | Workflow engine (`devkit workflow`), worktree lifecycle, commit gates, rules engine, scoped CLI integration (`CAP-INT-mcp-services`). | Methodology semantics (spec vs proposal, task classification, roadmap authoring). |
 | **`devkit-docs`** | Document model (kinds, IDs, references, namespaces), document index, `devkit docs` lookup and search, document rule implementations, the `devkit.docs.status_overlay`, `devkit.docs.active_work` and `devkit.docs.blockers` extension points, the generic development subagents and the `doc-writer` role. | SDD delivery process: proposals, spec lifecycle, workflows. |
-| **`devkit-spec`** | SDD workflows (`sdd-*`), planning and development skills, spec role files and spec-only subagents, proposal Planning, roadmap & backlog procedures, lifecycle rules, extension hooks (`attach_check`, `hygiene`, the `spec` status overlay), the `spec` bundle with every rule asset. | Agent host execution, slot management, remote runner dispatch. |
+| **`devkit-spec`** | SDD workflows (`sdd-*`), planning and development skills, spec role files and spec-only subagents, proposal Planning, roadmap & backlog procedures, lifecycle rules, extension hooks (`attach_check`, `hygiene`, the `spec` status overlay), the `spec` bundle with every rule asset. | Agent host execution, slot management. |
 | **`autohub`** (sibling consumer) | Pins devkit wheels and runs `devkit sync --locked`, `devkit run`, `devkit rules check` and `devkit.advisory` in its own repository. | Delivery activities: Planning, Development, review or integration of devkit Units. |
 
 ---
@@ -89,7 +89,7 @@ flowchart BT
 | Actor | Description | Allowed Actions | Restricted Actions |
 | :--- | :--- | :--- | :--- |
 | **Human** | Developer, project owner | Confirms intent, answers questions, approves gates. | Internal stage mechanics. |
-| **Host** | Main agent in local session | Drives Backlog, inline Planning, scheduling, worker/result validation and lifecycle decisions; delegates exact lifecycle execution in orchestrated mode. | Inferring approvals, forging worker envelopes. |
+| **Host** | Main agent of the user's session (local, remote or provider-hosted) | Drives Backlog, inline Planning, scheduling, worker/result validation and lifecycle decisions; delegates exact lifecycle execution in orchestrated mode. | Inferring approvals, forging worker envelopes. |
 | **Git Operator** | Reusable lifecycle executor per conversation/repository | Executes exact current Host-authorized guarded CLI jobs and returns actual effects/blockers. | Production authoring, semantic conflict resolution, approval/publication grants, repository-wide locking. |
 | **Planning Worker** | One-shot proposal planner | Drafts proposals, PADRs, records worker questions and answer envelopes; writes the proposal Unit, its rule drafts in `target-docs.md` included, and a new follow-up draft (`CAP-DLV-delivery-roles`). | Modifying files outside the proposal Unit, except restoring a capability file to its merge-base content (a decomposition return or the legacy migration turn), pushing/merging. |
 | **Development Worker**| One-shot unit developer | Authors specs, implements code, updates Living Spec and reconcile, runs review subagents. | Broadening scope outside the Unit, weakening tests. |

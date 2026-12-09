@@ -27,9 +27,9 @@ flowchart LR
     subgraph PL["Planning"]
         direction TB
         PI[Inline Planning<br/>intent agreement<br/>direct mode]:::host
-        PP[Proposal Planning<br/>draft → reviewing → accepted<br/>three modes]:::host
+        PP[Proposal Planning<br/>draft → reviewing → accepted<br/>direct · orchestrated]:::host
     end
-    subgraph DV["Development — three modes"]
+    subgraph DV["Development — direct · orchestrated"]
         direction TB
         D1[(Agreed Intent Unit)]:::store --> D2[Workflow progression<br/>develop, review, verify<br/>spec Unit includes reconcile]:::host
         D2 --> D3([dev-integration]):::human

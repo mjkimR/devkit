@@ -95,7 +95,12 @@ The receipt is the single record of the installed state, committed to Git, `sche
   lives in `uv.lock`. Each bundle's `packages` record names the wheel that ships it.
 
 - `execution_environment`: no longer written; a receipt that carries it with `local` or `cloud` is read and the value
-  ignored. It is the one key the strict reader tolerates beyond the current schema.
+  ignored. It is the one key the strict reader tolerates beyond the current schema. The next writing sync rewrites
+  such a receipt without the key even when nothing else changes; until that sync is committed, `sync --check` reports
+  it and `sync --locked` raises `RECEIPT_STALE`, while `devkit status` reports nothing for it. Personal render evidence
+  written before the upgrade is stale (`CONFIG_LOCAL_RENDER_STALE`) until the same plain sync. An `[execution]` table
+  an earlier `sync --cloud` or `--local` saved in `.devkit/config.local.toml` is refused like any unknown local key
+  until the owner deletes it.
 
 Selected lifecycle hooks also record an optional `host_hooks` array, each entry containing `host`, qualified
 `asset`, `event`, `handler`, `command`, `matcher` and integer `timeout`. These records own exact groups in shared host
@@ -544,7 +549,8 @@ Completion criteria, guides and bundle instructions name this check alone (`SPEC
 it lists every installed-state problem at once and reports installed facts (selection, file states, tool version,
 host hooks), but it is not a readiness gate. Of desired-state changes it reports only subagent projection
 changes (as `NOT_SYNCHRONIZED`); it misses a preset or `guidance_block` change without a sync, an
-installed-package content change without a sync, a removed guidance block and a missing receipt. Every problem that fails
+installed-package content change without a sync, a removed guidance block, a missing receipt and a receipt carrying the
+retired `execution_environment` key. Every problem that fails
 `status` also fails `sync --check`. A new problem class is therefore detected by the sync planner; reporting it in
 `status` is optional. `devkit.status_checks` warnings are not part of readiness.
 

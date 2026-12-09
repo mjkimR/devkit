@@ -22,6 +22,8 @@ authorization and all later boundary policies remain.
 
 Superseded in part by `ADR-post-merge-verification`: the merge-time readiness and report-engine revalidation requirements only. Direction acceptance and retained-base approval authority remain.
 
+Note: `ADR-retire-host-less-topology` retires the Host-less cloud topology, so "cloud remains read-only" in Limits of authority is historical context; no clause here is superseded by it.
+
 ## 1. Context & Problem Statement
 
 Delivery workflows have three human decision points (the user's intent, the direction among alternatives and
