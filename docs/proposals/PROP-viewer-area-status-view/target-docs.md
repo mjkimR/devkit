@@ -23,10 +23,8 @@ it is accepted, its capability rule drafts included. It represents a hypothesis 
 implementation. Upon handoff, it is copied into specs/ to serve as a baseline for plan.md boundaries and reconcile.md
 targets.
 
-Drafts below assume the recommended answers of worker questions q1 (option d: devkit-docs as an optional extra,
-called in process) and q2 (an Areas tab); the fold of the answers adjusts them. Under q1 option a, add
-`docs/decisions/2026-12/20261209-viewer-without-harness-dependency.md` to `targets` and the release-variant note of
-`ARCH-07-deployment`.
+Drafts below follow the user's answers: q1 option d (`devkit-docs` as the optional extra `devkit-viewer[docs]`,
+imported lazily, `PADR-viewer-area-status-data-path`) and q2 candidate a (an Areas tab).
 
 ---
 
@@ -70,12 +68,13 @@ New section **4.6 Area status**:
    answer `404` with code `DOCS_AREA_UNKNOWN` and the rollup's message.
 7. **Area unavailable**: IF the area rollup or list cannot be computed (`devkit-docs` is not installed, the YAML
    binding is missing or the document index load is refused), THEN the area endpoints MUST answer `500` with code
-   `VIEWER_AREA_UNAVAILABLE` and a message naming the cause and its code.
+   `VIEWER_AREA_UNAVAILABLE` and a message naming the cause and its code; when the cause is the missing extra, the
+   message names the install command for `devkit-viewer[docs]`. Every other endpoint MUST answer as before.
 8. **Area view**: WHEN an area is selected in the Areas tab, the page MUST show the endpoint's summary, capability
    rows, other documents, related decisions with their trace counts, operations guides and notices, and MUST NOT
    compute a count itself.
 9. **Unrequested layers hidden**: the Areas tab MUST show no column or value for `linked`, `unlinked` or
-   `active_work` and MUST ignore a key of the area object it does not know.
+   `active_work` and MUST ignore a key it does not know at any level of the area object, the summary included.
 10. **Area navigation**: WHEN a row of the area status is selected, the page MUST open that document by its path in
     Files, and Back MUST return to the same area.
 11. **Area freshness**: WHEN an area is selected or Refresh is selected, the page MUST request the area endpoint
@@ -111,38 +110,37 @@ New `docs/usecases/viewer/UC-read-area-status.md`, UC-read-area-status, "Read a 
 
 ## 3. Architecture Plan (docs/architecture/)
 
-- `ARCH-05-1-containers` §2.6 Dependencies: keep the required list; add the optional extra `docs` (`devkit-docs`) for
-  the area status (option d), or add `devkit-docs` to the required list (option a). Replace "it has no dependency on
+- `ARCH-05-1-containers` §2.6 Dependencies: keep the required list; add the optional extra `docs` (`devkit-docs`),
+  imported only by the area endpoints, for the area status; installing it brings `devkit-agt` with `devkit-docs`. Replace "it has no dependency on
   `devkit-docs` or `devkit-spec` code, since the page parses the documents itself" with: it uses the `devkit-docs`
   area rollup for the area status and no `devkit-spec` code; the page parses every other document itself. Contracts:
-  add the data-path ADR.
+  add `PADR-viewer-area-status-data-path` (its ADR ID after handoff).
 - `ARCH-05-2-components` diagram: add `Viewer --> Docs`.
 
 ---
 
 ## 4. Decisions Plan (docs/decisions/)
 
-- One PADR (written when q1 folds): the viewer computes the area status in process with the `devkit-docs` installed
-  with it (as an optional extra under d), read-only and without opt-in layers; the area status follows that version;
-  the `ADR-viewer-reduction` follow-up condition is met by the owner's recurring area-status reading task (by: user).
-  Decision Outcome statements:
-  - "Supersedes in part `ADR-internal-repository-viewer`: the viewer needs no `devkit-docs` code."
-  - "Supersedes in part `ADR-viewer-reduction`: the page's one data source has the five members only."
-  - Under option a only: "Supersedes in part `ADR-viewer-without-harness-dependency`: the viewer wheel requires no
-    harness package."
-  - Consequences: the process-wide parse cache of `devkit-docs` holds up to its bound of parsed documents in a
-    long-running viewer.
-- Each superseded-in-part ADR gains one line at the affected statement: "Superseded in part by `ADR-<new>`: <clause>."
+- `PADR-viewer-area-status-data-path` (in `decisions/` of this proposal; handoff promotes it): the viewer computes the
+  area status in process with `devkit-docs` as an optional extra, read-only and without opt-in layers; the area status
+  follows that version; the `ADR-viewer-reduction` follow-up condition is met by the owner's recurring area-status
+  reading task.
+- `ADR-internal-repository-viewer` gains, at its "The browser parses the documents" and "no web framework or other new
+  runtime dependency" statements: "Superseded in part by `PADR-viewer-area-status-data-path`: the viewer needs no
+  `devkit-docs` code; no other new runtime dependency is added."
+- `ADR-viewer-reduction` gains, at its five-member data source statement: "Superseded in part by
+  `PADR-viewer-area-status-data-path`: the page's one data source has the members `info`, `tree`, `treeRecursive`,
+  `blob` and `dashboardList` only."
+- `ADR-viewer-without-harness-dependency` is unchanged: the base wheel requires no harness package.
+- Handoff promotes the PADR to its ADR ID; the two pointer lines name that ID.
 
 ---
 
 ## 5. Screens (docs/ux/)
 
 New `docs/ux/viewer/UX-area-status.md`, UX-area-status, element `screen`, usecases UC-read-area-status, capabilities
-`CAP-VIEW-repository-viewer`. Existing viewer component and styles own visual treatment. Two contrasting candidates
-for the arrangement (worker question q2):
-
-### Candidate a (recommended): Areas tab
+`CAP-VIEW-repository-viewer`. Existing viewer component and styles own visual treatment. The user chose the Areas tab
+arrangement (q2 a); the document-header alternative is dropped.
 
 - **Purpose**: read one area's status and open its documents.
 - **Content**: the primary region is the selected area's status; secondary navigation is the area list, as in
@@ -157,17 +155,10 @@ for the arrangement (worker question q2):
   - Notices: one line each, when present.
 - **States**: loading (list or rollup progress; tabs stay available); populated; empty (the repository has no
   area: other tabs remain); error (unknown area: Refresh reloads the list; unavailable: the cause and the install or
-  recovery step, other tabs stay usable).
+  recovery step, the install command for `devkit-viewer[docs]` when the extra is missing; other tabs stay usable).
 - **Interactions**: open Areas (UC-read-area-status 1, to loading); select area (2, populated to loading); rollup
   shown (3, loading to populated); open document (4, target `UX-browse-formal-documents`); Back (5, back); Refresh
   (3a, error to loading); repository change (*a).
-
-### Candidate b: area status reached from documents
-
-- No new tab. A document header in Files shows its frontmatter `area` as a link; following it opens the area status
-  as the primary region with Back to the document; the Dashboard gains no entry.
-- Same content and states as a, without the area list.
-- Cost: an area is reachable only from a document of that area; there is no overview of areas.
 
 ### Register row (`docs/steering/ux-objects.md`)
 
@@ -180,4 +171,4 @@ for the arrangement (worker question q2):
 ## 6. Reference and package guide
 
 - `docs/development/reference/viewer.md`: the two endpoint lines.
-- `packages/devkit-viewer/README.md`: the Areas tab and the `devkit-docs` dependency.
+- `packages/devkit-viewer/README.md`: the Areas tab and the optional `docs` extra with its install command.

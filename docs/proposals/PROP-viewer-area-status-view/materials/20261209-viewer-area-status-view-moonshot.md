@@ -37,6 +37,9 @@ size M. No repository, contract or architecture content.
 | 12 | Reverse "used by areas" panel | no better: outside the reading task; the area row already links documents | counted |
 | 13 | Reading `.git` ref files; POST refresh action | no better: both break the no-Git or GET-only rules for a layer the view does not show | counted |
 
+At the q1 fold the user chose option d, an in-process call through an optional extra: divergence 1 is adopted,
+divergence 2 (the subprocess) is not.
+
 Not divergent: client-side rendering of the endpoint JSON, path-based navigation behind the existing guard.
 
-divergences 13, raised 2, adopted pending
+divergences 13, raised 2, adopted 1
