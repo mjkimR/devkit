@@ -1,0 +1,58 @@
+---
+id: PADR-area-rollup
+title: Computed area rollup command
+summary: For agents asking an area's live status, we add a read-only devkit docs area command computed from the document index, reference edges and parsed ADR traces in the evidence feature, to answer in one call without stored snapshots, accepting one more lookup command.
+proposal: PROP-area-status-rollup-and-adr-traces
+status: draft
+created_at: 2026-12-09
+---
+
+# [PADR-area-rollup] Computed area rollup command
+
+## 1. Context & Problem Statement
+
+An area's live status spans capabilities with their rule status, use case, UX, design and domain documents, decisions,
+operations guides and in-flight work. Only capability-area documents carry a frontmatter `area`; decisions and
+operations guides relate to an area through references, and a decision whose trace writes the ID without backticks
+yields no reference edge (`CAP-DOCS-document-model` section 3.3). `devkit docs list --area`, `evidence --area` and
+`refs` each show one slice, so agents join them by hand.
+
+## 2. Decision Drivers
+
+- One call answers an area's status for an agent, in text and JSON (`ARCH-08-1-agent-output`).
+- Nothing derived is committed or hand-maintained.
+- Fast by default: no test collection or Git read unless asked.
+- No new feature dependency edge and no devkit-docs dependency on devkit-spec.
+
+## 3. Considered Options
+
+- **A. New `devkit docs area AREA` command in the `evidence` feature** (selected): one projection of the index, rule
+  status and parsed traces; one more command to maintain.
+- **B. Extend `list --area` with rollup lines**: no new command, but changes a paged per-document listing into a
+  mixed summary and breaks its one-record-per-document contract.
+- **C. Extend `evidence --area`**: already counts rule status per area, but its contract is test evidence; decisions,
+  documents and blockers would stretch it.
+- **D. Committed generated status pages**: readable without the CLI, but stale between regenerations.
+
+## 4. Decision Outcome
+
+Chosen option: A, because it meets the one-call and no-snapshot drivers without changing the contracts of `list` or
+`evidence`, and the `evidence` feature already owns rule status, so no edge is added.
+
+- `devkit docs area AREA` computes the rollup from the index on each call and writes nothing. → CAP-DOCS-document-lookup rule "Area rollup" (planned, MUST)
+- Membership is the exact frontmatter `area`; an unknown area fails and lists the known ones. → CAP-DOCS-document-lookup rules "Area membership" and "Unknown area" (planned, MUST)
+- Decisions relate to the area through reference edges and parsed outcome traces; superseded decisions are left out. → CAP-DOCS-document-lookup rule "Related decisions" (planned, MUST)
+- Evidence, active work and blockers are opt-in layers. → CAP-DOCS-document-lookup rules "Evidence opt-in" and "Area blockers opt-in" (planned, MUST)
+- The rollup lives in `devkit_docs.features.evidence` with no new feature edge.
+
+## 5. Consequences
+
+- Positive: agents get area status in one call; decisions traced without backticks still count.
+- Negative: one more lookup surface whose sentinels must stay stable.
+- Follow-up: `PROP-volatile-remarks-store` adds its remark layer to this command; a viewer view is reconsidered only on
+  the trigger `ADR-viewer-reduction` names.
+
+## 6. Confirmation
+
+Contract tests on the `area` sentinels and JSON keys; `RULE-architecture` for the feature placement; the restating
+rules of Decision Outcome.
