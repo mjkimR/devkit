@@ -1,0 +1,24 @@
+kind: answer
+stage: direction-handoff
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-09T05:52:00.274059Z'
+status: completed
+summary: q1, q2 decided by the user
+findings: []
+checks: {}
+answers_to: worker-02.yaml
+answers:
+- question: q1
+  choice: a
+  decision: Fold the plain non-direct devkit spec proposal accept into accept-plan, which stays the single Planning route; --direct stays for Backlog and for the local repair of an accepted proposal without a gate record.
+  constraints:
+  - Draft the plain accept fold targets in target-docs section 5 and the partial supersession of ADR-proposal-acceptance's plain-route clauses.
+  by: user
+- question: q2
+  choice: b
+  decision: Rename the local-orchestrated mode to orchestrated across the Living Spec, bundle guidance, code text and tests.
+  constraints:
+  - Historical specs/ stay untouched.
+  - accept-plan --mode values are unrelated and stay.
+  by: user
