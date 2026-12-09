@@ -232,6 +232,11 @@ refused with the existing `SPEC_PROPOSAL_ACCEPT_REFUSED`, whose `[FIX]` names `a
 
 ### `CAP-DLV-proposal-planning`
 
+Non-rule edit, overview (lines 31-33): the command list becomes `devkit spec proposal new|padr|accept|accept-plan|handoff|prune|check`,
+and "`accept` is the one writer of an acceptance, after Planning or directly for an eligible draft in Backlog" becomes
+"One acceptance writer records every acceptance: `accept-plan` reaches it after Planning, and `accept --direct` for an
+eligible draft in Backlog".
+
 2. **Recorded explicit approval**: Replaces **Approval is explicit and recorded**. Handoff MUST require `status: accepted`, which `accept-plan` (after Planning) or `accept --direct` (an eligible draft) writes once the
    user gave `plan-accept` or owning policy delegated it. Anything else is `SPEC_PROPOSAL_NOT_APPROVED` (`INTERACTION`: stop and ask the user; its
    `[FIX]` names `devkit spec proposal accept-plan` after Planning and `accept --direct` for an eligible draft). A bundle bound to `sdd-proposal` MUST also have its effective accepted
@@ -248,8 +253,8 @@ On landing the rule keeps the name **Approval is explicit and recorded**, so its
 
 14. **One acceptance writer**: Replaces **One writer of an acceptance**. One acceptance writer records the user's acceptance in one step, after the user's explicit
     acceptance (`--by user`) or validated owning policy delegation (`--by policy`). Its form follows from the
-    route and the status: `planning` for a proposal in review on its `plan-<slug>`, reached only through
-    `devkit spec proposal accept-plan` (another branch is `SPEC_PROPOSAL_WRONG_WORKTREE`); `direct` with
+    route and the status: `planning` for a proposal in review on its `plan-<slug>`, on the CLI reached only through
+    `devkit spec proposal accept-plan` (the writer itself refuses another branch with `SPEC_PROPOSAL_WRONG_WORKTREE`); `direct` with
     `accept --direct` for an eligible draft; `repair` with `accept --direct` for an `accepted` proposal without an
     effective `gate:plan-accept`. `accept` without `--direct`, and every other combination, a `rejected`, single-file or
     unbound proposal included, is `SPEC_PROPOSAL_ACCEPT_REFUSED`; for a proposal in review its `[FIX]` names
@@ -307,8 +312,10 @@ Non-rule edits:
   output as today.
 - Error table: `SPEC_PROPOSAL_ACCEPT_REFUSED` (line 107) reads "`accept`: no `--direct`, or the status does not allow
   the form (a proposal in review, an accepted proposal whose record exists, a legacy rejected one), or the proposal is
-  single-file or unbound"; `SPEC_PROPOSAL_GATE_NOT_OPEN` (line 109) names `accept --direct` and `accept-plan`;
-  `SPEC_PROPOSAL_WRONG_WORKTREE` (line 110) drops "`accept` without `--direct` on another branch than `plan-<slug>`".
+  single-file or unbound"; `SPEC_PROPOSAL_GATE_NOT_OPEN` (line 109) names `accept --direct` only (`accept-plan`
+  refuses an unopened gate earlier with `SPEC_PROPOSAL_APPROVAL_NOT_READY`); `SPEC_PROPOSAL_WRONG_WORKTREE` (line 110)
+  reads "the acceptance writer's planning form on another branch than `plan-<slug>` (no CLI path reaches it). The
+  composed `accept-plan` off the retained base checkout, with the exact command in `[FIX]`".
 - §4.5 (lines 155-157): drop the parenthetical "(the basic `devkit spec proposal accept` records acceptance on the
   `cloud-pr` route)".
 
@@ -320,8 +327,12 @@ Non-rule edits:
 ### `UC-plan-and-hand-off-a-proposal`
 
 - Scope (line 41): the command list keeps `accept` with "(`--direct` only)".
-- Scenario 10 (lines 243-249) and Scenario 11 (lines 250-256): the When step runs `devkit spec proposal accept-plan
-  <slug> --by user|policy --mode accept_only`; the outcomes (gate not open, policy not auto) stay.
+- Extension 5b (lines 105-107) and Scenario 10 (lines 243-249): when the workflow does not open `plan-accept` (a
+  missing feedback sweep, an envelope hold), `devkit spec proposal accept-plan <slug> --by user --mode accept_only`
+  exits `2` with `SPEC_PROPOSAL_APPROVAL_NOT_READY`, `[DETAIL]` listing the unmet checks and holds, nothing written;
+  the scenario title becomes "An unopened acceptance gate refuses the acceptance".
+- Scenario 11 (lines 250-256): the When step runs `devkit spec proposal accept-plan <slug> --by policy --mode
+  accept_only`; the outcome (policy not auto) stays.
 - Scenario 13 (lines 268-271): the `[FIX]` names `accept-plan` after Planning or `accept --direct`.
 - Extension 7c (lines 136-138, the repair branch) stays.
 
@@ -340,11 +351,16 @@ Non-rule edits:
   117-120, 136-137 and 288, module and `execute` docstrings), `base/errors.py` (`ProposalNotApprovedError` fix at
   156-167 names `accept-plan`; docstrings 183-196; the dead class-level fix at 250-257 goes),
   `features/proposals/usecases/scaffold.py:364-366`.
-- Guidance and package text: `bundle/workflows/sdd-proposal.md:100,111`, `bundle/skills/spec/references/proposals-catalog.md:10`,
+- Guidance and package text: `bundle/workflows/sdd-proposal.md:111` reads "The gate passes with `devkit spec
+  proposal accept-plan <slug> --by user|policy --mode accept_only|accept_and_handoff`, run from the base checkout
+  (no `--note`) after explicit acceptance or owning `plan-accept=auto` delegation" and drops "in the Planning's own
+  checkout" from the gate's location; `bundle/workflows/sdd-proposal.md:100`, `bundle/skills/spec/references/proposals-catalog.md:10`,
   `bundle/skills/spec/references/worker-records.md:17`, `bundle/templates/proposal.md:46`,
   `packages/devkit-spec/README.md:69-71` (`spec-review-proposal/SKILL.md.jinja:17` goes with Phase 1b).
 - Tests: `tests/integration/features/proposals/test_proposal_accept.py::test_the_planning_form_on_its_branch` becomes a
-  refusal test naming `accept-plan`; the `draft` case of `test_forms_the_command_does_not_accept` stays a refusal and a
+  use-case-level test (`AcceptProposalUseCase().execute(..., direct=False)`) of the planning form and its
+  `SPEC_PROPOSAL_WRONG_WORKTREE`, and a new CLI test refuses `accept` without `--direct` with a `[FIX]` naming
+  `accept-plan`; the `draft` case of `test_forms_the_command_does_not_accept` stays a refusal and a
   `reviewing` case without `--direct` is added; `tests/e2e/features/delivery/test_plan_accept_cli.py` (2 cases) keeps
   `accept` rejecting `--mode` and `--effort`; text assertions in `test_proposal_handoff.py::test_only_an_accepted_proposal_is_handed_off`,
   `test_direct_acceptance_guidance.py`, `test_proposal_review_report_guidance.py` and `test_help_and_notices.py` follow
