@@ -85,14 +85,17 @@ def trace_state(index: DocumentIndex, trace: OutcomeTrace) -> str:
 
 def replacement(index: DocumentIndex, trace: OutcomeTrace) -> str:
     """The backticked trace that replaces a stale ``trace``'s marker: each landed rule as `` `<CAP ID>#<slug>` ``, a
-    document named without rules as `` `<ID>` `` with its section text, and the keyword in parentheses."""
+    landed document named without rules as `` `<ID>` `` with its section text, any other target as written, and the
+    keyword in parentheses."""
     parts: list[str] = []
     for item in (resolve_target(index, target) for target in trace.targets):
-        if item.rules:
+        section = f" {item.target.section}" if item.target.section else ""
+        if item.rules and item.landed:
             parts.append(" and ".join(f"`{rule}`" for rule in item.rules))
-        elif item.document is not None and not item.target.names_rules:
-            section = f" {item.target.section}" if item.target.section else ""
+        elif item.document is not None and item.landed:
             parts.append(f"`{item.document.id}`{section}")
+        else:
+            parts.append(f"{item.target.document}{section}")
     keyword = f" ({trace.keyword})" if trace.keyword else ""
     return f"{ARROW} {'; '.join(parts)}{keyword}"
 

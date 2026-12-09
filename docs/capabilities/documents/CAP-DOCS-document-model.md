@@ -269,8 +269,9 @@ decision stores it (`ADR-area-rollup`).
 
 A trace runs from its `→` to the next `→` in the item or the item's end, and stops after its last parenthesized
 keyword or `planned` group, so prose after `(MUST).` is not read as a target. An item continued over several lines is
-one item; fenced code, indented code and HTML comments yield no trace. A rule title or drafted name resolves through
-its slug (section 3.6). The extension is registered as `docs-adr-traces` (`CAP-GOV-evaluation-lifecycle`); it reports
+one item; fenced code, indented code and HTML comments yield no trace, and an ID inside a quoted rule title is no
+target. A rule title or drafted name resolves through its slug (section 3.6). The `[FIX]` keeps a target that has
+not landed as written. The extension is registered as `docs-adr-traces` (`CAP-GOV-evaluation-lifecycle`); it reports
 existing traces and never rewrites them, and it never changes the exit code. `devkit docs area` counts the traces of
 the decisions it relates to an area (`CAP-DOCS-document-lookup#related-decisions`).
 

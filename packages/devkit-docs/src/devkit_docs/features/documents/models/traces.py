@@ -198,7 +198,9 @@ def _trace(segment: str, item_line: int, line: int) -> OutcomeTrace | None:
     if first is None:
         return None
     body = _bounded(stripped)
-    tokens = list(_TOKEN.finditer(body))
+    # A quoted rule title is text, never a target, even when it holds an ID-shaped word.
+    masked = _QUOTED.sub(lambda quoted: " " * len(quoted.group(0)), body)
+    tokens = list(_TOKEN.finditer(masked))
     targets: list[TraceTarget] = []
     for position, token in enumerate(tokens):
         tail = body[token.end() : tokens[position + 1].start() if position + 1 < len(tokens) else len(body)]

@@ -61,3 +61,6 @@ def test_the_replacement_is_the_backticked_trace(index: DocumentIndex) -> None:
     assert replacement(index, traces[1]) == "→ `CAP-A-x#first` (MUST)"
     assert replacement(index, traces[5]) == "→ `CAP-A-x#first` (MUST)"
     assert replacement(index, traces[6]) == "→ `CAP-A-x`"
+    (mixed,) = outcome_traces("## Decision Outcome\n\n- M. → `CAP-A-x#first` and CAP-A-none (planned)\n")
+    assert trace_state(index, mixed) == "stale"
+    assert replacement(index, mixed) == "→ `CAP-A-x#first`; CAP-A-none"

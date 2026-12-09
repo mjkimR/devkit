@@ -89,3 +89,9 @@ def test_trailing_prose_after_the_keyword_is_not_read_as_a_target() -> None:
     assert trace.to_dict()["targets"] == [
         {"document": "CAP-A-x", "backticked": True, "slugs": ["first"], "titles": [], "drafts": [], "section": None}
     ]
+
+
+@pytest.mark.contract("CAP-DOCS-document-model#outcome-traces")
+def test_a_quoted_title_holding_an_id_stays_a_title() -> None:
+    (trace,) = outcome_traces('## Decision Outcome\n\n- A. → CAP-A-x (planned) rule "Uses ADR-foo" (MUST)\n')
+    assert trace.targets == (TraceTarget("CAP-A-x", False, titles=("Uses ADR-foo",)),)
