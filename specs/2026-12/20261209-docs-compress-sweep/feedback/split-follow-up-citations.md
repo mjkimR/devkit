@@ -8,7 +8,7 @@ target: docs/domain/delivery/DOMAIN-feedback-lifecycle.md
 origin: agent
 severity: noise
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-09
 ---
 
@@ -48,3 +48,12 @@ DOMAIN-feedback-lifecycle lines 33-49, 74, 114 name "CAP-HARN-agent-guidance Fee
 CAP-HARN-agent-guidance now holds "Feedback capture policy: `CAP-DLV-project-policy`." as one line.
 ARCH-05-1-containers:128 lists only CAP-DOCS-document-model for devkit-docs.
 ```
+
+## Disposition
+
+Resolved by `SPEC-docs-sweep-follow-ups`. `DOMAIN-feedback-lifecycle` cites `CAP-DLV-project-policy` for the
+feedback capture policy; `UC-route-development-intent` cites `CAP-DLV-backlog-and-milestones`,
+`UC-drive-development-to-integration` `CAP-DLV-delivery-workflows` §4.8 and `UC-snapshot-bundle-sources`
+`CAP-DIST-in-repo-bundles` §7; `ARCH-05-1-containers` lists `CAP-DOCS-docs-bundle`; `packages/devkit-docs/README.md`
+cites `CAP-DOCS-docs-bundle` instead of counts; `ARCH-08-2-resource-taxonomy` cites `CAP-DIST-content-packages` instead
+of the `auto_select` list. Verified by `devkit rules check --ci` and the spec's AC-01 and AC-02 reads.

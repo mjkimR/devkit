@@ -8,7 +8,7 @@ target: devkit docs evidence --strict
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-09
 ---
 
@@ -42,3 +42,10 @@ created_at: 2026-12-09
 [WARN] (EVIDENCE_SOURCE_UNAVAILABLE) source viewer is unavailable on this host ...: exited 69:
        error: viewer frontend dependencies are not installed (no packages/devkit-viewer/frontend/node_modules)
 ```
+
+## Disposition
+
+Resolved by `SPEC-docs-sweep-follow-ups`. `scripts/viewer.sh` links a task worktree's missing frontend
+`node_modules` to the primary checkout's when that checkout has it, `install` removes such a link before `npm ci`,
+and the ignore rule matches the link. Verified by `devkit docs evidence --strict` in the spec's worktree without a
+manual symlink (exit `0`, `uncollected=0`, clean `git status`) and by `test_viewer_script.py`.

@@ -1,0 +1,15 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-09T02:56:07.397708Z'
+status: completed
+summary: 'Self-review at activity-effort low: diff matches the three tasks and no non-goal; AC-01/AC-02 by rules check and git grep, AC-03 by test_backlog_guard and test_proposal_accept, AC-04 by a RULE-document-reference probe printing the new remediation, AC-05 to AC-07 by test_viewer_script on a temporary repository with a linked worktree, AC-08 by docs evidence --strict in this worktree (exit 0, uncollected=0, status clean)'
+findings: []
+checks:
+  tests: PASS just test-affected --base e6f0cac36 (3579 passed, mode=partial)
+  lint: PASS just lint-check; just check
+  rules: PASS devkit rules check --ci --base e6f0cac36
+diff_scope:
+  base: e6f0cac36409ee0d8bb5b0da04a20c1731470fe5
+  head: c2b80086e6a688d6449121cd83e0b6cb7e36f074

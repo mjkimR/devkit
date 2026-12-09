@@ -8,7 +8,7 @@ target: packages/devkit-docs/src/devkit_docs/features/governance/usecases/docume
 origin: agent
 severity: noise
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-09
 ---
 
@@ -39,3 +39,9 @@ created_at: 2026-12-09
 ```text
 document_reference.py:112 remediation="Cite the rule as <CAP ID>#<slug>: its bold name lower-cased, other characters as '-'"
 ```
+
+## Disposition
+
+Resolved by `SPEC-docs-sweep-follow-ups`. The `RULE-document-reference` remediation derives the slug by the Rule
+IDs steps of the `capability-writing` instruction instead of restating a partial algorithm. Verified by a rule probe on
+an invalid slug that prints the new remediation with the message unchanged.

@@ -109,7 +109,8 @@ def _fragment_problem(index: DocumentIndex, target: str, rule: str | None) -> tu
     if not is_rule_slug(rule):
         return (
             f"rule citation {target}#{rule} has no valid slug ([a-z0-9] words joined by '-')",
-            "Cite the rule as <CAP ID>#<slug>: its bold name lower-cased, other characters as '-'",
+            "Cite the rule as <CAP ID>#<slug>: derive the slug from its bold name by the Rule IDs steps of the"
+            " capability-writing instruction",
         )
     if not index.rules_named(found[0], rule):
         return (

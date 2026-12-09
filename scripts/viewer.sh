@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Frontend commands of the devkit-viewer package (packages/devkit-viewer/frontend); they need Node and npm:
-#   viewer.sh install   npm ci
+#   viewer.sh install   npm ci (into the checkout's own node_modules: a link to another checkout's is removed first)
 #   viewer.sh lint      prettier --check
 #   viewer.sh format    prettier --write (applies what lint reports)
 #   viewer.sh check     svelte-check, warnings fail
@@ -14,10 +14,39 @@
 #                       throwaway probes), with the package's config and its dependencies resolved from the package;
 #                       ARGS go to vitest
 #   viewer.sh build     rebuild the committed page into src/devkit_viewer/static/ (artifact viewer-assets)
+# Every action but install, in a task worktree without node_modules, links node_modules to the primary checkout's
+# when that checkout of the same repository has it, so a worktree needs no network to run them.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../packages/devkit-viewer/frontend"
 
 action=${1:?Expected an action: install, lint, format, check, test, contract-index, probe or build}
+
+# The primary checkout (the first entry of `git worktree list`) when this script runs in another worktree of its own
+# repository; any Git failure, or a copy of the script inside another repository, finds none.
+primary_checkout() {
+    local root top primary
+    root=$(cd ../../.. && pwd -P)
+    top=$(git rev-parse --show-toplevel 2>/dev/null) || return 1
+    [[ $(cd "$top" && pwd -P) == "$root" ]] || return 1
+    primary=$(git worktree list --porcelain 2>/dev/null | sed -n '1s/^worktree //p') || return 1
+    [[ -n $primary && -d $primary ]] || return 1
+    primary=$(cd "$primary" && pwd -P)
+    [[ $primary != "$root" ]] || return 1
+    printf '%s\n' "$primary"
+}
+
+if [[ $action == install ]]; then
+    # npm ci replaces node_modules: through a link it would rewrite the primary checkout's dependencies.
+    if [[ -L node_modules ]]; then
+        rm node_modules
+    fi
+elif [[ ! -e node_modules && ! -L node_modules ]] && primary=$(primary_checkout); then
+    shared="$primary/packages/devkit-viewer/frontend/node_modules"
+    if [[ -d $shared ]]; then
+        ln -s "$shared" node_modules
+        echo "note: linked node_modules to the primary checkout's dependencies ($shared)" >&2
+    fi
+fi
 # EX_UNAVAILABLE of sysexits.h: devkit docs evidence reports the source viewer unavailable instead of failed.
 unavailable=69
 if [[ $action == contract-index ]]; then
