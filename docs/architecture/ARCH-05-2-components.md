@@ -44,6 +44,7 @@ graph TD
     Docs -.->|devkit.docs.status_overlay, devkit.docs.active_work, devkit.docs.blockers| Spec
     Agt --> Dist
     Viewer --> Dist
+    Viewer -.->|optional docs extra: area status| Docs
     Dist --> Core
     Agt --> Core
     Core --> Advisory

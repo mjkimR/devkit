@@ -33,6 +33,8 @@ uv add --dev "devkit-dist @ git+https://github.com/mjkimR/devkit.git#subdirector
 uv add --dev "devkit-spec @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit-spec"
 # Optional local viewer; its page is committed, so installing from Git needs no Node:
 uv add --dev "devkit-viewer @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit-viewer"
+# The viewer with its Areas tab (the optional docs extra brings devkit-docs and devkit-agt):
+uv add --dev "devkit-viewer[docs] @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit-viewer"
 ```
 
 `uv.lock` pins the resolved commits. A Git requirement on `devkit-agt` brings `devkit-dist`, `devkit-core`, `devkit-cli` and
@@ -94,8 +96,8 @@ infer a published baseline from current metadata or rebuild historical bytes. Hi
 first-use prerequisite; Development fixtures do not prove it. The tracked pending plan embeds the verified baseline
 so the tag workflow can use the first bootstrap without requiring a historical inventory asset.
 
-Release notes generate the complete URL closure for harness, dist-only, search, SDD, viewer, tool, advisory-only
-and CLI-only variants. Consumers MUST use each selected artifact's original URL; constructing every wheel URL from
+Release notes generate the complete URL closure for harness, dist-only, search, SDD, viewer, viewer-docs (the
+viewer with its `docs` extra), tool, advisory-only and CLI-only variants. Consumers MUST use each selected artifact's original URL; constructing every wheel URL from
 the newest tag is invalid. Git installs continue to resolve all workspace packages from one monorepo commit with
 consistent actual-version pins. A tool installation names the executable owner and adds its required closure:
 `uv tool install <devkit-dist requirement> --with <devkit-agt requirement>` (`ARCH-05-3-command-plugins`). The viewer

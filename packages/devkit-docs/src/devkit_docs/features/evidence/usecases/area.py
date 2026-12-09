@@ -9,12 +9,17 @@ or one of its rules, with the count of those traces and how many are planned and
 document an area document lists in ``related_operations`` or that references an area document. Evidence (one
 collection over the area's capabilities), active work (the ``devkit.docs.active_work`` providers) and blockers (the
 ``devkit.docs.blockers`` providers, ``CAP-DOCS-document-lookup`` section 3.9) are opt-in layers; without them no
-evidence source and no provider runs. Everything is computed on the call; nothing is written.
+evidence source and no provider runs, and nothing starts a subprocess or Git. Everything is computed on the call.
+
+``AreaRollup.to_dict`` is the one area object (the ``devkit docs area --format json`` output and any other caller's);
+``area_names`` is the one area list (the ``DOCS_AREA_UNKNOWN`` fix and ``AreaListUseCase``). ``read_only`` on both use
+cases reads the parse memo (``.devkit/transient/docs/document-index.json``) without ever writing it; by default the
+index load writes the memo when an entry changed.
 """
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
@@ -153,6 +158,48 @@ class AreaRollup:
             "blockers": None if self.blockers is None else len(self.blockers),
         }
 
+    def to_dict(self) -> dict[str, object]:
+        """The area object: ``area``, ``summary``, ``capabilities``, ``documents``, ``decisions``, ``operations``,
+        ``blockers`` (``None`` without ``--blockers``) and ``notices``, in that order. A later layer adds its key
+        here, so the CLI and every other caller keep printing the same object."""
+        return {
+            "area": self.area,
+            "summary": self.summary,
+            "capabilities": [row.to_dict() for row in self.capabilities],
+            "documents": [row.to_dict() for row in self.documents],
+            "decisions": [row.to_dict() for row in self.decisions],
+            "operations": [
+                {"id": document.id, "status": document.status, "path": document.path} for document in self.operations
+            ],
+            "blockers": None if self.blockers is None else [blocker.to_dict() for blocker in self.blockers],
+            "notices": [notice.to_dict() for notice in self.notices],
+        }
+
+
+def _read_only(path: Path) -> str:
+    """Strict UTF-8, as the index's default reader; a reader other than the default makes ``DocumentIndex.load``
+    read the parse memo without writing it."""
+    return path.read_text(encoding="utf-8")
+
+
+def _load(root: Path, read_only: bool) -> DocumentIndex:
+    return DocumentIndex.load(root, read=_read_only) if read_only else DocumentIndex.load(root)
+
+
+def _selected(index: DocumentIndex, namespace: str | None, all_namespaces: bool) -> list[Document]:
+    """The documents of ``index`` in the selected namespaces (``namespace`` / ``all_namespaces``, else the current
+    directory's), historical ones included. ``all_namespaces`` never reads the current directory."""
+    namespaces = read_docs_config(index.root).namespaces
+    cwd = index.root if all_namespaces else Path.cwd()
+    selection = select(namespaces, index.root, cwd, namespace, all_namespaces)
+    namespace_of = namespace_resolver(index, namespaces)
+    return [document for document in index.documents if selection.matches(namespace_of(document))]
+
+
+def area_names(documents: Iterable[Document]) -> list[str]:
+    """The distinct non-empty ``area`` values of ``documents``, case kept, sorted case-insensitively."""
+    return sorted({document.area for document in documents if document.area}, key=str.lower)
+
 
 def _entrypoints(document: Document) -> int:
     value = document.frontmatter.get("entrypoints")
@@ -162,7 +209,7 @@ def _entrypoints(document: Document) -> int:
 
 
 def _unknown(area: str, selected: Sequence[Document]) -> AreaUnknownError:
-    areas = sorted({document.area for document in selected if document.area}, key=str.lower)
+    areas = area_names(selected)
     fix = (
         f"Pass one of the areas the selected documents carry: {', '.join(areas)}"
         if areas
@@ -174,7 +221,8 @@ def _unknown(area: str, selected: Sequence[Document]) -> AreaUnknownError:
 class AreaRollupUseCase(BaseUseCase):
     """AreaRollup execution boundary: the rollup of ``area`` over the selected namespaces (``namespace`` /
     ``all_namespaces``, else the current directory's), with evidence counts when ``with_evidence``, active work
-    when ``active_work`` and blockers when ``blockers``. ``DOCS_AREA_UNKNOWN`` when no selected document, historical ones included, has the area."""
+    when ``active_work`` and blockers when ``blockers``. ``DOCS_AREA_UNKNOWN`` when no selected document, historical
+    ones included, has the area; ``read_only`` never writes the parse memo."""
 
     def __init__(self, collect: CollectEvidenceUseCase | None = None) -> None:
         self._collect = collect or CollectEvidenceUseCase()
@@ -189,13 +237,11 @@ class AreaRollupUseCase(BaseUseCase):
         blockers: bool = False,
         namespace: str | None = None,
         all_namespaces: bool = False,
+        read_only: bool = False,
     ) -> AreaRollup:
-        index = DocumentIndex.load(root)
+        index = _load(root, read_only)
         with index.problems_on_refusal():
-            namespaces = read_docs_config(index.root).namespaces
-            selection = select(namespaces, index.root, Path.cwd(), namespace, all_namespaces)
-            namespace_of = namespace_resolver(index, namespaces)
-            selected = [document for document in index.documents if selection.matches(namespace_of(document))]
+            selected = _selected(index, namespace, all_namespaces)
             wanted = area.strip().lower()
             carrying = [document for document in selected if document.area.lower() == wanted]
             if not carrying:
@@ -267,6 +313,19 @@ class AreaRollupUseCase(BaseUseCase):
             _entrypoints(document),
             work,
         )
+
+
+class AreaListUseCase(BaseUseCase):
+    """AreaList execution boundary: ``area_names`` of the selected namespaces' documents (``namespace`` /
+    ``all_namespaces``, else the current directory's), historical ones included, as the ``DOCS_AREA_UNKNOWN`` fix
+    lists them; ``read_only`` never writes the parse memo."""
+
+    def execute(
+        self, root: Path, *, namespace: str | None = None, all_namespaces: bool = False, read_only: bool = False
+    ) -> list[str]:
+        index = _load(root, read_only)
+        with index.problems_on_refusal():
+            return area_names(_selected(index, namespace, all_namespaces))
 
 
 def _blockers(index: DocumentIndex, member_ids: set[str], notices: list[AdvisoryError]) -> list[Blocker]:

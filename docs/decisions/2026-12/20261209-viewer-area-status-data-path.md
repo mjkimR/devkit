@@ -57,20 +57,20 @@ We decided to compute the area status in process with `devkit-docs` as the optio
 imported lazily by two read-only endpoints.
 
 - The viewer answers an area's status with the exact object `devkit docs area <AREA> --all-namespaces --format json`
-  prints, computed on each request with the `devkit-docs` installed with the viewer. CAP-VIEW-repository-viewer §4.6
-  (planned)
+  prints, computed on each request with the `devkit-docs` installed with the viewer.
+  → `CAP-VIEW-repository-viewer#area-rollup-endpoint` (MUST)
 - The viewer lists areas with the same function the `DOCS_AREA_UNKNOWN` fix uses.
 - The area endpoints request only the default layer, load the document index read-only and start no Git or other
-  process; no area request writes a file. CAP-VIEW-repository-viewer §4.6 (planned)
+  process; no area request writes a file. → `CAP-VIEW-repository-viewer` §4.6 (MUST)
 - `devkit-docs` is an optional extra of `devkit-viewer`, imported only by the area endpoints; without it they answer
-  `VIEWER_AREA_UNAVAILABLE` and the other tabs work unchanged. ARCH-05-1-containers §2.6 (planned)
+  `VIEWER_AREA_UNAVAILABLE` and the other tabs work unchanged. → `ARCH-05-1-containers` §2.6.
 - The area status follows the viewer's `devkit-docs` version; a repository pinning another version may count
   differently from its own CLI, and the other tabs keep parsing in the browser.
 - One serializer of the area object serves the CLI and the endpoint, and a parity test pins them together.
 - The owner's recurring area-status reading task meets the follow-up condition of `ADR-viewer-reduction`.
 - The viewer server adds no runtime dependency beyond the optional `docs` extra.
 - A `viewer-docs` release variant installs the viewer with the extra; the Areas tab names it and the Git form when the
-  extra is missing. ARCH-07-deployment §1.1 (planned)
+  extra is missing. → `ARCH-07-deployment` §1.1.
 - The extra meets the first two drivers with one implementation and the third because the base wheel requires no
   harness package; the read-only, default-layer load meets the fourth.
 
@@ -95,7 +95,7 @@ Supersedes in part `ADR-viewer-reduction`: the page's one data source has the me
 
 ## 6. Confirmation
 
-The planned rules of CAP-VIEW-repository-viewer §4.6 with their tests: a parity test of CLI and endpoint output, a test
+The rules of `CAP-VIEW-repository-viewer` §4.6 with their tests: a parity test of CLI and endpoint output, a test
 that an area request starts no process and leaves `.devkit/transient/` unchanged, and a test that the endpoints answer
 `VIEWER_AREA_UNAVAILABLE` without the extra; `packages/devkit-viewer/tests/integration/test_imports.py` admits
 `devkit_docs` only in the area endpoints' module.
