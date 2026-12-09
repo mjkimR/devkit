@@ -183,12 +183,11 @@ field. Artifact-only requests receive the artifact without conversational framin
 what is finished from what remains, give actual verification and material limitations, and put a necessary
 user decision at the end. Style instructions authorize no invented actions or outcomes.
 
-The `language` variable opts into `default_from = "presentation.language"`, retaining its ordinary `auto` default.
-The shared/local presentation preference supplies it only when no bundle-specific value exists. A shared explicit
-`[bundles.response-style.variables] language = "auto"` still wins over local `[presentation] language = "ko"`.
-Remove the consumer override to inherit, or set a personal bundle variable to override it locally. Existing free-text
-consumer overrides remain supported and never control devkit-owned approval copy. Rerun sync to update rendered
-assets; approval copy rereads the owning-workspace preference for each request. See `CAP-DIST-sync-and-transactions`.
+The `language` variable opts into `default_from = "presentation.language"`, retaining its ordinary `auto` default;
+the presentation preference supplies it only when no bundle-specific value exists (precedence:
+`CAP-DIST-sync-and-transactions`). Remove the consumer override to inherit, or set a personal bundle variable to
+override it locally. Free-text consumer overrides remain supported and never control devkit-owned approval copy.
+Rerun sync to update rendered assets; approval copy rereads the owning-workspace preference for each request.
 
 The `language` variable is rendered by Jinja: `auto` follows the current request; a configured value supplies
 the conversation default; an explicit user language request overrides either. Repository and task language
@@ -242,16 +241,6 @@ tests verify its packaging. It requires only devkit-dist to distribute and adds 
 
 ## Snapshot Provider Replacement
 
-A generated bundle source snapshot remains an ordinary local content package under
-`CAP-DIST-in-repo-bundles`. WHEN replacing a supported content provider, the consumer MUST remove its
-complete original provider dependency before installing the distinct wrapper; no partial shadowing or precedence
-is introduced. The wrapper carries all provider bundles. If no direct origin requirement exists, skip direct
-removal; resolve any transitive requirement that keeps the origin separately. Use the actual owning group for
-removal, with --dev only for a dev-group declaration. Existing duplicate-provider errors remain.
-Mixed runtime/command providers are unsupported snapshot inputs, not unsupported content wheels.
-
-WHEN refresh changes generated package metadata or entry points, the consumer MUST reinstall the editable package
-before discovery/sync. WHEN a removed bundle is still selected, the consumer MUST explicitly deselect it; refresh
-reports that next action without editing selection. The local package stays 0.0.0; upstream versions plus digest
-and adoption commit identify its source.
-Test: packages/devkit-dist/tests/e2e/cli/test_snapshots.py.
+A generated bundle source snapshot remains an ordinary local content package; replacing its original provider,
+reinstalling changed metadata and deselecting removed bundles follow `CAP-DIST-in-repo-bundles` §7. Mixed
+runtime/command providers are unsupported snapshot inputs, not unsupported content wheels.

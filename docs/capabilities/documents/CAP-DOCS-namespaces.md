@@ -57,7 +57,8 @@ reference rules stay repository-wide. devkit-docs owns the registry (`ADR-docume
 
 Every document belongs to exactly one namespace:
 
-1. A document under `docs/packages/<name>/` belongs to `<name>`.
+1. A document under `docs/packages/<name>/` belongs to `<name>`; a move across docs roots keeps its ID and changes
+   its namespace.
 2. The files of a spec bundle (`specs/<YYYY-MM>/<bundle>/...`, month-level feedback excluded) or a proposal bundle
    (`docs/proposals/PROP-<slug>/...`) belong to the namespace the bundle's `spec.md` or `proposal.md` names in its
    `namespace` frontmatter field, so a bundle keeps its package wherever the work happens. A single-file proposal
@@ -82,7 +83,9 @@ Every document belongs to exactly one namespace:
 
 The rules treat `docs/packages/<name>/` like `docs/`: `RULE-id-convention`, `RULE-spec-format`,
 `RULE-traceability-link`, `RULE-code-entrypoints` and `RULE-document-summary` check its `capabilities/`, `usecases/`,
-`ux/` and `architecture/` directories, and the archivable directories of its `_archive/`
+`ux/` and `architecture/` directories, its formal role homes (`designs/<area>/DESIGN-<slug>/design.md` bundles,
+`domain/<area>/DOMAIN-<slug>.md` and flat `operations/OPS-<slug>.md`; `ADR-area-scoped-design-bundles`) with their
+support, and the archivable directories of its `_archive/`
 (`CAP-DOCS-document-model#archive-placement`), as they check those of `docs/`; `RULE-id-convention` and `RULE-spec-format`
 check its `roadmap/` and its `_archive/` (`CAP-DOCS-document-model#archive-placement`) as they check `docs/roadmap/`
 and `docs/_archive/`, so a registered namespace keeps its
@@ -154,10 +157,3 @@ rule on the default selection) to list and the other registered namespaces' mirr
 directory selects none, nothing to list and every registered namespace's mirror to mention; and nothing without
 registered namespaces or for another directory. A malformed registry raises `DOCS_CONFIG_INVALID`, which the
 command reports as a `CONTEXT_DOCUMENTS_EXTENSION_FAILED` warning.
-
-Formal roles have the same canonical homes under every registered docs root: `designs/<area>/DESIGN-<slug>/design.md`
-bundles, `domain/<area>/DOMAIN-<slug>.md` and flat `operations/OPS-<slug>.md` (`ADR-area-scoped-design-bundles`).
-Their ID/format/summary/area/reference rules apply there as globally; only DESIGN accepts optional
-workspace-relative entrypoints. Design support lives in its bundle; domain and operations support under
-`<PARENT-ID>/artifacts/` requires a same-kind canonical parent in that same root. A move across docs roots keeps the
-ID and changes namespace membership. Namespace selection never permits duplicate IDs/aliases or limits resolve/refs.

@@ -46,13 +46,13 @@ Write each rule as one EARS sentence with an RFC 2119 keyword. Choose the templa
   invariant. No rule needs a test link, and `planned` and `partial` are the only markers.
 - When the work lands, remove the marker, delete the rule it replaces, drop the `Replaces` sentence and give the
   replacement the replaced rule's name unless the change intends a new one, so the rule ID stays.
-- The marker is outside the bold name, so the rule ID does not change.
 
 ## Rule IDs
 
 A column-0 numbered item that opens with a bold name is a rule, and its bold name is the source of its ID
-`<CAP ID>#<slug>`: the name lower-cased, code-span text kept without backticks, apostrophes dropped, accents folded
-to ASCII and every other run of characters turned into one `-`. `` **Use `--force` now** `` gives `use-force-now`.
+`<CAP ID>#<slug>`: code-span text kept without backticks, apostrophes (`'` and U+2019 `’`) dropped, accents folded
+to ASCII and other non-ASCII characters dropped, the name lower-cased, every other run of characters outside `a-z`
+and `0-9` turned into one `-`, and `-` trimmed at both ends. `` **Use `--force` now** `` gives `use-force-now`.
 
 - Keep each bold name short and unique within the document; `RULE-capability-rule-ids` reports a slug two rules
   share or a name that yields none.

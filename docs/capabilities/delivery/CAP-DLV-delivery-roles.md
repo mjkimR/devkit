@@ -32,7 +32,7 @@ acceptance of worker results; `devkit spec worker inspect` supplies read-only ev
   admission, source/range acceptance and informational worker inspection.
 - **Out-of-Scope**: workflow stage order, gates and review effort (`CAP-DLV-delivery-workflows`); native projection
   and model-level mapping (`CAP-DIST-agent-projections`); Git integration effects (`CAP-INT-mcp-services`).
-- **Non-Goals**: **Scope Excluded**: native sandbox enforcement, an agent scheduler or automatic worker acceptance.
+- **Non-Goals**: native sandbox enforcement, an agent scheduler or automatic worker acceptance.
 
 ## 3. Business Rules & Policies
 
@@ -84,9 +84,9 @@ the spec subagent contracts declare `x-execution` (`isolated`), `x-invocation` (
 (`[read]` for the Backlog roles, `[read, commit]` for the two workers and `[read, lifecycle]` for git-operator, whose
 lifecycle effects are bounded by the current job); the generic subagents declare only `x-git-actions: [read]`.
 
-The generic `scout` subagent selects `level: compact`; it requests Haiku, Luna or Flash with effort omitted. Roles
-on one generic subagent share its model level, so the four spec reviewers share `docs:reviewer`.
-The git-operator contract selects `level: lean`: Sonnet medium, gpt-6.1-terra medium and Flash with effort omitted.
+The generic `scout` subagent selects `level: compact` with effort omitted. Roles on one generic subagent share its
+model level, so the four spec reviewers share `docs:reviewer`. The git-operator contract selects `level: lean`, at
+medium effort where the host supports it.
 All other shipped roles omit neutral level, model, effort and `x-model-profile` settings and inherit through
 native host defaults. Projects can override or reset role levels in `.devkit/config.toml`.
 `CAP-DIST-agent-projections` defines mappings and native limitations; `ADR-subagent-levels` defines the scout
@@ -107,20 +107,19 @@ The `Skill` column reads from the role file or contract.
 | `decomposer` | its own contract | none: the contract cites the `spec` skill's `references/backlog.md` | inherit | nothing: proposes a split of one draft into children with provenance, edges and an exit, in Backlog, by independent goals or task kinds and never to reach a size; assigns each design item of the parent (a code change, a guidance change, an ADR revision) to exactly one child, any other child whose scope touches it naming it as a Non-Goal citing the owning child (shared `boundaries.owns` paths may remain); children carry the parent's evidence pointers and any advisory `size` | none: a message |
 | `implementer` | `implementer` | none: the procedure is in the role file or contract | inherit | assigned literal paths, including its own ignored probe subdirectory named by the brief, in the activity checkout | none: a factual return to the orchestrator |
 | `planning-worker` | its own contract | none: the procedure is in `spec/references/planning.md`, which the contract cites | inherit | the proposal directory and a new follow-up draft proposal, in its `plan-` worktree, committed | `worker` (its own) |
-| `git-operator` | its own contract | none: operating reference in spec-orchestrate | lean / medium where supported; Flash effort omitted | exact guarded lifecycle effects in the current Host job; no production authoring | none: concise role message |
+| `git-operator` | its own contract | none: operating reference in spec-orchestrate | lean / medium where supported | exact guarded lifecycle effects in the current Host job; no production authoring | none: concise role message |
 | `development-worker` | its own contract | none: the procedure is in the role file or contract | inherit | the unit's write scope in its `dev-` worktree, committed at every stage boundary | `worker` (its own) and the stage envelopes |
 
 The core preset ships the `implementer` role file as an optional isolated role on the generic `implementer`
-subagent, with read-only Git authority. The leaf cannot delegate, stage, commit or write Unit records. Shared
-formatting, sync, builds and generation belong to the orchestrator. The host settings of the generic subagent are in
-`CAP-DIST-agent-projections`. These settings do not establish per-file confinement or writer attribution. The orchestrator may dispatch
-canonically disjoint assignments concurrently on emulated hosts under `CAP-DLV-delivery-workflows`. It narrows
-overlaps or serializes them. Without nested leaf invocation, the Host can delegate directly, or the activity worker
-executes sequentially. Host → activity worker → leaf is the deepest chain. Planning can dispatch parallel read-only
-scouts, then commission the challenger and applicable UX review on the assembled design. A code-review,
-reconcile-check or challenger pass may run as concurrent lens leaves of one role under
-`CAP-DLV-delivery-workflows`. Development assigns
-editing leaves and commissions code and reconcile review independently under `CAP-DLV-delivery-workflows`.
+subagent (host settings in `CAP-DIST-agent-projections`), with read-only Git authority. The leaf cannot delegate,
+stage, commit or write Unit records; shared formatting, sync, builds and generation belong to the orchestrator. These
+settings do not establish per-file confinement or writer attribution. Under `CAP-DLV-delivery-workflows`, the
+orchestrator may dispatch canonically disjoint assignments concurrently on emulated hosts, narrowing overlaps or
+serializing them; a code-review, reconcile-check or challenger pass may run as concurrent lens leaves of one role; and
+Development assigns editing leaves and commissions code and reconcile review independently. Without nested leaf
+invocation, the Host can delegate directly, or the activity worker executes sequentially. Host → activity worker →
+leaf is the deepest chain. Planning can dispatch parallel read-only scouts, then commission the challenger and
+applicable UX review on the assembled design.
 
 The role file or contract body is the role's assignment contract and holds only what the role needs: purpose, input fields, return fields,
 write boundaries, failure handling and, for a role whose procedure no main session runs (`challenger`, `scout`, the
@@ -277,15 +276,15 @@ permissions; a temporary path under `/tmp` may not exercise repository-local san
 It never reverts, closes, raises the depth or narrows the scope. The `development-worker` runs from the stage
 `devkit workflow next` names up to the final change report; the `planning-worker` takes a draft proposal toward
 `plan-accept`, collecting its questions in one round. The Host restates either worker's questions for the user (what
-each answer decides, what each option leads to) rather than relaying the worker's wording. The Host validates the cumulative committed range from the
-unit's last accepted head; a range it rejects is a problem in the Host's own `worker` envelope, which blocks the unit
-from review and integration without discarding anything until a resolution names it
-(`ADR-orchestration-workers`). The Host records and compares no base-checkout state: base advances by the Host,
-another session or an unknown author never block the range, and a worker commit that escapes onto the base branch
-while the rest of its turn lands on its branch is an accepted residual no check names
-(`ADR-orchestration-workers`). Host statuses: Claude Code
-`native`, Codex `emulated` with `sandbox_mode: workspace-write`, Antigravity `unverified`
-(`ADR-orchestration-workers`). Native Codex spawning does not enforce the worker's role/path boundary;
+each answer decides, what each option leads to) rather than relaying the worker's wording. The Host validates the
+cumulative committed range from the unit's last accepted head; a range it rejects is a problem in the Host's own
+`worker` envelope, which blocks the unit from review and integration without discarding anything until a resolution
+names it. The Host records and compares no base-checkout state: base advances by the Host, another session or an
+unknown author never block the range, and a worker commit that escapes onto the base branch while the rest of its
+turn lands on its branch is an accepted residual no check names. Host statuses: Claude Code `native`, Codex
+`emulated` with `sandbox_mode: workspace-write`, Antigravity `unverified`. `ADR-orchestration-workers` decides the
+range check, the base-checkout residual and these statuses. Native Codex spawning does not enforce the worker's
+role/path boundary;
 Git administration remains shared. Workers declare no model, reasoning effort or approval-policy override; project model levels follow distribution policy.
 
 Prefer the projected named role with payload only. An unavailable role can mean projection or session-root
@@ -320,11 +319,9 @@ runtime. Named-role loading on a fresh host, denied approvals, failed emergency 
 coverage remain unverified. Deterministic contract/projection tests cover those instruction branches, not platform
 enforcement; no persistent-grant or native confinement guarantee follows.
 
-Stages delegate to `code-reviewer` (`review-refine`), `reconcile-reviewer` (`living-spec-draft`, as verifier) and `scout`
-(`spike`); `challenger` has no stage of its own (its return is recorded at `spike`) and is delegated as the Planning effort asks
-(at `medium` and `high`, `CAP-DLV-delivery-workflows#activity-effort-sets-the-review-never-the-floor`); `ux-reviewer`
-has no stage either and is delegated before code when screens are drafted
-(`CAP-DLV-delivery-workflows#activity-effort-sets-the-review-never-the-floor`). `triage` and `decomposer` have no stage:
+Which stage delegates to which role, and when `challenger` and `ux-reviewer` run, follow `CAP-DLV-delivery-workflows`
+§4.2 and `CAP-DLV-delivery-workflows#activity-effort-sets-the-review-never-the-floor`. `triage` and `decomposer` have
+no stage:
 Backlog delegates them from a clean checkout, `triage` above 5 open feedback items on a host that runs it natively,
 `decomposer` for a merged `needs_decompose` return, the
 user's request to split or a screen that found separate goals; the Host verifies the return, applies only what the user decides and names

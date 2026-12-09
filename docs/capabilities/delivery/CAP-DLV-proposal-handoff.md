@@ -75,7 +75,7 @@ proposal's ID or one of its aliases, in memory; every other document keeps its a
 Exclude the source PROP from the projection; a pre-existing same-slug SPEC is still a collision. Malformed lists,
 missing/ambiguous/wrong-kind or auxiliary anchors and live cycles refuse with SPEC_PROPOSAL_INVALID and a repair
 directive, without writes. Completed SPEC targets are terminal; retained completed history is not rewritten.
-Existing write rollback remains in force. Reference relocation is not fulfillment or persistent lineage.
+Reference relocation is not fulfillment or persistent lineage.
 
 With `<YYYY-MM>` and `<YYYYMMDD>` today's date:
 
@@ -83,11 +83,10 @@ With `<YYYY-MM>` and `<YYYYMMDD>` today's date:
    (`SPEC-<slug>`, the proposal's `summary`, `status: planned`, `created`, the proposal's `namespace` and
    nonempty `depends_on`, `decomposed_from` and `supersedes`, and the proposal's `aliases` with `PROP-` replaced by
    `SPEC-` (`CAP-DOCS-document-model` section 3.5); milestone membership is not carried; the two origin fields are provenance and do not require the source to survive. The problem statement starts with `Handed off from proposal PROP-<slug> on <date>.` and the
-   preserved materials and blueprint references, then the carried body), `plan.md` (target area, blueprint
-   reference, planned and excluded boundaries) and `tasks.md` (one task whose boundary is `boundaries.owns`, else
-   `target_area`, and whose `_Requirements:` lists every acceptance criterion ID). The carried planned boundaries
-   omit the proposal's own path, which the handoff removes: its bundle directory, with or without a trailing `/`,
-   or its single file, matched exactly so a sibling proposal sharing the prefix stays.
+   preserved materials and blueprint references, then the carried body), `plan.md` and `tasks.md`
+   (`CAP-DLV-spec-bundles` §4.3; the owned boundary is `boundaries.owns`, else `target_area`). The carried planned
+   boundaries omit the proposal's own path, which the handoff removes: its bundle directory, with or without a
+   trailing `/`, or its single file, matched exactly so a sibling proposal sharing the prefix stays.
 2. **Workflow binding** of `spec.md` to `sdd-spec-<task_kind>`. For `task_kind: bugfix` the workflow MUST resolve
    and validate, or the handoff fails before writing (`SPEC_PROPOSAL_WORKFLOW_INVALID`, the devkit code in its
    details). For `feature` (or no field), `sdd-spec-feature` is bound when the project has it; otherwise `spec.md`
@@ -161,16 +160,13 @@ With `<YYYY-MM>` and `<YYYYMMDD>` today's date:
 
 A failure in `CAP-DLV-proposal-handoff#spec-bundle`, `CAP-DLV-proposal-handoff#workflow-binding`,
 `CAP-DLV-proposal-handoff#blueprint`, `CAP-DLV-proposal-handoff#padr-promotion` or
-`CAP-DLV-proposal-handoff#feedback-and-materials` rolls back: what was moved goes back, what was written is removed
-(a directory created inside the moved `materials/` is removed when empty), and the proposal is kept. Every pre-existing
-path of a merged materials directory stays byte-identical, since none of them was recorded as written or moved. A directory that
-still holds something the roll-back could not move back is kept, never removed; `SPEC_PROPOSAL_HANDOFF_FAILED` then
-lists what could not be undone in its details.
+`CAP-DLV-proposal-handoff#feedback-and-materials` rolls back as `CAP-DLV-proposal-planning#roll-back-a-failed-write`
+states: a directory created inside the moved `materials/` is removed when empty, every pre-existing path of a merged
+materials directory stays byte-identical, and `SPEC_PROPOSAL_HANDOFF_FAILED` lists what could not be undone in its
+details.
 
 The new spec's workflow is then evaluated from its first stage, after the gates `CAP-DLV-proposal-handoff#gates` recorded. Inside a linked worktree, at either `[tool.spec] worktree` level, the CLI also
-registers the new bundle in the work-scope registry (`CAP-COLL-work-scope-registry`). Automatic registration failures
-produce only verbose diagnostics and preserve the primary handoff output, exit code and `--strict` behavior. They
-create no worker registration/update/ACK duty. Primary handoff notices and errors retain their own semantics.
+registers the new bundle in the work-scope registry, best effort (`CAP-COLL-work-scope-registry` §4.6).
 
 ### 4.2 Carrying the Proposal Body
 
@@ -278,9 +274,9 @@ alone does not establish applicability. A historical proposal with the same slug
 
 WHEN validating or executing cleanup, the extension MUST require that same proposal target tuple, including its
 absence, derived from the pinned revisions. Landing, directory removal and repeated execution do not change the
-approved identity. Missing, additional, duplicate or changed proposal targets retain `INTEGRATION_REQUEST_STALE`;
-scope-record checks and unknown-kind refusal remain unchanged. A history read failure propagates through the existing
-integration provider failure boundary rather than silently omitting cleanup. Tests:
+approved identity. Missing, additional, duplicate or changed proposal targets retain `INTEGRATION_REQUEST_STALE`.
+A history read failure propagates through the integration provider failure boundary rather than silently omitting
+cleanup. Tests:
 `packages/devkit-spec/tests/integration/features/delivery/test_cleanup.py` and
 `packages/devkit-spec/tests/e2e/features/delivery/test_integration.py` (`SPEC-conditional-proposal-prune`).
 
@@ -367,7 +363,7 @@ settled = SettleConflictsUseCase().execute(root)  # SettleResult: settled, unset
 `0` success; `1` a composed handoff that stopped after some effects; `2` refused or failed (nothing was handed
 off). `settle-conflicts` exits `1` when unmerged paths remain (a negative result, not a warning) and `2` when it
 refuses.
-Warnings exit `0` (`1` under `--strict`, which never turns a `2` into a `1`). Every command an advisory or
+Warnings and `--strict` follow `ARCH-08-1-agent-output`. Every command an advisory or
 `[NEXT_CMD: ...]` names is written as the agent runs it, `uv run devkit ...`.
 
 | Code | Level | Class | Condition |
@@ -398,9 +394,8 @@ Warnings exit `0` (`1` under `--strict`, which never turns a `2` into a `1`). Ev
 
 ### 4.9 Composed handoff
 
-The composed handoff runs under the Host authorization `CAP-DLV-proposal-acceptance` 4.5 states: the Host presents
-the effects and receives the user's decision under `ask` before it invokes the CLI, CLI invocation alone does not
-establish approval, and the CLI revalidates its inputs before each mutation.
+The composed handoff runs under the Host authorization and recovery boundaries of `CAP-DLV-proposal-acceptance`
+4.5: it dispatches no worker, creates no pull request and authorizes no final Development integration.
 
 `devkit spec proposal handoff <slug> --effort low|medium|high` validates an already accepted
 proposal on the retained base, creates or validates `dev-<slug>`, runs setup and sync, then performs proposal handoff
@@ -426,17 +421,11 @@ it commits nothing, and its writes are committed with the post-handoff link fixe
 
 The command prints one outcome (`ARCH-08-1-agent-output`):
 `[HANDOFF: PROP-<slug> status=handed_off spec= dir= worktree= effort= authority= commit=]` and its next command.
-Successful Git effects exit `0` (`1` under strict warnings); this is not a final-test pass. A failure after effects
-prints the corresponding `_STOPPED` sentinel, completed effects, next action and errors, exiting `1`. A refusal
-before effects exits `2` with its errors. JSON returns one result or error document.
+Exit codes, `_STOPPED` output and JSON follow the composed acceptance (`CAP-DLV-proposal-acceptance` 4.5).
 
-This composed handoff and `accept-plan --mode accept_and_handoff` read the `proposal-handoff` policy. The plain
-`devkit spec proposal handoff <slug>` in a `dev-<slug>` checkout is the Host-run step after the `proposal-handoff`
-decision and reads no policy itself.
-
-This command does not dispatch a worker, create a pull request or authorize final Development integration. A
-partial result requires Git/worktree inspection; after an already-landed operation, recovery runs only a guarded
-remaining cleanup. `ADR-delivery-approval-and-lifecycle-authority` defines Host authorization and recovery boundaries.
+This composed handoff reads the `proposal-handoff` policy
+(`CAP-DLV-project-policy#decision-boundaries-and-task-intent`); the plain `devkit spec proposal handoff <slug>` in a
+`dev-<slug>` checkout is the Host-run step after that decision and reads no policy itself.
 
 ### 4.10 Settling ID-only conflicts
 

@@ -19,8 +19,8 @@ created_at: 2026-10-13
 
 ## 1. Summary
 
-Sixteen deterministic rules keep the Living Spec and the feature specs consistent: the `docs` bundle ships the eleven
-document rules and the `spec` bundle the five spec lifecycle rules. `devkit sync` deploys them with each bundle's `core`
+Deterministic rules keep the Living Spec and the feature specs consistent: the `docs` bundle ships the document
+rules and the `spec` bundle the spec lifecycle rules. `devkit sync` deploys them with each bundle's `core`
 preset, and devkit's rule engine runs them beside its own rules:
 `devkit rules check` (whole workspace or named targets), `check --staged` (the commit gate), `check --ci --base <ref>`
 and `devkit rules fix`. This capability is the catalog and the contract summary of each rule; the full guide of a rule
@@ -115,18 +115,18 @@ IDs in the Owner column MUST resolve to exactly one indexed document. Missing an
 at their source line. WHEN an Owner names a uniquely resolved alias, the rule MUST report it as fixable and
 `devkit rules fix` MUST replace only the alias ID, preserving backtick or bracket delimiters, whitespace and table
 layout. Empty cells and non-reference text are allowed. The header fixes the Owner column;
-rows may omit trailing cells or have surplus cells without moving that column. There are no mandatory owners,
-glossary indexing or graph edges. Other columns, surrounding prose, legacy tables,
-glossaries outside registered canonical steering directories and other ID-free files are outside the Owner check. Existing prose masking, file targeting,
-exclusions and snapshot cache rules apply.
+rows may omit trailing cells or have surplus cells without moving that column. There are no mandatory owners.
+Other columns, surrounding prose, legacy tables, glossaries outside registered canonical steering directories and
+other ID-free files are outside the Owner check. Prose masking, file targeting, exclusions and snapshot cache rules
+apply.
 
 The steering files (the Markdown files directly in `docs/steering/` or in a registered namespace's
 `docs/packages/<name>/steering/` other than `README.md`, the root and namespace glossaries included; `CAP-DOCS-namespaces` 3.4) are
 a second ID-free input: every backticked full ID in their visible text MUST resolve to exactly one indexed
 document, and one naming an alias is reported as fixable with `` <alias> is an alias of <ID>; name `<ID>` ``.
 WHEN a steering code-span alias resolves uniquely, `devkit rules fix` MUST replace only its ID with the canonical ID.
-An ID the Owner check already examined in the same file and line is not reported again. No indexing or graph edges.
-The fix MUST retain existing masking, targeting and exclusion boundaries; missing or ambiguous references stay
+An ID the Owner check already examined in the same file and line is not reported again.
+The fix MUST keep the masking, targeting and exclusion boundaries; missing or ambiguous references stay
 unchanged. A second fix MUST change no file.
 
 The quick references are a third ID-free input: the Markdown files the rule setting `quick_references` matches
@@ -138,7 +138,8 @@ document's alias is reported as `` <alias> is an alias of <ID>; reference `<ID>`
 fix` rewrites the code span to the canonical ID and nothing else in the file. A matching file that is an indexed
 document is checked once, as a document; a steering file keeps the steering check. Only targeted files are reported
 or rewritten (`[rules] exclude` applies); the rule keeps `inputs` unset, so a run targeting a quick reference
-evaluates it. No indexing or graph edges; plain-text IDs and feedback `target` fields are not checked.
+evaluates it. Plain-text IDs and feedback `target` fields are not checked. None of the three ID-free inputs (glossary
+Owners, steering files, quick references) is indexed or adds graph edges.
 
 - MUST report: a relation field of the wrong shape, a value that is not a full ID, or an ID of the wrong kind
   (`usecases`, `related_usecases` take `UC`; `capabilities`, `related_capabilities` take `CAP`; `spec` takes `SPEC`;
@@ -508,6 +509,15 @@ is classified with a reason, per item, so that it stops warning while every othe
 6. **Partial history**: The rule MUST allow a wholly superseded ADR to retain earlier reciprocal partial pointers.
    Otherwise a partial-pointer owner MUST stay accepted. Pointer scanning masks code fences, indented code,
    comments, escapes and struck-out text, using the shared visible-prose scanner.
+7. **Statement presence**: WHEN an ADR or PADR lists a resolving non-superseded ADR in `supersedes`, the rule MUST
+   report a missing statement at that field. Aliases resolve canonically.
+8. **Statement shape**: the rule MUST report stray, duplicated or empty statements at their statement line as
+   non-fixable errors. Visible source is read through the common reader of `CAP-DOCS-document-model`.
+9. **Pointer text**: WHEN a non-superseded earlier ADR has pointers naming its superseder but none repeats the
+   statement's source text after collapsing whitespace, the rule MUST report one non-fixable error per pair at the
+   earlier ADR's first such pointer if targeted, else at the statement. Earlier-only targeting follows its named
+   superseder. Missing pointers retain the existing metadata finding without a pointer-text error. PADRs and
+   superseded targets are exempt from pointer-text checks.
 
 The rule is deployed with `docs:core`, phase linter and severity error. It has no rule-specific settings.
 Review determines whether the replacement actually covers all or part of an ADR; the rule checks recorded
@@ -542,16 +552,6 @@ integration (`ADR-rule-markers`, `ADR-bare-planned-markers`).
    commit gate and CI never run it, and a project without the spec bundle gets none of these notices.
 
 ## 4. Interfaces & Data Contracts
-
-7. **Statement presence**: WHEN an ADR or PADR lists a resolving non-superseded ADR in `supersedes`, the rule MUST
-   report a missing statement at that field. Aliases resolve canonically.
-8. **Statement shape**: the rule MUST report stray, duplicated or empty statements at their statement line as
-   non-fixable errors. Visible source is read through the common reader of `CAP-DOCS-document-model`.
-9. **Pointer text**: WHEN a non-superseded earlier ADR has pointers naming its superseder but none repeats the
-   statement's source text after collapsing whitespace, the rule MUST report one non-fixable error per pair at the
-   earlier ADR's first such pointer if targeted, else at the statement. Earlier-only targeting follows its named
-   superseder. Missing pointers retain the existing metadata finding without a pointer-text error. PADRs and
-   superseded targets are exempt from pointer-text checks.
 
 ### 4.1 Commands (devkit's)
 
@@ -628,7 +628,7 @@ Milestone membership is a scalar existing MS ID on proposal anchors only; legacy
 
 ## Lifecycle applicability during adaptive development
 
-The eleven docs rules keep their existing judgments under both approaches. In adaptive development, the five spec lifecycle
+The docs rules judge the same under both approaches. In adaptive development, the spec lifecycle
 rules (`task-coverage`, `spec-lifecycle`, `spec-progress`, `reconcile-contract`, `proposal-boundaries`) apply to explicitly
 SDD workflow-bound ownership, including prior snapshot anchors for changed/deleted bindings and companions.
 Unbound current adaptive-development documents acquire no SDD lifecycle obligation. A rule with no applicable retained Unit
@@ -663,7 +663,7 @@ never move files.
 RULE-spec-format requires nonempty string metadata, the Living Spec status of
 `CAP-GOV-spec-rules#living-spec-status-values`, double-quoted summary and
 rejects reserved/inapplicable role fields, including `area` on an operations document; parent-owned support, valid
-or not, is outside its scope and fix, so it never receives an ID. DOMAIN/OPS entrypoints are rejected; DESIGN paths receive the existing
-liveness and snapshot deletion checks. RULE-document-reference checks the three typed related_* role lists,
-including canonical-target duplicates and alias rewriting. RULE-document-summary applies the existing English and
+or not, is outside its scope and fix, so it never receives an ID. DOMAIN/OPS entrypoints are rejected; DESIGN paths receive the
+liveness and snapshot deletion checks of other entrypoints. RULE-document-reference checks the three typed related_* role lists,
+including canonical-target duplicates and alias rewriting. RULE-document-summary applies its English and
 length checks. Retired role nodes remain checked; semantic ownership and ordinary artifact/source links are reviewed.

@@ -33,9 +33,9 @@ Choices inside the agreed scope, each with its reason:
 2. **Pinned tests.** In wave 1 a leaf reports, never edits, a test that pins a phrase it moved or reworded, unless
    the test file is in its own boundary; the orchestrator applies the test edit after the leaves stop, keeps or
    strengthens the assertion and records the file as a scope extension of the owning task.
-3. **Pointers.** A moved bundle section leaves its heading with a one-line pointer naming the new reference and its
-   read condition, so older anchors still land on the pointer; inbound links are rewritten to the new file. A moved
-   capability section leaves a one-line pointer to the new canonical ID. No stub file is created.
+3. **Pointers.** A moved bundle section leaves a one-line pointer naming the new reference and its read condition,
+   not a stub section; every inbound link, heading citation and anchor is rewritten to the new file in the same
+   wave. A moved capability section leaves a one-line pointer to the new canonical ID. No stub file is created.
 4. **New capabilities.** SP1 creates `docs/capabilities/documents/CAP-DOCS-docs-bundle.md` (documents area) and SP4
    `docs/capabilities/delivery/CAP-DLV-backlog-and-milestones.md` (delivery area, a new document because
    `CAP-DLV-proposal-planning` already exceeds 400 lines). Each takes the capability template frontmatter,
@@ -48,7 +48,7 @@ Choices inside the agreed scope, each with its reason:
 6. **DB3 option B**: `capability-writing` and the capability template gain the missing slug steps (U+2019 and other
    non-ASCII characters dropped, `-` trimmed at both ends).
 7. **BS6**: the rejection procedure moves to the `spec` skill's `references/proposal-rejection.md`; the `sdd-proposal`
-   Gate rules keep a pointer, so advisory texts outside the write scope that name "sdd-proposal Gate rules"
+   Gate rules keep a one-line pointer, so advisory texts outside the write scope that name "sdd-proposal Gate rules"
    (`proposals/usecases/accept.py`) still resolve. The `SPEC_PROPOSAL_REJECTED_PENDING` advisory names the new
    reference.
 

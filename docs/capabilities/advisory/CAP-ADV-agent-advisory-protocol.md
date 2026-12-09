@@ -286,17 +286,4 @@ are resolved on every check. No final declarations or violations are persisted.
 **Cache transparency**: WHEN the uniqueness rule uses persisted extraction, it MUST preserve the cache-disabled
 findings, locations, ordering, severity and target filtering.
 `packages/devkit-dist/src/devkit_dist/bundles/advisory/bundle/rules/unique_code/tests/test_rule.py`.
-Malformed records cause re-extraction. This changes neither the public `devkit.advisory` API nor advisory output.
-
-## 11. Authoring Checklist
-
-When writing an advisory in any language or rule format:
-
-- [ ] **Level**: Did the operation fail or refuse (`ERROR`), succeed with something the user must learn (`WARNING`), or succeed with something worth knowing (`NOTICE`)? Would a log line do?
-- [ ] **Headline**: Does `code` uniquely identify the condition without string matching (in Python, `RULE-advisory-unique-code` refuses two unrelated classes declaring one code)? Is the message one concise sentence?
-- [ ] **`[ACTION]`**: For an error, does the derived mode match the intended directive and distinguish a blind retry from a corrected rerun?
-- [ ] **`[TARGET]`**: Does it point to the exact file path, flag name, or line?
-- [ ] **`[FIX]`**: If remediation is possible, is it exact and copy-pasteable?
-- [ ] **`[REPORT]`**: If the user must decide or learn something, is the question or summary clear?
-- [ ] **Brief**: Is a notice without `[ACTION]` self-explanatory and free of `fix`?
-- [ ] **Wording**: Is every directive deterministic, with no "likely" or "might"?
+Malformed records cause re-extraction.

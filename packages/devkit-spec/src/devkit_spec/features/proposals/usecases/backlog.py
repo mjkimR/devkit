@@ -1,4 +1,4 @@
-"""Backlog guard: Backlog changes only a draft proposal whose Planning has not started (01 §5.1).
+"""Backlog guard: Backlog changes only a draft proposal whose Planning has not started.
 
 Planning runs on ``plan-<slug>``; while that branch exists (locally or fetched from a remote) the proposal is
 reviewed there, and Backlog must not edit, split or delete the base's copy. Backlog edits proposals by hand, so the

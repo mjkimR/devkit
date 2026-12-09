@@ -15,8 +15,8 @@ and buries the steps that matter. The rule warns when a skill or playbook Markdo
 ## 2. Cause of Violation
 
 - A file is larger than `max_bytes` UTF-8 bytes (default 12288): `File has <n> bytes; effective max_bytes is <max>`.
-  The default is 12 KiB. The whole file counts, including YAML frontmatter, comments and whitespace; each
-  supporting Markdown file is measured separately, not summed with `SKILL.md`.
+  The whole file counts, including YAML frontmatter, comments and whitespace; each supporting Markdown file is
+  measured separately, not summed with `SKILL.md`.
 
 ## 3. Remediation
 

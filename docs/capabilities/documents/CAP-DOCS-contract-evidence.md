@@ -23,15 +23,16 @@ writes the collected markers as an index when asked, with the invalid arguments 
 builds its report from that index alone, warning about each invalid argument (`ADR-contract-marker-plugin`,
 `ADR-collected-rule-evidence`). A rule's status is computed on every call from its in-text marker and its collected
 tests, never stored (`ADR-computed-rule-status`): `linked` when a counted test names it and `unlinked` otherwise,
-which proves a link, never verification, and `devkit docs show` assembles one rule's status, the decisions it cites,
-its entrypoints, its tests and its text (`ADR-rule-show`); it also takes Living Spec document IDs and reports the
-active proposals and specs targeting each named document and each rule's capability (`ADR-active-work-overlay`). Missing evidence and every status are data: no check
-blocks a rule without tests. A suite pytest does not collect counts through evidence sources: commands the
-project declares that write the index format, which devkit validates and merges with the pytest collection
-(`ADR-external-evidence-sources`). A source that declares the capabilities its tests name runs only for a selection
-holding one of them (`ADR-scoped-evidence-sources`); a source that cannot run on this host is reported unavailable and
-the rules it alone could link have no status, an invalid key it writes is dropped with a warning, and a broken source
-fails the report (`ADR-unavailable-evidence-source`, `ADR-warning-source-keys`, `ADR-evidence-source-failure`).
+which proves a link, never verification. `devkit docs show` assembles one rule's status, cited decisions,
+entrypoints, tests and text (`ADR-rule-show`), and for a Living Spec document ID the active proposals and specs
+targeting it and each rule's capability (`ADR-active-work-overlay`). Missing evidence and every status are data: no
+check blocks a rule without tests. A suite pytest does not collect counts through declared evidence sources, commands
+writing the index format that devkit validates and merges with the pytest collection (`ADR-external-evidence-sources`);
+a source declaring the capabilities its tests name runs only for a selection holding one
+(`ADR-scoped-evidence-sources`).
+A source that cannot run on this host is reported unavailable and the rules only it could link have no status, an
+invalid key it writes is dropped with a warning, and a broken source fails the report
+(`ADR-unavailable-evidence-source`, `ADR-warning-source-keys`, `ADR-evidence-source-failure`).
 
 ## 2. Scope & Boundary
 

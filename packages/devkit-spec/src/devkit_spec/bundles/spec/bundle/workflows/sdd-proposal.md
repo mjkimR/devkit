@@ -52,7 +52,7 @@ stages:
     human_gate: plan-accept
     entry: [anchor-exists]
     # Asked for a proposal in review, or for an eligible draft once `devkit spec proposal accept --direct` wrote
-    # accepted (a direct acceptance); never for a rejected one (01 §4.4, §6.2). A rejection deletes the draft on the
+    # accepted (a direct acceptance); never for a rejected one. A rejection deletes the draft on the
     # base and discards plan-<slug> unmerged; a legacy rejected proposal leaves this exit unmet until it is removed.
     exit: [frontmatter(proposal.md status reviewing|accepted)]
     artifacts: ["proposal.md with status accepted and the recorded gate:plan-accept"]
@@ -70,8 +70,8 @@ stages:
     skills: [spec, spec-next]
     role: developer
     isolation: none
-    # No return to direction-handoff: Development never returns to Planning (01 §4.7). A premise of the accepted
-    # proposal that no longer holds is a problem, then a close (01 §7.3, §7.4), never a change of the proposal.
+    # No return to direction-handoff: Development never returns to Planning. A premise of the accepted
+    # proposal that no longer holds is a problem, then a close, never a change of the proposal.
     returns: []
   - id: exception
     name: Exception
@@ -91,7 +91,7 @@ stages:
 
 The direction must be decided first: options are explored and compared in a proposal bundle `docs/proposals/PROP-<slug>/` (anchor `proposal.md`, created in Backlog with `devkit spec proposal new <slug>`, which binds it to this workflow) before any spec exists. The criterion is what must be decided before implementation, not size. The workflow ends at handoff: `devkit spec proposal handoff <slug>` moves the accepted proposal into a new spec bundle `specs/<YYYY-MM>/<YYYYMMDD>-<slug>/` bound to `sdd-spec-<task_kind>` (the proposal's `task_kind`, `feature` or `bugfix`, confirmed at `plan-accept`), after which that workflow's stages and gates apply. A team review (a PR on the Planning branch with assigned reviewers) is this depth plus PR policy, not a separate workflow.
 
-The frontmatter is the only stage definition (`devkit workflow show --unit <dir>`); `devkit workflow next --unit docs/proposals/PROP-<slug>` names the current stage. This document keeps only the rules the schema cannot express.
+The frontmatter is the only stage definition (`devkit workflow show --unit <dir>`); `devkit workflow next --unit docs/proposals/PROP-<slug>` names the current stage.
 
 | proposal `status` | stage | who changes it |
 | --- | --- | --- |

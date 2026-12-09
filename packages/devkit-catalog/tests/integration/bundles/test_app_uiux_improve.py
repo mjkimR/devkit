@@ -217,8 +217,14 @@ def test_framing_is_proportionate_and_reads_ooux_documents_only_where_present() 
     assert_rule(guidance, "readable contrast")
     assert_rule(guidance, "consistent scale")
     assert_rule(guidance, "decorative gradient", "nested container", "purpose")
-    assert_rule(guidance, "empty, loading and error states")
+    assert_rule(guidance, "empty, loading, error and success states")
     assert_rule(guidance, "copies none of its text")
+    assert_rule(guidance, "license", "retain required attribution")
+    # The source list lives in the human guide; the agent-read guidance keeps only the originality statement.
+    guide = (BUNDLE / "README.md").read_text()
+    assert_rule(guide, "written originally", "not copied instructions or evidence of effectiveness")
+    for source in ("agency-agents", "github.com/pbakaus/impeccable", "object-oriented ux", "claude-cookbooks"):
+        assert source in guide.lower()
     for path in SKILL.rglob("*.md"):
         text = path.read_text().lower()
         assert "namespace" not in text, path
@@ -391,11 +397,16 @@ def test_usage_guide_stays_a_human_document_outside_agent_assets(tmp_path: Path)
 
 @pytest.mark.contract("CAP-DLV-uiux-improvement#verification")
 def test_verification_targets_the_changed_branch_and_qualifies_mocks() -> None:  # hygiene AC-01
-    for text in ((SKILL / "SKILL.md").read_text(), (SKILL / "references/design-guidance.md").read_text()):
-        assert_rule(text, "local branch build", "before and after", "same representative task", "data")
-        assert_rule(text, "deployed", "baseline", "repeatable mocked backend")
-        assert_rule(text, "re-runnable", "capture", "before and after")
-        assert_rule(text, "mocked coverage as mocked", "not an end-to-end check", "live coverage")
+    text = (SKILL / "SKILL.md").read_text()
+    assert_rule(text, "local branch build", "before and after", "same representative task", "data")
+    assert_rule(text, "deployed", "baseline", "repeatable mocked backend")
+    assert_rule(text, "re-runnable", "capture", "before and after")
+    assert_rule(text, "mocked coverage as mocked", "not an end-to-end check", "live coverage")
+    # The design guidance defers verification to the entry's steps instead of restating it.
+    guidance = (SKILL / "references/design-guidance.md").read_text()
+    assert_rule(
+        guidance, "verify as `skill.md` steps 2 and 8 direct", "screenshot review does not establish interaction"
+    )
     guide = (BUNDLE / "README.md").read_text()
     assert_rule(guide, "changed local branch build", "before and after", "same representative task and data")
     assert_rule(guide, "repeatable mocks", "not an end-to-end check")

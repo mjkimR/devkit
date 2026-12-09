@@ -99,15 +99,12 @@ without a subcommand.
 
 ### 4.3 Shared Options
 
-Every subcommand (through `workspace_option`, `FORMAT_OPTION` and `boundary`):
+Every subcommand (through `workspace_option`, `FORMAT_OPTION` and `boundary`) takes `--format text|json` and the
+output options `-q`, `-v` and `--strict` of `ARCH-08-1-agent-output` (sections 4 and 6), plus:
 
 | Option | Meaning |
 | --- | --- |
 | `-w/--workspace-root DIR` | Workspace root (default: the devkit project containing the current directory). Paths in output are relative to it. |
-| `--format text\|json` | Sentinel lines (default) or one JSON object. |
-| `-q/--quiet` | Hide `[NOTICE]` blocks on stderr (or `DEVKIT_QUIET=1`). |
-| `-v/--verbose` | Also print `[INFO]` log lines on stderr (or `DEVKIT_VERBOSE=1`). |
-| `--strict` | Exit `1` when a warning was reported (or `DEVKIT_STRICT=1`). |
 
 From a subdirectory, `devkit spec wave check --unit specs/example -w /work/project --format json` reads
 `/work/project/specs/example/tasks.md`. Its success object contains only `status`; its failure object contains
@@ -115,13 +112,9 @@ only `error`. `CAP-DLV-spec-bundles` owns the task grammar and the full output c
 
 ### 4.4 Sentinel Encoding
 
-A sentinel is `[KIND: <positional> key=value ...]`, or `[KIND: key=value ...]` without a positional value. A value
-is printed as:
-
-- `-` when it is empty or absent (`None`, `""`);
-- `yes` / `no` for a boolean;
-- bare when it has no whitespace, `"`, `[`, `]`, `=` or backslash;
-- otherwise a JSON string (`setup="uv sync"`), non-ASCII kept.
+A sentinel is `[KIND: <positional> key=value ...]`, or `[KIND: key=value ...]` without a positional value. Values
+are encoded as `ARCH-08-1-agent-output` section 3 states (`-` when empty, `yes`/`no`, bare or a JSON string such as
+`setup="uv sync"`), non-ASCII kept.
 
 ### 4.5 Paging
 
@@ -141,10 +134,10 @@ On `list`, `[PAGE: ...]` adds `hidden`, the count of historical documents the se
 
 ### 4.6 JSON and Errors
 
-Under `--format json` stdout carries exactly one object: the command's result with its `notices` (each
-`notice.to_dict()`), or, when the command fails, `{"error": {...}}` with the warnings and notices reported before it
-under `notices`. A command that reports a result and errors together (`resolve` with unresolved IDs,
-`scope sweep`) puts the errors under `errors` in its result object instead. In text mode the error block goes to stderr.
+JSON output, including the `{"error": {...}}` object of a failed command, follows section 4 of
+`ARCH-08-1-agent-output`. A command that reports a result and errors together (`resolve` with unresolved IDs,
+`scope sweep`) puts the errors under `errors` in its result object instead of failing. In text mode the error block
+goes to stderr.
 
 ### 4.7 Exit Codes
 

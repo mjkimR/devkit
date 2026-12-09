@@ -85,15 +85,13 @@ See `CAP-HOST-lifecycle-observation`.
      `ORPHAN_LEFT` warning naming it; the user deletes or moves it. From the next sync on, an orphan under
      `.devkit/managed/` is a stray file.
    - Sync MUST delete only files byte-for-byte identical to their recorded signature.
-6. **Host guidance block (root `AGENTS.md`)**: the
-   `ARCH-08-2-resource-taxonomy` between `<!-- DEVKIT:START -->`
-   and `<!-- DEVKIT:END -->`.
+6. **Host guidance block (root `AGENTS.md`)**: the host guidance block (`ARCH-08-2-resource-taxonomy`) between
+   `<!-- DEVKIT:START -->` and `<!-- DEVKIT:END -->`.
    - Content: the installed bundle inventory and a `devkit get-context` rule naming only bundles with context
      sources (`CAP-DIST-context-and-playbooks`), the rule against
      editing managed and projected files, then the selected `guidance` fragments ordered by bundle name and asset id; deterministic for a given
      selection, source content and template inputs. A project MUST change a fragment with `devkit override create <bundle>:<asset>`, never inside
-     the markers. Ordinary overridden instructions are cited by their override paths; template instructions are cited
-     by their rendered managed `.md` paths, including when their raw `.md.jinja` source is overridden.
+     the markers. Instructions are cited by the path agents read (§3).
    - Context requirement: WHEN selected bundles have no context sources, the block MUST state that no automatic
      bundle context load is required. Mixed selections name only required bundles for loading, once per agent
      context and again after context loss. WHEN a selected skill of a bundle named in that context line sets
@@ -154,9 +152,14 @@ An override customizes an upstream asset without a fork. It is a set of complete
 and upstream line shifts cannot make them fail to apply.
 
 Template overrides keep raw `.md.jinja` sources and baselines at the original bundle-relative paths. The sync
-renders the effective source into managed `.md` output; guidance and `get-context` cite that rendered file, whose
-final bytes MUST match the canonical receipt or validated local render ledger. Changes to a raw template require a sync before consumers read their effect.
-Raw-source override digests and upstream drift checks remain independent of template inputs and final output hashes.
+chooses the upstream or override source, renders and validates it into managed `.md` output; receipt asset paths,
+guidance, `get-context` and role contract citations name that rendered file, also when the raw source is
+overridden, and its final bytes MUST match the canonical receipt or validated local render ledger. Raw override
+provenance is recorded separately. Skill entry and supporting Markdown templates follow the same contract; native
+skill projections receive rendered filenames and contents. A non-template override keeps its override path and
+ownership: it is cited by that path. Changes to a raw template or its variables require a sync before consumers read
+their effect. Raw-source override digests and upstream drift checks remain independent of template inputs and final
+output hashes.
 
 ### Creating an Override
 
@@ -263,19 +266,12 @@ guidance, seeds and shared config MUST stay canonical; see `CAP-DIST-sync-and-tr
 ## Presentation preference ownership
 
 `presentation.language` belongs to shared configuration with an optional ignored checkout-local override, using
-the same copy-and-diverge worktree semantics as other allowed local preferences. Core owns validation, exact
-`auto/en/ko` resolution, unsupported-string English fallback with a visible `PRESENTATION_LANGUAGE_UNSUPPORTED`
-warning, and source metadata; see `CAP-DIST-sync-and-transactions`.
+the same copy-and-diverge worktree semantics as other allowed local preferences. Core owns its validation,
+resolution, fallback warning, source metadata and precedence (`CAP-DIST-sync-and-transactions`).
 Canonical asset planning MUST use shared preferences; eligible personal rendering uses effective preferences and local
 ledger evidence. The preference MUST NOT authorize a tracked output write, a forbidden asset difference or execution.
-Explicit bundle-variable values MUST override inherited presentation defaults, regardless of which layer supplied them.
 
 ## Generated Snapshot Sources and Overrides
 
-`CAP-DIST-in-repo-bundles` owns generated snapshot sources inside local content packages.
-WHEN refresh encounters authored snapshot changes, it MUST refuse rather than adopt or overwrite them; consumer
-adaptations SHOULD use project overrides. Snapshot operations MUST NOT edit config, dependency metadata, lock,
-receipt, projections, overrides or Git. Later ordinary sync retains existing override preservation and drift notices.
-Hand-authored local bundles keep their source-edit lifecycle; generated snapshots use explicit upstream refresh.
-Tests: packages/devkit-dist/tests/integration/features/distribution/test_snapshots.py and
-packages/devkit-dist/tests/e2e/cli/test_snapshots.py.
+`CAP-DIST-in-repo-bundles` §7 owns generated snapshot sources inside local content packages, their boundary with
+project overrides and what snapshot operations may write.

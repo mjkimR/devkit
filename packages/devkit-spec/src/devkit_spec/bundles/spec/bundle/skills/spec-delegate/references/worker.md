@@ -38,7 +38,7 @@ The range from `<accepted>` to the returned final HEAD `<returned>` (the commit 
 - `checks.scope_extensions` must pass with the additive top-level list. It checks structural annotation/record/task/
   AC agreement and recognizable protected trees, not semantic adjacency or custom protected paths. Inspect remains
   optional locally and in cloud; no Hub invocation is promised. Validate evidence before an explicit scope override,
-  then include admitted extensions in the complete scope: `--scope`/`--scope-file` still replace it, never union it.
+  then include admitted extensions in the complete scope.
 - The worktree is clean.
 - The unit's checks pass on `<returned>`, confirmed by CI or a rerun; for a run that stopped on a problem, validate its paths only.
 - Each `(sync output)` entry the sequential boundaries or wave handoffs in `tasks.md` gained between `<accepted>` and `<returned>` passes only when you confirm all of these (`devkit spec worker inspect` derives its scope from `_Boundary:` at `<returned>`, so its scope pass is no evidence for that entry):

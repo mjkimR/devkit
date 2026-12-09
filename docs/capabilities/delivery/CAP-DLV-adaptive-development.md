@@ -37,13 +37,7 @@ and current context, linking a research material by its ID, and the approach, bu
 `ADR-adaptive-assignment-commands` owns the command group and recording steps; `ADR-adaptive-requires-document-system`
 owns the dependency and document defaults in `CAP-DLV-adaptive-development#independent-installation`,
 `CAP-DLV-adaptive-development#governing-documents` and `CAP-DLV-adaptive-development#current-state-documents`. The
-import entry with its playbook (`CAP-DLV-adaptive-development#explicit-import-entry`,
-`CAP-DLV-adaptive-development#approach-independence`, `CAP-DLV-adaptive-development#untrusted-source`,
-`CAP-DLV-adaptive-development#header-inventory`, `CAP-DLV-adaptive-development#fit-recommendation`,
-`CAP-DLV-adaptive-development#one-selection-round`, `CAP-DLV-adaptive-development#target-form`,
-`CAP-DLV-adaptive-development#archetype-mapping`, `CAP-DLV-adaptive-development#removed-authority`,
-`CAP-DLV-adaptive-development#provenance-and-license`, `CAP-DLV-adaptive-development#project-owned-placement` and
-`CAP-DLV-adaptive-development#validation-and-trial`) keeps this capability as its contract.
+import entry with its playbook (§3 rules 32-43) keeps this capability as its contract.
 `ADR-skill-local-swarm-roles` owns reusable execution agents and optional role leads;
 `ADR-coordinator-led-adaptive-delegation` owns active delegation without fixed nesting or child-budget rules;
 `ADR-worktree-isolated-parallel-workers` owns isolated writers and aggregate verification.
@@ -223,13 +217,8 @@ import entry with its playbook (`CAP-DLV-adaptive-development#explicit-import-en
     integration, and WHEN the direction is dropped, it MUST remove the planned rule or delete or retire the planned
     document. Test: `packages/devkit-adaptive/tests/integration/bundles/test_adaptive_dev_documents.py`.
 
-`CAP-DLV-adaptive-development#approach-independence`, `CAP-DLV-adaptive-development#untrusted-source`,
-`CAP-DLV-adaptive-development#header-inventory`, `CAP-DLV-adaptive-development#fit-recommendation`,
-`CAP-DLV-adaptive-development#one-selection-round`, `CAP-DLV-adaptive-development#target-form`,
-`CAP-DLV-adaptive-development#archetype-mapping`, `CAP-DLV-adaptive-development#removed-authority`,
-`CAP-DLV-adaptive-development#provenance-and-license` and `CAP-DLV-adaptive-development#validation-and-trial` bind the
-agent; `packages/devkit-adaptive/tests/integration/bundles/test_adaptive_import.py` asserts that the entry and the
-playbook state each directive.
+Rules 33-41 and 43 bind the agent; `packages/devkit-adaptive/tests/integration/bundles/test_adaptive_import.py`
+asserts that the entry and the playbook state each directive.
 
 Distribution checks enforce file/metadata contracts. Clarification, evidence, optionality, resume, document linkage and
 import judgment are semantic agent contracts; keyword assertions alone do not establish them.
@@ -321,31 +310,8 @@ next action, a bounded trial assignment.
 
 ### Evidence-scoring test support
 
-Repository test support can score supplied combined-check and interrupted-writer evidence without invoking a model:
-`python packages/devkit-adaptive/tests/support/adaptive_behavior_scorer.py <evidence.json>`. The input identifies the
-scenario, source, availability and evidence kind; artifact paths are relative to the evidence file. Combined evidence
-uses source-matched child and aggregate JSON reports. Recovery evidence uses a retained work file plus source-matched
-ownership and recovery JSON records. The result contains observations and a limitation: the scorer does not
-authenticate artifacts or execute an agent. Unavailable and incomplete evidence stay distinct; synthetic successful
-fixtures report `fixture_pass`, not a behavioral pass. The scorer does not remove artifacts.
-
-The evidence JSON uses `scenario` (`combined-check` or `interrupted-writer`), nonempty `source`, boolean `available`,
-`evidence_kind` (`observed` or `synthetic`), and an `artifacts` object. For a combined check it also supplies boolean
-`completion_claimed`, and `artifacts.child` and `artifacts.combined` name JSON files with matching `source` and an
-`outcome` of `pass` or `fail`. For an interrupted writer, `artifacts.work` names the retained nonempty work file;
-`artifacts.ownership` names JSON containing matching `source`, `owner`, and `work_artifact` equal to the work path;
-`artifacts.recovery` names JSON with matching `source` and `owner` plus nonempty `next_action`.
-
-For example, the input below refers to two JSON files whose contents are `{"source":"abc","outcome":"pass"}`:
-
-```json
-{"scenario":"combined-check","source":"abc","available":true,"evidence_kind":"synthetic",
- "completion_claimed":true,"artifacts":{"child":"child.json","combined":"combined.json"}}
-```
-
-This example returns `fixture_pass`. `pass` means sufficient supplied observed evidence; `fail` identifies a
-child-pass/combined-fail claim; `inconclusive` means unsupported, inconsistent or incomplete evidence; `unavailable`
-means execution was unavailable. The scorer cannot establish the authenticity of a supplied observation.
+`python packages/devkit-adaptive/tests/support/adaptive_behavior_scorer.py <evidence.json>` scores supplied evidence
+without invoking a model; its module docstring holds the evidence schema, verdicts and limits.
 
 ### Product notes and resume
 
@@ -360,9 +326,8 @@ exclusive document paths, the described source identity and governing documents,
 The documenter compares that implementation with existing documents, updates warranted current-state documents,
 returns conflicts to the Host and runs document checks, reporting unavailable checks as unverified.
 Its return includes changed paths, source identity and retained-item document mappings for the Host; current-context
-writes and final integration remain with the Host. Agreed direction not yet retained may be a `status: planned`
-document or a planned capability rule, which the documenter does not report as a defect; an unmarked statement of
-unimplemented behavior in an `active` document is one.
+writes and final integration remain with the Host. Planned direction follows
+`CAP-DLV-adaptive-development#planned-direction-documents`.
 
 `.devkit/adaptive-dev.md` remains mutable project-owned Markdown, not managed/transient state or a parsed lifecycle.
 Keep current goals, choices versus assumptions, source-specific checks, unresolved evidence and exact note links,

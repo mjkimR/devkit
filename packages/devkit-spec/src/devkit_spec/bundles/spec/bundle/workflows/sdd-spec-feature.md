@@ -143,7 +143,7 @@ stages:
 
 New or changed behavior whose direction is clear but whose contract (behavior, interface) must be fixed before implementation. Inline Planning creates the spec bundle `specs/<YYYY-MM>/<YYYYMMDD>-<slug>/` with `devkit spec new <slug>` on the activity branch `dev-<slug>` (the `SPEC-<slug>`, `PLAN-<slug>` and `TASKS-<slug>` skeletons, `spec.md` bound to this workflow); that state is the input of Development. A `proposal`-depth task arrives through workflow `sdd-proposal` and `devkit spec proposal handoff` (proposal `task_kind: feature`). Living Spec changes land in the same integration unit before merge.
 
-The frontmatter is the only stage definition (`devkit workflow show --unit <dir>`); `devkit workflow next --unit <dir>` names the current stage, what is unmet and the skill to open. This document keeps only the rules the schema cannot express.
+The frontmatter is the only stage definition (`devkit workflow show --unit <dir>`); `devkit workflow next --unit <dir>` names the current stage, what is unmet and the skill to open.
 
 ## Development runs on the agreed intent
 

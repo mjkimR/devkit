@@ -101,9 +101,8 @@ creates one without a proposal, writing the document IDs the spec rules expect (
 
 `spec new` also registers the created bundle in the work-scope registry when invoked in a linked worktree.
 The JSON result includes `scope` (or `null`) and primary creation notices; text includes a
-`SCOPE` sentinel on successful registration. Automatic registration failures leave the created bundle intact,
-produce only verbose diagnostics and preserve primary output and exit codes, including `--strict`. They create no
-worker registration/update/ACK obligation (CAP-COLL-work-scope-registry). The pure `create_spec` operation
+`SCOPE` sentinel on successful registration. Registration is best effort and leaves the created bundle intact
+(`CAP-COLL-work-scope-registry` §4.6). The pure `create_spec` operation
 continues to create and bind only; delivery owns the composed operation.
 
 ### 4.1 Command
@@ -309,5 +308,5 @@ corrective action to stderr. JSON mode writes one stdout object with the sole ke
 ## Approach precondition
 
 WHILE the common approach is `adaptive-dev`, `devkit spec new` and its public creation operation MUST refuse before
-writing with `SPEC_LIFECYCLE_INACTIVE`. Existing document lookup is unaffected. The common configuration owner is
-`CAP-DIST-sync-and-transactions`; lifecycle applicability is `CAP-DLV-delivery-workflows`.
+writing with `SPEC_LIFECYCLE_INACTIVE`. The common configuration owner is `CAP-DIST-sync-and-transactions`;
+lifecycle applicability is `CAP-DLV-delivery-workflows`.

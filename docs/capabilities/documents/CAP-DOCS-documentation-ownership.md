@@ -118,5 +118,4 @@ unless transferred explicitly under §3.1.
 The docs bundle supplies the templates and writing instructions. Formal nodes participate directly
 in index/list/search/resolve/refs with `CAP-DOCS-document-model` identity and typed relation rules. Semantic ownership,
 source agreement and ordinary artifact/source link destinations are Review only; applicable structural rules do
-not prove those semantic or ordinary-link properties. `ADR-formal-role-document-identities` defines the schema and
-`ADR-area-scoped-design-bundles` the design and domain paths.
+not prove those semantic or ordinary-link properties.

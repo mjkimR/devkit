@@ -20,7 +20,7 @@ The devkit-agt command family identifies inspected content, freezes run evidence
 
 ## 2. Scope & Boundary
 
-- **In-Scope**: local run capture, evidence freezing, dedicated history initialization, atomic publication, amendments and retrieval for explicitly requested companion runs of four maintenance playbooks.
+- **In-Scope**: local run capture, evidence freezing, dedicated history initialization, atomic publication, amendments and retrieval for explicitly requested companion runs of the `weekly-report`, `drift-reconciliation`, `review-refactor` and `performance-pass` maintenance playbooks.
 - **Out-of-Scope**: scheduling and GitHub authentication (external systems), code integration (`CAP-DLV-delivery-workflows`), shared artifacts (`CAP-COLL-shared-artifacts`), retention cleanup and a web viewer.
 
 ## 3. Business Rules & Policies
@@ -39,7 +39,7 @@ The devkit-agt command family identifies inspected content, freezes run evidence
 12. **Agent output**: commands MUST follow `ARCH-08-1-agent-output`: sentinel facts or one JSON result, with the shared CLI boundary handling errors. Tests: `packages/devkit/tests/integration/features/maintenance_history/test_cli.py`.
 
 13. **Opt-in composition**: the agent MUST invoke history commands only when the user explicitly requests a history run; command installation and playbook invocation alone grant no opt-in and trigger no recurring offer. Tests: `packages/devkit-catalog/tests/integration/bundles/test_maintenance_history.py`.
-14. **Independent defaults**: the four default maintenance playbooks MUST retain their report, outcome and completion procedures independently of history availability; frozen evidence and amendments apply only to the opted-in history run (`ADR-opt-in-maintenance-history`). Tests: `packages/devkit-catalog/tests/integration/bundles/test_maintenance_history.py`.
+14. **Independent defaults**: the four default maintenance playbooks of §2 MUST retain their report, outcome and completion procedures independently of history availability; frozen evidence and amendments apply only to the opted-in history run (`ADR-opt-in-maintenance-history`). Tests: `packages/devkit-catalog/tests/integration/bundles/test_maintenance_history.py`.
 
 ## 4. Interfaces & Data Contracts
 

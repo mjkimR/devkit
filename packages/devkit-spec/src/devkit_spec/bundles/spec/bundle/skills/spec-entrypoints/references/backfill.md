@@ -12,6 +12,5 @@ Apply the review rules of `SKILL.md` step 2 to the aggregated candidates.
    candidates, rejected in review). Record the change in the current bundle's `reconcile.md` or a `session` task's
    report.
 
-Core eligibility also permits canonical DESIGN targets. Review its mechanism anchors by the role instruction;
-CAP/UC doorway heuristics do not exclude a DESIGN subject's helpers/models/schemas. DOMAIN/OPS and supporting
-artifact paths remain ineligible; report their skip evidence rather than manufacturing anchors.
+Core eligibility also permits canonical DESIGN targets (step 2's DESIGN rules); report the skip evidence of
+ineligible DOMAIN/OPS and artifact paths rather than manufacturing anchors.

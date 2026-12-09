@@ -17,10 +17,10 @@ usecases:
 A repository's own assets (a rule encoding a project convention, a skill driving its release script, an on-call
 playbook) must be versioned with it, never published, and still get everything devkit does for distributed assets:
 planning, hash-tracked projection, receipt recording, rule discovery and Git snapshot gates. The consumer-facing
-version of this document is the `in-repo-bundle` instruction of the [`devkit` guide bundle](../../development/reference/distribution.md#4-bundles-shipped-with-devkit);
-the two MUST be kept in step. The bundle setup is mirrored by the `devkit` bundle's `in-repo-bundle` instruction
-(shipped by `devkit-dist`); rule discovery, rule tests and Git snapshot gates by the `harness` bundle's `harness-assets`
-instruction (shipped by `devkit-agt`, which runs the rules).
+versions of this document MUST be kept in step with it: the bundle setup is mirrored by the `in-repo-bundle`
+instruction of the [`devkit` guide bundle](../../development/reference/distribution.md#4-bundles-shipped-with-devkit)
+(shipped by `devkit-dist`); rule discovery, rule tests and Git snapshot gates by the `harness` bundle's
+`harness-assets` instruction (shipped by `devkit-agt`, which runs the rules).
 Rules that bind an agent, a host or a playbook step are checked by review only unless they name a check.
 
 ## 1. Decision
@@ -99,7 +99,7 @@ source = "playbooks/on-call.md"
 
 The entry point name (`my-repo`) is the bundle name
 (`CAP-DIST-content-packages`).
-The manifest MUST follow the `CAP-DIST-manifest-spec` without exception; `devkit bundle validate` and
+The manifest MUST follow the manifest specification (`CAP-DIST-manifest-spec`) without exception; `devkit bundle validate` and
 `devkit bundle plan` work on `tools/my-repo-devkit/src/my_repo_devkit/bundle` before it is installed.
 
 ## 3. Installation
@@ -227,6 +227,31 @@ diffs, drift and recovery. packages/devkit-dist/tests/e2e/cli/test_snapshots.py 
 fresh-clone bootstrap without the private origin, editable metadata changes and harness-equipped rule execution.
 The dist-only suite retains installation without devkit-agt.
 
+### Snapshot boundary and consumer actions
+
+Snapshot creation and refresh MUST change only the generated package, through staged validation and guarded
+replacement, and MUST NOT edit configuration, dependency metadata, the lock, the receipt, projections, overrides or
+Git; normal sync still owns the receipt, projections and project overrides. Hand-authored local bundles keep their
+source-edit lifecycle; generated snapshots use explicit upstream refresh, which refuses authored changes rather than
+adopting or overwriting them (**Authored drift**). Consumer adaptations SHOULD use project overrides; a later ordinary
+sync preserves them and reports their drift as for any bundle.
+
+Dependency replacement, metadata reinstall, removed-bundle deselection and normal sync remain explicit consumer
+actions after the operation:
+
+- WHEN replacing a supported content provider, the consumer MUST remove its complete original provider dependency
+  before installing the distinct wrapper, which carries all provider bundles. Discovery keeps its duplicate-name
+  refusal (`CAP-DIST-content-packages`), so no partial shadowing or precedence is introduced. The returned removal
+  command uses the dependency's actual owning group, with --dev only for a dev-group declaration, and is skipped when
+  the original provider is not a direct requirement; any transitive requirement that keeps the origin is resolved
+  separately.
+- WHEN refresh changes generated package metadata or entry points, the consumer MUST reinstall the editable package
+  before discovery or sync.
+- WHEN a removed bundle is still selected, the consumer MUST explicitly deselect it; refresh reports that next action
+  without editing selection.
+
+The local package stays 0.0.0; upstream versions plus digest and adoption commit identify its source.
+
 ### Interface and state
 
     uv run devkit bundle snapshot SOURCE --to DEST --package NAME [-w ROOT]
@@ -243,6 +268,4 @@ does `ARGUMENT_INVALID` for only one of `--expect` and `--candidate` (`[TARGET]`
 Schema 1 snapshot.json contains package; source name/version/commit/requires_python/metadata_sha256; bundle
 version/module pairs; ordered files with SHA256 and normalized modes (420 or 493); and aggregate digest. Payload
 excludes snapshot.json; the aggregate hashes canonical metadata plus inventory without its own digest.
-Unknown schemas, malformed records and mismatched aggregate hashes refuse. Generated sources use explicit
-refresh; consumer adaptations use project overrides. Removal commands apply only to the dependency's owning group
-and are skipped when the original provider is absent as a direct requirement.
+Unknown schemas, malformed records and mismatched aggregate hashes refuse.

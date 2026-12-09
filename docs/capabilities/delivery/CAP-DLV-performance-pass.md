@@ -71,7 +71,7 @@ latency, subprocess count or peak memory of operations the user selects; mainten
    (destination and restart condition); keep (reason). All candidates of the run MUST be decided in one decision
    round, and unanswered candidates MUST stay pending.
 7. **Approval**: the decision-round approval MUST supply the routed work item's intent and MUST NOT supply its
-   integration approval; invocation and a clean measurement MUST NOT authorize a change.
+   integration approval.
 8. **Following edits**: the playbook's agent MUST NOT edit receipt-owned files, MUST record a correctness defect
    found on the way as a follow-up, and MUST NOT stash.
 9. **Revalidation**: IF HEAD or a relevant dirty path moved since intake before agreed changes are applied, THEN the
@@ -145,18 +145,16 @@ states the procedure.
 6. **Found differences**: IF the differential comparison or the review finds any difference, THEN the agent MUST fix
    it or return the change to the decision round as its own contract-change work item; `review-refactor`'s approved
    behavior change inside the behavior-preserving work item MUST NOT apply.
-7. **Parallel edits**: WHERE edit tasks run in parallel isolated checkouts, every timing run MUST wait until no edit
-   task or verification runs.
-8. **Per-change measurement**: each change MUST be measured by the measurement contract, old and new on the previous
+7. **Per-change measurement**: each change MUST be measured by the measurement contract, old and new on the previous
    checkpoint, with the statistics recorded in its commit body beside the preservation evidence. IF a change shows no
    measurable change, THEN it MUST return to the decision round unless the user approved it for another measured
    reason (fewer subprocesses, lower peak memory).
-9. **Differential inputs**: the differential inputs MUST include the input domain's error cases and unusual states
+8. **Differential inputs**: the differential inputs MUST include the input domain's error cases and unusual states
    (unreadable entries, symbolic link loops, differently spelled paths, a vanished working directory) besides the
    repository's corpus.
-10. **Reviewer brief**: the reviewer's brief MUST add each change's classification and claim of equal behavior,
-    the error paths of replaced APIs, and cache invalidation and memo keys.
-11. **Final measurement**: at the work item's final head, every target MUST be measured interleaved against the
+9. **Reviewer brief**: the reviewer's brief MUST add each change's classification and claim of equal behavior,
+   the error paths of replaced APIs, and cache invalidation and memo keys.
+10. **Final measurement**: at the work item's final head, every target MUST be measured interleaved against the
     intake revision in one session.
 
 ## 6. Report Interface
@@ -169,10 +167,9 @@ before and after and commit; decisions with provenance, follow-ups, counts and t
 against the intake revision; and the outcome (`stopped at decision round`, `applied` or `partially applied`) with the
 work items' integration state; a report written before a work item integrates MUST have its outcome updated when
 that work item integrates or stops. A run is complete when no decision is pending, every agreed change is committed or
-routed and the final measurement is recorded; a `survey` run that applied nothing is complete with its decisions
-recorded and outcome `stopped at decision round`.
+routed and the final measurement is recorded; a `survey` run completes as **Modes** states.
 
 
 ## Optional maintenance history
 
-The default procedure and completion criteria are independent of history command availability. WHERE the user explicitly requests a companion history run, the agent MUST follow `CAP-DLV-maintenance-history` for that opted-in run. Installing the command or invoking this playbook alone MUST NOT start history capture or prompt for it. The default local report and outcome handling remain unchanged; frozen evidence and amendments apply only to the separately selected history run (`ADR-opt-in-maintenance-history`). Tests: `packages/devkit-catalog/tests/integration/bundles/test_maintenance_history.py`.
+This playbook's report, outcome and completion procedures stay independent of history availability (`CAP-DLV-maintenance-history#independent-defaults`, `ADR-opt-in-maintenance-history`). WHERE the user explicitly requests a companion history run, the agent MUST follow `CAP-DLV-maintenance-history#opt-in-composition` for that run; installing the command or invoking this playbook alone MUST NOT start history capture or prompt for it. Tests: `packages/devkit-catalog/tests/integration/bundles/test_maintenance_history.py`.

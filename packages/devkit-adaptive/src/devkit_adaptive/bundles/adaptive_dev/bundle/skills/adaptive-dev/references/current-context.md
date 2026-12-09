@@ -15,6 +15,4 @@ For each ID inspect `worktree_state`, `commits`, `dirty` and `attention`, read i
 Before pausing, name outstanding assignment IDs and next recovery actions in current context; the ledger holds their scope, base and checks.
 An ID absent from the ledger is stale context.
 
-In Documents, retain warranted formal DOMAIN/DESIGN/OPS IDs or `undocumented`, source identity and affected
-comparison gaps; use `documents.md` for maintenance. Invalidate source-dependent evidence after source changes;
-keep the context mutable and preserve explicitly existing SDD history without creating implicit records.
+Fill Documents as the template states; use `documents.md` for maintenance.

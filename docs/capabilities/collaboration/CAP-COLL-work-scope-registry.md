@@ -61,7 +61,7 @@ write, and it is not exclusive ownership. Rationale: `ADR-collect-only-scope-obs
    and may precede a concurrent first registration.
 7. **Cleanup after finish**: devkit-spec's `devkit.post_finish` extension (`devkit_spec.features.delivery.usecases.cleanup.after_finish`) implements both the classic callable contract for `devkit worktree finish` and `devkit_agt.features.integration.ScopedCleanup` (`integration_local_only = True`, `integration_plan`, `integration_validate`, `integration_run`) for `IntegrationService`. It runs in the
    base after the worktree finish succeeds and removes the records whose worktree is the finished one, at the
-   revision it read (`sweep --apply` restricted to those tasks; or `release` for a `--no-worktree` base checkout task); other stale records stay for an explicit sweep. On the `ScopedCleanup` path, `integration_plan` binds each scope record as `CleanupTarget(kind="scope-record", identity=<task_id>, revision="<mode>:<namespace>:<revision>")` (`mode` in `worktree|base`) and `CleanupTarget(kind="proposal-prune", identity="docs/proposals/PROP-<slug>", revision=<source_sha>)`, `integration_validate` rejects any revision, namespace or mode drift (`INTEGRATION_REQUEST_STALE`) while permitting already-removed records once the Git part is done: the base HEAD contains the integration's result commit (`context.result_sha`; the source under `[worktree] merge = "ff-only"` or for a cleanup-only request, so later commits on the base are allowed) and the worktree is gone (`SPEC-integration-follow-ups`), and `integration_run` emits `SPEC_POST_FINISH_CLEANUP` notices (`CleanupResult(done=..., notices=...)`).
+   revision it read (`sweep --apply` restricted to those tasks; or `release` for a `--no-worktree` base checkout task); other stale records stay for an explicit sweep. On the `ScopedCleanup` path, `integration_plan` binds each scope record as `CleanupTarget(kind="scope-record", identity=<task_id>, revision="<mode>:<namespace>:<revision>")` (`mode` in `worktree|base`) and the proposal-prune target of `CAP-DLV-proposal-handoff` (4.4), `integration_validate` rejects any revision, namespace or mode drift (`INTEGRATION_REQUEST_STALE`) while permitting already-removed records once the Git part is done: the base HEAD contains the integration's result commit (`context.result_sha`; the source under `[worktree] merge = "ff-only"` or for a cleanup-only request, so later commits on the base are allowed) and the worktree is gone (`SPEC-integration-follow-ups`), and `integration_run` emits `SPEC_POST_FINISH_CLEANUP` notices (`CleanupResult(done=..., notices=...)`).
    Neither of its cleanups stops the other. A proposal prune that fails (a directory that cannot be listed or
    removed) is a `SPEC_PROPOSAL_CLEANUP_FAILED` warning whose fix is `devkit spec proposal prune <slug>`, and the
    record removal still runs. When the record removal fails (a malformed `[tool.spec]`, a registry timeout), its
@@ -198,9 +198,8 @@ sources of both sides, and the unresolved count of both sides. Ranking and weigh
 - **Permissions**: readable initialized state can be read without write access when the host permits read-open
   flock. Mutations still need namespace writes (lock, records, temporaries) and, when applicable, worktree
   Git-directory token writes and cleanup. Hosts grant required access explicitly; refusal stops that operation.
-  Successful reads grant no mutation authority. Storage, configured absolute shared paths, namespaces and token
-  locations remain unchanged; there is no relocation or transport fallback. The access separation follows
-  `ADR-worktrees-and-scope`.
+  Successful reads grant no mutation authority. Storage, the configured absolute shared path, namespaces and
+  token locations have no relocation or transport fallback; the access separation follows `ADR-worktrees-and-scope`.
 - **Operations** (`devkit_spec.features.scope.Registry`; the local file adapter `LocalRegistry` is the only implementation):
   - `register` (creation registration only): creates the record at revision 1; an existing task ID in the namespace
     is `SPEC_SCOPE_TASK_EXISTS`. A second record for the same worktree and host marks both `shared_worktree` (a
@@ -267,16 +266,17 @@ record internals or timestamps); `release` `{task, released, registered, already
 `devkit spec proposal handoff` (both forms) and `devkit spec new` register initial scope after successful creation
 in an eligible linked worktree. Base and standalone checkouts register nothing automatically. Skeleton declarations
 remain unresolved. Automatic registration is best effort: failures and registration notices produce no default advisory,
-error/notice/status field or worker recovery task, and preserve primary output, exit code and `--strict` behavior.
-Primary-operation errors/notices remain unchanged. Verbose-only INFO diagnostics identify automatic collection
+error/notice/status field or worker recovery task, and preserve the primary operation's output, errors, notices, exit
+code and `--strict` behavior. Verbose-only INFO diagnostics identify automatic collection
 failures (`SPEC_SCOPE_TOKEN_EXISTS`, `SPEC_SCOPE_TASK_EXISTS`, `SPEC_SCOPE_SHARED_WORKTREE` and any other cause),
 and logging failures cannot fail creation. Cancellation/termination propagate normally. No retry, storage fallback
 or permission escalation is performed.
 
-Workers have no scope registration, update or ACK duty, and nothing refreshes a record after creation. Explicit and
+Workers have no scope registration, update or ACK duty; task writing, reconciliation and worker acceptance publish
+no scope, and nothing refreshes a record after creation. Explicit and
 internal `workflow next`, readiness and worker inspection do not collect or publish scope. The Host requests explicit
-observation with `collect` when evidence is needed for scheduling. Post-finish cleanup retains
-`CAP-COLL-work-scope-registry#cleanup-after-finish`. Queued Backlog drafts and drafts accepted with `--direct` on the
+observation with `collect` when evidence is needed for scheduling. Post-finish cleanup follows **Cleanup after
+finish**. Queued Backlog drafts and drafts accepted with `--direct` on the
 base have no observation until they have a `plan-*` or `dev-*` source.
 
 Rationale: `ADR-worktrees-and-scope`, `ADR-collect-only-scope-observation`.
@@ -404,8 +404,8 @@ and a `[SUMMARY: ... overlapping= current_overlapping= coverage=complete|partial
 workspace>` (`worktree:.` is this checkout). The base checkout (the main worktree off any activity branch) is an
 inactive `base-checkout` candidate, never a coverage gap, dirty or not. `SPEC_SCOPE_COLLECTION_PARTIAL` lists each
 source and reason once in `[DETAIL]`, with its inputs in parentheses when it has any
-(`refs/heads/dev-x: unresolved-input (excluded-tree, missing-reconcile)`), the sources in `[TARGET]`. It emits no worker ACK. The CLI uses the existing advisory
-boundary for errors, notices and strict behavior.
+(`refs/heads/dev-x: unresolved-input (excluded-tree, missing-reconcile)`), the sources in `[TARGET]`. It emits no worker ACK; errors, notices and strict
+behavior go through the CLI advisory boundary.
 
 Total `--timeout` defaults to 30 seconds and `--source-timeout` to 5 seconds, each an integer 1–300. A source receives
 at most the total computation time remaining; fetch shares that budget. Computation reserves finalization time,

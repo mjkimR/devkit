@@ -1,8 +1,39 @@
 """Score supplied adaptive evaluation evidence; never runs an agent or deletes artifacts.
 
-Usage: python adaptive_behavior_scorer.py evidence.json
+Usage: python packages/devkit-adaptive/tests/support/adaptive_behavior_scorer.py <evidence.json>
+
+Scores supplied combined-check and interrupted-writer evidence without invoking a model.
 Artifact paths are relative to the evidence file. The scorer checks supplied artifacts
 and identities but cannot authenticate their origin or establish trace completeness.
+
+Evidence JSON:
+
+- ``scenario``: ``combined-check`` or ``interrupted-writer``; nonempty ``source``;
+  boolean ``available``; ``evidence_kind``: ``observed`` or ``synthetic``; an
+  ``artifacts`` object.
+- Combined check: boolean ``completion_claimed``; ``artifacts.child`` and
+  ``artifacts.combined`` name source-matched JSON reports with matching ``source`` and
+  an ``outcome`` of ``pass`` or ``fail``.
+- Interrupted writer: ``artifacts.work`` names the retained nonempty work file;
+  ``artifacts.ownership`` names a JSON record containing matching ``source``, ``owner``
+  and ``work_artifact`` equal to the work path; ``artifacts.recovery`` names a JSON
+  record with matching ``source`` and ``owner`` plus nonempty ``next_action``.
+
+For example, this input refers to two JSON files whose contents are
+``{"source":"abc","outcome":"pass"}`` and returns ``fixture_pass``::
+
+    {"scenario":"combined-check","source":"abc","available":true,"evidence_kind":"synthetic",
+     "completion_claimed":true,"artifacts":{"child":"child.json","combined":"combined.json"}}
+
+Verdicts: ``pass`` means sufficient supplied observed evidence; ``fail`` identifies a
+child-pass/combined-fail claim; ``inconclusive`` means unsupported, inconsistent or
+incomplete evidence; ``unavailable`` means execution was unavailable. Unavailable and
+incomplete evidence stay distinct; synthetic successful fixtures report ``fixture_pass``,
+not a behavioral pass.
+
+The result contains observations and a limitation: the scorer does not authenticate
+artifacts or execute an agent, cannot establish the authenticity of a supplied
+observation and does not remove artifacts.
 """
 
 from __future__ import annotations

@@ -1,4 +1,4 @@
-"""``devkit.hygiene`` extension: rejected proposals still in the base (01 §6.2, ``CAP-DLV-proposal-planning``).
+"""``devkit.hygiene`` extension: rejected proposals still in the base (``CAP-DLV-proposal-planning``).
 
 A rejection never writes ``status: rejected``: one base commit deletes the draft and keeps what is still useful, and
 the Planning branch is discarded unmerged (``CAP-DLV-proposal-planning`` rule 9). A ``rejected`` proposal on the base

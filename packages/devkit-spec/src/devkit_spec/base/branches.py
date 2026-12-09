@@ -1,5 +1,5 @@
 """Activity branch names every feature shares: Planning runs on ``plan-<slug>``, Development on ``dev-<slug>``, and the
-retained base checkout is the main worktree on any other branch (01 §4.7)."""
+retained base checkout is the main worktree on any other branch."""
 
 from typing import TypeGuard
 

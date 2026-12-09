@@ -1,7 +1,7 @@
 """The ``devkit.docs.status_overlay`` extension: how ``devkit docs list`` shows proposals under Planning.
 
-A draft proposal whose ``plan-<slug>`` branch exists is shown as ``reviewing`` with its ``planning_branch``
-(01 §5.1). Only the display changes; the base's ``status`` is not written.
+A draft proposal whose ``plan-<slug>`` branch exists is shown as ``reviewing`` with its ``planning_branch``.
+Only the display changes; the base's ``status`` is not written.
 """
 
 from __future__ import annotations

@@ -437,10 +437,9 @@ writes into the proposal's `materials/`; `scout` and `challenger` returns are re
   three boundaries outside `ask` or `auto` with `SPEC_CONFIG_INVALID` (`CAP-DLV-project-policy`).
 - `plan-accept` is asked only for a proposal in review, or for a draft once a direct acceptance wrote
   `status: accepted`: the `direction-handoff` exit is `frontmatter(proposal.md status reviewing|accepted)`, so a draft
-  otherwise, or a rejected (legacy) proposal, gets no request. A `plan-accept` acceptance is recorded with
-  `devkit spec proposal accept`. Under `plan-accept = "auto"` the gate passes by policy and `handoff` has no exit,
-  so once feedback is swept `next` prints `[STAGE: - complete=yes]` for a `reviewing` proposal before any
-  acceptance ran. A Planning run in that state records its `worker` envelope at `direction-handoff`, never
+  otherwise, or a rejected (legacy) proposal, gets no request. Under `plan-accept = "auto"` the gate passes by policy
+  and `handoff` has no exit, so once feedback is swept `next` prints `[STAGE: - complete=yes]` for a `reviewing`
+  proposal before any acceptance ran. A Planning run in that state records its `worker` envelope at `direction-handoff`, never
   `handoff` or `-` (the `spec` skill's `worker-records.md`): open questions recorded there hold `plan-accept`, so
   the composed acceptance refuses with `SPEC_PROPOSAL_APPROVAL_NOT_READY`, and the run records no acceptance or
   handoff effect.
@@ -468,11 +467,8 @@ available to a project that wants stricter bugfix ordering.
 
 ### 4.5 Envelopes
 
-Envelopes are devkit envelope files under a unit's `envelopes/`, written with
-`devkit workflow envelope new --unit <dir> --kind <kind> [--stage <id>] --summary "..." [--check <key>="PASS ..."]
-[--base <ref>] [--head <sha>] [--assume ...] [--unverified ...]` (kinds `review`, `reverify`, `worker`, `answer` and
-`resolution` through `devkit workflow envelope <kind>` instead, which takes the same flags and those of the kind) and validated with
-`devkit workflow envelope check --unit <dir>`; a malformed envelope never satisfies a check. A session writes none.
+Envelopes are devkit envelope files under a unit's `envelopes/`, written and validated with the `devkit workflow
+envelope` commands (`CAP-DLV-workflow-envelopes`); a malformed envelope never satisfies a check. A session writes none.
 
 | Kind | File | Written by |
 | --- | --- | --- |
@@ -503,14 +499,6 @@ A role returns `status` (`completed`, `needs_input`, `failed`), `summary`, `find
 
 `CAP-DLV-delivery-roles` owns the five subagent contracts and the `roles` role files (§4.1), reusable lifecycle executor (§4.1.1), one-shot activity
 workers (§4.1.2) and worker-result inspection (§4.2). Stage assignments and review effort remain defined here.
-
-### 4.6.1 Reusable lifecycle execution
-
-`CAP-DLV-delivery-roles` §4.1.1 defines reusable git-operator dispatch, authority and effect checks.
-
-### 4.6.2 One-shot activity workers
-
-`CAP-DLV-delivery-roles` §4.1.2 defines activity-worker execution, write admission and acceptance boundaries.
 
 ### 4.7 Executor Commands (devkit)
 
@@ -577,7 +565,10 @@ Task entry preserves source FB IDs and scope through handoff and drafting. Termi
 disposition or re-verification and do not implicitly authorize source writes. Completion of follow-up work never
 converts promoted sources to resolved.
 
-Before recording feedback, search existing feedback of every status and act on matching results. The user-invoked `feedback-consolidation` playbook deletes eligible resolved feedback and its aliases, while retaining other terminal outcomes in consolidated records with aliases. Active references and incomplete or unmerged work protect feedback from deletion. A recurrence after deletion is recorded as a fresh observation; Git history retains the originals (`ADR-feedback-lifecycle-ledger`, `CAP-HARN-agent-guidance`).
+Before recording feedback, search existing feedback of every status and act on matching results. The user-invoked
+`feedback-consolidation` playbook deletes or consolidates terminal feedback as `CAP-HARN-agent-guidance` lists; a
+recurrence after deletion is recorded as a fresh observation, and Git history retains the originals
+(`ADR-feedback-lifecycle-ledger`).
 
 At `living-spec-draft`, review only explicit open direct-fix sources against implementation and verification and
 record outcomes in `reconcile.md`. At `report-session`, do the same before committing and report outcomes without
@@ -590,11 +581,6 @@ Local Development starts use `devkit spec proposal handoff` after the Host prese
 report and worktree/setup effects and receives conversational approval under `ask`. The command returns the selected
 effort as the run input; the worker envelope records that effort. Under `auto`, the command reads the policy from the
 retained base and uses the proposal's declared `dev_effort`. Final integration retains its separate gate.
-
-## Worker result inspection
-
-`CAP-DLV-delivery-roles` §4.2 specifies `devkit spec worker inspect`, its inputs, scope evidence, result schema and
-read-only limits. The Host's acceptance authority remains independent of that informational helper.
 
 ## Shared document context
 

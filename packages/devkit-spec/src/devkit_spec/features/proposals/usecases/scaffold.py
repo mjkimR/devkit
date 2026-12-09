@@ -161,7 +161,7 @@ def _supersedes(value: str | None, slug: str) -> str | None:
 
 def _check_superseded(root: Path, proposal_id: str | None) -> None:
     """The proposal ``proposal_id`` (``PROP-<slug>``) a draft supersedes must exist and be ``accepted``: a supersede
-    reverses its ``plan-accept`` (01 §7.4). ``ProposalNotFoundError`` without one, ``ProposalNotApprovedError`` for
+    reverses its ``plan-accept``. ``ProposalNotFoundError`` without one, ``ProposalNotApprovedError`` for
     any other status; nothing for ``None``."""
     if proposal_id is None:
         return
@@ -663,7 +663,7 @@ class CreateProposalDecisionUseCase(BaseUseCase):
         when given; the promoted ADR keeps it. Raises ``ProposalSlugError`` for a slug without letters or digits or a
         PADR slug whose first segment has no letter, ``ArgumentError`` for a ``summary`` that is empty, not English or
         longer than 300 stripped characters, ``ProposalNotFoundError`` when the bundle does not exist, ``ProposalInPlanningError`` when ``plan-<slug>`` exists
-        and the checkout is not on it (a proposal in Planning is changed on that branch only, 01 §4.7),
+        and the checkout is not on it (a proposal in Planning is changed on that branch only),
         ``ProposalDecisionExistsError`` when any document already declares the PADR ID. ``LifecycleInactiveError`` first,
         before any check or write, under the ``adaptive-dev`` development approach.
         """

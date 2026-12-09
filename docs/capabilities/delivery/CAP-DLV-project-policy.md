@@ -231,7 +231,7 @@ permission.
 
 `devkit spec policy` consumes the common `CAP-DIST-sync-and-transactions` development approach; it owns no second
 setting. Text begins with `[DEVELOPMENT_APPROACH: approach=sdd source=default]` (or explicit `adaptive-dev`/shared source).
-JSON adds `development: {approach, source}`. Existing approval, stage, Git, routing and feedback defaults remain.
+JSON adds `development: {approach, source}`.
 
 WHILE the effective approach is `adaptive-dev`, ordinary work MUST NOT acquire implicit SDD Units, stages, approvals
 or envelopes. Document-format and independent project checks remain active. The spec router and pointer inspect

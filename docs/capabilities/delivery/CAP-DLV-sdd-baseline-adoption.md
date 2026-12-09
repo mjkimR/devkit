@@ -82,9 +82,7 @@ no filename or schema parser is required. Synthetic exercises identify simulated
 
 Approach inspection uses `uv run devkit config show`: `configuration.development.approach` and
 `sources["development.approach"]`. Authorized activation edits the shared `.devkit/config.toml` development
-table. No integration-provider edit is required. Existing approval/worktree/project-check settings remain unchanged
-unless their change was authorized.
+table. Existing approval/worktree/project-check settings remain unchanged unless their change was authorized.
 
 Completion checks run `uv run devkit sync`, `uv run devkit config show`, `uv run devkit spec policy` and
-`uv run devkit sync --check`. Actual observations, not an expected result, establish completion. Subsequent
-work uses the normal SDD route; existing command exit/error contracts remain with their owning capabilities.
+`uv run devkit sync --check`. Subsequent work uses the normal SDD route.

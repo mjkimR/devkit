@@ -12,10 +12,9 @@ effects. Planning/Development workers remain one-shot. Before cleanup, quiesce w
 no two writers may own one worktree. Serialize conflicting jobs within this conversation without promising a
 global repository lock.
 
-Each dispatch supplies the role contract's fields: operation, absolute repository/base/worktree, Unit/branch,
-current source/target refs, exact intended_effects, current authority, allowed_boundaries, writers_quiesced,
-expected_checks, prepared_digest where required, route and separate publication_authority. Repeat these for
-every job even when the same operator remembers the Unit. A read-only job has no mutation authority.
+Each dispatch supplies every field of the `git-operator` role contract's Input, with exact `intended_effects` and
+current authority. Repeat them for every job even when the same operator remembers the Unit. A read-only job has no
+mutation authority.
 
 A preparation list is the only multi-job dispatch: a finite, exact list of `prepare-worktree` items with distinct
 branches, worktree paths and Units, all naming the same retained base and base ref. Repeat every field per item; the
@@ -39,10 +38,10 @@ authorize, with current refs; never repeat a completed item. A retained worktree
 yours: repair it directly or dispatch a supported operation, because the operator runs no setup `[FIX]`, sync or
 registration repair.
 
-The source contract selects `level: lean`: Sonnet medium, gpt-6.1-terra medium and Flash with effort omitted.
-Existing project overrides remain available; no prompt-based effort emulation applies. Projection checks do not
-prove live execution on every host. On emulated/unverified routes explicitly report contract/path checks and
-per-operation permission requests as substitutes, never as native guarantees.
+The source contract selects `level: lean`. Existing project overrides remain available; no prompt-based effort
+emulation applies. Projection checks do not prove live execution on every host. On emulated/unverified routes
+explicitly report contract/path checks and per-operation permission requests as substitutes, never as native
+guarantees.
 
 Direct mode follows existing procedures. If native spawning/continuation or needed permissions are unavailable,
 use the documented fresh-instance/direct fallback only where host trust and authority permit; never bypass a refusal.

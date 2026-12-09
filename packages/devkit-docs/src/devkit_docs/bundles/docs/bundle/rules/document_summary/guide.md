@@ -10,8 +10,10 @@ in another language.
 - **Phase and severity**: `linter`, `error`.
 - **What is checked**: the targeted documents, Markdown files under `docs/` and `specs/` whose frontmatter `id` (or
   `reconcile_id`) is a well-formed document ID. A summary is required on capabilities (`CAP-`), use cases (`UC-`),
-  decisions (`ADR-`), architecture documents (`ARCH-`), milestones (`MS-`), `proposal.md` and `spec.md`; any other
-  document that has one is checked for its form.
+  UX documents (`UX-`), decisions (`ADR-`), architecture documents (`ARCH-`), milestones (`MS-`), design (`DESIGN-`),
+  domain (`DOMAIN-`) and operations (`OPS-`) documents, including `retired` ones, `proposal.md` and `spec.md`; any
+  other document that has one is checked for its form. `RULE-spec-format` also requires a design, domain or
+  operations summary to be double-quoted.
 - **What is not**: materials (`docs/materials/`, any `/materials/` directory), which are free-form; `README.md`,
   templates (`*-template.md`, `*_template.md`) and symbolic links, which are not documents. A file still carrying the
   skeleton marker `<!-- devkit:skeleton -->` (a spec just created) needs no summary until it is written.
@@ -68,7 +70,3 @@ summary: Ranks documents for a query by meaning, pinning exact IDs and narrowing
 status: active
 ---
 ```
-
-## Formal roles
-
-Formal design/domain/operations summaries receive the existing required English string and maximum-length checks, including retired nodes. The format rule additionally enforces role summary double quoting.

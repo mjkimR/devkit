@@ -108,9 +108,8 @@ hosts:
 Values are strings, integers, booleans or lists of strings. The rendered `description` (`<title>. <description>`)
 is a quoted scalar whose line breaks are escaped, never folded. Because every supported agent is a target by
 default, a contract names all three hosts (`status: unsupported` for a host that gets no file). The contract
-stays under `.devkit/managed/<bundle>/` and may be overridden like any asset. Ordinary Markdown contracts cite
-the override path when present. Templated contracts always cite their rendered managed `.md` file; raw override
-provenance is recorded separately.
+stays under `.devkit/managed/<bundle>/` and may be overridden like any asset; its cited path follows
+`CAP-DIST-workspace-ownership` §3.
 
 Keys of the form `x-<name>` (`x-[a-z][a-z0-9-]*`, any YAML value) are extension keys for tools built on devkit
 (for example `x-model-profile`, `x-git-actions`). devkit validates only their shape, never renders or interprets
@@ -252,6 +251,5 @@ the parent's exact effort on Antigravity. Model/effort inheritance is independen
 
 `CAP-DIST-sync-and-transactions` defines shared project overrides, validation and precedence. Delivery
 `activity-effort` remains procedural depth. Bundle plan uses built-in mappings and source levels without reading
-project config. `ADR-subagent-levels` records the original mappings and native-runtime limitations
-and adds lean without changing existing levels. Lean fixes medium effort where supported;
-it is a resource preset, not a guaranteed quality ranking below standard.
+project config. `ADR-subagent-levels` records the mappings, their native-runtime limitations and the later lean
+level, added without changing existing levels; lean is not a guaranteed quality ranking below standard.

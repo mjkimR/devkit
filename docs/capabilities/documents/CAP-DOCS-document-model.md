@@ -89,7 +89,9 @@ become graph edges.
    `--history` is passed; the rules check them only when they are named as explicit targets. The bundle's
    `feedback/` directory is the exception: observations may remain open after the bundle completes,
    so its feedback MUST NOT become historical through the bundle's status (`SPEC-open-feedback-and-progress`); open
-   feedback stays current, and feedback of a terminal status is historical by `CAP-DOCS-document-model#terminal-statuses`. Milestones whose status is done or dropped are also historical: hidden from browsing/search by default, resolvable and available with `--history`; rules check them only when explicitly targeted. A user-decided merge into a broader theme milestone MAY delete one; its ID then resolves as an alias of the theme (`ADR-roadmap-and-milestones-ledger`).
+   feedback stays current, and feedback of a terminal status is historical by `CAP-DOCS-document-model#terminal-statuses`.
+   Done and dropped milestones are historical the same way and stay resolvable. A user-decided merge into a broader
+   theme milestone MAY delete one; its ID then resolves as an alias of the theme (`ADR-roadmap-and-milestones-ledger`).
 8. **Terminal statuses**: a document whose own status is terminal for its kind, compared case-insensitively, is
    historical for browsing and search whatever bundle holds it: feedback `resolved`, `promoted`, `dismissed` and `forwarded`,
    decision `superseded`, proposal `rejected`, and `retired` for capability, use case, UX, architecture, design,
@@ -155,7 +157,7 @@ archived document keeps its identity, aliases, references, rule IDs and status-d
 
 Proposal-local feedback also stays current while a proposal returned for decomposition awaits deletion. Handoff carries open feedback
 into the spec; Host deletion without handoff preserves it in the month-level backlog
-(`CAP-DLV-proposal-planning`). Existing discovery, resolution and namespace rules apply before and after moves.
+(`CAP-DLV-proposal-planning`).
 
 ### Milestone placement
 
@@ -168,8 +170,8 @@ reported as misplaced (`CAP-GOV-spec-rules#milestone-placement-errors`). Close, 
 across the archive boundary in the commit that changes its status; a destination collision stops without writing
 (`CAP-HARN-agent-guidance`). A done or dropped milestone's history marker covers only its own file. Other nesting
 stays invalid, as does a roadmap directory under an unregistered `docs/packages/<name>/`. Placement creates no new
-status or registry. The index MUST retain misplaced milestones so governance can report their placement. Existing
-lookup, alias, reference and status-derived history semantics apply across every location.
+status or registry. The index MUST retain misplaced milestones so governance can report their placement. Lookup,
+alias, reference and status-derived history semantics are the same at every location.
 Checks: `RULE-id-convention`, `test_milestones.py`.
 
 ### Milestone completion assertions
@@ -229,14 +231,8 @@ replacement MUST list that ADR in `supersedes`, and the kept ADR's pointer MUST 
 (`ADR-decision-ledger`). On a decision, `supersedes` and `superseded_by` are metadata the index
 does not read (`CAP-DOCS-document-model#provenance` covers Unit anchors), so they do not add reference-graph edges.
 `devkit docs supersession` reads these relationships and statements independently (`CAP-DOCS-document-lookup`).
-`RULE-decision-supersession` MUST report inconsistent status and `superseded_by`, unresolved or malformed ADR
-replacement metadata, a `supersedes` target without superseded status or a matching partial pointer, and a partial
-pointer without reciprocal `supersedes`. Whole replacements also require the successor to name the earlier ADR.
-The rule checks targeted ADRs, superseded records included, but excludes materials and checks PADRs for statements only.
-It MUST also report missing, stray, duplicated or empty statements and a pair without one pointer that repeats
-the statement. Superseded targets are exempt from missing-statement and pointer-text checks. It resolves unique
-aliases without rewriting metadata. A wholly superseded ADR may retain earlier partial pointers; their reciprocal
-relationships remain checked. `RULE-document-reference` also resolves the ID an in-part line cites.
+`RULE-decision-supersession` checks this metadata, the statements and their pointers (`CAP-GOV-spec-rules`
+section 3.17). `RULE-document-reference` also resolves the ID an in-part line cites.
 Review determines whether the clauses are wholly or partly replaced; neither rule interprets decision meaning.
 
 WHILE the development approach is `sdd`, which owns decision revision (`ADR-document-system`), accepted
@@ -309,16 +305,17 @@ document is `area`-scoped: the file `<docs-root>/domain/<area>/DOMAIN-<slug>.md`
 their area directory; an area is a directory name the project chooses, and no registry lists valid areas. Operations
 documents stay `flat` at `<docs-root>/operations/OPS-<slug>.md` and MUST omit `area`. Status follows
 `CAP-DOCS-document-model#living-spec-status`. Retirement moves the document into its root's archive
-(`CAP-DOCS-document-model#archive-placement`). Retirement hides default browse/search but keeps
-resolve/refs/aliases and governance checks active. Use prose and optional related_* successor edges for retirement,
-not ADR supersession. DOMAIN/OPS MUST omit entrypoints; DESIGN MAY declare safe existing workspace-relative paths.
-Role documents MUST omit proposal, decomposed_from, depends_on, milestone, supersedes and superseded_by. Existing
-spec/plan current-reference semantics and descriptive metadata remain available.
+(`CAP-DOCS-document-model#archive-placement`) and makes it historical by `CAP-DOCS-document-model#terminal-statuses`:
+hidden from default browse/search, still resolvable and checked. Successors go in prose and optional related_*
+edges, not ADR supersession. DOMAIN/OPS MUST omit entrypoints; DESIGN MAY declare safe existing workspace-relative
+paths.
+Role documents MUST omit proposal, decomposed_from, depends_on, milestone, supersedes and superseded_by; spec/plan
+current references and descriptive metadata stay available to them.
 
 related_designs, related_domains and related_operations MAY appear on every indexed kind as typed ID lists. Each
 MUST contain existing targets of its declared prefix without repeated canonical targets; resolving same-prefix
-aliases are rewritten as current references. Aliases remain same-prefix identity, not edges. No generic reciprocal
-or cycle constraint is introduced. IDs and aliases remain repository-wide across namespace roots.
+aliases are rewritten as current references. Aliases are same-prefix identity, not edges. These lists carry no
+reciprocal or cycle constraint. IDs and aliases are repository-wide across namespace roots.
 
 Independent Markdown detail has a formal peer ID: a peer design bundle, or a peer domain or operations file. Inside
 a design bundle only `design.md` carries an ID; every other file at any depth is parent-owned support of the bundle's
@@ -338,10 +335,9 @@ every retained support file one parent.
 Cross-kind reclassification retains the old node retired; cross-prefix aliases remain invalid.
 
 `ADR-formal-role-document-identities` owns this lasting schema decision, and `ADR-area-scoped-design-bundles` owns
-the design bundle and domain area path grammar. Existing public Kind values/order and
-Document/Reference JSON keys remain unchanged; design/domain/operations rows are appended. Templates include
-three formal role files, for eight total files. No docs-to-spec import or implicit delivery lifecycle is
-introduced.
+the design bundle and domain area path grammar. The design/domain/operations Kind values follow the earlier
+ones, whose values and order stay, and add no Document/Reference JSON key. Templates include the three formal role
+files. Role documents add no docs-to-spec import or implicit delivery lifecycle.
 
 ### 3.3 References
 

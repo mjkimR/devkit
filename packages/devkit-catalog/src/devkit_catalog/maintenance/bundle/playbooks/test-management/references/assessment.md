@@ -72,8 +72,8 @@ according to its contract; an unavailable required database check remains an unm
 - Findings, retained settings and keep/defer/change decisions, exact candidate paths, validation, routed
   destinations and remaining approvals/checks.
 - Comparable measurements of Host blocking, run count, native execution, setup and resource contention, each
-  separately; overlap can reduce Host blocking while keeping run count and native duration or increasing CPU and
-  setup cost.
+  separately; compare the same revision, selected coverage, environment and outcome before claiming improvement.
+  Overlap can reduce Host blocking while keeping run count and native duration or increasing CPU and setup cost.
 
 Example: for a non-Python suite, existing `npm test` and `npm run check` remain the native test/type boundary. Read
 their scripts and fixtures before proposing groups; an unknown split keeps both required commands synchronous. This

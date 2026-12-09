@@ -32,7 +32,7 @@ bundle/
 ## 2. Asset Kinds
 
 Every asset is identified by `(bundle, kind, id)`; ids are unique within a bundle. Classification criteria and naming
-standards are in the `ARCH-08-2-resource-taxonomy`.
+standards are in the resource taxonomy (`ARCH-08-2-resource-taxonomy`).
 
 - `skill`: a directory containing exactly one of `SKILL.md` or `SKILL.md.jinja` and supporting files; the whole tree is deployed, executable bits
   (`0755`) preserved. One `source` serves every agent; `variants` ship a directory per agent. `invocation` (optional,
@@ -56,7 +56,7 @@ standards are in the `ARCH-08-2-resource-taxonomy`.
   `.devkit/managed/_devkit/skills/`, projects it into every selected agent, and records the definition under
   `entrypoints` in the receipt so `devkit workflow` finds it without configuration.
 - `gate`: Python commit gates in one plugin package directory per asset, run by `devkit_agt.features.gate` at a Git hook stage,
-  loaded from the receipt's `paths` and configured in `[gates]` of `.devkit/config.toml` or the per-clone `.git/devkit.config`; see the
+  loaded from the receipt's `paths` and configured in `[gates]` of `.devkit/config.toml` or the per-clone `.git/devkit.config`; see
   `CAP-GATE-commit-gates`.
 - The engines of `rule`, `workflow` and `gate` assets (`devkit_agt.features.rules`, `devkit_agt.features.workflow`, `devkit_agt.features.gate`) ship with
   `devkit-agt`; `devkit-dist` deploys these kinds without them and reports them with `HARNESS_ENGINE_MISSING`
@@ -154,9 +154,9 @@ assets = ["development", "review-flow", "review", "direct-delivery"]
   required, as soon as its package is installed, without `devkit add`; a project opts out with
   `[presets] <bundle> = false`. Any package may set it, and it applies to a package installed as a runtime dependency
   of another one as well. Set it when the default preset is what nearly every project installing the package wants;
-  leave it off for content a project adds deliberately (the built-in `devkit`, `advisory` and `harness` bundles set
-  it, `git-commits` and `authoring` do not). Until a project selects presets explicitly, upgrades follow the current
-  `default_preset`. See the `CAP-DIST-sync-and-transactions`.
+  leave it off for content a project adds deliberately (`CAP-DIST-content-packages` §4 lists which built-in bundles
+  set it). Until a project selects presets explicitly, upgrades follow the current `default_preset`. See the
+  selection model (`CAP-DIST-sync-and-transactions` §2).
 
 ## 4. Validation
 
@@ -255,8 +255,8 @@ default = false
 `type` is required and exactly `string`, `boolean` or `integer`; `default` is optional and must have that exact type
 (booleans are not integers). The optional `default_from = "presentation.language"` is valid only for string
 variables and only for this exact reference; another reference or type raises `BUNDLE_INVALID`. No other declaration
-keys are accepted. An absent consumer value inherits the resolved presentation preference in workspace planning.
-An explicit bundle value always wins, including `auto` and free text. Projectless planning uses the ordinary declared
+keys are accepted. An absent consumer value inherits the resolved presentation preference in workspace planning;
+an explicit value always wins (`CAP-DIST-sync-and-transactions`). Projectless planning uses the ordinary declared
 default. Without either a resolving binding or a default, the input is required.
 Variable declarations validate without rendering; template content validation occurs on inventory planning.
 `bundle plan` uses defaults and fails with `CONFIG_INVALID` for a required input it cannot resolve.
@@ -269,7 +269,7 @@ available. The sandbox limits access, not resource consumption; bundles remain i
 
 Syntax, evaluation, UTF-8 and rendered instruction-header, skill-frontmatter, subagent-contract or guidance errors are
 `BUNDLE_INVALID` before writes. Rendered skill files obey the manifest-owned invocation restrictions before native
-settings and context prerequisites are inserted; these checks and common subagent contract validation run even with no selected agents. Templated common contracts render before host validation/projection and always cite the final managed `.md` file, with raw override provenance recorded separately. Ordinary Markdown contracts cite the override path when present.
+settings and context prerequisites are inserted; these checks and common subagent contract validation run even with no selected agents. Templated common contracts render before host validation/projection; their cited path follows `CAP-DIST-workspace-ownership` §3.
 Guidance fragment formatting, the 300-byte limit, path references and selected target requirements apply to the
-rendered text. These checks also apply to project template overrides. Ordinary source validation is unchanged.
+rendered text. These checks also apply to project template overrides.
 Jinja is imported only when a `.md.jinja` file actually renders, never merely by loading a bundle or its manifest.

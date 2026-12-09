@@ -7,9 +7,6 @@ description: Develop or resume an incomplete product idea through adaptive clari
 
 Take the next useful action toward the user's product goal, keeping enough current evidence to resume in another session.
 
-Before maintaining formal domain, design or operations documents, read `references/documents.md`; it routes
-core writing instructions, source-bound maintenance and context coverage without implicit SDD records.
-
 ## Constraints
 
 - Before product actions, check the effective `configuration.development.approach` from `uv run devkit config show`, not bundle selection or installed packages. If inspection fails, stop product work and report it. If it is not `adaptive-dev`, stop product work and explain the shared `.devkit/config.toml` setting `[development] approach = "adaptive-dev"`; change it only on the user's direction.
@@ -23,7 +20,7 @@ core writing instructions, source-bound maintenance and context coverage without
 5. Delegate separable planning, research, implementation and verification; before assigning it, read the base stance `.devkit/managed/docs/skills/orchestration/SKILL.md` and `references/delegation.md`. Keep decomposition, coordination, integration and final validation with the main agent.
 6. Read `references/orchestration.md` when coordinating parallel writers, role leads, combined checks or interruption recovery.
 7. Read `references/current-context.md` before writing current context, pausing, resuming in another session or answering an explicit SDD adoption request.
-8. Write only documents that help the next decision or describe retained behavior; read `references/documents.md` before partitioning against project documents, settling a shared interface that outlives its assignment, integrating a retained result or writing a project document.
+8. Write only documents that help the next decision or describe retained behavior; read `references/documents.md` before partitioning against project documents, settling a shared interface that outlives its assignment, integrating a retained result, writing a project document or maintaining formal domain, design or operations documents.
 9. Fix failed retained behavior, rerun its affected checks and report remaining gaps.
 
 ## Completion of an action
