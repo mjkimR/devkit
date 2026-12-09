@@ -105,3 +105,13 @@ Starting HEAD `5417e9fa5`; observed base `main` at `e22a3fed7` (merged at `720b7
 3. Checks: ruff check and format check on `packages` passed; `just check` passed (pyright 0 errors); `just test-affected` mode=full 7861 passed, 4 skipped; `just test-dist` 1413 passed; `devkit sync --check` OK; `devkit rules check` 0 errors; `devkit generated check` stale=0 at `988b0156c`; `devkit docs list --strict` exit 0; every declared exit of waves 1 and 2 is covered by these runs. AC-05 search: only `receipt.py` matches.
 4. Remaining issues: none. Expected failures: none.
 5. Next-wave inputs: final declared wave; review-refine follows.
+
+### Wave 2 / attempt 3 — green
+
+Starting HEAD `c5d7a1bcb`; observed base `main` at `e22a3fed7` (merged at `720b782d3`); tasks T-05, T-06, T-07, T-08, T-09, T-10, T-11, T-12 (review-refine and living-spec-draft fixes on the final wave).
+
+1. Changes by file and task: review-01 fixes at `3fea366aa`: T-07 `ARCH-04-delivery-strategy` flowchart labels and `ARCH-04-1-ecosystem-boundaries` Host row and devkit-spec restricted actions; T-08 the "Installation guides distinguish cloud setup" clause added to the supersession enumerations of `ADR-remove-execution-render-dimension` and `ADR-configuration-language-and-rendering`, and a historical note in `ADR-delivery-approval-and-lifecycle-authority`; T-11 the `CAP-HARN-agent-guidance` `spec-review-proposal` row and the `CAP-DIST-sync-and-transactions` upgrade statements; T-12 the glossary **Host** entry; T-02 `packages/devkit-spec/tests/integration/features/delivery/test_plan_accept_snapshot.py` (AC-06); T-05 `packages/devkit-spec/tests/integration/bundles/spec/test_maintained_inventory.py` (environment-free maintained bundle audit). reconcile-check-01 fix at `b2388347c`: T-11 the `CAP-DIST-manifest-spec` summary. Sync output: none.
+2. Plan deviations and reasons: the ADR supersession enumeration repair is recorded in `reconcile.md`; the promoted ADR's Consequences are unchanged (reference-repair scope), the upgrade friction is stated in its owner capability.
+3. Checks at `2d4bcfdad`: ruff check and format check passed; `just check` passed; `just test-affected` mode=full 7867 passed, 4 skipped; `just test-dist` 1413 passed; `devkit sync --check` OK; `devkit rules check` 0 errors; `devkit generated check` stale=0; `devkit docs list --strict` exit 0.
+4. Remaining issues: none. Expected failures: none.
+5. Next-wave inputs: final declared wave; the final change report follows.
