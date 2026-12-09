@@ -348,7 +348,7 @@ is unrelated to the Host topology; the only cross-host sentence is in a cloud br
 
 Asked in the turn 2 question round (`envelopes/worker-02.yaml`), options and recommendations in section 7:
 
-- q1 `Direction tradeoff: plain proposal accept`: fold it into `accept-plan` or keep it with neutral wording.
+- q1 `Direction tradeoff: plain accept`: fold it into `accept-plan` or keep it with neutral wording.
 - q2 Whether to rename `local-orchestrated`.
 
 Scope, flag and key compatibility and the reversibility guard are Planning decisions (section 7); the user can still
