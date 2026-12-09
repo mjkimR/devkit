@@ -2,7 +2,7 @@
 id: PROP-area-blockers-overlay
 title: Area Blockers Overlay for devkit docs area
 summary: Adds a typed devkit.docs.blockers entry-point group, called only by devkit docs area --blockers, and a devkit-spec provider that reports pending questions, unresolved problems, unfinished dependencies and blocking feedback on an area's documents.
-status: reviewing                     # draft | reviewing | accepted
+status: accepted                     # draft | reviewing | accepted
 created_at: 2026-12-09
 target_area: capabilities/documents/
 priority: medium                      # critical | high | medium | low
