@@ -1,0 +1,48 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-09T04:17:08.791810Z'
+status: completed
+summary: 'Docs and deep-research claims rechecked at HEAD: decision-writing, moonshot host matrix, discovery and idea-challenger quotes hold. The one-owner writing rule is CAP-DOCS-docs-bundle (not CAP-HARN-agent-guidance) and no capability rule restates decision-writing; deep-research bundle text may cite no document IDs. No duplicate feedback; PROP-host-only-delivery-model overlaps by path only.'
+findings:
+- issue: '''One owner per writing rule'' is CAP-DOCS-docs-bundle §3, not CAP-HARN-agent-guidance §3; CAP-HARN-agent-guidance has no decision-writing table entry'
+  evidence: docs/capabilities/documents/CAP-DOCS-docs-bundle.md:104-106; docs/capabilities/harness/CAP-HARN-agent-guidance.md:196-209
+  failure_condition: Development reconciles a CAP-HARN-agent-guidance entry that does not exist
+  suggested_action: Cite CAP-DOCS-docs-bundle for the owner rule; keep decision-writing the sole owner of ADR drivers/options wording
+  resolution: open
+- issue: test_decision_template.py pins 'one or two lines per option' and 'mark the selected option `(selected)`' in decision-writing.md; Decision Drivers is unpinned
+  evidence: packages/devkit-docs/tests/integration/bundles/docs/test_decision_template.py:37-40; packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/decision-writing.md:34-36
+  failure_condition: A Considered Options rewrite drops the pinned substrings and fails the test
+  suggested_action: Add wording beside the pinned sentences, never rewrite them
+  resolution: open
+- issue: The ADR template defers option wording to decision-writing and carries Driver placeholders only
+  evidence: packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/templates/decision.md:18-26
+  failure_condition: A template edit is assumed although the template already points to decision-writing
+  suggested_action: Leave templates/decision.md unchanged
+  resolution: open
+- issue: The deep-research bundle forbids any ADR-/CAP-/PROP-/RULE-/SPEC- ID token and files over 12,288 bytes; discovery/SKILL.md body line 2 is pinned
+  evidence: packages/devkit-catalog/tests/integration/bundles/test_deep_research.py:97-102,114-121
+  failure_condition: Discovery wording citing an ADR ID or a shared spec-bundle rubric fails the self-containment test
+  suggested_action: Write discovery and idea-challenger wording in plain words ('existing decisions'), self-contained
+  resolution: open
+- issue: CAP-DLV-idea-discovery owns discovery/SKILL.md (entrypoint) with rules concrete-proposals and critique-timing; CAP-DLV-deep-research owns the rest of the catalog bundle
+  evidence: docs/capabilities/delivery/CAP-DLV-idea-discovery.md:10-11,53-56; docs/capabilities/delivery/CAP-DLV-deep-research.md:11,48,50
+  failure_condition: A discovery change is reconciled against the wrong capability
+  suggested_action: Draft discovery rules under CAP-DLV-idea-discovery
+  resolution: open
+- issue: PROP-area-status-and-volatile-remarks cites decision-writing.md:48-50 by line; PROP-host-only-delivery-model owns the spec bundle path but names none of these files
+  evidence: docs/proposals/PROP-area-status-and-volatile-remarks/proposal.md:64-65,164,207; docs/proposals/PROP-host-only-delivery-model/proposal.md
+  failure_condition: Line citations in another draft shift after the decision-writing edit
+  suggested_action: No sequencing needed; the other drafts recheck head-pinned evidence on their own Planning
+  resolution: open
+assumptions:
+- 'Route: native scout subagent (claude-code); read-only queries in the assigned worktree only.'
+unverified_areas:
+- CAP-HARN-agent-guidance inbound refs filtered and truncated at 40 matches.
+- Draft target-docs of PROP-generic-subagents and PROP-planning-feedback-capture not read.
+- No pytest run.
+checks: {}
+diff_scope:
+  base: 9515271bdb1e1197aaefaee7ee4cd36746e12f7f
+  head: 3eaed925b86a38a64b54e178e6706375ce4da6b3

@@ -1,0 +1,22 @@
+kind: reverify
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-09T04:33:20.081281Z'
+status: completed
+review: challenger-03.yaml
+summary: 'Folded round 3 at eb24ff7f5; minor-fix self-verification ends the loop: both fixes apply the suggested_action as written at the named locations (the two WHEN clauses in target-docs, the two PADR clauses, PD-5, the section 4.4 count), wording only, no decision changed (the routing classes keep precedence as before), neither finding recurs, and the diff is limited to those lines. Planning author verified.'
+findings:
+- issue: The Direction tradeoff question and Ranked tradeoff decision drafts trigger on any two viable options, a moonshot divergence included, without excluding rule-forced or rule-blocked divergences, so they compete with the routing classes
+  evidence: docs/proposals/PROP-challenger-and-planning-direction-balance/target-docs.md:38-43,48-52,55-58; docs/proposals/PROP-challenger-and-planning-direction-balance/decisions/PADR-bidirectional-planning-criticism.md:69-74; docs/decisions/2026-12/20261207-brief-only-moonshot-subagent.md:64-67
+  failure_condition: A rule-blocked, axis-better divergence the drivers rank is settled as a Planning decision instead of reaching the user with keep-rule, exception or ADR-revision choices, or draws two questions
+  suggested_action: Add 'neither of which a rule forces or blocks' to both WHEN clauses, the PADR clauses and PD-5
+  resolution: resolved
+  severity: P2
+- issue: Section 4.4 says six rule drafts; target-docs holds seven
+  evidence: docs/proposals/PROP-challenger-and-planning-direction-balance/proposal.md:219-220; docs/proposals/PROP-challenger-and-planning-direction-balance/target-docs.md:36-107
+  failure_condition: A Development worker trusts the count and omits a draft
+  suggested_action: Write 'the seven rule drafts (one replacement, six additions)'
+  resolution: resolved
+  severity: P3
+checks: {}
