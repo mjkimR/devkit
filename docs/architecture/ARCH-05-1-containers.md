@@ -154,7 +154,7 @@ their selected actual versions (`ADR-selective-package-versions`, `ARCH-07-deplo
 - **Dependencies**: `devkit-core`, `devkit-dist`, `devkit-advisory` and `click`, each direct. It
   consumes foundation primitives, distribution project support and `devkit.advisory`; it has no dependency on `devkit-docs` or `devkit-spec` code,
   since the page parses the documents itself.
-- **Contracts**: `CAP-VIEW-repository-viewer`, `ADR-internal-repository-viewer`.
+- **Contracts**: `CAP-VIEW-repository-viewer`, `ADR-internal-repository-viewer`, `ADR-viewer-without-harness-dependency`.
 
 ### 2.7 Opt-in and Example Content Packages
 - **`devkit-adaptive` (`packages/devkit-adaptive`)**: Owns the opt-in `adaptive-dev` bundle and `devkit adaptive assignment` commands. It requires `devkit-docs`, `devkit-dist`, `devkit-advisory`, `devkit-core` and `click` (internal wheels pinned to selected actual versions), and never imports `devkit_spec`.

@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-docs-drift-sweep
-status: pending
+status: resolved
 targets:
   - file: README.md
     resolution: modified
@@ -91,7 +91,7 @@ targets:
 formal_docs:
   design: "none: the change edits drifted prose, help text and two dashboard vocabulary maps; no DESIGN document describes the dashboard ordering, the viewer dependency or any mechanism whose statements changed (rg over docs/designs for the changed facts: no match)"
   domain: "none: no domain term was added, renamed or retired; the glossary rows for rule phase and projections were corrected to the code and are targets"
-  operations: "none: OPS-assignment-attention-routing names none of the changed commands, tables or vocabularies; release and CI procedure lives in docs/development/ci-cd.md and the README, both targets"
+  operations: "none: no OPS document states the changed mounts, entry-point group names, config tables, sync sentinel fields or vocabularies; OPS-host-hook-dispatch-routing names the handler entry point only generically and links runner.py at its current path, OPS-distribution-sync names no reserved table or sentinel field, and OPS-assignment-attention-routing, OPS-search-mode-and-model-routing and OPS-spec-wave-recovery name none of them; release and CI procedure lives in docs/development/ci-cd.md and the README, both targets"
 ---
 
 # Reconciliation: `SPEC-docs-drift-sweep`
