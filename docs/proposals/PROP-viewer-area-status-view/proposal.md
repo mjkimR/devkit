@@ -20,6 +20,7 @@ boundaries:
     - steering/                       # the ux-objects register row
     - development/                    # reference/viewer.md endpoint lines
     - packages/devkit-viewer/
+    - scripts/releases/               # the viewer-docs release variant
     - packages/devkit-docs/src/devkit_docs/features/evidence/   # shared serializer, area list, read-only load; no CLI behavior change
     - .devkit/                        # architecture.toml dependency and feature edge
     - uv.lock
@@ -110,9 +111,14 @@ Settled by the first turn's review and the answers to q1 and q2.
   browser.
 - Dependency (q1 d): `devkit-docs` is the optional extra `docs` of `devkit-viewer`; only the area endpoints' module
   imports `devkit_docs`, inside the request, so the base wheel and the other endpoints never load it. Without the
-  extra both area endpoints answer `500 VIEWER_AREA_UNAVAILABLE` naming the missing extra and the install command.
-  `.devkit/architecture.toml` gains the feature edge `browse -> devkit_docs.features.evidence` and the matching allowed
-  import prefix; `PADR-viewer-area-status-data-path` records the decision.
+  extra both area endpoints answer `500 VIEWER_AREA_UNAVAILABLE` naming the extra, the `viewer-docs` release variant
+  and the viewer README.
+- Install forms: a new `viewer-docs` release variant (`devkit-viewer` with `docs`) in `scripts/releases/install.py`
+  gives a released install the complete closure; a Git install uses `devkit-viewer[docs] @ git+...`. The extra pins
+  `devkit-docs` exactly, so `devkit-viewer` is re-versioned with `devkit-docs` and `devkit-agt`.
+- `.devkit/architecture.toml`: `devkit_viewer` `dependencies` adds `devkit_docs`; the area use case is reached through
+  the `evidence` feature's public API; the feature edge `browse -> devkit_docs.features.evidence` and the matching
+  allowed import prefix. `PADR-viewer-area-status-data-path` records the decision.
 - Shared serializer: the dict assembly now in `devkit_docs/features/evidence/cli/area.py` moves to one `to_dict` on
   `AreaRollup`; the CLI prints it unchanged and the endpoint answers it. Every key the CLI prints stays in `to_dict`,
   an opt-in layer's key `null` when its flag is off, so a later layer adds its key there. A parity test compares the
@@ -131,18 +137,24 @@ Settled by the first turn's review and the answers to q1 and q2.
   column for them and ignores keys it does not know at any level of the object, the summary included.
 - Without the extra, the tab shows that the area status is unavailable, the cause and the install command; the other
   tabs stay usable.
-- Selecting a row opens the document by its path in Files; Back returns to the area.
-- Each area selection and Refresh request the rollup again; no area cache.
+- Selecting a row's full ID opens the document by its path in Files with "Back to area <name>"; Back returns to the
+  Areas tab with the same area and requests it again.
+- Each area selection requests the rollup again; Refresh requests the list and the selected area, and an area no
+  longer listed leaves none selected with a note; no area cache.
+- Sections follow a fixed order with labelled counts, empty sections read "None", and an unselected state prompts a
+  selection (`ux-review-01`).
 
 ### 3.3 Future rollup fields
 
 `PROP-volatile-remarks-store` (`--with-remarks`, a Git drift check; its summary may gain index-only keys) and
-`PROP-area-blockers-overlay` (`--blockers`) extend the area object. The Planning of `PROP-area-blockers-overlay`
-decided on its own branch that each layer adds a JSON key that is `null` without its flag (`blockers` at the top
+`PROP-area-blockers-overlay` (`--blockers`) extend the area object. `PROP-area-blockers-overlay` is accepted on main
+and in Development (`dev-area-blockers-overlay`); its accepted Planning decided that each layer adds a JSON key that is `null` without its flag (`blockers` at the top
 level and in the summary), that fields and line kinds follow landing order, and that the `blockers` value is built
 wherever the area JSON is assembled, naming `AreaRollup.to_dict` once this proposal lands it. That is compatible with
 this design: whichever lands second adds its key to the one assembly point, the endpoint answers it as `null` because
-it requests no opt-in layer, the parity test still holds, and the view ignores the key. No sequencing is required. Showing a later field is its own
+it requests no opt-in layer, the parity test still holds, and the view ignores the key. No sequencing is required. If
+the blockers layer lands first, the serializer move carries every key `cli/area.py` prints at that time into
+`to_dict`, and a test pins the CLI's key set before and after the move. Showing a later field is its own
 change, checked against the no-Git and no-write rules; an index-only field can be shown without changing them.
 
 ### 3.4 Impact
@@ -150,7 +162,8 @@ change, checked against the no-Git and no-write rules; an index-only field can b
 - Capability: `CAP-VIEW-repository-viewer` §2 endpoints and errors, §4 tab list and parsing note, new §4.6 Area
   status, §6 data source members (drafts in `target-docs.md`).
 - Use case and screen: new UC-read-area-status, new UX-area-status, one row in `docs/steering/ux-objects.md`.
-- Architecture: `ARCH-05-1-containers` §2.6 dependencies and `ARCH-05-2-components` diagram edge.
+- Architecture: `ARCH-05-1-containers` §2.6 dependencies and diagram edge, `ARCH-05-2-components` diagram edge,
+  `ARCH-07-deployment` §1.1 release variants and Git example.
 - Decisions: `PADR-viewer-area-status-data-path`, with "Superseded in part" lines on
   `ADR-internal-repository-viewer` and `ADR-viewer-reduction`; it records the `ADR-viewer-reduction` follow-up
   condition as met. `ADR-viewer-without-harness-dependency` stays whole: the base wheel requires no harness package.
@@ -167,13 +180,18 @@ change, checked against the no-Git and no-write rules; an index-only field can b
 - A read-only index load keeps the GET-only, no-write contract (finding 2).
 - Data path: the optional extra with a lazy import (q1 d, by the user); screen: the Areas tab, candidate a (q2 a, by
   the user); candidate b is dropped.
+- A `viewer-docs` release variant rather than a bare pointer: the user's constraint that the tab says how to install
+  the extra needs a command that works for a released install (challenger-02 finding 1).
+- The PADR adds a clause limiting server runtime dependencies to the `docs` extra and records the exact-pin
+  re-versioning cost (challenger-02 findings 2 and 5).
 - No titles, generic renderer, cache or snapshot: no evidence of need (`materials/20261209-viewer-area-status-view-moonshot.md`).
 
 ### 3.6 Verification for Development
 
 Backend unit and integration tests: endpoints and every error code, the parity test, a test that an area request
 starts no Git or other process and leaves `.devkit/transient/` unchanged, and two concurrent area requests answering
-identical objects. A test that the endpoints answer `VIEWER_AREA_UNAVAILABLE` without the extra. Frontend
+identical objects. The viewer tests that need `devkit_docs` use `pytest.importorskip`, so a per-module environment
+without the extra skips them, and the unavailable test simulates the failed import. A test that the endpoints answer `VIEWER_AREA_UNAVAILABLE` without the extra. Frontend
 tests tagged with the new rule IDs, and the frontend check
 `just viewer install && just viewer lint && just viewer check && just viewer test && just viewer build`, with the
 committed `viewer-assets` regenerated.

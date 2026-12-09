@@ -68,8 +68,11 @@ imported lazily by two read-only endpoints.
   differently from its own CLI, and the other tabs keep parsing in the browser.
 - One serializer of the area object serves the CLI and the endpoint, and a parity test pins them together.
 - The owner's recurring area-status reading task meets the follow-up condition of `ADR-viewer-reduction`.
-- The extra meets the first two drivers with one implementation and the third by leaving the base wheel unchanged;
-  the read-only, default-layer load meets the fourth.
+- The viewer server adds no runtime dependency beyond the optional `docs` extra.
+- A `viewer-docs` release variant installs the viewer with the extra; the Areas tab names it and the Git form when the
+  extra is missing. ARCH-07-deployment §1.1 (planned)
+- The extra meets the first two drivers with one implementation and the third because the base wheel requires no
+  harness package; the read-only, default-layer load meets the fourth.
 
 Supersedes in part `ADR-internal-repository-viewer`: the viewer needs no `devkit-docs` code; no other new runtime dependency is added.
 
@@ -82,6 +85,8 @@ Supersedes in part `ADR-viewer-reduction`: the page's one data source has the me
 - **Negative / Risks**:
   - Installing the extra brings `devkit-docs` and with it `devkit-agt` into the viewer's environment; the base wheel
     does not.
+  - The extra's requirement is pinned to the exact `devkit-docs` version, so `devkit-viewer` is re-versioned whenever
+    `devkit-docs`, and through it `devkit-agt`, is.
   - A repository pinning another `devkit-docs` version may show counts that differ from its own CLI, or be refused
     with `VIEWER_AREA_UNAVAILABLE`.
   - The process-wide parse cache of `devkit-docs` holds up to its bound of parsed documents in a long-running viewer.
