@@ -360,7 +360,7 @@ Asked in the turn 1 question round (`envelopes/worker-01.yaml`), options and rec
 
 ## 7. Planning assessment (turn 1)
 
-Reviewed by `envelopes/challenger-01.yaml` (round 1, two lenses) and `challenger-02.yaml` (round 2); their folded
+Reviewed by `envelopes/challenger-01.yaml` (round 1, two lenses) through `challenger-04.yaml` (round 4, no findings); their folded
 findings are reflected here and in section 4.
 
 ### Recommendation on Q1: minimal partial go (O2)
