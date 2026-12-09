@@ -3,10 +3,13 @@ of ``SPEC-planning-citation-guidance``)."""
 
 from __future__ import annotations
 
+import pytest
 from distsupport.guidance import assert_rule
 from spec_support.bundle_text import raw
 
 PLANNING = "skills/spec/references/planning.md"
+AXES = "skills/spec/references/direction-axes.md"
+RECORDS = "skills/spec/references/worker-records.md"
 
 
 # AC-01
@@ -74,4 +77,86 @@ def test_a_legacy_planning_branch_moves_its_planned_rules_into_the_blueprint() -
     )
     assert "the capability files of its `targets` as write scope" not in raw(
         "skills/spec-delegate/references/payload.md"
+    )
+
+
+# SPEC-challenger-and-planning-direction-balance AC-02
+def test_one_reference_owns_the_axes_the_evidence_rule_and_better() -> None:
+    axes = raw(AXES)
+    assert_rule(axes, "**structural coherence and retired complexity**")
+    assert_rule(axes, "**reversibility and lock-in cost**")
+    assert_rule(axes, "**recurring cost against immediate cost**")
+    assert_rule(axes, "evidence observable now", "the cheaper option itself creates or keeps the later cost")
+    for item in (
+        "a repeated patch",
+        "a recorded pending requirement or `[planned]` rule",
+        "a documented recurring cost",
+        "a second statement of one fact or rule that the cheaper option itself creates",
+        "cannot be undone locally: a release, a persisted-data migration, deletion of user data, a contract with "
+        "external consumers",
+    ):
+        assert_rule(axes, item)
+    assert_rule(axes, "touching a document contract or an accepted decision alone", "no evidence")
+    assert_rule(axes, "arguments for more scope and against a minimal change alike", "unbacked complexity")
+    assert_rule(
+        axes, "better when", "meets the goal, a success outcome or a settled decision better", "wins on an axis"
+    )
+    assert_rule(axes, "fails no agreed acceptance criterion", "neither the smaller nor the larger change")
+    assert_rule(raw("skills/spec/SKILL.md"), "[direction axes](references/direction-axes.md)")
+
+
+# SPEC-challenger-and-planning-direction-balance AC-05
+@pytest.mark.contract("CAP-DLV-proposal-planning#divergence-routing")
+def test_divergence_routing_defines_better_by_the_direction_axes() -> None:
+    planning = raw(PLANNING)
+    assert "genuinely better" not in planning
+    assert_rule(planning, "rule-forced", "better ([direction axes](direction-axes.md)) but blocked by a rule")
+    assert_rule(planning, "better and blocked by no rule", "planning decision", "unless the tradeoff question")
+
+
+# SPEC-challenger-and-planning-direction-balance AC-05
+@pytest.mark.contract(
+    "CAP-DLV-proposal-planning#direction-tradeoff-question", "CAP-DLV-proposal-planning#ranked-tradeoff-decision"
+)
+def test_an_unranked_direction_tradeoff_goes_to_the_user_and_a_ranked_one_is_recorded() -> None:
+    planning = raw(PLANNING)
+    tradeoff = (
+        "two viable options that no rule forces or blocks",
+        "cheaper now is worse on a direction axis with evidence",
+    )
+    assert_rule(planning, *tradeoff, "stated drivers or the user's settled decisions rank them", "deciding driver")
+    assert_rule(
+        planning,
+        *tradeoff,
+        "step 4 round",
+        "`direction tradeoff: <subject>`",
+        "immediate cost, later cost, reversibility and affected rules",
+        "one recommendation",
+        "only the user answers it",
+    )
+
+
+# SPEC-challenger-and-planning-direction-balance AC-05
+@pytest.mark.contract("CAP-DLV-proposal-planning#minimal-and-target-options")
+def test_planning_compares_its_own_minimal_and_target_options() -> None:
+    assert_rule(
+        raw(PLANNING),
+        "compare options at `high`, or skip `moonshot` at `medium` or `high`",
+        "direction axis is at stake with evidence",
+        "the minimal change and the target-structure option",
+        "labelled as yours, never as `moonshot` designs",
+    )
+
+
+# SPEC-challenger-and-planning-direction-balance AC-06
+@pytest.mark.contract("CAP-DLV-proposal-planning#direction-tradeoff-question")
+def test_only_the_user_answers_a_direction_tradeoff_question() -> None:
+    answers = raw(RECORDS).split("## 2. Answers", 1)[1].split("\n## ", 1)[0]
+    assert_rule(
+        answers,
+        "only the user answers a question titled `direction tradeoff:`",
+        "`by: user`",
+        "except the `choice: null` closure of a return to backlog for decomposition",
+        "holds `plan-accept`",
+        'also under `plan-accept = "auto"`',
     )

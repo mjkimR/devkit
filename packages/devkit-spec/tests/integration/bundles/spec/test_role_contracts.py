@@ -6,6 +6,7 @@ subagent reads first (``ADR-generic-subagents-in-docs-bundle``).
 
 from __future__ import annotations
 
+import re
 import tomllib
 from typing import Any
 
@@ -629,3 +630,25 @@ def test_the_planning_worker_writes_its_proposal_directory_only() -> None:
         "the payload names as explicit write scope",
     )
     assert "the planned rules of this proposal" not in body and "planned rules in the capability files" not in body
+
+
+@pytest.mark.contract("CAP-DLV-delivery-roles#bidirectional-challenger")
+def test_the_challenger_weighs_both_directions_on_the_direction_axes() -> None:
+    """SPEC-challenger-and-planning-direction-balance AC-01: two-sided proportionality, no default size."""
+    _, body = _contract("challenger")
+    assert_rule(body, "`.devkit/managed/spec/skills/spec/references/direction-axes.md`", "at every effort")
+    assert_rule(body, "**Proportionality**", "both directions", "unbacked complexity", "under-scoped change")
+    assert_rule(
+        body, "under-scoped change", "stated driver", "creates a second statement of one fact or rule", "recurring cost"
+    )
+    assert_rule(body, "**Alternatives**", "reversibility", "retires complexity")
+    assert_rule(body, "**Contract conflicts**", "undeclared conflict", "declares", "`Replaces` rule draft")
+    assert_rule(body, "**Hidden decisions**", "cost-now versus cost-later")
+    assert_rule(
+        body,
+        "simplest change that meets the agreed acceptance criteria and the proposal's stated drivers",
+        "neither the smaller nor the larger change as the default",
+    )
+    assert_rule(body, "simpler or the more durable alternative", "`suggested_action`")
+    assert "Recommend the smallest change" not in body
+    assert len([line for line in body.splitlines() if re.match(r"^\d\. \*\*", line)]) == 6

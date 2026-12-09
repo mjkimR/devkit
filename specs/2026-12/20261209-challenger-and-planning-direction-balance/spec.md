@@ -1,45 +1,34 @@
 ---
-id: PROP-challenger-and-planning-direction-balance
+id: SPEC-challenger-and-planning-direction-balance
 title: Overhaul Challenger and Balance Planning Direction Criteria
-summary: "Overhauls the Challenger role from a minimal-diff brake into a bidirectional architectural critic and adds explicit trajectory, reversibility and supersession criteria across proposal Planning, ADR writing and pre-proposal discovery."
-status: accepted                     # draft | reviewing | accepted
-created_at: 2026-12-09
-target_area: capabilities/delivery/
-priority: high                        # critical | high | medium | low
-size: M                               # advisory estimate, gates nothing: S | M | L | XL (dependent waves)
-planning_effort: high                 # low | medium | high (hint for Planning)
-dev_effort: medium                    # low | medium | high (hint for Development)
-boundaries:
-  owns:
-    - capabilities/delivery/
-    - capabilities/harness/
-    - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/
-    - packages/devkit-spec/tests/integration/bundles/spec/
-    - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/
-    - packages/devkit-docs/tests/integration/bundles/docs/
-    - packages/devkit-catalog/src/devkit_catalog/deep_research/bundle/
-    - packages/devkit-catalog/tests/integration/bundles/
-    - docs/decisions/2026-12/20261207-brief-only-moonshot-subagent.md
-  excludes:
-    - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/subagents/moonshot.md
-    - packages/devkit-spec/src/devkit_spec/features/
-task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>
-workflow: sdd-proposal
+summary: Overhauls the Challenger role from a minimal-diff brake into a bidirectional architectural critic and adds explicit trajectory, reversibility and supersession criteria across proposal Planning, ADR writing and pre-proposal discovery.
+status: completed
+created: 2026-12-09
+related_capabilities:
+  - CAP-DLV-proposal-planning
+  - CAP-DLV-delivery-workflows
+  - CAP-DLV-delivery-roles
+  - CAP-DLV-idea-discovery
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+# [SPEC-challenger-and-planning-direction-balance] Overhaul Challenger and Balance Planning Direction Criteria
 
+## 1. Problem Statement & Motivation
 
-# [PROP-challenger-and-planning-direction-balance] Overhaul Challenger and Balance Planning Direction Criteria
+Handed off on 2026-12-09 with the accepted Planning direction `ADR-bidirectional-planning-criticism`.
+- **Preserved Materials**: `docs/materials/2026-12/20261209-challenger-and-planning-direction-balance`
+- Target Docs Blueprint: `PROP-challenger-and-planning-direction-balance-target` (Living Spec targets for this plan and reconcile.md)
 
-This proposal rebalances directional judgment across Planning criticism, divergence routing, ADR authoring and
-pre-proposal discovery. Planning's first turn rechecked every head-pinned fact at HEAD `3eaed925b` (`scout-01`,
-`scout-02`), compared four options (section 3), ran `moonshot`, recorded `PADR-bidirectional-planning-criticism` and
-folded `challenger-01`; the rule drafts are in `target-docs.md`. The advisory estimate stays `size: M` (one wave): the source edits across the
-`spec`, `docs` and `deep-research` bundles and their tests are path-disjoint and run as parallel leaves, followed by
+This spec rebalances directional judgment across Planning criticism, divergence routing, ADR authoring and
+pre-proposal discovery. Planning rechecked every head-pinned fact at HEAD `3eaed925b`, compared four options, ran
+`moonshot`, recorded `ADR-bidirectional-planning-criticism` and wrote the rule drafts in `target-docs.md`. The source
+edits across the `spec`, `docs` and `deep-research` bundles and their tests are path-disjoint, followed by
 `uv run devkit sync` and the Living Spec reconciliation of four `capabilities/delivery/` documents.
 
-## 1. Background & Hypothesis
+### 1.0 Background & Hypothesis
 
-### 1.1 Status-quo and minimal-diff bias in current guidance
+#### 1.1 Status-quo and minimal-diff bias in current guidance
 
 Proposal Planning settles direction before implementation (`CAP-DLV-proposal-planning`). Every evaluation prompt in
 Planning and decision authoring protects the status quo and the smallest immediate diff, while long-term structure,
@@ -79,7 +68,7 @@ reversibility and recurring cost stay unstated:
    preserves unconventional premises, but neither contrasts the two premises or treats existing decisions as revision
    cost rather than grounds to discard.
 
-### 1.2 Why a blanket fix backfires
+#### 1.2 Why a blanket fix backfires
 
 - **Over-engineering small proposals**: `classification.md:10` routes small work with an open direction to
   `proposal` depth; a blanket preference for long-term rewrites would inflate it.
@@ -87,48 +76,123 @@ reversibility and recurring cost stay unstated:
   `review-loop.md:64` `P1`.
 - **Missed upstream framing**: directions are narrowed in discovery and ADR option framing, outside `planning.md`.
 
-### 1.3 Hypothesis
+#### 1.3 Hypothesis
 
 Making the challenger bidirectional (against unbacked complexity and against under-scoped patches, both judged by
 evidence observable now), grading a declared supersession on its transition, defining "better" by named direction
 axes and making a cost-now versus cost-later fork a user question keeps small proposals lean, stops automatic `P1`s on
 deliberate revisions and surfaces direction tradeoffs instead of settling them silently toward the status quo.
 
-## 2. Spike Questions and Planning Answers
+## 2. User Stories
 
-- **Q1 (Challenger structure)**: Keep six items in their order so `lens-fan-out.md:12` and
-  `test_review_fanout_guidance.py:41-42` (`items 3-5`, `items 1, 2 and 6`) hold. Item 1 becomes two-sided
-  proportionality (unbacked complexity and under-scoped change, both by the evidence rule PD-3); item 2 adds
-  reversibility and retired complexity; item 4 separates undeclared conflicts from declared supersessions; item 6 names
-  a silent cost-now versus cost-later choice as a hidden decision. Only the `necessity` lens description changes.
-- **Q2 (Declared supersession)**: Settled by PD-4. Byte budgets do not constrain it: `review-loop.md` is 7,786 bytes
-  (4,502 headroom to the 12,288-byte `test_bundle_budgets.py:17,39-41` limit), not 11,998 as the draft assumed.
-- **Q3 (Rubric and escalation)**: Settled by PD-2, PD-3 and PD-5. `planning.md` is 11,075 bytes (1,213 headroom),
-  too little for the axes and the evidence rule (`challenger-01`), so a new reference owns them and `planning.md`
-  keeps only the routing, question and option sentences.
-- **Q4 (Small versus strategic)**: Settled by PD-8: no `effort.md.jinja` edit. `low` Planning already runs no
-  `challenger`; `medium` gets the bidirectional challenger; the evidence rule keeps small proposals lean at every effort.
-- **Q5 (Decision writing and discovery)**: Settled by PD-9. The one-owner writing rule is
-  `CAP-DOCS-docs-bundle` §3 (`CAP-DOCS-docs-bundle.md:104-106`), not `CAP-HARN-agent-guidance`; decision-writing stays
-  the sole owner. Deep-research wording cites no document ID (`test_deep_research.py:114-121`).
-- **Q6 (`moonshot` unsupported)**: Settled by PD-6: the runner's own minimal and target options, never `moonshot`
-  designs, plus the bidirectional challenger.
+- **US-1**: As a Planning runner, I want the `challenger` to attack both unbacked complexity and under-scoped patches
+  on the same evidence rule, so that a structural investment is not refused by construction and a speculative layer
+  still is.
+- **US-2**: As a proposal author revising an accepted decision on purpose, I want a declared supersession graded on its
+  planned transition, so that the old rule's existence alone is not an automatic `P1`.
+- **US-3**: As the user, I want a cost-now versus cost-later fork the stated drivers do not rank put to me as a
+  `Direction tradeoff:` question that only I answer, so that the agent never settles it silently toward the status quo.
+- **US-4**: As an ADR author or discovery coordinator, I want plain-word prompts for recurring cost, reversibility
+  and a minimal versus target-structure contrast, so that direction is not narrowed before Planning.
 
-## 3. Options Compared
+## 3. Non-Goals
 
-| Option | Covers | Cost | Risk | Verdict |
-| --- | --- | --- | --- | --- |
-| O0 Keep current guidance | nothing | none | bias and automatic `P1` stay | rejected: fails every driver |
-| O1 Minimal wording fix (lock-in question, softer `P1`, defined "better") | outcomes 1, 2 | four sentences | no rule escalates the tradeoff; `moonshot`-less hosts unchanged | rejected: misses the escalation outcome |
-| O2 Bidirectional challenger, evidence rule and axes in one spec reference, declared-supersession severity, tradeoff question, plain-word docs and discovery wording | all four outcomes | four edited spec-bundle files, one new reference and its skill link, three docs/catalog files, tests | more user questions; evidence judgment stays review-only | **selected** |
-| O3 One shared rubric document cited by every bundle, with reversibility tiers (`moonshot` Design A) | all outcomes, strongest consistency | new shared document, tier procedure | deep-research self-containment and decision-writing ownership forbid cross-bundle citation; tiers duplicate effort selection | rejected for the cross-bundle part (the user kept the rule, `answer-01` q1); its in-bundle sharing is adopted in PD-2 |
+1. **Scope Excluded**: no relaxation of Development scope discipline; Development still implements no Non-Goal and
+   no unrequested or speculative scope, and direction debates stay in discovery and Planning.
+2. **Scope Excluded**: no inflation of small proposals: no multi-option matrix, rewrite or tradeoff question where no
+   direction axis is at stake with evidence observable now; `effort.md.jinja` stays unchanged.
+3. **Scope Excluded**: no change to `moonshot`: `moonshot.md`, its brief-only isolation, host matrix and the ban on the
+   runner writing its designs stay.
+4. **Scope Excluded**: no runtime change: no CLI flag, envelope field, severity parsing or mechanical rule; nothing
+   under `packages/devkit-spec/src/devkit_spec/features/` changes.
+5. **Scope Excluded**: no rewrite of accepted ADRs: `ADR-brief-only-moonshot-subagent` keeps only its existing
+   "Superseded in part by" line from the handoff; `code-reviewer`, `reconcile-reviewer` and `ux-reviewer` stay
+   unchanged (section 6.2).
 
-`moonshot` returned four designs and seven ideas; the classification is in
-`materials/20261209-challenger-and-planning-direction-balance-moonshot.md`.
+## 4. Acceptance Criteria & Behavioral Contracts
 
-## 4. Proposed Design & Impact
+### [AC-01] The challenger role is bidirectional
+- **Given** `roles/challenger.md` of the `spec` bundle
+- **When** `uv run pytest packages/devkit-spec/tests/integration/bundles/spec/test_role_contracts.py` runs
+- **Then** it exits `0`, and the role file keeps six numbered items whose item 1 tests both unbacked complexity and an
+  under-scoped change, cites `.devkit/managed/spec/skills/spec/references/direction-axes.md` as read at every effort,
+  recommends the simplest change that meets the agreed acceptance criteria and the proposal's stated drivers with
+  neither the smaller nor the larger change as default, and asks for the simpler or the more durable alternative in
+  `suggested_action`; the phrase "Recommend the smallest change" no longer occurs.
 
-### 4.1 Planning decisions
+### [AC-02] One reference owns the direction axes, the evidence rule and "better"
+- **Given** the new `skills/spec/references/direction-axes.md`
+- **When** `test_planning_citation_guidance.py` and `test_bundle_budgets.py` run
+- **Then** both exit `0`: the reference names the three axes, the closed evidence list (repeated patch, recorded
+  pending requirement or `[planned]` rule, documented recurring cost, a second statement the cheaper option creates,
+  a surface whose later change cannot be undone locally), states that touching a document contract or an accepted
+  decision alone is no evidence, applies the rule to both directions, defines "better", and is linked from the `spec`
+  skill.
+
+### [AC-03] A declared supersession is graded on its planned transition
+- **Given** `skills/spec/references/review-loop.md` section 3
+- **When** `test_effort_procedure.py` runs
+- **Then** it exits `0`: the Planning `P1` cell keeps an undeclared conflict as `P1`, and one sentence below the table
+  grades a declared supersession (PADR `supersedes` or a `Replaces` draft) against the planned transition: `P1` for a
+  changed clause, citation or consumer left contradicting or undeclared, `P2` for the superseded decision's drivers left
+  unanswered, `P3` with `Decision needed:` where only the user's tradeoff choice remains.
+
+### [AC-04] Lens sets keep their item ownership
+- **Given** `skills/spec/references/lens-fan-out.md`
+- **When** `test_review_fanout_guidance.py` runs
+- **Then** it exits `0`: the `challenger` row keeps `items 3-5` and `items 1, 2 and 6`, and the `necessity` lens names
+  two-sided proportionality and reversibility instead of only simpler alternatives.
+
+### [AC-05] Planning routes divergences by the axes, asks tradeoff questions and compares minimal and target options
+- **Given** `skills/spec/references/planning.md`
+- **When** `test_planning_citation_guidance.py` runs
+- **Then** it exits `0`: divergence routing cites the direction reference for "better" and no longer says "genuinely
+  better"; a fork no driver or settled decision ranks becomes a question titled `Direction tradeoff: <subject>` with
+  immediate cost, later cost, reversibility, affected rules and one recommendation; a ranked fork becomes a Planning
+  decision naming the deciding driver; at `high` comparison or a `moonshot` skip at `medium` or `high` with an axis at
+  stake, the runner's own options include the minimal change and the target-structure option, labelled as its own;
+  `planning.md` stays at or under 12,288 bytes.
+
+### [AC-06] Only the user answers a `Direction tradeoff:` question
+- **Given** `skills/spec/references/worker-records.md` section 2
+- **When** `test_planning_citation_guidance.py` and `test_answer_decider_guidance.py` run
+- **Then** both exit `0`: section 2 states that a `Direction tradeoff:` answer carries `by: user`, except the
+  `choice: null` closure of a return to Backlog for decomposition, and that an open one holds `plan-accept` also under
+  `plan-accept = "auto"`.
+
+### [AC-07] Decision writing prompts symmetric drivers
+- **Given** `instructions/decision-writing.md` of the `docs` bundle
+- **When** `test_writing_guidance.py` and `test_decision_template.py` run
+- **Then** both exit `0`: Context asks for recurring cost or lock-in beside the current failure or cost; Decision
+  Drivers prompts reversibility, structural coherence and recurring cost, only those that bear on the decision;
+  Considered Options asks for both a minimal and a structural change when both are viable; the pinned sentences stay;
+  the file cites no other bundle.
+
+### [AC-08] Discovery contrasts minimal and target premises, self-contained
+- **Given** `skills/discovery/SKILL.md` and `skills/discovery/roles/idea-challenger.md` of `deep-research`
+- **When** `uv run pytest packages/devkit-catalog/tests/integration/bundles/test_deep_research.py` runs
+- **Then** it exits `0`: step 3 develops a minimal-change premise beside a target-structure premise, treating existing
+  decisions as revision or adoption cost; the idea challenger checks premature complexity and short-sighted patching
+  alike and still accepts zero findings; no document ID occurs in the bundle.
+
+### [AC-09] Living Spec, projection and rules agree
+- **Given** the source edits above
+- **When** `uv run devkit sync`, then `uv run devkit sync --check` and `uv run devkit rules check` run
+- **Then** each check exits `0`; the seven rules of `target-docs.md` are written into `CAP-DLV-proposal-planning`,
+  `CAP-DLV-delivery-workflows`, `CAP-DLV-delivery-roles` and `CAP-DLV-idea-discovery` (the replacement under the name
+  **Divergence routing**), and `ADR-bidirectional-planning-criticism` traces each outcome clause to its rule ID.
+
+## 5. Assumptions
+
+- The handoff already wrote the "Superseded in part by `ADR-bidirectional-planning-criticism`" line into
+  `ADR-brief-only-moonshot-subagent` (confirmed at line 12); Development changes nothing in that ADR.
+- New rules are inserted after the rule `target-docs.md` names and the following rules are renumbered; every citation
+  uses rule IDs, so renumbering breaks none.
+- The capability rules keep the evidence form of `target-docs.md` (a test path) instead of "Review only".
+
+## 6. Carried Planning Notes
+
+### 6.1 Planning decisions
 
 - **PD-1 Bidirectional challenger**: `challenger.md` tests both unbacked complexity and under-scoped changes and
   recommends "the simplest change that meets the agreed acceptance criteria and the proposal's stated drivers";
@@ -187,36 +251,7 @@ deliberate revisions and surfaces direction tradeoffs instead of settling them s
   wording to decision-writing (`templates/decision.md:23-24`), and the critics' "smallest" phrases name refinements and
   checks, not design direction.
 
-### 4.2 Source edit set (one wave, path-disjoint leaves)
-
-| Leaf | Files | Tests |
-| --- | --- | --- |
-| spec role and severity | `roles/challenger.md`, `skills/spec/references/review-loop.md`, `skills/spec/references/lens-fan-out.md` | `test_role_contracts.py`, `test_effort_procedure.py`, `test_review_fanout_guidance.py` |
-| spec planning | `skills/spec/references/planning.md`, new `skills/spec/references/direction-axes.md`, its link in `skills/spec/SKILL.md.jinja`, `skills/spec/references/worker-records.md` (section 2 `by` sentence) | `test_planning_citation_guidance.py`, `test_answer_decider_guidance.py` and `test_bundle_budgets.py` (unchanged, must pass) |
-| docs | `instructions/decision-writing.md` | `test_writing_guidance.py`, `test_decision_template.py` |
-| deep-research | `skills/discovery/SKILL.md`, `skills/discovery/roles/idea-challenger.md` | `test_deep_research.py` |
-
-Spec paths are under `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/`, docs under
-`packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/`, deep-research under
-`packages/devkit-catalog/src/devkit_catalog/deep_research/bundle/`. No Python under
-`packages/devkit-spec/src/devkit_spec/features/` parses challenger items, lens names or severity text (`scout-01`).
-The handoff writes the "Superseded in part by" line into `ADR-brief-only-moonshot-subagent` from the PADR's
-partial-supersession statement (`CAP-DLV-proposal-handoff#padr-promotion`); Development only confirms the line and
-changes nothing else in that ADR.
-
-### 4.3 Non-Goals
-
-- **No relaxation of implementation scope discipline**: Development still implements no Non-Goal and no unrequested
-  or speculative scope (`packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/AGENTS.md.jinja:39-40`) and adds no
-  unused placeholder command (`CAP-HARN-command-design`). Direction debates belong in discovery and Planning.
-- **No inflation of small proposals**: no multi-option matrix, rewrite or tradeoff question where no axis is at stake
-  with evidence.
-- **No change to `moonshot`**: `moonshot.md`, its brief-only isolation, host matrix and the ban on impersonation
-  (`ADR-brief-only-moonshot-subagent`, `ADR-moonshot-design-plus-ideas`) stay.
-- **No runtime change**: no CLI flag, envelope field, severity parsing or mechanical rule.
-- **No rewrite of accepted ADRs**: `ADR-brief-only-moonshot-subagent` gains only its "Superseded in part by" line.
-
-### 4.4 Other review roles examined
+### 6.2 Other review roles examined
 
 The user asked whether the other review roles carry the same one-directional bias (`scout-03`). Examined:
 `roles/code-reviewer.md`, `roles/reconcile-reviewer.md`, `roles/ux-reviewer.md`, the skills they run
@@ -237,29 +272,3 @@ rather than choose one:
   delivered `[planned]` rules to be unmarked, toward the change rather than the status quo.
 - **UX review** (`spec-ux-review/SKILL.md:44,57-58`): R5 checks labels against the use case's terms, which a drafted
   use case carries for a new term; unchanged linked screens keep their rule results; findings carry no severity.
-
-### 4.5 Authoring, projection and verification
-
-- Development runs `uv run devkit get-context authoring` and applies `agent-asset-writing` before editing bundle
-  assets, and keeps `planning.md` under the 12,288-byte limit.
-- After the edits, `uv run devkit sync` updates `.devkit/managed/` and the projected agent files; `uv run devkit sync
-  --check` exits `0`.
-- Living Spec: write the seven rule drafts (one replacement, six additions) of `target-docs.md` into `CAP-DLV-proposal-planning`,
-  `CAP-DLV-delivery-workflows`, `CAP-DLV-delivery-roles` and `CAP-DLV-idea-discovery`.
-- Verification: lint, type checks, `just test-affected`, `uv run devkit sync --check` and `uv run devkit rules check`.
-
-## 5. Lifecycle & Retirement Criteria
-
-- **Preliminary decisions**: `decisions/PADR-bidirectional-planning-criticism.md`.
-- **Research & evidence**: `materials/` holds the `moonshot` return and classification; `envelopes/` holds the
-  `scout` and `challenger` records.
-- **On acceptance (`plan-accept`)**: `uv run devkit spec proposal accept challenger-and-planning-direction-balance
-  --by user` records `status: accepted` and `gate:plan-accept`; merge `plan-challenger-and-planning-direction-balance`
-  and hand off to `dev-challenger-and-planning-direction-balance` with
-  `uv run devkit spec proposal handoff challenger-and-planning-direction-balance`; the proposal directory is deleted
-  there and its PADR is promoted to an ADR.
-- **On rejection**: run no worker and never write `status: rejected` on the base; one base commit deletes this
-  proposal and preserves any lasting rejection ADR, useful research, open feedback and prerequisite dispositions with
-  the user's decision and reason as one decision sentence in the commit message, then
-  `uv run devkit worktree finish plan-challenger-and-planning-direction-balance --discard` discards the Planning
-  branch unmerged.

@@ -56,6 +56,7 @@ devkit workflow envelope answer --unit <dir> --stage <stage> --summary "q1, q2 d
 
 - One decision sentence per question; `choice: null` for an answer outside the options; `constraints` only for what the answer adds.
 - Name who decided each answer in its `by`: `user` for the user's decision, `host` for the Host's own decision within approved scope, `policy` for one a policy settles. The Host's rewritten answers name `by` per answer, and the recording run copies it; there is no `--by` flag.
+- Only the user answers a question titled `Direction tradeoff:`: its answer carries `by: user`, except the `choice: null` closure of a return to Backlog for decomposition; while it is open it holds `plan-accept`, also under `plan-accept = "auto"`.
 - A decision that settles one of the run's `assumptions` goes into `--settle N=<decision>` (`N` its 1-based position), not `constraints`.
 - When a return to Backlog for decomposition ends the Planning, close every open question the same way (`choice: null`, the reason as the decision) in the commit that ends it. A rejection closes none: its records go with the discarded Planning branch, and its reason is in the rejection commit.
 - An ambiguous answer becomes a new question, never a guess.

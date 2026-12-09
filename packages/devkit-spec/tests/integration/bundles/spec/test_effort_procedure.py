@@ -187,3 +187,22 @@ def test_reviewer_payloads_carry_the_round_inputs(role: str) -> None:
     assert "`activity-effort`" in _row(payload, f"`{role}`")
     assert_rule(payload, "later reviewer round at `high`", "earlier rounds' envelope files")
     assert_rule(payload, "later reviewer round", "`diff_scope`", "fixes since the previous round")
+
+
+@pytest.mark.contract("CAP-DLV-delivery-workflows#declared-supersession-severity")
+def test_a_declared_supersession_is_graded_on_its_planned_transition() -> None:
+    """SPEC-challenger-and-planning-direction-balance AC-03: an undeclared conflict stays P1."""
+    severity = _section(raw(LOOP), "## 3. Severity")
+    planning_p1 = _row(severity, "`P1`").split("|")[-2]
+    assert "conflicts with an accepted ADR or capability without declaring the supersession" in planning_p1
+    assert_rule(
+        severity,
+        "declares a supersession",
+        "a padr `supersedes` naming the adr",
+        "`replaces` rule draft in `target-docs.md`",
+        "planned transition",
+        "never on files development has yet to write",
+    )
+    assert_rule(severity, "declares a supersession", "`p1` where a changed clause, citation or consumer", "undeclared")
+    assert_rule(severity, "declares a supersession", "`p2` where the superseded decision's recorded drivers")
+    assert_rule(severity, "declares a supersession", "`p3` with a `suggested_action` starting `decision needed:`")

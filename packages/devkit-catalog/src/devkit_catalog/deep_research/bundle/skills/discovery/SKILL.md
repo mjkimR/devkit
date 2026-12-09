@@ -28,6 +28,9 @@ Turn the supplied idea into proposals the owner can judge; research serves decis
 2. Once useful exploration is possible, state its question, observable effort bound and stop condition.
    Keep deferrable preferences as assumptions or alternative premises instead of settling every design branch first.
 3. Develop materially different plausible premises while direction is open; keep a small inquiry inline.
+   On an existing codebase or workflow, develop a minimal-change premise beside a target-structure premise when both
+   are plausible; treat existing decisions and the absence of current local instances as revision or adoption cost
+   to examine, not as grounds to discard a premise.
    Before delegating or allocating scratch, read `references/orchestration.md`.
    Investigate factual gaps only where the answer can change a consequential choice.
 4. Draft concrete proposals before asking the owner for downstream details. For each surviving direction, show a

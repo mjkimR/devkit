@@ -240,33 +240,42 @@ sequence.
     or token source; when none exists and the change decides style, the author drafts a shared project-owned source
     within the agreed write scope. No fixed filename or seeded style file is required. The effort table recommends one round at
     `medium` and `high` when screens change; a `session` task applies the `ux-writing` instruction and runs none.
-16. **Only the workers write to Git**: Within a delegated activity, read-only roles and the editing `implementer`
+16. **Declared supersession severity**: WHEN a `challenger` finds that a Planning design conflicts with an accepted ADR
+    or capability rule, it MUST grade the finding `P1` unless the proposal declares the change by a PADR with
+    `supersedes` naming that ADR or a `Replaces` rule draft in `target-docs.md` naming that rule; for a declared
+    supersession it MUST judge the planned transition (the proposal's edit set, rule drafts and PADRs), never the files
+    Development has yet to write, grading `P1` where a changed clause, citation or consumer is left contradicting or
+    undeclared, `P2` where the superseded decision's recorded drivers are left unanswered, and `P3` with a
+    `suggested_action` starting `Decision needed:` where only the user's tradeoff choice remains.
+    `packages/devkit-spec/tests/integration/bundles/spec/test_effort_procedure.py`
+    Entrypoints: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/review-loop.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/roles/challenger.md`
+17. **Only the workers write to Git**: Within a delegated activity, read-only roles and the editing `implementer`
     MUST retain `x-git-actions: [read]` and MUST NOT stage or commit. The two activity workers retain
     `x-git-actions: [read, commit]`, write their own records and commit only on their activity branch. They MUST NOT
     push, merge, rebase, reset or amend. Only the activity orchestrator writes shared Unit records, updates
     checkboxes and commits waves. In direct mode the Host acts under its existing authority
     (`ADR-orchestration-workers`, `ADR-spec-worktree-orchestrator`).
 
-17. **Stage commits and record-only opt-in**: WHEN a stage boundary is reached, the executor MUST persist its changes with ordinary Git hooks. For one fully authored envelope as the sole pending file, it MAY use `devkit workflow envelope commit --unit DIR --file envelopes/NAME.yaml` (`CAP-DLV-workflow-envelopes`). Review/reverify, final-report and feedback with no findings are eligible after their associated work is committed. Accompanying source/document changes, multiple records, Planning returns, acceptance/decision transactions and problem/emergency work keep their required combined manual commits. Evidence SHAs remain unchanged. Integration preparation follows record commit; changed HEAD invalidates older preparation. A known Git/hook/signing failure uses same-file retry after fixing the cause, while uncertain effects require inspection. This adds no approval, push or merge authority. At feature `specify`, uncommitted Screens are reviewed against the last committed HEAD with an uncommitted-draft assumption. Findings are folded before `spec-plan` and `spec-tasks`; after `RULE-task-coverage` passes, spec, plan, tasks and associated UX review records share one ordinary manual commit. A review record is not detached while its reviewed spec remains uncommitted. Source guidance checks: `packages/devkit-spec/tests/integration/bundles/spec/test_envelope_commit_guidance.py` and `packages/devkit-spec/tests/integration/bundles/spec/test_feedback_guidance.py`.
-18. **Planned direction is implemented only when scoped**: an executor MUST treat a `[planned]` rule or a document with
+18. **Stage commits and record-only opt-in**: WHEN a stage boundary is reached, the executor MUST persist its changes with ordinary Git hooks. For one fully authored envelope as the sole pending file, it MAY use `devkit workflow envelope commit --unit DIR --file envelopes/NAME.yaml` (`CAP-DLV-workflow-envelopes`). Review/reverify, final-report and feedback with no findings are eligible after their associated work is committed. Accompanying source/document changes, multiple records, Planning returns, acceptance/decision transactions and problem/emergency work keep their required combined manual commits. Evidence SHAs remain unchanged. Integration preparation follows record commit; changed HEAD invalidates older preparation. A known Git/hook/signing failure uses same-file retry after fixing the cause, while uncertain effects require inspection. This adds no approval, push or merge authority. At feature `specify`, uncommitted Screens are reviewed against the last committed HEAD with an uncommitted-draft assumption. Findings are folded before `spec-plan` and `spec-tasks`; after `RULE-task-coverage` passes, spec, plan, tasks and associated UX review records share one ordinary manual commit. A review record is not detached while its reviewed spec remains uncommitted. Source guidance checks: `packages/devkit-spec/tests/integration/bundles/spec/test_envelope_commit_guidance.py` and `packages/devkit-spec/tests/integration/bundles/spec/test_feedback_guidance.py`.
+19. **Planned direction is implemented only when scoped**: an executor MUST treat a `[planned]` rule or a document with
     `status: planned` as direction that new work stays compatible with, never as current behavior, and MUST implement it
     only when the current task's scope or acceptance criteria name that rule or document
     (`ADR-blueprint-held-direction`).
-19. **Spec-sync settles planned direction in its targets**: WHEN `spec-sync` runs, the implementer MUST inspect every
+20. **Spec-sync settles planned direction in its targets**: WHEN `spec-sync` runs, the implementer MUST inspect every
     `[planned]` rule, `Replaces` replacements included, and every `status: planned` frontmatter in the documents its
     `reconcile.md` targets list, and for each one the change delivers remove the marker (deleting the replaced rule and
     renaming the replacement per `capability-writing`) or set the status to `active`, recording the outcome in the
     `reconcile.md` body; one the change does not deliver stays as it is. For what `diff_scope` adds or changes,
     `reconcile-reviewer` MUST report as P2 a target's planned rule or document that the diff delivers but leaves marked
     (`ADR-blueprint-held-direction`).
-20. **Pre-dispatch disjointness**: BEFORE dispatching a validated wave, the orchestrator MUST record the clean
+21. **Pre-dispatch disjointness**: BEFORE dispatching a validated wave, the orchestrator MUST record the clean
     starting HEAD, index and literal assignments, and compare canonical scopes and known tool outputs across leaves
     and against reservations (`CAP-DLV-spec-bundles`). An escaping, intersecting or unbounded output holds
     dispatch. Narrow or serialize collisions and retain shared generation with the orchestrator.
-21. **Inspect aggregate changes**: WHEN all writers stop, the orchestrator MUST account for each leaf return and
+22. **Inspect aggregate changes**: WHEN all writers stop, the orchestrator MUST account for each leaf return and
     compare HEAD, index, tracked changes, deletions, both rename endpoints and untracked paths against the starting
     state and the admitted union before running shared tools (`CAP-DLV-delivery-roles`).
-22. **Tiered wave release**: BEFORE releasing dependents, the orchestrator MUST inspect shared-tool outputs, run the
+23. **Tiered wave release**: BEFORE releasing dependents, the orchestrator MUST inspect shared-tool outputs, run the
     wave's check tier on the final combined tree and commit the handoff with its verified source. For a non-final
     wave the tier is the wave's declared exits, every test on the carried expected-failure list, and the project's
     fast checks: lint, type checks, the unit and integration tests that the changes since the wave's starting HEAD
@@ -280,7 +289,7 @@ sequence.
     concurrently after every writer stops; each runs only frozen or locked commands with its own output and cache
     paths, the orchestrator inspects the tree again after they return and before the handoff commit, records their
     results and decides the release. The worker writes one envelope for the entire turn.
-23. **Declared red handoff**: WHEN a non-final wave's tier fails only on tests, the orchestrator MAY release
+24. **Declared red handoff**: WHEN a non-final wave's tier fails only on tests, the orchestrator MAY release
     dependents with a `red` handoff when each failing test is either (a) declared, in `tasks.md` at the wave's
     recorded starting HEAD, in the `_Expected-Red:` field of the task that breaks it, naming a task of a later wave
     that clears it, or (b) recorded: outside every later wave, neither the test file nor the source it exercises
@@ -293,12 +302,12 @@ sequence.
     that passes early leaves the list without a hold. Lint, type, rule, sync and generated-output failures always
     hold. A `red` entry requires the wave to add at least one admitted failing test; a wave whose only failures are
     carried tests records `green` with the list. A `red` entry is never recorded for the final declared wave.
-24. **Block unsafe turns**: IF an unexplained outside-scope change survives quiescence, THEN the orchestrator MUST
+25. **Block unsafe turns**: IF an unexplained outside-scope change survives quiescence, THEN the orchestrator MUST
     preserve it, invalidate the wave checks and hold dependents. A blocked return reports the last committed HEAD,
     dirty paths and status of the sole problem envelope. Any emergency commit is limited to admitted paths and that
     envelope. The Host retains the worktree on `SPEC_WORKER_WORKTREE_DIRTY` and rejects committed outside paths on
     `SPEC_WORKER_SCOPE_OUTSIDE`. See `OPS-spec-wave-recovery`.
-25. **Resume at a verified commit**: WHEN resuming from committed handoffs, the orchestrator MUST replay attempts
+26. **Resume at a verified commit**: WHEN resuming from committed handoffs, the orchestrator MUST replay attempts
     in append order per wave. Only a later `green` or `red` entry for the same wave clears its hold, and a `red`
     entry releases with its listed expected failures. A repair entry invalidates earlier `green` and `red` entries of
     higher-numbered waves. Each stale prerequisite requires fresh checks and a committed `green` or `red` entry in
@@ -307,7 +316,7 @@ sequence.
     Inspect each subsequent commit and the net range, then index, worktree and untracked paths, and recheck changed
     prerequisites before release. `DESIGN-spec-wave-execution` owns the journal identity and recovery mechanism.
     Evidence: `packages/devkit-spec/tests/integration/features/worker/test_wave_recovery.py`.
-26. **Lens fan-out within one review pass**: WHEN an orchestrator commissions a `code-reviewer` pass at
+27. **Lens fan-out within one review pass**: WHEN an orchestrator commissions a `code-reviewer` pass at
     `review-refine`, a `reconcile-reviewer` check at `living-spec-draft` or a `challenger` pass at Planning `spike`,
     it MAY run that pass as concurrent read-only leaves of the same role, each assigned one named lens, choosing the
     split and its parallelism on its own judgment. Each lens MUST name the items of the role's procedure it owns,
@@ -332,7 +341,7 @@ sequence.
       pinned range, or runs one whole-scope reviewer, sequentially when concurrency is unavailable. Where
       independent review is required and none can run, the existing hold applies.
     Evidence: `packages/devkit-spec/tests/integration/bundles/spec/test_review_fanout_guidance.py`.
-27. **An estimate never gates Development**: WHEN a spec's verified task graph differs from the proposal's `size`
+28. **An estimate never gates Development**: WHEN a spec's verified task graph differs from the proposal's `size`
     estimate, including growth to four or more dependent waves, the orchestrator MUST continue without a hold
     (`CAP-DLV-proposal-planning#advisory-execution-estimate`) and MAY note the grown estimate in the plan-deviations
     item of the wave handoff. A changed goal or scope or a newly required direction still stops the work as a problem

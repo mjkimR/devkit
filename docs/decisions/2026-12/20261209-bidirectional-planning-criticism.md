@@ -1,14 +1,14 @@
 ---
-id: PADR-bidirectional-planning-criticism
+id: ADR-bidirectional-planning-criticism
 title: Weigh direction both ways in Planning criticism
 summary: For Planning criticism and option routing, we judge smaller and larger changes on the same evidence-backed direction axes, grade declared supersessions on their transition and escalate cost-now versus cost-later forks, to stop silent status-quo bias, accepting more user questions.
-proposal: PROP-challenger-and-planning-direction-balance
+proposal: SPEC-challenger-and-planning-direction-balance
 supersedes: [ADR-brief-only-moonshot-subagent]
-status: draft
+status: accepted
 created_at: 2026-12-09
 ---
 
-# [PADR-bidirectional-planning-criticism] Weigh direction both ways in Planning criticism
+# [ADR-bidirectional-planning-criticism] Weigh direction both ways in Planning criticism
 
 ## 1. Context & Problem Statement
 
@@ -57,25 +57,22 @@ with bundle self-containment.
   minimal change alike.
 - The challenger tests both unbacked complexity and an under-scoped change, and recommends the simplest change that
   meets the agreed acceptance criteria and the proposal's stated drivers; neither the smaller nor the larger change
-  is the default. → the **Bidirectional challenger** draft for `CAP-DLV-delivery-roles` (MUST)
+  is the default. → `CAP-DLV-delivery-roles#bidirectional-challenger` (MUST)
 - A Planning conflict with an accepted ADR or capability stays `P1` unless a PADR `supersedes` or a `Replaces` rule
   draft declares it; a declared supersession stays `P1` where its planned transition leaves a changed clause,
   citation or consumer contradicting or undeclared, is `P2` where it leaves the superseded decision's recorded
-  drivers unanswered, and is graded against the planned transition, not the files Development has yet to write. →
-  the **Declared supersession severity** draft for `CAP-DLV-delivery-workflows` (MUST)
+  drivers unanswered, and is graded against the planned transition, not the files Development has yet to write. → `CAP-DLV-delivery-workflows#declared-supersession-severity` (MUST)
 - A divergence is better when, with evidence, it meets the goal, a success outcome or a settled decision better or
-  wins on a direction axis, and fails no agreed acceptance criterion. → the **Direction-weighed divergence routing**
-  draft for `CAP-DLV-proposal-planning` (MUST)
+  wins on a direction axis, and fails no agreed acceptance criterion. →
+  `CAP-DLV-proposal-planning#divergence-routing` (MUST)
 - When two viable options, neither of which a rule forces or blocks, diverge so that the cheaper one now is worse on a direction axis with evidence, and the
   proposal's stated drivers and the user's settled decisions do not rank them, the Planning runner asks the user a
-  question titled `Direction tradeoff: ...`, which only the user answers, also under `plan-accept = "auto"`. → the **Direction tradeoff question** draft for
-  `CAP-DLV-proposal-planning` (MUST)
+  question titled `Direction tradeoff: ...`, which only the user answers, also under `plan-accept = "auto"`. → `CAP-DLV-proposal-planning#direction-tradeoff-question` (MUST)
 - When the stated drivers or settled decisions rank such options (neither forced or blocked by a rule), the runner records a Planning decision naming the
-  deciding driver or decision. → the **Ranked tradeoff decision** draft for `CAP-DLV-proposal-planning` (MUST)
+  deciding driver or decision. → `CAP-DLV-proposal-planning#ranked-tradeoff-decision` (MUST)
 - When Planning compares options at `high`, or skips `moonshot` at `medium` or `high`, and a direction axis is at
   stake with evidence, the minimal change and the target-structure option are among the runner's own compared
-  options, never presented as `moonshot` designs. → the **Minimal and target options** draft for
-  `CAP-DLV-proposal-planning` (MUST)
+  options, never presented as `moonshot` designs. → `CAP-DLV-proposal-planning#minimal-and-target-options` (MUST)
 
 Supersedes in part `ADR-brief-only-moonshot-subagent`: the statements that only rule-forced and rule-blocked better divergences reach the user and that an unblocked better idea becomes a Planning decision.
 
