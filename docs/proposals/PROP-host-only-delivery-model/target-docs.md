@@ -15,7 +15,15 @@ targets:
   - file: docs/capabilities/delivery/CAP-DLV-performance-pass.md
   - file: docs/capabilities/delivery/CAP-DLV-backlog-and-milestones.md
   - file: docs/capabilities/delivery/CAP-DLV-proposal-acceptance.md
+  - file: docs/capabilities/delivery/CAP-DLV-review-refactor.md
+  - file: docs/capabilities/delivery/CAP-DLV-workflow-definitions.md
   - file: docs/capabilities/distribution/CAP-DIST-agent-projections.md
+  - file: docs/capabilities/distribution/CAP-DIST-content-packages.md
+  - file: docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md
+  - file: docs/capabilities/distribution/CAP-DIST-manifest-spec.md
+  - file: docs/capabilities/distribution/CAP-DIST-context-and-playbooks.md
+  - file: docs/decisions/2026-10/20261022-configuration-language-and-rendering.md
+  - file: docs/development/reference/distribution.md
   - file: docs/decisions/2026-11/20261102-orchestration-workers.md
   - file: docs/decisions/2026-10/20261022-proposal-acceptance.md
   - file: docs/decisions/2026-11/20261102-delivery-classification.md
@@ -27,11 +35,11 @@ targets:
 
 # [Blueprint] PROP-host-only-delivery-model: Target Living Spec Structure
 
-Planning turn 2 writes the targets of Phase 1 (retire `cloud-pr`, the Cloud Agent and runner text), which both
-scope options of the turn 2 question round include (`proposal.md` section 7). Section 5 lists the targets that only
-the render removal (q1 option a) or the plain `accept` fold (Direction tradeoff option a) add; their rule drafts are
-written when those answers fold. Line numbers are at HEAD `ec554604f`; cite rules by name, not number. If the user
-renames `local-orchestrated` (q4), Development applies the new name to every draft below.
+Planning turn 2 writes the targets of the settled scope (`proposal.md` section 7): Phase 1 (retire `cloud-pr`, the
+Cloud Agent and runner text, with the `ARCH-04-1-ecosystem-boundaries` correction) and Phase 1b (remove the render
+dimension). Section 5 lists the targets only the plain `accept` fold adds (the turn 2 Direction tradeoff); they are
+drafted if that answer folds. Line numbers are at HEAD `ec554604f`; cite rules by name, not number. If the user
+renames `local-orchestrated` (turn 2 question), Development applies the new name to every draft below.
 
 ## 1. System Capabilities Plan (docs/capabilities/)
 
@@ -91,15 +99,42 @@ runners".
 - `CAP-DLV-delivery-roles` §4.1.2 (lines 245-246): drop "Local and cloud share these obligations;" and "promises no
   Hub invocation or"; keep "optional inspect promises no automatic semantic ownership enforcement".
 - `CAP-DLV-delivery-workflows` §2 Non-Goals, "Scope Excluded: a runner" (lines 55-57): becomes "Scope Excluded:
-  runner evaluation. The Host (executor) serializes the docs-reflection-to-merge window across parallel workers,
-  enforces retry caps, executes merges and declares `lint-ci-clean` and `merged` with `--given`; `class: runner`
-  checks are declared, never evaluated." The "Planning runner" wording of `CAP-DLV-proposal-planning` (the Planning
+  runner evaluation. The executor declares `lint-ci-clean` and `merged` with `--given` and integrates each unit
+  through the integration procedure; `class: runner` checks are declared, never evaluated." No new Host obligation
+  is added. The "Planning runner" wording of `CAP-DLV-proposal-planning` (the Planning
   executor) is unrelated and stays.
+- `CAP-DLV-workflow-definitions` check-class table (line 143): the `runner` row's evaluator "an external runner (CI);
+  declared only" becomes "the executor; declared only".
+- `CAP-DLV-review-refactor` Out of scope (line 35): drop "external runners" as in `CAP-DLV-performance-pass`.
 - `CAP-DLV-backlog-and-milestones` (line 43): drop the "autohub dependency" wording from the Backlog routing line.
 - `CAP-DLV-proposal-acceptance` (lines 53, 156): drop the "`cloud-pr` route (autohub)" labels. Under the Direction
   tradeoff option b (keep), plain `accept` is described as the primitive that records acceptance on the current
   proposal checkout without integration; under option a (fold) section 5 applies.
-- `CAP-DIST-agent-projections` (line 51): drop the cloud-run wording (rechecked at Development against the line).
+
+### Render removal (`PADR-remove-execution-render-dimension`; prose, no numbered rule changes)
+
+- `CAP-DIST-content-packages` §1 paragraph **Execution-aware bundle text** (lines 68-71): removed.
+- `CAP-DIST-sync-and-transactions`:
+  - receipt field bullet (line 97): becomes "`execution_environment`: no longer written; a receipt that carries it
+    with `local` or `cloud` is read and the value ignored. It is the one key the strict reader tolerates beyond the
+    current schema.";
+  - strict reader paragraph (line 107): "unknown keys" gains "other than the tolerated `execution_environment`";
+  - "Checkout-local configuration and execution" (lines 572-606): drop `[execution] environment` from the accepted
+    local keys and `execution` from the shared keys (a present `[execution]` table becomes
+    `CONFIG_LOCAL_KEY_FORBIDDEN` or `CONFIG_INVALID` like any unknown key); drop `execution_environment` from the
+    `config show` object and `resolve_execution_environment`; drop "Cloud means interactive approval is
+    unavailable ..."; drop the `sync --cloud`/`--local` paragraph, `--no-save --cloud` and the local-cloud-local round
+    trip; keep `--no-save` for shared selection; retitle the section "Checkout-local configuration";
+  - "Personal rendering and evidence": drop "Both use the same selected execution environment, so this dimension
+    cannot bypass personal-output restrictions."
+- `CAP-DIST-manifest-spec` (line 265): templates receive only the resolved `vars` mapping; drop the reserved
+  `execution.environment` sentences and "Projectless planning uses `local`".
+- `CAP-DIST-agent-projections` (line 51): "render with resolved bundle variables and the canonical execution
+  environment" becomes "render with resolved bundle variables".
+- `CAP-DIST-context-and-playbooks` (line 103): drop the recorded render mode paragraph; context validates rendered
+  bytes against the receipt without a render mode.
+- `CAP-DLV-delivery-workflows` (lines 563-564): the "Rendered local/cloud" regression-test pointer becomes
+  "Rendered guidance".
 
 ## 2. Use Cases Plan (docs/usecases/)
 
@@ -134,41 +169,34 @@ runners".
 ### Decisions
 
 - New ADR from `PADR-retire-host-less-topology`; it supersedes `ADR-orchestration-workers` and
-  `ADR-proposal-acceptance` in part (clauses in the PADR). Development adds the "Superseded in part by" pointer line
-  to each.
+  `ADR-proposal-acceptance` in part (clauses in the PADR).
+- New ADR from `PADR-remove-execution-render-dimension`; it supersedes `ADR-configuration-language-and-rendering` in
+  part (the Execution-aware rendering clauses named in the PADR).
+- Development adds the "Superseded in part by" pointer line to each superseded ADR.
+- `ADR-verification-execution-ownership` (line 58): the local/cloud routing test pointer becomes a local-only
+  guidance pointer (reference repair).
 - In-place wording repairs (no decision change): `ADR-proposal-acceptance` context line 35 ("shared by the local Host
   and autohub" becomes "shared by every Host route"); `ADR-delivery-classification` line 186 ("Workers and Cloud
   Agents never do it" becomes "Workers never do it"); `ADR-mcp-runtime-and-shared-artifacts` cloud wording at lines
   144-145, 170 and 215 is historical context and gets a one-line note naming the new ADR instead of a rewrite. No
   edit to `ADR-orchestration-workers` line 247 or `ADR-verification-execution-ownership` line 40: they name only
-  `local-orchestrated` or the execution environment (turn 2 recheck), unless q4 renames the mode.
+  `local-orchestrated` or the execution environment (turn 2 recheck), unless the mode is renamed.
 - Unchanged: `CAP-DLV-test-management` rule 14 ("Cloud example", consumer CI without a Host) and its
   `ADR-verification-execution-ownership` mapping.
 
 ## 4. Development Conventions & Governance (docs/development/ & .devkit/)
 
-No change under Phase 1 alone. Section 5 lists `docs/development/reference/distribution.md` and
-`guides/INSTALL_GUIDE.md` under the render removal.
+- `docs/development/reference/distribution.md` (lines 61, 87, 108, 342-345): drop the execution environment, the
+  flags and the `[execution]` key.
+- Outside `docs/` (named for Development, no Living Spec target): `guides/INSTALL_GUIDE.md` "Cloud setup" (lines
+  242-246) is removed and its links in `guides/install/new-repository.md:93` and
+  `guides/install/existing-repository.md:226` are dropped (a cloud Host session follows the ordinary setup);
+  `packages/devkit-dist/src/devkit_dist/bundles/devkit/bundle/instructions/consumption.md:42` drops the
+  `execution` table sentence.
 
-## 5. Option-dependent targets (drafted when the answers fold)
+## 5. Option-dependent targets (drafted if the fold is chosen)
 
-### Render removal (q1 option a)
-
-- `CAP-DIST-content-packages` §1 **Execution-aware bundle text** (lines 68-71): removed.
-- `CAP-DIST-sync-and-transactions`: receipt field (line 97) becomes "read and ignored when present, never written";
-  `[execution]` keys (line 574), the `config show` field (lines 588-592) and `--cloud/--local` with
-  `--no-save --cloud` (lines 595-600) removed or changed per q3; unknown-key rule (line 107) gains the one tolerated
-  legacy key.
-- `CAP-DIST-manifest-spec` (line 265): the reserved `execution.environment` template input removed; `vars` stays.
-- `CAP-DIST-context-and-playbooks` (line 103): the render-environment reference removed.
-- `CAP-DLV-delivery-workflows` (lines 563-564) and `ADR-verification-execution-ownership` (line 58): test pointers to
-  local/cloud rendering become local-only.
-- `ADR-configuration-language-and-rendering`: the new ADR (or a second PADR) supersedes in part the Execution-aware
-  rendering clauses (lines 146-172), including "There is no legacy reader" for the tolerated receipt field.
-- `docs/development/reference/distribution.md` (lines 61, 87, 108, 342-345), `guides/INSTALL_GUIDE.md` (lines
-  244-246) and `packages/devkit-dist/src/devkit_dist/bundles/devkit/bundle/instructions/consumption.md` (line 42).
-
-### Plain `accept` fold (Direction tradeoff option a)
+### Plain `accept` fold (turn 2 Direction tradeoff, option a)
 
 - `CAP-DLV-proposal-acceptance`, `CAP-DLV-delivery-workflows` (line 519), `CAP-DLV-proposal-planning` (lines 73-74),
   `CAP-DLV-proposal-handoff` (error row), `UC-plan-and-hand-off-a-proposal`, `docs/steering/glossary.md`,

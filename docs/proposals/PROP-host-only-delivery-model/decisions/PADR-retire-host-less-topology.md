@@ -15,7 +15,8 @@ created_at: 2026-12-09
 devkit delivery names three modes: `direct`, `local-orchestrated` and `cloud-pr`. In `cloud-pr` there is no Host:
 a Cloud Agent follows the guidance headless while an external runner dispatches stages and owns gates. Every current
 delivery has a Host: a local session, a remote session on the owner's machine or a provider-hosted cloud session that
-behaves like a local one. devkit no longer supports autohub's headless runs, the only Host-less consumer. The
+behaves like a local one. devkit no longer supports autohub's headless runs, the only Host-less consumer. Rendering for a cloud session goes
+with `PADR-remove-execution-render-dimension`. The
 Host-less text remains in about 92 lines across about 47 files, and the same facts (cloud approval, no Hub
 invocation, worker cannot close, the Cloud Agent as an actor) are restated three to eight times; unrelated changes
 kept rewriting these passages. `ARCH-04-1-ecosystem-boundaries` also asserts autohub behavior that is false.
@@ -41,10 +42,10 @@ restated statements and their rewrite cost; reversibility rests on the invariant
 
 - devkit SDD delivery has two modes, `direct` and `local-orchestrated`, and both have a Host. →
   `ARCH-04-delivery-strategy` and `ARCH-04-2-delivery-policy` §1 (MUST)
-- The Cloud Agent role and the external runner as a delivery actor are retired. The Host (executor) serializes the
-  docs-reflection-to-merge window across parallel workers, enforces retry caps, executes the merge and declares
-  `lint-ci-clean` and `merged` with `--given`. → `CAP-DLV-delivery-workflows` §2 Non-Goals
-- A workflow check of `class: runner` is declared by the Host, never evaluated.
+- The Cloud Agent role and the external runner as a delivery actor are retired. The Host (executor) declares
+  `lint-ci-clean` and `merged` with `--given` and integrates each unit through the integration procedure; a workflow
+  check of `class: runner` is declared, never evaluated. → `CAP-DLV-delivery-workflows` §2 Non-Goals and
+  `CAP-DLV-workflow-definitions`
 - An unattended playbook run stops at the decision round with nothing applied; the boundary belongs to no topology.
   → `CAP-DLV-performance-pass` §3 (MUST)
 - A future pipeline starts a main agent acting as Host in the cloud task; no Host-less guidance variant is kept.
