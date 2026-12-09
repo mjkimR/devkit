@@ -213,7 +213,7 @@ The content-only `devkit-catalog` wheel registers `maintenance` as a resource mo
 or automatic selection. `devkit add maintenance` selects default `all`; `devkit add maintenance:upkeep` selects
 `upkeep` and deploys `drift-reconciliation` and `review-refactor`. `devkit add maintenance:reporting` deploys only
 `weekly-report`, `devkit add maintenance:refactoring` deploys only `review-refactor`, and
-`devkit add maintenance:performance` deploys `performance-pass` and `review-refactor`, and
+`devkit add maintenance:performance` deploys `performance-pass` and `review-refactor`;
 `devkit add maintenance:testing` deploys only `test-management`. Every preset that deploys
 `performance-pass` deploys `review-refactor`. Default `all` deploys the five playbooks and is implicit, not a
 declared preset table.

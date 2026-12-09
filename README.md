@@ -187,7 +187,7 @@ before it builds, through the script behind `just handbook release-check <tag>`.
 
 Synchronization also runs `uv run --no-active devkit sync` after locking to refresh deployed bundles and
 `.devkit/installation.json`. Commit the refreshed receipt with the release metadata. A sync failure stops release
-preparation without a success sentinel; resolve its advisory and rerun `just version-sync`.
+preparation without a success sentinel; resolve its advisory and rerun `just version-sync --baseline FILE`.
 
 `devkit-embed` keeps its own version too and is not rebuilt by releases: devkit
 installs it, in this workspace and from Git, from the committed wheel in

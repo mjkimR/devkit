@@ -34,7 +34,7 @@ therefore carried the harness, its commands and its bundles without using them.
 We decided to drop `devkit-agt` from the viewer's dependencies.
 
 - The `devkit-viewer` wheel requires `devkit-core`, `devkit-dist`, `devkit-advisory` and `click`, each directly, and
-  no harness package. → `ARCH-05-1-containers` §2.6
+  no harness package. → `ARCH-05-1-containers` §2.6.
 - The rationale of `ADR-repository-viewer` for a `devkit-agt` dependency, reaching `devkit_dist.adapters.cli`, no
   longer holds: that module ships in `devkit-dist`.
 - Dropping the dependency best satisfies the first two drivers; the in-force viewer decision needs no change, which
@@ -43,7 +43,8 @@ We decided to drop `devkit-agt` from the viewer's dependencies.
 ## 5. Consequences
 
 - **Positive**: the `viewer` release variant installs the viewer without the harness.
-- **Negative / Risks**: a consumer that relied on the viewer to install the harness now adds `devkit-agt` itself.
+- **Negative / Risks**: a consumer that relied on the viewer to install the harness now adds `devkit-agt` itself, and a per-module development environment of the viewer
+  (`just init devkit-viewer`) lacks the harness runner that `just test` wraps pytest in until the full `just init` runs.
 - **Follow-ups**: none.
 
 ## 6. Confirmation

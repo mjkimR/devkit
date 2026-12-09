@@ -183,7 +183,7 @@ its manifest names the tag being built (`ARCH-07-deployment` §1.2, `CAP-DLV-rel
 
 Synchronization also runs `uv run --no-active devkit sync` after locking to refresh deployed bundles and
 `.devkit/installation.json`. Commit the refreshed receipt with the release metadata. A sync failure stops release
-preparation without a success sentinel; resolve its advisory and rerun `just version-sync`.
+preparation without a success sentinel; resolve its advisory and rerun `just version-sync --baseline FILE`.
 
 Root `VERSION` names the last released version between releases and moves to the next one only in the release
 commit; the next number is chosen then, because a breaking change needs a minor bump
