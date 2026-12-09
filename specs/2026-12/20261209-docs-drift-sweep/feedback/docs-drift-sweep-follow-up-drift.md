@@ -8,7 +8,7 @@ target: CAP-HARN-command-mount, ARCH-07-deployment
 origin: agent
 severity: noise
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-09
 ---
 
@@ -47,3 +47,9 @@ proposals.py _composed_exit: return 1 if effects else 2
 scripts/releases/cli.py:74-79: version-sync and version-check require --baseline FILE
 ARCH-07-deployment: "resolve its advisory and rerun `just version-sync`"
 ```
+
+## Disposition
+
+Resolved directly on main: the exit-1 row of `CAP-HARN-command-mount` §4.7 now names a composed `proposal
+accept-plan` or `proposal handoff --effort` that stopped after partial effects (`_composed_exit` returns `1`), and
+`ARCH-07-deployment` reruns `just version-sync --baseline FILE`.

@@ -106,7 +106,7 @@ Python runtime YAML reads require PyYAML's `yaml.CSafeLoader`; package dependenc
 
 Synchronization also runs `uv run --no-active devkit sync` after locking to refresh deployed bundles and
 `.devkit/installation.json`. Commit the refreshed receipt with the release metadata. A sync failure stops release
-preparation without a success sentinel; resolve its advisory and rerun `just version-sync`.
+preparation without a success sentinel; resolve its advisory and rerun `just version-sync --baseline FILE`.
 
 ### 1.2 Optional Handbook Refresh
 

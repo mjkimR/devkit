@@ -151,5 +151,5 @@ under `notices`. A command that reports a result and errors together (`resolve` 
 | Code | Meaning |
 | --- | --- |
 | `0` | Success, including results that carry warnings or notices. |
-| `1` | A warning under `--strict`, or a negative result: wave validation (`SPEC_WAVE_GRAPH_INVALID`, `SPEC_WAVE_PATH_ESCAPE`, `SPEC_WAVE_RESERVED_OUTPUT`, `SPEC_WAVE_OVERLAP`), `worker inspect` (`SPEC_WORKER_CHECK_FAILED`), `proposal accept --check` (not eligible), `proposal settle-conflicts` (`SPEC_CONFLICTS_REMAIN`) and `proposal check` (`SPEC_PROPOSAL_IN_PLANNING`). |
+| `1` | A warning under `--strict`, or a negative result: wave validation (`SPEC_WAVE_GRAPH_INVALID`, `SPEC_WAVE_PATH_ESCAPE`, `SPEC_WAVE_RESERVED_OUTPUT`, `SPEC_WAVE_OVERLAP`), `worker inspect` (`SPEC_WORKER_CHECK_FAILED`), `proposal accept --check` (not eligible), `proposal settle-conflicts` (`SPEC_CONFLICTS_REMAIN`) `proposal check` (`SPEC_PROPOSAL_IN_PLANNING`), and a composed `proposal accept-plan` or `proposal handoff --effort` that stopped after partial effects. |
 | `2` | The command could not run or refused: other `SPEC_*` errors (including `SPEC_WAVE_UNIT_UNREADABLE`), `DOCS_*` errors, devkit's `ARGUMENT_INVALID`, and any unexpected exception (`UNEXPECTED_ERROR`, traceback under `-v`). A closed stdout (`BrokenPipeError`) exits `2` without output. |
