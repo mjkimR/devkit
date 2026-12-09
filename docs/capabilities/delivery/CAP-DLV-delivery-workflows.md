@@ -44,8 +44,8 @@ sequence.
   - Creating and binding a spec bundle: `CAP-DLV-spec-bundles`.
   - Creating a proposal and the cross-layout handoff: `CAP-DLV-proposal-planning`.
   - The effective approval, stage, Git and routing policy: `CAP-DLV-project-policy`.
-  - The procedures a stage names (the `spec*` skills), classification, Backlog, depth changes and closes:
-    `CAP-HARN-agent-guidance`.
+  - The procedures a stage names (the `spec*` skills), classification, depth changes and closes:
+    `CAP-HARN-agent-guidance`; Backlog: `CAP-DLV-backlog-and-milestones`.
 - **Non-Goals**:
   - **Scope Excluded**: conditional stages. Each classification is one workflow; a change of depth adds a Unit,
     closes the work or, for a queued draft the user reclassifies as `session` at pickup, deletes the draft in Backlog
@@ -540,6 +540,12 @@ workers (§4.1.2) and worker-result inspection (§4.2). Stage assignments and re
    yields before handoff. The Host verifies the accepted landing and invokes handoff in a fresh process with the
    unchanged authorized scope, mode and effort (`CAP-DLV-proposal-planning`).
 
+`spec-plan`, `spec-review` and `spec-integrate` follow the consumer repository's required checks; reviewers reuse
+valid results and run missing or stale checks. After synchronization, `devkit generated check` and required
+regeneration and commits precede final tests, lint/types and governance checks. Affected selection never compares
+main to itself. A failed check requires in-scope target repair and recheck; feedback alone does not complete the
+work. Nightly and release CI remain a backstop.
+
 The local-orchestrated Host MUST own post-integration asynchronous launch, collection, cleanup and final
 integrated coverage. Development workers MUST run required native checks synchronously in their assigned
 worktree, including necessary selective E2E, and return source-specific evidence. Worker payloads MUST NOT
@@ -552,6 +558,16 @@ actual agent compliance is Review only. `ADR-verification-execution-ownership` r
 Before choosing asynchronous verification, the Host inspects repository documentation, scripts, runner configuration and CI for actual required commands and coverage. It establishes independently runnable groups and verifies what the retained synchronous command excludes and what the asynchronous command covers, preserving all existing required coverage. Directory names and test labels establish neither E2E existence, cost nor independent runnability. If verification is unseparated, unclear or has no independently runnable subset, the Host keeps the existing required commands synchronously. Consumers need no E2E tier; guidance neither manufactures empty coverage nor automatically restructures verification. Overlapping broad commands do not establish reduced blocking by adding a duplicate E2E run. Devkit's selector commands are its own adoption example.
 
 Where independent required groups are established, local-orchestrated use keeps the project's known synchronous group synchronous and selected required E2E MAY run through `CAP-HARN-isolated-execution` while independent work continues. The Host records baseline B, tested SHA A and outstanding coverage; an ancestor pass never attests a later HEAD. Required final E2E passes at current landed HEAD or an explicit empty selection covers its complete uncovered interval, including generated repairs. At the next failed/unknown result check, hold further merges and prioritize repair. Background `wait --clean` composes observation and eligible cleanup, while execution tools own notification delivery and the Host owns acceptance. One outstanding run is the starting recommendation, not an executor policy.
+
+The source local-orch skill SHOULD start with one outstanding isolated E2E run after the project's established
+synchronous verification group and preserve its existing full fallback. It launches native argv at fixed A,
+backgrounds one `exec wait --clean` through the tool, continues independent work and collects its result. Tool
+notification limits, default retention and separate execution/cleanup outcomes remain explicit. WHILE main
+advances, the Host MUST retain the earliest uncovered interval, including generated repairs, and MUST NOT label A's
+result as testing descendant C. Before completion, current landed HEAD needs required synchronous results and passing
+required E2E there or an explicit empty E2E selection across the complete uncovered interval. Repair after a
+failed/unknown result uses no merge replay or automatic rollback. Git-operator remains a Git executor. Source
+guidance tests cover launch/work/collection ordering; actual Host compliance is Review only (`ADR-isolated-test-runs`).
 
 `ADR-post-merge-verification` records this boundary. Guidance regressions in
 `packages/devkit-spec/tests/integration/bundles/spec/test_moved_target_guidance.py` check the sequence; the Host's

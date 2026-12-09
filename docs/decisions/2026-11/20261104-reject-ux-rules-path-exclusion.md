@@ -64,7 +64,7 @@ rather than games alone, with an opt-out reconsidered only after real use shows 
 - `RULE-ux-links` and `RULE-ux-coverage` declare no path-scoped `exclude` setting; `[rules] exclude` stays the only
   path-scoped exclusion and switches off every rule.
 - Surfaces beyond pages and forms are written under the criteria of the `ux-writing` instruction, catalogued in
-  `CAP-HARN-agent-guidance` 4.3; a mismatch the criteria cannot resolve is recorded as feedback with the document.
+  `CAP-DOCS-docs-bundle` 3.2; a mismatch the criteria cannot resolve is recorded as feedback with the document.
 - A later opt-out or a relaxed `element` kind starts as a new proposal that cites such a feedback record as its
   evidence; the Planning answers of the rejected proposal (one setting per rule, model unchanged) are reusable from
   commit `b7ff0ff8`.

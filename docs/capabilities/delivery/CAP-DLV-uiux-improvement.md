@@ -232,8 +232,9 @@ Select `uv run devkit add app-uiux-improve` or app-uiux-improve:core, then expli
 Registration is `app-uiux-improve = "devkit_catalog.app_uiux_improve"`. The helper is skill content; no devkit command or Python runtime feature is added.
 
 The entry routes optional reads to `references/design-guidance.md` (object framing, its conditional sources, design
-lenses and baseline craft checks) and `references/orchestration.md` (local roles and the Impeccable brief, routing,
-acceptance and user-requested setup and cleanup), and to `references/impeccable-limits.md` when preparing an
+lenses and baseline craft checks), `references/orchestration.md` (local roles) and `references/impeccable-session.md`
+(the Impeccable brief, routing, acceptance and user-requested setup and cleanup), and to
+`references/impeccable-limits.md` when preparing an
 Impeccable brief or handling detector, autonomy-probe or audit-persistence limits. That reference mitigates local
 handling; it fixes no upstream runtime behavior. Local roles are designer, unconventional-designer,
 reference-researcher and critic. Only selected bodies are loaded. Each role return contains status (completed,

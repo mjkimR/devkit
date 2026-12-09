@@ -49,7 +49,7 @@ removes it.
     `CAP-DLV-proposal-handoff` (`handoff`, `prune`).
   - The stages and gates of `sdd-proposal` and of the workflow the spec follows: `CAP-DLV-delivery-workflows`.
   - Planning's question rounds, acceptance and rejection procedure and the Backlog decomposition: the `spec` skills
-    (`CAP-HARN-agent-guidance`).
+    (`CAP-HARN-agent-guidance`; Backlog: `CAP-DLV-backlog-and-milestones`).
   - The spec bundle skeleton and binding rules shared with `devkit spec new`: `CAP-DLV-spec-bundles`.
   - Registering the new bundle's work scope: `CAP-COLL-work-scope-registry`.
   - Format and reference rules over proposal files: `CAP-GOV-spec-rules`.
@@ -426,7 +426,7 @@ Normal PROP-to-SPEC handoff or mechanical identity relocation does not change mi
 and requires no milestone review, reset or reconfirmation. Handoff removes direct membership without proving
 implementation; unfinished work still in the agreed scope blocks closure. At close, inspect code/Git as needed
 rather than retaining delivery lineage. Actual new work, exclusion or moving scope elsewhere changes semantic
-scope; explicit exclusion/movement is a scope disposition, never delivery. `CAP-HARN-agent-guidance` defines the
+scope; explicit exclusion/movement is a scope disposition, never delivery. `CAP-DLV-backlog-and-milestones` defines the
 current two-confirmation Backlog review. No lifecycle hook or runtime milestone mutation is introduced.
 
 ### 4.5 Lifecycle interfaces

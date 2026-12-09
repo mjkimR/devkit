@@ -121,7 +121,7 @@ Finding IDs refer to `materials/findings.md`; each finding is applied with its v
 
 ## Wave 3
 
-- [ ] [T-30] Capability splits: SP1 (with the DG12 count inside it), SP3, SP4 (with RC13), SP5, their inbound rewrites, and the complete verification
+- [x] [T-30] Capability splits: SP1 (with the DG12 count inside it), SP3, SP4 (with RC13), SP5, their inbound rewrites, and the complete verification
   - **_Boundary**: `docs/capabilities/`, `docs/usecases/`, `docs/decisions/`, `docs/development/`, `README.md`, `packages/devkit-spec/tests/`, `packages/devkit-dist/tests/`, `packages/devkit-adaptive/tests/integration/`, `packages/devkit-catalog/tests/integration/`, `packages/devkit-docs/tests/`
   - _Requirements: AC-04, AC-06_
   - _Depends-On: T-10, T-13, T-14, T-16, T-21, T-22, T-23_
@@ -190,3 +190,28 @@ Starting HEAD `bc370c8ad`; observed base `6901563f6`; tasks T-21, T-22, T-23.
 4. Remaining issues: none; no expected failure is carried.
 5. Next-wave inputs: wave 3 updates `CAP-DLV-uiux-improvement` (its `references/orchestration.md` description now
    splits with `references/impeccable-session.md`) besides the capability splits.
+
+### Wave 3 / attempt 1 — green
+
+Starting HEAD `f77f927b2`; observed base `6901563f6`; task T-30.
+
+1. Changes by file and task: T-30 created `CAP-DOCS-docs-bundle` (from `CAP-DOCS-document-model` "Document asset
+   distribution" with its five rules and `CAP-HARN-agent-guidance` §4.3 shared instructions, §4.6 and §4.7) and
+   `CAP-DLV-backlog-and-milestones` (Backlog, milestones with RC13, direct unit prerequisites); folded the feedback
+   capture policy into `CAP-DLV-project-policy`; moved the agent-guidance-only verification facts into
+   `CAP-DLV-delivery-workflows` §4.8 and the entry facts into `CAP-DLV-adaptive-development` and
+   `CAP-DLV-deep-research`; left pointer lines; retargeted `CAP-DLV-proposal-planning`, `CAP-DLV-uiux-improvement`,
+   two use case frontmatters, `docs/development/reference/README.md`, eleven ADR trace lines groups and two test
+   contract-marker files. No sync output changed.
+2. Plan deviations: the `CAP-DLV-delivery-workflows` feedback-consolidation citation of `CAP-HARN-agent-guidance`
+   stays, because it cites the playbook row that remains there.
+3. Checks on the final tree: `just lint-check` 0; `just check` 0; `uv run --frozen devkit sync --check` 0;
+   `uv run --frozen devkit generated check` 0; `uv run --frozen devkit rules check` 0;
+   `uv run --frozen devkit rules check --ci --base 6901563f6` 0; `uv run --frozen devkit docs evidence --strict` 0
+   (rules 809, linked 648, with the viewer frontend dependencies linked; total rules and per-area counts unchanged
+   by the moves); `just test-affected --base 6901563f6` full mode, 7907 passed, 4 skipped; `just test-dist` 1406
+   passed; `just rules-test` 26 passed; `git diff --check 6901563f6` clean.
+4. Remaining issues: none; no expected failure is carried. Out-of-scope citations that still resolve through the
+   pointers: `DOMAIN-feedback-lifecycle` (feedback capture policy), the body of `UC-route-development-intent`
+   (Backlog actions, milestone order) and the `packages/devkit-docs/README.md` instruction and template counts.
+5. Next-wave inputs: none; next is the code review and reconciliation.

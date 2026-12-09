@@ -50,7 +50,7 @@ verification policy. A personal project's deliberate owner bypass is outside the
 - The Host repairs a failing target within scope and rechecks, or performs an authorized revert. A final-check
   failure never causes an automatic merge replay or rollback. → `CAP-DLV-delivery-workflows` recovery (MUST).
 - Repository affected-test policy applies to the final head using the target SHA saved before integration; an
-  orchestrated batch can verify once before reporting its units complete. → `CAP-HARN-agent-guidance` verification (MUST).
+  orchestrated batch can verify once before reporting its units complete. → `CAP-DLV-delivery-workflows` section 4.8 (MUST).
 - This replaces `ADR-local-and-pull-request-integration` requirements for target-runtime readiness, content finish
   guards and receipt consistency before landing, readiness evidence equality/disclosure, and mandatory provider
   binding in the integration digest. Its Git identity, conflict, route, approval and unknown-outcome clauses remain.
@@ -89,4 +89,4 @@ reporting. There is no automatic assertion that external tests passed. Cleanup m
 
 Development verifies the proposal's AC-01 through AC-09 with integration/CLI fixtures, command-call assertions,
 proposal-acceptance regression tests and a Host-led walkthrough. Guidance review checks required final verification
-and failure repair. `CAP-INT-mcp-services`, `CAP-DLV-delivery-workflows` and `CAP-HARN-agent-guidance` restate the clauses.
+and failure repair. `CAP-INT-mcp-services` and `CAP-DLV-delivery-workflows` restate the clauses.

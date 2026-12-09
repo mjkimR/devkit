@@ -70,7 +70,7 @@ Choose flat formal role documents with independent detail IDs and complete exist
   use body/owner links. Entrypoints establish neither behavioral correctness nor public adapter standing.
   → `CAP-TRACE-code-entrypoints` §§3.1–3.3 (MAY/MUST).
 - Neutral formal templates/instructions ship in docs independently of spec; lifecycle and viewer integration are
-  required separately owned phases of the milestone. → `CAP-DOCS-document-model` Document asset distribution
+  required separately owned phases of the milestone. → `CAP-DOCS-docs-bundle` Bundle assets
   (MUST).
 
 Supersedes in part `ADR-documentation-ownership-and-linked-design-entries`: the ID-free design representation, exclusion from indexed identity and selected absence of Kind, identity grammar, relations and runtime support.

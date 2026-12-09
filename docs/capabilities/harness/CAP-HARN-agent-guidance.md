@@ -1,7 +1,7 @@
 ---
 id: CAP-HARN-agent-guidance
 title: Agent Guidance Assets
-summary: "Agent guidance routes task instructions through SDD and coordinator-led adaptive development with active delegation, and covers idea discovery, deep research, milestones and local-orchestrated verification."
+summary: "Agent guidance routes task instructions through SDD and coordinator-led adaptive development with active delegation, and keeps idea discovery and deep research outside development intake."
 area: harness
 status: active
 created_at: 2026-10-13
@@ -41,6 +41,8 @@ directories and writes the guidance pointer into the root `AGENTS.md` block.
   - The rule assets and their guides: `CAP-GOV-spec-rules`.
   - The commands the guidance invokes: `CAP-HARN-command-mount` and the capabilities it lists.
   - Distribution, projection, context loading and playbook search themselves: devkit.
+  - Backlog, milestones and next work: `CAP-DLV-backlog-and-milestones`; feedback capture: `CAP-DLV-project-policy`;
+    the docs bundle: `CAP-DOCS-docs-bundle`; branch and final verification: `CAP-DLV-delivery-workflows`.
 - **Non-Goals**:
   - **Scope Excluded**: host-specific content. Skills and role contracts are written once, host-neutral; devkit
     projects them per host (`.claude/`, `.agents/`, `.codex/`).
@@ -116,7 +118,7 @@ directories and writes the guidance pointer into the root `AGENTS.md` block.
     `packages/devkit-spec/tests/integration/bundles/spec/test_milestone_completion_guidance.py`.
 14. **Orchestration skill as base**: The `spec-orchestrate` and `spec-delegate` skills and the `planning-worker` and
     `development-worker` contracts MUST cite the `docs` bundle's `orchestration` skill
-    (`CAP-DOCS-document-model#orchestration-skill`) by its managed path
+    (`CAP-DOCS-docs-bundle#orchestration-skill`) by its managed path
     `.devkit/managed/docs/skills/orchestration/SKILL.md` as their base stance for delegation, parallel launch,
     conclusion returns, disjoint write scopes and waiting for delegated results, MUST state that their own sequencing,
     scope and delegation rules bind over the base where they differ, and MUST NOT restate those generic points. Every
@@ -145,7 +147,7 @@ A project opts out of the bundle with `[presets] spec = false` in `.devkit/confi
 
 | Asset kind | Assets |
 | --- | --- |
-| `instruction` | Shared instructions belong to docs:core (`CAP-DOCS-document-model`); spec declares none. |
+| `instruction` | Shared instructions belong to docs:core (`CAP-DOCS-docs-bundle`); spec declares none. |
 | `guidance` | `spec-pointer` |
 | `rule` | `task-coverage`, `spec-lifecycle`, `spec-progress`, `reconcile-contract`, `proposal-boundaries` (`CAP-GOV-spec-rules`) |
 | `skill` | the 15 skills of 4.4 |
@@ -179,25 +181,7 @@ The constitution's sections:
 
 ### 4.3 Shared Instructions and Guidance Pointers
 
-Agents SHOULD read the global glossary and UX object register together with the selected registered namespace's
-`docs/packages/<name>/steering/glossary.md` and `ux-objects.md` when they exist. Local glossary definitions apply
-only to that namespace. Shared object rows stay global, local rows stay in that namespace, and registers are created
-only when their rows are needed; global content is never copied into every namespace (`ADR-namespace-steering-registers`).
-Agents SHOULD check object representations and calls to action against both registers during UX review; the link
-and coverage rules do not parse those registers or enforce their vocabulary semantics.
-
-The docs bundle's writing instructions belong to docs:core: its `core` preset in
-`packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/bundle.toml` lists them, and each instruction's `description`
-names when to read it. SDD decision supersession, completed-spec preservation and Planning-only UX timing belong to
-the spec constitution.
-
-- **Instruction headers**: every writing instruction of the docs bundle and the `authoring` bundle's
-  `agent-asset-writing` MUST have a `description` that starts with `Read before` and stays within 300 characters.
-  Check: `packages/devkit-docs/tests/integration/bundles/docs/test_writing_guidance.py` (docs bundle) and
-  `packages/devkit/tests/integration/bundles/authoring/test_bundle.py` (the `Read before` prefix only).
-- **One owner per writing rule**: a writing rule MUST be stated in only one writing instruction of the docs bundle;
-  the per-kind instructions add to `document-writing` instead of restating it. Rationale:
-  `ADR-writing-and-terminology-guidance`.
+Namespace steering registers and the docs:core writing instructions: `CAP-DOCS-docs-bundle` section 3.2.
 
 The `authoring` bundle's `agent-asset-writing` instruction applies to skills, playbooks, instructions and
 subagents. Authors SHOULD load role-specific placement, delegation and path-resolution guidance from the
@@ -278,93 +262,9 @@ attribution inform both choices, never prove independence, and grant or refuse n
 The contract, including registration duties and visibility limits, is CAP-COLL-work-scope-registry; the rationale
 is ADR-host-owned-scope-observation and `ADR-collect-only-scope-observation`. Source assets are `spec-tasks`, `spec-sync`, `spec-delegate/references/worker.md` and `spec-orchestrate`.
 
-### Repository verification policy
+Repository, final landed and local-orchestrated verification: `CAP-DLV-delivery-workflows` section 4.8.
 
-`spec-plan`, `spec-review` and `spec-integrate` follow the consumer repository's required checks. Reviewers reuse
-valid results and run missing or stale checks. WHEN Git effects land, the Host MUST run final verification with
-the landed runtime before reporting delivery complete. It saves the target SHA before the first merge and uses
-that SHA for affected selection, preserving full fallback and frontend checks. It never compares main to itself.
-After synchronization, `devkit generated check` and required regeneration/commits precede final tests, lint/types
-and governance checks. A local-orchestrated batch MAY verify once after selected merges and repairs; all landed
-units stay pending until the combined HEAD passes. A failed check requires in-scope target repair and recheck;
-feedback alone does not complete the work. Setup/import failures are unfinished verification. Automatic rollback
-and merge replay are prohibited. The report names the checked HEAD, commands and results; a moved HEAD invalidates
-the current-head claim until affected checks are refreshed. Nightly/release CI remains a backstop.
-This is Host procedure, not CLI enforcement (`ADR-post-merge-verification`). Guidance verification:
-`packages/devkit-spec/tests/integration/bundles/spec/test_moved_target_guidance.py`.
-
-### Feedback capture policy
-
-`spec-feedback` reads `FEEDBACK_POLICY` from `devkit spec policy` (`CAP-DLV-project-policy`). Repository-owned
-rules, skills, instructions, playbooks, workflows, roles, script/CLI tools, templates, overrides and Living Spec
-documents are the base targets. `coverage=repo-and-upstream` additionally covers upstream tools used in the
-session, including devkit and devkit-spec. Users describe the observation; agents never require tool ownership
-classification or frontmatter from them.
-
-- `capture=observed` records concrete observations autonomously; `requested-only` records only explicit requests.
-  Enabled workflow sweeps under requested-only write a passing policy-skip envelope without recording observations;
-  A `session` task reports the skip without an envelope. Stages switched off produce no sweep envelope.
-- Explicit observation and session sweep requests override autonomous capture, coverage and stage restrictions;
-  requested sweeps write no envelope.
-- `detail=brief` keeps context, observed result or proposed change, assessment and Evidence; `standard` fills the
-  kind-specific template. `detailed` adds reproduction, expected/actual results, versions, conditions, attempted
-  workarounds and related assets. Missing information is `unknown`; facts are never invented. Detailed capture
-  is not constrained by the brief/standard one-minute writing budget.
-- `reminder=contextual` suggests an optional sweep when reusable observations warrant it; `off` disables optional
-  reminders without changing required stages.
-
-Planning feedback lives at `docs/proposals/PROP-<slug>/feedback/<name>.md`, inside the existing worker boundary;
-Development uses its spec's `feedback/<name>.md`, and work without a Unit uses the month-level backlog.
-Under observed capture, direct executors and both workers record concrete observations before each run's last work
-commit, including runs ending on questions or problems. Capture does not depend on the sweep stage being on.
-
-Before each Planning return to the user, an enabled sweep covers that run plus committed accumulated records,
-looks up every candidate in the feedback of every status and writes fresh feedback evidence before its single worker
-record. A prior PASS
-does not cover later work. Requested-only writes policy-skip PASS, zero observations passes, stage-off writes no sweep
-envelope and incomplete coverage records FAIL with its gap. Explicit user sweeps write no envelope. Rejection uses
-recorded coverage/skip/gap and starts no new worker/Cloud Agent; it claims no sweep of a later conversation.
-
-Handoff carries only `status: open` files into the spec and settled files into materials
-(`CAP-DLV-proposal-planning`). Decomposition-return feedback stays with the proposal until deletion; a rejection
-moves it in the rejection commit, reading the Planning branch's copy.
-The Host then preserves open files in the month-level backlog in the deletion commit, updates links and historical
-references with Git context, validates current references, and keeps the proposal on invalid input, collision or an
-unresolved live dependency. Capture and relocation never change feedback status. The procedure is
-`spec/references/feedback-retirement.md`; the category table is in `spec-feedback/references/template.md`.
-
-Feedback uses `scope: repo | upstream | unknown`, determined by ownership rather than product name. An asset
-developed in this repository is `repo`, even if it is shipped to other repositories; an installed upstream copy
-is `upstream`. Uncertain ownership or cross-tool causes use `unknown` and stay eligible for recording. The
-observed `target` is separate from the eventual resolution destination.
-
-Before writing, every recording, direct or in a sweep, MUST look up existing feedback of every status with
-`devkit docs search "<symptom and asset words>" --kind feedback --history -n 5` (a sweep adds `--all-namespaces`) and
-act on the matched status (`ADR-feedback-lifecycle-ledger`). The recorder judges a hit
-the same observation when it describes the same symptom of the same asset or behavior, whatever its `target` wording;
-no search score decides. A consolidated record hit is decided by its entry that matches the observation. `open` records
-nothing and names the existing ID (new evidence goes into that file inside the write scope, otherwise into the
-report); `dismissed` records nothing unless evidence contradicts the recorded reason; `resolved` records a fresh observation, citing an existing resolved ID with `recurring: true` when available; `promoted` and `forwarded` record nothing while the destination is live and a new
-item citing the ID once it ended or no longer resolves. A sweep deduplicates by this lookup, not by equal
-`target`, and reports the matched IDs as duplicates. Source guidance checks:
-`packages/devkit-spec/tests/integration/bundles/spec/test_feedback_lookup_guidance.py`.
-
-Hygiene determines ownership and proposes local fixes or upstream report drafts; one observation may link several
-resolution destinations. External submission requires explicit authorization, and `forwarded` requires an actual
-report location. Pending ownership or submission leaves feedback open.
-
-Under `ADR-feedback-lifecycle-ledger`, promoted and resolved feedback are terminal. Promotion hands tracking to
-follow-up work; resolution records a direct verified fix without promotion, in a session or spec. Only open feedback
-needs action. Preserve source FB IDs and received scope for traceability through handoff and drafting. Terminal
-sources require no completion disposition or re-verification, and follow-up completion never converts them to resolved.
-
-The common completion procedure checks only explicit open direct-fix sources against implementation and verification:
-spec work records outcomes in reconciliation, session work updates source files before its commit and reports them
-without a new artifact. Resolutions name the destination, outcome and evidence; partial/deferred/unverified direct
-fixes stay open with remaining scope reported. Include only source files needing these updates in task/delegation
-boundaries, or have the Host apply dispositions. Recheck this task's new resolutions if later changes invalidate
-evidence; do not revisit pre-existing terminal feedback. Unrelated capture stays open. Direct-fix completion applies
-even under requested-only capture or a disabled collect-feedback stage, without a separate hygiene invocation.
+Feedback capture policy: `CAP-DLV-project-policy`.
 
 ### 4.5 Playbooks
 
@@ -376,42 +276,7 @@ even under requested-only capture or a disabled collect-feedback stage, without 
 | `adr-consolidation` | Consolidate related approved ADRs into replacement ADRs that keep the retired IDs as aliases, without changing any decision (`ADR-decision-ledger`). |
 | `feedback-consolidation` | When invoked or confirmed by the user, delete eligible resolved feedback, including resolved consolidated records and aliases. Consolidate promoted, dismissed and forwarded feedback into per-area, same-status records with aliases. Protect current references, incomplete work, unmerged branches, invalid files and materials. Verify status and fidelity for consolidated outcomes (`ADR-feedback-lifecycle-ledger`). |
 
-### 4.6 Templates
-
-`.devkit/managed/docs/templates/{capability,usecase,ux,decision,milestone,design,domain,operations}.md` and
-`.devkit/managed/spec/templates/proposal.md`: frontmatter with a required English
-`summary`, the H1 `# [<ID>] <Title>` convention and the section skeleton of each document kind (`devkit spec proposal
-new` and `padr` write the proposal and PADR shapes themselves; `CAP-DLV-proposal-planning`).
-`.devkit/managed/docs/templates/reference.md` shapes a reference page without frontmatter or ID
-(`CAP-DOCS-document-model`).
-
-### 4.7 Docs Skeleton
-
-The docs bundle's `docs-skeleton` asset seeds `docs/`, each file written once where absent and then project-owned:
-
-```text
-docs/
-├── README.md                                  # entry
-├── steering/glossary.md, glossary.yaml        # steering documents: terms, search synonyms
-├── architecture/                              # README.md and arc42 chapters ARCH-01, 03, 05-1, 05-2, 06, 07, 08
-├── capabilities/README.md, usecases/README.md, decisions/README.md, materials/README.md, ux/README.md
-└── development/setup.md, workflow.md, ci-cd.md
-```
-
-The directory READMEs describe document authoring without SDD entry obligations. SDD proposal and roadmap catalog
-guidance stays in the spec skill references. Existing seeded bytes stay project-owned.
-
-The seeded `steering/glossary.md` (steering frontmatter `title` and `summary`) table is `Term | Definition | Owner | Avoid | Code identifiers` (`ADR-writing-and-terminology-guidance`):
-the definition also states what a term excludes, `Owner` is the defining document ID or owning component, `Avoid` lists
-rejected synonyms (also synonyms of the term's cluster in `glossary.yaml`) and `Code identifiers` the matching fields,
-types and paths. Its "Avoided Generic Nouns" section holds the project's additions to the `living-spec-writing` default
-list and its accepted exceptions, and the file points to that instruction. A project-owned glossary with older columns
-is not migrated; the instruction's fallback records the same fields in its existing cells.
-
-Every seeded ID-bearing document MUST parse without document-index problems and resolve by its declared ID.
-The package regression test verifies all seeded architecture IDs and preservation of customized content. The
-consumer wheel smoke installs devkit-spec after the base-only checks, verifies its command mount, and checks
-opt-in docs seeding and discovery in the installed package.
+Document templates and the docs skeleton: `CAP-DOCS-docs-bundle` section 4.
 
 ### Host-approved CLI integration
 
@@ -422,63 +287,7 @@ synchronizing the landed runtime in fresh processes. It accepts no approval toke
 and pull-request routes are explicit; after interruption, inspect Git or remote PR state and rerun only against
 the observed state. Approval is never inferred from a successful prepare or a prior process result.
 
-### Repository Backlog and next work
-
-The spec classification reference routes Backlog to its repository-only procedure (`ADR-roadmap-and-milestones-ledger`). Immediate session/spec requests use inline Planning; every request not starting now and every decomposition result is a draft proposal. Decomposed_from and supersedes preserve request origin through handoff. Backlog reviews feedback, places drafts in milestones and prepares explicit user decisions for milestone activation, closing and dropping. On the user's explicit `plan-accept`, Backlog may accept an eligible draft directly on the base checkout, after `devkit spec proposal accept --direct --check`, the Host's judgment that the direction leaves nothing to compare and its sweep of the acceptance session, with no Planning branch, run, effort or worker envelope (`ADR-proposal-acceptance`). On the user's explicit decision at pickup, a queued draft without PADRs whose work is `session` depth may be deleted in one base commit that preserves its open feedback and done as a session under a new slug (`ADR-delivery-classification`). Backlog may delegate a split to the read-only `decomposer` role, only for a merged `needs_decompose` return, the user's request or a screen that found separate goals. `size` is an advisory wave estimate that gates nothing and that the Host or a planning worker may revise (`CAP-DLV-proposal-planning`); the Host estimates it and shows it at intake, and before Planning, a direct acceptance or a session reclassification of a draft with a pre-existing `XL` label it screens for mixed task kinds and separately shippable goals, proposing a split to the user or revising the label. Backlog drafts, milestone exit items and decomposer children cite the source of a count or claim about existing code or guidance, or mark it unverified. Before and after a Backlog role run the checkout is clean; the Host resolves every cited ID, requires proposed slugs to be unused, applies only what the user decides and names the role in the Backlog commit body, with no envelope. No issue field, tracker intake/closing or autohub dependency applies.
-
-A draft that claims its handoff precedes another proposal's, or whose cost depends on another proposal's or spec's state, is checked when the claim is written, before the draft is committed, and again on the draft's first Planning turn as part of the head-pinned recheck, which Planning runs on its first turn and after each Host refresh of the branch, before the first Planning decision or folding answers: each named unit's base `status` and any local or already fetched `dev-<slug>` branch, fetching only within existing network authorization. The branch check is required because a handed-off proposal stays `accepted` on the base and at HEAD until its Development integrates. A `dev-<slug>` branch or a `SPEC-<slug>` means the named proposal was handed off and the premise is rewritten before the draft is committed or the first Planning decision is made; an ordering against a still-accepted proposal with no `dev-<slug>` branch is the user's sequencing decision, stated in the draft's body, and a first Planning turn that finds none asks it in its question round. The successor-declared `depends_on` stays the only ordering edge: no ordering field, no edge written onto an accepted proposal and no handoff, accept or `devkit spec proposal check` notice is added (`ADR-roadmap-and-milestones-ledger`, `ADR-proposal-acceptance`). Check: rendered backlog and planning guidance and `test_ordering_claim_guidance.py`.
-
-Milestones are MS documents at the global or a registered namespace's roadmap root (`ADR-namespace-milestone-roots`) with goal, exit condition and non-goals, never copied work lists. User and agent jointly review the theme and decompose it into direct PROP members. Only proposal anchors declare membership; handoff omits milestone metadata and historical SPEC metadata is ignored. Milestones are loosely managed themes that bind nothing: proposal Planning concretizes and settles scope and requirements, and guidance never uses a milestone's goal, exit condition or non-goals as constraints on design options. Prefer a multi-unit phase, release or architectural theme advancing `ARCH-01-introduction-and-goals`, with observable phase-level outcomes and capability boundaries, over a milestone that only sequences one proposal; a theme may begin with one proposal while broader intended scope is not authored. CLI flags, branch names, file layouts and scenario tests belong in proposals/specs. Activation shows unmet dependencies but permits an explicit out-of-order decision. Close planned/active milestones through one current Backlog candidate: sufficient decomposition, direct proposal work delivered or explicitly excluded/moved, and the exit condition met for the resulting agreed scope. Inspect all direct PROP members across namespaces, the selected local base (report its commit without claiming remote freshness) and relevant known Planning/Development activity; focused code/Git inspection resolves missing proposals without reconstructing delivery lineage. Handoff, deletion, rejection, reassignment and empty membership alone never prove delivery. Outstanding in-scope work, an unmet exit condition or inconclusive required evidence keeps the milestone open with the remaining check named; missing confirmation is a separate gap. The user confirms both plain body assertions and status done together in one Backlog commit, without a third approval. Recheck scope, membership and relevant evidence immediately before writing; unchanged authorization survives interruption or context compaction, while material changes or an unestablishable approved candidate/evidence require reconfirmation. Actual semantic scope changes (new required work, exclusion or moving scope elsewhere) reset both assertions to pending in the authorized scope edit. Normal handoff/mechanical identity relocation does not change scope/decomposition and requires no milestone review, reset or reconfirmation. Relevant completion evidence is checked at close, with no pre-handoff or integration hook. Pure wording/format corrections preserving meaning do not invalidate. Extending done scope requires user-owned reopen to active with pending assertions or another milestone. Unchanged done writes nothing, dropped is not a close candidate, and existing done assertions remain unchanged during approved content-preserving relocation. Drop prepares member reassignment/clearing/rejection and shows successor dependencies. Done/dropped records remain hidden history unless merged: on the user's Backlog decision, small milestones of any status MAY merge into a broader theme milestone that lists their IDs in `aliases` with both assertions pending, in one commit that deletes the merged files, runs `devkit rules fix` and removes `depends_on` edges between them; remaining scope moves to draft proposals in the theme, which stays planned or active while scope remains and closes only through both confirmations. A merge is not an in-place extension (`ADR-roadmap-and-milestones-ledger`).
-
-Milestone storage follows `ADR-docs-root-archive-placement` and `ADR-namespace-milestone-roots`: planned/active at
-`<docs-root>/roadmap/` of the milestone's docs root (global or a registered namespace's), done/dropped at that
-root's `<docs-root>/_archive/roadmap/`. Close, drop and reopen each keep one commit; each moves the file with
-`git mv` after confirming the destination does not exist and creating its parent directory, and repairs the
-relative links of current files that cross the moved boundary in the same commit. Close commits done, both confirmed assertions and movement together.
-Drop commits the agreed member/dependency disposition, dropped and movement together without creating completion
-assertions. Reopen commits active, both assertions pending and movement to the root together. These effects belong
-to the concrete user decision; no extra archive-only gate applies. Repeating unchanged archived close/drop
-writes nothing. Destination collisions stop without overwriting. Exact existing-history batches move legacy
-`roadmap/_archive/` milestones to `_archive/roadmap/` under concrete authority by the same move steps, preserve source bytes and never retrofit missing assertions. Merges work from
-either location and retain aliases; the theme status selects its location. Check: rendered milestone guidance and
-`test_milestone_archive_guidance.py` with labelled simulated decisions and actual Git states.
-
-
-Spec-next treats a slug with a plan-/dev- branch, a reviewing/accepted proposal or an incomplete spec as in progress; queued drafts do not suppress idle recommendations. After the unit prerequisite filter below, eligible draft order is critical first, milestone rank (active, ready planned, no milestone), milestone created_at/ID, priority, size, draft created_at/ID. Unready/finished milestone and needs_decompose drafts are Backlog actions (needs_decompose names the decomposer), and a draft whose XL label predates the bundle/wave bands gets the split screen once before Planning; size never decides eligibility; unit-ready critical drafts still rank first; milestone exceptions never bypass unit prerequisites. The skill supplies deterministic ties/defaults; the CLI adds no sorting. It recommends intent confirmation when absent, offers Planning, a direct acceptance or a session reclassification for the draft, and mentions open feedback hygiene.
-
-
-Proposal acceptance and handoff run through Host-authorized CLI operations (`ADR-delivery-approval-and-lifecycle-authority`).
-The Host reviews the proposal, every PADR and the envelopes at the final committed `plan-<slug>` source, presents
-the findings and effects, and invokes `devkit spec proposal accept-plan` only after the user's decision under `ask`.
-`devkit spec proposal report` renders an optional briefing; acceptance requires no published report, while shared
-proposal-review artifacts remain available for publication (`CAP-DLV-proposal-planning`,
-`CAP-COLL-shared-artifacts`). A report never carries approval or permissions. Refinement requires exclusive
-Planning ownership, committed changes and a fresh review of the committed source; accepted plans use follow-up
-workflows.
-
-
-### Direct unit prerequisites and lifecycle decisions
-
-Backlog/spec-next and explicit proposal pickup or direct-spec intake inspect optional depends_on without a new
-CLI or gate. Select one local base ref and resolve its commit once; report both and read all candidates and direct
-target anchors from that snapshot across namespaces, including history. Never substitute active branch completion,
-fetch implicitly or claim remote freshness. Only one uniquely resolved SPEC anchor with status completed satisfies
-an edge for scheduling; do not recursively reopen that SPEC's prerequisites. This is a status signal, not task,
-reconcile, approval or coverage certification. No dependencies means unit-ready. Report each blocked draft's exact
-ID and reason: unfinished proposal, rejected proposal, unfinished spec, or invalid/unknown target. Missing,
-malformed, ambiguous or unreadable base evidence requires Backlog repair. Filter ordinary and critical candidates
-before existing milestone/priority ordering. Explicit user pickup may override order, recording unsatisfied IDs
-and reasons in proposal Planning decisions or `spec.md`; it cannot waive malformed references or cycle diagnostics.
-
-Before decompose, supersede, reject, delete or session reclassification, inspect incoming depends_on references
-across all namespaces, retaining only live direct unit edges. Review each edge with the user and replace it with
-the required child/successor set, or remove it only for an explicit prerequisite waiver. Apply the disposition in
-the same authorized change. Stop the lifecycle mutation when dependent edits exceed the allowed scope and ask the
-Host to coordinate; never edit another worker's checkout. Retained rejected PROP anchors resolve but remain
-blocked. Missing targets never mean ready. Do not rewrite completed history, infer successors through provenance
-or store a lineage graph. On-demand code/Git inspection can answer downstream milestone outcome questions;
-proposal disappearance is not completion evidence.
-
+Repository Backlog, milestones, next work and direct unit prerequisites: `CAP-DLV-backlog-and-milestones`.
 
 ## Approach-aware SDD entry
 
@@ -497,47 +306,6 @@ classifies it into no depth and creates no Unit for it, and work the research la
 intake. A proposal, spec or ADR cites research retained outside it by its `MAT-<slug>` ID in a code span and never
 copies it into a proposal's `materials/` (`ADR-adaptive-development-and-research`).
 
-## Adaptive development entry and current context
+The `adaptive-dev:core` entry, its roles and current context: `CAP-DLV-adaptive-development`.
 
-The opt-in `adaptive-dev:core` bundle supplies `/adaptive-dev`, conditional references, the adaptive-dev pointer, three
-optional support contracts, a current-context template, the swarm-planner, swarm-worker and swarm-verifier subagents, the user-invoked `/adaptive-import` skill and the agent-asset-conversion playbook (`CAP-DLV-adaptive-development`). Install devkit-adaptive, which brings the document system and harness, and select `adaptive-dev` explicitly; devkit-spec is not required. The entry inspects common
-`configuration.development.approach` before product work and stops on SDD or invalid policy rather than switching
-approach implicitly. Independent document/project checks and retained SDD artifact protections remain applicable.
-
-The coordinator adapts clarification, research, implementation and actual-usage verification to the next useful
-action, actively delegates useful separable work and retains coordination, integration and final validation.
-Product-clarifier, product-researcher and usage-reviewer provide support where useful; no action requires all roles.
-Their role contracts preserve source/index/HEAD authority and distinguish emulated boundaries from native
-confinement. `/adaptive-dev` neither invokes nor suggests a research entry and links a retained research material by its
-`MAT-<slug>` ID. The coordinator owns mutable project context at
-`.devkit/adaptive-dev.md`, including current goal/choices, source-specific run/check evidence, uncertainty and next
-action. Sync owns its pristine template and preserves the project-owned file. Explicit adoption requests route to
-the separately available baseline procedure; this entry does not activate SDD or reconstruct experiment history.
-
-## Deep research entry
-
-The opt-in `deep-research:core` catalog bundle supplies `/deep-research` with conditional orchestration, workspace
-and synthesis references and four optional skill-local role documents (direction-explorer, discovery-critic, discovery-planner,
-research-investigator), plus the explicit-only (user-invoked) `/discovery` skill, with no global research subagent registration or guidance asset (`CAP-DLV-deep-research`). It installs with devkit-docs and
-devkit-catalog under either approach without devkit-spec, and shares no role with and depends on no other bundle.
-The entry runs only on explicit user invocation: native projection disables implicit invocation and the skill body
-opens with the explicit-only guard; no skill, pointer, guide or role suggests it. It inspects no approach, writes only
-its transient run directory and one indexed material under `docs/materials/`, and never commits: its report directs
-the commit through the project's Git policy.
-
-## Local-orchestrated verification
-
-The local-orchestrated Host MUST own post-integration asynchronous launch, collection, cleanup and final
-integrated coverage. Development workers MUST run required native checks synchronously in their assigned
-worktree, including necessary selective E2E, and return source-specific evidence. Worker payloads MUST NOT
-inherit the Host exec lifecycle; common completion guidance routes to it only for the Host after landing.
-Direct/session work retains native verification. Actor and task select responsibility, not directory location;
-the executor CLI has no role or cwd restriction. Rendered local/cloud and worker-projection regression tests in
-`packages/devkit-spec/tests/integration/bundles/spec/test_isolated_execution_guidance.py` check instruction routing;
-actual agent compliance is Review only. `ADR-verification-execution-ownership` records this boundary.
-
-Before choosing asynchronous verification, the Host inspects repository documentation, scripts, runner configuration and CI for actual required commands and coverage. It establishes independently runnable groups and verifies what the retained synchronous command excludes and what the asynchronous command covers, preserving all existing required coverage. Directory names and test labels establish neither E2E existence, cost nor independent runnability. If verification is unseparated, unclear or has no independently runnable subset, the Host keeps the existing required commands synchronously. Consumers need no E2E tier; guidance neither manufactures empty coverage nor automatically restructures verification. Overlapping broad commands do not establish reduced blocking by adding a duplicate E2E run. Devkit's selector commands are its own adoption example.
-
-Where independent required groups are established, the source local-orch skill SHOULD start with one outstanding isolated E2E run after the project's established synchronous verification group and preserve its existing full fallback. It launches native argv at fixed A, backgrounds one `exec wait --clean` through the tool, continues independent work and collects its result. Tool notification limits, default retention and separate execution/cleanup outcomes remain explicit (`CAP-HARN-isolated-execution`).
-
-WHILE main advances, the Host MUST retain the earliest uncovered interval, including generated repairs, and MUST NOT label A's result as testing descendant C. Before completion, current landed HEAD needs required synchronous results and passing required E2E there or an explicit empty E2E selection across the complete uncovered interval. At the next failed/unknown result check, hold further merges and prioritize repair without merge replay or automatic rollback. Git-operator remains a Git executor. Source guidance tests cover launch/work/collection ordering; actual Host compliance is Review only (`ADR-isolated-test-runs`).
+The `deep-research:core` entry and its roles: `CAP-DLV-deep-research`.

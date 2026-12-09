@@ -1,7 +1,7 @@
 ---
 id: CAP-DOCS-document-model
 title: Document Model
-summary: "Markdown identity, the shared Living Spec status, references, capability rule IDs and their markers, indexing and parsing, including ADR supersession validation, docs-root archive placement, and the independent docs bundle of shared formats, writing guidance and document rules."
+summary: "Markdown identity, the shared Living Spec status, references, capability rule IDs and their markers, indexing and parsing, including ADR supersession validation and docs-root archive placement."
 area: documents
 status: active
 usecases:
@@ -11,8 +11,6 @@ entrypoints:
   - packages/devkit-docs/src/devkit_docs/features/documents/
   - packages/devkit-core/src/devkit_core/core/frontmatter.py
   - packages/devkit-core/src/devkit_core/core/yaml.py
-  - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/bundle.toml
-  - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/skills/orchestration/
   - packages/devkit-docs/src/devkit_docs/features/governance/usecases/decision_supersession.py
 created_at: 2026-10-13
 ---
@@ -168,7 +166,7 @@ dropped milestones use `<docs-root>/_archive/roadmap/MS-<slug>.md`, with the sam
 milestone still at the legacy `<docs-root>/roadmap/_archive/MS-<slug>.md` stays indexed and discoverable, and is
 reported as misplaced (`CAP-GOV-spec-rules#milestone-placement-errors`). Close, drop and reopen move the milestone
 across the archive boundary in the commit that changes its status; a destination collision stops without writing
-(`CAP-HARN-agent-guidance`). A done or dropped milestone's history marker covers only its own file. Other nesting
+(`CAP-DLV-backlog-and-milestones`). A done or dropped milestone's history marker covers only its own file. Other nesting
 stays invalid, as does a roadmap directory under an unregistered `docs/packages/<name>/`. Placement creates no new
 status or registry. The index MUST retain misplaced milestones so governance can report their placement. Lookup,
 alias, reference and status-derived history semantics are the same at every location.
@@ -181,7 +179,7 @@ Milestone bodies carry a `Completion review` section with exactly two plain asse
 both as confirmed with status done in one commit. Missing assertions on open documents mean unconfirmed; stored
 assertions alone do not authorize a later close. These are body content, not parsed fields, checklist items,
 reference edges or a machine-certified delivery contract. Actual semantic scope changes reset both to pending; normal handoff does not;
-existing done records retain their historical assertions during content-preserving archive moves. `CAP-HARN-agent-guidance` owns review, invalidation,
+existing done records retain their historical assertions during content-preserving archive moves. `CAP-DLV-backlog-and-milestones` owns review, invalidation,
 interruption and reopen procedures (`ADR-roadmap-and-milestones-ledger`).
 
 ### Feedback lifecycle
@@ -574,45 +572,4 @@ ID grammar, and `TERMINAL_STATUSES` is for library callers only, since `is_termi
 scanner behind reference extraction; `SOURCE_DIRECTORIES`, `is_document_file` and `in_source_directory` expose the
 file selection.
 
-## Document asset distribution
-
-The devkit-docs wheel MUST register the auto-selected `docs:core` bundle. It owns eleven writing instructions,
-eleven document rule assets, eight formal templates, the reference page template, the docs-pointer, the model-invocable `orchestration` skill, the generic development subagents `role-worker`, `scout`, `reviewer`
-and `implementer`, the `moonshot` subagent (`CAP-DIST-agent-projections`) and the `doc-writer` role file. The reference
-page template has no frontmatter or ID and gives code tables the columns `Code | Level | Condition | Fix`; it applies
-to new reference pages and new code tables, and existing pages are not migrated. Only docs declares the `docs/steering`
-context directory and registers the `devkit.context_documents` provider that adds a registered namespace's steering
-directory for the working directory. `devkit get-context docs` lists steering summaries and document instructions.
-`docs:docs-skeleton` seeds absent files only when selected; seeded files remain project-owned.
-The bundle introduces no SDD entry, approval, immutable ADR history or completed-artifact retention obligations.
-The selected development approach owns those policies (`ADR-document-system`).
-A clean document-only installation omits devkit-spec; deselecting spec assets does not disable installed extensions.
-Tests: `packages/devkit-docs/tests/integration/bundles/docs/` and `packages/devkit-docs/tests/e2e/bundles/docs/`.
-
-1. **Doc-writer role**: The `docs` bundle MUST ship a `doc-writer` role file for `implementer` that directs the child
-   to load `devkit get-context docs`, read the writing instruction and template of the document kind it writes, and
-   work from a brief naming purpose, reader, settled decisions and non-goals; critique of the written document stays
-   the caller's choice.
-   `packages/devkit-docs/tests/integration/bundles/docs/test_generic_subagents.py`.
-2. **Doc-writer route**: The `document-writing` instruction MUST tell an agent that delegates a document draft to spawn
-   `implementer` with the `doc-writer` role file.
-   `packages/devkit-docs/tests/integration/bundles/docs/test_generic_subagents.py`.
-3. **Orchestration skill**: WHEN a project syncs the `docs` bundle's `core` preset, devkit MUST project the
-   `orchestration` skill with `auto` invocation and `context_prerequisite = false`
-   (`CAP-DIST-manifest-spec#skill-context-switch`) for each selected agent, with or without the `spec` or
-   `adaptive-dev` bundle, so its managed and projected copies carry no context prerequisite, and MUST add no line
-   naming it to the root `AGENTS.md` guidance block.
-   `packages/devkit-docs/tests/integration/bundles/docs/test_orchestration_skill.py`.
-4. **Orchestration skill wording**: The `orchestration` skill MUST name no other skill and use no spec term (Unit,
-   wave, envelope). Its body MUST contain these anchor phrases: "keep the plan and decisions", "delegate exploration,
-   edits, tests, research and review to subagents", "launch independent tasks together", "conclusions, not file
-   dumps", "as finely as disjoint write scopes allow", "never share a file to modify" and "wait for its result". Its
-   description MUST name large or multi-part work and the user's request to orchestrate as its triggers.
-   `packages/devkit-docs/tests/integration/bundles/docs/test_orchestration_skill.py`.
-5. **Orchestration skill scope**: The `orchestration` skill MUST state, before its stance, that an agent another agent
-   started follows its assignment and contract: it delegates only where they allow it, orchestrates only when they
-   make it split and dispatch work, and keeps every sequencing, scope, delegation and depth limit they state over the
-   stance. Only an agent working with the user directly orchestrates by default. It MUST contain the anchor phrases
-   "If another agent started you", "follow your assignment and contract", "make you split and dispatch work" and
-   "their limits bind over this stance".
-   `packages/devkit-docs/tests/integration/bundles/docs/test_orchestration_skill.py`.
+The docs bundle's assets, writing instructions, templates and orchestration skill: `CAP-DOCS-docs-bundle`.

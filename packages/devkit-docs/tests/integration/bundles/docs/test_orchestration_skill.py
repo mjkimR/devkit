@@ -23,9 +23,9 @@ ADAPTIVE_BUNDLE = PACKAGES / "devkit-adaptive/src/devkit_adaptive/bundles/adapti
 SOURCE = BUNDLE / "skills/orchestration/SKILL.md"
 HOSTS = ("claude-code", "codex", "antigravity")
 DOC_ID = re.compile(r"\b(ADR|PADR|CAP|UC|UX|ARCH|SPEC|PROP|MS|MAT|FB)-[A-Za-z0-9]")
-SKILL = "CAP-DOCS-document-model#orchestration-skill"
-WORDING = "CAP-DOCS-document-model#orchestration-skill-wording"
-SCOPE = "CAP-DOCS-document-model#orchestration-skill-scope"
+SKILL = "CAP-DOCS-docs-bundle#orchestration-skill"
+WORDING = "CAP-DOCS-docs-bundle#orchestration-skill-wording"
+SCOPE = "CAP-DOCS-docs-bundle#orchestration-skill-scope"
 COPIES = (
     ".devkit/managed/docs/skills/orchestration/SKILL.md",
     ".claude/skills/orchestration/SKILL.md",

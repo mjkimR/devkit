@@ -13,6 +13,7 @@ entrypoints:
   - packages/devkit-spec/src/devkit_spec/features/policy/services/config.py
   - packages/devkit-spec/src/devkit_spec/features/policy/cli/commands.py
   - packages/devkit/src/devkit_agt/features/integration/cli.py
+  - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-feedback/SKILL.md
 ---
 
 # [CAP-DLV-project-policy] Project Policy
@@ -31,7 +32,8 @@ policy with one command, `devkit spec policy`, before routing, gate and Git deci
 
 - **In-Scope**: `devkit spec policy` (text and JSON), the `[tool.spec]` table and its validation
   (`devkit_spec.features.policy.services.config.read_spec_config`), the defaults the command reports, and the `[tool.spec]` tables of devkit's
-  commented config template (`devkit_spec.features.policy.services.config.template`).
+  commented config template (`devkit_spec.features.policy.services.config.template`), and the
+  feedback capture policy agents apply under those settings.
 - **Out-of-Scope**:
   - Document namespaces, the `[[tool.docs.namespaces]]` table devkit-docs reads and validates: `CAP-DOCS-namespaces`.
   - The meaning of `[tool.spec.scope]`: `CAP-COLL-work-scope-registry`. This capability owns their validation only.
@@ -98,7 +100,7 @@ policy with one command, `devkit spec policy`, before routing, gate and Git deci
    tools, templates, overrides and documents are the base targets; `repo-and-upstream` adds upstream tools used
    during work. Explicit feedback requests override autonomous capture, coverage and stage restrictions.
 9. **Feedback consumption**: agents read effective feedback settings through `devkit spec policy`. Capture,
-   detail and reminder behavior is defined by `CAP-HARN-agent-guidance`; a workflow stage switch remains in
+   detail and reminder behavior is defined under Feedback capture policy below; a workflow stage switch remains in
    devkit's `[workflow.stages]` rather than a second feedback enable flag.
 10. **Autonomy between boundaries** (`CAP-DLV-project-policy#decision-boundaries-and-task-intent`): within agreed intent
     and existing authority, agents SHOULD choose implementation details, run commands, inspect failures, correct
@@ -226,6 +228,79 @@ report the Host presents before conversational approval; it grants no authority.
 is separately disclosed. Required PR policy restricts route selection without granting push, merge or cleanup
 permission.
 
+
+## Feedback capture policy
+
+`spec-feedback` reads `FEEDBACK_POLICY` from `devkit spec policy` (`CAP-DLV-project-policy#feedback-consumption`). Repository-owned
+rules, skills, instructions, playbooks, workflows, roles, script/CLI tools, templates, overrides and Living Spec
+documents are the base targets. `coverage=repo-and-upstream` additionally covers upstream tools used in the
+session, including devkit and devkit-spec. Users describe the observation; agents never require tool ownership
+classification or frontmatter from them.
+
+- `capture=observed` records concrete observations autonomously; `requested-only` records only explicit requests.
+  Enabled workflow sweeps under requested-only write a passing policy-skip envelope without recording observations;
+  A `session` task reports the skip without an envelope. Stages switched off produce no sweep envelope.
+- Explicit observation and session sweep requests override autonomous capture, coverage and stage restrictions;
+  requested sweeps write no envelope.
+- `detail=brief` keeps context, observed result or proposed change, assessment and Evidence; `standard` fills the
+  kind-specific template. `detailed` adds reproduction, expected/actual results, versions, conditions, attempted
+  workarounds and related assets. Missing information is `unknown`; facts are never invented. Detailed capture
+  is not constrained by the brief/standard one-minute writing budget.
+- `reminder=contextual` suggests an optional sweep when reusable observations warrant it; `off` disables optional
+  reminders without changing required stages.
+
+Planning feedback lives at `docs/proposals/PROP-<slug>/feedback/<name>.md`, inside the existing worker boundary;
+Development uses its spec's `feedback/<name>.md`, and work without a Unit uses the month-level backlog.
+Under observed capture, direct executors and both workers record concrete observations before each run's last work
+commit, including runs ending on questions or problems. Capture does not depend on the sweep stage being on.
+
+Before each Planning return to the user, an enabled sweep covers that run plus committed accumulated records,
+looks up every candidate in the feedback of every status and writes fresh feedback evidence before its single worker
+record. A prior PASS
+does not cover later work. Requested-only writes policy-skip PASS, zero observations passes, stage-off writes no sweep
+envelope and incomplete coverage records FAIL with its gap. Explicit user sweeps write no envelope. Rejection uses
+recorded coverage/skip/gap and starts no new worker/Cloud Agent; it claims no sweep of a later conversation.
+
+Handoff carries only `status: open` files into the spec and settled files into materials
+(`CAP-DLV-proposal-planning`). Decomposition-return feedback stays with the proposal until deletion; a rejection
+moves it in the rejection commit, reading the Planning branch's copy.
+The Host then preserves open files in the month-level backlog in the deletion commit, updates links and historical
+references with Git context, validates current references, and keeps the proposal on invalid input, collision or an
+unresolved live dependency. Capture and relocation never change feedback status. The procedure is
+`spec/references/feedback-retirement.md`; the category table is in `spec-feedback/references/template.md`.
+
+Feedback uses `scope: repo | upstream | unknown`, determined by ownership rather than product name. An asset
+developed in this repository is `repo`, even if it is shipped to other repositories; an installed upstream copy
+is `upstream`. Uncertain ownership or cross-tool causes use `unknown` and stay eligible for recording. The
+observed `target` is separate from the eventual resolution destination.
+
+Before writing, every recording, direct or in a sweep, MUST look up existing feedback of every status with
+`devkit docs search "<symptom and asset words>" --kind feedback --history -n 5` (a sweep adds `--all-namespaces`) and
+act on the matched status (`ADR-feedback-lifecycle-ledger`). The recorder judges a hit
+the same observation when it describes the same symptom of the same asset or behavior, whatever its `target` wording;
+no search score decides. A consolidated record hit is decided by its entry that matches the observation. `open` records
+nothing and names the existing ID (new evidence goes into that file inside the write scope, otherwise into the
+report); `dismissed` records nothing unless evidence contradicts the recorded reason; `resolved` records a fresh observation, citing an existing resolved ID with `recurring: true` when available; `promoted` and `forwarded` record nothing while the destination is live and a new
+item citing the ID once it ended or no longer resolves. A sweep deduplicates by this lookup, not by equal
+`target`, and reports the matched IDs as duplicates. Source guidance checks:
+`packages/devkit-spec/tests/integration/bundles/spec/test_feedback_lookup_guidance.py`.
+
+Hygiene determines ownership and proposes local fixes or upstream report drafts; one observation may link several
+resolution destinations. External submission requires explicit authorization, and `forwarded` requires an actual
+report location. Pending ownership or submission leaves feedback open.
+
+Under `ADR-feedback-lifecycle-ledger`, promoted and resolved feedback are terminal. Promotion hands tracking to
+follow-up work; resolution records a direct verified fix without promotion, in a session or spec. Only open feedback
+needs action. Preserve source FB IDs and received scope for traceability through handoff and drafting. Terminal
+sources require no completion disposition or re-verification, and follow-up completion never converts them to resolved.
+
+The common completion procedure checks only explicit open direct-fix sources against implementation and verification:
+spec work records outcomes in reconciliation, session work updates source files before its commit and reports them
+without a new artifact. Resolutions name the destination, outcome and evidence; partial/deferred/unverified direct
+fixes stay open with remaining scope reported. Include only source files needing these updates in task/delegation
+boundaries, or have the Host apply dispositions. Recheck this task's new resolutions if later changes invalidate
+evidence; do not revisit pre-existing terminal feedback. Unrelated capture stays open. Direct-fix completion applies
+even under requested-only capture or a disabled collect-feedback stage, without a separate hygiene invocation.
 
 ## Development approach inspection
 

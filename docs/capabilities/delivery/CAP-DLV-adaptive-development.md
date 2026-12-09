@@ -93,7 +93,7 @@ import entry with its playbook (§3 rules 32-43) keeps this capability as its co
     dependent work.
 12. **Coordinator-led delegation**: WHERE useful work is separable, the coordinator SHOULD delegate research,
     implementation and verification under the `docs` bundle's `orchestration` skill
-    (`CAP-DOCS-document-model#orchestration-skill`), while retaining decomposition, coordination, integration and final
+    (`CAP-DOCS-docs-bundle#orchestration-skill`), while retaining decomposition, coordination, integration and final
     validation; no action requires all roles or a fixed team count.
 13. **Role boundaries**: WHEN a role is invoked, the coordinator MUST supply one goal, absolute boundaries,
     source/base identity, governing documents by ID or absolute path or `none`, permitted actions and Git operations,
@@ -236,6 +236,10 @@ The entry requires `adaptive-dev`; invalid policy propagates `DEVELOPMENT_CONFIG
 A valid SDD result produces a guidance-level stop with the shared `[development] approach = "adaptive-dev"` action,
 not a new error code. Selection/invocation changes no approach. Read `get-context adaptive-dev` once and the docs
 context/instructions before relevant document work.
+
+The entry skill reads its references conditionally. Under adaptive development, independent document and project
+checks and the protections of retained SDD artifacts remain applicable. Sync owns the pristine current-context
+template and preserves the project-owned `.devkit/adaptive-dev.md`.
 
 `/adaptive-dev` keeps small questions inline and invokes no other bundle's entry. A retained research material is an
 input it reads by its `MAT-<slug>` ID when the user supplies or the current context links it.
