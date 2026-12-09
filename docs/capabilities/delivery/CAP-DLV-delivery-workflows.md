@@ -52,9 +52,8 @@ sequence.
     (`ADR-delivery-classification`), never a stage switched on by content.
   - **Scope Excluded**: a Development direction gate. Choices inside the agreed intent are the executor's; a problem
     that breaks the agreement stops the work as a problem.
-  - **Scope Excluded**: a runner. Dispatching stages, the integration queue, the shared-docs write lock, retry caps,
-    executing merges and declaring `lint-ci-clean` and `merged` belong to an external runner, or to the executor
-    declaring them with `--given` when none exists.
+  - **Scope Excluded**: runner evaluation. The executor declares `lint-ci-clean` and `merged` with `--given` and
+    integrates each unit through the integration procedure; `class: runner` checks are declared, never evaluated.
   - **Scope Excluded**: runtime model routing. Distribution owns opt-in subagent model levels and shared project
     overrides (`CAP-DIST-agent-projections`); `activity-effort` determines review and verification thoroughness.
 
@@ -78,10 +77,10 @@ sequence.
    stage belongs to no activity. Numbered gate names are not used.
 5. **Decision boundaries and authority**: `plan-accept`, `proposal-handoff`, and `dev-integration` independently permit
    `ask` or `auto`, default `ask`. User decisions are explicit; policy delegation is reported as policy, never fabricated
-   user consent. `accept --by user|policy` records acceptance and status together; `policy` requires the retained
-   base's `plan-accept=auto` policy. Planning merge is an acceptance effect, not Development result acceptance. Under
+   user consent. `accept-plan --by user|policy` and `accept --direct --by user|policy` record acceptance and status
+   together; `policy` requires the retained base's `plan-accept=auto` policy. Planning merge is an acceptance effect, not Development result acceptance. Under
    `ask`, the Host may combine acceptance and handoff in one conversation, then invokes the CLI. Verified local effects still obey readiness, exact report,
-   SHA, worktree, cleanup and environment guards; publication and host permissions remain separate.
+   SHA, worktree and cleanup guards; publication and host permissions remain separate.
    `workflow return` voids the stage and later decision records and envelopes. Policy delegation never disables checks.
 6. **Explicit task authorization**: an explicit instruction MUST authorize the task's goal, scope, verification,
    `task-kind` and `planning-depth` before work starts. SDD workflows MUST NOT declare an intent approval gate or
@@ -429,16 +428,17 @@ writes into the proposal's `materials/`; `scout` and `challenger` returns are re
 | `dev-integration` | `integration-approval`, `approval-session` | `dev-integration` (`ask` or `auto`) |
 
 - A gate waiting for the user: `devkit workflow next` prints `[WAITING: human gate:<gate>]` with a
-  `[REQUEST: id=gate:<gate> ...]`. A `plan-accept` acceptance is `devkit spec proposal accept <slug> --by user`
-  (`--direct` for a direct acceptance), and a decline of plan-accept `--action decline --by user --note "<reason>"`. A
+  `[REQUEST: id=gate:<gate> ...]`. A `plan-accept` acceptance is `devkit spec proposal accept-plan <slug> --by user
+  --mode accept_only|accept_and_handoff` after Planning, or `accept <slug> --by user --direct --note <reason>` for a
+  direct acceptance, and a decline of plan-accept `--action decline --by user --note "<reason>"`. A
   `dev-integration` OK is `--given dev-integration` on every later `next`, and an objection about the change takes the
-  stage's return path; where a runner binds `gate:dev-integration` to PR state, the PR ready state answers it. Every
+  stage's return path. Every
   definition with that gate declares `gates: {dev-integration: {answer: given}}`, so `next` ends its `[REQUEST]` with
   `answer=given`.
 - `dev-integration = "auto"`: the gate passes by policy; its stage never stays current, so `next` lists it as
   `[GATE_PASSED: dev-integration stage=integration-approval policy=auto source=policy]` (JSON `passed_gates`), the basis
   every report cites.
-- `--given <gate>` asserts a gate for one run (a runner's binding).
+- `--given <gate>` asserts a gate for one run.
 - The workflow definitions fix the policies each stage gate accepts (`gates.<gate>.policies`):
   `plan-accept` and `dev-integration` take `ask` or `auto`. A configured policy outside them stops every devkit workflow
   command that evaluates the unit with `WORKFLOW_GATE_POLICY`. `proposal-handoff` is declared by no stage, so workflow
@@ -471,7 +471,7 @@ writes into the proposal's `materials/`; `scout` and `challenger` returns are re
 | `exception-raised`, `exception-handled` | declared `human` | A retry cap, tool failure or unresolved semantic conflict was raised / its cause was handled by the user. |
 
 Runner checks are never evaluated by `next`; they are declared with `--given lint-ci-clean` / `--given merged` once
-CI and the merge (or, without a runner, the local cumulative check) report. `revision-ancestor(red green)` is
+CI and the merge (or the local cumulative check) report. `revision-ancestor(red green)` is
 available to a project that wants stricter bugfix ordering.
 
 ### 4.5 Envelopes
@@ -516,8 +516,8 @@ workers (§4.1.2) and worker-result inspection (§4.2). Stage assignments and re
 | `devkit workflow next --unit <dir> [--given <check>]...` | Current stage, unmet checks, `[NEXT_SKILL]`, `[WAITING]`, `[DELEGATE]`, `[SKIPPED]`. |
 | `devkit workflow show <id>` / `--unit <dir>` | Render a definition. |
 | `devkit workflow answer --unit <dir> --request gate:<gate> --action accept\|decline --by user` | Record a custom gate decision, or decline `plan-accept`. |
-| `devkit spec proposal accept <slug> --by user [--note <text>] [--direct --note <reason>] [--check]` | Record a `plan-accept` acceptance with `status: accepted` in one step; `--direct` for an eligible draft on the base (`CAP-DLV-proposal-planning`). The basic form records it on the `cloud-pr` route. |
-| `devkit spec proposal accept-plan <slug> --by user\|policy --mode accept_only\|accept_and_handoff [--effort <effort>]` | A local Host accepts a reviewed Planning branch and integrates and cleans up `plan-<slug>`, with `accept_and_handoff` also preparing the handoff, left not started (`CAP-DLV-proposal-acceptance`). |
+| `devkit spec proposal accept <slug> --by user\|policy --direct --note <reason> [--check]` | Record a direct acceptance of an eligible draft, or repair an accepted proposal without its record, on the base (`CAP-DLV-proposal-planning`). |
+| `devkit spec proposal accept-plan <slug> --by user\|policy --mode accept_only\|accept_and_handoff [--effort <effort>]` | The Host accepts a reviewed Planning branch and integrates and cleans up `plan-<slug>`, with `accept_and_handoff` also preparing the handoff, left not started (`CAP-DLV-proposal-acceptance`). |
 | `devkit workflow return --unit <dir> --to <stage>` | Go back within the activity; voids later approvals and earlier envelopes of those stages. |
 | `devkit workflow bind --unit <dir> --workflow <id>` | Bind an unbound unit, or change its workflow. |
 | `devkit workflow validate` | Validate definitions; `SHARED_STAGE_MISMATCH` across definitions. |
@@ -543,7 +543,7 @@ workers (§4.1.2) and worker-result inspection (§4.2). Stage assignments and re
    target within agreed scope and rechecks without merge replay or automatic rollback. Direct project test commands
    may diagnose a broken wrapper; required rule/workflow checks still require repairing the tool.
 5. **Batching.** The Host MUST save the target SHA before the first merge and use it for final affected-test selection,
-   preserving full fallback and required frontend checks. A local-orchestrated batch MAY run final checks once after
+   preserving full fallback and required frontend checks. An orchestrated batch MAY run final checks once after
    all selected merges and in-scope repairs. Every landed unit remains pending until the combined HEAD passes.
 6. **Acceptance.** Proposal acceptance retains direction eligibility and explicit authority, but composed acceptance
    yields before handoff. The Host verifies the accepted landing and invokes handoff in a fresh process with the
@@ -555,20 +555,20 @@ regeneration and commits precede final tests, lint/types and governance checks. 
 main to itself. A failed check requires in-scope target repair and recheck; feedback alone does not complete the
 work. Nightly and release CI remain a backstop.
 
-The local-orchestrated Host MUST own post-integration asynchronous launch, collection, cleanup and final
+The orchestrated-mode Host MUST own post-integration asynchronous launch, collection, cleanup and final
 integrated coverage. Development workers MUST run required native checks synchronously in their assigned
 worktree, including necessary selective E2E, and return source-specific evidence. Worker payloads MUST NOT
 inherit the Host exec lifecycle; common completion guidance routes to it only for the Host after landing.
 Direct/session work retains native verification. Actor and task select responsibility, not directory location;
-the executor CLI has no role or cwd restriction. Rendered local/cloud and worker-projection regression tests in
+the executor CLI has no role or cwd restriction. Rendered guidance and worker-projection regression tests in
 `packages/devkit-spec/tests/integration/bundles/spec/test_isolated_execution_guidance.py` check instruction routing;
 actual agent compliance is Review only. `ADR-verification-execution-ownership` records this boundary.
 
 Before choosing asynchronous verification, the Host inspects repository documentation, scripts, runner configuration and CI for actual required commands and coverage. It establishes independently runnable groups and verifies what the retained synchronous command excludes and what the asynchronous command covers, preserving all existing required coverage. Directory names and test labels establish neither E2E existence, cost nor independent runnability. If verification is unseparated, unclear or has no independently runnable subset, the Host keeps the existing required commands synchronously. Consumers need no E2E tier; guidance neither manufactures empty coverage nor automatically restructures verification. Overlapping broad commands do not establish reduced blocking by adding a duplicate E2E run. Devkit's selector commands are its own adoption example.
 
-Where independent required groups are established, local-orchestrated use keeps the project's known synchronous group synchronous and selected required E2E MAY run through `CAP-HARN-isolated-execution` while independent work continues. The Host records baseline B, tested SHA A and outstanding coverage; an ancestor pass never attests a later HEAD. Required final E2E passes at current landed HEAD or an explicit empty selection covers its complete uncovered interval, including generated repairs. At the next failed/unknown result check, hold further merges and prioritize repair. Background `wait --clean` composes observation and eligible cleanup, while execution tools own notification delivery and the Host owns acceptance. One outstanding run is the starting recommendation, not an executor policy.
+Where independent required groups are established, orchestrated-mode use keeps the project's known synchronous group synchronous and selected required E2E MAY run through `CAP-HARN-isolated-execution` while independent work continues. The Host records baseline B, tested SHA A and outstanding coverage; an ancestor pass never attests a later HEAD. Required final E2E passes at current landed HEAD or an explicit empty selection covers its complete uncovered interval, including generated repairs. At the next failed/unknown result check, hold further merges and prioritize repair. Background `wait --clean` composes observation and eligible cleanup, while execution tools own notification delivery and the Host owns acceptance. One outstanding run is the starting recommendation, not an executor policy.
 
-The source local-orch skill SHOULD start with one outstanding isolated E2E run after the project's established
+The source `spec-orchestrate` skill SHOULD start with one outstanding isolated E2E run after the project's established
 synchronous verification group and preserve its existing full fallback. It launches native argv at fixed A,
 backgrounds one `exec wait --clean` through the tool, continues independent work and collects its result. Tool
 notification limits, default retention and separate execution/cleanup outcomes remain explicit. WHILE main
@@ -602,7 +602,7 @@ Include source files needing updates in task/delegation boundaries; otherwise th
 Recheck only resolutions newly made by this task if later changes invalidate evidence. This obligation is independent
 of capture settings and collect-feedback policy and grants no integration authority or additional workflow gate.
 
-Local Development starts use `devkit spec proposal handoff` after the Host presents the accepted proposal, current
+Development starts use `devkit spec proposal handoff` after the Host presents the accepted proposal, current
 report and worktree/setup effects and receives conversational approval under `ask`. The command returns the selected
 effort as the run input; the worker envelope records that effort. Under `auto`, the command reads the policy from the
 retained base and uses the proposal's declared `dev_effort`. Final integration retains its separate gate.

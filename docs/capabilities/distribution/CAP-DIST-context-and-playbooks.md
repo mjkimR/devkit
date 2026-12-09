@@ -100,7 +100,8 @@ description: Read before changing Python code. Formatting, typing and naming sta
 ---
 ```
 
-Context reads the actual recorded render mode when validating personal evidence, including a no-save cloud render under persisted local runtime settings. An unrecorded receipt can still validate canonical bytes without claiming an environment; mode-bound personal evidence requires sync. Render provenance never replaces effective configuration as runtime authority.
+Context validates rendered bytes against the receipt. Render provenance never replaces effective configuration as
+runtime authority.
 
 ### Skill Prerequisite
 

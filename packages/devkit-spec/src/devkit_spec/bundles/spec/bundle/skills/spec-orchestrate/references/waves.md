@@ -1,6 +1,6 @@
 # Waves within one activity
 
-The activity worker orchestrates its own waves in `local-orchestrated` mode. In `direct` mode the Host follows the same procedure under its existing authority. Leaves share the activity checkout. Limit delegation to Host → activity worker → leaf.
+The activity worker orchestrates its own waves in `orchestrated` mode. In `direct` mode the Host follows the same procedure under its existing authority. Leaves share the activity checkout. Limit delegation to Host → activity worker → leaf.
 
 1. Run `devkit spec wave check --unit <dir>`. For `[WAVE_CHECK: sequential]`, use the checklist in order. On failure, apply the advisory action and retry. For `[WAVE_CHECK: valid]`, continue only from verified prerequisites.
 2. Record the clean starting HEAD, index and literal assignments. Resolve every tool's known indirect outputs through existing ancestors and symlinks once per tool invocation pattern, not per leaf. Compare canonical path components across all leaf scopes and outputs and against the reserved outputs. If two disjoint sources generate the same file, withhold concurrent dispatch. Narrow or serialize colliding assignments. If outputs escape, intersect reservations or cannot be bounded, keep the tool with the orchestrator.

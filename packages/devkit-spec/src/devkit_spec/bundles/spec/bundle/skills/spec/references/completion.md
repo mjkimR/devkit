@@ -50,4 +50,4 @@ Before deleting a source proposal or reporting completion, find concrete work th
 
 Never move required criteria or defects still in the agreed scope to a follow-up to claim completion.
 
-Only when acting as the local-orchestrated Host after integration, follow [isolated verification](../../spec-orchestrate/references/isolated-execution.md).
+Only when acting as the orchestrated-mode Host after integration, follow [isolated verification](../../spec-orchestrate/references/isolated-execution.md).

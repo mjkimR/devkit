@@ -14,7 +14,7 @@ Authority and `--given dev-integration`: the `spec` skill's [completion policy](
 - Change only what integration needs: conflict resolution, the fixes it requires and the docs reflection the change requires. No new features, refactors, lowered AC or new policy; no `--no-verify`, `git add .` or force operations.
 - Do not restart code review; re-verify only what conflict resolution and docs reflection changed.
 
-In `local-orchestrated`, retain source preparation, checks, approval and result acceptance in the Host/implementer.
+In `orchestrated` mode, retain source preparation, checks, approval and result acceptance in the Host/implementer.
 Dispatch read-only preparation and already-authorized step 5 execution through the reusable `git-operator`
 ([dispatch](../spec-orchestrate/references/git-operator-dispatch.md)). The operator reads
 [operating procedures](../spec-orchestrate/references/git-operator-operations.md); normal integration includes
@@ -34,7 +34,7 @@ Steps 1 to 4 run in the task worktree. Local preparation merges a conflict-free 
    - After an unknown or partial result or a remote deletion failure, follow [recovery](references/recovery.md).
    - CLI execution revalidates source, target, policy and cleanup scope in one call; it does not authenticate the conversational decision.
 6. After landing, synchronize the target environment from its landed dependency declarations using the project's setup command. Start fresh processes for subsequent commands; the old integration process never reloads landed modules. Keep unrelated target edits out of setup and repair.
-7. After bundle changes land, run `devkit sync` with the synchronized runtime. Check generated artifacts; run the returned `generated.regenerate` command in the base checkout when needed and commit the regenerated files. A `local-orchestrated` run performs this once in its batch completion step.
+7. After bundle changes land, run `devkit sync` with the synchronized runtime. Check generated artifacts; run the returned `generated.regenerate` command in the base checkout when needed and commit the regenerated files. An `orchestrated` run performs this once in its batch completion step.
 8. Run required final project checks against the resulting target HEAD. Use the saved premerge target SHA for affected-test selection, preserving full fallback and required frontend checks. For this repository's example selector: `just test-affected --base <saved-target-sha>`. Use each consumer project's own commands.
 9. If setup, imports or final checks fail, report unfinished verification and repair the target within the agreed scope, then recheck. Use direct project test commands if the devkit wrapper is broken; repair it before required rules/workflow checks can pass. Do not replay the merge or automatically roll back. If HEAD moves, inspect the additional changes and refresh checks before claiming that head passed.
 10. Report Git effects, cleanup, checked HEAD, final commands and outcomes separately. `verification=pending` and exit zero prove only the reported Git effects; report delivery complete only after final verification passes.

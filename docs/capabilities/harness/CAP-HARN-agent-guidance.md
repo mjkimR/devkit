@@ -76,7 +76,7 @@ directories and writes the guidance pointer into the root `AGENTS.md` block.
    (`ADR-delivery-classification`), and a `session` → `spec` raise keeps
    the work by adding a spec Unit; Development never returns to Planning, and a wrong direction is a close (depth
    escalation, supersede or abandon) under a new slug. The mode is chosen per activity: `direct` by default,
-   `local-orchestrated` and `cloud-pr` only on the user's instruction. Explicit user instructions take precedence.
+   `orchestrated` only on the user's instruction. Explicit user instructions take precedence.
 5. **Progressive disclosure**: a skill loads only the instructions and references of the current phase; a reference
    names the moment to read it ("Read this before ...").
 6. **No session hijacking**: agents MUST NOT unilaterally terminate the user's session or stop active work without
@@ -225,7 +225,7 @@ checks without SDD records.
 | `spec-integrate` | Prepare integration: conflicts, re-verification, reconcile confirmation and cumulative check; obtain Host conversational approval, then run `devkit integration integrate` and recover from observed Git or PR state; clean up. | `policy`, `scope sweep`, `proposal prune` |
 | `spec-delegate` | Delegate to a role contract as the `activity-effort` asks, compare working-tree snapshots taken before and after a support role, record its envelope (none for a Backlog role), validate a worker's committed range and handle its questions and problems. | |
 | `spec-review-proposal` | Review a committed proposal and all PADRs; preserve exclusive Planning ownership during refinement, commit/review changes and present findings for approval. | `proposal report`, `proposal accept-plan` (local), `proposal accept` (other environments), `proposal handoff` |
-| `spec-orchestrate` | User-invoked `local-orchestrated` mode per activity: one-shot Planning and Development workers in their own worktrees, the Host keeping preparation, validation, questions, problems and integration; a plain instruction returns to `direct`. | `new`, `proposal accept-plan`, `scope collect` |
+| `spec-orchestrate` | User-invoked `orchestrated` mode per activity: one-shot Planning and Development workers in their own worktrees, the Host keeping preparation, validation, questions, problems and integration; a plain instruction returns to `direct`. | `new`, `proposal accept-plan`, `scope collect` |
 | `spec-rule` | Author or tune a project rule for `devkit rules` in the project's own bundle. | |
 | `spec-feedback` | Record and sweep feedback observations (`specs/<YYYY-MM>/feedback/`), after looking up existing feedback of every status. | `docs search`, `docs list feedback`, `docs resolve`, `policy` |
 | `spec-entrypoints` | Derive capability and use case entrypoints from spec bundles, review and apply them. | `entrypoints derive`, `docs list capability` |
@@ -262,7 +262,7 @@ attribution inform both choices, never prove independence, and grant or refuse n
 The contract, including registration duties and visibility limits, is CAP-COLL-work-scope-registry; the rationale
 is ADR-host-owned-scope-observation and `ADR-collect-only-scope-observation`. Source assets are `spec-tasks`, `spec-sync`, `spec-delegate/references/worker.md` and `spec-orchestrate`.
 
-Repository, final landed and local-orchestrated verification: `CAP-DLV-delivery-workflows` section 4.8.
+Repository, final landed and orchestrated-mode verification: `CAP-DLV-delivery-workflows` section 4.8.
 
 Feedback capture policy: `CAP-DLV-project-policy`.
 

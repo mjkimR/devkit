@@ -4,7 +4,7 @@ Read when a task's depth must change, or Development must end without a merge.
 
 ## Raising the depth
 
-- Raise it yourself under `[ROUTING_POLICY: depth_escalation=auto]`; under `ask`, confirm with the user first. Workers and Cloud Agents report the need as a problem instead.
+- Raise it yourself under `[ROUTING_POLICY: depth_escalation=auto]`; under `ask`, confirm with the user first. Workers report the need as a problem instead.
 - Before Development, change the classification only.
 - `session` → `spec` during Development keeps the work: no close, new slug or new worktree.
   1. On `dev-<slug>`, run `devkit spec new <slug>`. Without that branch, first run `devkit worktree start dev-<slug> --no-worktree` in this checkout, which keeps the uncommitted work.
@@ -15,7 +15,7 @@ Read when a task's depth must change, or Development must end without a merge.
 
 ## Close
 
-Only a party that can talk to the user closes; a worker or Cloud Agent records a problem instead.
+Only a party that can talk to the user closes; a worker records a problem instead.
 
 | Close | When | Steps | Who decides |
 | --- | --- | --- | --- |

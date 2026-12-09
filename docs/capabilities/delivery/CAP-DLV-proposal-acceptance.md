@@ -1,7 +1,7 @@
 ---
 id: CAP-DLV-proposal-acceptance
 title: Proposal acceptance
-summary: "Proposal acceptance records an agreed direction with accept or the local Host's composed accept-plan, which also commits and integrates Planning. Review briefings and the decision-boundary policies bound what each acceptance may do and which effects stay pending."
+summary: "Proposal acceptance records an agreed direction with the Host's composed accept-plan, which also commits and integrates Planning, or with accept --direct for an eligible draft or repair. Review briefings and decision-boundary policies bound what each acceptance may do and which effects stay pending."
 area: delivery
 status: active
 created_at: 2026-12-03
@@ -16,9 +16,9 @@ entrypoints:
 
 ## 1. Summary
 
-Acceptance records that a proposal's direction is agreed: `accept` after Planning, directly for an eligible draft
-or as a repair, and the local Host's composed `accept-plan`, which also commits the acceptance and integrates
-Planning under Host-carried authority. `proposal report` prints the briefing the Host presents first, and the
+Acceptance records that a proposal's direction is agreed: the Host's composed `accept-plan` after Planning, which
+also commits the acceptance and integrates Planning under Host-carried authority, and `accept --direct` for an
+eligible draft or as a repair. `proposal report` prints the briefing the Host presents first, and the
 decision boundaries say what `ask` and `auto` authorize.
 
 ## 2. Scope & Boundary
@@ -49,8 +49,7 @@ decision boundaries say what `ask` and `auto` authorize.
 Every command takes `-w/--workspace-root`, `--format text|json`, `-q`, `-v` and `--strict` (`CAP-HARN-command-mount`).
 
 ```bash
-uv run devkit spec proposal accept-plan fast-engine --by user --mode accept_only   # local Host, plan-<slug> after review
-uv run devkit spec proposal accept fast-engine --by user --note "..."                # cloud-pr route (autohub), plan-<slug>
+uv run devkit spec proposal accept-plan fast-engine --by user --mode accept_only   # base checkout, plan-<slug> after review
 uv run devkit spec proposal accept small-fix --by user --direct --check --note "<reason>"  # read-only first
 uv run devkit spec proposal accept small-fix --by user --direct --note "<reason>"   # base checkout, after the sweep
 ```
@@ -59,13 +58,15 @@ uv run devkit spec proposal accept small-fix --by user --direct --note "<reason>
 | --- | --- | --- |
 | `--by` | `accept`, `accept-plan` | Required: `user` for explicit acceptance or `policy` under owning `plan-accept=auto`; other values are usage errors (exit `2`). |
 | `--note` | `accept` | The decision note; with `--direct` the eligibility reason, required (blank: `ARGUMENT_INVALID`, `[TARGET] --note`, before the proposal is read). |
-| `--direct` | `accept` | Accept an eligible draft on the base checkout, or repair an accepted proposal without its record and without a `worker` envelope (`CAP-DLV-proposal-planning#one-writer-of-an-acceptance`). |
+| `--direct` | `accept` | Required for `accept`: accept an eligible draft on the base checkout, or repair an accepted proposal without its record and without a `worker` envelope (`CAP-DLV-proposal-planning#one-writer-of-an-acceptance`). |
 | `--check` | `accept` | Run every check of the form and write nothing. |
 | `--mode` | `accept-plan` | Required: `accept_only` accepts and integrates `plan-<slug>`; `accept_and_handoff` also prepares the Development handoff, left not started. Other values and a missing `--mode` are usage errors (exit `2`). |
 | `--effort` | `accept-plan` | The Development activity-effort `low`, `medium` or `high`; `accept_and_handoff` without it is `SPEC_PROPOSAL_APPROVAL_REPLY_INVALID`. |
 
 `accept` has no `--mode` or `--effort` and `accept-plan` has no `--note`, `--direct` or `--check`: each is a click
-usage error (exit `2`); no shim keeps the earlier composed form of `accept`. `accept-plan` has no dry run: its
+usage error (exit `2`); no shim keeps the earlier composed form of `accept`. `accept` without `--direct` writes
+nothing and is `SPEC_PROPOSAL_ACCEPT_REFUSED`, its `[FIX]` naming `accept-plan` for a proposal in review and
+`accept --direct --note` for a draft. `accept-plan` has no dry run: its
 readiness refusals in preparation come before its first write and a later failure returns `needs_recovery` with
 `completed_steps`; its help names `devkit spec proposal report <slug>` and `devkit workflow envelope check --unit
 docs/proposals/PROP-<slug>` for the read-only material the Host presents.
@@ -77,10 +78,10 @@ docs/proposals/PROP-<slug>` for the read-only material the Host presents.
 [ACCEPTED: PROP-small-fix form=direct path=docs/proposals/PROP-small-fix/proposal.md status=accepted decision=docs/proposals/PROP-small-fix/decisions/02-gate-plan-accept.yaml]
 ```
 
-- `accept`: `[ACCEPTED: <id> form=planning|direct|repair path= status=accepted decision=<record>]`; with `--check`
+- `accept`: `[ACCEPTED: <id> form=direct|repair path= status=accepted decision=<record>]`; with `--check`
   `[ACCEPT_CHECK: <id> form= path= eligible=yes|no pending=<requests>|-]` and nothing written; the result reports eligibility without a pending-intent condition. JSON: `proposal`, `path`,
   `form`, `status` (the current one under `--check`), `checked`, `eligible`, `decision` (`null` under `--check`),
-  `pending`. `accept-plan` is described in 4.5.
+  `pending`. `accept-plan` reports the acceptance in its composed output, described in 4.5.
 
 ### 4.3 Library
 
@@ -104,10 +105,10 @@ Warnings and `--strict` follow `ARCH-08-1-agent-output`. Every command an adviso
 | `SPEC_PROPOSAL_INVALID` | `ERROR` (`INPUT_ERROR`) | `ProposalInvalidError` | `[TARGET]` names the file. The proposal, its blueprint or a PADR cannot be read or its frontmatter does not parse; or the composed acceptance finds a `task_kind`, effort, `title` or `summary` it cannot use. |
 | `SPEC_PROPOSAL_ACCEPTANCE_UNRECORDED` | `ERROR` (`INTERACTION`) | `ProposalAcceptanceUnrecordedError` | The composed `accept-plan` on `plan-<slug>`: a bundle bound to `sdd-proposal` says `accepted` without an effective accepted `gate:plan-accept` (`CAP-DLV-proposal-planning#approval-is-explicit-and-recorded`); nothing written. `[FIX]` names the slug's exact repair command. |
 | `SPEC_PROPOSAL_POLICY_NOT_AUTO` | `ERROR` (`BLOCKED`) | `ProposalPolicyNotAutoError` | `accept --by policy` or `accept-plan --by policy` while the owning `plan-accept` policy is not `auto`; nothing written. The composed form checks it before the checkout, and every command a composed refusal names keeps the caller's own `--by`. `[REPORT]` says the user accepts explicitly or changes the policy; no fix suggests `--by user`. |
-| `SPEC_PROPOSAL_ACCEPT_REFUSED` | `ERROR` (`INPUT_ERROR`) | `ProposalAcceptRefusedError` | `accept`: the status does not allow the form (a draft without `--direct`, a proposal in review with it, an accepted proposal whose record exists, a legacy rejected one), or the proposal is single-file or unbound (`CAP-DLV-proposal-planning#one-writer-of-an-acceptance`). |
+| `SPEC_PROPOSAL_ACCEPT_REFUSED` | `ERROR` (`INPUT_ERROR`) | `ProposalAcceptRefusedError` | `accept`: no `--direct` (`[FIX]` names `accept-plan` for a proposal in review), or the status does not allow the form (a proposal in review, an accepted proposal whose record exists, a legacy rejected one), or the proposal is single-file or unbound (`CAP-DLV-proposal-planning#one-writer-of-an-acceptance`). |
 | `SPEC_PROPOSAL_NOT_ELIGIBLE` | `ERROR` (`INTERACTION`) | `ProposalNotEligibleError` | `accept --direct`: one or more direct-acceptance conditions fail, each a `blocking:` detail; nothing written. `[FIX]` names the exact `worktree start plan-<slug>` command. `accept --check` reports the same conditions under `pending` as `eligible=no` and exits `1`. |
-| `SPEC_PROPOSAL_GATE_NOT_OPEN` | `ERROR` (`INTERACTION`) | `ProposalGateNotOpenError` | `accept`: the workflow did not open `gate:plan-accept` (a missing sweep, a hold); the status is restored, `[DETAIL]` lists the unmet checks and hold reasons and `[TARGET]` the proposal; the user resolves them with the agent before the same command reruns. |
-| `SPEC_PROPOSAL_WRONG_WORKTREE` | `ERROR` (`INPUT_ERROR`) | `ProposalWrongWorktreeError` | `accept` without `--direct` on another branch than `plan-<slug>`. The composed `accept-plan` off the retained base checkout, with the exact command in `[FIX]`. |
+| `SPEC_PROPOSAL_GATE_NOT_OPEN` | `ERROR` (`INTERACTION`) | `ProposalGateNotOpenError` | `accept --direct`: the workflow did not open `gate:plan-accept` (a missing sweep, a hold); the status is restored, `[DETAIL]` lists the unmet checks and hold reasons and `[TARGET]` the proposal; the user resolves them with the agent before the same command reruns. |
+| `SPEC_PROPOSAL_WRONG_WORKTREE` | `ERROR` (`INPUT_ERROR`) | `ProposalWrongWorktreeError` | The acceptance writer's planning form on another branch than `plan-<slug>` (no CLI path reaches it). The composed `accept-plan` off the retained base checkout, with the exact command in `[FIX]`. |
 | `ARGUMENT_INVALID` | `ERROR` (`INPUT_ERROR`) | devkit's `ArgumentError` | `accept`: `--direct` with a blank `--note`. |
 
 Codes of the composed acceptance and `proposal report` are listed in 4.6.
@@ -152,8 +153,7 @@ These operations do not dispatch a worker, create a pull request or authorize fi
 partial result requires Git/worktree inspection; after an already-landed operation, recovery runs only a guarded
 remaining cleanup. `ADR-delivery-approval-and-lifecycle-authority` defines Host authorization and recovery boundaries.
 
-`accept-plan` is the single Planning acceptance route of a local Host, which runs it itself (the basic
-`devkit spec proposal accept` records acceptance on the `cloud-pr` route): it already includes the integration and
+`accept-plan` is the single Planning acceptance route, which the Host runs itself: it already includes the integration and
 cleanup, so no git-operator job precedes or follows it, and git-operator has no acceptance operation. WHEN a refusal
 comes after the acceptance commit (a Git conflict or a target that moved between preparations), THEN the result is
 `needs_recovery` with `completed_steps` and the accepted, unmerged `plan-<slug>` returns to the Host with the
@@ -174,7 +174,7 @@ Proposal reports are not stored as shared artifacts; acceptance operates directl
 
 `--by user` records decision provenance; it is not an authenticated credential. Required-PR refuses this local route.
 
-The invocation binds exact source/base commits, Git and extension identities, effective configuration, environment,
+The invocation binds exact source/base commits, Git and extension identities, effective configuration
 and cleanup targets. The common-directory integration lock covers acceptance and
 integration. Only the service-created acceptance record/status delta and its direct-child commit are permitted;
 normal commit gates and retained Git/authority checks still run. The base cannot advance during the
@@ -212,7 +212,7 @@ reported as a dirty tree.
 
 The boundaries and their values are `CAP-DLV-project-policy#decision-boundaries-and-task-intent`; work inside the
 approved scope follows `CAP-DLV-project-policy#autonomy-between-boundaries`. CLI acceptance binds the source and base
-commits, configuration, environment and setup. Owning `plan-accept=auto` authorizes checked acceptance and the
+commits, configuration and setup. Owning `plan-accept=auto` authorizes checked acceptance and the
 Planning merge regardless of Development's final-result policy. Source-only auto cannot grant authority, and
 prospective revocation refuses execution. With handoff auto it returns an authorized continuation using the accepted
 `dev_effort`, run only after Host final verification; with handoff ask it leaves the accepted proposal waiting for its

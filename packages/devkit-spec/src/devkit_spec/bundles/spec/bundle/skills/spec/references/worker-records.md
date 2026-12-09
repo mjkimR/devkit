@@ -14,7 +14,7 @@ devkit workflow envelope worker --unit <dir> --stage <stage> --summary "<what th
 ```
 
 - `--stage` is the stage `devkit workflow next` names after the run's other records; `--effort` is the only record of the applied effort.
-- **Final Planning return**: when `next` prints `[STAGE: - complete=yes]` while `proposal.md` is still `reviewing` (under `plan-accept = "auto"` before any acceptance ran), record the `worker` envelope at `direction-handoff`, never `handoff` or `-`: open questions recorded there hold `plan-accept`. The run records no acceptance or handoff effect; `devkit spec proposal accept` does.
+- **Final Planning return**: when `next` prints `[STAGE: - complete=yes]` while `proposal.md` is still `reviewing` (under `plan-accept = "auto"` before any acceptance ran), record the `worker` envelope at `direction-handoff`, never `handoff` or `-`: open questions recorded there hold `plan-accept`. The run records no acceptance or handoff effect; `devkit spec proposal accept-plan` does.
 - `--head` is `git -C <worktree> rev-parse HEAD` after the last work commit; the commit that adds the envelope is the run's final HEAD.
 - **Development scope extensions**: optional `--scope-extensions-file <file|->` is a YAML list of
   `{path, task, reason, requirements}`: exact repository-relative file, positive checklist scanner task ordinal,
@@ -47,7 +47,7 @@ devkit workflow envelope worker --unit <dir> --stage <stage> --summary "<what th
 Unanswered questions hold the gates from the run's stage on and the handoff until an `answer` envelope answers them; `devkit workflow answer` does not.
 
 - Ask the user all questions in one round, with options and the recommendation.
-- The run that processes the answers records them first in a commit of its own, then folds the decisions into the documents in a separate commit. In `local-orchestrated` mode the new worker writes the record from your rewritten answers; in `direct` mode you write it:
+- The run that processes the answers records them first in a commit of its own, then folds the decisions into the documents in a separate commit. In `orchestrated` mode the new worker writes the record from your rewritten answers; in `direct` mode you write it:
 
 ```bash
 devkit workflow envelope answer --unit <dir> --stage <stage> --summary "q1, q2 decided" \

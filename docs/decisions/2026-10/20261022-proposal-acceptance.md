@@ -34,7 +34,7 @@ A direct acceptance must reach the same end state a Planning acceptance reaches:
 the proposal is a draft, a passing `collect-feedback` sweep, `status: accepted` on disk, then `plan-accept`; anything
 else is `REQUEST_UNKNOWN`. The handoff checked the status but not the gate record, and the `plan-<slug>` readiness
 check ran only on the MCP integration path. Every executor edited the `status:` line by hand; 01 §10 already planned
-one writer for it, shared by the local Host and autohub. Where a direct acceptance is committed is compared in
+one writer for it, shared by every Host route. Where a direct acceptance is committed is compared in
 [options](../../materials/2026-10/20261020-draft-direct-acceptance/options-comparison.md); the user chose A2, Backlog
 acceptance on the base under every policy, and allowed one request to ask both gates (`answer-01.yaml`).
 

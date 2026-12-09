@@ -1,11 +1,11 @@
 ---
 name: spec-orchestrate
-description: "Local-orchestrated mode. One-shot workers run each Planning/Development turn in its own devkit worktree; the Host validates and integrates their results."
+description: "Orchestrated mode. One-shot workers run each Planning/Development turn in its own devkit worktree; the Host validates and integrates their results."
 ---
 
-# spec-orchestrate: local-orchestrated Mode
+# spec-orchestrate: Orchestrated Mode
 
-Use `local-orchestrated` instead of `direct` for an activity when units can run in parallel, when a unit is large enough that you keep your context for coordination, or when the user asks to delegate; preserve an explicit user preference. The mode changes no gate, policy or authority, needs no approval and is not recorded, so it can change at a worker's turn boundary.
+Use `orchestrated` mode instead of `direct` for an activity when units can run in parallel, when a unit is large enough that you keep your context for coordination, or when the user asks to delegate; preserve an explicit user preference. The mode changes no gate, policy or authority, needs no approval and is not recorded, so it can change at a worker's turn boundary.
 
 Before you delegate, read `.devkit/managed/docs/skills/orchestration/SKILL.md` as your base stance. This skill's sequencing, scope and delegation rules bind over it where they differ.
 
@@ -34,7 +34,7 @@ Read [waves](references/waves.md) when you orchestrate the waves of one activity
 
 ## Asynchronous verification
 
-For the local-orchestrated Host after landing, read [isolated execution](references/isolated-execution.md) before launching asynchronous integrated-result verification.
+For the orchestrated-mode Host after landing, read [isolated execution](references/isolated-execution.md) before launching asynchronous integrated-result verification.
 
 ## Completion
 

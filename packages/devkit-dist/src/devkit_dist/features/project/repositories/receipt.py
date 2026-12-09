@@ -73,7 +73,9 @@ from devkit_dist.features.project.models.strict_json import StrictJSONError, str
 
 _SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 _REQUIRED = frozenset({"schema", "packages", "selection", "assets", "files"})
-_OPTIONAL = frozenset({"tool", "overrides", "seeded", "guidance_block", "host_hooks", "execution_environment"})
+# Retired keys an older devkit wrote: accepted with their old values only, then discarded (``Receipt.legacy_keys``).
+_LEGACY = frozenset({"execution_environment"})
+_OPTIONAL = frozenset({"tool", "overrides", "seeded", "guidance_block", "host_hooks"}) | _LEGACY
 
 
 def _fail(where: str, problem: str) -> ReceiptError:
@@ -259,11 +261,11 @@ def parse_receipt(raw: bytes | str) -> Receipt:
     schema = data["schema"]
     if type(schema) is not int or schema != SCHEMA:
         raise _fail("schema", f"unsupported receipt schema {schema!r}; expected {SCHEMA}")
-    environment = data.get("execution_environment")
-    if "execution_environment" in data and (not isinstance(environment, str) or environment not in {"local", "cloud"}):
+    # The one tolerated legacy key: receipts written before the render dimension was removed carry it.
+    # Only its old values are accepted (a typo stays invalid) and it is discarded; the writer never emits it.
+    if "execution_environment" in data and data["execution_environment"] not in ("local", "cloud"):
         raise _fail("execution_environment", "expected local or cloud")
     return Receipt(
-        execution_environment=environment,
         schema=schema,
         packages=_packages(data["packages"]),
         selection=_selection(data["selection"]),
@@ -274,6 +276,7 @@ def parse_receipt(raw: bytes | str) -> Receipt:
         seeded=_seeded(data["seeded"]) if "seeded" in data else (),
         guidance_block=_sha256(data["guidance_block"], "guidance_block") if "guidance_block" in data else None,
         host_hooks=_host_hooks(data["host_hooks"]) if "host_hooks" in data else (),
+        legacy_keys=frozenset(data.keys() & _LEGACY),
     )
 
 

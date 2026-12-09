@@ -14,7 +14,7 @@ Read this to start an activity's branch without a worktree, continue an existing
 
 ## 3. Continue an existing branch
 
-Resuming after a stop, switching an activity's mode and handing an inline-Planned `dev-<slug>` to a worker or cloud run all continue the branch:
+Resuming after a stop, switching an activity's mode and handing an inline-Planned `dev-<slug>` to a worker all continue the branch:
 
 ```bash
 devkit worktree start <branch> --existing-branch <branch|remote/branch> --unit <dir>
@@ -22,7 +22,7 @@ devkit worktree start <branch> --existing-branch <branch|remote/branch> --unit <
 
 - `<dir>` on `plan-<slug>` is `docs/proposals/PROP-<slug>`; on `dev-<slug>` the spec bundle, or the accepted proposal before handoff. The run continues from the stage `devkit workflow next --unit <dir>` names.
 - Fetch first to see a branch made elsewhere. Synchronize a behind or diverged branch with the user, never by reset.
-- Continue a branch only once its earlier run ended; before taking a cloud run's branch local, confirm its pull request has no active run.
+- Continue a branch only once its earlier run ended.
 - To cite by ID a document added to the base after the branch started, merge the base into the branch first; otherwise name its slug without the ID prefix.
 
 ## 4. Leftovers and stale branches

@@ -64,8 +64,6 @@ def _parse_selections(values: tuple[str, ...], param_hint: str) -> dict[str, lis
     multiple=True,
     help="Select bundle[:preset]; a bare bundle uses its default preset; repeat a bundle for a union.",
 )
-@click.option("--cloud", is_flag=True, help="Select cloud execution in this checkout.")
-@click.option("--local", is_flag=True, help="Select local execution in this checkout.")
 @click.option("--no-save", is_flag=True, help="Apply selection flags to this run without editing .devkit/config.toml.")
 @click.option("--dry-run", is_flag=True, help="Report planned actions without writing files or configuration.")
 @click.option("--check", is_flag=True, help="Read-only check; exit 1 when synchronization is needed, 2 on error.")
@@ -82,8 +80,6 @@ def sync(
     no_agents: bool,
     presets: tuple[str, ...],
     no_save: bool,
-    cloud: bool,
-    local: bool,
     dry_run: bool,
     check: bool,
     locked: bool,
@@ -95,8 +91,6 @@ def sync(
     Git-ignored copies the committed receipt records and never changes the
     receipt, the root AGENTS.md block or seeded files.
     """
-    if cloud and local:
-        raise ArgumentError("--cloud and --local cannot be combined", target_files=["--cloud", "--local"])
     if agents and no_agents:
         raise ArgumentError(
             "--agent and --no-agents cannot be combined",
@@ -135,7 +129,6 @@ def sync(
             dry_run=dry_run or check,
             check=check,
             locked=locked,
-            environment="cloud" if cloud else "local" if local else None,
         )
     _report(result, output_format, check=check)
 

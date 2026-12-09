@@ -240,7 +240,7 @@ This decision involves `CAP-DLV-delivery-workflows`, `ARCH-06-runtime-view`.
   recovery service. (ADR-autonomy-between-approval-gates)
 - **Escalation**: agents escalate when a defined human decision is due, agreed goal/scope/contract must change,
   necessary authority is missing, an existing explicit stop rule applies, or the responsible agent cannot resolve the
-  problem within the agreement. In local orchestration, a worker reports to the Host/main agent; that agent resolves
+  problem within the agreement. In orchestrated mode, a worker reports to the Host/main agent; that agent resolves
   matters within its authority and brings only necessary decisions to the user. Preserve and report actual partial
   state. (ADR-autonomy-between-approval-gates) → `CAP-DLV-project-policy#autonomy-between-boundaries` (MUST)
 - **Autonomy limits**: autonomy grants no new commit, merge, publication or deletion authority and does not bypass an

@@ -17,9 +17,10 @@ def test_worker_three_tiers_and_final_record() -> None:
         ("explicit payload denies", "prevail"),
         ("tests", "never weakened"),
         ("sync output", "independent path class"),
-        ("same rules", "local and cloud", "inspect remains optional", "hub"),
+        ("no tier changes", "permissions", "inspect remains optional"),
     ]:
         assert_rule(worker, *tokens)
+    assert "cloud" not in worker.lower() and "hub invocation" not in worker.lower()
 
 
 def test_review_and_host_check_annotation_before_record_and_final_agreement() -> None:
@@ -38,7 +39,9 @@ def test_review_and_host_check_annotation_before_record_and_final_agreement() ->
     assert_rule(raw("roles/code-reviewer.md"), "follow the steps", "spec-review/skill.md", "diff_scope")
     host = raw("skills/spec-delegate/references/worker.md")
     assert_rule(host, "prior-turn records", "retained", "highest worker sequence", "historical records alone")
-    assert_rule(host, "checks.scope_extensions", "structural", "custom protected", "optional", "cloud")
+    assert_rule(host, "checks.scope_extensions", "structural", "custom protected", "inspect remains optional")
+    assert "cloud" not in host.lower() and "hub invocation" not in host.lower()
+    assert "cloud" not in review.lower()
     assert_rule(host, "--scope", "--scope-file", "replace", "never union")
     assert_rule(host, "each `(sync output)` entry", "scope pass", "no evidence")
     assert_rule(host, "sync_start", "PASS exit=0")

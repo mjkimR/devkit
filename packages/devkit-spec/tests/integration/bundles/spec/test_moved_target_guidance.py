@@ -1,4 +1,4 @@
-"""The base merge is conditional and a local-orchestrated batch ends with one test run (``ADR-moved-target-merge``,
+"""The base merge is conditional and an orchestrated-mode batch ends with one test run (``ADR-moved-target-merge``,
 ``ADR-post-batch-test-run``)."""
 
 import pytest

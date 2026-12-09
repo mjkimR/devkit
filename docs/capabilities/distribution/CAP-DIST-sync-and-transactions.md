@@ -94,7 +94,8 @@ The receipt is the single record of the installed state, committed to Git, `sche
   never refuses anything, an older receipt stays readable (the schema version does not change), and the version pin
   lives in `uv.lock`. Each bundle's `packages` record names the wheel that ships it.
 
-- `execution_environment`: optional, strictly `local` or `cloud`, records the actual canonical render mode; every writing sync supplies it. Absence is explicitly unrecorded, never inferred from configuration. Ordinary sync retains ownership/conflict evidence and refreshes the field; status/check report missing evidence, and locked sync refuses the required receipt update. This is one current schema, with no version dispatch or migration reader. The field never authorizes runtime operations.
+- `execution_environment`: no longer written; a receipt that carries it with `local` or `cloud` is read and the value
+  ignored. It is the one key the strict reader tolerates beyond the current schema.
 
 Selected lifecycle hooks also record an optional `host_hooks` array, each entry containing `host`, qualified
 `asset`, `event`, `handler`, `command`, `matcher` and integer `timeout`. These records own exact groups in shared host
@@ -104,7 +105,8 @@ The receipt format (`devkit_dist.features.project.repositories.receipt`) and its
 `.devkit/config.toml` schema below.
 
 The receipt holds no absolute paths or timestamps. It is read with the strict reader of `devkit_dist.features.project.repositories.receipt`
-(unknown keys, wrong types, non-canonical or escaping paths are `RECEIPT_INVALID`) plus distribution ownership
+(unknown keys other than the tolerated `execution_environment`, wrong types, non-canonical or escaping paths are
+`RECEIPT_INVALID`) plus distribution ownership
 rules: `files` may only name managed or projected destinations, and asset `paths` only those or the bundle's own
 `.devkit/overrides/<bundle>/` files.
 
@@ -355,7 +357,7 @@ devkit remove starter             # deselects; unchanged deployed files are remo
   `default_preset`; `devkit add <bundle>` pins it.
 - Selection commands render their edit under the project lock, from `config.toml` as it is then (so concurrent
   selection commands never lose an edit), check that the file can be rewritten (a regular file, not a symlink, in a
-  writable directory), and plan from that selection in memory. The configuration edit commits through the same journal as outputs and local environment changes. Post-sync extensions see the committed selection.
+  writable directory), and plan from that selection in memory. The configuration edit commits through the same journal as outputs. Post-sync extensions see the committed selection.
 
 ### Unselected and Auto-Selected Bundles
 
@@ -521,7 +523,7 @@ since updating committed files is the user's decision and an agent must not retr
 An unchanged receipt may also restore an absent whole host hook file from its `host_hooks` registrations. Existing
 shared host files require a plain sync for any change; see `CAP-HOST-lifecycle-observation`.
 
-Ignored local environment and render-evidence edits are also permitted under the eligibility rules below; they do
+Ignored local render-evidence edits are also permitted under the eligibility rules below; they do
 not alter the committed receipt.
 
 A fresh clone (`just init`), `devkit worktree start` and CI run it; whoever changes a bundle source, the lock or
@@ -540,8 +542,8 @@ Completion criteria, guides and bundle instructions name this check alone (`SPEC
 
 `devkit status` is a read-only diagnostic report of the installed state against the receipt, what the last sync wrote;
 it lists every installed-state problem at once and reports installed facts (selection, file states, tool version,
-host hooks), but it is not a readiness gate. Of desired-state changes it reports only subagent projection and render
-environment changes (as `NOT_SYNCHRONIZED`); it misses a preset or `guidance_block` change without a sync, an
+host hooks), but it is not a readiness gate. Of desired-state changes it reports only subagent projection
+changes (as `NOT_SYNCHRONIZED`); it misses a preset or `guidance_block` change without a sync, an
 installed-package content change without a sync, a removed guidance block and a missing receipt. Every problem that fails
 `status` also fails `sync --check`. A new problem class is therefore detected by the sync planner; reporting it in
 `status` is optional. `devkit.status_checks` warnings are not part of readiness.
@@ -568,13 +570,12 @@ managed `.md` (`CAP-DIST-workspace-ownership` §3). A template error aborts befo
 commands restore their preliminary writes when planning fails.
 
 
-### Checkout-local configuration and execution
+### Checkout-local configuration
 
 `.devkit/config.local.toml` is an optional, ignored, regular TOML file. It accepts optional `schema = 1`,
-`[execution] environment = "local" | "cloud"`, `[presentation] language`, `[shared] adapter`, the existing `[playbooks]`
-search settings, and scalar `[bundles.<bundle>.variables]` inputs. Shared configuration also accepts `execution`,
-`presentation` and `shared`; artifact adapter defaults to `local` and environment defaults to `local`. The local file
-is not a secret store.
+`[presentation] language`, `[shared] adapter`, the existing `[playbooks]` search settings, and scalar
+`[bundles.<bundle>.variables]` inputs. Shared configuration also accepts `presentation` and `shared`; artifact adapter
+defaults to `local`. The local file is not a secret store.
 
 Core `read_effective_config(root)` returns values and leaf-key source paths. Tables merge recursively; scalars and
 arrays replace whole values without type coercion. Array replacement is a merge primitive, not permission to use
@@ -584,28 +585,20 @@ use. Unknown local keys, including governance, selection and command settings, f
 `CONFIG_INVALID` (exit 2) naming the source. Unknown bundle variables are checked when that bundle is selected.
 `read_project_config(root)` remains explicitly shared-only for policy and snapshots.
 
-`devkit config show` prints one JSON object with `configuration`, per-key `sources`, and
-`execution_environment`, `presentation_language` and `notices` under the project read lock. The language metadata
-contains `requested`, `resolved`, `source` and `fallback`; explicit bundle inputs and their leaf sources remain in the
-configuration/source maps. `resolve_execution_environment(root)` requires an existing
-bound devkit workspace and returns `environment` and its `source`; it never searches another checkout. Missing
-local files use shared/default values. Cloud means interactive approval is unavailable, never permission to change
-an ask policy to auto; local does not prove host interactivity. No process-global environment latch exists.
+`devkit config show` prints one JSON object with `configuration`, per-key `sources`, `presentation_language` and
+`notices` under the project read lock. The language metadata contains `requested`, `resolved`, `source` and
+`fallback`; explicit bundle inputs and their leaf sources remain in the configuration/source maps. Missing local files
+use shared/default values.
 
-`sync --cloud` and `sync --local` are mutually exclusive and select the invocation's environment before rendering. Without a flag, effective configuration supplies the value, defaulting to local. Both inventories and seeded templates receive the same selected mode; previously created seeds remain user-owned and are not rewritten on a mode change.
-A writing sync saves only that local key, preserving other local bytes and the file mode. Ordinary sync retains the
-saved selection. `--no-save` suppresses shared selection and environment persistence. Dry-run and check report the
-pending local edit without saving it; check exits 1 when it or any other write is needed. The result includes
-`execution_environment`. The canonical receipt records that mode even if the generated bytes are identical. Environment changes may rewrite tracked canonical assets; they are not personal preferences. `--no-save --cloud` renders and records cloud output without changing persisted runtime authorization. Context validates that output against its receipt mode; the next ordinary sync returns to the saved/default mode, and status/check report the pending difference. Local → cloud → local restores canonical bytes and receipt mode deterministically; repeated mode sync is idempotent. Locked sync permits an ignored environment edit and eligible personal output only while
+`--no-save` suppresses shared selection persistence. Locked sync permits eligible personal output only while
 canonical receipt and tracked outputs remain fixed; otherwise `RECEIPT_STALE` writes nothing. Shared configuration
 writers never edit local preferences. Shared/local input snapshots are rechecked before writes; concurrent changes
-raise `CONFIG_LOCAL_CHANGED` (exit 1, rerun). Journal failures restore the prior environment and output; post-sync
-extension warnings retain the committed environment.
+raise `CONFIG_LOCAL_CHANGED` (exit 1, rerun). Journal failures restore the prior output.
 
 ### Personal rendering and evidence
 
 Sync builds canonical inventory from shared variables and shared presentation defaults, then compares a second
-inventory using effective variables and effective presentation defaults. Both use the same selected execution environment, so this dimension cannot bypass personal-output restrictions. Per-key shared/local selection happens
+inventory using effective variables and effective presentation defaults. Per-key shared/local selection happens
 before consumer inheritance (Presentation language below). A manifest's
 `default_from` does not make otherwise forbidden outputs eligible.
 Only bytes of assets with kind `skill`, `instruction`, `subagent` or `playbook` may differ, at ignored untracked
@@ -614,7 +607,7 @@ seeds remain canonical. A forbidden difference is `CONFIG_LOCAL_RENDER_FORBIDDEN
 Existing template-kind validation can reject an executable template earlier during bundle loading.
 
 `.devkit/transient/local-render.json` records only differing file signatures, bound to the canonical receipt digest
-and a digest of effective bundle variables, presentation preferences and the selected in-memory render environment. Context validates this digest using the canonical receipt mode rather than persisted runtime settings. Canonical hash-validated bytes remain readable with unrecorded provenance; personal evidence requiring that mode is stale until sync. The deployed ledger records actual output and personal destination provenance, so loss of render evidence cannot bypass ownership checks during restoration. Unknown provenance falls back conservatively to deployed signatures differing from canonical records. Context and status use a validated runtime
+and a digest of effective bundle variables and presentation preferences. The deployed ledger records actual output and personal destination provenance, so loss of render evidence cannot bypass ownership checks during restoration. Unknown provenance falls back conservatively to deployed signatures differing from canonical records. Context and status use a validated runtime
 receipt view; core receipt loading, rule/workflow/gate engines and snapshot checks retain canonical authority.
 Missing or stale evidence or changed variables/presentation preferences raise `CONFIG_LOCAL_RENDER_STALE` (exit 1; `devkit sync --locked`, a plain sync only when it reports `RECEIPT_STALE`). Missing outputs
 use normal sync repair and hand edits retain conflict checks. Removing preferences restores canonical bytes and

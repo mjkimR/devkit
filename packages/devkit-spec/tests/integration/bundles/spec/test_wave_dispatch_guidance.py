@@ -20,7 +20,7 @@ def test_activity_and_leaf_authorities_reach_both_modes() -> None:
     assert_rule(raw("skills/spec-orchestrate/SKILL.md"), "[waves](references/waves.md)")
     orchestrate = raw("skills/spec-orchestrate/references/waves.md")
     assert_rule(
-        orchestrate, "activity worker", "`local-orchestrated`", "`direct`", "Host", "share the activity checkout"
+        orchestrate, "activity worker", "`orchestrated` mode", "`direct`", "Host", "share the activity checkout"
     )
     assert_rule(orchestrate, "Host → activity worker → leaf")
     assert_rule(orchestrate, "nested leaf invocation is unavailable", "direct Host delegation", "serially")

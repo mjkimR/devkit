@@ -83,8 +83,7 @@ The fields of your committed `worker` envelope, with `final_head`: `git -C <work
   Stop before a denied/non-adjacent write and record the needed path as a problem. Tests may be strengthened or
   updated for approved behavior, never weakened to pass. A denied/non-adjacent/out-of-goal write blocks the range;
   missing annotation/record evidence is repaired before final return. No tier changes sandbox, Git or publication
-  permissions. The same rules apply in local and cloud execution;
-  inspect remains optional and no Hub invocation is promised.
+  permissions; inspect remains optional.
 - Git: commit only; never push, merge, rebase, reset, amend, stash or check out.
 
 ## On a problem

@@ -143,7 +143,7 @@ created_at: 2026-10-28
 
 ### Scenario 7: Stops an unattended run at the decision round
 - **Covers**: 6b
-- **Given**: an external runner invokes the playbook with no developer present
+- **Given**: a scheduled trigger naming the playbook starts a run with no developer present
 - **When**: the candidates are ready
 - **Then**: the report records them as pending with outcome `stopped at decision round`, and nothing is applied
 

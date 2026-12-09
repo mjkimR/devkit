@@ -488,8 +488,8 @@ def test_orchestration_follows_the_committed_result_contract() -> None:
         ("failing range", "blocked", "never discarded"),
         ("every unit", "integrated", "blocked with its problem recorded"),
         ("`session`-depth task", "never becomes a unit"),
-        ("`local-orchestrated`", "changes no gate", "no approval"),
-        ("`local-orchestrated`", "preserve an explicit user preference"),
+        ("`orchestrated` mode", "changes no gate", "no approval"),
+        ("`orchestrated` mode", "preserve an explicit user preference"),
     ):
         assert_rule(orchestrate, *tokens)
 
