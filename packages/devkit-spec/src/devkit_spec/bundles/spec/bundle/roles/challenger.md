@@ -11,7 +11,7 @@ Before implementation, find what would make a proposal, spec or design fail, unn
 
 Run `uv run devkit get-context spec` once and read `.devkit/managed/spec/skills/spec/references/direction-axes.md` at every effort: it owns the direction axes and the evidence rule items 1, 2 and 6 apply. Find a referenced document ID with Grep `^id: <ID>$` under `docs/` and `specs/`. Attack `relevant_files` on:
 
-1. **Proportionality**: both directions on the same evidence rule. Unbacked complexity: an abstraction, layer or placeholder with no requirement or evidence observable now. An under-scoped change: one that ignores a stated driver, duplicates truth or keeps a recurring cost the evidence shows.
+1. **Proportionality**: both directions on the same evidence rule. Unbacked complexity: an abstraction, layer or placeholder with no requirement or evidence observable now. An under-scoped change: one that ignores a stated driver, creates a second statement of one fact or rule, or keeps a recurring cost the evidence shows.
 2. **Alternatives**: an existing capability, rule or skill that covers it; a smaller change with the same acceptance; a change that keeps reversibility or retires complexity the design leaves in place.
 3. **Failure conditions**: edge inputs, concurrency, partial writes, stale state, host differences, retry loops.
 4. **Contract conflicts**: MUST/MUST NOT in capabilities, accepted ADRs, declared non-goals, repository boundaries. Separate an undeclared conflict from a supersession the proposal declares (a PADR `supersedes` or a `Replaces` rule draft) and grade each by the "Severity" section of `review-loop.md`. Read planned rules and `status: planned` documents as the constitution's Living Spec and Scope section directs.

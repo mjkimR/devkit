@@ -1,0 +1,26 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-09T05:04:39.857994Z'
+status: completed
+summary: 'Nested code-reviewer (reviewer subagent, native, isolated): AC-01..AC-09 met; 391 AC-named tests passed; rules check --ci errors=0; no non-goal implemented; two P3 findings'
+findings:
+- issue: 'One concept has two terms: challenger.md item 1 says ''duplicates truth'' for the evidence item direction-axes.md calls ''a second statement of one fact or rule that the cheaper option itself creates''.'
+  evidence: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/roles/challenger.md:14; packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/direction-axes.md:17; docs/capabilities/delivery/CAP-DLV-delivery-roles.md rule 9
+  failure_condition: A challenger may treat any existing duplication as under-scoping evidence, including duplication the cheaper option does not create, weakening the symmetric evidence bar.
+  suggested_action: Use the axes term in challenger.md item 1 and the CAP-DLV-delivery-roles#bidirectional-challenger rule; update the test token.
+  resolution: open
+  severity: P3
+- issue: AC-07's 'cites no other bundle' is checked only against the strings 'direction-axes' and 'challenger'.
+  evidence: packages/devkit-docs/tests/integration/bundles/docs/test_writing_guidance.py:139
+  failure_condition: A later edit could cite the spec bundle by a managed path or another reference name and the test would still pass.
+  suggested_action: Add a generic check, e.g. no `.devkit/managed/` path or spec reference path in the guide, keeping the current assertions.
+  resolution: open
+  severity: P3
+checks:
+  tests: PASS 391 AC-named guidance tests
+  lint: PASS devkit rules check --ci --base 49b17236f
+diff_scope:
+  base: 49b17236fd9ab11e92b2e614c429ea7691d45e3b
+  head: 0c94530602c51cd2f728b26d66c26caa24d0f355

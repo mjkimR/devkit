@@ -69,8 +69,8 @@ acceptance of worker results; `devkit spec worker inspect` supplies read-only ev
 9. **Bidirectional challenger**: The `spec` bundle's `challenger` role file MUST direct the challenger, at every effort,
    to read the direction axes and evidence rule the spec skill's direction reference owns, to test a design for both
    unbacked complexity (an abstraction, layer or placeholder without evidence observable now) and an under-scoped
-   change (one that ignores a stated driver, duplicates truth or keeps a recurring cost the evidence shows), and to
-   recommend the simplest change that meets the agreed acceptance criteria and the proposal's stated drivers, holding
+   change (one that ignores a stated driver, creates a second statement of one fact or rule or keeps a recurring cost
+   the evidence shows), and to recommend the simplest change that meets the agreed acceptance criteria and the proposal's stated drivers, holding
    neither the smaller nor the larger change as the default. `packages/devkit-spec/tests/integration/bundles/spec/test_role_contracts.py`
    Entrypoints: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/roles/challenger.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/direction-axes.md`
 10. **Spawn by role file**: WHEN delegating a role that `[DELEGATE]` resolves to a role file, the caller MUST read host

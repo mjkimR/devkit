@@ -638,7 +638,9 @@ def test_the_challenger_weighs_both_directions_on_the_direction_axes() -> None:
     _, body = _contract("challenger")
     assert_rule(body, "`.devkit/managed/spec/skills/spec/references/direction-axes.md`", "at every effort")
     assert_rule(body, "**Proportionality**", "both directions", "unbacked complexity", "under-scoped change")
-    assert_rule(body, "under-scoped change", "stated driver", "duplicates truth", "recurring cost")
+    assert_rule(
+        body, "under-scoped change", "stated driver", "creates a second statement of one fact or rule", "recurring cost"
+    )
     assert_rule(body, "**Alternatives**", "reversibility", "retires complexity")
     assert_rule(body, "**Contract conflicts**", "undeclared conflict", "declares", "`Replaces` rule draft")
     assert_rule(body, "**Hidden decisions**", "cost-now versus cost-later")

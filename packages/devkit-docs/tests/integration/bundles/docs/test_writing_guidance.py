@@ -137,3 +137,5 @@ def test_the_decision_guide_prompts_symmetric_drivers_and_options() -> None:
         "both a minimal change and a structural change are viable, include both",
     )
     assert "direction-axes" not in guide and "challenger" not in guide
+    for foreign in (".devkit/managed/", "skills/spec", "planning.md", "review-loop.md", "spec skill", "spec bundle"):
+        assert foreign not in guide, foreign
