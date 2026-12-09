@@ -31,10 +31,12 @@ route, layout and refresh behavior below is open until Planning settles it.
 ### 1.1 Reconsideration trigger met
 
 `ADR-viewer-reduction` removed several viewer views and set one follow-up condition: reconsider a removed view only
-when the owner reports a recurring reading task that Files, `devkit docs` and the kept views do not serve. Reading an
-area's live status (its capabilities and rule status, related documents, decisions and operations guides, active work)
-is such a task, reported by the owner: the kept views show single documents, and the `devkit docs area` command
-`PROP-area-status-rollup-and-adr-traces` adds serves agents in a terminal, not a reader in the viewer.
+when the owner reports a recurring reading task that Files, `devkit docs` and the kept views do not serve. The area
+view is a new view, not a removed one; the user decided to treat that condition as met for it, because the owner
+reports reading an area's live status (its capabilities and rule status, related documents, decisions and operations
+guides) as a recurring task. The kept views list documents by kind or lifecycle, not by area, and the
+`devkit docs area` command `PROP-area-status-rollup-and-adr-traces` adds serves agents in a terminal, not a reader in
+the viewer.
 
 ### 1.2 Hypothesis
 
@@ -43,10 +45,12 @@ so the viewer and the CLI never disagree and the viewer gains no new Git reads.
 
 ## 2. Technical Spike Questions
 
-- **Q1 (data path)**: whether the viewer backend calls the `devkit_docs` use case in process or runs the command, and
-  how the JSON contract of `PROP-area-status-rollup-and-adr-traces` is pinned against drift.
+- **Q1 (data path)**: whether the viewer backend calls the `devkit_docs` use case in process or runs the command
+  (devkit-viewer does not depend on devkit-docs today), and how the JSON contract of
+  `PROP-area-status-rollup-and-adr-traces` is pinned against drift.
 - **Q2 (opt-in layers)**: which of `--with-evidence` and `--active-work` the view requests, given their cost (test
-  collection, branch reads), and whether the reader toggles them.
+  collection, branch reads). `--active-work` reads branch tips, which `CAP-VIEW-repository-viewer` forbids for a
+  content request (no content request starts Git), so it stays out unless Planning changes that rule.
 - **Q3 (screens)**: entry from the existing views and the area list; drafted as screens before code.
 
 ## 3. Proposed Design & Impact

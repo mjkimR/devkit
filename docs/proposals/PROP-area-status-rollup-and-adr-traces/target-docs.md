@@ -75,7 +75,7 @@ New subsection **Decision outcome traces** under section 3.1, beside Decision su
 
 1. **Outcome traces**: the document model MUST read, from each list item of a decision's Decision Outcome
    section, every trace that follows `→`: one or more target document IDs, each with an optional rule fragment, section
-   text, quoted rule titles (`rule "<title>"`, `rules "<a>" and "<b>"`) or drafted rule names (`the **<name>** draft`), the RFC 2119 keyword when present and
+   text, quoted rule titles (`rule "<title>"`, `rules "<a>" and "<b>"`) or drafted rule names (`the **<name>** draft`, `the **<a>** and **<b>** drafts`), the RFC 2119 keyword when present and
    whether the item marks it `(planned)` or `(planned, <KEYWORD>)`, whether the ID is backticked or plain.
 2. **Prose arrows ignored**: an arrow that no ID-shaped token follows MUST yield no trace, and an arrow
    outside Decision Outcome MUST yield none.
@@ -112,12 +112,17 @@ outcome.
 ## 3. Architecture & Decision Impact (docs/architecture/ & docs/decisions/)
 
 - `ARCH-04-1-ecosystem-boundaries`: unaffected; no entry-point group is added (the blockers group is deferred to
-  `PROP-area-blockers-overlay`).
+  `PROP-area-blockers-overlay`). Its Extension Hooks row names devkit-spec as the only hygiene provider and already
+  omits devkit-agt's `worktree-stale`; devkit-docs' `docs-adr-traces` provider widens that existing provider-list
+  drift, which stays out of scope here.
 - PADRs: `PADR-area-rollup` (computed rollup command and its placement).
 - `ADR-active-work-overlay`: superseded in part by `PADR-area-rollup` (clause 5); it stays `accepted` and gains the
   pointer line `Superseded in part by` that `decision-writing` requires. No other existing ADR changes.
 - `ARCH-05-2-components` line "delivery work reaches `devkit docs show` and `devkit docs list --active-work` only
   through": add `devkit docs area --active-work`.
+- `ARCH-05-2-components` workflow-neutral paragraph: add the devkit-docs stale-trace hygiene notice (the **Stale trace
+  notice** draft for `CAP-DOCS-document-model`) to the reporters of stale planned direction; it is a non-blocking
+  notice, so the "no coverage or drift gate" statement holds.
 
 ---
 
