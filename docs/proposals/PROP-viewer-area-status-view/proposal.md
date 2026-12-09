@@ -15,8 +15,14 @@ boundaries:
     - capabilities/viewer/
     - usecases/viewer/
     - ux/viewer/
+    - architecture/                   # ARCH-05-1-containers section 2.6 and the ARCH-05-2-components edge
+    - decisions/                      # the data-path PADR and the superseded-in-part lines
+    - steering/                       # the ux-objects register row
+    - development/                    # reference/viewer.md endpoint lines
     - packages/devkit-viewer/
-    - packages/devkit-docs/src/devkit_docs/features/evidence/   # one shared serializer of the area object and the area list; no CLI behavior change
+    - packages/devkit-docs/src/devkit_docs/features/evidence/   # shared serializer, area list, read-only load; no CLI behavior change
+    - .devkit/                        # architecture.toml dependency and feature edge
+    - uv.lock
   excludes:
     - capabilities/documents/         # the rollup rules and JSON keys stay SPEC-area-status-rollup-and-adr-traces' contract
 task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>
@@ -48,49 +54,70 @@ so the viewer and the CLI never disagree and the viewer gains no Git read.
 ### 1.3 Head-pinned facts (worktree HEAD; evidence in `materials/20261209-viewer-area-status-view-evidence.md`)
 
 - The rollup is `AreaRollupUseCase` in the `devkit_docs` `evidence` feature; the default layer reads the document
-  index only (0.16 s in process, no Git). `--with-evidence` runs pytest collection (11.4 s); `--active-work` reads
-  branch tips through devkit-spec. The JSON object is assembled in the CLI module, not by the model.
-- A CLI process (`devkit docs area`) runs `git rev-parse --show-toplevel` at start, observed through a wrapped `git`.
+  index only (0.16 s in process, no Git or process). `--with-evidence` runs pytest collection (11.4 s); `--active-work`
+  reads branch tips through devkit-spec. The JSON object is assembled in the CLI module, not by the model.
+- A default `DocumentIndex.load` writes the parse memo `.devkit/transient/docs/document-index.json` when an entry
+  changed (`CAP-DOCS-document-model` §3.4); a load given a `read` function never writes it.
+- A CLI process (`devkit docs area`) runs `git rev-parse --show-toplevel` at start even with `--workspace-root`
+  (`devkit_dist.adapters.cli` root resolution), observed through a wrapped `git`.
 - devkit-viewer imports only devkit-core, devkit-dist and devkit-advisory; the browser parses documents.
   `ADR-internal-repository-viewer` decided "the viewer needs no `devkit-docs` or `devkit-spec` code and repositories
-  pinning different versions stay readable"; `CAP-VIEW-repository-viewer` §4 and `ARCH-05-1-containers` §2.6 state
-  the same, and `packages/devkit-viewer/tests/integration/test_imports.py` enforces it.
-- `CAP-VIEW-repository-viewer` §2: no content request starts Git; §3: GET only, nothing written.
-- No areas-list command exists; 17 distinct non-empty frontmatter areas exist on this branch.
+  pinning different versions stay readable"; `ADR-viewer-reduction` fixed the data source at five members;
+  `ADR-viewer-without-harness-dependency` (accepted) keeps the viewer wheel free of `devkit-agt`, and `devkit-docs`
+  requires `devkit-agt`. `CAP-VIEW-repository-viewer` §4 and `ARCH-05-1-containers` §2.6 restate these, and
+  `packages/devkit-viewer/tests/integration/test_imports.py` enforces the import list.
+- `CAP-VIEW-repository-viewer` §2: no content request starts Git; §3: GET only, no endpoint writes.
+- No areas-list command exists; the `DOCS_AREA_UNKNOWN` fix lists the areas of the selected documents, historical
+  ones included. 17 distinct non-empty frontmatter areas exist on this branch.
+- The page's scope selector derives namespaces from paths in the browser; devkit-docs accepts only registered
+  namespace names, so the two do not map one to one.
 
 ## 2. Technical Spike Questions (answered)
 
-- **Q1 (data path)**: three options, each blocked by one current rule, so the choice goes to the user (worker
-  question q1): in process through devkit-docs (blocked by `ADR-internal-repository-viewer`), a subprocess of the
-  CLI (blocked by the no-Git rule, see 1.3) or a browser recomputation (blocked by no rule, but a second
-  implementation of the rollup that can drift from the CLI, against the hypothesis). Drift is pinned by one shared
-  serializer of the area object used by the CLI and the endpoint, plus a parity test.
+- **Q1 (data path)**: every option is blocked by a current rule or decision, so the choice goes to the user (worker
+  question q1):
+  - a: devkit-docs as a required dependency, called in process. Supersedes in part `ADR-internal-repository-viewer`,
+    `ADR-viewer-reduction` and `ADR-viewer-without-harness-dependency` (the viewer wheel and its release variant carry
+    the harness again).
+  - d (recommended): devkit-docs as an optional extra `devkit-viewer[docs]`, imported lazily by the area endpoints.
+    The base wheel stays harness-free; without the extra the Areas tab says the area status is unavailable and how to
+    install it. Supersedes in part `ADR-internal-repository-viewer` and `ADR-viewer-reduction`.
+  - b: a subprocess of the CLI. Needs the no-Git rule of `CAP-VIEW-repository-viewer` §2 changed (the CLI runs Git at
+    start), costs about 0.85 s per area and needs each repository's own environment; it gives each repository its own
+    devkit version's numbers.
+  - c: a browser recomputation. No rule blocks it, but it is a second implementation of the rollup;
+    `ADR-viewer-reduction` removed the supersession panel as "a TypeScript duplicate of the document query
+    semantics", a recorded recurring cost.
+  Drift between CLI and viewer (a, d) is pinned by one shared serializer of the area object plus a parity test.
 - **Q2 (opt-in layers)**: none. The endpoint requests only the default layer; evidence (pytest collection) and active
   work (branch tips) stay CLI-only.
 - **Q3 (screens)**: drafted as two contrasting candidates in `target-docs.md` §5; the choice is worker question q2.
 
 ## 3. Proposed Design & Impact
 
-Settled unless marked with its pending question.
+Settled unless marked with its pending question; drafts assume the recommended answers.
 
 ### 3.1 Server
 
-- Two GET endpoints in the `browse` feature:
-  - `/api/repos/<id>/areas?scope=` answers `{"areas": [...]}`, the distinct frontmatter areas of the scope's current
-    documents, lower-cased as the rollup matches them, sorted.
-  - `/api/repos/<id>/area?name=<AREA>&scope=` answers exactly the object `devkit docs area <AREA> --format json`
-    prints for the same scope, computed on each request.
-  - `scope` takes the values of the existing Proposals and Specs scope selector: `all` (every namespace), `global`, or
-    a namespace name (that namespace plus global). The viewer passes the namespace explicitly, never through its
-    process working directory.
-- Errors: an unknown area is `404` with code `DOCS_AREA_UNKNOWN` and the rollup's message; an index the viewer cannot
-  read is `500 VIEWER_AREA_UNAVAILABLE` with the cause; other views are unaffected.
+- Two GET endpoints in the `browse` feature, reading every namespace (as `--all-namespaces`):
+  - `/api/repos/<id>/areas` answers `{"areas": [...]}`: the list the `DOCS_AREA_UNKNOWN` fix shows, from one function
+    in the devkit-docs `evidence` feature that both use (historical documents included, case kept, sorted
+    case-insensitively).
+  - `/api/repos/<id>/area?name=<AREA>` answers exactly the object `devkit docs area <AREA> --all-namespaces --format
+    json` prints, computed on each request.
+- The rollup loads the index read-only for the viewer (a `read` function, so the parse memo is read and never
+  written); no area request writes a file.
+- Errors: a missing or empty `name` is `400 VIEWER_AREA_INVALID`; an unknown area is `404` with code
+  `DOCS_AREA_UNKNOWN` and the rollup's message; any other advisory of the load, a missing YAML binding or (option d) a
+  missing extra is `500 VIEWER_AREA_UNAVAILABLE` with the cause and its code in the message; other endpoints are
+  unaffected.
 - The endpoint requests neither evidence nor active work, and starts no Git or other process.
-- Pending q1 (recommended a): the server calls `AreaRollupUseCase` in process. devkit-viewer gains a direct
-  `devkit-docs` dependency, an `.devkit/architecture.toml` feature edge `browse -> devkit_docs.features.evidence` and
-  the matching allowed import prefix; one PADR records the data path and supersedes in part the
-  `ADR-internal-repository-viewer` clause "the viewer needs no `devkit-docs` ... code". Other views keep parsing in the
+- The area status follows the devkit-docs installed with the viewer: a repository pinning another version may count
+  differently from its own CLI, or be refused with `VIEWER_AREA_UNAVAILABLE`. The other tabs keep parsing in the
   browser.
+- Pending q1: the dependency form (d: an optional extra with a lazy import; a: a required dependency), the
+  `.devkit/architecture.toml` feature edge `browse -> devkit_docs.features.evidence` and the matching allowed import
+  prefix, and one PADR recording the data path and its supersessions in part.
 - Shared serializer: the dict assembly now in `devkit_docs/features/evidence/cli/area.py` moves to one `to_dict` on
   `AreaRollup`; the CLI prints it unchanged and the endpoint answers it. A parity test compares the CLI JSON with the
   endpoint answer on a fixture repository.
@@ -98,7 +125,9 @@ Settled unless marked with its pending question.
 ### 3.2 Page
 
 - Pending q2 (recommended a): a new **Areas** tab with the area list as secondary navigation and the selected area's
-  rollup as the primary region.
+  rollup as the primary region. No scope selector in this change: the tab reads every namespace, because the page's
+  path-derived namespaces and devkit-docs' registered namespaces do not map one to one; a selector can be added later
+  without changing the endpoints' answers for `all`.
 - The view renders the summary, capability rows, other documents, related decisions with their trace counts,
   operations guides and notices. It computes no count. Rows show the full ID, kind or status and counts; the area
   JSON carries no titles, and the view adds none.
@@ -109,35 +138,39 @@ Settled unless marked with its pending question.
 
 ### 3.3 Future rollup fields
 
-`PROP-volatile-remarks-store` (`--with-remarks`, a Git drift check) and `PROP-area-blockers-overlay` (`--blockers`,
-source open, one option reads branch tips) add opt-in layers. The view requests no opt-in layer, so their fields never
-reach it, and an unknown key is ignored. Showing a later layer is its own change, checked against the no-Git rule;
-an index-only layer can be added without changing that rule.
+`PROP-volatile-remarks-store` (`--with-remarks`, a Git drift check; its summary may gain index-only keys) and
+`PROP-area-blockers-overlay` (`--blockers`, source open, one option reads branch tips) extend the area object. The view
+requests no opt-in layer and ignores keys it does not know, so neither breaks it. Showing a later field is its own
+change, checked against the no-Git and no-write rules; an index-only field can be shown without changing them.
 
 ### 3.4 Impact
 
-- Capability: `CAP-VIEW-repository-viewer` §2 endpoints, §4 tab list and parsing note, new §4.6 Area status, §6 data
-  source members (drafts in `target-docs.md`).
+- Capability: `CAP-VIEW-repository-viewer` §2 endpoints and errors, §4 tab list and parsing note, new §4.6 Area
+  status, §6 data source members (drafts in `target-docs.md`).
 - Use case and screen: new UC-read-area-status, new UX-area-status, one row in `docs/steering/ux-objects.md`.
-- Architecture (pending q1 a): `ARCH-05-1-containers` §2.6 dependencies and `ARCH-05-2-components` diagram edge.
-- Decision (pending q1 a): one PADR on the data path; the `ADR-viewer-reduction` follow-up condition is recorded as met
-  by the user in it.
-- Reference: `docs/development/reference/viewer.md` endpoint list; `packages/devkit-viewer/README.md`.
-- Unaffected: `CAP-DOCS-document-lookup` (the CLI output and rules stay as they are; the serializer move changes no
-  observable byte), domain documents (no new domain term: "area" and "area rollup" are the existing terms of the
-  rollup rules), operations guides (no new procedure; `devkit viewer serve` is unchanged).
+- Architecture: `ARCH-05-1-containers` §2.6 dependencies and `ARCH-05-2-components` diagram edge.
+- Decisions: one PADR on the data path (written when q1 folds), with "Superseded in part" lines on
+  `ADR-internal-repository-viewer` and `ADR-viewer-reduction` (and `ADR-viewer-without-harness-dependency` under a);
+  the `ADR-viewer-reduction` follow-up condition is recorded as met by the user in it.
+- Reference and guide: `docs/development/reference/viewer.md` endpoint list; `packages/devkit-viewer/README.md`.
+- Unaffected: `CAP-DOCS-document-lookup` (the CLI output and rules stay; the serializer move and the shared area list
+  change no observable byte), domain documents (no new domain term), operations guides (no new procedure).
 
 ### 3.5 Planning decisions
 
 - Opt-in layers stay out of the viewer (Q2): the no-Git rule and the 11 s evidence cost decide it.
 - One shared serializer plus a parity test pins drift (from the `moonshot` design; blocked by no rule).
-- The scope parameter reuses the existing scope selector values, so namespaces read the same everywhere in the page.
+- No scope selector in this change; the endpoints read every namespace (challenger finding 4).
+- One area-list function in the `evidence` feature serves the endpoint and the `DOCS_AREA_UNKNOWN` fix (finding 5).
+- A read-only index load keeps the GET-only, no-write contract (finding 2).
 - No titles, generic renderer, cache or snapshot: no evidence of need (`materials/20261209-viewer-area-status-view-moonshot.md`).
 
 ### 3.6 Verification for Development
 
-Backend unit and integration tests (endpoints, errors, parity, a test that serving the area endpoints starts no Git
-or other process), frontend tests tagged with the new rule IDs, and the frontend check
+Backend unit and integration tests: endpoints and every error code, the parity test, a test that an area request
+starts no Git or other process and leaves `.devkit/transient/` unchanged, and two concurrent area requests answering
+identical objects. Under d, a test that the endpoints answer `VIEWER_AREA_UNAVAILABLE` without the extra. Frontend
+tests tagged with the new rule IDs, and the frontend check
 `just viewer install && just viewer lint && just viewer check && just viewer test && just viewer build`, with the
 committed `viewer-assets` regenerated.
 
