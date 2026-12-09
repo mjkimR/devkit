@@ -37,17 +37,20 @@ rside, resource-indexer, setup-scripts, the base checkout `repos/devkit` and the
 - No sibling script or CI passes `--cloud` or `--local`; only the base checkout's `guides/INSTALL_GUIDE.md:244-246`
   documents them.
 
-## 3. ADR routing
+## 3. ADR routing (corrected by `envelopes/challenger-01.yaml` findings 1 and 2)
 
-- New ADR (decision change): retiring the `cloud-pr` mode and Cloud Agent role (the mode taxonomy and its MUST at
-  `ARCH-04-2-delivery-policy:22` have no deciding ADR); dropping the `local|cloud` render selector changes
-  `ADR-configuration-language-and-rendering` (lines 22, 31, 211) and is superseded in part.
+- New ADR retiring `cloud-pr` and the Cloud Agent role (the mode taxonomy and its MUST at
+  `ARCH-04-2-delivery-policy:22` have no deciding ADR). It supersedes in part: `ADR-orchestration-workers` decision
+  drivers 100 and 105; `ADR-proposal-acceptance` 35, 163 and 206 where autohub or the Cloud Agent is a decision actor,
+  unless a neutral actor keeps their meaning; under full Phase 1b, `ADR-configuration-language-and-rendering`
+  104-105, 112 and 146-172, plus 154-158 ("no legacy reader") because the receipt reader must tolerate the field.
 - Phase 2 only: folding plain `accept` and the repair matrix supersedes `ADR-proposal-acceptance` in part.
-- Wording or reference repair in place: `ADR-orchestration-workers` (100, 105, 247), `ADR-proposal-acceptance` (35,
-  163, 206, 323), `ADR-delivery-classification:186`, `ADR-verification-execution-ownership` (14, 27, 40, 46, retarget
-  `#cloud-example`), `ADR-mcp-runtime-and-shared-artifacts:147`.
+- In-place repair for names and references only: `ADR-orchestration-workers:247`, `ADR-delivery-classification:186`,
+  `ADR-verification-execution-ownership:40`, `ADR-mcp-runtime-and-shared-artifacts:147`.
+- Unchanged: `CAP-DLV-test-management` rule 14 and its `ADR-verification-execution-ownership` mapping (consumer CI
+  without a Host, not Host-less delivery).
 
-## 4. Options for Q1
+## 4. Options for Q1 (first draft; `proposal.md` section 7 holds the reviewed table with O3a and O3b)
 
 | Option | Scope | Benefit | Cost | Risk |
 | --- | --- | --- | --- | --- |

@@ -19,8 +19,15 @@ boundaries:
     - packages/devkit-dist/src/devkit_dist/features/
     - packages/devkit-dist/src/devkit_dist/bundles/devkit/bundle/
     - packages/devkit-catalog/src/devkit_catalog/maintenance/bundle/playbooks/
+    - development/
+    - guides/
+    - docs/decisions/2026-11/20261102-orchestration-workers.md
+    - docs/decisions/2026-10/20261022-proposal-acceptance.md
+    - docs/decisions/2026-10/20261022-configuration-language-and-rendering.md
+    - docs/decisions/2026-11/20261102-delivery-classification.md
+    - docs/decisions/2026-11/20261110-verification-execution-ownership.md
+    - docs/decisions/2026-11/20261102-mcp-runtime-and-shared-artifacts.md
   excludes:
-    - docs/decisions/
     - specs/
 task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>
 workflow: sdd-proposal
@@ -48,32 +55,29 @@ The real axis is not cloud versus local but **Host present versus Host absent**:
 Hypothesis: devkit can assume a Host in every delivery. Removing the Host-less topology makes the delivery model
 clearer, saves about 100 to 300 tokens of Host-less-only text per task (turn 1 measurement; the discussion estimated
 400 to 800 by counting exception, merge and lint text local work needs), and removes one render dimension that no
-consumer uses. A future pipeline stays possible by starting a Host inside the cloud task (section 3.6), provided a short
-list of invariants is kept.
+consumer uses. The intent is that a future pipeline stays possible by starting a Host inside the cloud task
+(section 3.6); the invariants listed there are a stated intent, not a property any check guarantees (Q7).
 
 Overall assessment: the status quo causes no runtime defects, but `ARCH-04-1-ecosystem-boundaries` asserts autohub
 behavior that is false. Removal is about clarity, a small per-task token saving and one dead render dimension fewer.
-Turn 1 recommendation (section 7): Phases 1 and 1b only, Phase 2 dropped, Phase 3 moved to its own follow-up
-proposal, Phase 4 and the optional trim excluded.
+Turn 1 recommendation (section 7): Phase 1 with a contract-neutral "1b-lite", Phase 2 dropped, Phase 3 moved to
+`PROP-host-proactive-guidance`, Phase 4 and the optional trim excluded.
 
 ## 2. Technical Spike Questions
 
 - **Q1 (proceed at all)**: is the clarity and token gain worth the change, given the status quo causes no defects
   (section 3.5)?
-- **Q2 (autohub)**: does autohub's Codex dispatch continue? Settled by evidence in turn 1 (section 7): it continues,
-  but it renders `local`, its prompt already says "Follow the repository instructions" and its `AGENTS.md` devkit
-  block says start with `/spec`, so its agents already read the Host text and need no autohub-side change.
+- **Q2 (autohub)**: does autohub's Codex dispatch continue? Turn 1: it continues; it renders `local`, its prompt says
+  "Follow the repository instructions" and its `AGENTS.md` devkit block says start with `/spec`. Still open: whether
+  devkit keeps supporting those headless runs, which decides plain `accept`'s purpose and a topology-neutral
+  "missing approval is never approval to act" sentence (section 7).
 - **Q3 (compatibility)**: for existing receipts carrying `execution_environment`, `config.local.toml` `[execution]`
   keys and the `--cloud/--local` flags: reject with an advisory code, or ignore with a notice?
 - **Q4 (mode name)**: rename `local-orchestrated` to `orchestrated` (recommended; matches existing orchestration
   vocabulary) or `delegated` (pairs with `direct`)?
-- **Q5 (Phase 3a)**: does a direct-mode Host get a full exemption from writing its own worker and answer envelopes,
-  or keep a lightweight record for context-loss recovery? Reviewers in the discussion disagreed.
-- **Q6 (Phase 3c)**: may the Host plan inline in orchestrated mode instead of always delegating to a
-  planning-worker?
+- **Q5, Q6 (Phase 3a, 3c)**: moved with Phase 3 to `PROP-host-proactive-guidance` in turn 1.
 - **Q7 (reversibility)**: is one fixture test of a scripted Host pausing and resuming through a fake user channel
-  worth adding to guard the invariants in section 3.6? Planning decision (turn 1): no; the invariants are stated in
-  the retiring ADR instead (section 7).
+  worth adding to guard the invariants in section 3.6? Asked in turn 1 (section 7).
 
 ## 3. Findings
 
@@ -225,29 +229,57 @@ its dispatch prompt to "act as Host, start with /spec" (autohub-side follow-up, 
 
 ## 4. Proposed Design & Impact
 
-All phases are options for Planning; none is settled.
+All phases are options for Planning; none is settled. Section 7 holds the turn 1 recommendation, the options and the
+corrections below.
 
 ### Phase 1: documents and guidance (low risk, the main token win)
 
 - Remove the `cloud-pr` mode, the Cloud Agent role and the autohub columns and claims from
   `ARCH-04-delivery-strategy`, `ARCH-04-1-ecosystem-boundaries` and `ARCH-04-2-delivery-policy` (drop the "Mode is
   cloud-pr?" branch and the worktree flowchart branch). Fix the stale autohub claims.
-- Reword `ADR-orchestration-workers` through the SDD route (a wording repair or a superseding ADR, per its effect).
-- Workflows: remove "Runner notes" and the feedback breakpoint, keeping one sentence: the Host serializes the
-  docs-reflection-to-merge window across parallel workers. Remove Cloud Agent, autohub and Work Plan Item wording and
-  the "no Hub invocation" disclaimers.
-- Catalog playbooks: remove the "unattended run" sentences.
-- Rename the mode `local-orchestrated` to `orchestrated` (Q4). Modes are transient and not stored in config
-  (`ARCH-04-2-delivery-policy` §2) and have no code enum; the rename touches about 18 docs files and about 15 bundle
-  guidance and test files. Historical `specs/` stay untouched; `accept-plan --mode` values are unrelated.
+- A new ADR retires `cloud-pr` and the Cloud Agent role and supersedes in part (turn 1 corrected routing):
+  `ADR-orchestration-workers` decision drivers at lines 100 and 105; `ADR-proposal-acceptance` lines 35, 163 and 206
+  where autohub or the Cloud Agent is an actor in the decision, unless a neutral actor name keeps their meaning;
+  with Phase 1b, `ADR-configuration-language-and-rendering` lines 104-105, 112 and 146-172 (and 154-158 "no legacy
+  reader" if the receipt reader tolerates the field). In-place repair only for names and references:
+  `ADR-orchestration-workers:247`, `ADR-delivery-classification:186`, `ADR-verification-execution-ownership:40`,
+  `ADR-mcp-runtime-and-shared-artifacts:147`. Its Host statement is scoped to devkit SDD delivery.
+- Workflows: remove "Runner notes" and the feedback breakpoint's runner text, keeping one Host sentence that mirrors
+  `CAP-DLV-delivery-workflows:55-57`: the Host (executor) serializes the docs-reflection-to-merge window across
+  parallel workers, enforces retry caps, executes the merge and declares `lint-ci-clean` and `merged` with `--given`;
+  `class: runner` means declared, never evaluated. Keep the breakpoint's Living Spec ordering sentence. Remove Cloud
+  Agent, autohub and Work Plan Item wording and the "no Hub invocation" disclaimers.
+- Catalog playbooks: keep the "an unattended run stops at the decision round with nothing applied" boundary, which
+  also protects scheduled local runs; drop only external-runner wording.
+- Out of scope and unchanged: `CAP-DLV-test-management` rule 14 ("Cloud example", consumer CI without a Host, a MUST
+  through `ADR-verification-execution-ownership`) and `test-management/references/execution.md` §3; there is no
+  `#cloud-example` retarget.
+- Plain `accept`: relabel its "`cloud-pr` route (autohub)" wording in `sdd-proposal.md`,
+  `CAP-DLV-proposal-acceptance:53,155-157` and the `ADR-proposal-acceptance` repair to the purpose chosen in the
+  question round (section 7).
+- Mode name (Q4): keep `local-orchestrated`, or rename it. Modes are transient and not stored in config
+  (`ARCH-04-2-delivery-policy` §1 principle 2) and have no code enum; a rename touches about 18 docs files and about
+  16 bundle guidance and test files. Historical `specs/` stay untouched; `accept-plan --mode` values are unrelated.
 
 ### Phase 1b: code (low to medium risk)
 
-- Remove `execution.environment`, `--cloud/--local`, the receipt field, the `[execution]` local config keys and the
-  `config show` field.
-- Collapse the Jinja branches to the local text; turn files with no other variables back into plain Markdown.
-- Remove the cloud render tests.
-- Open (Q3): compatibility for existing receipts, `config.local.toml` `[execution]` and the removed flags.
+- Full 1b: remove `execution.environment`, `--cloud/--local`, the receipt field, the `[execution]` local config keys
+  and the `config show` field.
+  - Receipt (turn 1, the only feasible path): the reader accepts and ignores `execution_environment`, the writer stops
+    emitting it, and the field leaves the local-render `variables_digest` and the runtime-receipt guard in the same
+    change. Rejecting it would make the repairing `devkit sync` itself fail with `RECEIPT_INVALID`. Each consumer's
+    receipt changes once at its next pin bump, absorbed by the plain sync a bump already needs.
+  - Open (Q3): `[execution]` keys and `--cloud/--local`: deprecated no-op with a notice, rejection with an advisory
+    code, or plain removal.
+- 1b-lite (turn 1 option): the spec bundle stops branching on `execution.environment`; the devkit-dist selector, the
+  flags, the `[execution]` keys and the receipt field stay as a generic template input. No compatibility change, no
+  Q3, and `ADR-configuration-language-and-rendering` stays in force.
+- Both: collapse the 15 Jinja branches to the local text and turn the 9 files back into plain Markdown; remove or
+  de-parametrize the cloud guidance tests.
+- Targets beyond the draft (turn 1): `CAP-DIST-content-packages` §1 (a MUST naming `test_cloud_guidance.py`),
+  `CAP-DLV-delivery-workflows:554-555` and `ADR-verification-execution-ownership:58` test pointers; with full 1b also
+  `CAP-DIST-manifest-spec:265` (the reserved `execution.environment` template input),
+  `docs/development/reference/distribution.md` (61, 87, 108, 344) and `guides/INSTALL_GUIDE.md:244-246`.
 
 ### Phase 2: fold non-direct `proposal accept`
 
@@ -256,20 +288,11 @@ All phases are options for Planning; none is settled.
 - Turn 1: about 30 files (two raise sites with different fix texts, about 9 guidance, 6 test and 8 docs files) and a
   superseding ADR for `ADR-proposal-acceptance`, not 8 to 10.
 
-### Phase 3: Host-proactive guidance (independent of the deletion; highest perceived value)
+### Phase 3: Host-proactive guidance (moved out in turn 1)
 
-- (a) A direct-mode Host is exempt from writing its own worker and answer envelopes. Open (Q5): full exemption or a
-  lightweight record for context-loss recovery.
-- (b) The Host answers worker questions it can judge (`by: host`) and escalates to the user only for scope, contract
-  or acceptance-criteria changes.
-- (c) Allow inline Planning by the Host in orchestrated mode instead of always a planning-worker. Open (Q6).
-- (d) The accept, land and handoff sequence is restated in about 5 places (`spec-orchestrate` step 4,
-  `spec-review-proposal` step 4 and closing, `spec/references/worktree.md.jinja` §1, `spec-next`
-  workflow-signals, `sdd-proposal` gate rules). Make `spec-review-proposal` its single owner and link from the
-  others; the Host decides the timing; the `needs_recovery`/no-rerun rule stays with the owner.
-- (e) Worker question `context` is written for the Host and kept brief.
-- (f) Relax the UI-shaped request contract (`CAP-DLV-human-interaction` title of at most 40 characters, the
-  one-renderer clause).
+Moved to the follow-up draft `PROP-host-proactive-guidance` (items a to f, former Q5 and Q6): it stands without the
+removal, changes Host behavior and edits passages this proposal's Jinja collapse also edits, so it sequences after
+this proposal's chosen scope and after `PROP-challenger-and-planning-direction-balance`.
 
 ### Phase 4: workflow engine (deferred; likely not worth it)
 
@@ -310,15 +333,13 @@ All phases are options for Planning; none is settled.
 
 ## 5. Open Decisions
 
-Asked in the turn 1 question round (`envelopes/worker-01.yaml`):
+Asked in the turn 1 question round (`envelopes/worker-01.yaml`), options and recommendations in section 7:
 
-- Whether to proceed and with which phases (Q1; options O1 to O4 in section 7).
-- The compatibility policy for the receipt field, the `[execution]` keys and the removed flags (Q3), if Phase 1b runs.
-- The mode name after `cloud-pr` is retired (Q4), if Phase 1 runs.
-- Where Phase 3 goes (it holds Q5 and Q6).
-
-Settled in turn 1 without a question: Q2 by evidence, Q7 and the Phase 4 and optional exclusions as Planning
-decisions (section 7).
+- Scope: whether to proceed and with which phases (Q1).
+- autohub's headless runs and the purpose of plain `accept` (Q2).
+- Compatibility for `[execution]` and `--cloud/--local`, only under full Phase 1b (Q3).
+- Whether to rename `local-orchestrated` (Q4).
+- Whether to add a reversibility fixture test (Q7).
 
 ## 6. Lifecycle & Retirement Criteria
 
@@ -330,47 +351,57 @@ decisions (section 7).
 
 ## 7. Planning assessment (turn 1)
 
-### Recommendation on Q1: partial go (O3)
+Reviewed by `envelopes/challenger-01.yaml` (round 1, two lenses); its folded findings are reflected here and in
+section 4.
 
-Do Phases 1 and 1b as one spec; drop Phase 2; move Phase 3 to its own proposal; exclude Phase 4 and the optional
-trim. Choose O2 (correctness only) instead if a medium-effort Development for a low-priority clarity gain is not worth
-it now. Under every option except O1, the false autohub claims in `ARCH-04-1-ecosystem-boundaries` are fixed.
+### Recommendation on Q1: partial go, O3b (Phase 1 with 1b-lite)
 
-| Option | Scope | Benefit | Cost | Risk |
+Phase 1 carries the whole token saving and the clarity gain; full Phase 1b saves no local tokens and carries all the
+consumer churn (one receipt rewrite per consumer, the Q3 choice, a partial supersession of
+`ADR-configuration-language-and-rendering`). 1b-lite keeps the clean spec bundle and the halved guidance tests
+without touching a published contract. Choose O2 if a medium-effort Development for a low-priority clarity gain is
+not worth it now. The `ARCH-04-1-ecosystem-boundaries` correction is the one target every go option shares and is
+already drafted in `target-docs.md`.
+
+| Option | Scope | Benefit (net of text kept) | Cost | Risk |
 | --- | --- | --- | --- | --- |
-| O1 no-go | Reject | No churn | None; the false architecture claims stay unless fixed separately | The dead render dimension keeps doubling 39 guidance tests |
-| O2 correctness only | Fix the stale autohub and ecosystem rows in `ARCH-04-1-ecosystem-boundaries` | The Living Spec stops asserting false behavior | 1 to 2 documents, no ADR | None material |
-| O3 partial go (recommended) | O2 plus Phases 1 and 1b | About 100 to 300 tokens per task; the cloud render, used by no consumer, and about 62 split tests go; one actor model | About 60 to 90 files, one new ADR, one receipt diff per consumer at its next pin bump | Losing the only owner statement for retry caps and the docs write lock; overlap with concurrent proposals |
-| O4 as drafted | O3 plus Phase 2 | One acceptance command fewer | O3 plus about 30 files and a superseding ADR | Rewrites a working, tested acceptance path for little gain |
+| O1 no-go | Reject | No churn | None; the false `ARCH-04-1-ecosystem-boundaries` rows stay unless fixed separately | The unused cloud branches keep doubling 39 guidance tests |
+| O2 correctness only | The `ARCH-04-1-ecosystem-boundaries` rows in `target-docs.md` | The Living Spec stops asserting false autohub behavior | 1 document, no ADR | None material |
+| O3a Phase 1 only | O2 plus retiring `cloud-pr`, the Cloud Agent and runner text in docs, guidance, workflows and catalog | About 110-180 words fewer per `sdd-spec-feature.md` read and about 40-60 per `sdd-session-feature.md` read (about 100-250 tokens, estimated); one actor model | About 45-60 files, one new ADR, in-place repairs to four ADRs | Text-only change read by live autohub runs (Q2); concurrent-proposal overlap |
+| O3b Phase 1 with 1b-lite (recommended) | O3a plus collapsing the 15 Jinja branches and de-parametrizing the cloud guidance tests | O3a plus 9 plain Markdown files and about 39 tests de-parametrized; no consumer-visible change | O3a plus about 30 bundle and test files | As O3a |
+| O3 Phase 1 with full 1b | O3a plus removing the selector, flags, keys and receipt field | O3b plus about 93 code lines and about 23 dist tests removed | O3b plus about 15 code files, partial supersession of `ADR-configuration-language-and-rendering`, one receipt change per consumer at its next pin bump, Q3 | Strict readers; consumer CI `sync --locked` until the pin-bump sync is committed |
+| O4 as drafted | O3 plus Phase 2 | One Planning acceptance command fewer | O3 plus about 30 files and a superseding ADR | Rewrites a working, tested acceptance path that autohub runs may use (Q2) |
+
+Word ranges are measured with `wc -w` on the managed files (evidence material, section 7) net of the sentences
+section 4 keeps; tokens per task are an estimate (read frequency and ratio unverified).
 
 ### Per phase
 
 | Phase | Verdict | Reason |
 | --- | --- | --- |
-| 1 documents and guidance | Go | Clarity and the only real token saving; the text local and autohub agents read is unconditional Markdown. Needs a new ADR retiring `cloud-pr` and the Cloud Agent role (no ADR decided the mode taxonomy) and wording repairs to five ADRs. Keep one Host sentence owning the docs-reflection-to-merge serialization and retry caps, and keep the catalog playbooks' "unattended run stops at the decision round" boundary, which also protects scheduled local runs |
-| 1b code | Go, with Q3 | Maintenance, not tokens: the cloud render is unused by every consumer. The strict readers make compatibility a real decision, and dropping the selector supersedes `ADR-configuration-language-and-rendering` in part |
-| 2 fold plain `accept` | Drop | About 30 files and an ADR supersession to remove a working path; keep plain `accept` and only reword its "`cloud-pr` route" label in Phase 1 |
-| 3 Host-proactive guidance | Own proposal | Independent of the removal, changes Host behavior, and shares `planning.md`, `CAP-DLV-proposal-planning` and `CAP-DLV-delivery-workflows` with `PROP-challenger-and-planning-direction-balance`; sequence it after that proposal |
+| 1 documents and guidance | Go | The text local and autohub agents read is unconditional Markdown; corrections from round 1 are in section 4 |
+| 1b code | 1b-lite; full 1b only with a reason to drop the selector | The cloud render is unused by every consumer, but the selector is also a generic template input (`CAP-DIST-manifest-spec:265`) and removing it changes strict published readers |
+| 2 fold plain `accept` | Drop | About 30 files and an ADR supersession; plain `accept` may still be autohub's route (Q2) |
+| 3 Host-proactive guidance | Moved | `PROP-host-proactive-guidance` |
 | 4 workflow engine | Exclude | A rewrite of logic local work uses (retry caps, `merged`, `lint-ci-clean`) |
-| Optional shared adapter | Exclude | 1,074 lines unrelated to Host topology; a separate concern |
+| Optional shared adapter | Exclude | 1,074 lines unrelated to Host topology |
 
 ### Planning decisions
 
-- Q2 is settled by evidence: autohub's Codex dispatch continues, renders `local` and starts agents from the
-  repository instructions (`/spec`), so the removal needs no autohub-side change and autohub is out of scope.
-- Q7: no fixture test. The repository adds a check only for a concrete failure (AGENTS.md Guardrails); the retiring
-  ADR states the five section 3.6 invariants instead.
+- Development acceptance item (any go option beyond O2): audit the reworded guidance once against section 3.6
+  invariants 1 and 2 and record the result in the final change report; no new test unless Q7 says so.
 - Before/after outcome: the baseline is the word counts in the evidence material, section 7; a development worker
-  reproduces the after side on the same managed files.
-- Rule drafts and `target-docs.md` are written after Q1 is answered, since every target depends on the chosen scope.
+  reproduces the after side with `wc -w` on the same managed files.
+- Remaining targets and rule drafts are written when the scope answer folds; `target-docs.md` holds the shared
+  `ARCH-04-1-ecosystem-boundaries` correction now.
 
 ### Overlap with concurrent proposals
 
 - `PROP-challenger-and-planning-direction-balance` edits none of the 9 Jinja files, workflows, `spec-orchestrate`,
-  `spec-review-proposal` or `spec-next`; O3 shares only `CAP-DLV-delivery-workflows`, `CAP-DLV-proposal-planning`
-  (the cloud-pr acceptance wording) and the spec guidance test directory with it. Phase 3c would also share
-  `planning.md`.
+  `spec-review-proposal` or `spec-next`; this proposal shares `CAP-DLV-delivery-workflows`, `CAP-DLV-proposal-planning`
+  (the cloud-pr acceptance wording) and the spec guidance test directory with it. `PROP-host-proactive-guidance`
+  would also share `planning.md`.
 - On main, commit `0ddb5044c` (after this branch's base) split `PROP-area-status-and-volatile-remarks` into an
   area-status rollup draft and a volatile-remarks store draft; both own all of `packages/devkit-spec/src/devkit_spec/`.
   The overlap is path-level and unverified at file level.
-- A `local-orchestrated` rename (Q4) touches about 18 docs and 16 bundle and test files, widening the conflict surface.
+- Renaming `local-orchestrated` (Q4) touches about 18 docs and 16 bundle and test files, widening the conflict surface.
