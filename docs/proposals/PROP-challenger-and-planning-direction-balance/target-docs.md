@@ -25,7 +25,7 @@ This document defines the target blueprint of the Living Spec changes proposal P
 The direction axes named below are structural coherence and retired complexity, reversibility and lock-in cost, and
 recurring cost against immediate cost. "Evidence observable now" is evidence that the cheaper option itself creates or
 keeps the later cost: a repeated patch, a recorded pending requirement or `[planned]` rule, a documented recurring
-cost, or a surface whose later change cannot be undone locally (the `activity-effort` list: a release, a
+cost, a second statement of one fact or rule that the cheaper option itself creates, or a surface whose later change cannot be undone locally (the `activity-effort` list: a release, a
 persisted-data migration, deletion of user data, a contract with external consumers). A new spec-skill reference,
 `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/direction-axes.md`, owns both definitions and the meaning of "better";
 `references/planning.md` and `roles/challenger.md` cite it.
@@ -33,7 +33,7 @@ persisted-data migration, deletion of user data, a contract with external consum
 ### `CAP-DLV-proposal-planning`
 
 Replaces the rule `CAP-DLV-proposal-planning#divergence-routing`; on landing the replacement takes the name
-**Divergence routing** so the rule ID stays. Adds two rules after it.
+**Divergence routing** so the rule ID stays. Adds three rules after it.
 
 - **Direction-weighed divergence routing**: Replaces **Divergence routing**. WHEN `moonshot` returns, the Planning
   runner MUST route each divergence of each returned design and each returned idea from the Planning design by its
@@ -49,8 +49,13 @@ Replaces the rule `CAP-DLV-proposal-planning#divergence-routing`; on landing the
   diverge so that the option cheaper now is worse on a direction axis with evidence observable now, and the
   proposal's stated drivers and the user's settled decisions do not rank them, the Planning runner MUST put the
   choice to the user in the question round as a question titled `Direction tradeoff: <subject>`, stating each
-  option's immediate cost, later cost, reversibility and affected rules with one recommended option; when they rank
-  them, it MUST record a Planning decision naming the deciding driver or decision.
+  option's immediate cost, later cost, reversibility and affected rules with one recommended option.
+  `packages/devkit-spec/tests/integration/bundles/spec/test_planning_citation_guidance.py`
+  Entrypoints: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/planning.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/direction-axes.md`
+- **Ranked tradeoff decision**: WHEN two viable options of a Planning turn diverge so that the option cheaper now is
+  worse on a direction axis with evidence observable now, and the proposal's stated drivers or the user's settled
+  decisions rank them, the Planning runner MUST record the choice as a Planning decision in `proposal.md` naming the
+  deciding driver or decision.
   `packages/devkit-spec/tests/integration/bundles/spec/test_planning_citation_guidance.py`
   Entrypoints: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/planning.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/direction-axes.md`
 - **Minimal and target options**: WHEN a Planning turn compares options at `high` effort, or skips `moonshot` at
@@ -129,8 +134,9 @@ asks the questions in one round; the tradeoff question is one more question of t
 
 - **PADR**: `PADR-bidirectional-planning-criticism` records the direction axes, the evidence rule, the bidirectional
   challenger, the declared-supersession severity, the direction-weighed routing, the tradeoff question and the
-  minimal and target options. It supersedes in part `ADR-brief-only-moonshot-subagent` (the statement that an
-  unblocked better idea becomes a Planning decision); Development adds that ADR's "Superseded in part by" line, which
+  minimal and target options. It supersedes in part `ADR-brief-only-moonshot-subagent` (the statements that only
+  rule-forced and rule-blocked better divergences reach the user and that an unblocked better idea becomes a Planning
+  decision); Development adds that ADR's "Superseded in part by" line, which
   repeats the PADR's statement once handoff promotes it. `ADR-review-loop` keeps one Planning `P1` definition, and
   `ADR-moonshot-design-plus-ideas` keeps its decisions (the divergence classes stay).
 - **Architecture**: no change. `ARCH-04-1-ecosystem-boundaries` names `challenger` only as a read-only support role.

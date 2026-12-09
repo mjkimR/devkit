@@ -142,7 +142,8 @@ deliberate revisions and surfaces direction tradeoffs instead of settling them s
   `review-loop.md` (`challenger-01` #2, #3). `review-loop.md` owns severity; `lens-fan-out.md` owns the lens sets.
 - **PD-3 Evidence rule**: a structural or long-horizon argument counts only with evidence observable now that the
   cheaper option itself creates or keeps the later cost: a repeated patch, a recorded pending requirement or
-  `[planned]` rule, a documented recurring cost, or a surface whose later change cannot be undone locally, reusing the
+  `[planned]` rule, a documented recurring cost, a second statement of one fact or rule that the cheaper option itself
+  creates (`challenger-02` #2), or a surface whose later change cannot be undone locally, reusing the
   `activity-effort` list (a release, a persisted-data migration, deletion of user data, a contract with external
   consumers). Touching a document contract or an accepted decision alone is no evidence (`challenger-01` #4). It
   applies to arguments for more scope and against a minimal change alike.
@@ -159,7 +160,9 @@ deliberate revisions and surfaces direction tradeoffs instead of settling them s
   deciding driver (`challenger-01` #8, #11). "Better" in divergence routing means meeting the goal, a success outcome
   or a settled decision better, or winning on an axis, with evidence and no failed acceptance criterion
   (`challenger-01` #7); an unblocked better divergence the tradeoff rule does not catch stays a Planning decision.
-  This supersedes in part `ADR-brief-only-moonshot-subagent` (`challenger-01` #1); who may answer the question under
+  This supersedes in part `ADR-brief-only-moonshot-subagent`: both its statement that only rule-forced and
+  rule-blocked better divergences reach the user and its statement that an unblocked better idea becomes a Planning
+  decision (`challenger-01` #1, `challenger-02` #1); who may answer the question under
   `plan-accept = "auto"` is question q2.
 - **PD-6 Minimal and target options**: when Planning compares options at `high`, or skips `moonshot` at `medium` or
   `high`, and an axis is at stake with evidence, the runner's own compared options include the minimal change and the
@@ -213,7 +216,7 @@ handoff promotes the PADR.
   assets, and keeps `planning.md` under the 12,288-byte limit.
 - After the edits, `uv run devkit sync` updates `.devkit/managed/` and the projected agent files; `uv run devkit sync
   --check` exits `0`.
-- Living Spec: write the five rule drafts of `target-docs.md` into `CAP-DLV-proposal-planning`,
+- Living Spec: write the six rule drafts of `target-docs.md` into `CAP-DLV-proposal-planning`,
   `CAP-DLV-delivery-workflows`, `CAP-DLV-delivery-roles` and `CAP-DLV-idea-discovery`.
 - Verification: lint, type checks, `just test-affected`, `uv run devkit sync --check` and `uv run devkit rules check`.
 

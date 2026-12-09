@@ -52,7 +52,7 @@ with bundle self-containment.
   and the challenger role cite it.
 - A structural or long-horizon argument counts only with evidence observable now that the cheaper option itself
   creates or keeps the later cost: a repeated patch, a recorded pending requirement or planned rule, a documented
-  recurring cost, or a surface whose later change cannot be undone locally (a release, a persisted-data migration,
+  recurring cost, a second statement of one fact or rule that the cheaper option itself creates, or a surface whose later change cannot be undone locally (a release, a persisted-data migration,
   deletion of user data, a contract with external consumers). It applies to arguments for more scope and against a
   minimal change alike.
 - The challenger tests both unbacked complexity and an under-scoped change, and recommends the simplest change that
@@ -68,19 +68,21 @@ with bundle self-containment.
   draft for `CAP-DLV-proposal-planning` (MUST)
 - When two viable options diverge so that the cheaper one now is worse on a direction axis with evidence, and the
   proposal's stated drivers and the user's settled decisions do not rank them, the Planning runner asks the user a
-  question titled `Direction tradeoff: ...`; otherwise it records a Planning decision naming the deciding driver. →
-  the **Direction tradeoff question** draft for `CAP-DLV-proposal-planning` (MUST)
+  question titled `Direction tradeoff: ...`. → the **Direction tradeoff question** draft for
+  `CAP-DLV-proposal-planning` (MUST)
+- When the stated drivers or settled decisions rank such options, the runner records a Planning decision naming the
+  deciding driver or decision. → the **Ranked tradeoff decision** draft for `CAP-DLV-proposal-planning` (MUST)
 - When Planning compares options at `high`, or skips `moonshot` at `medium` or `high`, and a direction axis is at
   stake with evidence, the minimal change and the target-structure option are among the runner's own compared
   options, never presented as `moonshot` designs. → the **Minimal and target options** draft for
   `CAP-DLV-proposal-planning` (MUST)
 
-Supersedes in part `ADR-brief-only-moonshot-subagent`: the statement that an unblocked better idea becomes a Planning decision.
+Supersedes in part `ADR-brief-only-moonshot-subagent`: the statements that only rule-forced and rule-blocked better divergences reach the user and that an unblocked better idea becomes a Planning decision.
 
 The replacement keeps that ADR's drivers: the tradeoff question is one more question of the existing round, with no
 gate, dial or ledger, and its options are the two compared options rather than the keep-the-rule, exception or ADR
-revision choices that its option D5 found empty for an unblocked idea. An unblocked better divergence that costs no
-more now and loses on no axis, or that the stated drivers rank, still becomes a Planning decision.
+revision choices that its option D5 found empty for an unblocked idea. An unblocked better divergence the tradeoff
+question does not catch still becomes a Planning decision.
 `ADR-moonshot-design-plus-ideas` keeps its decisions: the divergence classes stay.
 
 ## 5. Consequences
