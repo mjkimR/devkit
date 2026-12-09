@@ -2,7 +2,7 @@
 id: PROP-area-status-rollup-and-adr-traces
 title: Computed Area Status Rollup and ADR Outcome Traces
 summary: "Adds a read-only computed `devkit docs area` rollup and an ADR Decision Outcome trace parser with a non-blocking stale-planned-trace hygiene notice."
-status: reviewing                     # draft | reviewing | accepted
+status: accepted                     # draft | reviewing | accepted
 created_at: 2026-12-09
 target_area: capabilities/documents/
 priority: medium                      # critical | high | medium | low
