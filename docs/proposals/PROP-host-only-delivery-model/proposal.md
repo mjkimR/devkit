@@ -2,7 +2,7 @@
 id: PROP-host-only-delivery-model
 title: Retire the Host-less pipeline topology
 summary: Retire the Host-less pipeline (cloud-pr) topology from devkit guidance, architecture and code so every delivery assumes a Host, keeping the invariants that let a Host-in-the-cloud setup resume a run from committed records.
-status: draft                         # draft | reviewing | accepted
+status: reviewing                     # draft | reviewing | accepted
 created_at: 2026-12-08
 target_area: delivery/
 priority: low                         # critical | high | medium | low
