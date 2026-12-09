@@ -69,10 +69,12 @@ cuts repeated text without weakening recovery from committed records.
 
 ### Sequencing
 
-- After `PROP-challenger-and-planning-direction-balance`, which also edits `skills/spec/references/planning.md`,
-  `CAP-DLV-proposal-planning` and `CAP-DLV-delivery-workflows`.
+- `SPEC-challenger-and-planning-direction-balance` has landed and changed `skills/spec/references/planning.md`
+  (lines 29-37), `CAP-DLV-proposal-planning` and `CAP-DLV-delivery-workflows`; read the landed text, not the older
+  step numbering (rechecked in `PROP-host-only-delivery-model` Planning turn 2).
 - After the chosen scope of `PROP-host-only-delivery-model`: item (d) edits `spec-review-proposal` step 4 and the
-  `spec-next` workflow-signals passage, which that proposal's Jinja collapse also edits.
+  `spec-next` workflow-signals passage, which that proposal's Phase 1 and Jinja collapse also edit; item (d) also
+  meets that proposal's restatement of `accept-plan` as the single Planning route.
 
 ### Risks
 
