@@ -1,0 +1,10 @@
+kind: feedback
+stage: collect-feedback
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-09T04:33:44.130248Z'
+status: completed
+summary: 'Swept the first Planning turn (scouts, moonshot, three challenger rounds, folds). One candidate weighed: planning.md names ''devkit spec proposal new --with-target-docs'' as the target-docs scaffold, which an existing draft cannot run; the blueprint was written from the scaffold source without blocking, matching the dismissal reason of FB-feedback-record-no-scaffold-command, so not recorded. Stale draft facts were caught by the planned head-pinned recheck, not a defect. Moonshot lacked-context divergences rest on facts the Living Spec holds.'
+findings: []
+checks:
+  swept: PASS recorded=0 duplicates=0
