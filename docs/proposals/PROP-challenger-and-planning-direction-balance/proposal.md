@@ -153,7 +153,7 @@ deliberate revisions and surfaces direction tradeoffs instead of settling them s
   left contradicting or undeclared, `P2` where the superseded decision's recorded drivers are left unanswered, `P3`
   with `Decision needed:` where only the user's tradeoff choice remains (`challenger-01` #5, #6, #10).
   `review-loop.md` section 3 holds it in its Planning `P1` cell plus one sentence below the table.
-- **PD-5 Tradeoff question**: when two viable options diverge so that the one cheaper now is worse on a direction axis
+- **PD-5 Tradeoff question**: when two viable options, neither of which a rule forces or blocks, diverge so that the one cheaper now is worse on a direction axis
   with evidence, and the proposal's stated drivers and the user's settled decisions do not rank them, the runner asks
   the user in the step 4 round with a question titled `Direction tradeoff: <subject>` (immediate cost, later cost,
   reversibility, affected rules, one recommendation); when they rank them, it records a Planning decision naming the
@@ -216,7 +216,7 @@ handoff promotes the PADR.
   assets, and keeps `planning.md` under the 12,288-byte limit.
 - After the edits, `uv run devkit sync` updates `.devkit/managed/` and the projected agent files; `uv run devkit sync
   --check` exits `0`.
-- Living Spec: write the six rule drafts of `target-docs.md` into `CAP-DLV-proposal-planning`,
+- Living Spec: write the seven rule drafts (one replacement, six additions) of `target-docs.md` into `CAP-DLV-proposal-planning`,
   `CAP-DLV-delivery-workflows`, `CAP-DLV-delivery-roles` and `CAP-DLV-idea-discovery`.
 - Verification: lint, type checks, `just test-affected`, `uv run devkit sync --check` and `uv run devkit rules check`.
 

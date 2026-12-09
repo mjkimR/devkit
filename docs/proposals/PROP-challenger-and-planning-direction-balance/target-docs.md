@@ -45,14 +45,15 @@ Replaces the rule `CAP-DLV-proposal-planning#divergence-routing`; on landing the
   criterion. A lacked-context divergence resting on a fact the Living Spec does not hold SHOULD also become feedback in
   the run's feedback sweep. `packages/devkit-spec/tests/integration/bundles/spec/test_planning_citation_guidance.py`
   Entrypoints: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/planning.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/direction-axes.md`
-- **Direction tradeoff question**: WHEN two viable options of a Planning turn, a `moonshot` divergence included,
-  diverge so that the option cheaper now is worse on a direction axis with evidence observable now, and the
+- **Direction tradeoff question**: WHEN two viable options of a Planning turn, neither of which a rule forces or
+  blocks and a `moonshot` divergence included, diverge so that the option cheaper now is worse on a direction axis with evidence observable now, and the
   proposal's stated drivers and the user's settled decisions do not rank them, the Planning runner MUST put the
   choice to the user in the question round as a question titled `Direction tradeoff: <subject>`, stating each
   option's immediate cost, later cost, reversibility and affected rules with one recommended option.
   `packages/devkit-spec/tests/integration/bundles/spec/test_planning_citation_guidance.py`
   Entrypoints: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/planning.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/direction-axes.md`
-- **Ranked tradeoff decision**: WHEN two viable options of a Planning turn diverge so that the option cheaper now is
+- **Ranked tradeoff decision**: WHEN two viable options of a Planning turn, neither of which a rule forces or blocks,
+  diverge so that the option cheaper now is
   worse on a direction axis with evidence observable now, and the proposal's stated drivers or the user's settled
   decisions rank them, the Planning runner MUST record the choice as a Planning decision in `proposal.md` naming the
   deciding driver or decision.

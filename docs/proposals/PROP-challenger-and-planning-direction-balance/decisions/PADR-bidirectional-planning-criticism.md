@@ -66,11 +66,11 @@ with bundle self-containment.
 - A divergence is better when, with evidence, it meets the goal, a success outcome or a settled decision better or
   wins on a direction axis, and fails no agreed acceptance criterion. → the **Direction-weighed divergence routing**
   draft for `CAP-DLV-proposal-planning` (MUST)
-- When two viable options diverge so that the cheaper one now is worse on a direction axis with evidence, and the
+- When two viable options, neither of which a rule forces or blocks, diverge so that the cheaper one now is worse on a direction axis with evidence, and the
   proposal's stated drivers and the user's settled decisions do not rank them, the Planning runner asks the user a
   question titled `Direction tradeoff: ...`. → the **Direction tradeoff question** draft for
   `CAP-DLV-proposal-planning` (MUST)
-- When the stated drivers or settled decisions rank such options, the runner records a Planning decision naming the
+- When the stated drivers or settled decisions rank such options (neither forced or blocked by a rule), the runner records a Planning decision naming the
   deciding driver or decision. → the **Ranked tradeoff decision** draft for `CAP-DLV-proposal-planning` (MUST)
 - When Planning compares options at `high`, or skips `moonshot` at `medium` or `high`, and a direction axis is at
   stake with evidence, the minimal change and the target-structure option are among the runner's own compared
