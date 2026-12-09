@@ -53,15 +53,17 @@ The real axis is not cloud versus local but **Host present versus Host absent**:
   approvals and explicit user requests.
 
 Hypothesis: devkit can assume a Host in every delivery. Removing the Host-less topology makes the delivery model
-clearer, saves about 100 to 300 tokens of Host-less-only text per task (turn 1 measurement; the discussion estimated
-400 to 800 by counting exception, merge and lint text local work needs), and removes one render dimension that no
-consumer uses. The intent is that a future pipeline stays possible by starting a Host inside the cloud task
+clearer, saves about 80 to 100 words per spec workflow read and 40 to 60 per session workflow read net of the text
+kept (about 60 to 150 tokens per task, estimated; the discussion estimated 400 to 800 by counting exception, merge and
+lint text local work needs), and removes one render dimension that no consumer uses. The intent is that a future pipeline stays possible by starting a Host inside the cloud task
 (section 3.6); the invariants listed there are a stated intent, not a property any check guarantees (Q7).
 
 Overall assessment: the status quo causes no runtime defects, but `ARCH-04-1-ecosystem-boundaries` asserts autohub
-behavior that is false. Removal is about clarity, a small per-task token saving and one dead render dimension fewer.
-Turn 1 recommendation (section 7): Phase 1 with a contract-neutral "1b-lite", Phase 2 dropped, Phase 3 moved to
-`PROP-host-proactive-guidance`, Phase 4 and the optional trim excluded.
+behavior that is false. Removal is about clarity, a small per-task token saving and one unused render dimension fewer.
+Turn 1 recommendation (section 7): a minimal partial go (O2, the correctness repair only); Phase 1 (O3a) only if the
+owner values a single actor model in the documents enough to fund a medium Development; Phase 2 dropped; Phase 3
+moved to `PROP-host-proactive-guidance`; Phase 1b, Phase 4 and the optional trim excluded unless the owner chooses
+them.
 
 ## 2. Technical Spike Questions
 
@@ -71,10 +73,10 @@ Turn 1 recommendation (section 7): Phase 1 with a contract-neutral "1b-lite", Ph
   "Follow the repository instructions" and its `AGENTS.md` devkit block says start with `/spec`. Still open: whether
   devkit keeps supporting those headless runs, which decides plain `accept`'s purpose and a topology-neutral
   "missing approval is never approval to act" sentence (section 7).
-- **Q3 (compatibility)**: for existing receipts carrying `execution_environment`, `config.local.toml` `[execution]`
-  keys and the `--cloud/--local` flags: reject with an advisory code, or ignore with a notice?
-- **Q4 (mode name)**: rename `local-orchestrated` to `orchestrated` (recommended; matches existing orchestration
-  vocabulary) or `delegated` (pairs with `direct`)?
+- **Q3 (compatibility, full Phase 1b only)**: for `config.local.toml` `[execution]` keys and the `--cloud/--local`
+  flags: deprecated no-op with a notice, rejection with an advisory code, or plain removal? The receipt path is settled
+  in turn 1 (section 4): the reader tolerates and ignores `execution_environment`; rejecting it is infeasible.
+- **Q4 (mode name)**: keep `local-orchestrated`, or rename it to `orchestrated` or `delegated`? Asked in turn 1.
 - **Q5, Q6 (Phase 3a, 3c)**: moved with Phase 3 to `PROP-host-proactive-guidance` in turn 1.
 - **Q7 (reversibility)**: is one fixture test of a scripted Host pausing and resuming through a fake user channel
   worth adding to guard the invariants in section 3.6? Asked in turn 1 (section 7).
@@ -151,7 +153,7 @@ Spec bundle root: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/`.
   `packages/devkit-catalog/src/devkit_catalog/maintenance/bundle/playbooks/` (`review-refactor`, `performance-pass`,
   `test-management` `SKILL.md`): "unattended run stops at the decision round".
   `test-management/references/execution.md` §3 "Cloud PR example without an active Host" is about consumer CI; it
-  may stay, shortened. Also `packages/devkit-catalog/README.md:144`.
+  stays unchanged (turn 1, section 4). Also `packages/devkit-catalog/README.md:144`.
 
 ### 3.4 Normative sources
 
@@ -173,7 +175,8 @@ Spec bundle root: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/`.
   `worker-records.md` §1-§2; lines 463-464 are runner-check rows); recovery (lines 96-106, not direct-mode specific).
 - (turn 1) Also: `CAP-DLV-project-policy` (79, 262), `CAP-HARN-agent-guidance:79`, `CAP-DLV-delivery-workflows:510`,
   `CAP-DLV-delivery-roles:239`, `CAP-DIST-agent-projections:51`, `CAP-DIST-sync-and-transactions` (97, 574-608),
-  `ADR-configuration-language-and-rendering` (22, 31, 211), `ADR-delivery-classification:186`.
+  `ADR-configuration-language-and-rendering` (decision clauses 104-105, 112, 146-172; turn 1 round 1),
+  `ADR-delivery-classification:186`.
 - `CAP-DLV-test-management` rule 14 "Cloud example" (line 75), a MUST through
   `ADR-verification-execution-ownership`.
 - Code: non-direct `devkit spec proposal accept` in
@@ -189,7 +192,8 @@ Spec bundle root: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/`.
 - `devkit get-context` output carries no cloud text; rendered skills carry about 200 words. Workflow files are the
   main load: 10 to 35 percent of their text is runner, exception, merge or cloud text. Turn 1: only part of it is
   Host-less-only (`sdd-spec-feature.md` 133 of 1405 words in "Optional review feedback breakpoint" and "Runner
-  notes"; `sdd-session-feature.md` about 40 to 60 of 1156), about 100 to 300 tokens per task. The local render
+  notes", about 80 to 100 net of the sentences section 4 keeps; `sdd-session-feature.md` about 40 to 60 of 1156),
+  about 60 to 150 tokens per task (estimated). The local render
   already omits every Jinja cloud branch, so collapsing them saves no local tokens.
 - Turn 1: 62 test functions (about 1,054 body lines in 24 files; 39 spec guidance tests parametrized over `local`
   and `cloud`) cover the two-mode split, for example
@@ -272,8 +276,10 @@ corrections below.
   - Open (Q3): `[execution]` keys and `--cloud/--local`: deprecated no-op with a notice, rejection with an advisory
     code, or plain removal.
 - 1b-lite (turn 1 option): the spec bundle stops branching on `execution.environment`; the devkit-dist selector, the
-  flags, the `[execution]` keys and the receipt field stay as a generic template input. No compatibility change, no
-  Q3, and `ADR-configuration-language-and-rendering` stays in force.
+  flags, the `[execution]` keys and the receipt field stay as a generic template input. No consumer compatibility
+  change and no Q3, but not contract-neutral (round 2): a `--cloud` render then emits the local text, so the
+  cloud-render MUST of `CAP-DIST-content-packages` §1 and its test `test_cloud_guidance.py` must be amended, and the
+  new ADR supersedes `ADR-configuration-language-and-rendering` 166-172 in part.
 - Both: collapse the 15 Jinja branches to the local text and turn the 9 files back into plain Markdown; remove or
   de-parametrize the cloud guidance tests.
 - Targets beyond the draft (turn 1): `CAP-DIST-content-packages` §1 (a MUST naming `test_cloud_guidance.py`),
@@ -324,8 +330,8 @@ this proposal's chosen scope and after `PROP-challenger-and-planning-direction-b
 
 ### Risks
 
-- Sibling repositories or autohub depending on a removed flag or receipt field break unless Q3 is answered with a
-  compatible path.
+- Under full Phase 1b, scripts or personal configs passing a removed flag or `[execution]` key break unless Q3 keeps a
+  compatible path; receipts carrying the field stay readable by the settled tolerant reader.
 - autohub's Codex dispatch, if it continues, loses its cloud-specific guidance until its prompt changes (Q2).
 - Dropping invariants in section 3.6 would make a later pipeline costly to restore.
 - Phase 3 changes Host behavior, not only text; it needs its own evaluation.
@@ -351,36 +357,38 @@ Asked in the turn 1 question round (`envelopes/worker-01.yaml`), options and rec
 
 ## 7. Planning assessment (turn 1)
 
-Reviewed by `envelopes/challenger-01.yaml` (round 1, two lenses); its folded findings are reflected here and in
-section 4.
+Reviewed by `envelopes/challenger-01.yaml` (round 1, two lenses) and `challenger-02.yaml` (round 2); their folded
+findings are reflected here and in section 4.
 
-### Recommendation on Q1: partial go, O3b (Phase 1 with 1b-lite)
+### Recommendation on Q1: minimal partial go (O2)
 
-Phase 1 carries the whole token saving and the clarity gain; full Phase 1b saves no local tokens and carries all the
-consumer churn (one receipt rewrite per consumer, the Q3 choice, a partial supersession of
-`ADR-configuration-language-and-rendering`). 1b-lite keeps the clean spec bundle and the halved guidance tests
-without touching a published contract. Choose O2 if a medium-effort Development for a low-priority clarity gain is
-not worth it now. The `ARCH-04-1-ecosystem-boundaries` correction is the one target every go option shares and is
-already drafted in `target-docs.md`.
+The measured gain is small: about 80 to 100 words per spec workflow read and 40 to 60 per session workflow read net
+of the text kept (about 60 to 150 tokens per task, estimated), and the status quo has no runtime defect. The one
+defect is the false autohub rows in `ARCH-04-1-ecosystem-boundaries`, drafted in `target-docs.md`; O2 fixes it in one
+document without an ADR. Choose O3a instead if a single actor model in the architecture, capabilities and guidance is
+worth a medium Development of about 45 to 60 files and one new ADR to you; it is the largest contract-neutral option.
+O3b adds a spec bundle without Jinja branches and about 39 de-parametrized tests, at the price of amending a
+capability MUST. O1 leaves the false rows in place.
 
 | Option | Scope | Benefit (net of text kept) | Cost | Risk |
 | --- | --- | --- | --- | --- |
-| O1 no-go | Reject | No churn | None; the false `ARCH-04-1-ecosystem-boundaries` rows stay unless fixed separately | The unused cloud branches keep doubling 39 guidance tests |
-| O2 correctness only | The `ARCH-04-1-ecosystem-boundaries` rows in `target-docs.md` | The Living Spec stops asserting false autohub behavior | 1 document, no ADR | None material |
-| O3a Phase 1 only | O2 plus retiring `cloud-pr`, the Cloud Agent and runner text in docs, guidance, workflows and catalog | About 110-180 words fewer per `sdd-spec-feature.md` read and about 40-60 per `sdd-session-feature.md` read (about 100-250 tokens, estimated); one actor model | About 45-60 files, one new ADR, in-place repairs to four ADRs | Text-only change read by live autohub runs (Q2); concurrent-proposal overlap |
-| O3b Phase 1 with 1b-lite (recommended) | O3a plus collapsing the 15 Jinja branches and de-parametrizing the cloud guidance tests | O3a plus 9 plain Markdown files and about 39 tests de-parametrized; no consumer-visible change | O3a plus about 30 bundle and test files | As O3a |
-| O3 Phase 1 with full 1b | O3a plus removing the selector, flags, keys and receipt field | O3b plus about 93 code lines and about 23 dist tests removed | O3b plus about 15 code files, partial supersession of `ADR-configuration-language-and-rendering`, one receipt change per consumer at its next pin bump, Q3 | Strict readers; consumer CI `sync --locked` until the pin-bump sync is committed |
+| O1 no-go | Reject | No churn | None | The false `ARCH-04-1-ecosystem-boundaries` rows stay unless fixed separately |
+| O2 correctness only (recommended) | The `ARCH-04-1-ecosystem-boundaries` rows in `target-docs.md` | The Living Spec stops asserting false autohub behavior | 1 document, no ADR; dev effort low | None material |
+| O3a Phase 1 | O2 plus retiring `cloud-pr`, the Cloud Agent and runner text in docs, guidance, workflows and catalog; the 15 Jinja cloud branches stay, so the cloud render still meets `CAP-DIST-content-packages` §1 | About 80-100 words fewer per `sdd-spec-feature.md` read and 40-60 per `sdd-session-feature.md` read (about 60-150 tokens per task, estimated); one actor model | About 45-60 files, one new ADR, in-place repairs to four ADRs; dev effort medium | Live autohub runs read the changed text (Q2); concurrent-proposal overlap |
+| O3b Phase 1 with 1b-lite | O3a plus collapsing the 15 Jinja branches and de-parametrizing the cloud guidance tests | O3a plus 9 plain Markdown files and about 39 tests de-parametrized; no consumer compatibility change | O3a plus about 30 bundle and test files, an amendment of the `CAP-DIST-content-packages` §1 cloud-render MUST and `test_cloud_guidance.py`, partial supersession of `ADR-configuration-language-and-rendering` 166-172 | A `--cloud` render loses its Host boundary |
+| O3 Phase 1 with full 1b | O3a plus removing the selector, flags, keys and receipt field | O3b plus about 93 code lines and about 23 dist tests removed | O3b plus about 15 code files, broader supersession of `ADR-configuration-language-and-rendering`, one receipt change per consumer at its next pin bump, Q3 | Strict readers; consumer CI `sync --locked` until the pin-bump sync is committed |
 | O4 as drafted | O3 plus Phase 2 | One Planning acceptance command fewer | O3 plus about 30 files and a superseding ADR | Rewrites a working, tested acceptance path that autohub runs may use (Q2) |
 
-Word ranges are measured with `wc -w` on the managed files (evidence material, section 7) net of the sentences
-section 4 keeps; tokens per task are an estimate (read frequency and ratio unverified).
+Word ranges are `wc -w` measurements on the managed files (evidence material, section 7) minus the sentences section
+4 keeps; tokens per task are an estimate (read frequency and ratio unverified).
 
 ### Per phase
 
 | Phase | Verdict | Reason |
 | --- | --- | --- |
-| 1 documents and guidance | Go | The text local and autohub agents read is unconditional Markdown; corrections from round 1 are in section 4 |
-| 1b code | 1b-lite; full 1b only with a reason to drop the selector | The cloud render is unused by every consumer, but the selector is also a generic template input (`CAP-DIST-manifest-spec:265`) and removing it changes strict published readers |
+| `ARCH-04-1-ecosystem-boundaries` correction | Go | The only defect; one document |
+| 1 documents and guidance | Owner's value choice (O3a) | Clarity of the actor model for a small token gain; corrections from round 1 are in section 4 |
+| 1b code | Exclude unless chosen | Saves no local tokens; 1b-lite amends a capability MUST, full 1b changes strict published readers; the selector is also a generic template input (`CAP-DIST-manifest-spec:265`) |
 | 2 fold plain `accept` | Drop | About 30 files and an ADR supersession; plain `accept` may still be autohub's route (Q2) |
 | 3 Host-proactive guidance | Moved | `PROP-host-proactive-guidance` |
 | 4 workflow engine | Exclude | A rewrite of logic local work uses (retry caps, `merged`, `lint-ci-clean`) |

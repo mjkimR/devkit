@@ -13,6 +13,7 @@ boundaries:
   owns:
     - delivery/
     - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/
+    - packages/devkit/src/devkit_agt/features/workflow/
   excludes:
     - docs/decisions/
 task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>
@@ -40,10 +41,11 @@ cuts repeated text without weakening recovery from committed records.
 - **Q1 (direct-mode records)**: does a direct-mode Host get a full exemption from writing its own `worker` and
   `answer` envelopes, or keep a lightweight record for context-loss recovery? Reviewers of the original discussion
   disagreed.
-- **Q2 (inline Planning)**: may the Host plan inline in orchestrated mode instead of always delegating to a
-  `planning-worker`? Guidance contradicts itself today: `spec-orchestrate` says "retain inline Planning"
-  (`packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-orchestrate/SKILL.md.jinja:15`), while
-  `skills/spec/references/planning.md:3` names only the direct-mode Host or a `planning-worker`.
+- **Q2 (proposal Planning by the Host)**: may the Host run proposal Planning itself in orchestrated mode instead of
+  always delegating to a `planning-worker` (`skills/spec/references/planning.md:3` names only the direct-mode Host or
+  a `planning-worker`)? "Inline Planning" in `spec-orchestrate`
+  (`packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-orchestrate/SKILL.md.jinja:15`) is a
+  different activity, the Host's intent agreement for session and spec depth, and is not in question.
 - **Q3 (Host answers)**: which worker questions may the Host answer itself (`by: host`, already allowed for decisions
   within approved scope in `worker-records.md:58`), and which must reach the user (scope, contract or
   acceptance-criteria changes)?
@@ -54,15 +56,16 @@ cuts repeated text without weakening recovery from committed records.
   `CAP-DLV-delivery-workflows` (the worker row near line 483).
 - (b) Host-answered worker questions (Q3); escalate to the user only for scope, contract or acceptance-criteria
   changes.
-- (c) Inline Planning by the Host in orchestrated mode (Q2); resolve the contradiction above either way.
+- (c) Proposal Planning by the Host in orchestrated mode (Q2).
 - (d) One owner for the accept, land and handoff sequence: restated in seven passages, about 828 words
   (`spec-orchestrate` step 4, `spec-review-proposal` step 4 and closing, `skills/spec/references/worktree.md.jinja`
   section 1, `spec-next` workflow-signals "Human gates", `sdd-proposal` gate rules). Make `spec-review-proposal` the
   owner and link from the others; the `needs_recovery`/no-rerun rule stays with the owner.
 - (e) Worker question `context` is written for the Host and kept brief (today "for a reader who has not seen the
   work", `worker-records.md:24`).
-- (f) Relax the UI-shaped request contract in `CAP-DLV-human-interaction` (title of at most 40 characters at line 55;
-  the one-renderer clause at line 27).
+- (f) Relax the UI-shaped request contract in `CAP-DLV-human-interaction` (title of at most 40 characters at line 55,
+  enforced as `TITLE_LIMIT = 40` in `packages/devkit/src/devkit_agt/features/workflow/models/requests.py:17`; the
+  one-renderer clause at line 27).
 
 ### Sequencing
 
