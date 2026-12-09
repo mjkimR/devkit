@@ -57,6 +57,7 @@ graph TD
     PkgSpec -->|Harness dependency| PkgDevkit
     PkgSpec -.->|SDD commands and agent assets| DevTools
     PkgViewer -->|Exact actual-version dependency| PkgDist
+    PkgViewer -.->|Optional docs extra| PkgDocs
     PkgViewer -.->|Local read-only viewer| DevTools
 ```
 
@@ -153,9 +154,13 @@ their selected actual versions (`ADR-selective-package-versions`, `ARCH-07-deplo
   committed under `src/devkit_viewer/static/`. It is an internal tool with no published or vendored library. Node is
   needed only to change the frontend.
 - **Dependencies**: `devkit-core`, `devkit-dist`, `devkit-advisory` and `click`, each direct. It
-  consumes foundation primitives, distribution project support and `devkit.advisory`; it has no dependency on `devkit-docs` or `devkit-spec` code,
-  since the page parses the documents itself.
-- **Contracts**: `CAP-VIEW-repository-viewer`, `ADR-internal-repository-viewer`, `ADR-viewer-without-harness-dependency`.
+  consumes foundation primitives, distribution project support and `devkit.advisory`. The optional extra `docs`
+  (`devkit-viewer[docs]`) adds `devkit-docs`, pinned to its exact version and imported only by the area endpoints for
+  the area status; installing it brings `devkit-agt` with `devkit-docs`, the base wheel does not. The viewer uses the
+  `devkit-docs` area rollup for the area status and no `devkit-spec` code; the page parses every other document
+  itself.
+- **Contracts**: `CAP-VIEW-repository-viewer`, `ADR-internal-repository-viewer`, `ADR-viewer-without-harness-dependency`,
+  `ADR-viewer-area-status-data-path`.
 
 ### 2.7 Opt-in and Example Content Packages
 - **`devkit-adaptive` (`packages/devkit-adaptive`)**: Owns the opt-in `adaptive-dev` bundle and `devkit adaptive assignment` commands. It requires `devkit-docs`, `devkit-dist`, `devkit-advisory`, `devkit-core` and `click` (internal wheels pinned to selected actual versions), and never imports `devkit_spec`.

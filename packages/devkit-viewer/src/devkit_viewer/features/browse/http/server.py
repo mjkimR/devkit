@@ -8,7 +8,12 @@ content through the browser by DNS rebinding; no response carries a CORS header.
 - ``/api/repos/<id>/info``: ``{"repo_id", "default_branch"}``;
 - ``/api/repos/<id>/tree?path=``: ``{"items": [{"name", "path", "type", "size"?}]}`` from the working tree;
 - ``/api/repos/<id>/blob?path=``: ``{"path", "encoding": "base64", "content", "size}`` from the working tree;
-- ``/api/repos/<id>/dashboard-list?path=<section>``: ``{"items": [{"path", "content", "encoding"}], "errors"}``.
+- ``/api/repos/<id>/dashboard-list?path=<section>``: ``{"items": [{"path", "content", "encoding"}], "errors"}``;
+- ``/api/repos/<id>/areas``: ``{"areas": [...]}``, the areas of every namespace;
+- ``/api/repos/<id>/area?name=<AREA>``: the object ``devkit docs area <AREA> --all-namespaces --format json`` prints.
+
+The two area endpoints need the optional extra ``devkit-viewer[docs]``, imported only by their use cases; without it
+they answer ``500 VIEWER_AREA_UNAVAILABLE`` and every other endpoint answers as before.
 
 Any other ``/api/...`` path is ``404 VIEWER_NOT_FOUND``. ``default_branch`` reports the checked-out branch or ``HEAD``
 when detached. The ``ref`` and ``source`` query parameters are ignored. Errors are
@@ -33,6 +38,7 @@ from devkit_core.core.logs import get_logger
 
 from devkit_viewer.features.browse.models.errors import PortInUseError, ReadError, repo_unknown
 from devkit_viewer.features.browse.models.repository import Repository
+from devkit_viewer.features.browse.usecases.area import ListAreasUseCase, ReadAreaUseCase
 from devkit_viewer.features.browse.usecases.read import ListRepositoriesUseCase, ReadRepositoryUseCase
 
 HOST = "127.0.0.1"
@@ -173,6 +179,11 @@ class Handler(BaseHTTPRequestHandler):
         repo = self.server.repositories.get(parts[1])
         if repo is None:
             raise repo_unknown(parts[1])
+        if parts[2] == "areas":
+            return ListAreasUseCase().execute(repo)
+        if parts[2] == "area":
+            names = query.get("name")
+            return ReadAreaUseCase().execute(repo, names[0] if names else None)
         return ReadRepositoryUseCase().execute(
             repo,
             parts[2],

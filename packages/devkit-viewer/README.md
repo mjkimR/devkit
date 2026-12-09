@@ -15,20 +15,40 @@ stay where they are: the viewer records no decision.
 
 The dashboard lists candidate frontmatter per section, then reads the body of every eligible entry and shows all cards in sorted order; a failed body read shows its path and error beside the others. Dashboard sections are not cached; Dashboard Refresh reloads saved changes. Document-index and roadmap results retain their 30-second caches across tab switches. Recursive metadata requests avoid one request per directory.
 
-The tabs are Dashboard, Read, Proposals, Specs, Roadmap and Files. The **Read** tab shows the repository's release
+The tabs are Dashboard, Read, Proposals, Specs, Roadmap, Areas and Files. The **Read** tab shows the repository's release
 handbook alone (`handbook/`, where `handbook/manifest.json` exists) in the remembered or browser language, with a
 note when the snapshot trails `VERSION`; its cold load reads three small files and nothing under `docs/` or `specs/`.
 Without a manifest it says so. Proposals and dashboard cards come from the registered checkout only.
 
 Contract: `CAP-VIEW-repository-viewer`. Decisions: `ADR-internal-repository-viewer` (single host, server and working
-tree), `ADR-release-handbook` (reading tab) and `ADR-viewer-reduction` (the removed book, supersession panel and
-Planning overlay). Command reference:
-[viewer](../../docs/development/reference/viewer.md).
+tree), `ADR-release-handbook` (reading tab), `ADR-viewer-reduction` (the removed book, supersession panel and
+Planning overlay) and `ADR-viewer-area-status-data-path` (the area status through the `docs` extra). Command
+reference: [viewer](../../docs/development/reference/viewer.md).
+
+## Areas tab and the `docs` extra
+
+The **Areas** tab lists the capability areas of every namespace and shows the selected area's status: the object
+`devkit docs area <AREA> --all-namespaces --format json` prints, served by `/api/repos/<id>/areas` and
+`/api/repos/<id>/area?name=<AREA>`. The server computes it in process with the default layer only (no evidence,
+active work or blockers), starts no Git or other process and writes nothing, the document index parse memo included.
+
+The area status needs the optional extra `docs`, which installs `devkit-docs` (and through it `devkit-agt`); the base
+wheel requires neither. Install the viewer with the extra from Git:
+
+```sh
+uv add --dev "devkit-viewer[docs] @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit-viewer"
+```
+
+From a release, use the `viewer-docs` install variant of the release notes instead of `viewer`. Without the extra,
+both area endpoints answer `500 VIEWER_AREA_UNAVAILABLE` naming the extra, and the other tabs work unchanged. The
+counts follow the `devkit-docs` installed with the viewer, so a repository pinning another `devkit-docs` version may
+count differently from its own `devkit docs area`.
 
 ## Layout
 
 - `src/devkit_viewer/features/browse/`: `cli/` exposes the command, `http/` serves read-only routes,
-  `usecases/` selects repositories and reads documents; `repositories/` reads saved
+  `usecases/` selects repositories, reads documents and computes the area status (`area.py`, the only module
+  importing `devkit_docs`, lazily); `repositories/` reads saved
   working-tree files, and `models/` holds repository identity and errors. Models never import repository implementations.
 - `src/devkit_viewer/static/`: the committed app build, a tracked generated artifact (`viewer-assets` in
   `.devkit/generated.toml`). Rebuild it with `just viewer build`; `devkit generated check viewer-assets` refuses a

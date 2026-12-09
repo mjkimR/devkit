@@ -45,13 +45,17 @@ GET /api/repos/<id>/tree?path=<dir>         {"items": [{"name", "path", "type": 
 GET /api/repos/<id>/tree?path=<dir>&recursive=true  {"items": [...descendant metadata...] }
 GET /api/repos/<id>/dashboard-list?path=<section>  {"items": [{"path", "content", "encoding": "utf-8"}], "errors": []}
 GET /api/repos/<id>/blob?path=<file>        {"path", "encoding": "base64", "content", "size"}
+GET /api/repos/<id>/areas                   {"areas": ["<area>"]}  (needs devkit-viewer[docs])
+GET /api/repos/<id>/area?name=<AREA>        the object of `devkit docs area <AREA> --all-namespaces --format json`
 error                                       {"error": {"code", "message"}}
 ```
 
 | Code | Status |
 | --- | --- |
 | `VIEWER_REPO_UNKNOWN`, `VIEWER_PATH_NOT_FOUND`, `VIEWER_NOT_FOUND` | 404 |
-| `VIEWER_PATH_INVALID` | 400 |
+| `VIEWER_PATH_INVALID`, `VIEWER_AREA_INVALID` (area without a non-empty `name`) | 400 |
+| `DOCS_AREA_UNKNOWN` (no document carries the area) | 404 |
+| `VIEWER_AREA_UNAVAILABLE` (no `devkit-viewer[docs]`, missing YAML binding or refused index load) | 500 |
 | `VIEWER_HOST_REFUSED` | 403 |
 | `VIEWER_METHOD_NOT_ALLOWED` | 405 |
 
@@ -68,6 +72,13 @@ The **Read** tab (view id `read`, titled "Release handbook") shows the release h
 `VERSION` and one page, nothing under `docs/` or `specs/`. Without a manifest it says so after that one read. The
 header orders the manifest tag against `v<VERSION>` and notes a snapshot behind the repository. The page always opens
 on the Dashboard, and its address keeps only the repository. Contract: `CAP-VIEW-repository-viewer` §4.3.
+
+The **Areas** tab (view id `areas`) lists the capability areas of every namespace and shows the selected area's
+status as `devkit docs area <AREA> --all-namespaces` computes it with the `devkit-docs` installed with the viewer:
+default layer only, a read-only index load, no Git and no file written. It needs the optional extra
+`devkit-viewer[docs]` (release variant `viewer-docs`); without it the tab shows `VIEWER_AREA_UNAVAILABLE` with the
+install forms and the other tabs work. A row's full ID opens the document in Files with "Back to area <name>"; each
+selection and Refresh request the area again, with no cache. Contract: `CAP-VIEW-repository-viewer` §4.6.
 
 ## Frontend
 

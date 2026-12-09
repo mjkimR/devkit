@@ -18,8 +18,7 @@ function repository(): RepositoryDataSource {
 			.filter((file) => file.startsWith(`${path}/`))
 			.map((file) => ({ name: file.split('/').at(-1)!, path: file, type: 'blob' }))
 	});
-	return {
-		info: async () => ({ default_branch: 'main' }),
+	return testSource({
 		tree: vi.fn(async (path: string) => listing(path)),
 		treeRecursive: vi.fn(async (path: string) => listing(path)),
 		blob: vi.fn(async (path: string) => ({ path, content: checkout[path], encoding: 'utf-8' })),
@@ -34,7 +33,7 @@ function repository(): RepositoryDataSource {
 					: [],
 			errors: []
 		}))
-	};
+	});
 }
 
 /**
@@ -115,7 +114,7 @@ describe('SddViewer', () => {
 			[...document.querySelectorAll('.view-rail button')].map((button) =>
 				button.getAttribute('aria-label')
 			)
-		).toEqual(['Dashboard', 'Read', 'Proposals', 'Specs', 'Roadmap', 'Files']);
+		).toEqual(['Dashboard', 'Read', 'Proposals', 'Specs', 'Roadmap', 'Areas', 'Files']);
 	});
 
 	it('labels the reading tab Read with the release handbook title', async () => {
@@ -230,3 +229,85 @@ describe('Files index trigger', () => {
 		}
 	);
 });
+
+describe(
+	'SddViewer area navigation',
+	{ tags: ['CAP-VIEW-repository-viewer#area-navigation'] },
+	() => {
+		const files: Record<string, string> = {
+			'docs/capabilities/CAP-x.md':
+				'---\nid: CAP-x\ntitle: Contract X\nstatus: active\n---\n# Contract X body\n'
+		};
+		function areaSource() {
+			return testSource({
+				tree: vi.fn(async (root: string) => ({
+					items: Object.keys(files)
+						.filter((path) => path.startsWith(`${root}/`))
+						.map((path) => ({ path, name: path.split('/').at(-1)!, type: 'blob' }))
+				})),
+				blob: vi.fn(async (path: string) => ({ path, content: files[path], encoding: 'utf-8' })),
+				areas: vi.fn(async (_signal: AbortSignal) => ({ areas: ['docs', 'viewer'] })),
+				area: vi.fn(async (name: string, _signal: AbortSignal) => ({
+					area: name,
+					summary: {
+						caps: 1,
+						active: 1,
+						planned: 0,
+						rules: 2,
+						planned_rules: 0,
+						partial_rules: 0,
+						docs: 0,
+						adrs: 0,
+						ops: 0
+					},
+					capabilities: [
+						{
+							id: 'CAP-x',
+							status: 'active',
+							path: 'docs/capabilities/CAP-x.md',
+							rules: 2,
+							planned: 0,
+							partial: 0,
+							entrypoints: 1
+						}
+					],
+					documents: [],
+					decisions: [],
+					operations: [],
+					notices: []
+				}))
+			});
+		}
+
+		it('opens a row in Files and Back returns to the same area, requesting it again', async () => {
+			const source = areaSource();
+			render(SddViewer, { dataSource: source, repoId: 'repo' });
+			await fireEvent.click(screen.getByRole('button', { name: 'Areas' }));
+			await fireEvent.click(await screen.findByRole('button', { name: 'viewer' }));
+			await fireEvent.click(await screen.findByRole('button', { name: 'CAP-x' }));
+			await screen.findByRole('heading', { name: 'Contract X body' });
+			expect(screen.getByRole('button', { name: 'Files' }).getAttribute('aria-pressed')).toBe(
+				'true'
+			);
+			expect(source.blob.mock.calls.map(([path]) => path)).toContain('docs/capabilities/CAP-x.md');
+			expect(source.area).toHaveBeenCalledTimes(1);
+			await fireEvent.click(screen.getByRole('button', { name: 'Back to area viewer' }));
+			expect(screen.getByRole('button', { name: 'Areas' }).getAttribute('aria-pressed')).toBe(
+				'true'
+			);
+			await screen.findByRole('button', { name: 'CAP-x' });
+			expect(source.area.mock.calls.map(([name]) => name)).toEqual(['viewer', 'viewer']);
+			const marked = document.querySelector('.entry.active');
+			expect(marked?.textContent).toBe('viewer');
+			expect(screen.queryByRole('button', { name: 'Back to area viewer' })).toBeNull();
+		});
+
+		it('shows no Back to area control for a document opened from Files', async () => {
+			const source = areaSource();
+			render(SddViewer, { dataSource: source, repoId: 'repo' });
+			await openFile('docs/capabilities/CAP-x.md');
+			await screen.findByRole('heading', { name: 'Contract X body' });
+			expect(screen.queryByRole('button', { name: /Back to area/ })).toBeNull();
+		});
+	}
+);

@@ -113,6 +113,7 @@ public_modules = [
     "devkit_docs.features.documents.services.namespaces",
     "devkit_docs.features.documents.services.rewrite",
     "devkit_docs.features.governance.services.entrypoint_paths",
+    "devkit_docs.features.evidence.usecases.area",
 ]
 
 [[packages]]
@@ -157,10 +158,10 @@ namespace = "devkit_viewer"
 root = "packages/devkit-viewer/src/devkit_viewer"
 kind = "features"
 features = ["browse"]
-feature_dependencies.browse = ["devkit_dist.features.project"]
+feature_dependencies.browse = ["devkit_dist.features.project", "devkit_docs.features.evidence"]
 root_modules = ["bootstrap"]
 data_roots = ["static"]
-dependencies = ["devkit_dist", "devkit_core", "devkit.advisory"]
+dependencies = ["devkit_dist", "devkit_core", "devkit.advisory", "devkit_docs"]
 
 [[packages]]
 namespace = "devkit_dev"

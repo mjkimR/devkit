@@ -1,0 +1,62 @@
+kind: ux-review
+stage: build-verify
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-09T07:22:16.024051Z'
+status: completed
+summary: implementer closure of ux-review-01 (PROP-viewer-area-status-view, Planning); verified implementation against the revised Screens of UX-area-status
+findings:
+- issue: 'UC-read-area-status 5: after opening a row in Files the reader has no way back to the area'
+  evidence: 'target-docs section 5 Interactions Back; Files has no control returning to another tab; tab views mount with if view, so leaving Areas drops its state | resolved: draft folded at Planning (abe5b91dc), carried into spec.md Screens and UX-area-status; implemented: Back to area <name> in Files; SddViewer.test.ts area-navigation tests'
+  failure_condition: The reader returns through the rail and loses the selected area
+  suggested_action: Name the Back control, its label and place in Files after an Areas open; keep the selected area; say whether returning re-requests it
+  resolution: resolved
+- issue: 'UC-read-area-status 1 to 2: no state for a loaded list with no area selected'
+  evidence: 'target-docs section 5 States lists loading, populated, empty, error only | resolved: draft folded at Planning (abe5b91dc), carried into spec.md Screens and UX-area-status; implemented: unselected state and prompt; AreasView.test.ts'
+  failure_condition: A blank primary region with no prompt
+  suggested_action: Add an unselected state that prompts a selection, or auto-select the first area
+  resolution: resolved
+- issue: 'UC-read-area-status 3: a historical-only area shows all-zero sections without explanation'
+  evidence: 'devkit docs area mcp --all-namespaces gives all-zero summary and no notices; section 5 does not say how an empty section looks | resolved: draft folded at Planning (abe5b91dc), carried into spec.md Screens and UX-area-status; implemented: None for empty sections and the all-zero historical note; AreasView.test.ts'
+  failure_condition: The reader cannot tell a retired area from a failed read
+  suggested_action: Show empty sections as None and explain an area with no current documents
+  resolution: resolved
+- issue: 'UC-read-area-status 1b: the screen promises a recovery step the endpoint does not provide'
+  evidence: 'States error ''the install or recovery step''; rule 7 message names cause and code; error envelope has no fix field | resolved: draft folded at Planning (abe5b91dc), carried into spec.md Screens and UX-area-status; implemented: unavailable shows cause and code, the install pointer only for the missing extra; AreasView.test.ts, test_area.py'
+  failure_condition: A refused load shows only a cause and no next action
+  suggested_action: Limit the promise to the cause plus the install pointer for the missing extra, or extend rule 7
+  resolution: resolved
+- issue: 'UC-read-area-status 3a: Refresh has no place and its reach conflicts between UC 3a and rule 11'
+  evidence: 'Content lists no Refresh; UC 3a reloads the list, rule 11 the area endpoint; selection after a vanished area unstated | resolved: draft folded at Planning (abe5b91dc), carried into spec.md Screens and UX-area-status; implemented: tab-level Refresh, gone-area note, rule area-freshness aligned with UC 3a; AreasView.test.ts'
+  failure_condition: Refresh is not found, or re-requests the vanished area and fails again
+  suggested_action: Tab-level Refresh reloading list and selected area; align rule 11 and UC 3a; name the state when the area is gone
+  resolution: resolved
+- issue: 'UC-read-area-status 3: large areas give one long unstructured list'
+  evidence: 'devkit docs area delivery: 28 capabilities, 18 documents, 70 decisions, 2 operations guides | resolved: draft folded at Planning (abe5b91dc), carried into spec.md Screens and UX-area-status; implemented: fixed section order with labelled counts; AreasView.test.ts'
+  failure_condition: The reader scrolls past 70 decisions to reach operations guides or notices
+  suggested_action: Fix section order with headings and counts; consider notices first
+  resolution: resolved
+- issue: 'UC-read-area-status 2-5: interactions give no feedback'
+  evidence: 'section 5 Interactions prose; UX-browse-formal-documents has a Feedback column | resolved: draft folded at Planning (abe5b91dc), carried into spec.md Screens and UX-area-status; implemented: Interactions table with Feedback per row in UX-area-status'
+  failure_condition: The reader cannot tell whether shown counts are new or old
+  suggested_action: Use the template's Interactions table with Feedback per row
+  resolution: resolved
+- issue: 'UC-read-area-status 3: labels unnamed; planned means capabilities in the summary and rules in rows'
+  evidence: 'JSON summary caps, active, planned, planned_rules, partial_rules, docs, adrs, ops; row planned/partial are rule counts; entrypoints is a count | resolved: draft folded at Planning (abe5b91dc), carried into spec.md Screens and UX-area-status; implemented: labels per summary key and column in UX-area-status and AreasView; AreasView.test.ts'
+  failure_condition: The reader confuses planned capabilities with planned rules or reads entrypoints as a list
+  suggested_action: Name the label of each summary key and row column
+  resolution: resolved
+- issue: 'UC-read-area-status 4: rows are not marked openable and the register row conflicts with existing calls to action'
+  evidence: 'docs/steering/ux-objects.md registers Decision (ADR) with Open decision | resolved: draft folded at Planning (abe5b91dc), carried into spec.md Screens and UX-area-status; implemented: full ID is the link; register row Open document / open decision'
+  failure_condition: The reader misses that rows open; decision rows use a different call to action
+  suggested_action: Make the full ID the link; decision rows Open decision, others Open document
+  resolution: resolved
+- issue: Interactions cite no step for extensions 1a and 1b
+  evidence: 'section 5 Interactions cites 1, 2, 3, 4, 5, 3a, *a only | resolved: draft folded at Planning (abe5b91dc), carried into spec.md Screens and UX-area-status; implemented: Interactions rows for 1a and 1b; RULE-ux-coverage passes'
+  failure_condition: RULE-ux-coverage reports 1a and 1b uncovered at living-spec-draft
+  suggested_action: Add Interactions rows for 1a and 1b
+  resolution: resolved
+checks: {}
+diff_scope:
+  base: ''
+  head: 10931b3a9c3d1a829f7bae8428851b97a564ead7

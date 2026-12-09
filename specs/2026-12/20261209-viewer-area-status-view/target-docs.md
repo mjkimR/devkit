@@ -2,7 +2,7 @@
 id: PROP-viewer-area-status-view-target
 title: Target Living Spec Structure for PROP-viewer-area-status-view
 status: draft
-proposal: PROP-viewer-area-status-view
+proposal: SPEC-viewer-area-status-view
 created_at: 2026-12-09
 # The Living Spec files this proposal changes, one "- file: <workspace-relative path>" each;
 # devkit spec scope collect reads them as future evidence once the proposal has a plan-* source.
@@ -25,7 +25,7 @@ implementation. Upon handoff, it is copied into specs/ to serve as a baseline fo
 targets.
 
 Drafts below follow the user's answers: q1 option d (`devkit-docs` as the optional extra `devkit-viewer[docs]`,
-imported lazily, `PADR-viewer-area-status-data-path`) and q2 candidate a (an Areas tab).
+imported lazily, `ADR-viewer-area-status-data-path`) and q2 candidate a (an Areas tab).
 
 ---
 
@@ -120,7 +120,7 @@ New `docs/usecases/viewer/UC-read-area-status.md`, UC-read-area-status, "Read a 
   imported only by the area endpoints, for the area status; installing it brings `devkit-agt` with `devkit-docs`. Replace "it has no dependency on
   `devkit-docs` or `devkit-spec` code, since the page parses the documents itself" with: it uses the `devkit-docs`
   area rollup for the area status and no `devkit-spec` code; the page parses every other document itself. Contracts:
-  add `PADR-viewer-area-status-data-path` (its ADR ID after handoff).
+  add `ADR-viewer-area-status-data-path` (its ADR ID after handoff).
 - `ARCH-05-1-containers` diagram: add `PkgViewer -.->|Optional docs extra| PkgDocs`.
 - `ARCH-05-2-components` diagram: add `Viewer --> Docs`.
 - `ARCH-07-deployment` §1.1: the release-notes variant list adds `viewer-docs` (the viewer with its `docs` extra), and
@@ -133,14 +133,14 @@ New `docs/usecases/viewer/UC-read-area-status.md`, UC-read-area-status, "Read a 
 
 ## 4. Decisions Plan (docs/decisions/)
 
-- `PADR-viewer-area-status-data-path` (in `decisions/` of this proposal; handoff promotes it): the viewer computes the
+- `ADR-viewer-area-status-data-path` (in `decisions/` of this proposal; handoff promotes it): the viewer computes the
   area status in process with `devkit-docs` as an optional extra, read-only and without opt-in layers; the area status
   follows that version; the `ADR-viewer-reduction` follow-up condition is met by the owner's recurring area-status
   reading task.
-- `ADR-internal-repository-viewer` gains, below its heading beside the existing pointer: "Superseded in part by `PADR-viewer-area-status-data-path`: the viewer needs no
+- `ADR-internal-repository-viewer` gains, below its heading beside the existing pointer: "Superseded in part by `ADR-viewer-area-status-data-path`: the viewer needs no
   `devkit-docs` code; no other new runtime dependency is added."
 - `ADR-viewer-reduction` gains, at its five-member data source statement: "Superseded in part by
-  `PADR-viewer-area-status-data-path`: the page's one data source has the members `info`, `tree`, `treeRecursive`,
+  `ADR-viewer-area-status-data-path`: the page's one data source has the members `info`, `tree`, `treeRecursive`,
   `blob` and `dashboardList` only."
 - `ADR-viewer-without-harness-dependency` is unchanged: the base wheel requires no harness package.
 - Handoff promotes the PADR to its ADR ID; the two pointer lines name that ID.

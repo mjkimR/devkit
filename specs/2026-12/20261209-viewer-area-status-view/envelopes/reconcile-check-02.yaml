@@ -1,0 +1,28 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-09T07:22:05.823445Z'
+status: completed
+summary: 'Implementer self-verification closing reconcile-check-01: CAP-VIEW summary names the area status; ARCH-05-2 section 1.1 states the public module; reconcile Unaffected reason widened with CAP-DOCS-document-model section 3.4.'
+findings:
+- issue: The frontmatter summary of CAP-VIEW-repository-viewer does not name the Areas tab and area status the document now owns.
+  evidence: docs/capabilities/viewer/CAP-VIEW-repository-viewer.md frontmatter summary
+  failure_condition: An agent choosing documents by summary passes over the owner of the viewer's area status.
+  suggested_action: Add the area status (Areas tab) to the summary.
+  resolution: resolved
+  severity: P3
+- issue: The reconcile Unaffected reason for CAP-DOCS-document-lookup covers only CLI byte identity, not the new cross-package public module devkit_docs.features.evidence.usecases.area and its read_only load.
+  evidence: reconcile.md Unaffected first bullet; ARCH-05-2-components section 1.1
+  failure_condition: A later devkit-docs change reshapes the module or drops the read-only path with nothing in the docs marking it as consumed.
+  suggested_action: Name the public module and its consumer, cite CAP-DOCS-document-model section 3.4, state the module in an owned document.
+  resolution: resolved
+  severity: P3
+assumptions:
+- Self-verified by the development worker after the reviewer's initial medium check; fixes are wording-only
+checks:
+  rules: PASS 0 errors
+diff_scope:
+  base: e07b7a8b2ffa13885edb94192bd9d8019dac1c9b
+  head: 10931b3a9c3d1a829f7bae8428851b97a564ead7
+activity_effort: medium

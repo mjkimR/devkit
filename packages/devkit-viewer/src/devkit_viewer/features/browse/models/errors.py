@@ -72,3 +72,32 @@ def path_not_found(path: str, kind: str) -> ReadError:
 
 def path_invalid(path: str) -> ReadError:
     return ReadError(400, "VIEWER_PATH_INVALID", f"{path!r} is not a repository-relative path")
+
+
+README = "the devkit-viewer README (packages/devkit-viewer/README.md)"
+
+
+def area_invalid() -> ReadError:
+    return ReadError(400, "VIEWER_AREA_INVALID", "the area endpoint needs a non-empty name query parameter")
+
+
+def area_unknown(code: str, message: str) -> ReadError:
+    """The rollup's own ``DOCS_AREA_UNKNOWN`` refusal, code and message kept."""
+    return ReadError(404, code, message)
+
+
+def area_unavailable(message: str, code: str) -> ReadError:
+    """The area status could not be computed: ``<message> (<code>)``."""
+    return ReadError(500, "VIEWER_AREA_UNAVAILABLE", f"{message} ({code})")
+
+
+def area_extra_missing(cause: ImportError) -> ReadError:
+    """``devkit_docs`` or one of its requirements failed to import: the optional extra is not installed."""
+    return ReadError(
+        500,
+        "VIEWER_AREA_UNAVAILABLE",
+        f"the area status needs the optional extra devkit-viewer[docs] ({type(cause).__name__}: {cause}); install it"
+        " with the viewer-docs release variant or"
+        ' `uv add --dev "devkit-viewer[docs] @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit-viewer"`,'
+        f" see {README}",
+    )

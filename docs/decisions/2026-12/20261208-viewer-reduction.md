@@ -9,6 +9,8 @@ supersedes: [ADR-viewer-indexed-decision-supersession, ADR-internal-repository-v
 
 # [ADR-viewer-reduction] Remove the viewer's Living Spec book, supersession panel and Planning overlay
 
+Superseded in part by `ADR-viewer-area-status-data-path`: the page's one data source has the members `info`, `tree`, `treeRecursive`, `blob` and `dashboardList` only.
+
 ## 1. Context & Problem Statement
 
 The viewer (`CAP-VIEW-repository-viewer`) is this repository's internal page for the Living Spec, proposals, specs
