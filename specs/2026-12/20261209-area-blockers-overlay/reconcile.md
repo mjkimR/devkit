@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-area-blockers-overlay
-status: pending
+status: resolved
 targets:
   - file: docs/capabilities/documents/CAP-DOCS-document-lookup.md
     resolution: modified

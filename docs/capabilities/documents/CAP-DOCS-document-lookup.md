@@ -26,8 +26,9 @@ document or rule in either direction,
 replaced scope, and `devkit docs area` rolls up one capability area (3.8, `ADR-area-rollup`). They are the exact-match counterpart of `devkit docs search`
 (`CAP-DOCS-document-search`), which ranks by meaning when the ID is not known. The active-work overlay (3.7) attaches the proposals and specs
 under way to the documents they target, computed on demand by registered providers for `devkit docs show`,
-`list --active-work` and `area --active-work` only, and the blockers overlay (3.9) attaches what holds those documents
-up, computed by registered providers for `area --blockers` only. Each call loads the index through
+`list --active-work` and `area --active-work` only, and the blockers overlay (3.9) attaches what holds a document up
+(pending questions, unresolved problems and unfinished dependencies of the work targeting it, and blocking feedback on
+it), computed by registered providers for `area --blockers` only. Each call loads the index through
 the parse memo of `CAP-DOCS-document-model` where the workspace has one (section 3.4 there), which never changes an
 argument, output, code or exit status.
 

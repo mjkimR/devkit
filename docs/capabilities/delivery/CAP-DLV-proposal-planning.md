@@ -499,3 +499,8 @@ The blockers provider is registered in the entry-point group `devkit.docs.blocke
 `<unit ID>:<envelope file name>` (problem), `<unit ID>:depends_on:<target ID>` (dependency) and the feedback ID
 (feedback). `source` is `<ref>:<path>` for a branch read and the workspace-relative path for the checkout: the
 envelope file for a question or problem, the unit's anchor for a dependency, the feedback document for feedback.
+`summary` is the question's title, the problem's cause, `malformed worker envelope: <reason>` for a malformed `worker`
+envelope, `depends on <ID> (<status>)` for a dependency (`not indexed` for an ID the checkout does not index) and the
+feedback's title, and the item ID when that text is blank. A unit whose envelopes cannot be read is skipped as
+`<ref>:<unit directory>` for a branch and as the unit directory for the checkout, with an `unreadable: <reason>` reason,
+or the discovery-budget reason when the bound runs out.
