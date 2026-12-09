@@ -1,46 +1,35 @@
 ---
-id: PROP-volatile-remarks-store
+id: SPEC-volatile-remarks-store
 title: Decoupled Volatile Remarks with Drift Signals
-summary: "Stores volatile remarks as id-less per-item files outside the document index with digest-based drift and other non-blocking signals, adds devkit docs remarks add/list/renew (scrub and apply deferred until a scrub over many remarks is reported), and adds the opt-in remark layer of devkit docs area."
-status: accepted                     # draft | reviewing | accepted
-created_at: 2026-12-09
-target_area: capabilities/documents/
-priority: medium                      # critical | high | medium | low
-size: M                               # advisory estimate, gates nothing: S | M | L | XL (dependent waves)
-depends_on: [SPEC-area-status-rollup-and-adr-traces]
-planning_effort: high                 # low | medium | high (hint for Planning)
-dev_effort: high                      # low | medium | high (hint for Development)
-boundaries:
-  owns:
-    - capabilities/documents/
-    - capabilities/governance/
-    - architecture/ARCH-05-2-components.md
-    - decisions/2026-12/20261209-area-rollup.md   # the partial-supersession pointer line only
-    - steering/glossary.md
-    - packages/devkit-docs/src/devkit_docs/
-    - packages/devkit-docs/tests/
-    - packages/devkit-docs/README.md
-    - packages/devkit-docs/pyproject.toml
-    - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-feedback/references/sweep.md   # one routing line only
-    - .devkit/architecture.toml
-  excludes:
-    - packages/devkit-viewer/         # no viewer rendering of remarks (ADR-viewer-reduction)
-task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>
+summary: Stores volatile remarks as id-less per-item files outside the document index with digest-based drift and other non-blocking signals, adds devkit docs remarks add/list/renew (scrub and apply deferred until a scrub over many remarks is reported), and adds the opt-in remark layer of devkit docs area.
+status: planned
+created: 2026-12-09
+depends_on:
+  - SPEC-area-status-rollup-and-adr-traces
 decomposed_from: PROP-area-status-and-volatile-remarks
-workflow: sdd-proposal
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-volatile-remarks-store] Decoupled Volatile Remarks with Drift Signals
+# [SPEC-volatile-remarks-store] Decoupled Volatile Remarks with Drift Signals
+
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-volatile-remarks-store on 2026-12-09.
+- **Preserved Materials**: `docs/materials/2026-12/20261209-volatile-remarks-store`
+- Target Docs Blueprint: `PROP-volatile-remarks-store-target` (Living Spec targets for this plan and reconcile.md)
 
 This proposal carries Stage 3 (decoupled atomic volatile remarks) of the three-stage design proposal of 2026-12-09.
 The user decided in Backlog to split Stage 3 into its own proposal; Stages 1 and 2 landed as
 `SPEC-area-status-rollup-and-adr-traces`, whose `devkit docs area` command hosts the remark layer. The Living Spec
-changes are drafted in `target-docs.md`, the lasting decision in `PADR-volatile-remark-store`, and the evidence in
+changes are drafted in `target-docs.md`, the lasting decision in `ADR-volatile-remark-store`, and the evidence in
 `MAT-volatile-remarks-store-evidence` and `MAT-volatile-remarks-store-moonshot` in `materials/`.
 
-## 1. Background & Hypothesis
+### 1. Background & Hypothesis
 
-### 1.1 The distributed vs. centralized volatile-notes dilemma
+#### 1.1 The distributed vs. centralized volatile-notes dilemma
 
 Teams and agents routinely discover transient, situational facts that do not fit any durable SDD document:
 unverified host/environment blind spots ("not tested on Windows or host X"), temporary operational caveats, diagnostic
@@ -67,28 +56,47 @@ hints and short-lived cross-cutting warnings. Both naive storage models fail und
     conflicts and `devkit spec scope collect` (`CAP-COLL-work-scope-registry`) overlap.
   - A hand-maintained area summary duplicates durable status facts that `devkit docs area` now computes.
 
-### 1.2 Core Hypothesis
+#### 1.2 Core Hypothesis
 
 Area status visibility and transient operational memory are separate concerns with different update frequencies and
 conflict profiles. `devkit docs area` derives area status; this proposal adds the transient memory as one small id-less
 file per remark outside the document index, anchored to files by content digest, listed and renewed one area at a time
 and edited or resolved by authored changes of its file.
 
-## 2. Technical Spike Questions (settled in Planning)
+## 2. User Stories
+
+- **US-1**: As a developer/agent, I want to implement Decoupled Volatile Remarks with Drift Signals so that system capabilities are extended.
+
+## 3. Non-Goals
+
+1. **Scope Excluded**: <what this change will not do>
+
+## 4. Acceptance Criteria & Behavioral Contracts
+
+### [AC-01] <scenario>
+- **Given** <precondition>
+- **When** <action>
+- **Then** <expected result>
+
+## 5. Carried Proposal Notes
+
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+
+### 2. Technical Spike Questions (settled in Planning)
 
 - **Q1 (storage, schema, index boundary)**: `<docs-root>/remarks/<area>/<remark-id>.md`, id-less, excluded from the
   index; every ID a remark names is checked by the remarks feature (Planning decisions 1, 2 and 8).
 - **Q2 (write surface)**: a `devkit_docs.features.remarks` feature under `devkit docs remarks` (Planning decision 4,
-  `PADR-volatile-remark-store`).
+  `ADR-volatile-remark-store`).
 - **Q3 (razor line)**: the **Remark admission** draft for CAP-DOCS-volatile-remarks (new), a glossary term and one
   feedback-sweep routing line (Planning decision 9).
 - **Q4 (scrub grammar and resolve)**: no scrub grammar now (q1, option (c)): an authored deletion resolves a remark;
   a later scrub's `resolve` deletes the file with its reason (q2, option (a); Planning decisions 5 and 6).
 - **Q5 (drift cost)**: content digests, no Git, no time budget (Planning decision 3).
 
-## 3. Proposed Design & Impact
+### 3. Proposed Design & Impact
 
-### 3.1 Remark store
+#### 3.1 Remark store
 
 Each remark is one Markdown file at `<docs-root>/remarks/<area>/<remark-id>.md` (`docs/remarks/...` or a namespace's
 `docs/packages/<name>/remarks/...`). The directory states the area; the file stem is the remark ID
@@ -115,7 +123,7 @@ Parallel worktrees add remarks as disjoint new files, so merges are additions. A
 per-rule verification SHA (`MS-living-spec-status-simplification` non-goals, lines 69-70): it stores file digests on an
 ephemeral note outside Living Spec documents.
 
-### 3.2 Signals
+#### 3.2 Signals
 
 Computed from the index and the anchor files only, never blocking and never changing a remark:
 
@@ -133,7 +141,7 @@ Computed from the index and the anchor files only, never blocking and never chan
 file that does not parse, lacks a field, declares `id` or holds conflict markers is skipped by every reader with a
 `REMARK_INVALID` warning.
 
-### 3.3 Commands
+#### 3.3 Commands
 
 ```text
 devkit docs remarks add AREA --kind KIND --target ID... --slug SLUG --body TEXT [--anchor PATH]... [--tracked-by ID] [--valid-while TEXT] [--namespace NAME]
@@ -149,7 +157,7 @@ devkit docs area AREA [--with-remarks]
 - `area --with-remarks` adds `remarks=` and `drifted=` to `AREA_SUMMARY`, `[AREA_REMARK: ...]` lines after the
   `AREA_OPS` lines, and `remarks` JSON keys (`null` without the flag); without it no remark file is read.
 
-### 3.4 Explicit Non-Goals
+#### 3.4 Explicit Non-Goals
 
 - **No automatic resolution**: signals never modify, move or delete a remark; only an authored deletion does.
 - **No Living Spec writes**: `devkit docs remarks` writes remark files only.
@@ -163,17 +171,17 @@ devkit docs area AREA [--with-remarks]
 - **No `rules fix` of remarks**: remark files are not quick references, so no rule rewrites them or checks their IDs;
   `RULE-id-convention` still checks their prose as it checks every Markdown file under `docs/`.
 
-### 3.5 Architecture & Package Impact
+#### 3.5 Architecture & Package Impact
 
 - `.devkit/architecture.toml` (`devkit_docs`, lines 92-102): new feature `remarks` depending on
   `devkit_dist.features.project` and `devkit_docs.features.documents`; `evidence` gains the edge to `remarks`, which
-  supersedes in part the no-new-edge clause of `ADR-area-rollup` (`PADR-volatile-remark-store`).
+  supersedes in part the no-new-edge clause of `ADR-area-rollup` (`ADR-volatile-remark-store`).
 - `packages/devkit-docs/pyproject.toml` (entry points 19-43): the `devkit.hygiene` entry `docs-remarks`.
 - Living Spec: new CAP-DOCS-volatile-remarks (new); `CAP-DOCS-document-lookup` (area remark layer),
   `CAP-DOCS-document-model` (index exclusion), `CAP-DOCS-namespaces`, `CAP-GOV-evaluation-lifecycle`,
   `ARCH-05-2-components`, the `ADR-area-rollup` pointer line and the glossary, as `target-docs.md` drafts.
 
-### 3.6 Planning decisions
+#### 3.6 Planning decisions
 
 1. **Store path and identity**: `<docs-root>/remarks/<area>/<remark-id>.md`, the directory being the only area
    statement; IDs reuse the repository's timestamp-plus-`token_hex(4)` pattern instead of a ULID dependency
@@ -190,7 +198,7 @@ devkit docs area AREA [--with-remarks]
    challenger-02 #10).
 4. **Write surface**: `devkit docs remarks` in a new `devkit_docs.features.remarks` feature. The Living Spec registry
    stays read-only, so `ADR-archive-moves-by-author` keeps its decision. The `evidence` to `remarks` edge supersedes in
-   part the no-new-edge clause of `ADR-area-rollup`, which gains a pointer line (`PADR-volatile-remark-store`,
+   part the no-new-edge clause of `ADR-area-rollup`, which gains a pointer line (`ADR-volatile-remark-store`,
    challenger-01 #1).
 5. **Scrub and apply deferred** (q1, option (c); challenger-01 #10): no review sheet, `scrub`, `apply` or JSON
    operations ship now; a remark is edited, moved or resolved by an authored change of its file. A later proposal adds
@@ -251,7 +259,7 @@ devkit docs area AREA [--with-remarks]
 20. **Required slug** (challenger-03 #3): `add` requires `--slug`; a slug already held by a remark of the area is
     `REMARK_INPUT_INVALID`.
 
-### 3.7 Settled questions
+#### 3.7 Settled questions
 
 - **q1, human scrub path**: option (c), by the user: ship `add`, `list`, `renew` and the signals; remarks are edited or
   resolved by authored edits and deletions of their files; scrub and apply wait until a scrub over many remarks is
@@ -259,7 +267,7 @@ devkit docs area AREA [--with-remarks]
 - **q2, resolve semantics**: option (a), by the user, for the later scrub: deletion with the reason in
   `REMARK_RESOLVED`, Git history keeping the text (Planning decision 6); moot for this proposal.
 
-## 4. Lifecycle & Retirement Criteria
+### 4. Lifecycle & Retirement Criteria
 
 - **On Acceptance (`plan-accept`)**: recorded with `devkit spec proposal accept-plan volatile-remarks-store --by user --mode accept_only`
   (or `--mode accept_and_handoff --effort high`, matching `dev_effort`),
@@ -269,3 +277,4 @@ devkit docs area AREA [--with-remarks]
   proposal while keeping any lasting rejection ADR, research materials and prerequisite dispositions, recording the
   user's decision and reason as a decision sentence in the commit message; any `plan-volatile-remarks-store` branch is
   discarded unmerged via `devkit worktree finish plan-volatile-remarks-store --discard`.
+

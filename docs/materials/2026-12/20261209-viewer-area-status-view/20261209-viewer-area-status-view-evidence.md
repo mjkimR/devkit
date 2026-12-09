@@ -28,6 +28,6 @@ Probes ran from the worktree on the owner's machine; outputs are in the ignored 
 
 ## Concurrent proposals (both `reviewing` on their `plan-*` branches)
 
-- `PROP-volatile-remarks-store`: `devkit docs area --with-remarks`, a Git drift check, no JSON key specified yet.
+- `SPEC-volatile-remarks-store`: `devkit docs area --with-remarks`, a Git drift check, no JSON key specified yet.
 - `PROP-area-blockers-overlay`: `devkit docs area --blockers`, a `blockers` key, source still open (one option reads
   branch tips).

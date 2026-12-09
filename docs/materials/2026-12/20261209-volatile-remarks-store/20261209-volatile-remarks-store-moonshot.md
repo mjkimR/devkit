@@ -7,7 +7,7 @@ created_at: 2026-12-09
 
 The `moonshot` subagent received only a brief: the goal and success outcomes in plain words, the hard invariants and
 the settled split and sizing. It read no repository content. This material condenses its return and classifies each
-divergence from the Planning design of `PROP-volatile-remarks-store` per the Planning reference.
+divergence from the Planning design of `SPEC-volatile-remarks-store` per the Planning reference.
 
 ## Returned designs (condensed)
 

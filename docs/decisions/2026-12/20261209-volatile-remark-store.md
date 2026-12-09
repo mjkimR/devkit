@@ -1,14 +1,14 @@
 ---
-id: PADR-volatile-remark-store
+id: ADR-volatile-remark-store
 title: Volatile remark store outside the document index
 summary: Keeps each volatile remark as one id-less file under <docs-root>/remarks/<area>/, outside the document index, edited by its author and, among devkit commands, written only by devkit docs remarks, with drift from recorded anchor content digests.
-proposal: PROP-volatile-remarks-store
+proposal: SPEC-volatile-remarks-store
 supersedes: [ADR-area-rollup]
-status: draft
+status: accepted
 created_at: 2026-12-09
 ---
 
-# [PADR-volatile-remark-store] Volatile remark store outside the document index
+# [ADR-volatile-remark-store] Volatile remark store outside the document index
 
 ## 1. Context & Problem Statement
 

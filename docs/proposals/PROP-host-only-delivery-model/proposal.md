@@ -453,9 +453,9 @@ target-structure options below are Planning's own.
 - `SPEC-challenger-and-planning-direction-balance` has landed (completed); it edited none of this proposal's Jinja
   files, workflows or `CAP-DLV-proposal-acceptance`. Its "Planning runner" wording stays (section 4).
 - `SPEC-area-blockers-overlay` (draft) owns `ARCH-04-1-ecosystem-boundaries`, `CAP-DLV-proposal-planning` and
-  `packages/devkit-spec/src/devkit_spec/` and tests; `PROP-volatile-remarks-store` (draft) owns
+  `packages/devkit-spec/src/devkit_spec/` and tests; `SPEC-volatile-remarks-store` (draft) owns
   `packages/devkit-spec/src/devkit_spec/` and `docs/steering/glossary.md`. Turn 3 (`scout-08`): of the rename targets,
-  `PROP-volatile-remarks-store` owns the glossary, the 11 spec bundle files and `config.py`, and its own text says
+  `SPEC-volatile-remarks-store` owns the glossary, the 11 spec bundle files and `config.py`, and its own text says
   `local-orchestrated` (`PROP-volatile-remarks-store/proposal.md:62`; whichever lands later renames it);
   `SPEC-area-blockers-overlay` owns `ARCH-04-1-ecosystem-boundaries`, the same 12 package files and the 4 tests.
   Neither has `target-docs.md`, so line-level overlap is unknown until their Planning.

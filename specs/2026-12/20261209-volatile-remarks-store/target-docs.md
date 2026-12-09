@@ -2,7 +2,7 @@
 id: PROP-volatile-remarks-store-target
 title: Target Living Spec Structure for PROP-volatile-remarks-store
 status: draft
-proposal: PROP-volatile-remarks-store
+proposal: SPEC-volatile-remarks-store
 created_at: 2026-12-09
 # The Living Spec files this proposal changes, one "- file: <workspace-relative path>" each;
 # devkit spec scope collect reads them as future evidence once the proposal has a plan-* source.
@@ -194,7 +194,7 @@ document and not adaptive-dev current context.
 
 ## 5. Decisions
 
-- `PADR-volatile-remark-store` becomes ADR-volatile-remark-store (accepted) at handoff. It supersedes in part
+- `ADR-volatile-remark-store` becomes ADR-volatile-remark-store (accepted) at handoff. It supersedes in part
   `ADR-area-rollup`. `ADR-area-rollup` stays `accepted` and gains this line directly after its title (where
   `ADR-active-work-overlay` carries its pointer line), its only edit (the statement text of the PADR verbatim):
 

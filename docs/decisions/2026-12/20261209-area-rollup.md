@@ -10,6 +10,8 @@ created_at: 2026-12-09
 
 # [ADR-area-rollup] Computed area rollup command
 
+Superseded in part by `ADR-volatile-remark-store`: the clause placing the rollup in `devkit_docs.features.evidence` with no new feature edge; `area --with-remarks` adds the edge from `evidence` to `remarks`.
+
 ## 1. Context & Problem Statement
 
 An area's live status spans capabilities with their rule status, use case, UX, design and domain documents, decisions,
@@ -52,7 +54,7 @@ Supersedes in part `ADR-active-work-overlay`: clause 5, which computes active wo
 
 - Positive: agents get area status in one call; decisions traced without backticks still count.
 - Negative: one more lookup surface whose sentinels must stay stable.
-- Follow-up: `PROP-volatile-remarks-store` adds its remark layer to this command, `SPEC-area-blockers-overlay` may add
+- Follow-up: `SPEC-volatile-remarks-store` adds its remark layer to this command, `SPEC-area-blockers-overlay` may add
   a blockers layer, and `SPEC-viewer-area-status-view` renders the command's JSON in the viewer.
 
 ## 6. Confirmation
