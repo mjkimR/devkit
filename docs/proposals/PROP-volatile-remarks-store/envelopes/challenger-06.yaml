@@ -1,0 +1,12 @@
+kind: challenger
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-09T06:34:36.401423Z'
+status: completed
+summary: 'round 6; reviewed the challenger-05 fold (400f142cc..a9ef33c46): all three fixes close their failure conditions with no new contradiction'
+findings: []
+checks: {}
+diff_scope:
+  base: 400f142cc176a3450191f0abdc4497c2eca0ddb4
+  head: a9ef33c4638a04da17c262bcde5222367d2d0679
