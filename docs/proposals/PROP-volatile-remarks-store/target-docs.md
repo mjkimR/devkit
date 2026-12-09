@@ -143,7 +143,7 @@ Section 4.2: `AREA_SUMMARY` appends `remarks=` and `drifted=` as its last fields
 the last line kind already landed (`AREA_OPS`, or `AREA_BLOCKER` when it landed first), in remark ID order. Section 4.3:
 `area` `summary` gains `remarks` and `drifted` (`null` without `--with-remarks`), and a top-level `remarks` key (`null`
 without it, else records `id`, `kind`, `signals`, `renewals`, `path`) placed before `notices`, assembled where the area
-JSON is assembled (`AreaRollup.to_dict` once `PROP-viewer-area-status-view` lands it), so the viewer's endpoint
+JSON is assembled (`AreaRollup.to_dict` once `SPEC-viewer-area-status-view` lands it), so the viewer's endpoint
 returns `null` for it and ignores it as an unknown key. Section 4.1 usage gains `--with-remarks`. Section 4.5 lists
 `REMARK_INVALID` for `area`. `CAP-DOCS-document-lookup#area-rollup` stays unchanged: reading remark files writes
 nothing.

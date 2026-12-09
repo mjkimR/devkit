@@ -15,6 +15,7 @@
 	import HandbookView from './features/knowledge/HandbookView.svelte';
 	import RoadmapView from './features/roadmap/RoadmapView.svelte';
 	import DashboardView from './features/dashboard/DashboardView.svelte';
+	import AreasView from './features/areas/AreasView.svelte';
 	import ViewerHeader from './components/shared/ViewerHeader.svelte';
 	import NavigationRail from './components/shared/NavigationRail.svelte';
 	import FileExplorer from './features/explorer/FileExplorer.svelte';
@@ -62,7 +63,7 @@
 	});
 
 	// The page opens on the Dashboard; `read` is the Read tab (the release handbook).
-	type ViewerView = 'dashboard' | 'files' | 'read' | 'proposals' | 'specs' | 'roadmap';
+	type ViewerView = 'dashboard' | 'files' | 'read' | 'proposals' | 'specs' | 'roadmap' | 'areas';
 	let view = $state<ViewerView>('dashboard');
 	let currentPath = $state('docs/');
 
@@ -153,6 +154,19 @@
 				});
 		}
 		return () => controller.abort();
+	});
+
+	// The Areas tab's selected area, kept across tabs so Back to area selects it again; the area whose row opened
+	// the current Files document names the Back control until the page leaves Files.
+	let areaSelection = $state('');
+	let areaBack = $state('');
+	$effect(() => {
+		source;
+		areaSelection = '';
+		areaBack = '';
+	});
+	$effect(() => {
+		if (view !== 'files') areaBack = '';
 	});
 
 	// The document a Dashboard card opens; it applies to its own tab only.
@@ -359,6 +373,20 @@
 						}}
 					/>
 				</div>
+			{:else if view === 'areas'}
+				<div class="knowledge-host">
+					<AreasView
+						{source}
+						{branch}
+						bind:selected={areaSelection}
+						onOpen={(path) => {
+							fileAnchor = '';
+							currentPath = path;
+							areaBack = areaSelection;
+							view = 'files';
+						}}
+					/>
+				</div>
 			{:else if view === 'read'}
 				<div class="knowledge-host read-host">
 					{#if source}
@@ -385,6 +413,11 @@
 				</div>
 			{/if}
 
+			{#if view === 'files' && areaBack}
+				<div class="area-back">
+					<button class="nav-btn" onclick={() => (view = 'areas')}>Back to area {areaBack}</button>
+				</div>
+			{/if}
 			<div class="viewer-layout" class:hidden={view !== 'files'}>
 				<FileExplorer
 					{treeItems}
@@ -601,6 +634,27 @@
 		min-height: 0;
 		height: 100%;
 		overflow: hidden;
+	}
+
+	.area-back {
+		padding: 8px 16px;
+		border-bottom: 1px solid var(--border-panel);
+		background: var(--bg-panel);
+	}
+
+	.area-back .nav-btn {
+		padding: 6px 12px;
+		font: inherit;
+		font-size: 12px;
+		border: 1px solid var(--border-btn);
+		border-radius: 6px;
+		background: var(--bg-btn);
+		color: var(--text-btn);
+		cursor: pointer;
+	}
+
+	.area-back .nav-btn:hover {
+		background: var(--btn-hover-bg);
 	}
 
 	.viewer-layout.hidden {

@@ -23,14 +23,17 @@ just viewer build     # rebuild the committed page; commit it with the sources
   implementation over the local HTTP API; `local.ts` lists repositories and reads and writes the URL hash; and
   `documents.ts`, `milestones.ts`, `roadmap.ts`, `handbook.ts`, `artifacts.ts` and `cache.ts` read and
   cache documents.
-- `src/features/<feature>/`: `dashboard`, `knowledge`, `document`, `roadmap`, `explorer` and `diagrams` views;
+- `src/features/<feature>/`: `dashboard`, `knowledge`, `document`, `roadmap`, `areas`, `explorer` and `diagrams`
+  views;
   `src/components/` and `src/state/` hold shared components and state.
 - Tests sit beside their sources as `*.test.ts`.
 
 ## Data source
 
 `RepositoryDataSource` has only required members, each taking an `AbortSignal`: `info`, `tree(path)`,
-`treeRecursive(path)`, `blob(path)` and `dashboardList(section)`. There is no `refs` member and no `ref` argument.
+`treeRecursive(path)`, `blob(path)`, `dashboardList(section)`, `areas()` and `area(name)`. There is no `refs` member
+and no `ref` argument. `areas` and `area` reject with an `AreaRequestError` carrying the status and the error body's
+`code` and `message`; the Areas tab shows them and keeps no area cache.
 `blob` rejects an absent file with an error whose message starts with `HTTP 404`; the Read tab treats that as "no
 handbook".
 

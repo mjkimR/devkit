@@ -224,7 +224,7 @@ devkit docs area AREA [--with-remarks]
     appends `blockers=`, `AREA_BLOCKER` lines, a section 3.8 rule and `summary.blockers` and top-level `blockers` JSON
     keys before `notices`; whichever lands second appends after the first, so the **Area remarks** draft is unnumbered
     and `remarks=`, `drifted=` and `AREA_REMARK` lines follow whatever landed before.
-    `PROP-viewer-area-status-view` (accepted, no code yet) moves area JSON assembly into `AreaRollup.to_dict`; the
+    `SPEC-viewer-area-status-view` (accepted, no code yet) moves area JSON assembly into `AreaRollup.to_dict`; the
     remark keys are added there once it lands, and its viewer requests no opt-in layer and ignores unknown keys. Its
     endpoint could request `--with-remarks` later because the layer starts no Git (`MAT-volatile-remarks-store-evidence`
     section 4). Neither edits `ADR-area-rollup`, so its pointer line stays this proposal's only edit there.

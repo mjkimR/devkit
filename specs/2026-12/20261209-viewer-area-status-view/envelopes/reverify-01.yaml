@@ -1,0 +1,31 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-09T07:18:27.506737Z'
+status: completed
+review: review-01.yaml
+summary: 'Implementer verified the review-01 fixes: section counts come from summary caps/docs/adrs/ops with a disagreeing-summary test; AC-13, UX-area-status and rule 8 state the Summary heading and the count sources.'
+findings:
+- issue: The Summary section has no count in its heading, but AC-13 and UX-area-status section 2 say every primary-region section, Summary included, is headed by its label and count; the deviation is recorded only in the wave 2 handoff.
+  evidence: packages/devkit-viewer/frontend/src/features/areas/AreasView.svelte Summary h2; spec.md AC-13; docs/ux/viewer/UX-area-status.md section 2; tasks.md Wave 2 handoff item 2
+  failure_condition: 'Any populated area: the Summary heading renders without a count, so AC-13 as written is unmet and the UX document describes behavior the page does not have.'
+  suggested_action: Amend AC-13 and UX-area-status to exempt Summary (its items carry the values), or add a count the answer provides.
+  resolution: resolved
+  severity: P3
+- issue: Section heading counts are computed from array lengths instead of the answer's summary fields; CAP-VIEW-repository-viewer section 4.6 rule 8 says the page MUST NOT compute a count itself, and the test would not catch summary/row drift.
+  evidence: AreasView.svelte section headings use rollup.<section>.length; AreasView.test.ts summary test asserts only the Summary values; CAP-VIEW-repository-viewer section 4.6 rule 8
+  failure_condition: When summary.caps, docs, adrs or ops differ from the row counts, the headings show counts that are not in the answer.
+  suggested_action: Take the Capabilities, Other documents, Decisions and Operations guides heading counts from summary.caps, docs, adrs and ops, test with summary and rows disagreeing, and narrow rule 8 for Notices and the area list, which have no summary field.
+  resolution: resolved
+  severity: P3
+assumptions:
+- 'Verified by the implementer (development worker), not a second reviewer call: fixes are local to AreasView and wording'
+checks:
+  viewer_frontend: PASS lint, check, test 255 passed, build
+  generated: PASS stale=0
+  rules: PASS 0 errors
+diff_scope:
+  base: 4bb35707b161fd46d34557fea184eb38322d88b5
+  head: 59a77ed8e3ecf3de285ec47bb9feedfd959e47a5
+activity_effort: medium

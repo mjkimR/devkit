@@ -27,6 +27,83 @@ export interface DashboardListing {
 	errors: string[];
 }
 
+/** One capability row of an area rollup: only the fields the Areas tab renders. */
+export interface AreaCapabilityRow {
+	id: string;
+	status: string | null;
+	path: string;
+	rules: number;
+	planned: number;
+	partial: number;
+	entrypoints: number;
+}
+/** One other area document row. */
+export interface AreaDocumentRow {
+	id: string;
+	kind: string;
+	status: string | null;
+	path: string;
+}
+/** One related decision row with its trace counts into the area. */
+export interface AreaDecisionRow {
+	id: string;
+	status: string | null;
+	path: string;
+	traces: number;
+	planned_traces: number;
+	stale_traces: number;
+}
+/** One operations guide row. */
+export interface AreaOperationRow {
+	id: string;
+	status: string | null;
+	path: string;
+}
+/** One advisory notice of the rollup. */
+export interface AreaNotice {
+	code: string;
+	message: string;
+}
+/**
+ * `/area`: the object `devkit docs area <AREA> --all-namespaces --format json` prints, declaring only what the Areas
+ * tab renders; the opt-in layers (`linked`, `unlinked`, `active_work`, `blockers`) and any unknown key are ignored.
+ */
+export interface AreaRollup {
+	area: string;
+	summary: {
+		caps: number;
+		active: number;
+		planned: number;
+		rules: number;
+		planned_rules: number;
+		partial_rules: number;
+		docs: number;
+		adrs: number;
+		ops: number;
+	};
+	capabilities: AreaCapabilityRow[];
+	documents: AreaDocumentRow[];
+	decisions: AreaDecisionRow[];
+	operations: AreaOperationRow[];
+	notices: AreaNotice[];
+}
+/** `/areas`: the areas of the repository's documents, historical ones included. */
+export interface AreaListing {
+	areas: string[];
+}
+
+/** A non-OK answer of an area endpoint: its status and the error body's `code` and `message`. */
+export class AreaRequestError extends Error {
+	readonly status: number;
+	readonly code: string;
+	constructor(status: number, code: string, message: string) {
+		super(message);
+		this.name = 'AreaRequestError';
+		this.status = status;
+		this.code = code;
+	}
+}
+
 /** The local server's read-only API for one registered repository (`devkit viewer serve`). */
 export interface RepositoryDataSource {
 	info(signal: AbortSignal): Promise<RepositoryInfo>;
@@ -36,16 +113,37 @@ export interface RepositoryDataSource {
 	blob(path: string, signal: AbortSignal): Promise<RepositoryBlob>;
 	/** Frontmatter-only listing of one dashboard section. */
 	dashboardList(section: string, signal: AbortSignal): Promise<DashboardListing>;
+	/** The repository's areas; rejects with an `AreaRequestError`. */
+	areas(signal: AbortSignal): Promise<AreaListing>;
+	/** One area's rollup, computed on this request; rejects with an `AreaRequestError`. */
+	area(name: string, signal: AbortSignal): Promise<AreaRollup>;
 }
 
 /** The reads the document scanner and the supporting reader use: the checkout's tree and blob reads. */
 export type FileSource = Pick<RepositoryDataSource, 'tree' | 'treeRecursive' | 'blob'>;
 
 export function httpDataSource(base: string): RepositoryDataSource {
+	const request = (endpoint: string, signal: AbortSignal) =>
+		fetch(`${base.replace(/\/+$/, '')}/${endpoint}`, { signal });
 	async function get<T>(endpoint: string, signal: AbortSignal): Promise<T> {
-		const response = await fetch(`${base.replace(/\/+$/, '')}/${endpoint}`, { signal });
+		const response = await request(endpoint, signal);
 		if (!response.ok) throw new Error(`HTTP ${response.status}: ${response.statusText}`);
 		return response.json();
+	}
+	// An area endpoint's error body is `{"error": {"code", "message"}}`; another body keeps the HTTP status line.
+	async function getArea<T>(endpoint: string, signal: AbortSignal): Promise<T> {
+		const response = await request(endpoint, signal);
+		if (response.ok) return response.json();
+		let code = '',
+			message = `HTTP ${response.status}: ${response.statusText}`;
+		try {
+			const error = (await response.json())?.error;
+			if (typeof error?.code === 'string') code = error.code;
+			if (typeof error?.message === 'string') message = error.message;
+		} catch {
+			// Not JSON: the status line stays the message.
+		}
+		throw new AreaRequestError(response.status, code, message);
 	}
 	const query = (path: string) => new URLSearchParams({ path });
 	return {
@@ -53,7 +151,9 @@ export function httpDataSource(base: string): RepositoryDataSource {
 		dashboardList: (section, signal) => get(`dashboard-list?${query(section)}`, signal),
 		tree: (path, signal) => get(`tree?${query(path)}`, signal),
 		treeRecursive: (path, signal) => get(`tree?${query(path)}&recursive=true`, signal),
-		blob: (path, signal) => get(`blob?${query(path)}`, signal)
+		blob: (path, signal) => get(`blob?${query(path)}`, signal),
+		areas: (signal) => getArea('areas', signal),
+		area: (name, signal) => getArea(`area?${new URLSearchParams({ name })}`, signal)
 	};
 }
 

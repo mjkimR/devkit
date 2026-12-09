@@ -1,0 +1,30 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-09T07:26:37.326331Z'
+status: completed
+summary: 'Development turn: specify, two waves (T-01 devkit-docs serializer/list/read-only load; T-02 viewer endpoints, extra, viewer-docs variant; T-03 Areas tab), review-01 (2 P3 resolved, reverify-01), Living Spec reflection, reconcile-check-01 (2 P3) closed by reconcile-check-02, ux-review-01 closure, feedback sweep (1 duplicate of FB-docs-test-pins-viewer-use-case-keys), final-report-01. Orchestrator outputs: uv.lock relock, packages/devkit-viewer/src/devkit_viewer/static/ build; no sync output. Before/after: base had no area endpoint or Areas tab; head answers the CLI object (parity test).'
+findings: []
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected mode=full 8008 passed 4 skipped
+  frontend: PASS viewer lint/check/test 255/build
+  lint: PASS just lint-check, just check, rules check --ci 0 errors
+  generated: PASS stale=0
+  sync: PASS exit=0
+diff_scope:
+  base: ''
+  head: 1af34fcd7106ad3317337e41eaa1397773380006
+scope_extensions:
+- path: packages/devkit/tests/integration/package/test_selective_releases.py
+  task: 2
+  reason: test mirror of scripts/releases/install.py for the viewer-docs variant, AC-10
+  requirements:
+  - AC-10
+- path: packages/devkit-docs/tests/integration/features/governance/test_ux_repository_usecases.py
+  task: 3
+  reason: the repository test pinning docs/usecases screen citations must list the steps of the new UC-read-area-status on UX-area-status, AC-12
+  requirements:
+  - AC-12
+activity_effort: medium

@@ -463,6 +463,6 @@ target-structure options below are Planning's own.
   bundle files; it sequences after this proposal and already says "orchestrated mode". Its lifecycle line ("recorded
   with `devkit spec proposal accept` after Planning", from the template this proposal changes) is left to its own
   Planning.
-- `PROP-viewer-area-status-view` (draft) shares no file with this proposal (`scout-08`).
+- `SPEC-viewer-area-status-view` (draft) shares no file with this proposal (`scout-08`).
 - The area-status rollup Development landed on the base after this branch's last refresh; the branch does not contain
   it, so this proposal makes no claim about its files (Development rechecks the rename inventory after the refresh).

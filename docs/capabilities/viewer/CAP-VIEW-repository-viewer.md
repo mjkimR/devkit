@@ -1,10 +1,10 @@
 ---
 id: CAP-VIEW-repository-viewer
 title: "Local Repository Viewer"
-summary: "A read-only local repository page served by `devkit viewer serve`: dashboard lists, roadmaps, proposal and spec bundles, file browsing with formal references and source-safe supporting files, and the release handbook."
+summary: "A read-only local repository page served by `devkit viewer serve`: dashboard lists, roadmaps, proposal and spec bundles, file browsing with formal references and source-safe supporting files, the release handbook, and a capability area's computed status in the Areas tab."
 area: viewer
 status: active
-usecases: [UC-read-formal-document]
+usecases: [UC-read-formal-document, UC-read-area-status]
 entrypoints:
   - packages/devkit-viewer/src/devkit_viewer/
   - packages/devkit-viewer/frontend/src/
@@ -17,7 +17,8 @@ The `devkit-viewer` distribution gives people a screen for what agents read thro
 proposals, specs and milestones (`ADR-roadmap-and-milestones-ledger`). It mounts
 `devkit viewer` under the `devkit` command line (`CAP-HARN-command-mount`). It is an internal tool with one host,
 `devkit viewer serve`, and no published or vendored library. The server's choices are `ADR-internal-repository-viewer`,
-`ADR-release-handbook` shapes the reading tab and `ADR-viewer-reduction` trims the views. Command quick reference:
+`ADR-release-handbook` shapes the reading tab, `ADR-viewer-reduction` trims the views and
+`ADR-viewer-area-status-data-path` adds the area status. Command quick reference:
 [reference](../../development/reference/viewer.md).
 
 ## 1. Serving
@@ -51,12 +52,16 @@ Ordinary tree and blob endpoints read saved files below the registered repositor
 | `/api/repos/<id>/tree?path=` | `{"items": [{"name", "path", "type": "tree"\|"blob", "size"?}]}`: one directory, directories first |
 | `/api/repos/<id>/dashboard-list?path=<section>` | `{"items": [{"path", "content", "encoding": "utf-8"}], "errors": ["path: error"]}`: frontmatter only for `milestones`, `proposals` or `feedback` |
 | `/api/repos/<id>/blob?path=` | `{"path", "encoding": "base64", "content", "size"}` |
+| `/api/repos/<id>/areas` | `{"areas": ["<area>"]}`: the areas the `DOCS_AREA_UNKNOWN` fix lists for every namespace (§4.6) |
+| `/api/repos/<id>/area?name=<AREA>` | the object `devkit docs area <AREA> --all-namespaces --format json` prints (§4.6) |
 
 `tree?path=<dir>&recursive=true` returns the same metadata fields for all descendants in one response. It reads no file bodies and applies the same path, symlink and `.git` exclusions as a shallow listing. The default listing remains one directory.
 
 The dashboard listing reads candidate frontmatter through the closing YAML delimiter, without decoding document bodies. It follows the `devkit_core.core.frontmatter` grammar (a byte order mark, delimiters with trailing whitespace and a `...` closer are accepted) and returns each block normalized to `---` delimiters. An absent optional root is empty; discovery/read failures are listed in `errors`. Invalid section names return `400 VIEWER_PATH_INVALID`. The browser parses YAML and reports malformed entries. File paths and symlinks obey the same working-tree guards.
 
-`default_branch` is the branch checked out in the registered work tree (`HEAD` when detached). An empty `path` is the root. Legacy `ref` and `source` query parameters are ignored and cannot select another branch or source. Errors are `{"error": {"code", "message"}}`: `VIEWER_REPO_UNKNOWN`, `VIEWER_PATH_NOT_FOUND` (absent or a symlink), `VIEWER_NOT_FOUND` (no such endpoint or file) with `404`; `VIEWER_PATH_INVALID` (a leading `/`, a `.git` segment, a backslash, an empty, `.` or `..` segment) with `400`.
+`default_branch` is the branch checked out in the registered work tree (`HEAD` when detached). An empty `path` is the root. Legacy `ref` and `source` query parameters are ignored and cannot select another branch or source. Errors are `{"error": {"code", "message"}}`: `VIEWER_REPO_UNKNOWN`, `VIEWER_PATH_NOT_FOUND` (absent or a symlink), `VIEWER_NOT_FOUND` (no such endpoint or file) with `404`; `VIEWER_PATH_INVALID` (a leading `/`, a `.git` segment, a backslash, an empty, `.` or `..` segment) with `400`. The
+area endpoints add `VIEWER_AREA_INVALID` with `400`, `DOCS_AREA_UNKNOWN` with `404` and `VIEWER_AREA_UNAVAILABLE` with
+`500` (§4.6).
 
 ## 3. Local and read-only
 
@@ -81,10 +86,14 @@ The page is one application with a repository picker and a label for the checked
 - **Proposals** and **Specs**: `docs/proposals/PROP-*/proposal.md` and `specs/<YYYY-MM>/<bundle>/spec.md`, with their
   bundle files, filters and task progress.
 - **Roadmap**: global and namespace milestones in the registered working tree (§5).
+- **Areas** (view id `areas`): the capability areas of the registered working tree and the selected area's status
+  (§4.6).
 - **Files**: the repository working tree, with Markdown, frontmatter and Mermaid rendering.
 
-Documents are parsed in the browser, so the server never runs a repository's own devkit and repositories pinning
-different `devkit-docs` versions are all readable. A document with unknown kinds or fields renders like any other; one
+Documents are parsed in the browser, except the area status of §4.6, which the server computes with the `devkit-docs`
+installed with the viewer. The server never runs a repository's own devkit, and the other tabs read repositories
+pinning different `devkit-docs` versions; a repository pinning another version may show area counts that differ from
+its own `devkit docs area`. A document with unknown kinds or fields renders like any other; one
 whose frontmatter is not valid YAML is listed among the documents that could not be read and the others are still
 shown. Rendered Markdown and SVG pass through DOMPurify.
 
@@ -206,6 +215,52 @@ The viewer does not repair stale source anchors, orphan artifacts or repository 
 follow current identities; ordinary obsolete file paths remain unavailable rather than becoming alias redirects.
 Tree/blob APIs apply their byte, traversal and symlink guards to every formal root.
 
+### 4.6 Area status
+
+`UC-read-area-status` and `UX-area-status` describe the reading flow; `ADR-viewer-area-status-data-path` decides the
+data path. The area endpoints need the optional extra `devkit-viewer[docs]`; the base wheel and the other endpoints
+never load `devkit-docs`.
+
+1. **Area rollup endpoint**: WHEN `/api/repos/<id>/area?name=<AREA>` is requested, the viewer MUST answer the object
+   `devkit docs area <AREA> --all-namespaces --format json` prints for that repository's working tree, computed on that
+   request with the `devkit-docs` installed with the viewer. Check:
+   `tests/integration/features/browse/test_area.py`.
+2. **Area list**: WHEN `/api/repos/<id>/areas` is requested, the viewer MUST answer the areas the `DOCS_AREA_UNKNOWN`
+   fix of `devkit docs area --all-namespaces` lists for that repository. Check:
+   `tests/integration/features/browse/test_area.py`.
+3. **Default layer only**: WHEN the viewer computes an area rollup or list, it MUST request no evidence, no active work
+   and no other opt-in layer, and MUST NOT start Git or another process. Check:
+   `tests/integration/features/browse/test_area.py`.
+4. **Area reads write nothing**: WHEN an area endpoint answers, the viewer MUST NOT write a file, the document index
+   parse memo included. Check: `tests/integration/features/browse/test_area.py`.
+5. **Area name required**: IF the area endpoint is requested without a non-empty `name`, THEN it MUST answer `400`
+   with code `VIEWER_AREA_INVALID`. Check: `tests/integration/features/browse/test_area.py`.
+6. **Unknown area**: IF no indexed document of the repository carries the requested area, THEN the area endpoint MUST
+   answer `404` with code `DOCS_AREA_UNKNOWN` and the rollup's message. Check:
+   `tests/integration/features/browse/test_area.py`.
+7. **Area unavailable**: IF the area rollup or list cannot be computed (`devkit-docs` is not installed, the YAML
+   binding is missing or the document index load is refused), THEN the area endpoints MUST answer `500` with code
+   `VIEWER_AREA_UNAVAILABLE` and a message naming the cause and its code; when the cause is the missing extra, the
+   message names the extra `devkit-viewer[docs]`, the `viewer-docs` release variant and the viewer README. Every other
+   endpoint MUST answer as before. Check: `tests/integration/features/browse/test_area.py`.
+8. **Area view**: WHEN an area is selected in the Areas tab, the page MUST show the endpoint's summary, notices,
+   capability rows, other documents, related decisions with their trace counts and operations guides, in that order,
+   each list headed by its label and count, taking the count from the summary where it carries one (`caps`, `docs`,
+   `adrs`, `ops`), and MUST NOT compute a rule or status count itself. Check:
+   `frontend/src/features/areas/AreasView.test.ts`.
+9. **Unrequested layers hidden**: The Areas tab MUST show no column or value for `linked`, `unlinked`, `active_work`
+   or `blockers` and MUST ignore a key it does not know at any level of the area object, the summary included. Check:
+   `frontend/src/features/areas/AreasView.test.ts`.
+10. **Area navigation**: WHEN a row's full ID is selected in the area status, the page MUST open that document by its
+    path in Files with a Back control naming the area, and Back MUST return to the Areas tab with the same area
+    selected and request it again. Check: `frontend/src/SddViewer.test.ts`.
+11. **Area freshness**: WHEN an area is selected, the page MUST request the area endpoint again; WHEN Refresh is
+    selected, it MUST request the area list and the selected area again, and IF the selected area is no longer listed,
+    THEN no area is selected and the page says that area is gone. The viewer MUST keep no area list or area rollup
+    cache. Check: `frontend/src/features/areas/AreasView.test.ts`.
+12. **Area disposal**: WHEN the repository changes or the Areas tab is disposed, pending area requests MUST be aborted
+    and MUST NOT publish to the replacement view. Check: `frontend/src/features/areas/AreasView.test.ts`.
+
 ## 5. Roadmap
 
 - **Discovery**: The dashboard and roadmap MUST discover `docs/roadmap/MS-*.md`, `docs/_archive/roadmap/MS-*.md`,
@@ -252,8 +307,9 @@ Its test suite is also an evidence source of rule status (6.1).
   `devkit generated check viewer-assets` rebuilds it from the lockfile in a clean checkout and fails when the
   committed build differs. Installing devkit from Git therefore needs no Node; only changing the frontend does.
 - **One data source**: The page MUST read through one `RepositoryDataSource`, the local HTTP API of §2, whose members
-  are all required: `info`, `tree(path)`, `treeRecursive(path)`, `blob(path)` and `dashboardList(section)`, each
-  taking an `AbortSignal`. It has no `refs` member and no `ref` argument, and the frontend keeps no discovery path for a source
+  are all required: `info`, `tree(path)`, `treeRecursive(path)`, `blob(path)`, `dashboardList(section)`, `areas()`
+  and `area(name)`, each taking an `AbortSignal`; `areas` and `area` reject with the status and the error body's
+  `code` and `message`. It has no `refs` member and no `ref` argument, and the frontend keeps no discovery path for a source
   without these members.
 - **Absent file**: `blob` MUST signal an absent file by rejecting with an error whose message starts with `HTTP 404`;
   the reading tab treats any other rejection of `handbook/manifest.json` as a failure (§4.3).

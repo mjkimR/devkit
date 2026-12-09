@@ -53,7 +53,7 @@ Supersedes in part `ADR-active-work-overlay`: clause 5, which computes active wo
 - Positive: agents get area status in one call; decisions traced without backticks still count.
 - Negative: one more lookup surface whose sentinels must stay stable.
 - Follow-up: `PROP-volatile-remarks-store` adds its remark layer to this command, `SPEC-area-blockers-overlay` may add
-  a blockers layer, and `PROP-viewer-area-status-view` renders the command's JSON in the viewer.
+  a blockers layer, and `SPEC-viewer-area-status-view` renders the command's JSON in the viewer.
 
 ## 6. Confirmation
 

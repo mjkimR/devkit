@@ -14,10 +14,11 @@ Text output, one sentinel per line:
 - with ``--blockers``, ``[AREA_BLOCKER: <blocker ID> kind= doc=<document ID> source= summary=]`` per blocker and area
   document it attaches to, by document ID, then blocker ID.
 
-JSON: one object ``{"area", "summary", "capabilities", "documents", "decisions", "operations", "blockers",
-"notices"}``; ``summary.blockers`` and ``blockers`` are ``null`` without ``--blockers``, else the count and a list of
-``{"id", "kind", "summary", "source", "documents"}`` ordered by ID. Exit ``0``
-when the rollup is produced; ``2`` for ``DOCS_AREA_UNKNOWN`` or an argument error; warnings ``1`` under ``--strict``,
+JSON: ``AreaRollup.to_dict()``, one object ``{"area", "summary", "capabilities", "documents", "decisions",
+"operations", "blockers", "notices"}``; ``summary.blockers`` and ``blockers`` are ``null`` without ``--blockers``,
+else the count and a list of ``{"id", "kind", "summary", "source", "documents"}`` ordered by ID. The use case module
+also owns ``area_names`` (the areas the ``DOCS_AREA_UNKNOWN`` fix lists), ``AreaListUseCase`` and the ``read_only``
+load; this command uses the default load. Exit ``0`` when the rollup is produced; ``2`` for ``DOCS_AREA_UNKNOWN`` or an argument error; warnings ``1`` under ``--strict``,
 notices never.
 """
 
@@ -101,21 +102,7 @@ def area_cmd(
         echo_notices(getattr(exc, "notices", ()))
         raise
     if is_json(output_format):
-        echo_json(
-            {
-                "area": rollup.area,
-                "summary": rollup.summary,
-                "capabilities": [row.to_dict() for row in rollup.capabilities],
-                "documents": [row.to_dict() for row in rollup.documents],
-                "decisions": [row.to_dict() for row in rollup.decisions],
-                "operations": [
-                    {"id": document.id, "status": document.status, "path": document.path}
-                    for document in rollup.operations
-                ],
-                "blockers": None if rollup.blockers is None else [blocker.to_dict() for blocker in rollup.blockers],
-                "notices": [notice.to_dict() for notice in rollup.notices],
-            }
-        )
+        echo_json(rollup.to_dict())
     else:
         click.echo(sentinel("AREA_SUMMARY", rollup.area, **rollup.summary))
         for row in rollup.capabilities:
