@@ -1,0 +1,10 @@
+kind: feedback
+stage: collect-feedback
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-09T07:42:56.031699Z'
+status: completed
+summary: 'Swept this recovery turn and the unit diff: recorded FB-test-affected-mode-arg-runs-no-tests; carried the two Planning records FB-review-loop-count-after-criteria-change and FB-superseded-question-closure-unnamed (open, for Backlog triage); no duplicates'
+findings: []
+checks:
+  swept: PASS recorded=1 duplicates=0
