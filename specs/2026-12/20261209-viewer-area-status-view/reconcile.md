@@ -63,7 +63,12 @@ follow-up condition is recorded as met by `ADR-viewer-area-status-data-path`; no
 ## Unaffected
 
 - `CAP-DOCS-document-lookup` §3.8-3.9: the CLI output is byte-identical (`test_area_shared.py`); its rules and JSON keys
-  stay with `SPEC-area-status-rollup-and-adr-traces` and `SPEC-area-blockers-overlay`.
+  stay with `SPEC-area-status-rollup-and-adr-traces` and `SPEC-area-blockers-overlay`. The rollup module
+  `devkit_docs.features.evidence.usecases.area` becomes a declared public module (`.devkit/architecture.toml`) consumed by
+  the viewer's `browse` feature through `AreaRollup.to_dict`, `area_names`, `AreaListUseCase` and `read_only`; that
+  surface is stated in `ARCH-05-2-components` §1.1 beside the other cross-package public use cases, and the viewer's
+  parity and no-write tests pin it. `read_only` passes a reader to the index load, which by `CAP-DOCS-document-model`
+  §3.4 never writes the parse memo. `docs/capabilities/documents/` stays out of this change's scope.
 - `ADR-viewer-without-harness-dependency`: the base wheel's requirements are unchanged (`test_imports.py`).
 - `UC-read-formal-document` and `UX-browse-formal-documents`: the Files reading flow is unchanged; the Back to area
   control appears only after an Areas open.

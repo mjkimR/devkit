@@ -1,7 +1,7 @@
 ---
 id: CAP-VIEW-repository-viewer
 title: "Local Repository Viewer"
-summary: "A read-only local repository page served by `devkit viewer serve`: dashboard lists, roadmaps, proposal and spec bundles, file browsing with formal references and source-safe supporting files, and the release handbook."
+summary: "A read-only local repository page served by `devkit viewer serve`: dashboard lists, roadmaps, proposal and spec bundles, file browsing with formal references and source-safe supporting files, the release handbook, and a capability area's computed status in the Areas tab."
 area: viewer
 status: active
 usecases: [UC-read-formal-document, UC-read-area-status]
