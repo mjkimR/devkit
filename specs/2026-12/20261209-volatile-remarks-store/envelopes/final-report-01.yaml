@@ -1,0 +1,15 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-09T08:29:52.392410Z'
+status: completed
+summary: 'Volatile remark store: devkit docs remarks add, list and renew (file per remark under <docs-root>/remarks/<area>/, SHA-256 anchor digests, REMARK_SIGNAL signals), the index and RULE-id-convention exclusions, devkit docs area --with-remarks and the docs-remarks hygiene extension, with CAP-DOCS-volatile-remarks and its reflected targets. Limits: #authored-resolution is [partial] (devkit-spec handoff rewrite, FB-handoff-rewrites-remark-files); the glossary term, the sweep.md routing line, the rewrite.py fix and the CAP-HARN-command-mount catalog row are pending Host follow-ups in tasks.md.'
+findings: []
+checks:
+  tests: 'PASS just test-affected --base 9bdef034d mode=full (pyproject change): 8084 passed, 4 skipped at d6e7712cc'
+  build: PASS just check 0 errors in every module; devkit sync --check exit 0; devkit generated check stale=0; uv.lock unchanged
+  lint: PASS just lint-check passed; devkit rules check 0 errors; devkit spec wave check valid
+diff_scope:
+  base: 9bdef034ded6c91ff7279804aba07fe91ac9e282
+  head: d6e7712cc28669680768e67786651a11a53eb151
