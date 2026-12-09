@@ -121,7 +121,7 @@ deliberate revisions and surfaces direction tradeoffs instead of settling them s
 | O0 Keep current guidance | nothing | none | bias and automatic `P1` stay | rejected: fails every driver |
 | O1 Minimal wording fix (lock-in question, softer `P1`, defined "better") | outcomes 1, 2 | four sentences | no rule escalates the tradeoff; `moonshot`-less hosts unchanged | rejected: misses the escalation outcome |
 | O2 Bidirectional challenger, evidence rule and axes in one spec reference, declared-supersession severity, tradeoff question, plain-word docs and discovery wording | all four outcomes | four edited spec-bundle files, one new reference and its skill link, three docs/catalog files, tests | more user questions; evidence judgment stays review-only | **selected** |
-| O3 One shared rubric document cited by every bundle, with reversibility tiers (`moonshot` Design A) | all outcomes, strongest consistency | new shared document, tier procedure | deep-research self-containment and decision-writing ownership forbid cross-bundle citation; tiers duplicate effort selection | rejected for the cross-bundle part (question q1); its in-bundle sharing is adopted in PD-2 |
+| O3 One shared rubric document cited by every bundle, with reversibility tiers (`moonshot` Design A) | all outcomes, strongest consistency | new shared document, tier procedure | deep-research self-containment and decision-writing ownership forbid cross-bundle citation; tiers duplicate effort selection | rejected for the cross-bundle part (the user kept the rule, `answer-01` q1); its in-bundle sharing is adopted in PD-2 |
 
 `moonshot` returned four designs and seven ideas; the classification is in
 `materials/20261209-challenger-and-planning-direction-balance-moonshot.md`.
@@ -162,14 +162,17 @@ deliberate revisions and surfaces direction tradeoffs instead of settling them s
   (`challenger-01` #7); an unblocked better divergence the tradeoff rule does not catch stays a Planning decision.
   This supersedes in part `ADR-brief-only-moonshot-subagent`: both its statement that only rule-forced and
   rule-blocked better divergences reach the user and its statement that an unblocked better idea becomes a Planning
-  decision (`challenger-01` #1, `challenger-02` #1); who may answer the question under
-  `plan-accept = "auto"` is question q2.
+  decision (`challenger-01` #1, `challenger-02` #1). Only the user answers a `Direction tradeoff:` question
+  (`answer-01` q2): the Host never records its answer as `by: host` or `by: policy`, and an open one holds
+  `plan-accept` even when `plan-accept` is `auto`; `worker-records.md` section 2, which owns the `by` values, states
+  it.
 - **PD-6 Minimal and target options**: when Planning compares options at `high`, or skips `moonshot` at `medium` or
   `high`, and an axis is at stake with evidence, the runner's own compared options include the minimal change and the
   target-structure option, labelled as its own (`challenger-01` #14). `moonshot.md` and its isolation stay untouched.
 - **PD-7 Tests pin both directions**: `test_role_contracts.py` pins both sides of challenger item 1 and its citation
   of `direction-axes.md`; `test_effort_procedure.py` the declared-supersession severity;
-  `test_planning_citation_guidance.py` the axes, evidence rule, routing, `Direction tradeoff:` question and options;
+  `test_planning_citation_guidance.py` the axes, evidence rule, routing, `Direction tradeoff:` question, its user-only
+  answer in `worker-records.md` and options;
   `test_review_fanout_guidance.py` keeps the lens sets; `test_writing_guidance.py` and `test_deep_research.py` the
   docs and discovery additions. No new harness (`challenger-01` #12).
 - **PD-8 No effort change**: `effort.md.jinja` stays unchanged (Q4).
@@ -177,7 +180,8 @@ deliberate revisions and surfaces direction tradeoffs instead of settling them s
   (`test_decision_template.py:37-40`), recurring cost or lock-in to Context, a reversibility / coherence / recurring
   cost prompt to Decision Drivers ("only those that bear on the decision"), and both options when a minimal and a
   structural change are viable. `discovery/SKILL.md` step 3 and `idea-challenger.md` item 2 add the minimal versus
-  target premise contrast and the symmetric check, self-contained, keeping zero findings valid.
+  target premise contrast and the symmetric check, self-contained, keeping zero findings valid. Neither cites the
+  spec bundle's `direction-axes.md` or any other bundle (the user kept the rule, `answer-01` q1).
   `templates/decision.md`, `design-critic.md` and `discovery-critic.md` stay unchanged: the template defers option
   wording to decision-writing (`templates/decision.md:23-24`), and the critics' "smallest" phrases name refinements and
   checks, not design direction.
@@ -187,7 +191,7 @@ deliberate revisions and surfaces direction tradeoffs instead of settling them s
 | Leaf | Files | Tests |
 | --- | --- | --- |
 | spec role and severity | `roles/challenger.md`, `skills/spec/references/review-loop.md`, `skills/spec/references/lens-fan-out.md` | `test_role_contracts.py`, `test_effort_procedure.py`, `test_review_fanout_guidance.py` |
-| spec planning | `skills/spec/references/planning.md`, new `skills/spec/references/direction-axes.md`, its link in `skills/spec/SKILL.md.jinja` | `test_planning_citation_guidance.py`, `test_bundle_budgets.py` (unchanged, must pass) |
+| spec planning | `skills/spec/references/planning.md`, new `skills/spec/references/direction-axes.md`, its link in `skills/spec/SKILL.md.jinja`, `skills/spec/references/worker-records.md` (section 2 `by` sentence) | `test_planning_citation_guidance.py`, `test_answer_decider_guidance.py` and `test_bundle_budgets.py` (unchanged, must pass) |
 | docs | `instructions/decision-writing.md` | `test_writing_guidance.py`, `test_decision_template.py` |
 | deep-research | `skills/discovery/SKILL.md`, `skills/discovery/roles/idea-challenger.md` | `test_deep_research.py` |
 

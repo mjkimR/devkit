@@ -68,7 +68,7 @@ with bundle self-containment.
   draft for `CAP-DLV-proposal-planning` (MUST)
 - When two viable options, neither of which a rule forces or blocks, diverge so that the cheaper one now is worse on a direction axis with evidence, and the
   proposal's stated drivers and the user's settled decisions do not rank them, the Planning runner asks the user a
-  question titled `Direction tradeoff: ...`. → the **Direction tradeoff question** draft for
+  question titled `Direction tradeoff: ...`, which only the user answers, also under `plan-accept = "auto"`. → the **Direction tradeoff question** draft for
   `CAP-DLV-proposal-planning` (MUST)
 - When the stated drivers or settled decisions rank such options (neither forced or blocked by a rule), the runner records a Planning decision naming the
   deciding driver or decision. → the **Ranked tradeoff decision** draft for `CAP-DLV-proposal-planning` (MUST)
