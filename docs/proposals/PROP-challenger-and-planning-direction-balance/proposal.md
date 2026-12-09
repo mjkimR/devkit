@@ -2,7 +2,7 @@
 id: PROP-challenger-and-planning-direction-balance
 title: Overhaul Challenger and Balance Planning Direction Criteria
 summary: "Overhauls the Challenger role from a minimal-diff brake into a bidirectional architectural critic and adds explicit trajectory, reversibility and supersession criteria across proposal Planning, ADR writing and pre-proposal discovery."
-status: reviewing                     # draft | reviewing | accepted
+status: accepted                     # draft | reviewing | accepted
 created_at: 2026-12-09
 target_area: capabilities/delivery/
 priority: high                        # critical | high | medium | low
