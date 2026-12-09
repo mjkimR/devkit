@@ -39,10 +39,10 @@ whose filter would then also select blocked documents.
 Chosen option: A, because it keeps the workflow-neutral and unchanged-output drivers and follows the typed-group
 choice of `ADR-active-work-overlay`.
 
-- devkit-docs defines `devkit.docs.blockers` and calls its providers only for `area --blockers`. → CAP-DOCS-document-lookup rules "Blocker providers" and "Area blockers opt-in" (planned, MUST)
-- A failed provider is left out with a `DOCS_OVERLAY_FAILED` warning; skipped sources are a notice. → CAP-DOCS-document-lookup rules "Blocker provider failure isolation" and "Blocker skipped sources" (planned, MUST)
-- devkit-docs reads no blocker state itself when no provider is registered. → CAP-DOCS-document-lookup rule "No blockers without a provider" (planned, MUST)
-- devkit-spec's provider lives in `devkit_spec.features.scope`, beside the active-work provider. → CAP-DLV-proposal-planning rule "Blocker sources" (planned, MUST)
+- devkit-docs defines `devkit.docs.blockers` and calls its providers only for `area --blockers`. → `CAP-DOCS-document-lookup` the **Blocker providers** and **Area blockers opt-in** drafts (MUST)
+- A failed provider is left out with a `DOCS_OVERLAY_FAILED` warning; skipped sources are a notice. → `CAP-DOCS-document-lookup` the **Blocker provider failure isolation** and **Blocker skipped sources** drafts (MUST)
+- devkit-docs reads no blocker state itself when no provider is registered. → `CAP-DOCS-document-lookup` the **No blockers without a provider** draft (MUST)
+- devkit-spec's provider lives in `devkit_spec.features.scope`, beside the active-work provider. → `CAP-DLV-proposal-planning` the **Blocker sources** draft (MUST)
 
 ## 5. Consequences
 

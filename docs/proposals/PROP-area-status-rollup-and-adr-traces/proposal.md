@@ -16,6 +16,7 @@ boundaries:
     - capabilities/delivery/CAP-DLV-proposal-planning.md
     - architecture/ARCH-04-1-ecosystem-boundaries.md
     - architecture/ARCH-05-2-components.md
+    - decisions/2026-12/20261207-active-work-overlay.md   # the partial-supersession pointer line only
     - packages/devkit-docs/src/devkit_docs/
     - packages/devkit-docs/tests/
     - packages/devkit-docs/README.md
@@ -26,7 +27,6 @@ boundaries:
     - .devkit/architecture.toml
   excludes:
     - packages/devkit-viewer/         # deferred per ADR-viewer-reduction; this proposal adds no viewer view
-    - docs/decisions/                 # no retroactive edits to existing ADRs; only new ADRs on acceptance
 task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>
 decomposed_from: PROP-area-status-and-volatile-remarks
 workflow: sdd-proposal
@@ -99,12 +99,15 @@ without it), `--active-work` (the `devkit.docs.active_work` overlay on the area'
 
 Text output (`ARCH-08-1-agent-output`), one sentinel per line:
 
-- `[AREA_SUMMARY: <area> caps=<n> active=<n> planned=<n> retired=<n> rules=<n> planned_rules=<n> partial_rules=<n> docs=<n> adrs=<n> ops=<n> blockers=<n|->]`
+- `[AREA_SUMMARY: <area> caps=<n> active=<n> planned=<n> rules=<n> planned_rules=<n> partial_rules=<n> docs=<n> adrs=<n> ops=<n> blockers=<n|->]`
 - `[AREA_CAP: <CAP ID> status=<status> rules=<n> planned=<n> partial=<n> linked=<n|-> unlinked=<n|-> entrypoints=<n> active_work=<ids|->]`
-- `[AREA_DOC: <ID> kind=<kind> status=<status> path=<path>]` for the area's other documents (use case, UX, design, domain).
-- `[AREA_DECISION: <ADR ID> status=<status> traces=<n> planned_traces=<n> stale_traces=<n> path=<path>]`
+- `[AREA_DOC: <ID> kind=<kind> status=<status> active_work=<ids|-> path=<path>]` for the area's other documents (use case, UX,
+  design, domain).
+- `[AREA_DECISION: <ADR ID> status=<status> traces=<n> planned_traces=<n> stale_traces=<n> path=<path>]`, counting only
+  the decision's traces into the area.
 - `[AREA_OPS: <OPS ID> status=<status> path=<path>]`
-- `[AREA_BLOCKER: <id> kind=<kind> severity=<severity> target=<ID> source=<ref>]` with `--blockers`.
+- `[AREA_BLOCKER: <id> kind=<kind> severity=<severity> target=<ID> source=<ref>]` with `--blockers`, one line per blocker
+  and area document it targets (only if q1 keeps the blockers group).
 
 `--format json` prints one object with the same sections and `notices`. The exact field set is drafted in
 `target-docs.md`.
@@ -116,10 +119,11 @@ Text output (`ARCH-08-1-agent-output`), one sentinel per line:
 A pure parser in `devkit_docs.features.documents` reads the Decision Outcome list items of each decision and returns,
 per clause, its targets (document ID, optional rule slug, section text or quoted rule titles), its RFC 2119 keyword
 when present and whether it is marked `(planned)`. ADR frontmatter is unchanged; a trace's effective state is computed
-from the index: `restated` (an unmarked trace), `planned` (marked, some named rule or document not yet present or still
-planned) or `stale` (marked, and every named rule resolves to a rule that is not planned).
+from the index: `restated` (an unmarked trace to an existing document or rule), `planned` (marked `(planned)` or citing
+a drafted rule by name, and its target not yet present or still planned) or `stale` (marked or draft-cited, and every
+rule it names resolves to a rule that is not planned).
 
-A `devkit.hygiene` extension registered by devkit-docs reports one `DOCS_ADR_TRACE_PLANNED_STALE` notice per stale
+Subject to q4, a `devkit.hygiene` extension registered by devkit-docs reports one `DOCS_ADR_TRACE_PLANNED_STALE` notice per stale
 clause of an accepted ADR in a whole-workspace `devkit rules check -p hygiene`, its `[FIX]` naming the backticked trace
 that replaces the marker. It never changes the exit code beyond what the hygiene phase already allows.
 
@@ -133,13 +137,15 @@ provider whose sources the open question q1 settles.
 ### 3.3 Explicit Non-Goals
 
 - **No committed status snapshots** and **no hand-counted rollups**: area status is always computed on demand.
-- **No stored `impl_status` on ADRs** and **no edit of existing ADRs**: stale traces are reported, not rewritten.
+- **No stored `impl_status` on ADRs** and **no rewrite of existing ADR traces**: stale traces are reported, not
+  rewritten; the only existing-ADR edit is the partial-supersession pointer in `ADR-active-work-overlay`.
 - **No maturity badges**: no hand-authored labels claiming unverified runtime maturity.
 - **No `devkit-viewer` view**: viewer views stay as `ADR-viewer-reduction` set them.
 - **No reverse dependency from devkit-docs on devkit-spec** (`ARCH-04-1-ecosystem-boundaries`, `ARCH-05-2-components`).
 - **No volatile-remark layer**: `devkit docs area --with-remarks`, `AREA_REMARK` lines and the `remarks=`/`drifted=`
   fields of `AREA_SUMMARY` are owned by `PROP-volatile-remarks-store`; this proposal neither reserves nor renders them.
-- **No blocking gate**: the rollup, the trace notice and blockers never fail a command or a commit.
+- **No blocking gate**: the rollup, the trace notice and blockers fail no commit or check; `area` exits non-zero only
+  for an input error, and a failed provider is a warning under the existing `--strict` convention.
 
 ### 3.4 Architecture & Package Impact
 
@@ -161,10 +167,12 @@ provider whose sources the open question q1 settles.
    trace targets an area document or one of its rules; an OPS document when an area document lists it in
    `related_operations` or it references an area document. Superseded ADRs are left out. Parsed traces matter because
    an unbackticked ID is no reference edge (moonshot design A, adopted).
-4. **Rule-level staleness**: the notice fires only when every rule a planned clause names resolves and is not planned;
-   a clause naming only a document or section never fires (moonshot graded staleness, adopted as the firm grade only).
+4. **Rule-level staleness**: a planned clause naming rules is stale only when every named rule resolves and is not
+   planned (moonshot graded staleness, adopted as the firm grade only); whether a notice reports stale traces at all,
+   and whether a clause naming only an existing document is stale, is open question q4.
 5. **Fix hint**: the notice's `[FIX]` gives the backticked replacement trace (moonshot suggested edit, adopted).
-6. **Owner-prefixed code**: the notice is `DOCS_ADR_TRACE_PLANNED_STALE` (owner prefix convention), severity `NOTICE`.
+6. **Owner-prefixed code**: if q4 keeps the notice, it is `DOCS_ADR_TRACE_PLANNED_STALE` (owner prefix convention),
+   severity `NOTICE`.
 7. **Existing stale traces stay**: `docs/decisions/` remains excluded; after the notice lands, a session task may repair
    the reported traces as reference repairs.
 8. **`--format markdown` dropped unless q3 keeps it**: no `devkit` command supports it and `ARCH-08-1-agent-output`
@@ -173,6 +181,15 @@ provider whose sources the open question q1 settles.
 9. **Boundaries**: the blockers group changes `ARCH-04-1-ecosystem-boundaries` and `ARCH-05-2-components`, and the
    devkit-spec provider's source rules sit beside its active-work rules in `CAP-DLV-proposal-planning`; those three
    files and the package test trees were added to `owns`, and the blanket `docs/capabilities/` exclude was dropped.
+10. **Active work in the rollup supersedes in part**: `area --active-work` changes clause 5 of `ADR-active-work-overlay`
+   (active work computed only by `show` and `list --active-work`), so `PADR-area-rollup` supersedes that clause in
+   part. The earlier ADR stays `accepted` and gains the pointer line `decision-writing` requires, the only edit to an
+   existing ADR, so the blanket `docs/decisions/` exclude was replaced by owning that file.
+11. **No `retired=` count**: the rollup reads current documents only, so a retired count would always be `0`.
+12. **Draft-cited traces**: PADR traces use the "`<CAP ID>` the **Name** draft" form that `spec-sync` rewrites on
+   landing, and the parser reads that form as planned until the named rule exists and is not planned.
+13. **Wave order**: the `area` command and the trace parser land in the first wave, so `PROP-volatile-remarks-store`
+   does not wait on blockers or hygiene work.
 
 ## 4. Lifecycle & Retirement Criteria
 
