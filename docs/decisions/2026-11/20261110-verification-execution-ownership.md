@@ -11,7 +11,7 @@ created_at: 2026-11-10
 ## 1. Context & Problem Statement
 
 `ADR-isolated-test-runs` assigns direct Host launch of asynchronous commands. Common completion links and
-repository-wide instructions describe local-orchestrated work without distinguishing its actors. A worker can
+repository-wide instructions describe orchestrated-mode work without distinguishing its actors. A worker can
 therefore inherit the Host's launch/wait/cleanup procedure and create another execution checkout for ordinary
 checks. Client-owned AGENTS prose survives managed asset upgrades and can retain this ambiguity.
 
@@ -24,7 +24,7 @@ checks. Client-owned AGENTS prose survives managed asset upgrades and can retain
 
 ## 3. Considered Options
 
-- Keep broad local-orchestrated wording: smaller edit, but inherited instructions retain the ambiguity.
+- Keep broad orchestrated-mode wording: smaller edit, but inherited instructions retain the ambiguity.
 - Separate instruction ownership by actor and phase (chosen): native worker checks and Host-owned postlanding
   execution, with an explicit client upgrade procedure.
 - Enforce worker/cwd restrictions in the CLI: adds runtime machinery and prevents legitimate separately requested
@@ -37,7 +37,7 @@ Chosen: responsibility follows the actor and task. This clarifies the original e
 
 - Workers run required native checks synchronously in their assigned worktree, including necessary selective
   E2E, and return command, source identity and results. → `CAP-DLV-delivery-workflows` asynchronous verification (MUST).
-- The local-orchestrated Host owns post-integration asynchronous execution, collection, cleanup, repair and final
+- The orchestrated-mode Host owns post-integration asynchronous execution, collection, cleanup, repair and final
   coverage. Worker payloads and common completion routing retain that boundary. → `CAP-DLV-delivery-workflows`
   asynchronous verification (MUST).
 - Direct/session work retains native verification; a Host in a worktree still owns Host responsibilities.
@@ -55,7 +55,7 @@ compliance. Required checks and general executor behavior remain unchanged.
 
 ## 6. Confirmation
 
-`packages/devkit-spec/tests/integration/bundles/spec/test_isolated_execution_guidance.py` checks local/cloud
-completion routing and rendered worker instructions. `packages/devkit-catalog/tests/integration/bundles/test_verification_ownership.py`
+`packages/devkit-spec/tests/integration/bundles/spec/test_isolated_execution_guidance.py` checks the
+guidance's completion routing and worker instructions. `packages/devkit-catalog/tests/integration/bundles/test_verification_ownership.py`
 checks portable maintenance recommendations. `guides/install/verification-ownership.md` and root AGENTS are reviewed
 against the role split. Live agent adherence is Review only.

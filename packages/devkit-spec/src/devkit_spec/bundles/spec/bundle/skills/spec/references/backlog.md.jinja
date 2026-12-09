@@ -61,7 +61,7 @@ A draft skips Planning when its direction is settled, no comparison, spike quest
 
 ## Session reclassification of a queued draft
 
-When the user picks a queued draft whose work needs nothing settled first, the Host may run it as a `session` task within the authorized goal, scope and constraints, stating the reason. A worker or Cloud Agent only recommends it.
+When the user picks a queued draft whose work needs nothing settled first, the Host may run it as a `session` task within the authorized goal, scope and constraints, stating the reason. A worker only recommends it.
 
 - Require push access to the base, a passing `devkit spec proposal check <slug>`, no `PADR-*.md` in `decisions/`, and no `needs_decompose`, `supersedes` or depth escalation; the `size` never prevents it. If the user asks to keep the proposal, keep it.
 - After [feedback retirement](feedback-retirement.md) and the prerequisite disposition below, delete the draft in one base commit "depth proposal -> session on the user's decision: <reason>" and name the commit to the user.

@@ -1,0 +1,20 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-09T07:46:37.895825Z'
+status: completed
+summary: 'Host-less topology retired: render dimension removed with a tolerant receipt reader, accept folded into accept-plan, mode renamed orchestrated, guidance, Living Spec and ADRs updated; review-01 (9 findings) and reconcile-check-01 (1) resolved. AC-10: sdd-spec-feature 1405 to 1350 words, sdd-session-feature 1156 to 1115.'
+findings: []
+assumptions:
+- The devkit-agt external-runner comments (features/workflow/models/checks.py:32, services/definition/validation.py:225) stay outside this unit's scope
+- docs/proposals/PROP-host-proactive-guidance/proposal.md names a renamed .md.jinja path as plain text (denied path)
+- ADR-remove-execution-render-dimension Consequences do not name the personal-render and saved [execution] local-table upgrade friction; CAP-DIST-sync-and-transactions states it
+checks:
+  tests: PASS just test-affected mode=full 7867 passed 4 skipped; just test-dist 1413 passed
+  build: PASS just check pyright 0 errors; devkit sync --check OK; devkit generated check stale=0
+  lint: PASS ruff check and format; devkit rules check 0 errors; devkit docs list --strict
+diff_scope:
+  base: 720b782d319c3512ef82a5d28947beb7aa992f4b
+  head: b83ba171046951bbed1c9f5e5dd1aba709fabe1c
+activity_effort: medium

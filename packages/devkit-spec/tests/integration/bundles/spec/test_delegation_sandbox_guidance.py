@@ -1,8 +1,7 @@
 """Delegated write scope, worker-producible baselines, reviewer probes and the sandbox-safe worktree route
 (SPEC-delegation-sandbox-guidance, SPEC-seeded-paths-in-boundaries).
 
-These tests check that each rule the Host, the workers and the reviewers apply is still stated; the documents are
-rendered for both execution environments because two of them are templates.
+These tests check that each rule the Host, the workers and the reviewers apply is still stated.
 """
 
 from __future__ import annotations
@@ -20,33 +19,30 @@ WORKTREE = "skills/spec/references/worktree.md"
 WORKER = "subagents/development-worker.md"
 WORKER_RESULTS = "skills/spec-delegate/references/worker.md"
 REVIEWER = "roles/code-reviewer.md"
-ENVIRONMENTS = ["local", "cloud"]
 
 
 # AC-01; SPEC-seeded-paths-in-boundaries AC-01, AC-02
-@pytest.mark.parametrize("environment", ENVIRONMENTS)
-def test_a_selected_bundle_change_carries_its_sync_outputs(environment: str) -> None:
-    payload = raw(PAYLOAD, environment)
+def test_a_selected_bundle_change_carries_its_sync_outputs() -> None:
+    payload = raw(PAYLOAD)
     assert_rule(payload, "`_Boundary:`", "bundle source", "write scope", "every tracked path", "`devkit sync` writes")
     assert_rule(payload, "every tracked path", "not only", "`devkit sync --check`", "before the change")
     assert_rule(payload, "every tracked path", "`.devkit/installation.json`", "managed `AGENTS.md` block")
     assert_rule(payload, "`.devkit/managed/`", "ignored", "never a write path")
-    assert "add the tracked files `devkit sync --check` lists for that change" not in text(PAYLOAD, environment)
-    worker = raw(WORKER, environment)
+    assert "add the tracked files `devkit sync --check` lists for that change" not in text(PAYLOAD)
+    worker = raw(WORKER)
     assert_rule(worker, "before your first edit", "`devkit sync --check`", "`sync_start`", "`worker` envelope")
     assert_rule(worker, "`sync_start`", "nonzero", "problem", "never a `(sync output)`")
     assert_rule(worker, "after editing a bundle source", "`devkit sync`", "commit every tracked file")
     assert_rule(worker, "`devkit sync`", "`_Boundary:`", "`(sync output)`", "`worker` envelope summary")
     assert_rule(worker, "never edit `.devkit/managed/`")
     assert_rule(worker, "denied", "`.devkit/`", "apart from those outputs")
-    assert "A tracked sync output the write scope omits is a problem" not in text(WORKER, environment)
+    assert "A tracked sync output the write scope omits is a problem" not in text(WORKER)
 
 
 # SPEC-seeded-paths-in-boundaries AC-03
-@pytest.mark.parametrize("environment", ENVIRONMENTS)
 @pytest.mark.contract("CAP-DLV-delivery-roles#host-acceptance")
-def test_the_host_checks_each_sync_output_against_the_receipt(environment: str) -> None:
-    validate = raw(WORKER_RESULTS, environment)
+def test_the_host_checks_each_sync_output_against_the_receipt() -> None:
+    validate = raw(WORKER_RESULTS)
     assert_rule(validate, "`(sync output)`", "`<accepted>`", "`<returned>`", "scope pass", "no evidence")
     assert_rule(validate, "`sync_start`", "`PASS exit=0`")
     assert_rule(validate, "`devkit sync --check`", "`0`", "`<returned>`")
@@ -55,24 +51,22 @@ def test_the_host_checks_each_sync_output_against_the_receipt(environment: str) 
     assert_rule(validate, "`seeded`", "managed guidance block", "`AGENTS.md`")
 
 
-@pytest.mark.parametrize("environment", ENVIRONMENTS)
-def test_documented_sync_start_can_be_recorded_and_verified(environment: str) -> None:
-    worker = text(WORKER, environment)
+def test_documented_sync_start_can_be_recorded_and_verified() -> None:
+    worker = text(WORKER)
     example = re.search(r'--check "(sync_start=[^"]+)"', worker)
     assert example is not None, "the worker needs an executable sync_start check example"
     key, value = parse_check_flag(example.group(1))
     assert (key, value) == ("sync_start", "PASS exit=0")
-    assert_rule(raw(WORKER_RESULTS, environment), "the worker's `sync_start` check", f"`{value}`")
+    assert_rule(raw(WORKER_RESULTS), "the worker's `sync_start` check", f"`{value}`")
 
 
 # AC-02
-@pytest.mark.parametrize("environment", ENVIRONMENTS)
-def test_a_before_after_outcome_names_a_baseline_a_worker_can_produce(environment: str) -> None:
-    planning = raw(PLANNING, environment)
+def test_a_before_after_outcome_names_a_baseline_a_worker_can_produce() -> None:
+    planning = raw(PLANNING)
     assert_rule(planning, "before/after outcome", "baseline", "development worker can produce", "worktree")
     assert_rule(planning, "before/after outcome", "change disabled", "Planning takes", "same machine")
     assert_rule(planning, "before/after outcome", "otherwise", "Host takes the base measurement")
-    worker = raw(WORKER, environment)
+    worker = raw(WORKER)
     assert_rule(worker, "before/after outcome", "baseline the spec names", "never check out the base")
     assert_rule(worker, "before/after outcome", "missing base measurement", "Host", "`worker` envelope")
     assert_rule(
@@ -103,9 +97,8 @@ def test_the_code_reviewer_may_run_probes_only_in_the_ignored_path() -> None:
 
 
 # AC-04
-@pytest.mark.parametrize("environment", ENVIRONMENTS)
-def test_the_worktree_procedure_states_the_sandbox_route(environment: str) -> None:
-    worktree = raw(WORKTREE, environment)
+def test_the_worktree_procedure_states_the_sandbox_route() -> None:
+    worktree = raw(WORKTREE)
     assert "### Sandboxed sessions" in worktree
     assert_rule(worktree, "always", "`<parent of base>/<base name>-wt-<branch>`")
     assert_rule(worktree, "`--workspace-root`", "inside the checkout", "does not move")

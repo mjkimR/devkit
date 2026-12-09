@@ -310,7 +310,7 @@ def test_performance_pass_entry_condition_and_description() -> None:  # SPEC-per
     assert_rule(description, "performance pass", "user-selected", "slow")
     assert_rule(description, "only", "agreed", "behavior-preserving", "speedups")
     assert_rule(body, "only when", "invoked", "confirmed", "`devkit playbook get maintenance/performance-pass`")
-    assert_rule(body, "invocation", "external runner", "clean measurement", "authorize no change")
+    assert_rule(body, "invocation", "scheduled trigger", "clean measurement", "authorize no change")
     assert_rule(body, "unattended", "stops", "decision round", "nothing applied")
 
 

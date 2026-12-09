@@ -146,7 +146,7 @@ This decision involves `CAP-DIST-content-packages`.
 
 ### Source that does not contain a moved target at prepare (ADR-moved-target-merge)
 - **Keep containment** (rejected in ADR-moved-target-merge): every unrelated base commit costs a merge commit on the
-  branch, a rerun of checks and a retry; observed twice in one local-orchestrated run.
+  branch, a rerun of checks and a retry; observed twice in one orchestrated-mode run.
 - **A: drop the refusal and check only at integrate** (rejected in ADR-moved-target-merge): smallest change, but the
   prospective policy digest is read from the source, so a target that changed an effective integration policy key or
   `[tool.spec]` refuses after the user's OK on every retry until the base is merged; conflicts and CI-rule drift also
@@ -303,7 +303,7 @@ still refuse before the confirmation, and every landing that was not checked is 
 - The prepare and integrate results disclose the seeded artifacts in `generated` (ids, paths, seed, side kept and the
   `devkit generated regen <ids>` command) and with an `INTEGRATION_GENERATED_SEEDED` warning, beside the readiness
   disclosure. (ADR-generated-conflicts-in-prepared-merge)
-- A local-orchestrated run regenerates stale artifacts on the base branch and commits them before its batch test run
+- An orchestrated-mode run regenerates stale artifacts on the base branch and commits them before its batch test run
   (`ADR-test-selection-and-ci`); a direct-mode integration does so after landing.
   (ADR-generated-conflicts-in-prepared-merge)
 

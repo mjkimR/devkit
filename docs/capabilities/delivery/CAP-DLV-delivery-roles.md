@@ -13,7 +13,7 @@ usecases:
 entrypoints:
   - packages/devkit-spec/src/devkit_spec/features/worker/cli/commands.py
   - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-delegate/SKILL.md
-  - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/development-worker.md.jinja
+  - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/development-worker.md
   - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/roles/implementer.md
   - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/roles/code-reviewer.md
   - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/decomposer.md
@@ -39,7 +39,7 @@ acceptance of worker results; `devkit spec worker inspect` supplies read-only ev
 1. **Host acceptance**: The Host MUST validate committed worker ranges against the authority and evidence in §4
    before accepting them. The informational inspection helper does not grant authority.
 2. **Read-only inspection**: The inspection helper MUST NOT change files, records, scope or Git state (§4.2).
-3. **One orchestrator per activity**: WHILE a spec activity runs, the activity worker in `local-orchestrated` mode or
+3. **One orchestrator per activity**: WHILE a spec activity runs, the activity worker in `orchestrated` mode or
    the Host in `direct` mode MUST own its assignments and the combined result (`ADR-spec-worktree-orchestrator`).
 4. **Settled decisions in leaf briefs**: WHEN assigning a leaf, the orchestrator MUST supply the activity worktree,
    baseline HEAD, wave and task IDs, ACs, literal scopes, reserved outputs, permitted read-only checks, current
@@ -204,7 +204,7 @@ Host effect checks without claiming native path enforcement. Flash effort is omi
 
 ### 4.1.2 One-shot activity workers
 
-The workers exist for `local-orchestrated` mode (`spec-orchestrate`, user-invoked per activity) and never for
+The workers exist for `orchestrated` mode (`spec-orchestrate`, user-invoked per activity) and never for
 `session` depth. Each is one-shot: it runs one turn of one activity in that activity's devkit worktree, using absolute
 paths, an explicit absolute worktree cwd on every command and `git -C <worktree>` because initial cwd may be the
 base checkout, runs its role subagents nested (Host → worker → role; Claude Code tool `Agent`, Codex
@@ -242,8 +242,8 @@ annotation/task/AC before that record exists and judge adjacency, necessity, cus
 strength. Missing annotation/record evidence is P2 and repairable before final return; denied/non-adjacent/out-of-goal
 writes are P1 and block the range. The Host MUST compare final records with reviewed annotations; changed metadata
 requires re-verification. New unannotated boundary additions are checked against initial payload/task diff; derived
-scope alone proves no authority. No sealed original-boundary journal is required. Local and cloud share these
-obligations; optional inspect promises no Hub invocation or automatic semantic ownership enforcement. Git, sandbox,
+scope alone proves no authority. No sealed original-boundary journal is required.
+Optional inspect promises no automatic semantic ownership enforcement. Git, sandbox,
 publication, approval and rejected-range recovery rules remain unchanged.
 
 Sync-output admission is an independent path class, not Tier B. A delegated change to a bundle source the project selects admits, as a class in the worker's write scope, every

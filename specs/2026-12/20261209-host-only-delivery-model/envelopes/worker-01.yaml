@@ -1,0 +1,37 @@
+kind: worker
+stage: build-verify
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-09T07:23:50.137132Z'
+status: failed
+summary: 'Waves 1 and 2 implemented all twelve tasks (render dimension removed with a tolerant receipt reader, accept folded into accept-plan, Host-less guidance retired, mode renamed orchestrated, Living Spec, guides and decisions edited); wave 1 is green, wave 2 is held on three out-of-scope devkit worktree tests. Sync output: .devkit/installation.json. Managed workflow words: sdd-spec-feature 1405 to 1350, sdd-session-feature 1156 to 1115. Review, reconcile, feedback and the final report are pending.'
+findings: []
+assumptions:
+- Planning measurement in the evidence material section 7 is the baseline; it was reproduced unchanged at the start of this run
+unverified_areas:
+- Code review, reconcile review and the invariant audit of ADR-retire-host-less-topology have not run
+checks:
+  sync_start: PASS exit=0
+  ruff: PASS check and format
+  just_check: PASS pyright 0 errors
+  rules: PASS 0 errors
+  docs_strict: PASS exit 0
+  sync_check: PASS
+  generated: PASS stale=0 at f2c501b1e
+  test_affected: FAIL mode=full 3 failed 7858 passed 4 skipped; failures only in packages/devkit/tests/integration/features/worktree/test_local_config.py
+  test_dist: PASS 1413
+diff_scope:
+  base: 720b782d319c3512ef82a5d28947beb7aa992f4b
+  head: f2c501b1e15bd897a3185af526e9a3dbd3b92e0b
+scope_extensions:
+- path: packages/devkit-catalog/tests/integration/bundles/test_bundles.py
+  task: 3
+  reason: the playbook guidance test pins the external-runner phrase this task rewords
+  requirements:
+  - AC-08
+problem:
+  cause: Removing the [execution] local config key outright (settled) breaks three tests in packages/devkit/tests/integration/features/worktree/test_local_config.py whose fixtures write [execution] environment into .devkit/config.local.toml (CONFIG_LOCAL_KEY_FORBIDDEN); that file, and the ADR-named fixture packages/devkit/src/devkit_agt/features/rules/services/builtins/markdown_link/tests/test_rule.py:198, belong to the devkit package outside this unit's write scope and are not adjacent.
+  attempts:
+  - Implemented and verified everything in scope; confirmed the three failures are the only ones in just test-affected mode=full; did not edit the denied paths.
+  recovery: 'Host grants the two paths as declared write scope (fixture-only: replace [execution] environment with another valid local table such as [presentation] language, and the markdown_link template fixture with a vars reference), then a resumed worker reruns the final tier, records wave 2 attempt 2 green, checks off T-05 to T-12 and continues with review-refine, living-spec-draft (reconcile.md), collect-feedback and the final change report.'
+activity_effort: medium

@@ -44,7 +44,7 @@ Read this when one pass runs as concurrent lens leaves (the `spec` skill's `refe
 
 - Pass the worker the required native check commands and coverage; it runs them synchronously in its assigned
   worktree, including necessary selective E2E, and returns source-specific evidence. Keep Host exec launch, wait,
-  cleanup and integrated-result acceptance out of worker payloads. The local-orchestrated Host owns those steps
+  cleanup and integrated-result acceptance out of worker payloads. The orchestrated-mode Host owns those steps
   after landing; sharing a worktree or inherited instructions does not transfer that responsibility.
 
 - Name initial declared paths and explicit denied paths separately for Development.

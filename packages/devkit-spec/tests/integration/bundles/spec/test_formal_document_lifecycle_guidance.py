@@ -16,7 +16,7 @@ def test_existing_sdd_boundaries_require_change_specific_formal_comparison() -> 
         "skills/spec-plan/SKILL.md",
         "skills/spec/references/planning.md",
         "skills/spec-review/SKILL.md",
-        "skills/spec/references/completion.md.jinja",
+        "skills/spec/references/completion.md",
         "skills/spec-sync/SKILL.md",
     ]
     for path in paths:

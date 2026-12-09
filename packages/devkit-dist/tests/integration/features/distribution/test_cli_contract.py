@@ -393,7 +393,7 @@ def test_a_receipt_stale_refusal_lists_at_most_twenty_planned_writes() -> None:
     assert error.target_files[0] == RECEIPT_PATH
 
 
-@pytest.mark.parametrize("mode", ["save", "no-save", "dry-run", "clear-agents", "environment"])
+@pytest.mark.parametrize("mode", ["save", "no-save", "dry-run", "clear-agents"])
 @pytest.mark.contract("CAP-DIST-sync-and-transactions#cli-selection")
 def test_public_sync_selection_matches_cli_policy(item: InstalledBundle, tmp_path: Path, mode: str) -> None:
     roots = [tmp_path / "library", tmp_path / "transport"]
@@ -411,9 +411,6 @@ def test_public_sync_selection_matches_cli_policy(item: InstalledBundle, tmp_pat
     elif mode == "clear-agents":
         kwargs["agents"] = []
         flags = ["--no-agents", "--preset", "team:all"]
-    elif mode == "environment":
-        kwargs["environment"] = "cloud"
-        flags.append("--cloud")
     direct = operations.SyncSelection().execute(roots[0], **kwargs).to_dict()
     transport = _invoke("sync", *flags, "--format", "json", "-w", str(roots[1]))
     assert transport.exit_code == 0, transport.output

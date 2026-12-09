@@ -54,7 +54,7 @@ The command ends with `[NEXT_CMD: cd <path>]`: the task continues in the worktre
 
 Switching branches changes the branch seen by every session using that directory, so another session can commit
 to the checked-out task branch. The direct user SHOULD coordinate shared sessions; a direct session task MAY still use a
-separate worktree. The local orchestration Host coordinates workers, which still run in their own
+separate worktree. The orchestrated-mode Host coordinates workers, which still run in their own
 worktrees under `CAP-DLV-project-policy`. Shared-checkout use provides no isolation between concurrent sessions.
 
 The branch is landed by `devkit integration integrate <branch> --route local` like a worktree's once the base checkout is back on the branch it started from: the integration route MUST refuse from any other branch (`WORKTREE_CONFLICT`, whose `[FIX]` switches to the recorded `devkitBase`), since it would integrate the task into that branch instead. `finish` then cleans it up ([section 3](#3-finish)). The finish result's `path` is the checkout the branch was started in, where a `devkit.post_finish` extension finds what it registered for the task.

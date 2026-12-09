@@ -66,9 +66,10 @@ user decision, applicable assertions/disposition and movement in one commit; ide
 Handoff does not carry milestone metadata into specs, and historical SPEC metadata is ignored.
 Direct specs have no milestone creation option;
 `proposal new --decomposed-from PROP-<parent>` preserves the original draft's identity. The Backlog and spec-next
-skills own lifecycle decisions and next-work ordering. `devkit spec proposal accept <slug> --by user` records the
-user's acceptance in one step, after Planning or, with `--direct`, for an eligible draft on the base checkout without
-Planning. `devkit spec proposal handoff <slug>` hands an accepted proposal off to a spec bundle, and
+skills own lifecycle decisions and next-work ordering. `devkit spec proposal accept-plan <slug> --by user --mode
+accept_only|accept_and_handoff` records the user's acceptance after Planning and merges the Planning branch;
+`devkit spec proposal accept <slug> --by user --direct --note <reason>` accepts an eligible draft on the base checkout
+without Planning (`accept` without `--direct` is refused). `devkit spec proposal handoff <slug>` hands an accepted proposal off to a spec bundle, and
 `devkit spec proposal settle-conflicts`, run in the task worktree while a base merge is stopped, settles and stages
 the conflicts that only handoff ID rewrites caused and lists the rest (`CAP-DLV-proposal-handoff`). See
 `CAP-DOCS-document-model`, `CAP-DLV-proposal-planning` and `CAP-HARN-agent-guidance`; GitHub issue integration is

@@ -25,18 +25,17 @@ PLAYBOOKS = [
 ]
 
 
-def _intake_step(environment: str) -> str:
-    skill = raw(SKILL, environment)
+def _intake_step() -> str:
+    skill = raw(SKILL)
     start = skill.index("1. **Playbook discovery at intake**")
     return skill[start : skill.index("2. Classify per the constitution", start)]
 
 
 # AC-01
-@pytest.mark.parametrize("environment", ["local", "cloud"])
 @pytest.mark.contract("CAP-HARN-agent-guidance#playbooks-offered-at-intake-run-on-confirmation")
-def test_intake_runs_one_bounded_search_before_classification(environment: str) -> None:
-    skill = text(SKILL, environment)
-    step = _intake_step(environment)
+def test_intake_runs_one_bounded_search_before_classification() -> None:
+    skill = text(SKILL)
+    step = _intake_step()
     assert skill.index("1. **Playbook discovery at intake**") < skill.index("2. Classify per the constitution")
     assert_rule(step, "playbook discovery at intake", "before classification", "before any unit")
     assert_rule(step, "intake is", "`/spec <intent>`", "user's own message", "outside the agreed scope")
@@ -52,7 +51,7 @@ def test_intake_runs_one_bounded_search_before_classification(environment: str) 
 # AC-02
 @pytest.mark.contract("CAP-HARN-agent-guidance#playbooks-offered-at-intake-run-on-confirmation")
 def test_skip_table_conversation_stops_and_not_skipped_cases() -> None:
-    step = _intake_step("local")
+    step = _intake_step()
     for row in (
         ("| continuation", "existing proposal or unit"),
         ("| a follow-up", "same task"),
@@ -70,7 +69,7 @@ def test_skip_table_conversation_stops_and_not_skipped_cases() -> None:
 
 # AC-03
 def test_selection_rule_offers_operations_never_topics() -> None:
-    step = _intake_step("local")
+    step = _intake_step()
     assert_rule(step, "scores never decide")
     for condition in ("**operation, not topic**", "**primary operation**", "**scope fits**", "**one line**"):
         assert condition in step, condition
@@ -81,7 +80,7 @@ def test_selection_rule_offers_operations_never_topics() -> None:
 # AC-04
 @pytest.mark.contract("CAP-HARN-agent-guidance#playbooks-offered-at-intake-run-on-confirmation")
 def test_confirm_first_offer_silent_no_match_and_recorded_selection() -> None:
-    step = _intake_step("local")
+    step = _intake_step()
     reference = raw(REFERENCE)
     assert_rule(step, "nothing of it runs", "before the user confirms", "explicit invocation")
     assert_rule(step, "wait for the answer", "before creating a unit, a branch or an edit")
@@ -95,7 +94,7 @@ def test_confirm_first_offer_silent_no_match_and_recorded_selection() -> None:
 
 # AC-05
 def test_post_selection_procedure_is_a_reference_read_only_on_a_match() -> None:
-    step = _intake_step("local")
+    step = _intake_step()
     assert_rule(step, "on a match read [playbooks](references/playbooks.md)", "only on a match")
     reference = raw(REFERENCE)
     assert reference.startswith("# Playbooks found at intake\n")

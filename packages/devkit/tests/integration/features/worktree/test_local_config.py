@@ -20,7 +20,7 @@ def repo(tmp_path: Path) -> Path:
 
 
 def test_copy_before_setup_and_independent_snapshot(repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    source = write(repo, LOCAL_CONFIG_PATH, '# personal\n[execution]\nenvironment="cloud"\n')
+    source = write(repo, LOCAL_CONFIG_PATH, '# personal\n[presentation]\nlanguage="ko"\n')
     source.chmod(0o600)
     expected = source.read_bytes()
 
@@ -33,7 +33,7 @@ def test_copy_before_setup_and_independent_snapshot(repo: Path, monkeypatch: pyt
     monkeypatch.setattr(lifecycle, "prepare_worktree", prepare)
     created = start(locate(repo), "dev-copy", sync=True, setup="example")
     destination = created.path / LOCAL_CONFIG_PATH
-    source.write_text('[execution]\nenvironment="local"\n')
+    source.write_text('[presentation]\nlanguage="en"\n')
     assert destination.read_bytes() == expected
     destination.unlink()
     assert source.exists()
@@ -49,7 +49,7 @@ def test_copy_before_setup_and_independent_snapshot(repo: Path, monkeypatch: pyt
 def test_absent_source_and_direct_git_worktree_have_no_copy(repo: Path) -> None:
     created = start(locate(repo), "dev-empty")
     assert not (created.path / LOCAL_CONFIG_PATH).exists()
-    write(repo, LOCAL_CONFIG_PATH, '[execution]\nenvironment="cloud"\n')
+    write(repo, LOCAL_CONFIG_PATH, '[presentation]\nlanguage="ko"\n')
     raw = repo.parent / "raw"
     git(repo, "worktree", "add", "-qb", "raw", str(raw))
     assert not (raw / LOCAL_CONFIG_PATH).exists()
@@ -65,7 +65,7 @@ def test_invalid_source_fails_before_creation(repo: Path, value: str) -> None:
 
 
 def test_copy_failure_retains_checkout_without_setup(repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    source = write(repo, LOCAL_CONFIG_PATH, '[execution]\nenvironment="cloud"\n')
+    source = write(repo, LOCAL_CONFIG_PATH, '[presentation]\nlanguage="ko"\n')
     original = Path.chmod
 
     def fail(path, mode, *args, **kwargs):
@@ -85,7 +85,7 @@ def test_copy_failure_retains_checkout_without_setup(repo: Path, monkeypatch: py
 def test_copy_rejects_symlinked_destination_parent_before_setup(
     repo: Path, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    write(repo, LOCAL_CONFIG_PATH, '[execution]\nenvironment="cloud"\n')
+    write(repo, LOCAL_CONFIG_PATH, '[presentation]\nlanguage="ko"\n')
     outside = tmp_path / "outside"
     outside.mkdir()
     original = lifecycle._add

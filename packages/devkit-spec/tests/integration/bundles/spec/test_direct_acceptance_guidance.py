@@ -28,6 +28,29 @@ def test_acceptances_are_recorded_with_the_accept_command() -> None:
     assert "--action accept --by user`, written only after" not in workflow  # no hand-recorded plan-accept
 
 
+@pytest.mark.contract("CAP-DLV-proposal-planning#one-writer-of-an-acceptance")
+def test_planning_acceptance_names_accept_plan_and_plain_accept_only_its_direct_form() -> None:
+    assert_rule(
+        raw("workflows/sdd-proposal.md"),
+        "the gate passes with",
+        f"{ACCEPT}-plan <slug> --by user|policy --mode accept_only|accept_and_handoff",
+        "from the base checkout",
+        "no `--note`",
+    )
+    workflow = text("workflows/sdd-proposal.md")
+    assert f"{ACCEPT} <slug> --by user [--note" not in workflow
+    assert "in the Planning's own checkout" not in workflow
+    for rel in (
+        "workflows/sdd-proposal.md",
+        "skills/spec/references/proposals-catalog.md",
+        "skills/spec/references/worker-records.md",
+        "templates/proposal.md",
+    ):
+        assert f"{ACCEPT}-plan" in text(rel), rel
+    assert_rule(raw("skills/spec/references/proposals-catalog.md"), f"{ACCEPT}-plan", "after planning", "--direct")
+    assert_rule(raw("templates/proposal.md"), f"{ACCEPT}-plan after planning", f"{ACCEPT} --direct")
+
+
 @pytest.mark.contract(
     "CAP-DLV-delivery-workflows#proposal-planning-ends-at-handoff",
     "CAP-DLV-proposal-planning#one-writer-of-an-acceptance",

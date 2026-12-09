@@ -80,7 +80,6 @@ RESERVED_TABLES = ("rules", "workflow", "gates", "worktree", "integration", "mai
 FIELDS = frozenset(
     {
         "schema",
-        "execution",
         "development",
         "presentation",
         "shared",

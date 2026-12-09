@@ -3,16 +3,14 @@
 import subprocess
 from pathlib import Path
 
-import pytest
 from distsupport.guidance import assert_rule
 from spec_support.bundle_text import raw
 
 BRANCH_CHECK = "`git branch -a --list 'dev-<slug>' '*/dev-<slug>'`"
 
 
-@pytest.mark.parametrize("environment", ["local", "cloud"])
-def test_backlog_checks_named_proposals_before_committing_the_draft(environment: str) -> None:
-    backlog = raw("skills/spec/references/backlog.md", environment)
+def test_backlog_checks_named_proposals_before_committing_the_draft() -> None:
+    backlog = raw("skills/spec/references/backlog.md")
     for rule in (
         (
             "claims its handoff precedes",
@@ -28,9 +26,8 @@ def test_backlog_checks_named_proposals_before_committing_the_draft(environment:
         assert_rule(backlog, *rule)
 
 
-@pytest.mark.parametrize("environment", ["local", "cloud"])
-def test_first_planning_turn_rechecks_ordering_claims(environment: str) -> None:
-    planning = raw("skills/spec/references/planning.md", environment)
+def test_first_planning_turn_rechecks_ordering_claims() -> None:
+    planning = raw("skills/spec/references/planning.md")
     assert_rule(planning, "on the first turn", "after the host refreshes the branch", "head-pinned evidence")
     assert_rule(planning, "names as following it", BRANCH_CHECK, "`accepted`", "until its development integrates")
     assert_rule(planning, "names as following it", "cost depends on", BRANCH_CHECK, "update the stale premise")

@@ -8,8 +8,8 @@ supporting_actors:
   - implementer (assigned wave tasks)
   - code-reviewer
   - reconcile-reviewer
-  - development-worker (local-orchestrated mode only)
-  - git-operator (reusable lifecycle executor in local-orchestrated mode)
+  - development-worker (orchestrated mode only)
+  - git-operator (reusable lifecycle executor in orchestrated mode)
   - User (gives dev-integration under policy ask)
   - GitHub (pull request route)
 status: active
@@ -19,7 +19,7 @@ entrypoints:
   - packages/devkit/src/devkit_agt/features/workflow/cli/envelope.py
   - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/git-operator.md
   - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-orchestrate/references/isolated-execution.md
-  - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-orchestrate/SKILL.md.jinja
+  - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-orchestrate/SKILL.md
 
 created_at: 2026-10-21
 capabilities:
@@ -87,7 +87,7 @@ The integration executor's coded refusals this section does not name, and their 
   `code-reviewer` returning a message, writes no spec, envelope, gate record file or reconcile document, commits before
   approval and reports the change, effort, review result and verification in its final response or PR body
   (`CAP-DLV-delivery-workflows`); resumes at step 7 with the session's recorded check outcomes and no Unit metadata in the integration command.
-- **1b.** The user instructs `local-orchestrated` mode: a `development-worker` runs the turn in its own `dev-`
+- **1b.** The user instructs orchestrated mode: a `development-worker` runs the turn in its own `dev-`
   worktree from the stage the workflow names up to the final change report, nests the reviewers and commits at every
   stage boundary; the agent validates the cumulative committed range, and a range it rejects becomes a problem in its
   own `worker` envelope that blocks the Unit (`CAP-DLV-delivery-roles`). The Host reuses git-operator for
@@ -160,7 +160,7 @@ The integration executor's coded refusals this section does not name, and their 
   its artifact's seed side, validates its Git/policy effects and discloses the artifacts (`generated`,
   `INTEGRATION_GENERATED_SEEDED`); the agent presents them with the scope, and after landing runs the disclosed
   `devkit generated regen <ids>` on the base and commits, or leaves it to the batch completion of a
-  `local-orchestrated` run (`CAP-INT-mcp-services`, `CAP-GEN-tracked-artifacts`); resumes at step 7.
+  orchestrated run (`CAP-INT-mcp-services`, `CAP-GEN-tracked-artifacts`); resumes at step 7.
 - **8a.** The base moved after the result was built: the system refuses with `INTEGRATION_TARGET_MOVED`, or with
   `INTEGRATION_REQUEST_STALE` for a later request, and changes nothing on the target; the agent prepares again on
   the current base without merging it into the branch (`CAP-INT-mcp-services`); resumes at step 7.
@@ -217,7 +217,7 @@ The integration executor's coded refusals this section does not name, and their 
 
 ### Scenario 4: A worker's committed range is validated before integration
 - **Covers**: 1b
-- **Given**: `local-orchestrated` mode on the user's instruction and a `development-worker` that returned a committed
+- **Given**: orchestrated mode on the user's instruction and a `development-worker` that returned a committed
   `dev-<slug>` range
 - **When**: the agent inspects the range with `devkit spec worker inspect` and finds a path outside the allowed scope
 - **Then**: the agent records the rejection as a problem in its own `worker` envelope, and the Unit is blocked from
@@ -346,9 +346,9 @@ The integration executor's coded refusals this section does not name, and their 
 - **When**: the Host integrates the branch
 - **Then**: integration performs no old-runtime rule evaluation and reports pending verification; the Host synchronizes dependencies and runs final checks in fresh processes
 
-### Scenario 22: Local orchestration reuses its lifecycle executor
+### Scenario 22: Orchestrated mode reuses its lifecycle executor
 - **Covers**: 1b
-- **Given**: a verified local-orchestrated Unit and an existing git-operator in this conversation/repository
+- **Given**: a verified orchestrated Unit and an existing git-operator in this conversation/repository
 - **When**: the Host requests preparation and later delegates exact authorized integration effects
 - **Then**: the same identity handles both jobs with repeated current refs/authority; the Host retains decisions and
   accepts observed effects, and completed integration dispatches no redundant cleanup
@@ -405,9 +405,9 @@ The integration executor's coded refusals this section does not name, and their 
 - **Then**: it refuses with `WORKTREE_MERGE_CONFLICT`, the base, the branch and the worktree are unchanged, and the
   agent merges the base into the branch to resolve the conflict before preparing again
 
-### Scenario 31: A local-orchestrated batch ends with one test run
+### Scenario 31: An orchestrated batch ends with one test run
 - **Covers**: 1b
-- **Given**: a `local-orchestrated` run that integrated two units and holds a third waiting for a user decision
+- **Given**: an orchestrated run that integrated two units and holds a third waiting for a user decision
 - **When**: no worker turn of the run is still running
 - **Then**: the Host runs `devkit generated check` on the base branch HEAD and commits `devkit generated regen <ids>`
   for any stale artifact, then runs `just test-affected --base <batch start>` (this repository's selector) once on
@@ -446,7 +446,7 @@ The integration executor's coded refusals this section does not name, and their 
 - **Then**: the file is preserved, dependents stay held and the Host can inspect the retained checkout and reported
   dirty path before authorizing recovery.
 
-## Local-orchestrated asynchronous verification
+## Orchestrated asynchronous verification
 
 Before choosing asynchronous verification, the Host inspects repository documentation, scripts, runner configuration and CI for actual required commands and coverage. It establishes independently runnable groups and verifies what the retained synchronous command excludes and what the asynchronous command covers, preserving all existing required coverage. Directory names and test labels establish neither E2E existence, cost nor independent runnability. If verification is unseparated, unclear or has no independently runnable subset, the Host keeps the existing required commands synchronously. Consumers need no E2E tier; guidance neither manufactures empty coverage nor automatically restructures verification. Overlapping broad commands do not establish reduced blocking by adding a duplicate E2E run. Devkit's selector commands are its own adoption example.
 

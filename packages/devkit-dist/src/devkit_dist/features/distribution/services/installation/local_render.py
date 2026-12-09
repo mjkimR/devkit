@@ -7,7 +7,6 @@ import json
 from dataclasses import replace
 from pathlib import Path
 
-import tomlkit
 from devkit.advisory import Actor, ExitCode
 from devkit_core.core.git import ignored_paths, tracked_paths
 
@@ -79,13 +78,9 @@ def unchanged(root: Path, before: dict[str, bytes | None]) -> None:
         )
 
 
-def variables_digest(root: Path, environment: str) -> str:
+def variables_digest(root: Path) -> str:
     config = read_effective_config(root).values
-    values = {
-        "bundles": config.get("bundles", {}),
-        "presentation": config["presentation"],
-        "execution_environment": environment,
-    }
+    values = {"bundles": config.get("bundles", {}), "presentation": config["presentation"]}
     return hashlib.sha256(json.dumps(values, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 
 
@@ -127,29 +122,12 @@ def personal_files(canonical: Inventory, effective: Inventory) -> dict[str, Cont
     return changed
 
 
-def plan_environment(
-    root: Path, environment: str | None, changes: dict[str, Content | None], actions: list[Action]
-) -> None:
-    if environment is None:
-        return
-    before = snapshot(root, LOCAL_CONFIG_PATH)
-    document = tomlkit.parse(before.data.decode() if before else "")
-    execution = document.setdefault("execution", {})
-    execution["environment"] = environment
-    after = Content(tomlkit.dumps(document).encode(), before.mode if before else 0o644)
-    if after != before:
-        changes[LOCAL_CONFIG_PATH] = after
-        actions.append(Action(LOCAL_CONFIG_PATH, "update" if before else "create"))
-
-
 def plan_ledger(
     root: Path,
     personal: dict[str, Content],
     receipt_bytes: bytes,
     changes: dict[str, Content | None],
     actions: list[Action],
-    *,
-    environment: str,
 ) -> None:
     before = snapshot(root, LOCAL_RENDER)
     local = read_local_config(root)
@@ -158,7 +136,7 @@ def plan_ledger(
         json_content(
             {
                 "receipt_sha256": hashlib.sha256(receipt_bytes).hexdigest(),
-                "variables_sha256": variables_digest(root, environment),
+                "variables_sha256": variables_digest(root),
                 "files": {
                     name: {"sha256": signature(content)[0], "mode": content.mode} for name, content in personal.items()
                 },
@@ -195,9 +173,7 @@ def runtime_receipt(root: Path, receipt: Receipt) -> Receipt:
         data = json.loads(content.data) if content else {}
         if data["receipt_sha256"] != hashlib.sha256((root / RECEIPT_PATH).read_bytes()).hexdigest():
             raise ValueError("receipt changed")
-        if receipt.execution_environment is None:
-            raise ValueError("render environment unrecorded")
-        if data["variables_sha256"] != variables_digest(root, receipt.execution_environment):
+        if data["variables_sha256"] != variables_digest(root):
             raise ValueError("variables changed")
         allowed = {path for asset in receipt.asset_records if asset.kind in ELIGIBLE for path in asset.paths}
         files = dict(receipt.file_records)

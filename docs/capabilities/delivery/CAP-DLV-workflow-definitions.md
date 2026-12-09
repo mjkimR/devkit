@@ -111,7 +111,7 @@ Unknown document or stage keys, malformed or duplicate ids, malformed gate names
 
 ### Shared Stages
 
-A stage id is shared vocabulary across definitions: `[workflow.stages]` turns it off by id everywhere, and skills, runners and people recognize it by name. `devkit workflow validate` with no arguments therefore MUST also compare every stage id that appears in more than one discovered definition and report `shared stage '<id>' differs between <a> and <b>: <field>` (`SHARED_STAGE_MISMATCH`, exit `1`) for each of `exit`, `gate`, `role`, `isolation`, `skills` and `artifacts` that differs from the first definition (in discovery order) that declared the id. Validating explicit paths does not run the comparison.
+A stage id is shared vocabulary across definitions: `[workflow.stages]` turns it off by id everywhere, and skills, executors and people recognize it by name. `devkit workflow validate` with no arguments therefore MUST also compare every stage id that appears in more than one discovered definition and report `shared stage '<id>' differs between <a> and <b>: <field>` (`SHARED_STAGE_MISMATCH`, exit `1`) for each of `exit`, `gate`, `role`, `isolation`, `skills` and `artifacts` that differs from the first definition (in discovery order) that declared the id. Validating explicit paths does not run the comparison.
 
 ### Handoff Candidates
 
@@ -140,7 +140,7 @@ A check reference is `name` or `name(arg1 arg2 ...)`. Arguments are whitespace-s
 | --- | --- | --- |
 | `disk` | the engine, from files in the unit directory and Git | the primitive holds |
 | `lint` | the engine, by running `devkit_agt.features.rules` | no violation in the unit's files |
-| `runner` | an external runner (CI); declared only | named in `--given` |
+| `runner` | the executor; declared only | named in `--given` |
 | `human` | a person; declared only | an accepted `check:<name>` decision record of the current segment for the stage being evaluated, or named in `--given` |
 
 ### Primitives

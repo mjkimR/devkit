@@ -4,7 +4,6 @@ handoff and how a sibling draft's later base-merge conflict is resolved (SPEC-gi
 
 from __future__ import annotations
 
-import pytest
 from distsupport.guidance import assert_rule
 from spec_support.bundle_text import raw
 
@@ -34,9 +33,8 @@ def test_a_sibling_conflict_is_settled_by_the_base_merge_recovery() -> None:
     assert "git checkout --theirs" not in text
 
 
-@pytest.mark.parametrize("environment", ["local", "cloud"])
-def test_the_recovery_settles_id_only_conflicts_after_generated_resolve(environment: str) -> None:
-    recovery = raw(RECOVERY, environment).split("## Base merge after a Git refusal", 1)[1]
+def test_the_recovery_settles_id_only_conflicts_after_generated_resolve() -> None:
+    recovery = raw(RECOVERY).split("## Base merge after a Git refusal", 1)[1]
     assert_rule(
         recovery,
         "`devkit generated resolve` first",

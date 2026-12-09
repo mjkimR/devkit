@@ -7,7 +7,7 @@ commands, invocation prefixes, required coverage, affected-selection fallback an
 
 - Workers run the project's required native checks synchronously in their assigned worktree and wait for results.
   Include necessary selective E2E; the responsibility split removes no required check.
-- The local-orchestrated Host owns post-integration asynchronous verification, result collection, outstanding
+- The orchestrated-mode Host owns post-integration asynchronous verification, result collection, outstanding
   coverage and final acceptance. Directory location does not choose the role: a Host can work in a worktree.
 - Direct/session work keeps the project's existing native verification procedure.
 - Use asynchronous separation only where supported independent groups preserve complete required coverage.
@@ -18,7 +18,7 @@ For project-owned `AGENTS.md`, adapt this example without changing the existing 
 ```text
 Workers run required project-native checks synchronously in their assigned worktree,
 including necessary selective E2E, and return the command, source identity and result.
-The local-orchestrated Host owns post-integration asynchronous verification and final
+The orchestrated-mode Host owns post-integration asynchronous verification and final
 integrated-result acceptance. Workers do not inherit the Host's launch/wait/cleanup steps.
 Direct/session work retains the project's existing native verification procedure.
 ```
@@ -43,7 +43,7 @@ report the checked HEAD and results, and repair/recheck a failing target before 
    by the responsibility split; use the consumer's existing prefix.
 3. Inspect project-owned instructions outside the managed block. Sync updates managed assets and its own block;
    it does not rewrite manually owned `AGENTS.md` verification instructions.
-4. Find generic instructions such as "in local-orchestrated work, run exec" and qualify them by owner and phase.
+4. Find generic instructions such as "in orchestrated work, run exec" and qualify them by owner and phase.
    Route changes through the consumer's normal development workflow; preserve explicit user instructions and
    obtain any authority that workflow requires. Do not auto-migrate another repository.
 5. Check worker and Host payloads separately. Worker payloads contain native check commands and returned evidence;

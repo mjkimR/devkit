@@ -223,6 +223,44 @@ def test_no_bundle_file_names_the_removed_overall_refactor_kind() -> None:
             assert not removed.search(document), path.relative_to(BUNDLE)
 
 
+def test_no_bundle_file_names_the_retired_host_less_actors_or_mode() -> None:
+    retired = re.compile(
+        r"local-orchestrated|local orchestration|cloud-pr|cloud agent|cloud run|runner notes|hub invocation"
+        r"|work plan item|autohub|local and cloud",
+        re.IGNORECASE,
+    )
+    for path in sorted(BUNDLE.rglob("*")):
+        if path.is_file() and "__pycache__" not in path.parts:
+            document = path.read_bytes().decode("utf-8", errors="replace")
+            assert not retired.search(document), path.relative_to(BUNDLE)
+
+
+def test_the_executor_declares_the_runner_checks_and_no_runner_owns_a_gate() -> None:
+    feature = raw("workflows/sdd-spec-feature.md")
+    assert "## Runner notes" not in feature
+    assert_rule(
+        feature,
+        "**`dev-integration` is per integration unit**",
+        "the executor declares",
+        "`lint-ci-clean`",
+        "`merged`",
+        "`--given`",
+        "integration procedure",
+        "`class: runner` check is declared, never evaluated",
+    )
+    assert flat(feature).count("never evaluated") == 1
+    assert "binds the gate to the PR ready state" not in flat(feature)
+    assert "runner evidence" not in flat(feature)
+    assert_rule(
+        feature,
+        "feedback breakpoint",
+        "adds no stage, check or approval file",
+        "living spec reflection",
+        "before `dev-integration`",
+    )
+    assert "owns wait and resume" not in flat(feature)
+
+
 @pytest.mark.contract("CAP-DLV-delivery-workflows#bugfix-evidence-order")
 def test_the_session_bugfix_reproduces_before_it_fixes() -> None:
     order = [stage["id"] for stage in _definition("sdd-session-bugfix")["stages"]]  # type: ignore[union-attr]

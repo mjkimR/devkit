@@ -109,7 +109,7 @@ The Host synchronizes first, then regenerates and commits before final checks. T
   `packages/devkit/tests/integration/features/integration/test_pull_request.py`.
 - Neither route changes host tool permission, filesystem permission, trust or publication policy.
 
-In `local-orchestrated`, git-operator may prepare and execute the exact currently authorized CLI job
+In `orchestrated` mode, git-operator may prepare and execute the exact currently authorized CLI job
 (`ADR-delivery-approval-and-lifecycle-authority`, `CAP-DLV-delivery-workflows`). The Host keeps approval, publication
 authority, source preparation, semantic decisions and result acceptance. WHEN execution is delegated, the operator
 MUST revalidate job identity/refs and preserve CLI Git identity, digest, route and cleanup checks.
@@ -160,7 +160,7 @@ rechecks; it MUST NOT replay the merge or automatically roll back. A deliberate 
 | `INTEGRATION_AUTHORITY_REQUIRED` | Under `ask` without a digest, `INTERACTION`: run `[FIX]` to present the scope; the `[DETAIL]` integrate command is for after the user approves it. Otherwise `BLOCKED`: inspect the retained base policy and selected route. |
 | `INTEGRATION_REQUEST_STALE` | For a digest that differs from the current scope, `INTERACTION`: run `[FIX]` to present the current scope; the `[DETAIL]` integrate command is for after the user approves it. Otherwise inspect completed effects and revalidate the remaining scope before fresh Host authority. |
 | `INTEGRATION_TARGET_MOVED` | Nothing changed on the target. Prepare again on the current target (the local route builds the merge itself; the pull-request route needs the target merged into the source), then obtain fresh Host authority or re-evaluate retained-base auto policy before `devkit integration integrate`. |
-| `INTEGRATION_GENERATED_SEEDED` | `WARNING`: the merge kept the named generated files from one side without regenerating them. After the integration lands, run the `[FIX]` command (`devkit generated regen <ids>`) on the target branch and commit the regenerated files; a `local-orchestrated` run does it once before its batch test run. |
+| `INTEGRATION_GENERATED_SEEDED` | `WARNING`: the merge kept the named generated files from one side without regenerating them. After the integration lands, run the `[FIX]` command (`devkit generated regen <ids>`) on the target branch and commit the regenerated files; an `orchestrated` run does it once before its batch test run. |
 | `INTEGRATION_CLEANUP_INCOMPLETE` | Inspect Git and worktree state; run guarded already-merged finish for a marked remaining worktree, or the owning extension command for a remaining scoped post-finish target. |
 | `INTEGRATION_CHECKS_PENDING` | `NOTICE`: the PR is published and unmerged. Wait for its checks and reviews with an agent bound, inspect the PR, then prepare again and integrate with the new digest after Host approval. |
 

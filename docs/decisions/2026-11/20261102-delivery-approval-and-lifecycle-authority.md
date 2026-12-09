@@ -22,6 +22,8 @@ authorization and all later boundary policies remain.
 
 Superseded in part by `ADR-post-merge-verification`: the merge-time readiness and report-engine revalidation requirements only. Direction acceptance and retained-base approval authority remain.
 
+Note: `ADR-retire-host-less-topology` retires the Host-less cloud topology, so "cloud remains read-only" in Limits of authority is historical context; no clause here is superseded by it.
+
 ## 1. Context & Problem Statement
 
 Delivery workflows have three human decision points (the user's intent, the direction among alternatives and
@@ -240,7 +242,7 @@ This decision involves `CAP-DLV-delivery-workflows`, `ARCH-06-runtime-view`.
   recovery service. (ADR-autonomy-between-approval-gates)
 - **Escalation**: agents escalate when a defined human decision is due, agreed goal/scope/contract must change,
   necessary authority is missing, an existing explicit stop rule applies, or the responsible agent cannot resolve the
-  problem within the agreement. In local orchestration, a worker reports to the Host/main agent; that agent resolves
+  problem within the agreement. In orchestrated mode, a worker reports to the Host/main agent; that agent resolves
   matters within its authority and brings only necessary decisions to the user. Preserve and report actual partial
   state. (ADR-autonomy-between-approval-gates) → `CAP-DLV-project-policy#autonomy-between-boundaries` (MUST)
 - **Autonomy limits**: autonomy grants no new commit, merge, publication or deletion authority and does not bypass an

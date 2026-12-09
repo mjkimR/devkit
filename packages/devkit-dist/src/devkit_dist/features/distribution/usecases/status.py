@@ -61,7 +61,6 @@ from devkit_dist.features.distribution.usecases.sync import (
     tool_identity,
 )
 from devkit_dist.features.host import HostError, InspectHost
-from devkit_dist.features.project.repositories.local_config import read_effective_config
 from devkit_dist.features.project.repositories.receipt import (
     AssetRecord,
     FileRecord,
@@ -379,15 +378,6 @@ def get_project_status(root: Path, installed: list[InstalledBundle]) -> ProjectS
         selected = effective_selection(installed, config, receipt)
         packages, warnings = _unusable_packages(installed, selected)
         packages.extend(_missing_packages(installed, selected, config))
-        desired_environment = read_effective_config(root).values["execution"]["environment"]
-        if receipt is not None and receipt.execution_environment != desired_environment:
-            packages.append(
-                NotSynchronizedError(
-                    f"render environment is {receipt.execution_environment or 'unrecorded'}; desired {desired_environment}",
-                    target_files=[".devkit/installation.json"],
-                    exit_code=ExitCode.FINDINGS,
-                )
-            )
         if receipt is not None and not packages:
             try:
                 changed_roles = planned_subagent_changes(root, installed, config, receipt)

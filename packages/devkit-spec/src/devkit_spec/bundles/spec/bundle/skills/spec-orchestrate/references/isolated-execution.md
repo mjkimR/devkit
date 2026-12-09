@@ -1,6 +1,6 @@
 # Host-owned asynchronous verification after integration
 
-Apply this procedure only as the local-orchestrated Host verifying the integrated result after landing.
+Apply this procedure only as the orchestrated-mode Host verifying the integrated result after landing.
 Workers run required native checks synchronously in their assigned worktree, including necessary selective E2E;
 they do not launch or manage this Host execution lifecycle. Do not copy exec start/wait/cleanup into worker checks.
 Direct/session work keeps the project's existing native verification procedure and does not inherit this one.

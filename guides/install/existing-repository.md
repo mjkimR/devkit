@@ -221,10 +221,6 @@ uv run devkit list                        # bundles, their selection state and p
 - Bundle recommendations still apply: compare `devkit list` against
   [Bundle Recommendations](bundle-recommendations.md) and offer the missing ones.
 
-## Cloud setup
-
-Follow [Cloud setup](../INSTALL_GUIDE.md#cloud-setup) for cloud execution.
-
 ### Adaptive development entry
 
 For an approved adaptive development installation, follow

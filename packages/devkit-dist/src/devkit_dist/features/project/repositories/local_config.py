@@ -19,7 +19,6 @@ from devkit_dist.features.project.repositories.receipt import CONFIG_PATH
 LOCAL_CONFIG_PATH = ".devkit/config.local.toml"
 # The runtime tables both files may set: (table, its only key, the default, the value's type).
 RUNTIME_TABLES: tuple[tuple[str, str, object, type], ...] = (
-    ("execution", "environment", "local", str),
     ("presentation", "language", "auto", str),
     ("shared", "adapter", "local", str),
 )
@@ -36,12 +35,6 @@ class EffectiveConfig:
     sources: dict[str, str]
 
 
-@dataclass(frozen=True)
-class ExecutionEnvironment:
-    environment: str
-    source: str
-
-
 def _invalid(path: Path | str, message: str) -> ConfigError:
     """``CONFIG_INVALID`` for ``path``: a workspace-relative name (``CONFIG_PATH``, ``LOCAL_CONFIG_PATH``)."""
     return ConfigError(f"{path}: {message}", target_files=[str(path)])
@@ -53,7 +46,7 @@ def validate_runtime_tables(data: dict[str, Any], path: Path | str) -> None:
         if not isinstance(value, dict) or set(value) - {key}:
             raise _invalid(path, f"{table}: expected only {key}")
         setting = value.get(key, default)
-        if type(setting) is not expected or (table == "execution" and setting not in ("local", "cloud")):
+        if type(setting) is not expected:
             raise _invalid(path, f"{table}.{key}: invalid value {setting!r}")
         if table == "shared" and (not isinstance(setting, str) or not SLUG.fullmatch(setting)):
             raise _invalid(path, "shared.adapter: expected a lowercase adapter ID")
@@ -65,7 +58,7 @@ def read_local_config(root: Path) -> dict[str, Any]:
     if file.is_symlink() or (file.exists() and not stat.S_ISREG(file.stat().st_mode)):
         raise _invalid(path, "config must be a regular file, not a symlink")
     data = read_toml(file, path) or {}
-    unknown = set(data) - {"schema", "execution", "presentation", "playbooks", "bundles", "shared"}
+    unknown = set(data) - {"schema", "presentation", "playbooks", "bundles", "shared"}
     if unknown:
         raise LocalKeyForbiddenError(f"{path}: forbidden keys: {sorted(unknown)}", target_files=[str(path)])
     if "schema" in data and (type(data["schema"]) is not int or data["schema"] != 1):
@@ -163,11 +156,3 @@ def effective_config(root: Path, shared: dict[str, Any], *, local: bool = True) 
     values.setdefault("development", {})["approach"] = development.approach
     sources["development.approach"] = development.source
     return EffectiveConfig(values, sources)
-
-
-def resolve_execution_environment(root: Path) -> ExecutionEnvironment:
-    """An execution constraint, never approval authority or a host-interactivity guarantee."""
-    if not root.is_dir() or not (root / ".devkit").is_dir():
-        raise _invalid(root, "execution workspace must be an existing devkit project")
-    config = read_effective_config(root)
-    return ExecutionEnvironment(config.values["execution"]["environment"], config.sources["execution.environment"])

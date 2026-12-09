@@ -24,7 +24,6 @@ from devkit_dist.base.invocation import devkit_command
 from devkit_dist.features.project.usecases.configuration import (
     approval_language,
     read_effective_config,
-    resolve_execution_environment,
 )
 from devkit_docs.base.layout import DEV_EFFORT, EFFORTS
 
@@ -109,10 +108,7 @@ def _spec_refusal(error: AdvisoryError, slug: str, by: str) -> AdvisoryError:
 
 
 def _configuration(root: Path) -> str:
-    value = {
-        "config": read_effective_config(root).values,
-        "environment": resolve_execution_environment(root).environment,
-    }
+    value = {"config": read_effective_config(root).values}
     return hashlib.sha256(json.dumps(value, sort_keys=True, default=str).encode()).hexdigest()
 
 
@@ -214,14 +210,14 @@ class _Acceptance:
 
     def validate(self, request: IntegrationRequest) -> None:
         if self.snapshot != self._snapshot():
-            raise ProposalApprovalStaleError("source, base, configuration or execution environment changed")
+            raise ProposalApprovalStaleError("source, base or configuration changed")
 
     def before_merge(self, request: IntegrationRequest) -> None:
         assert self.source is not None and self.snapshot is not None
         current = self._snapshot()
         expected = (self.snapshot[0], self.acceptance_sha, *self.snapshot[2:])
         if current != expected:
-            raise ProposalApprovalStaleError("environment, base or acceptance changed before merge")
+            raise ProposalApprovalStaleError("source, base, configuration or acceptance changed before merge")
 
     def automatic(self, request: IntegrationRequest) -> dict | None:
         assert self.source is not None

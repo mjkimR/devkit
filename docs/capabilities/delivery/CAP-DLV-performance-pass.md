@@ -35,14 +35,14 @@ latency, subprocess count or peak memory of operations the user selects; mainten
     (`SPEC-performance-pass`);
   - a bundled timing script; the run uses an installed benchmark tool or the agent's own loop
     (`ADR-performance-pass`);
-  - a scheduler or trigger (external runners, `ADR-playbook-retrieval`) and a history store
+  - a scheduler or trigger (`ADR-playbook-retrieval`) and a history store
     (`CAP-DLV-maintenance-history`);
   - a contract-changing speedup inside the behavior-preserving work item; it is its own work item through the
     repository's normal development workflow (`ADR-performance-pass`).
 
 ## 3. Run Contract
 
-1. **Entry**: the playbook MUST run only when the user invoked or confirmed it; invocation, an external runner naming
+1. **Entry**: the playbook MUST run only when the user invoked or confirmed it; invocation, a scheduled trigger naming
    it and a clean measurement MUST NOT authorize a change, and IF the run is unattended, THEN it MUST stop at the
    decision round with nothing applied.
 2. **Intake**: the playbook MUST record the run ID, a credential-free repository identity, HEAD, dirty paths, prior

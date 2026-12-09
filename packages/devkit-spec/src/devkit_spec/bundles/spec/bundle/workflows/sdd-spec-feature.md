@@ -156,7 +156,7 @@ The `code-reviewer` and `reconcile-reviewer` roles follow the `activity-effort` 
 ## Gate rules
 
 - The explicit task instruction supplies goal, scope, verification, `task-kind` and `planning-depth`; no intent approval record is created. A handed-off spec retains only the proposal acceptance audit record.
-- **`dev-integration` is per integration unit** (one PR). Under `ask` the user's explicit OK is asserted with `--given dev-integration` on every `next` after it and never recorded, or a runner binds the gate to the PR ready state; under `auto` it passes by policy once the review, reconcile and final change report hold, also at `activity-effort` `low`. `--given lint-ci-clean` and `--given merged` declare runner evidence.
+- **`dev-integration` is per integration unit** (one PR). Under `ask` the user's explicit OK is asserted with `--given dev-integration` on every `next` after it and never recorded; under `auto` it passes by policy once the review, reconcile and final change report hold, also at `activity-effort` `low`. The executor declares the `lint-ci-clean` and `merged` evidence with `--given` and integrates each unit through the integration procedure; a `class: runner` check is declared, never evaluated.
 - **Objections and returns.** A `dev-integration` objection about the change takes the stage's return path; one about direction is a close (`spec` skill). A `devkit workflow return --to <stage>` voids the approvals of that stage and later ones.
 - **Integration is a stage, not a persona.** Its code authority is limited to conflict resolution and the verification that needs; its docs authority is the reflection the approved change requires; neither needs re-approval. It trusts prior review: it re-verifies only what conflict resolution and docs reflection changed, never restarts code review and adds no approval gate. Adopting a new policy is a separate decision.
 - **Final change report.** `devkit workflow envelope new --unit <dir> --kind final-report --stage final-change-report --summary "<verified change and remaining limits>" --check tests="PASS ..." --check build="PASS ..." --check lint="PASS ..."`; each check starts with `PASS`.
@@ -165,11 +165,7 @@ The `code-reviewer` and `reconcile-reviewer` roles follow the `activity-effort` 
 
 ## Optional review feedback breakpoint
 
-The boundary after `review-refine` passes and before `living-spec-draft` can be a feedback breakpoint: a runner chooses whether to wait for user feedback and owns wait and resume state; intermediate commits are independent of waiting. Feedback that changes the implementation within the agreed intent is reverified through the existing return paths; feedback that changes the intent is a close. It adds no stage, check or approval file, and the Living Spec reflection and the resolved and completed states still come before `dev-integration`.
-
-## Runner notes
-
-An external runner dispatches stages from this schema, binds `gate:dev-integration` to PR state, owns the integration queue and the shared-docs write lock (the window from docs reflection to merge is serialized per project), enforces retry caps, executes the merge and declares `lint-ci-clean` and `merged`.
+The boundary after `review-refine` passes and before `living-spec-draft` can be a feedback breakpoint; intermediate commits are independent of waiting. Feedback that changes the implementation within the agreed intent is reverified through the existing return paths; feedback that changes the intent is a close. It adds no stage, check or approval file, and the Living Spec reflection and the resolved and completed states still come before `dev-integration`.
 
 ## Project policy
 

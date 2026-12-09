@@ -142,10 +142,9 @@ def test_a_code_review_lens_keeps_its_probes_to_itself() -> None:
 
 
 # AC-10
-@pytest.mark.parametrize("environment", ["local", "cloud"])
 @pytest.mark.parametrize("worker", ["development-worker", "planning-worker"])
-def test_worker_contracts_wait_for_lens_leaves_at_leaf_depth(worker: str, environment: str) -> None:
-    body = raw(f"subagents/{worker}.md", environment)
+def test_worker_contracts_wait_for_lens_leaves_at_leaf_depth(worker: str) -> None:
+    body = raw(f"subagents/{worker}.md")
     assert_rule(body, "lens leaves", "lens-fan-out.md", "Host → worker → leaf", "snapshot pair", "wait for every leaf")
 
 

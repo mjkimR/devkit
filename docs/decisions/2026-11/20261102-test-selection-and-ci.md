@@ -1,7 +1,7 @@
 ---
 id: ADR-test-selection-and-ci
 title: Affected tests locally, one run after each batch, complete CI overnight and at release
-summary: "For a growing test suite, we verify locally with per-file affected-test selection, test main once after each local-orchestrated batch and run complete CI nightly on a changed head and at release, to cut full runs, accepting that a selection miss can reach main until the next complete CI."
+summary: "For a growing test suite, we verify locally with per-file affected-test selection, test main once after each orchestrated batch and run complete CI nightly on a changed head and at release, to cut full runs, accepting that a selection miss can reach main until the next complete CI."
 status: accepted
 created_at: 2026-11-02
 aliases:
@@ -23,8 +23,8 @@ production node: the measured file-only split reduces excess tests but cannot na
 
 With `ADR-local-and-pull-request-integration`, the integrating command merges a conflict-free moved target itself and runs only CI
 rules on the merged result; tests and review ran on the source. Two units integrated one after the other can each pass
-their own tests and still break together, and nothing runs the tests on the combined head until nightly CI. A
-local-orchestrated run integrates several units in a row, so its end is the point where the combined head is known.
+their own tests and still break together, and nothing runs the tests on the combined head until nightly CI. An
+orchestrated run integrates several units in a row, so its end is the point where the combined head is known.
 
 ---
 
@@ -84,7 +84,7 @@ local-orchestrated run integrates several units in a row, so its end is the poin
 ## 4. Decision Outcome
 
 Chosen: affected tests locally with per-file and module-level devkit_spec selection, one run on `main` after each
-local-orchestrated batch, and complete CI nightly on a changed head and at release.
+orchestrated batch, and complete CI nightly on a changed head and at release.
 
 ### Verification cadence
 
@@ -123,7 +123,7 @@ local-orchestrated batch, and complete CI nightly on a changed head and at relea
 
 - One run after the batch in `spec-orchestrate` Completion is chosen because it meets both user constraints with a
   skill change only. (ADR-post-batch-test-run)
-- When a local-orchestrated run starts its first unit, the Host notes the base branch HEAD as the batch start.
+- When an orchestrated run starts its first unit, the Host notes the base branch HEAD as the batch start.
   (ADR-post-batch-test-run)
 - Once every unit the run started is finished and no worker turn of the run is still running, the Host runs the
   repository's verification for integrated content once on the base branch HEAD, scoped from the batch start when the

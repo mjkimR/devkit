@@ -74,9 +74,8 @@ def test_async_groups_require_actual_coverage_discovery_and_synchronous_fallback
     assert text.index("Inspect repository") < text.index("1. Save")
 
 
-@pytest.mark.parametrize("environment", ["local", "cloud"])
-def test_worker_projection_keeps_native_checks_and_excludes_host_lifecycle(environment: str) -> None:
-    source = raw("subagents/development-worker.md", environment)
+def test_worker_projection_keeps_native_checks_and_excludes_host_lifecycle() -> None:
+    source = raw("subagents/development-worker.md")
     contract = read_contract(source.encode(), "development-worker.md")
     projection = render_projection("codex", contract, ".devkit/managed/spec/subagents/development-worker.md")
     assert projection is not None
@@ -89,14 +88,13 @@ def test_worker_projection_keeps_native_checks_and_excludes_host_lifecycle(envir
     assert "devkit exec wait" not in instructions
 
 
-@pytest.mark.parametrize("environment", ["local", "cloud"])
-def test_common_completion_and_payload_route_by_actor_not_directory(environment: str) -> None:
-    completion = flat(raw("skills/spec/references/completion.md", environment))
-    assert "Only when acting as the local-orchestrated Host after integration, follow" in completion
-    payload = flat(raw("skills/spec-delegate/references/payload.md", environment))
+def test_common_completion_and_payload_route_by_actor_not_directory() -> None:
+    completion = flat(raw("skills/spec/references/completion.md"))
+    assert "Only when acting as the orchestrated-mode Host after integration, follow" in completion
+    payload = flat(raw("skills/spec-delegate/references/payload.md"))
     assert "Keep Host exec launch, wait, cleanup and integrated-result acceptance out of worker payloads" in payload
-    host = flat(raw("skills/spec-orchestrate/references/isolated-execution.md", environment))
-    assert "only as the local-orchestrated Host" in host
+    host = flat(raw("skills/spec-orchestrate/references/isolated-execution.md"))
+    assert "only as the orchestrated-mode Host" in host
     assert "after landing" in host
     assert "actor and task, not by whether the current directory is a worktree" in host
     assert "Do not copy exec start/wait/cleanup into worker checks" in host

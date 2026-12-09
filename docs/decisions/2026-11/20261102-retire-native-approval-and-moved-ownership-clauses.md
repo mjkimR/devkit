@@ -64,7 +64,8 @@ four stay `accepted`.
 
 - From `ADR-proposal-acceptance`, the native lifecycle approval clause is retired: a native `spec_plan_accept` form no
   longer authorizes acceptance, merge, cleanup or handoff. Acceptance follows `ADR-delivery-approval-and-lifecycle-authority`:
-  the user's conversational decision, then `devkit spec proposal accept`.
+  the user's conversational decision, then `devkit spec proposal accept-plan`, or `accept --direct` for a direct
+  acceptance.
 - From `ADR-proposal-acceptance`, the consequence that native form rendering needs separate live evidence is retired
   with the native form.
 - From `ADR-proposal-acceptance`, the viewer exception clause is retired. The viewer reads the working tree under

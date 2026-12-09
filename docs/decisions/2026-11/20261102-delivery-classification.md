@@ -183,7 +183,7 @@ This decision involves `CAP-DLV-spec-bundles`, `CAP-DLV-project-policy`.
   (ADR-bugfix-bundles-start-with-spec-only; workflow id and no `kind` field per ADR-task-kind-and-planning-depth)
 - **Session reclassification, who and when**: in Backlog (`direct`), when the user picks a queued draft to start now,
   the Host may propose doing it as a `session` task, with the reason the work meets the `session` criteria; only the
-  user's explicit decision allows it, and the Host never deletes silently. Workers and Cloud Agents never do it.
+  user's explicit decision allows it, and the Host never deletes silently. Workers never do it.
   Before proposing it the Host settles that it can push to the base (or that there is no remote), as for a direct
   acceptance; a protected base keeps the draft on its normal route. The user kept this restriction (`answer-02.yaml`,
   `reclassification-on-protected-base`): on a protected base queued `session`-depth work goes through Planning and a
