@@ -1,0 +1,43 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-09T07:46:59.278536Z'
+status: completed
+summary: 'Recovery turn: re-fixtured the two Host-granted devkit tests (resolution-01), recorded wave 2 attempts 2 and 3 green, checked off T-05 to T-12, ran review-refine (3 lens leaves, 9 findings fixed, reverify-01), living-spec-draft (reconcile.md resolved, reconcile-check-01 P2 fixed, reconcile-check-02), collect-feedback (FB-test-affected-mode-arg-runs-no-tests) and the final change report; spec completed. Sync output: none this turn. AC-10: sdd-spec-feature 1405 to 1350, sdd-session-feature 1156 to 1115.'
+findings: []
+assumptions:
+- sync_start was run after the fixture-only commit 988b0156c, before any bundle or Living Spec edit of this turn; that commit touched no sync input
+- Planning measurement in the evidence material section 7 is the AC-10 baseline
+unverified_areas:
+- Upgrade friction for consumers with personal renders or a saved [execution] local table is stated in CAP-DIST-sync-and-transactions but not added to ADR-remove-execution-render-dimension Consequences
+checks:
+  sync_start: PASS exit=0
+  ruff: PASS check and format
+  just_check: PASS pyright 0 errors
+  test_affected: PASS mode=full 7867 passed 4 skipped
+  test_dist: PASS 1413
+  sync_check: PASS
+  rules: PASS 0 errors
+  generated: PASS stale=0
+  docs_strict: PASS exit 0
+diff_scope:
+  base: 5417e9fa5a57f4f7e581d6c2c067e60218c24829
+  head: c109cf50e66fc1a90fd74c9534f6297d209eaefc
+scope_extensions:
+- path: packages/devkit-catalog/tests/integration/bundles/test_bundles.py
+  task: 3
+  reason: the playbook guidance test pins the external-runner phrase this task rewords
+  requirements:
+  - AC-08
+- path: packages/devkit/tests/integration/features/worktree/test_local_config.py
+  task: 6
+  reason: Host-granted fixture-only repair, the local config fixtures wrote the removed [execution] table
+  requirements:
+  - AC-05
+- path: packages/devkit/src/devkit_agt/features/rules/services/builtins/markdown_link/tests/test_rule.py
+  task: 6
+  reason: Host-granted fixture-only repair, the template fixture named the removed execution.environment variable
+  requirements:
+  - AC-05
+activity_effort: medium
