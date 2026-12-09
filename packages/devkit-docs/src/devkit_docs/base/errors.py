@@ -112,6 +112,7 @@ class AdrTracePlannedStaleNotice(DocsError):
 
     code = "DOCS_ADR_TRACE_PLANNED_STALE"
     level = Level.NOTICE
+    fix = "Replace the marked or drafted-rule trace with the backticked ID of each landed rule or document"
 
 
 class OverlayFailedWarning(DocsError):
