@@ -1,0 +1,34 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-09T05:31:38.075116Z'
+status: completed
+summary: 'reconcile-reviewer: 13 rule drafts written and matching code; ADR edit pure reference repair; 2 P2 and 1 P3 findings on contract coverage and record completeness.'
+findings:
+- issue: area --with-evidence emits RULE_EVIDENCE_UNCOLLECTED and EVIDENCE_SOURCE_UNAVAILABLE, but no contract names area among their triggers or states the counts on a failed collection.
+  evidence: packages/devkit-docs/src/devkit_docs/features/evidence/usecases/area.py:233-249; docs/capabilities/documents/CAP-DOCS-contract-evidence.md:465,469
+  failure_condition: devkit docs area AREA --with-evidence when collection fails or a source is unavailable.
+  suggested_action: Name area in both CAP-DOCS-contract-evidence rows, state the failure path in CAP-DOCS-document-lookup 3.8 rule 5, and target CAP-DOCS-contract-evidence.
+  resolution: open
+  severity: P2
+- issue: reconcile.md omits the changed support file packages/devkit-docs/README.md as a modified target.
+  evidence: specs/2026-12/20261209-area-status-rollup-and-adr-traces/reconcile.md:4-18
+  failure_condition: The record lists fewer targets than the changed files.
+  suggested_action: Add the README as a modified target.
+  resolution: open
+  severity: P2
+- issue: CAP-DOCS-document-model#prose-arrows-ignored wording is looser than the parser, which needs the first target right after the arrow.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/models/traces.py:205-208; docs/capabilities/documents/CAP-DOCS-document-model.md:224-225
+  failure_condition: An ID-last draft form after the arrow yields no trace although the rule text suggests it would.
+  suggested_action: State that the first target must follow the arrow.
+  resolution: open
+  severity: P3
+assumptions:
+- 'route: native nested reconcile-reviewer subagent; before/after delegate snapshots equal (f48d7a6d4)'
+checks:
+  rules: PASS devkit rules check --ci --base 7fe6a5b8
+diff_scope:
+  base: 7fe6a5b807a9d6793d2f6f88ac0bab1150ea0416
+  head: 4b8936b7461946258abfaf797338762eedfd67ad
+activity_effort: medium

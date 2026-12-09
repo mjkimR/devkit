@@ -1,14 +1,14 @@
 ---
-id: PADR-area-rollup
+id: ADR-area-rollup
 title: Computed area rollup command
 summary: For agents asking an area's live status, we add a read-only devkit docs area command computed from the document index, reference edges and parsed ADR traces in the evidence feature, to answer in one call without stored snapshots, accepting one more lookup command.
-proposal: PROP-area-status-rollup-and-adr-traces
+proposal: SPEC-area-status-rollup-and-adr-traces
 supersedes: [ADR-active-work-overlay]
-status: draft
+status: accepted
 created_at: 2026-12-09
 ---
 
-# [PADR-area-rollup] Computed area rollup command
+# [ADR-area-rollup] Computed area rollup command
 
 ## 1. Context & Problem Statement
 
@@ -40,10 +40,10 @@ yields no reference edge (`CAP-DOCS-document-model` section 3.3). `devkit docs l
 Chosen option: A, because it meets the one-call and no-snapshot drivers without changing the contracts of `list` or
 `evidence`, and the `evidence` feature already owns rule status, so no edge is added.
 
-- `devkit docs area AREA` computes the rollup from the index on each call and writes nothing. → `CAP-DOCS-document-lookup` the **Area rollup** draft (MUST)
-- Membership is the exact frontmatter `area`; an unknown area fails and lists the known ones. → `CAP-DOCS-document-lookup` the **Area membership** and **Unknown area** drafts (MUST)
-- Decisions relate to the area through reference edges and parsed outcome traces; superseded decisions are left out. → `CAP-DOCS-document-lookup` the **Related decisions** draft (MUST)
-- Evidence and active work are opt-in layers. → `CAP-DOCS-document-lookup` the **Evidence opt-in** and **Area active work** drafts (MUST)
+- `devkit docs area AREA` computes the rollup from the index on each call and writes nothing. → `CAP-DOCS-document-lookup#area-rollup` (MUST)
+- Membership is the exact frontmatter `area`; an unknown area fails and lists the known ones. → `CAP-DOCS-document-lookup#area-membership` and `CAP-DOCS-document-lookup#unknown-area` (MUST)
+- Decisions relate to the area through reference edges and parsed outcome traces; superseded decisions are left out. → `CAP-DOCS-document-lookup#related-decisions` (MUST)
+- Evidence and active work are opt-in layers. → `CAP-DOCS-document-lookup#evidence-opt-in` and `CAP-DOCS-document-lookup#area-active-work` (MUST)
 - The rollup lives in `devkit_docs.features.evidence` with no new feature edge.
 
 Supersedes in part `ADR-active-work-overlay`: clause 5, which computes active work only in `show` and `list --active-work`; `area --active-work` computes it too.

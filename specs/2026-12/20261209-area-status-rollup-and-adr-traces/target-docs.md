@@ -2,7 +2,7 @@
 id: PROP-area-status-rollup-and-adr-traces-target
 title: Target Living Spec Structure for PROP-area-status-rollup-and-adr-traces
 status: draft
-proposal: PROP-area-status-rollup-and-adr-traces
+proposal: SPEC-area-status-rollup-and-adr-traces
 created_at: 2026-12-09
 # The Living Spec files this proposal changes, one "- file: <workspace-relative path>" each;
 # devkit spec scope collect reads them as future evidence once the proposal has a plan-* source.
@@ -115,8 +115,8 @@ outcome.
   `PROP-area-blockers-overlay`). Its Extension Hooks row names devkit-spec as the only hygiene provider and already
   omits devkit-agt's `worktree-stale`; devkit-docs' `docs-adr-traces` provider widens that existing provider-list
   drift, which stays out of scope here.
-- PADRs: `PADR-area-rollup` (computed rollup command and its placement).
-- `ADR-active-work-overlay`: superseded in part by `PADR-area-rollup` (clause 5); it stays `accepted` and gains the
+- PADRs: `ADR-area-rollup` (computed rollup command and its placement).
+- `ADR-active-work-overlay`: superseded in part by `ADR-area-rollup` (clause 5); it stays `accepted` and gains the
   pointer line `Superseded in part by` that `decision-writing` requires. No other existing ADR changes.
 - `ARCH-05-2-components` line "delivery work reaches `devkit docs show` and `devkit docs list --active-work` only
   through": add `devkit docs area --active-work`.

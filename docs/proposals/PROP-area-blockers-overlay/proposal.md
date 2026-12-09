@@ -7,7 +7,7 @@ created_at: 2026-12-09
 target_area: capabilities/documents/
 priority: medium                      # critical | high | medium | low
 size: M                               # advisory estimate, gates nothing: S | M | L | XL (dependent waves)
-depends_on: [PROP-area-status-rollup-and-adr-traces]
+depends_on: [SPEC-area-status-rollup-and-adr-traces]
 planning_effort: medium               # low | medium | high (hint for Planning)
 dev_effort: medium                    # low | medium | high (hint for Development)
 boundaries:
@@ -30,7 +30,7 @@ workflow: sdd-proposal
 
 # [PROP-area-blockers-overlay] Area Blockers Overlay for devkit docs area
 
-The user deferred the blockers layer of `PROP-area-status-rollup-and-adr-traces` to this draft during its Planning:
+The user deferred the blockers layer of `SPEC-area-status-rollup-and-adr-traces` to this draft during its Planning:
 that proposal ships `devkit docs area` without `--blockers` and changes no architecture document or delivery
 capability for blockers. This draft keeps the evidence and the open source choice for a later Planning. Every flag,
 group name, source and rule below is open until that Planning settles it.
@@ -46,7 +46,7 @@ dependency lists by hand. That state belongs to devkit-spec. devkit-docs must no
 (`CAP-DOCS-document-lookup#no-overlay-without-a-provider`); delivery state reaches `devkit docs` only through the
 `devkit.docs.status_overlay` and `devkit.docs.active_work` entry-point groups (`ADR-active-work-overlay`).
 
-### 1.2 Evidence from the Planning of `PROP-area-status-rollup-and-adr-traces`
+### 1.2 Evidence from the Planning of `SPEC-area-status-rollup-and-adr-traces`
 
 - **Index-only sources see nothing useful.** Reading only the current checkout's document index cannot see proposals
   under Planning: the base shows them as `draft`, and their `target-docs.md` exists only on `plan-*` branches. On
@@ -108,6 +108,6 @@ Considered alternatives to carry into Planning: a `blocker` kind on active-work 
 
 - **On Acceptance (`plan-accept`)**: recorded with `devkit spec proposal accept area-blockers-overlay --by user`;
   Development starts with `devkit spec proposal handoff area-blockers-overlay` after
-  `PROP-area-status-rollup-and-adr-traces` lands the `area` command.
+  `SPEC-area-status-rollup-and-adr-traces` lands the `area` command.
 - **On Rejection**: one base commit deletes this proposal, recording the user's decision and reason as a decision
   sentence; `devkit worktree finish plan-area-blockers-overlay --discard` deletes any Planning branch unmerged.

@@ -1,0 +1,29 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-09T05:27:02.541964Z'
+status: completed
+summary: 'PASS with two P3 findings: AC-01..AC-12 tested and passing; trace state and area rollup match CAP-DOCS-document-model and CAP-DOCS-document-lookup 3.8; no boundary or architecture drift.'
+findings:
+- issue: A quoted rule title holding an ID-shaped token is split into a second target; the title is lost.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/models/traces.py:201-205
+  failure_condition: A trace whose rule "<title>" text contains a document ID (no current ADR does).
+  suggested_action: Mask quoted spans before matching target tokens; add a unit case.
+  resolution: open
+  severity: P3
+- issue: replacement() drops a document-only target that has not landed when the trace also names landed rules, so the FIX can suggest deleting a target.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/services/traces.py:90-95
+  failure_condition: A marked trace mixing a landed rule citation with a missing or planned document-only target (none in current ADRs).
+  suggested_action: Keep unlanded targets as written in the replacement text.
+  resolution: open
+  severity: P3
+assumptions:
+- 'route: native nested reviewer subagent (Host -> worker -> code-reviewer); before/after delegate snapshots equal (e92285d67)'
+checks:
+  tests: PASS just test-affected 7928 passed 4 skipped (reused, same head)
+  lint: PASS devkit rules check 0 errors; pyright exit 0 (reused)
+diff_scope:
+  base: 7fe6a5b807a9d6793d2f6f88ac0bab1150ea0416
+  head: 3e6b656846646b011d0b345d6baa020229deea3b
+activity_effort: medium

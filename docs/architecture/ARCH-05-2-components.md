@@ -143,14 +143,16 @@ orchestration. `devkit_docs.features.documents` owns the document kind definitio
 kinds and the first-class design/domain/operations definitions, that every `devkit_spec` feature reads; `devkit_docs.features.governance` owns the document rules'
 implementations, and `devkit_spec.features.governance` the lifecycle rules. `devkit_docs` MUST NOT import
 `devkit_spec`; a delivery-specific status reaches `devkit docs list` only through the
-`devkit.docs.status_overlay` entry-point group, and delivery work reaches `devkit docs show` and
-`devkit docs list --active-work` only through the `devkit.docs.active_work` entry-point group, whose provider lives in
+`devkit.docs.status_overlay` entry-point group, and delivery work reaches `devkit docs show`,
+`devkit docs list --active-work` and `devkit docs area --active-work` only through the `devkit.docs.active_work` entry-point group, whose provider lives in
 `devkit_spec.features.scope` (`RULE-architecture` over `.devkit/architecture.toml`).
 The `devkit_docs` features stay workflow-neutral: document structure, the Living Spec status schema, rule marker
 parsing, factual lookup and the overlays those two entry-point groups supply, with no coverage or drift gate. Consumer
 guidance absorbs documentation drift without blocking: the `adaptive-dev` bundle activates or removes planned direction
 when work is integrated or dropped, and the `spec` milestone completion review, the planned inventory of the
-`devkit_spec.features.governance` hygiene extension and the `drift-reconciliation` playbook of the opt-in `maintenance`
+`devkit_spec.features.governance` hygiene extension, the non-blocking stale-trace notice of the
+`devkit_docs.features.governance` hygiene extension (`CAP-DOCS-document-model#stale-trace-notice`) and the
+`drift-reconciliation` playbook of the opt-in `maintenance`
 bundle report stale planned direction as notices or findings (`CAP-HARN-agent-guidance`).
 
 Repository structure rules check folder conventions, layer direction and explicit per-feature

@@ -32,6 +32,11 @@ docs = "devkit_docs.features.documents.repositories.config:template"
 [project.entry-points."devkit.context_documents"]
 docs = "devkit_docs.features.documents.services.context_documents:provide"
 
+# Hygiene extension: `devkit rules check -p hygiene` notes each Decision Outcome item of an accepted decision whose
+# `(planned)` or drafted-rule trace names what has landed (DOCS_ADR_TRACE_PLANNED_STALE; CAP-DOCS-document-model).
+[project.entry-points."devkit.hygiene"]
+docs-adr-traces = "devkit_docs.features.governance.usecases.adr_traces:stale_traces"
+
 # The contract marker plugin: every pytest run of an environment that installs devkit-docs loads it
 # (`-p no:devkit-contract` turns it off); CAP-DOCS-contract-evidence.
 [project.entry-points.pytest11]

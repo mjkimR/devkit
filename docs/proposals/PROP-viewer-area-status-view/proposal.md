@@ -7,7 +7,7 @@ created_at: 2026-12-09
 target_area: capabilities/viewer/
 priority: medium                      # critical | high | medium | low
 size: M                               # advisory estimate, gates nothing: S | M | L | XL (dependent waves)
-depends_on: [PROP-area-status-rollup-and-adr-traces]
+depends_on: [SPEC-area-status-rollup-and-adr-traces]
 planning_effort: medium               # low | medium | high (hint for Planning)
 dev_effort: medium                    # low | medium | high (hint for Development)
 boundaries:
@@ -23,7 +23,7 @@ workflow: sdd-proposal
 # [PROP-viewer-area-status-view] Viewer Area Status View
 
 The owner wants a capability area's status shown in the repository viewer. The user decided during the Planning of
-`PROP-area-status-rollup-and-adr-traces` to keep the viewer out of that proposal and to carry the view here. Every
+`SPEC-area-status-rollup-and-adr-traces` to keep the viewer out of that proposal and to carry the view here. Every
 route, layout and refresh behavior below is open until Planning settles it.
 
 ## 1. Background & Hypothesis
@@ -35,7 +35,7 @@ when the owner reports a recurring reading task that Files, `devkit docs` and th
 view is a new view, not a removed one; the user decided to treat that condition as met for it, because the owner
 reports reading an area's live status (its capabilities and rule status, related documents, decisions and operations
 guides) as a recurring task. The kept views list documents by kind or lifecycle, not by area, and the
-`devkit docs area` command `PROP-area-status-rollup-and-adr-traces` adds serves agents in a terminal, not a reader in
+`devkit docs area` command `SPEC-area-status-rollup-and-adr-traces` adds serves agents in a terminal, not a reader in
 the viewer.
 
 ### 1.2 Hypothesis
@@ -47,7 +47,7 @@ so the viewer and the CLI never disagree and the viewer gains no new Git reads.
 
 - **Q1 (data path)**: whether the viewer backend calls the `devkit_docs` use case in process or runs the command
   (devkit-viewer does not depend on devkit-docs today), and how the JSON contract of
-  `PROP-area-status-rollup-and-adr-traces` is pinned against drift.
+  `SPEC-area-status-rollup-and-adr-traces` is pinned against drift.
 - **Q2 (opt-in layers)**: which of `--with-evidence` and `--active-work` the view requests, given their cost (test
   collection, branch reads). `--active-work` reads branch tips, which `CAP-VIEW-repository-viewer` forbids for a
   content request (no content request starts Git), so it stays out unless Planning changes that rule.
@@ -63,6 +63,6 @@ condition. No change to `devkit docs area` itself.
 
 - **On Acceptance (`plan-accept`)**: recorded with `devkit spec proposal accept viewer-area-status-view --by user`;
   Development starts with `devkit spec proposal handoff viewer-area-status-view` after
-  `PROP-area-status-rollup-and-adr-traces` lands the `area` command.
+  `SPEC-area-status-rollup-and-adr-traces` lands the `area` command.
 - **On Rejection**: one base commit deletes this proposal, recording the user's decision and reason as a decision
   sentence; `devkit worktree finish plan-viewer-area-status-view --discard` deletes any Planning branch unmerged.

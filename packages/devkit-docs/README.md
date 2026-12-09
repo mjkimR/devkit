@@ -3,13 +3,16 @@
 The devkit document system for AI coding agents, built on [devkit](../../README.md). One Python package ships:
 
 - the document model: kinds, IDs, frontmatter, references, aliases, namespaces and the document index;
-- the `devkit docs` command group (`devkit.commands`): `resolve`, `refs`, `list`, `search`, `evidence`, `show` and `supersession`;
+- the `devkit docs` command group (`devkit.commands`): `resolve`, `refs`, `list`, `search`, `evidence`, `show`, `supersession` and `area`;
   `resolve` and `refs` also take a capability rule ID `<CAP ID>#<slug>`, `evidence` reports per rule the collected
   tests marked `@pytest.mark.contract("<CAP ID>#<slug>")`, merged with the tests of the declared evidence sources
   its selection routes to, and the rule's computed status (`linked`, `unlinked`, `planned` or `partial`; `--status`
   selects by it), counted per area, and `show <ID>` prints one rule's status, cited decisions, entrypoints, tests
   and text, or a Living Spec document's metadata, with the active work of each document and rule capability
   (`CAP-DOCS-contract-evidence`), and `supersession <ID>` lists a decision's replacements and the decisions that replace it;
+  `area <AREA>` rolls up one capability area: its capabilities with rule-status counts, its other documents, the
+  accepted decisions whose references or Decision Outcome traces name them and the related operations guides, with
+  opt-in evidence counts (`--with-evidence`) and active work (`--active-work`) (`CAP-DOCS-document-lookup`);
 - the pytest plugin `devkit-contract` (`pytest11` entry point, `adapters/pytest_plugin.py`), which validates
   `contract` markers at collection and warns about invalid ones;
 - the auto-selected `docs` bundle and its document rules (`document-reference`, `capability-rule-ids`,
@@ -18,13 +21,16 @@ The devkit document system for AI coding agents, built on [devkit](../../README.
 - the `[tool.docs]` settings (document namespaces and evidence sources) and their config template;
 - the `devkit.context_documents` provider (`features/documents/services/context_documents.py`): `devkit get-context`
   lists a registered namespace's mirror of a `docs/`-rooted context directory (`docs/packages/<name>/steering/`)
-  when the working directory lies in that package, and names the other namespaces' under `documents_elsewhere`.
+  when the working directory lies in that package, and names the other namespaces' under `documents_elsewhere`;
+- the `devkit.hygiene` extension `docs-adr-traces` (`features/governance/usecases/adr_traces.py`): a whole-workspace
+  `devkit rules check -p hygiene` notes each Decision Outcome item of an accepted decision whose `(planned)` or
+  drafted-rule trace names what has landed (`DOCS_ADR_TRACE_PLANNED_STALE`, `CAP-DOCS-document-model`).
 
 It knows no delivery process. devkit-spec builds on it and adds proposals, spec bundles, workflows and the
 lifecycle rules; it registers how `devkit docs list` shows proposals under Planning through the
 `devkit.docs.status_overlay` entry point, and which proposals and specs are under way per document through the
-`devkit.docs.active_work` entry point, which `devkit docs show` (on rule and Living Spec document IDs) and
-`devkit docs list --active-work` read. Contracts start at `CAP-DOCS-document-model`; repository documentation
+`devkit.docs.active_work` entry point, which `devkit docs show` (on rule and Living Spec document IDs),
+`devkit docs list --active-work` and `devkit docs area --active-work` read. Contracts start at `CAP-DOCS-document-model`; repository documentation
 starts at [docs/README.md](../../docs/README.md).
 
 ## Use in a project
@@ -114,13 +120,16 @@ mappings.
 ## Modules
 
 - `features/documents/`: the document model (`models/`), the index and its memo (`repositories/`), namespaces,
-  references and dependencies (`services/`), the active-work overlay (`services/active_work.py`), browsing and search
+  references and dependencies (`services/`), the active-work overlay (`services/active_work.py`), the Decision Outcome
+  trace parser and trace state (`models/traces.py`, `services/traces.py`), browsing and search
   (`usecases/`) and the commands (`cli/`).
-- `features/governance/`: the document rules' implementations and the services they share.
+- `features/governance/`: the document rules' implementations, the services they share and the stale-trace
+  hygiene extension (`usecases/adr_traces.py`).
 - `features/evidence/`: contract marker validation, the collected evidence index and its evidence sources
   (`usecases/collect.py`, `services/sources.py`, `repositories/sources.py`), the
   computed rule status (`services/status.py`),
-  `devkit docs evidence` and `devkit docs show` (rules and Living Spec documents, with their active work);
+  `devkit docs evidence`, `devkit docs show` (rules and Living Spec documents, with their active work) and the
+  `devkit docs area` rollup (`usecases/area.py`, `cli/area.py`);
   `adapters/pytest_plugin.py` is its pytest transport.
 - `base/`: the `DOCS_` errors and the document layout vocabulary.
 

@@ -1,0 +1,22 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-09T05:28:01.342321Z'
+status: completed
+review: review-01.yaml
+summary: 'Developer verified both P3 fixes at 2161321f0: quoted titles are masked before target matching and replacement keeps unlanded targets as written; new unit and integration cases pass; real-ADR counts unchanged (437/56/46).'
+findings:
+- issue: A quoted rule title holding an ID-shaped token is split into a second target; the title is lost.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/models/traces.py:201-205
+  failure_condition: A trace whose rule "<title>" text contains a document ID (no current ADR does).
+  suggested_action: Mask quoted spans before matching target tokens; add a unit case.
+  resolution: resolved
+  severity: P3
+- issue: replacement() drops a document-only target that has not landed when the trace also names landed rules, so the FIX can suggest deleting a target.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/services/traces.py:90-95
+  failure_condition: A marked trace mixing a landed rule citation with a missing or planned document-only target (none in current ADRs).
+  suggested_action: Keep unlanded targets as written in the replacement text.
+  resolution: resolved
+  severity: P3
+checks: {}

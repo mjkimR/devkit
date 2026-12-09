@@ -7,7 +7,7 @@ created_at: 2026-12-09
 target_area: capabilities/documents/
 priority: medium                      # critical | high | medium | low
 size: L                               # advisory estimate, gates nothing: S | M | L | XL (dependent waves)
-depends_on: [PROP-area-status-rollup-and-adr-traces]
+depends_on: [SPEC-area-status-rollup-and-adr-traces]
 planning_effort: high                 # low | medium | high (hint for Planning)
 dev_effort: high                      # low | medium | high (hint for Development)
 boundaries:
@@ -34,7 +34,7 @@ workflow: sdd-proposal
 This draft carries Stage 3 (decoupled atomic volatile remarks with virtual scrub editing) of the three-stage design
 proposal of 2026-12-09, for owner review before Planning. The user decided in Backlog to split Stage 3 into its own
 proposal; Stages 1 and 2 (computed area rollup, ADR outcome traces and blockers) are
-`PROP-area-status-rollup-and-adr-traces`, a prerequisite of this proposal because its `devkit docs area` command hosts
+`SPEC-area-status-rollup-and-adr-traces`, a prerequisite of this proposal because its `devkit docs area` command hosts
 the remark layer. Every command flag, storage path, schema field, notice code and extension boundary below is open
 until Planning settles requirements and records PADRs.
 
@@ -71,7 +71,7 @@ hints and short-lived cross-cutting warnings. Both naive storage models fail und
 ### 1.2 Core Hypothesis
 
 Area status visibility and transient operational memory are separate concerns with different update frequencies and
-conflict profiles. `PROP-area-status-rollup-and-adr-traces` derives area status; this proposal adds the transient
+conflict profiles. `SPEC-area-status-rollup-and-adr-traces` derives area status; this proposal adds the transient
 memory:
 
 - **Decoupled storage vs. edit topology for volatile remarks**: store each volatile remark as one small atomic file
@@ -116,7 +116,7 @@ memory:
 
 ### 3.1 Area rollup remark layer
 
-Extend the `devkit docs area <AREA>` command that `PROP-area-status-rollup-and-adr-traces` adds with the remark layer:
+Extend the `devkit docs area <AREA>` command that `SPEC-area-status-rollup-and-adr-traces` adds with the remark layer:
 
 ```text
 devkit docs area <AREA>
@@ -213,7 +213,7 @@ verified yet.
 - **No reverse dependency from `devkit-docs` on `devkit-spec`**: `devkit-docs` stays workflow-neutral
   (`ARCH-04-1-ecosystem-boundaries`, `ARCH-05-2-components`); SDD-specific hygiene providers plug in via entry points.
 - **No area rollup, trace parser or blockers**: the `devkit docs area` command, the ADR trace parser and
-  `devkit.docs.blockers` are owned by `PROP-area-status-rollup-and-adr-traces`; this proposal adds only the remark
+  `devkit.docs.blockers` are owned by `SPEC-area-status-rollup-and-adr-traces`; this proposal adds only the remark
   layer of `devkit docs area`.
 
 ### 3.4 Architecture & Package Impact
@@ -241,7 +241,7 @@ verified yet.
 
 - **On Acceptance (`plan-accept`)**: recorded with `devkit spec proposal accept volatile-remarks-store --by user` (after
   Planning, or `--direct` on the base if eligible), handed off to a spec bundle on `dev-volatile-remarks-store` once
-  `PROP-area-status-rollup-and-adr-traces` is resolved. The proposal is deleted on handoff and its PADRs become accepted
+  `SPEC-area-status-rollup-and-adr-traces` is resolved. The proposal is deleted on handoff and its PADRs become accepted
   ADRs in `docs/decisions/`.
 - **On Rejection**: no worker runs and `status: rejected` is never written on the base. One base commit deletes this
   proposal while keeping any lasting rejection ADR, research materials and prerequisite dispositions, recording the

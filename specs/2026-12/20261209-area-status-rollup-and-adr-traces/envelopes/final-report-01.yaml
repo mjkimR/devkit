@@ -1,0 +1,18 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-09T05:35:57.131513Z'
+status: completed
+summary: devkit docs area rollup, Decision Outcome trace parser/state and docs-adr-traces hygiene notice delivered; AC-01..AC-12 tested; Living Spec reconciled; review and reconcile findings resolved.
+findings: []
+assumptions:
+- 'Outcome at head: devkit rules check -p hygiene reports 46 DOCS_ADR_TRACE_PLANNED_STALE notices, matching the Planning count; before this change no command reported them and devkit docs area did not exist (no base measurement taken: the base had no such command)'
+- Trace API exported from the documents feature package root, so no public_modules entry was added to .devkit/architecture.toml
+checks:
+  tests: PASS just test-affected 7929 passed 4 skipped at 8b7f18fa4
+  build: PASS just check (pyright) exit 0; devkit sync --check exit 0; devkit generated check stale=0
+  lint: PASS devkit rules check 0 errors; ruff check and ruff format --check on packages/devkit-docs pass (repo-wide ruff failures are pre-existing, FB-repo-wide-ruff-fails-on-base)
+diff_scope:
+  base: 7fe6a5b807a9d6793d2f6f88ac0bab1150ea0416
+  head: 8b7f18fa4fc5164c2de0efd019e9ad2b29bcb6ea
