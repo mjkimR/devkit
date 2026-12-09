@@ -470,6 +470,11 @@ dependencies = [
     { name = "devkit-dist" },
 ]
 
+[package.optional-dependencies]
+docs = [
+    { name = "devkit-docs" },
+]
+
 [package.dev-dependencies]
 dev = [
     { name = "pyright" },
@@ -484,7 +489,9 @@ requires-dist = [
     { name = "devkit-advisory", editable = "packages/devkit-advisory" },
     { name = "devkit-core", editable = "packages/devkit-core" },
     { name = "devkit-dist", editable = "packages/devkit-dist" },
+    { name = "devkit-docs", marker = "extra == 'docs'", editable = "packages/devkit-docs" },
 ]
+provides-extras = ["docs"]
 
 [package.metadata.requires-dev]
 dev = [

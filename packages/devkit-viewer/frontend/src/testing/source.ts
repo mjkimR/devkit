@@ -1,4 +1,4 @@
-import type { RepositoryDataSource } from '../api/repository';
+import { AreaRequestError, type RepositoryDataSource } from '../api/repository';
 
 const absent = (path: string) => Promise.reject(new Error(`HTTP 404: Not Found (${path})`));
 
@@ -12,6 +12,11 @@ export function testSource<T extends Partial<RepositoryDataSource>>(
 		treeRecursive: async () => ({ items: [] }),
 		blob: (path: string) => absent(path),
 		dashboardList: async () => ({ items: [], errors: [] }),
+		areas: async () => ({ areas: [] }),
+		area: (name: string) =>
+			Promise.reject(
+				new AreaRequestError(404, 'DOCS_AREA_UNKNOWN', `no document has the area ${name}`)
+			),
 		...members
 	};
 }

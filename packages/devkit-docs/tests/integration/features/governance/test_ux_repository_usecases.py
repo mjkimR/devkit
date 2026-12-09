@@ -53,5 +53,9 @@ def test_every_use_case_of_this_repository_parses() -> None:
                 "*a": ("UX-browse-formal-documents", "UX-read-supporting-artifact"),
             }
             assert {step.key: step.screens for step in parsed.steps} == expected, document.path
+        elif document.id == "UC-read-area-status":
+            area = ("UX-area-status",)
+            keys = ("1", "2", "3", "4", "5", "1a", "1b", "3a", "*a")
+            assert {step.key: step.screens for step in parsed.steps} == dict.fromkeys(keys, area), document.path
         else:
             assert all(step.screens == () for step in parsed.steps), document.path

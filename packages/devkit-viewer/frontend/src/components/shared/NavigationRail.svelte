@@ -1,10 +1,9 @@
 <script lang="ts">
+	type ViewerView = 'dashboard' | 'files' | 'read' | 'proposals' | 'specs' | 'roadmap' | 'areas';
 	let {
-		view = $bindable<'dashboard' | 'files' | 'read' | 'proposals' | 'specs' | 'roadmap'>(
-			'dashboard'
-		)
+		view = $bindable<ViewerView>('dashboard')
 	}: {
-		view?: 'dashboard' | 'files' | 'read' | 'proposals' | 'specs' | 'roadmap';
+		view?: ViewerView;
 	} = $props();
 
 	const tabs = [
@@ -13,6 +12,7 @@
 		{ id: 'proposals', label: 'Proposals', icon: '💡', title: 'Proposals' },
 		{ id: 'specs', label: 'Specs', icon: '📋', title: 'Feature Specs' },
 		{ id: 'roadmap', label: 'Roadmap', icon: '🗺️', title: 'Roadmap' },
+		{ id: 'areas', label: 'Areas', icon: '🧭', title: 'Capability areas' },
 		{ id: 'files', label: 'Files', icon: '📁', title: 'Repository Files' }
 	] as const;
 </script>

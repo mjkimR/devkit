@@ -11,6 +11,10 @@ dependencies = [
     "click>=8.1.7",
 ]
 
+[project.optional-dependencies]
+# The Areas tab's area status (`/api/repos/<id>/areas` and `area`): devkit-docs, imported only by those endpoints.
+docs = ["devkit-docs==0.1.7"]
+
 # The command group mounted under devkit: `devkit viewer ...`.
 [project.entry-points."devkit.commands"]
 viewer = "devkit_viewer.features.browse.cli.app:cli"
@@ -27,6 +31,7 @@ dev = [
 devkit-core = { workspace = true }
 devkit-dist = { workspace = true }
 devkit-advisory = { workspace = true }
+devkit-docs = { workspace = true }
 
 [build-system]
 requires = ["hatchling==1.27.0"]

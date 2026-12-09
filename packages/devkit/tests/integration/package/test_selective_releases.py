@@ -240,7 +240,12 @@ def test_command_variants_follow_original_urls_and_extras():
         "devkit-agt": ["devkit-dist==0.1.1", 'devkit-dist[search]; extra == "search"'],
         "devkit-docs": ["devkit-agt==0.1.1"],
         "devkit-spec": ["devkit-docs==0.1.1"],
-        "devkit-viewer": ["devkit-agt==0.1.1"],
+        "devkit-viewer": [
+            "devkit-core==0.1.0",
+            "devkit-dist==0.1.1",
+            "devkit-advisory==0.1.0",
+            'devkit-docs==0.1.1; extra == "docs"',
+        ],
     }
     for name, requires in deps.items():
         version = "0.1.0" if name in {"devkit-advisory", "devkit-core", "devkit-cli"} else "0.1.1"
@@ -256,6 +261,9 @@ def test_command_variants_follow_original_urls_and_extras():
     assert "devkit-embed" in commands["search"] and "devkit-dist[search]" in commands["search"]
     assert "devkit-docs" not in commands["harness"] and "devkit-docs" in commands["sdd"]
     assert commands["advisory"].count(" @ ") == 1
+    assert "devkit-docs" not in commands["viewer"] and "devkit-agt" not in commands["viewer"]
+    assert "devkit-viewer[docs] @ " in commands["viewer-docs"]
+    assert "devkit-docs @ " in commands["viewer-docs"] and "devkit-agt @ " in commands["viewer-docs"]
     assert commands["tool"].startswith('uv tool install "devkit-dist @ ')
 
 
