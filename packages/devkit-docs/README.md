@@ -24,7 +24,12 @@ The devkit document system for AI coding agents, built on [devkit](../../README.
   when the working directory lies in that package, and names the other namespaces' under `documents_elsewhere`;
 - the `devkit.hygiene` extension `docs-adr-traces` (`features/governance/usecases/adr_traces.py`): a whole-workspace
   `devkit rules check -p hygiene` notes each Decision Outcome item of an accepted decision whose `(planned)` or
-  drafted-rule trace names what has landed (`DOCS_ADR_TRACE_PLANNED_STALE`, `CAP-DOCS-document-model`).
+  drafted-rule trace names what has landed (`DOCS_ADR_TRACE_PLANNED_STALE`, `CAP-DOCS-document-model`);
+- volatile remarks (`features/remarks/`, `CAP-DOCS-volatile-remarks`): `devkit docs remarks add|list|renew` write and
+  read one Markdown file per transient fact under a docs root's `remarks/<area>/`, outside the document index, with
+  non-blocking signals; `devkit docs area --with-remarks` adds the area's remark layer, and the `devkit.hygiene`
+  extension `docs-remarks` (`features/remarks/usecases/hygiene.py`) notes each signal of every remark
+  (`REMARK_SIGNAL`) and warns about each invalid remark file (`REMARK_INVALID`).
 
 It knows no delivery process. devkit-spec builds on it and adds proposals, spec bundles, workflows and the
 lifecycle rules; it registers how `devkit docs list` shows proposals under Planning through the

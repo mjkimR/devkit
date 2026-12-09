@@ -1,0 +1,18 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-09T08:26:35.475285Z'
+status: completed
+summary: round 3; closes reconcile-check-02; worker self-verification of the one-finding fix diff 59824ab74..c412ed138 (two scope sentences, two reconcile targets, the sync-written installation.json); rules check 0 errors; no new finding
+findings:
+- issue: RULE-id-convention's date- or number-based reference check now skips the remark stores, but CAP-GOV-spec-rules and the rule guide still say every docs/ Markdown file except materials is checked, and neither is a reconcile.md target
+  evidence: c412ed138; docs/capabilities/governance/CAP-GOV-spec-rules.md:222-223 and guide.md:11-12 now except the remark stores, matching id_convention.py:564; reconcile.md lists both as modified targets; no other current docs/ or bundle statement of the scope remains (only a dated materials spike file)
+  failure_condition: A reader or reimplementer of RULE-id-convention checks remark files for date- or number-based references
+  suggested_action: none
+  resolution: resolved
+  severity: P1
+checks: {}
+diff_scope:
+  base: 9bdef034ded6c91ff7279804aba07fe91ac9e282
+  head: c412ed1385e9a4b09ac6f8001122136806f7dc5a

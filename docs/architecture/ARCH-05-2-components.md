@@ -25,7 +25,7 @@ layout decision; `ADR-document-system` places the document layer in `devkit_docs
 graph TD
     CLI["devkit_dist root CLI"]
     Agt["devkit_agt.features: harness engines"]
-    Docs["devkit_docs.features: documents, document rules, contract evidence and rule status"]
+    Docs["devkit_docs.features: documents, document rules, contract evidence and rule status, volatile remarks"]
     Spec["devkit_spec.features: SDD"]
     Viewer["devkit_viewer.features: local viewer"]
     Dist["devkit_dist.features: distribution, project, search, host, shared"]
@@ -212,6 +212,7 @@ e2e combinations; individual packages need no duplicate installation suites.
 | **`devkit_docs.features.documents`** (docs) | Document model, index and memo, namespaces, references, browse and search. | `docs resolve`, `docs refs`, `docs list`, `docs search`, `docs supersession` |
 | **`devkit_docs.features.governance`** (docs) | Document rule implementations and the entrypoint path contract. | Library API (rule wrappers in the `docs` bundle) |
 | **`devkit_docs.features.evidence`** (docs) | Contract marker validation (warning by default), the collected rule evidence index merged with declared evidence sources, its report, the computed rule status (`linked`, `unlinked`, `planned`, `partial`) and the rule lookup (`CAP-DOCS-contract-evidence`). | `docs evidence`, `docs show`, the `devkit-contract` pytest plugin |
+| **`devkit_docs.features.remarks`** (docs) | The volatile remark store outside the document index: remark files, anchor digests, signals and the `docs-remarks` hygiene extension (`CAP-DOCS-volatile-remarks`); feature edges `devkit_dist.features.project` and `devkit_docs.features.documents`, and `evidence` reads it through the public `remarks.usecases.area` for `docs area --with-remarks` (`ADR-volatile-remark-store`). | `docs remarks add`, `docs remarks list`, `docs remarks renew` |
 | **`devkit_spec.features`** (spec) | Proposals, delivery, scope, worker inspection, wave validation, policy, entrypoints and lifecycle rules. | `spec new`, `spec proposal`, `spec policy`, `spec entrypoints`, `spec scope`, `spec worker`, `spec wave check` |
 | **`devkit_dist.features.search`** (dist) | Lexical (BM25), dense (embeddings), and hybrid document retrieval. | Library API |
 | **`devkit_dist.features.host`** (dist) | Host environment discovery and lifecycle event hook dispatch. | `host status` |

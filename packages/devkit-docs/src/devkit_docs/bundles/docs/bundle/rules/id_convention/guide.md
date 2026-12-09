@@ -10,6 +10,7 @@ of an ID, and neither are sequence numbers: they collide across parallel branche
   every Markdown file under `docs/` and `specs/` for date- or number-based references. `README.md` files are not
   identifier targets, but their references are checked.
 - **What is not**: references in `docs/materials/` and a namespace's `docs/packages/<name>/materials/`; references
+  in the remark stores `docs/remarks/` and `docs/packages/<name>/remarks/`; references
   inside code blocks, indented code, inline code, HTML comments and escapes. Markdown link labels and targets are
   checked.
 - **Targeting**: violations are reported in the targeted files; duplicates are detected across the whole workspace,

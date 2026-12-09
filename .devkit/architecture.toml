@@ -94,10 +94,11 @@ namespace = "devkit_docs"
 root = "packages/devkit-docs/src/devkit_docs"
 data_roots = ["bundles"]
 kind = "features"
-features = ["documents", "governance", "evidence"]
+features = ["documents", "governance", "evidence", "remarks"]
 feature_dependencies.documents = ["devkit_agt.features.rules", "devkit_dist.features.project", "devkit_dist.features.search"]
 feature_dependencies.governance = ["devkit_agt.features.rules", "devkit_dist.features.project", "devkit_docs.features.documents"]
-feature_dependencies.evidence = ["devkit_dist.features.project", "devkit_docs.features.documents", "devkit_docs.features.governance"]
+feature_dependencies.evidence = ["devkit_dist.features.project", "devkit_docs.features.documents", "devkit_docs.features.governance", "devkit_docs.features.remarks"]
+feature_dependencies.remarks = ["devkit_dist.features.project", "devkit_docs.features.documents"]
 root_modules = ["cli", "adapters"]
 dependencies = ["devkit_agt", "devkit_dist", "devkit_core", "devkit.advisory"]
 
@@ -110,10 +111,12 @@ public_modules = [
     "devkit_docs.features.documents.repositories.config",
     "devkit_docs.features.documents.repositories.index",
     "devkit_docs.features.documents.services.dependencies",
+    "devkit_docs.features.documents.services.handoff",
     "devkit_docs.features.documents.services.namespaces",
     "devkit_docs.features.documents.services.rewrite",
     "devkit_docs.features.governance.services.entrypoint_paths",
     "devkit_docs.features.evidence.usecases.area",
+    "devkit_docs.features.remarks.usecases.area",
 ]
 
 [[packages]]

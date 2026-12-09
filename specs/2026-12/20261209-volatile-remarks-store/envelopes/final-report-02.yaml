@@ -1,0 +1,15 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-09T08:34:39.092382Z'
+status: completed
+summary: 'Host follow-up turn on SPEC-volatile-remarks-store: glossary term Volatile remark, the spec-feedback sweep routing line to devkit docs remarks add, and the CAP-HARN-command-mount catalog row; reconcile.md targets modified. Limit unchanged: #authored-resolution stays [partial] (FB-handoff-rewrites-remark-files, rewrite.py out of scope).'
+findings: []
+checks:
+  tests: PASS just test-affected --base 6204f2360 mode=partial 1984 passed
+  build: PASS just check 0 errors; devkit sync --check exit 0; devkit generated check stale=0
+  lint: PASS just lint-check; devkit rules check 0 errors
+diff_scope:
+  base: 6204f2360af5e69c549f7a528cdb07ce65c30d13
+  head: e69d910695c384d173540fc29ea4b477dfdb4d35

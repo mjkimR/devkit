@@ -4,7 +4,7 @@ IDs and rule IDs (``ids``), the kind definition table (``kinds``), the docs-root
 (``archive``), documents, references and capability rules
 (``model``), the parser
 (``parse_document``), the Markdown body scanner (``markdown``) and the
-workspace index (``DocumentIndex``), the active-work overlay its providers feed (``collect_active_work``,
+workspace index (``DocumentIndex``; ``in_remark_store`` names the remark-store paths it never reads), the active-work overlay its providers feed (``collect_active_work``,
 ``CAP-DOCS-document-lookup`` section 3.7), the blockers overlay its providers feed (``collect_blockers``, section 3.9) and the decision outcome traces with their computed state
 (``outcome_traces``, ``decision_traces``, ``trace_state``). Contract: ``CAP-DOCS-document-model`` (``docs/capabilities/documents/``).
 """
@@ -49,6 +49,7 @@ from devkit_docs.features.documents.repositories.index import (
     TERMINAL_STATUSES,
     DocumentIndex,
     in_feedback,
+    in_remark_store,
     in_source_directory,
     is_document_file,
 )
@@ -112,6 +113,7 @@ __all__ = [
     "definitions",
     "field_node",
     "in_feedback",
+    "in_remark_store",
     "in_source_directory",
     "is_document_file",
     "is_id",

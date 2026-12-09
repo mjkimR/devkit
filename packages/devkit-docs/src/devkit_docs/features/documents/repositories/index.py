@@ -1,8 +1,10 @@
 """The document index of a workspace: every ID-bearing Markdown file under ``docs/`` and ``specs/``.
 
 Every load walks and reads the files; they are the only source of truth.
-Symbolic links, directories starting with ``.``, ``README.md`` files and
-templates (``*-template.md``, ``*_template.md``) are not documents. A file
+Symbolic links, directories starting with ``.``, ``README.md`` files,
+templates (``*-template.md``, ``*_template.md``) and the remark stores
+(``docs/remarks/``, ``docs/packages/<name>/remarks/``, ``in_remark_store``) are
+not documents. A file
 that cannot be read or whose frontmatter is malformed is left out and reported
 as a ``DOCS_DOCUMENT_INVALID`` warning, so one broken file never hides the
 others. IDs and references are repository-wide.
@@ -88,6 +90,15 @@ def in_source_directory(relative: str) -> bool:
     return len(parts) > 1 and parts[0] in SOURCE_DIRECTORIES and not any(part.startswith(".") for part in parts[1:-1])
 
 
+def in_remark_store(relative: str) -> bool:
+    """Whether a workspace-relative POSIX path lies under a remark store: ``docs/remarks/`` or
+    ``docs/packages/<name>/remarks/``. The index never reads these files (``CAP-DOCS-volatile-remarks``)."""
+    parts = relative.split("/")
+    if len(parts) > 2 and parts[0] == "docs" and parts[1] == "remarks":
+        return True
+    return len(parts) > 4 and parts[0] == "docs" and parts[1] == "packages" and parts[3] == "remarks"
+
+
 def _parse(relative: str, text: str, memo: ParseMemo | None) -> Parsed:
     """The parse result of ``text`` at ``relative``: the in-process one, else the memo's, else a fresh parse."""
     key = (relative, text)
@@ -138,7 +149,7 @@ def _read(path: Path) -> str:
 def _files(root: Path) -> Iterable[tuple[Path, str]]:
     """Yield ``(path, relative)`` for every document candidate under ``SOURCE_DIRECTORIES``.
 
-    Walks with ``os.scandir``, skipping symbolic links and directories starting with ``.``.
+    Walks with ``os.scandir``, skipping symbolic links, directories starting with ``.`` and remark stores.
     Directories and files within each directory are traversed in alphabetical order.
     """
     root_str = str(root)
@@ -158,7 +169,9 @@ def _files(root: Path) -> Iterable[tuple[Path, str]]:
                         if name.startswith(".") or entry.is_symlink():
                             continue
                         if entry.is_dir(follow_symlinks=False):
-                            dirs.append((entry.path, f"{current_rel}/{name}"))
+                            relative = f"{current_rel}/{name}"
+                            if not in_remark_store(f"{relative}/"):
+                                dirs.append((entry.path, relative))
                         elif entry.is_file(follow_symlinks=False) and is_document_file(name):
                             files.append((Path(entry.path), f"{current_rel}/{name}"))
             except OSError:
@@ -204,7 +217,7 @@ class DocumentIndex:
         """Index the documents under ``root``.
 
         ``files`` replaces the directory walk (absolute paths; anything that is not a document file under a source
-        directory is skipped) and ``read`` the file reader (strict UTF-8; ``UnicodeDecodeError`` and ``OSError``
+        directory, or that lies in a remark store, is skipped) and ``read`` the file reader (strict UTF-8; ``UnicodeDecodeError`` and ``OSError``
         become problems), so a rule run reads through its workspace cache.
 
         The load reuses the parse memo of ``root`` when there is one; only a load with neither ``files`` nor
@@ -217,7 +230,9 @@ class DocumentIndex:
             _files(index.root) if files is None else ((path, path.relative_to(index.root).as_posix()) for path in files)
         )
         for path, relative in items:
-            if files is not None and not (is_document_file(path.name) and in_source_directory(relative)):
+            if files is not None and (
+                not (is_document_file(path.name) and in_source_directory(relative)) or in_remark_store(relative)
+            ):
                 continue
             try:
                 text = read(path)

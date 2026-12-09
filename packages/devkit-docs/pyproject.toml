@@ -36,6 +36,8 @@ docs = "devkit_docs.features.documents.services.context_documents:provide"
 # `(planned)` or drafted-rule trace names what has landed (DOCS_ADR_TRACE_PLANNED_STALE; CAP-DOCS-document-model).
 [project.entry-points."devkit.hygiene"]
 docs-adr-traces = "devkit_docs.features.governance.usecases.adr_traces:stale_traces"
+# Hygiene extension: notes each signal of every volatile remark (REMARK_SIGNAL; CAP-DOCS-volatile-remarks).
+docs-remarks = "devkit_docs.features.remarks.usecases.hygiene:remark_signals"
 
 # The contract marker plugin: every pytest run of an environment that installs devkit-docs loads it
 # (`-p no:devkit-contract` turns it off); CAP-DOCS-contract-evidence.

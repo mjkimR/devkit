@@ -1,0 +1,28 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-09T08:16:34.804297Z'
+status: completed
+summary: round 2; fresh whole-scope reviewer over the round-1 fixes a1abd7aeb..d789706c1; fixes 2-12 meet their findings; 2 new findings (1 P2, 1 P3), no recurrence
+findings:
+- issue: The capability says devkit rules fix never writes remark files, but RULE-markdown-link checks and fixes broken relative links in remark bodies, contradicting the stated scope and the authored-resolution limit
+  evidence: docs/capabilities/documents/CAP-DOCS-volatile-remarks.md:37-39,132-137; packages/devkit/src/devkit_agt/features/rules/services/builtins/markdown_link/rule.py:94-120,203-229
+  failure_condition: A remark body holds a broken relative link and devkit rules fix rewrites it
+  suggested_action: 'Narrow the capability: drop the rules-fix clause and name RULE-markdown-link in the authored-resolution limit, or record a Host follow-up'
+  resolution: open
+  severity: P2
+- issue: On a case-insensitive file system an existing docs/remarks/Alpha/ receives add alpha, and every reader then reports the new remark REMARK_INVALID
+  evidence: packages/devkit-docs/src/devkit_docs/features/remarks/usecases/add.py:139-140; repositories/store.py:102,205-219
+  failure_condition: Case-insensitive file system and an area directory whose on-disk name differs from the lower-cased area only in case
+  suggested_action: Compare the on-disk entry name with the lower-cased area in directory_problem and refuse; add a test skipped on case-sensitive file systems
+  resolution: open
+  severity: P3
+assumptions:
+- 'route: native reviewer subagent nested Host -> worker -> reviewer; snapshot tree e9bb08cc before, HEAD 08fa9a6e6 unchanged after'
+checks:
+  tests: PASS just test-affected --base a1abd7aeb partial 3860 passed
+  lint: PASS just lint-check; just check docs 0 errors; devkit rules check 0 errors
+diff_scope:
+  base: a1abd7aebb9cd837d0eb53fb339ec5adba1ff418
+  head: d789706c1baad3c4500ae2018ad23fbaa76b2265

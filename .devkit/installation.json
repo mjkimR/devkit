@@ -1264,7 +1264,7 @@
     },
     ".agents/skills/spec-feedback/references/sweep.md": {
       "mode": 420,
-      "sha256": "44a85066fcf6fd7cd8b5efb76c1972a6062698bddddc6eaf42e6ce14d37a1101"
+      "sha256": "a5faf7aa61c0b160aea4e8c75c583acdd9b579e200e137217a84ba03ef72b950"
     },
     ".agents/skills/spec-feedback/references/template.md": {
       "mode": 420,
@@ -1620,7 +1620,7 @@
     },
     ".claude/skills/spec-feedback/references/sweep.md": {
       "mode": 420,
-      "sha256": "44a85066fcf6fd7cd8b5efb76c1972a6062698bddddc6eaf42e6ce14d37a1101"
+      "sha256": "a5faf7aa61c0b160aea4e8c75c583acdd9b579e200e137217a84ba03ef72b950"
     },
     ".claude/skills/spec-feedback/references/template.md": {
       "mode": 420,
@@ -2216,7 +2216,7 @@
     },
     ".devkit/managed/docs/rules/id_convention/guide.md": {
       "mode": 420,
-      "sha256": "c0390eaf0804e933c6854209787045945cdba1b38016d74f70c124052aa96cd6"
+      "sha256": "bcef3664208350f627aea37b5916cf96f8964ca1a86abdaa45722b6a7c1141e5"
     },
     ".devkit/managed/docs/rules/id_convention/rule.py": {
       "mode": 420,
@@ -2536,7 +2536,7 @@
     },
     ".devkit/managed/spec/skills/spec-feedback/references/sweep.md": {
       "mode": 420,
-      "sha256": "44a85066fcf6fd7cd8b5efb76c1972a6062698bddddc6eaf42e6ce14d37a1101"
+      "sha256": "a5faf7aa61c0b160aea4e8c75c583acdd9b579e200e137217a84ba03ef72b950"
     },
     ".devkit/managed/spec/skills/spec-feedback/references/template.md": {
       "mode": 420,

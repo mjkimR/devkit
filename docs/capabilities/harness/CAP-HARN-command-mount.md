@@ -88,6 +88,7 @@ without a subcommand.
 | `devkit docs resolve`, `refs`, `list`, `supersession` | `CAP-DOCS-document-lookup` |
 | `devkit docs search` | `CAP-DOCS-document-search` |
 | `devkit docs evidence`, `show` | `CAP-DOCS-contract-evidence` |
+| `devkit docs remarks add\|list\|renew` | `CAP-DOCS-volatile-remarks` |
 | `devkit spec entrypoints` | `CAP-TRACE-code-entrypoints` |
 | `devkit spec new`, `devkit spec wave check` | `CAP-DLV-spec-bundles` |
 | `devkit spec proposal new\|padr\|check` | `CAP-DLV-proposal-authoring` |

@@ -7,14 +7,14 @@ import pytest
 from docs_support.types import Write
 
 from devkit_docs.base.errors import DuplicateIdError, UnresolvedIdError
-from devkit_docs.features.documents import DocumentIndex
+from devkit_docs.features.documents import DocumentIndex, in_remark_store
 
 
 def _doc(document_id: str, body: str = "", status: str = "active") -> str:
     return f"---\nid: {document_id}\nstatus: {status}\n---\n{body}"
 
 
-@pytest.mark.contract("CAP-DOCS-document-model#location", "CAP-DOCS-document-model#exclusions")
+@pytest.mark.contract("CAP-DOCS-document-model#location", "CAP-DOCS-document-model#index-exclusions")
 def test_only_documents_under_docs_and_specs_are_indexed(workspace: Path, write: Write) -> None:
     write("docs/a.md", _doc("CAP-A-a"))
     write("specs/2026-10/20261001-b/spec.md", _doc("SPEC-b"))
@@ -96,7 +96,7 @@ def test_a_completed_status_is_read_case_insensitively(workspace: Path, write: W
     assert all(index.is_historical(document) for document in index.documents)
 
 
-@pytest.mark.contract("CAP-DOCS-document-model#exclusions")
+@pytest.mark.contract("CAP-DOCS-document-model#index-exclusions")
 def test_symlinked_source_directory_is_skipped(workspace: Path, write: Write) -> None:
     write("external_docs/doc.md", _doc("CAP-A-ext"))
     os.symlink(workspace / "external_docs", workspace / "docs")
@@ -119,3 +119,40 @@ def test_walk_traversal_deterministic_order(workspace: Path, write: Write) -> No
         "docs/z_dir/a.md",
         "docs/z_dir/b.md",
     ]
+
+
+_CAPABILITY = "---\nid: CAP-X-ghost\nstatus: active\n---\n# Ghost\n"
+
+
+@pytest.mark.contract("CAP-DOCS-document-model#index-exclusions")
+def test_remark_stores_are_never_indexed(workspace: Path, write: Write) -> None:
+    write("docs/remarks/alpha/x.md", _CAPABILITY)
+    write("docs/packages/pkg/remarks/alpha/y.md", "---\nid: [unclosed\n---\n")
+    write("docs/packages/pkg/capabilities/z.md", _doc("CAP-P-z"))
+    write("docs/a.md", _doc("CAP-A-a"))
+    remarks = ["docs/remarks/alpha/x.md", "docs/packages/pkg/remarks/alpha/y.md"]
+    for index in (
+        DocumentIndex.load(workspace),
+        DocumentIndex.load(
+            workspace,
+            files=[workspace / path for path in (*remarks, "docs/a.md", "docs/packages/pkg/capabilities/z.md")],
+        ),
+    ):
+        assert [document.path for document in index.documents] == ["docs/a.md", "docs/packages/pkg/capabilities/z.md"]
+        assert "CAP-X-ghost" not in index.by_id
+        assert not [problem for problem in index.problems if set(problem.target_files) & set(remarks)]
+        assert index.problems == []
+
+
+@pytest.mark.parametrize(
+    ("relative", "expected"),
+    [
+        ("docs/remarks/a/x.md", True),
+        ("docs/packages/p/remarks/a/x.md", True),
+        ("docs/capabilities/remarks/x.md", False),
+        ("docs/remarksx/a.md", False),
+        ("specs/remarks/a.md", False),
+    ],
+)
+def test_in_remark_store(relative: str, expected: bool) -> None:
+    assert in_remark_store(relative) is expected

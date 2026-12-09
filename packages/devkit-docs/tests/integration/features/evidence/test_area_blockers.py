@@ -63,7 +63,7 @@ def test_area_blockers_lists_each_blocker_per_area_document(project: Path, monke
     result = _docs(project, "area", "a", "--blockers")
     assert result.exit_code == 0, result.output
     lines = result.stdout.splitlines()
-    assert lines[0] == f"{SUMMARY}blockers=2]"
+    assert lines[0] == f"{SUMMARY}blockers=2 remarks=- drifted=-]"
     assert lines[-3:] == LINES and _lines(result, "AREA_BLOCKER") == LINES
     assert calls == ["spec"] and result.stderr == ""
     data = json.loads(_docs(project, "area", "a", "--blockers", "--format", "json").stdout)
@@ -75,9 +75,10 @@ def test_area_blockers_lists_each_blocker_per_area_document(project: Path, monke
         "decisions",
         "operations",
         "blockers",
+        "remarks",
         "notices",
     ]
-    assert list(data["summary"])[-2:] == ["ops", "blockers"] and data["summary"]["blockers"] == 2
+    assert list(data["summary"])[-4:] == ["ops", "blockers", "remarks", "drifted"] and data["summary"]["blockers"] == 2
     assert data["blockers"] == [
         {
             "id": "B1",
@@ -123,7 +124,10 @@ def test_without_the_flag_no_blocker_provider_is_called(project: Path, monkeypat
     calls = install(monkeypatch, group=BLOCKERS_GROUP, spec=reporting(B1, B2))
     result = _docs(project, "area", "a")
     assert result.exit_code == 0, result.output
-    assert result.stdout.splitlines()[0] == f"{SUMMARY}blockers=-]" and _lines(result, "AREA_BLOCKER") == []
+    assert (
+        result.stdout.splitlines()[0] == f"{SUMMARY}blockers=- remarks=- drifted=-]"
+        and _lines(result, "AREA_BLOCKER") == []
+    )
     data = json.loads(_docs(project, "area", "a", "--format", "json").stdout)
     assert data["summary"]["blockers"] is None and data["blockers"] is None
     assert calls == []
@@ -181,7 +185,10 @@ def test_no_provider_gives_an_empty_layer_without_notice(project: Path, monkeypa
     install(monkeypatch, group=BLOCKERS_GROUP)
     result = _docs(project, "area", "a", "--blockers")
     assert result.exit_code == 0, result.output
-    assert result.stdout.splitlines()[0] == f"{SUMMARY}blockers=0]" and _lines(result, "AREA_BLOCKER") == []
+    assert (
+        result.stdout.splitlines()[0] == f"{SUMMARY}blockers=0 remarks=- drifted=-]"
+        and _lines(result, "AREA_BLOCKER") == []
+    )
     assert result.stderr == ""
     data = json.loads(_docs(project, "area", "a", "--blockers", "--format", "json").stdout)
     assert (data["summary"]["blockers"], data["blockers"], data["notices"]) == (0, [], [])

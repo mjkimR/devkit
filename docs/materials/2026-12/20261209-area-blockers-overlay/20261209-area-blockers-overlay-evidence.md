@@ -42,7 +42,7 @@ An index-only source reports nothing at HEAD; the branch pass reports the two pe
 
 ## Concurrent Planning
 
-- `PROP-volatile-remarks-store` adds `--with-remarks`, `remarks=` and `drifted=` to `AREA_SUMMARY` and an
+- `SPEC-volatile-remarks-store` adds `--with-remarks`, `remarks=` and `drifted=` to `AREA_SUMMARY` and an
   `AREA_REMARK` line, owns the same devkit-docs and devkit-spec sources and `.devkit/architecture.toml`, and states
   that `devkit.docs.blockers` belongs to `SPEC-area-status-rollup-and-adr-traces`; that SPEC's `target-docs.md`
   defers the group to this proposal.

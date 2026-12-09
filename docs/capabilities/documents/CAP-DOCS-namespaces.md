@@ -34,6 +34,8 @@ reference rules stay repository-wide. devkit-docs owns the registry (`ADR-docume
   - Writing the `namespace` field: `devkit spec new --namespace` (`CAP-DLV-spec-bundles`) and
     `devkit spec proposal new --namespace` (`CAP-DLV-proposal-planning`); handoff carries it.
   - `[tool.spec]` (`worktree`, `depth_escalation`, `scope`, `feedback`) and `devkit spec policy`: `CAP-DLV-project-policy`.
+  - Volatile remark stores: each docs root holds its own `remarks/` (`docs/packages/<name>/remarks/` for a
+    namespace), and remarks follow the selection of this capability; `CAP-DOCS-volatile-remarks`.
 
 ## 3. Business Rules & Policies
 
