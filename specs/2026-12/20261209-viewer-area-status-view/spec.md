@@ -1,16 +1,15 @@
 ---
 id: SPEC-viewer-area-status-view
 title: Viewer Area Status View
-summary: Adds a devkit-viewer view that renders a capability area's computed status from devkit docs area --format json, for the owner's recurring area-status reading task.
+summary: Adds a devkit-viewer Areas tab that renders a capability area's computed status from the devkit docs area JSON object, served by two read-only endpoints through the optional devkit-viewer[docs] extra.
 status: planned
 created: 2026-12-09
 depends_on:
   - SPEC-area-status-rollup-and-adr-traces
-related_capabilities: []
-related_usecases: []
+related_capabilities: [CAP-VIEW-repository-viewer]
+related_usecases: [UC-read-formal-document]
 workflow: sdd-spec-feature
 ---
-<!-- devkit:skeleton -->
 
 # [SPEC-viewer-area-status-view] Viewer Area Status View
 
@@ -20,193 +19,261 @@ Handed off from proposal PROP-viewer-area-status-view on 2026-12-09.
 - **Preserved Materials**: `docs/materials/2026-12/20261209-viewer-area-status-view`
 - Target Docs Blueprint: `PROP-viewer-area-status-view-target` (Living Spec targets for this plan and reconcile.md)
 
-The owner wants a capability area's status shown in the repository viewer. The user decided during the Planning of
-`SPEC-area-status-rollup-and-adr-traces` to keep the viewer out of that proposal and to carry the view here. That spec
-has landed: `devkit docs area <AREA> --format json` exists on this branch.
+The owner reads a capability area's live status (its capabilities and rule status, related documents, decisions and
+operations guides) as a recurring task and wants it in the repository viewer. `devkit docs area <AREA> --format json`
+computes that status for agents in a terminal; the viewer lists documents by kind or lifecycle, never by area, and
+shows no document's frontmatter `area`. The user treated the follow-up condition of `ADR-viewer-reduction` as met for
+this new view and chose its data path and screen in Planning; `ADR-viewer-area-status-data-path` records the data path.
 
-### 1. Background & Hypothesis
+### 1.1 Hypothesis
 
-#### 1.1 Reconsideration trigger met
+A viewer view can render the object `devkit docs area <AREA> --all-namespaces --format json` prints without computing
+any status itself, so the viewer and the CLI never disagree and the viewer gains no Git read.
 
-`ADR-viewer-reduction` removed several viewer views and set one follow-up condition: reconsider a removed view only
-when the owner reports a recurring reading task that Files, `devkit docs` and the kept views do not serve. The area
-view is a new view, not a removed one; the user decided to treat that condition as met for it, because the owner
-reports reading an area's live status (its capabilities and rule status, related documents, decisions and operations
-guides) as a recurring task. The kept views list documents by kind or lifecycle, not by area, and no view shows the
-frontmatter `area` at all; `devkit docs area` serves agents in a terminal, not a reader in the viewer.
+### 1.2 Head-pinned facts
 
-#### 1.2 Hypothesis
+Evidence: `docs/materials/2026-12/20261209-viewer-area-status-view/20261209-viewer-area-status-view-evidence.md`,
+rechecked on this branch after the merges of `SPEC-area-status-rollup-and-adr-traces` and `SPEC-area-blockers-overlay`.
 
-A viewer view can render the object `devkit docs area <AREA> --format json` prints without computing any status itself,
-so the viewer and the CLI never disagree and the viewer gains no Git read.
-
-#### 1.3 Head-pinned facts (worktree HEAD; evidence in `docs/materials/2026-12/20261209-viewer-area-status-view/20261209-viewer-area-status-view-evidence.md`)
-
-- The rollup is `AreaRollupUseCase` in the `devkit_docs` `evidence` feature; the default layer reads the document
-  index only (0.16 s in process, no Git or process). `--with-evidence` runs pytest collection (11.4 s); `--active-work`
-  reads branch tips through devkit-spec. The JSON object is assembled in the CLI module, not by the model.
+- The rollup is `AreaRollupUseCase` in the `devkit_docs` `evidence` feature; its default layer reads the document
+  index only. The JSON object is assembled in `devkit_docs/features/evidence/cli/area.py`, and since
+  `SPEC-area-blockers-overlay` it carries the keys `area`, `summary`, `capabilities`, `documents`, `decisions`,
+  `operations`, `blockers` and `notices`; `summary.blockers` and `blockers` are `null` without `--blockers`.
 - A default `DocumentIndex.load` writes the parse memo `.devkit/transient/docs/document-index.json` when an entry
-  changed (`CAP-DOCS-document-model` §3.4); a load given a `read` function never writes it.
-- A CLI process (`devkit docs area`) runs `git rev-parse --show-toplevel` at start even with `--workspace-root`
-  (`devkit_dist.adapters.cli` root resolution), observed through a wrapped `git`.
-- devkit-viewer imports only devkit-core, devkit-dist and devkit-advisory; the browser parses documents.
-  `ADR-internal-repository-viewer` decided "the viewer needs no `devkit-docs` or `devkit-spec` code and repositories
-  pinning different versions stay readable"; `ADR-viewer-reduction` fixed the data source at five members;
-  `ADR-viewer-without-harness-dependency` (accepted) keeps the viewer wheel free of `devkit-agt`, and `devkit-docs`
-  requires `devkit-agt`. `CAP-VIEW-repository-viewer` §4 and `ARCH-05-1-containers` §2.6 restate these, and
-  `packages/devkit-viewer/tests/integration/test_imports.py` enforces the import list.
-- `CAP-VIEW-repository-viewer` §2: no content request starts Git; §3: GET only, no endpoint writes.
+  changed; a load given a `read` function never writes it.
+- The `devkit docs area` process runs `git rev-parse --show-toplevel` at start; the in-process use case starts none.
+- devkit-viewer requires devkit-core, devkit-dist and devkit-advisory only (`ADR-viewer-without-harness-dependency`);
+  `devkit-docs` requires `devkit-agt`. `packages/devkit-viewer/tests/integration/test_imports.py` enforces the import
+  list.
 - No areas-list command exists; the `DOCS_AREA_UNKNOWN` fix lists the areas of the selected documents, historical
-  ones included. 17 distinct non-empty frontmatter areas exist on this branch.
-- The page's scope selector derives namespaces from paths in the browser; devkit-docs accepts only registered
-  namespace names, so the two do not map one to one.
+  ones included.
+
+### 1.3 Assumptions
+
+1. The Areas tab reads every namespace (as `--all-namespaces`); the page's path-derived scope selector and
+   devkit-docs' registered namespaces do not map one to one, so no scope selector is added (Planning decision).
+2. The rollup's namespace selection receives `all_namespaces=True`, so the server's working directory does not affect
+   the selection.
+3. The area endpoints map the rollup's refusals by code: `DOCS_AREA_UNKNOWN` keeps its code at `404`; every other
+   `AdvisoryError` of the load or selection, and a failed import of `devkit_docs` or its requirements, is `500
+   VIEWER_AREA_UNAVAILABLE` whose message names the cause and its code.
+4. The frontend reads an area endpoint's error body (`{"error": {"code", "message"}}`) so the tab can show the code
+   and message; the other data source members keep their `HTTP <status>` rejection.
+5. The UX review of the Screens draft ran in Planning (`ux-review-01` of PROP-viewer-area-status-view) and its
+   findings are folded into the draft below; no second round runs at `specify`, and the Development closure reports
+   every finding.
 
 ## 2. User Stories
 
-- **US-1**: As a developer/agent, I want to implement Viewer Area Status View so that system capabilities are extended.
+- **US-1**: As a developer reading a repository, I want an Areas tab that lists the capability areas and shows the
+  selected area's computed status, so that I read an area's capabilities, rule counts, documents, decisions and
+  operations guides in the viewer instead of a terminal (new use case UC-read-area-status).
+- **US-2**: As a developer, I want the viewer's area status to be exactly the object `devkit docs area` prints, so
+  that the viewer and the CLI never disagree.
+- **US-3**: As the viewer's maintainer, I want the base viewer wheel to stay free of the harness and its content
+  requests to stay GET only, Git-free and write-free, so that `ADR-viewer-without-harness-dependency` and
+  `CAP-VIEW-repository-viewer` §2 and §3 keep holding.
+- **US-4**: As a reader who opens a listed document from an area, I want to return to that area; the document opens in
+  the reading flow of `UC-read-formal-document`.
 
 ## 3. Non-Goals
 
-1. **Scope Excluded**: <what this change will not do>
+1. **Scope Excluded**: opt-in rollup layers in the viewer: no evidence (`--with-evidence`), active work
+   (`--active-work`), blockers (`--blockers`) or remarks column or value. **When to Reconsider**: a reader asks for
+   one; it is a new change checked against the no-Git and no-write rules.
+2. **Scope Excluded**: a scope selector or namespace filter on the Areas tab; the endpoints read every namespace.
+3. **Scope Excluded**: document titles in the area status, a generic JSON renderer, an area cache or snapshot.
+4. **Scope Excluded**: any change to the `devkit docs area` rules, text output or JSON keys (`CAP-DOCS-document-lookup`
+   stays the contract of `SPEC-area-status-rollup-and-adr-traces` and `SPEC-area-blockers-overlay`); the serializer
+   move and the shared area list change no observable byte of the CLI.
+5. **Scope Excluded**: running a repository's own devkit or any subprocess from the viewer; `devkit-docs` as a
+   required viewer dependency.
 
 ## 4. Acceptance Criteria & Behavioral Contracts
 
-### [AC-01] <scenario>
-- **Given** <precondition>
-- **When** <action>
-- **Then** <expected result>
+### [AC-01] Shared serializer keeps the CLI object
+- **Given** a fixture repository with an area carrying a capability, another document, a related accepted decision
+  and an operations guide
+- **When** `devkit docs area <AREA> --format json` runs, with and without `--blockers`
+- **Then** it exits `0` and prints `AreaRollup.to_dict()` of the rollup, whose top-level key set is exactly `area`,
+  `summary`, `capabilities`, `documents`, `decisions`, `operations`, `blockers`, `notices` and whose `summary` key set
+  is exactly `caps`, `active`, `planned`, `rules`, `planned_rules`, `partial_rules`, `docs`, `adrs`, `ops`,
+  `blockers`; a test pins both key sets.
 
-## 5. Carried Proposal Notes
+### [AC-02] Area rollup endpoint answers the CLI object
+- **Given** the viewer serves that fixture repository with the `docs` extra installed
+- **When** `GET /api/repos/<id>/area?name=<AREA>` is requested
+- **Then** it answers `200` with a JSON object equal to the object `devkit docs area <AREA> --all-namespaces --format
+  json` prints for the same working tree (parity test), with `linked`, `unlinked`, `active_work`, `blockers` and
+  `summary.blockers` all `null`.
 
-Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+### [AC-03] Area list endpoint
+- **Given** the same repository, whose documents carry areas in mixed case, one only on a historical document
+- **When** `GET /api/repos/<id>/areas` is requested
+- **Then** it answers `200` with `{"areas": [...]}` listing exactly the areas the `DOCS_AREA_UNKNOWN` fix of
+  `devkit docs area --all-namespaces` lists (historical included, case kept, sorted case-insensitively), and the CLI
+  fix and the endpoint use one function.
 
-### 2. Technical Spike Questions (answered)
+### [AC-04] No Git, no process, no write
+- **Given** the repository with a stale parse memo, or none, under `.devkit/transient/`
+- **When** the area list and an area rollup are requested
+- **Then** no subprocess starts during either request, and every file under `.devkit/transient/` is byte-identical
+  (an absent memo stays absent) after both answers.
 
-- **Q1 (data path)**: every option was blocked by a current rule or decision, so the user chose (q1, `answer-01`):
-  option d, `devkit-docs` as the optional extra `devkit-viewer[docs]`, imported lazily by the area endpoints. The base
-  wheel stays harness-free; without the extra the Areas tab says the area status is unavailable and how to install it.
-  `ADR-viewer-area-status-data-path` records the choice, the rejected options (a required dependency, a CLI
-  subprocess, a browser recomputation) and its supersessions in part of `ADR-internal-repository-viewer` and
-  `ADR-viewer-reduction`. Drift between CLI and viewer is pinned by one shared serializer of the area object plus a
-  parity test.
-- **Q2 (opt-in layers)**: none. The endpoint requests only the default layer; evidence (pytest collection) and active
-  work (branch tips) stay CLI-only.
-- **Q3 (screens)**: two contrasting candidates were drafted; the user chose candidate a, a new Areas tab (q2,
-  `answer-01`). `target-docs.md` §5 keeps it as UX-area-status.
+### [AC-05] Missing area name
+- **Given** the viewer serves a repository
+- **When** `GET /api/repos/<id>/area` is requested without `name`, or with an empty or blank `name`
+- **Then** it answers `400` with `{"error": {"code": "VIEWER_AREA_INVALID", "message": ...}}`.
 
-### 3. Proposed Design & Impact
+### [AC-06] Unknown area
+- **Given** the viewer serves a repository where no document carries the area `nowhere`
+- **When** `GET /api/repos/<id>/area?name=nowhere` is requested
+- **Then** it answers `404` with code `DOCS_AREA_UNKNOWN` and the rollup's message `no document has the area nowhere`.
 
-Settled by the first turn's review and the answers to q1 and q2.
+### [AC-07] Area status unavailable
+- **Given** the `devkit_docs` import fails (the extra is not installed), or the index load is refused (for example the
+  YAML binding is missing)
+- **When** either area endpoint is requested
+- **Then** it answers `500` with code `VIEWER_AREA_UNAVAILABLE` and a message naming the cause and its code; for the
+  failed import the message names `devkit-viewer[docs]`, the `viewer-docs` release variant and the viewer README;
+  and `/api/repos/<id>/info`, `tree` and `blob` answer `200` in the same server.
 
-#### 3.1 Server
+### [AC-08] Concurrent area requests
+- **Given** a running viewer server
+- **When** two area requests for the same area run concurrently
+- **Then** both answer `200` with identical objects.
 
-- Two GET endpoints in the `browse` feature, reading every namespace (as `--all-namespaces`):
-  - `/api/repos/<id>/areas` answers `{"areas": [...]}`: the list the `DOCS_AREA_UNKNOWN` fix shows, from one function
-    in the devkit-docs `evidence` feature that both use (historical documents included, case kept, sorted
-    case-insensitively).
-  - `/api/repos/<id>/area?name=<AREA>` answers exactly the object `devkit docs area <AREA> --all-namespaces --format
-    json` prints, computed on each request.
-- The rollup loads the index read-only for the viewer (a `read` function, so the parse memo is read and never
-  written); no area request writes a file.
-- Errors: a missing or empty `name` is `400 VIEWER_AREA_INVALID`; an unknown area is `404` with code
-  `DOCS_AREA_UNKNOWN` and the rollup's message; any other advisory of the load, a missing YAML binding or a
-  missing extra is `500 VIEWER_AREA_UNAVAILABLE` with the cause and its code in the message; other endpoints are
-  unaffected.
-- The endpoint requests neither evidence nor active work, and starts no Git or other process.
-- The area status follows the devkit-docs installed with the viewer: a repository pinning another version may count
-  differently from its own CLI, or be refused with `VIEWER_AREA_UNAVAILABLE`. The other tabs keep parsing in the
-  browser.
-- Dependency (q1 d): `devkit-docs` is the optional extra `docs` of `devkit-viewer`; only the area endpoints' module
-  imports `devkit_docs`, inside the request, so the base wheel and the other endpoints never load it. Without the
-  extra both area endpoints answer `500 VIEWER_AREA_UNAVAILABLE` naming the extra, the `viewer-docs` release variant
-  and the viewer README.
-- Install forms: a new `viewer-docs` release variant (`devkit-viewer` with `docs`) in `scripts/releases/install.py`
-  gives a released install the complete closure; a Git install uses `devkit-viewer[docs] @ git+...`. The extra pins
-  `devkit-docs` exactly, so `devkit-viewer` is re-versioned with `devkit-docs` and `devkit-agt`.
-- `.devkit/architecture.toml`: `devkit_viewer` `dependencies` adds `devkit_docs`; the area use case is reached through
-  the `evidence` feature's public API; the feature edge `browse -> devkit_docs.features.evidence` and the matching
-  allowed import prefix. `ADR-viewer-area-status-data-path` records the decision.
-- Shared serializer: the dict assembly now in `devkit_docs/features/evidence/cli/area.py` moves to one `to_dict` on
-  `AreaRollup`; the CLI prints it unchanged and the endpoint answers it. Every key the CLI prints stays in `to_dict`,
-  an opt-in layer's key `null` when its flag is off, so a later layer adds its key there. A parity test compares the
-  CLI JSON with the endpoint answer on a fixture repository.
+### [AC-09] Base wheel stays harness-free
+- **Given** `packages/devkit-viewer/pyproject.toml`
+- **When** its requirements and the viewer's imports are inspected
+- **Then** `project.dependencies` names no `devkit-docs`, `devkit-agt` or `devkit-spec`; the optional extra `docs`
+  pins `devkit-docs` to its exact workspace version; only the area use case module imports `devkit_docs`, inside its
+  functions; and importing the HTTP server module loads no `devkit_docs` module.
 
-#### 3.2 Page
+### [AC-10] viewer-docs release variant
+- **Given** a release inventory with `devkit-viewer` whose `docs` extra requires `devkit-docs`
+- **When** `scripts/releases/install.py` builds the install commands
+- **Then** a `viewer-docs` variant installs `devkit-viewer[docs]` with the closure including `devkit-docs` and
+  `devkit-agt`, and the `viewer` variant's closure still excludes them.
 
-- Areas tab (q2 a): a new **Areas** tab with the area list as secondary navigation and the selected area's
-  rollup as the primary region. No scope selector in this change: the tab reads every namespace, because the page's
-  path-derived namespaces and devkit-docs' registered namespaces do not map one to one; a selector can be added later
-  without changing the endpoints' answers for `all`.
-- The view renders the summary, capability rows, other documents, related decisions with their trace counts,
-  operations guides and notices. It computes no count. Rows show the full ID, kind or status and counts; the area
-  JSON carries no titles, and the view adds none.
-- Fields of opt-in layers (`linked`, `unlinked`, `active_work`) are `null` in the default layer; the view shows no
-  column for them and ignores keys it does not know at any level of the object, the summary included.
-- Without the extra, the tab shows that the area status is unavailable, the cause and the install command; the other
-  tabs stay usable.
-- Selecting a row's full ID opens the document by its path in Files with "Back to area <name>"; Back returns to the
-  Areas tab with the same area and requests it again.
-- Each area selection requests the rollup again; Refresh requests the list and the selected area, and an area no
-  longer listed leaves none selected with a note; no area cache.
-- Sections follow a fixed order with labelled counts, empty sections read "None", and an unselected state prompts a
-  selection (`ux-review-01`).
+### [AC-11] Data source members
+- **Given** the frontend `RepositoryDataSource`
+- **When** `areas(signal)` and `area(name, signal)` are called on the HTTP source
+- **Then** they request `areas` and `area?name=<name>` and resolve the answers; on an error status they reject with an
+  error carrying the status, the body's `code` and `message`.
 
-#### 3.3 Future rollup fields
+### [AC-12] Areas tab and area list
+- **Given** the page with a repository selected
+- **When** the Areas tab (view id `areas`) opens
+- **Then** it requests the area list, shows each area as secondary navigation and, with none selected, asks the reader
+  to select an area; a repository with no area shows that it has none.
 
-`PROP-volatile-remarks-store` (`--with-remarks`, a Git drift check; its summary may gain index-only keys) and
-`SPEC-area-blockers-overlay` (`--blockers`) extend the area object. `SPEC-area-blockers-overlay` is accepted on main
-and in Development (`dev-area-blockers-overlay`); its accepted Planning decided that each layer adds a JSON key that is `null` without its flag (`blockers` at the top
-level and in the summary), that fields and line kinds follow landing order, and that the `blockers` value is built
-wherever the area JSON is assembled, naming `AreaRollup.to_dict` once this proposal lands it. That is compatible with
-this design: whichever lands second adds its key to the one assembly point, the endpoint answers it as `null` because
-it requests no opt-in layer, the parity test still holds, and the view ignores the key. No sequencing is required. If
-the blockers layer lands first, the serializer move carries every key `cli/area.py` prints at that time into
-`to_dict`, and a test pins the CLI's key set before and after the move. Showing a later field is its own
-change, checked against the no-Git and no-write rules; an index-only field can be shown without changing them.
+### [AC-13] Area status sections
+- **Given** an area is selected and its rollup answered
+- **When** the primary region renders
+- **Then** it shows, in this order and each headed by its label and count: Summary (Capabilities, Active capabilities,
+  Planned capabilities, Rules, Planned rules, Partial rules, Documents, Decisions, Operations guides), Notices,
+  Capabilities (full ID, Status, Rules, Planned rules, Partial rules, Entrypoints), Other documents (full ID, Kind,
+  Status), Decisions (full ID, Traces, Planned traces, Stale traces), Operations guides (full ID, Status); every value
+  comes from the answer and the page computes no count; an empty section reads "None"; an area whose every count is
+  zero says only historical documents carry it.
 
-#### 3.4 Impact
+### [AC-14] Unrequested layers and unknown keys
+- **Given** a rollup answer with `linked`, `unlinked`, `active_work`, `blockers` and extra unknown keys at the top
+  level, in the summary and in rows
+- **When** the area renders
+- **Then** no column, label or value for those keys appears and the known sections render unchanged.
 
-- Capability: `CAP-VIEW-repository-viewer` §2 endpoints and errors, §4 tab list and parsing note, new §4.6 Area
-  status, §6 data source members (drafts in `target-docs.md`).
-- Use case and screen: new UC-read-area-status, new UX-area-status, one row in `docs/steering/ux-objects.md`.
-- Architecture: `ARCH-05-1-containers` §2.6 dependencies and diagram edge, `ARCH-05-2-components` diagram edge,
-  `ARCH-07-deployment` §1.1 release variants and Git example.
-- Decisions: `ADR-viewer-area-status-data-path`, with "Superseded in part" lines on
-  `ADR-internal-repository-viewer` and `ADR-viewer-reduction`; it records the `ADR-viewer-reduction` follow-up
-  condition as met. `ADR-viewer-without-harness-dependency` stays whole: the base wheel requires no harness package.
-- Reference and guide: `docs/development/reference/viewer.md` endpoint list; `packages/devkit-viewer/README.md`.
-- Unaffected: `CAP-DOCS-document-lookup` (the CLI output and rules stay; the serializer move and the shared area list
-  change no observable byte), domain documents (no new domain term), operations guides (no new procedure).
+### [AC-15] Open a document and return
+- **Given** a populated area
+- **When** a row's full ID is selected
+- **Then** the page opens that path in Files with a Back control labelled `Back to area <name>`, and Back returns to
+  the Areas tab with the same area selected and requests its rollup again.
 
-#### 3.5 Planning decisions
+### [AC-16] Freshness without cache
+- **Given** an area is selected
+- **When** the area is selected again, or Refresh is selected
+- **Then** each selection requests the area endpoint again; Refresh requests the list and the selected area again;
+  if the area is no longer listed, no area is selected and the page says that area is gone; no list or rollup is
+  served from a cache.
 
-- Opt-in layers stay out of the viewer (Q2): the no-Git rule and the 11 s evidence cost decide it.
-- One shared serializer plus a parity test pins drift (from the `moonshot` design; blocked by no rule).
-- No scope selector in this change; the endpoints read every namespace (challenger finding 4).
-- One area-list function in the `evidence` feature serves the endpoint and the `DOCS_AREA_UNKNOWN` fix (finding 5).
-- A read-only index load keeps the GET-only, no-write contract (finding 2).
-- Data path: the optional extra with a lazy import (q1 d, by the user); screen: the Areas tab, candidate a (q2 a, by
-  the user); candidate b is dropped.
-- A `viewer-docs` release variant rather than a bare pointer: the user's constraint that the tab says how to install
-  the extra needs a command that works for a released install (challenger-02 finding 1).
-- The PADR adds a clause limiting server runtime dependencies to the `docs` extra and records the exact-pin
-  re-versioning cost (challenger-02 findings 2 and 5).
-- No titles, generic renderer, cache or snapshot: no evidence of need (`docs/materials/2026-12/20261209-viewer-area-status-view/20261209-viewer-area-status-view-moonshot.md`).
+### [AC-17] Error states on the tab
+- **Given** the area list or rollup request fails
+- **When** the answer is `404 DOCS_AREA_UNKNOWN` or `500 VIEWER_AREA_UNAVAILABLE`
+- **Then** the tab names the unknown area with Refresh, or shows the cause and code, and for a missing extra the
+  extra `devkit-viewer[docs]`, the `viewer-docs` release variant and the viewer README; the other tabs stay usable.
 
-#### 3.6 Verification for Development
+### [AC-18] Repository change cancels area reads
+- **Given** an area list or rollup request is pending
+- **When** the selected repository changes
+- **Then** the pending request is aborted, its answer is never shown, and the Areas tab loads the new repository's
+  list.
 
-Backend unit and integration tests: endpoints and every error code, the parity test, a test that an area request
-starts no Git or other process and leaves `.devkit/transient/` unchanged, and two concurrent area requests answering
-identical objects. The viewer tests that need `devkit_docs` use `pytest.importorskip`, so a per-module environment
-without the extra skips them, and the unavailable test simulates the failed import. A test that the endpoints answer `VIEWER_AREA_UNAVAILABLE` without the extra. Frontend
-tests tagged with the new rule IDs, and the frontend check
-`just viewer install && just viewer lint && just viewer check && just viewer test && just viewer build`, with the
-committed `viewer-assets` regenerated.
+## 5. Screens
 
-### 4. Lifecycle & Retirement Criteria
+### UX-area-status: Area status (`screen`)
 
-- **On Acceptance (`plan-accept`)**: recorded with `devkit spec proposal accept viewer-area-status-view --by user`;
-  Development starts with `devkit spec proposal handoff viewer-area-status-view`.
-- **On Rejection**: one base commit deletes this proposal, recording the user's decision and reason as a decision
-  sentence; `devkit worktree finish plan-viewer-area-status-view --discard` deletes any Planning branch unmerged.
+Usecases: UC-read-area-status (new). Capabilities: `CAP-VIEW-repository-viewer`. Existing viewer components and
+styles own visual treatment. The user chose the Areas tab arrangement (q2 candidate a); the document-header
+alternative is dropped.
 
+- **Purpose**: read one area's status and open its documents.
+- **Content**: the primary region is the selected area's status; secondary navigation is the area list, as in
+  Proposals and Specs. A tab-level Refresh sits above the primary region in every state but loading.
+  - Area list: each area name; the selected one marked.
+  - Primary region, in this order, each section headed by its label and count; an empty section reads "None":
+    - Summary: Capabilities (`caps`), Active capabilities (`active`), Planned capabilities (`planned`), Rules
+      (`rules`), Planned rules (`planned_rules`), Partial rules (`partial_rules`), Documents (`docs`), Decisions
+      (`adrs`), Operations guides (`ops`).
+    - Notices: one line each.
+    - Capabilities: full ID, Status, Rules, Planned rules, Partial rules, Entrypoints (a count).
+    - Other documents: full ID, Kind, Status.
+    - Decisions: full ID, Traces, Planned traces, Stale traces.
+    - Operations guides: full ID, Status.
+  - Each row's full ID is the link that opens it; decision rows open a decision, other rows a document.
+  - An area whose every count is zero says that no current document carries it, only historical ones.
+  - In Files after an Areas open: a Back control labelled "Back to area <name>".
+- **States**: loading (list or rollup progress; the previous rollup is not shown; tabs stay available); unselected
+  (the list is loaded and no area is selected: the primary region asks the reader to select an area); populated;
+  empty (the repository has no area; other tabs remain); error (unknown area: the area is named and Refresh reloads
+  the list; unavailable: the cause and its code, and for a missing extra the extra, the `viewer-docs` release variant
+  and the viewer README; other tabs stay usable).
+
+| Trigger | Step | From | To | Target | Capability | Feedback |
+| --- | --- | --- | --- | --- | --- | --- |
+| Open Areas | UC-read-area-status 1 | (none) | loading |  | `CAP-VIEW-repository-viewer` | List progress, then the unselected prompt |
+| No area in repository | UC-read-area-status 1a | loading | empty |  | `CAP-VIEW-repository-viewer` | Empty explanation |
+| Area status unavailable | UC-read-area-status 1b | loading | error |  | `CAP-VIEW-repository-viewer` | Cause and code; install pointer for a missing extra |
+| Select area | UC-read-area-status 2 | unselected | loading |  | `CAP-VIEW-repository-viewer` | Selected area marked; rollup progress |
+| Rollup shown | UC-read-area-status 3 | loading | populated |  | `CAP-VIEW-repository-viewer` | Section headings with counts |
+| Open document | UC-read-area-status 4 | populated | populated | `UX-browse-formal-documents` | `CAP-VIEW-repository-viewer` | Document in Files with "Back to area <name>" |
+| Back to area | UC-read-area-status 5 | populated | loading | back | `CAP-VIEW-repository-viewer` | Same area marked; rollup progress |
+| Refresh | UC-read-area-status 3a | error | loading |  | `CAP-VIEW-repository-viewer` | List progress; unselected with a gone-area note if the area vanished |
+| Repository change | UC-read-area-status *a | populated | loading |  | `CAP-VIEW-repository-viewer` | Pending reads cancelled; list progress |
+
+Register row for `docs/steering/ux-objects.md`:
+
+| Object | Role | Representations | Calls to action |
+| --- | --- | --- | --- |
+| Area rollup | Developer reading repository | Area list entry, summary counts, capability, document, decision and operations rows, notice line, unselected prompt, unknown, gone or unavailable explanation | Select area, open document (decision rows: open decision), refresh, Back to area |
+
+UC-read-area-status (new, `docs/usecases/viewer/`): actor Developer reading repository. Main scenario: 1. the reader
+opens Areas and sees the area list; 2. the reader selects an area; 3. the viewer shows its summary, capabilities with
+rule counts by status, other documents, related decisions and operations guides; 4. the reader opens a listed
+document; 5. the reader returns to the area. Extensions: 1a the repository has no area: the list says so; 1b the area
+status is unavailable (no `devkit-docs`, refused index): the tab shows the cause, and for a missing extra how to
+install it, and the other tabs stay usable; 3a the area is no longer known: the error names the area and Refresh
+reloads the list and leaves no area selected; *a the repository changes: pending reads are cancelled and step 1
+resumes.
+
+## 6. Carried Planning decisions
+
+- Data path (q1 option d, by the user): `devkit-docs` as the optional extra `devkit-viewer[docs]`, imported lazily by
+  the two area endpoints; the base wheel stays harness-free; `ADR-viewer-area-status-data-path`.
+- Screen (q2 candidate a, by the user): the Areas tab.
+- Opt-in layers stay out of the viewer: the no-Git rule and the 11 s evidence cost decide it.
+- One shared serializer plus a parity test pins drift; one area-list function serves the endpoint and the
+  `DOCS_AREA_UNKNOWN` fix; a read-only index load keeps the GET-only, no-write contract.
+- A `viewer-docs` release variant gives a released install a working command; the extra pins `devkit-docs` exactly,
+  so `devkit-viewer` is re-versioned with `devkit-docs`.
+- Later rollup layers add their key in `AreaRollup.to_dict`; the endpoint answers it `null` and the view ignores it.
