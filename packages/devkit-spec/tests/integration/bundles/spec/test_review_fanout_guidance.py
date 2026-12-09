@@ -38,7 +38,10 @@ def test_the_lens_section_applies_at_every_effort_and_leaves_the_split_to_the_or
     [
         ("`code-reviewer`", ("Steps 1-2", "Step 3", "`drift`: Step 4", "Step 4 unless `drift` runs")),
         ("`reconcile-reviewer`", ("`contracts`", "`formal`", "every target or waiver in `reconcile.md`")),
-        ("`challenger`", ("items 3-5", "items 1, 2 and 6", "`Replaces` draft")),
+        (
+            "`challenger`",
+            ("items 3-5", "items 1, 2 and 6", "`Replaces` draft", "proportionality in both directions", "reversibility"),
+        ),
     ],
 )
 def test_the_recommended_lens_sets_cover_each_role_procedure(role: str, tokens: tuple[str, ...]) -> None:

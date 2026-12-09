@@ -61,9 +61,11 @@ If any condition is uncertain for any fix, run the next round for the whole batc
 
 | Level | Code review | Reconcile | Planning |
 | --- | --- | --- | --- |
-| `P1` | Violates an acceptance criterion or contract; a correctness defect, data loss or a security issue | A missing target for a changed behavior or contract, or a reflection that contradicts the implementation or contract | The design fails, or conflicts with an accepted ADR or capability |
+| `P1` | Violates an acceptance criterion or contract; a correctness defect, data loss or a security issue | A missing target for a changed behavior or contract, or a reflection that contradicts the implementation or contract | The design fails, or conflicts with an accepted ADR or capability without declaring the supersession |
 | `P2` | A defect with a workaround | An incomplete or imprecise reflection with no contradiction | A defect in how a decision is specified, with a workaround |
 | `P3` | An improvement | An improvement | An improvement |
+
+A Planning design that declares a supersession (a PADR `supersedes` naming the ADR, or a `Replaces` rule draft in `target-docs.md` naming the rule) is graded on its planned transition (the proposal's edit set, rule drafts and PADRs), never on files Development has yet to write: `P1` where a changed clause, citation or consumer is left contradicting or undeclared, `P2` where the superseded decision's recorded drivers are left unanswered, `P3` with a `suggested_action` starting `Decision needed:` where only the user's tradeoff choice remains.
 
 Every `review`, `reconcile-check` and `challenger` finding carries one level, at every effort. The reviewer sets it; the implementer never relabels it. Severity changes no check: stage exits count every open finding.
 

@@ -29,11 +29,13 @@ Record a choice that meets none of them in the work record the selected developm
 - **Frontmatter**: state status, date and whole supersession only in `status`, `created_at` and `superseded_by`.
   Write no Status, Date, Deciders or Involved Components line in the body; cite an involved document by ID where the
   body discusses it.
-- **Context & Problem Statement**: the forces that require a decision: constraints and the current failure or cost.
-  Leave out how the problem was discovered.
-- **Decision Drivers**: one line per criterion the options are judged by.
+- **Context & Problem Statement**: the forces that require a decision: constraints and the current failure or cost,
+  and any recurring cost or lock-in the current state carries. Leave out how the problem was discovered.
+- **Decision Drivers**: one line per criterion the options are judged by. Weigh reversibility, structural coherence
+  and recurring cost against immediate cost beside the immediate need, naming only those that bear on the decision.
 - **Considered Options**: one or two lines per option with its main trade-off against the drivers; mark the selected
-  option `(selected)`. Include keeping the current state when it was viable.
+  option `(selected)`. Include keeping the current state when it was viable. When both a minimal change and a
+  structural change are viable, include both.
 - **Decision Outcome**: the chosen option first, then the reason tied to named drivers, in the clause format of
   Decision Outcome Clauses.
 - **Consequences**: positive, negative or risks, and follow-ups; a follow-up names what triggers it.

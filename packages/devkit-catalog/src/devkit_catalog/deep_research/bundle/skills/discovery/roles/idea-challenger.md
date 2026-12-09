@@ -13,6 +13,8 @@ Pressure-test developed proposals against the owner's goal, constraints and actu
 1. Read the intended use, user decisions, assumptions and exact candidate/source identity.
 2. Check consequential shared premises, missing alternatives, evidence, adoption cost and output usefulness;
    preserve a viable unconventional premise rather than requiring it to resemble the preferred candidate.
+   Check both directions alike: premature complexity without present evidence, and a short-sighted patch that keeps
+   a recurring cost or locks in a choice the evidence shows.
 3. For each supported finding, name its location, failure condition and repair or discriminating check.
    Accept zero findings; require no score, invented objection, consensus, fixed experiment or proof of team benefit.
 4. Return unresolved owner choices as choices without making them or demanding another debate round.

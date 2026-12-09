@@ -117,3 +117,23 @@ def test_the_usecase_and_architecture_guides_and_the_usecase_template() -> None:
         "response",
         "measure",
     )
+
+
+def test_the_decision_guide_prompts_symmetric_drivers_and_options() -> None:
+    """SPEC-challenger-and-planning-direction-balance AC-07: plain words, no cross-bundle citation."""
+    guide = raw("instructions/decision-writing.md")
+    assert_rule(guide, "**context & problem statement**", "current failure or cost", "recurring cost or lock-in")
+    assert_rule(
+        guide,
+        "**decision drivers**",
+        "one line per criterion",
+        "reversibility, structural coherence and recurring cost against immediate cost",
+        "only those that bear on the decision",
+    )
+    assert_rule(
+        guide,
+        "**considered options**",
+        "keeping the current state when it was viable",
+        "both a minimal change and a structural change are viable, include both",
+    )
+    assert "direction-axes" not in guide and "challenger" not in guide

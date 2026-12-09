@@ -397,3 +397,20 @@ def test_discovery_upgrade_preserves_research_override_and_material(tmp_path: Pa
     sync_project(consumer, _installed())
     assert (discovery / "SKILL.md").is_file()
     assert _files(research) == before
+
+
+@pytest.mark.contract("CAP-DLV-idea-discovery#minimal-and-target-premises")
+def test_discovery_contrasts_minimal_and_target_premises_symmetrically() -> None:
+    """SPEC-challenger-and-planning-direction-balance AC-08: self-contained, zero findings stay valid."""
+    discovery = (BUNDLE / "skills/discovery/SKILL.md").read_text()
+    assert_rule(
+        discovery,
+        "materially different plausible premises",
+        "minimal-change premise beside a target-structure premise",
+        "existing decisions and the absence of current local instances",
+        "revision or adoption cost",
+        "not as grounds to discard a premise",
+    )
+    challenger = (BUNDLE / "skills/discovery/roles/idea-challenger.md").read_text()
+    assert_rule(challenger, "both directions alike", "premature complexity", "short-sighted patch", "recurring cost")
+    assert_rule(challenger, "accept zero findings")
