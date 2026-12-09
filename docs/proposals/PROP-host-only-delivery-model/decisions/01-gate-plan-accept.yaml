@@ -1,0 +1,7 @@
+request: gate:plan-accept
+kind: approve
+action: accept
+workflow: sdd-proposal
+stage: direction-handoff
+by: user
+at: '2026-12-09T06:20:38.709021Z'
