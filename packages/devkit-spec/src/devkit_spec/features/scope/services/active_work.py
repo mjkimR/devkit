@@ -15,6 +15,9 @@ trees; nothing is fetched, no remote-tracking ref or other worktree is read, and
   while any source holds a spec of its slug.
 - Branch reads stop after ``BUDGET_SECONDS``; every branch not read, unreadable or whose slug names several units is a
   skipped source. Outside Git only the checkout is read.
+
+``discover_work`` is that discovery and source selection; the ``devkit.docs.blockers`` provider (``blockers``) reads
+the same works.
 """
 
 from __future__ import annotations
@@ -70,39 +73,73 @@ class _Holding:
     unit: str
     frontmatter: dict[str, Any]
     root: InputPath
+    anchor: str = ""  # the workspace-relative anchor file (``spec.md`` or the proposal anchor)
     paths: tuple[tuple[str, str], ...] | None = None
     ambiguous: str | None = None
 
 
 @dataclass
 class _Source:
-    """The checkout (``ref`` ``None``) or one local activity branch, with the units it holds."""
+    """The checkout (``ref`` ``None``) or one local activity branch, with the units it holds and, for a branch, the
+    reader of its pinned tip."""
 
     name: str
     ref: str | None
     holdings: dict[Key, _Holding] = field(default_factory=dict)
+    reader: TreeReader | None = None
 
 
-def active_work(root: Path, documents: Sequence[Document]) -> dict[str, list[dict[str, object]]]:
-    """The provider: ``{"items": [...], "skipped": [...]}`` for the workspace ``root`` (``documents`` its index)."""
+@dataclass(frozen=True)
+class Work:
+    """One active work at its selected source: its kind, the unit held there, the source's ref (``None`` for the
+    checkout), the branch tip's reader (``None`` for the checkout) and its mapped ``(path, via)`` pairs."""
+
+    kind: str
+    holding: _Holding
+    ref: str | None
+    reader: TreeReader | None
+    paths: tuple[tuple[str, str], ...]
+
+
+def discover_work(root: Path, documents: Sequence[Document]) -> tuple[list[Work], list[tuple[str, str]]]:
+    """The active works of the workspace ``root`` (``documents`` its index), each read from its slug's first source
+    holding it, and the skipped ``(source, reason)`` pairs in the order met (duplicates kept)."""
     skipped: list[tuple[str, str]] = []
     checkout = _checkout(root, documents)
     branches, current = _branches(root, skipped)
     by_branch = {source.name: source for source in branches}
     keys = {key for source in (checkout, *branches) for key in source.holdings}
     spec_slugs = {slug for kind, slug in keys if kind == SPEC}
-    items: list[dict[str, object]] = []
+    works: list[Work] = []
     for kind, slug in sorted(keys):
         if kind == PROPOSAL and slug in spec_slugs:
             continue
-        item = _item((kind, slug), _order(slug, checkout, by_branch, current), skipped)
-        if item is not None:
-            items.append(item)
+        work = _select((kind, slug), _order(slug, checkout, by_branch, current), skipped)
+        if work is not None:
+            works.append(work)
+    return works, skipped
+
+
+def skipped_entries(skipped: Sequence[tuple[str, str]]) -> list[dict[str, object]]:
+    """``skipped`` as provider records, deduplicated in order."""
+    return [{"source": source, "reason": reason} for source, reason in dict.fromkeys(skipped)]
+
+
+def active_work(root: Path, documents: Sequence[Document]) -> dict[str, list[dict[str, object]]]:
+    """The provider: ``{"items": [...], "skipped": [...]}`` for the workspace ``root`` (``documents`` its index)."""
+    works, skipped = discover_work(root, documents)
+    items: list[dict[str, object]] = [
+        {
+            "id": work.holding.id,
+            "kind": work.kind,
+            "status": work.holding.status,
+            "ref": work.ref,
+            "paths": [{"path": path, "via": via} for path, via in work.paths],
+        }
+        for work in works
+    ]
     items.sort(key=lambda item: (str(item["id"]), str(item["ref"] or "")))
-    return {
-        "items": items,
-        "skipped": [{"source": source, "reason": reason} for source, reason in dict.fromkeys(skipped)],
-    }
+    return {"items": items, "skipped": skipped_entries(skipped)}
 
 
 def _checkout(root: Path, documents: Sequence[Document]) -> _Source:
@@ -120,7 +157,9 @@ def _checkout(root: Path, documents: Sequence[Document]) -> _Source:
         else:
             continue
         found.setdefault(key, []).append(
-            _Holding(document.id, document.status.strip().lower(), unit, dict(document.frontmatter), root)
+            _Holding(
+                document.id, document.status.strip().lower(), unit, dict(document.frontmatter), root, document.path
+            )
         )
     for key, units in found.items():
         active = [holding for holding in units if _active(key[0], holding.status)]
@@ -143,7 +182,7 @@ def _branches(root: Path, skipped: list[tuple[str, str]]) -> tuple[list[_Source]
     except GitError:
         return [], ""  # outside Git (or no Git): the checkout alone, no skipped source
     except ScopeTimeoutError as error:
-        skipped.append(("local activity branches", f"not listed: {_reason(error)}"))
+        skipped.append(("local activity branches", f"not listed: {error_reason(error)}"))
         return [], ""
     try:
         current = optional(root, "symbolic-ref", "--quiet", "--short", "HEAD", deadline=deadline)
@@ -156,7 +195,7 @@ def _branches(root: Path, skipped: list[tuple[str, str]]) -> tuple[list[_Source]
             deadline=deadline,
         )
     except (ScopeTimeoutError, GitError) as error:
-        skipped.append(("local activity branches", f"not listed: {_reason(error)}"))
+        skipped.append(("local activity branches", f"not listed: {error_reason(error)}"))
         return [], ""
     refs = []
     for line in raw.decode("utf-8", errors="surrogateescape").splitlines():
@@ -175,7 +214,7 @@ def _branches(root: Path, skipped: list[tuple[str, str]]) -> tuple[list[_Source]
         except _Ambiguous as error:
             skipped.append((name, str(error)))
         except _UNREADABLE as error:
-            skipped.append((name, f"unreadable: {_reason(error)}"))
+            skipped.append((name, f"unreadable: {error_reason(error)}"))
     return sources, current
 
 
@@ -188,14 +227,14 @@ def _branch(root: Path, name: str, sha: str, deadline: Deadline) -> _Source:
     match = ACTIVITY.fullmatch(name)
     assert match is not None
     slug = match[1]
-    source = _Source(name, name)
     reader = TreeReader(root, sha, deadline, ReadBudget())
+    source = _Source(name, name, reader=reader)
     tree = ReaderPath(reader)
     anchor = proposal_anchor(tree, slug)
     if anchor.is_file():
         meta = _meta(anchor.read_text(encoding="utf-8"))
         source.holdings[(PROPOSAL, slug)] = _Holding(
-            _id(meta, f"PROP-{slug}"), _status(meta), proposal_unit(slug), meta, tree
+            _id(meta, f"PROP-{slug}"), _status(meta), proposal_unit(slug), meta, tree, anchor.relative
         )
     specs = sorted(
         path.rsplit("/", 1)[0]
@@ -209,7 +248,9 @@ def _branch(root: Path, name: str, sha: str, deadline: Deadline) -> _Source:
         raise _Ambiguous(f"ambiguous: the slug {slug} names {len(specs)} spec bundles ({', '.join(specs)})")
     if specs:
         meta = _meta((tree / f"{specs[0]}/spec.md").read_text(encoding="utf-8"))
-        source.holdings[(SPEC, slug)] = _Holding(_id(meta, f"SPEC-{slug}"), _status(meta), specs[0], meta, tree)
+        source.holdings[(SPEC, slug)] = _Holding(
+            _id(meta, f"SPEC-{slug}"), _status(meta), specs[0], meta, tree, f"{specs[0]}/spec.md"
+        )
     for key, holding in source.holdings.items():
         if _active(key[0], holding.status):
             source.holdings[key] = replace(holding, paths=tuple(_paths(key[0], holding)))
@@ -228,8 +269,8 @@ def _order(slug: str, checkout: _Source, branches: dict[str, _Source], current: 
     return list({id(source): source for source in ordered}.values())
 
 
-def _item(key: Key, sources: list[_Source], skipped: list[tuple[str, str]]) -> dict[str, object] | None:
-    """The item of ``key`` from the first source holding it whose declarations can be read; ``None`` when that copy
+def _select(key: Key, sources: list[_Source], skipped: list[tuple[str, str]]) -> Work | None:
+    """The work of ``key`` from the first source holding it whose declarations can be read; ``None`` when that copy
     is not active. An unreadable copy is a skipped source and the next source is tried."""
     kind, _slug = key
     for source in sources:
@@ -244,15 +285,9 @@ def _item(key: Key, sources: list[_Source], skipped: list[tuple[str, str]]) -> d
         try:
             paths = holding.paths if holding.paths is not None else _paths(kind, holding)
         except _UNREADABLE as error:
-            skipped.append((holding.unit, f"unreadable: {_reason(error)}"))
+            skipped.append((holding.unit, f"unreadable: {error_reason(error)}"))
             continue
-        return {
-            "id": holding.id,
-            "kind": kind,
-            "status": holding.status,
-            "ref": source.ref,
-            "paths": [{"path": path, "via": via} for path, via in paths],
-        }
+        return Work(kind, holding, source.ref, source.reader, tuple(paths))
     return None
 
 
@@ -308,6 +343,6 @@ def _status(meta: dict[str, Any]) -> str:
     return value.strip().lower() if isinstance(value, str) else ""
 
 
-def _reason(error: BaseException) -> str:
+def error_reason(error: BaseException) -> str:
     message = getattr(error, "message", None) or str(error) or type(error).__name__
     return " ".join(str(message).split())

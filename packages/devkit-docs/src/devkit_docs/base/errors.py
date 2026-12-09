@@ -118,12 +118,13 @@ class AdrTracePlannedStaleNotice(DocsError):
 class OverlayFailedWarning(DocsError):
     """A ``devkit.docs.status_overlay`` extension failed to load, raised, returned something other than
     ``{document ID: {field: text}}``, named a field that is no lower-case identifier or set a field ``list`` already
-    shows, or a ``devkit.docs.active_work`` provider failed to load, raised or returned a malformed result
-    (``WARNING``; ``list --active-work``, ``show`` and ``area --active-work``); its whole result is left out."""
+    shows, a ``devkit.docs.active_work`` provider failed to load, raised or returned a malformed result
+    (``list --active-work``, ``show`` and ``area --active-work``), or a ``devkit.docs.blockers`` provider failed to
+    load, raised or returned a malformed result (``area --blockers``) (``WARNING``); its whole result is left out."""
 
     code = "DOCS_OVERLAY_FAILED"
     level = Level.WARNING
-    fix = "Fix or uninstall the package that registers the named devkit.docs.status_overlay or devkit.docs.active_work extension"
+    fix = "Fix or uninstall the package that registers the named extension"
 
 
 class ActiveWorkPartialNotice(DocsError):
@@ -133,6 +134,16 @@ class ActiveWorkPartialNotice(DocsError):
     code = "DOCS_ACTIVE_WORK_PARTIAL"
     level = Level.NOTICE
     fix = "Rerun the command once the listed sources are readable; the active work shown may be incomplete"
+
+
+class BlockersPartialNotice(DocsError):
+    """A ``devkit.docs.blockers`` provider skipped sources (``NOTICE``; ``area --blockers``): the blockers shown leave
+    out what those sources hold; ``[DETAIL]`` lists ``<source>: <reason>``. It never changes the exit code, also under
+    ``--strict``."""
+
+    code = "DOCS_BLOCKERS_PARTIAL"
+    level = Level.NOTICE
+    fix = "Rerun the command once the listed sources are readable; the blockers shown may be incomplete"
 
 
 class EntrypointsPathError(DocsError):
