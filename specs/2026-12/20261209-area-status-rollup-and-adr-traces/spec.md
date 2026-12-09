@@ -2,7 +2,7 @@
 id: SPEC-area-status-rollup-and-adr-traces
 title: Computed Area Status Rollup and ADR Outcome Traces
 summary: Adds a read-only computed `devkit docs area` rollup and an ADR Decision Outcome trace parser with a non-blocking stale-planned-trace hygiene notice.
-status: in-progress
+status: completed
 created: 2026-12-09
 decomposed_from: PROP-area-status-and-volatile-remarks
 related_capabilities:

@@ -240,7 +240,9 @@ argument, output, code or exit status.
    partial rule counts by `CAP-DOCS-contract-evidence#computed-status` and its `entrypoints` count.
 5. **Evidence opt-in**: WHERE `--with-evidence` is given, the rollup MUST add each capability's linked and unlinked rule
    counts from the evidence sources `CAP-DOCS-contract-evidence#evidence-report` runs; without it, the rollup MUST run
-   no evidence source and report those counts as `-`.
+   no evidence source and report those counts as `-`. A collection that cannot run adds the warning
+   `RULE_EVIDENCE_UNCOLLECTED` and reports those counts as `-`, and an unavailable source adds its
+   `EVIDENCE_SOURCE_UNAVAILABLE` warning, as `devkit docs show` does (`CAP-DOCS-contract-evidence` section 4).
 6. **Related decisions**: the rollup MUST report every accepted decision with a reference or a parsed outcome trace
    (`CAP-DOCS-document-model#outcome-traces`) whose target is an area document or one of its rules, with the count of
    its traces into the area and how many of those are planned and stale (`CAP-DOCS-document-model#trace-state`), and

@@ -256,7 +256,8 @@ decision stores it (`ADR-area-rollup`).
    quoted rule titles (`rule "<title>"`, `rules "<a>" and "<b>"`) or drafted rule names (`the **<name>** draft`,
    `the **<a>** and **<b>** drafts`), the RFC 2119 keyword when present and whether the item marks it `(planned)` or
    `(planned, <KEYWORD>)`, whether the ID is backticked or plain.
-2. **Prose arrows ignored**: an arrow that no ID-shaped token follows MUST yield no trace, and an arrow outside
+2. **Prose arrows ignored**: an arrow that no ID-shaped token follows right after it, past whitespace, MUST yield no
+   trace, and an arrow outside
    Decision Outcome MUST yield none.
 3. **Trace state**: a trace that is marked planned or names a drafted rule (`the **<name>** draft`) MUST be `stale`
    when every rule it names resolves, by fragment or by bold rule name, to a rule of a current document that is not

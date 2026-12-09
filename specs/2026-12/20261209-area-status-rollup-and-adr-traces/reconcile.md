@@ -1,10 +1,12 @@
 ---
 reconcile_id: REC-area-status-rollup-and-adr-traces
-status: pending
+status: resolved
 targets:
   - file: docs/capabilities/documents/CAP-DOCS-document-lookup.md
     resolution: modified
   - file: docs/capabilities/documents/CAP-DOCS-document-model.md
+    resolution: modified
+  - file: docs/capabilities/documents/CAP-DOCS-contract-evidence.md
     resolution: modified
   - file: docs/capabilities/documents/CAP-DOCS-namespaces.md
     resolution: modified
@@ -15,6 +17,8 @@ targets:
   - file: docs/decisions/2026-12/20261209-area-rollup.md
     resolution: modified
   - file: docs/decisions/2026-12/20261207-active-work-overlay.md
+    resolution: modified
+  - file: packages/devkit-docs/README.md
     resolution: modified
 formal_docs:
   design: "none: no design document covers devkit docs lookup or ADR trace parsing; devkit docs list design --area documents returns none"
@@ -38,6 +42,8 @@ formal_docs:
   (`CAP-DOCS-document-model#outcome-traces`, `#prose-arrows-ignored`, `#trace-state`, `#stale-trace-notice`) and the
   bounding grammar; section 4.3 row `DOCS_ADR_TRACE_PLANNED_STALE`; section 4.4 the trace library API; `entrypoints`
   add `features/governance/usecases/adr_traces.py`.
+- `CAP-DOCS-contract-evidence`: section 4 rows `EVIDENCE_SOURCE_UNAVAILABLE` and `RULE_EVIDENCE_UNCOLLECTED` name
+  `area --with-evidence` beside `show`. No rule change.
 - `CAP-DOCS-namespaces`: section 4.2 option rows name `devkit docs area`. No rule change.
 - `CAP-GOV-evaluation-lifecycle`: section 3 Hygiene extensions names the `docs-adr-traces` extension. No rule change.
 - `ARCH-05-2-components`: the active-work line names `devkit docs area --active-work`; the workflow-neutral paragraph
