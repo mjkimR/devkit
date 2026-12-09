@@ -5,7 +5,7 @@ IDs and rule IDs (``ids``), the kind definition table (``kinds``), the docs-root
 (``model``), the parser
 (``parse_document``), the Markdown body scanner (``markdown``) and the
 workspace index (``DocumentIndex``), the active-work overlay its providers feed (``collect_active_work``,
-``CAP-DOCS-document-lookup`` section 3.7) and the decision outcome traces with their computed state
+``CAP-DOCS-document-lookup`` section 3.7), the blockers overlay its providers feed (``collect_blockers``, section 3.9) and the decision outcome traces with their computed state
 (``outcome_traces``, ``decision_traces``, ``trace_state``). Contract: ``CAP-DOCS-document-model`` (``docs/capabilities/documents/``).
 """
 
@@ -17,6 +17,7 @@ from devkit_docs.features.documents.models.archive import (
     archive_root,
     logical_path,
 )
+from devkit_docs.features.documents.models.blockers import Blocker
 from devkit_docs.features.documents.models.ids import PREFIXES, Kind, is_id, kind_of
 from devkit_docs.features.documents.models.kinds import (
     LIVING_SPEC_STATUSES,
@@ -53,6 +54,7 @@ from devkit_docs.features.documents.repositories.index import (
 )
 from devkit_docs.features.documents.repositories.traces import decision_traces
 from devkit_docs.features.documents.services.active_work import ACTIVE_WORK_GROUP, ActiveWork, collect_active_work
+from devkit_docs.features.documents.services.blockers import BLOCKERS_GROUP, Blockers, collect_blockers
 from devkit_docs.features.documents.services.rewrite import rewrite
 from devkit_docs.features.documents.services.traces import (
     RESTATED,
@@ -66,6 +68,7 @@ from devkit_docs.features.documents.services.traces import (
 __all__ = [
     "ACTIVE_WORK_GROUP",
     "ARCHIVE",
+    "BLOCKERS_GROUP",
     "LIVING_SPEC_STATUSES",
     "MILESTONE_ARCHIVED_STATUSES",
     "MILESTONE_CURRENT_STATUSES",
@@ -80,6 +83,8 @@ __all__ = [
     "TERMINAL_STATUSES",
     "TRACE_STATES",
     "ActiveWork",
+    "Blocker",
+    "Blockers",
     "Document",
     "DocumentIndex",
     "FormatScope",
@@ -101,6 +106,7 @@ __all__ = [
     "body_references",
     "by_prefix",
     "collect_active_work",
+    "collect_blockers",
     "decision_traces",
     "definition",
     "definitions",

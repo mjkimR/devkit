@@ -1,0 +1,25 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-09T06:28:44.038491Z'
+status: completed
+review: review-01.yaml
+summary: 'Both P3 findings fixed and verified by the developer (worker): blank feedback title and blank envelope summaries fall back to the item ID (new test test_untitled_blocking_feedback_falls_back_to_its_id); provider rule tests carry pytest.mark.contract for the five CAP-DLV-proposal-planning rules and CAP-DOCS-document-lookup#blockers-are-read-only; test_blockers.py 8 passed with -W error::pytest.PytestWarning, ruff and pyright clean.'
+findings:
+- issue: An open critical/blocked feedback document with an empty title makes the devkit-spec provider return summary '', so devkit-docs rejects the provider's whole result and every blocker disappears
+  evidence: packages/devkit-spec/src/devkit_spec/features/scope/services/blockers.py:157 against packages/devkit-docs/src/devkit_docs/features/documents/models/blockers.py:81
+  failure_condition: An indexed open blocking feedback document with a missing or blank title targeting an indexed document
+  suggested_action: Fall back to the feedback ID when the title is blank and add a test
+  resolution: resolved
+  severity: P3
+- issue: The five new CAP-DLV-proposal-planning provider rules have no contract-marked test and report unlinked
+  evidence: packages/devkit-spec/tests/integration/features/scope/test_blockers.py has no pytest.mark.contract; devkit docs evidence CAP-DLV-proposal-planning reports blocker-sources counted=0
+  failure_condition: Any evidence reading of CAP-DLV-proposal-planning
+  suggested_action: Add pytest.mark.contract markers to the matching tests
+  resolution: resolved
+  severity: P3
+checks: {}
+diff_scope:
+  base: ''
+  head: 4844703952261de0507f43b327f9ddfb739e593b

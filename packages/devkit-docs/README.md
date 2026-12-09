@@ -30,7 +30,10 @@ It knows no delivery process. devkit-spec builds on it and adds proposals, spec 
 lifecycle rules; it registers how `devkit docs list` shows proposals under Planning through the
 `devkit.docs.status_overlay` entry point, and which proposals and specs are under way per document through the
 `devkit.docs.active_work` entry point, which `devkit docs show` (on rule and Living Spec document IDs),
-`devkit docs list --active-work` and `devkit docs area --active-work` read. Contracts start at `CAP-DOCS-document-model`; repository documentation
+`devkit docs list --active-work` and `devkit docs area --active-work` read, and what holds a document up
+(pending questions, unresolved problems and unfinished dependencies of the work targeting it, blocking feedback on
+it) through the
+`devkit.docs.blockers` entry point, which only `devkit docs area --blockers` reads. Contracts start at `CAP-DOCS-document-model`; repository documentation
 starts at [docs/README.md](../../docs/README.md).
 
 ## Use in a project
@@ -120,7 +123,7 @@ mappings.
 ## Modules
 
 - `features/documents/`: the document model (`models/`), the index and its memo (`repositories/`), namespaces,
-  references and dependencies (`services/`), the active-work overlay (`services/active_work.py`), the Decision Outcome
+  references and dependencies (`services/`), the active-work and blockers overlays (`services/active_work.py`, `services/blockers.py`), the Decision Outcome
   trace parser and trace state (`models/traces.py`, `services/traces.py`), browsing and search
   (`usecases/`) and the commands (`cli/`).
 - `features/governance/`: the document rules' implementations, the services they share and the stale-trace
@@ -129,7 +132,8 @@ mappings.
   (`usecases/collect.py`, `services/sources.py`, `repositories/sources.py`), the
   computed rule status (`services/status.py`),
   `devkit docs evidence`, `devkit docs show` (rules and Living Spec documents, with their active work) and the
-  `devkit docs area` rollup (`usecases/area.py`, `cli/area.py`);
+  `devkit docs area` rollup with its `--with-evidence`, `--active-work` and `--blockers` layers (`usecases/area.py`,
+  `cli/area.py`);
   `adapters/pytest_plugin.py` is its pytest transport.
 - `base/`: the `DOCS_` errors and the document layout vocabulary.
 
