@@ -1,0 +1,36 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-09T04:43:06.693967Z'
+status: completed
+summary: 'User-requested audit of code-reviewer, reconcile-reviewer and ux-reviewer, their skills (spec-review with scope-extension, spec-sync, spec-ux-review), the Code review and Reconcile severity columns and their lens rows: no status-quo or smallest-diff wording outside challenger.md; four candidates weighed, each scope or contract discipline of an accepted direction or immaterial.'
+findings:
+- issue: Reconcile P1 (a reflection that contradicts the contract), reconcile-reviewer.md and the reconcile contracts lens name accepted ADRs with no clause for a declared supersession
+  evidence: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/roles/reconcile-reviewer.md:9,14; packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/review-loop.md:64; packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/lens-fan-out.md:11; packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-sync/SKILL.md:32-38; docs/capabilities/delivery/CAP-DLV-proposal-handoff.md:108-111
+  failure_condition: A reviewer flags a delivered replacement as contradicting the superseded ADR or rule
+  suggested_action: 'No change: in Development the supersession is part of the handed-off contract; handoff writes the Superseded in part by line and spec-sync deletes the replaced rule in the same reflection, so the old text no longer states the contract'
+  resolution: open
+- issue: Scope-extension derived-document admission refuses an added file or section
+  evidence: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-review/references/scope-extension.md:3,9-11,17
+  failure_condition: A plan-named new README section is graded P1 out-of-goal
+  suggested_action: 'No change: the reference applies only to writes outside the task _Boundary:; a section the plan names is in the boundary, not an extension'
+  resolution: open
+- issue: UX rubric R5 asks labels to use the use case's and the glossary's terms
+  evidence: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-ux-review/SKILL.md:44; packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/roles/ux-reviewer.md:18
+  failure_condition: A deliberately new term scores low before its glossary entry exists
+  suggested_action: 'No change: the drafted use case carries the new term, ux-review findings carry no severity and hold no gate'
+  resolution: open
+- issue: spec-ux-review never re-judges unchanged existing screens the drafts link
+  evidence: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-ux-review/SKILL.md:23-26,57-58
+  failure_condition: A dead end on an unchanged linked screen passes the walkthrough
+  suggested_action: 'No change: the carve-out covers rule results on unchanged screens; the Step 1 walkthrough still cites them; scope discipline'
+  resolution: open
+assumptions:
+- Contract in the Code review and Reconcile P1 cells means the handed-off spec's ACs plus the Living Spec it reconciles.
+unverified_areas:
+- No reviewer output on a real handed-off supersession was examined.
+checks: {}
+diff_scope:
+  base: a5d048e7efb8cb85d3e92e1c9c4d8fadc2c5280d
+  head: add29b7137cb3bbd6f9f9ee05121497eaf22e9e0

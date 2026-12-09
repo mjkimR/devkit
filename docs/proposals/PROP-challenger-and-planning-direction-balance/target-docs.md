@@ -139,8 +139,8 @@ asks the questions in one round; the tradeoff question is one more question of t
   challenger, the declared-supersession severity, the direction-weighed routing, the tradeoff question and the
   minimal and target options. It supersedes in part `ADR-brief-only-moonshot-subagent` (the statements that only
   rule-forced and rule-blocked better divergences reach the user and that an unblocked better idea becomes a Planning
-  decision); Development adds that ADR's "Superseded in part by" line, which
-  repeats the PADR's statement once handoff promotes it. `ADR-review-loop` keeps one Planning `P1` definition, and
+  decision); the handoff writes that ADR's "Superseded in part by" line from the PADR's statement
+  (`CAP-DLV-proposal-handoff#padr-promotion`), and Development changes nothing else in it. `ADR-review-loop` keeps one Planning `P1` definition, and
   `ADR-moonshot-design-plus-ideas` keeps its decisions (the divergence classes stay).
 - **Architecture**: no change. `ARCH-04-1-ecosystem-boundaries` names `challenger` only as a read-only support role.
 - **Design, domain, operations**: unaffected. No `DESIGN-`, `DOMAIN-` or `OPS-` document describes challenger

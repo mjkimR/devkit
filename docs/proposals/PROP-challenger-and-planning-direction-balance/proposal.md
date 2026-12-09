@@ -199,8 +199,9 @@ Spec paths are under `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/`
 `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/`, deep-research under
 `packages/devkit-catalog/src/devkit_catalog/deep_research/bundle/`. No Python under
 `packages/devkit-spec/src/devkit_spec/features/` parses challenger items, lens names or severity text (`scout-01`).
-The Living Spec reconciliation adds the "Superseded in part by" line to `ADR-brief-only-moonshot-subagent` after
-handoff promotes the PADR.
+The handoff writes the "Superseded in part by" line into `ADR-brief-only-moonshot-subagent` from the PADR's
+partial-supersession statement (`CAP-DLV-proposal-handoff#padr-promotion`); Development only confirms the line and
+changes nothing else in that ADR.
 
 ### 4.3 Non-Goals
 
@@ -214,7 +215,29 @@ handoff promotes the PADR.
 - **No runtime change**: no CLI flag, envelope field, severity parsing or mechanical rule.
 - **No rewrite of accepted ADRs**: `ADR-brief-only-moonshot-subagent` gains only its "Superseded in part by" line.
 
-### 4.4 Authoring, projection and verification
+### 4.4 Other review roles examined
+
+The user asked whether the other review roles carry the same one-directional bias (`scout-03`). Examined:
+`roles/code-reviewer.md`, `roles/reconcile-reviewer.md`, `roles/ux-reviewer.md`, the skills they run
+(`skills/spec-review/SKILL.md` with `references/scope-extension.md`, `skills/spec-sync/SKILL.md`,
+`skills/spec-ux-review/SKILL.md`), the Code review and Reconcile columns of `review-loop.md` section 3 and their
+`lens-fan-out.md` rows. None states "smallest", "minimal", "simplest" or "keep existing"; those words occur only in
+`challenger.md`. No change is drafted, because these roles verify a direction already accepted at `plan-accept`
+rather than choose one:
+
+- **Code review and Reconcile `P1` ("contract")**: in Development a declared supersession is part of the handed-off
+  contract. The handoff writes the superseded ADR's "Superseded in part by" line
+  (`CAP-DLV-proposal-handoff#padr-promotion`) and `spec-sync` deletes the rule a delivered `Replaces` draft names
+  (`skills/spec-sync/SKILL.md:32-38`), so no live text still states the old contract.
+- **Unrequested scope** (`spec-review/SKILL.md:27,35`) and **scope-extension admission**
+  (`scope-extension.md:9-17`): judged against the accepted spec and its `_Boundary:`; a refactor or section the plan
+  names is in scope. This is the Development scope discipline the first non-goal in section 4.3 keeps.
+- **Reconcile coverage** (`reconcile-reviewer.md:15-20`): limited to what `diff_scope` adds or changes and pushes
+  delivered `[planned]` rules to be unmarked, toward the change rather than the status quo.
+- **UX review** (`spec-ux-review/SKILL.md:44,57-58`): R5 checks labels against the use case's terms, which a drafted
+  use case carries for a new term; unchanged linked screens keep their rule results; findings carry no severity.
+
+### 4.5 Authoring, projection and verification
 
 - Development runs `uv run devkit get-context authoring` and applies `agent-asset-writing` before editing bundle
   assets, and keeps `planning.md` under the 12,288-byte limit.
