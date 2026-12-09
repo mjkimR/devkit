@@ -47,7 +47,7 @@ not prohibit its expressly authorized guarded lifecycle effects.
    - For a lens batch, take one snapshot after every leaf stops and require an unchanged HEAD and an empty comparison of the two; a nonempty one fails the whole batch, since read-only leaves admit no writes to attribute. A leaf whose termination cannot be confirmed fails the batch too.
    - A rerun of a missing lens takes its own snapshot pair, and its first snapshot must equal the batch's first; otherwise rerun the whole pass ([review loop](../spec/references/review-loop.md) section 6).
 5. **Fold back**:
-   - Record a read-only role's return with `devkit workflow envelope new --unit <dir> --kind scout|challenger|review|reconcile-check --stage <stage> ...` (`envelope review` for a review), then run `devkit workflow envelope check --unit <dir>`; flags and closing a round: the `spec` skill's `references/envelope.md`, Where envelopes live. A proposal spike's unit is `docs/proposals/PROP-<slug>`.
+   - Record a read-only role's return with `devkit workflow envelope new --unit <dir> --kind scout|challenger|reconcile-check --stage <stage> ...` (`envelope review` for a review), then run `devkit workflow envelope check --unit <dir>`; flags and closing a round: the `spec` skill's `references/envelope.md`, Where envelopes live. A proposal spike's unit is `docs/proposals/PROP-<slug>`.
    - Scout or Challenger: put the comparison and recommendation into the proposal bundle; keep `unverified_areas` visible for `plan-accept`.
    - Code Reviewer: fix the findings and re-verify only the changed part.
    - Reconcile Reviewer: fix each finding (a contract mismatch in code, never by waiver), then complete `reconcile.md` per `spec-sync`.

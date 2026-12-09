@@ -1,0 +1,17 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-08T23:26:19.055893Z'
+status: completed
+summary: All 69 verified findings applied (B2 refuted and unchanged, U3 as W4); G8/G9 dashboard vocabularies and Q-A viewer dependency drop delivered with a new decision; Wave 1 green; review-01 seven P3 (six resolved, one waived as follow-up feedback); reconcile resolved
+findings: []
+assumptions:
+- ARCH-07-deployment and the CAP-HARN-command-mount exit-1 row keep two follow-up drifts recorded in FB-docs-drift-sweep-follow-up-drift
+checks:
+  tests: PASS just test-affected --base 09c091a33 mode=full 7891 passed 4 skipped at 95d9bf141; just test-affected --base 95d9bf141 16 passed at c3e17f719; just test-dist 1406; just rules-test 26; just viewer test 230
+  build: PASS just viewer build reproducible; devkit generated check stale=0; uv lock --check; devkit sync --check
+  lint: PASS just lint-check; just check; devkit rules check --ci --base 09c091a33
+diff_scope:
+  base: 09c091a3351c4603be8c10a35f9bf21eed2213e3
+  head: c3e17f719d86e802f5cdae51d4f8482512f4b5c5

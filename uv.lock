@@ -466,7 +466,6 @@ source = { editable = "packages/devkit-viewer" }
 dependencies = [
     { name = "click" },
     { name = "devkit-advisory" },
-    { name = "devkit-agt" },
     { name = "devkit-core" },
     { name = "devkit-dist" },
 ]
@@ -483,7 +482,6 @@ dev = [
 requires-dist = [
     { name = "click", specifier = ">=8.1.7" },
     { name = "devkit-advisory", editable = "packages/devkit-advisory" },
-    { name = "devkit-agt", editable = "packages/devkit" },
     { name = "devkit-core", editable = "packages/devkit-core" },
     { name = "devkit-dist", editable = "packages/devkit-dist" },
 ]

@@ -65,7 +65,7 @@ const MILESTONE_STATUS_ORDER: Record<string, number> = {
 };
 
 const PROPOSAL_STATUS_ORDER: Record<string, number> = {
-	review: 1,
+	reviewing: 1,
 	draft: 2,
 	accepted: 3,
 	completed: 4,
@@ -77,7 +77,7 @@ const FEEDBACK_SEVERITY_ORDER: Record<string, number> = {
 	critical: 1,
 	blocked: 2,
 	workaround: 3,
-	friction: 4
+	noise: 4
 };
 
 function cleanSummary(text: string): string {
@@ -167,7 +167,7 @@ export function extractDashboardData(documents: RepositoryDocument[]): Dashboard
 			const id = String(meta.id || path.split('/').at(-1)?.replace(/\.md$/, ''));
 			const title = doc.title || id;
 			const status = String(meta.status || 'open').toLowerCase();
-			const severity = String(meta.severity || 'friction').toLowerCase();
+			const severity = String(meta.severity || 'unknown').toLowerCase();
 			const category = String(meta.category || '');
 			const scope = String(meta.scope || 'repo');
 			const target = String(meta.target || '');
@@ -212,7 +212,7 @@ export function extractDashboardData(documents: RepositoryDocument[]): Dashboard
 		return a.id.localeCompare(b.id) || a.path.localeCompare(b.path);
 	});
 	const activeProposals = allProposals.filter(
-		(p) => p.status === 'draft' || p.status === 'review' || p.status === 'accepted'
+		(p) => p.status === 'draft' || p.status === 'reviewing' || p.status === 'accepted'
 	);
 
 	// Sort and partition feedback

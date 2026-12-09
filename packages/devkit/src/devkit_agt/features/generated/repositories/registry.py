@@ -16,7 +16,7 @@ enabled = true                              # false drops the artifact (a built-
 Built-in artifacts come from ``builtin.toml`` beside this module, in the same format. A project table with a built-in
 id changes only the fields it sets; a missing ``.devkit/generated.toml`` leaves the built-in artifacts alone. Patterns are relative to the project root, ``/``-separated; ``*``, ``?`` and ``[...]`` match
 within one path segment and a ``**`` segment matches any number of segments. ``{devkit}`` in a command is the
-running devkit (``<python> -P -m devkit``).
+running devkit (``<python> -P -m devkit_dist``).
 """
 
 from __future__ import annotations

@@ -528,7 +528,7 @@ copies it into a proposal's `materials/` (`ADR-adaptive-development-and-research
 ## Adaptive development entry and current context
 
 The opt-in `adaptive-dev:core` bundle supplies `/adaptive-dev`, conditional references, the adaptive-dev pointer, three
-optional support contracts and a current-context template (`CAP-DLV-adaptive-development`). Install devkit-adaptive, which brings the document system and harness, and select `adaptive-dev` explicitly; devkit-spec is not required. The entry inspects common
+optional support contracts, a current-context template, the swarm-planner, swarm-worker and swarm-verifier subagents, the user-invoked `/adaptive-import` skill and the agent-asset-conversion playbook (`CAP-DLV-adaptive-development`). Install devkit-adaptive, which brings the document system and harness, and select `adaptive-dev` explicitly; devkit-spec is not required. The entry inspects common
 `configuration.development.approach` before product work and stops on SDD or invalid policy rather than switching
 approach implicitly. Independent document/project checks and retained SDD artifact protections remain applicable.
 
@@ -546,7 +546,7 @@ the separately available baseline procedure; this entry does not activate SDD or
 
 The opt-in `deep-research:core` catalog bundle supplies `/deep-research` with conditional orchestration, workspace
 and synthesis references and four optional skill-local role documents (direction-explorer, discovery-critic, discovery-planner,
-research-investigator), with no global research subagent registration or guidance asset (`CAP-DLV-deep-research`). It installs with devkit-docs and
+research-investigator), plus the explicit-only (user-invoked) `/discovery` skill, with no global research subagent registration or guidance asset (`CAP-DLV-deep-research`). It installs with devkit-docs and
 devkit-catalog under either approach without devkit-spec, and shares no role with and depends on no other bundle.
 The entry runs only on explicit user invocation: native projection disables implicit invocation and the skill body
 opens with the explicit-only guard; no skill, pointer, guide or role suggests it. It inspects no approach, writes only

@@ -131,7 +131,7 @@ path = "services/api"   # the package's source directory
 
 | Code | Level | Class | Condition |
 | --- | --- | --- | --- |
-| `DOCS_CONFIG_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.base.errors.DocsConfigError` | `[tool.docs]` is not a table or has a key other than `namespaces`, `[tool.docs.namespaces]` is not an array of tables, an entry has keys other than exactly `name` and `path`, a name is malformed or `global`, a path is unsafe or not in canonical form, or a name or path is registered twice. |
+| `DOCS_CONFIG_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.base.errors.DocsConfigError` | `[tool.docs]` is not a table or has a key other than `namespaces` and `evidence`, `[tool.docs.namespaces]` is not an array of tables, an entry has keys other than exactly `name` and `path`, a name is malformed or `global`, a path is unsafe or not in canonical form, or a name or path is registered twice. |
 | `ARGUMENT_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_core.base.errors.ArgumentError` | `--namespace` names neither `global` nor a registered namespace (also when none is registered), or is combined with `--all-namespaces`. |
 
 ### 4.5 Library

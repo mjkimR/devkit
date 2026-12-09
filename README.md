@@ -58,7 +58,8 @@ just check                 # pyright
 just test                  # pytest; just test-cov adds coverage
 just test-dist             # the devkit-dist tests in a separate environment without devkit-agt
 just test devkit gate      # one module's areas or paths
-just test-affected         # the tests the changes since main can affect
+just test-affected         # the tests the changes since main can affect (--tier e2e or all widens the default unit-integration)
+just test-e2e              # one module's e2e tests, or all (just test-e2e [module] [area|path...])
 just rules-check           # devkit rules check on the working tree
 just rules-check --staged  # the exact staged tree
 just rules-check --ci --base origin/main
@@ -70,7 +71,7 @@ Module commands discover projects from `packages/*/pyproject.toml` and
 `tools/*/pyproject.toml`; pass a project name (`devkit-core`, `devkit-cli`, `devkit-dist`, `devkit-agt`, `devkit-advisory`,
 `devkit-docs`, `devkit-spec`, `devkit-adaptive`, `devkit-starter`, `devkit-catalog` or `devkit-viewer`) or `all`. Short names are accepted too:
 `agt` and `devkit` for `devkit-agt`, and `dev`, `core`, `cli`, `dist`, `starter`, `adaptive`, `catalog`, `docs`, `spec` and `viewer` for
-`devkit-<name>` (`scripts/_lib.sh` `module_short_names`; an unknown name prints both lists). Feature names select their tests across tiers and matching source subtrees; tier names (`unit`, `integration`, `e2e`) or explicit paths also narrow `test` and `test-cov`, and extra pytest arguments follow them: `just test devkit gate worktree -k cache`. `just test-affected [--base REF] [--list] [-- PYTEST-ARGS]` derives the paths from the changes since the merge base with `main`.
+`devkit-<name>` (`scripts/_lib.sh` `module_short_names`; an unknown name prints both lists). Feature names select their tests across tiers and matching source subtrees; tier names (`unit`, `integration`, `e2e`) or explicit paths also narrow `test` and `test-cov`, and extra pytest arguments follow them: `just test devkit gate worktree -k cache`. `just test-affected [--base REF] [--list] [--tier unit-integration|e2e|all] [-- PYTEST-ARGS]` derives the paths from the changes since the merge base with `main`.
 
 This repository's lint, type-check and test recipes use `devkit run` for bounded output.
 When changing or repairing the runner, use `DEVKIT_RUN_MODE=raw just test` (also supported by
@@ -186,7 +187,7 @@ before it builds, through the script behind `just handbook release-check <tag>`.
 
 Synchronization also runs `uv run --no-active devkit sync` after locking to refresh deployed bundles and
 `.devkit/installation.json`. Commit the refreshed receipt with the release metadata. A sync failure stops release
-preparation without a success sentinel; resolve its advisory and rerun `just version-sync`.
+preparation without a success sentinel; resolve its advisory and rerun `just version-sync --baseline FILE`.
 
 `devkit-embed` keeps its own version too and is not rebuilt by releases: devkit
 installs it, in this workspace and from Git, from the committed wheel in

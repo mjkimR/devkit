@@ -31,16 +31,20 @@ Related: `CAP-GOV-evaluation-lifecycle`, `CAP-GOV-rule-authoring`, [Rules Refere
 
 ```text
 src/devkit_agt/features/rules/
-├── models/                  # Rule/context contracts, settings, phases, snapshots and facts descriptors
+├── models/                  # Rule/context contracts, settings, phases, snapshots and facts descriptors;
+│                            # markdown.py: Markdown links and task counting
 ├── repositories/
 │   ├── config.py            # Project rules policy
 │   ├── discovery.py         # Receipt-verified rule assets
+│   ├── ownership.py         # Workflow anchor ownership from committed frontmatter
+│   ├── read_sessions.py     # Read-notice delivery memos
 │   └── workspace/
 │       ├── cache.py         # Shared file/AST/node cache and public facts pull API
 │       ├── file_facts.py    # Run-local facts identity and invalidation
 │       ├── facts.py         # Source provenance and per-rule JSON stores
 │       ├── catalog.py       # Markdown paths and frontmatter
-│       ├── markdown.py      # Markdown links and task counting
+│       ├── changes.py       # Source bytes from a fixed Git pair
+│       ├── relocation.py    # Relative Markdown link rewrites after moves
 │       └── snapshot.py      # Staged and CI Git trees
 ├── services/                # Evaluator, registry, rule-test helpers and built-in rules
 ├── usecases/                # Project assembly, snapshot capture and rule operations

@@ -309,7 +309,7 @@ class ProposalCleanupWarning(SpecError):
 
 
 class ProposalGateNotCarriedWarning(SpecError):
-    """The handoff completed but one of the proposal's approvals (``plan-intent``, ``plan-accept``) could not be
+    """The handoff completed but the proposal's approval (``plan-accept``) could not be
     carried to the spec (``WARNING``); the gates recorded before it stay."""
 
     code = "SPEC_PROPOSAL_GATE_NOT_CARRIED"
@@ -634,7 +634,7 @@ class ScopeRecordInvalidWarning(ScopeError):
 
 class HandoffNotReadyError(SpecError):
     """The composed handoff (``proposal handoff --effort``): the committed proposal on the base is not accepted,
-    needs decomposition, or its ``sdd-proposal`` workflow lacks a completed Planning with its own ``plan-intent`` and
+    needs decomposition, or its ``sdd-proposal`` workflow lacks a completed Planning with its own
     ``plan-accept`` (``INTERACTION``); [DETAIL] names the condition, [TARGET] the proposal and nothing was written."""
 
     code = "SPEC_HANDOFF_NOT_READY"

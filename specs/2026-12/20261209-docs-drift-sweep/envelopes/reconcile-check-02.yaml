@@ -1,0 +1,14 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-08T23:25:02.333655Z'
+status: completed
+summary: 'Self-verification by the activity worker of the two reconcile-check-01 fixes over the whole reflection: ARCH-05-1-containers section 2.6 Contracts names ADR-viewer-without-harness-dependency (docs refs shows the incoming ref), and formal_docs.operations names every OPS document checked; targets unchanged at 43; rules check --ci passes'
+findings: []
+checks:
+  rules: PASS devkit rules check --ci --base 09c091a33
+diff_scope:
+  base: 09c091a3351c4603be8c10a35f9bf21eed2213e3
+  head: bad85e84882bfc72c1ac2192fb6831752689bebf
+activity_effort: medium

@@ -747,7 +747,7 @@
 		color: #ffffff;
 	}
 
-	.badge-review {
+	.badge-reviewing {
 		background: #7c3aed;
 		color: #ffffff;
 	}
@@ -793,7 +793,7 @@
 		color: #ffffff;
 	}
 
-	.badge-status-review {
+	.badge-status-reviewing {
 		background: #f59e0b;
 		color: #ffffff;
 	}
@@ -824,7 +824,7 @@
 		color: #1f2937;
 	}
 
-	.badge-sev-friction {
+	.badge-sev-noise {
 		background: #3b82f6;
 		color: #ffffff;
 	}

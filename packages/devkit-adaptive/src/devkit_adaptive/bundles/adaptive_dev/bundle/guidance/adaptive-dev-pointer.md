@@ -1,1 +1,1 @@
-- If `uv run devkit config show` reports `approach=adaptive-dev`, use `/adaptive-dev` for product work.
+- If `uv run devkit config show` reports `configuration.development.approach` as `"adaptive-dev"`, use `/adaptive-dev` for product work.

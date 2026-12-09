@@ -92,7 +92,7 @@ without a subcommand.
 | `devkit spec new`, `devkit spec wave check` | `CAP-DLV-spec-bundles` |
 | `devkit spec proposal new\|padr\|check` | `CAP-DLV-proposal-authoring` |
 | `devkit spec proposal accept\|accept-plan\|report` | `CAP-DLV-proposal-acceptance` |
-| `devkit spec proposal handoff\|prune` | `CAP-DLV-proposal-handoff` |
+| `devkit spec proposal handoff\|prune\|settle-conflicts` | `CAP-DLV-proposal-handoff` |
 | `devkit spec worker inspect` | `CAP-DLV-delivery-roles` |
 | `devkit spec policy` | `CAP-DLV-project-policy` |
 | `devkit spec scope collect\|release\|sweep` | `CAP-COLL-work-scope-registry` |
@@ -151,5 +151,5 @@ under `notices`. A command that reports a result and errors together (`resolve` 
 | Code | Meaning |
 | --- | --- |
 | `0` | Success, including results that carry warnings or notices. |
-| `1` | A warning under `--strict`, or a negative wave validation result: `SPEC_WAVE_GRAPH_INVALID`, `SPEC_WAVE_PATH_ESCAPE`, `SPEC_WAVE_RESERVED_OUTPUT`, `SPEC_WAVE_OVERLAP`. |
+| `1` | A warning under `--strict`, or a negative result: wave validation (`SPEC_WAVE_GRAPH_INVALID`, `SPEC_WAVE_PATH_ESCAPE`, `SPEC_WAVE_RESERVED_OUTPUT`, `SPEC_WAVE_OVERLAP`), `worker inspect` (`SPEC_WORKER_CHECK_FAILED`), `proposal accept --check` (not eligible), `proposal settle-conflicts` (`SPEC_CONFLICTS_REMAIN`) and `proposal check` (`SPEC_PROPOSAL_IN_PLANNING`). |
 | `2` | The command could not run or refused: other `SPEC_*` errors (including `SPEC_WAVE_UNIT_UNREADABLE`), `DOCS_*` errors, devkit's `ARGUMENT_INVALID`, and any unexpected exception (`UNEXPECTED_ERROR`, traceback under `-v`). A closed stdout (`BrokenPipeError`) exits `2` without output. |

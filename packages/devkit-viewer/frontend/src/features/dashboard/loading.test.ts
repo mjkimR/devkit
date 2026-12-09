@@ -41,7 +41,7 @@ describe('dashboard sections', () => {
 				entry(`docs/proposals/PROP-${i}/proposal.md`, `id: PROP-${i}\nstatus: draft`)
 			),
 			feedback: Array.from({ length: 7 }, (_, i) =>
-				entry(`specs/m/u/feedback/${i}.md`, `id: FB-${i}\nstatus: open\nseverity: friction`)
+				entry(`specs/m/u/feedback/${i}.md`, `id: FB-${i}\nstatus: open\nseverity: noise`)
 			)
 		};
 		for (const section of ['milestones', 'proposals', 'feedback'] as const) {
@@ -61,12 +61,12 @@ describe('dashboard sections', () => {
 			entry('docs/roadmap/MS-c.md', 'id: MS-c\nstatus: active'),
 			entry('docs/_archive/roadmap/MS-d.md', 'id: MS-d\nstatus: done'),
 			entry('docs/roadmap/MS-a.md', 'id: MS-a\nstatus: active'),
-			entry('specs/a/feedback/z.md', 'id: FB-same\nstatus: open\nseverity: friction'),
-			entry('specs/a/feedback/a.md', 'id: FB-same\nstatus: open\nseverity: friction'),
+			entry('specs/a/feedback/z.md', 'id: FB-same\nstatus: open\nseverity: noise'),
+			entry('specs/a/feedback/a.md', 'id: FB-same\nstatus: open\nseverity: noise'),
 			entry('specs/a/feedback/c.md', 'id: FB-c\nstatus: open\nseverity: critical'),
 			entry('specs/a/feedback/r.md', 'id: FB-r\nstatus: resolved\nseverity: critical'),
 			entry('docs/proposals/PROP-a/proposal.md', 'id: PROP-a\nstatus: accepted'),
-			entry('docs/proposals/PROP-b/proposal.md', 'id: PROP-b\nstatus: review'),
+			entry('docs/proposals/PROP-b/proposal.md', 'id: PROP-b\nstatus: reviewing'),
 			entry('docs/proposals/PROP-c/proposal.md', 'id: PROP-c\nstatus: draft')
 		]);
 		const milestones = await loadDashboardSection(source, 'milestones', signal());

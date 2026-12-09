@@ -127,7 +127,7 @@ next:
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `workflow` | string | Id of the candidate definition. Must not be this workflow; must exist in the workspace (`validate` and `show` report an unknown id). |
-| `when` | list of checks | Preconditions evaluated against the unit, in the same syntax as `exit`. A candidate is *eligible* when every check holds; an empty list is always eligible. Only checks the engine evaluates (`disk`, `lint`, `plugin`) are allowed: a `runner` or `human` check is a validation problem, since nothing can satisfy it while a handoff is chosen. |
+| `when` | list of checks | Preconditions evaluated against the unit, in the same syntax as `exit`. A candidate is *eligible* when every check holds; an empty list is always eligible. Only checks the engine evaluates (`disk`, `lint`) are allowed: a `runner` or `human` check is a validation problem, since nothing can satisfy it while a handoff is chosen. |
 | `recommended` | bool | Shown to the person choosing; informational. |
 
 The engine MUST compute eligibility from checks so that an automatic handoff is deterministic; whether a person or the engine chooses is the `CAP-DLV-workflow-orchestration` policy. The candidate's own first stage then evaluates the unit's existing files, so a candidate whose entry checks require earlier artifacts is naturally filtered by `when`.

@@ -8,8 +8,8 @@ agent-first command-line boundary) and `devkit-advisory` (the `devkit.advisory` 
 and the embedding model package for dense and hybrid search.
 
 `devkit-dist` alone deploys skills, subagents, instructions, playbooks, guidance, documents and host hooks; it runs
-no repository rules, commit gates or delivery workflows. The developer harness (`devkit rules`, `devkit workflow`,
-`devkit gate`, `devkit worktree`, `devkit generated`, `devkit integration` and `devkit run`) is the
+no repository rules, commit gates or delivery workflows. The developer harness (`devkit exec`, `devkit rules`, `devkit workflow`,
+`devkit gate`, `devkit worktree`, `devkit generated`, `devkit integration`, `devkit run` and `devkit maintenance`) is the
 [`devkit-agt`](../devkit/README.md) package, which pins the selected actual version of `devkit-dist` and mounts its
 commands under the same `devkit` executable. In a standalone installation a harness command name answers with
 `HARNESS_COMMAND_UNAVAILABLE`, and deployed rule, gate or workflow assets with a `HARNESS_ENGINE_MISSING` warning; both

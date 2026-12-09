@@ -122,9 +122,9 @@ The CLI ships in independently versioned `devkit-dist` and `devkit-agt` wheels. 
 
 - **`devkit-dist`** owns the `devkit` executable, distribution (this capability area), native host hooks, context
   loading and playbooks. Installed alone, it deploys every asset kind and runs none of the harness.
-- **`devkit-agt`** pins the selected actual version of `devkit-dist` and adds the harness engines (rules, workflows,
-  commit gates, task worktrees, generated files, integration, `devkit run`), mounted as `devkit.commands` plugins
-  (`ARCH-05-3-command-plugins`).
+- **`devkit-agt`** pins the selected actual version of `devkit-dist` and adds the harness engines (`devkit exec`,
+  rules, workflows, commit gates, task worktrees, generated files, integration, `devkit run`, `devkit maintenance`),
+  mounted as `devkit.commands` plugins (`ARCH-05-3-command-plugins`).
 
 A project declares exactly one of them as its devkit requirement, `devkit-agt` when it uses the harness; a
 release-wheel installation of `devkit-agt` also names the `devkit-dist`, `devkit-core`, `devkit-cli` and `devkit-advisory`
@@ -154,8 +154,9 @@ An installation without `devkit-agt` reports what it cannot run instead of faili
 `devkit-agt @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit` in the same dependency group; for
 a tool installation, `uv tool install --reinstall '<devkit-dist requirement>' --with '<devkit-agt requirement>'`.
 
-- A harness command name (`rules`, `workflow`, `gate`, `worktree`, `generated`, `integration`, `run`) that no
-  installed command provides answers with `HARNESS_COMMAND_UNAVAILABLE` (exit `2`; `ARCH-05-3-command-plugins`).
+- A harness command name (`exec`, `rules`, `workflow`, `gate`, `worktree`, `generated`, `integration`, `run` and
+  `maintenance`) that no installed command provides answers with `HARNESS_COMMAND_UNAVAILABLE` (exit `2`;
+  `ARCH-05-3-command-plugins`).
 - Deployed `rule`, `gate` or `workflow` assets with no `devkit.commands` entry point named `rules`, `gate` or
   `workflow` raise a `HARNESS_ENGINE_MISSING` warning from `devkit sync` and `devkit status`
   (`CAP-DIST-sync-and-transactions`). The first-party bundles that reach a standalone installation ship no such asset
@@ -212,8 +213,9 @@ The content-only `devkit-catalog` wheel registers `maintenance` as a resource mo
 or automatic selection. `devkit add maintenance` selects default `all`; `devkit add maintenance:upkeep` selects
 `upkeep` and deploys `drift-reconciliation` and `review-refactor`. `devkit add maintenance:reporting` deploys only
 `weekly-report`, `devkit add maintenance:refactoring` deploys only `review-refactor`, and
-`devkit add maintenance:performance` deploys `performance-pass` and `review-refactor`. Every preset that deploys
-`performance-pass` deploys `review-refactor`. Default `all` deploys the four playbooks and is implicit, not a
+`devkit add maintenance:performance` deploys `performance-pass` and `review-refactor`;
+`devkit add maintenance:testing` deploys only `test-management`. Every preset that deploys
+`performance-pass` deploys `review-refactor`. Default `all` deploys the five playbooks and is implicit, not a
 declared preset table.
 
 Selection makes the playbook available to explicit `devkit-playbook` invocation, a confirmed `spec` intake offer and independent on-demand lookup

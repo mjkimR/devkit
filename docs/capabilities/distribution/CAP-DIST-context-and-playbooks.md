@@ -222,7 +222,7 @@ The second component is the manifest asset ID, not frontmatter `name`, or a decl
 ID always wins; otherwise the alias resolves only when exactly one effective playbook header of that bundle
 (overrides included) declares it. A declared alias is the playbook's own identity, not fallback selection.
 
-The command returns one JSON object and exits 0. It exposes no `--format` option;
+The command returns one JSON object and exits 0. It accepts `--format json` as a no-op, since it prints JSON only;
 unsupported options and missing/extra arguments are Click usage errors (exit 2).
 Libraries return data without printing. The normative result fields are:
 

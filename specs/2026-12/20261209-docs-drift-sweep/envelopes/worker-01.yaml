@@ -1,0 +1,23 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-08T23:26:31.444237Z'
+status: completed
+summary: 'Specified ACs, plan and a one-wave 14-task graph; 13 implementer leaves plus the orchestrator applied every verified docs-drift finding, the G8/G9 dashboard vocabularies and the Q-A viewer dependency drop with ADR-viewer-without-harness-dependency; Wave 1 green; three-lens review (7 P3: 6 fixed, 1 waived to feedback); reconcile-reviewer (2 P3 fixed); feedback swept; final report recorded. Sync output: .devkit/installation.json (sync output). Orchestrator-regenerated: packages/devkit-viewer/src/devkit_viewer/static/.'
+findings: []
+checks:
+  sync_start: PASS exit=0
+  lint: PASS just lint-check; just check
+  tests: PASS just test-affected full 7891 passed; test-dist 1406; rules-test 26; viewer 230
+  rules: PASS devkit rules check --ci --base 09c091a33
+diff_scope:
+  base: ''
+  head: e7744342705612cb83785cda152e09d898db3941
+scope_extensions:
+- path: packages/devkit-adaptive/tests/integration/bundles/test_adaptive_dev.py
+  task: 13
+  reason: the bundle test pins the B3 pointer literal, updated to the configuration.development.approach key
+  requirements:
+  - AC-09
+activity_effort: medium

@@ -52,7 +52,7 @@ Shared helper modules live in `tests/support/`, and fixtures live in the narrowe
 - **Integration** tests connect real components or exercise filesystem, Git, entry-point discovery
   and other external boundaries. A temporary filesystem still exercises that boundary.
 - **E2e** tests exercise an installed product through its public CLI. The
-  repository-owned `scripts/smoke*.py` and `scripts/smoke.sh` cover clean wheel installations and
+  repository-owned `tests/e2e/smoke_integration.py` and `scripts/smoke.sh` cover clean wheel installations and
   cross-package consumer combinations; packages do not duplicate that shared suite.
 
 A rule's tests remain under `<rule>/tests/`, where they deploy and can run independently with the
@@ -84,7 +84,7 @@ types and governance remain required:
   from the module directory (`tests/integration/features/gate/test_hooks.py`) is prefixed with it, a `::` node
   suffix included. An unknown area exits `2`, lists the module's areas (shared `support` helpers excluded)
   and says where paths are taken from, before any tool runs. `all` passes its arguments to pytest unchanged.
-- **`just test-affected [--base REF] [--list] [-- PYTEST-ARGS]`** (`scripts/affected_tests.py`): collects the paths
+- **`just test-affected [--base REF] [--list] [--tier unit-integration|e2e|all] [-- PYTEST-ARGS]`** (`scripts/affected_tests.py`): collects the paths
   changed since the merge base of `HEAD` and `REF` (default `main`; committed, staged, unstaged, untracked, both
   sides of a rename) and selects tests from them:
   - Shared foundations (`devkit-core`, `devkit-advisory`, `cli.py`, `__main__.py`, any `pyproject.toml` or
@@ -171,28 +171,24 @@ Nightly, manual and release CI run the complete suite through `just test`. Relea
 
 ## 3. Release Automation
 
-Tags matching `v*` trigger the release workflow. It requires a tag on `main` matching root `VERSION` and every
-workspace distribution. `just version-sync` updates static versions, versioned internal pins and `uv.lock`;
-`just version-check` checks metadata without writes. Release builds also require `uv lock --check` to pass. The workflow
-runs the reusable CI workflow on that commit, then calls `just release-build <tag>` to build every workspace
-package wheel and generate `SHA256SUMS` and installation notes. It publishes those artifacts in a GitHub Release.
+Tags matching `v*` trigger the release workflow. It requires a tag on `main` matching root `VERSION`.
+`just version-sync --baseline FILE` updates static versions, versioned internal pins and `uv.lock`;
+`just version-check --baseline FILE` checks metadata without writes. Release builds also require `uv lock --check`
+to pass. The workflow runs the reusable CI workflow on that commit, then calls
+`just release-build <tag> --baseline FILE` with the completed baseline `scripts/releases/pending.json` records to
+build only changed workspace distribution wheels and generate `SHA256SUMS` and installation notes. It publishes those artifacts in a GitHub Release.
 The separately released embedding-model wheel is referenced by URL and is not rebuilt.
 Before any wheel build, `just release-build` runs the handbook release check, which verifies the handbook only when
 its manifest names the tag being built (`ARCH-07-deployment` §1.2, `CAP-DLV-release-handbook`).
 
 Synchronization also runs `uv run --no-active devkit sync` after locking to refresh deployed bundles and
 `.devkit/installation.json`. Commit the refreshed receipt with the release metadata. A sync failure stops release
-preparation without a success sentinel; resolve its advisory and rerun `just version-sync`.
+preparation without a success sentinel; resolve its advisory and rerun `just version-sync --baseline FILE`.
 
 Root `VERSION` names the last released version between releases and moves to the next one only in the release
 commit; the next number is chosen then, because a breaking change needs a minor bump
-(`ARCH-07-deployment` §1). Prepare a release in this order:
-
-1. Finish every `docs/` change the release carries.
-2. Set `VERSION` to the release version and run `just version-sync`.
-3. When the release carries a handbook refresh, refresh and stamp its pages, then run `just handbook generate` and
-   `just handbook verify`; the manifest takes its tag from `VERSION` and its source commit from `HEAD`.
-4. Run `just version-check` and `just handbook release-check v<VERSION>`, commit, and tag that commit on `main`.
+(`ARCH-07-deployment` §1). Prepare a release in the order the root README
+[Releasing](../../README.md#releasing) section gives.
 
 Between generating the handbook and tagging, change nothing under `docs/`: the release check fails a tag whose
 handbook source commit no longer matches the tagged `docs/`.

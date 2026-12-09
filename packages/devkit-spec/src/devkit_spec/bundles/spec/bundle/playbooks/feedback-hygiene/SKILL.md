@@ -83,7 +83,7 @@ Append a disposition line to each item, linking every destination for a cross-to
 
 `uv run devkit rules check -p hygiene` also reports:
 
-- `[STALE_BRANCH: ...]`: offer resume or discard per the `spec` skill's
+- `WORKTREE_STALE_BRANCH`: offer resume or discard per the `spec` skill's
   [stale branches](../../skills/spec/references/branches.md#4-leftovers-and-stale-branches); do neither unasked.
 - `SPEC_PROPOSAL_REJECTED_PENDING`: a legacy or mistakenly merged rejected proposal. Once the user agrees, apply the
   rejection procedure of the `sdd-proposal` workflow's Gate rules in one base commit: write the rejection ADR when the

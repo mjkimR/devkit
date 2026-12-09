@@ -27,7 +27,7 @@ sequenceDiagram
     participant Receipt as .devkit/installation.json
 
     Dev->>CLI: devkit sync
-    CLI->>Dist: execute_sync()
+    CLI->>Dist: SyncSelection.execute()
     Dist->>Dist: Discover installed bundles & presets
     Dist->>Journal: Write journal of pending changes & previous state (flushed before any disk change)
     loop For each selected asset
@@ -37,7 +37,7 @@ sequenceDiagram
     Dist->>Receipt: Commit installation receipt atomically
     Dist->>Journal: Remove transaction journal
     Dist-->>CLI: Report sync statistics & notices
-    CLI-->>Dev: [SYNC: state=clean added=... updated=...]
+    CLI-->>Dev: [SYNC: create=N update=N remove=N seed=N dry_run=yes|no]
 ```
 
 If an error or process termination occurs midway, `devkit recover` reads `.devkit/transient/` to roll back modified files to their previous clean baseline.
@@ -55,7 +55,7 @@ sequenceDiagram
 
     Dev->>Engine: devkit rules check [--staged]
     Engine->>Cache: Build snapshot index (Git or Working Tree)
-    loop For each active rule in phase order (syntax -> hygiene -> linter -> contract)
+    loop For each rule active in the run's phase (linter runs linter rules, hygiene runs every rule except change-scoped ones)
         Engine->>Scanner: Evaluate rule against targets
         Scanner-->>Engine: Return list of Violations
     end
@@ -70,7 +70,7 @@ sequenceDiagram
 
 ## 3. Scenario 3: Task Worktree Lifecycle (`devkit worktree start|finish`)
 
-1. **Start**: `devkit worktree start <branch> [--unit <dir>]` checks that no uncommitted conflicts exist, checks that the branch does not already exist, and creates a linked Git worktree under `.devkit/worktrees/<slug>`.
+1. **Start**: `devkit worktree start <branch> [--existing-branch <ref> --unit <dir>]` checks that no uncommitted conflicts exist, checks that the branch does not already exist (with `--existing-branch`, that it matches its remote and holds the unit), and creates a linked Git worktree at the sibling path `<base>-wt-<branch>`.
 2. **Execute**: The agent runs development tasks isolated within the allocated worktree.
 3. **Integrate**: after the Host's `devkit workflow envelope check` reports no unresolved question or problem, `devkit integration prepare <branch> --route local` and `devkit integration integrate <branch> --route local` land the branch on the base branch and clean up its worktree and branch.
 4. **Finish**: `devkit worktree finish <branch>` cleans up a branch the base already contains (a merged pull request, or a landing whose cleanup stopped); `--merge` refuses with `WORKTREE_MERGE_RETIRED`.

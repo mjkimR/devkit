@@ -30,7 +30,8 @@ just lint-check            # Verify linting without modifying files (as in CI)
 just check                 # Run Pyright static type checker
 just test                  # Full suite: nightly/release CI, manual checks, or selector fallback
 just test devkit gate      # Run one module's areas or paths only (just test <module> [area|path...])
-just test-affected         # Run the tests the changes since main can affect (--list to only show them)
+just test-affected         # Run the tests the changes since main can affect (--list to only show them; --tier unit-integration|e2e|all, default unit-integration)
+just test-e2e              # Run one module's e2e tests, or all (just test-e2e [module] [area|path...])
 just test-dist             # Run the devkit-dist tests in a separate environment without devkit-agt
 just test-cov              # Run pytest with coverage report
 just rules-check           # Run devkit governance rules check on the working tree

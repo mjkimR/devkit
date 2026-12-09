@@ -21,8 +21,11 @@ The primary region is the selected rendered document; secondary navigation is th
 Specs list with its filters.
 
 - Selected repository/branch.
-- Files tree of the working tree, or the Proposals or Specs list with `Search title or ID`, status, priority, size,
-  area and Include completed filters.
+- Files tree of the working tree, or the Proposals or Specs list with its filters:
+  - Scope selector: All, Global or a namespace with Global.
+  - `Search title or ID` and status.
+  - Proposals only: priority, size and target area.
+  - Specs only: Include completed.
 - Frontmatter header with canonical ID, title and status; Living Spec statuses use one label style each.
 - Formal body or original raw source; `UX-formal-document-relations` below the header.
 - Independent detail/support links and Back to previous document.

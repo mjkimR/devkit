@@ -59,6 +59,24 @@ describe('DashboardView', () => {
 		expect(document.body.textContent).not.toContain('AI Context and Operating Guidelines');
 	});
 
+	it('lists a reviewing proposal as active with its status badge', async () => {
+		const source = mockSource();
+		const content =
+			'---\nid: PROP-rev\ntitle: Reviewing Proposal\nstatus: reviewing\n---\n# PROP-rev\nUnder review.';
+		source.dashboardList.mockImplementation(async (section) => ({
+			items:
+				section === 'proposals'
+					? [{ path: 'docs/proposals/PROP-rev/proposal.md', encoding: 'utf-8', content }]
+					: [],
+			errors: []
+		}));
+		source.blob.mockImplementation(async (path) => ({ path, encoding: 'utf-8', content }));
+		render(DashboardView, { props: { source, branch: 'main' } });
+		await waitFor(() => expect(screen.getByText('Reviewing Proposal')).toBeTruthy());
+		const badge = document.querySelector('.badge-status-reviewing');
+		expect(badge?.textContent).toBe('reviewing');
+	});
+
 	it('calls onNavigate callback when clicking a card or action button', async () => {
 		const source = mockSource();
 		const onNavigate = vi.fn();
@@ -155,7 +173,7 @@ describe('DashboardView', () => {
 		const entries = Array.from({ length: 15 }, (_, i) => ({
 			path: `specs/month/unit/feedback/${String(i).padStart(2, '0')}.md`,
 			encoding: 'utf-8',
-			content: `---\nid: FB-${String(i).padStart(2, '0')}\ntitle: Issue ${i}\nstatus: open\nseverity: friction\n---\n`
+			content: `---\nid: FB-${String(i).padStart(2, '0')}\ntitle: Issue ${i}\nstatus: open\nseverity: noise\n---\n`
 		}));
 		const source = mockSource();
 		source.dashboardList.mockImplementation(async (section) => ({

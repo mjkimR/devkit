@@ -26,7 +26,7 @@ Every command in `devkit` reports errors, warnings, and notices through the stru
 
 - **Levels**: `ERROR` (halts execution), `WARNING` (advisory warning; does not fail unless `--strict`), `NOTICE` (informational note).
 - **Directives**: Every advisory MUST carry an actionable `[ACTION]` directive telling the agent what to fix or inspect next.
-- **Library Contracts**: Library functions raise subclasses of `AdvisoryError` containing typed codes and retry modes (`IMMEDIATE`, `AFTER_FIX`, `AFTER_INPUT`, `NEVER`).
+- **Library Contracts**: Library functions raise subclasses of `AdvisoryError` containing typed codes and retry modes (`SAFE`, `AFTER_FIX`, `UNSAFE`).
 
 See `CAP-ADV-agent-advisory-protocol` for full details.
 
