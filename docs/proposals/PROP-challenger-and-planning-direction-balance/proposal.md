@@ -19,10 +19,10 @@ boundaries:
     - packages/devkit-docs/tests/integration/bundles/docs/
     - packages/devkit-catalog/src/devkit_catalog/deep_research/bundle/
     - packages/devkit-catalog/tests/integration/bundles/
+    - docs/decisions/2026-12/20261207-brief-only-moonshot-subagent.md
   excludes:
     - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/subagents/moonshot.md
     - packages/devkit-spec/src/devkit_spec/features/
-    - docs/decisions/
 task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>
 workflow: sdd-proposal
 ---
@@ -32,8 +32,8 @@ workflow: sdd-proposal
 
 This proposal rebalances directional judgment across Planning criticism, divergence routing, ADR authoring and
 pre-proposal discovery. Planning's first turn rechecked every head-pinned fact at HEAD `3eaed925b` (`scout-01`,
-`scout-02`), compared four options (section 3), ran `moonshot` and recorded `PADR-bidirectional-planning-criticism`;
-the rule drafts are in `target-docs.md`. The advisory estimate stays `size: M` (one wave): the source edits across the
+`scout-02`), compared four options (section 3), ran `moonshot`, recorded `PADR-bidirectional-planning-criticism` and
+folded `challenger-01`; the rule drafts are in `target-docs.md`. The advisory estimate stays `size: M` (one wave): the source edits across the
 `spec`, `docs` and `deep-research` bundles and their tests are path-disjoint and run as parallel leaves, followed by
 `uv run devkit sync` and the Living Spec reconciliation of four `capabilities/delivery/` documents.
 
@@ -103,8 +103,9 @@ deliberate revisions and surfaces direction tradeoffs instead of settling them s
   a silent cost-now versus cost-later choice as a hidden decision. Only the `necessity` lens description changes.
 - **Q2 (Declared supersession)**: Settled by PD-4. Byte budgets do not constrain it: `review-loop.md` is 7,786 bytes
   (4,502 headroom to the 12,288-byte `test_bundle_budgets.py:17,39-41` limit), not 11,998 as the draft assumed.
-- **Q3 (Rubric and escalation)**: Settled by PD-2, PD-3 and PD-5. `planning.md` is 11,075 bytes (1,213 headroom);
-  Development may tighten existing `planning.md` prose without changing its meaning to fit the additions.
+- **Q3 (Rubric and escalation)**: Settled by PD-2, PD-3 and PD-5. `planning.md` is 11,075 bytes (1,213 headroom),
+  too little for the axes and the evidence rule (`challenger-01`), so a new reference owns them and `planning.md`
+  keeps only the routing, question and option sentences.
 - **Q4 (Small versus strategic)**: Settled by PD-8: no `effort.md.jinja` edit. `low` Planning already runs no
   `challenger`; `medium` gets the bidirectional challenger; the evidence rule keeps small proposals lean at every effort.
 - **Q5 (Decision writing and discovery)**: Settled by PD-9. The one-owner writing rule is
@@ -119,7 +120,7 @@ deliberate revisions and surfaces direction tradeoffs instead of settling them s
 | --- | --- | --- | --- | --- |
 | O0 Keep current guidance | nothing | none | bias and automatic `P1` stay | rejected: fails every driver |
 | O1 Minimal wording fix (lock-in question, softer `P1`, defined "better") | outcomes 1, 2 | four sentences | no rule escalates the tradeoff; `moonshot`-less hosts unchanged | rejected: misses the escalation outcome |
-| O2 Bidirectional challenger, evidence rule, axes owned in `planning.md`, declared-supersession severity, tradeoff question, plain-word docs and discovery wording | all four outcomes | five spec-bundle files, two docs/catalog files, tests | more user questions; evidence judgment stays review-only | **selected** |
+| O2 Bidirectional challenger, evidence rule and axes in one spec reference, declared-supersession severity, tradeoff question, plain-word docs and discovery wording | all four outcomes | four edited spec-bundle files, one new reference and its skill link, three docs/catalog files, tests | more user questions; evidence judgment stays review-only | **selected** |
 | O3 One shared rubric document cited by every bundle, with reversibility tiers (`moonshot` Design A) | all outcomes, strongest consistency | new shared document, tier procedure | deep-research self-containment and decision-writing ownership forbid cross-bundle citation; tiers duplicate effort selection | rejected for the cross-bundle part (question q1); its in-bundle sharing is adopted in PD-2 |
 
 `moonshot` returned four designs and seven ideas; the classification is in
@@ -132,31 +133,42 @@ deliberate revisions and surfaces direction tradeoffs instead of settling them s
 - **PD-1 Bidirectional challenger**: `challenger.md` tests both unbacked complexity and under-scoped changes and
   recommends "the simplest change that meets the agreed acceptance criteria and the proposal's stated drivers";
   neither the smaller nor the larger change is the default. A smaller patch that trades away reversibility, coherence
-  or recurring cost is named, and an unsettled choice is `Decision needed:`. The Return line asks for the simpler or
-  the more durable alternative in `suggested_action`.
-- **PD-2 One owner for the axes**: `planning.md` owns the three direction axes: structural coherence and retired
-  complexity; reversibility and lock-in cost; recurring cost against immediate cost. `challenger.md` items attack them
-  by name; `review-loop.md` owns severity; `lens-fan-out.md` owns the lens sets.
-- **PD-3 Evidence rule**: a structural or long-horizon argument counts only with evidence observable now: a repeated
-  patch, a recorded pending requirement or `[planned]` rule, a documented recurring cost, or a hard-to-reverse surface
-  the change touches (persisted format, published command or document contract, consumer repositories, accepted
-  decision). It applies to arguments for more scope and against a minimal change alike; `planning.md` owns it.
+  or recurring cost with evidence is named, and an unsettled choice is `Decision needed:`. The Return line asks for
+  the simpler or the more durable alternative in `suggested_action`.
+- **PD-2 One owner for the axes**: a new reference `skills/spec/references/direction-axes.md`, linked from the spec
+  skill, owns the three direction axes (structural coherence and retired complexity; reversibility and lock-in cost;
+  recurring cost against immediate cost), the evidence rule and the meaning of "better". `planning.md` cites it;
+  `challenger.md` cites it by its managed path and tells the challenger to read it at every effort, as it cites
+  `review-loop.md` (`challenger-01` #2, #3). `review-loop.md` owns severity; `lens-fan-out.md` owns the lens sets.
+- **PD-3 Evidence rule**: a structural or long-horizon argument counts only with evidence observable now that the
+  cheaper option itself creates or keeps the later cost: a repeated patch, a recorded pending requirement or
+  `[planned]` rule, a documented recurring cost, or a surface whose later change cannot be undone locally, reusing the
+  `activity-effort` list (a release, a persisted-data migration, deletion of user data, a contract with external
+  consumers). Touching a document contract or an accepted decision alone is no evidence (`challenger-01` #4). It
+  applies to arguments for more scope and against a minimal change alike.
 - **PD-4 Declared supersession severity**: an undeclared conflict with an accepted ADR or capability stays `P1`. A
-  declared one (a PADR `supersedes` or a `Replaces` draft) is `P1` only when its transition fails, `P2` when the
-  declaration is incomplete (affected clauses, citations, or an answer to the superseded decision's recorded drivers),
-  and `Decision needed:` when only the user's tradeoff choice remains. `review-loop.md` section 3 holds it in its
-  Planning `P1` cell plus one sentence below the table.
+  declared one (a PADR `supersedes` or a `Replaces` draft) is judged against the planned transition (edit set, rule
+  drafts, PADRs), never the files Development has yet to write: `P1` where a changed clause, citation or consumer is
+  left contradicting or undeclared, `P2` where the superseded decision's recorded drivers are left unanswered, `P3`
+  with `Decision needed:` where only the user's tradeoff choice remains (`challenger-01` #5, #6, #10).
+  `review-loop.md` section 3 holds it in its Planning `P1` cell plus one sentence below the table.
 - **PD-5 Tradeoff question**: when two viable options diverge so that the one cheaper now is worse on a direction axis
-  with evidence, the runner asks the user in the step 4 round (immediate cost, later cost, reversibility, affected
-  rules, one recommendation) and decides neither way alone. "Better" in divergence routing means winning on an axis
-  with evidence and failing no agreed acceptance criterion; a better divergence that costs more now or loses on
-  another axis goes to this question.
+  with evidence, and the proposal's stated drivers and the user's settled decisions do not rank them, the runner asks
+  the user in the step 4 round with a question titled `Direction tradeoff: <subject>` (immediate cost, later cost,
+  reversibility, affected rules, one recommendation); when they rank them, it records a Planning decision naming the
+  deciding driver (`challenger-01` #8, #11). "Better" in divergence routing means meeting the goal, a success outcome
+  or a settled decision better, or winning on an axis, with evidence and no failed acceptance criterion
+  (`challenger-01` #7); an unblocked better divergence the tradeoff rule does not catch stays a Planning decision.
+  This supersedes in part `ADR-brief-only-moonshot-subagent` (`challenger-01` #1); who may answer the question under
+  `plan-accept = "auto"` is question q2.
 - **PD-6 Minimal and target options**: when Planning compares options at `high`, or skips `moonshot` at `medium` or
-  `high`, and an axis is at stake, the runner's own compared options include the minimal change and the
-  target-structure option, labelled as its own. `moonshot.md` and its isolation stay untouched.
-- **PD-7 Tests pin both directions**: existing guidance tests gain tokens for both sides of challenger item 1, the
-  declared-supersession severity, the axes, the evidence rule and the tradeoff question, so neither direction can be
-  dropped silently. No new harness.
+  `high`, and an axis is at stake with evidence, the runner's own compared options include the minimal change and the
+  target-structure option, labelled as its own (`challenger-01` #14). `moonshot.md` and its isolation stay untouched.
+- **PD-7 Tests pin both directions**: `test_role_contracts.py` pins both sides of challenger item 1 and its citation
+  of `direction-axes.md`; `test_effort_procedure.py` the declared-supersession severity;
+  `test_planning_citation_guidance.py` the axes, evidence rule, routing, `Direction tradeoff:` question and options;
+  `test_review_fanout_guidance.py` keeps the lens sets; `test_writing_guidance.py` and `test_deep_research.py` the
+  docs and discovery additions. No new harness (`challenger-01` #12).
 - **PD-8 No effort change**: `effort.md.jinja` stays unchanged (Q4).
 - **PD-9 Plain-word docs and discovery wording**: `decision-writing.md` adds, beside its pinned sentences
   (`test_decision_template.py:37-40`), recurring cost or lock-in to Context, a reversibility / coherence / recurring
@@ -172,7 +184,7 @@ deliberate revisions and surfaces direction tradeoffs instead of settling them s
 | Leaf | Files | Tests |
 | --- | --- | --- |
 | spec role and severity | `roles/challenger.md`, `skills/spec/references/review-loop.md`, `skills/spec/references/lens-fan-out.md` | `test_role_contracts.py`, `test_effort_procedure.py`, `test_review_fanout_guidance.py` |
-| spec planning | `skills/spec/references/planning.md` | `test_record_gaps_procedure.py` or `test_planning_citation_guidance.py`, `test_bundle_budgets.py` (unchanged, must pass) |
+| spec planning | `skills/spec/references/planning.md`, new `skills/spec/references/direction-axes.md`, its link in `skills/spec/SKILL.md.jinja` | `test_planning_citation_guidance.py`, `test_bundle_budgets.py` (unchanged, must pass) |
 | docs | `instructions/decision-writing.md` | `test_writing_guidance.py`, `test_decision_template.py` |
 | deep-research | `skills/discovery/SKILL.md`, `skills/discovery/roles/idea-challenger.md` | `test_deep_research.py` |
 
@@ -180,17 +192,20 @@ Spec paths are under `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/`
 `packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/`, deep-research under
 `packages/devkit-catalog/src/devkit_catalog/deep_research/bundle/`. No Python under
 `packages/devkit-spec/src/devkit_spec/features/` parses challenger items, lens names or severity text (`scout-01`).
+The Living Spec reconciliation adds the "Superseded in part by" line to `ADR-brief-only-moonshot-subagent` after
+handoff promotes the PADR.
 
 ### 4.3 Non-Goals
 
 - **No relaxation of implementation scope discipline**: Development still implements no Non-Goal and no unrequested
   or speculative scope (`packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/AGENTS.md.jinja:39-40`) and adds no
   unused placeholder command (`CAP-HARN-command-design`). Direction debates belong in discovery and Planning.
-- **No inflation of small proposals**: no multi-option matrix or rewrite where no axis is at stake with evidence.
+- **No inflation of small proposals**: no multi-option matrix, rewrite or tradeoff question where no axis is at stake
+  with evidence.
 - **No change to `moonshot`**: `moonshot.md`, its brief-only isolation, host matrix and the ban on impersonation
   (`ADR-brief-only-moonshot-subagent`, `ADR-moonshot-design-plus-ideas`) stay.
 - **No runtime change**: no CLI flag, envelope field, severity parsing or mechanical rule.
-- **No edits to accepted ADRs**: the PADR supersedes nothing.
+- **No rewrite of accepted ADRs**: `ADR-brief-only-moonshot-subagent` gains only its "Superseded in part by" line.
 
 ### 4.4 Authoring, projection and verification
 

@@ -75,7 +75,7 @@ finding.
 
 | # | Divergence | Class | Route |
 | --- | --- | --- | --- |
-| 1 | One shared rubric that the spec-bundle prompts (challenger, divergence routing, option comparison) reference | genuinely better, no rule blocks | Planning decision PD-2: `planning.md` owns the three direction axes; `challenger.md` attacks them by name |
+| 1 | One shared rubric that the spec-bundle prompts (challenger, divergence routing, option comparison) reference | genuinely better, no rule blocks | Planning decision PD-2: one spec reference (`direction-axes.md`) owns the three direction axes; `planning.md` and `challenger.md` cite it |
 | 2 | The same single rubric shared across the docs and deep-research bundles | rule-forced: the deep-research bundle must be self-contained and cite no document ID (`test_deep_research.py:114-121`), and decision-writing is the sole owner of ADR writing wording (`CAP-DOCS-docs-bundle` §3) | Question q1 (keep the rule / one-off exception / ADR revision candidate) |
 | 3 | Evidence rule: a structural argument counts only with something observable now | genuinely better, no rule blocks | Planning decision PD-3 (replaces the vaguer "grounded driver") |
 | 4 | Reversibility tiers 0/1/2 with planner-proposed tier and critic override | lacked context: `activity-effort` already scales Planning by reversibility (`effort.md.jinja:11-13`) and the evidence rule keeps Tier 0 lean | count only |
