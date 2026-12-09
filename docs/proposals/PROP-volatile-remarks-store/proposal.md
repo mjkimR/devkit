@@ -135,14 +135,20 @@ file that does not parse, lacks a field, declares `id` or holds conflict markers
 ### 3.3 Commands
 
 ```text
-devkit docs remarks add AREA --kind KIND --target ID... [--anchor PATH]... [--tracked-by ID] [--valid-while TEXT] --body TEXT [--slug SLUG] [--namespace NAME]
+devkit docs remarks add AREA --kind KIND --target ID... --slug SLUG --body TEXT [--anchor PATH]... [--tracked-by ID] [--valid-while TEXT] [--namespace NAME]
 devkit docs remarks list [AREA] [--kind KIND] [--signal SIGNAL] [--namespace NAME | --all-namespaces] [--format text|json]
+devkit docs remarks renew REMARK-ID... [--dry-run] [--format text|json]
+devkit docs area AREA [--with-remarks]
+# only under q1 option (a):
 devkit docs remarks scrub AREA [--signal SIGNAL] [--output PATH] [--namespace NAME | --all-namespaces]
 devkit docs remarks apply --file PATH [--dry-run] [--format text|json]
-devkit docs area AREA [--with-remarks]
 ```
 
-- `scrub` writes one review sheet for the area (default `.devkit/transient/docs/remarks/<area>.md`) with each remark's
+- `add` writes under `--namespace`, else the one namespace holding every document that carries the area (historical
+  included), else `docs/`, and refuses a slug its area already holds in any docs root (`REMARK_INPUT_INVALID`).
+- `renew` resolves the named remark IDs across every docs root, refreshes their anchor digests and counts the
+  re-verification; a remark is edited, moved or resolved by an authored change of its file.
+- Under q1 option (a), `scrub` writes one review sheet for the area (default `.devkit/transient/docs/remarks/<area>.md`) with each remark's
   fields, signals, file digest, an action line (`keep`, `renew`, `resolve: <reason>`, `update`) and its body. The
   human edits it in any editor and runs `apply --file <sheet>`.
 - `apply` takes the sheet or a JSON list of operations (`add` with a required `slug`; `update`, `renew` and
@@ -155,7 +161,8 @@ devkit docs area AREA [--with-remarks]
 
 ### 3.4 Explicit Non-Goals
 
-- **No automatic resolution**: signals never modify, move or delete a remark; only an explicit `resolve` does.
+- **No automatic resolution**: signals never modify, move or delete a remark; only an authored deletion (or, under q1
+  option (a), an `apply` `resolve`) does.
 - **No Living Spec writes**: `devkit docs remarks` writes remark files and the scrub sheet only.
 - **No Git reads** in any remark command or the remark layer.
 - **No viewer rendering**: `packages/devkit-viewer/` stays excluded; `ADR-viewer-reduction`
@@ -195,9 +202,9 @@ devkit docs area AREA [--with-remarks]
    stays read-only, so `ADR-archive-moves-by-author` keeps its decision. The `evidence` to `remarks` edge supersedes in
    part the no-new-edge clause of `ADR-area-rollup`, which gains a pointer line (`PADR-volatile-remark-store`,
    challenger-01 #1).
-5. **One input compiler**: the draft's `batch` command became `apply --file`, which reads the review sheet or JSON
+5. **One input compiler** (q1 option (a) only): the draft's `batch` command became `apply --file`, which reads the review sheet or JSON
    operations; `--file PATH` follows the `devkit workflow envelope commit --file` precedent.
-6. **Stale-input refusal and partial failure** (moonshot, adopted; challenger-01 #5): each sheet entry and each JSON
+6. **Stale-input refusal and partial failure** (q1 option (a) only; moonshot, adopted; challenger-01 #5): each sheet entry and each JSON
    operation but `add` carries the remark file's digest, and a JSON `add` names a slug unique in its area; `apply` holds
    the workspace lock `.devkit/transient/docs/remarks.lock` from validation to the last write, refuses the whole input
    when any entry is stale, and on a write failure partway reports the applied operations and exits 1 with
@@ -225,11 +232,12 @@ devkit docs area AREA [--with-remarks]
 12. **Interaction with concurrent Planning**: `PROP-area-blockers-overlay` also appends a summary key, lines and a JSON
     key to `devkit docs area`; whichever lands second appends after the first. `PROP-viewer-area-status-view` can
     request `--with-remarks` later because the layer starts no Git (`MAT-volatile-remarks-store-evidence` section 4).
-13. **Wave order**: store, `add` and `list` first; signals, `area --with-remarks` and the hygiene extension second;
-    `scrub` and `apply` third.
-14. **Docs root and area moves** (challenger-01 #6, #7; challenger-02 #6, #7): `add` writes under `--namespace`, else
-    the namespace holding every current document of the area, else `docs/`; every reader reads the remarks of all
-    selected namespaces. A remark whose directory area no indexed document carries reports `area-unknown` with a
+13. **Wave order**: store, `add`, `list` and `renew` first; signals, `area --with-remarks` and the hygiene extension
+    second; under q1 option (a), `scrub` and `apply` third (option (c) leaves two waves, size M).
+14. **Docs root and area moves** (challenger-01 #6, #7; challenger-02 #6, #7; challenger-03 #2, #4): `add` writes
+    under `--namespace`, else the one namespace holding every document that carries the area, historical included,
+    else `docs/`; commands taking an `AREA` read the remarks of all selected namespaces, and commands naming remark IDs
+    and the hygiene extension read every docs root; slugs are unique per area across docs roots. A remark whose directory area no indexed document carries reports `area-unknown` with a
     `[FIX]` naming the move of its file into the new area's directory; `DOCS_AREA_UNKNOWN` applies only to `add`, and
     `list`, `scrub`, `renew` and `apply` keep working on such remarks.
 15. **Invalid remark files** (challenger-01 #8): every reader skips an invalid remark with a `REMARK_INVALID` warning
@@ -240,14 +248,17 @@ devkit docs area AREA [--with-remarks]
     statement verbatim.
 18. **Renamed exclusions rule** (challenger-02 #9): **Index exclusions** replaces **Exclusions**; the two contract
     markers citing `CAP-DOCS-document-model#exclusions` in the devkit-docs index tests move to the new ID.
-19. **q1-dependent drafts** (challenger-02 #8): every draft that depends on q1 is marked, and `target-docs.md` writes
-    the option (c) variant beside them, in which remarks are resolved by authored deletion and q2 is moot.
+19. **q1-dependent drafts** (challenger-02 #8, challenger-03 #1): `target-docs.md` drafts the recommended option (c)
+    as the base capability, Section 4 included, and lists every replacement and addition option (a) brings, so either
+    answer folds without leftover clauses; q2 applies only under (a).
+20. **Required slug** (challenger-03 #3): `add` requires `--slug`; a slug already held by a remark of the area is
+    `REMARK_INPUT_INVALID`.
 
 ### 3.7 Open questions (asked in this Planning round)
 
-- **q1, human scrub path**: (a) exported review sheet applied by `apply` (drafted in `target-docs.md`), (b) an
+- **q1, human scrub path**: (a) exported review sheet applied by `apply` (drafted as the option (a) changes in `target-docs.md`), (b) an
   interactive `$EDITOR` buffer as a one-off exception to `CAP-CLI-agent-cli-toolkit`'s no-prompt boundary, or (c)
-  no scrub or apply now: ship `add`, `list`, a `renew REMARK-ID...` command and the signals, with remarks edited or
+  no scrub or apply now (drafted as the base capability): ship `add`, `list`, a `renew REMARK-ID...` command and the signals, with remarks edited or
   deleted by hand, deferring scrub and apply until a scrub over many remarks is reported (recommended: no remark
   exists yet, so the sheet grammar and compiler have no observed need; challenger-01 #10).
 - **q2, resolve semantics** (moot under q1 option (c), where an authored deletion resolves a remark): delete the

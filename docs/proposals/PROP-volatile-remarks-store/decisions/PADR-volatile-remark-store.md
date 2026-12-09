@@ -46,7 +46,7 @@ Living Spec document read-only.
 
 - Each remark is one id-less Markdown file at `<docs-root>/remarks/<area>/<remark-id>.md`. → CAP-DOCS-volatile-remarks (new) the **Remark location** draft and the **Remark identity** draft (MUST)
 - Remark files are never documents. → `CAP-DOCS-document-model` the **Index exclusions** draft (MUST)
-- Only `devkit docs remarks add` and `apply` write remark files; `scrub` writes only its sheet (pending q1: under its option (c), `add` and `renew` write, and remarks are resolved by authored deletion). → CAP-DOCS-volatile-remarks (new) the **Remark writes** draft (MUST)
+- Only `devkit docs remarks add` and `renew` write remark files, and a remark is resolved by an authored deletion (pending q1: under its option (a), `apply` writes and resolves too and `scrub` writes only its sheet). → CAP-DOCS-volatile-remarks (new) the **Remark writes** draft (MUST)
 - Drift compares recorded anchor digests (CRLF normalized for text) with current file content; no Git read. → CAP-DOCS-volatile-remarks (new) the **Remark signals** draft (MUST)
 - Signals never block and never change a remark. → CAP-DOCS-volatile-remarks (new) the **Signals never block** draft (MUST)
 - The area rollup reads remarks only under `--with-remarks`. → `CAP-DOCS-document-lookup` the **Area remarks** draft (MUST)
@@ -68,5 +68,5 @@ part of it.
 
 ## 6. Confirmation
 
-Contract tests on the remark sentinels, JSON keys and review sheet round trip; a test that the index ignores files under
+Contract tests on the remark sentinels and JSON keys (and the review sheet round trip under q1 option (a)); a test that the index ignores files under
 `remarks/`; a digest test with CRLF and LF copies of one text file; `RULE-architecture` for the `remarks` feature and its edges; the restating rules of Decision Outcome.

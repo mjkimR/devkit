@@ -24,9 +24,10 @@ it is accepted, its capability rule drafts included. It represents a hypothesis 
 implementation. Upon handoff, it is copied into specs/ to serve as a baseline for plan.md boundaries and reconcile.md
 targets.
 
-Rules marked "(pending q1)" are drafted for q1 option (a), the exported sheet, so that option stays decidable; under
-the recommended option (c) the "Variant under q1 option (c)" list after the drafts replaces them (open question q1 in
-the proposal, section 3.7). Rules marked "(pending q2)" are drafted with q2's recommended option.
+The CAP-DOCS-volatile-remarks drafts are written for the recommended q1 option (c): `add`, `list`, `renew` and the
+signals, with remarks resolved by authored deletion. The list "Changes under q1 option (a)" after them states every
+replacement and addition the exported sheet would bring; q2 applies only there (open questions in the proposal,
+section 3.7).
 
 ---
 
@@ -34,7 +35,7 @@ the proposal, section 3.7). Rules marked "(pending q2)" are drafted with q2's re
 
 ### New CAP-DOCS-volatile-remarks (area `documents`, status `active` on landing)
 
-Summary: defines the volatile remark store and `devkit docs remarks add|list|scrub|apply`: one id-less Markdown file
+Summary: defines the volatile remark store and `devkit docs remarks add|list|renew` (plus `scrub|apply` under q1 option (a)): one id-less Markdown file
 per transient situational fact under a docs root's `remarks/<area>/`, outside the document index, with non-blocking
 signals. `entrypoints`: the remarks feature CLI module and its hygiene extension
 (`packages/devkit-docs/src/devkit_docs/features/remarks/`, created by Development). `usecases`:
@@ -43,7 +44,7 @@ signals. `entrypoints`: the remarks feature CLI module and its hygiene extension
 Scope (section 2): in scope the store, the commands, the signals and the `docs-remarks` hygiene extension; out of
 scope Living Spec document writes, Git reads, viewer rendering and automatic resolution.
 
-Section 3 rule drafts:
+Section 3 rule drafts (base: q1 option (c), recommended):
 
 1. **Remark admission**: a volatile remark MUST record a non-actionable situational fact about current behaviour: a
    caveat, an unverified host or environment, a diagnostic hint or a boundary warning. A fact with a next action
@@ -54,100 +55,100 @@ Section 3 rule drafts:
    `<docs-root>` is `docs/` or `docs/packages/<name>/` and `<area>` is the lower-cased area name; the directory is the
    remark's only area statement.
 3. **Remark docs root**: `add` MUST write under the docs root of the namespace `--namespace NAME` names, else of the
-   namespace holding every current document of the area, else `docs/`; every reader (`list`, `scrub`, `apply`,
-   `area --with-remarks`, the hygiene extension) MUST read the remarks of every selected namespace
-   (`--namespace NAME`, `--all-namespaces`, else the current directory's, as `CAP-DOCS-document-lookup#area-rollup`
-   selects; the hygiene extension reads every namespace).
-4. **Remark identity**: a remark ID MUST be `<UTC timestamp YYYYMMDDTHHMMSSZ>-<8 lower-case hex>-<slug>`, its file
-   stem, its slug MUST be unique among the remarks of its area directory, and its frontmatter MUST NOT declare `id` or
-   `reconcile_id`.
-5. **Remark fields**: the frontmatter MUST hold `kind` (`caveat`, `unverified`, `diagnostic` or `boundary`),
+   one namespace holding every indexed document that carries the area, historical ones included, else `docs/`.
+4. **Remark selection**: `list`, `area --with-remarks` and every other command taking an `AREA` MUST read the remarks
+   of every selected namespace (`--namespace NAME`, `--all-namespaces`, else the current directory's, as
+   `CAP-DOCS-document-lookup#area-rollup` selects); a command naming remark IDs and the hygiene extension MUST read
+   the remarks of every docs root of the workspace.
+5. **Remark identity**: a remark ID MUST be `<UTC timestamp YYYYMMDDTHHMMSSZ>-<8 lower-case hex>-<slug>`, its file
+   stem; its slug MUST be unique among the remarks of its area across every docs root; its frontmatter MUST NOT
+   declare `id` or `reconcile_id`.
+6. **Remark fields**: the frontmatter MUST hold `kind` (`caveat`, `unverified`, `diagnostic` or `boundary`),
    `targets` (one or more document or rule IDs), `anchors` (zero or more `{path, digest}`), `renewals` (an integer,
    starting at `0`) and `created_at`, and MAY hold `valid_while` (one line) and `tracked_by` (one document ID); the
    body is the remark text.
-6. **Anchor digests**: an anchor path MUST name a regular file that, after resolving symbolic links, lies inside the
+7. **Anchor digests**: an anchor path MUST name a regular file that, after resolving symbolic links, lies inside the
    workspace, outside `.git/` and `.devkit/transient/`, and is not named `.env` or `.env.*`; its digest MUST be
    `sha256:<hex>` of the file's content with each CRLF replaced by LF when the content decodes as UTF-8, else of its
    bytes.
-7. **Remark writes** (pending q1): only `add` and `apply` MUST write remark files, each through an atomic replace while
-   holding the workspace lock `.devkit/transient/docs/remarks.lock` from validation to the last write; `scrub` MUST
-   write only its sheet. Remark commands MUST NOT write, move or delete a document, read Git or create a Git ref.
-8. **Add**: WHEN `devkit docs remarks add AREA --kind KIND --target ID... [--anchor PATH]... [--tracked-by ID]
-   [--valid-while TEXT] --body TEXT [--slug SLUG] [--namespace NAME]` runs, it MUST validate every input as the **Write
+8. **Remark writes**: only `add` and `renew` MUST write remark files, each through an atomic replace while holding the
+   workspace lock `.devkit/transient/docs/remarks.lock` from validation to the last write. Remark commands MUST NOT
+   delete a remark, write, move or delete a document, read Git or create a Git ref.
+9. **Add**: WHEN `devkit docs remarks add AREA --kind KIND --target ID... --slug SLUG --body TEXT [--anchor PATH]...
+   [--tracked-by ID] [--valid-while TEXT] [--namespace NAME]` runs, it MUST validate every input as the **Write
    validation** rule requires, record each anchor's digest and print `[REMARK_ADDED: <remark-id> area= path=]`.
-9. **Write validation** (pending q1): IF the area of an `add` (the command or a JSON `add` operation) is carried by no
-   indexed document (`CAP-DOCS-document-lookup#unknown-area`), THEN it MUST write nothing and exit `2` with
-   `DOCS_AREA_UNKNOWN`; IF a target or `tracked_by` ID resolves to no document or rule, an anchor fails the **Anchor
-   digests** rule, or a kind or field is invalid, THEN `add` and `apply` MUST write nothing and exit `2` with
-   `REMARK_INPUT_INVALID` naming every failing input. Backticked IDs in the body MUST NOT be validated at write; they
-   surface only as the `unresolved` signal. Operations on an existing remark MUST NOT require its area to be known.
-10. **Remark reads**: IF a `*.md` file under a remark directory does not parse, lacks a required field, declares `id`
+10. **Renew**: WHEN `devkit docs remarks renew REMARK-ID... [--dry-run]` runs, it MUST replace each named remark's
+    anchor digests with their current digests, add `1` to `renewals`, write a handed-off `PROP-<slug>` reference as its
+    `SPEC-<slug>` (the **Handed-off proposal IDs** draft) and print `[REMARK_RENEWED: <remark-id> renewals= path=]`
+    per remark (`dry_run=yes` and no write under `--dry-run`); `renewals` counts re-verifications.
+11. **Write validation**: IF the area of an `add` is carried by no indexed document
+    (`CAP-DOCS-document-lookup#unknown-area`), THEN it MUST write nothing and exit `2` with `DOCS_AREA_UNKNOWN`; IF a
+    target or `tracked_by` ID resolves to no document or rule, an anchor fails the **Anchor digests** rule, a kind or
+    field is invalid, an `add` slug is already held by a remark of its area, or a `renew` ID names no valid remark,
+    THEN the command MUST write nothing and exit `2` with `REMARK_INPUT_INVALID` naming every failing input.
+    Backticked IDs in the body MUST NOT be validated at write; they surface only as the `unresolved` signal. A
+    `renew` MUST NOT require the remark's area to be known.
+12. **Remark reads**: IF a `*.md` file under a remark directory does not parse, lacks a required field, declares `id`
     or `reconcile_id`, or holds merge-conflict markers, THEN every reader MUST skip it with one `REMARK_INVALID`
-    warning naming the file, and `apply` MUST refuse an operation on it.
-11. **List**: WHEN `devkit docs remarks list [AREA] [--kind KIND] [--signal SIGNAL]` runs, it MUST print one
-    `[REMARK: <remark-id> area= kind= targets= signals= renewals= path=]` per matching remark of the selected
-    namespaces in area, then ID order, or `[OK: remarks=0]` when none match; an `AREA` carried only by a remark
-    directory is valid.
-12. **Remark signals**: evaluating a remark MUST compute, from the document index and the anchor files only:
+    warning naming the file, and a write naming it MUST be refused with `REMARK_INPUT_INVALID`.
+13. **List**: WHEN `devkit docs remarks list [AREA] [--kind KIND] [--signal SIGNAL]` runs, it MUST print one
+    `[REMARK: <remark-id> area= kind= targets= signals= renewals= path=]` per matching remark in area, then ID order,
+    or `[OK: remarks=0]` when none match; an `AREA` carried only by a remark directory is valid.
+14. **Remark signals**: evaluating a remark MUST compute, from the document index and the anchor files only:
     `drifted` when an anchor's current digest differs from its recorded digest or the file is missing;
     `target-settled` when a target document, or the document of a target rule, is historical
     (`CAP-DOCS-document-model#historical-documents`, `CAP-DOCS-document-model#terminal-statuses`) or superseded;
     `issue-closed` when the `tracked_by` document is historical; `unresolved` when a target, `tracked_by` or backticked
     body ID resolves to no document or rule; `area-unknown` when no indexed document carries the remark directory's
     area, its `[FIX]` naming a move of the remark file into the new area's directory; and `promotion-candidate` when
-    the remark was renewed `3` or more times.
-13. **Handed-off proposal IDs**: a remark ID reference `PROP-<slug>` whose proposal was handed off MUST resolve to the
-    only `SPEC-<slug>` by the same mapping `RULE-document-reference` applies, and a write of the remark (pending q1:
-    `update` or `renew`) MUST write the `SPEC-<slug>` form.
-14. **Signals never block**: signals MUST NOT change any exit code, also under `--strict`, and MUST NOT modify, move or
+    the remark was renewed `3` or more times (a provisional threshold).
+15. **Handed-off proposal IDs**: a remark ID reference `PROP-<slug>` whose proposal was handed off MUST resolve to the
+    only `SPEC-<slug>` by the same mapping `RULE-document-reference` applies.
+16. **Signals never block**: signals MUST NOT change any exit code, also under `--strict`, and MUST NOT modify, move or
     delete a remark.
-15. **Scrub sheet** (pending q1): WHEN `devkit docs remarks scrub AREA [--signal SIGNAL] [--output PATH]` runs, it MUST
-    write one Markdown review sheet holding each matching remark of the selected namespaces with its ID, fields,
-    signals, the digest of its file, an action line `keep`, `renew`, `resolve: <reason>` or `update`, and its body, to
-    `PATH` or `.devkit/transient/docs/remarks/<area>.md`, print `[REMARK_SHEET: <area> remarks= path=]`, and change no
-    remark; an `AREA` carried only by a remark directory is valid.
-16. **Apply** (pending q1): WHEN `devkit docs remarks apply --file PATH [--dry-run]` runs on a review sheet or a JSON
-    list of operations (`add` with a required `slug`; `update`, `renew` and `resolve`, each carrying the remark file's
-    expected digest), it MUST validate the whole input before writing any file and then apply each operation, printing
-    one `[REMARK_ADDED: ...]`, `[REMARK_UPDATED: ...]`, `[REMARK_RENEWED: ...]`, `[REMARK_RESOLVED: <remark-id>
-    reason=]` or `[REMARK_KEPT: ...]` per remark; under `--dry-run` it MUST print the same lines with `dry_run=yes`
-    and write nothing.
-17. **Stale input** (pending q1): IF an entry's expected digest differs from the remark file's current digest, its
-    remark no longer exists, or an `add` names a slug its area directory already holds, THEN `apply` MUST write nothing
-    and exit `2` with `REMARK_INPUT_STALE` naming every stale entry.
-18. **Partial apply** (pending q1): IF a write fails after an earlier write of the same run succeeded, THEN `apply` MUST
-    stop, print the sentinels of the operations already applied, and exit `1` with `REMARK_APPLY_FAILED` naming the
-    failed operation; a rerun of the same input then reports every applied entry, `add` included, as stale and
-    changes nothing.
-19. **Renew** (pending q1): a renew MUST replace each anchor's recorded digest with its current digest and add `1` to
-    `renewals`; `renewals` counts re-verifications and the promotion threshold `3` is provisional.
-20. **Resolve** (pending q1, pending q2): a `resolve` operation MUST require a non-empty reason, delete the remark file
-    and print the reason in `REMARK_RESOLVED` for the commit message; other remark commands MUST NOT delete a remark.
-21. **Remark hygiene**: devkit-docs MUST register the `devkit.hygiene` extension `docs-remarks`, which reports one
-    `REMARK_SIGNAL` notice per signal of every remark of every namespace and one `REMARK_INVALID` warning per invalid
-    remark file (`CAP-GOV-evaluation-lifecycle`); `REMARK_SIGNAL` is a `NOTICE` and never changes the exit code, also
-    under `--strict`.
+17. **Authored resolution**: a remark MUST be edited, moved or resolved only by an authored change of its file, a
+    deletion resolving it, committed by its author.
+18. **Remark hygiene**: devkit-docs MUST register the `devkit.hygiene` extension `docs-remarks`, which reports one
+    `REMARK_SIGNAL` notice per signal of every remark and one `REMARK_INVALID` warning per invalid remark file
+    (`CAP-GOV-evaluation-lifecycle`); `REMARK_SIGNAL` is a `NOTICE` and never changes the exit code, also under
+    `--strict`.
 
-Variant under q1 option (c), replacing the drafts marked "(pending q1)" (q2 is then moot):
+Section 4 (base): the sentinels above; JSON keys for `add` (`id`, `area`, `path`), `renew` (`remarks`: `id`,
+`renewals`, `path`, `dry_run`) and `list` (`remarks`: `id`, `area`, `kind`, `targets`, `anchors`, `signals`,
+`renewals`, `valid_while`, `tracked_by`, `path`); exit codes `0`, `1` for warnings under `--strict`, `2` for
+`DOCS_AREA_UNKNOWN`, `REMARK_INPUT_INVALID` and argument errors; error codes `REMARK_INPUT_INVALID` (`ERROR`),
+`REMARK_INVALID` (`WARNING`), `REMARK_SIGNAL` (`NOTICE`).
 
-- Drafts 15 to 18 are removed, and draft 7 reads: only `add` and `renew` MUST write remark files, under the same
-  atomic replace and workspace lock; remark commands MUST NOT write, move or delete a document, read Git or create a
-  Git ref. Drafts 9 and 13 name `add` and `renew` in place of `apply`, `update` and `renew` operations.
-- Draft 19 becomes **Renew command**: WHEN `devkit docs remarks renew REMARK-ID... [--dry-run]` runs, it MUST replace
-  each named remark's anchor digests with their current digests, add `1` to `renewals` and print
-  `[REMARK_RENEWED: <remark-id> renewals= path=]` per remark, writing nothing when any ID names no valid remark
-  (`REMARK_INPUT_INVALID`, exit `2`); `renewals` counts re-verifications and the threshold `3` is provisional.
-- Draft 20 becomes **Hand resolution**: a remark MUST be resolved or edited only by an authored change of its file
-  (deletion or edit committed by its author); remark commands MUST NOT delete a remark or rewrite its body.
+Changes under q1 option (a), the exported sheet (pending q1; q2 applies only here):
 
-
-Section 4: the sentinels above; JSON keys for `list` (`remarks`: `id`, `area`, `kind`, `targets`, `anchors`,
-`signals`, `renewals`, `valid_while`, `tracked_by`, `path`), `apply` (`operations`: `op`, `id`, `path`, `reason`,
-`dry_run`) and `scrub` (`area`, `remarks`, `path`); exit codes `0`, `1` for `REMARK_APPLY_FAILED` and for warnings
-under `--strict`, `2` for `DOCS_AREA_UNKNOWN`, `REMARK_INPUT_INVALID`, `REMARK_INPUT_STALE` and argument errors; error
-codes `REMARK_INPUT_INVALID`, `REMARK_INPUT_STALE`, `REMARK_APPLY_FAILED` (`ERROR`), `REMARK_INVALID` (`WARNING`),
-`REMARK_SIGNAL` (`NOTICE`); the review sheet grammar (one entry per remark, opened by an HTML comment naming the remark
-ID and file digest, followed by the action line and the body).
+- Draft 8 reads: only `add`, `renew` and `apply` MUST write remark files, under the same atomic replace and workspace
+  lock, and `scrub` MUST write only its sheet; remark commands other than an `apply` `resolve` operation MUST NOT
+  delete a remark, and remark commands MUST NOT write, move or delete a document, read Git or create a Git ref.
+- Draft 17 reads: a remark MUST be resolved by an `apply` `resolve` operation or an authored deletion of its file.
+- New **Scrub sheet**: WHEN `devkit docs remarks scrub AREA [--signal SIGNAL] [--output PATH]` runs, it MUST write one
+  Markdown review sheet holding each matching remark with its ID, fields, signals, the digest of its file, an action
+  line `keep`, `renew`, `resolve: <reason>` or `update`, and its body, to `PATH` or
+  `.devkit/transient/docs/remarks/<area>.md`, print `[REMARK_SHEET: <area> remarks= path=]`, and change no remark.
+- New **Apply**: WHEN `devkit docs remarks apply --file PATH [--dry-run]` runs on a review sheet or a JSON list of
+  operations (`add` with a required `slug` and an optional `namespace`; `update`, `renew` and `resolve`, each carrying
+  the remark file's expected digest), it MUST validate the whole input as the **Write validation** draft requires
+  before writing any file and then apply each operation, printing one `[REMARK_ADDED: ...]`, `[REMARK_UPDATED: ...]`,
+  `[REMARK_RENEWED: ...]`, `[REMARK_RESOLVED: <remark-id> reason=]` or `[REMARK_KEPT: ...]` per remark; under
+  `--dry-run` it MUST print the same lines with `dry_run=yes` and write nothing. An `update` or `renew` MUST write a
+  handed-off `PROP-<slug>` reference as its `SPEC-<slug>`.
+- New **Stale input**: IF an entry's expected digest differs from the remark file's current digest, its remark no
+  longer exists, or an `add` names a slug its area already holds, THEN `apply` MUST write nothing and exit `2` with
+  `REMARK_INPUT_STALE` naming every stale entry.
+- New **Partial apply**: IF a write fails after an earlier write of the same run succeeded, THEN `apply` MUST stop,
+  print the sentinels of the operations already applied, and exit `1` with `REMARK_APPLY_FAILED` naming the failed
+  operation; a rerun of the same input then reports every applied entry, `add` included, as stale and changes
+  nothing.
+- New **Resolve** (pending q2): a `resolve` operation MUST require a non-empty reason, delete the remark file and print
+  the reason in `REMARK_RESOLVED` for the commit message.
+- Section 4 adds JSON keys for `apply` (`operations`: `op`, `id`, `path`, `reason`, `dry_run`) and `scrub` (`area`,
+  `remarks`, `path`); exit `1` for `REMARK_APPLY_FAILED` and `2` for `REMARK_INPUT_STALE`; error codes
+  `REMARK_INPUT_STALE` and `REMARK_APPLY_FAILED` (`ERROR`); the review sheet grammar (one entry per remark, opened by an
+  HTML comment naming the remark ID and file digest, followed by the action line and the body).
 
 ### `CAP-DOCS-document-lookup`
 
