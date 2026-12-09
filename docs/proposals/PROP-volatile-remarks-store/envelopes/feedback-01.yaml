@@ -1,0 +1,10 @@
+kind: feedback
+stage: collect-feedback
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-09T06:22:26.367700Z'
+status: completed
+summary: 'Swept this Planning run (scouts, moonshot, four challenger rounds, proposal edits): no new observation; the missing target-docs scaffold for an existing proposal is the dismissed FB-target-docs-not-scaffoldable-after-new with no evidence against its reason'
+findings: []
+checks:
+  swept: PASS recorded=0 duplicates=1

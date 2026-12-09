@@ -1,0 +1,14 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-09T06:32:48.084435Z'
+status: completed
+summary: Developer (worker) self-verification of the reconcile-check-01 fixes on the commit that holds them (03fda392c); reconcile-check-02 recorded the pre-fix head 6f4fa6a9e by mistake. Fixes verified against blockers.py; rules check 0 errors.
+findings: []
+checks:
+  rules: PASS devkit rules check 0 errors
+diff_scope:
+  base: 25105d3505fcfe058a43235ebc20fc6f272498d5
+  head: 03fda392c7355fb4941c0b03a2edc007f7de27ce
+activity_effort: medium

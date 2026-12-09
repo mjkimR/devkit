@@ -1,0 +1,37 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-09T05:54:38.775242Z'
+status: completed
+summary: devkit docs area is read-only, runs no Git by default, and identifies an area by exact case-insensitive frontmatter area; PROP-area-blockers-overlay collides with the remark layer on AREA_SUMMARY keys, text line order and shared owned paths; PROP-viewer-area-status-view does not touch devkit-docs. Two head-pinned cites are stale.
+findings:
+- issue: area options are --with-evidence, --active-work, --namespace, --all-namespaces, --workspace-root, --format; text order AREA_SUMMARY, AREA_CAP, AREA_DOC, AREA_DECISION, AREA_OPS; JSON {area, summary, capabilities, documents, decisions, operations, notices}; default run calls no Git
+  evidence: packages/devkit-docs/src/devkit_docs/features/evidence/cli/area.py:45-61,89-148; packages/devkit-docs/src/devkit_docs/features/evidence/usecases/area.py:131-146,186-209; docs/capabilities/documents/CAP-DOCS-document-lookup.md:231-257,312-340
+  suggested_action: 'Add the remark layer as one more opt-in: summary keys after ops, AREA_REMARK lines after AREA_OPS, a remarks JSON key null without the flag'
+  resolution: open
+- issue: Area identity is the exact, case-insensitive frontmatter area value, not a directory; unknown area exits 2 with DOCS_AREA_UNKNOWN
+  evidence: packages/devkit-docs/src/devkit_docs/features/evidence/usecases/area.py:190-196; docs/capabilities/documents/CAP-DOCS-document-lookup.md:234-237
+  suggested_action: Key the remark store directory by the lower-cased area value and validate it as the rollup does
+  resolution: open
+- issue: PROP-area-blockers-overlay adds --blockers, AREA_BLOCKER lines, blockers= summary key and a blockers JSON key, and owns packages/devkit-docs/src/devkit_docs/, packages/devkit-spec/ and capabilities/documents/; neither proposal fixes the line or key order the second lander must merge
+  evidence: docs/proposals/PROP-area-blockers-overlay/proposal.md:14-23,64-70,90-101
+  suggested_action: Define the remark layer's slot as appended after the existing keys and lines; whichever proposal lands second appends after the first
+  resolution: open
+- issue: PROP-viewer-area-status-view consumes area --format json, excludes devkit-docs, and cannot request Git-starting layers under CAP-VIEW-repository-viewer
+  evidence: docs/proposals/PROP-viewer-area-status-view/proposal.md:4,13-18,43-53; docs/capabilities/viewer/CAP-VIEW-repository-viewer.md:45
+  suggested_action: A remark layer that runs no Git keeps the viewer able to request it later
+  resolution: open
+- issue: 'Inbound refs: CAP-DOCS-document-lookup 98, ADR-area-rollup 7; ADR-area-rollup names the three follow-ups in prose only'
+  evidence: uv run devkit docs refs CAP-DOCS-document-lookup --direction in; docs/decisions/2026-12/20261209-area-rollup.md:43-46,55-56
+  suggested_action: Cite CAP-DOCS-document-lookup#area-rollup style rule IDs in the rule drafts
+  resolution: open
+- issue: 'Head-pinned facts: architecture.toml devkit_docs 92-102 and devkit_spec 118-132 hold; devkit-docs entry points run 19-43; devkit.hygiene group exists and hygiene is --phase, not a profile; config.toml:52 and 28 delivery CAPs hold; CAP-DLV-adaptive-development mentions are at 121,242,336 (not 127,367); CAP-DLV-project-policy local-orchestrated worktrees is rule 6 at 78-80 (not 76); ADR-active-work-overlay partial sentinel 62-64 and 5 s budget 83-85'
+  evidence: .devkit/architecture.toml:92-132; packages/devkit-docs/pyproject.toml:19-43; docs/capabilities/delivery/CAP-DLV-adaptive-development.md:121,242,336; docs/capabilities/delivery/CAP-DLV-project-policy.md:74-80; docs/decisions/2026-12/20261207-active-work-overlay.md:62-64,83-85
+  suggested_action: Correct the stale cites in proposal.md
+  resolution: open
+assumptions:
+- Sibling proposals compared at main and their plan branches (status line differs only)
+unverified_areas:
+- devkit docs area not run; behavior read from source and CAP text
+checks: {}

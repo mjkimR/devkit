@@ -1,0 +1,94 @@
+kind: challenger
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-09T06:05:21.853635Z'
+status: completed
+summary: 'round 1; whole proposal reviewed: 1 P1 (undeclared partial supersession of ADR-area-rollup''s no-new-edge clause), 8 P2 (body quick references, handoff IDs, line-ending digests, apply failure, docs root, area move, malformed reads, signal level), 4 P3; CAP-HARN-command-design and ADR-archive-moves-by-author raise no conflict'
+findings:
+- issue: The design adds the feature edge devkit_docs.features.evidence -> devkit_docs.features.remarks, while accepted ADR-area-rollup's Decision Outcome places the rollup in evidence with no new feature edge; neither the PADR nor target-docs declares a partial supersession
+  evidence: docs/decisions/2026-12/20261209-area-rollup.md:41,43; docs/proposals/PROP-volatile-remarks-store/proposal.md:163-164; docs/proposals/PROP-volatile-remarks-store/target-docs.md:149-151,168-169; docs/proposals/PROP-volatile-remarks-store/decisions/PADR-volatile-remark-store.md:56-57; .devkit/architecture.toml:97-100
+  failure_condition: At handoff the ADR from the PADR and the architecture.toml edge contradict an accepted decision clause with no supersedes link
+  suggested_action: Declare Supersedes in part ADR-area-rollup for the no-new-edge clause in the PADR, or place remark reading so evidence gains no edge and argue it
+  resolution: open
+  severity: P1
+- issue: Remark bodies as quick references make a stale body ID a blocking RULE-document-reference error while the same fact in frontmatter is a non-blocking signal, and make devkit rules fix a second writer of remark files, contradicting the PADR's single-writer outcome, decision 2 and the non-goal (scrub also writes a sheet)
+  evidence: docs/proposals/PROP-volatile-remarks-store/proposal.md:152-153,175-176,190-192; docs/proposals/PROP-volatile-remarks-store/target-docs.md:61-62,80-85,137-140; docs/capabilities/governance/CAP-GOV-spec-rules.md:132-141; docs/capabilities/governance/CAP-GOV-evaluation-lifecycle.md:47
+  failure_condition: Feedback cited in a remark body is deleted in consolidation or a cited proposal is handed off; full-workspace CI fails on an untouched remark
+  suggested_action: Keep body IDs out of quick references and report them through remark signals, or name rules fix and scrub as further writers and state body IDs block
+  resolution: open
+  severity: P2
+- issue: Proposal handoff and rules fix rewrite PROP-<slug> only in indexed documents and quick references, so remark targets and tracked_by naming a proposal go unresolved after handoff and never report issue-closed
+  evidence: docs/capabilities/delivery/CAP-DLV-proposal-handoff.md:210-223; docs/proposals/PROP-volatile-remarks-store/proposal.md:105,125-126,190-192; docs/proposals/PROP-volatile-remarks-store/target-docs.md:74-79
+  failure_condition: 'remarks add --tracked-by PROP-x, then handoff: the remark tracks a dead ID and shows unresolved'
+  suggested_action: Resolve PROP-<slug> to SPEC-<slug> in the remarks feature, extend rules fix, or restrict tracked_by to IDs that survive handoff; state it in the Remark signals draft
+  resolution: open
+  severity: P2
+- issue: Digests of raw bytes drift on checkouts that convert line endings; the repository has no .gitattributes and CI does not run on Windows
+  evidence: docs/proposals/PROP-volatile-remarks-store/target-docs.md:58-59; docs/proposals/PROP-volatile-remarks-store/proposal.md:103,177-179; .github/workflows/ci.yml:34
+  failure_condition: A remark written on macOS and read on a Windows autocrlf checkout shows drifted; renewing there makes it drift everywhere else
+  suggested_action: Digest text files with CRLF normalized to LF, raw bytes otherwise; add the case to the PADR Confirmation
+  resolution: open
+  severity: P2
+- issue: 'Apply''s failure semantics are undefined: no error code or applied-operation report on an IO failure after the first write, the stale-sheet refusal blocks a retry, JSON operations carry no digest so a retry duplicates adds and double-counts renews, and nothing serializes concurrent applies'
+  evidence: docs/proposals/PROP-volatile-remarks-store/target-docs.md:61-62,86-95,103-105; docs/proposals/PROP-volatile-remarks-store/proposal.md:145-146,185-186; packages/devkit-core/src/devkit_core/core/files.py:51-86
+  failure_condition: Disk full or an interrupt halfway through apply; rerunning fails as stale or duplicates operations, and the output never says which completed
+  suggested_action: Specify an IO-failure error with applied-operation sentinels and exit 1; give JSON renew/update/resolve an expected digest or state non-retry-safety; hold file_lock across validate and write
+  resolution: open
+  severity: P2
+- issue: Which docs root add writes to is unspecified (no --namespace), and the remarks/ index exclusion's path set is undefined; reading [tool.docs] in the index walk would inherit DOCS_CONFIG_INVALID
+  evidence: docs/proposals/PROP-volatile-remarks-store/proposal.md:135; docs/proposals/PROP-volatile-remarks-store/target-docs.md:52-54,61-65,126-128; docs/capabilities/documents/CAP-DOCS-namespaces.md:58,76-78; packages/devkit-docs/src/devkit_docs/features/documents/repositories/index.py:64,136-167
+  failure_condition: An agent runs remarks add at a workspace root with registered namespaces and the implementer picks a root arbitrarily; a namespace registration change alters which files the index sees
+  suggested_action: Add --namespace to add and scrub with a rule for areas spanning roots; define the exclusion by path shape docs/remarks/** and docs/packages/*/remarks/**
+  resolution: open
+  severity: P2
+- issue: 'An area move orphans its remarks: the directory is the only area statement and no signal reports a remark directory whose area has no documents'
+  evidence: docs/proposals/PROP-volatile-remarks-store/target-docs.md:52-54,66-69; docs/capabilities/documents/CAP-DOCS-document-model.md:360; docs/proposals/PROP-volatile-remarks-store/proposal.md:121-127
+  failure_condition: After an area rename, area NEW --with-remarks shows none of the area's remarks and they drop out of view silently
+  suggested_action: Add an area-unknown signal or notice for a remark directory whose area matches no document
+  resolution: open
+  severity: P2
+- issue: Reading a malformed remark (broken YAML, missing field, conflict markers) has no contract for list, scrub, apply, area --with-remarks or the hygiene extension
+  evidence: docs/proposals/PROP-volatile-remarks-store/proposal.md:175-176; docs/proposals/PROP-volatile-remarks-store/target-docs.md:66-69,98-99,103-105; docs/proposals/PROP-volatile-remarks-store/materials/20261209-volatile-remarks-store-evidence.md section 3.2
+  failure_condition: One malformed remark makes area --with-remarks or list fail outright or be skipped silently, as each implementer chooses
+  suggested_action: Skip each invalid remark with a REMARK_INVALID warning naming the file, exit unchanged; apply refuses to operate on an invalid remark
+  resolution: open
+  severity: P2
+- issue: The REMARK_SIGNAL advisory level is unspecified; hygiene warnings change the exit code under --strict, which the Signals never block draft forbids
+  evidence: docs/proposals/PROP-volatile-remarks-store/target-docs.md:80-81,98-99; docs/capabilities/governance/CAP-GOV-evaluation-lifecycle.md:47
+  failure_condition: REMARK_SIGNAL emitted as a WARNING makes rules check --phase hygiene --strict fail on a drifted remark
+  suggested_action: State REMARK_SIGNAL is a NOTICE, as DOCS_ADR_TRACE_PLANNED_STALE is
+  resolution: open
+  severity: P2
+- issue: 'Scope is out of proportion to the small evidence: a sheet grammar, scrub export, a two-format apply compiler, stale-sheet fingerprints and JSON operations before any scrub ran, while each remark is one small file a human can edit or git rm; only renew needs a command; q1 lacks a no-command option'
+  evidence: docs/proposals/PROP-volatile-remarks-store/materials/20261209-volatile-remarks-store-evidence.md section 2; docs/proposals/PROP-volatile-remarks-store/proposal.md:57-58,84-85,183-186; docs/proposals/PROP-volatile-remarks-store/target-docs.md:82-93; docs/decisions/2026-12/20261207-archive-moves-by-author.md:22-24,30,52
+  failure_condition: Wave 3 builds permanent CLI contracts no recorded scrub has needed
+  suggested_action: 'Decision needed: add option (c) to q1: ship store, add, list, renew and signals with direct authored edits and deletion, deferring scrub and apply until a scrub over many remarks is reported; otherwise keep wave 3 and record the user''s choice'
+  resolution: open
+  severity: P3
+- issue: 'promotion-candidate measures anchor churn: unrelated edits drift a remark, renew increments renewals, and three renewals trigger promotion; the threshold is unmeasured'
+  evidence: docs/proposals/PROP-volatile-remarks-store/target-docs.md:74-79,94-95; docs/proposals/PROP-volatile-remarks-store/proposal.md:127,187-189
+  failure_condition: A remark anchored to a hot file becomes a promotion candidate within a few unrelated commits
+  suggested_action: Count only drift-free confirmations, or state the signal means re-verified 3 times with a provisional threshold
+  resolution: open
+  severity: P3
+- issue: Anchor validation admits symlinks resolving outside the workspace and secret files such as .env whose digest would be committed
+  evidence: docs/proposals/PROP-volatile-remarks-store/target-docs.md:58-59,66-69
+  failure_condition: add --anchor .env commits a guessable digest of a low-entropy secret; a symlink makes devkit hash a file outside the workspace
+  suggested_action: Resolve symlinks and refuse targets outside the workspace; refuse anchors under dot-directories or .env*
+  resolution: open
+  severity: P3
+- issue: The index exclusion silently de-indexes ID-bearing documents a consumer project keeps under docs/remarks/
+  evidence: docs/proposals/PROP-volatile-remarks-store/target-docs.md:126-128; docs/capabilities/documents/CAP-DOCS-document-model.md:67-69
+  failure_condition: A consumer upgrades and references to documents under docs/remarks/ fail as unresolved with no hint
+  suggested_action: Report a file under remarks/ that declares id as REMARK_INVALID
+  resolution: open
+  severity: P3
+assumptions:
+- The no-new-edge sentence of ADR-area-rollup is a decision clause
+unverified_areas:
+- advisory level of DOCS_ADR_TRACE_PLANNED_STALE not checked in code
+checks: {}
+diff_scope:
+  base: 9909a08a799a7310057c89745a3b98d863b2645e
+  head: 4131ed9a699dd7c2b1ee670a44b9d2a2536e2028

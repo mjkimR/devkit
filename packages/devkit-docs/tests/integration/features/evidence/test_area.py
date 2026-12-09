@@ -23,7 +23,9 @@ CAP_X = (
     "2. **Second**: [planned] the second rule.\n3. **Third**: [partial] the third rule.\n"
 )
 SPEC_B = item("SPEC-b", "spec", "in-progress", "dev-b", (X, "reconcile"))
-SUMMARY = "[AREA_SUMMARY: a caps=1 active=1 planned=0 rules=3 planned_rules=1 partial_rules=1 docs=1 adrs=1 ops=1]"
+SUMMARY = (
+    "[AREA_SUMMARY: a caps=1 active=1 planned=0 rules=3 planned_rules=1 partial_rules=1 docs=1 adrs=1 ops=1 blockers=-]"
+)
 
 
 def _doc(document_id: str, status: str = "active", header: str = "", body: str = "") -> str:
@@ -116,7 +118,7 @@ def test_unknown_area_fails_and_a_historical_only_area_is_known(project: Path, w
     historical = _area(project, "old")
     assert historical.exit_code == 0, historical.output
     assert historical.stdout.splitlines() == [
-        "[AREA_SUMMARY: old caps=0 active=0 planned=0 rules=0 planned_rules=0 partial_rules=0 docs=0 adrs=0 ops=0]"
+        "[AREA_SUMMARY: old caps=0 active=0 planned=0 rules=0 planned_rules=0 partial_rules=0 docs=0 adrs=0 ops=0 blockers=-]"
     ]
 
 
@@ -187,8 +189,18 @@ def test_json_output_has_the_rollup_keys_and_nulls_without_options(project: Path
     result = _area(project, "a", "--format", "json")
     assert result.exit_code == 0, result.output
     data = json.loads(result.stdout)
-    assert list(data) == ["area", "summary", "capabilities", "documents", "decisions", "operations", "notices"]
+    assert list(data) == [
+        "area",
+        "summary",
+        "capabilities",
+        "documents",
+        "decisions",
+        "operations",
+        "blockers",
+        "notices",
+    ]
     assert data["area"] == "a" and data["summary"]["caps"] == 1
+    assert list(data["summary"])[-1] == "blockers" and data["summary"]["blockers"] is None and data["blockers"] is None
     [capability] = data["capabilities"]
     assert (capability["linked"], capability["unlinked"], capability["active_work"]) == (None, None, None)
     assert [document["active_work"] for document in data["documents"]] == [None]

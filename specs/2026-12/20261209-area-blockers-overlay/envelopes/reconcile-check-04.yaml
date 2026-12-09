@@ -1,0 +1,26 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-09T06:35:55.516521Z'
+status: completed
+summary: 'round 1; closes reconcile-check-01 (reconcile-check-02 and -03 omitted the finding outcomes); developer (worker) rechecked the whole reflection on 03fda392c after the wording fixes: 7 targets match the code, rules check 0 errors'
+findings:
+- issue: Provider summary texts (incl. the blank-to-ID fallback) and the skipped-source label of a unit with unreadable envelopes are stated only in spec Assumptions and code, not in CAP-DLV-proposal-planning
+  evidence: docs/capabilities/delivery/CAP-DLV-proposal-planning.md blockers registration paragraph
+  failure_condition: An agent reading AREA_BLOCKER summary= values or DOCS_BLOCKERS_PARTIAL details cannot find their meaning in the Living Spec
+  suggested_action: Add the summary forms and the skipped label to the registration paragraph
+  resolution: resolved
+  severity: P3
+- issue: CAP-DOCS-document-lookup Summary and the devkit-docs README say the blockers overlay attaches what holds active-work documents up, but blocking feedback attaches to any indexed target
+  evidence: docs/capabilities/documents/CAP-DOCS-document-lookup.md section 1; packages/devkit-docs/README.md overview
+  failure_condition: A document no work targets but with open blocked feedback shows an AREA_BLOCKER line the wording does not cover
+  suggested_action: Reword both sentences to cover feedback on any area document
+  resolution: resolved
+  severity: P3
+checks:
+  rules: PASS devkit rules check 0 errors
+diff_scope:
+  base: 25105d3505fcfe058a43235ebc20fc6f272498d5
+  head: 03fda392c7355fb4941c0b03a2edc007f7de27ce
+activity_effort: medium

@@ -1,0 +1,8 @@
+request: gate:plan-accept
+kind: approve
+action: accept
+workflow: sdd-spec-feature
+stage: direction-handoff
+note: PROP-area-blockers-overlay
+by: user
+at: '2026-12-09T06:09:30.141687Z'

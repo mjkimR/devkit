@@ -1,0 +1,14 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-09T06:32:24.990853Z'
+status: completed
+summary: 'Developer (worker) self-verified the fixes of reconcile-check-01: CAP-DLV-proposal-planning registration paragraph now states each summary form, the blank-to-ID fallback and the unreadable-unit skipped label as blockers.py builds them; CAP-DOCS-document-lookup section 1 and the devkit-docs README cover feedback on any document. No other target changed; rules check 0 errors.'
+findings: []
+checks:
+  rules: PASS devkit rules check docs 0 errors
+diff_scope:
+  base: 25105d3505fcfe058a43235ebc20fc6f272498d5
+  head: 6f4fa6a9e9a1ed65b36dddf53f2a45bdb6d4a727
+activity_effort: medium

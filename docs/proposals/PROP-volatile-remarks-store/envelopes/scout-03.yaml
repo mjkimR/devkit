@@ -1,0 +1,36 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-09T05:55:05.785983Z'
+status: completed
+summary: No existing home covers non-actionable caveats; caveat-like notes already sit in FB, MAT and reconcile text (4 examples, 1 dismissed as unreproduced), weak but observable evidence. No editor prior art; CAP-CLI-agent-cli-toolkit provides no prompts and ARCH-08-1 requires terminal-independent output. devkit-core has Git timeouts and Deadline but no shallow-clone detector. The viewer ADR never mentions CLI --format markdown|json.
+findings:
+- issue: FB is for actionable items (workaround|noise); untriggered or unreproduced items are dismissed; [partial] is a lasting limit; no glossary or capability term covers remarks, caveats or blind spots
+  evidence: docs/decisions/2026-12/20261204-dismiss-untriggered-feedback.md:43-46; docs/decisions/2026-12/20261204-rule-markers.md:85-87; docs/steering/glossary.md:41,60
+  suggested_action: State the razor line as a capability rule and a glossary term distinct from Adaptive-dev current context
+  resolution: open
+- issue: Caveat-like notes already routed into FB, MAT and reconcile text
+  evidence: specs/2026-11/feedback/20261113-projection-guard-after-mid-session-install.md:9-11,51; specs/2026-10/20261020-language-setting-coverage/feedback/native-language-form-evidence-gap.md:49,63; specs/2026-12/20261207-moonshot-designer/feedback/moonshot-live-isolation-check-not-run.md:28; specs/2026-12/20261207-opt-in-contract-evidence/feedback/managed-rule-tests-carry-devkit-rule-ids.md:35-36
+  suggested_action: Cite these as the observable need; size the feature proportionately
+  resolution: open
+- issue: No $VISUAL/$EDITOR/click.edit use; CAP-CLI-agent-cli-toolkit provides no prompts; ARCH-08-1 item 6 forbids terminal-dependent output; structured input precedent is --file PATH
+  evidence: docs/capabilities/cli/CAP-CLI-agent-cli-toolkit.md:38; docs/architecture/ARCH-08-1-agent-output.md:15-20; docs/capabilities/delivery/CAP-DLV-cli-and-output.md:47
+  suggested_action: Make scrub a non-interactive export plus apply, or decide an exception
+  resolution: open
+- issue: 'Git helpers: devkit_core run_git with timeout/deadline, changed_paths, is_ancestor raises on unknown revisions (shallow clones); no shallow-clone detector'
+  evidence: packages/devkit-core/src/devkit_core/core/git.py:31,77-105,249-262,398-406; packages/devkit-core/src/devkit_core/core/deadline.py:24-52
+  suggested_action: Prefer a drift check that needs no commit history
+  resolution: open
+- issue: ADR-viewer-reduction:86-87 reopens a view on an owner-reported recurring reading task; it never mentions CLI --format markdown|json
+  evidence: docs/decisions/2026-12/20261208-viewer-reduction.md:86-87
+  suggested_action: Restate the viewer non-goal with the ADR's actual condition
+  resolution: open
+- issue: Proposal cites CAP-DLV-adaptive-development:127,367 (file has 349 lines) and ADR-active-work-overlay:60-62 for the budget (budget is at 83-85)
+  evidence: docs/capabilities/delivery/CAP-DLV-adaptive-development.md:121,242,336; docs/decisions/2026-12/20261207-active-work-overlay.md:62-64,83-85
+  suggested_action: Correct the cites
+  resolution: open
+unverified_areas:
+- OPS scope rules not read
+- Misroute classification of the 4 examples is a reading, not a verified count
+checks: {}
