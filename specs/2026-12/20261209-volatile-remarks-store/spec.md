@@ -2,7 +2,7 @@
 id: SPEC-volatile-remarks-store
 title: Decoupled Volatile Remarks with Drift Signals
 summary: Stores volatile remarks as id-less per-item files outside the document index with digest-based drift and other non-blocking signals, adds devkit docs remarks add/list/renew (scrub and apply deferred until a scrub over many remarks is reported), and adds the opt-in remark layer of devkit docs area.
-status: in-progress
+status: completed
 created: 2026-12-09
 depends_on:
   - SPEC-area-status-rollup-and-adr-traces

@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-volatile-remarks-store
-status: pending
+status: resolved
 targets:
   - file: docs/capabilities/documents/CAP-DOCS-volatile-remarks.md
     resolution: modified
