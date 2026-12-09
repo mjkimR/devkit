@@ -1,0 +1,30 @@
+kind: challenger
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-09T06:33:23.336915Z'
+status: completed
+summary: 'round 5; fresh round on the answer fold (answer-01, recovery round outside the cap): fold leaves no scrub/apply residue, decision 12 holds against accepted siblings in either landing order, moonshot count right; 1 P2 (Authored resolution vs renew PROP-to-SPEC rewrite), 2 P3'
+findings:
+- issue: The Authored resolution draft (17) lets only an authored change alter the body and every field except anchor digests and renewals, while the Renew draft (10) and Planning decision 8 have renew write a handed-off PROP-<slug> reference as SPEC-<slug>, which may sit in targets, tracked_by or a backticked body ID
+  evidence: docs/proposals/PROP-volatile-remarks-store/target-docs.md:80-82; target-docs.md:108-114; proposal.md:210-211
+  failure_condition: 'A remark names a proposal later handed off and renew runs: implementing draft 10 breaks draft 17, implementing draft 17 breaks the SPEC rewrite of decision 8'
+  suggested_action: Limit the renew rewrite to the targets and tracked_by fields, name that rewrite as an exception in draft 17, and leave body IDs to the read-time mapping only
+  resolution: open
+  severity: P2
+- issue: Decision 13 puts the signals in wave 2, but wave 1 ships list, whose draft prints signals= and accepts --signal; the signals draft is wave 2
+  evidence: proposal.md:230-231; target-docs.md:97-107
+  failure_condition: The wave-1 handoff is checked against the List draft without signal computation
+  suggested_action: Move signal computation into wave 1 and keep area --with-remarks and the hygiene extension in wave 2
+  resolution: open
+  severity: P3
+- issue: Section 4 offers accept-plan --mode accept_and_handoff without --effort, which accept-plan requires for that mode
+  evidence: proposal.md:263-264
+  failure_condition: Someone copies the accept_and_handoff form and is refused
+  suggested_action: Write the alternative as --mode accept_and_handoff --effort high, matching dev_effort
+  resolution: open
+  severity: P3
+checks: {}
+diff_scope:
+  base: 95abf6adbb9d4b76732811df12d635cc4d32d61a
+  head: 400f142cc176a3450191f0abdc4497c2eca0ddb4

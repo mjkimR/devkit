@@ -1,0 +1,14 @@
+kind: worker
+stage: direction-handoff
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-09T06:35:06.844079Z'
+status: completed
+summary: 'Second Planning turn at high, folding answers: answer-01 recorded (q1 c, q2 a, by user); scrub and apply deferred (decisions 5 and 6 record the deferred design and q2 deletion semantics), option (a) change list removed from target-docs, PADR and section 3.7 updated, size M in two waves; challenger-01 #10 closed (reverify-05); moonshot material set to adopted 0. A scout read the accepted PROP-area-blockers-overlay, PROP-viewer-area-status-view and PROP-host-only-delivery-model on main read-only: the Area remarks draft is unnumbered and appends after whatever landed first, JSON keys go before notices and into AreaRollup.to_dict once landed, decision 12 rewritten; mode renamed orchestrated and plan-accept recorded with accept-plan. Challenger round 5 (fresh round on the fold, outside the cap) found 1 P2, 2 P3: renew now rewrites handed-off PROP IDs only in targets and tracked_by (named in Authored resolution), signals moved to wave 1, accept_and_handoff form gains --effort high; round 6 verified the fixes with no findings (reverify-06). No moonshot this turn (not the first turn). No new questions; ready for plan-accept.'
+findings: []
+checks:
+  rules: PASS devkit rules check docs/proposals/PROP-volatile-remarks-store/proposal.md errors=0
+diff_scope:
+  base: ''
+  head: 382a8e3f5dbe62a7e03a513592ce9ed434e28f7e
+activity_effort: high

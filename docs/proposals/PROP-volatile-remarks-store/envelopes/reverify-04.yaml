@@ -1,0 +1,40 @@
+kind: reverify
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-09T06:22:26.205946Z'
+status: completed
+review: challenger-04.yaml
+summary: 'Folded challenger-04 at 3d51ece49; self-verified per review-loop section 2 (no further round past the cap): each fix applies the finding''s concrete suggested_action as written at the locations it names (target-docs drafts 5, 10, 17 and the option (a) list; PADR summary, Option A and outcome mapping; proposal title, summary, size, 1.2, Q4 and decision 7), changes no decision (store design, q1/q2 options and recommendations, PADR choice unchanged), and the edited text agrees with each finding'
+findings:
+- issue: Under option (a), Apply validates by the base Write validation draft, which refuses a held add slug and a renew of a missing remark with REMARK_INPUT_INVALID, while the option (a) Stale input clause refuses the same inputs with REMARK_INPUT_STALE
+  evidence: docs/proposals/PROP-volatile-remarks-store/target-docs.md:84-90,132-145
+  failure_condition: Under (a), a rerun of a partly applied JSON input with an add gets either code depending on the implementer
+  suggested_action: 'Add an option (a) bullet: in apply, a held add slug and an operation on a missing remark are REMARK_INPUT_STALE; draft 11''s slug and renew-ID clauses cover only the add and renew commands'
+  resolution: resolved
+  severity: P2
+- issue: The base renew contract does not say how renew treats stored anchors that are missing or invalid and targets that no longer resolve
+  evidence: docs/proposals/PROP-volatile-remarks-store/target-docs.md:70-73,80-90,98; docs/proposals/PROP-volatile-remarks-store/decisions/PADR-volatile-remark-store.md:65
+  failure_condition: Renewing a remark whose anchor file was renamed is refused, drops the anchor or records an empty digest depending on the implementation
+  suggested_action: State that renew re-validates stored anchors and targets; a missing or invalid anchor or an unresolved target is REMARK_INPUT_INVALID naming it, fixed by a hand edit before renew
+  resolution: resolved
+  severity: P2
+- issue: Draft 17 says a remark is edited only by an authored change while renew rewrites it; the PADR summary and Option A say remark files are written only by devkit docs remarks while hand edits are the base edit path; the resolution bullet maps to Remark writes
+  evidence: docs/proposals/PROP-volatile-remarks-store/target-docs.md:74-83,109-110; docs/proposals/PROP-volatile-remarks-store/decisions/PADR-volatile-remark-store.md:4,32-33,49
+  failure_condition: A reviewer citing the accepted ADR or draft 17 refuses a legitimate hand edit or renew write
+  suggested_action: Narrow draft 17 to body, fields other than digests and renewals, location and deletion; say among devkit commands only devkit docs remarks writes remark files and authors edit them by hand; map the resolution bullet to Authored resolution
+  resolution: resolved
+  severity: P2
+- issue: Slug uniqueness is a store-wide MUST that parallel worktrees can violate on merge, with no reader behaviour for duplicates
+  evidence: docs/proposals/PROP-volatile-remarks-store/target-docs.md:63-65,87,91-93; docs/proposals/PROP-volatile-remarks-store/proposal.md:113
+  failure_condition: Two branches add the same slug and merge; readers accept, flag or skip both
+  suggested_action: Restate uniqueness as the add-time refusal only; remark IDs stay unique through timestamp and hex, and readers accept a duplicate slug
+  resolution: resolved
+  severity: P2
+- issue: Title, summary, section 1.2, Q4, decision 7 and the size still describe option (a) while the drafts make option (c) the base
+  evidence: docs/proposals/PROP-volatile-remarks-store/proposal.md:3-4,9,72-74,84-85,213-214,235-236
+  failure_condition: A user accepting option (c) accepts a proposal whose title and summary describe option (a)
+  suggested_action: Make title and summary name the base with scrub/apply pending q1; mark Q4, 1.2 and decision 7 conditional on q1; state the size per option
+  resolution: resolved
+  severity: P3
+checks: {}

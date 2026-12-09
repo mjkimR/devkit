@@ -1,0 +1,34 @@
+kind: reverify
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-09T06:18:37.745687Z'
+status: completed
+review: challenger-03.yaml
+summary: 'Folded challenger-03 at 47b51e33d: drafts rebuilt with q1 option (c) as the base capability including Section 4 and a complete option (a) change list; ID-addressed commands read every docs root and JSON add takes a namespace; add requires --slug and refuses a held slug with REMARK_INPUT_INVALID; docs-root default counts historical area documents and slugs are unique across docs roots'
+findings:
+- issue: 'recurs: envelopes/challenger-02.yaml #8; the option (c) variant is still incomplete: Section 4 keys, REMARK_INPUT_STALE, REMARK_APPLY_FAILED and the sheet grammar, draft 10''s apply clause, draft 9''s JSON add, proposal 3.3 and 3.4 and the PADR Confirmation still assume apply and scrub, and renew has no output contract'
+  evidence: docs/proposals/PROP-volatile-remarks-store/target-docs.md:78-79,84-86,131-150; docs/proposals/PROP-volatile-remarks-store/proposal.md:137-158; docs/proposals/PROP-volatile-remarks-store/decisions/PADR-volatile-remark-store.md:71
+  failure_condition: The user picks (c) and the accepted capability defines codes, keys and a sheet grammar for commands that do not exist, with no output contract for renew
+  suggested_action: Extend the variant to Section 4 and every q1-dependent clause, adding renew's sentinel, JSON keys and exit codes, or mark them pending q1
+  resolution: resolved
+  severity: P2
+- issue: Draft 3 makes apply a reader of the selected namespaces, but apply and renew take no namespace option and a JSON add has no namespace key
+  evidence: docs/proposals/PROP-volatile-remarks-store/target-docs.md:56-60,109-117,136-139; docs/proposals/PROP-volatile-remarks-store/proposal.md:139-141; docs/capabilities/documents/CAP-DOCS-namespaces.md:78-83
+  failure_condition: A sheet from scrub --all-namespaces applied inside a package directory is refused as stale; renew ID from a package directory fails for an existing remark
+  suggested_action: Resolve remark IDs named by apply and renew across the whole workspace and give JSON add an optional namespace key
+  resolution: resolved
+  severity: P2
+- issue: The unique slug has no defined outcome for the CLI add command and no default when --slug is omitted
+  evidence: docs/proposals/PROP-volatile-remarks-store/target-docs.md:61-63,75-83,115-117,133
+  failure_condition: add --slug foo runs twice under option (c) and the implementation writes a duplicate, suffixes it or fails with an unspecified code
+  suggested_action: Refuse a duplicate slug in Write validation with REMARK_INPUT_INVALID and make --slug required or define its derivation
+  resolution: resolved
+  severity: P2
+- issue: The docs-root default is vacuous for an area with no current documents and depends on index state; slug uniqueness is scoped to one docs root
+  evidence: docs/proposals/PROP-volatile-remarks-store/target-docs.md:56-63,78-80; docs/capabilities/documents/CAP-DOCS-document-lookup.md:234-237
+  failure_condition: An add on an all-retired area lands in an arbitrary namespace, or a rerun after a merge writes an add a second time in another root
+  suggested_action: Define the default over the documents unknown-area counts, historical included; check slug uniqueness across every docs root's remarks/<area>/
+  resolution: resolved
+  severity: P3
+checks: {}
