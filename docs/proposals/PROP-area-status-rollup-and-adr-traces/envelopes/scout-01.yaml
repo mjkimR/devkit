@@ -1,0 +1,27 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-09T04:23:40.731710Z'
+status: completed
+summary: 'Stage 1 rollup: no area command exists; area membership is frontmatter area only, so ADR/OPS link to an area only through references; markdown format exists nowhere; the rollup fits the evidence feature without a new edge.'
+findings:
+- issue: 'Three draft citations were off: evidence runs collection conditionally and already prints per-area rule-status counts; DOCUMENT_SHOW/ACTIVE_WORK lines sit in cli/show.py:120-145; ADR-viewer-reduction 86-87 never mentions markdown.'
+  evidence: packages/devkit-docs/src/devkit_docs/features/evidence/cli/commands.py:72-73,133-134; docs/decisions/2026-12/20261208-viewer-reduction.md:86-87; docs/proposals/PROP-area-status-rollup-and-adr-traces/materials/20261209-area-status-rollup-and-adr-traces-evidence.md section 1
+  suggested_action: Correct proposal 1.1 and 3.3
+  resolution: open
+- issue: ADR, ARCH, OPS, PROP and SPEC carry no frontmatter area; ADRs reach an area only through body reference edges, and an unbackticked ID is no edge.
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/models/kinds.py:134-390; models/parse.py:49-52; docs/proposals/PROP-area-status-rollup-and-adr-traces/materials/20261209-area-status-rollup-and-adr-traces-evidence.md section 1
+  suggested_action: Derive related decisions and operations guides from reference edges and parsed traces
+  resolution: open
+- issue: --format accepts text|json only; no command supports markdown.
+  evidence: packages/devkit-cli/src/devkit_cli/output.py:27-42; docs/architecture/ARCH-08-1-agent-output.md:69-72
+  suggested_action: Drop --format markdown or justify a new output kind
+  resolution: open
+- issue: Rule status lives in the evidence feature, which depends on documents and governance; the rollup fits evidence without a new feature edge.
+  evidence: .devkit/architecture.toml:97-116; docs/decisions/2026-12/20261204-computed-rule-status.md:70-72
+  suggested_action: Place the rollup use case in devkit_docs.features.evidence
+  resolution: open
+unverified_areas:
+- RULE-architecture public_modules enforcement for a new feature
+checks: {}
