@@ -1,14 +1,14 @@
 ---
-id: PADR-retire-host-less-topology
+id: ADR-retire-host-less-topology
 title: Retire the Host-less pipeline topology
 summary: 'For devkit SDD delivery, we retire the cloud-pr mode, the Cloud Agent role, runner guidance and the plain accept route so every delivery has a Host, to keep one actor model and stop maintaining restated topology text, accepting that a future pipeline must start a Host inside its cloud task.'
-proposal: PROP-host-only-delivery-model
+proposal: SPEC-host-only-delivery-model
 supersedes: [ADR-orchestration-workers, ADR-proposal-acceptance]
-status: draft
+status: accepted
 created_at: 2026-12-09
 ---
 
-# [PADR-retire-host-less-topology] Retire the Host-less pipeline topology
+# [ADR-retire-host-less-topology] Retire the Host-less pipeline topology
 
 ## 1. Context & Problem Statement
 
@@ -16,7 +16,7 @@ devkit delivery names three modes: `direct`, `local-orchestrated` and `cloud-pr`
 a Cloud Agent follows the guidance headless while an external runner dispatches stages and owns gates. Every current
 delivery has a Host: a local session, a remote session on the owner's machine or a provider-hosted cloud session that
 behaves like a local one. devkit no longer supports autohub's headless runs, the only Host-less consumer. Rendering for a cloud session goes
-with `PADR-remove-execution-render-dimension`. The
+with `ADR-remove-execution-render-dimension`. The
 Host-less text remains in about 92 lines across about 47 files, and the same facts (cloud approval, no Hub
 invocation, worker cannot close, the Cloud Agent as an actor) are restated three to eight times; unrelated changes
 kept rewriting these passages. `ARCH-04-1-ecosystem-boundaries` also asserts autohub behavior that is false.

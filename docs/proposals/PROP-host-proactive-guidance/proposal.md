@@ -22,7 +22,7 @@ workflow: sdd-proposal
 
 # [PROP-host-proactive-guidance] Host-proactive delivery guidance
 
-Split out of `PROP-host-only-delivery-model` (its Phase 3) in that proposal's Planning turn 1, because these items
+Split out of `SPEC-host-only-delivery-model` (its Phase 3) in that proposal's Planning turn 1, because these items
 stand without retiring the Host-less topology and change Host behavior, so they need their own evaluation. Every item
 below is open; Planning settles requirements. Line citations were measured at that branch's HEAD `2d1132e1d` and need
 a first-turn recheck.
@@ -71,8 +71,8 @@ cuts repeated text without weakening recovery from committed records.
 
 - `SPEC-challenger-and-planning-direction-balance` has landed and changed `skills/spec/references/planning.md`
   (lines 29-37), `CAP-DLV-proposal-planning` and `CAP-DLV-delivery-workflows`; read the landed text, not the older
-  step numbering (rechecked in `PROP-host-only-delivery-model` Planning turn 2).
-- After the chosen scope of `PROP-host-only-delivery-model`: item (d) edits `spec-review-proposal` step 4 and the
+  step numbering (rechecked in `SPEC-host-only-delivery-model` Planning turn 2).
+- After the chosen scope of `SPEC-host-only-delivery-model`: item (d) edits `spec-review-proposal` step 4 and the
   `spec-next` workflow-signals passage, which that proposal's Phase 1 and Jinja collapse also edit; item (d) also
   meets that proposal's restatement of `accept-plan` as the single Planning route.
 

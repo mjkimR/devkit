@@ -2,7 +2,7 @@
 id: PROP-host-only-delivery-model-target
 title: Target Living Spec Structure for PROP-host-only-delivery-model
 status: draft
-proposal: PROP-host-only-delivery-model
+proposal: SPEC-host-only-delivery-model
 created_at: 2026-12-09
 targets:
   - file: docs/architecture/ARCH-04-delivery-strategy.md
@@ -51,7 +51,7 @@ targets:
 
 Planning turns 2 and 3 write the targets of the settled scope (`proposal.md` section 7): Phase 1 (retire `cloud-pr`,
 the Cloud Agent and runner text, with the `ARCH-04-1-ecosystem-boundaries` correction), Phase 1b (remove the render
-dimension), Phase 2 (fold plain `accept` into `accept-plan`, answer q1 a in `envelopes/answer-02.yaml`, section 5) and
+dimension), Phase 2 (fold plain `accept` into `accept-plan`, answer q1 a in historical Git `f5b7f8a2d297fc2aff72636da96b9c8823d544b8:docs/proposals/PROP-host-only-delivery-model/envelopes/answer-02.yaml`, section 5) and
 the mode rename `local-orchestrated` to `orchestrated` (answer q2 b, section 6). Line numbers are at HEAD `ec554604f`
 (turn 2) or `6419f1dea` (turn 3); cite rules by name, not number. Every draft below uses the new mode name.
 
@@ -124,7 +124,7 @@ runners".
 - `CAP-DLV-proposal-acceptance` (lines 53, 156): the "`cloud-pr` route (autohub)" labels go with the plain form
   (section 5).
 
-### Render removal (`PADR-remove-execution-render-dimension`; prose, no numbered rule changes)
+### Render removal (`ADR-remove-execution-render-dimension`; prose, no numbered rule changes)
 
 - `CAP-DIST-content-packages` §1 paragraph **Execution-aware bundle text** (lines 68-71): removed.
 - `CAP-DIST-sync-and-transactions`:
@@ -186,15 +186,15 @@ runners".
     116-123);
   - §5: remove the `autohub` column (lines 129-134, including the web UI cards and approval webhooks row);
   - §6: drop "Cloud runner dispatch" from the Proposal handoff row (line 144).
-  Source identity: `envelopes/scout-04.yaml` (autohub does not run devkit at runtime) and the settled answer that
-  devkit does not support autohub's headless runs (`envelopes/answer-01.yaml`). Verification: no row of the document
+  Source identity: historical Git `f5b7f8a2d297fc2aff72636da96b9c8823d544b8:docs/proposals/PROP-host-only-delivery-model/envelopes/scout-04.yaml` (autohub does not run devkit at runtime) and the settled answer that
+  devkit does not support autohub's headless runs (historical Git `f5b7f8a2d297fc2aff72636da96b9c8823d544b8:docs/proposals/PROP-host-only-delivery-model/envelopes/answer-01.yaml`). Verification: no row of the document
   names autohub as a delivery actor; `devkit rules check` passes.
 
 ### Decisions
 
-- New ADR from `PADR-retire-host-less-topology`; it supersedes `ADR-orchestration-workers` and
+- New ADR from `ADR-retire-host-less-topology`; it supersedes `ADR-orchestration-workers` and
   `ADR-proposal-acceptance` in part (clauses in the PADR).
-- New ADR from `PADR-remove-execution-render-dimension`; it supersedes `ADR-configuration-language-and-rendering` in
+- New ADR from `ADR-remove-execution-render-dimension`; it supersedes `ADR-configuration-language-and-rendering` in
   part (the Execution-aware rendering clauses named in the PADR).
 - Development adds the "Superseded in part by" pointer line to each superseded ADR.
 - `ADR-verification-execution-ownership` (line 58): the local/cloud routing test pointer becomes a local-only
@@ -228,7 +228,7 @@ runners".
 required, so every existing `accept ... --direct` command and fix text stays valid; `accept` without `--direct` is
 refused with the existing `SPEC_PROPOSAL_ACCEPT_REFUSED`, whose `[FIX]` names `accept-plan` for a proposal in review and
 `--direct` for a draft. The shared `AcceptProposalUseCase` keeps its `planning` form because `accept-plan` calls it
-(`native_plan_accept.py:266`); only the CLI path into it goes. Source: `envelopes/scout-09.yaml`.
+(`native_plan_accept.py:266`); only the CLI path into it goes. Source: historical Git `f5b7f8a2d297fc2aff72636da96b9c8823d544b8:docs/proposals/PROP-host-only-delivery-model/envelopes/scout-09.yaml`.
 
 ### `CAP-DLV-proposal-planning`
 
@@ -338,7 +338,7 @@ Non-rule edits:
 
 ### Decisions
 
-- `PADR-retire-host-less-topology` supersedes in part `ADR-proposal-acceptance`'s plain-route clauses (Accept command:
+- `ADR-retire-host-less-topology` supersedes in part `ADR-proposal-acceptance`'s plain-route clauses (Accept command:
   "Without `--direct` it accepts a proposal in review ... the Planning acceptance in one step"; Repair: "the plain form
   keeps its precondition"; Follow-ups: "(the Host locally, autohub)"; Confirmation: `SPEC_PROPOSAL_ACCEPTANCE_UNRECORDED`
   is raised by handoff, to which `accept-plan` is added). The one-writer decision, `--direct`, `--check`, the repair
@@ -373,7 +373,7 @@ Every occurrence of `local-orchestrated` (any case) and of the prose "local orch
 generated managed or projected copies are not edited (sync regenerates the copies). `accept-plan --mode` values and the
 `planning`/`direct`/`repair` acceptance forms are unrelated. "Host-orchestrated adaptive runs"
 (`ADR-reject-adaptive-lifecycle-hooks`) and the verb in `spec-delegate/references/worker.md:53` are a different meaning
-and stay. Inventory at HEAD `6419f1dea` (`envelopes/scout-08.yaml`): 34 files with the literal plus 2 with the prose
+and stay. Inventory at HEAD `6419f1dea` (historical Git `f5b7f8a2d297fc2aff72636da96b9c8823d544b8:docs/proposals/PROP-host-only-delivery-model/envelopes/scout-08.yaml`): 34 files with the literal plus 2 with the prose
 only. Rule drafts for `CAP-HARN-agent-guidance` **Classification** and `CAP-DLV-project-policy` **Git policy levels**
 are in section 1.
 

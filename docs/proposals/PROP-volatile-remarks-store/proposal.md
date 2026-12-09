@@ -61,7 +61,7 @@ hints and short-lived cross-cutting warnings. Both naive storage models fail und
 - **Pure centralized storage** (one committed `docs/status/<area>.md` file per area) fails under parallel SDD
   delivery:
   - `.devkit/config.toml:52` sets `[tool.spec] worktree = "required"`, and `CAP-DLV-project-policy` rule 6 (lines
-    78-80) runs each `orchestrated` worker in its own worktree (the mode `PROP-host-only-delivery-model` renamed from
+    78-80) runs each `orchestrated` worker in its own worktree (the mode `SPEC-host-only-delivery-model` renamed from
     `local-orchestrated`). Hot areas such as `docs/capabilities/delivery/`
     hold 28 capabilities. Parallel `dev-*` branches editing one shared area status file cause recurring merge
     conflicts and `devkit spec scope collect` (`CAP-COLL-work-scope-registry`) overlap.
@@ -220,7 +220,7 @@ devkit docs area AREA [--with-remarks]
 11. **Boundaries**: the blanket `docs/capabilities/` exclude was dropped (it contradicted the owned areas), and the
     blanket `docs/decisions/` exclude was replaced by owning the `ADR-area-rollup` file for its pointer line; the
     devkit-docs tests and README, `ARCH-05-2-components` and the sweep file were added.
-12. **Interaction with accepted siblings**: `PROP-area-blockers-overlay` (accepted, code on `dev-area-blockers-overlay`)
+12. **Interaction with accepted siblings**: `SPEC-area-blockers-overlay` (accepted, code on `dev-area-blockers-overlay`)
     appends `blockers=`, `AREA_BLOCKER` lines, a section 3.8 rule and `summary.blockers` and top-level `blockers` JSON
     keys before `notices`; whichever lands second appends after the first, so the **Area remarks** draft is unnumbered
     and `remarks=`, `drifted=` and `AREA_REMARK` lines follow whatever landed before.

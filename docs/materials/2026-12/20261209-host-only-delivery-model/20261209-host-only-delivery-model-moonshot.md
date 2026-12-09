@@ -41,7 +41,7 @@ it read no repository content.
 ## Turn 2 settlement
 
 The two raised divergences went to turn 1's q1 and q3, which were closed unanswered as superseded by the turn 2
-re-plan (`envelopes/answer-01.yaml`). Turn 2 decided both in Planning: "do nothing now" is not offered (the user wants
+re-plan (historical Git `f5b7f8a2d297fc2aff72636da96b9c8823d544b8:docs/proposals/PROP-host-only-delivery-model/envelopes/answer-01.yaml`). Turn 2 decided both in Planning: "do nothing now" is not offered (the user wants
 the `ARCH-04-1-ecosystem-boundaries` repair inside a real scope and scope is ranked by the stated driver), and the
 deprecated no-op switch is rejected as the no-op contract the render removal retires (`proposal.md` section 7).
 

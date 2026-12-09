@@ -1,21 +1,21 @@
 ---
-id: PADR-remove-execution-render-dimension
+id: ADR-remove-execution-render-dimension
 title: Remove the execution render dimension
 summary: 'For bundle rendering, we remove execution.environment with its flags, config keys and receipt field and read an old receipt field as ignored, to stop maintaining two guidance variants no consumer renders, accepting one receipt rewrite per consumer and a permanent tolerated key.'
-proposal: PROP-host-only-delivery-model
+proposal: SPEC-host-only-delivery-model
 supersedes: [ADR-configuration-language-and-rendering]
-status: draft
+status: accepted
 created_at: 2026-12-09
 ---
 
-# [PADR-remove-execution-render-dimension] Remove the execution render dimension
+# [ADR-remove-execution-render-dimension] Remove the execution render dimension
 
 ## 1. Context & Problem Statement
 
 Sync renders bundle templates for `local` or `cloud` through the reserved `execution.environment` input, selected by
 `--cloud/--local`, the `[execution]` configuration keys and recorded in the receipt field `execution_environment`.
 Only the spec bundle branches on it (15 branches in 9 files). Its reason, hiding MCP guidance from cloud agents,
-ended with the MCP removal, and after `PADR-retire-host-less-topology` no delivery runs without a Host. No consumer
+ended with the MCP removal, and after `ADR-retire-host-less-topology` no delivery runs without a Host. No consumer
 renders `cloud`: every committed receipt records `local`. The branches carry a recurring cost: 13 of 32 commits that
 touched a branch region since 2026-10-21 edited both sides for changes unrelated to cloud, and one cloud test
 assertion was rewritten five times in four days. The receipt reader is strict, so a removed key in a committed

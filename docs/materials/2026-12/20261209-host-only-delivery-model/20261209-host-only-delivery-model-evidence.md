@@ -1,6 +1,6 @@
 # Planning turn 1: rechecked evidence and options
 
-Measured at worktree HEAD `bd4aac626` (base `9515271bd`). Sources: `envelopes/scout-01.yaml` (code and
+Measured at worktree HEAD `bd4aac626` (base `9515271bd`). Sources: historical Git `f5b7f8a2d297fc2aff72636da96b9c8823d544b8:docs/proposals/PROP-host-only-delivery-model/envelopes/scout-01.yaml` (code and
 compatibility), `scout-02.yaml` (normative sources), `scout-03.yaml` (guidance and tokens), `scout-04.yaml` (autohub,
 overlap, Phases 3-4). Reads outside the worktree were read-only: the sibling repositories autohub, agents, app-common,
 rside, resource-indexer, setup-scripts, the base checkout `repos/devkit` and the
@@ -37,7 +37,7 @@ rside, resource-indexer, setup-scripts, the base checkout `repos/devkit` and the
 - No sibling script or CI passes `--cloud` or `--local`; only the base checkout's `guides/INSTALL_GUIDE.md:244-246`
   documents them.
 
-## 3. ADR routing (corrected by `envelopes/challenger-01.yaml` findings 1 and 2)
+## 3. ADR routing (corrected by historical Git `f5b7f8a2d297fc2aff72636da96b9c8823d544b8:docs/proposals/PROP-host-only-delivery-model/envelopes/challenger-01.yaml` findings 1 and 2)
 
 - New ADR retiring `cloud-pr` and the Cloud Agent role (the mode taxonomy and its MUST at
   `ARCH-04-2-delivery-policy:22` have no deciding ADR). It supersedes in part: `ADR-orchestration-workers` decision

@@ -1,68 +1,33 @@
 ---
-id: PROP-host-only-delivery-model
+id: SPEC-host-only-delivery-model
 title: Retire the Host-less pipeline topology
 summary: Retire the Host-less pipeline (cloud-pr) topology from devkit guidance, architecture and code so every delivery assumes a Host, keeping the invariants that let a Host-in-the-cloud setup resume a run from committed records.
-status: accepted                     # draft | reviewing | accepted
-created_at: 2026-12-08
-target_area: delivery/
-priority: low                         # critical | high | medium | low
-size: L                               # advisory estimate, gates nothing: S | M | L | XL (bundles and dependent waves)
-planning_effort: high                 # low | medium | high (hint for Planning)
-dev_effort: high                      # low | medium | high (hint for Development)
-boundaries:
-  owns:
-    - delivery/
-    - distribution/
-    - architecture/
-    - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/
-    - packages/devkit-spec/src/devkit_spec/features/
-    - packages/devkit-dist/src/devkit_dist/features/
-    - packages/devkit-dist/src/devkit_dist/bundles/devkit/bundle/
-    - packages/devkit-catalog/src/devkit_catalog/maintenance/bundle/playbooks/
-    - development/
-    - guides/
-    - docs/capabilities/harness/CAP-HARN-agent-guidance.md
-    - docs/usecases/governance/UC-review-and-refactor-accumulated-slop.md
-    - docs/usecases/governance/UC-speed-up-selected-slow-operations.md
-    - docs/usecases/delivery/UC-plan-and-hand-off-a-proposal.md
-    - docs/steering/glossary.md
-    - packages/devkit-catalog/README.md
-    - docs/decisions/2026-11/20261102-orchestration-workers.md
-    - docs/decisions/2026-10/20261022-proposal-acceptance.md
-    - docs/decisions/2026-10/20261022-configuration-language-and-rendering.md
-    - docs/decisions/2026-11/20261102-delivery-classification.md
-    - docs/decisions/2026-11/20261110-verification-execution-ownership.md
-    - docs/decisions/2026-11/20261102-mcp-runtime-and-shared-artifacts.md
-    - docs/decisions/2026-11/20261102-retire-native-approval-and-moved-ownership-clauses.md
-    - docs/decisions/2026-11/20261102-local-and-pull-request-integration.md
-    - docs/decisions/2026-11/20261102-test-selection-and-ci.md
-    - docs/decisions/2026-12/20261207-spec-worktree-orchestrator.md
-    - docs/decisions/2026-11/20261102-delivery-approval-and-lifecycle-authority.md
-    - docs/capabilities/worktree/CAP-WT-task-worktrees.md
-    - docs/capabilities/integration/CAP-INT-mcp-services.md
-    - docs/usecases/delivery/UC-drive-development-to-integration.md
-    - packages/devkit-spec/src/devkit_spec/base/errors.py
-    - packages/devkit-spec/README.md
-    - packages/devkit-spec/tests/
-    - packages/devkit-dist/tests/
-  excludes:
-    - specs/
-task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>
-workflow: sdd-proposal
+status: planned
+created: 2026-12-09
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-host-only-delivery-model] Retire the Host-less pipeline topology
+# [SPEC-host-only-delivery-model] Retire the Host-less pipeline topology
+
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-host-only-delivery-model on 2026-12-09.
+- **Preserved Materials**: `docs/materials/2026-12/20261209-host-only-delivery-model`
+- Target Docs Blueprint: `PROP-host-only-delivery-model-target` (Living Spec targets for this plan and reconcile.md)
 
 This proposal parks a design discussion (2026-12-08). Planning turn 1 rechecked every count and citation at HEAD
 `bd4aac626`. Planning turn 2 re-plans the whole proposal under the bidirectional direction axes, with the user's
-settled decision that devkit no longer supports autohub's headless runs (`envelopes/answer-01.yaml`); it rechecked the
-evidence at HEAD `ec554604f` after main was merged (`envelopes/scout-05.yaml` to `scout-07.yaml`, marked "(turn 2)").
+settled decision that devkit no longer supports autohub's headless runs (historical Git `f5b7f8a2d297fc2aff72636da96b9c8823d544b8:docs/proposals/PROP-host-only-delivery-model/envelopes/answer-01.yaml`); it rechecked the
+evidence at HEAD `ec554604f` after main was merged (historical Git `f5b7f8a2d297fc2aff72636da96b9c8823d544b8:docs/proposals/PROP-host-only-delivery-model/envelopes/scout-05.yaml` to `scout-07.yaml`, marked "(turn 2)").
 Section 7 holds the turn 2 assessment and recommendation; turn 1's recommendation (correctness repair only) is
-superseded. Planning turn 3 folds the user's answers in `envelopes/answer-02.yaml` (q1 a: fold plain `accept` into
-`accept-plan`; q2 b: rename `local-orchestrated` to `orchestrated`) with the inventories in `envelopes/scout-08.yaml`
+superseded. Planning turn 3 folds the user's answers in historical Git `f5b7f8a2d297fc2aff72636da96b9c8823d544b8:docs/proposals/PROP-host-only-delivery-model/envelopes/answer-02.yaml` (q1 a: fold plain `accept` into
+`accept-plan`; q2 b: rename `local-orchestrated` to `orchestrated`) with the inventories in historical Git `f5b7f8a2d297fc2aff72636da96b9c8823d544b8:docs/proposals/PROP-host-only-delivery-model/envelopes/scout-08.yaml`
 and `scout-09.yaml`, marked "(turn 3)".
 
-## 1. Background & Hypothesis
+### 1. Background & Hypothesis
 
 devkit was partly shaped for a cloud pipeline: autohub dispatching Codex cloud agents on draft PRs, headless. Today
 the owner works locally, through remote access to their own PC, or in provider-hosted cloud sessions that behave like
@@ -86,16 +51,35 @@ Overall assessment (turn 2): the status quo causes no runtime defect, but it car
 with the full render removal (Phase 1b), ranked by the hypothesis's own driver, plus the plain `accept` fold (Phase 2)
 and the mode rename the user chose (turn 3); Phase 4 and the shared-adapter trim are excluded.
 
-## 2. Technical Spike Questions
+## 2. User Stories
 
-Turn 1 asked Q1 to Q5 in `envelopes/worker-01.yaml`. q2 is answered (b); q1, q3, q4 and q5 were closed unanswered as
+- **US-1**: As a developer/agent, I want to implement Retire the Host-less pipeline topology so that system capabilities are extended.
+
+## 3. Non-Goals
+
+1. **Scope Excluded**: <what this change will not do>
+
+## 4. Acceptance Criteria & Behavioral Contracts
+
+### [AC-01] <scenario>
+- **Given** <precondition>
+- **When** <action>
+- **Then** <expected result>
+
+## 5. Carried Proposal Notes
+
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+
+### 2. Technical Spike Questions
+
+Turn 1 asked Q1 to Q5 in historical Git `f5b7f8a2d297fc2aff72636da96b9c8823d544b8:docs/proposals/PROP-host-only-delivery-model/envelopes/worker-01.yaml`. q2 is answered (b); q1, q3, q4 and q5 were closed unanswered as
 superseded by this re-plan. Turn 2 settles scope, the flag and key compatibility and the reversibility guard as
-Planning decisions with their deciding driver or rule (section 7) and asked the rest in `envelopes/worker-02.yaml`;
-the user answered both in `envelopes/answer-02.yaml` (section 5).
+Planning decisions with their deciding driver or rule (section 7) and asked the rest in historical Git `f5b7f8a2d297fc2aff72636da96b9c8823d544b8:docs/proposals/PROP-host-only-delivery-model/envelopes/worker-02.yaml`;
+the user answered both in historical Git `f5b7f8a2d297fc2aff72636da96b9c8823d544b8:docs/proposals/PROP-host-only-delivery-model/envelopes/answer-02.yaml` (section 5).
 
-## 3. Findings
+### 3. Findings
 
-### 3.1 autohub does not run devkit
+#### 3.1 autohub does not run devkit
 
 - autohub (`/Users/mj/workspace/workbench/repos/autohub`, a sibling repository) never calls devkit at runtime, never
   parses envelopes, never runs `devkit workflow` and never reads sentinels. It pins devkit wheels, runs
@@ -108,14 +92,14 @@ the user answered both in `envelopes/answer-02.yaml` (section 5).
   (lines 77 and 80). This claim is stale and false.
 - (turn 1) autohub still dispatches Codex cloud agents on draft PRs. It renders devkit `local`, so the cloud render
   is unused.
-- (turn 2, settled by the user in `envelopes/answer-01.yaml` q2) devkit no longer supports autohub's headless runs;
+- (turn 2, settled by the user in historical Git `f5b7f8a2d297fc2aff72636da96b9c8823d544b8:docs/proposals/PROP-host-only-delivery-model/envelopes/answer-01.yaml` q2) devkit no longer supports autohub's headless runs;
   autohub adapts on its own side, outside devkit scope. No option below preserves anything for autohub. autohub
   stays a toolchain consumer like the other siblings (wheel pins, `devkit sync --locked`, `devkit.advisory`).
 - Other sibling repositories (rside, app-common, resource-indexer, setup-scripts) use devkit only as a toolchain and
   library. They depend on `devkit sync --locked`, `devkit run`, `devkit rules check`, `devkit docs list --strict` and
   the `devkit.advisory` API, all of which stay.
 
-### 3.2 Code footprint is small
+#### 3.2 Code footprint is small
 
 - There is no CI detection, no `--yes` or headless flag and no runner environment variable.
 - The only pipeline-specific code is the `execution.environment = local|cloud` switch, about 93 lines in 15 files
@@ -139,7 +123,7 @@ the user answered both in `envelopes/answer-02.yaml` (section 5).
   field. Every sibling receipt carries `"execution_environment": "local"`; no sibling passes `--cloud/--local` or sets
   `[execution]`.
 
-### 3.3 Guidance footprint
+#### 3.3 Guidance footprint
 
 Spec bundle root: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/`.
 
@@ -169,7 +153,7 @@ Spec bundle root: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/`.
   `test-management/references/execution.md` §3 "Cloud PR example without an active Host" is about consumer CI; it
   stays unchanged (turn 1, section 4). Also `packages/devkit-catalog/README.md:144`.
 
-### 3.4 Normative sources
+#### 3.4 Normative sources
 
 - `ARCH-04-delivery-strategy`: modes `direct`, `local-orchestrated` and `cloud-pr` (about lines 54-55 and 75).
 - `ARCH-04-1-ecosystem-boundaries`: Cloud Agent "mirrors worker execution", `cloud-pr` columns, autohub web UI cards
@@ -201,7 +185,7 @@ Spec bundle root: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/`.
   `test_proposal_accept.py` and 2 e2e cases, plus text assertions in 4 test files; the turn 2 figure of 22 counted the
   shared `--direct` tests of that file. No sibling repository or CI calls plain `accept`.
 
-### 3.5 Cost of keeping it
+#### 3.5 Cost of keeping it
 
 - Since 2026-09-08, 79 commits touched pipeline terms in packages, architecture and capabilities (October 56,
   November 16, December 7): built in October, incidental since.
@@ -219,18 +203,18 @@ Spec bundle root: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/`.
   `test_local_config.py` and
   `packages/devkit-spec/tests/integration/bundles/spec/test_cloud_guidance.py`. Runner-class lines appear in 18 test
   files under `packages/devkit/tests/integration/features/workflow/`.
-- (turn 2, `envelopes/scout-06.yaml`) Recurring render cost: of 32 commits since 2026-10-21 that touched a branch
+- (turn 2, historical Git `f5b7f8a2d297fc2aff72636da96b9c8823d544b8:docs/proposals/PROP-host-only-delivery-model/envelopes/scout-06.yaml`) Recurring render cost: of 32 commits since 2026-10-21 that touched a branch
   region of the 9 `.jinja` files, 13 edited both the local and the cloud side for changes unrelated to cloud
   (for example `5d2efdefd`, `236eedb6f`, `e9f589c4f`); one cloud-review assertion in `test_cloud_guidance.py:79-80`
   was rewritten in five commits within four days for MCP and template changes.
-- (turn 2, `envelopes/scout-07.yaml`) Host-less statements: about 92 lines in about 47 files; the same facts are
+- (turn 2, historical Git `f5b7f8a2d297fc2aff72636da96b9c8823d544b8:docs/proposals/PROP-host-only-delivery-model/envelopes/scout-07.yaml`) Host-less statements: about 92 lines in about 47 files; the same facts are
   restated three to eight times (cloud approval 5, no Hub invocation 3, worker cannot close 4, Cloud Agent as actor 8
   files, mode names 9 places), and unrelated commits kept rewriting them (`f77f927b2`, `e7f44f063`, `8debf9371`,
   `16c91e7b4`, `3b4a3a986`, `435d36896`, `222284b1f`, `f4d3d6260`). No `[planned]` rule depends on them.
 - Conclusion (turn 2): keeping it costs no runtime defect but a documented recurring cost: restated topology text and
   dual-branch guidance and tests that unrelated changes keep editing. Token savings are a minor side effect.
 
-### 3.6 Reversibility: a Host in the cloud
+#### 3.6 Reversibility: a Host in the cloud
 
 If a pipeline is needed again, the cloud task starts a main agent that acts as Host and runs `/spec` Planning and
 Development. The Host model already covers what the cloud branches encoded:
@@ -258,18 +242,18 @@ Invariants to preserve so the removal stays cheaply reversible:
 Optional: one fixture test of a scripted Host pausing and resuming through a fake channel; turn 2 decided against it (section 7). autohub would change
 its dispatch prompt to "act as Host, start with /spec" (autohub-side follow-up, out of devkit scope).
 
-## 4. Proposed Design & Impact
+### 4. Proposed Design & Impact
 
 Section 7 holds the verdict per phase. The settled scope is Phase 1, Phase 1b, Phase 2 and the mode rename; the
 `ARCH-04-1-ecosystem-boundaries` correction is part of Phase 1, not a separate change. `target-docs.md` holds their
 targets and rule drafts (sections 5 and 6 for Phase 2 and the rename).
 
-### Phase 1: documents and guidance
+#### Phase 1: documents and guidance
 
 - Remove the `cloud-pr` mode, the Cloud Agent role and the autohub delivery columns and claims from
   `ARCH-04-delivery-strategy`, `ARCH-04-1-ecosystem-boundaries` and `ARCH-04-2-delivery-policy`; autohub stays in
   `ARCH-04-1-ecosystem-boundaries` only as a toolchain consumer.
-- A new ADR (`PADR-retire-host-less-topology`) retires `cloud-pr` and the Cloud Agent role and supersedes in part
+- A new ADR (`ADR-retire-host-less-topology`) retires `cloud-pr` and the Cloud Agent role and supersedes in part
   `ADR-orchestration-workers` (decision drivers at lines 100 and 105) and `ADR-proposal-acceptance` (the autohub and
   Cloud Agent actors at lines 163 and 206). In-place wording repair only: `ADR-proposal-acceptance:35` (context),
   `ADR-delivery-classification:186`, a pointer note in `ADR-mcp-runtime-and-shared-artifacts` (cloud context at
@@ -291,7 +275,7 @@ targets and rule drafts (sections 5 and 6 for Phase 2 and the rename).
   executor, not an external runner, as the declarer of `runner` checks.
 - Out of scope and unchanged: `CAP-DLV-test-management` rule 14 and `test-management/references/execution.md` §3
   (consumer CI without a Host).
-### Phase 1b: remove the render dimension (`PADR-remove-execution-render-dimension`)
+#### Phase 1b: remove the render dimension (`ADR-remove-execution-render-dimension`)
 
 - Remove `execution.environment`, `--cloud/--local`, the `[execution]` local config keys and the `config show`
   field; collapse the 15 Jinja branches to the local text and turn the 9 files back into plain Markdown; delete the
@@ -312,7 +296,7 @@ targets and rule drafts (sections 5 and 6 for Phase 2 and the rename).
 - Install guides: `guides/INSTALL_GUIDE.md` "Cloud setup" and its two links from `guides/install/` go; a cloud Host
   session follows the ordinary setup.
 
-### Phase 2: fold non-direct `proposal accept` (answer q1 a, turn 3)
+#### Phase 2: fold non-direct `proposal accept` (answer q1 a, turn 3)
 
 - `accept-plan` is the single Planning acceptance route. `devkit spec proposal accept` keeps only its `--direct` forms:
   Backlog direct acceptance and the repair of an accepted proposal without a gate record (local Host recovery,
@@ -323,11 +307,11 @@ targets and rule drafts (sections 5 and 6 for Phase 2 and the rename).
 - Local guidance and scaffold text naming plain `accept` as the Planning gate (`sdd-proposal.md:100,111`,
   `proposals-catalog.md:10`, `worker-records.md:17`, `scaffold.py:364-366`, `templates/proposal.md:46`,
   `packages/devkit-spec/README.md:69-71`) names `accept-plan`.
-- `PADR-retire-host-less-topology` supersedes the plain-route clauses of `ADR-proposal-acceptance` in part;
+- `ADR-retire-host-less-topology` supersedes the plain-route clauses of `ADR-proposal-acceptance` in part;
   `ADR-retire-native-approval-and-moved-ownership-clauses:66` gets a reference repair. Targets and rule drafts:
   `target-docs.md` section 5. About 23 files: 4 code, 6 guidance and package text, about 6 tests, 7 docs.
 
-### Mode rename (answer q2 b, turn 3)
+#### Mode rename (answer q2 b, turn 3)
 
 `local-orchestrated` becomes `orchestrated`, and the prose "local orchestration" for the mode becomes "orchestrated
 mode", in 34 files with the literal and 2 with the prose (`scout-08`: 17 docs, 1 guide, 11 spec bundle files, 1 code
@@ -336,23 +320,23 @@ help string, 4 tests). The name is text only: no enum, config key, CLI choice or
 meaning and stays. Three numbered rules need new rule drafts beside the two already drafted. Targets: `target-docs.md`
 section 6.
 
-### Phase 3: Host-proactive guidance (moved out in turn 1)
+#### Phase 3: Host-proactive guidance (moved out in turn 1)
 
 `PROP-host-proactive-guidance` (draft). It sequences after this proposal's chosen scope.
 
-### Phase 4: workflow engine (excluded)
+#### Phase 4: workflow engine (excluded)
 
 Folding the `exception` and `merge` stages and the runner-class checks would rewrite logic the local Host uses:
 `lint-ci-clean` and `merged` are declared with `--given` on the local path, and the `exception` stage and retry caps
 are in every workflow (turn 2, `scout-07`). Only the "Runner notes" text is Host-less, and Phase 1 removes it.
 
-### Optional shared-adapter trim (excluded)
+#### Optional shared-adapter trim (excluded)
 
 The `devkit shared` CLI is used by the local Host; its remote-adapter layer has no consumer and is a deferred
 requirement of `ADR-mcp-runtime-and-shared-artifacts` (lines 105-106, 213-214) that restarts in its own proposal. It
 is unrelated to the Host topology; the only cross-host sentence is in a cloud branch Phase 1b removes.
 
-### Keep (looks Host-less but stays)
+#### Keep (looks Host-less but stays)
 
 - Worker one-shot envelopes, problem and emergency commits, the single question round for workers, `needs_input`.
 - The payload table, write tiers, `devkit spec worker inspect`, the delegate snapshot.
@@ -365,7 +349,7 @@ is unrelated to the Host topology; the only cross-host sentence is in a cloud br
   `devkit docs list --strict` and `devkit.advisory`, which sibling repositories' CI consumes.
 - deep-research cloud handoff (user-mediated research, unrelated to this topology).
 
-### Risks
+#### Risks
 
 - Under Phase 1b, a script or personal config passing a removed flag or `[execution]` key fails with an error naming
   it; no sibling uses either (turn 1, `scout-01`).
@@ -374,29 +358,29 @@ is unrelated to the Host topology; the only cross-host sentence is in a cloud br
 - Concurrent proposals edit some of the same files, more with the rename (section 7).
 - A personal script calling `accept` without `--direct` is refused with a fix naming `accept-plan`.
 
-## 5. Open Decisions
+### 5. Open Decisions
 
-None. The turn 2 questions are answered (`envelopes/answer-02.yaml`): q1 `Direction tradeoff: plain accept` a (fold)
+None. The turn 2 questions are answered (historical Git `f5b7f8a2d297fc2aff72636da96b9c8823d544b8:docs/proposals/PROP-host-only-delivery-model/envelopes/answer-02.yaml`): q1 `Direction tradeoff: plain accept` a (fold)
 and q2 b (rename to `orchestrated`). Scope, flag and key compatibility and the reversibility guard stay Planning
 decisions (section 7) the user saw in the turn 2 question round and did not overrule; they can still be overruled at
 `plan-accept`.
 
-## 6. Lifecycle & Retirement Criteria
+### 6. Lifecycle & Retirement Criteria
 
 - On Acceptance: recorded with `devkit spec proposal accept-plan` after Planning; handed off to a spec bundle on `dev-host-only-delivery-model`; the proposal is deleted there and its
   decisions become ADRs.
 - On Rejection: one base commit deletes the proposal and keeps what is still useful, with the user's decision and
   reason in its message; `plan-host-only-delivery-model`, if created, is discarded unmerged.
 
-## 7. Planning assessment (turn 2)
+### 7. Planning assessment (turn 2)
 
-Turn 1 was reviewed by `envelopes/challenger-01.yaml` to `challenger-04.yaml` under the earlier challenger criteria.
+Turn 1 was reviewed by historical Git `f5b7f8a2d297fc2aff72636da96b9c8823d544b8:docs/proposals/PROP-host-only-delivery-model/envelopes/challenger-01.yaml` to `challenger-04.yaml` under the earlier challenger criteria.
 Turn 2 re-judges every phase on the direction axes (structural coherence and retired complexity, reversibility,
 recurring against immediate cost) with only evidence observable now, and on the settled q2. No `moonshot` ran in turn
-2 (first turn only; turn 1's return is in `materials/20261209-host-only-delivery-model-moonshot.md`); the minimal and
+2 (first turn only; turn 1's return is in `docs/materials/2026-12/20261209-host-only-delivery-model/20261209-host-only-delivery-model-moonshot.md`); the minimal and
 target-structure options below are Planning's own.
 
-### Per phase
+#### Per phase
 
 | Phase | Verdict | Immediate cost | Later cost if left out | Reversibility | Evidence |
 | --- | --- | --- | --- | --- | --- |
@@ -410,7 +394,7 @@ target-structure options below are Planning's own.
 | 4 workflow engine | Excluded (Planning decision) | A rewrite of 1,382 lines | None: the logic serves the local Host | - | `scout-07` |
 | Optional shared adapter | Excluded (Planning decision) | 1,074 lines | None from topology; a deferred conditional requirement | - | `scout-07` |
 
-### Planning decisions
+#### Planning decisions
 
 - Scope is Phase 1 with the full render removal. Deciding driver: the hypothesis (section 1) names removing "one
   render dimension that no consumer uses", and keeping the dimension keeps a measured recurring cost (`scout-06`).
@@ -436,28 +420,28 @@ target-structure options below are Planning's own.
 - Development acceptance items: an integration test reads a receipt carrying `execution_environment` (`local` and
   `cloud`) through sync, status and context with no error; `rg -n 'execution\.environment|execution_environment'
   packages/*/src` matches only the tolerant reader in `features/project/repositories/receipt.py` and its tests; the managed workflows' word counts are reproduced with `wc -w`
-  against the baseline in `materials/20261209-host-only-delivery-model-evidence.md` section 7 (rechecked unchanged at
+  against the baseline in `docs/materials/2026-12/20261209-host-only-delivery-model/20261209-host-only-delivery-model-evidence.md` section 7 (rechecked unchanged at
   `ec554604f`, `scout-05`).
 - `dev_effort` is `high`: the scope changes a strict published reader and spans devkit-dist, devkit-spec, the catalog
   and about 60 documents.
 
-### User decisions (turn 3)
+#### User decisions (turn 3)
 
-- q1 `Direction tradeoff: plain accept`: a, fold (`envelopes/answer-02.yaml`). `moonshot` turn 1 divergences stay at
+- q1 `Direction tradeoff: plain accept`: a, fold (historical Git `f5b7f8a2d297fc2aff72636da96b9c8823d544b8:docs/proposals/PROP-host-only-delivery-model/envelopes/answer-02.yaml`). `moonshot` turn 1 divergences stay at
   adopted 0 (no divergence was raised).
 - q2: b, rename `local-orchestrated` to `orchestrated`; historical `specs/` untouched; `accept-plan --mode` values are
   unrelated.
 
-### Overlap with concurrent proposals
+#### Overlap with concurrent proposals
 
 - `SPEC-challenger-and-planning-direction-balance` has landed (completed); it edited none of this proposal's Jinja
   files, workflows or `CAP-DLV-proposal-acceptance`. Its "Planning runner" wording stays (section 4).
-- `PROP-area-blockers-overlay` (draft) owns `ARCH-04-1-ecosystem-boundaries`, `CAP-DLV-proposal-planning` and
+- `SPEC-area-blockers-overlay` (draft) owns `ARCH-04-1-ecosystem-boundaries`, `CAP-DLV-proposal-planning` and
   `packages/devkit-spec/src/devkit_spec/` and tests; `PROP-volatile-remarks-store` (draft) owns
   `packages/devkit-spec/src/devkit_spec/` and `docs/steering/glossary.md`. Turn 3 (`scout-08`): of the rename targets,
   `PROP-volatile-remarks-store` owns the glossary, the 11 spec bundle files and `config.py`, and its own text says
   `local-orchestrated` (`PROP-volatile-remarks-store/proposal.md:62`; whichever lands later renames it);
-  `PROP-area-blockers-overlay` owns `ARCH-04-1-ecosystem-boundaries`, the same 12 package files and the 4 tests.
+  `SPEC-area-blockers-overlay` owns `ARCH-04-1-ecosystem-boundaries`, the same 12 package files and the 4 tests.
   Neither has `target-docs.md`, so line-level overlap is unknown until their Planning.
 - `PROP-host-proactive-guidance` (draft) owns `delivery/` and the spec bundle, so it shares the rename's capability and
   bundle files; it sequences after this proposal and already says "orchestrated mode". Its lifecycle line ("recorded
@@ -466,3 +450,4 @@ target-structure options below are Planning's own.
 - `PROP-viewer-area-status-view` (draft) shares no file with this proposal (`scout-08`).
 - The area-status rollup Development landed on the base after this branch's last refresh; the branch does not contain
   it, so this proposal makes no claim about its files (Development rechecks the rename inventory after the refresh).
+
