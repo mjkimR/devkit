@@ -78,8 +78,8 @@ Then, in order: the base checkout is switched back to its `devkitBase` when it w
 (`--expected-digest <digest>` from the preparation under `dev-integration = "ask"`), `CAP-INT-mcp-services`
 (`ADR-single-local-landing-route`). `finish --merge` MUST refuse with `WORKTREE_MERGE_RETIRED` (`ERROR`,
 `INPUT_ERROR`, exit `2`) before it reads or changes anything, also with `--discard`; its `[FIX]` names both
-integration commands, and `finish --help` MUST NOT list the flag. The library `finish` takes no landing parameter,
-and `FinishResult` has no `push` field.
+integration commands, and `finish --help` MUST NOT list the flag. The library `finish` takes no landing, pull-request,
+guard, network or merge-method parameter, and `FinishResult` has no `push` field.
 
 `finish` MUST NOT call `git fetch`, `git push` or `git ls-remote`.
 Public `plan_finish` and `validate_finish` bind exact repository, ref and cleanup identities for the integration

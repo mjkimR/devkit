@@ -1390,7 +1390,7 @@
     },
     ".agents/skills/spec/references/backlog.md": {
       "mode": 420,
-      "sha256": "41a2ac1939d2f18940ea9a38c0c75f67c46be1101b2fc5a856db4a5af6b91255"
+      "sha256": "26643d0fa795e3a80ee3d40e929f212fd1efe5ad9b7aa74d922d605b07be15af"
     },
     ".agents/skills/spec/references/branches.md": {
       "mode": 420,
@@ -1446,7 +1446,7 @@
     },
     ".agents/skills/spec/references/proposals-catalog.md": {
       "mode": 420,
-      "sha256": "b245d44ab152bc510d39df8a00b701ef03877901d876cac3d4d2d0ed59a9da57"
+      "sha256": "bce1f4682f652bb499f92a251f96a28c3386d7c9527ca51c5f67afae8d1dfffd"
     },
     ".agents/skills/spec/references/review-loop.md": {
       "mode": 420,
@@ -1738,7 +1738,7 @@
     },
     ".claude/skills/spec/references/backlog.md": {
       "mode": 420,
-      "sha256": "41a2ac1939d2f18940ea9a38c0c75f67c46be1101b2fc5a856db4a5af6b91255"
+      "sha256": "26643d0fa795e3a80ee3d40e929f212fd1efe5ad9b7aa74d922d605b07be15af"
     },
     ".claude/skills/spec/references/branches.md": {
       "mode": 420,
@@ -1794,7 +1794,7 @@
     },
     ".claude/skills/spec/references/proposals-catalog.md": {
       "mode": 420,
-      "sha256": "b245d44ab152bc510d39df8a00b701ef03877901d876cac3d4d2d0ed59a9da57"
+      "sha256": "bce1f4682f652bb499f92a251f96a28c3386d7c9527ca51c5f67afae8d1dfffd"
     },
     ".claude/skills/spec/references/review-loop.md": {
       "mode": 420,
@@ -2650,7 +2650,7 @@
     },
     ".devkit/managed/spec/skills/spec/references/backlog.md": {
       "mode": 420,
-      "sha256": "41a2ac1939d2f18940ea9a38c0c75f67c46be1101b2fc5a856db4a5af6b91255"
+      "sha256": "26643d0fa795e3a80ee3d40e929f212fd1efe5ad9b7aa74d922d605b07be15af"
     },
     ".devkit/managed/spec/skills/spec/references/branches.md": {
       "mode": 420,
@@ -2706,7 +2706,7 @@
     },
     ".devkit/managed/spec/skills/spec/references/proposals-catalog.md": {
       "mode": 420,
-      "sha256": "b245d44ab152bc510d39df8a00b701ef03877901d876cac3d4d2d0ed59a9da57"
+      "sha256": "bce1f4682f652bb499f92a251f96a28c3386d7c9527ca51c5f67afae8d1dfffd"
     },
     ".devkit/managed/spec/skills/spec/references/review-loop.md": {
       "mode": 420,

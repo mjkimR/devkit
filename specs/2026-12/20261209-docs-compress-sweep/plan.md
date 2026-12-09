@@ -52,9 +52,10 @@ Choices inside the agreed scope, each with its reason:
    (`proposals/usecases/accept.py`) still resolve. The `SPEC_PROPOSAL_REJECTED_PENDING` advisory names the new
    reference.
 
-Design, domain and operations: unaffected. The change touches no `docs/designs/`, `docs/domain/` or
-`docs/operations/` statement; its sources are documentation text whose canonical owners are the capabilities,
-skills and instructions listed above.
+Design, domain and operations: no statement changes. The change edits no `docs/designs/`, `docs/domain/` or
+`docs/operations/` file. `DOMAIN-feedback-lifecycle` cites the `CAP-HARN-agent-guidance` feedback capture policy as an
+owner; SP3 moves that policy to `CAP-DLV-project-policy` and leaves a pointer, so the citation still resolves and its
+retargeting is deferred (outside the write scope).
 
 ## 3. Error Handling & Edge Cases
 

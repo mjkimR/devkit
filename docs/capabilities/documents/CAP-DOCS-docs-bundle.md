@@ -113,8 +113,7 @@ the spec constitution.
 `.devkit/managed/spec/templates/proposal.md`: frontmatter with a required English
 `summary`, the H1 `# [<ID>] <Title>` convention and the section skeleton of each document kind (`devkit spec proposal
 new` and `padr` write the proposal and PADR shapes themselves; `CAP-DLV-proposal-planning`).
-`.devkit/managed/docs/templates/reference.md` shapes a reference page without frontmatter or ID
-(`CAP-DOCS-document-model`).
+`.devkit/managed/docs/templates/reference.md` shapes a reference page without frontmatter or ID (section 3.1).
 
 ### 4.2 Docs Skeleton
 

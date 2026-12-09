@@ -91,7 +91,7 @@ Finding IDs refer to `materials/findings.md`; each finding is applied with its v
   - _Depends-On: none_
   - _Exit-Check: uv run --frozen devkit rules check docs/capabilities/documents_
 - [x] [T-17] Distribution capabilities and the bundle-source-snapshot ADR traces: DG1, DG3-DG7, DG13 (distribution), DG20, DG21, DG22, distribution lost labels
-  - **_Boundary**: `docs/capabilities/distribution/`, `docs/decisions/2026-11/20261116-bundle-source-snapshots.md`
+  - **_Boundary**: `docs/capabilities/distribution/`, `docs/decisions/2026-11/20261105-bundle-source-snapshots.md`
   - _Requirements: AC-01, AC-02_
   - _Depends-On: none_
   - _Exit-Check: uv run --frozen devkit rules check docs/capabilities/distribution docs/decisions_
@@ -109,7 +109,7 @@ Finding IDs refer to `materials/findings.md`; each finding is applied with its v
   - _Depends-On: T-06, T-07_
   - _Exit-Check: uv run --frozen pytest packages/devkit-spec/tests/integration/bundles/spec -q_
 - [x] [T-22] Proposal rejection reference: BS6 with the hygiene advisory text
-  - **_Boundary**: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/workflows/sdd-proposal.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/proposal-rejection.md`, `packages/devkit-spec/src/devkit_spec/features/governance/usecases/hygiene.py`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/playbooks/feedback-hygiene/SKILL.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-next/SKILL.md`, `packages/devkit-spec/tests/integration/features/governance/test_hygiene.py`, `packages/devkit-spec/tests/integration/bundles/spec/test_workflows.py`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/SKILL.md.jinja` (scope extension: the spec skill must link its new proposal rejection reference, which the skill link check requires)
+  - **_Boundary**: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/workflows/sdd-proposal.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/proposal-rejection.md`, `packages/devkit-spec/src/devkit_spec/features/governance/usecases/hygiene.py`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/playbooks/feedback-hygiene/SKILL.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-next/SKILL.md`, `packages/devkit-spec/tests/integration/features/governance/test_hygiene.py`, `packages/devkit-spec/tests/integration/bundles/spec/test_workflows.py`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/SKILL.md.jinja` (scope extension: the spec skill must link its new proposal rejection reference, which the skill link check requires), `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/backlog.md.jinja` (scope extension: it cited the moved rejection procedure in the sdd-proposal Gate rules), `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/proposals-catalog.md` (scope extension: it cited the moved rejection procedure in the sdd-proposal Gate rules)
   - _Requirements: AC-03_
   - _Depends-On: T-05_
   - _Exit-Check: uv run --frozen pytest packages/devkit-spec/tests/integration/features/governance/test_hygiene.py packages/devkit-spec/tests/integration/bundles/spec/test_workflows.py -q_

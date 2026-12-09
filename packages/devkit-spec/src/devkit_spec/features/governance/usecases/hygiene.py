@@ -76,8 +76,8 @@ def rejected_proposals(root: Path) -> list[AdvisoryError] | None:
                 fix=f"Find the commit that set the status and its reason (git log -1 --format='%H %B' -S'status:"
                 f" rejected' -- {rel}), then apply the rejection procedure (the spec skill's"
                 f" references/proposal-rejection.md) in one base commit: a rejection ADR when the rejection is"
-                f" lasting, feedback retirement, the prerequisite disposition, the revert of what the merged Planning branch changed outside {target} and the"
-                f" deletion of {target}",
+                f" lasting, feedback retirement, the prerequisite disposition, the revert of what the merged"
+                f" Planning branch changed outside {target} and the deletion of {target}",
             )
         )
     return [*found, *milestone_members(root)] or None

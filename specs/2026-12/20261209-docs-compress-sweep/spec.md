@@ -119,5 +119,5 @@ verdict section.
 - **Then** `just lint-check`, `just check`, `just test-affected --base 6901563f6` (with its full-mode fallback),
   `just test-dist` and `just rules-test` exit `0`, and `uv run --frozen devkit sync --check`, `generated check`,
   `rules check` and `rules check --ci --base 6901563f6` exit `0`
-- **And** the lines of P4, DB5, DB6, DB10, DB14, BS2, BS7, DA18, C5, SP2 and DB16 are unchanged, and every ADR line
-  changed only retargets a citation
+- **And** the lines of P4, DB5, DB6, DB10, DB14, BS2, BS7, DA18, C5 and DB16 are unchanged, SP2 is not split (other
+  findings may still compress lines inside its range), and every ADR line changed only retargets a citation

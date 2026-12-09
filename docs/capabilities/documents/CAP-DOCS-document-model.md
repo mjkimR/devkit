@@ -88,7 +88,8 @@ become graph edges.
    `feedback/` directory is the exception: observations may remain open after the bundle completes,
    so its feedback MUST NOT become historical through the bundle's status (`SPEC-open-feedback-and-progress`); open
    feedback stays current, and feedback of a terminal status is historical by `CAP-DOCS-document-model#terminal-statuses`.
-   Done and dropped milestones are historical the same way and stay resolvable. A user-decided merge into a broader
+   Done and dropped milestones are historical as completed spec bundle files are: hidden unless `--history`,
+   resolvable, and checked by the rules only as explicit targets. A user-decided merge into a broader
    theme milestone MAY delete one; its ID then resolves as an alias of the theme (`ADR-roadmap-and-milestones-ledger`).
 8. **Terminal statuses**: a document whose own status is terminal for its kind, compared case-insensitively, is
    historical for browsing and search whatever bundle holds it: feedback `resolved`, `promoted`, `dismissed` and `forwarded`,
