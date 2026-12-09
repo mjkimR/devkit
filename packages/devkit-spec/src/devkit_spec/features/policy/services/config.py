@@ -86,7 +86,7 @@ def template() -> list[TemplateTable]:
                     "worktree",
                     defaults.worktree,
                     "direct mode only: whether a spec or proposal activity branch runs in a separate worktree; auto:"
-                    " when the activity needs one; required: always (local-orchestrated always uses one)",
+                    " when the activity needs one; required: always (orchestrated always uses one)",
                     kind=" | ".join(f'"{level}"' for level in WORKTREE_LEVELS),
                 ),
                 TemplateKey(

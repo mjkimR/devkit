@@ -79,23 +79,19 @@ SCENARIOS = [
 ]
 
 
-@pytest.mark.parametrize("environment", ["local", "cloud"])
 @pytest.mark.parametrize(("scenario", "source", "required"), SCENARIOS, ids=[row[0] for row in SCENARIOS])
-def test_close_review_scenarios(
-    environment: str, scenario: str, source: str, required: tuple[tuple[str, ...], ...]
-) -> None:
-    backlog = text("skills/spec/references/backlog.md", environment)
+def test_close_review_scenarios(scenario: str, source: str, required: tuple[tuple[str, ...], ...]) -> None:
+    backlog = text("skills/spec/references/backlog.md")
     assert "[milestone completion](milestone-completion.md)" in backlog
-    document = raw(source, environment)
+    document = raw(source)
     for rule in required:
         assert states_rule(document, *rule), f"{scenario}: {rule}"
 
 
-@pytest.mark.parametrize("environment", ["local", "cloud"])
-def test_plain_assertions_and_entrypoints(environment: str) -> None:
+def test_plain_assertions_and_entrypoints() -> None:
     # The docs bundle's milestone template and its plain completion assertions are tested in devkit-docs.
-    assert "milestone-completion.md" in text("skills/spec-next/references/next-work.md", environment)
-    procedure = raw(PROCEDURE, environment)
+    assert "milestone-completion.md" in text("skills/spec-next/references/next-work.md")
+    procedure = raw(PROCEDURE)
     assert_rule(procedure, "existing `done` records stay as they are", "unless merged")
     assert_rule(procedure, "--direction in -n 0", "--all-namespaces -n 0", "not prose references")
     assert_rule(
@@ -107,28 +103,25 @@ def test_plain_assertions_and_entrypoints(environment: str) -> None:
     )
 
 
-@pytest.mark.parametrize("environment", ["local", "cloud"])
-def test_normal_handoff_adds_no_milestone_ceremony(environment: str) -> None:
-    procedure = raw(PROCEDURE, environment)
+def test_normal_handoff_adds_no_milestone_ceremony() -> None:
+    procedure = raw(PROCEDURE)
     assert_rule(
         procedure, "semantic scope changes reset both completion assertions to pending", "normal handoff does not"
     )
     for entrypoint in ("skills/spec/SKILL.md", "skills/spec-next/SKILL.md", "skills/spec/references/worktree.md"):
-        assert "membership invalidation]" not in text(entrypoint, environment)
+        assert "membership invalidation]" not in text(entrypoint)
 
 
-@pytest.mark.parametrize("environment", ["local", "cloud"])
-def test_granularity_is_a_recommendation(environment: str) -> None:
-    template = text("skills/spec/references/roadmap-catalog.md", environment)
-    catalog = raw("skills/spec/references/roadmap-catalog.md", environment)
+def test_granularity_is_a_recommendation() -> None:
+    template = text("skills/spec/references/roadmap-catalog.md")
+    catalog = raw("skills/spec/references/roadmap-catalog.md")
     assert_rule(catalog, "prefer a broader theme", "only sequences one proposal")
     assert_rule(catalog, "exit conditions are recommended", "prefer observable phase-level outcomes")
     assert "SHOULD NOT" not in template and "SHOULD represent" not in template
 
 
-@pytest.mark.parametrize("environment", ["local", "cloud"])
-def test_merge_procedure(environment: str) -> None:
-    backlog = raw("skills/spec/references/backlog.md", environment)
+def test_merge_procedure() -> None:
+    backlog = raw("skills/spec/references/backlog.md")
     assert_rule(
         backlog,
         "on the user's decision",
@@ -146,8 +139,8 @@ def test_merge_procedure(environment: str) -> None:
         "`planned` or `active` while scope remains",
         "close it only through [milestone completion](milestone-completion.md)",
     )
-    assert_rule(raw(PROCEDURE, environment), "merging into a broader theme milestone", "not such an extension")
-    catalog = raw("skills/spec/references/roadmap-catalog.md", environment)
+    assert_rule(raw(PROCEDURE), "merging into a broader theme milestone", "not such an extension")
+    catalog = raw("skills/spec/references/roadmap-catalog.md")
     assert_rule(
         catalog, "merge follow [backlog](backlog.md) milestones", "[milestone completion](milestone-completion.md)"
     )
@@ -157,10 +150,9 @@ def test_merge_procedure(environment: str) -> None:
     "CAP-HARN-agent-guidance#milestone-anti-rot-review",
     "CAP-HARN-agent-guidance#non-blocking-anti-rot-findings",
 )
-@pytest.mark.parametrize("environment", ["local", "cloud"])
-def test_close_review_runs_a_non_blocking_anti_rot_review(environment: str) -> None:
+def test_close_review_runs_a_non_blocking_anti_rot_review() -> None:
     """SPEC-living-spec-guidance-cleanup AC-03: the candidate reviews planned direction without a gate."""
-    procedure = raw(PROCEDURE, environment)
+    procedure = raw(PROCEDURE)
     assert_rule(
         procedure,
         "`devkit rules check -p hygiene`",

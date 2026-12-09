@@ -16,6 +16,7 @@ def test_review_guidance_inspects_committed_proposal() -> None:
         "committed source",
     )
     assert "devkit spec proposal accept" in review
+    assert "devkit spec proposal report" in review
 
 
 @pytest.mark.contract("CAP-DLV-proposal-planning#planning-review-before-acceptance")

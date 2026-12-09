@@ -16,21 +16,20 @@ from devkit_spec.features.worker.usecases.check_wave import CheckWaveUseCase
 from devkit_spec.features.worker.usecases.inspect import InspectWorkerUseCase
 
 
-@pytest.mark.parametrize("environment", ["local", "cloud"])
-def test_activity_and_leaf_authorities_reach_both_modes(environment: str) -> None:
-    assert_rule(raw("skills/spec-orchestrate/SKILL.md", environment), "[waves](references/waves.md)")
-    orchestrate = raw("skills/spec-orchestrate/references/waves.md", environment)
+def test_activity_and_leaf_authorities_reach_both_modes() -> None:
+    assert_rule(raw("skills/spec-orchestrate/SKILL.md"), "[waves](references/waves.md)")
+    orchestrate = raw("skills/spec-orchestrate/references/waves.md")
     assert_rule(
         orchestrate, "activity worker", "`local-orchestrated`", "`direct`", "Host", "share the activity checkout"
     )
     assert_rule(orchestrate, "Host → activity worker → leaf")
     assert_rule(orchestrate, "nested leaf invocation is unavailable", "direct Host delegation", "serially")
     assert_rule(orchestrate, "sole owner of Unit records and checkboxes", "`green` or `red` handoff", "verified source")
-    development = raw("subagents/development-worker.md", environment)
+    development = raw("subagents/development-worker.md")
     assert_rule(development, "spec wave check", "spec-orchestrate/references/waves.md", "shared tools", "wave commits")
-    planning = raw("subagents/planning-worker.md", environment)
+    planning = raw("subagents/planning-worker.md")
     assert_rule(planning, "scouts' evidence", "before", "independent challenger", "UX review")
-    hosts = raw("skills/spec-delegate/references/hosts.md", environment)
+    hosts = raw("skills/spec-delegate/references/hosts.md")
     assert_rule(hosts, "concurrent writes on emulated hosts", "disjoint canonical paths and outputs")
 
 
@@ -54,9 +53,8 @@ def test_wave_authoring_preserves_existing_ordinals() -> None:
 
 
 # AC-10
-@pytest.mark.parametrize("environment", ["local", "cloud"])
-def test_wave_authoring_declares_reds_and_orders_migrations(environment: str) -> None:
-    tasks = raw("skills/spec-tasks/SKILL.md", environment)
+def test_wave_authoring_declares_reds_and_orders_migrations() -> None:
+    tasks = raw("skills/spec-tasks/SKILL.md")
     assert_rule(tasks, "at most one optional `_Expected-Red:`", "backticked test IDs", "`until T-NN`", "strictly later")
     assert_rule(tasks, "_Expected-Red:", "recorded starting HEAD")
     assert_rule(tasks, "add-migrate-remove", "expand, migrate, contract", "lint, type and rule checks stay green")
@@ -83,9 +81,8 @@ def test_wave_release_uses_the_final_combined_state() -> None:
 
 
 # AC-09
-@pytest.mark.parametrize("environment", ["local", "cloud"])
-def test_wave_procedure_names_the_tiers_and_the_closing_confirmation(environment: str) -> None:
-    orchestrate = raw("skills/spec-orchestrate/references/waves.md", environment)
+def test_wave_procedure_names_the_tiers_and_the_closing_confirmation() -> None:
+    orchestrate = raw("skills/spec-orchestrate/references/waves.md")
     assert_rule(
         orchestrate, "module or a few files", "literal `_Boundary:` paths", "read-only scouts", "before dispatch"
     )

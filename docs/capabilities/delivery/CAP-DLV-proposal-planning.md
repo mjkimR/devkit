@@ -13,7 +13,7 @@ entrypoints:
   - packages/devkit-spec/src/devkit_spec/features/delivery/cli/proposals.py
   - packages/devkit-spec/src/devkit_spec/features/delivery/usecases/native_plan_accept.py
   - packages/devkit-spec/src/devkit_spec/features/delivery/usecases/native_handoff.py
-  - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-review-proposal/SKILL.md.jinja
+  - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-review-proposal/SKILL.md
   - packages/devkit-spec/src/devkit_spec/features/policy/cli/commands.py
   - packages/devkit-spec/src/devkit_spec/features/proposals/usecases/scaffold.py
   - packages/devkit-spec/src/devkit_spec/features/proposals/usecases/handoff.py
@@ -296,7 +296,7 @@ removes it.
     a missing or `unsupported` moonshot is a skip, never an alternative the runner writes itself. A `low` turn runs
     questions only (`CAP-DLV-delivery-workflows#activity-effort-sets-the-review-never-the-floor`) and names the effort
     as its reason. Review only.
-    Entrypoints: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/planning.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/planning-worker.md.jinja`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-delegate/SKILL.md`
+    Entrypoints: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/planning.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/planning-worker.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-delegate/SKILL.md`
 29. **Moonshot on request**: WHILE work runs at `spec` or `session` depth, the Host MUST NOT spawn `moonshot` unless the
     user requests it. Review only.
     Entrypoints: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-delegate/SKILL.md`

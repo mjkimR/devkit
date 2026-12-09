@@ -149,9 +149,11 @@ def test_only_an_accepted_proposal_is_handed_off(workspace: Path, status: str) -
     with pytest.raises(ProposalNotApprovedError) as raised:
         handoff_proposal(workspace, "pending", today=TODAY)
     assert "plan-accept" in raised.value.message
-    # The directive names the one writer of an acceptance, never a hand-set status.
-    assert raised.value.fix is not None and "devkit spec proposal accept" in raised.value.fix
-    assert "--direct" in raised.value.fix and "set status: accepted" not in raised.value.fix
+    # The directive names the acceptance routes (accept-plan after Planning, accept --direct for an eligible draft),
+    # never a hand-set status.
+    assert raised.value.fix is not None and "devkit spec proposal accept-plan" in raised.value.fix
+    assert "devkit spec proposal accept --direct" in raised.value.fix
+    assert "set status: accepted" not in raised.value.fix
     assert proposal.is_file() and not (workspace / "specs").exists()
 
 

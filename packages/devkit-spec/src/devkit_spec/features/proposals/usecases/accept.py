@@ -1,9 +1,10 @@
-"""Record the user's acceptance of a proposal in one validated step (``devkit spec proposal accept``).
+"""Record the user's acceptance of a proposal in one validated step.
 
 ``AcceptProposalUseCase`` is the one writer of an acceptance (``ADR-direct-acceptance-command-and-handoff-guard``), run
 after explicit acceptance or owning policy delegation. Its form follows from the status and ``direct``:
 
 - ``planning``: a proposal in review (``status: reviewing``) on its ``plan-<slug>``, the acceptance after Planning;
+  on the CLI only ``devkit spec proposal accept-plan`` reaches it (``PlanAcceptUseCase``);
 - ``direct``: an eligible draft (``ADR-eligibility-for-direct-acceptance``) on the base checkout, Backlog work
   without a Planning branch or run;
 - ``repair``: with ``direct``, a proposal already ``accepted`` that has no effective ``gate:plan-accept`` and no
@@ -12,7 +13,11 @@ after explicit acceptance or owning policy delegation. Its form follows from the
 It writes ``status: accepted`` (not for a repair) and records ``gate:plan-accept`` through devkit's
 ``record_answer``, so the workflow decides whether ``collect-feedback`` holds, is switched off or is skipped by
 policy; when the workflow does not open the gate it restores ``proposal.md`` byte-for-byte and reports the unmet
-checks and hold reasons. ``check`` runs every check and writes nothing. The command never commits, merges or hands off.
+checks and hold reasons. ``check`` runs every check and writes nothing. It never commits, merges or hands off.
+
+``DirectAcceptProposalUseCase`` is ``devkit spec proposal accept``: it keeps only the ``direct`` and ``repair`` forms
+and refuses a call without ``direct`` (``SPEC_PROPOSAL_ACCEPT_REFUSED``) before anything is written, its fix naming
+``accept-plan`` for a proposal in review and ``--direct`` for a draft (``ADR-retire-host-less-topology``).
 """
 
 from __future__ import annotations
@@ -106,7 +111,17 @@ class AcceptResult:
         }
 
 
-def _form(slug: str, status: str, direct: bool, recorded: bool, rel: str) -> str:
+def _accept_plan_command(slug: str, by: str) -> str:
+    """The exact composed Planning acceptance of ``slug``, run from the base checkout."""
+    return f"`{DEVKIT} spec proposal accept-plan {slug} --by {by} --mode accept_only`"
+
+
+def _direct_command(slug: str, by: str) -> str:
+    """The exact direct acceptance of ``slug``; the eligibility reason follows ``--note``."""
+    return f"`{DEVKIT} spec proposal accept {slug} --by {by} --direct --note`"
+
+
+def _form(slug: str, status: str, direct: bool, recorded: bool, rel: str, by: str = ACTOR) -> str:
     """The form the status and ``direct`` select; ``ProposalAcceptRefusedError`` for any other combination."""
     if status == REVIEWING and not direct:
         return PLANNING
@@ -115,9 +130,16 @@ def _form(slug: str, status: str, direct: bool, recorded: bool, rel: str) -> str
     if status == ACCEPTED and direct and not recorded:
         return REPAIR
     if status == DRAFT:
-        reason, fix = "is a draft", "Accept an eligible draft with --direct on the base checkout, or run Planning"
+        reason, fix = (
+            "is a draft",
+            f"Accept an eligible draft on the base checkout with {_direct_command(slug, by)} and the eligibility reason"
+            " as the note, or run Planning",
+        )
     elif status == REVIEWING:
-        reason, fix = "is in review", f"Accept it without --direct on {PLANNING_PREFIX}{slug} once Planning is done"
+        reason, fix = (
+            "is in review",
+            f"Once Planning is done, accept it from the base checkout with {_accept_plan_command(slug, by)}",
+        )
     elif status == ACCEPTED and recorded:
         reason, fix = "is accepted and its gate:plan-accept is recorded", "Nothing to accept: hand it off"
     elif status == ACCEPTED:
@@ -134,7 +156,7 @@ def _form(slug: str, status: str, direct: bool, recorded: bool, rel: str) -> str
     else:
         reason, fix = f"has status {status or '-'}", "Correct the proposal's status (draft, reviewing, accepted)"
     raise ProposalAcceptRefusedError(
-        f"PROP-{slug} {reason}; {'--direct' if direct else 'the Planning form'} does not accept it",
+        f"PROP-{slug} {reason}; {'--direct' if direct else 'the planning form'} does not accept it",
         target_files=[rel],
         fix=fix,
     )
@@ -274,7 +296,7 @@ class AcceptProposalUseCase(BaseUseCase):
             )
         status = text_value(meta.get("status")).lower()
         gates = {gate.request for gate in proposal_gates(bundle, workflow)}
-        form = _form(slug, status, direct, ACCEPT_GATE in gates, rel)
+        form = _form(slug, status, direct, ACCEPT_GATE in gates, rel, by)
         workspace = Workspace(root, lint=None, ancestor=None)
         unit = workspace.resolve_unit(bundle.relative_to(root).as_posix())
         if form == PLANNING:
@@ -285,7 +307,8 @@ class AcceptProposalUseCase(BaseUseCase):
                     f"the Planning acceptance of PROP-{slug} runs on branch {expected}, not on"
                     f" {found[1] or '- (detached HEAD)'}",
                     target_files=[rel],
-                    fix=f"Run it in the checkout of {expected}; for a draft on the base checkout use --direct",
+                    fix=f"The planning form runs in the checkout of {expected}: accept it from the base checkout with"
+                    f" {_accept_plan_command(slug, by)}; accept an eligible draft with --direct",
                 )
         else:
             blocking = _direct_conditions(root, bundle, slug, meta, form, workspace, unit)
@@ -348,3 +371,52 @@ class AcceptProposalUseCase(BaseUseCase):
             False,
             decision=f"{bundle.relative_to(root).as_posix()}/{decision.file}",
         )
+
+
+class DirectAcceptProposalUseCase(BaseUseCase):
+    """Application entrypoint of ``devkit spec proposal accept``: only the ``direct`` and ``repair`` forms."""
+
+    def execute(
+        self, root: Path, slug: str, *, by: str, note: str = "", direct: bool = False, check: bool = False
+    ) -> AcceptResult:
+        """Run ``AcceptProposalUseCase`` with ``direct``; without it refuse before reading further or writing.
+
+        Raises ``ProposalAcceptRefusedError`` without ``direct``: for a proposal in review its fix names
+        ``accept-plan``, for a draft ``--direct`` with a note; everything else as ``AcceptProposalUseCase``.
+        """
+        if not direct:
+            require_sdd(root)
+            name = require_slug(slug.strip().removeprefix("PROP-"))
+            status = _status(root.resolve(), name)
+            raise ProposalAcceptRefusedError(
+                f"PROP-{name}: accept takes --direct only; a proposal in review is accepted with accept-plan",
+                *([f"status: {status}"] if status else []),
+                target_files=["--direct"],
+                fix=_without_direct_fix(name, status, by),
+            )
+        return AcceptProposalUseCase().execute(root, slug, by=by, note=note, direct=True, check=check)
+
+
+def _status(root: Path, slug: str) -> str:
+    """The proposal's status, ``""`` when it cannot be read (the refusal does not depend on it)."""
+    path = proposal_anchor(root, slug)
+    try:
+        meta = parse(path.read_text(encoding="utf-8")).data or {}
+    except (OSError, UnicodeDecodeError, FrontmatterError):
+        return ""
+    return text_value(meta.get("status")).lower()
+
+
+def _without_direct_fix(slug: str, status: str, by: str) -> str:
+    """The fix of ``accept`` without ``--direct``, by the proposal's status."""
+    if status == REVIEWING:
+        return f"Once Planning is done, accept it from the base checkout with {_accept_plan_command(slug, by)}"
+    if status == DRAFT:
+        return (
+            f"Accept an eligible draft on the base checkout with {_direct_command(slug, by)} and the eligibility"
+            " reason as the note, or run Planning"
+        )
+    return (
+        f"After Planning run {_accept_plan_command(slug, by)} from the base checkout; accept an eligible draft, or "
+        "repair an accepted proposal without its gate:plan-accept record, with --direct --note on the base checkout"
+    )

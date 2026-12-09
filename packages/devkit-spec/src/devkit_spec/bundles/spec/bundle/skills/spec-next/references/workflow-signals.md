@@ -14,11 +14,9 @@ once. Record only the authority actually given:
   `devkit spec proposal accept-plan <slug> --by user --mode accept_only|accept_and_handoff [--effort low|medium|high]` (`--effort` is required with `accept_and_handoff`). `proposal-handoff` can share
   the conversation; each policy stays independent.
 - A decline: `devkit workflow answer --unit <dir> --request gate:<gate> --action decline --by user --note "<decision>"`.
-{% if execution.environment == "local" %}- `dev-integration`: present the verified report and effects, obtain conversational approval, then run
+- `dev-integration`: present the verified report and effects, obtain conversational approval, then run
   `devkit integration integrate` ([policy](../../spec/references/completion.md#policy)).
-{% else %}- `dev-integration`: present the verified report and return it to the Host unless a separately authorized CLI/PR
-  route exists ([policy](../../spec/references/completion.md#policy)).
-{% endif %}
+
 ## Other lines
 
 - `[DELEGATE: role=<role> ...]`: delegate through `spec-delegate`.

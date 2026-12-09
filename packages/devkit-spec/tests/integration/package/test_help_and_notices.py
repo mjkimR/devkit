@@ -21,6 +21,8 @@ def test_help_names_every_composed_flag() -> None:
     assert "--check" not in composed and "--direct" not in composed and "--note" not in composed
     accept = _help("proposal", "accept")
     assert "--direct" in accept and "--check" in accept and "--note" in accept
+    # accept keeps only its --direct forms; its help names accept-plan as the route after Planning.
+    assert "Requires --direct" in accept and "accept-plan" in accept
     for text in ("--mode", "--effort", "accept_only", "accept_and_handoff"):
         assert text not in accept
     assert "accept-plan" in _help("proposal")

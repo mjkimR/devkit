@@ -58,7 +58,7 @@ Shared-file ownership, codes and setup: [Host Integration Reference](host.md).
 | `devkit remove <bundle>...` | Deselects bundles in `.devkit/config.toml` (`false` for an auto-selected bundle), then synchronizes; a removed bundle's override directory stays and is named in `OVERRIDE_RETAINED`. |
 | `devkit list` | Installed content packages, bundle metadata, available and default presets, selection state (`builtin`, `auto_select`, `opted_out`), synchronized asset paths and the `seeded` list. Unlike `devkit status`, it does not check the recorded paths on disk, so a symlinked managed file never fails it (`devkit status` reports it). |
 | `devkit status` | Read-only report of the installed state against the receipt; see [below](#devkit-status). |
-| `devkit config show` | Read-only effective checkout preferences (shared `.devkit/config.toml` with the ignored `.devkit/config.local.toml` over it, then defaults): `configuration`, `sources` (the workspace-relative file, or `default`, behind each dotted key), `execution_environment`, `presentation_language` and `notices` (`PRESENTATION_LANGUAGE_UNSUPPORTED`). |
+| `devkit config show` | Read-only effective checkout preferences (shared `.devkit/config.toml` with the ignored `.devkit/config.local.toml` over it, then defaults): `configuration`, `sources` (the workspace-relative file, or `default`, behind each dotted key), `presentation_language` and `notices` (`PRESENTATION_LANGUAGE_UNSUPPORTED`). |
 | `devkit config template` | Writes the commented template into `.devkit/config.toml`: devkit's top-level keys, the tables installed engines register for the reserved names (`devkit.config_tables`: `gates`, `maintenance`, `workflow` and `worktree` with `devkit-agt`), and the `[tool.<name>]` tables of the installed tools, at defaults or with marked examples when unset, only the parts the file lacks, keeping the bytes and line endings of existing lines (`CAP-DIST-sync-and-transactions`). Prints `path`, `state` (`created`, `updated`, or `unchanged` exactly when the file's bytes stay the same), `added` (every key and table name written, commented ones included) and `notices`; an invalid file is `CONFIG_INVALID` and is left alone. `--print` writes nothing and adds `text`, the whole file a write would produce. |
 | `devkit recover` | Rolls back an interrupted transaction from the journal in `.devkit/transient/` without overwriting newer edits. Prints `recovered_files`: the number of files restored. |
 | `devkit get-context <bundle>` | The bundle constitution, the header catalog of its instructions and the `documents` list of its declared context directory merged with the directories the installed `devkit.context_documents` providers list for the working directory (`--for <dir>`, else the cwd inside the project, else the root; a bad `--for` is `ARGUMENT_INVALID`); `documents_elsewhere` names the directories they only mention (`path`, `files`), and `notices` carries one `CONTEXT_DOCUMENTS_EXTENSION_FAILED` per failed provider (exit `1` under `--strict`). JSON-only (`CAP-DIST-context-and-playbooks`). |
@@ -83,8 +83,7 @@ existing shared host files are never edited by locked sync. See `CAP-HOST-lifecy
 - `--no-agents`: records `agents = []`, which unlinks unchanged native projections and keeps managed copies.
 - `--preset <bundle>[:<name>]`: selects `<bundle>` with `<name>` (else its default preset), replacing that bundle's
   entry. Repeat a bundle to select a union; `<bundle>:all` selects every asset.
-- `--no-save`: applies selection/environment flags to this run only, without saving shared selection or local environment.
-- `--cloud` / `--local`: mutually exclusive checkout environment selection; ordinary sync preserves the saved value.
+- `--no-save`: applies selection flags to this run only, without saving shared selection.
 - `--dry-run`: computes the inventory and returns the planned `actions` without writing files or configuration,
   under the shared (reader) project lock.
 - `--format text|json` (also on `add` and `remove`): the `[SYNC]`/`[CHANGE]` lines (default) or the whole
@@ -105,8 +104,7 @@ existing shared host files are never edited by locked sync. See `CAP-HOST-lifecy
   nothing and fails with `RECEIPT_STALE` (`INTERACTION`, exit `1`: a negative result, as for `--check`); each other
   error follows its code-specific exit status as in a plain sync: concurrent configuration changes are
   `CONFIG_LOCAL_CHANGED` (exit `1`), and a missing package is `SELECTION_INVALID` (exit `2`). It runs post-sync extensions only when it committed, and
-  permits `--cloud` or `--local` to save the environment in the ignored local file, but no selection flag,
-  `--dry-run`, `--check` or `--no-save` (`CAP-DIST-sync-and-transactions`).
+  permits no selection flag, `--dry-run`, `--check` or `--no-save` (`CAP-DIST-sync-and-transactions`).
 
 ---
 
@@ -339,10 +337,9 @@ The engine loads only during rendering. See `CAP-DIST-manifest-spec` for syntax 
 
 ## Checkout-local preferences
 
-Edit ignored `.devkit/config.local.toml` for `[execution].environment`, `[playbooks]` search
-preferences and `[bundles.<bundle>.variables]` scalar inputs. `devkit config show` shows
-values and source paths. Governance and bundle selection remain shared. `devkit sync --cloud` selects cloud;
-`devkit sync --local` explicitly returns to local. Neither grants approval authority.
+Edit ignored `.devkit/config.local.toml` for `[playbooks]` search preferences and
+`[bundles.<bundle>.variables]` scalar inputs. `devkit config show` shows values and source paths.
+Governance and bundle selection remain shared.
 
 Personal rendering may change only ignored untracked human-readable asset kinds, preserving canonical receipt,
 guidance and seeds. Details and persistence behavior: `CAP-DIST-sync-and-transactions`.

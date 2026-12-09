@@ -6,8 +6,8 @@ description: Manually run a performance pass over user-selected slow commands or
 # Performance pass
 
 Run only when the user invoked or confirmed this playbook (`devkit-playbook`, `devkit playbook get
-maintenance/performance-pass` or a confirmed intake offer); selection never executes it. Invocation, an external
-runner naming this playbook and a clean measurement authorize no change; only the user's decision round does, so an
+maintenance/performance-pass` or a confirmed intake offer); selection never executes it. Invocation, a scheduled
+trigger naming this playbook and a clean measurement authorize no change; only the user's decision round does, so an
 unattended run stops at the decision round with nothing applied.
 
 ## Constraints for every run

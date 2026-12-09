@@ -361,9 +361,10 @@ size: M                               # advisory estimate, gates nothing: S | M 
 <!--
 - Preliminary decisions: devkit spec proposal padr {slug} "<title>" --summary "<Y-statement: For <context>, we <decision>, to <quality>, accepting <downside>.>" records a PADR in decisions/.
 - Research: collect benchmarks and references in materials/ (created with its first file).
-- On acceptance (plan-accept): devkit spec proposal accept {slug} --by user records gate:plan-accept and status:
-  accepted, then the Planning branch is merged; an eligible draft may instead be accepted with --direct on the base,
-  without Planning. Development starts with devkit spec proposal handoff {slug}.
+- On acceptance (plan-accept): devkit spec proposal accept-plan {slug} --by user --mode accept_only, run from the base
+  checkout, records gate:plan-accept and status: accepted and merges the Planning branch; an eligible draft may
+  instead be accepted with devkit spec proposal accept {slug} --by user --direct --note on the base, without Planning.
+  Development starts with devkit spec proposal handoff {slug}.
 - On rejection: no worker runs and status: rejected is never written on the base. One base commit deletes this
   proposal and keeps what is still useful (the rejection ADR when the rejection is lasting, research, open feedback,
   the prerequisite disposition), with the user's decision and reason as a decision sentence in its message (no quote);

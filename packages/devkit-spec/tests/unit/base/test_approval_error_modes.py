@@ -37,9 +37,7 @@ def test_an_invalid_approval_reply_is_an_input_error() -> None:
 
 # AC-03
 def test_a_stale_approval_asks_the_user() -> None:
-    advisory = ProposalApprovalStaleError("source, base, configuration or execution environment changed").to_dict()[
-        "advisory"
-    ]
+    advisory = ProposalApprovalStaleError("source, base or configuration changed").to_dict()["advisory"]
     assert advisory["code"] == "SPEC_PROPOSAL_APPROVAL_STALE"
     assert advisory["mode"] == "INTERACTION"
 

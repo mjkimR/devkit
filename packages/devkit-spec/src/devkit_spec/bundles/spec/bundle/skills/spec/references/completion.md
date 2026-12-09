@@ -19,20 +19,17 @@ The constitution defines the boundaries and their `ask|auto` values. Run `devkit
 - Planning integration is part of `plan-accept`; `dev-integration` governs only the final Development result.
 - Neither value bypasses branch checks, host restrictions or publication policy, or grants commit or publication authority. Never switch execution routes to evade a host refusal.
 - The Host gives approval after validating worker boundaries, committed scope and required checks; workers return that evidence and never ask for business approval.
-{% if execution.environment == "local" %}- Under `ask`, the Host presents the exact source, report, target and effects, obtains the user's conversational decision, then invokes the CLI. CLI invocation alone is not approval, and the CLI does not authenticate the conversation.
-{% else %}- Cloud execution provides CLI inspection and artifact operations only; mutation requires a separately authorized CLI/PR route. Missing authority is a boundary, never approval.
-{% endif %}
+- Under `ask`, the Host presents the exact source, report, target and effects, obtains the user's conversational decision, then invokes the CLI. CLI invocation alone is not approval, and the CLI does not authenticate the conversation.
+
 ### `dev-integration`
 
 - `policy=ask`: present the verified result and obtain the user's OK:
-{% if execution.environment == "local" %}  - Prepare, present the exact scope and integrate after the user's conversational OK by `spec-integrate` step 5.
-{% else %}  - Explicit CLI route: a conversational OK unless already authorized. A PR: its ready state.
-{% endif %}  - Never write the OK to a file. Pass `--given dev-integration` to each later `devkit workflow next --unit <dir>`, and name the actual conversational or policy authority in the integration report.
+  - Prepare, present the exact scope and integrate after the user's conversational OK by `spec-integrate` step 5.
+  - Never write the OK to a file. Pass `--given dev-integration` to each later `devkit workflow next --unit <dir>`, and name the actual conversational or policy authority in the integration report.
   - On an objection, run `devkit workflow return --unit <dir> --to review-refine --note "..."`; an objection about direction is a [close](depth-and-close.md).
 - `policy=auto`: once review, reconciliation and required checks pass, `devkit workflow next` lists `[GATE_PASSED: dev-integration ... source=policy]`, which the integration report cites.
-{% if execution.environment == "local" %}  - Shared base `auto` authorizes verified local merge and exact cleanup through `devkit integration integrate` after the final report (`authority: policy`). The CLI reads authority from the retained base. Auto PR execution remains refused.
-{% else %}  - Shared base `auto` grants no cloud execution, resume or publication authority, and has no automatic CLI substitute: return verified results to the Host unless a separate explicit CLI/PR authorization exists.
-{% endif %}
+  - Shared base `auto` authorizes verified local merge and exact cleanup through `devkit integration integrate` after the final report (`authority: policy`). The CLI reads authority from the retained base. Auto PR execution remains refused.
+
 ## Reconciliation evidence
 
 - Set `reconcile.md` to `resolved` only when every target is reflected in the comparison diff or has a waiver of at least 20 non-whitespace characters. A required contract mismatch cannot be waived.

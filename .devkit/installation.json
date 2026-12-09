@@ -2081,7 +2081,7 @@
     },
     ".devkit/managed/devkit/instructions/consumption.md": {
       "mode": 420,
-      "sha256": "036dfdb7bc23f538aa7bd7386b1434247207c6cb72e38fca0e0462044776121a"
+      "sha256": "0977a54b7203429fb2b22776c9652f322d2a226bf1ad3eebe4a3b502a9fba97c"
     },
     ".devkit/managed/devkit/instructions/content-snapshot.md": {
       "mode": 420,
@@ -2385,7 +2385,7 @@
     },
     ".devkit/managed/spec/bundle.toml": {
       "mode": 420,
-      "sha256": "a53d8360a3371b6f1cbddb083ecb453495b55ae89800f4832bbf4f61181a5a46"
+      "sha256": "e611386f9a427975627ff84b18b957bed156cdb75130651a96a4850f355bca05"
     },
     ".devkit/managed/spec/guidance/spec-pointer.md": {
       "mode": 420,

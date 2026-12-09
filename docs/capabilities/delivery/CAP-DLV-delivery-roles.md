@@ -13,7 +13,7 @@ usecases:
 entrypoints:
   - packages/devkit-spec/src/devkit_spec/features/worker/cli/commands.py
   - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-delegate/SKILL.md
-  - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/development-worker.md.jinja
+  - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/development-worker.md
   - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/roles/implementer.md
   - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/roles/code-reviewer.md
   - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/decomposer.md

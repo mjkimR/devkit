@@ -1,14 +1,12 @@
 ---
 name: spec-integrate
-{% if execution.environment == "local" %}description: Integrate a verified branch through approved Git effects, then verify the landed content with its declared runtime before reporting delivery complete.
-{% else %}description: Integrate a verified branch through a separately authorized CLI/PR route and Host-led final checks, or return verified branch results to the Host.
-{% endif %}---
+description: Integrate a verified branch through approved Git effects, then verify the landed content with its declared runtime before reporting delivery complete.
+---
 
 # spec-integrate: Integration
 
-{% if execution.environment == "local" %}Use for the `integrate` stage: prepare the branch, present the exact integration effects, then invoke the CLI after Host-carried `dev-integration` approval.
-{% else %}Use for the `integrate` stage only with separately existing CLI/PR `dev-integration` authorization; without it, return verified results to the Host.
-{% endif %}Authority and `--given dev-integration`: the `spec` skill's [completion policy](../spec/references/completion.md#policy). Worktree cleanup and finish codes: its [worktree procedure](../spec/references/worktree.md) §3.
+Use for the `integrate` stage: prepare the branch, present the exact integration effects, then invoke the CLI after Host-carried `dev-integration` approval.
+Authority and `--given dev-integration`: the `spec` skill's [completion policy](../spec/references/completion.md#policy). Worktree cleanup and finish codes: its [worktree procedure](../spec/references/worktree.md) §3.
 
 ## Constraints
 
@@ -30,14 +28,11 @@ Steps 1 to 4 run in the task worktree. Local preparation merges a conflict-free 
 2. After such a merge, run that section's affected checks and, when bundle sources changed, its `devkit sync`. A defect beyond integration scope returns to the build stage.
 3. After such a merge, re-check the `reconcile.md` targets against the merged impact; if resolution touched contracts, add targets and their docs reflection.
 4. Run `devkit rules check --ci --base <base-ref>`, the repository's required branch checks and `devkit workflow envelope check --unit <dir>` using the source branch runtime. Resolve blocked records and pending questions before approval. Save the target SHA before the first merge; final affected checks use that SHA, never the target branch compared to itself.
-{% if execution.environment == "local" %}5. Run `devkit integration prepare <branch> --route local --format json` from the retained base and present its exact scope with the verified change report, the target SHA it merges and the generated artifacts it keeps from one side (`generated`). After the user's conversational OK under `ask`, run `devkit integration integrate <branch> --route local --expected-digest <request.digest>` with that digest. A scope mismatch needs a fresh preparation and decision; the digest is a concurrency guard, not approval. Under `auto`, preparation and the digest are optional.
+5. Run `devkit integration prepare <branch> --route local --format json` from the retained base and present its exact scope with the verified change report, the target SHA it merges and the generated artifacts it keeps from one side (`generated`). After the user's conversational OK under `ask`, run `devkit integration integrate <branch> --route local --expected-digest <request.digest>` with that digest. A scope mismatch needs a fresh preparation and decision; the digest is a concurrency guard, not approval. Under `auto`, preparation and the digest are optional.
    - PR route: `--route pull-request` in both prepare and integrate, only when `dev-integration=ask` and publication effects have separate authority. `auto` authorizes the local route only.
    - A target that moved after the presented preparation needs a fresh preparation and conversational decision, not a base merge.
    - After an unknown or partial result or a remote deletion failure, follow [recovery](references/recovery.md).
-{% else %}5. Present the verified change report and the merge and cleanup effects, then merge by the separately authorized route:
-   - PR: before merging, verify the required checks and the unchanged approved source and base; afterwards run `devkit worktree finish <branch>`. Report an incomplete or unknown mutation to the Host.
-   - After a remote deletion failure, follow [recovery](references/recovery.md).
-{% endif %}   - CLI execution revalidates source, target, policy and cleanup scope in one call; it does not authenticate the conversational decision.
+   - CLI execution revalidates source, target, policy and cleanup scope in one call; it does not authenticate the conversational decision.
 6. After landing, synchronize the target environment from its landed dependency declarations using the project's setup command. Start fresh processes for subsequent commands; the old integration process never reloads landed modules. Keep unrelated target edits out of setup and repair.
 7. After bundle changes land, run `devkit sync` with the synchronized runtime. Check generated artifacts; run the returned `generated.regenerate` command in the base checkout when needed and commit the regenerated files. A `local-orchestrated` run performs this once in its batch completion step.
 8. Run required final project checks against the resulting target HEAD. Use the saved premerge target SHA for affected-test selection, preserving full fallback and required frontend checks. For this repository's example selector: `just test-affected --base <saved-target-sha>`. Use each consumer project's own commands.

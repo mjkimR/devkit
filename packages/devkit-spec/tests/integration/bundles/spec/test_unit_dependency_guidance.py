@@ -1,17 +1,15 @@
-"""Procedural prerequisite selection stays base-bound in local and cloud guidance."""
+"""Procedural prerequisite selection stays base-bound in the guidance."""
 
 import subprocess
 from pathlib import Path
 
-import pytest
 from devkit_core.core.frontmatter import parse
 from distsupport.guidance import assert_rule
 from spec_support.bundle_text import raw, text
 
 
-@pytest.mark.parametrize("environment", ["local", "cloud"])
-def test_pickup_order_and_lifecycle_guards(environment: str) -> None:
-    next_work = raw("skills/spec-next/references/next-work.md", environment)
+def test_pickup_order_and_lifecycle_guards() -> None:
+    next_work = raw("skills/spec-next/references/next-work.md")
     for rule in (
         ("prerequisite procedure", "every candidate", "including critical drafts"),
         ("blocked candidate", "unfinished proposal", "rejected proposal", "unfinished spec", "invalid/unknown target"),
@@ -24,7 +22,7 @@ def test_pickup_order_and_lifecycle_guards(environment: str) -> None:
         ("critical drafts first", "whatever their milestone"),
     ):
         assert_rule(next_work, *rule)
-    backlog = raw("skills/spec/references/backlog.md", environment)
+    backlog = raw("skills/spec/references/backlog.md")
     for rule in (
         ("before splitting, superseding, rejecting, deleting or reclassifying a proposal",),
         ("`devkit docs refs prop-<slug> --direction in -n 0`", "`depends_on`", "leave completed ones unchanged"),
@@ -33,7 +31,7 @@ def test_pickup_order_and_lifecycle_guards(environment: str) -> None:
         ("dependent", "outside your write scope", "stop", "ask the host to coordinate"),
     ):
         assert_rule(backlog, *rule)
-    classification = raw("skills/spec/references/classification.md", environment)
+    classification = raw("skills/spec/references/classification.md")
     assert_rule(classification, "before direct-spec intake or explicit proposal pickup", "prerequisite procedure")
 
 

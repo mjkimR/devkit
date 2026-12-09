@@ -160,10 +160,10 @@ class ProposalNotApprovedError(SpecError):
     actor = Actor.USER
     what_to_report = "The proposal's status, and that its handoff needs the user's plan-accept of its direction"
     fix = (
-        f"Ask the user for plan-accept; after the explicit acceptance record it with {DEVKIT} spec proposal accept: "
-        "--direct for an eligible draft on the base checkout (Backlog), or without it on the proposal's plan- branch "
-        "after Planning. "
-        "Commit and merge that acceptance into this branch, then rerun the handoff"
+        f"Ask the user for plan-accept; after the explicit acceptance record it with {DEVKIT} spec proposal "
+        "accept-plan after Planning (from the base checkout; it commits and merges the acceptance), or with "
+        f"{DEVKIT} spec proposal accept --direct for an eligible draft on the base checkout (Backlog commits it). "
+        "Merge the base into this branch, then rerun the handoff"
     )
 
 
@@ -181,8 +181,8 @@ class ProposalNeedsDecomposeError(SpecError):
 
 
 class ProposalWrongWorktreeError(SpecError):
-    """A handoff runs in a checkout whose branch is not ``dev-<slug>``, the Planning form of ``accept`` in one whose
-    branch is not ``plan-<slug>``, or a composed ``accept-plan`` or ``handoff --effort`` off the retained base
+    """A handoff runs in a checkout whose branch is not ``dev-<slug>``, the acceptance writer's planning form (which
+    no CLI path reaches on its own) in one whose branch is not ``plan-<slug>``, or a composed ``accept-plan`` or ``handoff --effort`` off the retained base
     checkout (``INPUT_ERROR``): the change would land on another task's branch. The fix names the checkout and the
     exact command."""
 
@@ -191,9 +191,10 @@ class ProposalWrongWorktreeError(SpecError):
 
 
 class ProposalAcceptRefusedError(SpecError):
-    """``proposal accept``: the command does not accept the proposal in this form (``INPUT_ERROR``): a draft without
-    ``--direct``, a proposal in review with it, an accepted proposal whose ``gate:plan-accept`` is recorded, a
-    rejected one, or a single-file or unbound proposal, which has no gate records."""
+    """``proposal accept``: the command does not accept the proposal in this form (``INPUT_ERROR``): a call without
+    ``--direct`` (a proposal in review is accepted with ``accept-plan``), a proposal in review with it, an accepted
+    proposal whose ``gate:plan-accept`` is recorded, a rejected one, or a single-file or unbound proposal, which has
+    no gate records. Nothing was written."""
 
     code = "SPEC_PROPOSAL_ACCEPT_REFUSED"
     input_error = True
@@ -242,19 +243,14 @@ class ProposalPolicyNotAutoError(SpecError):
 
 
 class ProposalAcceptanceUnrecordedError(SpecError):
-    """``proposal handoff``: a proposal bound to ``sdd-proposal`` says ``status: accepted`` but has no effective
-    accepted ``gate:plan-accept`` record (``INTERACTION``); nothing was written."""
+    """``proposal handoff`` or ``accept-plan``: a proposal bound to ``sdd-proposal`` says ``status: accepted`` but has no effective
+    accepted ``gate:plan-accept`` record (``INTERACTION``); nothing was written. Every raise passes
+    ``acceptance_unrecorded_fix`` with the proposal's exact repair command."""
 
     code = "SPEC_PROPOSAL_ACCEPTANCE_UNRECORDED"
     actor = Actor.USER
     what_to_report = (
         "That the proposal's acceptance is not recorded, and whether a worker envelope shows that Planning ran"
-    )
-    fix = (
-        "Stop and ask the user; never record an acceptance unasked. Without a worker envelope, after the user's "
-        "explicit acceptance repair it on the base checkout with the direct form of proposal accept, merge the base "
-        "into the dev- branch and rerun the handoff. With one, report it: on the user's decision the whole Planning "
-        "merge is reverted on the base and Planning runs again"
     )
 
 
