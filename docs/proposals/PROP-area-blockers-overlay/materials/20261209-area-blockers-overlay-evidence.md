@@ -36,7 +36,7 @@ Head-pinned facts from `scout-01`, `scout-02` and `scout-03`, rechecked at workt
 | Open feedback whose `target` names a document ID | 2 of 16 | `target` is free text: 79 paths, 19 commands, 18 prose, 6 IDs across 122 |
 | Unresolved `depends_on` of an active unit | 0 | 35 units declare it, every target a completed SPEC |
 | Unresolved problems on local branch tips | 0 | 4 `plan-*`, 0 `dev-*` branches |
-| Pending questions on local branch tips | 2 | `PROP-host-only-delivery-model` `worker-02` q1, q2; its `target-docs.md` lists 28 targets |
+| Pending questions on local branch tips | 2 | `PROP-host-only-delivery-model` `worker-02` q1, q2 at the scout snapshot (an `answer-02` landed on that branch later); its `target-docs.md` lists 28 targets |
 
 An index-only source reports nothing at HEAD; the branch pass reports the two pending questions.
 

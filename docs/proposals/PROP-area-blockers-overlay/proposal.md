@@ -56,8 +56,9 @@ markdown output is offered.
 
 - **Only the branch pass sees anything today.** At HEAD no feedback has ever used severity `critical` or `blocked` (0
   of 122), and every `depends_on` of the 35 units declaring one names a completed SPEC; an index-only source reports
-  nothing for every area. The branch pass finds two pending questions on `plan-host-only-delivery-model`, which map to
-  the 28 documents that proposal's `target-docs.md` targets.
+  nothing for every area. The branch pass found two pending questions on `plan-host-only-delivery-model` at the scout
+  snapshot (answered on that branch since), which map to the 28 documents that proposal's `target-docs.md` targets;
+  the design does not depend on the count.
 - **The pieces exist.** The active-work provider already discovers active units on the checkout and local `plan-*` and
   `dev-*` tips within 5 seconds and maps each to document paths (`CAP-DLV-proposal-planning#active-work-sources`,
   `CAP-DLV-proposal-planning#bounded-discovery`, `CAP-DLV-spec-bundles#active-spec-units`). Envelope hold state
@@ -106,7 +107,8 @@ devkit-spec or reading branches, and without changing `show`, `list` or the defa
 - A blocker attaches to a document only on an exact indexed path; a blocker ID several providers report is kept once,
   from the provider loaded first. With no provider registered the layer is empty and adds no notice.
 - A failing provider is left out with a `DOCS_OVERLAY_FAILED` warning naming it, whose fix text becomes
-  group-neutral; skipped sources add one `DOCS_BLOCKERS_PARTIAL` notice. Neither changes the exit code
+  group-neutral, and keeps the exit code of any other warning (1 under `--strict`); skipped sources add one
+  `DOCS_BLOCKERS_PARTIAL` notice, which leaves the exit code unchanged also under `--strict`
   (`CAP-DOCS-document-lookup#area-notices-never-fail`). Computing blockers writes nothing, fetches nothing and moves
   no Git ref.
 - The layer lives in `devkit_docs.features.evidence` beside `--active-work`; the group contract (models, loader,
@@ -118,9 +120,10 @@ devkit-spec or reading branches, and without changing `show`, `list` or the defa
 - Registered as `spec = devkit_spec.features.scope.services.blockers:blockers` in `devkit.docs.blockers`, sharing the
   active-work provider's unit discovery, source selection (`CAP-DLV-proposal-planning#one-item-per-work`), path
   mapping and 5-second bound; it reports the same skipped sources.
-- For each active unit at its selected source it reports a `question` per pending worker question, a `problem` per
-  worker problem without a resolution (by `collect_envelopes`, malformed envelopes reported as skipped) and a
-  `dependency` per `depends_on` target that is not a completed SPEC in the current checkout, each on the unit's
+- For each active unit at its selected source it reports what holds the unit by `CAP-DLV-workflow-envelopes` section
+  4, computed by `collect_envelopes(...).hold()`: a `question` per pending question, a `problem` per unresolved
+  problem and per malformed `worker` envelope; a unit whose envelopes cannot be read is a skipped source. It also
+  reports a `dependency` per `depends_on` target that is not a completed SPEC in the current checkout, each on the unit's
   paths. From the checkout's document index it reports a `feedback` item per open feedback with severity `critical`
   or `blocked` whose `target` is an indexed document ID (a `#` fragment dropped) or an indexed document's
   workspace-relative path.
@@ -150,16 +153,18 @@ devkit-spec or reading branches, and without changing `show`, `list` or the defa
    out-of-process provider were weighed (`materials/20261209-area-blockers-overlay-moonshot.md`) and none adopted.
 7. **Concurrent area layers**: `PROP-volatile-remarks-store` also appends `AREA_SUMMARY` fields and owns the same
    sources; each layer appends its fields after those already landed and keeps its JSON key `null` without its flag,
-   and the one landing second rebases its field order. No sequencing is required.
+   and the one landing second rebases its field order. New line kinds (`AREA_BLOCKER`, `AREA_REMARK`) follow the
+   lines already landed, in landing order, and the `blockers` JSON value is built wherever the area JSON is assembled
+   at landing time (`AreaRollup.to_dict` once `PROP-viewer-area-status-view` lands it). No sequencing is required.
 
 ## 4. Acceptance Outcomes
 
 - With one fake provider registered, `devkit docs area AREA --blockers` prints one `AREA_BLOCKER` line per (blocker,
   area document) pair, ordered by document then blocker ID, a matching `blockers=<n>` and a JSON `blockers` list;
   without the flag the fake provider is never called and the summary shows `blockers=-`.
-- A raising provider, a malformed result and a provider with skipped sources produce `DOCS_OVERLAY_FAILED` and
-  `DOCS_BLOCKERS_PARTIAL` with the exit code unchanged under `--strict`; with no provider the layer is empty with no
-  notice.
+- A raising provider and a malformed result produce `DOCS_OVERLAY_FAILED`, exiting `1` under `--strict` like any
+  other warning; a provider with skipped sources produces `DOCS_BLOCKERS_PARTIAL` with the exit code unchanged under
+  `--strict`; with no provider the layer is empty with no notice.
 - `devkit docs show` and `devkit docs list` output is byte-identical with and without the group registered (existing
   tests stay green).
 - The devkit-spec provider, on a fixture repository with a `plan-*` branch whose unit holds a pending question, an

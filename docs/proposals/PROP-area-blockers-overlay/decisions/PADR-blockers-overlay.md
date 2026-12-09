@@ -56,10 +56,10 @@ typed unlike C, and reuses the active-work discovery and path mapping as the sin
 - devkit-spec's provider reads the units and sources the active-work provider reads, within its bound, and attaches
   each unit blocker to that work's active-work paths. → the **Blocker sources** draft for
   `CAP-DLV-proposal-planning` (planned) (MUST)
-- The provider reports pending worker questions, worker problems without a resolution, `depends_on` targets that are
-  not completed SPECs in the checkout, and open `critical` or `blocked` feedback of the checkout whose target names an
-  indexed document. → the **Pending questions as blockers**, **Unresolved problems as blockers**, **Unfinished
-  dependencies** and **Blocking feedback** drafts for `CAP-DLV-proposal-planning` (planned) (MUST)
+- The provider reports what holds a unit by the envelope hold rule (pending questions, unresolved problems,
+  malformed worker envelopes), `depends_on` targets that are not completed SPECs in the checkout, and open `critical`
+  or `blocked` feedback of the checkout whose target names an indexed document. → the **Pending questions as
+  blockers**, **Held units as blockers**, **Unfinished dependencies** and **Blocking feedback** drafts for `CAP-DLV-proposal-planning` (planned) (MUST)
 - `devkit.docs.blockers` joins the public entry-point groups, with its provider in `devkit_spec.features.scope`. →
   `ARCH-05-2-components` Entry-point groups (planned edit)
 

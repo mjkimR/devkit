@@ -66,7 +66,7 @@ Section 1 and the In-Scope list name the blockers overlay (`devkit.docs.blockers
 - Section 4 `area` options: `--blockers` (ask the blocker providers; section 3.9).
 - `AREA_SUMMARY` gains `blockers=<n>` as its last field, `-` without `--blockers`; a new line
   `[AREA_BLOCKER: <blocker ID> kind=<kind> doc=<document ID> source=<source> summary=<text>]`, one per blocker and
-  area document, printed after the `AREA_OPS` lines, ordered by document ID then blocker ID. The text example adds
+  area document, printed after the lines already landed (the `AREA_OPS` lines at HEAD), ordered by document ID then blocker ID. The text example adds
   `devkit docs area documents --blockers`.
 - JSON row for `area`: `summary` adds `blockers` (`null` without `--blockers`); a top-level `blockers` key, `null`
   without `--blockers`, else a list of `{"id", "kind", "summary", "source", "documents"}` with `documents` the area
@@ -87,12 +87,12 @@ Section 1 and the In-Scope list name the blockers overlay (`devkit.docs.blockers
    `CAP-DLV-proposal-planning#one-item-per-work` does, stop and report skipped sources as
    `CAP-DLV-proposal-planning#bounded-discovery` does, and attach each blocker of a unit to the paths that work's
    active-work item carries (`CAP-DLV-proposal-planning#active-proposals`, `CAP-DLV-spec-bundles#active-spec-units`).
-2. **Pending questions as blockers**: WHEN an active unit's envelopes at its selected source hold a `worker` question
-   that no `answer` envelope answers, the provider MUST report one `question` item per such question.
-3. **Unresolved problems as blockers**: WHEN an active unit's envelopes at its selected source hold a `worker`
-   problem that no completed `resolution` names, the provider MUST report one `problem` item per such envelope; IF
-   an envelope of the unit is malformed, THEN the provider MUST report the unit as a skipped source instead of its
-   question and problem items.
+2. **Pending questions as blockers**: WHEN an active unit's envelopes at its selected source hold a pending question
+   by `CAP-DLV-workflow-envelopes` section 4, the provider MUST report one `question` item per such question.
+3. **Held units as blockers**: WHEN an active unit's envelopes at its selected source hold an unresolved problem or a
+   malformed `worker` envelope by `CAP-DLV-workflow-envelopes` section 4, the provider MUST report one `problem` item
+   per such envelope; IF the unit's envelopes cannot be read at that source, THEN the provider MUST report the unit as
+   a skipped source.
 4. **Unfinished dependencies**: WHEN an active unit's `depends_on` names an ID that is not a spec with status
    `completed` in the current checkout's document index, the provider MUST report one `dependency` item per such ID.
 5. **Blocking feedback**: the provider MUST report one `feedback` item per open feedback document of the current
