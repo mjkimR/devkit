@@ -1,0 +1,60 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-08T23:20:53.809320Z'
+status: completed
+summary: Three concurrent lens leaves (generic reviewer subagents carrying the code-reviewer role, emulated) checked every finding fix against cited code, AC-01..AC-10, boundaries, the T-13 scope extension, sync and generated drift and the viewer dependency removal; no P1 or P2, seven P3
+findings:
+- issue: The added phase explanation says hygiene runs every rule; a hygiene run skips change-scoped rules
+  evidence: 'docs/steering/glossary.md:45; docs/architecture/ARCH-06-runtime-view.md:58; packages/devkit/src/devkit_agt/features/rules/services/evaluator.py:129-130; docs/capabilities/governance/CAP-GOV-evaluation-lifecycle.md:46 (lens: contract-capabilities)'
+  failure_condition: An agent expects a change-scoped rule to run under devkit rules check -p hygiene
+  suggested_action: State that hygiene runs every rule except change-scoped ones, identically in both files
+  resolution: open
+  severity: P3
+- issue: The exit-1 row of the command-mount exit table omits the composed <KIND>_STOPPED result of accept-plan and handoff --effort
+  evidence: 'docs/capabilities/harness/CAP-HARN-command-mount.md:153-154; packages/devkit-spec/src/devkit_spec/features/delivery/cli/proposals.py:119-123,154 (lens: contract-capabilities)'
+  failure_condition: An agent branches on exit codes after a composed acceptance stops part-way and expects 2
+  suggested_action: 'Decision needed: not in findings.md; report as follow-up drift or add it to the row'
+  resolution: open
+  severity: P3
+- issue: The H2 insertion chains two and-clauses so the preset list reads poorly
+  evidence: 'docs/capabilities/distribution/CAP-DIST-content-packages.md:216-217 (lens: contract-capabilities)'
+  failure_condition: Readability only
+  suggested_action: Separate the testing preset clause with a semicolon
+  resolution: open
+  severity: P3
+- issue: A per-module viewer environment no longer gets the harness runner that just test wraps pytest in; the decision does not say so
+  evidence: 'scripts/module.sh:98,113; packages/devkit-viewer/pyproject.toml:7-12; probe scratch/review-01/edge-drift/venv (lens: edge-drift)'
+  failure_condition: just init devkit-viewer on a fresh checkout, then just test devkit-viewer in compact mode exits 2 HARNESS_COMMAND_UNAVAILABLE
+  suggested_action: Add one Negative/Risks line to the decision
+  resolution: open
+  severity: P3
+- issue: The CAP-VIEW §4.1 Ordering Check names only loading.test.ts, which covers critical and noise; the full order and unknown fallback are in dashboard.test.ts
+  evidence: 'docs/capabilities/viewer/CAP-VIEW-repository-viewer.md:96; packages/devkit-viewer/frontend/src/features/dashboard/dashboard.test.ts:99-127 (lens: edge-drift)'
+  failure_condition: A reader following the Check pointer finds no test of blocked/workaround ordering or the unknown fallback
+  suggested_action: Add dashboard.test.ts to the Check line
+  resolution: open
+  severity: P3
+- issue: ci-cd.md §3 still says rerun just version-sync without the required --baseline FILE (same R1 fact)
+  evidence: 'docs/development/ci-cd.md:186; README.md:190; docs/architecture/ARCH-07-deployment.md:109; scripts/releases/cli.py:74-79 (lens: contract-rest)'
+  failure_condition: Rerunning the literal command refuses with RELEASE_BASELINE_REQUIRED
+  suggested_action: Add --baseline FILE at ci-cd.md:186 and README.md:190; ARCH-07 follows separately
+  resolution: open
+  severity: P3
+- issue: ARCH-06 start step lists --existing-branch but still says the command checks the branch does not already exist
+  evidence: 'docs/architecture/ARCH-06-runtime-view.md:73; packages/devkit/src/devkit_agt/features/worktree/cli.py:141-142 (lens: contract-rest)'
+  failure_condition: A reader of the --existing-branch form is told the command refuses an existing branch
+  suggested_action: Qualify the clause for --existing-branch
+  resolution: open
+  severity: P3
+assumptions:
+- 'lenses: contract-capabilities = spec-review Steps 1-2 for docs/capabilities, usecases, ux, steering and the viewer frontend (3 findings); contract-rest = Steps 1-2 for all other changed paths (2 findings); edge-drift = Steps 3-4 over the whole range (2 findings)'
+- snapshot pair equal (tree 4a19511a2d49) and HEAD unchanged across the batch
+checks:
+  lint: PASS just lint-check; just check
+  tests: PASS just test-affected --base 09c091a33 mode=full 7891 passed; just test-dist 1406; just rules-test 26; frontend chain 230
+  rules: PASS devkit rules check --ci --base 09c091a33
+diff_scope:
+  base: 09c091a3351c4603be8c10a35f9bf21eed2213e3
+  head: 95d9bf1416cc0f0ea429347bb62dead989dbf38e
