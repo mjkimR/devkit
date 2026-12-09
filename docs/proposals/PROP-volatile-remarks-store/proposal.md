@@ -220,7 +220,7 @@ devkit docs area AREA [--with-remarks]
 11. **Boundaries**: the blanket `docs/capabilities/` exclude was dropped (it contradicted the owned areas), and the
     blanket `docs/decisions/` exclude was replaced by owning the `ADR-area-rollup` file for its pointer line; the
     devkit-docs tests and README, `ARCH-05-2-components` and the sweep file were added.
-12. **Interaction with accepted siblings**: `PROP-area-blockers-overlay` (accepted, code on `dev-area-blockers-overlay`)
+12. **Interaction with accepted siblings**: `SPEC-area-blockers-overlay` (accepted, code on `dev-area-blockers-overlay`)
     appends `blockers=`, `AREA_BLOCKER` lines, a section 3.8 rule and `summary.blockers` and top-level `blockers` JSON
     keys before `notices`; whichever lands second appends after the first, so the **Area remarks** draft is unnumbered
     and `remarks=`, `drifted=` and `AREA_REMARK` lines follow whatever landed before.

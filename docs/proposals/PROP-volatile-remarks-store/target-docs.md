@@ -129,7 +129,7 @@ scrub over many remarks is reported; a later proposal drafts them (the proposal'
 ### `CAP-DOCS-document-lookup`
 
 Summary (section 1): add the remark layer of `area`. Section 3.8 rule draft, appended after the section's last rule
-at landing (unnumbered here: `PROP-area-blockers-overlay`'s **Area blockers** rule may land first and renumber the
+at landing (unnumbered here: `SPEC-area-blockers-overlay`'s **Area blockers** rule may land first and renumber the
 section; rules are cited by slug):
 
 - **Area remarks**: WHERE `--with-remarks` is given, the rollup MUST read the area's remarks of the selected
@@ -139,7 +139,7 @@ section; rules are cited by slug):
   as `-`.
 
 Section 4.2: `AREA_SUMMARY` appends `remarks=` and `drifted=` as its last fields at landing (after `blockers=` when
-`PROP-area-blockers-overlay` landed first); `[AREA_REMARK: <remark-id> kind= signals= renewals= path=]` lines follow
+`SPEC-area-blockers-overlay` landed first); `[AREA_REMARK: <remark-id> kind= signals= renewals= path=]` lines follow
 the last line kind already landed (`AREA_OPS`, or `AREA_BLOCKER` when it landed first), in remark ID order. Section 4.3:
 `area` `summary` gains `remarks` and `drifted` (`null` without `--with-remarks`), and a top-level `remarks` key (`null`
 without it, else records `id`, `kind`, `signals`, `renewals`, `path`) placed before `notices`, assembled where the area

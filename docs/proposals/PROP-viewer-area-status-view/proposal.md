@@ -147,7 +147,7 @@ Settled by the first turn's review and the answers to q1 and q2.
 ### 3.3 Future rollup fields
 
 `PROP-volatile-remarks-store` (`--with-remarks`, a Git drift check; its summary may gain index-only keys) and
-`PROP-area-blockers-overlay` (`--blockers`) extend the area object. `PROP-area-blockers-overlay` is accepted on main
+`SPEC-area-blockers-overlay` (`--blockers`) extend the area object. `SPEC-area-blockers-overlay` is accepted on main
 and in Development (`dev-area-blockers-overlay`); its accepted Planning decided that each layer adds a JSON key that is `null` without its flag (`blockers` at the top
 level and in the summary), that fields and line kinds follow landing order, and that the `blockers` value is built
 wherever the area JSON is assembled, naming `AreaRollup.to_dict` once this proposal lands it. That is compatible with
