@@ -24,7 +24,7 @@ plan: PLAN-challenger-and-planning-direction-balance
   - **_Boundary**: `packages/devkit-catalog/src/devkit_catalog/deep_research/bundle/skills/discovery/SKILL.md`, `packages/devkit-catalog/src/devkit_catalog/deep_research/bundle/skills/discovery/roles/idea-challenger.md`, `packages/devkit-catalog/tests/integration/bundles/test_deep_research.py`
   - _Requirements: AC-08_
   - **Verification**: `uv run pytest packages/devkit-catalog/tests/integration/bundles/test_deep_research.py`
-- [ ] **Task 5**: Projection, Living Spec rules and ADR traces
+- [x] **Task 5**: Projection, Living Spec rules and ADR traces
   - **_Boundary**: `docs/capabilities/delivery/CAP-DLV-proposal-planning.md`, `docs/capabilities/delivery/CAP-DLV-delivery-workflows.md`, `docs/capabilities/delivery/CAP-DLV-delivery-roles.md`, `docs/capabilities/delivery/CAP-DLV-idea-discovery.md`, `docs/decisions/2026-12/20261209-bidirectional-planning-criticism.md`, `.devkit/installation.json` (sync output)
   - _Requirements: AC-09_
   - **Verification**: `uv run devkit sync --check` and `uv run devkit rules check`

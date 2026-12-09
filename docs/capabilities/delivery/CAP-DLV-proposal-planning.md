@@ -286,13 +286,37 @@ removes it.
     capabilities, architecture, conventions and source code. Review only.
     Entrypoints: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/planning.md`
 26. **Divergence routing**: WHEN `moonshot` returns, the Planning runner MUST route each divergence of each returned
-    design and each returned idea from the Planning design by its class: a rule-forced one, or a genuinely better one a
-    rule blocks, to the user question round with the choices keep the rule, a one-off exception or an ADR revision
-    candidate; a genuinely better one no rule blocks to a Planning decision in `proposal.md`; a lacked-context or
-    no-better one to the count only. A lacked-context divergence resting on a fact the Living Spec does not hold SHOULD
-    also become feedback in the run's feedback sweep. Review only.
+    design and each returned idea from the Planning design by its class: a rule-forced one, or a better one a rule
+    blocks, to the user question round with the choices keep the rule, a one-off exception or an ADR revision
+    candidate; a better one no rule blocks to a Planning decision in `proposal.md`, except one
+    `CAP-DLV-proposal-planning#direction-tradeoff-question` sends to the user; a lacked-context or no-better one to the
+    count only. A divergence is better when, with evidence, it meets the goal, a success outcome or a settled decision
+    better or wins on a direction axis, and fails no agreed acceptance criterion. A lacked-context divergence resting on
+    a fact the Living Spec does not hold SHOULD also become feedback in the run's feedback sweep.
+    `packages/devkit-spec/tests/integration/bundles/spec/test_planning_citation_guidance.py`
+    Entrypoints: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/planning.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/direction-axes.md`
+27. **Direction tradeoff question**: WHEN two viable options of a Planning turn, neither of which a rule forces or
+    blocks and a `moonshot` divergence included, diverge so that the option cheaper now is worse on a direction axis
+    with evidence observable now, and the proposal's stated drivers and the user's settled decisions do not rank them,
+    the Planning runner MUST put the choice to the user in the question round as a question titled
+    `Direction tradeoff: <subject>`, stating each option's immediate cost, later cost, reversibility and affected rules
+    with one recommended option. Only the user answers it: its `answer` record MUST carry `by: user`, except the
+    `choice: null` closure that ends Planning on a return to Backlog for decomposition, and while it is open it holds
+    `plan-accept`, also under `plan-accept = "auto"`.
+    `packages/devkit-spec/tests/integration/bundles/spec/test_planning_citation_guidance.py`
+    Entrypoints: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/planning.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/direction-axes.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/worker-records.md`
+28. **Ranked tradeoff decision**: WHEN two viable options of a Planning turn, neither of which a rule forces or
+    blocks, diverge so that the option cheaper now is worse on a direction axis with evidence observable now, and the
+    proposal's stated drivers or the user's settled decisions rank them, the Planning runner MUST record the choice as a
+    Planning decision in `proposal.md` naming the deciding driver or decision.
+    `packages/devkit-spec/tests/integration/bundles/spec/test_planning_citation_guidance.py`
+    Entrypoints: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/planning.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/direction-axes.md`
+29. **Minimal and target options**: WHEN a Planning turn compares options at `high` effort, or skips `moonshot` at
+    `medium` or `high` effort, and a direction axis is at stake with evidence observable now, the Planning runner MUST
+    include the minimal change and the target-structure option among its own compared options in `proposal.md`,
+    labelled as its own and never as `moonshot` designs. `packages/devkit-spec/tests/integration/bundles/spec/test_planning_citation_guidance.py`
     Entrypoints: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/planning.md`
-27. **Moonshot record**: WHEN a Planning turn runs `moonshot`, the Planning runner MUST save its return and the
+30. **Moonshot record**: WHEN a Planning turn runs `moonshot`, the Planning runner MUST save its return and the
     classification as one material in the proposal's `materials/` ending with the line
     `divergences <n>, raised <m>, adopted <k>` counted across every returned design and idea, followed by
     `, isolation: brief only` when the host status is not `native`. Review only.

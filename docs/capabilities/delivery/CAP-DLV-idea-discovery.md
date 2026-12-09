@@ -52,29 +52,34 @@ supports the choice when needed. The result stays in conversation unless retenti
    useful inline work MUST NOT be claimed as independent role execution.
 9. **Concrete proposals**: WHEN presenting a direction, the coordinator SHOULD supply a usage example, benefit,
    adoption/operating cost, support, unresolved assumptions and a condition that rules it out without an option quota.
-10. **Critique timing**: AFTER developing candidates, the coordinator MAY assign a challenger to consequential
+10. **Minimal and target premises**: WHILE direction is open on an existing codebase or workflow, the coordinator SHOULD
+    develop a minimal-change premise beside a target-structure premise when both are plausible, treating existing
+    decisions and the absence of current local instances as revision or adoption cost to examine rather than as
+    grounds to discard a premise. `packages/devkit-catalog/tests/integration/bundles/test_deep_research.py`
+    Entrypoints: `packages/devkit-catalog/src/devkit_catalog/deep_research/bundle/skills/discovery/SKILL.md`
+11. **Critique timing**: AFTER developing candidates, the coordinator MAY assign a challenger to consequential
     premises, evidence and output usefulness; zero supported findings is valid and consensus is not required.
-11. **Uncertainty routing**: WHEN selecting a next step, the coordinator SHOULD route user-only choices to focused
+12. **Uncertainty routing**: WHEN selecting a next step, the coordinator SHOULD route user-only choices to focused
     questions, factual gaps to bounded research, experiential gaps to examples or proposed experiments, failed
     premises to reframing/hold/rejection, and sufficient clarity to a concise brief.
-12. **Further work**: BEFORE another autonomous round, the coordinator SHOULD name the question and what result
+13. **Further work**: BEFORE another autonomous round, the coordinator SHOULD name the question and what result
     changes the recommendation; it MUST stop at the agreed bound and preserve surviving uncertainty.
-13. **Execution authority**: WHEN proposing an experiment or delivery handoff, the coordinator MUST obtain separate
+14. **Execution authority**: WHEN proposing an experiment or delivery handoff, the coordinator MUST obtain separate
     write/execution authority before acting; discovery alone creates no implementation, Unit, approval, envelope,
     settings change, staging, commit or publication.
-14. **Conversation default**: WHEN no destination is requested, the coordinator MUST return in conversation without
+15. **Conversation default**: WHEN no destination is requested, the coordinator MUST return in conversation without
     requiring a retained material; only the coordinator writes an explicitly requested result.
-15. **Scratch boundary**: WHEN scratch is needed, the coordinator MUST allocate collision-free run/task directories
+16. **Scratch boundary**: WHEN scratch is needed, the coordinator MUST allocate collision-free run/task directories
     under `.devkit/transient/deep-research/` and verify ignored/untracked paths before Git-backed scratch writes.
     Unproven ignore state stops allocation; absent Git is disclosed.
-16. **Refused access**: IF access or authorization is refused or ambiguous, THEN the coordinator and roles MUST stop
+17. **Refused access**: IF access or authorization is refused or ambiguous, THEN the coordinator and roles MUST stop
     that resource without bypass and report its missing coverage while continuing unrelated permitted work.
-17. **Discovery outcome**: WHEN discovery ends, the coordinator MUST report clarified, validation-needed, held or
+18. **Discovery outcome**: WHEN discovery ends, the coordinator MUST report clarified, validation-needed, held or
     rejected with reasons, actual evidence limits and the next decision; a rejected idea is a valid result.
-18. **Requested retention**: WHERE a material is requested, the coordinator MUST follow the material identity,
+19. **Requested retention**: WHERE a material is requested, the coordinator MUST follow the material identity,
     collision, partial-resume, complete-material immutability and citation conventions in `CAP-DLV-deep-research`,
     leaving it uncommitted and reporting its coverage status separately from the discovery outcome.
-19. **Upgrade compatibility**: WHEN the core preset is upgraded, removed or reselected, sync MUST preserve existing
+20. **Upgrade compatibility**: WHEN the core preset is upgraded, removed or reselected, sync MUST preserve existing
     research overrides and retained materials. Tests: the integration upgrade case and
     `packages/devkit-catalog/tests/e2e/bundles/deep_research/test_installed_consumer.py`.
 
