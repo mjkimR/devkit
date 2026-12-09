@@ -204,7 +204,8 @@ def anchor_bytes(root: Path, path: str) -> bytes | None:
 
 def directory_problem(root: Path, docs_root: str, directory: str) -> tuple[str, str] | None:
     """The first of ``<docs_root>/remarks`` and ``<docs_root>/remarks/<directory>`` that exists as a symbolic link or
-    a non-directory, with why it may not hold a remark write; ``None`` when neither does."""
+    a non-directory, or the area directory as named on disk when its name differs in case from ``directory`` (a
+    case-insensitive file system), with why it may not hold a remark write; ``None`` when none applies."""
     for relative in (f"{docs_root}/{REMARKS_DIR}", f"{docs_root}/{REMARKS_DIR}/{directory}"):
         try:
             mode = (root / relative).lstat().st_mode
@@ -216,6 +217,15 @@ def directory_problem(root: Path, docs_root: str, directory: str) -> tuple[str, 
             return relative, "is a symbolic link; a remark is written only into a real directory"
         if not stat.S_ISDIR(mode):
             return relative, "exists and is not a directory"
+    remarks = root / docs_root / REMARKS_DIR
+    try:
+        names = os.listdir(remarks)
+    except OSError as exc:
+        return f"{docs_root}/{REMARKS_DIR}", f"cannot be inspected: {exc}"
+    if directory not in names:
+        # A case-insensitive file system resolved the area to a directory whose name differs in case.
+        found = next((name for name in names if name.casefold() == directory.casefold()), directory)
+        return f"{docs_root}/{REMARKS_DIR}/{found}", f"differs in case from the area directory {directory}; rename it"
     return None
 
 

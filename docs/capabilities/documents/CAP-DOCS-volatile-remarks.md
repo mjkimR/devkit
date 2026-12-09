@@ -36,7 +36,8 @@ The remark layer of the area rollup reads the same store (`CAP-DOCS-document-loo
   - Namespace semantics (registration, default selection): `CAP-DOCS-namespaces`; this capability only applies them.
   - ID checks and rewrites of remark files. Scope Excluded: remark files are no documents and no quick references, so
     `RULE-document-reference` and the date- and number-based reference check of `RULE-id-convention` skip the remark
-    stores and `devkit rules fix` never writes them; a remark's IDs surface only as its signals.
+    stores, so no ID rule rewrites them; a remark's IDs surface only as its signals. `RULE-markdown-link` checks
+    and fixes relative links in remark files as in every Markdown file.
   - Automatic resolution, a review-sheet scrub and an apply of edited remarks. Scope Excluded: no command resolves,
     scrubs or bulk-edits remarks; a remark changes only by an authored change of its file
     (`CAP-DOCS-volatile-remarks#authored-resolution`). No owner is assigned. When to Reconsider: when a scrub over
@@ -132,8 +133,8 @@ The remark layer of the area rollup reads the same store (`CAP-DOCS-document-loo
 4. **Authored resolution**: [partial] a remark's body, its fields other than anchor digests, `renewals` and the `SPEC-<slug>`
    form `renew` writes for a handed-off `PROP-<slug>`, its location and its deletion (which resolves it) MUST change
    only by an authored change of its file committed by its author; among devkit commands only
-   `devkit docs remarks` writes remark files. Limit: the proposal handoff of devkit-spec still rewrites a handed-off
-   proposal ID it finds in a remark file.
+   `devkit docs remarks` writes remark files. Limit: the proposal handoff of devkit-spec rewrites a handed-off proposal
+   ID, and the `RULE-markdown-link` fix a broken relative link, in a remark file.
 5. **Remark hygiene**: devkit-docs MUST register the `devkit.hygiene` extension `docs-remarks`
    (`CAP-GOV-evaluation-lifecycle`), which reports one `REMARK_SIGNAL` notice per signal of every remark, its `[FIX]`
    specific to the signal, and one `REMARK_INVALID` warning per invalid remark file; `REMARK_SIGNAL` notices come

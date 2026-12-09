@@ -261,6 +261,15 @@ def test_add_refuses_an_area_path_that_is_a_file(project: Path, docs: Callable[.
     assert _refused_inputs(result) == ["docs/remarks/alpha"] and "not a directory" in result.stdout
 
 
+def test_add_refuses_an_area_directory_differing_in_case(project: Path, docs: Callable[..., Result]) -> None:
+    (project / "docs/remarks/Alpha").mkdir(parents=True)
+    if not (project / "docs/remarks/alpha").exists():
+        pytest.skip("case-sensitive file system: docs/remarks/alpha is a separate directory")
+    result = docs(*BASE, "B.", "--format", "json")
+    assert _refused_inputs(result) == ["docs/remarks/Alpha"] and "differs in case" in result.stdout
+    assert list((project / "docs/remarks/Alpha").iterdir()) == []
+
+
 def test_add_accepts_an_absolute_anchor_through_a_linked_workspace_root(
     project: Path, tmp_path_factory: pytest.TempPathFactory
 ) -> None:
