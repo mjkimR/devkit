@@ -1,0 +1,17 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-09T02:59:39.170665Z'
+status: completed
+summary: 'Development turn from specify through the final change report: spec/plan/tasks written (AC-01..AC-08, three sequential tasks); citations retargeted, advisory texts name owning assets, viewer.sh links the primary checkout''s node_modules in a task worktree and .gitignore matches the link; self-review and self-checked reconcile at low; four source feedback items resolved. No sync output, no scope extension. Next: Host integration.'
+findings: []
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected --base e6f0cac36 (3579 passed)
+  evidence: PASS devkit docs evidence --strict exit 0 uncollected=0, git status clean, no manual symlink
+  lint: PASS just lint-check; just check; rules check --ci --base e6f0cac36
+diff_scope:
+  base: ''
+  head: 5c145deaba3d5b766cbae5f8d1a63500d02c7812
+activity_effort: low
