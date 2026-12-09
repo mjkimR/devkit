@@ -19,6 +19,7 @@ entrypoints:
   - packages/devkit-spec/src/devkit_spec/features/proposals/usecases/handoff.py
   - packages/devkit-spec/src/devkit_spec/features/proposals/usecases/roadmap.py
   - packages/devkit-spec/src/devkit_spec/features/scope/services/active_work.py
+  - packages/devkit-spec/src/devkit_spec/features/scope/services/blockers.py
   - packages/devkit-spec/src/devkit_spec/features/delivery/usecases/attach.py
 ---
 
@@ -42,7 +43,9 @@ removes it.
   handoff preservation policy and retirement/feedback policy, and devkit-spec's active-work provider, which reports the
   proposals and specs under way to `devkit docs show` and `devkit docs list --active-work`
   (`CAP-DLV-proposal-planning#active-work-sources`, `CAP-DLV-proposal-planning#active-proposals`,
-  `CAP-DLV-proposal-planning#one-item-per-work` and `CAP-DLV-proposal-planning#bounded-discovery`).
+  `CAP-DLV-proposal-planning#one-item-per-work` and `CAP-DLV-proposal-planning#bounded-discovery`), and its blockers
+  provider, which reports what holds those units up to `devkit docs area --blockers`
+  (`CAP-DLV-proposal-planning#blocker-sources` to `CAP-DLV-proposal-planning#blocking-feedback`).
 - **Out-of-Scope**:
   - Detailed lifecycle command, write, output, library and recovery interfaces: `CAP-DLV-proposal-authoring`
     (`new`, `padr`, `check`), `CAP-DLV-proposal-acceptance` (`accept`, `accept-plan`, `report`) and
@@ -264,28 +267,45 @@ removes it.
     reported as skipped, and outside Git the provider MUST report the current checkout's work alone, without a skipped
     source. In the current checkout, a slug with several units of one kind gives its one active unit, and several
     active units of one kind are reported as a skipped source (`checkout`) instead of an item.
-22. **Advisory execution estimate**: WHEN authoring or revising `size`, the author SHOULD use the four wave bands
+22. **Blocker sources**: devkit-spec's `devkit.docs.blockers` provider (`CAP-DOCS-document-lookup` section 3.9) MUST
+    read the units and sources `CAP-DLV-proposal-planning#active-work-sources` names, select each work's source as
+    `CAP-DLV-proposal-planning#one-item-per-work` does, stop and report skipped sources as
+    `CAP-DLV-proposal-planning#bounded-discovery` does, and attach each blocker of a unit to the paths that work's
+    active-work item carries (`CAP-DLV-proposal-planning#active-proposals`, `CAP-DLV-spec-bundles#active-spec-units`).
+23. **Pending questions as blockers**: WHEN an active unit's envelopes at its selected source hold a pending question
+    by `CAP-DLV-workflow-envelopes` section 4, the provider MUST report one `question` item per such question.
+24. **Held units as blockers**: WHEN an active unit's envelopes at its selected source hold an unresolved problem or a
+    malformed `worker` envelope by `CAP-DLV-workflow-envelopes` section 4, the provider MUST report one `problem` item
+    per such envelope; IF the unit's envelopes cannot be read at that source, THEN the provider MUST report the unit as
+    a skipped source.
+25. **Unfinished dependencies**: WHEN an active unit's `depends_on` names an ID that is not a spec with status
+    `completed` in the current checkout's document index, the provider MUST report one `dependency` item per such ID.
+26. **Blocking feedback**: the provider MUST report one `feedback` item per open feedback document of the current
+    checkout's document index whose `severity` is `critical` or `blocked` and whose `target` equals an indexed
+    document's ID (a `#` fragment dropped) or workspace-relative path, on that document's path, and MUST NOT read
+    feedback from a branch.
+27. **Advisory execution estimate**: WHEN authoring or revising `size`, the author SHOULD use the four wave bands
     of §4.3. The estimate MUST NOT gate any lifecycle step: Planning entry, attach, every acceptance form,
     handoff, Development, review and integration behave the same at every size, and a legacy label stays as written
     until someone revises it. The Host or a planning worker MAY revise it on its own judgment; after handoff no size
     is recorded, and Development follows `CAP-DLV-delivery-workflows#an-estimate-never-gates-development` for a grown
     task graph (`ADR-execution-size-screening`).
-23. **Moonshot in Planning**: WHEN a proposal's first Planning turn runs at `medium` or `high` effort, the Planning
+28. **Moonshot in Planning**: WHEN a proposal's first Planning turn runs at `medium` or `high` effort, the Planning
     runner (the Host in `direct` mode or the `planning-worker`) MUST spawn `moonshot`
     (`CAP-DIST-agent-projections#moonshot-subagent`) or record a one-line skip reason in that turn's `worker` summary;
     a missing or `unsupported` moonshot is a skip, never an alternative the runner writes itself. A `low` turn runs
     questions only (`CAP-DLV-delivery-workflows#activity-effort-sets-the-review-never-the-floor`) and names the effort
     as its reason. Review only.
     Entrypoints: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/planning.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/planning-worker.md.jinja`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-delegate/SKILL.md`
-24. **Moonshot on request**: WHILE work runs at `spec` or `session` depth, the Host MUST NOT spawn `moonshot` unless the
+29. **Moonshot on request**: WHILE work runs at `spec` or `session` depth, the Host MUST NOT spawn `moonshot` unless the
     user requests it. Review only.
     Entrypoints: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-delegate/SKILL.md`
-25. **Moonshot brief**: The Planning runner MUST give `moonshot` only the proposal's goal and success outcomes in its
+30. **Moonshot brief**: The Planning runner MUST give `moonshot` only the proposal's goal and success outcomes in its
     own words, the hard invariants (secrets, destructive operations and published compatibility contracts) and the
     user's settled decisions and sizing as constraints without their rationale, withholding steering, decisions,
     capabilities, architecture, conventions and source code. Review only.
     Entrypoints: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/planning.md`
-26. **Divergence routing**: WHEN `moonshot` returns, the Planning runner MUST route each divergence of each returned
+31. **Divergence routing**: WHEN `moonshot` returns, the Planning runner MUST route each divergence of each returned
     design and each returned idea from the Planning design by its class: a rule-forced one, or a better one a rule
     blocks, to the user question round with the choices keep the rule, a one-off exception or an ADR revision
     candidate; a better one no rule blocks to a Planning decision in `proposal.md`, except one
@@ -295,7 +315,7 @@ removes it.
     a fact the Living Spec does not hold SHOULD also become feedback in the run's feedback sweep.
     `packages/devkit-spec/tests/integration/bundles/spec/test_planning_citation_guidance.py`
     Entrypoints: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/planning.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/direction-axes.md`
-27. **Direction tradeoff question**: WHEN two viable options of a Planning turn, neither of which a rule forces or
+32. **Direction tradeoff question**: WHEN two viable options of a Planning turn, neither of which a rule forces or
     blocks and a `moonshot` divergence included, diverge so that the option cheaper now is worse on a direction axis
     with evidence observable now, and the proposal's stated drivers and the user's settled decisions do not rank them,
     the Planning runner MUST put the choice to the user in the question round as a question titled
@@ -305,18 +325,18 @@ removes it.
     `plan-accept`, also under `plan-accept = "auto"`.
     `packages/devkit-spec/tests/integration/bundles/spec/test_planning_citation_guidance.py`
     Entrypoints: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/planning.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/direction-axes.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/worker-records.md`
-28. **Ranked tradeoff decision**: WHEN two viable options of a Planning turn, neither of which a rule forces or
+33. **Ranked tradeoff decision**: WHEN two viable options of a Planning turn, neither of which a rule forces or
     blocks, diverge so that the option cheaper now is worse on a direction axis with evidence observable now, and the
     proposal's stated drivers or the user's settled decisions rank them, the Planning runner MUST record the choice as a
     Planning decision in `proposal.md` naming the deciding driver or decision.
     `packages/devkit-spec/tests/integration/bundles/spec/test_planning_citation_guidance.py`
     Entrypoints: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/planning.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/direction-axes.md`
-29. **Minimal and target options**: WHEN a Planning turn compares options at `high` effort, or skips `moonshot` at
+34. **Minimal and target options**: WHEN a Planning turn compares options at `high` effort, or skips `moonshot` at
     `medium` or `high` effort, and a direction axis is at stake with evidence observable now, the Planning runner MUST
     include the minimal change and the target-structure option among its own compared options in `proposal.md`,
     labelled as its own and never as `moonshot` designs. `packages/devkit-spec/tests/integration/bundles/spec/test_planning_citation_guidance.py`
     Entrypoints: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/planning.md`
-30. **Moonshot record**: WHEN a Planning turn runs `moonshot`, the Planning runner MUST save its return and the
+35. **Moonshot record**: WHEN a Planning turn runs `moonshot`, the Planning runner MUST save its return and the
     classification as one material in the proposal's `materials/` ending with the line
     `divergences <n>, raised <m>, adopted <k>` counted across every returned design and idea, followed by
     `, isolation: brief only` when the host status is not `native`. Review only.
@@ -471,3 +491,11 @@ The active-work provider is registered in the entry-point group `devkit.docs.act
 `spec = devkit_spec.features.scope.services.active_work:active_work`; it returns
 `{"items": [{"id", "kind", "status", "ref", "paths": [{"path", "via"}]}], "skipped": [{"source", "reason"}]}`
 (`CAP-DOCS-document-lookup` section 3.7).
+
+The blockers provider is registered in the entry-point group `devkit.docs.blockers` as
+`spec = devkit_spec.features.scope.services.blockers:blockers`; it returns
+`{"items": [{"id", "kind", "summary", "source", "paths"}], "skipped": [{"source", "reason"}]}`, items ordered by ID
+(`CAP-DOCS-document-lookup` section 3.9). Item IDs are `<unit ID>:<envelope file name>#<question id>` (question),
+`<unit ID>:<envelope file name>` (problem), `<unit ID>:depends_on:<target ID>` (dependency) and the feedback ID
+(feedback). `source` is `<ref>:<path>` for a branch read and the workspace-relative path for the checkout: the
+envelope file for a question or problem, the unit's anchor for a dependency, the feedback document for feedback.
