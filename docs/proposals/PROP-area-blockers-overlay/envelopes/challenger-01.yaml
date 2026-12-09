@@ -1,0 +1,31 @@
+kind: challenger
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-09T06:03:44.023430Z'
+status: completed
+summary: 'One medium pass at 1f9bd94c7: source choice, third typed group, area-only consumer and the scope->workflow edge hold; P1 exit-code misstatement for DOCS_OVERLAY_FAILED, P2 restated hold rule diverging on malformed envelopes, P3 concurrent line-order and JSON-assembly gap.'
+findings:
+- issue: The proposal says DOCS_OVERLAY_FAILED leaves the exit code unchanged under --strict, but the contract makes it a WARNING that exits 1 under --strict; undeclared conflict.
+  evidence: proposal.md 3.1 and section 4 bullet 2; CAP-DOCS-document-lookup 3.8 rule 9, section 4.4, 4.5 DOCS_OVERLAY_FAILED row; ADR-active-work-overlay clause 4
+  failure_condition: 'Development tests acceptance bullet 2 as written: either area --blockers --strict exits 0 on a failing provider, breaking 4.4, or the shared warning path fails the test.'
+  suggested_action: DOCS_OVERLAY_FAILED keeps the warning exit code (1 under --strict); only DOCS_BLOCKERS_PARTIAL leaves the exit code unchanged.
+  resolution: open
+  severity: P1
+- issue: 'The Pending questions and Unresolved problems drafts restate the hold rule CAP-DLV-workflow-envelopes section 4 owns and diverge on malformed envelopes: any malformed file turns the unit into a skipped source, hiding real pending questions and a malformed worker envelope the gate treats as a hold.'
+  evidence: target-docs.md CAP-DLV draft 3; CAP-DLV-workflow-envelopes.md:146,221; packages/devkit/src/devkit_agt/features/workflow/models/envelope.py:357-387; services/envelope/model.py:478-501
+  failure_condition: An active unit with an unanswered worker question and one malformed non-worker envelope prints no AREA_BLOCKER line while devkit workflow next reports it held.
+  suggested_action: 'Define unit items by reference to CAP-DLV-workflow-envelopes section 4: one question per Hold.questions, one problem per Hold.problems and per Hold.malformed; skip a unit only when its envelopes cannot be read.'
+  resolution: open
+  severity: P2
+- issue: Decision 7 covers only summary fields; AREA_BLOCKER and AREA_REMARK both go after AREA_OPS with no relative order, and PROP-viewer-area-status-view moves the area JSON assembly into AreaRollup.to_dict with a parity test.
+  evidence: target-docs.md Interfaces; plan-volatile-remarks-store proposal.md:147-148; plan-viewer-area-status-view proposal.md:94-96
+  failure_condition: Whichever lands second sets line order silently, or adds the blockers key in cli/area.py after the viewer moved assembly, breaking the parity.
+  suggested_action: 'Optional: new line kinds follow lines already landed in landing order, and the blockers value is built wherever the area JSON is assembled at landing time.'
+  resolution: open
+  severity: P3
+assumptions:
+- Acceptance outcomes bind Development like rule drafts
+unverified_areas:
+- ARCH-04-1 and ARCH-05-1 full text; devkit-docs loader beyond scout citations; plan-host-only-delivery-model gained answer-02 after the scout snapshot
+checks: {}

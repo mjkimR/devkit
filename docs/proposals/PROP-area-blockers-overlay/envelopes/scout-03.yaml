@@ -1,0 +1,21 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-09T05:56:04.761814Z'
+status: completed
+summary: 'Concurrent Planning: PROP-volatile-remarks-store adds --with-remarks and remarks=/drifted= summary fields and wrongly says devkit.docs.blockers belongs to the landed SPEC; PROP-viewer-area-status-view consumes area JSON and excludes Git-reading layers.'
+findings:
+- issue: PROP-volatile-remarks-store states that devkit.docs.blockers is owned by SPEC-area-status-rollup-and-adr-traces, which the SPEC's target-docs defers to this proposal.
+  evidence: plan-volatile-remarks-store:docs/proposals/PROP-volatile-remarks-store/proposal.md:36-37,215-217; specs/2026-12/20261209-area-status-rollup-and-adr-traces/target-docs.md:25
+  suggested_action: Host relays the correction to that Planning run.
+  resolution: open
+- issue: Both this proposal and PROP-volatile-remarks-store append fields to AREA_SUMMARY, add opt-in flags to devkit docs area and own packages/devkit-spec/pyproject.toml, devkit-docs source and .devkit/architecture.toml.
+  evidence: plan-volatile-remarks-store proposal.md:13-22,123-128,221-229
+  suggested_action: Each layer appends its fields after the landed ones and keeps its JSON key null without its flag; whichever lands second rebases.
+  resolution: open
+- issue: PROP-viewer-area-status-view consumes devkit docs area --format json and excludes --active-work because CAP-VIEW-repository-viewer forbids Git reads on content requests; a branch-pass blockers layer is equally excluded.
+  evidence: plan-viewer-area-status-view:docs/proposals/PROP-viewer-area-status-view/proposal.md:43,51-53,60
+  suggested_action: Keep the blockers JSON key null without --blockers so the viewer's pinned contract sees only a new nullable key.
+  resolution: open
+checks: {}
