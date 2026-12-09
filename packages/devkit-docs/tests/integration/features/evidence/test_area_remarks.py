@@ -80,6 +80,7 @@ def _remark_files(project: Path) -> dict[str, tuple[bytes, int]]:
     }
 
 
+@pytest.mark.contract("CAP-DOCS-document-lookup#area-remarks")
 def test_with_remarks_lists_the_area_remarks_with_their_signals(
     remarked: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -106,6 +107,7 @@ def test_with_remarks_lists_the_area_remarks_with_their_signals(
     assert [notice["code"] for notice in data["notices"]] == ["REMARK_INVALID"]
 
 
+@pytest.mark.contract("CAP-DOCS-document-lookup#area-remarks")
 def test_without_the_flag_no_remark_file_is_read(remarked: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     def refuse(*_args: object, **_kwargs: object) -> object:
         raise AssertionError("a remark file was read")

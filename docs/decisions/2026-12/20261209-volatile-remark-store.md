@@ -44,12 +44,12 @@ a file today, and `ADR-archive-moves-by-author` rests on the Living Spec registr
 Chosen option: A, because it meets the conflict-free and history-free drivers with the least machinery and keeps every
 Living Spec document read-only.
 
-- Each remark is one id-less Markdown file at `<docs-root>/remarks/<area>/<remark-id>.md`. → CAP-DOCS-volatile-remarks (new) the **Remark location** draft and the **Remark identity** draft (MUST)
-- Remark files are never documents. → `CAP-DOCS-document-model` the **Index exclusions** draft (MUST)
-- Only `devkit docs remarks add` and `renew` write remark files, and a remark is resolved by an authored deletion of its file. → CAP-DOCS-volatile-remarks (new) the **Remark writes** draft and the **Authored resolution** draft (MUST)
-- Drift compares recorded anchor digests (CRLF normalized for text) with current file content; no Git read. → CAP-DOCS-volatile-remarks (new) the **Remark signals** draft (MUST)
-- Signals never block and never change a remark. → CAP-DOCS-volatile-remarks (new) the **Signals never block** draft (MUST)
-- The area rollup reads remarks only under `--with-remarks`. → `CAP-DOCS-document-lookup` the **Area remarks** draft (MUST)
+- Each remark is one id-less Markdown file at `<docs-root>/remarks/<area>/<remark-id>.md`. → `CAP-DOCS-volatile-remarks#remark-location`, `CAP-DOCS-volatile-remarks#remark-identity` (MUST)
+- Remark files are never documents. → `CAP-DOCS-document-model#index-exclusions` (MUST)
+- Only `devkit docs remarks add` and `renew` write remark files, and a remark is resolved by an authored deletion of its file. → `CAP-DOCS-volatile-remarks#remark-writes`, `CAP-DOCS-volatile-remarks#authored-resolution` (MUST)
+- Drift compares recorded anchor digests (CRLF normalized for text) with current file content; no Git read. → `CAP-DOCS-volatile-remarks#remark-signals` (MUST)
+- Signals never block and never change a remark. → `CAP-DOCS-volatile-remarks#signals-never-block` (MUST)
+- The area rollup reads remarks only under `--with-remarks`. → `CAP-DOCS-document-lookup#area-remarks` (MUST)
 
 - `area --with-remarks` reads the store through `devkit_docs.features.remarks`, a new edge from `devkit_docs.features.evidence`. The no-new-edge driver of `ADR-area-rollup` no longer holds for this layer: remark parsing, validation and signals have one owner, and reading remark files inside `evidence` would make a second reader of the remark format, so the edge replaces a duplicated reader.
 

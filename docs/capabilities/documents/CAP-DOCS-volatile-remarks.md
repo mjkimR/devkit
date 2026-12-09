@@ -21,7 +21,7 @@ host, beside the Living Spec instead of inside it. Each remark is one id-less Ma
 with their signals, and `renew` records a re-verification. Signals (`drifted`, `target-settled`, `issue-closed`,
 `unresolved`, `area-unknown`, `promotion-candidate`) are computed from the document index and the anchor files on
 each read, never read Git and never block a command; the `docs-remarks` hygiene extension reports them as notices.
-The remark layer of the area rollup reads the same store (`CAP-DOCS-document-lookup`).
+The `devkit docs area --with-remarks` layer reads the same store (`CAP-DOCS-document-lookup#area-remarks`).
 
 ## 2. Scope & Boundary
 
@@ -32,7 +32,7 @@ The remark layer of the area rollup reads the same store (`CAP-DOCS-document-loo
   - Writing, moving or deleting Living Spec documents: the authoring developer (`ADR-archive-moves-by-author`).
   - Git reads: none; signals come from the document index and the anchor files only.
   - Viewer rendering of remarks: `ADR-viewer-reduction`.
-  - The remark layer of the area rollup: `CAP-DOCS-document-lookup`.
+  - The remark layer of the area rollup (`devkit docs area --with-remarks`): `CAP-DOCS-document-lookup#area-remarks`.
   - Namespace semantics (registration, default selection): `CAP-DOCS-namespaces`; this capability only applies them.
   - ID checks and rewrites of remark files. Scope Excluded: remark files are no documents and no quick references, so
     `RULE-document-reference` and the date- and number-based reference check of `RULE-id-convention` skip the remark
