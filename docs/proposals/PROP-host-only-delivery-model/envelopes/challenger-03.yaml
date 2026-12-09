@@ -1,0 +1,41 @@
+kind: challenger
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-09T04:41:07.864696Z'
+status: completed
+summary: round 3; the round 2 fold holds (O3a meets the cloud-render MUST; O2 recommendation supported and consistent); O3a's neutrality is overstated toward ADRs and ARCH-04-2 (P2), the net word figure recurs (P3), consumption.md:42 disposition unstated, follow-up summary stale.
+findings:
+- issue: Section 7 calls O3a 'the largest contract-neutral option', but O3a also supersedes ADR-orchestration-workers (100, 105) and ADR-proposal-acceptance (35, 163, 206) in part, edits the ARCH-04-2-delivery-policy:22 mode MUST and relabels plain accept in CAP-DLV-proposal-acceptance; its cost cell omits these. It is neutral only toward the CAP-DIST-content-packages section 1 cloud-render MUST.
+  evidence: docs/proposals/PROP-host-only-delivery-model/proposal.md:244-248,261-263,369-371,377-378; docs/architecture/ARCH-04-2-delivery-policy.md:22
+  failure_condition: The owner picks O3a over O3b believing it amends no contract.
+  suggested_action: Narrow the claim to 'leaves the CAP-DIST-content-packages section 1 cloud-render MUST intact' and add the partial supersessions and the ARCH-04-2 mode MUST edit to O3a's cost cell.
+  resolution: open
+  severity: P2
+- issue: 'recurs: challenger-02.yaml #2; the net 80-100 words per sdd-spec-feature.md read assumes the whole breakpoint section goes except its ordering sentence, but section 4 removes only its runner text and keeps the generic feedback-handling sentences; as written the net is about 45-60 words.'
+  evidence: docs/proposals/PROP-host-only-delivery-model/proposal.md:56-58,195,251-254,365-366,377; .devkit/managed/spec/workflows/sdd-spec-feature.md:159,166-172; docs/capabilities/delivery/CAP-DLV-delivery-workflows.md:111-113
+  failure_condition: The before/after wc -w check cannot reproduce 80-100, or Development deletes the generic feedback sentences to match it.
+  suggested_action: Restate the spec-workflow figure as about 45-60 words in sections 1, 3.5 and 7, or widen the section 4 removal and name the feedback rule's new home.
+  resolution: open
+  severity: P3
+- issue: Sections 4 and 7 do not say whether O3a removes the devkit consumption.md:42 cloud sentence, which describes the kept execution table and mirrors CAP-DIST-sync-and-transactions:592; and Q2 treats a topology-neutral 'missing approval is never approval to act' sentence as undecided although consumption.md:89-90 already states it unconditionally.
+  evidence: docs/proposals/PROP-host-only-delivery-model/proposal.md:72-75,150-151,239-266,377; packages/devkit-dist/src/devkit_dist/bundles/devkit/bundle/instructions/consumption.md:39-43,88-90; docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md:591-593
+  failure_condition: Development deletes the semantics of a mode that still ships, or the question round asks for a sentence that already exists.
+  suggested_action: 'Optional: state that consumption.md:42 stays under O3a and O3b and goes only with full 1b; cite consumption.md:89-90 in Q2.'
+  resolution: open
+  severity: P3
+- issue: PROP-host-proactive-guidance's summary still lists 'inline Planning in orchestrated mode' after Q2 and item (c) were reworded.
+  evidence: docs/proposals/PROP-host-proactive-guidance/proposal.md:4,44-48,59
+  failure_condition: A reader going by the summary revives the false contradiction.
+  suggested_action: Change the summary to 'proposal Planning by the Host in orchestrated mode'.
+  resolution: open
+  severity: P3
+assumptions:
+- 'route: native nested reviewer subagent, one whole-scope fresh reviewer'
+unverified_areas:
+- test_cloud_guidance.py not run; O3a neutrality from reading the cloud branches and the test
+- ARCH-04-1-ecosystem-boundaries sections 2, 4, 5 autohub rows not checked row by row
+checks: {}
+diff_scope:
+  base: cbf56b47baf585b0c3f9b4c2bc1dd3de3b75f4d8
+  head: 9ee3a27983ee0e8f09dc9bbaf2ddd34254f34423

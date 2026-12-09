@@ -1,0 +1,19 @@
+kind: worker
+stage: direction-handoff
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-09T06:09:23.895442Z'
+status: completed
+summary: 'Planning turn 3 (fold answers). answer-02 recorded (q1 a fold plain accept into accept-plan; q2 b rename local-orchestrated to orchestrated; by user). Scouts scout-08 (rename: 34 files with the literal plus 2 prose-only, text only, 3 new rule drafts, overlap with PROP-volatile-remarks-store, PROP-area-blockers-overlay and PROP-host-proactive-guidance, none with PROP-viewer-area-status-view) and scout-09 (fold: only the CLI non-direct path goes, the shared writer stays for accept-plan; plain-only tests are 2 functions and 2 e2e cases, correcting the turn 2 figure of 22). Folded into proposal.md (Phase 2 and Mode rename in scope; Planning decisions: --direct stays a required flag with SPEC_PROPOSAL_ACCEPT_REFUSED for a call without it; prose local orchestration renamed too), PADR-retire-host-less-topology (fold outcome, option, supersession of the ADR-proposal-acceptance plain-route clauses) and target-docs sections 5-6 (Replaces drafts for CAP-DLV-proposal-planning rules 2 and 14, CAP-DLV-delivery-workflows rule 5 and 4.8 item 5, CAP-DLV-delivery-roles rule 3, CAP-DLV-project-policy rule 10; boundaries extended). challenger-01 findings 6 and 12 resolved by the answers and 13 by the Planning decision the user saw and did not overrule (reverify-07). Challenger round 7 (answer-fold recovery round): 1 P1, 2 P2, 2 P3, all fixed as suggested; loop ended by section 2 self-verification (reverify-08). PROP-host-proactive-guidance unchanged (the rename does not change its wording; its lifecycle line naming plain accept is left to its own Planning). moonshot not rerun (first turn only). No open questions; ready for plan-accept.'
+findings: []
+assumptions:
+- Scope, flag and key removal, receipt tolerance and no reversibility fixture stay Planning decisions the user saw in the turn 2 round and did not overrule; they can still be overruled at plan-accept
+unverified_areas:
+- The base gained the area-status-rollup Development after this branch's last refresh; rename and fold inventories are at the worktree HEAD and Development rechecks them after its refresh
+- Line-level overlap with PROP-volatile-remarks-store and PROP-area-blockers-overlay (no target-docs.md in either)
+- No tests run; refusal and APPROVAL_NOT_READY paths read from code
+checks: {}
+diff_scope:
+  base: ''
+  head: a696583608b5833e641562b50da5dd3c8f590267
+activity_effort: high

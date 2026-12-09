@@ -1,0 +1,30 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-09T04:18:46.325252Z'
+status: completed
+summary: Guidance footprint confirmed (15 branches, 9 files; backlog.md.jinja misnamed); per-task savings about 100-300 tokens, not 400-800; Jinja collapse saves about 0 local tokens.
+findings:
+- issue: 15 execution.environment branches in 9 .jinja files confirmed, but section 3.3 names backlog.md.jinja, which has no branch (its Cloud Agent sentence at line 64 is plain text). All 9 files have no other Jinja variables.
+  evidence: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/backlog.md.jinja:64; packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/completion.md.jinja:22,28,33; packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/planning-worker.md.jinja:42
+  failure_condition: Phase 1b treats backlog.md.jinja as a branch collapse and leaves its plain cloud text.
+  resolution: open
+- issue: 'The per-task token claim does not reproduce: Host-less-only text a local agent reads per task is about 130-200 words for a spec-feature workflow read and 50-80 for a session workflow (about 100-300 tokens, estimated), not 400-800. sdd-spec-feature runner sections are 133 words (not 181); the 355 and 417 figures count exception, merge and lint text local work needs.'
+  evidence: .devkit/managed/spec/workflows/sdd-spec-feature.md:159,164-173 (1405 words); .devkit/managed/spec/workflows/sdd-session-feature.md:105,110,114 (1156 words); .devkit/managed/spec/skills/spec/SKILL.md:59; devkit get-context spec output carries no cloud text
+  failure_condition: The go decision rests on a token saving two to four times the measured one.
+  resolution: open
+- issue: 'Phase 1b''s Jinja collapse saves about 0 tokens for local agents: the local render already drops the cloud branches. The cloud text local agents pay for is unconditional plain Markdown (workflows, depth-and-close, classification, branches, backlog, proposal-rejection, scope-extension, delegate worker.md, development-worker no-Hub sentence, devkit consumption.md:42, catalog playbooks).'
+  evidence: .devkit/managed/spec/subagents/development-worker.md:86-87; .devkit/managed/spec/skills/spec-delegate/references/worker.md:40; .devkit/managed/spec/skills/spec/references/depth-and-close.md:7,18; .devkit/managed/devkit/instructions/consumption.md:42; packages/devkit-catalog/README.md:144
+  failure_condition: Phase 1b is justified by token savings it cannot produce.
+  resolution: open
+- issue: 'Some text that looks Host-less is needed locally: exception on retry caps, lint-ci-clean and merged checks, the Living Spec ordering in the breakpoint''s last sentence, and the catalog ''unattended run stops at the decision round'' safety boundary for scheduled local runs. Retry caps and the docs-to-merge write lock have no local enforcement in code; Runner notes is their only owner.'
+  evidence: .devkit/managed/spec/workflows/sdd-spec-feature.md:16-17,116,159,164,168,172; packages/devkit/src/devkit_agt/features/workflow/repositories/unit/records.py:4; packages/devkit-catalog/src/devkit_catalog/maintenance/bundle/playbooks/review-refactor/SKILL.md:10-11
+  failure_condition: Phase 1 deletes the only statement of an owner for retry caps or the write lock, or a scheduled-run safety boundary.
+  resolution: open
+assumptions:
+- 'route: native nested scout subagent'
+checks: {}
+diff_scope:
+  base: 9515271bdb1e1197aaefaee7ee4cd36746e12f7f
+  head: bd4aac626348e44ff6700452347a4cae7b0045ca

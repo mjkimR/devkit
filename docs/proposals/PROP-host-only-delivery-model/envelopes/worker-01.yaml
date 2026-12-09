@@ -1,0 +1,98 @@
+kind: worker
+stage: direction-handoff
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-09T04:43:44.859464Z'
+status: needs_input
+summary: 'Planning turn 1: status reviewing; 4 scouts rechecked every count (token gain 45-60/40-60 words per workflow read, not 400-800; Phase 2 about 30 files; tests 62 in 24 files); moonshot run (divergences 11, raised 2); challenger rounds 1-4 folded (round 4 clean), 4 Decision needed findings of challenger-01 go to the question round. Recommendation: minimal partial go (O2, fix the false ARCH-04-1-ecosystem-boundaries autohub rows, drafted in target-docs.md); O3a only as the owner''s value choice. Phase 3 moved to the new draft PROP-host-proactive-guidance. Overlap with PROP-challenger-and-planning-direction-balance: CAP-DLV-delivery-workflows, CAP-DLV-proposal-planning, spec guidance tests (planning.md only for the follow-up).'
+findings: []
+assumptions:
+- Remaining target-docs.md targets and rule drafts wait for q1, since every target depends on the chosen scope
+- dev_effort stays medium pending q1 (low under O2)
+unverified_areas:
+- Main moved to 0ddb5044c (area-status split) after this branch's base; overlap with the two split drafts is path-level only
+- Word-to-token ratio and per-task workflow read frequency
+checks: {}
+diff_scope:
+  base: ''
+  head: 74f6845ec50285a8af510d93bdc857ea631cad40
+questions:
+- id: q1
+  title: Scope of the Host-only change
+  prompt: Should devkit retire the Host-less pipeline topology, and how far?
+  context: 'Decides whether this proposal proceeds and what Development builds. Planning measured the gain at about 45-60 words per spec workflow read and 40-60 per session workflow read (about 50-90 tokens per task, estimated), not the 400-800 tokens the draft assumed. The status quo has no runtime defect. The one real defect is false autohub rows in ARCH-04-1-ecosystem-boundaries (autohub does not parse envelopes or block merges). The cloud render is used by no consumer. Costs and risks per option: proposal.md section 7.'
+  options:
+  - id: o2
+    description: 'Minimal partial go: fix only the false autohub rows in ARCH-04-1-ecosystem-boundaries (drafted in target-docs.md); one document, no ADR, low dev effort. The cloud-pr mode and render stay.'
+    recommended: true
+  - id: o3a
+    description: 'Partial go, Phase 1: o2 plus retiring cloud-pr, the Cloud Agent and runner text in architecture, capabilities, guidance, workflows and catalog; Jinja cloud branches stay. About 45-60 files, one new ADR superseding parts of two ADRs, medium dev effort.'
+    recommended: false
+  - id: o3b
+    description: o3a plus collapsing the 15 Jinja cloud branches and de-parametrizing about 39 guidance tests; also amends the CAP-DIST-content-packages cloud-render MUST and part of ADR-configuration-language-and-rendering. About 30 more files.
+    recommended: false
+  - id: o3
+    description: o3a plus removing the execution.environment selector, --cloud/--local, [execution] keys and the receipt field (full Phase 1b); each consumer's receipt changes once at its next pin bump; needs q3.
+    recommended: false
+  - id: o4
+    description: 'As drafted: o3 plus folding plain proposal accept into accept-plan (about 30 more files and a superseding ADR).'
+    recommended: false
+  - id: o1
+    description: 'No-go: reject the proposal; the false ARCH-04-1-ecosystem-boundaries rows stay unless fixed separately.'
+    recommended: false
+  allow_note: true
+- id: q2
+  title: autohub headless runs and plain accept
+  prompt: Does devkit keep supporting autohub's headless Codex runs on draft PRs?
+  context: autohub still dispatches Codex agents that follow devkit guidance headlessly; they render local and start from /spec, and operator acceptance is recorded with plain devkit spec proposal accept, which the Living Spec labels the cloud-pr (autohub) route. Under o3a or larger, retiring cloud-pr removes that label, so plain accept needs a stated purpose. Under o2 or o1 nothing changes and this answer is only recorded. A topology-neutral 'unavailable approval UI is not approval' boundary already exists in consumption.md:89-90.
+  options:
+  - id: a
+    description: 'Keep supporting them: relabel plain accept as ''record acceptance when the Planning branch is merged outside devkit (an operator or PR merge)''; no autohub-side change.'
+    recommended: true
+  - id: b
+    description: 'Stop supporting them: plain accept stays only as residual surface with neutral wording; autohub must change its dispatch prompt to run a Host (autohub-side follow-up, outside devkit).'
+    recommended: false
+  allow_note: true
+- id: q3
+  title: Removed flags and config keys
+  prompt: Under full Phase 1b (o3 or o4), how should --cloud/--local and config.local.toml [execution] behave?
+  context: 'Only applies if q1 is o3 or o4; otherwise nothing is removed and this answer is unused. No sibling repository uses them; only the base checkout''s install guide documents --cloud. The receipt field is settled: readers tolerate and ignore it, because rejecting it would make the repairing devkit sync fail.'
+  options:
+  - id: a
+    description: Deprecated no-op with a one-line notice; nothing breaks.
+    recommended: true
+  - id: b
+    description: Rejected with an advisory code that names the migration.
+    recommended: false
+  - id: c
+    description: Removed outright (unknown option / CONFIG_LOCAL_KEY_FORBIDDEN, exit 2).
+    recommended: false
+  allow_note: true
+- id: q4
+  title: Name of the local-orchestrated mode
+  prompt: After cloud-pr is retired, keep or rename the local-orchestrated mode?
+  context: Only applies if q1 is o3a or larger; otherwise the name stays. Modes have no code enum, so a rename is about 34 text edits across docs, bundle guidance and tests, several shared with concurrent proposals. 'local' is inaccurate when the Host runs in a cloud session, but retiring cloud-pr does not require a rename.
+  options:
+  - id: a
+    description: Keep local-orchestrated (smallest change, least conflict).
+    recommended: true
+  - id: b
+    description: Rename to orchestrated (matches existing orchestration vocabulary).
+    recommended: false
+  - id: c
+    description: Rename to delegated (pairs with direct).
+    recommended: false
+  allow_note: true
+- id: q5
+  title: Reversibility guard
+  prompt: Should Development add a fixture test of a scripted Host pausing and resuming through a fake user channel?
+  context: The proposal keeps five invariants (resumable from committed records, one named question channel, policy-decided gates, topology-agnostic workers, machine-readable status) so a pipeline can return as a Host in the cloud. They are now stated as intent, not a guaranteed property. Only applies if q1 is o3a or larger; under o2 or o1 no guidance changes.
+  options:
+  - id: a
+    description: 'No test: the retiring ADR states the invariants as intent and Development audits the reworded guidance once against invariants 1 and 2 in its final report (repository adds checks only for a concrete failure).'
+    recommended: true
+  - id: b
+    description: Add the fixture test so the invariants are checked.
+    recommended: false
+  allow_note: true
+activity_effort: high

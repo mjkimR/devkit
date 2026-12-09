@@ -1,0 +1,33 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-09T05:59:21.156892Z'
+status: completed
+summary: '(turn 3) Plain accept fold inventory: the plain form is the CLI path without --direct into the PLANNING branch accept-plan also uses, so only the CLI surface and texts change; two capability rules and one workflow rule name it; plain-only tests are 2 functions (3 cases) plus 2 e2e cases and text-asserting tests, not 22; no sibling repository or CI calls plain accept.'
+findings:
+- issue: accept-plan calls AcceptProposalUseCase without direct and so uses the PLANNING branch; the fold removes only the CLI non-direct path (proposals.py:315-384 passes direct through) and its texts; the use case branch stays.
+  evidence: packages/devkit-spec/src/devkit_spec/features/delivery/usecases/native_plan_accept.py:266; packages/devkit-spec/src/devkit_spec/features/proposals/usecases/accept.py:111-120,280-289; packages/devkit-spec/src/devkit_spec/features/delivery/cli/proposals.py:315-384
+  failure_condition: Deleting the PLANNING branch breaks accept-plan.
+  resolution: open
+- issue: 'Capability rules naming the plain form: CAP-DLV-proposal-planning rule 2 Approval is explicit and recorded (accept writes status; FIX names devkit spec proposal accept) and rule 14 One writer of an acceptance (planning form on plan-<slug>); CAP-DLV-delivery-workflows rule 5 Decision boundaries and authority (accept --by user|policy). Non-rule: CAP-DLV-proposal-acceptance 53, 60-63, 80-82, 107, 110, 155-157; CAP-DLV-delivery-workflows 432-433, 519; CAP-DLV-proposal-handoff 380; UC-plan-and-hand-off-a-proposal 41, 243-256, 268-271; CAP-HARN-command-mount 94 generic. glossary and docs/development/reference/integration.md need no change.'
+  evidence: docs/capabilities/delivery/CAP-DLV-proposal-planning.md:68-77,203-223; docs/capabilities/delivery/CAP-DLV-delivery-workflows.md:79-85,432-433,519; docs/capabilities/delivery/CAP-DLV-proposal-acceptance.md:53,60-63,80-82,107,110,155-157; docs/capabilities/delivery/CAP-DLV-proposal-handoff.md:380; docs/usecases/delivery/UC-plan-and-hand-off-a-proposal.md:41,243-256,268-271
+  failure_condition: A rule keeps naming a removed CLI form.
+  resolution: open
+- issue: 'ADR-proposal-acceptance plain-route clauses: Accept command outcome 153-155 (without --direct it accepts a proposal in review), Repair 170-171 (the plain form keeps its precondition), Follow-ups 323 (autohub as a recording party), Confirmation 348 (UNRECORDED raised only by handoff; accept-plan raises it too). Other ADRs: ADR-retire-native-approval-and-moved-ownership-clauses:66 names devkit spec proposal accept as the route after the conversational decision; ADR-discard-rejected-planning:90 stays true.'
+  evidence: docs/decisions/2026-10/20261022-proposal-acceptance.md:153-155,170-171,323,348; docs/decisions/2026-11/20261102-retire-native-approval-and-moved-ownership-clauses.md:64-66; docs/decisions/2026-12/20261204-discard-rejected-planning.md:90; packages/devkit-spec/src/devkit_spec/features/delivery/usecases/native_plan_accept.py:160-164
+  failure_condition: Development edits ADR decision clauses in place.
+  resolution: open
+- issue: 'Tests: plain-only test_proposal_accept.py::test_the_planning_form_on_its_branch and the draft case of test_forms_the_command_does_not_accept, e2e test_plan_accept_cli.py::test_each_acceptance_form_refuses_the_other_forms_options (2 cases); text-dependent test_proposal_handoff.py::test_only_an_accepted_proposal_is_handed_off, test_direct_acceptance_guidance.py (scaffold), test_proposal_review_report_guidance.py, test_help_and_notices.py. The earlier 22-test figure counts the shared --direct tests.'
+  evidence: packages/devkit-spec/tests/integration/features/proposals/test_proposal_accept.py:343,361-392; packages/devkit-spec/tests/e2e/features/delivery/test_plan_accept_cli.py:429-433; packages/devkit-spec/tests/integration/features/proposals/test_proposal_handoff.py:153; packages/devkit-spec/tests/integration/bundles/spec/test_direct_acceptance_guidance.py:81
+  failure_condition: Cost overstated to the user; tests asserting plain wording fail after the fold.
+  resolution: open
+- issue: 'Text naming the plain form: sdd-proposal.md:100,111; spec-review-proposal SKILL.md.jinja:17 (cloud branch, removed by Phase 1b); proposals-catalog.md:10; worker-records.md:17; packages/devkit-spec/README.md:69-71; scaffold.py:364-366; templates/proposal.md:46; errors.py:156-167 (NOT_APPROVED fix), 183-196 docstrings; accept.py docstrings and refusal texts 117-120, 136-137, 288.'
+  evidence: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/workflows/sdd-proposal.md:100,111; packages/devkit-spec/src/devkit_spec/base/errors.py:156-167; packages/devkit-spec/src/devkit_spec/features/proposals/usecases/scaffold.py:364-366
+  failure_condition: Guidance or a FIX names a refused form.
+  resolution: open
+- issue: No sibling repository or CI invokes devkit spec proposal accept without --direct (resource-indexer docs prose only).
+  evidence: outside-worktree read-only rg over /Users/mj/workspace/workbench/repos; /Users/mj/workspace/workbench/repos/resource-indexer/docs/proposals/README.md:10
+  failure_condition: none
+  resolution: open
+checks: {}
