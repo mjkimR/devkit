@@ -22,6 +22,10 @@ Pending follow-up (Host second turn after SPEC-host-only-delivery-model lands; d
 2. `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-feedback/references/sweep.md`: add one
    routing line: a non-actionable unverified or situational fact is a volatile remark (`devkit docs remarks add`),
    not feedback.
+3. `packages/devkit-spec/src/devkit_spec/features/proposals/services/rewrite.py` (denied in this unit; needs Host
+   authority): `markdown_files` skips paths for which `devkit_docs.features.documents.in_remark_store` holds, with a
+   handoff test keeping a remark file byte-identical; then drop the `[partial]` marker and its limit sentence from
+   `CAP-DOCS-volatile-remarks#authored-resolution` (review-01 finding 1).
 
 ## Wave 1
 

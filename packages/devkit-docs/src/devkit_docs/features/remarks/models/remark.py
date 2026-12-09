@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import datetime as dt
 import re
+import unicodedata
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any
@@ -174,19 +175,29 @@ def has_line_break(value: str) -> bool:
     return bool(_LINE_BREAKS.intersection(value))
 
 
+def has_control_character(value: str) -> bool:
+    """Whether ``value`` holds a control character (Unicode category ``Cc``: NUL, tab, line breaks, DEL, C1)."""
+    return any(unicodedata.category(character) == "Cc" for character in value)
+
+
 def is_reference(value: str) -> bool:
     """Whether ``value`` is written as a document ID or a rule citation ``<CAP ID>#<fragment>``."""
     return is_id(value) or split_citation(value) is not None
 
 
 def conflict_lines(text: str) -> list[int]:
-    """The 1-based numbers of the lines of ``text`` that are merge-conflict markers."""
-    found = []
+    """The 1-based numbers of the lines of ``text`` that are merge-conflict markers: a line opened by ``<<<<<<< `` or
+    ``>>>>>>> ``, and a line of exactly ``=======`` only when the text also holds such an opener or closer (alone it
+    is a setext heading underline)."""
+    openers: list[int] = []
+    separators: list[int] = []
     for number, line in enumerate(text.split("\n"), start=1):
         bare = line.removesuffix("\r")
-        if bare.startswith(CONFLICT_OPENERS) or bare == CONFLICT_SEPARATOR:
-            found.append(number)
-    return found
+        if bare.startswith(CONFLICT_OPENERS):
+            openers.append(number)
+        elif bare == CONFLICT_SEPARATOR:
+            separators.append(number)
+    return sorted(openers + separators) if openers else []
 
 
 def _date(value: object) -> str:
@@ -219,8 +230,10 @@ def _anchors(value: object) -> tuple[Anchor, ...]:
         if not isinstance(item, dict) or set(item) != {"path", "digest"}:
             raise RemarkFormatError("an anchors item is not a mapping of exactly path and digest")
         path, digest = item["path"], item["digest"]
-        if not isinstance(path, str) or not path.strip() or has_line_break(path):
-            raise RemarkFormatError("an anchor path is not a one-line workspace-relative path")
+        if not isinstance(path, str) or not path.strip() or has_line_break(path) or has_control_character(path):
+            raise RemarkFormatError(
+                "an anchor path is not a one-line workspace-relative path without control characters"
+            )
         if not isinstance(digest, str) or _DIGEST.fullmatch(digest) is None:
             raise RemarkFormatError(f"the digest of anchor {path} is not sha256:<64 lower-case hex>")
         anchors.append(Anchor(path, digest))

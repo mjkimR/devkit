@@ -27,8 +27,8 @@ token other than the ID (fixable; in a spec bundle file the token may follow a l
 tasks or reconcile heading may also name its ``SPEC-<slug>``; an ID later in the heading is a reference, never the
 document's own), in any target but a spec bundle file (feedback included, in a bundle or not) a first H1 that does
 not open with an ID token but names one of the document's own kind (``# Capability [CAP-X-old] Title``; reported, not
-fixed), and an ADR, spec or Living Spec ID that another target's path also derives. Every Markdown file under ``docs/`` (except ``docs/materials/``) and
-``specs/`` is reported for a date- or number-based reference (``ADR-0006``,
+fixed), and an ADR, spec or Living Spec ID that another target's path also derives. Every Markdown file under ``docs/`` (except ``docs/materials/`` and the remark
+stores) and ``specs/`` is reported for a date- or number-based reference (``ADR-0006``,
 ``SPEC-20261006``, ``UC-010``, ``CAP-HARN-007``, ``ARCH-06``) in its frontmatter or prose; code, HTML comments and
 escapes are skipped, link labels and targets are not.
 
@@ -91,6 +91,7 @@ from devkit_docs.features.documents import (
     archive_root,
     definition,
     definitions,
+    in_remark_store,
     living_status,
     logical_path,
     milestone_path_valid,
@@ -560,7 +561,7 @@ def _reference_files(ctx: RuleContext) -> list[str]:
     files = [
         path
         for path in _markdown(ctx, "docs")
-        if not living_path(path, namespaces=registered).startswith("docs/materials/")
+        if not living_path(path, namespaces=registered).startswith("docs/materials/") and not in_remark_store(path)
     ]
     return files + _markdown(ctx, "specs")
 

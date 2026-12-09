@@ -53,7 +53,12 @@ def remarks_cmd() -> None:
 )
 @click.option("--slug", required=True, help="The slug ending the remark ID: [a-z0-9]+(-[a-z0-9]+)*")
 @click.option("--body", required=True, help="The remark text")
-@click.option("--anchor", "anchors", multiple=True, help="A workspace file the remark concerns (repeatable)")
+@click.option(
+    "--anchor",
+    "anchors",
+    multiple=True,
+    help="A workspace-relative (or absolute) path of a file in the workspace the remark concerns (repeatable)",
+)
 @click.option("--tracked-by", "tracked_by", default=None, help="The document ID of the issue that tracks the fact")
 @click.option("--valid-while", "valid_while", default=None, help="One line saying while the fact holds")
 @click.option("--namespace", default=None, help="Write under this namespace's docs root; global writes under docs/")

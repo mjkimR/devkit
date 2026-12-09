@@ -2,7 +2,7 @@
 
 The docs roots are ``docs/`` (namespace ``global``) and the docs root of each registered namespace
 (``docs/packages/<name>/``). Every ``*.md`` file under ``<docs-root>/remarks/`` other than ``README.md`` is read: one
-directly in an area directory is parsed as a remark, any other is invalid. Writes go through
+directly in a lower-cased safe area directory is parsed as a remark, any other is invalid. Writes go through
 ``devkit_core.core.files.atomic_write_text`` while ``remarks_lock`` holds ``.devkit/transient/docs/remarks.lock``.
 Nothing here deletes a file, writes outside a remark path or reads Git.
 """
@@ -28,6 +28,8 @@ from devkit_docs.features.remarks.models.remark import (
     SUFFIX,
     Remark,
     RemarkFormatError,
+    area_directory,
+    has_control_character,
     parse_remark,
 )
 
@@ -36,6 +38,7 @@ LOCK_TIMEOUT = 10.0
 _GIT = ".git"
 _TRANSIENT = (".devkit", "transient")
 _ENV = ".env"
+_INVALID_PATH = "is not a valid path"
 
 
 @dataclass(frozen=True)
@@ -96,6 +99,8 @@ def _read(root: Path, relative: str, docs_root: DocsRoot) -> Remark | InvalidFil
     area = relative.split("/")[-2] if depth == 1 else None
     if area is None:
         return InvalidFile(relative, docs_root.namespace, "not directly in an area directory remarks/<area>/", None)
+    if area_directory(area) != area:
+        return InvalidFile(relative, docs_root.namespace, "not in a lower-cased safe area directory", area)
     path = root / relative
     try:
         if not stat.S_ISREG(path.lstat().st_mode):
@@ -122,12 +127,28 @@ def scan(root: Path, roots: list[DocsRoot]) -> Scan:
 
 
 def _refused(parts: tuple[str, ...]) -> str | None:
-    if _GIT in parts:
+    """Why the path of ``parts`` is no anchor, its segments compared case-folded; ``None`` when it may be one."""
+    folded = tuple(part.casefold() for part in parts)
+    if _GIT in folded:
         return "is under .git/"
-    if parts[:2] == _TRANSIENT:
+    if folded[:2] == _TRANSIENT:
         return "is under .devkit/transient/"
-    if parts and (parts[-1] == _ENV or parts[-1].startswith(f"{_ENV}.")):
+    if folded and (folded[-1] == _ENV or folded[-1].startswith(f"{_ENV}.")):
         return "is named .env or .env.*"
+    return None
+
+
+def _under_root(workspace: Path, given: str) -> str | None:
+    """The workspace-relative POSIX form of the absolute ``given`` when it lies lexically under a path that resolves
+    to ``workspace`` (the workspace root itself or a link to it), the topmost such ancestor taken; else ``None``."""
+    path = Path(os.path.normpath(given))
+    for ancestor in reversed(path.parents):
+        try:
+            same = ancestor.resolve() == workspace
+        except (OSError, RuntimeError, ValueError):
+            continue
+        if same:
+            return path.relative_to(ancestor).as_posix()
     return None
 
 
@@ -137,9 +158,12 @@ def check_anchor(root: Path, given: str) -> tuple[str, str | None]:
     workspace, lie under neither ``.git/`` nor ``.devkit/transient/`` and not be named ``.env`` or ``.env.*``."""
     if not given.strip():
         return given, "is empty"
+    if has_control_character(given):
+        return given, f"{_INVALID_PATH}: it holds a control character"
     workspace = root.resolve()
+    lexical = _under_root(workspace, given) if os.path.isabs(given) else None
     candidate = Path(given) if os.path.isabs(given) else workspace / given
-    normalized = posixpath.normpath(Path(os.path.relpath(candidate, workspace)).as_posix())
+    normalized = posixpath.normpath(lexical or Path(os.path.relpath(candidate, workspace)).as_posix())
     if normalized == ".." or normalized.startswith("../") or normalized == ".":
         return normalized, "is outside the workspace"
     refused = _refused(tuple(normalized.split("/")))
@@ -149,6 +173,8 @@ def check_anchor(root: Path, given: str) -> tuple[str, str | None]:
         resolved = (workspace / normalized).resolve(strict=True)
     except (OSError, RuntimeError):
         return normalized, "does not exist"
+    except ValueError:
+        return normalized, _INVALID_PATH
     try:
         inside = resolved.relative_to(workspace)
     except ValueError:
@@ -160,6 +186,8 @@ def check_anchor(root: Path, given: str) -> tuple[str, str | None]:
         regular = stat.S_ISREG(resolved.stat().st_mode)
     except OSError:
         return normalized, "does not exist"
+    except ValueError:
+        return normalized, _INVALID_PATH
     return normalized, None if regular else "is not a regular file"
 
 
@@ -172,6 +200,23 @@ def anchor_bytes(root: Path, path: str) -> bytes | None:
         return (root.resolve() / normalized).read_bytes()
     except OSError:
         return None
+
+
+def directory_problem(root: Path, docs_root: str, directory: str) -> tuple[str, str] | None:
+    """The first of ``<docs_root>/remarks`` and ``<docs_root>/remarks/<directory>`` that exists as a symbolic link or
+    a non-directory, with why it may not hold a remark write; ``None`` when neither does."""
+    for relative in (f"{docs_root}/{REMARKS_DIR}", f"{docs_root}/{REMARKS_DIR}/{directory}"):
+        try:
+            mode = (root / relative).lstat().st_mode
+        except FileNotFoundError:
+            return None
+        except OSError as exc:
+            return relative, f"cannot be inspected: {exc}"
+        if stat.S_ISLNK(mode):
+            return relative, "is a symbolic link; a remark is written only into a real directory"
+        if not stat.S_ISDIR(mode):
+            return relative, "exists and is not a directory"
+    return None
 
 
 @contextmanager

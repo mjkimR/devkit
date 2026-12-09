@@ -1,9 +1,9 @@
 """``devkit docs remarks renew``: record the re-verification of remarks (``CAP-DOCS-volatile-remarks#renew``).
 
 Each named remark ID is found in every docs root, whatever its area. All are validated first: an ID no remark file
-has, an invalid remark file, a stored anchor that is missing or invalid, or a target or ``tracked_by`` that resolves
-to nothing refuses the whole call with one ``REMARK_INPUT_INVALID`` and nothing is written. Then each remark gets its
-anchors' current digests, ``renewals`` plus one, and a handed-off ``PROP-<slug>`` in ``targets`` and ``tracked_by``
+has, an ID several remark files hold, an invalid remark file, a stored anchor that is missing or invalid, or a target
+or ``tracked_by`` that resolves to nothing refuses the whole call with one ``REMARK_INPUT_INVALID`` and nothing is
+written. Then each remark gets its anchors' current digests, ``renewals`` plus one, and a handed-off ``PROP-<slug>`` in ``targets`` and ``tracked_by``
 rewritten to its ``SPEC-<slug>``; the body stays byte-identical. ``dry_run`` writes nothing.
 """
 
@@ -94,7 +94,7 @@ class RenewRemarksUseCase(BaseUseCase):
                 continue
             if len(remarks) > 1:
                 paths = ", ".join(remark.path for remark in remarks)
-                failures.append((remark_id, f"{len(remarks)} remark files have this ID: {paths}"))
+                failures.append((remark_id, f"the ID is held by {len(remarks)} remark files: {paths}"))
                 continue
             remark = remarks[0]
             problems: list[str] = []

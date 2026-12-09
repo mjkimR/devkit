@@ -2,7 +2,7 @@
 
 An area no indexed document carries, historical ones included, is ``DOCS_AREA_UNKNOWN`` before any other check.
 Every other failing input is collected into one ``REMARK_INPUT_INVALID``: an area that gives no directory segment,
-an unknown kind, a target or ``tracked_by`` that resolves to nothing, a malformed or taken slug, a ``valid_while``
+a ``remarks`` or area directory that exists as a symbolic link or a non-directory, an unknown kind, a target or ``tracked_by`` that resolves to nothing, a malformed or taken slug, a ``valid_while``
 with a line break, an empty body or one holding merge-conflict marker lines, and an invalid anchor. Body IDs are
 never validated. The docs root is ``--namespace``'s, else the one registered namespace holding every document that
 carries the area, else ``docs/``. Validation and the write happen under the remark write lock; a refusal writes
@@ -43,6 +43,7 @@ from devkit_docs.features.remarks.models.remark import (
 from devkit_docs.features.remarks.repositories.store import (
     anchor_bytes,
     check_anchor,
+    directory_problem,
     docs_roots,
     remarks_lock,
     scan,
@@ -135,8 +136,11 @@ class AddRemarkUseCase(BaseUseCase):
             if namespace is not None:
                 require(namespaces, namespace)
             with remarks_lock(root):
-                remark = self._validated(index, area, kind, targets, slug, body, anchors, tracked_by, valid_while)
-                docs_root = _docs_root(index, namespaces, remark.area, namespace)
+                docs_root = _docs_root(index, namespaces, wanted, namespace)
+                layout = directory_problem(root, docs_root, wanted) if area_directory(area) is not None else None
+                remark = self._validated(
+                    index, area, kind, targets, slug, body, anchors, tracked_by, valid_while, layout=layout
+                )
                 path = self._free_path(root, docs_root, remark.area, slug)
                 remark = Remark(
                     id=path.rsplit("/", 1)[-1].removesuffix(SUFFIX),
@@ -166,14 +170,19 @@ class AddRemarkUseCase(BaseUseCase):
         anchors: Sequence[str],
         tracked_by: str | None,
         valid_while: str | None,
+        *,
+        layout: Failure | None = None,
     ) -> Remark:
-        """A draft remark of the inputs (no ID or path yet); ``REMARK_INPUT_INVALID`` naming every failing input."""
+        """A draft remark of the inputs (no ID or path yet); ``REMARK_INPUT_INVALID`` naming every failing input.
+        ``layout`` is the target directory that may not hold the write and why (``directory_problem``)."""
         failures: list[Failure] = []
         directory = area_directory(area)
         if directory is None:
             failures.append(
                 (area, "the lower-cased area is no single path segment of letters, digits, '-', '_' and '.'")
             )
+        elif layout is not None:
+            failures.append(layout)
         if kind not in KINDS:
             failures.append((f"--kind {kind}", f"not one of {', '.join(KINDS)}"))
         if not targets:

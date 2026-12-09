@@ -34,6 +34,9 @@ The remark layer of the area rollup reads the same store (`CAP-DOCS-document-loo
   - Viewer rendering of remarks: `ADR-viewer-reduction`.
   - The remark layer of the area rollup: `CAP-DOCS-document-lookup`.
   - Namespace semantics (registration, default selection): `CAP-DOCS-namespaces`; this capability only applies them.
+  - ID checks and rewrites of remark files. Scope Excluded: remark files are no documents and no quick references, so
+    `RULE-document-reference` and the date- and number-based reference check of `RULE-id-convention` skip the remark
+    stores and `devkit rules fix` never writes them; a remark's IDs surface only as its signals.
   - Automatic resolution, a review-sheet scrub and an apply of edited remarks. Scope Excluded: no command resolves,
     scrubs or bulk-edits remarks; a remark changes only by an authored change of its file
     (`CAP-DOCS-volatile-remarks#authored-resolution`). No owner is assigned. When to Reconsider: when a scrub over
@@ -67,9 +70,11 @@ The remark layer of the area rollup reads the same store (`CAP-DOCS-document-loo
 6. **Remark fields**: the frontmatter MUST hold `kind` (`caveat`, `unverified`, `diagnostic` or `boundary`),
    `targets` (one or more document or rule IDs), `anchors` (zero or more `{path, digest}`), `renewals` (an integer,
    starting at `0`) and `created_at` (the UTC date of `add`), and MAY hold `valid_while` (one line), `tracked_by` (one
-   document ID) and unknown extra keys, which every command keeps as written; the body is the remark text.
-7. **Anchor digests**: an anchor path MUST name a regular file that, after resolving symbolic links, lies inside the
-   workspace, outside `.git/` and `.devkit/transient/`, and is not named `.env` or `.env.*`; its digest MUST be
+   document ID) and unknown extra keys, whose keys and values `renew` keeps; the body, starting right after the
+   closing `---`, is the remark text, which `add` writes without trailing line breaks and ends with one LF.
+7. **Anchor digests**: an anchor path, given workspace-relative or absolute and holding no control character, MUST
+   name a regular file that, after resolving symbolic links, lies inside the workspace, outside `.git/` and
+   `.devkit/transient/`, and is not named `.env` or `.env.*` (each compared case-insensitively); its digest MUST be
    `sha256:<hex>` of the file's content with each CRLF replaced by LF when the content decodes as UTF-8, else of its
    bytes.
 8. **Remark writes**: only `add` and `renew` MUST write remark files, each through an atomic replace while holding the
@@ -93,13 +98,15 @@ The remark layer of the area rollup reads the same store (`CAP-DOCS-document-loo
    (`CAP-DOCS-document-lookup#unknown-area`), THEN it MUST write nothing and exit `2` with `DOCS_AREA_UNKNOWN`; IF an
    area is no safe path segment, a target or `tracked_by` ID resolves to no document or rule, an anchor fails
    `CAP-DOCS-volatile-remarks#anchor-digests`, a kind, slug or field is invalid, an `add` slug is already held by a
-   remark of its area, or a `renew` ID names no valid remark, or one whose stored anchors or targets fail these
+   remark of its area, the target directory of an `add` is a symbolic link, or a `renew` ID names no valid remark,
+   one held by more than one remark file, or one whose stored anchors or targets fail these
    checks, THEN the command MUST write nothing, for every named remark, and exit `2` with `REMARK_INPUT_INVALID`
    naming every failing input. Backticked IDs in the body are never validated at write; they surface only as the
    `unresolved` signal, and `renew` never requires the remark's area to be known.
 4. **Remark reads**: IF a `*.md` file under `<docs-root>/remarks/` is no remark file by
    `CAP-DOCS-volatile-remarks#remark-location` (a `README.md` aside), has a stem off the remark ID grammar, does not
-   parse, lacks a required field, declares `id` or `reconcile_id`, or holds merge-conflict markers, THEN every reader
+   parse, lacks a required field, declares `id` or `reconcile_id`, or holds merge-conflict markers (a line starting
+   `<<<<<<< ` or `>>>>>>> `, with which a `=======` line also counts), THEN every reader
    MUST skip it with one `REMARK_INVALID` warning naming the file, and a write naming it MUST be refused with
    `REMARK_INPUT_INVALID`.
 5. **List**: WHEN `devkit docs remarks list [AREA] [--kind KIND] [--signal SIGNAL]` runs, it MUST print one
@@ -122,10 +129,11 @@ The remark layer of the area rollup reads the same store (`CAP-DOCS-document-loo
    handed off MUST resolve, when read, to the only `SPEC-<slug>` by the same mapping `RULE-document-reference` applies.
 3. **Signals never block**: signals MUST NOT change any exit code, also under `--strict`, and MUST NOT modify, move or
    delete a remark.
-4. **Authored resolution**: a remark's body, its fields other than anchor digests, `renewals` and the `SPEC-<slug>`
+4. **Authored resolution**: [partial] a remark's body, its fields other than anchor digests, `renewals` and the `SPEC-<slug>`
    form `renew` writes for a handed-off `PROP-<slug>`, its location and its deletion (which resolves it) MUST change
    only by an authored change of its file committed by its author; among devkit commands only
-   `devkit docs remarks` writes remark files.
+   `devkit docs remarks` writes remark files. Limit: the proposal handoff of devkit-spec still rewrites a handed-off
+   proposal ID it finds in a remark file.
 5. **Remark hygiene**: devkit-docs MUST register the `devkit.hygiene` extension `docs-remarks`
    (`CAP-GOV-evaluation-lifecycle`), which reports one `REMARK_SIGNAL` notice per signal of every remark, its `[FIX]`
    specific to the signal, and one `REMARK_INVALID` warning per invalid remark file; `REMARK_SIGNAL` notices come
@@ -158,7 +166,6 @@ valid_while: the rollup reads the index without a parse memo
 renewals: 0
 created_at: 2026-12-09
 ---
-
 On a workspace without a parse memo, `devkit docs area` re-parses every document on each call.
 ```
 

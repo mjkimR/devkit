@@ -127,3 +127,20 @@ def test_renew_refuses_and_writes_nothing(
     for named in ("src/gone.py", ".env", "CAP-X-missing", "no remark file"):
         assert named in error["message"]
     assert snapshot() == before
+
+
+@pytest.mark.contract(f"{CONTRACT}#renew")
+def test_renew_refuses_an_id_several_files_hold(
+    project: Path,
+    docs: Callable[..., Result],
+    remark: Callable[..., Path],
+    snapshot: Callable[[], dict[str, tuple[bytes, int]]],
+) -> None:
+    (project / ".devkit/config.toml").write_text(NAMESPACE_CONFIG, encoding="utf-8")
+    remark(f"docs/remarks/alpha/{R1}.md")
+    remark(f"docs/packages/pkg/remarks/alpha/{R1}.md")
+    before = snapshot()
+    result = docs("renew", R1)
+    assert result.exit_code == 2 and "REMARK_INPUT_INVALID" in result.output
+    assert "held by 2 remark files" in result.output
+    assert snapshot() == before

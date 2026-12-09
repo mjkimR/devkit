@@ -119,7 +119,9 @@ def test_render_round_trips_in_field_order() -> None:
         (TEXT.replace("targets:\n  - CAP-X-alpha\n  - CAP-X-alpha#first\n", "targets: []\n"), "targets"),
         (TEXT.replace(DIGEST, "md5:00"), "digest"),
         (TEXT.replace("tracked_by: FB-x", "tracked_by: CAP-X-alpha#first"), "tracked_by"),
-        (TEXT + "=======\n", "merge-conflict"),
+        (TEXT + "=======\n>>>>>>> branch\n", "merge-conflict"),
+        (TEXT.replace("path: src/a.py", 'path: "src/a\\0.py"'), "control characters"),
+        (TEXT.replace("path: src/a.py", 'path: "src/\\x7fa.py"'), "control characters"),
         (TEXT.replace("Not run", "<<<<<<< HEAD\nNot run"), "merge-conflict"),
     ],
 )
@@ -136,6 +138,14 @@ def test_parse_refuses_a_stem_off_the_grammar() -> None:
 
 def test_conflict_lines() -> None:
     assert conflict_lines("a\n<<<<<<< HEAD\n=======\r\n>>>>>>> b\n========\n") == [2, 3, 4]
+    assert conflict_lines("Title\n=======\n") == []
+    assert conflict_lines("=======\n>>>>>>> b\n") == [1, 2]
+
+
+@pytest.mark.contract(f"{CONTRACT}#remark-reads")
+def test_parse_accepts_a_setext_heading_body() -> None:
+    text = TEXT.replace("Not run on Windows.\r\n", "Heading\n=======\nNot run on Windows.\n")
+    assert parse_remark(PATH, text, "pkg").body == "Heading\n=======\nNot run on Windows.\n"
 
 
 def test_view_to_dict_key_order() -> None:

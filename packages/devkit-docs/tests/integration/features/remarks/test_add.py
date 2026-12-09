@@ -10,10 +10,15 @@ from collections.abc import Callable
 from pathlib import Path
 
 import pytest
-from click.testing import Result
+from click.testing import CliRunner, Result
+from devkit_core.base.errors import LockHeldError
 from devkit_core.core.frontmatter import parse
+from devkit_core.core.locks import file_lock
+from devkit_dist.cli import cli as devkit_cli
 
 from devkit_docs.features.remarks.models.remark import REMARK_ID
+from devkit_docs.features.remarks.repositories.store import LOCK, DocsRoot, Scan
+from devkit_docs.features.remarks.usecases import add, renew
 
 CONTRACT = "CAP-DOCS-volatile-remarks"
 NAMESPACE_CONFIG = '[[tool.docs.namespaces]]\nname = "pkg"\npath = "packages/pkg"\n'
@@ -207,3 +212,99 @@ def test_add_works_without_git(project: Path, docs: Callable[..., Result]) -> No
     assert not (project / ".git").exists()
     result = docs(*BASE, "No Git here.")
     assert result.exit_code == 0, result.output
+
+
+def _refused_inputs(result: Result) -> list[str]:
+    assert result.exit_code == 2, result.output
+    error = json.loads(result.stdout)
+    error = error.get("error", error)
+    assert error["code"] == "REMARK_INPUT_INVALID"
+    return error["advisory"]["target_files"]
+
+
+@pytest.mark.contract(f"{CONTRACT}#write-validation")
+def test_add_refuses_anchors_case_folded_linked_or_holding_control_characters(
+    project: Path, docs: Callable[..., Result]
+) -> None:
+    (project / ".git").mkdir()
+    (project / ".git/config").write_text("x", encoding="utf-8")
+    (project / ".env").write_text("SECRET=1\n", encoding="utf-8")
+    (project / ".GIT").mkdir(exist_ok=True)
+    (project / ".GIT/config").write_text("x", encoding="utf-8")
+    (project / ".ENV").write_text("SECRET=1\n", encoding="utf-8")
+    os.symlink("../.git/config", project / "src/cfg")
+    os.symlink("../.env", project / "src/e")
+    anchors = [".GIT/config", ".ENV", ".Devkit/Transient/t.txt", "src/cfg", "src/e", "src/a\0.py", "src/\x7fa.py"]
+    before = _files(project)
+    result = docs(*BASE, "B.", *(arg for anchor in anchors for arg in ("--anchor", anchor)), "--format", "json")
+    assert _refused_inputs(result) == [f"--anchor {anchor}" for anchor in anchors]
+    assert "control character" in result.stdout and "resolves to .git/config" in result.stdout
+    assert _files(project) == before
+
+
+@pytest.mark.contract(f"{CONTRACT}#remark-writes")
+@pytest.mark.parametrize("linked", ["docs/remarks", "docs/remarks/alpha"])
+def test_add_refuses_a_linked_remarks_or_area_directory(
+    project: Path, docs: Callable[..., Result], tmp_path_factory: pytest.TempPathFactory, linked: str
+) -> None:
+    outside = tmp_path_factory.mktemp("outside")
+    (project / linked).parent.mkdir(parents=True, exist_ok=True)
+    os.symlink(outside, project / linked)
+    assert _refused_inputs(docs(*BASE, "B.", "--format", "json")) == [linked]
+    assert list(outside.iterdir()) == []
+
+
+def test_add_refuses_an_area_path_that_is_a_file(project: Path, docs: Callable[..., Result]) -> None:
+    (project / "docs/remarks").mkdir(parents=True)
+    (project / "docs/remarks/alpha").write_text("x", encoding="utf-8")
+    result = docs(*BASE, "B.", "--format", "json")
+    assert _refused_inputs(result) == ["docs/remarks/alpha"] and "not a directory" in result.stdout
+
+
+def test_add_accepts_an_absolute_anchor_through_a_linked_workspace_root(
+    project: Path, tmp_path_factory: pytest.TempPathFactory
+) -> None:
+    link = tmp_path_factory.mktemp("links") / "ws"
+    os.symlink(project, link)
+    result = CliRunner().invoke(
+        devkit_cli, ["docs", "remarks", *BASE, "B.", "--anchor", str(link / "src/a.py"), "-w", str(link)]
+    )
+    assert result.exit_code == 0, result.output
+    match = ADDED.match(result.stdout.strip())
+    assert match is not None
+    data = parse((project / match["path"]).read_text(encoding="utf-8")).data
+    assert data is not None and [anchor["path"] for anchor in data["anchors"]] == ["src/a.py"]
+
+
+@pytest.mark.contract(f"{CONTRACT}#write-validation")
+def test_add_accepts_a_setext_heading_body(project: Path, docs: Callable[..., Result]) -> None:
+    result = docs(*BASE, "Heading\n=======\nText.")
+    assert result.exit_code == 0, result.output
+    listed = docs("list", strict=True)
+    assert listed.exit_code == 0 and "REMARK_INVALID" not in listed.output
+    assert docs(*BASE[:-2], "other", "--body", "<<<<<<< HEAD\nA.\n=======\nB.\n").exit_code == 2
+
+
+@pytest.mark.contract(f"{CONTRACT}#remark-writes")
+def test_add_and_renew_validate_while_holding_the_lock(
+    project: Path, docs: Callable[..., Result], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    held: list[bool] = []
+    original = add.scan
+
+    def checked(root: Path, roots: list[DocsRoot]) -> Scan:
+        try:
+            with file_lock(root / LOCK, timeout=0):
+                held.append(False)
+        except LockHeldError:
+            held.append(True)
+        return original(root, roots)
+
+    monkeypatch.setattr(add, "scan", checked)
+    monkeypatch.setattr(renew, "scan", checked)
+    added = docs(*BASE, "B.")
+    assert added.exit_code == 0, added.output
+    match = ADDED.match(added.stdout.strip())
+    assert match is not None
+    assert docs("renew", match["id"]).exit_code == 0
+    assert held == [True, True]

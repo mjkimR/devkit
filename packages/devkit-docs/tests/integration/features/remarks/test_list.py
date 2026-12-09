@@ -224,3 +224,25 @@ def test_list_never_changes_a_remark(
         assert result.exit_code == 0, result.output
         assert "drifted,unresolved,area-unknown,promotion-candidate" in result.stdout
     assert snapshot() == before
+
+
+@pytest.mark.contract(f"{CONTRACT}#remark-reads")
+def test_unsafe_area_directories_and_control_character_anchors_are_invalid(
+    project: Path, docs: Callable[..., Result], remark: Callable[..., Path]
+) -> None:
+    invalid = [
+        "docs/remarks/Gamma/20261201T000000Z-00000001-upper.md",
+        "docs/remarks/my area/20261201T000000Z-00000002-space.md",
+        "docs/remarks/alpha/20261201T000000Z-00000003-nul.md",
+    ]
+    remark(invalid[0])
+    remark(invalid[1])
+    remark(invalid[2], anchors=(('"src/a\\0.py"', "sha256:" + "0" * 64),))
+    result = docs("list")
+    assert result.exit_code == 0, result.output
+    assert result.stdout.strip() == "[OK: remarks=0]"
+    warnings = [line for line in result.stderr.splitlines() if "REMARK_INVALID" in line]
+    assert len(warnings) == len(invalid)
+    for path in invalid:
+        assert path in result.stderr
+    assert "lower-cased safe area directory" in result.stderr and "control characters" in result.stderr
