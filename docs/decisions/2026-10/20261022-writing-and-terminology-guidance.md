@@ -120,11 +120,11 @@ guidance is the agreed baseline.
 - **Layered writing instructions** in the `docs` bundle, preset `core`: `document-writing` (sentence-level rules for
   every document), `decision-writing`, `capability-writing`, `usecase-writing`, `architecture-writing`.
   `contract-authoring` and `living-spec-writing` keep their own topics; a rule lives in one of them only.
-  (ADR-layered-writing-guidance) → `CAP-HARN-agent-guidance` §4.3 (MUST)
+  (ADR-layered-writing-guidance) → `CAP-DOCS-docs-bundle` §3.2 (MUST)
 - **Authoring**: the `authoring` bundle, presets `skill-authoring` and `all`, carries `agent-asset-writing`,
   self-contained; the `skill-authoring` playbook keeps procedures only. (ADR-layered-writing-guidance)
 - **Descriptions**: each writing instruction's description starts with `Read before` and stays at most 300 characters.
-  (ADR-layered-writing-guidance) → `CAP-HARN-agent-guidance` §4.3 (MUST)
+  (ADR-layered-writing-guidance) → `CAP-DOCS-docs-bundle` §3.2 (MUST)
 
 ---
 
@@ -141,8 +141,8 @@ guidance is the agreed baseline.
     names them. A separate instruction remains possible later if sessions name code concepts without reading it.
     (ADR-terminology-guidance-lives-in-living-spec-writing)
 - **Other**:
-  - No new asset in `bundle.toml` for terminology; `CAP-HARN-agent-guidance` section 4.3 updates the
-    `living-spec-writing` row, and section 4.7 describes the five seeded columns and the project section for avoided
+  - No new asset in `bundle.toml` for terminology; `CAP-DOCS-docs-bundle` section 3.2 updates the
+    `living-spec-writing` row, and section 4.2 describes the five seeded columns and the project section for avoided
     generic nouns. (ADR-terminology-guidance-lives-in-living-spec-writing, ADR-seeded-glossary-columns)
   - Projects without `docs/steering/glossary.md` read the rules; registration steps apply only where a glossary exists.
     (ADR-terminology-guidance-lives-in-living-spec-writing)

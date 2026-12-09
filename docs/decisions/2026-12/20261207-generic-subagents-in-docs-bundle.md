@@ -41,7 +41,7 @@ in every development installation and a role file reuses the procedure `role-wor
 
 - The `docs` bundle's `core` preset ships the generic subagents `role-worker`, `scout`, `reviewer`
   and `implementer`; they differ only in their host tool blocks. All four spec reviewers (`challenger`,
-  `code-reviewer`, `reconcile-reviewer`, `ux-reviewer`) become role files on `reviewer`. → `CAP-DIST-agent-projections`, `CAP-DOCS-document-model`
+  `code-reviewer`, `reconcile-reviewer`, `ux-reviewer`) become role files on `reviewer`. → `CAP-DIST-agent-projections`, `CAP-DOCS-docs-bundle`
 - Each generic subagent reads the role file its prompt names first and follows it as the assignment contract; without
   one, the prompt is the assignment. A role file and the payload narrow boundaries and set return fields; neither
   widens the host tool block or the subagent's fixed limits. → `CAP-DIST-agent-projections`

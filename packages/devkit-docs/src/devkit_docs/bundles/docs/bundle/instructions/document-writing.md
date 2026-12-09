@@ -60,11 +60,3 @@ from `../templates/reference.md`; it has no frontmatter or ID.
 
 If you delegate a document draft, spawn the `implementer` subagent with the absolute path of the `doc-writer` role
 file (`../roles/doc-writer.md`) and a brief naming the purpose, reader, settled decisions and non-goals.
-
-## Related Instructions
-
-- Read `contract-authoring` when a document states a contract: normative keywords, measurable criteria, Non-Goals.
-- Read `living-spec-writing` when writing under `docs/` or `specs/`: placement, history, summaries, references,
-  terminology.
-- Read `decision-writing`, `capability-writing`, `usecase-writing`, `architecture-writing`, `design-writing`, `domain-writing` or `operations-writing` when writing that
-  document kind.

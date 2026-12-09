@@ -118,9 +118,8 @@ Installing a package makes its bundle **available**. A bundle that declares `aut
 (`CAP-DIST-manifest-spec`) is also **selected** with its
 `default_preset` from then on, whether the package was added directly or arrived as a runtime dependency of another
 one, until `.devkit/config.toml` names it (other presets) or sets it to `false` (opted out). Every other bundle is
-selected only by an entry in `config.toml`. Among the built-in bundles (`CAP-DIST-content-packages`), `devkit` and
-`advisory` of `devkit-dist` and `harness` of `devkit-agt` are auto-selected; `git-commits` and `authoring` are not. The rationale is recorded in
-`ARCH-08-2-resource-taxonomy`.
+selected only by an entry in `config.toml`. `CAP-DIST-content-packages` §4 lists which built-in bundles are
+auto-selected; the rationale is recorded in `ARCH-08-2-resource-taxonomy`.
 
 ### Project Configuration (`.devkit/config.toml`, `schema = 1`)
 
@@ -184,11 +183,8 @@ removed name `light` are invalid.
 
 `levels.<minimal|compact|lean|standard|deep|maximal>.<claude-code|codex|antigravity>` accepts `model` and `effort` strings only. Omission
 retains each built-in field. String `inherit` resets that field to omission; empty strings and null-like values
-are invalid. Model-only overrides retain the built-in effort unless explicitly reset. On Claude Code and Codex,
-compact, standard and deep have no built-in effort override; minimal fixes low, lean fixes medium and maximal
-fixes high. Antigravity compact and lean select Flash with no effort override; every other built-in preset
-inherits both fields. Lean cannot request per-role high effort on Antigravity.
-This built-in capability fallback does not relax explicit invalid mapping validation.
+are invalid. Model-only overrides retain the built-in effort unless explicitly reset. The built-in per-host
+settings and the Antigravity fallback are in `CAP-DIST-agent-projections` §3.
 Antigravity model accepts `flash`, `pro`, `inherit` only; Claude Code/Codex accept opaque nonempty native identifiers
 without control characters. Their actual existence and account availability are runtime-owned.
 
@@ -218,9 +214,9 @@ After editing shared policy, run `uv run devkit sync`; use `uv run devkit sync -
 
 ### Commented Template
 
-A selection command that creates `config.toml`, and `devkit config template` for an existing one, write commented managed-scope and update-policy keys, the
-tables installed engines register for the reserved names (with `devkit-agt`: gate, maintenance-history, workflow
-and worktree settings), and the registered tables of installed tools. Values show defaults; settings unset by default show marked examples:
+A selection command that creates `config.toml`, and `devkit config template` for an existing one, write commented
+managed-scope and update-policy keys, the tables installed engines register for the reserved names and the
+registered tables of installed tools, at their defaults:
 
 ```toml
 schema = 1
@@ -282,7 +278,7 @@ spec = "core"
 #   timeout = 10  # integer from 1 to 300; seconds one registry command may wait
 ```
 
-- **Layout**: as in the `CAP-GATE-commit-gates`, prose is commented twice
+- **Layout**: as in the gate settings template (`CAP-GATE-commit-gates`), prose is commented twice
   (`##`), keys and table headers once (`#`), so uncommenting a whole table yields valid TOML and leaves the prose a
   comment. A key unset by default shows an example marked `example;`; an array of tables (`[[...]]`) shows example
   values.
@@ -299,10 +295,10 @@ spec = "core"
   `workflow` (`[workflow.approvals]` with the gate name `integration` at `ask`,
   `[workflow.stages]` with `collect-feedback` at `on`: representative names, not a fixed schema) and `worktree`
   (`pull_request = "auto"`, `delete_branch = true`, `merge = "no-ff"`, `stale_after = "14d"`, no setup command;
-  `setup = "uv sync"` is marked as an example), so each template lives with the engine that applies it and a standalone `devkit-dist`
-  template shows no harness table. With `devkit-agt` installed these tables render right after the project's tables
-  and before any `[tool.*]` table, in the order and text shown above (`ADR-package-ownership-and-release-version`). See `CAP-DLV-workflow-orchestration` and `CAP-WT-task-worktrees` for their
-  behavior.
+  `setup = "uv sync"` is marked as an example), so each template lives with the engine that applies it and a
+  standalone `devkit-dist` template shows no harness table; the example above shows their order and text
+  (`ADR-package-ownership-and-release-version`). Their behavior: `CAP-DLV-workflow-orchestration`,
+  `CAP-WT-task-worktrees`.
 - **Tool tables**: a package registers a callable under the `devkit.config_template` entry-point group, named after
   its `[tool.<name>]` table. Called with no argument, it returns `list[devkit_dist.features.project.services.config_template.TemplateTable]`
   ([Core Reference](../../development/reference/core.md#modules)); devkit renders the headers from the entry-point name, so a tool
@@ -315,8 +311,7 @@ spec = "core"
   `devkit config template`. A file that cannot be read or does not validate (`CONFIG_INVALID`) is never written.
 - **Selection edits**: a new `agents` or `[presets]` entry goes right after the last key-value entry of its table,
   not after the comments that follow it, so a commented tool table never takes the entry as its own once
-  uncommented. The edit follows the line-ending rule of **Append-only**: existing lines keep their bytes, line endings
-  included, and the added lines end in CRLF when every line ending of the file is CRLF, and in LF otherwise.
+  uncommented. The edit follows the line-ending rule of **Append-only**.
 - **Failures**: an extension that fails to load, raises (`SystemExit` included), is not named like a `[tool.<name>]`
   table (`devkit.config_template`) or a reserved table (`devkit.config_tables`), or returns anything but valid tables
   is left out with a `CONFIG_TEMPLATE_EXTENSION_FAILED` warning, as is a group whose entry points cannot be listed
@@ -568,12 +563,9 @@ language = "ko"
 
 Shared project values override manifest defaults and determine canonical inventory and receipt hashes. Eligible checkout-local values override shared values only for personal rendering, as described below. Changes to shared output hashes still require an ordinary sync.
 
-Template overrides retain their `.md.jinja` source paths and raw-source digests. Inventory chooses the upstream or
-project override, renders and validates it, then writes the resulting `.md` into the managed tree. Receipt asset
-paths and guidance references name that managed result even when a template is overridden, so get-context reads
-only rendered content. Skill entry and supporting Markdown templates follow the same raw override and rendered
-consumer-path contract; native skill projections receive rendered filenames and contents. Non-template overrides retain their existing paths and ownership behavior. A template error
-aborts before transaction writes; override commands restore their preliminary writes when planning fails.
+Template overrides retain their `.md.jinja` source paths and raw-source digests; consumers read only the rendered
+managed `.md` (`CAP-DIST-workspace-ownership` §3). A template error aborts before transaction writes; override
+commands restore their preliminary writes when planning fails.
 
 
 ### Checkout-local configuration and execution
@@ -614,7 +606,7 @@ extension warnings retain the committed environment.
 
 Sync builds canonical inventory from shared variables and shared presentation defaults, then compares a second
 inventory using effective variables and effective presentation defaults. Both use the same selected execution environment, so this dimension cannot bypass personal-output restrictions. Per-key shared/local selection happens
-before consumer inheritance: an explicit shared bundle value wins over a local global preference. A manifest's
+before consumer inheritance (Presentation language below). A manifest's
 `default_from` does not make otherwise forbidden outputs eligible.
 Only bytes of assets with kind `skill`, `instruction`, `subagent` or `playbook` may differ, at ignored untracked
 destinations. Asset selection, paths, modes, manifests, constitutions, executable asset kinds, hooks, guidance and
@@ -640,12 +632,15 @@ code except under `--strict`. Wrong types, malformed tables or files retain `CON
 No locale aliases, OS/environment detection or conversation-language inference is performed. The preference grants
 no execution authority. Core `resolve_language(root, effective=True)` uses only the explicit workspace; shared-only
 resolution uses the same validated resolver with local input excluded. `read_effective_config(root, local=False)`
-is the canonical shared-only variant. Local file copying and independent worktree semantics remain unchanged.
+is the canonical shared-only variant. Worktrees copy the local file and then diverge independently.
 
 For response-style, `auto` follows the current user request. For devkit-owned approval copy, `auto` deterministically
 uses English; `ko` and `en` select static domain-owned copy. Unsupported strings select English for both inherited
-consumers. Only bundle declarations opting into `default_from = "presentation.language"` inherit this preference.
-Templates still receive only `vars`. See `CAP-INT-mcp-services` and `CAP-DLV-proposal-planning` for approval boundaries.
+consumers. Only bundle declarations opting into `default_from = "presentation.language"` inherit this preference,
+and only for an absent bundle value: explicit bundle-variable values, `auto` and free text included, MUST override
+inherited presentation defaults, regardless of which layer supplied them. Per-key shared/local selection happens
+first, so a shared explicit `[bundles.response-style.variables] language = "auto"` wins over a local
+`[presentation] language = "ko"`. Templates still receive only `vars`. See `CAP-INT-mcp-services` and `CAP-DLV-proposal-planning` for approval boundaries.
 
 ### Shared artifact adapter configuration
 
@@ -676,7 +671,5 @@ Document namespaces and document operations retain their own configuration contr
 
 ## Source snapshot boundary
 
-Source snapshot creation/refresh under `CAP-DIST-in-repo-bundles` MUST change only its generated package,
-using staged validation and guarded replacement, leaving selection/receipt unchanged. Dependency replacement,
-metadata reinstall, removed-bundle deselection and normal sync remain explicit subsequent consumer actions.
-Test: packages/devkit-dist/tests/e2e/cli/test_snapshots.py.
+Source snapshot creation and refresh write only their generated package and leave selection and the receipt to a
+later normal sync (`CAP-DIST-in-repo-bundles` §7).

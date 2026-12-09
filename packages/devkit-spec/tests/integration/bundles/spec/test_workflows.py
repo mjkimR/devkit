@@ -304,14 +304,15 @@ def test_proposal_sweep_controls_plan_accept(synced_template: Path, tmp_path: Pa
 def test_a_rejection_records_a_decision_sentence_never_a_quote() -> None:
     """SPEC-rejection-reason-rewritten AC-01, AC-02: the rejection path follows the records rule."""
     workflow = raw("workflows/sdd-proposal.md")
+    rejection = raw("skills/spec/references/proposal-rejection.md")
     assert_rule(
-        workflow,
+        rejection,
         "rejection discards the planning branch",
         "decision and its reason",
         "decision sentence",
         "never as a conversation quote",
     )
-    assert "unrewritten" not in workflow
+    assert "unrewritten" not in workflow and "unrewritten" not in rejection
     playbook = raw("playbooks/feedback-hygiene/SKILL.md")
     assert_rule(
         playbook,
@@ -327,8 +328,9 @@ def test_a_rejection_records_a_decision_sentence_never_a_quote() -> None:
 def test_a_rejection_discards_the_planning_branch_and_never_writes_the_status() -> None:
     """SPEC-unmerged-proposal-rejection AC-03, AC-07: one base commit, then the unmerged discard."""
     workflow = raw("workflows/sdd-proposal.md")
+    rejection = raw("skills/spec/references/proposal-rejection.md")
     assert_rule(
-        workflow,
+        rejection,
         "rejection discards the planning branch",
         "never merge a rejected proposal's `plan-<slug>`",
         "never write `status: rejected` on the base",
@@ -337,8 +339,22 @@ def test_a_rejection_discards_the_planning_branch_and_never_writes_the_status() 
         "`origin/plan-<slug>`",
         "write no base commit",
     )
-    assert "Rejection changes the status only" not in workflow and "status only |" not in workflow
-    assert_rule(workflow, "`rejected`", "legacy, never written")
+    assert_rule(
+        rejection,
+        "a `rejected` proposal on the base is legacy",
+        "`spec_proposal_rejected_pending`",
+        "reverting what the merged planning branch changed outside the proposal directory",
+    )
+    gate_rules = workflow.split("## Gate rules", 1)[1].split("\n## ", 1)[0]
+    assert_rule(
+        gate_rules,
+        "rejection discards the planning branch",
+        "when rejecting a proposal or removing a legacy `rejected` one",
+        "`references/proposal-rejection.md`",
+    )
+    for text in (workflow, rejection):
+        assert "Rejection changes the status only" not in text and "status only |" not in text
+    assert_rule(workflow, "`rejected`", "legacy, never written", "`references/proposal-rejection.md`")
     playbook = raw("playbooks/feedback-hygiene/SKILL.md")
     assert_rule(
         playbook, "`spec_proposal_rejected_pending`", "legacy or mistakenly merged", "revert what the merged planning"

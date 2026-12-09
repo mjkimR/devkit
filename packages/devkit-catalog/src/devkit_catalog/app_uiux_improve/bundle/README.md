@@ -18,6 +18,17 @@ It does not:
 - commit, integrate or publish anything on its own authority;
 - require a fixed team of roles, a score or a comparison experiment.
 
+Its design guidance is written originally. These sources supplied structure and perspective, not copied instructions
+or evidence of effectiveness:
+
+- [Agency Agents design roles](https://github.com/msitarzewski/agency-agents/tree/main/design): practical and
+  purposeful unconventional design assignments;
+- [Impeccable](https://github.com/pbakaus/impeccable): critique, bolder expression, distillation, delight and polish
+  as perspectives; the guidance copies none of its text;
+- Object-Oriented UX: the ORCA framing order (objects, relationships, CTAs, attributes);
+- [Anthropic agent prompts](https://github.com/anthropics/claude-cookbooks/tree/main/patterns/agents/prompts):
+  bounded researcher delegation.
+
 ## 2. One-time setup
 
 1. Select the bundle: `uv run devkit add app-uiux-improve`. Selection starts no work and changes no project policy.

@@ -1,0 +1,17 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-09T00:56:47.777353Z'
+status: completed
+summary: 'Docs compress sweep applied per materials/findings.md and Decisions 1-4: SP1/SP3/SP4 capability splits, bundle reference extractions, compressions and retargeted citations; review and reconcile closed; 4 repo feedback items recorded.'
+findings: []
+assumptions:
+- Out-of-scope citation follow-ups are recorded in FB-split-follow-up-citations and reconcile.md Deferred work
+checks:
+  tests: PASS just test-affected --base 6901563f6 full 7907 passed 4 skipped at e7f44f063; --base e7f44f063 2108 passed after review fixes; test-dist 1406; rules-test 26
+  build: PASS just check, devkit sync --check, devkit generated check exit 0 at 17574448f3d0e267326b434d61a14ac8aa6337f1
+  lint: PASS just lint-check, devkit rules check --ci --base 6901563f6, git diff --check exit 0 at 17574448f3d0e267326b434d61a14ac8aa6337f1; docs evidence --strict exit 0 at e7f44f063 (viewer deps linked)
+diff_scope:
+  base: 6901563f608332600f6c0701d3a488837475460e
+  head: 17574448f3d0e267326b434d61a14ac8aa6337f1

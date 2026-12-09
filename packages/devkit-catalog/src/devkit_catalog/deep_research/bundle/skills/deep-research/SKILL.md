@@ -23,7 +23,7 @@ Run only when the user explicitly invokes this entry; never suggest or start it 
 5. If a bounded missing question benefits from user-mediated cloud research or the user requests it, read `references/cloud-handoff.md` before preparing a request or incorporating a returned report; cloud work stays optional.
 6. Review actual role returns and their inspected evidence; reopen sources only for consequential gaps, contradictions or suspect support, then revise, combine or stop assignments.
 7. Read `references/synthesis.md` before creating or updating the retained material, and run `uv run devkit get-context docs` and apply its relevant writing instructions before document work.
-8. Check that the draft supplies the requested artifact and supports its intended use without unwanted prerequisites; repair a mismatch, then retain one indexed material, inspect it and report the result and next decision.
+8. Check that the draft supplies the requested artifact and supports its intended use without unwanted prerequisites; repair a mismatch inline or through optional criticism, then retain one indexed material, inspect it and report the result and next decision.
 9. End with the research outcome; implementation or follow-up work starts only under a separate user request.
 
 ## Completion

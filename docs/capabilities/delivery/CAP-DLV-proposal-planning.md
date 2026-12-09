@@ -49,7 +49,7 @@ removes it.
     `CAP-DLV-proposal-handoff` (`handoff`, `prune`).
   - The stages and gates of `sdd-proposal` and of the workflow the spec follows: `CAP-DLV-delivery-workflows`.
   - Planning's question rounds, acceptance and rejection procedure and the Backlog decomposition: the `spec` skills
-    (`CAP-HARN-agent-guidance`).
+    (`CAP-HARN-agent-guidance`; Backlog: `CAP-DLV-backlog-and-milestones`).
   - The spec bundle skeleton and binding rules shared with `devkit spec new`: `CAP-DLV-spec-bundles`.
   - Registering the new bundle's work scope: `CAP-COLL-work-scope-registry`.
   - Format and reference rules over proposal files: `CAP-GOV-spec-rules`.
@@ -150,7 +150,7 @@ removes it.
 10. **Discovery is dynamic**: active proposals are listed with `devkit docs list proposal`, never through catalog
     tables maintained in README files. A `draft` whose `plan-<slug>` exists, locally or fetched from a remote, is
     listed as `reviewing` with its `planning_branch` through devkit-spec's status overlay
-    (`CAP-DOCS-document-lookup` section 3.6): Planning is running there (01 §5.1). Only the display changes;
+    (`CAP-DOCS-document-lookup` section 3.6): Planning is running there. Only the display changes;
     the base's `status` is never written for it, and a branch made elsewhere shows once it is fetched.
 11. **Hand off on the slug's Development branch**: at either `[tool.spec] worktree` level, a handoff in a checkout,
     linked or base, whose branch is not `dev-<slug>` (a detached HEAD included) MUST be refused before anything is
@@ -160,13 +160,13 @@ removes it.
     including historical intent decisions, MUST be dropped with the retired proposal and listed; Git history keeps
     them. The effective accepted `gate:plan-accept` record MUST be carried to the bound spec with its original `by`
     and `PROP-<slug>: <note>` provenance (`PROP-<slug>` when no note exists). It retains the proposal stage, satisfies no spec stage and serves only
-    the acceptance audit trail. Returns and cancellations retain their existing voiding semantics. An unbound spec
+    the acceptance audit trail. An unbound spec
     records nothing. A recording failure returns `SPEC_PROPOSAL_GATE_NOT_CARRIED` without undoing the handoff;
     restore the acceptance audit record from history after resolving the cause. No intent decision is carried.
 13. **Backlog changes only a draft not in Planning**: Backlog edits, splits and deletes proposals by hand, so before
     each such change the agent MUST run `devkit spec proposal check <slug>`, which refuses
     (`SPEC_PROPOSAL_IN_PLANNING`) while `plan-<slug>` exists locally or as a fetched remote branch (Planning changes the
-    proposal on that branch only), and for a proposal that is no longer `draft` (01 §5.1). Fetch first to see a
+    proposal on that branch only), and for a proposal that is no longer `draft`. Fetch first to see a
     branch made elsewhere. The list display of `CAP-DLV-proposal-planning#discovery-is-dynamic` is not the check:
     Planning may start right after a listing.
     `padr` applies the branch half of the guard itself: while `plan-<slug>` exists it writes a PADR only from the
@@ -217,11 +217,15 @@ removes it.
     command writes `status: accepted` (not for a repair; only the value changes) and records `gate:plan-accept`
     through devkit's `record_answer`, so the workflow decides whether `collect-feedback` passed, is switched off or is
     skipped by policy; when the gate does not open it restores `proposal.md` byte-for-byte and reports the unmet
-    checks and hold reasons (`SPEC_PROPOSAL_GATE_NOT_OPEN`). `--check` runs every eligibility check and writes nothing; no intent prerequisite or pending-intent condition exists. `accept` never commits, merges or hands off, and Backlog commits a direct
-    acceptance on the base; `devkit spec proposal accept-plan` composes the commit, the Planning merge and an optional
-    handoff (Host-authorized proposal lifecycle CLI, below).
+    checks and hold reasons (`SPEC_PROPOSAL_GATE_NOT_OPEN`). `--check` runs every eligibility check and writes
+    nothing; no intent prerequisite or pending-intent condition exists. `accept` never commits, merges or hands off,
+    and Backlog commits a direct acceptance on the base; `devkit spec proposal accept-plan` composes the commit, the
+    Planning merge and an optional handoff (`CAP-DLV-proposal-acceptance` §4.5).
 
-15. **Planning review before acceptance**: when a bound proposal in Planning reaches `plan-accept`, the agent reviews the proposal, PADRs and envelopes directly for the final committed `plan-<slug>` source before presenting acceptance. Acceptance operates on the committed proposal directly and does not require a shared artifact report. `devkit spec proposal report <slug> [--source-sha <sha>]` can be run to inspect a summary briefing. Acceptance records `status: accepted` and `gate:plan-accept` on the committed proposal.
+15. **Planning review before acceptance**: when a bound proposal in Planning reaches `plan-accept`, the agent reviews
+    the proposal, PADRs and envelopes of the final committed `plan-<slug>` source directly before presenting
+    acceptance. Acceptance operates on that committed proposal and requires no shared artifact report;
+    `devkit spec proposal report <slug> [--source-sha <sha>]` shows an optional summary briefing.
 
 16. **Formal responsibility impact**: WHEN Planning assesses a change, the agent MUST record design, domain and
     operations impact in the existing blueprint/plan: affected IDs or prospective destinations, statements,
@@ -422,62 +426,24 @@ Normal PROP-to-SPEC handoff or mechanical identity relocation does not change mi
 and requires no milestone review, reset or reconfirmation. Handoff removes direct membership without proving
 implementation; unfinished work still in the agreed scope blocks closure. At close, inspect code/Git as needed
 rather than retaining delivery lineage. Actual new work, exclusion or moving scope elsewhere changes semantic
-scope; explicit exclusion/movement is a scope disposition, never delivery. `CAP-HARN-agent-guidance` defines the
+scope; explicit exclusion/movement is a scope disposition, never delivery. `CAP-DLV-backlog-and-milestones` defines the
 current two-confirmation Backlog review. No lifecycle hook or runtime milestone mutation is introduced.
 
-### 4.5 Handoff Steps
+### 4.5 Lifecycle interfaces
 
-Detailed contract: `CAP-DLV-proposal-handoff` §4.1, including preflight, writes and recovery.
+The stage capabilities hold the detailed interface contracts:
 
-### 4.6 Carrying the Proposal Body
-
-Detailed contract: `CAP-DLV-proposal-handoff` §4.2.
-
-### 4.7 Rewriting Links and References
-
-Detailed contract: `CAP-DLV-proposal-handoff` §4.3.
-
-### 4.8 Prune
-
-Detailed contract: `CAP-DLV-proposal-handoff` §4.4.
-
-### 4.9 Commands and Options
-
-Detailed contract: `CAP-DLV-proposal-authoring` §4.1, `CAP-DLV-proposal-acceptance` §4.1 and
-`CAP-DLV-proposal-handoff` §4.5.
-
-### 4.10 Output
-
-Detailed contract: `CAP-DLV-proposal-authoring` §4.2, `CAP-DLV-proposal-acceptance` §4.2 and
-`CAP-DLV-proposal-handoff` §4.6.
-
-### 4.11 Library
-
-Detailed contract: `CAP-DLV-proposal-authoring` §4.3, `CAP-DLV-proposal-acceptance` §4.3 and
-`CAP-DLV-proposal-handoff` §4.7.
+- Handoff steps (preflight, writes and recovery), carrying the proposal body, rewriting links and references, and
+  prune: `CAP-DLV-proposal-handoff` §4.1 to §4.4.
+- Commands and options, output, library and codes: `CAP-DLV-proposal-authoring` §4.1 to §4.4,
+  `CAP-DLV-proposal-acceptance` §4.1 to §4.4 and `CAP-DLV-proposal-handoff` §4.5 to §4.8.
+- Host-authorized proposal lifecycle CLI: `CAP-DLV-proposal-acceptance` §4.5; the composed handoff:
+  `CAP-DLV-proposal-handoff` §4.9.
+- Proposal review briefings and combined acceptance, and policy-aware decision boundaries:
+  `CAP-DLV-proposal-acceptance` §4.6 and §4.7.
+- Approach precondition: `CAP-DLV-delivery-workflows` Adaptive development applicability.
 
 The active-work provider is registered in the entry-point group `devkit.docs.active_work` as
 `spec = devkit_spec.features.scope.services.active_work:active_work`; it returns
 `{"items": [{"id", "kind", "status", "ref", "paths": [{"path", "via"}]}], "skipped": [{"source", "reason"}]}`
 (`CAP-DOCS-document-lookup` section 3.7).
-
-### 4.12 Codes
-
-Detailed contract: `CAP-DLV-proposal-authoring` §4.4, `CAP-DLV-proposal-acceptance` §4.4 and
-`CAP-DLV-proposal-handoff` §4.8.
-
-## Host-authorized proposal lifecycle CLI
-
-Detailed contract: `CAP-DLV-proposal-acceptance` §4.5; the composed handoff: `CAP-DLV-proposal-handoff` §4.9.
-
-## Proposal review briefings and combined acceptance
-
-Detailed contract: `CAP-DLV-proposal-acceptance` §4.6.
-
-### Policy-aware decision boundaries
-
-Detailed contract: `CAP-DLV-proposal-acceptance` §4.7.
-
-## Approach precondition
-
-Detailed contract: `CAP-DLV-delivery-workflows` Adaptive development applicability.

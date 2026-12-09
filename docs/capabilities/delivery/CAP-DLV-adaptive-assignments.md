@@ -95,8 +95,8 @@ devkit adaptive assignment new --owner <text> --goal <text>
 - `--evidence`, `--handoff` and `--stop` are recorded text for resume and are not verified.
 - `new` also records `dirty_at_assign`: the uncommitted and untracked paths of the worktree at that moment.
 - Refusals, each exit `2`: an existing ID, an unknown `--parent` or `--depends-on` ID, a closed parent,
-  authority not inside the parent's, a write scope that overlaps another assignment (the recorded assignment schema) and
-  an unresolved governing document.
+  authority not inside the parent's, a write scope that overlaps another assignment ([Records](#records)) and an
+  unresolved governing document.
 
 **`return`** records what the assignee returned and sets status `returned`.
 
@@ -112,8 +112,9 @@ devkit adaptive assignment return <id> --status completed|needs_input|failed
 - A later `return` on an assignment that is not `closed` replaces the current return; the earlier one stays in the
   event history.
 
-**`verify`** compares the current return with the repository (the verification contract), records the result and sets status `verified`
-or `rejected`. Exit `0` on `pass`, `1` on `fail`. It may be repeated; each run recomputes from the repository.
+**`verify`** compares the current return with the repository ([Verification](#verification)), records the result and
+sets status `verified` or `rejected`. Exit `0` on `pass`, `1` on `fail`. It may be repeated; each run recomputes from
+the repository.
 
 ```text
 devkit adaptive assignment verify <id>
@@ -144,7 +145,8 @@ devkit adaptive assignment close <id> --outcome integrated|abandoned [--reason <
 With a missing worktree, `head`, `commits` and `dirty` are null (`-` in text) and `attention` is
 `worktree-missing` alone. With a present worktree whose HEAD or base Git cannot read (an unborn HEAD, a base
 outside its history), `head`, `commits` and `dirty` are null and `attention` is `worktree-unreadable` alone. A
-closed assignment has `"observed": null` in JSON and `-` for the observed fields in text. `list` reads worktrees with the same Git commands as `verify` (the verification contract) and exits `0` whatever it lists.
+closed assignment has `"observed": null` in JSON and `-` for the observed fields in text. `list` reads worktrees with
+the same Git commands as `verify` ([Verification](#verification)) and exits `0` whatever it lists.
 
 **`show <id>`** prints one assignment with every recorded field, its current return and its event history. It is
 the read a new context uses to dispatch an assignment again.
@@ -190,7 +192,7 @@ An `<assignment>` object:
 | `write` | list of strings | Normalized POSIX paths relative to the worktree root; empty for read-only |
 | `commit` | boolean | Whether the assignee may commit |
 | `checks` | list of `{"name", "command"}` | `command` may be null |
-| `governing` | list of strings | Document IDs, and paths relative to the worktree root or absolute (the command interfaces); empty for none |
+| `governing` | list of strings | Document IDs, and paths relative to the worktree root or absolute ([Commands](#commands)); empty for none |
 | `depends_on` | list of strings | Assignment IDs |
 | `parent`, `evidence`, `handoff`, `stop` | string or null | |
 | `assigned_at` | timestamp | |
@@ -244,7 +246,7 @@ Reading the status output (observed with Git 2.49.0, `docs/materials/2026-11/202
 - An untracked nested repository is one record with a trailing `/`. The parser strips the trailing `/`, so a write
   entry covers the nested repository by its directory name.
 
-Stated limits, which the capability and the reference page repeat:
+Stated limits:
 
 - Ignored files and writes outside the worktree are not observed.
 - A path in `dirty_at_assign` is excluded even when the assignee changed it again; `verify` lists such paths under
@@ -264,13 +266,12 @@ the expected result and no warning is raised.
 ### Codes and exit codes
 
 Exit `0`: success, warnings and notices included. Exit `1`: `verify` with a failed check, or a warning under
-`--strict`. Exit `2`: the command could not run or refused. `CAP-HARN-command-mount` §4.7 describes `devkit spec` and
-`devkit docs` only and does not change.
+`--strict`. Exit `2`: the command could not run or refused.
 
 Every code is one `AdvisoryError` subclass of a package base error, prefixed `ADAPTIVE_`
 (`RULE-advisory-unique-code`). The mode is the derived `[ACTION]` mode of `CAP-ADV-agent-advisory-protocol` §5; each
 class sets the fields that derive it (`input_error = True` for `INPUT_ERROR`, `actor = Actor.USER` for
-`INTERACTION`) and a `fix`. `packages/devkit-spec/src/devkit_spec/base/errors.py` is the model for the module.
+`INTERACTION`) and a `fix`.
 
 | Code | Level, exit, mode | Raised when |
 | --- | --- | --- |
@@ -283,8 +284,8 @@ class sets the fields that derive it (`input_error = True` for `INPUT_ERROR`, `a
 | `ADAPTIVE_ASSIGNMENT_NOT_RETURNED` | error, `2`, `INPUT_ERROR` | `verify` on an assignment without a return |
 | `ADAPTIVE_WORKTREE_UNAVAILABLE` | error, `2`, `INPUT_ERROR` | `new`, a `return` without `--final`, or `verify` cannot read the assignment's worktree, or `--worktree` is not a present worktree of this repository |
 | `ADAPTIVE_REVISION_UNRESOLVED` | error, `2`, `INPUT_ERROR` | `--base` or `--final`, given or defaulted, does not resolve to a commit |
-| `ADAPTIVE_GOVERNING_UNRESOLVED` | error, `2`, `INPUT_ERROR` | `new`: a `--governing` ID resolves to no document or to several, or a path does not exist (the command interfaces) |
-| `ADAPTIVE_SCOPE_OVERLAP` | error, `2`, `INPUT_ERROR` | `new`: a write entry overlaps another open assignment (the recorded assignment schema) |
+| `ADAPTIVE_GOVERNING_UNRESOLVED` | error, `2`, `INPUT_ERROR` | `new`: a `--governing` ID resolves to no document or to several, or a path does not exist ([Commands](#commands)) |
+| `ADAPTIVE_SCOPE_OVERLAP` | error, `2`, `INPUT_ERROR` | `new`: a write entry overlaps another open assignment ([Records](#records)) |
 | `ADAPTIVE_AUTHORITY_NOT_NARROWED` | error, `2`, `INPUT_ERROR` | `new --parent`: a write entry or the commit grant exceeds the parent's |
 | `ADAPTIVE_CHILDREN_OUTSTANDING` | error, `1` from `verify`, `2` from `close`, `INPUT_ERROR` | A child is not closed |
 | `ADAPTIVE_RETURN_NOT_COMPLETED`, `ADAPTIVE_BASE_NOT_ANCESTOR`, `ADAPTIVE_HEAD_MOVED`, `ADAPTIVE_COMMIT_NOT_GRANTED`, `ADAPTIVE_SCOPE_VIOLATION`, `ADAPTIVE_CHECK_OUTCOME_MISSING`, `ADAPTIVE_CHECK_NOT_PASSED` | error, `1`, `INPUT_ERROR`, collected by `verify` | The check of the verification contract failed; `ADAPTIVE_SCOPE_VIOLATION` names at most 20 paths and the count of the rest |
@@ -305,13 +306,11 @@ distribution absent, `devkit adaptive` is click's usage error, exit `2`, without
 
 ### Ledger
 
-`ADR-adaptive-assignment-ledger-storage` decides location and format. The details Development implements:
-
 - Directory `<git common dir>/devkit/adaptive/`, created on the first write; files `ledger.jsonl` and `lock`. The
   common directory is the output of `git rev-parse --path-format=absolute --git-common-dir`. For a linked worktree
   of a bare repository it is the bare directory.
 - One event per line: `{"schema": 1, "at": <timestamp>, "event": "assigned"|"returned"|"verified"|"closed", "id":
-  <id>, "data": {...}}`. `data` holds the fields that event sets (the recorded assignment schema).
+  <id>, "data": {...}}`. `data` holds the fields that event sets ([Records](#records)).
 - A write takes the exclusive lock (`devkit_core.core.file_lock`, 10 second bound), reads and folds the ledger,
   validates, then appends one newline-terminated line and flushes it to disk.
 - Bytes after the last newline are a fragment of an interrupted append, not an event. A reader skips the fragment

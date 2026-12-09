@@ -1,6 +1,6 @@
 """Lens fan-out guidance: one review, reconcile or challenge pass may run as concurrent read-only lens leaves.
 
-``skills/spec/references/review-loop.md`` section 6 owns the procedure at every effort; ``spec-delegate`` owns the
+``skills/spec/references/lens-fan-out.md`` owns the procedure at every effort; ``spec-delegate`` owns the
 batch snapshot and the lens brief; the role contracts accept a lens (``SPEC-parallel-review-fanout``).
 """
 
@@ -11,21 +11,21 @@ from distsupport.guidance import assert_rule
 from spec_support.bundle_text import raw
 
 LOOP = "skills/spec/references/review-loop.md"
+LENS = "skills/spec/references/lens-fan-out.md"
 FANOUT = "CAP-DLV-delivery-workflows#lens-fan-out-within-one-review-pass"
 BATCH = "CAP-DLV-delivery-roles#read-only-lens-batch"
 
 
 def _lens_section() -> str:
-    loop = raw(LOOP)
-    start = loop.index("## 6. Lens fan-out")
-    end = loop.find("\n## ", start + 1)
-    return loop[start:] if end < 0 else loop[start:end]
+    lens = raw(LENS)
+    assert lens.startswith("# Lens fan-out")
+    return lens
 
 
 # AC-03
 @pytest.mark.contract(FANOUT)
 def test_the_lens_section_applies_at_every_effort_and_leaves_the_split_to_the_orchestrator() -> None:
-    assert_rule(raw(LOOP), "section 6", "lens fan-out", "every effort")
+    assert_rule(raw(LOOP), "[lens fan-out](lens-fan-out.md)", "every effort")
     lens = _lens_section()
     assert_rule(lens, "every effort", "`code-reviewer`", "`reconcile-reviewer`", "`challenger`", "same role")
     assert_rule(lens, "own judgment", "no size or scope threshold", "one whole-scope reviewer is always a valid pass")
@@ -137,14 +137,14 @@ def test_a_code_review_lens_keeps_its_probes_to_itself() -> None:
 @pytest.mark.parametrize("worker", ["development-worker", "planning-worker"])
 def test_worker_contracts_wait_for_lens_leaves_at_leaf_depth(worker: str, environment: str) -> None:
     body = raw(f"subagents/{worker}.md", environment)
-    assert_rule(body, "lens leaves", "lens fan-out", "Host → worker → leaf", "snapshot pair", "wait for every leaf")
+    assert_rule(body, "lens leaves", "lens-fan-out.md", "Host → worker → leaf", "snapshot pair", "wait for every leaf")
 
 
 # AC-10
 def test_effort_and_stage_skills_route_to_the_lens_section() -> None:
     effort = raw("skills/spec/references/effort.md")
-    assert_rule(effort, "lens leaves", "one pass", "review-loop.md#6-lens-fan-out-every-effort")
+    assert_rule(effort, "lens leaves", "one pass", "[lens fan-out](lens-fan-out.md)")
     review = raw("skills/spec-review/SKILL.md")
-    assert_rule(review, "lens leaves", "one envelope", "section 6", "review-loop.md")
+    assert_rule(review, "lens leaves", "one envelope", "`references/lens-fan-out.md`")
     sync = raw("skills/spec-sync/SKILL.md")
-    assert_rule(sync, "`reconcile-reviewer`", "lens leaves", "one `reconcile-check`", "section 6", "review-loop.md")
+    assert_rule(sync, "`reconcile-reviewer`", "lens leaves", "one `reconcile-check`", "`references/lens-fan-out.md`")

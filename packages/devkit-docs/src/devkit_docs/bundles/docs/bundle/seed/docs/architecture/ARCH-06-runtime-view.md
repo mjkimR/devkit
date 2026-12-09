@@ -11,12 +11,7 @@ status: planned
 
 ---
 
-## 1. Overview
-Dynamic collaborative behavior showing how static structural components (Containers, Components) interact over time to execute concrete business scenarios.
-
----
-
-## 2. Core Runtime Scenario 1: [Happy Path Business Flow]
+## 1. Core Runtime Scenario 1: [Happy Path Business Flow]
 <!-- Sequence diagram for the primary representative use case (e.g., checkout/payment authorization, user registration) -->
 
 ```mermaid
@@ -45,7 +40,7 @@ sequenceDiagram
 
 ---
 
-## 3. Core Runtime Scenario 2: [Exception / Fault Recovery Flow]
+## 2. Core Runtime Scenario 2: [Exception / Fault Recovery Flow]
 <!-- Sequence diagram for timeouts, third-party outages, or concurrency rollbacks -->
 
 ```mermaid
@@ -72,6 +67,6 @@ sequenceDiagram
 
 ---
 
-## 4. Concurrency Control & Delivery Guarantees
+## 3. Concurrency Control & Delivery Guarantees
 1. **Concurrency Control Strategy**: <!-- e.g., Optimistic Locking via Version column, or Pessimistic Locking (SELECT FOR UPDATE) -->
 2. **Message Delivery Guarantees**: <!-- e.g., At-least-once delivery with consumer idempotency enforcement -->

@@ -22,14 +22,14 @@ Read this when building a payload (`spec-delegate` step 2).
 | `reconcile-reviewer` | `spec.md`, `reconcile.md`, the deciding review envelope, the docs `devkit docs refs <ID> --direction in` lists | `activity-effort` |
 | `implementer` | Current interface, prior wave handoff and ACs | Absolute worktree, baseline HEAD, wave and task IDs, literal edit paths (including the leaf's own ignored scratch directory `<probe path>/<task ID>/`), reserved outputs and permitted read-only checks, including `uv run --frozen devkit get-context spec`; write every `uv` command as `uv run --frozen`. Pass the carried expected-failure list by test ID with its clearing task, marked not to be fixed unless the leaf's task clears it. Put settled proposal and PADR decisions in a **Do not re-ask** block. Require actual paths by task, checks/results, deviations and blockers. |
 | `development-worker` | `spec.md`, `plan.md`, `tasks.md` and the code starting points | Absolute worktree path; write scope (unit directory, `_Boundary:` paths, reconcile targets); checks to run; `activity-effort`; a recovery request for an open problem |
-| `git-operator` | Current CLI/Git observations and the requested operation | Absolute repository/base/worktree; Unit/branch; current source/target refs; exact intended_effects and current authority; allowed_boundaries; writers_quiesced; expected_checks; prepared_digest where required; route and separate publication_authority. Repeat every job; a preparation list of `prepare-worktree` items repeats every field per item. Use native identity continuation per the orchestration dispatch reference. |
+| `git-operator` | Current CLI/Git observations and the requested operation | Every field of the `git-operator` role contract's Input. Repeat every job; a preparation list of `prepare-worktree` items repeats every field per item. Use native identity continuation per the orchestration dispatch reference. |
 | `planning-worker` | The proposal bundle and starting points | Absolute worktree path; the proposal directory as write scope (on the turn that moves legacy `[planned: PROP-<slug>]` rules into `target-docs.md`, also the capability files holding them, and inspect with `--scope` naming both); `activity-effort`; the rewritten answers, each naming who decided it (`by: user`, `host` or `policy`) |
 
 For a later reviewer round at `high`, also pass the earlier rounds' envelope files and set `diff_scope` to the fixes since the previous round (the `spec` skill's `references/review-loop.md`).
 
 ## Lens leaves
 
-Read this when one pass runs as concurrent lens leaves (the `spec` skill's `references/review-loop.md` section 6).
+Read this when one pass runs as concurrent lens leaves (the `spec` skill's `references/lens-fan-out.md`).
 
 - Give every leaf the same role, stage, `activity-effort`, `diff_scope` base and head, shared contracts, earlier-round
   evidence and check results; add only its lens name and the procedure items it owns.

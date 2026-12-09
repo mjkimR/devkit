@@ -8,8 +8,7 @@
 6. End the index with a `Status:` line (`complete` or `partial`), its open questions and the next investigation.
    For pending cloud work, keep the exact safe prompt, request label/revision, selected attachments, truthful disposition, remaining question and next action in this same partial material, with any report evidence used and its inspection limits, and no transient-only required reference.
 7. When the user names a `partial` material to resume the same investigation, update that index in place. Never rewrite a `complete` material; later research creates a new material that cites it.
-8. Before retention, check that the draft contains the requested artifact, supports the intended next action and imposes no unwanted prerequisite; repair a mismatch inline or use optional criticism.
-   Retain selected supporting evidence and important rejected alternatives, and resolve required references without transient-only files.
+8. Retain selected supporting evidence and important rejected alternatives, and resolve required references without transient-only files.
    Inspect the written files, report actual paths, evidence coverage and unverified decisions, and verify that the next action grants no authority absent from the user's request.
 9. Leave the files uncommitted and tell the user to commit them through the project's Git policy; a proposal can cite the material only once it is on the base.
 

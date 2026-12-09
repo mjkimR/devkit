@@ -1,0 +1,15 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-09T00:54:47.533188Z'
+status: completed
+summary: 'Developer self-verified the reconcile-check-01 fixes: development reference targets added, DOMAIN-feedback-lifecycle recorded as affected and deferred, project-policy entrypoint named, ARCH-05-1-containers deferred; reconcile.md resolved and spec completed.'
+findings: []
+assumptions:
+- 'verified by: the development worker (self-verification after the initial medium reconcile-reviewer pass; fixes are record-only)'
+checks:
+  rules: PASS devkit rules check --ci --base 6901563f6 exit 0
+diff_scope:
+  base: a793c4d2b9fdb392138c7c6960a352c94f2f1b74
+  head: f8e28d8dde609164b8e5e801e783165eed6c8c1b

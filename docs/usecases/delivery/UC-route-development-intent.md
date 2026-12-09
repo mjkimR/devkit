@@ -15,6 +15,7 @@ capabilities:
   - CAP-DLV-spec-bundles
   - CAP-DLV-project-policy
   - CAP-WT-task-worktrees
+  - CAP-DLV-backlog-and-milestones
 ---
 
 # [UC-route-development-intent] Route a Development Request to the Right Workflow

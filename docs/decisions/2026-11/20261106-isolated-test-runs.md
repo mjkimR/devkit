@@ -43,7 +43,7 @@ manager. Main's files and dependencies can change while a long E2E command execu
 - Local-orch guidance describes direct Host launch, independent work, outstanding coverage, result collection and
   repair priority; git-operator retains Git lifecycle jobs. A one-run starting recommendation stays in guidance,
   rather than becoming an executor-wide admission policy.
-  → `CAP-HARN-agent-guidance` local-orch verification procedure (MUST).
+  → `CAP-DLV-delivery-workflows` section 4.8 local-orch verification procedure (MUST).
 - Project-native setup and argv passed directly after `--` determine execution. No test-profile mapping or
   local/cloud policy selection is introduced. Delivery decisions remain with the calling workflow. Isolated execution
   depends only on the declared worktree and project features; compact and generic integration gain no test-supervision dependency.

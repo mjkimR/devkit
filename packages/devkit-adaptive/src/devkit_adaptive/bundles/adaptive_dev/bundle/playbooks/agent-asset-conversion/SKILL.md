@@ -90,7 +90,7 @@ uv run devkit sync
 
 1. Assign one small real target in the project (one file or one diff) through the mapped archetype, using the host's registered-role mechanism and the overlay's absolute path as the role file. For a role contract, invoke the registered role; for a skill, the user invokes it.
 2. Keep the trial read-only or inside an ignored scratch path, and grant no commit.
-3. Compare the return with the archetype's return fields (status, result, source identity, actual changed paths, commands and outcomes, defects with evidence, assumptions, unverified areas, next action) and with the evidence the converted asset requires.
+3. Compare the return with the mapped archetype's Return section and with the evidence the converted asset requires.
 4. If the return omits a domain check the asset carries, tighten that directive, rerun step 7 and repeat the trial once.
 5. If the host cannot run the registered archetype, report the trial as unverified with the reason; the converting agent reading the asset is no trial.
 

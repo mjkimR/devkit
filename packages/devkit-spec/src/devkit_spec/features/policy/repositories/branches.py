@@ -1,4 +1,4 @@
-"""Activity branches: Development runs on ``dev-<slug>``, Planning on ``plan-<slug>`` (01 §4.7).
+"""Activity branches: Development runs on ``dev-<slug>``, Planning on ``plan-<slug>``.
 
 ``current_branch`` reads the branch of a checkout; ``require_development_branch`` refuses to write a slug's
 Development unit (a spec bundle from ``devkit spec new`` or a proposal handoff) on any other branch, in a linked
@@ -137,7 +137,7 @@ def base_checkout_problem(root: Path) -> str | None:
 
 def planning_branch_elsewhere(root: Path, slug: str) -> str | None:
     """The ``plan-<slug>`` ref of ``slug`` when it exists and the checkout at ``root`` is not on it; ``None`` when
-    there is none or the checkout is on it. A proposal in Planning is changed on that branch only (01 §4.7)."""
+    there is none or the checkout is on it. A proposal in Planning is changed on that branch only."""
     branch = planning_branches(root).get(slug)
     if branch is None:
         return None
@@ -149,7 +149,7 @@ def planning_branch_elsewhere(root: Path, slug: str) -> str | None:
 
 def planning_branches(root: Path) -> dict[str, str]:
     """``slug -> ref`` for every ``plan-<slug>`` branch, local or fetched from a remote (``refs/remotes/*/``); the
-    local ref wins. Empty outside Git. Planning is running for such a slug (01 §4.7): devkit fetches nothing, so a
+    local ref wins. Empty outside Git. Planning is running for such a slug: devkit fetches nothing, so a
     branch made elsewhere shows only once it was fetched."""
     try:
         listed = run_git(

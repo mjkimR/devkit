@@ -23,9 +23,8 @@ document or rule in either direction, and
 (`CAP-DOCS-document-search`), which ranks by meaning when the ID is not known. The active-work overlay (3.7) attaches the proposals and specs
 under way to the documents they target, computed on demand by registered providers for `devkit docs show` and
 `list --active-work` only. Each call loads the index through
-the parse memo of `CAP-DOCS-document-model` where the workspace has one (section 3.4 there), so a repeated call in an
-unchanged workspace parses again only documents whose frontmatter holds a value the memo cannot store. The memo never
-changes an argument, output, code or exit status.
+the parse memo of `CAP-DOCS-document-model` where the workspace has one (section 3.4 there), which never changes an
+argument, output, code or exit status.
 
 ## 2. Scope & Boundary
 
@@ -300,8 +299,3 @@ notices always exit `0`.
 | `DOCS_ACTIVE_WORK_PARTIAL` | `NOTICE` | `devkit_docs.base.errors.ActiveWorkPartialNotice` | `list --active-work` and `show`: a provider skipped sources (`CAP-DOCS-document-lookup#skipped-sources-reported`); `[DETAIL]` lists `<source>: <reason>`. The exit code is unchanged, also under `--strict`. |
 | `DOCS_LIST_STATUS_UNKNOWN` | `NOTICE` | `devkit_docs.base.errors.ListStatusUnknownNotice` | `list --status`: a value no indexed document of the selected kinds (every kind without `KIND`) carries as its shown status (3.6), whatever its history or namespace; `[FIX]` lists the statuses that do occur. The filter still applies and the exit code is unchanged. |
 | `DOCS_LIST_AREA_NO_MATCH` | `NOTICE` | `devkit_docs.base.errors.ListAreaNoMatchNotice` | `list --area`: no document the other filters select, historical included, has an area containing the text (`CAP-DOCS-document-lookup#area-without-a-match`); `[FIX]` lists the areas those documents carry. The filter still applies and the exit code is unchanged. |
-
-Formal DESIGN, DOMAIN and OPS IDs participate in resolve/refs and kind filtering exactly as the other indexed kinds.
-A retired document of any Living Spec kind is hidden by default and visible with --history or explicit --status
-retired; aliases still resolve repository-wide. DESIGN optional source entrypoints also participate in --file; DOMAIN/OPS do not declare
-them. `docs supersession` remains ADR/PADR-only and refuses role IDs with ARGUMENT_INVALID.

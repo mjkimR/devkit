@@ -159,4 +159,4 @@ class StagedFileLimitGate(BaseGate):  # BaseGate is abstract: implement run()
         return GateResult.passed()
 ```
 
-Declare the file as a `kind = "gate"` asset in `bundle.toml` and add it to a preset (`CAP-GATE-commit-gates`); the `CAP-GATE-commit-gates` defines results, refusals, context and ordering.
+Declare the file as a `kind = "gate"` asset in `bundle.toml` and add it to a preset (Distribution, `CAP-GATE-commit-gates` section 5); the Gate Contract (`CAP-GATE-commit-gates` section 4) defines results, refusals, context and ordering.

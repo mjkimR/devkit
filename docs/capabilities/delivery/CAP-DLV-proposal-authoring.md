@@ -108,7 +108,7 @@ directory whose namespace applies when `namespace` is omitted).
 
 `0` success; `1` a negative answer (`check`: `SPEC_PROPOSAL_IN_PLANNING`); `2` refused or failed (nothing was
 written).
-Warnings exit `0` (`1` under `--strict`, which never turns a `2` into a `1`). Every command an advisory or
+Warnings and `--strict` follow `ARCH-08-1-agent-output`. Every command an advisory or
 `[NEXT_CMD: ...]` names is written as the agent runs it, `uv run devkit ...`.
 
 | Code | Level | Class | Condition |

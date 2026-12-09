@@ -222,8 +222,14 @@ def test_reselection_preserves_retained_material(tmp_path: Path) -> None:
 def test_spec_intake_exempts_the_entry_and_proposals_cite_materials() -> None:  # AC-10
     spec = REPOSITORY / "packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec"
     intake = (spec / "SKILL.md.jinja").read_text()
-    assert_rule(intake, "explicit `/deep-research` invocation", "not intake", "playbook discovery", "classification")
-    assert_rule(intake, "explicit `/deep-research` invocation", "unit", "ordinary intake")
+    assert_rule(
+        intake,
+        "explicit `/deep-research` or `/discovery` invocation",
+        "not intake",
+        "playbook discovery",
+        "classification",
+    )
+    assert_rule(intake, "explicit `/deep-research` or `/discovery` invocation", "unit", "ordinary intake")
     assert_rule((spec / "references/proposals-catalog.md").read_text(), "`MAT-<slug>`", "code span", "never copied")
 
 

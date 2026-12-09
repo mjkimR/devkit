@@ -60,7 +60,7 @@ Exit codes follow the devkit convention (`ARCH-08-cross-cutting`):
 | --- | --- |
 | `0` | The command did its job. `next` exits `0` whatever the stage, including a unit that waits for a person (`[WAITING]`, `[REQUEST]`, a recorded decline), a delegation (`[DELEGATE]`) or a handoff choice. |
 | `1` | The command ran and reports a negative result: `validate` found invalid definitions or shared-stage differences (a definition file that cannot be loaded at all makes it exit `2`), `show` found problems in the definition, `envelope check` found malformed envelope files (`ENVELOPE_INVALID`), `handoff` found the unit held by its envelopes (`HANDOFF_HELD`). |
-| `2` | The command could not do its job: a usage error from the command line parser, an argument error (`ARGUMENT_INVALID`: a `-w` or `validate` path that does not exist, a malformed `--date`, `show` given both or neither of `REF` and `--unit`, or `--anchor` without `--unit`), and every other error code below whose exit is `2` (unreadable configuration, receipt, definition or anchor, a refused input, a lint run that could not execute, an unexpected error). |
+| `2` | The command could not do its job: a usage error from the command line parser, an argument error (`ARGUMENT_INVALID`, table below; also `--anchor` without `--unit`), and every other error code below whose exit is `2` (unreadable configuration, receipt, definition or anchor, a refused input, a lint run that could not execute, an unexpected error). |
 
 A command that collects several problems (`validate`, `envelope check`) MUST exit with the highest exit code among them. `show` only reports, so it MUST exit `1` when its report lists any problem, whatever the problem's own code, and `2` only when it cannot run (an unknown workflow, an unreadable definition or configuration).
 
@@ -274,8 +274,6 @@ JSON success contains `unit`, `file`, `outcome`, `head`, `subject` and `notices`
 
 ## Integration verification boundary
 
-The integration CLI reports confirmed Git landing and cleanup separately from final project verification.
-`verification=pending` with `landed_sha` identifies confirmed landing; unperformed or unknown landing reports
-`verification=not_started`. The Host synchronizes the landed runtime and runs required final checks before delivery
-completion (`CAP-INT-mcp-services`, `CAP-DLV-delivery-workflows`, `ADR-post-merge-verification`). `devkit worktree finish`
-lands nothing (`WORKTREE_MERGE_RETIRED` for `--merge`, `ADR-single-local-landing-route`).
+Integration reports confirmed landing and final project verification separately, as
+`CAP-INT-mcp-services#confirmed-landing` and `CAP-DLV-delivery-workflows` §4.8 define (`ADR-post-merge-verification`);
+`devkit worktree finish` lands nothing (`WORKTREE_MERGE_RETIRED` for `--merge`, `ADR-single-local-landing-route`).

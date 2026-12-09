@@ -45,8 +45,6 @@
   a new completion-policy mode.
 - Do not make latest-base prospective merge tests, forced base refresh, merge queues, immediate postmerge CI or an
   always-on Host prerequisites for this example.
-- An intentionally absent postmerge check differs from an unavailable required check. Preserve a consumer's existing
-  required final integrated-result checks; propose any requirement change through the same decision round.
 - Name the consumer's existing nightly repair mechanism and responsible workflow. For example, if failed nightly
   jobs create repair issues, route the failing SHA, native command, coverage and logs into that issue for the next
   repair worker and rerun the consumer's required repair checks. If no repair mechanism is documented, report the gap
@@ -79,9 +77,3 @@ devkit exec wait <run-id> --clean --format json
 - Use `devkit exec clean <run-id>` only for an eligible inactive environment; unknown ownership is no cleanup
   authority. Execution manifests and logs remain readable after cleanup.
 - Host process-kill policies, app exit and reboot provide no process-survival guarantee.
-
-## 5. Evidence before recommendation
-
-Compare the same revision, selected coverage, environment and outcome before claiming improvement. Measure setup and
-resource contention as well as native duration and Host blocking; overlapping verification can reduce waiting
-without reducing run count, duration or CPU.

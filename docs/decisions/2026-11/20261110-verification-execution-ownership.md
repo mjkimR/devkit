@@ -36,11 +36,10 @@ Chosen: responsibility follows the actor and task. This clarifies the original e
 `ADR-isolated-test-runs` is superseded and its runtime behavior is unchanged.
 
 - Workers run required native checks synchronously in their assigned worktree, including necessary selective
-  E2E, and return command, source identity and results. → `CAP-HARN-agent-guidance` asynchronous verification (MUST),
-  `CAP-DLV-delivery-workflows` asynchronous verification (MUST).
+  E2E, and return command, source identity and results. → `CAP-DLV-delivery-workflows` asynchronous verification (MUST).
 - The local-orchestrated Host owns post-integration asynchronous execution, collection, cleanup, repair and final
-  coverage. Worker payloads and common completion routing retain that boundary. → `CAP-HARN-agent-guidance`
-  asynchronous verification (MUST), `CAP-DLV-delivery-workflows` asynchronous verification (MUST).
+  coverage. Worker payloads and common completion routing retain that boundary. → `CAP-DLV-delivery-workflows`
+  asynchronous verification (MUST).
 - Direct/session work retains native verification; a Host in a worktree still owns Host responsibilities.
 - Client recommendations preserve native commands, coverage and CI. Combined commands need no invented split or
   E2E tier, and adoption requires neither devkit nor a harness. → `CAP-DLV-test-management#independent-groups`,

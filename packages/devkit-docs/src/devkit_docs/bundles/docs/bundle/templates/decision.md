@@ -33,7 +33,7 @@ We decided to adopt **[Option 1]**.
 
 <!-- One declarative list item per clause (decision-writing). A clause that a capability or architecture document restates ends with its trace: the rule ID `CAP-<AREA>-<slug>#<rule-slug>` for a capability rule, never its number, or `ARCH-<id>` and its section, then the keyword that document uses. A rationale clause carries no trace. -->
 - <declarative clause>. → `CAP-<AREA>-<slug>#<rule-slug>` (<MUST|SHOULD|MAY>)
-- [Option 1] best satisfies [Driver 1] and [Driver 2] in a balanced manner, and potential drawbacks can be mitigated through ...
+- <rationale clause naming the drivers the chosen option satisfies>.
 
 ## 5. Consequences
 - **Positive**:

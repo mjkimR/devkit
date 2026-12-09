@@ -94,7 +94,7 @@ accepted = AcceptProposalUseCase().execute(root, "small-fix", by="user", note="<
 
 `0` success; `1` a negative answer (`accept --check`: `eligible=no`) or a composed acceptance that stopped after
 some effects; `2` refused or failed (nothing was accepted).
-Warnings exit `0` (`1` under `--strict`, which never turns a `2` into a `1`). Every command an advisory or
+Warnings and `--strict` follow `ARCH-08-1-agent-output`. Every command an advisory or
 `[NEXT_CMD: ...]` names is written as the agent runs it, `uv run devkit ...`.
 
 | Code | Level | Class | Condition |
@@ -152,11 +152,10 @@ These operations do not dispatch a worker, create a pull request or authorize fi
 partial result requires Git/worktree inspection; after an already-landed operation, recovery runs only a guarded
 remaining cleanup. `ADR-delivery-approval-and-lifecycle-authority` defines Host authorization and recovery boundaries.
 
-The composed `devkit spec proposal accept-plan <slug> --by user|policy --mode accept_only|accept_and_handoff` is
-the single Planning acceptance route of a local Host, which runs it itself (the basic `devkit spec proposal accept`
-records acceptance on the `cloud-pr` route): it already includes the integration and cleanup, so
-no git-operator job precedes or follows it, and git-operator has no acceptance operation. A refusal raised in
-preparation leaves nothing written. WHEN a refusal comes after the acceptance commit (a Git conflict or a target that moved between preparations), THEN the result is
+`accept-plan` is the single Planning acceptance route of a local Host, which runs it itself (the basic
+`devkit spec proposal accept` records acceptance on the `cloud-pr` route): it already includes the integration and
+cleanup, so no git-operator job precedes or follows it, and git-operator has no acceptance operation. WHEN a refusal
+comes after the acceptance commit (a Git conflict or a target that moved between preparations), THEN the result is
 `needs_recovery` with `completed_steps` and the accepted, unmerged `plan-<slug>` returns to the Host with the
 reported code; the Host prepares the source on that branch (a base merge and `devkit rules fix` when the code
 calls for them) and only then reruns the same command, which continues from the acceptance commit. A rerun that
@@ -173,8 +172,6 @@ decisions and proposed approval effects (identifying the recommended Development
 planning effort/support, open decisions/waivers and unverified areas.
 Proposal reports are not stored as shared artifacts; acceptance operates directly on the committed proposal files and git HEAD.
 
-`devkit spec proposal accept-plan` requires the Host to present the findings and effects before an `ask` invocation.
-Its result separates completed acceptance/integration from pending final verification and unstarted handoff.
 `--by user` records decision provenance; it is not an authenticated credential. Required-PR refuses this local route.
 
 The invocation binds exact source/base commits, Git and extension identities, effective configuration, environment,
@@ -183,9 +180,8 @@ integration. Only the service-created acceptance record/status delta and its dir
 normal commit gates and retained Git/authority checks still run. The base cannot advance during the
 invocation; a base that moved before it is merged by the integration itself. Cleanup
 revisions equal to the source SHA may follow only that exact verified acceptance child with identical targets.
-Both modes yield after accepted merge/cleanup; combined mode pins the landed result in its continuation. No final
-Development merge is authorized. If the Host conversation is declined, canceled or unavailable, the Host does not
-invoke the CLI and no lifecycle state changes.
+If the Host conversation is declined, canceled or unavailable, the Host does not invoke the CLI and no lifecycle state
+changes.
 
 Partial progress returns completed steps, source/acceptance/landed SHAs, integration progress, worktree results and
 a next action. No executable credential survives a return or restart. The Host retains its existing decision for unchanged authorized handoff scope; changed effects need revalidation. Fresh decisions cover only additional effects: accepted Planning commits are never replayed, and strictly matched clean pinned worktrees can retry
@@ -214,11 +210,13 @@ reported as a dirty tree.
 
 ### 4.7 Policy-aware decision boundaries
 
-`plan-accept`, `proposal-handoff`, and `dev-integration` independently allow `ask` or `auto`, default `ask`.
-CLI acceptance binds the source and base commits, configuration, environment and setup.
-Owning `plan-accept=auto` authorizes checked acceptance and the Planning merge regardless of Development's final-result
-policy. Source-only auto cannot grant authority, and prospective revocation refuses execution. With handoff auto it
-returns an authorized continuation using the accepted `dev_effort`, run only after Host final verification; with handoff ask it leaves the accepted proposal waiting
-for its separate start decision. The CLI `mode` is `accept_only` or `accept_and_handoff`; `accept_only` never starts Development even when both policies are auto, and cannot widen that requested scope.
-Handoff runs under Host-carried authority for `ask` or base policy authority for `auto`. Eligibility, Git identity and partial-effect recovery apply under either authority. Internal worker sequencing, review,
-retries and fixes inside the approved scope are delegated to the Host, rather than additional user approval gates.
+The boundaries and their values are `CAP-DLV-project-policy#decision-boundaries-and-task-intent`; work inside the
+approved scope follows `CAP-DLV-project-policy#autonomy-between-boundaries`. CLI acceptance binds the source and base
+commits, configuration, environment and setup. Owning `plan-accept=auto` authorizes checked acceptance and the
+Planning merge regardless of Development's final-result policy. Source-only auto cannot grant authority, and
+prospective revocation refuses execution. With handoff auto it returns an authorized continuation using the accepted
+`dev_effort`, run only after Host final verification; with handoff ask it leaves the accepted proposal waiting for its
+separate start decision. The CLI `mode` is `accept_only` or `accept_and_handoff`; `accept_only` never starts
+Development even when both policies are auto, and cannot widen that requested scope. Handoff runs under Host-carried
+authority for `ask` or base policy authority for `auto`. Eligibility, Git identity and partial-effect recovery apply
+under either authority.

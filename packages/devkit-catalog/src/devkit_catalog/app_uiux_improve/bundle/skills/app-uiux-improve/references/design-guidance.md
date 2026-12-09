@@ -38,8 +38,7 @@ after an accepted change, report each one the change made stale for the separate
   information and control it provided.
 - Group by the decisions people make, not by internal subsystem boundaries. Keep the primary action and its
   consequence apparent at the point of choice.
-- Make states explain what happened, what remains and what action is available. Cover empty, loading, error and
-  success states when the changed flow reaches them.
+- Make states explain what happened, what remains and what action is available.
 - Preserve orientation across screens. When simplifying navigation, show how users regain context and recover.
 - Weigh the interpretation cost of icon-only labels against the actual compact-layout requirement.
 
@@ -70,7 +69,7 @@ Apply these to every changed view, on both tracks:
 - Secondary and disabled text keeps readable contrast against its background.
 - Type sizes follow one consistent scale; one typeface is not stretched across every role without a reason.
 - No decorative gradient or nested container without a purpose it explains.
-- Every changed view has its empty, loading and error states.
+- Every changed view has its empty, loading, error and success states where the changed flow reaches them.
 
 ## Choose and verify
 
@@ -78,22 +77,13 @@ Compare relevant directions by task clarity, required effort, discoverability, r
 implementation cost, as qualitative tradeoffs tied to the artifacts rather than a universal scorecard. A familiar
 design can be the best direction; an unusual idea can still reveal a worthwhile simplification.
 
-Repeat the same representative task and data before and after in the changed local branch build, retaining a
-re-runnable capture method. If live service use is costly or shared, a repeatable mocked backend may drive that
-build; label mocked coverage as mocked, not an end-to-end check, and name unavailable live coverage. A deployed
-environment is at most a baseline. Record tools and states; a screenshot review does not establish interaction or
-real-user usability.
+Verify as `SKILL.md` steps 2 and 8 direct. Record tools and states; a screenshot review does not establish
+interaction or real-user usability.
 
 ## Reference provenance
 
-This guidance is written originally. These sources supplied structure and perspective, not copied instructions or
-evidence of effectiveness:
-[Agency Agents design roles](https://github.com/msitarzewski/agency-agents/tree/main/design) (practical and
-purposeful unconventional design assignments);
-[Impeccable](https://github.com/pbakaus/impeccable) (critique, bolder expression, distillation, delight and polish as
-perspectives; a user who selects Impeccable runs its maintained commands in a delegated session instead, and this
-guidance copies none of its text); Object-Oriented UX (the ORCA framing order: objects, relationships, CTAs,
-attributes); [Anthropic agent prompts](https://github.com/anthropics/claude-cookbooks/tree/main/patterns/agents/prompts)
-(bounded researcher delegation).
+This guidance is written originally; its sources supplied structure and perspective, not copied instructions or
+evidence of effectiveness. A user who selects Impeccable runs its maintained commands in a delegated session
+instead, and this guidance copies none of its text.
 
 Before copying upstream text in later work, inspect that revision's license and retain required attribution.

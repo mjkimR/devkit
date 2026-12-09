@@ -29,27 +29,11 @@ Related: `CAP-GOV-evaluation-lifecycle`, `CAP-GOV-rule-authoring`, [Rules Refere
 
 ## 2. Subsystem Layout
 
-```text
-src/devkit_agt/features/rules/
-├── models/                  # Rule/context contracts, settings, phases, snapshots and facts descriptors;
-│                            # markdown.py: Markdown links and task counting
-├── repositories/
-│   ├── config.py            # Project rules policy
-│   ├── discovery.py         # Receipt-verified rule assets
-│   ├── ownership.py         # Workflow anchor ownership from committed frontmatter
-│   ├── read_sessions.py     # Read-notice delivery memos
-│   └── workspace/
-│       ├── cache.py         # Shared file/AST/node cache and public facts pull API
-│       ├── file_facts.py    # Run-local facts identity and invalidation
-│       ├── facts.py         # Source provenance and per-rule JSON stores
-│       ├── catalog.py       # Markdown paths and frontmatter
-│       ├── changes.py       # Source bytes from a fixed Git pair
-│       ├── relocation.py    # Relative Markdown link rewrites after moves
-│       └── snapshot.py      # Staged and CI Git trees
-├── services/                # Evaluator, registry, rule-test helpers and built-in rules
-├── usecases/                # Project assembly, snapshot capture and rule operations
-└── cli/                     # Command adapters and text/JSON output
-```
+The engine lives in `packages/devkit/src/devkit_agt/features/rules/`, whose modules are the file inventory: `models`
+(rule and context contracts, settings, phases, snapshots, facts descriptors), `repositories` (rules policy, rule
+discovery, workflow ownership, read-notice memos and the `workspace/` cache, facts stores, catalog, Git changes, link
+relocation and snapshots), `services` (evaluator, registry, rule-test helpers, built-in rules), `usecases` (project
+assembly, snapshot capture, rule operations) and `cli` (command adapters, text/JSON output).
 
 Library callers import the public API from `devkit_agt.features.rules`; built-in rule classes are exported by `devkit_agt.features.rules.services.builtins`. The opt-in `authoring` bundle (size and wording rules with their tests, playbooks and the `agent-asset-writing` instruction) lives outside this module, in the data-only `devkit_agt.bundles.authoring` (`src/devkit_agt/bundles/authoring/bundle/`): its rules use only the public API and are loaded from the synchronized copies like any bundle rule, and discovering the bundle never imports the engine.
 
@@ -93,10 +77,10 @@ later misses. Stores remain loaded separately from computed judgments across inv
 
 ## Explicit rule omissions
 
-A rule MAY expose `omission(ctx) -> RuleOmission | None` through the optional applicability contract. Existing rules
-without the hook execute unchanged. `RuleOmission(rule_id, code, reason)` identifies a deliberate omission, distinct
+A rule MAY expose `omission(ctx) -> RuleOmission | None` through the optional applicability contract. A rule
+without the hook is never omitted. `RuleOmission(rule_id, code, reason)` identifies a deliberate omission, distinct
 from target-scope `skipped` IDs and successful execution. The evaluator calls the hook for check and convergence
-recheck candidates; fix writes and failed-fix unknown writes retain existing all-active rescoping behavior. A finding
+recheck candidates; fix writes and failed-fix unknown writes keep all-active rescoping. A finding
 of a rule the convergence recheck omits is reported as found, never `fixed`.
 
 WHEN omissions exist, rules JSON MUST include `omissions: [{rule_id, code, reason}]` and text MUST emit one
@@ -109,7 +93,6 @@ Applicability errors, including a code that is not `UPPER_SNAKE`, are rule-execu
 
 1. **Nonblocking consideration**: WHEN an effective finding has `Severity.NOTICE`, the engine MUST retain it as a
    `Violation` with wire value `notice` without blocking ordinary, strict, commit-gate or workflow lint-clean checks.
-   Existing `INFO = "info"`, warning and error behavior remains unchanged.
    Test: `packages/devkit/tests/integration/features/rules/engine/test_change_notices.py`.
 2. **No repair obligation**: WHEN NOTICE findings render, text MUST use `status=consider` and summaries MUST include
    the separate `notices` count. NOTICE findings MUST NOT request or claim repair, enter remaining/promotion counts

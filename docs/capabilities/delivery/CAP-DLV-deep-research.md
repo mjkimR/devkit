@@ -138,7 +138,8 @@ of suggestion beyond the text checks are semantic agent contracts checked by rev
 Install devkit-docs and devkit-catalog, then select `uv run devkit add deep-research` (`deep-research:core`, entry
 point `deep-research = "devkit_catalog.deep_research"`). The skill directory, including its four role documents, uses existing skill projection
 mechanisms; Codex receives `allow_implicit_invocation: false` and Claude Code `disable-model-invocation: true`. The
-bundle ships no guidance asset and no constitution. No research runtime or CLI is added.
+bundle ships no guidance asset and no constitution. No research runtime or CLI is added. The skill keeps conditional
+orchestration, workspace, synthesis and cloud-handoff references under `references/`.
 
 `/deep-research <question or decision>` accepts natural-language goals and existing documents. The coordinator
 frames the requested artifact, intended use and bound, commissions useful assignments, selectively validates

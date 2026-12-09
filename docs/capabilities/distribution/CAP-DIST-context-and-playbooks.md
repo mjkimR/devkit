@@ -54,8 +54,8 @@ otherwise the command fails with `ARGUMENT_INVALID` targeting `--for` (exit `2`)
   deploys to `.devkit/managed/<bundle>/AGENTS.md` whatever the presets; `null` when absent.
 - `instructions`: for each synchronized instruction of the selected presets, its YAML `header` (`name`,
   `description`) and absolute `path`. An ordinary overridden instruction is read from
-  `.devkit/overrides/<bundle>/...`. A template instruction is read from rendered managed `.md` output, including
-  when its raw `.md.jinja` source is overridden; source or variable changes require a sync. Every file read outside
+  `.devkit/overrides/<bundle>/...`. A template instruction is read from its rendered managed `.md`, also when
+  overridden (`CAP-DIST-workspace-ownership` §3). Every file read outside
   the override tree must match its canonical receipt hash or validated personal render evidence. Missing or stale
   personal evidence is `CONFIG_LOCAL_RENDER_STALE`; other unsynchronized files are `NOT_SYNCHRONIZED`. Both direct
   the caller to sync; the former names `devkit sync --locked` first, which changes no committed file, and a plain
@@ -114,7 +114,7 @@ changes take effect after sync; no preliminary `get-context` probe is needed
 (`packages/devkit-dist/tests/integration/features/distribution/test_guidance_block.py`).
 
 Explicit `devkit get-context <bundle>` remains available for every synchronized bundle. A bundle without sources
-returns a successful empty context with the existing JSON fields and errors for unsynchronized bundles unchanged.
+returns a successful empty context with the same JSON fields; an unsynchronized bundle still errors.
 
 For a bundle with any of those sources, `devkit sync` inserts a context-loading prerequisite
 right after the frontmatter of every deployed skill whose manifest entry does not set
@@ -165,7 +165,7 @@ aliases: [standby-repair]
 ### Search Engine
 
 `devkit playbook search <query>` ranks an in-memory index rebuilt from receipt-owned files on every call (no
-persistent cache) with `CAP-SRCH-document-search`. Only `name` and `description` are indexed; aliases are
+persistent cache) with the shared document search (`CAP-SRCH-document-search`). Only `name` and `description` are indexed; aliases are
 returned as identity metadata and never ranked, and bodies never are.
 
 - **Mode**: `auto` (default) is `hybrid` when the `search` extra (`devkit-dist[search]`, or `devkit-agt[search]`)
@@ -238,7 +238,7 @@ Libraries return data without printing. The normative result fields are:
   `["uv", "run", "devkit", "get-context", "<bundle>"]` (the agent-facing invocation,
   `ADR-keep-uv-run-as-the-agent-facing-devkit-invocation`) and policy `"once-per-agent-context"`.
   `required` is a boolean computed from the recorded constitution and instruction assets and receipt-validated
-  manifest document declaration. The existing fields keep their values even when `required` is false.
+  manifest document declaration. The other fields keep their values when `required` is false.
 
 When `context.required` is true, run the context argv in the same resolved workspace (or pass its `-w`) before
 following the procedure unless already loaded in this agent context; reload after loss. Apply the full constitution
@@ -257,8 +257,8 @@ one entrypoint in its recorded paths and its bundle's managed or override prefix
 assets are read; no installed-package discovery, source-tree lookup, lazy sync or fallback occurs.
 Ordinary overrides are read as currently edited. Selection edits do not change the deployment
 snapshot before sync. Playbook templates remain unsupported; shared runtime validation still
-checks personal-render evidence for other eligible kinds. Existing lock transient-file behavior
-and read-only filesystem fallback remain unchanged. Retrieval mutates no content or selection.
+checks personal-render evidence for other eligible kinds. The shared lock keeps its transient-file
+behavior and read-only file system fallback. Retrieval mutates no content or selection.
 
 All domain failures use the existing JSON error envelope, advisory action and exit 2, without
 partial results. Existing transaction, lock, unsafe-path and configuration advisories pass through.

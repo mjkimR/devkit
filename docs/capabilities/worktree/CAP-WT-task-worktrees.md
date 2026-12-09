@@ -78,8 +78,8 @@ Then, in order: the base checkout is switched back to its `devkitBase` when it w
 (`--expected-digest <digest>` from the preparation under `dev-integration = "ask"`), `CAP-INT-mcp-services`
 (`ADR-single-local-landing-route`). `finish --merge` MUST refuse with `WORKTREE_MERGE_RETIRED` (`ERROR`,
 `INPUT_ERROR`, exit `2`) before it reads or changes anything, also with `--discard`; its `[FIX]` names both
-integration commands, and `finish --help` MUST NOT list the flag. The library `finish` takes no landing parameter
-(`merge`, `pull_request`, `guard`, `network`, `merge_method`), and `FinishResult` has no `push` field.
+integration commands, and `finish --help` MUST NOT list the flag. The library `finish` takes no landing, pull-request,
+guard, network or merge-method parameter, and `FinishResult` has no `push` field.
 
 `finish` MUST NOT call `git fetch`, `git push` or `git ls-remote`.
 Public `plan_finish` and `validate_finish` bind exact repository, ref and cleanup identities for the integration
@@ -166,39 +166,23 @@ An activity branch nobody moves stays in progress: devkit MUST NOT expire it. `d
 
 `devkit_agt.features.worktree` uses `devkit_core`, distribution project support and `devkit.advisory`. Activity lifecycle Git operations MUST run through `devkit_core.core.git.run_git`; `git worktree add` and `git worktree remove` use its `new_session` option, so they run in a session of their own (`start` step 4). The execution-only captured repository module uses standard-library subprocess Git calls with inherited `GIT_` overrides removed, so checkout preparation remains independent of mutable project imports (`ADR-isolated-test-runs`).
 
-The package is laid out by layer under `features/worktree/`:
+The source lives in `packages/devkit/src/devkit_agt/features/worktree/`, laid out by layer; its error classes, one
+per code, are listed in the [reference](../../development/reference/worktree.md#error-codes). The package MUST NOT
+import another area: `start` runs `devkit sync --locked` as a subprocess (`python -m devkit_dist sync --locked`).
+The feature runs `gh` through one hardened runner, whose environment is cleared of `GH_REPO` and `GIT_DIR`-style
+overrides and isolated from global Git configuration (the integration and maintenance-history features use it too);
+the stale-branch report bounds each call to 60 seconds, and callers and tests can pass another `Runner`. Other
+features reuse two readers: `branch_marker` (one marker through `git config --local`) in devkit-spec and
+`invalid_policy_keys` (the integration keys of a parsed configuration) in the integration feature.
 
-- `models/`: `config.py` (`WorktreeConfig` and the duration grammar), `errors.py` (one class per code,
-  [reference](../../development/reference/worktree.md#error-codes)), `lifecycle.py` (`Position` and the start,
-  finish and status results) and `planning.py` (`FinishPlan`).
-- `repositories/`: `config.py` (`read_worktree_config` of the `[worktree]` table, and `worktree_policy` with
-  `invalid_policy_keys`, the integration keys of a parsed configuration that the integration feature also reads),
-  `markers.py` (the marker keys `MARKER`, `BASE_KEY`, `UNIT_KEY`, `marker_key` and `branch_marker`, which reads one
-  with `git config --local`, the public reader devkit-spec uses too) and `gh.py` (the one hardened `gh` runner,
-  `run_gh`, with an environment cleared of `GH_REPO` and `GIT_DIR`-style overrides and isolated from global Git
-  configuration, and `http_response`, the reader of `gh api --include` output; the integration and
-  maintenance-history features use it too).
-- `services/`: `extensions.py`, the `devkit.post_finish` extension point (`run_post_finish`) on
-  `devkit_core.core.extensions` and the fail-closed check group
-  `devkit.attach_check` (`run_attach_checks`); `merging.py`, the result commit (`build_result`, `merge_message`,
-  `merge_method`, `check_identity`), `fast_forward` and the integration lock (`integration_lock`): with
-  `advance=True` (the integration service only) it merges a moved target with `git merge-tree --write-tree` (Git
-  2.38 or later, `WORKTREE_GIT_UNSUPPORTED`; a conflict is `WORKTREE_MERGE_CONFLICT`, unless the caller passes a
-  `settle` callable, the `ConflictSettler` of `models/merging.py`, which names for every conflicted path the side to
-  keep, `"ours"` the target or `"theirs"` the source, and the build commits that tree, removing a path the kept side
-  deleted; a path it leaves unsettled refuses with the path as a detail; the worktree feature never reads the
-  generated registry, `ADR-local-and-pull-request-integration`), and with `prospective=True`
-  (local preparation) it writes that merge as an unsigned, unreferenced commit whose author and committer copy the
-  committer line of the parent with the later committer date, so its id depends only on the tree, the parents and
-  the message.
-- `usecases/`: `lifecycle.py` (`locate`, `check_branch`, `path_for`, `start`, `StartBranch`, `attach`, `find`,
-  `finish`, `discard` and `WorktreeStatusQuery`), `configured.py` (project policy and extension checks applied to
-  them), `planning.py` (`plan_finish`, `validate_finish`) and `stale.py` (`stale_branches` and the `devkit.hygiene`
-  extension `hygiene`; `gh` runs through the repositories' `run_gh` with a 60-second bound, and callers and tests
-  can pass another `Runner`). `start` runs
-  `devkit sync --locked` as a subprocess (`python -m devkit_dist sync --locked`): the package MUST NOT import another
-  area.
-- `cli.py`: `devkit worktree start|finish|status`, with the stale-branch report as `status --stale`.
+With `advance=True` (the integration service only), the result commit merges a moved target with
+`git merge-tree --write-tree` (Git 2.38 or later, `WORKTREE_GIT_UNSUPPORTED`). A conflict is
+`WORKTREE_MERGE_CONFLICT`, unless the caller passes a `settle` callable, a `ConflictSettler`, which names for every
+conflicted path the side to keep, `"ours"` the target or `"theirs"` the source; the build commits that tree, removing
+a path the kept side deleted, and a path it leaves unsettled refuses with the path as a detail. The worktree feature
+never reads the generated registry (`ADR-local-and-pull-request-integration`). With `prospective=True` (local
+preparation) it writes that merge as an unsigned, unreferenced commit whose author and committer copy the committer
+line of the parent with the later committer date, so its id depends only on the tree, the parents and the message.
 
 The lifecycle is generic. The scope registry and the proposal-directory cleanup are methodology and live in devkit-spec, attached through the `devkit.post_finish` extension point; its `git.worktree` policy (which tasks run in a worktree) is methodology and stays there too.
 
@@ -211,11 +195,9 @@ Proposal handoff uses this option to keep setup bound to the reviewed commit.
 
 ## Integration verification boundary
 
-The integration CLI reports confirmed Git landing and cleanup separately from final project verification.
-`verification=pending` with `landed_sha` identifies confirmed landing; unperformed or unknown landing reports
-`verification=not_started`. The Host synchronizes the landed runtime and runs required final checks before delivery
-completion (`CAP-INT-mcp-services`, `CAP-DLV-delivery-workflows`, `ADR-post-merge-verification`). `devkit worktree finish`
-lands nothing (`WORKTREE_MERGE_RETIRED` for `--merge`).
+Integration reports confirmed landing and final project verification separately, as
+`CAP-INT-mcp-services#confirmed-landing` and `CAP-DLV-delivery-workflows` §4.8 define (`ADR-post-merge-verification`);
+`devkit worktree finish` lands nothing (`WORKTREE_MERGE_RETIRED` for `--merge`, `ADR-single-local-landing-route`).
 
 ## Execution-only checkouts
 

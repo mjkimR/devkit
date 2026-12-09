@@ -122,9 +122,8 @@ Normal integration includes cleanup; no redundant cleanup job follows a complete
 is checked by `packages/devkit-spec/tests/integration/bundles/spec/test_git_operator.py`; real CLI effects are
 checked by `packages/devkit/tests/integration/features/integration/test_cli.py`.
 
-The request binds Git and retained approval policy, without content-readiness evidence. Permitted descendant
-target advances are rebuilt once; changed source, disallowed target history, policy or cleanup identity refuses
-before the affected mutation. Platform-required PR checks and reviews remain mandatory.
+Permitted descendant target advances are rebuilt once; changed source, disallowed target history, policy or cleanup
+identity refuses before the affected mutation.
 
 ## Partial results and recovery
 
@@ -165,8 +164,7 @@ rechecks; it MUST NOT replay the merge or automatically roll back. A deliberate 
 | `INTEGRATION_CLEANUP_INCOMPLETE` | Inspect Git and worktree state; run guarded already-merged finish for a marked remaining worktree, or the owning extension command for a remaining scoped post-finish target. |
 | `INTEGRATION_CHECKS_PENDING` | `NOTICE`: the PR is published and unmerged. Wait for its checks and reviews with an agent bound, inspect the PR, then prepare again and integrate with the new digest after Host approval. |
 
-
 Public API: `IntegrationService`, `IntegrationContext`, `IntegrationRequest`, `IntegrationResult`, `CleanupTarget`,
-`CleanupScope`, `CleanupResult`, `ScopedCleanup` and typed errors. `Evidence` and `Readiness` remain internal
-acceptance-preview value types; they do not register a generic provider. Worktree merge and finish primitives
-remain owned by `CAP-WT-task-worktrees`.
+`CleanupScope`, `CleanupResult`, `ScopedCleanup` and typed errors. `Evidence` and `Readiness` are internal
+acceptance-preview value types and register no generic provider. `CAP-WT-task-worktrees` owns the worktree merge
+and finish primitives.

@@ -1,0 +1,101 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-09T00:48:57.261196Z'
+status: completed
+summary: 'One lens fan-out pass (5 lenses) over 6901563f6..e7f44f063: AC-01..AC-06 confirmed by per-file fact checks and the final checks; 3 P2 and 11 P3 findings, no P1.'
+findings:
+- issue: Two inbound references to the moved rejection procedure still name the sdd-proposal Gate rules instead of the new reference.
+  evidence: 'packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/backlog.md.jinja:8; packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/proposals-catalog.md:12 (lens: contract-bundles)'
+  failure_condition: AC-03 requires inbound links to name the new reference; a reader takes two hops.
+  suggested_action: Link proposal-rejection.md in both; record runtime texts in accept.py and backlog.py as follow-up.
+  resolution: open
+  severity: P2
+- issue: The BS6 move changed 'likely to come up again' to 'expected to come up again'.
+  evidence: 'packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/proposal-rejection.md:5 (lens: contract-bundles)'
+  failure_condition: An agent may read a higher certainty bar before writing an ADR.
+  suggested_action: Restore 'likely' or record the wording change as intended.
+  resolution: open
+  severity: P3
+- issue: The reworded hygiene advisory joined f-string pieces into a 158-character line.
+  evidence: 'packages/devkit-spec/src/devkit_spec/features/governance/usecases/hygiene.py:79 (lens: contract-bundles); same location (lens: edge+drift)'
+  failure_condition: Style regression against the 120-column line length; behavior unaffected.
+  suggested_action: Rewrap at 120 columns without changing the rendered text.
+  resolution: open
+  severity: P3
+- issue: S7 was not applied; the planning.md and spec-plan duplicate stays.
+  evidence: 'specs/2026-12/20261209-docs-compress-sweep/tasks.md:156 (lens: contract-bundles)'
+  failure_condition: A verified finding of Decision 2 is unapplied without acknowledgement.
+  suggested_action: Acknowledge the deviation and its reason in the final report, or apply S7.
+  resolution: open
+  severity: P3
+- issue: DG18 dropped that done and dropped milestones are checked by rules only when explicitly targeted, and 'the same way' now reads as the terminal-status rule.
+  evidence: 'docs/capabilities/documents/CAP-DOCS-document-model.md:91 (lens: contract-areas)'
+  failure_condition: An agent expects whole-workspace rule runs to check historical milestones.
+  suggested_action: State hidden unless --history, resolvable and checked only when explicitly targeted.
+  resolution: open
+  severity: P2
+- issue: RC21 'takes no landing parameter' no longer restates the guard, network and merge-method exclusions an ADR traces to it.
+  evidence: 'docs/capabilities/worktree/CAP-WT-task-worktrees.md:81-82; docs/decisions/2026-11/20261111-single-local-landing-route.md:77-79 (lens: contract-areas)'
+  failure_condition: A trace check from the ADR clause finds no restatement.
+  suggested_action: Name the excluded parameter kinds in prose.
+  resolution: open
+  severity: P3
+- issue: A sentence moved into CAP-DOCS-docs-bundle credits the reference page template to CAP-DOCS-document-model, which no longer holds it.
+  evidence: 'docs/capabilities/documents/CAP-DOCS-docs-bundle.md:116-117 (lens: contract-splits)'
+  failure_condition: A reader following the citation lands on a capability without the reference-page contract.
+  suggested_action: Retarget to section 3.1 of the same document.
+  resolution: open
+  severity: P2
+- issue: Two ADR traces cite CAP-DOCS-docs-bundle 3.2 for an instruction table that RC2 replaced with a pointer to the core preset.
+  evidence: 'docs/decisions/2026-10/20261022-writing-and-terminology-guidance.md:144; docs/decisions/2026-11/20261104-reject-ux-rules-path-exclusion.md:67 (lens: contract-splits)'
+  failure_condition: A trace check finds no living-spec-writing row or ux-writing entry in the cited section.
+  suggested_action: Accept (3.2 holds the pointer to the list) or reword the traces.
+  resolution: open
+  severity: P3
+- issue: The moved Host-authorized acceptance paragraph in CAP-DLV-backlog-and-milestones overlaps CAP-DLV-proposal-acceptance, which its Out-of-Scope names as owner.
+  evidence: 'docs/capabilities/delivery/CAP-DLV-backlog-and-milestones.md:35, :49-56 (lens: contract-splits)'
+  failure_condition: A maintainer edits one copy and misses the other.
+  suggested_action: Leave the verbatim move or replace it later with a pointer.
+  resolution: open
+  severity: P3
+- issue: UC-drive-development-to-integration body cites CAP-HARN-agent-guidance for verification content now in CAP-DLV-delivery-workflows 4.8.
+  evidence: 'docs/usecases/delivery/UC-drive-development-to-integration.md:99-102 (lens: contract-splits)'
+  failure_condition: Readers take one pointer hop.
+  suggested_action: Add to the reported out-of-scope citations.
+  resolution: open
+  severity: P3
+- issue: T-17's boundary names a nonexistent ADR path; the edit went to docs/decisions/2026-11/20261105-bundle-source-snapshots.md.
+  evidence: 'specs/2026-12/20261209-docs-compress-sweep/tasks.md:108; docs/decisions/2026-11/20261105-bundle-source-snapshots.md:49-51 (lens: edge+drift)'
+  failure_condition: A boundary check finds a write outside T-17's declared paths.
+  suggested_action: Correct the T-17 boundary path.
+  resolution: open
+  severity: P2
+- issue: The wave 3 handoff cites rules check --ci and generated check as run on the final tree, but they read the wave-2 commit; reruns on e7f44f063 pass.
+  evidence: 'scratch/final/ rules --ci SNAPSHOT tree=5bcc1344659b; generated check commit=f77f927b2 (lens: edge+drift)'
+  failure_condition: An auditor trusts a committed-tree check that never saw wave 3.
+  suggested_action: Cite the reruns on e7f44f063 in the envelope checks.
+  resolution: open
+  severity: P3
+- issue: UC-snapshot-bundle-sources body still cites the DIST sections that DG5 reduced to pointers, and wave 3 did not report it.
+  evidence: 'docs/usecases/distribution/UC-snapshot-bundle-sources.md:32,33,69 (lens: edge+drift)'
+  failure_condition: Readers land on a pointer; the wave input goes unrecorded.
+  suggested_action: Retarget or list among the out-of-scope citations.
+  resolution: open
+  severity: P3
+- issue: plan.md calls domain unaffected although DOMAIN-feedback-lifecycle cites the CAP-HARN feedback capture policy section that SP3 moved.
+  evidence: 'specs/2026-12/20261209-docs-compress-sweep/plan.md:56-58; docs/domain/delivery/DOMAIN-feedback-lifecycle.md:33-49 (lens: edge+drift)'
+  failure_condition: Reconciliation records no follow-up for the domain owner citation.
+  suggested_action: Record DOMAIN-feedback-lifecycle as affected and deferred in reconcile.
+  resolution: open
+  severity: P3
+assumptions:
+- 'route: native reviewer subagents (lens leaves), Host -> worker -> leaf'
+- 'lenses: contract-bundles = Steps 1-2 bundle sources, AGENTS.md, docstrings; contract-delivery = Steps 1-2 delivery capabilities (0 findings); contract-areas = Steps 1-2 other capability areas and ADR-bundle-source-snapshots; contract-splits = Steps 1-2 SP1/SP3/SP4/SP5; edge+drift = Steps 3-4'
+checks:
+  tests: PASS just test-affected --base 6901563f6 full mode 7907 passed 4 skipped; just test-dist 1406; just rules-test 26
+  lint: PASS just lint-check; just check; devkit rules check --ci --base 6901563f6 rerun on e7f44f063 exit 0; generated check on e7f44f063 exit 0
+diff_scope:
+  base: 6901563f608332600f6c0701d3a488837475460e
+  head: e7f44f063ec44d264d8e944585b539893408a04d

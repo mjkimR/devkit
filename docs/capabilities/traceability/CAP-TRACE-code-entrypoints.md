@@ -99,8 +99,7 @@ it, or are a directory containing it (`CAP-DOCS-document-lookup`). The path need
 finds its documents; it MUST follow the path contract (`DOCS_ENTRYPOINTS_PATH_INVALID`).
 
 Every retired entrypoint-bearing document remains subject to liveness checks
-(`CAP-TRACE-code-entrypoints#planned-entrypoints`); remove or replace obsolete declarations in the same change that
-deletes their source. Historical coordinates belong in prose with a source commit. Paths identify where to read and
+(`CAP-TRACE-code-entrypoints#planned-entrypoints`). Historical coordinates belong in prose with a source commit. Paths identify where to read and
 do not prove semantic correctness or a public adapter boundary.
 
 ### 3.4 Derivation Inputs
@@ -220,7 +219,7 @@ for documents that own the package, exclude hub files, then apply per document w
 For CAP/UC select 1–3 implementation doorways; for DESIGN choose useful mechanism anchors, including a helper,
 model or schema when it is the subject's reading start. A DESIGN directory may bound the described mechanism;
 exclude unrelated shared directories. Core eligibility and path/liveness semantics stay in
-§§3.1–3.3; they do not establish semantic correctness or public-adapter standing. Record meaningful rejected
+§§3.1–3.3. Record meaningful rejected
 candidates and explicit ineligible-kind skips; do not manufacture source anchors for DOMAIN/OPS.
 
 ## 4. Interfaces & Data Contracts

@@ -39,24 +39,11 @@ Read `ARCH-05-2-components` before adding a package, feature, layer or test tier
 ## Agent-First Design
 
 The primary consumer is an AI coding agent. Before changing a command, library API or guide, follow
-`ARCH-08-1-agent-output`, `CAP-ADV-agent-advisory-protocol` and `CAP-CLI-agent-cli-toolkit`; in short:
-
-- stdout is the result: one-line `[KIND: ...]` sentinels or one JSON object. stderr carries advisory blocks, and
-  `[INFO]` only under `-v`.
-- Give everything an agent acts on a stable `UPPER_SNAKE` code and a deterministic `[ACTION]`; branch and test on
-  codes, never on message text.
-- Raise failures as `AdvisoryError`; return warnings under `notices`. Exit `0` success, `1` negative result, `2`
-  could not run; warnings change it only under `--strict`.
-- Default output carries only what changes the agent's next step; diagnostics go to `logging`. Libraries never
-  print; commands write through `devkit_dist.adapters.cli`.
+`ARCH-08-1-agent-output`, `CAP-ADV-agent-advisory-protocol` and `CAP-CLI-agent-cli-toolkit`.
 
 ## Packages
 
-`devkit-core` shared foundation · `devkit-dist` asset distribution and the `devkit` executable · `devkit-agt`
-(`packages/devkit`) harness: rules, workflows, commit gates, worktrees, integration · `devkit-cli` CLI boundary ·
-`devkit-advisory` advisory library · `devkit-docs` document system · `devkit-spec` spec-driven delivery ·
-`devkit-adaptive` adaptive development · `devkit-catalog` opt-in bundles · `devkit-viewer` Living Spec viewer ·
-`devkit-starter` example content package. Each package's README describes its modules.
+The [README](README.md#structure) names each package's role; each package's README describes its modules.
 
 ## Verification
 

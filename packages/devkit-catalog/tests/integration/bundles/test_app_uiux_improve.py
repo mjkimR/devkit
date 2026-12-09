@@ -38,6 +38,7 @@ def test_explicit_selection_projects_local_roles_and_user_only_entry(tmp_path: P
         "skills/app-uiux-improve/SKILL.md",
         "skills/app-uiux-improve/scripts/link-impeccable-context.sh",
         "skills/app-uiux-improve/references/orchestration.md",
+        "skills/app-uiux-improve/references/impeccable-session.md",
         "skills/app-uiux-improve/references/context-links.md",
         "skills/app-uiux-improve/references/design-guidance.md",
         "skills/app-uiux-improve/references/impeccable-limits.md",
@@ -103,6 +104,9 @@ def test_installed_text_is_self_contained_and_links_only_conditional_references(
         assert any(name in line and ("when" in line.lower() or "before" in line.lower()) for line in text.splitlines())
     orchestration = (SKILL / "references/orchestration.md").read_text()
     assert set(re.findall(r"`roles/([a-z-]+)\.md`", orchestration)) == ROLES
+    # The Impeccable session moved to its own reference; orchestration keeps one conditional pointer.
+    assert_rule(orchestration, "uses an impeccable session", "`references/impeccable-session.md`")
+    assert "## Impeccable session" not in orchestration
     for path in SKILL.rglob("*.md"):
         content = path.read_text()
         assert not re.search(r"\b(ADR|PADR|CAP|UC|UX|ARCH|SPEC|PROP|MAT|FB)-[A-Za-z0-9]", content), path
@@ -185,12 +189,10 @@ def test_task_route_approval_is_explicit_reused_and_bounded() -> None:  # SPEC-u
         "before acting",
     )
     assert_rule(skill, "route approval alone grants none")
-    orchestration = (SKILL / "references/orchestration.md").read_text()
-    assert_rule(
-        orchestration, "outside-workflow route already explicitly approved", "same brief and acceptance boundaries"
-    )
-    assert_rule(orchestration, "listed product files", "selected route")
-    assert_rule(orchestration, "user-requested change", "selected route", "exact Git authority")
+    session = (SKILL / "references/impeccable-session.md").read_text()
+    assert_rule(session, "outside-workflow route already explicitly approved", "same brief and acceptance boundaries")
+    assert_rule(session, "listed product files", "selected route")
+    assert_rule(session, "user-requested change", "selected route", "exact Git authority")
     guide = (BUNDLE / "README.md").read_text()
     assert_rule(
         guide, "explicit task approval", "choice to follow that workflow", "without an answer", "dependent edits wait"
@@ -217,8 +219,14 @@ def test_framing_is_proportionate_and_reads_ooux_documents_only_where_present() 
     assert_rule(guidance, "readable contrast")
     assert_rule(guidance, "consistent scale")
     assert_rule(guidance, "decorative gradient", "nested container", "purpose")
-    assert_rule(guidance, "empty, loading and error states")
+    assert_rule(guidance, "empty, loading, error and success states")
     assert_rule(guidance, "copies none of its text")
+    assert_rule(guidance, "license", "retain required attribution")
+    # The source list lives in the human guide; the agent-read guidance keeps only the originality statement.
+    guide = (BUNDLE / "README.md").read_text()
+    assert_rule(guide, "written originally", "not copied instructions or evidence of effectiveness")
+    for source in ("agency-agents", "github.com/pbakaus/impeccable", "object-oriented ux", "claude-cookbooks"):
+        assert source in guide.lower()
     for path in SKILL.rglob("*.md"):
         text = path.read_text().lower()
         assert "namespace" not in text, path
@@ -247,13 +255,14 @@ def test_impeccable_delegation_is_selected_briefed_routed_and_accepted() -> None
     assert_rule(skill, "user chose the consumer workflow", "before product edits", "steps that precede implementation")
     assert_rule(skill, "make no product edits until the session returns", "recorded base")
     assert_rule(skill, "delegated impeccable session", "no commit, integration or publication permission")
-    orchestration = (SKILL / "references/orchestration.md").read_text()
+    session = (SKILL / "references/impeccable-session.md").read_text()
     # Selection and availability (AC-04).
-    assert_rule(orchestration, "not selected impeccable", "neither start a session nor load or invoke", "work inline")
-    assert_rule(orchestration, "first question round", "appears installed", "asking selects nothing", "already decides")
-    assert_rule(orchestration, "hook", "consumer check evidence")
+    assert_rule(session, "not selected impeccable", "neither start a session nor load or invoke", "work inline")
+    # The upfront question lives only in SKILL.md step 1 (asserted above); the session reference does not repeat it.
+    assert "first question round" not in session
+    assert_rule(session, "hook", "consumer check evidence")
     assert_rule(
-        orchestration,
+        session,
         "`npx impeccable install`",
         "`/plugin marketplace add pbakaus/impeccable`",
         "manual copy",
@@ -264,61 +273,60 @@ def test_impeccable_delegation_is_selected_briefed_routed_and_accepted() -> None
         "continue inline",
     )
     # Workflow first and the brief (AC-02).
-    assert_rule(orchestration, "selected the consumer workflow", "steps that precede implementation before delegating")
-    assert_rule(orchestration, "framing result", "ooux documents by path", "read-only", "conversation framing")
-    assert_rule(orchestration, "drafts or specifications", "by path, read-only")
-    assert_rule(orchestration, "absolute working directory", "recorded base", "head", "content hashes")
-    assert_rule(orchestration, "edit list", "product files the session may edit")
-    assert_rule(orchestration, "data schema", "business logic", "dependencies", "the ooux documents", "uncommitted")
-    assert_rule(orchestration, "`product.md` or `design.md` only on the user's explicit direction")
-    assert_rule(orchestration, "stop condition", "expected return", "detector", "degraded coverage", "blockers")
+    assert_rule(session, "selected the consumer workflow", "steps that precede implementation before delegating")
+    assert_rule(session, "framing result", "ooux documents by path", "read-only", "conversation framing")
+    assert_rule(session, "drafts or specifications", "by path, read-only")
+    assert_rule(session, "absolute working directory", "recorded base", "head", "content hashes")
+    assert_rule(session, "edit list", "product files the session may edit")
+    assert_rule(session, "data schema", "business logic", "dependencies", "the ooux documents", "uncommitted")
+    assert_rule(session, "`product.md` or `design.md` only on the user's explicit direction")
+    assert_rule(session, "stop condition", "expected return", "detector", "degraded coverage", "blockers")
     # Original routing restriction is partially superseded by the confirmed relay contract.
-    assert_rule(orchestration, "fresh child", "refine existing surfaces without user answers", "`polish`", "`audit`")
-    assert_rule(orchestration, "never answers an upstream question on the user's behalf")
-    assert_rule(orchestration, "move the command to a session the user operates")
-    assert_rule(orchestration, "exclude `live`", "sandbox or approvals")
-    assert_rule(orchestration, "make no product edits until the session returns")
+    assert_rule(session, "fresh child", "refine existing surfaces without user answers", "`polish`", "`audit`")
+    assert_rule(session, "never answers an upstream question on the user's behalf")
+    assert_rule(session, "move the command to a session the user operates")
+    assert_rule(session, "exclude `live`", "sandbox or approvals")
+    assert_rule(session, "make no product edits until the session returns")
     # Acceptance (AC-06, AC-10).
-    assert_rule(orchestration, "compare the working directory with the recorded base")
-    assert_rule(orchestration, "outside the edit list", "without reverting or deleting", "accepted work")
-    assert_rule(orchestration, "head moved", "base is missing", "unverifiable", "limited")
-    assert_rule(orchestration, "ooux document", "made stale", "edit none", "documentation process", "separate request")
+    assert_rule(session, "compare the working directory with the recorded base")
+    assert_rule(session, "outside the edit list", "without reverting or deleting", "accepted work")
+    assert_rule(session, "head moved", "base is missing", "unverifiable", "limited")
+    # Stale-document reporting lives in SKILL.md step 9; the session's acceptance does not repeat it.
+    assert_rule(skill, "stale consumer", "affected statement", "documentation process", "edit none", "separate request")
+    assert_rule(skill, "impeccable track", '`references/impeccable-session.md` "accept the return"')
+    assert "made stale" not in session
 
 
 @pytest.mark.contract("CAP-DLV-uiux-improvement#session-brief-and-routing")
 def test_interactive_relay_requires_native_capabilities_and_every_user_answer() -> None:  # AC-01..06
     skill = (SKILL / "SKILL.md").read_text()
     assert_rule(skill, "interactive work", "every user-confirmed answer", "same child", "user-operated session")
-    orchestration = (SKILL / "references/orchestration.md").read_text()
-    assert_rule(orchestration, "native loading and same-child continuation", "actual host/project")
-    assert_rule(orchestration, "documentation", "inherited skill names", "cache reads prove neither")
-    assert_rule(orchestration, "unavailable or unverified", "their own impeccable session")
-    assert_rule(orchestration, "phase 1", "only inspects and drafts", "no retained-file, product, index or head writes")
-    assert_rule(orchestration, "complete", "question packet", "identifiers", "source path/passage", "pre-fill")
-    assert_rule(orchestration, "confirm every answer", "every pre-fill", "explicit whole-packet")
-    assert_rule(orchestration, "silence, omitted answers and gaps-only confirmation are not")
-    assert_rule(orchestration, "preserve confirmed answers")
-    assert_rule(orchestration, "resume the same child", "confirmed packet", "same brief/base")
-    assert_rule(orchestration, "recheck relevant source facts", "refresh the packet", "confirm affected answers")
-    assert_rule(orchestration, "additional questions before dependent writes", "lost continuation", "never reconstruct")
-    assert_rule(orchestration, "`shape` and `critique`", "nested-role capabilities", "inline work cannot claim")
+    session = (SKILL / "references/impeccable-session.md").read_text()
+    assert_rule(session, "native loading and same-child continuation", "actual host/project")
+    assert_rule(session, "documentation", "inherited skill names", "cache reads prove neither")
+    assert_rule(session, "unavailable or unverified", "their own impeccable session")
+    assert_rule(session, "phase 1", "only inspects and drafts", "no retained-file, product, index or head writes")
+    assert_rule(session, "complete", "question packet", "identifiers", "source path/passage", "pre-fill")
+    assert_rule(session, "confirm every answer", "every pre-fill", "explicit whole-packet")
+    assert_rule(session, "silence, omitted answers and gaps-only confirmation are not")
+    assert_rule(session, "preserve confirmed answers")
+    assert_rule(session, "resume the same child", "confirmed packet", "same brief/base")
+    assert_rule(session, "recheck relevant source facts", "refresh the packet", "confirm affected answers")
+    assert_rule(session, "additional questions before dependent writes", "lost continuation", "never reconstruct")
+    assert_rule(session, "`shape` and `critique`", "nested-role capabilities", "inline work cannot claim")
     # Existing context-file and writer permissions remain authoritative after answer confirmation.
-    assert_rule(orchestration, "`product.md` or `design.md` only on the user's explicit direction")
-    assert_rule(orchestration, "index, head and commits unchanged")
-    assert_rule(orchestration, "make no product edits until the session returns")
+    assert_rule(session, "`product.md` or `design.md` only on the user's explicit direction")
+    assert_rule(session, "index, head and commits unchanged")
+    assert_rule(session, "make no product edits until the session returns")
 
 
 @pytest.mark.contract("CAP-DLV-uiux-improvement#host-limits", "CAP-DLV-uiux-improvement#session-brief-and-routing")
 def test_relay_failure_reporting_preserves_authority_and_honest_coverage() -> None:  # AC-03, AC-07..08
-    orchestration = (SKILL / "references/orchestration.md").read_text()
-    assert_rule(orchestration, "observed current-project plugin enablement", "native availability", "blocker")
-    assert_rule(
-        orchestration, "plugin cache reads are not a loading route", "enablement only on the user's setup request"
-    )
-    assert_rule(orchestration, "answer-free child meeting a question stops dependent writes")
-    assert_rule(
-        orchestration, "partial execution", "recorded base", "without blindly replaying", "reverting consumer files"
-    )
+    session = (SKILL / "references/impeccable-session.md").read_text()
+    assert_rule(session, "observed current-project plugin enablement", "native availability", "blocker")
+    assert_rule(session, "plugin cache reads are not a loading route", "enablement only on the user's setup request")
+    assert_rule(session, "answer-free child meeting a question stops dependent writes")
+    assert_rule(session, "partial execution", "recorded base", "without blindly replaying", "reverting consumer files")
     guide = (BUNDLE / "README.md").read_text()
     assert_rule(guide, "every answer", "whole visible packet")
     assert_rule(guide, "omitted answers", "lost continuation")
@@ -332,14 +340,14 @@ def test_relay_failure_reporting_preserves_authority_and_honest_coverage() -> No
     "CAP-DLV-uiux-improvement#consumer-context-files", "CAP-DLV-uiux-improvement#user-requested-setup-and-cleanup"
 )
 def test_project_files_setup_and_cleanup_follow_the_users_request() -> None:  # AC-05
-    orchestration = (SKILL / "references/orchestration.md").read_text()
-    assert_rule(orchestration, "`product.md`, `design.md`", "consumer-owned", "report", "project files and git")
-    assert_rule(orchestration, "ooux reference section", "by path", "copy none of their content")
-    assert_rule(orchestration, "on the user's request", "not on your own initiative")
-    assert_rule(orchestration, "ignore entries", "confined to `.impeccable/` paths", "after showing the user the exact")
-    assert_rule(orchestration, "remove impeccable runtime or session output the user names")
-    assert_rule(orchestration, "out of any cleanup", "only on the user's explicit direction")
-    assert_rule(orchestration, "user-requested change", "selected route", "host's approvals")
+    session = (SKILL / "references/impeccable-session.md").read_text()
+    assert_rule(session, "`product.md`, `design.md`", "consumer-owned", "report", "project files and git")
+    assert_rule(session, "ooux reference section", "by path", "copy none of their content")
+    assert_rule(session, "on the user's request", "not on your own initiative")
+    assert_rule(session, "ignore entries", "confined to `.impeccable/` paths", "after showing the user the exact")
+    assert_rule(session, "remove impeccable runtime or session output the user names")
+    assert_rule(session, "out of any cleanup", "only on the user's explicit direction")
+    assert_rule(session, "user-requested change", "selected route", "host's approvals")
     skill = (SKILL / "SKILL.md").read_text()
     assert_rule(skill, "install impeccable", "ignore entries", "`product.md` or `design.md`", "user's request")
     assert_rule(
@@ -348,7 +356,7 @@ def test_project_files_setup_and_cleanup_follow_the_users_request() -> None:  # 
         "ignore entries",
         "remove impeccable output",
         "`product.md` reference section",
-        "read `references/orchestration.md` before acting",
+        "read `references/impeccable-session.md` before acting",
     )
 
 
@@ -391,11 +399,16 @@ def test_usage_guide_stays_a_human_document_outside_agent_assets(tmp_path: Path)
 
 @pytest.mark.contract("CAP-DLV-uiux-improvement#verification")
 def test_verification_targets_the_changed_branch_and_qualifies_mocks() -> None:  # hygiene AC-01
-    for text in ((SKILL / "SKILL.md").read_text(), (SKILL / "references/design-guidance.md").read_text()):
-        assert_rule(text, "local branch build", "before and after", "same representative task", "data")
-        assert_rule(text, "deployed", "baseline", "repeatable mocked backend")
-        assert_rule(text, "re-runnable", "capture", "before and after")
-        assert_rule(text, "mocked coverage as mocked", "not an end-to-end check", "live coverage")
+    text = (SKILL / "SKILL.md").read_text()
+    assert_rule(text, "local branch build", "before and after", "same representative task", "data")
+    assert_rule(text, "deployed", "baseline", "repeatable mocked backend")
+    assert_rule(text, "re-runnable", "capture", "before and after")
+    assert_rule(text, "mocked coverage as mocked", "not an end-to-end check", "live coverage")
+    # The design guidance defers verification to the entry's steps instead of restating it.
+    guidance = (SKILL / "references/design-guidance.md").read_text()
+    assert_rule(
+        guidance, "verify as `skill.md` steps 2 and 8 direct", "screenshot review does not establish interaction"
+    )
     guide = (BUNDLE / "README.md").read_text()
     assert_rule(guide, "changed local branch build", "before and after", "same representative task and data")
     assert_rule(guide, "repeatable mocks", "not an end-to-end check")
@@ -407,14 +420,12 @@ def test_verification_targets_the_changed_branch_and_qualifies_mocks() -> None: 
 def test_brief_focus_precedence_and_acceptance_preserve_the_approved_goal() -> None:  # hygiene AC-02..04
     skill = (SKILL / "SKILL.md").read_text()
     assert_rule(skill, "focus such as color first orders work", "only user-stated constraints or explicit deferrals")
-    orchestration = (SKILL / "references/orchestration.md").read_text()
-    assert_rule(orchestration, "non-goals", "only user-stated constraints or explicit deferrals", "without prohibiting")
-    assert_rule(orchestration, "authorized brief and consumer specification control craft defaults")
-    assert_rule(orchestration, "conflicts between authorized sources", "decision")
-    assert_rule(orchestration, "both the edit list and approved goal scope", "in-list but out-of-scope")
-    assert_rule(
-        orchestration, "unrelated dependency bump", "exclude it from accepted work", "without reverting or deleting"
-    )
+    session = (SKILL / "references/impeccable-session.md").read_text()
+    assert_rule(session, "non-goals", "only user-stated constraints or explicit deferrals", "without prohibiting")
+    assert_rule(session, "authorized brief and consumer specification control craft defaults")
+    assert_rule(session, "conflicts between authorized sources", "decision")
+    assert_rule(session, "both the edit list and approved goal scope", "in-list but out-of-scope")
+    assert_rule(session, "unrelated dependency bump", "exclude it from accepted work", "without reverting or deleting")
 
 
 @pytest.mark.contract("CAP-DLV-uiux-improvement#verification")
@@ -431,10 +442,10 @@ def test_color_work_requires_computed_effective_color_contrast() -> None:  # hyg
 
 @pytest.mark.contract("CAP-DLV-uiux-improvement#consumer-context-files")
 def test_local_context_and_plugin_diagnosis_stay_workflow_neutral() -> None:  # hygiene AC-06..07
-    orchestration = (SKILL / "references/orchestration.md").read_text()
-    assert_rule(orchestration, "`product.md` or `design.md`", "untracked or excluded", "session runs elsewhere")
+    session = (SKILL / "references/impeccable-session.md").read_text()
+    assert_rule(session, "`product.md` or `design.md`", "untracked or excluded", "session runs elsewhere")
     assert_rule(
-        orchestration,
+        session,
         "absolute read-only",
         "consumer ownership and retention choices",
         "no copy, commit, ignore or removal",

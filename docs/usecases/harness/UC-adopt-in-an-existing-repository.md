@@ -13,6 +13,7 @@ capabilities:
   - CAP-GOV-spec-rules
   - CAP-HARN-command-mount
   - CAP-DLV-sdd-baseline-adoption
+  - CAP-DOCS-docs-bundle
 ---
 
 # [UC-adopt-in-an-existing-repository] Adopt Spec-Driven Delivery in an Existing Repository

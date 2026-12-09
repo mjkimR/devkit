@@ -46,10 +46,9 @@ Choose the ordinary local package with complete supported provider replacement.
 - Refresh is explicit, reports changes and requires matching reviewed/current digests; local drift is refused and
   reported write failures restore the prior package. → `CAP-DIST-in-repo-bundles` refresh (MUST).
 - Discovery preserves its global duplicate-name refusal, so installation replaces the complete original provider
-  explicitly rather than shadowing selected bundles; changed entry-point metadata requires reinstall and removed selections require explicit deselection. → `CAP-DIST-content-packages` snapshot providers (MUST).
+  explicitly rather than shadowing selected bundles; changed entry-point metadata requires reinstall and removed selections require explicit deselection. → `CAP-DIST-in-repo-bundles` snapshot consumer actions (MUST).
 - Normal sync still owns receipts/projections and project overrides; source snapshot refresh is a separate
-  operation. → `CAP-DIST-sync-and-transactions` snapshot boundary (MUST),
-  `CAP-DIST-workspace-ownership` snapshot sources and overrides (MUST).
+  operation. → `CAP-DIST-in-repo-bundles` snapshot boundary (MUST).
 
 This extends ordinary package tooling and preserves the no-second-loader decision; it supersedes no ADR.
 

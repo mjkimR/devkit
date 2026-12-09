@@ -30,11 +30,11 @@ The embedding model is English-only, so dense ranking reads only `metadata`. A r
 | `dense` | Cosine similarity of the query vector and each document's `metadata` vector | the `search` extra |
 | `hybrid` | Reciprocal Rank Fusion (`k = 60`) of the lexical and the dense ranking | the `search` extra |
 
-The lexical ranking keeps documents whose BM25 score is positive and at least `min_score`, the dense ranking those whose cosine similarity is positive and at least `min_similarity` (both `0` by default); a hybrid hit appears in at least one of the two, and its score is the fused value, `sum(1 / (60 + rank))`. Results are ordered by score, then id. A static model gives most unrelated texts a positive similarity, so a caller that shows hybrid results SHOULD set `min_similarity`; `devkit playbook search` uses `0.35`, which on the corpus below kept the hybrid gain while dropping the long tail.
+The lexical ranking keeps documents whose BM25 score is positive and at least `min_score`, the dense ranking those whose cosine similarity is positive and at least `min_similarity` (both `0` by default); a hybrid hit appears in at least one of the two, and its score is the fused value, `sum(1 / (60 + rank))`. Results are ordered by score, then id. A static model gives most unrelated texts a positive similarity, so a caller that shows hybrid results SHOULD set `min_similarity`; `devkit playbook search` uses `0.35`, which kept the hybrid gain while dropping the long tail.
 
 `auto` lets callers search without caring what is installed: `SearchIndex.resolve_mode` loads the model on the first `auto` search and resolves to `hybrid`, or to `lexical` when numpy, tokenizers or the model package is not installed (`SEARCH_EXTRA_MISSING`, `SEARCH_MODEL_NOT_FOUND`). Only `auto` falls back: an explicit `dense` or `hybrid` without the extra MUST raise. A broken model package MUST raise `SEARCH_MODEL_INVALID` in every mode that loads the model (`auto`, `dense`, `hybrid`); `lexical` never loads it. A caller MUST report the resolved mode with its results, so the kind of ranking is never hidden.
 
-Dense ranking does not replace BM25. On devkit's and specrig's English documents (146 documents, 33 paraphrased queries, 2026-10-13), dense alone ranked slightly below BM25 (MRR 0.47 against 0.50), while hybrid raised recall at 5 from 0.70 to 0.76 and recall at 10 from 0.73 to up to 0.85, leaving the first hit unchanged. It finds documents whose wording differs from the query's.
+Dense ranking does not replace BM25: alone it ranked slightly below BM25, while hybrid raised recall, leaving the first hit unchanged. It finds documents whose wording differs from the query's.
 
 ## 3. Lexical Ranking
 
@@ -44,7 +44,7 @@ Dense ranking does not replace BM25. On devkit's and specrig's English documents
 
 ## 4. Dense Ranking
 
-**Model.** The default model is `potion-base-8m`: [potion-base-8M](https://huggingface.co/minishlab/potion-base-8M), a static Model2Vec distillation of `BAAI/bge-base-en-v1.5` (English, 256 dimensions, 29,528 tokens), converted to float16 (15 MB). A static model has no network: a text's vector is the mean of the embedding rows of its tokens. Measured on the corpus of section 2, float16 and float32 rank identically; the smaller potion-base-4M and 2M models were within noise there but score 28.4 and 23.0 against 31.1 on MTEB retrieval.
+**Model.** The default model is `potion-base-8m`: [potion-base-8M](https://huggingface.co/minishlab/potion-base-8M), a static Model2Vec distillation of `BAAI/bge-base-en-v1.5` (English, 256 dimensions, 29,528 tokens), converted to float16 (15 MB). A static model has no network: a text's vector is the mean of the embedding rows of its tokens. float16 and float32 rank identically; the smaller potion-base-4M and 2M models rank within noise on devkit's documents but score lower on MTEB retrieval.
 
 **Encoding.** The text is tokenized with the model's tokenizer (no special tokens), unknown tokens are left out, the first `max_tokens` (512) tokens are kept, their rows are averaged in float32 and the mean is scaled to unit length. A text without tokens, or whose rows cancel out, gets the zero vector and therefore matches nothing. Keeping the first 512 tokens ranked better than embedding a whole document or its sections separately.
 
@@ -58,11 +58,11 @@ Dense ranking does not replace BM25. On devkit's and specrig's English documents
 
 `devkit_dist.features.search` ships in `devkit-dist`. `devkit-embed` provides `potion-base-8m` and is installed by its `search` extra (`devkit-dist[search]`; `devkit-agt[search]` requires it) together with `numpy` and `tokenizers`. A missing extra is `SEARCH_EXTRA_MISSING`, whose `[FIX]` adds the extra to the devkit requirement the project declares, `devkit-agt[search]` or `devkit-dist[search]`, never a second requirement (`ADR-package-ownership-and-release-version`). Another model needs only another package registering another name; `SearchIndex(..., model="<name>")` selects it. A name registered by two packages is `SEARCH_MODEL_INVALID`.
 
-**Cost.** numpy and tokenizers are imported on the first dense, hybrid or `auto` search, and MUST NOT be imported on `import devkit_dist.features.search` or a `lexical` search (a test enforces this). On an Apple Silicon laptop the first dense search costs about 25 ms of imports and 25 ms to load the model; embedding 150 metadata texts takes a few milliseconds. An index embeds its documents once, on its first dense or hybrid search. There is no vector cache across processes.
+**Cost.** numpy and tokenizers are imported on the first dense, hybrid or `auto` search, and MUST NOT be imported on `import devkit_dist.features.search` or a `lexical` search (a test enforces this). The first dense search pays those imports and the model load once; embedding a corpus's metadata texts takes milliseconds. An index embeds its documents once, on its first dense or hybrid search. There is no vector cache across processes.
 
 ## 5. Building the Model Package
 
-The package lives in `models/devkit-embed`, outside the uv workspace; its prebuilt wheel is committed under `models/devkit-embed/wheels/` and referenced via the local path source in `[tool.uv.sources]` of `devkit-dist` and the repository root. This ensures workspace commands, test suites, and sandboxed runs execute completely offline without remote network queries or DNS lookups. The raw weights and tokenizer source files are not committed directly: `just model-build` runs `scripts/fetch_model.py`, which downloads each file from the pinned Hugging Face revision, checks its source SHA-256, rounds the float32 embeddings to float16 (round to nearest even, deterministic) with an 8-byte aligned canonical header, checks the output SHA-256 against `model.json` and moves the file into place (files that already match are left alone), then builds the wheel into `dist/model/`. The package's Hatch build hook MUST refuse to build a wheel whose files are missing or do not match `model.json`; an editable install builds without them, and a dense search then reports `SEARCH_MODEL_INVALID`. The build SHOULD be reproducible: a rebuild from the same `model.json` matches the committed wheel byte for byte.
+The package lives in `models/devkit-embed`, outside the uv workspace; its prebuilt wheel is committed under `models/devkit-embed/wheels/` and referenced via the local path source in `[tool.uv.sources]` of `devkit-dist` and the repository root. Workspace commands, tests and sandboxed runs therefore need no network. The raw weights and tokenizer source files are not committed directly: `just model-build` runs `scripts/fetch_model.py`, which downloads each file from the pinned Hugging Face revision, checks its source SHA-256, rounds the float32 embeddings to float16 (round to nearest even, deterministic) with an 8-byte aligned canonical header, checks the output SHA-256 against `model.json` and moves the file into place (files that already match are left alone), then builds the wheel into `dist/model/`. The package's Hatch build hook MUST refuse to build a wheel whose files are missing or do not match `model.json`; an editable install builds without them, and a dense search then reports `SEARCH_MODEL_INVALID`. The build SHOULD be reproducible: a rebuild from the same `model.json` matches the committed wheel byte for byte.
 
 Licensing: potion-base-8M and bge-base-en-v1.5 are MIT licensed; the package ships the MIT license of Model2Vec as `LICENSE` and the provenance in `NOTICE`.
 
@@ -70,9 +70,5 @@ Licensing: potion-base-8M and bge-base-en-v1.5 are MIT licensed; the package shi
 
 `devkit_dist.features.search` uses `devkit_core`, distribution project support and `devkit.advisory`; `devkit_dist.features.distribution` ranks `devkit playbook search` with it (`CAP-DIST-context-and-playbooks`).
 
-- `services/lexical.py`: `tokenize`, `Bm25`.
-- `services/dense.py`: `Embedder`, `load_embedder`, the model package layout.
-- `services/fusion.py`: `reciprocal_rank_fusion`.
-- `services/index.py`: `SearchIndex`.
-- `models/contracts.py`: `SearchMode`, `SearchDocument`, `SearchHit`.
-- `models/errors.py`: the `SearchError` hierarchy, one class per code ([reference](../../development/reference/search.md#error-codes)).
+The source lives in `packages/devkit-dist/src/devkit_dist/features/search/`, laid out by layer; its `SearchError`
+hierarchy has one class per code ([reference](../../development/reference/search.md#error-codes)).

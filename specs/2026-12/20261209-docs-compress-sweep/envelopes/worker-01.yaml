@@ -1,0 +1,64 @@
+kind: worker
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-09T00:57:10.562690Z'
+status: completed
+summary: 'Development to final change report at medium effort; review-01/reverify-01, reconcile-check-01/02, feedback-01, final-report-01 committed. Tracked sync outputs: AGENTS.md (managed block) and .devkit/installation.json (sync output).'
+findings: []
+assumptions:
+- Before/after outcome is line counts against base 6901563f6 measured with git diff --numstat; no runtime baseline applies to a documentation sweep
+checks:
+  sync_start: PASS exit=0
+  lint: PASS just lint-check exit 0
+  types: PASS just check exit 0
+  sync: PASS devkit sync --check exit 0
+  generated: PASS devkit generated check exit 0
+  rules: PASS devkit rules check --ci --base 6901563f6 exit 0
+  evidence: PASS docs evidence --strict exit 0 at e7f44f063 with viewer deps linked
+  tests: PASS test-affected full 7907 passed 4 skipped; after fixes 2108 passed; test-dist 1406; rules-test 26
+diff_scope:
+  base: 6901563f608332600f6c0701d3a488837475460e
+  head: 3e4ae1b82335a2f5ac2c07655c1385bcac3935a2
+scope_extensions:
+- path: packages/devkit-catalog/tests/integration/bundles/test_deep_research.py
+  task: 6
+  reason: S1 rewords the pinned intake sentence of the spec skill, so the test pins the merged deep-research or discovery phrase
+  requirements:
+  - AC-02
+- path: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-delegate/references/payload.md
+  task: 19
+  reason: its lens-leaves read condition cites the moved lens fan-out section
+  requirements:
+  - AC-03
+- path: packages/devkit-spec/tests/integration/bundles/spec/test_orchestration_base.py
+  task: 19
+  reason: it pins the moved waves section, now read from the waves reference
+  requirements:
+  - AC-03
+- path: packages/devkit-spec/tests/integration/bundles/spec/test_formal_document_lifecycle_guidance.py
+  task: 19
+  reason: it pins the moved formal document maintenance section
+  requirements:
+  - AC-03
+- path: packages/devkit-docs/tests/support/docs_support/formal_lifecycle.py
+  task: 19
+  reason: its SDD guide path names the moved spec-sync section
+  requirements:
+  - AC-03
+- path: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/SKILL.md.jinja
+  task: 20
+  reason: the spec skill must link its new proposal rejection reference, which the skill link check requires
+  requirements:
+  - AC-03
+- path: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/backlog.md.jinja
+  task: 20
+  reason: it cited the moved rejection procedure in the sdd-proposal Gate rules
+  requirements:
+  - AC-03
+- path: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/proposals-catalog.md
+  task: 20
+  reason: it cited the moved rejection procedure in the sdd-proposal Gate rules
+  requirements:
+  - AC-03
+activity_effort: medium

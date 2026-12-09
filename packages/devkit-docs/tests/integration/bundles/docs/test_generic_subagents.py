@@ -178,7 +178,7 @@ def _role_file(name: str) -> tuple[dict[str, Any], str]:
     return yaml.safe_load(head), body
 
 
-@pytest.mark.contract("CAP-DOCS-document-model#doc-writer-role")
+@pytest.mark.contract("CAP-DOCS-docs-bundle#doc-writer-role")
 def test_the_doc_writer_role_runs_on_the_implementer() -> None:
     metadata, body = _role_file("doc-writer")
     assert metadata == {"role": "doc-writer", "subagent": "implementer"}
@@ -190,7 +190,7 @@ def test_the_doc_writer_role_runs_on_the_implementer() -> None:
     assert {path.name for path in (BUNDLE / "roles").iterdir()} == {"doc-writer.md"}
 
 
-@pytest.mark.contract("CAP-DOCS-document-model#doc-writer-route")
+@pytest.mark.contract("CAP-DOCS-docs-bundle#doc-writer-route")
 def test_document_writing_routes_a_delegated_draft_to_the_doc_writer() -> None:
     text = (BUNDLE / "instructions/document-writing.md").read_text()
     assert_rule(text, "delegate a document draft", "`implementer`", "`doc-writer` role file")

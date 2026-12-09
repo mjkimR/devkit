@@ -1,7 +1,7 @@
 ---
 id: CAP-DOCS-document-model
 title: Document Model
-summary: "Markdown identity, the shared Living Spec status, references, capability rule IDs and their markers, indexing and parsing, including ADR supersession validation, docs-root archive placement, and the independent docs bundle of shared formats, writing guidance and document rules."
+summary: "Markdown identity, the shared Living Spec status, references, capability rule IDs and their markers, indexing and parsing, including ADR supersession validation and docs-root archive placement."
 area: documents
 status: active
 usecases:
@@ -11,8 +11,6 @@ entrypoints:
   - packages/devkit-docs/src/devkit_docs/features/documents/
   - packages/devkit-core/src/devkit_core/core/frontmatter.py
   - packages/devkit-core/src/devkit_core/core/yaml.py
-  - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/bundle.toml
-  - packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/skills/orchestration/
   - packages/devkit-docs/src/devkit_docs/features/governance/usecases/decision_supersession.py
 created_at: 2026-10-13
 ---
@@ -89,7 +87,10 @@ become graph edges.
    `--history` is passed; the rules check them only when they are named as explicit targets. The bundle's
    `feedback/` directory is the exception: observations may remain open after the bundle completes,
    so its feedback MUST NOT become historical through the bundle's status (`SPEC-open-feedback-and-progress`); open
-   feedback stays current, and feedback of a terminal status is historical by `CAP-DOCS-document-model#terminal-statuses`. Milestones whose status is done or dropped are also historical: hidden from browsing/search by default, resolvable and available with `--history`; rules check them only when explicitly targeted. A user-decided merge into a broader theme milestone MAY delete one; its ID then resolves as an alias of the theme (`ADR-roadmap-and-milestones-ledger`).
+   feedback stays current, and feedback of a terminal status is historical by `CAP-DOCS-document-model#terminal-statuses`.
+   Done and dropped milestones are historical as completed spec bundle files are: hidden unless `--history`,
+   resolvable, and checked by the rules only as explicit targets. A user-decided merge into a broader
+   theme milestone MAY delete one; its ID then resolves as an alias of the theme (`ADR-roadmap-and-milestones-ledger`).
 8. **Terminal statuses**: a document whose own status is terminal for its kind, compared case-insensitively, is
    historical for browsing and search whatever bundle holds it: feedback `resolved`, `promoted`, `dismissed` and `forwarded`,
    decision `superseded`, proposal `rejected`, and `retired` for capability, use case, UX, architecture, design,
@@ -155,7 +156,7 @@ archived document keeps its identity, aliases, references, rule IDs and status-d
 
 Proposal-local feedback also stays current while a proposal returned for decomposition awaits deletion. Handoff carries open feedback
 into the spec; Host deletion without handoff preserves it in the month-level backlog
-(`CAP-DLV-proposal-planning`). Existing discovery, resolution and namespace rules apply before and after moves.
+(`CAP-DLV-proposal-planning`).
 
 ### Milestone placement
 
@@ -166,10 +167,10 @@ dropped milestones use `<docs-root>/_archive/roadmap/MS-<slug>.md`, with the sam
 milestone still at the legacy `<docs-root>/roadmap/_archive/MS-<slug>.md` stays indexed and discoverable, and is
 reported as misplaced (`CAP-GOV-spec-rules#milestone-placement-errors`). Close, drop and reopen move the milestone
 across the archive boundary in the commit that changes its status; a destination collision stops without writing
-(`CAP-HARN-agent-guidance`). A done or dropped milestone's history marker covers only its own file. Other nesting
+(`CAP-DLV-backlog-and-milestones`). A done or dropped milestone's history marker covers only its own file. Other nesting
 stays invalid, as does a roadmap directory under an unregistered `docs/packages/<name>/`. Placement creates no new
-status or registry. The index MUST retain misplaced milestones so governance can report their placement. Existing
-lookup, alias, reference and status-derived history semantics apply across every location.
+status or registry. The index MUST retain misplaced milestones so governance can report their placement. Lookup,
+alias, reference and status-derived history semantics are the same at every location.
 Checks: `RULE-id-convention`, `test_milestones.py`.
 
 ### Milestone completion assertions
@@ -179,7 +180,7 @@ Milestone bodies carry a `Completion review` section with exactly two plain asse
 both as confirmed with status done in one commit. Missing assertions on open documents mean unconfirmed; stored
 assertions alone do not authorize a later close. These are body content, not parsed fields, checklist items,
 reference edges or a machine-certified delivery contract. Actual semantic scope changes reset both to pending; normal handoff does not;
-existing done records retain their historical assertions during content-preserving archive moves. `CAP-HARN-agent-guidance` owns review, invalidation,
+existing done records retain their historical assertions during content-preserving archive moves. `CAP-DLV-backlog-and-milestones` owns review, invalidation,
 interruption and reopen procedures (`ADR-roadmap-and-milestones-ledger`).
 
 ### Feedback lifecycle
@@ -229,14 +230,8 @@ replacement MUST list that ADR in `supersedes`, and the kept ADR's pointer MUST 
 (`ADR-decision-ledger`). On a decision, `supersedes` and `superseded_by` are metadata the index
 does not read (`CAP-DOCS-document-model#provenance` covers Unit anchors), so they do not add reference-graph edges.
 `devkit docs supersession` reads these relationships and statements independently (`CAP-DOCS-document-lookup`).
-`RULE-decision-supersession` MUST report inconsistent status and `superseded_by`, unresolved or malformed ADR
-replacement metadata, a `supersedes` target without superseded status or a matching partial pointer, and a partial
-pointer without reciprocal `supersedes`. Whole replacements also require the successor to name the earlier ADR.
-The rule checks targeted ADRs, superseded records included, but excludes materials and checks PADRs for statements only.
-It MUST also report missing, stray, duplicated or empty statements and a pair without one pointer that repeats
-the statement. Superseded targets are exempt from missing-statement and pointer-text checks. It resolves unique
-aliases without rewriting metadata. A wholly superseded ADR may retain earlier partial pointers; their reciprocal
-relationships remain checked. `RULE-document-reference` also resolves the ID an in-part line cites.
+`RULE-decision-supersession` checks this metadata, the statements and their pointers (`CAP-GOV-spec-rules`
+section 3.17). `RULE-document-reference` also resolves the ID an in-part line cites.
 Review determines whether the clauses are wholly or partly replaced; neither rule interprets decision meaning.
 
 WHILE the development approach is `sdd`, which owns decision revision (`ADR-document-system`), accepted
@@ -309,16 +304,17 @@ document is `area`-scoped: the file `<docs-root>/domain/<area>/DOMAIN-<slug>.md`
 their area directory; an area is a directory name the project chooses, and no registry lists valid areas. Operations
 documents stay `flat` at `<docs-root>/operations/OPS-<slug>.md` and MUST omit `area`. Status follows
 `CAP-DOCS-document-model#living-spec-status`. Retirement moves the document into its root's archive
-(`CAP-DOCS-document-model#archive-placement`). Retirement hides default browse/search but keeps
-resolve/refs/aliases and governance checks active. Use prose and optional related_* successor edges for retirement,
-not ADR supersession. DOMAIN/OPS MUST omit entrypoints; DESIGN MAY declare safe existing workspace-relative paths.
-Role documents MUST omit proposal, decomposed_from, depends_on, milestone, supersedes and superseded_by. Existing
-spec/plan current-reference semantics and descriptive metadata remain available.
+(`CAP-DOCS-document-model#archive-placement`) and makes it historical by `CAP-DOCS-document-model#terminal-statuses`:
+hidden from default browse/search, still resolvable and checked. Successors go in prose and optional related_*
+edges, not ADR supersession. DOMAIN/OPS MUST omit entrypoints; DESIGN MAY declare safe existing workspace-relative
+paths.
+Role documents MUST omit proposal, decomposed_from, depends_on, milestone, supersedes and superseded_by; spec/plan
+current references and descriptive metadata stay available to them.
 
 related_designs, related_domains and related_operations MAY appear on every indexed kind as typed ID lists. Each
 MUST contain existing targets of its declared prefix without repeated canonical targets; resolving same-prefix
-aliases are rewritten as current references. Aliases remain same-prefix identity, not edges. No generic reciprocal
-or cycle constraint is introduced. IDs and aliases remain repository-wide across namespace roots.
+aliases are rewritten as current references. Aliases are same-prefix identity, not edges. These lists carry no
+reciprocal or cycle constraint. IDs and aliases are repository-wide across namespace roots.
 
 Independent Markdown detail has a formal peer ID: a peer design bundle, or a peer domain or operations file. Inside
 a design bundle only `design.md` carries an ID; every other file at any depth is parent-owned support of the bundle's
@@ -338,10 +334,9 @@ every retained support file one parent.
 Cross-kind reclassification retains the old node retired; cross-prefix aliases remain invalid.
 
 `ADR-formal-role-document-identities` owns this lasting schema decision, and `ADR-area-scoped-design-bundles` owns
-the design bundle and domain area path grammar. Existing public Kind values/order and
-Document/Reference JSON keys remain unchanged; design/domain/operations rows are appended. Templates include
-three formal role files, for eight total files. No docs-to-spec import or implicit delivery lifecycle is
-introduced.
+the design bundle and domain area path grammar. The design/domain/operations Kind values follow the earlier
+ones, whose values and order stay, and add no Document/Reference JSON key. Templates include the three formal role
+files. Role documents add no docs-to-spec import or implicit delivery lifecycle.
 
 ### 3.3 References
 
@@ -578,45 +573,4 @@ ID grammar, and `TERMINAL_STATUSES` is for library callers only, since `is_termi
 scanner behind reference extraction; `SOURCE_DIRECTORIES`, `is_document_file` and `in_source_directory` expose the
 file selection.
 
-## Document asset distribution
-
-The devkit-docs wheel MUST register the auto-selected `docs:core` bundle. It owns eleven writing instructions,
-eleven document rule assets, eight formal templates, the reference page template, the docs-pointer, the model-invocable `orchestration` skill, the generic development subagents `role-worker`, `scout`, `reviewer`
-and `implementer`, the `moonshot` subagent (`CAP-DIST-agent-projections`) and the `doc-writer` role file. The reference
-page template has no frontmatter or ID and gives code tables the columns `Code | Level | Condition | Fix`; it applies
-to new reference pages and new code tables, and existing pages are not migrated. Only docs declares the `docs/steering`
-context directory and registers the `devkit.context_documents` provider that adds a registered namespace's steering
-directory for the working directory. `devkit get-context docs` lists steering summaries and document instructions.
-`docs:docs-skeleton` seeds absent files only when selected; seeded files remain project-owned.
-The bundle introduces no SDD entry, approval, immutable ADR history or completed-artifact retention obligations.
-The selected development approach owns those policies (`ADR-document-system`).
-A clean document-only installation omits devkit-spec; deselecting spec assets does not disable installed extensions.
-Tests: `packages/devkit-docs/tests/integration/bundles/docs/` and `packages/devkit-docs/tests/e2e/bundles/docs/`.
-
-1. **Doc-writer role**: The `docs` bundle MUST ship a `doc-writer` role file for `implementer` that directs the child
-   to load `devkit get-context docs`, read the writing instruction and template of the document kind it writes, and
-   work from a brief naming purpose, reader, settled decisions and non-goals; critique of the written document stays
-   the caller's choice.
-   `packages/devkit-docs/tests/integration/bundles/docs/test_generic_subagents.py`.
-2. **Doc-writer route**: The `document-writing` instruction MUST tell an agent that delegates a document draft to spawn
-   `implementer` with the `doc-writer` role file.
-   `packages/devkit-docs/tests/integration/bundles/docs/test_generic_subagents.py`.
-3. **Orchestration skill**: WHEN a project syncs the `docs` bundle's `core` preset, devkit MUST project the
-   `orchestration` skill with `auto` invocation and `context_prerequisite = false`
-   (`CAP-DIST-manifest-spec#skill-context-switch`) for each selected agent, with or without the `spec` or
-   `adaptive-dev` bundle, so its managed and projected copies carry no context prerequisite, and MUST add no line
-   naming it to the root `AGENTS.md` guidance block.
-   `packages/devkit-docs/tests/integration/bundles/docs/test_orchestration_skill.py`.
-4. **Orchestration skill wording**: The `orchestration` skill MUST name no other skill and use no spec term (Unit,
-   wave, envelope). Its body MUST contain these anchor phrases: "keep the plan and decisions", "delegate exploration,
-   edits, tests, research and review to subagents", "launch independent tasks together", "conclusions, not file
-   dumps", "as finely as disjoint write scopes allow", "never share a file to modify" and "wait for its result". Its
-   description MUST name large or multi-part work and the user's request to orchestrate as its triggers.
-   `packages/devkit-docs/tests/integration/bundles/docs/test_orchestration_skill.py`.
-5. **Orchestration skill scope**: The `orchestration` skill MUST state, before its stance, that an agent another agent
-   started follows its assignment and contract: it delegates only where they allow it, orchestrates only when they
-   make it split and dispatch work, and keeps every sequencing, scope, delegation and depth limit they state over the
-   stance. Only an agent working with the user directly orchestrates by default. It MUST contain the anchor phrases
-   "If another agent started you", "follow your assignment and contract", "make you split and dispatch work" and
-   "their limits bind over this stance".
-   `packages/devkit-docs/tests/integration/bundles/docs/test_orchestration_skill.py`.
+The docs bundle's assets, writing instructions, templates and orchestration skill: `CAP-DOCS-docs-bundle`.

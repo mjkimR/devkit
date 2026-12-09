@@ -30,7 +30,7 @@ DESIGN_ANCHOR = "design.md"
 HISTORY = "specs/2026-10/20261001-history/spec.md"
 HISTORY_TEXT = '---\nid: SPEC-history\nsummary: "Retained historical delivery."\nstatus: completed\n---\n# Retained historical bytes\n'
 GUIDES = {
-    SDD: "spec/skills/spec-sync/SKILL.md",
+    SDD: "spec/skills/spec-sync/references/formal-documents.md",
     ADAPTIVE: "adaptive-dev/skills/adaptive-dev/references/documents.md",
 }
 

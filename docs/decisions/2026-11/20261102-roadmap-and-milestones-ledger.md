@@ -58,7 +58,7 @@ A scheduled roadmap review (three `done` milestones or 2027-01-31, recorded as a
 the idle step and a later commit its test assertion, while five milestones are `done` in `docs/roadmap/_archive/`, so
 the count trigger passed with no record.
 
-This decision involves `CAP-GOV-spec-rules`, `CAP-DLV-spec-bundles`, `CAP-HARN-agent-guidance`.
+This decision involves `CAP-GOV-spec-rules`, `CAP-DLV-spec-bundles`, `CAP-DLV-backlog-and-milestones`.
 
 ---
 

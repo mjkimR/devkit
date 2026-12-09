@@ -1,4 +1,4 @@
-"""``devkit.hygiene`` extension: rejected proposals still in the base (01 §6.2, ``CAP-DLV-proposal-planning``).
+"""``devkit.hygiene`` extension: rejected proposals still in the base (``CAP-DLV-proposal-planning``).
 
 A rejection never writes ``status: rejected``: one base commit deletes the draft and keeps what is still useful, and
 the Planning branch is discarded unmerged (``CAP-DLV-proposal-planning`` rule 9). A ``rejected`` proposal on the base
@@ -74,10 +74,10 @@ def rejected_proposals(root: Path) -> list[AdvisoryError] | None:
                 f"{target} is rejected and still in the base",
                 target_files=[rel],
                 fix=f"Find the commit that set the status and its reason (git log -1 --format='%H %B' -S'status:"
-                f" rejected' -- {rel}), then apply the rejection procedure (sdd-proposal Gate rules) in one"
-                f" base commit: a rejection ADR when the rejection is lasting, feedback retirement, the prerequisite"
-                f" disposition, the revert of what the merged Planning branch changed outside {target} and the"
-                f" deletion of {target}",
+                f" rejected' -- {rel}), then apply the rejection procedure (the spec skill's"
+                f" references/proposal-rejection.md) in one base commit: a rejection ADR when the rejection is"
+                f" lasting, feedback retirement, the prerequisite disposition, the revert of what the merged"
+                f" Planning branch changed outside {target} and the deletion of {target}",
             )
         )
     return [*found, *milestone_members(root)] or None

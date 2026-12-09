@@ -24,6 +24,9 @@ def test_existing_sdd_boundaries_require_change_specific_formal_comparison() -> 
         assert all(role in text for role in ("design", "domain", "operations")), path
         assert "source identity" in text and "unaffected" in text, path
     sync = (BUNDLE / paths[-1]).read_text()
+    assert "[formal documents](references/formal-documents.md)" in sync
+    assert "modified` target" in sync
+    maintenance = (BUNDLE / "skills/spec-sync/references/formal-documents.md").read_text()
     for term in (
         "Rename/root move",
         "Split",
@@ -34,9 +37,8 @@ def test_existing_sdd_boundaries_require_change_specific_formal_comparison() -> 
         "ordinary",
         "historical prose",
         "source commit",
-        "modified` target",
     ):
-        assert term in sync
+        assert term in maintenance
 
 
 def test_entrypoint_guidance_consumes_eligibility_and_distinguishes_design_subject() -> None:

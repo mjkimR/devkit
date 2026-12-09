@@ -122,12 +122,10 @@ super().__init__(id="RULE-skill-document-size", ..., guide="guide.md", related=(
 
 A rule that reads files beyond its targets, such as one that scans the whole workspace or reads a configuration file,
 declares `inputs`: the workspace-relative patterns, in the `**` grammar of `[rules] exclude` (`match_path`), of every
-file whose content can change its findings. A run with explicit working-tree targets and a Git snapshot run
-(`check --staged`, `check --ci`) skip the rule when no candidate path matches one of them; a snapshot run's candidates
-include its deleted paths (`ADR-rules-run-scoping`). A candidate
-`.devkit/config.toml` or `.devkit/installation.json` keeps every rule, and a whole-workspace run without targets or
-snapshot changes evaluates every rule (Target scoping, `CAP-GOV-evaluation-lifecycle`). `None`, the default, means any
-file can affect the rule: it runs in every run. A rule that reports only its targets leaves `inputs` unset.
+file whose content can change its findings. Runs with explicit targets or a Git snapshot skip the rule when no
+candidate path matches one of them (Target scoping, `CAP-GOV-evaluation-lifecycle`; `ADR-rules-run-scoping`). `None`,
+the default, means any file can affect the rule: it runs in every run. A rule that reports only its targets leaves
+`inputs` unset.
 
 ```python
 super().__init__(id="RULE-architecture", ..., inputs=("**/*.py", "**/pyproject.toml", "**/bundle.toml",

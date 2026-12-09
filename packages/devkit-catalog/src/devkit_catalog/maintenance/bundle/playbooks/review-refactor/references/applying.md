@@ -57,6 +57,5 @@ Once the work item integrates or stops, update the run report's outcome with its
 - Route each approved removal as its own work item through the repository's normal development workflow, classified
   by its own criteria, with the contract and documentation updated; keep it apart from the batch's
   behavior-preserving work item and never route it as a refactor.
-- Exception: a compatibility path covered by the declared compatibility policy (no external consumer for that
-  package) is a behavior-preserving removal in the batch's work item; its change record still names the inputs no
-  longer accepted.
+- Exception: a compatibility-path removal that `criteria.md` §2 classifies as behavior-preserving stays in the batch's
+  work item; its change record still names the inputs no longer accepted.

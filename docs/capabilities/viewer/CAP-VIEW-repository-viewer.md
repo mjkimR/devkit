@@ -66,8 +66,7 @@ The dashboard listing reads candidate frontmatter through the closing YAML delim
   header.
 - `GET` only: every other method is `405 VIEWER_METHOD_NOT_ALLOWED`. No endpoint writes, commits or fetches.
 - **Approvals stay out**: the viewer records no gate decision, handoff choice or question answer
-  (`CAP-DLV-human-interaction`) and runs no integration operation (`CAP-INT-mcp-services`). Every
-  approval keeps its existing path.
+  (`CAP-DLV-human-interaction`) and runs no integration operation (`CAP-INT-mcp-services`).
 
 Any other path serves a file the bundled app lists, looked up by its decoded path (`/` is `index.html`); anything
 else is `404`, so no encoded `..` or absolute path reaches a file outside the bundle.
@@ -205,7 +204,7 @@ The document index serves Files, the Proposals and Specs tabs and the references
 
 The viewer does not repair stale source anchors, orphan artifacts or repository governance errors. Canonical aliases
 follow current identities; ordinary obsolete file paths remain unavailable rather than becoming alias redirects.
-Tree/blob APIs retain the existing byte, traversal and symlink guards for all formal roots.
+Tree/blob APIs apply their byte, traversal and symlink guards to every formal root.
 
 ## 5. Roadmap
 
@@ -236,9 +235,8 @@ Tree/blob APIs retain the existing byte, traversal and symlink guards for all fo
   One member per slug is displayed.
 
 Archived milestone discovery MUST work through the dashboard header listing and the roadmap's `tree`/`blob` reads,
-including post-load classification: done/dropped increase totalCount but not openCount. The roadmap reader uses
-shallow structural discovery through docs, direct package directories, their roadmap directories, each docs root's
-`_archive/roadmap/` and the legacy roadmap archive; it does not scan unrelated package document bodies. History/detail/deep
+including post-load classification: done/dropped increase totalCount but not openCount. The roadmap reader reads
+only the structural paths the Discovery rule lists; it does not scan unrelated package document bodies. History/detail/deep
 links retain archived paths; reopened active files return to root browsing. Checks: dashboard loading/extraction,
 roadmap and RoadmapView frontend tests; backend working-tree selective-header tests.
 

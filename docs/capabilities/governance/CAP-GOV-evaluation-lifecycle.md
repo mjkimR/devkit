@@ -42,7 +42,7 @@ Related: `CAP-GOV-rules-engine`, `CAP-GOV-rule-authoring`,
 Command synopsis, output and exit codes: [Rules Reference, CLI usage](../../development/reference/rules.md#cli-usage).
 
 - **Phases**:
-  - `linter`: relative Markdown links, the safety checks on explicit targets, and every rule declared in this phase. The Git snapshot gates evaluate this phase: `check --staged` (at commit time, the built-in `rules-check` gate of `CAP-GATE-commit-gates`) and `check --ci`.
+  - `linter`: relative Markdown links, the safety checks on explicit targets, and every rule declared in this phase. The Git snapshot gates evaluate this phase: `check --staged` (at commit time, the built-in `rules-check` gate of `devkit gate`, `CAP-GATE-commit-gates`) and `check --ci`.
   - `hygiene`: the non-change-scoped `linter` rules plus file length warnings, every rule declared in this phase, and every rule parked there by a project phase override.
 - **Hygiene extensions**: a whole-workspace `check --phase hygiene` (no targets, no snapshot) also calls every `devkit.hygiene` entry point of the installed packages, in sorted name order, as `extension(workspace_root)`, after the rules ran, and reports what they return on stderr with the run's notices: a string is a `HYGIENE_NOTICE`, an advisory keeps its code (an `ERROR` lowered to `WARNING`). They check repository state that is not a file rule, such as the stale `plan-*`/`dev-*` branches `devkit_agt.features.worktree` reports as `WORKTREE_STALE_BRANCH` warnings (`CAP-WT-task-worktrees`). An extension never fails the run: an exception or a malformed return value is a `HYGIENE_EXTENSION_FAILED` warning, and warnings change the exit code only under `--strict`. The `linter` phase, explicit targets, the Git snapshot gates (commit gate, CI) and `fix` never call them.
 - **Targets**: workspace-relative or absolute paths inside the workspace. A file named on the command line is checked as is, by every rule the run evaluates (also those that scan the workspace with `find_files`), even when Git ignores it (for example a workflow unit under `.devkit/transient/`) or it sits in a dependency or cache directory (`.venv/`, `node_modules/`). A directory expands recursively to its regular files with the same discovery as a whole-workspace scan: dependency and cache directories (`.git`, `.venv`, `node_modules`, ...), `.devkit/managed/` and `.devkit/overrides/`, and symlinks resolving outside the workspace are skipped, and inside a Git work tree only files Git does not ignore are listed (tracked plus untracked; names are compared in Unicode NFC, so a file whose on-disk name is decomposed, as macOS may store it, still matches Git's precomposed name). No targets means the whole workspace; a directory without present files checks no ordinary rule; change-scoped rules can still inspect tracked deletions selected by that directory. A target that is neither an existing file nor a directory inside the workspace, including a file or directory symlink that resolves outside it, and a file or directory inside `.devkit/managed/` or `.devkit/overrides/` (receipt-pinned copies rules never read), fails with `RULES_TARGET_INVALID` before any rule runs. Link repair still indexes every Markdown file in the workspace when checking selected files.
@@ -169,8 +169,8 @@ The metric is raw bytes, normally UTF-8 for Markdown, not characters, normalized
 
 ADR selection is a heuristic: repeated renames can produce two aliases without consolidation. It grants no editing
 or consolidation authority. `ADR-consolidated-record-budgets` records eligibility and rule-local selection;
-`ADR-byte-based-file-budgets` replaces its units and setting names. Hygiene phase, warning severity and extension
-filtering remain unchanged. Internal `None` disables the option; TOML has no null literal, so omit the key to disable it. Boolean, string,
+`ADR-byte-based-file-budgets` replaces its units and setting names. The rule keeps the hygiene phase, warning
+severity and extension filtering. Internal `None` disables the option; TOML has no null literal, so omit the key to disable it. Boolean, string,
 zero and negative configured values fail with `RULES_SETTINGS_INVALID`, the rule ID and exit 2.
 
 ## 6. Git Snapshot Gates
@@ -224,6 +224,6 @@ The built-in safety rules `RULE-secret-leak` and `RULE-clean-artifacts` ([catalo
    it MUST invalidate cached bytes and recapture all working changes. Each pass receives fresh immutable evidence;
    an initial nonrepairable notice does not survive a removed trigger. Test: autofix change-notice integration tests.
 
-Normal rules retain present-file targets and existing snapshot discovery. Change-scoped rules enumerate
+Normal rules keep present-file targets and the snapshot discovery of section 6. Change-scoped rules enumerate
 `RuleContext.changes`, including selected deletions. Direct library contexts without supplied/captured exact
-changes report an explicit omission. `ADR-change-scoped-rule-notices` records the added contract.
+changes report an explicit omission. `ADR-change-scoped-rule-notices` records this contract.

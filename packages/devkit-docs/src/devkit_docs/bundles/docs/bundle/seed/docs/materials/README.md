@@ -1,6 +1,6 @@
 # Reference and Research Materials
 
-A free-form repository to store **any reference materials** relevant to the project, such as research findings, technical spikes, external API specifications, article clippings, and benchmark results.
+Free-form store for **any reference material** relevant to the project, such as research findings, technical spikes, external API specifications, article clippings and benchmark results.
 
 ---
 
@@ -12,7 +12,7 @@ A free-form repository to store **any reference materials** relevant to the proj
 ---
 
 ## 2. Recommended Best Practices
-To help team members and AI agents easily understand why materials are kept here, the following lightweight guidelines are recommended:
+So readers and agents know why a material is kept, follow these recommendations:
 
 1. **Top Purpose Note (for Markdown files)**:
    - Add a 1-2 line note at the top of the file stating the collection purpose or source.

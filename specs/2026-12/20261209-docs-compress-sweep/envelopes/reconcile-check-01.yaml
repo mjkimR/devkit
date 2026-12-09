@@ -1,0 +1,39 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-09T00:54:11.843482Z'
+status: completed
+summary: 'reconcile-reviewer over 6901563f6..a793c4d2b: 70 targets verified, new capabilities, advisory text and ADR traces consistent; 2 P2 and 2 P3 record gaps.'
+findings:
+- issue: Two changed support files under docs/ are not reconcile.md targets
+  evidence: docs/development/reference/README.md; docs/development/reference/gate.md:162; reconcile.md targets
+  failure_condition: The record omits changed documentation updated for the split and the lost labels
+  suggested_action: Add both as modified targets
+  resolution: open
+  severity: P2
+- issue: formal_docs.domain gives a none reason that names an affected domain document
+  evidence: docs/domain/delivery/DOMAIN-feedback-lifecycle.md:33-49,74,114; docs/capabilities/harness/CAP-HARN-agent-guidance.md:267
+  failure_condition: Domain coverage reads unaffected while owner citations point to a moved policy
+  suggested_action: 'Use related_domains: [DOMAIN-feedback-lifecycle] and keep the deferred retargeting in the body'
+  resolution: open
+  severity: P2
+- issue: The Entrypoints section says no other entrypoint changed, but CAP-DLV-project-policy gained the spec-feedback skill
+  evidence: docs/capabilities/delivery/CAP-DLV-project-policy.md frontmatter entrypoints
+  failure_condition: The record misstates which entrypoints changed
+  suggested_action: Name the CAP-DLV-project-policy entrypoint in the Entrypoints section
+  resolution: open
+  severity: P3
+- issue: ARCH-05-1-containers lists only CAP-DOCS-document-model as the devkit-docs contract and is not in Deferred work
+  evidence: docs/architecture/ARCH-05-1-containers.md:128
+  failure_condition: A reader from the container view misses the new docs bundle contract owner
+  suggested_action: Add it to Deferred work (docs/architecture is outside the write scope)
+  resolution: open
+  severity: P3
+assumptions:
+- 'route: native reviewer subagent, Host -> worker -> reconcile-reviewer; snapshot unchanged'
+checks:
+  rules: PASS devkit rules check exit 0 at a793c4d2b
+diff_scope:
+  base: 6901563f608332600f6c0701d3a488837475460e
+  head: a793c4d2b9fdb392138c7c6960a352c94f2f1b74

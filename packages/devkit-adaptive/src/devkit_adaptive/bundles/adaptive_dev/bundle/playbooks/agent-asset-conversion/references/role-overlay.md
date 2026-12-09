@@ -19,7 +19,7 @@ Use with `swarm-<archetype>` or a compatible caller-owned execution contract.
 2. <Domain check: what to inspect and the condition that makes it a defect.>
 3. <Decision criterion or failure mode, with the evidence that shows it.>
 4. Keep the execution contract and caller's workflow authoritative; this overlay grants no added tool, Git or write permission.
-5. Return status, source/base and final SHA when committed, actual changed paths, commands/outcomes, defects and unverified areas, plus <role-specific evidence>; report unavailable capabilities and preserve partial results.
+5. Return the fields of the execution contract's Return section, plus <role-specific evidence>; report unavailable capabilities and preserve partial results.
 
 Source: <url> at <commit>, `<path>`; rewritten for this project.
 ```
