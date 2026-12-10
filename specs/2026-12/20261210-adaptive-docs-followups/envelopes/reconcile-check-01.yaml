@@ -1,0 +1,21 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T07:59:15.854191Z'
+status: completed
+summary: 'reconcile-reviewer (native nested subagent) found no findings at 139c2a817: CAP-DOCS-documentation-ownership rule 4 matches living-spec-writing steps 4-5; rules 31, 45 and proposal-planning formal-responsibility-impact hold; no reference, README or guide restates the moved facts. The later e9d28fd26 is a whitespace-only reflow of documents.md the worker verified (word stream identical; adaptive tests 44 passed).'
+findings: []
+assumptions:
+- 'Route: native isolated reviewer; snapshots before and after equal (48fe8a5e), HEAD unchanged.'
+- Feedback records in another unit's feedback/ directory are spec records, not Living Spec targets.
+unverified_areas:
+- Reviewer ran no test suites.
+checks:
+  rules: PASS devkit rules check --ci --base 0c3c8e0b8 errors=0 warnings=0
+  restatement_scan: PASS moved phrases only in owner and pointer files and historical materials
+  tests: SKIP not rerun by reviewer; worker reports PASS just test-affected 7944 passed at 72ff59bf889f78a48b43d624cbb9904d7178ae24
+diff_scope:
+  base: 0c3c8e0b8d0f58335671a8a7fc76a13aa1cef1a1
+  head: 139c2a8178e7f84447213524664116273497f799
+activity_effort: medium

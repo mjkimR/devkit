@@ -2,7 +2,7 @@
 id: SPEC-adaptive-docs-followups
 title: Move adaptive-only document facts to the docs bundle
 summary: Move the regeneration, shared-support and retirement-provenance facts into living-spec-writing so spec and adaptive-dev share one owner, confirm deletion of dropped planned documents, and stop docs test support from pinning adaptive-dev wording.
-status: in-progress
+status: completed
 created: 2026-12-10
 related_capabilities: [CAP-DOCS-documentation-ownership, CAP-DLV-adaptive-development]
 related_usecases: []
