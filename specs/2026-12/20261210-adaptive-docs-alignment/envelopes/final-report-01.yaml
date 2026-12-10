@@ -1,0 +1,17 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T07:42:33.112782Z'
+status: completed
+summary: adaptive-dev document guidance points to the docs bundle owners (living-spec-writing, decision-writing), the role-document supersession sentence is scoped, the entrypoint lookup is in the constitution, CAP-DLV rules 44-45 updated, ADR-area-rollup Confirmation repaired; documents.md 6373 -> 5578 bytes.
+findings: []
+assumptions:
+- Deletion of a dropped planned document is kept (ADR-adaptive-doc-first-direction clause 4); retire-only needs a superseding ADR (FB-retirement-pointer-decision-reading).
+checks:
+  tests: PASS just test-affected 201 passed (partial); e2e adaptive_dev 2/2
+  build: PASS just check (pyright) exit 0
+  lint: PASS just lint-check; devkit rules check --ci --base main; devkit sync --check; git diff --check
+diff_scope:
+  base: 659b8b6a0eb9f4ae4d26b0762decc3e8cb6a83cc
+  head: 9669c20bada6ff97e91da64227e976cb27d92875
