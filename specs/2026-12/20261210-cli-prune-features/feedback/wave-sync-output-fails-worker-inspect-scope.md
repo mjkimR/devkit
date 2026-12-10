@@ -8,7 +8,7 @@ target: devkit spec worker inspect, devkit spec wave check
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-10
 ---
 
@@ -36,3 +36,13 @@ created_at: 2026-12-10
 devkit spec wave check: (SPEC_WAVE_RESERVED_OUTPUT) T-04 boundary '.devkit/installation.json' intersects reserved '.devkit'
 devkit spec worker inspect: [CHANGED: .devkit/installation.json outside=yes] (SPEC_WORKER_SCOPE_OUTSIDE)
 ```
+
+## Disposition
+
+Resolved by `SPEC-worker-inspect-scope-add`: `devkit spec worker inspect` gains the additive `--scope-add <path>`
+input (source `host-added`), and the `spec-delegate` worker validation reference tells the Host to verify each
+orchestrator-owned sync output by its provenance checks, then pass it as `--scope-add` while keeping it off leaf
+`_Boundary:` declarations. The suggested automatic admission of handoff or summary sync paths was rejected by the
+user; the Host keeps the provenance checks. Verified by the worker inspection integration tests (additive scope,
+partial admission, input errors, not-run derivation) and the wave dispatch guidance test, which inspects a reserved
+receipt with `scope_add`.
