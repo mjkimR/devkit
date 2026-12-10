@@ -1,0 +1,39 @@
+kind: answer
+stage: direction-handoff
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-10T11:44:09.017207Z'
+status: completed
+summary: q1-q7 decided
+findings: []
+checks: {}
+answers_to: worker-01.yaml
+answers:
+- question: q1
+  choice: a
+  decision: B plus routing guidance stays; A is deferred and no follow-up draft is written now
+  by: user
+- question: q2
+  choice: a
+  decision: Host judges at classification with the rule ID in the session report; moves with deferred A
+  by: user
+- question: q3
+  choice: a
+  decision: A required code-reviewer pass covering the one rule's reconcile items; moves with deferred A
+  by: user
+- question: q4
+  choice: a
+  decision: Implementing one planned rule counts as the one delta; moves with deferred A
+  by: user
+- question: q5
+  choice: a
+  decision: B keeps a commit point after each independent reviewer return
+  by: user
+- question: q6
+  choice: a
+  decision: The plan.md and tasks.md merge is dropped
+  by: user
+- question: q7
+  choice: c
+  decision: No larger alternative in scope and no follow-up drafts, contracts-as-tests included
+  by: user
