@@ -54,6 +54,15 @@ devkit-docs (F) is forbidden.
 - Hooks, local config, compact logs, maintenance history, workflow records, worktree metadata, read sessions, facts
   memo and snapshots write outside the docs tree (targets read at call sites, resolvers not traced).
 
+- Other packages' rule fixers (all through `ctx.cache.write_text`, challenger round 1): devkit-docs
+  `governance/usecases/id_convention.py:868`, `document_reference.py:562,573` (indexed documents and quick
+  references; remark stores are skipped by `in_remark_store`), `spec_format.py:461` (kind directories,
+  `:336-351`), `traceability_link.py:177` (indexed documents); devkit-spec `spec_progress.py:75`,
+  `spec_lifecycle.py:101` (spec bundles) and `proposals/services/history.py:120` (handoff walk, remark stores
+  pruned). None selects a file under a remark store.
+- Path spelling: `cache.write_text` resolves symlinks (`cache.py:187-215`) and explicit targets keep their given
+  spelling (`cache.py:403-420,436-438`); the predicate must see the on-disk path.
+
 Conclusion: the markdown-link fix is the only devkit-agt writer that reaches a remark store.
 
 ## 4. Prior art

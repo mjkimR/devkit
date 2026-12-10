@@ -18,22 +18,18 @@ the remark-store predicate. Line numbers are at HEAD `20369a48c`.
 
 ### CAP-DOCS-volatile-remarks
 
-#### Rule drafts
+#### Rule changes
 
-4. **Authored-only resolution**: Replaces **Authored resolution**. A remark's body, its fields other than anchor
-   digests, `renewals` and the `SPEC-<slug>` form `renew` writes for a handed-off `PROP-<slug>`, its location and its
-   deletion (which resolves it) MUST change only by an authored change of its file committed by its author; among
-   devkit commands only `devkit docs remarks` writes remark files.
-
-On landing, Development gives the draft the name **Authored resolution** so `CAP-DOCS-volatile-remarks#authored-resolution`
-keeps its ID, and removes `[partial]`, the Limit sentence and the `Replaces` sentence.
+- **Authored resolution** (`CAP-DOCS-volatile-remarks#authored-resolution`, lines 134-138): on landing,
+  Development removes `[partial]` and the sentence "Limit: the `RULE-markdown-link` fix rewrites a broken relative link
+  in a remark file."; the rule text is otherwise unchanged and keeps its ID, so no rule draft is needed.
 
 #### Non-rule edits
 
 - Section 2 Out-of-Scope, "ID checks and rewrites of remark files" (lines 37-40): "`RULE-markdown-link` checks and
   fixes relative links in remark files as in every Markdown file" becomes "`RULE-markdown-link` checks relative
   links in remark files as in every Markdown file and reports a broken one as not fixable; its fix never rewrites a
-  file under a remark store" (D2).
+  file under a remark store; the change that breaks the link repairs it by hand" (D2).
 
 ## 2. Development reference
 

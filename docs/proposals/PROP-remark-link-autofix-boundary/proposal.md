@@ -51,25 +51,36 @@ Evidence: `materials/20261210-remark-link-autofix-boundary-evidence.md` (scouts 
 - **D1 (Q3, one writer)**: the `RULE-markdown-link` fix is the only devkit-agt writer that reaches a remark store.
   `relocate_links` writes only the files its caller passes, and its sole caller (the proposal handoff) already prunes
   remark stores (`SPEC-handoff-skips-remark-files`); generated artifacts write only declared paths, none under a
-  remark store. The change touches the markdown-link rule only; `relocate_links` stays unchanged.
+  remark store. The rule fixers of devkit-docs and devkit-spec are scoped to indexed documents, kind directories or
+  spec bundles and miss remark stores (evidence section 3). The change touches the markdown-link rule only;
+  `relocate_links` stays unchanged.
 - **D2 (Q2, report, never rewrite)**: a broken relative link in a file under a remark store stays an ERROR finding of
-  `RULE-markdown-link` with `fixable=False` (status `open`), and its remediation asks for an authored edit of the
-  remark, naming the unique candidate path when one exists; the fix leaves every file under a remark store
-  byte-identical. Check and fix use the same predicate (the fix today ignores the per-finding flag). Deciding driver:
+  `RULE-markdown-link` with `fixable=False` (status `open`), and its remediation asks for a hand edit of the remark
+  in the change that broke the link, naming the unique candidate path when one exists; the fix leaves every file
+  under a remark store byte-identical. Check and fix use the same predicate (the fix today ignores the per-finding
+  flag), applied to the on-disk workspace-relative path the fix would write, so a target spelled through a symlinked
+  directory or in another letter case is still recognized. Deciding driver:
   the proposal's design ("the check still reports their broken links") and the existing "report, no repair" state
   (`fixable=False`, used for `file:` links), which needs no new output field or severity. `devkit docs remarks` has
   no edit subcommand, so the remediation names the hand edit only. A remark file still counts as an existing link
-  target. Whole store: the predicate is `in_remark_store` (everything under `docs/remarks/` and
+  target. Who edits: "an authored change of its file committed by its author" in
+  `CAP-DOCS-volatile-remarks#authored-resolution` names the author of the change, not the remark's first author (the
+  rule contrasts authored changes with devkit commands, as `ADR-volatile-remark-store` does), so whoever commits the
+  breaking change, person or agent, repairs the remark link by hand. Whole store: the predicate is `in_remark_store` (everything under `docs/remarks/` and
   `docs/packages/<name>/remarks/`), as for the document index and the handoff walk.
 - **D3 (Q1, predicate home)**: devkit_docs stays the owner of the remark-store location rule (`ARCH-05-2-components`,
   `devkit_docs.features.remarks`); devkit-agt gains no package edge. Moving the rule into devkit-core or making
   devkit-agt its owner conflicts with that ownership and with devkit-core's "generic primitives" scope, so neither is
-  an option. The remaining choice is the open question `q1` (`Direction tradeoff: remark-store predicate home`):
-  (a) a devkit-agt copy of the path rule pinned by a parity test in devkit-docs, which may import devkit-agt, or
-  (b) a new entry-point group that devkit-agt reads and devkit-docs fills with `in_remark_store`.
-- **D4 (from `moonshot`, adopted)**: Development pins the outcome with a byte-identity test: a fix run over a
-  workspace with broken links in a root remark store and a namespace remark store leaves both files byte-identical
-  and reports each link as an open finding, while a broken link in an ordinary document is still fixed. It carries
+  an option. A typed `RULE-markdown-link` setting listing the store globs is out too: it is a third, user-editable
+  statement of the path rule. The remaining choice is the open question `q1` (`Direction tradeoff: remark-store
+  predicate home`): (a) a devkit-agt copy of the path rule in the public `devkit_agt.features.rules.services.builtins`
+  module (`markdown_link`), pinned by a parity test in devkit-docs that imports it, or (b) a new entry-point group
+  that devkit-agt reads and devkit-docs fills with `in_remark_store`.
+- **D4 (from `moonshot`, adopted)**: Development pins the outcome with a byte-identity test run through the rule
+  engine with fixing on: broken links in a root remark store and a namespace remark store, each with a unique-basename
+  repair candidate (without one the fix skips them today too), stay byte-identical and are reported `fixable=False`,
+  `fixed=False`, status `open` and blocking, while the same broken link in an ordinary document is fixed. A rule test
+  adds a case-variant target of a remark file. The engine test carries
   `@pytest.mark.contract("CAP-DOCS-volatile-remarks#authored-resolution")`.
 
 ### Change
@@ -86,10 +97,11 @@ Evidence: `materials/20261210-remark-link-autofix-boundary-evidence.md` (scouts 
 
 ### Risks
 
-- (a) keeps a second statement of the store path rule; the parity test catches a drift only on the cases it lists,
-  so it pins the root store, a namespace store, both trailing-slash shapes and near-miss paths.
-- (b) without devkit-docs installed no provider is registered and the fix rewrites as today; no remark store has an
-  owner then.
+- (a) keeps a second statement of the store path rule in devkit-agt; the parity test catches a drift only on the
+  cases it lists, so it pins the root store, a namespace store, both trailing-slash shapes and near-miss paths.
+  devkit-agt installed without devkit-docs also skips fixes under `docs/remarks/`, a path no other owner uses.
+- (b) adds a public entry-point group whose name `ARCH-05-2-components` keeps stable, and Development must define the
+  fix when a provider fails to load (proposed: report the load failure and skip no file, as without devkit-docs).
 
 ## 4. Lifecycle & Retirement Criteria
 
