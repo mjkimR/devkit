@@ -89,6 +89,7 @@ def test_response_style_has_one_bounded_guidance_pointer() -> None:
 
 SWEEP = (
     "SKILL.md",
+    "references/cli-surface.md",
     "references/refactor.md",
     "references/performance.md",
     "references/tests.md",

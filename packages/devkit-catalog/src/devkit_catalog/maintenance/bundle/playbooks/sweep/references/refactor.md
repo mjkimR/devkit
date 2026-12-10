@@ -1,7 +1,7 @@
 # Refactor checklist
 
-Find maintenance cost in code, agent guidance and CLI commands that agree with their contract; consolidation and
-reduction come first. A question becomes a finding only with a location and a named cost.
+Find maintenance cost in code and agent guidance that agree with their contract; consolidation and reduction come
+first. A question becomes a finding only with a location and a named cost.
 
 ## 1. Review questions
 
@@ -18,6 +18,16 @@ reduction come first. A question becomes a finding only with a location and a na
 - Unused parameters and flags: does no caller vary a parameter, or does a boolean switch between two behaviors?
 - Purposeless guards: does a catch-all handler, silent fallback or validation guard an unreachable state?
 
+Unused code: if the repository already configures a dead-code tool (vulture, knip, `staticcheck`, `cargo udeps`), run
+it first and install none. If it reports live code, check its configuration (entry points, plugins, dynamic imports)
+and record a gap there as a configuration finding. Without a tool, count references of each candidate over the whole
+tracked tree. Record each candidate with a confidence tier:
+
+- 100: unreachable code after `return`, `raise` or `exit`; unused locals and imports.
+- 90: unused imports of modules with import-time side effects; unused dependencies.
+- 60: unused functions, classes, methods, attributes, exports and parameters, or a flag set from configuration; it
+  needs the reachability evidence of section 4 before it becomes a finding.
+
 ### Guidance (skills, playbooks, agent guides, instructions)
 
 - Derivable: can the agent derive it from the repository (overviews, directory trees, standard conventions, README)?
@@ -26,16 +36,6 @@ reduction come first. A question becomes a finding only with a location and a na
 - Obsolete: does a carve-out name removed code, a retired command or a temporary state?
 - Always loaded: does content every turn loads serve only some tasks?
 - Keep constraints, criteria and examples the agent cannot infer unless a ground of section 3 holds.
-
-### CLI
-
-- Overlap: do two commands or options serve one purpose, or does a catch-all default hide one?
-- Unneeded: is a command or option unused by documented workflows and callers?
-- Fragmented: does one goal need several commands in a fixed sequence?
-- Naming: do the same concepts use different flag names or ordering across commands?
-- Output volume: does a frequent command echo its inputs, repeat text or print what its files hold? Name the bytes
-  each run adds.
-- Help: does help text match behavior and lead with common usage?
 
 ## 2. Consolidation
 

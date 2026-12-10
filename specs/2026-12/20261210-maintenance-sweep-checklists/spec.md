@@ -2,7 +2,7 @@
 id: SPEC-maintenance-sweep-checklists
 title: Extend the maintenance sweep checklists
 summary: Add a CLI surface checklist and strengthen the tests, performance, refactor and docs-drift checklists and the sweep router, raising the sweep size cap to 36 KiB.
-status: planned
+status: in-progress
 created: 2026-12-10
 related_capabilities:
   - CAP-DLV-maintenance-sweep

@@ -1,7 +1,7 @@
 ---
 id: UC-run-a-maintenance-sweep
 title: Run a Maintenance Sweep
-summary: "A developer has an AI coding agent sweep selected areas of a repository (refactor, performance, tests, docs drift) by checklist, decides the verified findings in one round and gets the agreed ones routed into the repository's development workflow."
+summary: "A developer has an AI coding agent sweep selected areas of a repository (CLI surface, refactor, performance, tests, docs drift) by checklist, decides the verified findings in one round and gets the agreed ones routed into the repository's development workflow."
 area: governance
 primary_actor: Developer
 supporting_actors:
@@ -29,8 +29,8 @@ created_at: 2026-12-10
 ## 2. Main Success Scenario
 
 1. The developer invokes the sweep, which loads on demand (`CAP-DIST-context-and-playbooks`).
-2. The agent asks for the areas and scope the invocation did not name and records the intake
-   (`CAP-DLV-maintenance-sweep`).
+2. The agent detects which areas apply to the repository, asks for the areas and scope the invocation did not name
+   and records the intake with its baseline check (`CAP-DLV-maintenance-sweep`).
 3. For each selected area in order, the agent reads its checklist, finds candidates, verifies each at its cited
    location and classifies the survivors by priority (`CAP-DLV-maintenance-sweep`).
 4. The agent presents every finding in one decision round, `P1` first; the developer decides each one

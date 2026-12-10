@@ -26,7 +26,18 @@ detection), never for what the repository holds.
   as between workers of one run; a per-worker name alone can collide across runs.
 - Report a missing required check as `not_run`; name the coverage an optional skip does not establish.
 
-## 3. Execution groups and ownership
+## 3. Timing baseline and markers
+
+- If the intake recorded `no tests`, run nothing: record the test files found and the missing command as a coverage
+  gap, and assess the suites by reading only.
+- After the resource inspection, run the selected suites once with the runner's slowest-tests report (pytest:
+  `pytest --durations=0 -rxXs`) and give finders that output; split setup, call and teardown, and read dominant setup
+  time as fixture cost.
+- List skip, xfail and focus markers (`rg -n 'mark\.(skip|xfail)|pytest\.skip\(|\.skip\(|\.only\('` or the
+  runner's equivalent) with the run's skip summary. Flag a committed focus marker, a skip without a reason, a skip
+  older than six months (`git blame`) and an xfail that now passes.
+
+## 4. Execution groups and ownership
 
 - Recommend frequent unit and integration iteration and selective E2E where needed to show changed behavior; never a
   blanket full-E2E policy.
@@ -40,16 +51,28 @@ detection), never for what the repository holds.
 - A pass applies only to its tested revision and selection: an ancestor's pass does not cover a descendant.
 - A proposed change to a required check, CI trigger or branch policy is its own contract-change finding.
 
-## 4. Findings
+## 5. Findings
 
 - One finding per concrete problem, with its observed boundary or resource and its validation.
 - A test that asserts nothing the code under test decides, or passes with the behavior removed, is `P1`.
+- Check each selected test against these smells:
+  - waits: a fixed sleep or timeout instead of waiting on a condition;
+  - isolation: order dependence, shared mutable state, a real clock, timezone or unseeded randomness, a live external
+    service, or a resource left open after teardown;
+  - setup: one general fixture where each test needs a slice, or copy-pasted cases that one parametrized test holds;
+  - assertions: none, existence only (`is not None`, a non-empty length), a broad exception type, one that never runs
+    (an un-awaited async expectation, an assertion inside `try`/`except: pass`), an expected value computed by the code
+    under test, or many unexplained asserts in one test;
+  - mocks: asserting that a mock was called instead of what the code produced, a mock without a spec, or patching
+    below the system boundary;
+  - target: pinning exact messages or private structure, exercising the framework instead of the project's code, or
+    a test-only method or flag in production code.
 - A long suite is no permission to remove coverage; keep benchmark and stress work where its contract puts it.
 - Claim no speedup or default change without comparable measurements: same revision, lockfile, environment and
   selected tests, with node IDs, outcomes, skips and cleanup compared, not only counts. Report Host blocking
   separately from run count, native duration, setup and resource contention; otherwise keep the current settings.
 
-## 5. Pytest
+## 6. Pytest
 
 Read this section when the consumer uses pytest and runner configuration or concurrency is in scope; assess other
 runners with their native commands.

@@ -46,9 +46,23 @@ Confirm every profiled share unprofiled before it becomes a finding; drop one be
 
 ## 3. Candidates
 
+Read the code in the selected operations for these candidates; small test fixtures hide most of them:
+
+- Per-call construction: an HTTP client, database engine or pool, or a compiled pattern built inside a function or
+  loop instead of once; class-level or injected instances are fine.
+- Missing timeouts: outbound HTTP calls, subprocesses or waits with no timeout, and retries with no cap or backoff.
+- Quadratic membership: a list membership test (`x in items`, `.includes(`) inside a loop over another collection;
+  a set or dict built once removes it.
+- N+1: a query or remote call inside a loop body, lazy-loaded relations in list views and serializers, or per-item
+  calls where a batch call exists. Its finding requires the counted queries or calls for a named input size, or
+  `not countable` with the reason.
+- Startup imports: heavy top-level imports or setup that only some commands need; measure with an import-time trace
+  (`python -X importtime`) or a no-op run (`--help`).
+
 Record per finding: mechanism of the cost (repeated work, per-item system calls, subprocesses, allocation, slower
-algorithm), measured share and state, proposed change, expected saving labelled as an estimate, risk (inputs or
-states where new code could differ), classification and planned differential inputs.
+algorithm), measurement (the section 1 result with its state, a counted total, or `not countable` with the reason),
+proposed change, expected saving labelled as an estimate, risk (inputs or states where new code could differ),
+classification and planned differential inputs. A `not countable` finding claims no saving.
 
 - Prefer removing repeated work (one scan, a memo within one run, fewer processes) over micro-optimizing one call.
 - Propose keep, with the reason, for a measured cost no change can remove.

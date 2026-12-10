@@ -1,7 +1,7 @@
 ---
 id: CAP-DLV-maintenance-sweep
 title: Maintenance Sweep
-summary: "An explicitly invoked or confirmed maintenance playbook sweeps user-selected areas (refactor, performance, tests, docs drift) by checklist, decides evidenced findings with the user in one round and routes agreed findings through the repository's development workflow."
+summary: "An explicitly invoked or confirmed maintenance playbook sweeps user-selected areas (CLI surface, refactor, performance, tests, docs drift) by checklist, decides evidenced findings with the user in one round and routes agreed findings through the repository's development workflow."
 area: delivery
 status: active
 usecases:
@@ -17,8 +17,8 @@ created_at: 2026-12-10
 
 The opt-in `maintenance` catalog bundle supplies one directory-form playbook, `sweep` (`CAP-DIST-content-packages`):
 `SKILL.md` is a router holding the entry gate, the area run order, the finding format, the single decision round and
-the report, and `references/refactor.md`, `references/performance.md`, `references/tests.md` and
-`references/docs-drift.md` hold one checklist per area. Explicit invocation through `devkit-playbook`, exact
+the report, and `references/cli-surface.md`, `references/refactor.md`, `references/performance.md`,
+`references/tests.md` and `references/docs-drift.md` hold one checklist per area. Explicit invocation through `devkit-playbook`, exact
 `devkit playbook get maintenance/sweep` or the user's confirmation of a `spec` intake offer loads it on demand
 (`CAP-DIST-context-and-playbooks`). The sweep finds and decides; the repository's own development workflow applies
 (`ADR-maintenance-sweep`). It complements per-feature `spec-sync` with periodic, user-decided drift review
@@ -27,8 +27,8 @@ review only unless they name a check.
 
 ## 2. Scope & Boundary
 
-- **In-Scope**: checklist review of user-selected roots for refactoring (code, guidance, CLI), measured performance
-  cost, test-suite arrangement and documentation drift; verification of each finding at its location; priorities;
+- **In-Scope**: checklist review of user-selected roots for the command-line surface, refactoring (code, guidance),
+  measured performance cost, test-suite arrangement and documentation drift; verification of each finding at its location; priorities;
   one decision round; routing of agreed findings; a local run report.
 - **Out-of-Scope**: applying changes, branching, review and integration (the repository's development workflow,
   `CAP-DLV-delivery-workflows` where the spec bundle is installed); a scheduler, trigger or run history; weekly
@@ -38,7 +38,7 @@ review only unless they name a check.
 ## 3. Business Rules & Policies
 
 1. **One sweep playbook**: The `maintenance` bundle MUST declare exactly one asset, the playbook `sweep`, with no
-   named preset; selection with its default `all` MUST deploy `SKILL.md` and its four references.
+   named preset; selection with its default `all` MUST deploy `SKILL.md` and its five references.
    Test: `packages/devkit-catalog/tests/integration/bundles/test_bundles.py`.
 2. **Entry**: The playbook MUST run only when the user invoked or confirmed it, and selection and retrieval MUST NOT
    execute it; invocation, a scheduled trigger or a clean check MUST NOT authorize a change, and WHEN no user answers
@@ -69,14 +69,19 @@ review only unless they name a check.
    WHERE they are installed, it MUST read a `[planned]` rule or `status: planned` document as direction, report one the
    implementation already shows as a stale marker, and read a rule without a collected test as neither a mismatch nor
    a coverage gap.
-10. **Compact and self-contained**: The playbook's files MUST total at most 25600 bytes, each at most 12288 bytes,
+10. **Compact and self-contained**: The playbook's files MUST total at most 36864 bytes, each at most 12288 bytes,
     cite no repository document ID, and link every reference from `SKILL.md` with its read condition.
+    Test: `packages/devkit-catalog/tests/integration/bundles/test_sweep_playbook.py`.
+11. **CLI surface**: WHEN the CLI surface area proposes removing a command, the agent MUST have searched its usage by
+    qualified command path and checked every usage evidence class, MUST propose it only for a command rated Low with
+    every class clean, MUST present it as a contract change, and MUST ask a separate explicit confirmation for a
+    command with no usage data.
     Test: `packages/devkit-catalog/tests/integration/bundles/test_sweep_playbook.py`.
 
 ## 4. Interfaces & Data Contracts
 
 - Select with `devkit add maintenance` (preset `all`); retrieve with `devkit playbook get maintenance/sweep`.
-- Areas: refactor (surfaces `code`, `guidance`, `cli`), performance, tests, docs drift, run in that order.
+- Areas: CLI surface, refactor (surfaces `code`, `guidance`), performance, tests, docs drift, run in that order.
 - The report is an ordinary local Markdown file under the owning unit's materials or the repository's materials
   location: intake (run ID, repository identity, revision, dirty state, areas, scope), coverage per area, findings
   with priority, decision and provenance, follow-ups, counts, and the outcome `stopped at decision round`, `routed` or

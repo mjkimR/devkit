@@ -1,6 +1,6 @@
 ---
 name: sweep
-description: Manually run a maintenance sweep over user-selected areas (refactor, performance, tests, docs drift) that finds, verifies and prioritizes evidenced findings by checklist, decides them with the user in one round and routes agreed findings through the repository's development workflow.
+description: Manually run a maintenance sweep over user-selected areas (CLI surface, refactor, performance, tests, docs drift) that finds, verifies and prioritizes evidenced findings by checklist, decides them with the user in one round and routes agreed findings through the repository's development workflow.
 ---
 
 # Maintenance sweep
@@ -25,14 +25,20 @@ with nothing applied.
 
 ## 1. Start
 
-1. Ask in one message for what the invocation text has not answered, and wait:
-   - areas, multi-select with no default: refactor (surfaces `code`, `guidance`, `cli`), performance, tests, docs
-     drift;
-   - scope per area: roots, contract IDs or operations, or changes since a commit.
-2. Read the agent guide, README and task runner for the check commands and the development workflow.
-3. Record the intake: run ID, repository identity, HEAD, `git status --short` as the pre-existing dirty set, prior
-   sweep reports and the report destination (the owning work unit's materials, else the repository's materials
-   location, as an ordinary local file).
+1. Read the agent guide, README and task runner for the check commands and the development workflow, and detect
+   which areas apply: CLI surface only when the repository declares a CLI entry point (pyproject
+   `[project.scripts]`, package.json `bin`, Cargo `[[bin]]`, a framework command registration), tests only when it
+   holds tests. If an area's fit is unclear, include that question in step 2.
+2. Ask in one message for what the invocation text and step 1 have not answered, and wait:
+   - areas, multi-select with no default, among those that apply: CLI surface, refactor (surfaces `code`,
+     `guidance`), performance, tests, docs drift;
+   - scope per area: roots, contract IDs or operations, or changes since a commit;
+   - the test command, if the repository documents none; with none, record `no tests` and skip every test run and
+     comparison.
+3. Record the intake: run ID, repository identity, HEAD, `git status --short` as the pre-existing dirty set, the
+   baseline check command and its result (counts, failing test IDs, wall time) or `no tests`, prior sweep reports
+   and the report destination (the owning work unit's materials, else the repository's materials location, as an
+   ordinary local file). Leave a check with an unknown resource boundary unexecuted and record it as `not_run`.
 
 ## 2. Areas
 
@@ -41,6 +47,7 @@ areas' references, and pass each to the subagents working that area.
 
 | Area | Reference | Read when |
 | --- | --- | --- |
+| CLI surface | `references/cli-surface.md` | before enumerating commands |
 | Refactor | `references/refactor.md` | before its find step |
 | Performance | `references/performance.md` | before the first timed run |
 | Tests | `references/tests.md` | before running or collecting any test |
@@ -49,10 +56,13 @@ areas' references, and pass each to the subagents working that area.
 Per area:
 
 1. Find: list candidates against the reference's checklist. If the host supports subagents, split the scope into
-   path batches with read-only finders; you keep the plan, classification and decisions.
+   path batches with read-only finders; you keep the plan, classification and decisions. If an area ran in more
+   than one batch, run one cross-batch finder over every batch's findings for what no batch could see: duplicated
+   behavior, overlaps and contradictions across batches.
 2. Verify: check each candidate at its cited location; re-run any verification, reachability or measurement command
-   a finder reports, and drop a claim you cannot confirm. Count a root as covered only when the finder lists what it
-   read; otherwise record a coverage gap.
+   a finder reports, and drop a claim you cannot confirm. Search a symbol or command by its qualified name or path; a
+   bare word (`list`, `status`) matches unrelated code and proves nothing. Count a root as covered only when the
+   finder lists what it read; otherwise record a coverage gap.
 3. Classify: give each surviving finding a priority and a proposed disposition (section 4).
 
 ## 3. Finding format
@@ -114,5 +124,5 @@ Recheck HEAD and dirty paths, then write the report:
 - Outcome: `stopped at decision round`, `routed` or `partially routed`, with each work item's destination.
 
 Open the report with the verified counts (`P1: 0, P2: 4`); zero `P1` means no further sweep is needed, not that
-pending decisions are done. Claim an area complete only with no pending decision and every agreed finding routed; name
+pending decisions are done, and chasing `P2` to zero invites over-cleanup. Claim an area complete only with no pending decision and every agreed finding routed; name
 the coverage and gaps of a zero-finding area, and never claim more than the swept scope.
