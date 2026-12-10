@@ -2,7 +2,7 @@
 id: PROP-lighter-spec-pipeline
 title: Relax spec pipeline constraints
 summary: "Relax spec-pipeline guidance and checks that constrain work without protecting an invariant, and commit workflow records once per actor turn, keeping every stage, gate and Hard Invariant."
-status: reviewing                       # draft | reviewing | accepted
+status: accepted                       # draft | reviewing | accepted
 created_at: 2026-12-10
 target_area: delivery/
 priority: high                        # critical | high | medium | low
