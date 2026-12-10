@@ -1,0 +1,20 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T01:08:31.039900Z'
+status: completed
+summary: 'Development turn from specify to final change report: spec/plan/tasks written; RULE-markdown-link check reports broken remark-store links as open (fixable=False, authored-edit remediation naming the unique candidate) and its fix leaves those files byte-identical, judged on the resolved on-disk path; devkit-docs parity test pins the path-rule copy to in_remark_store; CAP-DOCS-volatile-remarks, rules.md row and guide.md updated. Next: Host integration (integrate stage, lint-ci-clean). No sync outputs, no scope extensions.'
+findings: []
+assumptions:
+- 'Before/after: the spec names no measured baseline; the outcome is behavioral, measured as Red (4 new rule tests failing on the pre-change rule at 8910ffb83) then Green (all passing).'
+- The rule imports the same-feature private helper devkit_agt.features.rules.services.targets._on_disk for on-disk spelling instead of duplicating it (plan section 2).
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected mode=partial 5656 passed; markdown_link rule tests + parity test 34 passed
+  lint: PASS ruff; pyright 0 errors; devkit rules check --ci --base main 0 errors
+  build: PASS devkit generated check stale=0; devkit sync --check OK
+diff_scope:
+  base: 6046d973fa274ece7eaa9c485c9b781c8d6c5fdb
+  head: 2c5007f67cc43f268b19d770459706ae19c8edbd
+activity_effort: low

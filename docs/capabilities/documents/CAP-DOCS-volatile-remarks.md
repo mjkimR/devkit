@@ -37,7 +37,8 @@ The `devkit docs area --with-remarks` layer reads the same store (`CAP-DOCS-docu
   - ID checks and rewrites of remark files. Scope Excluded: remark files are no documents and no quick references, so
     `RULE-document-reference` and the date- and number-based reference check of `RULE-id-convention` skip the remark
     stores, so no ID rule rewrites them; a remark's IDs surface only as its signals. `RULE-markdown-link` checks
-    and fixes relative links in remark files as in every Markdown file.
+    relative links in remark files as in every Markdown file and reports a broken one as not fixable; its fix never
+    rewrites a file under a remark store; the change that breaks the link repairs it by hand.
   - Automatic resolution, a review-sheet scrub and an apply of edited remarks. Scope Excluded: no command resolves,
     scrubs or bulk-edits remarks; a remark changes only by an authored change of its file
     (`CAP-DOCS-volatile-remarks#authored-resolution`). No owner is assigned. When to Reconsider: when a scrub over
@@ -131,11 +132,10 @@ The `devkit docs area --with-remarks` layer reads the same store (`CAP-DOCS-docu
    handed off MUST resolve, when read, to the only `SPEC-<slug>` by the same mapping `RULE-document-reference` applies.
 3. **Signals never block**: signals MUST NOT change any exit code, also under `--strict`, and MUST NOT modify, move or
    delete a remark.
-4. **Authored resolution**: [partial] a remark's body, its fields other than anchor digests, `renewals` and the `SPEC-<slug>`
+4. **Authored resolution**: a remark's body, its fields other than anchor digests, `renewals` and the `SPEC-<slug>`
    form `renew` writes for a handed-off `PROP-<slug>`, its location and its deletion (which resolves it) MUST change
    only by an authored change of its file committed by its author; among devkit commands only
-   `devkit docs remarks` writes remark files. Limit: the `RULE-markdown-link` fix rewrites a broken relative link in a
-   remark file.
+   `devkit docs remarks` writes remark files.
 5. **Remark hygiene**: devkit-docs MUST register the `devkit.hygiene` extension `docs-remarks`
    (`CAP-GOV-evaluation-lifecycle`), which reports one `REMARK_SIGNAL` notice per signal of every remark, its `[FIX]`
    specific to the signal, and one `REMARK_INVALID` warning per invalid remark file; `REMARK_SIGNAL` notices come
