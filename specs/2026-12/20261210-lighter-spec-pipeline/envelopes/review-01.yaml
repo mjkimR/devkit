@@ -1,0 +1,34 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T12:58:38.714606Z'
+status: completed
+summary: 'REVISE: AC-01..AC-13 met and Hard Invariants hold; one P2 on the Planning sweep after a FAIL envelope and two P3 on fix wording and a test marker.'
+findings:
+- issue: After a Planning run whose feedback envelope recorded swept=FAIL, the guidance forbids the next fully covered run with no observation from writing a feedback envelope, so the FAIL envelope stays deciding and collect-feedback never passes.
+  evidence: spec-feedback/references/sweep.md Planning run coverage; CAP-DLV-delivery-workflows proposal collect-feedback paragraph; CAP-DLV-project-policy Planning sweep paragraph; sdd-proposal.md Planning feedback; planning.md step 6. The exit envelope-check-pass(feedback swept) reads only the deciding feedback envelope.
+  failure_condition: Run N writes feedback-NN swept=FAIL; run N+1 sweeps fully with no observation and writes only the worker check; collect-feedback stays unmet and plan-accept is blocked.
+  resolution: open
+  severity: P2
+- issue: The fix docstring and the rule guide claim every other character is kept, but a YAML tag or unreferenced anchor on the rewritten value is dropped.
+  evidence: 'reconcile_contract.py module docstring and the start_mark to end_mark replacement; rules/reconcile_contract/guide.md section 3; probe: ''file: !!str ./docs/a.md'' becomes ''file: docs/a.md''.'
+  failure_condition: A target value carrying a tag or unreferenced anchor loses it on fix while the documentation promises byte preservation.
+  resolution: open
+  severity: P3
+- issue: The AC-02 Planning sweep test carries the contract marker of the commit-cadence rule instead of the rule owning the Planning sweep.
+  evidence: test_feedback_guidance.py test_later_planning_run_without_observation_records_its_sweep_on_the_worker_envelope is marked CAP-DLV-delivery-workflows#record-commits-per-actor-turn.
+  failure_condition: Contract evidence reports Rule 18 covered by a Planning sweep test.
+  resolution: open
+  severity: P3
+assumptions:
+- 'route: native generic reviewer subagent carrying the code-reviewer role file; snapshot pair equal 358e3a37f'
+unverified_areas:
+- end-to-end rules fix CLI cycle on a real workspace
+- semantic quality of the three ADRs beyond pointers and reference repairs
+checks:
+  tests: PASS caller results reused; 9 fix() edge-case probes
+diff_scope:
+  base: fffac426c6c57421c99bea07f33dd295d6e42575
+  head: af6415b85e2925441208be68a89710d7338911b3
+activity_effort: medium
