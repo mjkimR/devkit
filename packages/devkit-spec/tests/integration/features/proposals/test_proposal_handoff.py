@@ -844,6 +844,29 @@ def test_leaves_completed_bundles_alone(workspace: Path, write: Write) -> None:
     ]
 
 
+@pytest.mark.contract("CAP-DOCS-volatile-remarks#authored-resolution", "CAP-DLV-proposal-handoff#rewriting")
+def test_leaves_remark_files_byte_identical(workspace: Path, write: Write) -> None:
+    """``SPEC-handoff-skips-remark-files`` AC-01, AC-02: only authored edits and ``devkit docs remarks`` change a
+    remark, so the handoff rewrites neither its IDs nor its links; other documents are rewritten as before."""
+    accept(_new(workspace, "noted"))
+    body = "---\nkind: caveat\ntargets: [PROP-noted]\n---\nSee [PROP-noted] and [it]({link}).\n"
+    remarks = {
+        "docs/remarks/alpha/noted-caveat.md": body.format(link="../../proposals/PROP-noted/proposal.md"),
+        "docs/packages/pkg/remarks/beta/noted-hint.md": body.format(link="../../../../proposals/PROP-noted/proposal.md"),
+    }
+    for path, text in remarks.items():
+        write(path, text)
+    write("docs/consumer.md", "# Consumer\n[PROP-noted]\n")
+
+    result = handoff_proposal(workspace, "noted", today=TODAY)
+
+    for path, text in remarks.items():
+        assert (workspace / path).read_bytes() == text.encode("utf-8")
+    assert not [r.path for r in result.rewritten if "/remarks/" in r.path]
+    assert not [u.path for u in result.unresolved if "/remarks/" in u.path]
+    assert "`SPEC-noted`" in (workspace / "docs/consumer.md").read_text(encoding="utf-8")
+
+
 def _frontmatter_keys(text: str) -> list[str]:
     data = parse(text).data
     assert data is not None
