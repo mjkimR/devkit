@@ -1,4 +1,7 @@
-"""The `maintenance/sweep` playbook: one router with four checklist references (SPEC-maintenance-sweep)."""
+"""The `maintenance/sweep` playbook: one router with five checklist references.
+
+SPEC-maintenance-sweep, extended by SPEC-maintenance-sweep-checklists.
+"""
 
 import re
 from pathlib import Path
@@ -9,7 +12,13 @@ from distsupport.guidance import assert_rule
 
 ROOT = Path(__file__).parents[3] / "src/devkit_catalog/maintenance/bundle/playbooks/sweep"
 SWEEP = bundle_reader(ROOT)
-REFERENCES = ("references/refactor.md", "references/performance.md", "references/tests.md", "references/docs-drift.md")
+REFERENCES = (
+    "references/cli-surface.md",
+    "references/refactor.md",
+    "references/performance.md",
+    "references/tests.md",
+    "references/docs-drift.md",
+)
 
 
 def _description() -> str:
@@ -19,7 +28,16 @@ def _description() -> str:
 
 @pytest.mark.contract("CAP-DLV-maintenance-sweep#entry")
 def test_router_states_the_entry_gate_once() -> None:  # AC-02
-    assert_rule(_description(), "maintenance sweep", "user-selected", "refactor", "performance", "tests", "docs drift")
+    assert_rule(
+        _description(),
+        "maintenance sweep",
+        "user-selected",
+        "cli surface",
+        "refactor",
+        "performance",
+        "tests",
+        "docs drift",
+    )
     skill = SWEEP.raw("SKILL.md")
     assert_rule(skill, "only when", "invoked or confirmed", "`devkit playbook get maintenance/sweep`")
     assert_rule(skill, "invocation", "scheduled trigger", "clean check", "authorize no change")
@@ -48,6 +66,36 @@ def test_router_holds_order_routing_findings_and_one_decision_round() -> None:  
     assert_rule(skill, "recheck head and dirty paths")
 
 
+def test_router_detects_areas_and_records_the_baseline() -> None:  # SPEC-maintenance-sweep-checklists AC-01
+    skill = SWEEP.raw("SKILL.md")
+    assert_rule(skill, "detect", "which areas apply", "cli entry point", "`[project.scripts]`", "unclear")
+    assert_rule(skill, "test command", "documents none", "`no tests`")
+    assert_rule(skill, "baseline check command and its result", "failing test ids")
+    assert_rule(skill, "more than one batch", "one cross-batch finder")
+    assert_rule(skill, "qualified name or path", "bare word", "proves nothing")
+    assert_rule(skill, "chasing `p2` to zero invites over-cleanup")
+    assert_rule(skill, "ai origin and line count are never findings")
+
+
+@pytest.mark.contract("CAP-DLV-maintenance-sweep#cli-surface")
+def test_cli_surface_checklist_rates_commands_by_usage_evidence() -> None:  # SPEC-maintenance-sweep-checklists AC-02
+    raw = SWEEP.raw("references/cli-surface.md")
+    assert_rule(raw, "`[project.scripts]`", "full tree")
+    assert_rule(raw, "`--help`")
+    assert_rule(raw, "full command path", "never by its last word")
+    assert_rule(raw, "qualified command path", "handler symbol", "never a bare word")
+    classes = raw.split("A command with no usage can still be needed.", 1)[1].split("## 4.", 1)[0]
+    assert len(re.findall(r"^\d+\. ", classes, flags=re.MULTILINE)) >= 6
+    assert_rule(raw, "low", "removal candidate only with every evidence class clean")
+    assert_rule(raw, '"no usage data"', "own explicit confirmation")
+    assert_rule(raw, "removal", "contract change")
+    assert_rule(raw, "usage error (exit code 2)")
+    assert_rule(raw, "replacement runs")
+    for question in ("Overlap:", "Fragmented:", "Naming:", "Output volume:", "Help:"):
+        assert question in raw
+    assert "### CLI" not in SWEEP.raw("references/refactor.md")
+
+
 @pytest.mark.contract("CAP-DLV-maintenance-sweep#route-through-the-development-workflow")
 def test_agreed_findings_go_through_the_development_workflow() -> None:  # AC-03
     assert_rule(SWEEP.raw("SKILL.md"), "agreed findings", "repository's normal development workflow", "`/spec`")
@@ -67,8 +115,12 @@ def test_agreed_findings_go_through_the_development_workflow() -> None:  # AC-03
 @pytest.mark.contract("CAP-DLV-maintenance-sweep#area-checklists")
 def test_refactor_checklist_keeps_review_criteria() -> None:  # AC-04
     raw = SWEEP.raw("references/refactor.md")
-    for heading in ("### Code", "### Guidance", "### CLI"):
+    for heading in ("### Code", "### Guidance"):
         assert heading in raw
+    assert_rule(raw, "dead-code tool", "run it first", "install none")  # SPEC-maintenance-sweep-checklists AC-05
+    for tier in ("- 100:", "- 90:", "- 60:"):
+        assert tier in raw
+    assert_rule(raw, "- 60:", "reachability evidence")
     assert_rule(raw, "at least two current callers")
     for ground in ("Derivable", "Duplicated", "Enforced", "Shown unnecessary"):
         assert_rule(raw, ground)
@@ -89,6 +141,13 @@ def test_performance_checklist_keeps_the_measurement_protocol() -> None:  # AC-0
     assert_rule(raw, "behavior-preserving", "persisted formats")
     assert_rule(raw, "contract change", "removed option")
     assert_rule(raw, "differential comparison", "symbolic link loops")
+    # SPEC-maintenance-sweep-checklists AC-04
+    assert_rule(raw, "per-call construction", "client")
+    assert_rule(raw, "missing timeouts")
+    assert_rule(raw, "quadratic membership")
+    assert_rule(raw, "n+1", "requires the counted queries or calls", "`not countable`")
+    assert_rule(raw, "startup imports", "import-time trace")
+    assert_rule(raw, "record per finding", "measurement (")
 
 
 @pytest.mark.contract("CAP-DLV-maintenance-sweep#native-test-checks")
@@ -99,6 +158,12 @@ def test_tests_checklist_keeps_assessment_criteria() -> None:  # AC-06
     assert_rule(raw, "keep the existing required commands synchronous")
     assert_rule(raw, "comparable measurements")
     assert_rule(raw, "read this section when the consumer uses pytest")
+    # SPEC-maintenance-sweep-checklists AC-03
+    assert_rule(raw, "after the resource inspection", "slowest-tests report", "`pytest --durations=0 -rxxs`")
+    assert_rule(raw, "skip, xfail and focus markers", "xfail that now passes")
+    assert_rule(raw, "`no tests`", "run nothing")
+    for smell in ("fixed sleep", "unseeded randomness", "never runs", "mock was called", "test-only method"):
+        assert_rule(raw, smell)
 
 
 @pytest.mark.contract("CAP-DLV-maintenance-sweep#docs-drift-without-spec")
@@ -117,13 +182,18 @@ def test_docs_drift_checklist_makes_spec_items_conditional() -> None:  # AC-07
     assert_rule(raw, "rule marked `[planned]`", "`status: planned`", "as direction, not drift")
     assert_rule(raw, "implementation already shows", "(a stale marker)")
     assert_rule(raw, "entrypoints and git age only select candidates", "never prove it")
+    # SPEC-maintenance-sweep-checklists AC-06
+    assert_rule(raw, "record per finding one label")
+    for label in ("`WRONG`:", "`STALE`:", "`MISSING`:", "`CONFLICT`:"):
+        assert_rule(raw, label)
+    assert_rule(raw, "volatile detail", "the code already defines")
 
 
 @pytest.mark.contract("CAP-DLV-maintenance-sweep#compact-and-self-contained")
-def test_playbook_is_compact_and_self_contained() -> None:  # AC-08
+def test_playbook_is_compact_and_self_contained() -> None:  # AC-08; SPEC-maintenance-sweep-checklists AC-07
     files = {path.relative_to(ROOT).as_posix(): path.read_bytes() for path in ROOT.rglob("*") if path.is_file()}
     assert set(files) == {"SKILL.md", *REFERENCES}
-    assert sum(len(data) for data in files.values()) <= 25600
+    assert sum(len(data) for data in files.values()) <= 36864
     for name, data in files.items():
         assert len(data) <= 12288, name
         assert not re.search(rb"\b(ADR|PADR|CAP|UC|UX|ARCH|SPEC|PROP|MS|MAT|FB|RULE)-[A-Za-z0-9]", data), name

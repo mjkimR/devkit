@@ -21,6 +21,8 @@ but prove neither drift nor consistency; a failing check proves only its own con
   both sides. Without evidence on the code side it is no finding; record a suspicion as an investigation gap.
 - Two current documents making incompatible claims about one rule: cite both, plus any code, test, decision or commit
   that settles which side is current.
+- Volatile detail: a file list, directory tree, count or option enumeration that the code already defines drifts with
+  every change; report one that already disagrees, and propose a pointer to the source or the stable rule behind it.
 
 ## 3. Checks where the docs or spec bundles are installed
 
@@ -49,5 +51,10 @@ Propose a side by the first rule that matches; the decision round decides:
 
 Keep each correction to the drifted lines, and never delete a decision record or specification to resolve drift.
 
-Record per finding expected and observed behavior and `deterministic` or `semantic-assessment` with its uncertainty;
-record a missing tool, document or evidence as a coverage gap.
+Record per finding one label, expected and observed behavior and `deterministic` or `semantic-assessment` with its
+uncertainty; record a missing tool, document or evidence as a coverage gap. Labels:
+
+- `WRONG`: the document states behavior the code does not have.
+- `STALE`: it held at an earlier revision and the code changed later (`git log -S` on the symbol shows when).
+- `MISSING`: public behavior without documentation, or a documented feature missing a required detail.
+- `CONFLICT`: two current documents make incompatible claims about one rule.

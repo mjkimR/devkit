@@ -1,0 +1,35 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T06:12:18.616529Z'
+status: completed
+review: review-01.yaml
+summary: 'Worker verified fixes at d3d722e8c: SKILL.md intake runs the baseline only with known resources and names the external-resource classes left not_run; cli-surface.md names where owner-kept commands are recorded; edited lines rewrapped to 120 columns. Bundle tests 103 passed, rules check and hygiene clean.'
+findings:
+- issue: Intake runs the baseline check before tests.md (with its resource inspection) is read, and without it when tests is unselected; 'unknown resource boundary' is undefined in SKILL.md
+  evidence: packages/devkit-catalog/src/devkit_catalog/maintenance/bundle/playbooks/sweep/SKILL.md:38-41
+  failure_condition: An agent runs an E2E or service-backed check at intake without resource inspection
+  suggested_action: Define an unknown resource boundary inline in SKILL.md so the intake leaves such checks not_run
+  resolution: resolved
+  severity: P3
+- issue: '''Drop owner-kept capabilities'' names no source for owner-kept commands'
+  evidence: packages/devkit-catalog/src/devkit_catalog/maintenance/bundle/playbooks/sweep/references/cli-surface.md:43
+  failure_condition: A deliberately kept command reaches the decision round as a removal candidate
+  suggested_action: 'Name the source: an earlier sweep''s Keep disposition, a documented decision or the agent guide'
+  resolution: resolved
+  severity: P3
+- issue: Edited lines exceed the 120-column wrap
+  evidence: SKILL.md:127; docs/capabilities/delivery/CAP-DLV-maintenance-sweep.md:21,31; packages/devkit-catalog/README.md:133
+  failure_condition: Inconsistent wrapping no check catches
+  suggested_action: Rewrap to 120 columns
+  resolution: resolved
+  severity: P3
+- issue: cli-surface.md is 3361 B against the settled ~2 KB
+  evidence: packages/devkit-catalog/src/devkit_catalog/maintenance/bundle/playbooks/sweep/references/cli-surface.md
+  failure_condition: Only the size expectation is exceeded
+  suggested_action: Trim or accept and report
+  resolution: waived
+  waiver: cli-surface.md is 3397 B, over the about 2 KB estimate by the moved review questions and the owner-kept definition the review asked for; the total 33930 B stays under the 36864 B cap
+  severity: P3
+checks: {}

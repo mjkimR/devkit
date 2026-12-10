@@ -1,0 +1,17 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T06:14:54.786863Z'
+status: completed
+summary: 'Development turn from specify to final change report: spec/plan/tasks written; CLI surface checklist added and tests, performance, refactor, docs-drift checklists and router strengthened (25589 B -> 33930 B, cap 36864 B); tests, CAP-DLV-maintenance-sweep, UC-run-a-maintenance-sweep, catalog README and install guide updated; code-reviewer REVISE (4 P3) fixed or waived and reverified; reconcile self-verified and resolved; no scope extensions, no sync outputs; ADR-maintenance-sweep unchanged by recorded reasoning. Pending: integration (Host).'
+findings: []
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected 232 passed; catalog bundles + milestone guidance 118 passed
+  lint: PASS just lint-check; devkit rules check --ci --base ce14a63bc errors=0; git diff --check
+  build: PASS just check; devkit sync --check
+diff_scope:
+  base: ''
+  head: d692209d96ed08ba3327cc8f652e99ff01571ccc
+activity_effort: medium

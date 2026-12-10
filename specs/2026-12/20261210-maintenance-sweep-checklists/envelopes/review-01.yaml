@@ -1,0 +1,38 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T06:11:16.076722Z'
+status: completed
+summary: Nested code-reviewer (native subagent, snapshot pair unchanged) confirmed AC-01..AC-08 against the playbook, tests and Living Spec; no non-goal or apply procedure; four P3 findings.
+findings:
+- issue: Intake runs the baseline check before tests.md (with its resource inspection) is read, and without it when tests is unselected; 'unknown resource boundary' is undefined in SKILL.md
+  evidence: packages/devkit-catalog/src/devkit_catalog/maintenance/bundle/playbooks/sweep/SKILL.md:38-41
+  failure_condition: An agent runs an E2E or service-backed check at intake without resource inspection
+  suggested_action: Define an unknown resource boundary inline in SKILL.md so the intake leaves such checks not_run
+  resolution: open
+  severity: P3
+- issue: '''Drop owner-kept capabilities'' names no source for owner-kept commands'
+  evidence: packages/devkit-catalog/src/devkit_catalog/maintenance/bundle/playbooks/sweep/references/cli-surface.md:43
+  failure_condition: A deliberately kept command reaches the decision round as a removal candidate
+  suggested_action: 'Name the source: an earlier sweep''s Keep disposition, a documented decision or the agent guide'
+  resolution: open
+  severity: P3
+- issue: Edited lines exceed the 120-column wrap
+  evidence: SKILL.md:127; docs/capabilities/delivery/CAP-DLV-maintenance-sweep.md:21,31; packages/devkit-catalog/README.md:133
+  failure_condition: Inconsistent wrapping no check catches
+  suggested_action: Rewrap to 120 columns
+  resolution: open
+  severity: P3
+- issue: cli-surface.md is 3361 B against the settled ~2 KB
+  evidence: packages/devkit-catalog/src/devkit_catalog/maintenance/bundle/playbooks/sweep/references/cli-surface.md
+  failure_condition: Only the size expectation is exceeded
+  suggested_action: Trim or accept and report
+  resolution: open
+  severity: P3
+checks:
+  tests: PASS uv run pytest packages/devkit-catalog/tests/integration/bundles 103 passed
+  lint: PASS devkit rules check --ci --base ce14a63bc errors=0
+diff_scope:
+  base: ce14a63bca5e06fc392ebc11597d8caf459a572f
+  head: eb3a2a6c943902592aef4d357fcd478bab982691

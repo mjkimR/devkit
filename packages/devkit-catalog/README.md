@@ -10,7 +10,7 @@ the project selects it with `devkit add`, and a preset picks its assets.
 | `app-uiux-improve` | `core` | User-invoked UI/UX improvement for software interfaces: proportionate object framing, optional local perspectives or a user-selected Impeccable session, and implementation through the consumer workflow |
 | `design-explore` | `core` | User-invoked general solution design with optional local premise exploration, mechanisms and tradeoffs; conversation-first result |
 | `response-style` | `all` | Answer-first user-facing replies that keep decision-critical facts, with configurable conversation language |
-| `maintenance` | `all` | A manual checklist sweep over refactoring, performance, tests and docs drift |
+| `maintenance` | `all` | A manual checklist sweep over CLI surface, refactoring, performance, tests and docs drift |
 | `command-design` | `core` | Creation-time guidance for necessary justfile, CLI and MCP entry points; one conditional instruction, no always-loaded pointer |
 | `cli-tool` | `all`, `guide` | Structure guide for agent-facing click tools on `devkit-cli`, with rules for the feature layout, layer imports, command boundaries, library output and heavy imports; `CAP-CLI-agent-cli-toolkit` |
 
@@ -86,8 +86,8 @@ or publication authority. Selection starts no work and changes no development ap
 `uv run devkit add command-design` selects one instruction for creating, configuring or extending justfile,
 CLI and MCP interfaces. It asks for the operation and caller before adding an entry point, reuses suitable
 commands and keeps detailed help conditional. It adds no runtime generator, automatic cleanup or guidance
-pointer. `cli-tool` separately covers Python CLI implementation; the `maintenance` sweep's refactor area covers
-requested cleanup of existing interfaces. See `CAP-HARN-command-design`.
+pointer. `cli-tool` separately covers Python CLI implementation; the `maintenance` sweep's CLI surface and refactor
+areas cover requested cleanup of existing interfaces. See `CAP-HARN-command-design`.
 
 ## Adding a bundle
 
@@ -128,7 +128,7 @@ reminder only references the skill. Documentation and code-comment language stil
 `devkit add maintenance` deploys one playbook, `sweep`; the bundle has no other preset. Invoke it explicitly through
 `devkit-playbook` or exact `devkit playbook get maintenance/sweep`, or confirm the one-line offer that `spec` intake
 makes when a request names its operation; selection never executes it. The sweep reviews user-selected areas
-(refactor, performance, tests, docs drift) against one checklist each, verifies and prioritizes findings, decides them
-with the user in one round and routes agreed findings through the repository's development workflow (`/spec` when the
-spec bundle is installed). Unattended runs apply nothing; no runtime, scheduler or history backend is added. See
-`CAP-DLV-maintenance-sweep`.
+(CLI surface, refactor, performance, tests, docs drift) against one checklist each, verifies and prioritizes findings,
+decides them with the user in one round and routes agreed findings through the repository's development workflow
+(`/spec` when the spec bundle is installed). Unattended runs apply nothing; no runtime, scheduler or history backend
+is added. See `CAP-DLV-maintenance-sweep`.
