@@ -13,7 +13,7 @@ targets:
 
 # [Blueprint] PROP-host-proactive-guidance: Target Living Spec Structure
 
-Planning settles decisions D1 to D8 of `proposal.md` section 3. No capability rule changes; every Living Spec edit
+Planning settled decisions D1 to D8, carried into `SPEC-host-proactive-guidance` section 5. No capability rule changes; every Living Spec edit
 below is non-rule text. Line numbers are at HEAD `fdc71a9fb`. Item (f) is dropped (D8), so the request contract of
 `CAP-DLV-human-interaction` (40-character title, one-renderer clause) gets no draft.
 
