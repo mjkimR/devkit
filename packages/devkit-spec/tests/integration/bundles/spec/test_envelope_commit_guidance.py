@@ -6,7 +6,7 @@ import pytest
 from spec_support.bundle_text import raw
 
 
-@pytest.mark.contract("CAP-DLV-delivery-workflows#stage-commits-and-record-only-opt-in")
+@pytest.mark.contract("CAP-DLV-delivery-workflows#record-commits-per-actor-turn")
 def test_feature_record_commit_boundary_and_bugfix_inheritance() -> None:
     text = raw("workflows/sdd-spec-feature.md")
     assert "devkit workflow envelope commit --unit <dir> --file envelopes/<kind>-<NN>.yaml" in text
@@ -22,7 +22,7 @@ def test_feature_record_commit_boundary_and_bugfix_inheritance() -> None:
     assert "All other rules of the `sdd-spec-feature` body apply" in raw("workflows/sdd-spec-bugfix.md")
 
 
-@pytest.mark.contract("CAP-DLV-delivery-workflows#stage-commits-and-record-only-opt-in")
+@pytest.mark.contract("CAP-DLV-delivery-workflows#record-commits-per-actor-turn")
 def test_skills_keep_authoring_and_commit_separate() -> None:
     envelopes = raw("skills/spec/references/envelope.md")
     for term in (

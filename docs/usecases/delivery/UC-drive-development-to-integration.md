@@ -56,7 +56,7 @@ The main scenario follows a spec Unit at the default `activity-effort` `medium`,
 1. The agent states the Development `activity-effort` with its reason and asks the workflow for the current stage
    (`CAP-DLV-delivery-workflows`).
 2. The agent writes the spec, plan and tasks, implements each task within its boundary, runs the affected tests and
-   commits at every stage boundary (`CAP-DLV-delivery-workflows`).
+   commits its records per actor turn (`CAP-DLV-delivery-workflows`).
 3. An initial independent `code-reviewer` pass verifies the whole change against the requirements and checks; the agent records its
    findings as a review envelope, fixes them, verifies the fixes and closes the round (`CAP-DLV-delivery-workflows`,
    `CAP-DLV-workflow-envelopes`).
@@ -88,8 +88,8 @@ The integration executor's coded refusals this section does not name, and their 
   approval and reports the change, effort, review result and verification in its final response or PR body
   (`CAP-DLV-delivery-workflows`); resumes at step 7 with the session's recorded check outcomes and no Unit metadata in the integration command.
 - **1b.** The user instructs orchestrated mode: a `development-worker` runs the turn in its own `dev-`
-  worktree from the stage the workflow names up to the final change report, nests the reviewers and commits at every
-  stage boundary; the agent validates the cumulative committed range, and a range it rejects becomes a problem in its
+  worktree from the stage the workflow names up to the final change report, nests the reviewers and commits its
+  records per actor turn; the agent validates the cumulative committed range, and a range it rejects becomes a problem in its
   own `worker` envelope that blocks the Unit (`CAP-DLV-delivery-roles`). The Host reuses git-operator for
   read-only preparation and exact authorized execution, retaining source preparation and acceptance; normal
   integration includes cleanup (`CAP-INT-mcp-services`). Before starting the worker on a `prepare-worktree` or

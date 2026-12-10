@@ -81,7 +81,7 @@ directories and writes the guidance pointer into the root `AGENTS.md` block.
    names the moment to read it ("Read this before ...").
 6. **No session hijacking**: agents MUST NOT unilaterally terminate the user's session or stop active work without
    user direction.
-7. **Playbooks offered at intake, run on confirmation**: playbooks are occasional procedures, not part of routine
+7. **Playbooks offered at intake; writing ones wait**: playbooks are occasional procedures, not part of routine
    delivery. The `spec` skill runs one `devkit playbook search "<English query>" --limit 3 --max-bytes 4096` as the
    first step of a new task intake, before classification (`ADR-decision-ledger`). Intake is a
    `/spec <intent>` or a user's own message outside the agreed scope of the current task; continuations, same-task
@@ -89,8 +89,10 @@ directories and writes the guidance pointer into the root `AGENTS.md` block.
    every later intake once the user declines playbooks for the conversation; a declined candidate is not offered
    again. A candidate is offered, in at most one line with the classification statement, only when its description
    names the operation the request asks for (never a topic match), covers the main operation and fits the requested
-   scope; scores never decide. Nothing of it runs before the user confirms, and the confirmation is its explicit
-   invocation; the intake reply ends with the offer and waits for the answer before a Unit, branch or edit is created. No match and search errors stay silent. The post-selection procedure is the `spec` reference
+   scope; scores never decide. Nothing of it runs before the user invokes it. WHEN the candidate's description does
+   not state that it is read-only, the intake reply MUST end with the offer and wait for the answer before a Unit,
+   branch or edit is created; a read-only candidate is named with the classification statement and the task
+   continues. No match and search errors stay silent. The post-selection procedure is the `spec` reference
    `references/playbooks.md`, read only on a match; no `spec-playbook` skill exists. Explicit invocation through
    `devkit-playbook` and failing-rule remediation stay available.
 8. **Templates by path**: shared documents start from `.devkit/managed/docs/templates/<kind>.md`; the proposal template stays under spec; seeded files are

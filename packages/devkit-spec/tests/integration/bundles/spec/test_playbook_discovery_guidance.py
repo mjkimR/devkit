@@ -32,7 +32,7 @@ def _intake_step() -> str:
 
 
 # AC-01
-@pytest.mark.contract("CAP-HARN-agent-guidance#playbooks-offered-at-intake-run-on-confirmation")
+@pytest.mark.contract("CAP-HARN-agent-guidance#playbooks-offered-at-intake-writing-ones-wait")
 def test_intake_runs_one_bounded_search_before_classification() -> None:
     skill = text(SKILL)
     step = _intake_step()
@@ -49,7 +49,7 @@ def test_intake_runs_one_bounded_search_before_classification() -> None:
 
 
 # AC-02
-@pytest.mark.contract("CAP-HARN-agent-guidance#playbooks-offered-at-intake-run-on-confirmation")
+@pytest.mark.contract("CAP-HARN-agent-guidance#playbooks-offered-at-intake-writing-ones-wait")
 def test_skip_table_conversation_stops_and_not_skipped_cases() -> None:
     step = _intake_step()
     for row in (
@@ -78,7 +78,7 @@ def test_selection_rule_offers_operations_never_topics() -> None:
 
 
 # AC-04
-@pytest.mark.contract("CAP-HARN-agent-guidance#playbooks-offered-at-intake-run-on-confirmation")
+@pytest.mark.contract("CAP-HARN-agent-guidance#playbooks-offered-at-intake-writing-ones-wait")
 def test_confirm_first_offer_silent_no_match_and_recorded_selection() -> None:
     step = _intake_step()
     reference = raw(REFERENCE)

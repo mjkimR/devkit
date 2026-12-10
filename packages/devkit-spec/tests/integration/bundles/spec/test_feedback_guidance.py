@@ -40,7 +40,7 @@ def test_unexecuted_check_keeps_skip_and_exact_input_provenance() -> None:
     assert re.search(r'tests=SKIP .*envelopes/green-01.yaml at [0-9a-f]{40}"', guide)
 
 
-@pytest.mark.contract("CAP-DLV-delivery-workflows#stage-commits-and-record-only-opt-in")
+@pytest.mark.contract("CAP-DLV-delivery-workflows#record-commits-per-actor-turn")
 def test_feature_screens_sequence_keeps_review_evidence_with_covered_spec() -> None:
     guide = raw("skills/spec-specify/references/screens.md").split("## Feature specify commit sequence", 1)[1]
     steps = re.split(r"\n[1-5]\. ", guide)[1:]

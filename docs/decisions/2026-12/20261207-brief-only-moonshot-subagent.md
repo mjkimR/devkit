@@ -65,14 +65,14 @@ bundle is present in every development installation.
   (MUST)
 - Proposal Planning runs it by default on its first turn at `medium` and `high` effort and records a one-line reason
   to skip it, never writing the alternative itself; `spec` and `session` depth work run it only on the user's
-  request. No gate or rule check enforces either. → `CAP-DLV-proposal-planning#moonshot-in-planning`,
-  `CAP-DLV-proposal-planning#moonshot-on-request` (MUST)
+  request. No gate or rule check enforces either. → the former **Moonshot in Planning** rule of
+  `CAP-DLV-proposal-planning`, `CAP-DLV-proposal-planning#moonshot-on-request` (MUST)
 - The Planning runner routes each divergence by class (rule-forced, lacked context, no better, genuinely better):
   only rule-forced and rule-blocked better ones reach the user, with choices on existing paths (keep the rule, a
   one-off exception or an ADR revision candidate through supersession), and an unblocked better idea becomes a
   Planning decision. → `CAP-DLV-proposal-planning#divergence-routing` (MUST)
 - Each run leaves one material in the proposal's `materials/` ending with `divergences <n>, raised <m>, adopted <k>`,
-  which handoff preserves. → `CAP-DLV-proposal-planning#moonshot-record` (MUST)
+  which handoff preserves. → the former **Moonshot record** rule of `CAP-DLV-proposal-planning` (MUST)
 
 ## 5. Consequences
 

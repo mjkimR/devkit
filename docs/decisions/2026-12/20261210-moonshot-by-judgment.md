@@ -15,7 +15,7 @@ created_at: 2026-12-10
 `ADR-brief-only-moonshot-subagent` makes Planning run `moonshot` by default on its first turn at `medium` and `high`
 effort and records a counter line `divergences <n>, raised <m>, adopted <k>` in its material. The user often asks for
 `moonshot` explicitly, and runs where the direction is already settled pay the call for nothing. No code, rule or
-check reads the counter line (`CAP-DLV-proposal-planning#moonshot-record` is review only).
+check reads the counter line (the former **Moonshot record** rule of `CAP-DLV-proposal-planning` was review only).
 
 ## 2. Decision Drivers
 

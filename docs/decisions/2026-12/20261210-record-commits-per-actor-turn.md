@@ -12,7 +12,7 @@ created_at: 2026-12-10
 
 ## 1. Context & Problem Statement
 
-`CAP-DLV-delivery-workflows#stage-commits-and-record-only-opt-in` and the `sdd-spec-feature` and `sdd-spec-bugfix`
+The former stage-commit rule of `CAP-DLV-delivery-workflows` and the `sdd-spec-feature` and `sdd-spec-bugfix`
 "Commits" guidance make an executor commit at every stage boundary; the planning and development workers inherit
 this from `ADR-delivery-classification`. Over 286 Units the median is 7 record-only commits against 2 code commits
 (`docs/materials/2026-12/20261210-lighter-spec-pipeline/20261210-lighter-spec-pipeline-evidence.md`). `devkit workflow next` reads envelopes from disk, so the
