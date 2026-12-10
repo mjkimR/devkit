@@ -332,7 +332,7 @@ def test_the_command_refuses_a_bare_setting_and_names_the_automatic_fallback() -
     assert result.stdout == ""
 
 
-@pytest.mark.parametrize("args", [("mode=full",), ("-n0", "tier=e2e")])
+@pytest.mark.parametrize("args", [("mode=full",), ("-n0", "tier=e2e"), ("-x", "mode=full"), ("-v", "-s", "tier=e2e")])
 def test_a_bare_setting_is_refused(affected: ModuleType, args: tuple[str, ...]) -> None:
     with pytest.raises(AdvisoryError) as raised:
         affected.refuse_settings(args)
@@ -343,6 +343,11 @@ def test_a_bare_setting_is_refused(affected: ModuleType, args: tuple[str, ...]) 
 
 def test_an_option_value_with_an_equals_sign_passes(affected: ModuleType) -> None:
     affected.refuse_settings(("-o", "addopts=", "-k", "foo", "--maxfail=1"))
+
+
+@pytest.mark.parametrize("option", ["-k", "-m", "-o", "-p", "-c", "-W", "-n", "-r"])
+def test_a_value_after_a_value_taking_short_option_passes(affected: ModuleType, option: str) -> None:
+    affected.refuse_settings(("-x", option, "key=value"))
 
 
 @pytest.fixture
