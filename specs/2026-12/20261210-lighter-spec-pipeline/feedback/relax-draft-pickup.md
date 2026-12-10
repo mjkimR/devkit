@@ -8,7 +8,7 @@ target: the spec-next skill, references/next-work.md
 origin: agent
 severity: noise
 recurring: false
-status: open
+status: dismissed
 created_at: 2026-12-10
 ---
 
@@ -28,3 +28,5 @@ created_at: 2026-12-10
 ```text
 SPEC-lighter-spec-pipeline Non-Goal 4: held by the user.
 ```
+
+- **Disposition**: feedback-hygiene session (user decision): dismissed; no observed failure or measured cost, the only evidence is SPEC-lighter-spec-pipeline Non-Goal 4; it names no concrete pickup condition. New evidence would be a concrete pickup step that blocked queued work.

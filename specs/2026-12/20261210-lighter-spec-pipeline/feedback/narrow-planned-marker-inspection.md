@@ -8,7 +8,7 @@ target: the spec-sync skill, Planned direction step
 origin: agent
 severity: noise
 recurring: false
-status: open
+status: dismissed
 created_at: 2026-12-10
 ---
 
@@ -28,3 +28,5 @@ created_at: 2026-12-10
 ```text
 SPEC-lighter-spec-pipeline Non-Goal 4: held by the user.
 ```
+
+- **Disposition**: feedback-hygiene session (user decision): dismissed; no observed failure or measured cost, the only evidence is SPEC-lighter-spec-pipeline Non-Goal 4, and applying it risks a delivered `[planned]` marker staying. New evidence would be a measured cost of full `[planned]` inspection in spec-sync.
