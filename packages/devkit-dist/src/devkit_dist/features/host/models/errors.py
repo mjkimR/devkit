@@ -31,8 +31,9 @@ class HookConflictError(HostError):
 class HookDispatchError(HostError):
     code = "HOST_HOOK_DISPATCH_FAILED"
     fix = (
-        f"Run `{devkit_command('status')}`"
-        " and correct the host hook installation problem it reports under host_hooks and errors"
+        "Read this warning for a handler or event problem and correct the handler or its environment; for a"
+        f" registration problem, run `{devkit_command('status')}` and correct what it reports under host_hooks and"
+        " errors"
     )
 
 

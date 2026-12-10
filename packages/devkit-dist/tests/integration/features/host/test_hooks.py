@@ -417,9 +417,11 @@ def test_inspect_host_refuses_a_directory_outside_any_project(tmp_path: Path) ->
 
 
 def test_dispatch_fix_names_devkit_status() -> None:
-    """SPEC-cli-prune-dist AC-05: the fix that named ``devkit host status`` names ``devkit status``."""
+    """SPEC-cli-prune-dist AC-05: the fix that named ``devkit host status`` names ``devkit status``, which inspects
+    registrations only, and sends handler and event problems to the warning itself."""
     fix = HookDispatchError("x").fix or ""
     assert "uv run devkit status" in fix and "host status" not in fix
+    assert "handler or event problem" in fix and "registration problem" in fix
 
 
 def test_dispatch_fix_does_not_contradict_the_warning_directive() -> None:

@@ -107,7 +107,9 @@ Supersedes in part `ADR-remove-unused-cli-options-without-shims`: the clause tha
   fewer to maintain.
 - **Negative / Risks**: a script calling `devkit list`, `devkit recover` or `devkit host status` fails with a usage
   error until it names the new route. A project keeps a deprecated table, with its notice on every status, sync and
-  configuration read, until the user deletes it.
+  configuration read, until the user deletes it. Handler validity is no longer checked before dispatch: `devkit status`
+  inspects registrations without loading handlers, so a missing or failing handler shows only in the
+  `HOST_HOOK_DISPATCH_FAILED` warning when its event runs.
 - **Follow-ups**: remove `DEPRECATED_TABLES` and the notice when a later decision makes the leftover tables unknown
   fields; that decision states the trigger.
 
