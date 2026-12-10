@@ -376,5 +376,6 @@ def test_constitution_reads_planned_direction_as_intended() -> None:
         "never as live behavior",
         "check the code",
         "entrypoints",
+        "`uv run devkit docs list --file <path>`",
         "`uv run devkit docs show <ID>`",
     )

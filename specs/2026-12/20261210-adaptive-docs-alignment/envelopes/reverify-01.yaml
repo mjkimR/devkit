@@ -1,0 +1,22 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T07:36:00.742549Z'
+status: completed
+review: review-01.yaml
+summary: 'Worker verified both fixes at 696dc98df85e94d4cd644704db79eb66faa781e3: documents.md keeps the regeneration, shared-support and retirement-provenance facts with assertions in the formal-maintenance test (P2); the documenter and current-context assertions are back in the formal-roles test (P3). pytest integration bundles + e2e adaptive_dev 43/43, just lint-check passed, hygiene rules check clean.'
+findings:
+- issue: 'The rewritten Formal section dropped three maintenance facts that the pointed-to docs owners do not hold: regenerate a support artifact only when its source changed; inspect other users of shared support before moving or removing files and keep each retained artifact under one canonical parent; on retirement keep source provenance and removed source coordinates only in explicitly historical prose with the source commit.'
+  evidence: packages/devkit-adaptive/src/devkit_adaptive/bundles/adaptive_dev/bundle/skills/adaptive-dev/references/documents.md:24-34; packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-sync/references/formal-documents.md:4,18-22; docs/capabilities/delivery/CAP-DLV-adaptive-development.md:164-169
+  failure_condition: An adaptive Host or documenter retires, moves or splits a design, domain or operations document with shared or generated support and, following only the pointer, regenerates unchanged artifacts, breaks another support user or drops source provenance.
+  suggested_action: Keep the three facts in documents.md as adaptive-side statements and assert them in the formal-maintenance test.
+  resolution: resolved
+  severity: P2
+- issue: The new opt-out test was inserted inside test_formal_roles_have_source_bound_composed_maintenance_without_sdd, so that test's documenter and current-context assertions now run under the AC-06 opt-out test.
+  evidence: packages/devkit-adaptive/tests/integration/bundles/test_adaptive_dev_documents.py:157-162,186-197
+  failure_condition: Composed-maintenance wording drift fails the AC-06 test and points a maintainer at the wrong contract; a later cleanup could drop the coverage unnoticed.
+  suggested_action: Move the documenter and current-context assertions back to the end of the formal-roles test.
+  resolution: resolved
+  severity: P3
+checks: {}

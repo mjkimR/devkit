@@ -1,0 +1,22 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T07:42:48.850491Z'
+status: completed
+summary: 'Development to final change report: AD documents.md/documenter.md/AGENTS.md point to docs-bundle owners (living-spec-writing, decision-writing), role-document supersession sentence scoped, entrypoint lookup added, CAP-DLV rules 44-45 updated, ADR-area-rollup Confirmation repaired; code review (P2, P3 fixed) and reconcile review (P1, P3 fixed: deletion kept per ADR-adaptive-doc-first-direction clause 4). No sync outputs (adaptive-dev not selected here).'
+findings: []
+assumptions:
+- Decision 5 read as naming the retirement procedure while keeping deletion; retire-only needs a superseding ADR (FB-retirement-pointer-decision-reading).
+- Docs bundle opt-out fallback kept once in documents.md item 1 because an auto-selected bundle can be opted out; documenter routes to it.
+checks:
+  sync_start: PASS exit=0
+  lint: PASS just lint-check
+  build: PASS just check
+  tests: PASS just test-affected 201 passed; e2e adaptive_dev 2/2
+  rules: PASS devkit rules check --ci --base main
+  sync: PASS devkit sync --check
+diff_scope:
+  base: 659b8b6a0eb9f4ae4d26b0762decc3e8cb6a83cc
+  head: 305aae8ca9c135bd0ae68e604819290a86d7fcc9
+activity_effort: medium

@@ -28,10 +28,13 @@ WHEEL_PROJECTS = (
 REQUIRED_DOCS_INSTRUCTIONS = {
     # Base conventions for any project document the adaptive Host or documenter writes.
     "document-writing",
+    # Owner of retirement, archiving, moves, split and reclassification that `references/documents.md` points to.
+    "living-spec-writing",
     # Retained behavior is recorded in a capability (planned rules included) or a use case.
     "capability-writing",
     "usecase-writing",
-    # Retained structure and boundaries go to architecture; a retained choice with a reopening condition to a decision.
+    # Retained structure and boundaries go to architecture; a retained choice with a reopening condition to a decision,
+    # and `decision-writing` owns supersession.
     "architecture-writing",
     "decision-writing",
     # Formal responsibility assessment of design, domain and operations reads the core role instructions.

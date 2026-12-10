@@ -35,6 +35,7 @@ def test_skill_routes_to_the_documents_reference_with_a_read_condition() -> None
 def test_documents_reference_uses_the_project_document_system_when_one_exists() -> None:
     text = DOCUMENTS.read_text()
     assert_rule(text, "existing document destinations", "`uv run devkit get-context docs`", "`uv run devkit docs")
+    assert_rule(text, "docs bundle's instructions own the document rules", "only what adaptive development changes")
     assert_rule(text, "no document yet", "current context", "seed no document tree", "first document")
 
 
@@ -64,7 +65,7 @@ def test_documents_reference_keeps_current_state_documents_with_retained_results
     assert_rule(text, "integrates a retained result", "capability or use case", "architecture", "decision")
     assert_rule(text, "current state", "not iteration history", "discarded experiment")
     assert_rule(text, "delegate document writing", "after the code", "integrated", "one owner per document")
-    assert_rule(text, "unimplemented behavior", "defect")
+    assert_rule(text, "unimplemented behavior", "defect", "this comparison", "no check detects it")
     assert_rule(text, "document checks", "combined checks", "unverified")
 
 
@@ -156,17 +157,49 @@ def _section(markdown: str, heading: str) -> str:
 def test_formal_roles_have_source_bound_composed_maintenance_without_sdd() -> None:
     formal = _section(READER.raw(f"{SKILL_PATH}/references/documents.md"), "Formal responsibility and maintenance")
     assert_rule(formal, "design, domain and operations", "source identity", "one owner", "bounded reason")
-    assert_rule(formal, "rename, area and root moves", "whole bundle directory", "`<ID>/artifacts/`", "old-ID aliases")
-    assert_rule(formal, "for split", "every statement", "exactly one canonical owner")
-    assert_rule(formal, "reclassify", "retiring the old identity", "reject cross-prefix aliases")
-    assert_rule(formal, "retire while retaining history", "obsolete DESIGN entrypoints", "source-deleting change")
-    assert_rule(formal, "verify", "ordinary link destinations", "after composed operations")
+    assert_rule(formal, "fact-type table of `living-spec-writing`", "`design-writing`", "`domain-writing`")
     assert_rule(formal, "no implicit unit", "preserve existing SDD history bytes")
+    assert_rule(formal, "host's context map", "`undocumented`", "invalidate", "recompare")
     documenter = READER.raw(f"{SKILL_PATH}/roles/documenter.md")
     assert_rule(documenter, "`../references/documents.md`", "composed maintenance", "sole owner")
     assert_rule(documenter, "after source changes", "invalidate", "no implicit SDD Unit")
     context = _section(READER.raw("templates/current-context.md"), "Documents")
     assert_rule(context, "DOMAIN, DESIGN and OPS", "bounded unaffected reason", "source changes invalidate")
+
+
+@pytest.mark.contract("CAP-DLV-adaptive-development#current-state-documents")
+def test_formal_maintenance_points_to_the_docs_bundle_owners_instead_of_restating_them() -> None:
+    """SPEC-adaptive-docs-alignment AC-01, AC-02: the docs bundle owns the procedures; supersession stays with ADRs."""
+    formal = _section(READER.raw(f"{SKILL_PATH}/references/documents.md"), "Formal responsibility and maintenance")
+    assert_rule(
+        formal,
+        "follow `living-spec-writing`",
+        "rename, area and root moves",
+        "split",
+        "reclassification",
+        "folding",
+        "retirement",
+        "archive move",
+    )
+    assert_rule(formal, "supersession belongs to adrs", "`decision-writing`", "prose", "`related_*` field")
+    assert_rule(formal, "never in `supersedes` or `superseded_by`")
+    assert_rule(formal, "`uv run devkit rules check`", "after composed operations", "obsolete DESIGN entrypoints")
+    assert_rule(formal, "ordinary link destinations", "no check proves them")
+    assert_rule(formal, "regenerate only support artifacts", "actual source changed")
+    assert_rule(formal, "inspect its other users", "one live or retired canonical parent", "provenance")
+    assert_rule(formal, "on retirement", "source provenance", "explicitly historical prose", "source commit")
+    for restated in ("old-ID aliases", "whole bundle directory", "Use no ADR supersession fields", "source-deleting"):
+        assert restated not in formal, restated
+
+
+@pytest.mark.contract("CAP-DLV-adaptive-development#current-state-documents")
+def test_docs_bundle_opt_out_is_stated_once_with_its_consequence() -> None:
+    """SPEC-adaptive-docs-alignment AC-06: the opt-out fallback names that docs pointers then have no target."""
+    text = DOCUMENTS.read_text()
+    assert_rule(text, "opted the docs bundle out", "its own document conventions", "have no target")
+    documenter = (SKILL / "roles/documenter.md").read_text()
+    assert_rule(documenter, "opted the docs bundle out", "item 1 of `../references/documents.md`")
+    assert "follow its document conventions" not in documenter
 
 
 @pytest.mark.contract("CAP-DLV-adaptive-development#planned-direction-documents")
@@ -184,4 +217,12 @@ def test_documents_reference_activates_or_removes_planned_direction() -> None:
     """SPEC-living-spec-guidance-cleanup AC-04: integration activates delivered direction and removes dropped."""
     text = DOCUMENTS.read_text()
     assert_rule(text, "delivers planned direction", "`[planned]` marker", "`active`", "in that integration")
-    assert_rule(text, "direction is dropped", "remove the planned rule", "delete or retire the planned document")
+    assert_rule(
+        text,
+        "direction is dropped",
+        "remove the planned rule",
+        "delete or retire the planned document",
+        "retirement procedure of `living-spec-writing`",
+        "`status: retired`",
+        "`_archive/`",
+    )

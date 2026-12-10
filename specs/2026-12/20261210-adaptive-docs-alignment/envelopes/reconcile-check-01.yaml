@@ -1,0 +1,26 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T07:39:41.345709Z'
+status: completed
+summary: 'Native nested reconcile-reviewer over 659b8b6a0..5770224d2: rules 44, 31, ADR-area-rollup repair, formal_docs reasons and entrypoint rejections confirmed; P1 rule 45 narrowing contradicts ADR-adaptive-doc-first-direction clause 4; P3 UC-advance-an-idea reason inaccurate.'
+findings:
+- issue: Rule 45 and documents.md item 8 narrowed a dropped planned document to retirement only, while ADR-adaptive-doc-first-direction clause 4 decides 'deleted or retired' and traces to CAP-DLV-adaptive-development#planned-direction-upkeep; no supersession is declared and reconcile.md names neither.
+  evidence: docs/decisions/2026-12/20261207-adaptive-doc-first-direction.md:56-58; docs/capabilities/delivery/CAP-DLV-adaptive-development.md:216-219; specs/2026-12/20261210-adaptive-docs-alignment/reconcile.md:20-23
+  failure_condition: An accepted ADR clause and its restating capability rule disagree on whether a dropped planned document may be deleted, with no declared supersession.
+  suggested_action: Declare a superseding ADR, or keep deletion and point retirement to the docs procedure.
+  resolution: open
+  severity: P1
+- issue: reconcile.md's no-impact reason for UC-advance-an-idea says its steps name no procedures, but extension 6c names the dropped-direction action ('removed or retired').
+  evidence: docs/usecases/delivery/UC-advance-an-idea.md:59; specs/2026-12/20261210-adaptive-docs-alignment/reconcile.md:41
+  failure_condition: The stated no-impact reason is contradicted by extension 6c.
+  suggested_action: Correct the reason to show why 6c stays compatible with rule 45.
+  resolution: open
+  severity: P3
+checks:
+  rules: PASS devkit rules check
+diff_scope:
+  base: 659b8b6a0eb9f4ae4d26b0762decc3e8cb6a83cc
+  head: 5770224d27c13cde8ac96a75280ddf74872d51ff
+activity_effort: medium
