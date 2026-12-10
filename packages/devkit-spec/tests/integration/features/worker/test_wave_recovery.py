@@ -91,37 +91,30 @@ def test_context_reset_replays_each_wave_and_verifies_its_introduction(repo: Pat
     assert json.loads(replay(repo).stdout.splitlines()[-1])["waves"] == {"1": "green", "2": "green", "3": "green"}
 
 
-def journal_hold(commit: str, _corrupted_text: str) -> tuple[str, str]:
+def journal_hold(commit: str, _corrupted_text: str) -> str:
     """The replay's own comparison rejects the rewritten entry and names the corrupting commit."""
-    reason = f"Hold: journal changed at {commit}"
-    return reason, reason
+    return f"Hold: journal changed at {commit}"
 
 
-def invalid_entry_hold(_commit: str, corrupted_text: str) -> tuple[str, str]:
+def invalid_entry_hold(commit: str, corrupted_text: str) -> str:
     """Parsing the corrupted snapshot rejects the repeated entry heading on its line."""
     lines = corrupted_text.splitlines()
     return (
-        "Traceback (most recent call last):",
-        "devkit_spec.base.errors.WaveGraphInvalidError: "
-        f"line {len(lines)}: undeclared wave or non-increasing attempt: {lines[-1]}",
+        f"Hold: invalid entry (line {len(lines)}: undeclared wave or non-increasing attempt: {lines[-1]}) at {commit}"
     )
 
 
-def failed_git_hold(commit: str, _corrupted_text: str) -> tuple[str, str]:
+def unreadable_snapshot_hold(commit: str, _corrupted_text: str) -> str:
     """Reading the task file at the deletion commit fails in `git show`."""
-    return (
-        f"fatal: path '{TASKS}' exists on disk, but not in '{commit}'",
-        f"subprocess.CalledProcessError: Command '['git', 'show', '{commit}:{TASKS}']' "
-        "returned non-zero exit status 128.",
-    )
+    return f"Hold: unreadable snapshot at {commit}"
 
 
 @pytest.mark.parametrize(
-    ("corruption", "expected_stderr"),
-    [("rewrite", journal_hold), ("repeated", invalid_entry_hold), ("delete_and_recreate", failed_git_hold)],
+    ("corruption", "expected_hold"),
+    [("rewrite", journal_hold), ("repeated", invalid_entry_hold), ("delete_and_recreate", unreadable_snapshot_hold)],
 )
 def test_broken_historical_evidence_holds_even_after_restoration(
-    repo: Path, corruption: str, expected_stderr: Callable[[str, str], tuple[str, str]]
+    repo: Path, corruption: str, expected_hold: Callable[[str, str], str]
 ) -> None:
     attempt(repo, 1, 1, "green")
     task_file = repo / TASKS
@@ -137,11 +130,9 @@ def test_broken_historical_evidence_holds_even_after_restoration(
     task_file.write_text(original)
     commit(repo)
     result = replay(repo)
-    # Only the rewrite case prints a Hold naming the corrupting commit. The repeated and delete_and_recreate cases pin
-    # the replay script's current traceback until FB-wave-replay-traceback-on-corrupt-history is fixed.
-    first, last = expected_stderr(corrupted, corrupted_text)
     lines = result.stderr.strip().splitlines()
-    assert (result.returncode, result.stdout, lines[0], lines[-1]) == (1, "", first, last), result.stderr
+    assert "Traceback" not in result.stderr, result.stderr
+    assert (result.returncode, result.stdout, lines[-1]) == (1, "", expected_hold(corrupted, corrupted_text))
 
 
 def test_inspection_exposes_intermediate_renames_index_dirt_and_untracked_files(repo: Path) -> None:

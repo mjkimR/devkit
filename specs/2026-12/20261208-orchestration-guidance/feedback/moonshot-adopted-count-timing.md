@@ -8,7 +8,7 @@ target: the spec skill's references/planning.md (moonshot material line)
 origin: agent
 severity: noise
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-08
 ---
 
@@ -37,3 +37,5 @@ planning.md step 3, moonshot bullet: "<k> reads `pending` until the answers fold
 set it in the material at the fold, the acceptance or the return for decomposition."
 MAT-orchestration-guidance-moonshot: divergence 8 adopted as a Planning decision; divergences 4 and 12 raised.
 ```
+
+- **Disposition**: dev-spec-guidance-hygiene (`packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/planning.md`): the moonshot material's `<k>` counts every adopted divergence, Planning decisions included, written `<direct>+pending` while raised divergences are open and set to the total at the fold, acceptance or return for decomposition; verified by review of the diff.

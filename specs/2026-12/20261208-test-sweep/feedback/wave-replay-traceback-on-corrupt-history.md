@@ -8,7 +8,7 @@ target: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-orc
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-08
 ---
 
@@ -47,3 +47,5 @@ repeated: Traceback (most recent call last): ... devkit_spec.base.errors.WaveGra
 delete_and_recreate: fatal: path '<tasks.md>' exists on disk, but not in '<commit>' ... subprocess.CalledProcessError: Command '['git', 'show', '<commit>:<tasks.md>']' returned non-zero exit status 128.
 rewrite: Hold: journal changed at <commit>
 ```
+
+- **Disposition**: dev-spec-guidance-hygiene (`packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-orchestrate/references/recovery.md`, `packages/devkit-spec/tests/integration/features/worker/test_wave_recovery.py`): the replay script wraps the snapshot read and parse, so an unreadable snapshot prints `Hold: unreadable snapshot at <commit>` and an invalid entry prints `Hold: invalid entry (<reason>) at <commit>`, exiting like the other Hold paths; verified by `test_broken_historical_evidence_holds_even_after_restoration`, which now asserts the Hold line and no traceback for all three cases.
