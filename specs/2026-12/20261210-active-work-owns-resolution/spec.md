@@ -29,7 +29,9 @@ entries starting with `docs/`, so `owns` contributes no path for current proposa
   `namespace` names a registered namespace), then `docs/`, then as a capability area under the namespace's and the global
   `capabilities/`. The provider resolves each entry in that order and maps the first existing candidate when it is a
   file under `docs/`. The capability rule is reworded to state that resolution (decision by the user).
-- **Behavior to preserve**: repository-relative `docs/` file entries still map as `via=owns`; a directory entry (trailing
+- **Behavior to preserve**: repository-relative `docs/` entries naming an existing file still map as `via=owns`
+  (a deliberate change: an entry naming no existing path in the source's tree, a `docs/` one included, now contributes
+  nothing, since resolution takes the first existing candidate); a directory entry (trailing
   `/` or resolving to a directory) and an entry resolving outside `docs/` (`src/code.py`) contribute nothing; a file
   under both `targets` and `owns` stays `via=targets`; branch sources resolve in the branch's pinned tree. Covered by
   `test_sources_are_the_checkout_and_local_activity_branches` and the other tests of
@@ -64,7 +66,8 @@ entries starting with `docs/`, so `owns` contributes no path for current proposa
 - **Given** owns entries `docs/capabilities/a/CAP-A-y.md`, `docs/capabilities/`, `capabilities/a` (no slash) and
   `src/code.py`, and a file under both `target-docs.md` and `owns`
 - **When** `active_work` runs
-- **Then** only the `docs/` file maps as `via=owns`, the directories and the non-`docs/` file contribute nothing, and
+- **Then** only the `docs/` file maps as `via=owns`, the directories, the non-`docs/` file and an entry naming no
+  existing path (`docs/capabilities/a/CAP-A-missing.md`) contribute nothing, and
   the shared file is `via=targets`
 
 ## Source feedback

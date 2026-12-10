@@ -138,6 +138,7 @@ def test_owns_entries_resolve_like_proposal_boundaries(repo: Path) -> None:
         "capabilities/a/",
         "src/code.py",  # outside docs/
         "capabilities/a/CAP-A-missing.md",
+        "docs/capabilities/a/CAP-A-missing.md",  # no existing path, even with the docs/ prefix
     )
     write(repo, "docs/proposals/PROP-o/proposal.md", _proposal("o", "accepted", owns))
     write(repo, "docs/proposals/PROP-o/target-docs.md", _targets(X))
