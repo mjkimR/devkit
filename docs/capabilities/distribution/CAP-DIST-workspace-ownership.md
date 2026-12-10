@@ -241,7 +241,7 @@ bundle and path but loses content keeps applying, with drift reported, until the
   baseline files, prunes empty directories and synchronizes the upstream sources (rendered for templates), under one lock with the same
   rollback as `create`; the receipt entry disappears with that sync. Any other project file under the asset's override
   paths MUST stay and be reported as an `ORPHAN_LEFT` warning. For a tracked override of an asset its installed bundle
-  no longer has (removed or renamed upstream), or has at another path (its kind and source path changed), it deletes
+  no longer has (removed or renamed upstream), or has at another path (as a kind change does), it deletes
   every file under the recorded override path and its baseline, other project files there included, and the sync drops
   the record.
 - Until `remove` reconciles such a kept record, `override list` reports it with `drift_detected: false`, since no
