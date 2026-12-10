@@ -36,9 +36,9 @@ formats are `DESIGN-adaptive-extension-schema`.
    declares one role entry naming that subagent and names it from a playtest gate (`CAP-DLV-adaptive-kernel`).
 2. The author overlays a kernel role: the bundle ships the engine-implementer bundle role file, which only narrows
    authority, and declares a role entry extending the kernel `implementer` with that file (`CAP-DLV-adaptive-kernel`).
-3. The author declares the domain's task and batch checks with the paths they apply to, the Host-only paths, the
-   ignored asset paths, the entry documents and routes and the extra current-context heading
-   (`CAP-DLV-adaptive-kernel`).
+3. The author declares the domain's task and batch checks with the paths they apply to, the Host-only paths (literal
+   prefixes, or with `schema = 2` patterns such as `docs/materials/*/status.md`), the ignored asset paths, the entry
+   documents and routes and the extra current-context heading (`CAP-DLV-adaptive-kernel`).
 4. The author checks the unsynced bundle source's extension; the system reports no finding
    (`CAP-DLV-adaptive-kernel`).
 5. The author pins the resolved task, batch and gate plans of the bundle source in snapshot tests of the bundle's own
