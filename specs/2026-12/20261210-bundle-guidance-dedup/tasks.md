@@ -8,7 +8,7 @@ plan: PLAN-bundle-guidance-dedup
 
 ## Wave 1
 - [x] [T-01] devkit and harness bundles: one owner per rule, `content-snapshot` as a playbook, `resource-kinds` folded into `in-repo-bundle`, with tests and reference docs
-  - **_Boundary**: `packages/devkit-dist/src/devkit_dist/bundles/devkit/bundle/`, `packages/devkit/src/devkit_agt/bundles/harness/bundle/`, `packages/devkit-dist/tests/integration/features/distribution/test_guide_bundle.py`, `packages/devkit/tests/integration/bundles/harness/test_bundle.py`, `guides/install/existing-repository.md`, `docs/development/reference/distribution.md`
+  - **_Boundary**: `packages/devkit-dist/src/devkit_dist/bundles/devkit/bundle/`, `packages/devkit/src/devkit_agt/bundles/harness/bundle/`, `packages/devkit-dist/tests/integration/features/distribution/test_guide_bundle.py`, `packages/devkit/tests/integration/bundles/harness/test_bundle.py`, `guides/install/existing-repository.md`, `docs/development/reference/distribution.md`, `guides/install/new-repository.md` (scope extension: user guide passage restates which skills the base installation projects, which the devkit content-snapshot playbook changes)
   - _Requirements: AC-01_
   - _Depends-On: none_
   - _Exit-Check: uv run --frozen pytest packages/devkit-dist/tests/integration/features/distribution/test_guide_bundle.py packages/devkit/tests/integration/bundles/harness/test_bundle.py_
