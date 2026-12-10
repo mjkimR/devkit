@@ -46,7 +46,7 @@ Before you delegate, read `.devkit/managed/docs/skills/orchestration/SKILL.md` a
 7. Check off a task only when its implementation and tests are in place, then run `devkit rules fix <unit>/spec.md`.
 8. Keep authored scratch files in an ignored path inside the worktree and leave them there: removing the worktree cleans them, so never delete them yourself. Pytest-managed fixtures (`tmp_path`) may use an isolated system temporary directory; when a suite runs pytest recursively, pass `--basetemp` on the command line, not through `PYTEST_ADDOPTS`.
 9. Write records with the CLI, never by hand-editing YAML, and end the turn with exactly one `worker` envelope as "The `worker` envelope" in `.devkit/managed/spec/skills/spec/references/worker-records.md` describes.
-10. Commit at every stage boundary with write-scope paths only; fix a commit-gate refusal inside the write scope. Leave the worktree clean.
+10. Commit your records per actor turn with write-scope paths only, no later than another actor reads them: commit code before review, your records after each nested `code-reviewer` or `reconcile-reviewer` return, and each other commit point of the workflow's "Commits" bullet. Fix a commit-gate refusal inside the write scope. Leave the worktree clean.
 11. Request and handle approvals by "Host approvals" in `.devkit/managed/spec/skills/spec/references/worker-records.md`: on Codex, `workspace-write` confines no path.
 
 Return verified committed scope to the Host; never request business approval.

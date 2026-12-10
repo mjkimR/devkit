@@ -177,8 +177,8 @@ sequence.
     The implementer always writes, fixes and resolves the Living Spec reflection and `reconcile.md`; the
     verification at every effort is a `reconcile-check` envelope the `living-spec-draft` exit reads, so its findings
     are fixed in the reconcile and never reopen `review-refine`. A closing check re-verifies the whole reflection,
-    names the earlier reconcile-check in its summary and repeats each finding with `resolution: resolved` or
-    `resolution: waived` and a waiver reason. Newly discovered findings remain open; a required contract mismatch
+    names the earlier reconcile-check in its summary and repeats each earlier finding still open or waived, the
+    waived ones with a waiver reason; a finding it resolved is cited by the earlier record. Newly discovered findings remain open; a required contract mismatch
     cannot be waived. The existing generic finding fields suffice; `reverify --from` does not accept reconcile-check.
     At `high`, code review, reconcile verification and Planning criticism run in rounds. Each round is a fresh
     reviewer given the earlier rounds' findings, the round's diff scope and the effort: round 1 covers the whole
@@ -256,7 +256,24 @@ sequence.
     checkboxes and commits waves. In direct mode the Host acts under its existing authority
     (`ADR-orchestration-workers`, `ADR-spec-worktree-orchestrator`).
 
-18. **Stage commits and record-only opt-in**: WHEN a stage boundary is reached, the executor MUST persist its changes with ordinary Git hooks. For one fully authored envelope as the sole pending file, it MAY use `devkit workflow envelope commit --unit DIR --file envelopes/NAME.yaml` (`CAP-DLV-workflow-envelopes`). Review/reverify, final-report and feedback with no findings are eligible after their associated work is committed. Accompanying source/document changes, multiple records, Planning returns, acceptance/decision transactions and problem/emergency work keep their required combined manual commits. Evidence SHAs remain unchanged. Integration preparation follows record commit; changed HEAD invalidates older preparation. A known Git/hook/signing failure uses same-file retry after fixing the cause, while uncertain effects require inspection. This adds no approval, push or merge authority. At feature `specify`, uncommitted Screens are reviewed against the last committed HEAD with an uncommitted-draft assumption. Findings are folded before `spec-plan` and `spec-tasks`; after `RULE-task-coverage` passes, spec, plan, tasks and associated UX review records share one ordinary manual commit. A review record is not detached while its reviewed spec remains uncommitted. Source guidance checks: `packages/devkit-spec/tests/integration/bundles/spec/test_envelope_commit_guidance.py` and `packages/devkit-spec/tests/integration/bundles/spec/test_feedback_guidance.py`.
+18. **Record commits per actor turn**: WHEN another actor will read an executor's records (a worker return, a gate
+    request, a review dispatch, integration preparation), the executor MUST have committed them with ordinary Git
+    hooks; consecutive stage records of one actor turn MAY share one commit. The executor MUST commit code before a
+    review reads it, a reproduction test before its fix, an `answer` record before its fold, a `resolution` with its
+    fix, a wave handoff with its source, and its records after each independent `code-reviewer` or
+    `reconcile-reviewer` return. Accompanying source and document changes, Planning returns, acceptance and decision
+    transactions, the Living Spec reflection with its reconcile resolution and problem or emergency work keep their
+    combined manual commits. For one fully authored envelope as the sole pending file, the executor MAY use
+    `devkit workflow envelope commit --unit DIR --file envelopes/NAME.yaml` (`CAP-DLV-workflow-envelopes`); review,
+    reverify, final-report and no-findings feedback envelopes are eligible after their associated work is committed.
+    Evidence SHAs remain unchanged. Integration preparation follows record commit; a changed HEAD invalidates older
+    preparation. A known Git, hook or signing failure uses same-file retry after fixing the cause, while uncertain
+    effects require inspection. This adds no approval, push or merge authority. At feature `specify`, uncommitted
+    Screens are reviewed against the last committed HEAD with an uncommitted-draft assumption. Findings are folded
+    before `spec-plan` and `spec-tasks`; after `RULE-task-coverage` passes, spec, plan, tasks and associated UX review
+    records share one ordinary manual commit. A review record is not detached while its reviewed spec remains
+    uncommitted. Source guidance checks: `packages/devkit-spec/tests/integration/bundles/spec/test_envelope_commit_guidance.py`
+    and `packages/devkit-spec/tests/integration/bundles/spec/test_feedback_guidance.py`.
 19. **Planned direction is implemented only when scoped**: an executor MUST treat a `[planned]` rule or a document with
     `status: planned` as direction that new work stays compatible with, never as current behavior, and MUST implement it
     only when the current task's scope or acceptance criteria name that rule or document
@@ -404,8 +421,10 @@ Every workflow also has `exception`. Stage details of the spec-bundle workflows:
 
 For a proposal, `collect-feedback` has entry `anchor-exists` and the same exit, gate, role, isolation,
 skills and artifacts as the Development stage. Feedback files and sweep envelopes live in the proposal, without
-requiring a spec or reconcile record. Before every Planning return (including questions), the executor writes fresh
-sweep evidence, then its single worker record. Latest-envelope checks do not enforce run freshness mechanically;
+requiring a spec or reconcile record. Before every Planning return (including questions), the executor sweeps the run;
+it writes a `feedback` envelope on the first return, whenever the sweep records an observation or incomplete
+coverage and when the latest `feedback` envelope is not PASS, and when a later enabled sweep completes with no observation records `swept=PASS recorded=0` as a check of
+its single `worker` record. Latest-envelope checks do not enforce run freshness mechanically;
 the executor validates coverage. Stage-off writes no envelope, requested-only writes policy-skip PASS, zero
 observations passes, and incomplete coverage records FAIL with its gap. Rejection starts no new agent, uses the last
 recorded coverage/skip/gap and moves the open feedback in its own base commit
@@ -485,7 +504,7 @@ envelope` commands (`CAP-DLV-workflow-envelopes`); a malformed envelope never sa
 | `review`, `reverify` | `envelopes/review-NN.yaml`, `envelopes/reverify-NN.yaml` | the reviewing executor; reverify closes the review round, and in Planning the executor's reverify (`--from envelopes/challenger-NN.yaml`, `review: challenger-NN.yaml`) closes a `challenger` round |
 | `red` | `envelopes/red-NN.yaml` (`checks.reproduced`) | the implementer |
 | `green` | `envelopes/green-NN.yaml` (`checks.resolved`, `checks.preserved`) | the implementer |
-| `feedback` | `envelopes/feedback-NN.yaml` (`checks.swept`), in the proposal or spec Unit | the executor; each Planning run supplies fresh coverage |
+| `feedback` | `envelopes/feedback-NN.yaml` (`checks.swept`), in the proposal or spec Unit | the executor; a Planning run's first return, every run with observations or incomplete coverage and a run after a non-PASS `feedback` envelope write one; a later run whose enabled sweep completes with none records `swept=PASS recorded=0` on its `worker` envelope |
 | `final-report` | `envelopes/final-report-NN.yaml` (`checks.tests`, `build`, `lint`) | the implementer |
 | `challenger`, `scout` | role returns | the caller, from the role's fields; a `challenger` round is closed by a `reverify` |
 | `ux-review` | `envelopes/ux-review-NN.yaml`, the `ux-reviewer`'s round outside the review loop (no severity, at most two rounds), recorded at `spike`, `specify` or `characterize`; read by no check | the caller, from the role's fields; at `build-verify` the implementer closes the last round with a further `ux-review` marking each finding `resolved` or `waived`, including draft-fixed findings; closure is not an independent reviewer round |

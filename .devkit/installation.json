@@ -1129,7 +1129,7 @@
     },
     ".agents/agents/development-worker.md": {
       "mode": 420,
-      "sha256": "694e5117e1e7df119bacbcb295988e0d91e82a478bb23a737a2a654bcae4686b"
+      "sha256": "d5f6f1ae7937a28663e434b38690bdb1a478e3fc974fa18e90d191f81c3102e0"
     },
     ".agents/agents/git-operator.md": {
       "mode": 420,
@@ -1141,7 +1141,7 @@
     },
     ".agents/agents/planning-worker.md": {
       "mode": 420,
-      "sha256": "9a3541b04e838089fe2682af2e468e6b81289bd4803c3d799aa40cb972d734c5"
+      "sha256": "64a50f2620d79b55579c04537bdf94d9d0f13a32a8b2414978bb5558b3272810"
     },
     ".agents/agents/reviewer.md": {
       "mode": 420,
@@ -1253,7 +1253,7 @@
     },
     ".agents/skills/spec-delegate/SKILL.md": {
       "mode": 420,
-      "sha256": "681a623d3dd7fcb31df6ca8c9794d09ef5c0fbe204650316bd9366bf6a654a0f"
+      "sha256": "8d462fcdb398e8d0f7421b5ad263d9f40fbcfa3a6d44787c85871fa548df8b4b"
     },
     ".agents/skills/spec-delegate/references/hosts.md": {
       "mode": 420,
@@ -1277,15 +1277,15 @@
     },
     ".agents/skills/spec-feedback/SKILL.md": {
       "mode": 420,
-      "sha256": "669b3ea245f174714ac0f07ecd3aff5694af69c8d52b775b65351f85ea427faa"
+      "sha256": "04de20bbe7035cb5642bde8bdbec566d36cab1d6691c0240cddb202247865c2c"
     },
     ".agents/skills/spec-feedback/references/sweep.md": {
       "mode": 420,
-      "sha256": "a5faf7aa61c0b160aea4e8c75c583acdd9b579e200e137217a84ba03ef72b950"
+      "sha256": "c41f37e75b961b92f19d11690f72bfc34f36a72d345c60974ad12fa31828c362"
     },
     ".agents/skills/spec-feedback/references/template.md": {
       "mode": 420,
-      "sha256": "b71dca029bab93b651e49f3e10c24523f01038fbc29c6dcbc14f66f6c75373bb"
+      "sha256": "619153cfa5f0d51737d419aa6aa2679fe815c942af3b8e9b827fdf61fd520b17"
     },
     ".agents/skills/spec-integrate/SKILL.md": {
       "mode": 420,
@@ -1301,7 +1301,7 @@
     },
     ".agents/skills/spec-next/references/next-work.md": {
       "mode": 420,
-      "sha256": "25b4ae88db76e633fa6379c0a41a76159b8adf286fa0eaf58113d681b07c6a3e"
+      "sha256": "aebdea0ac29169cc5606148a5e8dc68a5bf702130f844fdc6172a363e0a22b45"
     },
     ".agents/skills/spec-next/references/post-handoff.md": {
       "mode": 420,
@@ -1405,11 +1405,11 @@
     },
     ".agents/skills/spec/SKILL.md": {
       "mode": 420,
-      "sha256": "79f1f50468e028e38d3e64269a57e5350031f8f6f5a83017dd017c985296f33e"
+      "sha256": "28030b80cb1507465579678e793882825de6edcae7b831080f59d3e812efa574"
     },
     ".agents/skills/spec/references/backlog.md": {
       "mode": 420,
-      "sha256": "a37228a31c733ff3545e14fb2e8d530fc34bb2b067981c2345673da64d5462c3"
+      "sha256": "8867789e4e8fa12b84c6c11efe6c1438572428ab4f51c1fe1a3d1f4507816cc3"
     },
     ".agents/skills/spec/references/branches.md": {
       "mode": 420,
@@ -1421,7 +1421,7 @@
     },
     ".agents/skills/spec/references/completion.md": {
       "mode": 420,
-      "sha256": "b95101c0166306e4a4d33aed0761977bcc6f859c0f6991b74f61c9b118ed4431"
+      "sha256": "ad8f5d82f378e67b14d4fbb8cc1976d8d92484eab16f1af746b82f7431ff2cec"
     },
     ".agents/skills/spec/references/depth-and-close.md": {
       "mode": 420,
@@ -1433,11 +1433,11 @@
     },
     ".agents/skills/spec/references/effort.md": {
       "mode": 420,
-      "sha256": "8fd51d2980c12c411fd40609c916e4eada0b6d20736b9f11bb41793dd079b21d"
+      "sha256": "63bc39e41e75d2beb44e27036e1c3f370799ffdd54db889fa606b370cc2178a3"
     },
     ".agents/skills/spec/references/envelope.md": {
       "mode": 420,
-      "sha256": "8644035f986680a5cae9ac4added08922df047c8fe4a218aeaa62413f6583db1"
+      "sha256": "693813c1c4ba2cae8de915c21498b093d9d982071caf8029f3a2693b2c5ec915"
     },
     ".agents/skills/spec/references/feedback-retirement.md": {
       "mode": 420,
@@ -1457,7 +1457,7 @@
     },
     ".agents/skills/spec/references/planning.md": {
       "mode": 420,
-      "sha256": "6879df23fdd060dbffecdcf8239a46d92679157b00ebb123610cc45757dc718c"
+      "sha256": "39c92200765637c4b6307d09aef5aa21c1865ffdcbcc461864ce5b7a80fadcb4"
     },
     ".agents/skills/spec/references/playbooks.md": {
       "mode": 420,
@@ -1473,7 +1473,7 @@
     },
     ".agents/skills/spec/references/review-loop.md": {
       "mode": 420,
-      "sha256": "d84144234b407154723307c72277b9903637e26396cd39804cddc20f935b6e2b"
+      "sha256": "b6c729f949b6d7082f38a73c3bf4157e2f318ee8a3b20bb4effe1b30af4f9dc9"
     },
     ".agents/skills/spec/references/roadmap-catalog.md": {
       "mode": 420,
@@ -1497,7 +1497,7 @@
     },
     ".claude/agents/development-worker.md": {
       "mode": 420,
-      "sha256": "46ca505bdb192227f6b605c964f8639a9934998f7e558af9ef7b2838ad87306d"
+      "sha256": "670a7c9081acf855084d03d9afaf3f6cd701a13ef0a3000b808e5c8deeb86ae5"
     },
     ".claude/agents/git-operator.md": {
       "mode": 420,
@@ -1513,7 +1513,7 @@
     },
     ".claude/agents/planning-worker.md": {
       "mode": 420,
-      "sha256": "0e51d60946b021382e68a5b5ef22f12839581302488027b8e9ea0ae20db91ec3"
+      "sha256": "ee2258c763be8ec93a6be6ee779663e8c92bc2144c744cf150cfa5bbc06b308c"
     },
     ".claude/agents/reviewer.md": {
       "mode": 420,
@@ -1609,7 +1609,7 @@
     },
     ".claude/skills/spec-delegate/SKILL.md": {
       "mode": 420,
-      "sha256": "681a623d3dd7fcb31df6ca8c9794d09ef5c0fbe204650316bd9366bf6a654a0f"
+      "sha256": "8d462fcdb398e8d0f7421b5ad263d9f40fbcfa3a6d44787c85871fa548df8b4b"
     },
     ".claude/skills/spec-delegate/references/hosts.md": {
       "mode": 420,
@@ -1633,15 +1633,15 @@
     },
     ".claude/skills/spec-feedback/SKILL.md": {
       "mode": 420,
-      "sha256": "669b3ea245f174714ac0f07ecd3aff5694af69c8d52b775b65351f85ea427faa"
+      "sha256": "04de20bbe7035cb5642bde8bdbec566d36cab1d6691c0240cddb202247865c2c"
     },
     ".claude/skills/spec-feedback/references/sweep.md": {
       "mode": 420,
-      "sha256": "a5faf7aa61c0b160aea4e8c75c583acdd9b579e200e137217a84ba03ef72b950"
+      "sha256": "c41f37e75b961b92f19d11690f72bfc34f36a72d345c60974ad12fa31828c362"
     },
     ".claude/skills/spec-feedback/references/template.md": {
       "mode": 420,
-      "sha256": "b71dca029bab93b651e49f3e10c24523f01038fbc29c6dcbc14f66f6c75373bb"
+      "sha256": "619153cfa5f0d51737d419aa6aa2679fe815c942af3b8e9b827fdf61fd520b17"
     },
     ".claude/skills/spec-integrate/SKILL.md": {
       "mode": 420,
@@ -1657,7 +1657,7 @@
     },
     ".claude/skills/spec-next/references/next-work.md": {
       "mode": 420,
-      "sha256": "25b4ae88db76e633fa6379c0a41a76159b8adf286fa0eaf58113d681b07c6a3e"
+      "sha256": "aebdea0ac29169cc5606148a5e8dc68a5bf702130f844fdc6172a363e0a22b45"
     },
     ".claude/skills/spec-next/references/post-handoff.md": {
       "mode": 420,
@@ -1757,11 +1757,11 @@
     },
     ".claude/skills/spec/SKILL.md": {
       "mode": 420,
-      "sha256": "79f1f50468e028e38d3e64269a57e5350031f8f6f5a83017dd017c985296f33e"
+      "sha256": "28030b80cb1507465579678e793882825de6edcae7b831080f59d3e812efa574"
     },
     ".claude/skills/spec/references/backlog.md": {
       "mode": 420,
-      "sha256": "a37228a31c733ff3545e14fb2e8d530fc34bb2b067981c2345673da64d5462c3"
+      "sha256": "8867789e4e8fa12b84c6c11efe6c1438572428ab4f51c1fe1a3d1f4507816cc3"
     },
     ".claude/skills/spec/references/branches.md": {
       "mode": 420,
@@ -1773,7 +1773,7 @@
     },
     ".claude/skills/spec/references/completion.md": {
       "mode": 420,
-      "sha256": "b95101c0166306e4a4d33aed0761977bcc6f859c0f6991b74f61c9b118ed4431"
+      "sha256": "ad8f5d82f378e67b14d4fbb8cc1976d8d92484eab16f1af746b82f7431ff2cec"
     },
     ".claude/skills/spec/references/depth-and-close.md": {
       "mode": 420,
@@ -1785,11 +1785,11 @@
     },
     ".claude/skills/spec/references/effort.md": {
       "mode": 420,
-      "sha256": "8fd51d2980c12c411fd40609c916e4eada0b6d20736b9f11bb41793dd079b21d"
+      "sha256": "63bc39e41e75d2beb44e27036e1c3f370799ffdd54db889fa606b370cc2178a3"
     },
     ".claude/skills/spec/references/envelope.md": {
       "mode": 420,
-      "sha256": "8644035f986680a5cae9ac4added08922df047c8fe4a218aeaa62413f6583db1"
+      "sha256": "693813c1c4ba2cae8de915c21498b093d9d982071caf8029f3a2693b2c5ec915"
     },
     ".claude/skills/spec/references/feedback-retirement.md": {
       "mode": 420,
@@ -1809,7 +1809,7 @@
     },
     ".claude/skills/spec/references/planning.md": {
       "mode": 420,
-      "sha256": "6879df23fdd060dbffecdcf8239a46d92679157b00ebb123610cc45757dc718c"
+      "sha256": "39c92200765637c4b6307d09aef5aa21c1865ffdcbcc461864ce5b7a80fadcb4"
     },
     ".claude/skills/spec/references/playbooks.md": {
       "mode": 420,
@@ -1825,7 +1825,7 @@
     },
     ".claude/skills/spec/references/review-loop.md": {
       "mode": 420,
-      "sha256": "d84144234b407154723307c72277b9903637e26396cd39804cddc20f935b6e2b"
+      "sha256": "b6c729f949b6d7082f38a73c3bf4157e2f318ee8a3b20bb4effe1b30af4f9dc9"
     },
     ".claude/skills/spec/references/roadmap-catalog.md": {
       "mode": 420,
@@ -1849,7 +1849,7 @@
     },
     ".codex/agents/development-worker.toml": {
       "mode": 420,
-      "sha256": "4d16d1448bfc256edb9cddb352f7ca37bcca2744d1b5bf7d776004b89b6a9bbd"
+      "sha256": "4b83aac4fa00b2c2bf1f5a33dd4cbdfbb331d0252b6cb9e6a070124df8687630"
     },
     ".codex/agents/git-operator.toml": {
       "mode": 420,
@@ -1865,7 +1865,7 @@
     },
     ".codex/agents/planning-worker.toml": {
       "mode": 420,
-      "sha256": "f90f6493dbd187c87b8c1fee2b8ffc8a6606e9a31bfe974fdee1aa089aff186a"
+      "sha256": "18a03aa0067317dd350be4cc3a52f53fd964b8944f319a324ea92f8bdfd21744"
     },
     ".codex/agents/reviewer.toml": {
       "mode": 420,
@@ -2413,7 +2413,7 @@
     },
     ".devkit/managed/spec/AGENTS.md": {
       "mode": 420,
-      "sha256": "1ef7b317ae7a404832386767d3425a29c482fc85d8efbdd07060245a9937c204"
+      "sha256": "164da055137819eebe0ba0d2c63a33dd01984ce381e20d5ee02a4c6db657a741"
     },
     ".devkit/managed/spec/bundle.toml": {
       "mode": 420,
@@ -2493,7 +2493,7 @@
     },
     ".devkit/managed/spec/rules/reconcile_contract/guide.md": {
       "mode": 420,
-      "sha256": "d0061c476e2c719918832cd8326faab9d084644747c68157a66a8ca2e0d2a3b8"
+      "sha256": "90337bb8e8eef80fb54083c9b16e5ecebaf8448a9fbaea447b313094dd9ca9d1"
     },
     ".devkit/managed/spec/rules/reconcile_contract/rule.py": {
       "mode": 420,
@@ -2501,7 +2501,7 @@
     },
     ".devkit/managed/spec/rules/reconcile_contract/tests/test_rule.py": {
       "mode": 420,
-      "sha256": "dab63408146b786f70c51f7dfbe70420f67ba486e999cfa48f065142b3251147"
+      "sha256": "f62421e399ef5a39d2b616b2639e8f6751cadd893d959cd50935df6ca80c5e06"
     },
     ".devkit/managed/spec/rules/spec_lifecycle/guide.md": {
       "mode": 420,
@@ -2541,7 +2541,7 @@
     },
     ".devkit/managed/spec/skills/spec-delegate/SKILL.md": {
       "mode": 420,
-      "sha256": "681a623d3dd7fcb31df6ca8c9794d09ef5c0fbe204650316bd9366bf6a654a0f"
+      "sha256": "8d462fcdb398e8d0f7421b5ad263d9f40fbcfa3a6d44787c85871fa548df8b4b"
     },
     ".devkit/managed/spec/skills/spec-delegate/references/hosts.md": {
       "mode": 420,
@@ -2565,15 +2565,15 @@
     },
     ".devkit/managed/spec/skills/spec-feedback/SKILL.md": {
       "mode": 420,
-      "sha256": "669b3ea245f174714ac0f07ecd3aff5694af69c8d52b775b65351f85ea427faa"
+      "sha256": "04de20bbe7035cb5642bde8bdbec566d36cab1d6691c0240cddb202247865c2c"
     },
     ".devkit/managed/spec/skills/spec-feedback/references/sweep.md": {
       "mode": 420,
-      "sha256": "a5faf7aa61c0b160aea4e8c75c583acdd9b579e200e137217a84ba03ef72b950"
+      "sha256": "c41f37e75b961b92f19d11690f72bfc34f36a72d345c60974ad12fa31828c362"
     },
     ".devkit/managed/spec/skills/spec-feedback/references/template.md": {
       "mode": 420,
-      "sha256": "b71dca029bab93b651e49f3e10c24523f01038fbc29c6dcbc14f66f6c75373bb"
+      "sha256": "619153cfa5f0d51737d419aa6aa2679fe815c942af3b8e9b827fdf61fd520b17"
     },
     ".devkit/managed/spec/skills/spec-integrate/SKILL.md": {
       "mode": 420,
@@ -2589,7 +2589,7 @@
     },
     ".devkit/managed/spec/skills/spec-next/references/next-work.md": {
       "mode": 420,
-      "sha256": "25b4ae88db76e633fa6379c0a41a76159b8adf286fa0eaf58113d681b07c6a3e"
+      "sha256": "aebdea0ac29169cc5606148a5e8dc68a5bf702130f844fdc6172a363e0a22b45"
     },
     ".devkit/managed/spec/skills/spec-next/references/post-handoff.md": {
       "mode": 420,
@@ -2689,11 +2689,11 @@
     },
     ".devkit/managed/spec/skills/spec/SKILL.md": {
       "mode": 420,
-      "sha256": "79f1f50468e028e38d3e64269a57e5350031f8f6f5a83017dd017c985296f33e"
+      "sha256": "28030b80cb1507465579678e793882825de6edcae7b831080f59d3e812efa574"
     },
     ".devkit/managed/spec/skills/spec/references/backlog.md": {
       "mode": 420,
-      "sha256": "a37228a31c733ff3545e14fb2e8d530fc34bb2b067981c2345673da64d5462c3"
+      "sha256": "8867789e4e8fa12b84c6c11efe6c1438572428ab4f51c1fe1a3d1f4507816cc3"
     },
     ".devkit/managed/spec/skills/spec/references/branches.md": {
       "mode": 420,
@@ -2705,7 +2705,7 @@
     },
     ".devkit/managed/spec/skills/spec/references/completion.md": {
       "mode": 420,
-      "sha256": "b95101c0166306e4a4d33aed0761977bcc6f859c0f6991b74f61c9b118ed4431"
+      "sha256": "ad8f5d82f378e67b14d4fbb8cc1976d8d92484eab16f1af746b82f7431ff2cec"
     },
     ".devkit/managed/spec/skills/spec/references/depth-and-close.md": {
       "mode": 420,
@@ -2717,11 +2717,11 @@
     },
     ".devkit/managed/spec/skills/spec/references/effort.md": {
       "mode": 420,
-      "sha256": "8fd51d2980c12c411fd40609c916e4eada0b6d20736b9f11bb41793dd079b21d"
+      "sha256": "63bc39e41e75d2beb44e27036e1c3f370799ffdd54db889fa606b370cc2178a3"
     },
     ".devkit/managed/spec/skills/spec/references/envelope.md": {
       "mode": 420,
-      "sha256": "8644035f986680a5cae9ac4added08922df047c8fe4a218aeaa62413f6583db1"
+      "sha256": "693813c1c4ba2cae8de915c21498b093d9d982071caf8029f3a2693b2c5ec915"
     },
     ".devkit/managed/spec/skills/spec/references/feedback-retirement.md": {
       "mode": 420,
@@ -2741,7 +2741,7 @@
     },
     ".devkit/managed/spec/skills/spec/references/planning.md": {
       "mode": 420,
-      "sha256": "6879df23fdd060dbffecdcf8239a46d92679157b00ebb123610cc45757dc718c"
+      "sha256": "39c92200765637c4b6307d09aef5aa21c1865ffdcbcc461864ce5b7a80fadcb4"
     },
     ".devkit/managed/spec/skills/spec/references/playbooks.md": {
       "mode": 420,
@@ -2757,7 +2757,7 @@
     },
     ".devkit/managed/spec/skills/spec/references/review-loop.md": {
       "mode": 420,
-      "sha256": "d84144234b407154723307c72277b9903637e26396cd39804cddc20f935b6e2b"
+      "sha256": "b6c729f949b6d7082f38a73c3bf4157e2f318ee8a3b20bb4effe1b30af4f9dc9"
     },
     ".devkit/managed/spec/skills/spec/references/roadmap-catalog.md": {
       "mode": 420,
@@ -2781,7 +2781,7 @@
     },
     ".devkit/managed/spec/subagents/development-worker.md": {
       "mode": 420,
-      "sha256": "1ad81c32a167c38249db3cecdd5c7c30c1c2b67f0432a6f0c104e0f02b077338"
+      "sha256": "8a0468d81426a4d4cd73ef92f9de0bc32ad09a7c9a47d218902e230cc211e3ed"
     },
     ".devkit/managed/spec/subagents/git-operator.md": {
       "mode": 420,
@@ -2789,7 +2789,7 @@
     },
     ".devkit/managed/spec/subagents/planning-worker.md": {
       "mode": 420,
-      "sha256": "dc7f10b9f3218470a8994e69f090f49db3126b51d196d2c7e6054144c72a02e5"
+      "sha256": "568f1cd1d01d490e6a9e39082a3993a23e2730b7afa2b333a26ee263c18ee809"
     },
     ".devkit/managed/spec/subagents/triage.md": {
       "mode": 420,
@@ -2801,7 +2801,7 @@
     },
     ".devkit/managed/spec/workflows/sdd-proposal.md": {
       "mode": 420,
-      "sha256": "0f4c019df752e34be8420501037efcbf1a3fd928a07b3e6059402c9d4d01fce5"
+      "sha256": "451cd572ae2418ba3fcedd9eabe1c037e52e1d65c8c5a519f75191a7b65ce8fd"
     },
     ".devkit/managed/spec/workflows/sdd-session-bugfix.md": {
       "mode": 420,
@@ -2813,11 +2813,11 @@
     },
     ".devkit/managed/spec/workflows/sdd-spec-bugfix.md": {
       "mode": 420,
-      "sha256": "d86cc527bfb1dfdff654ef6324c8b46314467dfc3d924b4b02660f472f5e5597"
+      "sha256": "c3dc4ddf488809192dce870471882e128a9eca6bdaca8bc9e3fc26fd34e799c8"
     },
     ".devkit/managed/spec/workflows/sdd-spec-feature.md": {
       "mode": 420,
-      "sha256": "d6a40417d755ca5edb597351343e82c495cee2805ed0a5e30052fa21308d30ab"
+      "sha256": "c1ed4dcdb226e6cca01b9f0b85921a086f11d5dc6a3fba6b3b275f36e4872805"
     }
   },
   "guidance_block": "1c1654934896494b8eed6a0c1147e3188e9058a5e8269fcf49d73f9d7167fd44",

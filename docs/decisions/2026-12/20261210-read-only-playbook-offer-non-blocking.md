@@ -1,21 +1,21 @@
 ---
-id: PADR-read-only-playbook-offer-non-blocking
+id: ADR-read-only-playbook-offer-non-blocking
 title: Read-only playbook offers do not hold intake
 summary: A read-only playbook candidate is named in the classification line and intake continues; only a writing candidate waits for the user's answer before work starts.
-proposal: PROP-lighter-spec-pipeline
+proposal: SPEC-lighter-spec-pipeline
 supersedes: [ADR-decision-ledger]
-status: draft
+status: accepted
 created_at: 2026-12-10
 ---
 
-# [PADR-read-only-playbook-offer-non-blocking] Read-only playbook offers do not hold intake
+# [ADR-read-only-playbook-offer-non-blocking] Read-only playbook offers do not hold intake
 
 ## 1. Context & Problem Statement
 
-`ADR-decision-ledger` (selected in `ADR-decision-ledger`: "Discover at intake, confirm first") and
-`CAP-HARN-agent-guidance#playbooks-offered-at-intake-run-on-confirmation` end every intake reply that carries a
-playbook candidate with the offer and wait for the answer before a Unit, branch or edit is created. A read-only
-candidate (a report or an inspection) changes nothing, yet stops the task until the user answers.
+`ADR-decision-ledger` (its selected option "Discover at intake, confirm first") and the `CAP-HARN-agent-guidance`
+rule then named **Playbooks offered at intake, run on confirmation** ended every intake reply that carried a
+playbook candidate with the offer and waited for the answer before a Unit, branch or edit was created. A read-only
+candidate (a report or an inspection) changes nothing, yet stopped the task until the user answered.
 
 ## 2. Decision Drivers
 

@@ -37,7 +37,14 @@ Read this for a workflow stage sweep, a Planning run's return or a user-requeste
 
 ## Planning run coverage
 
-Before every Planning return to the user, questions included, sweep this run and write a new `feedback` envelope at
-`collect-feedback` under the proposal's `envelopes/`, before the run's `worker` envelope and last commit. An earlier
-PASS does not cover later work even when `next` passes the stage (the engine does not check freshness); a
-user-requested sweep does not replace it.
+Before every Planning return to the user, questions included, sweep this run, then write its single `worker` envelope
+and last commit:
+
+- On the run's first return, whenever the sweep records an observation or cannot cover part of the run, and when the
+  latest `feedback` envelope is not PASS, write a new `feedback` envelope at `collect-feedback` under the proposal's
+  `envelopes/` by the Unit stage report above.
+- Otherwise, when a later enabled sweep completes with no observation, write no `feedback` envelope; add
+  `--check "swept=PASS recorded=0"` to the run's `devkit workflow envelope worker` command.
+
+An earlier PASS does not cover later work without one of these records, even when `next` passes the stage (the engine
+does not check freshness); a user-requested sweep does not replace them.

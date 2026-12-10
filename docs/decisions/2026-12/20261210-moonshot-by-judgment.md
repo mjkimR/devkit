@@ -1,21 +1,21 @@
 ---
-id: PADR-moonshot-by-judgment
+id: ADR-moonshot-by-judgment
 title: Moonshot by judgment in Planning
 summary: Planning starts moonshot when the direction is open, by the runner's judgment or on the user's request, instead of on every first turn, and drops the divergence counter line.
-proposal: PROP-lighter-spec-pipeline
+proposal: SPEC-lighter-spec-pipeline
 supersedes: [ADR-brief-only-moonshot-subagent]
-status: draft
+status: accepted
 created_at: 2026-12-10
 ---
 
-# [PADR-moonshot-by-judgment] Moonshot by judgment in Planning
+# [ADR-moonshot-by-judgment] Moonshot by judgment in Planning
 
 ## 1. Context & Problem Statement
 
 `ADR-brief-only-moonshot-subagent` makes Planning run `moonshot` by default on its first turn at `medium` and `high`
 effort and records a counter line `divergences <n>, raised <m>, adopted <k>` in its material. The user often asks for
 `moonshot` explicitly, and runs where the direction is already settled pay the call for nothing. No code, rule or
-check reads the counter line (`CAP-DLV-proposal-planning#moonshot-record` is review only).
+check reads the counter line (the former **Moonshot record** rule of `CAP-DLV-proposal-planning` was review only).
 
 ## 2. Decision Drivers
 

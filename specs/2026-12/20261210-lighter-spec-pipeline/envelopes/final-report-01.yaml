@@ -1,0 +1,12 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T13:14:03.218615Z'
+status: completed
+summary: 'Relaxed spec-pipeline guidance (per-actor-turn record commits, Planning feedback envelope only when needed, reconcile closure, moonshot by judgment, no intake size estimate, read-only playbook offers, just-in-time completion read, deferred-work citation, feedback question kind) and made RULE-reconcile-contract fix non-canonical target paths; Hard Invariants kept. Limit: the B outcome (record-only commits per Unit) is measured by the Host rerunning the evidence script after landing.'
+findings: []
+checks:
+  tests: PASS just test-affected --base f1ccad2e9 (mode=full) 7970 passed, 4 skipped; devkit rules test RULE-reconcile-contract passed
+  build: PASS just check 0 errors; devkit sync --check OK
+  lint: PASS just lint-check exit 0; devkit rules check 0 errors

@@ -169,7 +169,7 @@ All other rules of the `sdd-spec-feature` body apply, except that the bundle sta
 
 ## Evidence contract
 
-- **Red before Green.** A recorded reproduction precedes the fix. A compile, environment or test-setup failure unrelated to the defect is not reproduction evidence; a build failure that is the defect is.
+- **Red before Green.** A recorded reproduction precedes the fix. Commit the reproduction test before its fix. A compile, environment or test-setup failure unrelated to the defect is not reproduction evidence; a build failure that is the defect is.
 - **Green** records the same conditions giving the expected result and the preserved behavior, with the commands run. The added reproduction test stays as a regression test. The envelope commands for both are in `spec-specify`'s `references/bugfix.md`.
 - **Alternative evidence** (external outage, environment-dependent or flaky defects): fix the observation conditions and expected results in `spec.md` first; the Green envelope then states resolution confirmed or residual uncertainty. One non-occurrence is not resolution.
 - Evidence is judged by `envelope-check-pass`; `diff_scope` is recorded for traceability, and `revision-ancestor(red green)` is available when a project wants stricter ordering. `devkit workflow envelope check --unit <dir>` reports malformed envelope files; a malformed file never satisfies a check.

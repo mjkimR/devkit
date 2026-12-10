@@ -24,7 +24,7 @@ not prohibit its expressly authorized guarded lifecycle effects.
 - A support role never touches the index or HEAD; a worker commits only on its activity branch.
 - Zero findings is a valid result.
 - A `session` task's role returns a message: no envelope, no worker. A Backlog role (`triage`, `decomposer`) also returns a message: no envelope; the Backlog commit body names the role used.
-- `moonshot` takes no role file, no paths and no envelope: its return is designs and ideas, not findings. In proposal Planning, brief it and record its return as the `spec` skill's `references/planning.md` directs. Elsewhere, spawn it only when the user asks, brief it with only the user's goal, success outcomes, hard invariants and settled constraints, and return its designs and ideas to the user as a message. If the host lacks `moonshot` or marks it `unsupported`, skip it with the reason; never substitute it in the main session.
+- `moonshot` takes no role file, no paths and no envelope: its return is designs and ideas, not findings. In proposal Planning at `medium` or `high` effort, spawn it on your own judgment when the direction is open and always on the user's request, then brief it and record its return as the `spec` skill's `references/planning.md` directs; if the host lacks `moonshot` or marks it `unsupported`, name that in the turn's `worker` summary. Elsewhere, spawn it only when the user asks, brief it with only the user's goal, success outcomes, hard invariants and settled constraints, and return its designs and ideas to the user as a message; if the host lacks it, tell the user. Never substitute it in the main session.
 
 ## Procedure
 

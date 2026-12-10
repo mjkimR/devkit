@@ -35,6 +35,7 @@ The constitution defines the boundaries and their `ask|auto` values. Run `devkit
 - Set `reconcile.md` to `resolved` only when every target is reflected in the comparison diff or has a waiver of at least 20 non-whitespace characters. A required contract mismatch cannot be waived.
 - The rules require each `modified` target to change on the branch (commits since the merge base count) but do not prove semantic impact; compare it yourself.
 - Verify the reconciliation with a `reconcile-check` envelope at `living-spec-draft` at every effort ([effort](effort.md), [review loop](review-loop.md)). After review fixes or changed inputs, recheck the impact and return `reconcile.md` to `pending` for new targets.
+- Close reconcile findings with a new `reconcile-check` that re-verifies the whole reflection, names the earlier reconcile-check in its summary and repeats each earlier finding still open or waived, a waived one with its waiver reason; cite a resolved finding by the earlier record. The latest `reconcile-check` decides.
 - Before integration approval, verify branch content and workflow holds with the source runtime. Integration checks Git effects only. After landing, follow steps 6-9 of the `spec-integrate` skill before reporting delivery complete.
 
 A `session` task follows its workflow's completion conditions; never abandon remaining authorized work for a session time limit. For a task addressing named feedback, follow [source feedback](source-feedback.md).
@@ -45,8 +46,7 @@ Before deleting a source proposal or reporting completion, find concrete work th
 
 1. Track each item as feedback (`/spec-feedback`) by default, or as a draft proposal when concrete: update a matching open `PROP-...` (`devkit docs search "<topic>" --kind proposal`), else run `devkit spec proposal new <slug>`.
 2. Record the source, remaining scope, reason, restart conditions and expected acceptance checks.
-3. Cite the destination `FB-...` or `PROP-...` by full ID in `reconcile.md` (a session: its final report). A future-work paragraph in a capability document is no handoff.
-4. Confirm the destination exists with `devkit docs list feedback` or `devkit docs list proposal`.
+3. Cite the destination `FB-...` or `PROP-...` by full ID in `reconcile.md` (a session: its final report), confirmed with `devkit docs resolve <ID>`. A future-work paragraph in a capability document is no handoff.
 
 Never move required criteria or defects still in the agreed scope to a follow-up to claim completion.
 

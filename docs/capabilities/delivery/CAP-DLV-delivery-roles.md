@@ -115,7 +115,7 @@ The `Skill` column reads from the role file or contract.
 | `implementer` | `implementer` | none: the procedure is in the role file or contract | inherit | assigned literal paths, including its own ignored probe subdirectory named by the brief, in the activity checkout | none: a factual return to the orchestrator |
 | `planning-worker` | its own contract | none: the procedure is in `spec/references/planning.md`, which the contract cites | inherit | the proposal directory and a new follow-up draft proposal, in its `plan-` worktree, committed | `worker` (its own) |
 | `git-operator` | its own contract | none: operating reference in spec-orchestrate | lean / medium where supported | exact guarded lifecycle effects in the current Host job; no production authoring | none: concise role message |
-| `development-worker` | its own contract | none: the procedure is in the role file or contract | inherit | the unit's write scope in its `dev-` worktree, committed at every stage boundary | `worker` (its own) and the stage envelopes |
+| `development-worker` | its own contract | none: the procedure is in the role file or contract | inherit | the unit's write scope in its `dev-` worktree; it commits its records per actor turn (`CAP-DLV-delivery-workflows#record-commits-per-actor-turn`) | `worker` (its own) and the stage envelopes |
 
 The core preset ships the `implementer` role file as an optional isolated role on the generic `implementer`
 subagent (host settings in `CAP-DIST-agent-projections`), with read-only Git authority. The leaf cannot delegate,
@@ -210,7 +210,8 @@ paths, an explicit absolute worktree cwd on every command and `git -C <worktree>
 base checkout, runs its role subagents nested (Host → worker → role; Claude Code tool `Agent`, Codex
 `collaboration.spawn_agent`) with absolute read/contract scopes that name the worktree's startup skill and
 instruction paths (a nested role's read from another checkout is a reported boundary exception) and never ends its turn while one is still running, keeps
-scratch files in an ignored path inside its worktree for removing the worktree to clean, writes its own records, commits at every stage boundary and,
+scratch files in an ignored path inside its worktree for removing the worktree to clean, writes its own records, commits its records per actor turn
+(`CAP-DLV-delivery-workflows#record-commits-per-actor-turn`) and,
 when it stops on questions or a problem, makes an emergency commit of the unfinished work with its `worker` envelope
 when record/commit access is permitted.
 Development worker write admission has three tiers (`ADR-recorded-adjacent-path-extensions-for-development-workers`):

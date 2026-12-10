@@ -179,11 +179,9 @@ removes it.
     the user's explicit decision at pickup, delete a draft without PADRs to do it as a `session` task
     (`ADR-delivery-classification`), preserving its open feedback (3.1); both commit only on the base checkout. The
     `size` of a draft never prevents either.
-    When estimating, and before Planning, a direct acceptance or a session reclassification of a draft carrying a
-    pre-existing `XL` label, the Host SHOULD screen it for mixed task kinds and for goals that can be verified,
-    shipped and rolled back separately, and propose a split to the user when it finds them; otherwise it revises the
-    label. `size` decides no split and no eligibility: an `XL` draft starts Planning, attaches and is accepted like
-    any other (`CAP-DLV-proposal-planning#advisory-execution-estimate`). The exits, applied on the user's decision:
+    When a draft shows mixed task kinds or goals that can be verified, shipped and rolled back separately, the Host
+    SHOULD propose a split to the user before Planning, a direct acceptance or a session reclassification. `size`
+    decides no split and no eligibility (`CAP-DLV-proposal-planning#advisory-execution-estimate`). The exits, applied on the user's decision:
     split (`new --decomposed-from`, keeping the parent's `milestone`) or promote (a new milestone holding the children,
     for three or more children or a long-running theme). Backlog MAY delegate a decomposition to the read-only
     `decomposer` role
@@ -296,12 +294,12 @@ removes it.
     until someone revises it. The Host or a planning worker MAY revise it on its own judgment; after handoff no size
     is recorded, and Development follows `CAP-DLV-delivery-workflows#an-estimate-never-gates-development` for a grown
     task graph (`ADR-execution-size-screening`).
-28. **Moonshot in Planning**: WHEN a proposal's first Planning turn runs at `medium` or `high` effort, the Planning
-    runner (the Host in `direct` mode or the `planning-worker`) MUST spawn `moonshot`
-    (`CAP-DIST-agent-projections#moonshot-subagent`) or record a one-line skip reason in that turn's `worker` summary;
-    a missing or `unsupported` moonshot is a skip, never an alternative the runner writes itself. A `low` turn runs
-    questions only (`CAP-DLV-delivery-workflows#activity-effort-sets-the-review-never-the-floor`) and names the effort
-    as its reason. Review only.
+28. **Moonshot by judgment**: WHEN a Planning turn at `medium` or `high` effort finds the proposal's direction open,
+    the Planning runner (the Host in `direct` mode or the `planning-worker`) MAY spawn `moonshot`
+    (`CAP-DIST-agent-projections#moonshot-subagent`) on its own judgment, and MUST spawn it when the user asks; a
+    missing or `unsupported` moonshot is named in that turn's `worker` summary, never an alternative the runner writes
+    itself. A `low` turn runs questions only
+    (`CAP-DLV-delivery-workflows#activity-effort-sets-the-review-never-the-floor`). Review only.
     Entrypoints: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/planning.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/planning-worker.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-delegate/SKILL.md`
 29. **Moonshot on request**: WHILE work runs at `spec` or `session` depth, the Host MUST NOT spawn `moonshot` unless the
     user requests it. Review only.
@@ -316,7 +314,7 @@ removes it.
     blocks, to the user question round with the choices keep the rule, a one-off exception or an ADR revision
     candidate; a better one no rule blocks to a Planning decision in `proposal.md`, except one
     `CAP-DLV-proposal-planning#direction-tradeoff-question` sends to the user; a lacked-context or no-better one to the
-    count only. A divergence is better when, with evidence, it meets the goal, a success outcome or a settled decision
+    moonshot material only. A divergence is better when, with evidence, it meets the goal, a success outcome or a settled decision
     better or wins on a direction axis, and fails no agreed acceptance criterion. A lacked-context divergence resting on
     a fact the Living Spec does not hold SHOULD also become feedback in the run's feedback sweep.
     `packages/devkit-spec/tests/integration/bundles/spec/test_planning_citation_guidance.py`
@@ -337,17 +335,14 @@ removes it.
     Planning decision in `proposal.md` naming the deciding driver or decision.
     `packages/devkit-spec/tests/integration/bundles/spec/test_planning_citation_guidance.py`
     Entrypoints: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/planning.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/direction-axes.md`
-34. **Minimal and target options**: WHEN a Planning turn compares options at `high` effort, or skips `moonshot` at
-    `medium` or `high` effort, and a direction axis is at stake with evidence observable now, the Planning runner MUST
+34. **Minimal and target options**: WHEN a Planning turn compares options at `high` effort, or runs at `medium` or
+    `high` effort without `moonshot`, and a direction axis is at stake with evidence observable now, the Planning runner MUST
     include the minimal change and the target-structure option among its own compared options in `proposal.md`,
     labelled as its own and never as `moonshot` designs. `packages/devkit-spec/tests/integration/bundles/spec/test_planning_citation_guidance.py`
     Entrypoints: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/planning.md`
-35. **Moonshot record**: WHEN a Planning turn runs `moonshot`, the Planning runner MUST save its return and the
-    classification as one material in the proposal's `materials/` ending with the line
-    `divergences <n>, raised <m>, adopted <k>` counted across every returned design and idea, followed by
-    `, isolation: brief only` when the host status is not `native`. `<m>` counts the divergences put to the user and
-    `<k>` every adopted divergence, Planning decisions included, written `<direct>+pending` (`1+pending`) while raised
-    ones are open; the runner sets the total at the fold, the acceptance or the return for decomposition. Review only.
+35. **Moonshot material**: WHEN a Planning turn runs `moonshot`, the Planning runner MUST save its return and the
+    classification of its divergences as one material in the proposal's `materials/`, noting `isolation: brief only`
+    when the host status is not `native`. Review only.
     Entrypoints: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/planning.md`
 
 ### 3.1 Planning feedback retirement

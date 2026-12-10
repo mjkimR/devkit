@@ -18,7 +18,7 @@ created_at: 2026-12-10
 
 Category note: a guidance placeholder contradicts a command's input limit.
 
-- **Context**: Planning of `PROP-lighter-spec-pipeline` scaffolded three PADRs following step 2 of the `spec`
+- **Context**: Planning of `SPEC-lighter-spec-pipeline` scaffolded three PADRs following step 2 of the `spec`
   skill's `references/planning.md`.
 - **Expectation**: the documented form `--summary "<Y-statement>"` is accepted.
 - **Actual**: all three commands refused with `[TARGET] --summary` ("one or two English sentences of at most 300

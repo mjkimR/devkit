@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 from devkit_agt.features.rules import RuleContext, Violation, evaluate_rules, git_snapshot
 from devkit_agt.features.rules.services.testing import check, load_rule, write_files
+from devkit_docs.features.governance import FIX_COMMAND
 
 RULE = load_rule(__file__)
 BUNDLE = "specs/2026-10/20261001-x"
@@ -90,6 +91,80 @@ def test_missing_id_and_frontmatter(tmp_path: Path) -> None:
     assert [m for _, _, m in _found(check(RULE, tmp_path, files))] == ["reconcile.md has no frontmatter"]
     files = {RECORD: "---\nstatus: [\n---\n"}
     assert _found(check(RULE, tmp_path, files))[0][2].startswith("frontmatter is malformed")
+
+
+# The canonical-form finding is the one fixable finding (``devkit rules fix``).
+
+FIXED_REMEDIATION = f"Run `{FIX_COMMAND} {RECORD}` to write the path in canonical form"
+
+
+@pytest.mark.parametrize(
+    ("written", "rewritten"),
+    [
+        ("./docs/a.md", "docs/a.md"),
+        ("docs//a.md", "docs/a.md"),
+        ("'./docs/a.md'", "'docs/a.md'"),
+        ('"docs//a.md"', '"docs/a.md"'),
+    ],
+)
+def test_a_non_canonical_file_is_fixed_in_place(tmp_path: Path, written: str, rewritten: str) -> None:
+    head = "---\n# kept comment\nreconcile_id: REC-x\nstatus: resolved\ntargets:\n"
+    rest = (
+        "    resolution: modified   # trailing note\n"
+        "  - file: docs/b.md\n    resolution: waived\n"
+        f"    {WAIVER}"
+        "---\n# Reconcile\n\nBody with ./docs/a.md and docs//a.md kept.\n"
+    )
+    files = {SPEC: _spec(), RECORD: f"{head}  - file: {written}\n{rest}"}
+    [violation] = check(RULE, tmp_path, files)
+    assert (violation.fixable, violation.fixed, violation.severity.value) == (True, False, "error")
+    assert violation.message.startswith("targets[1].file") and violation.remediation == FIXED_REMEDIATION
+    fixed = check(RULE, tmp_path, fix=True)
+    assert [(v.fixable, v.fixed) for v in fixed] == [(True, True)]
+    assert (tmp_path / RECORD).read_text(encoding="utf-8") == f"{head}  - file: {rewritten}\n{rest}"
+    assert check(RULE, tmp_path) == []
+
+
+def test_a_flow_mapping_entry_is_fixed_and_dry_run_writes_nothing(tmp_path: Path) -> None:
+    record = _record("status: pending\ntargets:\n  - {file: ./docs/a.md, resolution: modified}\n")
+    files = {SPEC: _spec(), RECORD: record}
+    check(RULE, tmp_path, files, fix=True, dry_run=True)
+    assert (tmp_path / RECORD).read_text(encoding="utf-8") == record
+    check(RULE, tmp_path, fix=True)
+    assert (tmp_path / RECORD).read_text(encoding="utf-8") == record.replace("./docs/a.md", "docs/a.md")
+    assert check(RULE, tmp_path) == []
+
+
+def test_every_non_canonical_entry_is_fixed_and_other_findings_stay(tmp_path: Path) -> None:
+    body = (
+        "status: resolved\ntargets:\n  - {file: ./docs/a.md, resolution: modified}\n"
+        "  - {file: docs//b.md, resolution: kept}\n"
+    )
+    files = {SPEC: _spec(), RECORD: _record(body)}
+    check(RULE, tmp_path, files, fix=True)
+    assert (tmp_path / RECORD).read_text(encoding="utf-8") == _record(
+        body.replace("./docs/a.md", "docs/a.md").replace("docs//b.md", "docs/b.md")
+    )
+    assert [(v.message, v.fixable) for v in check(RULE, tmp_path)] == [
+        ("targets[2].resolution must be modified or waived, got 'kept'", False)
+    ]
+
+
+@pytest.mark.parametrize(
+    "targets",
+    [
+        "  - {file: docs/a.md, resolution: modified}\n  - {file: ./docs/a.md, resolution: modified}\n",
+        "  - {file: ./docs/a.md, resolution: modified}\n  - {file: docs//a.md, resolution: modified}\n",
+    ],
+)
+def test_an_entry_whose_canonical_path_is_listed_is_not_rewritten(tmp_path: Path, targets: str) -> None:
+    record = _record(f"status: pending\ntargets:\n{targets}")
+    files = {SPEC: _spec(), RECORD: record}
+    before = check(RULE, tmp_path, files)
+    assert before and all(not v.fixable and "canonical form" in v.message for v in before)
+    after = check(RULE, tmp_path, fix=True)
+    assert (tmp_path / RECORD).read_text(encoding="utf-8") == record
+    assert [(v.message, v.fixed) for v in after] == [(v.message, False) for v in before]
 
 
 @pytest.mark.contract("CAP-GOV-spec-rules#history")

@@ -41,7 +41,7 @@ Every violation is reported at line 1:
 - A `file` that is not a unique workspace-relative path: `targets[<n>].file <value> must be a unique
   workspace-relative path`. A safe path not written in canonical form (`./docs/a.md`, `docs//a.md`, `docs/a/`):
   `targets[<n>].file <value> must be written in canonical form: <path>`, since uniqueness and the diff evidence
-  compare paths as written.
+  compare paths as written. Fixable unless another entry's path normalizes to `<path>`.
 - A `resolution` other than `modified` or `waived`: `targets[<n>].resolution must be modified or waived, got
   <value>`.
 - A waiver whose `rationale` has fewer than 20 non-whitespace characters, since a waiver says why the file needs no
@@ -62,7 +62,10 @@ Every violation is reported at line 1:
 
 ## 3. Remediation
 
-Not fixable. Give `reconcile.md` a `reconcile_id`, `status` `pending` or `resolved` and `targets` as a list of
+`devkit rules fix` fixes the canonical-form finding: it rewrites that `targets[].file` value to its canonical form
+(`./docs/a.md` and `docs//a.md` become `docs/a.md`, a quoted value keeps its quotes) and leaves every character
+outside that value unchanged; a YAML tag or anchor on the value is dropped. It skips an entry when another entry's path normalizes to the same path: remove or correct the
+duplicate by hand. Every other finding is not fixable. Give `reconcile.md` a `reconcile_id`, `status` `pending` or `resolved` and `targets` as a list of
 `{file, resolution: modified|waived, rationale}` (`targets: []` when nothing in the Living Spec is affected), with a
 rationale of at least 20 non-whitespace characters for each waiver. Cover each formal role: list the design, domain
 or operations IDs the change creates, changes or retires in its relation list, or give a bounded source-based reason

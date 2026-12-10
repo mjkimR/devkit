@@ -19,21 +19,16 @@ Round 1 is never replaced by a self-check. A finding whose `evidence` path is ou
 ### Reconcile finding closure
 
 For reconcile closure at any effort, verify the whole reflection again and write a new `reconcile-check` at
-`living-spec-draft`; `reverify --from` does not accept a reconcile-check. Name the earlier record in the summary
-and repeat each earlier finding with its outcome. Keep any newly discovered finding open in the same check.
-A required contract mismatch cannot be waived; fix it before closure. Preserve the effort's reviewer and round
-rules above; the example's self-verification applies only when those rules permit it.
+`living-spec-draft`; `reverify --from` does not accept a reconcile-check. Name the earlier reconcile-check in the
+summary and repeat each earlier finding still open or waived, a waived one with its `waiver` reason. Cite a finding
+this check resolved by the earlier record instead of repeating it. Keep any newly discovered finding open in the same check.
+A required contract mismatch cannot be waived; fix it before closure. The latest `reconcile-check` decides. Preserve
+the effort's reviewer and round rules above; the example's self-verification applies only when those rules permit it.
 
 ```bash
 devkit workflow envelope new --unit <dir> --kind reconcile-check --stage living-spec-draft \
-  --summary "round 1; closes reconcile-check-01; implementer rechecked the whole reflection after wording fixes" \
+  --summary "round 1; closes reconcile-check-01; implementer rechecked the whole reflection after wording fixes; the resolved empty-result finding stays cited by reconcile-check-01" \
   --base <base-sha> --head <checked-sha> --findings-file - <<'YAML'
-- issue: "The capability omits the documented empty result"
-  evidence: "docs/capabilities/<area>/CAP-<AREA>-<slug>.md:42"
-  failure_condition: "The reader follows the empty-result path"
-  suggested_action: "Restate the existing empty-result contract"
-  severity: P2
-  resolution: resolved
 - issue: "The example could also show a second optional arrangement"
   evidence: "docs/capabilities/<area>/CAP-<AREA>-<slug>.md:55"
   failure_condition: "The reader seeks another illustrative arrangement"

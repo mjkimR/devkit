@@ -1,21 +1,21 @@
 ---
-id: PADR-record-commits-per-actor-turn
+id: ADR-record-commits-per-actor-turn
 title: Record commits per actor turn
 summary: Executors commit workflow records no later than the point another actor reads them, keeping listed commit points and a commit after each reviewer return, instead of a commit at every stage boundary.
-proposal: PROP-lighter-spec-pipeline
+proposal: SPEC-lighter-spec-pipeline
 supersedes: [ADR-delivery-classification]
-status: draft
+status: accepted
 created_at: 2026-12-10
 ---
 
-# [PADR-record-commits-per-actor-turn] Record commits per actor turn
+# [ADR-record-commits-per-actor-turn] Record commits per actor turn
 
 ## 1. Context & Problem Statement
 
-`CAP-DLV-delivery-workflows#stage-commits-and-record-only-opt-in` and the `sdd-spec-feature` and `sdd-spec-bugfix`
+The former stage-commit rule of `CAP-DLV-delivery-workflows` and the `sdd-spec-feature` and `sdd-spec-bugfix`
 "Commits" guidance make an executor commit at every stage boundary; the planning and development workers inherit
 this from `ADR-delivery-classification`. Over 286 Units the median is 7 record-only commits against 2 code commits
-(`materials/20261210-lighter-spec-pipeline-evidence.md`). `devkit workflow next` reads envelopes from disk, so the
+(`docs/materials/2026-12/20261210-lighter-spec-pipeline/20261210-lighter-spec-pipeline-evidence.md`). `devkit workflow next` reads envelopes from disk, so the
 commit cadence decides no resume point inside a worktree; it decides what another actor can read and what survives
 a dead worker.
 
@@ -41,7 +41,7 @@ Supersedes in part `ADR-delivery-classification`: the clause that the planning a
 An executor commits code before review reads it and commits its records no later than the
 point another actor reads them: a worker return, a gate request, a review dispatch, integration preparation.
 Consecutive stage records of one actor turn MAY share one ordinary commit. These commit points stay: the combined
-commits Rule 18 and section 5 of the `spec` skill's `references/envelope.md` keep (acceptance and decision
+commits `CAP-DLV-delivery-workflows#record-commits-per-actor-turn` and section 5 of the `spec` skill's `references/envelope.md` keep (acceptance and decision
 transactions, Planning returns, the Living Spec reflection with its reconcile resolution, spec/plan/tasks after
 `RULE-task-coverage`), the reproduction test before the fix, an `answer` record before its fold, a `resolution` with
 its fix, a wave handoff with its source, the emergency commit, and a commit after each independent reviewer

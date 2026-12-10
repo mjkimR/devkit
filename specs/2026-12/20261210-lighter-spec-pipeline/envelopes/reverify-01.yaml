@@ -1,0 +1,32 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T13:00:17.911452Z'
+status: completed
+review: review-01.yaml
+summary: 'All three findings resolved; the implementer verified the fixes. P2: a Planning run also writes a feedback envelope when the latest one is not PASS, in both capabilities and the three guidance assets, pinned in two tests. P3: fix docstring and guide state the dropped tag or anchor; the sweep test is unmarked.'
+findings:
+- issue: After a Planning run whose feedback envelope recorded swept=FAIL, the guidance forbids the next fully covered run with no observation from writing a feedback envelope, so the FAIL envelope stays deciding and collect-feedback never passes.
+  evidence: spec-feedback/references/sweep.md Planning run coverage; CAP-DLV-delivery-workflows proposal collect-feedback paragraph; CAP-DLV-project-policy Planning sweep paragraph; sdd-proposal.md Planning feedback; planning.md step 6. The exit envelope-check-pass(feedback swept) reads only the deciding feedback envelope.
+  failure_condition: Run N writes feedback-NN swept=FAIL; run N+1 sweeps fully with no observation and writes only the worker check; collect-feedback stays unmet and plan-accept is blocked.
+  resolution: resolved
+  severity: P2
+- issue: The fix docstring and the rule guide claim every other character is kept, but a YAML tag or unreferenced anchor on the rewritten value is dropped.
+  evidence: 'reconcile_contract.py module docstring and the start_mark to end_mark replacement; rules/reconcile_contract/guide.md section 3; probe: ''file: !!str ./docs/a.md'' becomes ''file: docs/a.md''.'
+  failure_condition: A target value carrying a tag or unreferenced anchor loses it on fix while the documentation promises byte preservation.
+  resolution: resolved
+  severity: P3
+- issue: The AC-02 Planning sweep test carries the contract marker of the commit-cadence rule instead of the rule owning the Planning sweep.
+  evidence: test_feedback_guidance.py test_later_planning_run_without_observation_records_its_sweep_on_the_worker_envelope is marked CAP-DLV-delivery-workflows#record-commits-per-actor-turn.
+  failure_condition: Contract evidence reports Rule 18 covered by a Planning sweep test.
+  resolution: resolved
+  severity: P3
+assumptions:
+- 'The P2 fix keeps the agreed item-1 contract: it only keeps the collect-feedback exit passable after a FAIL envelope; the reviewer is not called again because the fix scope is narrow and the guidance tests show it'
+checks:
+  tests: PASS spec bundle integration and reconcile_contract rule tests 724 passed
+diff_scope:
+  base: 7993bf7665e7a97ca5d2a8b94ae395b89e872170
+  head: 666124f8aca190e3ec9bcf3857e207eae320d4fd
+activity_effort: medium

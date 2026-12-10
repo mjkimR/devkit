@@ -14,6 +14,10 @@ supersedes: [ADR-document-id-aliases]
 
 # [ADR-decision-ledger] Immutable decisions, editable records and confirm-first playbook discovery
 
+Superseded in part by `ADR-read-only-playbook-offer-non-blocking`: the wait that follows a read-only candidate's offer.
+A candidate still runs only on the user's explicit invocation; a candidate whose description does not state that it
+is read-only keeps the offer-and-wait.
+
 ## 1. Context & Problem Statement
 
 **Decision records.** An append-only ledger, in which an approved ADR is never edited or deleted and any change is a

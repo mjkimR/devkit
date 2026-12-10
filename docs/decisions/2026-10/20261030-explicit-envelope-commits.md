@@ -11,8 +11,8 @@ created_at: 2026-10-30
 
 ## 1. Context & Problem Statement
 
-CAP-DLV-delivery-workflows requires stage-boundary commits. CAP-DLV-workflow-envelopes authoring writes files and
-allocates sequences without committing. Re-running authoring after a Git failure would create a different record.
+CAP-DLV-delivery-workflows requires an executor to commit its workflow records before another actor reads them.
+CAP-DLV-workflow-envelopes authoring writes files and allocates sequences without committing. Re-running authoring after a Git failure would create a different record.
 A stage may also produce source or document changes that must remain in a combined commit.
 
 ## 2. Decision Drivers
