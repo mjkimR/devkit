@@ -1,0 +1,15 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T07:44:18.939012Z'
+status: completed
+summary: 'SPEC-dedup-feedback-fixes complete: OVERRIDE_ORPHANED now names override records whose asset moved to another path (kind change), the summary and steering rules drop related living-spec-writing, the README names guides/bundles/ human guides; three source feedback records resolved; review and reconcile findings fixed'
+findings: []
+checks:
+  tests: PASS just test-affected mode=partial 5053 passed 1 skipped
+  build: PASS just check (pyright 0 errors)
+  lint: PASS just lint-check; devkit rules check --ci --base 7c2572c4c; devkit sync --check; git diff --check
+diff_scope:
+  base: 7c2572c4c1731814433cf1b31a70208af12ccb9a
+  head: 554a792d260c929b3785434d830817e148b14c5b

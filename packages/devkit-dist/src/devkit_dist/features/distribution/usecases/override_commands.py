@@ -44,6 +44,7 @@ from devkit_dist.features.distribution.services.installation.overrides import (
     copy_overrides,
     has_override,
     installed_asset,
+    moved,
     orphaned_overrides,
     overridden_files,
     override_rel,
@@ -219,13 +220,19 @@ def _files_under(root: Path, name: str) -> list[str]:
 
 
 def _removed_asset_source(root: Path, installed: list[InstalledBundle], bundle_name: str, asset_id: str) -> str | None:
-    """The override source of a tracked asset its installed bundle no longer has, while files remain under it."""
+    """The override source of a tracked asset its installed bundle no longer has, or has at another path (``moved``),
+    while files remain under it."""
     item = next((b for b in installed if b.bundle.name == bundle_name), None)
-    if item is None or item.bundle.asset(asset_id) is not None:
+    if item is None:
         return None
     receipt = read_receipt(root)
     record = receipt.overrides.get(bundle_name, {}).get(asset_id) if receipt is not None else None
-    if record is None or not record_overridden(root, bundle_name, record):
+    if record is None:
+        return None
+    asset = item.bundle.asset(asset_id)
+    if asset is not None and not moved(item.bundle, asset, record):
+        return None
+    if not record_overridden(root, bundle_name, record):
         return None
     return record_source(record)
 
@@ -335,6 +342,9 @@ def accept_override(root: Path, installed: list[InstalledBundle], selector: str)
         record = _tracked(receipt, bundle_name, asset_id, selector)
         assert receipt is not None
         item, asset = _find(installed, bundle_name, asset_id)
+        if moved(item.bundle, asset, record):
+            # The recorded override no longer applies (``OVERRIDE_ORPHANED``): there is no baseline to move.
+            raise _not_found(selector)
         current = upstream_digest(item.bundle, asset)
         overrides = copy_overrides(receipt.overrides)
         overrides[bundle_name][asset_id] = dataclasses.replace(record, baseline_upstream_sha256=current)
@@ -446,7 +456,8 @@ def override_statuses(installed: list[InstalledBundle], receipt: Receipt | None)
     for bundle_name, records in sorted(overrides.items()):
         for asset_id, record in sorted(records.items()):
             found = installed_asset(bundles, bundle_name, asset_id)
-            current = upstream_digest(*found) if found is not None else None
+            orphaned = (bundle_name, asset_id) in orphans
+            current = upstream_digest(*found) if found is not None and not orphaned else None
             results.append(
                 OverrideStatus(
                     bundle_name,
@@ -455,7 +466,7 @@ def override_statuses(installed: list[InstalledBundle], receipt: Receipt | None)
                     record.relative_path,
                     record.baseline_upstream_sha256,
                     current,
-                    orphaned=(bundle_name, asset_id) in orphans,
+                    orphaned=orphaned,
                 )
             )
     return results

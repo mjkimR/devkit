@@ -1,0 +1,19 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T07:41:48.427680Z'
+status: completed
+summary: reconcile-reviewer (nested subagent, native route, snapshot pair unchanged bc235455b) confirmed the four targets agree with the code, no affected document missed, formal_docs reasons bounded, dispositions accurate; one P3 wording finding
+findings:
+- issue: Domain row, reference row and the CAP remove bullet say 'moved to another kind and path', but moved fires on any primary-path change, a same-kind source rename included
+  evidence: docs/domain/distribution/DOMAIN-override-lifecycle.md:35; docs/development/reference/distribution.md:192; docs/capabilities/distribution/CAP-DIST-workspace-ownership.md:244
+  failure_condition: A bundle keeps an asset's id and kind but renames its source path; the warning fires, which those statements do not cover
+  suggested_action: Phrase them as 'moved to another path (as a kind change does)'
+  resolution: open
+  severity: P3
+checks:
+  tests: PASS test_override_orphaned.py and test_rule_guide_ownership.py 20 passed
+diff_scope:
+  base: 7c2572c4c1731814433cf1b31a70208af12ccb9a
+  head: e608466ce556c848d9a4877f11700e9acd2992c9

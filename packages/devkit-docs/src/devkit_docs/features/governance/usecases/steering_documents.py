@@ -59,7 +59,6 @@ class SteeringDocumentsRule(BaseRule):
             severity=Severity.ERROR,
             settings=SteeringDocumentsSettings(),
             guide="guide.md",
-            related=("docs:living-spec-writing",),
         )
 
     def validate_settings(self, settings: SteeringDocumentsSettings) -> None:

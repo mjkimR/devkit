@@ -1,0 +1,37 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T07:37:15.301901Z'
+status: completed
+summary: code-reviewer (nested subagent, native route, snapshot pair unchanged 9e8c80596) confirmed AC-01 to AC-07, scope and Living Spec agreement; four P3 findings
+findings:
+- issue: CAP-DIST §3 says a same-path kind change records the new kind and that sync never migrates a moved record, but _carried_overrides refreshes only moved records of undeployed assets and re-points a moved record when override files exist at the new path
+  evidence: docs/capabilities/distribution/CAP-DIST-workspace-ownership.md:254; packages/devkit-dist/src/devkit_dist/features/distribution/usecases/sync.py:620-623
+  failure_condition: An undeployed asset changes kind at the same path (receipt keeps the old kind), or an undeployed moved asset gets an override at its new path (record re-pointed)
+  suggested_action: Refresh the kind for a same-path kind change and reword the CAP sentence; add a same-path kind-change test
+  resolution: open
+  severity: P3
+- issue: OverrideStatus docstring says current_upstream_sha256 is None exactly when orphaned, but a record under a bundle that fails to load also has None
+  evidence: packages/devkit-dist/src/devkit_dist/features/distribution/models/results.py:257-258
+  failure_condition: An override record under an installed bundle that fails to load
+  suggested_action: Reword to name both cases
+  resolution: open
+  severity: P3
+- issue: override remove of a moved record deletes every file under the recorded source; with a stale receipt (no sync since the upgrade) and overlapping old and new sources it also deletes override files that still apply
+  evidence: packages/devkit-dist/src/devkit_dist/features/distribution/usecases/override_commands.py:222-255
+  failure_condition: A skill's primary file changes from SKILL.md to SKILL.md.jinja and override remove runs before any sync
+  suggested_action: Use the normal asset path when sources overlap, or document the whole-directory deletion
+  resolution: open
+  severity: P3
+- issue: Plan §3 gives orphaned_advisory(orphans, installed, bundles); the code is orphaned_advisory(orphans, bundles)
+  evidence: specs/2026-12/20261210-dedup-feedback-fixes/plan.md:55
+  failure_condition: A reader takes the plan as the interface record
+  suggested_action: Update the plan's signature line
+  resolution: open
+  severity: P3
+checks:
+  lint: PASS just lint-check; just check
+diff_scope:
+  base: 7c2572c4c1731814433cf1b31a70208af12ccb9a
+  head: 9ca62afa5eb31460410938a61651138f78cd1bf9

@@ -8,7 +8,7 @@ target: packages/devkit-docs/src/devkit_docs/features/governance/usecases/docume
 origin: agent
 severity: noise
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-10
 ---
 
@@ -42,3 +42,10 @@ created_at: 2026-12-10
 ```text
 document_summary.py: related=("docs:living-spec-writing",); living-spec-writing Summaries: one line plus `devkit rules explain RULE-document-summary`.
 ```
+
+## Disposition
+
+- **Disposition (resolved)**: `SPEC-dedup-feedback-fixes` drops `related` from `RULE-document-summary` and
+  `RULE-steering-documents`, so `devkit rules explain` prints no RELATED line for them, and `CAP-GOV-spec-rules` no
+  longer lists them among the rules whose judgment lives in `living-spec-writing`. Verified by
+  `packages/devkit-docs/tests/integration/bundles/docs/test_rule_guide_ownership.py` (AC-05).

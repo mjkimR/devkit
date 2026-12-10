@@ -254,8 +254,9 @@ class SearchResult:
 
 @dataclass(frozen=True)
 class OverrideStatus:
-    """A tracked override; ``current_upstream_sha256`` is ``None`` when its bundle or asset is gone, and ``orphaned``
-    marks a record the ``OVERRIDE_ORPHANED`` warning names (no installed bundle ships its asset)."""
+    """A tracked override; ``orphaned`` marks a record the ``OVERRIDE_ORPHANED`` warning names (no installed bundle
+    ships its asset at the recorded path); ``current_upstream_sha256`` is ``None`` then, and when its bundle fails to
+    load."""
 
     bundle: str
     asset: str
