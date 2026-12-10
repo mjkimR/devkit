@@ -8,7 +8,7 @@ plan: PLAN-cli-prune-dist
 
 ## Wave 1
 - [x] [T-01] Prune the devkit-dist CLI and configuration: delete the shared feature, remove `host status`, fold `list` into `status --bundles` and `recover` into `sync --recover`, pass deprecated tables through, with tests
-  - **_Boundary**: `packages/devkit-dist/`, `README.md` (scope extension: the quick start restates the removed `devkit list` command that AC-06 replaces with `devkit status --bundles`), `packages/devkit/tests/integration/package/test_agent_output_contract.py` (scope extension: its read-only command list runs the `devkit host status` command that AC-05 removes), `packages/devkit/tests/integration/bundles/harness/test_bundle.py` (scope extension: its fresh-sync test reads the bundle listing through `devkit list`, which AC-06 replaces with `devkit status --bundles`)
+  - **_Boundary**: `packages/devkit-dist/`, `.devkit/installation.json` (sync output), `README.md` (scope extension: the quick start restates the removed `devkit list` command that AC-06 replaces with `devkit status --bundles`), `packages/devkit/tests/integration/package/test_agent_output_contract.py` (scope extension: its read-only command list runs the `devkit host status` command that AC-05 removes), `packages/devkit/tests/integration/bundles/harness/test_bundle.py` (scope extension: its fresh-sync test reads the bundle listing through `devkit list`, which AC-06 replaces with `devkit status --bundles`)
   - _Requirements: AC-02, AC-03, AC-04, AC-05, AC-06, AC-07, AC-08_
   - _Depends-On: none_
   - _Exit-Check: uv run --frozen pytest packages/devkit-dist/tests -q -p no:randomly_
@@ -17,7 +17,7 @@ plan: PLAN-cli-prune-dist
   - _Exit-Check: just test-affected --base 9dbccdb756566d000508749df6564962b830d893_
   - _Exit-Check: just test-dist_
 - [x] [T-02] Delete the maintenance history feature from devkit-agt with its entry points, tests and test support
-  - **_Boundary**: `packages/devkit/src/devkit_agt/features/maintenance_history/`, `packages/devkit/pyproject.toml`, `packages/devkit/tests/unit/features/maintenance_history/`, `packages/devkit/tests/integration/features/maintenance_history/`, `packages/devkit/tests/integration/package/test_config_tables.py`, `packages/devkit/tests/integration/package/test_mounted_commands.py`, `packages/devkit/tests/integration/package/test_layering.py`, `packages/devkit/tests/integration/package/test_documented_codes.py`, `packages/devkit/tests/support/testsupport/layering.py`, `packages/devkit/tests/support/testsupport/history.py`, `packages/devkit/README.md`
+  - **_Boundary**: `packages/devkit/src/devkit_agt/features/maintenance_history/`, `packages/devkit/pyproject.toml`, `packages/devkit/tests/unit/features/maintenance_history/`, `packages/devkit/tests/integration/features/maintenance_history/`, `packages/devkit/tests/integration/package/test_config_tables.py`, `packages/devkit/tests/integration/package/test_mounted_commands.py`, `packages/devkit/tests/integration/package/test_layering.py`, `packages/devkit/tests/integration/package/test_documented_codes.py`, `packages/devkit/tests/support/testsupport/layering.py`, `packages/devkit/tests/support/testsupport/history.py`, `packages/devkit/README.md`, `.devkit/architecture.toml`
   - _Requirements: AC-01_
   - _Depends-On: none_
   - _Exit-Check: uv run --frozen pytest packages/devkit/tests/integration/package -q -p no:randomly_
