@@ -15,7 +15,7 @@ plan: PLAN-adaptive-docs-followups
   - **_Boundary**: `packages/devkit-docs/tests/support/docs_support/formal_lifecycle.py`, `packages/devkit-adaptive/tests/e2e/bundles/adaptive_dev/test_formal_document_lifecycle_scenarios.py`, `packages/devkit-spec/tests/e2e/bundles/spec/test_formal_document_lifecycle_scenarios.py`
   - _Requirements: AC-04_
   - **Verification**: `uv run pytest packages/devkit-adaptive/tests/e2e/bundles/adaptive_dev/test_formal_document_lifecycle_scenarios.py packages/devkit-spec/tests/e2e/bundles/spec/test_formal_document_lifecycle_scenarios.py`
-- [ ] **Task 1.3**: Close the three source feedback records
+- [x] **Task 1.3**: Close the three source feedback records
   - **_Boundary**: `specs/2026-12/20261210-adaptive-docs-alignment/feedback/retirement-pointer-decision-reading.md`, `specs/2026-12/20261210-adaptive-docs-alignment/feedback/support-provenance-facts-lack-docs-owner.md`, `specs/2026-12/20261210-adaptive-docs-alignment/feedback/formal-lifecycle-harness-pins-adaptive-wording.md`
   - _Requirements: AC-05_
   - **Verification**: `uv run devkit rules check specs/2026-12/20261210-adaptive-docs-alignment/feedback`

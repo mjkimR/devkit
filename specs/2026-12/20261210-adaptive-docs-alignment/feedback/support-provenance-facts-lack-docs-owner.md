@@ -8,7 +8,7 @@ target: packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/li
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-10
 ---
 
@@ -44,3 +44,12 @@ spec-sync/references/formal-documents.md:18-22 retirement provenance and shared 
 adaptive-dev references/documents.md Formal section: same three facts
 docs bundle instructions: no match
 ```
+
+## Disposition
+
+- **Disposition**: dev-adaptive-docs-followups (`packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/living-spec-writing.md`,
+  `packages/devkit-adaptive/src/devkit_adaptive/bundles/adaptive_dev/bundle/skills/adaptive-dev/references/documents.md`,
+  `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-sync/references/formal-documents.md`,
+  `CAP-DOCS-documentation-ownership#maintenance`): shared steps 4 and 5 of `living-spec-writing` state support
+  regeneration, shared support users and retirement provenance; the adaptive-dev and spec references point at them
+  and no longer restate them; verified by the docs, adaptive and spec guidance tests of `SPEC-adaptive-docs-followups`.

@@ -8,7 +8,7 @@ target: packages/devkit-docs/tests/support/docs_support/formal_lifecycle.py
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-10
 ---
 
@@ -47,3 +47,11 @@ formal_lifecycle.py:274  guide = (root / ".devkit/managed" / GUIDES[approach]).r
 formal_lifecycle.py:275  assert "Reclassify" in guide and "obsolete DESIGN entrypoints" in guide
 ERROR test_composed_formal_maintenance[designs-DESIGN-design-docs] (AssertionError)
 ```
+
+## Disposition
+
+- **Disposition**: dev-adaptive-docs-followups (`packages/devkit-docs/tests/support/docs_support/formal_lifecycle.py`,
+  `packages/devkit-adaptive/tests/e2e/bundles/adaptive_dev/test_formal_document_lifecycle_scenarios.py`,
+  `packages/devkit-spec/tests/e2e/bundles/spec/test_formal_document_lifecycle_scenarios.py`): the shared harness
+  asserts only the installed docs-owned `living-spec-writing`; each approach's e2e module asserts its own installed
+  guide; verified by both formal lifecycle e2e modules passing.
