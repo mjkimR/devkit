@@ -1,0 +1,18 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T12:57:29.747725Z'
+status: completed
+summary: 'Thin orchestration kernel delivered: devkit adaptive boundary|context|extensions|plan replace the assignment ledger; adaptive-dev bundle reduced to the core kernel (skill, five role files, template); kernel capability, extension datasheet and use case active; code review 2 rounds and reconcile 3 rounds plus closure at effort high, no open finding. No Host-answered questions.'
+findings: []
+assumptions:
+- just smoke fails at its pre-existing foundation-only stage, unchanged from main (FB-smoke-foundation-stage-contract-marker)
+- CAP-HARN-agent-guidance and the authoring skill-authoring reference keep a stale builder-role example (FB-builder-role-example-after-kernel-recast)
+checks:
+  tests: PASS just test-affected full 8191 passed 4 skipped; just test-e2e adaptive 4 passed
+  build: PASS just check (pyright) and devkit sync --check
+  lint: PASS just lint-check; devkit rules check; git diff --check
+diff_scope:
+  base: 917cb03bda439f59523b65c20fff33c62f995038
+  head: bb7336bf2987277beffa4dd0ddc61c6c452a9447
