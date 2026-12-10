@@ -1,0 +1,16 @@
+kind: green
+stage: fix-verify
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-10T13:17:11.110154Z'
+status: completed
+summary: 'Both defects resolved: the roles reference and CAP-HARN-agent-guidance name adaptive-dev''s implementer role, and devkit-core declares the contract marker so the foundation stage collects. just smoke still exits 1 on an unrelated PyYAML 6.0.4 nesting failure (FB-pyyaml-604-nesting-depth-smoke); with PyYAML 6.0.3 pinned in an ignored script copy every smoke stage passes.'
+findings: []
+unverified_areas:
+- just smoke unmodified exits 1 at the foundation stage on test_libyaml_accepts_deeply_nested_yaml_without_switching_parsers under PyYAML 6.0.4, unrelated to the marker (FB-pyyaml-604-nesting-depth-smoke)
+checks:
+  resolved: PASS test_bundle.py 9 passed and test_pytest_configuration.py 4 passed; foundation-stage pytest from built core+advisory wheels collects all tests with no 'contract' marker error (334 passed, 1 skipped, 1 unrelated PyYAML 6.0.4 failure)
+  preserved: PASS just test-affected (mode=full) 8191 passed, 4 skipped; just lint and just check exit 0; smoke copy pinning pyyaml==6.0.3 in the foundation venv exit 0 through every stage ('smoke passed')
+diff_scope:
+  base: 9dfc410a95920d131f35594b3c0fee362b7c5a3a
+  head: f80161f3b5b986528b16dbd323856c96f30966f6
