@@ -21,7 +21,7 @@ Development effort). No repository, contract or architecture content.
 
 | Divergence | Class | Route |
 | --- | --- | --- |
-| Design 1 predicate injection (entry-point provider) | better on axis 1 with evidence (option D keeps a second statement of the store path rule), blocked by no rule | raised: `Direction tradeoff: remark-store predicate home` (q1) |
+| Design 1 predicate injection (entry-point provider) | better on axis 1 with evidence (option (a) keeps a second statement of the store path rule), blocked by no rule | raised: `Direction tradeoff: predicate home` (q1) |
 | Design 1 write funnel and source-scan test | no better: the markdown-link fix is the only devkit-agt writer reaching a remark store (evidence section 3); a funnel has no second consumer | counted |
 | Design 2 ownership marker file | lacked context: the store layout is a capability contract (`CAP-DOCS-volatile-remarks#remark-location`: only `*.md` files in area directories) and a deleted marker silently re-enables writes | counted |
 | Design 3 shared lower layer | no better than the entry-point option, and moves remark-store knowledge out of `devkit_docs.features.remarks` (`ARCH-05-2-components`) | counted |

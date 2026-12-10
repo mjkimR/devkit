@@ -72,8 +72,7 @@ Evidence: `materials/20261210-remark-link-autofix-boundary-evidence.md` (scouts 
   `devkit_docs.features.remarks`); devkit-agt gains no package edge. Moving the rule into devkit-core or making
   devkit-agt its owner conflicts with that ownership and with devkit-core's "generic primitives" scope, so neither is
   an option. A typed `RULE-markdown-link` setting listing the store globs is out too: it is a third, user-editable
-  statement of the path rule. The remaining choice is the open question `q1` (`Direction tradeoff: remark-store
-  predicate home`): (a) a devkit-agt copy of the path rule in the public `devkit_agt.features.rules.services.builtins`
+  statement of the path rule. The remaining choice is the open question `q1` (`Direction tradeoff: predicate home`): (a) a devkit-agt copy of the path rule in the public `devkit_agt.features.rules.services.builtins`
   module (`markdown_link`), pinned by a parity test in devkit-docs that imports it, or (b) a new entry-point group
   that devkit-agt reads and devkit-docs fills with `in_remark_store`.
 - **D4 (from `moonshot`, adopted)**: Development pins the outcome with a byte-identity test run through the rule
