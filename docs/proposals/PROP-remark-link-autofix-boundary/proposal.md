@@ -2,7 +2,7 @@
 id: PROP-remark-link-autofix-boundary
 title: Remark-aware markdown link autofix
 summary: 'Close the CAP-DOCS-volatile-remarks authored-resolution limit: the RULE-markdown-link autofix in devkit-agt rewrites broken relative links inside remark files, which needs a cross-package way to recognize the remark store without devkit-agt depending on devkit-docs.'
-status: draft                         # draft | reviewing | accepted
+status: reviewing                     # draft | reviewing | accepted
 created_at: 2026-12-10
 target_area: documents/
 priority: low                         # critical | high | medium | low
