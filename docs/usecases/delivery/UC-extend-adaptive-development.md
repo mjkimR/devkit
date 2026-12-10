@@ -9,6 +9,9 @@ status: active
 capabilities:
   - CAP-DLV-adaptive-development
   - CAP-DLV-adaptive-kernel
+entrypoints:
+  - packages/devkit-adaptive/src/devkit_adaptive/features/extensions/
+  - packages/devkit-adaptive/src/devkit_adaptive/features/plan/
 ---
 
 # [UC-extend-adaptive-development] Extend adaptive development with a domain bundle
