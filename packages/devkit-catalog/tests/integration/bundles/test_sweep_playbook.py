@@ -35,7 +35,7 @@ def test_router_states_the_entry_gate_once() -> None:  # AC-02
 def test_router_holds_order_routing_findings_and_one_decision_round() -> None:  # AC-02
     skill = SWEEP.raw("SKILL.md")
     rows = [line for line in skill.splitlines() if line.startswith("| ") and "`references/" in line]
-    assert [re.search(r"`(references/[a-z-]+\.md)`", row).group(1) for row in rows] == list(REFERENCES)
+    assert [re.findall(r"`(references/[a-z-]+\.md)`", row) for row in rows] == [[name] for name in REFERENCES]
     assert all(row.count("|") == 4 and row.split("|")[3].strip() for row in rows)
     assert_rule(skill, "`p1`", "real bug")
     assert_rule(skill, "`p2`", "maintenance cost")
