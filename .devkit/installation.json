@@ -1124,7 +1124,7 @@
     },
     ".agents/agents/planning-worker.md": {
       "mode": 420,
-      "sha256": "8a8bc188f5e89bb2f8e7050794e5fc1b32f7f5d312b01f714ccae4a0ee457bd5"
+      "sha256": "bd57857840b2fff047968639638ca292b2c13e8d00c78ea23f5a199850b46c66"
     },
     ".agents/agents/reviewer.md": {
       "mode": 420,
@@ -1280,7 +1280,7 @@
     },
     ".agents/skills/spec-next/SKILL.md": {
       "mode": 420,
-      "sha256": "3618aba16ddd927b7a0706f63fc3d60a3d900bc9c15003262a48130fc771fbcc"
+      "sha256": "09020b09b9bb13aea82adf466823fb78bdc6a6e6727ee92fa674e314955a83ab"
     },
     ".agents/skills/spec-next/references/next-work.md": {
       "mode": 420,
@@ -1496,7 +1496,7 @@
     },
     ".claude/agents/planning-worker.md": {
       "mode": 420,
-      "sha256": "1bb9f5ca3c4a44e513fe9e0b6df6da879f247457d7a199715906a67a84ac6136"
+      "sha256": "93ab4134ea7ba1c0ce4cda466cccd944e32e0a316277cf2c8d2c17fec5335a90"
     },
     ".claude/agents/reviewer.md": {
       "mode": 420,
@@ -1636,7 +1636,7 @@
     },
     ".claude/skills/spec-next/SKILL.md": {
       "mode": 420,
-      "sha256": "3618aba16ddd927b7a0706f63fc3d60a3d900bc9c15003262a48130fc771fbcc"
+      "sha256": "09020b09b9bb13aea82adf466823fb78bdc6a6e6727ee92fa674e314955a83ab"
     },
     ".claude/skills/spec-next/references/next-work.md": {
       "mode": 420,
@@ -1848,7 +1848,7 @@
     },
     ".codex/agents/planning-worker.toml": {
       "mode": 420,
-      "sha256": "abfe752ca636dc6c53ec9f35555139f83d7a0c58fe9fc7302e23ba5722829c70"
+      "sha256": "ef1a0bb774bf7d8f3f427402a224511a214cbb605bef7fec88d1937d897ae24d"
     },
     ".codex/agents/reviewer.toml": {
       "mode": 420,
@@ -2552,7 +2552,7 @@
     },
     ".devkit/managed/spec/skills/spec-next/SKILL.md": {
       "mode": 420,
-      "sha256": "3618aba16ddd927b7a0706f63fc3d60a3d900bc9c15003262a48130fc771fbcc"
+      "sha256": "09020b09b9bb13aea82adf466823fb78bdc6a6e6727ee92fa674e314955a83ab"
     },
     ".devkit/managed/spec/skills/spec-next/references/next-work.md": {
       "mode": 420,
@@ -2756,7 +2756,7 @@
     },
     ".devkit/managed/spec/subagents/planning-worker.md": {
       "mode": 420,
-      "sha256": "b2a4aabe1d0964e7e90f74998d634b27806735b800153d1b0daecf0d913e7f83"
+      "sha256": "924fcf6236abe375a901c8c0b459f877699e631d0bf528d7b84682bffd9f482a"
     },
     ".devkit/managed/spec/subagents/triage.md": {
       "mode": 420,

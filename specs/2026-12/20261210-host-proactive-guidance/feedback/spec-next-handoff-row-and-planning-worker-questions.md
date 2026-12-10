@@ -8,7 +8,7 @@ target: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-nex
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-10
 ---
 
@@ -34,3 +34,7 @@ created_at: 2026-12-10
 skills/spec-next/SKILL.md:35  | Proposal `accepted`, `[STAGE: - complete=yes]` | `devkit worktree start dev-<slug>` ..., `devkit spec proposal handoff <slug>` there, ...
 subagents/planning-worker.md:4  description: Reviews the proposal, asks the user's questions in one round, folds the answers and commits.
 ```
+
+## Disposition
+
+- **Disposition**: the `spec-next` row now runs the handoff from the base checkout after the landed checks and links the `spec-review-proposal` sequence; the `planning-worker` description says it collects its questions in one round for the Host.
