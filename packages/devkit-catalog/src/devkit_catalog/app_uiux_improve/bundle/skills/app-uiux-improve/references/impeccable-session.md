@@ -1,5 +1,7 @@
 # Impeccable session
 
+Sections: Select and set up; Brief; Route the command; Accept the return; Project files and user requests.
+
 Use this reference only after the user selects Impeccable. Impeccable is separately installed; this bundle ships none
 of it. Its session may edit brief-listed product files, unlike a local role. Accept its changes before continuing
 through the selected route.

@@ -5,9 +5,8 @@ content and design-system constraints.
 
 ## Object framing (ORCA)
 
-Frame before layout or styling when a request adds, merges or reorders views or flows; skip it for a local change
-(one component, one state, copy or spacing). Frame only the objects the request touches; no diagram or notation is
-required.
+Frame before layout or styling when `SKILL.md` step 3 calls for it; skip it for a local change. No diagram or
+notation is required.
 
 - Objects: name the domain nouns users think in, not widgets ("Invoice", not "Table").
 - Relationships: state how objects connect; each relationship is a navigation path between their views.
@@ -80,10 +79,7 @@ design can be the best direction; an unusual idea can still reveal a worthwhile 
 Verify as `SKILL.md` steps 2 and 8 direct. Record tools and states; a screenshot review does not establish
 interaction or real-user usability.
 
-## Reference provenance
+## Upstream text
 
-This guidance is written originally; its sources supplied structure and perspective, not copied instructions or
-evidence of effectiveness. A user who selects Impeccable runs its maintained commands in a delegated session
-instead, and this guidance copies none of its text.
-
-Before copying upstream text in later work, inspect that revision's license and retain required attribution.
+This guidance copies none of its text from Impeccable or other sources. Before copying upstream text, inspect that
+revision's license and retain required attribution.

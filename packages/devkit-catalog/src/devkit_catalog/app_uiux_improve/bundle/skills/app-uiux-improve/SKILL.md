@@ -1,6 +1,6 @@
 ---
 name: app-uiux-improve
-description: "Explicitly invoked UI/UX improvement for software interfaces: frame the affected domain objects, improve screens and user flows inline or through a user-selected Impeccable session, and implement through a task-approved outside-workflow run or the user-selected project workflow with actual verification."
+description: "Improves the UI and user flows of software interfaces (web and desktop apps, dashboards, admin tools, settings, responsive views) and verifies the changed build. Use only when the user explicitly invokes it."
 ---
 
 # Software interface UI/UX improvement
@@ -17,7 +17,8 @@ request. A review-only request ends with findings and no product edits.
 - Keep the configured development approach unchanged; selection or invocation alone changes no workflow policy.
 - This skill, its local roles and a delegated Impeccable session grant no commit, integration or publication permission.
 - Preserve supplied product and design-system constraints unless the user authorizes changing them.
-- Use available tools within their access restrictions; a denied operation stops without another access route.
+- On both routes and either track, keep product constraints and host permissions; if a host denies an operation,
+  stop it without another access route.
 - Keep roles optional and local; load only selected role bodies for concrete assignments. Role instructions are
   behavioral guidance, not native permission or filesystem isolation.
 - Load or invoke Impeccable only after the user selects it for this request; without that selection, work inline.
@@ -30,20 +31,27 @@ request. A review-only request ends with findings and no product edits.
 
 ## Procedure
 
-1. Recover the target, intended user outcome, relevant artifacts and hard constraints from context; ask only for
-   missing information that changes the work. For a broad request, choose a bounded initial focus and explain how
-   it serves the goal. A focus such as color first orders work; only user-stated constraints or explicit deferrals
-   become non-goals. If the request does not say whether to use Impeccable, ask in this first question round
-   whether to use it for this request, and say whether it appears installed; ask for review-only and small requests
-   too. Skip the question when the request or an exact prior instruction already decides. For implementation or
-   requested setup/cleanup, announce: this procedure runs outside the repository's development workflow and its
-   process guidelines. Obtain explicit approval for this task or follow the consumer workflow the user chooses,
-   before product edits or write-capable delegation. Reuse an exact route instruction already given; do not ask
-   twice. Without an answer or approval channel, preserve useful read-only inspection and wait before dependent
-   edits. Silence selects no route and no Impeccable track. A review-only request needs no route approval.
+1. Settle the request and route.
+   - Recover the target, intended user outcome, relevant artifacts and hard constraints from context; ask only for
+     missing information that changes the work.
+   - For a broad request, choose a bounded initial focus and explain how it serves the goal. A focus such as color
+     first orders work; only user-stated constraints or explicit deferrals become non-goals.
+   - If the request does not say whether to use Impeccable, ask in this first question round whether to use it for
+     this request, and say whether it appears installed; ask for review-only and small requests too. Skip the
+     question when the request or an exact prior instruction already decides.
+   - For implementation or requested setup/cleanup, announce: this procedure runs outside the repository's
+     development workflow and its process guidelines. Obtain explicit approval for this task or follow the consumer
+     workflow the user chooses, before product edits or write-capable delegation. Silence selects no route and no
+     Impeccable track. A review-only request needs no route approval.
+   - Reuse an exact route instruction already given; do not ask twice. Without an answer or approval channel,
+     preserve useful read-only inspection and wait before dependent edits.
+
+   Done when the route is approved or chosen, or the request is review-only; until then, only read-only work runs.
+
 2. Inspect the current interface and representative task path in the local branch build when executable; retain
-   the baseline task, data and capture method before edits. A deployed environment supplies at most a baseline. If live service use is costly or shared, use a repeatable mocked backend
-   against that branch build; name screenshot-, code- or text-only coverage when interaction cannot be checked.
+   the baseline task, data and capture method before edits. A deployed environment supplies at most a baseline.
+   If live service use is costly or shared, use a repeatable mocked backend against that branch build; name
+   screenshot-, code- or text-only coverage when interaction cannot be checked.
 3. Frame in proportion to the request. Read `references/design-guidance.md` when framing or choosing the design
    direction.
    - If the request is a local change (one component, one state, copy or spacing), proceed without an ORCA pass.
@@ -54,8 +62,8 @@ request. A review-only request ends with findings and no product edits.
 4. Choose the track from the step 1 answer. Inline is the default: you implement, optionally with local roles; the
    Impeccable track runs after the user selects it. Read `references/orchestration.md` before delegating to a local
    role, and `references/impeccable-session.md` before delegating to Impeccable.
-   Assign designer, unconventional-designer, reference-researcher or critic work on either track where useful, and
-   preserve independent first passes until their returns arrive.
+   On either track, assign designer, unconventional-designer, reference-researcher or critic work when a role
+   assignment can change the direction, and preserve independent first passes until their returns arrive.
    Read `references/impeccable-limits.md` when preparing an Impeccable brief or handling detector, autonomy-probe
    or audit-persistence limits.
 5. Synthesize a coherent direction from the inspected artifacts and actual returns, with alternatives when the
@@ -65,14 +73,13 @@ request. A review-only request ends with findings and no product edits.
    or delegation (a branch, worktree or required record). If that workflow drafts new screens before code, draft the
    screen there first; implementation follows that draft. On the approved outside-workflow route, use this
    improvement loop without creating workflow-specific records or another delivery procedure.
-7. Apply requested changes through the selected route.
+7. Apply requested changes through the selected route, on the selected track.
    - Inline: implement the changes yourself.
    - Impeccable: write the brief, route the command and make no product edits until the session returns; then accept
      its changes against the recorded base as `references/impeccable-session.md` directs. For interactive work, relay
      every user-confirmed answer through the same child only after native loading, continuation and required nested
      capabilities are observed; otherwise use the user-operated session.
-   - Keep product constraints and host permissions on both routes. If a host denies an operation, stop it without
-     another access route. If an approval or tool is missing, preserve useful work and name that blocker.
+   - If an approval or tool is missing, preserve useful work and name that blocker.
    - Before a new surface or behavior beyond the approved goal, or a change to a user constraint, obtain a new user
      decision. An in-goal file addition or implementation choice alone is not scope growth; pause only dependent work.
 8. Repeat the same representative task and data against the changed local branch build before and after, retaining
