@@ -69,7 +69,7 @@ dialect of the rule settings override `path` of `devkit rules`; any other entry 
 | `**` | A whole segment matching zero or more path segments; `**` inside a segment is invalid |
 | `*`, `?`, `[...]`, `[!...]` | Within one segment, as `fnmatch.fnmatchcase`: case-sensitive, a leading `.` not special |
 | Coverage | A pattern covers a path it matches and every path below a directory it matches |
-| Invalid | Empty, a leading `/`, a `\` or `:`, an empty, `.` or `..` segment, `**` inside a segment, an unclosed `[` |
+| Invalid | Empty, a leading `/`, a `\` or `:`, an empty, `.` or `..` segment, `**` inside a segment, an unclosed `[`: `ARGUMENT_INVALID` for `--scope`, `ADAPTIVE_EXTENSION_INVALID` at `boundary.hub_only[<i>]` |
 
 `docs/materials/*/status.md` covers `docs/materials/m1/status.md` and not `docs/materials/m1/notes.md`;
 `docs/**/status.md` covers `docs/status.md` and `docs/a/b/status.md`.

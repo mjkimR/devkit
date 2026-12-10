@@ -2,7 +2,7 @@
 id: SPEC-adaptive-glob-scopes
 title: Adaptive boundary glob scopes
 summary: Adds glob pattern support to devkit adaptive boundary scopes and extension hub_only entries, keeping literal prefixes unchanged.
-status: in-progress
+status: completed
 created: 2026-12-10
 related_capabilities:
   - CAP-DLV-adaptive-kernel

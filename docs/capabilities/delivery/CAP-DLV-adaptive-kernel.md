@@ -60,7 +60,8 @@ batch, gate and landing tiers whose inputs `plan` lists. Installation without de
 3. **Extension validation**: `devkit adaptive extensions check` MUST report in one run every unknown or missing schema
    version, unknown key, malformed ID, missing referenced document (a `bundle:` check element included), domain role
    `subagent` its bundle does not ship, unknown `extends` target, check entry without a command `argv`, gate role
-   naming no role and `disable` ID naming no entry or naming a kernel role, each with `ADAPTIVE_EXTENSION_INVALID`;
+   naming no role, `disable` ID naming no entry or naming a kernel role, malformed `boundary.hub_only` pattern and
+   `boundary.hub_only` pattern under `schema = 1`, each with `ADAPTIVE_EXTENSION_INVALID`;
    `extensions show` and `plan` MUST refuse an invalid extension with the same code.
 4. **Command resolution**: WHERE `--resolve-commands` is given, `extensions check` MUST also report with
    `ADAPTIVE_COMMAND_UNRESOLVED` each check whose `argv[0]` does not resolve on the running machine: a bare name not

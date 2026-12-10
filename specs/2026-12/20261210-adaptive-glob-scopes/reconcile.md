@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-adaptive-glob-scopes
-status: pending
+status: resolved
 targets:
   - file: docs/capabilities/delivery/CAP-DLV-adaptive-kernel.md
     resolution: modified
@@ -20,7 +20,8 @@ formal_docs:
 
 ## Targets
 
-- `CAP-DLV-adaptive-kernel`: rule `literal-scope` narrowed to entries without a glob character; new rule
+- `CAP-DLV-adaptive-kernel`: rule `extension-validation` lists a malformed `boundary.hub_only` pattern and a pattern
+  under `schema = 1`; rule `literal-scope` narrowed to entries without a glob character; new rule
   `glob-scope` (pattern dialect, coverage of a path or its ancestor directory, exact overlap); the `boundary snapshot`
   flag reads `--scope <entry>...`; the `--scope` interface bullet lists the pattern refusals; the extension `schema`
   limit accepts `1` or `2` and states that a `boundary.hub_only` pattern needs `schema = 2`; the frontmatter
@@ -28,10 +29,11 @@ formal_docs:
 - `DESIGN-adaptive-extension-schema`: extension file section covers schemas 1 and 2 (the `schema` and
   `boundary.hub_only` rows, the project table sentence); new "Path patterns" table; boundary record `schema` (1 for
   literal-only, 2 with a pattern) and `scope` rows; the refusal sentence for a schema that does not match its scope;
-  the authority boundary cites `CAP-DLV-adaptive-kernel#glob-scope`.
+  the "Path patterns" Invalid row names the code of each input; the authority boundary cites `CAP-DLV-adaptive-kernel#glob-scope`.
 - `docs/development/reference/adaptive.md`: the `boundary snapshot --scope` row restates the entry forms, refusals
   and record schema.
-- `UC-extend-adaptive-development`: step 3 names pattern Host-only paths under `schema = 2`.
+- `UC-extend-adaptive-development`: step 3 names pattern Host-only paths under `schema = 2`; extension 4a lists the
+  two pattern refusals; the acceptance Rules cite `CAP-DLV-adaptive-kernel#glob-scope`.
 
 ## Design, domain and operations
 

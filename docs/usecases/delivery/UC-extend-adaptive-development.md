@@ -59,7 +59,8 @@ formats are `DESIGN-adaptive-extension-schema`.
 ## 3. Extensions
 
 - **4a.** The extension has a missing referenced document or `bundle:` script, a domain role subagent the bundle does
-  not ship, an unknown `extends` target, a check without a command or a gate role naming no role: the system reports
+  not ship, an unknown `extends` target, a check without a command, a gate role naming no role, a malformed
+  Host-only pattern or a Host-only pattern under `schema = 1`: the system reports
   every item with `ADAPTIVE_EXTENSION_INVALID` in one run; an unknown schema is reported alone, because the rest of the
   file is not read. The author corrects them and resumes at step 4.
 - **4b.** The author also asks for command resolution and a check's command is not found on the machine: the system
@@ -107,7 +108,7 @@ Rules: `CAP-DLV-adaptive-kernel#extension-discovery`, `CAP-DLV-adaptive-kernel#e
 `CAP-DLV-adaptive-kernel#extension-validation`, `CAP-DLV-adaptive-kernel#command-resolution`,
 `CAP-DLV-adaptive-kernel#unsynced-bundle-input`, `CAP-DLV-adaptive-kernel#resolved-plan`,
 `CAP-DLV-adaptive-kernel#project-check-warning`, `CAP-DLV-adaptive-kernel#uncovered-paths`,
-`CAP-DLV-adaptive-kernel#boundary-audit`, `CAP-DLV-adaptive-kernel#context-check` and
+`CAP-DLV-adaptive-kernel#boundary-audit`, `CAP-DLV-adaptive-kernel#glob-scope`, `CAP-DLV-adaptive-kernel#context-check` and
 `CAP-DLV-adaptive-kernel#context-staleness`.
 
 ### Scenario 1: Resolves a domain extension in a consuming project
