@@ -1,0 +1,21 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T07:12:29.238231Z'
+status: completed
+summary: 'round 1; closes reconcile-check-01; implementer rechecked the whole reflection after the receipt-example fix: all eight targets match the implementation and the kept statements'' reasons hold.'
+findings:
+- issue: reconcile.md and plan section 2 call the starter review skill in the CAP-DIST-sync-and-transactions receipt example hypothetical, but the example names the real devkit-starter package, starter bundle and daily preset and lists the deleted review skill.
+  evidence: docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md:25-48
+  failure_condition: A reader takes the receipt example as what selecting the shipped starter bundle records and expects a review skill sync no longer writes.
+  suggested_action: Change the example asset to the real review-flow playbook and adjust the reconcile.md reason.
+  resolution: resolved
+  severity: P3
+assumptions:
+- self-verification of the fix after the initial medium reconcile-reviewer pass (effort policy)
+checks: {}
+diff_scope:
+  base: fc55a93301b3743c283598bb9c22e8e137d8035a
+  head: 8177a2415e145da7cd1742d5c894b3c10c8b8756
+activity_effort: medium
