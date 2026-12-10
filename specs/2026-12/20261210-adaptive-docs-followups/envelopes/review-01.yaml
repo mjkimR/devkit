@@ -1,0 +1,17 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T07:56:34.283025Z'
+status: completed
+summary: 'code-reviewer (native nested subagent) PASS: AC-01..AC-05 confirmed against the diff and tests; moved facts keep their meaning; docs text self-contained; CAP-DOCS rule 4 addition matches the instruction; no weakened test.'
+findings: []
+assumptions:
+- 'Route: native isolated reviewer subagent; snapshot before and after equal (d5699b86a), HEAD unchanged.'
+checks:
+  tests: SKIP not rerun; worker reports PASS just test-affected (mode=full) 7944 passed 4 skipped, formal lifecycle e2e 15 passed at 72ff59bf889f78a48b43d624cbb9904d7178ae24
+  lint: SKIP not rerun; worker reports PASS just lint-check, just check, devkit rules check --ci at 72ff59bf889f78a48b43d624cbb9904d7178ae24
+  ac04: PASS rg on formal_lifecycle.py printed nothing, exit 1
+diff_scope:
+  base: 0c3c8e0b8d0f58335671a8a7fc76a13aa1cef1a1
+  head: 72ff59bf889f78a48b43d624cbb9904d7178ae24
