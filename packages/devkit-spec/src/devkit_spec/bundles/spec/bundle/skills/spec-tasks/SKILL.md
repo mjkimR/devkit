@@ -42,6 +42,7 @@ Keep an unmarked checklist for sequential work. To opt in, start consecutive col
 ```
 
 - Declare literal boundaries and direct-child requirements on every task. Give it exactly one `_Depends-On:` field with `none` or distinct IDs from earlier waves and one or more `_Exit-Check:` commands.
+- Write `_Exit-Check:` commands that read the working tree, because leaves do not commit before the wave commit: name `devkit rules check`, or `devkit rules check --staged` after staging, never `devkit rules check --ci`, which checks only committed changes.
 - Split tasks as finely as disjoint literal boundaries allow.
 - If a task knowingly breaks a test that a later task repairs, give it at most one optional `_Expected-Red:` field: one or more backticked test IDs, then `until T-NN` naming the clearing task in a strictly later wave (``_Expected-Red: `tests/test_reader.py::test_old_api` until T-02_``). The field counts only when present in `tasks.md` at the breaking wave's recorded starting HEAD, so add it before that wave starts.
 - Order removals and moves add-migrate-remove by default (expand, migrate, contract) so lint, type and rule checks stay green at every wave boundary. If no order keeps repository rules passing, merge those waves.

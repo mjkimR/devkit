@@ -23,16 +23,21 @@ def _modules(area: str) -> list[Path]:
     ]
 
 
+def _holds_python(path: Path) -> bool:
+    """Count a directory only with source; a merge-deleted package leaves an untracked ``__pycache__`` behind."""
+    return path.is_dir() and any("__pycache__" not in f.relative_to(SRC).parts for f in path.rglob("*.py"))
+
+
 def test_namespace_and_feature_layout() -> None:
     assert (SRC / "__init__.py").is_file()
     assert (SRC / "py.typed").is_file()
     assert not (SRC / "core").exists()
-    assert {p.name for p in (SRC / "features").iterdir() if p.is_dir() and p.name != "__pycache__"} == FEATURES
+    assert {p.name for p in (SRC / "features").iterdir() if _holds_python(p)} == FEATURES
     for feature in FEATURES:
         root = SRC / "features" / feature
         assert (root / "__init__.py").is_file()
-        areas = {p.stem if p.is_file() else p.name for p in root.iterdir()}
-        assert areas - {"__init__", "__main__", "py", "__pycache__", "py.typed"} <= LAYERS
+        areas = {p.stem if p.is_file() else p.name for p in root.iterdir() if p.is_file() or _holds_python(p)}
+        assert areas - {"__init__", "__main__", "py", "py.typed"} <= LAYERS
         assert (root / "usecases").is_dir()
 
 

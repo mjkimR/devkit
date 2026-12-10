@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ast
 import tomllib
+from pathlib import Path
 
 import pytest
 from distsupport.layering import (
@@ -23,7 +24,12 @@ from distsupport.layering import (
 def test_package_structure() -> None:
     assert (SRC / "__init__.py").is_file()
     assert not (SRC / "core").exists()
-    assert {p.name for p in (SRC / "features").iterdir() if p.is_dir() and p.name != "__pycache__"} == FEATURES
+    assert {p.name for p in (SRC / "features").iterdir() if _holds_python(p)} == FEATURES
+
+
+def _holds_python(path: Path) -> bool:
+    """Count a directory only with source; a merge-deleted feature leaves an untracked ``__pycache__`` behind."""
+    return path.is_dir() and any("__pycache__" not in f.relative_to(SRC).parts for f in path.rglob("*.py"))
 
 
 @pytest.mark.parametrize("area", sorted([*LAZY_IMPORT_AREAS, *TOP_LEVEL]))
