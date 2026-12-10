@@ -1,0 +1,54 @@
+kind: worker
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T02:59:03.616952Z'
+status: needs_input
+summary: 'Recovery run: resolved worker-01 (resolution-01); Wave 2 T-07 removed the devkit docs area CLI, kept AreaListUseCase/AreaRollupUseCase and the blockers provider, rewrote the viewer tests and contract to the use case, and fixed ARCH-05-2 supersession/logs mentions, CAP-DLV-proposal-planning/acceptance shared-artifact wording and the justfile comment. review-01 (P2 fixed, P3 waived out of scope), reconcile-check-01 (two P3 fixed) and reconcile-check-02 passed; reconcile.md resolved, spec completed; feedback-01 recorded FB-wave-sync-output-fails-worker-inspect-scope. Sync output (sync output): .devkit/installation.json, recorded in Wave 1 handoff item 1. Viewer source/frontend comments naming docs area remain outside scope.'
+findings: []
+checks:
+  sync_start: PASS exit=0
+  lint: PASS just lint-check
+  types: PASS just check
+  tests: FAIL just test-affected mode=full 7920 passed, 2 environment-only layering failures
+  sync: PASS devkit sync --check
+  rules: PASS devkit rules check --ci --base 9dbccdb75 0 errors
+diff_scope:
+  base: 72ee080f9a028c8ea69cc2a7568396c729b50d54
+  head: 1213fb464c80d874dbdc6eb7dcdd5ac5c95d79b1
+scope_extensions:
+- path: packages/devkit/tests/e2e/features/gate/test_notice_cli.py
+  task: 1
+  reason: drops the removed rules context call from the CAP-GOV-rules-engine#nonblocking-consideration test
+  requirements:
+  - AC-01
+- path: docs/capabilities/delivery/CAP-DLV-adaptive-assignments.md
+  task: 5
+  reason: the contract defining devkit adaptive assignment whose show and return verbs AC-07 and AC-08 change
+  requirements:
+  - AC-07
+  - AC-08
+  - AC-09
+- path: docs/operations/OPS-assignment-attention-routing.md
+  task: 5
+  reason: restates CAP-DLV-adaptive-assignments show and return reads that AC-07 and AC-08 remove
+  requirements:
+  - AC-07
+  - AC-08
+- path: docs/usecases/delivery/UC-advance-an-idea.md
+  task: 5
+  reason: restates the CAP-DLV-adaptive-assignments return and show steps that AC-07 and AC-08 fold into list and verify
+  requirements:
+  - AC-07
+  - AC-08
+- path: docs/development/reference/viewer.md
+  task: 7
+  reason: restates the CAP-VIEW-repository-viewer area endpoint object that AC-04 redefines from the removed devkit docs area command
+  requirements:
+  - AC-04
+problem:
+  cause: just test-affected --base 9dbccdb75 (mode=full) fails 2 tests, test_layering.py::test_namespace_and_feature_layout (devkit) and test_layering.py::test_package_structure (devkit-dist), only because ignored __pycache__-only directories packages/devkit/src/devkit_agt/features/maintenance_history and packages/devkit-dist/src/devkit_dist/features/shared remain in this checkout after the main merge removed their sources; git tracks no file there. Removing them was refused by the permission system, so Wave 2 stays held and no final-report envelope with tests PASS can be recorded.
+  attempts:
+  - 'Confirmed with git ls-files that both directories hold no tracked file (the code reviewer confirmed independently); reran the full check set at the final head: lint-check PASS, check PASS, sync --check OK, rules check --ci --base 9dbccdb75 0 errors, test-affected 7920 passed 2 failed. Did not reroute the refused deletion.'
+  recovery: Remove the two ignored directories (or authorize their removal), rerun just test-affected --base 9dbccdb756566d000508749df6564962b830d893, then append a Wave 2 attempt 2 green entry and the final-report envelope with tests, build and lint PASS; no code change is expected. Run worker inspect with --scope-file adding .devkit/installation.json, which a wave graph cannot put on a boundary (SPEC_WAVE_RESERVED_OUTPUT).
+activity_effort: medium
