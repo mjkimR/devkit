@@ -26,11 +26,11 @@ each fact by the fact-type table of `living-spec-writing` and write by `design-w
 `operations-writing`.
 
 Follow `living-spec-writing` for support regeneration and shared support users, rename, area and root moves, split,
-reclassification, folding, and retirement with its archive move and source provenance. Reclassify or retire without ADR fields: supersession belongs to ADRs under `decision-writing`, so
-name the successor of a design, domain or operations document in prose or a `related_*` field, never in
-`supersedes` or `superseded_by`. Run `uv run devkit rules check` after composed operations and fix what it reports,
-such as obsolete DESIGN entrypoints a source deletion leaves; then review ordinary link destinations and source
-agreement yourself: no check proves them.
+reclassification, folding, and retirement with its archive move and source provenance. Reclassify or retire without
+ADR fields: supersession belongs to ADRs under `decision-writing`, so name the successor of a design, domain or
+operations document in prose or a `related_*` field, never in `supersedes` or `superseded_by`. Run
+`uv run devkit rules check` after composed operations and fix what it reports, such as obsolete DESIGN entrypoints
+a source deletion leaves; then review ordinary link destinations and source agreement yourself: no check proves them.
 
 Return source-specific results and gaps to the Host's context map, using IDs or `undocumented`. If source changes,
 invalidate its affected evidence and recompare. These procedures create no implicit Unit, envelope, gate or approach
