@@ -1,0 +1,18 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-10T13:23:13.056473Z'
+status: completed
+summary: 'Development turn to the final change report: builder example replaced by adaptive-dev''s implementer role (roles reference, authoring test, CAP-HARN-agent-guidance); contract marker declared in packages/devkit-core/pyproject.toml with its configuration test and CAP-DOCS-contract-evidence#workspace-configuration; FB-builder-role-example-after-kernel-recast and FB-smoke-foundation-stage-contract-marker resolved; FB-pyyaml-604-nesting-depth-smoke recorded open. Sync output: .devkit/installation.json (sync output). Unmodified just smoke still exits 1 on the unrelated PyYAML 6.0.4 failure; a PyYAML-6.0.3-pinned copy passes every stage. No scope extensions.'
+findings: []
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected mode=full 8191 passed, 4 skipped
+  build: PASS just check 0 errors
+  lint: PASS just lint-check; devkit rules check; devkit sync --check; git diff --check
+  smoke: FAIL just smoke exit 1 on unrelated PyYAML 6.0.4 nesting test; pinned copy PASS
+diff_scope:
+  base: ''
+  head: 9ca7b67517589adba6921c6c3012254ab198c8a9
+activity_effort: medium
