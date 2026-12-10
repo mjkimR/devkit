@@ -1,0 +1,18 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T07:16:46.572017Z'
+status: completed
+summary: Deduplicated guidance across devkit, harness, spec, docs, maintenance, starter and app-uiux-improve bundles; content-snapshot is a playbook, resource-kinds folded into in-repo-bundle; guidance block states the managed-file rule once. get-context devkit 2021 -> 1319 bytes; root block 1142 -> 1044 bytes. No Host-answered questions.
+findings: []
+assumptions:
+- Existing consumers that overrode devkit:content-snapshot as an instruction lose the override silently on upgrade (plan section 5; FB-sync-silent-on-override-of-rekinded-asset)
+- Base-only consumers now get the generated devkit-playbook skill because the devkit bundle ships a playbook
+checks:
+  tests: PASS just test-affected partial 5165 passed 1 skipped
+  build: PASS just check (pyright) and devkit sync --check
+  lint: PASS just lint-check; devkit rules check errors=0; git diff --check clean
+diff_scope:
+  base: fc55a93301b3743c283598bb9c22e8e137d8035a
+  head: a62b54bfdeb1cd623cb249fa62dd944b0f8fc321
