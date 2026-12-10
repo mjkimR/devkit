@@ -1,0 +1,22 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T07:11:57.816634Z'
+status: completed
+summary: 'reconcile-reviewer pass: every target matches the implementation (guidance block owners, devkit bundle playbook, app-uiux-improve guide placement, decisions README); kept statements'' reasons hold except the CAP-DIST-sync-and-transactions receipt example, which names the real starter bundle (1 P3).'
+findings:
+- issue: reconcile.md and plan section 2 call the starter review skill in the CAP-DIST-sync-and-transactions receipt example hypothetical, but the example names the real devkit-starter package, starter bundle and daily preset and lists the deleted review skill.
+  evidence: docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md:25-48; packages/devkit-starter/src/devkit_starter/bundle/bundle.toml
+  failure_condition: A reader takes the receipt example as what selecting the shipped starter bundle records and expects a review skill sync no longer writes.
+  suggested_action: Change the example asset to the real review-flow playbook and adjust the reconcile.md reason.
+  resolution: open
+  severity: P3
+assumptions:
+- 'route: native reviewer subagent, one snapshot pair, identical before and after'
+- 'reason for the call: cross-component change across several packages and capability areas'
+checks: {}
+diff_scope:
+  base: fc55a93301b3743c283598bb9c22e8e137d8035a
+  head: eba265644777b77326e60fd237422f1030b69c5f
+activity_effort: medium

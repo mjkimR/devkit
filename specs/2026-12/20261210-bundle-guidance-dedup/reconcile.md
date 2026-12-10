@@ -10,6 +10,8 @@ targets:
     resolution: modified
   - file: docs/capabilities/distribution/CAP-DIST-content-packages.md
     resolution: modified
+  - file: docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md
+    resolution: modified
   - file: docs/capabilities/distribution/CAP-DIST-workspace-ownership.md
     resolution: modified
   - file: docs/decisions/README.md
@@ -50,9 +52,9 @@ formal_docs:
 - **AC-05** (maintenance sweep): bundle text only; `CAP-DLV-maintenance-sweep` states no checklist bullet that changed.
 - **AC-06** (starter, app-uiux-improve): `CAP-DLV-uiux-improvement` rule 1 says the bundle ships no human usage guide,
   §4 places the guide at `guides/bundles/app-uiux-improve.md`, and its selection sentence says the root block does not
-  name the bundle. `ARCH-05-2-components` places the guide under `guides/bundles/`. The `CAP-DIST-manifest-spec` and
-  `CAP-DIST-sync-and-transactions` examples naming a starter `review` skill describe a hypothetical manifest and
-  receipt and stay (plan §2).
+  name the bundle. `ARCH-05-2-components` places the guide under `guides/bundles/`. The
+  `CAP-DIST-sync-and-transactions` receipt example names the real starter bundle, so its asset is now the
+  `review-flow` playbook; the `CAP-DIST-manifest-spec` examples describe hypothetical bundles and stay.
 - **AC-07**: verification only.
 
 ## Removed and replaced paths
@@ -65,8 +67,8 @@ formal_docs:
 | `packages/devkit-catalog/src/devkit_catalog/app_uiux_improve/bundle/README.md` | `guides/bundles/app-uiux-improve.md` |
 
 Link check: `rg "bundle/README|instructions/content-snapshot|instructions/resource-kinds|skills/review/SKILL"` outside
-`specs/` and history (`docs/decisions/2026-*`, `docs/materials/`) finds only the hypothetical `CAP-DIST-*` examples
-above; `devkit rules check` reports no broken link.
+`specs/` and history (`docs/decisions/2026-*`, `docs/materials/`) finds only the hypothetical `CAP-DIST-manifest-spec`
+examples; `devkit rules check` reports no broken link.
 
 ## Entrypoints
 

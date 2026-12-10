@@ -39,12 +39,10 @@ The receipt is the single record of the installed state, committed to Git, `sche
   "assets": [
     {
       "bundle": "starter",
-      "id": "review",
-      "kind": "skill",
+      "id": "review-flow",
+      "kind": "playbook",
       "paths": [
-        ".agents/skills/review/SKILL.md",
-        ".claude/skills/review/SKILL.md",
-        ".devkit/managed/starter/skills/review/SKILL.md"
+        ".devkit/managed/starter/playbooks/review.md"
       ]
     }
   ],

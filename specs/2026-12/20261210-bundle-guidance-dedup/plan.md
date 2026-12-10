@@ -32,8 +32,9 @@ statements updated with the move. Bundles stay self-contained: no bundle links a
 - **maintenance**: `docs-drift.md` §2 delegates link and CLI-invocation checks to `devkit rules check`.
 - **starter**: the `review` skill restates the `review-flow` playbook's contract; the skill is removed and the playbook
   kept, because the playbook carries the fuller procedure with completion criteria and sync still projects its
-  generated entry skill, so the example still demonstrates skill projection. The `CAP-DIST-*` manifest and receipt
-  examples name hypothetical starter assets and stay.
+  generated entry skill, so the example still demonstrates skill projection. The `CAP-DIST-manifest-spec` examples
+  name hypothetical bundles and stay; the `CAP-DIST-sync-and-transactions` receipt example names the real starter
+  bundle and shows its `review-flow` playbook.
 - **app-uiux-improve**: the 15.6 KB human guide moves to `guides/bundles/app-uiux-improve.md`, beside the repository's
   other human guides under `guides/`, so the bundle tree holds only deployed assets.
 
