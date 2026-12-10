@@ -1,0 +1,64 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T05:26:08.861896Z'
+status: completed
+review: review-01.yaml
+summary: 'Worker verified all nine findings fixed in aef533858: behavior-change-or-fix disposition in SKILL.md and CAP rule 5, restored criteria (contract-removal docs, repeat-run recheck, scope claim, overlapping commands, cold and peak memory), disambiguated convergence and runner comparison, agent-asset-writing ID regex and body procedure check in test_sweep_playbook.py, ADR-remove-overall-refactor superseded in part with pointer, ADR traces repaired, orphan reference-reading sentence removed, CAP entry rule and UC 4b fixed; rules check, hygiene, lint-check, check and catalog tests pass'
+findings:
+- issue: Accepted ADR-remove-overall-refactor still presents review-refactor and performance-pass clauses and Confirmation tests as current; ADR-maintenance-sweep neither supersedes them in part nor adds a pointer
+  evidence: docs/decisions/2026-12/20261208-remove-overall-refactor.md:45-52
+  failure_condition: A reader of accepted ADRs is told the removed playbooks own application rules
+  suggested_action: Supersede those clauses in part from ADR-maintenance-sweep with a matching pointer
+  resolution: resolved
+  severity: P2
+- issue: Disposition table has no row for an approved behavior change or a docs-drift code fix that is not a contract change; areas disagree
+  evidence: packages/devkit-catalog/src/devkit_catalog/maintenance/bundle/playbooks/sweep/SKILL.md:88-93
+  failure_condition: An approved consolidation difference or code fix is mislabelled as behavior preserved
+  suggested_action: Add a behavior change or fix row and align refactor.md and docs-drift.md terms
+  resolution: resolved
+  severity: P2
+- issue: AC-08 document-ID regex requires a lowercase letter after the prefix and misses CAP-DLV-, ARCH-05- and similar IDs
+  evidence: packages/devkit-catalog/tests/integration/bundles/test_sweep_playbook.py:125
+  failure_condition: A cited CAP-DLV-... ID passes the self-containment test
+  suggested_action: Use the agent-asset-writing completion regex
+  resolution: resolved
+  severity: P2
+- issue: Accepted ADRs retire-host-less-topology, bare-planned-markers and opt-in-contract-links trace to retired maintenance capabilities
+  evidence: docs/decisions/2026-12/20261209-retire-host-less-topology.md:58-59
+  failure_condition: Traces lead to retired capabilities
+  suggested_action: Repair the references to CAP-DLV-maintenance-sweep rules without changing decisions
+  resolution: resolved
+  severity: P3
+- issue: CAP-DIST-context-and-playbooks keeps the co-deployed playbook reference-reading permission whose decision is superseded and which nothing uses
+  evidence: docs/capabilities/distribution/CAP-DIST-context-and-playbooks.md:290-291
+  failure_condition: Capability claims behavior without an owning decision
+  suggested_action: Remove the sentence
+  resolution: resolved
+  severity: P3
+- issue: 'Dropped judgment criteria: contract-removal governing docs, repeat-run recheck, no whole-repository claim, overlapping commands before deferral, cold-state and peak-memory definition'
+  evidence: packages/devkit-catalog/src/devkit_catalog/maintenance/bundle/playbooks/sweep/references/refactor.md
+  failure_condition: A sweep overclaims coverage or routes a removal without its governing docs
+  suggested_action: Add one checklist line per item within budget
+  resolution: resolved
+  severity: P3
+- issue: AC-03 test checks procedure words only in headings
+  evidence: packages/devkit-catalog/tests/integration/bundles/test_sweep_playbook.py:53-60
+  failure_condition: A body-text procedure passes
+  suggested_action: Also assert procedure phrases are absent from bodies
+  resolution: resolved
+  severity: P3
+- issue: tests.md runner comparison vs performance.md protocol ambiguous; converged vs complete ambiguous
+  evidence: packages/devkit-catalog/src/devkit_catalog/maintenance/bundle/playbooks/sweep/references/tests.md:63-64
+  failure_condition: Three-run comparison cited as a performance finding; convergence reported with pending decisions
+  suggested_action: State the scope of each and that convergence does not mean completion
+  resolution: resolved
+  severity: P3
+- issue: UC extension 2a anchored to the wrong step; CAP rule 2 wording self-contradictory
+  evidence: docs/capabilities/delivery/CAP-DLV-maintenance-sweep.md:43-45
+  failure_condition: Reader cannot tell when the unattended stop applies
+  suggested_action: Renumber to 4b and rewrite rule 2
+  resolution: resolved
+  severity: P3
+checks: {}
