@@ -1,7 +1,7 @@
 ---
 id: PADR-adaptive-check-tiers
 title: Tier adaptive verification by task, batch, gate and landing
-summary: For adaptive orchestration of many tasks, we run deterministic checks per returned task and the complete suite, combined review and document step once per batch, landing only green batches, to keep fan-in cheap, accepting later detection of cross-task failures.
+summary: For adaptive orchestration of many tasks, we run deterministic checks per task and the complete suite, combined review and document step once per batch, landing green batches or user-authorized base failures, to keep fan-in cheap, accepting later cross-task detection.
 proposal: PROP-adaptive-orchestration-kernel
 status: draft
 created_at: 2026-12-10
@@ -29,12 +29,12 @@ development does not keep.
 
 - Run everything per task: safe, serial and slow.
 - Defer every check to the end of the session: fast fan-in, but scope and lint defects reach the combined tree.
-- Tier checks by task, batch, gate and landing, landing only green batches (selected).
-- Also admit declared red batches as SDD does: needs a declaration record the approach does not keep.
+- Tier checks by task, batch, gate and landing, landing green batches, or a batch whose only failure reproduces on its base when the user authorizes it (selected).
+- Also admit pre-declared red handoffs as SDD does: needs an expected-failure ledger the approach does not keep; a user-authorized base failure recorded in current context is no such ledger.
 
 ## 4. Decision Outcome
 
-Chosen: four tiers with green-only landing, because it keeps per-task fan-in cheap and lands with the full guarantee.
+Chosen: four tiers with green landing, because it keeps per-task fan-in cheap and lands with the full guarantee; the one exception is a failure the batch did not cause.
 
 - Each returned task passes the boundary audit, the task-tier checks whose paths match its changes and the rules check
   on changed documents before it joins the batch. → `CAP-DLV-adaptive-development` the **Task check tier** draft (MUST).
@@ -43,7 +43,8 @@ Chosen: four tiers with green-only landing, because it keeps per-task fan-in che
   update, then the document checks and the current-context check.
   → `CAP-DLV-adaptive-development` the **Batch check tier** draft (MUST).
 - A batch lands only when its batch tier passes; a failure becomes a bounded repair task scoped to the failure under a
-  new boundary snapshot and a rerun of the failed part; a failure that also reproduces on the batch base lands only
+  new boundary snapshot and a rerun of the batch tier from its first step (only the document checks and the
+  current-context check for a repair confined to documents or the record); a failure that also reproduces on the batch base lands only
   when the user authorizes it, recorded in current context. → `CAP-DLV-adaptive-development` the **Green batch landing** draft (MUST).
 - Named gates run on demand, never per task. → `CAP-DLV-adaptive-development` the **Named gates** draft (MUST).
 - After landing, the existing post-landing verification applies (`ADR-post-merge-verification`).

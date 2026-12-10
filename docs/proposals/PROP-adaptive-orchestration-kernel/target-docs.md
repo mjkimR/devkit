@@ -82,7 +82,9 @@ import skill and playbook; they add the kernel references and overlays.
     documents**), the current-context update (**Current context record**), and then `devkit rules check` on changed
     documents, any project-defined document checks and `devkit adaptive context check`.
 11. **Green batch landing**: IF a batch-tier check fails, THEN the Host MUST NOT land the batch until a bounded repair
-    task scoped to the failure, under a new boundary snapshot, passes a rerun of the failed part, unless the failure
+    task scoped to the failure, under a new boundary snapshot, passes a rerun of the batch tier from its first step
+    (or, for a repair confined to documents or the current-context record, of the document checks and
+    `devkit adaptive context check`), unless the failure
     also reproduces on the batch base and the user authorizes landing with it recorded under "Open questions and
     limitations".
 12. **Named gates**: WHERE an extension declares a gate, the Host MUST run it only when a route or its own judgment
@@ -225,7 +227,8 @@ the ADRs of section 3 are repaired to CAP-DLV-adaptive-kernel or removed.
   context commands".
 - `ARCH-05-2-components` lines 81-84: features `extensions`, `plan`, `boundary`, `context`; edges
   `devkit_dist.features.project` (receipt and selected bundles) and `devkit_docs.features.documents` (the new public
-  entrypoint-owner use case) stay; intra-package edges `plan` → `extensions`, `boundary` → `extensions`; the public read
+  entrypoint-owner use case) stay; intra-package edges `plan` → `extensions`, `plan` → `boundary`, `boundary` → `extensions`,
+  `context` → `extensions`; the public read
   use case becomes the extensions resolver; the swarm-archetype and import sentences are removed. Line 155 is
   unchanged. The devkit_docs public module list gains the entrypoint-owner use case.
 - `ARCH-07-deployment` lines 200-205: presets become `adaptive-dev:core` only (plus `adaptive-dev:import` if `q3`

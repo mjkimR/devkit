@@ -174,8 +174,9 @@ Everything else the bundle and CLI ship today is removed.
     changed paths outside the scope, changed `hub_only` paths, commits without authority and changed dirty-at-assign
     files; `list` prints recorded tasks with their worktree, HEAD and dirty state as the resume source;
     `clear --task <id>` removes one record, which the Host runs when the task joins the batch or is dropped. No event
-    log, lock-held history or close state is kept. After a Host-instructed base merge into a task, the Host runs
-    `audit` and, when it passes, `snapshot --replace`, so a violation committed before the merge cannot drop out.
+    log, lock-held history or close state is kept. Before a Host-instructed base merge into a task, the Host runs
+    `audit`; it merges only when the audit passes, then runs `snapshot --replace` at the merged HEAD, so a violation
+    committed before the merge cannot drop out.
   - `check_handoff_links.py` becomes `devkit adaptive context check` (headings and staleness, D7); relative links in
     the record are checked by `RULE-markdown-link` (`devkit rules check .devkit/adaptive-dev.md`; explicit targets under
     `.devkit/` are walked except `managed/` and `overrides/`).
@@ -206,14 +207,17 @@ Everything else the bundle and CLI ship today is removed.
     independent `reviewer` pass over the combined diff; then the document step (D8) as a `documenter` task under its own
     boundary snapshot; then the current-context update (D7); then `devkit rules check` on changed documents, any
     project document checks and `context check`; then landing. A failure becomes a bounded repair task scoped to the
-    failure (the causing task's paths, or any path the repair needs, under a new snapshot), then the failed part reruns.
+    failure (the causing task's paths, or any path the repair needs, under a new snapshot); a repair that changes
+    non-document paths reruns the batch tier from its first step, and one confined to documents or the record reruns
+    the document checks and `context check`.
     A batch lands only green, except that a failure which also reproduces on the batch base goes to the user, who either
     authorizes landing with the failure recorded under "Open questions and limitations" or orders a base-repair task
     first.
   - Gate tier: named gates on demand (D3).
   - Landing tier: the existing post-landing verification (`ADR-post-merge-verification`).
   A batch is the set of tasks that land together; its size is the Host's judgment (one batch per session is valid).
-  No declared red landing exists: without `tasks.md` there is no place to declare one. `CAP-DLV-adaptive-development#truthful-verification`
+  No pre-declared red handoff exists as in `ADR-wave-check-tiers`: without `tasks.md` there is no place to declare
+  one; the only red landing is the user-authorized base-reproducing failure above, recorded in current context. `CAP-DLV-adaptive-development#truthful-verification`
   stays and applies to every tier. This mirrors `ADR-wave-check-tiers` without its declared-red ledger.
 - **D7 (Q5, current context; `q4`)**: `.devkit/adaptive-dev.md` stays the project-owned current context, written only
   by the Host when a batch is complete (before it lands), on pause and at a failure checkpoint. Kernel headings (generic form of g-producer's six
