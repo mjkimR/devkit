@@ -80,6 +80,7 @@ def test_later_planning_run_without_observation_records_its_sweep_on_the_worker_
         coverage, "later enabled sweep", "no observation", '`--check "swept=PASS recorded=0"`', "envelope worker"
     )
     assert_rule(coverage, "latest `feedback` envelope is not PASS", "write a new `feedback` envelope")
+    assert_rule(coverage, "otherwise, when a later enabled sweep completes with no observation")
     assert_rule(coverage, "earlier PASS does not cover later work")
     # Stage-off, requested-only and FAIL wording stays with the entry and stage report.
     assert_rule(sweep, "`[SKIPPED: collect-feedback ...]`", "report the stage as skipped")

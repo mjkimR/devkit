@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-lighter-spec-pipeline
-status: pending
+status: resolved
 targets:
   - file: docs/capabilities/delivery/CAP-DLV-delivery-workflows.md
     resolution: modified
@@ -55,8 +55,9 @@ formal_docs:
   `CAP-DLV-proposal-planning#backlog-changes-only-a-draft-not-in-planning`,
   `CAP-DLV-proposal-planning#minimal-and-target-options` and `CAP-DLV-proposal-planning#divergence-routing` are edited
   in place (AC-05, AC-06).
-- `CAP-DLV-backlog-and-milestones`: its spec-next sentence no longer names the `XL` split trigger (recorded scope
-  extension on T-06, AC-05).
+- `CAP-DLV-backlog-and-milestones`: its Backlog paragraph asks for no size estimate at intake and screens for a split by
+  content, and its spec-next sentence no longer names the `XL` split trigger (recorded scope extension on T-06,
+  AC-05; the Backlog paragraph after reconcile-check-01).
 - `CAP-HARN-agent-guidance`: `CAP-HARN-agent-guidance#playbooks-offered-at-intake-writing-ones-wait` replaces the
   former intake-offer rule (AC-08).
 - `CAP-GOV-spec-rules` section 3.10 and its catalog Fix cell: the canonical-path fix of `RULE-reconcile-contract`
@@ -83,8 +84,11 @@ Design, domain and operations: unaffected, with the bounded reasons in the front
 
 ## Deferred work and source feedback
 
-- Session-depth changes (part A) and the user-held items (a worker continuing on `sync --check` drift, narrowing
-  `[planned]`-marker inspection, draft pickup relaxation) were deferred by the user with no follow-up draft.
+- Session-depth changes (part A) are not delivered and get no follow-up draft by the user's Planning decision
+  (historical Git `f1ccad2e935cf0e18bfb82792f3a77cf93478a39:docs/proposals/PROP-lighter-spec-pipeline/envelopes/answer-02.yaml`
+  q1).
+- The user-held items are tracked as open feedback: `FB-worker-continue-on-sync-drift`,
+  `FB-narrow-planned-marker-inspection` and `FB-relax-draft-pickup`.
 - The separate bugfixes named in the Non-Goals are tracked: `FB-envelope-commit-literal-pathspecs-break-sync-check`
   and `FB-wave-commit-refused-by-repo-wide-gate`, both already resolved.
 - `FB-padr-summary-placeholder-asks-y-statement`, recorded during Planning, is outside the agreed scope and stays

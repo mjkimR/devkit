@@ -59,7 +59,7 @@ commit.
 | `RULE-task-coverage` | Acceptance-criterion IDs of a spec and the task references of its `tasks.md` cover each other. | none |
 | `RULE-spec-lifecycle` | A spec's `status`, its task checklist and its `reconcile.md` status agree. | Sets `status: completed` on a stale `spec.md`. |
 | `RULE-spec-progress` | A `draft` or `planned` spec with a checked task is marked `in-progress`. | Sets `status: in-progress`. |
-| `RULE-reconcile-contract` | A `reconcile.md` is well formed; in a snapshot run its `modified` targets changed in the diff and a newly resolved record covers the design, domain and operations roles. | A safe but non-canonical `targets[].file` to its canonical form, unless another entry already lists that path. |
+| `RULE-reconcile-contract` | A `reconcile.md` is well formed; in a snapshot run its `modified` targets changed in the diff and a newly resolved record covers the design, domain and operations roles. | A safe but non-canonical `targets[].file` to its canonical form, unless another entry's path normalizes to the same path. |
 | `RULE-code-entrypoints` | Every `entrypoints` path of a capability, use case or canonical DESIGN document is a valid, existing workspace path; a `planned` document's paths need not exist. | none |
 | `RULE-proposal-boundaries` | A current proposal's `target_area` and `boundaries.owns` entries name existing paths. | none |
 | `RULE-document-summary` | Searchable documents carry a short English `summary`. | none |
@@ -363,7 +363,7 @@ so this hint is a rule of its own (`SPEC-open-feedback-and-progress`).
   other than `modified` or `waived`, or a waiver whose `rationale` has fewer than 20 non-whitespace characters.
 - **Canonical-form fix**: a `targets[].file` that is a safe relative path but not in canonical form is fixable:
   `devkit rules fix` rewrites it to `normalize_relpath(file)` (`packages/devkit-core/src/devkit_core/core/paths.py`).
-  IF another entry of the record already lists the normalized path, THEN the entry is reported and not rewritten.
+  IF another entry's path normalizes to the same path, THEN the entry is reported and not rewritten.
 - **Diff evidence**: in a snapshot run (`--staged`, `--ci`), a `resolved` record the diff changes MUST have every
   `modified` target changed or deleted by that diff. `--ci` judges the whole branch against its merge base. A record
   whose frontmatter is unchanged from the base is not rechecked. A plain `devkit rules check` checks the form only.

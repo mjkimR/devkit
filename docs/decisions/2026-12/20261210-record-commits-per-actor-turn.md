@@ -41,7 +41,7 @@ Supersedes in part `ADR-delivery-classification`: the clause that the planning a
 An executor commits code before review reads it and commits its records no later than the
 point another actor reads them: a worker return, a gate request, a review dispatch, integration preparation.
 Consecutive stage records of one actor turn MAY share one ordinary commit. These commit points stay: the combined
-commits Rule 18 and section 5 of the `spec` skill's `references/envelope.md` keep (acceptance and decision
+commits `CAP-DLV-delivery-workflows#record-commits-per-actor-turn` and section 5 of the `spec` skill's `references/envelope.md` keep (acceptance and decision
 transactions, Planning returns, the Living Spec reflection with its reconcile resolution, spec/plan/tasks after
 `RULE-task-coverage`), the reproduction test before the fix, an `answer` record before its fold, a `resolution` with
 its fix, a wave handoff with its source, the emergency commit, and a commit after each independent reviewer

@@ -1281,7 +1281,7 @@
     },
     ".agents/skills/spec-feedback/references/sweep.md": {
       "mode": 420,
-      "sha256": "28a1af5410a2d80d06056280e470da17063bd2aa6d3348fb542f8f1694a7b48e"
+      "sha256": "c41f37e75b961b92f19d11690f72bfc34f36a72d345c60974ad12fa31828c362"
     },
     ".agents/skills/spec-feedback/references/template.md": {
       "mode": 420,
@@ -1637,7 +1637,7 @@
     },
     ".claude/skills/spec-feedback/references/sweep.md": {
       "mode": 420,
-      "sha256": "28a1af5410a2d80d06056280e470da17063bd2aa6d3348fb542f8f1694a7b48e"
+      "sha256": "c41f37e75b961b92f19d11690f72bfc34f36a72d345c60974ad12fa31828c362"
     },
     ".claude/skills/spec-feedback/references/template.md": {
       "mode": 420,
@@ -2493,7 +2493,7 @@
     },
     ".devkit/managed/spec/rules/reconcile_contract/guide.md": {
       "mode": 420,
-      "sha256": "471bc2d54c0b16a67bb37ba2f206fee1340bd2def0fe102b15b1dcd09ec73a86"
+      "sha256": "90337bb8e8eef80fb54083c9b16e5ecebaf8448a9fbaea447b313094dd9ca9d1"
     },
     ".devkit/managed/spec/rules/reconcile_contract/rule.py": {
       "mode": 420,
@@ -2569,7 +2569,7 @@
     },
     ".devkit/managed/spec/skills/spec-feedback/references/sweep.md": {
       "mode": 420,
-      "sha256": "28a1af5410a2d80d06056280e470da17063bd2aa6d3348fb542f8f1694a7b48e"
+      "sha256": "c41f37e75b961b92f19d11690f72bfc34f36a72d345c60974ad12fa31828c362"
     },
     ".devkit/managed/spec/skills/spec-feedback/references/template.md": {
       "mode": 420,

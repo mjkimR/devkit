@@ -9,7 +9,7 @@ and a waiver's ``rationale`` holds at least 20 non-whitespace characters, so it 
 
 A safe ``file`` not in canonical form is the one fixable finding: the fix rewrites that list-item value to
 ``normalize_relpath(file)`` and keeps every character outside that value node, whose tag or anchor it drops
-(``_canonical_rewrites``), unless another entry of the record already lists the normalized path, which stays
+(``_canonical_rewrites``), unless another entry of the record normalizes to the same path, which stays
 reported for a hand fix.
 
 The design, domain and operations assessment is indexed in the same frontmatter: a role is covered by a nonempty
