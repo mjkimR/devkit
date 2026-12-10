@@ -1,0 +1,19 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-09T23:23:26.133470Z'
+status: completed
+summary: Active work resolves boundaries.owns entries in RULE-proposal-boundaries order; CAP-DLV-proposal-planning#active-proposals reworded; FB-active-work-drops-docs-root-relative-owns resolved; ADR-blockers-overlay wording deferred to FB-blockers-overlay-owns-risk-stale
+findings: []
+assumptions:
+- 'No new feature edge: the rule''s resolution is a private use-case function over a RuleContext in devkit_spec.features.governance (no scope edge; services may not import use cases) and active work must resolve in branch pinned trees, so the same order is restated in scope'
+- Owns entries naming no existing path at the work's source, docs/ ones included, now contribute nothing (deliberate, stated in spec and rule 19)
+checks:
+  tests: PASS just test-affected mode=partial 1973 passed
+  build: PASS just check (pyright) exit 0
+  lint: PASS just lint-check exit 0; devkit rules check --ci --base da6b9ca4e errors=0; devkit sync --check OK; devkit generated check stale=0
+  green: PASS final complete set at 0c6fbbbd4ad89adef2cd1f6b5f673cdf2dcea9f2
+diff_scope:
+  base: da6b9ca4ea468278aad74fcdfdb7b2858da6751f
+  head: 0c6fbbbd4ad89adef2cd1f6b5f673cdf2dcea9f2
