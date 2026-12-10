@@ -45,4 +45,5 @@ yaml.scanner.ScannerError: while increasing flow level / exceeded maximum nestin
   parser. The release-bound test is replaced by a forced-limit test, an any-release 10,000-level test and a
   within-limit test, all passing under PyYAML 6.0.3 and 6.0.4.
 - **Verification**: the old test fails under `uv run --with pyyaml==6.0.4` (`envelopes/red-01.yaml` of that spec), the
-  new tests pass under both releases and `just smoke` passes (`envelopes/green-01.yaml` of that spec).
+  new tests pass under both releases (`envelopes/green-01.yaml`) and `just smoke` passes end to end with PyYAML 6.0.4
+  in its foundation venv (`envelopes/final-report-01.yaml`).
