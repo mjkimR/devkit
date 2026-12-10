@@ -22,7 +22,8 @@ moves, and `decision-writing` owns ADR supersession. The restatement drifts from
   `RULE-decision-supersession`, although it was written for design, domain and operations documents only.
 - An unmarked statement of unimplemented behavior is called a defect without saying how it is found, while
   `living-spec-writing` states that no check verifies it.
-- A dropped planned document may be deleted, while the docs bundle's procedure retires it into `_archive/`.
+- A dropped planned document may be retired without naming the docs bundle's procedure that moves it into
+  `_archive/`.
 
 The bundle constitution also names a document's `entrypoints` without the lookup that finds them, and
 `ADR-area-rollup` still describes its confirmation by the removed `devkit docs area` command.
@@ -74,9 +75,9 @@ Assertions: `packages/devkit-adaptive/tests/integration/bundles/test_adaptive_de
 ### [AC-04] Dropped planned documents are retired by the docs procedure
 - **Given** planned direction that is dropped
 - **When** the Host updates its documents
-- **Then** `references/documents.md` directs it to remove the planned rule or retire the planned document by the
-  `living-spec-writing` retirement procedure (`status: retired`, moved to the docs root's `_archive/`), and the phrase
-  "delete or retire" is gone
+- **Then** `references/documents.md` directs it to remove the planned rule or delete or retire the planned document,
+  and names the `living-spec-writing` retirement procedure (`status: retired`, moved to the docs root's `_archive/`)
+  for a retirement; deletion stays, as `ADR-adaptive-doc-first-direction` clause 4 decides
 
 ### [AC-05] Entrypoint lookup in the constitution
 - **Given** the adaptive-dev bundle constitution `AGENTS.md`
@@ -114,6 +115,8 @@ Assertion: `packages/devkit-adaptive/tests/e2e/bundles/adaptive_dev/test_install
 2. "Use no ADR supersession fields" was written for design, domain and operations documents: its origin commit
    a34f10ff7 and the formal-lifecycle materials ("do not borrow ADR supersession fields") scope it to role
    documents, and `CAP-DOCS-document-model` forbids `supersedes` and `superseded_by` on them.
-3. `ADR-area-rollup` is superseded in part, not whole: its membership, unknown-area, related-decision and opt-in
+3. Decision 5 ("point to the DOCS retirement procedure") is read as naming that procedure for a retirement, keeping
+   deletion: removing deletion would change `ADR-adaptive-doc-first-direction` clause 4 and need a superseding ADR.
+4. `ADR-area-rollup` is superseded in part, not whole: its membership, unknown-area, related-decision and opt-in
    layer clauses still hold for `AreaRollupUseCase`, so whole supersession metadata would be wrong under
    `decision-writing`.

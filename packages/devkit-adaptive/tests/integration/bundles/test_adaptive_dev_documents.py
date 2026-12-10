@@ -221,9 +221,8 @@ def test_documents_reference_activates_or_removes_planned_direction() -> None:
         text,
         "direction is dropped",
         "remove the planned rule",
-        "retire the planned document",
-        "`living-spec-writing`",
+        "delete or retire the planned document",
+        "retirement procedure of `living-spec-writing`",
         "`status: retired`",
         "`_archive/`",
     )
-    assert "delete or retire" not in text

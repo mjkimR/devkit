@@ -8,7 +8,8 @@ spec: SPEC-adaptive-docs-alignment
 ## 1. Constitution & Invariant Review
 
 None. No architecture `MUST` changes. `CAP-DLV-adaptive-development` rules 44 (planned direction documents) and 45
-(planned direction upkeep) change wording where the stated rule changes (AC-03, AC-04); the formal-maintenance
+(planned direction upkeep) change wording where the stated rule changes (AC-03, AC-04); rule 45 keeps
+`ADR-adaptive-doc-first-direction` clause 4 ("deleted or retired") and only names how to retire; the formal-maintenance
 paragraph of rule 31 already delegates to `CAP-DOCS-document-model` and stays. `ADR-area-rollup` gets a reference
 repair only, which the constitution allows without a new ADR. The supersession sentence matches
 `CAP-DOCS-document-model` ("Successors go in prose and optional related_* edges, not ADR supersession").
@@ -21,7 +22,8 @@ Bundle text and its tests only; no code, command or dependency change.
   `packages/devkit-adaptive/src/devkit_adaptive/bundles/adaptive_dev/bundle/`):
   - item 1 adds that the docs bundle's instructions own document rules and keeps the opt-out once, stating that the
     pointers then have no target (AC-06);
-  - item 8's dropped-direction bullet retires the planned document by `living-spec-writing` (AC-04);
+  - item 8's dropped-direction bullet names the `living-spec-writing` retirement procedure for a retirement and
+    keeps deletion, which `ADR-adaptive-doc-first-direction` clause 4 decides (AC-04);
   - item 10 calls an unmarked statement a defect found by the comparison, since no check detects it (AC-03);
   - "Formal responsibility and maintenance" keeps the adaptive facts (assessment against the retained source
     identity, results to the Host's context map, invalidation on source change, no implicit Unit, SDD history
@@ -70,5 +72,5 @@ For release notes of devkit-adaptive (adaptive-dev bundle):
 - The adaptive-dev documents reference no longer carries its own copy of the formal document procedures; a Host or
   documenter must read the docs bundle's `living-spec-writing` (moves, split, reclassification, retirement and
   archive) and `decision-writing` (supersession).
-- A dropped planned document is retired into the docs root's `_archive/` by the docs procedure; deleting it is no
-  longer the documented option (`CAP-DLV-adaptive-development#planned-direction-upkeep`).
+- A retired planned document follows the docs procedure: `status: retired` and a move into the docs root's
+  `_archive/` (`CAP-DLV-adaptive-development#planned-direction-upkeep`); deletion stays allowed.

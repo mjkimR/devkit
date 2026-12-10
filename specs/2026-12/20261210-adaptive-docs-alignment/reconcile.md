@@ -19,9 +19,10 @@ formal_docs:
 - `CAP-DLV-adaptive-development#planned-direction-documents` (rule 44): states that an unmarked statement of
   unimplemented behavior in an `active` document is found by the Host's comparison with the implementation, because
   no check detects it (AC-03; agrees with `living-spec-writing`).
-- `CAP-DLV-adaptive-development#planned-direction-upkeep` (rule 45): a dropped planned document is retired by the
-  docs bundle's retirement procedure (`CAP-DOCS-document-model#archive-placement`) instead of "delete or retire"
-  (AC-04). Breaking for adaptive consumers; recorded in `PLAN-adaptive-docs-alignment` section 5.
+- `CAP-DLV-adaptive-development#planned-direction-upkeep` (rule 45): a dropped planned document is still deleted or
+  retired, and a retirement follows the docs bundle's retirement procedure (`CAP-DOCS-document-model#archive-placement`)
+  (AC-04). The rule keeps `ADR-adaptive-doc-first-direction` clause 4 ("deleted or retired"), so its trace holds and
+  no supersession is needed.
 - `ADR-area-rollup`: Confirmation reference repair only (AC-08). Status stays `accepted` with its two "Superseded in
   part" lines, because `ADR-volatile-remark-store` and `ADR-cli-leaf-pruning` each replace one clause and the
   membership, unknown-area, related-decision and opt-in clauses still hold for `AreaRollupUseCase`
@@ -37,7 +38,9 @@ formal_docs:
   `superseded_by`; successors go in prose and `related_*`); no capability statement changes.
 - `AGENTS.md` lookup (AC-05) uses the existing `devkit docs list --file` (`CAP-DOCS-document-lookup`); no
   capability change.
-- `UC-advance-an-idea`: its steps name document updates, not the procedures; unaffected.
+- `UC-advance-an-idea`: extension 6c says dropped direction "is removed or retired", which stays compatible with
+  rule 45 (a rule is removed, a planned document deleted or retired); it names no retirement procedure, so it is
+  unaffected.
 
 ## Planned direction
 
