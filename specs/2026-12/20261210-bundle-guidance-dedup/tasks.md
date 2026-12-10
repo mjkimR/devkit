@@ -55,4 +55,3 @@ Starting HEAD: 77a0e104e3791a8a0e6db0f92e3ebd8456c7e8a9. Observed base: main at 
 3. Checks on the combined tree: every declared exit passed (868 targeted tests, `devkit bundle validate` of the devkit bundle); `just lint-check` exit 0; `just check` exit 0; `just test-affected` partial selection, 5164 passed, 1 skipped, exit 0; `uv run devkit rules check` errors=0; `uv run devkit sync --check` in sync; `git diff --check` clean.
 4. Remaining issues: none; no expected failures carried.
 5. Next-wave inputs: none; final declared wave, disposition green; no user question.
-
