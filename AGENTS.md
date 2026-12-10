@@ -47,10 +47,10 @@ The [README](README.md#structure) names each package's role; each package's READ
 
 ## Verification
 
-Before completing code changes, run lint, type checks and `just test-affected` (keep its `mode=full` fallback); no
-local full-suite run is required. A viewer frontend change also runs the command its `[FRONTEND_CHECK: ...]` line
-names. Commands: [setup](docs/development/setup.md#3-common-verification-commands); integration, post-landing checks,
-E2E and CI: [CI/CD](docs/development/ci-cd.md).
+Before completing code changes, run lint, type checks and `just test-affected` (do not suppress its automatic
+`mode=full` fallback); no local full-suite run is required. A viewer frontend change also runs the command its
+`[FRONTEND_CHECK: ...]` line names. Commands: [setup](docs/development/setup.md#3-common-verification-commands);
+integration, post-landing checks, E2E and CI: [CI/CD](docs/development/ci-cd.md).
 
 <!-- DEVKIT:START -->
 ## devkit

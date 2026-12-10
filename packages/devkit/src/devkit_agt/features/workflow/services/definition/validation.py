@@ -222,7 +222,7 @@ def _stage_problems(
 def compare_shared_stages(docs: Iterable[WorkflowDocument]) -> list[SharedStageMismatchError]:
     """Stages that share an id across definitions but are not the same stage.
 
-    A stage id is shared vocabulary: skills, runners and people recognize it by
+    A stage id is shared vocabulary: skills, executors and people recognize it by
     name. Two definitions that give the same id different ``exit`` checks,
     gate, role, isolation, skills or artifacts are reported once per field,
     each against the first definition that declared the id.

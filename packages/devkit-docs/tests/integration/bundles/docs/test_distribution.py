@@ -11,7 +11,6 @@ from pathlib import Path
 
 import pytest
 from devkit_dist.features.distribution.services.bundles import load_bundle
-from distsupport.guidance import assert_rule
 
 BUNDLE = Path(__file__).resolve().parents[4] / "src/devkit_docs/bundles/docs/bundle"
 RULES = {
@@ -73,11 +72,6 @@ def test_inventory_and_guidance_have_independent_ownership() -> None:
                 ".devkit/managed/spec/",
             ]:
                 assert marker not in body, (source, marker)
-    spec = BUNDLE.parents[5] / "devkit-spec/src/devkit_spec/bundles/spec/bundle"
-    # Existing SDD history obligations remain explicit on the lifecycle side.
-    constitution = (spec / "AGENTS.md.jinja").read_text()
-    assert_rule(constitution, "changed decision", "new ADR", "`supersedes`")
-    assert_rule(constitution, "`status: completed`", "in place as history", "new spec")
 
 
 @pytest.mark.contract("CAP-HARN-agent-guidance#templates-by-path")

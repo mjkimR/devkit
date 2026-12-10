@@ -8,7 +8,7 @@ target: packages/devkit-viewer/frontend/src/features/knowledge/KnowledgeViews.sv
 origin: agent
 severity: noise
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-08
 ---
 
@@ -43,3 +43,11 @@ Nature: a latent viewer defect in kept code outside this unit's agreed scope.
 KnowledgeViews.svelte: const entry = candidates.find((d) => path.startsWith(d.path.slice(0, d.path.lastIndexOf('/') + 1)));
 vitest: "expected undefined to be 'Checkout B'" for requestedPath 'PROP-b'.
 ```
+
+## Disposition
+
+- **Disposition**: dev-repo-hygiene-fixes
+  (`packages/devkit-viewer/frontend/src/features/knowledge/KnowledgeViews.svelte`, `KnowledgeViews.test.ts`, the
+  rebuilt `packages/devkit-viewer/src/devkit_viewer/static/` page): the request effect matches the bundle and the
+  detail on the resolved document's path, keeping the unavailable-reason handling, so an ID request opens its bundle;
+  verified by the vitest case `opens the bundle of a checkout proposal requested by its ID` (red before the fix).

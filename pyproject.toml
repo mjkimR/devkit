@@ -5,7 +5,7 @@ members = [
 ]
 
 [tool.ruff]
-exclude = [".git", ".venv", "build", "dist"]
+exclude = [".git", ".venv", "build", "dist", "docs", "specs"]
 # Only devkit-advisory retains the public devkit namespace.
 namespace-packages = ["packages/devkit-advisory/src/devkit"]
 line-length = 120

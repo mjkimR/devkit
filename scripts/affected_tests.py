@@ -1173,6 +1173,27 @@ def changed_paths(root: Path, base: str) -> list[str]:
     return sorted(found)
 
 
+_SETTING = re.compile(r"[A-Za-z_][\w-]*=")
+
+
+def refuse_settings(pytest_args: tuple[str, ...]) -> None:
+    """Refuse a bare ``key=value`` argument: pytest reads it as a path and runs no tests.
+
+    A value that follows a separate option, such as ``-o key=value``, belongs to that option and passes.
+    """
+    for index, arg in enumerate(pytest_args):
+        previous = pytest_args[index - 1] if index else ""
+        takes_value = (len(previous) == 2 and previous[0] == "-") or (previous.startswith("--") and "=" not in previous)
+        if _SETTING.match(arg) and not takes_value:
+            raise AdvisoryError.invalid_input(
+                f"argument {arg!r} is not a test-affected setting; pytest would read it as a path and run no tests",
+                "the full-suite fallback (mode=full) is automatic for shared foundations and takes no argument",
+                f"argument={arg}",
+                code="TEST_ARGUMENT_UNKNOWN",
+                fix="just test-affected",
+            )
+
+
 def _replace_process(argv: list[str]) -> None:
     """Hand the run over to the module script, which owns the preflight, xdist options and exit code."""
     sys.stdout.flush()
@@ -1192,6 +1213,7 @@ def _replace_process(argv: list[str]) -> None:
 @boundary
 def main(base: str, list_only: bool, tier: Tier | None, pytest_args: tuple[str, ...]) -> None:
     """Run the tests the changes since BASE can affect; arguments after `--` go to pytest."""
+    refuse_settings(pytest_args)
     changed = changed_paths(ROOT, base)
     selection = select(ROOT, changed, tier=tier)
     click.echo(

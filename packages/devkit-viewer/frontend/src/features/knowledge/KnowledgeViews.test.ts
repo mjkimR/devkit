@@ -92,6 +92,13 @@ describe('KnowledgeViews checkout proposals', () => {
 		);
 	});
 
+	it('opens the bundle of a checkout proposal requested by its ID', async () => {
+		render(KnowledgeViews, props(repository(), 'PROP-b'));
+		await waitFor(() =>
+			expect(document.querySelector('.bundle-header h1')?.textContent).toBe('Checkout B')
+		);
+	});
+
 	it('names the unavailable reason of a requested ID that matches no document', async () => {
 		render(KnowledgeViews, props(repository(), 'PROP-missing'));
 		expect(await screen.findByText('PROP-missing — unavailable (missing)')).toBeTruthy();

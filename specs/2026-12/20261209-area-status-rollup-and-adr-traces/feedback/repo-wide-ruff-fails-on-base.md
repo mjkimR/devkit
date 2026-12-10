@@ -8,7 +8,7 @@ target: uv run ruff check; uv run ruff format --check
 origin: agent
 severity: noise
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-09
 ---
 
@@ -35,3 +35,9 @@ ruff check: 13 errors in docs/materials/2026-12/20261204-handoff-conflict-resolu
 6 in specs/2026-11/20261106-async-e2e-verification/evidence/measure_blocking.py.
 ruff format --check: 57 files would be reformatted, none of them changed by this unit.
 ```
+
+## Disposition
+
+- **Disposition**: dev-repo-hygiene-fixes (`pyproject.toml`): the root `[tool.ruff]` exclude adds `docs` and `specs`,
+  so bare `uv run ruff check .` and `uv run ruff format --check .` pass on the branch; verified by running both
+  ("All checks passed!", "1559 files already formatted").

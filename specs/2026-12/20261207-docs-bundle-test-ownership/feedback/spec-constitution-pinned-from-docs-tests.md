@@ -8,7 +8,7 @@ target: packages/devkit-docs/tests/integration/bundles/docs/test_distribution.py
 origin: agent
 severity: noise
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-07
 ---
 
@@ -38,3 +38,11 @@ test_distribution.py:76: spec = BUNDLE.parents[5] / "devkit-spec/src/devkit_spec
 test_distribution.py:78: constitution = (spec / "AGENTS.md.jinja").read_text()
 test_distribution.py:79-80: assert_rule(constitution, "changed decision", "new ADR", ...); assert_rule(constitution, "`status: completed`", ...)
 ```
+
+## Disposition
+
+- **Disposition**: dev-repo-hygiene-fixes (`packages/devkit-docs/tests/integration/bundles/docs/test_distribution.py`,
+  `packages/devkit-spec/tests/integration/bundles/spec/test_lifecycle_history_guidance.py`): the two spec
+  constitution assertions moved to a devkit-spec bundle test that names its relationship to the docs-side marker
+  checks, which stay in place; verified by `test_constitution_keeps_decision_and_spec_history` and
+  `test_inventory_and_guidance_have_independent_ownership`.
