@@ -1,0 +1,10 @@
+kind: feedback
+stage: collect-feedback
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T02:56:21.238141Z'
+status: completed
+summary: 'Swept the whole Development run (both turns): recorded FB-wave-sync-output-fails-worker-inspect-scope; no duplicates. The ignored __pycache__ leftovers and the denied cleanup are environment state, not asset friction.'
+findings: []
+checks:
+  swept: PASS recorded=1 duplicates=0
