@@ -1,0 +1,15 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-10T14:06:36.497145Z'
+status: completed
+summary: Frontmatter nested past the YAML library's limit is a FrontmatterError invalid-YAML report on PyYAML 6.0.3 and 6.0.4 (contract and tests; production code unchanged, no pin); ADR-contract-marker-plugin and ADR-warning-contract-validation name devkit-core as a contract marker declarer; FB-pyyaml-604-nesting-depth-smoke resolved. No Host-answered questions.
+findings: []
+checks:
+  tests: 'PASS just test-affected (mode=full fallback) 8219 passed, 4 skipped at cc3a93a1374851054675a95cb61bbdb6a5517ec7; just smoke passed end to end at 21a9449f34d3feb88fb5e34eadfd7c5254f8f0e6 (foundation venv PyYAML 6.0.4: 337 passed, 1 skipped); later commits change only docs and specs'
+  build: PASS just check (pyright, all) exit 0; just smoke built and installed the wheels
+  lint: PASS just lint-check exit 0; devkit rules check --ci --base main errors=0; devkit sync --check OK; git diff --check clean
+diff_scope:
+  base: 581b14d8f5197dfa4972e1620d4981cd667a4bb7
+  head: cc3a93a1374851054675a95cb61bbdb6a5517ec7

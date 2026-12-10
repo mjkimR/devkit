@@ -1,0 +1,13 @@
+kind: red
+stage: reproduce
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-10T13:50:02.346404Z'
+status: completed
+summary: Under PyYAML 6.0.4 the release-bound deep-nesting frontmatter test fails with the characterized LibYAML nesting-depth FrontmatterError; it passes under the locked 6.0.3.
+findings: []
+checks:
+  reproduced: 'PASS uv run --with pyyaml==6.0.4 pytest packages/devkit-core/tests/unit/core/test_frontmatter.py fails only test_libyaml_accepts_deeply_nested_yaml_without_switching_parsers with ''invalid YAML frontmatter at document line 1, column 1003: ... exceeded maximum nesting depth'' (1 failed, 83 passed); the locked 6.0.3 run passes 84'
+diff_scope:
+  base: 08a0398e8c5f9c73e92397b4b275467e141f7fa0
+  head: 42864570ee9a23544134cd8da27bdbd88493568b

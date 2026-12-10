@@ -1,11 +1,15 @@
 from __future__ import annotations
 
 import datetime
+import importlib
+from collections.abc import Iterator
 
 import pytest
 import yaml
+import yaml.parser
 from devkit_core.core import FrontmatterError, YamlBindingUnavailableError, frontmatter
 from devkit_core.core.frontmatter import locate, parse
+from yaml.scanner import ScannerError
 
 
 @pytest.fixture(autouse=True)
@@ -148,8 +152,82 @@ def test_an_impossible_date_is_a_frontmatter_error(header: str) -> None:
         parse(f"---\n{header}---\nbody\n")
 
 
-def test_libyaml_accepts_deeply_nested_yaml_without_switching_parsers() -> None:
-    assert "k" in frontmatter.load_header("k: " + "[" * 10_000 + "0" + "]" * 10_000)
+NESTING_LIMIT = 50
+
+
+def nested(depth: int) -> str:
+    return "[" * depth + "0" + "]" * depth
+
+
+@pytest.fixture
+def forced_nesting_limit(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    """Give LibYAML a nesting limit of ``NESTING_LIMIT`` on every PyYAML release.
+
+    PyYAML 6.0.4 exposes LibYAML's limit, which is lowered and restored. An earlier release has none, so a loader raises
+    the error 6.0.4 raises: the open bracket that reaches the limit fails the scan with LibYAML's own wording.
+    """
+    binding = importlib.import_module("yaml._yaml")
+    set_limit = getattr(binding, "_set_max_nest_level", None)
+    if set_limit is not None:
+        previous = binding._get_max_nest_level()
+        set_limit(NESTING_LIMIT)
+        try:
+            yield
+        finally:
+            set_limit(previous)
+        return
+
+    class LimitedLoader(yaml.CSafeLoader):
+        def __init__(self, stream: str) -> None:
+            depth, line, column = 0, 0, 0
+            for index, char in enumerate(stream):
+                if char in "[{":
+                    depth += 1
+                    if depth >= NESTING_LIMIT:
+                        mark = yaml.Mark("<unicode string>", index, line, column, None, 0)
+                        raise ScannerError("while increasing flow level", mark, "exceeded maximum nesting depth", mark)
+                elif char in "]}":
+                    depth -= 1
+                line, column = (line + 1, 0) if char == "\n" else (line, column + 1)
+            super().__init__(stream)
+
+    monkeypatch.setattr(yaml, "CSafeLoader", LimitedLoader)
+    yield
+
+
+@pytest.mark.contract("CAP-DOCS-document-model#frontmatter-grammar")
+@pytest.mark.usefixtures("forced_nesting_limit")
+def test_nesting_past_the_parser_limit_is_invalid_yaml() -> None:
+    # The bracket that reaches the limit sits at header column 3 + 49, so document column 53.
+    header = f"title: t\nk: {nested(NESTING_LIMIT + 10)}\n"
+    expected = r"(?s)^invalid YAML frontmatter at document line {line}, column 53: .*exceeded maximum nesting depth"
+    with pytest.raises(FrontmatterError, match=expected.format(line=3)):
+        parse(f"---\n{header}---\nbody\n")
+    with pytest.raises(FrontmatterError, match=expected.format(line=2)):
+        frontmatter.load_header(header)
+    assert frontmatter.load_header(f"k: {nested(NESTING_LIMIT - 1)}\n")["k"]
+
+
+@pytest.mark.contract("CAP-DOCS-document-model#frontmatter-grammar")
+def test_deep_nesting_is_parsed_or_invalid_yaml_without_switching_parsers(monkeypatch: pytest.MonkeyPatch) -> None:
+    def refuse(*_args: object, **_kwargs: object) -> None:
+        raise AssertionError("the pure-Python YAML parser was used")
+
+    monkeypatch.setattr(yaml.parser.Parser, "__init__", refuse)
+    try:
+        data = frontmatter.load_header(f"k: {nested(10_000)}\n")
+    except FrontmatterError as error:  # PyYAML 6.0.4 and later: LibYAML's nesting limit
+        assert str(error).startswith("invalid YAML frontmatter")
+    else:  # PyYAML 6.0.3: no nesting limit
+        assert "k" in data
+
+
+def test_nesting_within_the_limit_parses() -> None:
+    value = frontmatter.load_header(f"k: {nested(100)}\n")["k"]
+    for _ in range(100):
+        assert isinstance(value, list) and len(value) == 1
+        value = value[0]
+    assert value == 0
 
 
 @pytest.mark.parametrize(

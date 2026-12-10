@@ -1,0 +1,35 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-10T13:58:43.929209Z'
+status: completed
+summary: 'REVISE: AC-01..AC-05 confirmed; forced limit exercises real LibYAML on 6.0.4 and an equivalent ScannerError on 6.0.3; an injected pure-Python fallback is caught; ADR repairs keep the decisions. One P2 evidence gap and two P3 wording items.'
+findings:
+- issue: The feedback disposition says just smoke passes and cites green-01.yaml, which records no smoke check.
+  evidence: specs/2026-12/20261210-adaptive-kernel-followups/feedback/pyyaml-604-nesting-depth-smoke.md:48; specs/2026-12/20261210-yaml-nesting-limit/envelopes/green-01.yaml:9-11
+  failure_condition: A reader checking the cited envelope finds no smoke result; a failing smoke would make the resolution false.
+  suggested_action: Record the smoke result in a unit record and point the disposition there.
+  resolution: open
+  severity: P2
+- issue: The frontmatter-grammar sentence states a third-party release fact and is not an EARS sentence.
+  evidence: docs/capabilities/documents/CAP-DOCS-document-model.md:76-79
+  failure_condition: A later PyYAML release changes the default limit and the capability states something false that devkit does not own.
+  suggested_action: Rephrase as an IF/THEN rule and move release numbers to the core reference row.
+  resolution: open
+  severity: P3
+- issue: ADR-contract-marker-plugin clause 8 and the test-dist Consequences bullet still name only devkit-dist as the unvalidated-marker exception.
+  evidence: docs/decisions/2026-12/20261203-contract-marker-plugin.md:95-97,125; packages/devkit-core/pyproject.toml:23-25
+  failure_condition: A reader concludes only devkit-dist runs accept contract markers unvalidated; a stale marker in a devkit-core test passes the smoke foundation stage unnoticed.
+  suggested_action: Optionally add devkit-core's smoke foundation run beside just test-dist in clause 8 and the Consequences bullet.
+  resolution: open
+  severity: P3
+assumptions:
+- native nested reviewer subagent; snapshot pair 2ec7b36b78a8e5a2a72b919fe5b9228b8d376e67 before and after, HEAD unchanged
+checks:
+  tests: PASS test_frontmatter.py -k 'nesting or nested' 3 passed on 6.0.3 and on 6.0.4; probes in scratch/review-01
+  lint: PASS devkit rules check --ci --base main errors=0
+  affected: SKIP not rerun; caller reports PASS 8219 passed in envelopes/green-01.yaml at 21a9449f34d3feb88fb5e34eadfd7c5254f8f0e6
+diff_scope:
+  base: 08a0398e8c5f9c73e92397b4b275467e141f7fa0
+  head: 21a9449f34d3feb88fb5e34eadfd7c5254f8f0e6

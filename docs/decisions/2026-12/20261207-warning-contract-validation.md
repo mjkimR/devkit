@@ -18,8 +18,9 @@ consumer projects included. A rule rename in a documentation change therefore st
 in `build-verify` worktrees and in consumer suites, and `devkit docs evidence`, which runs the same collection, fails
 entirely with `EVIDENCE_COLLECTION_FAILED` on one stale marker (historical Git `6de14b893940520a3dfece9c3917b440b549f372:docs/proposals/PROP-opt-in-contract-evidence/envelopes/scout-01.yaml`). The plugin must stay
 autoloaded: twelve package pytest configurations add `--strict-markers` and only `packages/devkit-dist/pyproject.toml`
-declares the marker, so the plugin's registration is what lets every other package run accept it, and those package
-files are outside this change.
+and `packages/devkit-core/pyproject.toml` declare the marker (`devkit-core` since `SPEC-adaptive-kernel-followups`, for
+the smoke foundation stage without `devkit-docs`), so the plugin's registration is what lets every other package run
+accept it, and those package files are outside this change.
 
 ## 2. Decision Drivers
 

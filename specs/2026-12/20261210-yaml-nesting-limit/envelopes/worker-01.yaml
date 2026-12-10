@@ -1,0 +1,17 @@
+kind: worker
+stage: integration-approval
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-10T14:06:47.278144Z'
+status: completed
+summary: 'Development to the final change report: the frontmatter contract and tests state that nesting past the YAML library''s limit is an invalid-YAML FrontmatterError on PyYAML 6.0.3 and 6.0.4 without a pin; two ADRs name devkit-core as a contract marker declarer; FB-pyyaml-604-nesting-depth-smoke resolved; new FB-frontmatter-error-repeats-header-relative-mark. No sync outputs, no scope extensions.'
+findings: []
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected 8219 passed 4 skipped; just smoke passed
+  lint: PASS just lint-check, just check, devkit rules check --ci, devkit sync --check, git diff --check
+  swept: PASS recorded=1
+diff_scope:
+  base: ''
+  head: 5e83f3818e39f7cb3e4f7fb6cd949c67addd58f0
+activity_effort: medium

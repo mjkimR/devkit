@@ -87,13 +87,15 @@ option A' that an earlier Planning turn proposed.
 6. The plugin calls a use case of the new `devkit_docs.features.evidence` feature to validate markers; the feature
    depends on `devkit_docs.features.documents` and `devkit_dist.features.project`. → `ARCH-05-2-components` 1.1.
 7. No configuration sets `required_plugins`: activation no longer needs it, and `--strict-markers` already makes a
-   missing plugin loud wherever markers are used, because only `devkit-dist` declares the marker in ini. Every
-   `[tool.pytest.ini_options]`, `devkit-dist` included, adds `--strict-markers` to `addopts`, so a misspelled
+   missing plugin loud wherever markers are used, because only `devkit-dist` and `devkit-core` declare the marker in
+   ini (`devkit-core` since `SPEC-adaptive-kernel-followups`, for the smoke foundation stage without `devkit-docs`).
+   Every `[tool.pytest.ini_options]`, `devkit-dist` included, adds `--strict-markers` to `addopts`, so a misspelled
    marker name, or a `contract` marker in an environment without the plugin, fails collection instead of silently
    dropping evidence. The tree collects all 7519 items under `--strict-markers` at the Planning head.
 8. `devkit-dist` declares the marker in its `markers` ini list, so `just test-dist` and any run in an environment
    without `devkit-docs` accept its markers unvalidated; in the workspace environment the plugin loads and its
-   package runs validate them too.
+   package runs validate them too. `devkit-core` declares it the same way for the smoke foundation stage, which runs
+   its tests without `devkit-docs` (since `SPEC-adaptive-kernel-followups`).
 9. The consumer migration is stated where consumers read upgrades: the upgrade bullets of `guides/INSTALL_GUIDE.md`
    and the `devkit-docs` README name the breaking behavior (a test carrying the project's own `contract` marker now
    fails collection) and the opt-out `-p no:devkit-contract` in the project's pytest `addopts`, with its own
@@ -119,7 +121,8 @@ option A' that an earlier Planning turn proposed.
 - Bad: a consumer whose tests already use their own `@pytest.mark.contract` fails collection after upgrading until
   it adds `-p no:devkit-contract`; the opt-out also drops the plugin's marker registration, so that consumer keeps
   its own `markers` declaration.
-- Bad: `just test-dist` does not validate `devkit-dist` markers; every workspace run does.
+- Bad: `just test-dist` does not validate `devkit-dist` markers, nor the smoke foundation stage `devkit-core` markers;
+  every workspace run does.
 - Bad: a stale marker left by a rule rename in a docs-only change passes `just test-affected` (its selection does not
   re-collect marked tests) and fails the full CI run, which the user trusts as the gate.
 - Consequence for the release: the change is breaking for consumers, so the release carrying it takes a minor
@@ -136,6 +139,6 @@ option A' that an earlier Planning turn proposed.
   and no Git; a marked test in a project with no capability documents fails with `DOCS_ID_UNRESOLVED`; with
   `-p no:devkit-contract` and the marker declared in ini, the same marked test collects without error.
 - A test that reads every `[tool.pytest.ini_options]` in the workspace and asserts `--strict-markers` everywhere, no
-  `required_plugins` anywhere, and the `contract` marker declaration only in `devkit-dist`.
+  `required_plugins` anywhere, and the `contract` marker declaration only in `devkit-dist` and `devkit-core`.
 - A `pytester` test runs a marked fixture under `-c` with the `devkit-dist` ini and `-p no:devkit-contract` and
   collects it without warning or error.
