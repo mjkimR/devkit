@@ -26,11 +26,11 @@ If commands overlap, resolve the coverage split from existing supported commands
 8. At the next result check, hold further merges on a failed or unknown result and prioritize repair; inspect retained logs, retain the checkout when native artifacts are needed, and launch a new run for repaired content without merge replay or automatic rollback.
 9. Before completion, collect required synchronous results and passing required E2E at current landed HEAD, or record an explicit empty E2E selection for the entire uncovered interval.
 
-Devkit repository adoption example, after establishing its disjoint unit/integration and E2E selector groups:
+Example, once the project's affected-test command has established disjoint unit/integration and E2E selector groups:
 
 ```sh
-just test-affected --base <B> --tier unit-integration
-devkit exec start --ref <A> -- just test-affected --base <B> --tier e2e
+<affected-test command> --base <B> <unit/integration selector>
+devkit exec start --ref <A> -- <affected-test command> --base <B> <E2E selector>
 devkit exec wait <run-id> --clean --format json
 ```
 

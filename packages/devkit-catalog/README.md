@@ -68,7 +68,7 @@ reference-researcher and critic roles, or, on the user's selection, briefs one s
 and accepts its changes against a recorded base. Implementation and checks follow the consumer's existing workflow;
 review-only requests stay read-only. Installation, ignore entries and cleanup happen only on the user's request.
 No fixed team, design score, research report or comparison experiment is required.
-Selection starts no work and changes no development policy. The [usage guide](src/devkit_catalog/app_uiux_improve/bundle/README.md)
+Selection starts no work and changes no development policy. The [usage guide](../../guides/bundles/app-uiux-improve.md)
 covers setup, the per-task flow and troubleshooting. See `CAP-DLV-uiux-improvement`.
 
 ## General solution exploration

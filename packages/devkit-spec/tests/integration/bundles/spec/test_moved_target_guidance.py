@@ -50,15 +50,15 @@ def test_orchestrate_completion_runs_the_batch_tests_once_finished_units_include
         "**Batch test run**",
         "batch start",
         "no worker turn of the run is still running",
-        "once on the base branch HEAD",
-        "`just test-affected --base <batch start>`",
-        "full fallback",
-        "feedback",
-        "Every landed unit stays pending",
-        "Repair a failing target and recheck",
-        "never automatically roll back",
+        "steps 6-9 of the `spec-integrate` skill once on the base branch HEAD",
+        "batch start as the saved premerge target SHA",
         "integrated no unit runs nothing",
     )
+    assert_rule(completion, "Every landed unit stays pending", "feedback alone does not complete the batch")
+    assert "just test-affected" not in orchestrate
+    integrate = raw("skills/spec-integrate/SKILL.md")
+    assert_rule(integrate, "8. Run required final project checks", "saved premerge target SHA", "full fallback")
+    assert_rule(integrate, "9. If setup", "repair the target", "recheck", "automatically roll back")
 
 
 def test_proposal_review_merges_the_base_only_to_resolve_a_refusal() -> None:
@@ -98,11 +98,10 @@ def test_batch_test_run_regenerates_stale_generated_artifacts_first() -> None:
     assert_rule(
         completion,
         "**Batch test run**",
-        "first run `devkit generated check` on the base branch HEAD",
+        "In its step 7, first run `devkit generated check`",
         "`INTEGRATION_GENERATED_SEEDED`",
         "`devkit generated regen <ids>`",
         "commit the regenerated files",
-        "Then run the repository's verification",
     )
     operations = raw("skills/spec-orchestrate/references/git-operator-operations.md")
     assert_rule(operations, "`prepare-integration`", "any `generated` artifacts kept from one side")

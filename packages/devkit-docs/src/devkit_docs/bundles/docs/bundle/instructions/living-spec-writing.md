@@ -1,6 +1,6 @@
 ---
 name: living-spec-writing
-description: Read before authoring, editing or reviewing docs/ or specs/ documents. Defines current-state writing, decision placement, fact-type ownership, the steps formal design, domain and operations documents share, traceability, summaries, ID references, steering documents, terminology and the glossary.
+description: Read before authoring, editing or reviewing docs/ or specs/ documents. Defines current-state writing and retirement, decision placement, fact-type ownership, the steps formal design, domain and operations documents share, traceability, terminology and the glossary.
 ---
 
 # Living Spec Writing
@@ -98,33 +98,23 @@ For a design, domain or operations document, read `design-writing.md`, `domain-w
 
 ## Summaries
 
-- Write `summary` as one or two English sentences that state the subject and its boundary for a reader who has never
-  seen the document, because `devkit docs search` finds documents by it. Skip status, history and boilerplate
-  ("This document describes ..."). Titles and bodies may use any language.
-- Rewrite the summary whenever the document's contract changes.
-- Write it as a double-quoted YAML string (`summary: "..."`): an unquoted value containing `: ` or starting with a
-  backtick breaks the frontmatter, and the document drops out of the index.
+- Write `summary` as one or two double-quoted English sentences stating the subject and its boundary, and rewrite it
+  when the contract changes; `devkit rules explain RULE-document-summary` gives what it states and why it is quoted.
 
 ## References
 
-- Refer to ID-bearing documents by full ID in prose and exact ID in relationship fields, without Markdown paths; keep
-  ordinary links for URLs, images, code paths and documents without IDs.
+- If unsure whether a reference takes a full ID, an exact field ID or an ordinary link, run
+  `devkit rules explain RULE-document-reference`.
 - To rename a document whose ID derives from its path, move the file, set the new ID and keep the old ID in `aliases`
-  on every file whose ID derives from the moved path; follow the selected approach
-  when renaming accepted decisions. Then run `devkit rules fix` to move current references to the new ID.
+  on every file whose ID derives from the moved path; follow the selected approach when renaming accepted decisions.
+  Then run `devkit rules fix` to move current references to the new ID.
 
 ## Steering documents
 
-- `docs/steering/` holds project-wide background that is neither a contract nor evidence: the glossary, the
-  product's purpose, a tone or style guide, a domain overview. One Markdown file per topic, directly in the
-  directory, with only `title` and a one-sentence English `summary` saying when an agent reads it; no `id`, so it
-  stays outside the document index and search. Cite documents in it by full ID in backticks; they must resolve.
-- Keep each body short enough to read whole (`RULE-steering-documents` caps the count and size). Put behavior in
-  capabilities and evidence in materials, never in a steering document.
-- Put package background in `docs/packages/<name>/steering/` of a registered namespace (`[[tool.docs.namespaces]]`),
-  under the same rules and caps; the context lists it when the working directory is inside that package. Keep the
-  package glossary and optional search synonyms at `docs/packages/<name>/steering/glossary.md` and
-  `docs/packages/<name>/steering/glossary.yaml`, beside the other package background.
+- Put project-wide background in `docs/steering/` and a registered namespace's package background in
+  `docs/packages/<name>/steering/`: one Markdown file per topic with only `title` and a one-sentence English
+  `summary` saying when an agent reads it, and no `id`; `devkit rules explain RULE-steering-documents` gives the
+  placement, caps and checks.
 
 ## Glossary
 

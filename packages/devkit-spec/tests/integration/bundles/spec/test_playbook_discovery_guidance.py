@@ -6,6 +6,7 @@ Unit's recorded manual run, not here (``ADR-spec-intake-playbook-discovery``).
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import pytest
@@ -89,6 +90,7 @@ def test_confirm_first_offer_silent_no_match_and_recorded_selection() -> None:
     assert_rule(step, "lock timeout", "counts as no match", "never run its remediation")
     assert_rule(reference, "record the playbook id", "`spec.md` or the proposal's Planning decisions")
     assert_rule(reference, "confirmation grants what an explicit invocation grants", "no more")
+    assert_rule(reference, "run a playbook only when the user invoked it or confirmed its offer", "one-line guard")
 
 
 # AC-05
@@ -116,6 +118,7 @@ def test_playbook_entry_reads_invoked_or_confirmed(path: Path) -> None:
     body = " ".join(path.read_text("utf-8").split())
     assert "invoked or confirmed" in body
     assert "only on explicit invocation through `devkit-playbook`" not in body
+    assert len(re.findall(r"invoke[sd] or confirm(?:s|ed)", body)) == 1, "one guard line per playbook"
 
 
 @pytest.mark.parametrize(

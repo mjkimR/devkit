@@ -67,7 +67,9 @@ def test_fragment_renders_with_the_managed_path_in_a_stable_order(tmp_path: Path
     lines = block.splitlines()
     alpha_line = "- Alpha: read `.devkit/managed/alpha/instructions/conventions.md`."
     assert lines[lines.index(alpha_line) + 1 :][:2] == ["  Then follow it.", "- Beta rule."]
-    assert lines.index(alpha_line) > next(i for i, line in enumerate(lines) if line.startswith("- Never edit"))
+    assert lines.index(alpha_line) > next(
+        i for i, line in enumerate(lines) if line.startswith("- `devkit sync` manages this block")
+    )
     # Discovery order does not matter: the same selection yields the same block.
     actions = sync_project(target, [alpha, beta]).to_dict()["actions"]
     assert all(action["path"] != AGENTS_FILE for action in actions)  # type: ignore[index]

@@ -36,8 +36,11 @@ Reported at the `summary` line, or line 1 when the key is missing:
 Not fixable: a summary is written, never generated. Write `summary:` in the frontmatter, one or two English sentences
 saying what the document defines; the title and body may stay in any language.
 
-Read the `docs:living-spec-writing` instruction (Summaries) before writing or rewriting one: it says what a summary
-states and how to quote it in YAML.
+- State the subject and its boundary for a reader who has never seen the document. Skip status, history and
+  boilerplate ("This document describes ...").
+- Rewrite the summary whenever the document's contract changes.
+- Write it as a double-quoted YAML string (`summary: "..."`): an unquoted value containing `: ` or starting with a
+  backtick breaks the frontmatter, and the document drops out of the index.
 
 ## 4. Configuration
 
@@ -66,7 +69,7 @@ RULE-document-summary = "hygiene"   # remove once `devkit rules check --phase hy
 ---
 id: CAP-CORE-search
 title: 문서 검색            # any language
-summary: Ranks documents for a query by meaning, pinning exact IDs and narrowing by kind and namespace.
+summary: "Ranks documents for a query by meaning, pinning exact IDs and narrowing by kind and namespace."
 status: active
 ---
 ```

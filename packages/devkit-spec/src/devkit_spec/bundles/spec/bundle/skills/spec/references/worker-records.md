@@ -26,9 +26,16 @@ devkit workflow envelope worker --unit <dir> --stage <stage> --summary "<what th
 - **Questions**: add `--questions-file -`, a YAML list of `id`, `title`, `prompt`, `context` (briefly, what the answer decides and what it rests on, for the Host that answers or restates it; the question request's `context` field), `options` (`{id, description, recommended}`, one recommended) and `allow_note`. An option that depends on a condition also states what holds when it does not.
 - **Problem**: add `--problem "<cause>" --tried "<attempt>" --recovery "<recommended recovery>"`; `--status needs_input` when only the user can decide. A problem breaks the agreed goal, scope or contract or cannot be solved; a choice you can make, or waiting for answers, is not one.
 - **Emergency commit**: when safe staging is possible, a run that stops on a problem commits its admitted unfinished work with the envelope. Only this commit may use `git commit --no-verify`, and only on ordinary commit-gate refusal of the unfinished files, never for sandbox or approval denial; name each skipped check in `--tried`.
-- On any refused or unavailable approval, on every host, stop that operation and preserve the state; never reroute through another tool, path, process, broader request or setting.
 - If the record or commit itself is denied, stop, preserve the state and return `failed` with the actual last commit, dirty paths and the absent/uncommitted record or commit; never invent a committed envelope.
 - A malformed `worker` envelope holds the unit like a problem: fix the file.
+
+### Host approvals
+
+Every worker and the `git-operator` follow this section; their contracts point here.
+
+- On Codex, `workspace-write` confines no path. Change no approval policy or host setting; a worker also inherits the session model and reasoning effort.
+- On Codex, request a separate approval for each operation outside sandbox access (sibling-worktree writes, shared Git, network for verification), naming the operation, target and reason; use no broad persistent prefix, and take no earlier grant as later permission.
+- On any refused or unavailable approval, on every host, stop that operation and preserve the state; never reroute through another tool, path, process, broader request or setting.
 
 ### Recording a wave attempt
 

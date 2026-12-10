@@ -13,9 +13,10 @@ but prove neither drift nor consistency; a failing check proves only its own con
 
 ## 2. Checks in every repository
 
-- Relative links and anchors resolve.
-- Every documented command, option, path, environment variable and configuration key exists (search the literal;
-  read `--help` or the argument parser).
+- Run `devkit rules check <path>` on the selected documents; its findings cover broken relative links and invalid
+  `devkit` command citations, so do not recheck those by hand.
+- Every documented anchor, path, project command and option, environment variable and configuration key the rules do
+  not check exists (search the literal; read `--help` or the argument parser).
 - Versions, defaults and ports agree across documents, manifests and code.
 - Documented interfaces, terminology and behavior match the implementation, tests and guidance; cite `file:line` on
   both sides. Without evidence on the code side it is no finding; record a suspicion as an investigation gap.

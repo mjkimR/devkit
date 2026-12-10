@@ -287,19 +287,19 @@ error's `fix`, never in its message. The others are `DistributionError` subclass
 ## 4. Bundles Shipped With devkit
 
 `devkit-dist` ships a bundle named `devkit` so that the guidance about devkit travels with the CLI version it
-describes: a constitution (`AGENTS.md`) with the consumption contracts and four instructions, delivered through
-`devkit get-context devkit`. It ships no subagent: the generic development subagents, `role-worker` among them, ship
-in devkit-docs' `docs` bundle (`CAP-DIST-agent-projections`). It names no harness command as a directive. It is
-auto-selected with its default and only preset, `core`, which adds nothing to `AGENTS.md`; `uv run devkit remove
-devkit` opts out. The sources live in `packages/devkit-dist/src/devkit_dist/bundles/devkit/bundle/` and are the
+describes: a constitution (`AGENTS.md`) with the consumption contracts and two instructions, delivered through
+`devkit get-context devkit`, and one playbook, retrieved with `devkit playbook get devkit/content-snapshot` (its
+deployment generates the shared `devkit-playbook` entry skill). It ships no subagent: the generic development
+subagents, `role-worker` among them, ship in devkit-docs' `docs` bundle (`CAP-DIST-agent-projections`). It names no
+harness command as a directive. It is auto-selected with its default and only preset, `core`, which adds nothing to
+`AGENTS.md`; `uv run devkit remove devkit` opts out. The sources live in `packages/devkit-dist/src/devkit_dist/bundles/devkit/bundle/` and are the
 consumer-facing mirror of these documents; keep them in step.
 
-| Asset | Read before |
-| --- | --- |
-| `consumption` | Using, changing or troubleshooting devkit-managed assets: context loading, playbooks, overrides, selection and the sync/receipt lifecycle. |
-| `resource-kinds` | Adding a rule, skill, subagent, instruction, playbook, workflow or gate: the decision tree and comparison of asset kinds. |
-| `in-repo-bundle` | Adding repository-specific assets: shipping them as a bundle installed from the same repository. |
-| `content-snapshot` | Copying a shared private content provider into the repository and refreshing the copy. |
+| Asset | Kind | Read before |
+| --- | --- | --- |
+| `consumption` | instruction | Using, changing or troubleshooting devkit-managed assets: context loading, playbooks, overrides, selection and the sync/receipt lifecycle. |
+| `in-repo-bundle` | instruction | Adding repository-specific assets or choosing an asset's kind: the decision tree of asset kinds, and shipping the assets as a bundle installed from the same repository. |
+| `content-snapshot` | playbook | Copying a shared private content provider into the repository and refreshing the copy. |
 
 `devkit-agt` ships the `harness` bundle (`CAP-DIST-content-packages`), auto-selected wherever it is installed: a
 constitution with the rules-and-gates and snapshot-gate contracts and the guidance for the harness. Its default

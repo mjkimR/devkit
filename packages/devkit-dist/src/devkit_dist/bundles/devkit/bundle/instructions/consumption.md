@@ -30,7 +30,9 @@ uv run devkit sync --locked           # fresh clone, CI: restore ignored copies 
 ```
 
 - Install a bundle's package (`uv add --dev <package>`) before selecting it.
-- To learn what a setting does, run `uv run devkit config template --print`.
+- To learn what a setting does, run `uv run devkit config template --print`; it
+  shows the commented defaults `.devkit/config.toml` lacks, the tables of installed
+  engines included.
 - For a `hook` asset, inspect registration in the `host_hooks` and `errors` of `uv run devkit status`;
   installation grants no host trust or execution permission.
 

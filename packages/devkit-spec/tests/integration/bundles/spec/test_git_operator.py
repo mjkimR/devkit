@@ -85,11 +85,14 @@ def test_role_refreshes_identity_and_preserves_authority_and_permission_boundari
         ("Refresh", "before mutation", "changed refs/scope", "dirty resources", "active writers"),
         ("No raw force operations", "production-source authoring", "semantic conflict resolution"),
         ("Publication requires separate current authority",),
-        ("separate approval for each operation", "operation, target and reason"),
-        ("refused or unavailable approval", "stop", "preserve state", "never reroute"),
+        ("Codex", "`workspace-write` confines no path", '"Host approvals"', "worker-records.md", "remaining effects"),
         ("Never ask the user directly", "Host owns decisions"),
     ):
         assert_rule(role, *tokens)
+    approvals = raw("skills/spec/references/worker-records.md").split("### Host approvals", 1)[1].split("\n## ", 1)[0]
+    assert_rule(approvals, "`git-operator`", "their contracts point here")
+    assert_rule(approvals, "separate approval for each operation", "operation, target and reason")
+    assert_rule(approvals, "refused or unavailable approval", "stop", "preserve the state", "never reroute")
 
 
 def test_partial_result_mapping_requires_observed_complete_effects_not_zero_exit() -> None:
@@ -170,7 +173,15 @@ COMPOSED_ACCEPT = "spec proposal accept-plan <slug> --by user|policy --mode acce
 # SPEC-git-operator-planning-completion-route AC-01 (GOP-01)
 def test_planning_acceptance_is_the_hosts_composed_command_and_no_operator_job() -> None:
     operations = raw(OPERATIONS)
-    assert_rule(operations, "Planning acceptance is no operator job", "the Host runs", COMPOSED_ACCEPT, "cleanup")
+    assert_rule(
+        operations,
+        "Planning acceptance is no operator job",
+        "the Host runs",
+        "`devkit spec proposal accept-plan`",
+        "[spec-review-proposal](../../spec-review-proposal/SKILL.md) step 4",
+        "cleanup",
+    )
+    assert "--mode accept_only" not in operations
     rows = [line.split("|")[1].strip() for line in operations.splitlines() if line.startswith("| `")]
     assert rows == [
         "`prepare-worktree`",

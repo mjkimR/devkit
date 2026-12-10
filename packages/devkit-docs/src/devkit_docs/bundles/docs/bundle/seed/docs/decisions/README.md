@@ -18,14 +18,5 @@ docs/decisions/
 ## Frontmatter & Sections
 
 Copy and adapt `.devkit/managed/docs/templates/decision.md`, which defines the frontmatter fields, statuses and
-sections; `.devkit/managed/docs/instructions/decision-writing.md` sets how to fill them.
-
-For each earlier ADR that is not superseded, write one statement in Decision Outcome, as its own paragraph or list item:
-
-```markdown
-Supersedes in part `ADR-<old>`: <the replaced clauses>.
-```
-
-The earlier ADR's pointer repeats the statement text, code spans included; only whitespace may differ.
-Keep the statement free of trace, source citation, nested list and relative link. For a whole replacement, use
-the same statement naming every decision, then set the earlier ADR superseded after handoff; the statement may stay.
+sections; `.devkit/managed/docs/instructions/decision-writing.md` sets how to fill them and how to record
+supersession.

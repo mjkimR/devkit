@@ -39,36 +39,36 @@ def render(
     Every agent and subagent session loads the block, so devkit's own lines carry only what no skill description,
     constitution or command output already tells the agent. ``fragments`` are the selection's rendered ``guidance``
     assets, placed after devkit's own lines in the order the caller fixes (bundle, then asset ID).
-    ``context_exempt`` marks a selection where a context bundle's selected skill omits the context prerequisite; the
-    context line then says such a skill needs no load.
+    The context line names only ``context_bundles`` and says other installed bundles need no load; with no context
+    bundle it says no installed bundle needs one. ``context_exempt`` marks a selection where a context bundle's selected
+    skill omits the context prerequisite; the context line then ends saying such a skill needs no load.
     """
-    if bundles:
-        context = "- Installed: " + ", ".join(f"`{b}`" for b in bundles) + "."
-        if context_bundles:
-            context += (
-                f" Before using assets from the following bundles, run `{devkit_command('get-context <bundle>')}`"
-                " once per agent context and again after context loss: "
-                + ", ".join(f"`{b}`" for b in context_bundles)
-                + "."
-            )
-            if context_exempt:
-                context += " A skill without a context prerequisite needs no load."
-        else:
-            context += " No automatic bundle context load is required."
-    else:
+    if not bundles:
         context = (
             f"- No bundle is selected. `{devkit_command('status --bundles')}` shows installed bundles;"
             f" `{devkit_command('add <bundle>')}` selects one."
         )
+    elif context_bundles:
+        context = (
+            "- Before using assets of "
+            + ", ".join(f"`{b}`" for b in context_bundles)
+            + f", run `{devkit_command('get-context <bundle>')}` once per agent context and again after context loss"
+        )
+        if set(bundles) - set(context_bundles):
+            context += "; other installed bundles need no load"
+        context += "."
+        if context_exempt:
+            context += " A skill without a context prerequisite needs no load."
+    else:
+        context = "- No installed bundle needs a context load."
     lines = [
         START,
         "## devkit",
         "",
         context,
-        "- Never edit `.devkit/managed/` or projected agent files; change the source bundle or use `devkit override`.",
+        "- `devkit sync` manages this block: edit only outside its markers, and never edit `.devkit/managed/` or"
+        " projected agent files; change the source bundle or use `devkit override`.",
         *fragments,
-        "",
-        "Managed by `devkit sync`; edit outside the markers only.",
         END,
     ]
     return "\n".join(lines)

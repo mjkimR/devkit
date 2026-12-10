@@ -16,6 +16,7 @@ from distsupport.guidance import assert_rule
 PACKAGE = Path(__file__).parents[3]
 BUNDLE = PACKAGE / "src/devkit_catalog/app_uiux_improve/bundle"
 SKILL = BUNDLE / "skills/app-uiux-improve"
+GUIDE = PACKAGE.parents[1] / "guides/bundles/app-uiux-improve.md"
 ROLES = {"designer", "unconventional-designer", "reference-researcher", "critic"}
 HOSTS = ["codex", "claude-code", "antigravity"]
 
@@ -193,7 +194,7 @@ def test_task_route_approval_is_explicit_reused_and_bounded() -> None:  # SPEC-u
     assert_rule(session, "outside-workflow route already explicitly approved", "same brief and acceptance boundaries")
     assert_rule(session, "listed product files", "selected route")
     assert_rule(session, "user-requested change", "selected route", "exact Git authority")
-    guide = (BUNDLE / "README.md").read_text()
+    guide = GUIDE.read_text()
     assert_rule(
         guide, "explicit task approval", "choice to follow that workflow", "without an answer", "dependent edits wait"
     )
@@ -223,7 +224,7 @@ def test_framing_is_proportionate_and_reads_ooux_documents_only_where_present() 
     assert_rule(guidance, "copies none of its text")
     assert_rule(guidance, "license", "retain required attribution")
     # The source list lives in the human guide; the agent-read guidance keeps only the originality statement.
-    guide = (BUNDLE / "README.md").read_text()
+    guide = GUIDE.read_text()
     assert_rule(guide, "written originally", "not copied instructions or evidence of effectiveness")
     for source in ("agency-agents", "github.com/pbakaus/impeccable", "object-oriented ux", "claude-cookbooks"):
         assert source in guide.lower()
@@ -327,7 +328,7 @@ def test_relay_failure_reporting_preserves_authority_and_honest_coverage() -> No
     assert_rule(session, "plugin cache reads are not a loading route", "enablement only on the user's setup request")
     assert_rule(session, "answer-free child meeting a question stops dependent writes")
     assert_rule(session, "partial execution", "recorded base", "without blindly replaying", "reverting consumer files")
-    guide = (BUNDLE / "README.md").read_text()
+    guide = GUIDE.read_text()
     assert_rule(guide, "every answer", "whole visible packet")
     assert_rule(guide, "omitted answers", "lost continuation")
     assert_rule(
@@ -374,17 +375,19 @@ GUIDE_SECTIONS = (
 
 @pytest.mark.contract("CAP-DLV-uiux-improvement#opt-in-distribution")
 def test_usage_guide_stays_a_human_document_outside_agent_assets(tmp_path: Path) -> None:  # AC-11
-    guide = BUNDLE / "README.md"
-    text = guide.read_text()
+    assert not (BUNDLE / "README.md").exists()
+    text = GUIDE.read_text()
     headings = re.findall(r"^## \d+\. (.+)$", text, flags=re.MULTILINE)
     assert headings == list(GUIDE_SECTIONS)
     assert not re.search(r"\b(ADR|PADR|CAP|UC|UX|ARCH|SPEC|PROP|MS|MAT|FB)-[A-Za-z0-9]", text)
     for route in ("`npx impeccable install`", "`/plugin marketplace add pbakaus/impeccable`", "`skills/impeccable`"):
         assert route in text
     catalog = (PACKAGE / "README.md").read_text()
-    assert "(src/devkit_catalog/app_uiux_improve/bundle/README.md)" in catalog
-    # No agent-read bundle file points at the bundle's own guide; a pointer to Impeccable's README stays allowed.
-    own_guide = re.compile(r"\.\./README\.md|bundle/README\.md|\(README\.md\)|`README\.md`")
+    assert "(../../guides/bundles/app-uiux-improve.md)" in catalog
+    # No agent-read bundle file points at the human guide; a pointer to Impeccable's README stays allowed.
+    own_guide = re.compile(
+        r"guides/bundles|app-uiux-improve\.md|\.\./README\.md|bundle/README\.md|\(README\.md\)|`README\.md`"
+    )
     for path in [BUNDLE / "bundle.toml", *SKILL.rglob("*")]:
         if path.is_file():
             assert not own_guide.search(path.read_text()), path
@@ -409,7 +412,7 @@ def test_verification_targets_the_changed_branch_and_qualifies_mocks() -> None: 
     assert_rule(
         guidance, "verify as `skill.md` steps 2 and 8 direct", "screenshot review does not establish interaction"
     )
-    guide = (BUNDLE / "README.md").read_text()
+    guide = GUIDE.read_text()
     assert_rule(guide, "changed local branch build", "before and after", "same representative task and data")
     assert_rule(guide, "repeatable mocks", "not an end-to-end check")
 
@@ -450,7 +453,7 @@ def test_local_context_and_plugin_diagnosis_stay_workflow_neutral() -> None:  # 
         "consumer ownership and retention choices",
         "no copy, commit, ignore or removal",
     )
-    guide = (BUNDLE / "README.md").read_text()
+    guide = GUIDE.read_text()
     assert_rule(
         guide, "plugin skills are visible only where their plugin is enabled", "current-project plugin enablement"
     )
@@ -504,7 +507,7 @@ def test_impeccable_limits_require_evidence_and_authorized_continuation() -> Non
     assert_rule(limits, "audit-storage write", "unsupported", "do not invent or retry", "guessed replacement")
     assert_rule(limits, "audit findings and coverage in the session report", "persistence was unavailable")
     assert_rule(limits, "no fallback files or installation changes", "user's request", "required permissions")
-    guide = (BUNDLE / "README.md").read_text()
+    guide = GUIDE.read_text()
     assert_rule(guide, "hasvisualimplementation=false", "advisory")
     assert_rule(guide, "autonomy_directive_check", "does not satisfy")
     assert_rule(guide, "audit-storage write", "session report", "local mitigations", "not upstream runtime fixes")
@@ -524,7 +527,7 @@ def test_context_link_setup_and_check_keep_consumer_authority() -> None:
     assert_rule(context_links, "preserve both versions", "never overwrite or repair automatically")
     for line in ("/PRODUCT.md", "/DESIGN.md", "/.impeccable"):
         assert line in context_links
-    guide = (BUNDLE / "README.md").read_text()
+    guide = GUIDE.read_text()
     assert_rule(guide, "per worktree and clone", "share Git's exclude file", "relative links")
     assert_rule(guide, "check mode changes no files", "locks or temporary files")
     assert_rule(guide, "mutating setup requires quiescent entries", "noncooperating concurrent writers")

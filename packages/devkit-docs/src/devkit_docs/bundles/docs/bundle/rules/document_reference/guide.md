@@ -113,8 +113,8 @@ only) one `MS` ID and `depends_on` (milestones only) a list of `MS` IDs, without
   malformed `aliases` item to a previous ID of the document with its own prefix. Correct a rule citation's slug to a
   rule the capability declares (`devkit docs resolve <CAP ID>#<slug>` confirms it); after a rule rename, cite the new
   ID.
-- **Related**: before replacing a link or a reference by hand, read the `docs:living-spec-writing` instruction
-  (References) for which documents take an ID and which keep an ordinary link.
+- **Related**: before renaming a document, read the `docs:living-spec-writing` instruction (References) for the
+  rename steps.
 
 ## 4. Configuration
 

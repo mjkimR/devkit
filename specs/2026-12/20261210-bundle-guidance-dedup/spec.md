@@ -2,7 +2,7 @@
 id: SPEC-bundle-guidance-dedup
 title: Deduplicate bundle guidance across bundles
 summary: Give each restated rule in the spec, docs, devkit, harness, starter, app-uiux-improve and maintenance bundles one owner, move rarely needed always-loaded instructions out of per-context cost, shorten the generated guidance block and drop repository-specific examples from shipped text.
-status: planned
+status: in-progress
 created: 2026-12-10
 related_capabilities: [CAP-HARN-agent-guidance, CAP-DLV-uiux-improvement]
 related_usecases: []

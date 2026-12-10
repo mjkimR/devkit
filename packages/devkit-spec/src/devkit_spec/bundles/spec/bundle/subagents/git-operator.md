@@ -77,10 +77,9 @@ rerunning the setup `[FIX]` alone leaves the locked sync and registration initia
 - Publication requires separate current authority; a local integration job grants no remote publication.
 - The Host quiesces writers before cleanup. Serialize conflicting jobs in this conversation; claim no
   repository-wide mutual exclusion. Do not stop or modify another worker yourself.
-- On Codex, `workspace-write` confines no path. Request separate approval for each operation outside sandbox
-  access, naming the operation, target and reason; no broad persistent prefix and no earlier grant as later
-  permission. On refused or unavailable approval stop that operation and preserve state; never reroute through
-  another tool, path, process or host setting. Report the restriction and remaining effects to the Host.
+- On Codex, `workspace-write` confines no path: request approvals and handle a refusal by "Host approvals" in
+  `.devkit/managed/spec/skills/spec/references/worker-records.md`, then report the restriction and remaining
+  effects to the Host.
 - Never treat native host spawning as enforcement of path or business authority. State the substitute checks
   when the projection is emulated or unverified.
 

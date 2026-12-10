@@ -4,7 +4,6 @@ seeded steering glossary, the moved glossary paths (SPEC-foundation-documents) a
 
 from __future__ import annotations
 
-import re
 import tomllib
 from pathlib import Path
 
@@ -34,8 +33,9 @@ def test_living_spec_writing_sends_package_background_to_the_namespace_directory
     body = (BUNDLE / "instructions/living-spec-writing.md").read_text()
     section = body[body.index("## Steering documents") : body.index("## Glossary")]
     assert_rule(section, "package background", "`docs/packages/<name>/steering/`", "registered namespace")
-    assert_rule(section, "`docs/packages/<name>/steering/glossary.md`", "`docs/packages/<name>/steering/glossary.yaml`")
     glossary = body[body.index("## Glossary") :]
+    assert_rule(glossary, "`docs/packages/<name>/steering/glossary.md`")
+    assert_rule(glossary, "namespace's", "`steering/glossary.yaml`")
     assert_rule(glossary, "read together with the root glossary", "package redefinition", "package's documents only")
     assert_rule(glossary, "`docs/packages/<name>/glossary.md`", "move", "merge", "English `summary`")
     assert_rule(glossary, "never copy the global glossary")
@@ -129,6 +129,9 @@ def test_the_glossary_guidance_names_the_steering_path(source: str) -> None:
 def test_living_spec_writing_defines_steering_documents() -> None:
     body = raw("instructions/living-spec-writing.md")
     section = flat(body[body.index("## Steering documents") : body.index("## Glossary")])
-    assert "`docs/steering/`" in section and "no `id`" in section and "`RULE-steering-documents`" in section
-    description = re.search(r"^description: (.*)$", body, re.MULTILINE)
-    assert description is not None and "steering documents" in description.group(1)
+    assert "`docs/steering/`" in section and "no `id`" in section
+    # The rule guide owns placement, caps and checks; the instruction keeps the authoring essence and points to it.
+    assert "`devkit rules explain RULE-steering-documents`" in section
+    guide = flat(raw("rules/steering_documents/guide.md"))
+    assert "`docs/steering/` holds project-wide background" in guide and "steering documents carry no id" in guide
+    assert "behavior goes in capabilities and evidence in materials" in guide

@@ -488,6 +488,15 @@ def test_intake_and_prerequisite_overrides_need_no_intent_record() -> None:
     assert "intent decision" not in flat(pickup)
 
 
+def test_classification_names_no_opt_in_bundle_and_envelope_kinds_defer_to_the_help() -> None:
+    classification = raw("skills/spec/references/classification.md")
+    assert "sweep" not in classification
+    assert_rule(classification, "an installed maintenance playbook", "ordinary `task-kind`")
+    envelope = raw("skills/spec/references/envelope.md")
+    assert "`scout | challenger" not in envelope
+    assert_rule(envelope, "`kind`", "`devkit workflow envelope --help`", "`new --kind`")
+
+
 @pytest.mark.parametrize("workflow", WORKFLOWS)
 @pytest.mark.contract("CAP-DLV-delivery-workflows#exception-stage")
 def test_every_workflow_has_the_out_of_band_exception_stage_on_human_checks(workflow: str) -> None:

@@ -10,8 +10,7 @@ worktree. Propose and draft; the user decides destinations beyond existing autho
 
 - Resolve a direct fix's feedback through the `spec` skill's
   [source feedback resolution](../../skills/spec/references/source-feedback.md) instead.
-- Leave terminal feedback to the `feedback-consolidation` playbook, which runs only when the user invokes or
-  confirms it.
+- Leave terminal feedback to the `feedback-consolidation` playbook.
 
 ## Step 1: Collect and group
 

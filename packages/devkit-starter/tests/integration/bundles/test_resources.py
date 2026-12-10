@@ -9,11 +9,11 @@ BUNDLE = PACKAGE / "src/devkit_starter/bundle"
 EXAMPLES = Path(__file__).parents[5] / "examples/bundles"
 
 
-def test_resource_manifest_and_skill_are_in_package() -> None:
+def test_resource_manifest_and_assets_are_in_package() -> None:
     assert (BUNDLE / "bundle.toml").is_file()
-    assert (BUNDLE / "skills/review/SKILL.md").is_file()
     assert (BUNDLE / "instructions/development.md").is_file()
     assert (BUNDLE / "playbooks/review.md").is_file()
+    assert not (BUNDLE / "skills").exists()
 
 
 def test_bundle_loads_with_its_manifest_version() -> None:

@@ -47,7 +47,7 @@ Before you delegate, read `.devkit/managed/docs/skills/orchestration/SKILL.md` a
 8. Keep authored scratch files in an ignored path inside the worktree and leave them there: removing the worktree cleans them, so never delete them yourself. Pytest-managed fixtures (`tmp_path`) may use an isolated system temporary directory; when a suite runs pytest recursively, pass `--basetemp` on the command line, not through `PYTEST_ADDOPTS`.
 9. Write records with the CLI, never by hand-editing YAML, and end the turn with exactly one `worker` envelope as "The `worker` envelope" in `.devkit/managed/spec/skills/spec/references/worker-records.md` describes.
 10. Commit at every stage boundary with write-scope paths only; fix a commit-gate refusal inside the write scope. Leave the worktree clean.
-11. On Codex, `workspace-write` confines no path: inherit the session model and reasoning effort; change no approval policy or host setting. Request a separate approval for each operation outside sandbox access (sibling-worktree writes, shared Git, network for verification), naming the operation, target and reason; use no broad persistent prefix, and take no earlier grant as later permission. On a refused or unavailable approval, stop that operation and preserve the state; never reroute through another tool, path, process or setting.
+11. Request and handle approvals by "Host approvals" in `.devkit/managed/spec/skills/spec/references/worker-records.md`: on Codex, `workspace-write` confines no path.
 
 Return verified committed scope to the Host; never request business approval.
 
@@ -60,12 +60,10 @@ The fields of your committed `worker` envelope, with `final_head`: `git -C <work
 - Tier A, declared: the initial payload's paths, normally the unit directory, task `_Boundary:` paths and reconcile
   targets. Literal files and narrow directory prefixes are supported; do not use globs.
 - Tier B, recorded extension: an exact adjacent file necessary for an existing task and AC within the approved
-  goal. Before the first source commit, add it to the owning `_Boundary:` as
-  `path` `(scope extension: <reason>)`; commit the annotation and reason with that first source change. Use one
-  nonempty reason line without parentheses; commas and colons are allowed. At turn end put
-  `{path, task, reason, requirements}` in the sole final or emergency `worker` envelope through
-  `--scope-extensions-file <file|->`; `task` is the positive checklist scanner ordinal and `requirements` lists AC IDs owned by that task. Review reads the annotation before this
-  record exists; final Host/inspect compares them. A changed reason, task or extension after review is reverified.
+  goal. Annotate it `(scope extension: <reason>)` on the owning `_Boundary:` with the first source commit and record
+  it with `--scope-extensions-file` in the sole final or emergency `worker` envelope, in the format "Development
+  scope extensions" in `worker-records.md` gives. Review reads the annotation before this record exists; final
+  Host/inspect compares them. A changed reason, task or extension after review is reverified.
 - Adjacent means the same documented feature ownership root or its project/plan-identified test mirror. Without
   a documented root use the declared file's parent; never infer package-wide ownership. An exact existing Living
   Spec document qualifies only when its reason names the affected contract ID it restates.

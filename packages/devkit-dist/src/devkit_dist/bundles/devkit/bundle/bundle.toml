@@ -13,23 +13,19 @@ id = "consumption"
 kind = "instruction"
 source = "instructions/consumption.md"
 
-# Which asset kind to author for a given need, from the consumer's point of view.
-[[assets]]
-id = "resource-kinds"
-kind = "instruction"
-source = "instructions/resource-kinds.md"
-
-# Shipping repository-owned assets as a bundle installed from the same repository.
+# Shipping repository-owned assets as a bundle installed from the same repository,
+# and which asset kind to author for a given need.
 [[assets]]
 id = "in-repo-bundle"
 kind = "instruction"
 source = "instructions/in-repo-bundle.md"
 
-# Copying a shared private content provider into the repository and refreshing the copy.
+# Copying a shared private content provider into the repository and refreshing the copy:
+# an occasional procedure, retrieved with `devkit playbook get devkit/content-snapshot`.
 [[assets]]
 id = "content-snapshot"
-kind = "instruction"
-source = "instructions/content-snapshot.md"
+kind = "playbook"
+source = "playbooks/content-snapshot"
 
 [presets.core]
-assets = ["consumption", "resource-kinds", "in-repo-bundle", "content-snapshot"]
+assets = ["consumption", "in-repo-bundle", "content-snapshot"]
