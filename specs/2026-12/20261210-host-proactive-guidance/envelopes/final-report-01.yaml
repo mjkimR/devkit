@@ -1,0 +1,20 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T00:31:55.988758Z'
+status: completed
+summary: 'Host-proactive guidance delivered (D1-D7; D8 dropped): spec-review-proposal owns accept, land and handoff, other passages link it; the Host answers worker questions its authority settles and escalates the rest; Host answers shown at plan-accept and here; direct-mode run records and question context stated once; four Living Spec non-rule edits. Seven passages 1,001 -> 999 words. No question was asked or answered by the Host in this Development.'
+findings: []
+assumptions:
+- Bundle self-containment keeps CAP-DLV-proposal-acceptance unnamed in the bundle owner; it stays the normative owner
+- 'development-worker.md unchanged: envelope.md section 2 carries D3 for it'
+- AC-04 and AC-06 wording aligned to D3 and D6 after review-01 (Planning questions under plan-accept auto listed in the final report; direct-mode sentence narrowed)
+- 'Follow-up FB-spec-next-handoff-row-and-planning-worker-questions: spec-next row and planning-worker description still predate the owner (Non-Goal 4)'
+checks:
+  tests: PASS just test-affected mode=partial 1994 passed; spec bundle integration 664 passed
+  build: PASS devkit sync --check OK, devkit generated check stale=0, pyright devkit-spec 0 errors (no compiled artifact)
+  lint: PASS just lint-check devkit-spec; devkit rules check --ci --base main 0 errors
+diff_scope:
+  base: 11cc5e0bcb816141b55e424365581fbbbc772acb
+  head: fbee8a162b9a38c308d7f58707eb9f59ed1843fc
