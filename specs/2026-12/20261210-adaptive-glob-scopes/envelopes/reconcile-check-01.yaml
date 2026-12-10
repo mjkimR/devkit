@@ -1,0 +1,32 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T14:15:32.163956Z'
+status: completed
+summary: 'reconcile-reviewer (nested native subagent): CAP-DLV-adaptive-kernel, DESIGN-adaptive-extension-schema, docs/development/reference/adaptive.md and UC-extend-adaptive-development agree with the implementation and AC-01..AC-09; inbound refs uncontradicted; formal_docs coverage confirmed. Two P3 completeness gaps.'
+findings:
+- issue: CAP-DLV-adaptive-kernel#extension-validation does not list a malformed boundary.hub_only pattern or a pattern under schema 1 as ADAPTIVE_EXTENSION_INVALID items; DESIGN Path patterns Invalid row names no code for hub_only.
+  evidence: docs/capabilities/delivery/CAP-DLV-adaptive-kernel.md:60-64; docs/designs/delivery/DESIGN-adaptive-extension-schema/design.md:72
+  failure_condition: A reimplementer reading the validation rule does not know an invalid hub_only pattern is a per-entry ADAPTIVE_EXTENSION_INVALID finding.
+  suggested_action: Add both items to the extension-validation rule and the code to the DESIGN Invalid row.
+  resolution: open
+  severity: P3
+- issue: UC-extend-adaptive-development extension 4a lacks the new hub_only refusals and the Rules list does not cite CAP-DLV-adaptive-kernel#glob-scope.
+  evidence: docs/usecases/delivery/UC-extend-adaptive-development.md:61-64,106-110
+  failure_condition: The use case changes step 3 without its error extension for AC-07 and AC-09.
+  suggested_action: Add the refusals to 4a and glob-scope to the Rules list.
+  resolution: open
+  severity: P3
+assumptions:
+- Record-level refusal of a non-normalized pattern is covered by DESIGN 'a record that is not this object'.
+- CAP-DLV-adaptive-development#assignment-brief literal write scope stays as non-goal 2 says; literal scopes remain valid.
+unverified_areas:
+- Exactness of patterns.intersects beyond the AC-05 pairs; relied on tests.
+checks:
+  diff: PASS git diff 08a0398e8..dad4595dd docs and source compared
+  planned: PASS no [planned] rule or planned document in targets
+diff_scope:
+  base: 08a0398e8c5f9c73e92397b4b275467e141f7fa0
+  head: dad4595dd4d0d6002be35349202142ba73a0b96b
+activity_effort: medium
