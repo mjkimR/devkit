@@ -1,0 +1,37 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T05:32:36.511670Z'
+status: completed
+summary: 'Development specify through final-change-report: maintenance bundle replaced by maintenance/sweep (SKILL.md router + 4 checklists, 25589 B vs 69732 B), weekly-report and named presets removed, catalog/spec tests and e2e fixture updated, Living Spec consolidated (CAP-DLV-maintenance-sweep, UC-run-a-maintenance-sweep, ADR-maintenance-sweep; 11 docs archived). Code review REVISE (3 P2, 6 P3) fixed and reverified; reconcile-check-01 REVISE (glossary target) fixed, check-02 PASS. (sync output): .devkit/installation.json. Scope extensions on Task 1.4 were annotated after the first source commit, together with the review fixes that needed them.'
+findings: []
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected 2156 passed at d0776bb76
+  lint: PASS just lint-check, just check, devkit rules check, git diff --check
+diff_scope:
+  base: ''
+  head: 3e371dfbae4c419545054098383932d4b3cb11ad
+scope_extensions:
+- path: docs/decisions/2026-12/20261208-remove-overall-refactor.md
+  task: 4
+  reason: ADR-maintenance-sweep supersedes its review-refactor and performance-pass clauses in part, so it carries the matching pointer
+  requirements:
+  - AC-10
+- path: docs/decisions/2026-12/20261209-retire-host-less-topology.md
+  task: 4
+  reason: reference repair of its unattended-stop trace from the retired CAP-DLV-performance-pass to CAP-DLV-maintenance-sweep#entry
+  requirements:
+  - AC-10
+- path: docs/decisions/2026-12/20261207-bare-planned-markers.md
+  task: 4
+  reason: reference repair of its retired CAP-DLV-drift-reconciliation citation to CAP-DLV-maintenance-sweep
+  requirements:
+  - AC-10
+- path: docs/decisions/2026-12/20261207-opt-in-contract-links.md
+  task: 4
+  reason: reference repair of its drift clause to CAP-DLV-maintenance-sweep#docs-drift-without-spec
+  requirements:
+  - AC-10
+activity_effort: medium
