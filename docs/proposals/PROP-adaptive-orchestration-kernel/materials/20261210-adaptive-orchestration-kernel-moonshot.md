@@ -36,8 +36,8 @@ primary goal; g-producer rebuilt on the kernel) arrived after the brief and is a
 | 7 | Generated doc regions and a symbol-reference check | Lacked context: the document system maps code by `entrypoints` and `RULE-markdown-link` checks links | Counted |
 | 8 | D: branch trailers and git notes as state | No better: the kernel keeps no state beyond untracked boundary snapshots under the Git directory | Counted |
 | 9 | E: hub-written failing acceptance test per task | No better: task checks are already named per task in the brief; no evidence it pays its cost | Counted |
-| 10 | B: reduce the approach to a bare switch | Rule-free option the user must choose (deletion only on explicit choice) | Raised as `q1` option (b) |
+| 10 | B: reduce the approach to a bare switch | Rule-free option the user must choose (deletion only on explicit choice) | Raised as `q1` option (b); declined by the user |
 
 C matches the Planning method (harvest g-producer's neutral parts) and is no divergence.
 
-divergences 10, raised 1, adopted 3+pending
+divergences 10, raised 1, adopted 3

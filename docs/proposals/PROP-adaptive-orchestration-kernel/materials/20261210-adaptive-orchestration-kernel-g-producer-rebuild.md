@@ -8,8 +8,8 @@ The user ruled that g-producer's current shape and g-foundation's adaptive-produ
 
 A domain bundle that the project selects beside `adaptive-dev` and that plugs into the kernel only through its
 extension file and its own assets. It ships no entry skill of its own for ordinary production work: `/adaptive-dev`
-is the entry, and g-producer's routes and context documents give it the game-production flow (decision D2 and `q2`
-recommendation; under `q2` (b) it keeps a thin entry skill that delegates to the kernel references).
+is the entry, and g-producer's routes and context documents give it the game-production flow (decision D2; the user chose
+the single entry, `q2` (a)).
 
 | Extension point | g-producer contribution |
 | --- | --- |
@@ -33,7 +33,7 @@ reframe, backlog-hygiene with `check_backlog.py`, and the `devkit game` tools (g
 | Dropped | Replaced by |
 | --- | --- |
 | `scripts/wave_boundary.py` | `devkit adaptive boundary snapshot|check|audit` (literal prefixes; Godot scene overlap becomes a planner overlay rule) |
-| `scripts/check_handoff_links.py` and `references/resume.md` record format | Kernel current context and `devkit adaptive context check` (under `q4` (a)) |
+| `scripts/check_handoff_links.py` and `references/resume.md` record format | Kernel current context and `devkit adaptive context check` (user, `q4` (a)) |
 | production-planner, implementation-worker, implementation-reviewer, production-documenter, production-interviewer subagents | Kernel roles planner, implementer, reviewer, documenter, clarifier plus g-producer overlays |
 | `references/development.md` wave and tier text | Kernel references and the tier contract |
 | `references/documents.md` sync procedure and the `docs-code-sync` step after integration | Kernel batch-end document step from `devkit adaptive plan --tier batch` |

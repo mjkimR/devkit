@@ -57,6 +57,28 @@ Chosen: the declared extension file, because it is checkable and needs no devkit
 - Path-to-document ownership stays with frontmatter `entrypoints`; schema 1 has no path-owner mapping and no evidence
   tool list.
 
+Worked example (g-producer; key names are illustrative, DESIGN-adaptive-extension-schema fixes them):
+
+- **Add a domain subagent role** (`play-critic`). The bundle ships the role contract as an ordinary `subagent` asset
+  in its `bundle.toml` (`source = "subagents/play-critic.md"`, `CAP-DIST-manifest-spec`), which sync projects per
+  agent like any subagent, and one entry in `adaptive/extension.toml`: `[[roles]]` with `id = "play-critic"` and
+  `subagent = "play-critic"`, named by the `playtest` gate (`[gates.playtest]` with `roles = ["play-critic"]`). The
+  kernel reads only the extension: `extensions show` lists the role, `plan --tier gate:playtest` names it, and the
+  Host dispatches that subagent under the same hub-only rule as a kernel role.
+- **Overlay a kernel role** (Godot rules for `implementer`). The bundle ships a bundle role file
+  `roles/godot-implementer.md` (`CAP-DIST-agent-projections` rule 5: a managed document whose frontmatter names `role`
+  and the generic `subagent`) and a `[[roles]]` entry with `id = "godot-implementer"`, `extends = "implementer"` and
+  `file = "roles/godot-implementer.md"`. For every `implementer` task the Host names the kernel overlay as the role
+  file and lists `godot-implementer` in the brief; the child reads it after the kernel overlay, and it may only
+  narrow authority.
+- **Enable or disable.** The user selects the domain bundle beside `adaptive-dev` and runs `devkit sync`; every role
+  in its extension is then active with no further step. `disable = ["play-critic"]` under `[tool.devkit-adaptive]` in
+  `.devkit/config.toml` turns one entry off (an ID naming no entry fails `extensions check`), the same table adds
+  project entries, `devkit override` of the extension or role file changes it in place, and deselecting the bundle
+  removes all of its entries.
+- **Verify.** The bundle author runs `devkit adaptive extensions check --bundle <source dir>` and snapshots
+  `devkit adaptive plan --bundle <source dir> --format json` in the bundle's own tests; no kernel file changes.
+
 ## 5. Consequences
 
 - Positive: g-producer moves its domain text into its own documents; extensions are pinned by snapshot tests.

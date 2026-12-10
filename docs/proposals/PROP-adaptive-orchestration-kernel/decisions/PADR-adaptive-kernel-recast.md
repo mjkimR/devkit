@@ -34,7 +34,8 @@ this pilot-only approach and ruled that g-producer is rebuilt on whatever devkit
 - Reduce adaptive-dev to the approach value and delete bundle and CLI: smallest, but every domain bundle owns
   orchestration alone (g-producer already did once).
 - Recast the bundle as a kernel with ledger-free commands and an extension model (selected).
-- Kernel use for record-free SDD session-depth orchestration: decided by the user's answer to the Planning question on SDD session use.
+- Kernel use for record-free SDD session-depth orchestration: declined by the user; `/adaptive-dev` stays
+  adaptive-dev-only, and SDD adoption of the approach-independent kernel commands is a later proposal.
 
 ## 4. Decision Outcome
 
@@ -58,6 +59,10 @@ Chosen: the kernel recast, because it gives orchestration one owner and removes 
   → `CAP-DLV-adaptive-development` the **Current context record** draft (MUST).
 - The swarm archetypes, the product-support roles, the architect, builder and qa-tester overlays and the `agents`
   preset are removed.
+- The `adaptive-import` skill, the `agent-asset-conversion` playbook and the `import` preset are deleted; the bundle
+  ships only the `core` preset.
+- `/adaptive-dev` stays the entry of the `adaptive-dev` approach only; it runs no SDD work.
+  → `CAP-DLV-adaptive-development#inactive-entry` (MUST).
 
 Supersedes in part `ADR-adaptive-assignment-commands`: every decision clause, the assignment command group, its verbs, its recording and verification steps and its callers; the `devkit adaptive` group name is restated above.
 

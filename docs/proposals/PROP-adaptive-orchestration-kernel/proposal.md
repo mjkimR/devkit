@@ -97,10 +97,10 @@ follow-up; its target shape belongs to this design.
 Evidence: `materials/20261210-adaptive-orchestration-kernel-evidence.md` (scouts `envelopes/scout-01.yaml` to
 `scout-03.yaml`), `materials/20261210-adaptive-orchestration-kernel-moonshot.md`, the reference consumer in
 `materials/20261210-adaptive-orchestration-kernel-g-producer-rebuild.md`, and challenger round 1
-(`envelopes/challenger-01.yaml`, folded below). Open questions `q1` to `q6` (one round) decide the marked choices; the
-design shows each recommended option.
+(`envelopes/challenger-01.yaml`, folded below). The user answered `q1` to `q6` (`envelopes/answer-01.yaml`), choosing
+each recommended option; the design below is settled.
 
-### Recommended design
+### Design
 
 `adaptive-dev` stays a repository-level approach value. The `adaptive-dev` bundle becomes an orchestration kernel:
 one entry skill, kernel references, five kernel role overlays, a current-context template and four small deterministic
@@ -119,13 +119,16 @@ Everything else the bundle and CLI ship today is removed.
 
 ### Planning decisions
 
-- **D1 (Q1, identity; `q1`)**: the approach value stays (`configuration.development.approach = "adaptive-dev"`), and
+- **D1 (Q1, identity; user, `q1` (a) and `q6` (a))**: the approach value stays (`configuration.development.approach = "adaptive-dev"`), and
   the bundle becomes the kernel domain bundles build on. A bundle-level `requires` does not exist
   (`CAP-DIST-manifest-spec`), so "building on" means the project selects both bundles and the domain extension names
-  the kernel schema version it targets; a domain wheel MAY require `devkit-adaptive`. Reducing to the approach value
-  alone is `q1` option (b). Whether the kernel may also serve record-free orchestration of SDD `session`-depth work
-  (SDD session work already writes no records) is `q6`; the kernel commands are approach-independent either way.
-- **D2 (Q7, single entry; `q2`)**: `/adaptive-dev` is the only orchestration entry. It resolves the extensions at
+  the kernel schema version it targets; a domain wheel MAY require `devkit-adaptive`. The user chose the kernel with its extension model and the
+  g-producer rebuild on it (`q1` (a)); reducing to the approach value alone and trimming only were declined.
+  `/adaptive-dev` stays adaptive-dev-only (user, `q6` (a)): it serves no SDD `session`-depth work, so the approach
+  check rules (**Approach inspection**, **Inactive entry**) are unchanged. The kernel commands stay
+  approach-independent; SDD adoption of them is a separate later proposal when a need is observed.
+- **D2 (Q7, single entry; user, `q2` (a))**: `/adaptive-dev` is the only orchestration entry; a domain bundle ships no
+  entry skill for ordinary work. It resolves the extensions at
   start, reads each `entry.read` document and follows an `entry.routes` entry when the work meets its condition.
   Domain text lives in the domain bundle's own documents, so the kernel skill keeps one budget and a domain bundle
   edits no kernel file. Evidence: g-producer's skill at its 12 KiB cap with domain and orchestration text in one file
@@ -147,7 +150,9 @@ Everything else the bundle and CLI ship today is removed.
     - `roles`: either a domain role on the bundle's own subagent asset (play-critic, build-critic), or an overlay
       extending a kernel role (`extends` = `planner`, `implementer`, `reviewer`, `documenter` or `clarifier`). An
       extension overlay is a bundle role file (`roles/<id>.md`, `CAP-DIST-agent-projections` rule 5) that may only
-      narrow authority.
+      narrow authority. Adding a domain subagent means shipping it as an ordinary `subagent` asset plus one `roles`
+      entry; the user enables it by selecting the bundle and syncing and disables it with `disable`
+      (`PADR-adaptive-extension-points` section 4 gives the worked example).
     - `checks.task` and `checks.batch`: `{id, argv, paths, timeout}`; `paths` are literal whole-segment prefixes
       selecting when a check applies; task-tier entries are commands only. `plan --task <id>` (base from the boundary
       record) or `plan --base <rev>` writes the changed-path list under the common Git directory
@@ -196,8 +201,9 @@ Everything else the bundle and CLI ship today is removed.
   documents stay named in each brief (`CAP-DLV-adaptive-development#governing-documents`, edited in place to drop its
   recording sentence) without command validation:
   the reviewer and Host check them, as before when recording failed. `adaptive-import` and `agent-asset-conversion`
-  follow `q3` (recommended: delete with the `import` preset and `UC-import-third-party-agent-assets`).
-- **D6 (Q4, tiers; `q5`)**: the verification contract has four tiers.
+  are deleted with their capability rules, the `import` preset and `UC-import-third-party-agent-assets` (user,
+  `q3` (a)); git history keeps them.
+- **D6 (Q4, tiers; user, `q5` (a))**: the verification contract has four tiers.
   - Task tier, on each returned task before it joins the batch: `boundary audit`, every task-tier check whose `paths`
     match a changed path, and `devkit rules check` on changed documents. A failure returns the task for bounded repair;
     an unrepaired task never joins the batch.
@@ -219,7 +225,7 @@ Everything else the bundle and CLI ship today is removed.
   No pre-declared red handoff exists as in `ADR-wave-check-tiers`: without `tasks.md` there is no place to declare
   one; the only red landing is the user-authorized base-reproducing failure above, recorded in current context. `CAP-DLV-adaptive-development#truthful-verification`
   stays and applies to every tier. This mirrors `ADR-wave-check-tiers` without its declared-red ledger.
-- **D7 (Q5, current context; `q4`)**: `.devkit/adaptive-dev.md` stays the project-owned current context, written only
+- **D7 (Q5, current context; user, `q4` (a))**: `.devkit/adaptive-dev.md` stays the project-owned current context, written only
   by the Host when a batch is complete (before it lands), on pause and at a failure checkpoint. Kernel headings (generic form of g-producer's six
   plus one): Goal and intended usage; Retained decisions and current choices; Documents; Run and verify; In flight;
   Open questions and limitations; Next useful action; plus extension headings. `In flight` keeps the failure-checkpoint
@@ -280,10 +286,10 @@ Everything else the bundle and CLI ship today is removed.
 
 | Question | Option | Immediate cost | Later cost | Verdict |
 | --- | --- | --- | --- | --- |
-| Q1 | (a) Approach plus kernel with extension points | L | Low: one owner of orchestration; domain bundles carry data and domain text only | Recommended (`q1`) |
-| Q1 | (b) Approach value only; bundle and CLI deleted | S | Each domain bundle re-implements boundary, tiers and records (g-producer already did once) | Option, user choice |
-| Q1 | (c) Keep today's bundle, trim unused assets | S-M | Unused contracts linger; no extension model; g-producer keeps forking | Not recommended |
-| Q1 | (d) Kernel also serves SDD `session` orchestration | +S on (a) | A second entry condition in the approach check | `q6` |
+| Q1 | (a) Approach plus kernel with extension points | L | Low: one owner of orchestration; domain bundles carry data and domain text only | Chosen (user, `q1`) |
+| Q1 | (b) Approach value only; bundle and CLI deleted | S | Each domain bundle re-implements boundary, tiers and records (g-producer already did once) | Declined (user, `q1`) |
+| Q1 | (c) Keep today's bundle, trim unused assets | S-M | Unused contracts linger; no extension model; g-producer keeps forking | Declined (user, `q1`) |
+| Q1 | (d) Kernel also serves SDD `session` orchestration | +S on (a) | A second entry condition in the approach check | Declined (user, `q6`); later proposal if needed |
 | Q7 | (a) Extension file as a document asset plus resolver CLI | M | Schema 1 is a published contract, versioned | Planning decision D3 |
 | Q7 | (b) New manifest asset kind | M+ (devkit-dist) | Build-time validation | Additive follow-up |
 | Q7 | (c) Python entry-point plugins | M | Domain bundles need code; unreadable for agents | Rejected |
@@ -294,14 +300,14 @@ Everything else the bundle and CLI ship today is removed.
 `L`: removal across ~30 Living Spec and wiring surfaces, the ledger trimmed into `boundary`, three new small command
 groups with a fixture bundle, one devkit-docs public use case, a rewritten bundle and capability, and three ADRs; two
 or three dependent waves (contracts and commands, then bundle text, then documents). `dev_effort` is `high` for the
-breadth of the published extension contract. The ledger removal holds under every answer and can land first if the
-Host wants a smaller first step.
+breadth of the published extension contract. The ledger removal can land first if the Host wants a smaller first
+step.
 
 ### Risks
 
 - Schema 1 is a published contract for domain bundles; `extensions check` refuses an unknown version.
 - One reference consumer may overfit the schema; D9's fixture and the g-producer rebuild test both sides.
-- Removing the import skill (`q3` (a)) loses a user-invoked tool nobody has installed; git history keeps it.
+- Removing the import skill (user, `q3` (a)) loses a user-invoked tool nobody has installed; git history keeps it.
 - Hosts that read only one role file per child: the kernel overlay carries the instruction to read the extension
   overlays, so a host that ignores it loses domain narrowing; the reviewer pass checks returns against them.
 

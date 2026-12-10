@@ -32,8 +32,8 @@ targets:
 
 # [Blueprint] PROP-adaptive-orchestration-kernel: Target Living Spec Structure
 
-Planning decisions D1 to D12 of `proposal.md` section 3 settle the design; open questions `q1` to `q6` may change the
-marked parts. Drafts show the recommended options and land under their own bold names (D12): Development repairs
+Planning decisions D1 to D12 of `proposal.md` section 3 settle the design, with the user's answers to `q1` to `q6`
+(`envelopes/answer-01.yaml`) folded. Drafts land under their own bold names (D12): Development repairs
 every citation of a replaced rule ID in the same change; **Governing documents** is edited in place. Line numbers are at HEAD `c5cdc5a8c`.
 
 ## 1. System Capabilities Plan (docs/capabilities/)
@@ -42,8 +42,8 @@ every citation of a replaced rule ID in the same change; **Governing documents**
 
 Summary and section 1 describe the kernel: approach value, one entry, kernel role overlays, the current-context
 template, the four command groups (CAP-DLV-adaptive-kernel) and the extension model, and drop "optional role leads"
-and "three reusable execution archetypes". `entrypoints` drop `subagents/swarm-worker.md` and, under `q3` (a), the
-import skill and playbook; they add the kernel references and overlays.
+and "three reusable execution archetypes". `entrypoints` drop `subagents/swarm-worker.md` and the import skill and
+playbook (user, `q3` (a)); they add the kernel references and overlays.
 
 #### Rule drafts
 
@@ -117,16 +117,15 @@ import skill and playbook; they add the kernel references and overlays.
 #### Removed rules
 
 - **Reusable execution contracts** (no archetypes remain).
-- Under `q3` (a): **Explicit import entry**, **Approach independence**, **Untrusted source**, **Header inventory**,
+- Import rules (user, `q3` (a)): **Explicit import entry**, **Approach independence**, **Untrusted source**, **Header inventory**,
   **Fit recommendation**, **One selection round**, **Target form**, **Archetype mapping**, **Removed authority**,
   **Provenance and license**, **Project-owned placement**, **Validation and trial**, and the closing paragraph citing
   rules 33-41 and 43.
-- Under `q6` (a): **Approach inspection** and **Inactive entry** gain the SDD `session` condition as `Replaces` drafts
-  written at the fold.
 
 #### Unchanged rules
 
 All other rules keep their text and IDs, including **Truthful verification** (applies to every tier),
+**Approach inspection** and **Inactive entry** (`/adaptive-dev` stays adaptive-dev-only, user `q6` (a)),
 **Coordinator-led delegation**, **Writer isolation**, **Context preservation**, **One name**, **Independent
 installation**, **Planned direction documents** and **Planned direction upkeep**.
 
@@ -135,7 +134,7 @@ installation**, **Planned direction documents** and **Planned direction upkeep**
 - Section 2 In-Scope drops import, reusable archetypes and optional role leads; adds extension resolution and tiered
   verification. Scope Excluded keeps "a runtime scheduler, agent bus" and adds "peer-to-peer role messaging".
 - Section 4: the Optional roles and Reusable execution agents tables become one kernel-role table (role, base
-  subagent, Git boundary); the Import section is removed under `q3` (a); Product notes and resume describes the
+  subagent, Git boundary); the Import section is removed (user, `q3` (a)); Product notes and resume describes the
   current-context headings and the `Source:` line; Integration drops "the assignment ledger is explicit and
   untracked".
 
@@ -217,8 +216,9 @@ the ADRs of section 3 are repaired to CAP-DLV-adaptive-kernel or removed.
   CLI.
 - New UC-extend-adaptive-development: a domain bundle author declares an extension, checks it with `extensions check
   --bundle`, pins `plan` output in tests, and a project selecting both runs a batch through the domain's roles, checks
-  and gate.
-- `UC-import-third-party-agent-assets`: retired under `q3` (a).
+  and gate. Its main scenario includes the worked example of `PADR-adaptive-extension-points` section 4: adding a
+  domain subagent role, overlaying a kernel role, and the project enabling or disabling either.
+- `UC-import-third-party-agent-assets`: retired (user, `q3` (a)).
 
 ## 3. Architecture & Decision Impact (docs/architecture/ & docs/decisions/)
 
@@ -231,8 +231,8 @@ the ADRs of section 3 are repaired to CAP-DLV-adaptive-kernel or removed.
   `context` → `extensions`; the public read
   use case becomes the extensions resolver; the swarm-archetype and import sentences are removed. Line 155 is
   unchanged. The devkit_docs public module list gains the entrypoint-owner use case.
-- `ARCH-07-deployment` lines 200-205: presets become `adaptive-dev:core` only (plus `adaptive-dev:import` if `q3`
-  keeps it); the asset list drops archetypes.
+- `ARCH-07-deployment` lines 200-205: presets become `adaptive-dev:core` only (`adaptive-dev:import`
+  is deleted, user `q3` (a)); the asset list drops archetypes.
 - `ARCH-04-2-delivery-policy` line 51 is unchanged (writer isolation stays).
 - `ARCH-05-3-command-plugins` and `ARCH-08-1-agent-output`: the assignment example becomes a kernel command example.
 - Searched `docs/architecture/` for "adaptive", "assignment", "swarm", "ledger" and "current context"; the lines above
