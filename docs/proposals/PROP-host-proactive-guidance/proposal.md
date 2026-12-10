@@ -14,6 +14,8 @@ boundaries:
     - delivery/
     - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/
     - packages/devkit/src/devkit_agt/features/workflow/
+    - packages/devkit-spec/tests/integration/bundles/spec/
+    - docs/capabilities/harness/CAP-HARN-agent-guidance.md
   excludes:
     - docs/decisions/
 task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>
@@ -38,11 +40,11 @@ cuts repeated text without weakening recovery from committed records.
 
 ## 2. Technical Spike Questions
 
-- **Q1 (direct-mode records)**: does a direct-mode Host get a full exemption from writing its own `worker` and
-  `answer` envelopes, or keep a lightweight record? Evidence (materials section 2): no gate requires a `worker`
-  envelope, but open questions, problems, their holds on `plan-accept` and the handoff, the `answer` record
-  (`--answers-to` needs a `worker` envelope with questions) and the applied effort exist only through it. Open for the
-  user (question `q1`).
+- **Q1 (direct-mode records)**: settled by the proposal's driver ("without weakening recovery from committed
+  records"), decision D6 below. No gate requires a `worker` envelope, but open questions, problems, their holds on
+  `plan-accept` and the handoff, the `answer` record (`--answers-to` needs a `worker` envelope with questions) and the
+  applied effort exist only through it (materials section 2), and `ADR-orchestration-workers` ("Run records and the
+  hold") gives every run one. A full exemption fails the driver (`envelopes/challenger-01.yaml` finding 4).
 - **Q2 (proposal Planning by the Host)**: settled by evidence, decision D4 below. The mode is chosen per activity
   (`skills/spec-orchestrate/SKILL.md:8`), and no rule forbids the Host from running one proposal's Planning in `direct`
   mode while it orchestrates other units. "retain inline Planning" (`skills/spec-orchestrate/SKILL.md:15`) is the
@@ -69,44 +71,61 @@ Paths starting with `skills/` or `workflows/` are under `packages/devkit-spec/sr
   handoff" sentence (`workflows/sdd-proposal.md:105`) is corrected: the Planning merge is an `accept-plan` effect.
   Measured at HEAD the seven passages hold 1,001 words (the draft's 828 is stale); Development records before and
   after counts of the same passages.
-- **D2 (item b, Host-answered worker questions)**: the Host answers a worker question itself, `by: host`, when the
-  answer stays inside the agreed goal, scope, contract and acceptance criteria (the criterion of
-  `classification.md:21`) and the recommended or an offered option settles it from the committed records. It restates
-  for the user, in the one round, every question that changes goal, scope, contract or acceptance criteria, any
-  `Direction tradeoff:` question (unchanged, `CAP-DLV-proposal-planning` rule 32), any approval-boundary decision and
-  any choice that needs the user's preference or knowledge the records do not hold; when in doubt it asks. The
-  recording run writes the Host's answers in the same `answer` envelope as the user's.
-- **D3 (from `moonshot`, adopted)**: the `plan-accept` request and the final change report list the questions the Host
-  answered (`by: host`) with their decisions, so the user reviews them at the gate without a separate round.
+- **D2 (item b, Host-answered worker questions)**: the Host answers a delegated worker's question itself, `by: host`,
+  when the authority it already holds settles it: in Planning, the proposal's stated drivers or the user's settled
+  decisions rank the options (the test of `planning.md` step 3 for tradeoffs); in Development, the answer stays inside
+  the agreed goal, scope, contract and acceptance criteria (`classification.md:21`). It restates for the user, in the
+  one round, every question that changes goal, scope, contract or acceptance criteria, any `Direction tradeoff:`
+  question (unchanged, `CAP-DLV-proposal-planning` rule 32), any question carrying a `challenger` `Decision needed:`
+  finding, any approval-boundary decision and any choice that needs the user's preference or knowledge the records do
+  not hold; when in doubt it asks. Authority: autonomous execution within approved scope with escalation of the rest
+  (`ADR-delivery-approval-and-lifecycle-authority`). The recording run writes the Host's answers in the same `answer`
+  envelope as the user's. A question the Host can settle this way is also one the worker should have settled itself
+  (`classification.md:21`, `planning.md` step 3); the worker-side text keeps that rule and D2 catches the rest.
+- **D3 (from `moonshot`, adopted)**: the existing "decisions made in this Planning" item of the `plan-accept`
+  request (`workflows/sdd-proposal.md:111`) marks each question the Host answered (`by: host`), and the final change
+  report (`skills/spec/references/envelope.md` section 2, written by the `development-worker` or the direct Host)
+  lists the Development questions the Host answered. No engine request JSON changes; `CAP-DLV-delivery-workflows`
+  rule **`activity-effort` sets the review, never the floor** lists only the effort record of that request and stays
+  unchanged. Under `plan-accept = "auto"` no request is shown, so the final change report is where the user sees them.
 - **D4 (item c)**: no new mode or rule. Guidance states that an orchestrating Host may run a proposal's Planning
   itself by choosing `direct` mode for that activity, with the `direct` records and worktree rules; the ambiguous
   "retain inline Planning" in `spec-orchestrate` names the intent agreement explicitly. `planning.md:3` and
   `CAP-DLV-proposal-planning` rule 28 already name the direct-mode Host as a runner and stay unchanged.
-- **D5 (item a, consistency regardless of q1)**: `CAP-DLV-workflow-envelopes` section 1.1 ("a run of delegated work")
-  is aligned with the `worker` row of `CAP-DLV-delivery-workflows` section 4.5 and `worker-records.md:9`, which name
-  the direct-mode Host.
+- **D5 (item a, consistency)**: `CAP-DLV-workflow-envelopes` section 1.1 ("a run of delegated work", "the questions
+  it puts to a person") is aligned with the `worker` row of `CAP-DLV-delivery-workflows` section 4.5 and
+  `worker-records.md:9`, which name the direct-mode Host, and with D2 (questions go to the Host, which answers or puts
+  them to the user); `CAP-DLV-human-interaction` sections 1-2 get the same one-clause edit.
+- **D6 (item a, Q1)**: no exemption. A direct-mode Host keeps the one `worker` envelope per run, written only when it
+  stops for the user or ends the activity (`worker-records.md:9`), and writes an `answer` envelope only for recorded
+  questions; direction that answers no recorded question goes into the documents and the next summary
+  (`worker-records.md:65`). Guidance states this once in `worker-records.md` section 1 so a direct Host does not mirror
+  further worker paperwork.
+- **D7 (item e)**: a worker question's `context` states what the answer decides and what it rests on, briefly, for
+  the Host that answers or restates it. `worker-records.md:24` becomes the guidance statement and refers to the field
+  definition in `CAP-DLV-human-interaction` (Answer fields, "what it rests on"), which owns it.
 
-### Open items (question round of turn 1)
+### Open item (question round of turn 1)
 
-- (a) Direct-mode Host records: `q1`.
-- (e) Worker question `context` written for the Host: `q2`. Today "for a reader who has not seen the work"
-  (`worker-records.md:24`) and "what it rests on" (`CAP-DLV-human-interaction`, Answer fields) differ.
 - (f) The UI-shaped request contract (`CAP-DLV-human-interaction`: title at most 40 characters, the one-renderer
   clause; `TITLE_LIMIT = 40` in `packages/devkit/src/devkit_agt/features/workflow/models/requests.py:17`, enforced on
-  question titles in `services/envelope/model.py:252-253`): `q3`. No UI renderer in the repository consumes requests.
+  question titles in `services/envelope/model.py:252-253`): question `q1`. No UI renderer in the repository consumes
+  requests, and no driver or cost evidence backs the change.
 
 ### Impact
 
 - Guidance (spec bundle): `skills/spec/references/worker-records.md`, `skills/spec/references/planning.md`,
-  `skills/spec-delegate/references/worker.md`, `skills/spec-orchestrate/SKILL.md`, `skills/spec-review-proposal/SKILL.md`,
-  `skills/spec/references/worktree.md.jinja`, `skills/spec-next/references/workflow-signals.md`,
-  `workflows/sdd-proposal.md`.
-- Living Spec (non-rule edits unless q1 to q3 add rule drafts): `CAP-DLV-delivery-roles` section 4.1.2 (the Host
-  restates worker questions), `CAP-DLV-workflow-envelopes` section 1.1, `CAP-DLV-delivery-workflows` section 4.5;
-  `CAP-DLV-human-interaction` only if q2 or q3 includes it.
+  `skills/spec/references/envelope.md`, `skills/spec-delegate/references/worker.md`, `skills/spec-orchestrate/SKILL.md`,
+  `skills/spec-review-proposal/SKILL.md` (body and description, which widens to the acceptance, landing and handoff
+  sequence), `skills/spec/references/worktree.md.jinja`, `skills/spec-next/references/workflow-signals.md`,
+  `workflows/sdd-proposal.md`, `subagents/development-worker.md`.
+- Tests: `packages/devkit-spec/tests/integration/bundles/spec/test_git_operator.py` (lines 187-195 pin the wording of
+  `spec-orchestrate` step 4 and `spec-review-proposal` step 4); the pinned phrases move with their owner.
+- Living Spec: non-rule edits only, listed in `target-docs.md`.
 - Architecture: unaffected. `docs/architecture/` states the modes (`ARCH-04-delivery-strategy`,
-  `ARCH-04-2-delivery-policy`) and no question-answering or acceptance-sequence rule; D4 adds no mode.
-- Code: none unless q3 includes (f).
+  `ARCH-04-2-delivery-policy`) and holds no question-answering, run-record or acceptance-sequence rule; D4 adds no
+  mode.
+- Code: none unless `q1` keeps (f).
 
 ### Sequencing
 
@@ -116,8 +135,7 @@ Paths starting with `skills/` or `workflows/` are under `packages/devkit-spec/sr
 ### Risks
 
 - D2 changes Host behavior: a Host could answer a question the user would have decided. The user-only list, the
-  "when in doubt, ask" rule and D3's review at the gate bound it.
-- A full exemption under q1 weakens recovery of open questions after context loss (materials section 2).
+  "when in doubt, ask" rule and D3's listing at the gate or in the final change report bound it.
 
 ## 4. Lifecycle & Retirement Criteria
 
