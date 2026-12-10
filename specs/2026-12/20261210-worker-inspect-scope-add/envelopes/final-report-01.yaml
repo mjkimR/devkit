@@ -1,0 +1,17 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T04:10:48.365871Z'
+status: completed
+summary: Added the additive, repeatable --scope-add to devkit spec worker inspect (source host-added; exclusive with --scope/--scope-file; non-literal or . values exit 2). Host wave validation guidance, CAP-DLV-delivery-roles and the devkit-spec README now point at it. FB-wave-sync-output-fails-worker-inspect-scope is resolved. No Host-answered questions.
+findings: []
+assumptions:
+- No file form of --scope-add; a repeated flag covers the few exact sync paths a Host verifies (plan.md)
+checks:
+  tests: PASS just test-affected --base fb55e8a77 mode=partial 2003 passed
+  build: PASS just check (pyright 0 errors)
+  lint: PASS just lint-check; devkit rules check 0 errors; devkit sync --check exit 0
+diff_scope:
+  base: 12377c37a9dd8087da65386e592414b95a378dfe
+  head: 8583efa886889e14e08b0622653fa674063be885
