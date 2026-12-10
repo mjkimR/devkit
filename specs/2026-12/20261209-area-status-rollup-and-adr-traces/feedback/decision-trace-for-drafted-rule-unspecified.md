@@ -8,7 +8,7 @@ target: packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/de
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-09
 ---
 
@@ -38,3 +38,5 @@ ADR-docs-root-archive-placement Decision Outcome: "→ CAP-DOCS-document-model `
 ADR-warning-contract-validation Decision Outcome: "CAP-DOCS-contract-evidence (planned) rule \"Validation with warnings\" (MUST)"; no rule has that name.
 FB-promoted-adr-keeps-draft-citations-after-landing (resolved): spec-sync rewrites "the **Name** draft" citations on landing.
 ```
+
+- **Disposition**: dev-docs-guidance-hygiene (`packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/decision-writing.md`, 13 ADRs under `docs/decisions/2026-12/`): Decision Outcome Clauses now give the "`<CAP ID>` the **Name** draft" trace for a rule drafted in an existing document and limit `(planned)` to a document that does not exist yet; 44 landed `(planned)` traces were rewritten to backticked rule IDs, and two section traces of `ADR-docs-root-archive-placement` that name no rule were left; verified by `devkit sync`, `devkit rules check` and `devkit rules check -p hygiene` (2 `DOCS_ADR_TRACE_PLANNED_STALE` notices left, both section traces).

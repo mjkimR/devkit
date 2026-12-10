@@ -56,22 +56,23 @@ Supersedes in part `ADR-collected-rule-evidence`: decisions 1, 3 and 4, so confi
 1. A project declares evidence sources in `[tool.docs.evidence]` of `.devkit/config.toml`, each with a `name`, a
    `command` argument list, an optional `cwd` and an optional `setup` hint; with no source declared, evidence is the
    pytest collection alone. Every `[tool.docs]` reader checks only the shape of the `evidence` table; the entries are
-   checked by `devkit docs evidence` and `devkit docs show`, so a typo in a source never breaks a rules run. → CAP-DOCS-contract-evidence (planned) rule "Evidence sources" (MUST).
+   checked by `devkit docs evidence` and `devkit docs show`, so a typo in a source never breaks a rules run.
+   → `CAP-DOCS-contract-evidence#evidence-sources` (MUST).
 2. devkit runs each source's command without a shell after the pytest collection, in declaration order, capturing
    its output, passing a fresh temporary index path outside the workspace in `DEVKIT_CONTRACT_INDEX` and the
    workspace root in `DEVKIT_WORKSPACE_ROOT`, and deletes the files before exiting.
-   → CAP-DOCS-contract-evidence (planned) rule "Source run" (MUST).
+   → `CAP-DOCS-contract-evidence#source-run` (MUST).
 3. A source writes the `--contract-index` format (`version` 1, `collected`, `rules` per rule ID with `node`,
    `counted`, `reason`, `conditional`); its rule IDs are as written, and devkit applies the marker validation and
    canonical resolution of `CAP-DOCS-contract-evidence#validation-at-collection` and
    `CAP-DOCS-contract-evidence#canonical-ids` to each, reporting a failing key inside `EVIDENCE_SOURCE_FAILED`
    (`ADR-evidence-source-failure`) as the pytest path reports an invalid marker inside `EVIDENCE_COLLECTION_FAILED`.
-   → CAP-DOCS-contract-evidence (planned) rule "Source validation" (MUST).
+   → `CAP-DOCS-contract-evidence#source-validation` (MUST).
 4. A source's counting fields are taken as written: devkit evaluates no runner mode; the source maps its own skip
    and expected-failure forms to `reason` `skip` and `xfail`.
 5. Every reported test carries the name of its source (`pytest` for the plugin's collection); a source's tests are
    sorted by node, since a runner's collection order may depend on the host; `collected` counts the items of every
-   source. → CAP-DOCS-contract-evidence (planned) rule "Source in the report" (MUST).
+   source. → `CAP-DOCS-contract-evidence#source-in-the-report` (MUST).
 
 ## 5. Consequences
 

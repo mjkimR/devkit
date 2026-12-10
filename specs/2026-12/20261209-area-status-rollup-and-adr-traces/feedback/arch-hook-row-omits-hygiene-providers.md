@@ -8,7 +8,7 @@ target: ARCH-04-1-ecosystem-boundaries
 origin: agent
 severity: noise
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-09
 ---
 
@@ -30,3 +30,5 @@ created_at: 2026-12-09
 docs/architecture/ARCH-04-1-ecosystem-boundaries.md:81: "| **Extension Hooks** (`attach_check`, `hygiene`, `post_finish`) | `devkit-agt` (contracts); `devkit-spec` (providers) | ..."
 packages/devkit/pyproject.toml:53-54: devkit.hygiene entry point worktree-stale registered by the devkit-agt wheel.
 ```
+
+- **Disposition**: dev-docs-guidance-hygiene (`docs/architecture/ARCH-04-1-ecosystem-boundaries.md`): the Extension Hooks row names each provider by package (devkit-agt `worktree-stale`; devkit-docs `docs-adr-traces`, `docs-remarks`; devkit-spec `attach_check`, `post_finish`, `spec-planned-rules`, `spec-rejected-proposals`) and its purpose text matches the providers; verified against each package's `pyproject.toml` entry points and by `devkit rules check`.

@@ -58,18 +58,17 @@ and collection runs no test (no-results driver).
 
 1. The plugin's `--contract-index PATH` option writes the index of the completed collection as JSON to `PATH`: the
    collected node IDs per canonical rule ID, with each test's counting fields. Nothing else writes or stores it.
-   → CAP-DOCS-contract-evidence (planned) rule "Collected index" (MUST).
+   → `CAP-DOCS-contract-evidence#collected-index` (MUST).
 2. `--contract-index` requires `--collect-only` (a usage error otherwise); `pytest-xdist` disables itself under
-   `--collect-only`, so one process collects every item. → CAP-DOCS-contract-evidence (planned) rule "Collected
-   index" (MUST).
+   `--collect-only`, so one process collects every item. → `CAP-DOCS-contract-evidence#collected-index` (MUST).
 3. `devkit docs evidence` runs `python -m pytest --collect-only` with the interpreter running devkit, from the
    workspace root and with the project's own pytest configuration, writes the index to a temporary file outside the
    workspace and deletes it after reading. pytest exit `0` and `5` (no tests collected) both yield a report; any
-   other exit is `EVIDENCE_COLLECTION_FAILED`. → CAP-DOCS-contract-evidence (planned) rule "Evidence report" (MUST).
+   other exit is `EVIDENCE_COLLECTION_FAILED`. → `CAP-DOCS-contract-evidence#evidence-report` (MUST).
 4. A collected test counts as evidence unless it carries a `skip` mark or an `xfail` mark with no condition
    argument, decided from the mark's form and never from an evaluated condition; every `skipif` and every `xfail`
    with a condition counts and is flagged `conditional`. Excluded tests stay in the index with their reason. Skips called inside a test body are invisible
-   to collection and count. → CAP-DOCS-contract-evidence (planned) rule "Counted tests" (MUST).
+   to collection and count. → `CAP-DOCS-contract-evidence#counted-tests` (MUST).
 5. Rule IDs in the index are canonical: a marker written with a document alias resolves to the current document ID
    through the same resolution `devkit docs resolve` uses, whatever rename policy `SPEC-capability-rule-ids`
    settles.

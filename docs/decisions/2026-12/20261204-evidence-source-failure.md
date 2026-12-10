@@ -46,7 +46,7 @@ code with a fix (agent driver).
 1. IF a source's command cannot start, exits other than `0`, writes no readable index of the contract index
    format, or writes a rule ID that is invalid or does not resolve (each key listed with its code), THEN `devkit docs evidence` fails with `EVIDENCE_SOURCE_FAILED` (exit `2`) naming the source, carrying
    the last 40 lines of its output, with the source's `setup` hint as `[FIX]` when declared.
-   → CAP-DOCS-contract-evidence (planned) rule "Source failure" (MUST).
+   → `CAP-DOCS-contract-evidence#source-failure` (MUST).
 2. The first failing step stops the collection: the pytest collection first, then sources in declaration order.
 3. The repository's worktree setup also runs `just viewer install`, so a new worktree can run the viewer source
    where `spec-sync` and `reconcile-reviewer` collect evidence (user decision); Node and npm become preconditions of

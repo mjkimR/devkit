@@ -65,18 +65,16 @@ loads nothing for a suite without markers (unaffected-suite driver). It replaces
 option A' that an earlier Planning turn proposed.
 
 1. The plugin is the transport adapter `devkit_docs.adapters.pytest_plugin`, registered under pytest's `pytest11`
-   entry-point group as `devkit-contract` in `devkit-docs`. → CAP-DOCS-contract-evidence (planned) rule "Plugin"
-   (MUST).
+   entry-point group as `devkit-contract` in `devkit-docs`. → `CAP-DOCS-contract-evidence#plugin` (MUST).
 2. The plugin is active in every pytest run that loads it, with no ini condition; `-p no:devkit-contract` (or
-   `PYTEST_DISABLE_PLUGIN_AUTOLOAD`) is the only way to turn it off. → CAP-DOCS-contract-evidence (planned) rule
-   "Activation" (MUST).
+   `PYTEST_DISABLE_PLUGIN_AUTOLOAD`) is the only way to turn it off. → `CAP-DOCS-contract-evidence#activation` (MUST).
 3. It registers the `contract` marker and the `--contract-index` option in `pytest_configure`, imports nothing beyond
    pytest at load and loads the project and its document index only when a collected item carries the marker; a run
-   without markers reads no project file. → CAP-DOCS-contract-evidence (planned) rule "Activation" (MUST).
+   without markers reads no project file. → `CAP-DOCS-contract-evidence#activation` (MUST).
 4. An invalid or unresolved marker is reported as a collection error of the item's module carrying the code, the
    node ID and the argument; the run exits non-zero and the module's tests do not run. Serially no test runs; under
    `pytest-xdist` other modules may still run, since stopping the whole distributed run would depend on xdist
-   internals. → CAP-DOCS-contract-evidence (planned) rule "Validation at collection" (MUST).
+   internals. → `CAP-DOCS-contract-evidence#validation-at-collection` (MUST).
 5. The project is the devkit project containing pytest's `rootpath`, found the way `devkit docs` commands find it
    from the working directory. An argument that does not resolve fails with the shared resolution's own code:
    `DOCS_ID_UNRESOLVED` or `DOCS_ID_DUPLICATE` for its document part, `DOCS_RULE_UNRESOLVED` or
@@ -84,8 +82,8 @@ option A' that an earlier Planning turn proposed.
    document, so every marker there fails with `DOCS_ID_UNRESOLVED`; there is no separate code. A project lookup that
    raises (for example `DEVKIT_ROOT_NESTED`) is a collection error of the marked module carrying that code. Every
    collection error of the plugin names the opt-out `-p no:devkit-contract` as the fix when `contract` is the
-   project's own marker. → CAP-DOCS-contract-evidence (planned) rules "Validation at collection" and "Opt-out"
-   (MUST).
+   project's own marker.
+   → `CAP-DOCS-contract-evidence#validation-at-collection` and `CAP-DOCS-contract-evidence#opt-out` (MUST).
 6. The plugin calls a use case of the new `devkit_docs.features.evidence` feature to validate markers; the feature
    depends on `devkit_docs.features.documents` and `devkit_dist.features.project`. → `ARCH-05-2-components` 1.1.
 7. No configuration sets `required_plugins`: activation no longer needs it, and `--strict-markers` already makes a
@@ -106,7 +104,7 @@ option A' that an earlier Planning turn proposed.
     registered; `devkit docs evidence` recognizes that pytest usage error and reports `EVIDENCE_PLUGIN_DISABLED`
     (exit `2`), whose `[ACTION]` says the project turned the contract plugin off and so has no contract evidence. It
     never forces `-p devkit-contract`, which would re-enable validation of the project's own marker.
-    → CAP-DOCS-contract-evidence (planned) rule "Evidence report" (MUST).
+    → `CAP-DOCS-contract-evidence#evidence-report` (MUST).
 
 ## 5. Consequences
 

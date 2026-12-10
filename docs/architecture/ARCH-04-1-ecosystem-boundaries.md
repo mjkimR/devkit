@@ -80,7 +80,7 @@ flowchart BT
 | **Human Interaction Requests** (`gate:*`, `choose`) | `devkit-agt` | Declares gate locations and question formats. |
 | **Branch Naming** (`plan-<slug>`, `dev-<slug>`) | `devkit-agt` | Enforces naming per activity; checks local/remote duplicates. |
 | **Problem & Resolution** | `devkit-agt` | Records structured problems; halts execution on unresolvable blockers. |
-| **Extension Hooks** (`attach_check`, `hygiene`, `post_finish`) | `devkit-agt` (contracts); `devkit-spec` (providers) | Validates Unit-to-branch binding; flags stale rejected proposals. |
+| **Extension Hooks** (`attach_check`, `hygiene`, `post_finish`) | `devkit-agt` (contracts; `worktree-stale` hygiene provider); `devkit-docs` (`docs-adr-traces`, `docs-remarks` hygiene providers); `devkit-spec` (`attach_check`, `post_finish`, and `spec-planned-rules`, `spec-rejected-proposals` hygiene providers) | Checks SDD completion readiness before integration; cleans up after `devkit worktree finish`; notes rejected proposals awaiting cleanup and capability rules whose planned or partial marker needs attention. |
 
 ---
 

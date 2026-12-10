@@ -62,7 +62,9 @@ Supersedes in part `ADR-configuration-language-and-rendering`: "the independent 
 - Positive: one guidance variant; the spec bundle's 9 templated files become plain Markdown; the cloud-parametrized
   tests go.
 - Negative: each consumer's receipt changes once at its next pin bump; `devkit sync --locked` reports
-  `RECEIPT_STALE` until the plain sync that a pin bump already needs is committed.
+  `RECEIPT_STALE` until the plain sync that a pin bump already needs is committed; personal render evidence is stale
+  (`CONFIG_LOCAL_RENDER_STALE`) until that sync, and an `[execution]` table saved in `.devkit/config.local.toml` is
+  refused like any unknown local key until the owner deletes it.
 - Risk: a later strictness cleanup could drop the tolerated key and break consumers whose receipts still carry it;
   a test guards it.
 - Follow-up: dropping the tolerance is a separate change, triggered when every consumer receipt has been rewritten;

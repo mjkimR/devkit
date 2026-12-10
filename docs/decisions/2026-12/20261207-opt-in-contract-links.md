@@ -59,7 +59,7 @@ proves (first driver) and remove the audits that made links mandatory (third dri
    as `status=`. `covered`, `uncovered` and `--uncovered` keep their counted-test meaning.
 3. **Area summary**: `devkit docs evidence` counts the four statuses per capability `area` of the whole selection, in
    text as one `[EVIDENCE_AREA: ...]` line per area before the summary and in JSON as `summary.areas`.
-   → CAP-DOCS-contract-evidence (planned) rule "Area summary" (MUST).
+   → `CAP-DOCS-contract-evidence#area-summary` (MUST).
 4. **Selection**: `--status` accepts `linked`, `unlinked`, `planned` and `partial`. `implemented`, `unverified` and
    `review` are `ARGUMENT_INVALID` before any collection, the `[FIX]` naming `linked`, `unlinked` or that `review` is
    retired. → CAP-DOCS-contract-evidence (planned) rule "Status selection by link" (MUST).

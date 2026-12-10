@@ -60,21 +60,21 @@ every run and report (second driver), and needs no configuration change (third d
 3. **Escalated warning**: when the project's warning filters (`filterwarnings = error`, `-W error`) turn that warning
    into an error, the plugin catches it and reports the argument as a strict collection error of its module, since an
    uncaught exception in the collection hook aborts the whole session with an internal error (exit `3`),
-   `devkit docs evidence` included. → CAP-DOCS-contract-evidence (planned) rule "Escalated warning" (MUST).
+   `devkit docs evidence` included. → `CAP-DOCS-contract-evidence#escalated-warning` (MUST).
 4. **Project lookup**: while strict validation is off and no index is requested, a failing project lookup is one
-   warning per collecting process naming its code, and no argument is validated. → CAP-DOCS-contract-evidence (planned) rule
-   "Project lookup warning" (MUST).
+   warning per collecting process naming its code, and no argument is validated.
+   → `CAP-DOCS-contract-evidence#project-lookup-warning` (MUST).
 5. **Strict on request**: with `--contract-strict` or `contract_strict = true`, the plugin fails collection with the
-   codes and form `ADR-contract-marker-plugin` clauses 4 and 5 define. → CAP-DOCS-contract-evidence (planned) rule
-   "Strict validation" (MUST).
+   codes and form `ADR-contract-marker-plugin` clauses 4 and 5 define.
+   → `CAP-DOCS-contract-evidence#strict-validation` (MUST).
 6. **Index**: with `--contract-index` and strict validation off, the plugin issues no warning, so no warning filter
    can stop the evidence collection; the `--contract-index` object gains `invalid`, the list of invalid or unresolved arguments with `node`,
-   `argument`, `code` and `message`; a valid argument of the same marker keeps its link. → CAP-DOCS-contract-evidence
-   (planned) rule "Invalid arguments in the index" (MUST).
+   `argument`, `code` and `message`; a valid argument of the same marker keeps its link.
+   → `CAP-DOCS-contract-evidence#invalid-arguments-in-the-index` (MUST).
 7. **Evidence report**: `devkit docs evidence` passes no strict option, reports each invalid argument of the index as
    the warning `EVIDENCE_MARKER_INVALID` and still produces the report. A project that sets `contract_strict = true`
-   in its own configuration gets `EVIDENCE_COLLECTION_FAILED` on an invalid marker, as today. → CAP-DOCS-contract-evidence
-   (planned) rule "Invalid marker notice" (MUST).
+   in its own configuration gets `EVIDENCE_COLLECTION_FAILED` on an invalid marker, as today.
+   → `CAP-DOCS-contract-evidence#invalid-marker-notice` (MUST).
 8. **Configuration**: no package or root `pyproject.toml` and no CI workflow changes;
    `packages/devkit-dist/pyproject.toml` keeps declaring the marker for runs without `devkit-docs`. This repository
    adds no strict opt-in, by the user's decision: a broken marker warns in its local, `build-verify` and CI runs and

@@ -49,7 +49,12 @@ Capabilities and architecture documents state the lasting rules; the ADR records
 - Write one list item per clause, as a declarative sentence without an RFC 2119 keyword.
 - End a clause that a capability or architecture document restates with its trace: the backticked ID, the section or
   rule that holds it and the keyword that document uses: "Exports write UTF-8. → `CAP-<AREA>-<slug>#<rule-slug>` (MUST)."
-- If a proposal plans a restating document that does not exist yet, name its ID as plain text followed by "(planned)"; replace it with the backticked trace once the document exists and restates the clause.
+- If a proposal drafts the restating rule in an existing document, write the document's backticked ID followed by the
+  draft's bold name: "Exports write UTF-8. → `CAP-<AREA>-<slug>` the **UTF-8 exports** draft (MUST)." Replace it with
+  the rule's backticked trace once the rule is written.
+- If a proposal plans a restating document that does not exist yet, name its ID as plain text followed by "(planned)";
+  replace it with the backticked trace once the document exists and restates the clause. Mark no trace "(planned)"
+  whose document exists.
 - Leave the trace off a clause that no document restates; it records rationale or context only.
 - If the restating document and the ADR differ, follow the restating document; the trace records where and how
   strongly the decision was restated.

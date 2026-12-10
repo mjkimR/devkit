@@ -8,7 +8,7 @@ target: the spec-sync skill (Rule drafts step) and capability-writing
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-09
 ---
 
@@ -46,3 +46,5 @@ created_at: 2026-12-09
 git diff --stat docs/capabilities/delivery/: CAP-DLV-delivery-workflows.md 33 lines changed for one added rule,
 most of them renumbered rule lines.
 ```
+
+- **Disposition**: dev-docs-guidance-hygiene (`packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/instructions/capability-writing.md`): Rule IDs now says a new rule is appended at the end of its section's numbered list unless the change requires another position; no renumbering command was added; verified by `devkit sync` projection and `devkit rules check`.

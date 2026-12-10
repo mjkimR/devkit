@@ -57,7 +57,7 @@ Supersedes in part `ADR-external-evidence-sources`: decisions 1 and 2, so a sour
    for any rule and is reported as an invalid key is, a warning `EVIDENCE_MARKER_INVALID` with the code
    `EVIDENCE_SOURCE_OUT_OF_SCOPE` (`ADR-warning-source-keys`); the invariant that it never counts is what keeps a
    skip sound, whatever level that warning has.
-   → CAP-DOCS-contract-evidence (planned) rule "Source scope enforcement" (MUST).
+   → `CAP-DOCS-contract-evidence#source-scope-enforcement` (MUST).
 4. The pytest collection keeps no scope: it always runs, as `ADR-collected-rule-evidence` decides.
 5. This repository scopes the `viewer` source to `CAP-VIEW-repository-viewer`.
 
