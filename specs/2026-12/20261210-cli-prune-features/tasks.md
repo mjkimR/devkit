@@ -18,7 +18,7 @@ plan: PLAN-cli-prune-features
   - _Depends-On: none_
   - _Exit-Check: just test devkit packages/devkit/tests/unit/features/workflow packages/devkit/tests/integration/features/workflow_
 - [x] [T-03] Remove `devkit exec logs`; the lifecycle tests read the log evidence paths from `status` and `wait`
-  - **_Boundary**: `packages/devkit/src/devkit_agt/features/isolated_execution/`, `packages/devkit/tests/unit/features/isolated_execution/`, `packages/devkit/tests/e2e/features/isolated_execution/`, `docs/capabilities/harness/CAP-HARN-isolated-execution.md`, `docs/development/reference/exec.md`
+  - **_Boundary**: `packages/devkit/src/devkit_agt/features/isolated_execution/`, `packages/devkit/tests/unit/features/isolated_execution/`, `packages/devkit/tests/e2e/features/isolated_execution/`, `docs/capabilities/harness/CAP-HARN-isolated-execution.md`, `docs/development/reference/exec.md`, `packages/devkit/README.md`
   - _Requirements: AC-03_
   - _Depends-On: none_
   - _Exit-Check: just test devkit packages/devkit/tests/unit/features/isolated_execution packages/devkit/tests/e2e/features/isolated_execution_

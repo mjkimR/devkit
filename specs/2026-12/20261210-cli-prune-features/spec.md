@@ -2,7 +2,7 @@
 id: SPEC-cli-prune-features
 title: 'Prune feature CLI leaves: rules context, workflow checks, exec logs, docs area, docs supersession, adaptive show/return'
 summary: Remove unused or duplicated leaf commands across devkit-agt, devkit-docs and devkit-adaptive, folding docs supersession into docs refs and adaptive assignment show/return into list/verify.
-status: in-progress
+status: completed
 created: 2026-12-10
 related_capabilities: [CAP-GOV-rules-engine, CAP-DLV-cli-and-output, CAP-DLV-workflow-definitions, CAP-HARN-isolated-execution, CAP-HARN-command-mount, CAP-DOCS-document-lookup, CAP-DOCS-document-model, CAP-DLV-adaptive-assignments, CAP-DLV-adaptive-development]
 related_usecases: [UC-find-the-right-documents]

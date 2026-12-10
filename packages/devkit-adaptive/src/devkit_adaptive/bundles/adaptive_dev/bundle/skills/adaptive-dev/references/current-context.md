@@ -11,7 +11,7 @@
 
 On resume, run `uv run devkit adaptive assignment list` beside reading current context.
 In a new context every `open` assignment is interrupted; no earlier agent still runs.
-For each ID inspect `worktree_state`, `commits`, `dirty` and `attention`, read its goal, stop condition, commit grant, governing documents and checks from its item in `uv run devkit adaptive assignment list --format json`, then record a return from retained state with `uv run devkit adaptive assignment verify <id> --status <status>`, dispatch it again or close it as abandoned.
+For each ID inspect `worktree_state`, `commits`, `dirty` and `attention`, read its goal, stop condition, commit grant, governing documents and checks from its item in `uv run devkit adaptive assignment list --format json`, then record a return from retained state with `uv run devkit adaptive assignment verify <id> --status <status>` (only while its worktree is present), dispatch it again or close it as abandoned.
 Before pausing, name outstanding assignment IDs and next recovery actions in current context; the ledger holds their scope, base and checks.
 An ID absent from the ledger is stale context.
 

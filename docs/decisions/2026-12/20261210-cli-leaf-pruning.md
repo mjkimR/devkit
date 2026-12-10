@@ -92,7 +92,7 @@ Supersedes in part `ADR-viewer-area-status-data-path`: the clauses that the view
 - **Negative / Risks**: an agent can no longer read changed-file hunks through `rules context`; it reads the diff
   with Git instead. `exec logs --tail` is gone; an agent reads the log files at the paths `exec status` and
   `exec wait` return. The assignment event history that `show` printed has no command view; the ledger still records
-  every event, and no guidance reads the history. An agent can no longer print an area's rollup on the command line;
+  every event, and no guidance reads the history. A return can no longer be recorded for an assignment whose worktree is missing, since `verify --status` verifies at once and needs the worktree; such an assignment is dispatched again or closed. An agent can no longer print an area's rollup on the command line;
   it reads the area in the repository viewer or joins `list --area` and `refs` itself. Callers outside this repository that invoke a removed command fail
   with Click's usage error.
 - **Follow-ups**: when a caller needs one of the lost views (hunk context, a log tail, the event history or the area

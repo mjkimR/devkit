@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-cli-prune-features
-status: pending
+status: resolved
 targets:
   - file: docs/architecture/ARCH-05-1-containers.md
     resolution: modified
@@ -124,7 +124,7 @@ No target holds a `[planned]` rule or a `status: planned` document that this cha
 
 ## Remaining outside the write scope
 
-- Viewer code comments still name `devkit docs area`:
+- Viewer code comments still name `devkit docs area` (outside the granted scope):
   `packages/devkit-viewer/src/devkit_viewer/features/browse/usecases/area.py:51`,
   `packages/devkit-viewer/src/devkit_viewer/features/browse/http/server.py:13`,
   `packages/devkit-viewer/frontend/src/api/repository.ts:68`,
@@ -135,3 +135,10 @@ No target holds a `[planned]` rule or a `status: planned` document that this cha
 `devkit spec entrypoints derive` reports `missing=0` and 590 candidates, the cross product of every task boundary
 with every target. None was applied: the change removes commands and adds no new doorway file, and the entrypoints
 that named deleted files (`rules/usecases/context.py`, `evidence/cli/area.py`) were removed from their documents.
+
+## Reconcile check fixes
+
+reconcile-check-01 finding 1: `OPS-assignment-attention-routing` (worktree-missing row and the closing paragraph),
+the adaptive-dev `current-context.md` resume step and `ADR-cli-leaf-pruning` §5 now state that no return can be
+recorded while an assignment's worktree is missing. Finding 2: `packages/devkit/README.md` (Host-granted, T-03
+boundary) drops `logs <id> --tail 100` and points to the `log` path that `status` and `wait` return.
