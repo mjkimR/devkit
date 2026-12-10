@@ -231,7 +231,7 @@ def test_dry_run_and_check_list_pending_seeds_without_writing(
     assert runner.invoke(cli, ["sync", "--workspace-root", str(target)]).exit_code == 0
     (target / "docs/README.md").write_text("edited\n")
     assert runner.invoke(cli, ["sync", "--workspace-root", str(target), "--check"]).exit_code == 0
-    listed = json.loads(runner.invoke(cli, ["list", "--workspace-root", str(target)]).output)
+    listed = json.loads(runner.invoke(cli, ["status", "--bundles", "--workspace-root", str(target)]).output)
     assert {"bundle": "sdd", "id": "docs-readme", "path": "docs/README.md"} in listed["seeded"]
 
 

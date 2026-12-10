@@ -27,7 +27,6 @@ LAZY_IMPORT_AREAS = {
     "project": {"base", "advisory"},
     "search": {"base", "advisory"},
     "host": {"base", "adapters", "project", "advisory"},
-    "shared": {"base", "adapters", "project", "advisory"},
     "distribution": {"base", "adapters", "project", "search", "host", "advisory"},
     "bundles.advisory": set(),
     "bundles.git_commits": set(),
@@ -62,7 +61,7 @@ def modules(area: str) -> list[Path]:
         area.replace(".", "/")
         if area.startswith("bundles.")
         else f"features/{area}"
-        if area in {"project", "distribution", "host", "shared", "search"}
+        if area in {"project", "distribution", "host", "search"}
         else area
     )
     return [p for p in sorted((SRC / rel).rglob("*.py")) if "tests" not in p.relative_to(SRC).parts]

@@ -1296,7 +1296,7 @@
     },
     ".agents/skills/spec-orchestrate/SKILL.md": {
       "mode": 420,
-      "sha256": "70e69ab1c883983f8b56267b57aceb7f9ce8272cd4c95c330bc07fd631e575bc"
+      "sha256": "eb80d0f8704aacedf400b096d79ac2301b34b32f07a1efa28930cda014683a58"
     },
     ".agents/skills/spec-orchestrate/agents/openai.yaml": {
       "mode": 420,
@@ -1652,7 +1652,7 @@
     },
     ".claude/skills/spec-orchestrate/SKILL.md": {
       "mode": 420,
-      "sha256": "9ab18579ce2410b677059fa4160c493f9388c0400adcf6a5fb80215dcf64a6f0"
+      "sha256": "0a2ea6d6d7be5b1b5deff006acbd9953c1566c8f5fd3aea3bc239594c2f90059"
     },
     ".claude/skills/spec-orchestrate/references/git-operator-dispatch.md": {
       "mode": 420,
@@ -2080,7 +2080,7 @@
     },
     ".devkit/managed/devkit/instructions/consumption.md": {
       "mode": 420,
-      "sha256": "0977a54b7203429fb2b22776c9652f322d2a226bf1ad3eebe4a3b502a9fba97c"
+      "sha256": "ee7920bee71e858c266586acd878a0e0b393d34f012f20051a3cf0fe8fd45827"
     },
     ".devkit/managed/devkit/instructions/content-snapshot.md": {
       "mode": 420,
@@ -2568,7 +2568,7 @@
     },
     ".devkit/managed/spec/skills/spec-orchestrate/SKILL.md": {
       "mode": 420,
-      "sha256": "70e69ab1c883983f8b56267b57aceb7f9ce8272cd4c95c330bc07fd631e575bc"
+      "sha256": "eb80d0f8704aacedf400b096d79ac2301b34b32f07a1efa28930cda014683a58"
     },
     ".devkit/managed/spec/skills/spec-orchestrate/references/git-operator-dispatch.md": {
       "mode": 420,

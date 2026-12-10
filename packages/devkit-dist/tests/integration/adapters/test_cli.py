@@ -292,14 +292,13 @@ def test_version_lives_only_on_the_root_group() -> None:
         result = runner.invoke(root_cli, [group, "--version"])
         assert result.exit_code == 2 and "No such option" in result.output
     names = set(root_cli.list_commands(click.Context(root_cli)))
-    assert {"sync", "status", "list", "override", "bundle", "host"} <= names
+    assert {"sync", "status", "override", "bundle", "host"} <= names
 
 
 def test_internal_commands_are_callable_but_not_discovered_and_archive_cli_is_removed() -> None:
     runner = CliRunner()
     root = runner.invoke(root_cli, ["--help"])
-    assert root.exit_code == 0 and "  recover " not in root.stdout
-    assert runner.invoke(root_cli, ["recover", "--help"]).exit_code == 0
+    assert root.exit_code == 0
     host = runner.invoke(root_cli, ["host", "--help"])
     assert "  hook " not in host.stdout
     assert runner.invoke(root_cli, ["host", "hook", "--help"]).exit_code == 0

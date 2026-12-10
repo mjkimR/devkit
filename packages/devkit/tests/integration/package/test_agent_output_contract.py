@@ -339,7 +339,6 @@ READ_ONLY = (
     "gate status",
     "worktree status",
     "generated list",
-    "host status",
 )
 SENTINEL = re.compile(r"^\[([A-Z][A-Z0-9_]*)(?:: (.*))?\]$")
 ADVISORY_NAMES = {"ERROR", "WARN", "WARNING", "NOTICE", "INFO", "ACTION", "WHEN", "TARGET", "FIX", "REPORT", "DETAIL"}

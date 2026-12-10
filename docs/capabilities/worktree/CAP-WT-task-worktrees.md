@@ -170,7 +170,7 @@ The source lives in `packages/devkit/src/devkit_agt/features/worktree/`, laid ou
 per code, are listed in the [reference](../../development/reference/worktree.md#error-codes). The package MUST NOT
 import another area: `start` runs `devkit sync --locked` as a subprocess (`python -m devkit_dist sync --locked`).
 The feature runs `gh` through one hardened runner, whose environment is cleared of `GH_REPO` and `GIT_DIR`-style
-overrides and isolated from global Git configuration (the integration and maintenance-history features use it too);
+overrides and isolated from global Git configuration (the integration feature uses it too);
 the stale-branch report bounds each call to 60 seconds, and callers and tests can pass another `Runner`. Other
 features reuse two readers: `branch_marker` (one marker through `git config --local`) in devkit-spec and
 `invalid_policy_keys` (the integration keys of a parsed configuration) in the integration feature.

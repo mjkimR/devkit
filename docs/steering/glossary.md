@@ -69,7 +69,6 @@ For proposal/spec identity and the difference between membership, prerequisite a
 | **Segment** | The execution span during which a Unit is bound to a single workflow definition; reset upon workflow handoff. | `CAP-DLV-workflow-orchestration` |  |  |
 | **Gate** | A workflow stage that pauses for an explicit human or automated decision. | `CAP-DLV-workflow-definitions` |  |  |
 | **Envelope** | A structured YAML file recording the findings, questions, problems, or resolution of a workflow stage. | `CAP-DLV-workflow-envelopes` |  |  |
-| **Shared artifact** | Immutable expiring report content shared by exact generation reference; excludes scope coordination and approval authority. | `CAP-COLL-shared-artifacts` | shared state, coordination record | `devkit_dist.features.shared`, `Artifact` |
 | **Task worktree** | An isolated Git worktree created on an activity branch (`plan-<slug>`, `dev-<slug>`) for parallel task execution. | `CAP-WT-task-worktrees` |  |  |
 | **Task wave** | A numbered group of tasks verified together within one spec. The independently scheduled activity owns the worktree shared by its waves. | `CAP-DLV-spec-bundles` |  | `## Wave N`, `_Depends-On:` |
 | **Source feedback** | Explicit FB IDs whose observations and received scope an authorized task addresses; recorded in the proposal/spec body or session agreement. Excludes unrelated observations captured during the task. | `ADR-feedback-lifecycle-ledger` |  | `Source feedback`, `FB-<name>` |
@@ -91,7 +90,5 @@ For proposal/spec identity and the difference between membership, prerequisite a
 | **Host hook** | Mechanized execution resource registering an installed service at a native host event (`kind = "hook"`). | `CAP-HOST-lifecycle-observation` |  | `kind = "hook"` |
 | **Scoped CLI integration** | The Host-authorized `devkit integration prepare` and `integrate` commands that land committed work through the local or pull-request route after revalidating policy, readiness, source identity and cleanup scope. | `CAP-INT-mcp-services` |  | `devkit integration` |
 
-| **Playbook run** | One bounded maintenance playbook execution, independent of its report or publication. | `CAP-DLV-maintenance-history` | bare run | `run_id`, `playbook` |
-| **Run record** | Canonical maintenance evidence, outcome and local publication metadata; excludes report bytes. | `CAP-DLV-maintenance-history` | receipt, artifact | `record.json` |
-| **Publication destination** | Credential-free repository and dedicated history branch selected for run publication. | `CAP-DLV-maintenance-history` | bare destination | `destination`, `repository`, `branch` |
-| **Source SHA** | HEAD commit inspected at intake; excludes content trees and history commit SHAs. | `CAP-DLV-maintenance-history` | revision | `source_sha` |
+| **Publication destination** | The explicitly user-selected and authorized place a weekly report is published to; excludes the local report and its companion record. | `CAP-DLV-weekly-report` | bare destination | `destination` |
+| **Source SHA** | The commit a report, review or acceptance is bound to; excludes content tree hashes. | `CAP-DLV-weekly-report` | revision | `source_sha` |

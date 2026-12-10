@@ -2,11 +2,8 @@
 id: CAP-COLL-shared-artifacts
 title: Immutable Shared Artifacts
 summary: "Immutable seven-day Markdown artifacts share exact report references across linked worktrees through the devkit shared CLI, with public adapter registration and conformance checks."
-status: active
+status: retired
 area: collaboration
-entrypoints:
-  - packages/devkit-dist/src/devkit_dist/features/shared
-  - packages/devkit-dist/tests/integration/features/shared/test_shared.py
 created: 2026-10-21
 updated: 2026-10-21
 ---

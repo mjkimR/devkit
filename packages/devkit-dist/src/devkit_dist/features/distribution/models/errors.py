@@ -188,11 +188,11 @@ class LockHeldError(DistributionError, CoreLockHeldError):
 
 
 class PendingTransactionError(DistributionError):
-    """An interrupted synchronization left its journal; ``devkit recover`` rolls it back."""
+    """An interrupted synchronization left its journal; ``devkit sync --recover`` rolls it back."""
 
     code = "TRANSACTION_PENDING"
     actor = Actor.TOOL
-    fix = devkit_command("recover")
+    fix = devkit_command("sync --recover")
     target_files = (".devkit/transient/sync-journal.json",)
 
 

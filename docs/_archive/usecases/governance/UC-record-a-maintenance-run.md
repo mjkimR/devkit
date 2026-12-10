@@ -5,11 +5,8 @@ summary: "A maintenance agent freezes inspected content and report evidence, the
 area: governance
 primary_actor: AI coding agent
 supporting_actors: [human approver, GitHub]
-status: active
+status: retired
 capabilities: [CAP-DLV-maintenance-history]
-entrypoints:
-  - packages/devkit/src/devkit_agt/features/maintenance_history/cli.py
-  - packages/devkit/src/devkit_agt/features/maintenance_history/usecases/operations.py
 ---
 
 # [UC-record-a-maintenance-run] Record a maintenance run

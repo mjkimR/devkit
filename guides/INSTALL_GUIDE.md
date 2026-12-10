@@ -130,8 +130,10 @@ uv run python -c "import yaml; assert hasattr(yaml, 'CSafeLoader'), 'PyYAML LibY
     unknown key (`CONFIG_INVALID`, or `CONFIG_LOCAL_KEY_FORBIDDEN` in the local file);
   - delete the `devkit` server entry from `.mcp.json`, `.codex/config.toml` or `.agents/mcp_config.json` and keep every
     other entry.
-
-  Use `devkit shared put|get|list` for shared artifacts.
+- When upgrading, list bundles with `devkit status --bundles`, read host hook reports in `devkit status` and roll back
+  an interrupted sync with `devkit sync --recover`; the shared store and maintenance run record commands are gone.
+  A leftover `[shared]` or `[maintenance]` table in `.devkit/config.toml` is ignored with a
+  `CONFIG_TABLE_DEPRECATED` notice; delete it.
 - `devkit-docs` (installed with `devkit-spec` or `devkit-adaptive`) brings the pytest plugin `devkit-contract`, which
   every pytest run of that environment loads and which validates `@pytest.mark.contract` markers as capability rule
   IDs. An invalid marker now warns and its test still runs; `--contract-strict` (or the ini option

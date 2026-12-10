@@ -3,13 +3,10 @@ id: CAP-DLV-maintenance-history
 title: Maintenance run history
 summary: "Captures immutable maintenance evidence and publishes authorized atomic history commits on a dedicated GitHub branch, with inspected retries and append-only integration amendments."
 area: delivery
-status: active
+status: retired
 usecases:
   - UC-record-a-maintenance-run
   - UC-find-the-latest-maintenance-run
-entrypoints:
-  - packages/devkit/src/devkit_agt/features/maintenance_history/cli.py
-  - packages/devkit/src/devkit_agt/features/maintenance_history/usecases/operations.py
 ---
 
 # [CAP-DLV-maintenance-history] Maintenance run history

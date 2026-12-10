@@ -40,7 +40,7 @@ sequenceDiagram
     CLI-->>Dev: [SYNC: create=N update=N remove=N seed=N dry_run=yes|no]
 ```
 
-If an error or process termination occurs midway, `devkit recover` reads `.devkit/transient/` to roll back modified files to their previous clean baseline.
+If an error or process termination occurs midway, the next `devkit sync` stops with `TRANSACTION_PENDING`, and an explicit `devkit sync --recover` reads `.devkit/transient/` to roll back modified files to their previous clean baseline.
 
 ---
 

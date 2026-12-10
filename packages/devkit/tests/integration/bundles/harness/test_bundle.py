@@ -81,7 +81,7 @@ def test_a_fresh_sync_deploys_harness_without_an_auto_selected_notice(tmp_path: 
     notices = [notice for notice in payload["notices"] if notice["code"] == "BUNDLE_AUTO_SELECTED"]
     assert not any("harness" in notice["message"] for notice in notices)
     assert all(notice["code"] != "HARNESS_ENGINE_MISSING" for notice in payload["notices"])
-    listed = json.loads(CliRunner().invoke(cli, ["list", "-w", str(tmp_path)]).stdout)["installed"]
+    listed = json.loads(CliRunner().invoke(cli, ["status", "--bundles", "-w", str(tmp_path)]).stdout)["installed"]
     entry = next(item for item in listed if item["bundle"] == "harness")
     assert (entry["package"], entry["builtin"], entry["auto_select"], entry["default_preset"]) == (
         "devkit-agt",

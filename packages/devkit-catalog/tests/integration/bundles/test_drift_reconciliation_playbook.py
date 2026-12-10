@@ -6,7 +6,7 @@ from distsupport.guidance import assert_rule
 
 PLAYBOOKS = bundle_reader(Path(__file__).parents[3] / "src/devkit_catalog/maintenance/bundle/playbooks")
 
-# The revision recheck each default playbook keeps on its own, without history.
+# The revision recheck each default maintenance playbook keeps before it reports.
 REVISION_RECHECK = {
     "weekly-report.md": ("captured sha",),
     "drift-reconciliation.md": ("recheck head and dirty paths",),
@@ -15,17 +15,11 @@ REVISION_RECHECK = {
 }
 
 
-@pytest.mark.contract(
-    "CAP-DLV-maintenance-history#opt-in-composition", "CAP-DLV-maintenance-history#independent-defaults"
-)
 @pytest.mark.parametrize("relative", sorted(REVISION_RECHECK))
-def test_default_playbooks_are_independent_of_history_availability(relative: str) -> None:
+def test_default_playbooks_recheck_the_revision_and_keep_their_outcomes(relative: str) -> None:
     raw = PLAYBOOKS.raw(relative)
     text = PLAYBOOKS.text(relative)
-    # Installing history must not add probes, lifecycle commands, offers or completion gates.
-    assert "maintenance history" not in text
-    assert "history run" not in text
-    assert "History completion" not in text
+    assert "devkit maintenance" not in text
     assert_rule(raw, *REVISION_RECHECK[relative])
     assert len(raw.encode()) <= 12288
     if relative in ("review-refactor/SKILL.md", "performance-pass/SKILL.md"):

@@ -415,7 +415,10 @@ def test_status_reports_every_dimension(
     result = CliRunner().invoke(cli, ["status", "-w", str(target)])
     assert result.exit_code == 1 and json.loads(result.stdout)["pending_journal"] is True
     fixes = {error["code"]: error["advisory"].get("fix") for error in json.loads(result.stdout)["errors"]}
-    assert fixes["TRANSACTION_PENDING"] == "uv run devkit recover" and fixes["NOT_SYNCHRONIZED"] == "uv run devkit sync"
+    assert (
+        fixes["TRANSACTION_PENDING"] == "uv run devkit sync --recover"
+        and fixes["NOT_SYNCHRONIZED"] == "uv run devkit sync"
+    )
     assert result.stderr == ""
 
 

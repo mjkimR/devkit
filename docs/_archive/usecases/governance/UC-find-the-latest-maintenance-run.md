@@ -5,11 +5,8 @@ summary: "A maintenance agent finds prior run outcomes and reads published evide
 area: governance
 primary_actor: AI coding agent
 supporting_actors: [GitHub]
-status: active
+status: retired
 capabilities: [CAP-DLV-maintenance-history]
-entrypoints:
-  - packages/devkit/src/devkit_agt/features/maintenance_history/cli.py
-  - packages/devkit/src/devkit_agt/features/maintenance_history/usecases/operations.py
 ---
 
 # [UC-find-the-latest-maintenance-run] Find the latest maintenance run

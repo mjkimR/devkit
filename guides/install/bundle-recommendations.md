@@ -11,11 +11,11 @@ approves.
 ## 1. See what is available
 
 ```bash
-uv run devkit list
+uv run devkit status --bundles
 ```
 
-`devkit list` prints every installed bundle with its presets, default preset and selection state. Bundles from
-`devkit-catalog` appear only once that package is installed (see
+`devkit status --bundles` prints every installed bundle with its presets, default preset and selection state.
+Bundles from `devkit-catalog` appear only once that package is installed (see
 [Installation Guide, step 3](../INSTALL_GUIDE.md#step-3-package-sources)); install it only when a bundle you
 recommend comes from it.
 

@@ -2,7 +2,7 @@
 id: SPEC-cli-prune-dist
 title: 'Prune devkit-dist CLI: maintenance history, shared, host status, list, recover'
 summary: Remove the unused maintenance history and shared features with a deprecated pass-through for their config tables, drop host status, fold devkit list into status --bundles and recover into sync --recover.
-status: planned
+status: in-progress
 created: 2026-12-10
 related_capabilities:
   - CAP-DLV-maintenance-history

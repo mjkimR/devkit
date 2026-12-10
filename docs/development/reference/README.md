@@ -19,10 +19,8 @@ distribution that ships the module (`ARCH-05-1-containers`).
 | `devkit_agt.features.integration` | `devkit-agt` | [Integration](integration.md) | `CAP-INT-mcp-services` |
 | `devkit_agt.features.generated` | `devkit-agt` | [Generated](generated.md) | `CAP-GEN-tracked-artifacts` |
 | `devkit_dist.features.search` | `devkit-dist` | [Search](search.md) | `CAP-SRCH-document-search` |
-| `devkit_dist.features.shared` | `devkit-dist` | [Shared artifacts](shared.md) | `CAP-COLL-shared-artifacts` |
 | `devkit_agt.features.compact` | `devkit-agt` | [Compact](compact.md) | `CAP-CMP-bounded-execution` |
 | `devkit_agt.features.isolated_execution` | `devkit-agt` | [Exec](exec.md) | `CAP-HARN-isolated-execution` |
-| `devkit_agt.features.maintenance_history` | `devkit-agt` | [Maintenance history](maintenance-history.md) | `CAP-DLV-maintenance-history` |
 | `devkit_docs` | `devkit-docs` | [devkit-docs README](../../../packages/devkit-docs/README.md) | `CAP-DOCS-document-model`, `CAP-DOCS-docs-bundle`, `CAP-DOCS-document-lookup`, `CAP-DOCS-contract-evidence` |
 | `devkit_spec` | `devkit-spec` | [devkit-spec README](../../../packages/devkit-spec/README.md) | `CAP-HARN-command-mount`, `CAP-DLV-delivery-workflows` |
 | `devkit_viewer` | `devkit-viewer` | [Viewer](viewer.md) | `CAP-VIEW-repository-viewer` |

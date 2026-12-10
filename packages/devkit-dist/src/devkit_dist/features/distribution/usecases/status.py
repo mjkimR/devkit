@@ -1,4 +1,4 @@
-"""``devkit status`` and ``devkit list``: read-only reports of the installed state.
+"""``devkit status`` and ``devkit status --bundles``: read-only reports of the installed state.
 
 Nothing here writes project files (it only takes the shared project lock).
 ``devkit status`` reads the receipt, the configuration and the disk once and
@@ -61,6 +61,7 @@ from devkit_dist.features.distribution.usecases.sync import (
     tool_identity,
 )
 from devkit_dist.features.host import HostError, InspectHost
+from devkit_dist.features.project import deprecated_table_notices
 from devkit_dist.features.project.repositories.receipt import (
     AssetRecord,
     FileRecord,
@@ -146,7 +147,8 @@ class ProjectStatus:
 
     ``notices``: warnings that change no exit code (an installed package the project does not deploy failed to load,
     an unsupported ``[presentation] language`` resolved to ``en``, deployed rule, gate or workflow assets that no
-    installed engine runs, override drift under ``override_drift = "warn"``).
+    installed engine runs, override drift under ``override_drift = "warn"``), and the ``CONFIG_TABLE_DEPRECATED``
+    notice of each deprecated configuration table.
     """
 
     # Whether a receipt exists; without one every other entry describes an empty installation.
@@ -433,6 +435,7 @@ def get_project_status(root: Path, installed: list[InstalledBundle]) -> ProjectS
                 *drift_warnings,
                 *warnings,
                 *language_notices(root),
+                *deprecated_table_notices(root),
                 *engine_notices(receipt.asset_records if receipt else ()),
                 *status_check_notices(root),
             ],
@@ -466,9 +469,10 @@ class InstalledEntry:
 
 @dataclass(frozen=True)
 class ProjectListing:
-    """``devkit list``: installed bundles, and what the receipt records as synchronized.
+    """``devkit status --bundles``: installed bundles, and what the receipt records as synchronized.
 
-    ``notices``: a warning per installed package the project does not deploy that failed to load.
+    ``notices``: a warning per installed package the project does not deploy that failed to load, then a
+    ``CONFIG_TABLE_DEPRECATED`` notice per deprecated configuration table.
     """
 
     installed: list[InstalledEntry]
@@ -488,15 +492,16 @@ class ProjectListing:
 
 
 def get_project_listing(root: Path, installed: list[InstalledBundle]) -> ProjectListing:
-    """``devkit list``: installed bundles with their selection state, and what the receipt records."""
+    """``devkit status --bundles``: installed bundles with their selection state, and what the receipt records."""
     root = require_project_dir(root)
     with project_lock(root, shared=True):
         # Like ``devkit status``, a listing does not check the recorded paths on disk: a symlinked managed file is
         # reported by ``devkit status`` and refused by ``devkit sync``, never a reason to fail a read-only listing.
         receipt = read_receipt(root, check_disk=False)
         config = read_config(root)
+        deprecated = deprecated_table_notices(root)
     selected = effective_selection(installed, config, receipt)
-    notices = unusable_notices(installed, selected)
+    notices = [*unusable_notices(installed, selected), *deprecated]
     entries = [
         InstalledEntry(item, selected.get(item.bundle.name), item.bundle.name in config.opted_out) for item in installed
     ]

@@ -166,11 +166,30 @@ def test_mcp_is_an_ordinary_unknown_command() -> None:
 
 
 @pytest.mark.usefixtures("no_plugins")
+@pytest.mark.parametrize(
+    ("args", "name"),
+    [
+        (["maintenance", "history", "list"], "maintenance"),  # SPEC-cli-prune-dist AC-01
+        (["shared", "list"], "shared"),  # AC-02
+        (["list"], "list"),  # AC-06
+        (["recover"], "recover"),  # AC-07
+    ],
+)
+def test_removed_commands_are_ordinary_unknown_commands(args: list[str], name: str) -> None:
+    # SPEC-cli-prune-dist: no stand-in answers a removed name; click reports its usage error.
+    assert name not in root.COMMANDS and name not in root.HARNESS_COMMANDS
+    result = CliRunner().invoke(root.cli, args)
+    assert result.exit_code == 2 and result.stdout == ""
+    assert f"No such command '{name}'" in result.stderr
+    assert "HARNESS_COMMAND_UNAVAILABLE" not in result.stderr
+
+
+@pytest.mark.usefixtures("no_plugins")
 def test_the_harness_names_are_never_listed_and_other_names_stay_usage_errors() -> None:
     listing = CliRunner().invoke(root.cli, ["--help"])
     assert listing.exit_code == 0
     listed = {line.split()[0] for line in listing.stdout.split("Commands:")[1].splitlines() if line.strip()}
-    assert listed == set(root.COMMANDS) - {"recover"}
+    assert listed == set(root.COMMANDS)
     unknown = CliRunner().invoke(root.cli, ["no-such-command"])
     assert unknown.exit_code == 2 and "No such command" in unknown.stderr
     assert "HARNESS_COMMAND_UNAVAILABLE" not in unknown.stderr

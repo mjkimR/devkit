@@ -6,11 +6,14 @@ import json
 import os
 import subprocess
 import sys
+from collections.abc import Iterator
+from contextlib import contextmanager
 from importlib.metadata import EntryPoint
 from pathlib import Path
 
 import pytest
 from click.testing import CliRunner
+from devkit_core.base.errors import ArgumentError
 from devkit_dist.base.errors import ReceiptError
 from devkit_dist.cli import cli
 from devkit_dist.features.distribution.models.errors import BundleError, ReceiptStaleError, UnsafeWorkspaceError
@@ -272,17 +275,34 @@ def test_hook_cli_failures_are_advisory_native_json(raw: str) -> None:
     assert "HOST_HOOK_DISPATCH_FAILED" in result.stderr
 
 
-def test_cli_status_and_missing_handler(
+def _discovers(monkeypatch: pytest.MonkeyPatch, bundle: InstalledBundle) -> None:
+    @contextmanager
+    def found() -> Iterator[list[InstalledBundle]]:
+        yield [bundle]
+
+    monkeypatch.setattr("devkit_dist.features.distribution.usecases.commands.discover_bundles", found)
+
+
+def test_devkit_status_reports_the_hooks_and_inspect_host_the_missing_handler(
     project: Path, bundle: InstalledBundle, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    """SPEC-cli-prune-dist AC-05: ``devkit status`` lists the hooks under host_hooks and their errors under errors."""
     deploy(project, bundle)
-    args = ["host", "status", "-w", str(project), "--format", "json"]
+    _discovers(monkeypatch, bundle)
+    args = ["status", "-w", str(project)]
     result = CliRunner().invoke(cli, args)
-    assert result.exit_code == 0 and json.loads(result.stdout)["ok"]
-    monkeypatch.setattr("devkit_dist.features.host.usecases.runner.metadata.entry_points", lambda **kw: [])
+    assert result.exit_code == 0, result.output
+    report = json.loads(result.stdout)
+    assert [(item["asset"], item["state"]) for item in report["host_hooks"]] == [(KEY, "ok")]
+    (project / CONFIG).unlink()
     result = CliRunner().invoke(cli, args)
     assert result.exit_code == 1
-    assert json.loads(result.stdout)["errors"][0]["code"] == "HOST_HOOK_DISPATCH_FAILED"
+    report = json.loads(result.stdout)
+    assert [(item["asset"], item["state"]) for item in report["host_hooks"]] == [(KEY, "invalid")]
+    assert "HOST_HOOK_MISSING" in {error["code"] for error in report["errors"]}
+    deploy(project, bundle)
+    monkeypatch.setattr("devkit_dist.features.host.usecases.runner.metadata.entry_points", lambda **kw: [])
+    assert InspectHost().execute(project).errors[0].code == "HOST_HOOK_DISPATCH_FAILED"
 
 
 @pytest.mark.parametrize(
@@ -363,7 +383,7 @@ def test_changed_override_handler_requires_sync(project: Path, bundle: Installed
     assert not (project / ".devkit/transient/host/codex/sample/trace.json").exists()
 
 
-def test_import_output_is_discarded_before_status_json(
+def test_import_output_is_discarded_before_native_json(
     project: Path, bundle: InstalledBundle, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     deploy(project, bundle)
@@ -373,21 +393,33 @@ def test_import_output_is_discarded_before_status_json(
         return lambda _event: HookResponse()
 
     monkeypatch.setattr(EntryPoint, "load", noisy_load)
+    assert InspectHost().execute(project).errors == []
+    result = CliRunner().invoke(
+        cli, ["host", "hook", "--host", "codex", "--asset", KEY], input=json.dumps(event(project))
+    )
+    assert result.exit_code == 0 and json.loads(result.stdout) == {}, result.output
+    assert "accidental import output" not in result.output
+
+
+def test_host_status_is_an_ordinary_unknown_command(project: Path) -> None:
+    """SPEC-cli-prune-dist AC-05: ``devkit host status`` is gone; click answers with its usage error."""
     result = CliRunner().invoke(cli, ["host", "status", "-w", str(project), "--format", "json"])
-    assert result.exit_code == 0 and json.loads(result.stdout)["ok"]
+    assert result.exit_code == 2 and result.stdout == ""
+    assert "No such command 'status'" in result.stderr
 
 
-def test_status_has_no_host_option_and_refuses_a_directory_outside_any_project(project: Path, tmp_path: Path) -> None:
-    """SPEC-remove-unused-cli-options AC-04: ``--host`` is an unknown option; status inspects the supported host."""
-    bad = CliRunner().invoke(cli, ["host", "status", "--host", "codex", "-w", str(project), "--format", "json"])
-    assert bad.exit_code == 2 and "No such option '--host'" in bad.stderr
-    plain = CliRunner().invoke(cli, ["host", "status", "-w", str(project), "--format", "json"])
-    assert plain.exit_code == 0 and json.loads(plain.stdout)["host"] == "codex"
+def test_inspect_host_refuses_a_directory_outside_any_project(tmp_path: Path) -> None:
     outside = tmp_path / "outside"
     outside.mkdir()
-    refused = CliRunner().invoke(cli, ["host", "status", "-w", str(outside), "--format", "json"])
-    assert refused.exit_code == 2
-    assert json.loads(refused.stdout)["error"]["advisory"]["target_files"] == ["--workspace-root"]
+    with pytest.raises(ArgumentError) as caught:
+        InspectHost().execute(outside)
+    assert list(caught.value.target_files) == ["--workspace-root"]
+
+
+def test_dispatch_fix_names_devkit_status() -> None:
+    """SPEC-cli-prune-dist AC-05: the fix that named ``devkit host status`` names ``devkit status``."""
+    fix = HookDispatchError("x").fix or ""
+    assert "uv run devkit status" in fix and "host status" not in fix
 
 
 def test_dispatch_fix_does_not_contradict_the_warning_directive() -> None:

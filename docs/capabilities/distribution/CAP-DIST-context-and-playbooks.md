@@ -62,7 +62,7 @@ otherwise the command fails with `ARGUMENT_INVALID` targeting `--for` (exit `2`)
   sync only when that reports `RECEIPT_STALE`. Bodies are never returned; see `CAP-DIST-sync-and-transactions`.
 - A bundle the receipt does not record is `SELECTION_INVALID` targeting `BUNDLE_NAME`, with the synchronized bundles
   as `[DETAIL]`. Only on this error path are the installed packages discovered: the fix is `uv run devkit add
-  <bundle>` for an installed bundle with a default preset, else `uv run devkit list` (a typo, or a bundle whose preset
+  <bundle>` for an installed bundle with a default preset, else `uv run devkit status --bundles` (a typo, or a bundle whose preset
   has to be named).
 - `documents`: always present, `[]` when the bundle declares no context document directory
   (`context_documents` in `bundle.toml`, `CAP-DIST-manifest-spec`) or the directory is absent
@@ -266,8 +266,8 @@ partial results. Existing transaction, lock, unsafe-path and configuration advis
 
 | Condition | Code | Action |
 | --- | --- | --- |
-| Malformed selector | `ARGUMENT_INVALID` | Correct `<bundle>/<playbook>`; target `PLAYBOOK_ID`; fix `uv run devkit list` |
-| Absent synchronized bundle or playbook (unknown, wrong kind or unselected, and no effective header declares the alias) | `SELECTION_INVALID` | Inspect `uv run devkit list` and explicit bundle/preset selection; target `PLAYBOOK_ID` |
+| Malformed selector | `ARGUMENT_INVALID` | Correct `<bundle>/<playbook>`; target `PLAYBOOK_ID`; fix `uv run devkit status --bundles` |
+| Absent synchronized bundle or playbook (unknown, wrong kind or unselected, and no effective header declares the alias) | `SELECTION_INVALID` | Inspect `uv run devkit status --bundles` and explicit bundle/preset selection; target `PLAYBOOK_ID` |
 | Alias declared by more than one effective playbook header of the bundle | `PLAYBOOK_ALIAS_AMBIGUOUS` | Name the playbook by its exact asset ID, or keep the alias on one playbook; target the declaring playbooks |
 | No receipt, missing effective entrypoint or modified managed content | `NOT_SYNCHRONIZED` | `devkit sync` |
 | Stale/missing personal-render evidence, including unrelated assets | `CONFIG_LOCAL_RENDER_STALE` | `devkit sync --locked`, which changes no committed file; a plain `devkit sync` only when it reports `RECEIPT_STALE` |

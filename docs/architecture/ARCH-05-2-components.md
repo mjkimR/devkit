@@ -28,7 +28,7 @@ graph TD
     Docs["devkit_docs.features: documents, document rules, contract evidence and rule status, volatile remarks"]
     Spec["devkit_spec.features: SDD"]
     Viewer["devkit_viewer.features: local viewer"]
-    Dist["devkit_dist.features: distribution, project, search, host, shared"]
+    Dist["devkit_dist.features: distribution, project, search, host"]
     Core["devkit_core: base contracts and core primitives"]
     Advisory["devkit.advisory: protocol"]
     Toolkit["devkit_cli: agent-first command boundary"]
@@ -203,7 +203,7 @@ e2e combinations; individual packages need no duplicate installation suites.
 | **`devkit_dist.features.project`** | Project configuration and receipts. | Internal library |
 | **`devkit.advisory`** | Standard library advisory protocol and error base classes. | `AdvisoryError`, `ArgumentError`, `ExitCode` |
 | **`devkit_cli`** | The agent-first command boundary of `ARCH-08-1-agent-output` for any click command; `devkit_dist.adapters.cli` binds it to devkit (`CAP-CLI-agent-cli-toolkit`). | `Boundary`, `LazyGroup`, `echo_json`, `echo_notices` |
-| **`devkit_dist.features.distribution`** (dist) | Bundle manifest validation, source snapshot/refresh, transaction engine, skill/subagent projection, configuration and receipt writing. | `sync`, `add`, `remove`, `list`, `status`, `bundle snapshot`, `bundle refresh` |
+| **`devkit_dist.features.distribution`** (dist) | Bundle manifest validation, source snapshot/refresh, transaction engine, skill/subagent projection, configuration and receipt writing. | `sync` (with `--recover`), `add`, `remove`, `status` (with `--bundles`), `bundle snapshot`, `bundle refresh` |
 | **`devkit_agt.features.rules`** (agt) | Deterministic static invariant checking, autofix, and convergence recheck. | `rules check`, `rules fix`, `rules phases` |
 | **`devkit_agt.features.workflow`** (agt) | Multi-stage delivery procedures, stage evaluation, decision envelopes. | `workflow next`, `workflow envelope` |
 | **`devkit_agt.features.worktree`** (agt) | Activity branch management and task worktree lifecycle. | `worktree start`, `worktree finish` |
@@ -215,10 +215,9 @@ e2e combinations; individual packages need no duplicate installation suites.
 | **`devkit_docs.features.remarks`** (docs) | The volatile remark store outside the document index: remark files, anchor digests, signals and the `docs-remarks` hygiene extension (`CAP-DOCS-volatile-remarks`); feature edges `devkit_dist.features.project` and `devkit_docs.features.documents`, and `evidence` reads it through the public `remarks.usecases.area` for `docs area --with-remarks` (`ADR-volatile-remark-store`). | `docs remarks add`, `docs remarks list`, `docs remarks renew` |
 | **`devkit_spec.features`** (spec) | Proposals, delivery, scope, worker inspection, wave validation, policy, entrypoints and lifecycle rules. | `spec new`, `spec proposal`, `spec policy`, `spec entrypoints`, `spec scope`, `spec worker`, `spec wave check` |
 | **`devkit_dist.features.search`** (dist) | Lexical (BM25), dense (embeddings), and hybrid document retrieval. | Library API |
-| **`devkit_dist.features.host`** (dist) | Host environment discovery and lifecycle event hook dispatch. | `host status` |
+| **`devkit_dist.features.host`** (dist) | Host environment discovery and lifecycle event hook dispatch; `devkit status` reads its hook inspection. | `host hook` (hidden), `InspectHost` |
 | **`devkit_agt.features.integration`** (agt) | Approval-bound integration through Host-authorized CLI operations. | `integration` |
 | **`devkit_agt.features.generated`** (agt) | Tracking and deterministic regeneration of machine-generated files. | `generated check`, `generated regen` |
-| **`devkit_agt.features.maintenance_history`** (agt) | Maintenance run records captured locally and durable history published only with explicit authority. | `maintenance history init`, `maintenance history start`, `maintenance history finish`, `maintenance history publish`, `maintenance history update`, `maintenance history list`, `maintenance history get` |
 | **`devkit_agt.features.isolated_execution`** (agt) | Native commands at fixed commits in isolated background checkouts, with persistent inspection and explicit recovery. | `exec start`, `exec list`, `exec status`, `exec logs`, `exec wait`, `exec cancel`, `exec clean` |
 
 The document wheel owns `devkit_docs/bundles/docs/bundle/`. Its auto-selected docs bundle carries shared

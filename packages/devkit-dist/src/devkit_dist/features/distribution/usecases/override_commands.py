@@ -86,12 +86,14 @@ def _find(installed: list[InstalledBundle], bundle_name: str, asset_id: str) -> 
         if bundle_name in unusable:
             raise unusable[bundle_name]
         raise SelectionError(
-            f"bundle is not installed: {bundle_name}", fix=devkit_command("list"), target_files=["SELECTOR"]
+            f"bundle is not installed: {bundle_name}", fix=devkit_command("status --bundles"), target_files=["SELECTOR"]
         )
     asset = item.bundle.asset(asset_id)
     if asset is None:
         raise SelectionError(
-            f"asset not found in {bundle_name}: {asset_id}", fix=devkit_command("list"), target_files=["SELECTOR"]
+            f"asset not found in {bundle_name}: {asset_id}",
+            fix=devkit_command("status --bundles"),
+            target_files=["SELECTOR"],
         )
     return item, asset
 
@@ -150,7 +152,7 @@ def _require_overridable(root: Path, installed: list[InstalledBundle], item: Ins
         raise SelectionError(
             f"asset {name}:{asset.id} is not part of the selected presets: {', '.join(selection[name])}",
             *(commands if len(commands) > 2 else ()),
-            fix=commands[0] if len(commands) <= 2 else devkit_command("list"),
+            fix=commands[0] if len(commands) <= 2 else devkit_command("status --bundles"),
             target_files=["SELECTOR"],
         )
     if asset.seeded:

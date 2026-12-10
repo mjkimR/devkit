@@ -4,7 +4,7 @@ Canonical semantics: `CAP-HOST-lifecycle-observation`.
 
 | Command | Result |
 | --- | --- |
-| `devkit host status [-w DIR] [--format json]` | Read-only installation, handler and last observer status of the supported host (`codex`); exit 0 or 1 for findings, 2 when inspection cannot run, including a directory without `.devkit/` (`ARGUMENT_INVALID`) |
+| `devkit status [-w DIR]` | `host_hooks`: one entry per receipt-recorded registration (`asset`, `event`, `state`, `last_received`), checked without loading handlers; problems under `errors` (exit 1) |
 | `devkit host hook --host codex --asset BUNDLE:ID [-w DIR]` | Native event JSON on stdin, native JSON response on stdout; advisory failures return `{}` and exit 0 |
 | `devkit bundle plan SOURCE --agent codex` | Managed files and `host_hooks` registrations, without writing |
 | `devkit sync --dry-run` | Preview shared-file and managed-file writes |
@@ -22,7 +22,7 @@ native CLI boundary turns them into warning responses. See the overview for the 
 | `HOST_CONFIG_INVALID` | Correct the shared JSON configuration and sync |
 | `HOST_HOOK_CONFLICT` | Review local changes, restore the receipt-recorded groups, preserve foreign entries, then sync |
 | `HOST_HOOK_MISSING` | Sync to restore an absent whole host file |
-| `HOST_HOOK_DISPATCH_FAILED` | Inspect host status and correct the source/handler/environment problem it reports |
+| `HOST_HOOK_DISPATCH_FAILED` | Read the hook's stderr warning or the `errors` of `devkit status`, and correct the source/handler/environment problem it reports |
 
 Malformed bundle sources are surfaced as `BUNDLE_INVALID` by bundle validation; unsafe deployment paths follow
 distribution's existing path advisory contract. A valid installation is not proof that Codex has enabled or trusted

@@ -7,7 +7,7 @@ from .configuration import config
 from .context import context
 from .overrides import override
 from .playbooks import playbook
-from .selection import add, list_resources, recover, remove, status, sync
+from .selection import add, remove, status, sync
 
 COMMANDS: tuple[click.Command, ...] = (
     context,
@@ -16,9 +16,7 @@ COMMANDS: tuple[click.Command, ...] = (
     sync,
     add,
     remove,
-    list_resources,
     status,
     config,
-    recover,
     override,
 )

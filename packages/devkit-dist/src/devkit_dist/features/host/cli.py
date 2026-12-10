@@ -1,4 +1,7 @@
-"""Host commands; the hook subcommand's stdout follows the native protocol."""
+"""Host commands: the hidden ``hook`` subcommand, whose stdout follows the native protocol.
+
+``devkit status`` reports the installed hooks (``host_hooks``); this group only dispatches native events.
+"""
 
 from __future__ import annotations
 
@@ -10,20 +13,14 @@ import click
 from devkit.advisory import AdvisoryError, Level
 
 from devkit_dist.adapters.cli import (
-    FORMAT_OPTION,
-    boundary,
     echo_json,
     echo_notices,
-    is_json,
-    report_exit_code,
     resolve_root,
     utf8_output,
     workspace_option,
 )
 from devkit_dist.features.host.models.errors import HookDispatchError
-from devkit_dist.features.host.models.hooks import SUPPORTED_HOSTS
 from devkit_dist.features.host.usecases.runner import DispatchHostHook
-from devkit_dist.features.host.usecases.status import InspectHost
 from devkit_dist.features.project.usecases.workspace import find_project_root
 
 MAX_EVENT_BYTES = 1024 * 1024
@@ -31,29 +28,7 @@ MAX_EVENT_BYTES = 1024 * 1024
 
 @click.group()
 def cli() -> None:
-    """Host adapters: inspect lifecycle hooks and dispatch native host events to services."""
-
-
-@cli.command()
-@workspace_option()
-@FORMAT_OPTION
-@boundary
-def status(workspace_root: str | None, output_format: str) -> None:
-    """Inspect installed hooks and metadata-only observations; trust and permissions remain host-owned."""
-    report = InspectHost().execute(resolve_root(workspace_root), SUPPORTED_HOSTS[0])
-    if is_json(output_format):
-        echo_json(report.to_dict())
-    else:
-        click.echo(
-            f"[HOST_STATUS: {report.host} hooks={len(report.hooks)} ok={'yes' if not report.errors else 'no'} trust=unknown]"
-        )
-        for item in report.hooks:
-            received = item["last_received"]
-            click.echo(
-                f"[HOST_HOOK: {item['asset']} event={item['event']} state={item['state']} observed={'yes' if received else 'no'}]"
-            )
-        echo_notices(report.errors)
-    sys.exit(report_exit_code(report.errors))
+    """Host adapters: dispatch native host lifecycle events to services; `devkit status` reports the hooks."""
 
 
 @cli.command(hidden=True)

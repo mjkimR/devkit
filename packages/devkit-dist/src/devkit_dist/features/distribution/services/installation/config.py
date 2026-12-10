@@ -49,6 +49,7 @@ from devkit_dist.features.distribution.services.installation.discovery import In
 from devkit_dist.features.distribution.services.installation.transaction import project_lock, replace_file
 from devkit_dist.features.distribution.services.subagents import parse_subagents
 from devkit_dist.features.project import (
+    DEPRECATED_TABLES,
     PLAYBOOK_KEYS,
     PLAYBOOK_LIMIT_MAX,
     PLAYBOOK_LIMIT_MIN,
@@ -71,18 +72,19 @@ SCHEMA = 1
 _BARE_LF = re.compile(r"(?<!\r)\n")
 # Reserved for the engines of devkit-agt and passed through unread, so a configuration reads the same with or
 # without them: ``rules`` (``devkit_agt.features.rules``: phase overrides), ``workflow`` (``devkit_agt.features.workflow``: layout, approvals),
-# ``gates`` (``devkit_agt.features.gate``: gate settings), ``worktree`` (``devkit_agt.features.worktree``), ``integration``
-# (``devkit_agt.features.integration``) and ``maintenance`` (``devkit_agt.features.maintenance_history``). Their
-# commented templates come from the ``devkit.config_tables`` entry points.
-RESERVED_TABLES = ("rules", "workflow", "gates", "worktree", "integration", "maintenance")
+# ``gates`` (``devkit_agt.features.gate``: gate settings), ``worktree`` (``devkit_agt.features.worktree``) and
+# ``integration`` (``devkit_agt.features.integration``). Their commented templates come from the
+# ``devkit.config_tables`` entry points.
+RESERVED_TABLES = ("rules", "workflow", "gates", "worktree", "integration")
 # ``[tool.<name>]`` tables belong to whichever tool ``<name>`` is and are passed through unread, like ``[tool.*]`` in
-# ``pyproject.toml``; every other top-level key is rejected so typos are caught.
+# ``pyproject.toml``; the ``DEPRECATED_TABLES`` of removed features are accepted, never read, and reported with
+# ``CONFIG_TABLE_DEPRECATED``; every other top-level key is rejected so typos are caught.
 FIELDS = frozenset(
     {
         "schema",
         "development",
         "presentation",
-        "shared",
+        *DEPRECATED_TABLES,
         "agents",
         "presets",
         "playbooks",
@@ -122,7 +124,7 @@ TEMPLATE_SECTIONS = (
         ),
         '[presets] selects bundles: <bundle> = "<preset>", an array of presets, or "all"; `devkit add` and'
         " `devkit remove` edit it. A bundle that declares auto_select deploys its default preset without an entry;"
-        " <bundle> = false opts it out. `devkit list` shows every installed bundle, its presets and its selection.",
+        " <bundle> = false opts it out. `devkit status --bundles` shows every installed bundle, its presets and its selection.",
     ),
     TemplateSection(
         "Update policy: how devkit sync takes upstream changes.",
@@ -410,7 +412,7 @@ def resolve_selection(
             raise SelectionError(
                 f"bundle is not installed: {name}",
                 "Or install the content package that ships it, then run `uv sync`",
-                fix=devkit_command("list"),
+                fix=devkit_command("status --bundles"),
                 target_files=[target],
             )
 
@@ -423,7 +425,7 @@ def resolve_selection(
                 raise bundle.preset_error(
                     f"{name}: the bundle declares no default preset; name one of: {', '.join(bundle.preset_names)}",
                     command=choice,
-                    fix=devkit_command("list"),
+                    fix=devkit_command("status --bundles"),
                     target=target,
                 )
             presets = [default if preset == DEFAULT_PRESET else preset for preset in presets] or [default]
@@ -432,7 +434,7 @@ def resolve_selection(
             raise bundle.preset_error(
                 f"{name}: unknown preset {unknown[0]}; available: {', '.join(bundle.preset_names)}",
                 command=choice,
-                fix=devkit_command("list"),
+                fix=devkit_command("status --bundles"),
                 target=target,
             )
         bundle.select(presets)
@@ -646,24 +648,6 @@ def _templates() -> tuple[list[ToolTemplate], list[ToolTemplate], list[AdvisoryE
     )
     reserved.insert(
         0,
-        ToolTemplate(
-            "shared",
-            (
-                TemplateTable(
-                    (
-                        TemplateKey(
-                            "adapter",
-                            "local",
-                            "Installed immutable artifact adapter; DEVKIT_SHARED_ADAPTER overrides this key",
-                        ),
-                    )
-                ),
-            ),
-            "devkit-dist",
-        ),
-    )
-    reserved.insert(
-        1,
         ToolTemplate(
             "subagents",
             (

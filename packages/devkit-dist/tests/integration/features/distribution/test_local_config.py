@@ -513,3 +513,70 @@ def test_config_show_has_no_execution_field(tmp_path: Path) -> None:
     assert "execution_environment" not in shown
     assert "execution" not in shown["configuration"]
     assert not any(key.startswith("execution.") for key in shown["sources"])
+
+
+LEFTOVER_TABLES = '\n[maintenance]\nhistory_branch = "devkit/history"\n\n[shared]\nadapter = 7\nnested = { a = 1 }\n'
+
+
+def _codes(payload: dict) -> list[tuple[str, list[str], str]]:
+    return [
+        (notice["code"], notice["advisory"]["target_files"], notice["message"])
+        for notice in payload["notices"]
+        if notice["code"] == "CONFIG_TABLE_DEPRECATED"
+    ]
+
+
+def _exits(root: Path) -> list[int]:
+    runner = CliRunner()
+    return [
+        runner.invoke(cli, args).exit_code
+        for args in (
+            ["config", "show", "--format", "json", "-w", str(root)],
+            ["status", "-w", str(root)],
+            ["status", "--bundles", "-w", str(root)],
+            ["sync", "--check", "--format", "json", "-w", str(root)],
+            ["config", "show", "--strict", "-w", str(root)],
+            ["sync", "--check", "--strict", "-w", str(root)],
+        )
+    ]
+
+
+def test_leftover_maintenance_and_shared_tables_are_a_deprecated_pass_through(fixture) -> None:
+    """SPEC-cli-prune-dist AC-03: accepted, never read, one CONFIG_TABLE_DEPRECATED notice per table and file."""
+    root, _item = fixture
+    before = _exits(root)
+    assert before == [0, 0, 0, 0, 0, 0]
+    config = root / ".devkit/config.toml"
+    config.write_text(config.read_text() + LEFTOVER_TABLES)
+    local(root, '[shared]\nadapter = "Not A Slug"\n')
+    assert _exits(root) == before
+    expected = [
+        ("CONFIG_TABLE_DEPRECATED", [".devkit/config.toml"], "[maintenance]"),
+        ("CONFIG_TABLE_DEPRECATED", [".devkit/config.toml"], "[shared]"),
+        ("CONFIG_TABLE_DEPRECATED", [LOCAL_CONFIG_PATH], "[shared]"),
+    ]
+    runner = CliRunner()
+    shown = json.loads(runner.invoke(cli, ["config", "show", "--format", "json", "-w", str(root)]).stdout)
+    status = json.loads(runner.invoke(cli, ["status", "-w", str(root)]).stdout)
+    listing = json.loads(runner.invoke(cli, ["status", "--bundles", "-w", str(root)]).stdout)
+    checked = json.loads(runner.invoke(cli, ["sync", "--check", "--format", "json", "-w", str(root)]).stdout)
+    for payload in (shown, status, listing, checked):
+        found = _codes(payload)
+        assert [(code, targets) for code, targets, _ in found] == [(code, targets) for code, targets, _ in expected]
+        assert all(table in message for (_, _, message), (_, _, table) in zip(found, expected, strict=True))
+        assert all(error["code"] != "CONFIG_INVALID" for error in payload.get("errors", []))
+    notice = next(item for item in shown["notices"] if item["code"] == "CONFIG_TABLE_DEPRECATED")
+    assert notice["level"] == "NOTICE"
+    assert notice["advisory"]["fix"] == "Remove the [maintenance] table from .devkit/config.toml"
+    assert not {"maintenance", "shared"} & shown["configuration"].keys()
+    assert not any(key.split(".")[0] in {"maintenance", "shared"} for key in shown["sources"])
+    text = runner.invoke(cli, ["sync", "--check", "-w", str(root)])
+    assert text.stderr.count("(CONFIG_TABLE_DEPRECATED)") == 3
+
+
+def test_a_local_maintenance_table_stays_forbidden(tmp_path: Path) -> None:
+    """SPEC-cli-prune-dist: the local overlay accepts only the [shared] table it accepted before."""
+    root = _bare_project(tmp_path, local="[maintenance]\nenabled = true\n")
+    result = CliRunner().invoke(cli, ["config", "show", "-w", str(root)])
+    assert result.exit_code == 2, result.output
+    assert json.loads(result.stdout)["error"]["code"] == "CONFIG_LOCAL_KEY_FORBIDDEN"

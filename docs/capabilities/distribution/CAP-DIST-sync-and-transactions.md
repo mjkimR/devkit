@@ -142,7 +142,8 @@ devkit = false                          # opt out of an auto-selected bundle
 ```
 
 - **Top-level keys**: `schema`, `agents`, `presets`, `playbooks`, `rules`, `workflow`, `gates`, `worktree`,
-  `integration`, `maintenance`, `guidance_block`, `override_drift`, `bundles`, `tool`, `execution`, `presentation`, `shared`, `subagents`, `development`; anything else is `CONFIG_INVALID`. The list is
+  `integration`, `guidance_block`, `override_drift`, `bundles`, `tool`, `execution`, `presentation`, `subagents`, `development`,
+  plus the deprecated `maintenance` and `shared` tables ([below](#deprecated-configuration-tables)); anything else is `CONFIG_INVALID`. The list is
   the same whether or not `devkit-agt` is installed, so a configuration reads the same in both installations and
   typos are still caught.
 - **`schema`**: optional; `1` is the only version. `devkit add` writes it when it creates the file.
@@ -159,8 +160,8 @@ devkit = false                          # opt out of an auto-selected bundle
 - **`override_drift`**: `"warn"` (default) or `"block"`; see
   `CAP-DIST-workspace-ownership`.
 - **`[playbooks]`**: search defaults; see `CAP-DIST-context-and-playbooks`.
-- **`[rules]`, `[workflow]`, `[gates]`, `[worktree]`, `[integration]`, `[maintenance]`**: reserved names owned by `devkit_agt.features.rules`,
-  `devkit_agt.features.workflow`, `devkit_agt.features.gate`, `devkit_agt.features.worktree` `devkit_agt.features.integration` and `devkit_agt.features.maintenance_history` (`devkit-agt`); passed through
+- **`[rules]`, `[workflow]`, `[gates]`, `[worktree]`, `[integration]`**: reserved names owned by `devkit_agt.features.rules`,
+  `devkit_agt.features.workflow`, `devkit_agt.features.gate`, `devkit_agt.features.worktree` and `devkit_agt.features.integration` (`devkit-agt`); passed through
   untouched, never read by distribution.
 - **`[tool.<name>]`**: the extension namespace, as in `pyproject.toml`. A tool built on devkit keeps its own policy
   there and reads it itself; devkit only checks that `<name>` matches `[a-z][a-z0-9_-]*` and the value is a table,
@@ -254,11 +255,6 @@ spec = "core"
 # [gates.settings.message-nonempty]
 #   enabled = true  # boolean; false turns the gate off
 
-## Maintenance history destination inputs only.
-# [maintenance.history]
-#   repository = "owner/repo"  # example; string; credential-free owner/repo; defaults to origin
-#   branch = "maintenance-history"  # string; dedicated history branch; grants no publication authority
-
 ## Workflow approval gates: names come from workflow definitions; the gate below is an example.
 # [workflow.approvals]
 #   integration = "ask"  # ask | auto | off; approve integrating the change into the base
@@ -298,7 +294,6 @@ spec = "core"
   after a reserved top-level table, returning `list[devkit_dist.features.project.services.config_template.TemplateTable]` with paths below that table. devkit
   renders them after the project's tables and before tool tables, in entry-point name order and without an intro
   line. `devkit-agt` registers `gates` (one `[gates.settings.<id>]` table per built-in gate at its defaults),
-  `maintenance` (`[maintenance.history]` with `branch = "maintenance-history"`; `repository` is marked as an example),
   `workflow` (`[workflow.approvals]` with the gate name `integration` at `ask`,
   `[workflow.stages]` with `collect-feedback` at `on`: representative names, not a fixed schema) and `worktree`
   (`pull_request = "auto"`, `delete_branch = true`, `merge = "no-ff"`, `stale_after = "14d"`, no setup command;
@@ -403,8 +398,8 @@ Every mutating command follows these steps:
    `AGENTS.md` included, and `.devkit/config.toml` when a selection command creates or changes it; a dry run renders
    that edit and lists it without writing it).
 2. **Project lock**: `fcntl.flock` on `.devkit/transient/lock` (`devkit_core.core.locks.file_lock`, POSIX only). Writers
-   (`sync`, `add`, `remove`, `recover`, `override create|accept|remove`) take it exclusively and fail at once when it is held (`LOCK_HELD`,
-   `DEFER`). Readers (`get-context`, `playbook search`, `playbook get`, `status`, `list`, `override list|diff`, and `sync`, `add`
+   (`sync`, `sync --recover`, `add`, `remove`, `override create|accept|remove`) take it exclusively and fail at once when it is held (`LOCK_HELD`,
+   `DEFER`). Readers (`get-context`, `playbook search`, `playbook get`, `status`, `status --bundles`, `override list|diff`, and `sync`, `add`
    and `remove` under `--dry-run` or `--check`, which write nothing) share it and wait
    up to ten seconds for a writer; in a project without `.devkit/` they take no lock, so reading never creates it. A
    reader that gets `EROFS`, `EACCES` or `EPERM` creating or opening the lock (a read-only review sandbox) reads
@@ -424,13 +419,18 @@ Every mutating command follows these steps:
    `fchmod`ed, `fsync`ed and moved into place with `os.replace`); directory entries are `fsync`ed, deletions' too.
 5. **Directory pruning**: removing a managed or projected file removes the directories it leaves empty, up to its
    owned prefix (`.claude/skills/<id>/` goes, `.claude/skills/` stays). Seeded targets' directories are never
-   pruned by a committed sync. A rolled-back transaction (a failed write, or `devkit recover`) also removes the
+   pruned by a committed sync. A rolled-back transaction (a failed write, or `devkit sync --recover`) also removes the
    directories it created, seeded targets' included, once they are empty again; a directory that existed before
    it, or that holds anything else, stays.
-6. **Recovery**: a later `sync` that finds the journal stops with `TRANSACTION_PENDING` (fix: `devkit recover`).
-   `devkit recover` restores every recorded file whose content has not changed since; a later edit stops it with
-   `RECOVERY_BLOCKED` (`HALT`). The journal format is not versioned across devkit releases: a journal an earlier
-   devkit wrote (without `directories`) is `RECOVERY_BLOCKED` too, and its `[FIX]` says to run `devkit recover` with
+6. **Recovery**: a later `sync` that finds the journal stops with `TRANSACTION_PENDING` (fix:
+   `uv run devkit sync --recover`) and never rolls the journal back on its own.
+   `devkit sync --recover` restores every recorded file whose content has not changed since, prints
+   `[RECOVER: files=<n>]` (`{"recovered_files": <n>}` under `--format json`, `0` without a journal) and exits `0`;
+   it writes nothing else, so the user runs `devkit sync` afterwards. Combined with any other selection or mode flag
+   (`--agent`, `--no-agents`, `--preset`, `--no-save`, `--dry-run`, `--check`, `--locked`) it is `ARGUMENT_INVALID`
+   (exit `2`). A later edit stops it with
+   `RECOVERY_BLOCKED` (`HALT`), restoring nothing. The journal format is not versioned across devkit releases: a journal an earlier
+   devkit wrote (without `directories`) is `RECOVERY_BLOCKED` too, and its `[FIX]` says to run `sync --recover` with
    the version that wrote it, or to roll back by hand (write back the `before` of each listed file that equals its
    base64 `before` or `after`, deleting the file when `before` is null; a file that equals neither was edited after
    the sync, so decide which content to keep), delete the journal and run `devkit sync`.
@@ -554,6 +554,11 @@ retired `execution_environment` key. Every problem that fails
 `status` also fails `sync --check`. A new problem class is therefore detected by the sync planner; reporting it in
 `status` is optional. `devkit.status_checks` warnings are not part of readiness.
 
+`devkit status --bundles` prints the bundle listing instead of the status report: one JSON object with `installed`
+(installed bundles with their metadata, presets and selection state), `synchronized_assets`, `seeded`, `overrides`
+and `notices`. It exits `0`, or `1` under `--strict` when a package the project does not deploy fails to load
+(`BUNDLE_PACKAGE_INVALID` under `notices`). Hints that send the caller to the installed bundles name this command.
+
 A clone is restored in this order: `uv sync`, `uv run devkit sync --locked`, then `uv run devkit sync --check`.
 
 ### Bundle template inputs
@@ -579,9 +584,10 @@ commands restore their preliminary writes when planning fails.
 ### Checkout-local configuration
 
 `.devkit/config.local.toml` is an optional, ignored, regular TOML file. It accepts optional `schema = 1`,
-`[presentation] language`, `[shared] adapter`, the existing `[playbooks]` search settings, and scalar
-`[bundles.<bundle>.variables]` inputs. Shared configuration also accepts `presentation` and `shared`; artifact adapter
-defaults to `local`. The local file is not a secret store.
+`[presentation] language`, the existing `[playbooks]` search settings, scalar
+`[bundles.<bundle>.variables]` inputs and the deprecated `[shared]` table
+([below](#deprecated-configuration-tables)). Shared configuration also accepts `presentation`. The local file is not
+a secret store.
 
 Core `read_effective_config(root)` returns values and leaf-key source paths. Tables merge recursively; scalars and
 arrays replace whole values without type coercion. Array replacement is a merge primitive, not permission to use
@@ -641,12 +647,16 @@ inherited presentation defaults, regardless of which layer supplied them. Per-ke
 first, so a shared explicit `[bundles.response-style.variables] language = "auto"` wins over a local
 `[presentation] language = "ko"`. Templates still receive only `vars`. See `CAP-INT-mcp-services` and `CAP-DLV-proposal-planning` for approval boundaries.
 
-### Shared artifact adapter configuration
+### Deprecated configuration tables
 
-The built-in commented config template includes `[shared] adapter = "local"`. The table accepts only adapter,
-a lowercase adapter ID; both shared and checkout-local readers validate it. `DEVKIT_SHARED_ADAPTER` overrides
-this key only when the artifact service selects its adapter. It grants no filesystem or cloud mutation authority.
-`CAP-COLL-shared-artifacts` defines adapter selection, namespace comparison and explicit unavailable errors.
+`[maintenance]` and `[shared]` configured features devkit no longer ships (`ADR-prune-dist-cli-surface`). A leftover
+`[maintenance]` or `[shared]` table in `.devkit/config.toml`, or `[shared]` in `.devkit/config.local.toml`, of any
+shape is accepted and never read: no reader sees it, it is absent from the effective configuration and its
+`sources`, and it changes no exit code. `devkit config show`, `devkit status` (and `status --bundles`) and
+`devkit sync` each report one `CONFIG_TABLE_DEPRECATED` notice per present table per file, `.devkit/config.toml`
+first, naming the table and targeting the file; its fix is to remove the table. devkit never rewrites the file. A
+`[maintenance]` table in `.devkit/config.local.toml` stays `CONFIG_LOCAL_KEY_FORBIDDEN`. Neither table appears in the
+commented template or the template addition, and no `devkit.config_tables` entry point is looked up for them.
 
 
 ## Shared development approach
