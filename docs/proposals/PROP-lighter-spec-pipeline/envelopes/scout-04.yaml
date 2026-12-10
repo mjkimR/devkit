@@ -1,0 +1,25 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-10T11:52:09.774887Z'
+status: completed
+summary: 'Items 1, 2, 3, 6: 1 partly holds (177 of 351 recorded=0; collect-feedback exit needs an envelope); 2 holds but changed-only listing must keep open and waived findings; 3 no contradiction (self-check recorded as reconcile-check); 6 needs a superseding ADR, counter line has no consumer'
+findings:
+- issue: Feedback envelope required by the collect-feedback exit; engine reads the latest without freshness
+  evidence: packages/devkit/src/devkit_agt/features/workflow/services/evaluation/primitives.py:96; docs/capabilities/delivery/CAP-DLV-delivery-workflows.md:488
+  suggested_action: Keep the first envelope; later zero-observation runs record swept on the worker envelope
+  resolution: open
+- issue: Only the latest reconcile-check decides; repetition is guidance in Rule 15
+  evidence: docs/capabilities/delivery/CAP-DLV-delivery-workflows.md:179; packages/devkit/src/devkit_agt/features/workflow/services/evaluation/primitives.py:86
+  suggested_action: Repeat still-open and waived findings; cite resolved ones
+  resolution: open
+- issue: Low effort reconcile is recorded as a reconcile-check the living-spec-draft exit reads
+  evidence: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/workflows/sdd-spec-feature.md:67; docs/architecture/ARCH-04-2-delivery-policy.md:23
+  suggested_action: Clarify wording only
+  resolution: open
+- issue: Moonshot default and counter line are owned by CAP-DLV-proposal-planning rules 28 and 35 and ADR-brief-only-moonshot-subagent
+  evidence: docs/capabilities/delivery/CAP-DLV-proposal-planning.md:299; docs/decisions/2026-12/20261207-brief-only-moonshot-subagent.md:62
+  suggested_action: Superseding PADR plus Replaces drafts
+  resolution: open
+checks: {}

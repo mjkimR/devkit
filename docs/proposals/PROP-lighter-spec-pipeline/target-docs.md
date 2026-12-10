@@ -1,0 +1,151 @@
+---
+id: PROP-lighter-spec-pipeline-target
+title: Target Living Spec Structure for PROP-lighter-spec-pipeline
+status: draft
+proposal: PROP-lighter-spec-pipeline
+created_at: 2026-12-10
+targets:
+  - file: docs/capabilities/delivery/CAP-DLV-delivery-workflows.md
+  - file: docs/capabilities/delivery/CAP-DLV-proposal-planning.md
+  - file: docs/capabilities/harness/CAP-HARN-agent-guidance.md
+  - file: docs/capabilities/governance/CAP-GOV-spec-rules.md
+  - file: docs/decisions/2026-12/20261207-brief-only-moonshot-subagent.md
+  - file: docs/decisions/2026-11/20261102-decision-ledger.md
+---
+
+# [Blueprint] PROP-lighter-spec-pipeline: Target Living Spec Structure
+
+The Planning decisions of `proposal.md` section 3 settle the design, with the user's answers in
+`envelopes/answer-01.yaml` and the re-scope folded. Items carry the numbers of `proposal.md` section 3.
+Line numbers are at HEAD `ee26e42ae`. A replaced rule's citations are repaired in the same change.
+
+## 1. System Capabilities Plan (docs/capabilities/)
+
+### CAP-DLV-delivery-workflows
+
+#### Rule drafts
+
+1. **Record commits per actor turn** (B): Replaces **Stage commits and record-only opt-in**. WHEN another actor
+   will read an executor's records (a worker return, a gate request, a review dispatch, integration preparation),
+   the executor MUST have committed them with ordinary Git hooks; consecutive stage records of one actor turn MAY
+   share one commit. The executor MUST commit code before a review reads it, a reproduction test before its fix, an
+   `answer` record before its fold, a `resolution` with its fix, a wave handoff with its source, and its records
+   after each independent `code-reviewer` or `reconcile-reviewer` return. Accompanying source and document changes,
+   Planning returns, acceptance and decision transactions, the Living Spec reflection with its reconcile resolution
+   and problem or emergency work keep their combined manual commits. For one fully authored envelope as the sole
+   pending file, the executor MAY use `devkit workflow envelope commit --unit DIR --file envelopes/NAME.yaml`
+   (`CAP-DLV-workflow-envelopes`); review, reverify, final-report and no-findings feedback envelopes are eligible
+   after their associated work is committed. Evidence SHAs remain unchanged. Integration preparation follows record
+   commit; a changed HEAD invalidates older preparation. A known Git, hook or signing failure uses same-file retry
+   after fixing the cause, while uncertain effects require inspection. This adds no approval, push or merge
+   authority. At feature `specify`, uncommitted Screens are reviewed against the last committed HEAD with an
+   uncommitted-draft assumption. Findings are folded before `spec-plan` and `spec-tasks`; after
+   `RULE-task-coverage` passes, spec, plan, tasks and associated UX review records share one ordinary manual commit.
+   A review record is not detached while its reviewed spec remains uncommitted. Source guidance checks:
+   `packages/devkit-spec/tests/integration/bundles/spec/test_envelope_commit_guidance.py` and
+   `packages/devkit-spec/tests/integration/bundles/spec/test_feedback_guidance.py`.
+
+#### Edited in place (ID kept)
+
+- **`activity-effort` sets the review, never the floor** (item 2, pending `q1` of `worker-02`): the sentence "A closing
+  check re-verifies the whole reflection, names the earlier reconcile-check in its summary and repeats each finding
+  with `resolution: resolved` or `resolution: waived` and a waiver reason." becomes "A closing check re-verifies the
+  whole reflection, names the earlier reconcile-check in its summary and repeats each earlier finding still open or
+  waived, the waived ones with a waiver reason; a finding it resolved is cited by the earlier record." The effort
+  floor, the reviewers per effort and the rest of the rule are unchanged.
+- Envelope table, `feedback` row (item 1, line 488): "the executor; each Planning run supplies fresh coverage" becomes
+  "the executor; a Planning run's first return and every run with observations write one; a later run with none
+  records `swept=PASS recorded=0` on its `worker` envelope".
+
+### CAP-DLV-proposal-planning
+
+#### Rule drafts
+
+1. **Moonshot by judgment** (item 6): Replaces **Moonshot in Planning**. WHEN a Planning turn at `medium` or `high`
+   effort finds the proposal's direction open, the Planning runner (the Host in `direct` mode or the
+   `planning-worker`) MAY spawn `moonshot` (`CAP-DIST-agent-projections#moonshot-subagent`) on its own judgment,
+   and MUST spawn it when the user asks; a missing or `unsupported` moonshot is named in that turn's `worker`
+   summary, never an alternative the runner writes itself. A `low` turn runs questions only
+   (`CAP-DLV-delivery-workflows#activity-effort-sets-the-review-never-the-floor`). Review only.
+2. **Own minimal and target options** (item 6): Replaces **Minimal and target options**. WHEN a Planning turn compares
+   options at `high` effort, or runs at `medium` or `high` effort without `moonshot`, and a direction axis is at
+   stake with evidence observable now, the Planning runner MUST include the minimal change and the target-structure
+   option among its own compared options in `proposal.md`, labelled as its own and never as `moonshot` designs.
+   `packages/devkit-spec/tests/integration/bundles/spec/test_planning_citation_guidance.py`
+   Entrypoints: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/planning.md`
+3. **Moonshot material** (item 6): Replaces **Moonshot record**. WHEN a Planning turn runs `moonshot`, the Planning
+   runner MUST save its return and the classification of its divergences as one material in the proposal's
+   `materials/`, noting `isolation: brief only` when the host status is not `native`. Review only.
+
+#### Edited in place (ID kept)
+
+- **Backlog changes only a draft not in Planning** (item 4): the sentence beginning "When estimating, and before
+  Planning, a direct acceptance or a session reclassification of a draft carrying a pre-existing `XL` label" becomes
+  "When a draft shows mixed task kinds or goals that can be verified, shipped and rolled back separately, the Host
+  SHOULD propose a split to the user before Planning, a direct acceptance or a session reclassification." The
+  following sentence keeps "`size` decides no split and no eligibility" and drops "an `XL` draft starts Planning,
+  attaches and is accepted like any other". The rest is unchanged.
+- **Divergence routing** keeps its text; its `<m>` and `<k>` counts lose their consumer with **Moonshot record** and
+  are not restated.
+
+### CAP-HARN-agent-guidance
+
+#### Rule drafts
+
+1. **Playbooks offered at intake; writing ones wait** (item 9): Replaces **Playbooks offered at intake, run on
+   confirmation**. Playbooks are occasional procedures, not part of routine delivery. The `spec` skill runs one
+   `devkit playbook search "<English query>" --limit 3 --max-bytes 4096` as the first step of a new task intake,
+   before classification (`ADR-decision-ledger`). Intake is a `/spec <intent>` or a user's own message outside the
+   agreed scope of the current task; continuations, same-task follow-ups, explicit entries, steps inside a selected
+   playbook and information-only questions skip it, and so does every later intake once the user declines
+   playbooks for the conversation; a declined candidate is not offered again. A candidate is offered, in at most one
+   line with the classification statement, only when its description names the operation the request asks for
+   (never a topic match), covers the main operation and fits the requested scope; scores never decide. Nothing of it
+   runs before the user invokes it. WHEN the candidate's procedure writes files, records, branches or remote state,
+   or its description does not say, the intake reply MUST end with the offer and wait for the answer before a Unit,
+   branch or edit is created; a read-only candidate is named with the classification statement and the task
+   continues. No match and search errors stay silent. The post-selection procedure is the `spec` reference
+   `references/playbooks.md`, read only on a match; no `spec-playbook` skill exists. Explicit invocation through
+   `devkit-playbook` and failing-rule remediation stay available.
+
+### CAP-GOV-spec-rules
+
+#### Edited in place (ID kept)
+
+- §3.10 `RULE-reconcile-contract` (item 12c): a `targets[].file` that is a safe relative path but not in canonical form
+  becomes fixable: `devkit rules fix` rewrites it to `normalize_relpath(file)`
+  (`packages/devkit-core/src/devkit_core/core/paths.py`); the section's "Not fixable" applies to every other
+  finding. The rule's severity and its other checks are unchanged.
+
+## 2. Decisions (docs/decisions/)
+
+- `PADR-record-commits-per-actor-turn` (B): a new decision; `ADR-explicit-envelope-commits` stays in force, and its
+  Context wording that assumes stage-boundary commits gets a wording repair only.
+- `PADR-moonshot-by-judgment` (item 6): supersedes in part `ADR-brief-only-moonshot-subagent`; handoff adds the
+  reciprocal pointer.
+- `PADR-read-only-playbook-offer-non-blocking` (item 9): supersedes in part `ADR-decision-ledger`; handoff adds the
+  reciprocal pointer.
+
+## 3. Guidance-only changes (no Living Spec rule)
+
+Paths under `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/`:
+
+- item 1: `skills/spec-feedback/references/sweep.md` "Planning run coverage" follows the envelope table row above.
+- item 2: `skills/spec/references/review-loop.md` "Reconcile finding closure", `skills/spec/references/envelope.md`
+  and `skills/spec/references/completion.md` follow the Rule 15 edit (pending `q1`).
+- item 3: `skills/spec/references/effort.md.jinja` Unit-path `low` cell reads "self-checked reconcile, recorded as a
+  `reconcile-check` envelope"; no rule change.
+- item 4: `skills/spec/SKILL.md.jinja` proposal row drops "estimate `size` ... state it with `planning_effort` at
+  intake" (keeps `planning_effort`); `skills/spec/references/backlog.md.jinja` "Size estimates and the split
+  screen" follows the rule 13 edit.
+- item 6: `skills/spec/references/planning.md` moonshot bullets follow the three drafts.
+- item 7: `AGENTS.md.jinja` "Classification and Authority" keeps `devkit spec policy` before classification and moves
+  the `references/completion.md` read to approaching review or completion.
+- item 9: `skills/spec/SKILL.md.jinja` intake steps follow the CAP-HARN draft.
+- item 10: `skills/spec/references/completion.md` "Deferred Work" folds step 4 into step 3 ("cite ... by full ID,
+  confirmed with `devkit docs resolve <ID>`"); no rule validates IDs cited in `reconcile.md`.
+- item 12c code: `rules/reconcile_contract/rule.py` gains `fix()` for the canonical-path finding.
+- item 11: `skills/spec-feedback/SKILL.md` narrows the `question` kind to a guess that changes a deliverable
+  (`references/template.md` in step) and drops the "Feedback recorded" echo line, keeping "Feedback exists".
+- B: `workflows/sdd-spec-feature.md`, `workflows/sdd-spec-bugfix.md` "Commits", `subagents/development-worker.md`,
+  `subagents/planning-worker.md` and `skills/spec/references/worker-records.md` follow the B draft.

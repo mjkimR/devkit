@@ -1,21 +1,23 @@
 ---
 id: PROP-lighter-spec-pipeline
-title: Lighter spec pipeline without fewer stages
-summary: "Let a session carry one Living Spec contract delta confirmed by its review, and commit workflow records once per actor turn instead of at every stage boundary, so small work produces fewer records and record-only commits without removing stages or weakening invariants."
+title: Relax spec pipeline constraints
+summary: "Relax spec-pipeline guidance and checks that constrain work without protecting an invariant, and commit workflow records once per actor turn, keeping every stage, gate and Hard Invariant."
 status: reviewing                       # draft | reviewing | accepted
 created_at: 2026-12-10
 target_area: delivery/
 priority: high                        # critical | high | medium | low
-size: M                               # advisory estimate, gates nothing: S | M | L | XL (dependent waves)
+size: L                               # advisory estimate, gates nothing: S | M | L | XL (dependent waves)
 planning_effort: high                 # low | medium | high (hint for Planning)
 dev_effort: medium                    # low | medium | high (hint for Development)
 boundaries:
   owns:
     - delivery/
-    - docs/architecture/
+    - docs/capabilities/delivery/CAP-DLV-delivery-workflows.md
+    - docs/capabilities/delivery/CAP-DLV-proposal-planning.md
+    - docs/capabilities/harness/CAP-HARN-agent-guidance.md
+    - docs/capabilities/governance/CAP-GOV-spec-rules.md
     - docs/decisions/
     - docs/development/reference/
-    - docs/capabilities/harness/CAP-HARN-agent-guidance.md
     - packages/devkit-spec/
   excludes:
     - packages/devkit-adaptive/
@@ -23,160 +25,110 @@ task_kind: feature                    # feature | bugfix: the spec follows sdd-s
 workflow: sdd-proposal
 ---
 
-# [PROP-lighter-spec-pipeline] Lighter spec pipeline without fewer stages
+# [PROP-lighter-spec-pipeline] Relax spec pipeline constraints
 
 ## 1. Background & Hypothesis
 
-The spec pipeline produces about as many process-record lines as source and test lines, and most commits touch only
-records. Planning rechecked every number with the method and scripts in
-`materials/20261210-lighter-spec-pipeline-evidence.md` (full history, 6,610 commits, 5,843 non-merge):
+The user's interest is the guidance and checks that constrain work without protecting an invariant: reads, waits,
+records and severities that cost every run. Planning verified each candidate against the repository
+(`envelopes/scout-04.yaml` to `scout-06.yaml`) and kept those whose relaxation leaves every stage, gate and Hard
+Invariant in place. The commit cadence (B) stays as one item; its evidence (`materials/20261210-lighter-spec-pipeline-evidence.md`):
+over 286 Units the median is 7 record-only commits against 2 code commits, and 4,117 of 5,843 non-merge commits
+(70.5%) touch only records, mostly manual commits at each stage boundary.
 
-- Process-record lines (`specs/**`, `docs/proposals/**`, roadmap records) in the current tree: 166k against 82k
-  Python source and 104k test lines (0.89:1); lines added over history: 363k against 215k and 227k (0.82:1).
-- 4,117 of 5,843 non-merge commits (70.5%) touch only records; 15% touch source or tests.
-- 70 of 286 spec merges changed fewer than 30 source and bundle lines yet added 27.7k record lines (42.5x their
-  source and bundle lines; 3.0x source plus tests). `handoff-skips-remark-files` changed 10 source lines with 287
-  record lines and 11 record-only commits; `merge-not-ff-auto` changed 5 with 202.
-- Per Unit, record-only commits have a median of 7 (IQR 6-9) against a median of 2 code commits (IQR 1-3).
-- Of 335 specs, 301 used `sdd-spec-feature`, 21 `sdd-spec-bugfix` and 13 direct delivery. Session use leaves no
-  record and is not measurable here.
-- Only 784 record-only commits (13% of non-merge commits) come from `devkit workflow envelope commit`; 408 are the
-  combined spec/plan/tasks commit. Most record-only commits are manual commits at each stage boundary.
-
-Two current rules drive this:
-
-1. **Any Living Spec contract change forces `spec` depth.** `ARCH-04-2-delivery-policy` §1.4,
-   `CAP-DLV-delivery-workflows#a-session-has-no-unit-and-no-artifacts` (Rule 13), the constitution's Verification and Completion
-   section and `ADR-delivery-classification` raise a session to `spec` for any Living Spec change outside the
-   Doc-first lane (`ADR-blueprint-held-direction`). The retro proxy in the evidence material shows how many Units
-   this concerns: of 286 Units, 45 touched exactly one capability rule and 5 of them nothing else in the Living Spec.
-2. **A commit at every stage boundary.** `CAP-DLV-delivery-workflows` Rule 18 (**Stage commits and record-only
-   opt-in**) and the `sdd-spec-feature` "Commits" paragraph make the executor commit at each stage boundary; the
-   development and planning workers inherit this from `ADR-delivery-classification`. Every Unit pays this.
-
-Motivating feedback (all closed; cited for evidence, not received):
-`specs/2026-11/feedback/20261113-envelope-commit-companion-files.md`,
-`specs/2026-12/20261207-opt-in-contract-evidence/feedback/envelope-commit-literal-pathspecs-break-sync-check.md`,
-`specs/2026-12/20261210-remark-link-autofix-boundary/feedback/partial-marker-removal-draft-form.md` and
-`specs/2026-11/feedback/20261113-integration-prune-without-proposal.md`.
-
-Hypothesis: committing records once per actor turn cuts the record-only commits of every Unit, and allowing a
-session to carry one qualitatively small Living Spec contract delta removes the whole Unit for the few changes that
-need nothing else, while every stage, gate and Hard Invariant stays.
+Hypothesis: removing these constraints shortens Planning and Development runs and their record churn without
+weakening `ARCH-04-2-delivery-policy` §1.3 and §5 or `CAP-DLV-delivery-workflows` Rules 9, 12 and 15.
 
 ## 2. Technical Spike Questions
 
-- **Q1** (answered by Planning): `devkit workflow next` reads envelope files from disk
-  (`packages/devkit/src/devkit_agt/features/workflow/usecases/evaluate.py`), not commits, so batching record commits
-  changes no resume point inside a worktree. What a coarser cadence loses is durability of uncommitted records if a
-  turn dies, and the next worker's view, which reads only committed records. The batching unit that keeps both is
-  the actor turn: commit before any other actor reads the records (worker return, gate request, review dispatch,
-  integration).
-- **Q2** (open, question q2): who judges A's criterion and where the judgment shows.
-- Reach of A, intersected (evidence material): of the 70 small spec merges, 13 changed no Living Spec and were
-  already session-eligible; 9 touched exactly one capability rule and 2 of them nothing else.
-- **Q3** (answered by Planning): merging `plan.md` and `tasks.md` would change the `sdd-spec-feature` `specify` exit
-  checks (`file-exists(plan.md)`, `tasks-exists`, `not-skeleton`), `RULE-task-coverage` (which reads only
-  `tasks.md`), `spec_lifecycle` progress, the proposal handoff skeletons and the constitution's three-file sentence.
-  Rule 18 already makes spec, plan and tasks one commit, so a merge saves one file and no commit.
-- **Q4** (open, question q3): how review confirms the Living Spec edit inside a session.
+All answered by Planning; see the items in section 3 and the scout envelopes. Open: `q1` and `q2` of `worker-02`.
 
 ## 3. Proposed Design & Impact
 
 ### Design
 
-**A. One Living Spec contract delta in a session** (scope pending q1; judgment pending q2; review pending q3;
-`[planned]` markers pending q4). An `sdd-session-feature` task MAY change exactly one Living Spec contract (one
-capability rule, added, changed or removed, with the entrypoint and link edits that rule needs) when the change adds
-no acceptance criterion beyond that rule. No size or line threshold applies (`ADR-execution-size-screening`). A
-finding that the diff exceeds the criterion raises the task to `spec` through the existing depth escalation policy
-(`depth_escalation`), upward only. The session's review covers the reconcile-reviewer items scoped to that rule
-(agreement with the code, restatements in architecture, designs, operations, glossary and guides, `[planned]`
-markers, entrypoints) and the session report gives a reason for each item it finds unaffected. "No durable
-artifacts" in `ARCH-04-2-delivery-policy` §1.4 and Rule 13 keeps its meaning for process records (Unit, envelopes,
-reconcile, gate records); the one rule edit is product documentation. The Doc-first lane stays as it is.
+Rule drafts and edits are in `target-docs.md`; item numbers follow the Host's re-scope list.
 
-**B. Record commits per actor turn** (durability pending q5). Replace "commit at every stage boundary" with: an
-executor commits its code before review reads it (unchanged) and commits its records no later than the point where
-another actor reads them (worker return, gate request, review dispatch, integration preparation); consecutive stage
-records of one actor turn MAY share one ordinary commit. In addition to the combined commits Rule 18 and section 5 of the `spec` skill's `references/envelope.md` already keep
-(including acceptance and decision transactions, Planning returns and the Living Spec reflection with its reconcile
-resolution), these commit points stay as they are: the reproduction test committed
-before the fix (the `red` head), an `answer` record in a commit of its own before the fold, a `resolution` with its fix, a wave handoff with its source before dependents
-are released, the combined spec/plan/tasks commit after `RULE-task-coverage`, and the emergency commit.
-`devkit workflow envelope commit` stays available, but the `sdd-spec-feature`/`sdd-spec-bugfix` guidance no longer
-directs its use at every eligible site; `ADR-explicit-envelope-commits` stays valid, and its Context wording that
-assumes stage-boundary commits gets a wording repair, not a new decision. B needs no CLI change.
+- **B. Record commits per actor turn** (`PADR-record-commits-per-actor-turn`): records are committed no later than
+  another actor reads them; kept commit points include a commit after each independent reviewer return (`q5`).
+  No CLI change; `ADR-explicit-envelope-commits` stays.
+- **1. Planning-return feedback envelope**: a Planning run's first return and every run with observations write the
+  envelope; a later run without observations records `swept=PASS recorded=0` on its `worker` envelope. The
+  `collect-feedback` exit still needs one envelope, which the first return supplies (177 of 351 feedback envelopes
+  record `recorded=0`).
+- **2. Reconcile closure** (pending `q1`): a closing `reconcile-check` repeats only earlier findings still open or
+  waived and cites the earlier record for resolved ones. The latest check still decides, so no open finding drops.
+- **3. Low-effort reconcile**: no contradiction holds. `effort.md` "self-checked reconcile" is the method and the
+  record is still a `reconcile-check` envelope, which the `living-spec-draft` exit reads and `ARCH-04-2-delivery-policy`
+  §1.3 protects; recording it only in the `worker` envelope would fail that exit. A clarifying phrase is added.
+- **4. Size at intake**: `size` is already optional and gates nothing; the `spec` skill stops asking for an
+  estimate at intake. The legacy-`XL` trigger of the split screen goes (no draft carries `XL`); the content-based
+  split proposal `ADR-execution-size-screening` keeps stays.
+- **6. Moonshot by judgment** (`PADR-moonshot-by-judgment`): spawned when the direction is open, by judgment or on
+  request; the counter line goes (no consumer).
+- **7. Just-in-time reads**: the `completion.md` read moves from "before classification" to approaching review or
+  completion, as the `spec` skill already says. The policy read before classification
+  (`CAP-HARN-agent-guidance` rule 4), the once-per-context constitution read (rule 1) and the git-policy read before
+  the first edit (already just-in-time) stay.
+- **9. Read-only playbook offers** (`PADR-read-only-playbook-offer-non-blocking`): named in the classification line
+  without waiting; a writing or unclear candidate still waits.
+- **10. Deferred-work destination check**: folded into the citing step as `devkit docs resolve <ID>`, not removed:
+  no rule validates an ID cited in `reconcile.md` (probe: an unknown `FB-` and `PROP-` ID pass `devkit rules check`).
+- **11. spec-feedback**: the `question` kind covers only a guess that changes a deliverable; the per-observation
+  "Feedback recorded" echo line goes, the pinned "Feedback exists" line stays.
+- **12a. Stale-status branch of `RULE-spec-lifecycle`** (pending `q2`).
+- **12c. `RULE-reconcile-contract` canonical path**: becomes autofixable with `normalize_relpath`; still an error
+  until fixed. Needs a `targets[]` list-item frontmatter writer in the rule.
 
 ### Planning decisions
 
-- **B narrowed to commit cadence.** The draft's "replace one commit per envelope" premise does not hold: the
-  single-envelope command is opt-in and explains 13% of commits, and combined manual commits are already the
-  default for several records. The commit count comes from the stage-boundary cadence. B therefore changes Rule 18's
-  cadence sentence, the `sdd-spec-feature`/`sdd-spec-bugfix` "Commits" guidance and the workers' stage-boundary
-  commit wording; no superseding ADR of `ADR-explicit-envelope-commits`. Because the cadence is a lasting policy
-  established with `ADR-delivery-classification`, B records one new ADR (PADR) for it.
-- **Plan/tasks merge dropped** from this proposal (Q3): no commit saved, five contracts touched (pending q6).
-- **A needs a superseding ADR.** A contradicts `ADR-delivery-classification` ("`session` cannot change the Living
-  Spec") and the raise clause of `ADR-blueprint-held-direction`; one PADR supersedes those clauses. Wording only would
-  leave two accepted decisions contradicted.
-- **`ARCH-04-2-delivery-policy` §1.3 untouched.** It concerns modes and effort; A changes depth, so no reading of §1.3 is needed.
-- **No A lane for session bugfix.** `sdd-session-bugfix` fixes a defect against an agreed contract; letting it edit
-  that contract would let review endorse the defect. A defect whose fix needs a rule edit runs `sdd-spec-bugfix`
-  and is never reclassified as a session feature.
-- **`CAP-DLV-delivery-workflows` Rule 15 unchanged, conditional on q3.** The session's Living Spec review
-  requirement goes into the Rule 13 draft, which names the role that checks the rule at each effort and how that
-  reads against Rule 15's separate `reconcile-reviewer` check.
-- **Session report line (moonshot B9).** A session that uses A names the changed rule ID, why it stayed a session,
-  and the review's confirmation in its final response or PR body.
-- **No diff classifier.** Depth is chosen at intake, before a diff exists, and a session leaves no marker a check
-  could key on; the retro proxy shows the criterion needs a judgment about acceptance criteria no diff shows.
-- **Expected yield of B.** In the `handoff-skips-remark-files` sample, the round-1 challenger estimated that about 5 of
-  11 record-only commits fall on a kept commit point (one Unit, above the IQR; commit-by-commit classification not
-  recorded). The expected per-Unit median falls from 7 to a range of 4 to 6; an estimate that gates nothing.
-- **Outcome baseline.** The evidence material is the baseline: per-Unit record-only commits median 7 (IQR 6-9) at
-  `628ddad78`. After landing, the Host reruns `compact.py` over Units merged after the change; Development does not
-  measure.
-
-### Alternatives compared
-
-| Option | Change | Reach (evidence) | Cost | Direction axes |
-| --- | --- | --- | --- | --- |
-| Smaller: B cadence only | Rule 18 sentence, workflow and worker guidance, one PADR | Every Unit (median 7 record-only commits) | Low: guidance and rule text, guidance tests | No axis at stake |
-| Smaller: B + routing guidance | B, plus classification guidance stating that a change with no Living Spec delta and no open choice is a session | Every Unit; 13 of 70 small merges were already session-eligible | Low | No axis at stake |
-| Smaller: A only | Session lane, superseding PADR, about ten restatements | 5-45 of 286 Units; 2-9 of the 70 small merges | Medium: many restatements of one rule | No axis at stake |
-| Recommended: A + B cadence | Both above | Every Unit plus the A lane | Medium | No axis at stake |
-| Larger: add plan/tasks merge and off-`main` records (moonshot M1, B1-B4; Host's C and ephemeral records) | New record storage model | Every Unit, more | High: workflow exit checks, rules, constitution, history model | Blocked by the constitution's history rule; question q7 |
+- **Dropped 5 (`RULE-task-coverage` warning while draft or planned).** A spec stays `planned` from `specify` through
+  `tasks`, so a warning would never block the `specify` exit or the commit gate, against
+  `CAP-DLV-delivery-workflows` Rule 18's "after `RULE-task-coverage` passes"; severity is per rule, so it would need
+  a second rule ID. The motivating feedback is resolved by guidance ("expected to fail until `spec-tasks`").
+- **Dropped 8 (one owner for the pre-delegate orchestration read).** `CAP-HARN-agent-guidance` rule 14 requires the
+  pointer in each of the four assets and `test_orchestration_base.py` pins it; subagent contracts are read without
+  the skill, so each needs its own pointer.
+- **Dropped 12b (`RULE-spec-progress`).** It is already a warning and the only planned-to-in-progress signal
+  (`CAP-GOV-spec-rules` §3.9, `ADR-orchestration-workers`).
+- **Dropped 12d (waiver rationale length to warning).** The rationale is the content of a reconcile waiver; demoting
+  it weakens reconcile verification that `ARCH-04-2-delivery-policy` §1.3 and §5 keep.
+- **Adjusted 7 and 10** as above; **3** becomes a clarification.
+- **Session depth unchanged** (user): part A, its routing guidance and the questions it carried (`q2` to `q4` of
+  `worker-01`) are deferred with no follow-up draft; the Doc-first lane stays.
+- **No larger alternative and no follow-up draft** (`q7`); the plan/tasks merge is dropped (`q6`).
+- **Outcome baseline** for B: the evidence material at `628ddad78`; the Host reruns `compact.py` after landing.
 
 ### Invariants kept
 
-- `ARCH-04-2-delivery-policy` §1.3: effort never lowers policy.
-- `ARCH-04-2-delivery-policy` §5 Hard Invariants: review, verification and reconcile pass before `dev-integration`;
-  the `exception` stage is never delegated. A session does not reach `dev-integration`; its review still runs.
-- `CAP-DLV-delivery-workflows` Rules 9, 12 and 15, unchanged in text; the session's Living Spec review goes into the
-  Rule 13 draft.
-- `RULE-task-coverage`, `RULE-spec-lifecycle` and `RULE-reconcile-contract` stay satisfiable for every Unit.
+- `ARCH-04-2-delivery-policy` §1.3 and §5; `CAP-DLV-delivery-workflows` Rules 9 and 12 unchanged in text; Rule 15
+  unchanged except the closure sentence of item 2, pending `q1`.
+- `RULE-task-coverage`, `RULE-spec-lifecycle` and `RULE-reconcile-contract` stay errors.
+
+### Alternatives compared
+
+| Option | Change | Cost | Direction axes |
+| --- | --- | --- | --- |
+| Smaller: guidance-only items (1, 3, 4, 7, 10, 11, B guidance) | No PADR, no code | Low | No axis at stake |
+| Recommended: all kept items | Adds three PADRs, four capability edits, one rule fix | Medium | No axis at stake |
+| Larger: also 5, 8, 12b, 12d as asked | Contradicts Rule 18, CAP-HARN rule 14, CAP-GOV §3.9 and §1.3/§5 | High | Breaks kept invariants |
 
 ### Expected impact
 
-Living Spec: `ARCH-04-2-delivery-policy` §1.4, `ARCH-04-delivery-strategy` (session row),
-`CAP-DLV-delivery-workflows` Rules 13 and 18, `CAP-HARN-agent-guidance` (rendered constitution), two PADRs.
-Bundle guidance in `packages/devkit-spec/`: the constitution template, `sdd-session-feature`, `sdd-session-bugfix`,
-`sdd-spec-feature`, `sdd-spec-bugfix`, `effort.md`, the `spec` skill, `planning-worker` and `development-worker`
-contracts, and their guidance tests. No CLI or rule code changes.
+Living Spec: the four capability documents in `target-docs.md`, three PADRs. Bundle guidance and tests in
+`packages/devkit-spec/`; code: `RULE-reconcile-contract` fix (12c) and, if `q2` keeps it, a split stale-status rule.
 
 ### Non-goals
 
-- C: making the medium-effort `code-reviewer` subagent depend on size (conflicts with `ADR-review-loop`).
-- D: removing stages or porting the adaptive orchestration kernel to SDD (`PROP-adaptive-orchestration-kernel`
-  excludes `packages/devkit-spec/`).
-- Reducing guidance size (`specs/2026-12/20261210-bundle-guidance-dedup`, `MS-catalog-and-context-scaling`).
-- Merging `plan.md` and `tasks.md` (pending q6) and moving records off `main` (pending q7).
+- Session-depth changes (part A), size-dependent review, removing stages, porting the adaptive kernel, guidance size.
+- Held by the user: a worker continuing on `sync --check` drift; narrowing `[planned]`-marker inspection; draft
+  pickup relaxation. Separate bugfixes: `sync --check` under `GIT_LITERAL_PATHSPECS`; wave commit refused by the
+  repository-wide gate ordering.
 
 ### Size
 
-`M`, pending q1: one wave writes the PADRs and Living Spec, a second the bundle guidance and its tests; A and B are
-disjoint and may run as parallel leaves.
+`L`: wave 1 writes the PADRs and capability edits; wave 2 the bundle guidance, the rule fix and their tests as
+parallel leaves by file.
 
 ## 4. Lifecycle & Retirement Criteria
 

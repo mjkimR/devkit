@@ -54,4 +54,4 @@ the alternatives the Host relayed from two further brief-only designers.
 | Ephemeral records / ledger ref | Same blockers as M1; the user pushes `origin` manually, so a ref outside `main` is lost unless pushed separately | Question q7 |
 | Contracts-as-tests, computed reconcile | Rule IDs (`<CAP ID>#<slug>`, `capability_rule_ids`), the `traceability_link` rule and trace parsing already exist; computing reconcile is a new direction across `devkit-docs` and `devkit-spec` | Question q7 (follow-up draft proposal with a shadow-run experiment) |
 
-divergences 12, raised 5, adopted 1+pending
+divergences 12, raised 5, adopted 0
