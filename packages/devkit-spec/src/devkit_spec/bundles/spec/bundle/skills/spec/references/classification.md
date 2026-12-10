@@ -8,7 +8,7 @@ The axes and workflows are in the spec constitution (`devkit get-context spec`);
 - Classify a behavior-preserving change across several areas, including a work item an installed maintenance playbook agreed with the user, by the ordinary `task-kind` (`feature`, or `bugfix` for a defect) and depth criteria; a multi-area refactor is normally `spec` depth with waves (`spec-orchestrate`).
 - `task-kind` stays provisional until `plan-accept` or the spec Unit's creation.
 - Large but clear work is `spec`; small work with an open direction is `proposal`.
-- Backlog and inline Planning have no `activity-effort`; choose it per later activity ([effort](effort.md)), preserving explicit user choices and required review.
+- Choose `activity-effort` per later activity ([effort](effort.md)), preserving explicit user choices and required review.
 - Run Backlog in `direct` mode per [repository Backlog](backlog.md). Commit the requested draft before starting Planning from the base HEAD; create no intent approval record.
 - Decompose a request with independently delivered outcomes into drafts first; one proposal hands off to one spec.
 - Record a follow-up found during other work as feedback by default, or as a draft proposal in the current checkout.
@@ -22,4 +22,4 @@ The axes and workflows are in the spec constitution (`devkit get-context spec`);
 - Inside the agreed goal, scope and contract, take the recommended option and record it.
 - Only a problem unsolvable without changing the agreement stops the work: a worker records it and you resolve it per [worker records](worker-records.md) §3; a scope change needs the user and a close.
 - If the work addresses named feedback, follow [source feedback](source-feedback.md).
-- Before direct-spec intake or explicit proposal pickup, run the direct unit prerequisite procedure in `spec-next/references/next-work.md`.
+- Before direct-spec intake or explicit proposal pickup, run the direct unit prerequisite procedure in [next work](../../spec-next/references/next-work.md).

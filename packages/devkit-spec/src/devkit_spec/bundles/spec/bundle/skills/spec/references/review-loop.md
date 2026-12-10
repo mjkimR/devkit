@@ -41,7 +41,7 @@ YAML
 
 ## 2. Minor-fix self-verification
 
-A batch MAY skip the next round only when every fix meets all four conditions:
+A batch may skip the next round only when every fix meets all four conditions:
 
 | Condition | Code review | Reconcile | Planning |
 | --- | --- | --- | --- |
@@ -67,6 +67,8 @@ Every `review`, `reconcile-check` and `challenger` finding carries one level, at
 A reviewer marks a finding that repeats an earlier one by starting its `issue` with `recurs: <envelope> #<n>;` (the earlier file and the finding's 1-based position). Recurrence means the same failure condition survives an attempted fix or returns; a shared file or topic is not enough, and a defect the fix introduced is a new finding.
 
 ## 4. Bounded recovery
+
+Host and implementer only; reviewer roles skip this section.
 
 | Cause | Unit path (worker or Host) | Session |
 | --- | --- | --- |

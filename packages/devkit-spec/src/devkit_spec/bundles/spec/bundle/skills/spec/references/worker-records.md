@@ -1,6 +1,6 @@
 # Worker records: questions, answers, problems and resolutions
 
-Read when a Planning or Development run ends, when you process a run's questions or problem, or when `devkit workflow next` or `devkit workflow envelope check` prints `[PENDING_QUESTION]` or `[BLOCKED]` (session: no records).
+Read when a Planning or Development run ends, when you process a run's questions or problem, or when `devkit workflow next` or `devkit workflow envelope check` prints `[PENDING_QUESTION]` or `[BLOCKED]` (session: no records). As the orchestrator recording a wave attempt in `tasks.md`, read "Recording a wave attempt"; workers skip it.
 
 One run leaves one `worker` envelope holding its questions and its problem; another actor's later action is a separate envelope naming it: an `answer` (`--answers-to`) or a `resolution` (`--resolves`). There is no separate question or problem kind.
 
@@ -37,7 +37,10 @@ Every worker and the `git-operator` follow this section; their contracts point h
 - On Codex, request a separate approval for each operation outside sandbox access (sibling-worktree writes, shared Git, network for verification), naming the operation, target and reason; use no broad persistent prefix, and take no earlier grant as later permission.
 - On any refused or unavailable approval, on every host, stop that operation and preserve the state; never reroute through another tool, path, process, broader request or setting.
 
-### Recording a wave attempt
+## Recording a wave attempt (orchestrator only)
+
+Workers skip this section.
+
 
 1. After all leaves stop, reconcile every return with its admitted files, including both rename endpoints and untracked files. Use independent writer attribution when available. Record the limits of union-only inspection when a sibling could have edited an admitted file.
 2. Under the first active column-zero `## Wave handoffs` in `tasks.md`, append `### Wave N / attempt K — green`, `### Wave N / attempt K — red` or `### Wave N / attempt K — held`; record `red` only when the wave adds an admitted failing test (carried failures alone record `green` with the list in item 4), and never on the final declared wave. Use an increasing, unique positive attempt number for the declared wave. Record starting HEAD, observed base and task IDs, followed by five numbered non-checklist items in order:
@@ -56,8 +59,8 @@ Every worker and the `git-operator` follow this section; their contracts point h
 Unanswered questions hold the gates from the run's stage on and the handoff until an `answer` envelope answers them; `devkit workflow answer` does not.
 
 - As Host, answer a delegated worker's question yourself (`by: host`) when the authority you hold settles it: in Planning, the proposal's stated drivers or the user's settled decisions rank its options; in Development, the answer stays inside the agreed goal, scope, contract and acceptance criteria.
-- Put to the user every other question: one that changes goal, scope, contract or acceptance criteria, a `Direction tradeoff:` question, one carrying a `challenger` `Decision needed:` finding, an approval-boundary decision, and a choice that needs the user's preference or knowledge the records do not hold. When in doubt, ask.
-- Ask the user all their questions in one round, with options and the recommendation. The recording run writes your answers in the same `answer` envelope as the user's.
+- As Host, put to the user every other question: one that changes goal, scope, contract or acceptance criteria, a `Direction tradeoff:` question, one carrying a `challenger` `Decision needed:` finding, an approval-boundary decision, and a choice that needs the user's preference or knowledge the records do not hold. When in doubt, ask.
+- As Host, ask the user all their questions in one round, with options and the recommendation. The recording run writes your answers in the same `answer` envelope as the user's.
 - The run that processes the answers records them first in a commit of its own, then folds the decisions into the documents in a separate commit. In `orchestrated` mode the new worker writes the record from your rewritten answers; in `direct` mode you write it:
 
 ```bash
@@ -79,7 +82,7 @@ devkit workflow envelope answer --unit <dir> --stage <stage> --summary "q1, q2 d
 
 `[BLOCKED: ...]` means a problem has no `resolution` naming it. It holds the gates from the problem's stage on and the handoff; `devkit workflow next` still names the stage where recovery runs. Only a `resolution` clears it.
 
-- Decide the recovery inside the approved scope: fix or revert yourself (`git revert`, never reset), or send a new worker the recovery request. A recovery that needs the scope changed goes to the user and a close ([close](depth-and-close.md#close)).
+- As Host, decide the recovery inside the approved scope: fix or revert yourself (`git revert`, never reset), or send a new worker the recovery request. A recovery that needs the scope changed goes to the user and a close ([close](depth-and-close.md#close)).
 - Record a problem you find yourself in your own `worker` envelope (`--problem`).
 - Whoever fixed it writes the resolution in the same commit as the fix; one who could not writes none:
 

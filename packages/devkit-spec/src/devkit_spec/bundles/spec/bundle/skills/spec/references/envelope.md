@@ -4,7 +4,7 @@ Read this to record a support role's return (`scout`, `challenger`, `code-review
 
 ## 1. Return envelope
 
-A role returns these fields; the Developer records them (section 4):
+A role returns these fields; the caller records them (section 4):
 
 ```yaml
 status: completed | needs_input | failed
@@ -77,7 +77,6 @@ docs/proposals/PROP-<slug>/envelopes/<kind>-<NN>.yaml
   [review loop](review-loop.md#reconcile-finding-closure).
 - Write envelopes with `devkit workflow envelope new --unit <dir> --kind <kind> [--stage <id>]` or `devkit workflow envelope <kind>`, never by editing YAML (`--help` lists the flags). Check them with `devkit workflow envelope check --unit <dir>`.
 - In the conversation, cite an envelope by its summary and path, never its whole content.
-
 
 ## 5. Explicit single-envelope commit
 
