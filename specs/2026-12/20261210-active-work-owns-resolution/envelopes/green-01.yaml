@@ -1,0 +1,16 @@
+kind: green
+stage: fix-verify
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-09T23:17:31.503216Z'
+status: completed
+summary: Owns entries resolve in RULE-proposal-boundaries order; existing mapping preserved
+findings: []
+assumptions:
+- 'Real-repo probe (scratch/owns/probe.py) shows owns_paths 0 at base and head: current proposals own only directories, so the fixture test is the before/after measurement'
+checks:
+  resolved: 'PASS test_owns_entries_resolve_like_proposal_boundaries passes: docs-root-relative, capability-area and namespace-docs-root file entries map via=owns at checkout and plan-n branch'
+  preserved: PASS packages/devkit-spec/tests/integration/features/scope 152 passed; just test-affected 1973 passed; just check and just lint-check exit 0
+diff_scope:
+  base: da6b9ca4ea468278aad74fcdfdb7b2858da6751f
+  head: 0df3ba8cae7875763c386199fbc9c4be3196a68f
