@@ -1,0 +1,47 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-09T23:59:56.696427Z'
+status: completed
+summary: 'Q1-Q3, (e), (f): no engine check requires a worker envelope, but questions, problems, answers and the recorded effort exist only through one, so a full direct-mode exemption loses the plan-accept hold and recovery of open questions. No rule forbids the orchestrated Host from running proposal Planning; guidance only routes it to a planning-worker. by: host exists in the record but no passage lets the Host answer a worker question instead of asking the user. The question context has one consumer (the request view); TITLE_LIMIT 40 has no UI consumer in the repo.'
+findings:
+- issue: 'Engine reads only existing worker envelopes: pending_questions and unresolved problems hold gates; no gate requires a worker envelope to exist'
+  evidence: packages/devkit/src/devkit_agt/features/workflow/models/envelope.py:357-387; services/evaluation/primitives.py:96-105; workflows/sdd-proposal.md:110-112
+  failure_condition: A direct-mode Host that writes no worker envelope when it stops for the user loses the plan-accept hold, the requests view and the answer record (--answers-to needs a worker envelope with questions) after context loss
+  suggested_action: Keep the worker envelope at stops with questions or problems; exempt only what nothing reads
+  resolution: open
+  severity: P2
+- issue: Direct-mode worker envelope is also the only record of applied effort and the feedback-sweep anchor
+  evidence: docs/capabilities/delivery/CAP-DLV-delivery-workflows.md:222,492; skills/spec-feedback/references/sweep.md:40-43; skills/spec/references/worker-records.md:9,16
+  failure_condition: Full exemption leaves effort unrecorded and the plan-accept request without it
+  suggested_action: Decide Q1 with these consumers named
+  resolution: open
+  severity: P2
+- issue: CAP-DLV-workflow-envelopes section 1.1 says a run of delegated work leaves one worker envelope, while worker-records.md:9 and CAP-DLV-delivery-workflows:492 include the direct-mode Host
+  evidence: docs/capabilities/delivery/CAP-DLV-workflow-envelopes.md:76; skills/spec/references/worker-records.md:9
+  failure_condition: Two statements of who writes the worker envelope disagree
+  suggested_action: Align in item (a) whichever way Q1 goes
+  resolution: open
+  severity: P3
+- issue: No rule forbids proposal Planning by the orchestrated Host; planning.md:3 and CAP-DLV-proposal-planning rule 28 name the runner as the direct Host or a planning-worker, spec-orchestrate loop step 2 delegates every turn
+  evidence: skills/spec/references/planning.md:3; docs/capabilities/delivery/CAP-DLV-proposal-planning.md:300-301; skills/spec-orchestrate/SKILL.md:15,21; docs/capabilities/delivery/CAP-DLV-delivery-roles.md:42-43,136-137
+  failure_condition: Allowing it changes runner wording in these places together
+  suggested_action: Item (c) edits the runner statements together
+  resolution: open
+  severity: P3
+- issue: 'by: host is defined for the Host''s own decision within approved scope, but every passage tells the Host to restate worker questions to the user; approved scope is not defined in worker-records'
+  evidence: skills/spec/references/worker-records.md:49,59; skills/spec/references/planning.md:45; skills/spec-delegate/references/worker.md:70; skills/spec/references/classification.md:21
+  failure_condition: A Host cannot answer a worker question it can judge without a relay round
+  suggested_action: 'Item (b): a Host-answerable class with an explicit user-only list (scope, contract, acceptance criteria, Direction tradeoff, approval boundaries)'
+  resolution: open
+  severity: P2
+- issue: Question context is read only by the request view; TITLE_LIMIT 40 is enforced on question titles and truncates engine titles but no UI renderer in the repo consumes requests
+  evidence: packages/devkit/src/devkit_agt/features/workflow/models/requests.py:17,72,96,109,162; services/envelope/model.py:252-253; docs/capabilities/delivery/CAP-DLV-human-interaction.md:27,55,62
+  failure_condition: The 40-character limit constrains authors without a consumer; context definitions differ between worker-records and CAP-DLV-human-interaction
+  suggested_action: Scope decision for (e) and (f)
+  resolution: open
+  severity: P3
+unverified_areas:
+- external consumers of workflow request JSON; viewer compiled assets
+checks: {}
