@@ -1,0 +1,41 @@
+kind: challenger
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-10T08:48:55.714463Z'
+status: completed
+summary: 'round 3; whole-scope pass over the round-2 fold: no P1; most fixes consistent; repair rerun scope weakened, base-red landing not reflected in the tiers PADR, base-merge audit order unpassable, two intra-package edges missing.'
+findings:
+- issue: The round-2 fold changed the repair rerun to "the failed part", so a repair can land unreviewed and unchecked by the other batch checks, breaking the PADR guarantee
+  evidence: target-docs.md rule 11; proposal.md D6; PADR-adaptive-check-tiers drivers, outcome and Consequences
+  failure_condition: A repair changes code, only the failed check reruns, and the batch lands with code the combined review never saw
+  suggested_action: A repair that changes non-document paths reruns the batch tier from its first step; one confined to documents or the record reruns the document checks and context check
+  resolution: open
+  severity: P2
+- issue: The user-authorized base-red landing contradicts PADR-adaptive-check-tiers' green-only summary, outcome and rejected option, and D6's "No declared red landing" sentence
+  evidence: target-docs.md rule 11; proposal.md D6; PADR-adaptive-check-tiers summary, Considered Options, Decision Outcome
+  failure_condition: The promoted ADR states green-only while the rule it traces permits a recorded red landing
+  suggested_action: Align the PADR summary, outcome and option with rule 11 and say in D6 that no pre-declared red handoff exists
+  resolution: open
+  severity: P2
+- issue: Audit after the base merge, then snapshot --replace, cannot pass because the merged-in base changes count against the pre-merge snapshot
+  evidence: proposal.md D4; target-docs.md kernel rule 13; packages/devkit-adaptive/src/devkit_adaptive/features/assignment/repositories/git.py:38-47; services/verification.py:27-33
+  failure_condition: Every merged-in path out of scope reports ADAPTIVE_BOUNDARY_VIOLATION and the task tier can never pass
+  suggested_action: Audit before the base merge, merge only when it passes, then snapshot --replace at the merged HEAD
+  resolution: open
+  severity: P2
+- issue: '`plan --task` adds a plan -> boundary edge and context check reads extensions, but the architecture targets list only plan -> extensions and boundary -> extensions'
+  evidence: proposal.md D3; target-docs.md kernel rules 7 and 16; target-docs.md section 3 ARCH-05-2-components bullet; .devkit/architecture.toml feature_dependencies
+  failure_condition: RULE-architecture rejects plan's import of boundary, or plan re-parses the record format
+  suggested_action: Add plan -> boundary and context -> extensions to the target edges
+  resolution: open
+  severity: P3
+assumptions:
+- Whole-scope reviewer; snapshot pair e89f2296 before and after unchanged
+unverified_areas:
+- Absolute vs relative DEVKIT_ADAPTIVE_CHANGED path in printed plan output
+checks: {}
+diff_scope:
+  base: 7a45bfe2f4af9c9d90ae4e8b2b21d6884e7b2173
+  head: df299ee93a7a1716ed88e27c0b7fc0fff709d88b
+activity_effort: high

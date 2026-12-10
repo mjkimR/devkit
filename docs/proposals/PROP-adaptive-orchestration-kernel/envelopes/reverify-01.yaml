@@ -1,0 +1,154 @@
+kind: reverify
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-10T08:35:44.012414Z'
+status: completed
+review: challenger-01.yaml
+summary: 'Folded at 7a45bfe2f: [tool.devkit-adaptive] config; eight ADR partial supersessions; boundary records in the common Git dir with scope, authority, list and clear, trimmed from the assignment services; check inputs via DEVKIT_ADAPTIVE_BASE/CHANGED; path_owners, evidence and unconsumed variants dropped; restated rules replaced or dropped; receipt-path discovery with disable list; name-order merge; overlay transport through the kernel overlay; devkit-docs public owner query; Source ancestry semantics; In flight heading; failure-scoped repair; drafts land under new names; --bundle and --resolve-commands; extension form settled as Planning decision D3. Finding 10 stays open for the user (q6). Fixes change decisions, so round 2 runs.'
+findings:
+- issue: The project extension table `[adaptive]` in .devkit/config.toml is a top-level key devkit-dist rejects, contradicting the PADR claim of no devkit-dist change
+  evidence: '(lens: feasibility) packages/devkit-dist/src/devkit_dist/features/distribution/services/installation/config.py:78-97,179-182; (lens: necessity) CAP-DIST-sync-and-transactions.md:164-166 (`[tool.<name>]` is the extension namespace); proposal.md D3; target-docs.md kernel rule 1; PADR-adaptive-extension-points; g-producer-rebuild material step 6'
+  failure_condition: A project adds `[adaptive]` and every config read fails with CONFIG_INVALID, or Development must change devkit-dist
+  suggested_action: Use `[tool.devkit-adaptive]`, which devkit-dist passes through unread
+  resolution: resolved
+  severity: P1
+- issue: Accepted ADRs keep clauses routed to the retired assignment capability or to removed presets and nested chains, and no PADR supersedes them
+  evidence: '(lens: feasibility) ADR-adaptive-dev-distribution (presets core, agents, import unchanged -> #explicit-selection); ADR-coordinator-led-adaptive-delegation:36 (deeper parent chains -> CAP-DLV-adaptive-assignments#overlap, #narrowed-children); (lens: necessity) ADR-adaptive-requires-document-system:58-59 (recording validates governing documents); ADR-cli-leaf-pruning:59-63 (assignment show removed, return folded into verify); ADR-reject-adaptive-lifecycle-hooks:48,80; PADR-adaptive-kernel-recast supersedes list; proposal.md D11 keeps ADR-coordinator-led-adaptive-delegation'
+  failure_condition: After landing, accepted ADRs state in-force MUST clauses for commands, presets and nested chains that no longer exist, and hub-only contradicts an ADR said to stay in force
+  suggested_action: Add Supersedes in part statements for each ADR naming the exact clauses, add them to supersedes, plan the reciprocal pointers, reword D11
+  resolution: resolved
+  severity: P1
+- issue: The partial supersession of ADR-adaptive-development-and-research misses the "three optional support contracts" clause
+  evidence: '(lens: feasibility) docs/decisions/2026-11/20261102-adaptive-development-and-research.md Adaptive-dev bundle bullet 1; PADR-adaptive-kernel-recast last statement'
+  failure_condition: The ADR ledger keeps three product-support contracts decided with no in-force superseder
+  suggested_action: Extend the statement to both clauses
+  resolution: resolved
+  severity: P2
+- issue: Boundary snapshots under `git rev-parse --git-path` are per worktree, scope and commit authority are not recorded, `boundary check` has no input, and resume cannot list tasks in flight; the assignment services already do this once
+  evidence: '(lens: feasibility, necessity) `git -C <worktree> rev-parse --git-path devkit-adaptive/t1.json` resolves under .git/worktrees/<name>/; proposal.md D4; target-docs.md kernel rules 6-8; CAP-DLV-adaptive-assignments.md:28,30-33; UC-advance-an-idea 3a'
+  failure_condition: A snapshot taken in one checkout is invisible to audit or check in another; an audit given another scope passes out-of-scope writes; after context loss the Host cannot list tasks in flight
+  suggested_action: Record scope and commit authority once at snapshot under the common Git directory, have check and audit read them, add a list for resume, build by trimming the assignment services
+  resolution: resolved
+  severity: P2
+- issue: The check schema gives a check no base or changed-path input, so the reference consumer's touched-file lint and added-line uid check cannot be expressed cheaply
+  evidence: '(lens: feasibility, necessity) proposal.md D3 checks; target-docs.md kernel rule 4; g-producer-rebuild material checks.task row'
+  failure_condition: Task checks run over the whole tree or recompute a base they do not know, defeating the task-tier driver
+  suggested_action: Pass the base revision and changed-path list to each check (environment variables or placeholders) in schema 1
+  resolution: resolved
+  severity: P2
+- issue: '`docs.path_owners` in a domain bundle is a second owner of the path-to-document fact and names project IDs a bundle cannot know; nothing validates it'
+  evidence: '(lens: necessity) proposal.md D3; g-producer-rebuild material docs row; packages/devkit-docs/src/devkit_docs/utils/paths.py:25-27; CAP-DOCS-document-lookup.md:153-157'
+  failure_condition: A renamed document leaves a dead mapping and the documenter receives a nonexistent target
+  suggested_action: Drop `docs.path_owners` and keep `docs.ignore`
+  resolution: resolved
+  severity: P2
+- issue: The `evidence` extension point has no rule, no consuming command and no defined evidence root
+  evidence: '(lens: necessity) proposal.md D3; PADR-adaptive-extension-points; target-docs.md has no evidence rule; g-producer-rebuild material claims it closes reviewer-probe-output-in-worktree'
+  failure_condition: Schema 1 publishes a field whose behavior no rule fixes
+  suggested_action: Drop `evidence` from schema 1; domain overlays name their tools
+  resolution: resolved
+  severity: P2
+- issue: Schema-1 variants without a consumer (batch-tier review roles; added roles on a docs-bundle base plus overlay); the D9 fixture coverage is circular
+  evidence: '(lens: necessity) proposal.md D3, D9; g-producer-rebuild material (critics are own subagents and run as gates)'
+  failure_condition: Schema 1 freezes variants only the fixture uses
+  suggested_action: Remove both variants; build the fixture from the g-producer target extension with stubbed commands
+  resolution: resolved
+  severity: P3
+- issue: Rule drafts restate unchanged rules (kernel 14 vs
+  evidence: '(lens: necessity, feasibility) target-docs.md kernel rule 14, rules 9-13; CAP-DLV-adaptive-development.md:73,145-147,157-160'
+  failure_condition: A later edit leaves one twin stale;
+  suggested_action: Drop kernel rule 14; rewrite
+  resolution: resolved
+  severity: P2
+- issue: D1 excludes record-free orchestration inside SDD on a wrong premise; SDD session work is already record-free and the draft asked for this option
+  evidence: '(lens: necessity) proposal.md Q1, D1, alternatives table; spec constitution section 4; CAP-DLV-adaptive-development#approach-inspection and #inactive-entry'
+  failure_condition: The user, who orchestrates in this SDD repository, gets a kernel unusable there without being asked
+  suggested_action: 'Decision needed: whether the kernel entry and commands may serve SDD session-depth orchestration'
+  resolution: open
+  severity: P2
+- issue: The extension-form question asks the user a choice no direction axis puts at stake
+  evidence: '(lens: necessity) proposal.md alternatives table; PADR-adaptive-extension-points follow-up; direction-axes.md evidence rule'
+  failure_condition: The user answers an implementation choice the policy and evidence already settle
+  suggested_action: Settle the extension form as a Planning decision
+  resolution: resolved
+  severity: P3
+- issue: '`boundaries.owns` omits surfaces Development edits'
+  evidence: '(lens: necessity) proposal.md Change section (smoke.sh, scripts, release manifests, guides, READMEs, pyproject.toml, uv.lock, architecture.toml, tools/devkit-dev test); target-docs.md CAP-ADV target'
+  failure_condition: Strict-scope leaves stop or justify extensions for planned edits
+  suggested_action: Add the paths or nearest parents to owns
+  resolution: resolved
+  severity: P3
+- issue: Extension discovery reads the managed tree, so a project override of a domain extension has no effect and a project cannot remove a domain entry
+  evidence: '(lens: feasibility) target-docs.md kernel rule 1; CAP-DIST-workspace-ownership section 2 item 2; devkit_dist.features.project.models.receipt.AssetRecord docstring'
+  failure_condition: A project overrides the extension asset to drop a check and the kernel keeps running it
+  suggested_action: Read through the receipt's deployed asset paths (override first) and add a project disable list
+  resolution: resolved
+  severity: P2
+- issue: The merge order "bundle selection order" is undefined; the receipt stores selection sorted and config presets order differs
+  evidence: '(lens: feasibility) packages/devkit-dist/src/devkit_dist/features/distribution/models/content.py:56; .devkit/installation.json vs .devkit/config.toml [presets]'
+  failure_condition: Plan output pinned by snapshot tests changes when config is reordered
+  suggested_action: Define order as bundle name, then file order, then project config
+  resolution: resolved
+  severity: P2
+- issue: Stacking a kernel overlay and extension overlays on one generic subagent has no supported transport
+  evidence: '(lens: feasibility) CAP-DIST-agent-projections rules 2, 3, 5; ADR-generic-subagents-in-docs-bundle; proposal.md D3 roles'
+  failure_condition: The child reads only one role file and domain narrowing is dropped on some hosts
+  suggested_action: The prompt names the kernel overlay as the role file; the kernel overlay instructs reading the extension overlays the brief lists, in order; extension overlays are bundle role files
+  resolution: resolved
+  severity: P2
+- issue: The entrypoint-owner lookup behind `devkit docs list --file` is private to a non-public use case, so devkit-adaptive would restate it
+  evidence: '(lens: feasibility) packages/devkit-docs/src/devkit_docs/features/documents/usecases/browse.py:275-280,444-468; .devkit/architecture.toml:100-115 public modules'
+  failure_condition: A reimplementation lists retired or other-namespace documents and diverges from `docs list --file`
+  suggested_action: Expose a narrow public entrypoint-owner query in devkit-docs, or specify filters with a parity test
+  resolution: resolved
+  severity: P2
+- issue: '`Source:` staleness breaks under ordinary landing (same-commit record, squash or deleted branch) and the consumer''s record fails the new check'
+  evidence: '(lens: feasibility) proposal.md D7; target-docs.md kernel rules 10-11; g-producer-rebuild material step 6'
+  failure_condition: An unresolvable Source fails the batch tier and blocks every later landing
+  suggested_action: Require Source to be an ancestor, define stale over Source..HEAD, report non-ancestry as a warning with a fix, give the invalid code a fix naming the headings
+  resolution: resolved
+  severity: P2
+- issue: The current context record draft drops the failure-checkpoint obligations of the rule it replaces and has no place for tasks in flight
+  evidence: '(lens: feasibility) CAP-DLV-adaptive-development.md:120-123; target-docs.md Current context record draft; proposal.md D7 headings'
+  failure_condition: After context loss mid-batch the Host finds neither dirty task worktrees nor their scopes
+  suggested_action: Keep the checkpoint obligations, add an In flight heading or a boundary list as the resume source
+  resolution: resolved
+  severity: P2
+- issue: Green batch landing allows repair only on the causing task's paths, with no path for interaction failures, shared-file fixes or failures reproducing on the batch base
+  evidence: '(lens: feasibility) target-docs.md Green batch landing draft; PADR-adaptive-check-tiers; ADR-wave-check-tiers'
+  failure_condition: A batch can never land or the Host breaks the rule
+  suggested_action: Scope a repair task to the failure under a new snapshot; report a base-reproducing failure and let the user decide
+  resolution: resolved
+  severity: P2
+- issue: PADR traces cite draft names that Development would land under old rule names, so the traces never resolve
+  evidence: '(lens: feasibility) target-docs.md landing paragraph; PADR-adaptive-kernel-recast traces'
+  failure_condition: ADR traces stay planned permanently and the decision-to-rule mapping is unverifiable
+  suggested_action: Land the drafts under their new names, or cite final names
+  resolution: resolved
+  severity: P2
+- issue: The rewritten capability keeps "optional role leads" in Summary and In-Scope, contradicting hub-only
+  evidence: '(lens: feasibility) CAP-DLV-adaptive-development.md:41,50; target-docs.md non-rule edits'
+  failure_condition: The capability both permits role leads and forbids role delegation
+  suggested_action: Drop optional role leads from sections 1 and 2
+  resolution: resolved
+  severity: P2
+- issue: Testing an extension in the domain bundle's own repository needs a synced project, and argv[0] resolution depends on the machine
+  evidence: '(lens: feasibility) target-docs.md kernel rules 3 and 13; proposal.md D10; PADR-adaptive-extension-points drivers'
+  failure_condition: Domain CI must build a throwaway project and fails where the domain tool is absent
+  suggested_action: Add a `--bundle <source dir>` input and make command resolution opt-in
+  resolution: resolved
+  severity: P2
+- issue: Unverifiable claims (fixture coverage list, kernel text boundary check, literal prefix segment boundary)
+  evidence: '(lens: feasibility) proposal.md D9; target-docs.md Kernel text boundary and kernel Literal scope drafts'
+  failure_condition: A string-prefix implementation re-creates the boundary widening the lift was meant to fix; a hand list misses a schema field
+  suggested_action: Derive coverage from schema fields and the command registry; prefixes on whole path segments; name a test for the text boundary
+  resolution: resolved
+  severity: P3
+- issue: The evidence material names the lifted command `handoff check`
+  evidence: '(lens: feasibility) materials/20261210-adaptive-orchestration-kernel-evidence.md:42'
+  failure_condition: A Development worker wires the wrong command name
+  suggested_action: Align to `context check`
+  resolution: resolved
+  severity: P3
+checks: {}

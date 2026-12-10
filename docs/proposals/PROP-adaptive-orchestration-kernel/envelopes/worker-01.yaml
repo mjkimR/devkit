@@ -1,0 +1,98 @@
+kind: worker
+stage: direction-handoff
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-10T08:50:12.196095Z'
+status: needs_input
+summary: 'First Planning turn: status reviewing; three scouts (devkit inventory, g-producer and consumer, SDD contrast) and a moonshot (divergences 10, raised 1, adopted 3+pending); folded the user''s mid-turn direction (g-producer rebuilt on the kernel, extension as a primary goal, new Q7); recommended design D1-D12 in proposal.md with target-docs rule drafts (CAP-DLV-adaptive-development rewrite, new CAP-DLV-adaptive-kernel, CAP-DOCS-document-lookup rule, retirements) and PADRs adaptive-kernel-recast, adaptive-extension-points, adaptive-check-tiers; challenger rounds 1-3 folded and closed (round 1 as two lens leaves), with challenger-01 finding 10 open as q6; extension form settled as Planning decision D3; size L, dev_effort high; g-producer rebuild target and migration notes in materials; feedback sweep recorded nothing. Six questions for the user (q1-q6); plan-accept is the user''s.'
+findings: []
+checks: {}
+diff_scope:
+  base: ''
+  head: 83ce89ded936096a6c6b59160c34f928538abd2b
+questions:
+- id: q1
+  title: 'Identity: kernel, value only or trim'
+  prompt: Should adaptive-dev become an orchestration kernel that domain bundles extend, be reduced to the approach value alone with its bundle and CLI deleted, or stay today's bundle with unused assets trimmed?
+  context: 'Decides the proposal''s whole shape (D1). Rests on: the only consumer uses no adaptive-dev asset and re-implemented a boundary audit, record check, tiers and five neutral roles in g-producer; the user made extension a primary goal and ruled that g-producer is rebuilt on what devkit ships; deletion only on the user''s explicit choice.'
+  options:
+  - id: a
+    description: 'Kernel: keep the approach value; the bundle becomes one entry, five role overlays, a current-context template and four small command groups (extensions, plan, boundary, context) with a schema-versioned extension file for domain bundles; the ledger and unused roles go. Size L; g-producer rebuilds on it.'
+    recommended: true
+  - id: b
+    description: 'Approach value only: delete the bundle and the devkit-adaptive CLI; each domain bundle (g-producer) keeps its own boundary scripts, tiers and records. Size S now; every later domain bundle re-implements them.'
+    recommended: false
+  - id: c
+    description: 'Trim only: keep today''s bundle and ledger, remove unused roles and templates; no extension model, so g-producer keeps forking. Size S-M.'
+    recommended: false
+  allow_note: true
+- id: q2
+  title: Single kernel entry or domain entry
+  prompt: Should /adaptive-dev be the only orchestration entry, with domain bundles plugging in through entry.read and entry.routes, or should a domain bundle keep its own entry skill (such as /g-producer) that follows the kernel references?
+  context: 'Decides D2 and the user-facing command in domain projects. Rests on: g-producer''s skill is at its 12 KiB cap with domain and orchestration text in one file (open feedback producer-skill-budget-exhausted, 16 commits); one entry keeps orchestration text in one owner.'
+  options:
+  - id: a
+    description: 'One entry: users run /adaptive-dev in every adaptive project; domain flow comes from the domain bundle''s documents and routes; g-producer ships no entry skill for ordinary work.'
+    recommended: true
+  - id: b
+    description: 'Domain entry: g-producer keeps /g-producer as a thin entry that reads the kernel references; /adaptive-dev stays for projects without a domain bundle. Two entries to route between in domain projects.'
+    recommended: false
+  allow_note: true
+- id: q3
+  title: Import skill and conversion playbook
+  prompt: Delete the user-invoked third-party import skill and its playbook, move them to the authoring bundle, or keep them in adaptive-dev retargeted to produce extension overlays?
+  context: 'Decides D5''s last item, 12 capability rules, UC-import-third-party-agent-assets and the import preset. Rests on: no reviewed repository installs them; their archetype mapping targets the swarm roles this proposal removes, so keeping them needs a rewrite onto kernel or docs-bundle roles.'
+  options:
+  - id: a
+    description: Delete both with their rules, use case and preset; git history keeps them.
+    recommended: true
+  - id: b
+    description: Move to the authoring bundle, remapped onto the docs-bundle subagents; usable under either approach. Adds a rewrite to this proposal (size stays L).
+    recommended: false
+  - id: c
+    description: Keep in adaptive-dev, retargeted to convert third-party roles into extension overlays and domain roles of a project bundle.
+    recommended: false
+  allow_note: true
+- id: q4
+  title: Current context record form
+  prompt: Keep the current-context file with fixed headings, a Source commit and a deterministic context check, drop the file entirely, or keep it free-form as today?
+  context: 'Decides D7 and Q5''s context half. Rests on: the consumer''s file is 125 commits stale and names a deleted branch; g-producer already enforces six headings with a script; resume after context loss needs the in-flight tasks somewhere (boundary list gives the mechanical part).'
+  options:
+  - id: a
+    description: Keep with fixed kernel headings (In flight added), extension headings and a Source line; devkit adaptive context check fails on missing headings or source and warns when stale; written by the Host at batch end, pause and failure checkpoints.
+    recommended: true
+  - id: b
+    description: 'Drop the file: resume from git log, devkit adaptive boundary list and the documents; no context command or template. Loses goals, retained choices and next action between sessions.'
+    recommended: false
+  - id: c
+    description: Keep free-form without a check (today); staleness stays undetected.
+    recommended: false
+  allow_note: true
+- id: q5
+  title: Verification tier contract
+  prompt: 'Confirm the tiers: cheap deterministic checks per returned task (boundary audit, path-matched checks, rules check on changed documents) and the complete suite, one combined-diff review and the document step once per batch, landing only green batches, with batch size the Host''s judgment (one batch per session allowed). Or defer all expensive checks to the session end, or run everything per task?'
+  context: 'Decides D6 and PADR-adaptive-check-tiers. Rests on: the user''s orientation (expensive verification at the end) and the Host''s argument for tiers; ADR-wave-check-tiers made the same split for SDD; no red landing because adaptive keeps no tasks.md to declare one.'
+  options:
+  - id: a
+    description: Four tiers (task, batch, on-demand gates, post-landing); a batch lands only green, except that a failure which also reproduces on the batch base lands only with your authorization and is recorded in current context; the Host may make the whole session one batch.
+    recommended: true
+  - id: b
+    description: 'Session-end only: batches land after task-tier checks, and the complete suite and review run once at session end; main can be red between landings.'
+    recommended: false
+  - id: c
+    description: 'Everything per task: complete suite and review for each returned task; slow fan-in.'
+    recommended: false
+  allow_note: true
+- id: q6
+  title: Kernel use for SDD session work
+  prompt: May the kernel's entry run record-free batches of SDD session-depth work in an SDD repository such as devkit, or does /adaptive-dev stay adaptive-dev-only?
+  context: 'Carries challenger-01 finding 10 (Decision needed). Rests on: SDD session work already writes no records; you orchestrate many subagents in this SDD repository; the kernel commands (boundary, plan, context, extensions) are approach-independent either way; spec-orchestrate already runs SDD units and waves.'
+  options:
+  - id: a
+    description: 'No: /adaptive-dev stays adaptive-dev-only; SDD guidance may adopt the approach-independent kernel commands later in its own proposal when a need is observed.'
+    recommended: true
+  - id: b
+    description: 'Yes: /adaptive-dev also accepts SDD session-depth work (record-free batches) when invoked under sdd; adds an entry condition to the approach check rules and routing text in the spec bundle (outside this proposal''s boundaries, which would widen).'
+    recommended: false
+  allow_note: true
+activity_effort: high

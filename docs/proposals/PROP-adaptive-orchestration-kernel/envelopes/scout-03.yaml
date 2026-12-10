@@ -1,0 +1,28 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-10T08:16:14.446639Z'
+status: completed
+summary: 'SDD orchestration reuse: devkit_core already holds dirty_paths/changed_paths; spec worker inspect and wave check need an SDD unit; the docs bundle''s implementer, reviewer, scout, role-worker and orchestration skill are spec-free and reusable with role overlays; ADR-wave-check-tiers gives the fast-tier and final-tier split to mirror.'
+findings:
+- issue: The SDD write audit cannot serve a record-free kernel because it requires a unit directory and envelopes
+  evidence: packages/devkit-spec/src/devkit_spec/features/worker/usecases/inputs.py:106-125,197-210; packages/devkit-spec/src/devkit_spec/features/worker/cli/wave.py:24-35
+  failure_condition: The kernel imports devkit_spec, which AGENTS.md forbids, or emulates units
+  suggested_action: Build the kernel audit on devkit_core git primitives and devkit_docs.utils.paths.covers, as the ledger already does
+  resolution: open
+  severity: P2
+- issue: Generic docs-bundle subagents already cover implementer, reviewer, scout and role-worker without spec context
+  evidence: packages/devkit-docs/src/devkit_docs/bundles/docs/bundle/subagents/implementer.md:20-48; reviewer.md:22-52; ADR-generic-subagents-in-docs-bundle
+  failure_condition: Shipping swarm-* archetypes keeps a second set of generic execution contracts
+  suggested_action: Remove the swarm archetypes and ship kernel role overlays read by the docs subagents
+  resolution: open
+  severity: P2
+assumptions:
+- Spec CLI facts read from source; docs list and refs were run
+unverified_areas:
+- Live run of devkit spec worker inspect and wave check
+checks: {}
+diff_scope:
+  base: ''
+  head: c5cdc5a8ce2862d72e6b4242e79451c6a0ded656

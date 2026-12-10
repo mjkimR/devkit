@@ -1,0 +1,36 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-10T08:15:55.807311Z'
+status: completed
+summary: 'devkit adaptive inventory: the assignment feature (937 LOC, about 690 test LOC) has no caller outside devkit-adaptive and no consumer; 11 bundle assets (6 subagents, 5 overlays, template, import skill and playbook) ship unused; devkit docs list --file maps one path to its entrypoint owners without SDD records; no approach branch in sync or hooks.'
+findings:
+- issue: The assignment ledger is a heavier duplicate of g-producer's stateless wave boundary (dirty-at-assign snapshot plus changed-path audit) and no consumer runs it
+  evidence: packages/devkit-adaptive/src/devkit_adaptive/features/assignment/services/operations.py:172; .../verification.py:24-26,89; tests/e2e/smoke.sh:317 is the only runner
+  failure_condition: Keeping both leaves two owners of one dispatch-boundary rule and a shared locked ledger nobody reads
+  suggested_action: Replace the ledger with a stateless boundary feature reusing devkit_core dirty_paths/changed_paths
+  resolution: open
+  severity: P2
+- issue: devkit docs list --file takes one path and reports no uncovered path, so a batch-end document step must loop and cannot see undocumented changes
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/usecases/browse.py:275-280,460; docs/capabilities/documents/CAP-DOCS-document-lookup.md:153
+  failure_condition: A changed source path with no entrypoint owner (e.g. packages/devkit-dist/src/devkit_dist/features/project/models/development.py) is silently skipped
+  suggested_action: Add a changed-range lookup that also lists uncovered paths
+  resolution: open
+  severity: P2
+- issue: Removal touches many Living Spec and repository surfaces beyond the two capabilities
+  evidence: ARCH-05-1-containers.md:167; ARCH-05-2-components.md:20,81-84,155; ARCH-07-deployment.md:197-205; ARCH-04-2-delivery-policy.md:51; UC-advance-an-idea; UC-import-third-party-agent-assets; OPS-assignment-attention-routing; docs/development/reference/adaptive.md; tests/e2e/smoke.sh:54,227,238,317; scripts/_lib.sh:60; pyproject.toml:41,87
+  failure_condition: A partial removal leaves stale references and a failing smoke test
+  suggested_action: List every surface in target-docs.md and size the work as L
+  resolution: open
+  severity: P3
+assumptions:
+- Read at worktree HEAD c5cdc5a8c; counts by wc -l and rg
+- The scout wrote and deleted one scratch file outside the worktree (/Users/mj/workspace/workbench/repos/scratch-refs.txt); git status stayed clean
+unverified_areas:
+- Living Spec mention counts are regex matches
+- Adaptive ADRs other than the adaptive-named ones were not queried for inbound refs
+checks: {}
+diff_scope:
+  base: ''
+  head: c5cdc5a8ce2862d72e6b4242e79451c6a0ded656
