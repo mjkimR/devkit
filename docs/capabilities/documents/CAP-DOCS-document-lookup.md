@@ -10,6 +10,7 @@ entrypoints:
   - packages/devkit-docs/src/devkit_docs/features/documents/cli/commands.py
   - packages/devkit-docs/src/devkit_docs/features/documents/services/active_work.py
   - packages/devkit-docs/src/devkit_docs/features/documents/services/blockers.py
+  - packages/devkit-docs/src/devkit_docs/features/documents/usecases/owners.py
   - packages/devkit-docs/src/devkit_docs/features/evidence/usecases/area.py
 created_at: 2026-10-13
 ---
@@ -174,6 +175,10 @@ supersession pairs instead; without it `refs` output is unchanged.
    distinct non-empty areas of those documents, sorted, in its `[FIX]` (`SPEC-docs-list-area-notice`). The filter
    still applies as given, so the page is empty, and the exit code is unchanged, also under `--strict`. An area
    that only hidden historical documents carry is a match: the page's `hidden` counts them and no notice is added.
+6. **Entrypoint owner query**: The public read use case of `devkit_docs.features.documents` that the `--file` filter
+   of `list` uses MUST return, for a set of workspace-relative paths, the current non-historical documents of the
+   selected namespaces whose frontmatter `entrypoints` overlap each path, and the paths no document covers, with the
+   same overlap rule as `list --file`.
 
 ### 3.5 Paging (`refs`, `list`)
 

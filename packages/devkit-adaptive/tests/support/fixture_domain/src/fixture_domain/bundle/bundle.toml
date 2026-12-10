@@ -1,0 +1,46 @@
+schema = 1
+name = "fixture-domain"
+version = "0.1.0"
+default_preset = "core"
+
+# The adaptive-dev kernel extension (schema 1), an ordinary document asset.
+[[assets]]
+id = "extension"
+kind = "document"
+source = "adaptive/extension.toml"
+
+# Kernel role overlays and the build-critic brief, landing at .devkit/managed/fixture-domain/roles/<role>.md.
+[[assets]]
+id = "roles"
+kind = "document"
+source = "roles"
+
+[[assets]]
+id = "references"
+kind = "document"
+source = "references"
+
+# Stubbed domain commands the extension's checks run.
+[[assets]]
+id = "scripts"
+kind = "document"
+source = "scripts"
+
+[[assets]]
+id = "play-critic"
+kind = "subagent"
+source = "subagents/play-critic.md"
+
+[[assets]]
+id = "build-critic"
+kind = "subagent"
+source = "subagents/build-critic.md"
+
+[[assets]]
+id = "frame-review"
+kind = "skill"
+source = "skills/frame-review"
+context_prerequisite = false
+
+[presets.core]
+assets = ["extension", "roles", "references", "scripts", "play-critic", "build-critic", "frame-review"]

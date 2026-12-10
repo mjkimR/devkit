@@ -3,6 +3,7 @@
 import click
 
 from devkit_adaptive.features.assignment.cli.commands import assignment
+from devkit_adaptive.features.extensions.cli.commands import extensions
 
 
 @click.group(name="adaptive")
@@ -11,3 +12,4 @@ def cli() -> None:
 
 
 cli.add_command(assignment)
+cli.add_command(extensions)

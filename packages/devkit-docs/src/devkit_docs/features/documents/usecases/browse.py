@@ -28,8 +28,9 @@ from devkit_docs.features.documents.models.ids import split_citation
 from devkit_docs.features.documents.models.namespace import Namespace
 from devkit_docs.features.documents.repositories.config import read_docs_config
 from devkit_docs.features.documents.services.namespaces import Selection, namespace_resolver, select
+from devkit_docs.features.documents.usecases.owners import covers_path
 from devkit_docs.utils.paging import check_page, page
-from devkit_docs.utils.paths import normalize, overlaps
+from devkit_docs.utils.paths import normalize
 
 _KIND_ORDER = {kind: position for position, kind in enumerate(Kind)}
 
@@ -119,6 +120,11 @@ def _severity_rank(document: Document) -> int:
         return 0
     severity = _text(document.frontmatter.get("severity")).lower()
     return SEVERITY_ORDER.index(severity) if severity in SEVERITY_ORDER else len(SEVERITY_ORDER)
+
+
+def list_order(document: Document) -> tuple[int, int, str, str]:
+    """The sort key of ``list``: kind order, feedback ``severity`` rank, ID, path."""
+    return (_KIND_ORDER[document.kind], _severity_rank(document), document.id, document.path)
 
 
 def proposal_fields(document: Document) -> dict[str, str | None]:
@@ -270,14 +276,6 @@ def _area_notices(area: str | None, candidates: list[Document]) -> list[Advisory
             fix=fix,
         )
     ]
-
-
-def _overlaps(document: Document, path: str) -> bool:
-    """Whether one of the document's ``entrypoints`` is ``path``, under it, or a directory containing it."""
-    entrypoints = document.frontmatter.get("entrypoints")
-    if not isinstance(entrypoints, list):
-        return False
-    return any(isinstance(entry, str) and overlaps(entry, path) for entry in entrypoints)
 
 
 def _tasks(root: Path, document: Document) -> str | None:
@@ -457,7 +455,7 @@ class ListDocumentsUseCase(BaseUseCase):
             and (not statuses or shown_status(document, overlays).lower() in statuses)
             and _matches(document, where)
             and scope.accepts(document)
-            and (file is None or _overlaps(document, file))
+            and (file is None or covers_path(document, file))
         ]
         matching = [document for document in candidates if not area or area.lower() in document.area.lower()]
         # ``--active-work`` only: the providers are called, and the documents without an item are dropped before paging.
@@ -466,9 +464,7 @@ class ListDocumentsUseCase(BaseUseCase):
             matching = [document for document in matching if work.of(document.id)]
         everything = history or bool(statuses)
         selected = [document for document in matching if everything or not index.is_browsing_historical(document)]
-        selected.sort(
-            key=lambda document: (_KIND_ORDER[document.kind], _severity_rank(document), document.id, document.path)
-        )
+        selected.sort(key=list_order)
         shown = page(selected, offset, limit)
         tasks = {document.path: _tasks(index.root, document) for document in shown}
         notices = [

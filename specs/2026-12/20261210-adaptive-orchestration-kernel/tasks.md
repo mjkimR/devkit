@@ -14,17 +14,17 @@ the between-wave tier.
 
 ## Wave 1
 
-- [ ] [T-01] Extensions feature, kernel advisory codes and the fixture domain bundle, with tests
+- [x] [T-01] Extensions feature, kernel advisory codes and the fixture domain bundle, with tests
   - **_Boundary**: `packages/devkit-adaptive/src/devkit_adaptive/features/extensions/`, `packages/devkit-adaptive/src/devkit_adaptive/base/errors.py`, `packages/devkit-adaptive/src/devkit_adaptive/cli.py`, `packages/devkit-adaptive/tests/unit/features/extensions/`, `packages/devkit-adaptive/tests/integration/features/extensions/`, `packages/devkit-adaptive/tests/support/fixture_domain/`
   - _Requirements: AC-03, AC-04, AC-05, AC-06_
   - _Depends-On: none_
   - _Exit-Check: just test adaptive packages/devkit-adaptive/tests/unit/features/extensions packages/devkit-adaptive/tests/integration/features/extensions_
-- [ ] [T-02] devkit-docs entrypoint owner use case shared with `docs list --file`, with its capability rule
+- [x] [T-02] devkit-docs entrypoint owner use case shared with `docs list --file`, with its capability rule
   - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/documents/usecases/owners.py`, `packages/devkit-docs/src/devkit_docs/features/documents/usecases/browse.py`, `packages/devkit-docs/tests/integration/features/documents/test_owners.py`, `docs/capabilities/documents/CAP-DOCS-document-lookup.md`
   - _Requirements: AC-16_
   - _Depends-On: none_
   - _Exit-Check: just test docs packages/devkit-docs/tests/integration/features/documents_
-- [ ] [T-03] Planned kernel capability, extension datasheet and extension use case
+- [x] [T-03] Planned kernel capability, extension datasheet and extension use case
   - **_Boundary**: `docs/capabilities/delivery/CAP-DLV-adaptive-kernel.md`, `docs/designs/delivery/DESIGN-adaptive-extension-schema/`, `docs/usecases/delivery/UC-extend-adaptive-development.md`
   - _Requirements: AC-20_
   - _Depends-On: none_
@@ -91,3 +91,15 @@ the between-wave tier.
   - _Exit-Check: uv run devkit rules check_
   - _Exit-Check: uv run devkit sync --check_
   - _Exit-Check: git diff --check_
+
+## Wave handoffs
+
+### Wave 1 / attempt 1 — green
+
+Starting HEAD `917cb03bd`; observed base `917cb03bd`; tasks T-01, T-02, T-03.
+
+1. Changes by file and task: T-01 `packages/devkit-adaptive/src/devkit_adaptive/features/extensions/` (new feature), `base/errors.py` (ten kernel codes added, assignment codes kept), `cli.py` (mounts `extensions`), `tests/unit/features/extensions/`, `tests/integration/features/extensions/`, `tests/support/fixture_domain/` (in-repo content package; bundle source `src/fixture_domain/bundle`). T-02 `packages/devkit-docs/src/devkit_docs/features/documents/usecases/owners.py` (new), `usecases/browse.py`, `packages/devkit-docs/tests/integration/features/documents/test_owners.py`, `docs/capabilities/documents/CAP-DOCS-document-lookup.md` (rule **Entrypoint owner query**). T-03 `docs/capabilities/delivery/CAP-DLV-adaptive-kernel.md`, `docs/designs/delivery/DESIGN-adaptive-extension-schema/design.md`, `docs/usecases/delivery/UC-extend-adaptive-development.md` (all `status: planned`). Orchestrator: `.devkit/architecture.toml` (feature `extensions`, edge to `devkit_dist.features.project`, public modules `devkit_adaptive.features.extensions.usecases.resolve` and `devkit_docs.features.documents.usecases.owners`); fix texts in `base/errors.py` now name commands through `devkit_command` and carry no placeholder (`test_agent_output_contract.py`). No sync output.
+2. Plan deviations and reasons: `list --file` shares the owner predicate and `list_order` from the use case module rather than calling the whole use case (circular import avoided; same rule). Extension prefixes are normalized without a trailing `/`; a disabled role also leaves gate role lists; disabling a kernel role is invalid; a duplicate gate name or a kernel role ID reused is a conflict; `plan --base` keys its file `batch-<full base commit>`.
+3. Checks: `just lint-check` pass; `just check` pass; `just test-affected --base 917cb03bd` 8029 passed, 4 skipped (after the fix-text repair; the first run failed two agent-output contract tests, repaired); `uv run devkit rules check` pass; `uv run devkit sync --check` pass; `git diff --check` pass. Task exits are inside the affected selection. No e2e file changed.
+4. Remaining issues: none carried. T-01's scratch copy under the ignored `tmp/T-01/` stays until worktree removal.
+5. Next-wave inputs: T-04 and T-05 call `ResolveExtensionsUseCase().execute(root, bundle=None)` (raises `ExtensionsRefused` with findings); T-06 points retired documents to `CAP-DLV-adaptive-kernel` rule IDs. Disposition: release wave 2.
