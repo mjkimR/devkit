@@ -194,8 +194,9 @@ sequence.
     is not reset by `devkit workflow return` within a segment. Each loop counts its own kind; a round without the
     marker counts, in sequence order, only before the loop's first marked round and only when a `worker` envelope of
     the segment written before that marker records `activity_effort: high`; the higher number holds when a marker
-    disagrees with that count, a `reverify` is never a round, and a fold of the user's answers is a new batch of the same loop that gets at most one
-    fresh round outside the cap (`ADR-review-loop`). A batch not minor at the cap round and a recurring P1
+    disagrees with that count, a `reverify` is never a round, a fold of the user's answers is a new batch of the same loop that gets at most one
+    fresh round outside the cap, and a re-plan the Host orders after the review criteria changed starts a fresh loop
+    at round 1 under the same recovery and fold rules (`ADR-review-loop`). A batch not minor at the cap round and a recurring P1
     (`recurs:` at the start of the reviewer's `issue`) stop the work
     (`CAP-DLV-delivery-workflows#no-development-direction-gate`). Recurrence means the same failure condition remains
     after an attempted fix, including an incomplete fix, or returns; the reviewer names the earlier

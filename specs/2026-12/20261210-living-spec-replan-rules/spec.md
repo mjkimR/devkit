@@ -1,7 +1,7 @@
 ---
 id: SPEC-living-spec-replan-rules
 title: Living Spec states the re-plan loop reset and the moonshot adopted count
-status: planned
+status: in-progress
 created: 2026-12-10
 summary: Add to the Living Spec the review-loop re-plan reset and the moonshot adopted-count wording that the landed spec bundle guidance already states.
 related_capabilities: [CAP-DLV-delivery-workflows, CAP-DLV-proposal-planning]

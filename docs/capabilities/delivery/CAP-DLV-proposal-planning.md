@@ -345,7 +345,9 @@ removes it.
 35. **Moonshot record**: WHEN a Planning turn runs `moonshot`, the Planning runner MUST save its return and the
     classification as one material in the proposal's `materials/` ending with the line
     `divergences <n>, raised <m>, adopted <k>` counted across every returned design and idea, followed by
-    `, isolation: brief only` when the host status is not `native`. Review only.
+    `, isolation: brief only` when the host status is not `native`. `<m>` counts the divergences put to the user and
+    `<k>` every adopted divergence, Planning decisions included, written `<direct>+pending` (`1+pending`) while raised
+    ones are open; the runner sets the total at the fold, the acceptance or the return for decomposition. Review only.
     Entrypoints: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/planning.md`
 
 ### 3.1 Planning feedback retirement
