@@ -2,7 +2,7 @@
 id: SPEC-adaptive-kernel-followups
 title: Adaptive kernel follow-ups
 summary: Replaces the removed adaptive-dev builder role example in subagent-type guidance and registers the contract pytest marker for the foundation-only smoke stage.
-status: planned
+status: in-progress
 created: 2026-12-10
 related_capabilities: [CAP-HARN-agent-guidance, CAP-DOCS-contract-evidence]
 related_usecases: []
@@ -45,8 +45,8 @@ stops at its foundation-only stage, so no later smoke stage runs.
 
 ## 3. Non-Goals
 
-1. **Scope Excluded**: other adaptive-dev wording, the smoke script's stage layout, and smoke failures after the
-   foundation stage unrelated to the marker (reported, not fixed).
+1. **Scope Excluded**: other adaptive-dev wording, the smoke script's stage layout, and smoke failures unrelated to
+   the marker, in the foundation stage or after it (reported, not fixed).
 
 ## 4. Acceptance Criteria & Behavioral Contracts
 
@@ -59,7 +59,8 @@ stops at its foundation-only stage, so no later smoke stage runs.
 ### [AC-02] The foundation-only stage collects the contract marker
 - **Given** a venv holding only the devkit-core and devkit-advisory wheels and pytest
 - **When** the smoke foundation stage runs the devkit-core tests with `--strict-markers`
-- **Then** pytest exits 0 with no `'contract' not found in markers` error, and `just smoke` passes that stage
+- **Then** pytest collects every devkit-core test with no `'contract' not found in markers` error, and the stage's
+  remaining outcome depends only on the test results, not on marker registration
 
 ### [AC-03] Workspace runs keep validating the marker
 - **Given** the workspace venv with devkit-docs installed

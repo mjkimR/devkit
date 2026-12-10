@@ -198,7 +198,7 @@ with a goal, relevant sources, read/write boundaries, permitted actions, stop co
 Authors SHOULD name the subagent type per role or assignment: `role-worker` by default
 (`CAP-DIST-agent-projections`), the host's general subagent (`general-purpose` on Claude Code) for a role that needs
 a capability outside the `role-worker` tool list, and the skill's own delegation for a child that holds commit
-authority or worktree ownership, such as adaptive-dev's builder role. A missing `role-worker` stops that delegation
+authority or worktree ownership, such as adaptive-dev's implementer role on the `implementer` subagent. A missing `role-worker` stops that delegation
 with its cause reported, never a runtime fallback (`ADR-role-worker-subagent`, `ADR-generic-subagents-in-docs-bundle`). Test:
 `packages/devkit/tests/integration/bundles/authoring/test_bundle.py`.
 Authors SHOULD specify fresh context without parent conversation inheritance where supported and report the
