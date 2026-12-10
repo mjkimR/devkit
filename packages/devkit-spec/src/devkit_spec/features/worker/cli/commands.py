@@ -43,6 +43,11 @@ def worker_group() -> None:
 @click.option(
     "--scope-file", type=click.Path(path_type=Path), default=None, help="UTF-8 complete scope, one prefix per line"
 )
+@click.option(
+    "--scope-add",
+    multiple=True,
+    help="Literal path added to the derived scope (repeat); source host-added; excludes --scope/--scope-file",
+)
 @click.option("--base-checkout", default=None, help="Base checkout to observe; otherwise the registered base")
 @click.option("--details", is_flag=True, help="Include complete wrapped results and envelope history in JSON output")
 @workspace_option()
@@ -55,6 +60,7 @@ def inspect_cmd(
     rules_base: str | None,
     scope: tuple[str, ...],
     scope_file: Path | None,
+    scope_add: tuple[str, ...],
     base_checkout: str | None,
     details: bool,
     workspace_root: str | None,
@@ -85,6 +91,7 @@ def inspect_cmd(
         head=head,
         rules_base=rules_base,
         scope=entries,
+        scope_add=scope_add,
         base_checkout=base_checkout,
         details=details,
     )

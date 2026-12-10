@@ -1,0 +1,16 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T04:09:08.856163Z'
+status: completed
+summary: 'Self-verification (medium skip): the one affected Living Spec document CAP-DLV-delivery-roles (sections 4.1 and 4.2) agrees with inspect.py and commands.py; ADR-orchestration-workers, UC-drive-development-to-integration and OPS-spec-wave-recovery are checked as unaffected.'
+findings: []
+assumptions:
+- 'reconcile-reviewer skipped at medium: every affected document is identified, its agreement with the diff is shown in reconcile.md, and the change stays within one package (devkit-spec code and its bundle) and one capability area (delivery), with nothing open to interpretation'
+checks:
+  lint: PASS devkit rules check on the unit and CAP-DLV-delivery-roles
+diff_scope:
+  base: 12377c37a9dd8087da65386e592414b95a378dfe
+  head: c80d08209ece0cc6c8aff280b392dd6b47743272
+activity_effort: medium

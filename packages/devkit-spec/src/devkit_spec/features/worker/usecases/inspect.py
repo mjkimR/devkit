@@ -11,6 +11,7 @@ from typing import Any
 
 from devkit.advisory import AdvisoryError
 from devkit_agt.features.workflow.repositories.git import is_ancestor
+from devkit_core.base.errors import ArgumentError
 from devkit_core.base.usecase import BaseUseCase
 from devkit_core.core import FrontmatterError, changed_paths, dirty_paths, run_git_text
 
@@ -26,6 +27,25 @@ from devkit_spec.features.worker.usecases.inputs import (
 )
 
 TARGET_LIMIT = 20
+HOST_ADDED = "host-added"
+
+
+def _added(values: Sequence[str]) -> list[str]:
+    """Validate Host-added literal paths; ``.`` would admit every path and void the scope check."""
+    paths = []
+    for value in values:
+        try:
+            path = prefix(value)
+            if path == ".":
+                raise WorkerScopeUnresolvedError(f"Scope addition must name a path below the root: {value!r}")
+        except WorkerScopeUnresolvedError as exc:
+            raise WorkerScopeUnresolvedError(
+                exc.message,
+                target_files=["--scope-add"],
+                fix="Pass --scope-add with a literal repository-relative path below the root",
+            ) from exc
+        paths.append(path)
+    return paths
 
 
 def _failure(name: str, check: dict[str, Any], result: dict[str, Any]) -> WorkerCheckFailedError:
@@ -133,10 +153,18 @@ class InspectWorkerUseCase(BaseUseCase):
         head: str | None = None,
         rules_base: str | None = None,
         scope: Sequence[str] | None = None,
+        scope_add: Sequence[str] = (),
         base_checkout: str | None = None,
         details: bool = True,
         runner: Callable[[Path, Sequence[str]], dict[str, Any]] = run_check,
     ) -> dict[str, Any]:
+        if scope is not None and scope_add:
+            raise ArgumentError(
+                "--scope-add cannot extend a complete --scope or --scope-file",
+                target_files=["--scope", "--scope-file", "--scope-add"],
+                fix="List the added paths in the complete scope, or drop --scope/--scope-file and keep --scope-add",
+            )
+        added = _added(scope_add)
         root, tip, chosen = inputs(root, unit, base, head, base_checkout, rules_base)
         unit = str(chosen["unit"]["value"])
         base, head = str(chosen["base"]["value"]), str(chosen["head"]["value"])
@@ -162,7 +190,7 @@ class InspectWorkerUseCase(BaseUseCase):
             entries = (
                 [{"path": p, "source": "argument"} for p in scope]
                 if scope is not None
-                else derive_scope(root, tip, unit, base)
+                else derive_scope(root, tip, unit, base) + [{"path": p, "source": HOST_ADDED} for p in added]
             )
             result["scope"] = entries
             outside = [

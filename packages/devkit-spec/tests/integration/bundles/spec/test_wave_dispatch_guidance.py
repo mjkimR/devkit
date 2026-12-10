@@ -159,14 +159,23 @@ def test_sync_receipt_is_admitted_only_to_the_returned_worker_scope(tmp_path: Pa
     git(tmp_path, "commit", "-qm", "Release bundle source with its sync receipt")
     assert CheckWaveUseCase().execute(tmp_path, Path(SPEC)) == "valid"
 
-    def inspect(scope: list[str] | None = None):
+    def inspect(scope: list[str] | None = None, scope_add: tuple[str, ...] = ()):
         return InspectWorkerUseCase().execute(
-            tmp_path, unit=SPEC, base=base, head="HEAD", scope=scope, runner=lambda *_: {"status": "pass"}
+            tmp_path,
+            unit=SPEC,
+            base=base,
+            head="HEAD",
+            scope=scope,
+            scope_add=scope_add,
+            runner=lambda *_: {"status": "pass"},
         )
 
     initial = inspect()
     assert initial["outside_scope"] == [receipt]
     complete_scope = [entry["path"] for entry in initial["scope"]] + [receipt]
     assert inspect(complete_scope)["exit_code"] == 0
+    added = inspect(scope_add=(receipt,))
+    assert added["exit_code"] == 0
+    assert added["scope"] == [*initial["scope"], {"path": receipt, "source": "host-added"}]
     assert_rule(raw("subagents/development-worker.md"), "wave graph", "handoff item 1", "worker", "_Boundary:")
-    assert_rule(raw("skills/spec-delegate/references/worker.md"), "wave", "handoff item 1", "--scope", "verified")
+    assert_rule(raw("skills/spec-delegate/references/worker.md"), "wave", "handoff item 1", "--scope-add", "verified")

@@ -258,8 +258,8 @@ keeping reserved outputs outside leaf boundaries. Managed files are updated thro
 is under `seeded` or `files` in `.devkit/installation.json`, is the receipt itself or is `AGENTS.md`
 (`ADR-orchestration-workers`). For a wave the Host also matches handoff and summary to the actual tracked changes,
 checks derived scope against the payload and extension evidence, and verifies that every outside path is a proven
-sync output. It reruns worker inspection with the complete verified scope, including those exact outputs, and
-requires passing scope and extension checks. A before/after acceptance outcome names a baseline the worker can produce in its
+sync output. It reruns worker inspection with each verified output as `--scope-add`, keeps those outputs out of
+leaf boundaries, and requires passing scope and extension checks. A before/after acceptance outcome names a baseline the worker can produce in its
 worktree (the head with the change disabled, or a Planning measurement on the same machine), or the Host takes the
 base measurement, because the worker never checks out another commit (`SPEC-delegation-sandbox-guidance`).
 Planning resolves operational instructions and CLI execution in the assigned worktree. When a turn needs newer
@@ -343,10 +343,16 @@ file**).
 ### 4.2 Worker result inspection
 
 `devkit spec worker inspect [--unit <dir>] [--base <accepted>] [--head <returned>]
-[--rules-base <commit>] [--scope <prefix>... | --scope-file <file>] [--base-checkout <path>] [--details]` collects evidence in the activity worktree.
+[--rules-base <commit>] [--scope <prefix>... | --scope-file <file> | --scope-add <path>...] [--base-checkout <path>] [--details]` collects evidence in the activity worktree.
 It derives its inputs from committed HEAD records and reports each value's source; explicit flags replace only
 that input. Scope-file is UTF-8, one nonempty literal repository-relative prefix per line; a scope override
-replaces the entire derived scope. Literal paths match themselves and descendants at path-component boundaries.
+replaces the entire derived scope. `--scope-add` (repeatable) is the one additive input: after the derived entries
+it appends each literal path, in argument order, with source `host-added`, so a Host admits the orchestrator-owned
+sync outputs it verified without restating the derived scope. It is refused with `--scope` or `--scope-file`
+(`ARGUMENT_INVALID`, exit 2) because a replacement scope is already complete; an absolute, `..`, glob, empty or `.`
+value is `SPEC_WORKER_SCOPE_UNRESOLVED` targeting `--scope-add` (exit 2) before any check runs. When the derived
+scope cannot be resolved, the scope check stays not-run and added paths never replace it. An added path is not an
+extension and changes no `scope_extensions` evidence. Literal paths match themselves and descendants at path-component boundaries.
 The devkit root is the Git top level (a `.devkit/` below it is refused with `DEVKIT_ROOT_NESTED`), so `--scope`
 entries, task boundaries, reconciliation targets and the `devkitUnit` marker are repository-relative and are
 compared with changed paths as they are. `N/A`/`none` boundaries and empty reconciliation targets add no scope.
@@ -409,11 +415,12 @@ invalid Git inputs or unresolved required unit/head/base. A not-run check alone 
 | `SPEC_WORKER_UNIT_UNRESOLVED` | `INPUT_ERROR`: supply `--unit` with the committed unit directory. |
 | `SPEC_WORKER_HEAD_UNRESOLVED` | `INPUT_ERROR`: supply `--head` when there is no uniquely added latest worker envelope. |
 | `SPEC_WORKER_BASE_UNRESOLVED` | `INPUT_ERROR`: supply `--base` when previous blocked records or base branch do not determine it. |
-| `SPEC_WORKER_SCOPE_UNRESOLVED` | `INPUT_ERROR`: supply complete literal paths with `--scope` or `--scope-file`. |
+| `SPEC_WORKER_SCOPE_UNRESOLVED` | `INPUT_ERROR`: supply complete literal paths with `--scope` or `--scope-file`, or a literal path below the root with `--scope-add`. |
 | `SPEC_WORKER_SCOPE_EXTENSION_INVALID` | `ERROR` (exit `1`): correct annotation/record/task/AC evidence or obtain Host authority for a protected path. |
 | `SPEC_WORKER_CHECK_NOT_RUN` | `NOTICE`: inspect the reported cause and rerun the named check after correcting it. |
 | `SPEC_WORKER_ANCESTRY_FAILED`, `SPEC_WORKER_HEAD_FAILED`, `SPEC_WORKER_SCOPE_OUTSIDE`, `SPEC_WORKER_WORKTREE_DIRTY`, `SPEC_WORKER_ENVELOPES_FAILED`, `SPEC_WORKER_RULES_FAILED`, `SPEC_WORKER_WORKFLOW_FAILED` (`SPEC_WORKER_CHECK_FAILED` is their class code) | `ERROR` (`INTERACTION`, exit `1`): the named check failed; `[TARGET]` names the outside or dirty paths, the flags or the `checks.<name>` entry. The Host decides acceptance. |
 
-The helper MUST NOT write records, modify files, repair, retry, synchronize, merge or widen scope. It adds no
+The helper MUST NOT write records, modify files, repair, retry, synchronize, merge or widen scope on its own;
+only the paths the Host names with `--scope-add` extend it. It adds no
 approval request, workflow gate, integration refusal or scope registration. The Host's delegation payload remains
 authoritative, and the Host decides acceptance under the existing procedure.

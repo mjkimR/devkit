@@ -1,0 +1,17 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T04:10:58.776320Z'
+status: completed
+summary: 'Development to the final change report: --scope-add added to devkit spec worker inspect with tests; Host guidance, CAP-DLV-delivery-roles, README updated; source feedback resolved. Sync output: .devkit/installation.json (sync output). Before/after: the wave reserved-receipt scenario fails scope without the option and passes with scope_add (test_wave_dispatch_guidance).'
+findings: []
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected 2003 passed
+  build: PASS just check
+  lint: PASS just lint-check; devkit rules check; devkit sync --check exit 0
+diff_scope:
+  base: ''
+  head: fc329a3ac87e9d59c055de6f09139ed9a7130422
+activity_effort: medium
