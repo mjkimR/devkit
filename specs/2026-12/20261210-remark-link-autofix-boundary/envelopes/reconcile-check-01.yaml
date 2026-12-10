@@ -1,0 +1,17 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T01:05:39.016389Z'
+status: completed
+summary: 'Self-verified reconcile at low effort: CAP-DOCS-volatile-remarks (authored-resolution without [partial]/Limit, Out-of-Scope line) and the rules.md RULE-markdown-link row match the diff of rule.py; guide.md agrees; architecture, design, domain, operations, use cases and entrypoints unaffected with bounded reasons.'
+findings: []
+assumptions:
+- reconcile.md (status resolved) is reviewed uncommitted and lands in the same commit as this envelope
+checks:
+  rules: PASS devkit rules check
+  docs_show: 'PASS devkit docs show CAP-DOCS-volatile-remarks#authored-resolution: marker=-, Limit absent'
+diff_scope:
+  base: 2aa2d30bdc21bd65f5d28b528d06c2c804fbcb63
+  head: d4f0ee332f22c3a24ea20ba7be537ba11f3987f3
+activity_effort: low
