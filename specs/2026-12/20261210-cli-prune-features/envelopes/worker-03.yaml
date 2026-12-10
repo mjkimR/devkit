@@ -1,0 +1,48 @@
+kind: worker
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T03:47:39.104244Z'
+status: completed
+summary: 'Recovery run 2: after the user removed the ignored leftover directories, test-affected passed (7922 passed, 4 skipped); recorded Wave 2 attempt 2 green, resolution-02 for worker-02 and final-report-01. No code change. Sync output (sync output): .devkit/installation.json (Wave 1).'
+findings: []
+checks:
+  tests: PASS just test-affected mode=full 7922 passed 4 skipped
+  lint: PASS just lint-check
+  types: PASS just check
+  sync: PASS devkit sync --check
+  rules: PASS devkit rules check --ci --base 9dbccdb75
+diff_scope:
+  base: 72ee080f9a028c8ea69cc2a7568396c729b50d54
+  head: dd405aebf8fa98996f729795d6fdff3b63ed9376
+scope_extensions:
+- path: packages/devkit/tests/e2e/features/gate/test_notice_cli.py
+  task: 1
+  reason: drops the removed rules context call from the CAP-GOV-rules-engine#nonblocking-consideration test
+  requirements:
+  - AC-01
+- path: docs/capabilities/delivery/CAP-DLV-adaptive-assignments.md
+  task: 5
+  reason: the contract defining devkit adaptive assignment whose show and return verbs AC-07 and AC-08 change
+  requirements:
+  - AC-07
+  - AC-08
+  - AC-09
+- path: docs/operations/OPS-assignment-attention-routing.md
+  task: 5
+  reason: restates CAP-DLV-adaptive-assignments show and return reads that AC-07 and AC-08 remove
+  requirements:
+  - AC-07
+  - AC-08
+- path: docs/usecases/delivery/UC-advance-an-idea.md
+  task: 5
+  reason: restates the CAP-DLV-adaptive-assignments return and show steps that AC-07 and AC-08 fold into list and verify
+  requirements:
+  - AC-07
+  - AC-08
+- path: docs/development/reference/viewer.md
+  task: 7
+  reason: restates the CAP-VIEW-repository-viewer area endpoint object that AC-04 redefines from the removed devkit docs area command
+  requirements:
+  - AC-04
+activity_effort: medium
