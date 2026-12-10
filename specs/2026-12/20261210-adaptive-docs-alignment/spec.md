@@ -2,7 +2,7 @@
 id: SPEC-adaptive-docs-alignment
 title: Align adaptive-dev document guidance with the docs bundle
 summary: Point adaptive-dev's document guidance at the docs bundle owners for retirement, archiving, area moves and supersession, add the entrypoint lookup, resolve the supersession contradiction and repair the stale area-rollup ADR.
-status: planned
+status: in-progress
 created: 2026-12-10
 related_capabilities: [CAP-DLV-adaptive-development]
 related_usecases: []
