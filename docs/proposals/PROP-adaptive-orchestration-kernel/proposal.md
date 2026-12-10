@@ -20,9 +20,20 @@ boundaries:
     - docs/decisions/
     - docs/development/reference/adaptive.md
     - docs/steering/glossary.md
+    - docs/capabilities/advisory/CAP-ADV-agent-advisory-protocol.md
+    - packages/devkit-docs/src/devkit_docs/features/documents/
+    - packages/devkit-docs/tests/
+    - .devkit/architecture.toml
+    - tests/e2e/smoke.sh
+    - scripts/
+    - pyproject.toml
+    - uv.lock
+    - tools/devkit-dev/tests/integration/
+    - guides/
+    - README.md
+    - packages/devkit-adaptive/README.md
   excludes:
     - packages/devkit-spec/
-    - packages/devkit-docs/
 task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>
 workflow: sdd-proposal
 ---
@@ -83,143 +94,165 @@ follow-up; its target shape belongs to this design.
 ## 3. Proposed Design & Impact
 
 Evidence: `materials/20261210-adaptive-orchestration-kernel-evidence.md` (scouts `envelopes/scout-01.yaml` to
-`scout-03.yaml`), `materials/20261210-adaptive-orchestration-kernel-moonshot.md`, and the reference consumer in
-`materials/20261210-adaptive-orchestration-kernel-g-producer-rebuild.md`. Open questions `q1` to `q6` (one round)
-decide the marked choices; the design below shows each recommended option.
+`scout-03.yaml`), `materials/20261210-adaptive-orchestration-kernel-moonshot.md`, the reference consumer in
+`materials/20261210-adaptive-orchestration-kernel-g-producer-rebuild.md`, and challenger round 1
+(`envelopes/challenger-01.yaml`, folded below). Open questions `q1` to `q6` (one round) decide the marked choices; the
+design shows each recommended option.
 
 ### Recommended design
 
 `adaptive-dev` stays a repository-level approach value. The `adaptive-dev` bundle becomes an orchestration kernel:
-one entry skill, kernel references, kernel role overlays, a current-context template and four small deterministic
-command groups. A domain bundle selected beside it extends the kernel through one declared extension file and its own
-assets, never by editing or overriding kernel text. Everything else the bundle and CLI ship today is removed.
+one entry skill, kernel references, five kernel role overlays, a current-context template and four small deterministic
+command groups (`devkit adaptive extensions`, `plan`, `boundary`, `context`). A domain bundle selected beside it
+extends the kernel through one declared extension file and its own assets, never by editing or overriding kernel text.
+Everything else the bundle and CLI ship today is removed.
 
-```text
-project selects: adaptive-dev (kernel) + <domain bundle>(s)
-  domain bundle ships: adaptive/extension.toml (document asset) + its overlays, roles, references, check scripts
-  kernel resolves:     devkit adaptive extensions show|check  -> merged roles, checks, evidence, docs inputs, routes
-  per task:            boundary snapshot -> dispatch -> boundary audit + plan --tier task checks   (task tier)
-  per batch:           plan --tier batch checks + combined review + document step + context check  (batch tier)
-  on demand:           named gates from extensions (e.g. playtest)                                  (gate tier)
-  after landing:       existing post-merge verification                                             (landing)
-```
+- The project selects `adaptive-dev` and one or more domain bundles; each domain bundle ships
+  `adaptive/extension.toml` plus its own overlays, roles, references and check scripts.
+- At start the entry resolves the extensions (`extensions show`) into merged roles, checks, gates, document inputs and
+  routes.
+- Per task: `boundary snapshot` records scope and authority, the Host dispatches, and on return the task tier runs
+  `boundary audit` and the `plan --tier task` checks.
+- Per batch: the batch tier runs the `plan --tier batch` checks, one combined-diff review, the document step and
+  `context check`; named gates run on demand; after landing the existing post-landing verification runs.
 
 ### Planning decisions
 
 - **D1 (Q1, identity; `q1`)**: the approach value stays (`configuration.development.approach = "adaptive-dev"`), and
   the bundle becomes the kernel domain bundles build on. A bundle-level `requires` does not exist
-  (`CAP-DIST-manifest-spec`), so "building on" means the project selects both bundles and the domain bundle's
-  extension names the kernel schema version it targets; a domain wheel MAY require `devkit-adaptive`. Per-task
-  record-free batches inside an SDD repository stay out of scope: SDD orchestrated mode already runs waves, and a
-  record-free task there would bypass SDD gates the approach exists to separate. Reducing to the approach value alone
-  is `q1` option (b).
-- **D2 (Q7, single entry; `q3`)**: `/adaptive-dev` is the only orchestration entry. It reads the resolved extensions
-  at start, loads each extension's `entry.read` documents, and follows an `entry.routes` entry when the work matches it. Domain
-  text lives in the domain bundle's own documents, so the kernel skill keeps one budget and a domain bundle edits no
-  kernel file. Evidence for one entry: g-producer's skill at its 12 KiB cap with domain and orchestration text in one
-  file (open feedback `producer-skill-budget-exhausted`, 16 commits).
-- **D3 (Q7, extension form; `q2`)**: a domain bundle declares its extension in `adaptive/extension.toml`, shipped as
-  an ordinary `document` asset (deployed to `.devkit/managed/<bundle>/adaptive/extension.toml`); no new manifest asset
-  kind. The project adds its own entries under `[adaptive]` in `.devkit/config.toml` (for example its complete
-  check command). Schema 1 extension points:
-  - `roles`: add a role (`base` = a docs-bundle subagent `implementer`, `reviewer`, `scout` or `role-worker`, or the
-    bundle's own subagent asset; `overlay` = a document asset path) or extend a kernel role (`extends` = `planner`,
-    `implementer`, `reviewer`, `documenter` or `clarifier`; the overlay is appended after the kernel overlay and may
-    only narrow authority).
-  - `checks.task` and `checks.batch`: `{id, argv, paths, timeout}`; `paths` are literal prefixes selecting when a
-    check applies. Task-tier checks are deterministic commands only; batch-tier entries may also name a review role.
-  - `gates.<name>`: named on-demand checks and review roles (a playtest checkpoint, a release gate), run when a
-    route or the Host calls them, never per task.
-  - `evidence`: named tools `{id, argv, output}` a brief may grant a role; outputs go under the project's evidence
-    root, outside any task worktree.
-  - `boundary.hub_only`: paths only the Host edits (lockfiles, registries, engine project files); an audit flags a
-    task change to one. Evidence: `FB-leaf-uv-run-relocks-reserved-lockfile`.
-  - `docs.path_owners` and `docs.ignore`: extra path-prefix to document-ID mappings beside frontmatter
-    `entrypoints`, and prefixes the document step never reports as uncovered.
-  - `entry.read` and `entry.routes`: documents the entry reads at start (`entry.read`) or when the work matches a
-    stated condition (`entry.routes`, each `{when, read}` or `{when, skill}`).
-  - `current_context.headings`: headings appended to the kernel's current-context headings.
-  Merge order is bundle selection order, then project config; two bundles defining the same role ID, check ID or
-  route condition is an error reported by `extensions check`, never a silent override.
+  (`CAP-DIST-manifest-spec`), so "building on" means the project selects both bundles and the domain extension names
+  the kernel schema version it targets; a domain wheel MAY require `devkit-adaptive`. Reducing to the approach value
+  alone is `q1` option (b). Whether the kernel may also serve record-free orchestration of SDD `session`-depth work
+  (SDD session work already writes no records) is `q6`; the kernel commands are approach-independent either way.
+- **D2 (Q7, single entry; `q2`)**: `/adaptive-dev` is the only orchestration entry. It resolves the extensions at
+  start, reads each `entry.read` document and follows an `entry.routes` entry when the work meets its condition.
+  Domain text lives in the domain bundle's own documents, so the kernel skill keeps one budget and a domain bundle
+  edits no kernel file. Evidence: g-producer's skill at its 12 KiB cap with domain and orchestration text in one file
+  (open feedback `producer-skill-budget-exhausted`, 16 commits).
+- **D3 (Q7, extension form; settled by Planning)**: a domain bundle declares its extension in
+  `adaptive/extension.toml`, an ordinary `document` asset; no new manifest asset kind. Deciding driver: the form must
+  be checkable without a devkit-dist contract change, and a manifest asset kind stays an additive follow-up when a
+  second kernel-like bundle needs build-time validation (no direction axis is at stake; challenger-01 finding 11).
+  - Discovery reads each selected bundle's deployed extension through the installation receipt's asset paths, so a
+    project override (`devkit override`) of the extension asset takes effect. The project adds entries, and a
+    `disable = [<id>...]` list that removes domain entries by ID, under `[tool.devkit-adaptive]` in
+    `.devkit/config.toml` (devkit-dist passes `[tool.*]` tables through unread).
+  - Merge order: bundles by name, entries in file order, then project config. Two sources defining the same role ID,
+    check ID or route condition is `ADAPTIVE_EXTENSION_CONFLICT`, never a silent override.
+  - Schema 1 extension points, each used by the g-producer rebuild:
+    - `roles`: either a domain role on the bundle's own subagent asset (play-critic, build-critic), or an overlay
+      extending a kernel role (`extends` = `planner`, `implementer`, `reviewer`, `documenter` or `clarifier`). An
+      extension overlay is a bundle role file (`roles/<id>.md`, `CAP-DIST-agent-projections` rule 5) that may only
+      narrow authority.
+    - `checks.task` and `checks.batch`: `{id, argv, paths, timeout}`; `paths` are literal whole-segment prefixes
+      selecting when a check applies; task-tier entries are commands only. Every check receives
+      `DEVKIT_ADAPTIVE_BASE` (the task or batch base commit) and `DEVKIT_ADAPTIVE_CHANGED` (a file listing changed
+      paths, one per line) so it can limit itself to touched files and added lines.
+    - `gates.<name>`: on-demand checks and review roles (a playtest checkpoint, a milestone gate), run when a route or
+      the Host calls them, never per task.
+    - `boundary.hub_only`: paths only the Host edits; an audit reports a task change to one. Evidence:
+      `FB-leaf-uv-run-relocks-reserved-lockfile`.
+    - `docs.ignore`: prefixes the document step never reports as uncovered (generated files, art assets).
+    - `entry.read` and `entry.routes` (`{when, read}` or `{when, skill}`).
+    - `current_context.headings`: headings appended to the kernel's current-context headings.
+  - Not in schema 1 (no consumer, challenger-01 findings 6-8): `docs.path_owners` (a second owner of the
+    path-to-document fact; frontmatter `entrypoints` stay the only owner), `evidence` tools (domain overlays name their
+    own tools), batch-tier review-role entries and added roles on a docs-bundle base.
 - **D4 (Q2, lift)**: from g-producer the kernel lifts, in these forms:
-  - `wave_boundary.py` becomes `devkit adaptive boundary snapshot|check|audit`: `snapshot --task <id>` records HEAD
-    and dirty-at-assign digests under `git rev-parse --git-path devkit-adaptive/<id>.json` (untracked, no ledger);
-    `check` reports overlapping task scopes before dispatch; `audit --task <id> --scope <prefix>...` reports changed
-    paths outside the scope, changed `hub_only` paths, commits when not granted, and changed dirty-at-assign files.
-    Scopes are literal path prefixes (the `fnmatch` widening is not lifted). After a Host-instructed base merge into
-    a task, the Host re-snapshots before the next audit.
-  - `check_handoff_links.py` becomes `devkit adaptive context check` (headings and staleness, `q5`); relative links in
-    the record are checked by `RULE-markdown-link` through `devkit rules check <record>`.
+  - `wave_boundary.py` and the assignment ledger's services become `devkit adaptive boundary`, built by trimming the
+    `assignment` feature (its literal-scope, overlap, dirty-at-assign and changed-path services and tests) rather than
+    rewriting them. `snapshot --task <id> --scope <prefix>... [--commit]` records HEAD, scope, commit authority and
+    dirty-at-assignment digests once under the common Git directory (`git rev-parse --git-common-dir`), so every
+    worktree sees it; `check` reports overlapping recorded scopes; `audit --task <id>` reads the record and reports
+    changed paths outside the scope, changed `hub_only` paths, commits without authority and changed dirty-at-assign
+    files; `list` prints recorded tasks with their worktree, HEAD and dirty state as the resume source;
+    `clear --task <id>` removes one record after the task joins or is dropped. No event log, lock-held history or
+    close state is kept. After a Host-instructed base merge into a task, the Host snapshots again.
+  - `check_handoff_links.py` becomes `devkit adaptive context check` (headings and staleness, D7); relative links in
+    the record are checked by `RULE-markdown-link` (`devkit rules check .devkit/adaptive-dev.md`; explicit targets under
+    `.devkit/` are walked except `managed/` and `overrides/`).
   - The planner, implementation-worker, implementation-reviewer, production-documenter and production-interviewer
-    contracts become kernel role overlays `planner`, `implementer`, `reviewer`, `documenter` and `clarifier`, run on the
-    docs-bundle subagents (`ADR-generic-subagents-in-docs-bundle`); their Godot items become g-producer overlays.
+    contracts become kernel role overlays `planner`, `implementer`, `reviewer`, `documenter` and `clarifier`. The
+    Host names the kernel overlay as the role file of a docs-bundle generic subagent
+    (`ADR-generic-subagents-in-docs-bundle`), and the kernel overlay instructs the child to read, in order, the
+    extension overlays the brief lists; Godot items become g-producer overlays.
   - The slice, wave and checkpoint discipline of `references/development.md` becomes the tier contract (D6) and the
     kernel's delegation reference; the six-section resume record becomes the current context (D7).
   - Game-specific critics, play evidence, phase table, reframe and backlog hygiene stay in g-foundation.
-- **D5 (Q3, remove)**: removed are the `devkit adaptive assignment` group and feature (937 source LOC, ~690 test
-  LOC), `CAP-DLV-adaptive-assignments`, `OPS-assignment-attention-routing`, the six subagents (swarm-planner,
-  swarm-worker, swarm-verifier, product-clarifier, product-researcher, usage-reviewer), the skill-local architect,
-  builder and qa-tester overlays (reviewer and documenter are rewritten as kernel overlays) and the `agents` preset;
-  the current-context template is rewritten to the D7 headings. `adaptive-import` and
-  `agent-asset-conversion` follow `q4` (recommended: delete with the `import` preset and
-  `UC-import-third-party-agent-assets`).
-- **D6 (Q4, tiers; `q6`)**: the verification contract has four tiers.
-  - Task tier, on each returned task before it joins the batch: boundary audit, every task-tier check whose `paths`
+- **D5 (Q3, remove)**: removed are the `devkit adaptive assignment` group (its event ledger, lock, `new`, `verify`,
+  `close`, `list` and governing-ID validation), `CAP-DLV-adaptive-assignments`, `OPS-assignment-attention-routing`,
+  the six subagents (swarm-planner, swarm-worker, swarm-verifier, product-clarifier, product-researcher,
+  usage-reviewer), the skill-local architect, builder and qa-tester overlays (reviewer and documenter are rewritten as
+  kernel overlays) and the `agents` preset; the current-context template is rewritten to the D7 headings. Governing
+  documents stay named in each brief (`CAP-DLV-adaptive-development#governing-documents`) without command validation:
+  the reviewer and Host check them, as before when recording failed. `adaptive-import` and `agent-asset-conversion`
+  follow `q3` (recommended: delete with the `import` preset and `UC-import-third-party-agent-assets`).
+- **D6 (Q4, tiers; `q5`)**: the verification contract has four tiers.
+  - Task tier, on each returned task before it joins the batch: `boundary audit`, every task-tier check whose `paths`
     match a changed path, and `devkit rules check` on changed documents. A failure returns the task for bounded repair;
     an unrepaired task never joins the batch.
-  - Batch tier, once per batch on the combined tree before landing: the project's complete verification, every
-    batch-tier check of the extensions, one independent review of the combined diff (plus any batch review roles),
-    the document step (D8) and `context check`. A failure becomes a bounded repair on the causing task's paths, then
-    the batch tier runs again; a batch lands only green.
+  - Batch tier, once per batch on the combined tree before landing: the project's complete verification (a project
+    batch check), every batch-tier check of the extensions, one independent `reviewer` pass over the combined diff, the
+    document step (D8) and `context check`. A failure becomes a bounded repair task scoped to the failure (the causing
+    task's paths, or any path the repair needs, under a new snapshot), then the batch tier runs again; a failure that
+    also reproduces on the batch base is reported truthfully and its disposition goes to the user. A batch lands only
+    green.
   - Gate tier: named gates on demand (D3).
   - Landing tier: the existing post-landing verification (`ADR-post-merge-verification`).
   A batch is the set of tasks that land together; its size is the Host's judgment (one batch per session is valid).
-  No red handoff exists: without `tasks.md` there is no place to declare one, and every batch lands green.
-  `CAP-DLV-adaptive-development#truthful-verification` stays and applies to every tier. This mirrors
-  `ADR-wave-check-tiers` without its declared-red ledger.
-- **D7 (Q5, current context; `q5`)**: `.devkit/adaptive-dev.md` stays the project-owned current context, written only by
-  the Host at batch end and on pause. Kernel headings (generic form of g-producer's six): Goal and intended usage;
-  Retained decisions and current choices; Documents; Run and verify; Open questions and limitations; Next useful
-  action; plus extension headings. Its first line after the title is `Source: <commit>`, the last work commit it
-  describes. `devkit adaptive context check` fails on a missing heading or a missing or unresolvable source, and reports
-  the record stale when a commit after the source changes any path other than the record. Resume reruns
-  `context check` and treats a stale record as a hint, never as current state.
-- **D8 (Q5, document step)**: at batch end the Host runs `devkit adaptive plan --tier batch --base <batch base>`,
-  which lists the checks to run and the document targets: for each changed path, the documents whose `entrypoints`
-  cover it (the `devkit_docs.features.documents` lookup behind `devkit docs list --file`) plus extension
-  `docs.path_owners`, and every changed path with no owner that no `docs.ignore` prefix covers. The Host dispatches the
-  `documenter` with that list; it updates the warranted current-state documents or returns `undocumented` per path.
-  The deterministic part is the target list and the checks; the judgment stays with the documenter and Host. The
-  command lives in devkit-adaptive over the existing `devkit_docs.features.documents` edge, so no devkit-docs
-  command changes.
+  No red landing exists: without `tasks.md` there is no place to declare one. `CAP-DLV-adaptive-development#truthful-verification`
+  stays and applies to every tier. This mirrors `ADR-wave-check-tiers` without its declared-red ledger.
+- **D7 (Q5, current context; `q4`)**: `.devkit/adaptive-dev.md` stays the project-owned current context, written only
+  by the Host at batch end, on pause and at a failure checkpoint. Kernel headings (generic form of g-producer's six
+  plus one): Goal and intended usage; Retained decisions and current choices; Documents; Run and verify; In flight;
+  Open questions and limitations; Next useful action; plus extension headings. `In flight` keeps the failure-checkpoint
+  facts of today's rule (source identity, dirty or unmerged results, active ownership, next recovery action); `boundary
+  list` is its mechanical cross-check. The line after the title is `Source: <commit>`, the last work commit the record
+  describes; the Host commits the record after that commit. `devkit adaptive context check` fails with
+  `ADAPTIVE_CONTEXT_INVALID` on a missing kernel or extension heading or an unresolvable `Source:` (its fix names the
+  template headings), warns `ADAPTIVE_CONTEXT_STALE` when a commit in `Source..HEAD` changes a path other than the
+  record, and warns when `Source` is not an ancestor of HEAD (squash landing), naming the fix. Resume reruns it and
+  treats a stale record as a hint, never as current state.
+- **D8 (Q5, document step)**: `devkit adaptive plan --tier batch --base <batch base>` lists, beside the batch checks,
+  the document targets: for each changed path, the current documents of the selected namespace whose `entrypoints`
+  cover it, and every changed path no document covers and no `docs.ignore` prefix covers. The owner lookup stays in
+  devkit-docs: Development exposes the existing `devkit docs list --file` filter as a narrow public read use case of
+  `devkit_docs.features.documents` (one `public_modules` entry), so `docs list --file` and the kernel share one
+  statement of the lookup. The Host dispatches the `documenter` with the targets; it updates the warranted
+  current-state documents or returns `undocumented` per path, and the Host records those in current context.
 - **D9 (from `moonshot`, consumer fixture)**: devkit tests the kernel with a fixture domain bundle under
-  `packages/devkit-adaptive/tests/` that uses every extension point; its installed-consumer e2e test runs each
-  command group against it. A kernel surface no fixture exercises fails that test's coverage list, so "nothing ships
-  unused" stays checked.
-- **D10 (testability)**: `devkit adaptive extensions check` validates schema version, unique IDs, that every overlay,
-  context and route document exists in the managed tree, that role bases exist, that task-tier entries are commands,
-  and that each `argv[0]` resolves; `devkit adaptive plan --tier task|batch|gate:<name> (--paths P... | --base REV)
-  --format json` prints the resolved checks, roles and document targets deterministically, so a domain bundle pins its
-  extension with snapshot tests in its own repository.
-- **D11 (hub-only collaboration)**: roles never delegate, never address each other and return only to the Host; a
-  role that needs another task's output returns `needs_input` and the Host re-dispatches. This drops the role leads
-  and session-wide child budget of `ADR-skill-local-swarm-roles` (no consumer used them) and keeps
-  `ADR-coordinator-led-adaptive-delegation` (the Host chooses what to delegate). Concurrent writers keep separate
+  `packages/devkit-adaptive/tests/` built from the g-producer target extension (Godot commands stubbed), so fixture
+  coverage means consumer use. The installed-consumer e2e test runs every command group against it, and a test derives
+  the schema fields and command registry and fails when one is not exercised.
+- **D10 (testability)**: `devkit adaptive extensions check` validates schema version, unique IDs, overlay, `entry.read`
+  and route documents present, role bases and `extends` targets, command-only task checks and `disable` IDs that name
+  an entry; `--resolve-commands` additionally checks each `argv[0]` on the running machine. `extensions check|show`
+  and `plan --tier task|batch|gate:<name> (--paths P... | --base REV) --format json` accept `--bundle <source dir>` to
+  read an unsynced bundle source, so a domain bundle pins its extension by snapshot tests in its own repository
+  without a synced project. A kernel-asset test asserts kernel assets name no domain bundle.
+- **D11 (hub-only collaboration)**: roles never delegate, never address each other and return only to the Host; a role
+  that needs another task's output returns `needs_input` and the Host re-dispatches. This supersedes the role-lead and
+  deeper-chain clauses of `ADR-skill-local-swarm-roles` and `ADR-coordinator-led-adaptive-delegation`; the Host still
+  chooses what to delegate without a fixed team (the coordinator-led clause stays). Concurrent writers keep separate
   worktrees (`ADR-worktree-isolated-parallel-workers`).
+- **D12 (rule names)**: changed rules land under their new bold names (new rule IDs); Development repairs every
+  citation of a replaced rule ID in the same change (challenger-01 finding 20).
 
 ### Change
 
-- `packages/devkit-adaptive`: bundle rewritten (entry skill, references, five overlays, current-context template, pointer);
-  feature `assignment` removed; features `extensions`, `plan`, `boundary`, `context` added (estimated 900-1,200 source
-  LOC plus tests and the fixture bundle); `.devkit/architecture.toml` feature list, edges and public modules.
+- `packages/devkit-adaptive`: bundle rewritten (entry skill, references, five overlays, current-context template,
+  pointer); feature `assignment` trimmed into `boundary`; features `extensions`, `plan`, `context` added; estimated net
+  source change about +300 to +600 LOC (removal of the ledger, events, lock and close state offsets most of the new
+  code) plus the fixture bundle; `.devkit/architecture.toml` features, edges and public modules.
+- `packages/devkit-docs`: one public read use case for the entrypoint-owner filter that `devkit docs list --file`
+  already uses, and its `public_modules` entry; no command change.
 - Living Spec: `CAP-DLV-adaptive-development` rewritten in place, `CAP-DLV-adaptive-assignments` and
-  `OPS-assignment-attention-routing` retired, a new capability CAP-DLV-adaptive-kernel and a new use case
-  UC-extend-adaptive-development, a new design datasheet for the extension schema, ARCH and reference updates
-  (`target-docs.md`).
-- Decisions: PADRs `PADR-adaptive-kernel-recast`, `PADR-adaptive-extension-points`
-  and `PADR-adaptive-check-tiers`.
+  `OPS-assignment-attention-routing` retired, a new capability CAP-DLV-adaptive-kernel, a new use case
+  UC-extend-adaptive-development, a new design datasheet DESIGN-adaptive-extension-schema, ARCH, glossary and reference
+  updates (`target-docs.md`).
+- Decisions: PADRs `PADR-adaptive-kernel-recast`, `PADR-adaptive-extension-points` and `PADR-adaptive-check-tiers`.
 - Repository wiring: `tests/e2e/smoke.sh`, `scripts/_lib.sh`, `scripts/affected_tests.py`, release manifests,
-  guides and READMEs.
+  `pyproject.toml`, `uv.lock`, `tools/devkit-dev/tests/integration/test_bundle_citations.py`, guides and READMEs.
 - Out of scope: the SDD spec path, devkit-docs commands, g-foundation and consumer sources (follow-up in g-foundation,
   `materials/20261210-adaptive-orchestration-kernel-g-producer-rebuild.md`).
 
@@ -227,27 +260,30 @@ project selects: adaptive-dev (kernel) + <domain bundle>(s)
 
 | Question | Option | Immediate cost | Later cost | Verdict |
 | --- | --- | --- | --- | --- |
-| Q1 | (a) Approach plus kernel with extension points | L | Low: one owner of orchestration; domain bundles carry data and domain text only | Recommended |
+| Q1 | (a) Approach plus kernel with extension points | L | Low: one owner of orchestration; domain bundles carry data and domain text only | Recommended (`q1`) |
 | Q1 | (b) Approach value only; bundle and CLI deleted | S | Each domain bundle re-implements boundary, tiers and records (g-producer already did once) | Option, user choice |
 | Q1 | (c) Keep today's bundle, trim unused assets | S-M | Unused contracts linger; no extension model; g-producer keeps forking | Not recommended |
-| Q1 | (d) Record-free batches inside SDD | M | Second lifecycle in SDD repositories | Out of scope |
-| Q7 | (a) Extension file as a document asset plus resolver CLI | M | Schema is a published contract for domain bundles; versioned | Recommended |
-| Q7 | (b) New manifest asset kind validated by `devkit bundle validate` | M+ (devkit-dist) | Validation at bundle build time | Later option if a second kernel-like consumer appears |
-| Q7 | (c) Python entry-point plugins | M | Domain bundles need Python code; harder to read for agents | Not recommended |
-| Q7 | (d) Prose convention only (today) | S | Untestable; budget pressure; forks | Not recommended |
+| Q1 | (d) Kernel also serves SDD `session` orchestration | +S on (a) | A second entry condition in the approach check | `q6` |
+| Q7 | (a) Extension file as a document asset plus resolver CLI | M | Schema 1 is a published contract, versioned | Planning decision D3 |
+| Q7 | (b) New manifest asset kind | M+ (devkit-dist) | Build-time validation | Additive follow-up |
+| Q7 | (c) Python entry-point plugins | M | Domain bundles need code; unreadable for agents | Rejected |
+| Q7 | (d) Prose convention only (today) | S | Untestable; budget pressure; forks | Rejected |
 
 ### Size
 
-`L`: removal across ~30 Living Spec and wiring surfaces, four new small command groups with a fixture bundle, a
-rewritten bundle and capability, and three ADRs; two dependent waves (contracts and kernel CLI first, then bundle text
-and documents). `dev_effort` is `high` for the breadth of the published extension contract.
+`L`: removal across ~30 Living Spec and wiring surfaces, the ledger trimmed into `boundary`, three new small command
+groups with a fixture bundle, one devkit-docs public use case, a rewritten bundle and capability, and three ADRs; two
+or three dependent waves (contracts and commands, then bundle text, then documents). `dev_effort` is `high` for the
+breadth of the published extension contract. The ledger removal holds under every answer and can land first if the
+Host wants a smaller first step.
 
 ### Risks
 
-- The extension schema becomes a published contract for domain bundles; schema 1 is versioned and
-  `extensions check` refuses an unknown version.
+- Schema 1 is a published contract for domain bundles; `extensions check` refuses an unknown version.
 - One reference consumer may overfit the schema; D9's fixture and the g-producer rebuild test both sides.
-- Removing the import skill (`q4` (a)) loses a user-invoked tool nobody has installed; git history keeps it.
+- Removing the import skill (`q3` (a)) loses a user-invoked tool nobody has installed; git history keeps it.
+- Hosts that read only one role file per child: the kernel overlay carries the instruction to read the extension
+  overlays, so a host that ignores it loses domain narrowing; the reviewer pass checks returns against them.
 
 ## 4. Lifecycle & Retirement Criteria
 <!--

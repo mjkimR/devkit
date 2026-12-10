@@ -8,20 +8,19 @@ The user ruled that g-producer's current shape and g-foundation's adaptive-produ
 
 A domain bundle that the project selects beside `adaptive-dev` and that plugs into the kernel only through its
 extension file and its own assets. It ships no entry skill of its own for ordinary production work: `/adaptive-dev`
-is the entry, and g-producer's routes and context documents give it the game-production flow (decision D2 and `q3`
-recommendation; under `q3` (b) it keeps a thin entry skill that delegates to the kernel references).
+is the entry, and g-producer's routes and context documents give it the game-production flow (decision D2 and `q2`
+recommendation; under `q2` (b) it keeps a thin entry skill that delegates to the kernel references).
 
 | Extension point | g-producer contribution |
 | --- | --- |
 | `entry.read` | Phase table (concept, first playable, vertical slice, production batch, release candidate) and production-process rationale, read by the entry at start |
 | `entry.routes` | Play-evidence reference for observation work; the reframe skill for frame re-examination; backlog-hygiene for backlog cleanup |
-| `roles` | Overlays extending kernel roles: `planner` (foundation-modules, mechanics-design and Godot slot rules), `implementer` (`uid://`, `.tscn` ownership, godot-dev, scenario presets), `reviewer` (godot-review checklists); domain roles `play-critic` and `build-critic` (own subagent assets) |
-| `checks.task` | Godot format and lint on touched `.gd`; a manual `uid://` check on added lines (`--forbid-manual-uid` today); scoped GUT or simulation tests by path |
-| `checks.batch` | `just verify` (the project's complete suite) is project config, not g-producer; g-producer adds the headless smoke run |
+| `roles` | Overlays extending kernel roles (bundle role files under `roles/`; the planner and implementer overlays name the `devkit game shot` and `play-probe` tools and the evidence output location): `planner` (foundation-modules, mechanics-design and Godot slot rules), `implementer` (`uid://`, `.tscn` ownership, godot-dev, scenario presets), `reviewer` (godot-review checklists); domain roles `play-critic` and `build-critic` (own subagent assets) |
+| `checks.task` | Godot format and lint on the touched `.gd` files listed in `DEVKIT_ADAPTIVE_CHANGED`; a manual `uid://` check on lines added since `DEVKIT_ADAPTIVE_BASE` (`--forbid-manual-uid` today); scoped GUT or simulation tests by path |
+| `checks.batch` | The headless smoke run; `just verify` (the project's complete suite) is the consumer's own batch check under `[tool.devkit-adaptive]`, not g-producer's |
 | `gates` | `playtest` (play-critic lenses, normal entry at first playable, transitions and release candidate) and `milestone` (build-critic with paired probes) |
-| `evidence` | `devkit game shot`, `devkit game play-probe pair|helper`, with outputs in the project's evidence root |
 | `boundary.hub_only` | `project.godot`, export presets, `uv.lock` |
-| `docs.path_owners` | `scenes/` and `resources/` to the DESIGN or UX documents named by the project; `assets/` ignored |
+| `docs.ignore` | `assets/` (art and audio); scenes and resources are covered by the project's DESIGN and UX `entrypoints` |
 | `current_context.headings` | Play evidence index and pilot branches, appended to the kernel's headings |
 
 ## 2. What g-producer keeps (domain)
@@ -34,7 +33,7 @@ reframe, backlog-hygiene with `check_backlog.py`, and the `devkit game` tools (g
 | Dropped | Replaced by |
 | --- | --- |
 | `scripts/wave_boundary.py` | `devkit adaptive boundary snapshot|check|audit` (literal prefixes; Godot scene overlap becomes a planner overlay rule) |
-| `scripts/check_handoff_links.py` and `references/resume.md` record format | Kernel current context and `devkit adaptive context check` (under `q5` (a)) |
+| `scripts/check_handoff_links.py` and `references/resume.md` record format | Kernel current context and `devkit adaptive context check` (under `q4` (a)) |
 | production-planner, implementation-worker, implementation-reviewer, production-documenter, production-interviewer subagents | Kernel roles planner, implementer, reviewer, documenter, clarifier plus g-producer overlays |
 | `references/development.md` wave and tier text | Kernel references and the tier contract |
 | `references/documents.md` sync procedure and the `docs-code-sync` step after integration | Kernel batch-end document step from `devkit adaptive plan --tier batch` |
@@ -55,7 +54,8 @@ reframe, backlog-hygiene with `check_backlog.py`, and the `devkit game` tools (g
    `UC-produce-a-playable-game-milestone`.
 5. Retire `delivery-core` `delivery-checks` or reduce it to a pointer to the kernel tiers.
 6. Consumer (g-workshop-mercenary): select `adaptive-dev` and the rebuilt g-producer, re-sync (the installed 0.4.0
-   projection is stale), move the project's complete check (`just verify`) into `[adaptive]` project checks, and
+   projection is stale), declare the project's complete check (`just verify`) as a batch check under `[tool.devkit-adaptive]`, and
    rewrite `.devkit/adaptive-dev.md` to the kernel headings with a current `Source:` commit.
-7. Close the open feedback the rebuild resolves: `producer-skill-budget-exhausted`, `reviewer-probe-output-in-worktree`
-   (evidence root), `phase-router-current-name-trace`.
+7. Close the open feedback the rebuild resolves: `producer-skill-budget-exhausted` and `phase-router-current-name-trace`;
+   `reviewer-probe-output-in-worktree` is resolved by the g-producer reviewer overlay naming an output location outside
+   task worktrees, not by the kernel.

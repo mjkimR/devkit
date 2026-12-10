@@ -19,7 +19,7 @@ The bundle manifest has no bundle-to-bundle dependency (`CAP-DIST-manifest-spec`
 
 ## 2. Decision Drivers
 
-- A domain bundle changes no kernel file and is never overridden by `devkit override`.
+- A domain bundle changes no kernel file and needs no `devkit override` of kernel assets; a project may still override or disable domain entries.
 - An extension is testable in the domain bundle's own repository without running an agent.
 - No new manifest asset kind or devkit-dist change unless a second consumer needs it.
 - Readable by agents and humans; declarative over code.
@@ -35,23 +35,27 @@ The bundle manifest has no bundle-to-bundle dependency (`CAP-DIST-manifest-spec`
 
 ## 4. Decision Outcome
 
-Chosen: the declared extension file, because it is checkable and needs no change outside devkit-adaptive.
+Chosen: the declared extension file, because it is checkable and needs no devkit-dist contract change.
 
-- A domain bundle declares its extension in `adaptive/extension.toml` as a `document` asset; the project adds entries
-  under `[adaptive]` in `.devkit/config.toml`. → CAP-DLV-adaptive-kernel (planned).
-- Schema 1 extension points are `roles`, `checks.task`, `checks.batch`, `gates`, `evidence`, `boundary.hub_only`,
-  `docs.path_owners`, `docs.ignore`, `entry.read`, `entry.routes` and `current_context.headings`; their datasheet is
+- A domain bundle declares its extension in `adaptive/extension.toml` as a `document` asset, read through the
+  installation receipt's deployed asset path so a project override takes effect; the project adds entries and a
+  `disable` list under `[tool.devkit-adaptive]` in `.devkit/config.toml`. → CAP-DLV-adaptive-kernel (planned).
+- Schema 1 extension points are `roles` (a domain role on the bundle's own subagent, or an overlay extending a kernel
+  role), `checks.task`, `checks.batch`, `gates`, `boundary.hub_only`, `docs.ignore`, `entry.read`, `entry.routes` and
+  `current_context.headings`; every check receives the base commit and the changed-path list. Their datasheet is
   DESIGN-adaptive-extension-schema (planned).
-- Extensions merge in bundle selection order, then project config; a duplicate role ID, check ID or route condition
-  is an error, never an override. → CAP-DLV-adaptive-kernel (planned).
+- Extensions merge by bundle name, then file order, then project config; a duplicate role ID, check ID or route
+  condition is an error, never an override. → CAP-DLV-adaptive-kernel (planned).
 - The entry resolves extensions at start, reads their `entry.read` documents and follows matching routes.
   → `CAP-DLV-adaptive-development` the **Extension use** draft (MUST).
 - Kernel assets name no domain bundle; customization goes only through the extension file and the domain bundle's own
   assets. → `CAP-DLV-adaptive-development` the **Kernel text boundary** draft (MUST).
-- `devkit adaptive extensions check` and `devkit adaptive plan --format json` make an extension testable by snapshot.
-  → CAP-DLV-adaptive-kernel (planned).
-- An extension role overlay may only narrow the authority of the kernel role it extends.
-  → `CAP-DLV-adaptive-development` the **Kernel roles** draft (MUST).
+- `devkit adaptive extensions check` and `devkit adaptive plan --format json`, both able to read an unsynced bundle
+  source, make an extension testable by snapshot in the domain bundle's repository. → CAP-DLV-adaptive-kernel (planned).
+- An extension overlay is a bundle role file that the kernel overlay tells the child to read after itself, and it may
+  only narrow authority. → `CAP-DLV-adaptive-development` the **Kernel roles** draft (MUST).
+- Path-to-document ownership stays with frontmatter `entrypoints`; schema 1 has no path-owner mapping and no evidence
+  tool list.
 
 ## 5. Consequences
 

@@ -39,7 +39,7 @@ messaging (`references/development.md:56,71,74`).
 | Part | Class | Lift form |
 | --- | --- | --- |
 | `scripts/wave_boundary.py` `snapshot`, `plan-check`, `audit` (276 LOC) | Neutral core; `.tscn`/`.tres` flag and `--forbid-manual-uid` are Godot | Kernel CLI `devkit adaptive boundary`; Godot parts become domain checks |
-| `scripts/check_handoff_links.py` (180 LOC): six headings plus relative-link/anchor check | Neutral; Godot URI schemes and materials layout are domain | Kernel `devkit adaptive handoff check`; links through `RULE-markdown-link` |
+| `scripts/check_handoff_links.py` (180 LOC): six headings plus relative-link/anchor check | Neutral; Godot URI schemes and materials layout are domain | Kernel `devkit adaptive context check`; links through `RULE-markdown-link` |
 | Subagents production-planner, implementation-worker, implementation-reviewer, production-documenter, production-interviewer | Neutral contracts with Godot items | Kernel role overlays on docs-bundle subagents; Godot items become domain overlays |
 | play-critic, build-critic; references play-evidence, production-process; phase table and play checkpoints | Domain | Stay in g-foundation, plugged in through extension points |
 | references development (waves, tiers), resume (six-section record), documents (kind routing) | Mostly neutral | Kernel references and capability rules |

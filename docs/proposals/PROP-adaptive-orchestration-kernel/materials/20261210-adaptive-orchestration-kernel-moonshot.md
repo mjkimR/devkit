@@ -31,7 +31,7 @@ primary goal; g-producer rebuilt on the kernel) arrived after the brief and is a
 | 2 | A's projection compiler generating host instructions from the manifest | No better: devkit projection already compiles bundle assets per host (`CAP-DIST-agent-projections`) | Counted |
 | 3 | A's consumer contract fixtures (every shipped kernel surface exercised by a fixture domain bundle) | Better: makes "nothing ships unused" checkable; blocked by no rule | Adopted as Planning decision D9 |
 | 4 | Hook-enforced write sets and automatic tier 0 on subagent stop | Lacked context: `ADR-reject-adaptive-lifecycle-hooks` rejected hook gates; no observed failure of Host-run audits | Counted |
-| 5 | Hub-only shared files (lockfiles, registries edited by the Host only) | Better: observed failure `FB-leaf-uv-run-relocks-reserved-lockfile`; blocked by no rule | Adopted in D4 (`hub_only` paths) |
+| 5 | Hub-only shared files (lockfiles, registries edited by the Host only) | Better: observed failure `FB-leaf-uv-run-relocks-reserved-lockfile`; blocked by no rule | Adopted in D3 (`boundary.hub_only`) |
 | 6 | Merge-queue bisection of a failed batch | No better: no evidence of batch failures needing bisection; repair goes to the causing task's paths | Counted |
 | 7 | Generated doc regions and a symbol-reference check | Lacked context: the document system maps code by `entrypoints` and `RULE-markdown-link` checks links | Counted |
 | 8 | D: branch trailers and git notes as state | No better: the kernel keeps no state beyond untracked boundary snapshots under the Git directory | Counted |

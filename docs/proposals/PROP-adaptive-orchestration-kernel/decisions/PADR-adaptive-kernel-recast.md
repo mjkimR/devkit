@@ -3,7 +3,7 @@ id: PADR-adaptive-kernel-recast
 title: Recast adaptive-dev as an orchestration kernel
 summary: For record-free delivery that domain bundles build on, we keep the adaptive-dev approach and recast its bundle as a kernel with stateless boundary, plan and context commands, removing the assignment ledger and unused roles, to give one owner of orchestration, accepting a breaking upgrade.
 proposal: PROP-adaptive-orchestration-kernel
-supersedes: [ADR-adaptive-assignment-commands, ADR-adaptive-assignment-ledger-storage, ADR-skill-local-swarm-roles, ADR-adaptive-development-and-research]
+supersedes: [ADR-adaptive-assignment-commands, ADR-adaptive-assignment-ledger-storage, ADR-skill-local-swarm-roles, ADR-adaptive-development-and-research, ADR-cli-leaf-pruning, ADR-adaptive-requires-document-system, ADR-coordinator-led-adaptive-delegation, ADR-adaptive-dev-distribution]
 status: draft
 created_at: 2026-12-10
 ---
@@ -43,13 +43,16 @@ Chosen: the kernel recast, because it gives orchestration one owner and removes 
 - The approach value `adaptive-dev` stays; the `adaptive-dev` bundle becomes the orchestration kernel and its `core`
   preset deploys the entry skill, its references, the kernel role overlays, the current-context template and the
   pointer, and no subagent. → `CAP-DLV-adaptive-development` the **Kernel selection** draft (MUST).
-- Kernel roles are overlays (`planner`, `implementer`, `reviewer`, `documenter`, `clarifier`) run on the docs bundle's
-  generic subagents; each narrows the assignment. → `CAP-DLV-adaptive-development` the **Kernel roles** draft (MUST).
-- Roles never delegate, never address one another and return only to the Host.
-  → `CAP-DLV-adaptive-development` the **Hub-only collaboration** draft (MUST).
-- The assignment ledger and its commands are removed; the stateless `devkit adaptive boundary`, `plan`, `extensions`
-  and `context` groups replace them. Boundary snapshots live under the Git directory and are no ledger.
-  → CAP-DLV-adaptive-kernel (planned).
+- Kernel roles are overlays (`planner`, `implementer`, `reviewer`, `documenter`, `clarifier`) named as the role file
+  of the docs bundle's generic subagents; each narrows the assignment. → `CAP-DLV-adaptive-development` the **Kernel
+  roles** draft (MUST).
+- Roles never delegate, never address one another and return only to the Host; no role lead, parent chain or child
+  budget exists. → `CAP-DLV-adaptive-development` the **Hub-only collaboration** draft (MUST).
+- The assignment ledger, its event log, lock, close state and governing-ID validation are removed; its scope services
+  are trimmed into the stateless `devkit adaptive boundary` group, whose per-task records under the common Git
+  directory hold scope and commit authority and are no ledger. → CAP-DLV-adaptive-kernel (planned).
+- Governing documents stay named in each brief and are checked by the reviewer and the Host, not by a command.
+  → `CAP-DLV-adaptive-development#governing-documents` (MUST).
 - The command group stays `devkit adaptive`. → `CAP-DLV-adaptive-development#one-name` (MUST).
 - `.devkit/adaptive-dev.md` stays Host-authored; `devkit adaptive context check` reads it and no command writes it.
   → `CAP-DLV-adaptive-development` the **Current context record** draft (MUST).
@@ -62,11 +65,19 @@ Supersedes in part `ADR-adaptive-assignment-ledger-storage`: every decision clau
 
 Supersedes in part `ADR-skill-local-swarm-roles`: every decision clause, the public swarm archetypes, the `agents` preset, role leads and the session-wide child budget; narrowing overlays are restated above.
 
-Supersedes in part `ADR-adaptive-development-and-research`: the Adaptive-dev bundle clause "The bundle keeps `/adaptive-dev`, `product-clarifier`, `product-researcher`, `usage-reviewer`, the pointer and the current-context template" only; the approach, current-context ownership, SDD adoption, materials and deep-research decisions remain in force.
+Supersedes in part `ADR-adaptive-development-and-research`: the Adaptive-dev bundle clauses "three optional support contracts" and "The bundle keeps `/adaptive-dev`, `product-clarifier`, `product-researcher`, `usage-reviewer`, the pointer and the current-context template" only; the approach, current-context ownership, SDD adoption, materials and deep-research decisions remain in force.
+
+Supersedes in part `ADR-cli-leaf-pruning`: the `devkit adaptive assignment show` removal and the `assignment return` fold into `assignment verify --status` clauses only.
+
+Supersedes in part `ADR-adaptive-requires-document-system`: the clause "Recording an assignment validates its governing documents" only.
+
+Supersedes in part `ADR-coordinator-led-adaptive-delegation`: the clause "Assignment recording permits deeper parent chains and excludes their ancestors from overlap checks" only; the coordinator-led delegation clause remains in force.
+
+Supersedes in part `ADR-adaptive-dev-distribution`: the clause "the presets `core`, `agents` and `import` and every asset ID are unchanged" only; the bundle name and the distribution remain.
 
 ## 5. Consequences
 
-- Positive: one dispatch-boundary owner; about 900 fewer source lines of ledger; the consumer rebuild drops two
+- Positive: one dispatch-boundary owner; the ledger's event log, lock and close state go; the consumer rebuild drops two
   scripts and five subagents.
 - Negative: a breaking upgrade for any project selecting `adaptive-dev:agents` or calling
   `devkit adaptive assignment`; none was found.
