@@ -8,7 +8,7 @@ plan: PLAN-worker-inspect-scope-add
 
 ## Phase 1: Implementation
 
-- [ ] **Task 1**: Add the additive `--scope-add` input to worker inspection with its input-error contract and tests
+- [x] **Task 1**: Add the additive `--scope-add` input to worker inspection with its input-error contract and tests
   - **_Boundary**: `packages/devkit-spec/src/devkit_spec/features/worker/cli/commands.py`, `packages/devkit-spec/src/devkit_spec/features/worker/usecases/inspect.py`, `packages/devkit-spec/tests/integration/features/worker/test_worker_inspect.py`
   - _Requirements: AC-01, AC-02, AC-03, AC-04_
   - **Verification**: `uv run --frozen pytest packages/devkit-spec/tests/integration/features/worker`

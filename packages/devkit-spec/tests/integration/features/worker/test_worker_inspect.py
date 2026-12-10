@@ -694,3 +694,73 @@ def test_rules_base_cli_evidence_and_invalid_ref(repo: Path, monkeypatch: pytest
     invalid = runner.invoke(cli, ["worker", "inspect", "--rules-base", "unknown-rules-ref", "--format", "json"])
     assert invalid.exit_code == 2
     assert json.loads(invalid.stdout)["error"]["code"] == "ARGUMENT_INVALID"
+
+
+def test_scope_add_extends_derived_scope(repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    write(repo, ".devkit/installation.json", "{}\n")
+    write(repo, "extra/file", "outside")
+    worker(repo, 1)
+    derived = inspect(repo, runner=passed)["scope"]
+    assert set(inspect(repo, runner=passed)["outside_scope"]) == {".devkit/installation.json", "extra/file"}
+
+    partial = inspect(repo, scope_add=[".devkit/installation.json"], runner=passed)
+    assert partial["scope"] == [*derived, {"path": ".devkit/installation.json", "source": "host-added"}]
+    assert partial["outside_scope"] == ["extra/file"]
+    assert [e["code"] for e in partial["errors"]] == ["SPEC_WORKER_SCOPE_OUTSIDE"]
+
+    complete = inspect(repo, scope_add=[".devkit/installation.json", "extra/"], runner=passed)
+    assert complete["scope"][len(derived) :] == [
+        {"path": ".devkit/installation.json", "source": "host-added"},
+        {"path": "extra", "source": "host-added"},
+    ]
+    assert complete["outside_scope"] == []
+    assert complete["checks"]["scope"]["status"] == "pass"
+    assert complete["scope_extensions"] == inspect(repo, runner=passed)["scope_extensions"]
+
+    monkeypatch.chdir(repo)
+    patch_inspect_runner(monkeypatch, passed)
+    args = ["worker", "inspect", "--scope-add", ".devkit/installation.json", "--scope-add", "extra"]
+    result = CliRunner().invoke(cli, [*args, "--format", "json"])
+    assert result.exit_code == 0, result.output
+    assert json.loads(result.stdout)["scope"][-1] == {"path": "extra", "source": "host-added"}
+    text = CliRunner().invoke(cli, args).stdout
+    assert "[SCOPE_ENTRY: .devkit/installation.json source=host-added]" in text
+    assert text.index("source=unit]") < text.index("source=host-added]")
+
+
+@pytest.mark.parametrize("value", ["/abs", "a/../b", "src/*", "", ".", "./"])
+def test_scope_add_refuses_non_literal_paths(repo: Path, monkeypatch: pytest.MonkeyPatch, value: str) -> None:
+    worker(repo, 1)
+    monkeypatch.chdir(repo)
+    calls: list[object] = []
+    patch_inspect_runner(monkeypatch, lambda *args: calls.append(args) or passed(*args))
+    result = CliRunner().invoke(cli, ["worker", "inspect", "--scope-add", value, "--format", "json"])
+    assert result.exit_code == 2, result.output
+    error = json.loads(result.stdout)["error"]
+    assert error["code"] == "SPEC_WORKER_SCOPE_UNRESOLVED"
+    assert error["advisory"]["target_files"] == ["--scope-add"]
+    assert calls == []
+
+
+@pytest.mark.parametrize("replacement", [["--scope", "src"], ["--scope-file", "scope.txt"]])
+def test_scope_add_excludes_replacement_scope(
+    repo: Path, monkeypatch: pytest.MonkeyPatch, replacement: list[str]
+) -> None:
+    worker(repo, 1)
+    write(repo, "scope.txt", "src\n")
+    monkeypatch.chdir(repo)
+    patch_inspect_runner(monkeypatch, passed)
+    result = CliRunner().invoke(cli, ["worker", "inspect", *replacement, "--scope-add", "extra", "--format", "json"])
+    assert result.exit_code == 2, result.output
+    error = json.loads(result.stdout)["error"]
+    assert error["code"] == "ARGUMENT_INVALID"
+    assert "--scope-add" in error["advisory"]["target_files"]
+
+
+def test_scope_add_never_replaces_an_underivable_scope(repo: Path) -> None:
+    write(repo, f"{UNIT}/spec.md", "---\nid: SPEC-example\nworkflow: unknown\n---\n")
+    worker(repo, 1)
+    result = inspect(repo, unit=UNIT, scope_add=["src"], runner=passed)
+    assert result["scope"] == []
+    assert result["checks"]["scope"]["status"] == "not-run"
+    assert result["checks"]["scope"]["cause"]["code"] == "SPEC_WORKER_SCOPE_UNRESOLVED"

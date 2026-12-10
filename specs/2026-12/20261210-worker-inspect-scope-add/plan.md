@@ -46,7 +46,7 @@ spec: SPEC-worker-inspect-scope-add
 
 - `packages/devkit-spec/tests/integration/features/worker/test_worker_inspect.py`: AC-01 (JSON order and source,
   text sentinel, repeat), AC-02 (partial admission), AC-03 (invalid values, `.` and exclusivity, CLI exit 2 with
-  target), AC-04 (missing tasks.md keeps not-run with an added path).
+  target), AC-04 (an unsupported workflow keeps not-run with an added path).
 - `packages/devkit-spec/tests/integration/bundles/spec/test_wave_dispatch_guidance.py`: the reserved-output wave
   scenario also passes with `scope_add=[receipt]`, and the guidance carries `--scope-add` (AC-05).
 - Commands: `just lint-check`, `just check`, `just test-affected --base fb55e8a770e63c75e1c4170a95ecd012d9c2065d`,

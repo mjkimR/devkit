@@ -2,7 +2,7 @@
 id: SPEC-worker-inspect-scope-add
 title: Additive scope paths for devkit spec worker inspect
 summary: Add an additive --scope-add option to devkit spec worker inspect so a Host can admit orchestrator-owned sync outputs of a wave graph without replacing the derived scope, and point the worker validation guidance at it.
-status: planned
+status: in-progress
 created: 2026-12-10
 related_capabilities:
   - CAP-DLV-delivery-roles
@@ -74,7 +74,7 @@ A literal added path matches itself and its descendants at path-component bounda
   already lists every authorized path
 
 ### [AC-04] Derived-scope failures stay not-run
-- **Given** a Unit whose scope cannot be derived (for example a missing `tasks.md`)
+- **Given** a Unit whose scope cannot be derived (for example an unsupported `workflow` in `spec.md`)
 - **When** the Host passes `--scope-add`
 - **Then** `checks.scope.status` stays `not-run` with its `SPEC_WORKER_SCOPE_UNRESOLVED` cause; added paths never
   replace an underivable scope
