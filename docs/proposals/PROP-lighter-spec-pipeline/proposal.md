@@ -99,8 +99,9 @@ reconcile, gate records); the one rule edit is product documentation. The Doc-fi
 **B. Record commits per actor turn** (durability pending q5). Replace "commit at every stage boundary" with: an
 executor commits its code before review reads it (unchanged) and commits its records no later than the point where
 another actor reads them (worker return, gate request, review dispatch, integration preparation); consecutive stage
-records of one actor turn MAY share one ordinary commit. In addition to the combined commits Rule 18 already keeps (acceptance and decision transactions, the Living Spec
-reflection with its reconcile resolution), these commit points stay as they are: the reproduction test committed
+records of one actor turn MAY share one ordinary commit. In addition to the combined commits Rule 18 and section 5 of the `spec` skill's `references/envelope.md` already keep
+(including acceptance and decision transactions, Planning returns and the Living Spec reflection with its reconcile
+resolution), these commit points stay as they are: the reproduction test committed
 before the fix (the `red` head), an `answer` record in a commit of its own before the fold, a `resolution` with its fix, a wave handoff with its source before dependents
 are released, the combined spec/plan/tasks commit after `RULE-task-coverage`, and the emergency commit.
 `devkit workflow envelope commit` stays available, but the `sdd-spec-feature`/`sdd-spec-bugfix` guidance no longer

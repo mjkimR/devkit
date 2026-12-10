@@ -1,0 +1,40 @@
+kind: reverify
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-10T11:26:24.661705Z'
+status: completed
+review: challenger-02.yaml
+summary: round 2 folded as suggested (reproduction commit kept, list adds to Rule 18, bugfix never reclassified, Rule 15 conditional on q3, yield as range 4-6); finding 1 recurs, so round 3 verifies the batch
+findings:
+- issue: 'recurs: B''s kept commit points omit the reproduction test commit before the fix'
+  evidence: docs/capabilities/delivery/CAP-DLV-delivery-workflows.md:133; specs/2026-12/20261210-handoff-skips-remark-files/envelopes/red-01.yaml
+  failure_condition: A bugfix worker commits test and fix together; red-01 has no head where the test fails
+  suggested_action: Add the reproduction test commit before the fix to the kept list
+  resolution: resolved
+  severity: P2
+- issue: 'Keeping Rule 15 unchanged silently settles q3: Rule 15 requires a separate reconcile-reviewer at medium and high, the session starts only a code-reviewer'
+  evidence: docs/capabilities/delivery/CAP-DLV-delivery-workflows.md:156; packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/workflows/sdd-session-feature.md:106
+  failure_condition: Hosts either run an uncounted reconcile-reviewer or skip it against Rule 15
+  suggested_action: Make Rule 15 unchanged conditional on q3
+  resolution: resolved
+  severity: P2
+- issue: The bugfix exclusion reason invites reclassifying a defect needing a rule edit as a session feature without reproduce-session
+  evidence: docs/proposals/PROP-lighter-spec-pipeline/proposal.md (No A lane for session bugfix); CAP-DLV Rule 12
+  failure_condition: A defect plus stale-rule fix ships as a session feature with no Red then Green evidence
+  suggested_action: State that a bugfix needing a rule edit goes to sdd-spec-bugfix and is never reclassified
+  resolution: resolved
+  severity: P3
+- issue: The kept list reads as exhaustive but drops acceptance/decision transactions and the reflection-with-reconcile commit
+  evidence: docs/capabilities/delivery/CAP-DLV-delivery-workflows.md:259; .devkit/managed/spec/skills/spec/references/envelope.md:85
+  failure_condition: The Rule 18 draft copies the list and allows batching those transactions
+  suggested_action: Say the list adds to Rule 18's existing combined commits
+  resolution: resolved
+  severity: P3
+- issue: B yield estimate basis thin and unrecorded
+  evidence: docs/proposals/PROP-lighter-spec-pipeline/proposal.md (Expected yield of B)
+  failure_condition: The post-landing rerun compares against an unreproducible number
+  suggested_action: Give the estimate as a range with its basis
+  resolution: resolved
+  severity: P3
+checks: {}

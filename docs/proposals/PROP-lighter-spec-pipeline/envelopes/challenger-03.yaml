@@ -1,0 +1,16 @@
+kind: challenger
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-10T11:27:21.482065Z'
+status: completed
+summary: 'round 3; scope e184c41db..d69728ad7; all five round-2 folds close their findings, including the recurring kept-commit finding; zero findings; optional: attribute the reflection-with-reconcile commit to envelope.md section 5 and say ''including'''
+findings: []
+assumptions:
+- round-1 findings 4, 5, 7, 9 open on purpose
+unverified_areas:
+- CLI not run; guidance tests not inspected
+checks: {}
+diff_scope:
+  base: e184c41dbf4ca779dad6334620f66dc130a57b64
+  head: d69728ad777bcc7812fa050791458c74e4235721
