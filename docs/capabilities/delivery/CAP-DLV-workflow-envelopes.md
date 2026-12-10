@@ -73,7 +73,7 @@ mismatch cannot be waived. This procedure changes no schema or reverify admissio
 
 ### 1.1 Questions, Answers, Problems and Resolutions
 
-A run of delegated work leaves one `worker` envelope: what it did, the questions it puts to a person (`questions`) and an execution problem it stopped on (`problem`). What another actor does later is a separate envelope that references that run: an `answer` records the rewritten answers to its questions and the assumptions of the run the user settled, a `resolution` closes its problem. A question waiting for answers and an execution problem are different states: a question is answered, a problem is resolved, and neither is inferred from `needs_input` alone.
+A run leaves one `worker` envelope (a worker's, or the direct-mode Host's): what it did, the questions it puts to the Host or the user (`questions`) and an execution problem it stopped on (`problem`). What another actor does later is a separate envelope that references that run: an `answer` records the rewritten answers to its questions and the assumptions of the run the user settled, a `resolution` closes its problem. A question waiting for answers and an execution problem are different states: a question is answered, a problem is resolved, and neither is inferred from `needs_input` alone.
 
 User direction that neither answers a recorded question nor settles a recorded worker assumption is incorporated
 into the proposal/PADR (or spec/plan) and summarized in the subsequent worker record. It requires no fabricated

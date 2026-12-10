@@ -12,7 +12,8 @@ Before you delegate, read `.devkit/managed/docs/skills/orchestration/SKILL.md` a
 ## Units
 
 - A unit is one activity of one slug on `plan-<slug>` or `dev-<slug>`, in its own worktree from `devkit worktree start <branch>` (`--existing-branch <branch> --unit <dir>` continues an existing branch). A `session`-depth task never becomes a unit.
-- You split, retain inline Planning, validate, and own user questions, problems and integration decisions. Delegate recurring lifecycle execution to `git-operator`; workers do one Planning/Development turn.
+- You split, keep the inline Planning of `session` and `spec` tasks (their intent agreement), validate, and own user questions, problems and integration decisions. Delegate recurring lifecycle execution to `git-operator`; workers do one Planning/Development turn.
+- To run one proposal's Planning yourself while you orchestrate other units, choose `direct` mode for that activity; its `direct` records and worktree rules apply.
 - Split by dependency order and independent verification, not to create approval points. Read `devkit spec scope collect` by horizon: units whose `horizon=current` evidence overlaps run sequentially, others in parallel; give each independently scheduled activity its own worktree. Exclude from that overlap a path whose evidence is `observed` only for both units and that each unit's handoff commit changed but `git diff --name-only <handoff commit>..<unit head>` does not list: it is integration-conflict evidence for integration, never a payload write target. A pair with only `future` evidence (a Planning unit's declared or candidate paths) does not serialize Planning runs. Before handing a unit off, treat its `future` evidence as `current`: units whose `future` evidence overlaps are handed off and integrated sequentially. Partial coverage informs both choices and never proves independence; no result grants or refuses a write.
 
 ## The loop per unit
@@ -20,7 +21,7 @@ Before you delegate, read `.devkit/managed/docs/skills/orchestration/SKILL.md` a
 1. **Prepare** through the reusable `git-operator` using [dispatch](references/git-operator-dispatch.md); keep the returned absolute path and prepare the unit's input.
 2. **Run a turn** through `spec-delegate` with `planning-worker` or `development-worker`.
 3. **Validate** the committed range through `spec-delegate`'s worker reference. A failing range is blocked, never discarded.
-4. **Accept** Planning through `spec-review-proposal`, first naming any support role the effort required but no envelope shows. You run its composed `devkit spec proposal accept-plan <slug> --by user|policy --mode accept_only|accept_and_handoff [--effort low|medium|high]` (`--effort` is required with `accept_and_handoff`) yourself: it integrates and cleans up, then yields with verification pending and handoff not started. Synchronize and check the landed head in fresh processes before invoking the existing handoff command with the retained scope and effort; no redundant integration job follows acceptance.
+4. **Accept** Planning through [spec-review-proposal](../spec-review-proposal/SKILL.md), first naming any support role the effort required but no envelope shows; you run its acceptance, landing and handoff steps yourself.
 5. **Integrate** Development through `spec-integrate`, one unit at a time in overlap order. Delegate only guarded execution after Host authority.
 
 Keep one conversation line per unit: slug, activity, stage, worker state. After context loss, or to return to `direct`, read [recovery](references/recovery.md).

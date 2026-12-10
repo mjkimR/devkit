@@ -67,4 +67,4 @@ When validating a worker that orchestrated waves, check the handoffs against the
 
 ## Questions
 
-Restate the questions for the user in one round (what each decides, why now, where each option leads), then hand the rewritten answers to a new worker, each naming who decided it (`by: user`, `host` or `policy`, the `spec` skill's `references/worker-records.md` §2).
+Answer each question your held authority settles yourself and restate the rest for the user in one round (what each decides, why now, where each option leads), by the `spec` skill's `references/worker-records.md` §2. Then hand all rewritten answers to a new worker, each naming who decided it (`by: user`, `host` or `policy`).

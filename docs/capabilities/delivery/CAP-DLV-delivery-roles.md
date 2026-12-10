@@ -282,9 +282,10 @@ permissions; a temporary path under `/tmp` may not exercise repository-local san
 
 It never reverts, closes, raises the depth or narrows the scope. The `development-worker` runs from the stage
 `devkit workflow next` names up to the final change report; the `planning-worker` takes a draft proposal toward
-`plan-accept`, collecting its questions in one round. The Host restates either worker's questions for the user (what
-each answer decides, what each option leads to) rather than relaying the worker's wording. The Host validates the
-cumulative committed range from the unit's last accepted head; a range it rejects is a problem in the Host's own
+`plan-accept`, collecting its questions in one round. The Host answers a worker question its held authority settles
+(`by: host`) and restates the rest for the user (what each answer decides, what each option leads to) rather than
+relaying the worker's wording. The Host validates the cumulative committed range from the unit's last accepted head;
+a range it rejects is a problem in the Host's own
 `worker` envelope, which blocks the unit from review and integration without discarding anything until a resolution
 names it. The Host records and compares no base-checkout state: base advances by the Host, another session or an
 unknown author never block the range, and a worker commit that escapes onto the base branch while the rest of its

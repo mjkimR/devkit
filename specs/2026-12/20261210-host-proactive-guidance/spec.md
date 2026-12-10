@@ -2,7 +2,7 @@
 id: SPEC-host-proactive-guidance
 title: Host-proactive delivery guidance
 summary: 'Make Host guidance proactive: settle the direct-mode Host''s own records, Host-answered worker questions, proposal Planning by the Host in orchestrated mode and one owner for the accept, land and handoff sequence.'
-status: planned
+status: in-progress
 created: 2026-12-10
 related_capabilities:
   - CAP-DLV-delivery-roles
@@ -181,9 +181,9 @@ under `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/`.
 
 ### Assumptions
 
-- Bundle self-containment (`agent-asset-writing`) forbids citing repository document IDs in bundle text, so D1's
-  link to `CAP-DLV-proposal-acceptance` section 4.5 is made from the Living Spec side only; the bundle owner states
-  the sequence without the ID.
+- Bundle self-containment (`agent-asset-writing`) forbids citing repository document IDs in bundle text, so the
+  bundle owner states the sequence without naming `CAP-DLV-proposal-acceptance`; that capability stays the normative
+  owner unchanged, and the `spec-review-proposal` row of `CAP-HARN-agent-guidance` names the guidance owner.
 - `subagents/development-worker.md` needs no edit: it writes the final change report through `envelope.md` section 2,
   which D3 changes, and it already keeps the worker-side "decide inside the agreed scope" rule D2 relies on.
 
