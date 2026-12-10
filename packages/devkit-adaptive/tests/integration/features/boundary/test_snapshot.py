@@ -78,10 +78,38 @@ def test_second_snapshot_needs_replace(repo, run):
 
 
 @pytest.mark.contract("CAP-DLV-adaptive-kernel#literal-scope")
-@pytest.mark.parametrize("scope", ["src/*", "src/a?", "src/[ab]", "", "  ", "../outside", "/elsewhere"])
-def test_non_literal_or_outside_scope_is_an_input_error(repo, run, scope):
+@pytest.mark.parametrize("scope", ["", "  ", "../outside", "/elsewhere"])
+def test_empty_or_outside_scope_is_an_input_error(repo, run, scope):
     outcome = run("snapshot", "--task", "t1", "--scope", "src", "--scope", scope, expected=2)
     assert outcome.codes() == ["ARGUMENT_INVALID"]
+    assert not records_dir(repo).exists()
+
+
+@pytest.mark.contract("CAP-DLV-adaptive-kernel#boundary-snapshot", "CAP-DLV-adaptive-kernel#glob-scope")
+def test_a_pattern_scope_is_recorded_as_written_in_schema_2(repo, run):
+    document = run(
+        "snapshot", "--task", "docs-work", "--scope", "docs/materials/*/status.md", "--scope", "src/"
+    ).document
+    assert document["boundary"]["scope"] == ["docs/materials/*/status.md", "src"]
+    record = json.loads((records_dir(repo) / "docs-work.json").read_text())
+    assert record == document["boundary"]
+    assert record["schema"] == 2
+
+
+@pytest.mark.contract("CAP-DLV-adaptive-kernel#literal-scope")
+def test_a_literal_scope_is_recorded_unchanged_in_schema_1(repo, run):
+    record = run("snapshot", "--task", "src-work", "--scope", "src/", "--scope", "./lib/a/../b").document["boundary"]
+    assert record["scope"] == ["src", "lib/b"]
+    assert record["schema"] == 1
+    assert set(record) == {"schema", "task", "worktree", "head", "scope", "commit", "dirty_at_assign", "recorded_at"}
+
+
+@pytest.mark.contract("CAP-DLV-adaptive-kernel#glob-scope")
+@pytest.mark.parametrize("scope", ["src/**x", "/abs/*", "../*", "src/./*", "src//*", "src\\*", "a:*", "src/[ab"])
+def test_an_invalid_pattern_scope_is_an_input_error(repo, run, scope):
+    outcome = run("snapshot", "--task", "t1", "--scope", "src", "--scope", scope, expected=2)
+    assert outcome.codes() == ["ARGUMENT_INVALID"]
+    assert repr(scope) in outcome.document["error"]["message"]
     assert not records_dir(repo).exists()
 
 

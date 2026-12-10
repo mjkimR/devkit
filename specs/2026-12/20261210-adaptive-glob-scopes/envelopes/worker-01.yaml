@@ -1,0 +1,17 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T14:20:24.847911Z'
+status: completed
+summary: 'Development turn complete through final-change-report: spec/plan/tasks written; glob patterns for boundary --scope and hub_only in devkit_adaptive/utils/patterns.py; boundary record schema 2 with a pattern; bundle extension schema 2 for hub_only patterns; CAP-DLV-adaptive-kernel, DESIGN-adaptive-extension-schema, UC-extend-adaptive-development and reference updated; code-reviewer (1 P2, 2 P3) and reconcile-reviewer (2 P3) findings fixed; FB-duplicated-path-pattern-matcher recorded. No scope extensions, no sync outputs. Next: integrate (dev-integration auto).'
+findings: []
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected mode=full 8393 passed 4 skipped; just test-e2e adaptive 4 passed
+  build: PASS just check
+  lint: PASS just lint-check; devkit rules check --ci --base main; devkit sync --check; git diff --check
+diff_scope:
+  base: ''
+  head: 63a053d050c12c5e32c6bab89d1d515091541acc
+activity_effort: medium

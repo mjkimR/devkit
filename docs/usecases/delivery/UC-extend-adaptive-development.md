@@ -36,9 +36,9 @@ formats are `DESIGN-adaptive-extension-schema`.
    declares one role entry naming that subagent and names it from a playtest gate (`CAP-DLV-adaptive-kernel`).
 2. The author overlays a kernel role: the bundle ships the engine-implementer bundle role file, which only narrows
    authority, and declares a role entry extending the kernel `implementer` with that file (`CAP-DLV-adaptive-kernel`).
-3. The author declares the domain's task and batch checks with the paths they apply to, the Host-only paths, the
-   ignored asset paths, the entry documents and routes and the extra current-context heading
-   (`CAP-DLV-adaptive-kernel`).
+3. The author declares the domain's task and batch checks with the paths they apply to, the Host-only paths (literal
+   prefixes, or with `schema = 2` patterns such as `docs/materials/*/status.md`), the ignored asset paths, the entry
+   documents and routes and the extra current-context heading (`CAP-DLV-adaptive-kernel`).
 4. The author checks the unsynced bundle source's extension; the system reports no finding
    (`CAP-DLV-adaptive-kernel`).
 5. The author pins the resolved task, batch and gate plans of the bundle source in snapshot tests of the bundle's own
@@ -59,7 +59,8 @@ formats are `DESIGN-adaptive-extension-schema`.
 ## 3. Extensions
 
 - **4a.** The extension has a missing referenced document or `bundle:` script, a domain role subagent the bundle does
-  not ship, an unknown `extends` target, a check without a command or a gate role naming no role: the system reports
+  not ship, an unknown `extends` target, a check without a command, a gate role naming no role, a malformed
+  Host-only pattern or a Host-only pattern under `schema = 1`: the system reports
   every item with `ADAPTIVE_EXTENSION_INVALID` in one run; an unknown schema is reported alone, because the rest of the
   file is not read. The author corrects them and resumes at step 4.
 - **4b.** The author also asks for command resolution and a check's command is not found on the machine: the system
@@ -107,7 +108,7 @@ Rules: `CAP-DLV-adaptive-kernel#extension-discovery`, `CAP-DLV-adaptive-kernel#e
 `CAP-DLV-adaptive-kernel#extension-validation`, `CAP-DLV-adaptive-kernel#command-resolution`,
 `CAP-DLV-adaptive-kernel#unsynced-bundle-input`, `CAP-DLV-adaptive-kernel#resolved-plan`,
 `CAP-DLV-adaptive-kernel#project-check-warning`, `CAP-DLV-adaptive-kernel#uncovered-paths`,
-`CAP-DLV-adaptive-kernel#boundary-audit`, `CAP-DLV-adaptive-kernel#context-check` and
+`CAP-DLV-adaptive-kernel#boundary-audit`, `CAP-DLV-adaptive-kernel#glob-scope`, `CAP-DLV-adaptive-kernel#context-check` and
 `CAP-DLV-adaptive-kernel#context-staleness`.
 
 ### Scenario 1: Resolves a domain extension in a consuming project

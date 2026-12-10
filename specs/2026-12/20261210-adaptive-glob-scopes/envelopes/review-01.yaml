@@ -1,0 +1,32 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T14:07:43.688349Z'
+status: completed
+summary: 'code-reviewer (nested native subagent, medium initial pass): all eight ACs tested; intersects exactness argued and brute-force probed; dialect equals the rules dialect plus three documented deviations; record schema 1/2 reader correct; docs match code. REVISE with one P2 and two P3.'
+findings:
+- issue: Extension file schema 1 was widened to accept glob boundary.hub_only entries without a schema version, against ADR-adaptive-extension-points (schema 1 is a published contract; a change needs a new schema version).
+  evidence: docs/decisions/2026-12/20261210-adaptive-extension-points.md:87; packages/devkit-adaptive/src/devkit_adaptive/features/extensions/models/schema.py:23
+  failure_condition: A domain bundle declares a glob hub_only under schema = 1 and is installed with an older devkit-adaptive, which refuses the source with a glob-characters finding instead of a schema-version finding.
+  suggested_action: 'Version the extension file: accept glob hub_only only under schema = 2, as the boundary record is versioned.'
+  resolution: open
+  severity: P2
+- issue: plan.md names a public patterns.matches function that utils/patterns.py does not have.
+  evidence: specs/2026-12/20261210-adaptive-glob-scopes/plan.md:25; packages/devkit-adaptive/src/devkit_adaptive/utils/patterns.py:49
+  failure_condition: A reader follows the plan's interface list and expects patterns.matches.
+  suggested_action: Drop matches from the plan or describe covers without it.
+  resolution: open
+  severity: P3
+- issue: AC-07 is not exercised through the devkit adaptive extensions check command; only the parser and boundary audit paths are tested.
+  evidence: packages/devkit-adaptive/tests/unit/features/extensions/test_schema.py:109; spec.md AC-07
+  failure_condition: A regression in how extensions check reports a hub_only pattern finding goes uncaught by an AC-07 test.
+  suggested_action: Add an extensions check integration case with hub_only = ["docs/**x"].
+  resolution: open
+  severity: P3
+checks:
+  tests: PASS just test-affected mode=full 8389 passed 4 skipped; just test-e2e adaptive 4 passed
+  lint: PASS just lint; just check; devkit rules check; devkit sync --check; git diff --check
+diff_scope:
+  base: 08a0398e8c5f9c73e92397b4b275467e141f7fa0
+  head: 44a7f37eb303d1053ec72fe1752241b36d4e8e2f

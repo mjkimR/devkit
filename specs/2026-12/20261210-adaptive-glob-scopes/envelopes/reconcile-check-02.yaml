@@ -1,0 +1,15 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T14:16:14.385655Z'
+status: completed
+summary: 'Developer self-verification closing reconcile-check-01.yaml: both P3 findings resolved at cb83e51a3 (extension-validation rule and DESIGN Invalid row name the hub_only refusals; UC-extend-adaptive-development 4a lists them and its Rules cite glob-scope). All four targets re-read against the diff; reconcile.md resolved; spec completed.'
+findings: []
+checks:
+  rules: PASS devkit rules check
+  diff: PASS git diff --check
+diff_scope:
+  base: 08a0398e8c5f9c73e92397b4b275467e141f7fa0
+  head: cb83e51a3c278f1583d25d8ff1e01d21bd55443e
+activity_effort: medium

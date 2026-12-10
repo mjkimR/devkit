@@ -38,7 +38,7 @@ def test_paths_print_under_the_given_directory(outside, run):
     assert document["checks"]["task"][0]["argv"] == ["python3", f"{given}/scripts/engine_lint.py"]
     assert document["entry"]["read"] == [f"{given}/references/phases.md"]
     assert document["entry"]["routes"][0]["read"] == f"{given}/references/play-evidence.md"
-    assert document["boundary"]["hub_only"] == ["engine.project", "uv.lock"]
+    assert document["boundary"]["hub_only"] == ["engine.project", "uv.lock", "docs/materials/*/status.md"]
 
     relative = run("show", "--bundle", "fixture-source").document
     assert relative["sources"][0]["path"] == "fixture-source/adaptive/extension.toml"

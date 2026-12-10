@@ -2,13 +2,14 @@
 id: DESIGN-adaptive-extension-schema
 title: "Adaptive extension schema and kernel state files"
 status: active
-summary: "Datasheet of the schema 1 adaptive extension file, the project table, path mapping, merge keys, kernel roles, check environment and the boundary and plan files the kernel commands write; behavior stays with the kernel capability."
+summary: "Datasheet of the schema 1 and 2 adaptive extension file, the project table, path mapping, merge keys, kernel roles, check environment and the boundary and plan files the kernel commands write; behavior stays with the kernel capability."
 area: delivery
 related_capabilities: [CAP-DLV-adaptive-kernel]
 entrypoints:
   - packages/devkit-adaptive/src/devkit_adaptive/features/extensions/
   - packages/devkit-adaptive/src/devkit_adaptive/features/boundary/
   - packages/devkit-adaptive/src/devkit_adaptive/features/plan/
+  - packages/devkit-adaptive/src/devkit_adaptive/utils/patterns.py
 ---
 
 # [DESIGN-adaptive-extension-schema] Adaptive extension schema and kernel state files
@@ -18,7 +19,7 @@ and the kernel commands leave records that a later command, another worktree or 
 formats needs one statement that authors, the resolver and check scripts agree on. The behavior that reads them is
 `CAP-DLV-adaptive-kernel`.
 
-## Extension file, schema 1
+## Extension file, schemas 1 and 2
 
 A bundle ships `adaptive/extension.toml` as an ordinary `document` asset (`CAP-DIST-manifest-spec`). It is UTF-8
 TOML. The resolver reads it through the deployed asset path of the installation receipt, so a project override under
@@ -26,7 +27,7 @@ TOML. The resolver reads it through the deployed asset path of the installation 
 
 | Key | Type | Meaning |
 | --- | --- | --- |
-| `schema` | integer, required | `1`; a missing or other value is `ADAPTIVE_EXTENSION_INVALID` and stops reading the file |
+| `schema` | integer, required | `1`, or `2` when `boundary.hub_only` holds a pattern; schema 2 is schema 1 plus those patterns, so a kernel that reads only schema 1 refuses the file by its version. A missing or other value is `ADAPTIVE_EXTENSION_INVALID` and stops reading the file |
 | `roles` | array of tables | One entry per role; two shapes below |
 | `roles[].id` | string, required | Matches `[a-z0-9][a-z0-9-]{0,39}`; unique across all sources and distinct from every kernel role ID |
 | `roles[].subagent` | string | Domain role: a `subagent` asset ID the same bundle ships |
@@ -38,7 +39,7 @@ TOML. The resolver reads it through the deployed asset path of the installation 
 | `gates.<name>.description` | string, optional | Free text |
 | `gates.<name>.roles` | array of strings | Role IDs from any source, the kernel included; an ID naming no role is `ADAPTIVE_EXTENSION_INVALID` |
 | `gates.<name>.checks` | array of tables | Check entries of the gate |
-| `boundary.hub_only` | array of strings | Literal path prefixes only the Host edits; no glob character `*`, `?` or `[` |
+| `boundary.hub_only` | array of strings | Project-relative entries only the Host edits: a literal path prefix, or, under schema 2, a pattern when it holds `*`, `?` or `[` (see "Path patterns"); a pattern under schema 1 is `ADAPTIVE_EXTENSION_INVALID` |
 | `docs.ignore` | array of strings | Literal path prefixes never reported as uncovered; no glob character |
 | `entry.read` | array of strings | Bundle-source-relative documents the entry reads at start |
 | `entry.routes` | array of tables | `{when, read}` or `{when, skill}`; `when` is unique across sources, compared case-folded with whitespace collapsed |
@@ -57,9 +58,25 @@ A check entry has exactly the keys `id`, `argv`, `paths` and `timeout`:
 | `paths` | array of strings, optional | Literal whole-segment prefixes; omitted means the check always applies |
 | `timeout` | integer seconds, optional | Default `600` |
 
+### Path patterns
+
+An entry of `boundary.hub_only` or of `boundary snapshot --scope` that holds `*`, `?` or `[` is a pattern in the
+dialect of the rule settings override `path` of `devkit rules`; any other entry is a literal whole-segment prefix.
+
+| Element | Meaning |
+| --- | --- |
+| Separator | `/`; the pattern is relative to the project or worktree root and one trailing `/` is dropped |
+| `**` | A whole segment matching zero or more path segments; `**` inside a segment is invalid |
+| `*`, `?`, `[...]`, `[!...]` | Within one segment, as `fnmatch.fnmatchcase`: case-sensitive, a leading `.` not special |
+| Coverage | A pattern covers a path it matches and every path below a directory it matches |
+| Invalid | Empty, a leading `/`, a `\` or `:`, an empty, `.` or `..` segment, `**` inside a segment, an unclosed `[`: `ARGUMENT_INVALID` for `--scope`, `ADAPTIVE_EXTENSION_INVALID` at `boundary.hub_only[<i>]` |
+
+`docs/materials/*/status.md` covers `docs/materials/m1/status.md` and not `docs/materials/m1/notes.md`;
+`docs/**/status.md` covers `docs/status.md` and `docs/a/b/status.md`.
+
 ### Project table
 
-`[tool.devkit-adaptive]` in `.devkit/config.toml` takes the same keys without `schema`. Its roles carry no `subagent`:
+`[tool.devkit-adaptive]` in `.devkit/config.toml` takes the same keys without `schema`, patterns in `boundary.hub_only` included. Its roles carry no `subagent`:
 each one `extends` a kernel role with a project-relative `file`. Every path in it is project-relative, and a `bundle:`
 element is invalid there. It adds one key:
 
@@ -154,11 +171,11 @@ src/engine/physics.gd
 
 | Field | Type | Meaning |
 | --- | --- | --- |
-| `schema` | integer | `1` |
+| `schema` | integer | `1` when every `scope` entry is a literal prefix; `2` when at least one is a pattern, so an earlier reader refuses the record instead of reading a pattern as a literal path |
 | `task` | string | The task ID |
 | `worktree` | string | Absolute path of the task worktree |
 | `head` | string | Full commit ID of the worktree HEAD at snapshot |
-| `scope` | array of strings | Literal prefixes relative to the worktree root, normalized lexically without resolving symbolic links; `.` covers the worktree |
+| `scope` | array of strings | Literal prefixes relative to the worktree root, normalized lexically without resolving symbolic links (`.` covers the worktree), or patterns as written without a trailing `/` |
 | `commit` | boolean | Whether the task may commit |
 | `dirty_at_assign` | object | Each uncommitted or untracked path at snapshot mapped to the SHA-256 hex digest of its content (a symbolic link's target text), or `null` when it is no regular file or link, such as a deleted path |
 | `recorded_at` | string | UTC ISO 8601 timestamp with seconds and a `Z` suffix |
@@ -170,7 +187,8 @@ src/engine/physics.gd
  "recorded_at": "2026-12-10T09:00:00Z"}
 ```
 
-A record that is not this object is reported as `ADAPTIVE_BOUNDARY_RECORD_INVALID` and skipped.
+A record that is not this object, or whose `schema` does not match its `scope` entries, is reported as
+`ADAPTIVE_BOUNDARY_RECORD_INVALID` and skipped.
 
 ## Example extension
 
@@ -244,8 +262,8 @@ This design states formats only. The behavior that reads and writes them is owne
 `CAP-DLV-adaptive-kernel#extension-discovery`, `CAP-DLV-adaptive-kernel#extension-conflicts`,
 `CAP-DLV-adaptive-kernel#extension-validation`, `CAP-DLV-adaptive-kernel#command-resolution`,
 `CAP-DLV-adaptive-kernel#unsynced-bundle-input`, `CAP-DLV-adaptive-kernel#check-inputs`,
-`CAP-DLV-adaptive-kernel#boundary-snapshot`, `CAP-DLV-adaptive-kernel#corrupt-record` and
-`CAP-DLV-adaptive-kernel#literal-scope`. `ADR-adaptive-extension-points` owns the extension points and the merge
+`CAP-DLV-adaptive-kernel#boundary-snapshot`, `CAP-DLV-adaptive-kernel#corrupt-record`,
+`CAP-DLV-adaptive-kernel#literal-scope` and `CAP-DLV-adaptive-kernel#glob-scope`. `ADR-adaptive-extension-points` owns the extension points and the merge
 decision; `ADR-adaptive-kernel-recast` owns the ledger-free boundary records. Bundle role files are
 `CAP-DIST-agent-projections#bundle-role-files`; the `document` asset kind is `CAP-DIST-manifest-spec`.
 

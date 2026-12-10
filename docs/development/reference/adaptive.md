@@ -36,7 +36,7 @@ text|json` and the shared output options `-q`, `-v` and `--strict`.
 | `plan` | `--base` | revision | Changed paths of `<rev>..HEAD` plus the current worktree's uncommitted and untracked paths |
 | `plan` | `--task` | task ID | The recorded HEAD of the task's boundary record as base and the audit's changed paths; when HEAD does not descend from the recorded HEAD, warns `ADAPTIVE_BOUNDARY_VIOLATION` that committed paths are not included (exit `0`) |
 | `boundary snapshot` | `--task` | task ID | The task to record; matches `^[a-z0-9][a-z0-9-]{0,39}$` |
-| `boundary snapshot` | `--scope` | prefix... | Literal whole-segment path prefixes the task may change; `.` covers the worktree; normalized lexically without resolving symbolic links; a glob character, an empty entry or a path that escapes the worktree is `ARGUMENT_INVALID`, exit `2` |
+| `boundary snapshot` | `--scope` | entry... | Paths the task may change: a literal whole-segment prefix (`.` covers the worktree; normalized lexically without resolving symbolic links) or, with `*`, `?` or `[`, a pattern (`**` a whole segment for zero or more segments, the others within one segment, case-sensitive; a pattern also covers everything below a directory it matches). An empty entry, a literal path that escapes the worktree and a malformed pattern are `ARGUMENT_INVALID`, exit `2`; a record holding a pattern is `schema` 2 |
 | `boundary snapshot` | `--commit` | flag | Grant the task commit authority |
 | `boundary snapshot` | `--worktree` | path | The task worktree to record |
 | `boundary snapshot` | `--replace` | flag | Record a task that already has a record again |

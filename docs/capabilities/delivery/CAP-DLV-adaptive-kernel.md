@@ -11,6 +11,7 @@ entrypoints:
   - packages/devkit-adaptive/src/devkit_adaptive/features/plan/
   - packages/devkit-adaptive/src/devkit_adaptive/features/boundary/
   - packages/devkit-adaptive/src/devkit_adaptive/features/context/
+  - packages/devkit-adaptive/src/devkit_adaptive/utils/
 ---
 
 # [CAP-DLV-adaptive-kernel] Adaptive kernel commands and extension contract
@@ -59,7 +60,8 @@ batch, gate and landing tiers whose inputs `plan` lists. Installation without de
 3. **Extension validation**: `devkit adaptive extensions check` MUST report in one run every unknown or missing schema
    version, unknown key, malformed ID, missing referenced document (a `bundle:` check element included), domain role
    `subagent` its bundle does not ship, unknown `extends` target, check entry without a command `argv`, gate role
-   naming no role and `disable` ID naming no entry or naming a kernel role, each with `ADAPTIVE_EXTENSION_INVALID`;
+   naming no role, `disable` ID naming no entry or naming a kernel role, malformed `boundary.hub_only` pattern and
+   `boundary.hub_only` pattern under `schema = 1`, each with `ADAPTIVE_EXTENSION_INVALID`;
    `extensions show` and `plan` MUST refuse an invalid extension with the same code.
 4. **Command resolution**: WHERE `--resolve-commands` is given, `extensions check` MUST also report with
    `ADAPTIVE_COMMAND_UNRESOLVED` each check whose `argv[0]` does not resolve on the running machine: a bare name not
@@ -100,9 +102,9 @@ batch, gate and landing tiers whose inputs `plan` lists. Installation without de
     `ADAPTIVE_BOUNDARY_VIOLATION` when any is found.
 14. **Boundary listing**: `devkit adaptive boundary list` MUST print each recorded task with its scope, worktree, HEAD
     and dirty state and make no agent liveness claim; `boundary clear --task <id>` removes exactly that record.
-15. **Literal scope**: Scope comparison MUST use literal prefixes on whole path segments, normalized lexically against
-    the worktree root without resolving symbolic links, with `.` covering the worktree: `src/a` covers `src/a/b` and
-    not `src/ab`.
+15. **Literal scope**: Scope and `boundary.hub_only` comparison MUST treat an entry without a glob character (`*`, `?`
+    or `[`) as a literal prefix on whole path segments, normalized lexically against the worktree root without
+    resolving symbolic links, with `.` covering the worktree: `src/a` covers `src/a/b` and not `src/ab`.
 16. **Context check**: `devkit adaptive context check` MUST fail with `ADAPTIVE_CONTEXT_INVALID` on a missing record,
     a missing H1 title, a missing `Source:` line as the first non-blank line after the title, a `Source:` value that
     is not a hexadecimal commit ID (at least 7 digits, abbreviated or full, so `HEAD` or a branch name is invalid) or a missing kernel or
@@ -117,6 +119,12 @@ batch, gate and landing tiers whose inputs `plan` lists. Installation without de
     does.
 19. **Approach independence**: The kernel commands MUST require no approach value; only extension discovery reads the
     bundle selection.
+20. **Glob scope**: The kernel commands MUST treat a `--scope` or `boundary.hub_only` entry with a glob character as a
+    pattern of the rule settings override `path` dialect of `devkit rules`: worktree-relative, matched segment by
+    segment and case-sensitively, `*`, `?` and `[...]` within one segment, and `**`, only as a whole segment, for zero
+    or more segments. A pattern covers a changed path when it matches the path or one of its ancestor directories;
+    `boundary audit` reports with it, and `boundary check` reports two entries as overlapping exactly when some path
+    is covered by both.
 
 ## 4. Interfaces and Limits
 
@@ -133,7 +141,7 @@ root and works from any worktree of it. Output follows `ARCH-08-1-agent-output`.
 | `devkit adaptive extensions show` | `[--bundle <dir>]` | The merged extension: sources, kernel and extension roles, task and batch checks, gates, routes, `entry.read`, `hub_only`, `docs.ignore`, current-context headings and the disabled IDs; text lines `[SOURCE: <name> kind=… path=…]`, `[ROLE: <id> source=… base=… extends=… file=…]`, `[CHECK: <id> tier=… source=… paths=… timeout=… argv=…]`, `[GATE: <name> source=… roles=…]`, `[ROUTE: when=… read=…\|skill=… source=…]`, `[ENTRY_READ: …]`, `[HUB_ONLY: …]`, `[DOCS_IGNORE: …]`, `[HEADING: …]`, `[DISABLED: …]` |
 | `devkit adaptive extensions check` | `[--bundle <dir>] [--resolve-commands]` | Every validation finding of one run and `[EXTENSIONS: result=pass\|fail sources=… findings=…]`; exit `0` when none |
 | `devkit adaptive plan` | `--tier task\|batch\|gate:<name>`, exactly one of `--paths <path>` (repeatable), `--base <rev>`, `--task <id>`; `[--bundle <dir>]` | Matching checks, each with its mapped `argv` and, outside `--paths`, its `env`; the tier's roles (`task`: none; `batch`: `reviewer` and `documenter` with their overlays; `gate:<name>`: the gate's roles); for `batch`, `documents` (each changed path with its owning documents) and `uncovered` |
-| `devkit adaptive boundary snapshot` | `--task <id> --scope <prefix>... [--commit] [--worktree <path>] [--replace]` | The recorded snapshot |
+| `devkit adaptive boundary snapshot` | `--task <id> --scope <entry>... [--commit] [--worktree <path>] [--replace]` | The recorded snapshot |
 | `devkit adaptive boundary check` | none | Each overlapping pair of recorded scopes |
 | `devkit adaptive boundary audit` | `--task <id>` | Each finding with its kind: `outside-scope`, `hub-only`, `commit-not-granted`, `dirty-at-assign-changed`, `head-not-descendant` |
 | `devkit adaptive boundary list` | none | Each recorded task with scope, worktree, HEAD and dirty state |
@@ -142,8 +150,10 @@ root and works from any worktree of it. Output follows `ARCH-08-1-agent-output`.
 
 - `--base` takes the changed paths of `<rev>..HEAD` plus the uncommitted paths of the current worktree; `--task`
   takes the recorded HEAD as base and the audit's changed paths. A rename counts under both names.
-- `--scope` entries are literal and normalized lexically, without resolving symbolic links: a glob character, an
-  empty entry or a path that escapes the worktree is `ARGUMENT_INVALID`, exit `2`.
+- A `--scope` entry without a glob character is literal and normalized lexically, without resolving symbolic links;
+  one with a glob character is a pattern kept as written without a trailing `/`. An empty entry, a literal path that
+  escapes the worktree and a malformed pattern (a leading `/`, a `\` or `:`, an empty, `.` or `..` segment, `**`
+  inside a segment or an unclosed `[`) are `ARGUMENT_INVALID`, exit `2`, naming the entry and the reason.
 - A tier other than `task`, `batch` or `gate:<name>`, an undeclared gate name and a `plan` run without exactly one
   input are `ARGUMENT_INVALID`, exit `2`.
 - `boundary audit` and `context check` report the findings of invalid or conflicting extensions as errors (exit `1`);
@@ -182,6 +192,8 @@ Codes of other packages pass through unchanged, among them `ARGUMENT_INVALID` an
 - A changed submodule counts as its one path.
 - A selected bundle without an extension contributes nothing; a missing receipt without `--bundle` resolves only the
   project configuration; a missing `[tool.devkit-adaptive]` table is empty.
-- An extension whose `schema` is missing or not `1` reports that one item; its other entries are not read.
+- An extension whose `schema` is missing or not `1` or `2` reports that one item; its other entries are not read.
+  A `boundary.hub_only` pattern needs `schema = 2` in a bundle extension (the project table has no `schema`); under
+  `schema = 1` it is `ADAPTIVE_EXTENSION_INVALID`.
 - `plan --bundle <dir> --paths` without `-w` reads no document index: a batch plan lists no owners and reports as
   uncovered every changed path no `docs.ignore` prefix covers.

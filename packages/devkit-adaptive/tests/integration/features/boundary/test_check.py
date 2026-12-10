@@ -25,6 +25,28 @@ def test_disjoint_scopes_pass_and_overlaps_are_reported_per_pair(repo, linked, r
     assert repository_state(repo, linked) == before
 
 
+@pytest.mark.contract("CAP-DLV-adaptive-kernel#scope-overlap", "CAP-DLV-adaptive-kernel#glob-scope")
+@pytest.mark.parametrize(
+    "first,second,overlap",
+    [
+        ("src/*", "src/a/b", True),
+        ("docs/**/status.md", "docs/x", True),
+        ("src/*.py", "src/[a-c]*", True),
+        ("src/*", ".", True),
+        ("src/*.py", "src/*.md", False),
+        ("docs/*/status.md", "docs/*/notes.md", False),
+        ("src/[a-c]*", "src/[d-f]*", False),
+    ],
+)
+def test_pattern_scopes_overlap_exactly(run, first, second, overlap):
+    run("snapshot", "--task", "one", "--scope", first)
+    run("snapshot", "--task", "two", "--scope", second)
+    outcome = run("check", expected=1 if overlap else 0)
+    expected = [{"tasks": ["one", "two"], "pairs": [{"one": first, "two": second}]}] if overlap else []
+    assert outcome.document["overlaps"] == expected
+    assert outcome.codes() == (["ADAPTIVE_SCOPE_OVERLAP"] if overlap else [])
+
+
 def test_check_text_output(repo, run):
     run("snapshot", "--task", "a", "--scope", "src/a")
     run("snapshot", "--task", "b", "--scope", "src")

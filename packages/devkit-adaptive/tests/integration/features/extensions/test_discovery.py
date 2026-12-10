@@ -104,7 +104,12 @@ def test_show_merges_kernel_fixture_and_project(make_project, run):
     assert gates["playtest"]["checks"][0]["tier"] == "gate:playtest"
     assert gates["milestone"]["roles"] == ["build-critic"]
 
-    assert document["boundary"]["hub_only"] == ["engine.project", "uv.lock", "pyproject.toml"]
+    assert document["boundary"]["hub_only"] == [
+        "engine.project",
+        "uv.lock",
+        "docs/materials/*/status.md",
+        "pyproject.toml",
+    ]
     assert document["docs"]["ignore"] == ["assets"]
     assert document["entry"]["read"] == [f"{MANAGED}/references/phases.md"]
     assert [(route["when"], route["read"], route["skill"]) for route in document["entry"]["routes"]] == [

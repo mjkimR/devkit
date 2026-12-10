@@ -1,0 +1,17 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T14:20:13.002378Z'
+status: completed
+summary: Glob patterns (rules settings override path dialect) for boundary snapshot --scope and boundary.hub_only; literal prefixes unchanged; boundary record schema 2 only with a pattern; bundle extension schema 2 required for hub_only patterns (ADR-adaptive-extension-points). No Host-answered questions. AC-01..AC-09 tested.
+findings: []
+assumptions:
+- Invalid patterns reuse ARGUMENT_INVALID and ADAPTIVE_EXTENSION_INVALID with a message naming the entry and reason; no new code.
+checks:
+  tests: PASS just test-affected mode=full 8393 passed 4 skipped; just test-e2e adaptive 4 passed
+  build: PASS just check pyright 0 errors
+  lint: PASS just lint-check; devkit rules check --ci --base main; devkit sync --check; git diff --check
+diff_scope:
+  base: 08a0398e8c5f9c73e92397b4b275467e141f7fa0
+  head: bf8f2912c5bc5a758aca03dad22b3b0b346293f2

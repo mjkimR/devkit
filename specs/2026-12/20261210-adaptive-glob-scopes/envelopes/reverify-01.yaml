@@ -1,0 +1,28 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T14:12:49.304872Z'
+status: completed
+review: review-01.yaml
+summary: 'Fixes verified by the developer at 8fc8b05b9d868fecb5a1a8afac0eb05e652abc28: (1) P2 resolved by versioning the extension file: a bundle extension with a boundary.hub_only pattern declares schema = 2, schema 1 refuses patterns with a finding naming schema 2, the project table accepts them; ADR-adaptive-extension-points honored; spec AC-09, plan, CAP and DESIGN updated; fixture uses schema 2. (2) P3 plan no longer names patterns.matches. (3) P3 test_validation.py runs extensions check for AC-07 and AC-09. Checks after fixes: just lint-check, just check, just test-affected (mode=full 8393 passed, 4 skipped), just test-e2e adaptive (4 passed), devkit rules check, devkit sync --check, git diff --check all PASS.'
+findings:
+- issue: Extension file schema 1 was widened to accept glob boundary.hub_only entries without a schema version, against ADR-adaptive-extension-points (schema 1 is a published contract; a change needs a new schema version).
+  evidence: docs/decisions/2026-12/20261210-adaptive-extension-points.md:87; packages/devkit-adaptive/src/devkit_adaptive/features/extensions/models/schema.py:23
+  failure_condition: A domain bundle declares a glob hub_only under schema = 1 and is installed with an older devkit-adaptive, which refuses the source with a glob-characters finding instead of a schema-version finding.
+  suggested_action: 'Version the extension file: accept glob hub_only only under schema = 2, as the boundary record is versioned.'
+  resolution: resolved
+  severity: P2
+- issue: plan.md names a public patterns.matches function that utils/patterns.py does not have.
+  evidence: specs/2026-12/20261210-adaptive-glob-scopes/plan.md:25; packages/devkit-adaptive/src/devkit_adaptive/utils/patterns.py:49
+  failure_condition: A reader follows the plan's interface list and expects patterns.matches.
+  suggested_action: Drop matches from the plan or describe covers without it.
+  resolution: resolved
+  severity: P3
+- issue: AC-07 is not exercised through the devkit adaptive extensions check command; only the parser and boundary audit paths are tested.
+  evidence: packages/devkit-adaptive/tests/unit/features/extensions/test_schema.py:109; spec.md AC-07
+  failure_condition: A regression in how extensions check reports a hub_only pattern finding goes uncaught by an AC-07 test.
+  suggested_action: Add an extensions check integration case with hub_only = ["docs/**x"].
+  resolution: resolved
+  severity: P3
+checks: {}

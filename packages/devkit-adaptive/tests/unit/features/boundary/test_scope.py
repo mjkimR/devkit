@@ -1,4 +1,4 @@
-"""Literal scope normalization, task IDs and whole-segment overlap."""
+"""Scope normalization of literal prefixes and patterns, task IDs, coverage and overlap."""
 
 from pathlib import Path
 
@@ -40,10 +40,49 @@ def test_normalize_keeps_order_and_drops_duplicates(tmp_path: Path):
 
 
 @pytest.mark.contract("CAP-DLV-adaptive-kernel#literal-scope")
-@pytest.mark.parametrize("value", ["", " ", "src/*", "a?", "[x]", "..", "../x", "/abs"])
-def test_normalize_refuses_non_literal_or_outside_entries(tmp_path: Path, value):
+@pytest.mark.parametrize("value", ["", " ", "..", "../x", "/abs"])
+def test_normalize_refuses_empty_or_outside_entries(tmp_path: Path, value):
     with pytest.raises(ArgumentError):
         normalize(tmp_path.resolve(), [value])
+
+
+@pytest.mark.contract("CAP-DLV-adaptive-kernel#glob-scope")
+def test_normalize_keeps_patterns_as_written(tmp_path: Path):
+    root = tmp_path.resolve()
+    assert normalize(root, ["docs/materials/*/status.md", "src/", "a?", "[x]", "src/*/", "src/*"]) == [
+        "docs/materials/*/status.md",
+        "src",
+        "a?",
+        "[x]",
+        "src/*",
+    ]
+
+
+@pytest.mark.contract("CAP-DLV-adaptive-kernel#glob-scope")
+@pytest.mark.parametrize("value", ["src/**x", "/abs/*", "../*", "src/./*", "src//*", "src\\*", "a:*", "src/[ab"])
+def test_normalize_refuses_an_invalid_pattern(tmp_path: Path, value):
+    with pytest.raises(ArgumentError, match=r"scope pattern .* is invalid"):
+        normalize(tmp_path.resolve(), [value])
+
+
+@pytest.mark.contract("CAP-DLV-adaptive-kernel#glob-scope")
+def test_covered_matches_a_pattern_or_an_ancestor_directory():
+    scope = ["src/*/core", "docs/**/status.md"]
+    assert covered(scope, "src/a/core/x.py")
+    assert covered(scope, "docs/status.md")
+    assert covered(scope, "docs/m/n/status.md")
+    assert covered(scope, "src/.hidden/core/y")
+    assert not covered(scope, "src/a/b/core/x.py")
+    assert not covered(scope, "src/Q/Core/z")
+
+
+@pytest.mark.contract("CAP-DLV-adaptive-kernel#glob-scope", "CAP-DLV-adaptive-kernel#scope-overlap")
+def test_overlapping_compares_patterns_with_literals_and_patterns():
+    assert overlapping(["src/*", "docs/*/status.md"], ["src/a/b", "docs/*/notes.md", "."]) == [
+        ("src/*", "src/a/b"),
+        ("src/*", "."),
+        ("docs/*/status.md", "."),
+    ]
 
 
 def test_normalize_needs_an_entry(tmp_path: Path):
