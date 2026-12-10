@@ -605,7 +605,8 @@ def _carried_overrides(
     installed, which its bundle no longer has, or which moved to another path
     (``moved``, as a kind change does), is kept while files remain under its own
     override path (``record_overridden``). A record of an undeployed asset with
-    override files at its current path takes the asset's current kind and path.
+    override files at its current path takes the asset's current kind and path:
+    those files apply when the asset is deployed again.
     """
     overrides = copy_overrides(tracked)
     if previous is None:
@@ -619,7 +620,7 @@ def _carried_overrides(
             asset = bundle.asset(asset_id) if bundle is not None else None
             if bundle is not None and asset is not None and overridden_files(root, bundle, asset):
                 present = True
-                if moved(bundle, asset, record):
+                if moved(bundle, asset, record) or record.kind != asset.kind:
                     record = dataclasses.replace(record, kind=asset.kind, relative_path=primary_path(bundle, asset))
             elif bundle is not None and asset is not None and not moved(bundle, asset, record):
                 present = False

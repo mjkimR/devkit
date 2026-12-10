@@ -354,3 +354,30 @@ def test_an_undeployed_override_at_the_assets_current_path_is_not_orphaned(
     assert receipt is not None
     record = receipt.overrides["a"]["snap"]
     assert (record.kind, record.relative_path) == ("playbook", "playbooks/snap.md")
+
+
+@pytest.mark.parametrize("deployed", [True, False], ids=["deployed", "deselected"])
+def test_a_kind_change_at_the_same_path_keeps_the_override_applying(
+    tmp_path: Path, project: Path, deployed: bool
+) -> None:
+    same = '[[assets]]\nid = "snap"\nkind = "{kind}"\nsource = "snap.md"\n'
+    item = write_bundle(
+        tmp_path / "a-source",
+        _manifest("a", GUIDE, same.format(kind="instruction")),
+        {"guide.md": instruction("guide"), "snap.md": instruction("snap")},
+        package="a",
+    )
+    update_config(project, presets={"a": ["core"]}, agents=[])
+    sync_project(project, [item])
+    create_override(project, [item], "a:snap")
+    if not deployed:
+        update_config(project, deselect=["a"])
+    (item.bundle.root / "bundle.toml").write_text(_manifest("a", GUIDE, same.format(kind="playbook")))
+
+    result = sync_project(project, [reload(item)])
+
+    assert _orphaned(result.notices) == []
+    receipt = read_receipt(project)
+    assert receipt is not None
+    record = receipt.overrides["a"]["snap"]
+    assert (record.kind, record.relative_path) == ("playbook", "snap.md")

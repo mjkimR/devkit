@@ -242,7 +242,8 @@ bundle and path but loses content keeps applying, with drift reported, until the
   rollback as `create`; the receipt entry disappears with that sync. Any other project file under the asset's override
   paths MUST stay and be reported as an `ORPHAN_LEFT` warning. For a tracked override of an asset its installed bundle
   no longer has (removed or renamed upstream), or has at another path (its kind and source path changed), it deletes
-  every file under the recorded override path and its baseline, and the sync drops the record.
+  every file under the recorded override path and its baseline, other project files there included, and the sync drops
+  the record.
 - Until `remove` reconciles such a kept record, `override list` reports it with `drift_detected: false`, since no
   current upstream digest exists, and `override diff` and `override accept` refuse with `SELECTION_INVALID` (asset
   not found, or no override found for a moved asset). Every `override list` entry MUST carry `orphaned`: `true` exactly for the records the
@@ -250,13 +251,15 @@ bundle and path but loses content keeps applying, with drift reported, until the
 - Every sync (`--dry-run`, `--check` and `--locked` included, and the syncs the selection and override commands run)
   MUST report the kept records no installed bundle ships an asset for at the recorded path in one `OVERRIDE_ORPHANED`
   warning under `notices`: the asset is gone, or it moved to another path, as when its kind changes from instruction
-  to playbook. The record of a moved asset is kept while files remain under its recorded override path, and sync
-  never migrates it. The message names each `<bundle>:<asset>`, a moved one followed by
+  to playbook. The record of a moved asset is kept while files remain under its recorded override path; sync never
+  moves override files, and re-points a record to the asset's current kind and path only when override files exist
+  there. The message names each `<bundle>:<asset>`, a moved one followed by
   `(<old kind> <old path> is now <new kind> <new path>)`, and `[TARGET]` each record's override path, both sorted by
   bundle, then asset; `[FIX]` is `uv run devkit override list` and each `[DETAIL]` the `override remove` command of an
   override whose bundle is still installed. It changes no exit code except under `--strict`. A record of an asset its
   installed bundle still ships at the recorded path but does not deploy (bundle deselected, preset narrowed) is not
-  orphaned; a kind change that keeps the path keeps the override applying, and sync records the new kind. Nor is a
+  orphaned; a kind change that keeps the path keeps the override applying, and sync records the new kind, deployed
+  or not. Nor is a
   record under a bundle whose package fails to load orphaned; override files no sync has recorded are not checked.
 
 

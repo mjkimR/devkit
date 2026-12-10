@@ -52,7 +52,7 @@ No ADR is needed. Item 1 widens which records the existing `OVERRIDE_ORPHANED` w
 # services/installation/overrides.py
 def moved(bundle: Bundle, asset: Asset, record: OverrideRecord) -> bool: ...   # record path != primary_path
 def orphaned_overrides(bundles, overrides, *, skip=()) -> list[tuple[str, str, OverrideRecord]]  # gone or moved
-def orphaned_advisory(orphans, installed, bundles) -> OverrideOrphanedNotice  # moved entries name the change
+def orphaned_advisory(orphans, bundles) -> OverrideOrphanedNotice  # installed bundles; moved entries name the change
 ```
 
 Example `devkit sync` text output for AC-01:
