@@ -8,7 +8,7 @@ target: spec-tasks skill, Opt-in waves (_Exit-Check)
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-10
 ---
 
@@ -45,3 +45,11 @@ created_at: 2026-12-10
 leaf report: "devkit rules check --ci exits 0, but that mode checks the HEAD tree against base (3 changed files),
 so it does not see my uncommitted edits"; a working-tree run of devkit rules check reported errors.
 ```
+
+## Disposition
+
+- **Disposition**: The spec-tasks Opt-in waves rules and step 5 of the spec-orchestrate wave procedure now direct
+  `_Exit-Check:` and wave rules checks to the working tree (`devkit rules check`, or `--staged` after staging),
+  never `devkit rules check --ci`. Changed `skills/spec-tasks/SKILL.md` and
+  `skills/spec-orchestrate/references/waves.md` in the spec bundle source; the spec bundle guidance tests and
+  `devkit sync --check` pass.
