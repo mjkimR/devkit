@@ -1,0 +1,27 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T13:14:25.645387Z'
+status: completed
+summary: 'Development of SPEC-lighter-spec-pipeline to the final change report: spec/plan/tasks, two waves (Living Spec, then bundle guidance and the RULE-reconcile-contract fix) as parallel leaves, review-01 (1 P2, 2 P3 resolved), reconcile-check-01 (1 P1, 3 P2, 2 P3 resolved) and closing reconcile-check-02, feedback sweep, final-report-01. Sync output: .devkit/installation.json (sync output). dev-integration passes by auto policy; integration left to the Host.'
+findings: []
+assumptions:
+- B outcome baseline is the evidence material at 628ddad78; per-Unit record-only commits are measurable only on Units written after landing, so the Host reruns compact.py after integration
+- review-01 P2 fix adds a not-PASS write condition to the Planning sweep, keeping the collect-feedback exit passable; judged inside the agreed item-1 goal
+- Three user-held Non-Goal items recorded as open feedback FB-worker-continue-on-sync-drift, FB-narrow-planned-marker-inspection, FB-relax-draft-pickup
+checks:
+  sync_start: PASS exit=0
+  tests: PASS test-affected --base f1ccad2e9 mode=full 7970 passed 4 skipped
+  lint: PASS lint-check exit 0; rules check 0 errors
+  build: PASS just check 0 errors; sync --check OK
+diff_scope:
+  base: fffac426c6c57421c99bea07f33dd295d6e42575
+  head: 6ea72a9203bfe8e0b8c6a14ac078006ca63eb2e2
+scope_extensions:
+- path: docs/capabilities/delivery/CAP-DLV-backlog-and-milestones.md
+  task: 7
+  reason: its Backlog and spec-next sentences restate the split screen of CAP-DLV-proposal-planning#backlog-changes-only-a-draft-not-in-planning
+  requirements:
+  - AC-05
+activity_effort: medium
