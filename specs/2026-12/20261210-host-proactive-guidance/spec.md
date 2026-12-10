@@ -2,7 +2,7 @@
 id: SPEC-host-proactive-guidance
 title: Host-proactive delivery guidance
 summary: 'Make Host guidance proactive: settle the direct-mode Host''s own records, Host-answered worker questions, proposal Planning by the Host in orchestrated mode and one owner for the accept, land and handoff sequence.'
-status: in-progress
+status: completed
 created: 2026-12-10
 related_capabilities:
   - CAP-DLV-delivery-roles
