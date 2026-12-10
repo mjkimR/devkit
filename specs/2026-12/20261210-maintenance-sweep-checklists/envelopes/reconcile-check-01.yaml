@@ -1,0 +1,16 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T06:13:09.626072Z'
+status: completed
+summary: 'Self-verified at medium (reconcile-reviewer skipped): the change is agent-facing text in one package (devkit-catalog maintenance bundle) and one capability area; both targets CAP-DLV-maintenance-sweep and UC-run-a-maintenance-sweep match the diff rule by rule (five references, cap 36864, CLI surface rule 11 pinned by test_sweep_playbook.py, area order); ADR-maintenance-sweep decision unchanged by reasoning in reconcile.md.'
+findings: []
+assumptions:
+- 'Skip condition holds: every affected document identified (CAP, UC; ADR, CAP-HARN-command-design, ARCH-04, ARCH-05-2 checked unaffected), nothing cross-component, no interpretation open'
+checks:
+  rules: PASS uv run devkit rules check errors=0
+  tests: PASS uv run pytest packages/devkit-catalog/tests/integration/bundles 103 passed
+diff_scope:
+  base: ce14a63bca5e06fc392ebc11597d8caf459a572f
+  head: 055abd7b1f535a8690e3ccee1e7190d5b6081298
