@@ -127,13 +127,49 @@ def test_head_not_descending_from_the_recorded_head(repo, run):
 @pytest.mark.contract("CAP-DLV-adaptive-kernel#boundary-audit")
 def test_refused_extensions_are_reported(repo, run):
     (repo / ".devkit").mkdir()
-    (repo / ".devkit/config.toml").write_text('[tool.devkit-adaptive.boundary]\nhub_only = ["src/*"]\n')
+    (repo / ".devkit/config.toml").write_text('[tool.devkit-adaptive.boundary]\nhub_only = ["src/**x"]\n')
     git(repo, "add", ".")
     git(repo, "commit", "-qm", "invalid table")
     run("snapshot", "--task", "t1", "--scope", "src")
     outcome = run("audit", "--task", "t1", expected=1)
     assert outcome.document["findings"] == []
     assert outcome.codes() == ["ADAPTIVE_EXTENSION_INVALID"]
+
+
+@pytest.mark.contract("CAP-DLV-adaptive-kernel#boundary-audit", "CAP-DLV-adaptive-kernel#glob-scope")
+def test_a_pattern_scope_covers_matching_paths_and_everything_below(repo, run):
+    run("snapshot", "--task", "t1", "--scope", "src/*/core", "--scope", "docs/**/status.md")
+    changed = (
+        "src/m/core/x.py",
+        "src/m/n/core/x.py",
+        "docs/status.md",
+        "docs/m/n/status.md",
+        "src/.hidden/core/y",
+        "src/Q/Core/z",
+    )
+    for path in changed:
+        (repo / path).parent.mkdir(parents=True, exist_ok=True)
+        (repo / path).write_text("changed\n")
+    outcome = run("audit", "--task", "t1", expected=1)
+    assert kinds(outcome.document) == [("outside-scope", "src/Q/Core/z"), ("outside-scope", "src/m/n/core/x.py")]
+    assert outcome.codes() == ["ADAPTIVE_BOUNDARY_VIOLATION"]
+
+
+@pytest.mark.contract("CAP-DLV-adaptive-kernel#boundary-audit", "CAP-DLV-adaptive-kernel#glob-scope")
+def test_a_pattern_hub_only_entry_reports_each_matching_change(repo, run):
+    (repo / ".devkit").mkdir()
+    (repo / ".devkit/config.toml").write_text(
+        '[tool.devkit-adaptive.boundary]\nhub_only = ["docs/materials/*/status.md"]\n'
+    )
+    git(repo, "add", ".")
+    git(repo, "commit", "-qm", "hub pattern")
+    run("snapshot", "--task", "t1", "--scope", ".")
+    (repo / "docs/materials/m1").mkdir(parents=True)
+    (repo / "docs/materials/m1/status.md").write_text("host\n")
+    (repo / "docs/materials/m1/notes.md").write_text("task\n")
+    outcome = run("audit", "--task", "t1", expected=1)
+    assert kinds(outcome.document) == [("hub-only", "docs/materials/m1/status.md")]
+    assert outcome.codes() == ["ADAPTIVE_BOUNDARY_VIOLATION"]
 
 
 def test_unknown_task_and_missing_worktree(repo, linked, run):

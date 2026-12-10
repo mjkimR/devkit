@@ -18,6 +18,7 @@ from devkit_core.base.errors import UnsafePathError
 from devkit_core.core.paths import normalize_relpath
 
 from devkit_adaptive.base.errors import ExtensionInvalid
+from devkit_adaptive.utils import patterns
 
 SCHEMA = 1
 KERNEL_SOURCE = "kernel"
@@ -30,7 +31,7 @@ BUNDLE_PREFIX = "bundle:"
 DEFAULT_TIMEOUT = 600
 TIERS = ("task", "batch")
 ID_PATTERN = re.compile(r"[a-z0-9][a-z0-9-]{0,39}")
-GLOB_CHARACTERS = "*?["
+GLOB_CHARACTERS = patterns.GLOB_CHARACTERS
 
 # Kernel role ID -> the generic subagent that carries it; the role file is roles/<id>.md of the adaptive-dev bundle.
 KERNEL_ROLES: tuple[tuple[str, str], ...] = (
@@ -174,8 +175,8 @@ class Contribution:
 class Extensions:
     """The merged extensions: kernel roles first, then each bundle by name in file order, then the project, with the
     project's ``disable`` applied (``disabled`` lists those IDs). Every path is printed project-relative through the
-    installation receipt, or under the ``--bundle`` directory; ``hub_only`` and ``docs_ignore`` are normalized
-    project-relative prefixes; ``headings`` follow the kernel's current-context headings."""
+    installation receipt, or under the ``--bundle`` directory; ``docs_ignore`` holds normalized project-relative
+    prefixes and ``hub_only`` such prefixes or project-relative patterns (CAP-DLV-adaptive-kernel ``glob-scope``); ``headings`` follow the kernel's current-context headings."""
 
     roles: tuple[Role, ...]
     task_checks: tuple[Check, ...] = ()
@@ -344,10 +345,22 @@ class _Parser:
             self.bad(where, f"{exc}")
             return None
 
-    def prefixes(self, value: Any, where: str) -> tuple[str, ...]:
+    def pattern(self, value: str, where: str) -> str | None:
+        """A literal prefix normalized as ``prefix`` does, or a valid pattern without its trailing ``/``."""
+        if not patterns.is_pattern(value):
+            return self.prefix(value, where)
+        try:
+            return patterns.validate(value)
+        except ValueError as exc:
+            self.bad(where, f"{value}: {exc}")
+            return None
+
+    def prefixes(self, value: Any, where: str, *, globs: bool = False) -> tuple[str, ...]:
+        """Normalized entries without duplicates; ``globs`` also accepts patterns."""
         result: list[str] = []
+        entry = self.pattern if globs else self.prefix
         for index, item in enumerate(self.strings(value, where)):
-            normalized = self.prefix(item, f"{where}[{index}]")
+            normalized = entry(item, f"{where}[{index}]")
             if normalized is not None and normalized not in result:
                 result.append(normalized)
         return tuple(result)
@@ -502,7 +515,9 @@ class _Parser:
         else:
             gates = [gate for name, value in gates_table.items() if (gate := self.gate(name, value)) is not None]
         boundary, docs = sections.get("boundary", {}), sections.get("docs", {})
-        hub_only = self.prefixes(boundary["hub_only"], "boundary.hub_only") if "hub_only" in boundary else ()
+        hub_only = (
+            self.prefixes(boundary["hub_only"], "boundary.hub_only", globs=True) if "hub_only" in boundary else ()
+        )
         docs_ignore = self.prefixes(docs["ignore"], "docs.ignore") if "ignore" in docs else ()
         entry = sections.get("entry", {})
         read = tuple(

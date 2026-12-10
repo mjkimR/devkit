@@ -59,7 +59,7 @@ description = "Build review with paired probes"
 roles = ["build-critic"]
 
 [boundary]
-hub_only = ["engine.project", "uv.lock"]
+hub_only = ["engine.project", "uv.lock", "docs/materials/*/status.md"]
 
 [docs]
 ignore = ["assets/"]

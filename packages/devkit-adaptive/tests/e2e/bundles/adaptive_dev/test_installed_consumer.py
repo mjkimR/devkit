@@ -365,7 +365,12 @@ def test_kernel_commands_over_fixture_domain(tmp_path: Path, installation: Insta
     gates = {gate["name"]: gate for gate in shown["gates"]}
     assert gates["playtest"]["roles"] == []
     assert gates["milestone"]["roles"] == ["build-critic"]
-    assert shown["boundary"]["hub_only"] == ["engine.project", "uv.lock", "pyproject.toml"]
+    assert shown["boundary"]["hub_only"] == [
+        "engine.project",
+        "uv.lock",
+        "docs/materials/*/status.md",
+        "pyproject.toml",
+    ]
     assert shown["docs"]["ignore"] == ["assets"]
     assert shown["entry"]["read"] == [f"{MANAGED}/references/phases.md"]
     assert [route["when"] for route in shown["entry"]["routes"]] == [
@@ -385,6 +390,11 @@ def test_kernel_commands_over_fixture_domain(tmp_path: Path, installation: Insta
     overlap = consumer.adaptive("boundary", "check", expected=1)
     assert _codes(overlap) == ["ADAPTIVE_SCOPE_OVERLAP"]
     assert consumer.adaptive("boundary", "clear", "--task", "src-work")["cleared"] == "src-work"
+    # A pattern scope is recorded as written (schema 2) and compared exactly: no overlap with src/engine.
+    notes = consumer.adaptive("boundary", "snapshot", "--task", "notes-work", "--scope", "docs/materials/*/notes.md")
+    assert (notes["boundary"]["schema"], notes["boundary"]["scope"]) == (2, ["docs/materials/*/notes.md"])
+    assert consumer.adaptive("boundary", "check")["overlaps"] == []
+    assert consumer.adaptive("boundary", "clear", "--task", "notes-work")["cleared"] == "notes-work"
     listed = consumer.adaptive("boundary", "list")["boundaries"]
     assert [(item["task"], item["scope"]) for item in listed] == [("engine-work", ["src/engine"])]
 
@@ -393,13 +403,16 @@ def test_kernel_commands_over_fixture_domain(tmp_path: Path, installation: Insta
     assert consumer.adaptive("boundary", "audit", "--task", "engine-work")["findings"] == []
     consumer.write("src/other.py", "changed\n")
     consumer.write("engine.project", "hub\n")
+    consumer.write("docs/materials/m1/status.md", "host\n")
     violated = consumer.adaptive("boundary", "audit", "--task", "engine-work", expected=1)
     assert _codes(violated) == ["ADAPTIVE_BOUNDARY_VIOLATION"]
     assert {(finding["path"], finding["kind"]) for finding in violated["findings"]} >= {
         ("src/other.py", "outside-scope"),
         ("engine.project", "hub-only"),
+        ("docs/materials/m1/status.md", "hub-only"),
     }
     (consumer.root / "engine.project").unlink()
+    (consumer.root / "docs/materials/m1/status.md").unlink()
     consumer.git("checkout", "--", "src/other.py")
 
     # plan --tier task --task: the matching domain checks with their environment, runnable as printed.

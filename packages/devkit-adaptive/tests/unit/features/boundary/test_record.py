@@ -1,4 +1,4 @@
-"""Boundary record schema 1 parsing."""
+"""Boundary record parsing: schema 1 of literal prefixes, schema 2 with a pattern."""
 
 import subprocess
 from pathlib import Path
@@ -32,12 +32,27 @@ def test_round_trip():
     assert record.to_dict() == data()
 
 
+@pytest.mark.contract("CAP-DLV-adaptive-kernel#boundary-snapshot", "CAP-DLV-adaptive-kernel#glob-scope")
+def test_a_pattern_scope_is_schema_2_and_a_literal_scope_stays_schema_1():
+    scope = ["docs/materials/*/status.md", "src"]
+    record = BoundaryRecord.from_dict(data(schema=2, scope=scope), "engine")
+    assert record.schema == 2
+    assert record.to_dict() == data(schema=2, scope=scope)
+    literal = BoundaryRecord.from_dict(data(scope=["src", "."]), "engine")
+    assert literal.schema == 1
+    assert literal.to_dict()["schema"] == 1
+
+
 @pytest.mark.contract("CAP-DLV-adaptive-kernel#corrupt-record")
 @pytest.mark.parametrize(
     "value",
     [
         [],
+        data(schema=3),
         data(schema=2),
+        data(scope=["src/*"]),
+        data(schema=2, scope=["src/**x"]),
+        data(schema=2, scope=["src/*/"]),
         data(task="other"),
         data(head="HEAD"),
         data(scope=[]),

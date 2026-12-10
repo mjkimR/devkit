@@ -2,7 +2,7 @@
 id: SPEC-adaptive-glob-scopes
 title: Adaptive boundary glob scopes
 summary: Adds glob pattern support to devkit adaptive boundary scopes and extension hub_only entries, keeping literal prefixes unchanged.
-status: planned
+status: in-progress
 created: 2026-12-10
 related_capabilities:
   - CAP-DLV-adaptive-kernel
@@ -69,9 +69,9 @@ matches a directory covers everything below it, as a literal prefix does.
 
 ### [AC-03] A pattern covers matching paths and everything below them
 - **Given** a recorded task scope `["src/*/core", "docs/**/status.md"]`
-- **When** the task changes `src/a/core/x.py`, `src/a/b/core/x.py`, `docs/status.md`, `docs/m/n/status.md`,
-  `src/.hidden/core/y` and `src/A/Core/z`, and `boundary audit --task` runs
-- **Then** `outside-scope` is reported for exactly `src/a/b/core/x.py` and `src/A/Core/z` (one `*` matches within
+- **When** the task changes `src/m/core/x.py`, `src/m/n/core/x.py`, `docs/status.md`, `docs/m/n/status.md`,
+  `src/.hidden/core/y` and `src/Q/Core/z`, and `boundary audit --task` runs
+- **Then** `outside-scope` is reported for exactly `src/m/n/core/x.py` and `src/Q/Core/z` (one `*` matches within
   one segment, a leading `.` included; matching is case-sensitive; `**` matches zero or more segments), and the
   command exits `1` with `ADAPTIVE_BOUNDARY_VIOLATION`.
 

@@ -57,7 +57,7 @@ def test_fixture_extension_parses_without_findings():
     assert [gate.name for gate in contribution.gates] == ["playtest", "milestone"]
     assert contribution.gates[0].checks[0].tier == "gate:playtest"
     assert contribution.routes[2] == Route("frame re-examination", "fixture-domain", None, "frame-review")
-    assert contribution.hub_only == ("engine.project", "uv.lock")
+    assert contribution.hub_only == ("engine.project", "uv.lock", "docs/materials/*/status.md")
     assert contribution.docs_ignore == ("assets",)
     assert contribution.entry_read == ("references/phases.md",)
     assert contribution.headings == ("Play evidence index", "Pilot branches")
@@ -106,7 +106,9 @@ def test_schema_must_be_one_and_stops_the_source(data, expected):
         ({"entry": {"routes": [{"when": "", "skill": "s"}]}}, "entry.routes[0].when: expected a nonempty one-line"),
         ({"entry": {"read": ["bundle:a.md"]}}, "document paths are written without bundle:"),
         ({"current_context": {"headings": ["two\nlines"]}}, "expected a nonempty one-line string"),
-        ({"boundary": {"hub_only": ["*.lock"]}}, "glob characters"),
+        ({"boundary": {"hub_only": ["docs/**x"]}}, "boundary.hub_only[0]: docs/**x: ** must be a whole segment"),
+        ({"boundary": {"hub_only": ["docs/[ab"]}}, "boundary.hub_only[0]: docs/[ab: a [ character class"),
+        ({"docs": {"ignore": ["assets/*"]}}, "glob characters"),
         ({"docs": {"ignore": "assets/"}}, "docs.ignore: expected a nonempty array"),
         ({"disable": ["x"]}, "top level: unknown keys disable"),
     ],
@@ -145,6 +147,14 @@ def test_prefixes_are_normalized_and_deduplicated():
     contribution, findings = parse({"schema": 1, "boundary": {"hub_only": ["uv.lock", "./", "docs/", "docs"]}}, BUNDLE)
     assert findings == []
     assert contribution.hub_only == ("uv.lock", ".", "docs")
+
+
+@pytest.mark.contract("CAP-DLV-adaptive-kernel#glob-scope")
+def test_hub_only_keeps_patterns_beside_normalized_prefixes():
+    data = {"schema": 1, "boundary": {"hub_only": ["docs/materials/*/status.md", "uv.lock/", "**/*.lock/", "*.lock"]}}
+    contribution, findings = parse(data, BUNDLE)
+    assert findings == []
+    assert contribution.hub_only == ("docs/materials/*/status.md", "uv.lock", "**/*.lock", "*.lock")
 
 
 def test_findings_name_the_source_file():

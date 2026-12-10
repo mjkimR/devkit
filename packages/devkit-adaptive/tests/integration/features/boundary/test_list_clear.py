@@ -52,6 +52,22 @@ def test_list_prints_each_valid_record_and_reports_the_corrupt_one(recorded, lin
     run("list", "--strict", expected=1)
 
 
+@pytest.mark.contract("CAP-DLV-adaptive-kernel#corrupt-record", "CAP-DLV-adaptive-kernel#glob-scope")
+def test_list_reads_both_schemas_and_skips_a_schema_that_does_not_match_its_scope(repo, run):
+    run("snapshot", "--task", "literal", "--scope", "src/a")
+    run("snapshot", "--task", "pattern", "--scope", "src/*")
+    directory = records_dir(repo)
+    template = (directory / "literal.json").read_text()
+    for task, schema, scope in (("glob-in-one", 1, "src/*"), ("literal-in-two", 2, "src/a"), ("future", 3, "src/a")):
+        content = template.replace('"task": "literal"', f'"task": "{task}"').replace(
+            '"schema": 1', f'"schema": {schema}'
+        )
+        (directory / f"{task}.json").write_text(content.replace('"scope": ["src/a"]', f'"scope": ["{scope}"]'))
+    outcome = run("list")
+    assert sorted(item["task"] for item in outcome.document["boundaries"]) == ["literal", "pattern"]
+    assert outcome.notice_codes() == ["ADAPTIVE_BOUNDARY_RECORD_INVALID"] * 3
+
+
 @pytest.mark.contract("CAP-DLV-adaptive-kernel#boundary-listing")
 def test_list_reports_a_missing_worktree(repo, linked, run):
     run("snapshot", "--task", "t1", "--scope", "src", "--worktree", str(linked))

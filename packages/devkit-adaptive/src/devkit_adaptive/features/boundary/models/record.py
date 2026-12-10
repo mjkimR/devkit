@@ -1,7 +1,9 @@
-"""Boundary record schema 1, audit findings and the result a boundary operation returns.
+"""Boundary records, audit findings and the result a boundary operation returns.
 
 The record format belongs to DESIGN-adaptive-extension-schema (section "Boundary record"): ``schema``, ``task``,
-``worktree``, ``head``, ``scope``, ``commit``, ``dirty_at_assign`` and ``recorded_at``.
+``worktree``, ``head``, ``scope``, ``commit``, ``dirty_at_assign`` and ``recorded_at``. Schema 1 holds literal
+prefixes only; schema 2 holds at least one pattern, so a reader that knows only schema 1 refuses it instead of
+reading a pattern as a literal path.
 """
 
 from __future__ import annotations
@@ -12,7 +14,10 @@ from typing import Any
 
 from devkit.advisory import AdvisoryError
 
-SCHEMA = 1
+from devkit_adaptive.utils import patterns
+
+LITERAL_SCHEMA = 1
+PATTERN_SCHEMA = 2
 TASK_PATTERN = re.compile(r"[a-z0-9][a-z0-9-]{0,39}")
 _COMMIT = re.compile(r"(?:[0-9a-f]{40}|[0-9a-f]{64})")
 _DIGEST = re.compile(r"[0-9a-f]{64}")
@@ -38,9 +43,14 @@ class BoundaryRecord:
     dirty_at_assign: dict[str, str | None]
     recorded_at: str
 
+    @property
+    def schema(self) -> int:
+        """``2`` when a scope entry is a pattern, else ``1``."""
+        return PATTERN_SCHEMA if any(patterns.is_pattern(entry) for entry in self.scope) else LITERAL_SCHEMA
+
     def to_dict(self) -> dict[str, Any]:
         return {
-            "schema": SCHEMA,
+            "schema": self.schema,
             "task": self.task,
             "worktree": self.worktree,
             "head": self.head,
@@ -52,8 +62,8 @@ class BoundaryRecord:
 
     @classmethod
     def from_dict(cls, data: object, task: str) -> BoundaryRecord:
-        """The record of ``data`` read from ``<task>.json``; ``ValueError`` when it is not a schema 1 record of
-        ``task``."""
+        """The record of ``data`` read from ``<task>.json``; ``ValueError`` when it is not a schema 1 or 2 record of
+        ``task`` whose schema matches its scope entries."""
         if not isinstance(data, dict) or set(data) != {
             "schema",
             "task",
@@ -64,10 +74,10 @@ class BoundaryRecord:
             "dirty_at_assign",
             "recorded_at",
         }:
-            raise ValueError("not a schema 1 boundary record object")
+            raise ValueError("not a boundary record object")
         scope, dirty = data["scope"], data["dirty_at_assign"]
         if (
-            data["schema"] != SCHEMA
+            data["schema"] not in (LITERAL_SCHEMA, PATTERN_SCHEMA)
             or data["task"] != task
             or not isinstance(data["worktree"], str)
             or not data["worktree"]
@@ -85,7 +95,11 @@ class BoundaryRecord:
             or not isinstance(data["recorded_at"], str)
         ):
             raise ValueError("invalid boundary record field")
-        return cls(
+        try:
+            entries = [patterns.validate(entry) if patterns.is_pattern(entry) else entry for entry in scope]
+        except ValueError as exc:
+            raise ValueError(f"invalid boundary record scope pattern: {exc}") from None
+        record = cls(
             task=task,
             worktree=data["worktree"],
             head=data["head"],
@@ -94,6 +108,9 @@ class BoundaryRecord:
             dirty_at_assign=dict(dirty),
             recorded_at=data["recorded_at"],
         )
+        if entries != scope or record.schema != data["schema"]:
+            raise ValueError("boundary record scope entries are not normalized or do not match its schema")
+        return record
 
 
 @dataclass(frozen=True)
