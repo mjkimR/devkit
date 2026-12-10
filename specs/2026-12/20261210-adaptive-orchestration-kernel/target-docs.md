@@ -32,7 +32,7 @@ targets:
 
 # [Blueprint] PROP-adaptive-orchestration-kernel: Target Living Spec Structure
 
-Planning decisions D1 to D12 of `proposal.md` section 3 settle the design, with the user's answers to `q1` to `q6`
+Planning decisions D1 to D12 (carried in `PLAN-adaptive-orchestration-kernel` section 7) settle the design, with the user's answers to `q1` to `q6`
 (historical Git `df85a79977d40449ac4bbc399a53718182e03bb9:docs/proposals/PROP-adaptive-orchestration-kernel/envelopes/answer-01.yaml`) folded. Drafts land under their own bold names (D12): Development repairs
 every citation of a replaced rule ID in the same change; **Governing documents** is edited in place. Line numbers are at HEAD `c5cdc5a8c`.
 
