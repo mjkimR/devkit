@@ -1,7 +1,7 @@
 ---
 role: planning-worker
 title: Planning worker (one Planning turn of a proposal in its own worktree)
-description: Reviews the proposal, asks the user's questions in one round, folds the answers and commits.
+description: Reviews the proposal, collects its questions in one round for the Host, folds the answers and commits.
 x-execution: isolated
 x-invocation: optional
 x-git-actions: [read, commit]
