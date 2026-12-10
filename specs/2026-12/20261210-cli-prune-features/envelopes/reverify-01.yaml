@@ -1,0 +1,26 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T02:51:27.301372Z'
+status: completed
+review: review-01.yaml
+summary: 'Finding 1 fixed: README line 6 lists remarks instead of area; verified by the worker (rules check clean, docs remarks exists). Finding 2 waived as out of scope and reported.'
+findings:
+- issue: The devkit-docs README still lists `area` among the `devkit docs` commands, which AC-04 forbids.
+  evidence: packages/devkit-docs/README.md:6
+  failure_condition: An agent reading the package README is told `devkit docs area` exists; running it exits 2.
+  suggested_action: Remove `area` from the command list on line 6.
+  resolution: resolved
+  severity: P2
+- issue: Viewer source and frontend comments still define the area endpoint object as what `devkit docs area` prints; the paths are outside the granted write scope.
+  evidence: packages/devkit-viewer/src/devkit_viewer/features/browse/usecases/area.py:51; packages/devkit-viewer/src/devkit_viewer/features/browse/http/server.py:13; packages/devkit-viewer/frontend/src/api/repository.ts:68; packages/devkit-viewer/frontend/src/features/areas/AreasView.test.ts:8
+  failure_condition: A maintainer reading the viewer code follows a removed command while CAP-VIEW-repository-viewer#area-rollup-endpoint defines the object by AreaRollupUseCase.
+  suggested_action: List as remaining out-of-scope stale lines in the final report for the Host.
+  resolution: waived
+  waiver: outside the granted write scope; reported to the Host as remaining stale viewer comments
+  severity: P3
+checks: {}
+diff_scope:
+  base: ''
+  head: 586430ebb441ec40990298c49d333d3795a8fbf7
