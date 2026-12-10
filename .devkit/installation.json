@@ -1422,7 +1422,7 @@
     },
     ".agents/skills/spec/references/classification.md": {
       "mode": 420,
-      "sha256": "9e7e074cf930f90667e09b4fe4dda965c23888db0fa7011e4012377b036fad1d"
+      "sha256": "a737780597b87fe4ee7b4a887e3834fe377c78176d92f31f19f186a3caaa28ff"
     },
     ".agents/skills/spec/references/completion.md": {
       "mode": 420,
@@ -1458,7 +1458,7 @@
     },
     ".agents/skills/spec/references/milestone-completion.md": {
       "mode": 420,
-      "sha256": "4baecd484b337aedbaef930323945c7e2b0bfd5dfb991a3d63c4488b698e6e8c"
+      "sha256": "1fccd6238b0b435352b0ef2ac1c01654a81136f5461d0e390751183a73f75582"
     },
     ".agents/skills/spec/references/planning.md": {
       "mode": 420,
@@ -1774,7 +1774,7 @@
     },
     ".claude/skills/spec/references/classification.md": {
       "mode": 420,
-      "sha256": "9e7e074cf930f90667e09b4fe4dda965c23888db0fa7011e4012377b036fad1d"
+      "sha256": "a737780597b87fe4ee7b4a887e3834fe377c78176d92f31f19f186a3caaa28ff"
     },
     ".claude/skills/spec/references/completion.md": {
       "mode": 420,
@@ -1810,7 +1810,7 @@
     },
     ".claude/skills/spec/references/milestone-completion.md": {
       "mode": 420,
-      "sha256": "4baecd484b337aedbaef930323945c7e2b0bfd5dfb991a3d63c4488b698e6e8c"
+      "sha256": "1fccd6238b0b435352b0ef2ac1c01654a81136f5461d0e390751183a73f75582"
     },
     ".claude/skills/spec/references/planning.md": {
       "mode": 420,
@@ -2710,7 +2710,7 @@
     },
     ".devkit/managed/spec/skills/spec/references/classification.md": {
       "mode": 420,
-      "sha256": "9e7e074cf930f90667e09b4fe4dda965c23888db0fa7011e4012377b036fad1d"
+      "sha256": "a737780597b87fe4ee7b4a887e3834fe377c78176d92f31f19f186a3caaa28ff"
     },
     ".devkit/managed/spec/skills/spec/references/completion.md": {
       "mode": 420,
@@ -2746,7 +2746,7 @@
     },
     ".devkit/managed/spec/skills/spec/references/milestone-completion.md": {
       "mode": 420,
-      "sha256": "4baecd484b337aedbaef930323945c7e2b0bfd5dfb991a3d63c4488b698e6e8c"
+      "sha256": "1fccd6238b0b435352b0ef2ac1c01654a81136f5461d0e390751183a73f75582"
     },
     ".devkit/managed/spec/skills/spec/references/planning.md": {
       "mode": 420,

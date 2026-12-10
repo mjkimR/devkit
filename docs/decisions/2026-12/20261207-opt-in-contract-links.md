@@ -70,8 +70,8 @@ proves (first driver) and remove the audits that made links mandatory (third dri
 6. **Links are opt-in**: a capability rule needs no `contract` link. `spec-sync` runs no evidence check and requires no
    test, marker or statement for a delivered rule; `reconcile-reviewer` raises no finding for a rule without a counted
    test; `spec-review` keeps no marker-assertion audit, and a marker the diff adds is reviewed as any other test
-   change; `drift-reconciliation` reads a rule without a counted test as neither a mismatch nor a coverage gap and uses
-   collected tests as supporting evidence only.
+   change; the maintenance sweep's docs drift area reads a rule without a counted test as neither a mismatch nor a
+   coverage gap and uses collected tests as supporting evidence only (`CAP-DLV-maintenance-sweep#docs-drift-without-spec`).
 7. **Guidance**: the `docs` and `spec` bundles describe `@pytest.mark.contract` as an optional link from a test to the
    rule it checks, worth adding for a high-value invariant, and no longer teach `[review]`.
 

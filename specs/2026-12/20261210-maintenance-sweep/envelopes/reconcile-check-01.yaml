@@ -1,0 +1,22 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T05:29:58.564255Z'
+status: completed
+summary: 'Independent reconcile-reviewer over 306e5a29b..9d4e23e48: REVISE; 33 of 34 changed Living Spec files are targets, glossary missing; CAP rules, UC, ADR supersession, retirement and stale-mention sweep agree with the playbook and tests'
+findings:
+- issue: reconcile.md targets omit docs/steering/glossary.md, changed in the range
+  evidence: specs/2026-12/20261210-maintenance-sweep/reconcile.md:4-69
+  failure_condition: A changed Living Spec file has no reconcile.md target
+  suggested_action: Add docs/steering/glossary.md as a modified target
+  resolution: open
+  severity: P2
+checks:
+  rules: PASS devkit rules check errors=0
+  tests: PASS catalog bundles 101 passed
+  evidence: PASS devkit docs evidence CAP-DLV-maintenance-sweep, every contract marker resolves
+diff_scope:
+  base: 306e5a29baf73a643d133a9173cb624e211edb47
+  head: 9d4e23e48a9bc6477714a45530e8c64082287a30
+activity_effort: medium

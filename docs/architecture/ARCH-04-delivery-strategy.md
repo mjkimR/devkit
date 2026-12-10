@@ -104,8 +104,9 @@ flowchart LR
 | **`spec`** | `sdd-spec-feature` | `sdd-spec-bugfix` |
 | **`proposal`** | `sdd-proposal` → `sdd-spec-feature` | `sdd-proposal` → `sdd-spec-bugfix` |
 
-A behavior-preserving change across several areas, including a `review-refactor` work item, is classified like any
-other change, normally at `spec` depth with waves (`ADR-remove-overall-refactor`).
+A behavior-preserving change across several areas, including a work item agreed in the maintenance sweep's decision
+round (`CAP-DLV-maintenance-sweep`), is classified like any other change, normally at `spec` depth with waves
+(`ADR-remove-overall-refactor`).
 
 ```mermaid
 flowchart LR

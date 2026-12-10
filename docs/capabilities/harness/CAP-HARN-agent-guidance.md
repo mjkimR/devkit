@@ -109,8 +109,8 @@ directories and writes the guidance pointer into the root `AGENTS.md` block.
     `packages/devkit-adaptive/tests/integration/bundles/test_adaptive_dev.py`.
 12. **Milestone anti-rot review**: WHEN an agent prepares a milestone completion candidate, the `spec` skill's
     milestone completion reference MUST have it run `devkit rules check -p hygiene` and review the planned inventory
-    it reports, and offer the `drift-reconciliation` playbook, run on the user's confirmation, WHERE the `maintenance`
-    bundle is installed. Test:
+    it reports, and offer the `sweep` playbook (its docs drift area), run on the user's confirmation, WHERE the
+    `maintenance` bundle is installed. Test:
     `packages/devkit-spec/tests/integration/bundles/spec/test_milestone_completion_guidance.py`.
 13. **Non-blocking anti-rot findings**: IF the milestone anti-rot review finds stale planned direction or drift, THEN
     the agent MUST report it as feedback or follow-up work, and the finding alone MUST NOT hold the milestone open or

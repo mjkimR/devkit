@@ -2,7 +2,8 @@
 id: ADR-performance-pass
 title: Performance pass playbook, classification, measurement and reuse
 summary: "For repeatable performance passes, we ship a separate maintenance playbook that classifies changes by observable behavior, measures unprofiled and interleaved in one session and reuses review-refactor application by exact retrieval, to keep savings honest, accepting more work items and runs."
-status: accepted
+status: superseded
+superseded_by: ADR-maintenance-sweep
 created_at: 2026-11-02
 aliases:
   - ADR-classify-performance-changes-by-observable-behavior

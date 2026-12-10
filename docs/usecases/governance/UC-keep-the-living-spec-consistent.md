@@ -26,7 +26,7 @@ created_at: 2026-10-13
   stays a trustworthy contract of current behavior and of planned direction (`[planned]` capability rules and
   `status: planned` documents) that later agents navigate by ID without re-validating it
 - **Scope**: the `spec` bundle's rules run by devkit's rule engine (`devkit rules check`, `fix`, the commit gate and
-  CI); semantic drift that structure cannot show is reconciled under `UC-reconcile-living-spec-drift`
+  CI); semantic drift that structure cannot show is reconciled under `UC-run-a-maintenance-sweep`
 - **Trigger**: the agent has changed documents or code in a project that uses the `spec` bundle
 - **Preconditions**: `devkit sync` has deployed the `spec` bundle's rules; agents may lose context, work on parallel
   branches and delete or move code
@@ -53,7 +53,7 @@ created_at: 2026-10-13
 
 - **1a.** The agent prepares a milestone completion candidate: it runs `devkit rules check -p hygiene`, reviews the
   `SPEC_PLANNED_INVENTORY` notice for planned direction that delivered or dropped work left behind, and offers the
-  `drift-reconciliation` playbook where the `maintenance` bundle is installed, running it once the user confirms; each stale planned item or drift
+  `sweep` playbook (its docs drift area) where the `maintenance` bundle is installed, running it once the user confirms; each stale planned item or drift
   becomes feedback or follow-up work, and no finding alone holds the milestone open or fails a check
   (`CAP-HARN-agent-guidance`); resumes at step 1.
 - **2a.** The `[tool.docs]` table is malformed: the run fails with `DOCS_CONFIG_INVALID` attributed to the rule,

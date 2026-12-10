@@ -63,8 +63,8 @@ sequence.
 1. **One definition per classification**: the workflow id is `sdd-<planning-depth>[-<task-kind>]`. `session` uses
    `sdd-session-feature` or `sdd-session-bugfix`, `spec` uses `sdd-spec-feature` or `sdd-spec-bugfix`, `proposal` uses
    `sdd-proposal` until handoff and then `sdd-spec-<task_kind>`. A team review is `proposal` depth plus PR policy, not
-   a workflow. A behavior-preserving change across several areas, including a work item agreed in a review-refactor
-   decision round (`CAP-DLV-review-refactor`), takes the ordinary task kind and depth criteria and is normally `spec`
+   a workflow. A behavior-preserving change across several areas, including a work item agreed in the maintenance
+   sweep's decision round (`CAP-DLV-maintenance-sweep`), takes the ordinary task kind and depth criteria and is normally `spec`
    depth with waves (`ADR-remove-overall-refactor`). The axes are not stored as
    fields: the Unit's kind and the bound workflow show them.
 2. **Definitions are authoritative**: an executor MUST take stage order, checks, gates and returns from
@@ -120,9 +120,9 @@ sequence.
    `related_domains` or `related_operations`, or `formal_docs.<role>: "none: <reason>"`, which
    `RULE-reconcile-contract` requires when a commit newly resolves the record (`ADR-recorded-formal-docs-assessment`).
    Core identity and role policy remain with `CAP-DOCS-document-model` and `CAP-DOCS-documentation-ownership`.
-   Per-feature `spec-sync` reflects the core contract delta. The separately invoked maintenance playbook in
-   `CAP-DLV-drift-reconciliation` reviews accumulated drift in a bounded batch; it adds no delivery stage or
-   scheduler. Each mismatch needs the user's explicit disposition before corrections enter this workflow.
+   Per-feature `spec-sync` reflects the core contract delta. The docs drift area of the separately invoked
+   `sweep` maintenance playbook (`CAP-DLV-maintenance-sweep`) reviews accumulated drift; it adds no delivery stage
+   or scheduler. Each mismatch needs the user's explicit disposition before corrections enter this workflow.
 10. **Integration is a stage, not a persona**: its code authority is limited to conflict resolution and the
     verification that needs; its docs authority is the reflection the approved change requires. It re-verifies only
     what conflict resolution and docs reflection changed and does not restart code review.

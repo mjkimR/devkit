@@ -109,7 +109,6 @@ def wait_exited(pid: int) -> None:
     poll(lambda: pid not in runtime.processes(), f"pid {pid} still alive")
 
 
-@pytest.mark.contract("CAP-DLV-test-management#observation")
 def test_fixed_sha_parent_exit_and_persistent_native_build(repo: Path) -> None:
     gate = repo.parent / "gate"
     ready = repo.parent / "ready"
@@ -162,7 +161,6 @@ def test_failed_result_survives_cleanup_and_nonpytest_argv(repo: Path) -> None:
     assert log_lines(cli(repo, "status", record["run_id"], expected=1)) == ["native-build"]
 
 
-@pytest.mark.contract("CAP-DLV-test-management#observation")
 def test_wait_timeout_and_interruption_never_cancel(repo: Path) -> None:
     record = launch(repo, "import time; time.sleep(30)")
     observed = cli(repo, "wait", record["run_id"], "--timeout", "0.05", "--clean", expected=2)
@@ -255,7 +253,6 @@ def test_unknown_supervisor_and_reused_pid_never_signal_or_clean(repo: Path) -> 
     cli(repo, "cancel", record["run_id"], expected=1)
 
 
-@pytest.mark.contract("CAP-DLV-test-management#observation")
 def test_dirty_and_unrelated_checkout_refuse_cleanup(repo: Path) -> None:
     record = launch(repo, "from pathlib import Path; Path('diagnostic').write_text('retain')")
     done = cli(repo, "wait", record["run_id"], "--clean", expected=2)

@@ -1,0 +1,18 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T05:32:19.918234Z'
+status: completed
+summary: maintenance bundle consolidated into one maintenance/sweep playbook (router + refactor, performance, tests, docs-drift checklists; 25589 B, was 69732 B over five playbooks); weekly-report and named presets removed; Living Spec consolidated into CAP-DLV-maintenance-sweep, UC-run-a-maintenance-sweep and ADR-maintenance-sweep with 5 CAPs and 6 UCs archived; review REVISE fixed and reverified, reconcile resolved. No Host-answered questions.
+findings: []
+assumptions:
+- 'Bundle version stays 0.1.6: catalog bundle versions move only at release'
+- Projects that selected a removed preset get SELECTION_INVALID naming all
+checks:
+  tests: PASS just test-affected 2156 passed (mode=partial, no fallback triggered) at d0776bb76
+  build: PASS just check (pyright) and devkit sync --check
+  lint: PASS just lint-check, devkit rules check errors=0, git diff --check
+diff_scope:
+  base: 306e5a29baf73a643d133a9173cb624e211edb47
+  head: d0776bb764f4bc8c8e6ba69901a70b4e33249d8d
