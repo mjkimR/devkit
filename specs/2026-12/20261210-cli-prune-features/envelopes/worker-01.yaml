@@ -1,0 +1,49 @@
+kind: worker
+stage: build-verify
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T02:06:24.317097Z'
+status: needs_input
+summary: 'Wave 1 (T-01..T-06: rules context, workflow checks, exec logs, docs supersession into refs --supersedes, adaptive show/return, ADR-cli-leaf-pruning) committed green. T-07 (docs area CLI removal, AC-04) is held: it needs a write outside the declared scope. Review and reconcile have not run; they follow T-07. Sync output: .devkit/installation.json.'
+findings: []
+checks:
+  sync_start: PASS exit=0
+  lint: PASS just lint-check
+  types: PASS just check
+  tests: PASS just test-affected --base 9dbccdb75 mode=full 7995 passed 4 skipped
+  sync: PASS devkit sync --check
+  rules: FAIL 1 error RULE-cli-contract packages/devkit/README.md:79 sibling-owned
+diff_scope:
+  base: 72ee080f9a028c8ea69cc2a7568396c729b50d54
+  head: e67253004c31d79e6248282b8feb1277e68cf14d
+scope_extensions:
+- path: packages/devkit/tests/e2e/features/gate/test_notice_cli.py
+  task: 1
+  reason: drops the removed rules context call from the CAP-GOV-rules-engine#nonblocking-consideration test
+  requirements:
+  - AC-01
+- path: docs/capabilities/delivery/CAP-DLV-adaptive-assignments.md
+  task: 5
+  reason: the contract defining devkit adaptive assignment whose show and return verbs AC-07 and AC-08 change
+  requirements:
+  - AC-07
+  - AC-08
+  - AC-09
+- path: docs/operations/OPS-assignment-attention-routing.md
+  task: 5
+  reason: restates CAP-DLV-adaptive-assignments show and return reads that AC-07 and AC-08 remove
+  requirements:
+  - AC-07
+  - AC-08
+- path: docs/usecases/delivery/UC-advance-an-idea.md
+  task: 5
+  reason: restates the CAP-DLV-adaptive-assignments return and show steps that AC-07 and AC-08 fold into list and verify
+  requirements:
+  - AC-07
+  - AC-08
+problem:
+  cause: 'Removing the devkit docs area CLI (AC-04, T-07) breaks packages/devkit-viewer/tests/integration/features/browse/test_area.py: its _cli_json helper invokes devkit docs area in test_area_answers_the_cli_object_with_unrequested_layers_null and test_areas_are_the_unknown_area_fix_list (contracts CAP-VIEW-repository-viewer#area-rollup-endpoint and #area-list). That path is outside the write scope and CAP-VIEW-* is denied, and CAP-VIEW-repository-viewer, ARCH-05-1-containers, ARCH-05-2-components, CAP-DLV-proposal-planning and the devkit-viewer README define or cite the viewer area object as what devkit docs area prints.'
+  attempts:
+  - Completed and verified every other item in Wave 1 (lint-check, check, test-affected full 7995 passed); left the docs area CLI, its tests and area wording untouched so the tree stays green.
+  recovery: Grant a recovery worker packages/devkit-viewer/tests/integration/features/browse/test_area.py (compare the endpoint with AreaRollupUseCase().execute(...).to_dict() and AreaUnknownError instead of the CLI) and decide who rewords the viewer contract lines (CAP-VIEW-repository-viewer, viewer README, ARCH-05-1/05-2, CAP-DLV-proposal-planning) from the command to the use case object; then run Wave 2 T-07 as planned, followed by review and reconcile.
+activity_effort: medium
