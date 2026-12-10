@@ -78,12 +78,15 @@ its common CLI boundary, and docs and spec each own `adapters/cli.py` for the se
 `bundles/<name>/bundle/`, including a package with only one bundle. Content-only packages
 may retain their existing bundle-only layouts. The content-only catalog owns the opt-in `deep-research` bundle under
 `devkit_catalog/deep_research/bundle/` and the `app-uiux-improve` and `design-explore` bundles below.
-`devkit_adaptive` owns the opt-in `adaptive-dev` bundle under `devkit_adaptive/bundles/adaptive_dev/bundle/`,
-with the `assignment` feature and an exact-pinned requirement on `devkit-docs`. Its two feature edges are `devkit_dist.features.project` and `devkit_docs.features.documents`; the public read use case is `devkit_adaptive.features.assignment.usecases.listing`. Both devkit-spec and devkit-adaptive sit above devkit-docs and neither imports the other. The viewer's `browse` feature reaches devkit-docs only through the public module `devkit_docs.features.evidence.usecases.area` (feature edge `devkit_docs.features.evidence`), imported lazily under its optional `docs` extra (`ADR-viewer-area-status-data-path`). Its entry, optional role contracts and context
-template remain independent of `deep-research`; neither bundle shares an asset with the other. Adaptive-dev also owns reusable `swarm-planner`, `swarm-worker` and `swarm-verifier` contracts,
-skill-local task overlays and orchestration references, and the user-invoked `adaptive-import` skill with its
-`agent-asset-conversion` playbook, which write converted assets into the consuming project's own bundle. Compatible external callers may reuse installed public
-contracts under their own workflow; private sibling assets and mandatory bundle dependencies are not introduced. The opt-in `app-uiux-improve` content bundle lives under
+`devkit_adaptive` owns the opt-in `adaptive-dev` kernel bundle under `devkit_adaptive/bundles/adaptive_dev/bundle/`,
+with the `extensions`, `plan`, `boundary` and `context` features and an exact-pinned requirement on `devkit-docs`.
+Its feature edges are `extensions` → `devkit_dist.features.project`; `boundary` and `context` → `extensions` and
+`devkit_dist.features.project`; and `plan` → `extensions`, `boundary` and `devkit_docs.features.documents`, which it
+reaches only through the public entrypoint-owner use case `devkit_docs.features.documents.usecases.owners`. Its public
+modules are the extensions resolver `devkit_adaptive.features.extensions.usecases.resolve` (the public read use case),
+`devkit_adaptive.features.boundary.usecases.changes` and `devkit_adaptive.features.context.models.headings`. Both
+devkit-spec and devkit-adaptive sit above devkit-docs and neither imports the other. The viewer's `browse` feature reaches devkit-docs only through the public module `devkit_docs.features.evidence.usecases.area` (feature edge `devkit_docs.features.evidence`), imported lazily under its optional `docs` extra (`ADR-viewer-area-status-data-path`). The adaptive entry, kernel role overlays and context
+template remain independent of `deep-research`; neither bundle shares an asset with the other. The opt-in `app-uiux-improve` content bundle lives under
 `devkit_catalog/app_uiux_improve/bundle/`; its user-invoked entry and local design roles add no runtime dependency or
 shared orchestration module, Impeccable stays an optional external skill the user installs or asks the coordinator to
 install, and its human usage guide lives outside the bundle under `guides/bundles/`
@@ -210,7 +213,7 @@ e2e combinations; individual packages need no duplicate installation suites.
 | **`devkit_agt.features.worktree`** (agt) | Activity branch management and task worktree lifecycle. | `worktree start`, `worktree finish` |
 | **`devkit_agt.features.gate`** (agt) | Git hook wrappers enforcing commit policies. | `gate install`, `gate run` |
 | **`devkit_agt.features.compact`** (agt) | Bounded command execution with persistent log capture. | `devkit run` |
-| **`devkit_docs.features.documents`** (docs) | Document model, index and memo, namespaces, references, browse and search. | `docs resolve`, `docs refs`, `docs list`, `docs search` |
+| **`devkit_docs.features.documents`** (docs) | Document model, index and memo, namespaces, references, browse and search; the public entrypoint-owner use case `usecases.owners` serves `list --file` and `devkit adaptive plan` (`CAP-DOCS-document-lookup`). | `docs resolve`, `docs refs`, `docs list`, `docs search` |
 | **`devkit_docs.features.governance`** (docs) | Document rule implementations and the entrypoint path contract. | Library API (rule wrappers in the `docs` bundle) |
 | **`devkit_docs.features.evidence`** (docs) | Contract marker validation (warning by default), the collected rule evidence index merged with declared evidence sources, its report, the computed rule status (`linked`, `unlinked`, `planned`, `partial`), the rule lookup (`CAP-DOCS-contract-evidence`) and the area rollup (`CAP-DOCS-document-lookup`). | `docs evidence`, `docs show`, the `devkit-contract` pytest plugin; Library API `AreaRollupUseCase`, `AreaListUseCase` |
 | **`devkit_docs.features.remarks`** (docs) | The volatile remark store outside the document index: remark files, anchor digests, signals and the `docs-remarks` hygiene extension (`CAP-DOCS-volatile-remarks`); feature edges `devkit_dist.features.project` and `devkit_docs.features.documents`, and `evidence` reads it through the public `remarks.usecases.area` for the area rollup's `with_remarks` option (`ADR-volatile-remark-store`). | `docs remarks add`, `docs remarks list`, `docs remarks renew` |

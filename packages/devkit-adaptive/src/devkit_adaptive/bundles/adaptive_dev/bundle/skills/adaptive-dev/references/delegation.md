@@ -1,24 +1,49 @@
 # Delegation
 
+## Choose and partition
+
 1. Work directly when a separate context adds no useful evidence; no action requires every role or a fixed team sequence.
-2. Pick by need and keep each agent's contract: `product-clarifier`, `product-researcher` or `usage-reviewer` for product support, which never commits; `swarm-planner` for read-only partitioning, `swarm-worker` for bounded implementation or document writing with `roles/documenter.md`, `swarm-verifier` for source-specific checks with assigned ignored probe/test outputs. Compatible external callers can reuse the swarm agents under their own workflow.
-3. Invoke a registered agent through the host's registered-role mechanism so its execution settings apply; if unavailable, report the gap and work directly or emulate it with an explicitly labelled generic role file.
-4. Resolve `roles/<role>.md` from the directory of the invoked `SKILL.md`, never the cwd or a reference directory; if that location is unavailable, locate and verify the invoked skill first. Verify the role exists, pass its absolute installed path and read only that overlay.
-5. Accept an external caller's verified absolute role path only when its permissions are compatible with the agent, project and assignment; reject incompatible requirements explicitly.
-6. Supply one goal, source/base identity, absolute read/write ownership including the role file, governing documents by ID or absolute path or `none`, permitted actions and Git operations, checks, stop condition and expected return fields.
-7. Partition by independently checkable deliverables and dependency edges, not file count or activity labels; give each assignment one owner, its dependency or `none`, completion evidence and integration handoff.
-8. For an assignment that depends on a shared interface, name the interface owner, agreed version and source or artifact identity; if the dependent worktree lacks that version, pass the contract as explicit input or defer the assignment. If the interface changes, reassess dependents before accepting their results.
-9. On an emulated host, compare actual source/index/HEAD before and after and report the substitute boundaries, claiming no native isolation.
-10. Wait for each dispatched agent; verify actual changes and evidence and reject out-of-scope writes or invented authority without resetting another actor's work.
-11. Extend through distinct prefixed agent IDs in project-owned bundles or bounded role overlays; keep shipped defaults unchanged and one owner per public ID.
-12. Leave source model/effort defaults omitted; set an explicit model level through bundle-qualified project policy such as `adaptive-dev:swarm-worker`.
+2. Pick a role from `uv run devkit adaptive extensions show`: `planner` for read-only partitioning, `clarifier` for product questions, `implementer` for a bounded change, `reviewer` for an independent review and `documenter` for the batch document step, or a domain role the extensions add.
+3. Partition by independently checkable deliverables and dependency edges, not file count or activity labels; give tasks that run together disjoint write scopes, or sequence them.
+4. For a task that depends on a shared interface, name the interface owner, agreed version and source or artifact identity; if the task worktree lacks that version, pass the contract as explicit input or defer the task. If the interface changes, reassess dependents before accepting their results.
 
-Example payload: the verified absolute `roles/builder.md` path; implement the supplied fixture contract in the assigned worktree and paths; commit only if expressly granted; run the named checks; return status, base/final SHA, actual changed paths, commands/outcomes, defects and unverified areas; stop condition.
+## Assignment brief
 
-The caller's lifecycle decides required records: adaptive iteration requires no SDD envelope; an SDD caller keeps its own records and gates. Agent selection grants no product decision, commit authority or current-context write.
+Give every writing task one brief with:
 
-Before dispatch, the delegating agent SHOULD record the deliverable with `uv run devkit adaptive assignment new`, its governing documents as `--governing` and literal write paths as `--write`, and put the ID in the payload.
-After a return, record and verify it in one step with `uv run devkit adaptive assignment verify <id> --status completed|needs_input|failed`, adding the returned `--final <rev>`, one `--check <name>=<outcome>` per reported check and one `--unverified <text>` per unverified claim; `result=fail` is a rejected return whose codes go to repair, while exit `1` alone may be a warning under `--strict`.
-After integrating or abandoning the result, run `uv run devkit adaptive assignment close <id>` with the outcome and required reason.
-On `ADAPTIVE_SCOPE_OVERLAP`, apply its `[FIX]` or leave a bounded experiment unrecorded.
-If a command cannot record, keep the manual payload, actual diff comparison and checkpoint procedure, report assignments as unrecorded and never reroute a denied write.
+- one owner role and its role file (below);
+- the literal write scope, as repository-relative path prefixes, and the worktree;
+- commit authority, granted or not;
+- the dependency or `none`;
+- the task-tier checks from `uv run devkit adaptive plan --tier task --paths <path>...` for the planned paths;
+- the governing documents by ID, by absolute path where a document has no ID, or `none`;
+- the source/base identity, permitted actions, stop condition, completion evidence and expected return fields;
+- the expected integration: how and when the result joins the batch.
+
+Before dispatch, record the brief with `uv run devkit adaptive boundary snapshot --task <id> --scope <prefix>... [--commit] [--worktree <path>]`, then run `uv run devkit adaptive boundary check`; on `ADAPTIVE_SCOPE_OVERLAP`, narrow a scope with `snapshot --replace` or sequence the tasks.
+Run `uv run devkit adaptive boundary clear --task <id>` when the task joins the batch or is dropped.
+Before you merge the base into a task worktree, run `uv run devkit adaptive boundary audit --task <id>`; merge only when it passes, then record the merged HEAD with `boundary snapshot --task <id> --scope <prefix>... --replace`.
+
+Example brief: role `implementer` with role file `<project>/.devkit/managed/adaptive-dev/roles/implementer.md`, then the overlay files of its extensions in order; implement the parser fix in worktree `../app-wt-parser`, scope `src/parser/` and `tests/parser/`, commit granted; dependency `none`; checks `parser-lint`; governing documents `CAP-<AREA>-<slug>`; return status, base/final commit, actual changed paths, checks with outcomes and unverified areas; joins the batch after the task tier passes.
+
+## Kernel roles
+
+1. Invoke a kernel role as the docs bundle's generic subagent its role file names in `subagent:` (`role-worker`, `implementer` or `reviewer`), through the host's registered-role mechanism, so its execution settings apply.
+2. Name the kernel role file as that subagent's role file: the absolute form of the `file` path `extensions show` prints, which is `.devkit/managed/adaptive-dev/roles/<role>.md` or its project override.
+3. List in the brief, in the printed order, every extension overlay whose `extends` names that kernel role; the child reads them after the kernel role file. Invoke a domain role on the subagent `extensions show` prints for it.
+4. If the generic subagent is unavailable, stop that delegation and report the missing subagent; never fall back to another subagent type.
+
+## Hub-only collaboration
+
+- Roles never delegate and never address one another; each returns only to the Host.
+- A role that needs another task's output returns `needs_input`; dispatch the producing task first, then dispatch the waiting task again with that output in its brief.
+- No role writes `.devkit/adaptive-dev.md` or integrates into the final target.
+
+## Writer isolation
+
+1. Give each concurrent writer its own worktree, source/base identity and exclusive write scope. Create worktrees with `uv run devkit worktree start|status|finish` on a `dev-<slug>` branch where the harness is installed, else by the project's documented Git procedure; without either, or without permission, serialize writers.
+2. Write shared glue in a task's worktree only after that task returns.
+3. On an emulated host, compare actual source, index and HEAD before and after, report the substitute boundaries and claim no native isolation.
+4. Wait for each dispatched role and verify its actual changes and evidence with the task tier (`references/tiers.md`); reject out-of-scope writes or invented authority without resetting another actor's work.
+
+Leave source model and effort defaults omitted. The caller's lifecycle decides required records: adaptive iteration requires no SDD envelope or per-change record, and role selection grants no product decision, commit authority or current-context write.

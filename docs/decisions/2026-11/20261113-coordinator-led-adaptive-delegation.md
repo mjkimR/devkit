@@ -37,7 +37,8 @@ child-budget handoff duplicate execution restrictions while the assignment recor
   → `CAP-DLV-adaptive-development#role-boundaries` (MUST).
 - Assignment recording permits deeper parent chains and excludes their ancestors from overlap checks, preserving
   immediate-parent scope/commit narrowing and child completion checks.
-  → `CAP-DLV-adaptive-assignments#overlap` and `CAP-DLV-adaptive-assignments#narrowed-children` (MUST).
+  This clause is superseded by `ADR-adaptive-kernel-recast`: no parent chain remains, and
+  `CAP-DLV-adaptive-kernel#scope-overlap` (MUST) checks every pair of recorded task scopes.
 
 Supersedes in part `ADR-skill-local-swarm-roles`: the fixed nesting-depth and Host-assigned child-budget clauses only.
 
@@ -48,5 +49,5 @@ scope/commit boundaries. This changes neither host configuration nor execution p
 
 ## 6. Confirmation
 
-Adaptive bundle projection checks and assignment integration tests cover guidance and deeper chains. Actual model
-orchestration quality requires usage evidence.
+Adaptive bundle projection checks cover the guidance; the assignment integration tests that covered deeper chains were
+removed with the ledger (`ADR-adaptive-kernel-recast`). Actual model orchestration quality requires usage evidence.

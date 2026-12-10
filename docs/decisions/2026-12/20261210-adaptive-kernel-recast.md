@@ -43,20 +43,21 @@ Chosen: the kernel recast, because it gives orchestration one owner and removes 
 
 - The approach value `adaptive-dev` stays; the `adaptive-dev` bundle becomes the orchestration kernel and its `core`
   preset deploys the entry skill, its references, the kernel role overlays, the current-context template and the
-  pointer, and no subagent. → `CAP-DLV-adaptive-development` the **Kernel selection** draft (MUST).
+  pointer, and no subagent. → `CAP-DLV-adaptive-development#kernel-selection` (MUST).
 - Kernel roles are overlays (`planner`, `implementer`, `reviewer`, `documenter`, `clarifier`) named as the role file
-  of the docs bundle's generic subagents; each narrows the assignment. → `CAP-DLV-adaptive-development` the **Kernel
-  roles** draft (MUST).
+  of the docs bundle's generic subagents; each narrows the assignment.
+  → `CAP-DLV-adaptive-development#kernel-roles` (MUST).
 - Roles never delegate, never address one another and return only to the Host; no role lead, parent chain or child
-  budget exists. → `CAP-DLV-adaptive-development` the **Hub-only collaboration** draft (MUST).
+  budget exists. → `CAP-DLV-adaptive-development#hub-only-collaboration` (MUST).
 - The assignment ledger, its event log, lock, close state and governing-ID validation are removed; its scope services
   are trimmed into the ledger-free `devkit adaptive boundary` group, whose per-task records under the common Git
-  directory hold scope and commit authority and are no ledger. → CAP-DLV-adaptive-kernel (planned).
+  directory hold scope and commit authority and are no ledger.
+  → `CAP-DLV-adaptive-kernel#boundary-snapshot` (MUST).
 - Governing documents stay named in each brief and are checked by the reviewer and the Host, not by a command.
   → `CAP-DLV-adaptive-development#governing-documents` (MUST).
 - The command group stays `devkit adaptive`. → `CAP-DLV-adaptive-development#one-name` (MUST).
 - `.devkit/adaptive-dev.md` stays Host-authored; `devkit adaptive context check` reads it and no command writes it.
-  → `CAP-DLV-adaptive-development` the **Current context record** draft (MUST).
+  → `CAP-DLV-adaptive-development#current-context-record` (MUST).
 - The swarm archetypes, the product-support roles, the architect, builder and qa-tester overlays and the `agents`
   preset are removed.
 - The `adaptive-import` skill, the `agent-asset-conversion` playbook and the `import` preset are deleted; the bundle

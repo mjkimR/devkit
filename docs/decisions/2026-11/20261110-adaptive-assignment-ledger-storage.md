@@ -3,13 +3,12 @@ id: ADR-adaptive-assignment-ledger-storage
 title: Assignment ledger in the shared Git directory
 summary: For assignment state that the Host and role leads in other worktrees read and write, we keep an append-only JSON Lines ledger under the shared Git directory, to give every linked worktree one untracked record, accepting that another clone starts without it and sandboxes may ask approval.
 proposal: SPEC-adaptive-assignment-cli
-status: accepted
+status: superseded
+superseded_by: ADR-adaptive-kernel-recast
 created_at: 2026-11-10
 ---
 
 # [ADR-adaptive-assignment-ledger-storage] Assignment ledger in the shared Git directory
-
-Superseded in part by `ADR-adaptive-kernel-recast`: every decision clause, the ledger file, its events, lock and fragment handling, and the statement that no command reads `.devkit/adaptive-dev.md`.
 
 ## 1. Context & Problem Statement
 

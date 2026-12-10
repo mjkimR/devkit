@@ -39,25 +39,27 @@ Chosen: the declared extension file, because it is checkable and needs no devkit
 
 - A domain bundle declares its extension in `adaptive/extension.toml` as a `document` asset, read through the
   installation receipt's deployed asset path so a project override takes effect; the project adds entries and a
-  `disable` list under `[tool.devkit-adaptive]` in `.devkit/config.toml`. → CAP-DLV-adaptive-kernel (planned).
+  `disable` list under `[tool.devkit-adaptive]` in `.devkit/config.toml`.
+  → `CAP-DLV-adaptive-kernel#extension-discovery` (MUST).
 - Schema 1 extension points are `roles` (a domain role on the bundle's own subagent, or an overlay extending a kernel
   role), `checks.task`, `checks.batch`, `gates`, `boundary.hub_only`, `docs.ignore`, `entry.read`, `entry.routes` and
   `current_context.headings`; every check receives the base commit and the changed-path list. Their datasheet is
-  DESIGN-adaptive-extension-schema (planned).
+  `DESIGN-adaptive-extension-schema`.
 - Extensions merge by bundle name, then file order, then project config; a duplicate role ID, check ID or route
-  condition is an error, never an override. → CAP-DLV-adaptive-kernel (planned).
+  condition is an error, never an override. → `CAP-DLV-adaptive-kernel#extension-conflicts` (MUST).
 - The entry resolves extensions at start, reads their `entry.read` documents and follows matching routes.
-  → `CAP-DLV-adaptive-development` the **Extension use** draft (MUST).
+  → `CAP-DLV-adaptive-development#extension-use` (MUST).
 - Kernel assets name no domain bundle; customization goes only through the extension file and the domain bundle's own
-  assets. → `CAP-DLV-adaptive-development` the **Kernel text boundary** draft (MUST).
+  assets. → `CAP-DLV-adaptive-development#kernel-text-boundary` (MUST).
 - `devkit adaptive extensions check` and `devkit adaptive plan --format json`, both able to read an unsynced bundle
-  source, make an extension testable by snapshot in the domain bundle's repository. → CAP-DLV-adaptive-kernel (planned).
+  source, make an extension testable by snapshot in the domain bundle's repository.
+  → `CAP-DLV-adaptive-kernel#unsynced-bundle-input` (MUST).
 - An extension overlay is a bundle role file that the kernel overlay tells the child to read after itself, and it may
-  only narrow authority. → `CAP-DLV-adaptive-development` the **Kernel roles** draft (MUST).
+  only narrow authority. → `CAP-DLV-adaptive-development#kernel-roles` (MUST).
 - Path-to-document ownership stays with frontmatter `entrypoints`; schema 1 has no path-owner mapping and no evidence
   tool list.
 
-Worked example (g-producer; key names are illustrative, DESIGN-adaptive-extension-schema fixes them):
+Worked example (g-producer; key names are illustrative, `DESIGN-adaptive-extension-schema` fixes them):
 
 - **Add a domain subagent role** (`play-critic`). The bundle ships the role contract as an ordinary `subagent` asset
   in its `bundle.toml` (`source = "subagents/play-critic.md"`, `CAP-DIST-manifest-spec`), which sync projects per

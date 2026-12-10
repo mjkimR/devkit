@@ -2,7 +2,7 @@
 id: SPEC-adaptive-orchestration-kernel
 title: Recast adaptive-dev as a thin orchestration kernel
 summary: 'Recast adaptive-dev as a thin orchestration kernel that domain bundles build on: lift the generic parts g-producer proved, remove the unused ledger, roles and templates, and tier verification and document sync.'
-status: planned
+status: in-progress
 created: 2026-12-10
 related_capabilities:
   - CAP-DLV-adaptive-development

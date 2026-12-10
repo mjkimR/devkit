@@ -1,12 +1,9 @@
-"""Stable advisories of the ``devkit adaptive`` commands.
-
-Kernel codes (extensions, boundary, plan and context) follow the assignment codes, which the assignment feature still
-raises until it is trimmed into the boundary feature.
-"""
+"""Stable advisories of the ``devkit adaptive`` commands: the repository codes, then the kernel codes of the
+extensions, boundary, plan and context features."""
 
 from collections.abc import Sequence
 
-from devkit.advisory import Actor, AdvisoryError, ExitCode, Level, Retry
+from devkit.advisory import AdvisoryError, ExitCode, Level, Retry
 from devkit_dist.base.invocation import devkit_command
 
 
@@ -22,126 +19,27 @@ class RepositoryUnsupported(AdaptiveError):
     code = "ADAPTIVE_REPOSITORY_UNSUPPORTED"
 
 
-class LedgerUnreadable(AdaptiveError):
-    code = "ADAPTIVE_LEDGER_UNREADABLE"
-    input_error = False
-    actor = Actor.USER
-    fix = "Ask whether to move the damaged ledger aside before recording further assignments"
-
-
-class LedgerUnwritable(AdaptiveError):
-    code = "ADAPTIVE_LEDGER_UNWRITABLE"
-    input_error = False
-    actor = Actor.USER
-    fix = "Report assignments as unrecorded and ask the user to restore write access to the ledger"
-
-
-class AssignmentUnknown(AdaptiveError):
-    code = "ADAPTIVE_ASSIGNMENT_UNKNOWN"
-
-
-class AssignmentExists(AdaptiveError):
-    code = "ADAPTIVE_ASSIGNMENT_EXISTS"
-
-
-class AssignmentClosed(AdaptiveError):
-    code = "ADAPTIVE_ASSIGNMENT_CLOSED"
-
-
-class AssignmentNotReturned(AdaptiveError):
-    code = "ADAPTIVE_ASSIGNMENT_NOT_RETURNED"
-
-
 class WorktreeUnavailable(AdaptiveError):
+    """``--worktree`` or a recorded worktree is not a present worktree of the repository."""
+
     code = "ADAPTIVE_WORKTREE_UNAVAILABLE"
 
 
 class RevisionUnresolved(AdaptiveError):
+    """A revision does not resolve to a commit, or HEAD is unborn."""
+
     code = "ADAPTIVE_REVISION_UNRESOLVED"
 
 
-class GoverningUnresolved(AdaptiveError):
-    code = "ADAPTIVE_GOVERNING_UNRESOLVED"
-    fix = "Correct the governing value, bring the document into the assignment worktree, or pass an absolute path of a readable copy"
-
-
 class ScopeOverlap(AdaptiveError):
+    """``boundary check``: two recorded task scopes overlap on whole path segments."""
+
+    exit_code = ExitCode.FINDINGS
     code = "ADAPTIVE_SCOPE_OVERLAP"
-    fix = "Narrow the write scope, close the other assignment when finished, or name it in --depends-on for sequenced work"
-
-
-class AuthorityNotNarrowed(AdaptiveError):
-    code = "ADAPTIVE_AUTHORITY_NOT_NARROWED"
-
-
-class ChildrenOutstanding(AdaptiveError):
-    code = "ADAPTIVE_CHILDREN_OUTSTANDING"
-
-
-class ReturnNotCompleted(AdaptiveError):
-    exit_code = ExitCode.FINDINGS
-
-    code = "ADAPTIVE_RETURN_NOT_COMPLETED"
-
-
-class BaseNotAncestor(AdaptiveError):
-    exit_code = ExitCode.FINDINGS
-
-    code = "ADAPTIVE_BASE_NOT_ANCESTOR"
-
-
-class HeadMoved(AdaptiveError):
-    exit_code = ExitCode.FINDINGS
-
-    code = "ADAPTIVE_HEAD_MOVED"
-
-
-class CommitNotGranted(AdaptiveError):
-    exit_code = ExitCode.FINDINGS
-
-    code = "ADAPTIVE_COMMIT_NOT_GRANTED"
-
-
-class ScopeViolation(AdaptiveError):
-    exit_code = ExitCode.FINDINGS
-
-    code = "ADAPTIVE_SCOPE_VIOLATION"
-
-
-class CheckOutcomeMissing(AdaptiveError):
-    exit_code = ExitCode.FINDINGS
-
-    code = "ADAPTIVE_CHECK_OUTCOME_MISSING"
-
-
-class CheckNotPassed(AdaptiveError):
-    exit_code = ExitCode.FINDINGS
-
-    code = "ADAPTIVE_CHECK_NOT_PASSED"
-
-
-class UncommittedChanges(AdaptiveError):
-    code = "ADAPTIVE_UNCOMMITTED_CHANGES"
-    level = Level.WARNING
-
-
-class ClosedUnverified(AdaptiveError):
-    code = "ADAPTIVE_CLOSED_UNVERIFIED"
-    level = Level.WARNING
-
-
-class LedgerFragmentIgnored(AdaptiveError):
-    code = "ADAPTIVE_LEDGER_FRAGMENT_IGNORED"
-    level = Level.WARNING
-
-
-class PreexistingDirty(AdaptiveError):
-    """``verify``: paths already dirty at assignment are excluded from the check (``NOTICE``); nothing to correct."""
-
-    code = "ADAPTIVE_PREEXISTING_DIRTY"
-    level = Level.NOTICE
-    fix = None  # the base's input-correction fix does not apply to a notice
-    brief = True  # informational: nothing to do, so no [ACTION] line
+    fix = (
+        f"Narrow one task's scope and record it again with {devkit_command('adaptive boundary snapshot --replace')}, "
+        f"or remove a finished task's record with {devkit_command('adaptive boundary clear')}"
+    )
 
 
 # Kernel codes.

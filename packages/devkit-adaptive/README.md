@@ -1,39 +1,49 @@
 # devkit-adaptive
 
-Adaptive development guidance and the `devkit adaptive assignment` commands. Installing `devkit-adaptive` brings
-`devkit-docs`, the document system and harness, without devkit-spec. Select `uv run devkit add adaptive-dev` for the
-product iteration guidance; command use needs neither bundle selection nor a development approach.
+The adaptive development orchestration kernel: the opt-in `adaptive-dev` kernel bundle and the `devkit adaptive`
+commands. Installing `devkit-adaptive` brings `devkit-docs`, the document system and harness, without devkit-spec.
+Select `uv run devkit add adaptive-dev` for the product iteration guidance; command use needs neither bundle selection
+nor a development approach.
 
 ## Modules
 
 - `cli`: mounts the adaptive group through `devkit.commands`.
-- `features/assignment/cli`: six command adapters and sentinel/JSON formatting.
-- `features/assignment/usecases`: typed create, return, verify, close, list and show entry points; `listing` is the public read interface.
-- `features/assignment/services`: lifecycle, authority and verification policy.
-- `features/assignment/repositories`: Git reads, governing document resolution and shared Git ledger persistence.
-- `features/assignment/models`: assignment values, event fold and literal prefix predicates.
+- `features/extensions`: resolves and validates the adaptive extensions of the selected bundles, an unsynced bundle
+  source and the project's `[tool.devkit-adaptive]`; `usecases.resolve` is the public read interface.
+- `features/plan`: resolves the checks, roles and document targets of a verification tier for the changed paths,
+  using the entrypoint-owner use case of `devkit-docs`.
+- `features/boundary`: per-task boundary records under the common Git directory, scope overlap, the return audit,
+  listing and clearing; `usecases.changes` is public.
+- `features/context`: checks the headings and the `Source:` line of `.devkit/adaptive-dev.md`; `models.headings` is
+  public.
 - `base/errors`: stable adaptive advisories.
-- `bundles/adaptive_dev`: opt-in guidance, reusable agents and import conversion assets.
+- `bundles/adaptive_dev`: the kernel bundle with only the `core` preset: the `adaptive-dev` entry skill and its
+  references, the `planner`, `implementer`, `reviewer`, `documenter` and `clarifier` role overlays, the
+  current-context template and the pointer guidance. It ships no subagent.
 
-## Document delegation
+## Roles
 
-For useful separable document work after the described code is integrated, invoke `swarm-worker` with the
-installed adaptive-dev skill's `roles/documenter.md`. Resolve the role from the invoked skill directory and pass
-its absolute path, described source identity, governing documents, exclusive document paths and checks.
-The role compares implementation with current-state documents and returns document mappings and check results;
-the Host owns `.devkit/adaptive-dev.md` and final integration.
+The Host names a kernel role overlay as the role file of a docs-bundle generic subagent and lists in the brief every
+extension overlay that extends it. Roles return only to the Host; the Host owns `.devkit/adaptive-dev.md` and final
+integration. A domain bundle adds roles, checks, gates and routes through its `adaptive/extension.toml`.
 
 ## Usage
 
 ```sh
-uv run devkit adaptive assignment new --owner builder --goal "Implement editor" --write src/editor --commit --check tests
-uv run devkit adaptive assignment list
-uv run devkit adaptive assignment verify a1 --status completed --check tests=pass
-uv run devkit adaptive assignment close a1 --outcome integrated
+uv run devkit adaptive extensions show
+uv run devkit adaptive extensions check --resolve-commands
+uv run devkit adaptive boundary snapshot --task t1 --scope src/editor --commit
+uv run devkit adaptive boundary audit --task t1
+uv run devkit adaptive plan --tier task --task t1
+uv run devkit adaptive boundary clear --task t1
+uv run devkit adaptive plan --tier batch --base main
+uv run devkit adaptive context check
 ```
 
-The delegating agent records events; an assignee does not run these commands for itself. The ledger is untracked
-under the shared Git directory, and the context Markdown only names outstanding IDs. Check commands are recorded,
-never executed. The distribution is not a bundle snapshot source (`BUNDLE_SNAPSHOT_UNSUPPORTED`).
+The delegating Host runs these commands; a role does not run them for itself. Boundary records are untracked under
+the common Git directory, keep no history and are no ledger; the commands leave tracked files, the index and every
+worktree's status unchanged. `plan` lists checks and never runs them. The distribution is not a bundle snapshot
+source (`BUNDLE_SNAPSHOT_UNSUPPORTED`).
 
-See `CAP-DLV-adaptive-assignments`, `CAP-DLV-adaptive-development` and `UC-advance-an-idea` for the contracts.
+See `CAP-DLV-adaptive-kernel`, `CAP-DLV-adaptive-development` and `UC-advance-an-idea` for the contracts and
+`DESIGN-adaptive-extension-schema` for the extension format.

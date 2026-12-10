@@ -7,6 +7,7 @@ primary_actor: Domain bundle author (AI coding agent)
 supporting_actors: [Project owner, Adaptive-dev coordinator, Domain and kernel role subagents]
 status: planned
 capabilities:
+  - CAP-DLV-adaptive-development
   - CAP-DLV-adaptive-kernel
 ---
 

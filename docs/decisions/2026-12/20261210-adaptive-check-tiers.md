@@ -37,16 +37,18 @@ development does not keep.
 Chosen: four tiers with green landing, because it keeps per-task fan-in cheap and lands with the full guarantee; the one exception is a failure the batch did not cause.
 
 - Each returned task passes the boundary audit, the task-tier checks whose paths match its changes and the rules check
-  on changed documents before it joins the batch. → `CAP-DLV-adaptive-development` the **Task check tier** draft (MUST).
+  on changed documents before it joins the batch.
+  → `CAP-DLV-adaptive-development#task-check-tier` (MUST).
 - Once per batch, on the combined tree and before landing, the Host runs the project's complete verification, the
   batch-tier checks and one independent review of the combined diff, then the document step and the current-context
   update, then the document checks and the current-context check.
-  → `CAP-DLV-adaptive-development` the **Batch check tier** draft (MUST).
+  → `CAP-DLV-adaptive-development#batch-check-tier` (MUST).
 - A batch lands only when its batch tier passes; a failure becomes a bounded repair task scoped to the failure under a
   new boundary snapshot and a rerun of the batch tier from its first step (only the document checks and the
   current-context check for a repair confined to documents or the record); a failure that also reproduces on the batch base lands only
-  when the user authorizes it, recorded in current context. → `CAP-DLV-adaptive-development` the **Green batch landing** draft (MUST).
-- Named gates run on demand, never per task. → `CAP-DLV-adaptive-development` the **Named gates** draft (MUST).
+  when the user authorizes it, recorded in current context.
+  → `CAP-DLV-adaptive-development#green-batch-landing` (MUST).
+- Named gates run on demand, never per task. → `CAP-DLV-adaptive-development#named-gates` (MUST).
 - After landing, the existing post-landing verification applies (`ADR-post-merge-verification`).
 - A batch is the set of tasks that land together; its size is the Host's judgment.
 

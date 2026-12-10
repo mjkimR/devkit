@@ -90,7 +90,7 @@ discovery, materials and deep-research decisions stay in force, as do the names 
   `devkit_adaptive/bundles/adaptive_dev/bundle/`, registered as
   `adaptive-dev = "devkit_adaptive.bundles.adaptive_dev"`.
 - The bundle name `adaptive-dev`, the presets `core`, `agents` and `import` and every asset ID are unchanged. →
-  `CAP-DLV-adaptive-development#explicit-selection` (MUST)
+  `CAP-DLV-adaptive-development#kernel-selection` (MUST)
 - The bundle installs with devkit-docs and `devkit-adaptive` without a `devkit-spec` distribution. →
   `CAP-DLV-adaptive-development#independent-installation` (MUST)
 - At the move the wheel declares no runtime requirement and no entry point besides `devkit.bundles`, and holds no

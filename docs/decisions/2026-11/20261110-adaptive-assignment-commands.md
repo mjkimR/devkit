@@ -4,13 +4,12 @@ title: Adaptive assignment commands
 summary: For adaptive delegation whose assignment board lives only in the Host's context, we add a devkit adaptive assignment command group that records assignments and verifies returns against the repository, to make resume and return checks deterministic, accepting a CLI the first decision excluded.
 proposal: SPEC-adaptive-assignment-cli
 supersedes: [ADR-adaptive-development-and-research]
-status: accepted
+status: superseded
+superseded_by: ADR-adaptive-kernel-recast
 created_at: 2026-11-10
 ---
 
 # [ADR-adaptive-assignment-commands] Adaptive assignment commands
-
-Superseded in part by `ADR-adaptive-kernel-recast`: every decision clause, the assignment command group, its verbs, its recording and verification steps and its callers; the `devkit adaptive` group name is restated above.
 
 Superseded in part by `ADR-cli-leaf-pruning`: the verbs `return` and `show` in the `devkit adaptive assignment` command group clause.
 
@@ -69,12 +68,13 @@ group and no runtime service, scheduler or process runner.
 - The delegating agent runs the commands: the Host for its assignments, a `swarm-worker` lead for its children.
   Assignees, product-support roles and verifier or planner leads run none of them, because their contracts keep Git
   read-only (`ADR-skill-local-swarm-roles`), and no archetype requires them.
-  → `CAP-DLV-adaptive-development#role-boundaries` and `CAP-DLV-adaptive-development#reusable-execution-contracts`.
+  → `CAP-DLV-adaptive-development#role-boundaries`; the reusable execution contracts rule was removed with the
+  archetypes (`ADR-adaptive-kernel-recast`).
 - Recording is the Host's standard delegation step and never a gate. The commands ship in the same wheel as the
   guidance, so the guidance states the steps without an availability condition. When a command cannot record (an
   unsupported repository, an unwritable or unreadable ledger, a denied write), the Host keeps the manual board and
   diff reading and reports the assignments as unrecorded. → `CAP-DLV-adaptive-development#role-boundaries` and
-  `CAP-DLV-adaptive-development#assignment-handoff` (SHOULD).
+  `CAP-DLV-adaptive-development#assignment-brief` (SHOULD).
 - Recording validates the governing documents an assignment names (`ADR-adaptive-requires-document-system`).
   → `CAP-DLV-adaptive-assignments` §3 (MUST).
 - The Host keeps these judgments: whether a returned result meets its goal, whether a recorded check outcome is

@@ -1,4 +1,5 @@
-"""The extension imports without SDD and refuses content-only snapshot export."""
+"""The extension imports without SDD, mounts exactly the kernel command groups and refuses content-only snapshot
+export."""
 
 import json
 import subprocess
@@ -6,6 +7,7 @@ import sys
 from pathlib import Path
 
 from click.testing import CliRunner
+from devkit_adaptive.cli import cli
 from devkit_dist.features.distribution.cli.bundles import snapshot
 
 PACKAGE = Path(__file__).resolve().parents[3]
@@ -24,3 +26,13 @@ def test_snapshot_refuses_runtime_package(tmp_path):
     )
     assert result.exit_code == 2, result.output
     assert "BUNDLE_SNAPSHOT_UNSUPPORTED" in result.output
+
+
+def test_help_lists_exactly_the_kernel_command_groups():
+    """AC-02: ``devkit adaptive --help`` names boundary, context, extensions and plan, and no assignment group."""
+    result = CliRunner().invoke(cli, ["--help"])
+    assert result.exit_code == 0, result.output
+    commands = result.output.split("Commands:", 1)[1]
+    names = [line.split()[0] for line in commands.splitlines() if line.strip()]
+    assert names == ["boundary", "context", "extensions", "plan"]
+    assert sorted(cli.commands) == ["boundary", "context", "extensions", "plan"]
