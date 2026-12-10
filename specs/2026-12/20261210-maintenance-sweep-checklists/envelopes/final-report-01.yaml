@@ -1,0 +1,18 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T06:14:43.172384Z'
+status: completed
+summary: maintenance/sweep gains a fifth area, CLI surface (references/cli-surface.md, run first; CLI review questions moved from refactor.md), and stronger tests, performance, refactor and docs-drift checklists and router; playbook 25589 B -> 33930 B under the raised 36864 B cap; CAP-DLV-maintenance-sweep (rules 1, 10, new rule 11 CLI surface) and UC-run-a-maintenance-sweep updated; ADR-maintenance-sweep unchanged; review REVISE (4 P3) fixed or waived and reverified; reconcile resolved.
+findings: []
+assumptions:
+- 'Bundle version stays 0.1.6: catalog bundle versions move only at release'
+- CLI surface runs before refactor so proposed command removals inform unused-code findings
+checks:
+  tests: PASS just test-affected 232 passed (mode=partial, no fallback) plus pytest catalog bundles and milestone guidance 118 passed at 23028005ce2bf46c2ef8a1a402d2f7a3f6172129
+  build: PASS just check (pyright) and devkit sync --check at 23028005ce2bf46c2ef8a1a402d2f7a3f6172129
+  lint: PASS just lint-check, devkit rules check --ci --base ce14a63bc errors=0, git diff --check at 23028005ce2bf46c2ef8a1a402d2f7a3f6172129
+diff_scope:
+  base: ce14a63bca5e06fc392ebc11597d8caf459a572f
+  head: 23028005ce2bf46c2ef8a1a402d2f7a3f6172129
