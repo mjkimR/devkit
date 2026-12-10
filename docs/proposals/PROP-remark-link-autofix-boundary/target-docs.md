@@ -11,8 +11,8 @@ targets:
 
 # [Blueprint] PROP-remark-link-autofix-boundary: Target Living Spec Structure
 
-Planning decisions D1 to D4 of `proposal.md` section 3 settle the behavior; `q1` settles only where devkit-agt reads
-the remark-store predicate. Line numbers are at HEAD `20369a48c`.
+Planning decisions D1 to D4 of `proposal.md` section 3 settle the behavior; `q1` (answered (a)) keeps a devkit-agt
+copy of the remark-store path rule pinned by a devkit-docs parity test, with no architecture edit. Line numbers are at HEAD `20369a48c`.
 
 ## 1. System Capabilities Plan (docs/capabilities/)
 
@@ -42,9 +42,6 @@ the remark-store predicate. Line numbers are at HEAD `20369a48c`.
   and section 5 (Exceptions): a broken link in a file under `docs/remarks/` or `docs/packages/<name>/remarks/` is
   reported `status=open` with an authored-edit remediation and never rewritten (D2). A bundle guide: Development runs
   `uv run devkit get-context authoring` before editing it.
-- If `q1` selects (b): `docs/architecture/ARCH-05-2-components.md` entry-point group list ("Entry-point groups
-  preserve dependency inversion") and the `devkit-docs` provider list of `docs/architecture/ARCH-04-1-ecosystem-boundaries.md`
-  section on extension hooks name the new group; the fold adds both files to `targets`.
 
 ## 4. Unaffected documents
 
@@ -56,7 +53,7 @@ the remark-store predicate. Line numbers are at HEAD `20369a48c`.
 - `CAP-DLV-release-handbook`: handbook pages are no remark files.
 - `docs/architecture/`: searched for "remark", "markdown_link", "markdown-link", "in_remark_store" and "entry-point
   groups". `ARCH-05-2-components` gives the remark store to `devkit_docs.features.remarks` (line 215) and lists the
-  entry-point groups (lines 130-136); `ARCH-04-1-ecosystem-boundaries` line 83 lists the hygiene providers. Under
-  `q1` (a) no normative line changes: devkit-docs stays the owner and devkit-agt holds a checked read-side copy with
-  no new edge. Under (b) only the two lists above gain the new group.
+  entry-point groups (lines 130-136); `ARCH-04-1-ecosystem-boundaries` line 83 lists the hygiene providers. With
+  `q1` (a) no normative line changes: devkit-docs stays the owner, devkit-agt holds a checked read-side copy with no
+  new edge or entry-point group, and the parity test follows the existing devkit-docs dependency on devkit-agt.
 - `docs/development/reference/rules-library.md` line 69 describes destination parsing, which is unchanged.

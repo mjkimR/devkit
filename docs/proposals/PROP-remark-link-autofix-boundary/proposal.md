@@ -68,13 +68,15 @@ Evidence: `materials/20261210-remark-link-autofix-boundary-evidence.md` (scouts 
   rule contrasts authored changes with devkit commands, as `ADR-volatile-remark-store` does), so whoever commits the
   breaking change, person or agent, repairs the remark link by hand. Whole store: the predicate is `in_remark_store` (everything under `docs/remarks/` and
   `docs/packages/<name>/remarks/`), as for the document index and the handoff walk.
-- **D3 (Q1, predicate home)**: devkit_docs stays the owner of the remark-store location rule (`ARCH-05-2-components`,
-  `devkit_docs.features.remarks`); devkit-agt gains no package edge. Moving the rule into devkit-core or making
-  devkit-agt its owner conflicts with that ownership and with devkit-core's "generic primitives" scope, so neither is
-  an option. A typed `RULE-markdown-link` setting listing the store globs is out too: it is a third, user-editable
-  statement of the path rule. The remaining choice is the open question `q1` (`Direction tradeoff: predicate home`): (a) a devkit-agt copy of the path rule in the public `devkit_agt.features.rules.services.builtins`
-  module (`markdown_link`), pinned by a parity test in devkit-docs that imports it, or (b) a new entry-point group
-  that devkit-agt reads and devkit-docs fills with `in_remark_store`.
+- **D3 (Q1, predicate home; `q1` answered (a) by the user)**: devkit_docs stays the owner of the remark-store location
+  rule (`ARCH-05-2-components`, `devkit_docs.features.remarks`); devkit-agt gains no package edge. Moving the rule into
+  devkit-core or making devkit-agt its owner conflicts with that ownership and with devkit-core's "generic primitives"
+  scope, and a typed `RULE-markdown-link` setting listing the store globs is a third, user-editable statement of the
+  path rule, so all three are out. The `markdown_link` rule module in `devkit_agt.features.rules.services.builtins`
+  keeps its own copy of the path rule (everything under `docs/remarks/` and `docs/packages/<name>/remarks/`), and a
+  devkit-docs test (devkit-docs already depends on devkit-agt) compares it with `in_remark_store` over the root store,
+  a namespace store, both trailing-slash shapes and near-miss paths. No entry-point group is added and no architecture
+  document changes.
 - **D4 (from `moonshot`, adopted)**: Development pins the outcome with a byte-identity test run through the rule
   engine with fixing on: broken links in a root remark store and a namespace remark store, each with a unique-basename
   repair candidate (without one the fix skips them today too), stay byte-identical and are reported `fixable=False`,
@@ -89,18 +91,16 @@ Evidence: `materials/20261210-remark-link-autofix-boundary-evidence.md` (scouts 
 - `CAP-DOCS-volatile-remarks#authored-resolution` drops `[partial]` and its Limit sentence; the Out-of-Scope line on
   `RULE-markdown-link` and the `RULE-markdown-link` row of `docs/development/reference/rules.md` say the fix skips
   remark stores (`target-docs.md`).
-- Affected code: `packages/devkit/src/devkit_agt/features/rules/services/builtins/markdown_link/` (rule, `guide.md`,
-  tests) and, by `q1`, either a parity test under `packages/devkit-docs/tests/` or a new entry point in
-  `packages/devkit-docs/pyproject.toml` with its devkit-agt loader. `in_remark_store` in
+- Affected code: `packages/devkit/src/devkit_agt/features/rules/services/builtins/markdown_link/` (rule with the
+  path-rule copy, `guide.md`, tests) and a parity test under `packages/devkit-docs/tests/` (D3). `in_remark_store` in
   `packages/devkit-docs/src/devkit_docs/features/documents/repositories/index.py` keeps its definition.
 
 ### Risks
 
-- (a) keeps a second statement of the store path rule in devkit-agt; the parity test catches a drift only on the
-  cases it lists, so it pins the root store, a namespace store, both trailing-slash shapes and near-miss paths.
-  devkit-agt installed without devkit-docs also skips fixes under `docs/remarks/`, a path no other owner uses.
-- (b) adds a public entry-point group whose name `ARCH-05-2-components` keeps stable, and Development must define the
-  fix when a provider fails to load (proposed: report the load failure and skip no file, as without devkit-docs).
+- The devkit-agt copy is a second statement of the store path rule; the parity test catches a drift only on the cases
+  it lists, so it pins the root store, a namespace store, both trailing-slash shapes and near-miss paths. A layout
+  change edits both places, and the test fails until they match.
+- devkit-agt installed without devkit-docs also skips fixes under `docs/remarks/`, a path no other owner uses.
 
 ## 4. Lifecycle & Retirement Criteria
 
