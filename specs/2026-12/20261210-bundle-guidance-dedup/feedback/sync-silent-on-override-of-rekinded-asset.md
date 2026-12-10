@@ -8,7 +8,7 @@ target: packages/devkit-dist/src/devkit_dist/features/distribution/services/inst
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-10
 ---
 
@@ -44,3 +44,12 @@ created_at: 2026-12-10
 Before upgrade: receipt overrides {'team': {'snap': {'kind': 'instruction', 'relative_path': 'instructions/snap.md'}}}
 After upgrade sync: notices [], drift [], receipt overrides None, override list [], override file still present.
 ```
+
+## Disposition
+
+- **Disposition (resolved)**: `SPEC-dedup-feedback-fixes` makes every sync report an override record whose asset
+  moved to another path (as a kind change from instruction to playbook does) in the existing `OVERRIDE_ORPHANED`
+  warning, naming the change as `(<old kind> <old path> is now <new kind> <new path>)`; the record and its files stay,
+  sync never migrates them, `override list` marks the record `orphaned: true` and `override remove` deletes its files
+  (`CAP-DIST-workspace-ownership` §3 Reconciliation). Verified by
+  `packages/devkit-dist/tests/integration/features/distribution/test_override_orphaned.py` (AC-01 to AC-04).

@@ -32,7 +32,7 @@ repositories' runtime,
 `packages/devkit-starter` an example content package, `packages/devkit-catalog` opt-in content bundles,
 `packages/devkit-viewer` the local repository viewer (`devkit viewer serve`, with its Svelte frontend), `models/devkit-embed` the embedding model of the
 `search` extra of `devkit-dist` and `devkit-agt` (built by hand, outside the workspace), `examples/bundles/` further example bundles, `scripts/` the shell logic
-behind the justfile recipes, `guides/` the agent-facing installation guides, and `docs/` the Living Spec documentation; see
+behind the justfile recipes, `guides/` the agent-facing installation guides and, under `guides/bundles/`, human bundle usage guides, and `docs/` the Living Spec documentation; see
 `ARCH-05-1-containers`.
 
 Application packages place behavior in `features/<feature>/`, with transport adapters, use cases,

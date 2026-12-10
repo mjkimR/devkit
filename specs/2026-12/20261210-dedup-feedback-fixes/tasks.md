@@ -16,7 +16,7 @@ plan: PLAN-dedup-feedback-fixes
   - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/governance/usecases/document_summary.py`, `packages/devkit-docs/src/devkit_docs/features/governance/usecases/steering_documents.py`, `packages/devkit-docs/tests/integration/bundles/docs/test_rule_guide_ownership.py`, `docs/capabilities/governance/CAP-GOV-spec-rules.md`
   - _Requirements: AC-05_
   - **Verification**: `uv run pytest packages/devkit-docs/tests/integration/bundles/docs/test_rule_guide_ownership.py`
-- [ ] **Task 3**: Describe both kinds of guides in the root README, and resolve the source feedback (the unit directory holds the reconcile records)
+- [x] **Task 3**: Describe both kinds of guides in the root README, and resolve the source feedback (the unit directory holds the reconcile records)
   - **_Boundary**: `README.md`, `specs/2026-12/20261210-bundle-guidance-dedup/feedback/`, `specs/2026-12/20261210-dedup-feedback-fixes/`
   - _Requirements: AC-06, AC-07_
   - **Verification**: `uv run devkit rules check`

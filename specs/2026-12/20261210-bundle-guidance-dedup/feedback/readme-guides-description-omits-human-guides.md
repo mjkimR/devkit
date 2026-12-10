@@ -8,7 +8,7 @@ target: README.md
 origin: agent
 severity: noise
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-10
 ---
 
@@ -37,3 +37,8 @@ created_at: 2026-12-10
 ```text
 README.md: "guides/ ... the agent-facing installation guides"; guides/bundles/app-uiux-improve.md is a human usage guide.
 ```
+
+## Disposition
+
+- **Disposition (resolved)**: `SPEC-dedup-feedback-fixes` names the human bundle usage guides under
+  `guides/bundles/` beside the agent-facing installation guides in the root README repository map (AC-06).
