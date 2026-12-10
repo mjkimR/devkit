@@ -1,0 +1,58 @@
+---
+id: PADR-adaptive-check-tiers
+title: Tier adaptive verification by task, batch, gate and landing
+summary: For adaptive orchestration of many tasks, we run deterministic checks per returned task and the complete suite, combined review and document step once per batch, landing only green batches, to keep fan-in cheap, accepting later detection of cross-task failures.
+proposal: PROP-adaptive-orchestration-kernel
+status: draft
+created_at: 2026-12-10
+---
+
+# [PADR-adaptive-check-tiers] Tier adaptive verification by task, batch, gate and landing
+
+## 1. Context & Problem Statement
+
+An adaptive Host runs many tasks at once. Running the complete suite, end-to-end tests and an independent review per
+returned task makes fan-in serial and slow; deferring every check to the end lets scope and lint defects pile up and
+lets an out-of-boundary change reach the combined tree. `CAP-DLV-adaptive-development#truthful-verification` says how
+to report a check, not which check runs when. g-producer already runs slice, wave and checkpoint tiers, and SDD
+decided the same split in `ADR-wave-check-tiers`, whose declared-red ledger lives in `tasks.md`, a record adaptive
+development does not keep.
+
+## 2. Decision Drivers
+
+- Fan-in cost proportional to the task, not the repository.
+- The same guarantee at landing as a full run per task.
+- Record-free: no expected-failure ledger.
+- Domain bundles add checks to a tier without editing kernel text.
+
+## 3. Considered Options
+
+- Run everything per task: safe, serial and slow.
+- Defer every check to the end of the session: fast fan-in, but scope and lint defects reach the combined tree.
+- Tier checks by task, batch, gate and landing, landing only green batches (selected).
+- Also admit declared red batches as SDD does: needs a declaration record the approach does not keep.
+
+## 4. Decision Outcome
+
+Chosen: four tiers with green-only landing, because it keeps per-task fan-in cheap and lands with the full guarantee.
+
+- Each returned task passes the boundary audit, the task-tier checks whose paths match its changes and the rules check
+  on changed documents before it joins the batch. → `CAP-DLV-adaptive-development` the **Task check tier** draft (MUST).
+- Once per batch, on the combined tree, the Host runs the project's complete verification, the batch-tier checks,
+  one independent review of the combined diff, the document step and the current-context check.
+  → `CAP-DLV-adaptive-development` the **Batch check tier** draft (MUST).
+- A batch lands only when its batch tier passes; a failure becomes a bounded repair on the causing task's paths and a
+  rerun of the batch tier. → `CAP-DLV-adaptive-development` the **Green batch landing** draft (MUST).
+- Named gates run on demand, never per task. → `CAP-DLV-adaptive-development` the **Named gates** draft (MUST).
+- After landing, the existing post-landing verification applies (`ADR-post-merge-verification`).
+- A batch is the set of tasks that land together; its size is the Host's judgment.
+
+## 5. Consequences
+
+- Positive: per-task fan-in is a boundary audit plus scoped checks; the complete suite runs once per batch.
+- Negative: a cross-task failure surfaces at batch end, where repair costs one more batch-tier run.
+- Follow-up: none.
+
+## 6. Confirmation
+
+Bundle guidance tests pin the tier wording in the entry's references; restating rules as traced above.
