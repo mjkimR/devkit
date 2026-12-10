@@ -70,6 +70,28 @@
       ]
     },
     {
+      "bundle": "authoring",
+      "entrypoints": [
+        ".devkit/managed/authoring/playbooks/agent-guide-authoring/SKILL.md"
+      ],
+      "id": "agent-guide-authoring",
+      "kind": "playbook",
+      "paths": [
+        ".devkit/managed/authoring/playbooks/agent-guide-authoring/SKILL.md",
+        ".devkit/managed/authoring/playbooks/agent-guide-authoring/references/hosts.md"
+      ]
+    },
+    {
+      "bundle": "authoring",
+      "id": "agent-guide-size",
+      "kind": "rule",
+      "paths": [
+        ".devkit/managed/authoring/rules/agent_guide_size/guide.md",
+        ".devkit/managed/authoring/rules/agent_guide_size/rule.py",
+        ".devkit/managed/authoring/rules/agent_guide_size/tests/test_rule.py"
+      ]
+    },
+    {
       "bundle": "deep-research",
       "id": "deep-research",
       "kind": "skill",
@@ -1922,6 +1944,14 @@
       "mode": 420,
       "sha256": "e7a42f93d1ad709cf05f62cc2f3ebc8df8ffc22405d9a5cc6a52502acddc4a57"
     },
+    ".devkit/managed/authoring/playbooks/agent-guide-authoring/SKILL.md": {
+      "mode": 420,
+      "sha256": "6eaf8c15322e9a525353b4996ecadb170c30d43f4121c3e2cbb8729609c8cc21"
+    },
+    ".devkit/managed/authoring/playbooks/agent-guide-authoring/references/hosts.md": {
+      "mode": 420,
+      "sha256": "a2d19a5b0019f9c9a461103e117b8fc532e8ad76c2e3769041ee623a9750dd63"
+    },
     ".devkit/managed/authoring/playbooks/skill-authoring/SKILL.md": {
       "mode": 420,
       "sha256": "70e5142a4bcfbeb11ff93a25bd137388f360f6c66f37a4ac3ef58c5aa57764a5"
@@ -1945,6 +1975,18 @@
     ".devkit/managed/authoring/rules/agent_asset_wording/tests/test_rule.py": {
       "mode": 420,
       "sha256": "384c47b31f65d083deb1cf6a832a9c16f45c79ddf87d8286035379c23f7da115"
+    },
+    ".devkit/managed/authoring/rules/agent_guide_size/guide.md": {
+      "mode": 420,
+      "sha256": "f0197fadf419ad5d1a7496213908381ad3f2369d9e091321ccf3c6b1224d096f"
+    },
+    ".devkit/managed/authoring/rules/agent_guide_size/rule.py": {
+      "mode": 420,
+      "sha256": "f0f196e329dc0b4af69a52c52326dab03909dfe74e0863627098efeb797b0c9d"
+    },
+    ".devkit/managed/authoring/rules/agent_guide_size/tests/test_rule.py": {
+      "mode": 420,
+      "sha256": "9cfdbeca4fe7d155f89d08d61f0e51935495ac89e3ebb5d9f2e1ac919d33d754"
     },
     ".devkit/managed/authoring/rules/skill_document_size/guide.md": {
       "mode": 420,
@@ -2953,6 +2995,7 @@
         "python"
       ],
       "authoring": [
+        "agent-guide-authoring",
         "skill-authoring"
       ],
       "deep-research": [
