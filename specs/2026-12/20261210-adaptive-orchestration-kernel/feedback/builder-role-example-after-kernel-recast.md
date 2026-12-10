@@ -8,7 +8,7 @@ target: packages/devkit/src/devkit_agt/bundles/authoring/bundle/playbooks/skill-
 origin: agent
 severity: noise
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-10
 ---
 
@@ -43,3 +43,12 @@ skill-authoring/references/roles.md:21  "such as adaptive-dev's builder role"
 CAP-HARN-agent-guidance.md:201         "such as adaptive-dev's builder role"
 authoring test_bundle.py:85             assert_rule(text, "commit authority or worktree ownership", "builder", ...)
 ```
+
+## Disposition
+
+- **Disposition**: Resolved directly by `SPEC-adaptive-kernel-followups`. The authoring bundle's
+  `skill-authoring/references/roles.md` and `CAP-HARN-agent-guidance` name adaptive-dev's implementer role on the
+  `implementer` subagent as the child that holds commit authority; the authoring bundle test asserts that example and
+  the absence of `builder`.
+- **Verification**: `test_skill_local_roles_default_to_role_worker` fails before and passes after the change
+  (`envelopes/red-01.yaml`, `envelopes/green-01.yaml` of that spec) and its code review (`envelopes/review-01.yaml`).
