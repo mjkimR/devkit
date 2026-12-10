@@ -50,7 +50,7 @@ devkit workflow envelope new --unit <dir> --kind final-report --stage final-chan
 
 - If the final-report is the only pending file, commit it by [section 5](#5-explicit-single-envelope-commit).
 - Omit what Git, `reconcile.md` and the latest review envelope already hold; record assumptions the user should see with `--assume`.
-- Name in `--summary` each Development question the Host answered (`by: host` in the unit's `answer` envelopes); no gate request shows it to the user.
+- Name in `--summary` each question the Host answered (`by: host`) that no gate request showed the user: the Development ones and, when `plan-accept` passed under `auto`, the Planning ones.
 - Add each item `devkit docs list feedback --status open --where severity=critical` lists to the report presented to the user, one line each: `FB-<slug> → <target>`.
 
 ## 3. Integration result (after `spec-integrate`)

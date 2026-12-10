@@ -1328,7 +1328,7 @@
     },
     ".agents/skills/spec-review-proposal/SKILL.md": {
       "mode": 420,
-      "sha256": "1b7a768d18fd48145e3e101008a0b3b7bc126bd9e54a6f0cab91419a3295bb29"
+      "sha256": "959a51b3de9b774ea5ae914062559176b1a3a1504ba0176cad78814a41efdc09"
     },
     ".agents/skills/spec-review/SKILL.md": {
       "mode": 420,
@@ -1420,7 +1420,7 @@
     },
     ".agents/skills/spec/references/envelope.md": {
       "mode": 420,
-      "sha256": "34dd244bce53f0df88dbbbe2813e0fcca53d6bbe4c866b36d26309024c7aeaf2"
+      "sha256": "d67eed81288f89d2b10b0e46acc9a56c20242123059f2a67bc2ac6a926940312"
     },
     ".agents/skills/spec/references/feedback-retirement.md": {
       "mode": 420,
@@ -1468,7 +1468,7 @@
     },
     ".agents/skills/spec/references/worker-records.md": {
       "mode": 420,
-      "sha256": "a626e2292afb0752fef76f7924579f4c4da727924a1cfb7e8211258088035277"
+      "sha256": "1f29e3496d64f191678ab2fcbf3b14fa5fe5359ea431c13584d8d73f00cd90e5"
     },
     ".agents/skills/spec/references/worktree.md": {
       "mode": 420,
@@ -1680,7 +1680,7 @@
     },
     ".claude/skills/spec-review-proposal/SKILL.md": {
       "mode": 420,
-      "sha256": "1b7a768d18fd48145e3e101008a0b3b7bc126bd9e54a6f0cab91419a3295bb29"
+      "sha256": "959a51b3de9b774ea5ae914062559176b1a3a1504ba0176cad78814a41efdc09"
     },
     ".claude/skills/spec-review/SKILL.md": {
       "mode": 420,
@@ -1772,7 +1772,7 @@
     },
     ".claude/skills/spec/references/envelope.md": {
       "mode": 420,
-      "sha256": "34dd244bce53f0df88dbbbe2813e0fcca53d6bbe4c866b36d26309024c7aeaf2"
+      "sha256": "d67eed81288f89d2b10b0e46acc9a56c20242123059f2a67bc2ac6a926940312"
     },
     ".claude/skills/spec/references/feedback-retirement.md": {
       "mode": 420,
@@ -1820,7 +1820,7 @@
     },
     ".claude/skills/spec/references/worker-records.md": {
       "mode": 420,
-      "sha256": "a626e2292afb0752fef76f7924579f4c4da727924a1cfb7e8211258088035277"
+      "sha256": "1f29e3496d64f191678ab2fcbf3b14fa5fe5359ea431c13584d8d73f00cd90e5"
     },
     ".claude/skills/spec/references/worktree.md": {
       "mode": 420,
@@ -2596,7 +2596,7 @@
     },
     ".devkit/managed/spec/skills/spec-review-proposal/SKILL.md": {
       "mode": 420,
-      "sha256": "1b7a768d18fd48145e3e101008a0b3b7bc126bd9e54a6f0cab91419a3295bb29"
+      "sha256": "959a51b3de9b774ea5ae914062559176b1a3a1504ba0176cad78814a41efdc09"
     },
     ".devkit/managed/spec/skills/spec-review/SKILL.md": {
       "mode": 420,
@@ -2688,7 +2688,7 @@
     },
     ".devkit/managed/spec/skills/spec/references/envelope.md": {
       "mode": 420,
-      "sha256": "34dd244bce53f0df88dbbbe2813e0fcca53d6bbe4c866b36d26309024c7aeaf2"
+      "sha256": "d67eed81288f89d2b10b0e46acc9a56c20242123059f2a67bc2ac6a926940312"
     },
     ".devkit/managed/spec/skills/spec/references/feedback-retirement.md": {
       "mode": 420,
@@ -2736,7 +2736,7 @@
     },
     ".devkit/managed/spec/skills/spec/references/worker-records.md": {
       "mode": 420,
-      "sha256": "a626e2292afb0752fef76f7924579f4c4da727924a1cfb7e8211258088035277"
+      "sha256": "1f29e3496d64f191678ab2fcbf3b14fa5fe5359ea431c13584d8d73f00cd90e5"
     },
     ".devkit/managed/spec/skills/spec/references/worktree.md": {
       "mode": 420,

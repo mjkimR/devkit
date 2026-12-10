@@ -8,7 +8,7 @@ One run leaves one `worker` envelope holding its questions and its problem; anot
 
 Every run ends with exactly one, whether it completed, waits for answers or stopped on a problem. A worker writes its own; in `direct` mode you write it when you stop for the user or end the activity. A pause without a question or problem records `completed` with the pending step in its summary.
 
-In `direct` mode you keep only this envelope per run and an `answer` envelope for a recorded question (§2); write no other record a delegated worker returns.
+In `direct` mode this is your one `worker` envelope per run, with no exemption and no second one. Write an `answer` envelope only for a recorded question (§2), never for direction that answers none.
 
 ```bash
 devkit workflow envelope worker --unit <dir> --stage <stage> --summary "<what this run did>" \

@@ -99,7 +99,8 @@ Paths below are under `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/
 - **Given** `workflows/sdd-proposal.md` gate rules and `skills/spec/references/envelope.md` section 2
 - **When** the `plan-accept` request or the final change report is written
 - **Then** the request's "decisions made in this Planning" item marks each question the Host answered (`by: host`),
-  and the final change report names each Development question the Host answered
+  and the final change report names each question the Host answered that no gate request showed the user (the
+  Development ones and, when `plan-accept` passed under `auto`, the Planning ones)
 - **And** no workflow engine request field changes (`git diff --name-only` lists no file under
   `packages/devkit/src/`).
 
@@ -113,8 +114,8 @@ Paths below are under `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/
 ### [AC-06] Direct-mode records and the question `context` are stated once
 - **Given** `skills/spec/references/worker-records.md`
 - **When** section 1 is read
-- **Then** it states that a direct-mode Host keeps the one `worker` envelope per run, writes an `answer` envelope only
-  for a recorded question, and writes no other record a delegated worker returns
+- **Then** it states that a direct-mode Host keeps the one `worker` envelope per run with no exemption and writes an
+  `answer` envelope only for a recorded question, never for direction that answers none
 - **And** the questions bullet defines `context` as what the answer decides and what it rests on, briefly, for the
   Host that answers or restates it, and no longer says "for a reader who has not seen the work".
 
