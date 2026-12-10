@@ -25,7 +25,7 @@ plan: PLAN-adaptive-glob-scopes
     `packages/devkit-adaptive/tests/unit/features/extensions/`,
     `packages/devkit-adaptive/tests/integration/features/extensions/`,
     `packages/devkit-adaptive/tests/integration/features/boundary/test_audit.py`
-  - _Requirements: AC-04, AC-07_
+  - _Requirements: AC-04, AC-07, AC-09_
   - **Verification**: `uv run pytest packages/devkit-adaptive/tests/unit/features/extensions
     packages/devkit-adaptive/tests/integration/features/boundary/test_audit.py`
 - [x] **Task 1.4**: Fixture domain bundle and installed-consumer e2e cover a glob hub-only entry

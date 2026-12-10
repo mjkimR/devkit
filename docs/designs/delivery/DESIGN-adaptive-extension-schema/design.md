@@ -2,7 +2,7 @@
 id: DESIGN-adaptive-extension-schema
 title: "Adaptive extension schema and kernel state files"
 status: active
-summary: "Datasheet of the schema 1 adaptive extension file, the project table, path mapping, merge keys, kernel roles, check environment and the boundary and plan files the kernel commands write; behavior stays with the kernel capability."
+summary: "Datasheet of the schema 1 and 2 adaptive extension file, the project table, path mapping, merge keys, kernel roles, check environment and the boundary and plan files the kernel commands write; behavior stays with the kernel capability."
 area: delivery
 related_capabilities: [CAP-DLV-adaptive-kernel]
 entrypoints:
@@ -18,7 +18,7 @@ and the kernel commands leave records that a later command, another worktree or 
 formats needs one statement that authors, the resolver and check scripts agree on. The behavior that reads them is
 `CAP-DLV-adaptive-kernel`.
 
-## Extension file, schema 1
+## Extension file, schemas 1 and 2
 
 A bundle ships `adaptive/extension.toml` as an ordinary `document` asset (`CAP-DIST-manifest-spec`). It is UTF-8
 TOML. The resolver reads it through the deployed asset path of the installation receipt, so a project override under
@@ -26,7 +26,7 @@ TOML. The resolver reads it through the deployed asset path of the installation 
 
 | Key | Type | Meaning |
 | --- | --- | --- |
-| `schema` | integer, required | `1`; a missing or other value is `ADAPTIVE_EXTENSION_INVALID` and stops reading the file |
+| `schema` | integer, required | `1`, or `2` when `boundary.hub_only` holds a pattern; schema 2 is schema 1 plus those patterns, so a kernel that reads only schema 1 refuses the file by its version. A missing or other value is `ADAPTIVE_EXTENSION_INVALID` and stops reading the file |
 | `roles` | array of tables | One entry per role; two shapes below |
 | `roles[].id` | string, required | Matches `[a-z0-9][a-z0-9-]{0,39}`; unique across all sources and distinct from every kernel role ID |
 | `roles[].subagent` | string | Domain role: a `subagent` asset ID the same bundle ships |
@@ -38,7 +38,7 @@ TOML. The resolver reads it through the deployed asset path of the installation 
 | `gates.<name>.description` | string, optional | Free text |
 | `gates.<name>.roles` | array of strings | Role IDs from any source, the kernel included; an ID naming no role is `ADAPTIVE_EXTENSION_INVALID` |
 | `gates.<name>.checks` | array of tables | Check entries of the gate |
-| `boundary.hub_only` | array of strings | Project-relative entries only the Host edits: a literal path prefix, or a pattern when it holds `*`, `?` or `[` (see "Path patterns") |
+| `boundary.hub_only` | array of strings | Project-relative entries only the Host edits: a literal path prefix, or, under schema 2, a pattern when it holds `*`, `?` or `[` (see "Path patterns"); a pattern under schema 1 is `ADAPTIVE_EXTENSION_INVALID` |
 | `docs.ignore` | array of strings | Literal path prefixes never reported as uncovered; no glob character |
 | `entry.read` | array of strings | Bundle-source-relative documents the entry reads at start |
 | `entry.routes` | array of tables | `{when, read}` or `{when, skill}`; `when` is unique across sources, compared case-folded with whitespace collapsed |
@@ -75,7 +75,7 @@ dialect of the rule settings override `path` of `devkit rules`; any other entry 
 
 ### Project table
 
-`[tool.devkit-adaptive]` in `.devkit/config.toml` takes the same keys without `schema`. Its roles carry no `subagent`:
+`[tool.devkit-adaptive]` in `.devkit/config.toml` takes the same keys without `schema`, patterns in `boundary.hub_only` included. Its roles carry no `subagent`:
 each one `extends` a kernel role with a project-relative `file`. Every path in it is project-relative, and a `bundle:`
 element is invalid there. It adds one key:
 

@@ -11,6 +11,8 @@ spec: SPEC-adaptive-glob-scopes
   "only literal" to "literal for an entry without a glob character", and a new rule `Glob scope` states the pattern
   semantics; no ADR fixes literal-only scopes (`ADR-adaptive-extension-points` and `ADR-adaptive-kernel-recast` name
   the boundary records and the `boundary.hub_only` extension point, not the entry syntax), so no ADR is needed.
+  `ADR-adaptive-extension-points` does require a new extension schema version for a change of the published schema
+  1, so a bundle extension that uses a `boundary.hub_only` pattern declares `schema = 2`; schema 1 is unchanged.
 - `ARCH-05-2-components`: the shared dialect goes to the package-level technical helper
   `devkit_adaptive/utils/patterns.py`, which imports no feature; `boundary` and `extensions` both use it, so no new
   feature edge is added and `.devkit/architecture.toml` is unchanged. `devkit-adaptive` must not import `devkit_agt`
@@ -22,10 +24,10 @@ spec: SPEC-adaptive-glob-scopes
 
 | Component | Change |
 | --- | --- |
-| `devkit_adaptive/utils/patterns.py` (new) | The dialect: `is_pattern`, `validate`, `matches`, `covers`, `intersects` |
+| `devkit_adaptive/utils/patterns.py` (new) | The dialect: `is_pattern`, `validate`, `covers`, `intersects` |
 | `features/boundary/services/scope.py` | `normalize` accepts a valid pattern as written (trailing `/` dropped); `covered` and `overlapping` dispatch literal entries to the unchanged whole-segment prefix logic and any pattern to `utils.patterns` |
 | `features/boundary/models/record.py` | Writes schema 1 when every scope entry is literal, schema 2 when one is a pattern; reads both with the consistency check of `SPEC-adaptive-glob-scopes` AC-08 |
-| `features/extensions/models/schema.py` | `boundary.hub_only` entries: a pattern is validated and kept; a literal is normalized as today. Check `paths` and `docs.ignore` keep the literal-only `prefix` |
+| `features/extensions/models/schema.py` | Reads extension schema 1 and 2; `boundary.hub_only` entries: a pattern is validated and kept under schema 2 and in the project table, refused under schema 1; a literal is normalized as today. Check `paths` and `docs.ignore` keep the literal-only `prefix` |
 | `features/boundary/services/audit.py`, `usecases/check.py` | No code change: they call `covered` and `overlapping` |
 
 Audit (`outside-scope`, `hub-only`) uses `covered`; check uses `overlapping`; snapshot validates and records. `plan
@@ -41,7 +43,8 @@ The dialect is the rule settings override `path` dialect of `devkit rules` (`val
   (`*` any run, `?` one character, `[...]`/`[!...]` a class; case-sensitive; a leading `.` is not special).
 - Refused: an empty value, a leading `/`, a `\` or `:`, an empty, `.` or `..` segment, `**` inside a segment and, in
   addition to the rules dialect, an unclosed `[` (which `fnmatch` would read as a literal `[`).
-- `covers(pattern, path)`: `matches(pattern + "/**", path)`, so a pattern covers what it matches and everything below.
+- `covers(pattern, path)`: the rules segment matcher applied to `pattern + "/**"`, so a pattern covers what it
+  matches and everything below.
 - `intersects(a, b)`: whether some path is covered by both. Each side is a segment list ending in `**` (`.` is `**`
   alone; a literal prefix is its segments). A dynamic program over segment-index pairs treats `**` as zero or more
   segments; two ordinary segments intersect when some nonempty string without `/` matches both, decided by a product
@@ -68,7 +71,8 @@ pattern in it; no migration is needed because every existing record is schema 1 
 
 - Snapshot: an invalid pattern raises `ArgumentError` (`ARGUMENT_INVALID`, exit `2`) whose message names the entry and
   the reason; no record is written because validation precedes the write.
-- Extension: an invalid `boundary.hub_only` pattern is an `ADAPTIVE_EXTENSION_INVALID` finding at
+- Extension: a `boundary.hub_only` pattern in a schema 1 bundle extension is an `ADAPTIVE_EXTENSION_INVALID` finding
+  naming `schema = 2`; an invalid `boundary.hub_only` pattern is an `ADAPTIVE_EXTENSION_INVALID` finding at
   `boundary.hub_only[<i>]`; `boundary audit` then reports the refused extensions and skips the hub-only comparison, as
   today.
 - A pattern entry is not deduplicated against literal entries it subsumes; only identical strings collapse.
@@ -76,6 +80,7 @@ pattern in it; no migration is needed because every existing record is schema 1 
 
 ## 6. Verification & Test Plan
 
+- Integration: `tests/integration/features/extensions/test_validation.py` (AC-07, AC-09 through `extensions check`).
 - Unit: `tests/unit/utils/test_patterns.py` (validation table, matching, `**`, classes, overlap table of AC-05 both
   ways, equivalence with `fnmatch` for single segments), `tests/unit/features/boundary/test_scope.py`,
   `test_record.py` (schema 1/2 round trip, AC-08 refusals), `tests/unit/features/extensions/test_schema.py` (AC-04,

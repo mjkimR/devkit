@@ -76,7 +76,8 @@ matches a directory covers everything below it, as a literal prefix does.
   command exits `1` with `ADAPTIVE_BOUNDARY_VIOLATION`.
 
 ### [AC-04] A glob hub-only entry reports matching changes
-- **Given** an extension source declaring `boundary.hub_only = ["docs/materials/*/status.md"]` and a task scope `.`
+- **Given** a bundle extension declaring `schema = 2` and `boundary.hub_only = ["docs/materials/*/status.md"]`, and
+  a task scope `.`
 - **When** `devkit adaptive extensions check` runs, and the task changes `docs/materials/m1/status.md` and
   `docs/materials/m1/notes.md` before `boundary audit --task`
 - **Then** `extensions check` exits `0` with `result=pass`, `extensions show` prints the entry unchanged, and audit
@@ -97,7 +98,7 @@ matches a directory covers everything below it, as a literal prefix does.
 - **Then** it exits `2` with `ARGUMENT_INVALID` and a message naming the entry and the reason, and writes no record.
 
 ### [AC-07] An invalid hub-only pattern is an extension finding
-- **Given** an extension source declaring `boundary.hub_only = ["docs/**x"]`
+- **Given** a bundle extension declaring `schema = 2` and `boundary.hub_only = ["docs/**x"]`
 - **When** `devkit adaptive extensions check` runs
 - **Then** it exits `1` with an `ADAPTIVE_EXTENSION_INVALID` finding at `boundary.hub_only[0]` naming the reason.
 
@@ -108,6 +109,13 @@ matches a directory covers everything below it, as a literal prefix does.
   record whose scope holds a glob character, a schema 2 record without a pattern and a record of any other schema
   are each warned `ADAPTIVE_BOUNDARY_RECORD_INVALID` and skipped.
 
+### [AC-09] A pattern needs extension schema 2
+- **Given** a bundle extension declaring `schema = 1` and `boundary.hub_only = ["docs/*/status.md"]`
+- **When** `devkit adaptive extensions check` runs
+- **Then** it exits `1` with an `ADAPTIVE_EXTENSION_INVALID` finding at `boundary.hub_only[0]` saying the pattern
+  needs `schema = 2`; the same entry in the project table `[tool.devkit-adaptive.boundary]`, which has no `schema`, is
+  accepted.
+
 ## 5. Assumptions
 
 - The `path` of a rule settings override of `devkit rules` is the dialect devkit already uses for
@@ -117,5 +125,8 @@ matches a directory covers everything below it, as a literal prefix does.
   pattern because a pattern is never normalized lexically.
 - Invalid patterns reuse the existing code of each input (`ARGUMENT_INVALID`, `ADAPTIVE_EXTENSION_INVALID`), whose
   message names the entry and the reason; a new code would add no information.
+- `ADR-adaptive-extension-points` makes extension schema 1 a published contract whose change needs a new schema
+  version, so a bundle extension with a `boundary.hub_only` pattern declares `schema = 2` (schema 1 plus patterns),
+  as a boundary record holding a pattern is schema 2; a kernel that reads only schema 1 then refuses it by version.
 - Changing `CAP-DLV-adaptive-kernel#literal-scope` from "only literal" to "literal when no glob character" evolves the
   capability's own contract under this approved spec; no ADR fixes literal-only scopes, so no ADR is required.

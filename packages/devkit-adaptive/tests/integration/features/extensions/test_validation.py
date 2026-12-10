@@ -55,13 +55,16 @@ read = ["references/absent.md"]
 when = "missing route document"
 read = "references/route-absent.md"
 
+[boundary]
+hub_only = ["docs/*/status.md"]
+
 [unknown_section]
 value = 1
 """
 
 
 def test_check_reports_every_invalid_item_in_one_run(make_project, run, write_source, subagent):
-    bad_schema = write_source("bad-schema", 'schema = 2\n[[roles]]\nid = "x"\n')
+    bad_schema = write_source("bad-schema", 'schema = 3\n[[roles]]\nid = "x"\n')
     bad_items = write_source(
         "bad-items",
         BAD_ITEMS,
@@ -76,7 +79,7 @@ def test_check_reports_every_invalid_item_in_one_run(make_project, run, write_so
     assert {error["code"] for error in document["errors"]} == {"ADAPTIVE_EXTENSION_INVALID"}
     messages = [error["message"] for error in document["errors"]]
     expected = [
-        "bad-schema: schema: unknown schema 2",
+        "bad-schema: schema: unknown schema 3",
         "bad-items: roles (missing-file-overlay).file: referenced document roles/absent.md is missing",
         "bad-items: roles[1] (builder-overlay).extends: 'builder' is not a kernel role",
         "bad-items: roles (ghost-critic).subagent: ghost is not a subagent asset of bundle bad-items",
@@ -88,6 +91,7 @@ def test_check_reports_every_invalid_item_in_one_run(make_project, run, write_so
         "bad-items: gates.review.checks[0] (gate-no-argv): argv is required",
         "bad-items: entry.read: referenced document references/absent.md is missing",
         "bad-items: entry.routes (missing route document).read: referenced document references/route-absent.md",
+        "bad-items: boundary.hub_only[0]: docs/*/status.md: a pattern needs schema = 2",
         "bad-items: top level: unknown keys unknown_section",
         "bad-items: gates.review.roles: nobody names no role",
         "project: top level: unknown keys schema",
@@ -107,6 +111,17 @@ def test_check_reports_every_invalid_item_in_one_run(make_project, run, write_so
     refused = run("show", "-w", str(project.root), expected=1).document
     assert "roles" not in refused
     assert [error["message"] for error in refused["errors"]] == messages
+
+
+@pytest.mark.contract("CAP-DLV-adaptive-kernel#extension-validation", "CAP-DLV-adaptive-kernel#glob-scope")
+def test_an_invalid_hub_only_pattern_fails_the_check(make_project, run, write_source):
+    source = write_source("bad-pattern", 'schema = 2\n[boundary]\nhub_only = ["docs/**x", "docs/*/status.md"]\n')
+    project = make_project(source, fixture=False)
+    document = run("check", "-w", str(project.root), expected=1).document
+    assert document["result"] == "fail"
+    assert [(error["code"], error["message"]) for error in document["errors"]] == [
+        ("ADAPTIVE_EXTENSION_INVALID", "bad-pattern: boundary.hub_only[0]: docs/**x: ** must be a whole segment")
+    ]
 
 
 def test_valid_project_exits_zero(make_project, run):

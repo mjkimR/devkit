@@ -1,4 +1,4 @@
-"""Adaptive extension schema 1: the kernel role constant, the resolved model and the parser of one source.
+"""Adaptive extension schemas 1 and 2: the kernel role constant, the resolved model and the parser of one source.
 
 A source is one selected bundle's ``adaptive/extension.toml`` or the project's ``[tool.devkit-adaptive]`` table of
 ``.devkit/config.toml``. ``parse`` reads one source's data into a ``Contribution`` whose paths are still as written
@@ -21,6 +21,10 @@ from devkit_adaptive.base.errors import ExtensionInvalid
 from devkit_adaptive.utils import patterns
 
 SCHEMA = 1
+# Schema 2 is schema 1 plus pattern entries in ``boundary.hub_only`` (CAP-DLV-adaptive-kernel ``glob-scope``), so a
+# kernel that reads only schema 1 refuses such a source by its version instead of by a pattern it cannot read.
+PATTERN_SCHEMA = 2
+SCHEMAS = (SCHEMA, PATTERN_SCHEMA)
 KERNEL_SOURCE = "kernel"
 PROJECT_SOURCE = "project"
 KERNEL_BUNDLE = "adaptive-dev"
@@ -272,6 +276,8 @@ class _Parser:
         self.source = source
         self.project = source.kind == "project"
         self.findings: list[AdvisoryError] = []
+        # The project table has no schema; it is read only by the project's own kernel, so it may hold patterns.
+        self.patterns = self.project
 
     def bad(self, where: str, problem: str) -> None:
         self.findings.append(
@@ -349,6 +355,11 @@ class _Parser:
         """A literal prefix normalized as ``prefix`` does, or a valid pattern without its trailing ``/``."""
         if not patterns.is_pattern(value):
             return self.prefix(value, where)
+        if not self.patterns:
+            self.bad(
+                where, f"{value}: a pattern needs schema = {PATTERN_SCHEMA}; schema {SCHEMA} takes literal prefixes"
+            )
+            return None
         try:
             return patterns.validate(value)
         except ValueError as exc:
@@ -492,11 +503,12 @@ class _Parser:
         if not self.project:
             schema = data.get("schema")
             if "schema" not in data:
-                self.bad("schema", f"schema is required; this kernel reads schema {SCHEMA}")
+                self.bad("schema", f"schema is required; this kernel reads schema {SCHEMA} or {PATTERN_SCHEMA}")
                 return Contribution()
-            if isinstance(schema, bool) or schema != SCHEMA:
-                self.bad("schema", f"unknown schema {schema!r}; this kernel reads schema {SCHEMA}")
+            if isinstance(schema, bool) or schema not in SCHEMAS:
+                self.bad("schema", f"unknown schema {schema!r}; this kernel reads schema {SCHEMA} or {PATTERN_SCHEMA}")
                 return Contribution()
+            self.patterns = schema == PATTERN_SCHEMA
         sections = {
             key: self.table(data[key], key, keys) or {}
             for key, keys in _SECTIONS.items()
@@ -560,9 +572,10 @@ class _Parser:
 
 
 def parse(data: Mapping[str, Any], source: Source) -> tuple[Contribution, list[AdvisoryError]]:
-    """Read one source's schema 1 data; return what it declares (paths as written) and every invalid item.
+    """Read one source's schema 1 or 2 data; return what it declares (paths as written) and every invalid item.
 
-    A bundle source must declare ``schema = 1`` (any other value stops reading that source); the project table takes
+    A bundle source must declare ``schema = 1`` or ``schema = 2`` (any other value stops reading that source), and only
+    schema 2 accepts a pattern in ``boundary.hub_only``; the project table takes
     the same keys except ``schema``, accepts only overlay roles and no ``bundle:`` element, and adds ``disable``.
     """
     parser = _Parser(source)

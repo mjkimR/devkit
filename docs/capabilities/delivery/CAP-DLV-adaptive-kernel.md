@@ -191,6 +191,8 @@ Codes of other packages pass through unchanged, among them `ARGUMENT_INVALID` an
 - A changed submodule counts as its one path.
 - A selected bundle without an extension contributes nothing; a missing receipt without `--bundle` resolves only the
   project configuration; a missing `[tool.devkit-adaptive]` table is empty.
-- An extension whose `schema` is missing or not `1` reports that one item; its other entries are not read.
+- An extension whose `schema` is missing or not `1` or `2` reports that one item; its other entries are not read.
+  A `boundary.hub_only` pattern needs `schema = 2` in a bundle extension (the project table has no `schema`); under
+  `schema = 1` it is `ADAPTIVE_EXTENSION_INVALID`.
 - `plan --bundle <dir> --paths` without `-w` reads no document index: a batch plan lists no owners and reports as
   uncovered every changed path no `docs.ignore` prefix covers.

@@ -66,13 +66,13 @@ def test_fixture_extension_parses_without_findings():
 @pytest.mark.parametrize(
     ("data", "expected"),
     [
-        ({}, "domain: schema: schema is required; this kernel reads schema 1"),
-        ({"schema": 2, "roles": "ignored"}, "domain: schema: unknown schema 2; this kernel reads schema 1"),
-        ({"schema": True}, "domain: schema: unknown schema True; this kernel reads schema 1"),
-        ({"schema": "1"}, "domain: schema: unknown schema '1'; this kernel reads schema 1"),
+        ({}, "domain: schema: schema is required; this kernel reads schema 1 or 2"),
+        ({"schema": 3, "roles": "ignored"}, "domain: schema: unknown schema 3; this kernel reads schema 1 or 2"),
+        ({"schema": True}, "domain: schema: unknown schema True; this kernel reads schema 1 or 2"),
+        ({"schema": "1"}, "domain: schema: unknown schema '1'; this kernel reads schema 1 or 2"),
     ],
 )
-def test_schema_must_be_one_and_stops_the_source(data, expected):
+def test_schema_must_be_one_or_two_and_stops_the_source(data, expected):
     assert messages(data) == [expected]
 
 
@@ -106,8 +106,10 @@ def test_schema_must_be_one_and_stops_the_source(data, expected):
         ({"entry": {"routes": [{"when": "", "skill": "s"}]}}, "entry.routes[0].when: expected a nonempty one-line"),
         ({"entry": {"read": ["bundle:a.md"]}}, "document paths are written without bundle:"),
         ({"current_context": {"headings": ["two\nlines"]}}, "expected a nonempty one-line string"),
-        ({"boundary": {"hub_only": ["docs/**x"]}}, "boundary.hub_only[0]: docs/**x: ** must be a whole segment"),
-        ({"boundary": {"hub_only": ["docs/[ab"]}}, "boundary.hub_only[0]: docs/[ab: a [ character class"),
+        (
+            {"boundary": {"hub_only": ["docs/*/status.md"]}},
+            "boundary.hub_only[0]: docs/*/status.md: a pattern needs schema = 2",
+        ),
         ({"docs": {"ignore": ["assets/*"]}}, "glob characters"),
         ({"docs": {"ignore": "assets/"}}, "docs.ignore: expected a nonempty array"),
         ({"disable": ["x"]}, "top level: unknown keys disable"),
@@ -151,10 +153,30 @@ def test_prefixes_are_normalized_and_deduplicated():
 
 @pytest.mark.contract("CAP-DLV-adaptive-kernel#glob-scope")
 def test_hub_only_keeps_patterns_beside_normalized_prefixes():
-    data = {"schema": 1, "boundary": {"hub_only": ["docs/materials/*/status.md", "uv.lock/", "**/*.lock/", "*.lock"]}}
+    data = {"schema": 2, "boundary": {"hub_only": ["docs/materials/*/status.md", "uv.lock/", "**/*.lock/", "*.lock"]}}
     contribution, findings = parse(data, BUNDLE)
     assert findings == []
     assert contribution.hub_only == ("docs/materials/*/status.md", "uv.lock", "**/*.lock", "*.lock")
+
+
+@pytest.mark.contract("CAP-DLV-adaptive-kernel#glob-scope")
+@pytest.mark.parametrize(
+    ("entry", "expected"),
+    [
+        ("docs/**x", "boundary.hub_only[0]: docs/**x: ** must be a whole segment"),
+        ("docs/[ab", "boundary.hub_only[0]: docs/[ab: a [ character class"),
+        ("/docs/*", "boundary.hub_only[0]: /docs/*: a pattern is relative"),
+    ],
+)
+def test_an_invalid_hub_only_pattern_is_refused_under_schema_2(entry, expected):
+    found = messages({"schema": 2, "boundary": {"hub_only": [entry]}})
+    assert len(found) == 1 and expected in found[0], found
+
+
+def test_the_project_table_accepts_hub_only_patterns():
+    contribution, findings = parse({"boundary": {"hub_only": ["docs/*/status.md"]}}, PROJECT)
+    assert findings == []
+    assert contribution.hub_only == ("docs/*/status.md",)
 
 
 def test_findings_name_the_source_file():

@@ -1,5 +1,6 @@
-# Fixture domain extension of the adaptive-dev kernel. Every schema 1 field is used at least once.
-schema = 1
+# Fixture domain extension of the adaptive-dev kernel. Every schema field is used at least once; schema 2 for the
+# pattern in boundary.hub_only.
+schema = 2
 
 # Domain roles on this bundle's own subagent assets.
 [[roles]]
