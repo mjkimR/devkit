@@ -1,0 +1,113 @@
+kind: worker
+stage: direction-handoff
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-10T11:28:15.171514Z'
+status: needs_input
+summary: 'Planning turn 1 (high): status reviewing; evidence rechecked with recorded scripts (most draft numbers corrected; 444k/1.35:1 not reproducible); B narrowed to commit cadence (envelope command opt-in, combined commits already default; no CLI change, ADR-explicit-envelope-commits stays); A reach measured (2-9 of 70 small merges; 13 small merges already session-eligible); 3 scouts, moonshot (divergences 12, raised 5, adopted 1+pending), Host-relayed alternatives classified; challenger rounds 1-3 (open: r1 #4 -> q4, #5 rule drafts next turn, #7 -> q1, #9 -> q5). target-docs.md rule drafts and PADRs wait for the answers.'
+findings: []
+checks: {}
+diff_scope:
+  base: ''
+  head: d386c6ae0cc7f2acdf8c5635b67d9aa518464352
+questions:
+- id: q1
+  title: 'Scope: which parts land'
+  prompt: Which parts should this proposal deliver?
+  context: 'Evidence: B (commit cadence) reaches every Unit (median 7 record-only commits per Unit, expected 4-6 after). A reaches 2-9 of the 70 small spec merges; 13 of those 70 changed no Living Spec and were already session-eligible, so routing guidance is a cheaper lever. A costs a PADR superseding clauses of ADR-delivery-classification and ADR-blueprint-held-direction plus about ten restatements. Carries challenger-01 finding 7 (Decision needed).'
+  options:
+  - id: a
+    description: B plus routing guidance (a change with no Living Spec delta and no open choice is a session); A goes to a follow-up draft, taken up if small one-rule Units keep appearing after landing
+    recommended: true
+  - id: b
+    description: 'A plus B plus routing guidance: the full design; highest reach, medium cost, two PADRs'
+    recommended: false
+  - id: c
+    description: B only
+    recommended: false
+  - id: d
+    description: A only (keeps the stage-boundary cadence that every Unit pays)
+    recommended: false
+  allow_note: true
+- id: q2
+  title: 'A: who judges the one-delta criterion'
+  prompt: If A is in scope, who judges 'exactly one contract delta, no new acceptance criterion', and how is it recorded?
+  context: Depth is chosen at intake before a diff exists; only the Host raises depth today. A diff classifier (Host-relayed alternative D) cannot run at intake and a session leaves no marker for a later check. Not used if A is out of scope (q1 a or c).
+  options:
+  - id: a
+    description: The Host judges at classification; the session final report or PR body names the rule ID, why it stayed a session and the review's confirmation; a reviewer finding raises the depth through depth_escalation, upward only
+    recommended: true
+  - id: b
+    description: As a, plus a new CLI check that counts changed capability rule IDs in a session diff (deterministic, but a new command and still blind to acceptance criteria)
+    recommended: false
+  allow_note: true
+- id: q3
+  title: 'A: review of the Living Spec edit'
+  prompt: If A is in scope, how does a session confirm the rule edit without reconcile.md?
+  context: Rule 15 requires a separate reconcile-reviewer at medium and high on the Unit path; a session starts only a code-reviewer and nothing checks the Living Spec today. ARCH-04-2-delivery-policy §1.3 forbids waiving reconcile verification at low effort. Not used if A is out of scope.
+  options:
+  - id: a
+    description: 'An independent code-reviewer pass is required for an A session at every effort, its brief also covering the reconcile-reviewer items scoped to the one rule; the report gives a reason for each unaffected item. Cost: one subagent call even at low'
+    recommended: true
+  - id: b
+    description: A separate reconcile-reviewer beside the code-reviewer, as on the Unit path (Rule 15 literally; two subagent calls)
+    recommended: false
+  - id: c
+    description: Follow the effort table (self-review at low); cheapest, but a Living Spec change escapes independent verification at low
+    recommended: false
+  allow_note: true
+- id: q4
+  title: 'A: [planned] rule as the one delta'
+  prompt: If A is in scope, may a session remove one rule's [planned] marker (implement it) as its one contract delta?
+  context: Rule 13 and ADR-blueprint-held-direction item 3 raise marker removal to spec today. Implementing a small planned rule is a common small change. Carries challenger-01 finding 4. Not used if A is out of scope.
+  options:
+  - id: a
+    description: 'Yes: removing one rule''s marker, with no other rule change, is the one delta; the PADR supersedes that clause too'
+    recommended: true
+  - id: b
+    description: 'No: marker removal still raises to spec; the PADR leaves that clause in force'
+    recommended: false
+  allow_note: true
+- id: q5
+  title: 'B: commit after reviewer returns'
+  prompt: Should B keep a commit point after each independent reviewer return, or batch records for the whole actor turn?
+  context: workflow next reads envelopes from disk, so resume is unaffected; but a worker that dies loses uncommitted records, and spec-delegate never commits a failed worker's dirty paths, so reviewer runs would repeat. Carries challenger-01 finding 9 (Decision needed).
+  options:
+  - id: a
+    description: Keep a commit after each reviewer return (review, reconcile-check); about one more commit per review round, reviewer work never lost
+    recommended: true
+  - id: b
+    description: Batch the whole turn; fewest commits, a dead worker repeats its reviews
+    recommended: false
+  allow_note: true
+- id: q6
+  title: Merge plan.md and tasks.md
+  prompt: Keep the draft's plan.md/tasks.md merge for small Units?
+  context: Rule 18 already makes spec, plan and tasks one commit (408 such commits), so a merge saves one file and no commit, while it changes the specify exit checks, the RULE-task-coverage file filter, spec_lifecycle, handoff skeletons and the constitution.
+  options:
+  - id: a
+    description: Drop it
+    recommended: true
+  - id: b
+    description: Keep it in this proposal (adds a wave and an ADR)
+    recommended: false
+  - id: c
+    description: Move it to a follow-up draft proposal
+    recommended: false
+  allow_note: true
+- id: q7
+  title: Larger alternatives and follow-ups
+  prompt: Should any of the larger alternatives enter this scope or become follow-up drafts?
+  context: Moonshot M1/B1-B4 and the Host-relayed single UNIT.md and ephemeral records move records off main or into one file; they are blocked by the constitution's rule that a completed spec stays in place as history, by the specify exit checks, and by origin being pushed manually (off-branch refs are lost unless pushed). Contracts-as-tests builds on existing rule IDs and the traceability_link rule; a shadow run against recent reconcile.md files would test it. None fits this proposal's size.
+  options:
+  - id: a
+    description: None in scope; write one follow-up draft proposal for a contracts-as-tests shadow-run pilot
+    recommended: true
+  - id: b
+    description: None in scope; follow-up drafts for both the pilot and a single-file or off-main record model
+    recommended: false
+  - id: c
+    description: None in scope and no follow-up drafts
+    recommended: false
+  allow_note: true
+activity_effort: high
