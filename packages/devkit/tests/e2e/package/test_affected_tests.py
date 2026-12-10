@@ -847,7 +847,7 @@ def test_a_delivery_capability_selects_the_guidance_test_that_reads_it(affected:
         ),
         (
             "packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/AGENTS.md.jinja",
-            "packages/devkit-docs/tests/integration/bundles/docs/test_distribution.py",
+            "packages/devkit-spec/tests/integration/bundles/spec/test_lifecycle_history_guidance.py",
         ),
         (
             "packages/devkit-catalog/src/devkit_catalog/maintenance/bundle/playbooks/weekly-report.md",
