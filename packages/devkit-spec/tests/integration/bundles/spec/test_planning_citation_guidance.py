@@ -156,7 +156,8 @@ def test_only_the_user_answers_a_direction_tradeoff_question() -> None:
         answers,
         "only the user answers a question titled `direction tradeoff:`",
         "`by: user`",
-        "except the `choice: null` closure of a return to backlog for decomposition",
+        "except the `choice: null` closures of a return to backlog for decomposition",
+        "of a question a re-plan supersedes (`by: host`)",
         "holds `plan-accept`",
         'also under `plan-accept = "auto"`',
     )
