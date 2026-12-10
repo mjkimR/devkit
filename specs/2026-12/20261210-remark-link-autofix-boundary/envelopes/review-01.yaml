@@ -1,0 +1,14 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T01:04:50.262147Z'
+status: completed
+summary: 'Low-effort self-review of main..HEAD: AC-01/AC-02 by the engine test test_the_fix_leaves_remark_store_files_byte_identical (Red before the fix) and test_a_remark_link_without_a_candidate_names_the_hand_edit; AC-03 by the symlinked-directory and case-variant tests (the latter ran on this case-insensitive file system); AC-04 by test_remark_store_parity.py (13 cases); AC-05 by devkit docs show and rules check. No boundary extension, no non-goal implemented. The rule imports the same-feature private helper services.targets._on_disk for the on-disk spelling (plan section 2).'
+findings: []
+checks:
+  tests: PASS just test-affected mode=partial 5656 passed
+  lint: PASS devkit rules check --ci --base main; ruff check/format; pyright 0 errors
+diff_scope:
+  base: 2aa2d30bdc21bd65f5d28b528d06c2c804fbcb63
+  head: be5e8a21197ff9b9dc32506c93d5fd7d68c91488
