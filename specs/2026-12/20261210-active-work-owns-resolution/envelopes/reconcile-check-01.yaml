@@ -1,0 +1,16 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-09T23:21:41.992191Z'
+status: completed
+summary: 'Self-verified at medium: CAP-DLV-proposal-planning#active-proposals agrees with _owned and _proposal_paths; FB-active-work-drops-docs-root-relative-owns resolved; ADR-blockers-overlay wording deferred to FB-blockers-overlay-owns-risk-stale'
+findings: []
+assumptions:
+- 'reconcile-reviewer skipped at medium: every affected contract (CAP-DLV-proposal-planning rule 19) identified, agreement with the diff shown in reconcile.md, change confined to one package (devkit-spec scope feature) and one capability area (delivery), not open to interpretation (user-settled resolution order)'
+checks:
+  reconcile: PASS reconcile.md resolved; one modified target; design/domain/operations none with bounded reasons
+  lint: PASS devkit rules check --ci --base da6b9ca4e errors=0
+diff_scope:
+  base: da6b9ca4ea468278aad74fcdfdb7b2858da6751f
+  head: 6864e0c6ab4b58e29c1712e679b115d79bfc7d51
