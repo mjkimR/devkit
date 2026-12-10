@@ -8,7 +8,7 @@ target: .devkit/managed/spec/skills/spec/references/planning.md
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-10
 ---
 
@@ -34,3 +34,8 @@ created_at: 2026-12-10
 PROP-remark-link-autofix-boundary envelopes/challenger-01.yaml finding 5: the rule draft lacks [planned] and equals
 the current rule once the marker and Limit go (capability-writing.md:39-47).
 ```
+
+## Disposition
+
+- **Disposition**: `capability-writing` (Planned and Partial Rules) now states that a change which only lifts a
+  `[partial]` limit writes no planned rule and removes the marker and its limit sentence when it lands.
