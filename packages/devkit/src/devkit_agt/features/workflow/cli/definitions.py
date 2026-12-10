@@ -1,4 +1,4 @@
-"""``checks`` and ``validate``."""
+"""``validate``."""
 
 from __future__ import annotations
 
@@ -18,25 +18,7 @@ from devkit_dist.adapters.cli import (
 )
 
 from devkit_agt.features.workflow.cli.app import WORKSPACE, cli, workspace
-from devkit_agt.features.workflow.cli.render import quote
-from devkit_agt.features.workflow.usecases.operations import ListChecksUseCase, ValidateWorkflowsUseCase
-
-
-@cli.command(name="checks", hidden=True)
-@WORKSPACE
-@FORMAT_OPTION
-@boundary
-def checks_cmd(workspace_root: str | None, output_format: str) -> None:
-    """List registered check names, classes and parameters."""
-    ws = workspace(workspace_root)
-    entries = ListChecksUseCase(ws).execute()
-    if is_json(output_format):
-        echo_json({"checks": [c.to_dict() for c in entries]})
-        return
-    for c in entries:
-        params = f"({' '.join(c.params)})" if c.params else ""
-        alias = f" alias={c.alias}" if c.alias else ""
-        click.echo(f"[CHECK: {c.name}{params} class={c.class_.value}{alias} description={quote(c.description)}]")
+from devkit_agt.features.workflow.usecases.operations import ValidateWorkflowsUseCase
 
 
 @cli.command(name="validate", hidden=True)

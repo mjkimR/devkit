@@ -6,7 +6,7 @@ import pytest
 from devkit_agt.features.rules import ChangeSpan, Phase, RuleContext, Severity, Violation
 from devkit_agt.features.rules.models.phases import remaining_by_rule
 from devkit_agt.features.rules.services.builtins import BaseRule
-from devkit_agt.features.rules.services.changes import excerpts, file_change
+from devkit_agt.features.rules.services.changes import file_change
 from devkit_agt.features.rules.services.evaluator import evaluate_rules
 
 
@@ -49,13 +49,3 @@ def test_change_rules_are_omitted_in_hygiene_and_reject_bad_policy() -> None:
     assert run.ok and not run.errors
     bad = evaluate_rules(RuleContext(Path("/virtual"), phase_overrides={rule.id: Phase.HYGIENE}), [rule])
     assert any(e.code == "RULES_POLICY_INVALID" for e in bad.errors)
-
-
-@pytest.mark.contract("CAP-GOV-rules-engine#bounded-excerpts")
-def test_excerpt_limits_are_utf8_byte_bounded() -> None:
-    change = file_change("a.py", b"", ("가" * 500 + "\n").encode() * 30, mode="working", base="tree", status="added")
-    hunks, omitted = excerpts(change)
-    assert len(hunks) == 1
-    shown = sum(len(h[key].encode()) for h in hunks for key in ("before_text", "after_text"))
-    assert shown <= 8192 and omitted["bytes"] + shown == len(change.after.encode())
-    assert omitted["lines"] > 0

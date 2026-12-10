@@ -116,8 +116,8 @@ def test_assignment_guidance_records_verifies_and_resumes_without_install_condit
         delegation,
         "assignment new",
         "--governing",
-        "assignment return",
-        "assignment verify",
+        "assignment verify <id> --status",
+        "--check <name>=<outcome>",
         "result=fail",
         "assignment close",
         "cannot record",
@@ -128,9 +128,12 @@ def test_assignment_guidance_records_verifies_and_resumes_without_install_condit
         "assignment list",
         "open",
         "interrupted",
-        "assignment show",
+        "assignment list --format json",
+        "assignment verify <id> --status",
         "ledger",
     )
+    for path in SKILL.glob("references/*.md"):
+        assert "assignment show" not in path.read_text() and "assignment return" not in path.read_text(), path
     orchestration = (SKILL / "references/orchestration.md").read_text()
     assert "without assuming a harness is installed" not in orchestration
     assert_rule(orchestration, "uv run devkit worktree", "documented Git procedure")

@@ -17,7 +17,7 @@ created_at: 2026-10-17
 
 ## 1. Commands
 
-The default group help focuses on operating existing units. Authoring commands `new`, `bind`, `checks` and `validate` remain callable with their own `--help` but are hidden from the group help. `envelope new` is listed in `devkit workflow envelope --help`: it is the only writer of envelope kinds without a command of their own.
+The default group help focuses on operating existing units. Authoring commands `new`, `bind` and `validate` remain callable with their own `--help` but are hidden from the group help. `envelope new` is listed in `devkit workflow envelope --help`: it is the only writer of envelope kinds without a command of their own.
 
 ```bash
 devkit workflow new <slug> [--workflow ID] [--date YYYY-MM-DD] [--status S]   # create a unit from the layout template and bind it
@@ -29,7 +29,6 @@ devkit workflow answer --unit DIR [--anchor FILE] --request ID --action accept|d
 devkit workflow return --unit DIR [--anchor FILE] --to STAGE [--note TEXT] [--by NAME] [--given NAME]... [--no-lint] [--format text|json]  # go back; later approvals are asked again
 devkit workflow show <ID|PATH> [--format text|json]              # a definition's stages and next candidates
 devkit workflow show --unit DIR [--anchor FILE] [--format text|json]  # the unit's bound definition plus [BINDING: workflow=...]
-devkit workflow checks [--format text|json]                      # registered check names, classes and parameters (plugins included)
 devkit workflow validate [PATH]... [--format text|json]          # validate definitions (default: both sources, plus roles and shared stages)
 devkit workflow list [--status S]... [--exclude-status S]... [--format text|json]  # discovered units across every layout
 # COMMON: --unit DIR [--anchor FILE] [--stage ID] [--summary TEXT] [--assume TEXT]... [--unverified TEXT]...
@@ -233,7 +232,6 @@ The other commands print, in text:
 | `bind` | `[BOUND: <id>]`. |
 | `list` | One `[UNIT: <dir> status=<status>\|- workflow=<id>\|- anchor=<file> error="..."]` per unit (`error` only for an anchor that cannot be read: the first line of the reason), or `[OK: no units dirs=<work dirs>]` (comma-separated, quoted when they contain a space). |
 | `show` | The document lines below, then `[BINDING: workflow=<id>\|-]` with `--unit`, then one `[PROBLEM: <where>: <message>]` per problem of the definition. |
-| `checks` | One `[CHECK: <name>(<params>) class=<class> alias=<alias> description="..."]` per registered check (`alias` only for an alias): the registry, not an evaluation. |
 | `validate` | `[VALID: <path> id=<id>]` or `[INVALID: <path> id=<id> problems=N]` with one `[PROBLEM: <where>: <message>]` each, `[INVALID: <load error>]` per file that cannot be loaded and per shared-stage difference (`[INVALID: shared stage '<id>' differs between <a> and <b>: <field>]`), or `[VALID: no definitions under <dir>]`; warnings and notices follow on stderr. |
 | `envelope ...` | `CAP-DLV-workflow-envelopes` sections 2 and 3. |
 
@@ -255,7 +253,6 @@ The JSON forms:
 
 - `show --format json`: the parsed document plus `layout`, the effective `anchor`, `approvals`, `stages_off`, `ok` and `errors` (the definition's problems, with `where`). `show --unit <dir>` describes the definition the unit is bound to (else `[workflow].default`), loaded unvalidated like `show <ref>` so its problems are reported, not raised, and adds `binding` (`workflow`, `workflow_history`).
 - `validate --format json`: `{"ok", "roles_checked", "definitions": [{"id", "path", "ok", "errors"}], "errors", "notices"}`. A definition's own `errors` carry `where` (`WORKFLOW_DEFINITION_INVALID`, `WORKFLOW_CHECK_INVALID` or `ROLE_UNKNOWN`, exit `1`); the top-level `errors` hold the files that could not be loaded (`WORKFLOW_DEFINITION_INVALID`, `WORKFLOW_ASSET_MISSING`, exit `2`) the shared-stage differences (`SHARED_STAGE_MISMATCH`, exit `1`) and the role-file problems (`ROLE_FILE_CONFLICT`, `ROLE_SUBAGENT_UNKNOWN`, exit `1`). `notices` hold each definition's warnings (`WORKFLOW_OPTIONAL_STAGE_UNASKED`, with `where`; they leave the definition `ok`) and `WORKFLOW_ROLES_UNCHECKED`.
-- `checks --format json`: `{"checks": [...]}`, the registry: primitives and the anchor aliases.
 - `list --format json`: `{"units": [{"unit", "anchor", "status", "workflow", "history", "error"}], "errors": [...]}` across every layout in use. A unit whose anchor cannot be read keeps its row with the `ANCHOR_INVALID` advisory `to_dict()` (the parser's full report) under `error`, and the same advisory is collected in the top-level `errors`; `list` still exits `0`. `--status <value>` keeps units whose anchor `status` equals a given value (repeatable) and `--exclude-status <value>` drops them; both are exact matches and nothing is excluded by default, so active units are `--exclude-status completed`.
 - `handoff --format json`: `{"unit", "from", "to", "policy", "decision", "history"}`.
 - `next --view requests --format json`: `{"requests": [...], "errors": [...]}`, where `errors` holds the error that stopped `lint-clean`, if any; the command exits with its exit code as `next` does. `answer` and `return` emit the written record with its `file`.

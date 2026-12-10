@@ -8,7 +8,7 @@ from typing import Any
 
 from devkit_core.core.paths import is_safe_relpath
 
-from devkit_agt.features.workflow.models.errors import CheckError, workflow_command
+from devkit_agt.features.workflow.models.errors import CheckError
 
 __all__ = [
     "DECLARABLE",
@@ -216,9 +216,6 @@ class Registry:
             reg.checks[c.name] = c
         return reg
 
-    def entries(self) -> list[Check]:
-        return list(self.checks.values())
-
     def lookup(self, name: str) -> Check | None:
         return self.checks.get(name)
 
@@ -226,7 +223,7 @@ class Registry:
         """Validate against the registry and expand an alias to its primitive."""
         check = self.lookup(inv.name)
         if check is None:
-            raise CheckError(f"unregistered check {inv.name!r} (see `{workflow_command('checks')}`)")
+            raise CheckError(f"unregistered check {inv.name!r}")
         if check.alias:
             if inv.args:
                 raise CheckError(f"check {inv.name!r} takes no arguments (it is an alias of {check.alias})")

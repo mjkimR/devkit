@@ -48,8 +48,6 @@ def public_record(record: RunRecord, *, compact: bool = False) -> RunRecord:
             "cleanup_requested",
             "detail",
             "resources",
-            "tail",
-            "lines",
         )
     result: RunRecord = {key: record[key] for key in fields if key in record}
     truncated: list[str] = []

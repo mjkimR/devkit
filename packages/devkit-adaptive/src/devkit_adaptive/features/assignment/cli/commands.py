@@ -21,8 +21,6 @@ from devkit_adaptive.features.assignment.models.values import Result
 from devkit_adaptive.features.assignment.usecases.closing import CloseAssignmentUseCase
 from devkit_adaptive.features.assignment.usecases.creating import NewAssignmentUseCase
 from devkit_adaptive.features.assignment.usecases.listing import ListAssignmentsUseCase
-from devkit_adaptive.features.assignment.usecases.returning import ReturnAssignmentUseCase
-from devkit_adaptive.features.assignment.usecases.showing import ShowAssignmentUseCase
 from devkit_adaptive.features.assignment.usecases.verifying import VerifyAssignmentUseCase
 
 
@@ -96,32 +94,6 @@ def _print_assignment(result: Result) -> None:
     click.echo(assignment_line(result.payload["assignment"]))
 
 
-def _print_details(result: Result) -> None:
-    value = result.payload["assignment"]
-    click.echo(assignment_line(value))
-    click.echo(line("GRANT", commit=value["commit"]))
-    for name in ("goal", "evidence", "handoff", "stop", "return_summary", "close_reason"):
-        field = (
-            (value["return"] or {}).get("summary")
-            if name == "return_summary"
-            else (value["close"] or {}).get("reason")
-            if name == "close_reason"
-            else value.get(name)
-        )
-        if field is not None:
-            click.echo(line("FIELD", name, value=field))
-    for name, key in (("WRITE", "write"), ("GOVERNING", "governing"), ("DEPENDS_ON", "depends_on")):
-        for item in value[key]:
-            click.echo(f"[{name}: {field_value(item)}]")
-    for item in (value["return"] or {}).get("unverified", []):
-        click.echo(f"[UNVERIFIED: {field_value(item)}]")
-    outcomes = {item["name"]: item["outcome"] for item in (value["return"] or {}).get("checks", [])}
-    for item in value["checks"]:
-        click.echo(line("DECLARED_CHECK", item["name"], command=item["command"], outcome=outcomes.get(item["name"])))
-    for item in result.payload["events"]:
-        click.echo(line("EVENT", item["event"], at=item["at"]))
-
-
 def _run(
     use_case: BaseUseCase,
     workspace_root: str | None,
@@ -190,30 +162,27 @@ def new_cmd(workspace_root: str | None, output_format: str, **options: Any) -> N
     _run(NewAssignmentUseCase(), workspace_root, output_format, options, _print_assignment)
 
 
-@assignment.command(name="return")
-@click.argument("id")
-@click.option("--status", required=True, help="Return status: completed, needs_input or failed")
-@click.option("--final", help="Final commit of the work; defaults to the assignment worktree's HEAD")
-@click.option(
-    "--check", multiple=True, help="Check outcome <name>=pass|fail|skipped|unavailable, repeatable; reported, never run"
-)
-@click.option("--unverified", multiple=True, help="Claim the assignee did not verify, repeatable")
-@click.option("--summary", help="Summary of what was returned")
-@workspace_option()
-@FORMAT_OPTION
-@boundary
-def return_cmd(workspace_root: str | None, output_format: str, **options: Any) -> None:
-    """Record the assignee's return and set status returned; a later return replaces the current one."""
-    _run(ReturnAssignmentUseCase(), workspace_root, output_format, options, _print_assignment)
-
-
 @assignment.command(name="verify")
 @click.argument("id")
+@click.option(
+    "--status", help="Record the assignee's return first: completed, needs_input or failed; replaces the current one"
+)
+@click.option("--final", help="Final commit of the work, with --status; defaults to the assignment worktree's HEAD")
+@click.option(
+    "--check",
+    multiple=True,
+    help="Check outcome <name>=pass|fail|skipped|unavailable with --status, repeatable; reported, never run",
+)
+@click.option("--unverified", multiple=True, help="Claim the assignee did not verify, with --status, repeatable")
+@click.option("--summary", help="Summary of what was returned, with --status")
 @workspace_option()
 @FORMAT_OPTION
 @boundary
 def verify_cmd(workspace_root: str | None, output_format: str, **options: Any) -> None:
-    """Compare the current return with the repository and set status verified or rejected; exit 1 on fail."""
+    """Compare the current return with the repository and set status verified or rejected; exit 1 on fail.
+
+    With --status the return is recorded first; the return and the verification are appended together, and a
+    refusal before the verification result records neither."""
     _run(VerifyAssignmentUseCase(), workspace_root, output_format, options, _print_verification, errors=True)
 
 
@@ -237,13 +206,3 @@ def close_cmd(workspace_root: str | None, output_format: str, **options: Any) ->
 def list_cmd(workspace_root: str | None, output_format: str, **options: Any) -> None:
     """List the unclosed assignments with their observed worktree state; --all adds the closed ones."""
     _run(ListAssignmentsUseCase(), workspace_root, output_format, options, _print_list)
-
-
-@assignment.command(name="show")
-@click.argument("id")
-@workspace_option()
-@FORMAT_OPTION
-@boundary
-def show_cmd(workspace_root: str | None, output_format: str, **options: Any) -> None:
-    """Print one assignment with every recorded field, its current return and its event history."""
-    _run(ShowAssignmentUseCase(), workspace_root, output_format, options, _print_details)

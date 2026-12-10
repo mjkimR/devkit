@@ -2,7 +2,7 @@
 id: SPEC-cli-prune-features
 title: 'Prune feature CLI leaves: rules context, workflow checks, exec logs, docs area, docs supersession, adaptive show/return'
 summary: Remove unused or duplicated leaf commands across devkit-agt, devkit-docs and devkit-adaptive, folding docs supersession into docs refs and adaptive assignment show/return into list/verify.
-status: planned
+status: in-progress
 created: 2026-12-10
 related_capabilities: [CAP-GOV-rules-engine, CAP-DLV-cli-and-output, CAP-DLV-workflow-definitions, CAP-HARN-isolated-execution, CAP-HARN-command-mount, CAP-DOCS-document-lookup, CAP-DOCS-document-model, CAP-DLV-adaptive-assignments, CAP-DLV-adaptive-development]
 related_usecases: [UC-find-the-right-documents]
@@ -58,7 +58,7 @@ The user decided each removal or merge (decisions 1-7 of the Development payload
 - **Given** this repository after the change
 - **When** an agent runs `uv run devkit rules context README.md`
 - **Then** the command exits `2` with Click's unknown-command usage error, `uv run devkit rules --help` lists no
-  `context` and still lists `phases` and `test`, `CAP-GOV-rules-engine` no longer holds the explicit read companion
+  `context`, the hidden `phases` and `test` stay callable (`--help` exits `0`), `CAP-GOV-rules-engine` no longer holds the explicit read companion
   rule or the rules that govern only its output, and `docs/development/reference/rules.md` no longer documents it.
 
 ### [AC-02] `devkit workflow checks` and `ListChecksUseCase` are removed

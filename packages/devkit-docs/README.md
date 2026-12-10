@@ -3,13 +3,14 @@
 The devkit document system for AI coding agents, built on [devkit](../../README.md). One Python package ships:
 
 - the document model: kinds, IDs, frontmatter, references, aliases, namespaces and the document index;
-- the `devkit docs` command group (`devkit.commands`): `resolve`, `refs`, `list`, `search`, `evidence`, `show`, `supersession` and `area`;
-  `resolve` and `refs` also take a capability rule ID `<CAP ID>#<slug>`, `evidence` reports per rule the collected
+- the `devkit docs` command group (`devkit.commands`): `resolve`, `refs`, `list`, `search`, `evidence`, `show` and `area`;
+  `resolve` and `refs` also take a capability rule ID `<CAP ID>#<slug>`, `refs <ID> --supersedes` lists a decision's
+  supersession pairs with their replaced scope, `evidence` reports per rule the collected
   tests marked `@pytest.mark.contract("<CAP ID>#<slug>")`, merged with the tests of the declared evidence sources
   its selection routes to, and the rule's computed status (`linked`, `unlinked`, `planned` or `partial`; `--status`
   selects by it), counted per area, and `show <ID>` prints one rule's status, cited decisions, entrypoints, tests
   and text, or a Living Spec document's metadata, with the active work of each document and rule capability
-  (`CAP-DOCS-contract-evidence`), and `supersession <ID>` lists a decision's replacements and the decisions that replace it;
+  (`CAP-DOCS-contract-evidence`);
   `area <AREA>` rolls up one capability area: its capabilities with rule-status counts, its other documents, the
   accepted decisions whose references or Decision Outcome traces name them and the related operations guides, with
   opt-in evidence counts (`--with-evidence`) and active work (`--active-work`) (`CAP-DOCS-document-lookup`);

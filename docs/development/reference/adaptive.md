@@ -2,14 +2,15 @@
 
 ## Usage
 
-Install devkit-adaptive and use `uv run devkit adaptive assignment new|return|verify|close|list|show`.
-`CAP-DLV-adaptive-assignments` defines all flags, schemas and examples; `CAP-DLV-adaptive-development` defines
-when the delegating agent records them. The command group works from every worktree without approach selection.
+Install devkit-adaptive and use `uv run devkit adaptive assignment new|verify|close|list`; `verify --status` records
+the return and verifies it. `CAP-DLV-adaptive-assignments` defines all flags, schemas and examples;
+`CAP-DLV-adaptive-development` defines when the delegating agent records them. The command group works from every
+worktree without approach selection.
 
 ## Output
 
-Use `--format json` for one compact result object. Text uses ASSIGNMENT, CHECK, OUT_OF_SCOPE, VERIFICATION,
-SUMMARY, GRANT, FIELD, WRITE, GOVERNING, DEPENDS_ON, UNVERIFIED, DECLARED_CHECK and EVENT sentinels.
+Use `--format json` for one compact result object. Text uses ASSIGNMENT, CHECK, OUT_OF_SCOPE, VERIFICATION and
+SUMMARY sentinels.
 Verification exit 1 means a failed result or a warning under strict; inspect `result` and codes. Other refusals exit 2.
 
 ## Error codes

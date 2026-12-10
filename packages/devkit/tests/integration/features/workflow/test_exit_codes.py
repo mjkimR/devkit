@@ -127,7 +127,6 @@ def test_argument_errors_in_json_mode_print_one_document(unit_ws: Path, args: tu
 def test_every_json_command_prints_one_object(unit_ws: Path) -> None:
     for args in (
         ("list",),
-        ("checks",),
         ("validate",),
         ("next", "--view", "requests", "--unit", UNIT, "--no-lint"),
         ("next", "--unit", UNIT, "--no-lint"),
@@ -138,7 +137,6 @@ def test_every_json_command_prints_one_object(unit_ws: Path) -> None:
         assert result.exit_code == ExitCode.OK, (args, result.output)
         assert isinstance(json.loads(result.stdout), dict), args
     assert set(json.loads(_run("list", "-w", str(unit_ws), "--format", "json").stdout)) == {"units", "errors"}
-    assert set(json.loads(_run("checks", "-w", str(unit_ws), "--format", "json").stdout)) == {"checks"}
 
 
 def test_unexpected_exception_exits_two(unit_ws: Path, monkeypatch: pytest.MonkeyPatch) -> None:

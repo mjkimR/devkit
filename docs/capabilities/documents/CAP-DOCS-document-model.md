@@ -231,7 +231,7 @@ consolidated member MUST name the member's replacement instead, and that replace
 replacement MUST list that ADR in `supersedes`, and the kept ADR's pointer MUST name the replacement and repeat its statement text
 (`ADR-decision-ledger`). On a decision, `supersedes` and `superseded_by` are metadata the index
 does not read (`CAP-DOCS-document-model#provenance` covers Unit anchors), so they do not add reference-graph edges.
-`devkit docs supersession` reads these relationships and statements independently (`CAP-DOCS-document-lookup`).
+`devkit docs refs <ID> --supersedes` reads these relationships and statements independently (`CAP-DOCS-document-lookup`).
 `RULE-decision-supersession` checks this metadata, the statements and their pointers (`CAP-GOV-spec-rules`
 section 3.17). `RULE-document-reference` also resolves the ID an in-part line cites.
 Review determines whether the clauses are wholly or partly replaced; neither rule interprets decision meaning.

@@ -6,6 +6,8 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 
 import pytest
+from click.testing import CliRunner
+from devkit_adaptive.cli import cli
 from devkit_adaptive.features.assignment.repositories.ledger import Ledger
 
 
@@ -17,8 +19,18 @@ def assigned(call, *args):
     return call("new", "--owner", "host", "--goal", "deliver", *args)["assignment"]
 
 
-def returned(call, identifier="a1", *args):
-    return call("return", identifier, "--status", "completed", *args)
+def returned(call, identifier="a1", *args, expected=0):
+    """Record a completed return and verify it with one ``verify --status`` call."""
+    return call("verify", identifier, "--status", "completed", *args, expected=expected)
+
+
+def events(repo, identifier="a1"):
+    records = [json.loads(line) for line in Ledger(repo).path.read_text().splitlines()]
+    return [record["event"] for record in records if record["id"] == identifier]
+
+
+def listed(call, identifier="a1"):
+    return next(item for item in call("list", "--all")["assignments"] if item["id"] == identifier)
 
 
 @pytest.mark.contract(
@@ -33,9 +45,8 @@ def test_shared_ledger_and_unchanged_status(repo, call, tmp_path):
     assert value["base"] == git(linked, "rev-parse", "HEAD")
     assert call("list", root=linked)["assignments"][0]["id"] == value["id"]
     assert before == {root: git(root, "status", "--porcelain") for root in before}
-    shown = call("show", "a1")
-    assert shown["assignment"]["checks"] == [{"name": "tests", "command": None}]
-    assert "[GRANT: commit=no]" in call("show", "a1", text=True)
+    assert listed(call)["checks"] == [{"name": "tests", "command": None}]
+    assert "[ASSIGNMENT: a1 status=open" in call("list", text=True)
 
 
 @pytest.mark.contract("CAP-DLV-adaptive-assignments#overlap", "CAP-DLV-adaptive-assignments#literal-scope")
@@ -58,8 +69,7 @@ def test_clean_return_and_checks(repo, call, commit):
     if commit:
         git(repo, "add", ".")
         git(repo, "commit", "-qm", "change")
-    returned(call, "a1", "--check", "tests=pass")
-    verified = call("verify", "a1", "--strict")
+    verified = returned(call, "a1", "--check", "tests=pass", "--strict")
     assert verified["result"] == "pass"
     assert verified["checks"]["commit"]["status"] == ("not-applicable" if commit else "pass")
     call("close", "a1", "--outcome", "integrated")
@@ -77,12 +87,11 @@ def test_scope_violations(repo, call, kind):
         git(repo, "mv", "src/a", "outside")
         if kind == "committed-rename":
             git(repo, "commit", "-qm", "rename")
-    returned(call)
-    result = call("verify", "a1", expected=1)
+    result = returned(call, expected=1)
     assert result["result"] == "fail"
     assert any(item["path"] == "outside" for item in result["checks"]["scope"]["outside"])
     assert "ADAPTIVE_SCOPE_VIOLATION" in {item["code"] for item in result["errors"]}
-    assert call("show", "a1")["assignment"]["status"] == "rejected"
+    assert listed(call)["status"] == "rejected"
 
 
 @pytest.mark.contract("CAP-DLV-adaptive-assignments#returned-work")
@@ -91,12 +100,10 @@ def test_diverged_final_and_head_moved(repo, call):
     base = git(repo, "rev-parse", "HEAD")
     git(repo, "checkout", "--orphan", "other")
     git(repo, "commit", "-qm", "unrelated")
-    returned(call)
-    result = call("verify", "a1", expected=1)
+    result = returned(call, expected=1)
     assert result["checks"]["base"]["status"] == "fail"
     assert result["checks"]["scope"]["status"] == "not-run"
-    returned(call, "a1", "--final", base)
-    assert call("verify", "a1", expected=1)["checks"]["head"]["status"] == "fail"
+    assert returned(call, "a1", "--final", base, expected=1)["checks"]["head"]["status"] == "fail"
 
 
 @pytest.mark.parametrize(
@@ -105,20 +112,20 @@ def test_diverged_final_and_head_moved(repo, call):
 @pytest.mark.contract("CAP-DLV-adaptive-assignments#returned-work")
 def test_missing_and_nonpassing_checks(repo, call, outcome, code):
     assigned(call, "--check", "tests", "--check", "lint")
-    returned(call, "a1", "--check", "tests=pass", *(["--check", f"lint={outcome}"] if outcome else []))
-    assert code in {item["code"] for item in call("verify", "a1", expected=1)["errors"]}
+    result = returned(
+        call, "a1", "--check", "tests=pass", *(["--check", f"lint={outcome}"] if outcome else []), expected=1
+    )
+    assert code in {item["code"] for item in result["errors"]}
 
 
 def test_commit_grant_and_strict_uncommitted(repo, call):
     assigned(call, "--write", "src")
     git(repo, "commit", "--allow-empty", "-qm", "unexpected")
-    returned(call)
-    assert "ADAPTIVE_COMMIT_NOT_GRANTED" in {item["code"] for item in call("verify", "a1", expected=1)["errors"]}
+    assert "ADAPTIVE_COMMIT_NOT_GRANTED" in {item["code"] for item in returned(call, expected=1)["errors"]}
     call("close", "a1", "--outcome", "abandoned", "--reason", "retry")
     assigned(call, "--write", "src", "--commit")
     (repo / "src/a").write_text("dirty")
-    returned(call, "a2")
-    result = call("verify", "a2", "--strict", expected=1)
+    result = returned(call, "a2", "--strict", expected=1)
     assert result["result"] == "pass"
     assert result["notices"][0]["code"] == "ADAPTIVE_UNCOMMITTED_CHANGES"
 
@@ -147,15 +154,13 @@ def test_deep_nesting_preserves_authority_and_bottom_up_completion(repo, call):
         assert error["error"]["code"] == "ADAPTIVE_AUTHORITY_NOT_NARROWED"
         assert Ledger(repo).path.read_bytes() == before
     for identifier in ("a1", "a2", "a3"):
-        returned(call, identifier)
-        assert call("verify", identifier, expected=1)["checks"]["children"]["status"] == "fail"
+        assert returned(call, identifier, expected=1)["checks"]["children"]["status"] == "fail"
         assert (
             call("close", identifier, "--outcome", "abandoned", "--reason", "stop", expected=2)["error"]["code"]
             == "ADAPTIVE_CHILDREN_OUTSTANDING"
         )
     for identifier in ("a4", "a3", "a2", "a1"):
-        returned(call, identifier)
-        assert call("verify", identifier)["result"] == "pass"
+        assert returned(call, identifier)["result"] == "pass"
         call("close", identifier, "--outcome", "integrated")
     assert call("list")["assignments"] == []
 
@@ -186,17 +191,17 @@ def test_deep_nesting_exempts_ancestors_but_not_siblings_or_unrelated_assignment
 @pytest.mark.contract("CAP-DLV-adaptive-assignments#closing")
 def test_retry_return_close_and_history(repo, call):
     assigned(call, "--check", "tests")
-    returned(call)
-    call("verify", "a1", expected=1)
+    returned(call, expected=1)
     assert call("close", "a1", "--outcome", "integrated", expected=2)["error"]["code"] == "ARGUMENT_INVALID"
     returned(call, "a1", "--check", "tests=pass")
-    call("verify", "a1")
-    shown = call("show", "a1")
-    assert sum(event["event"] == "returned" for event in shown["events"]) == 2
-    call("return", "a1", "--status", "needs_input")
+    assert events(repo).count("returned") == 2
+    call("verify", "a1", "--status", "needs_input", expected=1)
     result = call("close", "a1", "--outcome", "integrated", "--reason", "host review", "--strict", expected=1)
     assert result["notices"][0]["code"] == "ADAPTIVE_CLOSED_UNVERIFIED"
-    assert call("verify", "a1", expected=2)["error"]["code"] == "ADAPTIVE_ASSIGNMENT_CLOSED"
+    before = Ledger(repo).path.read_bytes()
+    for args in ((), ("--status", "completed")):
+        assert call("verify", "a1", *args, expected=2)["error"]["code"] == "ADAPTIVE_ASSIGNMENT_CLOSED"
+    assert Ledger(repo).path.read_bytes() == before
 
 
 @pytest.mark.contract("CAP-DLV-adaptive-assignments#resume-observations")
@@ -222,8 +227,7 @@ def test_preexisting_dirty_and_nested_repository(repo, call):
     nested = repo / "vendor/x"
     nested.mkdir(parents=True)
     git(nested, "init", "-q")
-    returned(call)
-    result = call("verify", "a1")
+    result = returned(call)
     assert result["changed_paths"]["preexisting_dirty"] == ["old"]
     assert result["notices"][0]["code"] == "ADAPTIVE_PREEXISTING_DIRTY"
 
@@ -272,9 +276,8 @@ def test_fragment_repair_invalid_line_and_concurrency(repo, call):
     "args",
     [
         ("list",),
-        ("show", "a1"),
         ("verify", "a1"),
-        ("return", "a1", "--status", "completed"),
+        ("verify", "a1", "--status", "completed"),
         ("close", "a1", "--outcome", "abandoned", "--reason", "x"),
         ("new", "--owner", "o", "--goal", "g"),
     ],
@@ -334,8 +337,7 @@ def test_symlink_scope_is_normalized_and_both_rename_names_observed(repo, call):
     value = assigned(call, "--write", "alias")
     assert value["write"] == ["src"]
     (repo / "src/a").write_text("changed")
-    returned(call)
-    assert call("verify", "a1")["result"] == "pass"
+    assert returned(call)["result"] == "pass"
 
 
 @pytest.mark.parametrize("flag,code", [("--id", "ARGUMENT_INVALID"), ("--base", "ADAPTIVE_REVISION_UNRESOLVED")])
@@ -355,7 +357,7 @@ def test_option_like_or_negated_revision_is_unresolved(repo, call, value):
 def test_explicit_empty_final_does_not_append(repo, call):
     assigned(call)
     before = Ledger(repo).path.read_bytes()
-    result = call("return", "a1", "--status", "completed", "--final", "", expected=2)
+    result = returned(call, "a1", "--final", "", expected=2)
     assert result["error"]["code"] == "ADAPTIVE_REVISION_UNRESOLVED"
     assert Ledger(repo).path.read_bytes() == before
 
@@ -373,16 +375,19 @@ def test_list_reports_unreadable_worktree_and_exits_zero(repo, call, tmp_path):
     assert "attention=worktree-unreadable" in call("list", text=True)
 
 
-def test_given_final_resolves_in_assignment_worktree(repo, call, tmp_path):
+def test_given_final_resolves_in_assignment_worktree_which_must_be_present(repo, call, tmp_path):
     linked = tmp_path / "linked"
     git(repo, "worktree", "add", "-qb", "dev", str(linked))
     assigned(call, "--worktree", str(linked), "--commit")
     git(linked, "commit", "--allow-empty", "-qm", "work")
-    final = returned(call, "a1", "--final", "HEAD")["assignment"]["return"]["final"]
+    final = returned(call, "a1", "--final", "HEAD")["final"]
     assert final == git(linked, "rev-parse", "HEAD") != git(repo, "rev-parse", "HEAD")
+    assert listed(call)["return"]["final"] == final
     linked.rename(tmp_path / "moved")
-    head = git(repo, "rev-parse", "HEAD")
-    assert returned(call, "a1", "--final", "main")["assignment"]["return"]["final"] == head
+    before = Ledger(repo).path.read_bytes()
+    result = returned(call, "a1", "--final", "main", expected=2)
+    assert result["error"]["code"] == "ADAPTIVE_WORKTREE_UNAVAILABLE"
+    assert Ledger(repo).path.read_bytes() == before
 
 
 def test_malformed_event_data_is_unreadable(repo, call):
@@ -399,7 +404,7 @@ def test_assigned_event_missing_recorded_field_is_unreadable(repo, call, missing
     event = json.loads(path.read_bytes())
     del event["data"][missing]
     path.write_text(json.dumps(event) + "\n")
-    for command in (("list",), ("show", "a1")):
+    for command in (("list",), ("verify", "a1")):
         assert call(*command, expected=2)["error"]["code"] == "ADAPTIVE_LEDGER_UNREADABLE"
 
 
@@ -414,3 +419,79 @@ def test_symlink_loop_scope_is_argument_error(repo, call):
 def test_transaction_body_oserror_is_not_ledger_unwritable(repo):
     with pytest.raises(FileNotFoundError), Ledger(repo).transaction():
         raise FileNotFoundError("body")
+
+
+@pytest.mark.parametrize("args", [("show", "a1"), ("return", "a1", "--status", "completed")])
+def test_show_and_return_are_unknown_commands(repo, call, args):
+    assigned(call)
+    result = CliRunner().invoke(cli, ["assignment", *args, "-w", str(repo)])
+    assert result.exit_code == 2
+    assert f"No such command '{args[0]}'" in result.output
+    assert events(repo) == ["assigned"]
+
+
+@pytest.mark.contract("CAP-DLV-adaptive-assignments#resume-observations")
+def test_list_item_carries_every_recorded_field(repo, call):
+    assigned(call, "--write", "src/a")
+    assigned(
+        call,
+        "--write",
+        "src/ab",
+        "--commit",
+        "--check",
+        "tests",
+        "--governing",
+        "src/a",
+        "--depends-on",
+        "a1",
+        "--stop",
+        "on scope doubt",
+    )
+    returned(call, "a2", "--check", "tests=pass", "--unverified", "perf", "--summary", "done")
+    call("close", "a2", "--outcome", "integrated")
+    item = listed(call, "a2")
+    assert item["goal"] == "deliver" and item["stop"] == "on scope doubt"
+    assert (item["commit"], item["write"], item["governing"], item["depends_on"]) == (
+        True,
+        ["src/ab"],
+        ["src/a"],
+        ["a1"],
+    )
+    assert item["checks"] == [{"name": "tests", "command": None}]
+    assert item["return"]["checks"] == [{"name": "tests", "outcome": "pass"}]
+    assert (item["return"]["unverified"], item["return"]["summary"]) == (["perf"], "done")
+    assert item["close"]["outcome"] == "integrated"
+
+
+@pytest.mark.contract("CAP-DLV-adaptive-assignments#return-with-verification")
+def test_verify_with_status_records_return_and_verification_together(repo, call):
+    assigned(call, "--write", "src", "--commit", "--check", "tests")
+    (repo / "src/a").write_text("changed\n")
+    git(repo, "commit", "-qam", "change")
+    output = call("verify", "a1", "--status", "completed", "--check", "tests=pass", text=True)
+    assert "[VERIFICATION: a1 result=pass" in output
+    assert events(repo) == ["assigned", "returned", "verified"]
+    records = [json.loads(line) for line in Ledger(repo).path.read_text().splitlines()]
+    assert records[1]["at"] == records[2]["at"]
+    item = listed(call)
+    assert item["status"] == "verified"
+    assert item["return"]["final"] == git(repo, "rev-parse", "HEAD")
+
+
+@pytest.mark.contract("CAP-DLV-adaptive-assignments#return-with-verification")
+def test_verify_reverifies_and_refuses_without_appending(repo, call):
+    assigned(call, "--check", "tests")
+    before = Ledger(repo).path.read_bytes()
+    assert call("verify", "a1", expected=2)["error"]["code"] == "ADAPTIVE_ASSIGNMENT_NOT_RETURNED"
+    for args in (("--final", "HEAD"), ("--check", "tests=pass"), ("--unverified", "x"), ("--summary", "s")):
+        assert call("verify", "a1", *args, expected=2)["error"]["code"] == "ARGUMENT_INVALID"
+    assert call("verify", "a1", "--status", "done", expected=2)["error"]["code"] == "ARGUMENT_INVALID"
+    assert Ledger(repo).path.read_bytes() == before
+    returned(call, "a1", "--check", "tests=pass")
+    assert call("verify", "a1")["result"] == "pass"
+    assert events(repo) == ["assigned", "returned", "verified", "verified"]
+    result = call("verify", "a1", "--status", "needs_input", "--check", "tests=pass", expected=1)
+    assert "ADAPTIVE_RETURN_NOT_COMPLETED" in {item["code"] for item in result["errors"]}
+    assert events(repo)[-2:] == ["returned", "verified"]
+    item = listed(call)
+    assert (item["status"], item["return"]["status"]) == ("rejected", "needs_input")

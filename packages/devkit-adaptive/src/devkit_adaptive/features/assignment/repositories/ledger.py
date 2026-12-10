@@ -93,11 +93,16 @@ class Ledger:
             # Only directory and lock acquisition here, and append, report an unwritable ledger.
             yield
 
-    def append(self, event: Event, end: int) -> None:
+    def append(self, events: list[Event], end: int) -> None:
+        """Truncate an interrupted fragment at ``end`` and append ``events`` in one write."""
         try:
             with self.path.open("a+b") as output:
                 output.truncate(end)
-                output.write((json.dumps(event, separators=(",", ":"), ensure_ascii=True) + "\n").encode())
+                output.write(
+                    "".join(
+                        json.dumps(event, separators=(",", ":"), ensure_ascii=True) + "\n" for event in events
+                    ).encode()
+                )
                 output.flush()
                 os.fsync(output.fileno())
         except OSError as exc:

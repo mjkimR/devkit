@@ -134,7 +134,7 @@ The engine MUST compute eligibility from checks so that an automatic handoff is 
 
 ## 2. Checks
 
-A check reference is `name` or `name(arg1 arg2 ...)`. Arguments are whitespace-separated tokens; nesting and an empty argument list are malformed. Aliases take no arguments. `devkit workflow checks` lists every registered check.
+A check reference is `name` or `name(arg1 arg2 ...)`. Arguments are whitespace-separated tokens; nesting and an empty argument list are malformed. Aliases take no arguments. The registered checks are the primitives and aliases below plus the definition's declared checks; `devkit workflow validate` reports a reference to any other name as an unregistered check.
 
 | Class | Who evaluates | Satisfied when |
 | --- | --- | --- |

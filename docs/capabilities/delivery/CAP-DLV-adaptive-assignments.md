@@ -19,25 +19,26 @@ The delegating agent records assignment authority before dispatch and verifies e
 
 ## 2. Scope
 
-In scope: recording, returning, verifying, closing, listing and showing assignments, and resolving governing documents.
+In scope: recording, returning, verifying, closing and listing assignments, and resolving governing documents.
 **Scope Excluded**: starting agents, running declared checks, creating worktrees, blocking sessions, pruning,
 glob scopes and migrations; the Host owns dispatch, integration and judgment of product correctness.
 
 ## 3. Business Rules
 
-1. **Shared ledger**: Every mutation MUST append one schema-1 event under the shared Git directory while holding the exclusive 10-second lock. Test: `packages/devkit-adaptive/tests/integration/features/assignment/test_commands.py`.
+1. **Shared ledger**: Every mutation MUST append its schema-1 events under the shared Git directory in one transaction while holding the exclusive 10-second lock. Test: `packages/devkit-adaptive/tests/integration/features/assignment/test_commands.py`.
 2. **Fragment recovery**: IF a ledger ends without a newline, THEN readers MUST ignore the fragment with `ADAPTIVE_LEDGER_FRAGMENT_IGNORED` and the next writer MUST truncate it under lock before appending. Test: `packages/devkit-adaptive/tests/integration/features/assignment/test_commands.py`.
 3. **Literal scope**: The feature MUST compare normalized literal path prefixes, with `.` covering the worktree and each other entry covering itself and its subtree. Test: `packages/devkit-adaptive/tests/unit/features/assignment/test_values.py`.
 4. **Overlap**: IF a new write scope overlaps another assignment that is not closed, THEN `new` MUST refuse with `ADAPTIVE_SCOPE_OVERLAP`, except for its ancestors or explicitly named dependencies. Test: `packages/devkit-adaptive/tests/integration/features/assignment/test_commands.py`.
 5. **Narrowed children**: WHEN recording a child, the feature MUST require scope and commit authority inside its parent's. Test: `packages/devkit-adaptive/tests/integration/features/assignment/test_commands.py`.
 6. **Governing constraints**: WHEN recording an assignment, the feature MUST resolve governing IDs in its worktree and refuse all unresolved values together with `ADAPTIVE_GOVERNING_UNRESOLVED`. Test: `packages/devkit-adaptive/tests/integration/features/assignment/test_governing.py`.
 7. **Returned work**: `verify` MUST recompute the seven checks of the interface contract and record verified only when none fail or remain not-run. Test: `packages/devkit-adaptive/tests/integration/features/assignment/test_commands.py`.
-8. **Changed paths**: Verification MUST include committed paths without rename detection and uncommitted/untracked status paths minus dirty-at-assignment paths. Test: `packages/devkit-adaptive/tests/integration/features/assignment/test_commands.py`.
-9. **Closing**: WHEN integrated closing lacks a passed verification, the command MUST require a reason and return `ADAPTIVE_CLOSED_UNVERIFIED`; outstanding children prevent closing. Test: `packages/devkit-adaptive/tests/integration/features/assignment/test_commands.py`.
-10. **Resume observations**: `list` MUST report repository facts and no agent liveness claim, including missing worktrees, commit counts and attention fields. Test: `packages/devkit-adaptive/tests/integration/features/assignment/test_commands.py`.
-11. **Repository preservation**: Assignment commands MUST leave tracked files and every worktree's Git status unchanged. Test: `packages/devkit-adaptive/tests/integration/features/assignment/test_commands.py`.
-12. **Approach independence**: Commands MUST require neither an approach value, bundle selection nor a `.devkit/` directory. Test: `packages/devkit-adaptive/tests/integration/features/assignment/test_commands.py`.
-13. **Independent installation**: The distribution MUST install the command and document system without devkit-spec. Test: `packages/devkit-adaptive/tests/e2e/bundles/adaptive_dev/test_installed_consumer.py`.
+8. **Return with verification**: WHERE `verify` is given `--status`, the command MUST append the `returned` event and the `verified` event in one ledger transaction, so that a refusal before the verification result appends neither. Test: `packages/devkit-adaptive/tests/integration/features/assignment/test_commands.py`.
+9. **Changed paths**: Verification MUST include committed paths without rename detection and uncommitted/untracked status paths minus dirty-at-assignment paths. Test: `packages/devkit-adaptive/tests/integration/features/assignment/test_commands.py`.
+10. **Closing**: WHEN integrated closing lacks a passed verification, the command MUST require a reason and return `ADAPTIVE_CLOSED_UNVERIFIED`; outstanding children prevent closing. Test: `packages/devkit-adaptive/tests/integration/features/assignment/test_commands.py`.
+11. **Resume observations**: `list` MUST report repository facts and no agent liveness claim, including missing worktrees, commit counts and attention fields. Test: `packages/devkit-adaptive/tests/integration/features/assignment/test_commands.py`.
+12. **Repository preservation**: Assignment commands MUST leave tracked files and every worktree's Git status unchanged. Test: `packages/devkit-adaptive/tests/integration/features/assignment/test_commands.py`.
+13. **Approach independence**: Commands MUST require neither an approach value, bundle selection nor a `.devkit/` directory. Test: `packages/devkit-adaptive/tests/integration/features/assignment/test_commands.py`.
+14. **Independent installation**: The distribution MUST install the command and document system without devkit-spec. Test: `packages/devkit-adaptive/tests/e2e/bundles/adaptive_dev/test_installed_consumer.py`.
 
 ## 4. Interfaces and Limits
 
@@ -98,27 +99,26 @@ devkit adaptive assignment new --owner <text> --goal <text>
   authority not inside the parent's, a write scope that overlaps another assignment ([Records](#records)) and an
   unresolved governing document.
 
-**`return`** records what the assignee returned and sets status `returned`.
+**`verify`** compares the current return with the repository ([Verification](#verification)), records the result and
+sets status `verified` or `rejected`. Exit `0` on `pass`, `1` on `fail`. Without `--status` it verifies the current
+return again; it may be repeated, and each run recomputes from the repository.
 
 ```text
-devkit adaptive assignment return <id> --status completed|needs_input|failed
-    [--final <rev>] [--check <name>=<outcome>]... [--unverified <text>]... [--summary <text>]
+devkit adaptive assignment verify <id> [--status completed|needs_input|failed [--final <rev>]
+    [--check <name>=<outcome>]... [--unverified <text>]... [--summary <text>]]
 ```
 
-- `--final` defaults to the HEAD of the assignment's worktree; a given value must resolve to a commit. A given
-  value resolves in the assignment's worktree while it is present, otherwise in the repository of the invocation.
+- `--status` first records what the assignee returned, then verifies it. The new return replaces the current one; the
+  earlier one stays in the event history. The `returned` and the `verified` event are appended in one transaction: a
+  refusal before the verification result (an unknown status, an unresolved `--final`, an unavailable worktree, a
+  closed assignment) appends neither.
+- A status other than `completed` is recorded and verifies as `rejected` with `ADAPTIVE_RETURN_NOT_COMPLETED`.
+- `--final` defaults to the HEAD of the assignment's worktree; a given value resolves in that worktree and must
+  resolve to a commit.
 - `<outcome>` is `pass`, `fail`, `skipped` or `unavailable`. An outcome for an undeclared name is recorded and never
   fails verification.
-- A later `return` on an assignment that is not `closed` replaces the current return; the earlier one stays in the
-  event history.
-
-**`verify`** compares the current return with the repository ([Verification](#verification)), records the result and
-sets status `verified` or `rejected`. Exit `0` on `pass`, `1` on `fail`. It may be repeated; each run recomputes from
-the repository.
-
-```text
-devkit adaptive assignment verify <id>
-```
+- `--final`, `--check`, `--unverified` and `--summary` require `--status` (`ARGUMENT_INVALID`).
+- Without `--status`, an assignment without a return is `ADAPTIVE_ASSIGNMENT_NOT_RETURNED`.
 
 **`close`** ends an assignment with status `closed`.
 
@@ -148,23 +148,22 @@ outside its history), `head`, `commits` and `dirty` are null and `attention` is 
 closed assignment has `"observed": null` in JSON and `-` for the observed fields in text. `list` reads worktrees with
 the same Git commands as `verify` ([Verification](#verification)) and exits `0` whatever it lists.
 
-**`show <id>`** prints one assignment with every recorded field, its current return and its event history. It is
-the read a new context uses to dispatch an assignment again.
+The `list --all --format json` item of an assignment carries every recorded field and its current return; it is the
+read a new context uses to dispatch an assignment again.
 
 Text output, one sentinel per line, values rendered with `field_value`:
 
 | Command | Lines |
 | --- | --- |
-| `new`, `return`, `close` | `[ASSIGNMENT: <id> status=<status> owner=<owner> role=<role> parent=<id> worktree=<path> base=<sha> final=<sha> outcome=<outcome>]`; `final` and `outcome` are `-` until set |
+| `new`, `close` | `[ASSIGNMENT: <id> status=<status> owner=<owner> role=<role> parent=<id> worktree=<path> base=<sha> final=<sha> outcome=<outcome>]`; `final` and `outcome` are `-` until set |
 | `verify` | one `[CHECK: <name> status=pass\|fail\|not-run\|not-applicable]` per check in the order of the verification contract, one `[OUT_OF_SCOPE: <path> change=committed\|uncommitted]` per offending path, then `[VERIFICATION: <id> result=pass\|fail final=<sha> changed=<n> out_of_scope=<n>]` |
 | `list` | one `[ASSIGNMENT: <id> status=<status> owner=<owner> role=<role> parent=<id> worktree=<path> worktree_state=<state> head=<sha> commits=<n> dirty=<n> waiting_on=<ids> attention=<values> assigned_at=<timestamp>]` per assignment, lists comma-separated, then `[SUMMARY: open=<n> returned=<n> verified=<n> rejected=<n> closed=<n>]` |
-| `show` | the `[ASSIGNMENT: ...]` line; `[GRANT: commit=yes\|no]`; one `[FIELD: <name> value=<text>]` for each of `goal`, `evidence`, `handoff`, `stop`, `return_summary` and `close_reason` that is set; one `[WRITE: <path>]` per scope entry; one `[GOVERNING: <id-or-path>]`, `[DEPENDS_ON: <id>]` and `[UNVERIFIED: <text>]` per entry; one `[DECLARED_CHECK: <name> command=<text> outcome=<outcome>]` per declared check; one `[EVENT: <type> at=<timestamp>]` per event |
 
 JSON output is one compact object (`ARCH-08-1-agent-output` §4):
 
 | Command | Object |
 | --- | --- |
-| `new`, `return`, `close`, `show` | `{"assignment": <assignment>, "notices": [...]}`; `show` adds `"events": [...]` |
+| `new`, `close` | `{"assignment": <assignment>, "notices": [...]}` |
 | `verify` | `{"id", "result", "final", "checks": {...}, "changed_paths": {"committed": [...], "uncommitted": [...], "preexisting_dirty": [...]}, "errors": [...], "notices": [...]}`; `errors` holds one advisory per code that applies |
 | `list` | `{"assignments": [<assignment> plus "observed": {"worktree_state", "head", "commits", "dirty", "waiting_on", "attention"}], "summary": {"open", "returned", "verified", "rejected", "closed"}, "notices": [...]}` |
 
@@ -198,11 +197,12 @@ An `<assignment>` object:
 | `assigned_at` | timestamp | |
 | `dirty_at_assign` | list of strings | |
 | `return` | null or `{"status", "final", "checks": [{"name", "outcome"}], "unverified": [...], "summary", "returned_at"}` | The current return |
-| `verification` | null or `{"result", "final", "checks": {<name>: <status>}, "verified_at"}` | Result of the latest `verify` of the current return; null after a later `return` |
+| `verification` | null or `{"result", "final", "checks": {<name>: <status>}, "verified_at"}` | Result of the latest `verify` of the current return; null after a later return |
 | `close` | null or `{"outcome", "reason", "closed_at"}` | |
 
-Status transitions: `new` gives `open`; `return` gives `returned` from any status but `closed`; `verify` gives
-`verified` or `rejected` from `returned`, `verified` or `rejected`; `close` gives `closed` from any other status.
+Status transitions: `new` gives `open`; the return `verify --status` records gives `returned` from any status but
+`closed`; `verify` gives `verified` or `rejected` from `returned`, `verified` or `rejected`, within the same
+transaction when it records a return; `close` gives `closed` from any other status.
 Every other command on a `closed` assignment is refused (`ADAPTIVE_ASSIGNMENT_CLOSED`).
 
 Write-scope rules:
@@ -280,9 +280,9 @@ class sets the fields that derive it (`input_error = True` for `INPUT_ERROR`, `a
 | `ADAPTIVE_LEDGER_UNWRITABLE` | error, `2`, `INTERACTION` | The ledger directory, lock or file cannot be created or written; the report says the assignments stay unrecorded |
 | `ADAPTIVE_ASSIGNMENT_UNKNOWN` | error, `2`, `INPUT_ERROR` | An ID, `--parent` or `--depends-on` names no assignment |
 | `ADAPTIVE_ASSIGNMENT_EXISTS` | error, `2`, `INPUT_ERROR` | `new --id` names a recorded assignment |
-| `ADAPTIVE_ASSIGNMENT_CLOSED` | error, `2`, `INPUT_ERROR` | `return`, `verify` or `close` on a closed assignment, or `new --parent` naming one |
-| `ADAPTIVE_ASSIGNMENT_NOT_RETURNED` | error, `2`, `INPUT_ERROR` | `verify` on an assignment without a return |
-| `ADAPTIVE_WORKTREE_UNAVAILABLE` | error, `2`, `INPUT_ERROR` | `new`, a `return` without `--final`, or `verify` cannot read the assignment's worktree, or `--worktree` is not a present worktree of this repository |
+| `ADAPTIVE_ASSIGNMENT_CLOSED` | error, `2`, `INPUT_ERROR` | `verify` or `close` on a closed assignment, or `new --parent` naming one |
+| `ADAPTIVE_ASSIGNMENT_NOT_RETURNED` | error, `2`, `INPUT_ERROR` | `verify` without `--status` on an assignment without a return |
+| `ADAPTIVE_WORKTREE_UNAVAILABLE` | error, `2`, `INPUT_ERROR` | `new` or `verify`, with or without `--status`, cannot read the assignment's worktree, or `--worktree` is not a present worktree of this repository |
 | `ADAPTIVE_REVISION_UNRESOLVED` | error, `2`, `INPUT_ERROR` | `--base` or `--final`, given or defaulted, does not resolve to a commit |
 | `ADAPTIVE_GOVERNING_UNRESOLVED` | error, `2`, `INPUT_ERROR` | `new`: a `--governing` ID resolves to no document or to several, or a path does not exist ([Commands](#commands)) |
 | `ADAPTIVE_SCOPE_OVERLAP` | error, `2`, `INPUT_ERROR` | `new`: a write entry overlaps another open assignment ([Records](#records)) |
@@ -298,7 +298,7 @@ A verification failure is `INPUT_ERROR` because the Host corrects the returned w
 (`CAP-ADV-agent-advisory-protocol` §6, the note under `BLOCKED`). No code derives `MAINTENANCE`.
 
 Codes of other packages pass through unchanged: `ARGUMENT_INVALID` (a malformed ID, a write entry with `*`, `?` or
-`[` or outside the worktree, a malformed `--check`, an unknown outcome, a missing required `--reason`, `none` beside
+`[` or outside the worktree, a malformed `--check`, an unknown outcome or `--status`, a return option of `verify` without `--status`, a missing required `--reason`, `none` beside
 another `--governing` value, a `--workspace-root` that is a subdirectory of a work tree), `LOCK_HELD`, `GIT_FAILED`,
 `DEVKIT_ROOT_NESTED` and `YAML_BINDING_UNAVAILABLE` (the document index without LibYAML). The document index's
 `DOCS_ID_UNRESOLVED` and `DOCS_ID_DUPLICATE` are caught and reported as `ADAPTIVE_GOVERNING_UNRESOLVED`. With the
@@ -312,11 +312,12 @@ distribution absent, `devkit adaptive` is click's usage error, exit `2`, without
 - One event per line: `{"schema": 1, "at": <timestamp>, "event": "assigned"|"returned"|"verified"|"closed", "id":
   <id>, "data": {...}}`. `data` holds the fields that event sets ([Records](#records)).
 - A write takes the exclusive lock (`devkit_core.core.file_lock`, 10 second bound), reads and folds the ledger,
-  validates, then appends one newline-terminated line and flushes it to disk.
+  validates, then appends one newline-terminated line per event in one write and flushes it to disk; only
+  `verify --status` appends two.
 - Bytes after the last newline are a fragment of an interrupted append, not an event. A reader skips the fragment
   with the `ADAPTIVE_LEDGER_FRAGMENT_IGNORED` warning. A writer, holding the lock, truncates the file back to the
   last newline before it appends, so a fragment never becomes an earlier line.
-- `list` and `show` read without the lock.
+- `list` reads without the lock.
 - The file format is private. `devkit adaptive assignment list --format json` and the list use case are the read
   interface for other code; the list use case module is declared in
   `public_modules`.

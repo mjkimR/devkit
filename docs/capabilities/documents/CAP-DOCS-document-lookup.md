@@ -1,7 +1,7 @@
 ---
 id: CAP-DOCS-document-lookup
 title: Document Lookup
-summary: "Defines devkit docs resolve, refs, supersession, list and area: map IDs to paths, follow references both ways, browse documents by kind, status, area, field, history, namespace, owned code or active work, roll up one area with opt-in remarks, and the active-work and blockers overlays."
+summary: "Defines devkit docs resolve, refs, list and area: map IDs to paths, follow references and decision supersession both ways, browse documents by kind, status, area, field, history, namespace, owned code or active work, roll up one area with opt-in remarks, and the active-work and blockers overlays."
 area: documents
 status: active
 usecases:
@@ -19,11 +19,10 @@ created_at: 2026-10-13
 
 ## 1. Summary
 
-Five commands give an agent deterministic access to the document index (`CAP-DOCS-document-model`): `devkit docs
+Four commands give an agent deterministic access to the document index (`CAP-DOCS-document-model`): `devkit docs
 resolve` maps document IDs and capability rule IDs to paths, `devkit docs refs` follows the references of one
-document or rule in either direction,
-`devkit docs list` browses documents with filters, `devkit docs supersession` lists a decision's replacements and their
-replaced scope, and `devkit docs area` rolls up one capability area (3.8, `ADR-area-rollup`). They are the exact-match counterpart of `devkit docs search`
+document or rule in either direction and, with `--supersedes`, lists a decision's supersession pairs with their
+replaced scope, `devkit docs list` browses documents with filters, and `devkit docs area` rolls up one capability area (3.8, `ADR-area-rollup`). They are the exact-match counterpart of `devkit docs search`
 (`CAP-DOCS-document-search`), which ranks by meaning when the ID is not known. The active-work overlay (3.7) attaches the proposals and specs
 under way to the documents they target, computed on demand by registered providers for `devkit docs show`,
 `list --active-work` and `area --active-work` only, and the blockers overlay (3.9) attaches what holds a document up
@@ -35,7 +34,7 @@ argument, output, code or exit status.
 
 ## 2. Scope & Boundary
 
-- **In-Scope**: `resolve`, `refs`, `supersession` and `list`: arguments, options, filters, ordering, paging, text sentinels, JSON
+- **In-Scope**: `resolve`, `refs` (`--supersedes` included) and `list`: arguments, options, filters, ordering, paging, text sentinels, JSON
   keys, exit codes and error codes; the active-work overlay's extension point `devkit.docs.active_work`, its document
   matching and `list --active-work`; the blockers overlay's extension point `devkit.docs.blockers`, its document
   matching and `area --blockers`; the `devkit docs area` rollup and its `--with-remarks` layer.
@@ -66,7 +65,7 @@ argument, output, code or exit status.
    `list --status` value is a `DOCS_LIST_STATUS_UNKNOWN` notice and an unmatched `list --area` text a
    `DOCS_LIST_AREA_NO_MATCH` notice (3.4); all go to stderr (under `notices` in JSON).
    They MUST NOT change the exit code, except a warning under `--strict`.
-3. **Namespaces ignored for identity**: `resolve`, `refs` and `supersession` MUST resolve IDs repository-wide whatever namespace is
+3. **Namespaces ignored for identity**: `resolve` and `refs` (`--supersedes` included) MUST resolve IDs repository-wide whatever namespace is
    selected; only `list` (and `search`) narrows by namespace.
 
 ### 3.2 `devkit docs resolve ID...`
@@ -103,12 +102,19 @@ argument, output, code or exit status.
    `--direction out` the references written inside the rule's extent, with the same lines, paging and JSON page
    shape; the JSON `id` and `[NEXT_CMD: ...]` carry the canonical rule ID.
 
-### 3.3a `devkit docs supersession ID`
+### 3.3a `devkit docs refs ID --supersedes`
 
-1. **Decision identity**: the command MUST accept an ADR or PADR ID or alias; another kind fails with
-   `ARGUMENT_INVALID` (exit `2`). Unresolved and duplicated IDs retain the common lookup failures.
-2. **Both directions**: it MUST emit one `[SUPERSEDES: ...]` per `supersedes` entry, then one `[SUPERSEDED_BY: ...]`
-   per ADR naming this document in `supersedes`, each group in canonical ID order, without paging.
+A decision's frontmatter `supersedes` is decision metadata, not a reference edge (`CAP-DOCS-document-model`), so
+`refs` without the flag reports a superseded decision only where the body cites it. `--supersedes` lists the
+supersession pairs instead; without it `refs` output is unchanged.
+
+1. **Decision identity**: `refs --supersedes` MUST accept an ADR or PADR ID or alias; a rule ID `<CAP ID>#<slug>` or
+   another kind fails with `ARGUMENT_INVALID` (exit `2`, fix "Pass an ADR or PADR ID or alias"). Unresolved and
+   duplicated IDs retain the common lookup failures.
+2. **Both directions**: `--direction out` MUST emit one
+   `[REF: <id> path= status= scope= line= text=]` per `supersedes` entry of ID, and `--direction in` one per ADR
+   naming ID in `supersedes`, in canonical ID order, paged like `refs` with `[PAGE: ...]` and a `[NEXT_CMD: ...]`
+   that repeats `--supersedes`.
 3. **Scope**: a pair MUST carry `scope=whole` when its earlier ADR is `superseded` and `superseded_by` names the
    later decision, else `scope=partial`.
 4. **Source text**: `line` and `text` MUST identify the later decision's statement for this pair; absence is `-`
@@ -306,7 +312,8 @@ devkit-docs collapses whitespace in a blocker's `summary` to single spaces. The 
 ### 4.1 Usage
 
 ```bash
-devkit docs supersession ADR-example                # replaced decisions and replacement scopes
+devkit docs refs ADR-example --supersedes            # the decisions it supersedes, with replaced scope
+devkit docs refs ADR-example --supersedes --direction in  # the ADRs superseding it
 devkit docs resolve CAP-CORE-search UC-find-docs     # the path of each ID
 devkit docs resolve 'CAP-CORE-search#ranking'       # the path and line of one capability rule
 devkit docs refs 'CAP-CORE-search#ranking' --direction in  # who cites that rule
@@ -349,8 +356,7 @@ when the document part was an alias; `list` prints
 overlay fields. Values follow devkit's sentinel conventions: `-` for empty, `yes`/`no` for booleans, a JSON
 string when the value holds whitespace, quotes, brackets, `=` or a backslash.
 
-`supersession` prints `[SUPERSEDES: <id> scope= path= status= line= text=]` and
-`[SUPERSEDED_BY: <id> scope= path= status= line= text=]`.
+`refs --supersedes` prints `[REF: <id> path= status= scope=whole|partial line= text=]` per pair, then the page lines.
 
 `area` prints, one per line and in this order:
 
@@ -380,8 +386,7 @@ attaches to follows the `AREA_OPS` lines, ordered by document ID, then blocker I
 | Command | Keys |
 | --- | --- |
 | `resolve` | `documents` (document records: `id`, `kind`, `path`, `status`, `title`, `area`, `summary`, plus `alias`: the alias argument, `null` for a declared ID), `rules` (one per rule ID argument: `id` the canonical rule ID, `document`, `slug`, `name`, `path`, `line`, `document_status`, `alias`), `errors` (advisory objects), `notices` |
-| `supersession` | `id`, `supersedes`, `superseded_by` (records: `id`, `path`, `status`, `scope`, `line`, `text`), `notices` |
-| `refs` | `id` (the canonical document or rule ID), `direction`, `total`, `offset`, `limit`, `items` (`id`, `path`, `status`, `references`: `target`, `source`, `path`, `field`, `line`, `column`, `bracket`, `rule`; a rule marker yields no reference), `notices`; `path` and `status` are `null` for an ID no single document declares |
+| `refs` | `id` (the canonical document or rule ID), `direction`, `total`, `offset`, `limit`, `items` (`id`, `path`, `status`, `references`: `target`, `source`, `path`, `field`, `line`, `column`, `bracket`, `rule`; a rule marker yields no reference), `notices`; `path` and `status` are `null` for an ID no single document declares; with `--supersedes`, also `supersedes: true` and `items` (`id`, `path`, `status`, `scope`, `line`, `text`) |
 | `area` | `area`, `summary` (`caps`, `active`, `planned`, `rules`, `planned_rules`, `partial_rules`, `docs`, `adrs`, `ops`, `blockers`, `remarks`, `drifted`), `capabilities` (`id`, `status`, `path`, `rules`, `planned`, `partial`, `linked`, `unlinked`, `entrypoints`, `active_work`), `documents` (`id`, `kind`, `status`, `path`, `active_work`), `decisions` (`id`, `status`, `path`, `traces`, `planned_traces`, `stale_traces`), `operations` (`id`, `status`, `path`), `blockers`, `remarks`, `notices`; `linked` and `unlinked` are `null` without `--with-evidence`, `active_work` is `null` without `--active-work`, else a list of `{"id", "kind", "status", "ref", "via"}`; `summary.blockers` and `blockers` are `null` without `--blockers`, else the count and a list of `{"id", "kind", "summary", "source", "documents"}` ordered by ID, `documents` the area document IDs the blocker attaches to; `summary.remarks`, `summary.drifted` and `remarks` are `null` without `--with-remarks`, else the counts and a list of `{"id", "kind", "signals", "renewals", "path"}` in remark ID order |
 | `list` | `total`, `hidden` (the page line's `hidden`), `offset`, `limit`, `namespace` (the selection, `null` for every namespace), `documents` (document records plus `namespace`, `historical` (`true` for a document historical by `CAP-DOCS-document-model#historical-documents` or `CAP-DOCS-document-model#terminal-statuses`), `tasks` (spec records); proposal records also `task_kind`, `planning_effort`, `dev_effort`; feedback records also `severity`, `scope`, `target`; a key without a value is left out; the fields of a status overlay (3.6), its `status` replacing the declared one; with `--active-work` only, `active_work`: a list of `{"id", "kind", "status", "ref", "via"}`, `ref` `null` for the current checkout), `notices` |
 
@@ -400,7 +405,7 @@ notices always exit `0`.
 | `DOCS_RULE_DUPLICATE` | `ERROR` (`MAINTENANCE`) | `devkit_docs.base.errors.DuplicateRuleError` | `resolve`, `refs`: several rules of the capability share the slug; `[TARGET]` lists their lines. |
 | `DOCS_DOCUMENT_INVALID` | `WARNING` | `DocumentInvalidWarning` | A file under `docs/` or `specs/` cannot be read or has malformed frontmatter; it is left out. A `refs` that then fails (`DOCS_ID_UNRESOLVED`) still reports these warnings, before the error in text and under `notices` of `{"error": ...}` in JSON. |
 | `DOCS_AREA_UNKNOWN` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.base.errors.AreaUnknownError` | `area`: no document of the selected namespaces, historical ones included, has the frontmatter `area` given (`CAP-DOCS-document-lookup#unknown-area`); `[FIX]` lists the areas those documents carry. |
-| `ARGUMENT_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_core.base.errors.ArgumentError` | A non-decision `supersession` ID; a negative `--limit` or `--offset`; a `--where` item without `=`, field or value; an unknown `--namespace`, or `--namespace` combined with `--all-namespaces` (`list`, `area`). |
+| `ARGUMENT_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_core.base.errors.ArgumentError` | A rule ID or non-decision ID with `refs --supersedes`; a negative `--limit` or `--offset`; a `--where` item without `=`, field or value; an unknown `--namespace`, or `--namespace` combined with `--all-namespaces` (`list`, `area`). |
 | `DOCS_CONFIG_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.base.errors.DocsConfigError` | `list`: a malformed `[tool.docs]` table, namespaces included (`CAP-DOCS-namespaces`). |
 | `DOCS_ENTRYPOINTS_PATH_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.base.errors.EntrypointsPathError` | `list --file`: the path breaks the entrypoint path contract (`CAP-TRACE-code-entrypoints`). |
 | `DOCS_OVERLAY_FAILED` | `WARNING` | `devkit_docs.base.errors.OverlayFailedWarning` | `list`: a `devkit.docs.status_overlay` extension failed to load, raised, returned a malformed result, named a field that is no lower-case identifier or set a reserved field (3.6); `list --active-work`, `area --active-work` and `show`: a `devkit.docs.active_work` provider failed to load, raised or returned a malformed result (`CAP-DOCS-document-lookup#provider-failure-isolation`); `area --blockers`: a `devkit.docs.blockers` provider failed to load, raised or returned a malformed result (`CAP-DOCS-document-lookup#blocker-provider-failure-isolation`). Its result is left out and the detail names it (`extension: <name>`). The exit code is that of any other warning (4.4). |

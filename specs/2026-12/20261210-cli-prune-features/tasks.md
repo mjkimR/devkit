@@ -7,33 +7,33 @@ plan: PLAN-cli-prune-features
 # Task Breakdown: `SPEC-cli-prune-features` Prune feature CLI leaves: rules context, workflow checks, exec logs, docs area, docs supersession, adaptive show/return
 
 ## Wave 1
-- [ ] [T-01] Remove `devkit rules context` with its read-only use case, session memo and excerpt code, its tests and contract rules
+- [x] [T-01] Remove `devkit rules context` with its read-only use case, session memo and excerpt code, its tests and contract rules
   - **_Boundary**: `packages/devkit/src/devkit_agt/features/rules/`, `packages/devkit/tests/unit/features/rules/`, `packages/devkit/tests/integration/features/rules/`, `packages/devkit/tests/e2e/features/gate/test_notice_cli.py` (scope extension: drops the removed rules context call from the CAP-GOV-rules-engine#nonblocking-consideration test), `docs/capabilities/governance/`, `docs/development/reference/rules.md`
   - _Requirements: AC-01_
   - _Depends-On: none_
   - _Exit-Check: just test devkit packages/devkit/tests/unit/features/rules packages/devkit/tests/integration/features/rules packages/devkit/tests/e2e/features/gate/test_notice_cli.py_
-- [ ] [T-02] Remove `devkit workflow checks` and `ListChecksUseCase` with their tests and documentation
+- [x] [T-02] Remove `devkit workflow checks` and `ListChecksUseCase` with their tests and documentation
   - **_Boundary**: `packages/devkit/src/devkit_agt/features/workflow/`, `packages/devkit/tests/unit/features/workflow/`, `packages/devkit/tests/integration/features/workflow/`, `docs/capabilities/delivery/CAP-DLV-cli-and-output.md`, `docs/capabilities/delivery/CAP-DLV-workflow-definitions.md`, `docs/development/reference/workflow.md`
   - _Requirements: AC-02_
   - _Depends-On: none_
   - _Exit-Check: just test devkit packages/devkit/tests/unit/features/workflow packages/devkit/tests/integration/features/workflow_
-- [ ] [T-03] Remove `devkit exec logs`; the lifecycle tests read the log evidence paths from `status` and `wait`
+- [x] [T-03] Remove `devkit exec logs`; the lifecycle tests read the log evidence paths from `status` and `wait`
   - **_Boundary**: `packages/devkit/src/devkit_agt/features/isolated_execution/`, `packages/devkit/tests/unit/features/isolated_execution/`, `packages/devkit/tests/e2e/features/isolated_execution/`, `docs/capabilities/harness/CAP-HARN-isolated-execution.md`, `docs/development/reference/exec.md`
   - _Requirements: AC-03_
   - _Depends-On: none_
   - _Exit-Check: just test devkit packages/devkit/tests/unit/features/isolated_execution packages/devkit/tests/e2e/features/isolated_execution_
-- [ ] [T-04] Add `devkit docs refs --supersedes`, remove `devkit docs supersession`, and move the ADR consolidation playbook to it
+- [x] [T-04] Add `devkit docs refs --supersedes`, remove `devkit docs supersession`, and move the ADR consolidation playbook to it
   - **_Boundary**: `packages/devkit-docs/src/devkit_docs/cli.py`, `packages/devkit-docs/src/devkit_docs/features/documents/`, `packages/devkit-docs/tests/unit/features/documents/`, `packages/devkit-docs/tests/integration/features/documents/`, `packages/devkit-docs/README.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/playbooks/adr-consolidation/SKILL.md`, `packages/devkit-spec/tests/integration/bundles/spec/test_post_handoff_guidance.py`, `docs/capabilities/documents/`, `docs/capabilities/harness/CAP-HARN-command-mount.md`, `docs/usecases/documents/UC-find-the-right-documents.md`
   - _Requirements: AC-05, AC-06_
   - _Depends-On: none_
   - _Exit-Check: just test devkit-docs packages/devkit-docs/tests/unit/features/documents packages/devkit-docs/tests/integration/features/documents_
   - _Exit-Check: just test devkit-spec packages/devkit-spec/tests/integration/bundles/spec/test_post_handoff_guidance.py_
-- [ ] [T-05] Remove `adaptive assignment show`, fold `return` into `verify`, and update the adaptive bundle and contracts
-  - **_Boundary**: `packages/devkit-adaptive/src/devkit_adaptive/features/assignment/`, `packages/devkit-adaptive/tests/unit/features/assignment/`, `packages/devkit-adaptive/tests/integration/features/assignment/`, `packages/devkit-adaptive/tests/integration/bundles/`, `packages/devkit-adaptive/src/devkit_adaptive/bundles/adaptive_dev/bundle/AGENTS.md`, `packages/devkit-adaptive/src/devkit_adaptive/bundles/adaptive_dev/bundle/skills/adaptive-dev/references/`, `packages/devkit-adaptive/README.md`, `docs/capabilities/delivery/CAP-DLV-adaptive-assignments.md` (scope extension: the contract defining devkit adaptive assignment whose show and return verbs AC-07 and AC-08 change), `docs/capabilities/delivery/CAP-DLV-adaptive-development.md`, `docs/development/reference/adaptive.md`
+- [x] [T-05] Remove `adaptive assignment show`, fold `return` into `verify`, and update the adaptive bundle and contracts
+  - **_Boundary**: `packages/devkit-adaptive/src/devkit_adaptive/features/assignment/`, `packages/devkit-adaptive/tests/unit/features/assignment/`, `packages/devkit-adaptive/tests/integration/features/assignment/`, `packages/devkit-adaptive/tests/integration/bundles/`, `packages/devkit-adaptive/src/devkit_adaptive/bundles/adaptive_dev/bundle/AGENTS.md`, `packages/devkit-adaptive/src/devkit_adaptive/bundles/adaptive_dev/bundle/skills/adaptive-dev/references/`, `packages/devkit-adaptive/README.md`, `docs/capabilities/delivery/CAP-DLV-adaptive-assignments.md` (scope extension: the contract defining devkit adaptive assignment whose show and return verbs AC-07 and AC-08 change), `docs/capabilities/delivery/CAP-DLV-adaptive-development.md`, `docs/development/reference/adaptive.md`, `docs/operations/OPS-assignment-attention-routing.md` (scope extension: restates CAP-DLV-adaptive-assignments show and return reads that AC-07 and AC-08 remove), `docs/usecases/delivery/UC-advance-an-idea.md` (scope extension: restates the CAP-DLV-adaptive-assignments return and show steps that AC-07 and AC-08 fold into list and verify)
   - _Requirements: AC-07, AC-08, AC-09_
   - _Depends-On: none_
   - _Exit-Check: just test devkit-adaptive packages/devkit-adaptive/tests/unit/features/assignment packages/devkit-adaptive/tests/integration_
-- [ ] [T-06] Record ADR-cli-leaf-pruning (planned) with its partial-supersession statements and the earlier ADRs' pointers
+- [x] [T-06] Record ADR-cli-leaf-pruning (planned) with its partial-supersession statements and the earlier ADRs' pointers
   - **_Boundary**: `docs/decisions/2026-12/20261210-cli-leaf-pruning.md`, `docs/decisions/2026-11/20261113-change-scoped-rule-notices.md`, `docs/decisions/2026-11/20261106-isolated-test-runs.md`, `docs/decisions/2026-11/20261110-adaptive-assignment-commands.md`
   - _Requirements: AC-10_
   - _Depends-On: none_
@@ -48,3 +48,15 @@ plan: PLAN-cli-prune-features
   - _Exit-Check: just check_
   - _Exit-Check: just test-affected --base 9dbccdb756566d000508749df6564962b830d893_
   - _Exit-Check: uv run --frozen devkit rules check_
+
+## Wave handoffs
+
+### Wave 1 / attempt 1 — green
+
+Starting HEAD `f66973c2f`; observed base `main` at `9dbccdb75`; tasks T-01, T-02, T-03, T-04, T-05, T-06.
+
+1. Changes by file and task: T-01 deleted `rules/usecases/context.py` and `rules/repositories/read_sessions.py`, removed the `context` command, `print_read_context`, `excerpts` and the `RULE_READ_SESSION_*` notices, removed the read-context tests, dropped the `rules context` call from `tests/e2e/features/gate/test_notice_cli.py`, added an unknown-command test, retired rules 3-6 of `CAP-GOV-rules-engine` and edited `docs/development/reference/rules.md`. T-02 removed `checks_cmd`, `ListChecksUseCase` and `Registry.entries()`, two hints that named the command, its tests, and the command in `CAP-DLV-cli-and-output`, `CAP-DLV-workflow-definitions` and `docs/development/reference/workflow.md`. T-03 removed the `logs` command, the `ExecutionLogs` use case and the `tail`/`lines` record fields; the lifecycle e2e tests read the `log` evidence path from `status`/`wait`; `CAP-HARN-isolated-execution` and `docs/development/reference/exec.md` follow. T-04 added `refs --supersedes` (routing to `SupersessionDocumentsUseCase`, now paged per direction), removed `supersession_cmd`, ported its tests, moved the `adr-consolidation` playbook and its pin, and edited `CAP-DOCS-document-lookup`, `CAP-DOCS-document-model`, `CAP-HARN-command-mount`, `UC-find-the-right-documents` and the devkit-docs README. T-05 removed `show` and `return` with their use cases, made `verify --status` append the `returned` and `verified` events in one ledger write (`models/values.py` `apply`, `repositories/ledger.py` list append), updated tests, `delegation.md`, `current-context.md`, the README, `CAP-DLV-adaptive-assignments` (new rule **Return with verification**) and `docs/development/reference/adaptive.md`; the orchestrator repaired `OPS-assignment-attention-routing` and `UC-advance-an-idea` under T-05's recorded scope extensions. T-06 wrote `ADR-cli-leaf-pruning` with three partial-supersession statements and the pointers in `ADR-change-scoped-rule-notices`, `ADR-isolated-test-runs` and `ADR-adaptive-assignment-commands`. Sync output (orchestrator): `.devkit/installation.json`.
+2. Plan deviations and reasons: AC-01 now says the hidden `phases` and `test` stay callable, because both were hidden at baseline and never listed in group help. T-05 dropped the `--final` fallback to the invoking repository, since verification needs the assignment worktree anyway. T-04 counts rule IDs by unchanged bold names, so contract markers stay stable.
+3. Checks: `just lint-check` passed; `just check` passed (pyright 0 errors); `just test-affected --base 9dbccdb75` mode=full 7995 passed, 4 skipped; leaf exits passed (rules 516, workflow 585, isolated execution unit+e2e 71, devkit-docs documents 654, post-handoff guidance 4, devkit-adaptive 108); `devkit sync --check` OK; `git diff --check` clean; `devkit rules check` 1 error: `RULE-cli-contract` on `packages/devkit/README.md:79`, a denied path the sibling unit edits.
+4. Remaining issues: `packages/devkit/README.md:79` still cites `devkit rules context` (denied, sibling-owned; `RULE-cli-contract` error until it lands). Stale lines in denied paths: `docs/architecture/ARCH-05-2-components.md:212` (`docs supersession`) and `:222` (`exec logs`), `justfile:64` comment (`checks`). Expected failures: none admitted.
+5. Next-wave inputs: T-07 removes the `docs area` CLI; it needs Host authority for `packages/devkit-viewer/tests/integration/features/browse/test_area.py`, whose `_cli_json` invokes `devkit docs area` in two contract tests of `CAP-VIEW-repository-viewer`, and a decision on the `CAP-VIEW-repository-viewer`, `ARCH-05-1-containers`, `ARCH-05-2-components`, `CAP-DLV-proposal-planning` and viewer README lines that name the command. T-07 is held.

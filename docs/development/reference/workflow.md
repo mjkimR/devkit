@@ -27,7 +27,6 @@ rather than from the subpackages.
 From this monorepo, run `just init`, then:
 
 ```bash
-just workflow checks                                  # registered checks: primitives and aliases
 just workflow validate                                # definitions under definitions_dir, roles, shared stages
 just workflow new login-flow                          # create and bind a unit
 just workflow next --unit .devkit/transient/work/login-flow
