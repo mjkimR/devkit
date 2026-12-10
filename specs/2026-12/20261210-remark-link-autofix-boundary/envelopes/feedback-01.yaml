@@ -1,0 +1,10 @@
+kind: feedback
+stage: collect-feedback
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T01:06:03.902160Z'
+status: completed
+summary: 'Swept this Development turn (specify through reconcile) and its diff: no new friction or suggestion; the Planning item FB-partial-marker-removal-draft-form stays open in this bundle.'
+findings: []
+checks:
+  swept: PASS recorded=0 duplicates=0
