@@ -70,3 +70,14 @@ Starting HEAD `af84ea7ff`; observed base `main` at `927a5b70b` (merged at `63649
 3. Checks: `just lint-check` passed; `just check` passed; `devkit sync --check` OK; T-07 exits passed (devkit-docs 1124, viewer `test_area.py` 14, devkit-spec `-k blockers` 8); `devkit rules check` 0 errors on the working tree; `just test-affected --base 9dbccdb75` mode=full: 2 failed, 7920 passed, 4 skipped. The failures, `packages/devkit/tests/integration/package/test_layering.py::test_namespace_and_feature_layout` and `packages/devkit-dist/tests/unit/architecture/test_layering.py::test_package_structure`, list the directories `features/maintenance_history` and `features/shared`, which hold only ignored `__pycache__` files left in this checkout after the merge removed their sources; Git tracks no file in either. Removing them was refused by the permission system.
 4. Remaining issues: the two layering failures above, environment-only; they clear once the two ignored directories are removed, or on a fresh checkout. Expected failures: none admitted.
 5. Next-wave inputs: none; this is the final declared wave. A green entry follows once the layering tests pass on this checkout.
+
+### Wave 2 / attempt 2 — green
+
+Starting HEAD `7c4a80731`; observed base `main` at `927a5b70b` (merged at `63649c0b7`); tasks T-07.
+
+1. Changes by file and task: no source change since attempt 1. After attempt 1, review-01 removed `area` from the devkit-docs README command list and reconcile-check-01 fixed `OPS-assignment-attention-routing`, the adaptive-dev `current-context.md`, `ADR-cli-leaf-pruning` §5 and the `packages/devkit/README.md` exec line. The user removed the two ignored `__pycache__`-only directories (`features/maintenance_history`, `features/shared`) from this checkout. Sync output: none new; `.devkit/installation.json` from Wave 1 stands.
+2. Plan deviations and reasons: none beyond attempt 1.
+3. Checks: `just lint-check` passed; `just check` passed; `devkit sync --check` OK; `devkit rules check --ci --base 9dbccdb75` 0 errors; `just test-affected --base 9dbccdb75` mode=full 7922 passed, 4 skipped.
+4. Remaining issues: viewer source and frontend comments outside the granted scope still name `devkit docs area` (listed in `reconcile.md`). Expected failures: none.
+5. Next-wave inputs: none; final declared wave complete.
+

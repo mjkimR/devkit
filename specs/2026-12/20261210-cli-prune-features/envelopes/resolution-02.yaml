@@ -1,0 +1,10 @@
+kind: resolution
+stage: '-'
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T03:47:22.390065Z'
+status: completed
+summary: The user removed the two ignored __pycache__-only directories; just test-affected --base 9dbccdb75 (mode=full) now passes 7922 passed, 4 skipped, and Wave 2 attempt 2 is recorded green, so the final report can record tests PASS.
+findings: []
+checks: {}
+resolves: worker-02.yaml
