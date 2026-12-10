@@ -1,0 +1,17 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-09T23:59:12.864242Z'
+status: completed
+summary: 'Docs-only: CAP-DLV-delivery-workflows#activity-effort-sets-the-review-never-the-floor states the re-plan fresh loop at round 1; CAP-DLV-proposal-planning#moonshot-record defines <k> as <direct>+pending with planning.md''s wording. No production code or bundle guidance change.'
+findings: []
+assumptions:
+- The re-plan trigger uses the guidance's 'review criteria' for the Host intent's 'acceptance criteria'
+checks:
+  tests: PASS just test-affected (partial, 19 passed)
+  build: PASS devkit generated check (checked=2 stale=0); docs-only, no build
+  lint: PASS devkit rules check --ci --base main; git diff --check
+diff_scope:
+  base: 27e22288f5fa9413f35894c7ecd38cd23a5b43f9
+  head: 5731590a008ad694019fe481bc334f1b3dc75689

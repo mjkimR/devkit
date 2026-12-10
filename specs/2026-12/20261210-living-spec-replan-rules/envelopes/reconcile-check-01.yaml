@@ -1,0 +1,14 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-09T23:58:15.034370Z'
+status: completed
+summary: 'Self-check at low effort: both reconcile targets match the diff and restate review-loop.md section 4 and planning.md step 3 without contradiction; formal_docs reasons hold; no planned direction or entrypoint changes.'
+findings: []
+checks:
+  rules: PASS devkit rules check --ci --base main
+diff_scope:
+  base: 27e22288f5fa9413f35894c7ecd38cd23a5b43f9
+  head: 7c5354fd76f4a5939a0c1d351f1347cc1af43aa3
+activity_effort: low

@@ -1,0 +1,18 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-09T23:57:44.825212Z'
+status: completed
+summary: 'Self-review at low effort: AC-01 and AC-02 confirmed by devkit docs show on both rule IDs; the two rules restate review-loop.md and planning.md without contradiction; ADR-review-loop''s fold-continues-the-loop clause still holds beside the new re-plan reset; no non-goal or stray file.'
+findings: []
+assumptions:
+- The rule uses the guidance's 'review criteria' for the Host intent's 'acceptance criteria' (spec Assumptions)
+checks:
+  tests: PASS just test-affected (partial, 19 passed)
+  lint: PASS devkit rules check --ci --base main
+  generated: PASS devkit generated check
+diff_scope:
+  base: e8cd32578057306711011eb6130292d5b3fb9a76
+  head: b6433837b6d7b5be92e32cad23555aff4db8806d
+activity_effort: low

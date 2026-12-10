@@ -1,0 +1,17 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-09T23:59:24.338108Z'
+status: completed
+summary: 'Development turn completed to the final change report: spec/plan/tasks written; CAP-DLV-delivery-workflows#activity-effort-sets-the-review-never-the-floor and CAP-DLV-proposal-planning#moonshot-record reworded in place; self-review and reconcile self-check at low; no sync outputs, no scope extensions; no before/after measurement applies to a docs-only change.'
+findings: []
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected (partial, 19 passed)
+  lint: PASS devkit rules check --ci --base main
+  generated: PASS devkit generated check
+diff_scope:
+  base: ''
+  head: 0a67e56e2677e1a33b5230fdf4f147bed837a1fa
+activity_effort: low
