@@ -21,7 +21,7 @@ host, beside the Living Spec instead of inside it. Each remark is one id-less Ma
 with their signals, and `renew` records a re-verification. Signals (`drifted`, `target-settled`, `issue-closed`,
 `unresolved`, `area-unknown`, `promotion-candidate`) are computed from the document index and the anchor files on
 each read, never read Git and never block a command; the `docs-remarks` hygiene extension reports them as notices.
-The `devkit docs area --with-remarks` layer reads the same store (`CAP-DOCS-document-lookup#area-remarks`).
+The area rollup use case's `with_remarks` option reads the same store (`CAP-DOCS-document-lookup#area-remarks`).
 
 ## 2. Scope & Boundary
 
@@ -32,7 +32,8 @@ The `devkit docs area --with-remarks` layer reads the same store (`CAP-DOCS-docu
   - Writing, moving or deleting Living Spec documents: the authoring developer (`ADR-archive-moves-by-author`).
   - Git reads: none; signals come from the document index and the anchor files only.
   - Viewer rendering of remarks: `ADR-viewer-reduction`.
-  - The remark layer of the area rollup (`devkit docs area --with-remarks`): `CAP-DOCS-document-lookup#area-remarks`.
+  - The remark layer of the area rollup (the `with_remarks` option of `AreaRollupUseCase`):
+    `CAP-DOCS-document-lookup#area-remarks`.
   - Namespace semantics (registration, default selection): `CAP-DOCS-namespaces`; this capability only applies them.
   - ID checks and rewrites of remark files. Scope Excluded: remark files are no documents and no quick references, so
     `RULE-document-reference` and the date- and number-based reference check of `RULE-id-convention` skip the remark
@@ -139,7 +140,7 @@ The `devkit docs area --with-remarks` layer reads the same store (`CAP-DOCS-docu
 5. **Remark hygiene**: devkit-docs MUST register the `devkit.hygiene` extension `docs-remarks`
    (`CAP-GOV-evaluation-lifecycle`), which reports one `REMARK_SIGNAL` notice per signal of every remark, its `[FIX]`
    specific to the signal, and one `REMARK_INVALID` warning per invalid remark file; `REMARK_SIGNAL` notices come
-   from this extension only, while `list` and `area --with-remarks` show signals in their rows.
+   from this extension only, while `list` and the area rollup's `with_remarks` option show signals in their rows.
 
 ## 4. Interfaces & Data Contracts
 
@@ -168,7 +169,7 @@ valid_while: the rollup reads the index without a parse memo
 renewals: 0
 created_at: 2026-12-09
 ---
-On a workspace without a parse memo, `devkit docs area` re-parses every document on each call.
+On a workspace without a parse memo, the area rollup re-parses every document on each call.
 ```
 
 ### 4.2 Text Output

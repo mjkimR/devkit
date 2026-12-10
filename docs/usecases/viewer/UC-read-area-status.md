@@ -16,8 +16,8 @@ entrypoints:
 
 ## 1. Goal
 
-- **Goal**: Learn one capability area's current status, with the numbers `devkit docs area` gives, and reach its
-  documents.
+- **Goal**: Learn one capability area's current status, with the numbers devkit-docs' area rollup computes, and reach
+  its documents.
 - **Scope**: Repository viewer reading.
 - **Trigger**: A developer wants to know where an area stands.
 - **Preconditions**: A repository is selected.
@@ -43,8 +43,8 @@ entrypoints:
 
 ## 4. Postconditions
 
-- **Success guarantee**: The reader sees the area's status exactly as `devkit docs area <AREA> --all-namespaces`
-  computes it for the working tree, and reaches its documents.
+- **Success guarantee**: The reader sees the area's status exactly as devkit-docs' area rollup computes it over every
+  namespace of the working tree, and reaches its documents.
 - **Minimal guarantee**: The repository is unchanged, and an unavailable or unknown area is explained.
 
 ## 5. Acceptance Criteria (Given / When / Then)

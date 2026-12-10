@@ -54,7 +54,7 @@ def test_statements_replace_pointer_clarification() -> None:
     post = raw(POST_HANDOFF)
     assert "clarif" not in post
     consolidation = (bundle / "playbooks/adr-consolidation/SKILL.md").read_text()
-    assert "devkit docs supersession <ID>" in consolidation
+    assert "devkit docs refs <ID> --supersedes" in consolidation
     assert "superseder's `Supersedes in part` statement" in consolidation
     assert "without the source citation" in consolidation
     assert "keep the statement and one reciprocal pointer equal" in consolidation

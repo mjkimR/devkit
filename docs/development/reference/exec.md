@@ -6,14 +6,16 @@
 uv run devkit exec start --ref <full-local-SHA> -- just test-affected --base <baseline> --tier e2e
 uv run devkit exec wait <run-id> --clean --format json
 uv run devkit exec list --format json
-uv run devkit exec logs <run-id> --tail 100
+uv run devkit exec status <run-id> --format json
 ```
 
 Devkit's `just test-affected` defaults to `--tier unit-integration`, excluding E2E even when E2E tests changed. `--tier e2e` selects only E2E; `--tier all` selects both. Explicit data mappings and broad directories obey the selected tier. Unknown-input and shared-foundation full fallback stays within that tier, preserving embedded rule coverage in unit/integration or all selections. An empty tier runs no pytest command; required frontend checks remain separately reported.
 
+`status` and `wait` return the run's `log` evidence path; read the full native output from that file.
+
 Background the waiter through a tool that delivers completion if independent work should proceed. Without that delivery, inspect later. Wait timeout/interruption does not cancel; cancel retains the checkout; clean preserves logs/results outside it. Retain native artifacts before requesting clean. Setup uses worktree configuration or `--setup`; no implicit `.env` copy, profile map or local/cloud selector exists.
 
-Text output uses `[EXECUTION_RESULT: ...]`, `[EXECUTION_RUN: ...]`, `[EXECUTION_CLEANUP: outcome=... code=... detail=...]` (whenever cleanup evidence exists), `[EXECUTION_DETAIL: ...]` and `[EXECUTION_LOG_LINE: ...]` sentinels. `list` ends its runs with the shared paging lines (`ARCH-08-1-agent-output` section 3), for example `[PAGE: total=25 offset=0 limit=20 count=20 next=20]` and `[NEXT_CMD: uv run devkit exec list --limit 20 --offset 20]`; JSON keeps `runs`, `total`, `offset`, `limit` and `next_offset`.
+Text output uses `[EXECUTION_RESULT: ...]`, `[EXECUTION_RUN: ...]`, `[EXECUTION_CLEANUP: outcome=... code=... detail=...]` (whenever cleanup evidence exists) and `[EXECUTION_DETAIL: ...]` sentinels. `list` ends its runs with the shared paging lines (`ARCH-08-1-agent-output` section 3), for example `[PAGE: total=25 offset=0 limit=20 count=20 next=20]` and `[NEXT_CMD: uv run devkit exec list --limit 20 --offset 20]`; JSON keeps `runs`, `total`, `offset`, `limit` and `next_offset`.
 
 | Code | Caller action |
 | --- | --- |
@@ -25,7 +27,6 @@ Text output uses `[EXECUTION_RESULT: ...]`, `[EXECUTION_RUN: ...]`, `[EXECUTION_
 | `EXECUTION_REPOSITORY_UNREADABLE` | Use an accessible local Git repository. |
 | `EXECUTION_REPOSITORY_UNSUPPORTED` | Use a retained non-bare checkout. |
 | `EXECUTION_PLATFORM_UNSUPPORTED` | Use POSIX macOS/Linux. |
-| `EXECUTION_TAIL_INVALID` | Request 0–1000 log lines. |
 | `EXECUTION_TIMEOUT_INVALID` | Supply a finite nonnegative timeout. |
 | `EXECUTION_WAIT_TIMEOUT` | Retain execution; collect later or explicitly cancel. |
 | `EXECUTION_CLEAN_IN_PROGRESS` | Inspect the retained cleanup operation; wait for its remover before retrying. |

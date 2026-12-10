@@ -248,6 +248,6 @@ def test_identity_commands_find_a_document_of_another_namespace(
     assert incoming.stdout.splitlines()[0].startswith("[REF: UC-api-x path=docs/packages/api/")
     outgoing = _docs(monorepo, "refs", "UC-api-x")
     assert outgoing.stdout.splitlines()[0].startswith("[REF: CAP-WEB-search path=docs/packages/web/")
-    supersession = _docs(monorepo, "supersession", "ADR-web-old", "--format", "json")
+    supersession = _docs(monorepo, "refs", "ADR-web-old", "--supersedes", "--direction", "in", "--format", "json")
     assert supersession.exit_code == 0, supersession.output
-    assert [item["id"] for item in json.loads(supersession.stdout)["superseded_by"]] == ["ADR-web-new"]
+    assert [item["id"] for item in json.loads(supersession.stdout)["items"]] == ["ADR-web-new"]

@@ -119,12 +119,10 @@ def processes(monkeypatch: pytest.MonkeyPatch) -> list[str]:
     return started
 
 
-def _cli_json(root: Path, *args: str) -> tuple[int, str, str]:
-    from click.testing import CliRunner
-    from devkit_dist.cli import cli
-
-    result = CliRunner().invoke(cli, ["docs", "area", *args, "-w", str(root)])
-    return result.exit_code, result.stdout, result.stderr
+def _use_case_json(docs: ModuleType, root: Path, area: str) -> dict:
+    """The area object the rollup use case returns for ``area`` over every namespace, as JSON."""
+    rollup = docs.AreaRollupUseCase().execute(root, area, all_namespaces=True, read_only=True)
+    return json.loads(json.dumps(rollup.to_dict()))
 
 
 def _transient(root: Path) -> dict[str, bytes]:
@@ -133,15 +131,13 @@ def _transient(root: Path) -> dict[str, bytes]:
 
 
 @pytest.mark.contract("CAP-VIEW-repository-viewer#area-rollup-endpoint")
-def test_area_answers_the_cli_object_with_unrequested_layers_null(
+def test_area_answers_the_use_case_object_with_unrequested_layers_null(
     server: ViewerServer, root: Path, docs: ModuleType
 ) -> None:
     response = request(server, "/api/repos/alpha/area?name=a")
     assert response.status == 200
     data = response.json()
-    exit_code, stdout, stderr = _cli_json(root, "a", "--all-namespaces", "--format", "json")
-    assert exit_code == 0, stderr
-    assert data == json.loads(stdout)
+    assert data == _use_case_json(docs, root, "a")
     assert data["summary"]["caps"] == 1 and data["summary"]["adrs"] == 1 and data["summary"]["ops"] == 1
     assert data["blockers"] is None and data["summary"]["blockers"] is None
     for row in data["capabilities"]:
@@ -154,9 +150,12 @@ def test_areas_are_the_unknown_area_fix_list(server: ViewerServer, root: Path, d
     response = request(server, "/api/repos/alpha/areas")
     assert response.status == 200
     assert response.json() == {"areas": AREAS}
-    exit_code, _, stderr = _cli_json(root, "zz", "--all-namespaces")
-    assert exit_code == 2 and "(DOCS_AREA_UNKNOWN)" in stderr
-    assert f"areas the selected documents carry: {', '.join(AREAS)}" in " ".join(stderr.split())
+    from devkit_docs.base.errors import AreaUnknownError
+
+    with pytest.raises(AreaUnknownError) as unknown:
+        docs.AreaRollupUseCase().execute(root, "zz", all_namespaces=True, read_only=True)
+    assert unknown.value.code == "DOCS_AREA_UNKNOWN"
+    assert f"areas the selected documents carry: {', '.join(AREAS)}" in str(unknown.value.fix)
 
 
 @pytest.mark.contract("CAP-VIEW-repository-viewer#default-layer-only")

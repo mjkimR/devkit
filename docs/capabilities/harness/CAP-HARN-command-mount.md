@@ -85,7 +85,7 @@ without a subcommand.
 
 | Command | Capability |
 | --- | --- |
-| `devkit docs resolve`, `refs`, `list`, `supersession` | `CAP-DOCS-document-lookup` |
+| `devkit docs resolve`, `refs`, `list` | `CAP-DOCS-document-lookup` |
 | `devkit docs search` | `CAP-DOCS-document-search` |
 | `devkit docs evidence`, `show` | `CAP-DOCS-contract-evidence` |
 | `devkit docs remarks add\|list\|renew` | `CAP-DOCS-volatile-remarks` |

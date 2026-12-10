@@ -170,7 +170,7 @@ or a clean accepted base HEAD for standalone handoff.
 Language is the owning workspace preference, normalized to ko/en. The briefing reports three sections for outcome,
 decisions and proposed approval effects (identifying the recommended Development effort), plus any boundary impacts,
 planning effort/support, open decisions/waivers and unverified areas.
-Proposal reports are not stored as shared artifacts; acceptance operates directly on the committed proposal files and git HEAD.
+Proposal reports are not stored; acceptance operates directly on the committed proposal files and git HEAD.
 
 `--by user` records decision provenance; it is not an authenticated credential. Required-PR refuses this local route.
 

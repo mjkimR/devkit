@@ -53,7 +53,7 @@ Ordinary tree and blob endpoints read saved files below the registered repositor
 | `/api/repos/<id>/dashboard-list?path=<section>` | `{"items": [{"path", "content", "encoding": "utf-8"}], "errors": ["path: error"]}`: frontmatter only for `milestones`, `proposals` or `feedback` |
 | `/api/repos/<id>/blob?path=` | `{"path", "encoding": "base64", "content", "size"}` |
 | `/api/repos/<id>/areas` | `{"areas": ["<area>"]}`: the areas the `DOCS_AREA_UNKNOWN` fix lists for every namespace (§4.6) |
-| `/api/repos/<id>/area?name=<AREA>` | the object `devkit docs area <AREA> --all-namespaces --format json` prints (§4.6) |
+| `/api/repos/<id>/area?name=<AREA>` | the area object devkit-docs' `AreaRollupUseCase` returns for `<AREA>` over every namespace, as JSON (§4.6) |
 
 `tree?path=<dir>&recursive=true` returns the same metadata fields for all descendants in one response. It reads no file bodies and applies the same path, symlink and `.git` exclusions as a shallow listing. The default listing remains one directory.
 
@@ -93,7 +93,7 @@ The page is one application with a repository picker and a label for the checked
 Documents are parsed in the browser, except the area status of §4.6, which the server computes with the `devkit-docs`
 installed with the viewer. The server never runs a repository's own devkit, and the other tabs read repositories
 pinning different `devkit-docs` versions; a repository pinning another version may show area counts that differ from
-its own `devkit docs area`. A document with unknown kinds or fields renders like any other; one
+what its own `devkit-docs` version computes. A document with unknown kinds or fields renders like any other; one
 whose frontmatter is not valid YAML is listed among the documents that could not be read and the others are still
 shown. Rendered Markdown and SVG pass through DOMPurify.
 
@@ -221,12 +221,13 @@ Tree/blob APIs apply their byte, traversal and symlink guards to every formal ro
 data path. The area endpoints need the optional extra `devkit-viewer[docs]`; the base wheel and the other endpoints
 never load `devkit-docs`.
 
-1. **Area rollup endpoint**: WHEN `/api/repos/<id>/area?name=<AREA>` is requested, the viewer MUST answer the object
-   `devkit docs area <AREA> --all-namespaces --format json` prints for that repository's working tree, computed on that
-   request with the `devkit-docs` installed with the viewer. Check:
+1. **Area rollup endpoint**: WHEN `/api/repos/<id>/area?name=<AREA>` is requested, the viewer MUST answer the area
+   object `AreaRollupUseCase().execute(root, <AREA>, all_namespaces=True, read_only=True).to_dict()` returns for that
+   repository's working tree (`CAP-DOCS-document-lookup` section 3.8), computed on that request with the `devkit-docs`
+   installed with the viewer. Check:
    `tests/integration/features/browse/test_area.py`.
-2. **Area list**: WHEN `/api/repos/<id>/areas` is requested, the viewer MUST answer the areas the `DOCS_AREA_UNKNOWN`
-   fix of `devkit docs area --all-namespaces` lists for that repository. Check:
+2. **Area list**: WHEN `/api/repos/<id>/areas` is requested, the viewer MUST answer the areas `AreaListUseCase` returns
+   for every namespace of that repository, the list the `DOCS_AREA_UNKNOWN` fix of `AreaRollupUseCase` names. Check:
    `tests/integration/features/browse/test_area.py`.
 3. **Default layer only**: WHEN the viewer computes an area rollup or list, it MUST request no evidence, no active work
    and no other opt-in layer, and MUST NOT start Git or another process. Check:

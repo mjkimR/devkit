@@ -1,7 +1,7 @@
 ---
 id: CAP-DOCS-document-lookup
 title: Document Lookup
-summary: "Defines devkit docs resolve, refs, supersession, list and area: map IDs to paths, follow references both ways, browse documents by kind, status, area, field, history, namespace, owned code or active work, roll up one area with opt-in remarks, and the active-work and blockers overlays."
+summary: "Defines devkit docs resolve, refs and list and the area rollup use case: map IDs to paths, follow references and decision supersession both ways, browse documents by kind, status, area, field, history, namespace, owned code or active work, roll up one area, and the active-work and blockers overlays."
 area: documents
 status: active
 usecases:
@@ -10,7 +10,6 @@ entrypoints:
   - packages/devkit-docs/src/devkit_docs/features/documents/cli/commands.py
   - packages/devkit-docs/src/devkit_docs/features/documents/services/active_work.py
   - packages/devkit-docs/src/devkit_docs/features/documents/services/blockers.py
-  - packages/devkit-docs/src/devkit_docs/features/evidence/cli/area.py
   - packages/devkit-docs/src/devkit_docs/features/evidence/usecases/area.py
 created_at: 2026-10-13
 ---
@@ -19,26 +18,28 @@ created_at: 2026-10-13
 
 ## 1. Summary
 
-Five commands give an agent deterministic access to the document index (`CAP-DOCS-document-model`): `devkit docs
+Three commands give an agent deterministic access to the document index (`CAP-DOCS-document-model`): `devkit docs
 resolve` maps document IDs and capability rule IDs to paths, `devkit docs refs` follows the references of one
-document or rule in either direction,
-`devkit docs list` browses documents with filters, `devkit docs supersession` lists a decision's replacements and their
-replaced scope, and `devkit docs area` rolls up one capability area (3.8, `ADR-area-rollup`). They are the exact-match counterpart of `devkit docs search`
-(`CAP-DOCS-document-search`), which ranks by meaning when the ID is not known. The active-work overlay (3.7) attaches the proposals and specs
-under way to the documents they target, computed on demand by registered providers for `devkit docs show`,
-`list --active-work` and `area --active-work` only, and the blockers overlay (3.9) attaches what holds a document up
-(pending questions, unresolved problems and unfinished dependencies of the work targeting it, and blocking feedback on
-it), computed by registered providers for `area --blockers` only. `area --with-remarks` adds the area's volatile
-remarks with their signals (`CAP-DOCS-volatile-remarks`). Each call loads the index through
-the parse memo of `CAP-DOCS-document-model` where the workspace has one (section 3.4 there), which never changes an
-argument, output, code or exit status.
+document or rule in either direction and, with `--supersedes`, lists a decision's supersession pairs with their
+replaced scope, and `devkit docs list` browses documents with filters. They are the exact-match counterpart of
+`devkit docs search` (`CAP-DOCS-document-search`), which ranks by meaning when the ID is not known. The area rollup
+(3.8, `ADR-area-rollup`) is a library use case, `AreaRollupUseCase` with `AreaListUseCase`, that the repository
+viewer calls (`CAP-VIEW-repository-viewer`); no command prints it (`ADR-cli-leaf-pruning`). The active-work overlay
+(3.7) attaches the proposals and specs under way to the documents they target, computed on demand by registered
+providers for `devkit docs show`, `list --active-work` and the rollup's `active_work` option only, and the blockers
+overlay (3.9) attaches what holds a document up (pending questions, unresolved problems and unfinished dependencies of
+the work targeting it, and blocking feedback on it), computed by registered providers for the rollup's `blockers`
+option only. The rollup's `with_remarks` option adds the area's volatile remarks with their signals
+(`CAP-DOCS-volatile-remarks`). Each call loads the index through the parse memo of `CAP-DOCS-document-model` where the
+workspace has one (section 3.4 there), which never changes an argument, output, code or exit status.
 
 ## 2. Scope & Boundary
 
-- **In-Scope**: `resolve`, `refs`, `supersession` and `list`: arguments, options, filters, ordering, paging, text sentinels, JSON
+- **In-Scope**: `resolve`, `refs` (`--supersedes` included) and `list`: arguments, options, filters, ordering, paging, text sentinels, JSON
   keys, exit codes and error codes; the active-work overlay's extension point `devkit.docs.active_work`, its document
-  matching and `list --active-work`; the blockers overlay's extension point `devkit.docs.blockers`, its document
-  matching and `area --blockers`; the `devkit docs area` rollup and its `--with-remarks` layer.
+  matching and `list --active-work`; the blockers overlay's extension point `devkit.docs.blockers` and its document
+  matching; the area rollup use cases (`AreaRollupUseCase`, `AreaListUseCase`) with their evidence, active-work,
+  blockers and remarks options and the area object they return.
 - **Out-of-Scope** (Non-Goals):
   - Ranking by meaning: `CAP-DOCS-document-search`.
   - Per-rule test evidence (`devkit docs evidence`): `CAP-DOCS-contract-evidence`.
@@ -66,7 +67,7 @@ argument, output, code or exit status.
    `list --status` value is a `DOCS_LIST_STATUS_UNKNOWN` notice and an unmatched `list --area` text a
    `DOCS_LIST_AREA_NO_MATCH` notice (3.4); all go to stderr (under `notices` in JSON).
    They MUST NOT change the exit code, except a warning under `--strict`.
-3. **Namespaces ignored for identity**: `resolve`, `refs` and `supersession` MUST resolve IDs repository-wide whatever namespace is
+3. **Namespaces ignored for identity**: `resolve` and `refs` (`--supersedes` included) MUST resolve IDs repository-wide whatever namespace is
    selected; only `list` (and `search`) narrows by namespace.
 
 ### 3.2 `devkit docs resolve ID...`
@@ -103,12 +104,19 @@ argument, output, code or exit status.
    `--direction out` the references written inside the rule's extent, with the same lines, paging and JSON page
    shape; the JSON `id` and `[NEXT_CMD: ...]` carry the canonical rule ID.
 
-### 3.3a `devkit docs supersession ID`
+### 3.3a `devkit docs refs ID --supersedes`
 
-1. **Decision identity**: the command MUST accept an ADR or PADR ID or alias; another kind fails with
-   `ARGUMENT_INVALID` (exit `2`). Unresolved and duplicated IDs retain the common lookup failures.
-2. **Both directions**: it MUST emit one `[SUPERSEDES: ...]` per `supersedes` entry, then one `[SUPERSEDED_BY: ...]`
-   per ADR naming this document in `supersedes`, each group in canonical ID order, without paging.
+A decision's frontmatter `supersedes` is decision metadata, not a reference edge (`CAP-DOCS-document-model`), so
+`refs` without the flag reports a superseded decision only where the body cites it. `--supersedes` lists the
+supersession pairs instead; without it `refs` output is unchanged.
+
+1. **Decision identity**: `refs --supersedes` MUST accept an ADR or PADR ID or alias; a rule ID `<CAP ID>#<slug>` or
+   another kind fails with `ARGUMENT_INVALID` (exit `2`, fix "Pass an ADR or PADR ID or alias"). Unresolved and
+   duplicated IDs retain the common lookup failures.
+2. **Both directions**: `--direction out` MUST emit one
+   `[REF: <id> path= status= scope= line= text=]` per `supersedes` entry of ID, and `--direction in` one per ADR
+   naming ID in `supersedes`, in canonical ID order, paged like `refs` with `[PAGE: ...]` and a `[NEXT_CMD: ...]`
+   that repeats `--supersedes`.
 3. **Scope**: a pair MUST carry `scope=whole` when its earlier ADR is `superseded` and `superseded_by` names the
    later decision, else `scope=partial`.
 4. **Source text**: `line` and `text` MUST identify the later decision's statement for this pair; absence is `-`
@@ -206,11 +214,10 @@ argument, output, code or exit status.
    exists, locally or fetched, is shown with `status=reviewing` and `planning_branch`
    (`CAP-DLV-proposal-planning#discovery-is-dynamic`, `ADR-document-system`).
 
-### 3.7 Active-Work Overlay (`show`, `list --active-work`, `area --active-work`)
+### 3.7 Active-Work Overlay (`show`, `list --active-work`, the rollup's `active_work`)
 
-1. **Active-work providers**: WHEN `devkit docs show`, or `list` or `area` given the option `--active-work`, computes
-   active work,
-   devkit-docs MUST call every callable registered in the entry-point group `devkit.docs.active_work`, in entry-point
+1. **Active-work providers**: WHEN `devkit docs show`, `list` given the option `--active-work`, or the area rollup use
+   case given its `active_work` option computes active work, devkit-docs MUST call every callable registered in the entry-point group `devkit.docs.active_work`, in entry-point
    name order (then value), as `provider(root, documents)`, and read its result as work items, each with a work `id`, a
    `kind` (`proposal` or `spec`), a `status`, a `ref` (the branch it was read from, none for the current checkout) and
    the workspace-relative document `paths` it targets, each with a `via` (`targets`, `reconcile` or `owns`), plus the
@@ -233,22 +240,28 @@ argument, output, code or exit status.
    that carry at least one active-work item, before paging, and add their work IDs to each line and the items to each
    JSON record; without the option `list` MUST NOT call any active-work provider.
 
-### 3.8 Area Rollup (`devkit docs area AREA`)
+### 3.8 Area Rollup (`AreaRollupUseCase`)
 
-1. **Area rollup**: WHEN `devkit docs area AREA` runs, devkit-docs MUST compute the area's rollup from the document
-   index of the selected namespaces (`--namespace NAME`, `--all-namespaces`, else the current directory's, as `list`
+The area rollup is offered as a library use case of `devkit_docs.features.evidence.usecases.area`, not as a command:
+`AreaRollupUseCase().execute(root, area, ...)` returns the rollup, whose `to_dict()` is the area object (4.3), and
+`AreaListUseCase().execute(root, ...)` returns the areas its unknown-area fix lists. Both take `namespace`,
+`all_namespaces` and `read_only` (read the parse memo without writing it); the rollup's opt-in layers are the options
+`with_evidence`, `active_work`, `blockers` and `with_remarks`, each off by default.
+
+1. **Area rollup**: WHEN `AreaRollupUseCase` runs for an area, devkit-docs MUST compute the area's rollup from the
+   document index of the selected namespaces (`namespace`, `all_namespaces`, else the current directory's, as `list`
    selects; `CAP-DOCS-namespaces`) on that call and MUST NOT write a file, fetch, or create, move or delete a Git ref.
 2. **Area membership**: the rollup MUST select as the area's documents every current indexed document whose frontmatter
-   `area` equals `AREA` case-insensitively, and MUST NOT match a substring.
-3. **Unknown area**: IF no indexed document of the selected namespaces, historical ones included, has the frontmatter
-   `area` `AREA`, THEN `area` MUST exit `2` with `DOCS_AREA_UNKNOWN`, its `[FIX]` listing the areas those documents
-   carry.
+   `area` equals the given area case-insensitively, and MUST NOT match a substring.
+3. **Unknown area**: IF no indexed document of the selected namespaces, historical ones included, has the given
+   frontmatter `area`, THEN the rollup MUST raise `DOCS_AREA_UNKNOWN` (`AreaUnknownError`), its fix listing the areas
+   those documents carry, the list `AreaListUseCase` returns for the same selection.
 4. **Capability rows**: the rollup MUST report each area capability with its status, its rule count, its planned and
    partial rule counts by `CAP-DOCS-contract-evidence#computed-status` and its `entrypoints` count.
-5. **Evidence opt-in**: WHERE `--with-evidence` is given, the rollup MUST add each capability's linked and unlinked rule
-   counts from the evidence sources `CAP-DOCS-contract-evidence#evidence-report` runs; without it, the rollup MUST run
-   no evidence source and report those counts as `-`. A collection that cannot run adds the warning
-   `RULE_EVIDENCE_UNCOLLECTED` and reports those counts as `-`, and an unavailable source adds its
+5. **Evidence opt-in**: WHERE the `with_evidence` option is set, the rollup MUST add each capability's linked and
+   unlinked rule counts from the evidence sources `CAP-DOCS-contract-evidence#evidence-report` runs; without it, the
+   rollup MUST run no evidence source and report those counts as `null`. A collection that cannot run adds the warning
+   `RULE_EVIDENCE_UNCOLLECTED` and reports those counts as `null`, and an unavailable source adds its
    `EVIDENCE_SOURCE_UNAVAILABLE` warning, as `devkit docs show` does (`CAP-DOCS-contract-evidence` section 4).
 6. **Related decisions**: the rollup MUST report every accepted decision with a reference or a parsed outcome trace
    (`CAP-DOCS-document-model#outcome-traces`) whose target is an area document or one of its rules, with the count of
@@ -256,33 +269,33 @@ argument, output, code or exit status.
    MUST leave out superseded decisions.
 7. **Related operations guides**: the rollup MUST report every operations document that an area document lists in
    `related_operations` or that references an area document.
-8. **Area active work**: WHERE `--active-work` is given, the rollup MUST attach active work to every area capability
-   and other area document as `CAP-DOCS-document-lookup#active-work-providers` and
-   `CAP-DOCS-document-lookup#document-level-matching` define and report each document's work IDs; without it, the
-   rollup MUST NOT call an active-work provider and MUST show `active_work=-`.
-9. **Area blockers**: WHERE `--blockers` is given, the rollup MUST report each blocker attached to an area document by
-   `CAP-DOCS-document-lookup#blocker-matching`, once per blocker and document, and the count of distinct blockers
-   attached to at least one area document; without it, the rollup MUST NOT call a blocker provider and MUST show
-   `blockers=-`.
-10. **Area notices never fail**: notices the rollup adds MUST NOT change the exit code, also under `--strict`; a
-   warning keeps the exit code of any other warning (section 4.4).
-11. **Area remarks**: WHERE `--with-remarks` is given, the rollup MUST read the area's remarks of the selected
+8. **Area active work**: WHERE the `active_work` option is set, the rollup MUST attach active work to every area
+   capability and other area document as `CAP-DOCS-document-lookup#active-work-providers` and
+   `CAP-DOCS-document-lookup#document-level-matching` define and report each document's work items; without it, the
+   rollup MUST NOT call an active-work provider and MUST report `active_work` as `null`.
+9. **Area blockers**: WHERE the `blockers` option is set, the rollup MUST report each blocker attached to an area
+   document by `CAP-DOCS-document-lookup#blocker-matching` with the area documents it attaches to, and the count of
+   distinct blockers attached to at least one area document; without it, the rollup MUST NOT call a blocker provider
+   and MUST report the blockers and their count as `null`.
+10. **Area notices never fail**: the rollup MUST return the warnings and notices it adds under its `notices` and MUST
+   NOT raise for them.
+11. **Area remarks**: WHERE the `with_remarks` option is set, the rollup MUST read the area's remarks of the selected
    namespaces (`CAP-DOCS-volatile-remarks#remark-location`, `CAP-DOCS-volatile-remarks#remark-selection`), report each
    with its kind, signals (`CAP-DOCS-volatile-remarks#remark-signals`) and renewals, and count them and the drifted
    ones in the summary, skipping an invalid remark with its `REMARK_INVALID` warning; without it, the rollup MUST read
-   no remark file and report those counts as `-`.
+   no remark file and report those counts as `null`.
 
 Capabilities are reported by ID, the other area documents in kind order (the table of `CAP-DOCS-document-model`), then
-ID, and decisions and operations documents by ID. The summary names the area as its first document writes it.
-`area` takes no paging option and prints text and JSON only (`ADR-area-rollup`).
+ID, and decisions and operations documents by ID. The summary names the area as its first document writes it. The
+rollup takes no paging option (`ADR-area-rollup`).
 
-### 3.9 Blockers Overlay (`area --blockers`)
+### 3.9 Blockers Overlay (the rollup's `blockers`)
 
-1. **Blocker providers**: WHEN `devkit docs area` given `--blockers` computes blockers, devkit-docs MUST call every
-   callable registered in the entry-point group `devkit.docs.blockers`, in entry-point name order (then value), as
-   `provider(root, documents)`, and read its result as blocker items, each with an `id`, a `kind` (`problem`,
-   `question`, `dependency` or `feedback`), a one-line `summary`, a `source` reference and the workspace-relative
-   document `paths` it targets, plus the sources it skipped, each with a reason.
+1. **Blocker providers**: WHEN the area rollup use case given its `blockers` option computes blockers, devkit-docs
+   MUST call every callable registered in the entry-point group `devkit.docs.blockers`, in entry-point name order
+   (then value), as `provider(root, documents)`, and read its result as blocker items, each with an `id`, a `kind`
+   (`problem`, `question`, `dependency` or `feedback`), a one-line `summary`, a `source` reference and the
+   workspace-relative document `paths` it targets, plus the sources it skipped, each with a reason.
 2. **Blocker matching**: devkit-docs MUST attach a blocker to a document only when one of its `paths` equals the
    document's indexed workspace-relative path; one document MAY carry several blockers, ordered by blocker ID, and a
    blocker ID that several providers report is kept once, from the provider loaded first.
@@ -292,8 +305,7 @@ ID, and decisions and operations documents by ID. The summary names the area as 
    THEN devkit-docs MUST leave that provider's whole result out, add one `DOCS_OVERLAY_FAILED` warning naming it
    (`extension: <name>`) and still apply the other providers.
 5. **Skipped blocker sources reported**: WHEN a blocker provider reports skipped sources, devkit-docs MUST add one
-   `DOCS_BLOCKERS_PARTIAL` notice listing each source with its reason, and the exit code MUST NOT change, also under
-   `--strict`.
+   `DOCS_BLOCKERS_PARTIAL` notice, at the `NOTICE` level, listing each source with its reason.
 6. **Blockers are read-only**: computing blockers MUST NOT write a file, fetch, or create, move or delete a Git ref,
    and `show`, `list`, `resolve`, `refs`, `search` and the rules MUST NOT compute them.
 
@@ -306,7 +318,8 @@ devkit-docs collapses whitespace in a blocker's `summary` to single spaces. The 
 ### 4.1 Usage
 
 ```bash
-devkit docs supersession ADR-example                # replaced decisions and replacement scopes
+devkit docs refs ADR-example --supersedes            # the decisions it supersedes, with replaced scope
+devkit docs refs ADR-example --supersedes --direction in  # the ADRs superseding it
 devkit docs resolve CAP-CORE-search UC-find-docs     # the path of each ID
 devkit docs resolve 'CAP-CORE-search#ranking'       # the path and line of one capability rule
 devkit docs refs 'CAP-CORE-search#ranking' --direction in  # who cites that rule
@@ -319,10 +332,6 @@ devkit docs list milestone --history                 # include done/dropped mile
 devkit docs list feedback --where severity=critical -n 0   # open critical feedback (settled ones are historical)
 devkit docs list feedback --status resolved            # resolved feedback, without --history
 devkit docs list capability --active-work             # capabilities an active proposal or spec targets
-devkit docs area documents                            # one area's capabilities, documents, decisions and guides
-devkit docs area documents --with-evidence --active-work   # with linked/unlinked counts and active work
-devkit docs area documents --blockers                 # with the blockers holding the area's documents
-devkit docs area documents --with-remarks             # with the area's volatile remarks and their signals
 ```
 
 ### 4.2 Text Output
@@ -349,45 +358,20 @@ when the document part was an alias; `list` prints
 overlay fields. Values follow devkit's sentinel conventions: `-` for empty, `yes`/`no` for booleans, a JSON
 string when the value holds whitespace, quotes, brackets, `=` or a backslash.
 
-`supersession` prints `[SUPERSEDES: <id> scope= path= status= line= text=]` and
-`[SUPERSEDED_BY: <id> scope= path= status= line= text=]`.
-
-`area` prints, one per line and in this order:
-
-```text
-[AREA_SUMMARY: documents caps=7 active=7 planned=0 rules=172 planned_rules=0 partial_rules=0 docs=1 adrs=43 ops=1 blockers=1 remarks=1 drifted=1]
-[AREA_CAP: CAP-DOCS-document-lookup status=active rules=42 planned=0 partial=0 linked=- unlinked=- entrypoints=4 active_work=-]
-[AREA_DOC: UC-find-the-right-documents kind=usecase status=active active_work=- path=docs/usecases/documents/UC-find-the-right-documents.md]
-[AREA_DECISION: ADR-area-rollup status=accepted traces=4 planned_traces=0 stale_traces=0 path=docs/decisions/2026-12/20261209-area-rollup.md]
-[AREA_OPS: OPS-search-mode-and-model-routing status=active path=docs/operations/OPS-search-mode-and-model-routing.md]
-[AREA_BLOCKER: SPEC-example:worker-02.yaml#q1 kind=question doc=CAP-DOCS-document-lookup source=dev-example:specs/2026-12/20261209-example/envelopes/worker-02.yaml summary="Which order?"]
-[AREA_REMARK: 20261209T101500Z-3fa9c2d1-lookup-cache-caveat kind=caveat signals=drifted renewals=0 path=docs/remarks/documents/20261209T101500Z-3fa9c2d1-lookup-cache-caveat.md]
-```
-
-`AREA_SUMMARY` counts the area capabilities (`caps`, of which `active` and `planned` by status), their rules, planned
-rules and partial rules, the other area documents (`docs`), the related decisions (`adrs`) and operations documents
-(`ops`), the distinct blockers attached to at least one area document (`blockers`, `-` without `--blockers`), and
-last the area's remarks (`remarks`) and those with the `drifted` signal (`drifted`), both `-` without
-`--with-remarks`. `linked=` and `unlinked=` are `-` without `--with-evidence`, and `active_work=` lists work IDs
-comma-separated, `-` without `--active-work` or without work. With `--blockers`, one
-`[AREA_BLOCKER: <blocker ID> kind= doc=<document ID> source= summary=]` line per blocker and area document it
-attaches to follows the `AREA_OPS` lines, ordered by document ID, then blocker ID. With `--with-remarks`, one
-`[AREA_REMARK: <remark-id> kind= signals= renewals= path=]` line per remark follows them, in remark ID order,
-`signals` comma-joined or `-`.
+`refs --supersedes` prints `[REF: <id> path= status= scope=whole|partial line= text=]` per pair, then the page lines.
 
 ### 4.3 JSON Keys (`--format json`)
 
 | Command | Keys |
 | --- | --- |
 | `resolve` | `documents` (document records: `id`, `kind`, `path`, `status`, `title`, `area`, `summary`, plus `alias`: the alias argument, `null` for a declared ID), `rules` (one per rule ID argument: `id` the canonical rule ID, `document`, `slug`, `name`, `path`, `line`, `document_status`, `alias`), `errors` (advisory objects), `notices` |
-| `supersession` | `id`, `supersedes`, `superseded_by` (records: `id`, `path`, `status`, `scope`, `line`, `text`), `notices` |
-| `refs` | `id` (the canonical document or rule ID), `direction`, `total`, `offset`, `limit`, `items` (`id`, `path`, `status`, `references`: `target`, `source`, `path`, `field`, `line`, `column`, `bracket`, `rule`; a rule marker yields no reference), `notices`; `path` and `status` are `null` for an ID no single document declares |
-| `area` | `area`, `summary` (`caps`, `active`, `planned`, `rules`, `planned_rules`, `partial_rules`, `docs`, `adrs`, `ops`, `blockers`, `remarks`, `drifted`), `capabilities` (`id`, `status`, `path`, `rules`, `planned`, `partial`, `linked`, `unlinked`, `entrypoints`, `active_work`), `documents` (`id`, `kind`, `status`, `path`, `active_work`), `decisions` (`id`, `status`, `path`, `traces`, `planned_traces`, `stale_traces`), `operations` (`id`, `status`, `path`), `blockers`, `remarks`, `notices`; `linked` and `unlinked` are `null` without `--with-evidence`, `active_work` is `null` without `--active-work`, else a list of `{"id", "kind", "status", "ref", "via"}`; `summary.blockers` and `blockers` are `null` without `--blockers`, else the count and a list of `{"id", "kind", "summary", "source", "documents"}` ordered by ID, `documents` the area document IDs the blocker attaches to; `summary.remarks`, `summary.drifted` and `remarks` are `null` without `--with-remarks`, else the counts and a list of `{"id", "kind", "signals", "renewals", "path"}` in remark ID order |
+| `refs` | `id` (the canonical document or rule ID), `direction`, `total`, `offset`, `limit`, `items` (`id`, `path`, `status`, `references`: `target`, `source`, `path`, `field`, `line`, `column`, `bracket`, `rule`; a rule marker yields no reference), `notices`; `path` and `status` are `null` for an ID no single document declares; with `--supersedes`, also `supersedes: true` and `items` (`id`, `path`, `status`, `scope`, `line`, `text`) |
+| `AreaRollupUseCase` (`AreaRollup.to_dict()`, no command) | `area`, `summary` (`caps`, `active`, `planned`, `rules`, `planned_rules`, `partial_rules`, `docs`, `adrs`, `ops`, `blockers`, `remarks`, `drifted`), `capabilities` (`id`, `status`, `path`, `rules`, `planned`, `partial`, `linked`, `unlinked`, `entrypoints`, `active_work`), `documents` (`id`, `kind`, `status`, `path`, `active_work`), `decisions` (`id`, `status`, `path`, `traces`, `planned_traces`, `stale_traces`), `operations` (`id`, `status`, `path`), `blockers`, `remarks`, `notices`; `linked` and `unlinked` are `null` without `with_evidence`, `active_work` is `null` without `active_work`, else a list of `{"id", "kind", "status", "ref", "via"}`; `summary.blockers` and `blockers` are `null` without `blockers`, else the count and a list of `{"id", "kind", "summary", "source", "documents"}` ordered by ID, `documents` the area document IDs the blocker attaches to; `summary.remarks`, `summary.drifted` and `remarks` are `null` without `with_remarks`, else the counts and a list of `{"id", "kind", "signals", "renewals", "path"}` in remark ID order |
 | `list` | `total`, `hidden` (the page line's `hidden`), `offset`, `limit`, `namespace` (the selection, `null` for every namespace), `documents` (document records plus `namespace`, `historical` (`true` for a document historical by `CAP-DOCS-document-model#historical-documents` or `CAP-DOCS-document-model#terminal-statuses`), `tasks` (spec records); proposal records also `task_kind`, `planning_effort`, `dev_effort`; feedback records also `severity`, `scope`, `target`; a key without a value is left out; the fields of a status overlay (3.6), its `status` replacing the declared one; with `--active-work` only, `active_work`: a list of `{"id", "kind", "status", "ref", "via"}`, `ref` `null` for the current checkout), `notices` |
 
 ### 4.4 Exit Codes
 
-`0` success; `2` an unresolved or duplicated ID or rule ID, an unknown area (`area`), or an argument error. Warnings exit `0` (`1` under `--strict`);
+`0` success; `2` an unresolved or duplicated ID or rule ID, or an argument error. Warnings exit `0` (`1` under `--strict`);
 notices always exit `0`.
 
 ### 4.5 Error Codes
@@ -399,13 +383,13 @@ notices always exit `0`.
 | `DOCS_RULE_UNRESOLVED` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.base.errors.UnresolvedRuleError` | `resolve`, `refs`: a rule ID whose fragment is not a valid slug or names no rule of the resolved capability. |
 | `DOCS_RULE_DUPLICATE` | `ERROR` (`MAINTENANCE`) | `devkit_docs.base.errors.DuplicateRuleError` | `resolve`, `refs`: several rules of the capability share the slug; `[TARGET]` lists their lines. |
 | `DOCS_DOCUMENT_INVALID` | `WARNING` | `DocumentInvalidWarning` | A file under `docs/` or `specs/` cannot be read or has malformed frontmatter; it is left out. A `refs` that then fails (`DOCS_ID_UNRESOLVED`) still reports these warnings, before the error in text and under `notices` of `{"error": ...}` in JSON. |
-| `DOCS_AREA_UNKNOWN` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.base.errors.AreaUnknownError` | `area`: no document of the selected namespaces, historical ones included, has the frontmatter `area` given (`CAP-DOCS-document-lookup#unknown-area`); `[FIX]` lists the areas those documents carry. |
-| `ARGUMENT_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_core.base.errors.ArgumentError` | A non-decision `supersession` ID; a negative `--limit` or `--offset`; a `--where` item without `=`, field or value; an unknown `--namespace`, or `--namespace` combined with `--all-namespaces` (`list`, `area`). |
+| `DOCS_AREA_UNKNOWN` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.base.errors.AreaUnknownError` | `AreaRollupUseCase` raises it: no document of the selected namespaces, historical ones included, has the frontmatter `area` given (`CAP-DOCS-document-lookup#unknown-area`); its fix lists the areas those documents carry. |
+| `ARGUMENT_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_core.base.errors.ArgumentError` | A rule ID or non-decision ID with `refs --supersedes`; a negative `--limit` or `--offset`; a `--where` item without `=`, field or value; an unknown `--namespace`, or `--namespace` combined with `--all-namespaces` (`list`; the same `namespace` and `all_namespaces` values given to the area use cases). |
 | `DOCS_CONFIG_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.base.errors.DocsConfigError` | `list`: a malformed `[tool.docs]` table, namespaces included (`CAP-DOCS-namespaces`). |
 | `DOCS_ENTRYPOINTS_PATH_INVALID` | `ERROR` (`INPUT_ERROR`) | `devkit_docs.base.errors.EntrypointsPathError` | `list --file`: the path breaks the entrypoint path contract (`CAP-TRACE-code-entrypoints`). |
-| `DOCS_OVERLAY_FAILED` | `WARNING` | `devkit_docs.base.errors.OverlayFailedWarning` | `list`: a `devkit.docs.status_overlay` extension failed to load, raised, returned a malformed result, named a field that is no lower-case identifier or set a reserved field (3.6); `list --active-work`, `area --active-work` and `show`: a `devkit.docs.active_work` provider failed to load, raised or returned a malformed result (`CAP-DOCS-document-lookup#provider-failure-isolation`); `area --blockers`: a `devkit.docs.blockers` provider failed to load, raised or returned a malformed result (`CAP-DOCS-document-lookup#blocker-provider-failure-isolation`). Its result is left out and the detail names it (`extension: <name>`). The exit code is that of any other warning (4.4). |
-| `DOCS_ACTIVE_WORK_PARTIAL` | `NOTICE` | `devkit_docs.base.errors.ActiveWorkPartialNotice` | `list --active-work`, `area --active-work` and `show`: a provider skipped sources (`CAP-DOCS-document-lookup#skipped-sources-reported`); `[DETAIL]` lists `<source>: <reason>`. The exit code is unchanged, also under `--strict`. |
-| `DOCS_BLOCKERS_PARTIAL` | `NOTICE` | `devkit_docs.base.errors.BlockersPartialNotice` | `area --blockers`: a blocker provider skipped sources (`CAP-DOCS-document-lookup#skipped-blocker-sources-reported`); `[DETAIL]` lists `<source>: <reason>`. The exit code is unchanged, also under `--strict`. |
-| `REMARK_INVALID` | `WARNING` | `devkit_docs.features.remarks.models.errors.RemarkInvalidWarning` | `area --with-remarks`: a remark file of the area is no valid remark and is skipped (`CAP-DOCS-volatile-remarks#remark-reads`). The exit code is that of any other warning (4.4). |
+| `DOCS_OVERLAY_FAILED` | `WARNING` | `devkit_docs.base.errors.OverlayFailedWarning` | `list`: a `devkit.docs.status_overlay` extension failed to load, raised, returned a malformed result, named a field that is no lower-case identifier or set a reserved field (3.6); `list --active-work`, `show` and the area rollup's `active_work` option: a `devkit.docs.active_work` provider failed to load, raised or returned a malformed result (`CAP-DOCS-document-lookup#provider-failure-isolation`); the area rollup's `blockers` option: a `devkit.docs.blockers` provider failed to load, raised or returned a malformed result (`CAP-DOCS-document-lookup#blocker-provider-failure-isolation`). Its result is left out and the detail names it (`extension: <name>`). A command's exit code is that of any other warning (4.4); the rollup returns it under `notices`. |
+| `DOCS_ACTIVE_WORK_PARTIAL` | `NOTICE` | `devkit_docs.base.errors.ActiveWorkPartialNotice` | `list --active-work`, `show` and the area rollup's `active_work` option: a provider skipped sources (`CAP-DOCS-document-lookup#skipped-sources-reported`); `[DETAIL]` lists `<source>: <reason>`. A command's exit code is unchanged, also under `--strict`. |
+| `DOCS_BLOCKERS_PARTIAL` | `NOTICE` | `devkit_docs.base.errors.BlockersPartialNotice` | The area rollup's `blockers` option: a blocker provider skipped sources (`CAP-DOCS-document-lookup#skipped-blocker-sources-reported`); `[DETAIL]` lists `<source>: <reason>`. The rollup returns it under `notices`. |
+| `REMARK_INVALID` | `WARNING` | `devkit_docs.features.remarks.models.errors.RemarkInvalidWarning` | The area rollup's `with_remarks` option: a remark file of the area is no valid remark and is skipped (`CAP-DOCS-volatile-remarks#remark-reads`). The rollup returns it under `notices`. |
 | `DOCS_LIST_STATUS_UNKNOWN` | `NOTICE` | `devkit_docs.base.errors.ListStatusUnknownNotice` | `list --status`: a value no indexed document of the selected kinds (every kind without `KIND`) carries as its shown status (3.6), whatever its history or namespace; `[FIX]` lists the statuses that do occur. The filter still applies and the exit code is unchanged. |
 | `DOCS_LIST_AREA_NO_MATCH` | `NOTICE` | `devkit_docs.base.errors.ListAreaNoMatchNotice` | `list --area`: no document the other filters select, historical included, has an area containing the text (`CAP-DOCS-document-lookup#area-without-a-match`); `[FIX]` lists the areas those documents carry. The filter still applies and the exit code is unchanged. |

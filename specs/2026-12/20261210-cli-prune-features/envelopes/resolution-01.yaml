@@ -1,0 +1,10 @@
+kind: resolution
+stage: '-'
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T02:47:24.540716Z'
+status: completed
+summary: 'Host recovery (by: host) granted the viewer test, viewer README, CAP-VIEW-repository-viewer, ARCH-05-1/05-2, CAP-DLV-proposal-planning/acceptance and justfile paths; T-07 removed the devkit docs area CLI, rewrote the viewer tests to compare with AreaRollupUseCase and AreaUnknownError, and redefined the viewer area object by the use case, so AC-04 no longer needs a denied write.'
+findings: []
+checks: {}
+resolves: worker-01.yaml

@@ -52,34 +52,6 @@ class InspectExecution(BaseUseCase):
         return Runs(root).read(run_id)
 
 
-class ExecutionLogs(BaseUseCase):
-    def execute(self, root: Path, run_id: str, tail: int = 100) -> RunRecord:
-        """Retrieve at most 1000 lines and 64 KiB, retaining full output on disk."""
-        if not 0 <= tail <= 1000:
-            raise error("EXECUTION_TAIL_INVALID", "tail must be between 0 and 1000")
-        record = Runs(root).read(run_id)
-        path = Path(record["log"])
-        try:
-            with path.open("rb") as stream:
-                stream.seek(0, 2)
-                size = stream.tell()
-                offset = max(0, size - 65536)
-                stream.seek(offset)
-                lines = stream.read(65536).decode(errors="replace").splitlines()
-        except FileNotFoundError:
-            lines, size, offset = [], 0, 0
-        record["lines"] = lines[-tail:] if tail else []
-        omitted = max(0, len(lines) - tail)
-        record["tail"] = {
-            "requested_lines": tail,
-            "read_bytes": size - offset,
-            "omitted_prefix_bytes": offset,
-            "omitted_lines_in_window": omitted,
-            "truncated": bool(offset or omitted),
-        }
-        return record
-
-
 class WaitExecution(BaseUseCase):
     def execute(self, root: Path, run_id: str, *, timeout: float | None = None, clean: bool = False) -> RunRecord:
         """Wait without agent-side polling or implicit cancellation."""

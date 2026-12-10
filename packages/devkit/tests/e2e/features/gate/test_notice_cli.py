@@ -44,8 +44,6 @@ def test_notice_passes_strict_installed_cli_and_real_commit(repo: Path) -> None:
     (repo / "README.md").write_text("# Changed\n")
     checked = invoke("rules", "check", "--strict", "README.md")
     assert checked.returncode == 0 and "severity=notice" in checked.stdout and "status=consider" in checked.stdout
-    context = invoke("rules", "context", "README.md", "--format", "json")
-    assert context.returncode == 0 and '"hunks":[' in context.stdout
     git(repo, "add", "README.md")
     env["DEVKIT_STRICT"] = "1"
     committed = subprocess.run(

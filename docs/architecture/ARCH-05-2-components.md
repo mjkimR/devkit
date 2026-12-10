@@ -146,8 +146,9 @@ kinds and the first-class design/domain/operations definitions, that every `devk
 implementations, and `devkit_spec.features.governance` the lifecycle rules. `devkit_docs` MUST NOT import
 `devkit_spec`; a delivery-specific status reaches `devkit docs list` only through the
 `devkit.docs.status_overlay` entry-point group, and delivery work reaches `devkit docs show`,
-`devkit docs list --active-work` and `devkit docs area --active-work` only through the `devkit.docs.active_work` entry-point group, and
-blockers reach `devkit docs area --blockers` only through the `devkit.docs.blockers` entry-point group; both providers
+`devkit docs list --active-work` and the area rollup use case's `active_work` option only through the
+`devkit.docs.active_work` entry-point group, and blockers reach the area rollup use case's `blockers` option only
+through the `devkit.docs.blockers` entry-point group; both providers
 live in `devkit_spec.features.scope` (`RULE-architecture` over `.devkit/architecture.toml`).
 The `devkit_docs` features stay workflow-neutral: document structure, the Living Spec status schema, rule marker
 parsing, factual lookup and the overlays those three entry-point groups supply, with no coverage or drift gate. Consumer
@@ -209,16 +210,16 @@ e2e combinations; individual packages need no duplicate installation suites.
 | **`devkit_agt.features.worktree`** (agt) | Activity branch management and task worktree lifecycle. | `worktree start`, `worktree finish` |
 | **`devkit_agt.features.gate`** (agt) | Git hook wrappers enforcing commit policies. | `gate install`, `gate run` |
 | **`devkit_agt.features.compact`** (agt) | Bounded command execution with persistent log capture. | `devkit run` |
-| **`devkit_docs.features.documents`** (docs) | Document model, index and memo, namespaces, references, browse and search. | `docs resolve`, `docs refs`, `docs list`, `docs search`, `docs supersession` |
+| **`devkit_docs.features.documents`** (docs) | Document model, index and memo, namespaces, references, browse and search. | `docs resolve`, `docs refs`, `docs list`, `docs search` |
 | **`devkit_docs.features.governance`** (docs) | Document rule implementations and the entrypoint path contract. | Library API (rule wrappers in the `docs` bundle) |
-| **`devkit_docs.features.evidence`** (docs) | Contract marker validation (warning by default), the collected rule evidence index merged with declared evidence sources, its report, the computed rule status (`linked`, `unlinked`, `planned`, `partial`) and the rule lookup (`CAP-DOCS-contract-evidence`). | `docs evidence`, `docs show`, the `devkit-contract` pytest plugin |
-| **`devkit_docs.features.remarks`** (docs) | The volatile remark store outside the document index: remark files, anchor digests, signals and the `docs-remarks` hygiene extension (`CAP-DOCS-volatile-remarks`); feature edges `devkit_dist.features.project` and `devkit_docs.features.documents`, and `evidence` reads it through the public `remarks.usecases.area` for `docs area --with-remarks` (`ADR-volatile-remark-store`). | `docs remarks add`, `docs remarks list`, `docs remarks renew` |
+| **`devkit_docs.features.evidence`** (docs) | Contract marker validation (warning by default), the collected rule evidence index merged with declared evidence sources, its report, the computed rule status (`linked`, `unlinked`, `planned`, `partial`), the rule lookup (`CAP-DOCS-contract-evidence`) and the area rollup (`CAP-DOCS-document-lookup`). | `docs evidence`, `docs show`, the `devkit-contract` pytest plugin; Library API `AreaRollupUseCase`, `AreaListUseCase` |
+| **`devkit_docs.features.remarks`** (docs) | The volatile remark store outside the document index: remark files, anchor digests, signals and the `docs-remarks` hygiene extension (`CAP-DOCS-volatile-remarks`); feature edges `devkit_dist.features.project` and `devkit_docs.features.documents`, and `evidence` reads it through the public `remarks.usecases.area` for the area rollup's `with_remarks` option (`ADR-volatile-remark-store`). | `docs remarks add`, `docs remarks list`, `docs remarks renew` |
 | **`devkit_spec.features`** (spec) | Proposals, delivery, scope, worker inspection, wave validation, policy, entrypoints and lifecycle rules. | `spec new`, `spec proposal`, `spec policy`, `spec entrypoints`, `spec scope`, `spec worker`, `spec wave check` |
 | **`devkit_dist.features.search`** (dist) | Lexical (BM25), dense (embeddings), and hybrid document retrieval. | Library API |
 | **`devkit_dist.features.host`** (dist) | Host environment discovery and lifecycle event hook dispatch; `devkit status` reads its hook inspection. | `host hook` (hidden), `InspectHost` |
 | **`devkit_agt.features.integration`** (agt) | Approval-bound integration through Host-authorized CLI operations. | `integration` |
 | **`devkit_agt.features.generated`** (agt) | Tracking and deterministic regeneration of machine-generated files. | `generated check`, `generated regen` |
-| **`devkit_agt.features.isolated_execution`** (agt) | Native commands at fixed commits in isolated background checkouts, with persistent inspection and explicit recovery. | `exec start`, `exec list`, `exec status`, `exec logs`, `exec wait`, `exec cancel`, `exec clean` |
+| **`devkit_agt.features.isolated_execution`** (agt) | Native commands at fixed commits in isolated background checkouts, with persistent inspection and explicit recovery. | `exec start`, `exec list`, `exec status`, `exec wait`, `exec cancel`, `exec clean` |
 
 The document wheel owns `devkit_docs/bundles/docs/bundle/`. Its auto-selected docs bundle carries shared
 instructions, document rule wrappers, templates and steering context; `devkit_spec/bundles/spec/bundle/` owns SDD

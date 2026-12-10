@@ -9,6 +9,8 @@ created_at: 2026-11-13
 
 # [ADR-change-scoped-rule-notices] Change-scoped rule notices and explicit read context
 
+Superseded in part by `ADR-cli-leaf-pruning`: clause 4, the explicit read companion `devkit rules context` with its changed-file status, bounded hunk context and caller-selected transient session suppression of delivered notice fingerprints.
+
 ## 1. Context & Problem Statement
 
 A contextual consideration is useful when its construct changes and does not prove a defect. Warning semantics

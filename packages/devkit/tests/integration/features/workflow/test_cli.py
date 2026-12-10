@@ -28,18 +28,13 @@ def test_help() -> None:
     commands = {line.split()[0] for line in result.output.splitlines() if line.startswith("  ") and line.strip()}
     assert {"new", "bind", "requests", "checks", "validate"}.isdisjoint(commands)
     assert _run("requests", "--help").exit_code == 2
-    for command in ("new", "bind", "checks", "validate"):
+    removed = _run("checks")
+    assert removed.exit_code == 2 and "No such command 'checks'" in removed.output
+    for command in ("new", "bind", "validate"):
         assert _run(command, "--help").exit_code == 0
     envelope_help = _run("envelope", "--help")
     assert any(line.strip().startswith("new ") for line in envelope_help.output.splitlines())
     assert _run("envelope", "new", "--help").exit_code == 0
-
-
-def test_checks_text_and_json(tmp_path: Path) -> None:
-    text = _run("checks", "-w", str(tmp_path))
-    assert text.exit_code == 0 and "[CHECK: anchor-exists class=disk alias=file-exists(task.md)" in text.output
-    data = json.loads(_run("checks", "-w", str(tmp_path), "--format", "json").stdout)["checks"]
-    assert {c["name"] for c in data} >= {"file-exists", "lint-clean", "envelope-review-passed"}
 
 
 def test_validate_and_show(workspace: Path) -> None:
@@ -217,7 +212,7 @@ def test_lint_function_reports_a_malformed_receipt(tmp_path: Path) -> None:
 
 def test_invalid_config_is_a_clean_error(tmp_path: Path) -> None:
     write_config(tmp_path, '[workflow.approvals]\nx = "maybe"\n')
-    result = _run("checks", "-w", str(tmp_path))
+    result = _run("validate", "-w", str(tmp_path))
     assert result.exit_code == 2 and "(WORKFLOW_CONFIG_INVALID)" in result.stderr and "not one of" in result.stderr
     assert "[TARGET] .devkit/config.toml" in result.stderr
 

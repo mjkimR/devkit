@@ -104,7 +104,7 @@ current-state project documents; planned direction documents and upkeep.
 
 - **Covers**: 5b, 5c
 - **Given** a recorded assignment with bounded write authority and an assignee return containing out-of-scope changes,
-- **When** the Host records the return and runs `uv run devkit adaptive assignment verify <id>`,
+- **When** the Host records the return and verifies it with `uv run devkit adaptive assignment verify <id> --status completed`,
 - **Then** `result=fail` and `ADAPTIVE_SCOPE_VIOLATION` reject the return; if a command cannot record, the Host retains manual payload, diff and checkpoint checks and reports the assignment as unrecorded.
 
 ### Scenario 6: Report verification truthfully
@@ -161,4 +161,4 @@ current-state project documents; planned direction documents and upkeep.
 - **Covers**: 3a, 7b
 - **Given** outstanding assignments recorded before an interruption,
 - **When** the Host resumes,
-- **Then** it reads list/show repository facts and records a return, dispatches again or closes each assignment; if a command cannot record it preserves manual payload/diff/checkpoint evidence and reports unrecorded work.
+- **Then** it reads the `list` repository facts and records a return, dispatches again or closes each assignment; if a command cannot record it preserves manual payload/diff/checkpoint evidence and reports unrecorded work.

@@ -1,0 +1,19 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T03:47:35.434389Z'
+status: completed
+summary: 'SPEC-cli-prune-features complete: rules context, workflow checks, exec logs, docs area CLI, docs supersession (merged into refs --supersedes) and adaptive assignment show/return (folded into list and verify --status) removed; ADR-cli-leaf-pruning supersedes seven ADRs in part; AC-01..AC-10 tested; review-01, reconcile-check-01/02 closed; reconcile.md resolved.'
+findings: []
+assumptions:
+- Viewer source/frontend comments naming devkit docs area remain outside the granted scope (reconcile.md)
+- .devkit/installation.json is the Wave 1 sync output; a wave graph cannot list it on a boundary, so worker inspect needs it in --scope-file
+checks:
+  tests: PASS just test-affected --base 9dbccdb75 mode=full 7922 passed 4 skipped
+  build: PASS just check pyright 0 errors; devkit sync --check OK
+  lint: PASS just lint-check; devkit rules check --ci --base 9dbccdb75 0 errors
+diff_scope:
+  base: 72ee080f9a028c8ea69cc2a7568396c729b50d54
+  head: 6aacbfcd73b7ead1549495cb02b94aeef4695ef2
+activity_effort: medium

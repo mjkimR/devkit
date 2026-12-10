@@ -527,7 +527,7 @@ def test_refs_with_aliases(aliased: Path) -> None:
     "CAP-DOCS-document-lookup#scope",
     "CAP-DOCS-document-lookup#source-text",
 )
-def test_supersession_both_directions_alias_and_json(workspace: Path, write: Write) -> None:
+def test_refs_supersedes_both_directions_alias_and_json(workspace: Path, write: Write) -> None:
     write("docs/decisions/old.md", _doc("ADR-old", status="accepted"))
     write(
         "docs/decisions/middle.md",
@@ -543,23 +543,90 @@ def test_supersession_both_directions_alias_and_json(workspace: Path, write: Wri
         "docs/decisions/new.md",
         _doc("ADR-new", "Supersedes in part `ADR-middle`: retries.\n", supersedes="ADR-middle", status="accepted"),
     )
-    result = _docs("supersession", "ADR-alias", workspace=workspace)
-    assert result.exit_code == 0, result.output
-    assert "[SUPERSEDES: ADR-old scope=partial" in result.stdout
-    assert "[SUPERSEDED_BY: ADR-new scope=partial" in result.stdout
-    assert "the `fast` mode." in result.stdout and "line=6" in result.stdout
-    data = json.loads(_docs("supersession", "ADR-alias", "--format", "json", workspace=workspace).stdout)
-    assert data["id"] == "ADR-middle" and data["notices"] == []
-    assert data["supersedes"][0]["text"] == "the `fast` mode."
-    assert data["superseded_by"][0]["id"] == "ADR-new"
+    outgoing = _docs("refs", "ADR-alias", "--supersedes", workspace=workspace)
+    assert outgoing.exit_code == 0, outgoing.output
+    assert outgoing.stdout.splitlines() == [
+        '[REF: ADR-old path=docs/decisions/old.md status=accepted scope=partial line=7 text="the `fast` mode."]',
+        "[PAGE: total=1 offset=0 limit=20 count=1 next=-]",
+    ]
+    incoming = _docs("refs", "ADR-alias", "--supersedes", "--direction", "in", workspace=workspace)
+    assert incoming.exit_code == 0, incoming.output
+    assert incoming.stdout.splitlines()[0] == (
+        "[REF: ADR-new path=docs/decisions/new.md status=accepted scope=partial line=6 text=retries.]"
+    )
+    data = json.loads(_docs("refs", "ADR-alias", "--supersedes", "--format", "json", workspace=workspace).stdout)
+    assert {key: data[key] for key in ("id", "direction", "supersedes", "total", "offset", "limit", "notices")} == {
+        "id": "ADR-middle",
+        "direction": "out",
+        "supersedes": True,
+        "total": 1,
+        "offset": 0,
+        "limit": 20,
+        "notices": [],
+    }
+    assert data["items"] == [
+        {
+            "id": "ADR-old",
+            "path": "docs/decisions/old.md",
+            "status": "accepted",
+            "scope": "partial",
+            "line": 7,
+            "text": "the `fast` mode.",
+        }
+    ]
     write("docs/decisions/old.md", _doc("ADR-old", status="superseded", superseded_by="ADR-alias"))
-    assert "scope=whole" in _docs("supersession", "ADR-middle", workspace=workspace).stdout
+    assert "scope=whole" in _docs("refs", "ADR-middle", "--supersedes", workspace=workspace).stdout
+    assert "scope=whole" in _docs("refs", "ADR-old", "--supersedes", "--direction", "in", workspace=workspace).stdout
+
+
+@pytest.mark.contract("CAP-DOCS-document-lookup#both-directions", "CAP-DOCS-document-lookup#source-text")
+def test_refs_supersedes_pages_and_marks_an_unresolved_entry(workspace: Path, write: Write) -> None:
+    write("docs/decisions/a.md", _doc("ADR-a", status="accepted"))
+    write("docs/decisions/b.md", _doc("ADR-b", status="accepted"))
+    write("docs/decisions/new.md", _doc("ADR-new", supersedes="[ADR-b, ADR-gone, ADR-a]", status="accepted"))
+    first = _docs("refs", "ADR-new", "--supersedes", "--limit", "2", workspace=workspace)
+    assert first.exit_code == 0, first.output
+    assert first.stdout.splitlines() == [
+        "[REF: ADR-a path=docs/decisions/a.md status=accepted scope=partial line=- text=-]",
+        "[REF: ADR-b path=docs/decisions/b.md status=accepted scope=partial line=- text=-]",
+        "[PAGE: total=3 offset=0 limit=2 count=2 next=2]",
+        f"[NEXT_CMD: uv run devkit docs refs ADR-new --supersedes --direction out -w {workspace} --limit 2 --offset 2]",
+    ]
+    rest = _docs(
+        "refs", "ADR-new", "--supersedes", "--limit", "2", "--offset", "2", "--format", "json", workspace=workspace
+    )
+    assert json.loads(rest.stdout)["items"] == [
+        {"id": "ADR-gone", "path": None, "status": None, "scope": "partial", "line": None, "text": None}
+    ]
 
 
 @pytest.mark.parametrize(
-    "document_id,code", [("CAP-CORE-a", "ARGUMENT_INVALID"), ("ADR-unknown", "DOCS_ID_UNRESOLVED")]
+    "document_id,code",
+    [
+        ("CAP-CORE-a", "ARGUMENT_INVALID"),
+        ("CAP-CORE-a#some-rule", "ARGUMENT_INVALID"),
+        ("ADR-unknown", "DOCS_ID_UNRESOLVED"),
+    ],
 )
 @pytest.mark.contract("CAP-DOCS-document-lookup#decision-identity", "CAP-HARN-command-mount#errors-are-advisories")
-def test_supersession_errors(docs: Path, document_id: str, code: str) -> None:
-    result = _docs("supersession", document_id, workspace=docs)
+def test_refs_supersedes_errors(docs: Path, document_id: str, code: str) -> None:
+    result = _docs("refs", document_id, "--supersedes", workspace=docs)
     assert result.exit_code == 2 and code in result.stderr
+    if code == "ARGUMENT_INVALID":
+        assert "Pass an ADR or PADR ID or alias" in result.stderr
+
+
+def test_refs_without_supersedes_is_unchanged_by_the_flag(docs: Path) -> None:
+    result = _docs("refs", "CAP-CORE-a", workspace=docs)
+    assert result.exit_code == 0, result.output
+    assert result.stdout.splitlines() == [
+        "[REF: UC-b path=docs/usecases/core/UC-b.md status=active fields=body count=1]",
+        "[REF: UC-gone path=- status=- fields=body count=1]",
+        "[PAGE: total=2 offset=0 limit=20 count=2 next=-]",
+    ]
+
+
+def test_the_supersession_command_is_gone(docs: Path) -> None:
+    result = _docs("supersession", "ADR-unknown", workspace=docs)
+    assert result.exit_code == 2
+    assert "No such command 'supersession'" in result.stderr

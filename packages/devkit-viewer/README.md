@@ -27,9 +27,9 @@ reference: [viewer](../../docs/development/reference/viewer.md).
 
 ## Areas tab and the `docs` extra
 
-The **Areas** tab lists the capability areas of every namespace and shows the selected area's status: the object
-`devkit docs area <AREA> --all-namespaces --format json` prints, served by `/api/repos/<id>/areas` and
-`/api/repos/<id>/area?name=<AREA>`. The server computes it in process with the default layer only (no evidence,
+The **Areas** tab lists the capability areas of every namespace and shows the selected area's status: the area object
+devkit-docs' `AreaRollupUseCase` returns over every namespace (`AreaListUseCase` for the list), served by
+`/api/repos/<id>/areas` and `/api/repos/<id>/area?name=<AREA>`. The server computes it in process with the default layer only (no evidence,
 active work or blockers), starts no Git or other process and writes nothing, the document index parse memo included.
 
 The area status needs the optional extra `docs`, which installs `devkit-docs` (and through it `devkit-agt`); the base
@@ -42,7 +42,7 @@ uv add --dev "devkit-viewer[docs] @ git+https://github.com/mjkimR/devkit.git#sub
 From a release, use the `viewer-docs` install variant of the release notes instead of `viewer`. Without the extra,
 both area endpoints answer `500 VIEWER_AREA_UNAVAILABLE` naming the extra, and the other tabs work unchanged. The
 counts follow the `devkit-docs` installed with the viewer, so a repository pinning another `devkit-docs` version may
-count differently from its own `devkit docs area`.
+count differently from what its own `devkit-docs` version computes.
 
 ## Layout
 

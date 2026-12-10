@@ -1,7 +1,8 @@
 """The blockers overlay: what holds indexed documents up (``CAP-DOCS-document-lookup`` section 3.9).
 
 devkit-docs knows no delivery process: every blocker comes from a callable registered in the entry-point group
-``devkit.docs.blockers`` (devkit-spec registers one), and only ``devkit docs area --blockers`` calls them. This module
+``devkit.docs.blockers`` (devkit-spec registers one), and only ``AreaRollupUseCase`` given ``blockers`` calls them
+(``devkit_docs.features.evidence.usecases.area``). This module
 calls them, attaches their blockers to documents by exact indexed path and reports a failing provider
 (``DOCS_OVERLAY_FAILED``) or skipped sources (``DOCS_BLOCKERS_PARTIAL``). It reads no work status, envelope, feedback
 severity or branch itself and writes nothing.

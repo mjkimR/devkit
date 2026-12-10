@@ -18,7 +18,7 @@ Example payload: the verified absolute `roles/builder.md` path; implement the su
 The caller's lifecycle decides required records: adaptive iteration requires no SDD envelope; an SDD caller keeps its own records and gates. Agent selection grants no product decision, commit authority or current-context write.
 
 Before dispatch, the delegating agent SHOULD record the deliverable with `uv run devkit adaptive assignment new`, its governing documents as `--governing` and literal write paths as `--write`, and put the ID in the payload.
-After a return, run `uv run devkit adaptive assignment return <id>`, then `uv run devkit adaptive assignment verify <id>`; `result=fail` is a rejected return whose codes go to repair, while exit `1` alone may be a warning under `--strict`.
+After a return, record and verify it in one step with `uv run devkit adaptive assignment verify <id> --status completed|needs_input|failed`, adding the returned `--final <rev>`, one `--check <name>=<outcome>` per reported check and one `--unverified <text>` per unverified claim; `result=fail` is a rejected return whose codes go to repair, while exit `1` alone may be a warning under `--strict`.
 After integrating or abandoning the result, run `uv run devkit adaptive assignment close <id>` with the outcome and required reason.
 On `ADAPTIVE_SCOPE_OVERLAP`, apply its `[FIX]` or leave a bounded experiment unrecorded.
 If a command cannot record, keep the manual payload, actual diff comparison and checkpoint procedure, report assignments as unrecorded and never reroute a denied write.

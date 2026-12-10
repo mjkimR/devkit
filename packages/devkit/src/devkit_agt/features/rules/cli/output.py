@@ -14,10 +14,7 @@ import json
 from collections import Counter
 from collections.abc import Mapping, Sequence
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
-
-if TYPE_CHECKING:
-    from devkit_agt.features.rules.usecases.context import RuleReadContext
+from typing import Any
 
 import click
 from devkit_core.core.paths import display_path
@@ -240,14 +237,3 @@ def print_rule_tests(results: Sequence[RuleTestRun], workspace_root: Path, summa
 def summary_counts(violations: Sequence[Violation], *, rules: int) -> dict[str, int]:
     counts = _counts(violations)
     return {**{s.value + "s": counts[s.value] for s in Severity}, "fixed": counts["fixed"], "rules": rules}
-
-
-def print_read_context(result: RuleReadContext) -> None:
-    click.echo(f"[RULE_CONTEXT: file={field_value(result.file)} status={result.change['status']}]")
-    for hunk in result.hunks:
-        click.echo(f"[CHANGE_HUNK: {_quote(hunk)}]")
-    for finding in result.findings:
-        click.echo(_violation_line(finding, {}, Path(".")))
-    click.echo(
-        f"[SUMMARY: notices={len(result.findings)} suppressed={result.suppressed} omitted={_quote(result.omitted)}]"
-    )

@@ -20,7 +20,8 @@ Read every ADR in scope, superseded ones included (`uv run devkit docs list deci
 - Group ADRs by topic: one decision area a reader looks up, with two or more members.
 - Put a wholly superseded ADR (`superseded_by`) in the group of its superseder.
 - A partial supersession (`supersedes` with a "Superseded in part by" line) may cross groups; note each crossing
-  pair in the group map with `uv run devkit docs supersession <ID>`.
+  pair in the group map from `uv run devkit docs refs <ID> --supersedes` (add `--direction in` for the ADRs that
+  supersede `<ID>`).
 - Leave out an ADR that contradicts another in-effect ADR or no longer matches the code or the Living Spec, and
   record it with the `spec-feedback` skill.
 - Order members by `created_at`, then supersession order.

@@ -12,7 +12,6 @@ from devkit_agt.features.isolated_execution.models.record import RunRecord, exit
 from devkit_agt.features.isolated_execution.usecases.operations import (
     CancelExecution,
     CleanExecution,
-    ExecutionLogs,
     InspectExecution,
     ListExecutions,
     StartExecution,
@@ -40,12 +39,7 @@ def output(record: RunRecord, output_format: str) -> None:
         fields = " ".join(
             f"{key}={field_value(str(value) if value is not None else None)}" for key, value in values.items()
         )
-        truncated = bool(
-            view["truncated_fields"]
-            or view.get("argv_truncated")
-            or view.get("managed_omitted")
-            or view.get("tail", {}).get("truncated")
-        )
+        truncated = bool(view["truncated_fields"] or view.get("argv_truncated") or view.get("managed_omitted"))
         click.echo(f"[EXECUTION_RESULT: {fields} truncated={yes_no(truncated)}]")
         if "cleanup" in view:
             cleanup = view["cleanup"]
@@ -54,8 +48,6 @@ def output(record: RunRecord, output_format: str) -> None:
             )
         if "detail" in view:
             click.echo(f"[EXECUTION_DETAIL: message={field_value(view['detail'])}]")
-        for line in view.get("lines", []):
-            click.echo(f"[EXECUTION_LOG_LINE: text={field_value(line)}]")
     raise click.exceptions.Exit(exit_code(record))
 
 
@@ -114,18 +106,6 @@ def list_runs(output_format: str, limit: int, offset: int) -> None:
 def status(run_id: str, output_format: str) -> None:
     """Inspect a run from any checkout of this repository."""
     output(InspectExecution().execute(Path.cwd(), run_id), output_format)
-
-
-@cli.command("logs")
-@click.argument("run_id")
-@click.option(
-    "--tail", default=100, type=int, show_default=True, help="Last lines to print, 0-1000 (at most 64 KiB read)."
-)
-@FORMAT_OPTION
-@boundary
-def logs(run_id: str, tail: int, output_format: str) -> None:
-    """Read a bounded tail; full output remains at its recorded path."""
-    output(ExecutionLogs().execute(Path.cwd(), run_id, tail), output_format)
 
 
 @cli.command("wait")

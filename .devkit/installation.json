@@ -2392,7 +2392,7 @@
     },
     ".devkit/managed/spec/playbooks/adr-consolidation/SKILL.md": {
       "mode": 420,
-      "sha256": "b704196be97db5291c73523861cf32b0d39805b993eb0b50a9849de744955fff"
+      "sha256": "c2367f95f8620f12936bee0d7a04542ee3cef3b6f906314ff3dbcf23fa870966"
     },
     ".devkit/managed/spec/playbooks/adr-consolidation/references/kept-adrs.md": {
       "mode": 420,

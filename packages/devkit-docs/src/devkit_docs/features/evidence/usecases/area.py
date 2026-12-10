@@ -1,4 +1,4 @@
-"""``devkit docs area``: the computed rollup of one capability area (``ADR-area-rollup``,
+"""``AreaRollupUseCase``: the computed rollup of one capability area (``ADR-area-rollup``,
 ``CAP-DOCS-document-lookup`` section 3.8).
 
 The area's documents are the current indexed documents of the selected namespaces whose frontmatter ``area`` equals
@@ -13,7 +13,7 @@ with their signals, read through ``devkit_docs.features.remarks.usecases.area``)
 evidence source and no provider runs, no remark file is read, and nothing starts a subprocess or Git. Everything is
 computed on the call.
 
-``AreaRollup.to_dict`` is the one area object (the ``devkit docs area --format json`` output and any other caller's);
+``AreaRollup.to_dict`` is the one area object (the repository viewer's area endpoint and any other caller's);
 ``area_names`` is the one area list (the ``DOCS_AREA_UNKNOWN`` fix and ``AreaListUseCase``). ``read_only`` on both use
 cases reads the parse memo (``.devkit/transient/docs/document-index.json``) without ever writing it; by default the
 index load writes the memo when an entry changed.
@@ -65,7 +65,7 @@ DRIFTED = "drifted"
 class AreaCapability:
     """One area capability: its rule count and planned and partial rule counts by computed status, its linked and
     unlinked counts (``None`` without evidence), its ``entrypoints`` count and its active work (``None`` without
-    ``--active-work``)."""
+    ``active_work``)."""
 
     document: Document
     rules: int
@@ -94,7 +94,7 @@ class AreaCapability:
 @dataclass(frozen=True)
 class AreaDocument:
     """One other area document (use case, UX, design, domain, ...) with its active work (``None`` without
-    ``--active-work``)."""
+    ``active_work``)."""
 
     document: Document
     active_work: tuple[WorkItem, ...] | None
@@ -142,16 +142,16 @@ class AreaRollup:
     notices: list[AdvisoryError] = field(default_factory=list)
     blockers: list[Blocker] | None = None
     """The blockers attached to at least one area document, by ID, each with only its area document IDs (``None``
-    without ``--blockers``)."""
+    without ``blockers``)."""
     remarks: list[RemarkView] | None = None
     """The area's remarks of the selected namespaces with their signals, by remark ID (``None`` without
-    ``--with-remarks``)."""
+    ``with_remarks``)."""
 
     @property
     def summary(self) -> dict[str, int | None]:
         """``caps``, ``active`` and ``planned`` (capabilities by status), ``rules``, ``planned_rules``,
-        ``partial_rules``, ``docs``, ``adrs``, ``ops``, ``blockers`` (``None`` without ``--blockers``), ``remarks``
-        and ``drifted`` (the remarks and those with the ``drifted`` signal, each ``None`` without ``--with-remarks``),
+        ``partial_rules``, ``docs``, ``adrs``, ``ops``, ``blockers`` (``None`` without ``blockers``), ``remarks``
+        and ``drifted`` (the remarks and those with the ``drifted`` signal, each ``None`` without ``with_remarks``),
         in that order."""
         statuses = [living_status(row.document.frontmatter.get("status")) for row in self.capabilities]
         return {
@@ -173,10 +173,10 @@ class AreaRollup:
 
     def to_dict(self) -> dict[str, object]:
         """The area object: ``area``, ``summary``, ``capabilities``, ``documents``, ``decisions``, ``operations``,
-        ``blockers`` (``None`` without ``--blockers``), ``remarks`` (``None`` without ``--with-remarks``, else
+        ``blockers`` (``None`` without ``blockers``), ``remarks`` (``None`` without ``with_remarks``, else
         ``{"id", "kind", "signals", "renewals", "path"}`` per remark by ID, ``signals`` the signal names) and
         ``notices``, in that order. A later layer adds its key
-        here, so the CLI and every other caller keep printing the same object."""
+        here, so every caller keeps receiving the same object."""
         return {
             "area": self.area,
             "summary": self.summary,
@@ -240,7 +240,7 @@ def _unknown(area: str, selected: Sequence[Document]) -> AreaUnknownError:
     fix = (
         f"Pass one of the areas the selected documents carry: {', '.join(areas)}"
         if areas
-        else "No selected document has an area; check --namespace or --all-namespaces"
+        else "No selected document has an area; check the namespace selection"
     )
     return AreaUnknownError(f"no document has the area {area}", target_files=[area], fix=fix)
 

@@ -19,20 +19,25 @@ class Result:
 def fold(events: list[Event]) -> dict[str, Assignment]:
     assignments: dict[str, Assignment] = {}
     for event in events:
-        identifier = event["id"]
-        data = event["data"]
-        match event["event"]:
-            case "assigned":
-                assignments[identifier] = dict(data)
-            case "returned":
-                assignments[identifier]["status"] = "returned"
-                assignments[identifier]["return"] = data
-                assignments[identifier]["verification"] = None
-            case "verified":
-                assignments[identifier]["verification"] = data
-                assignments[identifier]["status"] = "verified" if data["result"] == "pass" else "rejected"
-            case "closed":
-                assignments[identifier].update(status="closed", close=data)
-            case _:
-                raise ValueError("unknown event")
+        apply(assignments, event)
     return assignments
+
+
+def apply(assignments: dict[str, Assignment], event: Event) -> None:
+    """Fold one event into ``assignments`` in place."""
+    identifier = event["id"]
+    data = event["data"]
+    match event["event"]:
+        case "assigned":
+            assignments[identifier] = dict(data)
+        case "returned":
+            assignments[identifier]["status"] = "returned"
+            assignments[identifier]["return"] = data
+            assignments[identifier]["verification"] = None
+        case "verified":
+            assignments[identifier]["verification"] = data
+            assignments[identifier]["status"] = "verified" if data["result"] == "pass" else "rejected"
+        case "closed":
+            assignments[identifier].update(status="closed", close=data)
+        case _:
+            raise ValueError("unknown event")

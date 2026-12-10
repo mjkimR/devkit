@@ -7,7 +7,6 @@ from pathlib import Path
 
 from devkit_core.base.usecase import BaseUseCase
 
-from devkit_agt.features.workflow.models.checks import Check, Registry
 from devkit_agt.features.workflow.models.results import UnitEvaluation
 from devkit_agt.features.workflow.services.definition.validation import ValidationReport
 from devkit_agt.features.workflow.usecases.handoff import HandoffOutcome, apply_handoff, plan_handoff
@@ -69,16 +68,6 @@ class HandoffWorkflowUseCase(BaseUseCase):
         ref = self.workspace.resolve_unit(unit, anchor=anchor)
         result = self.workspace.evaluate_unit(ref, given=given, lint=lint)
         return apply_handoff(plan_handoff(self.workspace, ref, result, workflow), by=by)
-
-
-class ListChecksUseCase(BaseUseCase):
-    """List the registry associated with this workspace's configured anchor."""
-
-    def __init__(self, workspace: Workspace) -> None:
-        self.workspace = workspace
-
-    def execute(self) -> list[Check]:
-        return Registry.build(self.workspace.config.anchor).entries()
 
 
 class ValidateWorkflowsUseCase(BaseUseCase):

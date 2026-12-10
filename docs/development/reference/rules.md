@@ -18,7 +18,6 @@ protocol, workspace API, rule sources), `ARCH-08-2-resource-taxonomy`.
 devkit rules check [-w DIR] [-p linter|hygiene] [--rules-dir DIR] [--format text|json] [TARGETS]...
 devkit rules check --staged [-w DIR] [--rules-dir DIR] [--format text|json]
 devkit rules check --ci [--base REF] [-w DIR] [--rules-dir DIR] [--format text|json]   # --base defaults to origin/main
-devkit rules context FILE [-w DIR] [--rules-dir DIR] [--session TOKEN] [--format text|json]
 
 devkit rules fix [-w DIR] [-p linter|hygiene] [--rules-dir DIR] [--dry-run] [--format text|json] [TARGETS]...
 devkit rules phases [-w DIR] [--rules-dir DIR] [--format text|json]
@@ -355,31 +354,14 @@ converting line counts.
 See `CAP-GOV-evaluation-lifecycle` section 5 and the built-in guide for the contract.
 
 
-### Change-scoped considerations and read context
+### Change-scoped considerations
 
 `Severity.NOTICE = "notice"` adds a consideration without changing `INFO`, warnings or error exits. Effective
 NOTICE findings use `status=consider`, no repair metadata, no fixer and no remaining/promotion count.
 `check`/`fix` JSON adds a `summary` object with `errors`, `warnings`, `infos`, `notices`, `fixed` and `rules` counts.
 The advisory `notices` array remains a separate field.
 
-`devkit rules context a.py --session <opaque-random-token> --format json` returns a single object with `file`,
-`change`, `hunks`, `findings`, `suppressed`, `omitted` and `notices`. It compares the working tree with HEAD and runs
-only applicable change-scoped NOTICE rules. It is an explicit read companion, never native-read interception.
-Change status/identities/ranges return even without matching rules; an unchanged file has no hunks, a deleted
-tracked file retains before evidence and an excluded path returns `status=excluded` without source text.
-Unknown, outside-workspace and receipt-pinned paths are `RULES_TARGET_INVALID`.
-
-Old/new ranges are one-based and half-open. A zero-length range is an insertion/deletion anchor. At most 20 hunks,
-20 lines per side per hunk and 8192 UTF-8 source bytes are shown; `omitted` counts omitted hunks, lines and bytes.
-Text emits `RULE_CONTEXT`, `CHANGE_HUNK`, ordinary NOTICE `VIOLATION` lines and `SUMMARY`; free text is escaped.
-
-The optional token suppresses only previously delivered identical relevant considerations; it never hides hunks.
-No token means complete output on every call. The derived memo under `.devkit/transient/rules/read-notices/` stores
-hashed tokens/fingerprints and metadata only, with atomic updates under the existing project lock. Expiry after
-24 hours or 2048 fingerprints returns `RULE_READ_SESSION_EXPIRED`; a corrupt/unavailable/locked memo returns
-`RULE_READ_SESSION_UNAVAILABLE`. Both are NOTICE advisories and return unsuppressed findings. A relevant construct
-edit reissues its consideration; an unrelated edit does not. A crash after memo update but before display can
-suppress a retry, so exactly-once model delivery is not guaranteed.
+Old/new change ranges are one-based and half-open. A zero-length range is an insertion/deletion anchor.
 
 Change-scoped rule checks compare exact source pairs: HEAD/cached working text, before tree/captured index or
 CI merge-base/captured HEAD. Renames are delete/add. Hygiene excludes these rules regardless of severity;

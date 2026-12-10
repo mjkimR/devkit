@@ -23,7 +23,7 @@ created_at: 2026-10-13
   agent, and follow their references, without reading the whole `docs/` tree, so that the agent changes code against
   the current contract, cites documents by their exact IDs and spends its context budget only on documents that
   matter
-- **Scope**: `devkit docs resolve`, `refs`, `supersession`, `list` and `search` over the document index
+- **Scope**: `devkit docs resolve`, `refs` (with `--supersedes` for decisions), `list` and `search` over the document index
 - **Trigger**: the agent starts or continues development work holding one handle: an ID quoted in a task or a review,
   a code path it is about to change, a free-text description of the intent, or a document it already has open
 - **Preconditions**: the project has devkit-docs installed and the `docs` bundle selected; the Living Spec documents may be
@@ -76,7 +76,7 @@ created_at: 2026-10-13
 
 - **3b.** A role document links a needed source or parent-owned artifact: the agent follows only that ordinary
   destination or selected related full ID, then resumes at step 5 (`CAP-DOCS-document-model`).
-- **3a.** The document is a decision and the agent needs its replacements: it requests supersession; the system lists
+- **3a.** The document is a decision and the agent needs its replacements: it requests its supersession pairs; the system lists
   the earlier and later decisions with whole or partial scope and the replaced clauses; resumes at step 5
   (`CAP-DOCS-document-lookup`).
 
@@ -154,8 +154,8 @@ created_at: 2026-10-13
 ### Scenario 9: Finds a decision's replaced clauses
 - **Covers**: 3a
 - **Given**: an ADR that is superseded in part
-- **When**: the agent runs `devkit docs supersession <ID>`
-- **Then**: it receives a `[SUPERSEDED_BY: ...]` line with `scope=partial` and the statement text and exits `0`
+- **When**: the agent runs `devkit docs refs <ID> --supersedes --direction in`
+- **Then**: it receives a `[REF: ...]` line naming the superseding ADR with `scope=partial` and the statement text and exits `0`
 
 ### Scenario 10: Finds a formal role and its useful detail
 - **Covers**: 1a, 3b

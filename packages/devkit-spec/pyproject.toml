@@ -48,7 +48,7 @@ spec = "devkit_spec.features.proposals.services.planning:planning_overlay"
 [project.entry-points."devkit.docs.active_work"]
 spec = "devkit_spec.features.scope.services.active_work:active_work"
 
-# Blockers provider: `devkit docs area --blockers` lists the pending questions, unresolved problems, unfinished dependencies and blocking feedback on the area's documents.
+# Blockers provider: devkit-docs' `AreaRollupUseCase` given `blockers` lists the pending questions, unresolved problems, unfinished dependencies and blocking feedback on the area's documents.
 [project.entry-points."devkit.docs.blockers"]
 spec = "devkit_spec.features.scope.services.blockers:blockers"
 

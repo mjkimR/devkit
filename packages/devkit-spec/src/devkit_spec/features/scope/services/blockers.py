@@ -1,9 +1,9 @@
 """devkit-spec's ``devkit.docs.blockers`` provider: what holds up the documents active work targets.
 
-``devkit docs area --blockers`` calls ``blockers(root, documents)`` (``CAP-DOCS-document-lookup`` section 3.9). The
-provider reads the works ``active_work`` reads, from the same sources and selected source, within the same bound and
-with the same skipped sources (``discover_work``), and attaches each unit blocker to the paths of that work's
-active-work item (``CAP-DLV-proposal-planning`` Blocker sources, ``ADR-blockers-overlay``):
+devkit-docs' ``AreaRollupUseCase`` given ``blockers`` calls ``blockers(root, documents)`` (``CAP-DOCS-document-lookup``
+section 3.9). The provider reads the works ``active_work`` reads, from the same sources and selected source, within the
+same bound and with the same skipped sources (``discover_work``), and attaches each unit blocker to the paths of that
+work's active-work item (``CAP-DLV-proposal-planning`` Blocker sources, ``ADR-blockers-overlay``):
 
 - ``question``: each pending question of the unit's envelopes at its selected source, ``<unit ID>:<file>#<question>``;
 - ``problem``: each unresolved problem and each malformed ``worker`` envelope there, ``<unit ID>:<file>``

@@ -28,8 +28,7 @@ the Host owns `.devkit/adaptive-dev.md` and final integration.
 ```sh
 uv run devkit adaptive assignment new --owner builder --goal "Implement editor" --write src/editor --commit --check tests
 uv run devkit adaptive assignment list
-uv run devkit adaptive assignment return a1 --status completed --check tests=pass
-uv run devkit adaptive assignment verify a1
+uv run devkit adaptive assignment verify a1 --status completed --check tests=pass
 uv run devkit adaptive assignment close a1 --outcome integrated
 ```
 

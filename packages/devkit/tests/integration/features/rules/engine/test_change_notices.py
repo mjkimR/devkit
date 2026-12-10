@@ -3,7 +3,6 @@ from __future__ import annotations
 import json
 import os
 import subprocess
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
@@ -11,8 +10,6 @@ from click.testing import CliRunner
 from devkit_agt.features.rules import Phase, Severity, git_snapshot, run_project_rules
 from devkit_agt.features.rules.cli.commands import cli
 from devkit_agt.features.rules.models.errors import TargetError
-from devkit_agt.features.rules.repositories.read_sessions import MAX_AGE, MAX_FINGERPRINTS, suppress
-from devkit_agt.features.rules.usecases.context import ReadRuleContextUseCase
 
 NOTICE = """import ast
 from devkit_agt.features.rules import RuleContext, Violation, Severity
@@ -107,46 +104,6 @@ def test_staged_ci_and_alternate_index_use_exact_sources(tmp_path: Path, monkeyp
     assert len(notices(root, snapshot=ci).result.violations) == 1
 
 
-@pytest.mark.contract(
-    "CAP-GOV-rules-engine#explicit-read-companion", "CAP-GOV-rules-engine#transient-reminder-suppression"
-)
-def test_read_context_always_returns_hunks_and_token_suppresses_messages(tmp_path: Path) -> None:
-    root = workspace(tmp_path)
-    (root / "a.py").write_text(AFTER)
-    usecase = ReadRuleContextUseCase()
-    first = usecase.execute(root, "a.py", rules_dir=root / "rules", session="opaque-private-token")
-    second = usecase.execute(root, "a.py", rules_dir=root / "rules", session="opaque-private-token")
-    assert len(first.findings) == 1 and len(second.findings) == 0 and second.suppressed == 1
-    assert first.hunks == second.hunks and first.hunks
-    # An unrelated edit changes the file identity, not the relevant reminder fingerprint.
-    (root / "a.py").write_text(AFTER.replace("return 1", "return 2"))
-    assert usecase.execute(root, "a.py", rules_dir=root / "rules", session="opaque-private-token").suppressed == 1
-    (root / "a.py").write_text(AFTER.replace("fallback()", "other()"))
-    assert len(usecase.execute(root, "a.py", rules_dir=root / "rules", session="opaque-private-token").findings) == 1
-    assert len(usecase.execute(root, "a.py", rules_dir=root / "rules").findings) == 1
-    memo = next((root / ".devkit/transient/rules/read-notices").glob("*.json"))
-    content = memo.read_text()
-    assert "opaque-private-token" not in content and "fallback" not in content
-    (root / "a.py").write_text(BEFORE)
-    unchanged = usecase.execute(root, "a.py", rules_dir=root / "rules")
-    assert unchanged.change["status"] == "unchanged" and not unchanged.hunks and not unchanged.findings
-
-
-@pytest.mark.contract("CAP-GOV-rules-engine#explicit-read-companion")
-def test_read_context_deleted_unavailable_no_rules_and_invalid(tmp_path: Path) -> None:
-    root = workspace(tmp_path)
-    (root / "a.py").unlink()
-    result = ReadRuleContextUseCase().execute(root, "a.py")
-    assert result.change["status"] == "deleted" and result.hunks and not result.findings
-    (root / "binary.dat").write_bytes(b"\0")
-    binary = ReadRuleContextUseCase().execute(root, "binary.dat")
-    assert binary.change["status"] == "unavailable" and binary.notices[0].code == "RULE_CHANGE_EVIDENCE_UNAVAILABLE"
-    with pytest.raises(TargetError):
-        ReadRuleContextUseCase().execute(root, "does-not-exist.py")
-    with pytest.raises(TargetError):
-        ReadRuleContextUseCase().execute(root, "../outside.py")
-
-
 @pytest.mark.contract("CAP-GOV-rules-engine#nonblocking-consideration", "CAP-GOV-rules-engine#no-repair-obligation")
 def test_cli_notice_strict_and_legacy_warning_info_results(tmp_path: Path) -> None:
     root = workspace(tmp_path)
@@ -159,45 +116,11 @@ def test_cli_notice_strict_and_legacy_warning_info_results(tmp_path: Path) -> No
     data = runner.invoke(cli, [*args[:-1], "--format", "json", "a.py"])
     assert data.exit_code == 0 and not data.stderr
     assert json.loads(data.stdout)["summary"]["notices"] == 1
-    read = runner.invoke(cli, ["context", "-w", str(root), "a.py", "--format", "json"])
-    assert read.exit_code == 0 and json.loads(read.stdout)["hunks"]
     for severity in ("warning", "info"):
         (root / ".devkit").mkdir(exist_ok=True)
         (root / ".devkit/config.toml").write_text(f'[rules.severity_overrides]\nRULE-consider = "{severity}"\n')
         legacy = runner.invoke(cli, args)
         assert legacy.exit_code == 0 and f"severity={severity}" in legacy.stdout
-
-
-@pytest.mark.contract("CAP-GOV-rules-engine#bounded-memo-failure")
-def test_session_expiry_corruption_cap_and_lock_failure(tmp_path: Path) -> None:
-    fingerprint = "a" * 64
-    assert suppress(tmp_path, "token", [fingerprint], now=0) == (set(), None)
-    assert suppress(tmp_path, "token", [fingerprint], now=1) == ({fingerprint}, None)
-    expired = suppress(tmp_path, "token", [fingerprint], now=MAX_AGE)[1]
-    assert expired is not None and expired.code == "RULE_READ_SESSION_EXPIRED"
-    path = next((tmp_path / ".devkit/transient/rules/read-notices").glob("*.json"))
-    path.write_text("broken")
-    duplicate, advisory = suppress(tmp_path, "token", [fingerprint], now=1)
-    assert not duplicate and advisory is not None and advisory.code == "RULE_READ_SESSION_UNAVAILABLE"
-    cap = [f"{i:064x}" for i in range(MAX_FINGERPRINTS + 1)]
-    capped = suppress(tmp_path, "cap", cap)[1]
-    assert capped is not None and capped.code == "RULE_READ_SESSION_EXPIRED"
-    from devkit_core.core import file_lock
-
-    with file_lock(tmp_path / ".devkit/transient/lock"):
-        locked = suppress(tmp_path, "locked", [fingerprint])[1]
-        assert locked is not None and locked.code == "RULE_READ_SESSION_UNAVAILABLE"
-
-
-def test_session_concurrency_does_not_duplicate_successful_delivery(tmp_path: Path) -> None:
-    # Unavailable lock updates are deliberately unsuppressed; two successful writes never both claim first delivery.
-    def call(_):
-        return suppress(tmp_path, "same", ["b" * 64])
-
-    with ThreadPoolExecutor(max_workers=2) as pool:
-        results = list(pool.map(call, range(2)))
-    successful = [duplicate for duplicate, notice in results if notice is None]
-    assert sum(not duplicate for duplicate in successful) == 1
 
 
 @pytest.mark.parametrize("initial,final,expected", [(BEFORE, AFTER, 1), (AFTER, BEFORE, 0)])
@@ -414,9 +337,6 @@ def test_original_target_equivalent_spellings(tmp_path: Path, kind: str) -> None
     target, expected = choices[kind]
     run = notices(root, targets=[target])
     assert run.ok and sorted(v.file for v in run.result.violations) == expected
-    if kind in ("file", "dot_file", "parent_file", "abs_file", "abs_parent_file", "alias_file"):
-        read = ReadRuleContextUseCase().execute(root, target, rules_dir=root / "rules")
-        assert read.file == "a.py" and len(read.findings) == 1
 
 
 @pytest.mark.parametrize("kind", ["case", "unicode"])
@@ -436,8 +356,6 @@ def test_original_target_actual_filesystem_spelling_keeps_before_identity(tmp_pa
     assert run.ok and len(run.result.violations) == 1
     finding = run.result.violations[0]
     assert run.context is not None and run.context.before_text(finding.file) == BEFORE
-    read = ReadRuleContextUseCase().execute(root, target, rules_dir=root / "rules")
-    assert len(read.findings) == 1 and read.change["before_id"] == run.context.changes[finding.file].before_id
 
 
 def test_directory_with_only_deletions_still_checks_change_rules(tmp_path: Path) -> None:

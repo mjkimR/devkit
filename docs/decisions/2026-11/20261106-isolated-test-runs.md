@@ -9,6 +9,8 @@ created_at: 2026-11-06
 
 # [ADR-isolated-test-runs] Own isolated asynchronous commands in the harness
 
+Superseded in part by `ADR-cli-leaf-pruning`: `logs` among the operations the separate `exec` group owns.
+
 ## 1. Context & Problem Statement
 
 The existing worktree API supports revision-aware preparation but models activity branches. `devkit run` waits

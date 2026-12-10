@@ -492,13 +492,14 @@ class Workspace:
         """``--given`` names must be gates of ``doc`` or registered runner/human checks."""
         registry = self.registry(doc)
         gates = doc.gates
+        declared = sorted(c.name for c in registry.checks.values() if c.class_ in DECLARABLE)
         for name in given:
             check = registry.lookup(name)
             if name not in gates and (check is None or check.class_ not in DECLARABLE):
                 raise GivenInvalidError(
                     f"--given {name!r} is not a gate of {doc.id} nor a registered runner or human check",
                     target_files=["--given"],
-                    fix=f"Use a gate name ({', '.join(sorted(gates)) or 'none'}) or a runner/human check from `{workflow_command('checks')}`",
+                    fix=f"Use a gate name ({', '.join(sorted(gates)) or 'none'}) or a declared runner/human check ({', '.join(declared) or 'none'})",
                 )
 
     def options(self, unit: UnitRef, *, given: Sequence[str] = (), lint: bool = True) -> Options:

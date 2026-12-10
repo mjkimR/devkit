@@ -10,7 +10,9 @@ Text output (paths are relative to the workspace root):
   (``--direction in``) document, in ID order; ``path=-`` is a reference to an ID no document declares. References
   written with an alias count as references to its document: ``--direction out`` groups them under the canonical
   ID and ``--direction in`` includes them. For a rule ID ``<CAP ID>#<slug>``, ``in`` lists the documents citing that
-  rule and ``out`` the references written inside its extent.
+  rule and ``out`` the references written inside its extent. ``--supersedes`` (an ADR or PADR only) lists the
+  supersession pairs instead: ``[REF: <id> path= status= scope=whole|partial line= text=]`` per decision ``ID``
+  supersedes (``out``) or ADR superseding ``ID`` (``in``), in ID order; JSON adds ``"supersedes": true``.
 - ``list``: ``[DOCUMENT: <id> kind= status= path= title=]`` per document in kind, then ID order (feedback by
   severity first); a spec line adds ``tasks=<checked>/<total>`` of its ``tasks.md`` (``-`` without one) after
   ``path=``. Proposal lines add ``task_kind=``, ``planning_effort=`` and ``dev_effort=``; feedback lines add
@@ -61,6 +63,7 @@ from devkit_docs.features.documents.usecases.browse import (
     proposal_fields,
     shown_status,
 )
+from devkit_docs.features.documents.usecases.supersession import SupersessionDocumentsUseCase
 
 WORKSPACE = workspace_option()
 DEFAULT_LIMIT = 20
@@ -161,15 +164,29 @@ def resolve_cmd(ids: tuple[str, ...], workspace_root: str | None, output_format:
     show_default=True,
     help="out: the documents ID references; in: the documents that reference ID (for CAP-X#slug: inside or citing the rule)",
 )
+@click.option(
+    "--supersedes",
+    is_flag=True,
+    help="For an ADR or PADR: out lists the decisions ID supersedes, in the ADRs superseding ID, with scope and statement",
+)
 @LIMIT
 @OFFSET
 @WORKSPACE
 @FORMAT_OPTION
 @boundary
 def refs_cmd(
-    document_id: str, direction: str, limit: int, offset: int, workspace_root: str | None, output_format: str
+    document_id: str,
+    direction: str,
+    supersedes: bool,
+    limit: int,
+    offset: int,
+    workspace_root: str | None,
+    output_format: str,
 ) -> None:
     """List the documents a document or a rule (CAP-X#slug) references, or the documents referencing it."""
+    if supersedes:
+        _supersession_page(document_id, direction, limit, offset, workspace_root, output_format)
+        return
     try:
         subject, keys, items, notices = ReferenceDocumentsUseCase().execute(
             resolve_root(workspace_root), document_id, direction, limit, offset
@@ -203,6 +220,42 @@ def refs_cmd(
             )
         args = ["refs", subject, "--direction", direction, *_paging_args(workspace_root, limit)]
         echo_page(COMMAND, len(keys), offset, limit, len(items), args)
+    _finish(notices)
+
+
+def _supersession_page(
+    document_id: str, direction: str, limit: int, offset: int, workspace_root: str | None, output_format: str
+) -> None:
+    """``refs --supersedes``: one ``[REF: <id> path= status= scope= line= text=]`` per supersession pair, paged."""
+    try:
+        subject, total, records, notices = SupersessionDocumentsUseCase().execute(
+            resolve_root(workspace_root), document_id, direction, limit, offset
+        )
+    except AdvisoryError as exc:
+        echo_notices(getattr(exc, "notices", ()))
+        raise
+    if is_json(output_format):
+        echo_json(
+            {
+                "id": subject,
+                "direction": direction,
+                "supersedes": True,
+                "total": total,
+                "offset": offset,
+                "limit": limit,
+                "items": records,
+                "notices": [notice.to_dict() for notice in notices],
+            }
+        )
+    else:
+        for item in records:
+            click.echo(
+                sentinel(
+                    "REF", str(item["id"]), **{key: item[key] for key in ("path", "status", "scope", "line", "text")}
+                )
+            )
+        args = ["refs", subject, "--supersedes", "--direction", direction, *_paging_args(workspace_root, limit)]
+        echo_page(COMMAND, total, offset, limit, len(records), args)
     _finish(notices)
 
 
@@ -347,40 +400,4 @@ def list_cmd(
             args += ["--where", item.given]
         args += scope.args(namespace, all_namespaces)
         _echo_list_page(len(selected), offset, limit, len(shown), result.hidden, args, workspace_root)
-    _finish(notices)
-
-
-@click.command(name="supersession")
-@click.argument("document_id", metavar="ID")
-@WORKSPACE
-@FORMAT_OPTION
-@boundary
-def supersession_cmd(document_id: str, workspace_root: str | None, output_format: str) -> None:
-    """List a decision's replacements and the decisions that replace it."""
-    from devkit_docs.features.documents.usecases.supersession import SupersessionDocumentsUseCase
-
-    try:
-        canonical, outgoing, incoming, notices = SupersessionDocumentsUseCase().execute(
-            resolve_root(workspace_root), document_id
-        )
-    except AdvisoryError as exc:
-        echo_notices(getattr(exc, "notices", ()))
-        raise
-    if is_json(output_format):
-        echo_json(
-            {
-                "id": canonical,
-                "supersedes": outgoing,
-                "superseded_by": incoming,
-                "notices": [notice.to_dict() for notice in notices],
-            }
-        )
-    else:
-        for kind, records in (("SUPERSEDES", outgoing), ("SUPERSEDED_BY", incoming)):
-            for item in records:
-                click.echo(
-                    sentinel(
-                        kind, str(item["id"]), **{key: item[key] for key in ("scope", "path", "status", "line", "text")}
-                    )
-                )
     _finish(notices)

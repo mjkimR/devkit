@@ -1,5 +1,5 @@
 """The shared area surface of ``devkit_docs.features.evidence.usecases.area`` (``SPEC-viewer-area-status-view`` AC-01,
-AC-03 and AC-04 at the use case): ``AreaRollup.to_dict`` is the CLI JSON object, ``area_names`` is the list the
+AC-03 and AC-04 at the use case): ``AreaRollup.to_dict`` is the JSON area object, ``area_names`` is the list the
 ``DOCS_AREA_UNKNOWN`` fix names, ``AreaListUseCase`` reads every namespace without the current directory, and
 ``read_only`` never writes the parse memo. Blocker providers are stubs."""
 
@@ -11,13 +11,12 @@ from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
-from click.testing import CliRunner, Result
 from devkit_dist.adapters.cli import render_json
-from devkit_dist.cli import cli as devkit_cli
 from docs_support.active_work import install
 from docs_support.blockers import BLOCKERS_GROUP, blocker, reporting
 from docs_support.types import Write
 
+from devkit_docs.base.errors import AreaUnknownError
 from devkit_docs.features.documents import DocumentIndex
 from devkit_docs.features.documents.repositories import index as index_module
 from devkit_docs.features.evidence.usecases.area import AreaListUseCase, AreaRollupUseCase, area_names
@@ -83,32 +82,25 @@ def no_process(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(subprocess, "Popen", refuse)
 
 
-def _area(project: Path, *args: str) -> Result:
-    return CliRunner().invoke(devkit_cli, ["docs", "area", *args, "-w", str(project)])
-
-
 @pytest.mark.parametrize("blockers", [False, True])
-def test_cli_json_is_the_rollup_object_with_pinned_key_sets(
+def test_the_rollup_object_is_json_with_pinned_key_sets(
     project: Path, monkeypatch: pytest.MonkeyPatch, blockers: bool
 ) -> None:
     install(monkeypatch, group=BLOCKERS_GROUP, spec=reporting(blocker("B1", "problem", "Held", "q/spec.md", X)))
-    flags = ["--blockers"] if blockers else []
-    result = _area(project, "a", *flags, "--format", "json")
-    assert result.exit_code == 0, result.output
-    data = json.loads(result.stdout)
+    rollup = AreaRollupUseCase().execute(project, "a", blockers=blockers)
+    data = json.loads(render_json(rollup.to_dict()))
     assert set(data) == KEYS and set(data["summary"]) == SUMMARY_KEYS
     assert (data["blockers"] is None) is not blockers
-    rollup = AreaRollupUseCase().execute(project, "a", blockers=blockers)
-    assert result.stdout == render_json(rollup.to_dict()) + "\n"
 
 
 def test_area_names_keep_case_sort_case_insensitively_and_match_the_unknown_fix(mixed: Path) -> None:
     index = DocumentIndex.load(mixed)
     names = area_names(index.documents)
     assert names == ["a", "Beta", "c", "Old", "Pkg"]
-    unknown = _area(mixed, "zz", "--all-namespaces")
-    assert unknown.exit_code == 2 and "(DOCS_AREA_UNKNOWN)" in unknown.stderr
-    assert f"areas the selected documents carry: {', '.join(names)}" in unknown.stderr
+    with pytest.raises(AreaUnknownError) as unknown:
+        AreaRollupUseCase().execute(mixed, "zz", all_namespaces=True)
+    assert unknown.value.code == "DOCS_AREA_UNKNOWN"
+    assert f"areas the selected documents carry: {', '.join(names)}" in str(unknown.value.fix)
 
 
 def test_area_list_reads_every_namespace_regardless_of_the_current_directory(

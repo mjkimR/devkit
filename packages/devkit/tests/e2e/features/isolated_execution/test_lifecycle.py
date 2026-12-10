@@ -69,6 +69,11 @@ def cli(repo: Path, *args: str, expected: int | None = None) -> dict[str, Any]:
     return json.loads(result.stdout)
 
 
+def log_lines(record: dict[str, Any]) -> list[str]:
+    """Read the full log at the evidence path that `status` and `wait` return."""
+    return Path(record["log"]).read_text(errors="replace").splitlines()
+
+
 def launch(repo: Path, code: str, *, setup: str | None = None) -> dict[str, Any]:
     args = ["start", "--ref", git(repo, "rev-parse", "HEAD")]
     if setup is not None:
@@ -122,7 +127,7 @@ def test_fixed_sha_parent_exit_and_persistent_native_build(repo: Path) -> None:
     gate.touch()
     done = cli(repo, "wait", record["run_id"], expected=0)
     assert done["sha"] == record["sha"] and done["exit_code"] == 0
-    assert cli(repo, "logs", record["run_id"], expected=0)["lines"] == ["fixed"]
+    assert log_lines(cli(repo, "status", record["run_id"], expected=0)) == ["fixed"]
     assert Path(done["checkout"]).is_dir()
     assert record["run_id"] in {r["run_id"] for r in cli(repo, "list", expected=0)["runs"]}
     clean = cli(repo, "wait", record["run_id"], "--clean", expected=0)
@@ -154,7 +159,7 @@ def test_failed_result_survives_cleanup_and_nonpytest_argv(repo: Path) -> None:
     )
     done = cli(repo, "wait", record["run_id"], "--clean", expected=1)
     assert done["outcome"] == "failed" and done["exit_code"] == 7
-    assert cli(repo, "logs", record["run_id"], expected=1)["lines"] == ["native-build"]
+    assert log_lines(cli(repo, "status", record["run_id"], expected=1)) == ["native-build"]
 
 
 @pytest.mark.contract("CAP-DLV-test-management#observation")
@@ -291,7 +296,7 @@ def test_checkout_environment_and_dependencies_stay_fixed(repo: Path, monkeypatc
     git(repo, "commit", "-qm", "dependency at B")
     gate.touch()
     done = cli(repo, "wait", record["run_id"], expected=0)
-    assert cli(repo, "logs", record["run_id"], expected=0)["lines"] == ["dependency-at-A"]
+    assert log_lines(done) == ["dependency-at-A"]
     assert Path(done["environment"]).is_relative_to(Path(done["checkout"]))
 
 
@@ -368,18 +373,25 @@ def test_actual_compact_wrapper_cancellation(repo: Path) -> None:
     cli(repo, "wait", record["run_id"], "--clean", expected=1)
 
 
-def test_huge_log_and_single_huge_line_have_bounded_tail(repo: Path) -> None:
+def test_huge_log_is_retained_in_full_at_its_evidence_path(repo: Path) -> None:
     record = launch(repo, "print('z'*1000000); print('last')")
     done = cli(repo, "wait", record["run_id"], expected=0)
-    logs = cli(repo, "logs", record["run_id"], expected=0)
-    assert sum(len(line) for line in logs["lines"]) <= 65536
-    assert logs["lines"][-1] == "last"
-    assert logs["tail"]["truncated"] and logs["tail"]["omitted_prefix_bytes"] > 900000
+    assert len(json.dumps(done)) < 65536
     assert Path(done["log"]).stat().st_size > 1000000
-    one = cli(repo, "logs", record["run_id"], "--tail", "1", expected=0)
-    assert one["lines"] == ["last"] and one["tail"]["omitted_lines_in_window"] == 1
-    zero = cli(repo, "logs", record["run_id"], "--tail", "0", expected=0)
-    assert zero["lines"] == [] and zero["tail"]["truncated"]
+    assert log_lines(done)[-1] == "last"
+
+
+def test_logs_is_an_unknown_command(repo: Path) -> None:
+    result = subprocess.run(
+        [sys.executable, "-m", "devkit_dist", "exec", "logs", "a" * 32],
+        cwd=repo,
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=20,
+    )
+    assert result.returncode == 2, (result.stdout, result.stderr)
+    assert "No such command 'logs'" in result.stderr
 
 
 def test_immediate_leader_exit_cannot_hide_same_group_writer(repo: Path) -> None:
@@ -477,4 +489,4 @@ def test_temporary_projects_do_not_inherit_the_retained_repository(repo: Path) -
     )
     done = cli(repo, "wait", record["run_id"], "--clean", expected=0)
     assert done["cleanup"]["outcome"] == "cleaned"
-    assert cli(repo, "logs", record["run_id"], expected=0)["lines"] == ["temporary-git-boundary"]
+    assert log_lines(cli(repo, "status", record["run_id"], expected=0)) == ["temporary-git-boundary"]

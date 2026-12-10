@@ -21,6 +21,18 @@ def test_cli_help() -> None:
     assert "Agent-managed rule engine" in result.output
 
 
+def test_cli_removed_context_command_is_unknown() -> None:
+    runner = CliRunner()
+    removed = runner.invoke(cli, ["context", "README.md"])
+    assert removed.exit_code == 2 and "No such command 'context'" in removed.stderr
+    listed = runner.invoke(cli, ["--help"])
+    commands = {line.split()[0] for line in listed.stdout.split("Commands:")[1].splitlines() if line.strip()}
+    assert commands == {"check", "explain", "fix"}
+    # The authoring commands stay registered and callable, hidden from the group help.
+    for name in ("phases", "test"):
+        assert runner.invoke(cli, [name, "--help"]).exit_code == 0
+
+
 def test_cli_rules_check_clean(tmp_path: Path) -> None:
     runner = CliRunner()
     result = runner.invoke(cli, ["check", "--workspace-root", str(tmp_path)])

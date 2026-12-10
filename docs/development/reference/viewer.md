@@ -46,7 +46,7 @@ GET /api/repos/<id>/tree?path=<dir>&recursive=true  {"items": [...descendant met
 GET /api/repos/<id>/dashboard-list?path=<section>  {"items": [{"path", "content", "encoding": "utf-8"}], "errors": []}
 GET /api/repos/<id>/blob?path=<file>        {"path", "encoding": "base64", "content", "size"}
 GET /api/repos/<id>/areas                   {"areas": ["<area>"]}  (needs devkit-viewer[docs])
-GET /api/repos/<id>/area?name=<AREA>        the object of `devkit docs area <AREA> --all-namespaces --format json`
+GET /api/repos/<id>/area?name=<AREA>        the area object of devkit-docs' AreaRollupUseCase over every namespace
 error                                       {"error": {"code", "message"}}
 ```
 
@@ -74,8 +74,8 @@ header orders the manifest tag against `v<VERSION>` and notes a snapshot behind 
 on the Dashboard, and its address keeps only the repository. Contract: `CAP-VIEW-repository-viewer` §4.3.
 
 The **Areas** tab (view id `areas`) lists the capability areas of every namespace and shows the selected area's
-status as `devkit docs area <AREA> --all-namespaces` computes it with the `devkit-docs` installed with the viewer:
-default layer only, a read-only index load, no Git and no file written. It needs the optional extra
+status as devkit-docs' `AreaRollupUseCase` computes it over every namespace with the `devkit-docs` installed with the
+viewer: default layer only, a read-only index load, no Git and no file written. It needs the optional extra
 `devkit-viewer[docs]` (release variant `viewer-docs`); without it the tab shows `VIEWER_AREA_UNAVAILABLE` with the
 install forms and the other tabs work. A row's full ID opens the document in Files with "Back to area <name>"; each
 selection and Refresh request the area again, with no cache. Contract: `CAP-VIEW-repository-viewer` §4.6.

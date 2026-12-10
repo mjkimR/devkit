@@ -1,0 +1,29 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T02:54:49.542508Z'
+status: completed
+summary: 'reconcile-reviewer: every behavior change reflected and matching the code; 33/33 targets; seven supersession statements equal their pointers; formal_docs reasons hold. Two P3 findings.'
+findings:
+- issue: verify --status cannot record a return while the assignment worktree is missing, but OPS-assignment-attention-routing and current-context.md still offer recording a return from retained state for that case, and ADR-cli-leaf-pruning does not list the loss.
+  evidence: docs/operations/OPS-assignment-attention-routing.md:19; docs/decisions/2026-12/20261210-cli-leaf-pruning.md:92; packages/devkit-adaptive/src/devkit_adaptive/features/assignment/services/operations.py
+  failure_condition: A Host resuming an assignment with attention=worktree-missing runs verify --status and gets ADAPTIVE_WORKTREE_UNAVAILABLE with nothing recorded.
+  suggested_action: State in the OPS row and the guidance that only re-dispatch or close remain; add the loss to the ADR negative consequences.
+  resolution: open
+  severity: P3
+- issue: packages/devkit/README.md:100 still lists `logs <id> --tail 100` among the exec operations and reconcile.md does not report it.
+  evidence: packages/devkit/README.md:100
+  failure_condition: An agent reading the devkit README runs devkit exec logs, which exits 2.
+  suggested_action: Fix the line (now granted by the Host) or list it as remaining.
+  resolution: open
+  severity: P3
+assumptions:
+- reconcile-reviewer ran as the native reviewer subagent, read-only; snapshot before and after unchanged (72b9a7f1)
+unverified_areas:
+- workflow validate wording path only read, not run
+checks: {}
+diff_scope:
+  base: 927a5b70bfbba78a599af98569182735d2c2c12f
+  head: f011beb5336e6c43675c8bb68144209f75a5cf95
+activity_effort: medium

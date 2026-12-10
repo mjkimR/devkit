@@ -1,18 +1,22 @@
-"""``devkit docs area AREA --with-remarks``: the remarks layer of the area rollup (``SPEC-volatile-remarks-store``
-AC-11, AC-12, AC-14). Blocker providers are stubs; remark files are written directly with their anchor digests."""
+"""``AreaRollupUseCase`` given ``with_remarks``: the remarks layer of the area rollup (``SPEC-volatile-remarks-store``
+AC-11, AC-12, AC-14). Blocker providers are stubs; remark files are written directly with their anchor digests. The
+area object is read as JSON (``AreaRollup.to_dict`` rendered)."""
 
 from __future__ import annotations
 
 import hashlib
 import json
 from pathlib import Path
+from typing import Any
 
 import pytest
-from click.testing import CliRunner, Result
-from devkit_dist.cli import cli as devkit_cli
+from devkit.advisory import Level
+from devkit_dist.adapters.cli import render_json
 from docs_support.active_work import install
 from docs_support.blockers import BLOCKERS_GROUP, blocker, reporting
 from docs_support.types import Write
+
+from devkit_docs.features.evidence.usecases.area import AreaRollup, AreaRollupUseCase
 
 X = "docs/capabilities/a/CAP-A-x.md"
 ANCHOR = "src/a.py"
@@ -22,7 +26,17 @@ R1 = "20261201T000000Z-0000000a-one"
 R2 = "20261202T000000Z-0000000b-two"
 P1 = "20261203T000000Z-0000000c-pkg"
 INVALID = "docs/remarks/a/not-a-remark-id.md"
-SUMMARY = "[AREA_SUMMARY: a caps=1 active=1 planned=0 rules=1 planned_rules=0 partial_rules=0 docs=0 adrs=0 ops=1 "
+SUMMARY: dict[str, int | None] = {
+    "caps": 1,
+    "active": 1,
+    "planned": 0,
+    "rules": 1,
+    "planned_rules": 0,
+    "partial_rules": 0,
+    "docs": 0,
+    "adrs": 0,
+    "ops": 1,
+}
 KEYS = ["area", "summary", "capabilities", "documents", "decisions", "operations", "blockers", "remarks", "notices"]
 
 
@@ -65,12 +79,30 @@ def remarked(project: Path, write: Write) -> Path:
     return project
 
 
-def _area(project: Path, *args: str) -> Result:
-    return CliRunner().invoke(devkit_cli, ["docs", "area", *args, "-w", str(project)])
+def _rollup(
+    project: Path,
+    *,
+    blockers: bool = False,
+    with_remarks: bool = True,
+    namespace: str | None = None,
+    all_namespaces: bool = False,
+) -> AreaRollup:
+    return AreaRollupUseCase().execute(
+        project,
+        "a",
+        blockers=blockers,
+        with_remarks=with_remarks,
+        namespace=namespace,
+        all_namespaces=all_namespaces,
+    )
 
 
-def _lines(result: Result, sentinel: str) -> list[str]:
-    return [line for line in result.stdout.splitlines() if line.startswith(f"[{sentinel}:")]
+def _data(rollup: AreaRollup) -> dict[str, Any]:
+    return json.loads(render_json(rollup.to_dict()))
+
+
+def _codes(rollup: AreaRollup) -> list[tuple[str, Level]]:
+    return [(notice.code, notice.level) for notice in rollup.notices]
 
 
 def _remark_files(project: Path) -> dict[str, tuple[bytes, int]]:
@@ -85,18 +117,12 @@ def test_with_remarks_lists_the_area_remarks_with_their_signals(
     remarked: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     install(monkeypatch, group=BLOCKERS_GROUP, spec=reporting(blocker("B1", "problem", "Held", "q/spec.md", X)))
-    result = _area(remarked, "a", "--blockers", "--with-remarks")
-    assert result.exit_code == 0, result.output
-    lines = result.stdout.splitlines()
-    assert lines[0] == f"{SUMMARY}blockers=1 remarks=2 drifted=1]"
-    assert lines[-4:] == [
-        "[AREA_OPS: OPS-o status=active path=docs/operations/OPS-o.md]",
-        "[AREA_BLOCKER: B1 kind=problem doc=CAP-A-x source=q/spec.md summary=Held]",
-        f"[AREA_REMARK: {R1} kind=caveat signals=drifted renewals=0 path=docs/remarks/a/{R1}.md]",
-        f"[AREA_REMARK: {R2} kind=boundary signals=- renewals=1 path=docs/remarks/a/{R2}.md]",
-    ]
-    assert result.stderr.count("(REMARK_INVALID)") == 1 and INVALID in result.stderr
-    data = json.loads(_area(remarked, "a", "--with-remarks", "--format", "json").stdout)
+    both = _rollup(remarked, blockers=True)
+    assert both.summary == {**SUMMARY, "blockers": 1, "remarks": 2, "drifted": 1}
+    assert [record["id"] for record in _data(both)["blockers"]] == ["B1"]
+    assert _codes(both) == [("REMARK_INVALID", Level.WARNING)] and INVALID in both.notices[0].message
+    rollup = _rollup(remarked)
+    data = _data(rollup)
     assert list(data) == KEYS
     assert list(data["summary"])[-3:] == ["blockers", "remarks", "drifted"]
     assert (data["summary"]["remarks"], data["summary"]["drifted"]) == (2, 1)
@@ -108,38 +134,31 @@ def test_with_remarks_lists_the_area_remarks_with_their_signals(
 
 
 @pytest.mark.contract("CAP-DOCS-document-lookup#area-remarks")
-def test_without_the_flag_no_remark_file_is_read(remarked: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_without_the_option_no_remark_file_is_read(remarked: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     def refuse(*_args: object, **_kwargs: object) -> object:
         raise AssertionError("a remark file was read")
 
     monkeypatch.setattr("devkit_docs.features.remarks.usecases.area.AreaRemarksUseCase.execute", refuse)
     monkeypatch.setattr("devkit_docs.features.remarks.usecases.area.scan", refuse)
-    result = _area(remarked, "a")
-    assert result.exit_code == 0, result.output
-    assert result.stdout.splitlines()[0] == f"{SUMMARY}blockers=- remarks=- drifted=-]"
-    assert _lines(result, "AREA_REMARK") == [] and "REMARK_INVALID" not in result.stderr
-    strict = _area(remarked, "a", "--strict")
-    assert strict.exit_code == 0, strict.output
-    data = json.loads(_area(remarked, "a", "--format", "json").stdout)
+    rollup = _rollup(remarked, with_remarks=False)
+    assert rollup.summary == {**SUMMARY, "blockers": None, "remarks": None, "drifted": None}
+    data = _data(rollup)
     assert list(data) == KEYS
     assert (data["summary"]["remarks"], data["summary"]["drifted"], data["remarks"]) == (None, None, None)
     assert data["notices"] == []
 
 
 @pytest.mark.contract("CAP-DOCS-volatile-remarks#signals-never-block")
-def test_signals_never_change_the_exit_and_nothing_is_written(project: Path, write: Write) -> None:
+def test_signals_never_add_a_notice_and_nothing_is_written(project: Path, write: Write) -> None:
     write(f"docs/remarks/a/{R1}.md", _remark(anchors=((ANCHOR, _sha(ANCHOR_TEXT)),)))
     write(ANCHOR, "print('changed')\n")
     before = _remark_files(project)
-    result = _area(project, "a", "--with-remarks", "--strict")
-    assert result.exit_code == 0, result.output
-    assert result.stdout.splitlines()[0] == f"{SUMMARY}blockers=- remarks=1 drifted=1]"
-    assert result.stderr == "" and _remark_files(project) == before
+    rollup = _rollup(project)
+    assert rollup.summary == {**SUMMARY, "blockers": None, "remarks": 1, "drifted": 1}
+    assert rollup.notices == [] and _remark_files(project) == before
     write(INVALID, "no frontmatter\n")
     before = _remark_files(project)
-    invalid = _area(project, "a", "--with-remarks", "--strict")
-    assert invalid.exit_code == 1 and "(REMARK_INVALID)" in invalid.stderr
-    assert _area(project, "a", "--with-remarks").exit_code == 0
+    assert _codes(_rollup(project)) == [("REMARK_INVALID", Level.WARNING)]
     assert _remark_files(project) == before
 
 
@@ -148,11 +167,10 @@ def test_remarks_follow_the_namespace_selection(project: Path, write: Write) -> 
     write(f"docs/remarks/a/{R1}.md", _remark())
     write(f"docs/packages/pkg/remarks/a/{P1}.md", _remark())
 
-    def ids(*args: str) -> list[str]:
-        result = _area(project, "a", "--with-remarks", *args)
-        assert result.exit_code == 0, result.output
-        return [line.split()[1] for line in _lines(result, "AREA_REMARK")]
+    def ids(namespace: str | None = None, all_namespaces: bool = False) -> list[str]:
+        data = _data(_rollup(project, namespace=namespace, all_namespaces=all_namespaces))
+        return [record["id"] for record in data["remarks"]]
 
-    assert ids("--namespace", "pkg") == [R1, P1]
-    assert ids("--all-namespaces") == [R1, P1]
-    assert ids("--namespace", "global") == [R1]
+    assert ids(namespace="pkg") == [R1, P1]
+    assert ids(all_namespaces=True) == [R1, P1]
+    assert ids(namespace="global") == [R1]
