@@ -2,7 +2,7 @@
 id: PROP-lighter-spec-pipeline
 title: Lighter spec pipeline without fewer stages
 summary: "Route a small Living Spec change to session depth with review confirming the doc edit, and batch workflow record commits per stage group, so the spec pipeline produces far fewer record files and commits without removing stages or weakening its invariants."
-status: draft                         # draft | reviewing | accepted
+status: reviewing                       # draft | reviewing | accepted
 created_at: 2026-12-10
 target_area: delivery/
 priority: high                        # critical | high | medium | low
