@@ -2,7 +2,7 @@
 id: SPEC-maintenance-sweep
 title: Consolidate maintenance playbooks into a checklist sweep
 summary: Replace the five procedure-heavy maintenance playbooks with one checklist-driven sweep playbook (refactor, performance, tests, docs drift), delete weekly-report, and apply findings through the repository's own development workflow.
-status: in-progress
+status: completed
 created: 2026-12-10
 related_capabilities:
   - CAP-DIST-content-packages

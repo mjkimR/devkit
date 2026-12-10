@@ -89,5 +89,4 @@ For proposal/spec identity and the difference between membership, prerequisite a
 | **Agent advisory** | Structured error, warning, or notice adhering to the Agent Advisory Protocol (`[ERROR]`, `[WARN]`, `[NOTICE]`) with machine-actionable directives. | `CAP-ADV-agent-advisory-protocol` |  |  |
 | **Host hook** | Mechanized execution resource registering an installed service at a native host event (`kind = "hook"`). | `CAP-HOST-lifecycle-observation` |  | `kind = "hook"` |
 | **Scoped CLI integration** | The Host-authorized `devkit integration prepare` and `integrate` commands that land committed work through the local or pull-request route after revalidating policy, readiness, source identity and cleanup scope. | `CAP-INT-mcp-services` |  | `devkit integration` |
-
 | **Source SHA** | The commit a report, review or acceptance is bound to; excludes content tree hashes. | `CAP-DLV-proposal-acceptance` | revision | `source_sha` |

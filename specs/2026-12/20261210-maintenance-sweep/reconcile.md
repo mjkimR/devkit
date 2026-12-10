@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-maintenance-sweep
-status: pending
+status: resolved
 targets:
   - file: docs/architecture/ARCH-04-delivery-strategy.md
     resolution: modified
@@ -27,6 +27,8 @@ targets:
   - file: docs/usecases/governance/UC-keep-the-living-spec-consistent.md
     resolution: modified
   - file: docs/roadmap/MS-living-spec-status-simplification.md
+    resolution: modified
+  - file: docs/steering/glossary.md
     resolution: modified
   - file: docs/decisions/2026-12/20261210-maintenance-sweep.md
     resolution: modified
@@ -112,6 +114,8 @@ bodies are unchanged history. No relative Markdown link crossed the moved bounda
   reference-reading permission, whose only consumer was `performance-pass` under the superseded
   `ADR-performance-pass`, is removed.
 - `CAP-HARN-command-design`: the sweep owns requested cleanup of existing interfaces.
+- `docs/steering/glossary.md`: the "Publication destination" row, owned by the retired `CAP-DLV-weekly-report`, is
+  removed and the following row rejoins the term table.
 - ADR reference repairs without decision change: `ADR-verification-execution-ownership`,
   `ADR-retire-host-less-topology`, `ADR-bare-planned-markers`, `ADR-opt-in-contract-links`.
 
