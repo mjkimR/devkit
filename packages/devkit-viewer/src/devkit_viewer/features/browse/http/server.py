@@ -10,7 +10,8 @@ content through the browser by DNS rebinding; no response carries a CORS header.
 - ``/api/repos/<id>/blob?path=``: ``{"path", "encoding": "base64", "content", "size}`` from the working tree;
 - ``/api/repos/<id>/dashboard-list?path=<section>``: ``{"items": [{"path", "content", "encoding"}], "errors"}``;
 - ``/api/repos/<id>/areas``: ``{"areas": [...]}``, the areas of every namespace;
-- ``/api/repos/<id>/area?name=<AREA>``: the object ``devkit docs area <AREA> --all-namespaces --format json`` prints.
+- ``/api/repos/<id>/area?name=<AREA>``: the object
+  ``AreaRollupUseCase().execute(root, <AREA>, all_namespaces=True, read_only=True).to_dict()`` returns.
 
 The two area endpoints need the optional extra ``devkit-viewer[docs]``, imported only by their use cases; without it
 they answer ``500 VIEWER_AREA_UNAVAILABLE`` and every other endpoint answers as before.

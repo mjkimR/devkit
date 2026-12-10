@@ -48,8 +48,8 @@ class ListAreasUseCase(BaseUseCase):
 
 class ReadAreaUseCase(BaseUseCase):
     def execute(self, repo: Repository, name: str | None) -> dict[str, object]:
-        """The object ``devkit docs area <name> --all-namespaces --format json`` prints for ``repo``; a missing or
-        blank ``name`` is ``400 VIEWER_AREA_INVALID`` before anything is imported."""
+        """The object ``AreaRollupUseCase().execute(repo.root, name, all_namespaces=True, read_only=True).to_dict()``
+        returns; a missing or blank ``name`` is ``400 VIEWER_AREA_INVALID`` before anything is imported."""
         if name is None or not name.strip():
             raise area_invalid()
         area = name
