@@ -1,0 +1,28 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-09T23:19:55.522742Z'
+status: completed
+summary: AC-01..AC-03 confirmed by test_owns_entries_resolve_like_proposal_boundaries and the unchanged summary test; resolution order matches RULE-proposal-boundaries; no new feature edge; two P3 record findings
+findings:
+- issue: spec.md Behavior to preserve says repository-relative docs/ file entries still map via=owns, but _owned now maps only an entry resolving to an existing file, so a docs/ entry naming no existing file at the source is dropped; the fixture lacks a missing docs/-prefixed entry
+  evidence: specs/2026-12/20261210-active-work-owns-resolution/spec.md:32; packages/devkit-spec/src/devkit_spec/features/scope/services/active_work.py:362-369
+  failure_condition: 'an active proposal owns docs/capabilities/x/CAP-X-new.md absent from its source tree: before it mapped via=owns, now nothing, and the spec''s preserved-behavior line disagrees'
+  suggested_action: qualify the preserved-behavior line and name the change; add a missing docs/-prefixed owns entry to the regression fixture
+  resolution: open
+  severity: P3
+- issue: ADR-blockers-overlay records the docs-root-relative owns limit as a risk that no longer holds; no destination recorded yet and the source FB is still open
+  evidence: docs/decisions/2026-12/20261209-blockers-overlay.md:73-74; specs/2026-12/20261209-area-blockers-overlay/feedback/active-work-drops-docs-root-relative-owns.md
+  failure_condition: the unit completes without a recorded destination for the ADR wording repair or without resolving the FB
+  suggested_action: record the ADR risk repair as a Host follow-up in reconcile.md and resolve the FB there
+  resolution: open
+  severity: P3
+assumptions:
+- native nested code-reviewer subagent; snapshot pair 839f3d8bdba12f7dab31b341a3c9fe18e26537da before and after
+checks:
+  tests: PASS just test-affected 1973 passed; scope integration 152 passed
+  lint: PASS devkit rules check --ci --base da6b9ca4e errors=0; just check and just lint-check exit 0
+diff_scope:
+  base: da6b9ca4ea468278aad74fcdfdb7b2858da6751f
+  head: 81e576527cedadaf007eba2824e031998e7fce3a
