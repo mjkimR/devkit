@@ -67,3 +67,13 @@ def test_capability_guidance_makes_contract_links_optional() -> None:
     assert_rule(writing, "A test MAY name the rule it checks", "`@pytest.mark.contract(", "No rule needs a test link")
     assert "[review]" not in writing and "RULE_REVIEW_TESTED" not in writing
     assert "[review]" not in raw("templates/capability.md")
+
+
+@pytest.mark.contract("CAP-DOCS-documentation-ownership#maintenance")
+def test_shared_formal_steps_own_support_regeneration_users_and_retirement_provenance() -> None:
+    """SPEC-adaptive-docs-followups AC-01: one docs owner states what the approach bundles point at."""
+    guide = raw("instructions/living-spec-writing.md")
+    assert_rule(guide, "regenerate a support artifact only when its actual source changed")
+    assert_rule(guide, "inspect its other users", "one live or retired canonical parent", "historical materials")
+    assert_rule(guide, "on a retirement", "source provenance", "explicitly historical prose", "source commit")
+    assert len(guide.encode()) <= 12288

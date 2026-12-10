@@ -35,10 +35,14 @@ def test_existing_sdd_boundaries_require_change_specific_formal_comparison() -> 
         "old-ID alias",
         "one canonical owner",
         "ordinary",
-        "historical prose",
-        "source commit",
     ):
         assert term in maintenance
+    # SPEC-adaptive-docs-followups AC-03: living-spec-writing owns support regeneration, users and provenance.
+    flat = " ".join(maintenance.split())
+    assert "other users by the shared steps of `living-spec-writing`" in flat
+    assert "keep source provenance by `living-spec-writing`" in flat
+    for restated in ("regenerate a supporting artifact only when", "Verify shared support users", "historical prose"):
+        assert restated not in maintenance, restated
 
 
 def test_entrypoint_guidance_consumes_eligibility_and_distinguishes_design_subject() -> None:

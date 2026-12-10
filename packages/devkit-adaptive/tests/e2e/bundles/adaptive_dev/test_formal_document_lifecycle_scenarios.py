@@ -24,3 +24,11 @@ def test_composed_formal_maintenance(
 ) -> None:
     e = formal_exercise(adaptive_template, tmp_path / "consumer", ADAPTIVE)
     composed_formal_maintenance(e, docs_root, directory, prefix, kind)
+
+
+def test_installed_guide_points_formal_maintenance_at_the_docs_owner(adaptive_template: Path) -> None:
+    """SPEC-adaptive-docs-followups AC-04: the adaptive suite, not the docs harness, pins the adaptive guide."""
+    guide = (adaptive_template / ".devkit/managed/adaptive-dev/skills/adaptive-dev/references/documents.md").read_text()
+    flat = " ".join(guide.split())
+    assert "Follow `living-spec-writing` for support regeneration and shared support users" in flat
+    assert "Reclassify" in flat and "obsolete DESIGN entrypoints" in flat

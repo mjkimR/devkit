@@ -25,17 +25,12 @@ changed statements, one owner, maintenance action and verification; record a bou
 each fact by the fact-type table of `living-spec-writing` and write by `design-writing`, `domain-writing` or
 `operations-writing`.
 
-Follow `living-spec-writing` for rename, area and root moves, split, reclassification, folding and retirement with
-its archive move. Reclassify or retire without ADR fields: supersession belongs to ADRs under `decision-writing`, so
+Follow `living-spec-writing` for support regeneration and shared support users, rename, area and root moves, split,
+reclassification, folding, and retirement with its archive move and source provenance. Reclassify or retire without ADR fields: supersession belongs to ADRs under `decision-writing`, so
 name the successor of a design, domain or operations document in prose or a `related_*` field, never in
 `supersedes` or `superseded_by`. Run `uv run devkit rules check` after composed operations and fix what it reports,
 such as obsolete DESIGN entrypoints a source deletion leaves; then review ordinary link destinations and source
 agreement yourself: no check proves them.
-
-Regenerate only support artifacts whose actual source changed. Before moving or removing a support file, inspect its
-other users, and keep every retained artifact under one live or retired canonical parent, or in historical materials
-with its provenance. On retirement, keep source provenance and write removed source coordinates only in explicitly
-historical prose with the source commit.
 
 Return source-specific results and gaps to the Host's context map, using IDs or `undocumented`. If source changes,
 invalidate its affected evidence and recompare. These procedures create no implicit Unit, envelope, gate or approach

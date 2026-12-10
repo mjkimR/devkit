@@ -82,10 +82,13 @@ For a design, domain or operations document, read `design-writing.md`, `domain-w
 3. Link related documents by full ID in the body or in typed `related_*` lists, only where useful; require no
    reciprocal links, whole-layer reading or reading order. Keep `aliases` for same-prefix identity, never relations.
 4. Give independently maintained Markdown detail its own formal peer ID; give parent-owned support no ID, link it
-   from the parent and name the parent in it.
+   from the parent and name the parent in it. Regenerate a support artifact only when its actual source changed.
+   Before moving or removing a support file, inspect its other users; keep every retained artifact under one live
+   or retired canonical parent, or in historical materials with its provenance.
 5. On a rename or root move, move the document with its support and repair ordinary links; on a rename, also keep
    the old ID in `aliases`. On an area move, keep the ID and update `area`. On a split or reclassification, give each artifact one
-   canonical parent and keep a cross-kind predecessor retired with its successor named.
+   canonical parent and keep a cross-kind predecessor retired with its successor named. On a retirement, keep the
+   source provenance and write removed source coordinates only in explicitly historical prose with the source commit.
 6. To fold a document into another of the same kind, move the sentences only it holds into the receiving document,
    delete the folded document and add its ID to the receiving document's `aliases`.
 7. Run `devkit rules check` and fix what it reports; review owner uniqueness, source agreement and link

@@ -29,10 +29,6 @@ AREA_DIRECTORIES = ("designs", "domain")
 DESIGN_ANCHOR = "design.md"
 HISTORY = "specs/2026-10/20261001-history/spec.md"
 HISTORY_TEXT = '---\nid: SPEC-history\nsummary: "Retained historical delivery."\nstatus: completed\n---\n# Retained historical bytes\n'
-GUIDES = {
-    SDD: "spec/skills/spec-sync/references/formal-documents.md",
-    ADAPTIVE: "adaptive-dev/skills/adaptive-dev/references/documents.md",
-}
 
 
 def home(root: str, directory: str, identifier: str, area: str = AREA) -> str:
@@ -271,8 +267,9 @@ def initialize(root: Path, approach: str) -> Exercise:
         "domain-writing.md",
         "operations-writing.md",
     }
-    guide = (root / ".devkit/managed" / GUIDES[approach]).read_text()
-    assert "Reclassify" in guide and "obsolete DESIGN entrypoints" in guide
+    # Each approach's suite asserts its own installed guide; this shared harness checks only the docs-owned steps.
+    writing = (root / ".devkit/managed/docs/instructions/living-spec-writing.md").read_text()
+    assert "reclassification" in writing and "source provenance" in writing
     return e
 
 
