@@ -99,8 +99,9 @@ reconcile, gate records); the one rule edit is product documentation. The Doc-fi
 **B. Record commits per actor turn** (durability pending q5). Replace "commit at every stage boundary" with: an
 executor commits its code before review reads it (unchanged) and commits its records no later than the point where
 another actor reads them (worker return, gate request, review dispatch, integration preparation); consecutive stage
-records of one actor turn MAY share one ordinary commit. These commit points stay as they are: an `answer` record in
-a commit of its own before the fold, a `resolution` with its fix, a wave handoff with its source before dependents
+records of one actor turn MAY share one ordinary commit. In addition to the combined commits Rule 18 already keeps (acceptance and decision transactions, the Living Spec
+reflection with its reconcile resolution), these commit points stay as they are: the reproduction test committed
+before the fix (the `red` head), an `answer` record in a commit of its own before the fold, a `resolution` with its fix, a wave handoff with its source before dependents
 are released, the combined spec/plan/tasks commit after `RULE-task-coverage`, and the emergency commit.
 `devkit workflow envelope commit` stays available, but the `sdd-spec-feature`/`sdd-spec-bugfix` guidance no longer
 directs its use at every eligible site; `ADR-explicit-envelope-commits` stays valid, and its Context wording that
@@ -114,22 +115,24 @@ assumes stage-boundary commits gets a wording repair, not a new decision. B need
   cadence sentence, the `sdd-spec-feature`/`sdd-spec-bugfix` "Commits" guidance and the workers' stage-boundary
   commit wording; no superseding ADR of `ADR-explicit-envelope-commits`. Because the cadence is a lasting policy
   established with `ADR-delivery-classification`, B records one new ADR (PADR) for it.
-- **Plan/tasks merge dropped** from this proposal (Q3): no commit saved, five contracts touched (pending q5).
+- **Plan/tasks merge dropped** from this proposal (Q3): no commit saved, five contracts touched (pending q6).
 - **A needs a superseding ADR.** A contradicts `ADR-delivery-classification` ("`session` cannot change the Living
   Spec") and the raise clause of `ADR-blueprint-held-direction`; one PADR supersedes those clauses. Wording only would
   leave two accepted decisions contradicted.
 - **`ARCH-04-2-delivery-policy` §1.3 untouched.** It concerns modes and effort; A changes depth, so no reading of §1.3 is needed.
 - **No A lane for session bugfix.** `sdd-session-bugfix` fixes a defect against an agreed contract; letting it edit
-  that contract would let review endorse the defect. A contract change is a feature.
-- **`CAP-DLV-delivery-workflows` Rule 15 unchanged.** The session's Living Spec review requirement goes into the
-  Rule 13 draft, so the invariant rule keeps its text.
+  that contract would let review endorse the defect. A defect whose fix needs a rule edit runs `sdd-spec-bugfix`
+  and is never reclassified as a session feature.
+- **`CAP-DLV-delivery-workflows` Rule 15 unchanged, conditional on q3.** The session's Living Spec review
+  requirement goes into the Rule 13 draft, which names the role that checks the rule at each effort and how that
+  reads against Rule 15's separate `reconcile-reviewer` check.
 - **Session report line (moonshot B9).** A session that uses A names the changed rule ID, why it stayed a session,
   and the review's confirmation in its final response or PR body.
 - **No diff classifier.** Depth is chosen at intake, before a diff exists, and a session leaves no marker a check
   could key on; the retro proxy shows the criterion needs a judgment about acceptance criteria no diff shows.
-- **Expected yield of B.** In the `handoff-skips-remark-files` sample, about 5 of 11 record-only commits fall on a
-  kept commit point; the expected per-Unit median drops from 7 to about 4 (estimate, not a target that gates
-  anything).
+- **Expected yield of B.** In the `handoff-skips-remark-files` sample, the round-1 challenger estimated that about 5 of
+  11 record-only commits fall on a kept commit point (one Unit, above the IQR; commit-by-commit classification not
+  recorded). The expected per-Unit median falls from 7 to a range of 4 to 6; an estimate that gates nothing.
 - **Outcome baseline.** The evidence material is the baseline: per-Unit record-only commits median 7 (IQR 6-9) at
   `628ddad78`. After landing, the Host reruns `compact.py` over Units merged after the change; Development does not
   measure.
@@ -142,7 +145,7 @@ assumes stage-boundary commits gets a wording repair, not a new decision. B need
 | Smaller: B + routing guidance | B, plus classification guidance stating that a change with no Living Spec delta and no open choice is a session | Every Unit; 13 of 70 small merges were already session-eligible | Low | No axis at stake |
 | Smaller: A only | Session lane, superseding PADR, about ten restatements | 5-45 of 286 Units; 2-9 of the 70 small merges | Medium: many restatements of one rule | No axis at stake |
 | Recommended: A + B cadence | Both above | Every Unit plus the A lane | Medium | No axis at stake |
-| Larger: add plan/tasks merge and off-`main` records (moonshot M1, B1-B4; Host's C and ephemeral records) | New record storage model | Every Unit, more | High: workflow exit checks, rules, constitution, history model | Blocked by the constitution's history rule; question q6 |
+| Larger: add plan/tasks merge and off-`main` records (moonshot M1, B1-B4; Host's C and ephemeral records) | New record storage model | Every Unit, more | High: workflow exit checks, rules, constitution, history model | Blocked by the constitution's history rule; question q7 |
 
 ### Invariants kept
 
@@ -167,7 +170,7 @@ contracts, and their guidance tests. No CLI or rule code changes.
 - D: removing stages or porting the adaptive orchestration kernel to SDD (`PROP-adaptive-orchestration-kernel`
   excludes `packages/devkit-spec/`).
 - Reducing guidance size (`specs/2026-12/20261210-bundle-guidance-dedup`, `MS-catalog-and-context-scaling`).
-- Merging `plan.md` and `tasks.md` (pending q5) and moving records off `main` (pending q6).
+- Merging `plan.md` and `tasks.md` (pending q6) and moving records off `main` (pending q7).
 
 ### Size
 

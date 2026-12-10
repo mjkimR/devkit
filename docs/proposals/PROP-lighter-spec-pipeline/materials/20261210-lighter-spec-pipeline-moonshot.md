@@ -31,13 +31,13 @@ the alternatives the Host relayed from two further brief-only designers.
 
 | Item | Divergence | Class | Route |
 | --- | --- | --- | --- |
-| M1 | Records leave `main`; squash integration | Rule-forced: the constitution's Living Spec and Scope section keeps a completed spec in place as history; `CAP-DLV-delivery-workflows` Rule 18 requires stage commits; the next worker reads only committed records | Question q6 (follow-up proposal or keep the rule) |
+| M1 | Records leave `main`; squash integration | Rule-forced: the constitution's Living Spec and Scope section keeps a completed spec in place as history; `CAP-DLV-delivery-workflows` Rule 18 requires stage commits; the next worker reads only committed records | Question q7 (follow-up proposal or keep the rule) |
 | M2 | Deterministic router | Lacked context: depth is chosen at intake, before a diff exists, and a session leaves no marker a post-hoc check could key on; the retro proxy (evidence material) shows the criterion needs judgment about acceptance criteria the diff cannot show | Counted |
 | M3 | Compact record schema | Lacked context: envelopes already carry only fields a role returns; a no-finding review is a few lines | Counted |
-| B1 | One ledger file per Unit | Rule-forced: `sdd-spec-feature` `specify` exit checks (`file-exists(plan.md)`, `tasks-exists`, `not-skeleton`), `RULE-task-coverage` reads `tasks.md`, the constitution names three files | Question q6 |
-| B2 | Trailers as records | Rule-forced as M1 | Question q6 |
-| B3 | Compact at integration | Rule-forced as M1 | Question q6 |
-| B4 | Periodic rollup | Rule-forced as M1 | Question q6 |
+| B1 | One ledger file per Unit | Rule-forced: `sdd-spec-feature` `specify` exit checks (`file-exists(plan.md)`, `tasks-exists`, `not-skeleton`), `RULE-task-coverage` reads `tasks.md`, the constitution names three files | Question q7 |
+| B2 | Trailers as records | Rule-forced as M1 | Question q7 |
+| B3 | Compact at integration | Rule-forced as M1 | Question q7 |
+| B4 | Periodic rollup | Rule-forced as M1 | Question q7 |
 | B5 | Change trains | No better: a train breaks the one-delta criterion and runs the full path; one Unit with several tasks already amortizes | Counted |
 | B6 | Hash references | No better: envelopes already cite paths and SHAs | Counted |
 | B7 | One-line answers | Lacked context: answer envelopes exist only for recorded questions | Counted |
@@ -50,8 +50,8 @@ the alternatives the Host relayed from two further brief-only designers.
 | Alternative | Repository check | Route |
 | --- | --- | --- |
 | D Diff-classified path | Retro proxy run: of 286 Units, 45 touched exactly one capability rule and 5 touched nothing else in the Living Spec; 17 changed no Living Spec file. A classifier at intake has no diff; `ARCH-04-2-delivery-policy` §1.3 is about effort, not depth, so A needs no reading of §1.3 at all | Its tier 1 is today's session; tier 2 is A. Adopt only the upward-only escalation (already the Host's authority) and the report line of B9; no classifier |
-| C Single evolving UNIT.md | Same blockers as B1; parallel workers in one Unit would share one file, which the orchestration stance forbids for concurrent writers | Question q6 |
-| Ephemeral records / ledger ref | Same blockers as M1; the user pushes `origin` manually, so a ref outside `main` is lost unless pushed separately | Question q6 |
-| Contracts-as-tests, computed reconcile | Rule IDs (`<CAP ID>#<slug>`, `capability_rule_ids`), the `traceability_link` rule and trace parsing already exist; computing reconcile is a new direction across `devkit-docs` and `devkit-spec` | Question q6 (follow-up draft proposal with a shadow-run experiment) |
+| C Single evolving UNIT.md | Same blockers as B1; parallel workers in one Unit would share one file, which the orchestration stance forbids for concurrent writers | Question q7 |
+| Ephemeral records / ledger ref | Same blockers as M1; the user pushes `origin` manually, so a ref outside `main` is lost unless pushed separately | Question q7 |
+| Contracts-as-tests, computed reconcile | Rule IDs (`<CAP ID>#<slug>`, `capability_rule_ids`), the `traceability_link` rule and trace parsing already exist; computing reconcile is a new direction across `devkit-docs` and `devkit-spec` | Question q7 (follow-up draft proposal with a shadow-run experiment) |
 
 divergences 12, raised 5, adopted 1+pending
