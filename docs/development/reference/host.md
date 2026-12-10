@@ -12,8 +12,8 @@ Canonical semantics: `CAP-HOST-lifecycle-observation`.
 | `devkit remove BUNDLE` | Remove that bundle's exact owned registrations and managed files |
 
 The public `devkit_dist.features.host` surface exports `HookDefinition`, `HookEvent`, `HookResponse`, `CodexAdapter`, `HostStatus`,
-`read_hook`, `adapter_for`, `plan_config`, `dispatch`, `inspect_host`, and the host advisory classes. Domain services
-register `event -> HookResponse` callables under the `devkit.host.handlers` entry-point group. `dispatch` raises advisories; only the
+`read_hook`, `adapter_for`, `plan_config`, `DispatchHostHook`, `InspectHost`, and the host advisory classes. Domain services
+register `event -> HookResponse` callables under the `devkit.host.handlers` entry-point group. `DispatchHostHook` raises advisories; only the
 native CLI boundary turns them into warning responses. See the overview for the trust and execution limits.
 
 | Code | Next action |
