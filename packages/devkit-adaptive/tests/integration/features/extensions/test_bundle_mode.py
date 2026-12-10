@@ -94,3 +94,13 @@ def test_unusable_bundle_directory_is_an_argument_error(tmp_path, run, setup, me
     error = outcome.document["error"]
     assert error["code"] == "ARGUMENT_INVALID"
     assert message in error["message"]
+
+
+def test_a_directory_is_no_existing_file_under_bundle(outside, run):
+    """A bundle: check element naming a directory is a missing referenced file, as in receipt mode."""
+    script = outside / "scripts" / "engine_lint.py"
+    script.unlink()
+    script.mkdir()
+    errors = run("check", "--bundle", str(outside), expected=1).document["errors"]
+    assert [error["code"] for error in errors] == ["ADAPTIVE_EXTENSION_INVALID"]
+    assert "scripts/engine_lint.py" in errors[0]["message"]
