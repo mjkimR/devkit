@@ -20,8 +20,8 @@ spec: SPEC-worker-inspect-scope-add
 ## 2. Component Breakdown & Interface Contracts
 
 - **CLI** (`inspect_cmd`): new `--scope-add <path>` (`multiple=True`), help "Literal path added to the derived scope
-  (repeat); source host-added". It raises `ArgumentError` (exit 2, `ARGUMENT_INVALID`) when combined with `--scope`
-  or `--scope-file`, and passes the tuple as `scope_add` to the use case. `--scope`/`--scope-file` help is unchanged.
+  (repeat); source host-added". It passes the tuple as `scope_add` to the use case, which raises the exclusivity
+  `ArgumentError` (exit 2, `ARGUMENT_INVALID`) when it is combined with `--scope` or `--scope-file`. `--scope`/`--scope-file` help is unchanged.
 - **Use case** (`InspectWorkerUseCase.execute`): new keyword `scope_add: Sequence[str] = ()`. Each value is validated
   by `prefix()` before any check runs; `.` and prefix failures raise `WorkerScopeUnresolvedError` targeting
   `--scope-add` (exit 2). Passing both `scope` and a non-empty `scope_add` raises `ArgumentError`, so library callers

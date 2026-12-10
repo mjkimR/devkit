@@ -2,7 +2,7 @@
 id: SPEC-worker-inspect-scope-add
 title: Additive scope paths for devkit spec worker inspect
 summary: Add an additive --scope-add option to devkit spec worker inspect so a Host can admit orchestrator-owned sync outputs of a wave graph without replacing the derived scope, and point the worker validation guidance at it.
-status: in-progress
+status: completed
 created: 2026-12-10
 related_capabilities:
   - CAP-DLV-delivery-roles
