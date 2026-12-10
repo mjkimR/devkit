@@ -1,6 +1,6 @@
 ---
 name: spec-feedback
-description: 'Record observations on repository-owned (optionally upstream) tools and assets: friction, inefficiency, guessed decisions, rule/playbook needs. Use for user feedback or a session sweep (/spec-feedback); requested sweeps write no envelope.'
+description: 'Record observations on repository-owned (optionally upstream) tools and assets: friction, inefficiency, deliverable-changing guesses, rule/playbook needs. Use for user feedback or a session sweep (/spec-feedback); requested sweeps write no envelope.'
 ---
 
 # spec-feedback: Repository-First Feedback Capture
@@ -14,7 +14,7 @@ One observation, one file, committed with the work. Capture writes `status: open
 | `friction` | An instruction, skill, CLI command, spec document or rule blocked the task or forced a workaround |
 | `suggestion` | A more efficient procedure, structure or default is visible |
 | `change-request` | A specific procedure or instruction should change in a specific way |
-| `question` | An instruction was ambiguous and you decided by guess; a human should confirm |
+| `question` | An instruction was ambiguous and you guessed a decision that changes a deliverable; a human should confirm. A guess that changes no deliverable is not recorded |
 
 - Fix an ordinary task defect instead of recording it. Never record rejected non-goals or ideas without a concrete
   target.
@@ -62,5 +62,4 @@ Commit a no-findings feedback envelope with `devkit workflow envelope commit` by
 
 - `uv run devkit rules check <file>` exits `0` for each recorded file (`devkit rules fix <file>` aligns the ID and H1
   with the path).
-- One conversation line per observation: `> Feedback recorded: <path> (<scope>/<kind>, <severity>)`.
-  An observation step 2 says not to record gets `> Feedback exists: <ID> (<status>)` instead.
+- An observation step 2 says not to record gets one conversation line: `> Feedback exists: <ID> (<status>)`.

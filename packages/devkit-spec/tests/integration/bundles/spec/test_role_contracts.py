@@ -302,10 +302,15 @@ def test_a_worker_commits_its_result_and_records_in_its_worktree(role: str) -> N
 
 
 @pytest.mark.contract("CAP-DLV-delivery-workflows#no-development-direction-gate")
-def test_the_development_worker_commits_at_stage_boundaries_and_on_a_problem() -> None:
+@pytest.mark.contract("CAP-DLV-delivery-workflows#record-commits-per-actor-turn")
+def test_the_development_worker_commits_per_actor_turn_and_on_a_problem() -> None:
     body = _contract("development-worker")[1]
+    assert "stage boundary" not in flat(body)
     for tokens in (
-        ("commit", "every stage boundary", "write-scope paths only"),
+        ("commit", "records per actor turn", "write-scope paths only", "no later than another actor reads them"),
+        ("code before review", "after each nested `code-reviewer` or `reconcile-reviewer` return", '"Commits" bullet'),
+        ("fix a commit-gate refusal inside the write scope",),
+        ("leave the worktree clean",),
         ("emergency commit", "only", "`--no-verify`"),
         ("denied/non-adjacent/out-of-goal write", "blocks the range"),
         ("tier b", "scope extension:", "--scope-extensions-file"),

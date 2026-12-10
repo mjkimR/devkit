@@ -10,6 +10,8 @@ from spec_support.bundle_text import raw
 PLANNING = "skills/spec/references/planning.md"
 AXES = "skills/spec/references/direction-axes.md"
 RECORDS = "skills/spec/references/worker-records.md"
+WORKER = "subagents/planning-worker.md"
+DELEGATE = "skills/spec-delegate/SKILL.md"
 
 
 # AC-01
@@ -141,7 +143,7 @@ def test_an_unranked_direction_tradeoff_goes_to_the_user_and_a_ranked_one_is_rec
 def test_planning_compares_its_own_minimal_and_target_options() -> None:
     assert_rule(
         raw(PLANNING),
-        "compare options at `high`, or skip `moonshot` at `medium` or `high`",
+        "compare options at `high`, or run without `moonshot` at `medium` or `high`",
         "direction axis is at stake with evidence",
         "the minimal change and the target-structure option",
         "labelled as yours, never as `moonshot` designs",
@@ -160,4 +162,57 @@ def test_only_the_user_answers_a_direction_tradeoff_question() -> None:
         "of a question a re-plan supersedes (`by: host`)",
         "holds `plan-accept`",
         'also under `plan-accept = "auto"`',
+    )
+
+
+# SPEC-lighter-spec-pipeline AC-06
+@pytest.mark.contract("CAP-DLV-proposal-planning#moonshot-by-judgment")
+def test_moonshot_runs_by_judgment_when_the_direction_is_open_or_on_request() -> None:
+    planning, worker, delegate = raw(PLANNING), raw(WORKER), raw(DELEGATE)
+    assert_rule(
+        planning,
+        "`medium` or `high` effort",
+        "`moonshot`",
+        "own judgment",
+        "direction is open",
+        "when the user asks",
+        "missing or `unsupported`",
+        "`worker` summary",
+    )
+    assert_rule(planning, "`low` turn runs questions only")
+    assert_rule(worker, "`moonshot`", "own judgment", "direction is open", "when the user asks", "`worker` summary")
+    assert_rule(delegate, "`moonshot`", "own judgment", "direction is open", "user's request", "`worker` summary")
+    for text in (planning, worker, delegate):
+        flat = " ".join(text.split()).lower()
+        assert "on the first turn at `medium` or `high` effort, spawn" not in flat
+        assert "on the first turn, start `moonshot`" not in flat
+        assert "skip it only with a one-line reason" not in flat
+        assert "a skip is a one-line reason" not in flat
+        assert "skip it with the reason" not in flat
+
+
+# SPEC-lighter-spec-pipeline AC-06
+@pytest.mark.contract("CAP-DLV-proposal-planning#moonshot-material", "CAP-DLV-proposal-planning#divergence-routing")
+def test_the_moonshot_material_keeps_the_classification_and_no_counter_line() -> None:
+    planning = raw(PLANNING)
+    assert_rule(planning, "return and the classification as one material", "`isolation: brief only`", "`native`")
+    assert_rule(planning, "lacked context, or no better", "the moonshot material only")
+    for text in (planning, raw(WORKER), raw(DELEGATE)):
+        flat = " ".join(text.split()).lower()
+        assert "divergences <n>, raised <m>, adopted <k>" not in flat
+        assert "<direct>+pending" not in flat
+        assert "adopted <k>" not in flat
+        assert "counted only" not in flat
+
+
+# SPEC-lighter-spec-pipeline AC-02
+def test_a_later_planning_run_with_no_observation_records_its_sweep_on_the_worker_envelope() -> None:
+    planning = raw(PLANNING)
+    assert_rule(planning, "first return", "records an observation or incomplete coverage", "`feedback` envelope")
+    assert_rule(
+        planning,
+        "later enabled sweep completes with no observation",
+        "no `feedback` envelope",
+        "swept=pass recorded=0",
+        "single `worker` envelope",
     )

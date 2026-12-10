@@ -19,10 +19,10 @@ because its branch exists. Recommend; do not start, accept or activate anything.
    (`devkit spec proposal accept <slug> --by user --direct --check --note "<reason>"`) when its direction is settled,
    or a session reclassification for `session`-depth work (the `spec` skill's `references/backlog.md`). Report as
    Backlog actions: other drafts in unready/done/dropped milestones, `needs_decompose` drafts (split with the
-   `decomposer`: the `spec` skill's `references/backlog.md`) and invalid dependencies. For a draft whose `XL` label
-   predates the bundle/wave bands, recommend the
+   `decomposer`: the `spec` skill's `references/backlog.md`) and invalid dependencies. For a draft that shows mixed
+   task kinds or goals that can be verified, shipped and rolled back separately, recommend the
    [split screen](../../spec/references/backlog.md#size-estimates-and-the-split-screen) once before Planning; never
-   for a draft estimated `XL` under them.
+   recommend a split for its `size` alone.
 5. When a milestone's known work has finished, offer the
    [milestone completion review](../../spec/references/milestone-completion.md); never close one silently.
 

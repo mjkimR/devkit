@@ -22,6 +22,7 @@ created_at: <YYYY-MM-DD>
 
 <!--
 friction / question: fill Section 1 and remove Section 2; suggestion / change-request: the reverse.
+Record a question only for a guess that changes a deliverable.
 Evidence is only what you observed: excerpts of instructions or documents, summarized command output, file state.
 Never quote or paraphrase the user; their remark is not evidence.
 Mask local paths, usernames and identifiers (<repo>, <worktree>) and include no secrets: the file is shared in the PR.
@@ -33,7 +34,8 @@ If category is other, state the nature in the first line below.
 - **Context**: What was being done
 - **Expectation**: What the documentation/instructions promised
 - **Actual**: What actually happened
-- **Workaround (or Interpretation Chosen)**: How it was bypassed or interpreted
+- **Workaround (or Interpretation Chosen)**: How it was bypassed, or for a question the guessed decision and the
+  deliverable it changes
 - **Suggestion**: What to fix so future runs avoid getting blocked here
 
 ## 2. Suggestion / Change Request (suggestion, change-request)

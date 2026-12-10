@@ -7,6 +7,10 @@ workspace-relative path in canonical form (``docs/a.md``, not ``./docs/a.md`` or
 list, ``resolution`` is ``modified`` (the Living Spec file changed with this work) or ``waived`` (no change needed),
 and a waiver's ``rationale`` holds at least 20 non-whitespace characters, so it says why. Whether a completed spec has a resolved record is ``RULE-spec-lifecycle``'s.
 
+A safe ``file`` not in canonical form is the one fixable finding: the fix rewrites that list-item value to
+``normalize_relpath(file)`` and keeps every other character of the file (``_canonical_rewrites``), unless another
+entry of the record already lists the normalized path, which stays reported for a hand fix.
+
 The design, domain and operations assessment is indexed in the same frontmatter: a role is covered by a nonempty
 ``related_designs``, ``related_domains`` or ``related_operations`` list, or by ``formal_docs.<role>: "none: <reason>"``
 with at least 20 non-whitespace characters of reason, never both. A present ``formal_docs`` is checked for that form
@@ -29,8 +33,11 @@ record the merged, picked or reverted commit already resolved.
 
 from __future__ import annotations
 
+from collections import Counter
+from dataclasses import dataclass
 from pathlib import Path
 
+import yaml
 from devkit_agt.features.rules import Phase, RuleContext, Severity, Violation
 from devkit_core.core import (
     FrontmatterError,
@@ -41,8 +48,8 @@ from devkit_core.core import (
     run_git_text,
     worktree_records,
 )
-from devkit_core.core.frontmatter import parse
-from devkit_docs.features.governance import explicitly_targeted
+from devkit_core.core.frontmatter import load_header, locate, parse, scalar
+from devkit_docs.features.governance import FIX_COMMAND, explicitly_targeted
 
 from devkit_spec.features.governance.services.applicability import LifecycleRule as BaseRule
 from devkit_spec.features.governance.services.applicability import applies
@@ -97,8 +104,21 @@ def _formal_docs_problems(data: dict[str, object]) -> list[str]:
     return problems
 
 
-def _problems(data: dict[str, object]) -> list[str]:
-    problems: list[str] = []
+@dataclass(frozen=True, slots=True)
+class _Problem:
+    """One form finding; ``canonical`` is the 1-based target position of a non-canonical ``file``, else ``None``."""
+
+    message: str
+    canonical: int | None = None
+
+
+def _problems(data: dict[str, object]) -> list[_Problem]:
+    return [problem if isinstance(problem, _Problem) else _Problem(problem) for problem in _form_problems(data)]
+
+
+def _form_problems(data: dict[str, object]) -> list[str | _Problem]:
+    """The form findings as written: a message, or a ``_Problem`` for a non-canonical ``file``."""
+    problems: list[str | _Problem] = []
     if not isinstance(data.get("reconcile_id"), str) or not str(data.get("reconcile_id")).strip():
         problems.append("reconcile_id is missing")
     status = data.get("status")
@@ -117,7 +137,10 @@ def _problems(data: dict[str, object]) -> list[str]:
         if isinstance(file, str) and is_safe_relpath(file) and not is_safe_relpath(file, canonical=True):
             # Uniqueness and the diff evidence compare paths as written, so only the canonical form is accepted.
             problems.append(
-                f"targets[{position}].file {file!r} must be written in canonical form: {normalize_relpath(file)}"
+                _Problem(
+                    f"targets[{position}].file {file!r} must be written in canonical form: {normalize_relpath(file)}",
+                    canonical=position,
+                )
             )
         elif not isinstance(file, str) or not is_safe_relpath(file) or file in seen:
             problems.append(f"targets[{position}].file {file!r} must be a unique workspace-relative path")
@@ -136,6 +159,63 @@ def _problems(data: dict[str, object]) -> list[str]:
                 )
     problems.extend(_formal_docs_problems(data))
     return problems
+
+
+def _child(node: yaml.Node, key: str) -> yaml.Node | None:
+    """The value node of ``key`` in a mapping node; ``None`` when ``node`` is no mapping or lacks the key."""
+    if not isinstance(node, yaml.MappingNode):
+        return None
+    return next((value for name, value in node.value if isinstance(name, yaml.ScalarNode) and name.value == key), None)
+
+
+def _canonical_rewrites(text: str) -> dict[int, str]:
+    """``text`` rewritten per fixable target: the 1-based position of each safe, non-canonical ``targets[].file``
+    whose normalized path no other entry lists, mapped to ``text`` with only that value replaced by its canonical
+    form (quoted as the original was). The YAML node marks locate the value; a rewrite that does not read back as the
+    same frontmatter with only that ``file`` changed is left out."""
+    try:
+        block = locate(text)
+        if block is None:
+            return {}
+        data = load_header(block.header)
+        root = yaml.compose(block.header, Loader=yaml.SafeLoader)
+    except (FrontmatterError, yaml.YAMLError, RecursionError):
+        return {}
+    targets, nodes = data.get("targets"), _child(root, "targets") if root is not None else None
+    if not isinstance(targets, list) or not isinstance(nodes, yaml.SequenceNode) or len(nodes.value) != len(targets):
+        return {}
+    files = [target.get("file") if isinstance(target, dict) else None for target in targets]
+    listed = Counter(str(normalize_relpath(file)) for file in files if isinstance(file, str) and is_safe_relpath(file))
+    rewrites: dict[int, str] = {}
+    for position, (file, item) in enumerate(zip(files, nodes.value, strict=True), 1):
+        if not isinstance(file, str) or not is_safe_relpath(file) or is_safe_relpath(file, canonical=True):
+            continue
+        canonical = str(normalize_relpath(file))
+        node = _child(item, "file")
+        if listed[canonical] > 1 or not isinstance(node, yaml.ScalarNode) or node.value != file:
+            continue
+        if node.style == '"':
+            value = scalar(canonical, quote='"', always_quote=True)
+        else:
+            value = scalar(canonical, always_quote=node.style == "'")
+        start, end = node.start_mark.index, node.end_mark.index
+        header = block.header[:start] + value + block.header[end:]
+        expected = [*targets]
+        expected[position - 1] = {**targets[position - 1], "file": canonical}
+        try:
+            if load_header(header) != {**data, "targets": expected}:
+                continue
+        except FrontmatterError:
+            continue
+        rewrites[position] = text[: block.header_start] + header + text[block.header_end :]
+    return rewrites
+
+
+def _rewritten(text: str) -> str:
+    """``text`` with every fixable ``targets[].file`` in canonical form, applied one at a time from the last."""
+    while rewrites := _canonical_rewrites(text):
+        text = rewrites[max(rewrites)]
+    return text
 
 
 def _evidence(ctx: RuleContext, relative: str, data: dict[str, object]) -> list[str]:
@@ -267,19 +347,8 @@ class ReconcileContractRule(BaseRule):
         )
 
     def check(self, ctx: RuleContext) -> list[Violation]:
-        root = ctx.workspace_root
-        if not (root / "specs").is_dir():
-            return []
         found: list[Violation] = []
-        for path in ctx.cache.find_files(root / "specs", extensions=(".md",)):
-            relative = ctx.cache.relative_name(path)
-            if not applies(ctx, relative):
-                continue
-            parts = relative.split("/")
-            if path.name != "reconcile.md" or len(parts) != 4 or not ctx.is_file_targeted(relative):
-                continue
-            if self._completed(ctx, "/".join(parts[:3])) and not explicitly_targeted(ctx, relative):
-                continue
+        for path, relative in self._records(ctx):
             try:
                 data = ctx.cache.get_frontmatter(path)
             except FrontmatterError as exc:
@@ -289,11 +358,58 @@ class ReconcileContractRule(BaseRule):
                 found.append(self._violation(relative, "reconcile.md has no frontmatter"))
                 continue
             problems = _problems(data)
-            found.extend(self._violation(relative, problem) for problem in problems)
+            fixable: dict[int, str] = {}
+            if any(problem.canonical is not None for problem in problems):
+                text = ctx.cache.read_text_strict(relative)
+                fixable = _canonical_rewrites(text) if text is not None else {}
+            for problem in problems:
+                if problem.canonical in fixable:
+                    found.append(
+                        Violation(
+                            rule_id=self.id,
+                            file=relative,
+                            line=1,
+                            message=problem.message,
+                            remediation=f"Run `{FIX_COMMAND} {relative}` to write the path in canonical form",
+                            fixable=True,
+                        )
+                    )
+                else:
+                    found.append(self._violation(relative, problem.message))
             if not problems:
                 found.extend(self._violation(relative, problem) for problem in _evidence(ctx, relative, data))
                 found.extend(self._violation(relative, problem) for problem in _coverage(ctx, relative, data))
         return found
+
+    def fix(self, ctx: RuleContext) -> list[str]:
+        changed: list[str] = []
+        for _, relative in self._records(ctx):
+            text = ctx.cache.read_text_strict(relative)
+            if text is None:
+                continue
+            updated = _rewritten(text)
+            if updated != text:
+                ctx.cache.write_text(relative, updated, dry_run=ctx.dry_run)
+                changed.append(relative)
+        return changed
+
+    def _records(self, ctx: RuleContext) -> list[tuple[Path, str]]:
+        """The ``reconcile.md`` records the run checks: targeted, of a current bundle or named explicitly."""
+        root = ctx.workspace_root
+        if not (root / "specs").is_dir():
+            return []
+        records: list[tuple[Path, str]] = []
+        for path in ctx.cache.find_files(root / "specs", extensions=(".md",)):
+            relative = ctx.cache.relative_name(path)
+            if not applies(ctx, relative):
+                continue
+            parts = relative.split("/")
+            if path.name != "reconcile.md" or len(parts) != 4 or not ctx.is_file_targeted(relative):
+                continue
+            if self._completed(ctx, "/".join(parts[:3])) and not explicitly_targeted(ctx, relative):
+                continue
+            records.append((path, relative))
+        return records
 
     def _completed(self, ctx: RuleContext, bundle: str) -> bool:
         spec = ctx.workspace_root / bundle / "spec.md"

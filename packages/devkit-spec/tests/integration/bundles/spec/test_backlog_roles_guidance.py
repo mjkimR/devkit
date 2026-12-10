@@ -146,8 +146,10 @@ def test_spec_next_eligibility_reads_no_size_but_keeps_its_order() -> None:
     assert_rule(work, "eligible", "no true `needs_decompose`", "at any `size`")
     assert "`size` absent or" not in work
     assert_rule(work, "priority critical/high/medium/low", "size s/m/l/xl (default m)")
-    assert_rule(work, "`xl` label", "predates the bundle/wave bands", "backlog.md#size-estimates-and-the-split-screen",
-                "once before planning", "never")  # fmt: skip
+    assert_rule(work, "mixed task kinds", "verified, shipped and rolled back separately",
+                "backlog.md#size-estimates-and-the-split-screen", "once before planning",
+                "never recommend a split for its `size` alone")  # fmt: skip
+    assert "predates the bundle/wave bands" not in work and "estimated `XL`" not in work
 
 
 def test_a_planning_return_is_triggered_by_a_split_never_by_a_size() -> None:
@@ -161,16 +163,19 @@ def test_a_planning_return_is_triggered_by_a_split_never_by_a_size() -> None:
 @pytest.mark.contract("CAP-DLV-proposal-planning#backlog-changes-only-a-draft-not-in-planning")
 def test_backlog_screens_by_goals_and_reclassifies_at_any_size() -> None:
     backlog = raw(BACKLOG)
-    assert_rule(backlog, "`size` is an advisory estimate", "counted in dependent waves", "beyond `s`, leaf count",
+    assert_rule(backlog, "`size` is an optional advisory estimate", "counted in dependent waves", "beyond `s`, leaf count",
                 "the orchestrator chooses the leaf count", "no stage reads it", "may revise it")  # fmt: skip
     for band in ("| `S` | One wave with one leaf. |", "| `M` | One wave (the scaffolded default). |",
                  "| `L` | Two or three dependent waves. |"):  # fmt: skip
         assert band in raw(BACKLOG)
     assert_rule(backlog, XL_BAND)
     assert "independent implementation bundles" not in backlog and "independent bundles" not in backlog
-    assert_rule(backlog, "before planning, a direct acceptance or a session reclassification", "`xl` label",
-                "mixed task kinds", "verified, shipped and rolled back separately", "propose a split to the user",
-                "revise the label")  # fmt: skip
+    assert_rule(backlog, "`size` decides no split and no eligibility")
+    assert_rule(backlog, "before planning, a direct acceptance or a session reclassification", "mixed task kinds",
+                "verified, shipped and rolled back separately", "no `size` label, `xl` included, triggers a split",
+                "propose a split to the user")  # fmt: skip
+    for removed in ("still carries an `XL` label", "revise the label", "bundle/wave bands"):
+        assert removed not in backlog, removed
     assert_rule(backlog, "no `needs_decompose`, `supersedes` or depth escalation", "the `size` never prevents it")
     assert "`size: XL`" not in backlog
 
@@ -191,8 +196,9 @@ def test_the_size_bands_reach_the_template_catalog_and_scaffold(tmp_path: Path) 
     assert "independent bundles" not in bands and "one bundle" not in bands
     assert_rule(raw("skills/spec/references/proposals-catalog.md"), "`size`", "advisory estimate", "gates nothing",
                 "backlog.md#size-estimates-and-the-split-screen")  # fmt: skip
-    assert_rule(raw("skills/spec/SKILL.md"), "estimate `size` as advisory dependent waves",
-                "([backlog](references/backlog.md))", "`planning_effort`", "at intake")  # fmt: skip
+    skill = raw("skills/spec/SKILL.md")
+    assert_rule(skill, "`devkit spec proposal new <slug>", "state `planning_effort` at intake")
+    assert "estimate `size`" not in skill
     assert_rule(
         raw("skills/spec-delegate/references/payload.md"), "| `decomposer` |", "a screen that found separate goals"
     )

@@ -48,7 +48,7 @@ devkit workflow envelope new --unit <dir> --kind final-report --stage final-chan
   --check lint="PASS devkit rules check --staged" --base <ref> --head $(git rev-parse HEAD)
 ```
 
-- If the final-report is the only pending file, commit it by [section 5](#5-explicit-single-envelope-commit).
+- If the final-report is the only pending file, you may commit it by [section 5](#5-explicit-single-envelope-commit).
 - Omit what Git, `reconcile.md` and the latest review envelope already hold; record assumptions the user should see with `--assume`.
 - Name in `--summary` each question the Host answered (`by: host`) that no gate request showed the user: the Development ones and, when `plan-accept` passed under `auto`, the Planning ones.
 - Add each item `devkit docs list feedback --status open --where severity=critical` lists to the report presented to the user, one line each: `FB-<slug> → <target>`.
@@ -72,15 +72,16 @@ docs/proposals/PROP-<slug>/envelopes/<kind>-<NN>.yaml
 
 - `kind` is `scout | challenger | review | reverify | reconcile-check | worker | answer | resolution | final-report`, or a kind a workflow check names (`red`, `green`, `feedback`); `devkit workflow envelope --help` lists the kinds with their own command, and `new --kind` writes the rest. `NN` is a per-kind sequence: the highest is current, and every write takes the next number.
 - `review-NN` and `challenger-NN` record a round as found (every finding `open`); a `reverify-NN` closes it with `resolution: resolved | waived` per finding (a waiver states its reason). The latest round of each kind, or the reverify closing it, decides; a `challenger` reverify never counts for the review state.
-- Close reconcile findings with a new full `reconcile-check`, repeating each finding's `resolved` or `waived`
-  outcome and waiver reason; use the example in [review loop](review-loop.md#reconcile-finding-closure).
+- Close reconcile findings with a new full `reconcile-check` that repeats each earlier finding still open or waived,
+  each waived one with its waiver reason, and cites the earlier record for each one it resolved; use the example in
+  [review loop](review-loop.md#reconcile-finding-closure).
 - Write envelopes with `devkit workflow envelope new --unit <dir> --kind <kind> [--stage <id>]` or `devkit workflow envelope <kind>`, never by editing YAML (`--help` lists the flags). Check them with `devkit workflow envelope check --unit <dir>`.
 - In the conversation, cite an envelope by its summary and path, never its whole content.
 
 
 ## 5. Explicit single-envelope commit
 
-Authoring remains write-only; `next`, `check` and `show` stay read-only. For one existing, fully authored envelope as the sole pending file, `devkit workflow envelope commit --unit <dir> --file envelopes/<kind>-<NN>.yaml` stages that literal path and runs ordinary Git hooks/signing. The deterministic subject uses the tracked SPEC/PROP anchor slug and envelope identity. A clean exact record already in HEAD returns `already_committed` without a second commit. The command grants no approval, push or merge authority.
+Authoring remains write-only; `next`, `check` and `show` stay read-only. The command is an option, not the default at every eligible site: commit records per actor turn by the workflow's "Commits" bullet, manually or with it. For one existing, fully authored envelope as the sole pending file, `devkit workflow envelope commit --unit <dir> --file envelopes/<kind>-<NN>.yaml` stages that literal path and runs ordinary Git hooks/signing. The deterministic subject uses the tracked SPEC/PROP anchor slug and envelope identity. A clean exact record already in HEAD returns `already_committed` without a second commit. The command grants no approval, push or merge authority.
 
 Review/reverify and final-report are eligible after their associated work is committed. Feedback with no findings is eligible only when its envelope is the sole pending file. Keep source fixes, Living Spec reflection, accompanying source/document changes, multi-record Planning returns, acceptance/decision transactions and problem/emergency commits in their existing combined manual commits. Never detach a record from work it must accompany.
 

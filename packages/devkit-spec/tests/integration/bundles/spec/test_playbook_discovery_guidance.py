@@ -82,8 +82,9 @@ def test_selection_rule_offers_operations_never_topics() -> None:
 def test_confirm_first_offer_silent_no_match_and_recorded_selection() -> None:
     step = _intake_step()
     reference = raw(REFERENCE)
-    assert_rule(step, "nothing of it runs", "before the user confirms", "explicit invocation")
-    assert_rule(step, "wait for the answer", "before creating a unit, a branch or an edit")
+    assert_rule(step, "nothing of it runs", "before the user invokes it", "confirmation is its explicit invocation")
+    assert_rule(step, "otherwise end the intake reply with the offer", "wait for the answer",
+                "before creating a unit, a branch or an edit")  # fmt: skip
     assert_rule(step, "no match", "silently", "no question", "no draft offer")
     for code in ("NOT_SYNCHRONIZED", "CONFIG_LOCAL_RENDER_STALE", "ARGUMENT_INVALID", "SEARCH_EXTRA_MISSING"):
         assert code in step, code
@@ -91,6 +92,18 @@ def test_confirm_first_offer_silent_no_match_and_recorded_selection() -> None:
     assert_rule(reference, "record the playbook id", "`spec.md` or the proposal's Planning decisions")
     assert_rule(reference, "confirmation grants what an explicit invocation grants", "no more")
     assert_rule(reference, "run a playbook only when the user invoked it or confirmed its offer", "one-line guard")
+
+
+@pytest.mark.contract("CAP-HARN-agent-guidance#playbooks-offered-at-intake-writing-ones-wait")
+def test_a_read_only_candidate_is_named_and_the_task_continues() -> None:
+    step = _intake_step()
+    assert_rule(step, "name a passing candidate", "step 2's classification statement")
+    assert_rule(
+        step, "if the candidate's `description` states that it is read-only", "continue the task after that line"
+    )
+    read_only = step.index("states that it is read-only")
+    assert read_only < step.index("Otherwise end the intake reply with the offer")
+    assert "End the intake reply with the offer and wait" not in step
 
 
 # AC-05
