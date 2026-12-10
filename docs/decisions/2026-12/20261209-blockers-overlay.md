@@ -70,8 +70,7 @@ typed unlike C, and reuses the active-work discovery and path mapping as the sin
   `blockers=-` are unchanged; the group keeps devkit-docs workflow-neutral.
 - Negative: a third `devkit.docs.*` group to name in the architecture text; the provider repeats the branch pass
   when `--active-work` and `--blockers` are combined.
-- Risks: blockers inherit the active-work path mapping, so a proposal whose `boundaries.owns` entries are
-  docs-root-relative maps only through its `target-docs.md` targets.
+- Risks: blockers inherit the active-work path mapping (`CAP-DLV-proposal-planning#active-proposals`).
 - Follow-up: if another command needs blockers, a new decision extends the consumers; if both layers are routinely
   combined and the repeated pass exceeds its bound, share one discovery result between the providers.
 

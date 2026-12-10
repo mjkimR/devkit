@@ -8,7 +8,7 @@ target: ADR-blockers-overlay
 origin: agent
 severity: noise
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-10
 ---
 
@@ -33,3 +33,5 @@ docs/decisions/2026-12/20261209-blockers-overlay.md section 5 Risks: "a proposal
 docs-root-relative maps only through its target-docs.md targets"
 SPEC-active-work-owns-resolution test_owns_entries_resolve_like_proposal_boundaries: docs-root-relative owns files map via=owns
 ```
+
+- **Disposition**: docs/decisions/2026-12/20261209-blockers-overlay.md: the docs-root-relative owns risk is dropped (wording repair) now that SPEC-active-work-owns-resolution resolves owns entries in RULE-proposal-boundaries order; verified by `devkit rules check`.
