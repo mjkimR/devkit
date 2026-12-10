@@ -61,5 +61,5 @@ Supersedes in part `ADR-active-work-overlay`: clause 5, which computes active wo
 
 ## 6. Confirmation
 
-Contract tests on the `area` sentinels and JSON keys; `RULE-architecture` for the feature placement; the restating
-rules of Decision Outcome.
+Contract tests on `AreaRollupUseCase` and its area object (`ADR-cli-leaf-pruning` removed the `area` command and its
+sentinels); `RULE-architecture` for the feature placement; the restating rules of Decision Outcome.
