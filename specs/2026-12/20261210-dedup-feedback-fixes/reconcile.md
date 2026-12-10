@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-dedup-feedback-fixes
-status: pending
+status: resolved
 targets:
   - file: docs/capabilities/distribution/CAP-DIST-workspace-ownership.md
     resolution: modified
