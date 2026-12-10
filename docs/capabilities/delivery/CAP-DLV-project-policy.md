@@ -256,7 +256,8 @@ commit, including runs ending on questions or problems. Capture does not depend 
 
 Before each Planning return to the user, an enabled sweep covers that run plus committed accumulated records,
 looks up every candidate in the feedback of every status and writes a `feedback` envelope on the run's first return
-and whenever it records an observation or incomplete coverage; a later enabled sweep that completes with no
+whenever it records an observation or incomplete coverage and when the latest `feedback` envelope is not PASS; a
+later enabled sweep that completes with no
 observation records `swept=PASS recorded=0` on its single worker record instead. A prior PASS does not cover later
 work without that check. Requested-only writes policy-skip PASS, zero observations passes, stage-off writes no sweep
 envelope and incomplete coverage records FAIL with its gap. Explicit user sweeps write no envelope. Rejection uses

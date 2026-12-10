@@ -70,7 +70,6 @@ def test_ux_implementer_closure_has_its_stage_without_adding_a_reviewer_round() 
 FEEDBACK_SKILL = "skills/spec-feedback/SKILL.md"
 
 
-@pytest.mark.contract("CAP-DLV-delivery-workflows#record-commits-per-actor-turn")
 def test_later_planning_run_without_observation_records_its_sweep_on_the_worker_envelope() -> None:
     sweep = raw("skills/spec-feedback/references/sweep.md")
     coverage = sweep.split("## Planning run coverage", 1)[1]
@@ -80,6 +79,7 @@ def test_later_planning_run_without_observation_records_its_sweep_on_the_worker_
     assert_rule(
         coverage, "later enabled sweep", "no observation", '`--check "swept=PASS recorded=0"`', "envelope worker"
     )
+    assert_rule(coverage, "latest `feedback` envelope is not PASS", "write a new `feedback` envelope")
     assert_rule(coverage, "earlier PASS does not cover later work")
     # Stage-off, requested-only and FAIL wording stays with the entry and stage report.
     assert_rule(sweep, "`[SKIPPED: collect-feedback ...]`", "report the stage as skipped")
@@ -94,6 +94,7 @@ def test_later_planning_run_without_observation_records_its_sweep_on_the_worker_
         "later enabled sweep",
         "`swept=PASS recorded=0` as a check on its `worker` envelope",
     )
+    assert_rule(feedback, "latest `feedback` envelope is not PASS")
     assert "exit: [envelope-check-pass(feedback swept)]" in workflow
     for text in (coverage, feedback):
         assert "fresh sweep evidence" not in text

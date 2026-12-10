@@ -63,8 +63,8 @@ Every violation is reported at line 1:
 ## 3. Remediation
 
 `devkit rules fix` fixes the canonical-form finding: it rewrites that `targets[].file` value to its canonical form
-(`./docs/a.md` and `docs//a.md` become `docs/a.md`, a quoted value keeps its quotes) and leaves every other character
-of the file unchanged. It skips an entry whose canonical path another entry already lists: remove or correct the
+(`./docs/a.md` and `docs//a.md` become `docs/a.md`, a quoted value keeps its quotes) and leaves every character
+outside that value unchanged; a YAML tag or anchor on the value is dropped. It skips an entry whose canonical path another entry already lists: remove or correct the
 duplicate by hand. Every other finding is not fixable. Give `reconcile.md` a `reconcile_id`, `status` `pending` or `resolved` and `targets` as a list of
 `{file, resolution: modified|waived, rationale}` (`targets: []` when nothing in the Living Spec is affected), with a
 rationale of at least 20 non-whitespace characters for each waiver. Cover each formal role: list the design, domain

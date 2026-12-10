@@ -40,8 +40,9 @@ Read this for a workflow stage sweep, a Planning run's return or a user-requeste
 Before every Planning return to the user, questions included, sweep this run, then write its single `worker` envelope
 and last commit:
 
-- On the run's first return, and whenever the sweep records an observation or cannot cover part of the run, write a
-  new `feedback` envelope at `collect-feedback` under the proposal's `envelopes/` by the Unit stage report above.
+- On the run's first return, whenever the sweep records an observation or cannot cover part of the run, and when the
+  latest `feedback` envelope is not PASS, write a new `feedback` envelope at `collect-feedback` under the proposal's
+  `envelopes/` by the Unit stage report above.
 - When a later enabled sweep completes with no observation, write no `feedback` envelope; add
   `--check "swept=PASS recorded=0"` to the run's `devkit workflow envelope worker` command.
 

@@ -8,8 +8,9 @@ list, ``resolution`` is ``modified`` (the Living Spec file changed with this wor
 and a waiver's ``rationale`` holds at least 20 non-whitespace characters, so it says why. Whether a completed spec has a resolved record is ``RULE-spec-lifecycle``'s.
 
 A safe ``file`` not in canonical form is the one fixable finding: the fix rewrites that list-item value to
-``normalize_relpath(file)`` and keeps every other character of the file (``_canonical_rewrites``), unless another
-entry of the record already lists the normalized path, which stays reported for a hand fix.
+``normalize_relpath(file)`` and keeps every character outside that value node, whose tag or anchor it drops
+(``_canonical_rewrites``), unless another entry of the record already lists the normalized path, which stays
+reported for a hand fix.
 
 The design, domain and operations assessment is indexed in the same frontmatter: a role is covered by a nonempty
 ``related_designs``, ``related_domains`` or ``related_operations`` list, or by ``formal_docs.<role>: "none: <reason>"``

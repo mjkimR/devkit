@@ -1281,7 +1281,7 @@
     },
     ".agents/skills/spec-feedback/references/sweep.md": {
       "mode": 420,
-      "sha256": "298672589bc25a86a10a398e423917ed58d7acea7c612583465111e394f9a283"
+      "sha256": "28a1af5410a2d80d06056280e470da17063bd2aa6d3348fb542f8f1694a7b48e"
     },
     ".agents/skills/spec-feedback/references/template.md": {
       "mode": 420,
@@ -1457,7 +1457,7 @@
     },
     ".agents/skills/spec/references/planning.md": {
       "mode": 420,
-      "sha256": "4547f7b58549c1e4687a24c603a397b109ca5920bf67a5cb77b439b70f6d77ec"
+      "sha256": "39c92200765637c4b6307d09aef5aa21c1865ffdcbcc461864ce5b7a80fadcb4"
     },
     ".agents/skills/spec/references/playbooks.md": {
       "mode": 420,
@@ -1637,7 +1637,7 @@
     },
     ".claude/skills/spec-feedback/references/sweep.md": {
       "mode": 420,
-      "sha256": "298672589bc25a86a10a398e423917ed58d7acea7c612583465111e394f9a283"
+      "sha256": "28a1af5410a2d80d06056280e470da17063bd2aa6d3348fb542f8f1694a7b48e"
     },
     ".claude/skills/spec-feedback/references/template.md": {
       "mode": 420,
@@ -1809,7 +1809,7 @@
     },
     ".claude/skills/spec/references/planning.md": {
       "mode": 420,
-      "sha256": "4547f7b58549c1e4687a24c603a397b109ca5920bf67a5cb77b439b70f6d77ec"
+      "sha256": "39c92200765637c4b6307d09aef5aa21c1865ffdcbcc461864ce5b7a80fadcb4"
     },
     ".claude/skills/spec/references/playbooks.md": {
       "mode": 420,
@@ -2493,7 +2493,7 @@
     },
     ".devkit/managed/spec/rules/reconcile_contract/guide.md": {
       "mode": 420,
-      "sha256": "8e8e5bf876b29684aa1e8aab8c7a0a6bd925e55c1575904df52318ae3b7d09f9"
+      "sha256": "471bc2d54c0b16a67bb37ba2f206fee1340bd2def0fe102b15b1dcd09ec73a86"
     },
     ".devkit/managed/spec/rules/reconcile_contract/rule.py": {
       "mode": 420,
@@ -2569,7 +2569,7 @@
     },
     ".devkit/managed/spec/skills/spec-feedback/references/sweep.md": {
       "mode": 420,
-      "sha256": "298672589bc25a86a10a398e423917ed58d7acea7c612583465111e394f9a283"
+      "sha256": "28a1af5410a2d80d06056280e470da17063bd2aa6d3348fb542f8f1694a7b48e"
     },
     ".devkit/managed/spec/skills/spec-feedback/references/template.md": {
       "mode": 420,
@@ -2741,7 +2741,7 @@
     },
     ".devkit/managed/spec/skills/spec/references/planning.md": {
       "mode": 420,
-      "sha256": "4547f7b58549c1e4687a24c603a397b109ca5920bf67a5cb77b439b70f6d77ec"
+      "sha256": "39c92200765637c4b6307d09aef5aa21c1865ffdcbcc461864ce5b7a80fadcb4"
     },
     ".devkit/managed/spec/skills/spec/references/playbooks.md": {
       "mode": 420,
@@ -2801,7 +2801,7 @@
     },
     ".devkit/managed/spec/workflows/sdd-proposal.md": {
       "mode": 420,
-      "sha256": "5e85556ff238ebe63f834421a7cd3f6556795aa80e197baf4ef642d5b2cf44da"
+      "sha256": "451cd572ae2418ba3fcedd9eabe1c037e52e1d65c8c5a519f75191a7b65ce8fd"
     },
     ".devkit/managed/spec/workflows/sdd-session-bugfix.md": {
       "mode": 420,

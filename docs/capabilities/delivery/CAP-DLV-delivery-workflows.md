@@ -422,8 +422,8 @@ Every workflow also has `exception`. Stage details of the spec-bundle workflows:
 For a proposal, `collect-feedback` has entry `anchor-exists` and the same exit, gate, role, isolation,
 skills and artifacts as the Development stage. Feedback files and sweep envelopes live in the proposal, without
 requiring a spec or reconcile record. Before every Planning return (including questions), the executor sweeps the run;
-it writes a `feedback` envelope on the first return and whenever the sweep records an observation or incomplete
-coverage, and when a later enabled sweep completes with no observation records `swept=PASS recorded=0` as a check of
+it writes a `feedback` envelope on the first return, whenever the sweep records an observation or incomplete
+coverage and when the latest `feedback` envelope is not PASS, and when a later enabled sweep completes with no observation records `swept=PASS recorded=0` as a check of
 its single `worker` record. Latest-envelope checks do not enforce run freshness mechanically;
 the executor validates coverage. Stage-off writes no envelope, requested-only writes policy-skip PASS, zero
 observations passes, and incomplete coverage records FAIL with its gap. Rejection starts no new agent, uses the last
@@ -504,7 +504,7 @@ envelope` commands (`CAP-DLV-workflow-envelopes`); a malformed envelope never sa
 | `review`, `reverify` | `envelopes/review-NN.yaml`, `envelopes/reverify-NN.yaml` | the reviewing executor; reverify closes the review round, and in Planning the executor's reverify (`--from envelopes/challenger-NN.yaml`, `review: challenger-NN.yaml`) closes a `challenger` round |
 | `red` | `envelopes/red-NN.yaml` (`checks.reproduced`) | the implementer |
 | `green` | `envelopes/green-NN.yaml` (`checks.resolved`, `checks.preserved`) | the implementer |
-| `feedback` | `envelopes/feedback-NN.yaml` (`checks.swept`), in the proposal or spec Unit | the executor; a Planning run's first return and every run with observations write one; a later run whose enabled sweep completes with none records `swept=PASS recorded=0` on its `worker` envelope |
+| `feedback` | `envelopes/feedback-NN.yaml` (`checks.swept`), in the proposal or spec Unit | the executor; a Planning run's first return, every run with observations or incomplete coverage and a run after a non-PASS `feedback` envelope write one; a later run whose enabled sweep completes with none records `swept=PASS recorded=0` on its `worker` envelope |
 | `final-report` | `envelopes/final-report-NN.yaml` (`checks.tests`, `build`, `lint`) | the implementer |
 | `challenger`, `scout` | role returns | the caller, from the role's fields; a `challenger` round is closed by a `reverify` |
 | `ux-review` | `envelopes/ux-review-NN.yaml`, the `ux-reviewer`'s round outside the review loop (no severity, at most two rounds), recorded at `spike`, `specify` or `characterize`; read by no check | the caller, from the role's fields; at `build-verify` the implementer closes the last round with a further `ux-review` marking each finding `resolved` or `waived`, including draft-fixed findings; closure is not an independent reviewer round |

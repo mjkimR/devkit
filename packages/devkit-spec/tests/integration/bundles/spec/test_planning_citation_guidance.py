@@ -208,11 +208,16 @@ def test_the_moonshot_material_keeps_the_classification_and_no_counter_line() ->
 # SPEC-lighter-spec-pipeline AC-02
 def test_a_later_planning_run_with_no_observation_records_its_sweep_on_the_worker_envelope() -> None:
     planning = raw(PLANNING)
-    assert_rule(planning, "first return", "records an observation or incomplete coverage", "`feedback` envelope")
     assert_rule(
         planning,
-        "later enabled sweep completes with no observation",
-        "no `feedback` envelope",
+        "write a `feedback` envelope",
+        "first return",
+        "records an observation or incomplete coverage",
+        "latest `feedback` envelope is not pass",
+    )
+    assert_rule(
+        planning,
+        "later enabled sweep with no observation writes none",
         "swept=pass recorded=0",
-        "single `worker` envelope",
+        "`worker` envelope",
     )
