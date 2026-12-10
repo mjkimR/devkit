@@ -3,13 +3,16 @@ id: ADR-history-branch-publication
 title: History publication on a parentless GitHub branch through the Git Database API
 summary: "For durable maintenance run history, we publish each run's record as one commit on a dedicated parentless GitHub branch through the Git Database API with non-forced reference updates, to keep history atomic per run and apart from code history, accepting GitHub-only support and API rate limits."
 proposal: SPEC-maintenance-history
-status: accepted
+status: superseded
+superseded_by: ADR-prune-dist-cli-surface
 created_at: 2026-11-04
 ---
 
 # [ADR-history-branch-publication] History publication on a parentless GitHub branch through the Git Database API
 
 Superseded in part by `ADR-opt-in-maintenance-history`: the blanket applicability of section 4 first clause; its publication semantics apply to explicitly selected history runs. All other decisions remain in force.
+
+Superseded in part by `ADR-prune-dist-cli-surface`: every decision (history publication on a parentless GitHub branch through the Git Database API, its root, retry, amendment, authority and secret-check clauses); devkit ships no maintenance history.
 
 ## 1. Context & Problem Statement
 

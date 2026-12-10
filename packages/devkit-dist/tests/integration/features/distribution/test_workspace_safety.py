@@ -382,7 +382,7 @@ def test_a_journal_from_an_earlier_devkit_is_refused_with_a_manual_rollback(targ
         transaction.recover_locked(target)
     error = raised.value
     assert error.code == "RECOVERY_BLOCKED" and "earlier devkit" in error.message
-    assert error.fix == transaction.LEGACY_JOURNAL_FIX and "devkit recover" in transaction.LEGACY_JOURNAL_FIX
+    assert error.fix == transaction.LEGACY_JOURNAL_FIX and "devkit sync --recover" in transaction.LEGACY_JOURNAL_FIX
     # The manual rollback is what recovery does: every unedited file goes back to its `before`.
     assert "equals its base64 `before` or `after` content, write back the `before`" in transaction.LEGACY_JOURNAL_FIX
     assert journal.exists()

@@ -35,8 +35,8 @@ latency, subprocess count or peak memory of operations the user selects; mainten
     (`SPEC-performance-pass`);
   - a bundled timing script; the run uses an installed benchmark tool or the agent's own loop
     (`ADR-performance-pass`);
-  - a scheduler or trigger (`ADR-playbook-retrieval`) and a history store
-    (`CAP-DLV-maintenance-history`);
+  - a scheduler or trigger (`ADR-playbook-retrieval`) and a history store, which devkit does not provide
+    (`ADR-prune-dist-cli-surface`);
   - a contract-changing speedup inside the behavior-preserving work item; it is its own work item through the
     repository's normal development workflow (`ADR-performance-pass`).
 
@@ -168,8 +168,3 @@ against the intake revision; and the outcome (`stopped at decision round`, `appl
 work items' integration state; a report written before a work item integrates MUST have its outcome updated when
 that work item integrates or stops. A run is complete when no decision is pending, every agreed change is committed or
 routed and the final measurement is recorded; a `survey` run completes as **Modes** states.
-
-
-## Optional maintenance history
-
-This playbook's report, outcome and completion procedures stay independent of history availability (`CAP-DLV-maintenance-history#independent-defaults`, `ADR-opt-in-maintenance-history`). WHERE the user explicitly requests a companion history run, the agent MUST follow `CAP-DLV-maintenance-history#opt-in-composition` for that run; installing the command or invoking this playbook alone MUST NOT start history capture or prompt for it. Tests: `packages/devkit-catalog/tests/integration/bundles/test_maintenance_history.py`.

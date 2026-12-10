@@ -1,14 +1,13 @@
-"""Shared artifact guidance names only the `devkit shared` CLI, without sweep."""
+"""Orchestration guidance names no shared artifact store: `devkit shared` is not a command."""
 
 import re
 
-from distsupport.guidance import assert_rule
-from spec_support.bundle_text import raw, text
+from spec_support.bundle_text import BUNDLE, raw, text
 
 
-def test_local_orchestration_shared_guidance():
+def test_local_orchestration_names_no_shared_artifacts():
     orchestrate = text("skills/spec-orchestrate/SKILL.md")
-    assert "devkit shared put|get|list" in orchestrate
+    assert not re.search(r"^#+\s*Shared artifacts", raw("skills/spec-orchestrate/SKILL.md"), re.I | re.M)
     assert not re.search(r"\bshared_(?:put|get|list|sweep)\b|\bMCP\b", orchestrate, re.I)
     assert not re.search(
         r"\b(?:integration_(?:integrate|prepare|resume|status)|spec_(?:proposal_report(?:_template)?|plan_accept|handoff))\b"
@@ -16,6 +15,12 @@ def test_local_orchestration_shared_guidance():
         orchestrate,
         re.I,
     )
-    assert_rule(
-        raw("skills/spec-orchestrate/SKILL.md"), "`devkit shared put|get|list`", "sweeping", "expiration", "internally"
-    )
+
+
+def test_spec_bundle_names_no_devkit_shared_command():
+    offenders = [
+        path.relative_to(BUNDLE).as_posix()
+        for path in sorted(BUNDLE.rglob("*"))
+        if path.is_file() and path.suffix in {".md", ".jinja", ".toml"} and "devkit shared" in path.read_text()
+    ]
+    assert offenders == []

@@ -39,7 +39,6 @@ def test_complete_maintained_inventory(agent: str, tmp_path: Path) -> None:
             )
     combined = flat("\n".join(v.data.decode() for k, v in inventory.files.items() if k.endswith(".md")))
     for required in (
-        "devkit shared put|get|list",
         "devkit spec proposal report",
         "devkit spec proposal accept-plan",
         "separately authorized",
@@ -47,3 +46,4 @@ def test_complete_maintained_inventory(agent: str, tmp_path: Path) -> None:
         "devkit workflow next",
     ):
         assert required in combined
+    assert "devkit shared" not in combined

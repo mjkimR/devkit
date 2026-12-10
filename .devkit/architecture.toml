@@ -25,20 +25,16 @@ dependencies = ["devkit.advisory"]
 namespace = "devkit_dist"
 root = "packages/devkit-dist/src/devkit_dist"
 kind = "features"
-features = ["project", "distribution", "host", "shared", "search"]
+features = ["project", "distribution", "host", "search"]
 feature_dependencies.project = []
 feature_dependencies.distribution = ["devkit_dist.features.host", "devkit_dist.features.project", "devkit_dist.features.search"]
 feature_dependencies.host = ["devkit_dist.features.project"]
-feature_dependencies.shared = ["devkit_dist.features.project"]
 feature_dependencies.search = []
 root_modules = ["cli", "__main__", "bootstrap", "adapters"]
 data_roots = ["bundles"]
 dependencies = ["devkit_core", "devkit_cli", "devkit.advisory"]
 
 public_modules = [
-    "devkit_dist.features.shared.models.api",
-    "devkit_dist.features.shared.models.errors",
-    "devkit_dist.features.shared.repositories.local",
     "devkit_dist.features.host.models.errors",
     "devkit_dist.features.distribution.services.installation.config",
     "devkit_dist.features.distribution.services.installation.transaction",
@@ -59,7 +55,7 @@ public_modules = [
 namespace = "devkit_agt"
 root = "packages/devkit/src/devkit_agt"
 kind = "features"
-features = ["rules", "workflow", "gate", "worktree", "integration", "generated", "compact", "maintenance_history", "isolated_execution"]
+features = ["rules", "workflow", "gate", "worktree", "integration", "generated", "compact", "isolated_execution"]
 feature_dependencies.rules = ["devkit_agt.features.compact", "devkit_dist.features.project"]
 feature_dependencies.workflow = ["devkit_agt.features.rules", "devkit_dist.features.project"]
 feature_dependencies.gate = ["devkit_agt.features.compact", "devkit_agt.features.rules", "devkit_dist.features.project"]
@@ -68,7 +64,6 @@ feature_dependencies.worktree = ["devkit_dist.features.project"]
 feature_dependencies.integration = ["devkit_agt.features.worktree", "devkit_agt.features.generated", "devkit_dist.features.project"]
 feature_dependencies.generated = ["devkit_agt.features.compact", "devkit_dist.features.project"]
 feature_dependencies.compact = ["devkit_dist.features.project"]
-feature_dependencies.maintenance_history = ["devkit_agt.features.rules", "devkit_agt.features.worktree", "devkit_dist.features.project"]
 data_roots = ["bundles"]
 embedded_test_roots = ["features/rules/services/builtins"]
 dependencies = ["devkit_dist", "devkit_core", "devkit.advisory"]
@@ -124,12 +119,12 @@ namespace = "devkit_spec"
 root = "packages/devkit-spec/src/devkit_spec"
 kind = "features"
 features = ["proposals", "scope", "entrypoints", "worker", "policy", "delivery", "governance"]
-feature_dependencies.proposals = ["devkit_agt.features.integration", "devkit_agt.features.rules", "devkit_agt.features.workflow", "devkit_agt.features.worktree", "devkit_dist.features.project", "devkit_dist.features.shared", "devkit_docs.features.documents", "devkit_spec.features.policy"]
+feature_dependencies.proposals = ["devkit_agt.features.integration", "devkit_agt.features.rules", "devkit_agt.features.workflow", "devkit_agt.features.worktree", "devkit_dist.features.project", "devkit_docs.features.documents", "devkit_spec.features.policy"]
 feature_dependencies.scope = ["devkit_agt.features.workflow", "devkit_dist.features.project", "devkit_docs.features.documents", "devkit_docs.features.governance", "devkit_spec.features.entrypoints", "devkit_spec.features.policy", "devkit_spec.features.proposals"]
 feature_dependencies.entrypoints = ["devkit_agt.features.rules", "devkit_dist.features.project", "devkit_docs.features.documents", "devkit_docs.features.governance"]
 feature_dependencies.worker = ["devkit_agt.features.workflow", "devkit_dist.features.project", "devkit_agt.features.worktree", "devkit_spec.features.delivery", "devkit_spec.features.entrypoints"]
 feature_dependencies.policy = ["devkit_agt.features.workflow", "devkit_agt.features.worktree", "devkit_dist.features.project"]
-feature_dependencies.delivery = ["devkit_agt.features.integration", "devkit_agt.features.rules", "devkit_agt.features.workflow", "devkit_agt.features.worktree", "devkit_dist.features.project", "devkit_dist.features.shared", "devkit_spec.features.policy", "devkit_spec.features.proposals", "devkit_spec.features.scope"]
+feature_dependencies.delivery = ["devkit_agt.features.integration", "devkit_agt.features.rules", "devkit_agt.features.workflow", "devkit_agt.features.worktree", "devkit_dist.features.project", "devkit_spec.features.policy", "devkit_spec.features.proposals", "devkit_spec.features.scope"]
 feature_dependencies.governance = ["devkit_agt.features.rules", "devkit_dist.features.project", "devkit_docs.features.documents", "devkit_docs.features.governance", "devkit_spec.features.entrypoints", "devkit_spec.features.policy"]
 root_modules = ["cli", "bootstrap", "adapters"]
 data_roots = ["bundles"]

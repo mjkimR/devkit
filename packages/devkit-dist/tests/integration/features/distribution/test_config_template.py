@@ -30,7 +30,7 @@ from devkit_dist.features.project.repositories.receipt import CONFIG_PATH
 from devkit_dist.features.project.services.config_template import TemplateKey, TemplateTable, uncomment
 from distsupport.distribution import cli, make_bundle
 
-COMMON_TABLES = ["shared", "subagents", "development", "workflow.approvals", "workflow.stages", "worktree"]
+COMMON_TABLES = ["subagents", "development", "workflow.approvals", "workflow.stages", "worktree"]
 DEVKIT_PARTS = ["agents", "guidance_block", "override_drift", *COMMON_TABLES]
 
 # Stand-ins for the templates an engine package registers for reserved tables, in entry-point name order.
@@ -125,7 +125,6 @@ def test_creates_the_file_with_devkit_keys_at_their_defaults(tmp_path: Path, too
             "stages": {"collect-feedback": "on"},
         },
         "worktree": {"pull_request": "auto", "setup": "uv sync"},
-        "shared": {"adapter": "local"},
         "development": {"approach": "sdd"},
         "subagents": {"default_level": "inherit", "levels": {}, "roles": {}},
     }
@@ -134,6 +133,25 @@ def test_creates_the_file_with_devkit_keys_at_their_defaults(tmp_path: Path, too
     )  # optional example explicitly resets source levels
     assert read_config(tmp_path).subagents.default_level is None  # commented template never activates that reset
     assert not (tmp_path / ".devkit/transient").exists()  # no lock file in a project without .devkit/
+
+
+def _has_removed_tables(text: str) -> bool:
+    return any(part in text for part in ("[shared]", "[maintenance]", "adapter", "DEVKIT_SHARED_ADAPTER"))
+
+
+def test_no_template_names_the_shared_or_maintenance_table(project: Path, tools: list[SimpleNamespace]) -> None:
+    """SPEC-cli-prune-dist AC-04: neither the written template, the addition nor the effective configuration does."""
+    update_config(project, presets={"team": ["all"]})
+    created = _text(project)
+    assert "# [subagents]" in created and not _has_removed_tables(created)
+    fresh = project.parent / "fresh"
+    preview = preview_config_template(fresh)
+    assert preview.text is not None and not _has_removed_tables(preview.text)
+    assert not {"shared", "maintenance"} & set(preview.added)
+    shown = CliRunner().invoke(cli, ["config", "show", "--format", "json", "--workspace-root", str(project)])
+    assert shown.exit_code == 0, shown.output
+    payload = json.loads(shown.stdout)
+    assert "shared" not in payload["configuration"] and "shared.adapter" not in payload["sources"]
 
 
 @pytest.mark.contract("CAP-DIST-workspace-ownership#project-configuration-devkit-config-toml")
@@ -149,7 +167,7 @@ def test_adds_devkit_keys_after_the_last_top_level_key_and_keeps_every_line(
     assert head.startswith('# team notes\nschema = 1\nagents = ["codex"]  # ours\n\n## devkit project configuration')
     assert "# agents =" not in text  # set by the project
     assert "# guidance_block = true" in head and '# override_drift = "warn"' in head
-    assert tail.startswith('team = "all"\n\n# [shared]')
+    assert tail.startswith('team = "all"\n\n## Shared-only subagent model policy')
     assert tomllib.loads(text) == tomllib.loads(before)
     assert refresh_config_template(project).to_dict()["state"] == "unchanged"
     assert _text(project) == text
@@ -174,7 +192,7 @@ def test_without_engine_templates_no_reserved_table_is_written(
 ) -> None:
     reserved.clear()  # a standalone devkit-dist installation: no package registers reserved tables
     result = refresh_config_template(project)
-    assert result.added == ["agents", "guidance_block", "override_drift", "shared", "subagents", "development"]
+    assert result.added == ["agents", "guidance_block", "override_drift", "subagents", "development"]
     assert "[workflow" not in _text(project) and "[worktree" not in _text(project)
     _write(project, _text(project) + '\n[workflow.approvals]\nintegration = "auto"\n\n[worktree]\nsetup = "uv sync"\n')
     assert read_config(project) == ProjectConfig()  # reserved tables are passed through unread
@@ -196,6 +214,8 @@ def test_reserved_tables_render_before_tool_tables_without_an_intro(
     [
         (_entry("tool", lambda: DEMO), "the entry-point name is not a reserved table"),
         (_entry("workflows", lambda: DEMO), "the entry-point name is not a reserved table"),
+        # SPEC-cli-prune-dist AC-04: maintenance is no longer a reserved table, so its template is never looked up.
+        (_entry("maintenance", lambda: DEMO), "the entry-point name is not a reserved table"),
         (_entry("gates", lambda: "tables"), "returned str, expected a list of TemplateTable"),
         (_entry("rules", lambda: 1 / 0), "division by zero"),
     ],
@@ -228,7 +248,6 @@ def test_existing_common_tables_are_preserved(project: Path, tools: list[SimpleN
         "agents",
         "guidance_block",
         "override_drift",
-        "shared",
         "subagents",
         "development",
         "workflow.stages",
@@ -467,7 +486,6 @@ def test_cli_reports_every_commented_part_it_writes_and_nothing_after(
         "agents",
         "guidance_block",
         "override_drift",
-        "shared",
         "subagents",
         "development",
         "workflow.stages",
@@ -476,7 +494,7 @@ def test_cli_reports_every_commented_part_it_writes_and_nothing_after(
     assert (payload["state"], payload["added"]) == ("updated", expected)
     assert (preview["state"], preview["added"]) == (payload["state"], payload["added"])
     text = after.decode()
-    for name in ("shared", "subagents", "workflow.stages", "tool.demo.limits"):
+    for name in ("subagents", "workflow.stages", "tool.demo.limits"):
         assert f"# [{name}]" in text  # a commented table is named in added
     for key in ("agents", "guidance_block", "override_drift"):
         assert f"# {key} =" in text

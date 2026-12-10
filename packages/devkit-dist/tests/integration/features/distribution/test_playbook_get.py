@@ -113,7 +113,7 @@ def test_invalid_selector_precedes_project_access(tmp_path: Path, selector: str)
 @pytest.mark.parametrize("selector", ["missing/recovery", "team/missing", "team/guide", "team/restore-replica"])
 def test_exact_selection_errors(deployed, selector):
     root, _ = deployed
-    assert "devkit list" in str(error(root, selector, "SELECTION_INVALID"))
+    assert "devkit status --bundles" in str(error(root, selector, "SELECTION_INVALID"))
 
 
 def test_snapshot_and_unselected_asset(deployed):

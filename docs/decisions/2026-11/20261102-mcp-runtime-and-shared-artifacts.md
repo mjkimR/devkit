@@ -21,6 +21,8 @@ Superseded in part by `ADR-remove-mcp-surface`: the MCP runtime and project regi
 
 Note: `ADR-retire-host-less-topology` retires the Host-less cloud topology, so the cloud wording of the read-only cloud registration, cloud-mode bounded-write and cloud-agent rendering statements is historical context; no clause here is superseded by it.
 
+Superseded in part by `ADR-prune-dist-cli-surface`: the shared artifacts clauses for the CLI and their Shared artifacts consequences; devkit ships no shared artifact store. The Host approval clause and the weekly report clauses remain in force.
+
 ## 1. Context & Problem Statement
 
 **MCP runtime.** The package split moved host whole into dist and made the MCP server version follow dist. The

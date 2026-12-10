@@ -1,0 +1,26 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T02:27:47.322734Z'
+status: completed
+summary: 'closes reconcile-check-01; the worker rechecked the whole reflection after the fixes: finding 2 resolved (CAP-DIST-sync-and-transactions states the per-file table order and position, matching status.py, commands.py and sync.py), finding 1 waived (payload-directed README edit, recorded in reconcile.md); targets unchanged except the same capability; rules check 0 errors'
+findings:
+- issue: packages/devkit/README.md dropped the devkit rules context sentence while the command still ships at this head; no sibling removal is recorded in this unit
+  evidence: packages/devkit/README.md:78; packages/devkit/src/devkit_agt/features/rules/cli/commands.py:388-398
+  failure_condition: A README reader cannot find devkit rules context while it remains installed
+  suggested_action: Name the sibling unit that removes the command, or restore the sentence
+  resolution: waived
+  waiver: The Development payload assigned this unit the whole packages/devkit/README.md and directed dropping the rules context mention because a sibling unit removes that command; reconcile.md records it under Edits outside this unit's scope.
+  severity: P3
+- issue: The CONFIG_TABLE_DEPRECATED order covers only file order, not the table order within a file
+  evidence: docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md:655-657; packages/devkit-dist/src/devkit_dist/features/project/services/deprecation.py:18-30
+  failure_condition: A reimplementation emits [shared] before [maintenance] in one file and still matches the capability
+  suggested_action: State each file's tables in the order maintenance, shared
+  resolution: resolved
+  severity: P3
+checks:
+  rules: PASS uv run --frozen devkit rules check 0 errors at bcbe4927d2ecbc9ccac70734a1406385767f00fd
+diff_scope:
+  base: 76664b35420bead87749839e5586f5e3f772eabd
+  head: bcbe4927d2ecbc9ccac70734a1406385767f00fd

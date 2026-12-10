@@ -2,12 +2,15 @@
 id: ADR-opt-in-maintenance-history
 title: Explicit opt-in maintenance history composition
 summary: "For maintenance playbooks, we keep history as an explicitly requested companion workflow, to preserve independent default execution, accepting separate composition steps."
-status: accepted
+status: superseded
+superseded_by: ADR-prune-dist-cli-surface
 created_at: 2026-11-04
 supersedes: [ADR-history-branch-publication]
 ---
 
 # [ADR-opt-in-maintenance-history] Explicit opt-in maintenance history composition
+
+Superseded in part by `ADR-prune-dist-cli-surface`: every decision (explicit opt-in history composition, independent default playbooks and frozen evidence for selected history runs); devkit ships no maintenance history.
 
 ## 1. Context & Problem Statement
 

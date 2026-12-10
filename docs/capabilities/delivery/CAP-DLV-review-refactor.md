@@ -32,8 +32,8 @@ matching edit of `performance-pass`, which a `devkit-catalog` bundle test enforc
   behavior, folding of repeated technical helpers and removal of unneeded code, guidance, options and commands with
   recorded evidence; application of agreed behavior-preserving changes as work items routed through the repository's
   development workflow.
-- **Out of scope**: a scheduler or trigger (`ADR-playbook-retrieval`), a history store
-  (`CAP-DLV-maintenance-history`), contract drift (`CAP-DLV-drift-reconciliation`), rule adoption
+- **Out of scope**: a scheduler or trigger (`ADR-playbook-retrieval`), a history store, which devkit does not provide
+  (`ADR-prune-dist-cli-surface`), contract drift (`CAP-DLV-drift-reconciliation`), rule adoption
   (`CAP-GOV-rule-authoring`), detector tools as dependencies, cosmetic churn and behavior-changing feature work.
 
 ## 3. Run Contract
@@ -120,8 +120,3 @@ changes in their own section, separate from the inputs no longer accepted, decis
 counts and the outcome. A report written before its work item integrates has its outcome updated with the
 integration state when the work item integrates or stops. Seeded exercises label decisions simulated and change only
 the fixture. Completion applies to a batch with no pending decision; a batch never claims the whole repository.
-
-
-## Optional maintenance history
-
-This playbook's report, outcome and completion procedures stay independent of history availability (`CAP-DLV-maintenance-history#independent-defaults`, `ADR-opt-in-maintenance-history`). WHERE the user explicitly requests a companion history run, the agent MUST follow `CAP-DLV-maintenance-history#opt-in-composition` for that run; installing the command or invoking this playbook alone MUST NOT start history capture or prompt for it. Tests: `packages/devkit-catalog/tests/integration/bundles/test_maintenance_history.py`.

@@ -18,7 +18,7 @@ uv add --dev "devkit-dist @ <devkit-dist-inventory-wheel-url>" \
   "devkit-starter @ <devkit-starter-inventory-wheel-url>"                     # the CLI and a content package
 uv run devkit add starter                              # devkit and advisory are deployed by default; select the rest
 uv run devkit sync --agent codex --agent claude-code   # projections go to every supported agent unless narrowed
-uv run devkit list
+uv run devkit status --bundles
 ```
 
 `devkit-agt` (the harness) pins the selected actual version of `devkit-dist`; a Git installation declares one of them, never
@@ -47,8 +47,9 @@ malformed `bundle[:preset]` or `--agent` combined with `--no-agents` (see
 
 ## 2. CLI Commands
 
-Lifecycle `hook` assets use these same bundle and sync commands. Bundle plans include `host_hooks`; project status
-includes hook registration problems. Detailed handler and observation inspection is `devkit host status`.
+Lifecycle `hook` assets use these same bundle and sync commands. Bundle plans include `host_hooks`; `devkit status`
+reports each recorded hook under `host_hooks` (validity and last observation, without loading handlers) and its
+problems under `errors`.
 Shared-file ownership, codes and setup: [Host Integration Reference](host.md).
 
 | Command | Description |
@@ -56,11 +57,10 @@ Shared-file ownership, codes and setup: [Host Integration Reference](host.md).
 | `devkit sync [options]` | Synchronizes the selection: managed copies under `.devkit/managed/`, native projections, seeded files that do not exist yet and the root `AGENTS.md` guidance block, in one transaction (`CAP-DIST-sync-and-transactions`). |
 | `devkit add <bundle>[:<preset>]...` | Joins bundles or presets to the selection in `.devkit/config.toml` (default preset when none is named), then synchronizes. |
 | `devkit remove <bundle>...` | Deselects bundles in `.devkit/config.toml` (`false` for an auto-selected bundle), then synchronizes; a removed bundle's override directory stays and is named in `OVERRIDE_RETAINED`. |
-| `devkit list` | Installed content packages, bundle metadata, available and default presets, selection state (`builtin`, `auto_select`, `opted_out`), synchronized asset paths and the `seeded` list. Unlike `devkit status`, it does not check the recorded paths on disk, so a symlinked managed file never fails it (`devkit status` reports it). |
 | `devkit status` | Read-only report of the installed state against the receipt; see [below](#devkit-status). |
-| `devkit config show` | Read-only effective checkout preferences (shared `.devkit/config.toml` with the ignored `.devkit/config.local.toml` over it, then defaults): `configuration`, `sources` (the workspace-relative file, or `default`, behind each dotted key), `presentation_language` and `notices` (`PRESENTATION_LANGUAGE_UNSUPPORTED`). |
-| `devkit config template` | Writes the commented template into `.devkit/config.toml`: devkit's top-level keys, the tables installed engines register for the reserved names (`devkit.config_tables`: `gates`, `maintenance`, `workflow` and `worktree` with `devkit-agt`), and the `[tool.<name>]` tables of the installed tools, at defaults or with marked examples when unset, only the parts the file lacks, keeping the bytes and line endings of existing lines (`CAP-DIST-sync-and-transactions`). Prints `path`, `state` (`created`, `updated`, or `unchanged` exactly when the file's bytes stay the same), `added` (every key and table name written, commented ones included) and `notices`; an invalid file is `CONFIG_INVALID` and is left alone. `--print` writes nothing and adds `text`, the whole file a write would produce. |
-| `devkit recover` | Rolls back an interrupted transaction from the journal in `.devkit/transient/` without overwriting newer edits. Prints `recovered_files`: the number of files restored. |
+| `devkit status --bundles` | Prints the bundle listing instead of the status report: `installed` (content packages, bundle metadata, available and default presets, selection state `builtin`, `auto_select`, `opted_out`), `synchronized_assets`, `seeded`, `overrides` and `notices`. Unlike the status report, it does not check the recorded paths on disk, so a symlinked managed file never fails it (`devkit status` reports it). Exits `0`, or `1` under `--strict` for a warning under `notices`. |
+| `devkit config show` | Read-only effective checkout preferences (shared `.devkit/config.toml` with the ignored `.devkit/config.local.toml` over it, then defaults): `configuration`, `sources` (the workspace-relative file, or `default`, behind each dotted key), `presentation_language` and `notices` (`PRESENTATION_LANGUAGE_UNSUPPORTED`, `CONFIG_TABLE_DEPRECATED`). |
+| `devkit config template` | Writes the commented template into `.devkit/config.toml`: devkit's top-level keys, the tables installed engines register for the reserved names (`devkit.config_tables`: `gates`, `workflow` and `worktree` with `devkit-agt`), and the `[tool.<name>]` tables of the installed tools, at defaults or with marked examples when unset, only the parts the file lacks, keeping the bytes and line endings of existing lines (`CAP-DIST-sync-and-transactions`). Prints `path`, `state` (`created`, `updated`, or `unchanged` exactly when the file's bytes stay the same), `added` (every key and table name written, commented ones included) and `notices`; an invalid file is `CONFIG_INVALID` and is left alone. `--print` writes nothing and adds `text`, the whole file a write would produce. |
 | `devkit get-context <bundle>` | The bundle constitution, the header catalog of its instructions and the `documents` list of its declared context directory merged with the directories the installed `devkit.context_documents` providers list for the working directory (`--for <dir>`, else the cwd inside the project, else the root; a bad `--for` is `ARGUMENT_INVALID`); `documents_elsewhere` names the directories they only mention (`path`, `files`), and `notices` carries one `CONTEXT_DOCUMENTS_EXTENSION_FAILED` per failed provider (exit `1` under `--strict`). JSON-only (`CAP-DIST-context-and-playbooks`). |
 | `devkit playbook get <bundle>/<playbook>` | Exact receipt-backed retrieval by asset ID or declared alias (an exact ID wins; `alias` names the alias used; an alias several effective headers declare is `PLAYBOOK_ALIAS_AMBIGUOUS`): complete body, effective metadata, source path/hash and context requirements. JSON-only, no execution or discovery (`CAP-DIST-context-and-playbooks`). |
 | `devkit playbook search <query>` | Search over synchronized playbook `name` and `description` (aliases are identifiers, never ranked): hybrid with the `search` extra (`devkit-dist[search]` or `devkit-agt[search]`), else lexical BM25; `--mode`, `--min-score`, `--min-similarity`, `--limit`, `--max-bytes` (`CAP-DIST-context-and-playbooks`). |
@@ -105,6 +105,11 @@ existing shared host files are never edited by locked sync. See `CAP-HOST-lifecy
   error follows its code-specific exit status as in a plain sync: concurrent configuration changes are
   `CONFIG_LOCAL_CHANGED` (exit `1`), and a missing package is `SELECTION_INVALID` (exit `2`). It runs post-sync extensions only when it committed, and
   permits no selection flag, `--dry-run`, `--check` or `--no-save` (`CAP-DIST-sync-and-transactions`).
+- `--recover`: rolls back an interrupted transaction from the journal in `.devkit/transient/` without overwriting
+  newer edits, under the exclusive project lock, and does nothing else; run `devkit sync` afterwards. Prints
+  `[RECOVER: files=<n>]` (`{"recovered_files": <n>}` with `--format json`), `0` when no journal exists; a file edited
+  after the interrupted sync is `RECOVERY_BLOCKED` and nothing is restored. Combined with `--agent`, `--no-agents`,
+  `--preset`, `--no-save`, `--dry-run`, `--check` or `--locked` it is `ARGUMENT_INVALID` (exit `2`).
 
 ---
 
@@ -129,7 +134,7 @@ Engine-specific settings belong to their references linked below.
 
 A selection command that creates the file, and `devkit config template`, write commented managed-scope and update-policy keys,
 the tables installed engines register for the reserved top-level names (`devkit.config_tables`, entry point named
-after the table: devkit-agt registers `gates`, `maintenance`, `workflow` and `worktree`), and the registered `[tool.<name>]` tables of
+after the table: devkit-agt registers `gates`, `workflow` and `worktree`), and the registered `[tool.<name>]` tables of
 installed tools (`devkit.config_template`). Values show defaults, or marked examples when unset by default
 (`CAP-DIST-sync-and-transactions`). A template extension that fails is left out
 with a `CONFIG_TEMPLATE_EXTENSION_FAILED` warning (`ConfigTemplateExtensionFailedNotice`: the group could not be
@@ -137,11 +142,19 @@ listed (named `discovery`), or it failed to load, raised (`SystemExit` included)
 valid tables; `what_to_report` names the entry point), in the command's `notices`, or in the sync result's when a
 selection command created the file.
 
-`devkit sync` passes the reserved tables `[rules]`, `[workflow]`, `[gates]`, `[worktree]`, `[integration]` and `[maintenance]` through
+`devkit sync` passes the reserved tables `[rules]`, `[workflow]`, `[gates]`, `[worktree]` and `[integration]` through
 untouched, whether or not `devkit-agt` is installed; see the
 [Rules Reference](rules.md#project-configuration), the
 [Workflow Reference](workflow.md#configuration) and the
 `CAP-GATE-commit-gates`.
+
+A leftover `[maintenance]` or `[shared]` table (of removed features) in `.devkit/config.toml`, or `[shared]` in
+`.devkit/config.local.toml`, is accepted, never read and left out of the effective configuration
+(`CAP-DIST-sync-and-transactions`):
+
+| Code | Level | Class | When | Fields |
+| --- | --- | --- | --- | --- |
+| `CONFIG_TABLE_DEPRECATED` | `NOTICE` | `ConfigTableDeprecatedNotice` | a leftover `[maintenance]` or `[shared]` table, ignored; one per table per file, from `devkit config show`, `devkit status` (and `--bundles`) and `devkit sync` | message: the table; `target_files`: the configuration file; `fix`: remove the table |
 
 ### Sync output and notices
 
@@ -189,9 +202,9 @@ they run in their own `notices` list.
 | `POST_SYNC_EXTENSION_FAILED` | `WARNING` | `PostSyncExtensionFailedNotice` | a post-sync extension raised an exception other than an advisory (`SystemExit` included) or returned something other than a list, or the group's entry points could not be listed (named `discovery`) | `details`: the hook; `what_to_report`: the failure |
 | `PRESENTATION_LANGUAGE_UNSUPPORTED` | `WARNING` | `PresentationLanguageUnsupportedNotice` | a shared or local `[presentation] language` other than `auto`, `en` or `ko` fell back to `en`; also returned by `devkit status` and `devkit config show` | `target_files`: the configuration file; `fix`: the accepted values and the file |
 | `ASSET_UNPROJECTED` | `NOTICE` (brief) | `UnprojectedNotice` | a skill or subagent has no variant for a selected agent and was not projected | message: each `<bundle>:<asset> (<agent>)`; `target_files`: `.devkit/config.toml` (where the project narrows `agents`); `[DETAIL]`: the remedies |
-| `BUNDLE_UNSELECTED` | `NOTICE` | `BundleUnselectedNotice` | installed bundles the project neither selected nor opted out of, reported once per clone when they appear (recorded in `.devkit/transient/seen-bundles.json`); never by `sync --locked`, which restores a committed selection | `fix`: `uv run devkit add <bundle>` for one bundle, else `uv run devkit list`; one `[DETAIL]` per bundle with its exact `uv run devkit add` command and presets |
+| `BUNDLE_UNSELECTED` | `NOTICE` | `BundleUnselectedNotice` | installed bundles the project neither selected nor opted out of, reported once per clone when they appear (recorded in `.devkit/transient/seen-bundles.json`); never by `sync --locked`, which restores a committed selection | `fix`: `uv run devkit add <bundle>` for one bundle, else `uv run devkit status --bundles`; one `[DETAIL]` per bundle with its exact `uv run devkit add` command and presets |
 | `HARNESS_ENGINE_MISSING` | `WARNING` | `HarnessEngineMissingNotice` | deployed `rule`, `gate` or `workflow` assets in an installation with no `devkit.commands` entry point named `rules`, `gate` or `workflow` (devkit-agt not installed); the assets are deployed as selected. Also in `devkit status` `notices` | message: each bundle with its kinds; `[DETAIL]`: one line per bundle; `fix`: the install directive that adds `devkit-agt` (shared with `HARNESS_COMMAND_UNAVAILABLE`, [core reference](core.md)) |
-| `BUNDLE_AUTO_SELECTED` | `NOTICE` | `BundleAutoSelectedNotice` | auto-selected bundles of packages other than the first-party `devkit-dist` and `devkit-agt` that the sync deploys with their default preset and the previous receipt does not record | `fix`: `uv run devkit remove <bundle>` (opts out) for one bundle, else `uv run devkit list`; one `[DETAIL]` per bundle with its package and preset; `what_to_report`: the bundles now deployed |
+| `BUNDLE_AUTO_SELECTED` | `NOTICE` | `BundleAutoSelectedNotice` | auto-selected bundles of packages other than the first-party `devkit-dist` and `devkit-agt` that the sync deploys with their default preset and the previous receipt does not record | `fix`: `uv run devkit remove <bundle>` (opts out) for one bundle, else `uv run devkit status --bundles`; one `[DETAIL]` per bundle with its package and preset; `what_to_report`: the bundles now deployed |
 | `TOOL_VERSION_CHANGED` | `NOTICE` (brief) | `ToolVersionChangedNotice` | the receipt now records a different running tool: `devkit-dist <recorded> -> <running>`, or with both packages when the package changed (`devkit-agt 0.1.1 -> devkit-dist 0.1.1`) | — |
 | `POST_SYNC_NOTICE` | `NOTICE` (brief) | `PostSyncNotice` | a line a post-sync extension returned | `details`: the extension |
 
@@ -205,7 +218,8 @@ counts (`ok`, `missing`, `stale`, `modified`, `mode-mismatch`, `unsafe`) with th
 appears only when it names a path), override drift of deployed assets, the guidance block state (`ok`, `missing`,
 `modified`, `unowned`, `disabled`, `invalid`), seeded paths as `{"counts": {"present", "missing"}, "missing": [...]}`
 (each missing entry with `bundle`, `id` and `path`; the list appears only when one is missing), a pending journal,
-and the recorded versus running tool version; without a receipt the installation fields describe an empty installation. What
+the recorded versus running tool version, and `host_hooks`: one entry per receipt-recorded host hook (`asset`, `event`,
+`state` `ok` or `invalid`, `last_received`), checked without loading handlers; without a receipt the installation fields describe an empty installation. What
 needs acting on is listed under `errors`, each an error object with exit code `1`: missing managed files and stale ones, as this clone's last sync left them behind a receipt that moved (`NOT_SYNCHRONIZED`, fix `uv run devkit sync`), edited or mode-changed managed files
 (`SYNC_CONFLICT`), recorded paths that became symlinks or non-regular files (`WORKSPACE_UNSAFE`), a root
 `AGENTS.md` that is a symlink, malformed or not UTF-8 while the block is managed (`WORKSPACE_UNSAFE`,
@@ -215,12 +229,13 @@ the receipt and different from the block a plain `devkit sync` would write (stat
 error, since the next sync adopts it without a write (nor is an `unowned` block while that sync cannot be planned:
 the sync stops on the planning error first), a selected bundle whose package cannot be used
 (`BUNDLE_PACKAGE_INVALID`) or is not installed (`SELECTION_INVALID`, as `devkit sync` raises it, for an entry of
-`config.toml` or a bundle the receipt keeps deployed), a pending journal (`TRANSACTION_PENDING`, fix `uv run devkit recover`) and,
+`config.toml` or a bundle the receipt keeps deployed), a pending journal (`TRANSACTION_PENDING`, fix `uv run devkit sync --recover`) and,
 under `override_drift = "block"`, override drift (`OVERRIDE_DRIFT`, `INTERACTION`: review with `uv run devkit override
-diff`, then `uv run devkit override accept`). It exits `1`
+diff`, then `uv run devkit override accept`), and host hook problems (the `HOST_*` code of an `invalid` `host_hooks`
+entry, or `HOST_CONFIG_INVALID`; [host reference](host.md)). It exits `1`
 when `errors` is nonempty, whatever their own codes, and `2` only when it cannot run (for example an unreadable
 receipt or configuration). An installed package the project does not deploy that cannot be used is a
-`BUNDLE_PACKAGE_INVALID` warning under `notices` (also in `devkit list`), and deployed rule, gate or workflow assets
+`BUNDLE_PACKAGE_INVALID` warning under `notices` (also in `devkit status --bundles`), and deployed rule, gate or workflow assets
 that no installed engine runs are a `HARNESS_ENGINE_MISSING` warning there, and override drift under the default
 `override_drift = "warn"` is the `OVERRIDE_DRIFT` warning `devkit sync` reports; none changes the exit code except
 under `--strict`. Like every JSON-only command, status renders nothing on
@@ -254,7 +269,7 @@ error's `fix`, never in its message. The others are `DistributionError` subclass
 | `DistributionError` | `DISTRIBUTION_FAILED` | `MAINTENANCE` | the base class, raised as it is only for an internal defect of `devkit_dist.features.distribution` |
 | `BundleError` | `BUNDLE_INVALID` | `INPUT_ERROR` | `bundle.toml`, a declared source or an asset header is invalid or unreadable; from `bundle validate` and `plan`, `target_files` names the bundle directory |
 | `PackageError` | `BUNDLE_PACKAGE_INVALID` | `MAINTENANCE` | an installed content package registers an unusable, misnamed or duplicate bundle, or its resource module fails to import or load; `fix` names the package to upgrade or uninstall. Only a selected bundle's package (or a duplicate) is an error; any other is a `WARNING` under `notices` (`CAP-DIST-content-packages`) |
-| `SelectionError` | `SELECTION_INVALID` | `INPUT_ERROR` | an unknown or unselected bundle, preset, asset or override, or a selected bundle (by `config.toml`, or deployed per the receipt) whose package is not installed. `target_files` names the argument that named it (`SELECTIONS` of `add`, `--preset` of `sync` and `bundle plan`, `BUNDLES` of `remove`, `SELECTOR` of `override`, `BUNDLE_NAME` of `get-context`, `PLAYBOOK_ID` of `playbook get`), or the file (`.devkit/config.toml`, `.devkit/installation.json`) for a selection the project records. `fix` is one exact command: `uv run devkit remove <names>` for an uninstalled selected bundle (installing its package is a `[DETAIL]`), `uv run devkit add <bundle>` for an installed bundle `get-context` finds unselected, and otherwise `uv run devkit list`, with one `[DETAIL]` per preset in the caller's own form (`uv run devkit add <bundle>:<preset>`, `uv run devkit sync --preset <bundle>:<preset>`, `uv run devkit bundle plan <source> --preset <preset>`) when a preset is unknown or has to be named |
+| `SelectionError` | `SELECTION_INVALID` | `INPUT_ERROR` | an unknown or unselected bundle, preset, asset or override, or a selected bundle (by `config.toml`, or deployed per the receipt) whose package is not installed. `target_files` names the argument that named it (`SELECTIONS` of `add`, `--preset` of `sync` and `bundle plan`, `BUNDLES` of `remove`, `SELECTOR` of `override`, `BUNDLE_NAME` of `get-context`, `PLAYBOOK_ID` of `playbook get`), or the file (`.devkit/config.toml`, `.devkit/installation.json`) for a selection the project records. `fix` is one exact command: `uv run devkit remove <names>` for an uninstalled selected bundle (installing its package is a `[DETAIL]`), `uv run devkit add <bundle>` for an installed bundle `get-context` finds unselected, and otherwise `uv run devkit status --bundles`, with one `[DETAIL]` per preset in the caller's own form (`uv run devkit add <bundle>:<preset>`, `uv run devkit sync --preset <bundle>:<preset>`, `uv run devkit bundle plan <source> --preset <preset>`) when a preset is unknown or has to be named |
 | `PlaybookAliasAmbiguousError` | `PLAYBOOK_ALIAS_AMBIGUOUS` | `INPUT_ERROR` | `devkit playbook get <bundle>/<alias>`: more than one effective playbook header of the bundle (overrides included) declares the alias; `target_files` names the declaring playbooks; `fix`: name the exact asset ID or keep the alias on one playbook |
 | `NotSynchronizedError` | `NOT_SYNCHRONIZED` | `AUTO` (`devkit sync`) | no receipt, or a context file no longer matches it |
 | `ReceiptStaleError` | `RECEIPT_STALE` | `INTERACTION` | `devkit sync --locked` refused because the committed state no longer matches the installed bundles (no receipt, a changed receipt, a missing or stale guidance block, or a missing `.devkit/.gitignore`); nothing was written and the exit code is `1`. `target_files`: the committed paths that would change (the receipt, `AGENTS.md`, seeded files, `.devkit/.gitignore`); `[DETAIL]`: up to 20 planned writes; `fix`: `uv run devkit sync`, once the user agrees; `what_to_report` asks whether to run it and commit what it changes |
@@ -263,8 +278,8 @@ error's `fix`, never in its message. The others are `DistributionError` subclass
 | `OverrideDriftError` | `OVERRIDE_DRIFT` | `INTERACTION` | `override_drift = "block"` and an override hides upstream changes: whether the override takes over the change is the user's decision. `devkit sync` raises it (exit `2`) and `devkit status` lists it under `errors` (exit `1`), with the fields of the warning above |
 | `UnsafeWorkspaceError` | `WORKSPACE_UNSAFE` | `BLOCKED` | a symlink or non-regular file where devkit reads or writes, a file where a destination's directory must be, or a reserved path |
 | `LockHeldError` | `LOCK_HELD` | `DEFER` | another devkit command holds the project lock; also a `devkit_core.base.errors.LockHeldError`, so catching either class catches it |
-| `PendingTransactionError` | `TRANSACTION_PENDING` | `AUTO` (`devkit recover`) | an interrupted sync left its journal |
-| `RecoveryError` | `RECOVERY_BLOCKED` | `HALT` | the journal is unusable (one an earlier devkit wrote, without a `directories` entry, is refused with a `fix` to roll back with that version or by hand), or later edits block its rollback |
+| `PendingTransactionError` | `TRANSACTION_PENDING` | `AUTO` (`uv run devkit sync --recover`) | an interrupted sync left its journal |
+| `RecoveryError` | `RECOVERY_BLOCKED` | `HALT` | the journal is unusable (one an earlier devkit wrote, without a `directories` entry, is refused with a `fix` to run `sync --recover` with that version or roll back by hand), or later edits block its rollback |
 | `GuidanceBlockError` | `GUIDANCE_BLOCK_INVALID` | `INPUT_ERROR` | the root `AGENTS.md` has malformed devkit markers or is not UTF-8 |
 
 ---
@@ -298,7 +313,7 @@ checks and to the `devkit-run` instruction. Its sources live in `packages/devkit
 | `harness-assets` | Adding or testing a rule, gate or workflow asset, including the rules of an in-repository bundle in Git snapshot gates. |
 | `devkit-run` | Running tests, linters or type checks directly, or setting up recipes for them: `devkit run` and its output; see [devkit_agt.features.compact](compact.md). |
 
-Bundles shipped by `devkit-dist` or `devkit-agt` count as built in (`builtin` in `devkit list` and
+Bundles shipped by `devkit-dist` or `devkit-agt` count as built in (`builtin` in `devkit status --bundles` and
 `devkit status`). The other built-in bundles are documented with the module whose engine they use, but each lives in
 a data-only resource module whose `__init__.py` imports nothing, so discovering it never imports that engine (a
 failing engine import cannot make the bundle unusable):

@@ -78,10 +78,10 @@ their selected actual versions (`ADR-selective-package-versions`, `ARCH-07-deplo
 
 ### 2.1 `devkit-dist` (`packages/devkit-dist`)
 - **Distribution Wheel**: `devkit_dist-<version>-py3-none-any.whl`
-- **CLI**: `devkit`, the sole console script: the distribution commands, `devkit shared` and `devkit host`, plus whatever installed
+- **CLI**: `devkit`, the sole console script: the distribution commands and `devkit host`, plus whatever installed
   packages mount through `devkit.commands` (`ARCH-05-3-command-plugins`).
 - **Contents**: Project configuration and receipts (`devkit_dist.features.project`), shared CLI boundary (`devkit_dist.adapters.cli`, `devkit-cli` bound to devkit), document search (`devkit_dist.features.search`), host hooks
-  (`devkit_dist.features.host`), immutable expiring artifacts (`devkit_dist.features.shared`, importing only core/advisory), asset distribution (`devkit_dist.features.distribution`) with the `.devkit/config.toml` schema and the receipt,
+  (`devkit_dist.features.host`), asset distribution (`devkit_dist.features.distribution`) with the `.devkit/config.toml` schema and the receipt,
   the root command line (`devkit_dist.cli`, `devkit_dist.__main__`) and the built-in bundles `devkit`, `advisory` and
   `git-commits` (`ADR-package-ownership-and-release-version`).
 - **Dependencies**: `click`, `jinja2`, `pyyaml`, `tomlkit`, `devkit-core`, `devkit-cli` and `devkit-advisory` (internal wheels pinned to selected actual versions);
@@ -91,7 +91,7 @@ their selected actual versions (`ADR-selective-package-versions`, `ARCH-07-deplo
 ### 2.2 `devkit-agt` (`packages/devkit`)
 - **Distribution Wheel**: `devkit_agt-<version>-py3-none-any.whl`
 - **CLI**: no console script; `devkit exec`, `devkit rules`, `devkit workflow`, `devkit gate`, `devkit worktree`,
-  `devkit generated`, `devkit integration`, `devkit run` and `devkit maintenance` mount under the `devkit` executable through `devkit.commands`
+  `devkit generated`, `devkit integration` and `devkit run` mount under the `devkit` executable through `devkit.commands`
   (`ADR-package-ownership-and-release-version`).
 - **Contents**: The developer harness: rules engine, delivery workflows, commit gates, task worktrees, tracked
   generated files, approval-bound integration and the compact runner, with the built-in bundles `authoring` and

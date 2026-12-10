@@ -212,13 +212,13 @@ uv sync                                   # install the locked packages
 uv run devkit sync --locked               # restore ignored managed copies without changing committed files
 uv run devkit sync --check                # readiness: exit 0 means the checkout is synchronized
 uv run devkit status                      # report: lists every installed-state problem when the check fails
-uv run devkit list                        # bundles, their selection state and presets
+uv run devkit status --bundles            # bundles, their selection state and presets
 ```
 
 - When the user asked for an upgrade, follow the upgrade commands in
   [Installation Guide, step 3](../INSTALL_GUIDE.md#step-3-package-sources), including its note on removing the
   MCP requirement, `[mcp]` table and `devkit` server entry an earlier version set up.
-- Bundle recommendations still apply: compare `devkit list` against
+- Bundle recommendations still apply: compare `devkit status --bundles` against
   [Bundle Recommendations](bundle-recommendations.md) and offer the missing ones.
 
 ### Adaptive development entry

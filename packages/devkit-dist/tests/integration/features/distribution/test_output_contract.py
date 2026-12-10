@@ -90,7 +90,7 @@ def test_add_unknown_preset_names_each_add_command(installed: list[InstalledBund
     advisory = error["advisory"]
     assert error["code"] == "SELECTION_INVALID"
     assert advisory["target_files"] == ["SELECTIONS"]
-    assert advisory["fix"] == "uv run devkit list"
+    assert advisory["fix"] == "uv run devkit status --bundles"
     assert advisory["details"] == [f"uv run devkit add team:{name}" for name in ("all", "guidance", "recovery")]
 
 
@@ -110,7 +110,7 @@ def test_add_uninstalled_bundle_targets_the_selector(installed: list[InstalledBu
     error = _error(_invoke("add", "ghost", "--format", "json", "-w", str(root)))
     assert error["message"] == "bundle is not installed: ghost"
     assert error["advisory"]["target_files"] == ["SELECTIONS"]
-    assert error["advisory"]["fix"] == "uv run devkit list"
+    assert error["advisory"]["fix"] == "uv run devkit status --bundles"
 
 
 def test_selected_bundle_not_installed_names_it(installed: list[InstalledBundle], root: Path) -> None:
@@ -158,7 +158,7 @@ def test_playbook_get_malformed_selector_fix_is_runnable(installed: list[Install
     _synced(root, installed)
     error = _error(_invoke("playbook", "get", "Team", "-w", str(root)))
     assert error["code"] == "ARGUMENT_INVALID"
-    assert error["advisory"]["fix"] == "uv run devkit list"
+    assert error["advisory"]["fix"] == "uv run devkit status --bundles"
 
 
 def test_playbook_get_unknown_targets_the_selector(installed: list[InstalledBundle], root: Path) -> None:
@@ -178,7 +178,7 @@ def test_get_context_of_an_installed_unselected_bundle_names_add(
     assert error["advisory"]["fix"] == "uv run devkit add extra"
     assert error["advisory"]["target_files"] == ["BUNDLE_NAME"]
     unknown = _error(_invoke("get-context", "nosuch", "-w", str(root)))
-    assert unknown["advisory"]["fix"] == "uv run devkit list"
+    assert unknown["advisory"]["fix"] == "uv run devkit status --bundles"
     assert unknown["advisory"]["target_files"] == ["BUNDLE_NAME"]
 
 

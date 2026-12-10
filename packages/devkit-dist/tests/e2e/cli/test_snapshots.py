@@ -183,7 +183,7 @@ def test_built_wrapper_fresh_clone_refresh_reinstall_and_rule_execution(tmp_path
 
     # Global provider ambiguity remains an error, even for the subset a consumer selects.
     run("uv", "pip", "install", "--python", python, "--no-deps", "--editable", str(source))
-    duplicate = json.loads(installed("list", code=2))
+    duplicate = json.loads(installed("status", "--bundles", code=2))
     assert duplicate["error"]["code"] == "BUNDLE_PACKAGE_INVALID"
     run("uv", "pip", "uninstall", "--python", python, "private-content")
 

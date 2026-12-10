@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from devkit_dist.base.errors import ConfigError
+from devkit_dist.features.project.models.deprecation import DEPRECATED_TABLES
 from devkit_dist.features.project.models.development import development_approach
 from devkit_dist.features.project.models.settings import PLAYBOOK_KEYS, SLUG, playbook_value
 from devkit_dist.features.project.repositories.project import read_toml
@@ -18,10 +19,9 @@ from devkit_dist.features.project.repositories.receipt import CONFIG_PATH
 
 LOCAL_CONFIG_PATH = ".devkit/config.local.toml"
 # The runtime tables both files may set: (table, its only key, the default, the value's type).
-RUNTIME_TABLES: tuple[tuple[str, str, object, type], ...] = (
-    ("presentation", "language", "auto", str),
-    ("shared", "adapter", "local", str),
-)
+RUNTIME_TABLES: tuple[tuple[str, str, object, type], ...] = (("presentation", "language", "auto", str),)
+# The deprecated tables the local overlay also accepts unread: ``[shared]`` was its only one.
+LOCAL_DEPRECATED_TABLES = ("shared",)
 
 
 class LocalKeyForbiddenError(ConfigError):
@@ -48,8 +48,6 @@ def validate_runtime_tables(data: dict[str, Any], path: Path | str) -> None:
         setting = value.get(key, default)
         if type(setting) is not expected:
             raise _invalid(path, f"{table}.{key}: invalid value {setting!r}")
-        if table == "shared" and (not isinstance(setting, str) or not SLUG.fullmatch(setting)):
-            raise _invalid(path, "shared.adapter: expected a lowercase adapter ID")
 
 
 def read_local_config(root: Path) -> dict[str, Any]:
@@ -58,7 +56,7 @@ def read_local_config(root: Path) -> dict[str, Any]:
     if file.is_symlink() or (file.exists() and not stat.S_ISREG(file.stat().st_mode)):
         raise _invalid(path, "config must be a regular file, not a symlink")
     data = read_toml(file, path) or {}
-    unknown = set(data) - {"schema", "presentation", "playbooks", "bundles", "shared"}
+    unknown = set(data) - {"schema", "presentation", "playbooks", "bundles", *LOCAL_DEPRECATED_TABLES}
     if unknown:
         raise LocalKeyForbiddenError(f"{path}: forbidden keys: {sorted(unknown)}", target_files=[str(path)])
     if "schema" in data and (type(data["schema"]) is not int or data["schema"] != 1):
@@ -103,6 +101,10 @@ def merge_config(shared: dict[str, Any], local: dict[str, Any], *, path: Path | 
     return merged
 
 
+def _without_deprecated(data: dict[str, Any]) -> dict[str, Any]:
+    return {key: value for key, value in data.items() if key not in DEPRECATED_TABLES}
+
+
 def read_shared_config(root: Path, *, check: Callable[[dict[str, Any]], None] | None = None) -> dict[str, Any] | None:
     """``.devkit/config.toml`` of ``root``, ``None`` when it does not exist.
 
@@ -134,9 +136,13 @@ def read_effective_config(root: Path, *, local: bool = True) -> EffectiveConfig:
 
 
 def effective_config(root: Path, shared: dict[str, Any], *, local: bool = True) -> EffectiveConfig:
-    """``read_effective_config`` over ``shared``, the configuration ``read_shared_config`` already read and checked."""
+    """``read_effective_config`` over ``shared``, the configuration ``read_shared_config`` already read and checked.
+
+    The ``DEPRECATED_TABLES`` of either file are left out of the values and the sources: they are never read.
+    """
     development = development_approach(shared)
-    overlay = read_local_config(root) if local else {}
+    shared = _without_deprecated(shared)
+    overlay = _without_deprecated(read_local_config(root) if local else {})
     values = merge_config(shared, overlay, path=LOCAL_CONFIG_PATH)
     sources: dict[str, str] = {}
 

@@ -90,6 +90,7 @@ from devkit_dist.features.distribution.services.installation.workspace import (
 )
 from devkit_dist.features.distribution.services.subagents import validate_role_overrides
 from devkit_dist.features.host import CodexAdapter
+from devkit_dist.features.project import deprecated_table_notices
 from devkit_dist.features.project.repositories.local_config import LOCAL_CONFIG_PATH
 from devkit_dist.features.project.repositories.project import git_toplevel, require_devkit_root
 from devkit_dist.features.project.repositories.receipt import (
@@ -1085,6 +1086,7 @@ def commit_locked(
     conflicts = _Conflicts()
     notices = unusable_notices(installed, selection.presets)
     notices.extend(language_notices(root))
+    notices.extend(deprecated_table_notices(root))
     deployed = read_deployed(root)
     plan_host_hooks(root, previous.host_hooks if previous else (), inventory.host_hooks, changes, actions)
     notices.extend(_plan_managed_files(root, old_files, deployed, effective.files, changes, actions, conflicts))

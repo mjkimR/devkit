@@ -164,11 +164,11 @@ def test_every_json_command_prints_one_object(item: InstalledBundle, target: Pat
     update_config(target, presets={"team": ["all"]}, agents=[])
     assert _invoke("sync", "-w", str(target)).exit_code == 0
     for args in (
-        ("list",),
+        ("status", "--bundles"),
         ("status",),
         ("override", "list"),
         ("get-context", "team"),
-        ("recover",),
+        ("sync", "--recover", "--format", "json"),
         ("config", "show"),
     ):
         result = _invoke(*args, "-w", str(target))

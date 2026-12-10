@@ -1,0 +1,37 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T02:29:32.104335Z'
+status: completed
+summary: 'Development turn to the final change report: specify, one four-leaf wave (T-01 dist CLI and config, T-02 maintenance history deletion, T-03 guidance and guides, T-04 Living Spec), code review (3 P3 fixed), reconcile review (1 P3 fixed, 1 waived), feedback sweep (FB-wave-exit-check-ci-misses-uncommitted-leaf-edits), final report. Sync output: .devkit/installation.json. Outside-scope edits needed: none blocking; the devkit rules context command still ships while packages/devkit/README.md no longer names it (sibling unit).'
+findings: []
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected mode=full 7918 passed; just test-dist 1373 passed
+  lint: PASS just lint-check; just check; devkit rules check 0 errors; devkit sync --check OK
+diff_scope:
+  base: ''
+  head: b80833f88a50644383573f6b76ca112015795615
+scope_extensions:
+- path: README.md
+  task: 1
+  reason: the quick start restates the removed `devkit list` command that AC-06 replaces with `devkit status --bundles`
+  requirements:
+  - AC-06
+- path: packages/devkit/tests/integration/package/test_agent_output_contract.py
+  task: 1
+  reason: its read-only command list runs the `devkit host status` command that AC-05 removes
+  requirements:
+  - AC-05
+- path: packages/devkit/tests/integration/bundles/harness/test_bundle.py
+  task: 1
+  reason: its fresh-sync test reads the bundle listing through `devkit list`, which AC-06 replaces with `devkit status --bundles`
+  requirements:
+  - AC-06
+- path: docs/capabilities/distribution/CAP-DIST-workspace-ownership.md
+  task: 4
+  reason: its reserved harness tables restate the `[maintenance]` reservation of CAP-DIST-sync-and-transactions that AC-09 removes
+  requirements:
+  - AC-09
+activity_effort: medium

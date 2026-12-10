@@ -319,7 +319,10 @@ def test_cli_sync_deploys_the_shipped_builtins(target: Path) -> None:
     _run("sync", "--workspace-root", str(target))
     expected = _default_selection()
     assert _selection(target) == expected  # devkit-starter, when installed, is not auto-selected
-    listed = {item["bundle"]: item for item in json.loads(_run("list", "--workspace-root", str(target)))["installed"]}
+    listed = {
+        item["bundle"]: item
+        for item in json.loads(_run("status", "--bundles", "--workspace-root", str(target)))["installed"]
+    }
     assert listed["devkit"]["builtin"] and listed["devkit"]["auto_select"] and listed["devkit"]["selected"] == ["core"]
     assert listed["advisory"]["builtin"] and not listed["advisory"]["opted_out"]
     if "starter" in listed:
@@ -337,7 +340,10 @@ def test_cli_remove_persists_false_and_add_clears_it(target: Path) -> None:
     _run("remove", "advisory", "--workspace-root", str(target))
     assert _config(target)["presets"] == {"advisory": False}
     assert _selection(target) == without_advisory
-    listed = {item["bundle"]: item for item in json.loads(_run("list", "--workspace-root", str(target)))["installed"]}
+    listed = {
+        item["bundle"]: item
+        for item in json.loads(_run("status", "--bundles", "--workspace-root", str(target)))["installed"]
+    }
     assert listed["advisory"]["opted_out"] and listed["advisory"]["selected"] is None
     assert json.loads(_run("status", "--workspace-root", str(target)))["opted_out"] == ["advisory"]
     _run("sync", "--workspace-root", str(target))
