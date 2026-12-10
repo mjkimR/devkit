@@ -83,7 +83,7 @@ formats are DESIGN-adaptive-extension-schema.
   step 8.
 - **9a.** The record misses a kernel or domain heading or its `Source:` line, or names a non-hexadecimal value such as
   `HEAD` or a branch on it: the system fails with
-  `ADAPTIVE_CONTEXT_INVALID` naming the template headings; the coordinator completes the record and resumes at step 9.
+  `ADAPTIVE_CONTEXT_INVALID` naming the template headings, or for a non-hexadecimal value the commit to record; the coordinator completes the record and resumes at step 9.
 - **9b.** Work after the recorded `Source:` commit changed other paths, or the commit ID resolves to no commit or is no
   ancestor of HEAD: the
   system warns `ADAPTIVE_CONTEXT_STALE` naming the commit to record; the coordinator updates the `Source:` line and

@@ -110,6 +110,8 @@ hexadecimal commit ID of at least 7 digits (abbreviated or full; `HEAD` or a bra
 headings, in order, are `Goal and intended usage`, `Retained decisions and current choices`, `Documents`, `Run and
 verify`, `In flight`, `Open questions and limitations` and `Next useful action`; `extensions show` lists the extension
 headings.
+In JSON, `stale` is `null` when staleness was not evaluated, and `commit` is the commit to record whenever the
+result names one (stale, or a non-hexadecimal `Source:` value) and `null` otherwise.
 
 ### Exit codes
 
@@ -141,7 +143,7 @@ types and defaults are in DESIGN-adaptive-extension-schema.
 | `ADAPTIVE_BOUNDARY_RECORD_INVALID` | warning | A boundary record cannot be parsed; the command continues with the others | Record the task again with `boundary snapshot --replace`, or remove it with `boundary clear` |
 | `ADAPTIVE_SCOPE_OVERLAP` | finding, exit `1` | `boundary check`: two recorded scopes overlap | Narrow one scope with `boundary snapshot --replace`, or sequence the tasks |
 | `ADAPTIVE_BOUNDARY_VIOLATION` | finding, exit `1`; warning from `plan --task` | `boundary audit` found at least one finding; `plan --task` found a HEAD that does not descend from the recorded HEAD, so committed paths are not included | Return the task for a bounded repair that reverts the named change, or record a wider scope first; for the `plan` warning, run `boundary audit --task <id>` |
-| `ADAPTIVE_CONTEXT_INVALID` | finding, exit `1` | `context check`: the record, a kernel or extension heading, or the `Source:` line is missing, or the `Source:` value is not a hexadecimal commit ID | Restore the headings and `Source:` line from the adaptive-dev current-context template; write the landed commit's ID on the `Source:` line |
+| `ADAPTIVE_CONTEXT_INVALID` | finding, exit `1` | `context check`: the record, a kernel or extension heading, or the `Source:` line is missing, or the `Source:` value is not a hexadecimal commit ID | Restore the headings and `Source:` line from the adaptive-dev current-context template; for a non-hexadecimal `Source:` value, record the commit the fix and the JSON `commit` field name |
 | `ADAPTIVE_CONTEXT_STALE` | warning | `context check`: a commit after `Source` changed a path other than the record, or the hexadecimal `Source` resolves to no commit or is not an ancestor of HEAD | Update the current context and record the landed commit the fix names on its `Source:` line |
 
 Codes of other packages pass through unchanged, among them `ARGUMENT_INVALID` and `GIT_FAILED`.

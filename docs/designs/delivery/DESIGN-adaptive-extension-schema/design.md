@@ -148,7 +148,7 @@ src/engine/physics.gd
 | --- | --- |
 | Location | `<git-common-dir>/devkit-adaptive/boundary/<task>.json`, shared by every worktree of the repository |
 | Identity | The task ID; one record per task |
-| Encoding | UTF-8 JSON object, written to a temporary file in the same directory and moved into place with `os.replace` |
+| Encoding | JSON object in ASCII (non-ASCII characters as `\u` escapes, a path that is not valid UTF-8 as its surrogate-escaped form, read back unchanged), written to a temporary file in the same directory and moved into place with `os.replace` |
 | Lifetime | Written by `boundary snapshot`, replaced by `snapshot --replace`, removed by `boundary clear`; never tracked |
 
 | Field | Type | Meaning |
@@ -164,7 +164,7 @@ src/engine/physics.gd
 
 ```json
 {"schema": 1, "task": "engine-physics", "worktree": "/work/game-wt-physics",
- "head": "1111111111111111111111111111111111111111", "scope": ["src/engine/"], "commit": true,
+ "head": "1111111111111111111111111111111111111111", "scope": ["src/engine"], "commit": true,
  "dirty_at_assign": {"notes.txt": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"},
  "recorded_at": "2026-12-10T09:00:00Z"}
 ```

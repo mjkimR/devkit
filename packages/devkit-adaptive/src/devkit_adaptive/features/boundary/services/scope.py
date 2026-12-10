@@ -36,12 +36,24 @@ def normalize(root: Path, values: Sequence[str]) -> list[str]:
             raise ArgumentError(f"scope must be a literal path inside the worktree: {value!r}", fix=fix)
         # Lexical: ``.`` and ``..`` collapse but no link is followed, so the entry stays the literal prefix.
         path = Path(posixpath.normpath((root / value).as_posix()))
-        if not path.is_relative_to(root):
+        base = _worktree_alias(root, path)
+        if base is None:
             raise ArgumentError(f"scope must be a literal path inside the worktree: {value!r}", fix=fix)
-        entry = path.relative_to(root).as_posix()
+        entry = path.relative_to(base).as_posix()
         if entry not in result:
             result.append(entry)
     return result
+
+
+def _worktree_alias(root: Path, path: Path) -> Path | None:
+    """The ancestor of ``path`` (itself included) that is ``root``, or that resolves to ``root`` when an absolute value
+    names the worktree through a symbolic link alias; only that root part is resolved, never the entry below it."""
+    if path.is_relative_to(root):
+        return root
+    for ancestor in (path, *path.parents):
+        if ancestor.exists() and ancestor.resolve() == root:
+            return ancestor
+    return None
 
 
 def covered(scope: Iterable[str], path: str) -> bool:

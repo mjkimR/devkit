@@ -104,7 +104,8 @@ batch, gate and landing tiers whose inputs `plan` lists. Installation without de
 16. **Context check**: `devkit adaptive context check` MUST fail with `ADAPTIVE_CONTEXT_INVALID` on a missing record,
     a missing H1 title, a missing `Source:` line as the first non-blank line after the title, a `Source:` value that
     is not a hexadecimal commit ID (at least 7 digits, abbreviated or full, so `HEAD` or a branch name is invalid) or a missing kernel or
-    extension H2 heading, with a fix naming the template headings.
+    extension H2 heading, with a fix naming the template headings, or for a non-hexadecimal `Source:` value the
+    commit to record.
 17. **Context staleness**: WHEN a commit in `Source..HEAD` changes a path other than the record, or the hexadecimal
     `Source` resolves to no commit or is not an ancestor of HEAD, `context check` MUST report the warning `ADAPTIVE_CONTEXT_STALE` whose
     fix names the landed commit to record.

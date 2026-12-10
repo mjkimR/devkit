@@ -82,3 +82,14 @@ def test_normalize_keeps_a_symlink_as_its_literal_prefix(tmp_path: Path):
     assert normalize(root, ["docs/link", "docs/link/../link/", "out"]) == ["docs/link", "out"]
     with pytest.raises(ArgumentError):
         normalize(root, ["src/../../x"])
+
+
+def test_normalize_accepts_an_absolute_value_through_a_root_alias(tmp_path: Path):
+    root = tmp_path / "real"
+    (root / "src").mkdir(parents=True)
+    alias = tmp_path / "alias"
+    alias.symlink_to(root)
+    resolved = root.resolve()
+    assert normalize(resolved, [str(alias / "src"), str(alias / "src" / "new")]) == ["src", "src/new"]
+    with pytest.raises(ArgumentError):
+        normalize(resolved, [str(alias / ".." / "elsewhere")])

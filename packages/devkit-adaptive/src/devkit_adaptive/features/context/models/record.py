@@ -35,7 +35,9 @@ class Staleness:
 @dataclass(frozen=True)
 class ContextCheck:
     """The result of ``context check``: ``errors`` are ``ADAPTIVE_CONTEXT_INVALID`` (or extension refusal) findings,
-    ``notices`` the ``ADAPTIVE_CONTEXT_STALE`` warning; ``stale`` is ``None`` when staleness was not evaluated."""
+    ``notices`` the ``ADAPTIVE_CONTEXT_STALE`` warning; ``stale`` is ``None`` when staleness was not evaluated;
+    ``commit`` is the commit to record whenever the result names one (stale, or a non-hexadecimal ``Source``) and
+    ``None`` otherwise."""
 
     path: str
     source: str | None
