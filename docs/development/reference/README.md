@@ -25,4 +25,4 @@ distribution that ships the module (`ARCH-05-1-containers`).
 | `devkit_spec` | `devkit-spec` | [devkit-spec README](../../../packages/devkit-spec/README.md) | `CAP-HARN-command-mount`, `CAP-DLV-delivery-workflows` |
 | `devkit_viewer` | `devkit-viewer` | [Viewer](viewer.md) | `CAP-VIEW-repository-viewer` |
 
-- [Adaptive assignments](adaptive.md): record authority, resume outstanding work and verify returns.
+- [Adaptive kernel commands](adaptive.md): resolve extensions, plan tier checks and document targets, record and audit task boundaries, and check the current context.

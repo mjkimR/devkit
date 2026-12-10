@@ -1,0 +1,113 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T12:52:06.250656Z'
+status: completed
+summary: 'closes reconcile-check-03; self-verification by the worker under review-loop section 2: no Living Spec text changed after ae6f5c433, only a test was added; round-2 #13 (P1), #14, #15 are resolved as round 3 verified (reconcile-check-03 recorded them as open in error); #5 stays waived; the round-3 P3 is invalid with counter-evidence (Workspace.exists gate, test passes with and without the change)'
+findings:
+- issue: 'CAP-DLV-adaptive-kernel rule 4 says a path argv[0] resolves only as an executable file, but a mapped bundle: argv[0] resolves when the file exists; the reference says a missing bundle: file is COMMAND_UNRESOLVED while it is EXTENSION_INVALID'
+  evidence: 'docs/capabilities/delivery/CAP-DLV-adaptive-kernel.md:64 (lens: formal, contracts); docs/development/reference/adaptive.md:33, :139 (lens: contracts)'
+  failure_condition: 'A bundle: argv[0] names a non-executable file and extensions check --resolve-commands runs'
+  suggested_action: 'State the bundle: argv[0] case in rule 4 and the code table; align the reference to argv[0]-only resolution and EXTENSION_INVALID for a missing bundle: file'
+  resolution: resolved
+  severity: P1
+- issue: The reference lists ADAPTIVE_BOUNDARY_RECORD_INVALID only as a warning and its ADAPTIVE_EXTENSION_INVALID row omits items the capability lists
+  evidence: 'docs/development/reference/adaptive.md:143 (lens: contracts); docs/development/reference/adaptive.md:137 (lens: formal)'
+  failure_condition: An agent predicts the exit code of boundary audit on its own corrupt record or the invalid items from the reference
+  suggested_action: Align both rows with the CAP-DLV-adaptive-kernel code table
+  resolution: resolved
+  severity: P2
+- issue: The reference --bundle row says plan and context check need no project under --bundle
+  evidence: 'docs/development/reference/adaptive.md:32 (lens: contracts)'
+  failure_condition: A bundle author runs context check --bundle or plan --bundle --base outside a repository
+  suggested_action: Narrow the row to CAP rule 5
+  resolution: resolved
+  severity: P2
+- issue: The DESIGN changed-path file content row is imprecise for --task
+  evidence: 'docs/designs/delivery/DESIGN-adaptive-extension-schema/design.md:137 (lens: contracts, formal)'
+  failure_condition: A check script expects every uncommitted path or committed paths after a rebase in the task file
+  suggested_action: Split the row into --base and --task and state the three --task differences
+  resolution: resolved
+  severity: P2
+- issue: CAP-HARN-agent-guidance cites adaptive-dev's builder role, which this change deleted, and is not a reconcile target
+  evidence: 'docs/capabilities/harness/CAP-HARN-agent-guidance.md:201 (lens: formal)'
+  failure_condition: An author follows the example to find adaptive-dev's commit-authorized role
+  suggested_action: Replace the example with the kernel implementer role or drop it; add the file as a target
+  resolution: waived
+  waiver: Illustrative such-as example restating the authoring bundle asset skill-authoring roles.md and its test; editing another bundle's asset is outside this unit's write authority; the normative SHOULD stays correct; reported to the Host as a follow-up in reconcile.md
+  severity: P2
+- issue: DESIGN-adaptive-extension-schema is cited without backticks, so refs --direction in misses its dependents
+  evidence: 'docs/capabilities/delivery/CAP-DLV-adaptive-kernel.md:27 (lens: contracts)'
+  failure_condition: A later design change runs refs --direction in and misses the capability and the use case
+  suggested_action: Backtick each citation
+  resolution: resolved
+  severity: P3
+- issue: CAP-DLV-adaptive-kernel rule 18 says state lives only under the common Git directory, but plan --tier batch refreshes the ignored devkit-docs parse memo
+  evidence: 'docs/capabilities/delivery/CAP-DLV-adaptive-kernel.md:112 (lens: contracts)'
+  failure_condition: A reader relies on no write outside the common Git directory
+  suggested_action: Exempt the ignored devkit-docs parse memo in rule 18
+  resolution: resolved
+  severity: P3
+- issue: The reference library note says ExtensionsRefused includes unresolved commands
+  evidence: 'docs/development/reference/adaptive.md:155 (lens: contracts)'
+  failure_condition: A library caller expects ResolveExtensionsUseCase to refuse on an unresolvable argv[0]
+  suggested_action: Drop unresolved command from the note or name CheckExtensionsUseCase
+  resolution: resolved
+  severity: P3
+- issue: reconcile.md says the superseded 2026-11 ADRs carry Superseded in part lines, but three became status superseded
+  evidence: 'specs/2026-12/20261210-adaptive-orchestration-kernel/reconcile.md:112 (lens: contracts, formal)'
+  failure_condition: A reader uses the record to learn each ADR's supersession
+  suggested_action: Name the three wholly superseded ADRs separately from the five partial ones
+  resolution: resolved
+  severity: P3
+- issue: ADR-adaptive-dev-distribution re-points a superseded preset clause to kernel-selection as a plain MUST restatement
+  evidence: 'docs/decisions/2026-11/20261110-adaptive-dev-distribution.md:92 (lens: contracts)'
+  failure_condition: A reader follows the arrow and finds a contradicting rule
+  suggested_action: Mark the arrow as superseded by ADR-adaptive-kernel-recast
+  resolution: resolved
+  severity: P3
+- issue: UC-advance-an-idea lists the extension use rule but no step performs extension resolution
+  evidence: 'docs/usecases/delivery/UC-advance-an-idea.md:71 (lens: contracts)'
+  failure_condition: A reader cannot find where the rule acts in the flow
+  suggested_action: Add extension resolution to step 3 or an extension
+  resolution: resolved
+  severity: P3
+- issue: plan and boundary text sentinels and JSON keys are undocumented
+  evidence: 'docs/capabilities/delivery/CAP-DLV-adaptive-kernel.md:131 (lens: formal)'
+  failure_condition: An agent parses plan or boundary output from documentation alone
+  suggested_action: Add sentinel line shapes and JSON keys to the reference sections
+  resolution: resolved
+  severity: P3
+- issue: 'CAP-DLV-adaptive-kernel rule 4 and the COMMAND_UNRESOLVED row say a missing mapped bundle: argv[0] is ADAPTIVE_COMMAND_UNRESOLVED, but locate drops such a check as ADAPTIVE_EXTENSION_INVALID before resolution'
+  evidence: docs/capabilities/delivery/CAP-DLV-adaptive-kernel.md:64-68, :167; packages/devkit-adaptive/src/devkit_adaptive/features/extensions/services/validate.py:47-57
+  failure_condition: 'A bundle: argv[0] names a missing file and extensions check --resolve-commands runs'
+  suggested_action: 'Say a mapped bundle: argv[0] resolves when it exists (need not be executable) and a missing one is ADAPTIVE_EXTENSION_INVALID'
+  resolution: resolved
+  severity: P1
+- issue: The reference cites DESIGN-adaptive-extension-schema without backticks twice
+  evidence: docs/development/reference/adaptive.md:5, :164
+  failure_condition: A refs-based scan misses these citations
+  suggested_action: Backtick both citations
+  resolution: resolved
+  severity: P3
+- issue: reconcile.md deferred-work section opens with the CAP-HARN follow-up but then says No deferred work, and names no tracking owner
+  evidence: specs/2026-12/20261210-adaptive-orchestration-kernel/reconcile.md:141-149
+  failure_condition: A reader cannot find where the follow-up is tracked
+  suggested_action: Say No other deferred work and state that the Host files the follow-up
+  resolution: resolved
+  severity: P3
+- issue: 'Under --bundle, extension path lookup accepts a directory as an existing file, unlike receipt mode, so a directory passes Extension validation and a bundle: argv[0] directory becomes COMMAND_UNRESOLVED instead of EXTENSION_INVALID'
+  evidence: packages/devkit-adaptive/src/devkit_adaptive/features/extensions/repositories/sources.py:156-157; docs/capabilities/delivery/CAP-DLV-adaptive-kernel.md:58-68
+  failure_condition: A bundle author runs extensions check --bundle with an extension path naming a directory
+  suggested_action: Use is_file() in the --bundle locate so both modes agree with rules 3 and 4
+  resolution: waived
+  waiver: 'Invalid: the failure condition does not occur. _Locator.__call__ also requires Workspace.exists, which uses is_file (validate.py:39, sources.py:60-61), so a directory under --bundle is already ADAPTIVE_EXTENSION_INVALID; test_a_directory_is_no_existing_file_under_bundle passes with and without the suggested change, so the code is unchanged'
+  severity: P3
+assumptions:
+- 'edited text and diff agree: d3d53cb5a..ae6f5c433 docs fixes verified by round 3; ae6f5c433..c8777bb18 adds only test_a_directory_is_no_existing_file_under_bundle'
+checks: {}
+diff_scope:
+  base: 917cb03bda439f59523b65c20fff33c62f995038
+  head: c8777bb184cc29e626aa3de849a696aacb96ea51
+activity_effort: high

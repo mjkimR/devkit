@@ -109,6 +109,7 @@ public_modules = [
     "devkit_docs.features.documents.services.handoff",
     "devkit_docs.features.documents.services.namespaces",
     "devkit_docs.features.documents.services.rewrite",
+    "devkit_docs.features.documents.usecases.owners",
     "devkit_docs.features.governance.services.entrypoint_paths",
     "devkit_docs.features.evidence.usecases.area",
     "devkit_docs.features.remarks.usecases.area",
@@ -178,12 +179,15 @@ data_roots = ["bundle"]
 namespace = "devkit_adaptive"
 root = "packages/devkit-adaptive/src/devkit_adaptive"
 kind = "features"
-features = ["assignment"]
-feature_dependencies.assignment = ["devkit_dist.features.project", "devkit_docs.features.documents"]
+features = ["boundary", "context", "extensions", "plan"]
+feature_dependencies.boundary = ["devkit_adaptive.features.extensions", "devkit_dist.features.project"]
+feature_dependencies.context = ["devkit_adaptive.features.extensions", "devkit_dist.features.project"]
+feature_dependencies.extensions = ["devkit_dist.features.project"]
+feature_dependencies.plan = ["devkit_adaptive.features.boundary", "devkit_adaptive.features.extensions", "devkit_dist.features.project", "devkit_docs.features.documents"]
 root_modules = ["cli"]
 data_roots = ["bundles"]
 dependencies = ["devkit_docs", "devkit_dist", "devkit_core", "devkit.advisory"]
-public_modules = ["devkit_adaptive.features.assignment.usecases.listing"]
+public_modules = ["devkit_adaptive.features.boundary.usecases.changes", "devkit_adaptive.features.context.models.headings", "devkit_adaptive.features.extensions.models.schema", "devkit_adaptive.features.extensions.usecases.resolve"]
 
 [[packages]]
 namespace = "devkit_catalog"

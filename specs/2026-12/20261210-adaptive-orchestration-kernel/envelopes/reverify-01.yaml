@@ -1,0 +1,82 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T12:21:34.309032Z'
+status: completed
+review: review-01.yaml
+summary: All 12 review-01 findings fixed in 4779af00b (code fixes with new tests; docs aligned); fixes change error cases and a public use case method, so round 2 reviews them
+findings:
+- issue: devkit docs list --file does not call EntrypointOwnersUseCase; it shares only covers_path and list_order, while AC-16 and CAP-DOCS-document-lookup rule Entrypoint owner query say it calls the same use case
+  evidence: 'packages/devkit-docs/src/devkit_docs/features/documents/usecases/browse.py:458 (lens: contract); packages/devkit-docs/src/devkit_docs/features/documents/usecases/owners.py:50 (lens: drift)'
+  failure_condition: One selection path changes (namespace, historical or status filter) and list --file and plan --tier batch silently select different owners
+  suggested_action: Make the list --file path call EntrypointOwnersUseCase, breaking the circular import by moving the shared selection helpers below both
+  resolution: resolved
+  severity: P2
+- issue: 'context check accepts a symbolic revision on the Source line, so Source: HEAD is never stale'
+  evidence: 'packages/devkit-adaptive/src/devkit_adaptive/features/context/repositories/git.py:27; packages/devkit-adaptive/src/devkit_adaptive/features/context/services/staleness.py:27-38 (lens: edge)'
+  failure_condition: 'The record names Source: HEAD or a branch; Source..HEAD is always empty and ADAPTIVE_CONTEXT_STALE never fires'
+  suggested_action: Require a hexadecimal commit ID on the Source line before resolving it; report anything else as ADAPTIVE_CONTEXT_INVALID; add a test
+  resolution: resolved
+  severity: P2
+- issue: A domain role's file key is accepted and printed but undocumented, and the Host guidance never passes it to the subagent
+  evidence: 'docs/designs/delivery/DESIGN-adaptive-extension-schema/design.md:34; packages/devkit-adaptive/src/devkit_adaptive/features/extensions/models/schema.py:71; packages/devkit-adaptive/src/devkit_adaptive/bundles/adaptive_dev/bundle/skills/adaptive-dev/references/delegation.md:33 (lens: drift)'
+  failure_condition: A domain bundle gives a domain role a role file; validation passes but the Host never names it to the subagent
+  suggested_action: Document the optional domain-role file in the datasheet and tell the Host in delegation.md to name it as the subagent's role file
+  resolution: resolved
+  severity: P2
+- issue: plan --tier batch lists a deleted indexed document as an uncovered path
+  evidence: 'packages/devkit-adaptive/src/devkit_adaptive/features/plan/repositories/documents.py:30 (lens: contract)'
+  failure_condition: A batch deletes an indexed document; the documenter is told to document a path that no longer exists
+  suggested_action: Treat a changed document-file path in a source directory as a document even when absent at HEAD; add a test
+  resolution: resolved
+  severity: P3
+- issue: 'The command reference drifted: --bundle row omits context check, extensions show example prints trailing-slash prefixes, ADAPTIVE_EXTENSION_CONFLICT row omits duplicate gate name'
+  evidence: 'docs/development/reference/adaptive.md:31 (lens: contract); docs/development/reference/adaptive.md:44 (lens: drift)'
+  failure_condition: An agent follows the reference instead of command help
+  suggested_action: Add context check to the --bundle row, print normalized prefixes, add the duplicate gate name to the conflict row
+  resolution: resolved
+  severity: P3
+- issue: ARCH-05-2 adaptive edges and public modules differ from the code and architecture.toml
+  evidence: 'docs/architecture/ARCH-05-2-components.md:85; .devkit/architecture.toml:186 (lens: drift)'
+  failure_condition: A reviewer judges the package boundary from ARCH-05-2 and misreads DocumentIndex use or the public schema module
+  suggested_action: Name DocumentIndex use, the plan to devkit_dist.features.project edge and the extensions.models.schema public module
+  resolution: resolved
+  severity: P3
+- issue: CAP-DLV-adaptive-development kernel text boundary rule points at the wrong test file
+  evidence: 'docs/capabilities/delivery/CAP-DLV-adaptive-development.md:143 (lens: drift)'
+  failure_condition: A reader follows the Test line to find the evidence
+  suggested_action: Point it to packages/devkit-adaptive/tests/integration/bundles/test_adaptive_dev_kernel.py
+  resolution: resolved
+  severity: P3
+- issue: boundary snapshot resolves symlinks in --scope, so the recorded literal scope is the link target
+  evidence: 'packages/devkit-adaptive/src/devkit_adaptive/features/boundary/services/scope.py:36-41 (lens: edge)'
+  failure_condition: A scope entry is a symlink inside the worktree; changes to the named path are flagged outside-scope
+  suggested_action: Normalize lexically against the worktree without resolving links; add a symlink test
+  resolution: resolved
+  severity: P3
+- issue: boundary snapshot crashes with UnicodeEncodeError on a non-UTF-8 dirty path
+  evidence: 'packages/devkit-adaptive/src/devkit_adaptive/features/boundary/repositories/records.py:78 (lens: edge)'
+  failure_condition: On Linux a worktree with a non-UTF-8 dirty file makes snapshot fail with an unhandled exception
+  suggested_action: Store such paths reversibly (JSON with ensure_ascii) or refuse them with an advisory; add a unit test
+  resolution: resolved
+  severity: P3
+- issue: ADAPTIVE_BOUNDARY_RECORD_INVALID for a record whose file name is not a task ID prints a boundary clear fix that argument validation rejects
+  evidence: 'packages/devkit-adaptive/src/devkit_adaptive/features/boundary/repositories/records.py:64-65 (lens: edge)'
+  failure_condition: A record file with an invalid name exists; every run warns and the printed fix exits 2
+  suggested_action: Make the fix name the file to remove for a file-name-invalid record
+  resolution: resolved
+  severity: P3
+- issue: plan --task silently drops committed paths when HEAD no longer descends from the recorded HEAD
+  evidence: 'packages/devkit-adaptive/src/devkit_adaptive/features/boundary/services/audit.py:34; packages/devkit-adaptive/src/devkit_adaptive/features/plan/usecases/plan.py:145-147 (lens: edge)'
+  failure_condition: A task branch is rebased or reset; plan --tier task selects checks only for uncommitted paths with exit 0 and no warning
+  suggested_action: Report a warning in plan --task when the recorded HEAD is not an ancestor
+  resolution: resolved
+  severity: P3
+- issue: The repository-preservation test helper runs a locking git status before reading the index, so it cannot detect an index refresh
+  evidence: 'packages/devkit-adaptive/tests/integration/features/boundary/conftest.py:36-37 (lens: edge)'
+  failure_condition: A kernel status read loses --no-optional-locks and the AC-15 assertion still passes
+  suggested_action: Read index bytes before status and run the helper's status with --no-optional-locks
+  resolution: resolved
+  severity: P3
+checks: {}

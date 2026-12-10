@@ -1,0 +1,83 @@
+# Fixture domain extension of the adaptive-dev kernel. Every schema 1 field is used at least once.
+schema = 1
+
+# Domain roles on this bundle's own subagent assets.
+[[roles]]
+id = "play-critic"
+subagent = "play-critic"
+description = "Plays the current build and reports what a player experiences"
+
+[[roles]]
+id = "build-critic"
+subagent = "build-critic"
+description = "Reviews a milestone build against its paired probes"
+file = "roles/build-critic.md"
+
+# Overlays of kernel roles (bundle role files that only narrow authority).
+[[roles]]
+id = "engine-planner"
+extends = "planner"
+file = "roles/engine-planner.md"
+description = "Engine module and slot rules for planning"
+
+[[roles]]
+id = "engine-implementer"
+extends = "implementer"
+file = "roles/engine-implementer.md"
+
+[[roles]]
+id = "engine-reviewer"
+extends = "reviewer"
+file = "roles/engine-reviewer.md"
+
+[[checks.task]]
+id = "engine-lint"
+argv = ["python3", "bundle:scripts/engine_lint.py"]
+paths = ["src/", "scenes/"]
+timeout = 120
+
+[[checks.task]]
+id = "manual-uid-guard"
+argv = ["python3", "bundle:scripts/uid_guard.py", "--forbid-manual-uid"]
+
+[[checks.batch]]
+id = "headless-smoke"
+argv = ["python3", "bundle:scripts/smoke.py"]
+timeout = 900
+
+[gates.playtest]
+description = "Play-critic lenses at first playable, transitions and release candidate"
+roles = ["play-critic"]
+
+[[gates.playtest.checks]]
+id = "play-probe"
+argv = ["python3", "bundle:scripts/play_probe.py"]
+paths = ["scenes/"]
+
+[gates.milestone]
+description = "Build review with paired probes"
+roles = ["build-critic"]
+
+[boundary]
+hub_only = ["engine.project", "uv.lock"]
+
+[docs]
+ignore = ["assets/"]
+
+[entry]
+read = ["references/phases.md"]
+
+[[entry.routes]]
+when = "observation work"
+read = "references/play-evidence.md"
+
+[[entry.routes]]
+when = "milestone build review"
+read = "references/build-evidence.md"
+
+[[entry.routes]]
+when = "frame re-examination"
+skill = "frame-review"
+
+[current_context]
+headings = ["Play evidence index", "Pilot branches"]

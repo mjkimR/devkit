@@ -1,0 +1,37 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T12:57:43.783775Z'
+status: completed
+summary: 'Resumed after worker-01: landed the user-staged removal of obsolete adaptive-dev assets (T-08) and recorded wave 2 green (resolution-01 corrects worker-01: emergency commit 299d41f63 did not use --no-verify); wave 3 T-11 and T-12 green; code review 2 rounds and reconcile 3 rounds plus a self-verified closure at high, all findings resolved or waived with reasons; spec completed, feedback swept (FB-builder-role-example-after-kernel-recast, FB-smoke-foundation-stage-contract-marker), final report recorded; integration left to the Host. sync output: none.'
+findings: []
+checks:
+  sync_start: PASS exit=0
+  lint: PASS just lint-check
+  types: PASS just check
+  tests: PASS just test-affected full 8191 passed 4 skipped
+  e2e: PASS just test-e2e adaptive 4 passed
+  rules: PASS devkit rules check
+  sync: PASS devkit sync --check
+  diff: PASS git diff --check
+  smoke: FAIL pre-existing foundation-only stage contract marker, unchanged from main
+diff_scope:
+  base: ''
+  head: 7e666ccabe64af4d9539f4b6309ad5b33aef6716
+scope_extensions:
+- path: packages/devkit-adaptive/src/devkit_adaptive/features/__init__.py
+  task: 4
+  reason: its package docstring names the removed assignment feature
+  requirements:
+  - AC-10
+  - AC-11
+  - AC-12
+  - AC-13
+  - AC-15
+- path: docs/development/reference/README.md
+  task: 6
+  reason: its index line restates the removed devkit adaptive assignment command group
+  requirements:
+  - AC-20
+activity_effort: high

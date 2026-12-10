@@ -1,18 +1,30 @@
-# Current facts, resume and voluntary adoption
+# Current context, resume and voluntary adoption
 
-1. Before resuming, read project-owned `.devkit/adaptive-dev.md` if it exists and check its next action against the current files and source/artifact identity.
-2. If it is absent or stale, recover current facts from the implementation, run instructions and the user, not by reconstructing discarded experiments or the conversation.
-3. Create or update it from `.devkit/managed/adaptive-dev/templates/current-context.md` (read it, never execute it): fill each template section, never overwrite existing project content wholesale, and record references instead of secrets or PII.
-4. Remove superseded choices and experiments that no longer inform the product; keep an uncertainty, research-note link, surviving alternative or reopening condition while it informs the next decision. Link a retained research material by its `MAT-<slug>` ID, never a copy.
-5. Before pausing or handing off, the Host updates changed resume facts even when checks fail (source identity, retained commits, dirty/unmerged worktrees, active ownership, failed checks, next recovery action) and collects or stops children, preserving their results before cleanup.
-6. While a failed approach affects the next action, keep its reason, source identity, owner, surviving hypothesis, retry condition and next recovery action; recheck them on resume.
-7. On an explicit SDD adoption request, explain preparing the spec package/assets while the effective approach stays adaptive-dev. Once the `sdd-baseline` playbook in `spec:core` is available and invoked or confirmed, route the retained current facts to it; it owns readiness, exact activation effects and recovery.
-8. Never activate SDD from this skill, infer graduation from size, time or experiment count, or reconstruct earlier delivery records; existing documents, context or the spec package are no activation decision.
+Project-owned `.devkit/adaptive-dev.md` is the current context. Only the Host writes it; roles return evidence or drafts for it.
 
-On resume, run `uv run devkit adaptive assignment list` beside reading current context.
-In a new context every `open` assignment is interrupted; no earlier agent still runs.
-For each ID inspect `worktree_state`, `commits`, `dirty` and `attention`, read its goal, stop condition, commit grant, governing documents and checks from its item in `uv run devkit adaptive assignment list --format json`, then record a return from retained state with `uv run devkit adaptive assignment verify <id> --status <status>` (only while its worktree is present), dispatch it again or close it as abandoned.
-Before pausing, name outstanding assignment IDs and next recovery actions in current context; the ledger holds their scope, base and checks.
-An ID absent from the ledger is stale context.
+## When to write
 
-Fill Documents as the template states; use `documents.md` for maintenance.
+Update it when a batch is complete (before it lands, as batch tier step 4 in `tiers.md`), before pausing or handing off, and at a failure checkpoint, even when checks fail.
+
+## Form
+
+1. Create or update it from `.devkit/managed/adaptive-dev/templates/current-context.md` (read it, never execute it); never overwrite existing project content wholesale, and record references instead of secrets or PII.
+2. Keep the H1 title, then a `Source: <commit>` line naming the last work commit the record describes by its hexadecimal commit ID of at least 7 digits, never `HEAD` or a branch name; commit the record after that commit.
+3. Keep the kernel headings in this order: `Goal and intended usage`, `Retained decisions and current choices`, `Documents`, `Run and verify`, `In flight`, `Open questions and limitations`, `Next useful action`; then append the extension headings `uv run devkit adaptive extensions show` lists.
+4. In `In flight`, keep the source identity, dirty or unmerged results, active ownership by task ID and the next recovery action of each; cross-check them with `uv run devkit adaptive boundary list`, which lists every recorded task with its scope, worktree, HEAD and dirty state.
+5. Fill `Documents` as the template states; use `documents.md` for maintenance.
+6. Remove superseded choices and experiments that no longer inform the product; keep an uncertainty, research-note link, surviving alternative or reopening condition while it informs the next decision. Link a retained research material by its `MAT-<slug>` ID, never a copy.
+7. While a failed approach affects the next action, keep its reason, source identity, owner, surviving hypothesis, retry condition and next recovery action; recheck them on resume.
+8. Run `uv run devkit adaptive context check` after writing; fix every `ADAPTIVE_CONTEXT_INVALID` finding until it passes.
+
+## Resume
+
+1. Read `.devkit/adaptive-dev.md` if it exists and run `uv run devkit adaptive context check`. Treat an `ADAPTIVE_CONTEXT_STALE` warning as a hint that the record trails the code: check its facts against the current files and source identity, never act on it as current state.
+2. Run `uv run devkit adaptive boundary list`. In a new agent context every recorded task is interrupted; no earlier role still runs. For each task, inspect its worktree, HEAD and dirty state, then run the task tier on its retained result, dispatch it again or drop it, and run `boundary clear` when it joins the batch or is dropped.
+3. A task named in `In flight` but absent from `boundary list` is stale context; a recorded task absent from `In flight` is a fact the record missed.
+4. If the record is absent or stale, recover current facts from the implementation, run instructions and the user, not by reconstructing discarded experiments or the conversation.
+
+## Voluntary SDD adoption
+
+1. On an explicit SDD adoption request, explain preparing the spec package and assets while the effective approach stays adaptive-dev. Once the `sdd-baseline` playbook in `spec:core` is available and invoked or confirmed, route the retained current facts to it; it owns readiness, exact activation effects and recovery.
+2. Never activate SDD from this skill, infer graduation from size, time or experiment count, or reconstruct earlier delivery records; existing documents, context or the spec package are no activation decision.

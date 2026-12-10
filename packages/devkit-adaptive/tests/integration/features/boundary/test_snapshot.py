@@ -1,0 +1,105 @@
+"""AC-10: boundary snapshot records, refusals and repository preservation."""
+
+from __future__ import annotations
+
+import json
+
+import pytest
+
+from .conftest import git, records_dir, repository_state, sha256
+
+
+@pytest.mark.contract(
+    "CAP-DLV-adaptive-kernel#boundary-snapshot",
+    "CAP-DLV-adaptive-kernel#repository-preservation",
+    "CAP-DLV-adaptive-kernel#literal-scope",
+)
+def test_snapshot_records_the_worktree_boundary(repo, linked, run):
+    (linked / "notes.txt").write_text("dirty\n")
+    (linked / "untracked.txt").write_text("new\n")
+    (linked / "top.txt").unlink()
+    git(linked, "add", "-N", "untracked.txt")
+    before = repository_state(repo, linked)
+
+    document = run(
+        "snapshot",
+        "--task",
+        "engine",
+        "--scope",
+        "src/",
+        "--scope",
+        "src/a",
+        "--scope",
+        "src",
+        "--commit",
+        "--worktree",
+        str(linked),
+    ).document
+
+    assert repository_state(repo, linked) == before
+    record = json.loads((records_dir(repo) / "engine.json").read_text())
+    assert document["boundary"] == record
+    assert set(record) == {"schema", "task", "worktree", "head", "scope", "commit", "dirty_at_assign", "recorded_at"}
+    assert record["schema"] == 1
+    assert record["task"] == "engine"
+    assert record["worktree"] == str(linked)
+    assert record["head"] == git(linked, "rev-parse", "HEAD")
+    assert record["scope"] == ["src", "src/a"]
+    assert record["commit"] is True
+    assert record["dirty_at_assign"] == {
+        "notes.txt": sha256("dirty\n"),
+        "top.txt": None,
+        "untracked.txt": sha256("new\n"),
+    }
+    assert record["recorded_at"].endswith("Z")
+    # Shared by every worktree: the main worktree sees the same record directory.
+    assert records_dir(linked) == records_dir(repo)
+    assert [path.name for path in records_dir(repo).iterdir()] == ["engine.json"]
+
+
+def test_snapshot_text_line_and_default_worktree(repo, run):
+    out = run("snapshot", "--task", "t1", "--scope", ".", text=True).stdout
+    head = git(repo, "rev-parse", "HEAD")
+    assert out.splitlines() == [f"[BOUNDARY: t1 scope=. worktree={repo} head={head} commit=no dirty_at_assign=0]"]
+
+
+@pytest.mark.contract("CAP-DLV-adaptive-kernel#boundary-snapshot")
+def test_second_snapshot_needs_replace(repo, run):
+    run("snapshot", "--task", "t1", "--scope", "src")
+    path = records_dir(repo) / "t1.json"
+    before = path.read_bytes()
+    assert run("snapshot", "--task", "t1", "--scope", "top.txt", expected=1).codes() == ["ADAPTIVE_BOUNDARY_EXISTS"]
+    assert path.read_bytes() == before
+    assert run("snapshot", "--task", "t1", "--scope", "top.txt", "--replace").document["boundary"]["scope"] == [
+        "top.txt"
+    ]
+    assert json.loads(path.read_text())["scope"] == ["top.txt"]
+    assert sorted(item.name for item in path.parent.iterdir()) == ["t1.json"]
+
+
+@pytest.mark.contract("CAP-DLV-adaptive-kernel#literal-scope")
+@pytest.mark.parametrize("scope", ["src/*", "src/a?", "src/[ab]", "", "  ", "../outside", "/elsewhere"])
+def test_non_literal_or_outside_scope_is_an_input_error(repo, run, scope):
+    outcome = run("snapshot", "--task", "t1", "--scope", "src", "--scope", scope, expected=2)
+    assert outcome.codes() == ["ARGUMENT_INVALID"]
+    assert not records_dir(repo).exists()
+
+
+@pytest.mark.parametrize("task", ["Upper", "-lead", "a" * 41, "a_b", ""])
+def test_malformed_task_id_is_an_input_error(repo, run, task):
+    assert run("snapshot", "--task", task, "--scope", "src", expected=2).codes() == ["ARGUMENT_INVALID"]
+    assert not records_dir(repo).exists()
+
+
+def test_worktree_must_be_a_present_worktree_of_the_repository(repo, run, tmp_path):
+    other = tmp_path / "plain"
+    other.mkdir()
+    outcome = run("snapshot", "--task", "t1", "--scope", "src", "--worktree", str(other), expected=2)
+    assert outcome.codes() == ["ADAPTIVE_WORKTREE_UNAVAILABLE"]
+
+
+def test_workspace_outside_git_is_unsupported(run, tmp_path):
+    plain = tmp_path / "plain"
+    plain.mkdir()
+    outcome = run("snapshot", "--task", "t1", "--scope", "src", root=plain, expected=2)
+    assert outcome.codes() == ["ADAPTIVE_REPOSITORY_UNSUPPORTED"]

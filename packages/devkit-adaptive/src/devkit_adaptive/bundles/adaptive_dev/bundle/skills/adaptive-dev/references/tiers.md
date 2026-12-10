@@ -1,0 +1,48 @@
+# Check tiers
+
+Verification has four tiers: task, batch, gate and landing. A batch is the set of tasks that land together; its size is your judgment, and one batch per session is valid. No tier has a pre-declared red: the only red landing is the user-authorized base failure below.
+
+## Task tier
+
+When a writing task returns, before it joins the batch:
+
+1. Run `uv run devkit adaptive boundary audit --task <id>`.
+2. Run every check `uv run devkit adaptive plan --tier task --task <id>` lists, with the environment it prints.
+3. Run `uv run devkit rules check <path>...` on the task's changed documents.
+4. If any step fails, return the task for bounded repair with the reproducing evidence and rerun the task tier on its return. A task that is not repaired never joins the batch.
+
+Then integrate the task into the batch and run `uv run devkit adaptive boundary clear --task <id>`.
+
+## Batch tier
+
+When a batch is complete, run on the combined tree, before landing, in this order:
+
+1. The project's complete verification and every batch check `uv run devkit adaptive plan --tier batch --base <batch base>` lists. If it warns `ADAPTIVE_PROJECT_CHECK_MISSING`, run the project's complete verification yourself and report that no batch check names it.
+2. One independent `reviewer` pass over the combined diff from the batch base, with the overlays the batch plan lists.
+3. The document step (`references/documents.md`) as a `documenter` task under its own `boundary snapshot`, with the document targets and uncovered paths of the batch plan.
+4. The current-context update (`references/current-context.md`).
+5. `uv run devkit rules check <path>...` on the changed documents, any project-defined document checks and `uv run devkit adaptive context check`.
+6. Landing, through the project's authorized route.
+
+## Green landing and repair
+
+- A batch lands only green. Record the exact checked commit, commands, outcomes and unreached scope; never infer a combined pass from task passes.
+- If a batch step fails, dispatch a bounded repair task scoped to the failure (the causing task's paths, or any path the repair needs) under a new `boundary snapshot`, run the task tier on its return, and apply the no-progress guidance of `evidence-and-iteration.md`.
+- After a repair that changes non-document paths, rerun the batch tier from step 1. After a repair confined to documents or the current-context record, rerun only the step 5 document checks and `context check`.
+- If the failure also reproduces on the batch base, stop and ask the user: either the user authorizes landing with the failure recorded under "Open questions and limitations" in current context, or you dispatch a base-repair task first.
+
+## Gate tier
+
+Run a named gate only when a route or your judgment calls for it, never per task: dispatch the roles and run the checks `uv run devkit adaptive plan --tier gate:<name> --paths <path>...` lists, and report its outcome like any check.
+
+## Landing tier
+
+After landing, run the project's existing post-landing verification on the landed target and record its outcome.
+
+## Failure and interruption
+
+1. Stop or collect running roles before releasing ownership; return retained commits, dirty paths, active owners and the next action to yourself.
+2. Preserve active, dirty or unmerged worktrees until their results are retained or removal has separate authority; a checkpoint does not require passing checks.
+3. Take a failure checkpoint in current context (`references/current-context.md`), cross-checked with `uv run devkit adaptive boundary list`.
+
+Completion requires collected roles, checked actual paths, source-specific check results and a current-context checkpoint when resume facts changed. Projection checks establish no native invocation, path enforcement or all-host support guarantee.

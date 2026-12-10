@@ -10,6 +10,8 @@ created_at: 2026-11-10
 
 # [ADR-adaptive-dev-distribution] Ship the adaptive-dev bundle from a dedicated devkit-adaptive distribution
 
+Superseded in part by `ADR-adaptive-kernel-recast`: the clause "the presets `core`, `agents` and `import` and every asset ID are unchanged" only; the bundle name and the distribution remain.
+
 ## 1. Context & Problem Statement
 
 `ADR-adaptive-development-and-research` placed the `adaptive-dev` bundle in `devkit-catalog` and rejected a dedicated
@@ -88,7 +90,8 @@ discovery, materials and deep-research decisions stay in force, as do the names 
   `devkit_adaptive/bundles/adaptive_dev/bundle/`, registered as
   `adaptive-dev = "devkit_adaptive.bundles.adaptive_dev"`.
 - The bundle name `adaptive-dev`, the presets `core`, `agents` and `import` and every asset ID are unchanged. →
-  `CAP-DLV-adaptive-development#explicit-selection` (MUST)
+  superseded by `ADR-adaptive-kernel-recast` for the presets and asset IDs; its
+  `CAP-DLV-adaptive-development#kernel-selection` replaces this clause
 - The bundle installs with devkit-docs and `devkit-adaptive` without a `devkit-spec` distribution. →
   `CAP-DLV-adaptive-development#independent-installation` (MUST)
 - At the move the wheel declares no runtime requirement and no entry point besides `devkit.bundles`, and holds no

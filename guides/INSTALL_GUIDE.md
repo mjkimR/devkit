@@ -99,7 +99,7 @@ uv run python -c "import yaml; assert hasattr(yaml, 'CSafeLoader'), 'PyYAML LibY
   `devkit-workflow` skill) and the `devkit spec` commands. Declare it only when
   the user wants spec-driven delivery ([Bundle Recommendations](install/bundle-recommendations.md) lists the
   evidence); never declare `devkit-agt` next to it.
-- `devkit-adaptive` (optional) owns the opt-in `adaptive-dev` bundle and assignment commands, and brings the document system and harness without devkit-spec; install it for adaptive development or its reusable agents/import presets.
+- `devkit-adaptive` (optional) owns the opt-in `adaptive-dev` kernel bundle and the `devkit adaptive` extensions, plan, boundary and context commands, and brings the document system and harness without devkit-spec; install it for adaptive development or for a domain bundle built on the kernel.
 - `devkit-catalog` (optional) adds opt-in bundles that deploy nothing until selected; add it only when a
   [recommended bundle](install/bundle-recommendations.md) comes from it.
 - Both packages require Python 3.12 or newer; the project's `requires-python` must allow 3.12 (the route documents
@@ -163,8 +163,9 @@ approach = "adaptive-dev"
 
 Select `uv run devkit add adaptive-dev`, then inspect `uv run devkit config show` and
 `uv run devkit get-context adaptive-dev`. `/adaptive-dev` handles adaptive discovery, research, implementation and
-actual-usage verification. Optional support roles are not mandatory phases. The coordinator creates mutable
-`.devkit/adaptive-dev.md` when useful. Leave that project-owned file available to normal version control and preserve
+actual-usage verification. Kernel roles are delegated where useful and are not mandatory phases. The coordinator keeps
+`.devkit/adaptive-dev.md` current with the template's headings and a `Source:` line, which
+`uv run devkit adaptive context check` checks. Leave that project-owned file available to normal version control and preserve
 its bytes during installation. No complete backlog or SDD Unit is needed before the first useful action.
 
 The absent approach defaults to `sdd` and has no local or environment override; selecting the adaptive-dev bundle

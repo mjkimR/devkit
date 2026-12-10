@@ -10,6 +10,8 @@ created_at: 2026-12-10
 
 # [ADR-cli-leaf-pruning] Prune unused and duplicated CLI leaf commands
 
+Superseded in part by `ADR-adaptive-kernel-recast`: the `devkit adaptive assignment show` removal and the `assignment return` fold into `assignment verify --status` clauses only.
+
 ## 1. Context & Problem Statement
 
 Each leaf command is a surface an agent reads in help output, reference docs and capability text. The project
@@ -57,10 +59,10 @@ We decided to remove the unused leaves and merge the duplicated ones into the co
   supersession pairs with scope and statement line and refuses any other subject.
   → `CAP-DOCS-document-lookup` §3.3a (MUST)
 - `devkit adaptive assignment show` is removed; the `list --format json` item carries the same recorded fields.
-  → `CAP-DLV-adaptive-assignments` §4 (MUST)
+  The assignment group itself was later removed (`ADR-adaptive-kernel-recast`).
 - `devkit adaptive assignment return` folds into `assignment verify --status ...`, which records the return and its
   verification in one ledger transaction; `verify` without `--status` re-verifies the current return.
-  → `CAP-DLV-adaptive-assignments` §4 (MUST)
+  The assignment group itself was later removed (`ADR-adaptive-kernel-recast`).
 - `devkit docs area` is removed; `AreaRollupUseCase` and `AreaListUseCase` stay as library use cases with the same
   opt-in layers as options, and the `devkit.docs.blockers` providers stay, called only by the `blockers` option.
   → `CAP-DOCS-document-lookup#area-rollup` and `CAP-DOCS-document-lookup#blocker-providers` (MUST)

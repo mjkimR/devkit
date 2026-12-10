@@ -28,7 +28,8 @@ Its first Planning turn, retained as `MAT-adaptive-lifecycle-hooks`, found:
   holds permission settings. Antigravity documents another contract and no subagent event.
 - No effect was measured and no host ran a hook; the host facts come from vendor documentation.
 
-This decision involves `CAP-DLV-adaptive-assignments`.
+This decision involves the dispatch-boundary commands, owned by `CAP-DLV-adaptive-kernel` since `ADR-adaptive-kernel-recast`
+replaced the assignment ledger with `devkit adaptive boundary`.
 
 ---
 
@@ -45,8 +46,8 @@ This decision involves `CAP-DLV-adaptive-assignments`.
 ## 3. Considered Options
 
 ### Option 1: Reject without delivery (Selected)
-- **Overview**: no hook gate and no session-start injection; the assignment commands and the static guidance stay
-  as delivered.
+- **Overview**: no hook gate and no session-start injection; the dispatch-boundary commands (now
+  `devkit adaptive boundary`, `CAP-DLV-adaptive-kernel`) and the static guidance stay as delivered.
 - **Pros**: no handler contract change, no second host adapter, no wrong blocks.
 - **Cons**: the failures F1 (ending with unnamed outstanding assignments) and F2 (acting before reading the ledger on
   resume) keep the cost they have without a gate.

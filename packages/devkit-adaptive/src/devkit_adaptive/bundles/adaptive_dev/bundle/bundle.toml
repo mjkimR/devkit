@@ -14,56 +14,15 @@ kind = "guidance"
 source = "guidance/adaptive-dev-pointer.md"
 
 [[assets]]
-id = "product-clarifier"
-kind = "subagent"
-source = "subagents/product-clarifier.md"
-
-[[assets]]
-id = "product-researcher"
-kind = "subagent"
-source = "subagents/product-researcher.md"
-
-[[assets]]
-id = "usage-reviewer"
-kind = "subagent"
-source = "subagents/usage-reviewer.md"
-
-[[assets]]
 id = "current-context-template"
 kind = "document"
 source = "templates/current-context.md"
 
+# Kernel role files for the docs bundle's generic subagents, landing at .devkit/managed/adaptive-dev/roles/<role>.md.
 [[assets]]
-id = "swarm-planner"
-kind = "subagent"
-source = "subagents/swarm-planner.md"
-
-[[assets]]
-id = "swarm-worker"
-kind = "subagent"
-source = "subagents/swarm-worker.md"
-
-[[assets]]
-id = "swarm-verifier"
-kind = "subagent"
-source = "subagents/swarm-verifier.md"
-
-[[assets]]
-id = "adaptive-import"
-kind = "skill"
-source = "skills/adaptive-import"
-invocation = "user"
-
-[[assets]]
-id = "agent-asset-conversion"
-kind = "playbook"
-source = "playbooks/agent-asset-conversion"
+id = "roles"
+kind = "document"
+source = "roles"
 
 [presets.core]
-assets = ["adaptive-dev", "adaptive-dev-pointer", "product-clarifier", "product-researcher", "usage-reviewer", "current-context-template", "swarm-planner", "swarm-worker", "swarm-verifier", "adaptive-import", "agent-asset-conversion"]
-
-[presets.agents]
-assets = ["swarm-planner", "swarm-worker", "swarm-verifier"]
-
-[presets.import]
-assets = ["adaptive-import", "agent-asset-conversion"]
+assets = ["adaptive-dev", "adaptive-dev-pointer", "current-context-template", "roles"]

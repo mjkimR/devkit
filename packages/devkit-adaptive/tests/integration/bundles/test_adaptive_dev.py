@@ -1,18 +1,15 @@
-"""Real adaptive-dev asset selection, projection and project-context ownership."""
+"""Real adaptive-dev kernel asset selection, projection and project-context ownership."""
 
 from __future__ import annotations
 
 import re
-import shutil
 import tomllib
 from pathlib import Path
 
 import pytest
 import yaml
-from devkit.advisory import AdvisoryError
 from devkit_dist.features.distribution.models.errors import SelectionError
 from devkit_dist.features.distribution.services.bundles import load_bundle
-from devkit_dist.features.distribution.services.bundles.subagents import read_contract
 from devkit_dist.features.distribution.services.installation.config import update_config
 from devkit_dist.features.distribution.services.installation.discovery import InstalledBundle
 from devkit_dist.features.distribution.usecases.sync import sync_project
@@ -20,14 +17,50 @@ from distsupport.guidance import assert_rule
 
 PACKAGE = Path(__file__).parents[3]
 BUNDLE = PACKAGE / "src/devkit_adaptive/bundles/adaptive_dev/bundle"
-SWARM = {"swarm-planner", "swarm-worker", "swarm-verifier"}
-ROLES = {"product-clarifier", "product-researcher", "usage-reviewer"}
-IMPORT = {"adaptive-import", "agent-asset-conversion"}
+DOCS_SUBAGENTS = PACKAGE.parent / "devkit-docs/src/devkit_docs/bundles/docs/bundle/subagents"
+CORE = {"adaptive-dev", "adaptive-dev-pointer", "current-context-template", "roles"}
+# Kernel role -> the docs bundle generic subagent it runs on.
+KERNEL_ROLES = {
+    "planner": "role-worker",
+    "implementer": "implementer",
+    "reviewer": "reviewer",
+    "documenter": "implementer",
+    "clarifier": "role-worker",
+}
+REMOVED_ASSETS = {
+    "swarm-planner",
+    "swarm-worker",
+    "swarm-verifier",
+    "product-clarifier",
+    "product-researcher",
+    "usage-reviewer",
+    "adaptive-import",
+    "agent-asset-conversion",
+}
+REMOVED_PATHS = (
+    "subagents",
+    "playbooks",
+    "skills/adaptive-import",
+    "skills/adaptive-dev/roles",
+    "skills/adaptive-dev/references/orchestration.md",
+)
+SKILL = BUNDLE / "skills/adaptive-dev"
 
 
 def _installed() -> list[InstalledBundle]:
     bundle = load_bundle(BUNDLE)
     return [InstalledBundle("devkit-adaptive", bundle.version, bundle)]
+
+
+def _frontmatter(path: Path) -> dict[str, str]:
+    return yaml.safe_load(path.read_text().split("---\n", 2)[1])
+
+
+def _source_files(source: str) -> set[str]:
+    root = BUNDLE / source
+    if root.is_file():
+        return {source}
+    return {path.relative_to(BUNDLE).as_posix() for path in root.rglob("*") if path.is_file()}
 
 
 def test_adaptive_dev_requires_explicit_selection(tmp_path: Path) -> None:
@@ -39,58 +72,125 @@ def test_adaptive_dev_requires_explicit_selection(tmp_path: Path) -> None:
     assert not load_bundle(BUNDLE).auto_select
 
 
-@pytest.mark.contract("CAP-DLV-adaptive-development#explicit-selection")
-def test_adaptive_dev_projects_roles_and_entry_without_seeding_product_state(tmp_path: Path) -> None:
+@pytest.mark.contract("CAP-DLV-adaptive-development#kernel-selection")
+def test_core_is_the_only_preset_with_exactly_the_kernel_assets() -> None:
+    """AC-01, AC-02: `core` holds the four kernel assets; no subagent, removed asset or other preset remains."""
+    bundle = load_bundle(BUNDLE)
+    assert set(bundle.presets) == {"core"}
+    assert set(bundle.presets["core"]) == CORE
+    assert {asset.id for asset in bundle.assets} == CORE
+    assert not {asset.id for asset in bundle.assets} & REMOVED_ASSETS
+    kinds = {asset.id: asset.kind for asset in bundle.assets}
+    assert kinds == {
+        "adaptive-dev": "skill",
+        "adaptive-dev-pointer": "guidance",
+        "current-context-template": "document",
+        "roles": "document",
+    }
+    manifest = (BUNDLE / "bundle.toml").read_text()
+    for removed in (*REMOVED_ASSETS, "[presets.agents]", "[presets.import]"):
+        assert removed not in manifest, removed
+
+
+def test_removed_sources_are_gone_from_the_bundle() -> None:
+    """AC-02: the subagents, playbook, import skill, skill-local overlays and orchestration reference are deleted."""
+    for relative in REMOVED_PATHS:
+        assert not (BUNDLE / relative).exists(), relative
+    assert {path.name for path in (BUNDLE / "roles").iterdir()} == {f"{role}.md" for role in KERNEL_ROLES}
+
+
+@pytest.mark.contract("CAP-DLV-adaptive-development#kernel-selection")
+def test_kernel_selection_deploys_entry_roles_template_and_pointer_without_seeding(tmp_path: Path) -> None:
+    """AC-01: exactly the entry skill with its references, the five role files, the template and the pointer."""
     update_config(tmp_path, agents=["codex", "claude-code", "antigravity"], presets={"adaptive-dev": ["core"]})
     sync_project(tmp_path, _installed())
     managed = tmp_path / ".devkit/managed/adaptive-dev"
-    assert (managed / "templates/current-context.md").is_file()
-    assert (tmp_path / ".agents/skills/adaptive-dev/SKILL.md").read_bytes() == (
-        managed / "skills/adaptive-dev/SKILL.md"
-    ).read_bytes()
-    for relative in (
-        "references/delegation.md",
-        "references/orchestration.md",
-        "roles/architect.md",
-        "roles/builder.md",
-        "roles/documenter.md",
-        "roles/qa-tester.md",
-        "roles/reviewer.md",
-    ):
-        source = BUNDLE / "skills/adaptive-dev" / relative
-        assert (managed / "skills/adaptive-dev" / relative).read_bytes() == source.read_bytes()
-        for projection in (".agents/skills/adaptive-dev", ".claude/skills/adaptive-dev"):
-            assert (tmp_path / projection / relative).read_bytes() == source.read_bytes()
-    planner = read_contract((BUNDLE / "subagents/swarm-planner.md").read_bytes(), "adaptive-dev", "swarm-planner")
-    assert (
-        planner.body
-        in tomllib.loads((tmp_path / ".codex/agents/swarm-planner.toml").read_text())["developer_instructions"]
+    deployed = {path.relative_to(managed).as_posix() for path in managed.rglob("*") if path.is_file()}
+    expected = (
+        _source_files("skills/adaptive-dev")
+        | _source_files("roles")
+        | {"templates/current-context.md", "guidance/adaptive-dev-pointer.md", "AGENTS.md", "bundle.toml"}
     )
-    for projection in (".claude/agents/swarm-planner.md", ".agents/agents/swarm-planner.md"):
-        assert planner.body.rstrip() in (tmp_path / projection).read_text()
-    # The read-only planner disables Antigravity command execution; an unquoted `off` would project as a boolean.
-    antigravity = (tmp_path / ".agents/agents/swarm-planner.md").read_text().split("---", 2)[1]
-    assert yaml.safe_load(antigravity)["commandExecutionPolicy"] == "off"
-    for role in ROLES | SWARM:
-        assert (tmp_path / f".codex/agents/{role}.toml").is_file()
-        assert (tmp_path / f".claude/agents/{role}.md").is_file()
-        assert (tmp_path / f".agents/agents/{role}.md").is_file()
-        projected = tomllib.loads((tmp_path / f".codex/agents/{role}.toml").read_text())
-        assert projected["sandbox_mode"] == (
-            "read-only" if role in {"product-clarifier", "usage-reviewer", "swarm-planner"} else "workspace-write"
-        )
-    assert (managed / "playbooks/agent-asset-conversion/SKILL.md").is_file()
-    for projection in (".agents/skills/adaptive-import", ".claude/skills/adaptive-import"):
-        assert (tmp_path / projection / "SKILL.md").is_file()
+    assert deployed == expected
+    # Sync renders the skill entry and the manifest; every reference, role file and the template land byte for byte.
+    for relative in expected - {"skills/adaptive-dev/SKILL.md", "bundle.toml", "AGENTS.md"}:
+        assert (managed / relative).read_bytes() == (BUNDLE / relative).read_bytes(), relative
+    for role in KERNEL_ROLES:
+        assert (managed / f"roles/{role}.md").is_file()
+    for projection in (".agents/skills/adaptive-dev", ".claude/skills/adaptive-dev"):
+        projected = {
+            path.relative_to(tmp_path / projection).as_posix()
+            for path in (tmp_path / projection).rglob("*")
+            if path.is_file()
+        }
+        assert projected == {path.removeprefix("skills/adaptive-dev/") for path in _source_files("skills/adaptive-dev")}
+    # No subagent: no host agent projection exists, and role files are no skill-local overlays.
+    for agents in (".codex/agents", ".claude/agents", ".agents/agents"):
+        directory = tmp_path / agents
+        assert not directory.exists() or not any(directory.iterdir()), agents
+    assert not (tmp_path / ".agents/skills/adaptive-dev/roles").exists()
+    assert "`/adaptive-dev`" in (tmp_path / "AGENTS.md").read_text()
     assert not (tmp_path / ".devkit/adaptive-dev.md").exists()
     assert not (tmp_path / "docs").exists()
     assert not (tmp_path / "specs").exists()
     assert not (tmp_path / ".devkit/managed/spec").exists()
 
 
+@pytest.mark.parametrize("preset", ["agents", "import"])
+def test_removed_presets_are_refused(tmp_path: Path, preset: str) -> None:
+    """AC-02: the `agents` and `import` presets no longer exist."""
+    update_config(tmp_path, agents=["codex"], presets={"adaptive-dev": [preset]})
+    with pytest.raises(SelectionError):
+        sync_project(tmp_path, _installed())
+    assert not (tmp_path / ".devkit/managed/adaptive-dev").exists()
+
+
+@pytest.mark.contract("CAP-DLV-adaptive-development#kernel-roles")
+@pytest.mark.parametrize(("role", "base"), KERNEL_ROLES.items())
+def test_kernel_role_file_names_its_generic_base_and_reads_overlays_after_itself(role: str, base: str) -> None:
+    """AC-17: each kernel role names its generic base and tells the child to read the brief's overlays after it."""
+    path = BUNDLE / f"roles/{role}.md"
+    assert _frontmatter(path) == {"role": role, "subagent": base, "skill": "adaptive-dev"}
+    assert _frontmatter(DOCS_SUBAGENTS / f"{base}.md")["role"] == base
+    text = path.read_text()
+    assert_rule(text, "after this file", "extension overlays the brief lists", "in order", "none widens it")
+    assert_rule(text, "narrows the assignment only", "no tool, write or Git authority")
+
+
+@pytest.mark.contract("CAP-DLV-adaptive-development#hub-only-collaboration")
+@pytest.mark.parametrize("role", KERNEL_ROLES)
+def test_kernel_roles_return_only_to_the_host_and_never_delegate(role: str) -> None:
+    text = (BUNDLE / f"roles/{role}.md").read_text()
+    assert_rule(text, "return only to the host", "never delegate", "never address another role")
+    assert_rule(text, "another task's output", "`needs_input`")
+    assert_rule(text, "leave `.devkit/adaptive-dev.md` to the host")
+
+
+@pytest.mark.contract("CAP-DLV-adaptive-development#role-boundaries")
+def test_kernel_roles_narrow_git_authority_to_the_brief() -> None:
+    assert_rule((BUNDLE / "roles/planner.md").read_text(), "edit, stage and commit nothing")
+    assert_rule((BUNDLE / "roles/clarifier.md").read_text(), "edit, stage and commit nothing")
+    assert_rule((BUNDLE / "roles/reviewer.md").read_text(), "modify, stage and commit nothing", "probe path")
+    implementer = (BUNDLE / "roles/implementer.md").read_text()
+    assert_rule(implementer, "literal write scope", "stop and report the path")
+    assert_rule(implementer, "commit only when the brief grants commit authority")
+    assert_rule(implementer, "host-only")
+    assert_rule((BUNDLE / "roles/documenter.md").read_text(), "commit only when the brief grants commit authority")
+
+
+@pytest.mark.contract("CAP-DLV-adaptive-development#kernel-roles")
+def test_reviewer_checks_returns_against_governing_documents_and_overlays() -> None:
+    reviewer = (BUNDLE / "roles/reviewer.md").read_text()
+    assert_rule(reviewer, "governing documents", "extension overlays")
+    assert_rule(reviewer, "correctness", "regressions", "caller compatibility", "failure handling")
+    assert_rule(reviewer, "unproven concern", "hypothesis")
+    planner = (BUNDLE / "roles/planner.md").read_text()
+    assert_rule(planner, "governing documents", "report a partition that conflicts")
+    assert_rule(planner, "one owner role", "literal write scope", "commit authority", "`none`", "completion evidence")
+
+
 @pytest.mark.contract("CAP-DLV-adaptive-development#coordinator-led-delegation")
 def test_coordinator_delegates_without_fixed_child_depth_or_budget() -> None:
-    skill = BUNDLE / "skills/adaptive-dev"
     base_stance = "`.devkit/managed/docs/skills/orchestration/SKILL.md`"
     assert_rule(
         (BUNDLE / "AGENTS.md").read_text(),
@@ -103,33 +203,28 @@ def test_coordinator_delegates_without_fixed_child_depth_or_budget() -> None:
         "delegate separable work",
     )
     assert_rule(
-        (skill / "SKILL.md").read_text(),
+        (SKILL / "SKILL.md").read_text(),
         base_stance,
         "planning",
         "research",
         "implementation",
         "verification",
         "`references/delegation.md`",
-        "before assigning",
+        "before dispatching",
         "main agent",
     )
-    paths = [skill / "references/delegation.md", skill / "references/orchestration.md"]
-    for role in SWARM:
-        path = BUNDLE / f"subagents/{role}.md"
-        assert_rule(
-            path.read_text(), "delegate useful separable work", "narrower authority", "ownership", "return fields"
-        )
-        paths.append(path)
-    for path in paths:
+    assert_rule((SKILL / "references/delegation.md").read_text(), "no action requires every role", "fixed team")
+    for path in BUNDLE.rglob("*.md"):
         text = path.read_text()
         for removed_clause in (
             "at most two child levels",
             "remaining depth",
             "Host-wide allowance",
-            "leaf delegates no further",
-            "depth, allowance",
+            "role leads",
+            "devkit adaptive assignment",
+            "swarm-",
         ):
-            assert removed_clause not in text, path
+            assert removed_clause not in text, (path, removed_clause)
 
 
 @pytest.mark.contract("CAP-DLV-adaptive-development#context-preservation")
@@ -148,41 +243,12 @@ def test_reselection_preserves_project_owned_context_and_settings(tmp_path: Path
     update_config(tmp_path, opt_out=["adaptive-dev"])
     sync_project(tmp_path, _installed())
     assert not (tmp_path / ".agents/skills/adaptive-dev/SKILL.md").exists()
-    assert not (tmp_path / ".codex/agents/usage-reviewer.toml").exists()
+    assert not (tmp_path / ".devkit/managed/adaptive-dev/roles/implementer.md").exists()
     update_config(tmp_path, presets={"adaptive-dev": ["core"]})
     sync_project(tmp_path, _installed())
     assert context.read_bytes() == expected
     assert roadmap.read_bytes() == expected_roadmap
     assert tomllib.loads(config.read_text())["presentation"]["language"] == "ko"
-
-
-@pytest.mark.contract("CAP-DLV-adaptive-development#current-context-ownership")
-def test_roles_keep_optional_execution_and_coordinator_context_ownership() -> None:
-    for role in ROLES:
-        content = (BUNDLE / f"subagents/{role}.md").read_bytes()
-        contract = read_contract(content, "adaptive-dev", role)
-        assert contract.hosts["codex"].status == "emulated"
-        assert_rule(contract.body, "only", "Host", "writes", "`.devkit/adaptive-dev.md`")
-        assert_rule(contract.body, "index", "HEAD", "unchanged")
-        assert_rule(contract.body, "return", "`status`", "source/artifact identity", "failure conditions")
-    researcher = (BUNDLE / "subagents/product-researcher.md").read_text()
-    assert_rule(researcher, "payload permits", "experiment", "only", "sandbox/prototype boundary")
-
-
-def test_preset_keeps_product_iteration_without_the_research_entry() -> None:  # SPEC-deep-research-bundle AC-04
-    bundle = load_bundle(BUNDLE)
-    assert set(bundle.presets["core"]) == {
-        "adaptive-dev",
-        "adaptive-dev-pointer",
-        "current-context-template",
-        *ROLES,
-        *SWARM,
-        *IMPORT,
-    }
-    assert {asset.id for asset in bundle.assets} == set(bundle.presets["core"])
-    assert set(bundle.presets) == {"core", "agents", "import"}
-    assert set(bundle.presets["agents"]) == SWARM
-    assert set(bundle.presets["import"]) == IMPORT
 
 
 @pytest.mark.contract("CAP-DLV-adaptive-development#useful-alternatives")
@@ -192,19 +258,26 @@ def test_no_file_names_or_suggests_the_research_entry() -> None:  # SPEC-deep-re
             content = path.read_text()
             assert "incubate-research" not in content, path
             assert "deep-research" not in content, path
-    for path in (BUNDLE / "skills/adaptive-dev/SKILL.md", BUNDLE / "skills/adaptive-dev/references/discovery.md"):
+    for path in (SKILL / "SKILL.md", SKILL / "references/discovery.md"):
         assert "suggest" not in path.read_text().lower(), path
-    assert_rule(
-        (BUNDLE / "skills/adaptive-dev/references/current-context.md").read_text(), "research material", "`MAT-<slug>`"
-    )
+    assert_rule((SKILL / "references/current-context.md").read_text(), "research material", "`MAT-<slug>`")
 
 
 def test_guidance_is_self_contained_and_references_are_conditional() -> None:
-    skill = BUNDLE / "skills/adaptive-dev/SKILL.md"
+    skill = SKILL / "SKILL.md"
     text = skill.read_text()
     references = set(re.findall(r"`(references/[a-z-]+\.md)`", text))
     assert references == {
         path.relative_to(skill.parent).as_posix() for path in (skill.parent / "references").glob("*.md")
+    }
+    assert references == {
+        "references/extensions.md",
+        "references/delegation.md",
+        "references/tiers.md",
+        "references/documents.md",
+        "references/current-context.md",
+        "references/discovery.md",
+        "references/evidence-and-iteration.md",
     }
     for reference in references:
         assert any(reference in line and ("before" in line or "when" in line) for line in text.splitlines())
@@ -213,7 +286,24 @@ def test_guidance_is_self_contained_and_references_are_conditional() -> None:
         assert not re.search(r"\b(ADR|CAP|UC|US|ARCH|SPEC|MS|PROP|FB)-[a-z]", content), path
         assert len(path.read_bytes()) <= 12288, path
     assert "configuration.development.approach" in text
-    assert_rule((BUNDLE / "skills/adaptive-dev/references/delegation.md").read_text(), "no SDD envelope")
+    assert_rule((SKILL / "references/delegation.md").read_text(), "no SDD envelope")
+
+
+@pytest.mark.contract(
+    "CAP-DLV-adaptive-development#approach-inspection",
+    "CAP-DLV-adaptive-development#inactive-entry",
+)
+def test_entry_checks_the_effective_approach_before_product_work() -> None:
+    text = (SKILL / "SKILL.md").read_text()
+    assert_rule(
+        text,
+        "before product actions",
+        "`configuration.development.approach`",
+        "`uv run devkit config show`",
+        "if inspection fails",
+        "if it is not `adaptive-dev`",
+        "stop product work",
+    )
 
 
 @pytest.mark.contract("CAP-DLV-adaptive-development#one-name")
@@ -222,12 +312,13 @@ def test_bundle_names_only_adaptive_dev() -> None:  # SPEC-rename-incubation-to-
     for path in BUNDLE.rglob("*"):
         if path.is_file():
             assert "incubat" not in path.read_text().lower(), path
-    skill = (BUNDLE / "skills/adaptive-dev/SKILL.md").read_text()
+    skill = (SKILL / "SKILL.md").read_text()
     assert "name: adaptive-dev\n" in skill
     assert_rule(skill, "`uv run devkit get-context adaptive-dev`", "`.devkit/adaptive-dev.md`")
     assert '`[development] approach = "adaptive-dev"`' in skill
     pointer = (BUNDLE / "guidance/adaptive-dev-pointer.md").read_text()
     assert_rule(pointer, "`configuration.development.approach`", '`"adaptive-dev"`', "`/adaptive-dev`")
+    assert "assignment" not in pointer
     entry_points = tomllib.loads((PACKAGE / "pyproject.toml").read_text())["project"]["entry-points"]["devkit.bundles"]
     assert entry_points["adaptive-dev"] == "devkit_adaptive.bundles.adaptive_dev"
     assert "incubation" not in entry_points
@@ -242,104 +333,7 @@ def test_former_incubation_selection_is_refused(tmp_path: Path) -> None:  # SPEC
     assert not (tmp_path / ".devkit/managed/adaptive-dev").exists()
 
 
-@pytest.mark.contract(
-    "CAP-DLV-adaptive-development#explicit-selection",
-    "CAP-DLV-adaptive-development#reusable-execution-contracts",
-)
-def test_agents_only_preserves_sdd_and_projects_no_entry(tmp_path: Path) -> None:
-    update_config(tmp_path, agents=["codex", "claude-code", "antigravity"], presets={"adaptive-dev": ["agents"]})
-    config = tmp_path / ".devkit/config.toml"
-    config.write_text(config.read_text() + '\n[development]\napproach = "sdd"\n')
-    before_config = config.read_bytes()
-    sync_project(tmp_path, _installed())
-    assert {p.stem for p in (tmp_path / ".codex/agents").glob("*.toml")} == SWARM
-    for role in SWARM:
-        projected = tomllib.loads((tmp_path / f".codex/agents/{role}.toml").read_text())
-        assert "model" not in projected
-        assert "model_reasoning_effort" not in projected
-        assert (tmp_path / f".claude/agents/{role}.md").is_file()
-        assert (tmp_path / f".agents/agents/{role}.md").is_file()
-        contract = read_contract((BUNDLE / f"subagents/{role}.md").read_bytes(), "adaptive-dev", role)
-        assert contract.skill is None
-        assert contract.hosts["codex"].status == "emulated"
-        assert contract.hosts["claude-code"].status == "emulated"
-        assert contract.hosts["antigravity"].status == "unverified"
-    assert config.read_bytes() == before_config
-    assert not (tmp_path / ".agents/skills/adaptive-dev").exists()
-    assert not (tmp_path / ".agents/skills/adaptive-import").exists()
-    assert not (tmp_path / ".devkit/managed/adaptive-dev/playbooks").exists()
-    assert not (tmp_path / ".devkit/managed/adaptive-dev/templates").exists()
-    assert not (tmp_path / ".devkit/adaptive-dev.md").exists()
-    assert "`/adaptive-dev`" not in (tmp_path / "AGENTS.md").read_text()
-
-
-@pytest.mark.contract("CAP-DLV-adaptive-development#reusable-execution-contracts")
-def test_extension_model_policy_and_collision_are_transactional(tmp_path: Path) -> None:
-    extension = tmp_path / "project-bundle"
-    (extension / "subagents").mkdir(parents=True)
-    role = "acme-security-reviewer"
-    (extension / f"subagents/{role}.md").write_text(
-        (BUNDLE / "subagents/swarm-planner.md").read_text().replace("swarm-planner", role)
-    )
-    (extension / "bundle.toml").write_text(f'''schema = 1
-name = "acme-team"
-version = "0.1.0"
-default_preset = "core"
-[[assets]]
-id = "{role}"
-kind = "subagent"
-source = "subagents/{role}.md"
-[presets.core]
-assets = ["{role}"]
-''')
-    bundle = load_bundle(extension)
-    installed = [*_installed(), InstalledBundle("acme-team", bundle.version, bundle)]
-    consumer = tmp_path / "consumer"
-    consumer.mkdir()
-    update_config(consumer, agents=["codex"], presets={"adaptive-dev": ["agents"], "acme-team": ["core"]})
-    config = consumer / ".devkit/config.toml"
-    config.write_text(config.read_text() + '\n[subagents.roles."adaptive-dev:swarm-worker"]\nlevel = "lean"\n')
-    sync_project(consumer, installed)
-    worker = tomllib.loads((consumer / ".codex/agents/swarm-worker.toml").read_text())
-    assert worker["model"] == "gpt-6.1-terra"
-    assert worker["model_reasoning_effort"] == "medium"
-    assert (consumer / f".codex/agents/{role}.toml").is_file()
-    assert not (consumer / ".agents/skills/adaptive-dev").exists()
-    before = {p.name: p.read_bytes() for p in (consumer / ".codex/agents").glob("*")}
-    collision = tmp_path / "collision"
-    shutil.copytree(extension, collision)
-    (collision / "subagents/swarm-worker.md").write_text(
-        (collision / f"subagents/{role}.md").read_text().replace(role, "swarm-worker")
-    )
-    manifest = collision / "bundle.toml"
-    manifest.write_text(manifest.read_text().replace("acme-team", "collision-team").replace(role, "swarm-worker"))
-    duplicate = load_bundle(collision)
-    update_config(consumer, presets={"collision-team": ["core"]})
-    with pytest.raises(AdvisoryError) as raised:
-        sync_project(consumer, [*installed, InstalledBundle("collision-team", duplicate.version, duplicate)])
-    assert raised.value.code == "BUNDLE_CONFLICT"
-    assert before == {p.name: p.read_bytes() for p in (consumer / ".codex/agents").glob("*")}
-
-
-def test_local_role_paths_resolve_from_installed_skill_not_cwd(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    update_config(tmp_path, agents=["codex"], presets={"adaptive-dev": ["core"]})
-    sync_project(tmp_path, _installed())
-    skill = (tmp_path / ".agents/skills/adaptive-dev/SKILL.md").resolve()
-    unrelated = tmp_path / "other-working-directory"
-    unrelated.mkdir()
-    monkeypatch.chdir(unrelated)
-    for role in ("architect", "builder", "documenter", "qa-tester", "reviewer"):
-        overlay = (skill.parent / "roles" / f"{role}.md").resolve(strict=True)
-        assert overlay.is_absolute()
-        assert "caller" in overlay.read_text()
-    # Resolving from a loaded reference is a different path and must not be used.
-    assert not (skill.parent / "references/roles/builder.md").exists()
-
-
-@pytest.mark.contract(
-    "CAP-DLV-adaptive-development#independent-installation",
-    "CAP-DLV-adaptive-assignments#independent-installation",
-)
+@pytest.mark.contract("CAP-DLV-adaptive-development#independent-installation")
 def test_distribution_declares_runtime_and_command_entrypoint() -> None:
     metadata = tomllib.loads((PACKAGE / "pyproject.toml").read_text())
     project = metadata["project"]

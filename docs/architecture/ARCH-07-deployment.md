@@ -198,10 +198,10 @@ auto-selected by every installation carrying devkit-docs, including adaptive and
 verified by `packages/devkit-docs/tests/e2e/bundles/docs/test_installed_consumer.py`.
 
 The devkit-adaptive wheel registers `adaptive-dev = "devkit_adaptive.bundles.adaptive_dev"`; it deploys only after explicit
-selection of `adaptive-dev:core`, `adaptive-dev:agents` or `adaptive-dev:import`. A clean adaptive-dev installation uses
-devkit-adaptive alone without devkit-spec; it requires devkit-docs at an exact pin like every internal requirement. The adaptive distribution owns the entry, pointer, role contracts, managed
-current-context template, the explicitly invoked import entry and the conversion playbook
-(`CAP-DLV-adaptive-development`). The coordinator's
+selection of `adaptive-dev:core`, its only preset. A clean adaptive-dev installation uses
+devkit-adaptive alone without devkit-spec; it requires devkit-docs at an exact pin like every internal requirement. The adaptive distribution owns the `adaptive-dev` entry skill with its
+references, the pointer guidance, the managed current-context template and the kernel role overlays, and deploys no
+subagent (`CAP-DLV-adaptive-development`). The coordinator's
 `.devkit/adaptive-dev.md` remains project-owned and is never a seeded or overwritten deployment output. Built-wheel
 isolation, common policy inspection and context preservation are exercised by
 `packages/devkit-adaptive/tests/e2e/bundles/adaptive_dev/test_installed_consumer.py`.
