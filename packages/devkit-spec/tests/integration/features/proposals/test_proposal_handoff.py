@@ -852,7 +852,9 @@ def test_leaves_remark_files_byte_identical(workspace: Path, write: Write) -> No
     body = "---\nkind: caveat\ntargets: [PROP-noted]\n---\nSee [PROP-noted] and [it]({link}).\n"
     remarks = {
         "docs/remarks/alpha/noted-caveat.md": body.format(link="../../proposals/PROP-noted/proposal.md"),
-        "docs/packages/pkg/remarks/beta/noted-hint.md": body.format(link="../../../../proposals/PROP-noted/proposal.md"),
+        "docs/packages/pkg/remarks/beta/noted-hint.md": body.format(
+            link="../../../../proposals/PROP-noted/proposal.md"
+        ),
     }
     for path, text in remarks.items():
         write(path, text)

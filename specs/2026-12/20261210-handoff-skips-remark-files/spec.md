@@ -2,7 +2,7 @@
 id: SPEC-handoff-skips-remark-files
 title: Proposal handoff skips volatile remark files
 summary: "Proposal handoff no longer rewrites links or handed-off IDs inside volatile remark files, so only devkit docs remarks and authored edits change them."
-status: planned
+status: in-progress
 created: 2026-12-10
 related_capabilities: [CAP-DOCS-volatile-remarks, CAP-DLV-proposal-handoff]
 related_usecases: []

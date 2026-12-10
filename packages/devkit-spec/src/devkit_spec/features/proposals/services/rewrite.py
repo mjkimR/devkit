@@ -6,8 +6,9 @@ never fails a handoff: a link or reference without a new target, and a file that
 ``Unresolved`` entries. Every changed file is replaced atomically.
 
 Every Markdown file under ``docs/`` and ``specs/`` is scanned except the proposal itself, directories starting with
-``.``, symbolic links and the files of completed spec bundles, which record the proposal as it was (their
-feedback aside, which stays current). ``rewrite_aliases`` then brings the references of the carried and promoted
+``.``, symbolic links, the remark stores (``in_remark_store``), whose files only their author and ``devkit docs
+remarks`` change, and the files of completed spec bundles, which record the proposal as it was (their feedback
+aside, which stays current). ``rewrite_aliases`` then brings the references of the carried and promoted
 documents themselves up to date, as ``RULE-document-reference``'s fixer would.
 """
 
@@ -29,6 +30,7 @@ from devkit_docs.features.documents import (
     DocumentIndex,
     Reference,
     body_references,
+    in_remark_store,
     parse_document,
 )
 from devkit_docs.features.documents.models.model import is_unit_anchor
@@ -133,7 +135,8 @@ def markdown_files(root: Path, plan: RelocationPlan, skip: set[str]) -> list[str
     """Absolute paths of the Markdown files to scan, sorted.
 
     ``skip`` holds bundle directories whose files are work history (``completed_bundles``); their ``feedback/``
-    directory is scanned all the same, since feedback stays current until a hygiene session settles it.
+    directory is scanned all the same, since feedback stays current until a hygiene session settles it. The remark
+    stores are never walked: a remark changes only by an authored edit or ``devkit docs remarks``.
     """
     files: list[str] = []
     for name in SOURCE_DIRECTORIES:
@@ -148,6 +151,7 @@ def markdown_files(root: Path, plan: RelocationPlan, skip: set[str]) -> list[str
                 and not os.path.islink(os.path.join(current, d))
                 and not plan.contains(os.path.join(current, d))
                 and (current not in skip or d == FEEDBACK)
+                and not in_remark_store(_display(root, os.path.join(current, d)) + "/")
             ]
             if current in skip:
                 continue
