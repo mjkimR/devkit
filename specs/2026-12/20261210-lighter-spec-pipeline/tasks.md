@@ -129,3 +129,23 @@ Starting HEAD `08e77cab6`; observed base `f1ccad2e9`; tasks T-03, T-04, T-05, T-
 4. Remaining issues: none; no expected failure carried.
 5. Next-wave inputs, disposition and any user question: final wave; review-refine next. No user question.
 
+
+### Wave 2 / attempt 2 — green
+
+Starting HEAD `af6415b85`; observed base `f1ccad2e9`; tasks T-05, T-06, T-07, T-08 (review and reconcile repairs
+inside their boundaries).
+
+1. Changes by file and task: T-05 `planning.md` step 6 and `test_planning_citation_guidance.py`; T-07 `sweep.md`,
+   `workflows/sdd-proposal.md` and `test_feedback_guidance.py` (a Planning run also writes a `feedback` envelope when
+   the latest one is not PASS; the sweep test is unmarked); T-08 `reconcile_contract.py` docstring and the rule
+   `guide.md` (dropped tag or anchor, duplicate wording); T-06 extension `CAP-DLV-backlog-and-milestones` (Backlog
+   paragraph). Living Spec repairs by the orchestrator: `CAP-DLV-delivery-workflows`, `CAP-DLV-project-policy`,
+   `CAP-GOV-spec-rules`, `ADR-record-commits-per-actor-turn`. Orchestrator sync output: `.devkit/installation.json`
+   (sync output).
+2. Plan deviations and reasons: the not-PASS write condition keeps the `collect-feedback` exit passable after a FAIL
+   envelope (review-01 P2); three user-held Non-Goal items are tracked as open feedback (reconcile-check-01).
+3. Checks run and results: `just lint-check` exit 0; `just check` 0 errors; `just test-affected --base f1ccad2e9`
+   (mode=full fallback) 7970 passed, 4 skipped; `uv run devkit rules check` 0 errors; `uv run devkit sync --check`
+   OK; `uv run devkit rules test RULE-reconcile-contract` passed.
+4. Remaining issues: none; no expected failure carried.
+5. Next-wave inputs, disposition and any user question: final wave complete; no user question.
