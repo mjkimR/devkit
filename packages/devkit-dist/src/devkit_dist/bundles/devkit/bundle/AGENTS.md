@@ -7,5 +7,3 @@
   invokes or confirms it.
 - Select bundles with `devkit add <bundle>[:<preset>]` and `devkit remove <bundle>`;
   installing a package only makes its bundle available.
-- After `devkit sync`, commit `.devkit/installation.json` with the change that
-  required it.

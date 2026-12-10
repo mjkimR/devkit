@@ -545,25 +545,27 @@ def test_worker_requires_explicit_paths_and_each_operation_approval(role: str) -
     for tokens in (
         ("every command's cwd", "`git -C <worktree>`"),
         ("nested", "absolute read scopes", "contract paths", "pass on any read"),
-        ("Codex", "`workspace-write` confines no path"),
+        ('"Host approvals"', "worker-records.md", "Codex", "`workspace-write` confines no path"),
+    ):
+        assert_rule(body, *tokens)
+    assert "separate approval for each operation" not in body
+    approvals = raw("skills/spec/references/worker-records.md").split("### Host approvals", 1)[1].split("\n## ", 1)[0]
+    for tokens in (
+        ("Codex", "`workspace-write` confines no path", "inherits the session model and reasoning effort"),
         ("separate approval for each operation", "operation, target and reason"),
         ("sibling-worktree writes", "shared Git", "network"),
         ("no broad persistent prefix", "no earlier grant"),
     ):
-        assert_rule(body, *tokens)
+        assert_rule(approvals, *tokens)
 
 
 @pytest.mark.parametrize("role", WORKERS)
 def test_worker_refusal_and_failed_emergency_preservation_are_truthful(role: str) -> None:
     body = _contract(role)[1]
-    for tokens in (
-        ("refused or unavailable approval", "stop that operation", "preserve the state"),
-        ("refused or unavailable approval", "never reroute", "tool", "path", "process", "setting"),
-        ("emergency commit", "worker-records.md", "Host decides"),
-    ):
-        assert_rule(body, *tokens)
+    assert_rule(body, "emergency commit", "worker-records.md", "Host decides")
     records = raw("skills/spec/references/worker-records.md")
     for tokens in (
+        ("refused or unavailable approval", "every host", "never reroute", "tool", "path", "process", "setting"),
         ("only this commit", "`git commit --no-verify`", "ordinary commit-gate refusal"),
         ("--no-verify", "never for sandbox or approval denial"),
         ("refused or unavailable approval", "stop that operation", "preserve the state", "never reroute"),

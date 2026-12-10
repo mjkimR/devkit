@@ -19,10 +19,13 @@ from devkit_dist.features.distribution.services.bundles import load_bundle
 from devkit_dist.features.distribution.services.installation.config import update_config
 from devkit_dist.features.distribution.services.installation.discovery import InstalledBundle
 from devkit_dist.features.distribution.usecases.context import GetContext
+from devkit_dist.features.distribution.usecases.playbook_get import GetPlaybook
 from devkit_dist.features.distribution.usecases.sync import sync_project
 from distsupport.guidance import assert_rule
 
-INSTRUCTIONS = ["consumption", "content-snapshot", "in-repo-bundle", "resource-kinds"]
+INSTRUCTIONS = ["consumption", "in-repo-bundle"]
+# Occasional procedures: retrieved with `devkit playbook get`, never listed by get-context.
+PLAYBOOKS = ["content-snapshot"]
 # Commands of devkit-agt: never a directive of this bundle.
 HARNESS_COMMANDS = ("devkit rules", "devkit gate", "devkit workflow", "devkit run", "devkit worktree")
 
@@ -33,13 +36,14 @@ def _root() -> Path:
     return path
 
 
-def test_guide_bundle_is_valid_and_its_default_holds_only_instructions() -> None:  # AC-02
+def test_guide_bundle_is_valid_and_its_default_holds_instructions_and_playbooks() -> None:  # AC-02
     bundle = load_bundle(_root())
     assert bundle.name == "devkit"
     assert bundle.default_preset == "core" and bundle.auto_select
     assert bundle.preset_names == ["all", "core"]
-    assert bundle.select(["core"]) == set(INSTRUCTIONS) == {asset.id for asset in bundle.assets}
-    assert {asset.kind for asset in bundle.assets} == {"instruction"}
+    assert bundle.select(["core"]) == {*INSTRUCTIONS, *PLAYBOOKS} == {asset.id for asset in bundle.assets}
+    kinds = {asset.id: asset.kind for asset in bundle.assets}
+    assert kinds == {**dict.fromkeys(INSTRUCTIONS, "instruction"), **dict.fromkeys(PLAYBOOKS, "playbook")}
     assert not (_root() / "subagents").exists()
     assert bundle.constitution is not None
     constitution = bundle.constitution.read_text("utf-8")
@@ -49,8 +53,15 @@ def test_guide_bundle_is_valid_and_its_default_holds_only_instructions() -> None
 
 
 def test_the_bundle_names_no_harness_command() -> None:
-    files = [_root() / "AGENTS.md", *sorted((_root() / "instructions").glob("*.md"))]
-    found = {path.name: [cmd for cmd in HARNESS_COMMANDS if cmd in path.read_text("utf-8")] for path in files}
+    files = [
+        _root() / "AGENTS.md",
+        *sorted(_root().glob("instructions/*.md")),
+        *sorted(_root().glob("playbooks/**/*.md")),
+    ]
+    found = {
+        str(path.relative_to(_root())): [cmd for cmd in HARNESS_COMMANDS if cmd in path.read_text("utf-8")]
+        for path in files
+    }
     assert {name: commands for name, commands in found.items() if commands} == {}
 
 
@@ -73,8 +84,51 @@ def test_the_constitution_keeps_the_distribution_contracts() -> None:
     ):
         assert directive in constitution, directive
     assert_rule(constitution, "instruction body", "only when", "header", "matches")  # instruction bodies on demand
-    assert_rule(constitution, "commit", "`.devkit/installation.json`")  # the receipt travels with the change
+    # The receipt-commit rule is the harness constitution's; `consumption` commits every tracked path for devkit alone.
+    assert "installation.json" not in constitution
     assert "Snapshot gates" not in constitution  # the snapshot-gate contract is the harness's
+
+
+def test_the_consumption_instruction_commits_every_tracked_path() -> None:
+    # Without the harness bundle this is the only commit rule a devkit-only project reads.
+    text = (_root() / "instructions/consumption.md").read_text("utf-8")
+    assert_rule(text, "`.devkit/installation.json`", "yes")
+    assert_rule(text, "Commit", "tracked paths", "change")
+
+
+def test_the_in_repo_instruction_owns_the_asset_kind_choice() -> None:
+    text = (_root() / "instructions/in-repo-bundle.md").read_text("utf-8")
+    header = text.split("---", 2)[1]
+    assert "kind" in header
+    for kind, path in (
+        ("rule", "rules/<slug>/"),
+        ("gate", "gates/<slug>/"),
+        ("skill", "skills/<slug>/SKILL.md"),
+        ("subagent", "subagents/<slug>.md"),
+        ("playbook", "playbooks/<slug>.md"),
+        ("instruction", "instructions/<slug>.md"),
+    ):
+        assert_rule(text, f"-> {kind} {path}")  # the decision row names the kind and its source path
+    assert_rule(text, "`document`", "`guidance`", "`hook`")
+
+
+def test_the_snapshot_procedure_is_a_playbook_outside_the_context(tmp_path: Path) -> None:
+    target = tmp_path / "consumer"
+    target.mkdir()
+    update_config(target, presets={"devkit": ["core"]}, agents=[])
+    sync_project(target, [InstalledBundle("devkit-dist", "0.1.0", load_bundle(_root()))])
+    playbook = GetPlaybook().execute(target, "devkit/content-snapshot")
+    assert playbook.id == "content-snapshot"
+    for command in ("uv run devkit bundle snapshot", "uv run devkit bundle refresh"):
+        assert command in playbook.body, command
+
+
+def test_a_listed_instruction_leads_to_the_snapshot_playbook() -> None:
+    # The playbook has no always-listed header, so the in-repo-bundle header and body name it.
+    text = (_root() / "instructions/in-repo-bundle.md").read_text("utf-8")
+    header = text.split("---")[1]
+    assert_rule(header, "copying a shared content provider into the repository")
+    assert_rule(text, "`devkit/content-snapshot` playbook", "playbook get", "once the user confirms")
 
 
 def test_the_in_repo_example_never_declares_both_devkit_requirements() -> None:

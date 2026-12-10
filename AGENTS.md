@@ -55,11 +55,9 @@ integration, post-landing checks, E2E and CI: [CI/CD](docs/development/ci-cd.md)
 <!-- DEVKIT:START -->
 ## devkit
 
-- Installed: `advisory`, `authoring`, `deep-research`, `devkit`, `devkit-dev`, `docs`, `harness`, `response-style`, `spec`. Before using assets from the following bundles, run `uv run devkit get-context <bundle>` once per agent context and again after context loss: `advisory`, `authoring`, `devkit`, `devkit-dev`, `docs`, `harness`, `spec`. A skill without a context prerequisite needs no load.
-- Never edit `.devkit/managed/` or projected agent files; change the source bundle or use `devkit override`.
+- Before using assets of `advisory`, `authoring`, `devkit`, `devkit-dev`, `docs`, `harness`, `spec`, run `uv run devkit get-context <bundle>` once per agent context and again after context loss; other installed bundles need no load. A skill without a context prerequisite needs no load.
+- `devkit sync` manages this block: edit only outside its markers, and never edit `.devkit/managed/` or projected agent files; change the source bundle or use `devkit override`.
 - Before document work, run `uv run devkit get-context docs`.
 - Before replying, read and apply the `response-style` skill: conclusion first, `→ **Core sentence.** Explanation` for ordinary points, required facts and formats kept, unfinished work and user decisions stated.
 - Read `uv run devkit config show`: under sdd, run `uv run devkit get-context spec` and start work with `/spec <intent>`; each new task intake runs its intake step first. For adaptive-dev, use its guidance and independent checks without SDD records.
-
-Managed by `devkit sync`; edit outside the markers only.
 <!-- DEVKIT:END -->

@@ -137,10 +137,10 @@ def _workspace_skill_ids() -> set[str]:
 def test_the_body_names_no_other_skill_spec_term_or_document_id() -> None:
     text = SOURCE.read_text()
     others = _workspace_skill_ids() - {"orchestration"}
-    assert {"spec", "spec-orchestrate", "review"} <= others
+    assert {"spec", "spec-orchestrate", "discovery"} <= others
     for skill in others:
-        # A hyphenated id is unambiguous anywhere; a one-word id (such as `review`) is a skill name only in a
-        # reference form, since the stance uses the ordinary word.
+        # A hyphenated id is unambiguous anywhere; a one-word id (such as `spec`) is a skill name only in a
+        # reference form, since the stance may use the ordinary word.
         forms = [rf"`{re.escape(skill)}`", rf"[/$]{re.escape(skill)}\b", rf"skills/{re.escape(skill)}\b"]
         if "-" in skill:
             forms.append(rf"(?<![\w-]){re.escape(skill)}(?![\w-])")

@@ -2,51 +2,32 @@
 
 ## Scope
 
-The linter/error rule checks every targeted ADR, including superseded records, through the run's snapshot cache.
-Materials and other document kinds are outside its scope. PADRs receive statement checks only. Aliases resolve through the document index's unique canonical
-mapping. `supersedes` accepts one ADR ID or a list; `superseded_by` accepts one ADR ID.
+The linter/error rule checks every targeted ADR, superseded records included; PADRs receive statement checks only.
+Aliases resolve through the document index's unique canonical mapping. `supersedes` takes one ADR ID or a list;
+`superseded_by` takes one ADR ID. Code fences, comments, indented code and struck-out text are masked. The rule does
+not judge which clauses a replacement covers. The `docs:decision-writing` instruction (Supersession) owns the policy
+and the statement and pointer formats.
 
 ## Findings and remediation
 
-1. Keep `superseded_by` only on a wholly replaced ADR with `status: superseded`; name one resolving ADR there.
-2. In that successor's `supersedes`, name the replaced ADR.
-3. For every `supersedes` target, retain either `status: superseded` or a visible partial pointer naming the successor.
-4. For partial replacements, keep the earlier ADR accepted and write `Superseded in part by` followed by the successor's
-   backtick-quoted ADR ID. A later whole replacement may set the earlier ADR superseded while retaining its
-   historical partial pointers. In that successor's `supersedes`, name the earlier ADR.
-5. Correct missing, ambiguous, malformed or non-ADR metadata targets by hand.
+`devkit rules fix` resolves none of these; edit the records and rerun `devkit rules check` until it passes.
 
-Code fences, comments, indented code and struck-out text are masked for partial pointers. Checks do not interpret
-which clauses a replacement covers, change the reference graph or rewrite files. `devkit rules fix` leaves these
-findings unresolved; repair the recorded decision relationship and rerun `devkit rules check` until it passes.
+| Finding | Fix |
+| --- | --- |
+| `superseded_by is valid only with status superseded` | Set `status: superseded` if the successor replaces every in-force decision; otherwise remove `superseded_by` and add a partial pointer. |
+| `superseded_by must name one ADR when status is superseded` | Name the one replacing ADR in `superseded_by`. |
+| `superseded_by target <ID> must resolve to one ADR`, `supersedes target '<ID>' must resolve to one ADR`, `partial superseder <ID> must resolve to one ADR`, `supersedes must be one ADR ID or a list of ADR IDs` | Correct the ID or the field shape by hand. |
+| `superseded_by target <ID> does not list <old> in supersedes`, `partial superseder <ID> does not list <old> in supersedes` | Add the earlier ADR to the successor's `supersedes`. |
+| `supersedes target <old> needs superseded status or a partial pointer naming <new>` | Set the earlier ADR superseded for a whole replacement; otherwise add to it ``Superseded in part by `ADR-<new>`: <the replaced clauses>.`` |
+| `an ADR with a partial replacement pointer must be accepted or wholly superseded` | Keep the earlier ADR `accepted`, or set it superseded when a later ADR replaces all of it. |
+| `supersedes target <old> needs a partial statement` | Write ``Supersedes in part `ADR-<old>`: <the replaced clauses>.`` in Decision Outcome. A target already `status: superseded` is exempt. |
+| `stray partial statement <ID> is absent from supersedes` | Add the ID to `supersedes` or remove the statement. |
+| `duplicated partial statement for <ID>` | Merge the statements for that target; an alias counts as its canonical ID. |
+| `empty partial statement for <ID>` | Write the replaced clauses after the colon. |
+| `partial pointer for <old> and <new> must repeat the statement text` | Copy the statement text into the pointer; only whitespace may differ, inline code and links must match. |
 
-6. Write one partial-supersession statement for each resolving non-superseded target of an ADR or PADR; a missing
-   statement is reported at `supersedes`.
-7. Remove stray statements, merge duplicates by canonical target, and fill empty statement text; findings point to
-   the statement line. Aliases count as their canonical document.
-8. Copy the statement's source text into one earlier ADR pointer. Whitespace and wrapping may differ; inline code
-   and links must match. A mismatch is reported once per pair at the first pointer if its file is targeted, else
-   at the statement. Missing pointers retain the metadata finding. PADRs and wholly superseded targets are exempt
-   from pointer-text comparison. A target already `status: superseded` is exempt from missing-statement checks
-   too; a target this decision wholly replaces still needs the statement `decision-writing` Supersession describes.
-
-## Example
-
-An accepted ADR-example-old contains this body line:
-
-```markdown
-Superseded in part by `ADR-example-new`: the retry policy.
-```
-
-ADR-example-new records `supersedes: [ADR-example-old]` and this Decision Outcome statement:
-
-```markdown
-Supersedes in part `ADR-example-old`: the retry policy.
-```
-
-Each statement or pointer is a paragraph or list item; its text stops at a blank line, next item, heading or next
-statement or pointer line.
-Source text includes code spans.
+A pointer-text mismatch is reported once per pair, at the pointer if its file is targeted, else at the statement.
+PADRs and wholly superseded targets are exempt from the pointer-text comparison.
 
 ## Configuration
 

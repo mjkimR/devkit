@@ -9,8 +9,7 @@ def test_worker_three_tiers_and_final_record() -> None:
     for tokens in [
         ("tier a", "initial payload", "literal", "directory prefixes", "globs"),
         ("tier b", "exact adjacent file", "existing task and ac", "first source commit", "scope extension:"),
-        ("sole final", "emergency", "--scope-extensions-file", "positive checklist", "scanner ordinal"),
-        ("reason", "nonempty", "without parentheses"),
+        ("sole final", "emergency", "--scope-extensions-file", '"development scope extensions"', "`worker-records.md`"),
         ("adjacent means", "documented feature", "test mirror"),
         ("existing living spec", "affected contract id"),
         ("tier c", "host projections", "architecture/dependency", "ci/release", "outside the repository"),
@@ -21,6 +20,16 @@ def test_worker_three_tiers_and_final_record() -> None:
     ]:
         assert_rule(worker, *tokens)
     assert "cloud" not in worker.lower() and "hub invocation" not in worker.lower()
+    records = raw("skills/spec/references/worker-records.md")
+    assert_rule(
+        records,
+        "development scope extensions",
+        "--scope-extensions-file",
+        "{path, task, reason, requirements}",
+        "positive checklist scanner task ordinal",
+        "without parentheses",
+        "first source change",
+    )
 
 
 def test_review_and_host_check_annotation_before_record_and_final_agreement() -> None:
@@ -53,9 +62,18 @@ def test_derived_reference_documents_qualify_without_agent_instructions() -> Non
     assert_rule(worker, "derived reference document", "quick reference", "user guide", "readme of a package or tool")
     assert_rule(worker, "restate a public name", "symbol, command or contract id", "add no file or section")
     assert_rule(worker, "agent instruction files", "`agents.md`", "`claude.md`", "never qualify")
+    assert_rule(worker, "derived reference document", "release", "never qualify")
     review = raw("skills/spec-review/references/scope-extension.md")
-    assert_rule(review, "derived reference document", "restates a public name", "no file or section", "out-of-goal")
-    assert_rule(review, "agent instruction files", "`agents.md`", "never qualify")
+    assert_rule(
+        review,
+        "necessity and adjacency",
+        "derived reference",
+        "write boundaries",
+        "`.devkit/managed/spec/subagents/development-worker.md`",
+        "out-of-goal",
+    )
     host = raw("skills/spec-delegate/references/worker.md")
-    assert_rule(host, "derived reference document", "reason names", "symbol, command or contract id")
-    assert_rule(host, "restating passages", "adds no file or section", "never `agents.md`/`claude.md`", "release")
+    assert_rule(host, "adjacency", "`development-worker` contract's write boundaries", "derived reference")
+    for restated in (review, host):
+        assert "restates a public name" not in restated.lower() and "restating passages" not in restated.lower()
+        assert "quick reference" not in restated.lower()

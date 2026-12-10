@@ -32,11 +32,18 @@ def test_acceptances_are_recorded_with_the_accept_command() -> None:
 def test_planning_acceptance_names_accept_plan_and_plain_accept_only_its_direct_form() -> None:
     assert_rule(
         raw("workflows/sdd-proposal.md"),
-        "the gate passes with",
+        "the gate passes only through",
+        f"`{ACCEPT}-plan`",
+        "the `spec-review-proposal` skill owns",
+    )
+    assert "--mode accept_only" not in text("workflows/sdd-proposal.md")
+    owner = raw("skills/spec-review-proposal/SKILL.md")
+    assert_rule(
+        owner,
         f"{ACCEPT}-plan <slug> --by user|policy --mode accept_only|accept_and_handoff",
         "from the base checkout",
-        "no `--note`",
     )
+    assert "--note" not in owner
     workflow = text("workflows/sdd-proposal.md")
     assert f"{ACCEPT} <slug> --by user [--note" not in workflow
     assert "in the Planning's own checkout" not in workflow

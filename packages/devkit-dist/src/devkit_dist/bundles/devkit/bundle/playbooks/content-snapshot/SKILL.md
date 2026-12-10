@@ -1,6 +1,6 @@
 ---
 name: content-snapshot
-description: Read before copying a shared private content provider into this repository with `devkit bundle snapshot`, or refreshing such a copy from its source.
+description: Copy a shared private content provider into this repository with `devkit bundle snapshot`, or refresh such a copy from its source with `devkit bundle refresh`.
 ---
 
 # Snapshot a shared private content provider

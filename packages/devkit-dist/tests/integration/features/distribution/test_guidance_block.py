@@ -67,9 +67,10 @@ def test_block_is_created_with_the_selection(installed: list[InstalledBundle], t
     assert {"path": AGENTS_FILE, "action": "create"} in result["actions"]
     text = (target / AGENTS_FILE).read_text()
     assert text.startswith(START + "\n") and text.endswith(END + "\n")
-    assert "Installed: `team`." in text
+    assert "Before using assets of `team`, run" in text
     assert "Entry skill" not in text  # the host lists skill descriptions itself
-    assert "Managed by `devkit sync`" in text
+    assert "`devkit sync` manages this block: edit only outside its markers" in text
+    assert "Managed by" not in text  # one line states the managed-file rule
     assert len(text.encode()) < 1024
     receipt = json.loads((target / RECEIPT_PATH).read_text())
     assert receipt["guidance_block"] == guidance_block.digest(block_of(target) or "")
@@ -94,7 +95,7 @@ def test_block_follows_selection_changes(installed: list[InstalledBundle], targe
 def test_block_names_the_get_context_rule_only_with_a_selection(installed: list[InstalledBundle], target: Path) -> None:
     sync_project(target, installed)
     text = (target / AGENTS_FILE).read_text()
-    assert "Before using assets from the following bundles, run `uv run devkit get-context <bundle>`" in text
+    assert "Before using assets of `team`, run `uv run devkit get-context <bundle>`" in text
     assert "unselected source bundle" not in text  # bundle authors read it in the authoring instruction
 
 
@@ -359,8 +360,8 @@ def test_mixed_context_sources_and_manifest_validation(tmp_path: Path) -> None:
     update_config(root, presets={"empty": ["all"], "docs": ["all"]}, agents=[])
     sync_project(root, items)
     text = (root / AGENTS_FILE).read_text()
-    assert "Installed: `docs`, `empty`." in text
-    assert "after context loss: `docs`." in text
+    assert "Before using assets of `docs`, run" in text and "`empty`" not in text
+    assert "after context loss; other installed bundles need no load." in text
     assert GetPlaybook().execute(root, "empty/run").context_required is False
     assert GetPlaybook().execute(root, "docs/run").context_required is True
     manifest = root / ".devkit/managed/empty/bundle.toml"
@@ -393,7 +394,11 @@ def _opt_out_bundle(tmp_path: Path, *, context: bool = True, exempt: bool = True
 
 
 def _context_line(root: Path) -> str:
-    return next(line for line in (block_of(root) or "").splitlines() if line.startswith("- Installed:"))
+    return next(
+        line
+        for line in (block_of(root) or "").splitlines()
+        if line.startswith(("- Before using assets of", "- No installed bundle"))
+    )
 
 
 @pytest.mark.contract("CAP-DIST-agent-projections#skill-context-opt-out")
@@ -474,10 +479,10 @@ def test_root_block_names_the_opt_out_only_for_a_selected_exempt_skill(
     sync_project(root, [item])
     line = _context_line(root)
     assert ("get-context <bundle>" in line) is context_line
-    assert line.endswith("after context loss: `team`. " + OPT_OUT) is sentence
+    assert line.endswith("after context loss. " + OPT_OUT) is sentence
     assert (OPT_OUT in (root / AGENTS_FILE).read_text()) is sentence
     if not context_line:
-        assert line.endswith("No automatic bundle context load is required.")
+        assert line == "- No installed bundle needs a context load."
     assert sync_project(root, [item]).to_dict()["actions"] == []
     sync_project(root, [], deselect=["team"])
     text = (root / AGENTS_FILE).read_text()
@@ -489,3 +494,23 @@ def test_render_places_the_opt_out_in_the_context_form_only() -> None:
     assert OPT_OUT not in guidance_block.render(["team"], context_bundles=["team"])
     assert OPT_OUT not in guidance_block.render(["team"], context_bundles=[], context_exempt=True)
     assert OPT_OUT not in guidance_block.render([], context_bundles=[], context_exempt=True)
+
+
+def test_render_names_only_context_bundles_and_states_the_managed_rule_once() -> None:
+    def context_line(bundles: list[str], context: list[str]) -> str:
+        return guidance_block.render(bundles, context_bundles=context).splitlines()[3]
+
+    mixed = context_line(["docs", "style"], ["docs"])
+    assert mixed.startswith("- Before using assets of `docs`, run ") and "`style`" not in mixed
+    assert mixed.endswith("again after context loss; other installed bundles need no load.")
+    assert context_line(["docs", "spec"], ["docs", "spec"]).endswith("again after context loss.")
+    assert context_line(["style"], []) == "- No installed bundle needs a context load."
+    assert context_line([], []).startswith("- No bundle is selected.")
+    block = guidance_block.render(["docs"], ["- Fragment."], context_bundles=["docs"])
+    assert block.splitlines()[-3:] == [
+        "- `devkit sync` manages this block: edit only outside its markers, and never edit `.devkit/managed/` or"
+        " projected agent files; change the source bundle or use `devkit override`.",
+        "- Fragment.",
+        END,
+    ]
+    assert block.count("devkit sync") == 1

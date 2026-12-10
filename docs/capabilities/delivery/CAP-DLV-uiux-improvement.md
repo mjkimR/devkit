@@ -47,8 +47,8 @@ Alternatives, research and criticism are optional means, not a required final re
 ## 3. Business Rules and Policies
 
 1. **Opt-in distribution**: WHERE app-uiux-improve:core is selected, sync MUST deploy one skill including its context-link script and four local role
-   files without registered specialist subagents; the bundle's human usage guide (`bundle/README.md`) is not
-   deployed. Test: `packages/devkit-catalog/tests/integration/bundles/test_app_uiux_improve.py`.
+   files without registered specialist subagents; the bundle ships no human usage guide.
+   Test: `packages/devkit-catalog/tests/integration/bundles/test_app_uiux_improve.py`.
 2. **Explicit invocation**: The bundle MUST declare `invocation = "user"` and an explicit-only entry guard.
    Tests: `test_explicit_selection_projects_local_roles_and_user_only_entry` and `CAP-DIST-agent-projections`.
 3. **Consumer authority**: WHEN requested changes are implemented, including accepted delegated changes and
@@ -223,8 +223,9 @@ Alternatives, research and criticism are optional means, not a required final re
     Test: `test_context_link_setup_and_check_keep_consumer_authority`.
 
 Instruction review verifies stated behavior, not model obedience, aesthetic quality or superiority over one agent.
-Selection changes neither the development approach nor the consumer's execution authority. The distribution-owned
-root bundle inventory can name the selection; the bundle supplies no design guidance fragment or constitution.
+Selection changes neither the development approach nor the consumer's execution authority. The root guidance block
+does not name the selection: the bundle has no context sources and supplies no design guidance fragment or
+constitution.
 
 ## 4. Interfaces and Data Contracts
 
@@ -248,8 +249,8 @@ degraded coverage and blockers. The coordinator owns synthesis, acceptance and r
 `CAP-DLV-uiux-improvement#git-effects`.
 
 Without a requested destination, the result stays in conversation. Product artifacts follow consumer ownership;
-no retained document kind, mandatory design brief or persistent memory is introduced. The bundle's human usage guide
-is `bundle/README.md` beside `bundle.toml`, linked from the catalog README and from no agent-read file.
+no retained document kind, mandatory design brief or persistent memory is introduced. The human usage guide
+is `guides/bundles/app-uiux-improve.md`, outside the bundle, linked from the catalog README and from no agent-read file.
 
 ### 4.1 Context-link helper
 

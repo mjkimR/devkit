@@ -68,8 +68,9 @@ projected directory to the root `.gitignore`, for example:
 ```
 
 List the directories that actually appeared in the sync output; do not ignore whole `.claude/` or `.codex/`
-directories, which also hold project settings. The base installation projects nothing; bundles with skills or
-playbooks do (playbooks bring the generated `devkit-playbook` skill), so do this after selecting bundles too.
+directories, which also hold project settings. The base installation projects the generated `devkit-playbook`
+skill, because the auto-selected `devkit` bundle ships a playbook; bundles with skills or playbooks add more, so do
+this after selecting bundles too.
 
 ## 5. Continue
 

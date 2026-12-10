@@ -21,3 +21,9 @@ def test_living_spec_writing_states_the_retirement_move_steps() -> None:
     assert_rule(body, "repair the relative links", "cross the moved boundary", "both directions")
     assert_rule(body, "`devkit rules check`", "`rule-id-convention`", "`rule-markdown-link`")
     assert_rule(body, "to restore a retired document", "move it back out of the archive", "same steps")
+
+
+def test_the_id_convention_guide_points_to_the_retire_steps_without_restating_them() -> None:
+    guide = (BUNDLE / "rules/id_convention/guide.md").read_text()
+    assert_rule(guide, "placement finding", "expected path", "`docs:living-spec-writing`", "retire steps")
+    assert "git mv" not in guide and "`<docs-root>/_archive/<kind directory>/<remainder>`" not in guide

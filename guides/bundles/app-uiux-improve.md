@@ -1,7 +1,8 @@
 # app-uiux-improve usage guide
 
 For the person who uses the `app-uiux-improve` bundle, before selecting it or to recall the flow. It is not an
-agent asset: sync never deploys it and no skill file links it.
+agent asset: it lives outside the bundle, so the wheel does not ship it, sync never deploys it and no skill file
+links it.
 
 ## 1. What it is for
 

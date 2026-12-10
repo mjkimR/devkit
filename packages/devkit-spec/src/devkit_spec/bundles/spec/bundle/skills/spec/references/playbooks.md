@@ -7,7 +7,8 @@ skip cases, search and selection rule stay in the skill.
 
 - Name the candidate as `<bundle>/<playbook>` with what it does, in one line next to the classification statement:
   "Playbook `spec/adr-consolidation` consolidates ADRs; confirm to use it, or decline to continue as ordinary work."
-- The confirmation grants what an explicit invocation grants, no more: workflow gates, permissions and user
+- Run a playbook only when the user invoked it or confirmed its offer; each playbook keeps a one-line guard naming what
+  that invocation authorizes. The confirmation grants what an explicit invocation grants, no more: workflow gates, permissions and user
   constraints still apply; confirming `spec/adr-consolidation` or `spec/feedback-consolidation` authorizes its deletions at
   `session` depth.
 

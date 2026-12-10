@@ -27,8 +27,8 @@ def test_local_orch_launch_wait_work_collect_and_repair_order() -> None:
     ]
     assert [text.index(m) for m in markers] == sorted(text.index(m) for m in markers)
     for required in (
-        "--tier unit-integration",
-        "--tier e2e",
+        "<affected-test command> --base <B> <unit/integration selector>",
+        "-- <affected-test command> --base <B> <E2E selector>",
         "--ref <A>",
         "--clean --format json",
         "earliest still-uncovered baseline",
@@ -68,9 +68,10 @@ def test_async_groups_require_actual_coverage_discovery_and_synchronous_fallback
         "manufacture empty E2E coverage",
         "automatically restructure",
         "duplicate E2E invocation",
-        "Devkit repository adoption example",
+        "the project's affected-test command",
     ):
         assert phrase in text
+    assert "just " not in text and "--tier" not in text and "Devkit repository" not in text
     assert text.index("Inspect repository") < text.index("1. Save")
 
 

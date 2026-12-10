@@ -245,7 +245,7 @@ digest and adoption commit identify its sources. Keep adaptations in project ove
 
 Verify a fresh consumer can install/sync without the private content origin given runtime/build prerequisites;
 copying content does not promise an all-network-free bootstrap. For a later update from the source, run
-`uv run devkit get-context devkit` and follow its `content-snapshot` instruction.
+`uv run devkit playbook get devkit/content-snapshot` and follow the returned procedure.
 
 For delegated work or verification-guidance upgrades, apply [Verification ownership](verification-ownership.md).
 Keep the project's native commands and CI requirements; sync does not rewrite project-owned verification prose.

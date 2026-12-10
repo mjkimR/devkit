@@ -13,10 +13,5 @@ id = "review-flow"
 kind = "playbook"
 source = "playbooks/review.md"
 
-[[assets]]
-id = "review"
-kind = "skill"
-source = "skills/review"
-
 [presets.daily]
-assets = ["development", "review-flow", "review"]
+assets = ["development", "review-flow"]

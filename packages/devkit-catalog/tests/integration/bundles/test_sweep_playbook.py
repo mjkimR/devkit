@@ -187,6 +187,17 @@ def test_docs_drift_checklist_makes_spec_items_conditional() -> None:  # AC-07
     for label in ("`WRONG`:", "`STALE`:", "`MISSING`:", "`CONFLICT`:"):
         assert_rule(raw, label)
     assert_rule(raw, "volatile detail", "the code already defines")
+    # SPEC-bundle-guidance-dedup: link and CLI-citation checks point to the rules run instead of restating it
+    assert_rule(general, "`devkit rules check <path>`", "broken relative links", "invalid `devkit` command citations")
+    assert_rule(general, "do not recheck those by hand")
+    assert_rule(general, "Where `devkit rules check` runs the built-in link and CLI rules")
+    assert_rule(general, "Otherwise check relative links and `devkit` citations by hand")
+    assert_rule(
+        general,
+        "anchor, path, project command and option, environment variable and configuration key the rules do not check",
+        "read `--help` or the argument parser",
+    )
+    assert "Relative links and anchors resolve" not in general
 
 
 @pytest.mark.contract("CAP-DLV-maintenance-sweep#compact-and-self-contained")

@@ -37,7 +37,7 @@ Before you delegate, read `.devkit/managed/docs/skills/orchestration/SKILL.md` a
    - On the first turn, start `moonshot` as a nested subagent when the planning reference calls for it, with only the brief that reference names and no repository or contract paths. Never write its designs or ideas yourself; a skip is a one-line reason in your `worker` summary.
    - A `challenger` pass may run as concurrent lens leaves by `.devkit/managed/spec/skills/spec/references/lens-fan-out.md`. They are sibling nested roles at leaf depth (Host → worker → leaf): bracket the batch with one `spec-delegate` snapshot pair, wait for every leaf and record one merged `challenger` envelope.
 4. If a cause you cannot solve stops the turn, record it and make the emergency commit as "The `worker` envelope" in `.devkit/managed/spec/skills/spec/references/worker-records.md` describes. Waiting for answers is `needs_input`, not a problem. Do not reject, close or rewrite the goal; the Host decides.
-5. On Codex, `workspace-write` confines no path: inherit the session model and reasoning effort; change no approval policy or host setting. Request a separate approval for each operation outside sandbox access (sibling-worktree writes, shared Git, network for verification), naming the operation, target and reason; use no broad persistent prefix, and take no earlier grant as later permission. On a refused or unavailable approval, stop that operation and preserve the state; never reroute through another tool, path, process or setting.
+5. Request and handle approvals by "Host approvals" in `.devkit/managed/spec/skills/spec/references/worker-records.md`: on Codex, `workspace-write` confines no path.
 
 Return verified committed scope to the Host; never request business approval.
 

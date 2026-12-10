@@ -85,7 +85,7 @@ def test_installed_app_uiux_improve_without_delivery_packages(
     assert_rule(limits, "AUTONOMY_DIRECTIVE_CHECK", "report that unavailable probe", "stop")
     assert_rule(limits, "audit-storage write", "unsupported", "do not invent or retry")
     assert_rule(entry, "read `references/impeccable-limits.md` when", "impeccable brief")
-    # The human usage guide ships in the wheel but never reaches managed or projected files.
+    # The human usage guide lives outside the bundle; no README reaches managed or projected files.
     assert not list((consumer / ".devkit/managed/app-uiux-improve").rglob("README.md"))
     assert not list(skill.rglob("README.md"))
     artifact = consumer / "design.md"

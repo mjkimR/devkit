@@ -56,15 +56,12 @@ def test_the_decision_guide_and_template_keep_a_partly_replaced_adr_accepted() -
     assert_rule(guide, "`status: superseded`", "`superseded_by`", "only when", "replaces all")
     assert_rule(guide, "stays `accepted`", "without `superseded_by`", "superseded in part by `adr-<new>`")
     assert_rule(guide, "names it in `supersedes`", "which clauses it")
+    # The template points to the instruction's Supersession section instead of restating it.
     template = raw("templates/decision.md")
-    assert_rule(template, "superseded (only when a later adr replaces all")
-    assert_rule(
-        template,
-        "# supersedes: [adr-<slug>]",
-        "wholly or in part",
-        "supersedes in part `adr-<old>`: <the replaced clauses>. in decision outcome",
-    )
-    assert_rule(template, "stay accepted", "superseded in part by `adr-<new>`")
+    assert_rule(template, "| superseded (decision-writing, supersession)")
+    assert_rule(template, "# supersedes: [adr-<slug>]", "wholly or in part", "(decision-writing, supersession)")
+    assert_rule(template, "with `supersedes`", "one statement per earlier adr", "(decision-writing, supersession)")
+    assert "Superseded in part by" not in template and "stay Accepted" not in template
 
 
 def test_the_decision_guide_and_template_mark_normative_outcome_clauses() -> None:
