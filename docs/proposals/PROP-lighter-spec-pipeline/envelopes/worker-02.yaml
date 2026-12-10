@@ -1,0 +1,38 @@
+kind: worker
+stage: direction-handoff
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-10T11:59:24.155912Z'
+status: needs_input
+summary: 'Planning turn 2 (high): recorded answer-01 and answer-02 (user re-scope: relax spec pipeline constraints; B kept with q5 reviewer-return commits; session depth unchanged; A, routing guidance, plan/tasks merge and follow-ups dropped); verified the 12 relayed items with scouts 04-06; kept 1, 4, 6, 9, 11, 12c and B; adjusted 3 (clarification), 7 (completion read only), 10 (fold into resolve); dropped 5, 8, 12b, 12d; items 2 and 12a pending q1/q2; three PADRs and target-docs.md written; challenger rounds 4-5 folded and closed; moonshot not rerun (not a first turn; direction set by the user); size L.'
+findings: []
+checks: {}
+diff_scope:
+  base: ''
+  head: 5aafcf2b557fc7e3c67a1bb8f06df2022e2ff116
+questions:
+- id: q1
+  title: 'Item 2: edit Rule 15 closure sentence'
+  prompt: Item 2 (reconcile closure lists only still-open and waived findings) requires editing one sentence of CAP-DLV-delivery-workflows Rule 15, which you listed as a kept invariant. Allow that edit?
+  context: Rule 15's closure sentence makes a closing reconcile-check repeat every earlier finding. Only the latest reconcile-check decides the living-spec-draft exit, so repeating still-open and waived findings keeps every open finding visible; resolved ones are cited by the earlier record. The effort floor, reviewers per effort and gates in Rule 15 do not change.
+  options:
+  - id: a
+    description: Allow the one-sentence edit; Rule 15's floor and gates stay unchanged
+    recommended: true
+  - id: b
+    description: Keep Rule 15 verbatim and drop item 2
+    recommended: false
+  allow_note: true
+- id: q2
+  title: 'Item 12a: stale-status error to warning'
+  prompt: Demote the stale-status finding of RULE-spec-lifecycle (all tasks checked, reconcile resolved, status not completed) to a warning?
+  context: Severity is per rule, so demotion needs a second rule ID (catalog entry, bundle.toml, e2e list, tests). The finding is already autofixable with devkit rules fix, and the dev-integration exit anchor-status-completed still enforces completed status. The completed-without-reconcile and non-resolved branches stay errors either way.
+  options:
+  - id: a
+    description: 'Drop item 12a: the error is fixed by one devkit rules fix and the gate is unchanged'
+    recommended: true
+  - id: b
+    description: Split the branch into a new warning rule (more files and tests, no gate change)
+    recommended: false
+  allow_note: true
+activity_effort: high
