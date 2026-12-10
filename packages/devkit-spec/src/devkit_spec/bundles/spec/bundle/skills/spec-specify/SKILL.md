@@ -1,24 +1,26 @@
 ---
 name: spec-specify
-description: Turn a feature request or defect report into spec.md with Given/When/Then criteria and non-goals (`devkit spec new`).
+description: Writes or rewrites a spec's spec.md from a feature request or defect report, and records a spec bugfix's evidence. Use to write or rewrite a spec, spec a feature after a proposal handoff, characterize a bug report, or at workflow stage `specify`, `characterize`, `reproduce` or `fix-verify`.
 ---
 
 # spec-specify: Specification Router
 
-Use when a spec bundle needs its `spec.md`: a feature (workflow `sdd-spec-feature`, also after
-`devkit spec proposal handoff`) or a defect (workflow `sdd-spec-bugfix`). A defect the session can reproduce and fix
-without documents is `session` depth and needs no `spec.md`.
+- If the session can reproduce and fix the defect without documents, stop: it is `session` depth (workflow
+  `sdd-session-bugfix`) and needs no `spec.md`.
+- At `sdd-spec-bugfix` stage `reproduce` or `fix-verify`, read only that stage's section of
+  [bugfix](references/bugfix.md); otherwise start at §1.
 
 ## 1. Prerequisites
 
 - Check overlap with active specs (`devkit docs list spec`) and the Living Spec (`devkit docs search "<query>"`,
   `devkit docs refs <ID> --direction in`). Completed specs are history, not inputs.
-- Read `devkit spec policy` and the `contract-authoring` and `living-spec-writing` instructions.
+- Read `devkit spec policy` and the `contract-authoring` and `living-spec-writing` instructions (paths from
+  `devkit get-context docs`).
 
 ## 2. Create or open the bundle
 
-- A handed-off bundle already exists and is bound: rewrite its `spec.md` in place, keeping carried content that
-  still holds.
+- If the bundle already exists and is bound (created at `intent` or handed off), rewrite its `spec.md` in place,
+  keeping carried content that still holds.
 - Otherwise, on `dev-<slug>`, run `devkit spec new <slug> --title "<Title>" --summary "<English sentence>"` (a defect:
   add `--task-kind bugfix`). Never hand-make a bundle or its binding.
 - Read each skeleton before rewriting it; some hosts refuse to overwrite an unread file.
@@ -55,7 +57,7 @@ for `sdd-spec-bugfix`.
   line is removed.
 - [ ] When `spec.md` has a Screens section, the optional UX review of [screens](references/screens.md) was offered
   and any findings folded in before the plan.
-- [ ] `devkit rules check <dir>` reports no violation except task coverage not yet written; next is `spec-plan`. Do
-  not commit yet: the `specify` stage boundary is committed only once `plan.md` and `tasks.md` satisfy
-  `RULE-task-coverage`. When Screens are reviewed, follow the combined-commit sequence in
-  [screens](references/screens.md#feature-specify-commit-sequence).
+- [ ] `devkit rules check <dir>` reports no violation except task coverage not yet written; next is `spec-plan`
+  (bugfix: stage `plan-tasks`). Do not commit yet: `spec.md` is committed with `plan.md` and `tasks.md` once they
+  satisfy `RULE-task-coverage`, at the end of `specify` (feature) or `plan-tasks` (bugfix). When Screens are
+  reviewed, follow the combined-commit sequence in [screens](references/screens.md#feature-specify-commit-sequence).

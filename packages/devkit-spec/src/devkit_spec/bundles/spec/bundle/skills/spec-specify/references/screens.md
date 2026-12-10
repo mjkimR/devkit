@@ -24,5 +24,3 @@ For `sdd-spec-feature` at `specify`, keep the draft and its review evidence toge
 5. Commit `spec.md`, `plan.md`, `tasks.md` and the associated `ux-review` envelope together with an ordinary
    manual commit; preserve the envelope's reviewed HEAD and assumption. Do not commit the review record alone
    while the reviewed spec remains uncommitted.
-
-At `build-verify`, report even draft-fixed findings in the implementer's closure by `spec-ux-review`.

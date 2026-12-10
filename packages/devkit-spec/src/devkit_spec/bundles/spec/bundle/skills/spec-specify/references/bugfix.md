@@ -1,7 +1,8 @@
 # spec-specify reference: bugfix characterization and evidence
 
-The explicit task instruction states the expected behavior; characterization is Development work under the shared contracts of
-`SKILL.md` §4. `devkit workflow show sdd-spec-bugfix` holds the Red/Green and alternative-evidence rules.
+Take the expected behavior from the explicit task instruction, and characterize the defect under the shared contracts
+of `SKILL.md` §4. For the Red/Green and alternative-evidence rules, read the `Evidence contract` section of the
+workflow file at the `path` that `devkit workflow show sdd-spec-bugfix --format json` reports.
 
 ## Stage `characterize`
 
