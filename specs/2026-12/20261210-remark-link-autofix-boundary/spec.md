@@ -1,26 +1,24 @@
 ---
-id: PROP-remark-link-autofix-boundary
+id: SPEC-remark-link-autofix-boundary
 title: Remark-aware markdown link autofix
 summary: 'Close the CAP-DOCS-volatile-remarks authored-resolution limit: the RULE-markdown-link autofix in devkit-agt rewrites broken relative links inside remark files, which needs a cross-package way to recognize the remark store without devkit-agt depending on devkit-docs.'
-status: accepted                     # draft | reviewing | accepted
-created_at: 2026-12-10
-target_area: documents/
-priority: low                         # critical | high | medium | low
-size: S                               # advisory estimate, gates nothing: S | M | L | XL (dependent waves)
-planning_effort: medium               # low | medium | high (hint for Planning)
-dev_effort: low                       # low | medium | high (hint for Development)
-boundaries:
-  owns:
-    - documents/
-  excludes:
-    - docs/decisions/
-task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>
-workflow: sdd-proposal
+status: planned
+created: 2026-12-10
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-remark-link-autofix-boundary] Remark-aware markdown link autofix
+# [SPEC-remark-link-autofix-boundary] Remark-aware markdown link autofix
 
-## 1. Background & Hypothesis
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-remark-link-autofix-boundary on 2026-12-10.
+- **Preserved Materials**: `docs/materials/2026-12/20261210-remark-link-autofix-boundary`
+- Target Docs Blueprint: `PROP-remark-link-autofix-boundary-target` (Living Spec targets for this plan and reconcile.md)
+
+### 1. Background & Hypothesis
 
 `CAP-DOCS-volatile-remarks#authored-resolution` is `[partial]`: among devkit commands only `devkit docs remarks` may
 write a remark file, but the `RULE-markdown-link` fix (devkit-agt) still rewrites a broken relative link inside a
@@ -31,7 +29,26 @@ link rule cannot use that predicate today.
 Hypothesis: a remark-store predicate that devkit-agt can read without a new package edge lets the link fix leave
 remark files byte-identical (reporting their broken links only), so the rule can drop its `[partial]` marker.
 
-## 2. Technical Spike Questions
+## 2. User Stories
+
+- **US-1**: As a developer/agent, I want to implement Remark-aware markdown link autofix so that system capabilities are extended.
+
+## 3. Non-Goals
+
+1. **Scope Excluded**: <what this change will not do>
+
+## 4. Acceptance Criteria & Behavioral Contracts
+
+### [AC-01] <scenario>
+- **Given** <precondition>
+- **When** <action>
+- **Then** <expected result>
+
+## 5. Carried Proposal Notes
+
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+
+### 2. Technical Spike Questions
 
 - **Q1 (where the predicate lives)**: move or mirror the remark-store path rule into a package both sides already
   depend on (`devkit-core`), expose it through an existing extension point, or let devkit-agt depend on devkit-docs?
@@ -41,12 +58,12 @@ remark files byte-identical (reporting their broken links only), so the rule can
 - **Q3 (other writers)**: does any other devkit-agt autofix (relocation in `rules/repositories/workspace/relocation.py`
   or another rule) write under `remarks/`? Close every writer the rule's limit would otherwise still name.
 
-## 3. Proposed Design & Impact
+### 3. Proposed Design & Impact
 
-### Planning decisions
+#### Planning decisions
 
-Evidence: `materials/20261210-remark-link-autofix-boundary-evidence.md` (scouts `envelopes/scout-01.yaml`,
-`envelopes/scout-02.yaml`).
+Evidence: `docs/materials/2026-12/20261210-remark-link-autofix-boundary/20261210-remark-link-autofix-boundary-evidence.md` (scouts historical Git `2aa2d30bdc21bd65f5d28b528d06c2c804fbcb63:docs/proposals/PROP-remark-link-autofix-boundary/envelopes/scout-01.yaml`,
+historical Git `2aa2d30bdc21bd65f5d28b528d06c2c804fbcb63:docs/proposals/PROP-remark-link-autofix-boundary/envelopes/scout-02.yaml`).
 
 - **D1 (Q3, one writer)**: the `RULE-markdown-link` fix is the only devkit-agt writer that reaches a remark store.
   `relocate_links` writes only the files its caller passes, and its sole caller (the proposal handoff) already prunes
@@ -84,7 +101,7 @@ Evidence: `materials/20261210-remark-link-autofix-boundary-evidence.md` (scouts 
   adds a case-variant target of a remark file. The engine test carries
   `@pytest.mark.contract("CAP-DOCS-volatile-remarks#authored-resolution")`.
 
-### Change
+#### Change
 
 - The `RULE-markdown-link` check reports broken links in remark-store files as not fixable with an authored-edit
   remediation; its fix leaves those files unchanged.
@@ -95,16 +112,17 @@ Evidence: `materials/20261210-remark-link-autofix-boundary-evidence.md` (scouts 
   path-rule copy, `guide.md`, tests) and a parity test under `packages/devkit-docs/tests/` (D3). `in_remark_store` in
   `packages/devkit-docs/src/devkit_docs/features/documents/repositories/index.py` keeps its definition.
 
-### Risks
+#### Risks
 
 - The devkit-agt copy is a second statement of the store path rule; the parity test catches a drift only on the cases
   it lists, so it pins the root store, a namespace store, both trailing-slash shapes and near-miss paths. A layout
   change edits both places, and the test fails until they match.
 - devkit-agt installed without devkit-docs also skips fixes under `docs/remarks/`, a path no other owner uses.
 
-## 4. Lifecycle & Retirement Criteria
+### 4. Lifecycle & Retirement Criteria
 
 - On Acceptance: recorded with `devkit spec proposal accept-plan` after Planning, or `--direct` for an eligible draft
   in Backlog; handed off to a spec bundle on `dev-remark-link-autofix-boundary`.
 - On Rejection: one base commit deletes the proposal, with the user's decision and reason in its message; the
   `[partial]` limit stays documented.
+

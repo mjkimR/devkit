@@ -2,7 +2,7 @@
 id: PROP-remark-link-autofix-boundary-target
 title: Target Living Spec Structure for PROP-remark-link-autofix-boundary
 status: draft
-proposal: PROP-remark-link-autofix-boundary
+proposal: SPEC-remark-link-autofix-boundary
 created_at: 2026-12-10
 targets:
   - file: docs/capabilities/documents/CAP-DOCS-volatile-remarks.md
