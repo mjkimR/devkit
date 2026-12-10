@@ -137,6 +137,8 @@ types and governance remain required:
   with its preflight, options and exit code, and `none` exits `0`. A base without a merge base is the input error
   `TEST_BASE_UNKNOWN` (exit `2`), whose `[FIX]` lists the existing branches; a failing `git diff` or `git ls-files`
   is `TEST_CHANGES_UNREADABLE` (exit `2`), for the user to resolve in the repository before rerunning.
+  A bare `key=value` argument such as `mode=full`, which pytest would read as a path and run nothing, is the input
+  error `TEST_ARGUMENT_UNKNOWN` (exit `2`); its `[FIX]` is `just test-affected`, since the full fallback is automatic.
 - **Limits**: selection is static and does not execute production modules or pytest. Known subprocess/entry-point
   consumers, readers by document ID and reads through a base imported from another module have explicit mappings;
   arbitrary runtime discovery is not inferred. Helper modules keep all their real

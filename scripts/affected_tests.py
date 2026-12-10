@@ -1190,7 +1190,7 @@ def refuse_settings(pytest_args: tuple[str, ...]) -> None:
                 "the full-suite fallback (mode=full) is automatic for shared foundations and takes no argument",
                 f"argument={arg}",
                 code="TEST_ARGUMENT_UNKNOWN",
-                fix="just test-affected [--base REF] [--list] [--tier unit-integration|e2e|all] [-- PYTEST-ARGS]",
+                fix="just test-affected",
             )
 
 

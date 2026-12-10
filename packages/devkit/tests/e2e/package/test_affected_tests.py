@@ -337,6 +337,7 @@ def test_a_bare_setting_is_refused(affected: ModuleType, args: tuple[str, ...]) 
     with pytest.raises(AdvisoryError) as raised:
         affected.refuse_settings(args)
     assert raised.value.code == "TEST_ARGUMENT_UNKNOWN"
+    assert raised.value.fix == "just test-affected"
     assert raised.value.input_error
 
 
