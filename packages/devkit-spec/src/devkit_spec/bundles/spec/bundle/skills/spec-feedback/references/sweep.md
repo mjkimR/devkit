@@ -21,7 +21,8 @@ Read this for a workflow stage sweep, a Planning run's return or a user-requeste
    matched status says not to record is a duplicate; keep the existing ID for the report.
 3. **Record** the rest by the skill's recording procedure from its step 3.
 4. **Report by entry**:
-   - **User request**: recorded IDs, duplicate IDs, open and critical counts (`--where severity=critical`). With
+   - **User request**: recorded IDs, duplicate IDs, and the open and critical counts: the `total` of
+     `devkit docs list feedback -n 0` and of `devkit docs list feedback --where severity=critical -n 0`. With
      critical items, recommend a `feedback-hygiene` session; never run it unasked.
    - **Unit stage**:
 
@@ -40,9 +41,9 @@ Read this for a workflow stage sweep, a Planning run's return or a user-requeste
 Before every Planning return to the user, questions included, sweep this run, then write its single `worker` envelope
 and last commit:
 
-- On the run's first return, whenever the sweep records an observation or cannot cover part of the run, and when the
-  latest `feedback` envelope is not PASS, write a new `feedback` envelope at `collect-feedback` under the proposal's
-  `envelopes/` by the Unit stage report above.
+- When any of these holds, write a new `feedback` envelope at `collect-feedback` under the proposal's `envelopes/` by
+  the Unit stage report above: it is the run's first return, the sweep records an observation or cannot cover part
+  of the run, or the latest `feedback` envelope is not PASS.
 - Otherwise, when a later enabled sweep completes with no observation, write no `feedback` envelope; add
   `--check "swept=PASS recorded=0"` to the run's `devkit workflow envelope worker` command.
 

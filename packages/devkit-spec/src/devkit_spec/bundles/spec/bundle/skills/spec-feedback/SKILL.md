@@ -1,6 +1,6 @@
 ---
 name: spec-feedback
-description: 'Record observations on repository-owned (optionally upstream) tools and assets: friction, inefficiency, deliverable-changing guesses, rule/playbook needs. Use for user feedback or a session sweep (/spec-feedback); requested sweeps write no envelope.'
+description: 'Records feedback on repository-owned (optionally upstream) skills, commands, rules and documents: friction, inefficiency, change requests and deliverable-changing guesses. Use when the user says "log this friction", "record feedback" or "this instruction is confusing", when an instruction blocked the task or forced a guess, for a collect-feedback or report-session stage, or for a session sweep (/spec-feedback).'
 ---
 
 # spec-feedback: Repository-First Feedback Capture
@@ -56,7 +56,9 @@ One observation, one file, committed with the work. Capture writes `status: open
 For a `collect-feedback` or `report-session` stage, a Planning run's return or an explicit user-requested session
 sweep, read the [sweep procedure](references/sweep.md).
 
-Commit a no-findings feedback envelope with `devkit workflow envelope commit` by section 5 of the `spec` skill's `references/envelope.md`; keep a combined manual commit when feedback files or other records accompany it.
+When a sweep's `feedback` envelope records no observation and is the sole pending file, commit it with
+`devkit workflow envelope commit` by section 5 of the `spec` skill's `references/envelope.md`; keep a
+combined manual commit when feedback files or other records accompany it.
 
 ## Completion
 

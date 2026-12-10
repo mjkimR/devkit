@@ -70,10 +70,11 @@ If category is other, state the nature in the first line below.
 ## Detail level
 
 `FEEDBACK_POLICY detail` in `devkit spec policy` sets the level; every level has complete frontmatter and your
-assessment.
+assessment. Write the assessment in **Suggestion** (Section 1) or in **Expected Benefit** and **Cost & Risk**
+(Section 2).
 
 - **brief**: the applicable section's context, the observation or proposed change, a short assessment and Evidence.
-- **standard**: the applicable section and Evidence.
+- **standard**: every field of the applicable section, and Evidence.
 - **detailed**: standard plus this section before Evidence. Write `unknown` for a missing fact rather than rerun a
   risky or expensive command, and `not applicable` for a field that does not apply.
 
