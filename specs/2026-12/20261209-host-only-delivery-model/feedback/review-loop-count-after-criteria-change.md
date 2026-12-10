@@ -8,7 +8,7 @@ target: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/ref
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-09
 ---
 
@@ -36,3 +36,5 @@ created_at: 2026-12-09
 PROP-host-only-delivery-model envelopes: challenger-04 "round 4; ... loop ends"; challenger-05 "round 5;" (whole
 re-planned proposal); challenger-06 "round 6;"; reverify-06 ends by section 2 self-verification.
 ```
+
+- **Disposition**: dev-spec-guidance-hygiene (`packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/review-loop.md`): by the user's decision, a re-plan the Host orders after the review criteria changed starts a fresh loop at round 1; the recovery and fold rules are unchanged; verified by review of the diff.

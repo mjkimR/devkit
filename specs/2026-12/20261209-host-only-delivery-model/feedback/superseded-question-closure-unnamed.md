@@ -8,7 +8,7 @@ target: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/ref
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-09
 ---
 
@@ -35,3 +35,5 @@ created_at: 2026-12-09
 envelopes/answer-01.yaml of PROP-host-only-delivery-model: q2 by user; q1, q3, q4, q5 choice null, by host.
 worker-records.md section 2: "choice: null for an answer outside the options"; Backlog return closes "choice: null".
 ```
+
+- **Disposition**: dev-spec-guidance-hygiene (`packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/worker-records.md`): section 2 closes a question a re-plan supersedes with `choice: null`, the reason as the decision and `by: host`; verified by review of the diff.

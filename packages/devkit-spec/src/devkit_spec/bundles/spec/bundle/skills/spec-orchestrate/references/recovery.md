@@ -20,6 +20,7 @@ import re
 import subprocess
 import sys
 
+from devkit_spec.base.errors import WaveGraphInvalidError
 from devkit_spec.features.entrypoints.repositories.bundle import parse_wave_handoffs, task_prose
 
 path = sys.argv[1]
@@ -31,9 +32,15 @@ def git(*args):
 
 
 def snapshot(commit):
-    text = git("show", f"{commit}:{path}")
+    try:
+        text = git("show", f"{commit}:{path}")
+    except (subprocess.CalledProcessError, UnicodeDecodeError):
+        sys.exit(f"Hold: unreadable snapshot at {commit}")
     waves = {int(m[1]) for line in task_prose(text) if (m := re.fullmatch(r"## Wave ([0-9]+)", line.text.rstrip()))}
-    return waves, parse_wave_handoffs(text, waves)
+    try:
+        return waves, parse_wave_handoffs(text, waves)
+    except WaveGraphInvalidError as error:
+        sys.exit(f"Hold: invalid entry ({error}) at {commit}")
 
 
 head = git("rev-parse", "HEAD").strip()

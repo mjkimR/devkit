@@ -8,7 +8,7 @@ target: the spec skill's references/planning.md (target-docs Unaffected assessme
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-08
 ---
 
@@ -42,3 +42,5 @@ reconcile-check-01 P2: ARCH-08-2-resource-taxonomy package-constitution Consumpt
 uv run devkit get-context <bundle>" before the first skill, with no exception.
 worker-01: problem recorded; resolution-01 after the Host-granted edit.
 ```
+
+- **Disposition**: dev-spec-guidance-hygiene (`packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/planning.md`): Planning step 3 backs each claim that architecture is unaffected, in the assessment or in `target-docs.md`, with a search for the changed mechanism's terms across `docs/architecture/` and a check of every normative line it finds; the payload pre-grant alternative was not taken; verified by review of the diff.

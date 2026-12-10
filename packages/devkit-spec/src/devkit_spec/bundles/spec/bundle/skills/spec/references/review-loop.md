@@ -84,6 +84,7 @@ A reviewer marks a finding that repeats an earlier one by starting its `issue` w
 - A Host-directed recovery gets one further fresh round outside the cap, named by its `resolution` envelope (for a Planning fold of answers, by the `answer` envelope). If it fails, choose another remedy or report a blocker. Never integrate while required findings remain open.
 - Ask the user only for information the Host cannot obtain, a change to the agreed goal, scope or constraints, or a main boundary whose policy is `ask`.
 - A Planning turn that folds answers into a reviewed proposal continues the same loop with a new batch; a new worker or session resets nothing.
+- A re-plan the Host orders after the review criteria changed starts a fresh loop at round 1; the recovery and fold rules above apply to it unchanged.
 - `Decision needed:` findings of a `challenger` stay out of the loop and go to `plan-accept`.
 
 ## 5. Planning at `high`

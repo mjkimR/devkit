@@ -8,7 +8,7 @@ target: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-orc
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-08
 ---
 
@@ -49,3 +49,5 @@ Nature: a cross-leaf interference that the wave procedure's disjoint write scope
 T-23 leaf: before-change failures from WORKTREE_SYNC_FAILED / RECEIPT_STALE, 1 then 3 with unchanged files; passed after siblings stopped
 T-22 leaf: first serial run of the unchanged file had 5 status == "handed_off" failures; rerun 23 passed
 ```
+
+- **Disposition**: dev-spec-guidance-hygiene (`packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-orchestrate/references/waves.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/roles/implementer.md`): a leaf check that reads bundle sources (sync, handoff) counts as reading every bundle source path; its failures while sibling bundle writers run are rerun noise, not a serialization trigger, and the orchestrator's step 5 tier stays authoritative; verified by review of the diff.

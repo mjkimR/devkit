@@ -8,7 +8,7 @@ target: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-orc
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-08
 ---
 
@@ -46,3 +46,5 @@ created_at: 2026-12-08
 T-01 leaf report: with --basetemp=<worktree>/scratch/T-01/pt, 16 failed / 82 passed, all in test_wave_check.py;
 with --basetemp outside the repository, 98 passed.
 ```
+
+- **Disposition**: dev-spec-guidance-hygiene (`packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-orchestrate/references/waves.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/roles/implementer.md`): the wave dispatch step and the implementer role direct pytest's `--basetemp` to the system temporary directory, never under the in-worktree scratch, so root-discovering fixtures do not find the worktree; verified by review of the diff.
