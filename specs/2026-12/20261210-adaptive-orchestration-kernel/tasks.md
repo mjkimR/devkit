@@ -74,14 +74,14 @@ CLI citations in the bundle text and documents that only the rewrite tasks repai
 
 ## Wave 3
 
-- [ ] [T-11] Installed-consumer e2e over the fixture domain bundle, fixture coverage test and smoke wiring
+- [x] [T-11] Installed-consumer e2e over the fixture domain bundle, fixture coverage test and smoke wiring
   - **_Boundary**: `packages/devkit-adaptive/tests/e2e/bundles/adaptive_dev/test_installed_consumer.py`, `packages/devkit-adaptive/tests/integration/package/test_fixture_coverage.py`, `tests/e2e/smoke.sh`
   - _Requirements: AC-02, AC-19_
   - _Depends-On: T-07, T-08_
   - _Exit-Check: just test-e2e adaptive_
   - _Exit-Check: just test adaptive packages/devkit-adaptive/tests/integration/package_
   - _Exit-Check: just smoke_
-- [ ] [T-12] Activate the kernel documents and run the complete verification
+- [x] [T-12] Activate the kernel documents and run the complete verification
   - **_Boundary**: `docs/capabilities/delivery/CAP-DLV-adaptive-kernel.md`, `docs/designs/delivery/DESIGN-adaptive-extension-schema/`, `docs/usecases/delivery/UC-extend-adaptive-development.md`
   - _Requirements: AC-15, AC-20_
   - _Depends-On: T-07, T-09, T-10_
@@ -113,3 +113,13 @@ Starting HEAD `75b71d222`; observed base `75b71d222`; tasks T-04, T-05, T-06, T-
 3. Checks: `just lint-check` pass; `just check` pass (exit 0); `just test-affected` (no argument; automatic `mode=full` fallback) 8164 passed, 4 skipped; `uv run devkit rules check` pass (0 errors); `uv run devkit sync --check` pass; `git diff --check` and `git diff --cached --check` pass. Task exits are inside the full selection and the full rules check. E2E not run between waves: the only e2e file in scope is the carried expected failure below.
 4. Remaining issues: carried expected failures, cleared by T-11: `packages/devkit-adaptive/tests/e2e/bundles/adaptive_dev/test_installed_consumer.py::test_installed_adaptive_dev_without_spec` (declared on T-04) and `tests/e2e/smoke.sh:317` calling `devkit adaptive assignment list` (declared in the preamble).
 5. Next-wave inputs: T-11 runs every kernel command group (`boundary`, `context`, `extensions`, `plan`) against `tests/support/fixture_domain/`; T-12 activates the kernel documents and records the resolver decisions already in code (duplicate gate name and reused kernel role ID are conflicts; a disabled role leaves gate role lists; disabling a kernel role is invalid). Disposition: release wave 3.
+
+### Wave 3 / attempt 1 — green
+
+Starting HEAD `9010501f0`; observed base `9010501f0`; tasks T-11, T-12.
+
+1. Changes by file and task: T-11 rewrites `packages/devkit-adaptive/tests/e2e/bundles/adaptive_dev/test_installed_consumer.py` (installation test kept as `test_installed_adaptive_dev_without_spec`; new `test_kernel_commands_over_fixture_domain` runs every `devkit adaptive` leaf command against the installed fixture domain bundle with a project `[tool.devkit-adaptive]` table and asserts HEAD, index and status unchanged per call), adds `packages/devkit-adaptive/tests/integration/package/test_fixture_coverage.py` (schema 1 fields from the parser key tables against the fixture extension plus the e2e project table; leaf commands and tiers from the e2e call sites against the click registry) and replaces `tests/e2e/smoke.sh:317` with `devkit adaptive boundary list`. T-12 activates `CAP-DLV-adaptive-kernel`, `DESIGN-adaptive-extension-schema` and `UC-extend-adaptive-development` (`status: active`), aligns their statements with the code and writes the resolver decisions: a duplicate gate name and a reused kernel role ID are `ADAPTIVE_EXTENSION_CONFLICT`, a disabled role also leaves gate role lists, disabling a kernel role is `ADAPTIVE_EXTENSION_INVALID`. No sync output; no architecture change.
+2. Plan deviations and reasons: the design's `entrypoints` gain `features/plan/` (it documents the plan changed-path file). The AC-15 state comparison in the e2e test excludes ignored files (`plan --tier batch` refreshes the ignored document index cache; AC-15 names tracked files, index and status).
+3. Checks: `just lint-check` pass; `just check` pass; `just test-affected` (automatic `mode=full`) 8168 passed, 4 skipped; `just test-e2e adaptive` 4 passed; `just test adaptive packages/devkit-adaptive/tests/integration/package` 8 passed (leaf); `uv run devkit rules check` pass; `uv run devkit sync --check` pass; `git diff --check` pass. `just smoke` fails before the edited line, at the foundation-only consumer stage (`pytest -c packages/devkit-core/pyproject.toml` with `--strict-markers` reports `'contract' not found in markers`): `packages/devkit-core` and `packages/devkit-advisory` are unchanged from `main`, so the failure is pre-existing and outside this unit; the replaced line was probed (`boundary list` on a fresh repository with no commits exits 0).
+4. Remaining issues: both carried expected failures cleared (`test_installed_adaptive_dev_without_spec` passes; `smoke.sh:317` no longer calls a removed command). Pre-existing smoke failure above reported to the Host.
+5. Next-wave inputs: none; final wave. Disposition: review and reconcile.

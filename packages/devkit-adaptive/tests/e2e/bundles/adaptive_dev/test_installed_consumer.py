@@ -1,4 +1,11 @@
-"""Real docs/adaptive wheels expose adaptive-dev assets and shared policy without SDD."""
+"""Real wheels: adaptive-dev installs without SDD, and every kernel command runs over the fixture domain bundle.
+
+The consumer installs the workspace wheels plus a wheel of the in-repository fixture domain bundle
+(`tests/support/fixture_domain`), selects `adaptive-dev` and `fixture-domain` and runs each `devkit adaptive` command
+through the installed CLI. Every kernel invocation goes through `Consumer.adaptive`, which also asserts that the
+command left HEAD, the index and the worktree status unchanged. `tests/integration/package/test_fixture_coverage.py`
+reads this module's `adaptive(...)` calls and `PROJECT_EXTENSION`: keep both literal.
+"""
 
 from __future__ import annotations
 
@@ -6,7 +13,10 @@ import json
 import os
 import subprocess
 import tomllib
+from collections.abc import Iterator
+from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 import pytest
 from distsupport import wheels as wheel_support
@@ -23,6 +33,48 @@ WHEEL_PROJECTS = (
     "packages/devkit-docs",
     "packages/devkit-adaptive",
 )
+FIXTURE_PROJECT = ROOT / "packages/devkit-adaptive/tests/support/fixture_domain"
+MANAGED = ".devkit/managed/fixture-domain"
+KERNEL_ROLES = ["planner", "implementer", "reviewer", "documenter", "clarifier"]
+KERNEL_GROUPS = {"boundary", "context", "extensions", "plan"}
+REMOVED_ASSETS = {
+    "swarm-planner",
+    "swarm-worker",
+    "swarm-verifier",
+    "product-clarifier",
+    "product-researcher",
+    "usage-reviewer",
+    "adaptive-import",
+    "agent-asset-conversion",
+}
+# The project table the kernel scenario appends to `.devkit/config.toml`: a kernel-role overlay, a project batch check,
+# a route, a heading, a hub-only prefix and `disable` of a fixture domain role (CAP-DLV-adaptive-kernel
+# **Extension discovery**). The fixture coverage test counts its fields with the fixture extension's.
+PROJECT_EXTENSION = """
+[tool.devkit-adaptive]
+disable = ["play-critic"]
+
+[[tool.devkit-adaptive.roles]]
+id = "repo-documenter"
+extends = "documenter"
+file = "roles/repo-documenter.md"
+description = "Repository document conventions"
+
+[[tool.devkit-adaptive.checks.batch]]
+id = "complete-verification"
+argv = ["python3", "-c", "print('complete verification')"]
+timeout = 1800
+
+[[tool.devkit-adaptive.entry.routes]]
+when = "release preparation"
+read = "notes/release.md"
+
+[tool.devkit-adaptive.current_context]
+headings = ["Release train"]
+
+[tool.devkit-adaptive.boundary]
+hub_only = ["pyproject.toml"]
+"""
 # Docs instructions the adaptive-dev guidance routes an adaptive consumer to without SDD: `references/documents.md`
 # and `roles/documenter.md` send document work through `get-context docs` and the relevant writing instruction.
 REQUIRED_DOCS_INSTRUCTIONS = {
@@ -42,166 +94,378 @@ REQUIRED_DOCS_INSTRUCTIONS = {
     "domain-writing",
     "operations-writing",
 }
+OWNER = """---
+id: CAP-CORE-engine
+title: Engine
+summary: "The engine simulates the game world."
+area: core
+status: active
+entrypoints: [src/engine]
+---
+
+# [CAP-CORE-engine] Engine
+"""
 
 
-@pytest.mark.contract(
-    "CAP-DLV-adaptive-assignments#independent-installation",
-    "CAP-DLV-adaptive-assignments#approach-independence",
-    "CAP-DLV-adaptive-development#independent-installation",
-    "CAP-DLV-adaptive-development#context-preservation",
-)
-def test_installed_adaptive_dev_without_spec(tmp_path: Path, wheel_cache: Path) -> None:
-    env = {
+def _clean_env() -> dict[str, str]:
+    return {
         key: value for key, value in os.environ.items() if not key.startswith(("DEVKIT_", "PYTHONPATH", "VIRTUAL_ENV"))
     }
 
-    def run(*args: str, cwd: Path = tmp_path, expected: int = 0) -> str:
-        result = subprocess.run(args, cwd=cwd, env=env, text=True, capture_output=True, check=False)
-        assert result.returncode == expected, result.stdout + result.stderr
-        return result.stdout
 
-    wheels = tmp_path / "wheels"
+def _run(args: tuple[str, ...], cwd: Path, env: dict[str, str], expected: int = 0) -> subprocess.CompletedProcess[str]:
+    result = subprocess.run(args, cwd=cwd, env=env, text=True, capture_output=True, check=False)
+    assert result.returncode == expected, f"{args}\n{result.stdout}{result.stderr}"
+    return result
+
+
+@dataclass(frozen=True)
+class Installation:
+    """A virtual environment holding the real wheels and the fixture domain wheel."""
+
+    python: str
+    env: dict[str, str]
+
+
+@pytest.fixture(scope="module")
+def installation(tmp_path_factory: pytest.TempPathFactory, wheel_cache: Path) -> Iterator[Installation]:
+    env = _clean_env()
+    base = tmp_path_factory.mktemp("installed-consumer")
+    wheels = base / "wheels"
     built = wheel_support.workspace_wheels(ROOT, WHEEL_PROJECTS, wheels, cache=wheel_cache, env=env)
+    built.append(
+        wheel_support.build_wheel(FIXTURE_PROJECT, wheels, cache=wheel_cache, builder=wheel_support.UvBuilder(env=env))
+    )
     assert sorted(built) == sorted(wheels.glob("*.whl"))
-    venv = tmp_path / "venv"
-    run("uv", "venv", str(venv))
+    venv = base / "venv"
+    _run(("uv", "venv", str(venv)), base, env)
     python = str(venv / "bin/python")
-    run("uv", "pip", "install", "--python", python, *map(str, wheels.glob("*.whl")))
-    run(
+    _run(("uv", "pip", "install", "--python", python, *map(str, built)), base, env)
+    yield Installation(python, env)
+
+
+@dataclass
+class Consumer:
+    """A Git project driven through the installed `devkit` CLI."""
+
+    root: Path
+    installation: Installation
+
+    def run(self, *args: str, expected: int = 0) -> str:
+        return _run(args, self.root, self.installation.env, expected).stdout
+
+    def git(self, *args: str) -> str:
+        return self.run("git", "-C", str(self.root), *args).strip()
+
+    def cli(self, *args: str, expected: int = 0) -> str:
+        return self.run(self.installation.python, "-m", "devkit_dist", *args, "-w", str(self.root), expected=expected)
+
+    def state(self) -> tuple[str, str, str, bytes]:
+        """HEAD, the index entries, the status (untracked included) and the index bytes. Ignored files stay out: a
+        batch plan refreshes the ignored document-index cache under `.devkit/transient/`."""
+        return (
+            self.git("rev-parse", "HEAD"),
+            self.git("ls-files", "--stage"),
+            self.git("status", "--porcelain=v1", "--untracked-files=all"),
+            (self.root / ".git/index").read_bytes(),
+        )
+
+    def adaptive(self, *args: str, expected: int = 0) -> dict[str, Any]:
+        """Run `devkit adaptive <args> --format json`; assert the repository is unchanged and return the document."""
+        before = self.state()
+        result = _run(
+            (
+                self.installation.python,
+                "-m",
+                "devkit_dist",
+                "adaptive",
+                *args,
+                "--format",
+                "json",
+                "-w",
+                str(self.root),
+            ),
+            self.root,
+            self.installation.env,
+            expected,
+        )
+        assert self.state() == before, f"devkit adaptive {' '.join(args)} changed the repository"
+        lines = result.stdout.splitlines()
+        assert len(lines) == 1, result.stdout + result.stderr
+        return json.loads(lines[0])
+
+    def write(self, relative: str, text: str) -> None:
+        path = self.root / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
+
+
+def _consumer(root: Path, installation: Installation) -> Consumer:
+    root.mkdir()
+    consumer = Consumer(root, installation)
+    consumer.git("init", "-q", "-b", "main")
+    consumer.git("config", "user.name", "Fixture")
+    consumer.git("config", "user.email", "fixture@example.test")
+    consumer.git("config", "commit.gpgsign", "false")
+    consumer.git("commit", "--allow-empty", "-qm", "base")
+    return consumer
+
+
+def _codes(document: dict[str, Any], key: str = "errors") -> list[str]:
+    return [item["code"] for item in document[key]]
+
+
+@pytest.mark.contract(
+    "CAP-DLV-adaptive-development#independent-installation",
+    "CAP-DLV-adaptive-development#kernel-selection",
+    "CAP-DLV-adaptive-development#context-preservation",
+    "CAP-DLV-adaptive-kernel#approach-independence",
+)
+def test_installed_adaptive_dev_without_spec(tmp_path: Path, installation: Installation) -> None:
+    consumer = _consumer(tmp_path / "consumer", installation)
+    python = installation.python
+    consumer.run(
         python,
         "-c",
         "from importlib.metadata import distributions; assert {'devkit-spec', 'devkit-catalog'}.isdisjoint({item.metadata['Name'] for item in distributions()})",
     )
-    consumer = tmp_path / "consumer"
-    consumer.mkdir()
-    run("git", "init", "-q", str(consumer))
-    run(
-        "git",
-        "-C",
-        str(consumer),
-        "-c",
-        "user.name=Fixture",
-        "-c",
-        "user.email=fixture@example.test",
-        "commit",
-        "--allow-empty",
-        "-qm",
-        "base",
-    )
-    run(
+    consumer.run(
         python,
         "-c",
         "from importlib.metadata import requires, version; r=requires('devkit-adaptive'); assert 'devkit-docs=='+version('devkit-docs') in r; assert not any('devkit-spec' in x for x in r)",
     )
-
-    def cli(*args: str, expected: int = 0) -> str:
-        return run(python, "-m", "devkit_dist", *args, "-w", str(consumer), cwd=consumer, expected=expected)
-
-    cli("sync")
-    receipt = json.loads((consumer / ".devkit/installation.json").read_text())
-    assert receipt["selection"]["presets"]["docs"] == ["core"]
-    assert receipt["selection"]["presets"]["harness"] == ["core"]
-    assert json.loads(cli("adaptive", "assignment", "list", "--format", "json"))["assignments"] == []
-    missing = json.loads(
-        cli(
-            "adaptive",
-            "assignment",
-            "new",
-            "--owner",
-            "o",
-            "--goal",
-            "g",
-            "--governing",
-            "CAP-NOPE-missing",
-            "--format",
-            "json",
-            expected=2,
+    # AC-02: the installed manifest declares only the kernel and no removed asset or preset.
+    manifest = tomllib.loads(
+        consumer.run(
+            python,
+            "-c",
+            "from importlib.resources import files; "
+            "print(files('devkit_adaptive.bundles.adaptive_dev').joinpath('bundle/bundle.toml').read_text())",
         )
     )
-    assert missing["error"]["code"] == "ADAPTIVE_GOVERNING_UNRESOLVED"
-    assert not (consumer / ".devkit/managed/adaptive-dev").exists()
-    cli("add", "adaptive-dev")
-    assert not (consumer / ".devkit/adaptive-dev.md").exists()
-    context = json.loads(cli("get-context", "adaptive-dev"))
+    assert REMOVED_ASSETS.isdisjoint(asset["id"] for asset in manifest["assets"])
+    assert set(manifest["presets"]) == {"core"}
+
+    consumer.cli("sync")
+    receipt = json.loads((consumer.root / ".devkit/installation.json").read_text())
+    assert receipt["selection"]["presets"]["docs"] == ["core"]
+    assert receipt["selection"]["presets"]["harness"] == ["core"]
+    # Kernel commands need neither the adaptive-dev selection nor an approach value.
+    assert consumer.adaptive("boundary", "list")["boundaries"] == []
+    assert not (consumer.root / ".devkit/managed/adaptive-dev").exists()
+    consumer.cli("add", "adaptive-dev")
+    assert not (consumer.root / ".devkit/adaptive-dev.md").exists()
+    for role in KERNEL_ROLES:
+        assert (consumer.root / f".devkit/managed/adaptive-dev/roles/{role}.md").is_file()
+    context = json.loads(consumer.cli("get-context", "adaptive-dev"))
     assert "Adaptive Development" in context["constitution"]
-    assert json.loads(cli("config", "show"))["configuration"]["development"]["approach"] == "sdd"
-    config = consumer / ".devkit/config.toml"
+    assert json.loads(consumer.cli("config", "show"))["configuration"]["development"]["approach"] == "sdd"
+    config = consumer.root / ".devkit/config.toml"
     config.write_text(config.read_text() + '\n[development]\napproach = "adaptive-dev"\n')
-    inspected = json.loads(cli("config", "show"))
+    inspected = json.loads(consumer.cli("config", "show"))
     assert inspected["configuration"]["development"]["approach"] == "adaptive-dev"
     assert inspected["sources"]["development.approach"] == ".devkit/config.toml"
-    instructions = {Path(item["path"]).stem for item in json.loads(cli("get-context", "docs"))["instructions"]}
+    instructions = {Path(item["path"]).stem for item in json.loads(consumer.cli("get-context", "docs"))["instructions"]}
     assert instructions >= REQUIRED_DOCS_INSTRUCTIONS, REQUIRED_DOCS_INSTRUCTIONS - instructions
-    assert not (consumer / ".devkit/managed/spec").exists()
-    assert not (consumer / ".agents/skills/spec").exists()
-    assert (consumer / ".agents/skills/adaptive-dev/SKILL.md").is_file()
-    assert not (consumer / ".agents/skills/deep-research").exists()
-    assert (consumer / ".agents/skills/adaptive-import/SKILL.md").is_file()
-    assert "disable-model-invocation: true" in (consumer / ".claude/skills/adaptive-import/SKILL.md").read_text()
-    conversion = json.loads(cli("playbook", "get", "adaptive-dev/agent-asset-conversion"))
-    assert conversion["id"] == "agent-asset-conversion"
-    assert Path(conversion["source"]["path"]).is_file()
-    for role in (
-        "product-clarifier",
-        "product-researcher",
-        "usage-reviewer",
-        "swarm-planner",
-        "swarm-worker",
-        "swarm-verifier",
-    ):
-        assert (consumer / f".codex/agents/{role}.toml").is_file()
-    assert not (consumer / ".codex/agents/direction-explorer.toml").exists()
-    agents_consumer = tmp_path / "sdd-agents-consumer"
-    agents_consumer.mkdir()
-    run("git", "init", "-q", str(agents_consumer))
-    run(python, "-m", "devkit_dist", "sync", "-w", str(agents_consumer), cwd=agents_consumer)
-    run(python, "-m", "devkit_dist", "add", "adaptive-dev:agents", "-w", str(agents_consumer), cwd=agents_consumer)
-    assert {p.stem for p in (agents_consumer / ".codex/agents").glob("swarm-*.toml")} == {
-        "swarm-planner",
-        "swarm-worker",
-        "swarm-verifier",
-    }
-    inspected_agents = json.loads(
-        run(python, "-m", "devkit_dist", "config", "show", "-w", str(agents_consumer), cwd=agents_consumer)
-    )
-    assert inspected_agents["configuration"]["development"]["approach"] == "sdd"
-    assert not (agents_consumer / ".agents/skills/adaptive-dev").exists()
-    assert not (agents_consumer / ".agents/skills/adaptive-import").exists()
-    assert not (agents_consumer / ".devkit/managed/adaptive-dev/templates").exists()
-    assert not (agents_consumer / ".devkit/adaptive-dev.md").exists()
-    assert "`/adaptive-dev`" not in (agents_consumer / "AGENTS.md").read_text()
-    worker_projection = tomllib.loads((agents_consumer / ".codex/agents/swarm-worker.toml").read_text())
-    assert "model" not in worker_projection
-    assert "model_reasoning_effort" not in worker_projection
-    run(python, "-m", "devkit_dist", "add", "adaptive-dev:import", "-w", str(agents_consumer), cwd=agents_consumer)
-    assert (agents_consumer / ".agents/skills/adaptive-import/SKILL.md").is_file()
-    assert (agents_consumer / ".devkit/managed/adaptive-dev/playbooks/agent-asset-conversion/SKILL.md").is_file()
-    assert (agents_consumer / ".codex/agents/swarm-worker.toml").is_file()
-    assert not (agents_consumer / ".agents/skills/adaptive-dev").exists()
-    assert not (agents_consumer / ".devkit/managed/adaptive-dev/templates").exists()
-    assert "`/adaptive-dev`" not in (agents_consumer / "AGENTS.md").read_text()
-    reinspected = json.loads(
-        run(python, "-m", "devkit_dist", "config", "show", "-w", str(agents_consumer), cwd=agents_consumer)
-    )
-    assert reinspected["configuration"]["development"]["approach"] == "sdd"
-    current = consumer / ".devkit/adaptive-dev.md"
+    assert not (consumer.root / ".devkit/managed/spec").exists()
+    assert not (consumer.root / ".agents/skills/spec").exists()
+    assert (consumer.root / ".agents/skills/adaptive-dev/SKILL.md").is_file()
+    assert not (consumer.root / ".agents/skills/deep-research").exists()
+    assert not (consumer.root / ".agents/skills/adaptive-import").exists()
+    for removed in REMOVED_ASSETS:
+        assert not (consumer.root / f".codex/agents/{removed}.toml").exists()
+    current = consumer.root / ".devkit/adaptive-dev.md"
     current.write_bytes(b"# Current facts\nGoal: household list\nUnverified: offline merge\n")
     expected_context = current.read_bytes()
-    roadmap = consumer / "docs/materials/discovery-roadmap.md"
+    roadmap = consumer.root / "docs/materials/discovery-roadmap.md"
     roadmap.parent.mkdir(parents=True, exist_ok=True)
     roadmap.write_text("# Proposed roadmap\nInvestigate offline collaboration before implementation.\n")
     expected_roadmap = roadmap.read_bytes()
-    cli("rules", "check")
-    cli("remove", "adaptive-dev")
-    assert not (consumer / ".agents/skills/adaptive-dev/SKILL.md").exists()
+    consumer.cli("rules", "check")
+    consumer.cli("remove", "adaptive-dev")
+    assert not (consumer.root / ".agents/skills/adaptive-dev/SKILL.md").exists()
     assert current.read_bytes() == expected_context
     assert roadmap.read_bytes() == expected_roadmap
-    cli("add", "adaptive-dev")
+    consumer.cli("add", "adaptive-dev")
     assert current.read_bytes() == expected_context
     assert roadmap.read_bytes() == expected_roadmap
-    assert (consumer / ".agents/skills/adaptive-dev/SKILL.md").is_file()
-    cli("sync", "--check")
+    assert (consumer.root / ".agents/skills/adaptive-dev/SKILL.md").is_file()
+    consumer.cli("sync", "--check")
     config.write_text(config.read_text().replace('approach = "adaptive-dev"', 'approach = "invalid"'))
-    error = json.loads(cli("config", "show", "--format", "json", expected=2))
+    error = json.loads(consumer.cli("config", "show", "--format", "json", expected=2))
     assert error["error"]["code"] == "DEVELOPMENT_CONFIG_INVALID"
     assert current.read_bytes() == expected_context
+
+
+@pytest.mark.contract(
+    "CAP-DLV-adaptive-kernel#extension-discovery",
+    "CAP-DLV-adaptive-kernel#extension-validation",
+    "CAP-DLV-adaptive-kernel#command-resolution",
+    "CAP-DLV-adaptive-kernel#resolved-plan",
+    "CAP-DLV-adaptive-kernel#check-inputs",
+    "CAP-DLV-adaptive-kernel#uncovered-paths",
+    "CAP-DLV-adaptive-kernel#boundary-snapshot",
+    "CAP-DLV-adaptive-kernel#scope-overlap",
+    "CAP-DLV-adaptive-kernel#boundary-audit",
+    "CAP-DLV-adaptive-kernel#boundary-listing",
+    "CAP-DLV-adaptive-kernel#context-check",
+    "CAP-DLV-adaptive-kernel#repository-preservation",
+    "CAP-DLV-adaptive-kernel#approach-independence",
+)
+def test_kernel_commands_over_fixture_domain(tmp_path: Path, installation: Installation) -> None:
+    consumer = _consumer(tmp_path / "consumer", installation)
+
+    # AC-02: exactly the four kernel groups.
+    help_text = consumer.run(installation.python, "-m", "devkit_dist", "adaptive", "--help")
+    commands = help_text.split("Commands:", 1)[1].splitlines()
+    assert {line.split()[0] for line in commands if line.startswith("  ") and line.split()} == KERNEL_GROUPS
+
+    consumer.cli("sync")
+    consumer.cli("add", "adaptive-dev")
+    consumer.cli("add", "fixture-domain")
+    # The approach stays unset (the sdd default): the kernel commands below neither read nor require it.
+    config = consumer.root / ".devkit/config.toml"
+    assert "development" not in tomllib.loads(config.read_text())
+    config.write_text(config.read_text() + PROJECT_EXTENSION)
+    consumer.write("roles/repo-documenter.md", "# Repository documenter overlay\n")
+    consumer.write("notes/release.md", "# Release\n")
+    consumer.write("docs/capabilities/core/CAP-CORE-engine.md", OWNER)
+    for path in ("src/engine/physics.py", "src/other.py", "scenes/main.tscn", "assets/sprite.png"):
+        consumer.write(path, "base\n")
+    consumer.git("add", "-A")
+    consumer.git("commit", "-qm", "project")
+    base = consumer.git("rev-parse", "HEAD")
+
+    # extensions check and show: kernel, fixture domain bundle and project table merged; play-critic disabled.
+    checked = consumer.adaptive("extensions", "check", "--resolve-commands")
+    assert checked["result"] == "pass", checked
+    assert [source["name"] for source in checked["sources"] if source["kind"] != "kernel"] == [
+        "fixture-domain",
+        "project",
+    ]
+    shown = consumer.adaptive("extensions", "show")
+    roles = {role["id"]: role for role in shown["roles"]}
+    assert list(roles) == [
+        *KERNEL_ROLES,
+        "build-critic",
+        "engine-planner",
+        "engine-implementer",
+        "engine-reviewer",
+        "repo-documenter",
+    ]
+    assert shown["disabled"] == ["play-critic"]
+    assert roles["engine-implementer"]["file"] == f"{MANAGED}/roles/engine-implementer.md"
+    assert (consumer.root / roles["engine-implementer"]["file"]).is_file()
+    assert roles["build-critic"]["base"] == "build-critic"
+    assert [check["id"] for check in shown["checks"]["task"]] == ["engine-lint", "manual-uid-guard"]
+    assert [check["id"] for check in shown["checks"]["batch"]] == ["headless-smoke", "complete-verification"]
+    engine_lint = shown["checks"]["task"][0]
+    assert engine_lint["argv"] == ["python3", f"{MANAGED}/scripts/engine_lint.py"]
+    assert (engine_lint["paths"], engine_lint["timeout"]) == (["src", "scenes"], 120)
+    gates = {gate["name"]: gate for gate in shown["gates"]}
+    assert gates["playtest"]["roles"] == []
+    assert gates["milestone"]["roles"] == ["build-critic"]
+    assert shown["boundary"]["hub_only"] == ["engine.project", "uv.lock", "pyproject.toml"]
+    assert shown["docs"]["ignore"] == ["assets"]
+    assert shown["entry"]["read"] == [f"{MANAGED}/references/phases.md"]
+    assert [route["when"] for route in shown["entry"]["routes"]] == [
+        "observation work",
+        "milestone build review",
+        "frame re-examination",
+        "release preparation",
+    ]
+    assert shown["current_context"]["headings"] == ["Play evidence index", "Pilot branches", "Release train"]
+
+    # boundary snapshot, check, list: two recorded tasks overlap until one is cleared.
+    snapshot = consumer.adaptive("boundary", "snapshot", "--task", "engine-work", "--scope", "src/engine")
+    assert snapshot["boundary"]["scope"] == ["src/engine"]
+    assert snapshot["boundary"]["commit"] is False
+    assert consumer.adaptive("boundary", "check")["overlaps"] == []
+    consumer.adaptive("boundary", "snapshot", "--task", "src-work", "--scope", "src")
+    overlap = consumer.adaptive("boundary", "check", expected=1)
+    assert _codes(overlap) == ["ADAPTIVE_SCOPE_OVERLAP"]
+    assert consumer.adaptive("boundary", "clear", "--task", "src-work")["cleared"] == "src-work"
+    listed = consumer.adaptive("boundary", "list")["boundaries"]
+    assert [(item["task"], item["scope"]) for item in listed] == [("engine-work", ["src/engine"])]
+
+    # boundary audit: a return inside the scope passes; outside-scope and hub-only changes are violations.
+    consumer.write("src/engine/physics.py", "changed\n")
+    assert consumer.adaptive("boundary", "audit", "--task", "engine-work")["findings"] == []
+    consumer.write("src/other.py", "changed\n")
+    consumer.write("engine.project", "hub\n")
+    violated = consumer.adaptive("boundary", "audit", "--task", "engine-work", expected=1)
+    assert _codes(violated) == ["ADAPTIVE_BOUNDARY_VIOLATION"]
+    assert {(finding["path"], finding["kind"]) for finding in violated["findings"]} >= {
+        ("src/other.py", "outside-scope"),
+        ("engine.project", "hub-only"),
+    }
+    (consumer.root / "engine.project").unlink()
+    consumer.git("checkout", "--", "src/other.py")
+
+    # plan --tier task --task: the matching domain checks with their environment, runnable as printed.
+    task_plan = consumer.adaptive("plan", "--tier", "task", "--task", "engine-work")
+    assert task_plan["changed"] == ["src/engine/physics.py"]
+    assert [check["id"] for check in task_plan["checks"]] == ["engine-lint", "manual-uid-guard"]
+    lint = task_plan["checks"][0]
+    assert lint["env"]["DEVKIT_ADAPTIVE_BASE"] == base
+    assert Path(lint["env"]["DEVKIT_ADAPTIVE_CHANGED"]).read_text().split() == ["src/engine/physics.py"]
+    assert task_plan["roles"] == []
+    executed = subprocess.run(
+        lint["argv"],
+        cwd=consumer.root,
+        env={**installation.env, **lint["env"]},
+        text=True,
+        capture_output=True,
+        check=True,
+    )
+    assert f"DEVKIT_ADAPTIVE_BASE={base}" in executed.stdout
+    consumer.adaptive("boundary", "clear", "--task", "engine-work")
+    assert consumer.adaptive("boundary", "list")["boundaries"] == []
+
+    # plan --tier task --paths: no environment and no changed-path file.
+    paths_plan = consumer.adaptive("plan", "--tier", "task", "--paths", "assets/new.png")
+    assert [check["id"] for check in paths_plan["checks"]] == ["manual-uid-guard"]
+    assert paths_plan["checks"][0]["env"] == {}
+    assert paths_plan["changed_file"] is None
+
+    # plan --tier batch --base: batch checks, reviewer and documenter with overlays, document targets.
+    consumer.write("tools/build.py", "new\n")
+    consumer.write("assets/new.png", "new\n")
+    batch = consumer.adaptive("plan", "--tier", "batch", "--base", base)
+    assert [check["id"] for check in batch["checks"]] == ["headless-smoke", "complete-verification"]
+    assert batch["checks"][1]["env"]["DEVKIT_ADAPTIVE_BASE"] == base
+    assert Path(batch["checks"][1]["env"]["DEVKIT_ADAPTIVE_CHANGED"]).name == f"batch-{base}.changed"
+    reviewer, documenter = batch["roles"]
+    assert (reviewer["id"], [item["id"] for item in reviewer["overlays"]]) == ("reviewer", ["engine-reviewer"])
+    assert (documenter["id"], [item["id"] for item in documenter["overlays"]]) == ("documenter", ["repo-documenter"])
+    assert batch["documents"] == [
+        {
+            "path": "src/engine/physics.py",
+            "owners": [{"id": "CAP-CORE-engine", "path": "docs/capabilities/core/CAP-CORE-engine.md"}],
+        }
+    ]
+    assert batch["uncovered"] == ["tools/build.py"]
+    assert _codes(batch, "notices") == []
+
+    # plan --tier gate:<name>: the gate's roles (a disabled role leaves them) and matching checks.
+    playtest = consumer.adaptive("plan", "--tier", "gate:playtest", "--paths", "scenes/main.tscn")
+    assert [check["id"] for check in playtest["checks"]] == ["play-probe"]
+    assert playtest["roles"] == []
+    milestone = consumer.adaptive("plan", "--tier", "gate:milestone", "--paths", "src/engine/physics.py")
+    assert [role["id"] for role in milestone["roles"]] == ["build-critic"]
+    undeclared = consumer.adaptive("plan", "--tier", "gate:release", "--paths", "src/other.py", expected=2)
+    assert undeclared["error"]["code"] == "ARGUMENT_INVALID"
+
+    # context check: a missing record fails; the template and extension headings with a Source: line pass.
+    assert _codes(consumer.adaptive("context", "check", expected=1)) == ["ADAPTIVE_CONTEXT_INVALID"]
+    # The record keeps the deployed template's headings, then the extension headings `extensions show` lists.
+    template = (consumer.root / ".devkit/managed/adaptive-dev/templates/current-context.md").read_text()
+    kernel_headings = [line.removeprefix("## ") for line in template.splitlines() if line.startswith("## ")]
+    headings = [*kernel_headings, *shown["current_context"]["headings"]]
+    source = consumer.git("rev-parse", "HEAD")
+    sections = "".join(f"## {heading}\n\nText.\n\n" for heading in headings)
+    consumer.write(".devkit/adaptive-dev.md", f"# Current context\n\nSource: {source}\n\n{sections}")
+    consumer.git("add", ".devkit/adaptive-dev.md")
+    consumer.git("commit", "-qm", "record context")
+    passed = consumer.adaptive("context", "check")
+    assert (passed["result"], passed["stale"], passed["source"]) == ("pass", False, source)

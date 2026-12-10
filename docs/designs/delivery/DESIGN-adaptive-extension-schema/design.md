@@ -1,13 +1,14 @@
 ---
 id: DESIGN-adaptive-extension-schema
 title: "Adaptive extension schema and kernel state files"
-status: planned
+status: active
 summary: "Datasheet of the schema 1 adaptive extension file, the project table, path mapping, merge keys, kernel roles, check environment and the boundary and plan files the kernel commands write; behavior stays with the kernel capability."
 area: delivery
 related_capabilities: [CAP-DLV-adaptive-kernel]
 entrypoints:
   - packages/devkit-adaptive/src/devkit_adaptive/features/extensions/
   - packages/devkit-adaptive/src/devkit_adaptive/features/boundary/
+  - packages/devkit-adaptive/src/devkit_adaptive/features/plan/
 ---
 
 # [DESIGN-adaptive-extension-schema] Adaptive extension schema and kernel state files
@@ -25,26 +26,27 @@ TOML. The resolver reads it through the deployed asset path of the installation 
 
 | Key | Type | Meaning |
 | --- | --- | --- |
-| `schema` | integer, required | `1`; any other value is `ADAPTIVE_EXTENSION_INVALID` |
+| `schema` | integer, required | `1`; a missing or other value is `ADAPTIVE_EXTENSION_INVALID` and stops reading the file |
 | `roles` | array of tables | One entry per role; two shapes below |
-| `roles[].id` | string, required | Matches `[a-z0-9][a-z0-9-]{0,39}`; unique across all sources |
+| `roles[].id` | string, required | Matches `[a-z0-9][a-z0-9-]{0,39}`; unique across all sources and distinct from every kernel role ID |
 | `roles[].subagent` | string | Domain role: a `subagent` asset ID the same bundle ships |
 | `roles[].extends` | string | Overlay: one of `planner`, `implementer`, `reviewer`, `documenter`, `clarifier` |
 | `roles[].file` | string | Overlay: bundle-source-relative role file, required with `extends` |
 | `roles[].description` | string, optional | Free text |
 | `checks.task`, `checks.batch` | arrays of tables | Check entries of the task and batch tiers |
-| `gates.<name>` | table | An on-demand gate named `<name>` |
+| `gates.<name>` | table | An on-demand gate named `<name>`; the name matches the role ID pattern and is unique across sources |
 | `gates.<name>.description` | string, optional | Free text |
-| `gates.<name>.roles` | array of strings | Role IDs from any source |
+| `gates.<name>.roles` | array of strings | Role IDs from any source, the kernel included; an ID naming no role is `ADAPTIVE_EXTENSION_INVALID` |
 | `gates.<name>.checks` | array of tables | Check entries of the gate |
-| `boundary.hub_only` | array of strings | Literal path prefixes only the Host edits |
-| `docs.ignore` | array of strings | Literal path prefixes never reported as uncovered |
+| `boundary.hub_only` | array of strings | Literal path prefixes only the Host edits; no glob character `*`, `?` or `[` |
+| `docs.ignore` | array of strings | Literal path prefixes never reported as uncovered; no glob character |
 | `entry.read` | array of strings | Bundle-source-relative documents the entry reads at start |
-| `entry.routes` | array of tables | `{when, read}` or `{when, skill}`; `when` is unique across sources |
+| `entry.routes` | array of tables | `{when, read}` or `{when, skill}`; `when` is unique across sources, compared case-folded with whitespace collapsed |
 | `current_context.headings` | array of strings | H2 headings appended after the kernel headings |
 
-A role entry has either `subagent` (a domain role) or `extends` with `file` (an overlay), never both. An overlay role
-file is a bundle role file (`CAP-DIST-agent-projections#bundle-role-files`).
+A role entry has either `subagent` (a domain role) or `extends` with `file` (an overlay), never both. A domain role's
+`subagent` names a `subagent` asset of the same bundle. An overlay role file is a bundle role file
+(`CAP-DIST-agent-projections#bundle-role-files`). A key the schema does not list is `ADAPTIVE_EXTENSION_INVALID`.
 
 A check entry has exactly the keys `id`, `argv`, `paths` and `timeout`:
 
@@ -63,7 +65,10 @@ element is invalid there. It adds one key:
 
 | Key | Type | Meaning |
 | --- | --- | --- |
-| `disable` | array of strings | Role, check or gate IDs removed after the merge; an ID naming no entry is `ADAPTIVE_EXTENSION_INVALID` |
+| `disable` | array of strings | Role, check or gate IDs removed after the merge; an ID naming no entry, or naming a kernel role, is `ADAPTIVE_EXTENSION_INVALID` |
+
+`disable` removes every role, check and gate with a listed ID: a check ID from every tier and gate that holds it, and
+a role ID also from every gate's `roles`. The five kernel roles are never removed.
 
 devkit-dist passes `[tool.*]` tables through unread, so the table needs no distribution change.
 
@@ -82,17 +87,21 @@ In a check's `argv`, an element that starts with `bundle:` is such a path: `bund
 
 ## Merge order and conflict keys
 
-The resolver orders sources by bundle name, keeps each file's entry order, and appends the project table last. It
-then applies `disable`. Two sources sharing one of these keys is `ADAPTIVE_EXTENSION_CONFLICT`, naming both:
+The resolver starts from the five kernel roles, orders sources by bundle name, keeps each file's entry order, and
+appends the project table last. It then validates gate roles and `disable` and applies `disable`. Two entries sharing
+one of these keys, in one source or in two, is `ADAPTIVE_EXTENSION_CONFLICT` naming both sources, and no merged result
+is printed:
 
 | Entry | Conflict key |
 | --- | --- |
-| Role | `id`, across every source |
+| Role | `id`, across every source and the kernel role IDs `planner`, `implementer`, `reviewer`, `documenter` and `clarifier` |
+| Gate | `<name>`, across every source |
 | Check | `id` within `checks.task`, within `checks.batch` or within one gate's `checks` |
-| Route | `when` |
+| Route | `when`, case-folded with whitespace collapsed |
 
-The `source` of an entry is the bundle name, or `project` for the project table. `plan` lists checks in this merge
-order.
+`boundary.hub_only`, `docs.ignore`, `entry.read` and `current_context.headings` never conflict: a value repeated
+across sources is kept once, at its first position. The `source` of an entry is `kernel` for a kernel role, the bundle
+name, or `project` for the project table. `plan` lists checks in this merge order.
 
 ## Kernel roles
 
@@ -150,7 +159,7 @@ src/engine/physics.gd
 | `head` | string | Full commit ID of the worktree HEAD at snapshot |
 | `scope` | array of strings | Normalized literal prefixes relative to the worktree root; `.` covers the worktree |
 | `commit` | boolean | Whether the task may commit |
-| `dirty_at_assign` | object | Each uncommitted or untracked path at snapshot mapped to the SHA-256 hex digest of its content, or `null` when the path no longer exists |
+| `dirty_at_assign` | object | Each uncommitted or untracked path at snapshot mapped to the SHA-256 hex digest of its content (a symbolic link's target text), or `null` when it is no regular file or link, such as a deleted path |
 | `recorded_at` | string | UTC ISO 8601 timestamp with seconds and a `Z` suffix |
 
 ```json
@@ -224,8 +233,9 @@ id = "project-tests"
 argv = ["just", "test"]
 ```
 
-`extensions show` then lists no play-critic role, and `plan --tier batch` lists `headless-smoke` before
-`project-tests`.
+`extensions show` then lists no play-critic role and the playtest gate with no role, and `plan --tier batch` lists
+`headless-smoke` before `project-tests`. Listing `implementer` in `disable` instead is `ADAPTIVE_EXTENSION_INVALID`,
+and a project overlay with `id = "engine-implementer"` or `id = "reviewer"` is `ADAPTIVE_EXTENSION_CONFLICT`.
 
 ## Authority boundary
 
@@ -242,7 +252,8 @@ decision; `ADR-adaptive-kernel-recast` owns the ledger-free boundary records. Bu
 
 - A key, type or default of the extension file, the project table or a check entry, or a new schema version.
 - The kernel role constant of `devkit_adaptive.features.extensions` or a role file path of the `adaptive-dev` bundle.
-- The merge order or conflict keys of `ResolveExtensionsUseCase`.
+- The merge order, conflict keys or `disable` handling of `ResolveExtensionsUseCase`.
+- The codes `ADAPTIVE_EXTENSION_INVALID` and `ADAPTIVE_EXTENSION_CONFLICT` of `devkit_adaptive.base.errors`.
 - The variables `DEVKIT_ADAPTIVE_BASE` and `DEVKIT_ADAPTIVE_CHANGED`, the plan key or the changed-path file layout.
 - A field of the boundary record or its location.
 

@@ -3,7 +3,7 @@ id: CAP-DLV-adaptive-kernel
 title: Adaptive kernel commands and extension contract
 summary: "The devkit adaptive extensions, plan, boundary and context commands resolve domain extensions, list tier checks and document targets, record and audit task boundaries, and check the current-context record; they dispatch no agent and run no check."
 area: delivery
-status: planned
+status: active
 usecases:
   - UC-extend-adaptive-development
 entrypoints:
@@ -49,22 +49,26 @@ batch, gate and landing tiers whose inputs `plan` lists. Installation without de
 
 1. **Extension discovery**: `devkit adaptive extensions show` MUST read each selected bundle's `adaptive/extension.toml`
    through the installation receipt's deployed asset path (an override first), then `[tool.devkit-adaptive]` of
-   `.devkit/config.toml`, merge them by bundle name, file order and then project configuration, drop the entries the
-   project's `disable` list names, and print the result.
-2. **Extension conflicts**: IF two sources define the same role ID, the same check ID in one tier or gate, or the same
-   route condition, THEN `extensions show`, `extensions check` and `plan` MUST fail with `ADAPTIVE_EXTENSION_CONFLICT`
-   naming both sources and print no merged result.
-3. **Extension validation**: `devkit adaptive extensions check` MUST report in one run every unknown schema version,
-   missing referenced document, unknown role base or `extends` target, task-tier entry that is not a command and
-   `disable` ID naming no entry, each with `ADAPTIVE_EXTENSION_INVALID`; `extensions show` and `plan` MUST refuse an
-   invalid extension with the same code.
+   `.devkit/config.toml`, merge them after the five kernel roles by bundle name, file order and then project
+   configuration, drop the roles, checks and gates the project's `disable` list names (a disabled role also leaves
+   every gate's role list) and print the result.
+2. **Extension conflicts**: IF two entries, in one source or two, define the same role ID (a kernel role ID such as
+   `implementer` included), the same gate name, the same check ID in one tier or gate, or the same route condition,
+   THEN `extensions show`, `extensions check` and `plan` MUST fail with `ADAPTIVE_EXTENSION_CONFLICT` naming both
+   sources and print no merged result.
+3. **Extension validation**: `devkit adaptive extensions check` MUST report in one run every unknown or missing schema
+   version, unknown key, malformed ID, missing referenced document (a `bundle:` check element included), domain role
+   `subagent` its bundle does not ship, unknown `extends` target, check entry without a command `argv`, gate role
+   naming no role and `disable` ID naming no entry or naming a kernel role, each with `ADAPTIVE_EXTENSION_INVALID`;
+   `extensions show` and `plan` MUST refuse an invalid extension with the same code.
 4. **Command resolution**: WHERE `--resolve-commands` is given, `extensions check` MUST also report with
-   `ADAPTIVE_COMMAND_UNRESOLVED` each check whose `argv[0]` does not resolve on the running machine and each
-   `bundle:` element whose file does not exist.
-5. **Unsynced bundle input**: WHERE `--bundle <source dir>` is given, `extensions show|check` and `plan` MUST read only
-   that bundle source's extension, with no receipt, project configuration, other bundle or project required; extension
-   paths are bundle-source relative in both modes and printed project-relative, as the given directory joined with
-   the path under `--bundle`.
+   `ADAPTIVE_COMMAND_UNRESOLVED` each check whose `argv[0]` does not resolve on the running machine: a bare name not
+   on `PATH`, or a path containing `/` that is no executable file.
+5. **Unsynced bundle input**: WHERE `--bundle <source dir>` is given, `extensions show|check`, `plan` and
+   `context check` MUST read only that bundle source's `bundle.toml` and extension, with no receipt, project
+   configuration or other bundle, and `extensions show|check` and `plan --paths` without `-w` MUST need no project;
+   extension paths are bundle-source relative in both modes and are printed project-relative, or under `--bundle` as
+   the given directory joined with the path.
 6. **Resolved plan**: `devkit adaptive plan --tier <tier>` MUST print, in extension merge order, the checks of that
    tier whose `paths` cover a given or changed path (an entry without `paths` always applies), the roles the tier
    names and, for `batch`, the document targets; the same inputs MUST give byte-identical output.
@@ -80,8 +84,10 @@ batch, gate and landing tiers whose inputs `plan` lists. Installation without de
 10. **Boundary snapshot**: `devkit adaptive boundary snapshot` MUST record the task worktree, HEAD, scope, commit
     authority and the digests of paths dirty at assignment under the common Git directory by atomic replace, refuse a
     recorded task ID with `ADAPTIVE_BOUNDARY_EXISTS` unless `--replace` is given, and write no tracked file.
-11. **Corrupt record**: IF a boundary record cannot be parsed, THEN every boundary command and `plan --task` MUST report
-    `ADAPTIVE_BOUNDARY_RECORD_INVALID` naming the task and continue with the other records.
+11. **Corrupt record**: IF a boundary record cannot be parsed, THEN `boundary check`, `boundary list`,
+    `boundary audit` and `plan --task` MUST warn `ADAPTIVE_BOUNDARY_RECORD_INVALID` naming its task and continue with
+    the other records; when it is the record of the task `audit` or `plan --task` names, the command fails with the
+    same code and exit `1`, and `boundary clear` removes it with the warning.
 12. **Scope overlap**: `devkit adaptive boundary check` MUST report every pair of recorded task scopes that overlap
     with `ADAPTIVE_SCOPE_OVERLAP`.
 13. **Boundary audit**: `devkit adaptive boundary audit --task <id>` MUST report, from the recorded snapshot, changed
@@ -93,7 +99,8 @@ batch, gate and landing tiers whose inputs `plan` lists. Installation without de
 15. **Literal scope**: Scope comparison MUST use normalized literal prefixes on whole path segments, with `.` covering
     the worktree: `src/a` covers `src/a/b` and not `src/ab`.
 16. **Context check**: `devkit adaptive context check` MUST fail with `ADAPTIVE_CONTEXT_INVALID` on a missing record,
-    a missing kernel or extension heading or a missing `Source:` line, with a fix naming the template headings.
+    a missing H1 title, a missing `Source:` line as the first non-blank line after the title or a missing kernel or
+    extension H2 heading, with a fix naming the template headings.
 17. **Context staleness**: WHEN a commit in `Source..HEAD` changes a path other than the record, or `Source` is
     unresolvable or not an ancestor of HEAD, `context check` MUST report the warning `ADAPTIVE_CONTEXT_STALE` whose
     fix names the landed commit to record.
@@ -114,21 +121,24 @@ root and works from any worktree of it. Output follows `ARCH-08-1-agent-output`.
 
 | Command | Flags | Output |
 | --- | --- | --- |
-| `devkit adaptive extensions show` | `[--bundle <dir>]` | The merged extension: kernel and extension roles, task and batch checks, gates, `hub_only`, `docs.ignore`, `entry.read`, routes and current-context headings; text lines `[ROLE: <id> source=… base=… file=…]`, `[CHECK: <id> tier=… source=… paths=…]`, `[GATE: …]`, `[ROUTE: …]`, `[HEADING: …]`, `[HUB_ONLY: …]`, `[DOCS_IGNORE: …]`, `[ENTRY_READ: …]` |
-| `devkit adaptive extensions check` | `[--bundle <dir>] [--resolve-commands]` | Every validation finding of one run; exit `0` when none |
-| `devkit adaptive plan` | `--tier task\|batch\|gate:<name>`, exactly one of `--paths <path>...`, `--base <rev>`, `--task <id>`; `[--bundle <dir>]` | Matching checks, each with its mapped `argv` and, outside `--paths`, its `env`; the tier's roles (`task`: none; `batch`: `reviewer` and `documenter` with their overlays; `gate:<name>`: the gate's roles); for `batch`, `documents` (each changed path with its owning documents) and `uncovered` |
+| `devkit adaptive extensions show` | `[--bundle <dir>]` | The merged extension: sources, kernel and extension roles, task and batch checks, gates, routes, `entry.read`, `hub_only`, `docs.ignore`, current-context headings and the disabled IDs; text lines `[SOURCE: <name> kind=… path=…]`, `[ROLE: <id> source=… base=… extends=… file=…]`, `[CHECK: <id> tier=… source=… paths=… timeout=… argv=…]`, `[GATE: <name> source=… roles=…]`, `[ROUTE: when=… read=…\|skill=… source=…]`, `[ENTRY_READ: …]`, `[HUB_ONLY: …]`, `[DOCS_IGNORE: …]`, `[HEADING: …]`, `[DISABLED: …]` |
+| `devkit adaptive extensions check` | `[--bundle <dir>] [--resolve-commands]` | Every validation finding of one run and `[EXTENSIONS: result=pass\|fail sources=… findings=…]`; exit `0` when none |
+| `devkit adaptive plan` | `--tier task\|batch\|gate:<name>`, exactly one of `--paths <path>` (repeatable), `--base <rev>`, `--task <id>`; `[--bundle <dir>]` | Matching checks, each with its mapped `argv` and, outside `--paths`, its `env`; the tier's roles (`task`: none; `batch`: `reviewer` and `documenter` with their overlays; `gate:<name>`: the gate's roles); for `batch`, `documents` (each changed path with its owning documents) and `uncovered` |
 | `devkit adaptive boundary snapshot` | `--task <id> --scope <prefix>... [--commit] [--worktree <path>] [--replace]` | The recorded snapshot |
 | `devkit adaptive boundary check` | none | Each overlapping pair of recorded scopes |
 | `devkit adaptive boundary audit` | `--task <id>` | Each finding with its kind: `outside-scope`, `hub-only`, `commit-not-granted`, `dirty-at-assign-changed`, `head-not-descendant` |
 | `devkit adaptive boundary list` | none | Each recorded task with scope, worktree, HEAD and dirty state |
 | `devkit adaptive boundary clear` | `--task <id>` | The removed task |
-| `devkit adaptive context check` | `[--path <file>]` (default `.devkit/adaptive-dev.md`) | Structure findings and the staleness warning |
+| `devkit adaptive context check` | `[--path <file>]` (default `.devkit/adaptive-dev.md`, relative to the worktree top level), `[--bundle <dir>]` | `[CONTEXT: path=… source=… result=pass\|fail stale=…]`, the structure findings and the staleness warning |
 
 - `--base` takes the changed paths of `<rev>..HEAD` plus the uncommitted paths of the current worktree; `--task`
   takes the recorded HEAD as base and the audit's changed paths. A rename counts under both names.
 - `--scope` entries are literal: a glob character, an empty entry or a path outside the worktree is
   `ARGUMENT_INVALID`, exit `2`.
-- An undeclared gate name in `--tier gate:<name>` is `ARGUMENT_INVALID`, exit `2`.
+- A tier other than `task`, `batch` or `gate:<name>`, an undeclared gate name and a `plan` run without exactly one
+  input are `ARGUMENT_INVALID`, exit `2`.
+- `boundary audit` and `context check` report the findings of invalid or conflicting extensions as errors (exit `1`);
+  `audit` then skips its `hub-only` comparison.
 - The extension fields, the `bundle:` argument mapping, the merge and conflict keys, the kernel role table, the check
   environment and the record and plan file formats are in DESIGN-adaptive-extension-schema.
 
@@ -144,15 +154,15 @@ package base error (`CAP-ADV-agent-advisory-protocol`).
 | `ADAPTIVE_WORKTREE_UNAVAILABLE` | error, `2` | `--worktree` or a recorded worktree is not a present worktree of the repository |
 | `ADAPTIVE_REVISION_UNRESOLVED` | error, `2` | `--base` does not resolve to a commit, or HEAD is unborn |
 | `ADAPTIVE_EXTENSION_INVALID` | finding, `1` | An `extensions check` item (**Extension validation**); `show` and `plan` refuse an invalid extension |
-| `ADAPTIVE_EXTENSION_CONFLICT` | finding, `1` | Two sources define one role ID, one check ID in a tier or gate, or one route condition |
-| `ADAPTIVE_COMMAND_UNRESOLVED` | finding, `1` | `extensions check --resolve-commands`: `argv[0]` is not found, or a `bundle:` file is missing |
+| `ADAPTIVE_EXTENSION_CONFLICT` | finding, `1` | Two entries define one role ID (a kernel role ID included), one gate name, one check ID in a tier or gate, or one route condition |
+| `ADAPTIVE_COMMAND_UNRESOLVED` | finding, `1` | `extensions check --resolve-commands`: a check's `argv[0]` does not resolve on the machine |
 | `ADAPTIVE_PROJECT_CHECK_MISSING` | warning | `plan --tier batch` with no project-sourced batch check |
 | `ADAPTIVE_BOUNDARY_EXISTS` | error, `1` | `boundary snapshot` of a recorded task without `--replace` |
 | `ADAPTIVE_BOUNDARY_UNKNOWN` | error, `1` | `boundary audit`, `boundary clear` or `plan --task` names an unrecorded task |
-| `ADAPTIVE_BOUNDARY_RECORD_INVALID` | warning | A boundary record cannot be parsed; the command continues with the others |
+| `ADAPTIVE_BOUNDARY_RECORD_INVALID` | warning; error, `1` for the named task's own record | A boundary record cannot be parsed; the command continues with the others |
 | `ADAPTIVE_SCOPE_OVERLAP` | finding, `1` | `boundary check`: two recorded scopes overlap |
 | `ADAPTIVE_BOUNDARY_VIOLATION` | finding, `1` | `boundary audit` found at least one finding |
-| `ADAPTIVE_CONTEXT_INVALID` | finding, `1` | `context check`: the record, a kernel or extension heading, or the `Source:` line is missing |
+| `ADAPTIVE_CONTEXT_INVALID` | finding, `1` | `context check`: the record, its H1 title, the `Source:` line or a kernel or extension heading is missing |
 | `ADAPTIVE_CONTEXT_STALE` | warning | `context check`: work after `Source` changed paths other than the record, or `Source` is unresolvable or not an ancestor of HEAD |
 
 Codes of other packages pass through unchanged, among them `ARGUMENT_INVALID` and `GIT_FAILED`.
@@ -163,3 +173,6 @@ Codes of other packages pass through unchanged, among them `ARGUMENT_INVALID` an
 - A changed submodule counts as its one path.
 - A selected bundle without an extension contributes nothing; a missing receipt without `--bundle` resolves only the
   project configuration; a missing `[tool.devkit-adaptive]` table is empty.
+- An extension whose `schema` is missing or not `1` reports that one item; its other entries are not read.
+- `plan --bundle <dir> --paths` without `-w` reads no document index: a batch plan lists no owners and reports as
+  uncovered every changed path no `docs.ignore` prefix covers.

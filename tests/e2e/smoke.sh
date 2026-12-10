@@ -314,7 +314,8 @@ PY
     done
     echo "--- devkit sync installs hooks, then commits through them"
     git init -q -b main .
-    uv run devkit adaptive assignment list
+    # The adaptive kernel commands need a Git work tree, not the adaptive-dev selection or a first commit.
+    uv run devkit adaptive boundary list
     git config user.email smoke@example.com
     git config user.name "devkit smoke"
     git config commit.gpgsign false

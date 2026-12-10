@@ -5,7 +5,7 @@ summary: "A domain bundle author declares, checks and pins an adaptive extension
 area: delivery
 primary_actor: Domain bundle author (AI coding agent)
 supporting_actors: [Project owner, Adaptive-dev coordinator, Domain and kernel role subagents]
-status: planned
+status: active
 capabilities:
   - CAP-DLV-adaptive-development
   - CAP-DLV-adaptive-kernel
@@ -55,22 +55,23 @@ formats are DESIGN-adaptive-extension-schema.
 
 ## 3. Extensions
 
-- **4a.** The extension has an unknown schema, a missing referenced document, an unknown role base or `extends`
-  target, or a task check that is not a command: the system reports every item with `ADAPTIVE_EXTENSION_INVALID` in
-  one run; the author corrects them and resumes at step 4.
-- **4b.** The author also asks for command resolution and a check's command or `bundle:` script is not found on the
-  machine: the system reports it with `ADAPTIVE_COMMAND_UNRESOLVED`; the author fixes the command or the machine and
-  resumes at step 4.
+- **4a.** The extension has a missing referenced document or `bundle:` script, a domain role subagent the bundle does
+  not ship, an unknown `extends` target, a check without a command or a gate role naming no role: the system reports
+  every item with `ADAPTIVE_EXTENSION_INVALID` in one run; an unknown schema is reported alone, because the rest of the
+  file is not read. The author corrects them and resumes at step 4.
+- **4b.** The author also asks for command resolution and a check's command is not found on the machine: the system
+  reports it with `ADAPTIVE_COMMAND_UNRESOLVED`; the author fixes the command or the machine and resumes at step 4.
 - **6a.** The project owner turns a domain entry off: the project's `disable` list names the play-critic role, and
-  the resolved extension omits it; an ID naming no entry fails the check with `ADAPTIVE_EXTENSION_INVALID`; resumes at
-  step 7.
+  the resolved extension omits it, from the playtest gate's roles too; an ID naming no entry, or naming a kernel role
+  such as `reviewer`, fails the check with `ADAPTIVE_EXTENSION_INVALID`; resumes at step 7.
 - **6b.** The project owner changes a domain entry in place: a `devkit override` of the extension or role file is read
   instead of the managed copy; resumes at step 7.
 - **6c.** The project owner deselects the domain bundle and syncs: none of its entries is resolved; the use case ends
   with the kernel alone.
-- **7a.** Two sources define the same role ID, the same check ID in one tier or gate, or the same route condition: the
-  system refuses with `ADAPTIVE_EXTENSION_CONFLICT` naming both sources and prints no merged result; the author or
-  project owner renames or disables one and resumes at step 7.
+- **7a.** Two entries define the same role ID, a kernel role ID such as `implementer` included, the same gate name,
+  the same check ID in one tier or gate, or the same route condition: the system refuses with
+  `ADAPTIVE_EXTENSION_CONFLICT` naming both sources and prints no merged result; the author or project owner renames
+  one, or disables the bundle entry, and resumes at step 7.
 - **8a.** A returned task changed a path outside its scope, a Host-only path, a file dirty at assignment, or committed
   without commit authority: the audit exits with `ADAPTIVE_BOUNDARY_VIOLATION`; the coordinator returns the task for
   bounded repair under a new snapshot and resumes at step 8.
@@ -124,9 +125,11 @@ Rules: `CAP-DLV-adaptive-kernel#extension-discovery`, `CAP-DLV-adaptive-kernel#e
 ### Scenario 3: Reports every invalid extension item in one run
 
 - **Covers**: 4a
-- **Given**: an extension with `schema = 2`, an overlay whose `file` is missing and a task check without `argv`
+- **Given**: a schema 1 extension with an overlay whose `file` is missing, a task check without `argv` and a gate
+  naming the role `no-such-role`
 - **When**: `devkit adaptive extensions check --bundle <dir>` runs
-- **Then**: it exits `1` and reports three `ADAPTIVE_EXTENSION_INVALID` items
+- **Then**: it exits `1` and reports three `ADAPTIVE_EXTENSION_INVALID` items; with `schema = 2` instead it reports
+  one
 
 ### Scenario 4: Reports an unresolved check command
 
@@ -140,8 +143,9 @@ Rules: `CAP-DLV-adaptive-kernel#extension-discovery`, `CAP-DLV-adaptive-kernel#e
 - **Covers**: 6a
 - **Given**: the consuming project with `disable = ["play-critic"]` under `[tool.devkit-adaptive]`
 - **When**: `devkit adaptive extensions show` runs
-- **Then**: it exits `0` and lists no play-critic role; with `disable = ["no-such-id"]`,
-  `devkit adaptive extensions check` exits `1` with `ADAPTIVE_EXTENSION_INVALID`
+- **Then**: it exits `0`, lists no play-critic role and lists the playtest gate without it; with
+  `disable = ["no-such-id"]` or `disable = ["reviewer"]`, `devkit adaptive extensions check` exits `1` with
+  `ADAPTIVE_EXTENSION_INVALID`
 
 ### Scenario 6: Reads an overridden extension
 
@@ -163,7 +167,8 @@ Rules: `CAP-DLV-adaptive-kernel#extension-discovery`, `CAP-DLV-adaptive-kernel#e
 - **Covers**: 7a
 - **Given**: the project table declares an overlay role whose `id` equals the domain bundle's engine-implementer
 - **When**: `devkit adaptive extensions show` runs
-- **Then**: it exits `1` with `ADAPTIVE_EXTENSION_CONFLICT` naming the bundle and `project`, and prints no merged result
+- **Then**: it exits `1` with `ADAPTIVE_EXTENSION_CONFLICT` naming the bundle and `project`, and prints no merged
+  result; an overlay with `id = "implementer"` is refused the same way, naming `kernel` and its source
 
 ### Scenario 9: Returns an out-of-scope task for repair
 
