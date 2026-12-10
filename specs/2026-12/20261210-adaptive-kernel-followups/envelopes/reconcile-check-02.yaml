@@ -1,0 +1,14 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-10T13:20:09.194829Z'
+status: completed
+summary: 'Worker self-verification of the reconcile-check-01 P3 fix: reconcile.md now cites ADR-contract-marker-plugin clauses 7-8 and section 6, applies clause 8''s reasoning to devkit-core and names CAP-DOCS-contract-evidence#workspace-configuration as the current set; reconcile resolved, spec completed.'
+findings: []
+checks:
+  rules: PASS devkit rules check clean
+diff_scope:
+  base: d35b580e69bc0a0b9d812dec0aba0fe91f4d80c5
+  head: e5ec0d440c03f5f4d67f8290210614395d21eea8
+activity_effort: medium
