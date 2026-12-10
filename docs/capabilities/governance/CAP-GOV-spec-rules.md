@@ -590,10 +590,10 @@ Document rule assets ship in the `docs` bundle; lifecycle rule assets ship in `s
 `rules/<name>/rule.py`, a thin subclass (devkit instantiates only classes a rule file defines), and the guide
 `rules/<name>/guide.md`, to `.devkit/managed/<owner>/rules/<name>/`. Keeping the logic in the package means one tested
 implementation and a deployed file that never changes when the rule does. A rule whose judgment lives in a bundle
-instruction names it in `related` (`docs:living-spec-writing` for the reference, traceability, summary, steering,
+instruction names it in `related` (`docs:living-spec-writing` for the reference, traceability,
 identifier and lifecycle rules, `docs:decision-writing` for `RULE-decision-supersession`, `docs:capability-writing` for `RULE-capability-rule-ids`, `docs:contract-authoring` for `RULE-task-coverage`, `docs:ux-writing` and
 `docs:usecase-writing` for `RULE-ux-links` and `RULE-ux-coverage`), and `devkit rules explain` prints its deployed
-path. `devkit_docs.features.governance` exposes `document_index(ctx)`, `namespaces(ctx)` and the targeting helpers the rules share.
+path. A rule whose own guide holds its judgment names none: `RULE-document-summary` and `RULE-steering-documents`. `devkit_docs.features.governance` exposes `document_index(ctx)`, `namespaces(ctx)` and the targeting helpers the rules share.
 
 A rule's tests live in its folder, `rules/<name>/tests/test_rule.py`, and deploy with it. They load the rule with
 `devkit_agt.features.rules.services.testing.load_rule(__file__)`, which loads the folder as devkit loads the deployed copy (the `rule.py`

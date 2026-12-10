@@ -56,7 +56,6 @@ class DocumentSummaryRule(BaseRule):
             severity=Severity.ERROR,
             settings=DocumentSummarySettings(),
             guide="guide.md",
-            related=("docs:living-spec-writing",),
         )
 
     def validate_settings(self, settings: DocumentSummarySettings) -> None:

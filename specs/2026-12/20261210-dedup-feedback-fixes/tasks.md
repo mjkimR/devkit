@@ -12,7 +12,7 @@ plan: PLAN-dedup-feedback-fixes
   - **_Boundary**: `packages/devkit-dist/src/devkit_dist/features/distribution/`, `packages/devkit-dist/tests/integration/features/distribution/`, `docs/capabilities/distribution/CAP-DIST-workspace-ownership.md`, `docs/domain/distribution/DOMAIN-override-lifecycle.md`, `docs/development/reference/distribution.md`
   - _Requirements: AC-01, AC-02, AC-03, AC-04_
   - **Verification**: `uv run pytest packages/devkit-dist/tests/integration/features/distribution/test_override_orphaned.py packages/devkit-dist/tests/integration/features/distribution/test_subagent_move.py`
-- [ ] **Task 2**: Drop `related` from the summary and steering rules, with a test and the `CAP-GOV-spec-rules` sentence
+- [x] **Task 2**: Drop `related` from the summary and steering rules, with a test and the `CAP-GOV-spec-rules` sentence
   - **_Boundary**: `packages/devkit-docs/src/devkit_docs/features/governance/usecases/document_summary.py`, `packages/devkit-docs/src/devkit_docs/features/governance/usecases/steering_documents.py`, `packages/devkit-docs/tests/integration/bundles/docs/test_rule_guide_ownership.py`, `docs/capabilities/governance/CAP-GOV-spec-rules.md`
   - _Requirements: AC-05_
   - **Verification**: `uv run pytest packages/devkit-docs/tests/integration/bundles/docs/test_rule_guide_ownership.py`
