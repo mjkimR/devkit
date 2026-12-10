@@ -1,13 +1,13 @@
 ---
-id: PADR-adaptive-extension-points
+id: ADR-adaptive-extension-points
 title: Extend the adaptive kernel through a declared extension file
 summary: For domain bundles customizing adaptive development, we resolve a schema-versioned extension file shipped as a document asset for roles, tier checks, gates, document inputs and routes, to extend without editing kernel text, accepting a published schema.
-proposal: PROP-adaptive-orchestration-kernel
-status: draft
+proposal: SPEC-adaptive-orchestration-kernel
+status: accepted
 created_at: 2026-12-10
 ---
 
-# [PADR-adaptive-extension-points] Extend the adaptive kernel through a declared extension file
+# [ADR-adaptive-extension-points] Extend the adaptive kernel through a declared extension file
 
 ## 1. Context & Problem Statement
 

@@ -1,47 +1,24 @@
 ---
-id: PROP-adaptive-orchestration-kernel
+id: SPEC-adaptive-orchestration-kernel
 title: Recast adaptive-dev as a thin orchestration kernel
 summary: 'Recast adaptive-dev as a thin orchestration kernel that domain bundles build on: lift the generic parts g-producer proved, remove the unused ledger, roles and templates, and tier verification and document sync.'
-status: accepted                     # draft | reviewing | accepted
-created_at: 2026-12-10
-target_area: delivery/
-priority: high                        # critical | high | medium | low
-size: L                               # advisory estimate, gates nothing: S | M | L | XL (dependent waves)
-planning_effort: high                 # low | medium | high (hint for Planning)
-dev_effort: high                      # low | medium | high (hint for Development)
-boundaries:
-  owns:
-    - delivery/
-    - packages/devkit-adaptive/
-    - docs/usecases/delivery/
-    - docs/architecture/
-    - docs/operations/
-    - docs/designs/delivery/
-    - docs/decisions/
-    - docs/development/reference/adaptive.md
-    - docs/steering/glossary.md
-    - docs/capabilities/advisory/CAP-ADV-agent-advisory-protocol.md
-    - docs/capabilities/documents/CAP-DOCS-document-lookup.md
-    - packages/devkit-docs/src/devkit_docs/features/documents/
-    - packages/devkit-docs/tests/
-    - .devkit/architecture.toml
-    - tests/e2e/smoke.sh
-    - scripts/
-    - pyproject.toml
-    - uv.lock
-    - tools/devkit-dev/tests/integration/
-    - guides/
-    - README.md
-    - packages/devkit-adaptive/README.md
-  excludes:
-    - packages/devkit-spec/
-task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>
-workflow: sdd-proposal
+status: planned
+created: 2026-12-10
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-adaptive-orchestration-kernel] Recast adaptive-dev as a thin orchestration kernel
+# [SPEC-adaptive-orchestration-kernel] Recast adaptive-dev as a thin orchestration kernel
 
-## 1. Background & Hypothesis
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-adaptive-orchestration-kernel on 2026-12-10.
+- **Preserved Materials**: `docs/materials/2026-12/20261210-adaptive-orchestration-kernel`
+- Target Docs Blueprint: `PROP-adaptive-orchestration-kernel-target` (Living Spec targets for this plan and reconcile.md)
+
+### 1. Background & Hypothesis
 
 The only adaptive-dev consumer found, `g-workshop-mercenary` (approach `adaptive-dev`), installs no `adaptive-dev`
 bundle asset. Its delivery runs on the `g-producer` bundle of `g-foundation`, which replaces adaptive-dev's routing
@@ -69,7 +46,26 @@ own roles or overlays of generic ones, domain checks in the verification tiers, 
 and routing without forking or overriding kernel text. Implementation in g-foundation stays that repository's
 follow-up; its target shape belongs to this design.
 
-## 2. Technical Spike Questions
+## 2. User Stories
+
+- **US-1**: As a developer/agent, I want to implement Recast adaptive-dev as a thin orchestration kernel so that system capabilities are extended.
+
+## 3. Non-Goals
+
+1. **Scope Excluded**: <what this change will not do>
+
+## 4. Acceptance Criteria & Behavioral Contracts
+
+### [AC-01] <scenario>
+- **Given** <precondition>
+- **When** <action>
+- **Then** <expected result>
+
+## 5. Carried Proposal Notes
+
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+
+### 2. Technical Spike Questions
 
 - **Q1 Identity**: should adaptive-dev stay a repository-level approach, become a kernel that domain bundles
   require, or be reduced to the approach value alone (with the bundle deleted)? Compare all three, with the
@@ -92,15 +88,15 @@ follow-up; its target shape belongs to this design.
   domain bundle's extension stays testable without forking kernel text, and the g-producer rebuild as the reference
   consumer (what it keeps as domain-specific, what it drops in favor of the kernel).
 
-## 3. Proposed Design & Impact
+### 3. Proposed Design & Impact
 
-Evidence: `materials/20261210-adaptive-orchestration-kernel-evidence.md` (scouts `envelopes/scout-01.yaml` to
-`scout-03.yaml`), `materials/20261210-adaptive-orchestration-kernel-moonshot.md`, the reference consumer in
-`materials/20261210-adaptive-orchestration-kernel-g-producer-rebuild.md`, and challenger round 1
-(`envelopes/challenger-01.yaml`, folded below). The user answered `q1` to `q6` (`envelopes/answer-01.yaml`), choosing
+Evidence: `docs/materials/2026-12/20261210-adaptive-orchestration-kernel/20261210-adaptive-orchestration-kernel-evidence.md` (scouts historical Git `df85a79977d40449ac4bbc399a53718182e03bb9:docs/proposals/PROP-adaptive-orchestration-kernel/envelopes/scout-01.yaml` to
+`scout-03.yaml`), `docs/materials/2026-12/20261210-adaptive-orchestration-kernel/20261210-adaptive-orchestration-kernel-moonshot.md`, the reference consumer in
+`docs/materials/2026-12/20261210-adaptive-orchestration-kernel/20261210-adaptive-orchestration-kernel-g-producer-rebuild.md`, and challenger round 1
+(historical Git `df85a79977d40449ac4bbc399a53718182e03bb9:docs/proposals/PROP-adaptive-orchestration-kernel/envelopes/challenger-01.yaml`, folded below). The user answered `q1` to `q6` (historical Git `df85a79977d40449ac4bbc399a53718182e03bb9:docs/proposals/PROP-adaptive-orchestration-kernel/envelopes/answer-01.yaml`), choosing
 each recommended option; the design below is settled.
 
-### Design
+#### Design
 
 `adaptive-dev` stays a repository-level approach value. The `adaptive-dev` bundle becomes an orchestration kernel:
 one entry skill, kernel references, five kernel role overlays, a current-context template and four small deterministic
@@ -117,7 +113,7 @@ Everything else the bundle and CLI ship today is removed.
 - Per batch: the batch tier runs the `plan --tier batch` checks, one combined-diff review, the document step and
   `context check`; named gates run on demand; after landing the existing post-landing verification runs.
 
-### Planning decisions
+#### Planning decisions
 
 - **D1 (Q1, identity; user, `q1` (a) and `q6` (a))**: the approach value stays (`configuration.development.approach = "adaptive-dev"`), and
   the bundle becomes the kernel domain bundles build on. A bundle-level `requires` does not exist
@@ -152,7 +148,7 @@ Everything else the bundle and CLI ship today is removed.
       extension overlay is a bundle role file (`roles/<id>.md`, `CAP-DIST-agent-projections` rule 5) that may only
       narrow authority. Adding a domain subagent means shipping it as an ordinary `subagent` asset plus one `roles`
       entry; the user enables it by selecting the bundle and syncing and disables it with `disable`
-      (`PADR-adaptive-extension-points` section 4 gives the worked example).
+      (`ADR-adaptive-extension-points` section 4 gives the worked example).
     - `checks.task` and `checks.batch`: `{id, argv, paths, timeout}`; `paths` are literal whole-segment prefixes
       selecting when a check applies; task-tier entries are commands only. `plan --task <id>` (base from the boundary
       record) or `plan --base <rev>` writes the changed-path list under the common Git directory
@@ -264,7 +260,7 @@ Everything else the bundle and CLI ship today is removed.
   Development repairs every citation of a replaced rule ID in the same change (challenger-01 finding 20); a rule that
   only loses a sentence (**Governing documents**) is edited in place and keeps its ID.
 
-### Change
+#### Change
 
 - `packages/devkit-adaptive`: bundle rewritten (entry skill, references, five overlays, current-context template,
   pointer); feature `assignment` trimmed into `boundary`; features `extensions`, `plan`, `context` added; estimated net
@@ -276,13 +272,13 @@ Everything else the bundle and CLI ship today is removed.
   `OPS-assignment-attention-routing` retired, a new capability CAP-DLV-adaptive-kernel, a new use case
   UC-extend-adaptive-development, a new design datasheet DESIGN-adaptive-extension-schema, ARCH, glossary and reference
   updates (`target-docs.md`).
-- Decisions: PADRs `PADR-adaptive-kernel-recast`, `PADR-adaptive-extension-points` and `PADR-adaptive-check-tiers`.
+- Decisions: PADRs `ADR-adaptive-kernel-recast`, `ADR-adaptive-extension-points` and `ADR-adaptive-check-tiers`.
 - Repository wiring: `tests/e2e/smoke.sh`, `scripts/_lib.sh`, `scripts/affected_tests.py`, release manifests,
   `pyproject.toml`, `uv.lock`, `tools/devkit-dev/tests/integration/test_bundle_citations.py`, guides and READMEs.
 - Out of scope: the SDD spec path, devkit-docs commands, g-foundation and consumer sources (follow-up in g-foundation,
-  `materials/20261210-adaptive-orchestration-kernel-g-producer-rebuild.md`).
+  `docs/materials/2026-12/20261210-adaptive-orchestration-kernel/20261210-adaptive-orchestration-kernel-g-producer-rebuild.md`).
 
-### Alternatives compared
+#### Alternatives compared
 
 | Question | Option | Immediate cost | Later cost | Verdict |
 | --- | --- | --- | --- | --- |
@@ -295,7 +291,7 @@ Everything else the bundle and CLI ship today is removed.
 | Q7 | (c) Python entry-point plugins | M | Domain bundles need code; unreadable for agents | Rejected |
 | Q7 | (d) Prose convention only (today) | S | Untestable; budget pressure; forks | Rejected |
 
-### Size
+#### Size
 
 `L`: removal across ~30 Living Spec and wiring surfaces, the ledger trimmed into `boundary`, three new small command
 groups with a fixture bundle, one devkit-docs public use case, a rewritten bundle and capability, and three ADRs; two
@@ -303,7 +299,7 @@ or three dependent waves (contracts and commands, then bundle text, then documen
 breadth of the published extension contract. The ledger removal can land first if the Host wants a smaller first
 step.
 
-### Risks
+#### Risks
 
 - Schema 1 is a published contract for domain bundles; `extensions check` refuses an unknown version.
 - One reference consumer may overfit the schema; D9's fixture and the g-producer rebuild test both sides.
@@ -311,7 +307,8 @@ step.
 - Hosts that read only one role file per child: the kernel overlay carries the instruction to read the extension
   overlays, so a host that ignores it loses domain narrowing; the reviewer pass checks returns against them.
 
-## 4. Lifecycle & Retirement Criteria
+### 4. Lifecycle & Retirement Criteria
+
 <!--
 - Preliminary decisions: devkit spec proposal padr adaptive-orchestration-kernel "<title>" --summary "<Y-statement: For <context>, we <decision>, to <quality>, accepting <downside>.>" records a PADR in decisions/.
 - Research: collect benchmarks and references in materials/ (created with its first file).
@@ -324,3 +321,4 @@ step.
   the prerequisite disposition), with the user's decision and reason as a decision sentence in its message (no quote);
   then devkit worktree finish plan-adaptive-orchestration-kernel --discard deletes the Planning branch unmerged.
 -->
+

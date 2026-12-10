@@ -10,6 +10,8 @@ created_at: 2026-11-06
 
 # [ADR-skill-local-swarm-roles] Reusable prefixed subagents with optional role teams
 
+Superseded in part by `ADR-adaptive-kernel-recast`: every decision clause, the public swarm archetypes, the `agents` preset, role leads and the session-wide child budget; narrowing overlays are restated above.
+
 Superseded in part by `ADR-coordinator-led-adaptive-delegation`: the fixed nesting-depth and Host-assigned child-budget clauses only.
 
 ## 1. Context & Problem Statement

@@ -10,6 +10,8 @@ created_at: 2026-11-10
 
 # [ADR-adaptive-requires-document-system] devkit-adaptive requires the document system
 
+Superseded in part by `ADR-adaptive-kernel-recast`: the clause "Recording an assignment validates its governing documents" only.
+
 ## 1. Context & Problem Statement
 
 `ADR-adaptive-development-and-research` keeps adaptive development installable beside the document system without

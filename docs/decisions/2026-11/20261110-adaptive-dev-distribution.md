@@ -10,6 +10,8 @@ created_at: 2026-11-10
 
 # [ADR-adaptive-dev-distribution] Ship the adaptive-dev bundle from a dedicated devkit-adaptive distribution
 
+Superseded in part by `ADR-adaptive-kernel-recast`: the clause "the presets `core`, `agents` and `import` and every asset ID are unchanged" only; the bundle name and the distribution remain.
+
 ## 1. Context & Problem Statement
 
 `ADR-adaptive-development-and-research` placed the `adaptive-dev` bundle in `devkit-catalog` and rejected a dedicated

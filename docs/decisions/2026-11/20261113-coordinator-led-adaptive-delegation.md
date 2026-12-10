@@ -10,6 +10,8 @@ supersedes: [ADR-skill-local-swarm-roles]
 
 # [ADR-coordinator-led-adaptive-delegation] Coordinator-led delegation without fixed child depth or budget
 
+Superseded in part by `ADR-adaptive-kernel-recast`: the clause "Assignment recording permits deeper parent chains and excludes their ancestors from overlap checks" only; the coordinator-led delegation clause remains in force.
+
 ## 1. Context & Problem Statement
 
 Conditional delegation wording leaves the coordinator's responsibility unclear. A fixed two-level topology and

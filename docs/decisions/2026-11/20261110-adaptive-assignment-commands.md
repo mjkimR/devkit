@@ -10,6 +10,8 @@ created_at: 2026-11-10
 
 # [ADR-adaptive-assignment-commands] Adaptive assignment commands
 
+Superseded in part by `ADR-adaptive-kernel-recast`: every decision clause, the assignment command group, its verbs, its recording and verification steps and its callers; the `devkit adaptive` group name is restated above.
+
 Superseded in part by `ADR-cli-leaf-pruning`: the verbs `return` and `show` in the `devkit adaptive assignment` command group clause.
 
 ## 1. Context & Problem Statement

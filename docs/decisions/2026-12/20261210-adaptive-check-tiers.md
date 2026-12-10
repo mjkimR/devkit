@@ -1,13 +1,13 @@
 ---
-id: PADR-adaptive-check-tiers
+id: ADR-adaptive-check-tiers
 title: Tier adaptive verification by task, batch, gate and landing
 summary: For adaptive orchestration of many tasks, we run deterministic checks per task and the complete suite, combined review and document step once per batch, landing green batches or user-authorized base failures, to keep fan-in cheap, accepting later cross-task detection.
-proposal: PROP-adaptive-orchestration-kernel
-status: draft
+proposal: SPEC-adaptive-orchestration-kernel
+status: accepted
 created_at: 2026-12-10
 ---
 
-# [PADR-adaptive-check-tiers] Tier adaptive verification by task, batch, gate and landing
+# [ADR-adaptive-check-tiers] Tier adaptive verification by task, batch, gate and landing
 
 ## 1. Context & Problem Statement
 

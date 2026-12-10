@@ -1,14 +1,14 @@
 ---
-id: PADR-adaptive-kernel-recast
+id: ADR-adaptive-kernel-recast
 title: Recast adaptive-dev as an orchestration kernel
 summary: For record-free delivery that domain bundles build on, we keep the adaptive-dev approach and recast its bundle as a kernel with ledger-free boundary, plan and context commands, removing the assignment ledger and unused roles, to give one owner of orchestration, accepting a breaking upgrade.
-proposal: PROP-adaptive-orchestration-kernel
+proposal: SPEC-adaptive-orchestration-kernel
 supersedes: [ADR-adaptive-assignment-commands, ADR-adaptive-assignment-ledger-storage, ADR-skill-local-swarm-roles, ADR-adaptive-development-and-research, ADR-cli-leaf-pruning, ADR-adaptive-requires-document-system, ADR-coordinator-led-adaptive-delegation, ADR-adaptive-dev-distribution]
-status: draft
+status: accepted
 created_at: 2026-12-10
 ---
 
-# [PADR-adaptive-kernel-recast] Recast adaptive-dev as an orchestration kernel
+# [ADR-adaptive-kernel-recast] Recast adaptive-dev as an orchestration kernel
 
 ## 1. Context & Problem Statement
 

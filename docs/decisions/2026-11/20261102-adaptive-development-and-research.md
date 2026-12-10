@@ -17,6 +17,8 @@ aliases:
 
 # [ADR-adaptive-development-and-research] Adaptive development, SDD adoption and explicit deep research
 
+Superseded in part by `ADR-adaptive-kernel-recast`: the Adaptive-dev bundle clauses "three optional support contracts" and "The bundle keeps `/adaptive-dev`, `product-clarifier`, `product-researcher`, `usage-reviewer`, the pointer and the current-context template", and the Deep research clause on the scope of `product-researcher`, only; the approach, current-context ownership, SDD adoption, materials and deep-research decisions remain in force.
+
 Superseded in part by `ADR-adaptive-assignment-commands`: the command-group part of "Identifiers and commands use `adaptive-dev`" only; the approach value, bundle, entry skill and context file retain `adaptive-dev`.
 
 Superseded in part by `ADR-adaptive-requires-document-system`: the independent docs/catalog installation clause only: adaptive development installs through the single `devkit-adaptive` requirement; independence from `devkit-spec` remains in force.

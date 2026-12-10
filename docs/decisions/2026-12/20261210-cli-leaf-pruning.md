@@ -10,6 +10,8 @@ created_at: 2026-12-10
 
 # [ADR-cli-leaf-pruning] Prune unused and duplicated CLI leaf commands
 
+Superseded in part by `ADR-adaptive-kernel-recast`: the `devkit adaptive assignment show` removal and the `assignment return` fold into `assignment verify --status` clauses only.
+
 ## 1. Context & Problem Statement
 
 Each leaf command is a surface an agent reads in help output, reference docs and capability text. The project

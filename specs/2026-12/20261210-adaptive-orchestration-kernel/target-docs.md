@@ -2,7 +2,7 @@
 id: PROP-adaptive-orchestration-kernel-target
 title: Target Living Spec Structure for PROP-adaptive-orchestration-kernel
 status: draft
-proposal: PROP-adaptive-orchestration-kernel
+proposal: SPEC-adaptive-orchestration-kernel
 created_at: 2026-12-10
 targets:
   - file: docs/capabilities/delivery/CAP-DLV-adaptive-development.md
@@ -33,7 +33,7 @@ targets:
 # [Blueprint] PROP-adaptive-orchestration-kernel: Target Living Spec Structure
 
 Planning decisions D1 to D12 of `proposal.md` section 3 settle the design, with the user's answers to `q1` to `q6`
-(`envelopes/answer-01.yaml`) folded. Drafts land under their own bold names (D12): Development repairs
+(historical Git `df85a79977d40449ac4bbc399a53718182e03bb9:docs/proposals/PROP-adaptive-orchestration-kernel/envelopes/answer-01.yaml`) folded. Drafts land under their own bold names (D12): Development repairs
 every citation of a replaced rule ID in the same change; **Governing documents** is edited in place. Line numbers are at HEAD `c5cdc5a8c`.
 
 ## 1. System Capabilities Plan (docs/capabilities/)
@@ -216,7 +216,7 @@ the ADRs of section 3 are repaired to CAP-DLV-adaptive-kernel or removed.
   CLI.
 - New UC-extend-adaptive-development: a domain bundle author declares an extension, checks it with `extensions check
   --bundle`, pins `plan` output in tests, and a project selecting both runs a batch through the domain's roles, checks
-  and gate. Its main scenario includes the worked example of `PADR-adaptive-extension-points` section 4: adding a
+  and gate. Its main scenario includes the worked example of `ADR-adaptive-extension-points` section 4: adding a
   domain subagent role, overlaying a kernel role, and the project enabling or disabling either.
 - `UC-import-third-party-agent-assets`: retired (user, `q3` (a)).
 
@@ -237,7 +237,7 @@ the ADRs of section 3 are repaired to CAP-DLV-adaptive-kernel or removed.
 - `ARCH-05-3-command-plugins` and `ARCH-08-1-agent-output`: the assignment example becomes a kernel command example.
 - Searched `docs/architecture/` for "adaptive", "assignment", "swarm", "ledger" and "current context"; the lines above
   are every normative hit.
-- Decisions: PADRs `PADR-adaptive-kernel-recast`, `PADR-adaptive-extension-points`, `PADR-adaptive-check-tiers`.
+- Decisions: PADRs `ADR-adaptive-kernel-recast`, `ADR-adaptive-extension-points`, `ADR-adaptive-check-tiers`.
   `ADR-adaptive-assignment-commands`, `ADR-adaptive-assignment-ledger-storage` and `ADR-skill-local-swarm-roles` become
   `superseded` with `superseded_by`; `ADR-adaptive-development-and-research`, `ADR-cli-leaf-pruning`,
   `ADR-adaptive-requires-document-system`, `ADR-coordinator-led-adaptive-delegation` and

@@ -1,8 +1,8 @@
 # Evidence for PROP-adaptive-orchestration-kernel
 
 Head-pinned at worktree HEAD `c5cdc5a8c` (devkit) and read-only reads of g-foundation at `7466cd1` and
-g-workshop-mercenary on 2026-12-10. Sources: `envelopes/scout-01.yaml` (devkit inventory), `envelopes/scout-02.yaml`
-(g-producer and consumer), `envelopes/scout-03.yaml` (SDD orchestration contrast).
+g-workshop-mercenary on 2026-12-10. Sources: historical Git `df85a79977d40449ac4bbc399a53718182e03bb9:docs/proposals/PROP-adaptive-orchestration-kernel/envelopes/scout-01.yaml` (devkit inventory), historical Git `df85a79977d40449ac4bbc399a53718182e03bb9:docs/proposals/PROP-adaptive-orchestration-kernel/envelopes/scout-02.yaml`
+(g-producer and consumer), historical Git `df85a79977d40449ac4bbc399a53718182e03bb9:docs/proposals/PROP-adaptive-orchestration-kernel/envelopes/scout-03.yaml` (SDD orchestration contrast).
 
 ## 1. devkit adaptive-dev today
 

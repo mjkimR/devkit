@@ -9,6 +9,8 @@ created_at: 2026-11-10
 
 # [ADR-adaptive-assignment-ledger-storage] Assignment ledger in the shared Git directory
 
+Superseded in part by `ADR-adaptive-kernel-recast`: every decision clause, the ledger file, its events, lock and fragment handling, and the statement that no command reads `.devkit/adaptive-dev.md`.
+
 ## 1. Context & Problem Statement
 
 The assignment commands (`ADR-adaptive-assignment-commands`) need one record that the Host reads and writes from its
