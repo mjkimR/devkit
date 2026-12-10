@@ -21,7 +21,7 @@ targets:
 # [Blueprint] PROP-lighter-spec-pipeline: Target Living Spec Structure
 
 The Planning decisions of `proposal.md` section 3 settle the design, with the user's answers in
-`envelopes/answer-01.yaml` and the re-scope folded. Items carry the numbers of `proposal.md` section 3.
+`envelopes/answer-01.yaml` to `answer-03.yaml` and the re-scope folded. Items carry the numbers of `proposal.md` section 3.
 Line numbers are at HEAD `ee26e42ae`. A replaced rule's citations are repaired in the same change.
 
 ## 1. System Capabilities Plan (docs/capabilities/)
@@ -52,7 +52,7 @@ Line numbers are at HEAD `ee26e42ae`. A replaced rule's citations are repaired i
 
 #### Edited in place (ID kept)
 
-- **`activity-effort` sets the review, never the floor** (item 2, pending `q1` of `worker-02`): the sentence "A closing
+- **`activity-effort` sets the review, never the floor** (item 2, user `q1` of `worker-02`): the sentence "A closing
   check re-verifies the whole reflection, names the earlier reconcile-check in its summary and repeats each finding
   with `resolution: resolved` or `resolution: waived` and a waiver reason." becomes "A closing check re-verifies the
   whole reflection, names the earlier reconcile-check in its summary and repeats each earlier finding still open or
@@ -167,7 +167,7 @@ Paths under `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/`:
 - item 1: `skills/spec-feedback/references/sweep.md` "Planning run coverage", `workflows/sdd-proposal.md` line 121
   and `skills/spec/references/planning.md` step 6 follow the edits above.
 - item 2: `skills/spec/references/review-loop.md` "Reconcile finding closure", `skills/spec/references/envelope.md`
-  and `skills/spec/references/completion.md` follow the Rule 15 edit (pending `q1`).
+  and `skills/spec/references/completion.md` follow the Rule 15 edit.
 - item 3: `skills/spec/references/effort.md.jinja` Unit-path `low` cell reads "self-checked reconcile, recorded as a
   `reconcile-check` envelope"; no rule change.
 - item 4: `skills/spec/SKILL.md.jinja` proposal row drops "estimate `size` ... state it with `planning_effort` at

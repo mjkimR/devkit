@@ -44,7 +44,7 @@ weakening `ARCH-04-2-delivery-policy` §1.3 and §5 or `CAP-DLV-delivery-workflo
 
 ## 2. Technical Spike Questions
 
-All answered by Planning; see the items in section 3 and the scout envelopes. Open: `q1` and `q2` of `worker-02`.
+All answered by Planning and the user (`answer-01` to `answer-03`); see the items in section 3 and the scout envelopes.
 
 ## 3. Proposed Design & Impact
 
@@ -60,7 +60,7 @@ Rule drafts and edits are in `target-docs.md`; item numbers follow the Host's re
   `swept=PASS recorded=0` on its `worker` envelope. Stage-off and requested-only stay as they are. The
   `collect-feedback` exit still needs one envelope, which the first return supplies (177 of 351 feedback envelopes
   record `recorded=0`).
-- **2. Reconcile closure** (pending `q1`): a closing `reconcile-check` repeats only earlier findings still open or
+- **2. Reconcile closure** (user, `q1` of `worker-02`): a closing `reconcile-check` repeats only earlier findings still open or
   waived and cites the earlier record for resolved ones. The latest check still decides, so no open finding drops.
 - **3. Low-effort reconcile**: no contradiction holds. `effort.md` "self-checked reconcile" is the method and the
   record is still a `reconcile-check` envelope, which the `living-spec-draft` exit reads and `ARCH-04-2-delivery-policy`
@@ -81,7 +81,6 @@ Rule drafts and edits are in `target-docs.md`; item numbers follow the Host's re
   no rule validates an ID cited in `reconcile.md` (probe: an unknown `FB-` and `PROP-` ID pass `devkit rules check`).
 - **11. spec-feedback**: the `question` kind covers only a guess that changes a deliverable; the per-observation
   "Feedback recorded" echo line goes, the pinned "Feedback exists" line stays.
-- **12a. Stale-status branch of `RULE-spec-lifecycle`** (pending `q2`).
 - **12c. `RULE-reconcile-contract` canonical path**: becomes autofixable with `normalize_relpath`; still an error
   until fixed. Needs a `targets[]` list-item frontmatter writer in the rule.
 
@@ -94,6 +93,8 @@ Rule drafts and edits are in `target-docs.md`; item numbers follow the Host's re
 - **Dropped 8 (one owner for the pre-delegate orchestration read).** `CAP-HARN-agent-guidance` rule 14 requires the
   pointer in each of the four assets and `test_orchestration_base.py` pins it; subagent contracts are read without
   the skill, so each needs its own pointer.
+- **Dropped 12a (stale-status finding to warning)** (user, `q2` of `worker-02`): the finding is autofixable and the
+  `dev-integration` exit still enforces `completed`; a split rule would add a rule ID for no gate change.
 - **Dropped 12b (`RULE-spec-progress`).** It is already a warning and the only planned-to-in-progress signal
   (`CAP-GOV-spec-rules` §3.9, `ADR-orchestration-workers`).
 - **Dropped 12d (waiver rationale length to warning).** The rationale is the content of a reconcile waiver; demoting
@@ -108,7 +109,7 @@ Rule drafts and edits are in `target-docs.md`; item numbers follow the Host's re
 ### Invariants kept
 
 - `ARCH-04-2-delivery-policy` §1.3 and §5; `CAP-DLV-delivery-workflows` Rules 9 and 12 unchanged in text; Rule 15
-  unchanged except the closure sentence of item 2, pending `q1`.
+  unchanged except the closure sentence of item 2 (user, `q1` of `worker-02`).
 - `RULE-task-coverage`, `RULE-spec-lifecycle` and `RULE-reconcile-contract` stay errors.
 
 ### Alternatives compared
@@ -122,7 +123,7 @@ Rule drafts and edits are in `target-docs.md`; item numbers follow the Host's re
 ### Expected impact
 
 Living Spec: the four capability documents in `target-docs.md`, three PADRs. Bundle guidance and tests in
-`packages/devkit-spec/`; code: `RULE-reconcile-contract` fix (12c) and, if `q2` keeps it, a split stale-status rule.
+`packages/devkit-spec/`; code: the `RULE-reconcile-contract` fix (12c).
 
 ### Non-goals
 
