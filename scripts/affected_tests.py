@@ -1174,16 +1174,19 @@ def changed_paths(root: Path, base: str) -> list[str]:
 
 
 _SETTING = re.compile(r"[A-Za-z_][\w-]*=")
+# pytest and pytest-xdist short options that read the next argument as their value; flags such as -x do not.
+_VALUE_SHORT_OPTIONS = frozenset({"-c", "-k", "-m", "-n", "-o", "-p", "-r", "-W"})
 
 
 def refuse_settings(pytest_args: tuple[str, ...]) -> None:
     """Refuse a bare ``key=value`` argument: pytest reads it as a path and runs no tests.
 
-    A value that follows a separate option, such as ``-o key=value``, belongs to that option and passes.
+    A value that follows a value-taking short option, such as ``-o key=value``, or a long option without ``=``
+    belongs to that option and passes; one after a flag such as ``-x`` is still refused.
     """
     for index, arg in enumerate(pytest_args):
         previous = pytest_args[index - 1] if index else ""
-        takes_value = (len(previous) == 2 and previous[0] == "-") or (previous.startswith("--") and "=" not in previous)
+        takes_value = previous in _VALUE_SHORT_OPTIONS or (previous.startswith("--") and "=" not in previous)
         if _SETTING.match(arg) and not takes_value:
             raise AdvisoryError.invalid_input(
                 f"argument {arg!r} is not a test-affected setting; pytest would read it as a path and run no tests",
