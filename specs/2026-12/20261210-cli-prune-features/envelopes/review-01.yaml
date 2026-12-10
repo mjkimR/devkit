@@ -1,0 +1,31 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T02:51:08.922996Z'
+status: completed
+summary: 'REVISE: AC-01..AC-10 implemented and tested; removed commands exit 2; refs, verify, exec status/wait and rules NOTICE handling unchanged; seven supersession statements match their pointers. One P2 (devkit-docs README still lists area) and one P3 (out-of-scope viewer comments).'
+findings:
+- issue: The devkit-docs README still lists `area` among the `devkit docs` commands, which AC-04 forbids.
+  evidence: packages/devkit-docs/README.md:6
+  failure_condition: An agent reading the package README is told `devkit docs area` exists; running it exits 2.
+  suggested_action: Remove `area` from the command list on line 6.
+  resolution: open
+  severity: P2
+- issue: Viewer source and frontend comments still define the area endpoint object as what `devkit docs area` prints; the paths are outside the granted write scope.
+  evidence: packages/devkit-viewer/src/devkit_viewer/features/browse/usecases/area.py:51; packages/devkit-viewer/src/devkit_viewer/features/browse/http/server.py:13; packages/devkit-viewer/frontend/src/api/repository.ts:68; packages/devkit-viewer/frontend/src/features/areas/AreasView.test.ts:8
+  failure_condition: A maintainer reading the viewer code follows a removed command while CAP-VIEW-repository-viewer#area-rollup-endpoint defines the object by AreaRollupUseCase.
+  suggested_action: List as remaining out-of-scope stale lines in the final report for the Host.
+  resolution: open
+  severity: P3
+assumptions:
+- code-reviewer ran as the native reviewer subagent, read-only; snapshot before and after unchanged (40691e58)
+unverified_areas:
+- assignment commands against a real ledger outside the test suite
+checks:
+  tests: PASS just test-affected --base 9dbccdb75 mode=full 7920 passed, 2 environment-only layering failures from ignored __pycache__ dirs
+  lint: PASS devkit rules check --ci --base 9dbccdb75 0 errors; just lint-check; just check
+diff_scope:
+  base: 927a5b70bfbba78a599af98569182735d2c2c12f
+  head: 3f69047a8936bab2cdda891bbce28f23b7aa3c89
+activity_effort: medium
