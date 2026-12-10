@@ -1,12 +1,12 @@
 ---
 id: PROP-lighter-spec-pipeline
 title: Lighter spec pipeline without fewer stages
-summary: "Route a small Living Spec change to session depth with review confirming the doc edit, and batch workflow record commits per stage group, so the spec pipeline produces far fewer record files and commits without removing stages or weakening its invariants."
+summary: "Let a session carry one Living Spec contract delta confirmed by its review, and commit workflow records once per actor turn instead of at every stage boundary, so small work produces fewer records and record-only commits without removing stages or weakening invariants."
 status: reviewing                       # draft | reviewing | accepted
 created_at: 2026-12-10
 target_area: delivery/
 priority: high                        # critical | high | medium | low
-size: L                               # advisory estimate, gates nothing: S | M | L | XL (dependent waves)
+size: M                               # advisory estimate, gates nothing: S | M | L | XL (dependent waves)
 planning_effort: high                 # low | medium | high (hint for Planning)
 dev_effort: medium                    # low | medium | high (hint for Development)
 boundaries:
@@ -15,6 +15,7 @@ boundaries:
     - docs/architecture/
     - docs/decisions/
     - docs/development/reference/
+    - docs/capabilities/harness/CAP-HARN-agent-guidance.md
     - packages/devkit-spec/
   excludes:
     - packages/devkit-adaptive/
@@ -26,27 +27,32 @@ workflow: sdd-proposal
 
 ## 1. Background & Hypothesis
 
-The spec pipeline produces more process records than product code, and almost all work takes the full Unit path.
-Measured over the full Git history since 2026-10-11 (6,608 commits; measured by the Host; the count method and record-path
-classification are unverified in this draft, and Planning rechecks them):
+The spec pipeline produces about as many process-record lines as source and test lines, and most commits touch only
+records. Planning rechecked every number with the method and scripts in
+`materials/20261210-lighter-spec-pipeline-evidence.md` (full history, 6,610 commits, 5,843 non-merge):
 
-- Process-record lines total about 444k against 172k Python source and 158k test lines, about 1.35:1.
-- Of 5,836 non-merge commits, 4,223 (72%) touch only records; 15% touch source or tests.
-- 71 of 285 spec merges changed fewer than 30 source and bundle lines yet produced 25.7k record lines (about 39x
-  source, 3.6x source plus tests; some docs-only specs inflate the ratio). A typical tiny change writes 9 to 12 record
-  files, 250 to 350 record lines and 8 to 11 extra commits: `handoff-skips-remark-files` changed 10 source lines with
-  287 record lines and 11 record commits; `merge-not-ff-auto` changed 5 with 202.
-- 301 of 335 specs used `sdd-spec-feature` and 13 used direct delivery; the `session` path is rarely used.
-- Per spec Unit, 7 to 15 record-only commits accompany 1 to 5 code commits.
+- Process-record lines (`specs/**`, `docs/proposals/**`, roadmap records) in the current tree: 166k against 82k
+  Python source and 104k test lines (0.89:1); lines added over history: 363k against 215k and 227k (0.82:1).
+- 4,117 of 5,843 non-merge commits (70.5%) touch only records; 15% touch source or tests.
+- 70 of 286 spec merges changed fewer than 30 source and bundle lines yet added 27.7k record lines (42.5x their
+  source and bundle lines; 3.0x source plus tests). `handoff-skips-remark-files` changed 10 source lines with 287
+  record lines and 11 record-only commits; `merge-not-ff-auto` changed 5 with 202.
+- Per Unit, record-only commits have a median of 7 (IQR 6-9) against a median of 2 code commits (IQR 1-3).
+- Of 335 specs, 301 used `sdd-spec-feature`, 21 `sdd-spec-bugfix` and 13 direct delivery. Session use leaves no
+  record and is not measurable here.
+- Only 784 record-only commits (13% of non-merge commits) come from `devkit workflow envelope commit`; 408 are the
+  combined spec/plan/tasks commit. Most record-only commits are manual commits at each stage boundary.
 
-Two current rules drive most of this:
+Two current rules drive this:
 
-1. **Any `docs/` contract change forces `spec` depth.** `ARCH-04-2-delivery-policy` §1.4 and
-   `CAP-DLV-delivery-workflows` Rule 13 say a `session` creates no durable artifacts, and the spec constitution §4
-   raises a `session` to `spec` for any Living Spec change outside the Doc-first lane. In this repository nearly every
-   behavior change touches a capability rule, so nearly every change runs the full Unit.
-2. **One commit per envelope.** `ADR-explicit-envelope-commits` commits each record-only envelope separately
-   (`CAP-DLV-delivery-workflows` Rule 18), which yields most of the record-only commits.
+1. **Any Living Spec contract change forces `spec` depth.** `ARCH-04-2-delivery-policy` §1.4,
+   `CAP-DLV-delivery-workflows#a-session-has-no-unit-and-no-artifacts` (Rule 13), the constitution's Verification and Completion
+   section and `ADR-delivery-classification` raise a session to `spec` for any Living Spec change outside the
+   Doc-first lane (`ADR-blueprint-held-direction`). The retro proxy in the evidence material shows how many Units
+   this concerns: of 286 Units, 45 touched exactly one capability rule and 5 of them nothing else in the Living Spec.
+2. **A commit at every stage boundary.** `CAP-DLV-delivery-workflows` Rule 18 (**Stage commits and record-only
+   opt-in**) and the `sdd-spec-feature` "Commits" paragraph make the executor commit at each stage boundary; the
+   development and planning workers inherit this from `ADR-delivery-classification`. Every Unit pays this.
 
 Motivating feedback (all closed; cited for evidence, not received):
 `specs/2026-11/feedback/20261113-envelope-commit-companion-files.md`,
@@ -54,66 +60,107 @@ Motivating feedback (all closed; cited for evidence, not received):
 `specs/2026-12/20261210-remark-link-autofix-boundary/feedback/partial-marker-removal-draft-form.md` and
 `specs/2026-11/feedback/20261113-integration-prune-without-proposal.md`.
 
-Hypothesis: allowing `session` depth for a qualitatively small Living Spec change and batching record commits cuts
-record volume and commit count for small work substantially, while every stage, gate and Hard Invariant stays.
-`ADR-bidirectional-planning-criticism` supports preferring the smaller option on equal evidence.
+Hypothesis: committing records once per actor turn cuts the record-only commits of every Unit, and allowing a
+session to carry one qualitatively small Living Spec contract delta removes the whole Unit for the few changes that
+need nothing else, while every stage, gate and Hard Invariant stays.
 
 ## 2. Technical Spike Questions
 
-- **Q1**: For B, what is the batching unit: one commit per stage group (Planning records, review loop, completion
-  records), per activity, or another grouping? What resume granularity does each lose, and how does
-  `devkit workflow next` find the resume point from a batched commit?
-- **Q2**: For A, who judges the qualitative criterion (exactly one contract delta, no new acceptance criterion) and
-  where is the judgment recorded? A session writes no records; if it is recorded nowhere, how does the review result
-  in the final report or PR body show it?
-- **Q3**: Does merging `plan.md` and `tasks.md` for a small Unit need changes to `RULE-task-coverage` (the
-  `task_coverage` rule) or `spec_format`, and what marks a Unit as small enough to merge them?
-- **Q4**: How does review confirm, inside a `session`, that the Living Spec edit matches the code, without creating a
-  reconcile record that §1.4 forbids? Which existing review output carries it?
+- **Q1** (answered by Planning): `devkit workflow next` reads envelope files from disk
+  (`packages/devkit/src/devkit_agt/features/workflow/usecases/evaluate.py`), not commits, so batching record commits
+  changes no resume point inside a worktree. What a coarser cadence loses is durability of uncommitted records if a
+  turn dies, and the next worker's view, which reads only committed records. The batching unit that keeps both is
+  the actor turn: commit before any other actor reads the records (worker return, gate request, review dispatch,
+  integration).
+- **Q2** (open, question q2): who judges A's criterion and where the judgment shows.
+- **Q3** (answered by Planning): merging `plan.md` and `tasks.md` would change the `sdd-spec-feature` `specify` exit
+  checks (`file-exists(plan.md)`, `tasks-exists`, `not-skeleton`), `RULE-task-coverage` (which reads only
+  `tasks.md`), `spec_lifecycle` progress, the proposal handoff skeletons and the constitution's three-file sentence.
+  Rule 18 already makes spec, plan and tasks one commit, so a merge saves one file and no commit.
+- **Q4** (open, question q3): how review confirms the Living Spec edit inside a session.
 
 ## 3. Proposed Design & Impact
 
-**A. Routing calibration.** Allow `session` depth for a small Living Spec change, judged qualitatively: exactly one
-contract delta and no new acceptance criterion. No line-count or size threshold applies;
-`ADR-execution-size-screening` removed size gates and this proposal adds none. The review stage confirms that the
-Living Spec edit matches the code, which places the reconcile confirmation inside review for this case. Clarify that
-the "no durable artifacts" clause of `ARCH-04-2-delivery-policy` §1.4 and `CAP-DLV-delivery-workflows` Rule 13
-concerns process records; Living Spec edits are product documents and may land in a session. The Doc-first lane stays
-as it is.
+### Design
 
-**B. Record-commit batching.** Replace one commit per envelope with commits per stage group, or another batching that
-Planning chooses, and allow a small Unit to merge `plan.md` and `tasks.md`. Tradeoff: coarser resume granularity after
-an interruption. A new ADR superseding `ADR-explicit-envelope-commits` is required.
+**A. One Living Spec contract delta in a session.** A `session` MAY change exactly one Living Spec contract (one
+capability rule, added, changed or removed, with the entrypoint and link edits that rule needs) when the change adds
+no acceptance criterion beyond that rule. No size or line threshold applies (`ADR-execution-size-screening`). The
+Host judges the criterion at classification, as it judges depth today; any reviewer finding that the diff exceeds it
+raises the task to `spec` (upward only). Review confirms that the edited rule matches the code; the session report
+names the rule ID, the depth reason and the review's confirmation. "No durable artifacts" in `ARCH-04-2-delivery-policy` §1.4 and
+Rule 13 keeps its meaning for process records (Unit, envelopes, reconcile, gate records); the one rule edit is
+product documentation. The Doc-first lane stays as it is.
 
-**Invariants kept.**
+**B. Record commits per actor turn.** Replace "commit at every stage boundary" with: an executor commits its code
+before review reads it (unchanged) and commits its records no later than the point where another actor reads them
+(worker return, gate request, review dispatch, integration preparation); consecutive stage records of one actor turn
+MAY share one ordinary commit. `devkit workflow envelope commit` and `ADR-explicit-envelope-commits` stay unchanged:
+that ADR already keeps combined manual commits for several records. B needs no CLI change.
+
+### Planning decisions
+
+- **B narrowed to commit cadence.** The draft's "replace one commit per envelope" premise does not hold: the
+  single-envelope command is opt-in and explains 13% of commits, and combined manual commits are already the
+  default for several records. The commit count comes from the stage-boundary cadence. B therefore changes Rule 18's
+  cadence sentence, the `sdd-spec-feature`/`sdd-spec-bugfix` "Commits" guidance and the workers' stage-boundary
+  commit wording; no superseding ADR of `ADR-explicit-envelope-commits`. Because the cadence is a lasting policy
+  established with `ADR-delivery-classification`, B records one new ADR (PADR) for it.
+- **Plan/tasks merge dropped** from this proposal (Q3): no commit saved, five contracts touched (pending q5).
+- **A needs a superseding ADR.** A contradicts `ADR-delivery-classification` ("`session` cannot change the Living
+  Spec") and the raise clause of `ADR-blueprint-held-direction`; one PADR supersedes those clauses. Wording only would
+  leave two accepted decisions contradicted.
+- **`ARCH-04-2-delivery-policy` §1.3 untouched.** It concerns modes and effort; A changes depth, so no reading of §1.3 is needed.
+- **Session report line (moonshot B9).** A session that uses A names the changed rule ID, why it stayed a session,
+  and the review's confirmation in its final response or PR body.
+- **No diff classifier.** Depth is chosen at intake, before a diff exists, and a session leaves no marker a check
+  could key on; the retro proxy shows the criterion needs a judgment about acceptance criteria no diff shows.
+- **Outcome baseline.** The evidence material is the baseline: per-Unit record-only commits median 7 (IQR 6-9) at
+  `628ddad78`. After landing, the Host reruns `compact.py` over Units merged after the change; Development does not
+  measure.
+
+### Alternatives compared
+
+| Option | Change | Reach (evidence) | Cost | Direction axes |
+| --- | --- | --- | --- | --- |
+| Smaller: B cadence only | Rule 18 sentence, workflow and worker guidance, one PADR | Every Unit (median 7 record-only commits) | Low: guidance and rule text, guidance tests | No axis at stake |
+| Smaller: A only | Session lane, superseding PADR, about ten restatements | 5-45 of 286 Units (2-16%) | Medium: many restatements of one rule | No axis at stake |
+| Recommended: A + B cadence | Both above | Every Unit plus the A lane | Medium | No axis at stake |
+| Larger: add plan/tasks merge and off-`main` records (moonshot M1, B1-B4; Host's C and ephemeral records) | New record storage model | Every Unit, more | High: workflow exit checks, rules, constitution, history model | Blocked by the constitution's history rule; question q6 |
+
+### Invariants kept
 
 - `ARCH-04-2-delivery-policy` §1.3: effort never lowers policy.
 - `ARCH-04-2-delivery-policy` §5 Hard Invariants: review, verification and reconcile pass before `dev-integration`;
-  the `exception` stage is never delegated.
-- `CAP-DLV-delivery-workflows` Rules 9, 12 and 15.
-- The `task_coverage`, `spec_lifecycle` and `reconcile_contract` rules (`RULE-task-coverage`,
-  `RULE-spec-lifecycle`, `RULE-reconcile-contract`) remain satisfiable for every Unit.
+  the `exception` stage is never delegated. A session does not reach `dev-integration`; its review still runs.
+- `CAP-DLV-delivery-workflows` Rules 9, 12 and 15. Rule 15 gains the session's Living Spec confirmation; Rule 9's
+  Unit-path reflection and `reconcile.md` stay unchanged.
+- `RULE-task-coverage`, `RULE-spec-lifecycle` and `RULE-reconcile-contract` stay satisfiable for every Unit.
 
-**Expected impact.** Living Spec: `ARCH-04-2-delivery-policy`, `CAP-DLV-delivery-workflows`,
-`CAP-DLV-workflow-envelopes` and a superseding ADR. Code and guidance in `packages/devkit-spec/`: the classification
-reference, session workflows, envelope commit command, the affected rules and their tests.
+### Expected impact
 
-**Non-goals.**
+Living Spec: `ARCH-04-2-delivery-policy` §1.4, `ARCH-04-delivery-strategy` (session row),
+`CAP-DLV-delivery-workflows` Rules 13, 15 and 18, `CAP-HARN-agent-guidance` (rendered constitution), two PADRs.
+Bundle guidance in `packages/devkit-spec/`: the constitution template, `sdd-session-feature`, `sdd-session-bugfix`,
+`sdd-spec-feature`, `sdd-spec-bugfix`, `effort.md`, the `spec` skill, `planning-worker` and `development-worker`
+contracts, and their guidance tests. No CLI or rule code changes.
 
-- C: making the medium-effort `code-reviewer` subagent depend on size. Deferred until A yields data; it conflicts
-  with `ADR-review-loop`.
-- D: removing stages or porting the adaptive orchestration kernel to SDD. `PROP-adaptive-orchestration-kernel`
-  excludes `packages/devkit-spec/` and its Q1(d) deferred this.
-- Reducing guidance size, covered by `specs/2026-12/20261210-bundle-guidance-dedup` and
-  `MS-catalog-and-context-scaling`.
+### Non-goals
 
-**Size.** `L`, unverified: about three dependent waves (Living Spec and superseding ADR; routing, envelope and rule
-code; bundle guidance and tests). A and B are separable and may run as parallel leaves inside the waves.
+- C: making the medium-effort `code-reviewer` subagent depend on size (conflicts with `ADR-review-loop`).
+- D: removing stages or porting the adaptive orchestration kernel to SDD (`PROP-adaptive-orchestration-kernel`
+  excludes `packages/devkit-spec/`).
+- Reducing guidance size (`specs/2026-12/20261210-bundle-guidance-dedup`, `MS-catalog-and-context-scaling`).
+- Merging `plan.md` and `tasks.md` (pending q5) and moving records off `main` (pending q6).
+
+### Size
+
+`M`, pending q1: one wave writes the PADRs and Living Spec, a second the bundle guidance and its tests; A and B are
+disjoint and may run as parallel leaves.
 
 ## 4. Lifecycle & Retirement Criteria
 
 - On Acceptance: recorded with `devkit spec proposal accept-plan` after Planning; handed off to a spec bundle on
-  `dev-lighter-spec-pipeline`; the proposal is deleted there and its decisions become ADRs, including the ADR that
-  supersedes `ADR-explicit-envelope-commits`.
+  `dev-lighter-spec-pipeline`; the proposal is deleted there and its decisions become ADRs.
 - On Rejection: one base commit deletes the proposal with the user's decision and reason, keeping any research; then
   `devkit worktree finish plan-lighter-spec-pipeline --discard` deletes the Planning branch unmerged.

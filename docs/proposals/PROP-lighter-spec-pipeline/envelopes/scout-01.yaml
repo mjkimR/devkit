@@ -1,0 +1,25 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-10T11:17:16.856576Z'
+status: completed
+summary: 'Evidence recheck: most draft numbers corrected; 444k/172k/158k and 1.35:1 not reproducible; method in materials evidence file'
+findings:
+- issue: Record/code ratio is 0.89:1 (tree) or 0.82:1 (lines added), not 1.35:1; 444k/172k/158k not reproducible
+  evidence: docs/proposals/PROP-lighter-spec-pipeline/materials/20261210-lighter-spec-pipeline-evidence.md
+  suggested_action: Replace the draft figures with the measured ones
+  resolution: open
+- issue: Record-only commits 4,117 of 5,843 (70.5%); 70 small spec merges with 27.7k record lines (42.5x, 3.0x); per-Unit record-only IQR 6-9, code IQR 1-3
+  evidence: docs/proposals/PROP-lighter-spec-pipeline/materials/20261210-lighter-spec-pipeline-evidence.md
+  suggested_action: Correct section 1
+  resolution: open
+- issue: Only 784 commits come from the single-envelope command; 408 are the combined spec/plan/tasks commit
+  evidence: docs/proposals/PROP-lighter-spec-pipeline/materials/20261210-lighter-spec-pipeline-evidence.md
+  suggested_action: Attribute record-only commits to the stage-boundary cadence
+  resolution: open
+assumptions:
+- records = specs/**, docs/proposals/**, roadmap records
+unverified_areas:
+- per-tiny-change record file counts
+checks: {}
