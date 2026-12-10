@@ -1,0 +1,28 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T12:35:19.160003Z'
+status: completed
+review: review-02.yaml
+summary: 'review-02 fixes in 1441a5fbc meet minor-fix self-verification (review-loop section 2): #1 and #3 apply the suggested_action text at the named documents and docstring only; #2 changes only scope.py at the named location, adds test_normalize_accepts_an_absolute_value_through_a_root_alias reproducing the failure (ArgumentError before), no public API or code change; lint, types, rules, diff check pass, test-affected full 8190 passed 4 skipped; loop ends'
+findings:
+- issue: The non-hex Source fix names the commit to record, but CAP rule 16 and UC 9a say every ADAPTIVE_CONTEXT_INVALID fix names the template headings, and the JSON commit field with stale null is undocumented
+  evidence: docs/capabilities/delivery/CAP-DLV-adaptive-kernel.md:104-107; docs/usecases/delivery/UC-extend-adaptive-development.md:84-85; packages/devkit-adaptive/src/devkit_adaptive/features/context/usecases/check.py:117-127; packages/devkit-adaptive/src/devkit_adaptive/features/context/models/record.py:24-38
+  failure_condition: 'The record has Source: HEAD; an agent looks for template headings in the fix, a JSON consumer reads commit with stale null'
+  suggested_action: State the commit-to-record fix in rule 16 and UC 9a; document commit as the commit to record whenever the result names one in the ContextCheck docstring and the reference
+  resolution: resolved
+  severity: P3
+- issue: The lexical scope check refuses an absolute --scope value that names the worktree through a symlink alias
+  evidence: packages/devkit-adaptive/src/devkit_adaptive/features/boundary/services/scope.py:37-39; packages/devkit-adaptive/src/devkit_adaptive/features/boundary/usecases/snapshot.py:32-33
+  failure_condition: An agent passes --scope $PWD/src from a shell whose PWD reaches the worktree through a symlink; snapshot exits 2 saying the path is outside the worktree
+  suggested_action: Resolve only the worktree-root part of an absolute value before the lexical check; add a test with a symlinked root
+  resolution: resolved
+  severity: P3
+- issue: DESIGN-adaptive-extension-schema boundary record example keeps a trailing-slash scope and its Encoding row omits the ASCII-escaped encoding
+  evidence: docs/designs/delivery/DESIGN-adaptive-extension-schema/design.md:151; docs/designs/delivery/DESIGN-adaptive-extension-schema/design.md:167; packages/devkit-adaptive/src/devkit_adaptive/features/boundary/repositories/records.py:75-82
+  failure_condition: A tool writes or parses a record from the datasheet expecting trailing slashes or raw UTF-8 path bytes
+  suggested_action: Use src/engine in the example; state ASCII JSON with u-escapes and surrogate-escaped non-UTF-8 paths in the Encoding row
+  resolution: resolved
+  severity: P3
+checks: {}
