@@ -2,7 +2,7 @@
 id: SPEC-active-work-owns-resolution
 title: Active work resolves boundaries.owns entries like RULE-proposal-boundaries
 summary: The active-work provider resolves each boundaries.owns entry of an active proposal in the order RULE-proposal-boundaries uses, so docs-root-relative and capability-area file entries map as via=owns.
-status: in-progress
+status: completed
 created: 2026-12-10
 related_capabilities: [CAP-DLV-proposal-planning]
 related_usecases: []

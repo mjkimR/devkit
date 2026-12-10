@@ -8,7 +8,7 @@ target: packages/devkit-spec/src/devkit_spec/features/scope/services/active_work
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-09
 ---
 
@@ -34,3 +34,12 @@ created_at: 2026-12-09
 active_work.py:271-284 keeps an owns entry only when it starts with docs/ and is not a directory.
 PROP-area-blockers-overlay/proposal.md and PROP-host-only-delivery-model/proposal.md list owns as capabilities/..., architecture/...
 ```
+
+## Disposition
+
+Resolved by `SPEC-active-work-owns-resolution`. The active-work provider resolves each `boundaries.owns` entry in the
+`RULE-proposal-boundaries` order (repository root, namespace docs root, `docs/`, then a capability area) and maps the
+first existing candidate when it is a file under `docs/`; `CAP-DLV-proposal-planning#active-proposals` states the
+resolution. Verified by `test_owns_entries_resolve_like_proposal_boundaries` (checkout and `plan-*` sources), the
+unit's code review and `just test-affected`. The stale risk line in `ADR-blockers-overlay` is tracked as
+`FB-blockers-overlay-owns-risk-stale`.
