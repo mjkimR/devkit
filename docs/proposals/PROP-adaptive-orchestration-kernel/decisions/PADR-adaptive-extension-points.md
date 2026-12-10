@@ -1,7 +1,7 @@
 ---
 id: PADR-adaptive-extension-points
 title: Extend the adaptive kernel through a declared extension file
-summary: For domain bundles customizing adaptive development, we resolve a schema-versioned extension file shipped as a document asset for roles, tier checks, gates, evidence tools, document inputs and routes, to extend without editing kernel text, accepting a published schema.
+summary: For domain bundles customizing adaptive development, we resolve a schema-versioned extension file shipped as a document asset for roles, tier checks, gates, document inputs and routes, to extend without editing kernel text, accepting a published schema.
 proposal: PROP-adaptive-orchestration-kernel
 status: draft
 created_at: 2026-12-10
@@ -12,7 +12,7 @@ created_at: 2026-12-10
 ## 1. Context & Problem Statement
 
 Customization is a primary goal of the kernel: a domain bundle must plug in its own roles or overlays of kernel roles,
-domain checks in the verification tiers, evidence tools, document-sync inputs and routing without forking or
+domain checks in the verification tiers, evidence tools (named by its own overlays), document-sync inputs and routing without forking or
 overriding kernel text. Today g-producer carries orchestration and domain text in one skill at its 12 KiB budget
 (16 commits, open feedback `producer-skill-budget-exhausted`), and nothing it declares can be checked mechanically.
 The bundle manifest has no bundle-to-bundle dependency (`CAP-DIST-manifest-spec`).

@@ -21,6 +21,7 @@ boundaries:
     - docs/development/reference/adaptive.md
     - docs/steering/glossary.md
     - docs/capabilities/advisory/CAP-ADV-agent-advisory-protocol.md
+    - docs/capabilities/documents/CAP-DOCS-document-lookup.md
     - packages/devkit-docs/src/devkit_docs/features/documents/
     - packages/devkit-docs/tests/
     - .devkit/architecture.toml
@@ -137,6 +138,9 @@ Everything else the bundle and CLI ship today is removed.
     project override (`devkit override`) of the extension asset takes effect. The project adds entries, and a
     `disable = [<id>...]` list that removes domain entries by ID, under `[tool.devkit-adaptive]` in
     `.devkit/config.toml` (devkit-dist passes `[tool.*]` tables through unread).
+  - Every path inside an extension (overlay role files, `entry.read` and route documents, check scripts) is relative
+    to the bundle source root; the resolver maps it through the receipt's deployed asset paths, or through the source
+    directory under `--bundle`, and prints project-relative paths.
   - Merge order: bundles by name, entries in file order, then project config. Two sources defining the same role ID,
     check ID or route condition is `ADAPTIVE_EXTENSION_CONFLICT`, never a silent override.
   - Schema 1 extension points, each used by the g-producer rebuild:
@@ -145,9 +149,11 @@ Everything else the bundle and CLI ship today is removed.
       extension overlay is a bundle role file (`roles/<id>.md`, `CAP-DIST-agent-projections` rule 5) that may only
       narrow authority.
     - `checks.task` and `checks.batch`: `{id, argv, paths, timeout}`; `paths` are literal whole-segment prefixes
-      selecting when a check applies; task-tier entries are commands only. Every check receives
-      `DEVKIT_ADAPTIVE_BASE` (the task or batch base commit) and `DEVKIT_ADAPTIVE_CHANGED` (a file listing changed
-      paths, one per line) so it can limit itself to touched files and added lines.
+      selecting when a check applies; task-tier entries are commands only. `plan --task <id>` (base from the boundary
+      record) or `plan --base <rev>` writes the changed-path list under the common Git directory
+      (`devkit-adaptive/plan/<task or batch key>.changed`) and prints each check's environment:
+      `DEVKIT_ADAPTIVE_BASE` (the base commit) and `DEVKIT_ADAPTIVE_CHANGED` (that file, one path per line), so a check
+      limits itself to touched files and added lines; `--paths` mode sets no base.
     - `gates.<name>`: on-demand checks and review roles (a playtest checkpoint, a milestone gate), run when a route or
       the Host calls them, never per task.
     - `boundary.hub_only`: paths only the Host edits; an audit reports a task change to one. Evidence:
@@ -161,13 +167,15 @@ Everything else the bundle and CLI ship today is removed.
 - **D4 (Q2, lift)**: from g-producer the kernel lifts, in these forms:
   - `wave_boundary.py` and the assignment ledger's services become `devkit adaptive boundary`, built by trimming the
     `assignment` feature (its literal-scope, overlap, dirty-at-assign and changed-path services and tests) rather than
-    rewriting them. `snapshot --task <id> --scope <prefix>... [--commit]` records HEAD, scope, commit authority and
-    dirty-at-assignment digests once under the common Git directory (`git rev-parse --git-common-dir`), so every
-    worktree sees it; `check` reports overlapping recorded scopes; `audit --task <id>` reads the record and reports
+    rewriting them. `snapshot --task <id> --scope <prefix>... [--commit] [--worktree <path>]` records the task worktree, HEAD, scope,
+    commit authority and dirty-at-assignment digests once under the common Git directory (`git rev-parse
+    --git-common-dir`), written atomically (replace on write), so every worktree sees it; a corrupt record is reported
+    as `ADAPTIVE_BOUNDARY_RECORD_INVALID`; `check` reports overlapping recorded scopes; `audit --task <id>` reads the record and reports
     changed paths outside the scope, changed `hub_only` paths, commits without authority and changed dirty-at-assign
     files; `list` prints recorded tasks with their worktree, HEAD and dirty state as the resume source;
-    `clear --task <id>` removes one record after the task joins or is dropped. No event log, lock-held history or
-    close state is kept. After a Host-instructed base merge into a task, the Host snapshots again.
+    `clear --task <id>` removes one record, which the Host runs when the task joins the batch or is dropped. No event
+    log, lock-held history or close state is kept. After a Host-instructed base merge into a task, the Host runs
+    `audit` and, when it passes, `snapshot --replace`, so a violation committed before the merge cannot drop out.
   - `check_handoff_links.py` becomes `devkit adaptive context check` (headings and staleness, D7); relative links in
     the record are checked by `RULE-markdown-link` (`devkit rules check .devkit/adaptive-dev.md`; explicit targets under
     `.devkit/` are walked except `managed/` and `overrides/`).
@@ -184,41 +192,48 @@ Everything else the bundle and CLI ship today is removed.
   the six subagents (swarm-planner, swarm-worker, swarm-verifier, product-clarifier, product-researcher,
   usage-reviewer), the skill-local architect, builder and qa-tester overlays (reviewer and documenter are rewritten as
   kernel overlays) and the `agents` preset; the current-context template is rewritten to the D7 headings. Governing
-  documents stay named in each brief (`CAP-DLV-adaptive-development#governing-documents`) without command validation:
+  documents stay named in each brief (`CAP-DLV-adaptive-development#governing-documents`, edited in place to drop its
+  recording sentence) without command validation:
   the reviewer and Host check them, as before when recording failed. `adaptive-import` and `agent-asset-conversion`
   follow `q3` (recommended: delete with the `import` preset and `UC-import-third-party-agent-assets`).
 - **D6 (Q4, tiers; `q5`)**: the verification contract has four tiers.
   - Task tier, on each returned task before it joins the batch: `boundary audit`, every task-tier check whose `paths`
     match a changed path, and `devkit rules check` on changed documents. A failure returns the task for bounded repair;
     an unrepaired task never joins the batch.
-  - Batch tier, once per batch on the combined tree before landing: the project's complete verification (a project
-    batch check), every batch-tier check of the extensions, one independent `reviewer` pass over the combined diff, the
-    document step (D8) and `context check`. A failure becomes a bounded repair task scoped to the failure (the causing
-    task's paths, or any path the repair needs, under a new snapshot), then the batch tier runs again; a failure that
-    also reproduces on the batch base is reported truthfully and its disposition goes to the user. A batch lands only
-    green.
+  - Batch tier, once per batch on the combined tree before landing, in this order: the project's complete
+    verification (the Host's obligation; a `[tool.devkit-adaptive]` batch check names it, and `plan --tier batch` warns
+    `ADAPTIVE_PROJECT_CHECK_MISSING` when none is configured), every batch-tier check of the extensions and one
+    independent `reviewer` pass over the combined diff; then the document step (D8) as a `documenter` task under its own
+    boundary snapshot; then the current-context update (D7); then `devkit rules check` on changed documents, any
+    project document checks and `context check`; then landing. A failure becomes a bounded repair task scoped to the
+    failure (the causing task's paths, or any path the repair needs, under a new snapshot), then the failed part reruns.
+    A batch lands only green, except that a failure which also reproduces on the batch base goes to the user, who either
+    authorizes landing with the failure recorded under "Open questions and limitations" or orders a base-repair task
+    first.
   - Gate tier: named gates on demand (D3).
   - Landing tier: the existing post-landing verification (`ADR-post-merge-verification`).
   A batch is the set of tasks that land together; its size is the Host's judgment (one batch per session is valid).
-  No red landing exists: without `tasks.md` there is no place to declare one. `CAP-DLV-adaptive-development#truthful-verification`
+  No declared red landing exists: without `tasks.md` there is no place to declare one. `CAP-DLV-adaptive-development#truthful-verification`
   stays and applies to every tier. This mirrors `ADR-wave-check-tiers` without its declared-red ledger.
 - **D7 (Q5, current context; `q4`)**: `.devkit/adaptive-dev.md` stays the project-owned current context, written only
-  by the Host at batch end, on pause and at a failure checkpoint. Kernel headings (generic form of g-producer's six
+  by the Host when a batch is complete (before it lands), on pause and at a failure checkpoint. Kernel headings (generic form of g-producer's six
   plus one): Goal and intended usage; Retained decisions and current choices; Documents; Run and verify; In flight;
   Open questions and limitations; Next useful action; plus extension headings. `In flight` keeps the failure-checkpoint
   facts of today's rule (source identity, dirty or unmerged results, active ownership, next recovery action); `boundary
   list` is its mechanical cross-check. The line after the title is `Source: <commit>`, the last work commit the record
   describes; the Host commits the record after that commit. `devkit adaptive context check` fails with
-  `ADAPTIVE_CONTEXT_INVALID` on a missing kernel or extension heading or an unresolvable `Source:` (its fix names the
-  template headings), warns `ADAPTIVE_CONTEXT_STALE` when a commit in `Source..HEAD` changes a path other than the
-  record, and warns when `Source` is not an ancestor of HEAD (squash landing), naming the fix. Resume reruns it and
+  `ADAPTIVE_CONTEXT_INVALID` on a missing kernel or extension heading or a missing `Source:` line (its fix names the
+  template headings), and warns `ADAPTIVE_CONTEXT_STALE` when a commit in `Source..HEAD` changes a path other than the
+  record or when `Source` is unresolvable or not an ancestor of HEAD (squash landing, deleted branch), with a fix
+  naming the landed commit to record. Resume reruns it and
   treats a stale record as a hint, never as current state.
 - **D8 (Q5, document step)**: `devkit adaptive plan --tier batch --base <batch base>` lists, beside the batch checks,
   the document targets: for each changed path, the current documents of the selected namespace whose `entrypoints`
   cover it, and every changed path no document covers and no `docs.ignore` prefix covers. The owner lookup stays in
   devkit-docs: Development exposes the existing `devkit docs list --file` filter as a narrow public read use case of
   `devkit_docs.features.documents` (one `public_modules` entry), so `docs list --file` and the kernel share one
-  statement of the lookup. The Host dispatches the `documenter` with the targets; it updates the warranted
+  statement of the lookup; `CAP-DOCS-document-lookup` gains the rule stating it (current, non-historical documents of
+  the selected namespace, as `list --file` selects them). The Host dispatches the `documenter` with the targets; it updates the warranted
   current-state documents or returns `undocumented` per path, and the Host records those in current context.
 - **D9 (from `moonshot`, consumer fixture)**: devkit tests the kernel with a fixture domain bundle under
   `packages/devkit-adaptive/tests/` built from the g-producer target extension (Godot commands stubbed), so fixture
@@ -235,8 +250,9 @@ Everything else the bundle and CLI ship today is removed.
   deeper-chain clauses of `ADR-skill-local-swarm-roles` and `ADR-coordinator-led-adaptive-delegation`; the Host still
   chooses what to delegate without a fixed team (the coordinator-led clause stays). Concurrent writers keep separate
   worktrees (`ADR-worktree-isolated-parallel-workers`).
-- **D12 (rule names)**: changed rules land under their new bold names (new rule IDs); Development repairs every
-  citation of a replaced rule ID in the same change (challenger-01 finding 20).
+- **D12 (rule names)**: changed rules with a changed intent land under their new bold names (new rule IDs) and
+  Development repairs every citation of a replaced rule ID in the same change (challenger-01 finding 20); a rule that
+  only loses a sentence (**Governing documents**) is edited in place and keeps its ID.
 
 ### Change
 

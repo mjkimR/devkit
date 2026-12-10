@@ -1,7 +1,7 @@
 ---
 id: PADR-adaptive-kernel-recast
 title: Recast adaptive-dev as an orchestration kernel
-summary: For record-free delivery that domain bundles build on, we keep the adaptive-dev approach and recast its bundle as a kernel with stateless boundary, plan and context commands, removing the assignment ledger and unused roles, to give one owner of orchestration, accepting a breaking upgrade.
+summary: For record-free delivery that domain bundles build on, we keep the adaptive-dev approach and recast its bundle as a kernel with ledger-free boundary, plan and context commands, removing the assignment ledger and unused roles, to give one owner of orchestration, accepting a breaking upgrade.
 proposal: PROP-adaptive-orchestration-kernel
 supersedes: [ADR-adaptive-assignment-commands, ADR-adaptive-assignment-ledger-storage, ADR-skill-local-swarm-roles, ADR-adaptive-development-and-research, ADR-cli-leaf-pruning, ADR-adaptive-requires-document-system, ADR-coordinator-led-adaptive-delegation, ADR-adaptive-dev-distribution]
 status: draft
@@ -33,8 +33,8 @@ this pilot-only approach and ruled that g-producer is rebuilt on whatever devkit
   forked.
 - Reduce adaptive-dev to the approach value and delete bundle and CLI: smallest, but every domain bundle owns
   orchestration alone (g-producer already did once).
-- Recast the bundle as a kernel with stateless commands and an extension model (selected).
-- Record-free batches inside SDD repositories: a second lifecycle inside SDD; out of scope.
+- Recast the bundle as a kernel with ledger-free commands and an extension model (selected).
+- Kernel use for record-free SDD session-depth orchestration: decided by the user's answer to the Planning question on SDD session use.
 
 ## 4. Decision Outcome
 
@@ -49,7 +49,7 @@ Chosen: the kernel recast, because it gives orchestration one owner and removes 
 - Roles never delegate, never address one another and return only to the Host; no role lead, parent chain or child
   budget exists. → `CAP-DLV-adaptive-development` the **Hub-only collaboration** draft (MUST).
 - The assignment ledger, its event log, lock, close state and governing-ID validation are removed; its scope services
-  are trimmed into the stateless `devkit adaptive boundary` group, whose per-task records under the common Git
+  are trimmed into the ledger-free `devkit adaptive boundary` group, whose per-task records under the common Git
   directory hold scope and commit authority and are no ledger. → CAP-DLV-adaptive-kernel (planned).
 - Governing documents stay named in each brief and are checked by the reviewer and the Host, not by a command.
   → `CAP-DLV-adaptive-development#governing-documents` (MUST).
@@ -65,7 +65,7 @@ Supersedes in part `ADR-adaptive-assignment-ledger-storage`: every decision clau
 
 Supersedes in part `ADR-skill-local-swarm-roles`: every decision clause, the public swarm archetypes, the `agents` preset, role leads and the session-wide child budget; narrowing overlays are restated above.
 
-Supersedes in part `ADR-adaptive-development-and-research`: the Adaptive-dev bundle clauses "three optional support contracts" and "The bundle keeps `/adaptive-dev`, `product-clarifier`, `product-researcher`, `usage-reviewer`, the pointer and the current-context template" only; the approach, current-context ownership, SDD adoption, materials and deep-research decisions remain in force.
+Supersedes in part `ADR-adaptive-development-and-research`: the Adaptive-dev bundle clauses "three optional support contracts" and "The bundle keeps `/adaptive-dev`, `product-clarifier`, `product-researcher`, `usage-reviewer`, the pointer and the current-context template", and the Deep research clause on the scope of `product-researcher`, only; the approach, current-context ownership, SDD adoption, materials and deep-research decisions remain in force.
 
 Supersedes in part `ADR-cli-leaf-pruning`: the `devkit adaptive assignment show` removal and the `assignment return` fold into `assignment verify --status` clauses only.
 
