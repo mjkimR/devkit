@@ -134,8 +134,8 @@ The `devkit docs area --with-remarks` layer reads the same store (`CAP-DOCS-docu
 4. **Authored resolution**: [partial] a remark's body, its fields other than anchor digests, `renewals` and the `SPEC-<slug>`
    form `renew` writes for a handed-off `PROP-<slug>`, its location and its deletion (which resolves it) MUST change
    only by an authored change of its file committed by its author; among devkit commands only
-   `devkit docs remarks` writes remark files. Limit: the proposal handoff of devkit-spec rewrites a handed-off proposal
-   ID, and the `RULE-markdown-link` fix a broken relative link, in a remark file.
+   `devkit docs remarks` writes remark files. Limit: the `RULE-markdown-link` fix rewrites a broken relative link in a
+   remark file.
 5. **Remark hygiene**: devkit-docs MUST register the `devkit.hygiene` extension `docs-remarks`
    (`CAP-GOV-evaluation-lifecycle`), which reports one `REMARK_SIGNAL` notice per signal of every remark, its `[FIX]`
    specific to the signal, and one `REMARK_INVALID` warning per invalid remark file; `REMARK_SIGNAL` notices come

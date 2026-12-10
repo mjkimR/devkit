@@ -1,0 +1,13 @@
+kind: red
+stage: reproduce
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-09T23:10:13.849793Z'
+status: completed
+summary: handoff rewrites the proposal ID and link inside remark files under docs/remarks and docs/packages/<name>/remarks
+findings: []
+checks:
+  reproduced: 'PASS test_leaves_remark_files_byte_identical fails: remark bytes changed at the bracketed PROP reference'
+diff_scope:
+  base: da6b9ca4ea468278aad74fcdfdb7b2858da6751f
+  head: ee555b9a551751eea89e858ad07fed285f0aad2e

@@ -1,0 +1,20 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-09T23:15:23.352977Z'
+status: completed
+summary: 'code-reviewer (nested native subagent, one medium pass): AC-01 and AC-02 covered by test_leaves_remark_files_byte_identical and the unchanged rewriting tests; Red/Green present; Non-Goal 1 confirmed; snapshots before/after equal'
+findings:
+- issue: plan.md section 2 says markdown_files tests each directory and each file; the code tests directories only (same behavior, since every remark file lies under a pruned store directory)
+  evidence: specs/2026-12/20261210-handoff-skips-remark-files/plan.md:18-20; packages/devkit-spec/src/devkit_spec/features/proposals/services/rewrite.py:154-160
+  failure_condition: a reader or later change relies on the plan's claim that each file is checked
+  suggested_action: reword the plan to say each directory is tested, so a remark store is never walked
+  resolution: open
+  severity: P3
+checks:
+  tests: PASS just test-affected mode=partial 1963 passed
+  lint: PASS devkit rules check --ci --base da6b9ca4e; ruff check; pyright 0 errors
+diff_scope:
+  base: da6b9ca4ea468278aad74fcdfdb7b2858da6751f
+  head: 1b9122dee4ad2cb26540e19543f0faf30107e2ed

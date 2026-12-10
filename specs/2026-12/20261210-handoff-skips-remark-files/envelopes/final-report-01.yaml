@@ -1,0 +1,18 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-09T23:20:16.046565Z'
+status: completed
+summary: proposal handoff no longer walks the remark stores (markdown_files skips in_remark_store directories); regression test kept; CAP-DOCS-volatile-remarks Limit narrowed to the RULE-markdown-link fix ([partial] kept), CAP-DLV-proposal-handoff 4.3 lists the remark stores as unscanned; FB-handoff-rewrites-remark-files resolved
+findings: []
+assumptions:
+- 'no architecture edge added: devkit_spec.features.proposals -> devkit_docs.features.documents was already declared'
+- ruff check over the whole tree reports 19 pre-existing errors in two untouched evidence scripts (docs/materials/2026-12/20261204-handoff-conflict-resolution/classify_replay.py, specs/2026-11/20261106-async-e2e-verification/evidence/measure_blocking.py), outside the lint recipe
+checks:
+  tests: PASS just test-affected mode=partial 1973 passed
+  build: PASS just check (pyright 0 errors across packages); devkit sync --check exit 0; devkit generated check stale=0
+  lint: PASS just lint-check; devkit rules check and --ci --base da6b9ca4e clean
+diff_scope:
+  base: da6b9ca4ea468278aad74fcdfdb7b2858da6751f
+  head: 5db34d1d79d256b613d43acc1f40765ec1854462

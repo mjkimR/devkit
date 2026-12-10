@@ -1,0 +1,14 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-09T23:17:09.626265Z'
+status: completed
+summary: 'self-verified reconcile (medium skip of reconcile-reviewer): behavior changes in one package (devkit-spec proposals) only; affected contracts CAP-DOCS-volatile-remarks#authored-resolution and CAP-DLV-proposal-handoff#rewriting both identified and edited to match markdown_files; entrypoints, use cases, architecture and glossary unaffected; FB resolved with disposition'
+findings: []
+checks:
+  rules: PASS devkit rules check --staged
+  agreement: PASS CAP-DLV-proposal-handoff 4.3 scan set equals markdown_files skips; volatile-remarks Limit names only RULE-markdown-link fix, confirmed in markdown_link/rule.py fix()
+diff_scope:
+  base: da6b9ca4ea468278aad74fcdfdb7b2858da6751f
+  head: 163f76f5dc6ef57471312e0b51e2845b48650ee7
