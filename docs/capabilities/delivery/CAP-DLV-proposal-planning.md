@@ -258,8 +258,11 @@ removes it.
     branch, and MUST NOT fetch, read a remote-tracking ref, check out or read another worktree's uncommitted files.
 19. **Active proposals**: WHEN a proposal's status read at a source is `reviewing` or `accepted`, the provider MUST
     report it with each file of its `target-docs.md` `targets` (a `waived` target excluded) as `via=targets` and each
-    file entry under `docs/` of its `boundaries.owns` as `via=owns`, a file under both as `via=targets`, and a directory
-    entry of `boundaries.owns` MUST contribute no path.
+    `boundaries.owns` entry that resolves to a file under `docs/` as `via=owns`, a file under both as `via=targets`.
+    An entry MUST resolve in the order `RULE-proposal-boundaries` uses (the repository root, the proposal's namespace
+    docs root, `docs/`, then a capability area under the namespace's and the global `capabilities/`) to its first
+    existing path in the source's tree, and an entry resolving to a directory or to a path outside `docs/` MUST
+    contribute no path.
 20. **One item per work**: the provider MUST report each work ID once, read from the current checkout when it is on that
     slug's `dev-<slug>` or `plan-<slug>` branch, else from the local `dev-<slug>` branch, else from the local
     `plan-<slug>` branch, else from the current checkout, and MUST NOT report `PROP-<slug>` WHILE any source holds

@@ -1,0 +1,23 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-09T23:20:35.267810Z'
+status: completed
+review: review-01.yaml
+summary: Finding 1 fixed at 1d459f6eb (spec preserved-behavior and AC-03 name the missing-path change; regression fixture adds a missing docs/ entry; test_active_work.py 6 passed), verified by the worker; finding 2 is carried to reconcile
+findings:
+- issue: spec.md Behavior to preserve says repository-relative docs/ file entries still map via=owns, but _owned now maps only an entry resolving to an existing file, so a docs/ entry naming no existing file at the source is dropped; the fixture lacks a missing docs/-prefixed entry
+  evidence: specs/2026-12/20261210-active-work-owns-resolution/spec.md:32; packages/devkit-spec/src/devkit_spec/features/scope/services/active_work.py:362-369
+  failure_condition: 'an active proposal owns docs/capabilities/x/CAP-X-new.md absent from its source tree: before it mapped via=owns, now nothing, and the spec''s preserved-behavior line disagrees'
+  suggested_action: qualify the preserved-behavior line and name the change; add a missing docs/-prefixed owns entry to the regression fixture
+  resolution: resolved
+  severity: P3
+- issue: ADR-blockers-overlay records the docs-root-relative owns limit as a risk that no longer holds; no destination recorded yet and the source FB is still open
+  evidence: docs/decisions/2026-12/20261209-blockers-overlay.md:73-74; specs/2026-12/20261209-area-blockers-overlay/feedback/active-work-drops-docs-root-relative-owns.md
+  failure_condition: the unit completes without a recorded destination for the ADR wording repair or without resolving the FB
+  suggested_action: record the ADR risk repair as a Host follow-up in reconcile.md and resolve the FB there
+  resolution: waived
+  waiver: 'a record for the living-spec-draft stage, not a code defect: reconcile.md records the ADR-blockers-overlay risk repair as a Host follow-up and resolves the FB'
+  severity: P3
+checks: {}

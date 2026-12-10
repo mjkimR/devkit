@@ -6,8 +6,11 @@ indexed ``documents``) and the committed tip of every local ``plan-*`` and ``dev
 trees; nothing is fetched, no remote-tracking ref or other worktree is read, and no file or ref is written
 (``CAP-DLV-proposal-planning`` rules 18 to 21, ``CAP-DLV-spec-bundles`` rule 10, ``ADR-active-work-overlay``).
 
-- A ``reviewing`` or ``accepted`` proposal contributes its ``target-docs.md`` targets (``via=targets``) and each file
-  entry under ``docs/`` of its ``boundaries.owns`` (``via=owns``); a directory entry contributes nothing.
+- A ``reviewing`` or ``accepted`` proposal contributes its ``target-docs.md`` targets (``via=targets``) and each
+  ``boundaries.owns`` entry that resolves to a file under ``docs/`` (``via=owns``). An entry resolves in the order
+  ``RULE-proposal-boundaries`` uses (repository root, the proposal's namespace docs root, ``docs/``, then a capability
+  area under the namespace's and the global ``capabilities/``) to its first existing candidate in the source's tree; a
+  directory, or a path outside ``docs/``, contributes nothing.
 - A spec unit whose status is not ``completed`` contributes its ``reconcile.md`` targets (``via=reconcile``), else its
   ``target-docs.md`` targets (``via=targets``).
 - Each work is read once, from the first source of its slug that holds it: the checkout when it is on that slug's
@@ -30,9 +33,10 @@ from typing import Any
 
 from devkit_core.core import FrontmatterError, GitError
 from devkit_core.core.frontmatter import parse
-from devkit_docs.base.errors import EntrypointsPathError
+from devkit_docs.base.errors import DocsConfigError, EntrypointsPathError
 from devkit_docs.base.layout import TARGET_DOCS
 from devkit_docs.features.documents import Document, Kind
+from devkit_docs.features.documents.repositories.config import read_docs_config
 from devkit_docs.utils.paths import normalize
 
 from devkit_spec.base.errors import ScopeInputInvalidError, ScopeTimeoutError
@@ -74,6 +78,7 @@ class _Holding:
     frontmatter: dict[str, Any]
     root: InputPath
     anchor: str = ""  # the workspace-relative anchor file (``spec.md`` or the proposal anchor)
+    docs_root: str = ""  # a proposal's registered namespace docs root (``docs/packages/<name>``), else empty
     paths: tuple[tuple[str, str], ...] | None = None
     ambiguous: str | None = None
 
@@ -105,8 +110,9 @@ def discover_work(root: Path, documents: Sequence[Document]) -> tuple[list[Work]
     """The active works of the workspace ``root`` (``documents`` its index), each read from its slug's first source
     holding it, and the skipped ``(source, reason)`` pairs in the order met (duplicates kept)."""
     skipped: list[tuple[str, str]] = []
-    checkout = _checkout(root, documents)
-    branches, current = _branches(root, skipped)
+    roots = _namespace_roots(root)
+    checkout = _checkout(root, documents, roots)
+    branches, current = _branches(root, skipped, roots)
     by_branch = {source.name: source for source in branches}
     keys = {key for source in (checkout, *branches) for key in source.holdings}
     spec_slugs = {slug for kind, slug in keys if kind == SPEC}
@@ -142,7 +148,20 @@ def active_work(root: Path, documents: Sequence[Document]) -> dict[str, list[dic
     return {"items": items, "skipped": skipped_entries(skipped)}
 
 
-def _checkout(root: Path, documents: Sequence[Document]) -> _Source:
+def _namespace_roots(root: Path) -> dict[str, str]:
+    """The docs root of each registered namespace by name; none when ``[tool.docs]`` is malformed."""
+    try:
+        return {namespace.name: namespace.docs for namespace in read_docs_config(root).namespaces}
+    except DocsConfigError:
+        return {}
+
+
+def _docs_root(meta: dict[str, Any], roots: dict[str, str]) -> str:
+    namespace = meta.get("namespace")
+    return roots.get(namespace, "") if isinstance(namespace, str) else ""
+
+
+def _checkout(root: Path, documents: Sequence[Document], roots: dict[str, str]) -> _Source:
     """The units of the checkout's working tree, taken from its indexed proposal and spec documents. Several units of
     one kind and slug (a reused slug) give the one active unit; several active ones are ambiguous, a skipped source."""
     source = _Source("checkout", None)
@@ -156,9 +175,16 @@ def _checkout(root: Path, documents: Sequence[Document]) -> _Source:
             unit = document.path.rsplit("/", 1)[0]
         else:
             continue
+        meta = dict(document.frontmatter)
         found.setdefault(key, []).append(
             _Holding(
-                document.id, document.status.strip().lower(), unit, dict(document.frontmatter), root, document.path
+                document.id,
+                document.status.strip().lower(),
+                unit,
+                meta,
+                root,
+                document.path,
+                _docs_root(meta, roots) if key[0] == PROPOSAL else "",
             )
         )
     for key, units in found.items():
@@ -173,7 +199,7 @@ def _checkout(root: Path, documents: Sequence[Document]) -> _Source:
     return source
 
 
-def _branches(root: Path, skipped: list[tuple[str, str]]) -> tuple[list[_Source], str]:
+def _branches(root: Path, skipped: list[tuple[str, str]], roots: dict[str, str]) -> tuple[list[_Source], str]:
     """The local ``plan-*``/``dev-*`` branches other than the checkout's, each with its slug's units read at its tip
     within the budget, and the checkout's branch name; nothing outside Git."""
     deadline = Deadline(BUDGET_SECONDS)
@@ -208,7 +234,7 @@ def _branches(root: Path, skipped: list[tuple[str, str]]) -> tuple[list[_Source]
             skipped.append((name, f"not read: discovery budget of {BUDGET_SECONDS:g}s exceeded"))
             continue
         try:
-            sources.append(_branch(root, name, sha, deadline))
+            sources.append(_branch(root, name, sha, deadline, roots))
         except ScopeTimeoutError:
             skipped.append((name, f"not read: discovery budget of {BUDGET_SECONDS:g}s exceeded"))
         except _Ambiguous as error:
@@ -222,7 +248,7 @@ class _Ambiguous(Exception):
     """The branch's slug names more than one unit of one kind."""
 
 
-def _branch(root: Path, name: str, sha: str, deadline: Deadline) -> _Source:
+def _branch(root: Path, name: str, sha: str, deadline: Deadline, roots: dict[str, str]) -> _Source:
     """The units of the branch's own slug at its tip: the proposal ``PROP-<slug>`` and the spec ``<date>-<slug>``."""
     match = ACTIVITY.fullmatch(name)
     assert match is not None
@@ -234,7 +260,13 @@ def _branch(root: Path, name: str, sha: str, deadline: Deadline) -> _Source:
     if anchor.is_file():
         meta = _meta(anchor.read_text(encoding="utf-8"))
         source.holdings[(PROPOSAL, slug)] = _Holding(
-            _id(meta, f"PROP-{slug}"), _status(meta), proposal_unit(slug), meta, tree, anchor.relative
+            _id(meta, f"PROP-{slug}"),
+            _status(meta),
+            proposal_unit(slug),
+            meta,
+            tree,
+            anchor.relative,
+            _docs_root(meta, roots),
         )
     specs = sorted(
         path.rsplit("/", 1)[0]
@@ -300,23 +332,41 @@ def _active(kind: str, status: str) -> bool:
 
 
 def _proposal_paths(holding: _Holding) -> list[tuple[str, str]]:
-    """``target-docs.md`` targets as ``targets``, then the exact ``docs/`` files of ``boundaries.owns`` as ``owns``."""
+    """``target-docs.md`` targets as ``targets``, then the ``docs/`` files ``boundaries.owns`` resolves to as ``owns``."""
     targets = declared_targets(holding.root / holding.unit / TARGET_DOCS, f"{holding.unit}/{TARGET_DOCS}") or []
     paths = [(path, "targets") for path in targets]
     boundaries = holding.frontmatter.get("boundaries")
     owns = boundaries.get("owns") if isinstance(boundaries, dict) else None
     for entry in owns if isinstance(owns, list) else []:
-        if not isinstance(entry, str) or entry.strip().endswith("/"):
-            continue
-        try:
-            path = normalize(entry)
-        except EntrypointsPathError:
-            continue
-        if not path.startswith("docs/") or path in targets or (holding.root / path).is_dir():
-            continue
-        if all(path != known for known, _ in paths):
+        path = _owned(holding, entry)
+        if path is not None and all(path != known for known, _ in paths):
             paths.append((path, "owns"))
     return paths
+
+
+def _owned(holding: _Holding, entry: object) -> str | None:
+    """The ``docs/`` file a ``boundaries.owns`` entry names, resolved in ``RULE-proposal-boundaries`` order to its
+    first existing candidate in the source's tree; ``None`` for a directory, a path outside ``docs/``, an illegal or
+    unresolved entry.
+
+    The rule's own resolution (``devkit_spec.features.governance``) checks the checkout through a rule context; this
+    one reads the work's pinned tree, so the order is restated here rather than imported across features."""
+    if not isinstance(entry, str) or entry.strip().endswith("/"):
+        return None
+    try:
+        path = normalize(entry)
+    except EntrypointsPathError:
+        return None
+    namespace = [f"{holding.docs_root}/"] if holding.docs_root else []
+    areas = [*([f"{holding.docs_root}/capabilities/"] if holding.docs_root else []), "docs/capabilities/"]
+    for prefix in ["", *namespace, "docs/", *areas]:
+        candidate = f"{prefix}{path}"
+        node = holding.root / candidate
+        if node.is_file():
+            return candidate if candidate.startswith("docs/") else None
+        if node.is_dir():
+            return None
+    return None
 
 
 def _spec_paths(holding: _Holding) -> list[tuple[str, str]]:

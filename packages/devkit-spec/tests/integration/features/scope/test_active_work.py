@@ -119,6 +119,44 @@ def test_sources_are_the_checkout_and_local_activity_branches(repo: Path) -> Non
     assert result["skipped"] == []
 
 
+@pytest.mark.contract("CAP-DLV-proposal-planning#active-proposals")
+def test_owns_entries_resolve_like_proposal_boundaries(repo: Path) -> None:
+    """Owns entries resolve as ``RULE-proposal-boundaries`` does: repository root, the namespace docs root, ``docs/``,
+    then a capability area; the first existing candidate maps when it is a file under ``docs/``."""
+    w, z = "docs/capabilities/a/CAP-A-w.md", "docs/packages/pkg/capabilities/b/CAP-B-z.md"
+    write(repo, ".devkit/config.toml", '[[tool.docs.namespaces]]\nname = "pkg"\npath = "packages/pkg"\n')
+    write(repo, "packages/pkg/README.md", "")
+    write(repo, w, _doc("CAP-A-w"))
+    write(repo, z, _doc("CAP-B-z"))
+    write(repo, "docs/capabilities/b/CAP-B-z.md", _doc("CAP-B-zz"))
+    owns = (
+        "capabilities/a/CAP-A-y.md",  # docs-root-relative
+        "a/CAP-A-w.md",  # capability area
+        "docs/capabilities/a/CAP-A-y.md",  # the same file, repository-relative
+        "a/CAP-A-x.md",  # also a target: stays via=targets
+        "capabilities/a",  # a directory without a trailing slash
+        "capabilities/a/",
+        "src/code.py",  # outside docs/
+        "capabilities/a/CAP-A-missing.md",
+        "docs/capabilities/a/CAP-A-missing.md",  # no existing path, even with the docs/ prefix
+    )
+    write(repo, "docs/proposals/PROP-o/proposal.md", _proposal("o", "accepted", owns))
+    write(repo, "docs/proposals/PROP-o/target-docs.md", _targets(X))
+    _commit(repo, "owns")
+    namespaced = _proposal("n", "reviewing", ("capabilities/b/CAP-B-z.md", "capabilities/a/CAP-A-new.md"))
+    _branch(
+        repo,
+        "plan-n",
+        {
+            "docs/proposals/PROP-n/proposal.md": namespaced.replace("status:", "namespace: pkg\nstatus:"),
+            "docs/capabilities/a/CAP-A-new.md": _doc("CAP-A-new"),  # exists only at the branch tip
+        },
+    )
+    items = {row[0]: row[3] for row in _summary(_run(repo))}
+    assert items["PROP-o"] == ((X, "targets"), (Y, "owns"), (w, "owns"))
+    assert items["PROP-n"] == ((z, "owns"), ("docs/capabilities/a/CAP-A-new.md", "owns"))
+
+
 @pytest.mark.contract("CAP-DLV-proposal-planning#one-item-per-work")
 def test_each_work_is_read_once_from_its_slug_s_first_source(repo: Path) -> None:
     _branch(repo, "plan-e", {"docs/proposals/PROP-e/proposal.md": _proposal("e", "accepted")})

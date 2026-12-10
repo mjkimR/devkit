@@ -1,0 +1,20 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-09T23:23:39.020973Z'
+status: completed
+summary: 'Created the bugfix unit and ran Development to the final change report: _owned in scope/services/active_work.py resolves boundaries.owns entries in RULE-proposal-boundaries order (repo root, namespace docs root, docs/, capability areas) in each work''s source tree; regression test test_owns_entries_resolve_like_proposal_boundaries (Red 44b18d535, Green); CAP-DLV-proposal-planning rule 19 reworded; FB-active-work-drops-docs-root-relative-owns resolved; FB-blockers-overlay-owns-risk-stale records the deferred ADR-blockers-overlay wording repair. No new feature edge, no sync outputs, no scope extensions. Before/after: real-repo probe shows owns_paths 0 at base and head (current proposals own only directories); the fixture test is the measurement.'
+findings: []
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected mode=partial 1973 passed
+  build: PASS just check exit 0
+  lint: PASS just lint-check exit 0; devkit rules check --ci --base da6b9ca4e errors=0
+  sync: PASS devkit sync --check OK
+  generated: PASS devkit generated check stale=0
+  review: 'PASS review-01 two P3: 1 resolved, 2 waived to reconcile (handled)'
+diff_scope:
+  base: ''
+  head: 5fd54c44747d9da876990ac15034862646dcfa37
+activity_effort: medium
