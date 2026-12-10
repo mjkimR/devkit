@@ -1,0 +1,13 @@
+kind: red
+stage: reproduce
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-10T13:08:27.127527Z'
+status: completed
+summary: 'Both defects reproduced as characterized: the authoring roles test fails on the missing implementer example, the configuration test fails on devkit-core not declaring the marker, and the foundation-only stage exits 2 on ''contract'' not found in markers for four devkit-core test files.'
+findings: []
+checks:
+  reproduced: PASS test_bundle.py::test_skill_local_roles_default_to_role_worker and test_pytest_configuration.py::test_only_the_packages_run_without_devkit_docs_declare_the_contract_marker fail; foundation stage pytest from built core+advisory wheels exits 2 with 4 collection errors ('contract' not found in markers)
+diff_scope:
+  base: 9dfc410a95920d131f35594b3c0fee362b7c5a3a
+  head: 8448dd0b745f1c95f9320491bbd9d96f616c948e

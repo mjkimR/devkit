@@ -8,7 +8,7 @@ target: tests/e2e/smoke.sh
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-10
 ---
 
@@ -40,3 +40,13 @@ created_at: 2026-12-10
 ```text
 ERROR ... 'contract' not found in `markers` configuration option (4 devkit-core test files)
 ```
+
+## Disposition
+
+- **Disposition**: Resolved directly by `SPEC-adaptive-kernel-followups`. `packages/devkit-core/pyproject.toml`
+  declares the `contract` marker, and `CAP-DOCS-contract-evidence#workspace-configuration` and its configuration test
+  name devkit-core beside devkit-dist. The foundation-only stage now collects every devkit-core test. Its one remaining
+  failure under PyYAML 6.0.4 is a separate defect, recorded as `FB-pyyaml-604-nesting-depth-smoke`.
+- **Verification**: the foundation stage from built wheels exits 2 with four marker collection errors before the
+  change and collects without them after (`envelopes/red-01.yaml`, `envelopes/green-01.yaml` of that spec); a smoke
+  copy pinning PyYAML 6.0.3 passed every stage.

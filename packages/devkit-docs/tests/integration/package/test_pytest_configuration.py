@@ -1,6 +1,6 @@
 """Every pytest configuration of the workspace validates markers strictly and leaves the ``contract`` marker to the
-``devkit-contract`` plugin, except ``devkit-dist``, which declares it for its runs without ``devkit-docs``
-(``SPEC-contract-test-marker`` AC-09, ``ADR-contract-marker-plugin``)."""
+``devkit-contract`` plugin, except ``devkit-dist`` and ``devkit-core``, which declare it for their runs without
+``devkit-docs`` (``SPEC-contract-test-marker`` AC-09, ``SPEC-adaptive-kernel-followups`` AC-02)."""
 
 from __future__ import annotations
 
@@ -12,6 +12,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[5]
 DIST = "packages/devkit-dist/pyproject.toml"
+CORE = "packages/devkit-core/pyproject.toml"
 DOCS = "packages/devkit-docs/pyproject.toml"
 
 
@@ -43,13 +44,13 @@ def test_every_configuration_uses_strict_markers_without_required_plugins() -> N
 
 
 @pytest.mark.contract("CAP-DOCS-contract-evidence#workspace-configuration")
-def test_only_devkit_dist_declares_the_contract_marker() -> None:
+def test_only_the_packages_run_without_devkit_docs_declare_the_contract_marker() -> None:
     declaring = {
         name
         for name, section in _pytest_sections().items()
         if any(line.split("(")[0].split(":")[0].strip() == "contract" for line in section.get("markers", []))
     }
-    assert declaring == {DIST}
+    assert declaring == {DIST, CORE}
 
 
 @pytest.mark.contract("CAP-DOCS-contract-evidence#plugin")

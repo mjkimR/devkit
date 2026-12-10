@@ -1,0 +1,32 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-10T13:17:19.794827Z'
+status: completed
+summary: 'Initial code-reviewer pass (native reviewer subagent): AC-01 and AC-02 met, AC-03 on caller checks; one P2 on unreported unrelated smoke failure and one P3 wrapping nit; no code defect.'
+findings:
+- issue: The unrelated foundation-stage PyYAML 6.0.4 nesting failure was not reported anywhere although Non-Goal 1 requires it reported; later smoke stages had no verification evidence.
+  evidence: 'spec.md sections 2-3; plan.md section 6 AC-02; tests/e2e/smoke.sh:21,72-73; packages/devkit-core/tests/unit/core/test_frontmatter.py:151-152; probe: PyYAML 6.0.3 accepts, 6.0.4 raises ScannerError exceeded maximum nesting depth'
+  failure_condition: A fresh install resolving PyYAML >= 6.0.4 fails the test and just smoke exits 1 before later stages, with no trace in the Unit's records.
+  suggested_action: Record feedback, state the deviation in the green envelope, and run later smoke stages with the lock's PyYAML.
+  resolution: open
+  severity: P2
+- issue: The edited CAP-HARN-agent-guidance sentence was not rewrapped (149-character line).
+  evidence: docs/capabilities/harness/CAP-HARN-agent-guidance.md:201
+  failure_condition: 'Cosmetic: inconsistent wrapping in the edited paragraph.'
+  suggested_action: Rewrap the paragraph at about 120 columns.
+  resolution: open
+  severity: P3
+assumptions:
+- 'Route: native generic reviewer subagent carrying .devkit/managed/spec/roles/code-reviewer.md; snapshot tree 14f241d0f before and after, HEAD unchanged'
+- Caller check results taken at 0fe050e62 were not rerun by the reviewer
+unverified_areas:
+- just test-affected was still running at review time
+- smoke stages after the foundation stage
+checks:
+  tests: SKIP not rerun; caller reports targeted tests PASS at 0fe050e6286ed0d43601eea72730df2c289d65de
+diff_scope:
+  base: 9dfc410a95920d131f35594b3c0fee362b7c5a3a
+  head: 0fe050e6286ed0d43601eea72730df2c289d65de
+activity_effort: medium
