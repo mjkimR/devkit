@@ -1,0 +1,29 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-10T11:52:09.933042Z'
+status: completed
+summary: 'Items 4, 5, 12: size already optional, XL screen only for legacy labels; task-coverage warning contradicts Rule 18 ordering; stale-status demotion needs a split rule; spec-progress already a warning; canonical-path autofix feasible with normalize_relpath; waiver length demotion weakens reconcile'
+findings:
+- issue: size is optional and gates nothing; the XL screen applies only to pre-existing XL labels
+  evidence: docs/capabilities/delivery/CAP-DLV-proposal-planning.md:182; packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/backlog.md.jinja:29
+  suggested_action: Drop the intake estimate request and the legacy-XL trigger; keep the content-based split proposal
+  resolution: open
+- issue: RULE-task-coverage severity is per rule; a spec stays planned through tasks
+  evidence: packages/devkit-spec/src/devkit_spec/features/governance/usecases/task_coverage.py:134; docs/capabilities/delivery/CAP-DLV-delivery-workflows.md:259
+  suggested_action: Drop item 5
+  resolution: open
+- issue: Stale-status branch is fixable; demotion needs a second rule ID
+  evidence: packages/devkit-spec/src/devkit_spec/features/governance/usecases/spec_lifecycle.py:160
+  suggested_action: Ask the user
+  resolution: open
+- issue: RULE-spec-progress is already a warning
+  evidence: packages/devkit-spec/src/devkit_spec/features/governance/usecases/spec_progress.py:41
+  suggested_action: Drop item 12b
+  resolution: open
+- issue: Canonical-path finding can be autofixed; waiver-length demotion weakens reconcile
+  evidence: packages/devkit-spec/src/devkit_spec/features/governance/usecases/reconcile_contract.py:117; docs/architecture/ARCH-04-2-delivery-policy.md:111
+  suggested_action: Keep 12c as autofix; drop 12d
+  resolution: open
+checks: {}

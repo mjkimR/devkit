@@ -1,0 +1,68 @@
+kind: challenger
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-10T11:23:34.957660Z'
+status: completed
+summary: round 1; whole proposal; no P1, six P2 (B kept commit points, A reconcile-equivalent, session bugfix endorsement, planned-marker removal, missing rule drafts, hidden decisions), three P3 (A reach, B yield, B durability)
+findings:
+- issue: 'B''s commit triggers omit kept commit points: answer record before fold, wave handoff with its source, and the envelope-commit opt-in wording still says use it whenever one envelope is pending'
+  evidence: docs/capabilities/delivery/CAP-DLV-delivery-workflows.md:494; CAP-DLV Rule 23; .devkit/managed/spec/skills/spec/references/worker-records.md:61; packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/workflows/sdd-spec-feature.md:163
+  failure_condition: A worker batches an answer with its fold or releases a wave before committing, or agents keep committing each envelope so B saves nothing
+  suggested_action: List kept commit points in the B rule; reword the opt-in; state ADR-explicit-envelope-commits stays valid
+  resolution: open
+  severity: P2
+- issue: A drops the reconcile-equivalent assessment; session lint covers only mechanical checks
+  evidence: CAP-DLV Rules 9, 15, 20; packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/workflows/sdd-session-feature.md:118; docs/architecture/ARCH-04-2-delivery-policy.md:23
+  failure_condition: A session changes one rule but leaves a design, operations or restating statement stale, unchecked at every effort
+  suggested_action: The session review brief covers the reconcile-reviewer items scoped to the one rule; the report states none-reasons
+  resolution: open
+  severity: P2
+- issue: In a session bugfix, review confirming the rule matches the code endorses the defect by rewriting the contract
+  evidence: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/AGENTS.md.jinja:70; CAP-DLV Rule 12
+  failure_condition: A session bugfix makes the defect the contract and review passes it
+  suggested_action: Exclude A from sdd-session-bugfix
+  resolution: open
+  severity: P2
+- issue: A does not say whether removing a [planned] marker counts as its one changed rule
+  evidence: docs/capabilities/delivery/CAP-DLV-delivery-workflows.md:143; docs/decisions/2026-12/20261207-blueprint-held-direction.md:62
+  failure_condition: Hosts classify planned-rule implementations differently; the PADR leaves the marker clause contradicted or unanswered
+  suggested_action: Decide it explicitly in the PADR and the Rule 13 draft
+  resolution: open
+  severity: P2
+- issue: 'No target-docs.md: Rules 13 and 18 changes have no rule drafts or Replaces declarations'
+  evidence: docs/proposals/PROP-lighter-spec-pipeline/
+  failure_condition: Rule edits stay undeclared conflicts at plan-accept
+  suggested_action: Add drafts after the answers, before acceptance
+  resolution: open
+  severity: P2
+- issue: 'Hidden decisions: Design A settles Q2/Q4 marked open; invariant Rule 15 gains a clause; an upward raise ignores depth_escalation'
+  evidence: docs/proposals/PROP-lighter-spec-pipeline/proposal.md:75; docs/architecture/ARCH-04-2-delivery-policy.md (depth_escalation)
+  failure_condition: Answers differing from the Design text leave two statements; Rule 15 is edited without consent
+  suggested_action: Phrase Design A as conditional on the answers, keep Rule 15 unchanged, route raises through depth_escalation
+  resolution: open
+  severity: P2
+- issue: A's reach was not intersected with the small merges
+  evidence: docs/proposals/PROP-lighter-spec-pipeline/materials/20261210-lighter-spec-pipeline-evidence.md
+  failure_condition: A costs a PADR and about ten edits for about 2% of Units
+  suggested_action: 'Decision needed: ship B alone and measure first, or keep A+B'
+  resolution: open
+  severity: P3
+- issue: B's yield is unmeasured against the median 7 record-only commits
+  evidence: 'handoff-skips-remark-files sample: about 5 of 11 record commits remain under B (challenger estimate)'
+  failure_condition: The post-landing rerun cannot confirm or refute the hypothesis without a target
+  suggested_action: State an expected median with its basis
+  resolution: open
+  severity: P3
+- issue: B widens the window of uncommitted records from one stage to a whole turn
+  evidence: .devkit/managed/spec/skills/spec-delegate/references/worker.md:55; packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/development-worker.md
+  failure_condition: A dead worker loses red/green and review records and reviewer runs repeat
+  suggested_action: 'Decision needed: accept the tradeoff or add ''after each reviewer return'' as a commit point'
+  resolution: open
+  severity: P3
+assumptions:
+- Planning in progress; target-docs.md may follow the answers
+- A graded against the settled qualitative criterion
+unverified_areas:
+- guidance test contents; commit-hook behavior with batched records; devkit docs refs not run
+checks: {}

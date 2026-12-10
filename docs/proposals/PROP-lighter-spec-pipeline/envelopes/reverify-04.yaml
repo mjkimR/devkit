@@ -1,0 +1,64 @@
+kind: reverify
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-10T11:56:50.315251Z'
+status: completed
+review: challenger-04.yaml
+summary: 'round 4 folded: PADR supersedes ADR-delivery-classification stage-boundary clause; item 1 edits CAP-DLV-delivery-workflows line 407 and CAP-DLV-project-policy with rejection coverage source; Rule 34 edited in place; moonshot consumers and Entrypoints listed; Rule 31 edit; tests and next-work listed; read-only must be stated; fix() in usecase with collision skip; re-scope recorded in answer-02; round 5 verifies the batch'
+findings:
+- issue: B conflicts with ADR-delivery-classification's workers commit at stage boundaries and declares no supersession
+  evidence: docs/decisions/2026-11/20261102-delivery-classification.md:252
+  failure_condition: An accepted ADR still requires stage-boundary commits after landing
+  suggested_action: Supersede that clause in part in PADR-record-commits-per-actor-turn
+  resolution: resolved
+  severity: P1
+- issue: Item 1 leaves other fresh-sweep-before-every-return statements
+  evidence: docs/capabilities/delivery/CAP-DLV-delivery-workflows.md:407; docs/capabilities/delivery/CAP-DLV-project-policy.md:256; packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/workflows/sdd-proposal.md:121
+  failure_condition: A later zero-observation run breaks two capability statements; rejection coverage source unclear
+  suggested_action: Edit them, add CAP-DLV-project-policy to targets and owns, state where rejection reads coverage
+  resolution: resolved
+  severity: P1
+- issue: Renaming Rule 34 breaks a citation in ADR-bidirectional-planning-criticism
+  evidence: docs/decisions/2026-12/20261209-bidirectional-planning-criticism.md:75
+  failure_condition: Unresolved reference after landing
+  suggested_action: Edit Rule 34 in place keeping its ID
+  resolution: resolved
+  severity: P1
+- issue: planning-worker and spec-delegate still state the mandatory moonshot skip reason; drafts drop Entrypoints
+  evidence: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/subagents/planning-worker.md:37; packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-delegate/SKILL.md:27
+  failure_condition: The planning-worker keeps the replaced behavior
+  suggested_action: List both files and keep the Entrypoints lines
+  resolution: resolved
+  severity: P1
+- issue: Rule 31 routes divergences to a count no rule defines any more
+  evidence: docs/capabilities/delivery/CAP-DLV-proposal-planning.md:314
+  failure_condition: Kept text points at a removed counter
+  suggested_action: Edit Rule 31 in place to recorded in the moonshot material only
+  resolution: resolved
+  severity: P2
+- issue: Pinned tests and next-work.md not listed
+  evidence: packages/devkit-spec/tests/integration/bundles/spec/test_role_contracts.py:306; packages/devkit-spec/tests/integration/bundles/spec/test_backlog_roles_guidance.py:149
+  failure_condition: Wave-2 leaves miss files; test-affected fails or next-work.md contradicts rule 13
+  suggested_action: List them under B, item 4 and item 9
+  resolution: resolved
+  severity: P2
+- issue: Read-only is judged from prose only; no current playbook qualifies
+  evidence: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/playbooks
+  failure_condition: The PADR has no case it applies to today
+  suggested_action: Require read-only stated explicitly in the description; record the effect as prospective
+  resolution: resolved
+  severity: P3
+- issue: 12c fix() belongs in the usecase and must skip normalization collisions
+  evidence: packages/devkit-spec/src/devkit_spec/features/governance/usecases/reconcile_contract.py:117
+  failure_condition: rules fix writes a duplicate or the logic lands in the shim
+  suggested_action: fix() in the usecase; skip and report an entry whose normalized path exists
+  resolution: resolved
+  severity: P2
+- issue: The re-scope is not recorded and contradicts answer-01 q1; explicit-envelope-commits ADR missing from targets
+  evidence: docs/proposals/PROP-lighter-spec-pipeline/envelopes/answer-01.yaml
+  failure_condition: At plan-accept the record says routing guidance stays while the design drops it
+  suggested_action: Record the re-scope as a correcting answer; add the ADR to targets
+  resolution: resolved
+  severity: P2
+checks: {}
