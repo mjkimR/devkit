@@ -38,7 +38,8 @@ with nothing applied.
 3. Record the intake: run ID, repository identity, HEAD, `git status --short` as the pre-existing dirty set, the
    baseline check command and its result (counts, failing test IDs, wall time) or `no tests`, prior sweep reports
    and the report destination (the owning work unit's materials, else the repository's materials location, as an
-   ordinary local file). Leave a check with an unknown resource boundary unexecuted and record it as `not_run`.
+   ordinary local file). Run the baseline only when its resources are known; leave a check that reaches external
+   services, paid providers, real credentials, product data or shared ports and paths unexecuted, recorded as `not_run`.
 
 ## 2. Areas
 
@@ -124,5 +125,6 @@ Recheck HEAD and dirty paths, then write the report:
 - Outcome: `stopped at decision round`, `routed` or `partially routed`, with each work item's destination.
 
 Open the report with the verified counts (`P1: 0, P2: 4`); zero `P1` means no further sweep is needed, not that
-pending decisions are done, and chasing `P2` to zero invites over-cleanup. Claim an area complete only with no pending decision and every agreed finding routed; name
-the coverage and gaps of a zero-finding area, and never claim more than the swept scope.
+pending decisions are done, and chasing `P2` to zero invites over-cleanup. Claim an area complete only with no pending
+decision and every agreed finding routed; name the coverage and gaps of a zero-finding area, and never claim more than
+the swept scope.

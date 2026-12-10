@@ -8,8 +8,8 @@ reachable.
 
 - Follow each declared entry point (pyproject `[project.scripts]`, package.json `bin`, Cargo `[[bin]]`, a framework
   command registration) to its full tree, including nested groups, hidden commands and aliases.
-- If the tool runs without side effects, compare with each group's `--help` output; plugin-registered or conditional
-  commands show only there.
+- If the tool runs without side effects, compare with each group's `--help` output; plugin or conditional commands
+  show only there.
 - Record each command by its full command path (`tool db migrate`), never by its last word.
 
 ## 2. Review questions
@@ -40,13 +40,14 @@ a dropped candidate:
 6. Shared operations and consumer settings: the operation behind it serves another caller, or consumers set its
    flags, configuration keys or environment variables.
 
-Drop owner-kept capabilities from the candidates.
+Drop a command the owner recorded as kept (an earlier sweep's Keep decision, a documented decision or the agent
+guide).
 
 ## 4. Rating
 
-- High: core and irreplaceable; propose keep and report only the count.
-- Medium: needed, but overlapping or replaceable with a migration; propose merge or deprecation with a notice.
-- Low: rarely used or replaced; a removal candidate only with every evidence class clean.
+- High (core, irreplaceable): keep; report only the count.
+- Medium (overlapping or replaceable with a migration): propose merge or deprecation with a notice.
+- Low (rarely used or replaced): a removal candidate only with every evidence class clean.
 - Present a removal, rename or merge as a contract change with the command path, its replacement or "none", and
   whether consumers outside the repository call it (yes, no, or unknown for a published tool).
 - A Low command with "no usage data" needs its own explicit confirmation by number; approving all Low rows does not

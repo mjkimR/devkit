@@ -16,9 +16,9 @@ created_at: 2026-12-10
 ## 1. Summary
 
 The opt-in `maintenance` catalog bundle supplies one directory-form playbook, `sweep` (`CAP-DIST-content-packages`):
-`SKILL.md` is a router holding the entry gate, the area run order, the finding format, the single decision round and
-the report, and `references/cli-surface.md`, `references/refactor.md`, `references/performance.md`,
-`references/tests.md` and `references/docs-drift.md` hold one checklist per area. Explicit invocation through `devkit-playbook`, exact
+`SKILL.md` is a router holding the entry gate, the area run order, the finding format, the single decision round and the
+report, and `references/cli-surface.md`, `references/refactor.md`, `references/performance.md`, `references/tests.md`
+and `references/docs-drift.md` hold one checklist per area. Explicit invocation through `devkit-playbook`, exact
 `devkit playbook get maintenance/sweep` or the user's confirmation of a `spec` intake offer loads it on demand
 (`CAP-DIST-context-and-playbooks`). The sweep finds and decides; the repository's own development workflow applies
 (`ADR-maintenance-sweep`). It complements per-feature `spec-sync` with periodic, user-decided drift review
@@ -28,8 +28,8 @@ review only unless they name a check.
 ## 2. Scope & Boundary
 
 - **In-Scope**: checklist review of user-selected roots for the command-line surface, refactoring (code, guidance),
-  measured performance cost, test-suite arrangement and documentation drift; verification of each finding at its location; priorities;
-  one decision round; routing of agreed findings; a local run report.
+  measured performance cost, test-suite arrangement and documentation drift; verification of each finding at its
+  location; priorities; one decision round; routing of agreed findings; a local run report.
 - **Out-of-Scope**: applying changes, branching, review and integration (the repository's development workflow,
   `CAP-DLV-delivery-workflows` where the spec bundle is installed); a scheduler, trigger or run history; weekly
   progress reports and their publication; executor runtime semantics (`CAP-HARN-isolated-execution`); rule adoption

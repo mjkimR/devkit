@@ -130,5 +130,5 @@ reminder only references the skill. Documentation and code-comment language stil
 makes when a request names its operation; selection never executes it. The sweep reviews user-selected areas
 (CLI surface, refactor, performance, tests, docs drift) against one checklist each, verifies and prioritizes findings,
 decides them with the user in one round and routes agreed findings through the repository's development workflow
-(`/spec` when the spec bundle is installed). Unattended runs apply nothing; no runtime, scheduler or history backend is added. See
-`CAP-DLV-maintenance-sweep`.
+(`/spec` when the spec bundle is installed). Unattended runs apply nothing; no runtime, scheduler or history backend
+is added. See `CAP-DLV-maintenance-sweep`.
