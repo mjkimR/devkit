@@ -2,7 +2,7 @@
 
 Syntax, output and codes of the four `devkit adaptive` kernel command groups: `extensions`, `plan`, `boundary` and
 `context`. `CAP-DLV-adaptive-kernel` owns their behavior, `CAP-DLV-adaptive-development` owns when the `/adaptive-dev`
-coordinator uses them, and DESIGN-adaptive-extension-schema owns the extension file, the project table, the check
+coordinator uses them, and `DESIGN-adaptive-extension-schema` owns the extension file, the project table, the check
 environment and the boundary and plan file formats. The commands dispatch no agent and run no check.
 
 ## Usage
@@ -161,7 +161,7 @@ result names one (stale, or a non-hexadecimal `Source:` value) and `null` otherw
 
 `[tool.devkit-adaptive]` in `.devkit/config.toml` takes the extension file's keys without `schema`, with project
 roles that `extends` a kernel role, plus `disable` (role, check or gate IDs removed after the merge). The keys,
-types and defaults are in DESIGN-adaptive-extension-schema.
+types and defaults are in `DESIGN-adaptive-extension-schema`.
 
 ## Codes
 

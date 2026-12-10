@@ -63,9 +63,9 @@ batch, gate and landing tiers whose inputs `plan` lists. Installation without de
    `extensions show` and `plan` MUST refuse an invalid extension with the same code.
 4. **Command resolution**: WHERE `--resolve-commands` is given, `extensions check` MUST also report with
    `ADAPTIVE_COMMAND_UNRESOLVED` each check whose `argv[0]` does not resolve on the running machine: a bare name not
-   on `PATH`, a path containing `/` that is no executable file, or a mapped `bundle:` `argv[0]` that names no existing
-   file. Only `argv[0]` is resolved. A `bundle:` element of any `argv` position that maps to no existing file is
-   `ADAPTIVE_EXTENSION_INVALID` (**Extension validation**) with or without the flag.
+   on `PATH` or a path containing `/` that is no executable file. Only `argv[0]` is resolved; a mapped `bundle:`
+   `argv[0]` resolves when its file exists and need not be executable. A `bundle:` element of any `argv` position that
+   maps to no existing file is `ADAPTIVE_EXTENSION_INVALID` (**Extension validation**) with or without the flag.
 5. **Unsynced bundle input**: WHERE `--bundle <source dir>` is given, `extensions show|check`, `plan` and
    `context check` MUST read only that bundle source's `bundle.toml` and extension, with no receipt, project
    configuration or other bundle, and `extensions show|check` and `plan --paths` without `-w` MUST need no project;
@@ -164,7 +164,7 @@ package base error (`CAP-ADV-agent-advisory-protocol`).
 | `ADAPTIVE_REVISION_UNRESOLVED` | error, `2` | `--base` does not resolve to a commit, or HEAD is unborn |
 | `ADAPTIVE_EXTENSION_INVALID` | finding, `1` | An `extensions check` item (**Extension validation**); `show` and `plan` refuse an invalid extension |
 | `ADAPTIVE_EXTENSION_CONFLICT` | finding, `1` | Two entries define one role ID (a kernel role ID included), one gate name, one check ID in a tier or gate, or one route condition |
-| `ADAPTIVE_COMMAND_UNRESOLVED` | finding, `1` | `extensions check --resolve-commands`: a check's `argv[0]` does not resolve on the machine (bare name not on `PATH`, `/` path not executable, mapped `bundle:` path not an existing file) |
+| `ADAPTIVE_COMMAND_UNRESOLVED` | finding, `1` | `extensions check --resolve-commands`: a check's `argv[0]` does not resolve on the machine (bare name not on `PATH`, `/` path not executable; a mapped `bundle:` path only has to exist) |
 | `ADAPTIVE_PROJECT_CHECK_MISSING` | warning | `plan --tier batch` with no project-sourced batch check |
 | `ADAPTIVE_BOUNDARY_EXISTS` | error, `1` | `boundary snapshot` of a recorded task without `--replace` |
 | `ADAPTIVE_BOUNDARY_UNKNOWN` | error, `1` | `boundary audit`, `boundary clear` or `plan --task` names an unrecorded task |
