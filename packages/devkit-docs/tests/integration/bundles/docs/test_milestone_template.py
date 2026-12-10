@@ -3,14 +3,12 @@ close-review procedure that fills them is tested in ``devkit-spec``."""
 
 from __future__ import annotations
 
-import pytest
 from devkit_core.core.frontmatter import parse
 from docs_support.bundle_text import BUNDLE, flat, raw
 
 
-@pytest.mark.parametrize("environment", ["local", "cloud"])
-def test_the_milestone_template_carries_plain_completion_assertions(environment: str) -> None:
-    template = raw("templates/milestone.md", environment)
+def test_the_milestone_template_carries_plain_completion_assertions() -> None:
+    template = raw("templates/milestone.md")
     body = flat(template.split("## Completion review\n", 1)[1])
     assert body.count("Decomposition: pending") == 1
     assert body.count("Direct proposal work: pending") == 1

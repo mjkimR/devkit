@@ -8,7 +8,7 @@ target: scripts/affected_tests.py (just test-affected)
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-09
 ---
 
@@ -37,3 +37,12 @@ created_at: 2026-12-09
 8 workers [0 items]
 no tests ran in 22.76s
 ```
+
+## Disposition
+
+- **Disposition**: dev-repo-hygiene-fixes (`scripts/affected_tests.py`, `AGENTS.md`, `docs/development/ci-cd.md`,
+  `packages/devkit/tests/e2e/package/test_affected_tests.py`): `just test-affected` refuses a bare `key=value`
+  argument with `TEST_ARGUMENT_UNKNOWN`, naming the automatic `mode=full` fallback, and the guidance now says "do not
+  suppress its automatic `mode=full` fallback" with no literal argument; verified by
+  `test_the_command_refuses_a_bare_setting_and_names_the_automatic_fallback`, `test_a_bare_setting_is_refused` and
+  `test_an_option_value_with_an_equals_sign_passes`.

@@ -8,7 +8,7 @@ target: packages/devkit-docs/tests/integration/features/governance/test_ux_repos
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-08
 ---
 
@@ -39,3 +39,12 @@ created_at: 2026-12-08
 FAILED test_ux_repository_usecases.py::test_every_use_case_of_this_repository_parses
 Left contains 1 more item: {'1a': ...}; Right contains 1 more item: {'2a': ...}
 ```
+
+## Disposition
+
+- **Disposition**: dev-repo-hygiene-fixes
+  (`packages/devkit-docs/tests/integration/features/governance/test_ux_repository_usecases.py`): the per-use-case
+  screen pins and the dead `UC-read-decision-supersession` branch are gone; a fixture use case pins step and
+  extension keys (`1a`, `2a`, `2b`, `*a`), their cited screens and resume targets, and the repository-wide test only
+  checks that every use case parses; verified by `test_steps_and_extension_keys_carry_the_screens_their_lines_cite`
+  and `test_every_use_case_of_this_repository_parses`.

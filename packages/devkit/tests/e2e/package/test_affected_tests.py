@@ -318,6 +318,32 @@ def test_the_command_reports_an_unknown_base_and_runs_nothing() -> None:
     assert result.stdout == ""
 
 
+def test_the_command_refuses_a_bare_setting_and_names_the_automatic_fallback() -> None:
+    result = subprocess.run(
+        [sys.executable, str(ROOT / "scripts/affected_tests.py"), "mode=full"],
+        capture_output=True,
+        text=True,
+        cwd=ROOT,
+    )
+    assert result.returncode == 2
+    assert "TEST_ARGUMENT_UNKNOWN" in result.stderr
+    assert "mode=full" in result.stderr
+    assert "automatic" in result.stderr
+    assert result.stdout == ""
+
+
+@pytest.mark.parametrize("args", [("mode=full",), ("-n0", "tier=e2e")])
+def test_a_bare_setting_is_refused(affected: ModuleType, args: tuple[str, ...]) -> None:
+    with pytest.raises(AdvisoryError) as raised:
+        affected.refuse_settings(args)
+    assert raised.value.code == "TEST_ARGUMENT_UNKNOWN"
+    assert raised.value.input_error
+
+
+def test_an_option_value_with_an_equals_sign_passes(affected: ModuleType) -> None:
+    affected.refuse_settings(("-o", "addopts=", "-k", "foo", "--maxfail=1"))
+
+
 @pytest.fixture
 def command(affected: ModuleType, monkeypatch: pytest.MonkeyPatch) -> list[list[str]]:
     """Runs of the command record their hand-off instead of replacing the test process."""

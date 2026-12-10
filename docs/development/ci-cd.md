@@ -67,8 +67,8 @@ Development, review and integration use affected tests without a separate mandat
 Before integration, run `just test-affected --base <base-ref>` on the source branch and save the target SHA before
 the first merge. After approved Git landing and cleanup, synchronize the landed dependencies with `just init` and
 start fresh processes. Run `uv run devkit sync`, check generated artifacts, regenerate and commit stale outputs,
-then run `just test-affected --base <saved-target-sha>` on the final target HEAD with its `mode=full` fallback and
-frontend checks. An orchestrated batch may run this once after selected merges and repairs; all landed units
+then run `just test-affected --base <saved-target-sha>` on the final target HEAD (do not suppress its automatic
+`mode=full` fallback) and frontend checks. An orchestrated batch may run this once after selected merges and repairs; all landed units
 remain pending until the combined head passes. Failed setup/imports/checks require target repair and recheck, not
 merge replay or automatic rollback. Report checked HEAD, commands and outcomes. Never compare the target branch to itself. Nightly CI is a backstop, not a
 substitute for final checks (`ADR-post-merge-verification`). Workers run their required checks, including

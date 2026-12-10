@@ -89,9 +89,8 @@ def test_the_manifest_declares_the_steering_directory() -> None:
     assert any(asset["id"] == "steering-documents" and asset["kind"] == "rule" for asset in manifest["assets"])
 
 
-@pytest.mark.parametrize("environment", ["local", "cloud"])
-def test_the_constitution_names_the_list_and_its_trigger(environment: str) -> None:
-    constitution = raw(BUNDLE / "AGENTS.md", environment)
+def test_the_constitution_names_the_list_and_its_trigger() -> None:
+    constitution = raw(BUNDLE / "AGENTS.md")
     lines = [line for line in constitution.split("\n- ") if "`docs/steering/`" in line]
     assert len(lines) == 1, lines
     assert_rule(lines[0], "`devkit get-context docs`", "lists", "title", "summary", "`documents`")

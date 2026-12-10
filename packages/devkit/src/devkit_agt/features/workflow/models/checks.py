@@ -29,7 +29,7 @@ GATE_PREFIX = "gate:"
 class CheckClass(StrEnum):
     DISK = "disk"  # evaluated from files in the unit directory (and git)
     LINT = "lint"  # evaluated by running devkit_agt.features.rules
-    RUNNER = "runner"  # an external runner; declared, never evaluated here
+    RUNNER = "runner"  # declared by the executor with --given; never evaluated here
     HUMAN = "human"  # a person; declared, never evaluated here
 
 

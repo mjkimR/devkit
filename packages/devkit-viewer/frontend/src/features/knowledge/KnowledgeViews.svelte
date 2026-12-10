@@ -251,8 +251,9 @@
 			}
 			requestError = '';
 			resolvedRequest = key;
+			// An ID request names no directory: match the bundle that holds the resolved document.
 			const entry = candidates.find((d) =>
-				path.startsWith(d.path.slice(0, d.path.lastIndexOf('/') + 1))
+				doc.path.startsWith(d.path.slice(0, d.path.lastIndexOf('/') + 1))
 			);
 			if (!entry) return;
 			if (entry.meta.status === 'completed') includeCompleted = true;
@@ -263,7 +264,7 @@
 			size = '';
 			area = '';
 			selectedPath = entry.path;
-			detailPath = path;
+			detailPath = doc.path;
 			// A tab switch before the next tick cancels the jump, so it never resolves in another view.
 			void tick().then(() => {
 				if (view === currentView) void jump(doc.path, anchor || documentAnchor(doc.path), false);
