@@ -13,7 +13,6 @@ boundaries:
   owns:
     - delivery/
     - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/
-    - packages/devkit/src/devkit_agt/features/workflow/
     - packages/devkit-spec/tests/integration/bundles/spec/
     - docs/capabilities/harness/CAP-HARN-agent-guidance.md
   excludes:
@@ -105,12 +104,10 @@ Paths starting with `skills/` or `workflows/` are under `packages/devkit-spec/sr
   the Host that answers or restates it. `worker-records.md:24` becomes the guidance statement and refers to the field
   definition in `CAP-DLV-human-interaction` (Answer fields, "what it rests on"), which owns it.
 
-### Open item (question round of turn 1)
-
-- (f) The UI-shaped request contract (`CAP-DLV-human-interaction`: title at most 40 characters, the one-renderer
-  clause; `TITLE_LIMIT = 40` in `packages/devkit/src/devkit_agt/features/workflow/models/requests.py:17`, enforced on
-  question titles in `services/envelope/model.py:252-253`): question `q1`. No UI renderer in the repository consumes
-  requests, and no driver or cost evidence backs the change.
+- **D8 (item f, dropped by the user)**: the UI-shaped request contract stays unchanged: the 40-character title limit
+  and the one-renderer clause of `CAP-DLV-human-interaction` and `TITLE_LIMIT` in the workflow engine
+  (`envelopes/answer-01.yaml`, `q1`). No UI renderer in the repository consumes requests and no driver or cost evidence
+  backed the change; the workflow engine path leaves `owns`.
 
 ### Impact
 
@@ -125,7 +122,7 @@ Paths starting with `skills/` or `workflows/` are under `packages/devkit-spec/sr
 - Architecture: unaffected. `docs/architecture/` states the modes (`ARCH-04-delivery-strategy`,
   `ARCH-04-2-delivery-policy`) and holds no question-answering, run-record or acceptance-sequence rule; D4 adds no
   mode.
-- Code: none unless `q1` keeps (f).
+- Code: none. Development changes guidance, one guidance test and Living Spec text only (D8).
 
 ### Sequencing
 
