@@ -19,7 +19,7 @@ def test_review_proposal_owns_the_acceptance_landing_and_handoff_sequence() -> N
     review = raw(REVIEW)
     assert "and run the acceptance, landing and handoff sequence" in review.split("---\n", 2)[1]
     assert_rule(review, "5. Land", "fresh processes", "steps 6-9 of the `spec-integrate` skill", "before any handoff")
-    assert_rule(review, "6. Hand off", "devkit spec proposal handoff", "Never describe a pending continuation")
+    assert_rule(review, "6. After those checks pass", "devkit spec proposal handoff", "Never call a pending continuation")
     assert "\n\nAfter composed acceptance lands" not in review
     assert review.rstrip().endswith("completed effects.")
 

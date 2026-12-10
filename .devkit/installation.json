@@ -1328,7 +1328,7 @@
     },
     ".agents/skills/spec-review-proposal/SKILL.md": {
       "mode": 420,
-      "sha256": "7320d80cf01bb0ba3dec84669bab7423d160f21f260d917135094b7b2ac55cdb"
+      "sha256": "1b7a768d18fd48145e3e101008a0b3b7bc126bd9e54a6f0cab91419a3295bb29"
     },
     ".agents/skills/spec-review/SKILL.md": {
       "mode": 420,
@@ -1680,7 +1680,7 @@
     },
     ".claude/skills/spec-review-proposal/SKILL.md": {
       "mode": 420,
-      "sha256": "7320d80cf01bb0ba3dec84669bab7423d160f21f260d917135094b7b2ac55cdb"
+      "sha256": "1b7a768d18fd48145e3e101008a0b3b7bc126bd9e54a6f0cab91419a3295bb29"
     },
     ".claude/skills/spec-review/SKILL.md": {
       "mode": 420,
@@ -2596,7 +2596,7 @@
     },
     ".devkit/managed/spec/skills/spec-review-proposal/SKILL.md": {
       "mode": 420,
-      "sha256": "7320d80cf01bb0ba3dec84669bab7423d160f21f260d917135094b7b2ac55cdb"
+      "sha256": "1b7a768d18fd48145e3e101008a0b3b7bc126bd9e54a6f0cab91419a3295bb29"
     },
     ".devkit/managed/spec/skills/spec-review/SKILL.md": {
       "mode": 420,
