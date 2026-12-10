@@ -142,8 +142,8 @@ The targets follow `PROP-adaptive-orchestration-kernel-target` and the diff `917
   its example of a child holding commit authority; that role was removed. The capability restates the authoring
   bundle's `skill-authoring` playbook reference (`roles.md`), whose text and test assert the same example; editing a
   bundle asset of another bundle is outside this unit's write authority, so both are reported to the Host as one
-  follow-up (replace the example, for instance with a domain role on its own subagent); the Host files it as
-  feedback, since this unit's write scope admits no new feedback record.
+  follow-up (replace the example, for instance with a domain role on its own subagent); recorded as
+  `FB-builder-role-example-after-kernel-recast`.
 - No other deferred work. Not in scope and reported to the Host: `just smoke` fails before the adaptive line at its
   foundation-only stage (`'contract' not found in markers` under `--strict-markers` in `packages/devkit-core`),
-  unchanged from `main`.
+  unchanged from `main` (`FB-smoke-foundation-stage-contract-marker`).
