@@ -54,7 +54,7 @@ Supersedes in part `ADR-evidence-source-failure`: decision 1, so a source key th
    → CAP-DOCS-contract-evidence (planned) rule "Source key validation" (MUST).
 2. A key outside a scoped source's `capabilities` is reported the same way with the code
    `EVIDENCE_SOURCE_OUT_OF_SCOPE` (`ADR-scoped-evidence-sources` clause 3).
-   → CAP-DOCS-contract-evidence (planned) rule "Source scope enforcement" (MUST).
+   → `CAP-DOCS-contract-evidence#source-scope-enforcement` (MUST).
 3. `devkit docs show` returns no `EVIDENCE_MARKER_INVALID` for a source key, as for a pytest argument (the warning
    validation decision of `SPEC-opt-in-contract-evidence`): a dropped key adds nothing to its lookup.
 4. `EVIDENCE_SOURCE_FAILED` keeps only the broken process and index cases (`ADR-unavailable-evidence-source`

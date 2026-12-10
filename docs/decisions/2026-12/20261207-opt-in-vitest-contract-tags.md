@@ -51,7 +51,7 @@ Supersedes in part `ADR-vitest-rule-tags`: decision 1, so a viewer test may name
    → CAP-VIEW-repository-viewer (planned) rule "Opt-in frontend contract tags" (MAY, MUST).
 2. The CI `viewer` job syncs the full workspace environment and, after `just viewer install`, runs
    `devkit docs evidence` over its default selection under `--strict`.
-   → CAP-VIEW-repository-viewer (planned) rule "Contract tags in CI" (MUST).
+   → `CAP-VIEW-repository-viewer#contract-tags-in-ci` (MUST).
 3. The 32 existing tags stay; removing a tag is an ordinary change of its test.
 
 ## 5. Consequences

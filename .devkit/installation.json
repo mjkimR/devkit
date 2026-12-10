@@ -2112,7 +2112,7 @@
     },
     ".devkit/managed/docs/instructions/capability-writing.md": {
       "mode": 420,
-      "sha256": "1f37eef55131b1ca00059332c1ec08ab9b2c21a2020f2d0db36bc85425c8ec44"
+      "sha256": "9c7eb2be61775fb6524e90c881ebfb8b2d3c0d5c87612e70d17a6faf820c0d4c"
     },
     ".devkit/managed/docs/instructions/contract-authoring.md": {
       "mode": 420,
@@ -2120,7 +2120,7 @@
     },
     ".devkit/managed/docs/instructions/decision-writing.md": {
       "mode": 420,
-      "sha256": "a3957b6b522558bbdcf07b4d31204109b46b2644d76e1ab79e0abf204f714291"
+      "sha256": "2895effb71feebed4afb192053f4f77504a53d660e4570711e9f88d5e7bf2f89"
     },
     ".devkit/managed/docs/instructions/design-writing.md": {
       "mode": 420,

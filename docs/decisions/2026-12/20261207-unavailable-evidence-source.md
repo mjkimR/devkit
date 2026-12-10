@@ -56,7 +56,7 @@ Supersedes in part `ADR-evidence-source-failure`: decisions 1 and 3, so a source
    ignores any index it wrote, continues without its tests and returns one `EVIDENCE_SOURCE_UNAVAILABLE` warning per
    such source, naming it and its scope, with the last 40 lines of its output and its `setup` as `[FIX]` when
    declared. The report exits `0`, `1` under `--strict`.
-   → CAP-DOCS-contract-evidence (planned) rule "Unavailable source" (MUST).
+   → `CAP-DOCS-contract-evidence#unavailable-source` (MUST).
 2. Any other start failure or non-zero exit and a missing or malformed index still fail with `EVIDENCE_SOURCE_FAILED`
    (exit `2`), and the first failing step still stops the collection; an invalid, unresolved or out-of-scope key is a
    warning instead (`ADR-warning-source-keys`).
@@ -64,17 +64,17 @@ Supersedes in part `ADR-evidence-source-failure`: decisions 1 and 3, so a source
 3. While a source is unavailable, a selected rule in its scope (every rule when it declares no `capabilities`) keeps
    its computed status only when a counted test or its `planned` or `partial` marker gives it; any other such rule has
    no status instead of its computed one and is matched by no `--status` value.
-   → CAP-DOCS-contract-evidence (planned) rule "Status without a source" (MUST).
+   → `CAP-DOCS-contract-evidence#status-without-a-source` (MUST).
 4. The summary always carries `uncollected` (`0` without an unavailable source); the status counts and `uncollected`
    add up to `rules`, and an uncollected rule is neither `covered` nor `uncovered`, so `--uncovered` never lists a rule
    only because a toolchain is missing.
-   → CAP-DOCS-contract-evidence (planned) rule "Uncollected in the summary" (MUST).
+   → `CAP-DOCS-contract-evidence#uncollected-in-the-summary` (MUST).
 5. `devkit docs show` prints the lookup with the evidence that was collected and the statuses of clause 3, and returns
    the warning; `EVIDENCE_SOURCE_FAILED` keeps the lookup without collection of `ADR-evidence-source-failure` clause 4.
    → CAP-DOCS-contract-evidence (planned) rules "Lookup with an unavailable source" and "Lookup without a collection"
    (MUST).
 6. `scripts/viewer.sh contract-index` exits `69` naming the fix when `node` or `frontend/node_modules` is missing.
-   → CAP-VIEW-repository-viewer (planned) rule "Unavailable frontend source" (MUST).
+   → `CAP-VIEW-repository-viewer#unavailable-frontend-source` (MUST).
 7. The repository's worktree setup becomes `just init` (user decision, replacing the user decision of
    `ADR-evidence-source-failure` clause 3): a worktree that needs the viewer's evidence or frontend checks runs
    `just viewer install`, which the source's `setup` and the `[FRONTEND_CHECK: ...]` line already name; until then the

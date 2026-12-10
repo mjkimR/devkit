@@ -37,11 +37,11 @@ A design bundle that moves one directory deeper breaks its outgoing relative lin
 
 Chosen: the author moves the document with a Git rename in the same commit that changes its status. Placement and link checks catch what the author misses.
 
-- The change that retires or restores a Living Spec document moves it across the archive boundary in the same commit. A design bundle moves whole, and a domain or operations document moves with its `<ROLE-ID>/artifacts/` subtree. Filename, ID and aliases stay the same. → CAP-DOCS-document-model `#archive-moves` (planned, MUST).
-- The move repairs, in the same commit, the relative links of current files that cross the moved boundary in either direction. Historical files and materials stay as written, as for renames. → CAP-DOCS-document-model `#archive-link-repair` (planned, MUST); `RULE-markdown-link` enforces it.
-- The author confirms the destination path does not exist and creates its parent before the rename. If the destination exists, the move stops without writing. → CAP-DOCS-document-model `#archive-move-destination` (planned, MUST).
-- `RULE-id-convention` reports a document misplaced in either direction. No rule fix moves it. → CAP-GOV-spec-rules `#placement-by-status` (planned, MUST).
-- Milestone close, drop and reopen keep their single Backlog commit, with the destination at the new archive path. → CAP-DOCS-document-model `#milestone-archive-placement` (planned, MUST); the guidance is in the `CAP-DLV-backlog-and-milestones` milestone storage paragraph, which holds no rule ID.
+- The change that retires or restores a Living Spec document moves it across the archive boundary in the same commit. A design bundle moves whole, and a domain or operations document moves with its `<ROLE-ID>/artifacts/` subtree. Filename, ID and aliases stay the same. → `CAP-DOCS-document-model#archive-moves` (MUST).
+- The move repairs, in the same commit, the relative links of current files that cross the moved boundary in either direction. Historical files and materials stay as written, as for renames. → `CAP-DOCS-document-model#archive-link-repair` (MUST); `RULE-markdown-link` enforces it.
+- The author confirms the destination path does not exist and creates its parent before the rename. If the destination exists, the move stops without writing. → `CAP-DOCS-document-model#archive-move-destination` (MUST).
+- `RULE-id-convention` reports a document misplaced in either direction. No rule fix moves it. → `CAP-GOV-spec-rules#placement-by-status` (MUST).
+- Milestone close, drop and reopen keep their single Backlog commit, with the destination at the new archive path. → `CAP-DOCS-document-model#milestone-archive-placement` (MUST); the guidance is in the `CAP-DLV-backlog-and-milestones` milestone storage paragraph, which holds no rule ID.
 - No archive, restore or purge command is added. Deleting a document stays governed as it is today.
 
 ## 5. Consequences

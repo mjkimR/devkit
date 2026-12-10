@@ -58,6 +58,8 @@ and `0-9` turned into one `-`, and `-` trimmed at both ends. `` **Use `--force` 
   share or a name that yields none.
 - Put any marker or note after the closing `**`: text outside the bold span never changes the ID.
 - Cite a rule as `` `<CAP ID>#<slug>` `` in a code span, never by its number.
+- Append a new rule at the end of its section's numbered list unless the change requires another position; inserting
+  one renumbers every later rule, and no citation depends on a number.
 - Give an unnamed numbered item a bold name when something must point at it; bullets and nested items are never
   rules.
 - When renaming a rule, update every citation of its old ID in the same change: the ID changes and no alias keeps
