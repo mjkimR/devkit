@@ -2,7 +2,7 @@
 id: SPEC-adaptive-kernel-followups
 title: Adaptive kernel follow-ups
 summary: Replaces the removed adaptive-dev builder role example in subagent-type guidance and registers the contract pytest marker for the foundation-only smoke stage.
-status: in-progress
+status: completed
 created: 2026-12-10
 related_capabilities: [CAP-HARN-agent-guidance, CAP-DOCS-contract-evidence]
 related_usecases: []

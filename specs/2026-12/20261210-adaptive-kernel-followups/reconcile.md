@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-adaptive-kernel-followups
-status: pending
+status: resolved
 targets:
   - file: docs/capabilities/harness/CAP-HARN-agent-guidance.md
     resolution: modified
@@ -26,9 +26,13 @@ formal_docs:
   `packages/devkit-core/pyproject.toml` as the only configurations declaring the `contract` marker, for
   `just test-dist` and the smoke foundation-only stage respectively, both without devkit-docs. Its cited test
   `packages/devkit-docs/tests/integration/package/test_pytest_configuration.py` asserts exactly that set.
-- Left unchanged by reason: `ADR-warning-contract-validation` section 1 and `ADR-contract-marker-plugin` section 6
-  state the single devkit-dist declaration as the context and confirmation of their time; neither outcome clause
-  governs which configurations declare the marker, and the latter is superseded, so no ADR edit or new ADR is needed.
+- Left unchanged by reason: `ADR-warning-contract-validation` section 1 states the single devkit-dist declaration as
+  context of its time. `ADR-contract-marker-plugin` keeps its configuration clauses in force: clause 8 has devkit-dist
+  declare the marker so its runs without devkit-docs accept it, and clause 7 and section 6 rest on that being the only
+  declaration. devkit-core's declaration applies clause 8's reasoning to a second package run without devkit-docs (the
+  smoke foundation stage); the decision itself (no `required_plugins`, `--strict-markers` everywhere, a package
+  without the plugin declares the marker) is unchanged, so no new ADR is needed. The "only devkit-dist" wording of
+  clause 7 and section 6 is now dated; `CAP-DOCS-contract-evidence#workspace-configuration` holds the current set.
 - Other `builder` mentions in `docs/` are unrelated (a ZIP builder in `ARCH-05-4-distribution-components`) or the
   removal record itself (`ADR-adaptive-kernel-recast`).
 - Entrypoints: none written. Both capability changes are wording of a rule and an example; the changed files are a

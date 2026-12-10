@@ -1,0 +1,24 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-10T13:19:55.041606Z'
+status: completed
+summary: 'reconcile-reviewer (native reviewer subagent): CAP-HARN-agent-guidance and CAP-DOCS-contract-evidence#workspace-configuration reflected and consistent with the diff; no other doc restates either; source feedback resolutions justified; one P3 on the ADR-unchanged reason.'
+findings:
+- issue: 'reconcile.md gave an inaccurate reason for leaving ADR-contract-marker-plugin unchanged: its in-force clauses 7-8 do govern marker declaration and clause 7 rests on devkit-dist being the only declaration.'
+  evidence: specs/2026-12/20261210-adaptive-kernel-followups/reconcile.md 'Left unchanged by reason'; docs/decisions/2026-12/20261203-contract-marker-plugin.md:11-14, 89-96, 139
+  failure_condition: A reader of the ADR clauses or the reconcile record concludes devkit-dist is the only declaring configuration or that no ADR clause covers declaration.
+  suggested_action: Rewrite the reason citing clauses 7-8 and section 6, applying clause 8's reasoning, with CAP-DOCS-contract-evidence#workspace-configuration as the current authority.
+  resolution: open
+  severity: P3
+assumptions:
+- 'Route: native generic reviewer subagent carrying .devkit/managed/spec/roles/reconcile-reviewer.md; snapshot tree 1d38a8cce before and after, HEAD unchanged'
+unverified_areas:
+- Foundation-stage pytest and smoke were not rerun by the reviewer
+checks:
+  tests: SKIP not rerun; caller reports PASS in envelopes/green-01.yaml at f80161f3b5b986528b16dbd323856c96f30966f6
+diff_scope:
+  base: 9dfc410a95920d131f35594b3c0fee362b7c5a3a
+  head: d35b580e69bc0a0b9d812dec0aba0fe91f4d80c5
+activity_effort: medium
