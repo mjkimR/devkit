@@ -2,7 +2,7 @@
 id: SPEC-lighter-spec-pipeline
 title: Relax spec pipeline constraints
 summary: Relax spec-pipeline guidance and checks that constrain work without protecting an invariant, and commit workflow records once per actor turn, keeping every stage, gate and Hard Invariant.
-status: planned
+status: in-progress
 created: 2026-12-10
 related_capabilities: [CAP-DLV-delivery-workflows, CAP-DLV-proposal-planning, CAP-DLV-project-policy, CAP-DLV-delivery-roles, CAP-HARN-agent-guidance, CAP-GOV-spec-rules]
 related_usecases: [UC-drive-development-to-integration]
