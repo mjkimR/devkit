@@ -32,6 +32,11 @@ name the successor of a design, domain or operations document in prose or a `rel
 such as obsolete DESIGN entrypoints a source deletion leaves; then review ordinary link destinations and source
 agreement yourself: no check proves them.
 
+Regenerate only support artifacts whose actual source changed. Before moving or removing a support file, inspect its
+other users, and keep every retained artifact under one live or retired canonical parent, or in historical materials
+with its provenance. On retirement, keep source provenance and write removed source coordinates only in explicitly
+historical prose with the source commit.
+
 Return source-specific results and gaps to the Host's context map, using IDs or `undocumented`. If source changes,
 invalidate its affected evidence and recompare. These procedures create no implicit Unit, envelope, gate or approach
 change and preserve existing SDD history bytes; an explicitly assigned adaptive ledger remains an adaptive assignment.

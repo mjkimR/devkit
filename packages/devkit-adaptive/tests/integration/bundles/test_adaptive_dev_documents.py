@@ -160,6 +160,11 @@ def test_formal_roles_have_source_bound_composed_maintenance_without_sdd() -> No
     assert_rule(formal, "fact-type table of `living-spec-writing`", "`design-writing`", "`domain-writing`")
     assert_rule(formal, "no implicit unit", "preserve existing SDD history bytes")
     assert_rule(formal, "host's context map", "`undocumented`", "invalidate", "recompare")
+    documenter = READER.raw(f"{SKILL_PATH}/roles/documenter.md")
+    assert_rule(documenter, "`../references/documents.md`", "composed maintenance", "sole owner")
+    assert_rule(documenter, "after source changes", "invalidate", "no implicit SDD Unit")
+    context = _section(READER.raw("templates/current-context.md"), "Documents")
+    assert_rule(context, "DOMAIN, DESIGN and OPS", "bounded unaffected reason", "source changes invalidate")
 
 
 @pytest.mark.contract("CAP-DLV-adaptive-development#current-state-documents")
@@ -180,6 +185,9 @@ def test_formal_maintenance_points_to_the_docs_bundle_owners_instead_of_restatin
     assert_rule(formal, "never in `supersedes` or `superseded_by`")
     assert_rule(formal, "`uv run devkit rules check`", "after composed operations", "obsolete DESIGN entrypoints")
     assert_rule(formal, "ordinary link destinations", "no check proves them")
+    assert_rule(formal, "regenerate only support artifacts", "actual source changed")
+    assert_rule(formal, "inspect its other users", "one live or retired canonical parent", "provenance")
+    assert_rule(formal, "on retirement", "source provenance", "explicitly historical prose", "source commit")
     for restated in ("old-ID aliases", "whole bundle directory", "Use no ADR supersession fields", "source-deleting"):
         assert restated not in formal, restated
 
@@ -192,11 +200,6 @@ def test_docs_bundle_opt_out_is_stated_once_with_its_consequence() -> None:
     documenter = (SKILL / "roles/documenter.md").read_text()
     assert_rule(documenter, "opted the docs bundle out", "item 1 of `../references/documents.md`")
     assert "follow its document conventions" not in documenter
-    documenter = READER.raw(f"{SKILL_PATH}/roles/documenter.md")
-    assert_rule(documenter, "`../references/documents.md`", "composed maintenance", "sole owner")
-    assert_rule(documenter, "after source changes", "invalidate", "no implicit SDD Unit")
-    context = _section(READER.raw("templates/current-context.md"), "Documents")
-    assert_rule(context, "DOMAIN, DESIGN and OPS", "bounded unaffected reason", "source changes invalidate")
 
 
 @pytest.mark.contract("CAP-DLV-adaptive-development#planned-direction-documents")

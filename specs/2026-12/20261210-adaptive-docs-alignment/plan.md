@@ -26,7 +26,10 @@ Bundle text and its tests only; no code, command or dependency change.
   - "Formal responsibility and maintenance" keeps the adaptive facts (assessment against the retained source
     identity, results to the Host's context map, invalidation on source change, no implicit Unit, SDD history
     preserved) and replaces the restated procedures with pointers to `living-spec-writing`, the role instructions
-    and `decision-writing`, plus the role-document supersession sentence (AC-01, AC-02).
+    and `decision-writing`, plus the role-document supersession sentence (AC-01, AC-02). It keeps the three support
+    facts no docs owner states (regenerate only changed artifacts, inspect other users of shared support, retirement
+    provenance), which the SDD `spec-sync` formal-documents reference also states; moving them into a docs
+    instruction is outside this unit (non-goal 2).
 - `skills/adaptive-dev/roles/documenter.md` step 1 routes the opt-out to documents.md item 1 (AC-06).
 - `AGENTS.md` adds `uv run devkit docs list --file <path>` to the entrypoints clause (AC-05); the flag exists
   (`devkit docs list --help`).
