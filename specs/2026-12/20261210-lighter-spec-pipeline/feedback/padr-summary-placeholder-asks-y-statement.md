@@ -8,7 +8,7 @@ target: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/ref
 origin: agent
 severity: workaround
 recurring: true
-status: open
+status: resolved
 created_at: 2026-12-10
 ---
 
@@ -40,3 +40,11 @@ Category note: a guidance placeholder contradicts a command's input limit.
 ## Evidence
 
 - `planning.md` line 18: "`--summary \"<Y-statement>\"`".
+
+## Disposition
+
+- **Disposition (resolved)**: session change to
+  `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/planning.md` step 2: the
+  `--summary` placeholder now asks for a compact Y-statement of at most 300 characters, matching
+  `decision-writing`; the decision template already uses that compact form. Verified
+  by review and `devkit rules check`.
