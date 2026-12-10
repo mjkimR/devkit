@@ -3,7 +3,7 @@
 The devkit document system for AI coding agents, built on [devkit](../../README.md). One Python package ships:
 
 - the document model: kinds, IDs, frontmatter, references, aliases, namespaces and the document index;
-- the `devkit docs` command group (`devkit.commands`): `resolve`, `refs`, `list`, `search`, `evidence`, `show` and `area`;
+- the `devkit docs` command group (`devkit.commands`): `resolve`, `refs`, `list`, `search`, `evidence`, `show` and `remarks`;
   `resolve` and `refs` also take a capability rule ID `<CAP ID>#<slug>`, `refs <ID> --supersedes` lists a decision's
   supersession pairs with their replaced scope, `evidence` reports per rule the collected
   tests marked `@pytest.mark.contract("<CAP ID>#<slug>")`, merged with the tests of the declared evidence sources
