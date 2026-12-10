@@ -10,9 +10,10 @@ adds the spec delivery rules.
 For `[WAITING: human gate:<gate>]`, reuse an explicit authorization that covers this exact decision; otherwise ask
 once. Record only the authority actually given:
 
-- `plan-accept`: after the Host presents the findings and effects and receives the user's decision,
-  `devkit spec proposal accept-plan <slug> --by user --mode accept_only|accept_and_handoff [--effort low|medium|high]` (`--effort` is required with `accept_and_handoff`). `proposal-handoff` can share
-  the conversation; each policy stays independent.
+- `plan-accept` and `proposal-handoff`: pass them only through `devkit spec proposal accept-plan` and
+  `devkit spec proposal handoff`, in the acceptance, landing and handoff sequence of
+  [spec-review-proposal](../../spec-review-proposal/SKILL.md). Both can share the conversation; each policy stays
+  independent.
 - A decline: `devkit workflow answer --unit <dir> --request gate:<gate> --action decline --by user --note "<decision>"`.
 - `dev-integration`: present the verified report and effects, obtain conversational approval, then run
   `devkit integration integrate` ([policy](../../spec/references/completion.md#policy)).

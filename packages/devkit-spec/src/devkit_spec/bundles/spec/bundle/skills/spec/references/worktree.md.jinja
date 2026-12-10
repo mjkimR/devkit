@@ -12,7 +12,7 @@ writer coordination and result acceptance; direct mode follows this procedure.
 ## 1. Start (in `<base>`, before any bundle or edit)
 
 - `proposal` Planning: `devkit worktree start plan-<slug>` and the printed `cd`; the proposal bundle is the unit.
-- `proposal` Development: present the accepted proposal and its worktree/setup effects, obtain conversational approval under `ask`, then run `devkit spec proposal handoff <slug> --effort low|medium|high` from the retained base. Under `auto`, the command reads `proposal-handoff` from the base and uses the declared `dev_effort`.
+- `proposal` Development: run `devkit spec proposal handoff <slug> --effort low|medium|high` from the retained base at the step the [acceptance sequence](../../spec-review-proposal/SKILL.md) names. Under `auto`, the command reads `proposal-handoff` from the base and uses the declared `dev_effort`.
   - The handoff commits its own transaction (`commit=`); continue in the returned worktree path at the selected effort, run the post-handoff link check, commit its fixes there as a later commit before a worker starts, then `devkit workflow next --unit <dir>`.
   - On a partial result, inspect `devkit worktree status` and keep the created worktree for recovery. On `SPEC_HANDOFF_COMMIT_REFUSED` the writes stay staged in that worktree: fix the cause its `[DETAIL]` shows and commit there; a rerun refuses the dirty worktree.
 - `spec` depth: `devkit worktree start dev-<slug>`, the printed `cd`, then `devkit spec new <slug>` (`--task-kind bugfix` for a defect); commit the agreed scope.

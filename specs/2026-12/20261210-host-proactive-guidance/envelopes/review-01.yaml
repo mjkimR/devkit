@@ -1,0 +1,50 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T00:27:22.743525Z'
+status: completed
+summary: 'REVISE: one P2 (direct-mode records sentence too wide), four P3; AC-01..AC-07 otherwise met, unique passage facts preserved'
+findings:
+- issue: The direct-mode sentence in worker-records.md section 1 ('keep only ... write no other record a delegated worker returns') is wider than D6 and contradicts section 3 (resolution) and the final-report and reconcile-check records.
+  evidence: skills/spec/references/worker-records.md:11 vs :76-81; skills/spec/references/envelope.md:44-50; subagents/development-worker.md:43
+  failure_condition: A direct-mode Host that fixes its own recorded problem writes no resolution and stays BLOCKED.
+  suggested_action: Narrow the sentence to D6 and align the AC-06 wording.
+  resolution: open
+  severity: P2
+- issue: 'Handoff after a Backlog direct acceptance has no clean home: step 6 conditions every handoff on the step 5 landing checks.'
+  evidence: skills/spec/references/worktree.md.jinja:15; skills/spec-review-proposal/SKILL.md:8,17-18
+  failure_condition: A Host handing off an accept --direct proposal looks for landing checks that do not apply or misses presentation and approval.
+  suggested_action: State the already-accepted-base branch, direct acceptance included, without the landing condition.
+  resolution: open
+  severity: P3
+- issue: D3 says the final change report shows Host answers under plan-accept auto, but envelope.md names only Development questions.
+  evidence: spec.md D3; skills/spec/references/envelope.md:53
+  failure_condition: 'A Planning question answered by: host under plan-accept auto is shown to the user nowhere.'
+  suggested_action: Extend envelope.md section 2 to the Planning questions when plan-accept passed under auto.
+  resolution: open
+  severity: P3
+- issue: CAP-DLV-human-interaction section 2 choose row lacks the Host-answer clause the blueprint names.
+  evidence: target-docs.md section 1; docs/capabilities/delivery/CAP-DLV-human-interaction.md:24
+  failure_condition: A reader of the table alone sees only the person answering a question.
+  suggested_action: 'Add the by: host clause to the Question cell.'
+  resolution: open
+  severity: P3
+- issue: Unedited spec-next/SKILL.md:35 and the planning-worker description still describe the old sequence and user-only questions (outside Non-Goal 4 scope).
+  evidence: skills/spec-next/SKILL.md:35; subagents/planning-worker.md:4
+  failure_condition: A Host starting from spec-next follows a sequence differing from the owner.
+  suggested_action: Follow-up outside this unit.
+  resolution: open
+  severity: P3
+assumptions:
+- 'route: native nested reviewer subagent (Host -> worker -> code-reviewer)'
+unverified_areas:
+- word counts not recounted
+checks:
+  tests: 'PASS 33 passed (rerun: test_host_proactive_guidance, test_git_operator)'
+  rules: PASS errors=0
+  suite: SKIP not rerun; caller reports PASS 664 and test-affected 1994 at a366a2b35f1317f091eab631e74ddcdd0b7e984c
+diff_scope:
+  base: 11cc5e0bcb816141b55e424365581fbbbc772acb
+  head: a366a2b35f1317f091eab631e74ddcdd0b7e984c
+activity_effort: medium

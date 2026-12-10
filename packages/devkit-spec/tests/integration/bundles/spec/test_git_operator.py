@@ -185,10 +185,11 @@ def test_planning_acceptance_is_the_hosts_composed_command_and_no_operator_job()
 # SPEC-git-operator-planning-completion-route AC-02
 def test_acceptance_skills_name_the_host_run_command_and_the_post_commit_recovery() -> None:
     orchestrate = raw("skills/spec-orchestrate/SKILL.md")
-    assert_rule(orchestrate, "4. **Accept** Planning", "yourself", COMPOSED_ACCEPT, "no redundant integration job")
+    assert_rule(orchestrate, "4. **Accept** Planning", "spec-review-proposal", "yourself")
     review = raw("skills/spec-review-proposal/SKILL.md")
     for tokens in (
-        ("4. When readiness holds", "the Host runs", COMPOSED_ACCEPT, "itself"),
+        ("4. When readiness holds", "the Host runs", COMPOSED_ACCEPT, "itself", "no `git-operator` job"),
+        ("5. Land", "fresh processes", "steps 6-9 of the `spec-integrate` skill"),
         ("refusal in preparation leaves nothing written",),
         ("refusal after the acceptance commit", "`needs_recovery`", "`completed_steps`", "accepted, unmerged"),
         ("prepare the source on that branch", "only then rerun the same command"),

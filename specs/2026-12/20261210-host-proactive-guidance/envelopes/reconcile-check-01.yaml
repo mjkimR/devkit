@@ -1,0 +1,15 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T00:28:58.315461Z'
+status: completed
+summary: 'Self-verified reconcile at medium: all four targets reflect the blueprint''s non-rule edits, no rule changed, owners unchanged; skip of reconcile-reviewer per effort policy'
+findings: []
+assumptions:
+- 'reviewer skip: every affected contract is identified (the four targets plus unchanged CAP-DLV-proposal-acceptance, CAP-DLV-delivery-workflows, CAP-DLV-proposal-planning, ADR-orchestration-workers), agreement shown per target in reconcile.md, behavior change is in one package (devkit-spec bundle) and the Living Spec reflection does not count as cross-component'
+checks:
+  rules: PASS devkit rules check errors=0
+diff_scope:
+  base: 11cc5e0bcb816141b55e424365581fbbbc772acb
+  head: f2d0d6be0f7c405e451648dd42f0849947726707

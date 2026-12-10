@@ -8,6 +8,8 @@ One run leaves one `worker` envelope holding its questions and its problem; anot
 
 Every run ends with exactly one, whether it completed, waits for answers or stopped on a problem. A worker writes its own; in `direct` mode you write it when you stop for the user or end the activity. A pause without a question or problem records `completed` with the pending step in its summary.
 
+In `direct` mode this is your one `worker` envelope per run, with no exemption and no second one. Write an `answer` envelope only for a recorded question (§2), never for direction that answers none.
+
 ```bash
 devkit workflow envelope worker --unit <dir> --stage <stage> --summary "<what this run did>" \
   --effort <low|medium|high> --check tests="PASS 14/14" --head <last work commit>
@@ -21,7 +23,7 @@ devkit workflow envelope worker --unit <dir> --stage <stage> --summary "<what th
   nonempty single-line reason without parentheses, nonempty AC ID list owned by that task. Commit
   `(scope extension: <reason>)` on the owning `_Boundary:` with the first source change, then mirror it in this sole
   final/emergency record.
-- **Questions**: add `--questions-file -`, a YAML list of `id`, `title`, `prompt`, `context` (what the answer decides and why it matters now, for a reader who has not seen the work), `options` (`{id, description, recommended}`, one recommended) and `allow_note`. An option that depends on a condition also states what holds when it does not.
+- **Questions**: add `--questions-file -`, a YAML list of `id`, `title`, `prompt`, `context` (briefly, what the answer decides and what it rests on, for the Host that answers or restates it; the question request's `context` field), `options` (`{id, description, recommended}`, one recommended) and `allow_note`. An option that depends on a condition also states what holds when it does not.
 - **Problem**: add `--problem "<cause>" --tried "<attempt>" --recovery "<recommended recovery>"`; `--status needs_input` when only the user can decide. A problem breaks the agreed goal, scope or contract or cannot be solved; a choice you can make, or waiting for answers, is not one.
 - **Emergency commit**: when safe staging is possible, a run that stops on a problem commits its admitted unfinished work with the envelope. Only this commit may use `git commit --no-verify`, and only on ordinary commit-gate refusal of the unfinished files, never for sandbox or approval denial; name each skipped check in `--tried`.
 - On any refused or unavailable approval, on every host, stop that operation and preserve the state; never reroute through another tool, path, process, broader request or setting.
@@ -46,7 +48,9 @@ devkit workflow envelope worker --unit <dir> --stage <stage> --summary "<what th
 
 Unanswered questions hold the gates from the run's stage on and the handoff until an `answer` envelope answers them; `devkit workflow answer` does not.
 
-- Ask the user all questions in one round, with options and the recommendation.
+- As Host, answer a delegated worker's question yourself (`by: host`) when the authority you hold settles it: in Planning, the proposal's stated drivers or the user's settled decisions rank its options; in Development, the answer stays inside the agreed goal, scope, contract and acceptance criteria.
+- Put to the user every other question: one that changes goal, scope, contract or acceptance criteria, a `Direction tradeoff:` question, one carrying a `challenger` `Decision needed:` finding, an approval-boundary decision, and a choice that needs the user's preference or knowledge the records do not hold. When in doubt, ask.
+- Ask the user all their questions in one round, with options and the recommendation. The recording run writes your answers in the same `answer` envelope as the user's.
 - The run that processes the answers records them first in a commit of its own, then folds the decisions into the documents in a separate commit. In `orchestrated` mode the new worker writes the record from your rewritten answers; in `direct` mode you write it:
 
 ```bash

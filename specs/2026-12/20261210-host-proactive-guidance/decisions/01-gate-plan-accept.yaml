@@ -1,0 +1,8 @@
+request: gate:plan-accept
+kind: approve
+action: accept
+workflow: sdd-spec-feature
+stage: direction-handoff
+note: PROP-host-proactive-guidance
+by: user
+at: '2026-12-10T00:14:08.008126Z'

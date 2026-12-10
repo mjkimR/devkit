@@ -1,6 +1,6 @@
 # Planning turn 1 evidence (HEAD d628014c4)
 
-Recorded from `envelopes/scout-01.yaml` and `envelopes/scout-02.yaml`. `B` = `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle`.
+Recorded from historical Git `086c6f856b5512ead64c1ec40c0c007fcf9a8cde:docs/proposals/PROP-host-proactive-guidance/envelopes/scout-01.yaml` and historical Git `086c6f856b5512ead64c1ec40c0c007fcf9a8cde:docs/proposals/PROP-host-proactive-guidance/envelopes/scout-02.yaml`. `B` = `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle`.
 
 ## 1. Accept, land and handoff restatements (item d)
 
