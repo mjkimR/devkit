@@ -1,0 +1,25 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T07:17:38.280481Z'
+status: completed
+summary: 'Development turn to the final change report: one-wave graph of six parallel implementer leaves (T-01 devkit/harness, T-02 guidance block, T-03 spec, T-04 docs, T-05 maintenance sweep, T-06 starter/app-uiux-improve), green; three-lens code review (5 P2, 6 P3) fixed or waived; Living Spec reflected and reconciled (reconcile-reviewer, 1 P3 fixed); 3 feedback records. Sync outputs (sync output): AGENTS.md, .devkit/installation.json. get-context devkit 2021 -> 1319 bytes; root guidance block 1142 -> 1044 bytes.'
+findings: []
+checks:
+  sync_start: PASS exit=0
+  lint: PASS just lint-check
+  types: PASS just check
+  tests: PASS just test-affected 5165 passed 1 skipped
+  rules: PASS devkit rules check
+  sync: PASS devkit sync --check
+diff_scope:
+  base: ''
+  head: 9f9f06450cb2db67510e7106e695db8afbb41e1d
+scope_extensions:
+- path: guides/install/new-repository.md
+  task: 1
+  reason: user guide passage restates which skills the base installation projects, which the devkit content-snapshot playbook changes
+  requirements:
+  - AC-01
+activity_effort: medium
