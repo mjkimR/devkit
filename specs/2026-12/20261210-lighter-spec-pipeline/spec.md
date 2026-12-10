@@ -4,12 +4,10 @@ title: Relax spec pipeline constraints
 summary: Relax spec-pipeline guidance and checks that constrain work without protecting an invariant, and commit workflow records once per actor turn, keeping every stage, gate and Hard Invariant.
 status: planned
 created: 2026-12-10
-related_capabilities: []
-related_usecases: []
+related_capabilities: [CAP-DLV-delivery-workflows, CAP-DLV-proposal-planning, CAP-DLV-project-policy, CAP-DLV-delivery-roles, CAP-HARN-agent-guidance, CAP-GOV-spec-rules]
+related_usecases: [UC-drive-development-to-integration]
 workflow: sdd-spec-feature
 ---
-<!-- devkit:skeleton -->
-
 # [SPEC-lighter-spec-pipeline] Relax spec pipeline constraints
 
 ## 1. Problem Statement & Motivation
@@ -18,42 +16,158 @@ Handed off from proposal PROP-lighter-spec-pipeline on 2026-12-10.
 - **Preserved Materials**: `docs/materials/2026-12/20261210-lighter-spec-pipeline`
 - Target Docs Blueprint: `PROP-lighter-spec-pipeline-target` (Living Spec targets for this plan and reconcile.md)
 
-### 1. Background & Hypothesis
-
-The user's interest is the guidance and checks that constrain work without protecting an invariant: reads, waits,
-records and severities that cost every run. Planning verified each candidate against the repository
-(historical Git `f1ccad2e935cf0e18bfb82792f3a77cf93478a39:docs/proposals/PROP-lighter-spec-pipeline/envelopes/scout-04.yaml` to `scout-06.yaml`) and kept those whose relaxation leaves every stage, gate and Hard
-Invariant in place. The commit cadence (B) stays as one item; its evidence (`docs/materials/2026-12/20261210-lighter-spec-pipeline/20261210-lighter-spec-pipeline-evidence.md`):
-over 286 Units the median is 7 record-only commits against 2 code commits, and 4,117 of 5,843 non-merge commits
-(70.5%) touch only records, mostly manual commits at each stage boundary.
+The spec pipeline carries guidance and checks that constrain work without protecting an invariant: reads, waits,
+records and severities that cost every run. Planning verified each candidate against the repository (historical Git
+`f1ccad2e935cf0e18bfb82792f3a77cf93478a39:docs/proposals/PROP-lighter-spec-pipeline/envelopes/scout-04.yaml` to
+`scout-06.yaml`) and kept those whose relaxation leaves every stage, gate and Hard Invariant in place. The commit
+cadence (B) is the largest item; its evidence
+(`docs/materials/2026-12/20261210-lighter-spec-pipeline/20261210-lighter-spec-pipeline-evidence.md`): over 286 Units
+the median is 7 record-only commits against 2 code commits, and 4,117 of 5,843 non-merge commits (70.5%) touch only
+records, mostly manual commits at each stage boundary.
 
 Hypothesis: removing these constraints shortens Planning and Development runs and their record churn without
-weakening `ARCH-04-2-delivery-policy` §1.3 and §5 or `CAP-DLV-delivery-workflows` Rules 9, 12 and 15.
+weakening `ARCH-04-2-delivery-policy` sections 1.3 and 5 or `CAP-DLV-delivery-workflows` Rules 9, 12 and 15.
+
+The decisions are `ADR-record-commits-per-actor-turn`, `ADR-moonshot-by-judgment` and
+`ADR-read-only-playbook-offer-non-blocking`; the use case whose steps change is `UC-drive-development-to-integration`.
 
 ## 2. User Stories
 
-- **US-1**: As a developer/agent, I want to implement Relax spec pipeline constraints so that system capabilities are extended.
+- **US-1**: As an executor agent, I want to commit my records once per actor turn at the points another actor reads
+  them, so that a Unit carries fewer record-only commits without any record going unread or lost to review.
+- **US-2**: As a Planning runner, I want to skip a feedback envelope, a moonshot call and a size estimate when they
+  add nothing to the run, so that Planning spends its effort on the direction.
+- **US-3**: As a Development worker, I want reconcile closure, low-effort reconcile, deferred-work citation and the
+  completion read stated once and where I need them, so that I repeat no closed finding and read no guide early.
+- **US-4**: As a user, I want a read-only playbook candidate named without stopping the task, so that only a writing
+  procedure waits for my answer.
+- **US-5**: As a spec author, I want `devkit rules fix` to rewrite a non-canonical `reconcile.md` target path, so that
+  a path-form mistake needs no hand edit.
 
 ## 3. Non-Goals
 
-1. **Scope Excluded**: <what this change will not do>
+1. **Scope Excluded**: session-depth changes (part A and its routing guidance), size-dependent review, removing a
+   stage, gate or check, porting the adaptive kernel and shrinking guidance size.
+2. **Scope Excluded**: the Planning-dropped items 5, 8, 12a, 12b and 12d (section 6); `RULE-task-coverage`,
+   `RULE-spec-lifecycle` and `RULE-reconcile-contract` keep severity `error`.
+3. **Scope Excluded**: a CLI change for commits; `devkit workflow envelope commit` and `ADR-explicit-envelope-commits`
+   stay as they are.
+4. **Scope Excluded**: items the user holds or that are separate bugfixes: a worker continuing on `sync --check`
+   drift, narrowing `[planned]`-marker inspection, draft pickup relaxation, `sync --check` under
+   `GIT_LITERAL_PATHSPECS` and the wave commit refused by the repository-wide gate ordering.
 
 ## 4. Acceptance Criteria & Behavioral Contracts
 
-### [AC-01] <scenario>
-- **Given** <precondition>
-- **When** <action>
-- **Then** <expected result>
+### [AC-01] Records are committed per actor turn (B)
+- **Given** `CAP-DLV-delivery-workflows`, the `sdd-spec-feature` and `sdd-spec-bugfix` workflows, the
+  `development-worker` and `planning-worker` contracts and the `spec` skill's `references/worker-records.md` and
+  `references/envelope.md`
+- **When** `uv run devkit docs show 'CAP-DLV-delivery-workflows#record-commits-per-actor-turn'` runs and the guidance
+  is read
+- **Then** the rule exists with the `target-docs.md` draft text and no `[planned]` marker, the rule
+  `#stage-commits-and-record-only-opt-in` no longer exists and no document, test or bundle asset cites it, no guidance
+  tells an executor to commit at every stage boundary, every kept commit point (code before review, reproduction test
+  before fix, `answer` before fold, `resolution` with fix, wave handoff with source, after each independent reviewer
+  return, the combined commits) is stated, and `CAP-DLV-delivery-roles` and `UC-drive-development-to-integration`
+  say "commits its records per actor turn"
 
-## 5. Carried Proposal Notes
+### [AC-02] A later Planning run with no observation needs no feedback envelope (item 1)
+- **Given** `CAP-DLV-delivery-workflows`, `CAP-DLV-project-policy`, the `spec-feedback` `references/sweep.md`, the
+  `sdd-proposal` workflow and the `spec` skill's `references/planning.md`
+- **When** they are read
+- **Then** each states that a Planning run writes a `feedback` envelope on its first return and whenever the sweep
+  records an observation or incomplete coverage, and that a later enabled sweep with no observation records
+  `swept=PASS recorded=0` on its `worker` envelope; the stage-off, requested-only and FAIL sentences are unchanged
 
-Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+### [AC-03] A closing reconcile check repeats only findings still open or waived (item 2)
+- **Given** `CAP-DLV-delivery-workflows#activity-effort-sets-the-review-never-the-floor` and the `spec` skill's
+  `references/review-loop.md`, `references/envelope.md` and `references/completion.md`
+- **When** they are read
+- **Then** a closing `reconcile-check` repeats each earlier finding still open or waived (waived ones with a reason)
+  and cites the earlier record for a resolved one; the effort floor and the reviewers per effort are unchanged
 
-### 2. Technical Spike Questions
+### [AC-04] Low-effort reconcile is recorded as a reconcile-check envelope (item 3)
+- **Given** the `spec` skill's `references/effort.md`
+- **When** its Unit-path `low` reconcile cell is read
+- **Then** it reads "self-checked reconcile, recorded as a `reconcile-check` envelope"
 
-All answered by Planning and the user (`answer-01` to `answer-03`); see the items in section 3 and the scout envelopes.
+### [AC-05] Intake asks for no size estimate and XL triggers no split screen (item 4)
+- **Given** `CAP-DLV-proposal-planning#backlog-changes-only-a-draft-not-in-planning`, the `spec` skill and its
+  `references/backlog.md` and the `spec-next` `references/next-work.md`
+- **When** they are read
+- **Then** intake asks for no `size` estimate (it keeps `planning_effort`), the split proposal is triggered by mixed
+  task kinds or separable goals and never by an `XL` label, and `size` decides no split and no eligibility
 
-### 3. Proposed Design & Impact
+### [AC-06] Moonshot runs by judgment and keeps no counter line (item 6)
+- **Given** `CAP-DLV-proposal-planning`, the `spec` skill's `references/planning.md`, the `planning-worker` contract
+  and the `spec-delegate` skill
+- **When** `uv run devkit docs show 'CAP-DLV-proposal-planning#moonshot-by-judgment'` and
+  `'CAP-DLV-proposal-planning#moonshot-material'` run and the guidance is read
+- **Then** both rules exist with the drafted text, the rules `#moonshot-in-planning` and `#moonshot-record` no
+  longer exist and no Living Spec document, test or bundle asset cites them, `moonshot` is spawned when the direction
+  is open by judgment or on request, and no guidance asks for the `divergences <n>, raised <m>, adopted <k>` line
+
+### [AC-07] The completion guide is read when approaching review or completion (item 7)
+- **Given** the spec bundle's `AGENTS.md` guidance fragment and its projected constitution
+- **When** "Classification and Authority" is read
+- **Then** `devkit spec policy` stays before classification, gate and Git decisions, and `references/completion.md` is
+  read when approaching review or completion
+
+### [AC-08] A read-only playbook candidate does not hold intake (item 9)
+- **Given** `CAP-HARN-agent-guidance` and the `spec` skill's intake steps
+- **When** `uv run devkit docs show 'CAP-HARN-agent-guidance#playbooks-offered-at-intake-writing-ones-wait'` runs
+  and the intake steps are read
+- **Then** a candidate whose description states it is read-only is named with the classification statement and the
+  task continues, every other candidate ends the reply with the offer and waits, and the replaced rule
+  `#playbooks-offered-at-intake-run-on-confirmation` no longer exists or is cited
+
+### [AC-09] Deferred work is cited with a resolved ID (item 10)
+- **Given** the `spec` skill's `references/completion.md` "Deferred Work"
+- **When** it is read
+- **Then** the citing step names the destination by full ID confirmed with `devkit docs resolve <ID>` and no separate
+  destination-check step remains
+
+### [AC-10] Feedback questions are limited to deliverable-changing guesses (item 11)
+- **Given** the `spec-feedback` skill and its `references/template.md`
+- **When** they are read
+- **Then** the `question` kind covers only a guess that changes a deliverable, the per-observation "Feedback recorded"
+  echo line is gone and the pinned "Feedback exists" line stays
+
+### [AC-11] `devkit rules fix` rewrites a non-canonical reconcile target path (item 12c)
+- **Given** a Unit whose `reconcile.md` lists `targets[].file` as `./docs/a.md` (a safe but non-canonical path)
+- **When** `devkit rules check` runs, then `devkit rules fix` and `devkit rules check` again
+- **Then** the first check reports the `RULE-reconcile-contract` canonical-form error marked fixable, the fix rewrites
+  the entry to `docs/a.md`, and the second check reports no `RULE-reconcile-contract` violation; when `docs/a.md` is
+  already listed, the fix leaves the entry and the error stays; `CAP-GOV-spec-rules` section 3.10 states the fix
+
+### [AC-12] Hard Invariants and kept severities hold
+- **Given** the change applied
+- **When** the Living Spec and the rule registry are compared with the base
+- **Then** `ARCH-04-2-delivery-policy` sections 1.3 and 5 and `CAP-DLV-delivery-workflows` Rules 9 and 12 are
+  unchanged in text, Rule 15 changes only by the AC-03 closure sentence, `RULE-task-coverage`,
+  `RULE-spec-lifecycle` and `RULE-reconcile-contract` stay `error`, and `uv run devkit rules check` and
+  `uv run devkit sync --check` exit 0
+
+### [AC-13] The superseded ADRs point at their successors
+- **Given** `ADR-delivery-classification`, `ADR-brief-only-moonshot-subagent`, `ADR-decision-ledger` and
+  `ADR-explicit-envelope-commits`
+- **When** they are read
+- **Then** the first three carry a "Superseded in part by" pointer to `ADR-record-commits-per-actor-turn`,
+  `ADR-moonshot-by-judgment` and `ADR-read-only-playbook-offer-non-blocking`, and `ADR-explicit-envelope-commits`
+  keeps its decision with its Context no longer assuming a commit at every stage boundary
+
+## 5. Assumptions
+
+- The replaced rules take the new names `target-docs.md` drafts, so their IDs change and every citation is repaired
+  in the same change; completed specs are history and keep their old citations.
+- The open feedback `FB-padr-summary-placeholder-asks-y-statement` is not in the agreed scope and stays open.
+
+## 6. Carried Proposal Notes
+
+The Planning design and decisions the acceptance criteria above restate; `target-docs.md` holds the exact Living Spec
+wording. They are not contracts beyond section 4.
+
+### Proposed Design & Impact
 
 #### Design
 
@@ -143,11 +257,3 @@ Living Spec: the four capability documents in `target-docs.md`, three PADRs. Bun
 
 `L`: wave 1 writes the PADRs and capability edits; wave 2 the bundle guidance, the rule fix and their tests as
 parallel leaves by file.
-
-### 4. Lifecycle & Retirement Criteria
-
-- On Acceptance: recorded with `devkit spec proposal accept-plan` after Planning; handed off to a spec bundle on
-  `dev-lighter-spec-pipeline`; the proposal is deleted there and its decisions become ADRs.
-- On Rejection: one base commit deletes the proposal with the user's decision and reason, keeping any research; then
-  `devkit worktree finish plan-lighter-spec-pipeline --discard` deletes the Planning branch unmerged.
-

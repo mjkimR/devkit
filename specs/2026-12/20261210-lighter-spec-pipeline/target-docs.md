@@ -20,8 +20,8 @@ targets:
 
 # [Blueprint] PROP-lighter-spec-pipeline: Target Living Spec Structure
 
-The Planning decisions of `proposal.md` section 3 settle the design, with the user's answers in
-historical Git `f1ccad2e935cf0e18bfb82792f3a77cf93478a39:docs/proposals/PROP-lighter-spec-pipeline/envelopes/answer-01.yaml` to `answer-03.yaml` and the re-scope folded. Items carry the numbers of `proposal.md` section 3.
+The Planning decisions carried in section 5 of `spec.md` settle the design, with the user's answers in
+historical Git `f1ccad2e935cf0e18bfb82792f3a77cf93478a39:docs/proposals/PROP-lighter-spec-pipeline/envelopes/answer-01.yaml` to `answer-03.yaml` and the re-scope folded. Items carry the numbers of that section's Design list.
 Line numbers are at HEAD `ee26e42ae`. A replaced rule's citations are repaired in the same change.
 
 ## 1. System Capabilities Plan (docs/capabilities/)

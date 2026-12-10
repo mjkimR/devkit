@@ -12,7 +12,7 @@ created_at: 2026-12-10
 
 ## 1. Context & Problem Statement
 
-`ADR-decision-ledger` (selected in `ADR-decision-ledger`: "Discover at intake, confirm first") and
+`ADR-decision-ledger` (its selected option "Discover at intake, confirm first") and
 `CAP-HARN-agent-guidance#playbooks-offered-at-intake-run-on-confirmation` end every intake reply that carries a
 playbook candidate with the offer and wait for the answer before a Unit, branch or edit is created. A read-only
 candidate (a report or an inspection) changes nothing, yet stops the task until the user answers.
