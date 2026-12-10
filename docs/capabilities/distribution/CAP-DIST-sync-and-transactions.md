@@ -654,7 +654,9 @@ first, so a shared explicit `[bundles.response-style.variables] language = "auto
 shape is accepted and never read: no reader sees it, it is absent from the effective configuration and its
 `sources`, and it changes no exit code. `devkit config show`, `devkit status` (and `status --bundles`) and
 `devkit sync` each report one `CONFIG_TABLE_DEPRECATED` notice per present table per file, `.devkit/config.toml`
-first, naming the table and targeting the file; its fix is to remove the table. devkit never rewrites the file. A
+first and each file's tables in the order `maintenance`, `shared`, right after the command's
+presentation-language notices (in `status --bundles`, after its unusable-package notices), naming the table and
+targeting the file; its fix is to remove the table. devkit never rewrites the file. A
 `[maintenance]` table in `.devkit/config.local.toml` stays `CONFIG_LOCAL_KEY_FORBIDDEN`. Neither table appears in the
 commented template or the template addition, and no `devkit.config_tables` entry point is looked up for them.
 

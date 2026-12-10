@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-cli-prune-dist
-status: pending
+status: resolved
 targets:
   - file: README.md
     resolution: modified
@@ -165,6 +165,10 @@ retired documents' dead entrypoints were removed by hand with the move; `CAP-HOS
 Links to the deleted references remain only in completed specs under `specs/`, history the change does not rewrite.
 
 ## Edits outside this unit's scope
+
+- `packages/devkit/README.md` no longer names `devkit rules context`: the Development payload assigned this
+  unit the whole README and directed the removal because a sibling unit removes that command (rules feature, outside
+  this scope); until that unit lands, the command ships without its README sentence.
 
 - `ADR-opt-in-maintenance-history` Confirmation names the renamed test path; it is a superseded decision body and
   stays as written.
