@@ -4,7 +4,7 @@ title: Deduplicate bundle guidance across bundles
 summary: Give each restated rule in the spec, docs, devkit, harness, starter, app-uiux-improve and maintenance bundles one owner, move rarely needed always-loaded instructions out of per-context cost, shorten the generated guidance block and drop repository-specific examples from shipped text.
 status: in-progress
 created: 2026-12-10
-related_capabilities: [CAP-HARN-agent-guidance, CAP-DLV-uiux-improvement]
+related_capabilities: [CAP-DIST-workspace-ownership, CAP-HARN-agent-guidance, CAP-DLV-uiux-improvement]
 related_usecases: []
 workflow: sdd-spec-feature
 ---
@@ -52,8 +52,8 @@ rule twice. Some shipped text also names this repository's own commands or an op
 - **Given** a project with installed bundles
 - **When** `devkit sync` renders the root `AGENTS.md` block
 - **Then** one line covers `.devkit/managed/`, projected agent files and the markers, the bundle line names the bundles
-  that need `get-context` without repeating every installed bundle, and `CAP-HARN-agent-guidance` describes the
-  rendered lines.
+  that need `get-context` without repeating every installed bundle, and `CAP-DIST-workspace-ownership` and
+  `ARCH-08-2-resource-taxonomy`, which own the block's content, describe the rendered lines.
 
 ### [AC-03] Spec bundle rules have one owner each
 - **Given** the spec bundle after this change

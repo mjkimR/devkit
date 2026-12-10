@@ -70,7 +70,7 @@ specs/<YYYY-MM>/<YYYYMMDD>-<slug>/envelopes/<kind>-<NN>.yaml
 docs/proposals/PROP-<slug>/envelopes/<kind>-<NN>.yaml
 ```
 
-- `kind` is the record kind a role, this reference or a workflow check names; `devkit workflow envelope --help` lists the kinds with their own command, and `new --kind` writes the rest. `NN` is a per-kind sequence: the highest is current, and every write takes the next number.
+- `kind` is `scout | challenger | review | reverify | reconcile-check | worker | answer | resolution | final-report`, or a kind a workflow check names (`red`, `green`, `feedback`); `devkit workflow envelope --help` lists the kinds with their own command, and `new --kind` writes the rest. `NN` is a per-kind sequence: the highest is current, and every write takes the next number.
 - `review-NN` and `challenger-NN` record a round as found (every finding `open`); a `reverify-NN` closes it with `resolution: resolved | waived` per finding (a waiver states its reason). The latest round of each kind, or the reverify closing it, decides; a `challenger` reverify never counts for the review state.
 - Close reconcile findings with a new full `reconcile-check`, repeating each finding's `resolved` or `waived`
   outcome and waiver reason; use the example in [review loop](review-loop.md#reconcile-finding-closure).

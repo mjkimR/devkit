@@ -1257,7 +1257,7 @@
     },
     ".agents/skills/spec-delegate/references/hosts.md": {
       "mode": 420,
-      "sha256": "9f99123b235cfe862a4786a37134451ba448f3afb0cef12c3716f278706b64ae"
+      "sha256": "a93a66c1f8daf002908762f18c8786d58503963bbc7edd8d4164d5734624c9d4"
     },
     ".agents/skills/spec-delegate/references/payload.md": {
       "mode": 420,
@@ -1289,7 +1289,7 @@
     },
     ".agents/skills/spec-integrate/SKILL.md": {
       "mode": 420,
-      "sha256": "a936d59ba97941cc79cb6dd6912ef5d26a80081c8ead1df2d161e473ee2aef45"
+      "sha256": "1c70d8a02045b96051eccc6ad3210dd98c1b49354b100950d3c8c99cfbebb417"
     },
     ".agents/skills/spec-integrate/references/recovery.md": {
       "mode": 420,
@@ -1437,7 +1437,7 @@
     },
     ".agents/skills/spec/references/envelope.md": {
       "mode": 420,
-      "sha256": "84ad321d4e6c19162875bb2c94d7e390d079f5ce2d102acccfb9628ba2b2f9d1"
+      "sha256": "8644035f986680a5cae9ac4added08922df047c8fe4a218aeaa62413f6583db1"
     },
     ".agents/skills/spec/references/feedback-retirement.md": {
       "mode": 420,
@@ -1613,7 +1613,7 @@
     },
     ".claude/skills/spec-delegate/references/hosts.md": {
       "mode": 420,
-      "sha256": "9f99123b235cfe862a4786a37134451ba448f3afb0cef12c3716f278706b64ae"
+      "sha256": "a93a66c1f8daf002908762f18c8786d58503963bbc7edd8d4164d5734624c9d4"
     },
     ".claude/skills/spec-delegate/references/payload.md": {
       "mode": 420,
@@ -1645,7 +1645,7 @@
     },
     ".claude/skills/spec-integrate/SKILL.md": {
       "mode": 420,
-      "sha256": "a936d59ba97941cc79cb6dd6912ef5d26a80081c8ead1df2d161e473ee2aef45"
+      "sha256": "1c70d8a02045b96051eccc6ad3210dd98c1b49354b100950d3c8c99cfbebb417"
     },
     ".claude/skills/spec-integrate/references/recovery.md": {
       "mode": 420,
@@ -1789,7 +1789,7 @@
     },
     ".claude/skills/spec/references/envelope.md": {
       "mode": 420,
-      "sha256": "84ad321d4e6c19162875bb2c94d7e390d079f5ce2d102acccfb9628ba2b2f9d1"
+      "sha256": "8644035f986680a5cae9ac4added08922df047c8fe4a218aeaa62413f6583db1"
     },
     ".claude/skills/spec/references/feedback-retirement.md": {
       "mode": 420,
@@ -2121,7 +2121,7 @@
     },
     ".devkit/managed/devkit/instructions/in-repo-bundle.md": {
       "mode": 420,
-      "sha256": "f5b348361b0e574f6cb70526c864cc644fca95bd37891a3e9ed4217852e1b27b"
+      "sha256": "55c9d719134ad59614afb5161ebd17d71f96f9a1740f7a021b5048484c686cc5"
     },
     ".devkit/managed/devkit/playbooks/content-snapshot/SKILL.md": {
       "mode": 420,
@@ -2393,11 +2393,11 @@
     },
     ".devkit/managed/harness/instructions/harness-assets.md": {
       "mode": 420,
-      "sha256": "499bb28339539680a493735f7e29756ddef915c165e856f2e7e41eb116eeaed4"
+      "sha256": "81c35f391adf51eeb1204f40e7dab7f95ab2adcabfb038756e52d7dca1e7e4e2"
     },
     ".devkit/managed/harness/instructions/harness-consumption.md": {
       "mode": 420,
-      "sha256": "097ea0ce2a9ecc2d3da3439110f5275dfef7509b09749a525235137d8053c68f"
+      "sha256": "243c87bfe16ae05a6591637d18ac9c04e9cfe01aec82a1cf8e9d14b89bdea5bd"
     },
     ".devkit/managed/response-style/bundle.toml": {
       "mode": 420,
@@ -2545,7 +2545,7 @@
     },
     ".devkit/managed/spec/skills/spec-delegate/references/hosts.md": {
       "mode": 420,
-      "sha256": "9f99123b235cfe862a4786a37134451ba448f3afb0cef12c3716f278706b64ae"
+      "sha256": "a93a66c1f8daf002908762f18c8786d58503963bbc7edd8d4164d5734624c9d4"
     },
     ".devkit/managed/spec/skills/spec-delegate/references/payload.md": {
       "mode": 420,
@@ -2577,7 +2577,7 @@
     },
     ".devkit/managed/spec/skills/spec-integrate/SKILL.md": {
       "mode": 420,
-      "sha256": "a936d59ba97941cc79cb6dd6912ef5d26a80081c8ead1df2d161e473ee2aef45"
+      "sha256": "1c70d8a02045b96051eccc6ad3210dd98c1b49354b100950d3c8c99cfbebb417"
     },
     ".devkit/managed/spec/skills/spec-integrate/references/recovery.md": {
       "mode": 420,
@@ -2721,7 +2721,7 @@
     },
     ".devkit/managed/spec/skills/spec/references/envelope.md": {
       "mode": 420,
-      "sha256": "84ad321d4e6c19162875bb2c94d7e390d079f5ce2d102acccfb9628ba2b2f9d1"
+      "sha256": "8644035f986680a5cae9ac4added08922df047c8fe4a218aeaa62413f6583db1"
     },
     ".devkit/managed/spec/skills/spec/references/feedback-retirement.md": {
       "mode": 420,

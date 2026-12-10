@@ -1,12 +1,17 @@
 ---
 name: in-repo-bundle
-description: Read before adding repository-specific rules, skills, playbooks, instructions, subagents, workflows, gates, guidance, documents or hooks, choosing an asset's kind, or deciding where such assets belong.
+description: Read before adding repository-specific rules, skills, playbooks, instructions, subagents, workflows, gates, guidance, documents or hooks, choosing an asset's kind, deciding where such assets belong, or copying a shared content provider into the repository.
 ---
 
 # Repository-owned assets as an in-repository bundle
 
 Ship assets that belong to one repository as a content package inside it,
-installed as a development dependency:
+installed as a development dependency. To copy a shared private content
+provider into the repository instead, or refresh such a copy, offer the
+`devkit/content-snapshot` playbook (`uv run devkit playbook get
+devkit/content-snapshot`) and run it once the user confirms.
+
+The package layout:
 
 ```text
 tools/<repo>-devkit/

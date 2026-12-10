@@ -58,6 +58,8 @@ def test_orchestrate_completion_runs_the_batch_tests_once_finished_units_include
     assert "just test-affected" not in orchestrate
     integrate = raw("skills/spec-integrate/SKILL.md")
     assert_rule(integrate, "8. Run required final project checks", "saved premerge target SHA", "full fallback")
+    assert_rule(integrate, "`<affected-test command> --base <saved-target-sha>`", "each project's own command")
+    assert "just test-affected" not in integrate
     assert_rule(integrate, "9. If setup", "repair the target", "recheck", "automatically roll back")
 
 

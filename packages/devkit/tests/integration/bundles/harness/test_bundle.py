@@ -54,14 +54,13 @@ def test_the_constitution_holds_the_harness_contracts() -> None:
     assert len(constitution.splitlines()) <= 100
 
 
-def test_statements_the_devkit_bundle_owns_are_pointers_here() -> None:
-    # The devkit bundle always ships beside this one and owns the setting template and the in-repository setup.
+def test_harness_keeps_its_own_facts_when_the_devkit_bundle_is_removed() -> None:
+    # The devkit bundle can be removed, so each harness instruction keeps the one fact it needs and points to the
+    # devkit bundle only for the longer setup.
     consumption = (BUNDLE / "instructions/harness-consumption.md").read_text("utf-8")
-    assert "config template" not in consumption
-    assert_rule(consumption, "`devkit` bundle", "`consumption` instruction")
+    assert_rule(consumption, "`uv run devkit config template --print`", "defaults")
     assets = (BUNDLE / "instructions/harness-assets.md").read_text("utf-8")
-    assert "`devkit-dist`" not in assets
-    assert_rule(assets, "in-repository bundle", "`in-repo-bundle` instruction")
+    assert_rule(assets, "depends on `devkit-agt`, not", "`devkit-dist`", "`in-repo-bundle` instruction has the setup")
 
 
 def test_discovery_reports_both_wheels_bundles_as_built_in() -> None:

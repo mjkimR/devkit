@@ -20,8 +20,9 @@ description: Read before adding, changing or testing a rule, gate or workflow as
   upstream id only to shadow that rule.
 - To try an unfinished rule without recording it, run
   `uv run devkit rules check --rules-dir <dir>`.
-- For an in-repository bundle with these assets, follow the `devkit` bundle's
-  `in-repo-bundle` instruction for its package requirement. In a fresh clone and in CI, run `uv sync` and `uv run devkit sync --locked`
+- An in-repository bundle with these assets depends on `devkit-agt`, not
+  `devkit-dist`; the `devkit` bundle's `in-repo-bundle` instruction has the setup.
+  In a fresh clone and in CI, run `uv sync` and `uv run devkit sync --locked`
   before gates can pass.
 
 Done when the tests command of each changed asset passes.

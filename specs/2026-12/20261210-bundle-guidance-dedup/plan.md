@@ -22,8 +22,9 @@ statements updated with the move. Bundles stay self-contained: no bundle links a
   the devkit constitution drops it. `docs/development/reference/distribution.md` and
   `guides/install/existing-repository.md` follow.
 - **Generated guidance block** (`guidance_block.py`): one managed-files line replaces the bullet and the trailing
-  marker note; the bundle line lists the bundles that need `get-context`. `CAP-HARN-agent-guidance` follows, and this
-  repository's `AGENTS.md` block is re-rendered by `devkit sync`.
+  marker note; the bundle line lists the bundles that need `get-context`. `CAP-DIST-workspace-ownership` rule 6 and
+  the `ARCH-08-2-resource-taxonomy` block sketch, which own the block's content, follow; `CAP-HARN-agent-guidance`
+  states no rendered line and stays. `devkit sync` re-renders this repository's `AGENTS.md` block.
 - **spec bundle**: owners per rule; other locations point to them (intake items C1-C7). The owner of each is chosen by
   the leaf after reading the test pins, preferring the file the workflow-wide reference already is (`worker-records.md`
   for record formats, `spec-review-proposal` for accept/handoff, `references/playbooks.md` for the playbook guard).
@@ -44,8 +45,12 @@ removed from assets and the `daily` preset).
 
 ## 5. Error Handling & Edge Cases
 
-- A consumer with an override of `devkit:resource-kinds`, `devkit:content-snapshot` as an instruction or
-  `starter:review` sees sync report it as it does for any removed or re-kinded asset. This repository has none.
+- A consumer with an override of `devkit:resource-kinds` or `starter:review` sees sync report it as an orphaned
+  override, as for any removed asset. An override of `devkit:content-snapshot` made while it was an instruction is
+  dropped without a notice when the asset changes kind, because orphan detection keys on the asset ID; such a
+  consumer removes the override (`devkit override remove devkit:content-snapshot`) before upgrading and recreates it
+  for the playbook. A sync notice for re-kinded overrides is an engine change outside this spec. This repository has
+  no such override.
 
 ## 6. Verification & Test Plan
 

@@ -13,8 +13,9 @@ but prove neither drift nor consistency; a failing check proves only its own con
 
 ## 2. Checks in every repository
 
-- Run `devkit rules check <path>` on the selected documents; its findings cover broken relative links and invalid
-  `devkit` command citations, so do not recheck those by hand.
+- Where `devkit rules check` runs the built-in link and CLI rules, run `devkit rules check <path>` on the selected
+  documents; its findings cover broken relative links and invalid `devkit` command citations, so do not recheck those
+  by hand. Otherwise check relative links and `devkit` citations by hand.
 - Every documented anchor, path, project command and option, environment variable and configuration key the rules do
   not check exists (search the literal; read `--help` or the argument parser).
 - Versions, defaults and ports agree across documents, manifests and code.

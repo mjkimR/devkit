@@ -123,6 +123,14 @@ def test_the_snapshot_procedure_is_a_playbook_outside_the_context(tmp_path: Path
         assert command in playbook.body, command
 
 
+def test_a_listed_instruction_leads_to_the_snapshot_playbook() -> None:
+    # The playbook has no always-listed header, so the in-repo-bundle header and body name it.
+    text = (_root() / "instructions/in-repo-bundle.md").read_text("utf-8")
+    header = text.split("---")[1]
+    assert_rule(header, "copying a shared content provider into the repository")
+    assert_rule(text, "`devkit/content-snapshot` playbook", "playbook get", "once the user confirms")
+
+
 def test_the_in_repo_example_never_declares_both_devkit_requirements() -> None:
     text = (_root() / "instructions/in-repo-bundle.md").read_text("utf-8")
     blocks = [block for block in re.findall(r"```toml\n(.*?)```", text, re.DOTALL) if "[dependency-groups]" in block]
