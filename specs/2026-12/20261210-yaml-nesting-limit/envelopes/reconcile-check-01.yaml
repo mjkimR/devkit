@@ -1,0 +1,15 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-10T14:02:20.334276Z'
+status: completed
+summary: 'reconcile-reviewer PASS: all four changed documents are reconcile targets; the frontmatter-grammar IF/THEN rule and the core.md row match load_header and the tests; both ADR edits are wording repairs keeping each decision; formal_docs no-impact reasons hold; review-01 findings resolved.'
+findings: []
+assumptions:
+- native nested reviewer subagent; snapshot pair 16b13356788540b4bf4bdf869c1cab4ef4dc12bd before and after, HEAD unchanged
+checks:
+  tests: PASS test_frontmatter.py 86 passed on PyYAML 6.0.3 and 86 on 6.0.4; release-limit probes in scratch/reconcile-01
+diff_scope:
+  base: 7625c8cebdc14f414a331bb5fa7baaba079b15c1
+  head: 9977069a647bfabe078e3ce73045c27440f48a74
