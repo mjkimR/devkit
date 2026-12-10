@@ -8,7 +8,7 @@ plan: PLAN-cli-prune-features
 
 ## Wave 1
 - [ ] [T-01] Remove `devkit rules context` with its read-only use case, session memo and excerpt code, its tests and contract rules
-  - **_Boundary**: `packages/devkit/src/devkit_agt/features/rules/`, `packages/devkit/tests/unit/features/rules/`, `packages/devkit/tests/integration/features/rules/`, `packages/devkit/tests/e2e/features/gate/test_notice_cli.py` (scope extension: drops the removed rules context call from the CAP-GOV-rules-engine#nonblocking-consideration test), `docs/capabilities/governance/CAP-GOV-rules-engine.md`, `docs/development/reference/rules.md`
+  - **_Boundary**: `packages/devkit/src/devkit_agt/features/rules/`, `packages/devkit/tests/unit/features/rules/`, `packages/devkit/tests/integration/features/rules/`, `packages/devkit/tests/e2e/features/gate/test_notice_cli.py` (scope extension: drops the removed rules context call from the CAP-GOV-rules-engine#nonblocking-consideration test), `docs/capabilities/governance/`, `docs/development/reference/rules.md`
   - _Requirements: AC-01_
   - _Depends-On: none_
   - _Exit-Check: just test devkit packages/devkit/tests/unit/features/rules packages/devkit/tests/integration/features/rules packages/devkit/tests/e2e/features/gate/test_notice_cli.py_
@@ -23,7 +23,7 @@ plan: PLAN-cli-prune-features
   - _Depends-On: none_
   - _Exit-Check: just test devkit packages/devkit/tests/unit/features/isolated_execution packages/devkit/tests/e2e/features/isolated_execution_
 - [ ] [T-04] Add `devkit docs refs --supersedes`, remove `devkit docs supersession`, and move the ADR consolidation playbook to it
-  - **_Boundary**: `packages/devkit-docs/src/devkit_docs/cli.py`, `packages/devkit-docs/src/devkit_docs/features/documents/`, `packages/devkit-docs/tests/unit/features/documents/`, `packages/devkit-docs/tests/integration/features/documents/`, `packages/devkit-docs/README.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/playbooks/adr-consolidation/SKILL.md`, `packages/devkit-spec/tests/integration/bundles/spec/test_post_handoff_guidance.py`, `docs/capabilities/documents/CAP-DOCS-document-lookup.md`, `docs/capabilities/documents/CAP-DOCS-document-model.md`, `docs/capabilities/harness/CAP-HARN-command-mount.md`, `docs/usecases/documents/UC-find-the-right-documents.md`
+  - **_Boundary**: `packages/devkit-docs/src/devkit_docs/cli.py`, `packages/devkit-docs/src/devkit_docs/features/documents/`, `packages/devkit-docs/tests/unit/features/documents/`, `packages/devkit-docs/tests/integration/features/documents/`, `packages/devkit-docs/README.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/playbooks/adr-consolidation/SKILL.md`, `packages/devkit-spec/tests/integration/bundles/spec/test_post_handoff_guidance.py`, `docs/capabilities/documents/`, `docs/capabilities/harness/CAP-HARN-command-mount.md`, `docs/usecases/documents/UC-find-the-right-documents.md`
   - _Requirements: AC-05, AC-06_
   - _Depends-On: none_
   - _Exit-Check: just test devkit-docs packages/devkit-docs/tests/unit/features/documents packages/devkit-docs/tests/integration/features/documents_
