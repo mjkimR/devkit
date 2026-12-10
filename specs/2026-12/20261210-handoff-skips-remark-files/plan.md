@@ -15,7 +15,8 @@ The feature edge `devkit_spec.features.proposals` -> `devkit_docs.features.docum
 
 - `devkit_spec.features.proposals.services.rewrite.markdown_files` (AC-01, AC-02): drop every path for which
   `devkit_docs.features.documents.in_remark_store` holds, testing the workspace-relative POSIX path of each
-  directory (so a remark store is not walked) and of each file. The candidate list feeds both the link rewrite
+  directory, so a remark store is never walked; every remark file lies under one, so no file-level test is needed.
+  The candidate list feeds both the link rewrite
   (`rewrite_links`) and the ID rewrite (`rewrite_ids`), so one skip covers both. The module docstring names the
   remark stores among the skipped files.
 - Choice: skip in `markdown_files` instead of filtering in each rewriter, because it is the single candidate source,
