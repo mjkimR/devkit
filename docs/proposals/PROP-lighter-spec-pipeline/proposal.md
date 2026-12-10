@@ -73,6 +73,8 @@ need nothing else, while every stage, gate and Hard Invariant stays.
   the actor turn: commit before any other actor reads the records (worker return, gate request, review dispatch,
   integration).
 - **Q2** (open, question q2): who judges A's criterion and where the judgment shows.
+- Reach of A, intersected (evidence material): of the 70 small spec merges, 13 changed no Living Spec and were
+  already session-eligible; 9 touched exactly one capability rule and 2 of them nothing else.
 - **Q3** (answered by Planning): merging `plan.md` and `tasks.md` would change the `sdd-spec-feature` `specify` exit
   checks (`file-exists(plan.md)`, `tasks-exists`, `not-skeleton`), `RULE-task-coverage` (which reads only
   `tasks.md`), `spec_lifecycle` progress, the proposal handoff skeletons and the constitution's three-file sentence.
@@ -83,20 +85,26 @@ need nothing else, while every stage, gate and Hard Invariant stays.
 
 ### Design
 
-**A. One Living Spec contract delta in a session.** A `session` MAY change exactly one Living Spec contract (one
+**A. One Living Spec contract delta in a session** (scope pending q1; judgment pending q2; review pending q3;
+`[planned]` markers pending q4). An `sdd-session-feature` task MAY change exactly one Living Spec contract (one
 capability rule, added, changed or removed, with the entrypoint and link edits that rule needs) when the change adds
-no acceptance criterion beyond that rule. No size or line threshold applies (`ADR-execution-size-screening`). The
-Host judges the criterion at classification, as it judges depth today; any reviewer finding that the diff exceeds it
-raises the task to `spec` (upward only). Review confirms that the edited rule matches the code; the session report
-names the rule ID, the depth reason and the review's confirmation. "No durable artifacts" in `ARCH-04-2-delivery-policy` §1.4 and
-Rule 13 keeps its meaning for process records (Unit, envelopes, reconcile, gate records); the one rule edit is
-product documentation. The Doc-first lane stays as it is.
+no acceptance criterion beyond that rule. No size or line threshold applies (`ADR-execution-size-screening`). A
+finding that the diff exceeds the criterion raises the task to `spec` through the existing depth escalation policy
+(`depth_escalation`), upward only. The session's review covers the reconcile-reviewer items scoped to that rule
+(agreement with the code, restatements in architecture, designs, operations, glossary and guides, `[planned]`
+markers, entrypoints) and the session report gives a reason for each item it finds unaffected. "No durable
+artifacts" in `ARCH-04-2-delivery-policy` §1.4 and Rule 13 keeps its meaning for process records (Unit, envelopes,
+reconcile, gate records); the one rule edit is product documentation. The Doc-first lane stays as it is.
 
-**B. Record commits per actor turn.** Replace "commit at every stage boundary" with: an executor commits its code
-before review reads it (unchanged) and commits its records no later than the point where another actor reads them
-(worker return, gate request, review dispatch, integration preparation); consecutive stage records of one actor turn
-MAY share one ordinary commit. `devkit workflow envelope commit` and `ADR-explicit-envelope-commits` stay unchanged:
-that ADR already keeps combined manual commits for several records. B needs no CLI change.
+**B. Record commits per actor turn** (durability pending q5). Replace "commit at every stage boundary" with: an
+executor commits its code before review reads it (unchanged) and commits its records no later than the point where
+another actor reads them (worker return, gate request, review dispatch, integration preparation); consecutive stage
+records of one actor turn MAY share one ordinary commit. These commit points stay as they are: an `answer` record in
+a commit of its own before the fold, a `resolution` with its fix, a wave handoff with its source before dependents
+are released, the combined spec/plan/tasks commit after `RULE-task-coverage`, and the emergency commit.
+`devkit workflow envelope commit` stays available, but the `sdd-spec-feature`/`sdd-spec-bugfix` guidance no longer
+directs its use at every eligible site; `ADR-explicit-envelope-commits` stays valid, and its Context wording that
+assumes stage-boundary commits gets a wording repair, not a new decision. B needs no CLI change.
 
 ### Planning decisions
 
@@ -111,10 +119,17 @@ that ADR already keeps combined manual commits for several records. B needs no C
   Spec") and the raise clause of `ADR-blueprint-held-direction`; one PADR supersedes those clauses. Wording only would
   leave two accepted decisions contradicted.
 - **`ARCH-04-2-delivery-policy` §1.3 untouched.** It concerns modes and effort; A changes depth, so no reading of §1.3 is needed.
+- **No A lane for session bugfix.** `sdd-session-bugfix` fixes a defect against an agreed contract; letting it edit
+  that contract would let review endorse the defect. A contract change is a feature.
+- **`CAP-DLV-delivery-workflows` Rule 15 unchanged.** The session's Living Spec review requirement goes into the
+  Rule 13 draft, so the invariant rule keeps its text.
 - **Session report line (moonshot B9).** A session that uses A names the changed rule ID, why it stayed a session,
   and the review's confirmation in its final response or PR body.
 - **No diff classifier.** Depth is chosen at intake, before a diff exists, and a session leaves no marker a check
   could key on; the retro proxy shows the criterion needs a judgment about acceptance criteria no diff shows.
+- **Expected yield of B.** In the `handoff-skips-remark-files` sample, about 5 of 11 record-only commits fall on a
+  kept commit point; the expected per-Unit median drops from 7 to about 4 (estimate, not a target that gates
+  anything).
 - **Outcome baseline.** The evidence material is the baseline: per-Unit record-only commits median 7 (IQR 6-9) at
   `628ddad78`. After landing, the Host reruns `compact.py` over Units merged after the change; Development does not
   measure.
@@ -124,7 +139,8 @@ that ADR already keeps combined manual commits for several records. B needs no C
 | Option | Change | Reach (evidence) | Cost | Direction axes |
 | --- | --- | --- | --- | --- |
 | Smaller: B cadence only | Rule 18 sentence, workflow and worker guidance, one PADR | Every Unit (median 7 record-only commits) | Low: guidance and rule text, guidance tests | No axis at stake |
-| Smaller: A only | Session lane, superseding PADR, about ten restatements | 5-45 of 286 Units (2-16%) | Medium: many restatements of one rule | No axis at stake |
+| Smaller: B + routing guidance | B, plus classification guidance stating that a change with no Living Spec delta and no open choice is a session | Every Unit; 13 of 70 small merges were already session-eligible | Low | No axis at stake |
+| Smaller: A only | Session lane, superseding PADR, about ten restatements | 5-45 of 286 Units; 2-9 of the 70 small merges | Medium: many restatements of one rule | No axis at stake |
 | Recommended: A + B cadence | Both above | Every Unit plus the A lane | Medium | No axis at stake |
 | Larger: add plan/tasks merge and off-`main` records (moonshot M1, B1-B4; Host's C and ephemeral records) | New record storage model | Every Unit, more | High: workflow exit checks, rules, constitution, history model | Blocked by the constitution's history rule; question q6 |
 
@@ -133,14 +149,14 @@ that ADR already keeps combined manual commits for several records. B needs no C
 - `ARCH-04-2-delivery-policy` §1.3: effort never lowers policy.
 - `ARCH-04-2-delivery-policy` §5 Hard Invariants: review, verification and reconcile pass before `dev-integration`;
   the `exception` stage is never delegated. A session does not reach `dev-integration`; its review still runs.
-- `CAP-DLV-delivery-workflows` Rules 9, 12 and 15. Rule 15 gains the session's Living Spec confirmation; Rule 9's
-  Unit-path reflection and `reconcile.md` stay unchanged.
+- `CAP-DLV-delivery-workflows` Rules 9, 12 and 15, unchanged in text; the session's Living Spec review goes into the
+  Rule 13 draft.
 - `RULE-task-coverage`, `RULE-spec-lifecycle` and `RULE-reconcile-contract` stay satisfiable for every Unit.
 
 ### Expected impact
 
 Living Spec: `ARCH-04-2-delivery-policy` §1.4, `ARCH-04-delivery-strategy` (session row),
-`CAP-DLV-delivery-workflows` Rules 13, 15 and 18, `CAP-HARN-agent-guidance` (rendered constitution), two PADRs.
+`CAP-DLV-delivery-workflows` Rules 13 and 18, `CAP-HARN-agent-guidance` (rendered constitution), two PADRs.
 Bundle guidance in `packages/devkit-spec/`: the constitution template, `sdd-session-feature`, `sdd-session-bugfix`,
 `sdd-spec-feature`, `sdd-spec-bugfix`, `effort.md`, the `spec` skill, `planning-worker` and `development-worker`
 contracts, and their guidance tests. No CLI or rule code changes.

@@ -157,3 +157,9 @@ for h in spec:
     if n==0 and not other and not nonrule: res["no Living Spec contract change"]+=1
 print(dict(res))
 ```
+
+## Intersection with small merges (challenger round 1)
+
+`intersect.py` (same rule mapping as `eligible2.py`, restricted to the 70 small spec merges): 13 changed no Living
+Spec file (already session-eligible when no choice was open), 9 touched exactly one capability rule, and 2 of those
+changed nothing else in the Living Spec.
