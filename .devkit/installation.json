@@ -1440,7 +1440,7 @@
     },
     ".agents/skills/spec/references/planning.md": {
       "mode": 420,
-      "sha256": "261c8422e1b9bb35dc29ba87d04c085f9009e83be55c68f74fab6f5a8a80bd66"
+      "sha256": "ff400ce68a5b8e5a96468fb559539446d479514d46ab0d127097c6bbde8ca0ff"
     },
     ".agents/skills/spec/references/playbooks.md": {
       "mode": 420,
@@ -1792,7 +1792,7 @@
     },
     ".claude/skills/spec/references/planning.md": {
       "mode": 420,
-      "sha256": "261c8422e1b9bb35dc29ba87d04c085f9009e83be55c68f74fab6f5a8a80bd66"
+      "sha256": "ff400ce68a5b8e5a96468fb559539446d479514d46ab0d127097c6bbde8ca0ff"
     },
     ".claude/skills/spec/references/playbooks.md": {
       "mode": 420,
@@ -2708,7 +2708,7 @@
     },
     ".devkit/managed/spec/skills/spec/references/planning.md": {
       "mode": 420,
-      "sha256": "261c8422e1b9bb35dc29ba87d04c085f9009e83be55c68f74fab6f5a8a80bd66"
+      "sha256": "ff400ce68a5b8e5a96468fb559539446d479514d46ab0d127097c6bbde8ca0ff"
     },
     ".devkit/managed/spec/skills/spec/references/playbooks.md": {
       "mode": 420,
