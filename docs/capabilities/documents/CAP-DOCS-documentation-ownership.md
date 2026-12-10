@@ -101,7 +101,11 @@ examples and numerical datasheets as the question needs. Document length and num
 4. **Maintenance**: WHEN renaming, moving areas or roots, splitting or reclassifying content, authors MUST retain one
    canonical support owner and repair ordinary links; an area move keeps the ID and updates `area`; a cross-kind
    predecessor remains retired with its replacement named. A document folded into another of the same kind is
-   deleted, and the receiving document keeps the folded ID in `aliases`.
+   deleted, and the receiving document keeps the folded ID in `aliases`. Authors SHOULD regenerate a support artifact
+   only when its actual source changed, and SHOULD inspect a support file's other users before moving or removing it,
+   keeping every retained artifact under one live or retired canonical parent or in historical materials with its
+   provenance. WHEN retiring a design, domain or operations document, authors SHOULD keep its source provenance and
+   write removed source coordinates only in explicitly historical prose with the source commit.
 5. **Navigation**: Authors SHOULD use selected full-ID links or typed related_* lists for the reader's question;
    no reciprocal registry, all-pairs links, whole-layer prerequisite or fixed hop count is required.
 6. **Datasheets**: WHEN a mechanism writes data that a later run, another process or another tool reads back, its

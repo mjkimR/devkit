@@ -31,6 +31,12 @@ def _exercise(template: Path, root: Path) -> Exercise:
     return formal_exercise(template, root, SDD)
 
 
+def test_installed_guide_covers_formal_maintenance(sdd_template: Path) -> None:
+    """SPEC-adaptive-docs-followups AC-04: the spec suite, not the docs harness, pins the spec guide."""
+    guide = (sdd_template / ".devkit/managed/spec/skills/spec-sync/references/formal-documents.md").read_text()
+    assert "Reclassify" in guide and "obsolete DESIGN" in guide and "`living-spec-writing`" in guide
+
+
 @pytest.mark.parametrize("docs_root", ["docs", "docs/packages/api"])
 @pytest.mark.parametrize(("directory", "prefix", "kind"), ROLES)
 def test_composed_formal_maintenance(

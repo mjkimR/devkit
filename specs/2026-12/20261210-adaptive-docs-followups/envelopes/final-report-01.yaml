@@ -1,0 +1,15 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T08:03:39.164479Z'
+status: completed
+summary: 'Three alignment feedback records resolved: retirement-pointer confirmed as is (user decision, no ADR change); support regeneration, shared support users and retirement provenance moved into living-spec-writing with adaptive-dev and spec pointers and CAP-DOCS-documentation-ownership rule 4; devkit-docs formal lifecycle harness no longer pins approach wording. No Host-answered questions.'
+findings: []
+checks:
+  tests: PASS just test-affected (automatic mode=full) 7944 passed 4 skipped at c73903064e25b82792d70c57296ad0bee3b4f0c3
+  build: PASS just check (pyright) exit 0 at c73903064e25b82792d70c57296ad0bee3b4f0c3
+  lint: PASS just lint-check exit 0; devkit rules check --ci --base 0c3c8e0b8 0 errors; devkit sync --check exit 0; git diff --check clean
+diff_scope:
+  base: 0c3c8e0b8d0f58335671a8a7fc76a13aa1cef1a1
+  head: c73903064e25b82792d70c57296ad0bee3b4f0c3

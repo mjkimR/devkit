@@ -8,7 +8,7 @@ target: CAP-DLV-adaptive-development
 origin: agent
 severity: noise
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-10
 ---
 
@@ -41,3 +41,11 @@ created_at: 2026-12-10
 ADR-adaptive-doc-first-direction clause 4: dropped direction is removed, or its document deleted or retired.
 reconcile-check-01 P1: rule 45 narrowed to retire only without a declared supersession.
 ```
+
+## Disposition
+
+- **Disposition**: dev-adaptive-docs-followups (`SPEC-adaptive-docs-followups`): confirmed as is. By the user's
+  decision, a dropped planned document may be deleted or retired, as `ADR-adaptive-doc-first-direction` clause 4
+  decides; no ADR changes, and `CAP-DLV-adaptive-development#planned-direction-upkeep` and the adaptive-dev documents
+  reference item 8 keep "delete or retire" with the `living-spec-writing` procedure named for a retirement; verified
+  by reading both against the clause.

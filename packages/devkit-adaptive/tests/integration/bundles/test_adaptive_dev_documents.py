@@ -169,11 +169,14 @@ def test_formal_roles_have_source_bound_composed_maintenance_without_sdd() -> No
 
 @pytest.mark.contract("CAP-DLV-adaptive-development#current-state-documents")
 def test_formal_maintenance_points_to_the_docs_bundle_owners_instead_of_restating_them() -> None:
-    """SPEC-adaptive-docs-alignment AC-01, AC-02: the docs bundle owns the procedures; supersession stays with ADRs."""
+    """SPEC-adaptive-docs-alignment AC-01, AC-02 and SPEC-adaptive-docs-followups AC-02: the docs bundle owns them."""
     formal = _section(READER.raw(f"{SKILL_PATH}/references/documents.md"), "Formal responsibility and maintenance")
     assert_rule(
         formal,
         "follow `living-spec-writing`",
+        "support regeneration",
+        "shared support users",
+        "source provenance",
         "rename, area and root moves",
         "split",
         "reclassification",
@@ -185,10 +188,16 @@ def test_formal_maintenance_points_to_the_docs_bundle_owners_instead_of_restatin
     assert_rule(formal, "never in `supersedes` or `superseded_by`")
     assert_rule(formal, "`uv run devkit rules check`", "after composed operations", "obsolete DESIGN entrypoints")
     assert_rule(formal, "ordinary link destinations", "no check proves them")
-    assert_rule(formal, "regenerate only support artifacts", "actual source changed")
-    assert_rule(formal, "inspect its other users", "one live or retired canonical parent", "provenance")
-    assert_rule(formal, "on retirement", "source provenance", "explicitly historical prose", "source commit")
-    for restated in ("old-ID aliases", "whole bundle directory", "Use no ADR supersession fields", "source-deleting"):
+    for restated in (
+        "old-ID aliases",
+        "whole bundle directory",
+        "Use no ADR supersession fields",
+        "source-deleting",
+        # SPEC-adaptive-docs-followups AC-02: living-spec-writing owns these support and provenance facts.
+        "Regenerate only support artifacts",
+        "inspect its other users",
+        "explicitly historical prose",
+    ):
         assert restated not in formal, restated
 
 
