@@ -1,14 +1,14 @@
 ---
-id: PADR-moonshot-by-judgment
+id: ADR-moonshot-by-judgment
 title: Moonshot by judgment in Planning
 summary: Planning starts moonshot when the direction is open, by the runner's judgment or on the user's request, instead of on every first turn, and drops the divergence counter line.
-proposal: PROP-lighter-spec-pipeline
+proposal: SPEC-lighter-spec-pipeline
 supersedes: [ADR-brief-only-moonshot-subagent]
-status: draft
+status: accepted
 created_at: 2026-12-10
 ---
 
-# [PADR-moonshot-by-judgment] Moonshot by judgment in Planning
+# [ADR-moonshot-by-judgment] Moonshot by judgment in Planning
 
 ## 1. Context & Problem Statement
 

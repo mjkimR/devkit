@@ -1,58 +1,65 @@
 ---
-id: PROP-lighter-spec-pipeline
+id: SPEC-lighter-spec-pipeline
 title: Relax spec pipeline constraints
-summary: "Relax spec-pipeline guidance and checks that constrain work without protecting an invariant, and commit workflow records once per actor turn, keeping every stage, gate and Hard Invariant."
-status: accepted                       # draft | reviewing | accepted
-created_at: 2026-12-10
-target_area: delivery/
-priority: high                        # critical | high | medium | low
-size: L                               # advisory estimate, gates nothing: S | M | L | XL (dependent waves)
-planning_effort: high                 # low | medium | high (hint for Planning)
-dev_effort: medium                    # low | medium | high (hint for Development)
-boundaries:
-  owns:
-    - delivery/
-    - docs/capabilities/delivery/CAP-DLV-delivery-workflows.md
-    - docs/capabilities/delivery/CAP-DLV-proposal-planning.md
-    - docs/capabilities/harness/CAP-HARN-agent-guidance.md
-    - docs/capabilities/governance/CAP-GOV-spec-rules.md
-    - docs/capabilities/delivery/CAP-DLV-project-policy.md
-    - docs/capabilities/delivery/CAP-DLV-delivery-roles.md
-    - docs/usecases/delivery/UC-drive-development-to-integration.md
-    - docs/decisions/
-    - docs/development/reference/
-    - packages/devkit-spec/
-  excludes:
-    - packages/devkit-adaptive/
-task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>
-workflow: sdd-proposal
+summary: Relax spec-pipeline guidance and checks that constrain work without protecting an invariant, and commit workflow records once per actor turn, keeping every stage, gate and Hard Invariant.
+status: planned
+created: 2026-12-10
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-lighter-spec-pipeline] Relax spec pipeline constraints
+# [SPEC-lighter-spec-pipeline] Relax spec pipeline constraints
 
-## 1. Background & Hypothesis
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-lighter-spec-pipeline on 2026-12-10.
+- **Preserved Materials**: `docs/materials/2026-12/20261210-lighter-spec-pipeline`
+- Target Docs Blueprint: `PROP-lighter-spec-pipeline-target` (Living Spec targets for this plan and reconcile.md)
+
+### 1. Background & Hypothesis
 
 The user's interest is the guidance and checks that constrain work without protecting an invariant: reads, waits,
 records and severities that cost every run. Planning verified each candidate against the repository
-(`envelopes/scout-04.yaml` to `scout-06.yaml`) and kept those whose relaxation leaves every stage, gate and Hard
-Invariant in place. The commit cadence (B) stays as one item; its evidence (`materials/20261210-lighter-spec-pipeline-evidence.md`):
+(historical Git `f1ccad2e935cf0e18bfb82792f3a77cf93478a39:docs/proposals/PROP-lighter-spec-pipeline/envelopes/scout-04.yaml` to `scout-06.yaml`) and kept those whose relaxation leaves every stage, gate and Hard
+Invariant in place. The commit cadence (B) stays as one item; its evidence (`docs/materials/2026-12/20261210-lighter-spec-pipeline/20261210-lighter-spec-pipeline-evidence.md`):
 over 286 Units the median is 7 record-only commits against 2 code commits, and 4,117 of 5,843 non-merge commits
 (70.5%) touch only records, mostly manual commits at each stage boundary.
 
 Hypothesis: removing these constraints shortens Planning and Development runs and their record churn without
 weakening `ARCH-04-2-delivery-policy` §1.3 and §5 or `CAP-DLV-delivery-workflows` Rules 9, 12 and 15.
 
-## 2. Technical Spike Questions
+## 2. User Stories
+
+- **US-1**: As a developer/agent, I want to implement Relax spec pipeline constraints so that system capabilities are extended.
+
+## 3. Non-Goals
+
+1. **Scope Excluded**: <what this change will not do>
+
+## 4. Acceptance Criteria & Behavioral Contracts
+
+### [AC-01] <scenario>
+- **Given** <precondition>
+- **When** <action>
+- **Then** <expected result>
+
+## 5. Carried Proposal Notes
+
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+
+### 2. Technical Spike Questions
 
 All answered by Planning and the user (`answer-01` to `answer-03`); see the items in section 3 and the scout envelopes.
 
-## 3. Proposed Design & Impact
+### 3. Proposed Design & Impact
 
-### Design
+#### Design
 
 Rule drafts and edits are in `target-docs.md`; item numbers follow the Host's re-scope list.
 
-- **B. Record commits per actor turn** (`PADR-record-commits-per-actor-turn`): records are committed no later than
+- **B. Record commits per actor turn** (`ADR-record-commits-per-actor-turn`): records are committed no later than
   another actor reads them; kept commit points include a commit after each independent reviewer return (`q5`).
   No CLI change; `ADR-explicit-envelope-commits` stays.
 - **1. Planning-return feedback envelope**: a Planning run's first return and every run with observations or
@@ -68,13 +75,13 @@ Rule drafts and edits are in `target-docs.md`; item numbers follow the Host's re
 - **4. Size at intake**: `size` is already optional and gates nothing; the `spec` skill stops asking for an
   estimate at intake. The legacy-`XL` trigger of the split screen goes (no draft carries `XL`); the content-based
   split proposal `ADR-execution-size-screening` keeps stays.
-- **6. Moonshot by judgment** (`PADR-moonshot-by-judgment`): spawned when the direction is open, by judgment or on
+- **6. Moonshot by judgment** (`ADR-moonshot-by-judgment`): spawned when the direction is open, by judgment or on
   request; the counter line goes (no consumer).
 - **7. Just-in-time reads**: the `completion.md` read moves from "before classification" to approaching review or
   completion, as the `spec` skill already says. The policy read before classification
   (`CAP-HARN-agent-guidance` rule 4), the once-per-context constitution read (rule 1) and the git-policy read before
   the first edit (already just-in-time) stay.
-- **9. Read-only playbook offers** (`PADR-read-only-playbook-offer-non-blocking`): a candidate whose description
+- **9. Read-only playbook offers** (`ADR-read-only-playbook-offer-non-blocking`): a candidate whose description
   states it is read-only is named in the classification line without waiting; every other candidate still waits.
   No managed playbook says so today, so the effect is prospective.
 - **10. Deferred-work destination check**: folded into the citing step as `devkit docs resolve <ID>`, not removed:
@@ -84,7 +91,7 @@ Rule drafts and edits are in `target-docs.md`; item numbers follow the Host's re
 - **12c. `RULE-reconcile-contract` canonical path**: becomes autofixable with `normalize_relpath`; still an error
   until fixed. Needs a `targets[]` list-item frontmatter writer in the rule.
 
-### Planning decisions
+#### Planning decisions
 
 - **Dropped 5 (`RULE-task-coverage` warning while draft or planned).** A spec stays `planned` from `specify` through
   `tasks`, so a warning would never block the `specify` exit or the commit gate, against
@@ -100,19 +107,19 @@ Rule drafts and edits are in `target-docs.md`; item numbers follow the Host's re
 - **Dropped 12d (waiver rationale length to warning).** The rationale is the content of a reconcile waiver; demoting
   it weakens reconcile verification that `ARCH-04-2-delivery-policy` §1.3 and §5 keep.
 - **Adjusted 7 and 10** as above; **3** becomes a clarification.
-- **Re-scope recorded** in `envelopes/answer-02.yaml` (corrects `q1` of `answer-01.yaml`).
+- **Re-scope recorded** in historical Git `f1ccad2e935cf0e18bfb82792f3a77cf93478a39:docs/proposals/PROP-lighter-spec-pipeline/envelopes/answer-02.yaml` (corrects `q1` of `answer-01.yaml`).
 - **Session depth unchanged** (user): part A, its routing guidance and the questions it carried (`q2` to `q4` of
   `worker-01`) are deferred with no follow-up draft; the Doc-first lane stays.
 - **No larger alternative and no follow-up draft** (`q7`); the plan/tasks merge is dropped (`q6`).
 - **Outcome baseline** for B: the evidence material at `628ddad78`; the Host reruns `compact.py` after landing.
 
-### Invariants kept
+#### Invariants kept
 
 - `ARCH-04-2-delivery-policy` §1.3 and §5; `CAP-DLV-delivery-workflows` Rules 9 and 12 unchanged in text; Rule 15
   unchanged except the closure sentence of item 2 (user, `q1` of `worker-02`).
 - `RULE-task-coverage`, `RULE-spec-lifecycle` and `RULE-reconcile-contract` stay errors.
 
-### Alternatives compared
+#### Alternatives compared
 
 | Option | Change | Cost | Direction axes |
 | --- | --- | --- | --- |
@@ -120,26 +127,27 @@ Rule drafts and edits are in `target-docs.md`; item numbers follow the Host's re
 | Recommended: all kept items | Adds three PADRs, four capability edits, one rule fix | Medium | No axis at stake |
 | Larger: also 5, 8, 12b, 12d as asked | Contradicts Rule 18, CAP-HARN rule 14, CAP-GOV §3.9 and §1.3/§5 | High | Breaks kept invariants |
 
-### Expected impact
+#### Expected impact
 
 Living Spec: the four capability documents in `target-docs.md`, three PADRs. Bundle guidance and tests in
 `packages/devkit-spec/`; code: the `RULE-reconcile-contract` fix (12c).
 
-### Non-goals
+#### Non-goals
 
 - Session-depth changes (part A), size-dependent review, removing stages, porting the adaptive kernel, guidance size.
 - Held by the user: a worker continuing on `sync --check` drift; narrowing `[planned]`-marker inspection; draft
   pickup relaxation. Separate bugfixes: `sync --check` under `GIT_LITERAL_PATHSPECS`; wave commit refused by the
   repository-wide gate ordering.
 
-### Size
+#### Size
 
 `L`: wave 1 writes the PADRs and capability edits; wave 2 the bundle guidance, the rule fix and their tests as
 parallel leaves by file.
 
-## 4. Lifecycle & Retirement Criteria
+### 4. Lifecycle & Retirement Criteria
 
 - On Acceptance: recorded with `devkit spec proposal accept-plan` after Planning; handed off to a spec bundle on
   `dev-lighter-spec-pipeline`; the proposal is deleted there and its decisions become ADRs.
 - On Rejection: one base commit deletes the proposal with the user's decision and reason, keeping any research; then
   `devkit worktree finish plan-lighter-spec-pipeline --discard` deletes the Planning branch unmerged.
+

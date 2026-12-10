@@ -2,7 +2,7 @@
 id: PROP-lighter-spec-pipeline-target
 title: Target Living Spec Structure for PROP-lighter-spec-pipeline
 status: draft
-proposal: PROP-lighter-spec-pipeline
+proposal: SPEC-lighter-spec-pipeline
 created_at: 2026-12-10
 targets:
   - file: docs/capabilities/delivery/CAP-DLV-delivery-workflows.md
@@ -21,7 +21,7 @@ targets:
 # [Blueprint] PROP-lighter-spec-pipeline: Target Living Spec Structure
 
 The Planning decisions of `proposal.md` section 3 settle the design, with the user's answers in
-`envelopes/answer-01.yaml` to `answer-03.yaml` and the re-scope folded. Items carry the numbers of `proposal.md` section 3.
+historical Git `f1ccad2e935cf0e18bfb82792f3a77cf93478a39:docs/proposals/PROP-lighter-spec-pipeline/envelopes/answer-01.yaml` to `answer-03.yaml` and the re-scope folded. Items carry the numbers of `proposal.md` section 3.
 Line numbers are at HEAD `ee26e42ae`. A replaced rule's citations are repaired in the same change.
 
 ## 1. System Capabilities Plan (docs/capabilities/)
@@ -152,12 +152,12 @@ Line numbers are at HEAD `ee26e42ae`. A replaced rule's citations are repaired i
 
 ## 3. Decisions (docs/decisions/)
 
-- `PADR-record-commits-per-actor-turn` (B): supersedes in part `ADR-delivery-classification` (workers commit at
+- `ADR-record-commits-per-actor-turn` (B): supersedes in part `ADR-delivery-classification` (workers commit at
   stage boundaries); handoff adds the reciprocal pointer. `ADR-explicit-envelope-commits` stays in force, and its
   Context wording that assumes stage-boundary commits gets a wording repair only.
-- `PADR-moonshot-by-judgment` (item 6): supersedes in part `ADR-brief-only-moonshot-subagent`; handoff adds the
+- `ADR-moonshot-by-judgment` (item 6): supersedes in part `ADR-brief-only-moonshot-subagent`; handoff adds the
   reciprocal pointer.
-- `PADR-read-only-playbook-offer-non-blocking` (item 9): supersedes in part `ADR-decision-ledger`; handoff adds the
+- `ADR-read-only-playbook-offer-non-blocking` (item 9): supersedes in part `ADR-decision-ledger`; handoff adds the
   reciprocal pointer.
 
 ## 4. Guidance-only changes (no Living Spec rule)

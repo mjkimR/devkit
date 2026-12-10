@@ -1,14 +1,14 @@
 ---
-id: PADR-read-only-playbook-offer-non-blocking
+id: ADR-read-only-playbook-offer-non-blocking
 title: Read-only playbook offers do not hold intake
 summary: A read-only playbook candidate is named in the classification line and intake continues; only a writing candidate waits for the user's answer before work starts.
-proposal: PROP-lighter-spec-pipeline
+proposal: SPEC-lighter-spec-pipeline
 supersedes: [ADR-decision-ledger]
-status: draft
+status: accepted
 created_at: 2026-12-10
 ---
 
-# [PADR-read-only-playbook-offer-non-blocking] Read-only playbook offers do not hold intake
+# [ADR-read-only-playbook-offer-non-blocking] Read-only playbook offers do not hold intake
 
 ## 1. Context & Problem Statement
 

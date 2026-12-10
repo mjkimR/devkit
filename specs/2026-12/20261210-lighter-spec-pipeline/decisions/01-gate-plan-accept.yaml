@@ -1,0 +1,8 @@
+request: gate:plan-accept
+kind: approve
+action: accept
+workflow: sdd-spec-feature
+stage: direction-handoff
+note: PROP-lighter-spec-pipeline
+by: user
+at: '2026-12-10T12:37:32.130779Z'
