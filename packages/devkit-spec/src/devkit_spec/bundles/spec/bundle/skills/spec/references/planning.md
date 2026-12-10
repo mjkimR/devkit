@@ -14,9 +14,8 @@ Read this to run one Planning turn of a proposal on its `plan-<slug>` branch, fr
 2. When answers to earlier questions arrived, record them first per [worker records](worker-records.md) §2, then fold the decisions into `proposal.md` and the PADRs.
    - After folding an answer, reverify the original challenger round with `devkit workflow envelope reverify --unit <proposal dir> --stage spike --summary "<judgment>" --from envelopes/challenger-NN.yaml --resolve <N>` for each still-open `Decision needed:` finding fully settled by the answer; leave partially settled or pending findings open.
    - If the user settles a `Decision needed:` finding that no worker question carried, write no `answer` envelope: fold the decision into the documents, name it in the summary of the `reverify` that resolves the finding and in the next `worker` summary.
-   - New PADR: only for a decision that meets the `decision-writing` admission criteria (When to Write); keep any other choice in the proposal's Planning decisions.
-     Pass a short decision slug explicitly: `devkit spec proposal padr <slug> "<title>" --slug <decision-slug> --summary "<Y-statement>"`.
-     Handoff retains that slug in the ADR ID. Read the scaffold before writing its body.
+   - New PADR: only for a decision meeting the `decision-writing` admission criteria (When to Write); keep any other choice in the proposal's Planning decisions.
+     Run `devkit spec proposal padr <slug> "<title>" --slug <decision-slug> --summary "<compact Y-statement, at most 300 characters>"` with a short decision slug; handoff keeps it in the ADR ID. Read the scaffold before writing its body.
    - Withdraw a PADR the answers dropped by deleting its file in the fold commit (handoff promotes every PADR left in `decisions/`); name it and the reason in the proposal's Planning decisions and remove references to it.
 3. Assess design, domain and operations against the actual change. For each responsibility record affected IDs
    or a prospective canonical destination, changed statements, source identity, one statement owner, maintenance

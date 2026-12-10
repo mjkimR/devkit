@@ -1397,7 +1397,7 @@
     },
     ".agents/skills/spec-tasks/SKILL.md": {
       "mode": 420,
-      "sha256": "07d5b4b79f2c942cb30b076a80fffdee10af4f94ccfd3c64d57b518d5e652afe"
+      "sha256": "cc3eb22a0abcf35f29f6b1be167baf78eb615c3639d050551a0d864eda798fce"
     },
     ".agents/skills/spec-ux-review/SKILL.md": {
       "mode": 420,
@@ -1457,7 +1457,7 @@
     },
     ".agents/skills/spec/references/planning.md": {
       "mode": 420,
-      "sha256": "39c92200765637c4b6307d09aef5aa21c1865ffdcbcc461864ce5b7a80fadcb4"
+      "sha256": "db92d28e7b0e71f02fd4686813c056b5396baad7460d910e0ef90994de6b2fc6"
     },
     ".agents/skills/spec/references/playbooks.md": {
       "mode": 420,
@@ -1749,7 +1749,7 @@
     },
     ".claude/skills/spec-tasks/SKILL.md": {
       "mode": 420,
-      "sha256": "07d5b4b79f2c942cb30b076a80fffdee10af4f94ccfd3c64d57b518d5e652afe"
+      "sha256": "cc3eb22a0abcf35f29f6b1be167baf78eb615c3639d050551a0d864eda798fce"
     },
     ".claude/skills/spec-ux-review/SKILL.md": {
       "mode": 420,
@@ -1809,7 +1809,7 @@
     },
     ".claude/skills/spec/references/planning.md": {
       "mode": 420,
-      "sha256": "39c92200765637c4b6307d09aef5aa21c1865ffdcbcc461864ce5b7a80fadcb4"
+      "sha256": "db92d28e7b0e71f02fd4686813c056b5396baad7460d910e0ef90994de6b2fc6"
     },
     ".claude/skills/spec/references/playbooks.md": {
       "mode": 420,
@@ -2681,7 +2681,7 @@
     },
     ".devkit/managed/spec/skills/spec-tasks/SKILL.md": {
       "mode": 420,
-      "sha256": "07d5b4b79f2c942cb30b076a80fffdee10af4f94ccfd3c64d57b518d5e652afe"
+      "sha256": "cc3eb22a0abcf35f29f6b1be167baf78eb615c3639d050551a0d864eda798fce"
     },
     ".devkit/managed/spec/skills/spec-ux-review/SKILL.md": {
       "mode": 420,
@@ -2741,7 +2741,7 @@
     },
     ".devkit/managed/spec/skills/spec/references/planning.md": {
       "mode": 420,
-      "sha256": "39c92200765637c4b6307d09aef5aa21c1865ffdcbcc461864ce5b7a80fadcb4"
+      "sha256": "db92d28e7b0e71f02fd4686813c056b5396baad7460d910e0ef90994de6b2fc6"
     },
     ".devkit/managed/spec/skills/spec/references/playbooks.md": {
       "mode": 420,

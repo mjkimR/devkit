@@ -8,7 +8,7 @@ target: devkit rules test
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-10
 ---
 
@@ -31,3 +31,11 @@ created_at: 2026-12-10
 ```text
 [RULE_TEST: RULE-reconcile-contract tests=.devkit/managed/spec/rules/reconcile_contract/tests result=passed]
 ```
+
+## Disposition
+
+- **Disposition (resolved)**: session change to
+  `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-tasks/SKILL.md` (Opt-in waves): a wave task
+  that edits a source-bundle rule names pytest on the rule's source `tests/` directory as its `_Exit-Check:` and runs
+  `devkit rules test` after the orchestrator's sync; the CLI is unchanged. Verified by
+  `pytest packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/rules/reconcile_contract/tests` (41 passed).
