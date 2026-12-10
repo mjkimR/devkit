@@ -41,7 +41,8 @@ Write each rule as one EARS sentence with an RFC 2119 keyword. Choose the templa
 - If the whole contract of a capability is not built yet, set the capability's `status: planned` instead of marking
   every rule; each of its rules then reports as planned whatever its marker.
 - Mark a rule that holds only in part as a lasting state with `[partial]` and state the limit in one sentence.
-  Write remaining work as a separate planned rule.
+  Write remaining work as a separate planned rule. If a change only lifts that limit, write no planned rule: when it
+  lands, remove `[partial]` and the limit sentence, so the rule ID stays.
 - A test MAY name the rule it checks with `@pytest.mark.contract("<CAP ID>#<slug>")`; add one for a high-value
   invariant. No rule needs a test link, and `planned` and `partial` are the only markers.
 - When the work lands, remove the marker, delete the rule it replaces, drop the `Replaces` sentence and give the
