@@ -9,6 +9,8 @@ created_at: 2026-12-09
 
 # [ADR-blockers-overlay] Typed blockers overlay for the area rollup
 
+Superseded in part by `ADR-cli-leaf-pruning`: the clauses that only `devkit docs area` given `--blockers` calls the blocker providers and computes blockers; only the `blockers` option of `AreaRollupUseCase` does.
+
 ## 1. Context & Problem Statement
 
 `devkit docs area` (`ADR-area-rollup`) rolls up one capability area, with active work as an opt-in layer. What holds

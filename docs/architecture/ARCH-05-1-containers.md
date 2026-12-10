@@ -124,7 +124,8 @@ their selected actual versions (`ADR-selective-package-versions`, `ARCH-07-deplo
   It registers the auto-selected `docs` bundle with its default `core` preset, document instructions and document
   rule assets. It knows no delivery process: the `devkit.docs.status_overlay` entry-point group lets a delivery
   package change how `devkit docs list` shows a document's status, `devkit.docs.active_work` supplies the work under
-  way per document and `devkit.docs.blockers` what holds an area's documents up (`devkit docs area --blockers`).
+  way per document and `devkit.docs.blockers` what holds an area's documents up (the `blockers` option of the area
+  rollup use case `AreaRollupUseCase`).
 - **Dependencies**: `devkit-agt`, `devkit-dist`, `devkit-advisory`, `devkit-core` and `click` (internal wheels pinned to selected actual
   versions); its `search` extra requires `devkit-agt[search]`. It never imports `devkit_spec` (`ADR-document-system`).
 - **Contracts**: `CAP-DOCS-document-model`, `CAP-DOCS-docs-bundle`.

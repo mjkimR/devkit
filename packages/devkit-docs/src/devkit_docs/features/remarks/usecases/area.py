@@ -1,8 +1,8 @@
 """The public remark read: the remarks of an area, or of every area, with their signals (``CAP-DOCS-volatile-remarks``).
 
-``AreaRemarksUseCase`` is what ``devkit docs remarks list``, ``devkit docs area --with-remarks`` and the hygiene
-extension read. Remarks are selected as ``devkit docs area`` selects documents (``--namespace``,
-``--all-namespaces``, else the current directory's namespace; a remark under ``docs/remarks/`` is ``global``);
+``AreaRemarksUseCase`` is what ``devkit docs remarks list``, ``AreaRollupUseCase`` given ``with_remarks`` and the
+hygiene extension read. Remarks are selected as ``AreaRollupUseCase`` selects documents (``namespace``,
+``all_namespaces``, else the current directory's namespace; a remark under ``docs/remarks/`` is ``global``);
 ``every_root`` reads every docs root regardless of the selection. Signals are computed on the call; nothing is
 written and no Git is read.
 """

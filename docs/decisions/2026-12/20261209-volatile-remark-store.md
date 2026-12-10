@@ -10,6 +10,8 @@ created_at: 2026-12-09
 
 # [ADR-volatile-remark-store] Volatile remark store outside the document index
 
+Superseded in part by `ADR-cli-leaf-pruning`: the clause that the area rollup reads remarks only under `--with-remarks`; it reads them only under the `with_remarks` option of `AreaRollupUseCase`.
+
 ## 1. Context & Problem Statement
 
 Transient situational facts (unverified hosts, temporary caveats, diagnostic hints, boundary warnings) have no home in

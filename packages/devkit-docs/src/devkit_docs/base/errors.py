@@ -97,7 +97,7 @@ class ListAreaNoMatchNotice(DocsError):
 
 
 class AreaUnknownError(DocsError):
-    """``devkit docs area``: no indexed document of the selected namespaces, historical ones included, has the
+    """``AreaRollupUseCase``: no indexed document of the selected namespaces, historical ones included, has the
     frontmatter ``area`` given (``INPUT_ERROR``); the raiser lists the areas those documents carry in the fix."""
 
     code = "DOCS_AREA_UNKNOWN"
@@ -119,8 +119,9 @@ class OverlayFailedWarning(DocsError):
     """A ``devkit.docs.status_overlay`` extension failed to load, raised, returned something other than
     ``{document ID: {field: text}}``, named a field that is no lower-case identifier or set a field ``list`` already
     shows, a ``devkit.docs.active_work`` provider failed to load, raised or returned a malformed result
-    (``list --active-work``, ``show`` and ``area --active-work``), or a ``devkit.docs.blockers`` provider failed to
-    load, raised or returned a malformed result (``area --blockers``) (``WARNING``); its whole result is left out."""
+    (``list --active-work``, ``show`` and ``AreaRollupUseCase`` given ``active_work``), or a ``devkit.docs.blockers``
+    provider failed to load, raised or returned a malformed result (``AreaRollupUseCase`` given ``blockers``)
+    (``WARNING``); its whole result is left out."""
 
     code = "DOCS_OVERLAY_FAILED"
     level = Level.WARNING
@@ -137,9 +138,9 @@ class ActiveWorkPartialNotice(DocsError):
 
 
 class BlockersPartialNotice(DocsError):
-    """A ``devkit.docs.blockers`` provider skipped sources (``NOTICE``; ``area --blockers``): the blockers shown leave
-    out what those sources hold; ``[DETAIL]`` lists ``<source>: <reason>``. It never changes the exit code, also under
-    ``--strict``."""
+    """A ``devkit.docs.blockers`` provider skipped sources (``NOTICE``; ``AreaRollupUseCase`` given ``blockers``): the
+    blockers shown leave out what those sources hold; ``[DETAIL]`` lists ``<source>: <reason>``. It never changes the
+    exit code, also under ``--strict``."""
 
     code = "DOCS_BLOCKERS_PARTIAL"
     level = Level.NOTICE

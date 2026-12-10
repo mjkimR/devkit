@@ -44,7 +44,7 @@ removes it.
   proposals and specs under way to `devkit docs show` and `devkit docs list --active-work`
   (`CAP-DLV-proposal-planning#active-work-sources`, `CAP-DLV-proposal-planning#active-proposals`,
   `CAP-DLV-proposal-planning#one-item-per-work` and `CAP-DLV-proposal-planning#bounded-discovery`), and its blockers
-  provider, which reports what holds those units up to `devkit docs area --blockers`
+  provider, which reports what holds those units up to the `blockers` option of devkit-docs' area rollup use case
   (`CAP-DLV-proposal-planning#blocker-sources` to `CAP-DLV-proposal-planning#blocking-feedback`).
 - **Out-of-Scope**:
   - Detailed lifecycle command, write, output, library and recovery interfaces: `CAP-DLV-proposal-authoring`
@@ -230,7 +230,7 @@ removes it.
 
 15. **Planning review before acceptance**: when a bound proposal in Planning reaches `plan-accept`, the agent reviews
     the proposal, PADRs and envelopes of the final committed `plan-<slug>` source directly before presenting
-    acceptance. Acceptance operates on that committed proposal and requires no shared artifact report;
+    acceptance. Acceptance operates on that committed proposal and requires no separate report;
     `devkit spec proposal report <slug> [--source-sha <sha>]` shows an optional summary briefing.
 
 16. **Formal responsibility impact**: WHEN Planning assesses a change, the agent MUST record design, domain and

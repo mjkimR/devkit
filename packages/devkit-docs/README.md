@@ -28,7 +28,7 @@ The devkit document system for AI coding agents, built on [devkit](../../README.
   drafted-rule trace names what has landed (`DOCS_ADR_TRACE_PLANNED_STALE`, `CAP-DOCS-document-model`);
 - volatile remarks (`features/remarks/`, `CAP-DOCS-volatile-remarks`): `devkit docs remarks add|list|renew` write and
   read one Markdown file per transient fact under a docs root's `remarks/<area>/`, outside the document index, with
-  non-blocking signals; `devkit docs area --with-remarks` adds the area's remark layer, and the `devkit.hygiene`
+  non-blocking signals; the area rollup's `with_remarks` option adds the area's remark layer, and the `devkit.hygiene`
   extension `docs-remarks` (`features/remarks/usecases/hygiene.py`) notes each signal of every remark
   (`REMARK_SIGNAL`) and warns about each invalid remark file (`REMARK_INVALID`).
 
@@ -36,11 +36,10 @@ It knows no delivery process. devkit-spec builds on it and adds proposals, spec 
 lifecycle rules; it registers how `devkit docs list` shows proposals under Planning through the
 `devkit.docs.status_overlay` entry point, and which proposals and specs are under way per document through the
 `devkit.docs.active_work` entry point, which `devkit docs show` (on rule and Living Spec document IDs),
-`devkit docs list --active-work` and `devkit docs area --active-work` read, and what holds a document up
+`devkit docs list --active-work` and the area rollup's `active_work` option read, and what holds a document up
 (pending questions, unresolved problems and unfinished dependencies of the work targeting it, blocking feedback on
-it) through the
-`devkit.docs.blockers` entry point, which only `devkit docs area --blockers` reads. Contracts start at `CAP-DOCS-document-model`; repository documentation
-starts at [docs/README.md](../../docs/README.md).
+it) through the `devkit.docs.blockers` entry point, which only the area rollup's `blockers` option reads. Contracts
+start at `CAP-DOCS-document-model`; repository documentation starts at [docs/README.md](../../docs/README.md).
 
 ## Use in a project
 
@@ -138,8 +137,8 @@ mappings.
   (`usecases/collect.py`, `services/sources.py`, `repositories/sources.py`), the
   computed rule status (`services/status.py`),
   `devkit docs evidence`, `devkit docs show` (rules and Living Spec documents, with their active work) and the
-  `devkit docs area` rollup with its `--with-evidence`, `--active-work` and `--blockers` layers (`usecases/area.py`,
-  `cli/area.py`);
+  area rollup library use cases `AreaRollupUseCase` and `AreaListUseCase` with the `with_evidence`, `active_work`,
+  `blockers` and `with_remarks` options (`usecases/area.py`; no command, the repository viewer calls them);
   `adapters/pytest_plugin.py` is its pytest transport.
 - `base/`: the `DOCS_` errors and the document layout vocabulary.
 

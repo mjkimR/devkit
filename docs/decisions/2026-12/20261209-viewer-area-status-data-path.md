@@ -10,6 +10,8 @@ created_at: 2026-12-09
 
 # [ADR-viewer-area-status-data-path] The viewer computes area status with devkit-docs as an optional extra
 
+Superseded in part by `ADR-cli-leaf-pruning`: the clauses that the viewer answers the exact object `devkit docs area <AREA> --all-namespaces --format json` prints and that one serializer serves the CLI and the endpoint; the viewer answers the object `AreaRollupUseCase` returns with `all_namespaces` and `read_only`.
+
 ## 1. Context & Problem Statement
 
 The owner reads a capability area's status (its capabilities and rule status, related documents, decisions and

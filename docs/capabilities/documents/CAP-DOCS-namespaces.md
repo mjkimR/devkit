@@ -122,8 +122,8 @@ path = "services/api"   # the package's source directory
 
 | Option | Commands | Effect |
 | --- | --- | --- |
-| `--namespace NAME` | `devkit docs list`, `devkit docs search`, `devkit docs area` | `NAME` plus global documents; `global` for the global documents only. |
-| `--all-namespaces` | `devkit docs list`, `devkit docs search`, `devkit docs area` | Every namespace. |
+| `--namespace NAME` | `devkit docs list`, `devkit docs search` | `NAME` plus global documents; `global` for the global documents only. |
+| `--all-namespaces` | `devkit docs list`, `devkit docs search` | Every namespace. |
 | `--namespace NAME` | `devkit spec new`, `devkit spec proposal new` | Writes the bundle's `namespace` field (`CAP-DLV-spec-bundles`, `CAP-DLV-proposal-planning`). Omitted, the field is the namespace the current directory selects (`CAP-DOCS-namespaces`, the rule on the default selection), and none outside every package. |
 
 ### 4.3 Output

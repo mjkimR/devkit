@@ -274,8 +274,8 @@ keyword or `planned` group, so prose after `(MUST).` is not read as a target. An
 one item; fenced code, indented code and HTML comments yield no trace, and an ID inside a quoted rule title is no
 target. A rule title or drafted name resolves through its slug (section 3.6). The `[FIX]` keeps a target that has
 not landed as written. The extension is registered as `docs-adr-traces` (`CAP-GOV-evaluation-lifecycle`); it reports
-existing traces and never rewrites them, and it never changes the exit code. `devkit docs area` counts the traces of
-the decisions it relates to an area (`CAP-DOCS-document-lookup#related-decisions`).
+existing traces and never rewrites them, and it never changes the exit code. The area rollup use case counts the
+traces of the decisions it relates to an area (`CAP-DOCS-document-lookup#related-decisions`).
 
 ### 3.2 IDs and Kinds
 

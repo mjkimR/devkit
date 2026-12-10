@@ -12,6 +12,8 @@ created_at: 2026-12-09
 
 Superseded in part by `ADR-volatile-remark-store`: the clause placing the rollup in `devkit_docs.features.evidence` with no new feature edge; `area --with-remarks` adds the edge from `evidence` to `remarks`.
 
+Superseded in part by `ADR-cli-leaf-pruning`: the clause that `devkit docs area AREA` computes the rollup; `AreaRollupUseCase` computes it as a library use case with no command.
+
 ## 1. Context & Problem Statement
 
 An area's live status spans capabilities with their rule status, use case, UX, design and domain documents, decisions,
