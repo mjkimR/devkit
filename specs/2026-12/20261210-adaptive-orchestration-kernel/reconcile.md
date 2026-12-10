@@ -1,6 +1,6 @@
 ---
 reconcile_id: REC-adaptive-orchestration-kernel
-status: pending
+status: resolved
 targets:
   - file: README.md
     resolution: modified
