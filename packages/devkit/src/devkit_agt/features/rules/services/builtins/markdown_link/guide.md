@@ -34,6 +34,9 @@ silently breaks the links to it; agents follow links to load context, so a broke
   the destination's file name and the destination stays inside the workspace. The new path is relative to the
   linking file; the link text, title, query and fragment are kept, and a path with spaces or parentheses is written
   as `<...>`. Such violations are reported as fixable (`status=fixable`) with the candidate in the remediation.
+- **Remark files**: a broken link in a file under a remark store (`docs/remarks/` or `docs/packages/<name>/remarks/`,
+  judged by the file's on-disk path) is never rewritten. It is reported `status=open` with a remediation that asks for
+  a hand edit of the remark, naming the candidate when exactly one exists; edit it in the change that broke the link.
 - **Machine-local link**: replace it with a relative link, or with the document's full ID in backticks when it names
   an ID-bearing document.
 - **By hand**: when no file or several files have that name, correct the path yourself, link a different document,
@@ -55,7 +58,8 @@ RULE-markdown-link = "warning"          # report without failing
 
 There is no inline suppression. Exclude generated or vendored Markdown with `[rules] exclude`; files under
 `.devkit/managed/` and `.devkit/overrides/` are never checked. An excluded file still counts as an existing target,
-so links into it stay valid.
+so links into it stay valid. Files under a remark store are checked but never fixed; a remark file still counts as
+an existing target.
 
 ## 6. Example
 

@@ -217,7 +217,7 @@ executes, with the rule ID in the message.
 
 | Rule | Module | Phase, severity | Checks | Guide |
 | --- | --- | --- | --- | --- |
-| `RULE-markdown-link` | `rules.markdown_link` | linter, error | relative Markdown links point at existing files and no link uses a `file:` URL (never fixable); autofix rewrites a broken link when exactly one Markdown file has its basename | [guide.md](../../../packages/devkit/src/devkit_agt/features/rules/services/builtins/markdown_link/guide.md) |
+| `RULE-markdown-link` | `rules.markdown_link` | linter, error | relative Markdown links point at existing files and no link uses a `file:` URL (never fixable); autofix rewrites a broken link when exactly one Markdown file has its basename, outside remark stores | [guide.md](../../../packages/devkit/src/devkit_agt/features/rules/services/builtins/markdown_link/guide.md) |
 | `RULE-file-length` | `rules.file_length` | hygiene, warning | raw evaluated bytes above `max_bytes` (49152-byte default; settings `max_bytes`, `extensions`, optional `consolidated_max_bytes`) | [guide.md](../../../packages/devkit/src/devkit_agt/features/rules/services/builtins/file_length/guide.md) |
 | `RULE-secret-leak` | `rules.secret_leak` | linter, error | credential file names and private key or token patterns in explicit targets | [guide.md](../../../packages/devkit/src/devkit_agt/features/rules/services/builtins/secret_leak/guide.md) |
 | `RULE-clean-artifacts` | `rules.clean_artifacts` | linter, error | compiled binaries, database files and logs above 1 MiB in explicit targets | [guide.md](../../../packages/devkit/src/devkit_agt/features/rules/services/builtins/clean_artifacts/guide.md) |

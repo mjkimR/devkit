@@ -6,8 +6,9 @@ from pathlib import Path
 
 import pytest
 from devkit_agt.features.rules import RuleContext, WorkspaceCache
+from devkit_agt.features.rules.models.contracts import Severity
 from devkit_agt.features.rules.services.builtins.markdown_link import MarkdownLinkRule
-from devkit_agt.features.rules.services.testing import check, write_files
+from devkit_agt.features.rules.services.testing import check, evaluate, write_files
 
 
 def _messages(root: Path) -> list[tuple[int, str]]:
@@ -246,3 +247,49 @@ def test_catalog_build_is_deferred_until_broken_links_occur(tmp_path: Path) -> N
     assert len(violations) == 1
     # Broken link triggered catalog build for candidate lookup
     assert cache._catalog is not None
+
+
+_REMARKS = ("docs/remarks/area/r1.md", "docs/packages/pkg/remarks/area/r2.md")
+
+
+@pytest.mark.contract("CAP-DOCS-volatile-remarks#authored-resolution")
+def test_the_fix_leaves_remark_store_files_byte_identical(tmp_path: Path) -> None:
+    files: dict[str, str] = {"docs/guides/auth.md": "# Auth\n", "docs/login.md": "[Auth](wrong/auth.md)\n"}
+    files |= {remark: "[Auth](wrong/auth.md)\n" for remark in _REMARKS}
+    result = evaluate(MarkdownLinkRule(), tmp_path, files, fix=True)
+
+    assert [(tmp_path / remark).read_text() for remark in _REMARKS] == ["[Auth](wrong/auth.md)\n"] * 2
+    assert (tmp_path / "docs/login.md").read_text() == "[Auth](guides/auth.md)\n"
+    found = {v.file: v for v in result.violations}
+    assert found["docs/login.md"].fixed is True
+    for remark in _REMARKS:
+        v = found[remark]
+        assert (v.severity, v.fixable, v.fixed) == (Severity.ERROR, False, False)
+        assert "by hand" in v.remediation and "'docs/guides/auth.md'" in v.remediation
+    assert sorted(v.file for v in result.blocking_violations) == sorted(_REMARKS)
+
+
+def test_a_remark_link_without_a_candidate_names_the_hand_edit(tmp_path: Path) -> None:
+    write_files(tmp_path, {"docs/remarks/area/r1.md": "[x](missing.md)\n"})
+    [v] = MarkdownLinkRule().check(RuleContext(workspace_root=tmp_path))
+    assert v.fixable is False
+    assert "by hand" in v.remediation and "'missing.md'" in v.remediation
+
+
+def test_a_remark_reached_through_a_symlinked_directory_is_not_rewritten(tmp_path: Path) -> None:
+    write_files(tmp_path, {"docs/guides/auth.md": "# Auth\n", "docs/remarks/area/r1.md": "[Auth](wrong/auth.md)\n"})
+    (tmp_path / "notes").symlink_to("docs/remarks/area")
+    ctx = RuleContext(workspace_root=tmp_path, changed_files=["notes/r1.md"])
+    assert [v.fixable for v in MarkdownLinkRule().check(ctx)] == [False]
+    assert MarkdownLinkRule().fix(ctx) == []
+    assert (tmp_path / "docs/remarks/area/r1.md").read_text() == "[Auth](wrong/auth.md)\n"
+
+
+def test_a_remark_named_in_another_letter_case_is_not_rewritten(tmp_path: Path) -> None:
+    write_files(tmp_path, {"docs/guides/auth.md": "# Auth\n", "docs/remarks/area/r1.md": "[Auth](wrong/auth.md)\n"})
+    if not (tmp_path / "DOCS/Remarks/area/r1.md").exists():
+        pytest.skip("the file system is case-sensitive")
+    ctx = RuleContext(workspace_root=tmp_path, changed_files=["DOCS/Remarks/area/r1.md"])
+    assert [v.fixable for v in MarkdownLinkRule().check(ctx)] == [False]
+    assert MarkdownLinkRule().fix(ctx) == []
+    assert (tmp_path / "docs/remarks/area/r1.md").read_text() == "[Auth](wrong/auth.md)\n"

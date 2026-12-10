@@ -2,7 +2,7 @@
 id: SPEC-remark-link-autofix-boundary
 title: Remark-aware markdown link autofix
 summary: 'The RULE-markdown-link fix leaves remark-store files byte-identical and reports their broken links as not fixable, closing the CAP-DOCS-volatile-remarks authored-resolution limit without a devkit-agt dependency on devkit-docs.'
-status: planned
+status: in-progress
 created: 2026-12-10
 related_capabilities: [CAP-DOCS-volatile-remarks]
 related_usecases: []
