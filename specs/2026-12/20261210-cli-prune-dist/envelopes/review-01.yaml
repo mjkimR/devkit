@@ -1,0 +1,34 @@
+kind: review
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T02:19:10.980694Z'
+status: completed
+summary: AC-01..AC-09 confirmed by CLI probes, rules check --ci and targeted pytest; deprecated-table pass-through, sync --recover, status --bundles and removed commands behave as specified; three P3 hint and record findings
+findings:
+- issue: HOST_HOOK_DISPATCH_FAILED's class-level fix sends the agent to devkit status, which inspects with check_handlers=False and never reports handler or input problems, the dispatch-time causes
+  evidence: packages/devkit-dist/src/devkit_dist/features/host/models/errors.py:33-36; packages/devkit-dist/src/devkit_dist/features/distribution/usecases/status.py:400
+  failure_condition: 'A hook whose handler entry point is missing or raises: the fix names devkit status, which shows state ok and no HOST_* error'
+  suggested_action: 'Reword the fix as the host.md row: read the hook''s stderr warning for handler or input problems, devkit status for registration problems; update test_dispatch_fix_names_devkit_status'
+  resolution: open
+  severity: P3
+- issue: ADR-prune-dist-cli-surface does not record that the proactive handler-load check of host status is gone
+  evidence: docs/decisions/2026-12/20261210-prune-dist-cli-surface.md:23,108
+  failure_condition: A later reader assumes no inspection capability was lost
+  suggested_action: 'Add a Negative / Risks bullet: handler validity is no longer checked before dispatch'
+  resolution: open
+  severity: P3
+- issue: Glossary keeps Publication destination and Source SHA re-pointed to CAP-DLV-weekly-report, which does not use Source SHA; the plan said remove the terms
+  evidence: docs/steering/glossary.md:93-94; specs/2026-12/20261210-cli-prune-dist/plan.md section 5
+  failure_condition: The glossary names an owner that does not define or use the term
+  suggested_action: Point Source SHA to the capability that uses source_sha, or remove it, and record the deviation
+  resolution: open
+  severity: P3
+assumptions:
+- 'Route: generic reviewer subagent carrying .devkit/managed/spec/roles/code-reviewer.md (emulated); snapshot d2e3d30a unchanged before and after'
+checks:
+  tests: PASS reviewer targeted pytest 274 passed; SKIP full set not rerun, worker reports test-affected mode=full 7918 passed and test-dist 1373 passed at 05be86c89d7ca1db52382112ba5c568d2f5d3b5b
+  lint: PASS devkit rules check --ci --base 76664b354 (reviewer); SKIP just lint-check not rerun, worker reports PASS at 05be86c89d7ca1db52382112ba5c568d2f5d3b5b
+diff_scope:
+  base: 76664b35420bead87749839e5586f5e3f772eabd
+  head: 05be86c89d7ca1db52382112ba5c568d2f5d3b5b
