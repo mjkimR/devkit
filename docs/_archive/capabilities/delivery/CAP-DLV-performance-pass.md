@@ -3,11 +3,9 @@ id: CAP-DLV-performance-pass
 title: Performance Pass
 summary: "An invoked or confirmed maintenance playbook measures user-selected slow operations unprofiled and interleaved, and applies only agreed behavior-preserving speedups with measured and differential evidence through review-refactor's application procedure; contract changes are separate work items."
 area: delivery
-status: active
+status: retired
 usecases:
   - UC-speed-up-selected-slow-operations
-entrypoints:
-  - packages/devkit-catalog/src/devkit_catalog/maintenance/bundle/playbooks/performance-pass/SKILL.md
 created_at: 2026-10-28
 ---
 

@@ -6,7 +6,7 @@ area: governance
 primary_actor: Developer
 supporting_actors:
   - AI coding agent running the drift-reconciliation playbook
-status: active
+status: retired
 capabilities:
   - CAP-DIST-context-and-playbooks
   - CAP-DLV-drift-reconciliation

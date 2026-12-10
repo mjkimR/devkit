@@ -42,8 +42,7 @@ Chosen: responsibility follows the actor and task. This clarifies the original e
   asynchronous verification (MUST).
 - Direct/session work retains native verification; a Host in a worktree still owns Host responsibilities.
 - Client recommendations preserve native commands, coverage and CI. Combined commands need no invented split or
-  E2E tier, and adoption requires neither devkit nor a harness. → `CAP-DLV-test-management#independent-groups`,
-  `CAP-DLV-test-management#native-verification` and `CAP-DLV-test-management#cloud-example` (MUST).
+  E2E tier, and adoption requires neither devkit nor a harness. → `CAP-DLV-maintenance-sweep#native-test-checks` (MUST).
 - Managed sync refreshes selected assets and its owned guidance block. Manually owned verification instructions
   are reviewed through the consumer's normal workflow; no automatic cross-repository migration is introduced.
 

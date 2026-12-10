@@ -5,11 +5,9 @@ summary: "An AI coding agent combines selected-suite evidence and user aims into
 area: delivery
 primary_actor: AI coding agent
 supporting_actors: [Human approver]
-status: active
+status: retired
 capabilities:
   - CAP-DLV-test-management
-entrypoints:
-  - packages/devkit-catalog/src/devkit_catalog/maintenance/bundle/playbooks/test-management/SKILL.md
 created_at: 2026-11-05
 ---
 

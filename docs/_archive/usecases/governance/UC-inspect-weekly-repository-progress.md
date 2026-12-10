@@ -6,11 +6,9 @@ area: governance
 primary_actor: Developer
 supporting_actors:
   - AI coding agent running the weekly-report playbook
-status: active
+status: retired
 capabilities:
   - CAP-DLV-weekly-report
-entrypoints:
-  - packages/devkit-catalog/src/devkit_catalog/maintenance/bundle/playbooks/weekly-report.md
 ---
 
 # [UC-inspect-weekly-repository-progress] Inspect Weekly Repository Progress

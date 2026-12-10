@@ -90,5 +90,4 @@ For proposal/spec identity and the difference between membership, prerequisite a
 | **Host hook** | Mechanized execution resource registering an installed service at a native host event (`kind = "hook"`). | `CAP-HOST-lifecycle-observation` |  | `kind = "hook"` |
 | **Scoped CLI integration** | The Host-authorized `devkit integration prepare` and `integrate` commands that land committed work through the local or pull-request route after revalidating policy, readiness, source identity and cleanup scope. | `CAP-INT-mcp-services` |  | `devkit integration` |
 
-| **Publication destination** | The explicitly user-selected and authorized place a weekly report is published to; excludes the local report and its companion record. | `CAP-DLV-weekly-report` | bare destination | `destination` |
 | **Source SHA** | The commit a report, review or acceptance is bound to; excludes content tree hashes. | `CAP-DLV-proposal-acceptance` | revision | `source_sha` |

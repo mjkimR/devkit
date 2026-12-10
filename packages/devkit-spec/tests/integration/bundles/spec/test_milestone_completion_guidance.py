@@ -158,7 +158,8 @@ def test_close_review_runs_a_non_blocking_anti_rot_review() -> None:
         "`devkit rules check -p hygiene`",
         "`spec_planned_inventory`",
         "`status: planned` documents",
-        "`devkit playbook get maintenance/drift-reconciliation`",
+        "`devkit playbook get maintenance/sweep`",
+        "docs drift area",
         "run it once the user confirms",
     )
     assert_rule(

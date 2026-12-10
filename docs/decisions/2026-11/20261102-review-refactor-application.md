@@ -2,7 +2,8 @@
 id: ADR-review-refactor-application
 title: Review-refactor scope, evidence and application
 summary: "For review-refactor runs, we batch selected surfaces per decision round, require reachability evidence and layered placement, apply agreed changes as direct-mode refactors in parallel checkouts and contract removals as own work items, to keep changes reviewable, accepting more rounds and evidence."
-status: accepted
+status: superseded
+superseded_by: ADR-maintenance-sweep
 created_at: 2026-11-02
 aliases:
   - ADR-apply-approved-contract-removals-as-separate-work-items

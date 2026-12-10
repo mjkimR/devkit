@@ -850,7 +850,7 @@ def test_a_delivery_capability_selects_the_guidance_test_that_reads_it(affected:
             "packages/devkit-spec/tests/integration/bundles/spec/test_lifecycle_history_guidance.py",
         ),
         (
-            "packages/devkit-catalog/src/devkit_catalog/maintenance/bundle/playbooks/weekly-report.md",
+            "packages/devkit-catalog/src/devkit_catalog/maintenance/bundle/playbooks/sweep/SKILL.md",
             "packages/devkit-spec/tests/integration/bundles/spec/test_playbook_discovery_guidance.py",
         ),
         (
@@ -891,7 +891,7 @@ def test_release_recipes_select_the_version_script_test(affected: ModuleType, ch
         ".devkit/architecture.toml",
         "scripts/module.sh",
         f"{TESTS}/integration/features/compact/fixtures/new.txt",
-        "packages/devkit-catalog/src/devkit_catalog/maintenance/bundle/playbooks/weekly-report.md",
+        "packages/devkit-catalog/src/devkit_catalog/maintenance/bundle/playbooks/sweep/SKILL.md",
         ".claude/skills/x/SKILL.md",
     ],
 )

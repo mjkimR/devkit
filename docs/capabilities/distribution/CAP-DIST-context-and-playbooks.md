@@ -13,9 +13,7 @@ entrypoints:
   - packages/devkit-dist/src/devkit_dist/features/distribution/cli/context.py
 created_at: 2026-10-17
 usecases:
-  - UC-reconcile-living-spec-drift
-  - UC-review-and-refactor-accumulated-slop
-  - UC-speed-up-selected-slow-operations
+  - UC-run-a-maintenance-sweep
 ---
 
 # [CAP-DIST-context-and-playbooks] Context Loading and Playbook Discovery
@@ -290,5 +288,4 @@ permissions and user constraints. Schedules do not provide future gated approval
 approval UI is not approval. External systems own cadence, launch, retries, overlap control and
 execution history; devkit supplies instructions and context requirements (`ADR-playbook-retrieval`).
 A playbook may read a co-deployed playbook's body resources as reference text, resolved through exact retrieval
-as §4 describes; that reading is no invocation and starts none of that playbook's intake or decision rounds
-(`ADR-performance-pass`).
+as §4 describes; that reading is no invocation and starts none of that playbook's intake or decision rounds.

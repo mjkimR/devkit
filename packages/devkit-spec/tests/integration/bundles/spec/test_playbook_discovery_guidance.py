@@ -20,8 +20,7 @@ PLAYBOOKS = [
     BUNDLE / "playbooks/feedback-hygiene/SKILL.md",
     BUNDLE / "playbooks/adr-consolidation/SKILL.md",
     BUNDLE / "playbooks/feedback-consolidation/SKILL.md",
-    CATALOG / "drift-reconciliation.md",
-    CATALOG / "weekly-report.md",
+    CATALOG / "sweep/SKILL.md",
 ]
 
 

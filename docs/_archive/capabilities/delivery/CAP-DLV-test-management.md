@@ -3,11 +3,9 @@ id: CAP-DLV-test-management
 title: Test-management assessment
 summary: "An explicitly invoked test consultation combines repository evidence and user aims to recommend coverage, resources, runner settings and scheduling while preserving native checks and one change-decision round."
 area: delivery
-status: active
+status: retired
 usecases:
   - UC-assess-test-management
-entrypoints:
-  - packages/devkit-catalog/src/devkit_catalog/maintenance/bundle/playbooks/test-management/SKILL.md
 created_at: 2026-11-05
 ---
 

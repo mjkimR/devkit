@@ -8,7 +8,7 @@ supporting_actors:
   - AI coding agent running the performance-pass playbook
   - Subagents for agreed edits in isolated checkouts, where the host supports them
   - Reviewer of the work item's diff
-status: active
+status: retired
 capabilities:
   - CAP-DIST-context-and-playbooks
   - CAP-DLV-performance-pass

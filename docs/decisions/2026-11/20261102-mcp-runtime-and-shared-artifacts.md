@@ -23,6 +23,8 @@ Note: `ADR-retire-host-less-topology` retires the Host-less cloud topology, so t
 
 Superseded in part by `ADR-prune-dist-cli-surface`: the shared artifacts clauses for the CLI and their Shared artifacts consequences; devkit ships no shared artifact store. The Host approval clause and the weekly report clauses remain in force.
 
+Superseded in part by `ADR-maintenance-sweep`: the weekly report clauses and their consequences; devkit ships no weekly report playbook. The Host approval clause remains in force.
+
 ## 1. Context & Problem Statement
 
 **MCP runtime.** The package split moved host whole into dist and made the MCP server version follow dist. The

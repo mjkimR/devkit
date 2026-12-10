@@ -156,8 +156,8 @@ guidance absorbs documentation drift without blocking: the `adaptive-dev` bundle
 when work is integrated or dropped, and the `spec` milestone completion review, the planned inventory of the
 `devkit_spec.features.governance` hygiene extension, the non-blocking stale-trace notice of the
 `devkit_docs.features.governance` hygiene extension (`CAP-DOCS-document-model#stale-trace-notice`) and the
-`drift-reconciliation` playbook of the opt-in `maintenance`
-bundle report stale planned direction as notices or findings (`CAP-HARN-agent-guidance`).
+`sweep` playbook of the opt-in `maintenance` bundle
+(`CAP-DLV-maintenance-sweep`) report stale planned direction as notices or findings (`CAP-HARN-agent-guidance`).
 
 Repository structure rules check folder conventions, layer direction and explicit per-feature
 dependencies, including actual feature cycles. Package tests cover package ownership;

@@ -3,12 +3,10 @@ id: CAP-DLV-weekly-report
 title: Evidence-based Weekly Reporting
 summary: "An explicitly invoked or confirmed maintenance playbook produces immutable revision-bound weekly reports with delivery evidence, health limitations and prioritized actions, keeping authorized publication outcomes separate."
 area: delivery
-status: active
+status: retired
 usecases:
   - UC-inspect-weekly-repository-progress
   - UC-publish-a-weekly-report
-entrypoints:
-  - packages/devkit-catalog/src/devkit_catalog/maintenance/bundle/playbooks/weekly-report.md
 ---
 
 # [CAP-DLV-weekly-report] Evidence-based Weekly Reporting

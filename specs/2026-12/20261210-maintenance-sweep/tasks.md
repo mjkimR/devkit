@@ -17,7 +17,7 @@ plan: PLAN-maintenance-sweep
   - _Requirements: AC-01, AC-02, AC-03, AC-04, AC-05, AC-06, AC-07, AC-08_
   - **Verification**: `uv run pytest packages/devkit-catalog/tests/integration/bundles`
 - [ ] **Task 1.3**: Point spec guidance and coupled tests at the sweep
-  - **_Boundary**: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/milestone-completion.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/classification.md`, `packages/devkit-spec/tests/integration/bundles/spec/test_milestone_completion_guidance.py`, `packages/devkit-spec/tests/integration/bundles/spec/test_playbook_discovery_guidance.py`, `packages/devkit/tests/e2e/package/test_affected_tests.py`, `packages/devkit/tests/e2e/features/isolated_execution/test_lifecycle.py`
+  - **_Boundary**: `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/milestone-completion.md`, `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/classification.md`, `packages/devkit-spec/tests/integration/bundles/spec/test_milestone_completion_guidance.py`, `packages/devkit-spec/tests/integration/bundles/spec/test_playbook_discovery_guidance.py`, `packages/devkit/tests/e2e/package/test_affected_tests.py`, `packages/devkit/tests/e2e/features/isolated_execution/test_lifecycle.py`, `.devkit/installation.json` (sync output)
   - _Requirements: AC-09_
   - **Verification**: `uv run pytest packages/devkit-spec/tests/integration/bundles/spec/test_milestone_completion_guidance.py packages/devkit-spec/tests/integration/bundles/spec/test_playbook_discovery_guidance.py`
 - [ ] **Task 1.4**: Consolidate the Living Spec into one sweep capability, use case and decision

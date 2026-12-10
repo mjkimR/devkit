@@ -3,11 +3,9 @@ id: CAP-DLV-drift-reconciliation
 title: Manual Drift Reconciliation
 summary: "An explicitly invoked or confirmed maintenance playbook reviews a bounded batch of Living Spec, code and guidance, records evidence and coverage gaps, and routes user-decided corrections or deferrals through existing workflows."
 area: delivery
-status: active
+status: retired
 usecases:
   - UC-reconcile-living-spec-drift
-entrypoints:
-  - packages/devkit-catalog/src/devkit_catalog/maintenance/bundle/playbooks/drift-reconciliation.md
 ---
 
 # [CAP-DLV-drift-reconciliation] Manual Drift Reconciliation

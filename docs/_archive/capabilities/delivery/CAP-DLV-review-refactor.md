@@ -3,11 +3,9 @@ id: CAP-DLV-review-refactor
 title: Review and Refactoring Pass
 summary: "An invoked or confirmed maintenance playbook reviews user-selected code, guidance or CLI surfaces one batch per surface and applies only agreed consolidations and reductions as evidenced work items through the repository's development workflow, routing contract removals as separate work items."
 area: delivery
-status: active
+status: retired
 usecases:
   - UC-review-and-refactor-accumulated-slop
-entrypoints:
-  - packages/devkit-catalog/src/devkit_catalog/maintenance/bundle/playbooks/review-refactor/SKILL.md
 ---
 
 # [CAP-DLV-review-refactor] Review and Refactoring Pass
