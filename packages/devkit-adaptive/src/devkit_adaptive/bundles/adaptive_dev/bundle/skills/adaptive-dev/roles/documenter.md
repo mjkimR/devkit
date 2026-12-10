@@ -2,7 +2,7 @@
 
 Use with `swarm-worker` or a compatible caller-owned execution contract for a separate document assignment after the described code is integrated.
 
-1. Before authoring, read `uv run devkit get-context docs` and the relevant writing instructions; if the project opted out of the docs bundle, follow its document conventions.
+1. Before authoring, read `uv run devkit get-context docs` and the relevant writing instructions; for a project that opted the docs bundle out, follow item 1 of `../references/documents.md`.
 2. Compare the implementation at the described source identity with existing project documents; locate them with `uv run devkit docs search|list|resolve|refs`.
 3. Read `../references/documents.md` for change-specific formal responsibility and composed maintenance. Assess
    design, domain and operations using the core role instructions: affected IDs/statements, source identity,

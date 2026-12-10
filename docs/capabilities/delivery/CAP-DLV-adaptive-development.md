@@ -210,12 +210,13 @@ import entry with its playbook (§3 rules 32-43) keeps this capability as its co
 44. **Planned direction documents**: WHERE the coordinator records agreed direction before the code that delivers it
     is retained, it MAY write a `status: planned` document or a planned capability rule without an SDD proposal or
     spec, and the documenter MUST NOT report that document or rule as a defect; an unmarked statement of unimplemented
-    behavior in an `active` document remains a defect. Test:
+    behavior in an `active` document remains a defect, which the Host's comparison with the implementation finds
+    because no check detects it. Test:
     `packages/devkit-adaptive/tests/integration/bundles/test_adaptive_dev_documents.py`.
 45. **Planned direction upkeep**: WHEN the Host integrates a retained result that delivers a planned capability rule
     or a `status: planned` document, it MUST remove the rule's marker or set the document `active` in that
-    integration, and WHEN the direction is dropped, it MUST remove the planned rule or delete or retire the planned
-    document. Test: `packages/devkit-adaptive/tests/integration/bundles/test_adaptive_dev_documents.py`.
+    integration, and WHEN the direction is dropped, it MUST remove the planned rule or retire the planned document
+    by the docs bundle's retirement procedure (`CAP-DOCS-document-model#archive-placement`). Test: `packages/devkit-adaptive/tests/integration/bundles/test_adaptive_dev_documents.py`.
 
 Rules 33-41 and 43 bind the agent; `packages/devkit-adaptive/tests/integration/bundles/test_adaptive_import.py`
 asserts that the entry and the playbook state each directive.
