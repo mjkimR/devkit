@@ -82,7 +82,14 @@ def test_skill_local_roles_default_to_role_worker() -> None:  # SPEC-lightweight
     assert_rule(text, "skill-local role", "`role-worker` subagent", "read that file first")
     assert_rule(text, "per role or assignment", "`role-worker` by default", "outside", "`general-purpose`")
     assert_rule(text, "`role-worker` is unavailable", "stop that delegation", "its cause", "never", "runtime fallback")
-    assert_rule(text, "commit authority or worktree ownership", "builder", "instead of `role-worker`")
+    assert_rule(
+        text,
+        "commit authority or worktree ownership",
+        "adaptive-dev's implementer role",
+        "`implementer` subagent",
+        "instead of `role-worker`",
+    )
+    assert "builder" not in text
     assert "tell a general subagent" not in text
 
 
