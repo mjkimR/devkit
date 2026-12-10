@@ -1,0 +1,77 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T07:09:12.410319Z'
+status: completed
+review: review-01.yaml
+summary: 'Worker verified fixes in 8308cf19e and 29cfc759f: AC-02 names CAP-DIST-workspace-ownership and ARCH-08-2-resource-taxonomy, both updated; in-repo-bundle points to the content-snapshot playbook; plan section 5 states the silent re-kind override drop and migration (engine notice reported as follow-up); sweep delegation is conditional; envelope.md keeps the kind list; spec-integrate example generic; harness keeps its own facts; hosts.md names Host approvals; new-repository guide, CAP-DIST-content-packages, CAP-DLV-uiux-improvement and docs/decisions README updated; CAP-GOV-spec-rules kept because the related declaration it describes is unchanged. Targeted tests passed.'
+findings:
+- issue: AC-02 names CAP-HARN-agent-guidance as describing the rendered lines, but the block shape is owned by CAP-DIST-workspace-ownership rule 6 and the ARCH-08-2-resource-taxonomy sketch, which still describe the installed-bundle inventory and a separate marker notice.
+  evidence: '(lens: contract, drift, edge) specs/2026-12/20261210-bundle-guidance-dedup/spec.md AC-02; docs/capabilities/distribution/CAP-DIST-workspace-ownership.md:90-96; docs/architecture/ARCH-08-2-resource-taxonomy.md:66-69; guidance_block.py render'
+  failure_condition: Readers of the owning documents expect a block sync no longer writes; AC-02 cannot be confirmed literally.
+  suggested_action: Amend AC-02 to name the actual owners and update both documents at living-spec-draft.
+  resolution: resolved
+  severity: P2
+- issue: content-snapshot became a playbook that no always-listed text points to, so an agent asked to copy or refresh a shared provider never finds the procedure.
+  evidence: '(lens: edge) get-context devkit lists no snapshot header; rg snapshot over devkit bundle AGENTS.md and instructions finds nothing'
+  failure_condition: A user asks to snapshot a provider without naming the playbook; the agent runs bundle snapshot from help alone.
+  suggested_action: Add a one-line pointer to the playbook in an always-listed devkit instruction and its header trigger.
+  resolution: resolved
+  severity: P2
+- issue: Plan section 5 claims sync reports an override of a re-kinded asset, but a kind change silently drops the override record and leaves the override file.
+  evidence: '(lens: edge) probe scratch/review-01/edge/test_probe_kind_change.py; overrides.py:142 orphaned_overrides keys on asset id only'
+  failure_condition: A consumer that overrode devkit:content-snapshot upgrades and loses the adaptation without notice.
+  suggested_action: Correct plan section 5 and state the migration in the report; raise the engine notice as a separate item.
+  resolution: resolved
+  severity: P2
+- issue: docs-drift section 2 delegates link and devkit-citation checks to devkit rules check, which only devkit-agt ships; a repository without the harness gets neither the rules run nor a hand check.
+  evidence: '(lens: contract, drift) packages/devkit-catalog/src/devkit_catalog/maintenance/bundle/playbooks/sweep/references/docs-drift.md:14-19; packages/devkit-catalog/pyproject.toml dependencies = []'
+  failure_condition: A sweep in a devkit-dist-only consumer misses broken relative links and stale devkit citations.
+  suggested_action: Make the delegation conditional on the rules being available; otherwise keep the hand check.
+  resolution: resolved
+  severity: P2
+- issue: guides/install/new-repository.md says the base installation projects nothing, but the auto-selected devkit bundle now ships a playbook, so sync projects the generated devkit-playbook skill.
+  evidence: '(lens: drift) guides/install/new-repository.md:71-72; devkit bundle.toml content-snapshot playbook; docs/development/reference/distribution.md:291-292'
+  failure_condition: A base-only consumer is told nothing is projected but gets devkit-playbook projections.
+  suggested_action: Update the guide and CAP-DIST-content-packages devkit row at living-spec-draft.
+  resolution: resolved
+  severity: P2
+- issue: The envelope kind list was removed with no owner; envelope --help lists only kinds with their own command.
+  evidence: '(lens: contract, edge) packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec/references/envelope.md:73'
+  failure_condition: An agent writing a scout, challenger or reconcile-check envelope finds no single list of kind names.
+  suggested_action: Keep the one-line kind enumeration in envelope.md as the owner.
+  resolution: resolved
+  severity: P3
+- issue: spec-integrate step 8 still carries this repository's just test-affected example, which the orchestrate pointer now leads to.
+  evidence: '(lens: contract) packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-integrate/SKILL.md:38'
+  failure_condition: Consumers following the pointer meet a devkit-repository recipe in shipped text.
+  suggested_action: Make the example generic like isolated-execution.md.
+  resolution: resolved
+  severity: P3
+- issue: Harness instructions point to devkit bundle instructions for the devkit-agt package requirement and the config template command, but the devkit bundle can be removed; hosts.md.jinja still places the approval rule in the role contracts.
+  evidence: '(lens: contract, drift) harness-assets.md:23-25; harness-consumption.md:8-10; docs/development/reference/distribution.md:299; spec-delegate/references/hosts.md.jinja:20'
+  failure_condition: A harness-only reader after devkit remove devkit loses both facts; hosts.md names the wrong owner.
+  suggested_action: Keep the short facts inline in the harness files; point hosts.md.jinja to worker-records Host approvals.
+  resolution: resolved
+  severity: P3
+- issue: Root README calls guides/ the agent-facing installation guides; guides/bundles now holds a human usage guide.
+  evidence: '(lens: contract, drift) README.md:35; guides/bundles/app-uiux-improve.md'
+  failure_condition: A reader treats the human guide as agent install guidance.
+  suggested_action: Mention human bundle usage guides under guides/bundles/ in README.md.
+  resolution: waived
+  waiver: The root README is outside this unit's write scope (not a package README, Living Spec or reconcile target); the guides/ description is reported to the Host as a follow-up.
+  severity: P3
+- issue: 'Stale Living Spec statements: CAP-DLV-uiux-improvement says the root bundle inventory can name the selection; CAP-GOV-spec-rules says summary and steering judgment lives in living-spec-writing; CAP-DIST-content-packages devkit row omits the playbook.'
+  evidence: '(lens: drift) docs/capabilities/delivery/CAP-DLV-uiux-improvement.md:226-227; docs/capabilities/governance/CAP-GOV-spec-rules.md:592-594; docs/capabilities/distribution/CAP-DIST-content-packages.md:132'
+  failure_condition: The capabilities describe placement the head no longer has.
+  suggested_action: Reword at living-spec-draft.
+  resolution: resolved
+  severity: P3
+- issue: This repository's seeded docs/decisions/README.md still restates the supersession procedure that the seed source now points to.
+  evidence: '(lens: drift) docs/decisions/README.md:39-48'
+  failure_condition: The project-owned copy drifts when decision-writing changes.
+  suggested_action: 'Optional: trim to the pointer.'
+  resolution: resolved
+  severity: P3
+checks: {}
