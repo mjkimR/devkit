@@ -1,0 +1,16 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-09T23:15:50.716002Z'
+status: completed
+review: review-01.yaml
+summary: 'P3 fixed: plan.md section 2 now states the directory-level skip; verified by the implementer (wording only, no code change)'
+findings:
+- issue: plan.md section 2 says markdown_files tests each directory and each file; the code tests directories only (same behavior, since every remark file lies under a pruned store directory)
+  evidence: specs/2026-12/20261210-handoff-skips-remark-files/plan.md:18-20; packages/devkit-spec/src/devkit_spec/features/proposals/services/rewrite.py:154-160
+  failure_condition: a reader or later change relies on the plan's claim that each file is checked
+  suggested_action: reword the plan to say each directory is tested, so a remark store is never walked
+  resolution: resolved
+  severity: P3
+checks: {}
