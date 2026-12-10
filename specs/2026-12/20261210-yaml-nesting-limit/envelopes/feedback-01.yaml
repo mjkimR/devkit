@@ -1,0 +1,13 @@
+kind: feedback
+stage: collect-feedback
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-10T14:02:58.217934Z'
+status: completed
+summary: 'Swept this Development run: one new observation, FB-frontmatter-error-repeats-header-relative-mark; no duplicate found.'
+findings: []
+checks:
+  swept: PASS recorded=1 duplicates=0
+diff_scope:
+  base: 7625c8cebdc14f414a331bb5fa7baaba079b15c1
+  head: 2fd57765e4bba928bf9681ad5c45c6be7ba33c06
