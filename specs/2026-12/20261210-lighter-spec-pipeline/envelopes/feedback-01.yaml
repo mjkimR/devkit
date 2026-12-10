@@ -1,0 +1,10 @@
+kind: feedback
+stage: collect-feedback
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T13:09:02.111709Z'
+status: completed
+summary: Swept the whole Development run (specify, two waves, review and reconcile); recorded FB-rules-test-reads-managed-copy-in-waves; duplicate FB-entrypoints-derive-pairs-unrelated-boundaries (dismissed, the derive list again paired every boundary with every target).
+findings: []
+checks:
+  swept: PASS recorded=1 duplicates=1
