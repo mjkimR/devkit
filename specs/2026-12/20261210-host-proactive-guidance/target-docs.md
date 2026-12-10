@@ -2,7 +2,7 @@
 id: PROP-host-proactive-guidance-target
 title: Target Living Spec Structure for PROP-host-proactive-guidance
 status: draft
-proposal: PROP-host-proactive-guidance
+proposal: SPEC-host-proactive-guidance
 created_at: 2026-12-10
 targets:
   - file: docs/capabilities/delivery/CAP-DLV-delivery-roles.md

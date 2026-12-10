@@ -1,34 +1,29 @@
 ---
-id: PROP-host-proactive-guidance
+id: SPEC-host-proactive-guidance
 title: Host-proactive delivery guidance
 summary: 'Make Host guidance proactive: settle the direct-mode Host''s own records, Host-answered worker questions, proposal Planning by the Host in orchestrated mode and one owner for the accept, land and handoff sequence.'
-status: accepted                     # draft | reviewing | accepted
-created_at: 2026-12-09
-target_area: delivery/
-priority: medium                      # critical | high | medium | low
-size: M                               # advisory estimate, gates nothing: S | M | L | XL (dependent waves)
-planning_effort: medium               # low | medium | high (hint for Planning)
-dev_effort: medium                    # low | medium | high (hint for Development)
-boundaries:
-  owns:
-    - delivery/
-    - packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/
-    - packages/devkit-spec/tests/integration/bundles/spec/
-    - docs/capabilities/harness/CAP-HARN-agent-guidance.md
-  excludes:
-    - docs/decisions/
-task_kind: feature                    # feature | bugfix: the spec follows sdd-spec-<task_kind>
-workflow: sdd-proposal
+status: planned
+created: 2026-12-10
+related_capabilities: []
+related_usecases: []
+workflow: sdd-spec-feature
 ---
+<!-- devkit:skeleton -->
 
-# [PROP-host-proactive-guidance] Host-proactive delivery guidance
+# [SPEC-host-proactive-guidance] Host-proactive delivery guidance
+
+## 1. Problem Statement & Motivation
+
+Handed off from proposal PROP-host-proactive-guidance on 2026-12-10.
+- **Preserved Materials**: `docs/materials/2026-12/20261210-host-proactive-guidance`
+- Target Docs Blueprint: `PROP-host-proactive-guidance-target` (Living Spec targets for this plan and reconcile.md)
 
 Split out of `SPEC-host-only-delivery-model` (its Phase 3) in that proposal's Planning turn 1, because these items
 stand without retiring the Host-less topology and change Host behavior, so they need their own evaluation. Planning
 turn 1 rechecked every citation at HEAD `d628014c4`; evidence is in
-`materials/20261210-host-proactive-guidance-evidence.md` (`envelopes/scout-01.yaml`, `envelopes/scout-02.yaml`).
+`docs/materials/2026-12/20261210-host-proactive-guidance/20261210-host-proactive-guidance-evidence.md` (historical Git `086c6f856b5512ead64c1ec40c0c007fcf9a8cde:docs/proposals/PROP-host-proactive-guidance/envelopes/scout-01.yaml`, historical Git `086c6f856b5512ead64c1ec40c0c007fcf9a8cde:docs/proposals/PROP-host-proactive-guidance/envelopes/scout-02.yaml`).
 
-## 1. Background & Hypothesis
+### 1. Background & Hypothesis
 
 Every current delivery has a Host (the user's main agent). Guidance still treats the Host mostly as a relay: it
 writes its own records in direct mode, forwards worker questions to the user, delegates Planning to a worker in
@@ -37,13 +32,32 @@ orchestrated mode and reads the accept, land and handoff sequence in several res
 Hypothesis: letting the Host act on what it can judge, and giving each sequence one owner, shortens delivery and
 cuts repeated text without weakening recovery from committed records.
 
-## 2. Technical Spike Questions
+## 2. User Stories
+
+- **US-1**: As a developer/agent, I want to implement Host-proactive delivery guidance so that system capabilities are extended.
+
+## 3. Non-Goals
+
+1. **Scope Excluded**: <what this change will not do>
+
+## 4. Acceptance Criteria & Behavioral Contracts
+
+### [AC-01] <scenario>
+- **Given** <precondition>
+- **When** <action>
+- **Then** <expected result>
+
+## 5. Carried Proposal Notes
+
+Sections of the proposal that did not map to a spec section. Trim or promote them while drafting; they are not contracts.
+
+### 2. Technical Spike Questions
 
 - **Q1 (direct-mode records)**: settled by the proposal's driver ("without weakening recovery from committed
   records"), decision D6 below. No gate requires a `worker` envelope, but open questions, problems, their holds on
   `plan-accept` and the handoff, the `answer` record (`--answers-to` needs a `worker` envelope with questions) and the
   applied effort exist only through it (materials section 2), and `ADR-orchestration-workers` ("Run records and the
-  hold") gives every run one. A full exemption fails the driver (`envelopes/challenger-01.yaml` finding 4).
+  hold") gives every run one. A full exemption fails the driver (historical Git `086c6f856b5512ead64c1ec40c0c007fcf9a8cde:docs/proposals/PROP-host-proactive-guidance/envelopes/challenger-01.yaml` finding 4).
 - **Q2 (proposal Planning by the Host)**: settled by evidence, decision D4 below. The mode is chosen per activity
   (`skills/spec-orchestrate/SKILL.md:8`), and no rule forbids the Host from running one proposal's Planning in `direct`
   mode while it orchestrates other units. "retain inline Planning" (`skills/spec-orchestrate/SKILL.md:15`) is the
@@ -55,9 +69,9 @@ cuts repeated text without weakening recovery from committed records.
 
 Paths starting with `skills/` or `workflows/` are under `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/`.
 
-## 3. Proposed Design & Impact
+### 3. Proposed Design & Impact
 
-### Planning decisions
+#### Planning decisions
 
 - **D1 (item d, one owner for accept, land and handoff)**: `spec-review-proposal` owns the guidance statement of the
   sequence and links `CAP-DLV-proposal-acceptance` section 4.5 for its rules; it absorbs its own closing paragraph.
@@ -106,10 +120,10 @@ Paths starting with `skills/` or `workflows/` are under `packages/devkit-spec/sr
 
 - **D8 (item f, dropped by the user)**: the UI-shaped request contract stays unchanged: the 40-character title limit
   and the one-renderer clause of `CAP-DLV-human-interaction` and `TITLE_LIMIT` in the workflow engine
-  (`envelopes/answer-01.yaml`, `q1`). No UI renderer in the repository consumes requests and no driver or cost evidence
+  (historical Git `086c6f856b5512ead64c1ec40c0c007fcf9a8cde:docs/proposals/PROP-host-proactive-guidance/envelopes/answer-01.yaml`, `q1`). No UI renderer in the repository consumes requests and no driver or cost evidence
   backed the change; the workflow engine path leaves `owns`.
 
-### Impact
+#### Impact
 
 - Guidance (spec bundle): `skills/spec/references/worker-records.md`, `skills/spec/references/planning.md`,
   `skills/spec/references/envelope.md`, `skills/spec-delegate/references/worker.md`, `skills/spec-orchestrate/SKILL.md`,
@@ -124,20 +138,21 @@ Paths starting with `skills/` or `workflows/` are under `packages/devkit-spec/sr
   mode.
 - Code: none. Development changes guidance, one guidance test and Living Spec text only (D8).
 
-### Sequencing
+#### Sequencing
 
 - `SPEC-host-only-delivery-model` and `SPEC-challenger-and-planning-direction-balance` have landed (`status:
   completed`, no `dev-` branch); this turn read their landed text. No other proposal follows or blocks this one.
 
-### Risks
+#### Risks
 
 - D2 changes Host behavior: a Host could answer a question the user would have decided. The user-only list, the
   "when in doubt, ask" rule and D3's listing at the gate or in the final change report bound it.
 
-## 4. Lifecycle & Retirement Criteria
+### 4. Lifecycle & Retirement Criteria
 
 - On Acceptance: recorded with `devkit spec proposal accept-plan` after Planning, or `--direct` for an eligible draft in
   Backlog; handed off to a spec bundle on `dev-host-proactive-guidance`; the proposal is deleted there and its
   decisions become ADRs.
 - On Rejection: one base commit deletes the proposal and keeps what is still useful, with the user's decision and
   reason in its message; `plan-host-proactive-guidance`, if created, is discarded unmerged.
+
