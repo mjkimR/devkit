@@ -1,0 +1,46 @@
+kind: reverify
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-10T00:53:27.669469Z'
+status: completed
+review: challenger-01.yaml
+summary: 'Folded: hand edit belongs to the breaking change (D2), D4 fixtures carry candidates and run through the engine, predicate on the on-disk path, q1 costs restated with the rule-setting route ruled out, rule draft replaced by a landing edit, cross-package fixer sweep recorded.'
+findings:
+- issue: The rule keeps 'committed by its author' while D2 leaves a hand edit as the only remedy, usually needed by whoever broke the link rather than the remark's author
+  evidence: target-docs.md rule draft 4; docs/capabilities/documents/CAP-DOCS-volatile-remarks.md:134-137; docs/decisions/2026-12/20261209-volatile-remark-store.md:4,32; markdown_link/guide.md section 1 (commit gate, staged deletions); CAP-DOCS-document-model.md:144-147
+  failure_condition: A change that archives a linked document fails its gate on another author's remark and, read literally, may not edit it
+  suggested_action: State that the hand edit belongs to whoever commits the breaking change, never a devkit command
+  resolution: resolved
+  severity: P2
+- issue: D4 does not require repair candidates for the remark links, so the byte-identity test passes on current code
+  evidence: markdown_link/rule.py:141-146,198,210-212; proposal D4
+  failure_condition: The contract-marked test vouches for nothing
+  suggested_action: Give remark fixtures a unique-basename candidate, run through the engine and assert fixable=False, fixed=False, status open, blocking, and the ordinary link fixed
+  resolution: resolved
+  severity: P3
+- issue: The predicate sees the spelled path while write_text writes the resolved path, so a symlinked-directory or case-variant target reaches the store
+  evidence: rules/repositories/workspace/cache.py:187-215,403-420,436-438; markdown_link/rule.py:109-118; index.py:93-99; CAP-DOCS-volatile-remarks.md:103-104
+  failure_condition: devkit rules fix docs/Remarks/area/x.md on a case-insensitive filesystem rewrites the remark
+  suggested_action: Apply the predicate to the on-disk path the fix writes, in check and fix; test a case-variant target
+  resolution: resolved
+  severity: P3
+- issue: The q1 options are compared unevenly and a third route is neither offered nor ruled out
+  evidence: proposal Risks; ARCH-05-1-containers.md:158-159; ARCH-05-2-components.md:130-134; .devkit/architecture.toml:77; docs/development/reference/rules.md:203-213
+  failure_condition: The user picks q1 without (a)'s placement and no-devkit-docs cost or (b)'s public group and provider-failure behavior
+  suggested_action: Restate both options' costs; record the rule-setting route as out
+  resolution: resolved
+  severity: P3
+- issue: The rule draft lacks [planned] and equals the current rule once the marker and Limit go
+  evidence: .devkit/managed/docs/instructions/capability-writing.md:39-47; target-docs.md rule draft 4
+  failure_condition: Two active rules state one fact, or a no-op rename round trip
+  suggested_action: Plan the landing edit as removing [partial] and the Limit sentence; drop the Replaces draft
+  resolution: resolved
+  severity: P3
+- issue: D1's evidence sweeps devkit-agt writers only, while dropping [partial] asserts no other devkit command writes remark files
+  evidence: devkit_docs governance id_convention.py:868, document_reference.py:562,573, spec_format.py:461, traceability_link.py:177; devkit_spec spec_progress.py:75, spec_lifecycle.py:101, proposals/services/history.py:120
+  failure_condition: The [partial] removal rests on an unrecorded sweep
+  suggested_action: Add one evidence line listing the other-package fixers and why each misses remark stores
+  resolution: resolved
+  severity: P3
+checks: {}

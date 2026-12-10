@@ -1,0 +1,31 @@
+kind: scout
+stage: spike
+workflow: sdd-proposal
+segment: 0
+created_at: '2026-12-10T00:46:18.728854Z'
+status: completed
+summary: 'Q1: devkit-agt cannot import devkit-docs (undeclared edge and a cycle). in_remark_store is a path-only rule owned by devkit_docs; a devkit-core or devkit-agt-owned definition conflicts with ARCH-05-1/05-2 ownership. Viable: a devkit-agt mirror with a devkit-docs parity test, or a new entry-point group devkit-docs fills (dependency inversion precedent).'
+findings:
+- issue: devkit-agt cannot import in_remark_store; the edge is undeclared and devkit-docs already depends on devkit-agt
+  evidence: packages/devkit/pyproject.toml:7-13; packages/devkit-docs/pyproject.toml:7-12; .devkit/architecture.toml devkit_agt dependencies; tools/devkit-dev/src/devkit_dev/bundle/rules/architecture/rule.py:361
+  failure_condition: An import of devkit_docs from devkit_agt fails the architecture rule and closes a package cycle
+  suggested_action: Choose a home devkit-agt can read without the edge
+  resolution: open
+  severity: P2
+- issue: devkit-core or devkit-agt as the shared owner moves remark-store knowledge out of its documented owner
+  evidence: docs/architecture/ARCH-05-2-components.md:202,215; docs/architecture/ARCH-05-1-containers.md:120-122
+  failure_condition: The remark store's location rule is owned by a package the architecture does not name for it
+  suggested_action: Keep devkit_docs the owner; use a mirror with a parity test or an entry-point provider
+  resolution: open
+  severity: P2
+- issue: Directory callers pass a trailing slash and file callers a bare path; the shared contract must keep both shapes
+  evidence: packages/devkit-docs/src/devkit_docs/features/documents/repositories/index.py:93-99,173,234; packages/devkit-spec/src/devkit_spec/features/proposals/services/rewrite.py:154
+  failure_condition: A copy or provider that drops the trailing-slash case misclassifies the store directory itself
+  suggested_action: Pin both shapes in the parity or provider test
+  resolution: open
+  severity: P3
+assumptions:
+- Package and feature edges read from pyproject.toml and .devkit/architecture.toml at HEAD 20369a48c
+unverified_areas:
+- Whether the architecture rule also checks test-module imports
+checks: {}
