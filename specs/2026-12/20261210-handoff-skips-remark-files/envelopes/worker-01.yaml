@@ -1,0 +1,23 @@
+kind: worker
+stage: integrate
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-09T23:20:29.564907Z'
+status: completed
+summary: 'Development from spec creation to final change report: handoff rewrite skips the remark stores (Red then Green), code-reviewer one P3 fixed, Living Spec reflected (CAP-DOCS-volatile-remarks Limit narrowed, [partial] kept for the RULE-markdown-link fix, which needs devkit-agt to know the devkit-docs remark layout and is not narrow; CAP-DLV-proposal-handoff 4.3), FB-handoff-rewrites-remark-files resolved; no architecture edge added (already declared); no sync output'
+findings: []
+checks:
+  sync_start: PASS exit=0
+  tests: PASS just test-affected 1973 passed
+  lint: PASS just lint-check; devkit rules check --ci --base da6b9ca4e
+  build: PASS just check; devkit sync --check; devkit generated check
+diff_scope:
+  base: ''
+  head: 8172778b6446965224236aae79b0b05263292881
+scope_extensions:
+- path: docs/capabilities/delivery/CAP-DLV-proposal-handoff.md
+  task: 1
+  reason: restates CAP-DLV-proposal-handoff#rewriting, whose section 4.3 lists the files the handoff leaves unscanned and now names the remark stores
+  requirements:
+  - AC-01
+activity_effort: medium
