@@ -259,6 +259,83 @@ def test_interruption_recovery_and_later_edit_protection(
     assert sync_project(target, installed).to_dict()["actions"]
 
 
+def _interrupt(installed: list[InstalledBundle], target: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Leave the journal of a synchronization interrupted after it wrote the guide."""
+    original = transaction.atomic_write
+
+    def interrupt(root: Path, name: str, content: Content | None) -> None:
+        original(root, name, content)
+        if name == ".devkit/managed/team/guide.md":
+            raise SystemExit("simulated process interruption")
+
+    monkeypatch.setattr(transaction, "atomic_write", interrupt)
+    with pytest.raises(SystemExit):
+        sync_project(target, installed)
+    monkeypatch.setattr(transaction, "atomic_write", original)
+    assert (target / JOURNAL).exists()
+
+
+@pytest.mark.contract("CAP-DIST-sync-and-transactions#recovery")
+def test_sync_recover_rolls_back_only_and_reports_the_restored_files(
+    installed: list[InstalledBundle], target: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """SPEC-cli-prune-dist AC-07: ``devkit sync --recover`` replaces ``devkit recover``; recovery stays explicit."""
+    mock_discovery(monkeypatch, installed)
+    runner = CliRunner()
+    recover = ["sync", "--recover", "-w", str(target)]
+    none = runner.invoke(cli, recover)
+    assert none.exit_code == 0 and none.stdout == "[RECOVER: files=0]\n", none.output
+    assert json.loads(runner.invoke(cli, [*recover, "--format", "json"]).stdout) == {"recovered_files": 0}
+
+    _interrupt(installed, target, monkeypatch)
+    pending = runner.invoke(cli, ["sync", "--format", "json", "-w", str(target)])
+    error = json.loads(pending.stdout)["error"]
+    assert (error["code"], error["advisory"]["fix"]) == ("TRANSACTION_PENDING", "uv run devkit sync --recover")
+    assert (target / JOURNAL).exists()  # a plain sync never rolls back on its own
+
+    guide = target / ".devkit/managed/team/guide.md"
+    guide.write_text("subsequent edit")
+    blocked = runner.invoke(cli, [*recover, "--format", "json"])
+    assert blocked.exit_code == int(RecoveryError("x").exit_code)
+    assert json.loads(blocked.stdout)["error"]["code"] == "RECOVERY_BLOCKED"
+    assert guide.read_text() == "subsequent edit" and (target / JOURNAL).exists()
+
+    guide.write_bytes((installed[0].bundle.root / "guide.md").read_bytes())
+    recovered = runner.invoke(cli, [*recover, "--format", "json"])
+    assert recovered.exit_code == 0, recovered.output
+    files = json.loads(recovered.stdout)["recovered_files"]
+    assert files > 0 and not guide.exists() and snapshot(target, JOURNAL) is None
+    assert snapshot(target, RECEIPT_PATH) is None  # rolled back only: no synchronization followed
+    _interrupt(installed, target, monkeypatch)
+    text = runner.invoke(cli, recover)
+    assert text.exit_code == 0 and text.stdout == f"[RECOVER: files={files}]\n", text.output
+
+
+@pytest.mark.parametrize(
+    "flags",
+    [
+        ["--agent", "codex"],
+        ["--no-agents"],
+        ["--preset", "team"],
+        ["--no-save"],
+        ["--dry-run"],
+        ["--check"],
+        ["--locked"],
+        ["--check", "--locked"],
+    ],
+)
+def test_sync_recover_refuses_any_other_selection_or_mode_flag(target: Path, flags: list[str]) -> None:
+    """SPEC-cli-prune-dist AC-07: ``--recover`` combined with another flag is ``ARGUMENT_INVALID`` (exit 2)."""
+    result = CliRunner().invoke(cli, ["sync", "--recover", *flags, "--format", "json", "-w", str(target)])
+    assert result.exit_code == 2, result.output
+    error = json.loads(result.stdout)["error"]
+    assert error["code"] == "ARGUMENT_INVALID"
+    named = [flag for flag in flags if flag.startswith("--")]
+    assert error["advisory"]["target_files"] == ["--recover", *named]
+    assert error["advisory"]["fix"].startswith("Run `uv run devkit sync --recover` alone")
+    assert not (target / RECEIPT_PATH).exists()
+
+
 def test_failure_rolls_back(installed: list[InstalledBundle], target: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     original = transaction.atomic_write
     failed = False
@@ -291,7 +368,7 @@ def test_cli_check_and_catalog(installed: list[InstalledBundle], target: Path, m
     assert not (target / RECEIPT_PATH).exists()
     assert runner.invoke(cli, ["sync", "--workspace-root", str(target)]).exit_code == 0
     assert runner.invoke(cli, ["sync", "--workspace-root", str(target), "--check"]).exit_code == 0
-    result = runner.invoke(cli, ["list", "--workspace-root", str(target)])
+    result = runner.invoke(cli, ["status", "--bundles", "--workspace-root", str(target)])
     assert json.loads(result.output)["synchronized_assets"]
     assert runner.invoke(cli, ["sync", "--workspace-root", str(target), "--agent", "codex"]).exit_code == 0
     assert (target / ".codex/agents/reviewer.toml").exists()
@@ -669,7 +746,7 @@ def test_cli_add_resolves_default_preset_and_remove(
     assert not (target / ".devkit/managed/extra/extended.md").exists()
     assert "NOTICE" not in result.stderr
 
-    listed = json.loads(runner.invoke(cli, ["list", "--workspace-root", str(target)]).output)
+    listed = json.loads(runner.invoke(cli, ["status", "--bundles", "--workspace-root", str(target)]).output)
     extra = next(item for item in listed["installed"] if item["bundle"] == "extra")
     assert extra["selected"] == ["core"]
     assert extra["default_preset"] == "core"
@@ -693,7 +770,7 @@ def test_cli_add_requires_preset_without_default(
     assert result.exit_code != 0 and result.stdout == ""
     assert "team: the bundle declares no default preset" in result.stderr
     assert (
-        "[FIX]    uv run devkit list\n[DETAIL] uv run devkit add team:all\n[DETAIL] uv run devkit add team:minimal\n"
+        "[FIX]    uv run devkit status --bundles\n[DETAIL] uv run devkit add team:all\n[DETAIL] uv run devkit add team:minimal\n"
         in result.stderr
     )
     assert not (bare / CONFIG_PATH).exists()

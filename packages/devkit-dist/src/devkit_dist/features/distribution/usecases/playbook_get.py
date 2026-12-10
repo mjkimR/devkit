@@ -35,7 +35,7 @@ def validate_playbook_id(selector: str) -> tuple[str, str]:
         raise ArgumentError(
             f"playbook: expected <bundle>/<playbook> lowercase slugs, not {selector!r}",
             target_files=["PLAYBOOK_ID"],
-            fix=devkit_command("list"),
+            fix=devkit_command("status --bundles"),
         )
     return parts[0], parts[1]
 
@@ -62,7 +62,9 @@ class GetPlaybook(BaseUseCase):
             prefix = f"{MANAGED_PATH}/{bundle}/"
             if receipt.file(prefix + "bundle.toml") is None:
                 raise SelectionError(
-                    f"bundle is not synchronized: {bundle}", fix=devkit_command("list"), target_files=["PLAYBOOK_ID"]
+                    f"bundle is not synchronized: {bundle}",
+                    fix=devkit_command("status --bundles"),
+                    target_files=["PLAYBOOK_ID"],
                 )
             playbooks = [asset for asset in receipt.assets("playbook") if asset.bundle == bundle]
             matches = [asset for asset in playbooks if asset.id == asset_id]
@@ -84,7 +86,7 @@ class GetPlaybook(BaseUseCase):
                     raise SelectionError(
                         f"playbook is not synchronized: {selector}",
                         "Inspect explicit bundle and preset selection",
-                        fix=devkit_command("list"),
+                        fix=devkit_command("status --bundles"),
                         target_files=["PLAYBOOK_ID"],
                     )
                 matches, alias = declared, asset_id

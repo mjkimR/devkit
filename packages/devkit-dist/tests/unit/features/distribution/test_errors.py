@@ -58,7 +58,7 @@ def test_notices_are_coded_and_never_fail(cls: type[errors.SyncNotice], code: st
 @pytest.mark.contract("CAP-ADV-agent-advisory-protocol#direct-do-not-describe")
 def test_fixes_name_the_command_that_repairs_the_state() -> None:
     assert errors.NotSynchronizedError("x").fix == "uv run devkit sync"
-    assert errors.PendingTransactionError("x").fix == "uv run devkit recover"
+    assert errors.PendingTransactionError("x").fix == "uv run devkit sync --recover"
     assert errors.LockHeldError("x").retry_after == errors.LOCK_RETRY_AFTER
 
 

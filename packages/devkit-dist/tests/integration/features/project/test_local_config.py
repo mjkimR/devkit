@@ -12,7 +12,7 @@ from devkit_dist.features.project.repositories.receipt import CONFIG_PATH
 
 
 def project(tmp_path: Path, local: str = "", shared: str = "") -> Path:
-    (tmp_path / ".devkit").mkdir()
+    (tmp_path / ".devkit").mkdir(parents=True)
     (tmp_path / ".devkit/config.toml").write_text(shared)
     if local:
         (tmp_path / LOCAL_CONFIG_PATH).write_text(local)
@@ -20,17 +20,31 @@ def project(tmp_path: Path, local: str = "", shared: str = "") -> Path:
 
 
 def test_effective_provenance(tmp_path: Path) -> None:
-    base = project(tmp_path, '[shared]\nadapter="team"\n', '[shared]\nadapter="local"\n')
+    base = project(tmp_path, '[presentation]\nlanguage="ko"\n', '[presentation]\nlanguage="en"\n')
     config = read_effective_config(base)
-    assert config.values["shared"]["adapter"] == "team"
+    assert config.values["presentation"]["language"] == "ko"
     assert "mcp" not in config.values  # SPEC-remove-mcp AC-04: no runtime table of that name
     # SPEC-host-only-delivery-model AC-04: no execution table, not even a default.
     assert "execution" not in config.values and not any(key.startswith("execution.") for key in config.sources)
-    assert config.sources["shared.adapter"] == LOCAL_CONFIG_PATH
-    assert config.sources["presentation.language"] == "default"
-    assert read_project_config(base)["shared"]["adapter"] == "local"
+    assert config.sources["presentation.language"] == LOCAL_CONFIG_PATH
+    assert read_project_config(base)["presentation"]["language"] == "en"
     (base / LOCAL_CONFIG_PATH).unlink()
-    assert read_effective_config(base).sources["shared.adapter"] == CONFIG_PATH
+    assert read_effective_config(base).sources["presentation.language"] == CONFIG_PATH
+    assert read_effective_config(project(tmp_path / "plain")).sources["presentation.language"] == "default"
+
+
+def test_no_shared_runtime_table_and_deprecated_tables_are_never_read(tmp_path: Path) -> None:
+    """SPEC-cli-prune-dist AC-03, AC-04: no default ``shared.adapter``; a leftover table of any shape is left out."""
+    plain = read_effective_config(project(tmp_path / "plain"))
+    assert "shared" not in plain.values and not any(key.startswith("shared.") for key in plain.sources)
+    base = project(
+        tmp_path / "leftover",
+        local='shared = "anything"\n',
+        shared='maintenance = ["x"]\n[shared]\nadapter = 7\nnested = { a = 1 }\n',
+    )
+    config = read_effective_config(base)
+    assert not {"maintenance", "shared"} & config.values.keys()
+    assert not any(key.split(".")[0] in {"maintenance", "shared"} for key in config.sources)
 
 
 @pytest.mark.parametrize(
@@ -44,7 +58,7 @@ def test_effective_provenance(tmp_path: Path) -> None:
         ("schema=2", "CONFIG_INVALID"),
         ("schema=true", "CONFIG_INVALID"),
         ('[execution]\nenvironment="local"', "CONFIG_LOCAL_KEY_FORBIDDEN"),  # SPEC-host-only-delivery-model AC-03
-        ('[shared]\nadapter="Bad"', "CONFIG_INVALID"),
+        ("[maintenance]\nbranch='x'", "CONFIG_LOCAL_KEY_FORBIDDEN"),  # SPEC-cli-prune-dist: shared alone passes
         ("[mcp]\nregister=false", "CONFIG_LOCAL_KEY_FORBIDDEN"),  # SPEC-remove-mcp AC-04
         ("[playbooks]\nlimit=true", "CONFIG_INVALID"),
         ("[playbooks]\nmin_score=true", "CONFIG_INVALID"),

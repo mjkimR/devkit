@@ -52,7 +52,7 @@ def _echo_sync_text(result: SyncResult) -> None:
     """The text form of a synchronization: what it wrote (or would write), never the deployed state it kept.
 
     The state (selection, packages, assets) is the same on every run, so it is left to
-    ``--format json`` and ``devkit list``; drift, stray files, unprojected subagents and
+    ``--format json`` and ``devkit status --bundles``; drift, stray files, unprojected subagents and
     unselected bundles reach the agent as the advisories ``echo_notices`` prints.
     """
     counts = Counter(item.action for item in result.actions)

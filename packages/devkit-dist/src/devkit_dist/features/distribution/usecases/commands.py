@@ -52,6 +52,7 @@ from devkit_dist.features.distribution.usecases.status import (
     get_project_status,
 )
 from devkit_dist.features.distribution.usecases.sync import sync_project
+from devkit_dist.features.project import deprecated_table_notices
 from devkit_dist.features.project.repositories.local_config import read_effective_config
 from devkit_dist.features.project.repositories.receipt import OVERRIDES_PATH
 from devkit_dist.features.project.services.presentation import language_notices, resolve_language
@@ -245,7 +246,7 @@ class ShowConfiguration(BaseUseCase):
             read_config(root)
             result = read_effective_config(root)
             language = resolve_language(root)
-            notices = language_notices(root)
+            notices = [*language_notices(root), *deprecated_table_notices(root)]
         return ConfigurationReport(
             configuration=result.values,
             sources=result.sources,
@@ -268,7 +269,7 @@ class RemoveSelection(BaseUseCase):
             if missing:
                 raise SelectionError(
                     f"bundle is not selected: {', '.join(missing)}",
-                    fix=devkit_command("list"),
+                    fix=devkit_command("status --bundles"),
                     target_files=["BUNDLES"],
                 )
             removed.update({name: list(selected[name]) for name in bundles})

@@ -11,6 +11,8 @@ created_at: 2026-11-11
 
 # [ADR-remove-unused-cli-options-without-shims] Remove unused CLI options without compatibility shims
 
+Superseded in part by `ADR-prune-dist-cli-surface`: the clause that `devkit host status` inspects the one supported host without a `--host` option; `devkit host status` is removed and `devkit status` reports host hooks. Its other clauses remain in force.
+
 ## 1. Context & Problem Statement
 
 Six options are accepted but unused by any documented workflow, bundle guidance, script or caller:

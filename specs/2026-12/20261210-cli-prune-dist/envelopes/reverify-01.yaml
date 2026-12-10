@@ -1,0 +1,28 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T02:23:03.238589Z'
+status: completed
+review: review-01.yaml
+summary: 'All three P3 findings resolved at 11d492851e62931a956a15f15adc427fc9748633, verified by the worker: the HOST_HOOK_DISPATCH_FAILED fix sends handler and event problems to the warning and registration problems to devkit status (test_hooks.py extended); the ADR records the lost pre-dispatch handler check; the Source SHA glossary owner is CAP-DLV-proposal-acceptance and Publication destination stays with CAP-DLV-weekly-report, a recorded deviation from the plan''s remove-the-terms row because live documents use both. test-affected mode=full 7918 passed, test-dist 1373 passed, lint, pyright and rules check pass.'
+findings:
+- issue: HOST_HOOK_DISPATCH_FAILED's class-level fix sends the agent to devkit status, which inspects with check_handlers=False and never reports handler or input problems, the dispatch-time causes
+  evidence: packages/devkit-dist/src/devkit_dist/features/host/models/errors.py:33-36; packages/devkit-dist/src/devkit_dist/features/distribution/usecases/status.py:400
+  failure_condition: 'A hook whose handler entry point is missing or raises: the fix names devkit status, which shows state ok and no HOST_* error'
+  suggested_action: 'Reword the fix as the host.md row: read the hook''s stderr warning for handler or input problems, devkit status for registration problems; update test_dispatch_fix_names_devkit_status'
+  resolution: resolved
+  severity: P3
+- issue: ADR-prune-dist-cli-surface does not record that the proactive handler-load check of host status is gone
+  evidence: docs/decisions/2026-12/20261210-prune-dist-cli-surface.md:23,108
+  failure_condition: A later reader assumes no inspection capability was lost
+  suggested_action: 'Add a Negative / Risks bullet: handler validity is no longer checked before dispatch'
+  resolution: resolved
+  severity: P3
+- issue: Glossary keeps Publication destination and Source SHA re-pointed to CAP-DLV-weekly-report, which does not use Source SHA; the plan said remove the terms
+  evidence: docs/steering/glossary.md:93-94; specs/2026-12/20261210-cli-prune-dist/plan.md section 5
+  failure_condition: The glossary names an owner that does not define or use the term
+  suggested_action: Point Source SHA to the capability that uses source_sha, or remove it, and record the deviation
+  resolution: resolved
+  severity: P3
+checks: {}

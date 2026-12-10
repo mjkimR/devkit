@@ -127,7 +127,7 @@ class Bundle:
             raise self.preset_error(
                 f"{self.name}: unknown preset {unknown[0]}; available: {', '.join(self.preset_names)}",
                 command=lambda name: devkit_command(f"sync --preset {self.name}:{name}"),
-                fix=devkit_command("list"),
+                fix=devkit_command("status --bundles"),
                 target=CONFIG_PATH,
             )
         selected: set[str] = set()

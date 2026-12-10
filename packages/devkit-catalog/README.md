@@ -16,7 +16,7 @@ the project selects it with `devkit add`, and a preset picks its assets.
 
 ```bash
 uv add --dev "devkit-catalog @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit-catalog"
-uv run devkit list                                   # catalog bundles are listed as unselected
+uv run devkit status --bundles                       # catalog bundles are listed as unselected
 uv run devkit add response-style                    # an opt-in catalog bundle
 ```
 

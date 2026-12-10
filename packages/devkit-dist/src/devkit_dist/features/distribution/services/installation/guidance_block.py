@@ -57,7 +57,7 @@ def render(
             context += " No automatic bundle context load is required."
     else:
         context = (
-            f"- No bundle is selected. `{devkit_command('list')}` shows installed bundles;"
+            f"- No bundle is selected. `{devkit_command('status --bundles')}` shows installed bundles;"
             f" `{devkit_command('add <bundle>')}` selects one."
         )
     lines = [

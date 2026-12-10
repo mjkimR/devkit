@@ -10,6 +10,8 @@ created_at: 2026-12-07
 
 # [ADR-remove-mcp-surface] Remove the MCP surface and keep the CLI as the only route
 
+Superseded in part by `ADR-prune-dist-cli-surface`: the clause that shared artifacts stay available through `devkit shared put|get|list|sweep` with the `devkit-shared.lock` store lock; devkit ships no shared artifact store. Its other clauses remain in force.
+
 ## 1. Context & Problem Statement
 
 devkit ships an MCP surface: the optional `devkit-mcp` wheel (`devkit mcp serve|setup|remove|status`), the

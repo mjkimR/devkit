@@ -9,7 +9,7 @@ and the embedding model package for dense and hybrid search.
 
 `devkit-dist` alone deploys skills, subagents, instructions, playbooks, guidance, documents and host hooks; it runs
 no repository rules, commit gates or delivery workflows. The developer harness (`devkit exec`, `devkit rules`, `devkit workflow`,
-`devkit gate`, `devkit worktree`, `devkit generated`, `devkit integration`, `devkit run` and `devkit maintenance`) is the
+`devkit gate`, `devkit worktree`, `devkit generated`, `devkit integration` and `devkit run`) is the
 [`devkit-agt`](../devkit/README.md) package, which pins the selected actual version of `devkit-dist` and mounts its
 commands under the same `devkit` executable. In a standalone installation a harness command name answers with
 `HARNESS_COMMAND_UNAVAILABLE`, and deployed rule, gate or workflow assets with a `HARNESS_ENGINE_MISSING` warning; both
@@ -43,11 +43,10 @@ in its own distribution. No application modules share that namespace.
 | `adapters/` | Shared CLI output boundaries and command workspace bootstrap |
 | `features/project/models/` | Immutable receipt records and configuration template contracts |
 | `features/project/repositories/` | Project discovery and configuration/receipt readers |
-| `features/project/services/` | Configuration template rendering and presentation language |
+| `features/project/services/` | Configuration template rendering, presentation language and deprecated-table notices |
 | `features/project/usecases/` | Workspace and configuration queries |
 | `features/distribution/` | Bundle validation/packaging, installation synchronization, context, playbooks and overrides |
-| `features/host/` | Hook models, host adapters, configuration services, dispatch and status use cases |
-| `features/shared/` | Artifact models, local repository, execution use cases with adapter selection and the CLI adapter |
+| `features/host/` | Hook models, host adapters, configuration services, dispatch and the inspection use case behind `devkit status` |
 | `features/search/` | Search errors and lexical/dense/hybrid search services |
 | `bundles/{devkit,advisory,git_commits}/bundle/` | Built-in data bundles |
 | `cli.py` | Lazy root command composition and installed command discovery |
@@ -58,7 +57,7 @@ coordinate operations through typed `BaseUseCase.execute` entrypoints; `services
 repositories never depend on their feature's adapters or use cases. Shared project configuration and receipt
 behavior belongs to the project feature. There is no package-level `core` or aggregate compatibility facade.
 
-Distribution depends on project, search and host; host and shared depend on project. This wheel never imports
+Distribution depends on project, search and host; host depends on project. This wheel never imports
 `devkit_agt`, including lazy module strings and entry points. Bundle rule source is data loaded from a synchronized
 copy and may use the public rule API. The repository development bundle checks feature/layer direction; `tests/unit/architecture/test_layering.py` independently checks wheel ownership and data-only bundle boundaries, and `tests/integration/cli/test_cli_imports.py`
 checks lazy command loading. `just test-dist` runs the package tests without the harness installed.
@@ -82,8 +81,13 @@ configuration, context, playbooks and overrides each have a named module. `app.p
 
 Public selection operations in `features/distribution/usecases/commands.py` own selection replacement,
 additive preset merging, persistence and installed-bundle discovery. Adapters supply parsed selections to
-`sync_selection` or `add_selection`; they do not construct configuration callbacks. Project listing, status
-and override operations keep discovered package resources open until their results have been collected.
+`sync_selection` or `add_selection`; they do not construct configuration callbacks. Project listing
+(`devkit status --bundles`), status and override operations keep discovered package resources open until their
+results have been collected. `devkit sync --recover` only rolls back an interrupted synchronization and prints
+`[RECOVER: files=<n>]`; it refuses every other selection or mode flag.
+
+A leftover `[maintenance]` or `[shared]` table, of removed features, is accepted and never read: `devkit sync`,
+`devkit status` and `devkit config show` report each one with a `CONFIG_TABLE_DEPRECATED` notice until it is removed.
 
 
 Development approach is shared project policy: inspect `uv run devkit config show`. `[development] approach`

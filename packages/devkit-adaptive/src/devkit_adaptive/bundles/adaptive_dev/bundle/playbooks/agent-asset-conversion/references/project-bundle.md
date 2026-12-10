@@ -5,7 +5,7 @@ Converted assets live in an ordinary content package inside the repository, inst
 ## Find an existing bundle
 
 1. Run `rg -n 'devkit\.bundles' -g 'pyproject.toml'` from the project root. A match under the repository (by convention `tools/<repo>-devkit/pyproject.toml`) names the package and its bundle.
-2. The bundle source is the directory holding that package's `bundle.toml`; `uv run devkit list` shows the bundle and its selected presets.
+2. The bundle source is the directory holding that package's `bundle.toml`; `uv run devkit status --bundles` shows the bundle and its selected presets.
 3. If one exists, add the converted assets to it and skip the next section.
 
 ## Create the minimal bundle
@@ -90,5 +90,5 @@ uv run devkit get-context <repo>
 
 - `uv run devkit bundle validate <bundle source>` exits `0`.
 - `uv run devkit sync --check` exits `0`.
-- `uv run devkit list` reports the bundle as selected.
+- `uv run devkit status --bundles` reports the bundle as selected.
 - `uv run devkit get-context <repo>` returns a constitution that lists every converted role.

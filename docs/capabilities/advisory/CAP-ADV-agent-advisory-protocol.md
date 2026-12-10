@@ -180,7 +180,7 @@ BLOCKED — A deliberate guardrail refused this. Report it and stop.
 
 #### `AUTO`: deterministic machine fix available
 
-- **Use for**: a safe, idempotent remediation command exists (formatter, cache rebuild, regenerate lock, `devkit recover`).
+- **Use for**: a safe, idempotent remediation command exists (formatter, cache rebuild, regenerate lock, `devkit sync --recover`).
 - **Set**: `actor = TOOL`, `retry = AFTER_FIX` (or `SAFE`), and `fix` with the exact command. `fix` is required: the directive runs it, so an `AUTO` error without one is refused as a programming error.
 
 ```text

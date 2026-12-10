@@ -463,6 +463,28 @@ def test_unusable_unselected_package_is_a_warning_and_a_selected_one_an_error(
     assert added.exit_code == 2 and json.loads(added.stdout)["error"]["code"] == "BUNDLE_PACKAGE_INVALID"
 
 
+def test_status_bundles_prints_the_listing_with_its_exit_semantics(
+    item: InstalledBundle, target: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """SPEC-cli-prune-dist AC-06: ``devkit status --bundles`` prints the former ``devkit list`` object."""
+    installed = _broken(item)
+    sync_project(target, installed)
+
+    @contextmanager
+    def found():
+        yield installed
+
+    monkeypatch.setattr("devkit_dist.features.distribution.usecases.commands.discover_bundles", found)
+    result = CliRunner().invoke(cli, ["status", "--bundles", "--workspace-root", str(target)])
+    assert result.exit_code == 0, result.output
+    payload = json.loads(result.stdout)
+    assert list(payload) == ["installed", "synchronized_assets", "seeded", "overrides", "notices"]
+    assert payload == get_project_listing(target, installed).to_dict()
+    assert [notice["code"] for notice in payload["notices"]] == ["BUNDLE_PACKAGE_INVALID"]
+    strict = CliRunner().invoke(cli, ["status", "--bundles", "--strict", "--workspace-root", str(target)])
+    assert strict.exit_code == 1 and json.loads(strict.stdout) == payload
+
+
 # --- bare and named presets --------------------------------------------------
 
 

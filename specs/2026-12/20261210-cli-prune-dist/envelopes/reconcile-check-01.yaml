@@ -1,0 +1,28 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T02:26:59.237537Z'
+status: completed
+summary: 'reconcile-reviewer round 1: all 49 targets match the non-code diff; retired documents, ADR supersession, capabilities, references, architecture and guides agree with the code; two P3 findings'
+findings:
+- issue: packages/devkit/README.md dropped the devkit rules context sentence while the command still ships at this head; no sibling removal is recorded in this unit
+  evidence: packages/devkit/README.md:78; packages/devkit/src/devkit_agt/features/rules/cli/commands.py:388-398
+  failure_condition: A README reader cannot find devkit rules context while it remains installed
+  suggested_action: Name the sibling unit that removes the command, or restore the sentence
+  resolution: open
+  severity: P3
+- issue: The CONFIG_TABLE_DEPRECATED order covers only file order, not the table order within a file
+  evidence: docs/capabilities/distribution/CAP-DIST-sync-and-transactions.md:655-657; packages/devkit-dist/src/devkit_dist/features/project/services/deprecation.py:18-30
+  failure_condition: A reimplementation emits [shared] before [maintenance] in one file and still matches the capability
+  suggested_action: State each file's tables in the order maintenance, shared
+  resolution: open
+  severity: P3
+assumptions:
+- 'Route: generic reviewer subagent carrying .devkit/managed/spec/roles/reconcile-reviewer.md (emulated); snapshot 10440481 unchanged before and after'
+checks:
+  targets: 'PASS reviewer: reconcile targets equal the non-code diff'
+  rules: SKIP not rerun; worker reports devkit rules check 0 errors at 207982ff51a93e0aaef04ebbb66ab7457a0f6591
+diff_scope:
+  base: 76664b35420bead87749839e5586f5e3f772eabd
+  head: 207982ff51a93e0aaef04ebbb66ab7457a0f6591

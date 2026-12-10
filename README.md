@@ -108,7 +108,7 @@ uv add --dev "devkit-agt[search] @ <devkit-agt-inventory-wheel-url>" \
 
 uv run devkit sync          # deploys auto-selected bundles (built in: devkit, advisory, harness)
 uv run devkit add git-commits authoring   # opt-in practice bundles built into devkit
-uv run devkit list
+uv run devkit status --bundles
 uv run devkit rules check
 ```
 

@@ -117,14 +117,14 @@ The CLI ships in independently versioned `devkit-dist` and `devkit-agt` wheels. 
 - **`devkit-dist`** owns the `devkit` executable, distribution (this capability area), native host hooks, context
   loading and playbooks. Installed alone, it deploys every asset kind and runs none of the harness.
 - **`devkit-agt`** pins the selected actual version of `devkit-dist` and adds the harness engines (`devkit exec`,
-  rules, workflows, commit gates, task worktrees, generated files, integration, `devkit run`, `devkit maintenance`),
+  rules, workflows, commit gates, task worktrees, generated files, integration, `devkit run`),
   mounted as `devkit.commands` plugins (`ARCH-05-3-command-plugins`).
 
 A project declares exactly one of them as its devkit requirement, `devkit-agt` when it uses the harness; a
 release-wheel installation of `devkit-agt` also names the `devkit-dist`, `devkit-core`, `devkit-cli` and `devkit-advisory`
 wheels selected by the release inventory, using their original URLs,
 because no index serves them.
-Bundles registered by either wheel are built in (`builtin` in `devkit list` and `devkit status`), so the
+Bundles registered by either wheel are built in (`builtin` in `devkit status --bundles` and `devkit status`), so the
 `BUNDLE_AUTO_SELECTED` notice never names them:
 
 | Bundle | Wheel | Selection | Contents |
@@ -148,8 +148,8 @@ An installation without `devkit-agt` reports what it cannot run instead of faili
 `devkit-agt @ git+https://github.com/mjkimR/devkit.git#subdirectory=packages/devkit` in the same dependency group; for
 a tool installation, `uv tool install --reinstall '<devkit-dist requirement>' --with '<devkit-agt requirement>'`.
 
-- A harness command name (`exec`, `rules`, `workflow`, `gate`, `worktree`, `generated`, `integration`, `run` and
-  `maintenance`) that no installed command provides answers with `HARNESS_COMMAND_UNAVAILABLE` (exit `2`;
+- A harness command name (`exec`, `rules`, `workflow`, `gate`, `worktree`, `generated`, `integration` and
+  `run`) that no installed command provides answers with `HARNESS_COMMAND_UNAVAILABLE` (exit `2`;
   `ARCH-05-3-command-plugins`).
 - Deployed `rule`, `gate` or `workflow` assets with no `devkit.commands` entry point named `rules`, `gate` or
   `workflow` raise a `HARNESS_ENGINE_MISSING` warning from `devkit sync` and `devkit status`

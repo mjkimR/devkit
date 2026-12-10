@@ -21,7 +21,7 @@ spec = "devkit_spec.cli:cli"
 ```
 
 - The entry point name is the command name (`devkit spec ...`); its value is the `module:attribute` of a click command, usually a `click.Group`.
-- Names SHOULD follow the bundle slug grammar (`^[a-z][a-z0-9-]*$`). The built-in command names of `devkit-dist` (`sync`, `add`, `remove`, `list`, `status`, `config`, `recover`, `override`, `bundle`, `get-context`, `playbook`, `host`, `shared`) are reserved: a plugin that declares one is ignored and the built-in command runs. The harness names are not built in: a third-party plugin declaring one of them next to `devkit-agt` is a second declaration of that name and fails with `COMMAND_PLUGIN_INVALID`.
+- Names SHOULD follow the bundle slug grammar (`^[a-z][a-z0-9-]*$`). The built-in command names of `devkit-dist` (`sync`, `add`, `remove`, `status`, `config`, `override`, `bundle`, `get-context`, `playbook`, `host`) are reserved: a plugin that declares one is ignored and the built-in command runs. The harness names are not built in: a third-party plugin declaring one of them next to `devkit-agt` is a second declaration of that name and fails with `COMMAND_PLUGIN_INVALID`.
 - The module is imported only when its command is invoked, or when the root `devkit --help` lists every command. Keep its import cheap: a plugin module SHOULD import heavy dependencies inside the command functions, as the built-in groups do.
 
 ## 2. Loading
@@ -30,7 +30,7 @@ A name is looked up in this order:
 
 1. the built-in map of `devkit-dist` (`devkit_dist.cli.COMMANDS`, which names only `devkit-dist` modules);
 2. the `devkit.commands` entry points of the installed packages;
-3. the name-only harness list (`devkit_dist.cli.HARNESS_COMMANDS`: `exec`, `rules`, `workflow`, `gate`, `worktree`, `generated`, `integration`, `run` and `maintenance`), consulted only when neither of the above has the name. A listed name answers with `HARNESS_COMMAND_UNAVAILABLE` (`INTERACTION`, exit `2`, nothing on stdout; `--format json` among the arguments returns `{"error": {...}}` on stdout instead), whose `[FIX]` adds `devkit-agt` to the installation: in a project, replace the `devkit-dist` requirement with the full Git requirement of `devkit-agt` in the same dependency group; for a tool installation, `uv tool install --reinstall '<devkit-dist requirement>' --with '<devkit-agt requirement>'`. The list MUST hold names only, never a module path or entry point target, and `devkit --help` never shows it.
+3. the name-only harness list (`devkit_dist.cli.HARNESS_COMMANDS`: `exec`, `rules`, `workflow`, `gate`, `worktree`, `generated`, `integration` and `run`), consulted only when neither of the above has the name. A listed name answers with `HARNESS_COMMAND_UNAVAILABLE` (`INTERACTION`, exit `2`, nothing on stdout; `--format json` among the arguments returns `{"error": {...}}` on stdout instead), whose `[FIX]` adds `devkit-agt` to the installation: in a project, replace the `devkit-dist` requirement with the full Git requirement of `devkit-agt` in the same dependency group; for a tool installation, `uv tool install --reinstall '<devkit-dist requirement>' --with '<devkit-agt requirement>'`. The list MUST hold names only, never a module path or entry point target, and `devkit --help` never shows it.
 
 Any other unknown name keeps click's usage error (exit `2`). The harness list MUST equal the `devkit.commands` names `devkit-agt` declares (a `devkit-agt` test checks it).
 

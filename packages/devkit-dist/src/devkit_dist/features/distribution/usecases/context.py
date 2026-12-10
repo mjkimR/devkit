@@ -38,7 +38,7 @@ from devkit_dist.features.project.repositories.receipt import MANAGED_PATH, RECE
 
 def _select_command(bundle: str) -> str:
     """The command that makes ``bundle`` synchronized: ``add`` for an installed bundle with a default preset, else
-    ``list``, which tells a typo from a bundle whose preset has to be named.
+    ``status --bundles``, which tells a typo from a bundle whose preset has to be named.
 
     Discovery runs on this error path only; a successful read uses the receipt alone.
     """
@@ -49,7 +49,7 @@ def _select_command(bundle: str) -> str:
         item = None
     if item is not None and item.bundle.default_preset is not None:
         return devkit_command(f"add {bundle}")
-    return devkit_command("list")
+    return devkit_command("status --bundles")
 
 
 def _working_directory(root: Path, working: Path | None) -> Path:

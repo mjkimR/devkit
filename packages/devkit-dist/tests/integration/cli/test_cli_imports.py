@@ -79,6 +79,6 @@ def test_a_command_imports_only_its_area_and_lower_layers(name: str) -> None:
 def test_bundle_discovery_loads_only_data_areas(tmp_path: Path) -> None:
     # Locating each built-in bundle imports its resource module: a data area (``*_guide``, of either wheel), never an
     # engine.
-    loaded = _loaded_areas("list", "--workspace-root", str(tmp_path))
+    loaded = _loaded_areas("status", "--bundles", "--workspace-root", str(tmp_path))
     engines = {area for area in loaded if not area.startswith("bundles.")}
     assert loaded >= DATA_AREAS and engines <= {"distribution", *LAZY_IMPORT_AREAS["distribution"]}

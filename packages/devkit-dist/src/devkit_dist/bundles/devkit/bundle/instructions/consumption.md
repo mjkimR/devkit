@@ -22,7 +22,7 @@ Commit the tracked paths with the change that required them.
 ## Changing what is deployed
 
 ```bash
-uv run devkit list                    # bundles, presets, selection, deployed paths
+uv run devkit status --bundles        # bundles, presets, selection, deployed paths
 uv run devkit add <bundle>[:<preset>] # select, then sync
 uv run devkit remove <bundle>         # deselect, then sync
 uv run devkit sync                    # converge to .devkit/config.toml
@@ -31,12 +31,12 @@ uv run devkit sync --locked           # fresh clone, CI: restore ignored copies 
 
 - Install a bundle's package (`uv add --dev <package>`) before selecting it.
 - To learn what a setting does, run `uv run devkit config template --print`.
-- For a `hook` asset, inspect registration with `uv run devkit host status --format json`;
+- For a `hook` asset, inspect registration in the `host_hooks` and `errors` of `uv run devkit status`;
   installation grants no host trust or execution permission.
 
 ## Checkout-local preferences
 
-Put only the `presentation`, `shared`, `playbooks` and
+Put only the `presentation`, `playbooks` and
 `bundles.<bundle>.variables` tables in the ignored `.devkit/config.local.toml`;
 it is not a secret store. `uv run devkit config show` shows the
 values and their sources.

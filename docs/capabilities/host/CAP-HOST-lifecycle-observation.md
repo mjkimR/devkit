@@ -132,7 +132,8 @@ and exit 0. It MUST NOT grant approval or permission, and it cannot enforce a se
 host-defined behavior. Domain services MUST enforce their own readiness and authorization at mutation time.
 
 `devkit host hook` is a documented host-protocol exception to normal CLI output: stdout MUST be the native response,
-with no result sentinels or ordinary error object. `host status` MUST follow the normal output/advisory contract.
+with no result sentinels or ordinary error object. `devkit host` has no other visible subcommand; hook inspection is
+part of `devkit status`, which follows the normal output/advisory contract.
 
 ## 5. Observer and inspection
 
@@ -141,12 +142,14 @@ The built-in `observe` handler MUST store only `host`, `asset`, `event` and UTC 
 or retry journal. It MUST NOT store session IDs, cwd, prompts, tool inputs, commands or transcript content. Concurrent
 observations can overwrite the latest timestamp; counts and exactly-once delivery are not claimed.
 
-`devkit host status --format json` reports each registration, source/handler validity and last observer metadata.
-`runtime_on_path` describes the current inspection process; it cannot establish the PATH of a separately launched
-Codex process. Trust and execution permissions MUST always be reported as `unknown`. `devkit status` MUST include hook
-installation problems without loading service handlers. Neither status command establishes effective host enablement.
+`devkit status` reports one `host_hooks` entry per receipt-recorded registration with its `asset`, `event`, `state`
+(`ok` or `invalid`) and `last_received` (`null`, or the latest observation), and lists the problems of an `invalid`
+entry under `errors` (exit `1`). It MUST check each registration against the host file and the hook definition
+without loading service handlers, so a missing or unloadable handler shows only when dispatch reports
+`HOST_HOOK_DISPATCH_FAILED`. It does not establish effective host enablement, host trust, execution permissions or the
+PATH of a separately launched Codex process (`ADR-prune-dist-cli-surface`).
 
-Only the built-in `observe` handler writes the observation record. For a hook bound to another handler, `host status`
+Only the built-in `observe` handler writes the observation record. For a hook bound to another handler, `devkit status`
 reports `last_received: null` even after successful dispatches, so a missing observation does not show that the hook
 never ran. A failure of such a handler is reported only on hook stderr and is not recorded.
 

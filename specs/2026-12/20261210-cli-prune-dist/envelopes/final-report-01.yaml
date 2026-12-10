@@ -1,0 +1,20 @@
+kind: final-report
+stage: final-change-report
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T02:29:17.248677Z'
+status: completed
+summary: Removed devkit maintenance history (devkit-agt) and devkit shared (devkit-dist); leftover [maintenance]/[shared] tables are a deprecated pass-through with CONFIG_TABLE_DEPRECATED and left the templates and effective config; devkit host status removed (hooks reported by devkit status); devkit list became devkit status --bundles and devkit recover became the explicit devkit sync --recover; Living Spec retired CAP-DLV-maintenance-history, CAP-COLL-shared-artifacts and two use cases under the new ADR-prune-dist-cli-surface. No Host-answered questions.
+findings: []
+assumptions:
+- 'Scope extensions: root README.md, packages/devkit/tests/integration/package/test_agent_output_contract.py and packages/devkit/tests/integration/bundles/harness/test_bundle.py (T-01), CAP-DIST-workspace-ownership (T-04)'
+- packages/devkit/README.md drops devkit rules context as the payload directed; the command still ships until the sibling unit removes it
+- LEGACY_JOURNAL_FIX names sync --recover as the payload directed, although the earlier devkit that wrote such a journal only had devkit recover
+- just smoke (wheel build) not run; CI runs it
+checks:
+  tests: PASS just test-affected --base 9dbccdb75 mode=full 7918 passed 4 skipped at 11d492851 (no package change since); just test-dist 1373 passed; devkit-dist e2e 2 passed 12 skipped
+  build: PASS uv lock --check; just check pyright 0 errors; devkit sync --check OK at 42d2042d0dab5a6afef0757b90082c680b803136
+  lint: PASS just lint-check; devkit rules check --ci --base 9dbccdb75 0 errors at 42d2042d0dab5a6afef0757b90082c680b803136
+diff_scope:
+  base: 76664b35420bead87749839e5586f5e3f772eabd
+  head: 42d2042d0dab5a6afef0757b90082c680b803136

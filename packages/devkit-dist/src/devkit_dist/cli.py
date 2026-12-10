@@ -1,8 +1,8 @@
 """The ``devkit`` command line: the distribution commands of ``devkit-dist``, then the commands installed packages mount.
 
-``devkit sync``, ``add``, ``remove``, ``list``, ``status`` and the other
-distribution commands sit at the top level, with ``devkit host`` (native host
-lifecycle hooks) and ``devkit shared`` (shared artifacts). ``devkit --version`` prints one
+``devkit sync``, ``add``, ``remove``, ``status`` and the other distribution
+commands sit at the top level, with ``devkit host`` (native host lifecycle
+hooks). ``devkit --version`` prints one
 ``[VERSION: devkit <version>]`` line with the ``devkit-dist`` version.
 
 Commands load lazily: the root group knows each command only as a
@@ -14,8 +14,8 @@ Installed packages mount further commands through the ``devkit.commands``
 entry-point group: the entry point name is the command name and its value the
 ``module:attribute`` of a click command (``spec = "devkit_spec.cli:cli"`` makes
 ``devkit spec``). ``devkit-agt`` mounts the harness this way: ``exec``, ``rules``,
-``workflow``, ``gate``, ``worktree``, ``generated``, ``integration``, ``run`` and
-``maintenance``. Built-in names are reserved and always win. Entry points are read only
+``workflow``, ``gate``, ``worktree``, ``generated``, ``integration`` and ``run``.
+Built-in names are reserved and always win. Entry points are read only
 for a name that is not built in, or for the root ``--help``, so the built-in
 commands never pay for the scan. A plugin that cannot be used (its module fails
 to import, its target is not a click command, or two packages declare its
@@ -55,13 +55,10 @@ COMMANDS: dict[str, str] = {
     "sync": f"{_DISTRIBUTION}.selection:sync",
     "add": f"{_DISTRIBUTION}.selection:add",
     "remove": f"{_DISTRIBUTION}.selection:remove",
-    "list": f"{_DISTRIBUTION}.selection:list_resources",
     "status": f"{_DISTRIBUTION}.selection:status",
     "config": f"{_DISTRIBUTION}.configuration:config",
-    "recover": f"{_DISTRIBUTION}.selection:recover",
     "override": f"{_DISTRIBUTION}.overrides:override",
     "host": "devkit_dist.features.host.cli:cli",
-    "shared": "devkit_dist.features.shared.cli:cli",
 }
 
 # The command names devkit-agt mounts through devkit.commands. Names only, consulted last: an installed command of
@@ -75,7 +72,6 @@ HARNESS_COMMANDS: tuple[str, ...] = (
     "generated",
     "integration",
     "run",
-    "maintenance",
 )
 
 

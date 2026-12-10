@@ -13,6 +13,8 @@ from devkit_dist.adapters.cli import (
     echo_notices,
     exit_on_problems,
     exit_on_warnings,
+    fields_line,
+    is_json,
     resolve_root,
 )
 from devkit_dist.base.invocation import devkit_command
@@ -54,6 +56,28 @@ def _parse_selections(values: tuple[str, ...], param_hint: str) -> dict[str, lis
     return selected
 
 
+def _refuse_combined(flag: str, **values: object) -> None:
+    """``ARGUMENT_INVALID`` when ``flag`` (``--locked``, ``--recover``) comes with any other selection or mode flag.
+
+    ``values`` maps each other flag's parameter name to its value; a set one is named as ``--<name>``.
+    """
+    names = {"agents": "--agent", "presets": "--preset"}
+    combined = [names.get(name, f"--{name.replace('_', '-')}") for name, value in values.items() if value]
+    if not combined:
+        return
+    fixes = {
+        "--locked": f"Run `{devkit_command('sync --locked')}` alone; `{devkit_command('sync --check')}` previews"
+        " without writing",
+        "--recover": f"Run `{devkit_command('sync --recover')}` alone, then `{devkit_command('sync')}` with the"
+        " other flags",
+    }
+    raise ArgumentError(
+        f"{flag} cannot be combined with {', '.join(combined)}",
+        target_files=[flag, *combined],
+        fix=fixes[flag],
+    )
+
+
 @click.command()
 @WORKSPACE
 @click.option("--agent", "agents", multiple=True, type=click.Choice(AGENT_NAMES), help="Set agent targets.")
@@ -72,6 +96,11 @@ def _parse_selections(values: tuple[str, ...], param_hint: str) -> dict[str, lis
     is_flag=True,
     help="Only restore files the receipt records; write nothing and exit 1 when committed files would change.",
 )
+@click.option(
+    "--recover",
+    is_flag=True,
+    help="Only roll back an interrupted synchronization, without overwriting later edits, and exit.",
+)
 @FORMAT_OPTION
 @boundary
 def sync(
@@ -83,14 +112,34 @@ def sync(
     dry_run: bool,
     check: bool,
     locked: bool,
+    recover: bool,
     output_format: str,
 ) -> None:
     """Synchronize the bundles selected in .devkit/config.toml into a project.
 
     `--locked` is for a fresh clone, a new worktree and CI: it restores the
     Git-ignored copies the committed receipt records and never changes the
-    receipt, the root AGENTS.md block or seeded files.
+    receipt, the root AGENTS.md block or seeded files. `--recover` only rolls
+    back the journal an interrupted synchronization left and prints
+    [RECOVER: files=<n>]; run `devkit sync` afterwards.
     """
+    if recover:
+        _refuse_combined(
+            "--recover",
+            agents=agents,
+            no_agents=no_agents,
+            presets=presets,
+            no_save=no_save,
+            dry_run=dry_run,
+            check=check,
+            locked=locked,
+        )
+        recovered = RecoverProject().execute(resolve_root(workspace_root))
+        if is_json(output_format):
+            echo_json({"recovered_files": recovered})
+        else:
+            click.echo(fields_line("RECOVER", files=recovered))
+        return
     if agents and no_agents:
         raise ArgumentError(
             "--agent and --no-agents cannot be combined",
@@ -98,25 +147,15 @@ def sync(
             fix="Pass --agent to set agent targets or --no-agents to clear them, not both",
         )
     if locked:
-        combined = [
-            flag
-            for flag, value in (
-                ("--agent", agents),
-                ("--no-agents", no_agents),
-                ("--preset", presets),
-                ("--no-save", no_save),
-                ("--dry-run", dry_run),
-                ("--check", check),
-            )
-            if value
-        ]
-        if combined:
-            raise ArgumentError(
-                f"--locked cannot be combined with {', '.join(combined)}",
-                target_files=["--locked", *combined],
-                fix=f"Run `{devkit_command('sync --locked')}` alone; `{devkit_command('sync --check')}` previews"
-                " without writing",
-            )
+        _refuse_combined(
+            "--locked",
+            agents=agents,
+            no_agents=no_agents,
+            presets=presets,
+            no_save=no_save,
+            dry_run=dry_run,
+            check=check,
+        )
     requested = _parse_selections(presets, "--preset")
     active_agents = [] if no_agents else (list(agents) if agents else None)
     # One scope from root resolution through the post-sync extensions; ``sync_project`` opens it otherwise.
@@ -173,25 +212,15 @@ def remove(bundles: tuple[str, ...], workspace_root: str | None, dry_run: bool, 
     _report(RemoveSelection().execute(resolve_root(workspace_root), bundles, dry_run=dry_run), output_format)
 
 
-@click.command(name="list")
-@WORKSPACE
-@_json_command
-def list_resources(workspace_root: str | None) -> None:
-    """List installed bundles, their selection state, and the project's synchronized asset paths.
-
-    An installed package the project does not deploy that fails to load is a
-    warning under notices in the JSON result.
-    """
-    listing = ListProject().execute(resolve_root(workspace_root))
-    echo_json(listing.to_dict())
-    echo_notices(listing.notices)
-    exit_on_warnings(listing.notices)
-
-
 @click.command()
 @WORKSPACE
+@click.option(
+    "--bundles",
+    is_flag=True,
+    help="Instead list installed bundles, their selection state and the synchronized asset paths.",
+)
 @_json_command
-def status(workspace_root: str | None) -> None:
+def status(workspace_root: str | None, bundles: bool) -> None:
     """Report the installed state against the receipt without writing anything.
 
     Problems (a missing, stale, modified, mode-mismatched, symlinked or
@@ -203,17 +232,20 @@ def status(workspace_root: str | None) -> None:
     notices. Output is JSON only: nothing is repeated on stderr. This is a
     diagnostic report, not the readiness gate: `devkit sync --check` exiting 0
     says the checkout is synchronized.
+
+    `--bundles` instead lists installed bundles, their presets and selection
+    state, and the synchronized asset paths, seeded files and overrides the
+    receipt records; an installed package the project does not deploy that
+    fails to load is a warning under notices.
     """
+    if bundles:
+        listing = ListProject().execute(resolve_root(workspace_root))
+        echo_json(listing.to_dict())
+        echo_notices(listing.notices)
+        exit_on_warnings(listing.notices)
+        return
     report = InspectProject().execute(resolve_root(workspace_root))
     echo_json(report.to_dict())
     echo_notices(report.notices)
     exit_on_problems(report.errors, report=True)
     exit_on_warnings(report.notices)
-
-
-@click.command(hidden=True)
-@WORKSPACE
-@_json_command
-def recover(workspace_root: str | None) -> object:
-    """Roll back an interrupted synchronization without overwriting later edits."""
-    return {"recovered_files": RecoverProject().execute(resolve_root(workspace_root))}

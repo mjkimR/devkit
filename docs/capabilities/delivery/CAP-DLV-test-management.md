@@ -29,7 +29,7 @@ structure and isolated deployment, not consumer behavior or performance.
   examples, one change-decision round and native-workflow routing.
 - **Out-of-Scope**: application repair and consumer CI/branch implementation (separate consumer work),
   performance-only passes (CAP-DLV-performance-pass), integration authority (CAP-DLV-delivery-workflows),
-  mandatory history (CAP-DLV-maintenance-history), publication (separate authority), executor implementation
+  run history, which devkit does not provide (`ADR-prune-dist-cli-surface`), publication (separate authority), executor implementation
   (CAP-HARN-isolated-execution), global completion policy and configuration/profile selectors.
 
 ## 3. Business Rules & Policies

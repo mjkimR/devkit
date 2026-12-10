@@ -3,11 +3,14 @@ id: ADR-inspected-state-identity
 title: Inspected-state identity for maintenance runs
 summary: "For runs that inspect uncommitted changes, we identify the inspected state by the source SHA, the dirty path list, a temporary-index tree hash and a local diff digest, to make a record reproducible without exposing the diff, accepting that only a retained local diff verifies the digest."
 proposal: SPEC-maintenance-history
-status: accepted
+status: superseded
+superseded_by: ADR-prune-dist-cli-surface
 created_at: 2026-11-04
 ---
 
 # [ADR-inspected-state-identity] Inspected-state identity for maintenance runs
+
+Superseded in part by `ADR-prune-dist-cli-surface`: every decision (inspected-state identity for maintenance runs); devkit ships no maintenance history.
 
 ## 1. Context & Problem Statement
 
