@@ -10,6 +10,8 @@ targets:
   - file: docs/capabilities/harness/CAP-HARN-agent-guidance.md
   - file: docs/capabilities/governance/CAP-GOV-spec-rules.md
   - file: docs/capabilities/delivery/CAP-DLV-project-policy.md
+  - file: docs/capabilities/delivery/CAP-DLV-delivery-roles.md
+  - file: docs/usecases/delivery/UC-drive-development-to-integration.md
   - file: docs/decisions/2026-11/20261102-delivery-classification.md
   - file: docs/decisions/2026-10/20261030-explicit-envelope-commits.md
   - file: docs/decisions/2026-12/20261207-brief-only-moonshot-subagent.md
@@ -57,13 +59,14 @@ Line numbers are at HEAD `ee26e42ae`. A replaced rule's citations are repaired i
   waived, the waived ones with a waiver reason; a finding it resolved is cited by the earlier record." The effort
   floor, the reviewers per effort and the rest of the rule are unchanged.
 - Envelope table, `feedback` row (item 1, line 488): "the executor; each Planning run supplies fresh coverage" becomes
-  "the executor; a Planning run's first return and every run with observations write one; a later run with none
-  records `swept=PASS recorded=0` on its `worker` envelope".
+  "the executor; a Planning run's first return and every run with observations write one; a later run whose enabled sweep completes with none records `swept=PASS recorded=0` on its `worker`
+  envelope".
 - Proposal `collect-feedback` paragraph (item 1, line 407): "Before every Planning return (including questions), the
   executor writes fresh sweep evidence, then its single worker record." becomes "Before every Planning return
   (including questions), the executor sweeps the run; it writes a `feedback` envelope on the first return and
-  whenever the sweep records an observation, and otherwise records `swept=PASS recorded=0` as a check of its single
-  `worker` record." The Development `collect-feedback` and `final-change-report` rows are unchanged.
+  whenever the sweep records an observation or incomplete coverage, and when a later enabled sweep completes with no
+  observation records `swept=PASS recorded=0` as a check of its single `worker` record." The kept stage-off,
+  requested-only and FAIL sentences (lines 409-410) are unchanged. The Development `collect-feedback` and `final-change-report` rows are unchanged.
 
 ### CAP-DLV-project-policy
 
@@ -71,9 +74,18 @@ Line numbers are at HEAD `ee26e42ae`. A replaced rule's citations are repaired i
 
 - Planning sweep paragraph (item 1, lines 256-262): "writes fresh feedback evidence before its single worker
   record. A prior PASS does not cover later work." becomes "writes a `feedback` envelope on the run's first return
-  and whenever it records an observation, and otherwise records `swept=PASS recorded=0` on its single worker record;
-  a prior PASS does not cover later work without that check." "Rejection uses recorded coverage" adds "(the latest
+  and whenever it records an observation or incomplete coverage; a later enabled sweep that completes with no
+  observation records `swept=PASS recorded=0` on its single worker record instead. A prior PASS does not cover later
+  work without that check." The stage-off, requested-only and FAIL sentences are unchanged. "Rejection uses recorded coverage" adds "(the latest
   `feedback` envelope or the latest `worker` record's `swept` check)". The rest is unchanged.
+
+### CAP-DLV-delivery-roles
+
+#### Edited in place (ID kept)
+
+- B: the `development-worker` row (line 118) "committed at every stage boundary" and the worker paragraph (line 213)
+  "commits at every stage boundary" become "commits its records per actor turn
+  (`CAP-DLV-delivery-workflows` the **Record commits per actor turn** draft)".
 
 ### CAP-DLV-proposal-planning
 
@@ -133,7 +145,12 @@ Line numbers are at HEAD `ee26e42ae`. A replaced rule's citations are repaired i
   (`packages/devkit-core/src/devkit_core/core/paths.py`); the section's "Not fixable" applies to every other
   finding. The rule's severity and its other checks are unchanged.
 
-## 2. Decisions (docs/decisions/)
+## 2. Use cases (docs/usecases/)
+
+- `UC-drive-development-to-integration` (B): step 59 "commits at every stage boundary" and the extension at line 91-92
+  "commits at every stage boundary" become "commits its records per actor turn".
+
+## 3. Decisions (docs/decisions/)
 
 - `PADR-record-commits-per-actor-turn` (B): supersedes in part `ADR-delivery-classification` (workers commit at
   stage boundaries); handoff adds the reciprocal pointer. `ADR-explicit-envelope-commits` stays in force, and its
@@ -143,7 +160,7 @@ Line numbers are at HEAD `ee26e42ae`. A replaced rule's citations are repaired i
 - `PADR-read-only-playbook-offer-non-blocking` (item 9): supersedes in part `ADR-decision-ledger`; handoff adds the
   reciprocal pointer.
 
-## 3. Guidance-only changes (no Living Spec rule)
+## 4. Guidance-only changes (no Living Spec rule)
 
 Paths under `packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/`:
 

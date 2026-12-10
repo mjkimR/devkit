@@ -38,7 +38,7 @@ Option 1 (user, `q5`).
 
 Supersedes in part `ADR-delivery-classification`: the clause that the planning and development workers commit at stage boundaries.
 
- An executor commits code before review reads it and commits its records no later than the
+An executor commits code before review reads it and commits its records no later than the
 point another actor reads them: a worker return, a gate request, a review dispatch, integration preparation.
 Consecutive stage records of one actor turn MAY share one ordinary commit. These commit points stay: the combined
 commits Rule 18 and section 5 of the `spec` skill's `references/envelope.md` keep (acceptance and decision

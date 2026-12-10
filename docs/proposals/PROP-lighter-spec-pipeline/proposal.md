@@ -17,6 +17,8 @@ boundaries:
     - docs/capabilities/harness/CAP-HARN-agent-guidance.md
     - docs/capabilities/governance/CAP-GOV-spec-rules.md
     - docs/capabilities/delivery/CAP-DLV-project-policy.md
+    - docs/capabilities/delivery/CAP-DLV-delivery-roles.md
+    - docs/usecases/delivery/UC-drive-development-to-integration.md
     - docs/decisions/
     - docs/development/reference/
     - packages/devkit-spec/
@@ -53,8 +55,9 @@ Rule drafts and edits are in `target-docs.md`; item numbers follow the Host's re
 - **B. Record commits per actor turn** (`PADR-record-commits-per-actor-turn`): records are committed no later than
   another actor reads them; kept commit points include a commit after each independent reviewer return (`q5`).
   No CLI change; `ADR-explicit-envelope-commits` stays.
-- **1. Planning-return feedback envelope**: a Planning run's first return and every run with observations write the
-  envelope; a later run without observations records `swept=PASS recorded=0` on its `worker` envelope. The
+- **1. Planning-return feedback envelope**: a Planning run's first return and every run with observations or
+  incomplete coverage write the envelope; a later run whose enabled sweep completes with no observation records
+  `swept=PASS recorded=0` on its `worker` envelope. Stage-off and requested-only stay as they are. The
   `collect-feedback` exit still needs one envelope, which the first return supplies (177 of 351 feedback envelopes
   record `recorded=0`).
 - **2. Reconcile closure** (pending `q1`): a closing `reconcile-check` repeats only earlier findings still open or
