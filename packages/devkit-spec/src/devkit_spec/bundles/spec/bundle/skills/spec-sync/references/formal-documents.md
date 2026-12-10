@@ -1,25 +1,38 @@
 # Formal document maintenance
 
-- Create/update: compare the retained source identity and statements, sole owner and useful current routes. Give
-  independent details their own formal IDs. Regenerate support and check its other users by the shared steps of
+Formal documents are DESIGN, DOMAIN and OPS documents. An ordinary link is a plain Markdown link to a path; a formal
+reference is a typed ID reference that `devkit rules check` resolves. Formal reference checks never prove ordinary
+links.
+
+- Create/update: compare the retained statements with their source identity (the code paths or artifacts the
+  document describes), and keep one owner per statement and only the routes a reader still uses. Give independent
+  details their own formal IDs. Regenerate support and check its other users by the shared steps of
   `living-spec-writing`.
 - Support location: a DESIGN keeps support files beside `design.md` in its bundle
   `designs/<area>/DESIGN-<slug>/`; a DOMAIN or OPS keeps them in the sibling `<ID>/artifacts/` directory.
 - Rename/root move: move a DESIGN's whole bundle directory, or a DOMAIN/OPS file together with its
-  `<ID>/artifacts/` directory. For same-kind rename keep the old-ID alias; unchanged-ID area and root moves need
-  none. Repair current prose/typed references with `devkit rules fix`, ordinary incoming/support links and relative
-  source links inside and outside the moved bundle or support directory. Check global and registered namespace
-  destinations, collisions and absence of old folders; an alias never legalizes an orphan.
+  `<ID>/artifacts/` directory.
+  - For a same-kind rename, keep the old-ID alias; a move of area or docs root that keeps the ID needs none.
+  - Repair typed references and current prose with `devkit rules fix`. Repair by hand the ordinary incoming and
+    support links and the relative source links, inside and outside the moved bundle or support directory.
+  - Check the global and registered namespace destinations for collisions, and confirm the old folders are gone.
+  - An alias resolves an old ID only; it never excuses an orphaned document or file.
 - Split: allocate every statement, independent detail and retained artifact to exactly one canonical owner. Move
   each support file to its owner's support location and repair links; leave no stale duplicate. Keep an old active
   ID only if it still owns a maintained subject; otherwise retire it and link useful successors. Never alias one ID
   to two nodes.
 - Reclassify: retire the old identity and create the receiving kind's canonical node. Transfer sole statement and
-  artifact ownership, repair current routes/ordinary links and reject cross-prefix aliases.
-- Retire: retain resolvable history and useful successors without ADR supersession fields, and keep source
-  provenance by `living-spec-writing`. In the same change as source deletion, remove/replace obsolete DESIGN
-  entrypoints while retaining useful live anchors. DOMAIN/OPS use body source/action-owner links. Retired nodes
-  remain rule-checked.
+  artifact ownership, repair current routes and ordinary links, and reject an alias across ID prefixes.
+- Retire: keep resolvable history and links to useful successors, without ADR supersession fields, and keep source
+  provenance by `living-spec-writing`. In the change that deletes the source, remove or replace obsolete DESIGN
+  entrypoints and keep live anchors still in use. A DOMAIN or OPS links its source and action owner in the body.
+  Retired nodes stay under rule checks.
 
-Verify canonical/alias resolution, incoming/outgoing refs, namespace selection, actual ordinary link destinations,
-source agreement and support bytes after composed operations. Formal reference checks do not prove ordinary links.
+After all operations, verify:
+
+- `devkit docs resolve <ID>` prints the new path for each canonical ID and each kept alias.
+- `devkit docs refs <ID> --direction in` and `devkit docs refs <ID>` list no stale or missing reference, and each
+  reference resolves in the intended namespace.
+- Every ordinary link you touched opens an existing destination.
+- Statements agree with the source, and each support file's content matches its source after the moves.
+- `devkit rules check --staged` reports no errors.

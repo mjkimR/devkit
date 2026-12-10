@@ -5,19 +5,27 @@ description: Reconcile a completed spec into the Living Spec (docs/capabilities/
 
 # spec-sync: Living Specification Reconciliation Workflow
 
-Run at `living-spec-draft`, after `spec-review` passes; write `docs/` by the `living-spec-writing` instruction. The
-`spec` skill's `references/completion.md` owns record and evidence rules; its `references/effort.md` and
-`references/review-loop.md` own verification by effort.
+Run at `living-spec-draft`, after `spec-review` passes; write `docs/` by the `living-spec-writing` instruction.
+The `spec` skill's references own the record and verification rules this skill applies:
+
+- Read [completion](../spec/references/completion.md) (Reconciliation evidence, Deferred Work Handoff) before
+  steps 3 and 6.
+- Read [effort](../spec/references/effort.md) and [review loop](../spec/references/review-loop.md) before step 5,
+  to choose who verifies and how to close findings.
 
 ## Steps
 
 1. **Impact**: find affected documents from `spec.md` and the diff (`devkit docs refs <ID> --direction in`,
    `devkit docs search "<topic>"`). Update or create capabilities, use cases (templates in
    `.devkit/managed/docs/templates/`) and `docs/architecture/`; if the change did introduce or rename a domain term,
-   update the owning `docs/steering/glossary.md` or `docs/packages/<name>/steering/glossary.md` where it exists. No index tables in directory `README.md` files.
-   - Assess design, domain and operations against the implemented diff: affected IDs/statements, source identity,
-     owner, action and evidence, or a bounded unaffected reason. Use the core per-kind instruction and template.
-     Do not require unaffected layers or whole-layer traversal.
+   update the owning `docs/steering/glossary.md` or `docs/packages/<name>/steering/glossary.md` where it exists.
+   Add no index tables to directory `README.md` files.
+   - Assess design, domain and operations against the implemented diff. For each affected role record the affected
+     IDs or statements, their source identity (the code paths or artifacts the document describes), owner, action
+     and evidence; for each unaffected role record a reason bounded to the source you compared. Write each document
+     by its kind's instruction and template: `design-writing`, `domain-writing` or `operations-writing`, and
+     `design.md`, `domain.md` or `operations.md` in `.devkit/managed/docs/templates/`. Do not require unaffected
+     layers or whole-layer traversal.
    - Index that assessment in the `reconcile.md` frontmatter (step 2): list the affected IDs per role in
      `related_designs`, `related_domains` or `related_operations`, or give `formal_docs.<role>: "none: <reason>"`
      with the bounded reason; never both for one role. The body keeps the detailed assessment.
@@ -57,21 +65,25 @@ Run at `living-spec-draft`, after `spec-review` passes; write `docs/` by the `li
 
    `RULE-reconcile-contract` refuses the commit that resolves the record while a role has neither IDs nor a reason.
 
-   Include every modified or deleted formal document and support file as a `modified` target. Compare removed
-   paths and their replacements explicitly in the body; required mismatches cannot be waived. Ordinary support
-   links need actual destination checks, beyond formal reference rules.
+   Include every modified or deleted formal document and support file as a `modified` target. In the body, compare
+   each removed path with its replacement. Where the implementation contradicts a contract statement the change
+   must satisfy (a required mismatch), never mark it `waived`: step 5 returns it. For each ordinary Markdown link
+   in a changed support file, open its destination and confirm it exists: formal reference rules do not check these
+   links.
 
-   Every written UX document, changed use case and modified root or namespace `steering/ux-objects.md` is a target; every drafted screen
-   has a `docs/ux/` target.
-3. **Deferred work and source feedback**: apply `completion.md`'s Deferred Work Handoff and
+   Every written UX document, changed use case and modified root or namespace `steering/ux-objects.md` is a target;
+   every drafted screen has a `docs/ux/` target.
+3. **Deferred work and source feedback**: apply the
+   [Deferred Work Handoff](../spec/references/completion.md#deferred-work-handoff) and
    [source feedback](../spec/references/source-feedback.md); record destinations and resolutions in `reconcile.md`.
 4. **Entrypoints**: run `spec-entrypoints` for this bundle.
-5. **Verify**: run the reconcile check for the effort; record it with
+5. **Verify**: verify the whole reflection against the diff with the verifier the effort sets: your own check, or a
+   `reconcile-reviewer` call. Record each verification with
    `devkit workflow envelope new --unit <dir> --kind reconcile-check --stage living-spec-draft` (other flags: the
-   `spec` skill's [envelope reference](../spec/references/envelope.md)). A `reconcile-reviewer` check may run as lens
-   leaves merged into one `reconcile-check` by the `spec` skill's `references/lens-fan-out.md`. Return an
-   implementation-versus-contract mismatch to `build-verify` (`fix-verify` for a bugfix); never document it away.
-   Run `devkit rules check --staged` or `--ci --base <ref>`, plus the project lint where it covers Markdown.
+   `spec` skill's [envelope reference](../spec/references/envelope.md)). When you split a `reconcile-reviewer` check
+   into lens leaves, merge them into one `reconcile-check` by the `spec` skill's `references/lens-fan-out.md`.
+   Return an implementation-versus-contract mismatch to `build-verify` (`fix-verify` for a bugfix); never document
+   it away. Run `devkit rules check --staged` or `--ci --base <ref>`, plus the project lint where it covers Markdown.
 6. **Complete**: once every target is reflected or waived, set `reconcile.md` `status: resolved`, then
    `devkit rules fix <dir>/spec.md` sets the spec `completed`. Commit the documentation with the feature code or
    right after it.
