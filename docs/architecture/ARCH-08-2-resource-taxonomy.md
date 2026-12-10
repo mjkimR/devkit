@@ -64,9 +64,9 @@ Each label maps to one manifest `kind` (see the Bundle Manifest Specification, `
   ```markdown
   <!-- DEVKIT:START -->
   ## devkit
-  ... the once-per-bundle `devkit get-context` rule with the installed bundle names,
-  ... the rule against editing managed files, the selected bundles' guidance fragments,
-  ... and the "edit outside the markers" notice
+  ... the once-per-bundle `devkit get-context` rule naming the bundles with context sources,
+  ... one line: sync manages the block, edit outside the markers, never edit managed files,
+  ... then the selected bundles' guidance fragments
   <!-- DEVKIT:END -->
   ```
 - **Consumption**: Read by any agent session upon entering the repository, including sessions started without a skill. It is the only entry point devkit provides for such sessions.

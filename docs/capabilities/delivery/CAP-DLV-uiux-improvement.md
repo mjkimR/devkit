@@ -223,8 +223,9 @@ Alternatives, research and criticism are optional means, not a required final re
     Test: `test_context_link_setup_and_check_keep_consumer_authority`.
 
 Instruction review verifies stated behavior, not model obedience, aesthetic quality or superiority over one agent.
-Selection changes neither the development approach nor the consumer's execution authority. The distribution-owned
-root bundle inventory can name the selection; the bundle supplies no design guidance fragment or constitution.
+Selection changes neither the development approach nor the consumer's execution authority. The root guidance block
+does not name the selection: the bundle has no context sources and supplies no design guidance fragment or
+constitution.
 
 ## 4. Interfaces and Data Contracts
 

@@ -87,14 +87,16 @@ See `CAP-HOST-lifecycle-observation`.
    - Sync MUST delete only files byte-for-byte identical to their recorded signature.
 6. **Host guidance block (root `AGENTS.md`)**: the host guidance block (`ARCH-08-2-resource-taxonomy`) between
    `<!-- DEVKIT:START -->` and `<!-- DEVKIT:END -->`.
-   - Content: the installed bundle inventory and a `devkit get-context` rule naming only bundles with context
-     sources (`CAP-DIST-context-and-playbooks`), the rule against
-     editing managed and projected files, then the selected `guidance` fragments ordered by bundle name and asset id; deterministic for a given
+   - Content: a `devkit get-context` rule naming only bundles with context sources
+     (`CAP-DIST-context-and-playbooks`), then one line stating that `devkit sync` manages the block, that edits go
+     outside its markers and that managed and projected files are never edited by hand (change the source bundle or
+     use `devkit override`), then the selected `guidance` fragments ordered by bundle name and asset id; the block
+     lists no installed-bundle inventory. Deterministic for a given
      selection, source content and template inputs. A project MUST change a fragment with `devkit override create <bundle>:<asset>`, never inside
      the markers. Instructions are cited by the path agents read (§3).
-   - Context requirement: WHEN selected bundles have no context sources, the block MUST state that no automatic
-     bundle context load is required. Mixed selections name only required bundles for loading, once per agent
-     context and again after context loss. WHEN a selected skill of a bundle named in that context line sets
+   - Context requirement: WHEN selected bundles have no context sources, the block MUST state that no installed
+     bundle needs a context load. Mixed selections name only required bundles for loading, once per agent
+     context and again after context loss, and add that other installed bundles need no load. WHEN a selected skill of a bundle named in that context line sets
      `context_prerequisite = false`, the line MUST end with the sentence
      `A skill without a context prerequisite needs no load.`; the sentence MUST NOT appear otherwise, and never in
      the no-load-required form. An empty selection retains selection guidance
