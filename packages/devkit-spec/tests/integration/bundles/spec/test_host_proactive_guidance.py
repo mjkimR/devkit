@@ -19,7 +19,9 @@ def test_review_proposal_owns_the_acceptance_landing_and_handoff_sequence() -> N
     review = raw(REVIEW)
     assert "and run the acceptance, landing and handoff sequence" in review.split("---\n", 2)[1]
     assert_rule(review, "5. Land", "fresh processes", "steps 6-9 of the `spec-integrate` skill", "before any handoff")
-    assert_rule(review, "6. Run `devkit spec proposal handoff", "once those checks pass", "a direct acceptance included")
+    assert_rule(
+        review, "6. Run `devkit spec proposal handoff", "once those checks pass", "a direct acceptance included"
+    )
     assert "\n\nAfter composed acceptance lands" not in review
     assert review.rstrip().endswith("completed effects.")
 
@@ -71,7 +73,11 @@ def test_host_answers_questions_its_authority_settles_and_escalates_the_rest() -
 # AC-04
 def test_host_answers_are_shown_at_the_gate_and_in_the_final_report() -> None:
     assert_rule(raw(PROPOSAL), "decisions made in this Planning", "the Host answered marked `by: host`")
-    assert_rule(raw("skills/spec/references/envelope.md"), "each question the Host answered (`by: host`)", "under `auto`, the Planning ones")
+    assert_rule(
+        raw("skills/spec/references/envelope.md"),
+        "each question the Host answered (`by: host`)",
+        "under `auto`, the Planning ones",
+    )
 
 
 # AC-05
@@ -85,6 +91,11 @@ def test_orchestrating_host_may_run_planning_in_direct_mode() -> None:
 # AC-06
 def test_direct_mode_records_and_question_context_are_stated_once() -> None:
     records = raw(RECORDS)
-    assert_rule(records, "In `direct` mode this is your one `worker` envelope per run", "no exemption", "only for a recorded question")
+    assert_rule(
+        records,
+        "In `direct` mode this is your one `worker` envelope per run",
+        "no exemption",
+        "only for a recorded question",
+    )
     assert_rule(records, "`context` (briefly, what the answer decides and what it rests on")
     assert "for a reader who has not seen the work" not in records
