@@ -192,8 +192,10 @@ already uses it, so the IDs of a carried section are unique.
 ### 4.3 Rewriting Links and References
 
 Every Markdown file under `docs/` and `specs/` is scanned, except the proposal itself, directories starting with `.`,
-symbolic links and the files of completed spec bundles (`spec.md` with `status: completed`), which record the
-proposal as it was; their `feedback/` is scanned, since feedback stays current.
+symbolic links, the remark stores `docs/remarks/` and `docs/packages/<name>/remarks/`, whose files change only by an
+authored edit or `devkit docs remarks` (`CAP-DOCS-volatile-remarks#authored-resolution`), and the files of completed
+spec bundles (`spec.md` with `status: completed`), which record the proposal as it was; their `feedback/` is scanned,
+since feedback stays current.
 
 - **Relative Markdown links** (inline links and images outside code) that resolve into the proposal are pointed at
   the new locations, and each changed file is replaced atomically: `proposal.md` (or the single file) to `spec.md`, `target-docs.md` to its

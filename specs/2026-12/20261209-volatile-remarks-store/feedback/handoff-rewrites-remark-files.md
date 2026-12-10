@@ -8,7 +8,7 @@ target: packages/devkit-spec/src/devkit_spec/features/proposals/services/rewrite
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: resolved
 created_at: 2026-12-09
 ---
 
@@ -45,3 +45,12 @@ created_at: 2026-12-09
 packages/devkit-spec/src/devkit_spec/features/proposals/services/rewrite.py:132-155 markdown_files walks docs/ with no
 remark-store skip; rewrite_ids rewrites non-document files through their body references.
 ```
+
+## Disposition
+
+Resolved by `SPEC-handoff-skips-remark-files`. `markdown_files` of the handoff rewrite no longer walks a directory for
+which `in_remark_store` holds, so neither the link nor the ID rewrite reaches a remark file under `docs/remarks/` or
+`docs/packages/<name>/remarks/`. Verified by `test_leaves_remark_files_byte_identical` (Red before the fix, Green
+after), the unchanged handoff rewriting tests and an independent code review. The `[partial]` marker of
+`CAP-DOCS-volatile-remarks#authored-resolution` stays: its Limit now names only the `RULE-markdown-link` fix, a
+separate gap in devkit-agt that the spec records as a non-goal.
