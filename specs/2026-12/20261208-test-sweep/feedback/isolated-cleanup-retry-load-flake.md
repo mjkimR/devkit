@@ -8,7 +8,7 @@ target: packages/devkit/tests/e2e/features/isolated_execution/test_lifecycle.py
 origin: agent
 severity: noise
 recurring: false
-status: open
+status: dismissed
 created_at: 2026-12-08
 ---
 
@@ -45,3 +45,5 @@ Nature: a possible load-dependent flake outside the test-sweep findings.
 leaf return: "observed load flake outside scope: test_interrupted_cleanup_status_and_safe_explicit_retry[False] failed once under concurrent load (no traceback)"
 final tree loop: isolated_execution/test_lifecycle.py ok=20 fail=0
 ```
+
+- **Disposition**: dismissed: not reproduced (20/20 and 5/5 passes). Fresh evidence: a captured traceback on a quiet tree.

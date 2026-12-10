@@ -8,7 +8,7 @@ target: packages/devkit/tests/e2e/package/test_affected_tests.py
 origin: agent
 severity: noise
 recurring: false
-status: open
+status: dismissed
 created_at: 2026-12-09
 ---
 
@@ -42,3 +42,5 @@ Nature: a possible load-dependent flake outside the test-sweep findings.
 ```text
 worker-01 report: "Load-flake candidates ... test_affected_tests.py::test_files_no_test_reads_select_nothing[tests/e2e/smoke_integration.py]"
 ```
+
+- **Disposition**: dismissed: not reproduced (5/5 passes on a quiet tree). Fresh evidence: a captured traceback on a quiet tree.

@@ -8,7 +8,7 @@ target: RULE-document-reference
 origin: agent
 severity: workaround
 recurring: false
-status: open
+status: dismissed
 created_at: 2026-12-07
 ---
 
@@ -41,3 +41,5 @@ created_at: 2026-12-07
 ```text
 [VIOLATION: RULE-document-reference severity=error file=specs/2026-11/feedback/<record>.md ... message="CAP-INT-mcp-services is an alias of CAP-INT-scoped-cli-integration; reference `CAP-INT-scoped-cli-integration`"]
 ```
+
+- **Disposition**: dismissed: already addressed; the proposal template has a rename own the `specs/**/feedback/` records citing the old ID, and `devkit rules fix` rewrites them (living-spec-writing). Fresh evidence: a rename unit whose scope held those records and still failed.

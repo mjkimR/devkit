@@ -8,7 +8,7 @@ target: packages/devkit-docs/src/devkit_docs/features/governance/usecases/id_con
 origin: agent
 severity: noise
 recurring: false
-status: open
+status: dismissed
 created_at: 2026-12-08
 ---
 
@@ -42,3 +42,5 @@ created_at: 2026-12-08
 assert set(messages_for(IdConventionRule(), tmp_path, numeric, doc(f"{prefix}-123"))) == {misplaced(...), 'Date- or number-based identifier reference "<PREFIX>-123"'}
 leaf return: "numeric identifier violation reported twice for one file (duplicate message; not pinned)"
 ```
+
+- **Disposition**: dismissed: normal behavior; RULE-id-convention reports once per occurrence line, and the fixture writes the ID on two lines (frontmatter and heading).

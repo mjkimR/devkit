@@ -44,7 +44,7 @@ cuts repeated text without weakening recovery from committed records.
 - **Q2 (proposal Planning by the Host)**: may the Host run proposal Planning itself in orchestrated mode instead of
   always delegating to a `planning-worker` (`skills/spec/references/planning.md:3` names only the direct-mode Host or
   a `planning-worker`)? "Inline Planning" in `spec-orchestrate`
-  (`packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-orchestrate/SKILL.md.jinja:15`) is a
+  (`packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-orchestrate/SKILL.md:14`) is a
   different activity, the Host's intent agreement for session and spec depth, and is not in question.
 - **Q3 (Host answers)**: which worker questions may the Host answer itself (`by: host`, already allowed for decisions
   within approved scope in `worker-records.md:58`), and which must reach the user (scope, contract or
@@ -83,7 +83,7 @@ cuts repeated text without weakening recovery from committed records.
 
 ## 4. Lifecycle & Retirement Criteria
 
-- On Acceptance: recorded with `devkit spec proposal accept` after Planning, or `--direct` for an eligible draft in
+- On Acceptance: recorded with `devkit spec proposal accept-plan` after Planning, or `--direct` for an eligible draft in
   Backlog; handed off to a spec bundle on `dev-host-proactive-guidance`; the proposal is deleted there and its
   decisions become ADRs.
 - On Rejection: one base commit deletes the proposal and keeps what is still useful, with the user's decision and
