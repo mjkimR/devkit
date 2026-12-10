@@ -1,0 +1,28 @@
+kind: reverify
+stage: review-refine
+workflow: sdd-spec-bugfix
+segment: 0
+created_at: '2026-12-10T13:59:47.072140Z'
+status: completed
+review: review-01.yaml
+summary: 'Developer self-verified the docs-only fixes at 79a51a0b83a30ddbc6644ecde9d9091a092d8237: the frontmatter-grammar rule is an IF/THEN sentence without release numbers, which moved to the core.md reference row; ADR-contract-marker-plugin clause 8 and the test-dist Consequences bullet name the devkit-core smoke foundation run without changing the decision; the feedback disposition cites final-report-01, which records the passing just smoke run. devkit rules check 0 errors, git diff --check clean; no code changed, so no reviewer recall.'
+findings:
+- issue: The feedback disposition says just smoke passes and cites green-01.yaml, which records no smoke check.
+  evidence: specs/2026-12/20261210-adaptive-kernel-followups/feedback/pyyaml-604-nesting-depth-smoke.md:48; specs/2026-12/20261210-yaml-nesting-limit/envelopes/green-01.yaml:9-11
+  failure_condition: A reader checking the cited envelope finds no smoke result; a failing smoke would make the resolution false.
+  suggested_action: Record the smoke result in a unit record and point the disposition there.
+  resolution: resolved
+  severity: P2
+- issue: The frontmatter-grammar sentence states a third-party release fact and is not an EARS sentence.
+  evidence: docs/capabilities/documents/CAP-DOCS-document-model.md:76-79
+  failure_condition: A later PyYAML release changes the default limit and the capability states something false that devkit does not own.
+  suggested_action: Rephrase as an IF/THEN rule and move release numbers to the core reference row.
+  resolution: resolved
+  severity: P3
+- issue: ADR-contract-marker-plugin clause 8 and the test-dist Consequences bullet still name only devkit-dist as the unvalidated-marker exception.
+  evidence: docs/decisions/2026-12/20261203-contract-marker-plugin.md:95-97,125; packages/devkit-core/pyproject.toml:23-25
+  failure_condition: A reader concludes only devkit-dist runs accept contract markers unvalidated; a stale marker in a devkit-core test passes the smoke foundation stage unnoticed.
+  suggested_action: Optionally add devkit-core's smoke foundation run beside just test-dist in clause 8 and the Consequences bullet.
+  resolution: resolved
+  severity: P3
+checks: {}
