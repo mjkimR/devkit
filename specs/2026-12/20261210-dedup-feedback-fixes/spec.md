@@ -2,7 +2,7 @@
 id: SPEC-dedup-feedback-fixes
 title: Resolve the bundle-guidance-dedup feedback
 summary: Warn when sync drops an override because its asset changed kind, point the summary and steering rules' related guidance at their own guides, and correct the root README's description of guides/.
-status: planned
+status: in-progress
 created: 2026-12-10
 related_capabilities: [CAP-DIST-workspace-ownership, CAP-GOV-spec-rules]
 related_usecases: []

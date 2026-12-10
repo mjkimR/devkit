@@ -40,7 +40,8 @@ No ADR is needed. Item 1 widens which records the existing `OVERRIDE_ORPHANED` w
    bundle ships their assets at the recorded path: `.
 5. **Remediation**: `override remove <bundle>:<asset>` for a moved record deletes every file under the recorded
    override path and its baseline (as for a removed asset), and its sync drops the record; `what_to_report` already
-   names re-creating with `override create`. `override list` reports no current upstream digest for an orphaned
+   names re-creating with `override create`. `override diff` and `override accept` refuse a moved record with
+   `SELECTION_INVALID`, as they refuse a removed asset's record: it has no applying override to compare or rebaseline. `override list` reports no current upstream digest for an orphaned
    record, so `drift_detected` is `false`.
 6. **Rules `related`**: both rules drop `related` (empty tuple). No other bundle instruction holds judgment for these
    checks beyond their guides; `living-spec-writing` keeps a one-line essence pointing to `devkit rules explain`.
@@ -58,9 +59,10 @@ Example `devkit sync` text output for AC-01:
 
 ```text
 [WARN]   (OVERRIDE_ORPHANED) overrides no longer apply, no installed bundle ships their assets at the recorded path: a:snap (instruction instructions/snap.md is now playbook playbooks/snap.md)
-[ACTION] CONTINUE
+[ACTION] CONTINUE — The operation succeeded; do not retry or undo it. Tell the user ([REPORT] when present); run [FIX] only when they ask.
 [TARGET] .devkit/overrides/a/instructions/snap.md
 [FIX]    uv run devkit override list
+[REPORT] These overrides no longer apply; whether to re-create each one under the asset's current bundle with `override create` and copy the edits over, or to drop it (`override remove` while its bundle is installed, else delete its files)
 [DETAIL] uv run devkit override remove a:snap
 ```
 

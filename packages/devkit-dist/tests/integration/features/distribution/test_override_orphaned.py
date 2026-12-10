@@ -1,6 +1,7 @@
 """``OVERRIDE_ORPHANED``: every sync warns about recorded overrides of assets no installed bundle ships any longer
 (SPEC-sync-orphan-override-notice), and ``override list`` marks the same records ``orphaned``
-(SPEC-override-list-orphaned)."""
+(SPEC-override-list-orphaned), including an override whose asset moved to another kind and path
+(SPEC-dedup-feedback-fixes)."""
 
 from __future__ import annotations
 
@@ -11,12 +12,17 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 from devkit.advisory import AdvisoryError
-from devkit_dist.features.distribution.models.errors import PackageError
+from devkit_dist.features.distribution.models.errors import PackageError, SelectionError
 from devkit_dist.features.distribution.services.installation.config import update_config
 from devkit_dist.features.distribution.services.installation.discovery import Discovered, InstalledBundle
 from devkit_dist.features.distribution.services.installation.receipt import read_receipt
 from devkit_dist.features.distribution.usecases import commands as operations
-from devkit_dist.features.distribution.usecases.override_commands import create_override, remove_override
+from devkit_dist.features.distribution.usecases.override_commands import (
+    accept_override,
+    create_override,
+    diff_override,
+    remove_override,
+)
 from devkit_dist.features.distribution.usecases.sync import sync_project
 from devkit_dist.features.project.repositories.receipt import OVERRIDES_PATH
 from distsupport.distribution import cli, instruction, reload, write_bundle
@@ -24,6 +30,8 @@ from distsupport.distribution import cli, instruction, reload, write_bundle
 CODE = "OVERRIDE_ORPHANED"
 GUIDE = '[[assets]]\nid = "guide"\nkind = "instruction"\nsource = "guide.md"\n'
 HELPER = '[[assets]]\nid = "helper"\nkind = "instruction"\nsource = "subagents/helper.md"\n'
+SNAP = '[[assets]]\nid = "snap"\nkind = "instruction"\nsource = "instructions/snap.md"\n'
+SNAP_PLAYBOOK = '[[assets]]\nid = "snap"\nkind = "playbook"\nsource = "playbooks/snap.md"\n'
 
 
 def _manifest(name: str, *assets: str) -> str:
@@ -252,3 +260,97 @@ def test_override_list_marks_exactly_the_overrides_the_warning_names(
         "parked:guide": False,
     }
     assert all(item["drift_detected"] is False for item in entries.values())
+
+
+@pytest.fixture
+def rekinded_project(tmp_path: Path, project: Path) -> tuple[Path, list[InstalledBundle]]:
+    """AC-01's project before its sync: ``a:snap`` overridden as an instruction, then upgraded to a playbook at
+    another path."""
+    item = write_bundle(
+        tmp_path / "a-source",
+        _manifest("a", GUIDE, SNAP),
+        {"guide.md": instruction("guide"), "instructions/snap.md": instruction("snap")},
+        package="a",
+    )
+    update_config(project, presets={"a": ["core"]}, agents=[])
+    sync_project(project, [item])
+    create_override(project, [item], "a:snap")
+    (item.bundle.root / "instructions/snap.md").unlink()
+    (item.bundle.root / "playbooks").mkdir()
+    (item.bundle.root / "playbooks/snap.md").write_text("---\nname: snap\ndescription: Take a snapshot.\n---\nSteps.\n")
+    (item.bundle.root / "bundle.toml").write_text(_manifest("a", GUIDE, SNAP_PLAYBOOK))
+    return project, [reload(item)]
+
+
+def test_sync_warns_about_an_override_whose_asset_changed_kind_and_path(
+    rekinded_project: tuple[Path, list[InstalledBundle]],
+) -> None:
+    project, upgraded = rekinded_project
+
+    (notice,) = _orphaned(sync_project(project, upgraded).notices)
+
+    assert notice.level.name == "WARNING" and notice.exit_code == 0
+    assert notice.message.endswith(": a:snap (instruction instructions/snap.md is now playbook playbooks/snap.md)")
+    assert notice.target_files == (f"{OVERRIDES_PATH}/a/instructions/snap.md",)
+    assert notice.fix == "uv run devkit override list"
+    assert notice.details == ("uv run devkit override remove a:snap",)
+    receipt = read_receipt(project)
+    assert receipt is not None and receipt.overrides["a"]["snap"].kind == "instruction"
+    assert (project / f"{OVERRIDES_PATH}/a/instructions/snap.md").is_file()
+
+
+def test_override_list_marks_an_override_whose_asset_changed_kind(
+    rekinded_project: tuple[Path, list[InstalledBundle]], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    project, upgraded = rekinded_project
+    sync_project(project, upgraded)
+
+    entries = _list(monkeypatch, project, upgraded)
+
+    assert entries["a:snap"] == {
+        "bundle": "a",
+        "asset": "snap",
+        "kind": "instruction",
+        "relative_path": "instructions/snap.md",
+        "drift_detected": False,
+        "orphaned": True,
+    }
+
+
+def test_removing_the_override_of_a_rekinded_asset_ends_the_warning(
+    rekinded_project: tuple[Path, list[InstalledBundle]],
+) -> None:
+    project, upgraded = rekinded_project
+    sync_project(project, upgraded)
+    # Like a removed asset's record, the moved one has nothing to diff or accept.
+    for command in (diff_override, accept_override):
+        with pytest.raises(SelectionError, match="no override found for a:snap"):
+            command(project, upgraded, "a:snap")
+
+    removed = remove_override(project, upgraded, "a:snap")
+
+    assert removed.paths == [f"{OVERRIDES_PATH}/a/instructions/snap.md"]
+    assert not (project / f"{OVERRIDES_PATH}/a/instructions/snap.md").exists()
+    assert _orphaned(removed.notices) == []
+    assert _orphaned(sync_project(project, upgraded).notices) == []
+    receipt = read_receipt(project)
+    assert receipt is not None and "snap" not in receipt.overrides.get("a", {})
+
+
+def test_an_undeployed_override_at_the_assets_current_path_is_not_orphaned(
+    rekinded_project: tuple[Path, list[InstalledBundle]],
+) -> None:
+    project, upgraded = rekinded_project
+    update_config(project, deselect=["a"])
+    # The project re-creates the override by hand at the playbook path while ``a`` is deselected.
+    moved_to = project / f"{OVERRIDES_PATH}/a/playbooks/snap.md"
+    moved_to.parent.mkdir(parents=True)
+    moved_to.write_text("---\nname: snap\ndescription: Take a snapshot.\n---\nOur steps.\n")
+
+    result = sync_project(project, upgraded)
+
+    assert _orphaned(result.notices) == []
+    receipt = read_receipt(project)
+    assert receipt is not None
+    record = receipt.overrides["a"]["snap"]
+    assert (record.kind, record.relative_path) == ("playbook", "playbooks/snap.md")

@@ -347,8 +347,9 @@ class OverrideRetainedNotice(SyncNotice):
 
 
 class OverrideOrphanedNotice(SyncNotice):
-    """Recorded overrides of assets no installed bundle ships any longer (removed or moved upstream, or the bundle
-    uninstalled): their files and records stay, and they no longer apply. ``devkit override list`` lists them. An
+    """Recorded overrides of assets no installed bundle ships any longer at the recorded path (removed or moved
+    upstream, moved to another kind and path, or the bundle uninstalled): their files and records stay, and they no
+    longer apply. ``devkit override list`` lists them. An
     override of an asset that is only not deployed (bundle deselected, preset narrowed) is not orphaned."""
 
     code = "OVERRIDE_ORPHANED"

@@ -61,9 +61,11 @@ from devkit_dist.features.distribution.services.installation.overrides import (
     Drift,
     copy_overrides,
     drift_advisory,
+    moved,
     orphaned_advisory,
     orphaned_overrides,
     overridden_files,
+    primary_path,
     record_overridden,
 )
 from devkit_dist.features.distribution.services.installation.receipt import read_receipt, receipt_content, receipt_json
@@ -600,8 +602,10 @@ def _carried_overrides(
     Keeping the baseline means drift that happens while an asset is not
     deployed (its bundle deselected, its preset narrowed) is still reported
     when it is selected again. The record of an asset whose bundle is no longer
-    installed, or which its bundle no longer has, is kept while files remain
-    under its own override path (``record_overridden``).
+    installed, which its bundle no longer has, or which moved to another path
+    (``moved``, as a kind change does), is kept while files remain under its own
+    override path (``record_overridden``). A record of an undeployed asset with
+    override files at its current path takes the asset's current kind and path.
     """
     overrides = copy_overrides(tracked)
     if previous is None:
@@ -613,8 +617,12 @@ def _carried_overrides(
             if asset_id in tracked.get(name, {}):
                 continue
             asset = bundle.asset(asset_id) if bundle is not None else None
-            if bundle is not None and asset is not None:
-                present = bool(overridden_files(root, bundle, asset))
+            if bundle is not None and asset is not None and overridden_files(root, bundle, asset):
+                present = True
+                if moved(bundle, asset, record):
+                    record = dataclasses.replace(record, kind=asset.kind, relative_path=primary_path(bundle, asset))
+            elif bundle is not None and asset is not None and not moved(bundle, asset, record):
+                present = False
             else:
                 present = record_overridden(root, name, record)
             if present:
@@ -625,11 +633,12 @@ def _carried_overrides(
 def _orphaned_notices(
     installed: list[InstalledBundle], overrides: dict[str, dict[str, OverrideRecord]]
 ) -> list[AdvisoryError]:
-    """``OVERRIDE_ORPHANED`` for the carried records of assets no installed bundle ships, when there are any; a bundle
+    """``OVERRIDE_ORPHANED`` for the carried records no installed bundle ships an asset for at the recorded path, when
+    there are any; a bundle
     that cannot be loaded is left out (its assets are unknown, and its own warning names it)."""
     bundles = {item.bundle.name: item.bundle for item in installed}
     orphans = orphaned_overrides(bundles, overrides, skip=unusable_bundles(installed).keys())
-    return [orphaned_advisory(orphans, bundles.keys())] if orphans else []
+    return [orphaned_advisory(orphans, bundles)] if orphans else []
 
 
 def _build_receipt(

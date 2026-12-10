@@ -8,7 +8,7 @@ plan: PLAN-dedup-feedback-fixes
 
 ## Phase 1: Implementation
 
-- [ ] **Task 1**: Report an override whose asset moved to another kind or path as `OVERRIDE_ORPHANED`, with tests and the Living Spec rows
+- [x] **Task 1**: Report an override whose asset moved to another kind or path as `OVERRIDE_ORPHANED`, with tests and the Living Spec rows
   - **_Boundary**: `packages/devkit-dist/src/devkit_dist/features/distribution/`, `packages/devkit-dist/tests/integration/features/distribution/`, `docs/capabilities/distribution/CAP-DIST-workspace-ownership.md`, `docs/domain/distribution/DOMAIN-override-lifecycle.md`, `docs/development/reference/distribution.md`
   - _Requirements: AC-01, AC-02, AC-03, AC-04_
   - **Verification**: `uv run pytest packages/devkit-dist/tests/integration/features/distribution/test_override_orphaned.py packages/devkit-dist/tests/integration/features/distribution/test_subagent_move.py`

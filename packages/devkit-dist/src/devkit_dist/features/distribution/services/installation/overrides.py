@@ -139,33 +139,52 @@ def installed_asset(bundles: Mapping[str, Bundle], bundle: str, asset: str) -> t
     return (item, found) if item is not None and found is not None else None
 
 
+def moved(bundle: Bundle, asset: Asset, record: OverrideRecord) -> bool:
+    """Whether the installed ``asset`` no longer sits where ``record`` was taken (its kind and source path changed, as
+    from ``instructions/`` to ``playbooks/``): an override applies by path, so the recorded one no longer does."""
+    return record.relative_path != primary_path(bundle, asset)
+
+
 def orphaned_overrides(
     bundles: Mapping[str, Bundle],
     overrides: Mapping[str, Mapping[str, OverrideRecord]],
     *,
     skip: Collection[str] = (),
 ) -> list[tuple[str, str, OverrideRecord]]:
-    """The override records, sorted by bundle and asset, of assets no installed bundle ships (``installed_asset`` is
-    ``None``): the ones ``devkit override list`` lists without a current upstream digest. ``skip`` names bundles to
-    leave out (installed but unusable, so their assets are unknown)."""
+    """The override records, sorted by bundle and asset, that no installed bundle ships an asset for at the recorded
+    path: the asset is gone (``installed_asset`` is ``None``) or ``moved``. These are the ones ``devkit override list``
+    lists without a current upstream digest. ``skip`` names bundles to leave out (installed but unusable, so their
+    assets are unknown)."""
     return [
         (bundle, asset, record)
         for bundle, records in sorted(overrides.items())
         if bundle not in skip
         for asset, record in sorted(records.items())
-        if installed_asset(bundles, bundle, asset) is None
+        if (found := installed_asset(bundles, bundle, asset)) is None or moved(*found, record)
     ]
 
 
+def _orphan_label(bundles: Mapping[str, Bundle], bundle: str, asset: str, record: OverrideRecord) -> str:
+    """``<bundle>:<asset>``, followed for a moved asset by its recorded and current kind and path."""
+    found = installed_asset(bundles, bundle, asset)
+    if found is None:
+        return f"{bundle}:{asset}"
+    item, current = found
+    return (
+        f"{bundle}:{asset} ({record.kind} {record.relative_path} is now {current.kind} {primary_path(item, current)})"
+    )
+
+
 def orphaned_advisory(
-    orphans: Sequence[tuple[str, str, OverrideRecord]], installed: Collection[str]
+    orphans: Sequence[tuple[str, str, OverrideRecord]], bundles: Mapping[str, Bundle]
 ) -> OverrideOrphanedNotice:
-    """One ``OVERRIDE_ORPHANED`` warning for ``orphans`` (see ``orphaned_overrides``): each override path as a target
-    and, for each one whose bundle is still ``installed``, its ``override remove`` command as a detail."""
+    """One ``OVERRIDE_ORPHANED`` warning for ``orphans`` (see ``orphaned_overrides``) given the installed ``bundles``:
+    each orphan in the message (a moved one with its old and new kind and path), each override path as a target and,
+    for each one whose bundle is still installed, its ``override remove`` command as a detail."""
     return OverrideOrphanedNotice(
-        "overrides no longer apply, no installed bundle ships their assets: "
-        + ", ".join(f"{bundle}:{asset}" for bundle, asset, _ in orphans),
-        *(devkit_command(f"override remove {bundle}:{asset}") for bundle, asset, _ in orphans if bundle in installed),
+        "overrides no longer apply, no installed bundle ships their assets at the recorded path: "
+        + ", ".join(_orphan_label(bundles, bundle, asset, record) for bundle, asset, record in orphans),
+        *(devkit_command(f"override remove {bundle}:{asset}") for bundle, asset, _ in orphans if bundle in bundles),
         target_files=[
             override_rel(bundle, record_source(record) or record.relative_path) for bundle, _, record in orphans
         ],
