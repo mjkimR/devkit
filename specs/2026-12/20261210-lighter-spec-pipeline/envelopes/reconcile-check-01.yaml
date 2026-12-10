@@ -1,0 +1,47 @@
+kind: reconcile-check
+stage: living-spec-draft
+workflow: sdd-spec-feature
+segment: 0
+created_at: '2026-12-10T13:06:21.531780Z'
+status: completed
+summary: 'REVISE: reconcile-reviewer check 1 at medium; Hard Invariants, replaced-rule repairs, ADR pointers and formal_docs hold; one P1, three P2 and two P3 findings.'
+findings:
+- issue: CAP-DLV-backlog-and-milestones still says the Host estimates size at intake and screens a pre-existing XL label for a split.
+  evidence: docs/capabilities/delivery/CAP-DLV-backlog-and-milestones.md Backlog paragraph; contradicts AC-05 and CAP-DLV-proposal-planning#backlog-changes-only-a-draft-not-in-planning.
+  failure_condition: A reader estimates size at intake and runs the split screen for an XL label.
+  resolution: open
+  severity: P1
+- issue: 'CAP-DLV-project-policy states the review-01 fix inconsistently: the first-return clause lost its ''and'' and the no-observation clause ends in ''instead'', overlapping the not-PASS case.'
+  evidence: docs/capabilities/delivery/CAP-DLV-project-policy.md Planning sweep paragraph versus CAP-DLV-delivery-workflows collect-feedback paragraph and table row.
+  failure_condition: After a FAIL envelope a clean run records only the worker check and collect-feedback never passes.
+  resolution: open
+  severity: P2
+- issue: sweep.md bullet 2 lacks 'otherwise' and overlaps the not-PASS case of bullet 1.
+  evidence: packages/devkit-spec/src/devkit_spec/bundles/spec/bundle/skills/spec-feedback/references/sweep.md Planning run coverage.
+  failure_condition: An agent following bullet 2 after a FAIL envelope writes no envelope and collect-feedback stays unmet.
+  resolution: open
+  severity: P2
+- issue: reconcile.md names no destination or user decision for the three user-held deferred items.
+  evidence: reconcile.md Deferred work; spec.md Non-Goal 4; completion.md Deferred Work Handoff.
+  failure_condition: The held items survive only in a completed spec's Non-Goals.
+  resolution: open
+  severity: P2
+- issue: CAP-GOV-spec-rules section 3.10 and the guide say another entry already lists the normalized path, but the code refuses whenever two entries normalize to the same path.
+  evidence: CAP-GOV-spec-rules section 3.10; reconcile_contract.py _canonical_rewrites listed count.
+  failure_condition: A reader expects two non-canonical duplicates to be rewritten.
+  resolution: open
+  severity: P3
+- issue: ADR-record-commits-per-actor-turn cites Rule 18 by number.
+  evidence: docs/decisions/2026-12/20261210-record-commits-per-actor-turn.md Decision Outcome.
+  failure_condition: A renumbering makes the citation point at the wrong rule.
+  resolution: open
+  severity: P3
+assumptions:
+- 'route: native generic reviewer subagent carrying the reconcile-reviewer role file; snapshot pair equal 952375bc4'
+checks:
+  hard_invariants: PASS Rules 9 and 12 byte-identical; ARCH unchanged
+  sync: PASS sync --check clean
+diff_scope:
+  base: f1ccad2e935cf0e18bfb82792f3a77cf93478a39
+  head: 67dd5e96be03f9303ce4eee73d0d2375d6337429
+activity_effort: medium
